@@ -173,11 +173,10 @@ generic @0,0,1100,900
       region #ai-tool @249,225,382,142 lb="Tool deploy_release"
        generic @250,226,380,34
         image @262,236.5,13,13 deco
-        text @283,236.5,173.78,13 t="deploy_release"
-        text @464.78,236.5,34,13 t="42 ms"
-        generic @506.77,233,116.23,20
-         generic @513.77,240.5,5,5
-         text @523.77,236.5,92.23,13 t="Approval needed"
+        text @283,236.5,181.3,13 t="deploy_release"
+        text @472.3,236.5,34,13 t="42 ms"
+        generic @514.3,233,108.7,20
+         text @523.3,236.5,90.7,13 t="Approval needed"
        generic @250,260,380,1
        generic @250,261,380,56
         generic @262,273,356,13
@@ -194,12 +193,10 @@ generic @0,0,1100,900
         button #ai-tool:approve @546.15,326,75.85,32 lb="Approve" tab
          text @558.15,334,51.85,16 t="Approve"
       generic @249,377,382,24
-       button #ai-src-1 @249,377,80.88,24 lb="Source 1: weft-core" tab
-        text @258,382.5,6.8,13 t="1"
-        text @269.8,382.5,51.08,13 t="weft-core"
-       button #ai-src-2 @335.88,377,88.45,24 lb="Source 2: Metal Spec" tab
-        text @344.88,382.5,6.8,13 t="2"
-        text @356.68,382.5,58.65,13 t="Metal Spec"
+       button #ai-src-1 @249,377,89.89,24 lb="Source 1: weft-core" ck=false tab
+        text @259,382.5,69.89,13 t="[1] weft-core"
+       button #ai-src-2 @344.89,377,98.69,24 lb="Source 2: Metal Spec" ck=false tab
+        text @354.89,382.5,78.69,13 t="[2] Metal Spec"
     generic @664,102,416,316
      generic @681,119,382,33
       heading @681,119,382,18 t="PromptGrid & Audio Waveform"

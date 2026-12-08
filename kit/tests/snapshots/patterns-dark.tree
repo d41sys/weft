@@ -313,18 +313,18 @@ generic @0,0,1100,900
        button #pat-sel-3 @493.12,508.68,79.73,32 lb="layout.rs" ck=false tab
         text @506.12,516.68,53.73,16 t="layout.rs"
       toolbar #pat-actionbar @249,552.68,382,42 lb="Selection actions: 2 selected"
-       generic @256,559.68,78.81,28
-        text @267,567.18,56.81,13 t="2 selected"
-       generic @342.81,564.68,1,18
-       button #pat-actionbar:act:archive @351.81,559.68,86.75,28 lb="Archive" tab
-        image @361.81,566.68,14,14 deco
-        text @381.81,565.68,46.75,16 t="Archive"
-       button #pat-actionbar:act:delete @446.56,559.68,80.16,28 lb="Delete" tab
-        image @456.56,566.68,14,14 deco
-        text @476.56,565.68,40.16,16 t="Delete"
-       generic @534.72,564.68,1,18
-       button #pat-actionbar:clear @543.72,559.68,28,28 lb="Clear selection" tab
-        image @551.22,567.18,13,13 deco
+       generic @256,559.68,79.93,28
+        text @268,567.18,55.93,13 t="2 selected"
+       generic @343.93,553.68,1,40
+       button #pat-actionbar:act:archive @352.93,559.68,82.75,28 lb="Archive" tab
+        image @360.93,566.68,14,14 deco
+        text @380.93,565.68,46.75,16 t="Archive"
+       button #pat-actionbar:act:delete @443.67,559.68,76.16,28 lb="Delete" tab
+        image @451.67,566.68,14,14 deco
+        text @471.67,565.68,40.16,16 t="Delete"
+       generic @527.83,553.68,1,40
+       button #pat-actionbar:clear @536.83,559.68,28,28 lb="Clear selection" tab
+        image @543.83,566.68,14,14 deco
       generic @249,606.68,382,58
        generic @262,620.18,253.21,31
         text @262,620.18,253.21,16 t="Production API key"
@@ -442,12 +442,12 @@ generic @0,0,1100,900
          button #pat-range:cal:2027-01-02 @999.14,759.68,50.86,30 lb="2027-01-02" tab
           text @1021.22,768.18,6.7,13 t="2"
       generic @694,799.68,356,24
-       button #pat-range:preset:0 @694,799.68,30.98,24 lb="7d" tab
-        text @703,805.18,12.98,13 t="7d"
-       button #pat-range:preset:1 @730.98,799.68,50.49,24 lb="Sprint" tab
-        text @739.98,805.18,32.49,13 t="Sprint"
-       button #pat-range:preset:2 @787.47,799.68,58.35,24 lb="Holiday" tab
-        text @796.47,805.18,40.35,13 t="Holiday"
+       button #pat-range:preset:0 @694,799.68,32.98,24 lb="7d" ck=false tab
+        text @704,805.18,12.98,13 t="7d"
+       button #pat-range:preset:1 @732.98,799.68,52.49,24 lb="Sprint" ck tab
+        text @742.98,805.18,32.49,13 t="Sprint"
+       button #pat-range:preset:2 @791.47,799.68,60.35,24 lb="Holiday" ck=false tab
+        text @801.47,805.18,40.35,13 t="Holiday"
    generic @232,871.68,848,370
     generic @232,871.68,416,370
      generic @249,888.68,382,33

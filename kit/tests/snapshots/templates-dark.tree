@@ -436,11 +436,10 @@ generic @0,0,1100,900
       region #tpl-ai:tool @474,1367,595,93 lb="Tool cargo_bench"
        generic @475,1368,593,34
         image @487,1378.5,13,13 deco
-        text @508,1378.5,437.09,13 t="cargo_bench"
-        text @953.09,1378.5,47.6,13 t="2.39 ms"
-        generic @1008.69,1375,52.31,20
-         generic @1015.69,1382.5,5,5
-         text @1025.69,1378.5,28.31,13 t="Done"
+        text @508,1378.5,443.45,13 t="cargo_bench"
+        text @959.45,1378.5,47.6,13 t="2.39 ms"
+        generic @1015.05,1375,45.95,20
+         text @1024.05,1378.5,27.95,13 t="Done"
        generic @475,1402,593,1
        generic @475,1403,593,56
         generic @487,1415,569,13
@@ -469,44 +468,44 @@ generic @0,0,1100,900
        image @255,1670.5,13,13 deco
        text @276,1670.5,81.01,13 t="Billing & Usage"
      generic @405,1596,1,176
-     generic @420,1596,645,132
-      region #tpl-set:ak @420,1596,645,132 lb="API keys"
+     generic @420,1596,645,140
+      region #tpl-set:ak @420,1596,645,140 lb="API keys"
        generic @421,1597,643,30
         image @433,1605,14,14 deco
         text @455,1605.5,597,13 t="API keys (2)"
        generic @421,1627,643,1
-       generic @421,1628,643,99
-        generic @421,1628,643,49
-         generic @433,1637,471,31
-          generic @433,1637,471,16
-           text @433,1638.5,107.81,13 t="Production Metal CI"
-           generic @546.81,1637,64.76,16
-            text @552.81,1638.5,52.76,13 t="read/write"
-          text @433,1655,471,13 t="wft_••••9a3f"
-         text @914,1646,52,13 t="2m ago"
-         generic @976,1640.5,76,24
-          button #tpl-set:ak:rev:k1 @976,1640.5,24,24 lb="Reveal key" tab
-           image @981.5,1646,13,13 deco
-          button #tpl-set:ak:cp:k1 @1002,1640.5,24,24 lb="Copy key" tab
-           image @1007.5,1646,13,13 deco
-          button #tpl-set:ak:del:k1 @1028,1640.5,24,24 lb="Revoke key" tab
-           image @1033.5,1646,13,13 deco
-        generic @421,1677,643,1
-        generic @421,1678,643,49
-         generic @433,1687,471,31
-          generic @433,1687,471,16
-           text @433,1688.5,91.79,13 t="Telemetry Ingest"
-           generic @530.79,1687,62.58,16
-            text @536.79,1688.5,50.58,13 t="read-only"
-          text @433,1705,471,13 t="wft_••••c81b"
-         text @914,1696,52,13 t="3h ago"
-         generic @976,1690.5,76,24
-          button #tpl-set:ak:rev:k2 @976,1690.5,24,24 lb="Reveal key" tab
-           image @981.5,1696,13,13 deco
-          button #tpl-set:ak:cp:k2 @1002,1690.5,24,24 lb="Copy key" tab
-           image @1007.5,1696,13,13 deco
-          button #tpl-set:ak:del:k2 @1028,1690.5,24,24 lb="Revoke key" tab
-           image @1033.5,1696,13,13 deco
+       generic @421,1628,643,107
+        generic @421,1628,643,53
+         generic @433,1637,471,35
+          generic @433,1637,471,20
+           text @433,1640.5,107.81,13 t="Production Metal CI"
+           generic @546.81,1637,72.54,20
+            text @555.81,1640.5,54.54,13 t="read/write"
+          text @433,1659,471,13 t="wft_••••9a3f"
+         text @914,1648,52,13 t="2m ago"
+         generic @976,1642.5,76,24
+          button #tpl-set:ak:rev:k1 @976,1642.5,24,24 lb="Reveal key" tab
+           image @981,1647.5,14,14 deco
+          button #tpl-set:ak:cp:k1 @1002,1642.5,24,24 lb="Copy key" tab
+           image @1007,1647.5,14,14 deco
+          button #tpl-set:ak:del:k1 @1028,1642.5,24,24 lb="Revoke key" tab
+           image @1033,1647.5,14,14 deco
+        generic @421,1681,643,1
+        generic @421,1682,643,53
+         generic @433,1691,471,35
+          generic @433,1691,471,20
+           text @433,1694.5,91.79,13 t="Telemetry Ingest"
+           generic @530.79,1691,69.96,20
+            text @539.79,1694.5,51.96,13 t="read-only"
+          text @433,1713,471,13 t="wft_••••c81b"
+         text @914,1702,52,13 t="3h ago"
+         generic @976,1696.5,76,24
+          button #tpl-set:ak:rev:k2 @976,1696.5,24,24 lb="Reveal key" tab
+           image @981,1701.5,14,14 deco
+          button #tpl-set:ak:cp:k2 @1002,1696.5,24,24 lb="Copy key" tab
+           image @1007,1701.5,14,14 deco
+          button #tpl-set:ak:del:k2 @1028,1696.5,24,24 lb="Revoke key" tab
+           image @1033,1701.5,14,14 deco
    text #tpl-note @232,1803,848,16 t="Settings tab: ApiKeys"
    generic @232,1835,848,16
  group #toasts @1084,884,0,0 lb="Notifications"

@@ -157,230 +157,231 @@ generic @0,0,1100,900
   generic @232,20,848,66
    heading @232,20,848,30 t="AI Ops & Eval"
    text @232,54,848,32 t="AI operations and evaluation primitives: ContextMeter, CheckpointBar, AutonomyDial, AgentHandoffCard, TestResultsPanel, and InlineCitationCard."
-  generic @232,102,848,778 sc=0,0,0,504
-   generic @232,102,848,192
+  generic @232,102,848,778 sc=0,0,0,521
+   generic @232,102,848,195
     generic @232,102,848,33
      heading @232,102,848,18 t="ContextMeter"
      text @232,122,848,13 t="Stacked LLM context-window budget meter with per-category allocation and removable context files."
-    generic #ao-ctx @232,143,848,151
-     generic @249,160,814,25
-      image @249,165,15,15 deco
-      text @272,164.5,80.62,16 t="Atlas 4.5 Pro"
-      generic @360.63,164,69.18,17
-       text @368.63,166,53.18,13 t="72% used"
-      generic @437.8,172.5,370.45,0
-      text @816.25,166,149.29,13 t="92.5k / 128.0k tokens"
-      button #ao-ctx-compact @973.53,160,89.47,25 lb="Compact context" tab
-       image @984.53,166.5,12,12 deco
-       text @1001.53,166,50.47,13 t="Compact"
-     group #ao-ctx-bar @249,197,814,31 lb="Context breakdown"
-      generic @249,197,814,10
-       generic @250,198,77.69,8
-       generic @329.69,198,114.03,8
-       generic @445.73,198,260.65,8
-       generic @708.38,198,61.4,8
-       generic @771.78,198,65.79,8
-       generic @839.57,198,222.43,8
-      generic @249,215,814,13
-       generic @249,215,90.68,13
-        generic @249,217.5,8,8
-        text @262,215,38.68,13 t="System"
-        text @305.68,215,34,13 t="12.4k"
-       generic @351.68,215,79.76,13
-        generic @351.68,217.5,8,8
-        text @364.68,215,27.76,13 t="Tools"
-        text @397.44,215,34,13 t="18.2k"
-       generic @443.44,215,89.67,13
-        generic @443.44,217.5,8,8
-        text @456.44,215,37.67,13 t="History"
-        text @499.11,215,34,13 t="41.6k"
-       generic @545.1,215,78.38,13
-        generic @545.1,217.5,8,8
-        text @558.1,215,33.18,13 t="Cache"
-        text @596.28,215,27.2,13 t="9.8k"
-       generic @635.48,215,118.41,13
-        generic @635.48,217.5,8,8
-        text @648.48,215,66.41,13 t="Attachments"
-        text @719.89,215,34,13 t="10.5k"
-     generic @249,240,814,1
-     generic @249,253,814,24
-      button #ao-ctx-att-att-1 @249,253,171.45,24 lb="Remove kit/src/ai_ops.rs" tab
-       image @259,259,12,12 deco
-       text @276,258.5,86.25,13 t="kit/src/ai_ops.rs"
-       text @367.25,258.5,27.2,13 t="6.4k"
-       image @399.45,259.5,11,11 deco
-      button #ao-ctx-att-att-2 @428.45,253,179.38,24 lb="Remove core/src/layout.rs" tab
-       image @438.45,259,12,12 deco
-       text @455.45,258.5,94.18,13 t="core/src/layout.rs"
-       text @554.63,258.5,27.2,13 t="4.1k"
-       image @586.83,259.5,11,11 deco
-   generic @232,318,848,196
-    generic @232,318,848,33
-     heading @232,318,848,18 t="CheckpointBar"
-     text @232,338,848,13 t="Interactive agent checkpoint rail with diff summary and spring-animated rewind action."
-    generic #ao-cp @232,359,848,155
-     generic @249,376,814,16
-      image @249,377,14,14 deco
-      text @271,376,118.06,16 t="Agent checkpoints"
-      generic @397.06,384,591.37,0
-      text @996.43,377.5,66.57,13 t="3 snapshots"
-     generic @249,404,814,27
-      button #ao-cp-cp-cp-1 @249,404,104.35,27 lb="Checkpoint r1 Scaffold ai_ops tokens" tab
-       image @260,411.5,12,12 deco
-       text @278,411,14.22,13 t="r1"
-       text @298.22,411,44.13,13 t="12m ago"
-      generic @359.35,416.75,14,1.5
-      button #ao-cp-cp-cp-2 @379.35,404,98.8,27 lb="Checkpoint r2 Add spring context meter" tab
-       image @390.35,411.5,12,12 deco
-       text @408.35,411,14.22,13 t="r2"
-       text @428.56,411,38.59,13 t="7m ago"
-      generic @484.15,416.75,14,1.5
-      button #ao-cp-cp-cp-3 @504.15,404,99.18,27 lb="Checkpoint r3 Wire gallery state and scripts" tab
-       image @515.15,411.5,12,12 deco
-       text @533.15,411,14.22,13 t="r3"
-       text @553.37,411,38.96,13 t="2m ago"
-     generic #ao-cp-detail-cp-2 @249,443,814,54
-      generic @262,454,670.91,32
-       text @262,454,670.91,16 t="Add spring context meter"
-       text @262,473,670.91,13 t="3 files, +142 / -18"
-      button #ao-cp-restore @944.91,454.5,105.09,31 lb="Restore r2" tab
-       image @957.91,463.5,13,13 deco
-       text @976.91,462.5,60.09,15 t="Restore r2"
-   generic @232,538,848,272
-    generic @232,538,416,272
-     generic @232,538,416,272
-      generic @232,538,416,46
-       heading @232,538,416,18 t="AutonomyDial"
-       text @232,558,416,26 t="Four-tier agent autonomy posture control with live capability permission indicators."
-      generic #ao-auto @232,592,416,218
-       generic @249,609,382,17
-        image @249,610,15,15 deco
-        text @272,609.5,103.61,16 t="Agent autonomy"
-        generic @383.61,617.5,177.41,0
-        generic @569.02,609,61.98,17
-         text @577.02,611,45.98,13 t="Elevated"
-       radiogroup #ao-auto-group @249,638,382,39 lb="Agent autonomy"
-        radio #ao-auto-lvl-0 @253,642,89.06,31 lb="Ask always" ck=false tab
-         text @265.63,650,63.79,15 t="Ask always"
-        radio #ao-auto-lvl-1 @346.06,642,83,31 lb="Safe edits" ck=false tab
-         text @358.69,650,57.73,15 t="Safe edits"
-        radio #ao-auto-lvl-2 @433.06,642,91.72,31 lb="Supervised" ck tab
-         text @445.69,650,66.45,15 t="Supervised"
-        radio #ao-auto-lvl-3 @528.78,642,98.22,31 lb="Autonomous" ck=false tab
-         text @541.41,650,72.95,15 t="Autonomous"
-       text @249,689,382,30 t="Edit files and run local verification tests; pause before pushing or deploying."
-       generic @249,731,382,62
-        generic @249,731,130.29,27
-         image @260,738,13,13 deco
-         text @279,738,89.29,13 t="Read workspace"
-        generic @387.29,731,128.22,27
-         image @398.29,738,13,13 deco
-         text @417.29,738,87.22,13 t="Edit source files"
-        generic @249,766,121.01,27
-         image @260,773,13,13 deco
-         text @279,773,80.01,13 t="Run local tests"
-        generic @378.01,766,150.82,27
-         image @389.01,773,13,13 deco
-         text @408.01,773,109.82,13 t="Push remote branch"
-    generic @664,538,416,272
-     generic @664,538,416,269
-      generic @664,538,416,46
-       heading @664,538,416,18 t="AgentHandoffCard"
-       text @664,558,416,26 t="Escalation handoff card with route summary, confidence score, and decision actions."
-      generic #ao-handoff @664,592,416,215
-       generic @681,609,382,23
-        generic @681,609,115.75,23
-         image @690,614,13,13 deco
-         text @708,614,79.75,13 t="Release Agent"
-        image @802.75,614.5,12,12 deco
-        generic @820.75,609,136.23,23
-         image @829.75,614,13,13 deco
-         text @847.75,614,100.23,13 t="Security Reviewer"
-        generic @962.98,620.5,26.94,0
-        generic @995.92,611,67.08,19
-         text @1003.92,614,51.08,13 t="Accepted"
-       generic @681,644,382,103
-        generic @694,655,356,30
-         text @694,655,252.8,30 t="Production migration touches billing schema"
-         text @954.8,663.5,95.2,13 t="91% confidence"
-        text @694,691,356,45 t="Detected 2 destructive column alterations in migrations/042_billing.sql. Requesting human sign-off before running apply."
-       generic @681,759,382,31
-        button #ao-handoff-accept @681,759,115.08,31 lb="Accept handoff" tab
-         text @694,767,89.08,15 t="Accept handoff"
-        button #ao-handoff-redirect @804.08,759,74.63,31 lb="Redirect" tab
-         text @817.08,767,48.63,15 t="Redirect"
-        button #ao-handoff-takeover @886.72,759,81.23,31 lb="Take over" tab
-         text @899.72,767,55.23,15 t="Take over"
-   generic @232,834,848,253
-    generic @232,834,848,33
-     heading @232,834,848,18 t="TestResultsPanel"
-     text @232,854,848,13 t="Structured suite runner with status filters and expandable failure stack traces."
-    generic #ao-tests @232,875,848,212
-     generic @249,892,814,25
-      image @249,897,15,15 deco
-      text @272,896.5,156.68,16 t="weft-kit integration suite"
-      text @436.68,898,71.09,13 t="50% passed"
-      generic @515.77,904.5,468.46,0
-      button #ao-tests-rerun @992.23,892,70.77,25 lb="Rerun suite" tab
-       image @1003.23,899,11,11 deco
-       text @1019.23,898,32.77,13 t="Rerun"
-     generic @249,927,814,23
-      button #ao-tests-flt-all @249,927,55.22,23 lb="All (4)" tab
-       text @260,932,33.22,13 t="All (4)"
-      button #ao-tests-flt-passed @310.22,927,80.28,23 lb="Passed (2)" tab
-       text @321.22,932,58.28,13 t="Passed (2)"
-      button #ao-tests-flt-failed @396.5,927,74.08,23 lb="Failed (1)" tab
-       text @407.5,932,52.08,13 t="Failed (1)"
-      button #ao-tests-flt-skipped @476.58,927,83.81,23 lb="Skipped (1)" tab
-       text @487.58,932,61.81,13 t="Skipped (1)"
-     generic @249,960,814,110
-      generic @249,960,814,110
-       button #ao-tests-row-tc-2 @249,960,814,33 lb="Inspect test shaders::backdrop_blur_contrast" tab
-        image @260,970,13,13 deco
-        text @281,969,687,15 t="shaders::backdrop_blur_contrast"
-        generic @976,970,56,13
-         text @998,970,34,13 t="29 ms"
-        image @1040,970.5,12,12 deco
-       generic #ao-tests-trace-tc-2:wrap @249,997,814,73
-        generic #ao-tests-trace-tc-2:body @249,997,814,73
-         text @262,1008,788,13 t="assertion `left >= right` failed: contrast 3.82 < 4.50"
-         generic @262,1027,788,13
-          text @262,1027,630.4,13 t="at weft_kit::shaders::verify_contrast"
-          text @900.4,1027,149.6,13 t="kit/src/shaders.rs:418"
-         generic @262,1046,788,13
-          text @262,1046,623.6,13 t="at scripts::shaders_dark"
-          text @893.6,1046,156.4,13 t="kit/tests/scripts.rs:62"
-   generic @232,1111,848,233
-    generic @232,1111,848,33
-     heading @232,1111,848,18 t="InlineCitationCard"
-     text @232,1131,848,13 t="Numbered inline source pills paired with a paginated quote preview card."
-    generic #ao-cite @232,1152,848,192
-     text @249,1169,814,16 t="Weft compiles declarative UI trees into retained GPU draw lists with zero unsafe Rust and 0 Hz idle frame wakeups."
-     generic @249,1197,814,24
-      button #ao-cite-cite-0 @249,1197,102.78,24 lb="Source 1: docs.weft.dev" tab
-       text @258,1202.5,6.8,13 t="1"
-       text @269.8,1202.5,72.98,13 t="docs.weft.dev"
-      button #ao-cite-cite-1 @357.78,1197,65.51,24 lb="Source 2: w3.org" tab
-       text @366.78,1202.5,6.8,13 t="2"
-       text @378.58,1202.5,35.71,13 t="w3.org"
-      button #ao-cite-cite-2 @429.28,1197,138.87,24 lb="Source 3: developer.apple.com" tab
-       text @438.28,1202.5,6.8,13 t="3"
-       text @450.08,1202.5,109.07,13 t="developer.apple.com"
-     generic #ao-cite-src-1 @249,1233,814,94
-      generic @262,1244,788,15
-       image @262,1245,13,13 deco
-       text @283,1244,731.74,15 t="WCAG 2.2 Contrast Specification"
-       text @1022.74,1245,27.26,13 t="2025"
-      text @262,1267,788,15 t="Normal text maintains at least a 4.5:1 luminance contrast ratio; graphical boundaries require 3:1."
-      generic @262,1290,788,26
-       text @262,1296.5,34,13 t="2 / 3"
-       button #ao-cite-prev @304,1290,26,26 lb="Previous source" tab
-        image @311,1297,12,12 deco
-       button #ao-cite-next @338,1290,26,26 lb="Next source" tab
-        image @345,1297,12,12 deco
-       generic @372,1303,560.09,0
-       button #ao-cite-open @940.09,1290.5,109.91,25 lb="Open source" tab
-        image @951.09,1297,12,12 deco
-        text @968.09,1296.5,70.91,13 t="Open source"
-   text #ao-note @232,1368,848,16 t="Inspecting citation #2"
+    generic #ao-ctx @232,143,848,154
+     generic @249,160,814,28
+      image @249,166.5,15,15 deco
+      text @272,166,80.62,16 t="Atlas 4.5 Pro"
+      generic @360.63,164,71.18,20
+       text @369.63,167.5,53.18,13 t="72% used"
+      generic @439.8,174,372.15,0
+      text @819.95,167.5,142.8,13 t="92.5k / 128.0k tokens"
+      button #ao-ctx-compact @970.75,160,92.25,28 lb="Compact context" tab
+       image @978.75,167,14,14 deco
+       text @998.75,166,56.25,16 t="Compact"
+     group #ao-ctx-bar @249,200,814,31 lb="Context breakdown"
+      generic @249,200,814,10
+       generic @250,201,77.69,8
+       generic @329.69,201,114.03,8
+       generic @445.73,201,260.65,8
+       generic @708.38,201,61.4,8
+       generic @771.78,201,65.79,8
+       generic @839.57,201,222.43,8
+      generic @249,218,814,13
+       generic @249,218,90.68,13
+        generic @249,220.5,8,8
+        text @262,218,38.68,13 t="System"
+        text @305.68,218,34,13 t="12.4k"
+       generic @351.68,218,79.76,13
+        generic @351.68,220.5,8,8
+        text @364.68,218,27.76,13 t="Tools"
+        text @397.44,218,34,13 t="18.2k"
+       generic @443.44,218,89.67,13
+        generic @443.44,220.5,8,8
+        text @456.44,218,37.67,13 t="History"
+        text @499.11,218,34,13 t="41.6k"
+       generic @545.1,218,78.38,13
+        generic @545.1,220.5,8,8
+        text @558.1,218,33.18,13 t="Cache"
+        text @596.28,218,27.2,13 t="9.8k"
+       generic @635.48,218,118.41,13
+        generic @635.48,220.5,8,8
+        text @648.48,218,66.41,13 t="Attachments"
+        text @719.89,218,34,13 t="10.5k"
+     generic @249,243,814,1
+     generic @249,256,814,24
+      button #ao-ctx-att-att-1 @249,256,171.45,24 lb="Remove kit/src/ai_ops.rs" tab
+       image @259,262,12,12 deco
+       text @276,261.5,86.25,13 t="kit/src/ai_ops.rs"
+       text @367.25,261.5,27.2,13 t="6.4k"
+       image @399.45,262.5,11,11 deco
+      button #ao-ctx-att-att-2 @428.45,256,179.38,24 lb="Remove core/src/layout.rs" tab
+       image @438.45,262,12,12 deco
+       text @455.45,261.5,94.18,13 t="core/src/layout.rs"
+       text @554.63,261.5,27.2,13 t="4.1k"
+       image @586.83,262.5,11,11 deco
+   generic @232,321,848,197
+    generic @232,321,848,33
+     heading @232,321,848,18 t="CheckpointBar"
+     text @232,341,848,13 t="Interactive agent checkpoint rail with diff summary and spring-animated rewind action."
+    generic #ao-cp @232,362,848,156
+     generic @249,379,814,16
+      image @249,380,14,14 deco
+      text @271,379,118.06,16 t="Agent checkpoints"
+      generic @397.06,387,593.91,0
+      text @998.97,380.5,64.03,13 t="3 snapshots"
+     generic @249,407,814,28
+      button #ao-cp-cp-cp-1 @249,407,104.43,28 lb="Checkpoint r1 Scaffold ai_ops tokens" ck=false tab
+       image @261,414.5,13,13 deco
+       text @279,414.5,9.83,13 t="r1"
+       text @293.83,414.5,47.6,13 t="12m ago"
+      generic @359.43,420.25,14,1.5
+      button #ao-cp-cp-cp-2 @379.43,407,99.13,28 lb="Checkpoint r2 Add spring context meter" ck tab
+       image @391.43,414.5,13,13 deco
+       text @409.43,414.5,11.34,13 t="r2"
+       text @425.77,414.5,40.8,13 t="7m ago"
+      generic @484.57,420.25,14,1.5
+      button #ao-cp-cp-cp-3 @504.57,407,99.4,28 lb="Checkpoint r3 Wire gallery state and scripts" ck=false tab
+       image @516.57,414.5,13,13 deco
+       text @534.57,414.5,11.6,13 t="r3"
+       text @551.17,414.5,40.8,13 t="2m ago"
+     generic #ao-cp-detail-cp-2 @249,447,814,54
+      generic @262,458,665.67,32
+       text @262,458,665.67,16 t="Add spring context meter"
+       text @262,477,665.67,13 t="3 files, +142 / -18"
+      button #ao-cp-restore @939.67,458,110.33,32 lb="Restore r2" tab
+       image @952.67,467,14,14 deco
+       text @972.67,466,64.33,16 t="Restore r2"
+   generic @232,542,848,276
+    generic @232,542,416,276
+     generic @232,542,416,276
+      generic @232,542,416,46
+       heading @232,542,416,18 t="AutonomyDial"
+       text @232,562,416,26 t="Four-tier agent autonomy posture control with live capability permission indicators."
+      generic #ao-auto @232,596,416,222
+       generic @249,613,382,20
+        image @249,615.5,15,15 deco
+        text @272,615,103.61,16 t="Agent autonomy"
+        generic @383.61,623,175.41,0
+        generic @567.02,613,63.98,20
+         text @576.02,616.5,45.98,13 t="Elevated"
+       radiogroup #ao-auto-group @249,645,382,36 lb="Agent autonomy"
+        generic #ao-auto-group:glide @253,649,374,28
+         generic #ao-auto-group:pre @253,649,186,28
+         generic #ao-auto-group:pill @439,649,95,28
+         generic #ao-auto-group:post @534,649,93,28
+        radio #ao-auto-lvl-0 @253,649,106,28 lb="Ask always" ck=false tab
+         text @271.83,655,68.34,16 t="Ask always"
+        radio #ao-auto-lvl-1 @359,649,106,28 lb="Safe edits" ck=false tab
+         text @381.11,655,61.78,16 t="Safe edits"
+        radio #ao-auto-lvl-2 @465,649,106,28 lb="Supervised" ck tab
+         text @482.39,655,71.23,16 t="Supervised"
+        radio #ao-auto-lvl-3 @571,649,106,28 lb="Autonomous" ck=false tab
+         text @584.87,655,78.27,16 t="Autonomous"
+       text @249,693,382,32 t="Edit files and run local verification tests; pause before pushing or deploying."
+       generic @249,737,382,64
+        generic @249,737,129.89,28
+         image @261,744.5,13,13 deco
+         text @279,744.5,87.89,13 t="Read workspace"
+        generic @386.89,737,128.13,28
+         image @398.89,744.5,13,13 deco
+         text @416.89,744.5,86.13,13 t="Edit source files"
+        generic @249,773,120.97,28
+         image @261,780.5,13,13 deco
+         text @279,780.5,78.97,13 t="Run local tests"
+        generic @377.97,773,150.11,28
+         image @389.97,780.5,13,13 deco
+         text @407.97,780.5,108.11,13 t="Push remote branch"
+    generic @664,542,416,276
+     generic @664,542,416,276
+      generic @664,542,416,46
+       heading @664,542,416,18 t="AgentHandoffCard"
+       text @664,562,416,26 t="Escalation handoff card with route summary, confidence score, and decision actions."
+      generic #ao-handoff @664,596,416,222
+       generic @681,613,382,24
+        generic @681,613,113.7,24
+         image @691,619,12,12 deco
+         text @708,618.5,76.7,13 t="Release Agent"
+        image @800.7,619,12,12 deco
+        generic @818.7,613,133.42,24
+         image @828.7,619,12,12 deco
+         text @845.7,618.5,96.42,13 t="Security Reviewer"
+        generic @958.12,625,29.8,0
+        generic @993.92,615,69.08,20
+         text @1002.92,618.5,51.08,13 t="Accepted"
+       generic @681,649,382,108
+        generic @694,660,356,32
+         text @694,660,252.8,32 t="Production migration touches billing schema"
+         text @954.8,669.5,95.2,13 t="91% confidence"
+        text @694,698,356,48 t="Detected 2 destructive column alterations in migrations/042_billing.sql. Requesting human sign-off before running apply."
+       generic @681,769,382,32
+        button #ao-handoff-accept @681,769,119.44,32 lb="Accept handoff" tab
+         text @693,777,95.44,16 t="Accept handoff"
+        button #ao-handoff-redirect @808.44,769,76.08,32 lb="Redirect" tab
+         text @820.44,777,52.08,16 t="Redirect"
+        button #ao-handoff-takeover @892.52,769,83.15,32 lb="Take over" tab
+         text @904.52,777,59.15,16 t="Take over"
+   generic @232,842,848,258
+    generic @232,842,848,33
+     heading @232,842,848,18 t="TestResultsPanel"
+     text @232,862,848,13 t="Structured suite runner with status filters and expandable failure stack traces."
+    generic #ao-tests @232,883,848,217
+     generic @249,900,814,28
+      image @249,906.5,15,15 deco
+      text @272,906,156.68,16 t="weft-kit integration suite"
+      text @436.68,907.5,68,13 t="50% passed"
+      generic @512.68,914,469.85,0
+      button #ao-tests-rerun @990.53,900,72.47,28 lb="Rerun suite" tab
+       image @998.53,907,14,14 deco
+       text @1018.53,906,36.47,16 t="Rerun"
+     generic @249,938,814,24
+      button #ao-tests-flt-all @249,938,53.04,24 lb="All (4)" ck=false tab
+       text @259,943.5,33.04,13 t="All (4)"
+      button #ao-tests-flt-passed @308.04,938,77.43,24 lb="Passed (2)" ck=false tab
+       text @318.04,943.5,57.43,13 t="Passed (2)"
+      button #ao-tests-flt-failed @391.47,938,69.14,24 lb="Failed (1)" ck tab
+       text @401.47,943.5,49.14,13 t="Failed (1)"
+      button #ao-tests-flt-skipped @466.61,938,81.06,24 lb="Skipped (1)" ck=false tab
+       text @476.61,943.5,61.06,13 t="Skipped (1)"
+     generic @249,972,814,111
+      generic @249,972,814,111
+       button #ao-tests-row-tc-2 @249,972,814,34 lb="Inspect test shaders::backdrop_blur_contrast" tab
+        image @260,982.5,13,13 deco
+        text @281,981,687,16 t="shaders::backdrop_blur_contrast"
+        generic @976,982.5,56,13
+         text @998,982.5,34,13 t="29 ms"
+        image @1040,983,12,12 deco
+       generic #ao-tests-trace-tc-2:wrap @249,1010,814,73
+        generic #ao-tests-trace-tc-2:body @249,1010,814,73
+         text @262,1021,788,13 t="assertion `left >= right` failed: contrast 3.82 < 4.50"
+         generic @262,1040,788,13
+          text @262,1040,630.4,13 t="at weft_kit::shaders::verify_contrast"
+          text @900.4,1040,149.6,13 t="kit/src/shaders.rs:418"
+         generic @262,1059,788,13
+          text @262,1059,623.6,13 t="at scripts::shaders_dark"
+          text @893.6,1059,156.4,13 t="kit/tests/scripts.rs:62"
+   generic @232,1124,848,237
+    generic @232,1124,848,33
+     heading @232,1124,848,18 t="InlineCitationCard"
+     text @232,1144,848,13 t="Numbered inline source pills paired with a paginated quote preview card."
+    generic #ao-cite @232,1165,848,196
+     text @249,1182,814,16 t="Weft compiles declarative UI trees into retained GPU draw lists with zero unsafe Rust and 0 Hz idle frame wakeups."
+     generic @249,1210,814,24
+      button #ao-cite-cite-0 @249,1210,112.51,24 lb="Source 1: docs.weft.dev" ck=false tab
+       text @259,1215.5,92.51,13 t="[1] docs.weft.dev"
+      button #ao-cite-cite-1 @367.51,1210,75.68,24 lb="Source 2: w3.org" ck tab
+       text @377.51,1215.5,55.68,13 t="[2] w3.org"
+      button #ao-cite-cite-2 @449.19,1210,151,24 lb="Source 3: developer.apple.com" ck=false tab
+       text @459.19,1215.5,131,13 t="[3] developer.apple.com"
+     generic #ao-cite-src-1 @249,1246,814,98
+      generic @262,1257,788,16
+       image @262,1258.5,13,13 deco
+       text @283,1257,731.74,16 t="WCAG 2.2 Contrast Specification"
+       text @1022.74,1258.5,27.26,13 t="2025"
+      text @262,1281,788,16 t="Normal text maintains at least a 4.5:1 luminance contrast ratio; graphical boundaries require 3:1."
+      generic @262,1305,788,28
+       text @262,1312.5,34,13 t="2 / 3"
+       button #ao-cite-prev @304,1305,28,28 lb="Previous source" tab
+        image @311,1312,14,14 deco
+       button #ao-cite-next @340,1305,28,28 lb="Next source" tab
+        image @347,1312,14,14 deco
+       generic @376,1319,549.1,0
+       button #ao-cite-open @933.1,1305,116.9,28 lb="Open source" tab
+        image @942.1,1312,14,14 deco
+        text @962.1,1311,78.9,16 t="Open source"
+   text #ao-note @232,1385,848,16 t="Inspecting citation #2"
  group #toasts @1084,884,0,0 lb="Notifications"

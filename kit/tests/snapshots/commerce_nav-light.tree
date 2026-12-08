@@ -157,261 +157,265 @@ generic @0,0,1100,900
   generic @232,20,848,66
    heading @232,20,848,30 t="Navigation & Billing"
    text @232,54,848,32 t="Navigation, onboarding, and billing patterns: NavigationMenu, Questionnaire, FeatureMatrix, PaymentMethodCard, TeamRoster, and MarqueeStrip."
-  generic @232,102,848,778 sc=0,0,0,826
-   generic @232,102,848,314
+  generic @232,102,848,778 sc=0,0,0,843
+   generic @232,102,848,316
     generic @232,102,848,33
      heading @232,102,848,18 t="NavigationMenu"
      text @232,122,848,13 t="Horizontal top-level navigation bar with spring-animated rich dropdown panels."
-    generic #cn-nav @232,143,848,273
-     navigation #cn-nav-bar @249,160,814,47 lb="Primary navigation"
-      button #cn-nav-trig-0 @260,169,93.51,29 lb="Platform" tab
-       text @272,176,52.51,15 t="Platform"
-       image @329.51,177.5,12,12 deco
-      button #cn-nav-trig-1 @359.51,169,108.49,29 lb="Developers" tab
-       text @371.51,176,67.49,15 t="Developers"
-       image @443.99,177.5,12,12 deco
-      button #cn-nav-trig-2 @473.99,169,97.66,29 lb="Company" tab
-       text @485.99,176,56.66,15 t="Company"
-       image @547.66,177.5,12,12 deco
-     generic #cn-nav-panel-wrap @249,217,814,182
-      generic #cn-nav-panel-0 @249,217,814,182
-       button #cn-nav-feat @262,230,210,156 lb="Weft Desktop Engine" tab
-        image @277,245,16,16 deco
-        text @277,267,180,16 t="Weft Desktop Engine"
-        text @277,289,180,39 t="Native Metal and wgpu rendering with declarative Rust layout and zero unsafe code."
-       generic @484,230,566,156
-        button #cn-nav-link-kit @484,230,566,48 lb="Component Kit" tab
-         image @495,247,14,14 deco
-         generic @519,239,520,30
-          text @519,239,520,15 t="Component Kit"
+    generic #cn-nav @232,143,848,275
+     navigation #cn-nav-bar @249,160,814,46 lb="Primary navigation"
+      button #cn-nav-trig-0 @260,169,87.05,28 lb="Platform" ck tab
+       text @268,175,53.05,16 t="Platform"
+       image @327.05,177,12,12 deco
+      button #cn-nav-trig-1 @353.05,169,103.81,28 lb="Developers" ck=false tab
+       text @361.05,175,69.81,16 t="Developers"
+       image @436.85,177,12,12 deco
+      button #cn-nav-trig-2 @462.85,169,92.66,28 lb="Company" ck=false tab
+       text @470.85,175,58.66,16 t="Company"
+       image @535.51,177,12,12 deco
+     generic #cn-nav-panel-wrap @249,216,814,185
+      generic #cn-nav-panel-0 @249,216,814,185
+       button #cn-nav-feat @262,229,210,159 lb="Weft Desktop Engine" tab
+        image @277,244,16,16 deco
+        text @277,266,180,16 t="Weft Desktop Engine"
+        text @277,288,180,39 t="Native Metal and wgpu rendering with declarative Rust layout and zero unsafe code."
+       generic @484,229,566,159
+        button #cn-nav-link-kit @484,229,566,49 lb="Component Kit" tab
+         image @495,246.5,14,14 deco
+         generic @519,238,520,31
+          text @519,238,520,16 t="Component Kit"
           text @519,256,520,13 t="160+ themed controls, charts, and agent views"
-        button #cn-nav-link-shaders @484,284,566,48 lb="Shader Studio" tab
-         image @495,301,14,14 deco
-         generic @519,293,520,30
-          text @519,293,520,15 t="Shader Studio"
-          text @519,310,520,13 t="Hardware backdrop blur and procedural gradients"
-        button #cn-nav-link-scripts @484,338,566,48 lb="Visual QA Runner" tab
-         image @495,355,14,14 deco
-         generic @519,347,520,30
-          text @519,347,520,15 t="Visual QA Runner"
-          text @519,364,520,13 t="Deterministic headless snapshots and tree checks"
-   generic @232,440,848,332
-    generic @232,440,416,332
-     generic @232,440,416,332
-      generic @232,440,416,46
-       heading @232,440,416,18 t="Questionnaire"
-       text @232,460,416,26 t="Multi-step interactive survey flow with progress bar, choice toggles, and recorded summary."
-      generic #cn-quiz @232,494,416,278
-       generic @249,511,382,15
-        image @249,511,15,15 deco
-        text @272,511,62.36,15 t="Step 1 of 2"
-        generic @342.36,518.5,260.25,0
-        text @610.6,512,20.4,13 t="50%"
-       generic @249,538,382,6
-        generic @249,538,191,6
-        generic @440,538,191,6
-       generic #cn-quiz-step-0 @249,556,382,199
-        generic @249,556,382,33
-         text @249,556,382,17 t="Which desktop platform is your primary target?"
-         text @249,576,382,13 t="Used to prioritize shader and packaging defaults (Select one)"
-        generic @249,599,382,117
-         button #cn-quiz-opt-0 @249,599,382,35 lb="macOS (Apple Silicon)" tab
-          image @262,609.5,14,14 deco
-          text @286,609,136.62,15 t="macOS (Apple Silicon)"
-         button #cn-quiz-opt-1 @249,640,382,35 lb="Linux (Wayland / Vulkan)" tab
-          image @262,650.5,14,14 deco
-          text @286,650,143.68,15 t="Linux (Wayland / Vulkan)"
-         button #cn-quiz-opt-2 @249,681,382,35 lb="Windows (DX12)" tab
-          image @262,691.5,14,14 deco
-          text @286,691,96.49,15 t="Windows (DX12)"
-        generic @249,726,382,29
-         generic @249,740.5,272.49,0
-         button #cn-quiz-next @529.49,726,101.51,29 lb="Next step" tab
-          text @543.49,733,56.51,15 t="Next step"
-          image @605,734.5,12,12 deco
-    generic @664,440,416,332
-     generic @664,440,416,284
-      generic @664,440,416,33
-       heading @664,440,416,18 t="PaymentMethodCard"
-       text @664,460,416,13 t="Saved corporate payment cards with default selection and inline vault drawer."
-      generic #cn-pay @664,481,416,243
-       generic @681,498,382,25
-        image @681,503,15,15 deco
-        text @704,502.5,113.98,16 t="Payment methods"
-        generic @825.98,510.5,139.79,0
-        button #cn-pay-add @973.77,498,89.23,25 lb="Add card" tab
-         image @984.77,504.5,12,12 deco
-         text @1001.77,504,50.23,13 t="Add card"
-       radiogroup #cn-pay-group @681,535,382,172 lb="Payment methods"
-        radio #cn-pay-card-pm-visa @681,535,382,52 lb="Visa ending in 4242" ck tab
-         image @694,553.5,15,15 deco
-         generic @719,550.5,39.39,21
-          text @727,554.5,23.39,13 t="Visa"
-         generic @768.39,546,216.72,30
-          text @768.39,546,216.72,15 t="•••• •••• •••• 4242"
-          text @768.39,563,216.72,13 t="Platform Infra  Expires 08/28"
-         generic @995.11,552.5,54.89,17
-          text @1003.11,554.5,38.89,13 t="Default"
-        radio #cn-pay-card-pm-mc @681,595,382,52 lb="Mastercard ending in 8819" ck=false tab
-         image @694,613.5,15,15 deco
-         generic @719,610.5,78.16,21
-          text @727,614.5,62.16,13 t="Mastercard"
-         generic @807.16,606,242.84,30
-          text @807.16,606,242.84,15 t="•••• •••• •••• 8819"
-          text @807.16,623,242.84,13 t="Design Ops  Expires 11/27"
-        radio #cn-pay-card-pm-amex @681,655,382,52 lb="Amex ending in 1004" ck=false tab
-         image @694,673.5,15,15 deco
-         generic @719,670.5,46.5,21
-          text @727,674.5,30.5,13 t="Amex"
-         generic @775.5,666,274.5,30
-          text @775.5,666,274.5,15 t="•••• •••• •••• 1004"
-          text @775.5,683,274.5,13 t="Research Lab  Expires 04/29"
-   generic @232,796,848,272
-    generic @232,796,848,33
-     heading @232,796,848,18 t="FeatureMatrix"
-     text @232,816,848,13 t="Grouped multi-tier capability comparison table with interactive tier highlight."
-    generic #cn-matrix @232,837,848,231
-     generic @233,838,846,64
-      text @245,862.5,258.78,15 t="Capability"
-      button #cn-matrix-tier-0 @511.78,848,179.74,44 lb="Select Starter plan" tab
-       text @580.2,855,42.9,15 t="Starter"
-       text @577.85,872,47.6,13 t="$0 / mo"
-      button #cn-matrix-tier-1 @699.52,848,179.74,44 lb="Select Growth plan" tab
-       text @767.15,855,44.48,15 t="Growth"
-       text @762.19,872,54.4,13 t="$49 / mo"
-      button #cn-matrix-tier-2 @887.26,848,179.74,44 lb="Select Enterprise plan" tab
-       text @945.52,855,63.22,15 t="Enterprise"
-       text @956.73,872,40.8,13 t="Custom"
-     generic @233,902,846,1
-     generic @233,903,846,39
-      text @245,915,265.04,15 t="Visual QA snapshots"
-      generic @518.04,912,177.65,21
-       text @581.99,916,49.76,13 t="25 / mo"
-      generic @703.7,912,177.65,21
-       text @760.53,916,63.98,13 t="Unlimited"
-      generic @889.35,912,177.65,21
-       text @946.18,916,63.98,13 t="Unlimited"
-     generic @233,942,846,1
-     generic @233,943,846,40
-      text @245,955.5,265.04,15 t="GPU shader presets"
-      generic @518.04,952,177.65,22
-       image @599.87,956,14,14 deco
-      generic @703.7,952,177.65,22
-       image @785.52,956,14,14 deco
-      generic @889.35,952,177.65,22
-       image @971.17,956,14,14 deco
-     generic @233,983,846,1
-     generic @233,984,846,41
-      text @245,997,265.04,15 t="SAML SSO and audit logs"
-      generic @518.04,993,177.65,23
-       text @604.04,997,5.66,15 t="-"
-      generic @703.7,993.5,177.65,22
-       image @785.52,997.5,14,14 deco
-      generic @889.35,993.5,177.65,22
-       image @971.17,997.5,14,14 deco
-     generic @233,1025,846,1
-     generic @233,1026,846,41
-      text @245,1039,265.04,15 t="Dedicated Metal runners"
-      generic @518.04,1035,177.65,23
-       text @604.04,1039,5.66,15 t="-"
-      generic @703.7,1035,177.65,23
-       text @789.69,1039,5.66,15 t="-"
-      generic @889.35,1035.5,177.65,22
-       image @971.17,1039.5,14,14 deco
-   generic @232,1092,848,352
-    generic @232,1092,848,33
-     heading @232,1092,848,18 t="TeamRoster"
-     text @232,1112,848,13 t="Role-filterable workspace directory with initials avatars, live presence dots, and selection."
-    generic #cn-roster @232,1133,848,311
-     generic @249,1150,814,16
-      text @249,1150,131.16,16 t="Workspace directory"
-      generic @388.16,1158,623.59,0
-      text @1019.75,1151.5,43.25,13 t="3 online"
-     generic @249,1176,814,23
-      button #cn-roster-role-all @249,1176,57.09,23 lb="All roles" tab
-       text @260,1181,35.09,13 t="All (4)"
-      button #cn-roster-role-eng @312.09,1176,86.57,23 lb="Engineering" tab
-       text @323.09,1181,64.57,13 t="Engineering"
-      button #cn-roster-role-des @404.66,1176,59.71,23 lb="Design" tab
-       text @415.66,1181,37.71,13 t="Design"
-      button #cn-roster-role-ops @470.36,1176,82.07,23 lb="Operations" tab
-       text @481.36,1181,60.07,13 t="Operations"
-     generic @249,1209,814,218
-      button #cn-roster-member-m-1 @249,1209,814,50 lb="Hana Sato" tab
-       generic @260,1218,32,32
-        generic @260,1218,32,32
-         text @267.75,1227.5,16.5,13 t="HS"
-        generic @283,1241,9,9
-       generic @302,1219,602.18,30
-        text @302,1219,602.18,15 t="Hana Sato"
-        text @302,1236,602.18,13 t="Principal Graphics Engineer"
-       generic @914.18,1225.5,79.82,17
-        text @922.18,1227.5,63.82,13 t="Engineering"
-       text @1004,1227.5,48,13 t="UTC+9"
-      button #cn-roster-member-m-2 @249,1265,814,50 lb="Nadia Lind" tab
-       generic @260,1274,32,32
-        generic @260,1274,32,32
-         text @268.24,1283.5,15.52,13 t="NL"
-        generic @283,1297,9,9
-       generic @302,1275,628.88,30
-        text @302,1275,628.88,15 t="Nadia Lind"
-        text @302,1292,628.88,13 t="Design Systems Lead"
-       generic @940.88,1281.5,53.12,17
-        text @948.88,1283.5,37.12,13 t="Design"
-       text @1004,1283.5,48,13 t="UTC+1"
-      button #cn-roster-member-m-3 @249,1321,814,50 lb="Devon Park" tab
-       generic @260,1330,32,32
-        generic @260,1330,32,32
-         text @267.92,1339.5,16.16,13 t="DP"
-        generic @283,1353,9,9
-       generic @302,1331,606.74,30
-        text @302,1331,606.74,15 t="Devon Park"
-        text @302,1348,606.74,13 t="Release Reliability"
-       generic @918.74,1337.5,75.26,17
-        text @926.74,1339.5,59.26,13 t="Operations"
-       text @1004,1339.5,48,13 t="UTC-8"
-      button #cn-roster-member-m-4 @249,1377,814,50 lb="Tariq Mansour" tab
-       generic @260,1386,32,32
-        generic @260,1386,32,32
-         text @267.08,1395.5,17.84,13 t="TM"
-        generic @283,1409,9,9
-       generic @302,1387,602.18,30
-        text @302,1387,602.18,15 t="Tariq Mansour"
-        text @302,1404,602.18,13 t="Core Layout Architect"
-       generic @914.18,1393.5,79.82,17
-        text @922.18,1395.5,63.82,13 t="Engineering"
-       text @1004,1395.5,48,13 t="UTC+0"
-   generic @232,1468,848,198
-    generic @232,1468,848,33
-     heading @232,1468,848,18 t="MarqueeStrip"
-     text @232,1488,848,13 t="Interactive showcase card strip with smooth spring step controls at 0 Hz idle CPU."
-    generic #cn-marquee @232,1509,848,157
-     generic @249,1526,814,28
-      text @249,1532,106.79,16 t="Live benchmarks"
-      text @363.79,1533.5,81.6,13 t="Window 1 / 5"
-      generic @453.39,1540,537.61,0
-      button #cn-marquee-left @999,1526,28,28 lb="Shift left" tab
-       image @1006.5,1533.5,13,13 deco
-      button #cn-marquee-right @1035,1526,28,28 lb="Shift right" tab
-       image @1042.5,1533.5,13,13 deco
-     generic #cn-marquee-window-0 @249,1566,814,83
-      button #cn-marquee-card-0 @249,1566,269.99,83 lb="p99 render pass" tab
-       generic @262,1579,243.99,14
-        image @262,1579,14,14 deco
-        text @282,1579.5,58.72,13 t="Frame time"
-       text @262,1599,243.99,16 t="p99 render pass"
-       text @262,1621,243.99,15 t="1.8 ms"
-      button #cn-marquee-card-1 @528.99,1566,268.31,83 lb="Idle resident set" tab
-       generic @541.99,1579,242.31,14
-        image @541.99,1579,14,14 deco
-        text @561.99,1579.5,42.57,13 t="Memory"
-       text @541.99,1599,242.31,16 t="Idle resident set"
-       text @541.99,1621,242.31,15 t="24 MB"
-      button #cn-marquee-card-2 @807.3,1566,255.7,83 lb="Unsafe blocks" tab
-       generic @820.3,1579,229.7,14
-        image @820.3,1579,14,14 deco
-        text @840.3,1579.5,33.46,13 t="Safety"
-       text @820.3,1599,229.7,16 t="Unsafe blocks"
-       text @820.3,1621,229.7,15 t="0 total"
-   text #cn-note @232,1690,848,16 t="Open navigation panels, step through the questionnaire, compare tiers, or filter the team roster."
+        button #cn-nav-link-shaders @484,284,566,49 lb="Shader Studio" tab
+         image @495,301.5,14,14 deco
+         generic @519,293,520,31
+          text @519,293,520,16 t="Shader Studio"
+          text @519,311,520,13 t="Hardware backdrop blur and procedural gradients"
+        button #cn-nav-link-scripts @484,339,566,49 lb="Visual QA Runner" tab
+         image @495,356.5,14,14 deco
+         generic @519,348,520,31
+          text @519,348,520,16 t="Visual QA Runner"
+          text @519,366,520,13 t="Deterministic headless snapshots and tree checks"
+   generic @232,442,848,342
+    generic @232,442,416,342
+     generic @232,442,416,342
+      generic @232,442,416,46
+       heading @232,442,416,18 t="Questionnaire"
+       text @232,462,416,26 t="Multi-step interactive survey flow with progress bar, choice toggles, and recorded summary."
+      generic #cn-quiz @232,496,416,288
+       generic @249,513,382,16
+        image @249,513.5,15,15 deco
+        text @272,513,66.71,16 t="Step 1 of 2"
+        generic @346.71,521,255.89,0
+        text @610.6,514.5,20.4,13 t="50%"
+       progressbar #cn-quiz-progress @249,541,382,8 lb="Questionnaire progress"
+        generic #cn-quiz-progress:fill @249,541,191,8
+        generic @440,541,191,8
+       generic #cn-quiz-step-0 @249,561,382,206
+        generic @249,561,382,34
+         text @249,561,382,18 t="Which desktop platform is your primary target?"
+         text @249,582,382,13 t="Used to prioritize shader and packaging defaults (Select one)"
+        generic @249,605,382,120
+         button #cn-quiz-opt-0 @249,605,382,36 lb="macOS (Apple Silicon)" tab
+          image @262,616,14,14 deco
+          text @286,615,141.28,16 t="macOS (Apple Silicon)"
+         button #cn-quiz-opt-1 @249,647,382,36 lb="Linux (Wayland / Vulkan)" tab
+          image @262,658,14,14 deco
+          text @286,657,148.51,16 t="Linux (Wayland / Vulkan)"
+         button #cn-quiz-opt-2 @249,689,382,36 lb="Windows (DX12)" tab
+          image @262,700,14,14 deco
+          text @286,699,99.82,16 t="Windows (DX12)"
+        generic @249,735,382,32
+         generic @249,751,270.51,0
+         button #cn-quiz-next @527.51,735,103.49,32 lb="Next step" tab
+          image @539.51,744,14,14 deco
+          text @559.51,743,59.49,16 t="Next step"
+    generic @664,442,416,342
+     generic @664,442,416,286
+      generic @664,442,416,33
+       heading @664,442,416,18 t="PaymentMethodCard"
+       text @664,462,416,13 t="Saved corporate payment cards with default selection and inline vault drawer."
+      generic #cn-pay @664,483,416,245
+       generic @681,500,382,24
+        image @681,504.5,15,15 deco
+        text @704,504,113.98,16 t="Payment methods"
+        generic @825.98,512,144.71,0
+        button #cn-pay-add @978.69,500,84.31,24 lb="Add card" tab
+         image @986.69,505,14,14 deco
+         text @1006.69,505.5,48.31,13 t="Add card"
+       radiogroup #cn-pay-group @681,536,382,175 lb="Payment methods"
+        radio #cn-pay-card-pm-visa @681,536,382,53 lb="Visa ending in 4242" ck tab
+         image @694,555,15,15 deco
+         generic @719,552.5,40.89,20
+          text @728,556,22.89,13 t="Visa"
+         generic @769.89,547,213.22,31
+          text @769.89,547,213.22,16 t="•••• •••• •••• 4242"
+          text @769.89,565,213.22,13 t="Platform Infra  Expires 08/28"
+         generic @993.11,552.5,56.89,20
+          text @1002.11,556,38.89,13 t="Default"
+        radio #cn-pay-card-pm-mc @681,597,382,53 lb="Mastercard ending in 8819" ck=false tab
+         image @694,616,15,15 deco
+         generic @719,613.5,78.94,20
+          text @728,617,60.94,13 t="Mastercard"
+         generic @807.94,608,242.06,31
+          text @807.94,608,242.06,16 t="•••• •••• •••• 8819"
+          text @807.94,626,242.06,13 t="Design Ops  Expires 11/27"
+        radio #cn-pay-card-pm-amex @681,658,382,53 lb="Amex ending in 1004" ck=false tab
+         image @694,677,15,15 deco
+         generic @719,674.5,47.9,20
+          text @728,678,29.9,13 t="Amex"
+         generic @776.9,669,273.1,31
+          text @776.9,669,273.1,16 t="•••• •••• •••• 1004"
+          text @776.9,687,273.1,13 t="Research Lab  Expires 04/29"
+   generic @232,808,848,275
+    generic @232,808,848,33
+     heading @232,808,848,18 t="FeatureMatrix"
+     text @232,828,848,13 t="Grouped multi-tier capability comparison table with interactive tier highlight."
+    generic #cn-matrix @232,849,848,234
+     generic @233,850,846,65
+      text @245,874.5,258.78,16 t="Capability"
+      button #cn-matrix-tier-0 @511.78,860,179.74,45 lb="Select Starter plan" tab
+       text @579.48,867,44.35,16 t="Starter"
+       text @577.85,885,47.6,13 t="$0 / mo"
+      button #cn-matrix-tier-1 @699.52,860,179.74,45 lb="Select Growth plan" tab
+       text @766.37,867,46.04,16 t="Growth"
+       text @762.19,885,54.4,13 t="$49 / mo"
+      button #cn-matrix-tier-2 @887.26,860,179.74,45 lb="Select Enterprise plan" tab
+       text @944.45,867,65.36,16 t="Enterprise"
+       text @956.73,885,40.8,13 t="Custom"
+     generic @233,915,846,1
+     generic @233,916,846,39
+      text @245,927.5,265.04,16 t="Visual QA snapshots"
+      generic @518.04,925,177.65,21
+       text @583.07,929,47.6,13 t="25 / mo"
+      generic @703.7,925,177.65,21
+       text @761.92,929,61.2,13 t="Unlimited"
+      generic @889.35,925,177.65,21
+       text @947.57,929,61.2,13 t="Unlimited"
+     generic @233,955,846,1
+     generic @233,956,846,40
+      text @245,968,265.04,16 t="GPU shader presets"
+      generic @518.04,965,177.65,22
+       image @599.87,969,14,14 deco
+      generic @703.7,965,177.65,22
+       image @785.52,969,14,14 deco
+      generic @889.35,965,177.65,22
+       image @971.17,969,14,14 deco
+     generic @233,996,846,1
+     generic @233,997,846,42
+      text @245,1010,265.04,16 t="SAML SSO and audit logs"
+      generic @518.04,1006,177.65,24
+       text @603.84,1010,6.06,16 t="-"
+      generic @703.7,1007,177.65,22
+       image @785.52,1011,14,14 deco
+      generic @889.35,1007,177.65,22
+       image @971.17,1011,14,14 deco
+     generic @233,1039,846,1
+     generic @233,1040,846,42
+      text @245,1053,265.04,16 t="Dedicated Metal runners"
+      generic @518.04,1049,177.65,24
+       text @603.84,1053,6.06,16 t="-"
+      generic @703.7,1049,177.65,24
+       text @789.49,1053,6.06,16 t="-"
+      generic @889.35,1050,177.65,22
+       image @971.17,1054,14,14 deco
+   generic @232,1107,848,353
+    generic @232,1107,848,33
+     heading @232,1107,848,18 t="TeamRoster"
+     text @232,1127,848,13 t="Role-filterable workspace directory with initials avatars, live presence dots, and selection."
+    generic #cn-roster @232,1148,848,312
+     generic @249,1165,814,16
+      text @249,1165,131.16,16 t="Workspace directory"
+      generic @388.16,1173,625.21,0
+      text @1021.37,1166.5,41.63,13 t="3 online"
+     generic @249,1191,814,24
+      button #cn-roster-role-all @249,1191,53.04,24 lb="All roles" ck tab
+       text @259,1196.5,33.04,13 t="All (4)"
+      button #cn-roster-role-eng @308.04,1191,83.82,24 lb="Engineering" ck=false tab
+       text @318.04,1196.5,63.82,13 t="Engineering"
+      button #cn-roster-role-des @397.86,1191,57.12,24 lb="Design" ck=false tab
+       text @407.86,1196.5,37.12,13 t="Design"
+      button #cn-roster-role-ops @460.97,1191,79.26,24 lb="Operations" ck=false tab
+       text @470.97,1196.5,59.26,13 t="Operations"
+     generic @249,1225,814,218
+      button #cn-roster-member-m-1 @249,1225,814,50 lb="Hana Sato" tab
+       image @260,1234,32,32 lb="Hana Sato, Online"
+        generic @260,1234,32,32
+         text @267.32,1242.5,17.37,15 t="HS"
+        generic @282,1256,12,12
+         generic @284,1258,8,8
+       generic @302,1234.5,600.18,31
+        text @302,1234.5,600.18,16 t="Hana Sato"
+        text @302,1252.5,600.18,13 t="Principal Graphics Engineer"
+       generic @912.18,1240,81.82,20
+        text @921.18,1243.5,63.82,13 t="Engineering"
+       text @1004,1243.5,48,13 t="UTC+9"
+      button #cn-roster-member-m-2 @249,1281,814,50 lb="Nadia Lind" tab
+       image @260,1290,32,32 lb="Nadia Lind, Online"
+        generic @260,1290,32,32
+         text @267.84,1298.5,16.32,15 t="NL"
+        generic @282,1312,12,12
+         generic @284,1314,8,8
+       generic @302,1290.5,626.88,31
+        text @302,1290.5,626.88,16 t="Nadia Lind"
+        text @302,1308.5,626.88,13 t="Design Systems Lead"
+       generic @938.88,1296,55.12,20
+        text @947.88,1299.5,37.12,13 t="Design"
+       text @1004,1299.5,48,13 t="UTC+1"
+      button #cn-roster-member-m-3 @249,1337,814,50 lb="Devon Park" tab
+       image @260,1346,32,32 lb="Devon Park, Offline"
+        generic @260,1346,32,32
+         text @267.5,1354.5,17,15 t="DP"
+        generic @282,1368,12,12
+         generic @284,1370,8,8
+       generic @302,1346.5,604.74,31
+        text @302,1346.5,604.74,16 t="Devon Park"
+        text @302,1364.5,604.74,13 t="Release Reliability"
+       generic @916.74,1352,77.26,20
+        text @925.74,1355.5,59.26,13 t="Operations"
+       text @1004,1355.5,48,13 t="UTC-8"
+      button #cn-roster-member-m-4 @249,1393,814,50 lb="Tariq Mansour" tab
+       image @260,1402,32,32 lb="Tariq Mansour, Online"
+        generic @260,1402,32,32
+         text @266.61,1410.5,18.78,15 t="TM"
+        generic @282,1424,12,12
+         generic @284,1426,8,8
+       generic @302,1402.5,600.18,31
+        text @302,1402.5,600.18,16 t="Tariq Mansour"
+        text @302,1420.5,600.18,13 t="Core Layout Architect"
+       generic @912.18,1408,81.82,20
+        text @921.18,1411.5,63.82,13 t="Engineering"
+       text @1004,1411.5,48,13 t="UTC+0"
+   generic @232,1484,848,199
+    generic @232,1484,848,33
+     heading @232,1484,848,18 t="MarqueeStrip"
+     text @232,1504,848,13 t="Interactive showcase card strip with smooth spring step controls at 0 Hz idle CPU."
+    generic #cn-marquee @232,1525,848,158
+     generic @249,1542,814,28
+      text @249,1548,106.79,16 t="Live benchmarks"
+      text @363.79,1549.5,81.6,13 t="Window 1 / 5"
+      generic @453.39,1556,537.61,0
+      button #cn-marquee-left @999,1542,28,28 lb="Shift left" tab
+       image @1006,1549,14,14 deco
+      button #cn-marquee-right @1035,1542,28,28 lb="Shift right" tab
+       image @1042,1549,14,14 deco
+     generic #cn-marquee-window-0 @249,1582,814,84
+      button #cn-marquee-card-0 @249,1582,269.99,84 lb="p99 render pass" tab
+       generic @262,1595,243.99,14
+        image @262,1595,14,14 deco
+        text @282,1595.5,58.72,13 t="Frame time"
+       text @262,1615,243.99,16 t="p99 render pass"
+       text @262,1637,243.99,16 t="1.8 ms"
+      button #cn-marquee-card-1 @528.99,1582,268.31,84 lb="Idle resident set" tab
+       generic @541.99,1595,242.31,14
+        image @541.99,1595,14,14 deco
+        text @561.99,1595.5,42.57,13 t="Memory"
+       text @541.99,1615,242.31,16 t="Idle resident set"
+       text @541.99,1637,242.31,16 t="24 MB"
+      button #cn-marquee-card-2 @807.3,1582,255.7,84 lb="Unsafe blocks" tab
+       generic @820.3,1595,229.7,14
+        image @820.3,1595,14,14 deco
+        text @840.3,1595.5,33.46,13 t="Safety"
+       text @820.3,1615,229.7,16 t="Unsafe blocks"
+       text @820.3,1637,229.7,16 t="0 total"
+   text #cn-note @232,1707,848,16 t="Open navigation panels, step through the questionnaire, compare tiers, or filter the team roster."
  group #toasts @1084,884,0,0 lb="Notifications"

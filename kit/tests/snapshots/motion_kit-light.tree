@@ -180,38 +180,38 @@ generic @0,0,1100,900
      tabpanel #mk-code-panel-0 @233,172,846,136 lb="Rust"
       generic #mk-code-panel-0:gutter @233,172,36,136
        generic #mk-code-panel-0:gutter:l:1 @233,180,36,20
-        generic @241,190,12.89,0
-        text @253.89,183.5,7.11,13 t="1"
+        generic @241,190,13.2,0
+        text @254.2,183.5,6.8,13 t="1"
        generic #mk-code-panel-0:gutter:l:2 @233,200,36,20
-        generic @241,210,12.89,0
-        text @253.89,203.5,7.11,13 t="2"
+        generic @241,210,13.2,0
+        text @254.2,203.5,6.8,13 t="2"
        generic #mk-code-panel-0:gutter:l:3 @233,220,36,20
-        generic @241,230,12.89,0
-        text @253.89,223.5,7.11,13 t="3"
+        generic @241,230,13.2,0
+        text @254.2,223.5,6.8,13 t="3"
        generic #mk-code-panel-0:gutter:l:4 @233,240,36,20
-        generic @241,250,12.89,0
-        text @253.89,243.5,7.11,13 t="4"
+        generic @241,250,13.2,0
+        text @254.2,243.5,6.8,13 t="4"
        generic #mk-code-panel-0:gutter:l:5 @233,260,36,20
-        generic @241,270,12.89,0
-        text @253.89,263.5,7.11,13 t="5"
+        generic @241,270,13.2,0
+        text @254.2,263.5,6.8,13 t="5"
        generic #mk-code-panel-0:gutter:l:6 @233,280,36,20
-        generic @241,290,12.89,0
-        text @253.89,283.5,7.11,13 t="6"
+        generic @241,290,13.2,0
+        text @254.2,283.5,6.8,13 t="6"
       generic @269,172,1,136
       generic @270,172,809,136 sc=0,0,0,0 end
        generic @270,172,809,136
         generic @270,180,809,20
-         text @282,182.5,378.32,15 t="use weft_kit::{ContextMeter, ContextSegment, Tone};"
+         text @282,182,409.84,16 t="use weft_kit::{ContextMeter, ContextSegment, Tone};"
         generic @270,200,809,20
-         text @282,202.5,0,15 t=""
+         text @282,202,0,16 t=""
         generic @270,220,809,20
-         text @282,222.5,445.08,15 t="let meter = ContextMeter::new(\"ctx\", \"Atlas 4.5\", 128_000, ["
+         text @282,222,482.17,16 t="let meter = ContextMeter::new(\"ctx\", \"Atlas 4.5\", 128_000, ["
         generic @270,240,809,20
-         text @282,242.5,415.41,15 t="    ContextSegment::new(\"System\", 12_400, Tone::Accent),"
+         text @282,242,450.02,16 t="    ContextSegment::new(\"System\", 12_400, Tone::Accent),"
         generic @270,260,809,20
-         text @282,262.5,430.24,15 t="    ContextSegment::new(\"History\", 41_600, Tone::Warning),"
+         text @282,262,466.1,16 t="    ContextSegment::new(\"History\", 41_600, Tone::Warning),"
         generic @270,280,809,20
-         text @282,282.5,22.25,15 t="]);"
+         text @282,282,24.11,16 t="]);"
    generic @232,333,848,236
     generic @232,333,416,236
      generic @232,333,416,218
