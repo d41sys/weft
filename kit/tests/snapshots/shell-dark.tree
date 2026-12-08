@@ -174,14 +174,18 @@ generic @0,0,1100,1200
     button #tb-delete @1047,91,28,28 lb="Delete" tab
      image @1054,98,14,14 deco
    navigation #crumbs @232,140,848,22 lb="You are here"
-    link #crumbs:0 @232,140,51.76,22 lb="Home" tab
-     text @240,143,35.76,16 t="Home"
-    image @289.76,145,12,12 deco
-    link #crumbs:1 @307.76,140,65.52,22 lb="Projects" tab
-     text @315.76,143,49.52,16 t="Projects"
-    image @379.29,145,12,12 deco
-    text #crumbs:2 @397.29,140,45.27,22 lb="Weft"
-     text @405.29,143,29.27,16 t="Weft"
+    link #crumbs:0 @232,141,40.53,20 lb="Home" tab
+     generic @234,142,36.53,16
+      text @234,142,36.53,16 t="Home"
+     generic @234,159,36.53,1
+    image @278.53,145,12,12 deco
+    link #crumbs:1 @296.53,141,55.02,20 lb="Projects" tab
+     generic @298.53,142,51.02,16
+      text @298.53,142,51.02,16 t="Projects"
+     generic @298.53,159,51.02,1
+    image @357.55,145,12,12 deco
+    text #crumbs:2 @375.55,140,33.27,22 lb="Weft"
+     text @377.55,143,29.27,16 t="Weft"
    text #shell-readout @232,178,848,16 t="Last: none, plain, inbox"
    generic @232,210,848,823
     generic @232,210,556,129
@@ -263,8 +267,8 @@ generic @0,0,1100,1200
          image @834,699,14,14 deco
        generic @821,726,232,290 sc=0,0,0,0 end
         button #side:section:mail @829,734,216,21 lb="Mail" tab
-         image #side:sec:mail:chev @837,738.5,12,12 deco
-         text @853,738,22.5,13 t="Mail"
+         image #side:section:mail:chevron @837,738.5,12,12 deco
+         text @855,738,182,13 t="Mail"
         generic #side:sec:mail:wrap @829,759,216,141
          list #side:sec:mail:rows @829,759,216,141 lb="Mail"
           listitem #side:row:inbox @829,759,216,32 lb="Inbox" tab
@@ -290,8 +294,8 @@ generic @0,0,1100,1200
            generic @861,876,176,18
             text @861,876,176,18 t="Archive"
         button #side:section:labels @829,904,216,21 lb="Labels" tab
-         image #side:sec:labels:chev @837,908.5,12,12 deco
-         text @853,908,35.79,13 t="Labels"
+         image #side:section:labels:chevron @837,908.5,12,12 deco
+         text @855,908,182,13 t="Labels"
         generic #side:sec:labels:wrap @829,929,216,62
          list #side:sec:labels:rows @829,929,216,62 lb="Labels"
           listitem #side:row:work @829,929,216,30 lb="Work" tab

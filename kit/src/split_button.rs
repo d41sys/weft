@@ -2,11 +2,10 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Popup, Role, row};
+use weft::{Act, Align, Builtin, Cx, El, Key, Popup, Role, el, row};
 
-use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton, Joined, skin};
 use crate::context_menu::{MenuOption, dropdown_menu};
-use crate::divider::Divider;
 use crate::look::Action;
 
 type OpenHandler<S> = Rc<dyn Fn(&mut S, bool)>;
@@ -117,7 +116,8 @@ impl<S: 'static> SplitButton<S> {
             .variant(self.variant)
             .size(self.size)
             .danger(self.danger)
-            .disabled(self.disabled);
+            .disabled(self.disabled)
+            .joined(Joined::First);
         if let Some(g) = self.glyph {
             primary = primary.icon(g);
         }
@@ -134,13 +134,20 @@ impl<S: 'static> SplitButton<S> {
         .variant(self.variant)
         .size(self.size)
         .danger(self.danger)
-        .disabled(self.disabled);
+        .disabled(self.disabled)
+        .joined(Joined::Last);
         if let Some(on_open) = &self.on_open {
             let cb = Rc::clone(on_open);
             trigger = trigger.on_press(move |s, _| cb(s, !is_open));
         }
 
-        // The halves meet square inside the group, which rounds and clips the outer corners.
+        // One line round the group and one between the halves; the halves draw none of their
+        // own and are round only on the group's outer side.
+        let sk = skin(t, self.variant, self.danger);
+        let seam = match self.variant {
+            ButtonVariant::Primary => sk.ink.with_alpha(0.22),
+            _ => c.line,
+        };
         let focused = cx.focus_within(&format!("{key_str}:group"));
         let mut group = row()
             .key(format!("{key_str}:group"))
@@ -150,16 +157,18 @@ impl<S: 'static> SplitButton<S> {
             .radius(self.size.radius(t))
             .clip()
             .align(Align::Center)
-            .child(primary.build(cx).radius(0.0))
-            .child(Divider::vertical().build(cx).a11y_hidden(true))
+            .child(primary.build(cx))
             .child(
-                trigger
-                    .build(cx)
-                    .radius(0.0)
-                    .has_popup(Popup::Menu)
-                    .expanded(is_open),
-            );
-        if focused {
+                el().w(1.0)
+                    .h_full()
+                    .shrink(0.0)
+                    .fill(seam)
+                    .a11y_hidden(true),
+            )
+            .child(trigger.build(cx).has_popup(Popup::Menu).expanded(is_open));
+        if let Some(line) = sk.border {
+            group = group.border(1.0, if focused { c.focus_ring } else { line });
+        } else if focused {
             group = group.border(1.0, c.focus_ring);
         }
 

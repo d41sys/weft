@@ -271,21 +271,21 @@ generic @0,0,1100,1000
      text @249,572,74.05,16 t="Attach a file"
     text #chat-readout @352.05,572,154.78,16 t="80 messages, 0 files sent"
  group #toasts @1084,984,0,0 lb="Notifications"
- listbox #composer:field:suggest:popup @287.41,542,300,104 lb="Suggestions" ovl side="bottom"
-  generic @287.41,542,300,104 sc=0,0,0,2
-   list #composer:field:suggest @292.41,547,290,96 ls=3,0,2
-    option #composer:field:suggest:0 @292.41,547,290,32 lb="Abel Tasman, Design" i=0
+ listbox #composer:field:suggest:popup @287.41,542,302,106 lb="Suggestions" ovl side="bottom"
+  generic @288.41,543,300,104 sc=0,0,0,0 end
+   list #composer:field:suggest @292.41,547,292,96 ls=3,0,2
+    option #composer:field:suggest:0 @292.41,547,292,32 lb="Abel Tasman, Design" i=0
      generic @302.41,555,16,16
       image @303.41,556,14,14 deco
-     text @326.41,555,201.74,16 lb="Abel Tasman" t="Abel Tasman"
-     text @536.15,556.5,36.26,13 t="Design"
-    option #composer:field:suggest:1 @292.41,579,290,32 lb="Cabal Ops, Bot" i=1
+     text @326.41,555,203.74,16 lb="Abel Tasman" t="Abel Tasman"
+     text @538.15,556.5,36.26,13 t="Design"
+    option #composer:field:suggest:1 @292.41,579,292,32 lb="Cabal Ops, Bot" i=1
      generic @302.41,587,16,16
       image @303.41,588,14,14 deco
-     text @326.41,587,220.08,16 lb="Cabal Ops" t="Cabal Ops"
-     text @554.49,588.5,17.92,13 t="Bot"
-    option #composer:field:suggest:2 @292.41,611,290,32 lb="Anna Brown, Design" i=2
+     text @326.41,587,222.08,16 lb="Cabal Ops" t="Cabal Ops"
+     text @556.49,588.5,17.92,13 t="Bot"
+    option #composer:field:suggest:2 @292.41,611,292,32 lb="Anna Brown, Design" i=2
      generic @302.41,619,16,16
       image @303.41,620,14,14 deco
-     text @326.41,619,201.74,16 lb="Anna Brown" t="Anna Brown"
-     text @536.15,620.5,36.26,13 t="Design"
+     text @326.41,619,203.74,16 lb="Anna Brown" t="Anna Brown"
+     text @538.15,620.5,36.26,13 t="Design"

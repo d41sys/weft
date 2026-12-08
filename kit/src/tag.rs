@@ -72,6 +72,8 @@ impl WorkflowState {
 /// How big a [`Tag`] is: its height and the room round its words.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TagSize {
+    /// 16 px: a count on the corner of an icon.
+    XSmall,
     /// 20 px: a count or a state beside other words.
     #[default]
     Small,
@@ -85,6 +87,7 @@ impl TagSize {
     /// The height of the tag in px.
     pub fn height(self) -> f32 {
         match self {
+            TagSize::XSmall => 16.0,
             TagSize::Small => 20.0,
             TagSize::Medium => 24.0,
             TagSize::Large => 28.0,
@@ -93,6 +96,7 @@ impl TagSize {
 
     fn pad(self) -> f32 {
         match self {
+            TagSize::XSmall => 5.0,
             TagSize::Small => 8.0,
             TagSize::Medium => 9.0,
             TagSize::Large => 11.0,
@@ -101,6 +105,7 @@ impl TagSize {
 
     fn glyph(self) -> f32 {
         match self {
+            TagSize::XSmall => 10.0,
             TagSize::Small => 11.0,
             TagSize::Medium => 12.0,
             TagSize::Large => 13.0,
