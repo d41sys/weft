@@ -313,7 +313,7 @@ impl LogoCloud {
             col()
                 .key(self.key)
                 .role(Role::Region)
-                .label("Customer logos")
+                .label(self.caption.clone())
                 .w_full()
                 .pad(14.0)
                 .gap(10.0)

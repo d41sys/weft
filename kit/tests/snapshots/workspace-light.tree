@@ -265,7 +265,7 @@ generic @0,0,1100,900
           text @895,417,78.3,13 t="Symbol (!@#$)"
       generic @681,442,382,32
        text @681,451.5,60.34,13 t="Signing key"
-       button #ws-spoiler @749.34,442,140.43,32 lb="Reveal secret" tab
+       button #ws-spoiler @749.34,442,140.43,32 lb="Signing key" ck=false tab
         image @761.34,451,14,14 deco
         text @781.34,450,96.43,16 t="••••••••••••"
    generic @232,507,848,237

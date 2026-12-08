@@ -12,9 +12,9 @@ impl RuntimeCore {
         self.pictures.states()
     }
 
-    /// Makes the pictures the nodes show the ones that are kept and decoded: sends the new ones
-    /// to a worker, with the size each is wanted at, drops the ones no node shows, and gives each
-    /// node the size of its picture.
+    /// Makes the pictures the nodes show and the views asked about the ones that are kept and
+    /// decoded: sends the new ones to a worker, with the size each is wanted at, drops the ones
+    /// neither shows, and gives each node the size of its picture.
     pub(super) fn sync_pictures(&mut self) {
         // A picture not laid out yet is wanted at the size of the window, which no box of it
         // is larger than; one that was laid out, at the box it had. `fit_pictures` says what it
@@ -34,6 +34,13 @@ impl RuntimeCore {
                 };
                 Some((&spec.picture, want.max(1)))
             })
+            // A picture a view asked about but does not show (yet) is wanted at the window's
+            // size, as one not laid out is.
+            .chain(
+                self.picture_asks
+                    .iter()
+                    .map(|a| (&a.picture, window.max(1))),
+            )
             .collect();
         self.pictures.show(shown.into_iter());
         self.refresh_pictures();
@@ -189,7 +196,7 @@ impl RuntimeCore {
         if self
             .picture_asks
             .iter()
-            .any(|a| self.pictures.state(&a.key) != a.answer)
+            .any(|a| self.pictures.state(a.picture.key()) != a.answer)
         {
             self.state_changed();
         }

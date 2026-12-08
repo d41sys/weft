@@ -7,7 +7,7 @@ settle
 snapshot app_patterns-light
 
 # Toggle reaction, resolve thread, switch pricing to Annual, open SpeedDial
-press rx:rocket
+press app-thread:rx:rocket
 settle
 expect app-note text contains "Ship:"
 

@@ -1,8 +1,9 @@
 //! Modern file upload [`FileDropzone`] and [`UploadFile`] queue with progress bars and file icons.
 
+use std::path::PathBuf;
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Family, Key, Role, col, el, icon, row, text};
+use weft::{Act, Align, Builtin, Cx, DropPhase, El, Family, Key, Role, col, el, icon, row, text};
 
 use crate::button::{ButtonSize, IconButton};
 use crate::card::{CardStyle, card_frame};
@@ -10,6 +11,8 @@ use crate::choice::Tone;
 use crate::file_kind::FileKind;
 use crate::look::{Action, Handler, hover_surface, pressable, quick};
 use crate::progress::ProgressBar;
+
+type DragHandler<S> = Rc<dyn Fn(&mut S, bool)>;
 
 /// One queued or uploading file displayed inside a [`FileDropzone`].
 #[derive(Clone, Debug, PartialEq)]
@@ -40,7 +43,9 @@ impl UploadFile {
 }
 
 /// A file drop & browse zone with clean bordered target, accepted-types caption, and an optional
-/// attached file queue showing per-file progress and remove buttons.
+/// attached file queue showing per-file progress and remove buttons. Files dragged from other
+/// programs go to [`FileDropzone::on_drop`]; [`FileDropzone::on_drag`] hears them come over the
+/// zone and leave it, for the app to keep and give back to [`FileDropzone::active`].
 pub struct FileDropzone<S> {
     key: Key,
     title: String,
@@ -51,6 +56,8 @@ pub struct FileDropzone<S> {
     files: Vec<UploadFile>,
     on_browse: Option<Action<S>>,
     on_remove: Option<Handler<S, usize>>,
+    on_drag: Option<DragHandler<S>>,
+    on_drop: Option<Handler<S, Vec<PathBuf>>>,
 }
 
 impl<S: 'static> FileDropzone<S> {
@@ -66,6 +73,8 @@ impl<S: 'static> FileDropzone<S> {
             files: Vec::new(),
             on_browse: None,
             on_remove: None,
+            on_drag: None,
+            on_drop: None,
         }
     }
 
@@ -102,6 +111,19 @@ impl<S: 'static> FileDropzone<S> {
     /// Called when the user clicks the dropzone or browse button.
     pub fn on_browse(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
         self.on_browse = Some(Rc::new(f));
+        self
+    }
+
+    /// Hears `true` when files dragged from another program come over the zone, and `false`
+    /// when they leave it or are dropped: what to give [`FileDropzone::active`].
+    pub fn on_drag(mut self, f: impl Fn(&mut S, bool) + 'static) -> Self {
+        self.on_drag = Some(Rc::new(f));
+        self
+    }
+
+    /// Hears the files dropped on the zone. Nothing is opened or read.
+    pub fn on_drop(mut self, f: impl Fn(&mut S, &mut Act, Vec<PathBuf>) + 'static) -> Self {
+        self.on_drop = Some(Rc::new(f));
         self
     }
 
@@ -187,6 +209,20 @@ impl<S: 'static> FileDropzone<S> {
             zone = zone.pressed_scale(crate::look::PRESS_SCALE_CARD);
             if let Some(cb) = self.on_browse {
                 zone = zone.on_press_with(move |s, a| cb(s, a));
+            }
+            if self.on_drag.is_some() || self.on_drop.is_some() {
+                let (drag, drop) = (self.on_drag, self.on_drop);
+                zone = zone.on_drop_with(move |s, a, ev| {
+                    if let Some(f) = &drag {
+                        f(s, ev.phase == DropPhase::Enter);
+                    }
+                    if ev.phase == DropPhase::Drop
+                        && !ev.paths.is_empty()
+                        && let Some(f) = &drop
+                    {
+                        f(s, a, ev.paths.clone());
+                    }
+                });
             }
         }
         let zone = pressable(t, zone, self.disabled);

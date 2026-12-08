@@ -300,6 +300,11 @@ pub fn tone_ink(t: &Theme, tone: Tone) -> Color {
     base.mix(t.colors.text_strong, 0.55)
 }
 
+/// A count as a badge writes it: the number, or `99+` past 99.
+pub(crate) fn count_words(n: u32) -> String {
+    if n > 99 { "99+".into() } else { n.to_string() }
+}
+
 /// High-contrast solid danger fill preserving `>= 4.5:1` WCAG 2.1 AA contrast with
 /// [`Color::WHITE`] ink across all light and dark themes.
 pub(crate) fn solid_danger_fill(t: &Theme) -> Color {

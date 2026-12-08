@@ -304,11 +304,11 @@ generic @0,0,1100,900
          image @264,693,14,14 deco
        generic @250,721,42,34
         generic @250,728,2.5,20
-        button #dp-ab:r:git @255,722,32,32 lb="Source control" ck=false tab
+        button #dp-ab:r:git @255,722,32,32 lb="Source control, 4" ck=false tab
          image @264,731,14,14 deco
-         generic @268.68,716,23.32,20
-          generic @270.68,718,19.32,16
-           text @276.68,719.5,7.32,13 t="4"
+         generic @272,716,20,20
+          generic @274,718,16,16
+           text @278.59,720,6.83,12 t="4"
        generic @250,759,42,34
         generic @250,766,2.5,20
         button #dp-ab:r:search @255,760,32,32 lb="Search" ck=false tab

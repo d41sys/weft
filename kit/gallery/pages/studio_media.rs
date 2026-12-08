@@ -4,8 +4,9 @@
 use weft::{Align, Builtin, Cx, El, Role, col, el, row, text};
 use weft_kit::{
     Button, ButtonSize, ButtonVariant, CanvasBox, MediaAsset, MediaKind, MediaLibrary, OgCard,
-    OgData, OgSize, PeerCursorData, PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber,
-    ScrubberBlock, ScrubberTrack, Tone, TransformHandles, fmt_timecode,
+    OgData, OgSize, PeerCursorData, PeerCursorStage, PhotoViewer, PhotoViewerItem,
+    PhotoViewerLabels, Scrubber, ScrubberBlock, ScrubberTrack, Tone, TransformHandles,
+    fmt_timecode,
 };
 
 use super::readout;
@@ -264,7 +265,7 @@ pub fn studio_media(s: &Kit, cx: &Cx) -> El<Kit> {
         "PhotoViewer",
         "Inline gallery preview strip with fullscreen modal lightbox, keyboard navigation, zoom, and filmstrip.",
         None,
-        PhotoViewer::new("os-photo", photos, s.os_photo_idx)
+        PhotoViewer::new("os-photo", photo_labels(), photos, s.os_photo_idx)
             .zoom(s.os_photo_zoom)
             .on_select(|k: &mut Kit, _, idx| {
                 k.os_photo_idx = idx;
@@ -344,24 +345,41 @@ pub fn studio_media(s: &Kit, cx: &Cx) -> El<Kit> {
         ))
 }
 
+/// The words of the photo viewer.
+fn photo_labels() -> PhotoViewerLabels {
+    PhotoViewerLabels {
+        empty: "No photos".into(),
+        open: "Open".into(),
+        viewer: "Photo viewer".into(),
+        zoom_out: "Zoom out".into(),
+        zoom_reset: "Reset zoom".into(),
+        zoom_in: "Zoom in".into(),
+        close: "Close".into(),
+        previous: "Previous photo".into(),
+        next: "Next photo".into(),
+        hint: "← → to browse, Esc to close".into(),
+    }
+}
+
 /// Appends the fullscreen [`PhotoViewer`] modal lightbox overlay to `root` when open.
 pub fn studio_media_overlays(mut root: El<Kit>, s: &Kit, cx: &Cx) -> El<Kit> {
     if s.os_photo_open {
-        let [dim, panel] = PhotoViewer::new("os-photo", sample_photos(), s.os_photo_idx)
-            .zoom(s.os_photo_zoom)
-            .on_select(|k: &mut Kit, _, idx| {
-                k.os_photo_idx = idx;
-                k.os_note = format!("Lightbox photo {}", idx + 1);
-            })
-            .on_zoom(|k: &mut Kit, _, z| {
-                k.os_photo_zoom = z;
-                k.os_note = format!("Lightbox zoom {:.0}%", z * 100.0);
-            })
-            .on_close(|k: &mut Kit, _| {
-                k.os_photo_open = false;
-                k.os_note = "Closed lightbox".into();
-            })
-            .build_overlay(cx);
+        let [dim, panel] =
+            PhotoViewer::new("os-photo", photo_labels(), sample_photos(), s.os_photo_idx)
+                .zoom(s.os_photo_zoom)
+                .on_select(|k: &mut Kit, _, idx| {
+                    k.os_photo_idx = idx;
+                    k.os_note = format!("Lightbox photo {}", idx + 1);
+                })
+                .on_zoom(|k: &mut Kit, _, z| {
+                    k.os_photo_zoom = z;
+                    k.os_note = format!("Lightbox zoom {:.0}%", z * 100.0);
+                })
+                .on_close(|k: &mut Kit, _| {
+                    k.os_photo_open = false;
+                    k.os_note = "Closed lightbox".into();
+                })
+                .build_overlay(cx);
         root = root.child(dim).child(panel);
     }
     root

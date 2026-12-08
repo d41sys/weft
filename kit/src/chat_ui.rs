@@ -18,8 +18,8 @@ use crate::choice::Tone;
 use crate::dropdown::Dropdown;
 use crate::input_shell::{InputShell, InputSize};
 use crate::look::{
-    Action, Handler, gentle, held, hover, hover_selected, input_font_size, pressable, quick,
-    selected_fill, tone_color, tone_ink, tone_tint,
+    Action, Handler, count_words, gentle, held, hover, hover_selected, input_font_size, pressable,
+    quick, selected_fill, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::{Presence, derive_initials};
 use crate::segment_track::{Segment, SegmentTrack};
@@ -1050,12 +1050,11 @@ impl<S: 'static> ConversationItem<S> {
                 .max_lines(1),
         );
         if self.unread > 0 {
-            let count_txt = if self.unread > 99 {
-                "99+".to_string()
-            } else {
-                self.unread.to_string()
-            };
-            bot_row = bot_row.child(Tag::new(count_txt).tone(Tone::Accent).build(cx));
+            bot_row = bot_row.child(
+                Tag::new(count_words(self.unread))
+                    .tone(Tone::Accent)
+                    .build(cx),
+            );
         }
 
         let a11y_label = if self.unread > 0 {

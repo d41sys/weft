@@ -231,9 +231,14 @@ pub fn workspace(s: &Kit, cx: &Cx) -> El<Kit> {
                             .color(c.text_muted),
                     )
                     .child(
-                        Spoiler::new("ws-spoiler", "sk_live_weft_0c963c05", s.ws_spoiler)
-                            .on_toggle(|k: &mut Kit, _| k.ws_spoiler = !k.ws_spoiler)
-                            .build(cx),
+                        Spoiler::new(
+                            "ws-spoiler",
+                            "Signing key",
+                            "sk_live_weft_0c963c05",
+                            s.ws_spoiler,
+                        )
+                        .on_toggle(|k: &mut Kit, _| k.ws_spoiler = !k.ws_spoiler)
+                        .build(cx),
                     ),
             ),
     );

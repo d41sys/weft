@@ -11,13 +11,13 @@ use weft::{Builtin, Cx, El, KeyEvent, Rect, Runtime, col, text};
 use weft_gfx::Cmd;
 use weft_kit::{
     AiModelSpec, AiWorkspaceBlock, AnchorToc, ApiKeyEntry, ApiKeyManager, AuthCard, AuthMode,
-    BillingCycle, CommentEntry, CommentThread, CronBuilder, Currency, CurrencyInput,
-    DashboardBlock, DashboardKpi, EqBand, Equalizer, LineSeries, ModelSelector, NavigationRail,
-    NotifFilter, NotificationCenter, NotificationItem, OnboardingBlock, OnboardingRole, PieSlice,
-    PinPad, PricingTable, PricingTier, QueryBuilder, QueryCombinator, QueryRule, RailItem,
-    ReactionBar, ReactionItem, RichAction, RichTextToolbar, SettingsPageBlock, SettingsTab,
-    SpeedDial, SpeedDialAction, TocHeading, Tone, UsageMeter, UsageQuota, Wizard, WizardStep,
-    WorkspaceOption, WorkspaceSwitcher,
+    BillingCycle, CommentEntry, CommentThread, CommentThreadLabels, CronBuilder, Currency,
+    CurrencyInput, DashboardBlock, DashboardKpi, EqBand, Equalizer, LineSeries, ModelSelector,
+    NavigationRail, NotifFilter, NotificationCenter, NotificationItem, OnboardingBlock,
+    OnboardingRole, PieSlice, PinPad, PricingTable, PricingTier, QueryBuilder, QueryCombinator,
+    QueryRule, RailItem, ReactionBar, ReactionItem, RichAction, RichTextToolbar, SettingsPageBlock,
+    SettingsTab, SpeedDial, SpeedDialAction, TocHeading, Tone, UsageMeter, UsageQuota, Wizard,
+    WizardStep, WorkspaceOption, WorkspaceSwitcher,
 };
 
 fn rect_encloses(outer: Rect, inner: Rect) -> bool {
@@ -232,6 +232,7 @@ fn app_patterns_controls_show_visible_focus_indicators() {
             .child(
                 CommentThread::new(
                     "ct",
+                    CommentThreadLabels::default(),
                     [CommentEntry::new("Ada", "1m", "Looks clean", Tone::Accent)],
                 )
                 .draft("Ship it")
@@ -288,7 +289,7 @@ fn app_patterns_controls_show_visible_focus_indicators() {
         "nc:tab:All",
         "nc:mark-all",
         "nc:n:1",
-        "rx:rocket",
+        "rxbar:rocket",
         "ct:resolve",
         "ct:send",
         "price:cyc:Monthly",

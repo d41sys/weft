@@ -642,6 +642,11 @@ impl Pictures {
         }
     }
 
+    /// Whether the cache has this picture, decoded, failed or on its way.
+    pub(crate) fn holds(&self, key: &PictureKey) -> bool {
+        self.slots.contains_key(key)
+    }
+
     pub(crate) fn state(&self, key: &PictureKey) -> PictureState {
         match self.slots.get(key).map(|e| &e.slot) {
             Some(Slot::Ready(p)) => PictureState::Ready {

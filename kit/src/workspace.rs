@@ -6,8 +6,11 @@
 //! sidebar, the content of the open tab and the inspector are the app's. Everything that
 //! changes lives in the [`WorkspaceModel`] the app keeps, which the state hands out through
 //! [`WorkspaceHost`]: the split views and the tab strip inside bind to parts of it, and they
-//! take plain function pointers, which a getter given at run time could not make.
+//! take plain function pointers, which a getter given at run time could not make. An app with
+//! several workspaces names each with a type and hosts each under its name
+//! ([`Workspace::hosted`]).
 
+use std::marker::PhantomData;
 use std::rc::Rc;
 
 use weft::{Act, Builtin, Cx, El, Key, Role, col};
@@ -160,8 +163,11 @@ impl WorkspaceModel {
     }
 }
 
-/// A state that keeps a [`WorkspaceModel`].
-pub trait WorkspaceHost {
+/// A state that keeps a [`WorkspaceModel`]. `W` names the workspace when the state keeps
+/// several: `struct Editor; impl WorkspaceHost<Editor> for App { ... }`, built with
+/// [`Workspace::hosted`]. A state with one implements `WorkspaceHost` and builds it with
+/// [`Workspace::new`].
+pub trait WorkspaceHost<W = ()> {
     /// The workspace's model.
     fn workspace(&mut self) -> &mut WorkspaceModel;
 }
@@ -218,7 +224,7 @@ impl WorkspaceLabels {
 /// there is an inspector. The sidebar's divider is `{key}:sidebar:divider` and the
 /// inspector's `{key}:inspector:divider`; the tab strip is `{key}:tabs` and its tabs
 /// `{key}:tabs:{id}`. Without tabs, the content fills the middle as it is.
-pub struct Workspace<S> {
+pub struct Workspace<S, W = ()> {
     key: Key,
     labels: WorkspaceLabels,
     model: WorkspaceModel,
@@ -228,6 +234,7 @@ pub struct Workspace<S> {
     inspector: Option<El<S>>,
     status_bar: Option<StatusBar<S>>,
     on_close: Option<Action<S>>,
+    host: PhantomData<fn() -> W>,
 }
 
 impl<S: WorkspaceHost + 'static> Workspace<S> {
@@ -237,6 +244,18 @@ impl<S: WorkspaceHost + 'static> Workspace<S> {
         labels: WorkspaceLabels,
         model: &WorkspaceModel,
     ) -> Workspace<S> {
+        Workspace::hosted(key, labels, model)
+    }
+}
+
+impl<S: WorkspaceHost<W> + 'static, W: 'static> Workspace<S, W> {
+    /// A workspace showing `model`, the one the state hands out as the workspace `W`
+    /// (`Workspace::<App, Editor>::hosted`), for a state that keeps several.
+    pub fn hosted(
+        key: impl Into<Key>,
+        labels: WorkspaceLabels,
+        model: &WorkspaceModel,
+    ) -> Workspace<S, W> {
         Workspace {
             key: key.into(),
             labels,
@@ -247,6 +266,7 @@ impl<S: WorkspaceHost + 'static> Workspace<S> {
             inspector: None,
             status_bar: None,
             on_close: None,
+            host: PhantomData,
         }
     }
 
@@ -291,7 +311,7 @@ impl<S: WorkspaceHost + 'static> Workspace<S> {
         let t = cx.theme();
         let c = &t.colors;
         let k = self.key.as_str().to_string();
-        let get: fn(&mut S) -> &mut WorkspaceModel = S::workspace;
+        let get: fn(&mut S) -> &mut WorkspaceModel = <S as WorkspaceHost<W>>::workspace;
         let m = &self.model;
 
         let mut root = col()
@@ -358,7 +378,9 @@ impl<S: WorkspaceHost + 'static> Workspace<S> {
             let on_close = self.on_close.clone();
             let strip = Tabs::new(tabs_key.clone(), self.labels.tabs.clone(), items)
                 .selected(open)
-                .bind(&m.tabs_model, |s: &mut S| &mut s.workspace().tabs_model)
+                .bind(&m.tabs_model, |s: &mut S| {
+                    &mut <S as WorkspaceHost<W>>::workspace(s).tabs_model
+                })
                 .on_select(move |s, _, i| {
                     let m = get(s);
                     if let Some(id) = m.tabs.get(i).map(|t| t.id.clone()) {
@@ -397,7 +419,9 @@ impl<S: WorkspaceHost + 'static> Workspace<S> {
             )
             .size_second(true)
             .min_second(240.0)
-            .bind(&m.inspector, |s: &mut S| &mut s.workspace().inspector)
+            .bind(&m.inspector, |s: &mut S| {
+                &mut <S as WorkspaceHost<W>>::workspace(s).inspector
+            })
             .build(cx);
         }
         if m.sidebar_open
@@ -410,7 +434,9 @@ impl<S: WorkspaceHost + 'static> Workspace<S> {
                 middle,
             )
             .min_second(240.0)
-            .bind(&m.sidebar, |s: &mut S| &mut s.workspace().sidebar)
+            .bind(&m.sidebar, |s: &mut S| {
+                &mut <S as WorkspaceHost<W>>::workspace(s).sidebar
+            })
             .build(cx);
         }
         root = root.child(middle.w_full().grow(1.0).min_h(0.0));

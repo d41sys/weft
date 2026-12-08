@@ -82,7 +82,8 @@ impl<S: 'static> SubmitButton<S> {
     }
 
     /// Follows the form model `get` finds in the state: pending while it is, and a press while
-    /// it is pending does nothing.
+    /// it is pending does nothing. Outside a [`Form`](crate::Form) the app starts a send with
+    /// [`FormModel::begin`].
     pub fn bind(mut self, model: &FormModel, get: fn(&mut S) -> &mut FormModel) -> Self {
         self.pending |= model.is_pending();
         self.get = Some(get);

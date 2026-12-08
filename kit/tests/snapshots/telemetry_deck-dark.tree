@@ -322,7 +322,7 @@ generic @0,0,1100,900
      generic @232,632,416,46
       heading @232,632,416,18 t="TokenUsageChart"
       text @232,652,416,26 t="Daily stacked LLM token consumption with interactive model series filters and spend readout."
-     region #ov-tokens @232,686,416,240 lb="Token usage chart"
+     region #ov-tokens @232,686,416,234 lb="Token usage chart"
       generic @249,703,382,33
        generic @249,703,222.86,33
         text @249,703,222.86,18 t="4.80M tokens"
@@ -334,49 +334,71 @@ generic @0,0,1100,900
          text @538.06,713,28.47,13 t="Flash"
         button #ov-tokens-mod-2 @582.54,707.5,48.46,24 lb="Toggle Local" ck tab
          text @592.54,713,28.46,13 t="Local"
-      group #ov-tokens-chart @249,748,382,123 lb="Daily token usage"
-       group #ov-tokens-chart:columns @249,748,382,123 lb="Daily token usage"
-        button #ov-tokens-chart:sb0 @249,748,50.91,123 lb="Inspect Mon" tab
-         generic @253,752,42.91,96
-          generic @253,781,42.91,23
-          generic @253,806,42.91,42
-         text @263.09,854,22.73,13 t="Mon"
-        button #ov-tokens-chart:sb1 @307.91,748,47.24,123 lb="Inspect Tue" tab
-         generic @311.91,752,39.24,96
-          generic @311.91,772,39.24,20
-          generic @311.91,794,39.24,54
-         text @322,854,19.06,13 t="Tue"
-        button #ov-tokens-chart:sb2 @363.15,748,51.53,123 lb="Inspect Wed" tab
-         generic @367.15,752,43.53,96
-          generic @367.15,769,43.53,27
-          generic @367.15,798,43.53,50
-         text @377.24,854,23.34,13 t="Wed"
-        button #ov-tokens-chart:sb3 @422.68,748,48.24,123 lb="Inspect Thu" tab
-         generic @426.68,752,40.24,96
-          generic @426.68,766,40.24,22
-          generic @426.68,790,40.24,58
-         text @436.77,854,20.06,13 t="Thu"
-        button #ov-tokens-chart:sb4 @478.92,748,42.41,123 lb="Inspect Fri" tab
-         generic @482.92,752,34.41,96
-          generic @482.92,758,34.41,25
-          generic @482.92,785,34.41,63
-         text @493.01,854,14.23,13 t="Fri"
-        button #ov-tokens-chart:sb5 @529.33,748,45.45,123 lb="Inspect Sat" tab
-         generic @533.33,752,37.45,96
-          generic @533.33,794,37.45,19
-          generic @533.33,815,37.45,33
-         text @543.42,854,17.27,13 t="Sat"
-        button #ov-tokens-chart:sb6 @582.78,748,48.22,123 lb="Inspect Sun" tab
-         generic @586.78,752,40.22,96
-          generic @586.78,785,40.22,21
-          generic @586.78,808,40.22,40
-         text @596.87,854,20.04,13 t="Sun"
-      generic @249,883,382,1
-      generic @249,896,382,13
-       text @249,896,75.92,13 t="Fri breakdown"
-       text @336.92,896,74.8,13 t="850k tokens"
-       generic @423.72,902.5,161.28,0
-       text @597,896,34,13 t="$0.27"
+      group #ov-tokens-chart @249,748,382,117 lb="Daily token usage"
+       generic @249,748,382,117
+        generic @249,748,382,96
+         generic @249,748,382,96
+          generic @249,748,382,1
+          generic @249,779.67,382,1
+          generic @249,811.33,382,1
+          generic @249,843,382,1
+         generic @249,748,382,96
+          button #ov-tokens-chart:sb0 @249,748,46,96 lb="Mon" tab
+           generic @272,748,0,37.15
+           generic @254,789.15,36,54.85
+            generic @254,789.15,36,18.8
+            generic @254,808.96,36,35.04
+          button #ov-tokens-chart:sb1 @305,748,46,96 lb="Tue" tab
+           generic @328,748,0,30.19
+           generic @310,782.19,36,61.81
+            generic @310,782.19,36,16.27
+            generic @310,799.46,36,44.54
+          button #ov-tokens-chart:sb2 @361,748,46,96 lb="Wed" tab
+           generic @384,748,0,27.58
+           generic @366,779.58,36,64.42
+            generic @366,779.58,36,22.28
+            generic @366,802.86,36,41.14
+          button #ov-tokens-chart:sb3 @417,748,46,96 lb="Thu" tab
+           generic @440,748,0,24.96
+           generic @422,776.96,36,67.04
+            generic @422,776.96,36,18.01
+            generic @422,795.97,36,48.03
+          button #ov-tokens-chart:sb4 @473,748,46,96 lb="Fri" tab
+           generic @496,748,0,18
+           generic @478,770,36,74
+            generic @478,770,36,20.61
+            generic @478,791.61,36,52.39
+          button #ov-tokens-chart:sb5 @529,748,46,96 lb="Sat" tab
+           generic @552,748,0,48.47
+           generic @534,800.47,36,43.53
+            generic @534,800.47,36,15.31
+            generic @534,816.78,36,27.22
+          button #ov-tokens-chart:sb6 @585,748,46,96 lb="Sun" tab
+           generic @608,748,0,40.2
+           generic @590,792.2,36,51.8
+            generic @590,792.2,36,17.5
+            generic @590,810.7,36,33.3
+        generic @249,852,382,13
+         generic @249,852,49.19,13
+          text @262.23,852,22.73,13 t="Mon"
+         generic @308.19,852,45.53,13
+          text @321.43,852,19.06,13 t="Tue"
+         generic @363.72,852,49.81,13
+          text @376.96,852,23.34,13 t="Wed"
+         generic @423.54,852,46.52,13
+          text @436.77,852,20.06,13 t="Thu"
+         generic @480.06,852,40.7,13
+          text @493.29,852,14.23,13 t="Fri"
+         generic @530.76,852,43.74,13
+          text @543.99,852,17.27,13 t="Sat"
+         generic @584.49,852,46.51,13
+          text @597.73,852,20.04,13 t="Sun"
+      generic @249,877,382,1
+      generic @249,890,382,13
+       text @249,890,75.92,13 t="Fri breakdown"
+       text @336.92,890,74.8,13 t="850k tokens"
+       generic @423.72,896.5,161.28,0
+       text @597,890,34,13 t="$0.27"
     generic @664,632,416,301
      generic @664,632,416,46
       heading @664,632,416,18 t="NotificationStack"

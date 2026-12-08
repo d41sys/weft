@@ -3,9 +3,9 @@
 
 use weft::{Align, Builtin, Cx, El, col, row};
 use weft_kit::{
-    AnchorToc, CommentEntry, CommentThread, CountdownFx, CountdownLabels, NavigationRail,
-    NotificationCenter, PricingTable, PricingTier, RailItem, SpeedDial, SpeedDialAction,
-    TocHeading, Tone,
+    AnchorToc, CommentEntry, CommentThread, CommentThreadLabels, CountdownFx, CountdownLabels,
+    NavigationRail, NotificationCenter, PricingTable, PricingTier, RailItem, SpeedDial,
+    SpeedDialAction, TocHeading, Tone,
 };
 
 use super::readout;
@@ -40,40 +40,52 @@ pub fn app_patterns(s: &Kit, cx: &Cx) -> El<Kit> {
     let comment_panel = panel(
         "CommentThread & ReactionBar",
         "Collaborative thread with initials avatars, interactive reaction chips, resolve state, and inline reply.",
-        CommentThread::new("app-thread", s.app_comments.clone())
-            .reactions(s.app_reactions.clone())
-            .resolved(s.app_thread_resolved)
-            .draft(&s.app_reply_draft)
-            .on_toggle_resolved(|k: &mut Kit, _| {
-                k.app_thread_resolved = !k.app_thread_resolved;
-                k.app_note = if k.app_thread_resolved {
-                    "Thread resolved".into()
+        CommentThread::new(
+            "app-thread",
+            CommentThreadLabels {
+                name: "Comments".into(),
+                count: std::rc::Rc::new(|n| format!("{n} comments")),
+                resolve: "Resolve".into(),
+                resolved: "Resolved".into(),
+                reply: "Reply".into(),
+                placeholder: "Write a reply…".into(),
+                send: "Send".into(),
+            },
+            s.app_comments.clone(),
+        )
+        .reactions(s.app_reactions.clone())
+        .resolved(s.app_thread_resolved)
+        .draft(&s.app_reply_draft)
+        .on_toggle_resolved(|k: &mut Kit, _| {
+            k.app_thread_resolved = !k.app_thread_resolved;
+            k.app_note = if k.app_thread_resolved {
+                "Thread resolved".into()
+            } else {
+                "Thread reopened".into()
+            };
+        })
+        .on_toggle_reaction(|k: &mut Kit, _, id| {
+            if let Some(rx) = k.app_reactions.iter_mut().find(|r| r.id == id) {
+                rx.reacted = !rx.reacted;
+                if rx.reacted {
+                    rx.count += 1;
                 } else {
-                    "Thread reopened".into()
-                };
-            })
-            .on_toggle_reaction(|k: &mut Kit, _, id| {
-                if let Some(rx) = k.app_reactions.iter_mut().find(|r| r.id == id) {
-                    rx.reacted = !rx.reacted;
-                    if rx.reacted {
-                        rx.count += 1;
-                    } else {
-                        rx.count = rx.count.saturating_sub(1);
-                    }
-                    k.app_note = format!("Reaction {}: {}", rx.label, rx.count);
+                    rx.count = rx.count.saturating_sub(1);
                 }
-            })
-            .on_draft(|k: &mut Kit, _, v| k.app_reply_draft = v)
-            .on_submit(|k: &mut Kit, _| {
-                let body = k.app_reply_draft.trim().to_string();
-                if !body.is_empty() {
-                    k.app_comments
-                        .push(CommentEntry::new("You", "now", body, Tone::Accent));
-                    k.app_reply_draft.clear();
-                    k.app_note = format!("{} comments in thread", k.app_comments.len());
-                }
-            })
-            .build(cx),
+                k.app_note = format!("Reaction {}: {}", rx.label, rx.count);
+            }
+        })
+        .on_draft(|k: &mut Kit, _, v| k.app_reply_draft = v)
+        .on_submit(|k: &mut Kit, _| {
+            let body = k.app_reply_draft.trim().to_string();
+            if !body.is_empty() {
+                k.app_comments
+                    .push(CommentEntry::new("You", "now", body, Tone::Accent));
+                k.app_reply_draft.clear();
+                k.app_note = format!("{} comments in thread", k.app_comments.len());
+            }
+        })
+        .build(cx),
     );
 
     let pricing_panel = panel(

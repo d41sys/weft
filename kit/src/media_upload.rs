@@ -11,8 +11,8 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cx, DragEvent, DragPhase, DropPhase, El, ImageFit, Key, KeyEvent, Picture,
-    Role, col, el, icon, image, row,
+    Act, Align, Builtin, Cx, DragEvent, DragPhase, El, ImageFit, Key, KeyEvent, Picture, Role, col,
+    el, icon, image, row,
 };
 
 use crate::button::{ButtonSize, IconButton};
@@ -287,23 +287,15 @@ impl<S: 'static> MediaUpload<S> {
         let mut zone = FileDropzone::new(format!("{k}:drop"), self.title.clone())
             .hint(self.hint.clone().unwrap_or_default())
             .browse_label(self.browse_label.clone().unwrap_or_default())
-            .active(self.model.hovering);
+            .active(self.model.hovering)
+            .on_drag(move |s, over| get(s).hovering = over);
         if let Some(f) = self.on_browse.clone() {
             zone = zone.on_browse(move |s, a| f(s, a));
         }
-        let on_files = self.on_files.clone();
-        let mut zone = zone.build(cx).on_drop_with(move |s, a, ev| match ev.phase {
-            DropPhase::Enter => get(s).hovering = true,
-            DropPhase::Leave => get(s).hovering = false,
-            DropPhase::Drop => {
-                get(s).hovering = false;
-                if let Some(f) = &on_files
-                    && !ev.paths.is_empty()
-                {
-                    f(s, a, ev.paths.clone());
-                }
-            }
-        });
+        if let Some(f) = self.on_files.clone() {
+            zone = zone.on_drop(move |s, a, paths| f(s, a, paths));
+        }
+        let mut zone = zone.build(cx);
         if let Some(label) = &self.loading {
             zone = zone.child(
                 row()

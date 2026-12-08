@@ -401,20 +401,20 @@ generic @0,0,1100,1480
      generic @233,748,846,1
      generic @233,749,846,44
       group #oo-list:filters @247,757,591.76,28 lb="Alarm filter"
-       button #oo-list:filter-all @251,761,64.9,20 ck tab
+       button #oo-list:filter-all @251,761,64.9,20 lb="All (8)" ck tab
         text @264,763,38.9,16 t="All (8)"
-       button #oo-list:filter-waiting @317.9,761,94.74,20 ck=false tab
+       button #oo-list:filter-waiting @317.9,761,94.74,20 lb="Waiting (4)" ck=false tab
         text @330.9,763,68.74,16 t="Waiting (4)"
-       button #oo-list:filter-emergency @414.64,761,128.44,20 ck=false tab
+       button #oo-list:filter-emergency @414.64,761,128.44,20 lb="Emergency (1)" ck=false tab
         generic @427.64,767.5,7,7
         text @440.64,763,89.44,16 t="Emergency (1)"
-       button #oo-list:filter-high @545.08,761,89.54,20 ck=false tab
+       button #oo-list:filter-high @545.08,761,89.54,20 lb="High (2)" ck=false tab
         generic @558.08,767.5,7,7
         text @571.08,763,50.54,16 t="High (2)"
-       button #oo-list:filter-medium @636.62,761,110.24,20 ck=false tab
+       button #oo-list:filter-medium @636.62,761,110.24,20 lb="Medium (2)" ck=false tab
         generic @649.62,767.5,7,7
         text @662.62,763,71.24,16 t="Medium (2)"
-       button #oo-list:filter-low @748.86,761,85.9,20 ck=false tab
+       button #oo-list:filter-low @748.86,761,85.9,20 lb="Low (3)" ck=false tab
         generic @761.86,767.5,7,7
         text @774.86,763,46.9,16 t="Low (3)"
      generic @233,793,846,1
