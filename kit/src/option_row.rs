@@ -5,7 +5,9 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text};
+use weft::{
+    Act, Align, Builtin, Color, Cx, El, Key, Role, Span, col, el, icon, rich, row, span, text,
+};
 
 use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{Action, PRESS_SCALE, held, hover, hover_selected, quick, selected_fill};
@@ -30,6 +32,7 @@ pub struct OptionRow<S> {
     lead_slot: bool,
     check: Option<bool>,
     description: Option<String>,
+    matched: Vec<usize>,
     tag: Option<String>,
     shortcut: Option<Vec<String>>,
     hint: Option<String>,
@@ -54,6 +57,7 @@ impl<S: 'static> OptionRow<S> {
             lead_slot: false,
             check: None,
             description: None,
+            matched: Vec::new(),
             tag: None,
             shortcut: None,
             hint: None,
@@ -98,6 +102,13 @@ impl<S: 'static> OptionRow<S> {
     /// Quiet words under the label.
     pub fn description(mut self, words: impl Into<String>) -> Self {
         self.description = Some(words.into());
+        self
+    }
+
+    /// The letters of the label a search matched, as char indices: they are drawn bold in the
+    /// accent, so a filtered list shows why each row is in it.
+    pub fn matched(mut self, at: Vec<usize>) -> Self {
+        self.matched = at;
         self
     }
 
@@ -255,10 +266,19 @@ impl<S: 'static> OptionRow<S> {
             };
             r = r.child(lead.w(LEAD_SLOT).h(LEAD_SLOT).shrink(0.0).center());
         }
-        let words = text(self.label)
-            .font_size(t.text.menu)
-            .color(ink)
-            .wrap(false);
+        let words = if self.matched.is_empty() {
+            text(self.label)
+        } else {
+            let strong = if self.danger || self.disabled {
+                ink
+            } else {
+                c.accent
+            };
+            rich::<S>(label_spans(&self.label, &self.matched, strong)).label(self.label)
+        }
+        .font_size(t.text.menu)
+        .color(ink)
+        .wrap(false);
         r = match self.description {
             Some(d) => r.child(
                 col()
@@ -300,5 +320,50 @@ impl<S: 'static> OptionRow<S> {
             }
         }
         r
+    }
+}
+
+/// The label as runs of text: the letters at the char indices `at` are bold in `strong`.
+fn label_spans(label: &str, at: &[usize], strong: Color) -> Vec<Span> {
+    let styled = |words: String, matched: bool| {
+        if matched {
+            span(words).weight(700).color(strong)
+        } else {
+            span(words)
+        }
+    };
+    let mut spans = Vec::new();
+    let (mut run, mut on) = (String::new(), false);
+    for (i, ch) in label.chars().enumerate() {
+        let hit = at.contains(&i);
+        if hit != on && !run.is_empty() {
+            spans.push(styled(std::mem::take(&mut run), on));
+        }
+        on = hit;
+        run.push(ch);
+    }
+    if !run.is_empty() {
+        spans.push(styled(run, on));
+    }
+    spans
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn matched_letters_are_bold_runs_in_the_strong_colour() {
+        let strong = Color::rgba8(10, 20, 30, 255);
+        assert_eq!(
+            label_spans("Grace", &[0, 2, 3], strong),
+            vec![
+                span("G").weight(700).color(strong),
+                span("r"),
+                span("ac").weight(700).color(strong),
+                span("e"),
+            ]
+        );
+        assert_eq!(label_spans("Ada", &[], strong), vec![span("Ada")]);
     }
 }

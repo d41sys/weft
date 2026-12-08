@@ -1150,7 +1150,9 @@ fn common_ui_bug_source_invariants() {
                 || code.contains("weft::menu(")
                 || code.contains("menu(cx,");
             if has_anchored_overlay || has_floating_menu {
+                // `dropdown_menu` (context_menu.rs) carries the popover transitions itself.
                 let has_transitions = code.contains("overlay_surface(")
+                    || code.contains("dropdown_menu(")
                     || (code.contains("popover_enter(") && code.contains("popover_exit("));
                 if !has_transitions {
                     overlay_transition_missing.push(rel.clone());
