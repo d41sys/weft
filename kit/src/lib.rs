@@ -83,6 +83,7 @@ mod diff_view;
 mod divider;
 mod dock;
 mod donut_chart;
+mod dropdown;
 mod dropzone;
 pub mod effects;
 mod enterprise;
@@ -98,6 +99,7 @@ pub mod headless;
 mod heatmap;
 mod hotkey_sheet;
 mod hover;
+mod icon_provider;
 mod image_zoom;
 mod inline_edit;
 mod input_otp;
@@ -266,6 +268,7 @@ pub use diff_view::{Diff, DiffLabels};
 pub use divider::Divider;
 pub use dock::{Dock, DockItem};
 pub use donut_chart::{DonutChart, DonutSlice, slice_spans};
+pub use dropdown::{Dropdown, DropdownModel};
 pub use dropzone::{FileDropzone, UploadFile};
 pub use effects::{
     BlobFx, CelebrationFx, CelebrationKind, CountEffect, CountFx, CountdownFx, CountdownLabels,
@@ -293,6 +296,7 @@ pub use headless::{DisclosureState, ListNav, RovingAxis, RovingFocus, RovingOutc
 pub use heatmap::{Heatmap, bucket_level};
 pub use hotkey_sheet::{HotkeyBinding, HotkeyGroup, HotkeySheet, filter_hotkeys};
 pub use hover::{HoverCard, HoverModel};
+pub use icon_provider::IconProvider;
 pub use image_zoom::ImageZoom;
 pub use inline_edit::{InlineEdit, InlineEditModel};
 pub use input_otp::{InputOtp, InputOtpModel};
@@ -330,7 +334,7 @@ pub use option_row::OptionRow;
 pub use org_chart::{OrgChart, OrgNode, OrgNodeLayout, layout_org_tree};
 pub use page::Page;
 pub use pagination::Pagination;
-pub use persona::{Persona, PersonaSize, Presence, derive_initials};
+pub use persona::{Presence, User, UserSize, derive_initials};
 pub use popconfirm::Popconfirm;
 pub use popover::Popover;
 pub use popup_list::{PopupItem, PopupList};
@@ -433,6 +437,7 @@ pub use zoom_pan::{ZoomPan, ZoomPanModel};
 pub mod foundations {
     pub use crate::choice::{Choice, Tone};
     pub use crate::headless::{DisclosureState, ListNav, RovingAxis, RovingFocus, RovingOutcome};
+    pub use crate::icon_provider::IconProvider;
     pub use crate::look::{
         PRESS_SCALE, PRESS_SCALE_CARD, PRESS_SCALE_COMPACT, hover_veil, popover_enter,
         popover_exit, tone_ink,
@@ -456,6 +461,7 @@ pub mod primitives {
     pub use crate::dialog::{AlertDialog, Dialog, Edge, Sheet};
     pub use crate::divider::Divider;
     pub use crate::dock::{Dock, DockItem};
+    pub use crate::dropdown::{Dropdown, DropdownModel};
     pub use crate::file_kind::FileKind;
     pub use crate::hover::{HoverCard, HoverModel};
     pub use crate::input_shell::{InputShell, InputSize};
@@ -475,7 +481,7 @@ pub mod primitives {
     };
     pub use crate::option_row::OptionRow;
     pub use crate::pagination::Pagination;
-    pub use crate::persona::{Persona, PersonaSize, Presence, derive_initials};
+    pub use crate::persona::{Presence, User, UserSize, derive_initials};
     pub use crate::popconfirm::Popconfirm;
     pub use crate::popover::Popover;
     pub use crate::popup_list::{PopupItem, PopupList};
