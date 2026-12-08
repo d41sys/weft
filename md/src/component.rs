@@ -1,6 +1,6 @@
 //! Components in the text (MDX): an HTML block that is one `<Name …/>` or `<Name …>…</Name>`
-//! with a capitalised name is offered to the app's `Markdown::on_component`, and the anchors
-//! headings are keyed by (`slugify`).
+//! with a capitalised name is offered to the app's `Markdown::on_component`, and the anchors of
+//! headings (`slugify`).
 //!
 //! The block is the HTML block of CommonMark: a tag alone on its line starts it and the first
 //! blank line ends it. So the body of a component has no blank line in it; a body that needs
@@ -159,8 +159,8 @@ fn unescape(s: &str) -> String {
 
 /// The anchor of a heading: its words in lower case, joined by `-`, with what is neither a
 /// letter nor a digit left out (`"Getting started: the API"` is `getting-started-the-api`).
-/// Letters of any script stay. A message keys its headings `{key}#{slug}`, with `-1`, `-2` ...
-/// after a slug an earlier heading has.
+/// Letters of any script stay. `Markdown::headings` adds `-1`, `-2` ... to a slug an earlier
+/// heading has.
 ///
 /// ```
 /// assert_eq!(weft_md::slugify("Getting started: the API"), "getting-started-the-api");
