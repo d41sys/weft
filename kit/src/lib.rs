@@ -48,6 +48,7 @@ mod agent_ui;
 mod ai_ops;
 mod alignment_matrix;
 mod angle_slider;
+mod animation;
 mod app_patterns;
 mod avatar;
 mod background;
@@ -220,6 +221,10 @@ pub use ai_ops::{
 };
 pub use alignment_matrix::{AlignPos, AlignmentMatrix};
 pub use angle_slider::AngleSlider;
+pub use animation::{
+    Animation, AnimationModel, AnimationPreset, AnimationTiming, AnimationTrigger, SlideFrom,
+    animation_start,
+};
 pub use app_patterns::{
     AnchorToc, BillingCycle, CommentEntry, CommentThread, NavigationRail, NotifFilter,
     NotificationCenter, NotificationItem, PricingTable, PricingTier, RailItem, ReactionBar,
@@ -297,6 +302,7 @@ pub use effects::{
     letter_scramble, lightning_flash, mark_points, matrix_delay, matrix_light, particle_push,
     reveal_stagger, shine_light, split_countdown, tilt_pose,
 };
+pub use effects::{RevealModel, RevealScroll};
 pub use enterprise::{
     CronBuilder, Currency, CurrencyInput, EqBand, Equalizer, PinPad, QueryBuilder, QueryCombinator,
     QueryRule, RichFormat, RichTextToolbar, Wizard, WizardStep, describe_cron, format_currency,
@@ -485,6 +491,10 @@ pub mod foundations {
 /// Layer 2 — Core UI primitives, overlays, navigation chrome, feedback, and visual effects.
 pub mod primitives {
     pub use crate::action_bar::{ActionBar, ActionBarItem};
+    pub use crate::animation::{
+        Animation, AnimationModel, AnimationPreset, AnimationTiming, AnimationTrigger, SlideFrom,
+        animation_start,
+    };
     pub use crate::avatar::Avatar;
     pub use crate::background::{
         Background, DotsLayer, GradientLayer, GridLayer, LinesLayer, dot_centres,
