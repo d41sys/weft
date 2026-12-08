@@ -116,26 +116,26 @@ generic @0,0,1100,1300
     generic @257,988,806,301
      text @257,988,806,48 t="One call chooses the language of the window (the system's, until the app says): the words come from that language's catalog (open the menu of a field with a secondary click), and numbers, dates and lists are written as its speakers write them. The direction is the app's to set."
      generic @257,1048,806,36
-      button #window-ltr @257,1048,77.86,36 lb="English" tab
-       text @273,1058,45.86,16 t="English"
-      button #window-vi @342.86,1048,98.17,36 lb="Tiếng Việt" tab
-       text @359.86,1058,64.17,16 t="Tiếng Việt"
-      button #window-rtl @449.03,1048,93.72,36 lb="العربية" tab
-       text @466.03,1058,59.72,16 t="العربية"
+      button #window-ltr @257,1048,77.09,36 lb="English" tab
+       text @273,1058,45.09,16 t="English"
+      button #window-vi @342.09,1048,95.29,36 lb="Tiếng Việt" tab
+       text @358.09,1058,63.29,16 t="Tiếng Việt"
+      button #window-rtl @445.38,1048,91.72,36 lb="العربية" tab
+       text @461.38,1058,59.72,16 t="العربية"
      text #rtl-greeting @257,1096,806,21 t="Hello, weft"
      text #rtl-number @257,1129,806,19 t="1234567.5"
      text #rtl-percent @257,1160,806,19 t="26%"
      text #rtl-date @257,1191,806,19 t="2026-03-09"
      text #rtl-list @257,1222,806,19 t="apples, pears, and oranges"
      generic @257,1253,806,36
-      button #files-0 @257,1253,42.58,36 lb="0" tab
-       text @274,1263,8.58,16 t="0"
-      button #files-1 @307.58,1253,39.5,36 lb="1" tab
-       text @324.58,1263,5.5,16 t="1"
-      button #files-2 @355.07,1253,42.1,36 lb="2" tab
-       text @372.07,1263,8.1,16 t="2"
-      button #files-5 @405.17,1253,41.96,36 lb="5" tab
-       text @422.17,1263,7.96,16 t="5"
-      button #files-11 @455.13,1253,44.99,36 lb="11" tab
-       text @472.13,1263,10.99,16 t="11"
-      text #rtl-files @508.13,1261.5,31.88,19 t="1 file"
+      button #files-0 @257,1253,40.39,36 lb="0" tab
+       text @273,1263,8.39,16 t="0"
+      button #files-1 @305.39,1253,37.4,36 lb="1" tab
+       text @321.39,1263,5.4,16 t="1"
+      button #files-2 @350.79,1253,40.01,36 lb="2" tab
+       text @366.79,1263,8.01,16 t="2"
+      button #files-5 @398.8,1253,39.84,36 lb="5" tab
+       text @414.8,1263,7.84,16 t="5"
+      button #files-11 @446.64,1253,42.79,36 lb="11" tab
+       text @462.64,1263,10.79,16 t="11"
+      text #rtl-files @497.43,1261.5,31.88,19 t="1 file"

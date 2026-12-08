@@ -5,22 +5,14 @@
 
 #![cfg(not(target_family = "wasm"))]
 
-use std::sync::{Mutex, MutexGuard};
-
 use weft_base::{BlendMode, Color, Radii, Rect, Size, Transform};
-use weft_gfx::{Cmd, DisplayList, Layer, Paint, Renderer};
+use weft_gfx::{Cmd, DisplayList, Layer, OutputSpace, Paint, Renderer};
 use weft_text::FontSystem;
 
 const SIZE: (u32, u32) = (320, 240);
 
-/// Serializes calls into the shared headless wgpu device/queue across parallel test threads.
-///
-/// Each test keeps its own independent render target, `Renderer`, `FontSystem`, and memory
-/// assertions while avoiding Mesa/lavapipe software-Vulkan multithreaded queue/teardown races
-/// (`vkCreateGraphicsPipelines` / `vkQueueSubmit` / `vkDestroyImage` on the same `VkDevice`).
-fn gpu_lock() -> MutexGuard<'static, ()> {
-    static LOCK: Mutex<()> = Mutex::new(());
-    LOCK.lock().unwrap_or_else(|e| e.into_inner())
+fn gpu_lock() -> std::sync::MutexGuard<'static, ()> {
+    weft_platform::shared_headless_lock()
 }
 
 struct Rig {
@@ -72,6 +64,7 @@ fn rig() -> Option<Rig> {
 impl Drop for Rig {
     fn drop(&mut self) {
         let _guard = gpu_lock();
+        let _ = self.device.poll(wgpu::PollType::wait_indefinitely());
         if let Some(r) = self.renderer.as_mut() {
             r.release();
         }
@@ -399,5 +392,45 @@ fn concurrent_rigs_draw_trim_and_release_safely() {
         .collect();
     for h in handles {
         h.join().expect("worker thread panicked");
+    }
+}
+
+#[test]
+fn prewarm_and_offscreen_teardown_join_cleanly_on_shared_device() {
+    // Rapidly start background pipeline prewarming and immediately drop the renderer so
+    // `Renderer::drop` must cancel and join `weft-gpu-prewarm` before GPU objects tear down.
+    {
+        let _guard = gpu_lock();
+        let Ok((device, queue)) = weft_platform::shared_headless_device() else {
+            eprintln!("no GPU adapter: skipped");
+            return;
+        };
+        for _ in 0..4 {
+            let renderer = Renderer::new(device, queue, wgpu::TextureFormat::Rgba8Unorm);
+            renderer.prewarm(device);
+            drop(renderer);
+        }
+        let _ = device.poll(wgpu::PollType::wait_indefinitely());
+    }
+
+    // Exercise OffscreenRenderer and render_image concurrently on the same shared headless device.
+    let handles: Vec<_> = (0..4)
+        .map(|worker| {
+            std::thread::spawn(move || {
+                let mut fonts = FontSystem::new();
+                let frame = layered(10.0 + worker as f32 * 10.0);
+                let img = weft_platform::render_image(&mut fonts, &frame, OutputSpace::Srgb)
+                    .expect("render_image");
+                assert_eq!((img.width, img.height), SIZE);
+                let mut offscreen =
+                    weft_platform::OffscreenRenderer::new().expect("OffscreenRenderer");
+                let stats = offscreen.render_frame(&mut fonts, &frame);
+                assert!(stats.draw_calls > 0);
+                assert!(offscreen.usage().pool_textures >= 1);
+            })
+        })
+        .collect();
+    for h in handles {
+        h.join().expect("offscreen worker panicked");
     }
 }

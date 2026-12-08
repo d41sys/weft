@@ -633,6 +633,7 @@ pub fn render_image(
     {
         use std::sync::{Mutex, OnceLock};
         static HEADLESS_RENDERER: OnceLock<Mutex<weft_gfx::Renderer>> = OnceLock::new();
+        let _gpu_guard = crate::shared_headless_lock();
         let gpu = Gpu::shared_headless()?;
         let mutex = HEADLESS_RENDERER.get_or_init(|| {
             Mutex::new(weft_gfx::Renderer::new(
@@ -654,21 +655,22 @@ pub fn render_image(
 #[cfg(not(target_family = "wasm"))]
 pub struct OffscreenRenderer {
     gpu: &'static Gpu,
-    renderer: weft_gfx::Renderer,
-    target: Option<(u32, u32, wgpu::Texture, wgpu::TextureView)>,
+    target: Option<(u32, u32, wgpu::TextureView, wgpu::Texture)>,
+    renderer: Option<weft_gfx::Renderer>,
 }
 
 #[cfg(not(target_family = "wasm"))]
 impl OffscreenRenderer {
     /// Creates a persistent offscreen `wgpu` renderer backed by the shared headless GPU device.
     pub fn new() -> Result<Self, String> {
+        let _gpu_guard = crate::shared_headless_lock();
         let gpu = Gpu::shared_headless()?;
         let renderer =
             weft_gfx::Renderer::new(&gpu.device, &gpu.queue, wgpu::TextureFormat::Rgba8Unorm);
         Ok(Self {
             gpu,
-            renderer,
             target: None,
+            renderer: Some(renderer),
         })
     }
 
@@ -678,6 +680,7 @@ impl OffscreenRenderer {
         fonts: &mut FontSystem,
         list: &DisplayList,
     ) -> weft_gfx::FrameStats {
+        let _gpu_guard = crate::shared_headless_lock();
         let s = list.scale.max(0.1);
         let w = (list.size.w * s).round().max(1.0) as u32;
         let h = (list.size.h * s).round().max(1.0) as u32;
@@ -701,19 +704,64 @@ impl OffscreenRenderer {
                 view_formats: &[],
             });
             let view = tex.create_view(&wgpu::TextureViewDescriptor::default());
-            self.target = Some((w, h, tex, view));
+            self.target = Some((w, h, view, tex));
         }
-        let (_, _, _, view) = self.target.as_ref().unwrap();
-        let stats =
-            self.renderer
-                .render(&self.gpu.device, &self.gpu.queue, fonts, list, view, w, h);
+        let (_, _, view, _) = self.target.as_ref().unwrap();
+        let stats = self
+            .renderer
+            .as_mut()
+            .expect("offscreen renderer alive until drop")
+            .render(&self.gpu.device, &self.gpu.queue, fonts, list, view, w, h);
         let _ = self.gpu.device.poll(wgpu::PollType::wait_indefinitely());
         stats
     }
 
     /// GPU memory currently allocated by the underlying `weft_gfx::Renderer`.
     pub fn usage(&self) -> weft_gfx::GpuUse {
-        self.renderer.usage()
+        self.renderer
+            .as_ref()
+            .expect("offscreen renderer alive until drop")
+            .usage()
+    }
+}
+
+#[cfg(not(target_family = "wasm"))]
+impl Drop for OffscreenRenderer {
+    fn drop(&mut self) {
+        let _gpu_guard = crate::shared_headless_lock();
+        let _ = self.gpu.device.poll(wgpu::PollType::wait_indefinitely());
+        if let Some(r) = self.renderer.as_mut() {
+            r.release();
+        }
+        self.target = None;
+        self.renderer = None;
+        let _ = self.gpu.device.poll(wgpu::PollType::wait_indefinitely());
+    }
+}
+
+/// Persistent offscreen `wgpu` renderer (unavailable on a web page).
+#[cfg(target_family = "wasm")]
+pub struct OffscreenRenderer;
+
+#[cfg(target_family = "wasm")]
+impl OffscreenRenderer {
+    /// Returns an error on a web page, where there is no blocking offscreen GPU poll.
+    pub fn new() -> Result<Self, String> {
+        Err("a page cannot render offscreen and wait for the GPU".to_string())
+    }
+
+    /// Never called on a web page because [`Self::new`] always returns `Err`.
+    pub fn render_frame(
+        &mut self,
+        _fonts: &mut FontSystem,
+        _list: &DisplayList,
+    ) -> weft_gfx::FrameStats {
+        weft_gfx::FrameStats::default()
+    }
+
+    /// Never called on a web page because [`Self::new`] always returns `Err`.
+    pub fn usage(&self) -> weft_gfx::GpuUse {
+        weft_gfx::GpuUse::default()
     }
 }
 
@@ -825,10 +873,11 @@ struct Main {
 
 struct Host {
     main: Main,
+    /// The open windows, by the name the system gives them. Declared before `gpu` so every
+    /// window's surface and renderer drop before the shared device and instance.
+    wins: HashMap<WinitId, Win>,
     /// The device every window draws with, made with the first window.
     gpu: Option<Gpu>,
-    /// The open windows, by the name the system gives them.
-    wins: HashMap<WinitId, Win>,
     /// The window that has the keys, when one of the application's has them.
     key: Option<WinitId>,
     /// The system's name of each open window, by the app's.

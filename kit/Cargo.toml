@@ -13,7 +13,7 @@ name = "kit-gallery"
 path = "gallery/main.rs"
 
 [dependencies]
-weft = { package = "weft-core", path = "../core", default-features = false }
+weft = { package = "weft-core", path = "../core", version = "0.1.0", default-features = false }
 weft-md.workspace = true
 
 [dev-dependencies]
