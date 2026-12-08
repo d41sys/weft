@@ -8,11 +8,11 @@ use std::path::PathBuf;
 
 use common::{has, node};
 use serde_json::Value;
-use weft::{Builtin, Cx, El, Role, Runtime, col};
+use weft::{Builtin, Cx, El, Role, Runtime, col, el, text};
 use weft_kit::{
     AlarmFilter, AlarmList, CheckTree, CheckTreeNode, CodeBlock, CodeTab, FileDropzone,
-    FileDropzoneLabels, Nav, NavItem, OptionRow, ReactionBar, ReactionItem, StackedBar,
-    StackedBarChart, StackedSeries,
+    FileDropzoneLabels, FunnelChart, FunnelStage, Nav, NavItem, OptionRow, ReactionBar,
+    ReactionItem, Split, SplitModel, StackedBar, StackedBarChart, StackedSeries, Tone,
 };
 
 /// Every word drawn in the node and under it.
@@ -77,6 +77,68 @@ fn two_reaction_bars_with_the_same_reactions_have_keys_of_their_own() {
     let (a, b) = (rt.rect_of("a:rocket"), rt.rect_of("b:rocket"));
     assert!(a.is_some() && b.is_some());
     assert_ne!(a, b);
+}
+
+#[test]
+fn two_funnels_have_row_keys_of_their_own() {
+    fn view(_: &(), cx: &Cx) -> El<()> {
+        let stages = || {
+            [
+                FunnelStage::new("Visitors", 100.0, Tone::Accent),
+                FunnelStage::new("Signups", 40.0, Tone::Success),
+            ]
+        };
+        col()
+            .w(400.0)
+            .child(FunnelChart::new("a", "A", stages()).build(cx))
+            .child(FunnelChart::new("b", "B", stages()).build(cx))
+    }
+    let mut rt = Runtime::new((), view, (400.0, 600.0), 1.0, false);
+    rt.frame();
+    for i in 0..2 {
+        let a = rt.rect_of(&format!("a:row:{i}"));
+        let b = rt.rect_of(&format!("b:row:{i}"));
+        assert!(
+            a.is_some() && b.is_some(),
+            "row {i} of each funnel is drawn"
+        );
+        assert_ne!(a, b);
+    }
+}
+
+#[test]
+fn a_splits_second_pane_takes_what_the_first_leaves_however_wide_its_content() {
+    struct Ui {
+        split: SplitModel,
+    }
+    fn view(s: &Ui, cx: &Cx) -> El<Ui> {
+        col().w(400.0).h(100.0).child(
+            Split::new(
+                "split",
+                "Resize the panes",
+                col().key("a").child(text("A")),
+                col().key("b").child(el().w(900.0).h(10.0)),
+            )
+            .bind(&s.split, |s: &mut Ui| &mut s.split)
+            .build(cx),
+        )
+    }
+    let split = SplitModel::new(150.0);
+    let mut rt = Runtime::new(Ui { split }, view, (400.0, 100.0), 1.0, false);
+    let a = rt.rect_of("a").expect("first pane");
+    let b = rt.rect_of("b").expect("second pane");
+    assert!(
+        (a.w - 150.0).abs() < 0.5,
+        "the first pane keeps its size: {}",
+        a.w
+    );
+    assert!(b.x >= a.x + a.w, "the second pane follows the first");
+    assert!(
+        b.x + b.w <= 400.5,
+        "the second pane ends at the split, not at its content: {} to {}",
+        b.x,
+        b.x + b.w
+    );
 }
 
 #[test]

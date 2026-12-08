@@ -127,6 +127,70 @@ fn a_picture_a_view_only_asks_about_is_decoded_so_the_view_can_show_it_when_read
     assert_eq!(images(&mut rt).len(), 1);
 }
 
+#[test]
+fn a_picture_a_view_only_asks_about_keeps_little_memory_and_is_decoded_again_when_shown() {
+    #[derive(Default)]
+    struct Asks {
+        shown: bool,
+    }
+    thread_local! {
+        static BIG: Picture = Picture::from_bytes(encode_png(&RgbaImage {
+            width: 256,
+            height: 256,
+            data: vec![90; 256 * 256 * 4],
+            space: Default::default(),
+        }));
+    }
+    fn v(s: &Asks, cx: &Cx) -> El<Asks> {
+        BIG.with(|p| {
+            let caption = text(format!("{:?}", cx.picture(p))).key("caption");
+            let col = col().child(caption);
+            if s.shown {
+                col.child(image::<Asks>(p).key("img").size(200.0, 200.0))
+            } else {
+                col
+            }
+        })
+    }
+    let whole = 256 * 256 * 4;
+    let mut rt = Runtime::new(Asks::default(), v, (300.0, 300.0), 1.0, false);
+    assert!(rt.wait_for_pictures(WAIT));
+    let _ = rt.frame();
+    let pic = BIG.with(Picture::clone);
+    assert_eq!(
+        rt.picture_state(&pic),
+        PictureState::Ready {
+            width: 256,
+            height: 256
+        },
+        "the answer is still its size"
+    );
+    assert!(
+        rt.picture_cache_bytes() < whole / 16,
+        "only asked about, it holds {} bytes",
+        rt.picture_cache_bytes()
+    );
+
+    rt.update(|s, _| s.shown = true);
+    let _ = rt.frame();
+    assert!(rt.wait_for_pictures(WAIT));
+    let widths: Vec<u32> = rt
+        .frame()
+        .cmds
+        .iter()
+        .filter_map(|c| match c {
+            Cmd::Image { image, .. } => Some(image.width),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(widths.len(), 1);
+    assert!(
+        widths[0] >= 200,
+        "shown, it is decoded again at the size it is drawn, not {} px",
+        widths[0]
+    );
+}
+
 fn weft_text_of(rt: &mut Runtime<App>, key: &str) -> String {
     fn find(n: &serde_json::Value, key: &str) -> Option<String> {
         if n["key"] == key {
