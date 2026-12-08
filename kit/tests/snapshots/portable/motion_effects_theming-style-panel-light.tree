@@ -1,0 +1,269 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,32
+   navigation #nav @21,133,230,778 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,168
+     generic #nav:group:theming:body @21,527,230,168
+      link #nav:/theming/theme-switcher @37,527,214,32 lb="ThemeSwitcher" tab
+       text @47,535,194,16 t="ThemeSwitcher"
+      link #nav:/theming/style-panel @37,561,214,32 lb="StylePanel" tab
+       text @47,569,194,16 t="StylePanel"
+      link #nav:/theming/style-overlay @37,595,214,32 lb="StyleOverlay" tab
+       text @47,603,194,16 t="StyleOverlay"
+      link #nav:/theming/setting @37,629,214,32 lb="Setting" tab
+       text @47,637,194,16 t="Setting"
+      link #nav:/theming/data-theme-provider @37,663,214,32 lb="DataThemeProvider" tab
+       text @47,671,194,16 t="DataThemeProvider"
+    button #nav:group:behaviour @21,697,230,32 lb="Behaviour" tab
+     text @31,705,188,16 t="Behaviour"
+     image @227,706,14,14 deco
+    generic #nav:group:behaviour:wrap @21,731,230,0
+    button #nav:group:form-controls @21,733,230,32 lb="Form controls" tab
+     text @31,741,188,16 t="Form controls"
+     image @227,742,14,14 deco
+    generic #nav:group:form-controls:wrap @21,767,230,0
+    button #nav:group:data @21,769,230,32 lb="Data" tab
+     text @31,777,188,16 t="Data"
+     image @227,778,14,14 deco
+    generic #nav:group:data:wrap @21,803,230,0
+    button #nav:group:effects @21,805,230,32 lb="Effects" tab
+     text @31,813,188,16 t="Effects"
+     image @227,814,14,14 deco
+    generic #nav:group:effects:wrap @21,839,230,0
+    button #nav:group:modules @21,841,230,32 lb="Modules" tab
+     text @31,849,188,16 t="Modules"
+     image @227,850,14,14 deco
+    generic #nav:group:modules:wrap @21,875,230,0
+    button #nav:group:blocks @21,877,230,32 lb="Blocks" tab
+     text @31,885,188,16 t="Blocks"
+     image @227,886,14,14 deco
+    generic #nav:group:blocks:wrap @21,911,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,672,18 t="Theming / StylePanel"
+   radiogroup #theme @952,14,92,32 lb="Appearance"
+    generic #theme:glide @956,18,84,24
+     generic #theme:pre @956,18,54.67,24
+     generic #theme:pill @1010.67,18,29.33,24
+     generic #theme:post @1040,18,0,24
+    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
+     image @964,24,12,12 deco
+    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
+     image @992,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,11
+   generic #content-top @272,60,816,0
+   generic @272,60,816,839
+    generic #page-style-panel @280,68,800,823
+     generic @280,68,800,95
+      heading @280,68,800,34 t="StylePanel"
+      text @280,110,800,22 t="The live theme settings (Once UI's StylePanel)."
+      generic @280,140,800,23
+       generic @280,141.5,64.23,20
+        text @289,144.5,46.23,14 t="Theming"
+       text @352.23,143.5,101.5,16 t="weft_kit::StylePanel"
+       link #page-style-panel:once-ui @461.73,140,117.25,23 lb="Once UI docs" tab
+        generic @463.73,141,113.25,19
+         text @463.73,141,96.25,19 t="Once UI docs"
+         image @562.49,142.01,16.97,16.97 deco
+        generic @463.73,161,113.25,1
+     generic #style-panel-basic @280,187,800,704
+      generic @301,208,758,42
+       heading @301,208,758,22 t="The gallery's own settings"
+       text @301,232,758,18 t="Scheme, accent, greys, corners, scaling, transitions, solid style and lines."
+      generic @301,262,758,508
+       group #style-panel-demo @301,262,758,508 lb="Style"
+        group #style-panel-demo:scheme:field @301,262,758,52 lb="Theme"
+         generic @301,262,758,16
+          text #style-panel-demo:scheme:field:label @301,262,43.13,16 t="Theme"
+         radiogroup #style-panel-demo:scheme @301,282,758,32 lb="Theme"
+          generic #style-panel-demo:scheme:glide @305,286,750,24
+           generic #style-panel-demo:scheme:pre @305,286,498.67,24
+           generic #style-panel-demo:scheme:pill @803.67,286,251.33,24
+           generic #style-panel-demo:scheme:post @1055,286,0,24
+          radio #style-panel-demo:scheme:0 @305,286,250,24 lb="Light" ck=false tab
+           image @424,292,12,12 deco
+          radio #style-panel-demo:scheme:1 @555,286,250,24 lb="Dark" ck=false tab
+           image @674,292,12,12 deco
+          radio #style-panel-demo:scheme:2 @805,286,250,24 lb="System" ck tab
+           image @924,292,12,12 deco
+        group #style-panel-demo:accent:field @301,330,758,42 lb="Accent"
+         generic @301,330,758,16
+          text #style-panel-demo:accent:field:label @301,330,44,16 t="Accent"
+         radiogroup #style-panel-demo:accent @301,350,758,22 lb="Accent"
+          radio #style-panel-demo:accent:Theme @301,350,22,22 lb="Theme" ck tab
+           generic @304,353,16,16
+          radio #style-panel-demo:accent:Blue @331,350,22,22 lb="Blue" ck=false tab
+           generic @334,353,16,16
+          radio #style-panel-demo:accent:Indigo @361,350,22,22 lb="Indigo" ck=false tab
+           generic @364,353,16,16
+          radio #style-panel-demo:accent:Violet @391,350,22,22 lb="Violet" ck=false tab
+           generic @394,353,16,16
+          radio #style-panel-demo:accent:Magenta @421,350,22,22 lb="Magenta" ck=false tab
+           generic @424,353,16,16
+          radio #style-panel-demo:accent:Pink @451,350,22,22 lb="Pink" ck=false tab
+           generic @454,353,16,16
+          radio #style-panel-demo:accent:Red @481,350,22,22 lb="Red" ck=false tab
+           generic @484,353,16,16
+          radio #style-panel-demo:accent:Orange @511,350,22,22 lb="Orange" ck=false tab
+           generic @514,353,16,16
+          radio #style-panel-demo:accent:Yellow @541,350,22,22 lb="Yellow" ck=false tab
+           generic @544,353,16,16
+          radio #style-panel-demo:accent:Moss @571,350,22,22 lb="Moss" ck=false tab
+           generic @574,353,16,16
+          radio #style-panel-demo:accent:Green @601,350,22,22 lb="Green" ck=false tab
+           generic @604,353,16,16
+          radio #style-panel-demo:accent:Emerald @631,350,22,22 lb="Emerald" ck=false tab
+           generic @634,353,16,16
+          radio #style-panel-demo:accent:Aqua @661,350,22,22 lb="Aqua" ck=false tab
+           generic @664,353,16,16
+          radio #style-panel-demo:accent:Cyan @691,350,22,22 lb="Cyan" ck=false tab
+           generic @694,353,16,16
+        group #style-panel-demo:neutral:field @301,388,758,42 lb="Neutral"
+         generic @301,388,758,16
+          text #style-panel-demo:neutral:field:label @301,388,45.34,16 t="Neutral"
+         radiogroup #style-panel-demo:neutral @301,408,758,22 lb="Neutral"
+          radio #style-panel-demo:neutral:Gray @301,408,22,22 lb="Gray" ck tab
+           generic @304,411,16,16
+          radio #style-panel-demo:neutral:Slate @331,408,22,22 lb="Slate" ck=false tab
+           generic @334,411,16,16
+          radio #style-panel-demo:neutral:Sand @361,408,22,22 lb="Sand" ck=false tab
+           generic @364,411,16,16
+        group #style-panel-demo:radius:field @301,446,758,52 lb="Radius"
+         generic @301,446,758,16
+          text #style-panel-demo:radius:field:label @301,446,41.88,16 t="Radius"
+         radiogroup #style-panel-demo:radius @301,466,758,32 lb="Radius"
+          generic #style-panel-demo:radius:glide @305,470,750,24
+           generic #style-panel-demo:radius:pre @305,470,498.67,24
+           generic #style-panel-demo:radius:pill @803.67,470,251.33,24
+           generic #style-panel-demo:radius:post @1055,470,0,24
+          radio #style-panel-demo:radius:0 @305,470,250,24 lb="Sharp" ck=false tab
+           text @411.59,474,36.83,16 t="Sharp"
+          radio #style-panel-demo:radius:1 @555,470,250,24 lb="Soft" ck=false tab
+           text @667.43,474,25.14,16 t="Soft"
+          radio #style-panel-demo:radius:2 @805,470,250,24 lb="Round" ck tab
+           text @909.87,474,40.26,16 t="Round"
+        group #style-panel-demo:scaling:field @301,514,758,52 lb="Scaling"
+         generic @301,514,758,16
+          text #style-panel-demo:scaling:field:label @301,514,45.84,16 t="Scaling"
+         radiogroup #style-panel-demo:scaling @301,534,758,32 lb="Scaling"
+          generic #style-panel-demo:scaling:glide @305,538,750,24
+           generic #style-panel-demo:scaling:pre @305,538,299.2,24
+           generic #style-panel-demo:scaling:pill @604.2,538,151.6,24
+           generic #style-panel-demo:scaling:post @755.8,538,299.2,24
+          radio #style-panel-demo:scaling:0 @305,538,150,24 lb="90" ck=false tab
+           text @371.71,542,16.58,16 t="90"
+          radio #style-panel-demo:scaling:1 @455,538,150,24 lb="95" ck=false tab
+           text @521.99,542,16.03,16 t="95"
+          radio #style-panel-demo:scaling:2 @605,538,150,24 lb="100" ck tab
+           text @668.68,542,22.65,16 t="100"
+          radio #style-panel-demo:scaling:3 @755,538,150,24 lb="105" ck=false tab
+           text @819.19,542,21.63,16 t="105"
+          radio #style-panel-demo:scaling:4 @905,538,150,24 lb="110" ck=false tab
+           text @970.41,542,19.18,16 t="110"
+        group #style-panel-demo:transitions:field @301,582,758,52 lb="Transitions"
+         generic @301,582,758,16
+          text #style-panel-demo:transitions:field:label @301,582,68.57,16 t="Transitions"
+         radiogroup #style-panel-demo:transitions @301,602,758,32 lb="Transitions"
+          generic #style-panel-demo:transitions:glide @305,606,750,24
+           generic #style-panel-demo:transitions:pre @305,606,0,24
+           generic #style-panel-demo:transitions:pill @305,606,189,24
+           generic #style-panel-demo:transitions:post @494,606,561,24
+          radio #style-panel-demo:transitions:0 @305,606,187.5,24 lb="All" ck tab
+           text @390.62,610,16.26,16 t="All"
+          radio #style-panel-demo:transitions:1 @492.5,606,187.5,24 lb="Micro" ck=false tab
+           text @568.61,610,35.27,16 t="Micro"
+          radio #style-panel-demo:transitions:2 @680,606,187.5,24 lb="Macro" ck=false tab
+           text @754.06,610,39.38,16 t="Macro"
+          radio #style-panel-demo:transitions:3 @867.5,606,187.5,24 lb="None" ck=false tab
+           text @944.68,610,33.14,16 t="None"
+        group #style-panel-demo:solid:field @301,650,758,52 lb="Solid style"
+         generic @301,650,758,16
+          text #style-panel-demo:solid:field:label @301,650,64.44,16 t="Solid style"
+         radiogroup #style-panel-demo:solid @301,670,758,32 lb="Solid style"
+          generic #style-panel-demo:solid:glide @305,674,750,24
+           generic #style-panel-demo:solid:pre @305,674,0,24
+           generic #style-panel-demo:solid:pill @305,674,376,24
+           generic #style-panel-demo:solid:post @681,674,374,24
+          radio #style-panel-demo:solid:0 @305,674,375,24 lb="Color" ck tab
+           text @475.51,678,33.97,16 t="Color"
+          radio #style-panel-demo:solid:1 @680,674,375,24 lb="Contrast" ck=false tab
+           text @840.8,678,53.41,16 t="Contrast"
+        group #style-panel-demo:border:field @301,718,758,52 lb="Border style"
+         generic @301,718,758,16
+          text #style-panel-demo:border:field:label @301,718,75.47,16 t="Border style"
+         radiogroup #style-panel-demo:border @301,738,758,32 lb="Border style"
+          generic #style-panel-demo:border:glide @305,742,750,24
+           generic #style-panel-demo:border:pre @305,742,249.33,24
+           generic #style-panel-demo:border:pill @554.33,742,251.33,24
+           generic #style-panel-demo:border:post @805.67,742,249.33,24
+          radio #style-panel-demo:border:0 @305,742,250,24 lb="Subtle" ck=false tab
+           text @410.2,746,39.6,16 t="Subtle"
+          radio #style-panel-demo:border:1 @555,742,250,24 lb="Default" ck tab
+           text @657.25,746,45.5,16 t="Default"
+          radio #style-panel-demo:border:2 @805,742,250,24 lb="Strong" ck=false tab
+           text @909.34,746,41.33,16 t="Strong"
+      generic @301,782,758,40
+       generic @301,782,758,18
+        text @301,782,7.31,18 t="•"
+        text @316.31,782,742.69,18 t="A change is written to the StyleSettings and the window gets the new themes at once."
+       generic @301,804,758,18
+        text @301,804,7.31,18 t="•"
+        text @316.31,804,742.69,18 t="StyleWords gives it the app's words; base gives it the app's own themes."
+      generic #style-panel-basic:code @301,834,758,36
+       button #style-panel-basic:code:header @301,834,758,36 lb="Code" tab
+        image #style-panel-basic:code:header:chevron @313,845,14,14 deco
+        text @335,844,712,16 t="Code"
+       generic #style-panel-basic:code:wrap @301,870,758,0

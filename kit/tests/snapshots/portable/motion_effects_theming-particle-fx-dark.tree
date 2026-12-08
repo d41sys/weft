@@ -1,0 +1,612 @@
+generic @0,0,1100,900 hov
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,576
+   navigation #nav @21,133,230,1322 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,0
+    button #nav:group:effects @21,637,230,32 lb="Effects" tab
+     text @31,645,188,16 t="Effects"
+     image @227,646,14,14 deco
+    generic #nav:group:effects:wrap @21,671,230,712
+     generic #nav:group:effects:body @21,671,230,712
+      link #nav:/effects/effect @37,671,214,32 lb="Effect" tab
+       text @47,679,194,16 t="Effect"
+      link #nav:/effects/blob-fx @37,705,214,32 lb="BlobFx" tab
+       text @47,713,194,16 t="BlobFx"
+      link #nav:/effects/celebration-fx @37,739,214,32 lb="CelebrationFx" tab
+       text @47,747,194,16 t="CelebrationFx"
+      link #nav:/effects/count-fx @37,773,214,32 lb="CountFx" tab
+       text @47,781,194,16 t="CountFx"
+      link #nav:/effects/countdown-fx @37,807,214,32 lb="CountdownFx" tab
+       text @47,815,194,16 t="CountdownFx"
+      link #nav:/effects/flip-fx @37,841,214,32 lb="FlipFx" tab
+       text @47,849,194,16 t="FlipFx"
+      link #nav:/effects/glitch-fx @37,875,214,32 lb="GlitchFx" tab
+       text @47,883,194,16 t="GlitchFx"
+      link #nav:/effects/gradient-fx @37,909,214,32 lb="GradientFx" tab
+       text @47,917,194,16 t="GradientFx"
+      link #nav:/effects/holo-fx @37,943,214,32 lb="HoloFx" tab
+       text @47,951,194,16 t="HoloFx"
+      link #nav:/effects/letter-fx @37,977,214,32 lb="LetterFx" tab
+       text @47,985,194,16 t="LetterFx"
+      link #nav:/effects/matrix-fx @37,1011,214,32 lb="MatrixFx" tab
+       text @47,1019,194,16 t="MatrixFx"
+      link #nav:/effects/particle-fx @37,1045,214,32 lb="ParticleFx" tab
+       text @47,1053,194,16 t="ParticleFx"
+      link #nav:/effects/shine-fx @37,1079,214,32 lb="ShineFx" tab
+       text @47,1087,194,16 t="ShineFx"
+      link #nav:/effects/tilt-fx @37,1113,214,32 lb="TiltFx" tab
+       text @47,1121,194,16 t="TiltFx"
+      link #nav:/effects/type-fx @37,1147,214,32 lb="TypeFx" tab
+       text @47,1155,194,16 t="TypeFx"
+      link #nav:/effects/weather-fx @37,1181,214,32 lb="WeatherFx" tab
+       text @47,1189,194,16 t="WeatherFx"
+      link #nav:/effects/shader-backdrop @37,1215,214,32 lb="ShaderBackdrop" tab
+       text @47,1223,194,16 t="ShaderBackdrop"
+      link #nav:/effects/border-beam-card @37,1249,214,32 lb="BorderBeamCard" tab
+       text @47,1257,194,16 t="BorderBeamCard"
+      link #nav:/effects/animated-beam @37,1283,214,32 lb="AnimatedBeam" tab
+       text @47,1291,194,16 t="AnimatedBeam"
+      link #nav:/effects/interactive-grid @37,1317,214,32 lb="InteractiveGrid" tab
+       text @47,1325,194,16 t="InteractiveGrid"
+      link #nav:/effects/shader-studio @37,1351,214,32 lb="ShaderStudio" tab
+       text @47,1359,194,16 t="ShaderStudio"
+    button #nav:group:modules @21,1385,230,32 lb="Modules" tab
+     text @31,1393,188,16 t="Modules"
+     image @227,1394,14,14 deco
+    generic #nav:group:modules:wrap @21,1419,230,0
+    button #nav:group:blocks @21,1421,230,32 lb="Blocks" tab
+     text @31,1429,188,16 t="Blocks"
+     image @227,1430,14,14 deco
+    generic #nav:group:blocks:wrap @21,1455,230,0
+ generic #content @272,12,816,876 hov
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,672,18 t="Effects / ParticleFx"
+   radiogroup #theme @952,14,92,32 lb="Appearance"
+    generic #theme:glide @956,18,84,24
+     generic #theme:pre @956,18,54.67,24
+     generic #theme:pill @1010.67,18,29.33,24
+     generic #theme:post @1040,18,0,24
+    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
+     image @964,24,12,12 deco
+    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
+     image @992,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,593
+    generic #page-particle-fx @280,68,800,577
+     generic @280,68,800,95
+      heading @280,68,800,34 t="ParticleFx"
+      text @280,110,800,22 t="Particles that drift and twinkle over an area (Once UI's ParticleFx)."
+      generic @280,140,800,23
+       generic @280,141.5,54.63,20
+        text @289,144.5,36.63,14 t="Effects"
+       text @342.63,143.5,98.17,16 t="weft_kit::ParticleFx"
+       link #page-particle-fx:once-ui @448.8,140,117.25,23 lb="Once UI docs" tab
+        generic @450.8,141,113.25,19
+         text @450.8,141,96.25,19 t="Once UI docs"
+         image @549.56,142.01,16.97,16.97 deco
+        generic @450.8,161,113.25,1
+     generic #particle-fx-basic @280,187,800,458
+      generic @301,208,758,42
+       heading @301,208,758,22 t="Drift, gather, make way"
+       text @301,232,758,18 t="They drift and twinkle, fly into the mark and back, and move out of the pointer's way."
+      generic @301,262,758,284
+       generic @301,262,758,284
+        generic #particle-fx-demo @301,262,758,240
+         generic #particle-fx-demo:zones @301,262,758,240
+          generic @301,262,758,30
+           generic #particle-fx-demo:zone-0-0 @301,262,94.75,30
+           generic #particle-fx-demo:zone-1-0 @395.75,262,94.75,30
+           generic #particle-fx-demo:zone-2-0 @490.5,262,94.75,30
+           generic #particle-fx-demo:zone-3-0 @585.25,262,94.75,30
+           generic #particle-fx-demo:zone-4-0 @680,262,94.75,30
+           generic #particle-fx-demo:zone-5-0 @774.75,262,94.75,30
+           generic #particle-fx-demo:zone-6-0 @869.5,262,94.75,30
+           generic #particle-fx-demo:zone-7-0 @964.25,262,94.75,30
+          generic @301,292,758,30
+           generic #particle-fx-demo:zone-0-1 @301,292,94.75,30
+           generic #particle-fx-demo:zone-1-1 @395.75,292,94.75,30
+           generic #particle-fx-demo:zone-2-1 @490.5,292,94.75,30
+           generic #particle-fx-demo:zone-3-1 @585.25,292,94.75,30
+           generic #particle-fx-demo:zone-4-1 @680,292,94.75,30
+           generic #particle-fx-demo:zone-5-1 @774.75,292,94.75,30
+           generic #particle-fx-demo:zone-6-1 @869.5,292,94.75,30
+           generic #particle-fx-demo:zone-7-1 @964.25,292,94.75,30
+          generic @301,322,758,30
+           generic #particle-fx-demo:zone-0-2 @301,322,94.75,30
+           generic #particle-fx-demo:zone-1-2 @395.75,322,94.75,30
+           generic #particle-fx-demo:zone-2-2 @490.5,322,94.75,30
+           generic #particle-fx-demo:zone-3-2 @585.25,322,94.75,30
+           generic #particle-fx-demo:zone-4-2 @680,322,94.75,30
+           generic #particle-fx-demo:zone-5-2 @774.75,322,94.75,30
+           generic #particle-fx-demo:zone-6-2 @869.5,322,94.75,30
+           generic #particle-fx-demo:zone-7-2 @964.25,322,94.75,30
+          generic @301,352,758,30
+           generic #particle-fx-demo:zone-0-3 @301,352,94.75,30
+           generic #particle-fx-demo:zone-1-3 @395.75,352,94.75,30
+           generic #particle-fx-demo:zone-2-3 @490.5,352,94.75,30
+           generic #particle-fx-demo:zone-3-3 @585.25,352,94.75,30
+           generic #particle-fx-demo:zone-4-3 @680,352,94.75,30
+           generic #particle-fx-demo:zone-5-3 @774.75,352,94.75,30
+           generic #particle-fx-demo:zone-6-3 @869.5,352,94.75,30
+           generic #particle-fx-demo:zone-7-3 @964.25,352,94.75,30
+          generic @301,382,758,30
+           generic #particle-fx-demo:zone-0-4 @301,382,94.75,30
+           generic #particle-fx-demo:zone-1-4 @395.75,382,94.75,30
+           generic #particle-fx-demo:zone-2-4 @490.5,382,94.75,30
+           generic #particle-fx-demo:zone-3-4 @585.25,382,94.75,30
+           generic #particle-fx-demo:zone-4-4 @680,382,94.75,30
+           generic #particle-fx-demo:zone-5-4 @774.75,382,94.75,30
+           generic #particle-fx-demo:zone-6-4 @869.5,382,94.75,30
+           generic #particle-fx-demo:zone-7-4 @964.25,382,94.75,30
+          generic @301,412,758,30
+           generic #particle-fx-demo:zone-0-5 @301,412,94.75,30
+           generic #particle-fx-demo:zone-1-5 @395.75,412,94.75,30
+           generic #particle-fx-demo:zone-2-5 @490.5,412,94.75,30
+           generic #particle-fx-demo:zone-3-5 @585.25,412,94.75,30
+           generic #particle-fx-demo:zone-4-5 @680,412,94.75,30
+           generic #particle-fx-demo:zone-5-5 @774.75,412,94.75,30
+           generic #particle-fx-demo:zone-6-5 @869.5,412,94.75,30
+           generic #particle-fx-demo:zone-7-5 @964.25,412,94.75,30
+          generic @301,442,758,30
+           generic #particle-fx-demo:zone-0-6 @301,442,94.75,30
+           generic #particle-fx-demo:zone-1-6 @395.75,442,94.75,30
+           generic #particle-fx-demo:zone-2-6 @490.5,442,94.75,30
+           generic #particle-fx-demo:zone-3-6 @585.25,442,94.75,30
+           generic #particle-fx-demo:zone-4-6 @680,442,94.75,30
+           generic #particle-fx-demo:zone-5-6 @774.75,442,94.75,30
+           generic #particle-fx-demo:zone-6-6 @869.5,442,94.75,30
+           generic #particle-fx-demo:zone-7-6 @964.25,442,94.75,30
+          generic @301,472,758,30
+           generic #particle-fx-demo:zone-0-7 @301,472,94.75,30
+           generic #particle-fx-demo:zone-1-7 @395.75,472,94.75,30
+           generic #particle-fx-demo:zone-2-7 @490.5,472,94.75,30
+           generic #particle-fx-demo:zone-3-7 @585.25,472,94.75,30
+           generic #particle-fx-demo:zone-4-7 @680,472,94.75,30
+           generic #particle-fx-demo:zone-5-7 @774.75,472,94.75,30
+           generic #particle-fx-demo:zone-6-7 @869.5,472,94.75,30
+           generic #particle-fx-demo:zone-7-7 @964.25,472,94.75,30
+         generic #particle-fx-demo:p-0 @925.38,380.78,2.44,2.44
+          generic @925.38,380.78,2.44,2.44
+           generic @925.38,380.78,2.44,2.44
+         generic #particle-fx-demo:p-1 @925.32,384.78,2.36,2.36
+          generic @925.32,384.78,2.36,2.36
+           generic @925.32,384.78,2.36,2.36
+         generic #particle-fx-demo:p-2 @925.14,388.86,2.08,2.08
+          generic @925.14,388.86,2.08,2.08
+           generic @925.14,388.86,2.08,2.08
+         generic #particle-fx-demo:p-3 @924.35,392.51,2.64,2.64
+          generic @924.35,392.51,2.64,2.64
+           generic @924.35,392.51,2.64,2.64
+         generic #particle-fx-demo:p-4 @923.72,396.49,2.45,2.45
+          generic @923.72,396.49,2.45,2.45
+           generic @923.72,396.49,2.45,2.45
+         generic #particle-fx-demo:p-5 @922.3,399.84,3.45,3.45
+          generic @922.3,399.84,3.45,3.45
+           generic @922.3,399.84,3.45,3.45
+         generic #particle-fx-demo:p-6 @921.72,404.18,2.36,2.36
+          generic @921.72,404.18,2.36,2.36
+           generic @921.72,404.18,2.36,2.36
+         generic #particle-fx-demo:p-7 @920.13,407.64,2.9,2.9
+          generic @920.13,407.64,2.9,2.9
+           generic @920.13,407.64,2.9,2.9
+         generic #particle-fx-demo:p-8 @919.1,411.79,1.93,1.93
+          generic @919.1,411.79,1.93,1.93
+           generic @919.1,411.79,1.93,1.93
+         generic #particle-fx-demo:p-9 @916.87,414.83,2.98,2.98
+          generic @916.87,414.83,2.98,2.98
+           generic @916.87,414.83,2.98,2.98
+         generic #particle-fx-demo:p-10 @915.63,418.96,1.69,1.69
+          generic @915.63,418.96,1.69,1.69
+           generic @915.63,418.96,1.69,1.69
+         generic #particle-fx-demo:p-11 @912.68,421.46,3.44,3.44
+          generic @912.68,421.46,3.44,3.44
+           generic @912.68,421.46,3.44,3.44
+         generic #particle-fx-demo:p-12 @910.59,424.87,3.13,3.13
+          generic @910.59,424.87,3.13,3.13
+           generic @910.59,424.87,3.13,3.13
+         generic #particle-fx-demo:p-13 @908.05,427.87,3.41,3.41
+          generic @908.05,427.87,3.41,3.41
+           generic @908.05,427.87,3.41,3.41
+         generic #particle-fx-demo:p-14 @906.36,431.76,1.65,1.65
+          generic @906.36,431.76,1.65,1.65
+           generic @906.36,431.76,1.65,1.65
+         generic #particle-fx-demo:p-15 @903.16,434.16,2.59,2.59
+          generic @903.16,434.16,2.59,2.59
+           generic @903.16,434.16,2.59,2.59
+         generic #particle-fx-demo:p-16 @900.74,437.34,1.69,1.69
+          generic @900.74,437.34,1.69,1.69
+           generic @900.74,437.34,1.69,1.69
+         generic #particle-fx-demo:p-17 @897.62,439.8,1.91,1.91
+          generic @897.62,439.8,1.91,1.91
+           generic @897.62,439.8,1.91,1.91
+         generic #particle-fx-demo:p-18 @894,441.73,2.87,2.87
+          generic @894,441.73,2.87,2.87
+           generic @894,441.73,2.87,2.87
+         generic #particle-fx-demo:p-19 @890.94,444.17,2.46,2.46
+          generic @890.94,444.17,2.46,2.46
+           generic @890.94,444.17,2.46,2.46
+         generic #particle-fx-demo:p-20 @887.8,446.47,2,2
+          generic @887.8,446.47,2,2
+           generic @887.8,446.47,2,2
+         generic #particle-fx-demo:p-21 @883.62,447.66,3.4,3.4
+          generic @883.62,447.66,3.4,3.4
+           generic @883.62,447.66,3.4,3.4
+         generic #particle-fx-demo:p-22 @880.82,450.13,1.86,1.86
+          generic @880.82,450.13,1.86,1.86
+           generic @880.82,450.13,1.86,1.86
+         generic #particle-fx-demo:p-23 @877.34,451.82,1.51,1.51
+          generic @877.34,451.82,1.51,1.51
+           generic @877.34,451.82,1.51,1.51
+         generic #particle-fx-demo:p-24 @872.95,452.49,2.82,2.82
+          generic @872.95,452.49,2.82,2.82
+           generic @872.95,452.49,2.82,2.82
+         generic #particle-fx-demo:p-25 @869.3,453.76,2.53,2.53
+          generic @869.3,453.76,2.53,2.53
+           generic @869.3,453.76,2.53,2.53
+         generic #particle-fx-demo:p-26 @865.07,454.3,3.3,3.3
+          generic @865.07,454.3,3.3,3.3
+           generic @865.07,454.3,3.3,3.3
+         generic #particle-fx-demo:p-27 @861.42,455.26,2.82,2.82
+          generic @861.42,455.26,2.82,2.82
+           generic @861.42,455.26,2.82,2.82
+         generic #particle-fx-demo:p-28 @857.24,455.52,3.33,3.33
+          generic @857.24,455.52,3.33,3.33
+           generic @857.24,455.52,3.33,3.33
+         generic #particle-fx-demo:p-29 @853.71,456.25,2.49,2.49
+          generic @853.71,456.25,2.49,2.49
+           generic @853.71,456.25,2.49,2.49
+         generic #particle-fx-demo:p-30 @849.27,455.87,3.46,3.46
+          generic @849.27,455.87,3.46,3.46
+           generic @849.27,455.87,3.46,3.46
+         generic #particle-fx-demo:p-31 @845.75,456.2,2.6,2.6
+          generic @845.75,456.2,2.6,2.6
+           generic @845.75,456.2,2.6,2.6
+         generic #particle-fx-demo:p-32 @841.63,455.72,2.93,2.93
+          generic @841.63,455.72,2.93,2.93
+           generic @841.63,455.72,2.93,2.93
+         generic #particle-fx-demo:p-33 @837.65,455.14,3.05,3.05
+          generic @837.65,455.14,3.05,3.05
+           generic @837.65,455.14,3.05,3.05
+         generic #particle-fx-demo:p-34 @833.74,454.4,3.09,3.09
+          generic @833.74,454.4,3.09,3.09
+           generic @833.74,454.4,3.09,3.09
+         generic #particle-fx-demo:p-35 @829.71,453.3,3.44,3.44
+          generic @829.71,453.3,3.44,3.44
+           generic @829.71,453.3,3.44,3.44
+         generic #particle-fx-demo:p-36 @826.83,453.1,1.61,1.61
+          generic @826.83,453.1,1.61,1.61
+           generic @826.83,453.1,1.61,1.61
+         generic #particle-fx-demo:p-37 @822.64,451.31,2.54,2.54
+          generic @822.64,451.31,2.54,2.54
+           generic @822.64,451.31,2.54,2.54
+         generic #particle-fx-demo:p-38 @818.74,449.55,3.03,3.03
+          generic @818.74,449.55,3.03,3.03
+           generic @818.74,449.55,3.03,3.03
+         generic #particle-fx-demo:p-39 @815.33,448.01,2.7,2.7
+          generic @815.33,448.01,2.7,2.7
+           generic @815.33,448.01,2.7,2.7
+         generic #particle-fx-demo:p-40 @811.71,445.98,2.98,2.98
+          generic @811.71,445.98,2.98,2.98
+           generic @811.71,445.98,2.98,2.98
+         generic #particle-fx-demo:p-41 @808.82,444.4,2.01,2.01
+          generic @808.82,444.4,2.01,2.01
+           generic @808.82,444.4,2.01,2.01
+         generic #particle-fx-demo:p-42 @805.19,441.79,2.75,2.75
+          generic @805.19,441.79,2.75,2.75
+           generic @805.19,441.79,2.75,2.75
+         generic #particle-fx-demo:p-43 @802.62,439.95,1.61,1.61
+          generic @802.62,439.95,1.61,1.61
+           generic @802.62,439.95,1.61,1.61
+         generic #particle-fx-demo:p-44 @799.4,437.16,2.04,2.04
+          generic @799.4,437.16,2.04,2.04
+           generic @799.4,437.16,2.04,2.04
+         generic #particle-fx-demo:p-45 @796.19,434.1,2.71,2.71
+          generic @796.19,434.1,2.71,2.71
+           generic @796.19,434.1,2.71,2.71
+         generic #particle-fx-demo:p-46 @793.55,431.32,2.54,2.54
+          generic @793.55,431.32,2.54,2.54
+           generic @793.55,431.32,2.54,2.54
+         generic #particle-fx-demo:p-47 @791,428.33,2.49,2.49
+          generic @791,428.33,2.49,2.49
+           generic @791,428.33,2.49,2.49
+         generic #particle-fx-demo:p-48 @788.64,425.23,2.41,2.41
+          generic @788.64,425.23,2.41,2.41
+           generic @788.64,425.23,2.41,2.41
+         generic #particle-fx-demo:p-49 @786.64,422.22,1.9,1.9
+          generic @786.64,422.22,1.9,1.9
+           generic @786.64,422.22,1.9,1.9
+         generic #particle-fx-demo:p-50 @784.17,418.44,2.72,2.72
+          generic @784.17,418.44,2.72,2.72
+           generic @784.17,418.44,2.72,2.72
+         generic #particle-fx-demo:p-51 @782.58,415.26,2.11,2.11
+          generic @782.58,415.26,2.11,2.11
+           generic @782.58,415.26,2.11,2.11
+         generic #particle-fx-demo:p-52 @780.25,411.07,3.36,3.36
+          generic @780.25,411.07,3.36,3.36
+           generic @780.25,411.07,3.36,3.36
+         generic #particle-fx-demo:p-53 @778.86,407.53,3.13,3.13
+          generic @778.86,407.53,3.13,3.13
+           generic @778.86,407.53,3.13,3.13
+         generic #particle-fx-demo:p-54 @777.48,403.74,3.25,3.25
+          generic @777.48,403.74,3.25,3.25
+           generic @777.48,403.74,3.25,3.25
+         generic #particle-fx-demo:p-55 @776.52,400.11,2.92,2.92
+          generic @776.52,400.11,2.92,2.92
+           generic @776.52,400.11,2.92,2.92
+         generic #particle-fx-demo:p-56 @775.37,396.03,3.37,3.37
+          generic @775.37,396.03,3.37,3.37
+           generic @775.37,396.03,3.37,3.37
+         generic #particle-fx-demo:p-57 @774.67,392.16,3.32,3.32
+          generic @774.67,392.16,3.32,3.32
+           generic @774.67,392.16,3.32,3.32
+         generic #particle-fx-demo:p-58 @774.5,388.59,2.62,2.62
+          generic @774.5,388.59,2.62,2.62
+           generic @774.5,388.59,2.62,2.62
+         generic #particle-fx-demo:p-59 @774.25,384.7,2.51,2.51
+          generic @774.25,384.7,2.51,2.51
+           generic @774.25,384.7,2.51,2.51
+         generic #particle-fx-demo:p-60 @774.52,381.12,1.77,1.77
+          generic @774.52,381.12,1.77,1.77
+           generic @774.52,381.12,1.77,1.77
+         generic #particle-fx-demo:p-61 @774.39,376.93,2.22,2.22
+          generic @774.39,376.93,2.22,2.22
+           generic @774.39,376.93,2.22,2.22
+         generic #particle-fx-demo:p-62 @774.52,372.81,2.58,2.58
+          generic @774.52,372.81,2.58,2.58
+           generic @774.52,372.81,2.58,2.58
+         generic #particle-fx-demo:p-63 @775.1,368.94,2.47,2.47
+          generic @775.1,368.94,2.47,2.47
+           generic @775.1,368.94,2.47,2.47
+         generic #particle-fx-demo:p-64 @776.23,365.46,1.65,1.65
+          generic @776.23,365.46,1.65,1.65
+           generic @776.23,365.46,1.65,1.65
+         generic #particle-fx-demo:p-65 @776.82,361.27,2.32,2.32
+          generic @776.82,361.27,2.32,2.32
+           generic @776.82,361.27,2.32,2.32
+         generic #particle-fx-demo:p-66 @777.91,357.45,2.38,2.38
+          generic @777.91,357.45,2.38,2.38
+           generic @777.91,357.45,2.38,2.38
+         generic #particle-fx-demo:p-67 @779.43,353.92,1.98,1.98
+          generic @779.43,353.92,1.98,1.98
+           generic @779.43,353.92,1.98,1.98
+         generic #particle-fx-demo:p-68 @781.04,350.36,1.78,1.78
+          generic @781.04,350.36,1.78,1.78
+           generic @781.04,350.36,1.78,1.78
+         generic #particle-fx-demo:p-69 @782.4,346.44,2.48,2.48
+          generic @782.4,346.44,2.48,2.48
+           generic @782.4,346.44,2.48,2.48
+         generic #particle-fx-demo:p-70 @784.13,342.8,2.79,2.79
+          generic @784.13,342.8,2.79,2.79
+           generic @784.13,342.8,2.79,2.79
+         generic #particle-fx-demo:p-71 @786.82,340.05,1.56,1.56
+          generic @786.82,340.05,1.56,1.56
+           generic @786.82,340.05,1.56,1.56
+         generic #particle-fx-demo:p-72 @788.8,336.52,2.08,2.08
+          generic @788.8,336.52,2.08,2.08
+           generic @788.8,336.52,2.08,2.08
+         generic #particle-fx-demo:p-73 @790.53,332.71,3.43,3.43
+          generic @790.53,332.71,3.43,3.43
+           generic @790.53,332.71,3.43,3.43
+         generic #particle-fx-demo:p-74 @793.53,330.12,2.59,2.59
+          generic @793.53,330.12,2.59,2.59
+           generic @793.53,330.12,2.59,2.59
+         generic #particle-fx-demo:p-75 @796.42,327.42,2.24,2.24
+          generic @796.42,327.42,2.24,2.24
+           generic @796.42,327.42,2.24,2.24
+         generic #particle-fx-demo:p-76 @798.92,324.32,2.99,2.99
+          generic @798.92,324.32,2.99,2.99
+           generic @798.92,324.32,2.99,2.99
+         generic #particle-fx-demo:p-77 @802.21,322.03,2.43,2.43
+          generic @802.21,322.03,2.43,2.43
+           generic @802.21,322.03,2.43,2.43
+         generic #particle-fx-demo:p-78 @804.86,319.14,3.4,3.4
+          generic @804.86,319.14,3.4,3.4
+           generic @804.86,319.14,3.4,3.4
+         generic #particle-fx-demo:p-79 @808.74,317.51,2.18,2.18
+          generic @808.74,317.51,2.18,2.18
+           generic @808.74,317.51,2.18,2.18
+         generic #particle-fx-demo:p-80 @811.6,314.93,3.2,3.2
+          generic @811.6,314.93,3.2,3.2
+           generic @811.6,314.93,3.2,3.2
+         generic #particle-fx-demo:p-81 @815.78,313.75,1.79,1.79
+          generic @815.78,313.75,1.79,1.79
+           generic @815.78,313.75,1.79,1.79
+         generic #particle-fx-demo:p-82 @818.73,311.41,3.04,3.04
+          generic @818.73,311.41,3.04,3.04
+           generic @818.73,311.41,3.04,3.04
+         generic #particle-fx-demo:p-83 @822.3,309.81,3.22,3.22
+          generic @822.3,309.81,3.22,3.22
+           generic @822.3,309.81,3.22,3.22
+         generic #particle-fx-demo:p-84 @826.78,309.24,1.72,1.72
+          generic @826.78,309.24,1.72,1.72
+           generic @826.78,309.24,1.72,1.72
+         generic #particle-fx-demo:p-85 @830.11,307.65,2.65,2.65
+          generic @830.11,307.65,2.65,2.65
+           generic @830.11,307.65,2.65,2.65
+         generic #particle-fx-demo:p-86 @834.26,307.03,2.05,2.05
+          generic @834.26,307.03,2.05,2.05
+           generic @834.26,307.03,2.05,2.05
+         generic #particle-fx-demo:p-87 @837.6,305.75,3.16,3.16
+          generic @837.6,305.75,3.16,3.16
+           generic @837.6,305.75,3.16,3.16
+         generic #particle-fx-demo:p-88 @841.94,305.66,2.31,2.31
+          generic @841.94,305.66,2.31,2.31
+           generic @841.94,305.66,2.31,2.31
+         generic #particle-fx-demo:p-89 @845.55,305.01,2.99,2.99
+          generic @845.55,305.01,2.99,2.99
+           generic @845.55,305.01,2.99,2.99
+         generic #particle-fx-demo:p-90 @850.08,305.48,1.85,1.85
+          generic @850.08,305.48,1.85,1.85
+           generic @850.08,305.48,1.85,1.85
+         generic #particle-fx-demo:p-91 @853.48,305.03,2.95,2.95
+          generic @853.48,305.03,2.95,2.95
+           generic @853.48,305.03,2.95,2.95
+         generic #particle-fx-demo:p-92 @857.54,305.45,2.72,2.72
+          generic @857.54,305.45,2.72,2.72
+           generic @857.54,305.45,2.72,2.72
+         generic #particle-fx-demo:p-93 @861.32,305.82,3.02,3.02
+          generic @861.32,305.82,3.02,3.02
+           generic @861.32,305.82,3.02,3.02
+         generic #particle-fx-demo:p-94 @865.4,306.73,2.64,2.64
+          generic @865.4,306.73,2.64,2.64
+           generic @865.4,306.73,2.64,2.64
+         generic #particle-fx-demo:p-95 @868.88,307.29,3.37,3.37
+          generic @868.88,307.29,3.37,3.37
+           generic @868.88,307.29,3.37,3.37
+         generic #particle-fx-demo:p-96 @872.99,308.73,2.74,2.74
+          generic @872.99,308.73,2.74,2.74
+           generic @872.99,308.73,2.74,2.74
+         generic #particle-fx-demo:p-97 @876.56,309.89,3.06,3.06
+          generic @876.56,309.89,3.06,3.06
+           generic @876.56,309.89,3.06,3.06
+         generic #particle-fx-demo:p-98 @880.79,311.98,1.91,1.91
+          generic @880.79,311.98,1.91,1.91
+           generic @880.79,311.98,1.91,1.91
+         generic #particle-fx-demo:p-99 @884.04,313.36,2.56,2.56
+          generic @884.04,313.36,2.56,2.56
+           generic @884.04,313.36,2.56,2.56
+         generic #particle-fx-demo:p-100 @887.44,315.17,2.71,2.71
+          generic @887.44,315.17,2.71,2.71
+           generic @887.44,315.17,2.71,2.71
+         generic #particle-fx-demo:p-101 @890.67,317.09,3.01,3.01
+          generic @890.67,317.09,3.01,3.01
+           generic @890.67,317.09,3.01,3.01
+         generic #particle-fx-demo:p-102 @894.02,319.43,2.82,2.82
+          generic @894.02,319.43,2.82,2.82
+           generic @894.02,319.43,2.82,2.82
+         generic #particle-fx-demo:p-103 @897.38,322.05,2.39,2.39
+          generic @897.38,322.05,2.39,2.39
+           generic @897.38,322.05,2.39,2.39
+         generic #particle-fx-demo:p-104 @900.46,324.7,2.24,2.24
+          generic @900.46,324.7,2.24,2.24
+           generic @900.46,324.7,2.24,2.24
+         generic #particle-fx-demo:p-105 @903.38,327.47,2.15,2.15
+          generic @903.38,327.47,2.15,2.15
+           generic @903.38,327.47,2.15,2.15
+         generic #particle-fx-demo:p-106 @906.09,330.32,2.19,2.19
+          generic @906.09,330.32,2.19,2.19
+           generic @906.09,330.32,2.19,2.19
+         generic #particle-fx-demo:p-107 @908.2,332.87,3.1,3.1
+          generic @908.2,332.87,3.1,3.1
+           generic @908.2,332.87,3.1,3.1
+         generic #particle-fx-demo:p-108 @910.78,336.18,2.76,2.76
+          generic @910.78,336.18,2.76,2.76
+           generic @910.78,336.18,2.76,2.76
+         generic #particle-fx-demo:p-109 @913.52,339.94,1.77,1.77
+          generic @913.52,339.94,1.77,1.77
+           generic @913.52,339.94,1.77,1.77
+         generic #particle-fx-demo:p-110 @915.04,342.77,2.86,2.86
+          generic @915.04,342.77,2.86,2.86
+           generic @915.04,342.77,2.86,2.86
+         generic #particle-fx-demo:p-111 @917.39,346.7,1.95,1.95
+          generic @917.39,346.7,1.95,1.95
+           generic @917.39,346.7,1.95,1.95
+         generic #particle-fx-demo:p-112 @918.97,350.15,2.19,2.19
+          generic @918.97,350.15,2.19,2.19
+           generic @918.97,350.15,2.19,2.19
+         generic #particle-fx-demo:p-113 @920.35,353.68,2.46,2.46
+          generic @920.35,353.68,2.46,2.46
+           generic @920.35,353.68,2.46,2.46
+         generic #particle-fx-demo:p-114 @921.82,357.56,2.16,2.16
+          generic @921.82,357.56,2.16,2.16
+           generic @921.82,357.56,2.16,2.16
+         generic #particle-fx-demo:p-115 @922.62,361.03,2.81,2.81
+          generic @922.62,361.03,2.81,2.81
+           generic @922.62,361.03,2.81,2.81
+         generic #particle-fx-demo:p-116 @923.33,364.66,3.23,3.23
+          generic @923.33,364.66,3.23,3.23
+           generic @923.33,364.66,3.23,3.23
+         generic #particle-fx-demo:p-117 @924.3,368.81,2.74,2.74
+          generic @924.3,368.81,2.74,2.74
+           generic @924.3,368.81,2.74,2.74
+         generic #particle-fx-demo:p-118 @925.43,373.34,1.51,1.51
+          generic @925.43,373.34,1.51,1.51
+           generic @925.43,373.34,1.51,1.51
+         generic #particle-fx-demo:p-119 @924.75,376.3,3.49,3.49
+          generic @924.75,376.3,3.49,3.49
+           generic @924.75,376.3,3.49,3.49
+        generic @301,514,758,32
+         button #particle-fx-play @301,514,70.27,32 lb="Play" tab
+          image @313,523,14,14 deco
+          text @333,522,26.27,16 t="Play"
+         switch #particle-fx-gather @379.27,520,167.84,20 lb="Gather into a ring" ck tab
+          generic @379.27,520,36,20
+           generic #particle-fx-gather:pre @382.27,530,16,0
+           generic #particle-fx-gather:knob @398.27,523,14,14
+           generic #particle-fx-gather:post @412.27,530,0,0
+          text @423.27,520.5,123.84,19 t="Gather into a ring"
+      generic @301,558,758,18
+       generic @301,558,758,18
+        text @301,558,7.31,18 t="•"
+        text @316.31,558,742.69,18 t="mark_points turns any path into points for the mark."
+      generic #particle-fx-basic:code @301,588,758,36
+       button #particle-fx-basic:code:header @301,588,758,36 lb="Code" tab
+        image #particle-fx-basic:code:header:chevron @313,599,14,14 deco
+        text @335,598,712,16 t="Code"
+       generic #particle-fx-basic:code:wrap @301,624,758,0
