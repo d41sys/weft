@@ -122,12 +122,18 @@ impl<S: 'static> Waveform<S> {
             let frac = (i as f32 + 0.5) / count as f32;
             let played = frac <= self.progress;
             let bh = (amp * max_bar_h).max(4.0);
-            bars = bars.child(el().w(0.0).grow(1.0).h(bh).radius(2.0).fill(if played {
-                c.accent
-            } else {
-                c.line_strong
-                    .with_alpha(if t.scheme.is_dark() { 0.85 } else { 0.75 })
-            }));
+            bars = bars.child(
+                el().w(0.0)
+                    .grow(1.0)
+                    .h(bh)
+                    .radius(t.radii.pill)
+                    .fill(if played {
+                        c.accent
+                    } else {
+                        c.line_strong
+                            .with_alpha(if t.scheme.is_dark() { 0.85 } else { 0.75 })
+                    }),
+            );
         }
 
         // Crisp vertical playhead needle aligned to `self.progress`
@@ -148,7 +154,7 @@ impl<S: 'static> Waveform<S> {
                         .h_full()
                         .align(Align::Center)
                         .animate(slip_spring())
-                        .child(el().size(6.0, 4.0).radius(2.0).fill(c.accent))
+                        .child(el().size(6.0, 4.0).radius(t.radii.pill).fill(c.accent))
                         .child(el().w(1.5).grow(1.0).fill(c.accent)),
                 )
                 .child(

@@ -10,7 +10,7 @@ use weft::{
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{CardStyle, card_frame};
-use crate::look::{Action, scaled};
+use crate::look::Action;
 
 /// Persistent multi-stroke vector ink state for [`SignaturePad`].
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -171,7 +171,7 @@ impl<S: 'static> SignaturePad<S> {
                 )
                 .child(
                     text("Sign above line")
-                        .font_size(scaled(t, 11.0))
+                        .font_size(t.text.xs.size)
                         .color(c.text_muted)
                         .absolute()
                         .left(16.0)

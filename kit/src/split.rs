@@ -530,7 +530,7 @@ fn divider_shell<S>(
     };
     let grip = el()
         .size(gw, gh)
-        .radius(2.0)
+        .radius(t.radii.pill)
         .fill(if active { c.accent } else { c.line_strong })
         .hover_fill(c.text_muted)
         .animate(crate::look::quick(t));

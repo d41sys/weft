@@ -244,7 +244,7 @@ impl<S: 'static> Tag<S> {
                 .size(8.0, 8.0)
                 .shrink(0.0)
                 .align_self(Align::Center)
-                .radius(4.0)
+                .radius(t.radii.pill)
                 .fill(tone_color(t, self.tone));
             if let Some(k) = self.key {
                 d = d.key(k);

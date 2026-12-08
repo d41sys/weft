@@ -146,7 +146,7 @@ impl<S: 'static> HeroSection<S> {
             .border(1.0, c.accent.with_alpha(0.32))
             .child(
                 text(self.badge)
-                    .font_size(11.0)
+                    .font_size(t.text.xs.size)
                     .weight(t.text.weight.semibold)
                     .color(tone_ink(t, Tone::Accent)),
             );
@@ -178,7 +178,7 @@ impl<S: 'static> HeroSection<S> {
             .child(announcement)
             .child(
                 text(self.headline)
-                    .font_size(26.0)
+                    .font_size(t.text.xl.size)
                     .weight(t.text.weight.bold)
                     .text_align(TextAlign::Center)
                     .color(c.text_strong),
@@ -229,7 +229,7 @@ impl<S: 'static> HeroSection<S> {
                                 .weight(t.text.weight.bold)
                                 .color(c.text_strong),
                         )
-                        .child(text(st.label).font_size(11.0).color(c.text_muted)),
+                        .child(text(st.label).font_size(t.text.xs.size).color(c.text_muted)),
                 );
             }
             shell = shell.child(Divider::horizontal().build(cx)).child(bar);
@@ -621,7 +621,7 @@ impl<S: 'static> DashboardBlock<S> {
                     .grow(1.0)
                     .pad(10.0)
                     .gap(4.0)
-                    .child(text(k.label).font_size(11.0).color(c.text_muted))
+                    .child(text(k.label).font_size(t.text.xs.size).color(c.text_muted))
                     .child(
                         row()
                             .w_full()
@@ -630,7 +630,7 @@ impl<S: 'static> DashboardBlock<S> {
                             .child(
                                 text(k.value)
                                     .family(Family::Mono)
-                                    .font_size(17.0)
+                                    .font_size(t.text.lg.size)
                                     .weight(t.text.weight.bold)
                                     .color(c.text_strong)
                                     .grow(1.0),
@@ -645,7 +645,7 @@ impl<S: 'static> DashboardBlock<S> {
                                     .child(
                                         text(k.delta)
                                             .family(Family::Mono)
-                                            .font_size(11.0)
+                                            .font_size(t.text.xs.size)
                                             .weight(t.text.weight.semibold)
                                             .color(tone_ink(t, k.tone)),
                                     ),
@@ -870,7 +870,9 @@ impl<S: 'static> SettingsPageBlock<S> {
                                             .weight(t.text.weight.semibold)
                                             .color(c.text_strong),
                                     )
-                                    .child(text(desc).font_size(11.0).color(c.text_muted)),
+                                    .child(
+                                        text(desc).font_size(t.text.xs.size).color(c.text_muted),
+                                    ),
                             )
                             .child(sw.build(cx)),
                     );
@@ -1002,7 +1004,7 @@ impl<S: 'static> AiWorkspaceBlock<S> {
 
         let mut threads = col().w(156.0).shrink(0.0).gap(3.0).child(
             text("Threads")
-                .font_size(11.0)
+                .font_size(t.text.xs.size)
                 .weight(t.text.weight.semibold)
                 .color(c.text_muted)
                 .pad_xy(6.0, 2.0),
@@ -1035,7 +1037,7 @@ impl<S: 'static> AiWorkspaceBlock<S> {
                 .animate(quick(t))
                 .child(
                     text(*title)
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .weight(if active {
                             t.text.weight.semibold
                         } else {
@@ -1043,7 +1045,7 @@ impl<S: 'static> AiWorkspaceBlock<S> {
                         })
                         .color(c.text_strong),
                 )
-                .child(text(*meta).font_size(11.0).color(c.text_muted));
+                .child(text(*meta).font_size(t.text.xs.size).color(c.text_muted));
             if let Some(ref cb) = self.on_thread {
                 let f = Rc::clone(cb);
                 row_el = row_el.on_press_with(move |s, a| f(s, a, i));
@@ -1135,7 +1137,7 @@ impl<S: 'static> AiWorkspaceBlock<S> {
                             )
                             .child(
                                 text("Atlas 4.5 Pro")
-                                    .font_size(11.0)
+                                    .font_size(t.text.xs.size)
                                     .weight(t.text.weight.semibold)
                                     .color(tone_ink(t, Tone::Accent)),
                             ),
@@ -1310,7 +1312,7 @@ impl<S: 'static> OnboardingBlock<S> {
                         .weight(t.text.weight.semibold)
                         .color(c.text_strong),
                 )
-                .child(text(r.detail).font_size(11.0).color(c.text_muted));
+                .child(text(r.detail).font_size(t.text.xs.size).color(c.text_muted));
             if let Some(ref cb) = self.on_role {
                 let f = Rc::clone(cb);
                 let id = r.id;
@@ -1353,14 +1355,14 @@ impl<S: 'static> OnboardingBlock<S> {
                                 text(
                                     "Tailor default shortcuts, layout density, and starter panels.",
                                 )
-                                .font_size(11.0)
+                                .font_size(t.text.xs.size)
                                 .color(c.text_muted),
                             ),
                     )
                     .child(
                         text("Step 2 of 2")
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted),
                     ),
             )

@@ -14,7 +14,7 @@ use weft::{
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::choice::Tone;
-use crate::look::{Action, Handler, hover_surface, pressable, quick, scaled, tone_ink};
+use crate::look::{Action, Handler, hover_surface, pressable, quick, tone_ink};
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::snippet::Snippet;
 
@@ -865,7 +865,7 @@ impl<S: 'static> ShaderSwatch<S> {
                             .gap(6.0)
                             .child(
                                 text(self.preset.name())
-                                    .font_size(scaled(t, 12.0))
+                                    .font_size(t.text.sm.size)
                                     .weight(t.text.weight.semibold)
                                     .color(c.text_strong)
                                     .grow(1.0),
@@ -878,7 +878,7 @@ impl<S: 'static> ShaderSwatch<S> {
                     )
                     .child(
                         text(cat.label())
-                            .font_size(scaled(t, 11.0))
+                            .font_size(t.text.xs.size)
                             .color(tone_ink(t, cat.tone())),
                     ),
             );
@@ -1008,21 +1008,21 @@ impl<S: 'static> ShaderStudio<S> {
                     .fill(Color::WHITE.with_alpha(0.12))
                     .child(
                         text(format!("{} · Metal 120 Hz", cat.label()))
-                            .font_size(scaled(t, 11.0))
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
                             .color(Color::WHITE),
                     ),
             )
             .child(
                 text(self.preset.name())
-                    .font_size(scaled(t, 22.0))
+                    .font_size(t.text.xl.size)
                     .weight(t.text.weight.bold)
                     .text_align(TextAlign::Center)
                     .color(Color::WHITE),
             )
             .child(
                 text(self.preset.description())
-                    .font_size(scaled(t, 12.0))
+                    .font_size(t.text.sm.size)
                     .text_align(TextAlign::Center)
                     .color(Color::rgba8(255, 255, 255, 210)),
             );

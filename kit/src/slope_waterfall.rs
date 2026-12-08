@@ -413,7 +413,7 @@ impl<S: 'static> SlopeChart<S> {
                         .top(right_ys[i] - 7.0)
                         .w((w - right_x - 10.0).max(20.0))
                         .family(Family::Mono)
-                        .font_size((t.text.xs.size - 0.5).max(10.0))
+                        .font_size(t.text.xs.size)
                         .weight(if is_sel {
                             t.text.weight.semibold
                         } else {
@@ -461,7 +461,12 @@ impl<S: 'static> SlopeChart<S> {
                 .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
                 .pressed_fill(held(t))
                 .border(1.0, if is_sel { c.accent } else { c.line })
-                .child(el().size(6.0, 6.0).radius(3.0).fill(dot_col).shrink(0.0))
+                .child(
+                    el().size(6.0, 6.0)
+                        .radius(t.radii.pill)
+                        .fill(dot_col)
+                        .shrink(0.0),
+                )
                 .child(
                     text(item.label.clone())
                         .font_size(t.text.xs.size)
@@ -476,7 +481,7 @@ impl<S: 'static> SlopeChart<S> {
                 .child(
                     text(delta_str)
                         .family(Family::Mono)
-                        .font_size((t.text.xs.size - 0.5).max(10.0))
+                        .font_size(t.text.xs.size)
                         .color(tone_ink(t, tone))
                         .wrap(false),
                 );
@@ -970,7 +975,7 @@ impl<S: 'static> BridgeWaterfall<S> {
                         .w(slot_w)
                         .text_align(TextAlign::Center)
                         .family(Family::Mono)
-                        .font_size((t.text.xs.size - 0.5).max(10.0))
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.semibold)
                         .color(if is_sel {
                             c.text_strong

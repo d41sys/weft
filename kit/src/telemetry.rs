@@ -151,7 +151,7 @@ impl<S: 'static> Tracker<S> {
                     .child(
                         el().w_full()
                             .h(bh)
-                            .radius(2.5)
+                            .radius(t.radii.small)
                             .fill(fill_col)
                             .hover_fill(if is_sel {
                                 hover_surface(t, base_col)
@@ -179,7 +179,7 @@ impl<S: 'static> Tracker<S> {
                         .w(0.0)
                         .grow(1.0)
                         .h_full()
-                        .radius(2.5)
+                        .radius(t.radii.small)
                         .fill(base_col),
                 );
             }
@@ -282,7 +282,7 @@ impl DeltaBar {
                 el().w(0.0)
                     .grow(if frac < 0.0 { mag } else { 0.0 })
                     .h_full()
-                    .radius(3.0)
+                    .radius(t.radii.pill)
                     .fill(bar_col),
             );
         let right_half = row()
@@ -293,7 +293,7 @@ impl DeltaBar {
                 el().w(0.0)
                     .grow(if frac > 0.0 { mag } else { 0.0 })
                     .h_full()
-                    .radius(3.0)
+                    .radius(t.radii.pill)
                     .fill(bar_col),
             )
             .child(el().w(0.0).grow(1.0 - if frac > 0.0 { mag } else { 0.0 }));
@@ -552,7 +552,7 @@ impl<S: 'static> CategoryBar<S> {
                 bar_track = bar_track.child(
                     el().grow((sl.value / denom) as f32)
                         .h_full()
-                        .radius(3.0)
+                        .radius(t.radii.pill)
                         .fill(if active {
                             col_s
                         } else {
@@ -604,10 +604,10 @@ impl<S: 'static> CategoryBar<S> {
                                 Color::TRANSPARENT
                             },
                         )
-                        .child(el().size(8.0, 8.0).radius(4.0).fill(col_s))
+                        .child(el().size(8.0, 8.0).radius(t.radii.pill).fill(col_s))
                         .child(
                             text(sl.label.clone())
-                                .font_size(12.0)
+                                .font_size(t.text.sm.size)
                                 .weight(if is_sel {
                                     t.text.weight.semibold
                                 } else {
@@ -619,7 +619,7 @@ impl<S: 'static> CategoryBar<S> {
                         .child(
                             text(format!("{share:.0}%"))
                                 .family(Family::Mono)
-                                .font_size(11.0)
+                                .font_size(t.text.xs.size)
                                 .color(c.text_muted)
                                 .w(36.0)
                                 .text_align(TextAlign::Right),
@@ -627,7 +627,7 @@ impl<S: 'static> CategoryBar<S> {
                         .child(
                             text(amount_str)
                                 .family(Family::Mono)
-                                .font_size(11.5)
+                                .font_size(t.text.xs.size)
                                 .weight(t.text.weight.medium)
                                 .color(c.text_strong)
                                 .w(60.0)
@@ -689,11 +689,9 @@ impl<S: 'static> CategoryBar<S> {
                                             .color(c.text_strong),
                                     )
                                     .child(
-                                        text(status_copy).font_size(11.5).color(if over > 0.0 {
-                                            c.danger
-                                        } else {
-                                            c.text_muted
-                                        }),
+                                        text(status_copy).font_size(t.text.xs.size).color(
+                                            if over > 0.0 { c.danger } else { c.text_muted },
+                                        ),
                                     ),
                             )
                             .child(
@@ -711,7 +709,7 @@ impl<S: 'static> CategoryBar<S> {
                                     .child(
                                         text(format!("{pct:.0}%"))
                                             .family(Family::Mono)
-                                            .font_size(11.0)
+                                            .font_size(t.text.xs.size)
                                             .weight(t.text.weight.semibold)
                                             .color(tone_ink(t, pct_tone)),
                                     ),
@@ -767,7 +765,7 @@ impl<S: 'static> CategoryBar<S> {
             let chip = row()
                 .align(Align::Center)
                 .gap(5.0)
-                .child(el().size(8.0, 8.0).radius(4.0).fill(colr))
+                .child(el().size(8.0, 8.0).radius(t.radii.pill).fill(colr))
                 .child(
                     text(sl.label.clone())
                         .font_size(t.text.xs.size)

@@ -433,7 +433,7 @@ fn state_pill<S>(cx: &Cx, priority: AlarmPriority, state: AlarmState) -> El<S> {
         .justify(Justify::Center)
         .child(
             text(state.badge_label())
-                .font_size(11.0)
+                .font_size(t.text.xs.size)
                 .family(Family::Mono)
                 .weight(t.text.weight.semibold)
                 .color(ink)
@@ -725,7 +725,7 @@ impl<S: 'static> Annunciator<S> {
                     )
                     .child(
                         text(format!("{} waiting", counts.unacknowledged))
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
                             .color(priority_ink(t, AlarmPriority::Emergency))
                             .wrap(false),
@@ -737,7 +737,7 @@ impl<S: 'static> Annunciator<S> {
                 "{} active · {} points",
                 counts.active, counts.total
             ))
-            .font_size(11.5)
+            .font_size(t.text.xs.size)
             .color(c.text_muted)
             .wrap(false),
         );
@@ -859,7 +859,7 @@ fn build_annunciator_tile<S: 'static>(
                 )
                 .child(
                     text(alarm.tag.clone())
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .family(Family::Mono)
                         .weight(t.text.weight.semibold)
                         .color(if alarm.state == AlarmState::Normal {
@@ -873,7 +873,7 @@ fn build_annunciator_tile<S: 'static>(
         .child(state_pill(cx, alarm.priority, alarm.state));
 
     let label_el = text(alarm.label.clone())
-        .font_size(12.0)
+        .font_size(t.text.sm.size)
         .weight(if waiting {
             t.text.weight.semibold
         } else {
@@ -899,7 +899,7 @@ fn build_annunciator_tile<S: 'static>(
             .child(icon(Builtin::Check).size(11.5).color(pri_text).el())
             .child(
                 text("Ack")
-                    .font_size(11.0)
+                    .font_size(t.text.xs.size)
                     .weight(t.text.weight.semibold)
                     .color(pri_text)
                     .wrap(false),
@@ -907,7 +907,7 @@ fn build_annunciator_tile<S: 'static>(
     } else {
         row().align(Align::Center).child(
             text(alarm.area.clone())
-                .font_size(11.0)
+                .font_size(t.text.xs.size)
                 .color(c.text_muted)
                 .wrap(false),
         )
@@ -920,7 +920,7 @@ fn build_annunciator_tile<S: 'static>(
         .gap(6.0)
         .child(
             text(reading)
-                .font_size(12.0)
+                .font_size(t.text.sm.size)
                 .family(Family::Mono)
                 .weight(t.text.weight.semibold)
                 .color(if alarm.state == AlarmState::Normal {
@@ -1084,7 +1084,7 @@ impl<S: 'static> AlarmList<S> {
                     .child(
                         text(summary_text)
                             .key(format!("{k}:summary"))
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .color(if counts.unacknowledged > 0 {
                                 priority_ink(t, AlarmPriority::Emergency)
                             } else {
@@ -1142,7 +1142,7 @@ impl<S: 'static> AlarmList<S> {
             if let AlarmFilter::Priority(p) = f {
                 pill = pill.child(
                     el().size(7.0, 7.0)
-                        .radius(3.5)
+                        .radius(t.radii.pill)
                         .fill(priority_color(t, p))
                         .shrink(0.0)
                         .a11y_hidden(true),
@@ -1151,7 +1151,7 @@ impl<S: 'static> AlarmList<S> {
 
             pill = pill.child(
                 text(pill_label)
-                    .font_size(11.5)
+                    .font_size(t.text.xs.size)
                     .weight(if active {
                         t.text.weight.semibold
                     } else {
@@ -1171,7 +1171,7 @@ impl<S: 'static> AlarmList<S> {
         // 3. Table column header strip
         let col_head = |words: &str| {
             text(words)
-                .font_size(11.0)
+                .font_size(t.text.xs.size)
                 .weight(t.text.weight.semibold)
                 .color(c.text_muted)
                 .wrap(false)
@@ -1272,7 +1272,7 @@ impl<S: 'static> AlarmList<S> {
                         .justify(Justify::Center)
                         .child(
                             text("Ack")
-                                .font_size(11.5)
+                                .font_size(t.text.xs.size)
                                 .weight(t.text.weight.semibold)
                                 .color(pri_text)
                                 .wrap(false),
@@ -1328,7 +1328,7 @@ impl<S: 'static> AlarmList<S> {
                             )
                             .child(
                                 text(alarm.priority.label())
-                                    .font_size(11.5)
+                                    .font_size(t.text.xs.size)
                                     .weight(t.text.weight.semibold)
                                     .color(if alarm.state == AlarmState::Normal {
                                         c.text_muted
@@ -1341,7 +1341,7 @@ impl<S: 'static> AlarmList<S> {
                     .child(
                         row().w(72.0).shrink(0.0).child(
                             text(alarm.tag.clone())
-                                .font_size(11.5)
+                                .font_size(t.text.xs.size)
                                 .family(Family::Mono)
                                 .weight(t.text.weight.semibold)
                                 .color(if alarm.state == AlarmState::Normal {
@@ -1355,7 +1355,7 @@ impl<S: 'static> AlarmList<S> {
                     .child(
                         row().w(0.0).grow(1.0).child(
                             text(alarm.label.clone())
-                                .font_size(12.0)
+                                .font_size(t.text.sm.size)
                                 .weight(if waiting {
                                     t.text.weight.medium
                                 } else {
@@ -1372,7 +1372,7 @@ impl<S: 'static> AlarmList<S> {
                     .child(
                         row().w(78.0).shrink(0.0).child(
                             text(alarm.area.clone())
-                                .font_size(11.5)
+                                .font_size(t.text.xs.size)
                                 .color(c.text_muted)
                                 .wrap(false),
                         ),
@@ -1380,7 +1380,7 @@ impl<S: 'static> AlarmList<S> {
                     .child(
                         row().w(74.0).shrink(0.0).justify(Justify::End).child(
                             text(alarm.value.clone())
-                                .font_size(11.5)
+                                .font_size(t.text.xs.size)
                                 .family(Family::Mono)
                                 .weight(t.text.weight.medium)
                                 .color(if alarm.state == AlarmState::Normal {
@@ -1394,7 +1394,7 @@ impl<S: 'static> AlarmList<S> {
                     .child(
                         row().w(64.0).shrink(0.0).justify(Justify::End).child(
                             text(alarm.timestamp.clone())
-                                .font_size(11.5)
+                                .font_size(t.text.xs.size)
                                 .family(Family::Mono)
                                 .color(c.text_muted)
                                 .wrap(false),
@@ -1547,7 +1547,7 @@ impl<S: 'static> ConfirmButton<S> {
         let h = self.size.height();
         let pad_x = self.size.pad(t);
         let radius = self.size.radius(t);
-        let text_size = self.size.text(t).max(11.5);
+        let text_size = self.size.text(t).max(t.text.xs.size);
         let glyph_size = self.size.glyph();
 
         if !self.armed {

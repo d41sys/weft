@@ -179,10 +179,10 @@ impl<S: 'static> TabGroups<S> {
                         .hover_fill(gcolor.with_alpha(if t.scheme.is_dark() { 0.26 } else { 0.16 }))
                         .pressed_scale(crate::look::PRESS_SCALE)
                         .animate(quick(t))
-                        .child(el().size(6.0, 6.0).radius(3.0).fill(gcolor))
+                        .child(el().size(6.0, 6.0).radius(t.radii.pill).fill(gcolor))
                         .child(
                             text(label_txt)
-                                .font_size(11.5)
+                                .font_size(t.text.xs.size)
                                 .weight(t.text.weight.semibold)
                                 .color(gink),
                         )
@@ -203,7 +203,7 @@ impl<S: 'static> TabGroups<S> {
                     let gpill_wrap = col().shrink(0.0).child(pressable(t, gpill, false)).child(
                         el().w_full()
                             .h(2.0)
-                            .radius(1.0)
+                            .radius(t.radii.pill)
                             .fill(if spec.collapsed {
                                 Color::TRANSPARENT
                             } else {
@@ -316,7 +316,7 @@ impl<S: 'static> TabGroups<S> {
                     el().key(format!("{}:bar:{}", self.key, tab.id))
                         .w_full()
                         .h(2.0)
-                        .radius(1.0)
+                        .radius(t.radii.pill)
                         .fill(indicator)
                         .animate(slip_spring()),
                 );

@@ -141,7 +141,7 @@ impl<S: 'static> TeachingBubble<S> {
             dots = dots.child(
                 el().key(format!("{key_str}:dot:{i}"))
                     .size(if active { 16.0 } else { 6.0 }, 6.0)
-                    .radius(3.0)
+                    .radius(t.radii.pill)
                     .fill(if active { c.accent } else { c.line_strong })
                     .animate(slip_spring()),
             );

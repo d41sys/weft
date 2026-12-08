@@ -241,7 +241,7 @@ impl<S: 'static> Slider<S> {
             .key(format!("{key}:fill"))
             .grow(frac)
             .h(4.0)
-            .radius(2.0)
+            .radius(t.radii.pill)
             .fill(c.accent);
         if !self.dragging {
             thumb = thumb.animate(slip_spring());
@@ -263,7 +263,7 @@ impl<S: 'static> Slider<S> {
                     .right(0.0)
                     .top(12.0)
                     .h(4.0)
-                    .radius(2.0)
+                    .radius(t.radii.pill)
                     .fill(c.line_strong),
             )
             .child(fill)
