@@ -10,7 +10,7 @@ type GetTip<S> = fn(&mut S) -> &mut TooltipModel;
 
 /// A small info icon that a [`Tooltip`] explains: a sentence about the words beside it,
 /// shown on hover or when the keyboard reaches the icon, and given to tools as the icon's
-/// description. The icon is a button named "More information" unless told otherwise; it is
+/// description. The icon is a button named by the app (`label`, "More information"); it is
 /// keyed `<key>:anchor` and the tip `<key>:tip`.
 pub struct InfoTip<S> {
     key: Key,
@@ -23,23 +23,22 @@ pub struct InfoTip<S> {
 }
 
 impl<S: 'static> InfoTip<S> {
-    /// An info icon keyed `key` that explains with `content`.
-    pub fn new(key: impl Into<Key>, content: impl Into<String>) -> InfoTip<S> {
+    /// An info icon keyed `key`, named `label` for tools (the app's words, "More information"),
+    /// that explains with `content`.
+    pub fn new(
+        key: impl Into<Key>,
+        label: impl Into<String>,
+        content: impl Into<String>,
+    ) -> InfoTip<S> {
         InfoTip {
             key: key.into(),
             content: content.into(),
-            label: "More information".into(),
+            label: label.into(),
             size: ButtonSize::XSmall,
             side: Side::Top,
             model: None,
             open: false,
         }
-    }
-
-    /// The name of the icon for tools.
-    pub fn label(mut self, label: impl Into<String>) -> Self {
-        self.label = label.into();
-        self
     }
 
     /// The size of the icon button (24 px by default).

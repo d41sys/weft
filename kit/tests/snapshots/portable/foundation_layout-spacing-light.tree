@@ -160,7 +160,6 @@ generic @0,0,1100,900
         text @316.31,422,742.69,18 t="Scaling in the Style panel rescales every step at once."
       generic #spacing-scale:code @301,452,758,36
        button #spacing-scale:code:header @301,452,758,36 lb="Code" tab
-        image #spacing-scale:code:chevron @313,463,14,14 deco
-        generic @335,462,712,16
-         text @335,462,712,16 t="Code"
+        image #spacing-scale:code:header:chevron @313,463,14,14 deco
+        text @335,462,712,16 t="Code"
        generic #spacing-scale:code:wrap @301,488,758,0

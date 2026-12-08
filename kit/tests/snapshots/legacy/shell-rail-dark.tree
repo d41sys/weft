@@ -174,8 +174,8 @@ generic @0,0,1100,1200 hov
     button #tb-delete @1047,91,28,28 lb="Delete" tab
      image @1054,98,14,14 deco
    navigation #crumbs @232,140,848,22 lb="You are here"
-    text #crumbs:0 @232,140,52.53,22 lb="Home"
-     text @240,143,36.53,16 t="Home"
+    text #crumbs:0 @232,140,40.53,22 lb="Home"
+     text @234,143,36.53,16 t="Home"
    text #shell-readout @232,178,848,16 t="Last: none, plain, drafts"
    generic @232,210,848,823 hov
     generic @232,210,556,129

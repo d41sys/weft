@@ -18,9 +18,14 @@ struct Ui {
 fn view(s: &Ui, cx: &Cx) -> El<Ui> {
     let panel = || StylePanel::new("style", "Style", &s.style, |s: &mut Ui| &mut s.style);
     let mut root = col().size(800.0, 1400.0).pad(16.0).gap(16.0).child(
-        ThemeSwitcher::new("switch", "Appearance", s.style.scheme)
-            .on_change(|s: &mut Ui, _, choice| s.style.scheme = choice)
-            .build(cx),
+        ThemeSwitcher::new(
+            "switch",
+            "Appearance",
+            ["Light", "Dark", "System"],
+            s.style.scheme,
+        )
+        .on_change(|s: &mut Ui, _, choice| s.style.scheme = choice)
+        .build(cx),
     );
     if s.overlay {
         let [dim, sheet] = StyleOverlay::new("overlay", "Customize", panel())
