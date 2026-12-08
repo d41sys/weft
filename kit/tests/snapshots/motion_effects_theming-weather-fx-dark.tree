@@ -1,0 +1,489 @@
+generic @0,0,1100,900 hov
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,576
+   navigation #nav @21,133,230,1322 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,0
+    button #nav:group:effects @21,637,230,32 lb="Effects" tab
+     text @31,645,188,16 t="Effects"
+     image @227,646,14,14 deco
+    generic #nav:group:effects:wrap @21,671,230,712
+     generic #nav:group:effects:body @21,671,230,712
+      link #nav:/effects/effect @37,671,214,32 lb="Effect" tab
+       text @47,679,194,16 t="Effect"
+      link #nav:/effects/blob-fx @37,705,214,32 lb="BlobFx" tab
+       text @47,713,194,16 t="BlobFx"
+      link #nav:/effects/celebration-fx @37,739,214,32 lb="CelebrationFx" tab
+       text @47,747,194,16 t="CelebrationFx"
+      link #nav:/effects/count-fx @37,773,214,32 lb="CountFx" tab
+       text @47,781,194,16 t="CountFx"
+      link #nav:/effects/countdown-fx @37,807,214,32 lb="CountdownFx" tab
+       text @47,815,194,16 t="CountdownFx"
+      link #nav:/effects/flip-fx @37,841,214,32 lb="FlipFx" tab
+       text @47,849,194,16 t="FlipFx"
+      link #nav:/effects/glitch-fx @37,875,214,32 lb="GlitchFx" tab
+       text @47,883,194,16 t="GlitchFx"
+      link #nav:/effects/gradient-fx @37,909,214,32 lb="GradientFx" tab
+       text @47,917,194,16 t="GradientFx"
+      link #nav:/effects/holo-fx @37,943,214,32 lb="HoloFx" tab
+       text @47,951,194,16 t="HoloFx"
+      link #nav:/effects/letter-fx @37,977,214,32 lb="LetterFx" tab
+       text @47,985,194,16 t="LetterFx"
+      link #nav:/effects/matrix-fx @37,1011,214,32 lb="MatrixFx" tab
+       text @47,1019,194,16 t="MatrixFx"
+      link #nav:/effects/particle-fx @37,1045,214,32 lb="ParticleFx" tab
+       text @47,1053,194,16 t="ParticleFx"
+      link #nav:/effects/shine-fx @37,1079,214,32 lb="ShineFx" tab
+       text @47,1087,194,16 t="ShineFx"
+      link #nav:/effects/tilt-fx @37,1113,214,32 lb="TiltFx" tab
+       text @47,1121,194,16 t="TiltFx"
+      link #nav:/effects/type-fx @37,1147,214,32 lb="TypeFx" tab
+       text @47,1155,194,16 t="TypeFx"
+      link #nav:/effects/weather-fx @37,1181,214,32 lb="WeatherFx" tab
+       text @47,1189,194,16 t="WeatherFx"
+      link #nav:/effects/shader-backdrop @37,1215,214,32 lb="ShaderBackdrop" tab
+       text @47,1223,194,16 t="ShaderBackdrop"
+      link #nav:/effects/border-beam-card @37,1249,214,32 lb="BorderBeamCard" tab
+       text @47,1257,194,16 t="BorderBeamCard"
+      link #nav:/effects/animated-beam @37,1283,214,32 lb="AnimatedBeam" tab
+       text @47,1291,194,16 t="AnimatedBeam"
+      link #nav:/effects/interactive-grid @37,1317,214,32 lb="InteractiveGrid" tab
+       text @47,1325,194,16 t="InteractiveGrid"
+      link #nav:/effects/shader-studio @37,1351,214,32 lb="ShaderStudio" tab
+       text @47,1359,194,16 t="ShaderStudio"
+    button #nav:group:modules @21,1385,230,32 lb="Modules" tab
+     text @31,1393,188,16 t="Modules"
+     image @227,1394,14,14 deco
+    generic #nav:group:modules:wrap @21,1419,230,0
+    button #nav:group:blocks @21,1421,230,32 lb="Blocks" tab
+     text @31,1429,188,16 t="Blocks"
+     image @227,1430,14,14 deco
+    generic #nav:group:blocks:wrap @21,1455,230,0
+ generic #content @272,12,816,876 hov
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,672,18 t="Effects / WeatherFx"
+   radiogroup #theme @952,14,92,32 lb="Appearance"
+    generic #theme:glide @956,18,84,24
+     generic #theme:pre @956,18,54.67,24
+     generic #theme:pill @1010.67,18,29.33,24
+     generic #theme:post @1040,18,0,24
+    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
+     image @964,24,12,12 deco
+    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
+     image @992,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,592
+    generic #page-weather-fx @280,68,800,576
+     generic @280,68,800,94
+      heading @280,68,800,34 t="WeatherFx"
+      text @280,110,800,22 t="Rain, snow, falling leaves or a storm over an area (Once UI's WeatherFx)."
+      generic @280,140,800,22
+       generic @280,141,56.03,20
+        text @289,144.5,38.03,13 t="Effects"
+       text @344.03,143,129.2,16 t="weft_kit::WeatherFx"
+       link #page-weather-fx:once-ui @481.23,140,114.84,22 lb="Once UI docs" tab
+        generic @483.23,141,110.84,18
+         text @483.23,141,93.84,18 t="Once UI docs"
+         image @579.59,141.51,16.97,16.97 deco
+        generic @483.23,160,110.84,1
+     generic #weather-fx-kinds @280,186,800,458
+      generic @301,207,758,42
+       heading @301,207,758,22 t="Rain, snow, leaves and a storm"
+       text @301,231,758,18 t="A storm adds lightning, which asks for a view about twelve times a second."
+      generic @301,261,758,284
+       generic @301,261,758,284
+        generic #weather-fx-demo @301,261,758,240
+         generic @977.09,359.81,3.46,3.46
+          generic @977.09,359.81,3.46,3.46
+           generic @977.09,359.81,3.46,3.46
+         generic @811.48,355.33,4.83,4.83
+          generic @811.48,355.33,4.83,4.83
+           generic @811.48,355.33,4.83,4.83
+         generic @481.39,415.45,3.78,3.78
+          generic @481.39,415.45,3.78,3.78
+           generic @481.39,415.45,3.78,3.78
+         generic @589.51,484.14,3.79,3.79
+          generic @589.51,484.14,3.79,3.79
+           generic @589.51,484.14,3.79,3.79
+         generic @547.46,469.35,4.92,4.92
+          generic @547.46,469.35,4.92,4.92
+           generic @547.46,469.35,4.92,4.92
+         generic @496.76,421.07,3.61,3.61
+          generic @496.76,421.07,3.61,3.61
+           generic @496.76,421.07,3.61,3.61
+         generic @1168.15,363.52,4.33,4.33
+          generic @1168.15,363.52,4.33,4.33
+           generic @1168.15,363.52,4.33,4.33
+         generic @324.31,302.1,4.07,4.07
+          generic @324.31,302.1,4.07,4.07
+           generic @324.31,302.1,4.07,4.07
+         generic @473.14,300.5,3.27,3.27
+          generic @473.14,300.5,3.27,3.27
+           generic @473.14,300.5,3.27,3.27
+         generic @668.15,283.21,3.91,3.91
+          generic @668.15,283.21,3.91,3.91
+           generic @668.15,283.21,3.91,3.91
+         generic @850.8,413.25,4.97,4.97
+          generic @850.8,413.25,4.97,4.97
+           generic @850.8,413.25,4.97,4.97
+         generic @762.41,465.24,3.77,3.77
+          generic @762.41,465.24,3.77,3.77
+           generic @762.41,465.24,3.77,3.77
+         generic @1149.67,307.44,2.94,2.94
+          generic @1149.67,307.44,2.94,2.94
+           generic @1149.67,307.44,2.94,2.94
+         generic @1062.47,342.67,2.32,2.32
+          generic @1062.47,342.67,2.32,2.32
+           generic @1062.47,342.67,2.32,2.32
+         generic @390.85,466.82,3.44,3.44
+          generic @390.85,466.82,3.44,3.44
+           generic @390.85,466.82,3.44,3.44
+         generic @682.93,352.54,4.15,4.15
+          generic @682.93,352.54,4.15,4.15
+           generic @682.93,352.54,4.15,4.15
+         generic @624.93,394.02,2.26,2.26
+          generic @624.93,394.02,2.26,2.26
+           generic @624.93,394.02,2.26,2.26
+         generic @1118.39,287.35,4.13,4.13
+          generic @1118.39,287.35,4.13,4.13
+           generic @1118.39,287.35,4.13,4.13
+         generic @1015.44,435.82,2.74,2.74
+          generic @1015.44,435.82,2.74,2.74
+           generic @1015.44,435.82,2.74,2.74
+         generic @1324.18,286.28,2.12,2.12
+          generic @1324.18,286.28,2.12,2.12
+           generic @1324.18,286.28,2.12,2.12
+         generic @1331.34,399.48,4.91,4.91
+          generic @1331.34,399.48,4.91,4.91
+           generic @1331.34,399.48,4.91,4.91
+         generic @317.44,309.34,4.19,4.19
+          generic @317.44,309.34,4.19,4.19
+           generic @317.44,309.34,4.19,4.19
+         generic @447.17,335.58,4.78,4.78
+          generic @447.17,335.58,4.78,4.78
+           generic @447.17,335.58,4.78,4.78
+         generic @857.15,319.76,4.48,4.48
+          generic @857.15,319.76,4.48,4.48
+           generic @857.15,319.76,4.48,4.48
+         generic @740.67,372.42,3.1,3.1
+          generic @740.67,372.42,3.1,3.1
+           generic @740.67,372.42,3.1,3.1
+         generic @359.68,385.78,4.83,4.83
+          generic @359.68,385.78,4.83,4.83
+           generic @359.68,385.78,4.83,4.83
+         generic @973.42,293.51,4.37,4.37
+          generic @973.42,293.51,4.37,4.37
+           generic @973.42,293.51,4.37,4.37
+         generic @1040.85,325.13,3.97,3.97
+          generic @1040.85,325.13,3.97,3.97
+           generic @1040.85,325.13,3.97,3.97
+         generic @916.55,386.57,3.38,3.38
+          generic @916.55,386.57,3.38,3.38
+           generic @916.55,386.57,3.38,3.38
+         generic @748.95,446.6,4.2,4.2
+          generic @748.95,446.6,4.2,4.2
+           generic @748.95,446.6,4.2,4.2
+         generic @1202.75,480.86,2.86,2.86
+          generic @1202.75,480.86,2.86,2.86
+           generic @1202.75,480.86,2.86,2.86
+         generic @1097.52,290.07,2.9,2.9
+          generic @1097.52,290.07,2.9,2.9
+           generic @1097.52,290.07,2.9,2.9
+         generic @931.03,352.12,3.24,3.24
+          generic @931.03,352.12,3.24,3.24
+           generic @931.03,352.12,3.24,3.24
+         generic @580.28,449.67,4.81,4.81
+          generic @580.28,449.67,4.81,4.81
+           generic @580.28,449.67,4.81,4.81
+         generic @381.6,430.12,4.88,4.88
+          generic @381.6,430.12,4.88,4.88
+           generic @381.6,430.12,4.88,4.88
+         generic @544.83,463.21,2.32,2.32
+          generic @544.83,463.21,2.32,2.32
+           generic @544.83,463.21,2.32,2.32
+         generic @731.01,394.53,2.32,2.32
+          generic @731.01,394.53,2.32,2.32
+           generic @731.01,394.53,2.32,2.32
+         generic @1255.46,483.01,3.95,3.95
+          generic @1255.46,483.01,3.95,3.95
+           generic @1255.46,483.01,3.95,3.95
+         generic @1363.03,351.4,3.29,3.29
+          generic @1363.03,351.4,3.29,3.29
+           generic @1363.03,351.4,3.29,3.29
+         generic @1119.53,391.08,3.58,3.58
+          generic @1119.53,391.08,3.58,3.58
+           generic @1119.53,391.08,3.58,3.58
+         generic @769.96,395.79,4.4,4.4
+          generic @769.96,395.79,4.4,4.4
+           generic @769.96,395.79,4.4,4.4
+         generic @1216.84,490.83,3.51,3.51
+          generic @1216.84,490.83,3.51,3.51
+           generic @1216.84,490.83,3.51,3.51
+         generic @895.19,457.58,4.05,4.05
+          generic @895.19,457.58,4.05,4.05
+           generic @895.19,457.58,4.05,4.05
+         generic @1255.69,437.95,4.29,4.29
+          generic @1255.69,437.95,4.29,4.29
+           generic @1255.69,437.95,4.29,4.29
+         generic @1125.98,261.43,4.94,4.94
+          generic @1125.98,261.43,4.94,4.94
+           generic @1125.98,261.43,4.94,4.94
+         generic @418.41,426.9,2.29,2.29
+          generic @418.41,426.9,2.29,2.29
+           generic @418.41,426.9,2.29,2.29
+         generic @610.53,374.43,3.17,3.17
+          generic @610.53,374.43,3.17,3.17
+           generic @610.53,374.43,3.17,3.17
+         generic @1408.04,474.76,4.32,4.32
+          generic @1408.04,474.76,4.32,4.32
+           generic @1408.04,474.76,4.32,4.32
+         generic @284.4,364.53,2.27,2.27
+          generic @284.4,364.53,2.27,2.27
+           generic @284.4,364.53,2.27,2.27
+         generic @355.72,439.32,2.98,2.98
+          generic @355.72,439.32,2.98,2.98
+           generic @355.72,439.32,2.98,2.98
+         generic @1436.62,472.66,2.02,2.02
+          generic @1436.62,472.66,2.02,2.02
+           generic @1436.62,472.66,2.02,2.02
+         generic @1346.03,348.09,4.15,4.15
+          generic @1346.03,348.09,4.15,4.15
+           generic @1346.03,348.09,4.15,4.15
+         generic @409.65,347.37,4.39,4.39
+          generic @409.65,347.37,4.39,4.39
+           generic @409.65,347.37,4.39,4.39
+         generic @888.5,347.86,4.64,4.64
+          generic @888.5,347.86,4.64,4.64
+           generic @888.5,347.86,4.64,4.64
+         generic @1048.28,422.64,2.32,2.32
+          generic @1048.28,422.64,2.32,2.32
+           generic @1048.28,422.64,2.32,2.32
+         generic @954.82,419.5,3.97,3.97
+          generic @954.82,419.5,3.97,3.97
+           generic @954.82,419.5,3.97,3.97
+         generic @312.08,435.35,2.39,2.39
+          generic @312.08,435.35,2.39,2.39
+           generic @312.08,435.35,2.39,2.39
+         generic @819.84,263.28,3.86,3.86
+          generic @819.84,263.28,3.86,3.86
+           generic @819.84,263.28,3.86,3.86
+         generic @724.81,404.89,4.12,4.12
+          generic @724.81,404.89,4.12,4.12
+           generic @724.81,404.89,4.12,4.12
+         generic @932.14,312.7,3.07,3.07
+          generic @932.14,312.7,3.07,3.07
+           generic @932.14,312.7,3.07,3.07
+         generic @1134.37,432.21,4.4,4.4
+          generic @1134.37,432.21,4.4,4.4
+           generic @1134.37,432.21,4.4,4.4
+         generic @510.5,353.66,2.26,2.26
+          generic @510.5,353.66,2.26,2.26
+           generic @510.5,353.66,2.26,2.26
+         generic @351.69,449.62,3.25,3.25
+          generic @351.69,449.62,3.25,3.25
+           generic @351.69,449.62,3.25,3.25
+         generic @854.11,404.13,4.8,4.8
+          generic @854.11,404.13,4.8,4.8
+           generic @854.11,404.13,4.8,4.8
+         generic @917.37,414.82,4.1,4.1
+          generic @917.37,414.82,4.1,4.1
+           generic @917.37,414.82,4.1,4.1
+         generic @672.84,330.21,2.7,2.7
+          generic @672.84,330.21,2.7,2.7
+           generic @672.84,330.21,2.7,2.7
+         generic @1304.81,449.12,4.86,4.86
+          generic @1304.81,449.12,4.86,4.86
+           generic @1304.81,449.12,4.86,4.86
+         generic @1289.58,296.8,4.14,4.14
+          generic @1289.58,296.8,4.14,4.14
+           generic @1289.58,296.8,4.14,4.14
+         generic @730.78,370.79,4.99,4.99
+          generic @730.78,370.79,4.99,4.99
+           generic @730.78,370.79,4.99,4.99
+         generic @1101.88,414.45,3.44,3.44
+          generic @1101.88,414.45,3.44,3.44
+           generic @1101.88,414.45,3.44,3.44
+         generic @1041.42,485.49,4.86,4.86
+          generic @1041.42,485.49,4.86,4.86
+           generic @1041.42,485.49,4.86,4.86
+         generic @895.09,496.86,4.08,4.08
+          generic @895.09,496.86,4.08,4.08
+           generic @895.09,496.86,4.08,4.08
+         generic @434.56,389.56,4.12,4.12
+          generic @434.56,389.56,4.12,4.12
+           generic @434.56,389.56,4.12,4.12
+         generic @523.05,357.36,2.53,2.53
+          generic @523.05,357.36,2.53,2.53
+           generic @523.05,357.36,2.53,2.53
+         generic @329.3,353.37,2.83,2.83
+          generic @329.3,353.37,2.83,2.83
+           generic @329.3,353.37,2.83,2.83
+         generic @731.01,426.38,4.82,4.82
+          generic @731.01,426.38,4.82,4.82
+           generic @731.01,426.38,4.82,4.82
+         generic @1466.11,439.57,3.11,3.11
+          generic @1466.11,439.57,3.11,3.11
+           generic @1466.11,439.57,3.11,3.11
+         generic @716.48,494.68,3.05,3.05
+          generic @716.48,494.68,3.05,3.05
+           generic @716.48,494.68,3.05,3.05
+         generic @1339.81,294.37,2.23,2.23
+          generic @1339.81,294.37,2.23,2.23
+           generic @1339.81,294.37,2.23,2.23
+         generic @1320.37,432.62,3.84,3.84
+          generic @1320.37,432.62,3.84,3.84
+           generic @1320.37,432.62,3.84,3.84
+         generic @1330.96,383.35,4.01,4.01
+          generic @1330.96,383.35,4.01,4.01
+           generic @1330.96,383.35,4.01,4.01
+         generic @340.31,338.75,2.9,2.9
+          generic @340.31,338.75,2.9,2.9
+           generic @340.31,338.75,2.9,2.9
+         generic @456.83,275.37,3.72,3.72
+          generic @456.83,275.37,3.72,3.72
+           generic @456.83,275.37,3.72,3.72
+         generic @671.46,261.69,3.85,3.85
+          generic @671.46,261.69,3.85,3.85
+           generic @671.46,261.69,3.85,3.85
+         generic @360.02,406.52,4.09,4.09
+          generic @360.02,406.52,4.09,4.09
+           generic @360.02,406.52,4.09,4.09
+         generic @701.21,368.81,2.23,2.23
+          generic @701.21,368.81,2.23,2.23
+           generic @701.21,368.81,2.23,2.23
+         generic @466.79,292.3,3.1,3.1
+          generic @466.79,292.3,3.1,3.1
+           generic @466.79,292.3,3.1,3.1
+         generic @1324.15,295.78,2.85,2.85
+          generic @1324.15,295.78,2.85,2.85
+           generic @1324.15,295.78,2.85,2.85
+         generic @384.86,493.97,2.01,2.01
+          generic @384.86,493.97,2.01,2.01
+           generic @384.86,493.97,2.01,2.01
+         generic @699.97,471.29,4.82,4.82
+          generic @699.97,471.29,4.82,4.82
+           generic @699.97,471.29,4.82,4.82
+         generic @1236.94,307.95,2.72,2.72
+          generic @1236.94,307.95,2.72,2.72
+           generic @1236.94,307.95,2.72,2.72
+         generic @1019.79,262.97,3.87,3.87
+          generic @1019.79,262.97,3.87,3.87
+           generic @1019.79,262.97,3.87,3.87
+         generic @422.05,370.82,3.22,3.22
+          generic @422.05,370.82,3.22,3.22
+           generic @422.05,370.82,3.22,3.22
+         generic @1087.77,385.55,2.4,2.4
+          generic @1087.77,385.55,2.4,2.4
+           generic @1087.77,385.55,2.4,2.4
+         generic @927.12,300.18,3.55,3.55
+          generic @927.12,300.18,3.55,3.55
+           generic @927.12,300.18,3.55,3.55
+         generic @904.46,270.98,3.31,3.31
+          generic @904.46,270.98,3.31,3.31
+           generic @904.46,270.98,3.31,3.31
+         generic @301,261,758,240
+          generic @557.2,353,245.6,56
+           heading @557.2,353,245.6,34 t="Forecast"
+           text @557.2,391,245.6,18 t="Every piece falls on the renderer's clock."
+        generic @301,513,758,32
+         button #weather-fx-play @301,513,70.06,32 lb="Play" tab
+          image @313,522,14,14 deco
+          text @333,521,26.06,16 t="Play"
+         radiogroup #weather-fx-kind @379.06,513,307.2,32 lb="Weather"
+          generic #weather-fx-kind:glide @383.06,517,299.2,24
+           generic #weather-fx-kind:pre @383.06,517,74.3,24
+           generic #weather-fx-kind:pill @457.36,517,76.3,24
+           generic #weather-fx-kind:post @533.66,517,148.6,24
+          radio #weather-fx-kind:0 @383.06,517,74.8,24 lb="Rain" ck=false tab
+           text @407,521,26.92,16 t="Rain"
+          radio #weather-fx-kind:1 @457.86,517,74.8,24 lb="Snow" ck tab
+           text @477.99,521,34.55,16 t="Snow"
+          radio #weather-fx-kind:2 @532.66,517,74.8,24 lb="Leaves" ck=false tab
+           text @548.58,521,42.98,16 t="Leaves"
+          radio #weather-fx-kind:3 @607.46,517,74.8,24 lb="Storm" ck=false tab
+           text @626.01,521,37.7,16 t="Storm"
+         radiogroup #weather-fx-intensity @694.26,513,232.4,32 lb="Intensity"
+          generic #weather-fx-intensity:glide @698.26,517,224.4,24
+           generic #weather-fx-intensity:pre @698.26,517,74.13,24
+           generic #weather-fx-intensity:pill @772.4,517,76.13,24
+           generic #weather-fx-intensity:post @848.53,517,74.13,24
+          radio #weather-fx-intensity:0 @698.26,517,74.8,24 lb="Light" ck=false tab
+           text @719.94,521,31.44,16 t="Light"
+          radio #weather-fx-intensity:1 @773.06,517,74.8,24 lb="Normal" ck tab
+           text @787.59,521,45.75,16 t="Normal"
+          radio #weather-fx-intensity:2 @847.86,517,74.8,24 lb="Heavy" ck=false tab
+           text @865.91,521,38.71,16 t="Heavy"
+      generic @301,557,758,18
+       generic @301,557,758,18
+        text @301,557,6.06,18 t="•"
+        text @315.06,557,743.94,18 t="wind slants the fall in degrees from straight down, positive to the right."
+      generic #weather-fx-kinds:code @301,587,758,36
+       button #weather-fx-kinds:code:header @301,587,758,36 lb="Code" tab
+        image #weather-fx-kinds:code:header:chevron @313,598,14,14 deco
+        text @335,597,712,16 t="Code"
+       generic #weather-fx-kinds:code:wrap @301,623,758,0

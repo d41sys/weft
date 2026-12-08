@@ -1,0 +1,132 @@
+# Scrolling: one doc page per scrolling part.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/motion_effects_theming-scrolling.weft
+
+size 1100 900
+a11y on
+
+press nav:group:scrolling
+settle
+
+# Scroller: the arrows page the strip; the marquee is paused before its picture.
+press nav:/scrolling/scroller
+settle
+expect page-scroller w > 600
+press scroller-row:next
+settle
+expect scroller-row:prev disabled = false
+press scroller-marquee-play
+settle
+expect scroller-marquee-play label = Play
+snapshot motion_effects_theming-scroller-light
+dark on
+settle
+snapshot motion_effects_theming-scroller-dark
+dark off
+settle
+
+# Carousel: next, a dot, and the code.
+press nav:/scrolling/carousel
+settle
+expect page-carousel w > 600
+press carousel-slide-demo:next
+settle
+expect carousel-slide-demo:dot1 w = 18
+press carousel-fade-demo:dot2
+settle
+expect carousel-fade-demo:dot2 w = 18
+press carousel-slide:code:header
+settle
+expect carousel-slide:code:block w > 300
+press carousel-slide:code:header
+settle
+snapshot motion_effects_theming-carousel-light
+dark on
+settle
+snapshot motion_effects_theming-carousel-dark
+dark off
+settle
+
+# Marquee: step and pick.
+press nav:/scrolling/marquee
+settle
+expect page-marquee w > 600
+press marquee-demo-right
+settle
+expect marquee-note text = "From card 2"
+press marquee-demo-card-2
+settle
+expect marquee-note text contains "Picked card 3"
+snapshot motion_effects_theming-marquee-light
+dark on
+settle
+snapshot motion_effects_theming-marquee-dark
+dark off
+settle
+
+# InfiniteScroll: reading to the end loads more, up to thirty.
+press nav:/scrolling/infinite-scroll
+settle
+expect page-infinite-scroll w > 600
+expect infinite-scroll-count text = "12 of 30 posts"
+scroll-to-end infinite-scroll-demo
+settle
+expect infinite-scroll-count text = "18 of 30 posts"
+press infinite-scroll-reset
+settle
+expect infinite-scroll-count text = "12 of 30 posts"
+snapshot motion_effects_theming-infinite-scroll-light
+dark on
+settle
+snapshot motion_effects_theming-infinite-scroll-dark
+dark off
+settle
+
+# ScrollLock: the wheel moves the view until it is locked.
+press nav:/scrolling/scroll-lock
+settle
+expect page-scroll-lock w > 600
+scroll scroll-lock-view 60
+settle
+expect scroll-lock-view scroll_y = 60
+press scroll-lock-switch
+settle
+expect scroll-lock-switch checked = true
+snapshot motion_effects_theming-scroll-lock-light
+dark on
+settle
+snapshot motion_effects_theming-scroll-lock-dark
+dark off
+settle
+
+# ScrollBar: the thumb follows the view.
+press nav:/scrolling/scroll-bar
+settle
+expect page-scroll-bar w > 600
+scroll scroll-bar-view 120
+settle
+expect scroll-bar-view scroll_y = 120
+snapshot motion_effects_theming-scroll-bar-light
+dark on
+settle
+snapshot motion_effects_theming-scroll-bar-dark
+dark off
+settle
+
+# ScrollProgress: bound to a view, and set from a ratio.
+press nav:/scrolling/scroll-progress
+settle
+expect page-scroll-progress w > 600
+scroll-to-end scroll-progress-view
+settle
+expect scroll-progress-view at_end = true
+press scroll-progress-100
+settle
+press scroll-progress-25
+settle
+snapshot motion_effects_theming-scroll-progress-light
+dark on
+settle
+snapshot motion_effects_theming-scroll-progress-dark
+dark off
+settle
