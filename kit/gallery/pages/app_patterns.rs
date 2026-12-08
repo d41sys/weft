@@ -1,11 +1,13 @@
 //! App patterns & social page: NotificationCenter, CommentThread, ReactionBar, PricingTable,
 //! NavigationRail, SpeedDial, AnchorToc, and CountdownFx.
 
+use std::rc::Rc;
+
 use weft::{Align, Builtin, Cx, El, col, row};
 use weft_kit::{
     AnchorToc, CommentEntry, CommentThread, CommentThreadLabels, CountdownFx, CountdownLabels,
-    NavigationRail, NotificationCenter, PricingTable, PricingTier, RailItem, SpeedDial,
-    SpeedDialAction, TocHeading, Tone,
+    NavigationRail, NotificationCenter, NotificationCenterLabels, PricingTable, PricingTableLabels,
+    PricingTier, RailItem, SpeedDial, SpeedDialAction, TocHeading, Tone,
 };
 
 use super::readout;
@@ -20,21 +22,34 @@ pub fn app_patterns(s: &Kit, cx: &Cx) -> El<Kit> {
     let notif_panel = panel(
         "NotificationCenter (Activity Inbox)",
         "Filterable All / Unread inbox with semantic unread dots, timestamps, and Mark all read.",
-        NotificationCenter::new("app-notif", s.app_notifs.clone(), s.app_notif_filter)
-            .on_filter(|k: &mut Kit, _, f| k.app_notif_filter = f)
-            .on_mark_read(|k: &mut Kit, _, id| {
-                if let Some(n) = k.app_notifs.iter_mut().find(|n| n.id == id) {
-                    n.unread = false;
-                    k.app_note = format!("Read {}", n.title);
-                }
-            })
-            .on_mark_all(|k: &mut Kit, _| {
-                for n in &mut k.app_notifs {
-                    n.unread = false;
-                }
-                k.app_note = "Marked all notifications read".into();
-            })
-            .build(cx),
+        NotificationCenter::new(
+            "app-notif",
+            NotificationCenterLabels {
+                name: "Notifications".into(),
+                filter: "Filter notifications".into(),
+                all: "All".into(),
+                unread_tab: Rc::new(|n| format!("Unread ({n})")),
+                unread: "Unread".into(),
+                mark_all: "Mark all read".into(),
+                empty: "All caught up.".into(),
+            },
+            s.app_notifs.clone(),
+            s.app_notif_filter,
+        )
+        .on_filter(|k: &mut Kit, _, f| k.app_notif_filter = f)
+        .on_mark_read(|k: &mut Kit, _, id| {
+            if let Some(n) = k.app_notifs.iter_mut().find(|n| n.id == id) {
+                n.unread = false;
+                k.app_note = format!("Read {}", n.title);
+            }
+        })
+        .on_mark_all(|k: &mut Kit, _| {
+            for n in &mut k.app_notifs {
+                n.unread = false;
+            }
+            k.app_note = "Marked all notifications read".into();
+        })
+        .build(cx),
     );
 
     let comment_panel = panel(
@@ -93,6 +108,18 @@ pub fn app_patterns(s: &Kit, cx: &Cx) -> El<Kit> {
         "Monthly / Annual billing switch with savings pill, popular badge, feature checklists, and plan selection.",
         PricingTable::new(
             "app-pricing",
+            PricingTableLabels {
+                name: "Pricing plans".into(),
+                cycle: "Billing cycle".into(),
+                monthly: "Monthly".into(),
+                annual: "Annual".into(),
+                savings: "Save 20%".into(),
+                current: "Current plan".into(),
+                select: "Select".into(),
+                choose: Rc::new(|tier| format!("Choose {tier}")),
+                price: Rc::new(|n| format!("${n}")),
+                per_month: "/mo".into(),
+            },
             [
                 PricingTier::new(
                     "starter",
@@ -145,6 +172,7 @@ pub fn app_patterns(s: &Kit, cx: &Cx) -> El<Kit> {
             .child(
                 NavigationRail::new(
                     "app-rail",
+                    "Navigation rail",
                     [
                         RailItem::new("inbox", "Inbox", Builtin::Inbox).badge(3),
                         RailItem::new("code", "Code", Builtin::CodeXml),

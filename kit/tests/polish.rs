@@ -285,3 +285,93 @@ fn text_scale_scales_token_scaled_widgets_in_tokens_suite_kinetic_tactile_and_ag
         }
     }
 }
+
+/// The Dynamic Island is a dark pill in both schemes, so its tone (dot, progress fill, action
+/// button) and the button's label must read on the pill, not on the theme's page: a near-black
+/// accent on a light theme once drew black on black.
+#[test]
+fn dynamic_island_tones_read_on_its_dark_pill() {
+    use weft::{DisplayList, Rect, Theme};
+    use weft_gfx::{Cmd, Paint};
+    use weft_kit::Tone;
+
+    let fill_at = |dl: &DisplayList, at: Rect| -> Color {
+        dl.cmds
+            .iter()
+            .filter_map(|cmd| match cmd {
+                Cmd::Rect {
+                    rect,
+                    paint: Paint::Solid(c),
+                    ..
+                } if (rect.x - at.x).abs() <= 1.0
+                    && (rect.y - at.y).abs() <= 1.0
+                    && (rect.w - at.w).abs() <= 1.0
+                    && (rect.h - at.h).abs() <= 1.0 =>
+                {
+                    Some(*c)
+                }
+                _ => None,
+            })
+            .next_back()
+            .expect("a solid fill at the rect")
+    };
+    let text_in = |dl: &DisplayList, at: Rect| -> Color {
+        dl.cmds
+            .iter()
+            .find_map(|cmd| match cmd {
+                Cmd::Text { origin, colors, .. }
+                    if origin.x >= at.x
+                        && origin.x <= at.x + at.w
+                        && origin.y >= at.y - 2.0
+                        && origin.y <= at.y + at.h =>
+                {
+                    colors.first().copied()
+                }
+                _ => None,
+            })
+            .expect("text in the rect")
+    };
+
+    let zinc_light = Theme::light().with_accent(Color::hex(0x18181B));
+    for theme in [zinc_light, Theme::light(), Theme::dark()] {
+        for tone in [
+            Tone::Neutral,
+            Tone::Accent,
+            Tone::Success,
+            Tone::Warning,
+            Tone::Danger,
+        ] {
+            fn view(tone: &Tone, cx: &Cx) -> El<Tone> {
+                col().pad(12.0).child(
+                    DynamicIsland::new("isl", IslandState::Expanded, "Build", "Tests", "82%")
+                        .tone(*tone)
+                        .build(cx),
+                )
+            }
+            let mut rt = Runtime::new(tone, view, (480.0, 320.0), 1.0, false);
+            rt.set_theme(theme.clone());
+            rt.advance(2.0);
+            let dl = rt.frame().clone();
+            let pill = fill_at(&dl, rt.rect_of("isl:pill").expect("pill"));
+            let act_rect = rt.rect_of("isl:act").expect("action button");
+            let act = fill_at(&dl, act_rect);
+            let label = text_in(&dl, act_rect);
+            let bar = fill_at(&dl, rt.rect_of("isl:progress:fill").expect("progress fill"));
+            assert!(
+                act.contrast(pill) >= 4.5,
+                "{tone:?}: action fill {act:?} on pill {pill:?} is {:.2}:1",
+                act.contrast(pill)
+            );
+            assert!(
+                bar.contrast(pill) >= 3.0,
+                "{tone:?}: progress fill {bar:?} on pill {pill:?} is {:.2}:1",
+                bar.contrast(pill)
+            );
+            assert!(
+                label.contrast(act) >= 4.5,
+                "{tone:?}: action label {label:?} on {act:?} is {:.2}:1",
+                label.contrast(act)
+            );
+        }
+    }
+}

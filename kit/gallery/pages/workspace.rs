@@ -2,11 +2,14 @@
 //! [`FilterBar`], [`FileDropzone`], [`DescriptionList`], [`PieChart`], [`ContributionCalendar`],
 //! [`PasswordStrength`], and [`Spoiler`].
 
+use std::rc::Rc;
+
 use weft::{Align, Builtin, Color, ColorExt, Cx, El, Role, col, row, text};
 use weft_kit::{
-    ContributionCalendar, DescriptionList, DescriptionRow, FileDropzone, FilterBar, FilterFacet,
-    MenuOption, Menubar, MenubarMenu, MultiSelect, MultiSelectOption, PasswordStrength, PieChart,
-    PieSlice, Spoiler, StatusBar, StatusBarItem, TextInput, Tone,
+    ContributionCalendar, DescriptionList, DescriptionRow, FileDropzone, FileDropzoneLabels,
+    FilterBar, FilterFacet, MenuOption, Menubar, MenubarMenu, MultiSelect, MultiSelectLabels,
+    MultiSelectOption, PasswordStrength, PieChart, PieSlice, Spoiler, StatusBar, StatusBarItem,
+    TextInput, Tone,
 };
 
 use super::readout;
@@ -146,7 +149,16 @@ pub fn workspace(s: &Kit, cx: &Cx) -> El<Kit> {
             .child(
                 MultiSelect::new(
                     "ws-multi",
-                    "Target platforms",
+                    MultiSelectLabels {
+                        name: "Target platforms".into(),
+                        placeholder: "Select build targets…".into(),
+                        filter: "Filter options".into(),
+                        filter_placeholder: "Filter…".into(),
+                        no_matches: "No matches".into(),
+                        selected: Rc::new(|n| format!("{n} selected")),
+                        clear: "Clear".into(),
+                        clear_all: "Clear all".into(),
+                    },
                     [
                         MultiSelectOption::new("macos", "macOS Metal").icon(Builtin::Zap),
                         MultiSelectOption::new("windows", "Windows DX12").icon(Builtin::Blocks),
@@ -157,7 +169,6 @@ pub fn workspace(s: &Kit, cx: &Cx) -> El<Kit> {
                     ],
                     &s.ws_targets,
                 )
-                .placeholder("Select build targets…")
                 .bind(&s.ws_multi, |k: &mut Kit| &mut k.ws_multi)
                 .on_change(|k: &mut Kit, _, next| k.ws_targets = next)
                 .build(cx),
@@ -282,21 +293,29 @@ pub fn workspace(s: &Kit, cx: &Cx) -> El<Kit> {
     let dropzone = panel(
         "FileDropzone",
         "Upload target with queued file cards, progress bars, and remove buttons.",
-        FileDropzone::new("ws-dropzone", "Drop release assets here")
-            .hint("DMG, PNG, Rust crates or ZIP · up to 50 MB")
-            .files(s.ws_uploads.clone())
-            .on_browse(|k: &mut Kit, _| {
-                let n = k.ws_uploads.len() + 1;
-                k.ws_uploads.push(
-                    weft_kit::UploadFile::new(format!("artifact-{n}.zip"), "4.2 MB").progress(0.68),
-                );
-            })
-            .on_remove(|k: &mut Kit, _, idx| {
-                if idx < k.ws_uploads.len() {
-                    k.ws_uploads.remove(idx);
-                }
-            })
-            .build(cx),
+        FileDropzone::new(
+            "ws-dropzone",
+            FileDropzoneLabels {
+                title: "Drop release assets here".into(),
+                hint: "DMG, PNG, Rust crates or ZIP · up to 50 MB".into(),
+                browse: "Browse files".into(),
+                remove: Rc::new(|name| format!("Remove {name}")),
+                uploading: Rc::new(|name| format!("Uploading {name}")),
+            },
+        )
+        .files(s.ws_uploads.clone())
+        .on_browse(|k: &mut Kit, _| {
+            let n = k.ws_uploads.len() + 1;
+            k.ws_uploads.push(
+                weft_kit::UploadFile::new(format!("artifact-{n}.zip"), "4.2 MB").progress(0.68),
+            );
+        })
+        .on_remove(|k: &mut Kit, _, idx| {
+            if idx < k.ws_uploads.len() {
+                k.ws_uploads.remove(idx);
+            }
+        })
+        .build(cx),
     );
 
     let inspector = panel(

@@ -27,6 +27,7 @@ pub struct ProgressBar {
     value: Option<f64>,
     value_text: Option<String>,
     tone: Tone,
+    colors: Option<(Color, Color)>,
 }
 
 impl ProgressBar {
@@ -38,6 +39,7 @@ impl ProgressBar {
             value: Some(0.0),
             value_text: None,
             tone: Tone::Accent,
+            colors: None,
         }
     }
 
@@ -59,10 +61,23 @@ impl ProgressBar {
         self
     }
 
+    /// Paints the fill `fill` on a `track` instead of its tone's, for a surface the theme does
+    /// not know.
+    pub(crate) fn colors(mut self, fill: Color, track: Color) -> Self {
+        self.colors = Some((fill, track));
+        self
+    }
+
     /// Builds the progress bar element.
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let color = tone_color(t, self.tone);
+        let color = self
+            .colors
+            .map_or_else(|| tone_color(t, self.tone), |(fill, _)| fill);
+        let track = self.colors.map_or_else(
+            || color.with_alpha(if t.scheme.is_dark() { 0.20 } else { 0.14 }),
+            |(_, track)| track,
+        );
         let mut bar = row()
             .key(self.key.clone())
             .role(Role::ProgressBar)
@@ -70,7 +85,7 @@ impl ProgressBar {
             .h(8.0)
             .min_w(48.0)
             .radius(t.radii.pill)
-            .fill(color.with_alpha(if t.scheme.is_dark() { 0.20 } else { 0.14 }))
+            .fill(track)
             .clip();
         if let Some(words) = self.value_text {
             bar = bar.value_text(words);

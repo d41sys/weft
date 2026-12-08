@@ -11,8 +11,8 @@ use weft::{Builtin, Cx, El, KeyEvent, Rect, Runtime, col, text};
 use weft_gfx::Cmd;
 use weft_kit::{
     ColorInput, ColorInputModel, FindBar, FindBarModel, GroupedTab, Hsv, InlineEdit,
-    InlineEditModel, Inspector, InspectorRow, InspectorSection, MultiSelect, MultiSelectModel,
-    MultiSelectOption, TabGroupSpec, TabGroups, Tone,
+    InlineEditModel, Inspector, InspectorRow, InspectorSection, MultiSelect, MultiSelectLabels,
+    MultiSelectModel, MultiSelectOption, TabGroupSpec, TabGroups, Tone,
 };
 
 fn rect_encloses(outer: Rect, inner: Rect) -> bool {
@@ -179,7 +179,10 @@ fn multi_select_controls_show_visible_focus_indicators() {
         col().fill(t.colors.page).w_full().pad(12.0).child(
             MultiSelect::new(
                 "ms",
-                "Tags",
+                MultiSelectLabels {
+                    name: "Tags".into(),
+                    ..MultiSelectLabels::default()
+                },
                 [
                     MultiSelectOption::new("rust", "Rust").icon(Builtin::Wrench),
                     MultiSelectOption::new("metal", "Metal"),
