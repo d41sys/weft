@@ -22,7 +22,7 @@ use crate::look::{
 use crate::persona::derive_initials;
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::status_indicator::StatusIndicator;
-use crate::tag::{Tag, TagSize};
+use crate::tag::{Tag, TagSize, corner_count};
 
 // ---------------------------------------------------------------------------
 // 1. NotificationCenter (Filterable All/Unread inbox + Mark all read)
@@ -81,10 +81,45 @@ impl NotificationItem {
     }
 }
 
+/// The words a [`NotificationCenter`] says, which the app gives (the kit has none of its own).
+#[derive(Clone)]
+pub struct NotificationCenterLabels {
+    /// The panel's name for tools ("Notifications").
+    pub name: String,
+    /// The filter tabs' name for tools ("Filter notifications").
+    pub filter: String,
+    /// The tab that shows everything ("All").
+    pub all: String,
+    /// The tab that shows the unread ones, for this many of them ("Unread (3)").
+    pub unread_tab: Rc<dyn Fn(usize) -> String>,
+    /// The dot on an unread notification, for tools ("Unread").
+    pub unread: String,
+    /// The button that marks every one read ("Mark all read").
+    pub mark_all: String,
+    /// What the list says with nothing in it ("All caught up.").
+    pub empty: String,
+}
+
+impl Default for NotificationCenterLabels {
+    /// No words; the unread tab is the bare count.
+    fn default() -> NotificationCenterLabels {
+        NotificationCenterLabels {
+            name: String::new(),
+            filter: String::new(),
+            all: String::new(),
+            unread_tab: Rc::new(|n| n.to_string()),
+            unread: String::new(),
+            mark_all: String::new(),
+            empty: String::new(),
+        }
+    }
+}
+
 /// Filterable inbox panel with `All` / `Unread` tabs,
 /// unread indicators, `Mark all read`, and single-click read toggle.
 pub struct NotificationCenter<S> {
     key: Key,
+    labels: NotificationCenterLabels,
     items: Vec<NotificationItem>,
     filter: NotifFilter,
     on_filter: Option<Handler<S, NotifFilter>>,
@@ -93,14 +128,16 @@ pub struct NotificationCenter<S> {
 }
 
 impl<S: 'static> NotificationCenter<S> {
-    /// Creates a notification center displaying `items` under `filter`.
+    /// Creates a notification center saying `labels`, displaying `items` under `filter`.
     pub fn new(
         key: impl Into<Key>,
+        labels: NotificationCenterLabels,
         items: impl IntoIterator<Item = NotificationItem>,
         filter: NotifFilter,
     ) -> NotificationCenter<S> {
         NotificationCenter {
             key: key.into(),
+            labels,
             items: items.into_iter().collect(),
             filter,
             on_filter: None,
@@ -134,10 +171,10 @@ impl<S: 'static> NotificationCenter<S> {
         let unread_count = self.items.iter().filter(|i| i.unread).count();
 
         let filters = [
-            ("All".to_string(), NotifFilter::All),
-            (format!("Unread ({unread_count})"), NotifFilter::Unread),
+            (self.labels.all.clone(), NotifFilter::All),
+            ((self.labels.unread_tab)(unread_count), NotifFilter::Unread),
         ];
-        let mut tabs = SegmentTrack::new(format!("{}:tabs", self.key), "Filter notifications")
+        let mut tabs = SegmentTrack::new(format!("{}:tabs", self.key), self.labels.filter.clone())
             .role(Role::TabList)
             .size(ButtonSize::Compact)
             .equal(false)
@@ -161,10 +198,13 @@ impl<S: 'static> NotificationCenter<S> {
             cell
         });
 
-        let mut mark_all = Button::new(format!("{}:mark-all", self.key), "Mark all read")
-            .variant(ButtonVariant::Ghost)
-            .size(ButtonSize::XSmall)
-            .disabled(unread_count == 0);
+        let mut mark_all = Button::new(
+            format!("{}:mark-all", self.key),
+            self.labels.mark_all.clone(),
+        )
+        .variant(ButtonVariant::Ghost)
+        .size(ButtonSize::XSmall)
+        .disabled(unread_count == 0);
         if unread_count > 0 {
             mark_all = mark_all.tone(Tone::Accent);
         }
@@ -193,7 +233,7 @@ impl<S: 'static> NotificationCenter<S> {
         if shown.is_empty() {
             list = list.child(
                 row().w_full().h(76.0).center().child(
-                    text("All caught up.")
+                    text(self.labels.empty.clone())
                         .font_size(t.text.xs.size)
                         .color(c.text_muted),
                 ),
@@ -217,7 +257,7 @@ impl<S: 'static> NotificationCenter<S> {
                     .animate(quick(t))
                     .child(if it.unread {
                         StatusIndicator::tone(it.tone)
-                            .label("Unread")
+                            .label(self.labels.unread.clone())
                             .dot_only()
                             .build(cx)
                             .margin_xy(0.0, 1.0)
@@ -260,7 +300,7 @@ impl<S: 'static> NotificationCenter<S> {
         card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Region)
-            .label("Notifications")
+            .label(self.labels.name)
             .w_full()
             .clip()
             .child(header)
@@ -307,7 +347,7 @@ impl ReactionItem {
     }
 }
 
-/// Interactive reaction chip bar with live toggle counts.
+/// Interactive reaction chip bar with live toggle counts. Each chip is keyed `{key}:{id}`.
 pub struct ReactionBar<S> {
     key: Key,
     items: Vec<ReactionItem>,
@@ -335,10 +375,13 @@ impl<S: 'static> ReactionBar<S> {
 
     /// Builds the reaction bar element.
     pub fn build(self, cx: &Cx) -> El<S> {
-        let mut bar = wrap_row().key(self.key).gap(6.0).align(Align::Center);
+        let mut bar = wrap_row()
+            .key(self.key.clone())
+            .gap(6.0)
+            .align(Align::Center);
         for item in self.items {
             let mut chip = Tag::new(item.count.to_string())
-                .key(format!("rx:{}", item.id))
+                .key(format!("{}:{}", self.key, item.id))
                 .size(TagSize::Medium)
                 .icon(item.icon)
                 .selected(item.reacted);
@@ -390,10 +433,45 @@ impl CommentEntry {
     }
 }
 
+/// The words a [`CommentThread`] says, which the app gives (the kit has none of its own).
+#[derive(Clone)]
+pub struct CommentThreadLabels {
+    /// The thread's name for tools ("Comments").
+    pub name: String,
+    /// The header for this many comments ("3 comments").
+    pub count: Rc<dyn Fn(usize) -> String>,
+    /// The toggle that resolves the thread, while open ("Resolve").
+    pub resolve: String,
+    /// The same toggle while the thread is resolved ("Resolved").
+    pub resolved: String,
+    /// The reply field's name ("Reply").
+    pub reply: String,
+    /// What the empty reply field says ("Write a reply…").
+    pub placeholder: String,
+    /// The button that sends the reply ("Send").
+    pub send: String,
+}
+
+impl Default for CommentThreadLabels {
+    /// No words; the header is the bare count.
+    fn default() -> CommentThreadLabels {
+        CommentThreadLabels {
+            name: String::new(),
+            count: Rc::new(|n| n.to_string()),
+            resolve: String::new(),
+            resolved: String::new(),
+            reply: String::new(),
+            placeholder: String::new(),
+            send: String::new(),
+        }
+    }
+}
+
 /// Collaborative comment thread with initials avatars,
 /// resolved status badge, optional [`ReactionBar`], and inline reply composer.
 pub struct CommentThread<S> {
     key: Key,
+    labels: CommentThreadLabels,
     entries: Vec<CommentEntry>,
     reactions: Vec<ReactionItem>,
     resolved: bool,
@@ -405,13 +483,15 @@ pub struct CommentThread<S> {
 }
 
 impl<S: 'static> CommentThread<S> {
-    /// Creates a comment thread displaying `entries`.
+    /// Creates a comment thread saying `labels`, displaying `entries`.
     pub fn new(
         key: impl Into<Key>,
+        labels: CommentThreadLabels,
         entries: impl IntoIterator<Item = CommentEntry>,
     ) -> CommentThread<S> {
         CommentThread {
             key: key.into(),
+            labels,
             entries: entries.into_iter().collect(),
             reactions: Vec::new(),
             resolved: false,
@@ -472,7 +552,11 @@ impl<S: 'static> CommentThread<S> {
 
         let mut resolve_btn = Button::new(
             format!("{}:resolve", self.key),
-            if self.resolved { "Resolved" } else { "Resolve" },
+            if self.resolved {
+                self.labels.resolved.clone()
+            } else {
+                self.labels.resolve.clone()
+            },
         )
         .variant(ButtonVariant::Secondary)
         .size(ButtonSize::XSmall)
@@ -483,10 +567,10 @@ impl<S: 'static> CommentThread<S> {
         if let Some(cb) = self.on_toggle_resolved {
             resolve_btn = resolve_btn.on_press(move |s, a| cb(s, a));
         }
-        let resolve_btn =
-            resolve_btn
-                .build(cx)
-                .label(if self.resolved { "Reopen" } else { "Resolve" });
+        let resolve_btn = resolve_btn
+            .build(cx)
+            .label(self.labels.resolve.clone())
+            .checked(self.resolved);
 
         let header = row()
             .w_full()
@@ -500,7 +584,7 @@ impl<S: 'static> CommentThread<S> {
             .align(Align::Center)
             .fill(c.sunken)
             .child(
-                text(format!("{} comments", self.entries.len()))
+                text((self.labels.count)(self.entries.len()))
                     .font_size(t.text.xs.size)
                     .weight(t.text.weight.semibold)
                     .color(c.text_strong)
@@ -555,9 +639,9 @@ impl<S: 'static> CommentThread<S> {
         let reply_focused = cx.is_focused(&reply_key);
         let can_send = !self.draft.trim().is_empty();
         let mut reply_field = text_field(reply_key)
-            .label("Reply to thread")
+            .label(self.labels.reply.clone())
             .value(&self.draft)
-            .placeholder("Write a reply…")
+            .placeholder(&self.labels.placeholder)
             .grow(1.0)
             .h_full()
             .align(Align::Center)
@@ -572,15 +656,18 @@ impl<S: 'static> CommentThread<S> {
             reply_field = reply_field.on_submit(move |s, a| f(s, a));
         }
 
-        let mut send_btn =
-            IconButton::new(format!("{}:send", self.key), "Send reply", Builtin::Send)
-                .variant(if can_send {
-                    ButtonVariant::Primary
-                } else {
-                    ButtonVariant::Outline
-                })
-                .size(ButtonSize::XSmall)
-                .disabled(!can_send);
+        let mut send_btn = IconButton::new(
+            format!("{}:send", self.key),
+            self.labels.send.clone(),
+            Builtin::Send,
+        )
+        .variant(if can_send {
+            ButtonVariant::Primary
+        } else {
+            ButtonVariant::Outline
+        })
+        .size(ButtonSize::XSmall)
+        .disabled(!can_send);
         if can_send && let Some(cb) = self.on_submit {
             send_btn = send_btn.on_press(move |s, a| cb(s, a));
         }
@@ -597,7 +684,7 @@ impl<S: 'static> CommentThread<S> {
         card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Group)
-            .label("Comment thread")
+            .label(self.labels.name)
             .w_full()
             .clip()
             .child(header)
@@ -663,10 +750,54 @@ impl PricingTier {
     }
 }
 
+/// The words a [`PricingTable`] says, which the app gives (the kit has none of its own).
+#[derive(Clone)]
+pub struct PricingTableLabels {
+    /// The table's name for tools ("Pricing plans").
+    pub name: String,
+    /// The billing toggle's name for tools ("Billing cycle").
+    pub cycle: String,
+    /// The toggle's two sides ("Monthly", "Annual").
+    pub monthly: String,
+    /// See `monthly`.
+    pub annual: String,
+    /// The tag beside the toggle ("Save 20%"); empty shows none.
+    pub savings: String,
+    /// The button on the chosen tier ("Current plan").
+    pub current: String,
+    /// The button on every other tier ("Select").
+    pub select: String,
+    /// A tier button's name for tools, for the tier's name ("Choose Pro").
+    pub choose: Rc<dyn Fn(&str) -> String>,
+    /// A price as it is written, for the whole amount ("$12").
+    pub price: Rc<dyn Fn(u32) -> String>,
+    /// What follows the price ("/mo").
+    pub per_month: String,
+}
+
+impl Default for PricingTableLabels {
+    /// No words; prices are bare numbers and tier buttons are named by the tier.
+    fn default() -> PricingTableLabels {
+        PricingTableLabels {
+            name: String::new(),
+            cycle: String::new(),
+            monthly: String::new(),
+            annual: String::new(),
+            savings: String::new(),
+            current: String::new(),
+            select: String::new(),
+            choose: Rc::new(str::to_string),
+            price: Rc::new(|n| n.to_string()),
+            per_month: String::new(),
+        }
+    }
+}
+
 /// SaaS pricing comparison table with Monthly / Annual
 /// toggle, savings badge, highlighted popular tier, and active plan selection.
 pub struct PricingTable<S> {
     key: Key,
+    labels: PricingTableLabels,
     tiers: Vec<PricingTier>,
     cycle: BillingCycle,
     selected: String,
@@ -675,15 +806,18 @@ pub struct PricingTable<S> {
 }
 
 impl<S: 'static> PricingTable<S> {
-    /// Creates a pricing table displaying `tiers` under `cycle` with `selected` tier id.
+    /// Creates a pricing table saying `labels`, displaying `tiers` under `cycle` with `selected`
+    /// tier id.
     pub fn new(
         key: impl Into<Key>,
+        labels: PricingTableLabels,
         tiers: impl IntoIterator<Item = PricingTier>,
         cycle: BillingCycle,
         selected: impl Into<String>,
     ) -> PricingTable<S> {
         PricingTable {
             key: key.into(),
+            labels,
             tiers: tiers.into_iter().collect(),
             cycle,
             selected: selected.into(),
@@ -709,24 +843,26 @@ impl<S: 'static> PricingTable<S> {
         let t = cx.theme();
         let c = &t.colors;
 
+        let l = &self.labels;
         let cycles = [
-            ("Monthly", BillingCycle::Monthly),
-            ("Annual", BillingCycle::Annual),
+            (l.monthly.clone(), BillingCycle::Monthly),
+            (l.annual.clone(), BillingCycle::Annual),
         ];
-        let mut track = SegmentTrack::new(format!("{}:cycle", self.key), "Billing cycle")
+        let mut track = SegmentTrack::new(format!("{}:cycle", self.key), l.cycle.clone())
             .role(Role::TabList)
             .size(ButtonSize::Small)
             .equal(false)
             .selected(cycles.iter().position(|(_, cyc)| *cyc == self.cycle));
-        for (lbl, _) in cycles {
-            track = track.segment(Segment::new(lbl));
+        for (lbl, _) in &cycles {
+            track = track.segment(Segment::new(lbl.clone()));
         }
         let track = track.build_with(cx, |i, cell| {
-            let (lbl, cyc) = cycles[i];
+            let (lbl, cyc) = &cycles[i];
+            let cyc = *cyc;
             let mut cell = cell
                 .key(format!("{}:cyc:{cyc:?}", self.key))
                 .role(Role::Tab)
-                .label(lbl)
+                .label(lbl.clone())
                 .selected(self.cycle == cyc)
                 .focusable();
             if let Some(cb) = &self.on_cycle {
@@ -736,14 +872,13 @@ impl<S: 'static> PricingTable<S> {
             cell
         });
 
-        let toggle = row()
-            .align(Align::Center)
-            .gap(8.0)
-            .child(track)
-            .child(Tag::new("Save 20%").tone(Tone::Success).build(cx));
+        let mut toggle = row().align(Align::Center).gap(8.0).child(track);
+        if !l.savings.is_empty() {
+            toggle = toggle.child(Tag::new(l.savings.clone()).tone(Tone::Success).build(cx));
+        }
 
         let mut cards = row().w_full().gap(10.0).align(Align::Stretch);
-        for tier in self.tiers {
+        for tier in &self.tiers {
             let is_sel = tier.id == self.selected;
             let price = match self.cycle {
                 BillingCycle::Monthly => tier.monthly_price,
@@ -756,24 +891,32 @@ impl<S: 'static> PricingTable<S> {
                     .color(c.text_strong)
                     .grow(1.0),
             );
-            if let Some(badge) = tier.badge {
-                head = head.child(Tag::new(badge).tone(Tone::Accent).build(cx));
+            if let Some(badge) = &tier.badge {
+                head = head.child(Tag::new(badge.clone()).tone(Tone::Accent).build(cx));
             }
 
             let mut feats = col().w_full().gap(5.0).grow(1.0);
-            for feat in tier.features {
+            for feat in &tier.features {
                 feats = feats.child(
                     row()
                         .align(Align::Center)
                         .gap(6.0)
                         .child(icon(Builtin::Check).size(12.0).color(c.success).el())
-                        .child(text(feat).font_size(t.text.xs.size).color(c.text_body)),
+                        .child(
+                            text(feat.clone())
+                                .font_size(t.text.xs.size)
+                                .color(c.text_body),
+                        ),
                 );
             }
 
             let mut cta = Button::new(
                 format!("{}:pick:{}", self.key, tier.id),
-                if is_sel { "Current plan" } else { "Select" },
+                if is_sel {
+                    l.current.clone()
+                } else {
+                    l.select.clone()
+                },
             )
             .size(ButtonSize::Compact)
             .variant(if is_sel {
@@ -783,13 +926,10 @@ impl<S: 'static> PricingTable<S> {
             });
             if let Some(cb) = &self.on_select {
                 let f = Rc::clone(cb);
-                let id = tier.id;
+                let id = tier.id.clone();
                 cta = cta.on_press(move |s, a| f(s, a, id.clone()));
             }
-            let cta = cta
-                .build(cx)
-                .w_full()
-                .label(format!("Choose {}", tier.name));
+            let cta = cta.build(cx).w_full().label((l.choose)(&tier.name));
 
             let mut card = card_frame(t, CardStyle::Panel, col())
                 .w(0.0)
@@ -806,7 +946,7 @@ impl<S: 'static> PricingTable<S> {
                             .align(Align::End)
                             .gap(4.0)
                             .child(
-                                text(format!("${price}"))
+                                text((l.price)(price))
                                     .family(Family::Mono)
                                     .font_size(t.text.lg.size)
                                     .weight(t.text.weight.bold)
@@ -814,7 +954,7 @@ impl<S: 'static> PricingTable<S> {
                                     .wrap(false),
                             )
                             .child(
-                                text("/mo")
+                                text(l.per_month.clone())
                                     .font_size(t.text.xs.size)
                                     .color(c.text_muted)
                                     .pad_xy(0.0, 2.0)
@@ -829,7 +969,7 @@ impl<S: 'static> PricingTable<S> {
         col()
             .key(self.key)
             .role(Role::Group)
-            .label("Pricing plans")
+            .label(self.labels.name)
             .w_full()
             .gap(12.0)
             .child(toggle)
@@ -870,22 +1010,14 @@ impl RailItem {
         self.badge = Some(n);
         self
     }
-}
 
-/// The count of a rail item: a danger [`Tag`] riding over a corner of the item, cut out of it by
-/// a ring of `ring`, the surface the rail is drawn on. The caller places it.
-fn corner_count<S: 'static>(cx: &Cx, n: u32, size: TagSize, ring: Color) -> El<S> {
-    row()
-        .absolute()
-        .pad(2.0)
-        .radius(cx.theme().radii.pill)
-        .fill(ring)
-        .child(
-            Tag::new(n.to_string())
-                .tone(Tone::Danger)
-                .size(size)
-                .build(cx),
-        )
+    /// Its name for tools: the label, and the count when there is one.
+    fn spoken(&self) -> String {
+        match self.badge {
+            Some(n) if n > 0 => format!("{}, {n}", self.label),
+            _ => self.label.clone(),
+        }
+    }
 }
 
 /// Compact vertical icon rail with active pill (or compact
@@ -893,6 +1025,7 @@ fn corner_count<S: 'static>(cx: &Cx, n: u32, size: TagSize, ring: Color) -> El<S
 /// items.
 pub struct NavigationRail<S> {
     key: Key,
+    label: String,
     items: Vec<RailItem>,
     bottom_items: Vec<RailItem>,
     active: String,
@@ -901,14 +1034,17 @@ pub struct NavigationRail<S> {
 }
 
 impl<S: 'static> NavigationRail<S> {
-    /// Creates a navigation rail with `items` and `active` id.
+    /// Creates a navigation rail named `label` for tools ("Navigation rail"), with `items` and
+    /// `active` id.
     pub fn new(
         key: impl Into<Key>,
+        label: impl Into<String>,
         items: impl IntoIterator<Item = RailItem>,
         active: impl Into<String>,
     ) -> NavigationRail<S> {
         NavigationRail {
             key: key.into(),
+            label: label.into(),
             items: items.into_iter().collect(),
             bottom_items: Vec::new(),
             active: active.into(),
@@ -945,7 +1081,7 @@ impl<S: 'static> NavigationRail<S> {
             let build_compact_item = |it: RailItem| {
                 let on = it.id == self.active;
                 let mut btn =
-                    IconButton::new(format!("{}:r:{}", self.key, it.id), it.label, it.icon)
+                    IconButton::new(format!("{}:r:{}", self.key, it.id), it.spoken(), it.icon)
                         .size(ButtonSize::Small)
                         .selected(on);
                 if let Some(cb) = &self.on_select {
@@ -989,7 +1125,7 @@ impl<S: 'static> NavigationRail<S> {
             return card_frame(t, CardStyle::Panel, col())
                 .key(self.key)
                 .role(Role::Navigation)
-                .label("Navigation rail")
+                .label(self.label)
                 .w(44.0)
                 .shrink(0.0)
                 .pad_xy(0.0, 6.0)
@@ -1019,7 +1155,7 @@ impl<S: 'static> NavigationRail<S> {
                         .color(if on { c.text_strong } else { c.text_muted })
                         .el(),
                 );
-            if let Some(n) = it.badge {
+            if let Some(n) = it.badge.filter(|&n| n > 0) {
                 // A corner badge: it starts at the middle of the icon and rides over its top
                 // right corner.
                 let count = corner_count(cx, n, TagSize::Small, c.sunken);
@@ -1029,7 +1165,7 @@ impl<S: 'static> NavigationRail<S> {
                 .key(format!("{}:r:{}", self.key, it.id))
                 .role(Role::Button)
                 .pressed_scale(crate::look::PRESS_SCALE)
-                .label(it.label.clone())
+                .label(it.spoken())
                 .selected(on)
                 .w_full()
                 .pad_xy(0.0, 4.0)
@@ -1058,7 +1194,7 @@ impl<S: 'static> NavigationRail<S> {
         let mut rail = card_frame(t, CardStyle::Sunken, col())
             .key(self.key.clone())
             .role(Role::Navigation)
-            .label("Navigation rail")
+            .label(self.label)
             .w(68.0)
             .shrink(0.0)
             .pad(6.0)

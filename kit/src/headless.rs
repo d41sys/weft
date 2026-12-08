@@ -112,12 +112,18 @@ impl ListNav {
         self.active = idx.filter(|&i| i < count);
     }
 
-    /// Steps the highlight up/down/Home/End across `count` items, skipping disabled indices.
+    /// Steps the highlight up/down/Home/End across `count` items, skipping disabled indices. With
+    /// nothing highlighted, Down goes to the first item and Up to the last.
     pub fn handle_key(&mut self, key: &str, count: usize, enabled: impl Fn(usize) -> bool) -> bool {
         if count == 0 {
             self.active = None;
             return false;
         }
+        let key = match (self.active, key) {
+            (None, "ArrowDown") => "Home",
+            (None, "ArrowUp") => "End",
+            _ => key,
+        };
         let start = self.active.unwrap_or(0);
         let roving = RovingFocus::new(RovingAxis::Vertical);
         match roving.step(key, start, count, enabled) {
@@ -180,5 +186,28 @@ mod tests {
             RovingOutcome::Moved(0)
         );
         assert_eq!(rf.step("End", 0, 3, |i| i != 2), RovingOutcome::Moved(1));
+    }
+
+    #[test]
+    fn list_nav_first_step_lands_on_an_end() {
+        let mut nav = ListNav::new();
+        assert!(nav.handle_key("ArrowDown", 3, |_| true));
+        assert_eq!(nav.active(), Some(0));
+
+        let mut nav = ListNav::new();
+        assert!(nav.handle_key("ArrowUp", 3, |_| true));
+        assert_eq!(nav.active(), Some(2));
+
+        // Disabled ends are skipped.
+        let mut nav = ListNav::new();
+        assert!(nav.handle_key("ArrowDown", 3, |i| i != 0));
+        assert_eq!(nav.active(), Some(1));
+        let mut nav = ListNav::new();
+        assert!(nav.handle_key("ArrowUp", 3, |i| i != 2));
+        assert_eq!(nav.active(), Some(1));
+
+        // Once highlighted, Down steps on.
+        assert!(nav.handle_key("ArrowDown", 3, |_| true));
+        assert_eq!(nav.active(), Some(2));
     }
 }

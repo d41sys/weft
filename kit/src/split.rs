@@ -384,10 +384,12 @@ impl<S: 'static> Split<S> {
                 } else {
                     sized.w(size).grow(0.0).shrink(1.0).min_w(m.min).clip()
                 };
+                // The rest takes what the sized pane leaves, whatever its own content would
+                // ask for: from nothing, never past the split.
                 let rest = if stacked {
-                    rest.grow(1.0).shrink(0.0).min_h(min_second).clip()
+                    rest.h(0.0).grow(1.0).shrink(1.0).min_h(min_second).clip()
                 } else {
-                    rest.grow(1.0).shrink(0.0).min_w(min_second).clip()
+                    rest.w(0.0).grow(1.0).shrink(1.0).min_w(min_second).clip()
                 };
                 let (first, second) = if flip { (rest, sized) } else { (sized, rest) };
 

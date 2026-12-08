@@ -98,6 +98,20 @@ pub struct ColorPicker<S> {
     on_change: Option<Handler<S, Hsv>>,
 }
 
+/// The swatches a picker offers when the app gives none.
+pub(crate) fn default_presets() -> Vec<Color> {
+    vec![
+        Color::rgba8(59, 130, 246, 255),
+        Color::rgba8(16, 185, 129, 255),
+        Color::rgba8(245, 158, 11, 255),
+        Color::rgba8(239, 68, 68, 255),
+        Color::rgba8(139, 92, 246, 255),
+        Color::rgba8(236, 72, 153, 255),
+        Color::rgba8(20, 184, 166, 255),
+        Color::rgba8(100, 116, 139, 255),
+    ]
+}
+
 impl<S: 'static> ColorPicker<S> {
     /// Creates a color picker initialized to `value`.
     pub fn new(key: impl Into<Key>, label: impl Into<String>, value: Hsv) -> ColorPicker<S> {
@@ -106,16 +120,7 @@ impl<S: 'static> ColorPicker<S> {
             label: label.into(),
             value,
             show_alpha: false,
-            presets: vec![
-                Color::rgba8(59, 130, 246, 255),
-                Color::rgba8(16, 185, 129, 255),
-                Color::rgba8(245, 158, 11, 255),
-                Color::rgba8(239, 68, 68, 255),
-                Color::rgba8(139, 92, 246, 255),
-                Color::rgba8(236, 72, 153, 255),
-                Color::rgba8(20, 184, 166, 255),
-                Color::rgba8(100, 116, 139, 255),
-            ],
+            presets: default_presets(),
             width: 224.0,
             on_change: None,
         }

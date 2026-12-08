@@ -269,9 +269,10 @@ pub use animation::{
     animation_start,
 };
 pub use app_patterns::{
-    AnchorToc, BillingCycle, CommentEntry, CommentThread, NavigationRail, NotifFilter,
-    NotificationCenter, NotificationItem, PricingTable, PricingTier, RailItem, ReactionBar,
-    ReactionItem, SpeedDial, SpeedDialAction, TocHeading,
+    AnchorToc, BillingCycle, CommentEntry, CommentThread, CommentThreadLabels, NavigationRail,
+    NotifFilter, NotificationCenter, NotificationCenterLabels, NotificationItem, PricingTable,
+    PricingTableLabels, PricingTier, RailItem, ReactionBar, ReactionItem, SpeedDial,
+    SpeedDialAction, TocHeading,
 };
 pub use arrow::Arrow;
 pub use avatar::Avatar;
@@ -359,9 +360,9 @@ pub use disclosure::{Disclosure, DisclosureSize};
 pub use divider::Divider;
 pub use dock::{Dock, DockItem};
 pub use document_meta::DocumentMeta;
-pub use donut_chart::{PieChart, PieSlice, slice_spans};
+pub use donut_chart::{PieChart, PieLabels, PieSlice, slice_spans};
 pub use dropdown::{Dropdown, DropdownModel};
-pub use dropzone::{FileDropzone, UploadFile};
+pub use dropzone::{FileDropzone, FileDropzoneLabels, UploadFile};
 pub use effects::{
     BlobFx, CelebrationFx, CelebrationKind, CountEffect, CountFx, CountdownFx, CountdownLabels,
     CountdownModel, Effect, EffectKind, FlipFx, FlipModel, FxClock, FxPointer, GlitchFx,
@@ -438,7 +439,9 @@ pub use motion_kit::{
     OrbitNode, PopoverForm, PopoverFormOption, PopoverFormState, StackCardItem, ToolbarSection,
     card_stack_offset, orbit_node_position,
 };
-pub use multi_select::{MultiSelect, MultiSelectModel, MultiSelectOption, toggle_value};
+pub use multi_select::{
+    MultiSelect, MultiSelectLabels, MultiSelectModel, MultiSelectOption, toggle_value,
+};
 pub use nav::{Nav, NavDensity, NavGroup, NavItem, NavModel, NavVariant, select_nav_href};
 pub use nav_icon::NavIcon;
 pub use node_graph::{GraphEdge, GraphNode, NodeGraph};
@@ -519,8 +522,8 @@ pub use status_indicator::{StatusIndicator, StatusSize, StatusState};
 pub use strength::{PasswordStrength, Spoiler, StrengthScore};
 pub use studio_collab::{
     MediaAsset, MediaKind, MediaLibrary, MediaViewMode, PeerCursor, PeerCursorData,
-    PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock, ScrubberTrack,
-    filter_media_assets, fmt_timecode,
+    PeerCursorStage, PhotoViewer, PhotoViewerItem, PhotoViewerLabels, Scrubber, ScrubberBlock,
+    ScrubberTrack, filter_media_assets, fmt_timecode,
 };
 pub use style_overlay::StyleOverlay;
 pub use style_panel::{
@@ -732,7 +735,7 @@ pub mod controls {
         DateValue, days_in_month, is_leap_year,
     };
     pub use crate::date_range::{DateRange, DateRangeModel, DateRangePicker};
-    pub use crate::dropzone::{FileDropzone, UploadFile};
+    pub use crate::dropzone::{FileDropzone, FileDropzoneLabels, UploadFile};
     pub use crate::field::Field;
     pub use crate::filter_bar::{FilterBar, FilterFacet};
     pub use crate::find_bar::{FindBar, FindBarModel};
@@ -740,7 +743,9 @@ pub mod controls {
     pub use crate::inline_edit::{InlineEdit, InlineEditModel};
     pub use crate::input_otp::{InputOtp, InputOtpModel};
     pub use crate::knob::{Knob, KnobModel};
-    pub use crate::multi_select::{MultiSelect, MultiSelectModel, MultiSelectOption, toggle_value};
+    pub use crate::multi_select::{
+        MultiSelect, MultiSelectLabels, MultiSelectModel, MultiSelectOption, toggle_value,
+    };
     pub use crate::number_input::{NumberEvent, NumberInput, NumberModel, snap_and_clamp};
     pub use crate::radio_cards::{RadioCard, RadioCards};
     pub use crate::range_slider::{RangeHandle, RangeSlider, RangeSliderEvent, RangeSliderModel};
@@ -786,7 +791,7 @@ pub mod dataviz {
     };
     pub use crate::diff::{Aligned, Comment, DiffMode, DiffModel, Hunk, Side};
     pub use crate::diff_view::{Diff, DiffLabels};
-    pub use crate::donut_chart::{PieChart, PieSlice, slice_spans};
+    pub use crate::donut_chart::{PieChart, PieLabels, PieSlice, slice_spans};
     pub use crate::gantt::{GanttChart, GanttTask};
     pub use crate::gauge::{Gauge, Sparkline};
     pub use crate::geo_map::{
@@ -840,9 +845,10 @@ pub mod modules {
         test_pass_rate,
     };
     pub use crate::app_patterns::{
-        AnchorToc, BillingCycle, CommentEntry, CommentThread, NavigationRail, NotifFilter,
-        NotificationCenter, NotificationItem, PricingTable, PricingTier, RailItem, ReactionBar,
-        ReactionItem, SpeedDial, SpeedDialAction, TocHeading,
+        AnchorToc, BillingCycle, CommentEntry, CommentThread, CommentThreadLabels, NavigationRail,
+        NotifFilter, NotificationCenter, NotificationCenterLabels, NotificationItem, PricingTable,
+        PricingTableLabels, PricingTier, RailItem, ReactionBar, ReactionItem, SpeedDial,
+        SpeedDialAction, TocHeading,
     };
     pub use crate::board::{
         Board, BoardItem, BoardModel, BoardTool, CanvasBox, ResizeHandle, SnapAxis, SnapGuide,
@@ -920,8 +926,8 @@ pub mod modules {
     };
     pub use crate::studio_collab::{
         MediaAsset, MediaKind, MediaLibrary, MediaViewMode, PeerCursor, PeerCursorData,
-        PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock, ScrubberTrack,
-        filter_media_assets, fmt_timecode,
+        PeerCursorStage, PhotoViewer, PhotoViewerItem, PhotoViewerLabels, Scrubber, ScrubberBlock,
+        ScrubberTrack, filter_media_assets, fmt_timecode,
     };
     pub use crate::style_overlay::StyleOverlay;
     pub use crate::style_panel::{

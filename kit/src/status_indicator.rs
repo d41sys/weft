@@ -2,7 +2,7 @@
 //! failing), in three sizes, with a pulse while it is live (`cx.phase`, never blocking a headless
 //! `settle`) and its words beside it.
 
-use weft::{Align, Cx, El, Key, Role, el, row, text};
+use weft::{Align, Color, Cx, El, Key, Role, el, row, text};
 
 use crate::choice::Tone;
 use crate::look::tone_color;
@@ -80,6 +80,7 @@ pub struct StatusIndicator {
     detail: Option<String>,
     pulse: bool,
     size: StatusSize,
+    color: Option<Color>,
 }
 
 fn tone_fallback_label(tone: Tone) -> &'static str {
@@ -104,6 +105,7 @@ impl StatusIndicator {
             detail: None,
             pulse: matches!(state, StatusState::Online | StatusState::Building),
             size: StatusSize::Medium,
+            color: None,
         }
     }
 
@@ -118,6 +120,7 @@ impl StatusIndicator {
             detail: None,
             pulse: false,
             size: StatusSize::Medium,
+            color: None,
         }
     }
 
@@ -158,11 +161,17 @@ impl StatusIndicator {
         self
     }
 
+    /// Paints the dot `color` instead of its tone's, for a surface the theme does not know.
+    pub(crate) fn color(mut self, color: Color) -> Self {
+        self.color = Some(color);
+        self
+    }
+
     /// Builds the status element.
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let dot_col = tone_color(t, self.tone);
+        let dot_col = self.color.unwrap_or_else(|| tone_color(t, self.tone));
         let dot = self.size.diameter();
         let box_sz = dot + 6.0;
         let mut indicator = el().size(box_sz, box_sz).shrink(0.0).center();

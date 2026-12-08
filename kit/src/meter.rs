@@ -92,7 +92,7 @@ impl LinearGauge {
         self
     }
 
-    /// Writes labels along the ticks (none by default).
+    /// Writes labels along the track, spread from its start to its end (none by default).
     pub fn labels(mut self, labels: GaugeLabels) -> Self {
         self.labels = labels;
         self
@@ -219,34 +219,7 @@ impl LinearGauge {
                 }
                 marks = marks.child(mark);
             }
-            let words: Vec<String> = match &self.labels {
-                GaugeLabels::None => Vec::new(),
-                GaugeLabels::Percentage => [0.0, 0.25, 0.5, 0.75, 1.0]
-                    .iter()
-                    .map(|f| ValueFormat::Percent(0).format(cx, *f))
-                    .collect(),
-                GaugeLabels::Custom(words) => words.clone(),
-            };
-            if words.is_empty() {
-                marks
-            } else {
-                let mut scale = row().w_full().justify(Justify::SpaceBetween);
-                for w in words {
-                    scale = scale.child(
-                        text(w)
-                            .font_size(t.text.xs.size)
-                            .color(c.text_muted)
-                            .wrap(false),
-                    );
-                }
-                let mut stack = col().w_full().gap(4.0);
-                if self.labels_above {
-                    stack = stack.child(scale).child(marks);
-                } else {
-                    stack = stack.child(marks).child(scale);
-                }
-                stack
-            }
+            marks
         } else if let Some(n) = self.segments {
             let filled = ((self.value * n as f32).round() as usize).min(n);
             let mut seg_row = row().w_full().h(self.height).gap(3.0);
@@ -304,6 +277,33 @@ impl LinearGauge {
                 }
             }
             bar
+        };
+        let words: Vec<String> = match self.labels {
+            GaugeLabels::None => Vec::new(),
+            GaugeLabels::Percentage => [0.0, 0.25, 0.5, 0.75, 1.0]
+                .iter()
+                .map(|f| ValueFormat::Percent(0).format(cx, *f))
+                .collect(),
+            GaugeLabels::Custom(words) => words,
+        };
+        let track = if words.is_empty() {
+            track
+        } else {
+            let mut scale = row().w_full().justify(Justify::SpaceBetween);
+            for w in words {
+                scale = scale.child(
+                    text(w)
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted)
+                        .wrap(false),
+                );
+            }
+            let stack = col().w_full().gap(4.0);
+            if self.labels_above {
+                stack.child(scale).child(track)
+            } else {
+                stack.child(track).child(scale)
+            }
         };
 
         if self.bar_only {

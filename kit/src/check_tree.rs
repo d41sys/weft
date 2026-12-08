@@ -116,7 +116,10 @@ fn find_node<'a>(nodes: &'a [CheckTreeNode], id: &str) -> Option<&'a CheckTreeNo
 }
 
 /// A hierarchical tree with tri-state checkboxes (`Off` / `Mixed` / `On`) and single-click branch
-/// expand/collapse.
+/// expand/collapse. Keys, by node id: `{key}:row:{id}` (the row), `{key}:cb:{id}` (its
+/// checkbox), `{key}:toggle:{id}` (a branch's chevron, named by the node's label, expanded or
+/// not), `{key}:label:{id}` (its words, which open and close a branch too) and
+/// `{key}:branch:{id}` (a branch's children).
 pub struct CheckTree<S> {
     key: Key,
     roots: Vec<CheckTreeNode>,
@@ -212,6 +215,7 @@ impl<S: 'static> CheckTree<S> {
 
         if is_branch {
             let mut chev = el()
+                .key(format!("{}:toggle:{}", self.key, node.id))
                 .size(16.0, 16.0)
                 .shrink(0.0)
                 .center()
@@ -227,7 +231,7 @@ impl<S: 'static> CheckTree<S> {
                         .pressed_fill(held(t))
                         .radius(t.radii.small)
                         .animate(quick(t))
-                        .label(format!("Toggle {}", node.label))
+                        .label(node.label.clone())
                         .expanded(is_open)
                         .on_press_with(move |s, a| f(s, a, id.clone())),
                     false,
@@ -242,16 +246,21 @@ impl<S: 'static> CheckTree<S> {
         if let Some(g) = node.icon {
             row_el = row_el.child(icon(g).size(14.0).color(c.text_muted).el().shrink(0.0));
         }
-        let mut lbl = row().grow(1.0).h_full().align(Align::Center).child(
-            text(node.label.clone())
-                .font_size(t.text.sm.size)
-                .weight(if is_branch {
-                    t.text.weight.medium
-                } else {
-                    t.text.weight.regular
-                })
-                .color(c.text_strong),
-        );
+        let mut lbl = row()
+            .key(format!("{}:label:{}", self.key, node.id))
+            .grow(1.0)
+            .h_full()
+            .align(Align::Center)
+            .child(
+                text(node.label.clone())
+                    .font_size(t.text.sm.size)
+                    .weight(if is_branch {
+                        t.text.weight.medium
+                    } else {
+                        t.text.weight.regular
+                    })
+                    .color(c.text_strong),
+            );
         if is_branch && let Some(ref on_exp) = self.on_toggle_expand {
             let f = Rc::clone(on_exp);
             let id = node.id.clone();

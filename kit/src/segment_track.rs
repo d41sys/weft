@@ -139,7 +139,8 @@ impl<S: 'static> SegmentTrack<S> {
     }
 
     /// Builds the track, handing each built segment and its place to `finish`, which adds what
-    /// its owner gives it: its key, its role and state for tools, its press.
+    /// its owner gives it: its key, its role and state for tools, its press. A segment with
+    /// words is already named by them.
     pub fn build_with(self, cx: &Cx, mut finish: impl FnMut(usize, El<S>) -> El<S>) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
@@ -279,6 +280,7 @@ impl<S: 'static> SegmentTrack<S> {
                 );
             }
             if !seg.label.is_empty() {
+                cell = cell.label(seg.label.clone());
                 let words = text(seg.label)
                     .font_size(text_size)
                     .weight(if on {

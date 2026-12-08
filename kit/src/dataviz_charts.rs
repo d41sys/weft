@@ -916,79 +916,6 @@ impl<S: 'static> StackedBarChart<S> {
             .max(1e-6);
         let colors: Vec<Color> = self.series.iter().map(|s| tone_color(t, s.tone)).collect();
 
-        if self.on_select.is_some() {
-            let mut chart_row = row()
-                .key(format!("{}:columns", self.key))
-                .role(Role::Group)
-                .label(self.label.clone())
-                .w_full()
-                .gap(8.0)
-                .align(Align::End);
-            for (ci, bar) in self.bars.iter().enumerate() {
-                let is_sel = active_idx == Some(ci);
-                let mut stack = col().w_full().h(plot_h).justify(Justify::End).gap(2.0);
-                for si in (0..self.series.len()).rev() {
-                    let v = bar.values.get(si).copied().unwrap_or(0.0);
-                    if v <= 0.0 || !shown[si] {
-                        continue;
-                    }
-                    let seg_h = ((v / max_total) as f32 * (plot_h - 8.0)).max(4.0).round();
-                    let seg_col = colors[si];
-                    stack = stack.child(
-                        el().w_full()
-                            .h(seg_h)
-                            .radius(3.0)
-                            .fill(if is_sel {
-                                seg_col
-                            } else {
-                                seg_col.with_alpha(0.75)
-                            })
-                            .animate(gentle(t)),
-                    );
-                }
-                let mut col_btn = pressable(
-                    t,
-                    col()
-                        .key(format!("{}:sb{ci}", self.key))
-                        .role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE)
-                        .label(format!("Inspect {}", bar.label))
-                        .grow(1.0)
-                        .gap(6.0)
-                        .pad_xy(4.0, 4.0)
-                        .radius(t.radii.medium)
-                        .fill(if is_sel { hover(t) } else { Color::TRANSPARENT })
-                        .hover_fill(hover(t))
-                        .align(Align::Center)
-                        .child(stack)
-                        .child(
-                            text(bar.label.clone())
-                                .font_size(t.text.xs.size)
-                                .weight(if is_sel {
-                                    t.text.weight.semibold
-                                } else {
-                                    t.text.weight.regular
-                                })
-                                .color(if is_sel { c.text_strong } else { c.text_muted }),
-                        ),
-                    false,
-                );
-                if let Some(cb) = self.on_select.clone() {
-                    col_btn = col_btn.on_press_with(move |s, a| cb(s, a, ci));
-                }
-                chart_row = chart_row.child(col_btn);
-            }
-            return self.base.frame(
-                cx,
-                self.key,
-                self.label,
-                Role::Group,
-                no_data,
-                plot_h,
-                move || chart_row,
-            );
-        }
-
         let mut entries = Vec::with_capacity(self.series.len());
         for (si, ser) in self.series.iter().enumerate() {
             let mut entry = LegendEntry::new(ser.name.clone(), colors[si]);
@@ -1083,6 +1010,20 @@ impl<S: 'static> StackedBarChart<S> {
                         }
                     });
             }
+            if let Some(cb) = self.on_select.clone() {
+                slot = pressable(
+                    t,
+                    slot.role(Role::Button)
+                        .label(bar.label.clone())
+                        .selected(is_hi)
+                        .radius(t.radii.medium)
+                        .fill(if is_hi { hover(t) } else { Color::TRANSPARENT })
+                        .hover_fill(hover(t))
+                        .pressed_scale(crate::look::PRESS_SCALE),
+                    false,
+                )
+                .on_press_with(move |s, a| cb(s, a, ci));
+            }
             cols = cols.child(slot);
 
             x_labels = x_labels.child(
@@ -1112,7 +1053,11 @@ impl<S: 'static> StackedBarChart<S> {
             cx,
             self.key,
             self.label,
-            Role::Image,
+            if self.on_select.is_some() {
+                Role::Group
+            } else {
+                Role::Image
+            },
             no_data,
             plot_h,
             move || {

@@ -199,7 +199,7 @@ fn view_strength(_: &(), cx: &Cx) -> El<()> {
         .w_full()
         .gap(8.0)
         .child(PasswordStrength::new("Abcdef1!").show_rules(true).build(cx))
-        .child(Spoiler::new("sp-secret", "sk-live-1234", true).build(cx))
+        .child(Spoiler::new("sp-secret", "API key", "sk-live-1234", true).build(cx))
 }
 
 fn view_prompt_grid(_: &(), cx: &Cx) -> El<()> {

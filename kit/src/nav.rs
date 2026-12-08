@@ -8,7 +8,7 @@ use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, text};
 
 use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
-use crate::look::{PRESS_SCALE, disclosure_body, disclosure_chevron, hover};
+use crate::look::{PRESS_SCALE, count_words, disclosure_body, disclosure_chevron, hover};
 use crate::option_row::OptionRow;
 use crate::tag::Tag;
 
@@ -104,7 +104,7 @@ impl NavItem {
         self
     }
 
-    /// A count after the words (shown as "9+" past nine; tools hear the whole number). Zero
+    /// A count after the words (shown as "99+" past 99; tools hear the whole number). Zero
     /// shows nothing.
     pub fn badge(mut self, count: u32) -> Self {
         self.badge = Some(count);
@@ -425,7 +425,7 @@ impl<S: 'static> Ctx<'_, S> {
             return if here { b.current() } else { b };
         }
         let solid = self.variant == NavVariant::Solid;
-        let mut row = OptionRow::new(k, item.spoken())
+        let mut row = OptionRow::new(k, item.label.clone())
             .role(Role::Link)
             .focusable(true)
             .selected(here)
@@ -436,14 +436,11 @@ impl<S: 'static> Ctx<'_, S> {
             row = row.icon(g);
         }
         if let Some(n) = item.badge.filter(|n| *n > 0) {
-            row = row.tag(if n > 9 {
-                "9+".to_string()
-            } else {
-                n.to_string()
-            });
+            row = row.tag(count_words(n));
         }
         let mut r = row
             .build(cx)
+            .label(item.spoken())
             .h(self.density.height())
             .focus_ring(t.colors.focus_ring);
         if here && !solid {

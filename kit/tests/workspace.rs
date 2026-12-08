@@ -91,3 +91,57 @@ fn tabs_open_and_close_in_the_model() {
     assert_eq!(rt.state().ws.active.as_deref(), Some("b"));
     assert_eq!(rt.state().closed, 1);
 }
+
+struct Two {
+    left: WorkspaceModel,
+    right: WorkspaceModel,
+}
+
+struct Left;
+struct Right;
+
+impl WorkspaceHost<Left> for Two {
+    fn workspace(&mut self) -> &mut WorkspaceModel {
+        &mut self.left
+    }
+}
+
+impl WorkspaceHost<Right> for Two {
+    fn workspace(&mut self) -> &mut WorkspaceModel {
+        &mut self.right
+    }
+}
+
+#[test]
+fn one_state_hosts_two_workspaces_that_change_apart() {
+    fn view(s: &Two, cx: &Cx) -> El<Two> {
+        let labels = || WorkspaceLabels::new("Sidebar", "Inspector", "Files", |n| n.to_string());
+        weft::row()
+            .w_full()
+            .h_full()
+            .child(
+                Workspace::<Two, Left>::hosted("l", labels(), &s.left)
+                    .titlebar(WindowTitlebar::new("l:title", "Left"))
+                    .sidebar(col().key("l-side"))
+                    .build(cx)
+                    .w(600.0),
+            )
+            .child(
+                Workspace::<Two, Right>::hosted("r", labels(), &s.right)
+                    .titlebar(WindowTitlebar::new("r:title", "Right"))
+                    .sidebar(col().key("r-side"))
+                    .build(cx)
+                    .w(600.0),
+            )
+    }
+    let two = Two {
+        left: WorkspaceModel::new(),
+        right: WorkspaceModel::new(),
+    };
+    let mut rt = Runtime::new(two, view, (1200.0, 700.0), 1.0, false);
+    assert!(rt.press_key("r:toggle-sidebar"));
+    let _ = rt.frame();
+    assert!(rt.rect_of("l-side").is_some(), "the left keeps its sidebar");
+    assert!(rt.rect_of("r-side").is_none(), "the right hid its own");
+    assert!(rt.state().left.sidebar_open && !rt.state().right.sidebar_open);
+}

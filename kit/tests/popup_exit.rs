@@ -7,8 +7,8 @@ use common::key;
 use serde_json::Value;
 use weft::{Cx, El, Runtime, col};
 use weft_kit::{
-    Composer, ComposerModel, DatePicker, DatePickerModel, DateValue, MultiSelect, MultiSelectModel,
-    MultiSelectOption, Suggestion, Trigger,
+    Composer, ComposerModel, DatePicker, DatePickerModel, DateValue, MultiSelect,
+    MultiSelectLabels, MultiSelectModel, MultiSelectOption, Suggestion, Trigger,
 };
 
 struct Ui {
@@ -26,7 +26,10 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
         .child(
             MultiSelect::new(
                 "ms",
-                "Tags",
+                MultiSelectLabels {
+                    name: "Tags".into(),
+                    ..MultiSelectLabels::default()
+                },
                 [
                     MultiSelectOption::new("rust", "Rust"),
                     MultiSelectOption::new("gpu", "GPU"),
