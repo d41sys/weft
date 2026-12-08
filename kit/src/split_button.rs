@@ -2,10 +2,12 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, MenuItem, Popup, Role, el, icon, menu, row, text};
+use weft::{Act, Align, Builtin, Cx, El, Key, Popup, Role, row};
 
-use crate::button::{ButtonSize, ButtonVariant, skin};
-use crate::look::{Action, popover_enter, popover_exit, pressable, quick};
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::context_menu::{MenuOption, dropdown_menu};
+use crate::divider::Divider;
+use crate::look::Action;
 
 type OpenHandler<S> = Rc<dyn Fn(&mut S, bool)>;
 
@@ -21,7 +23,7 @@ pub struct SplitButton<S> {
     danger: bool,
     disabled: bool,
     open: bool,
-    items: Vec<MenuItem<S>>,
+    items: Vec<MenuOption<S>>,
     on_press: Option<Action<S>>,
     on_open: Option<OpenHandler<S>>,
 }
@@ -88,7 +90,7 @@ impl<S: 'static> SplitButton<S> {
     }
 
     /// Sets the menu items shown when the dropdown trigger is opened.
-    pub fn items(mut self, items: Vec<MenuItem<S>>) -> Self {
+    pub fn items(mut self, items: Vec<MenuOption<S>>) -> Self {
         self.items = items;
         self
     }
@@ -109,121 +111,73 @@ impl<S: 'static> SplitButton<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let sk = skin(t, self.variant, self.danger);
-        let h = self.size.height();
-        let rad = self.size.radius(t);
         let key_str = self.key.as_str().to_string();
 
-        let mut primary = row()
-            .key(self.key.clone())
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label(self.label.clone())
-            .h_full()
-            .pad_xy(self.size.pad(t), 0.0)
-            .gap(if self.size == ButtonSize::Small {
-                6.0
-            } else {
-                t.spacing.s2
-            })
-            .align(Align::Center)
-            .fill(sk.fill)
-            .animate(quick(t));
-        if !self.disabled {
-            primary = primary.hover_fill(sk.hover).pressed_fill(sk.pressed);
-            if let Some(f) = self.on_press {
-                primary = primary.on_press_with(move |s, a| f(s, a));
-            }
-        }
+        let mut primary = Button::new(self.key.clone(), self.label)
+            .variant(self.variant)
+            .size(self.size)
+            .danger(self.danger)
+            .disabled(self.disabled);
         if let Some(g) = self.glyph {
-            primary = primary.child(
-                icon(g)
-                    .size(self.size.glyph())
-                    .color(sk.ink)
-                    .el()
-                    .shrink(0.0),
-            );
+            primary = primary.icon(g);
         }
-        primary = primary.child(
-            text(self.label)
-                .font_size(self.size.text(t))
-                .weight(t.text.weight.medium)
-                .color(sk.ink)
-                .wrap(false),
-        );
-
-        let sep_color = match self.variant {
-            ButtonVariant::Primary => sk.ink.with_alpha(0.22),
-            ButtonVariant::Secondary | ButtonVariant::Outline | ButtonVariant::Ghost => c.line,
-        };
-        let sep = el()
-            .w(1.0)
-            .h_full()
-            .shrink(0.0)
-            .fill(sep_color)
-            .a11y_hidden(true);
+        if let Some(f) = self.on_press {
+            primary = primary.on_press(move |s, a| f(s, a));
+        }
 
         let is_open = self.open;
-        let mut trigger = row()
-            .key(format!("{key_str}:trigger"))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label(self.menu_label)
-            .has_popup(Popup::Menu)
-            .expanded(is_open)
-            .w((h - 4.0).max(28.0))
-            .h_full()
-            .shrink(0.0)
-            .center()
-            .fill(if is_open { sk.hover } else { sk.fill })
-            .animate(quick(t))
-            .child(icon(Builtin::ChevronDown).size(13.0).color(sk.ink).el());
-        if !self.disabled {
-            trigger = trigger.hover_fill(sk.hover).pressed_fill(sk.pressed);
-            if let Some(on_open) = &self.on_open {
-                let cb = Rc::clone(on_open);
-                trigger = trigger.on_press_with(move |s, _| cb(s, !is_open));
-            }
+        let mut trigger = IconButton::new(
+            format!("{key_str}:trigger"),
+            self.menu_label,
+            Builtin::ChevronDown,
+        )
+        .variant(self.variant)
+        .size(self.size)
+        .danger(self.danger)
+        .disabled(self.disabled);
+        if let Some(on_open) = &self.on_open {
+            let cb = Rc::clone(on_open);
+            trigger = trigger.on_press(move |s, _| cb(s, !is_open));
         }
 
+        // The halves meet square inside the group, which rounds and clips the outer corners.
         let focused = cx.focus_within(&format!("{key_str}:group"));
         let mut group = row()
             .key(format!("{key_str}:group"))
             .role(Role::Group)
-            .h(h)
+            .h(self.size.height())
             .shrink(0.0)
-            .radius(rad)
+            .radius(self.size.radius(t))
             .clip()
             .align(Align::Center)
-            .child(pressable(t, primary, self.disabled))
-            .child(sep)
-            .child(pressable(t, trigger, self.disabled));
-
-        if let Some(line) = sk.border {
-            group = group.border(1.0, if focused { c.accent } else { line });
-        } else if focused {
+            .child(primary.build(cx).radius(0.0))
+            .child(Divider::vertical().build(cx).a11y_hidden(true))
+            .child(
+                trigger
+                    .build(cx)
+                    .radius(0.0)
+                    .has_popup(Popup::Menu)
+                    .expanded(is_open),
+            );
+        if focused {
             group = group.border(1.0, c.focus_ring);
         }
 
         let mut wrap = row().align(Align::Center).child(group);
         if self.open && !self.disabled && !self.items.is_empty() {
             let on_open = self.on_open;
-            let anchor_key = format!("{key_str}:group");
-            wrap = wrap.child(
-                menu(
-                    cx,
-                    format!("{key_str}:menu"),
-                    anchor_key,
-                    self.items,
-                    move |s: &mut S| {
-                        if let Some(cb) = &on_open {
-                            cb(s, false);
-                        }
-                    },
-                )
-                .enter(popover_enter(t))
-                .exit(popover_exit(t)),
-            );
+            let close: Action<S> = Rc::new(move |s, _| {
+                if let Some(cb) = &on_open {
+                    cb(s, false);
+                }
+            });
+            wrap = wrap.child(dropdown_menu(
+                cx,
+                &format!("{key_str}:menu"),
+                &format!("{key_str}:group"),
+                self.items,
+                close,
+            ));
         }
         wrap
     }

@@ -4,16 +4,17 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Key, KeyEvent, MenuItem, Popup, Reorder, Role, ScrollState,
-    col, el, icon, menu, row, text,
+    Act, Align, Builtin, Color, Cx, El, Key, KeyEvent, Popup, Reorder, Role, ScrollState, col, el,
+    icon, row, text,
 };
 
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
-use crate::look::{
-    Handler, held, hover, popover_enter, popover_exit, quick, reveal_slip, slip_spring,
-};
+use crate::context_menu::{MenuOption, dropdown_menu};
+use crate::divider::Divider;
+use crate::look::{Action, Handler, held, hover, quick, reveal_slip, slip_spring};
 use crate::segment_track::{Segment, SegmentTrack};
+use crate::status_indicator::{StatusIndicator, StatusSize};
 
 /// Visual style of a [`Tabs`] strip.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -341,7 +342,7 @@ impl<S: 'static> Tabs<S> {
                 let on = i == selected;
                 let mut seg = Segment::new(tab.label.clone()).disabled(tab.disabled);
                 if tab.pinned {
-                    seg = seg.lead(pin_mark(t, on));
+                    seg = seg.lead(pin_mark(cx, on));
                 }
                 if let Some(glyph) = tab.icon {
                     seg = seg.icon(glyph);
@@ -352,8 +353,7 @@ impl<S: 'static> Tabs<S> {
                             .size(ButtonSize::XSmall)
                             .tone(Tone::Neutral)
                             .on_press(move |s, a| close(s, a, i))
-                            .build(cx)
-                            .size(20.0, 20.0),
+                            .build(cx),
                     );
                 }
                 track = track.segment(seg);
@@ -386,14 +386,7 @@ impl<S: 'static> Tabs<S> {
                     .pressed_fill(if on { Color::TRANSPARENT } else { held(t) })
                     .animate(quick(t));
                 if tab.pinned {
-                    head = head.child(
-                        el().w(5.0)
-                            .h(5.0)
-                            .shrink(0.0)
-                            .radius(2.5)
-                            .fill(if on { c.accent } else { c.text_faint })
-                            .margin_start(t.spacing.s2),
-                    );
+                    head = head.child(pin_mark(cx, on).margin_start(t.spacing.s2));
                 }
                 if let Some(glyph) = tab.icon {
                     head = head.child(
@@ -426,25 +419,14 @@ impl<S: 'static> Tabs<S> {
                         })
                         .color(ink),
                 );
-                if can_close && let Some((label, close)) = &self.on_close {
-                    let close = Rc::clone(close);
+                if let Some((label, close)) = close_label(tab) {
                     head = head.child(
-                        row()
-                            .key(format!("{name}:close"))
-                            .role(Role::Button)
-                            .pressed_scale(crate::look::PRESS_SCALE)
-                            .label(label(&tab.label))
-                            .size(18.0, 18.0)
-                            .shrink(0.0)
-                            .margin_end(t.spacing.s1 + 2.0)
-                            .radius(t.radii.small)
-                            .hover_fill(hover(t))
-                            .pressed_fill(held(t))
-                            .animate(quick(t))
-                            .cursor(weft::Cursor::Pointer)
-                            .center()
-                            .child(icon(Builtin::Close).size(11.0).color(ink).el())
-                            .on_press_with(move |s, a| close(s, a, i)),
+                        IconButton::new(format!("{name}:close"), label, Builtin::Close)
+                            .size(ButtonSize::XSmall)
+                            .tone(Tone::Neutral)
+                            .on_press(move |s, a| close(s, a, i))
+                            .build(cx)
+                            .margin_end(t.spacing.s1),
                     );
                 }
                 let item = col()
@@ -526,7 +508,10 @@ impl<S: 'static> Tabs<S> {
             return if is_pill {
                 strip
             } else {
-                col().gap(0.0).child(strip).child(el().h(1.0).fill(c.line))
+                col()
+                    .gap(0.0)
+                    .child(strip)
+                    .child(Divider::horizontal().build(cx))
             };
         };
         // The strip scrolls sideways, and tells the model when its tabs are wider than it.
@@ -546,14 +531,12 @@ impl<S: 'static> Tabs<S> {
                 Builtin::ChevronDown,
             )
             .variant(ButtonVariant::Ghost)
-            .size(ButtonSize::Small)
+            .size(ButtonSize::Compact)
             .on_press(move |s, _| {
                 let m = get(s);
                 m.open = !m.open;
             })
             .build(cx)
-            .size(28.0, 26.0)
-            .pad_edges(weft::Edges::all(0.0))
             .has_popup(Popup::Menu)
             .expanded(self.model.open);
             if self.model.open {
@@ -562,13 +545,13 @@ impl<S: 'static> Tabs<S> {
                     .iter()
                     .enumerate()
                     .map(|(i, tab)| {
-                        let mut item = MenuItem::new(tab.label.clone())
+                        let mut item = MenuOption::new(tab.label.clone())
                             .checked(i == selected)
                             .disabled(tab.disabled);
                         if let Some(h) = &self.on_select {
                             let h = Rc::clone(h);
                             let to = names[i].clone();
-                            item = item.on_press_with(move |s, a| {
+                            item = item.on_press(move |s, a| {
                                 h(s, a, i);
                                 a.scroll_into_view(to.clone());
                             });
@@ -576,11 +559,8 @@ impl<S: 'static> Tabs<S> {
                         item
                     })
                     .collect();
-                button = button.child(
-                    menu(cx, list, more, items, move |s| get(s).open = false)
-                        .enter(popover_enter(t))
-                        .exit(popover_exit(t)),
-                );
+                let close: Action<S> = Rc::new(move |s, _| get(s).open = false);
+                button = button.child(dropdown_menu(cx, &list, &more, items, close));
             }
             bar = bar.child(
                 col()
@@ -597,18 +577,22 @@ impl<S: 'static> Tabs<S> {
         if is_pill {
             bar
         } else {
-            col().gap(0.0).child(bar).child(el().h(1.0).fill(c.line))
+            col()
+                .gap(0.0)
+                .child(bar)
+                .child(Divider::horizontal().build(cx))
         }
     }
 }
 
-/// The mark of a pinned tab: a small dot in the accent while the tab is open.
-fn pin_mark<S>(t: &weft::Theme, on: bool) -> El<S> {
-    el().w(5.0).h(5.0).shrink(0.0).radius(2.5).fill(if on {
-        t.colors.accent
-    } else {
-        t.colors.text_faint
-    })
+/// The mark of a pinned tab: a small dot in the accent while the tab is open. The tab says it is
+/// pinned, so tools do not hear the dot.
+fn pin_mark<S>(cx: &Cx, on: bool) -> El<S> {
+    StatusIndicator::tone(if on { Tone::Accent } else { Tone::Neutral })
+        .dot_only()
+        .size(StatusSize::Small)
+        .build(cx)
+        .a11y_hidden(true)
 }
 
 #[cfg(test)]

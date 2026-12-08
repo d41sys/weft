@@ -4,8 +4,8 @@
 
 use weft::{Builtin, Cx, El, MenuItem, col, menu, move_item, row, text, wrap_row};
 use weft_kit::{
-    Button, ButtonSize, ButtonVariant, IconButton, Page, Popover, Select, SplitButton, TabItem,
-    Tabs, Tag, Tone,
+    Button, ButtonSize, ButtonVariant, IconButton, MenuOption, Page, Popover, Select, SplitButton,
+    TabItem, Tabs, Tag, Tone,
 };
 
 use super::{readout, specimen};
@@ -267,21 +267,21 @@ pub fn actions(s: &Kit, cx: &Cx) -> El<Kit> {
             .on_open(|s: &mut Kit, open| s.split_open = open)
             .on_press(|s: &mut Kit, _| s.acted = format!("Ran {}", s.split_mode))
             .items(vec![
-                MenuItem::new("Merge PR")
+                MenuOption::new("Merge PR")
                     .checked(s.split_mode == "Merge PR")
-                    .on_press(|s: &mut Kit| {
+                    .on_press(|s: &mut Kit, _| {
                         s.split_mode = "Merge PR";
                         s.acted = "Mode: Merge PR".into();
                     }),
-                MenuItem::new("Squash & merge")
+                MenuOption::new("Squash & merge")
                     .checked(s.split_mode == "Squash & merge")
-                    .on_press(|s: &mut Kit| {
+                    .on_press(|s: &mut Kit, _| {
                         s.split_mode = "Squash & merge";
                         s.acted = "Mode: Squash & merge".into();
                     }),
-                MenuItem::new("Rebase & merge")
+                MenuOption::new("Rebase & merge")
                     .checked(s.split_mode == "Rebase & merge")
-                    .on_press(|s: &mut Kit| {
+                    .on_press(|s: &mut Kit, _| {
                         s.split_mode = "Rebase & merge";
                         s.acted = "Mode: Rebase & merge".into();
                     }),

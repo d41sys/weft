@@ -1,5 +1,5 @@
 # The Display & Disclosure page: ProgressCircle, Loader, Skeleton, RollingText, Divider,
-# Keybind, Tooltip, Collapsible, Accordion, List, ScrollBar, and WindowTitlebar.
+# Kbd, Tooltip, Collapsible, Accordion, List, ScrollBar, and WindowTitlebar.
 size 1160 1020
 press nav-display
 settle

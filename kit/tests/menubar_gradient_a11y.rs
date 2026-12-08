@@ -6,11 +6,11 @@ mod common;
 
 use accesskit::{Action, ActionData, ActionRequest, NodeId, TreeId};
 use common::{focused, has, key, node, rect};
-use weft::{Color, Cx, El, KeyEvent, MenuItem, Rect, Runtime, col};
+use weft::{Color, Cx, El, KeyEvent, Rect, Runtime, col};
 use weft_gfx::Cmd;
 use weft_kit::{
-    CodeEditor, GradientEditor, GradientStop, HotkeyBinding, HotkeyGroup, HotkeySheet, Menubar,
-    MenubarMenu, MenubarModel,
+    CodeEditor, GradientEditor, GradientStop, HotkeyBinding, HotkeyGroup, HotkeySheet, MenuOption,
+    Menubar, MenubarMenu, MenubarModel,
 };
 
 struct Ui {
@@ -44,20 +44,20 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
         MenubarMenu::new(
             "File",
             vec![
-                MenuItem::new("New").on_press(|s: &mut Ui| s.invoked.push("new")),
-                MenuItem::new("Open").on_press(|s: &mut Ui| s.invoked.push("open")),
+                MenuOption::new("New").on_press(|s: &mut Ui, _| s.invoked.push("new")),
+                MenuOption::new("Open").on_press(|s: &mut Ui, _| s.invoked.push("open")),
             ],
         ),
         MenubarMenu::new(
             "Edit",
             vec![
-                MenuItem::new("Undo").on_press(|s: &mut Ui| s.invoked.push("undo")),
-                MenuItem::new("Redo").on_press(|s: &mut Ui| s.invoked.push("redo")),
+                MenuOption::new("Undo").on_press(|s: &mut Ui, _| s.invoked.push("undo")),
+                MenuOption::new("Redo").on_press(|s: &mut Ui, _| s.invoked.push("redo")),
             ],
         ),
         MenubarMenu::new(
             "View",
-            vec![MenuItem::new("Zoom In").on_press(|s: &mut Ui| s.invoked.push("zoom"))],
+            vec![MenuOption::new("Zoom In").on_press(|s: &mut Ui, _| s.invoked.push("zoom"))],
         ),
     ];
 
