@@ -15,7 +15,7 @@ use weft_kit::{
     DashboardBlock, DashboardKpi, DonutSlice, EqBand, Equalizer, LineSeries, ModelSelector,
     NavigationRail, NotifFilter, NotificationCenter, NotificationItem, OnboardingBlock,
     OnboardingRole, PinPad, PricingTable, PricingTier, QueryBuilder, QueryCombinator, QueryRule,
-    RailItem, ReactionBar, ReactionItem, RichFormat, RichTextToolbar, SettingsPageBlock,
+    RailItem, ReactionBar, ReactionItem, RichAction, RichTextToolbar, SettingsPageBlock,
     SettingsTab, SpeedDial, SpeedDialAction, TocHeading, Tone, UsageMeter, UsageQuota, Wizard,
     WizardStep, WorkspaceOption, WorkspaceSwitcher,
 };
@@ -419,7 +419,11 @@ fn enterprise_controls_show_visible_focus_indicators() {
                 .build(cx),
             )
             .child(CurrencyInput::new("cur", "Amount", Currency::Usd, "100.00").build(cx))
-            .child(RichTextToolbar::new("rtb", RichFormat::default()).build(cx))
+            .child(
+                RichTextToolbar::new("rtb", "Formatting")
+                    .item(RichAction::Bold, "Bold")
+                    .build(cx),
+            )
             .child(Equalizer::new("eq", [EqBand::new("60Hz", 0.0)]).build(cx))
             .child(PinPad::new("pin", 4, "12").build(cx))
     }

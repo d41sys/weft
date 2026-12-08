@@ -29,7 +29,7 @@ use weft_kit::{
     MenubarModel,
     MultiSelectModel, NotifFilter, NotificationItem, NumberModel, PeerCursorData, PlanLine,
     PlanMark, PopoverFormState, QueryCombinator, QueryRule, RangeSliderModel, ReactionItem,
-    RichFormat, SectionKind, SettingsTab, ShaderPreset, ShortcutChord, ShortcutRecorderModel,
+    RichTextModel, SectionKind, SettingsTab, ShaderPreset, ShortcutChord, ShortcutRecorderModel,
     SidebarModel, SignatureModel, SliderModel, SplitModel, StackAlert, StackFrame, Swatch,
     SwatchPicker, TabsModel, TeamRole, TerminalLine, TerminalModel, TestCaseEntry, TestCaseStatus,
     TimeValue, Toast, Toasts, TokenGroup, TokenVariable, Tone, ToolStatus, TooltipModel,
@@ -324,7 +324,7 @@ impl Page {
                 "Multi-series GPU RadarChart, conversion FunnelChart, financial OHLC CandlestickChart, StackedBarChart, and monthly CalendarSchedule."
             }
             Page::Enterprise => {
-                "Visual QueryBuilder, CronBuilder, multi-step Wizard, CurrencyInput, WYSIWYG RichTextToolbar, 5-band Equalizer, and tactile PinPad."
+                "Visual QueryBuilder, CronBuilder, multi-step Wizard, CurrencyInput, a Markdown RichTextEditor, 5-band Equalizer, and tactile PinPad."
             }
             Page::AppPatterns => {
                 "NotificationCenter inbox, CommentThread with ReactionBar, SaaS PricingTable, NavigationRail, AnchorToc, CountdownFx, and expandable SpeedDial."
@@ -660,7 +660,7 @@ pub(crate) struct Kit {
     pub ent_wiz_step: usize,
     pub ent_currency: Currency,
     pub ent_amount: String,
-    pub ent_rich: RichFormat,
+    pub ent_rich: RichTextModel,
     pub ent_eq: [f32; 5],
     pub ent_pin: String,
     pub ent_note: String,
@@ -1141,15 +1141,9 @@ impl Kit {
             ent_wiz_step: 1,
             ent_currency: Currency::Usd,
             ent_amount: "2490.00".into(),
-            ent_rich: RichFormat {
-                bold: true,
-                italic: false,
-                underline: false,
-                code: false,
-                heading: 1,
-                quote: false,
-                list: false,
-            },
+            ent_rich: RichTextModel::new(
+                "## Release notes\n\nThe **kit** now has a _Markdown_ editor with a live preview.\n\n- Select words and press Cmd+B\n- Toggle a > quote or a list\n",
+            ),
             ent_eq: [3.0, 1.0, -2.0, 4.0, 2.0],
             ent_pin: "42".into(),
             ent_note: String::new(),
@@ -2179,9 +2173,11 @@ fn main() -> Result<(), String> {
     args.launch_with("weft kit", (1100.0, 900.0), Kit::new(), view, setup)
 }
 
-/// Cmd+F opens the find field of the chat, and what the search finds is told to the page.
+/// Cmd+F opens the find field of the chat, and what the search finds is told to the page;
+/// Cmd+B, Cmd+I and Cmd+K format the enterprise page's Markdown editor.
 fn setup(rt: &mut weft::Runtime<Kit>) {
-    rt.set_shortcuts(weft::Shortcuts::new().bind("mod+f", "find", pages::open_find));
+    let keys = weft::Shortcuts::new().bind("mod+f", "find", pages::open_find);
+    rt.set_shortcuts(pages::editor_shortcuts(keys));
     rt.on_find(|s: &mut Kit, st| s.find_status = Some(st.clone()));
     rt.on_recording(|s: &mut Kit, _, ev| {
         s.mic_note = match ev {

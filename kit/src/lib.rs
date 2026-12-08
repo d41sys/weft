@@ -138,6 +138,7 @@ mod prompt_grid;
 mod radio_cards;
 mod range_slider;
 mod result_view;
+mod rich_text_editor;
 mod save_bar;
 mod scroll_bar;
 mod scroll_progress;
@@ -285,8 +286,7 @@ pub use effects::{
 };
 pub use enterprise::{
     CronBuilder, Currency, CurrencyInput, EqBand, Equalizer, PinPad, QueryBuilder, QueryCombinator,
-    QueryRule, RichFormat, RichTextToolbar, Wizard, WizardStep, describe_cron, format_currency,
-    format_query,
+    QueryRule, Wizard, WizardStep, describe_cron, format_currency, format_query,
 };
 pub use field::Field;
 pub use file_kind::FileKind;
@@ -349,6 +349,10 @@ pub use prompt_grid::{PromptCard, PromptGrid};
 pub use radio_cards::{RadioCard, RadioCards};
 pub use range_slider::{RangeHandle, RangeSlider, RangeSliderEvent, RangeSliderModel};
 pub use result_view::{ResultKind, ResultView};
+pub use rich_text_editor::{
+    RichAction, RichFormat, RichLayout, RichTextEditor, RichTextModel, RichTextToolbar,
+    apply_rich_action, rich_format,
+};
 pub use save_bar::ContextualSaveBar;
 pub use scroll_bar::ScrollBar;
 pub use scroll_progress::{ScrollProgress, ScrollProgressEdge, scroll_progress_ratio};
@@ -662,8 +666,8 @@ pub mod modules {
     };
     pub use crate::enterprise::{
         CronBuilder, Currency, CurrencyInput, EqBand, Equalizer, PinPad, QueryBuilder,
-        QueryCombinator, QueryRule, RichFormat, RichTextToolbar, Wizard, WizardStep, describe_cron,
-        format_currency, format_query,
+        QueryCombinator, QueryRule, Wizard, WizardStep, describe_cron, format_currency,
+        format_query,
     };
     pub use crate::hotkey_sheet::{HotkeyBinding, HotkeyGroup, HotkeySheet, filter_hotkeys};
     pub use crate::image_zoom::ImageZoom;
@@ -682,6 +686,10 @@ pub mod modules {
     pub use crate::og_card::{OgCard, OgData, OgDirection, OgPart, OgSize, og_host};
     pub use crate::page::Page;
     pub use crate::prompt_grid::{PromptCard, PromptGrid};
+    pub use crate::rich_text_editor::{
+        RichAction, RichFormat, RichLayout, RichTextEditor, RichTextModel, RichTextToolbar,
+        apply_rich_action, rich_format,
+    };
     pub use crate::settings::{SettingsCard, SettingsRow, Swatch, SwatchPicker};
     pub use crate::social::{
         Brand, ShareButton, ShareTarget, ShareVia, SocialLink, SocialLinks, encode_uri_component,
