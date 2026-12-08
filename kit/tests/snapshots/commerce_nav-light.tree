@@ -240,8 +240,8 @@ generic @0,0,1100,900
         generic @249,715,382,32
          generic @249,731,270.51,0
          button #cn-quiz-next @527.51,715,103.49,32 lb="Next step" tab
-          image @539.51,724,14,14 deco
-          text @559.51,723,59.49,16 t="Next step"
+          text @539.51,723,59.49,16 t="Next step"
+          image @605,724,14,14 deco
     generic @664,421,416,343
      generic @664,421,416,287
       generic @664,421,416,33

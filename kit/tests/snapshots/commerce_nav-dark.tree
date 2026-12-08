@@ -234,8 +234,8 @@ generic @0,0,1100,900
           text @261,724,30.51,16 t="Back"
          generic @311.51,732,230.92,0
          button #cn-quiz-next @550.43,716,80.57,32 lb="Finish" tab
-          image @562.43,725,14,14 deco
-          text @582.43,724,36.57,16 t="Finish"
+          text @562.43,724,36.57,16 t="Finish"
+          image @605,725,14,14 deco
     generic @664,421,416,344
      generic @664,421,416,287
       generic @664,421,416,33
