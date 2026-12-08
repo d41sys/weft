@@ -1,0 +1,220 @@
+# Data, charts: bars, lines, pies, radars, funnels, candles, stacks, diverging bars, treemaps,
+# heatmaps, contribution calendars, Gantt charts and the month schedule.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/forms_data-data-charts.weft
+
+size 1100 900
+a11y on
+
+press nav:group:data
+settle
+
+# BarChart: a bar selects; the states replace the plot and give it back; the code opens.
+press nav:/data/bar-chart
+settle
+expect page-bar-chart w > 600
+press bar-chart-demo:col2
+settle
+expect bar-chart-note text = "Selected bar 2"
+press bar-chart-state:2
+settle
+expect bar-chart-framed:status w > 100
+expect-missing bar-chart-framed:b0
+press bar-chart-state:3
+settle
+expect bar-chart-framed:status w > 100
+press bar-chart-state:0
+settle
+expect bar-chart-framed:b0 w > 10
+press bar-chart-basic:code:header
+settle
+expect bar-chart-basic:code:block w > 300
+press bar-chart-basic:code:header
+settle
+expect-missing bar-chart-basic:code:block
+snapshot forms_data-bar-chart-light
+dark on
+settle
+snapshot forms_data-bar-chart-dark
+dark off
+settle
+
+# LineChart: the curve changes, a legend entry hides its series, a point selects.
+press nav:/data/line-chart
+settle
+expect page-line-chart w > 600
+press line-chart-curve:2
+settle
+expect line-chart-note text = "Curve: Stepped"
+press line-chart-curve:1
+settle
+expect line-chart-note text = "Curve: Smooth"
+press line-chart-demo:legend:1
+settle
+expect line-chart-note text = "Toggled series 1"
+press line-chart-demo:legend:1
+settle
+press line-chart-demo:hit:3
+settle
+expect line-chart-note text = "Selected point 3"
+snapshot forms_data-line-chart-light
+dark on
+settle
+snapshot forms_data-line-chart-dark
+dark off
+settle
+
+press nav:/data/line-bar-chart
+settle
+expect page-line-bar-chart w > 600
+press line-bar-chart-demo:col4
+settle
+expect line-bar-chart-note text = "Selected month 4"
+snapshot forms_data-line-bar-chart-light
+dark on
+settle
+snapshot forms_data-line-bar-chart-dark
+dark off
+settle
+
+press nav:/data/pie-chart
+settle
+expect page-pie-chart w > 600
+hover pie-chart-donut:legend:2
+settle
+expect pie-chart-note text = "Hovering slice 2"
+snapshot forms_data-pie-chart-light
+dark on
+settle
+snapshot forms_data-pie-chart-dark
+dark off
+settle
+
+press nav:/data/radar-chart
+settle
+expect page-radar-chart w > 600
+hover radar-chart-demo:ax3
+settle
+expect radar-chart-note text = "Axis 3"
+snapshot forms_data-radar-chart-light
+dark on
+settle
+snapshot forms_data-radar-chart-dark
+dark off
+settle
+
+press nav:/data/funnel-chart
+settle
+expect page-funnel-chart w > 600
+expect funnel-chart-demo w > 300
+snapshot forms_data-funnel-chart-light
+dark on
+settle
+snapshot forms_data-funnel-chart-dark
+dark off
+settle
+
+press nav:/data/candlestick-chart
+settle
+expect page-candlestick-chart w > 600
+hover candlestick-chart-demo:c4
+settle
+expect candlestick-chart-note text = "Candle 4"
+snapshot forms_data-candlestick-chart-light
+dark on
+settle
+snapshot forms_data-candlestick-chart-dark
+dark off
+settle
+
+press nav:/data/stacked-bar-chart
+settle
+expect page-stacked-bar-chart w > 600
+hover stacked-bar-chart-demo:sb1
+settle
+expect stacked-bar-chart-note text = "Hovering column 1"
+press stacked-bar-chart-pick:sb3
+settle
+expect stacked-bar-chart-note text = "Selected column 3"
+snapshot forms_data-stacked-bar-chart-light
+dark on
+settle
+snapshot forms_data-stacked-bar-chart-dark
+dark off
+settle
+
+press nav:/data/diverging-bars
+settle
+expect page-diverging-bars w > 600
+press diverging-bars-demo:row-blur
+settle
+expect diverging-bars-note text = "Selected row blur"
+snapshot forms_data-diverging-bars-light
+dark on
+settle
+snapshot forms_data-diverging-bars-dark
+dark off
+settle
+
+press nav:/data/treemap
+settle
+expect page-treemap w > 600
+press treemap-demo:tile-shaders
+settle
+expect treemap-note text = "Selected tile shaders"
+snapshot forms_data-treemap-light
+dark on
+settle
+snapshot forms_data-treemap-dark
+dark off
+settle
+
+press nav:/data/heatmap
+settle
+expect page-heatmap w > 600
+press heatmap-demo:cell:2:5
+settle
+expect heatmap-note text = "Selected row 2, column 5"
+snapshot forms_data-heatmap-light
+dark on
+settle
+snapshot forms_data-heatmap-dark
+dark off
+settle
+
+press nav:/data/contribution-calendar
+settle
+expect page-contribution-calendar w > 600
+expect contribution-calendar-demo w > 100
+snapshot forms_data-contribution-calendar-light
+dark on
+settle
+snapshot forms_data-contribution-calendar-dark
+dark off
+settle
+
+press nav:/data/gantt-chart
+settle
+expect page-gantt-chart w > 600
+press gantt-chart-demo:task:kit
+settle
+expect gantt-chart-note text = "Selected task kit"
+snapshot forms_data-gantt-chart-light
+dark on
+settle
+snapshot forms_data-gantt-chart-dark
+dark off
+settle
+
+press nav:/data/calendar-schedule
+settle
+expect page-calendar-schedule w > 600
+press calendar-schedule-demo:d12
+settle
+expect calendar-schedule-note text = "Selected Dec 12"
+snapshot forms_data-calendar-schedule-light
+dark on
+settle
+snapshot forms_data-calendar-schedule-dark
+dark off
+settle
