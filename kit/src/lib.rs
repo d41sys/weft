@@ -172,6 +172,7 @@ mod telemetry_deck;
 mod templates;
 mod terminal;
 mod text_input;
+mod tile_map;
 mod time_field;
 mod timeline;
 mod titlebar;
@@ -408,6 +409,10 @@ pub use templates::{
 };
 pub use terminal::{Terminal, TerminalLine, TerminalModel};
 pub use text_input::{TextInput, Textarea};
+pub use tile_map::{
+    BundledTiles, Cluster, MapView, TILE_SIZE, TileId, TileMap, cluster, lonlat_to_px,
+    parse_tile_name, px_to_lonlat, visible_tiles,
+};
 pub use time_field::{DateTimeField, DateTimeValue, HourCycle, TimeField, TimeValue};
 pub use timeline::{Timeline, TimelineItem};
 pub use titlebar::WindowTitlebar;
@@ -672,6 +677,10 @@ pub mod modules {
     };
     pub use crate::suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
     pub use crate::terminal::{Terminal, TerminalLine, TerminalModel};
+    pub use crate::tile_map::{
+        BundledTiles, Cluster, MapView, TILE_SIZE, TileId, TileMap, cluster, lonlat_to_px,
+        parse_tile_name, px_to_lonlat, visible_tiles,
+    };
     pub use crate::tokens_suite::{
         DesignSystemGallery, LedgerEntry, LedgerStatus, McpCatalogCard, McpToolSpec, SystemProfile,
         TokenGroup, TokenParityTable, TokenVariable, TransactionLedger, ledger_net_total,

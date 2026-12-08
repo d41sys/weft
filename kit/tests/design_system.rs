@@ -1792,6 +1792,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "studio_collab",
                 "suggest",
                 "terminal",
+                "tile_map",
                 "tokens_suite",
                 "waveform",
                 "zoom_pan",
