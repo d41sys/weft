@@ -3,6 +3,7 @@
 //! are edited by the agent of these groups.
 
 mod basics;
+mod layout;
 
 use weft::{Cx, El, Runtime, Shortcuts};
 use weft_kit::{TokenGroup, TokenVariable};
@@ -21,6 +22,8 @@ pub struct State {
     pub tokens: Vec<TokenVariable>,
     pub token_filter: Option<TokenGroup>,
     pub token_note: String,
+    /// Layout and Surfaces: the demo models of their pages.
+    pub layout: layout::State,
 }
 
 impl Default for State {
@@ -50,6 +53,7 @@ impl Default for State {
             ],
             token_filter: None,
             token_note: String::new(),
+            layout: layout::State::default(),
         }
     }
 }
@@ -66,6 +70,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "icons" => basics::icons(s, cx),
         "breakpoints" => basics::breakpoints(s, cx),
         "tokens" => basics::tokens(s, cx),
+        id if layout::IDS.contains(&id) => return layout::page(id, s, cx),
         _ => return None,
     })
 }
