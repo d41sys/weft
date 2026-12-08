@@ -26,7 +26,8 @@
 //! namespace:
 //!
 //! 1. [`foundations`] — theme hover/surface helpers, tones, choices, selection, and headless state
-//! 2. [`primitives`] — buttons, badges, cards, overlays, dialogs, popovers, tabs, chrome, and effects
+//! 2. [`primitives`] — buttons, badges, cards, overlays, dialogs, popovers, tabs, and chrome; and
+//!    [`effects`] — Once UI's `*Fx` set: text, content and ambient effects drawn by weft
 //! 3. [`controls`] & [`dataviz`] — form inputs, pickers, sliders, charts, tables, trees, and diffs
 //! 4. [`modules`] — AI/agent workflows, chat, code editor, inspector, studio, media, and enterprise
 //! 5. [`blocks`] — composed landing heroes, CTA sections, dashboards, settings, and page templates
@@ -44,7 +45,6 @@ mod agent_ui;
 mod ai_ops;
 mod alignment_matrix;
 mod angle_slider;
-mod animated_text;
 mod app_patterns;
 mod badge;
 mod breadcrumb;
@@ -79,6 +79,7 @@ mod diff_view;
 mod dock;
 mod donut_chart;
 mod dropzone;
+pub mod effects;
 mod enterprise;
 mod field;
 mod file_kind;
@@ -193,11 +194,10 @@ pub use ai_ops::{
 };
 pub use alignment_matrix::{AlignPos, AlignmentMatrix};
 pub use angle_slider::AngleSlider;
-pub use animated_text::{AnimatedText, TextEffect, scramble_text, typewriter_slice};
 pub use app_patterns::{
-    AnchorToc, BillingCycle, CommentEntry, CommentThread, Countdown, NavigationRail, NotifFilter,
+    AnchorToc, BillingCycle, CommentEntry, CommentThread, NavigationRail, NotifFilter,
     NotificationCenter, NotificationItem, PricingTable, PricingTier, RailItem, ReactionBar,
-    ReactionItem, SpeedDial, SpeedDialAction, TocHeading, split_countdown,
+    ReactionItem, SpeedDial, SpeedDialAction, TocHeading,
 };
 pub use badge::{Avatar, Badge, WorkflowState};
 pub use breadcrumb::{Breadcrumb, Crumb};
@@ -258,6 +258,15 @@ pub use diff_view::{Diff, DiffLabels};
 pub use dock::{Dock, DockItem};
 pub use donut_chart::{DonutChart, DonutSlice, slice_spans};
 pub use dropzone::{FileDropzone, UploadFile};
+pub use effects::{
+    BlobFx, CelebrationFx, CelebrationKind, CountEffect, CountFx, CountdownFx, CountdownLabels,
+    CountdownModel, Effect, EffectKind, FlipFx, FlipModel, FxClock, FxPointer, GlitchFx,
+    GradientFx, HoloFx, LETTER_CHARSET, LetterFx, LetterSpeed, LetterTrigger, MatrixFx,
+    MatrixTrigger, ParticleFx, RevealFrom, RevealFx, RevealStyle, ShineFx, TiltFx, TypeFx,
+    TypeMode, WeatherFx, WeatherKind, celebration_duration, count_value, glitch_burst, holo_angle,
+    letter_scramble, lightning_flash, mark_points, matrix_delay, matrix_light, particle_push,
+    reveal_stagger, shine_light, split_countdown, tilt_pose,
+};
 pub use enterprise::{
     CronBuilder, Currency, CurrencyInput, EqBand, Equalizer, PinPad, QueryBuilder, QueryCombinator,
     QueryRule, RichFormat, RichTextToolbar, Wizard, WizardStep, describe_cron, format_currency,
@@ -420,7 +429,6 @@ pub mod foundations {
 /// Layer 2 — Core UI primitives, overlays, navigation chrome, feedback, and visual effects.
 pub mod primitives {
     pub use crate::action_bar::{ActionBar, ActionBarItem};
-    pub use crate::animated_text::{AnimatedText, TextEffect, scramble_text, typewriter_slice};
     pub use crate::badge::{Avatar, Badge, WorkflowState};
     pub use crate::breadcrumb::{Breadcrumb, Crumb};
     pub use crate::button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
@@ -594,9 +602,9 @@ pub mod modules {
         test_pass_rate,
     };
     pub use crate::app_patterns::{
-        AnchorToc, BillingCycle, CommentEntry, CommentThread, Countdown, NavigationRail,
-        NotifFilter, NotificationCenter, NotificationItem, PricingTable, PricingTier, RailItem,
-        ReactionBar, ReactionItem, SpeedDial, SpeedDialAction, TocHeading, split_countdown,
+        AnchorToc, BillingCycle, CommentEntry, CommentThread, NavigationRail, NotifFilter,
+        NotificationCenter, NotificationItem, PricingTable, PricingTier, RailItem, ReactionBar,
+        ReactionItem, SpeedDial, SpeedDialAction, TocHeading,
     };
     pub use crate::chat_ui::{
         ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, FormErrorItem,

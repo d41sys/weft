@@ -60,14 +60,14 @@ snapshot motion_kit-dark
 dark off
 settle
 
-# Scroll to AnimatedText & ScrollProgress showcases
+# Scroll to the text effects & ScrollProgress showcases
 scroll-to-end mk-scroll
 settle
 snapshot motion_kit-text-scroll-light
 
-press mk-at-p100
-settle
-expect mk-note text = "AnimatedText progress: 100%"
+press mk-at-replay
+tick 3000
+expect mk-note text = "Replayed text effects #1"
 
 press mk-sp-100
 settle
