@@ -50,6 +50,7 @@ mod alignment_matrix;
 mod angle_slider;
 mod app_patterns;
 mod avatar;
+mod board;
 mod breadcrumb;
 mod button;
 mod card;
@@ -211,6 +212,10 @@ pub use app_patterns::{
     ReactionItem, SpeedDial, SpeedDialAction, TocHeading,
 };
 pub use avatar::Avatar;
+pub use board::{
+    Board, BoardItem, BoardModel, BoardTool, CanvasBox, ResizeHandle, SnapAxis, SnapGuide,
+    SnapGuides, TransformHandles, bounds_of, grid_step, items_in_rect, resize_box, snap_canvas_box,
+};
 pub use breadcrumb::{Breadcrumb, Crumb};
 pub use button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
 pub use card::{Card, CardStyle};
@@ -377,10 +382,9 @@ pub use status_bar::{StatusBar, StatusBarItem};
 pub use status_indicator::{StatusIndicator, StatusSize, StatusState};
 pub use strength::{PasswordStrength, Spoiler, StrengthScore};
 pub use studio_collab::{
-    CanvasBox, MediaAsset, MediaKind, MediaLibrary, MediaViewMode, OgCard, OgData, PeerCursor,
-    PeerCursorData, PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock,
-    ScrubberTrack, SnapAxis, SnapGuide, SnapGuides, TransformHandles, filter_media_assets,
-    fmt_timecode, snap_canvas_box,
+    MediaAsset, MediaKind, MediaLibrary, MediaViewMode, OgCard, OgData, PeerCursor, PeerCursorData,
+    PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock, ScrubberTrack,
+    filter_media_assets, fmt_timecode,
 };
 pub use suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
 pub use surface::{Banner, BannerVariant, EmptyState};
@@ -629,6 +633,11 @@ pub mod modules {
         NotificationCenter, NotificationItem, PricingTable, PricingTier, RailItem, ReactionBar,
         ReactionItem, SpeedDial, SpeedDialAction, TocHeading,
     };
+    pub use crate::board::{
+        Board, BoardItem, BoardModel, BoardTool, CanvasBox, ResizeHandle, SnapAxis, SnapGuide,
+        SnapGuides, TransformHandles, bounds_of, grid_step, items_in_rect, resize_box,
+        snap_canvas_box,
+    };
     pub use crate::chat_ui::{
         ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, FormErrorItem,
         FormErrorSummary, MessageRole, TypingIndicator, VoiceState, VoiceVariant, VoiceVisualizer,
@@ -670,10 +679,9 @@ pub mod modules {
     pub use crate::prompt_grid::{PromptCard, PromptGrid};
     pub use crate::settings::{SettingsCard, SettingsRow, Swatch, SwatchPicker};
     pub use crate::studio_collab::{
-        CanvasBox, MediaAsset, MediaKind, MediaLibrary, MediaViewMode, OgCard, OgData, PeerCursor,
+        MediaAsset, MediaKind, MediaLibrary, MediaViewMode, OgCard, OgData, PeerCursor,
         PeerCursorData, PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock,
-        ScrubberTrack, SnapAxis, SnapGuide, SnapGuides, TransformHandles, filter_media_assets,
-        fmt_timecode, snap_canvas_box,
+        ScrubberTrack, filter_media_assets, fmt_timecode,
     };
     pub use crate::suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
     pub use crate::terminal::{Terminal, TerminalLine, TerminalModel};
