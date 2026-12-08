@@ -201,7 +201,7 @@ generic @0,0,1100,900
     generic #page-radio-cards @280,68,800,740
      generic @280,68,800,92
       heading @280,68,800,34 t="RadioCards"
-      text @280,110,800,22 t="A bordered card-surface radio group with roving arrow keyboard navigation, spring pop-in selection indicator."
+      text @280,110,800,22 t="A radio group of cards."
       generic @280,140,800,20
        generic @280,140,92.59,20
         text @289,143.5,74.59,13 t="Form controls"
@@ -237,9 +237,8 @@ generic @0,0,1100,900
         text #radio-cards-readout @301,344,758,18 t="Chosen: Team"
       generic #radio-cards-basic:code @301,374,758,36
        button #radio-cards-basic:code:header @301,374,758,36 lb="Code" tab
-        image #radio-cards-basic:code:chevron @313,385,14,14 deco
-        generic @335,384,712,16
-         text @335,384,712,16 t="Code"
+        image #radio-cards-basic:code:header:chevron @313,385,14,14 deco
+        text @335,384,712,16 t="Code"
        generic #radio-cards-basic:code:wrap @301,410,758,0
      generic #radio-cards-stacked @280,455,800,353
       generic @301,476,758,22
@@ -269,7 +268,6 @@ generic @0,0,1100,900
          text @316,708,728,16 t="SSO, audit logs and a contract." dis
       generic #radio-cards-stacked:code @301,751,758,36
        button #radio-cards-stacked:code:header @301,751,758,36 lb="Code" tab
-        image #radio-cards-stacked:code:chevron @313,762,14,14 deco
-        generic @335,761,712,16
-         text @335,761,712,16 t="Code"
+        image #radio-cards-stacked:code:header:chevron @313,762,14,14 deco
+        text @335,761,712,16 t="Code"
        generic #radio-cards-stacked:code:wrap @301,787,758,0

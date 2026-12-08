@@ -227,9 +227,8 @@ generic @0,0,1100,900
         text @315.06,339,743.94,18 t="The list matches what is typed anywhere in an option; the arrow keys walk it and Enter takes one."
       generic #combobox-basic:code @301,369,758,36
        button #combobox-basic:code:header @301,369,758,36 lb="Code" tab
-        image #combobox-basic:code:chevron @313,380,14,14 deco
-        generic @335,379,712,16
-         text @335,379,712,16 t="Code"
+        image #combobox-basic:code:header:chevron @313,380,14,14 deco
+        text @335,379,712,16 t="Code"
        generic #combobox-basic:code:wrap @301,405,758,0
      generic #combobox-disabled @280,450,800,160
       generic @301,471,758,22
@@ -240,9 +239,8 @@ generic @0,0,1100,900
         image @594,516,14,14 deco dis
       generic #combobox-disabled:code @301,553,758,36
        button #combobox-disabled:code:header @301,553,758,36 lb="Code" tab
-        image #combobox-disabled:code:chevron @313,564,14,14 deco
-        generic @335,563,712,16
-         text @335,563,712,16 t="Code"
+        image #combobox-disabled:code:header:chevron @313,564,14,14 deco
+        text @335,563,712,16 t="Code"
        generic #combobox-disabled:code:wrap @301,589,758,0
  listbox #combobox-fruit:list @301,301,320,96 lb="Fruit" ovl side="bottom"
   generic @302,302,318,94 sc=0,0,0,0 end

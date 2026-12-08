@@ -229,9 +229,8 @@ generic @0,0,1100,900
         text @315.06,339,743.94,18 t="Inside a Form the button follows the form's model: Form::submit takes it and wires the send."
       generic #submit-button-basic:code @301,369,758,36
        button #submit-button-basic:code:header @301,369,758,36 lb="Code" tab
-        image #submit-button-basic:code:chevron @313,380,14,14 deco
-        generic @335,379,712,16
-         text @335,379,712,16 t="Code"
+        image #submit-button-basic:code:header:chevron @313,380,14,14 deco
+        text @335,379,712,16 t="Code"
        generic #submit-button-basic:code:wrap @301,405,758,0
      generic #submit-button-variants @280,450,800,160
       generic @301,471,758,22
@@ -258,7 +257,6 @@ generic @0,0,1100,900
          text @665.98,515,31.68,16 t="Send" dis
       generic #submit-button-variants:code @301,553,758,36
        button #submit-button-variants:code:header @301,553,758,36 lb="Code" tab
-        image #submit-button-variants:code:chevron @313,564,14,14 deco
-        generic @335,563,712,16
-         text @335,563,712,16 t="Code"
+        image #submit-button-variants:code:header:chevron @313,564,14,14 deco
+        text @335,563,712,16 t="Code"
        generic #submit-button-variants:code:wrap @301,589,758,0

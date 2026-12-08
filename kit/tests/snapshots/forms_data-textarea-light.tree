@@ -201,7 +201,7 @@ generic @0,0,1100,900
     generic #page-textarea @280,68,800,979
      generic @280,68,800,94
       heading @280,68,800,34 t="Textarea"
-      text @280,110,800,22 t="A multi-line Textarea with crisp border, hover border, and optional live character count readout."
+      text @280,110,800,22 t="A text field of several lines."
       generic @280,140,800,22
        generic @280,141,92.59,20
         text @289,144.5,74.59,13 t="Form controls"
@@ -220,9 +220,8 @@ generic @0,0,1100,900
         textbox #textarea-notes:area @314,268,732,70 lb="Notes" v="" ph="Write a few lines…" multi tab sc=0,0,0,0 end
       generic #textarea-basic:code @301,357,758,36
        button #textarea-basic:code:header @301,357,758,36 lb="Code" tab
-        image #textarea-basic:code:chevron @313,368,14,14 deco
-        generic @335,367,712,16
-         text @335,367,712,16 t="Code"
+        image #textarea-basic:code:header:chevron @313,368,14,14 deco
+        text @335,367,712,16 t="Code"
        generic #textarea-basic:code:wrap @301,393,758,0
      generic #textarea-count @280,438,800,281
       generic @301,459,758,42
@@ -237,9 +236,8 @@ generic @0,0,1100,900
          text @1019.71,637,39.29,13 t="11 / 160"
       generic #textarea-count:code @301,662,758,36
        button #textarea-count:code:header @301,662,758,36 lb="Code" tab
-        image #textarea-count:code:chevron @313,673,14,14 deco
-        generic @335,672,712,16
-         text @335,672,712,16 t="Code"
+        image #textarea-count:code:header:chevron @313,673,14,14 deco
+        text @335,672,712,16 t="Code"
        generic #textarea-count:code:wrap @301,698,758,0
      generic #textarea-states @280,743,800,304
       generic @301,764,758,22
@@ -252,7 +250,6 @@ generic @0,0,1100,900
          textbox #textarea-disabled:area @314,901,732,70 lb="Disabled" v="Nothing to change here." sel=[23,23] caret=23 multi dis sc=0,0,0,0 end
       generic #textarea-states:code @301,990,758,36
        button #textarea-states:code:header @301,990,758,36 lb="Code" tab
-        image #textarea-states:code:chevron @313,1001,14,14 deco
-        generic @335,1000,712,16
-         text @335,1000,712,16 t="Code"
+        image #textarea-states:code:header:chevron @313,1001,14,14 deco
+        text @335,1000,712,16 t="Code"
        generic #textarea-states:code:wrap @301,1026,758,0

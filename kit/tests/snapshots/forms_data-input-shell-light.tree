@@ -225,9 +225,8 @@ generic @0,0,1100,900
         text @315.06,329,743.94,18 t="InputSize::action() is the button size that fits inside a shell of that size."
       generic #input-shell-custom:code @301,359,758,36
        button #input-shell-custom:code:header @301,359,758,36 lb="Code" tab
-        image #input-shell-custom:code:chevron @313,370,14,14 deco
-        generic @335,369,712,16
-         text @335,369,712,16 t="Code"
+        image #input-shell-custom:code:header:chevron @313,370,14,14 deco
+        text @335,369,712,16 t="Code"
        generic #input-shell-custom:code:wrap @301,395,758,0
      generic #input-shell-states @280,440,800,228
       generic @301,461,758,42
@@ -247,9 +246,8 @@ generic @0,0,1100,900
          text @549,572,52.71,18 t="Disabled" dis
       generic #input-shell-states:code @301,611,758,36
        button #input-shell-states:code:header @301,611,758,36 lb="Code" tab
-        image #input-shell-states:code:chevron @313,622,14,14 deco
-        generic @335,621,712,16
-         text @335,621,712,16 t="Code"
+        image #input-shell-states:code:header:chevron @313,622,14,14 deco
+        text @335,621,712,16 t="Code"
        generic #input-shell-states:code:wrap @301,647,758,0
      generic #input-shell-slots @280,692,800,164
       generic @301,713,758,22
@@ -274,7 +272,6 @@ generic @0,0,1100,900
          text @809,758,34.28,18 t="Large"
       generic #input-shell-slots:code @301,799,758,36
        button #input-shell-slots:code:header @301,799,758,36 lb="Code" tab
-        image #input-shell-slots:code:chevron @313,810,14,14 deco
-        generic @335,809,712,16
-         text @335,809,712,16 t="Code"
+        image #input-shell-slots:code:header:chevron @313,810,14,14 deco
+        text @335,809,712,16 t="Code"
        generic #input-shell-slots:code:wrap @301,835,758,0

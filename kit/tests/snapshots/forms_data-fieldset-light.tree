@@ -247,9 +247,8 @@ generic @0,0,1100,900
         text @315.06,441,743.94,18 t="A Fieldset goes into a Form with Form::fieldset, and its fields are checked with the form's."
       generic #fieldset-basic:code @301,471,758,36
        button #fieldset-basic:code:header @301,471,758,36 lb="Code" tab
-        image #fieldset-basic:code:chevron @313,482,14,14 deco
-        generic @335,481,712,16
-         text @335,481,712,16 t="Code"
+        image #fieldset-basic:code:header:chevron @313,482,14,14 deco
+        text @335,481,712,16 t="Code"
        generic #fieldset-basic:code:wrap @301,507,758,0
      generic #fieldset-disabled @280,552,800,312
       generic @301,573,758,42
@@ -283,7 +282,6 @@ generic @0,0,1100,900
              textbox #fieldset-off-zip:input @698,760,349,34 lb="Postcode" v="" ph="" dis sc=0,0,0,0 end
       generic #fieldset-disabled:code @301,807,758,36
        button #fieldset-disabled:code:header @301,807,758,36 lb="Code" tab
-        image #fieldset-disabled:code:chevron @313,818,14,14 deco
-        generic @335,817,712,16
-         text @335,817,712,16 t="Code"
+        image #fieldset-disabled:code:header:chevron @313,818,14,14 deco
+        text @335,817,712,16 t="Code"
        generic #fieldset-disabled:code:wrap @301,843,758,0

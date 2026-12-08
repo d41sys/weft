@@ -201,7 +201,7 @@ generic @0,0,1100,900
     generic #page-form-error-summary @280,68,800,776
      generic @280,68,800,94
       heading @280,68,800,34 t="FormErrorSummary"
-      text @280,110,800,22 t="WCAG 2.2 top-of-form Role::Alert validation summary card."
+      text @280,110,800,22 t="The list of a form's errors, at its top."
       generic @280,140,800,22
        generic @280,141,92.59,20
         text @289,144.5,74.59,13 t="Form controls"
@@ -242,9 +242,8 @@ generic @0,0,1100,900
         text @315.06,531,743.94,18 t="With no items it has no height, so it can stay in place between sends."
       generic #form-error-summary-basic:code @301,561,758,36
        button #form-error-summary-basic:code:header @301,561,758,36 lb="Code" tab
-        image #form-error-summary-basic:code:chevron @313,572,14,14 deco
-        generic @335,571,712,16
-         text @335,571,712,16 t="Code"
+        image #form-error-summary-basic:code:header:chevron @313,572,14,14 deco
+        text @335,571,712,16 t="Code"
        generic #form-error-summary-basic:code:wrap @301,597,758,0
      generic #form-error-summary-title @280,642,800,202
       generic @301,663,758,22
@@ -260,7 +259,6 @@ generic @0,0,1100,900
           text @583.32,740,213.36,16 t="This address is already registered."
       generic #form-error-summary-title:code @301,787,758,36
        button #form-error-summary-title:code:header @301,787,758,36 lb="Code" tab
-        image #form-error-summary-title:code:chevron @313,798,14,14 deco
-        generic @335,797,712,16
-         text @335,797,712,16 t="Code"
+        image #form-error-summary-title:code:header:chevron @313,798,14,14 deco
+        text @335,797,712,16 t="Code"
        generic #form-error-summary-title:code:wrap @301,823,758,0
