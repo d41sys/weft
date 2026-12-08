@@ -159,12 +159,12 @@ generic @0,0,1100,900
    text @232,54,848,32 t="NotificationCenter inbox, CommentThread with ReactionBar, SaaS PricingTable, NavigationRail, AnchorToc, Countdown, and expandable SpeedDial."
   generic @232,102,848,778 sc=0,0,0,256
    generic @232,102,848,327
-    generic @232,102,416,271
-     generic @232,102,416,271
+    generic @232,102,416,284
+     generic @232,102,416,284
       generic @249,119,382,46
        heading @249,119,382,18 t="NotificationCenter (Activity Inbox)"
        text @249,139,382,26 t="Filterable All / Unread inbox with semantic unread dots, timestamps, and Mark all read."
-      region #app-notif @249,177,382,179 lb="Notifications"
+      region #app-notif @249,177,382,192 lb="Notifications"
        generic @250,178,380,36
         tablist #app-notif:tabs @256,182,145.07,28 lb="Filter notifications"
          tab #app-notif:tab:All @260,186,42.28,20 lb="All" tab
@@ -175,27 +175,31 @@ generic @0,0,1100,900
         button #app-notif:mark-all @538.67,184,85.33,24 lb="Mark all read" tab
          text @546.67,189.5,69.33,13 t="Mark all read"
        generic @250,214,380,1
-       generic @250,215,380,140
-        listitem #app-notif:n:n1 @250,215,380,46 lb="PR #188 checks passed" tab
-         generic @262,229,7,7
-         generic @279,224,285,28
-          text @279,224,285,13 t="PR #188 checks passed"
-          text @279,239,285,13 t="All 23 visual regression scripts green on Metal 120 Hz."
+       generic @250,215,380,153
+        listitem #app-notif:n:n1 @250,215,380,59 lb="PR #188 checks passed" tab
+         status @262,225,14,14 lb="Unread"
+          generic @262,225,14,14
+           generic @265,228,8,8
+         generic @286,224,278,41
+          text @286,224,278,13 t="PR #188 checks passed"
+          text @286,239,278,26 t="All 23 visual regression scripts green on Metal 120 Hz."
          text @574,224,44,13 t="2m"
-        generic @250,261,380,1
-        listitem #app-notif:n:n2 @250,262,380,46 lb="Design review requested" tab
-         generic @262,276,7,7
-         generic @279,271,285,28
-          text @279,271,285,13 t="Design review requested"
-          text @279,286,285,13 t="Linh tagged you on Zinc light-mode border contrast."
-         text @574,271,44,13 t="18m"
-        generic @250,308,380,1
-        listitem #app-notif:n:n3 @250,309,380,46 lb="Release v0.2 tagged" tab
-         generic @262,323,7,7
-         generic @279,318,285,28
-          text @279,318,285,13 t="Release v0.2 tagged"
-          text @279,333,285,13 t="Workspace binary built with zero warnings."
-         text @574,318,44,13 t="1h"
+        generic @250,274,380,1
+        listitem #app-notif:n:n2 @250,275,380,46 lb="Design review requested" tab
+         status @262,285,14,14 lb="Unread"
+          generic @262,285,14,14
+           generic @265,288,8,8
+         generic @286,284,278,28
+          text @286,284,278,13 t="Design review requested"
+          text @286,299,278,13 t="Linh tagged you on Zinc light-mode border contrast."
+         text @574,284,44,13 t="18m"
+        generic @250,321,380,1
+        listitem #app-notif:n:n3 @250,322,380,46 lb="Release v0.2 tagged" tab
+         generic @262,332,14,14
+         generic @286,331,278,28
+          text @286,331,278,13 t="Release v0.2 tagged"
+          text @286,346,278,13 t="Workspace binary built with zero warnings."
+         text @574,331,44,13 t="1h"
     generic @664,102,416,327
      generic @664,102,416,327
       generic @681,119,382,46
@@ -320,8 +324,8 @@ generic @0,0,1100,900
       button #app-rail:r:inbox @256,828,54,52 lb="Inbox" tab
        generic @261,832,44,28
         image @275,838,16,16 deco
-        generic @288.58,830,14.42,14
-         text @292.08,830.5,7.42,13 t="3"
+        generic @281.87,826,25.13,20
+         text @290.87,829.5,7.13,13 t="3"
        text @268.04,863,29.91,13 t="Inbox"
       button #app-rail:r:code @256,884,54,52 lb="Code" tab
        generic @261,888,44,28

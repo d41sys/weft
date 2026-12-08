@@ -9,7 +9,8 @@ use weft::{
     row, text,
 };
 
-use crate::look::{Handler, held_surface, hover_surface, pressable, quick};
+use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::look::{Handler, pressable};
 
 /// One color stop in a [`GradientEditor`].
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -131,7 +132,7 @@ impl<S: 'static> GradientEditor<S> {
                 .left(x)
                 .top(3.0)
                 .size(pin_w, 16.0)
-                .radius(4.0)
+                .radius(t.radii.small)
                 .fill(st.color)
                 .border(
                     if active { 2.0 } else { 1.0 },
@@ -226,32 +227,14 @@ impl<S: 'static> GradientEditor<S> {
         ];
         let mut preset_row = row().w_full().gap(6.0).align(Align::Center);
         for (i, (name, ramp)) in presets.into_iter().enumerate() {
-            let mut chip = row()
-                .key(format!("{key_str}:pre:{i}"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(name)
-                .h(24.0)
-                .pad_xy(8.0, 0.0)
-                .align(Align::Center)
-                .radius(4.0)
-                .fill(c.sunken)
-                .border(1.0, c.line)
-                .hover_fill(hover_surface(t, c.sunken))
-                .pressed_fill(held_surface(t, c.sunken))
-                .animate(quick(t))
-                .child(
-                    text(name)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_body)
-                        .wrap(false),
-                );
+            let mut chip = Button::new(format!("{key_str}:pre:{i}"), name)
+                .variant(ButtonVariant::Secondary)
+                .size(ButtonSize::XSmall);
             if let Some(cb) = &self.on_change {
                 let cb = Rc::clone(cb);
-                chip = chip.on_press_with(move |s, a| cb(s, a, ramp.clone()));
+                chip = chip.on_press(move |s, a| cb(s, a, ramp.clone()));
             }
-            preset_row = preset_row.child(pressable(t, chip, false));
+            preset_row = preset_row.child(chip.build(cx));
         }
 
         col()

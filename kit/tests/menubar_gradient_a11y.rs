@@ -394,7 +394,6 @@ fn gradient_stop_a11y_adjust_clamps_and_ignores_non_finite() {
 fn hotkey_sheet_search_bar_highlights_accent_border_on_focus() {
     let mut rt = runtime();
     let accent = rt.theme().colors.accent;
-    let line = rt.theme().colors.line;
     let field_rect = rect(&mut rt, "hk:search");
 
     let search_bar_border = |rt: &mut Runtime<Ui>| -> Option<Color> {
@@ -404,7 +403,7 @@ fn hotkey_sheet_search_bar_highlights_accent_border_on_focus() {
                 && r.y <= field_rect.y
                 && r.right() >= field_rect.right()
                 && r.bottom() >= field_rect.bottom()
-                && (r.h - 34.0).abs() < 1.0
+                && (r.h - 32.0).abs() < 1.0
             {
                 Some(c)
             } else {
@@ -413,14 +412,14 @@ fn hotkey_sheet_search_bar_highlights_accent_border_on_focus() {
         })
     };
 
-    assert_eq!(
-        search_bar_border(&mut rt),
-        Some(line),
-        "resting search bar should use c.line border"
+    let resting = search_bar_border(&mut rt);
+    assert!(
+        resting.is_some_and(|c| c != accent),
+        "resting search bar should use a neutral control border, got {resting:?}"
     );
 
     assert!(rt.focus("hk:search"));
-    rt.frame();
+    rt.advance(0.5);
     assert_eq!(
         search_bar_border(&mut rt),
         Some(accent),

@@ -181,20 +181,23 @@ generic @0,0,1100,900
         text @277,288,180,39 t="Native Metal and wgpu rendering with declarative Rust layout and zero unsafe code."
        generic @484,229,566,159
         button #cn-nav-link-kit @484,229,566,49 lb="Component Kit" tab
-         image @495,246.5,14,14 deco
-         generic @519,238,520,31
-          text @519,238,520,16 t="Component Kit"
-          text @519,256,520,13 t="160+ themed controls, charts, and agent views"
+         generic @485,230,564,47
+          image @495,246.5,14,14 deco
+          generic @519,238,520,31
+           text @519,238,520,16 t="Component Kit"
+           text @519,256,520,13 t="160+ themed controls, charts, and agent views"
         button #cn-nav-link-shaders @484,284,566,49 lb="Shader Studio" tab
-         image @495,301.5,14,14 deco
-         generic @519,293,520,31
-          text @519,293,520,16 t="Shader Studio"
-          text @519,311,520,13 t="Hardware backdrop blur and procedural gradients"
+         generic @485,285,564,47
+          image @495,301.5,14,14 deco
+          generic @519,293,520,31
+           text @519,293,520,16 t="Shader Studio"
+           text @519,311,520,13 t="Hardware backdrop blur and procedural gradients"
         button #cn-nav-link-scripts @484,339,566,49 lb="Visual QA Runner" tab
-         image @495,356.5,14,14 deco
-         generic @519,348,520,31
-          text @519,348,520,16 t="Visual QA Runner"
-          text @519,366,520,13 t="Deterministic headless snapshots and tree checks"
+         generic @485,340,564,47
+          image @495,356.5,14,14 deco
+          generic @519,348,520,31
+           text @519,348,520,16 t="Visual QA Runner"
+           text @519,366,520,13 t="Deterministic headless snapshots and tree checks"
    generic @232,442,848,342
     generic @232,442,416,342
      generic @232,442,416,342
@@ -215,15 +218,18 @@ generic @0,0,1100,900
          text @249,561,382,18 t="Which desktop platform is your primary target?"
          text @249,582,382,13 t="Used to prioritize shader and packaging defaults (Select one)"
         generic @249,605,382,120
-         button #cn-quiz-opt-0 @249,605,382,36 lb="macOS (Apple Silicon)" tab
-          image @262,616,14,14 deco
-          text @286,615,141.28,16 t="macOS (Apple Silicon)"
-         button #cn-quiz-opt-1 @249,647,382,36 lb="Linux (Wayland / Vulkan)" tab
-          image @262,658,14,14 deco
-          text @286,657,148.51,16 t="Linux (Wayland / Vulkan)"
-         button #cn-quiz-opt-2 @249,689,382,36 lb="Windows (DX12)" tab
-          image @262,700,14,14 deco
-          text @286,699,99.82,16 t="Windows (DX12)"
+         button #cn-quiz-opt-0 @249,605,382,36 lb="macOS (Apple Silicon)" ck tab
+          generic @250,606,380,34
+           image @262,616,14,14 deco
+           text @286,615,141.28,16 t="macOS (Apple Silicon)"
+         button #cn-quiz-opt-1 @249,647,382,36 lb="Linux (Wayland / Vulkan)" ck=false tab
+          generic @250,648,380,34
+           image @262,658,14,14 deco
+           text @286,657,148.51,16 t="Linux (Wayland / Vulkan)"
+         button #cn-quiz-opt-2 @249,689,382,36 lb="Windows (DX12)" ck=false tab
+          generic @250,690,380,34
+           image @262,700,14,14 deco
+           text @286,699,99.82,16 t="Windows (DX12)"
         generic @249,735,382,32
          generic @249,751,270.51,0
          button #cn-quiz-next @527.51,735,103.49,32 lb="Next step" tab
@@ -244,28 +250,31 @@ generic @0,0,1100,900
          text @1006.69,505.5,48.31,13 t="Add card"
        radiogroup #cn-pay-group @681,536,382,175 lb="Payment methods"
         radio #cn-pay-card-pm-visa @681,536,382,53 lb="Visa ending in 4242" ck tab
-         image @694,555,15,15 deco
-         generic @719,552.5,40.89,20
-          text @728,556,22.89,13 t="Visa"
-         generic @769.89,547,213.22,31
-          text @769.89,547,213.22,16 t="•••• •••• •••• 4242"
-          text @769.89,565,213.22,13 t="Platform Infra  Expires 08/28"
-         generic @993.11,552.5,56.89,20
-          text @1002.11,556,38.89,13 t="Default"
+         generic @682,537,380,51
+          image @694,555,15,15 deco
+          generic @719,552.5,40.89,20
+           text @728,556,22.89,13 t="Visa"
+          generic @769.89,547,213.22,31
+           text @769.89,547,213.22,16 t="•••• •••• •••• 4242"
+           text @769.89,565,213.22,13 t="Platform Infra  Expires 08/28"
+          generic @993.11,552.5,56.89,20
+           text @1002.11,556,38.89,13 t="Default"
         radio #cn-pay-card-pm-mc @681,597,382,53 lb="Mastercard ending in 8819" ck=false tab
-         image @694,616,15,15 deco
-         generic @719,613.5,78.94,20
-          text @728,617,60.94,13 t="Mastercard"
-         generic @807.94,608,242.06,31
-          text @807.94,608,242.06,16 t="•••• •••• •••• 8819"
-          text @807.94,626,242.06,13 t="Design Ops  Expires 11/27"
+         generic @682,598,380,51
+          image @694,616,15,15 deco
+          generic @719,613.5,78.94,20
+           text @728,617,60.94,13 t="Mastercard"
+          generic @807.94,608,242.06,31
+           text @807.94,608,242.06,16 t="•••• •••• •••• 8819"
+           text @807.94,626,242.06,13 t="Design Ops  Expires 11/27"
         radio #cn-pay-card-pm-amex @681,658,382,53 lb="Amex ending in 1004" ck=false tab
-         image @694,677,15,15 deco
-         generic @719,674.5,47.9,20
-          text @728,678,29.9,13 t="Amex"
-         generic @776.9,669,273.1,31
-          text @776.9,669,273.1,16 t="•••• •••• •••• 1004"
-          text @776.9,687,273.1,13 t="Research Lab  Expires 04/29"
+         generic @682,659,380,51
+          image @694,677,15,15 deco
+          generic @719,674.5,47.9,20
+           text @728,678,29.9,13 t="Amex"
+          generic @776.9,669,273.1,31
+           text @776.9,669,273.1,16 t="•••• •••• •••• 1004"
+           text @776.9,687,273.1,13 t="Research Lab  Expires 04/29"
    generic @232,808,848,275
     generic @232,808,848,33
      heading @232,808,848,18 t="FeatureMatrix"
@@ -338,53 +347,57 @@ generic @0,0,1100,900
        text @470.97,1196.5,59.26,13 t="Operations"
      generic @249,1225,814,218
       button #cn-roster-member-m-1 @249,1225,814,50 lb="Hana Sato" tab
-       image @260,1234,32,32 lb="Hana Sato, Online"
-        generic @260,1234,32,32
-         text @267.32,1242.5,17.37,15 t="HS"
-        generic @282,1256,12,12
-         generic @284,1258,8,8
-       generic @302,1234.5,600.18,31
-        text @302,1234.5,600.18,16 t="Hana Sato"
-        text @302,1252.5,600.18,13 t="Principal Graphics Engineer"
-       generic @912.18,1240,81.82,20
-        text @921.18,1243.5,63.82,13 t="Engineering"
-       text @1004,1243.5,48,13 t="UTC+9"
+       generic @250,1226,812,48
+        image @260,1234,32,32 lb="Hana Sato, Online"
+         generic @260,1234,32,32
+          text @267.32,1242.5,17.37,15 t="HS"
+         generic @282,1256,12,12
+          generic @284,1258,8,8
+        generic @302,1234.5,600.18,31
+         text @302,1234.5,600.18,16 t="Hana Sato"
+         text @302,1252.5,600.18,13 t="Principal Graphics Engineer"
+        generic @912.18,1240,81.82,20
+         text @921.18,1243.5,63.82,13 t="Engineering"
+        text @1004,1243.5,48,13 t="UTC+9"
       button #cn-roster-member-m-2 @249,1281,814,50 lb="Nadia Lind" tab
-       image @260,1290,32,32 lb="Nadia Lind, Online"
-        generic @260,1290,32,32
-         text @267.84,1298.5,16.32,15 t="NL"
-        generic @282,1312,12,12
-         generic @284,1314,8,8
-       generic @302,1290.5,626.88,31
-        text @302,1290.5,626.88,16 t="Nadia Lind"
-        text @302,1308.5,626.88,13 t="Design Systems Lead"
-       generic @938.88,1296,55.12,20
-        text @947.88,1299.5,37.12,13 t="Design"
-       text @1004,1299.5,48,13 t="UTC+1"
+       generic @250,1282,812,48
+        image @260,1290,32,32 lb="Nadia Lind, Online"
+         generic @260,1290,32,32
+          text @267.84,1298.5,16.32,15 t="NL"
+         generic @282,1312,12,12
+          generic @284,1314,8,8
+        generic @302,1290.5,626.88,31
+         text @302,1290.5,626.88,16 t="Nadia Lind"
+         text @302,1308.5,626.88,13 t="Design Systems Lead"
+        generic @938.88,1296,55.12,20
+         text @947.88,1299.5,37.12,13 t="Design"
+        text @1004,1299.5,48,13 t="UTC+1"
       button #cn-roster-member-m-3 @249,1337,814,50 lb="Devon Park" tab
-       image @260,1346,32,32 lb="Devon Park, Offline"
-        generic @260,1346,32,32
-         text @267.5,1354.5,17,15 t="DP"
-        generic @282,1368,12,12
-         generic @284,1370,8,8
-       generic @302,1346.5,604.74,31
-        text @302,1346.5,604.74,16 t="Devon Park"
-        text @302,1364.5,604.74,13 t="Release Reliability"
-       generic @916.74,1352,77.26,20
-        text @925.74,1355.5,59.26,13 t="Operations"
-       text @1004,1355.5,48,13 t="UTC-8"
+       generic @250,1338,812,48
+        image @260,1346,32,32 lb="Devon Park, Offline"
+         generic @260,1346,32,32
+          text @267.5,1354.5,17,15 t="DP"
+         generic @282,1368,12,12
+          generic @284,1370,8,8
+        generic @302,1346.5,604.74,31
+         text @302,1346.5,604.74,16 t="Devon Park"
+         text @302,1364.5,604.74,13 t="Release Reliability"
+        generic @916.74,1352,77.26,20
+         text @925.74,1355.5,59.26,13 t="Operations"
+        text @1004,1355.5,48,13 t="UTC-8"
       button #cn-roster-member-m-4 @249,1393,814,50 lb="Tariq Mansour" tab
-       image @260,1402,32,32 lb="Tariq Mansour, Online"
-        generic @260,1402,32,32
-         text @266.61,1410.5,18.78,15 t="TM"
-        generic @282,1424,12,12
-         generic @284,1426,8,8
-       generic @302,1402.5,600.18,31
-        text @302,1402.5,600.18,16 t="Tariq Mansour"
-        text @302,1420.5,600.18,13 t="Core Layout Architect"
-       generic @912.18,1408,81.82,20
-        text @921.18,1411.5,63.82,13 t="Engineering"
-       text @1004,1411.5,48,13 t="UTC+0"
+       generic @250,1394,812,48
+        image @260,1402,32,32 lb="Tariq Mansour, Online"
+         generic @260,1402,32,32
+          text @266.61,1410.5,18.78,15 t="TM"
+         generic @282,1424,12,12
+          generic @284,1426,8,8
+        generic @302,1402.5,600.18,31
+         text @302,1402.5,600.18,16 t="Tariq Mansour"
+         text @302,1420.5,600.18,13 t="Core Layout Architect"
+        generic @912.18,1408,81.82,20
+         text @921.18,1411.5,63.82,13 t="Engineering"
+        text @1004,1411.5,48,13 t="UTC+0"
    generic @232,1484,848,199
     generic @232,1484,848,33
      heading @232,1484,848,18 t="MarqueeStrip"

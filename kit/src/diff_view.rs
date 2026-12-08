@@ -8,13 +8,14 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cursor, Cx, El, Key, Role, Span, Theme, col, el, icon, list, rich,
-    row, span, text,
+    Act, Align, Builtin, Color, Cursor, Cx, El, Key, Role, Span, Theme, col, icon, list, rich, row,
+    span, text,
 };
 use weft_md::highlight::{Kind, Token};
 
 use crate::card::{CardStyle, card_frame};
 use crate::diff::{Aligned, Comment, DiffData, DiffMode, DiffModel, Side, VRow};
+use crate::divider::Divider;
 use crate::look::{Handler, hover, hover_surface};
 
 /// The words the diff says, which the app gives (the kit has none of its own): what tools are told
@@ -341,7 +342,7 @@ impl<S: 'static> View<S> {
             .shrink(0.0)
             .justify(weft::Justify::End)
             .align(Align::Start)
-            .pad_xy(8.0, 1.0)
+            .pad_xy(t.spacing.s2, 1.0)
             .unselectable();
         if let Some(bg) = tint_color(t, tint, 0.2) {
             cell = cell.fill(bg);
@@ -405,7 +406,7 @@ impl<S: 'static> View<S> {
             .grow(1.0)
             .min_w(0.0)
             .min_h(self.row_h)
-            .pad_end(8.0);
+            .pad_end(t.spacing.s2);
         let Some(l) = line else {
             // The line only the other side has: a blank where it would be.
             return half.fill(t.colors.sunken).child(self.number(
@@ -458,12 +459,12 @@ impl<S: 'static> View<S> {
         let key = self.row_key(r);
         match r {
             VRow::Fold { start, count } => self.fold(t, key, start, count),
-            VRow::Note(i) => self.note(t, key, i),
+            VRow::Note(i) => self.note(cx, key, i),
             VRow::Line(a) => {
                 let label = self.line_label(a);
                 let row = match self.mode {
                     DiffMode::Unified => self.unified_row(t, &key, a),
-                    DiffMode::Split => self.split_row(t, &key, a),
+                    DiffMode::Split => self.split_row(cx, &key, a),
                 };
                 row.key(key).role(Role::ListItem).label(label)
             }
@@ -495,7 +496,8 @@ impl<S: 'static> View<S> {
         line.child(self.code(t, side, l, tint, false))
     }
 
-    fn split_row(&self, t: &Theme, key: &str, a: Aligned) -> El<S> {
+    fn split_row(&self, cx: &Cx, key: &str, a: Aligned) -> El<S> {
+        let t = cx.theme();
         let (left_tint, right_tint) = if a.changed {
             (
                 if a.old.is_some() {
@@ -516,7 +518,7 @@ impl<S: 'static> View<S> {
             .min_h(self.row_h)
             .w_full()
             .child(self.half(t, key, Side::Old, a.old, left_tint))
-            .child(el().w(1.0).shrink(0.0).fill(t.colors.line))
+            .child(Divider::vertical().build(cx))
             .child(self.half(t, key, Side::New, a.new, right_tint))
     }
 
@@ -552,7 +554,8 @@ impl<S: 'static> View<S> {
     }
 
     /// A comment, under its line: in the column of its side when the diff is split.
-    fn note(&self, t: &Theme, key: String, i: usize) -> El<S> {
+    fn note(&self, cx: &Cx, key: String, i: usize) -> El<S> {
+        let t = cx.theme();
         let c = &t.colors;
         let comment = &self.comments[i];
         let card = card_frame(t, CardStyle::Panel, col())
@@ -601,14 +604,14 @@ impl<S: 'static> View<S> {
             (DiffMode::Split, side) => {
                 let blank = || row().w(0.0).grow(1.0).min_w(0.0);
                 let indent = self.gutter_w + MARK_W + 6.0;
-                let divider = el().w(1.0).shrink(0.0).fill(c.line);
+                let divider = || Divider::vertical().build(cx);
                 if side == Side::Old {
                     line.child(under(card, indent))
-                        .child(divider)
+                        .child(divider())
                         .child(blank())
                 } else {
                     line.child(blank())
-                        .child(divider)
+                        .child(divider())
                         .child(under(card, indent))
                 }
             }

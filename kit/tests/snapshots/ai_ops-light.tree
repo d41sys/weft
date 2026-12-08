@@ -345,18 +345,20 @@ generic @0,0,1100,900
      generic @249,972,814,231
       generic @249,972,814,34
        button #ao-tests-row-tc-1 @249,972,814,34 lb="Inspect test layout::flex_wrap_clamps_width" tab
-        image @260,982.5,13,13 deco
-        text @281,981,687,16 t="layout::flex_wrap_clamps_width"
-        generic @976,982.5,56,13
-         text @998,982.5,34,13 t="11 ms"
-        generic @1040,989,12,0
+        generic @250,973,812,32
+         image @260,982.5,13,13 deco
+         text @281,981,687,16 t="layout::flex_wrap_clamps_width"
+         generic @976,982.5,56,13
+          text @998,982.5,34,13 t="11 ms"
+         generic @1040,989,12,0
       generic @249,1012,814,111
        button #ao-tests-row-tc-2 @249,1012,814,34 lb="Inspect test shaders::backdrop_blur_contrast" tab
-        image @260,1022.5,13,13 deco
-        text @281,1021,687,16 t="shaders::backdrop_blur_contrast"
-        generic @976,1022.5,56,13
-         text @998,1022.5,34,13 t="29 ms"
-        image @1040,1023,12,12 deco
+        generic @250,1013,812,32
+         image @260,1022.5,13,13 deco
+         text @281,1021,687,16 t="shaders::backdrop_blur_contrast"
+         generic @976,1022.5,56,13
+          text @998,1022.5,34,13 t="29 ms"
+         image @1040,1023,12,12 deco
        generic #ao-tests-trace-tc-2:wrap @249,1050,814,73
         generic #ao-tests-trace-tc-2:body @249,1050,814,73
          text @262,1061,788,13 t="assertion `left >= right` failed: contrast 3.82 < 4.50"
@@ -368,18 +370,20 @@ generic @0,0,1100,900
           text @893.6,1099,156.4,13 t="kit/tests/scripts.rs:62"
       generic @249,1129,814,34
        button #ao-tests-row-tc-3 @249,1129,814,34 lb="Inspect test motion::spring_settles_at_zero_hz" tab
-        image @260,1139.5,13,13 deco
-        text @281,1138,687,16 t="motion::spring_settles_at_zero_hz"
-        generic @976,1139.5,56,13
-         text @998,1139.5,34,13 t="14 ms"
-        generic @1040,1146,12,0
+        generic @250,1130,812,32
+         image @260,1139.5,13,13 deco
+         text @281,1138,687,16 t="motion::spring_settles_at_zero_hz"
+         generic @976,1139.5,56,13
+          text @998,1139.5,34,13 t="14 ms"
+         generic @1040,1146,12,0
       generic @249,1169,814,34
        button #ao-tests-row-tc-4 @249,1169,814,34 lb="Inspect test gpu::dx12_swapchain_resize" tab
-        image @260,1179.5,13,13 deco
-        text @281,1178,687,16 t="gpu::dx12_swapchain_resize"
-        generic @976,1179.5,56,13
-         text @1004.8,1179.5,27.2,13 t="0 ms"
-        generic @1040,1186,12,0
+        generic @250,1170,812,32
+         image @260,1179.5,13,13 deco
+         text @281,1178,687,16 t="gpu::dx12_swapchain_resize"
+         generic @976,1179.5,56,13
+          text @1004.8,1179.5,27.2,13 t="0 ms"
+         generic @1040,1186,12,0
    generic @232,1244,848,237
     generic @232,1244,848,33
      heading @232,1244,848,18 t="InlineCitationCard"

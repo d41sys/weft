@@ -5,13 +5,13 @@
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, KeyEvent, Role, col, icon, row, text};
+use weft::{Act, Align, Color, Cx, El, Family, Key, KeyEvent, Role, col, row, text};
 
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{
-    Handler, collapse_exit, expand_spring, held, hover, pressable, quick, reveal_slip, slip_spring,
-    tone_ink,
+    Handler, collapse_exit, disclosure_chevron, expand_spring, held, hover, pressable, quick,
+    reveal_slip, tone_ink,
 };
 
 /// Typed JSON-like value tree rendered by [`JsonViewer`].
@@ -220,7 +220,7 @@ fn render_node<S: 'static>(
         .pad_xy(6.0, 2.0)
         .gap(5.0)
         .align(Align::Center)
-        .radius(4.0)
+        .radius(t.radii.small)
         .fill(Color::TRANSPARENT)
         .hover_fill(hover(t))
         .pressed_fill(held(t))
@@ -235,14 +235,7 @@ fn render_node<S: 'static>(
 
     if is_container {
         line = line.child(
-            icon(Builtin::ChevronRight)
-                .size(11.0)
-                .color(c.text_muted)
-                .el()
-                .key(format!("{root_key}:{path}:chev"))
-                .rotate(if is_open { 90.0 } else { 0.0 })
-                .animate(slip_spring())
-                .shrink(0.0),
+            disclosure_chevron(is_open, 11.0, c.text_muted).key(format!("{root_key}:{path}:chev")),
         );
     } else {
         line = line.child(weft::el().w(11.0).h(1.0).shrink(0.0));

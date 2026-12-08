@@ -3,14 +3,16 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text, text_field};
+use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, icon, row, text, text_field};
 
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
+use crate::choice::Tone;
 use crate::divider::Divider;
-use crate::look::{
-    Action, Handler, disclosure_body, disclosure_chevron, held, hover, pressable, quick,
-};
+use crate::input_shell::{InputShell, InputSize};
+use crate::look::{Action, Handler, disclosure_body, disclosure_chevron, hover, pressable, quick};
 use crate::search::fuzzy_match;
+use crate::status_indicator::{StatusIndicator, StatusSize};
 
 /// One typed property row inside an [`InspectorSection`].
 pub struct InspectorRow<S> {
@@ -162,31 +164,16 @@ impl<S: 'static> Inspector<S> {
                     .color(c.text_strong),
             );
         if any_modified && let Some(reset_all) = self.on_reset_all {
-            header = header.child(pressable(
-                t,
-                row()
-                    .key(format!("{}:reset-all", self.key))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label("Reset all")
-                    .h(22.0)
-                    .pad_xy(6.0, 0.0)
-                    .align(Align::Center)
-                    .gap(4.0)
-                    .radius(t.radii.small)
-                    .hover_fill(hover(t))
-                    .pressed_fill(held(t))
-                    .animate(quick(t))
-                    .child(icon(Builtin::RotateCcw).size(11.0).color(c.text_muted).el())
-                    .child(
-                        text("Reset")
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_muted),
-                    )
-                    .on_press_with(move |s, a| reset_all(s, a)),
-                false,
-            ));
+            header = header.child(
+                Button::new(format!("{}:reset-all", self.key), "Reset")
+                    .variant(ButtonVariant::Ghost)
+                    .size(ButtonSize::XSmall)
+                    .tone(Tone::Neutral)
+                    .icon(Builtin::RotateCcw)
+                    .on_press(move |s, a| reset_all(s, a))
+                    .build(cx)
+                    .label("Reset all"),
+            );
         }
 
         let mut filter_input = text_field(filter_key)
@@ -194,7 +181,7 @@ impl<S: 'static> Inspector<S> {
             .value(&self.filter)
             .placeholder("Filter knobs…")
             .grow(1.0)
-            .h(26.0)
+            .h_full()
             .align(Align::Center)
             .font_size(t.text.xs.size)
             .color(c.text_strong)
@@ -203,19 +190,14 @@ impl<S: 'static> Inspector<S> {
             filter_input = filter_input.on_change(move |s, a, q| on_filter(s, a, q.to_string()));
         }
 
-        let filter_row = row().w_full().align(Align::Center).gap(6.0).pad(8.0).child(
-            row()
-                .w_full()
-                .h(28.0)
-                .align(Align::Center)
-                .gap(6.0)
-                .pad_xy(8.0, 0.0)
-                .fill(c.sunken)
-                .border(1.0, if filter_focused { c.accent } else { c.line })
-                .radius(t.radii.small)
-                .animate(quick(t))
-                .child(icon(Builtin::Search).size(12.0).color(c.text_muted).el())
-                .child(filter_input),
+        let filter_row = row().w_full().align(Align::Center).pad(t.spacing.s2).child(
+            InputShell::new()
+                .size(InputSize::Small)
+                .focused(filter_focused)
+                .leading_icon(Builtin::Search)
+                .child(filter_input)
+                .build(cx)
+                .w_full(),
         );
 
         let mut body = col().w_full();
@@ -255,7 +237,7 @@ impl<S: 'static> Inspector<S> {
                         .weight(t.text.weight.semibold)
                         .color(c.text_muted),
                 );
-            if let Some(ref on_toggle) = self.on_toggle_section {
+            if let Some(on_toggle) = &self.on_toggle_section {
                 let f = Rc::clone(on_toggle);
                 let id = sec.id.clone();
                 sec_head = pressable(
@@ -277,8 +259,13 @@ impl<S: 'static> Inspector<S> {
                 for (ri, r) in matching_rows.into_iter().enumerate() {
                     let mut left = row().w(108.0).shrink(0.0).align(Align::Center).gap(5.0);
                     if r.modified {
-                        left =
-                            left.child(el().size(5.0, 5.0).shrink(0.0).radius(2.5).fill(c.accent));
+                        left = left.child(
+                            StatusIndicator::tone(Tone::Accent)
+                                .label("Modified")
+                                .dot_only()
+                                .size(StatusSize::Small)
+                                .build(cx),
+                        );
                     }
                     left = left.child(text(r.label.clone()).font_size(t.text.xs.size).color(
                         if r.modified {
@@ -299,23 +286,17 @@ impl<S: 'static> Inspector<S> {
                     if r.modified
                         && let Some(reset) = r.on_reset
                     {
-                        prop_row = prop_row.child(pressable(
-                            t,
-                            el().key(format!("{}:rst:{}:{ri}", self.key, sec.id))
-                                .role(Role::Button)
-                                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
-                                .label(format!("Reset {}", r.label))
-                                .size(20.0, 20.0)
-                                .shrink(0.0)
-                                .center()
-                                .radius(t.radii.small)
-                                .hover_fill(hover(t))
-                                .pressed_fill(held(t))
-                                .animate(quick(t))
-                                .child(icon(Builtin::RotateCcw).size(11.0).color(c.text_muted).el())
-                                .on_press_with(move |s, a| reset(s, a)),
-                            false,
-                        ));
+                        prop_row = prop_row.child(
+                            IconButton::new(
+                                format!("{}:rst:{}:{ri}", self.key, sec.id),
+                                format!("Reset {}", r.label),
+                                Builtin::RotateCcw,
+                            )
+                            .size(ButtonSize::XSmall)
+                            .tone(Tone::Neutral)
+                            .on_press(move |s, a| reset(s, a))
+                            .build(cx),
+                        );
                     }
                     rows_col = rows_col.child(prop_row);
                 }

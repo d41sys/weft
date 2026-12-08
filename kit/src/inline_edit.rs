@@ -6,6 +6,9 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Key, KeyEvent, Role, icon, row, text, text_field};
 
+use crate::button::IconButton;
+use crate::choice::Tone;
+use crate::input_shell::{InputShell, InputSize};
 use crate::look::{Handler, held, hover, pressable, quick};
 
 /// Persistent editing state for an [`InlineEdit`] control.
@@ -149,8 +152,7 @@ impl<S: 'static> InlineEdit<S> {
                 .color(c.text_strong)
                 .focus_ring(Color::TRANSPARENT)
                 .grow(1.0)
-                .min_w(80.0)
-                .pad_xy(t.spacing.s2, 4.0);
+                .min_w(80.0);
             if let Some(get) = get {
                 let commit_cb = on_commit.clone();
                 let focus_back = self.key.clone();
@@ -178,34 +180,16 @@ impl<S: 'static> InlineEdit<S> {
             let confirm_cb = on_commit;
             let focus_ok = self.key.clone();
             let focus_no = self.key.clone();
-            let mut ok_btn = row()
-                .key(format!("{key_str}:confirm"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label("Save")
-                .size(24.0, 24.0)
-                .shrink(0.0)
-                .radius(t.radii.small)
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .center()
-                .child(icon(Builtin::Check).size(13.0).color(c.success).el());
-            let mut cancel_btn = row()
-                .key(format!("{key_str}:cancel"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label("Cancel")
-                .size(24.0, 24.0)
-                .shrink(0.0)
-                .radius(t.radii.small)
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .center()
-                .child(icon(Builtin::Close).size(12.0).color(c.text_muted).el());
+            let shell = InputSize::Medium;
+            let mut ok_btn = IconButton::new(format!("{key_str}:confirm"), "Save", Builtin::Check)
+                .size(shell.action())
+                .tone(Tone::Success);
+            let mut cancel_btn =
+                IconButton::new(format!("{key_str}:cancel"), "Cancel", Builtin::Close)
+                    .size(shell.action())
+                    .tone(Tone::Neutral);
             if let Some(get) = get {
-                ok_btn = ok_btn.on_press_with(move |s, a| {
+                ok_btn = ok_btn.on_press(move |s, a| {
                     if let Some(next) = get(s).commit(allow_empty)
                         && let Some(cb) = &confirm_cb
                     {
@@ -213,26 +197,23 @@ impl<S: 'static> InlineEdit<S> {
                     }
                     a.focus(focus_ok.clone());
                 });
-                cancel_btn = cancel_btn.on_press_with(move |s, a| {
+                cancel_btn = cancel_btn.on_press(move |s, a| {
                     get(s).cancel();
                     a.focus(focus_no.clone());
                 });
             }
 
-            return row()
+            return InputShell::new()
                 .key(format!("{key_str}:box"))
-                .w_full()
-                .min_h((size + 18.0).max(34.0))
-                .pad_xy(4.0, 2.0)
-                .gap(4.0)
-                .align(Align::Center)
-                .radius(t.radii.small)
-                .fill(c.raised)
-                .border(1.0, if input_focused { c.accent } else { c.line })
-                .animate(quick(t))
+                .size(shell)
+                .focused(input_focused)
+                .gap(t.spacing.s1)
                 .child(field)
-                .child(pressable(t, ok_btn, false))
-                .child(pressable(t, cancel_btn, false));
+                .trailing(ok_btn.build(cx))
+                .trailing(cancel_btn.build(cx))
+                .build(cx)
+                .w_full()
+                .h((size + 18.0).max(shell.height()));
         }
 
         let shown = if self.value.is_empty() {

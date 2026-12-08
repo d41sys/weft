@@ -3,7 +3,7 @@
 use weft::{Cx, El, Key, Picture, Role, col, el, image, text};
 
 use crate::choice::Tone;
-use crate::look::{tone_color, tone_ink, tone_tint};
+use crate::look::{scaled, tone_color, tone_ink, tone_tint};
 
 /// A person or a thing: a picture, or initials on a tint that the name picks (the same name has
 /// the same colour in light and dark), in a circle. A status dot may sit at its corner. The
@@ -97,7 +97,7 @@ impl Avatar {
                 .center()
                 .child(
                     text(self.initials)
-                        .font_size((s * 0.38).max(11.0))
+                        .font_size((s * 0.38).max(scaled(t, 11.0)))
                         .weight(t.text.weight.semibold)
                         .color(tone_ink(t, tone)),
                 ),

@@ -411,55 +411,55 @@ generic @0,0,1100,900
      generic @249,678,382,33
       heading @249,678,382,18 t="HotkeySheet"
       text @249,698,382,13 t="Searchable categorized keyboard-shortcut reference sheet."
-     region #sys-hotkeys @249,723,382,262 lb="Keyboard shortcuts"
-      generic @249,723,382,34
-       image @262,733.5,13,13 deco
-       textbox #sys-hotkeys:search @283,732.5,335,15 lb="Filter shortcuts" v="" ph="Filter shortcuts…" tab sc=0,0,0,0 end
-      generic @249,769,382,216 sc=0,0,0,7
-       generic @249,769,382,125
-        text @249,769,382,13 t="Navigation"
-        generic @249,786,382,30
-         text @249,793,328.75,16 t="Command palette"
-         group @585.75,791,45.25,20 lb="⌘ K"
-          generic @585.75,791,22.25,20
-           text @591.75,794.5,10.25,13 t="⌘"
-          generic @611,791,20,20
-           text @617.24,794.5,7.51,13 t="K"
-        generic @249,820,382,1
-        generic @249,825,382,30
-         text @249,832,328.75,16 t="Quick file switcher"
-         group @585.75,830,45.25,20 lb="⌘ P"
-          generic @585.75,830,22.25,20
-           text @591.75,833.5,10.25,13 t="⌘"
-          generic @611,830,20,20
-           text @617.4,833.5,7.21,13 t="P"
-        generic @249,859,382,1
-        generic @249,864,382,30
-         text @249,871,328.75,16 t="Toggle sidebar"
-         group @585.75,869,45.25,20 lb="⌘ B"
-          generic @585.75,869,22.25,20
-           text @591.75,872.5,10.25,13 t="⌘"
-          generic @611,869,20,20
-           text @617.28,872.5,7.44,13 t="B"
-       generic @249,906,382,86
-        text @249,906,382,13 t="Studio & Canvas"
-        generic @249,923,382,30
-         text @249,930,328,16 t="Zoom to fit"
-         group @585,928,46,20 lb="⇧ 1"
-          generic @585,928,23,20
-           text @591,931.5,11,13 t="⇧"
-          generic @611,928,20,20
-           text @618.32,931.5,5.36,13 t="1"
-        generic @249,957,382,1
-        generic @249,962,382,30
-         text @249,969,302.87,16 t="Inspect frame"
-         group @559.87,967,71.13,20 lb="⌘ ⌥ I"
-          generic @559.87,967,22.25,20
-           text @565.87,970.5,10.25,13 t="⌘"
-          generic @585.12,967,22.88,20
-           text @591.12,970.5,10.88,13 t="⌥"
-          generic @611,967,20,20
-           text @619.39,970.5,3.21,13 t="I"
+     region #sys-hotkeys @249,723,382,260 lb="Keyboard shortcuts"
+      generic @249,723,382,32
+       image @259,732,14,14 deco
+       textbox #sys-hotkeys:search @279,731.5,342,15 lb="Filter shortcuts" v="" ph="Filter shortcuts…" tab sc=0,0,0,0 end
+      generic @249,767,382,216 sc=0,0,0,7
+       generic @249,767,382,125
+        text @249,767,382,13 t="Navigation"
+        generic @249,784,382,30
+         text @249,791,328.75,16 t="Command palette"
+         group @585.75,789,45.25,20 lb="⌘ K"
+          generic @585.75,789,22.25,20
+           text @591.75,792.5,10.25,13 t="⌘"
+          generic @611,789,20,20
+           text @617.24,792.5,7.51,13 t="K"
+        generic @249,818,382,1
+        generic @249,823,382,30
+         text @249,830,328.75,16 t="Quick file switcher"
+         group @585.75,828,45.25,20 lb="⌘ P"
+          generic @585.75,828,22.25,20
+           text @591.75,831.5,10.25,13 t="⌘"
+          generic @611,828,20,20
+           text @617.4,831.5,7.21,13 t="P"
+        generic @249,857,382,1
+        generic @249,862,382,30
+         text @249,869,328.75,16 t="Toggle sidebar"
+         group @585.75,867,45.25,20 lb="⌘ B"
+          generic @585.75,867,22.25,20
+           text @591.75,870.5,10.25,13 t="⌘"
+          generic @611,867,20,20
+           text @617.28,870.5,7.44,13 t="B"
+       generic @249,904,382,86
+        text @249,904,382,13 t="Studio & Canvas"
+        generic @249,921,382,30
+         text @249,928,328,16 t="Zoom to fit"
+         group @585,926,46,20 lb="⇧ 1"
+          generic @585,926,23,20
+           text @591,929.5,11,13 t="⇧"
+          generic @611,926,20,20
+           text @618.32,929.5,5.36,13 t="1"
+        generic @249,955,382,1
+        generic @249,960,382,30
+         text @249,967,302.87,16 t="Inspect frame"
+         group @559.87,965,71.13,20 lb="⌘ ⌥ I"
+          generic @559.87,965,22.25,20
+           text @565.87,968.5,10.25,13 t="⌘"
+          generic @585.12,965,22.88,20
+           text @591.12,968.5,10.88,13 t="⌥"
+          generic @611,965,20,20
+           text @619.39,968.5,3.21,13 t="I"
     generic @664,661,416,344
      generic @681,678,382,46
       heading @681,678,382,18 t="Terminal (Interactive Console)"

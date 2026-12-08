@@ -4,13 +4,14 @@
 
 use std::rc::Rc;
 
-use weft::{
-    Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, icon, row, text, text_field,
-};
+use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, row, text, text_field};
 
+use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::choice::Tone;
 use crate::divider::Divider;
-use crate::look::{Handler, held_surface, hover_surface, pressable, quick, tone_color, tone_tint};
+use crate::input_shell::{InputShell, InputSize};
+use crate::look::{Handler, tone_tint};
+use crate::tag::Tag;
 
 /// Severity level of a [`LogEntry`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -174,40 +175,15 @@ impl<S: 'static> LogViewer<S> {
         ];
         for (slug, lbl, opt) in levels {
             let active = self.level == opt;
-            let mut chip = row()
-                .key(format!("{key_str}:lvl:{slug}"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(format!("Filter {lbl}"))
-                .h(24.0)
-                .pad_xy(7.0, 0.0)
-                .align(Align::Center)
-                .radius(4.0)
-                .fill(if active { c.accent } else { c.raised })
-                .border(1.0, if active { c.accent } else { c.line })
-                .hover_fill(if active {
-                    c.accent_hover
-                } else {
-                    hover_surface(t, c.raised)
-                })
-                .pressed_fill(if active {
-                    c.accent_hover
-                } else {
-                    held_surface(t, c.raised)
-                })
-                .animate(quick(t))
-                .child(
-                    text(lbl)
-                        .family(Family::Mono)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.semibold)
-                        .color(if active { c.on_accent } else { c.text_muted }),
-                );
+            let mut chip = Button::new(format!("{key_str}:lvl:{slug}"), lbl)
+                .variant(ButtonVariant::Secondary)
+                .size(ButtonSize::XSmall)
+                .selected(active);
             if let Some(cb) = &self.on_level {
                 let cb = Rc::clone(cb);
-                chip = chip.on_press_with(move |s, a| cb(s, a, opt));
+                chip = chip.on_press(move |s, a| cb(s, a, opt));
             }
-            chips = chips.child(pressable(t, chip, false));
+            chips = chips.child(chip.build(cx).label(format!("Filter {lbl}")));
         }
 
         let search_key = format!("{key_str}:search");
@@ -220,6 +196,7 @@ impl<S: 'static> LogViewer<S> {
             .color(c.text_strong)
             .focus_ring(Color::TRANSPARENT)
             .grow(1.0)
+            .h_full()
             .min_w(0.0);
         if let Some(cb) = self.on_query {
             input = input.on_change(move |s, a, v: &str| cb(s, a, v.to_string()));
@@ -228,24 +205,20 @@ impl<S: 'static> LogViewer<S> {
         let toolbar = row()
             .w_full()
             .h(36.0)
-            .pad_xy(6.0, 0.0)
-            .gap(8.0)
+            .pad_xy(t.spacing.s1, 0.0)
+            .gap(t.spacing.s2)
             .align(Align::Center)
             .fill(c.sunken)
             .child(chips)
             .child(
-                row()
+                InputShell::new()
+                    .size(InputSize::Small)
+                    .focused(focused)
+                    .leading_icon(Builtin::Search)
+                    .child(input)
+                    .build(cx)
                     .grow(1.0)
-                    .min_w(100.0)
-                    .h(24.0)
-                    .pad_xy(8.0, 0.0)
-                    .gap(6.0)
-                    .align(Align::Center)
-                    .fill(c.page)
-                    .border(1.0, if focused { c.accent } else { c.line })
-                    .radius(4.0)
-                    .child(icon(Builtin::Search).size(11.0).color(c.text_muted).el())
-                    .child(input),
+                    .min_w(100.0),
             )
             .child(
                 text(format!("{}/{}", matched.len(), self.entries.len()))
@@ -273,14 +246,13 @@ impl<S: 'static> LogViewer<S> {
         } else {
             for (idx, e) in matched {
                 let tone = e.level.tone();
-                let lvl_col = tone_color(t, tone);
                 list_body = list_body.child(
                     row()
                         .w_full()
                         .pad_xy(6.0, 3.0)
-                        .gap(8.0)
+                        .gap(t.spacing.s2)
                         .align(Align::Center)
-                        .radius(4.0)
+                        .radius(t.radii.small)
                         .fill(if e.level == LogLevel::Error {
                             tone_tint(t, Tone::Danger)
                         } else {
@@ -302,20 +274,11 @@ impl<S: 'static> LogViewer<S> {
                                 .shrink(0.0),
                         )
                         .child(
-                            row()
+                            Tag::new(e.level.tag())
+                                .tone(tone)
+                                .build(cx)
                                 .w(44.0)
-                                .h(18.0)
-                                .shrink(0.0)
-                                .radius(3.0)
-                                .fill(tone_tint(t, tone))
-                                .center()
-                                .child(
-                                    text(e.level.tag())
-                                        .family(Family::Mono)
-                                        .font_size(t.text.xs.size)
-                                        .weight(t.text.weight.semibold)
-                                        .color(lvl_col),
-                                ),
+                                .justify(weft::Justify::Center),
                         )
                         .child(
                             text(e.target.clone())

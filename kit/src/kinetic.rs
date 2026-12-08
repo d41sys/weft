@@ -9,13 +9,18 @@ use weft::{
     col, el, icon, path, row, text,
 };
 
-use crate::card::{CardStyle, card_frame};
+use crate::button::ButtonSize;
+use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, expand_spring, gentle, held, hover, hover_selected, hover_surface, pressable,
-    quick, selected_fill, tone_color, tone_ink, tone_tint,
+    Action, Handler, expand_spring, held, hover, hover_selected, hover_surface, pressable, quick,
+    selected_fill, tone_color, tone_ink, tone_tint,
 };
+use crate::progress::ProgressBar;
+use crate::segment_track::{Segment, SegmentTrack};
+use crate::status_indicator::StatusIndicator;
+use crate::tag::Tag;
 
 // ---------------------------------------------------------------------------
 // 1. DynamicIsland (Morphing 3-State Spring Pill)
@@ -108,7 +113,6 @@ impl<S: 'static> DynamicIsland<S> {
     /// Builds the Dynamic Island element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
         let dark = t.scheme.is_dark();
         let pill_bg = if dark {
             Color::rgba8(14, 14, 17, 255)
@@ -130,9 +134,9 @@ impl<S: 'static> DynamicIsland<S> {
             .w_full()
             .align(Align::Center)
             .gap(8.0)
-            .child(el().size(8.0, 8.0).radius(4.0).fill(dot_col).shrink(0.0))
+            .child(StatusIndicator::tone(self.tone).dot_only().build(cx))
             .child(
-                text(self.title)
+                text(self.title.clone())
                     .font_size(t.text.sm.size)
                     .weight(t.text.weight.semibold)
                     .color(fg)
@@ -159,7 +163,7 @@ impl<S: 'static> DynamicIsland<S> {
                 .hover_fill(Color::WHITE.with_alpha(0.18))
                 .animate(quick(t))
                 .child(icon(Builtin::Shrink).size(11.0).color(fg).into());
-            if let Some(ref cb) = self.on_state {
+            if let Some(cb) = &self.on_state {
                 let f = Rc::clone(cb);
                 close_btn = close_btn.on_press_with(move |s, a| f(s, a, IslandState::Compact));
             }
@@ -190,25 +194,17 @@ impl<S: 'static> DynamicIsland<S> {
 
         if self.state == IslandState::Activity || self.state == IslandState::Expanded {
             island = island.child(
-                row()
-                    .w_full()
-                    .h(5.0)
-                    .radius(3.0)
-                    .fill(Color::WHITE.with_alpha(0.14))
-                    .clip()
-                    .child(
-                        el().w(0.0)
-                            .grow(self.progress.max(0.001))
-                            .h_full()
-                            .radius(3.0)
-                            .fill(dot_col)
-                            .animate(gentle(t)),
-                    )
-                    .child(el().w(0.0).grow((1.0 - self.progress).max(0.0001))),
+                ProgressBar::new(format!("{}:progress", self.key), self.title.clone())
+                    .value(Some(f64::from(self.progress)))
+                    .tone(self.tone)
+                    .build(cx)
+                    .w_full(),
             );
         }
 
         if self.state == IslandState::Expanded {
+            // Hand-built: the island is a fixed dark pill in both schemes, so the
+            // theme-ink Primary button would vanish against it in light mode.
             let mut act_btn = row()
                 .key(format!("{}:act", self.key))
                 .role(Role::Button)
@@ -234,58 +230,45 @@ impl<S: 'static> DynamicIsland<S> {
                 row()
                     .w_full()
                     .align(Align::Center)
-                    .gap(8.0)
+                    .gap(t.spacing.s2)
                     .child(
                         text(self.subtitle)
                             .font_size(t.text.xs.size)
                             .color(fg_muted)
                             .grow(1.0),
                     )
-                    .child(pressable(t, act_btn, false).focus_ring(Color::TRANSPARENT)),
+                    .child(pressable(t, act_btn, false)),
             );
         }
 
-        // Mode switcher pills beneath the island so users can morph directly between all 3 states
-        let mut switcher = row().align(Align::Center).gap(4.0);
-        for (st, lbl) in [
+        // Mode switcher beneath the island so users can morph directly between all 3 states
+        let states = [
             (IslandState::Compact, "Compact"),
             (IslandState::Activity, "Activity"),
             (IslandState::Expanded, "Expanded"),
-        ] {
-            let active = self.state == st;
-            let mut b = row()
+        ];
+        let mut switcher = SegmentTrack::new(format!("{}:states", self.key), "Island state")
+            .role(Role::TabList)
+            .size(ButtonSize::XSmall)
+            .equal(false)
+            .selected(states.iter().position(|(st, _)| *st == self.state));
+        for (_, lbl) in states {
+            switcher = switcher.segment(Segment::new(lbl));
+        }
+        let switcher = switcher.build_with(cx, |i, cell| {
+            let (st, lbl) = states[i];
+            let mut cell = cell
                 .key(format!("{}:st:{st:?}", self.key))
                 .role(Role::Tab)
                 .label(lbl)
-                .selected(active)
-                .h(24.0)
-                .pad_xy(9.0, 0.0)
-                .center()
-                .radius(t.radii.pill)
-                .fill(if active {
-                    selected_fill(t)
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if active { hover_selected(t) } else { hover(t) })
-                .border(1.0, if active { c.line_strong } else { c.line })
-                .animate(quick(t))
-                .child(
-                    text(lbl)
-                        .font_size(t.text.xs.size)
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if active { c.text_strong } else { c.text_muted }),
-                );
-            if let Some(ref cb) = self.on_state {
+                .selected(self.state == st)
+                .focusable();
+            if let Some(cb) = &self.on_state {
                 let f = Rc::clone(cb);
-                b = b.on_press_with(move |s, a| f(s, a, st));
+                cell = cell.on_press_with(move |s, a| f(s, a, st));
             }
-            switcher = switcher.child(pressable(t, b, false).focus_ring(Color::TRANSPARENT));
-        }
+            cell
+        });
 
         col()
             .key(self.key)
@@ -484,7 +467,7 @@ impl AnimatedBeam {
                 .size(52.0, 52.0)
                 .center()
                 .gap(2.0)
-                .radius(14.0)
+                .radius(t.radii.large)
                 .fill(tone_tint(t, Tone::Accent))
                 .border(1.5, c.accent)
                 .child(
@@ -507,7 +490,7 @@ impl AnimatedBeam {
             .label("Animated integration beam diagram")
             .w_full()
             .center()
-            .pad_xy(8.0, 4.0)
+            .pad_xy(t.spacing.s2, t.spacing.s1)
             .child(stage)
     }
 }
@@ -623,18 +606,17 @@ impl<S: 'static> AgentFleet<S> {
             .filter(|a| a.status == FleetStatus::Running)
             .count();
 
-        let mut list = col().w_full().pad(4.0).gap(3.0);
+        let mut list = col().w_full().pad(t.spacing.s1).gap(3.0);
         for ag in self.agents {
             let active = self.selected.as_deref() == Some(ag.id.as_str());
             let tone = ag.status.tone();
-            let colr = tone_color(t, tone);
             let mut item = col()
                 .key(format!("{}:ag:{}", self.key, ag.id))
                 .role(Role::ListItem)
                 .label(ag.role.clone())
                 .selected(active)
                 .w_full()
-                .pad_xy(8.0, 7.0)
+                .pad_xy(t.spacing.s2, 7.0)
                 .gap(5.0)
                 .radius(t.radii.small)
                 .fill(if active {
@@ -649,7 +631,7 @@ impl<S: 'static> AgentFleet<S> {
                     row()
                         .w_full()
                         .align(Align::Center)
-                        .gap(8.0)
+                        .gap(t.spacing.s2)
                         .child(
                             text(ag.role)
                                 .font_size(t.text.xs.size)
@@ -657,20 +639,7 @@ impl<S: 'static> AgentFleet<S> {
                                 .color(c.text_strong)
                                 .grow(1.0),
                         )
-                        .child(
-                            row()
-                                .h(18.0)
-                                .pad_xy(6.0, 0.0)
-                                .center()
-                                .radius(t.radii.pill)
-                                .fill(tone_tint(t, tone))
-                                .child(
-                                    text(ag.status.label())
-                                        .font_size(t.text.xs.size)
-                                        .weight(t.text.weight.semibold)
-                                        .color(tone_ink(t, tone)),
-                                ),
-                        )
+                        .child(Tag::new(ag.status.label()).tone(tone).build(cx))
                         .child(
                             text(ag.tokens)
                                 .w(64.0)
@@ -693,24 +662,18 @@ impl<S: 'static> AgentFleet<S> {
                                 .grow(1.0),
                         )
                         .child(
-                            row()
-                                .w(72.0)
-                                .shrink(0.0)
-                                .h(4.0)
-                                .radius(2.0)
-                                .fill(c.sunken)
-                                .clip()
-                                .child(
-                                    el().w(0.0)
-                                        .grow(ag.progress.max(0.001))
-                                        .h_full()
-                                        .radius(2.0)
-                                        .fill(colr),
-                                )
-                                .child(el().w(0.0).grow((1.0 - ag.progress).max(0.0001))),
+                            ProgressBar::new(
+                                format!("{}:ag:{}:progress", self.key, ag.id),
+                                format!("{} progress", ag.status.label()),
+                            )
+                            .value(Some(f64::from(ag.progress)))
+                            .tone(tone)
+                            .build(cx)
+                            .w(72.0)
+                            .shrink(0.0),
                         ),
                 );
-            if let Some(ref cb) = self.on_select {
+            if let Some(cb) = &self.on_select {
                 let f = Rc::clone(cb);
                 let id = ag.id;
                 item = item.on_press_with(move |s, a| f(s, a, id.clone()));
@@ -727,9 +690,9 @@ impl<S: 'static> AgentFleet<S> {
             .child(
                 row()
                     .w_full()
-                    .pad_xy(12.0, 8.0)
+                    .pad_xy(t.spacing.s3, t.spacing.s2)
                     .align(Align::Center)
-                    .gap(8.0)
+                    .gap(t.spacing.s2)
                     .child(icon(Builtin::Bot).size(14.0).color(c.accent).into())
                     .child(
                         text("Active Agent Fleet")
@@ -818,7 +781,7 @@ impl CostWaterfall {
                 row()
                     .w_full()
                     .align(Align::Center)
-                    .gap(8.0)
+                    .gap(t.spacing.s2)
                     .child(
                         text(st.label.clone())
                             .w(74.0)
@@ -830,7 +793,7 @@ impl CostWaterfall {
                         row()
                             .grow(1.0)
                             .h(14.0)
-                            .radius(4.0)
+                            .radius(t.radii.small)
                             .fill(c.sunken)
                             .clip()
                             .child(el().w(0.0).grow(start_frac.max(0.0001)))
@@ -863,7 +826,7 @@ impl CostWaterfall {
             .role(Role::Image)
             .label("Cost waterfall")
             .w_full()
-            .pad(12.0)
+            .pad(t.spacing.s3)
             .gap(10.0)
             .child(
                 row()
@@ -934,7 +897,7 @@ impl GuardrailFunnel {
     }
 
     /// Builds the guardrail pipeline element.
-    pub fn build<S>(self, cx: &Cx) -> El<S> {
+    pub fn build<S: 'static>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
 
@@ -949,7 +912,7 @@ impl GuardrailFunnel {
                 card_frame(t, CardStyle::Sunken, row())
                     .w_full()
                     .pad_xy(10.0, 7.0)
-                    .gap(8.0)
+                    .gap(t.spacing.s2)
                     .align(Align::Center)
                     .child(
                         text(format!("0{}", i + 1))
@@ -980,32 +943,15 @@ impl GuardrailFunnel {
                             .color(tone_ink(t, Tone::Success)),
                     )
                     .child(
-                        row()
-                            .w(70.0)
-                            .shrink(0.0)
-                            .h(18.0)
-                            .center()
-                            .radius(t.radii.pill)
-                            .fill(if g.blocked == 0 {
-                                tone_tint(t, Tone::Success)
+                        Tag::new(format!("{} blocked", g.blocked))
+                            .tone(if g.blocked == 0 {
+                                Tone::Success
                             } else {
-                                tone_tint(t, Tone::Danger)
+                                Tone::Danger
                             })
-                            .child(
-                                text(if g.blocked == 0 {
-                                    "0 blocked".into()
-                                } else {
-                                    format!("{} blocked", g.blocked)
-                                })
-                                .family(Family::Mono)
-                                .font_size(t.text.xs.size)
-                                .weight(t.text.weight.semibold)
-                                .color(if g.blocked == 0 {
-                                    tone_ink(t, Tone::Success)
-                                } else {
-                                    tone_ink(t, Tone::Danger)
-                                }),
-                            ),
+                            .build(cx)
+                            .min_w(70.0)
+                            .justify(Justify::Center),
                     ),
             );
         }
@@ -1015,8 +961,8 @@ impl GuardrailFunnel {
             .role(Role::Region)
             .label("Guardrail pipeline")
             .w_full()
-            .pad(12.0)
-            .gap(8.0)
+            .pad(t.spacing.s3)
+            .gap(t.spacing.s2)
             .child(list)
     }
 }
@@ -1073,19 +1019,9 @@ impl<S: 'static> BorderBeamCard<S> {
         let c = &t.colors;
         let colr = tone_color(t, self.tone);
 
-        let mut card = col()
+        let mut card = Card::new()
             .key(self.key)
-            .role(Role::Button)
-            .label(self.title.clone())
-            .w_full()
-            .fill(c.raised)
-            .hover_fill(hover_surface(t, c.raised))
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .border(1.0, colr.with_alpha(0.38))
-            .hover_border(colr)
-            .radius(t.radii.large)
-            .clip()
-            .animate(quick(t))
+            .pad(0.0)
             // Luminous top beam highlight strip
             .child(
                 row()
@@ -1098,13 +1034,13 @@ impl<S: 'static> BorderBeamCard<S> {
             .child(
                 col()
                     .w_full()
-                    .pad(14.0)
-                    .gap(8.0)
+                    .pad(t.spacing.s4)
+                    .gap(t.spacing.s2)
                     .child(
                         row()
                             .w_full()
                             .align(Align::Center)
-                            .gap(8.0)
+                            .gap(t.spacing.s2)
                             .child(
                                 row()
                                     .size(28.0, 28.0)
@@ -1135,7 +1071,7 @@ impl<S: 'static> BorderBeamCard<S> {
                             ),
                     )
                     .child(
-                        text(self.title)
+                        text(self.title.clone())
                             .font_size(t.text.sm.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
@@ -1147,9 +1083,13 @@ impl<S: 'static> BorderBeamCard<S> {
                     ),
             );
         if let Some(cb) = self.on_press {
-            card = card.on_press_with(move |s, a| cb(s, a));
+            card = card.on_press(self.title.clone(), move |s, a| cb(s, a));
         }
-        pressable(t, card, false).focus_ring(c.focus_ring)
+        card.build(cx)
+            .gap(0.0)
+            .clip()
+            .border(1.0, colr.with_alpha(0.38))
+            .hover_border(colr)
     }
 }
 
@@ -1228,12 +1168,12 @@ impl<S: 'static> InteractiveGrid<S> {
                     .key(format!("{}:g:{idx}", self.key))
                     .grow(1.0)
                     .h(22.0)
-                    .radius(4.0)
+                    .radius(t.radii.small)
                     .fill(bg)
                     .hover_fill(c.accent.with_alpha(0.45))
                     .border(1.0, brd)
                     .animate(quick(t));
-                if let Some(ref cb) = self.on_hover {
+                if let Some(cb) = &self.on_hover {
                     let f = Rc::clone(cb);
                     cell = cell.on_hover_with(move |s, a, over| {
                         if over {
@@ -1241,7 +1181,7 @@ impl<S: 'static> InteractiveGrid<S> {
                         }
                     });
                 }
-                if let Some(ref cb) = self.on_click {
+                if let Some(cb) = &self.on_click {
                     let f = Rc::clone(cb);
                     cell = cell.on_press_with(move |s, a| f(s, a, idx));
                 }
@@ -1255,7 +1195,7 @@ impl<S: 'static> InteractiveGrid<S> {
             .role(Role::Region)
             .label("Interactive grid matrix")
             .w_full()
-            .pad(10.0)
+            .pad(t.spacing.s3)
             .child(matrix);
         if let Some(cb) = self.on_hover {
             wrap = wrap.on_hover_with(move |s, a, over| {
@@ -1264,8 +1204,6 @@ impl<S: 'static> InteractiveGrid<S> {
                 }
             });
         }
-        // Keep Justify used cleanly
-        let _ = Justify::Center;
         wrap
     }
 }

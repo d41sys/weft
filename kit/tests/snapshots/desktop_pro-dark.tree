@@ -358,8 +358,7 @@ generic @0,0,1100,900
         generic @250,841,2.5,20
         tab #dp-ab:r:git @254,834,34,34 lb="Source control" tab
          image @262.5,842.5,17,17 deco
-         generic @272,836,14,14
-          text @275.19,836.5,7.62,13 t="4"
+         image @275,839,8,8 lb="4 new"
        generic @250,872,42,34
         generic @250,879,2.5,20
         tab #dp-ab:r:search @254,872,34,34 lb="Search" tab

@@ -361,33 +361,31 @@ generic @0,0,1100,1660
            generic @899.75,709,0,0
            generic @899.75,709,87.25,0
          text @997,702.5,62,13 t="-14.2%"
-   generic @232,761,848,335
-    generic @232,761,357.76,335
-     generic @232,761,357.76,335
+   generic @232,761,848,307
+    generic @232,761,357.76,307
+     generic @232,761,357.76,307
       generic @232,761,357.76,33
        heading @232,761,357.76,18 t="FormErrorSummary"
        text @232,781,357.76,13 t="WCAG 2.2 alert card with focus-jump links to invalid fields."
-      generic @232,802,357.76,294
-       alert #oc-errors @245,815,331.76,138 lb="2 errors need attention"
+      generic @232,802,357.76,266
+       alert #oc-errors @245,815,331.76,110 lb="2 errors need attention"
         generic @258,828,305.76,16
          image @258,828.5,15,15 deco
          text @281,828,144.96,16 t="2 errors need attention"
-        generic @258,852,305.76,88
-         button #oc-errors:err-oc-field-email @258,852,305.76,42 lb="Jump to Work email: Enter a valid work email address" tab
-          generic @266,857,12,16
-           image @266,859,12,12 deco
-          text @284,857,271.76,32 t="Work email: Enter a valid work email address"
-         button #oc-errors:err-oc-field-budget @258,898,305.76,42 lb="Jump to Budget cap: Monthly cap must be at least $100" tab
-          generic @266,903,12,16
-           image @266,905,12,12 deco
-          text @284,903,271.76,32 t="Budget cap: Monthly cap must be at least $100"
-       generic @245,963,331.76,55
-        text @245,963,331.76,15 t="Work email"
-        textbox #oc-field-email @245,982,331.76,36 lb="Work email" v="ada@invalid" ph="ada@studio.dev" sel=[11,11] caret=11 tab sc=0,0,0,0 end
-       generic @245,1028,331.76,55
-        text @245,1028,331.76,15 t="Budget cap (USD)"
-        textbox #oc-field-budget @245,1047,331.76,36 lb="Budget cap" v="40" ph="250" sel=[2,2] caret=2 tab sc=0,0,0,0 end
-    generic @605.76,761,474.24,335
+        generic @258,852,305.76,60
+         button #oc-errors:err-oc-field-email @258,852,305.76,28 lb="Jump to Work email: Enter a valid work email address" tab
+          image @266,859,14,14 deco
+          text @286,850,269.76,32 t="Work email: Enter a valid work email address"
+         button #oc-errors:err-oc-field-budget @258,884,305.76,28 lb="Jump to Budget cap: Monthly cap must be at least $100" tab
+          image @266,891,14,14 deco
+          text @286,882,269.76,32 t="Budget cap: Monthly cap must be at least $100"
+       generic @245,935,331.76,55
+        text @245,935,331.76,15 t="Work email"
+        textbox #oc-field-email @245,954,331.76,36 lb="Work email" v="ada@invalid" ph="ada@studio.dev" sel=[11,11] caret=11 tab sc=0,0,0,0 end
+       generic @245,1000,331.76,55
+        text @245,1000,331.76,15 t="Budget cap (USD)"
+        textbox #oc-field-budget @245,1019,331.76,36 lb="Budget cap" v="40" ph="250" sel=[2,2] caret=2 tab sc=0,0,0,0 end
+    generic @605.76,761,474.24,307
      generic @605.76,761,474.24,255
       generic @605.76,761,474.24,33
        heading @605.76,761,474.24,18 t="EmojiPicker"
@@ -448,139 +446,139 @@ generic @0,0,1100,1660
         text @656.76,979,39.31,16 t="rocket"
         generic @704.07,987,291.53,0
         text @1003.6,980.5,54.4,13 t=":rocket:"
-   generic @232,1120,848,252
-    generic @232,1120,357.76,252
-     generic @232,1120,357.76,225
-      generic @232,1120,357.76,33
-       heading @232,1120,357.76,18 t="ConversationItem"
-       text @232,1140,357.76,13 t="Sidebar rows with Avatar, presence dot, pin, and unread pill."
-      generic @232,1161,357.76,184
-       listitem #oc-conv-design @241,1170,339.76,54 lb="Design Review, 3 unread, 2m" tab
-        image @251,1180,34,34 lb="Design Review, Available"
-         generic @251,1180,34,34
-          text @258.9,1189.5,18.19,15 t="DR"
-         generic @274.5,1203.5,12.5,12.5
-          generic @276.5,1205.5,8.5,8.5
-        generic @295,1178,275.76,38
-         generic @295,1178,275.76,16
-          text @295,1178,236.42,16 t="Design Review"
-          image @537.42,1180.5,11,11 deco
-          text @554.42,1179.5,16.34,13 t="2m"
-         generic @295,1196,275.76,20
-          text @295,1198,244.63,16 t="Updated the treemap contrast ratios for light mode."
-          generic @545.63,1196,25.13,20
-           text @554.63,1199.5,7.13,13 t="3"
-       listitem #oc-conv-shaders @241,1228,339.76,54 lb="Shader Pipeline, 1 unread, 18m" tab
-        image @251,1238,34,34 lb="Shader Pipeline, Away"
-         generic @251,1238,34,34
-          text @259.54,1247.5,16.92,15 t="SP"
-         generic @274.5,1261.5,12.5,12.5
-          generic @276.5,1263.5,8.5,8.5
-        generic @295,1236,275.76,38
-         generic @295,1236,275.76,16
-          text @295,1236,247.87,16 t="Shader Pipeline"
-          text @548.87,1237.5,21.89,13 t="18m"
-         generic @295,1254,275.76,20
-          text @295,1256,246.4,16 t="WGSL pre-pass builds cleanly with zero warnings."
-          generic @547.4,1254,23.36,20
-           text @556.4,1257.5,5.36,13 t="1"
-       listitem #oc-conv-release @241,1286,339.76,50 lb="Release 2.4, 1h" tab
-        image @251,1294,34,34 lb="Release 2.4, Do not disturb"
-         generic @251,1294,34,34
-          text @259.62,1303.5,16.76,15 t="R2"
-         generic @274.5,1317.5,12.5,12.5
-          generic @276.5,1319.5,8.5,8.5
-           generic @278.63,1323,4.25,1.5
-        generic @295,1294,275.76,34
-         generic @295,1294,275.76,16
-          text @295,1294,258.06,16 t="Release 2.4"
-          text @559.06,1295.5,11.7,13 t="1h"
-         generic @295,1312,275.76,16
-          text @295,1312,275.76,16 t="All 35 gallery snapshot scripts passed on Metal."
-    generic @605.76,1120,474.24,252
-     generic @605.76,1120,474.24,252
-      generic @605.76,1120,474.24,33
-       heading @605.76,1120,474.24,18 t="ChatMessage & Live Status"
-       text @605.76,1140,474.24,13 t="Reusable bubbles with 0 Hz idle TypingIndicator and WorkingIndicator."
-      generic @605.76,1161,474.24,211
-       listitem #oc-msg-user @605.76,1161,474.24,59 lb="Ada Lovelace, 10:14"
-        image @618.76,1172,30,30 lb="Ada Lovelace"
-         generic @618.76,1172,30,30
-          text @626.33,1180.5,14.85,13 t="AL"
-        generic @658.76,1172,408.24,37
-         generic @658.76,1172,408.24,16
-          text @658.76,1172,83.18,16 t="Ada Lovelace"
-          generic @747.94,1180,285.25,0
-          text @1039.2,1173.5,27.8,13 t="10:14"
-         text @658.76,1193,408.24,16 t="Can you audit idle wakeups across the new Tier 1 indicators?"
-       listitem #oc-msg-ai @605.76,1228,474.24,104 lb="Weft Assistant, 10:14"
-        image @618.76,1239,30,30 lb="Weft Assistant"
-         generic @618.76,1239,30,30
-          text @624.33,1247.5,18.87,13 t="WA"
-        generic @658.76,1239,408.24,82
-         generic @658.76,1239,408.24,20
-          text @658.76,1241,92.14,16 t="Weft Assistant"
-          generic @756.9,1239,49.69,20
-           text @765.9,1242.5,31.69,13 t="Agent"
-          generic @812.58,1249,220.61,0
-          text @1039.2,1242.5,27.8,13 t="10:14"
-         text @658.76,1264,408.24,32 t="Verified: TypingIndicator, WorkingIndicator, and VoiceVisualizer skip cx.phase completely when idle or under reduced motion."
-         generic @658.76,1301,408.24,20
-          generic @658.76,1301,65.24,20
-           text @667.76,1304.5,47.24,13 t="0 Hz idle"
-          generic @730,1301,70.56,20
-           text @739,1304.5,52.56,13 t="WCAG AA"
-       generic @605.76,1340,474.24,32
-        status #oc-typing @605.76,1340,140.37,32 lb="Ana is typing"
-         generic @618.76,1353,26,6
-          generic @618.76,1353,6,6
-          generic @628.76,1353,6,6
-          generic @638.76,1353,6,6
-         text @652.76,1348,80.37,16 t="Ana is typing"
-        status #oc-working @754.13,1341,175.26,30 lb="Inspecting shaders…"
-         generic @766.13,1349,14,14
-          image @766.13,1349,14,14 deco trim_end=1 trim_start=0
-          image @766.13,1349,14,14 deco trim_end=0.32 trim_start=0
-         text @788.13,1348,129.26,16 t="Inspecting shaders…"
-   generic @232,1396,848,195
-    generic @232,1396,848,33
-     heading @232,1396,848,18 t="VoiceVisualizer"
-     text @232,1416,848,13 t="Audio-reactive Orb (GPU Path concentric rings) and Bars variants with strict 0 Hz Idle state."
-    generic @232,1437,848,154
-     generic @232,1437,272,154
-      button #oc-voice-orb @232,1437,272,154 lb="Voice: Listening" tab
-       generic @324,1452,88,88
-        image @324,1452,88,88 deco trim_end=1 trim_start=0
-        image @324,1452,88,88 deco trim_end=1 trim_start=0
-        image @324,1452,88,88 deco trim_end=1 trim_start=0
-        generic @324,1452,88,88
-         image @358.32,1486.32,19.36,19.36 deco
-       generic @333.42,1552,69.15,24
-        text @343.42,1557.5,49.15,13 t="Listening"
-     generic @520,1437,272,154
-      button #oc-voice-bars @520,1437,272,154 lb="Voice: Listening" tab
-       generic @609,1452,94,88
-        generic @609,1464.32,94,63.36
-         generic #oc-voice-bars:bar0 @609,1485.1,6,21.8
-         generic #oc-voice-bars:bar1 @620,1481.94,6,28.12
-         generic #oc-voice-bars:bar2 @631,1478.93,6,34.14
-         generic #oc-voice-bars:bar3 @642,1477.01,6,37.99
-         generic #oc-voice-bars:bar4 @653,1476.46,6,39.08
-         generic #oc-voice-bars:bar5 @664,1477.01,6,37.99
-         generic #oc-voice-bars:bar6 @675,1478.93,6,34.14
-         generic #oc-voice-bars:bar7 @686,1481.94,6,28.12
-         generic #oc-voice-bars:bar8 @697,1485.1,6,21.8
-       generic @621.42,1552,69.15,24
-        text @631.42,1557.5,49.15,13 t="Listening"
-     generic @808,1437,272,154
-      status #oc-voice-idle @808,1437,272,154 lb="Voice: Idle (0 Hz)"
-       generic @900,1452,88,88
-        image @900,1452,88,88 deco trim_end=1 trim_start=0
-        image @900,1452,88,88 deco trim_end=1 trim_start=0
-        image @900,1452,88,88 deco trim_end=1 trim_start=0
-        generic @900,1452,88,88
-         image @934.32,1486.32,19.36,19.36 deco
-       generic @905.79,1552,76.41,24
-        text @915.79,1557.5,56.41,13 t="Idle (0 Hz)"
-   text #oc-note @232,1615,848,16 t="Select a treemap tile, click a chart point, jump to a form error, pick an emoji, or cycle voice state."
+   generic @232,1092,848,252
+    generic @232,1092,357.76,252
+     generic @232,1092,357.76,225
+      generic @232,1092,357.76,33
+       heading @232,1092,357.76,18 t="ConversationItem"
+       text @232,1112,357.76,13 t="Sidebar rows with Avatar, presence dot, pin, and unread pill."
+      generic @232,1133,357.76,184
+       listitem #oc-conv-design @241,1142,339.76,54 lb="Design Review, 3 unread, 2m" tab
+        image @251,1152,34,34 lb="Design Review, Available"
+         generic @251,1152,34,34
+          text @258.9,1161.5,18.19,15 t="DR"
+         generic @274.5,1175.5,12.5,12.5
+          generic @276.5,1177.5,8.5,8.5
+        generic @295,1150,275.76,38
+         generic @295,1150,275.76,16
+          text @295,1150,236.42,16 t="Design Review"
+          image @537.42,1152.5,11,11 deco
+          text @554.42,1151.5,16.34,13 t="2m"
+         generic @295,1168,275.76,20
+          text @295,1170,244.63,16 t="Updated the treemap contrast ratios for light mode."
+          generic @545.63,1168,25.13,20
+           text @554.63,1171.5,7.13,13 t="3"
+       listitem #oc-conv-shaders @241,1200,339.76,54 lb="Shader Pipeline, 1 unread, 18m" tab
+        image @251,1210,34,34 lb="Shader Pipeline, Away"
+         generic @251,1210,34,34
+          text @259.54,1219.5,16.92,15 t="SP"
+         generic @274.5,1233.5,12.5,12.5
+          generic @276.5,1235.5,8.5,8.5
+        generic @295,1208,275.76,38
+         generic @295,1208,275.76,16
+          text @295,1208,247.87,16 t="Shader Pipeline"
+          text @548.87,1209.5,21.89,13 t="18m"
+         generic @295,1226,275.76,20
+          text @295,1228,246.4,16 t="WGSL pre-pass builds cleanly with zero warnings."
+          generic @547.4,1226,23.36,20
+           text @556.4,1229.5,5.36,13 t="1"
+       listitem #oc-conv-release @241,1258,339.76,50 lb="Release 2.4, 1h" tab
+        image @251,1266,34,34 lb="Release 2.4, Do not disturb"
+         generic @251,1266,34,34
+          text @259.62,1275.5,16.76,15 t="R2"
+         generic @274.5,1289.5,12.5,12.5
+          generic @276.5,1291.5,8.5,8.5
+           generic @278.63,1295,4.25,1.5
+        generic @295,1266,275.76,34
+         generic @295,1266,275.76,16
+          text @295,1266,258.06,16 t="Release 2.4"
+          text @559.06,1267.5,11.7,13 t="1h"
+         generic @295,1284,275.76,16
+          text @295,1284,275.76,16 t="All 35 gallery snapshot scripts passed on Metal."
+    generic @605.76,1092,474.24,252
+     generic @605.76,1092,474.24,252
+      generic @605.76,1092,474.24,33
+       heading @605.76,1092,474.24,18 t="ChatMessage & Live Status"
+       text @605.76,1112,474.24,13 t="Reusable bubbles with 0 Hz idle TypingIndicator and WorkingIndicator."
+      generic @605.76,1133,474.24,211
+       listitem #oc-msg-user @605.76,1133,474.24,59 lb="Ada Lovelace, 10:14"
+        image @618.76,1144,30,30 lb="Ada Lovelace"
+         generic @618.76,1144,30,30
+          text @626.33,1152.5,14.85,13 t="AL"
+        generic @658.76,1144,408.24,37
+         generic @658.76,1144,408.24,16
+          text @658.76,1144,83.18,16 t="Ada Lovelace"
+          generic @747.94,1152,285.25,0
+          text @1039.2,1145.5,27.8,13 t="10:14"
+         text @658.76,1165,408.24,16 t="Can you audit idle wakeups across the new Tier 1 indicators?"
+       listitem #oc-msg-ai @605.76,1200,474.24,104 lb="Weft Assistant, 10:14"
+        image @618.76,1211,30,30 lb="Weft Assistant"
+         generic @618.76,1211,30,30
+          text @624.33,1219.5,18.87,13 t="WA"
+        generic @658.76,1211,408.24,82
+         generic @658.76,1211,408.24,20
+          text @658.76,1213,92.14,16 t="Weft Assistant"
+          generic @756.9,1211,49.69,20
+           text @765.9,1214.5,31.69,13 t="Agent"
+          generic @812.58,1221,220.61,0
+          text @1039.2,1214.5,27.8,13 t="10:14"
+         text @658.76,1236,408.24,32 t="Verified: TypingIndicator, WorkingIndicator, and VoiceVisualizer skip cx.phase completely when idle or under reduced motion."
+         generic @658.76,1273,408.24,20
+          generic @658.76,1273,65.24,20
+           text @667.76,1276.5,47.24,13 t="0 Hz idle"
+          generic @730,1273,70.56,20
+           text @739,1276.5,52.56,13 t="WCAG AA"
+       generic @605.76,1312,474.24,32
+        status #oc-typing @605.76,1312,140.37,32 lb="Ana is typing"
+         generic @618.76,1325,26,6
+          generic @618.76,1325,6,6
+          generic @628.76,1325,6,6
+          generic @638.76,1325,6,6
+         text @652.76,1320,80.37,16 t="Ana is typing"
+        status #oc-working @754.13,1313,175.26,30 lb="Inspecting shaders…"
+         generic @766.13,1321,14,14
+          image @766.13,1321,14,14 deco trim_end=1 trim_start=0
+          image @766.13,1321,14,14 deco trim_end=0.32 trim_start=0
+         text @788.13,1320,129.26,16 t="Inspecting shaders…"
+   generic @232,1368,848,195
+    generic @232,1368,848,33
+     heading @232,1368,848,18 t="VoiceVisualizer"
+     text @232,1388,848,13 t="Audio-reactive Orb (GPU Path concentric rings) and Bars variants with strict 0 Hz Idle state."
+    generic @232,1409,848,154
+     generic @232,1409,272,154
+      button #oc-voice-orb @232,1409,272,154 lb="Voice: Listening" tab
+       generic @324,1424,88,88
+        image @324,1424,88,88 deco trim_end=1 trim_start=0
+        image @324,1424,88,88 deco trim_end=1 trim_start=0
+        image @324,1424,88,88 deco trim_end=1 trim_start=0
+        generic @324,1424,88,88
+         image @358.32,1458.32,19.36,19.36 deco
+       generic @333.42,1524,69.15,24
+        text @343.42,1529.5,49.15,13 t="Listening"
+     generic @520,1409,272,154
+      button #oc-voice-bars @520,1409,272,154 lb="Voice: Listening" tab
+       generic @609,1424,94,88
+        generic @609,1436.32,94,63.36
+         generic #oc-voice-bars:bar0 @609,1457.1,6,21.8
+         generic #oc-voice-bars:bar1 @620,1453.94,6,28.12
+         generic #oc-voice-bars:bar2 @631,1450.93,6,34.14
+         generic #oc-voice-bars:bar3 @642,1449.01,6,37.99
+         generic #oc-voice-bars:bar4 @653,1448.46,6,39.08
+         generic #oc-voice-bars:bar5 @664,1449.01,6,37.99
+         generic #oc-voice-bars:bar6 @675,1450.93,6,34.14
+         generic #oc-voice-bars:bar7 @686,1453.94,6,28.12
+         generic #oc-voice-bars:bar8 @697,1457.1,6,21.8
+       generic @621.42,1524,69.15,24
+        text @631.42,1529.5,49.15,13 t="Listening"
+     generic @808,1409,272,154
+      status #oc-voice-idle @808,1409,272,154 lb="Voice: Idle (0 Hz)"
+       generic @900,1424,88,88
+        image @900,1424,88,88 deco trim_end=1 trim_start=0
+        image @900,1424,88,88 deco trim_end=1 trim_start=0
+        image @900,1424,88,88 deco trim_end=1 trim_start=0
+        generic @900,1424,88,88
+         image @934.32,1458.32,19.36,19.36 deco
+       generic @905.79,1524,76.41,24
+        text @915.79,1529.5,56.41,13 t="Idle (0 Hz)"
+   text #oc-note @232,1587,848,16 t="Select a treemap tile, click a chart point, jump to a form error, pick an emoji, or cycle voice state."
  group #toasts @1084,1644,0,0 lb="Notifications"

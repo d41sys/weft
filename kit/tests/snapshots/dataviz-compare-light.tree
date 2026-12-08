@@ -157,7 +157,7 @@ generic @0,0,1100,900
   generic @232,20,848,50
    heading @232,20,848,30 t="DataViz & analytics"
    text @232,54,848,16 t="Multi-series GPU RadarChart, conversion FunnelChart, financial OHLC CandlestickChart, StackedBarChart, and monthly CalendarSchedule."
-  generic #dv-scroll @232,86,848,794 sc=0,1020,0,1607
+  generic #dv-scroll @232,86,848,794 sc=0,1020,0,1603
    generic @232,-934,848,329
     generic @232,-934,416,329
      generic @232,-934,416,329
@@ -679,11 +679,11 @@ generic @0,0,1100,900
          text @811,901.5,123,16 t="Tomasz Nowak"
          text @811,919.5,123,13 t="Design Tokens"
          text @811,934.5,123,12 t="CRAFT"
-   generic @232,1013,848,422
+   generic @232,1013,848,418
     generic @249,1030,814,33
      heading @249,1030,814,18 t="GeoMap (Dotted Vector World Map)"
      text @249,1050,814,13 t="Pure 2D weft::Path dotted landmass with interactive region pins and curved replication arcs (0 deps, 0 Hz idle)."
-    group #dv-geo @249,1075,814,343 lb="Global edge clusters"
+    group #dv-geo @249,1075,814,339 lb="Global edge clusters"
      generic @249,1075,814,13
       text @249,1075,265.19,13 t="San Francisco (37.8°N, 122.4°W) · 11 ms"
       text @1022.2,1075,40.8,13 t="6 arcs"
@@ -712,30 +712,24 @@ generic @0,0,1100,900
         generic @962,1320,8,8
        generic @332,1150,160.8,22
         text @341,1154.5,142.8,13 t="San Francisco · 11 ms"
-     generic @249,1394,814,24
-      button #dv-geo:chip-sfo @249,1394,142.98,24 lb="Select San Francisco" tab
-       generic @258,1403,6,6
-       text @269,1399.5,76.52,13 t="San Francisco"
-       text @350.52,1400,32.45,12 t="11 ms"
-      button #dv-geo:chip-nyc @397.98,1394,110.61,24 lb="Select New York" tab
-       generic @406.98,1403,6,6
-       text @417.98,1399.5,50.65,13 t="New York"
-       text @473.63,1400,25.96,12 t="9 ms"
-      button #dv-geo:chip-fra @514.59,1394,116.27,24 lb="Select Frankfurt" tab
-       generic @523.59,1403,6,6
-       text @534.59,1399.5,49.81,13 t="Frankfurt"
-       text @589.4,1400,32.45,12 t="14 ms"
-      button #dv-geo:chip-sin @636.85,1394,120.88,24 lb="Select Singapore" tab
-       generic @645.85,1403,6,6
-       text @656.85,1399.5,54.42,13 t="Singapore"
-       text @716.28,1400,32.45,12 t="22 ms"
-      button #dv-geo:chip-nrt @763.73,1394,98.2,24 lb="Select Tokyo" tab
-       generic @772.73,1403,6,6
-       text @783.73,1399.5,31.75,13 t="Tokyo"
-       text @820.48,1400,32.45,12 t="18 ms"
-      button #dv-geo:chip-syd @867.93,1394,105.94,24 lb="Select Sydney" tab
-       generic @876.93,1403,6,6
-       text @887.93,1399.5,39.48,13 t="Sydney"
-       text @932.42,1400,32.45,12 t="26 ms"
-   generic @232,1451,848,16
+     generic @249,1394,814,20
+      button #dv-geo:chip-sfo @249,1394,132.33,20 lb="Select San Francisco" ck tab
+       text @258,1397.5,75.33,13 t="San Francisco"
+       text @338.33,1397.5,34,13 t="11 ms"
+      button #dv-geo:chip-nyc @387.33,1394,100.85,20 lb="Select New York" ck=false tab
+       text @396.33,1397.5,50.65,13 t="New York"
+       text @451.98,1397.5,27.2,13 t="9 ms"
+      button #dv-geo:chip-fra @494.18,1394,106.81,20 lb="Select Frankfurt" ck=false tab
+       text @503.18,1397.5,49.81,13 t="Frankfurt"
+       text @557.99,1397.5,34,13 t="14 ms"
+      button #dv-geo:chip-sin @606.99,1394,111.42,20 lb="Select Singapore" ck=false tab
+       text @615.99,1397.5,54.42,13 t="Singapore"
+       text @675.41,1397.5,34,13 t="22 ms"
+      button #dv-geo:chip-nrt @724.41,1394,88.75,20 lb="Select Tokyo" ck=false tab
+       text @733.41,1397.5,31.75,13 t="Tokyo"
+       text @770.16,1397.5,34,13 t="18 ms"
+      button #dv-geo:chip-syd @819.16,1394,96.48,20 lb="Select Sydney" ck=false tab
+       text @828.16,1397.5,39.48,13 t="Sydney"
+       text @872.64,1397.5,34,13 t="26 ms"
+   generic @232,1447,848,16
  group #toasts @1084,884,0,0 lb="Notifications"

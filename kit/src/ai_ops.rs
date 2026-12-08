@@ -11,13 +11,10 @@ use weft::{
 
 use crate::agent_ui::SourceCitation;
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
-use crate::card::{CardStyle, card_frame};
+use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::divider::Divider;
-use crate::look::{
-    Action, Handler, control_border, hover_surface, pressable, quick, reveal_slip, tone_color,
-    tone_ink,
-};
+use crate::look::{Action, Handler, control_border, reveal_slip, tone_color, tone_ink};
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::{Tag, TagSize};
 use crate::telemetry::{CategoryBar, CategorySlice};
@@ -1176,21 +1173,11 @@ impl<S: 'static> TestResultsPanel<S> {
                 TestCaseStatus::Skipped => Builtin::CircleAlert,
             };
 
-            let mut head = row()
-                .key(format!("{k}-row-{}", tc.id))
+            let mut line = row()
                 .w_full()
                 .align(Align::Center)
-                .gap(8.0)
-                .pad_xy(10.0, 8.0)
-                .radius(t.radii.medium)
-                .fill(if expanded {
-                    hover_surface(t, c.sunken)
-                } else {
-                    c.sunken
-                })
-                .hover_fill(hover_surface(t, c.sunken))
-                .border(1.0, if expanded { control_border(t) } else { c.line })
-                .animate(quick(t))
+                .gap(t.spacing.s2)
+                .pad_xy(10.0, t.spacing.s2)
                 .child(
                     icon(icon_kind)
                         .size(13.0)
@@ -1213,31 +1200,35 @@ impl<S: 'static> TestResultsPanel<S> {
                             .color(c.text_muted),
                     ),
                 );
-
-            if has_detail {
-                head = head.expanded(expanded);
-                if expanded {
-                    head = head.controls(format!("{k}-trace-{}:body", tc.id));
-                }
-                head = head.child(crate::look::disclosure_chevron(
+            line = if has_detail {
+                line.child(crate::look::disclosure_chevron(
                     expanded,
                     12.0,
                     c.text_muted,
-                ));
+                ))
             } else {
-                head = head.child(el().w(12.0).shrink(0.0));
-            }
+                line.child(el().w(12.0).shrink(0.0))
+            };
 
+            let mut head = Card::new()
+                .key(format!("{k}-row-{}", tc.id))
+                .style(CardStyle::Sunken)
+                .pad(0.0)
+                .child(line);
             if let Some(on_tog) = self.on_toggle.clone() {
                 let id_c = tc.id.clone();
-                head = pressable(
-                    t,
-                    head.role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE)
-                        .label(format!("Inspect test {}", tc.name))
-                        .on_press_with(move |s, a| on_tog(s, a, id_c.clone())),
-                    false,
-                );
+                head = head.on_press(format!("Inspect test {}", tc.name), move |s, a| {
+                    on_tog(s, a, id_c.clone())
+                });
+            }
+            let mut head = head.build(cx).w_full();
+            if has_detail {
+                head = head.expanded(expanded);
+                if expanded {
+                    head = head
+                        .controls(format!("{k}-trace-{}:body", tc.id))
+                        .border(1.0, control_border(t));
+                }
             }
 
             let mut trace_box = card_frame(t, CardStyle::Tone(Tone::Danger), col())
