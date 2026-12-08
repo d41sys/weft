@@ -6,6 +6,8 @@ use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
 use crate::tooltip::{Tooltip, TooltipModel};
 
+type GetTip<S> = fn(&mut S) -> &mut TooltipModel;
+
 /// A small info icon that a [`Tooltip`] explains: a sentence about the words beside it,
 /// shown on hover or when the keyboard reaches the icon, and given to tools as the icon's
 /// description. The icon is a button named "More information" unless told otherwise; it is
@@ -16,7 +18,7 @@ pub struct InfoTip<S> {
     label: String,
     size: ButtonSize,
     side: Side,
-    model: Option<(TooltipModel, fn(&mut S) -> &mut TooltipModel)>,
+    model: Option<(TooltipModel, GetTip<S>)>,
     open: bool,
 }
 

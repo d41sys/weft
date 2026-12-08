@@ -1642,12 +1642,28 @@ fn layer_dependency_boundaries_are_respected() {
     let layers: [(u8, &[&str]); 5] = [
         (
             1,
-            &["look", "choice", "headless", "selection", "typography"],
+            &[
+                "look",
+                "choice",
+                "headless",
+                "selection",
+                "typography",
+                "icon_provider",
+            ],
         ),
         (
             2,
             &[
                 "action_bar",
+                "arrow",
+                "dropdown",
+                "header_menu",
+                "info_tip",
+                "nav",
+                "nav_icon",
+                "page_tabs",
+                "scroll_to_top",
+                "tab_bar",
                 "animated_text",
                 "avatar",
                 "breadcrumb",

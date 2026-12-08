@@ -15,7 +15,7 @@ pub struct NavIcon<S> {
     label: String,
     active: bool,
     size: ButtonSize,
-    on_press: Option<Rc<dyn Fn(&mut S, bool)>>,
+    on_press: Option<crate::dropdown::OnOpen<S>>,
 }
 
 impl<S: 'static> NavIcon<S> {

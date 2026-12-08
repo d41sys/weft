@@ -7,7 +7,7 @@ use weft::{Align, Builtin, Cross, Cx, El, Key, Placement, Popup, Role, Side, ove
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::context_menu::{MenuOption, dropdown_menu};
-use crate::look::{Action, overlay_surface, pressable};
+use crate::look::{Action, PRESS_SCALE, overlay_surface, pressable};
 
 /// Whether a [`Dropdown`] is open, for an app that keeps it in its state.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -47,15 +47,18 @@ impl DropdownModel {
     }
 }
 
+/// What a dropdown, a menu button or a picker hears when it should open (`true`) or close.
+pub(crate) type OnOpen<S> = Rc<dyn Fn(&mut S, bool)>;
+
 enum Trigger<S> {
     Button(Option<Builtin>),
     Icon(Builtin),
-    Custom(El<S>),
+    Custom(Box<El<S>>),
 }
 
 enum Content<S> {
     Items(Vec<MenuOption<S>>),
-    Panel(El<S>),
+    Panel(Box<El<S>>),
 }
 
 /// A trigger and the panel it opens: a button with a chevron ([`Dropdown::new`]), an icon
@@ -75,7 +78,7 @@ pub struct Dropdown<S> {
     variant: ButtonVariant,
     size: ButtonSize,
     open: bool,
-    on_open: Option<Rc<dyn Fn(&mut S, bool)>>,
+    on_open: Option<OnOpen<S>>,
     side: Side,
     cross: Cross,
     min_width: Option<f32>,
@@ -129,7 +132,7 @@ impl<S: 'static> Dropdown<S> {
         Dropdown::with(
             key.into(),
             label.into(),
-            Trigger::Custom(trigger),
+            Trigger::Custom(Box::new(trigger)),
             ButtonVariant::Ghost,
         )
     }
@@ -166,7 +169,7 @@ impl<S: 'static> Dropdown<S> {
     ///
     /// [`OptionRow`]: crate::OptionRow
     pub fn panel(mut self, content: El<S>) -> Self {
-        self.content = Content::Panel(content);
+        self.content = Content::Panel(Box::new(content));
         self
     }
 
@@ -257,10 +260,11 @@ impl<S: 'static> Dropdown<S> {
                 .on_press(move |s, _| press(s))
                 .build(cx),
             Trigger::Custom(el) => {
-                let el = el
+                let el = (*el)
                     .key(self.key.clone())
                     .role(Role::Button)
                     .label(self.label.clone());
+                let el = el.pressed_scale(PRESS_SCALE);
                 let el = pressable(t, el, self.disabled);
                 if self.disabled {
                     el
@@ -300,7 +304,7 @@ impl<S: 'static> Dropdown<S> {
                     .press_through(true)
                     .pad(t.spacing.s1)
                     .on_dismiss_with(move |s, a| close(s, a))
-                    .child(content),
+                    .child(*content),
             ),
         };
         if let Some(w) = self.min_width {

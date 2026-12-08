@@ -78,7 +78,7 @@ pub struct TabBar<S> {
 struct More<S> {
     label: String,
     open: bool,
-    on_open: Option<Rc<dyn Fn(&mut S, bool)>>,
+    on_open: Option<crate::dropdown::OnOpen<S>>,
     content: Vec<El<S>>,
 }
 

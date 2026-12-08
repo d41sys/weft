@@ -384,7 +384,7 @@ pub struct EmojiPicker<S> {
     on_select: Option<Handler<S, String>>,
     trigger: Option<EmojiTrigger<S>>,
     open: bool,
-    on_open: Option<Rc<dyn Fn(&mut S, bool)>>,
+    on_open: Option<crate::dropdown::OnOpen<S>>,
     close_after_pick: bool,
 }
 
@@ -392,7 +392,7 @@ pub struct EmojiPicker<S> {
 enum EmojiTrigger<S> {
     Button(String),
     Icon(String),
-    Custom(String, El<S>),
+    Custom(String, Box<El<S>>),
 }
 
 impl<S: 'static> EmojiPicker<S> {
@@ -470,7 +470,7 @@ impl<S: 'static> EmojiPicker<S> {
 
     /// Opens the picker in a [`Dropdown`] from the app's own element, named `label` for tools.
     pub fn trigger(mut self, label: impl Into<String>, trigger: El<S>) -> Self {
-        self.trigger = Some(EmojiTrigger::Custom(label.into(), trigger));
+        self.trigger = Some(EmojiTrigger::Custom(label.into(), Box::new(trigger)));
         self
     }
 
@@ -518,7 +518,7 @@ impl<S: 'static> EmojiPicker<S> {
             EmojiTrigger::Icon(label) => {
                 Dropdown::icon(key, label, Builtin::Smile).variant(ButtonVariant::Secondary)
             }
-            EmojiTrigger::Custom(label, el) => Dropdown::custom(key, label, el),
+            EmojiTrigger::Custom(label, el) => Dropdown::custom(key, label, *el),
         };
         let mut d = d.panel(picker).open(open);
         if let Some(f) = on_open {

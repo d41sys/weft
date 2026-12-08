@@ -42,6 +42,9 @@ impl HeaderMenuModel {
     }
 }
 
+type GetModel<S> = Rc<dyn Fn(&mut S) -> &mut HeaderMenuModel>;
+type Navigate<S> = Rc<dyn Fn(&mut S, &mut Act, &str)>;
+
 enum Entry {
     Item(NavItem),
     Group(NavGroup),
@@ -66,8 +69,8 @@ pub struct HeaderMenu<S> {
     footer: Option<El<S>>,
     below: f32,
     model: HeaderMenuModel,
-    get: Option<Rc<dyn Fn(&mut S) -> &mut HeaderMenuModel>>,
-    on_navigate: Option<Rc<dyn Fn(&mut S, &mut Act, &str)>>,
+    get: Option<GetModel<S>>,
+    on_navigate: Option<Navigate<S>>,
 }
 
 impl<S: 'static> HeaderMenu<S> {
