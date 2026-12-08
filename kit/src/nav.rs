@@ -8,7 +8,7 @@ use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, text};
 
 use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
-use crate::look::{PRESS_SCALE, disclosure_body, disclosure_chevron};
+use crate::look::{PRESS_SCALE, disclosure_body, disclosure_chevron, hover};
 use crate::option_row::OptionRow;
 use crate::tag::Tag;
 
@@ -428,8 +428,8 @@ impl<S: 'static> Ctx<'_, S> {
         let mut row = OptionRow::new(k, item.spoken())
             .role(Role::Link)
             .focusable(true)
-            .selected(here && solid)
-            .highlighted(here && !solid)
+            .selected(here)
+            .highlighted(here && solid)
             .disabled(item.disabled)
             .on_press(press);
         if let Some(g) = item.icon {
@@ -446,6 +446,9 @@ impl<S: 'static> Ctx<'_, S> {
             .build(cx)
             .h(self.density.height())
             .focus_ring(t.colors.focus_ring);
+        if here && !solid {
+            r = r.fill(hover(t));
+        }
         if item.dot {
             r = r.child(
                 Tag::dot("New")
