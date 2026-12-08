@@ -173,20 +173,20 @@ fn a_heading_has_the_margin_of_its_level() {
     let gap = light().prose.gap;
     // The paragraph before is where it was; the h1 takes 12 px more, 7 above its line.
     assert_eq!(at(&b, "md/b1"), at(&s, "md/b1"));
-    let (h, hs) = (at(&b, "md#one"), at(&s, "md#one"));
+    let (h, hs) = (at(&b, "md/b2"), at(&s, "md/b2"));
     assert_eq!(hs.1, h.1);
     assert_eq!(hs.3, h.3 + 12.0);
     assert_eq!(hs.1 - (at(&s, "md/b1").1 + at(&s, "md/b1").3), gap);
     // The h2 has none, and follows the h1's margin and the gap.
-    let (h2, h2s) = (at(&b, "md#two"), at(&s, "md#two"));
+    let (h2, h2s) = (at(&b, "md/b3"), at(&s, "md/b3"));
     assert_eq!(h2s.3, h2.3);
     assert_eq!(h2s.1, h2.1 + 12.0);
     // The h3 has 9 below.
-    let (h3, h3s) = (at(&b, "md#three"), at(&s, "md#three"));
+    let (h3, h3s) = (at(&b, "md/b4"), at(&s, "md/b4"));
     assert_eq!(h3s.3, h3.3 + 9.0);
     assert_eq!(at(&s, "md/b5").1, at(&b, "md/b5").1 + 12.0 + 9.0);
     let tree = set.tree();
-    assert_eq!(find(&tree, "md#one").unwrap()["role"], "heading");
+    assert_eq!(find(&tree, "md/b2").unwrap()["role"], "heading");
 }
 
 #[test]
@@ -197,7 +197,7 @@ fn one_pair_sets_every_level() {
         *p = p.clone().heading_margins(Margin::new(4.0, 6.0));
     });
     let s = set.tree();
-    for (i, k) in ["md#one", "md#two", "md#three"].iter().enumerate() {
+    for (i, k) in ["md/b2", "md/b3", "md/b4"].iter().enumerate() {
         assert_eq!(at(&s, k).3, at(&b, k).3 + 10.0, "{k}");
         // each heading before it has added 10, and this one is as far down as those make it
         assert_eq!(at(&s, k).1, at(&b, k).1 + 10.0 * i as f32, "{k}");
@@ -493,7 +493,7 @@ fn a_level_has_its_own_tracking_and_the_other_levels_and_the_body_do_not_move() 
     assert!((t[3] - w[3]).abs() < 0.05);
     // The element reports the room it has: the heading's box is no narrower than its text.
     let tree = set.tree();
-    assert_eq!(find(&tree, "md#tracking").unwrap()["role"], "heading");
+    assert_eq!(find(&tree, "md/b1").unwrap()["role"], "heading");
 }
 
 #[test]
