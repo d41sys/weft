@@ -583,6 +583,8 @@ pub(crate) struct Props {
     pub titlebar: bool,
     /// Drawn only while the pointer is over the element around it, or the focus is in it.
     pub reveal: bool,
+    /// While the focus is in the element, Tab and Shift+Tab go round what is in it only.
+    pub focus_scope: bool,
     pub clip: bool,
     /// `Some` for an element made by `path`: the shape it draws.
     pub path: Option<Box<crate::vector::PathSpec>>,
@@ -777,6 +779,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             material: None,
             titlebar: false,
             reveal: false,
+            focus_scope: false,
             clip: false,
             path: None,
             clip_path: None,
@@ -1321,6 +1324,16 @@ impl<S> El<S> {
     #[track_caller]
     pub fn show_on_hover(mut self) -> Self {
         self.p().reveal = true;
+        self
+    }
+
+    /// While the focus is in the element, Tab and Shift+Tab go round the focusable elements
+    /// in it and do not leave it (`false` lets them out again). The focus is not moved in:
+    /// focus the first element when the scope begins. The innermost scope holding the focus
+    /// is the one that counts; an open overlay holds its focus without one.
+    #[track_caller]
+    pub fn focus_scope(mut self, on: bool) -> Self {
+        self.p().focus_scope = on;
         self
     }
 

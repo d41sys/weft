@@ -1933,6 +1933,10 @@ impl RuntimeCore {
                 }
                 Request::Scheme(choice) => self.set_scheme(choice),
                 Request::Theme(theme) => self.set_theme(*theme),
+                Request::Themes(themes) => {
+                    let (light, dark) = *themes;
+                    self.set_themes(light, dark);
+                }
                 Request::ReducedMotion(on) => self.set_reduced_motion(on),
                 Request::Direction(d) => self.set_direction(d),
                 Request::Strings(t) => self.set_strings(*t),
@@ -2473,9 +2477,21 @@ impl RuntimeCore {
     }
 
     /// Nodes that can take the focus, in tree order. While an overlay is open, those in it: the
-    /// focus does not leave it by Tab.
+    /// focus does not leave it by Tab. While the focus is in a focus scope (the innermost, in the
+    /// overlay), those in the scope.
     fn focus_order(&self) -> Vec<usize> {
-        let from = self.top_overlay().unwrap_or(0);
+        let mut from = self.top_overlay().unwrap_or(0);
+        let mut at = self.focus.and_then(|id| self.index_of(id));
+        while let Some(i) = at {
+            if self.nodes[i].props.focus_scope {
+                from = i;
+                break;
+            }
+            if i == from {
+                break;
+            }
+            at = self.nodes[i].parent;
+        }
         self.focus_order_from(from)
     }
 
