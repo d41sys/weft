@@ -10,9 +10,9 @@ use weft::{Builtin, Cx, El, Runtime, col};
 use weft_kit::{
     AutonomyDial, AutonomyLevel, CheckpointBar, CheckpointEntry, CitationSource, CodeBlock,
     CodeTab, DrilldownAction, DrilldownPanel, DrilldownView, ExpandableToolbar, FeatureMatrix,
-    InlineCitationCard, MatrixCell, MatrixRow, MatrixTier, NavMenuLink, NavMenuSection,
-    NavigationMenu, PaymentMethodCard, PopoverForm, PopoverFormState, SavedCard, StackFrame,
-    TestCaseEntry, TestCaseStatus, TestResultsPanel, ToolbarSection,
+    InlineCitationCard, MatrixCell, MatrixRow, MatrixTier, MegaGroup, MegaLink, MegaMenu,
+    MegaMenuModel, MegaSection, PaymentMethodCard, PopoverForm, PopoverFormState, SavedCard,
+    StackFrame, TestCaseEntry, TestCaseStatus, TestResultsPanel, ToolbarSection,
 };
 
 struct Ui {
@@ -24,7 +24,7 @@ struct Ui {
     toolbar_open: Option<usize>,
     popover_state: PopoverFormState,
     sheet_depth: usize,
-    nav_open: Option<usize>,
+    nav: MegaMenuModel,
     default_card: String,
     tier: usize,
 }
@@ -40,7 +40,7 @@ impl Ui {
             toolbar_open: None,
             popover_state: PopoverFormState::Closed,
             sheet_depth: 1,
-            nav_open: None,
+            nav: MegaMenuModel::new(),
             default_card: "pm-visa".into(),
             tier: 1,
         }
@@ -174,43 +174,19 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
                 .build(cx),
         )
         .child(
-            NavigationMenu::new(
-                "nav",
-                [
-                    NavMenuSection::new(
-                        "Platform",
-                        "Engine",
-                        "GPU rendering",
-                        [NavMenuLink::new("kit", "Kit", "Controls", Builtin::Blocks)],
-                    ),
-                    NavMenuSection::new(
-                        "Developers",
-                        "SDK",
-                        "Typed Rust",
-                        [NavMenuLink::new(
-                            "docs",
-                            "Docs",
-                            "API reference",
-                            Builtin::BookOpen,
-                        )],
-                    ),
-                    NavMenuSection::new(
-                        "Company",
-                        "Craft",
-                        "Desktop speed",
-                        [NavMenuLink::new(
-                            "sec",
-                            "Security",
-                            "Memory safety",
-                            Builtin::Shield,
-                        )],
-                    ),
-                ],
-                s.nav_open,
-            )
-            .on_open(|s: &mut Ui, _, idx| s.nav_open = idx)
-            .on_select(|_: &mut Ui, _, _| {})
-            .build(cx),
+            MegaMenu::new("nav", "Primary navigation", &s.nav, |s: &mut Ui| &mut s.nav)
+                .section(MegaSection::new("Platform").group(MegaGroup::new([
+                    MegaLink::new("kit", "Kit").icon(Builtin::Blocks),
+                ])))
+                .section(MegaSection::new("Developers").group(MegaGroup::new([
+                    MegaLink::new("docs", "Docs").description("API reference"),
+                    MegaLink::new("cli", "CLI"),
+                ])))
+                .section(
+                    MegaSection::new("Company")
+                        .group(MegaGroup::new([MegaLink::new("sec", "Security")])),
+                )
+                .build(cx),
         )
         .child(
             PaymentMethodCard::new(
@@ -445,35 +421,42 @@ fn popover_form_and_multi_view_sheet_support_expanded_state_and_escape() {
 }
 
 #[test]
-fn navigation_menu_exposes_navigation_role_expanded_controls_and_keyboard_navigation() {
+fn mega_menu_exposes_navigation_role_expanded_controls_and_keyboard_navigation() {
     let mut rt = runtime();
 
-    let bar = node(&mut rt, "nav-bar");
+    let bar = node(&mut rt, "nav:bar");
     assert_eq!(bar["role"], "navigation");
     assert_eq!(bar["name"], "Primary navigation");
-    assert!(has(&node(&mut rt, "nav-trig-0"), "collapsed"));
+    assert!(has(&node(&mut rt, "nav:trigger:0"), "collapsed"));
 
-    assert!(rt.focus("nav-trig-0"));
+    assert!(rt.focus("nav:trigger:0"));
     assert!(key(&mut rt, "ArrowRight"));
-    assert_eq!(focused(&rt), "nav-trig-1");
+    assert_eq!(focused(&rt), "nav:trigger:1");
     assert!(key(&mut rt, "End"));
-    assert_eq!(focused(&rt), "nav-trig-2");
+    assert_eq!(focused(&rt), "nav:trigger:2");
     assert!(key(&mut rt, "ArrowLeft"));
-    assert_eq!(focused(&rt), "nav-trig-1");
+    assert_eq!(focused(&rt), "nav:trigger:1");
     assert!(key(&mut rt, "Home"));
-    assert_eq!(focused(&rt), "nav-trig-0");
+    assert_eq!(focused(&rt), "nav:trigger:0");
 
-    assert!(rt.press_key("nav-trig-1"));
-    assert_eq!(rt.state().nav_open, Some(1));
-    let trig1 = node(&mut rt, "nav-trig-1");
+    assert!(rt.press_key("nav:trigger:1"));
+    assert_eq!(rt.state().nav.open(), Some(1));
+    let trig1 = node(&mut rt, "nav:trigger:1");
     assert!(has(&trig1, "expanded"));
-    assert_eq!(list(&trig1, "controls"), ["nav-panel-1"]);
+    assert_eq!(list(&trig1, "controls"), ["nav:panel:1"]);
 
-    assert!(rt.focus("nav-link-docs"));
+    assert!(rt.focus("nav:link:docs"));
+    assert!(key(&mut rt, "ArrowDown"));
+    assert_eq!(focused(&rt), "nav:link:cli");
     assert!(key(&mut rt, "Escape"));
-    assert_eq!(rt.state().nav_open, None);
-    assert_eq!(focused(&rt), "nav-trig-1");
-    assert!(has(&node(&mut rt, "nav-trig-1"), "collapsed"));
+    assert_eq!(rt.state().nav.open(), None);
+    assert_eq!(focused(&rt), "nav:trigger:1");
+    assert!(has(&node(&mut rt, "nav:trigger:1"), "collapsed"));
+
+    assert!(key(&mut rt, "ArrowDown"));
+    assert_eq!(rt.state().nav.open(), Some(1));
+    rt.frame();
+    assert_eq!(focused(&rt), "nav:link:docs");
 }
 
 #[test]

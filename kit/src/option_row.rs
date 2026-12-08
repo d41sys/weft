@@ -6,7 +6,7 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Key, Role, Span, col, el, icon, rich, row, span, text,
+    Act, Align, Builtin, Color, Cx, El, Icon, Key, Role, Span, col, el, icon, rich, row, span, text,
 };
 
 use crate::kbd::{Kbd, KbdVariant};
@@ -28,7 +28,7 @@ pub struct OptionRow<S> {
     key: Key,
     label: String,
     role: Role,
-    glyph: Option<Builtin>,
+    glyph: Option<Icon>,
     lead: Option<El<S>>,
     lead_slot: bool,
     check: Option<bool>,
@@ -83,8 +83,8 @@ impl<S: 'static> OptionRow<S> {
     }
 
     /// A picture before the words.
-    pub fn icon(mut self, glyph: Builtin) -> Self {
-        self.glyph = Some(glyph);
+    pub fn icon(mut self, glyph: impl Into<Icon>) -> Self {
+        self.glyph = Some(glyph.into());
         self
     }
 

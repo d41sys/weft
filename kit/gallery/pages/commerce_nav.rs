@@ -1,11 +1,11 @@
-//! Navigation & Billing gallery page: NavigationMenu, Questionnaire, FeatureMatrix,
+//! Navigation & Billing gallery page: MegaMenu, Questionnaire, FeatureMatrix,
 //! PaymentMethodCard, TeamRoster, and MarqueeStrip.
 
 use weft::{Builtin, Cx, El, col, row};
 use weft_kit::{
-    FeatureMatrix, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow, MatrixTier, NavMenuLink,
-    NavMenuSection, NavigationMenu, PaymentMethodCard, QuestionKind, QuestionStep, Questionnaire,
-    SavedCard, TeamMember, TeamRole, TeamRoster,
+    FeatureMatrix, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow, MatrixTier, MegaCard,
+    MegaGroup, MegaLink, MegaMenu, MegaSection, PaymentMethodCard, QuestionKind, QuestionStep,
+    Questionnaire, SavedCard, TeamMember, TeamRole, TeamRoster,
 };
 
 use super::readout;
@@ -19,79 +19,69 @@ pub fn commerce_nav(s: &Kit, cx: &Cx) -> El<Kit> {
         |title: &str, subtitle: &str, body: El<Kit>| super::section(t, title, subtitle, body);
 
     let nav_sec = section(
-        "NavigationMenu",
-        "Horizontal top-level navigation bar with spring-animated rich dropdown panels.",
-        NavigationMenu::new(
-            "cn-nav",
-            [
-                NavMenuSection::new(
-                    "Platform",
-                    "Weft Desktop Engine",
-                    "Native Metal and wgpu rendering with declarative Rust layout and zero unsafe code.",
-                    [
-                        NavMenuLink::new(
-                            "kit",
-                            "Component Kit",
-                            "160+ themed controls, charts, and agent views",
-                            Builtin::Blocks,
-                        ),
-                        NavMenuLink::new(
-                            "shaders",
-                            "Shader Studio",
-                            "Hardware backdrop blur and procedural gradients",
-                            Builtin::Sun,
-                        ),
-                        NavMenuLink::new(
-                            "scripts",
-                            "Visual QA Runner",
-                            "Deterministic headless snapshots and tree checks",
-                            Builtin::FlaskConical,
-                        ),
-                    ],
+        "MegaMenu",
+        "Top navigation whose sections open wide panels of link columns and media cards, with hover intent.",
+        MegaMenu::new("cn-nav", "Primary navigation", &s.cn_nav, |k: &mut Kit| {
+            &mut k.cn_nav
+        })
+        .section(
+            MegaSection::new("Platform")
+                .group(
+                    MegaGroup::new([
+                        MegaLink::new("kit", "Component Kit")
+                            .description("160+ themed controls, charts, and agent views")
+                            .icon(Builtin::Blocks),
+                        MegaLink::new("shaders", "Shader Studio")
+                            .description("Hardware backdrop blur and procedural gradients")
+                            .icon(Builtin::Sun),
+                    ])
+                    .title("Build"),
+                )
+                .group(
+                    MegaGroup::new([MegaLink::new("scripts", "Visual QA Runner")
+                        .description("Deterministic headless snapshots and tree checks")
+                        .icon(Builtin::FlaskConical)])
+                    .title("Test"),
+                )
+                .card(
+                    MegaCard::new("engine", "Weft Desktop Engine")
+                        .body("Native Metal and wgpu rendering with declarative Rust layout.")
+                        .icon(Builtin::Compass),
                 ),
-                NavMenuSection::new(
-                    "Developers",
-                    "Typed Rust SDK",
-                    "Strict clippy, rustdoc, and zero-dependency token ergonomics.",
-                    [
-                        NavMenuLink::new(
-                            "docs",
-                            "API Reference",
-                            "Builder signatures and spring animations",
-                            Builtin::BookOpen,
-                        ),
-                        NavMenuLink::new(
-                            "cli",
-                            "Gallery CLI",
-                            "Run interactive scripts and export PNG baselines",
-                            Builtin::SquareTerminal,
-                        ),
-                    ],
+        )
+        .section(
+            MegaSection::new("Developers")
+                .group(
+                    MegaGroup::new([
+                        MegaLink::new("docs", "API Reference")
+                            .description("Builder signatures and spring animations")
+                            .icon(Builtin::BookOpen),
+                        MegaLink::new("cli", "Gallery CLI")
+                            .description("Run interactive scripts and export PNG baselines")
+                            .icon(Builtin::SquareTerminal),
+                    ])
+                    .title("Reference"),
+                )
+                .card(
+                    MegaCard::new("sdk", "Typed Rust SDK")
+                        .body("Strict clippy, rustdoc, and token ergonomics.")
+                        .icon(Builtin::CodeXml),
                 ),
-                NavMenuSection::new(
-                    "Company",
-                    "Built for craft",
-                    "Deterministic desktop software engineered for speed and clarity.",
-                    [
-                        NavMenuLink::new(
-                            "changelog",
-                            "Release Notes",
-                            "Weekly component additions and polish logs",
-                            Builtin::Rocket,
-                        ),
-                        NavMenuLink::new(
-                            "security",
-                            "Security Model",
-                            "Memory-safe layout and sandboxed agent tools",
-                            Builtin::Shield,
-                        ),
-                    ],
-                ),
-            ],
-            s.cn_nav_open,
+        )
+        .section(
+            MegaSection::new("Company").group(
+                MegaGroup::new([
+                    MegaLink::new("changelog", "Release Notes")
+                        .description("Weekly component additions and polish logs")
+                        .icon(Builtin::Rocket),
+                    MegaLink::new("security", "Security Model")
+                        .description("Memory-safe layout and sandboxed agent tools")
+                        .icon(Builtin::Shield),
+                ])
+                .title("About"),
+            ),
         )
         .on_open(|k: &mut Kit, _, idx| {
-            k.cn_nav_open = idx;
             k.cn_note = match idx {
                 Some(i) => format!("Opened navigation section #{i}"),
                 None => "Closed navigation menu".into(),

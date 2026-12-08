@@ -45,6 +45,7 @@
 mod action_bar;
 mod agent_studio;
 mod agent_ui;
+mod ai_mascot;
 mod ai_ops;
 mod alignment_matrix;
 mod angle_slider;
@@ -147,6 +148,7 @@ mod mdx;
 mod media;
 mod media_upload;
 mod media_view;
+mod mega_menu;
 mod menubar;
 mod meter;
 mod motion_kit;
@@ -172,6 +174,7 @@ mod prompt_grid;
 mod radio_cards;
 mod range_slider;
 mod result_view;
+mod rich_text_editor;
 mod router;
 mod save_bar;
 mod scene3d;
@@ -197,6 +200,7 @@ mod sidebar;
 mod signature_pad;
 mod slider;
 mod slope_waterfall;
+mod social;
 mod sortable;
 mod split;
 mod split_button;
@@ -250,6 +254,7 @@ pub use agent_studio::{
 pub use agent_ui::{
     ReasoningCard, ReasoningStep, ReasoningStepStatus, SourceCitation, ToolCallCard, ToolStatus,
 };
+pub use ai_mascot::{AiMascot, MascotPose, MascotState, mascot_pose};
 pub use ai_ops::{
     AgentHandoffCard, AutonomyDial, AutonomyLevel, CheckpointBar, CheckpointEntry, CitationSource,
     ContextAttachment, ContextMeter, ContextSegment, HandoffStatus, InlineCitationCard, StackFrame,
@@ -313,10 +318,9 @@ pub use color_wheel::{ColorWheel, angle_from_point};
 pub use combo::{ComboEvent, ComboModel, Combobox};
 pub use command::{Command, CommandGroup, CommandItem, CommandModel, CommandPalette};
 pub use commerce_nav::{
-    FeatureMatrix, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow, MatrixTier, NavMenuLink,
-    NavMenuSection, NavigationMenu, PaymentMethodCard, QuestionKind, QuestionStep, Questionnaire,
-    SavedCard, TeamMember, TeamRole, TeamRoster, filter_team_members, mask_card_last4,
-    questionnaire_progress_pct,
+    FeatureMatrix, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow, MatrixTier, PaymentMethodCard,
+    QuestionKind, QuestionStep, Questionnaire, SavedCard, TeamMember, TeamRole, TeamRoster,
+    filter_team_members, mask_card_last4, questionnaire_progress_pct,
 };
 pub use compare_slider::CompareSlider;
 pub use composer::{Attachment, Composer, ComposerEvent, ComposerModel, Outgoing};
@@ -368,8 +372,7 @@ pub use effects::{
 pub use effects::{RevealModel, RevealScroll};
 pub use enterprise::{
     CronBuilder, Currency, CurrencyInput, EqBand, Equalizer, PinPad, QueryBuilder, QueryCombinator,
-    QueryRule, RichFormat, RichTextToolbar, Wizard, WizardStep, describe_cron, format_currency,
-    format_query,
+    QueryRule, Wizard, WizardStep, describe_cron, format_currency, format_query,
 };
 pub use fade::{Fade, FadeEdge};
 pub use field::Field;
@@ -424,6 +427,7 @@ pub use media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
 pub use media::{MediaPlayer, stage_aspect};
 pub use media_upload::{MediaItem, MediaUpload, MediaUploadModel, grid_drop_index};
 pub use media_view::{Media, MediaShows, media_shows};
+pub use mega_menu::{MegaCard, MegaGroup, MegaLink, MegaMenu, MegaMenuModel, MegaSection};
 pub use menubar::{Menubar, MenubarMenu, MenubarModel};
 pub use meter::LinearGauge;
 pub use meter::{GaugeLabels, filled_ticks};
@@ -457,6 +461,10 @@ pub use prompt_grid::{PromptCard, PromptGrid};
 pub use radio_cards::{RadioCard, RadioCards};
 pub use range_slider::{RangeHandle, RangeSlider, RangeSliderEvent, RangeSliderModel};
 pub use result_view::{ResultKind, ResultView};
+pub use rich_text_editor::{
+    RichAction, RichFormat, RichLayout, RichTextEditor, RichTextModel, RichTextToolbar,
+    apply_rich_action, rich_format,
+};
 pub use router::{Route, RouteTarget, Router};
 pub use save_bar::ContextualSaveBar;
 pub use scene3d::{Face, Mesh, OrbitCamera, Scene3D, Vec3, project_mesh};
@@ -496,6 +504,10 @@ pub use slider::{Slider, SliderEvent, SliderModel};
 pub use slope_waterfall::{
     BridgeWaterfall, SlopeChart, SlopeItem, WaterfallBar, WaterfallKind, WaterfallStep,
     compute_bridge_steps, slope_bounds,
+};
+pub use social::{
+    Brand, ShareButton, ShareTarget, ShareVia, SocialLink, SocialLinks, encode_uri_component,
+    share_intent,
 };
 pub use sortable::{SortableItem, SortableList, SortableMove};
 pub use split::{Split, SplitAxis, SplitModel};
@@ -816,6 +828,7 @@ pub mod modules {
     pub use crate::agent_ui::{
         ReasoningCard, ReasoningStep, ReasoningStepStatus, SourceCitation, ToolCallCard, ToolStatus,
     };
+    pub use crate::ai_mascot::{AiMascot, MascotPose, MascotState, mascot_pose};
     pub use crate::ai_ops::{
         AgentHandoffCard, AutonomyDial, AutonomyLevel, CheckpointBar, CheckpointEntry,
         CitationSource, ContextAttachment, ContextMeter, ContextSegment, HandoffStatus,
@@ -845,10 +858,9 @@ pub mod modules {
     pub use crate::code_editor::{CodeEditor, IndentStyle, matching_bracket};
     pub use crate::command::{Command, CommandGroup, CommandItem, CommandModel, CommandPalette};
     pub use crate::commerce_nav::{
-        FeatureMatrix, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow, MatrixTier, NavMenuLink,
-        NavMenuSection, NavigationMenu, PaymentMethodCard, QuestionKind, QuestionStep,
-        Questionnaire, SavedCard, TeamMember, TeamRole, TeamRoster, filter_team_members,
-        mask_card_last4, questionnaire_progress_pct,
+        FeatureMatrix, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow, MatrixTier,
+        PaymentMethodCard, QuestionKind, QuestionStep, Questionnaire, SavedCard, TeamMember,
+        TeamRole, TeamRoster, filter_team_members, mask_card_last4, questionnaire_progress_pct,
     };
     pub use crate::compare_slider::CompareSlider;
     pub use crate::composer::{Attachment, Composer, ComposerEvent, ComposerModel, Outgoing};
@@ -860,8 +872,8 @@ pub mod modules {
     pub use crate::document_meta::DocumentMeta;
     pub use crate::enterprise::{
         CronBuilder, Currency, CurrencyInput, EqBand, Equalizer, PinPad, QueryBuilder,
-        QueryCombinator, QueryRule, RichFormat, RichTextToolbar, Wizard, WizardStep, describe_cron,
-        format_currency, format_query,
+        QueryCombinator, QueryRule, Wizard, WizardStep, describe_cron, format_currency,
+        format_query,
     };
     pub use crate::fieldset::Fieldset;
     pub use crate::form::{Form, FormDensity, FormField, FormModel, form_rows};
@@ -875,6 +887,9 @@ pub mod modules {
     pub use crate::media::{MediaPlayer, stage_aspect};
     pub use crate::media_upload::{MediaItem, MediaUpload, MediaUploadModel, grid_drop_index};
     pub use crate::media_view::{Media, MediaShows, media_shows};
+    pub use crate::mega_menu::{
+        MegaCard, MegaGroup, MegaLink, MegaMenu, MegaMenuModel, MegaSection,
+    };
     pub use crate::motion_kit::{
         CardStack, DrilldownAction, DrilldownPanel, DrilldownView, ExpandableToolbar, OrbitDiagram,
         OrbitNode, PopoverForm, PopoverFormOption, PopoverFormState, StackCardItem, ToolbarSection,
@@ -884,6 +899,10 @@ pub mod modules {
     pub use crate::og_card::{OgCard, OgData, OgDirection, OgPart, OgSize, og_host};
     pub use crate::page::Page;
     pub use crate::prompt_grid::{PromptCard, PromptGrid};
+    pub use crate::rich_text_editor::{
+        RichAction, RichFormat, RichLayout, RichTextEditor, RichTextModel, RichTextToolbar,
+        apply_rich_action, rich_format,
+    };
     pub use crate::router::{Route, RouteTarget, Router};
     pub use crate::scene3d::{Face, Mesh, OrbitCamera, Scene3D, Vec3, project_mesh};
     pub use crate::schema::{Schema, SchemaKind};
@@ -892,6 +911,10 @@ pub mod modules {
     };
     pub use crate::settings::SettingsBlocks;
     pub use crate::settings::{SettingsCard, SettingsRow, Swatch, SwatchPicker};
+    pub use crate::social::{
+        Brand, ShareButton, ShareTarget, ShareVia, SocialLink, SocialLinks, encode_uri_component,
+        share_intent,
+    };
     pub use crate::studio_collab::{
         MediaAsset, MediaKind, MediaLibrary, MediaViewMode, PeerCursor, PeerCursorData,
         PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock, ScrubberTrack,

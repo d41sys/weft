@@ -1,4 +1,4 @@
-# Enterprise & workflows page: QueryBuilder, CronBuilder, Wizard, CurrencyInput, RichTextToolbar, Equalizer, PinPad.
+# Enterprise & workflows page: QueryBuilder, CronBuilder, Wizard, CurrencyInput, RichTextEditor, Equalizer, PinPad.
 #
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/enterprise.weft
 
