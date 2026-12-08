@@ -99,7 +99,7 @@ impl Default for ContentState {
             files: data::files_model(),
             tree_note: "Nothing opened yet".into(),
             tree_table_open: vec!["kit".into()],
-            check_open: vec!["crates".into(), "targets".into()],
+            check_open: vec!["crates".into()],
             checked: ["kit".to_string(), "core".to_string()].into(),
             media_open: false,
             media_zoom: ZoomPanModel::new(),

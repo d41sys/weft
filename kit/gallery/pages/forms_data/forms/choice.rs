@@ -1,11 +1,13 @@
 //! Choosing: Checkbox, RadioButton, RadioGroup, RadioCards, Switch, Select, MultiSelect and
 //! Combobox.
 
+use std::rc::Rc;
+
 use weft::{Builtin, Cx, El, col};
 use weft_kit::{
-    Check, Checkbox, Choice, ComboModel, Combobox, MultiSelect, MultiSelectModel,
-    MultiSelectOption, RadioButton, RadioCard, RadioCards, RadioGroup, RadioSize, Select, Switch,
-    SwitchSize, Tone,
+    Check, Checkbox, Choice, ComboModel, Combobox, MultiSelect, MultiSelectLabels,
+    MultiSelectModel, MultiSelectOption, RadioButton, RadioCard, RadioCards, RadioGroup, RadioSize,
+    Select, Switch, SwitchSize, Tone,
 };
 
 use super::{line, readout, stack};
@@ -591,6 +593,20 @@ pub fn select(s: &App, cx: &Cx) -> El<App> {
         .build(s, cx)
 }
 
+/// The words the label picker shows and speaks.
+fn label_words() -> MultiSelectLabels {
+    MultiSelectLabels {
+        name: "Labels".into(),
+        placeholder: "Add labels".into(),
+        filter: "Filter labels".into(),
+        filter_placeholder: "Search labels".into(),
+        no_matches: "No labels match".into(),
+        selected: Rc::new(|n| format!("{n} selected")),
+        clear: "Clear".into(),
+        clear_all: "Clear all labels".into(),
+    }
+}
+
 pub fn multi_select(s: &App, cx: &Cx) -> El<App> {
     let st = &s.forms_data.forms.choice;
     let options = || {
@@ -607,8 +623,7 @@ pub fn multi_select(s: &App, cx: &Cx) -> El<App> {
                 stack(
                     cx,
                     [
-                        MultiSelect::new("multi-select-labels", "Labels", options(), st.labels.clone())
-                            .placeholder("Add labels")
+                        MultiSelect::new("multi-select-labels", label_words(), options(), st.labels.clone())
                             .max_chips(3)
                             .bind(&st.labels_model, |s: &mut App| &mut cs(s).labels_model)
                             .on_change(|s: &mut App, _, v| cs(s).labels = v)
@@ -624,11 +639,19 @@ pub fn multi_select(s: &App, cx: &Cx) -> El<App> {
             )
             .description("Several choices shown as chips; the list filters as you type and stays open while you pick.")
             .code(
-                r#"MultiSelect::new("labels", "Labels", [
+                r#"MultiSelect::new("labels", MultiSelectLabels {
+    name: "Labels".into(),
+    placeholder: "Add labels".into(),
+    filter: "Filter labels".into(),
+    filter_placeholder: "Search labels".into(),
+    no_matches: "No labels match".into(),
+    selected: Rc::new(|n| format!("{n} selected")),
+    clear: "Clear".into(),
+    clear_all: "Clear all labels".into(),
+}, [
     MultiSelectOption::new("bug", "Bug").icon(Builtin::Bug),
     MultiSelectOption::new("docs", "Docs").icon(Builtin::BookOpen),
 ], s.labels.clone())
-.placeholder("Add labels")
 .max_chips(3)
 .bind(&s.model, |s: &mut App| &mut s.model)
 .on_change(|s: &mut App, _, v| s.labels = v)

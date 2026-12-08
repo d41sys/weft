@@ -265,6 +265,7 @@ pub fn navigation_rail(s: &App, cx: &Cx) -> El<App> {
                             .child(
                                 NavigationRail::new(
                                     "navigation-rail-app",
+                                    "Sections",
                                     [
                                         RailItem::new("inbox", "Inbox", Builtin::Inbox).badge(3),
                                         RailItem::new("code", "Code", Builtin::CodeXml),
@@ -285,7 +286,7 @@ pub fn navigation_rail(s: &App, cx: &Cx) -> El<App> {
             )
             .description("A vertical rail of destinations, the active one on a pill.")
             .code(
-                r#"NavigationRail::new("rail", [
+                r#"NavigationRail::new("rail", "Sections", [
     RailItem::new("inbox", "Inbox", Builtin::Inbox).badge(3),
     RailItem::new("code", "Code", Builtin::CodeXml),
 ], s.rail.as_str())
@@ -305,6 +306,7 @@ pub fn navigation_rail(s: &App, cx: &Cx) -> El<App> {
                     .child(
                         NavigationRail::new(
                             "navigation-rail-ide",
+                            "Activity bar",
                             [
                                 RailItem::new("files", "Explorer", Builtin::Folder),
                                 RailItem::new("git", "Source control", Builtin::GitFork).badge(4),
@@ -321,7 +323,7 @@ pub fn navigation_rail(s: &App, cx: &Cx) -> El<App> {
                     .child(pane(cx, format!("The {} panel", m.rail_compact)).grow(1.0)),
             )
             .code(
-                r#"NavigationRail::new("activity", items, s.view.as_str())
+                r#"NavigationRail::new("activity", "Activity bar", items, s.view.as_str())
     .compact(true)
     .bottom_items([RailItem::new("prefs", "Settings", Builtin::Settings)])
     .build(cx)"#,
@@ -833,8 +835,14 @@ pub fn tab_bar(s: &App, cx: &Cx) -> El<App> {
     let bar = TabBar::new("tab-bar-phone", "Main")
         .item(TabBarItem::new("/home", "Home", Builtin::Home))
         .item(TabBarItem::new("/search", "Search", Builtin::Search))
-        .item(TabBarItem::new("/inbox", "Inbox", Builtin::Inbox).badge(TabBadge::Count(3)))
-        .item(TabBarItem::new("/activity", "Activity", Builtin::Bell).badge(TabBadge::Dot))
+        .item(
+            TabBarItem::new("/inbox", "Inbox", Builtin::Inbox)
+                .badge(TabBadge::Count(3), "Inbox, 3 unread"),
+        )
+        .item(
+            TabBarItem::new("/activity", "Activity", Builtin::Bell)
+                .badge(TabBadge::Dot, "Activity, new"),
+        )
         .selected(m.bar_tab.clone())
         .show_below(None)
         .on_navigate(|s: &mut App, _, href| {
@@ -885,8 +893,8 @@ pub fn tab_bar(s: &App, cx: &Cx) -> El<App> {
             .code(
                 r#"TabBar::new("tabs", "Main")
     .item(TabBarItem::new("/home", "Home", Builtin::Home))
-    .item(TabBarItem::new("/inbox", "Inbox", Builtin::Inbox).badge(TabBadge::Count(3)))
-    .item(TabBarItem::new("/activity", "Activity", Builtin::Bell).badge(TabBadge::Dot))
+    .item(TabBarItem::new("/inbox", "Inbox", Builtin::Inbox).badge(TabBadge::Count(3), "Inbox, 3 unread"))
+    .item(TabBarItem::new("/activity", "Activity", Builtin::Bell).badge(TabBadge::Dot, "Activity, new"))
     .selected(s.route.clone())
     .on_navigate(|s: &mut App, _, href| s.route = href.into())
     .more("More", s.more_open, |s: &mut App, open| s.more_open = open, [nav])

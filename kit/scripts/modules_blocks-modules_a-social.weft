@@ -10,11 +10,11 @@ settle
 press nav:/modules/reaction-bar
 settle
 expect page-reaction-bar w > 600
-press rx:love
+press reaction-bar-post:love
 settle
-expect rx:love label = "Love (5)"
+expect reaction-bar-post:love label = "Love (5)"
 expect reaction-bar-total text = "19 reactions"
-press rx:like
+press reaction-bar-post:like
 settle
 expect reaction-bar-total text = "18 reactions"
 snapshot modules_blocks-reaction-bar-light

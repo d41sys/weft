@@ -800,17 +800,22 @@ pub fn spoiler(s: &App, cx: &Cx) -> El<App> {
                     .gap(t.spacing.s3)
                     .child(Text::new("API key").ink(TextInk::Muted).build(cx))
                     .child(
-                        Spoiler::new("spoiler-key-pill", "sk_live_weft_0c963c05", st.spoiler_key)
-                            .on_toggle(|s: &mut App, _| {
-                                let st = &mut s.foundation_layout.content;
-                                st.spoiler_key = !st.spoiler_key;
-                            })
-                            .build(cx),
+                        Spoiler::new(
+                            "spoiler-key-pill",
+                            "API key",
+                            "sk_live_weft_0c963c05",
+                            st.spoiler_key,
+                        )
+                        .on_toggle(|s: &mut App, _| {
+                            let st = &mut s.foundation_layout.content;
+                            st.spoiler_key = !st.spoiler_key;
+                        })
+                        .build(cx),
                     ),
             )
             .description("Hidden until pressed; pressed again it hides.")
             .code(
-                r#"Spoiler::new("key", "sk_live_weft_0c963c05", s.shown)
+                r#"Spoiler::new("key", "API key", "sk_live_weft_0c963c05", s.shown)
     .on_toggle(|s: &mut App, _| s.shown = !s.shown)
     .build(cx)"#,
             )
@@ -831,6 +836,7 @@ pub fn spoiler(s: &App, cx: &Cx) -> El<App> {
                     .child(
                         Spoiler::new(
                             "spoiler-words-pill",
+                            "Who did it",
                             "it was the gardener",
                             st.spoiler_words,
                         )
@@ -844,7 +850,7 @@ pub fn spoiler(s: &App, cx: &Cx) -> El<App> {
             )
             .description("mono(false) sets the secret in the body font.")
             .code(
-                r#"Spoiler::new("ending", "it was the gardener", s.shown)
+                r#"Spoiler::new("ending", "Who did it", "it was the gardener", s.shown)
     .mono(false)
     .on_toggle(|s: &mut App, _| s.shown = !s.shown)
     .build(cx)"#,

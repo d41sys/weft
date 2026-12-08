@@ -222,9 +222,9 @@ expect page-comment-thread w > 600
 snapshot modules_blocks-comment-thread-light
 press thread:resolve
 settle
-press rx:zap
+press thread:rx:zap
 settle
-expect rx:zap label contains "4"
+expect thread:rx:zap label contains "4"
 dark on
 settle
 snapshot modules_blocks-comment-thread-dark

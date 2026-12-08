@@ -68,7 +68,7 @@ press tree-table-grid:r:core
 settle
 expect-missing tree-table-grid:r:paint
 
-# CheckTree: checking a branch checks its leaves.
+# CheckTree: checking a branch checks its leaves; its chevron opens a closed branch.
 press nav:/content/check-tree
 settle
 expect page-check-tree w > 600
@@ -76,6 +76,10 @@ expect check-tree-note text = "Checked: core, kit"
 press check-tree-tree:cb:crates
 settle
 expect check-tree-note text = "Checked: core, kit, md"
+expect-missing check-tree-tree:cb:web
+press check-tree-tree:toggle:targets
+settle
+expect check-tree-tree:cb:web w > 10
 press check-tree-tree:cb:web
 settle
 expect check-tree-note text = "Checked: core, kit, md, web"

@@ -2,14 +2,16 @@
 //! CronBuilder, Equalizer, PaymentMethodCard, TeamRoster, FeatureMatrix, PricingTable,
 //! NotificationCenter and CommentThread.
 
+use std::rc::Rc;
+
 use weft::{Builtin, Cx, El};
 use weft_kit::{
     BillingCycle, ChangeKind, ChangelogEntry, ChangelogFeed, CommentEntry, CommentThread,
-    CronBuilder, EqBand, Equalizer, FeatureMatrix, MatrixCell, MatrixRow, MatrixTier, NotifFilter,
-    NotificationCenter, NotificationItem, PaymentMethodCard, PricingTable, PricingTier,
-    QueryBuilder, QueryCombinator, QueryRule, QuestionKind, QuestionStep, Questionnaire,
-    ReactionItem, SavedCard, TeamMember, TeamRole, TeamRoster, Tone, Wizard, WizardStep,
-    WorkspaceOption, WorkspaceSwitcher,
+    CommentThreadLabels, CronBuilder, EqBand, Equalizer, FeatureMatrix, MatrixCell, MatrixRow,
+    MatrixTier, NotifFilter, NotificationCenter, NotificationCenterLabels, NotificationItem,
+    PaymentMethodCard, PricingTable, PricingTableLabels, PricingTier, QueryBuilder,
+    QueryCombinator, QueryRule, QuestionKind, QuestionStep, Questionnaire, ReactionItem, SavedCard,
+    TeamMember, TeamRole, TeamRoster, Tone, Wizard, WizardStep, WorkspaceOption, WorkspaceSwitcher,
 };
 
 use super::{readout, st, stack, words};
@@ -121,6 +123,54 @@ impl Default for BusinessState {
 
 fn bz(s: &mut App) -> &mut BusinessState {
     &mut st(s).business
+}
+
+/// The pricing table's words.
+fn pricing_words() -> PricingTableLabels {
+    PricingTableLabels {
+        name: "Pricing plans".into(),
+        cycle: "Billing cycle".into(),
+        monthly: "Monthly".into(),
+        annual: "Annual".into(),
+        savings: "Save 20%".into(),
+        current: "Current plan".into(),
+        select: "Select".into(),
+        choose: Rc::new(|tier| format!("Choose {tier}")),
+        price: Rc::new(|n| format!("${n}")),
+        per_month: "/mo".into(),
+    }
+}
+
+/// The notification center's words.
+fn inbox_words() -> NotificationCenterLabels {
+    NotificationCenterLabels {
+        name: "Notifications".into(),
+        filter: "Filter notifications".into(),
+        all: "All".into(),
+        unread_tab: Rc::new(|n| format!("Unread ({n})")),
+        unread: "Unread".into(),
+        mark_all: "Mark all read".into(),
+        empty: "All caught up.".into(),
+    }
+}
+
+/// The comment thread's words.
+fn thread_words() -> CommentThreadLabels {
+    CommentThreadLabels {
+        name: "Comments".into(),
+        count: Rc::new(|n| {
+            if n == 1 {
+                "1 comment".into()
+            } else {
+                format!("{n} comments")
+            }
+        }),
+        resolve: "Resolve".into(),
+        resolved: "Resolved".into(),
+        reply: "Reply".into(),
+        placeholder: "Write a reply…".into(),
+        send: "Send".into(),
+    }
 }
 
 fn sample_notifications() -> Vec<NotificationItem> {
@@ -939,6 +989,7 @@ pub fn pricing_table(s: &App, cx: &Cx) -> El<App> {
                     [
                         PricingTable::new(
                             "pricing",
+                            pricing_words(),
                             [
                                 PricingTier::new("starter", "Starter", 0, 0, ["1 workspace", "GPU renderer", "MIT license"]),
                                 PricingTier::new("pro", "Pro", 29, 23, ["Unlimited workspaces", "Custom tokens", "Priority support"])
@@ -967,6 +1018,18 @@ pub fn pricing_table(s: &App, cx: &Cx) -> El<App> {
             .code(
                 r#"PricingTable::new(
     "pricing",
+    PricingTableLabels {
+        name: "Pricing plans".into(),
+        cycle: "Billing cycle".into(),
+        monthly: "Monthly".into(),
+        annual: "Annual".into(),
+        savings: "Save 20%".into(),
+        current: "Current plan".into(),
+        select: "Select".into(),
+        choose: Rc::new(|tier| format!("Choose {tier}")),
+        price: Rc::new(|n| format!("${n}")),
+        per_month: "/mo".into(),
+    },
     [
         PricingTier::new("starter", "Starter", 0, 0, ["1 workspace", "GPU renderer", "MIT license"]),
         PricingTier::new("pro", "Pro", 29, 23, ["Unlimited workspaces", "Custom tokens", "Priority support"])
@@ -1000,7 +1063,7 @@ pub fn notification_center(s: &App, cx: &Cx) -> El<App> {
                 stack(
                     cx,
                     [
-                        NotificationCenter::new("notifs", b.notifs.clone(), b.notif_filter)
+                        NotificationCenter::new("notifs", inbox_words(), b.notifs.clone(), b.notif_filter)
                             .on_filter(|s: &mut App, _, f| bz(s).notif_filter = f)
                             .on_mark_read(move |s: &mut App, _, id| {
                                 if let Some(n) = bz(s).notifs.iter_mut().find(|n| n.id == id) {
@@ -1022,7 +1085,16 @@ pub fn notification_center(s: &App, cx: &Cx) -> El<App> {
             )
             .description("All and Unread tabs, a dot on each unread item, and Mark all read.")
             .code(
-                r#"NotificationCenter::new("notifs", s.items.clone(), s.filter)
+                r#"let words = NotificationCenterLabels {
+    name: "Notifications".into(),
+    filter: "Filter notifications".into(),
+    all: "All".into(),
+    unread_tab: Rc::new(|n| format!("Unread ({n})")),
+    unread: "Unread".into(),
+    mark_all: "Mark all read".into(),
+    empty: "All caught up.".into(),
+};
+NotificationCenter::new("notifs", words, s.items.clone(), s.filter)
     .on_filter(|s: &mut App, _, f| s.filter = f)
     .on_mark_read(|s: &mut App, _, id| {
         if let Some(n) = s.items.iter_mut().find(|n| n.id == id) {
@@ -1040,6 +1112,7 @@ pub fn notification_center(s: &App, cx: &Cx) -> El<App> {
                 "Unread only",
                 NotificationCenter::<App>::new(
                     "notifs-unread",
+                    inbox_words(),
                     sample_notifications(),
                     NotifFilter::Unread,
                 )
@@ -1048,7 +1121,7 @@ pub fn notification_center(s: &App, cx: &Cx) -> El<App> {
             )
             .description("The Unread filter hides what has been read.")
             .code(
-                r#"NotificationCenter::new("notifs-unread", items, NotifFilter::Unread).build(cx)"#,
+                r#"NotificationCenter::new("notifs-unread", words, items, NotifFilter::Unread).build(cx)"#,
             ),
         )
         .build(s, cx)
@@ -1061,7 +1134,7 @@ pub fn comment_thread(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "comment-thread-basic",
                 "Thread with reactions",
-                CommentThread::new("thread", b.comments.clone())
+                CommentThread::new("thread", thread_words(), b.comments.clone())
                     .reactions(b.reactions.clone())
                     .resolved(b.resolved)
                     .draft(b.draft.as_str())
@@ -1089,7 +1162,16 @@ pub fn comment_thread(s: &App, cx: &Cx) -> El<App> {
             )
             .description("Comments with initials avatars, a reaction bar, Resolve, and a reply field.")
             .code(
-                r#"CommentThread::new("thread", s.comments.clone())
+                r#"let words = CommentThreadLabels {
+    name: "Comments".into(),
+    count: Rc::new(|n| if n == 1 { "1 comment".into() } else { format!("{n} comments") }),
+    resolve: "Resolve".into(),
+    resolved: "Resolved".into(),
+    reply: "Reply".into(),
+    placeholder: "Write a reply…".into(),
+    send: "Send".into(),
+};
+CommentThread::new("thread", words, s.comments.clone())
     .reactions(s.reactions.clone())
     .resolved(s.resolved)
     .draft(s.draft.as_str())
@@ -1107,6 +1189,7 @@ pub fn comment_thread(s: &App, cx: &Cx) -> El<App> {
                 "Resolved",
                 CommentThread::<App>::new(
                     "thread-resolved",
+                    thread_words(),
                     [CommentEntry::new("Ada", "2d ago", "Fixed in #212.", Tone::Success)],
                 )
                 .resolved(true)
@@ -1115,7 +1198,7 @@ pub fn comment_thread(s: &App, cx: &Cx) -> El<App> {
             )
             .description("A resolved thread wears its badge; there are no reactions here.")
             .code(
-                r#"CommentThread::new("thread-resolved", [CommentEntry::new("Ada", "2d ago", "Fixed in #212.", Tone::Success)])
+                r#"CommentThread::new("thread-resolved", words, [CommentEntry::new("Ada", "2d ago", "Fixed in #212.", Tone::Success)])
     .resolved(true)
     .build(cx)"#,
             ),
