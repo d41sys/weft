@@ -1,5 +1,5 @@
 # Workspace & viz page: Menubar, StatusBar, MultiSelect, FilterBar, FileDropzone,
-# DescriptionList, DonutChart, Heatmap, PasswordStrength, and Spoiler.
+# DescriptionList, PieChart, ContributionCalendar, PasswordStrength, and Spoiler.
 #
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/workspace.weft
 

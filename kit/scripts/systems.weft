@@ -1,4 +1,4 @@
-# Systems & studio page: Tracker, DeltaBar, CategoryBar, ColorWheel, AlignmentMatrix, Persona,
+# Systems & studio page: Tracker, DeltaBar, CategoryBar, ColorWheel, AlignmentMatrix, User,
 # StateLabel, TeachingBubble, HotkeySheet, and interactive Terminal.
 #
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/systems.weft

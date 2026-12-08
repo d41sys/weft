@@ -296,7 +296,7 @@ impl Page {
                 "Command palette, alert dialog, bottom drawer, OTP input, input groups, textarea, toggles, button groups, pagination, carousel, steps, KPI stat cards, and rating."
             }
             Page::ControlsExt => {
-                "TextInput, drag-to-scrub NumberInput, segmented DateField, RadioCards, Radar, LinearGauge, Link, ContextMenu, rich Tooltip, SearchBar, and the full searchable 72-icon built-in vector catalog."
+                "TextInput, drag-to-scrub NumberInput, segmented DateField, RadioCards, Radar, LinearGauge, Link, ContextMenu, rich Tooltip, SearchBar, and the full searchable built-in vector icon catalog."
             }
             Page::Workspace => {
                 "Desktop Menubar, StatusBar, searchable MultiSelect, FilterBar, FileDropzone, DescriptionList, GPU PieChart, ContributionCalendar, PasswordStrength, and Spoiler."

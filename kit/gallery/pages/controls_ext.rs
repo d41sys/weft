@@ -1,6 +1,6 @@
 //! Extended controls & icon catalog page: [`Link`], [`TextInput`], drag-to-scrub [`NumberInput`],
 //! segmented [`DateField`], [`RadioCards`], [`StatusIndicator`], [`LinearGauge`], [`ContextMenu`], rich
-//! [`Tooltip`], [`SearchBar`], and the full searchable 72-icon built-in vector + [`FileKind`] catalog.
+//! [`Tooltip`], [`SearchBar`], and the full searchable built-in vector icon + [`FileKind`] catalog.
 
 use weft::{Align, Builtin, Cx, El, Family, Role, col, el, icon, row, text, wrap_row};
 use weft_kit::{
