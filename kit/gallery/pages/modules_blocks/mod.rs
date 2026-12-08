@@ -37,7 +37,9 @@ pub fn shortcuts(keys: Shortcuts<App>) -> Shortcuts<App> {
     modules_a::shortcuts(keys)
 }
 
-/// Sets the runtime's hooks these pages need.
-pub fn setup(rt: &mut Runtime<App>) {
-    let _ = rt;
+/// Sets the runtime's hooks these pages need: online, the Map page fetches its tiles.
+pub fn setup(rt: &mut Runtime<App>, online: bool) {
+    if online {
+        modules_a::go_online(rt);
+    }
 }
