@@ -10,6 +10,7 @@ use std::rc::Rc;
 use weft::{Act, Align, Color, Cx, El, Key, KeyEvent, Role, col, el, row, text};
 
 use crate::choice::{Axis, Choice, key_move, reach};
+use crate::divider::Divider;
 use crate::look::{Handler, pressable, quick};
 
 /// One row inside a [`SettingsCard`]: a label + optional hint on the left and a control on the
@@ -150,12 +151,12 @@ impl<S: 'static> SettingsCard<S> {
         }
         for (i, item) in self.rows.into_iter().enumerate() {
             if i > 0 {
-                card = card.child(el().w_full().h(1.0).fill(c.line));
+                card = card.child(Divider::horizontal().build(cx));
             }
             card = card.child(item.build(cx));
         }
         if let Some(footer) = self.footer {
-            card = card.child(el().w_full().h(1.0).fill(c.line)).child(
+            card = card.child(Divider::horizontal().build(cx)).child(
                 row()
                     .w_full()
                     .min_h(42.0)

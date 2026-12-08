@@ -12,6 +12,7 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::dataviz_charts::{StackedBar, StackedBarChart, StackedSeries};
+use crate::divider::Divider;
 use crate::look::{
     Action, Handler, expand_spring, held_surface, hover, hover_surface, pressable, slip_spring,
     tone_color, tone_tint,
@@ -976,7 +977,7 @@ impl<S: 'static> ApiHealthMonitor<S> {
                     .child(inc_btn),
             )
             .child(bars)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(footer)
     }
 }
@@ -1278,7 +1279,7 @@ impl<S: 'static> TokenUsageChart<S> {
                     .child(pills),
             )
             .child(chart_row)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(day_footer)
     }
 }
@@ -1890,9 +1891,9 @@ impl<S: 'static> SectionPreview<S> {
                     .shrink(0.0)
                     .gap(0.0)
                     .child(index_row(t, "01", "Weft renderer", "2026"))
-                    .child(el().w_full().h(1.0).fill(c.line))
+                    .child(Divider::horizontal().build(cx))
                     .child(index_row(t, "02", "Vector icon atlas", "2026"))
-                    .child(el().w_full().h(1.0).fill(c.line))
+                    .child(Divider::horizontal().build(cx))
                     .child(index_row(t, "03", "Spring scheduler", "2025"));
 
                 if compact {

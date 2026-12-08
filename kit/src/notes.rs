@@ -5,6 +5,7 @@ use weft::{Align, Builtin, Cx, El, Family, Key, Role, col, el, icon, row, text};
 use weft_md::Markdown;
 
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::look::tone_ink;
 use crate::tag::Tag;
 
@@ -127,7 +128,7 @@ impl Note {
                         .clip();
                     for (ri, (k, v)) in pairs.into_iter().enumerate() {
                         if ri > 0 {
-                            grid = grid.child(el().w_full().h(1.0).fill(c.line));
+                            grid = grid.child(Divider::horizontal().build(cx));
                         }
                         grid = grid.child(
                             row()

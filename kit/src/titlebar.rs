@@ -2,6 +2,8 @@
 
 use weft::{Align, Cx, El, Key, Role, col, el, row, text};
 
+use crate::divider::Divider;
+
 /// Clean unified window titlebar with automatic leading traffic-light inset room on macOS,
 /// optional subtitle, and leading/trailing tool slots.
 pub struct WindowTitlebar<S> {
@@ -142,7 +144,7 @@ impl<S: 'static> WindowTitlebar<S> {
         }
         let mut out = col().w_full().shrink(0.0).child(bar);
         if self.divider {
-            out = out.child(el().w_full().h(1.0).fill(c.line));
+            out = out.child(Divider::horizontal().build(cx));
         }
         out
     }

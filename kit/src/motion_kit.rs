@@ -12,6 +12,7 @@ use weft::{
 
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::code_view::CodeView;
+use crate::divider::Divider;
 use crate::look::{
     Action, Handler, collapse_exit, control_border, gentle, held, held_surface, hover,
     hover_surface, pressable, quick, reveal_slip, slide_exit, slide_slip, slip_spring, tone_color,
@@ -298,7 +299,7 @@ impl<S: 'static> CodeTabs<S> {
             .border(1.0, c.line)
             .clip()
             .child(header)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(body)
     }
 }
@@ -1696,7 +1697,7 @@ impl<S: 'static> DrilldownPanel<S> {
             .border(1.0, c.line)
             .radius(t.radii.large)
             .child(header)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(list);
 
         if self.depth > 0

@@ -10,6 +10,7 @@ use weft::{
 };
 
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::look::{
     Action, Handler, held_surface, hover, hover_selected, hover_surface, input_font_size,
     pressable, quick, scaled, selected_fill, tone_color, tone_ink, tone_tint,
@@ -1461,7 +1462,7 @@ impl<S: 'static> FooterBlock<S> {
             .border(1.0, c.line)
             .radius(t.radii.large)
             .child(top)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(
                 row()
                     .w_full()

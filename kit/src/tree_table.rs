@@ -6,6 +6,7 @@ use std::rc::Rc;
 use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon, row, text};
 
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::look::{Handler, disclosure_body, disclosure_chevron, held, hover, pressable, quick};
 use crate::tag::Tag;
 
@@ -134,7 +135,7 @@ impl<S: 'static> TreeTable<S> {
             .radius(t.radii.medium)
             .clip()
             .child(head)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(body)
     }
 
@@ -217,7 +218,7 @@ impl<S: 'static> TreeTable<S> {
 
         let mut node_col = col().w_full();
         if top_divider {
-            node_col = node_col.child(el().w_full().h(1.0).fill(c.line));
+            node_col = node_col.child(Divider::horizontal().build(cx));
         }
         node_col = node_col.child(tr);
 

@@ -16,6 +16,7 @@ use weft::{
 
 use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::look::{
     Action, Handler, control_border, dialog_enter, dialog_exit, held, held_surface, hover,
     hover_selected, hover_surface, pressable, quick, scrim_for, selected_fill, slip_spring,
@@ -1684,7 +1685,7 @@ impl<S: 'static> Scrubber<S> {
                             .color(c.text_muted),
                     ),
             )
-            .child(el().w(1.0).h_full().fill(c.line))
+            .child(Divider::vertical().build(cx))
             .child(ruler_ticks);
 
         if let Some(ref on_seek) = self.on_seek {
