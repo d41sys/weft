@@ -106,6 +106,7 @@ mod heatmap;
 mod hotkey_sheet;
 mod hover;
 mod image_zoom;
+mod infinite_scroll;
 mod inline_code;
 mod inline_edit;
 mod input_otp;
@@ -147,7 +148,9 @@ mod result_view;
 mod save_bar;
 mod schematic;
 mod scroll_bar;
+mod scroll_lock;
 mod scroll_progress;
+mod scroller;
 mod search;
 mod section;
 mod segment_track;
@@ -315,6 +318,7 @@ pub use heatmap::{Heatmap, bucket_level};
 pub use hotkey_sheet::{HotkeyBinding, HotkeyGroup, HotkeySheet, filter_hotkeys};
 pub use hover::{HoverCard, HoverModel};
 pub use image_zoom::ImageZoom;
+pub use infinite_scroll::{InfiniteScroll, near_end};
 pub use inline_code::InlineCode;
 pub use inline_edit::{InlineEdit, InlineEditModel};
 pub use input_otp::{InputOtp, InputOtpModel};
@@ -368,7 +372,9 @@ pub use result_view::{ResultKind, ResultView};
 pub use save_bar::ContextualSaveBar;
 pub use schematic::{PartShape, PartState, Schematic, SchematicLine, SchematicPart, route_line};
 pub use scroll_bar::ScrollBar;
+pub use scroll_lock::ScrollLock;
 pub use scroll_progress::{ScrollProgress, ScrollProgressEdge, scroll_progress_ratio};
+pub use scroller::{ScrollAxis, Scroller, ScrollerModel, marquee_step, scroll_page_target};
 pub use search::{SearchBar, SearchMatch, fuzzy_match};
 pub use section::{Section, SectionLayout};
 pub use segment_track::{Segment, SegmentTrack};
@@ -385,6 +391,7 @@ pub use shortcut_recorder::{ShortcutChord, ShortcutRecorder, ShortcutRecorderMod
 pub use showcase::{
     AspectRatio, AvatarGroup, Carousel, Rating, StatCard, StepItem, StepState, Steps,
 };
+pub use showcase::{CarouselMode, snap_index};
 pub use showcase_blocks::{
     CtaBanner, CtaLayout, DeckSlide, DirectoryItem, FooterBlock, FooterColumn, LogoCloud,
     ResourceDirectory, ShowcaseStep, SlideDeckPreview, SplitShowcase, Testimonial, TestimonialGrid,
@@ -500,6 +507,7 @@ pub mod primitives {
     pub use crate::flex::Flex;
     pub use crate::grid::{Grid, auto_fit_columns, masonry_columns};
     pub use crate::hover::{HoverCard, HoverModel};
+    pub use crate::infinite_scroll::{InfiniteScroll, near_end};
     pub use crate::inline_code::InlineCode;
     pub use crate::input_shell::{InputShell, InputSize};
     pub use crate::kbd::{Kbd, KbdVariant};
@@ -528,7 +536,11 @@ pub mod primitives {
     pub use crate::result_view::{ResultKind, ResultView};
     pub use crate::save_bar::ContextualSaveBar;
     pub use crate::scroll_bar::ScrollBar;
+    pub use crate::scroll_lock::ScrollLock;
     pub use crate::scroll_progress::{ScrollProgress, ScrollProgressEdge, scroll_progress_ratio};
+    pub use crate::scroller::{
+        ScrollAxis, Scroller, ScrollerModel, marquee_step, scroll_page_target,
+    };
     pub use crate::section::{Section, SectionLayout};
     pub use crate::segment_track::{Segment, SegmentTrack};
     pub use crate::shaders::{
@@ -538,6 +550,7 @@ pub mod primitives {
     pub use crate::showcase::{
         AspectRatio, AvatarGroup, Carousel, Rating, StatCard, StepItem, StepState, Steps,
     };
+    pub use crate::showcase::{CarouselMode, snap_index};
     pub use crate::sidebar::{Sidebar, SidebarModel, SidebarRow, SidebarSection};
     pub use crate::snippet::Snippet;
     pub use crate::split::{Split, SplitAxis, SplitModel};
