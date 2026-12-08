@@ -184,7 +184,7 @@ generic @0,0,1100,900
       generic @955.45,186.5,105.55,36
        button #sc-cta-split:pri @955.45,186.5,105.55,36 lb="Join waitlist" tab
         text @971.45,196.5,73.55,16 t="Join waitlist"
-   region #sc-logos @232,282,848,91 lb="Customer logos"
+   region #sc-logos @232,282,848,91 lb="Designed for native desktop design systems"
     text @537.27,297,237.45,13 t="Designed for native desktop design systems"
     generic @247,320,818,38
      generic @247,320,157.2,38

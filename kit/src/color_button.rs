@@ -5,7 +5,7 @@ use std::rc::Rc;
 use weft::{Act, Color, Cross, Cx, El, Key, Placement, Popup, Side, col, el, overlay};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
-use crate::color_picker::{ColorPicker, Hsv};
+use crate::color_picker::{ColorPicker, Hsv, default_presets};
 use crate::look::{Handler, overlay_surface};
 
 /// What a [`ColorButton`] knows between frames: whether its picker is open, the colour it had
@@ -98,7 +98,8 @@ impl<S: 'static> ColorButton<S> {
         self
     }
 
-    /// Colours offered as swatches in the picker.
+    /// Colours offered as swatches in the picker (the picker's own when none); with no value,
+    /// the picker opens on the first.
     pub fn swatches(mut self, colors: impl IntoIterator<Item = Color>) -> Self {
         self.swatches = colors.into_iter().collect();
         self
@@ -190,9 +191,19 @@ impl<S: 'static> ColorButton<S> {
             return button;
         }
 
-        let start = self.value.unwrap_or(Hsv::new(0.0, 0.0, 0.5, 1.0));
+        let swatches = if self.swatches.is_empty() {
+            default_presets()
+        } else {
+            self.swatches
+        };
+        // The colour last picked while open, else the button's, else the first swatch.
+        let start = self
+            .model
+            .picked
+            .or(self.value)
+            .unwrap_or_else(|| Hsv::from_color(swatches[0]));
         let mut picker =
-            ColorPicker::new(format!("{key}:picker"), self.label, start).presets(self.swatches);
+            ColorPicker::new(format!("{key}:picker"), self.label, start).presets(swatches);
         let get = self.get;
         let on_change = self.on_change;
         picker = picker.on_change(move |s, a, next| {

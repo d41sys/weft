@@ -52,6 +52,15 @@ impl FormModel {
         self.sends
     }
 
+    /// A send has started: pending until [`FormModel::settle`] or [`FormModel::fail`], with the
+    /// errors of the last send cleared. A [`Form`] calls it once its checks pass; a
+    /// [`SubmitButton`] bound outside a form needs the app to call it.
+    pub fn begin(&mut self) {
+        self.sends += 1;
+        self.errors.clear();
+        self.pending = true;
+    }
+
     /// The send is done and it worked: no longer pending.
     pub fn settle(&mut self) {
         self.pending = false;
@@ -405,14 +414,13 @@ fn submit<S>(
         })
         .collect();
     let model = get(s);
-    model.sends += 1;
     if let Some(first) = errors.first() {
         a.focus(first.field_id.clone());
+        model.sends += 1;
         model.errors = errors;
         return;
     }
-    model.errors.clear();
-    model.pending = true;
+    model.begin();
     if let Some(f) = then {
         f(s, a);
     }
@@ -434,7 +442,9 @@ mod tests {
     #[test]
     fn model_fail_settle_and_clear() {
         let mut m = FormModel::new();
-        m.pending = true;
+        m.begin();
+        assert!(m.is_pending());
+        assert_eq!(m.sends(), 1);
         m.fail([FormErrorItem::new("email", "Taken")]);
         assert!(!m.is_pending());
         assert_eq!(m.error("email"), Some("Taken"));

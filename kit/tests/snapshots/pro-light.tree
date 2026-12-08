@@ -364,13 +364,13 @@ generic @0,0,1100,900
       list #pro-checktree @681,669,382,236
        generic @688,676,368,126
         listitem #pro-checktree:row:perms-ui @688,676,368,30
-         button @696,683,16,16 lb="Toggle Workspace crates" tab
+         button #pro-checktree:toggle:perms-ui @696,683,16,16 lb="Workspace crates" tab
           image @698,685,12,12 deco
          checkbox #pro-checktree:cb:perms-ui @719,683,16,16 lb="Workspace crates" ck=false tab
           generic @719,683,16,16
            generic #pro-checktree:cb:perms-ui:mixed @723,690,8,2
          image @742,684,14,14 deco
-         generic @763,676,285,30
+         generic #pro-checktree:label:perms-ui @763,676,285,30
           text @763,683,111.35,16 t="Workspace crates"
         generic #pro-checktree:branch:perms-ui:wrap @688,706,368,96
          generic #pro-checktree:branch:perms-ui:body @688,706,368,96
@@ -380,7 +380,7 @@ generic @0,0,1100,900
             generic @737,715,16,16
              image #pro-checktree:cb:c-core:mark @739,717,12,12 deco
            image @760,716,14,14 deco
-           generic @781,708,267,30
+           generic #pro-checktree:label:c-core @781,708,267,30
             text @781,715,59,16 t="weft-core"
           listitem #pro-checktree:row:c-kit @688,740,368,30
            generic @714,755,16,0
@@ -388,7 +388,7 @@ generic @0,0,1100,900
             generic @737,747,16,16
              image #pro-checktree:cb:c-kit:mark @739,749,12,12 deco
            image @760,748,14,14 deco
-           generic @781,740,267,30
+           generic #pro-checktree:label:c-kit @781,740,267,30
             text @781,747,46.93,16 t="weft-kit"
           listitem #pro-checktree:row:c-md @688,772,368,30
            generic @714,787,16,0
@@ -396,17 +396,17 @@ generic @0,0,1100,900
             generic @737,779,16,16
              generic @745,787,0,0
            image @760,780,14,14 deco
-           generic @781,772,267,30
+           generic #pro-checktree:label:c-md @781,772,267,30
             text @781,779,51.31,16 t="weft-md"
        generic @688,804,368,94
         listitem #pro-checktree:row:perms-targets @688,804,368,30
-         button @696,811,16,16 lb="Toggle Targets" tab
+         button #pro-checktree:toggle:perms-targets @696,811,16,16 lb="Targets" tab
           image @698,813,12,12 deco
          checkbox #pro-checktree:cb:perms-targets @719,811,16,16 lb="Targets" ck=false tab
           generic @719,811,16,16
            generic #pro-checktree:cb:perms-targets:mixed @723,818,8,2
          image @742,812,14,14 deco
-         generic @763,804,285,30
+         generic #pro-checktree:label:perms-targets @763,804,285,30
           text @763,811,46.45,16 t="Targets"
         generic #pro-checktree:branch:perms-targets:wrap @688,834,368,64
          generic #pro-checktree:branch:perms-targets:body @688,834,368,64
@@ -416,7 +416,7 @@ generic @0,0,1100,900
             generic @737,843,16,16
              image #pro-checktree:cb:t-metal:mark @739,845,12,12 deco
            image @760,844,14,14 deco
-           generic @781,836,267,30
+           generic #pro-checktree:label:t-metal @781,836,267,30
             text @781,843,80.86,16 t="macOS Metal"
           listitem #pro-checktree:row:t-vulkan @688,868,368,30
            generic @714,883,16,0
@@ -424,7 +424,7 @@ generic @0,0,1100,900
             generic @737,875,16,16
              generic @745,883,0,0
            image @760,876,14,14 deco
-           generic @781,868,267,30
+           generic #pro-checktree:label:t-vulkan @781,868,267,30
             text @781,875,76.27,16 t="Linux Vulkan"
       text #pro-ct-note @681,913,382,16 t="3 items selected"
    generic @232,962,848,340

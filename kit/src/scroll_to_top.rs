@@ -74,14 +74,14 @@ impl ScrollToTop {
         let go = move |_: &mut S, a: &mut weft::Act| a.scroll_into_view(top.clone());
         let b = if self.show_label {
             Button::new(self.key, self.label)
-                .variant(ButtonVariant::Secondary)
+                .variant(ButtonVariant::Outline)
                 .size(self.size)
                 .icon(Builtin::ArrowUp)
                 .on_press(go)
                 .build(cx)
         } else {
             IconButton::new(self.key, self.label, Builtin::ArrowUp)
-                .variant(ButtonVariant::Secondary)
+                .variant(ButtonVariant::Outline)
                 .size(self.size)
                 .on_press(go)
                 .build(cx)

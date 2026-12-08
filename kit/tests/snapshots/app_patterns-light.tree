@@ -205,10 +205,10 @@ generic @0,0,1100,900
       generic @681,119,382,46
        heading @681,119,382,18 t="CommentThread & ReactionBar"
        text @681,139,382,26 t="Collaborative thread with initials avatars, interactive reaction chips, resolve state, and inline reply."
-      group #app-thread @681,177,382,235 lb="Comment thread"
+      group #app-thread @681,177,382,235 lb="Comments"
        generic @682,178,380,36
         text @694,189.5,284.16,13 t="2 comments"
-        button #app-thread:resolve @978.16,184,77.84,24 lb="Resolve" tab
+        button #app-thread:resolve @978.16,184,77.84,24 lb="Resolve" ck=false tab
          image @986.16,189,14,14 deco
          text @1006.16,189.5,41.84,13 t="Resolve"
        generic @682,214,380,1
@@ -232,18 +232,18 @@ generic @0,0,1100,900
            text @778.72,278,39.33,13 t="6m ago"
           text @728,293,322,26 t="Verified zero unsafe and 4-way symmetric insets across every card."
         generic #app-thread:rx @694,329,356,24
-         button #rx:rocket @694,329,44.05,24 lb="Ship (5)" ck tab
+         button #app-thread:rx:rocket @694,329,44.05,24 lb="Ship (5)" ck tab
           image @704,335,12,12 deco
           text @721,334.5,7.05,13 t="5"
-         button #rx:zap @744.05,329,44.13,24 lb="Fast (3)" ck=false tab
+         button #app-thread:rx:zap @744.05,329,44.13,24 lb="Fast (3)" ck=false tab
           image @754.05,335,12,12 deco
           text @771.05,334.5,7.13,13 t="3"
-         button #rx:check @794.18,329,44.32,24 lb="LGTM (4)" ck tab
+         button #app-thread:rx:check @794.18,329,44.32,24 lb="LGTM (4)" ck tab
           image @804.18,335,12,12 deco
           text @821.18,334.5,7.32,13 t="4"
         generic @694,363,356,36
-         textbox #app-thread:reply @705,364,309,34 lb="Reply to thread" v="" ph="Write a reply…" tab sc=0,0,0,0 end
-         button #app-thread:send @1020,369,24,24 lb="Send reply" dis
+         textbox #app-thread:reply @705,364,309,34 lb="Reply" v="" ph="Write a reply…" tab sc=0,0,0,0 end
+         button #app-thread:send @1020,369,24,24 lb="Send" dis
           image @1025,374,14,14 deco dis
    generic @232,445,848,298
     generic @249,462,814,33
@@ -321,12 +321,12 @@ generic @0,0,1100,900
      text @249,796,814,13 t="Compact vertical icon rail paired with an expandable rotating Floating Action Button."
     generic @249,821,814,234
      navigation #app-rail @249,821,68,234 lb="Navigation rail"
-      button #app-rail:r:inbox @256,828,54,52 lb="Inbox" tab
+      button #app-rail:r:inbox @256,828,54,52 lb="Inbox, 3" tab
        generic @261,832,44,28
         image @275,838,16,16 deco
-        generic @283,825,29.13,24
-         generic @285,827,25.13,20
-          text @294,830.5,7.13,13 t="3"
+        generic @283,825,24,24
+         generic @285,827,20,20
+          text @291.37,830.5,7.25,13 t="3"
        text @268.04,863,29.91,13 t="Inbox"
       button #app-rail:r:code @256,884,54,52 lb="Code" tab
        generic @261,888,44,28

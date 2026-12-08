@@ -357,7 +357,7 @@ impl<S: 'static> MultiSelect<S> {
         }
 
         let panel = col()
-            .w(260.0)
+            .min_w(260.0)
             .child(
                 row()
                     .w_full()
@@ -388,6 +388,7 @@ impl<S: 'static> MultiSelect<S> {
             .key(format!("{}:ov", self.key))
             .clip()
             .anchor(anchor_key)
+            .match_anchor_width()
             .placement(
                 Placement::default()
                     .side(Side::Bottom)

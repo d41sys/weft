@@ -390,14 +390,14 @@ generic @0,0,1100,2020
       text @232,1077,848,13 t="Inline gallery preview strip with fullscreen modal lightbox, keyboard navigation, zoom, and filmstrip."
     generic #os-photo @232,1098,848,265
      generic @245,1111,822,31
-      generic @245,1111,641.24,31
-       text @245,1111,641.24,16 t="Spatial Canvas"
-       text @245,1129,641.24,13 t="2560 × 1440 · WEBP"
-      generic @894.24,1116.5,42.11,20
-       text @903.24,1120,24.11,13 t="3 / 4"
-      button #os-photo:open @944.35,1112.5,122.65,28 lb="Open Spatial Canvas in lightbox" tab
-       image @952.35,1119.5,14,14 deco
-       text @972.35,1118.5,86.65,16 t="Open lightbox"
+      generic @245,1111,694.62,31
+       text @245,1111,694.62,16 t="Spatial Canvas"
+       text @245,1129,694.62,13 t="2560 × 1440 · WEBP"
+      generic @947.62,1116.5,42.11,20
+       text @956.62,1120,24.11,13 t="3 / 4"
+      button #os-photo:open @997.73,1112.5,69.27,28 lb="Open" tab
+       image @1005.73,1119.5,14,14 deco
+       text @1025.73,1118.5,33.27,16 t="Open"
      generic @245,1152,822,108
       generic @246,1153,820,106
        image @246,1153,820,106 deco trim_end=1 trim_start=0
@@ -407,7 +407,7 @@ generic @0,0,1100,2020
         generic @639,1189,34,34
          image @648,1198,16,16 deco
      generic @245,1270,822,80
-      button #os-photo:strip-0 @245,1270,199.25,80 lb="Select photo Metal Shader Pass" tab
+      button #os-photo:strip-0 @245,1270,199.25,80 lb="Metal Shader Pass" tab
        generic @250,1275,189.25,52
         generic @250,1275,189.25,52
          image @250,1275,189.25,52 deco trim_end=1 trim_start=0
@@ -417,7 +417,7 @@ generic @0,0,1100,2020
           generic @327.63,1284,34,34
            image @336.63,1293,16,16 deco
        text @250,1331,189.25,13 t="Metal Shader Pass"
-      button #os-photo:strip-1 @452.25,1270,199.25,80 lb="Select photo Vector Icon Grid" tab
+      button #os-photo:strip-1 @452.25,1270,199.25,80 lb="Vector Icon Grid" tab
        generic @457.25,1275,189.25,52
         generic @457.25,1275,189.25,52
          image @457.25,1275,189.25,52 deco trim_end=1 trim_start=0
@@ -427,7 +427,7 @@ generic @0,0,1100,2020
           generic @534.88,1284,34,34
            image @543.88,1293,16,16 deco
        text @457.25,1331,189.25,13 t="Vector Icon Grid"
-      button #os-photo:strip-2 @659.5,1270,200.25,80 lb="Select photo Spatial Canvas" tab
+      button #os-photo:strip-2 @659.5,1270,200.25,80 lb="Spatial Canvas" tab
        generic @665,1275.5,189.25,52
         generic @665,1275.5,189.25,52
          image @665,1275.5,189.25,52 deco trim_end=1 trim_start=0
@@ -437,7 +437,7 @@ generic @0,0,1100,2020
           generic @742.63,1284.5,34,34
            image @751.63,1293.5,16,16 deco
        text @665,1331.5,189.25,13 t="Spatial Canvas"
-      button #os-photo:strip-3 @867.75,1270,199.25,80 lb="Select photo Token Matrix" tab
+      button #os-photo:strip-3 @867.75,1270,199.25,80 lb="Token Matrix" tab
        generic @872.75,1275,189.25,52
         generic @872.75,1275,189.25,52
          image @872.75,1275,189.25,52 deco trim_end=1 trim_start=0

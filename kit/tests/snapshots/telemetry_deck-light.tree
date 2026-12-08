@@ -157,7 +157,7 @@ generic @0,0,1100,900
   generic @232,20,848,66
    heading @232,20,848,30 t="Telemetry & sections"
    text @232,54,848,32 t="Interactive telemetry widgets and responsive section previews: PetalChart, RotationRuler, ApiHealthMonitor, TokenUsageChart, NotificationStack, and SectionPreview."
-  generic @232,102,848,1171
+  generic @232,102,848,1165
    generic @232,102,848,269
     generic @232,102,416,269
      generic @232,102,416,33
@@ -317,12 +317,12 @@ generic @0,0,1100,900
       text @371.46,578,54.4,13 t="HTTP 429"
       generic @441.85,584.5,560.65,0
       text @1018.51,578,44.49,13 t="16m ago"
-   generic @232,632,848,294
-    generic @232,632,416,294
+   generic @232,632,848,288
+    generic @232,632,416,288
      generic @232,632,416,46
       heading @232,632,416,18 t="TokenUsageChart"
       text @232,652,416,26 t="Daily stacked LLM token consumption with interactive model series filters and spend readout."
-     region #ov-tokens @232,686,416,240 lb="Token usage chart"
+     region #ov-tokens @232,686,416,234 lb="Token usage chart"
       generic @249,703,382,33
        generic @249,703,222.86,33
         text @249,703,222.86,18 t="6.36M tokens"
@@ -334,57 +334,79 @@ generic @0,0,1100,900
          text @538.06,713,28.47,13 t="Flash"
         button #ov-tokens-mod-2 @582.54,707.5,48.46,24 lb="Toggle Local" ck tab
          text @592.54,713,28.46,13 t="Local"
-      group #ov-tokens-chart @249,748,382,123 lb="Daily token usage"
-       group #ov-tokens-chart:columns @249,748,382,123 lb="Daily token usage"
-        button #ov-tokens-chart:sb0 @249,748,50.91,123 lb="Inspect Mon" tab
-         generic @253,752,42.91,96
-          generic @253,781,42.91,17
-          generic @253,800,42.91,32
-          generic @253,834,42.91,14
-         text @263.09,854,22.73,13 t="Mon"
-        button #ov-tokens-chart:sb1 @307.91,748,47.24,123 lb="Inspect Tue" tab
-         generic @311.91,752,39.24,96
-          generic @311.91,770,39.24,15
-          generic @311.91,787,39.24,40
-          generic @311.91,829,39.24,19
-         text @322,854,19.06,13 t="Tue"
-        button #ov-tokens-chart:sb2 @363.15,748,51.53,123 lb="Inspect Wed" tab
-         generic @367.15,752,43.53,96
-          generic @367.15,771,43.53,20
-          generic @367.15,793,43.53,37
-          generic @367.15,832,43.53,16
-         text @377.24,854,23.34,13 t="Wed"
-        button #ov-tokens-chart:sb3 @422.68,748,48.24,123 lb="Inspect Thu" tab
-         generic @426.68,752,40.24,96
-          generic @426.68,761,40.24,16
-          generic @426.68,779,40.24,43
-          generic @426.68,824,40.24,24
-         text @436.77,854,20.06,13 t="Thu"
-        button #ov-tokens-chart:sb4 @478.92,748,42.41,123 lb="Inspect Fri" tab
-         generic @482.92,752,34.41,96
-          generic @482.92,756,34.41,19
-          generic @482.92,777,34.41,47
-          generic @482.92,826,34.41,22
-         text @493.01,854,14.23,13 t="Fri"
-        button #ov-tokens-chart:sb5 @529.33,748,45.45,123 lb="Inspect Sat" tab
-         generic @533.33,752,37.45,96
-          generic @533.33,794,37.45,14
-          generic @533.33,810,37.45,25
-          generic @533.33,837,37.45,11
-         text @543.42,854,17.27,13 t="Sat"
-        button #ov-tokens-chart:sb6 @582.78,748,48.22,123 lb="Inspect Sun" tab
-         generic @586.78,752,40.22,96
-          generic @586.78,783,40.22,16
-          generic @586.78,801,40.22,30
-          generic @586.78,833,40.22,15
-         text @596.87,854,20.04,13 t="Sun"
-      generic @249,883,382,1
-      generic @249,896,382,13
-       text @249,896,75.92,13 t="Fri breakdown"
-       text @336.92,896,81.6,13 t="1135k tokens"
-       generic @430.52,902.5,154.48,0
-       text @597,896,34,13 t="$1.27"
-    generic @664,632,416,294
+      group #ov-tokens-chart @249,748,382,117 lb="Daily token usage"
+       generic @249,748,382,117
+        generic @249,748,382,96
+         generic @249,748,382,96
+          generic @249,748,382,1
+          generic @249,779.67,382,1
+          generic @249,811.33,382,1
+          generic @249,843,382,1
+         generic @249,748,382,96
+          button #ov-tokens-chart:sb0 @249,748,46,96 lb="Mon" tab
+           generic @272,748,0,39.19
+           generic @254,791.19,36,52.81
+            generic @254,791.19,36,13.8
+            generic @254,805.99,36,25.72
+            generic @254,832.71,36,11.29
+          button #ov-tokens-chart:sb1 @305,748,46,96 lb="Tue" tab
+           generic @328,748,0,30.06
+           generic @310,782.06,36,61.94
+            generic @310,782.06,36,11.99
+            generic @310,795.05,36,32.81
+            generic @310,828.86,36,15.14
+          button #ov-tokens-chart:sb2 @361,748,46,96 lb="Wed" tab
+           generic @384,748,0,30.06
+           generic @366,782.06,36,61.94
+            generic @366,782.06,36,16.4
+            generic @366,799.47,36,30.28
+            generic @366,830.75,36,13.25
+          button #ov-tokens-chart:sb3 @417,748,46,96 lb="Thu" tab
+           generic @440,748,0,21.59
+           generic @422,773.59,36,70.41
+            generic @422,773.59,36,13.3
+            generic @422,787.89,36,35.47
+            generic @422,824.36,36,19.64
+          button #ov-tokens-chart:sb4 @473,748,46,96 lb="Fri" tab
+           generic @496,748,0,18
+           generic @478,770,36,74
+            generic @478,770,36,15.22
+            generic @478,786.22,36,38.7
+            generic @478,825.92,36,18.08
+          button #ov-tokens-chart:sb5 @529,748,46,96 lb="Sat" tab
+           generic @552,748,0,50.27
+           generic @534,802.27,36,41.73
+            generic @534,802.27,36,11.17
+            generic @534,814.45,36,19.86
+            generic @534,835.31,36,8.69
+          button #ov-tokens-chart:sb6 @585,748,46,96 lb="Sun" tab
+           generic @608,748,0,40.49
+           generic @590,792.49,36,51.51
+            generic @590,792.49,36,12.85
+            generic @590,806.34,36,24.44
+            generic @590,831.78,36,12.22
+        generic @249,852,382,13
+         generic @249,852,49.19,13
+          text @262.23,852,22.73,13 t="Mon"
+         generic @308.19,852,45.53,13
+          text @321.43,852,19.06,13 t="Tue"
+         generic @363.72,852,49.81,13
+          text @376.96,852,23.34,13 t="Wed"
+         generic @423.54,852,46.52,13
+          text @436.77,852,20.06,13 t="Thu"
+         generic @480.06,852,40.7,13
+          text @493.29,852,14.23,13 t="Fri"
+         generic @530.76,852,43.74,13
+          text @543.99,852,17.27,13 t="Sat"
+         generic @584.49,852,46.51,13
+          text @597.73,852,20.04,13 t="Sun"
+      generic @249,877,382,1
+      generic @249,890,382,13
+       text @249,890,75.92,13 t="Fri breakdown"
+       text @336.92,890,81.6,13 t="1135k tokens"
+       generic @430.52,896.5,154.48,0
+       text @597,890,34,13 t="$1.27"
+    generic @664,632,416,288
      generic @664,632,416,46
       heading @664,632,416,18 t="NotificationStack"
       text @664,652,416,26 t="Depth-layered alert deck that fans out smoothly on expand with dismiss and optional header actions."
@@ -412,52 +434,52 @@ generic @0,0,1100,900
          generic @691,804,362,8
         generic @681,812,382,7
          generic @703,812,338,7
-   generic @232,950,848,283
-    generic @232,950,848,33
-     heading @232,950,848,18 t="SectionPreview"
-     text @232,970,848,13 t="Live interactive website sections with Desktop, Tablet, and Mobile viewport presets."
-    region #ov-preview @232,991,848,242 lb="Interactive section preview"
-     generic @249,1008,814,28
-      tablist #ov-preview-sections @249,1008,482.34,28 lb="Section preset"
-       tab #ov-preview-sec-PortfolioOpener @253,1012,127.93,20 lb="Portfolio opener" tab
-        text @266,1014,101.93,16 t="Portfolio opener"
-       tab #ov-preview-sec-EditorialSplit @382.93,1012,106.95,20 lb="Editorial split" tab
-        text @395.93,1014,80.95,16 t="Editorial split"
-       tab #ov-preview-sec-Interactive404 @491.89,1012,120.89,20 lb="Interactive 404" tab
-        text @504.89,1014,94.89,16 t="Interactive 404"
-       tab #ov-preview-sec-ScrollChapter @614.78,1012,112.56,20 lb="Scroll chapter" tab
-        text @627.78,1014,86.56,16 t="Scroll chapter"
-      group #ov-preview-viewports @741.34,1008,222.24,28 lb="Viewport"
-       button #ov-preview-vp-Desktop @745.34,1012,78.59,20 lb="Desktop" ck tab
-        text @758.34,1014,52.59,16 t="Desktop"
-       button #ov-preview-vp-Tablet @825.93,1012,64.15,20 lb="Tablet" ck=false tab
-        text @838.93,1014,38.15,16 t="Tablet"
-       button #ov-preview-vp-Mobile @892.08,1012,67.5,20 lb="Mobile" ck=false tab
-        text @905.08,1014,41.5,16 t="Mobile"
-     generic @249,1048,814,168
-      generic @249,1048,814,168
-       generic @274,1073,764,118
-        generic @274,1073,530,118
-         heading @274,1073,530,30 t="Interfaces built for 120 Hz hardware."
-         text @274,1113,530,32 t="Direct GPU paths, spring-driven transitions, and strict token discipline across macOS and Linux."
-         generic @274,1155,530,36
-          button #ov-preview-open-work @274,1155,132.8,36 lb="View case study" tab
-           text @290,1165,100.8,16 t="View case study"
-          text @418.8,1165,148.34,16 t="Read architecture notes"
-        generic @828,1083,210,98
-         generic @828,1083,210,32
-          text @828,1092.5,13.6,13 t="01"
-          text @851.6,1091,149.2,16 t="Weft renderer"
-          text @1010.8,1092.5,27.2,13 t="2026"
-         generic @828,1115,210,1
-         generic @828,1116,210,32
-          text @828,1125.5,13.6,13 t="02"
-          text @851.6,1124,149.2,16 t="Vector icon atlas"
-          text @1010.8,1125.5,27.2,13 t="2026"
-         generic @828,1148,210,1
-         generic @828,1149,210,32
-          text @828,1158.5,13.6,13 t="03"
-          text @851.6,1157,149.2,16 t="Spring scheduler"
-          text @1010.8,1158.5,27.2,13 t="2025"
-   text #ov-note @232,1257,848,16 t="Interact with petals, ruler, latency bars, model pills, stack, or viewport presets."
+   generic @232,944,848,283
+    generic @232,944,848,33
+     heading @232,944,848,18 t="SectionPreview"
+     text @232,964,848,13 t="Live interactive website sections with Desktop, Tablet, and Mobile viewport presets."
+    region #ov-preview @232,985,848,242 lb="Interactive section preview"
+     generic @249,1002,814,28
+      tablist #ov-preview-sections @249,1002,482.34,28 lb="Section preset"
+       tab #ov-preview-sec-PortfolioOpener @253,1006,127.93,20 lb="Portfolio opener" tab
+        text @266,1008,101.93,16 t="Portfolio opener"
+       tab #ov-preview-sec-EditorialSplit @382.93,1006,106.95,20 lb="Editorial split" tab
+        text @395.93,1008,80.95,16 t="Editorial split"
+       tab #ov-preview-sec-Interactive404 @491.89,1006,120.89,20 lb="Interactive 404" tab
+        text @504.89,1008,94.89,16 t="Interactive 404"
+       tab #ov-preview-sec-ScrollChapter @614.78,1006,112.56,20 lb="Scroll chapter" tab
+        text @627.78,1008,86.56,16 t="Scroll chapter"
+      group #ov-preview-viewports @741.34,1002,222.24,28 lb="Viewport"
+       button #ov-preview-vp-Desktop @745.34,1006,78.59,20 lb="Desktop" ck tab
+        text @758.34,1008,52.59,16 t="Desktop"
+       button #ov-preview-vp-Tablet @825.93,1006,64.15,20 lb="Tablet" ck=false tab
+        text @838.93,1008,38.15,16 t="Tablet"
+       button #ov-preview-vp-Mobile @892.08,1006,67.5,20 lb="Mobile" ck=false tab
+        text @905.08,1008,41.5,16 t="Mobile"
+     generic @249,1042,814,168
+      generic @249,1042,814,168
+       generic @274,1067,764,118
+        generic @274,1067,530,118
+         heading @274,1067,530,30 t="Interfaces built for 120 Hz hardware."
+         text @274,1107,530,32 t="Direct GPU paths, spring-driven transitions, and strict token discipline across macOS and Linux."
+         generic @274,1149,530,36
+          button #ov-preview-open-work @274,1149,132.8,36 lb="View case study" tab
+           text @290,1159,100.8,16 t="View case study"
+          text @418.8,1159,148.34,16 t="Read architecture notes"
+        generic @828,1077,210,98
+         generic @828,1077,210,32
+          text @828,1086.5,13.6,13 t="01"
+          text @851.6,1085,149.2,16 t="Weft renderer"
+          text @1010.8,1086.5,27.2,13 t="2026"
+         generic @828,1109,210,1
+         generic @828,1110,210,32
+          text @828,1119.5,13.6,13 t="02"
+          text @851.6,1118,149.2,16 t="Vector icon atlas"
+          text @1010.8,1119.5,27.2,13 t="2026"
+         generic @828,1142,210,1
+         generic @828,1143,210,32
+          text @828,1152.5,13.6,13 t="03"
+          text @851.6,1151,149.2,16 t="Spring scheduler"
+          text @1010.8,1152.5,27.2,13 t="2025"
+   text #ov-note @232,1251,848,16 t="Interact with petals, ruler, latency bars, model pills, stack, or viewport presets."
  group #toasts @1084,884,0,0 lb="Notifications"

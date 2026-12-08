@@ -2889,6 +2889,11 @@ impl RuntimeCore {
             self.phase_asks = cx.take_phased();
             self.selection_asks = cx.take_selection_asked();
             self.picture_asks = cx.take_picture_asked();
+            // A picture asked about that the cache does not hold yet is sent to be decoded.
+            self.layout_stale |= self
+                .picture_asks
+                .iter()
+                .any(|a| !self.pictures.holds(a.picture.key()));
             self.media.asks = cx.take_media_asked();
             self.drag_seen = drag;
             self.add_overlays(&mut root);

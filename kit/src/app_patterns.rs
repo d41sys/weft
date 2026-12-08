@@ -22,7 +22,7 @@ use crate::look::{
 use crate::persona::derive_initials;
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::status_indicator::StatusIndicator;
-use crate::tag::{Tag, TagSize};
+use crate::tag::{Tag, TagSize, corner_count};
 
 // ---------------------------------------------------------------------------
 // 1. NotificationCenter (Filterable All/Unread inbox + Mark all read)
@@ -307,7 +307,7 @@ impl ReactionItem {
     }
 }
 
-/// Interactive reaction chip bar with live toggle counts.
+/// Interactive reaction chip bar with live toggle counts. Each chip is keyed `{key}:{id}`.
 pub struct ReactionBar<S> {
     key: Key,
     items: Vec<ReactionItem>,
@@ -335,10 +335,13 @@ impl<S: 'static> ReactionBar<S> {
 
     /// Builds the reaction bar element.
     pub fn build(self, cx: &Cx) -> El<S> {
-        let mut bar = wrap_row().key(self.key).gap(6.0).align(Align::Center);
+        let mut bar = wrap_row()
+            .key(self.key.clone())
+            .gap(6.0)
+            .align(Align::Center);
         for item in self.items {
             let mut chip = Tag::new(item.count.to_string())
-                .key(format!("rx:{}", item.id))
+                .key(format!("{}:{}", self.key, item.id))
                 .size(TagSize::Medium)
                 .icon(item.icon)
                 .selected(item.reacted);
@@ -390,10 +393,45 @@ impl CommentEntry {
     }
 }
 
+/// The words a [`CommentThread`] says, which the app gives (the kit has none of its own).
+#[derive(Clone)]
+pub struct CommentThreadLabels {
+    /// The thread's name for tools ("Comments").
+    pub name: String,
+    /// The header for this many comments ("3 comments").
+    pub count: Rc<dyn Fn(usize) -> String>,
+    /// The toggle that resolves the thread, while open ("Resolve").
+    pub resolve: String,
+    /// The same toggle while the thread is resolved ("Resolved").
+    pub resolved: String,
+    /// The reply field's name ("Reply").
+    pub reply: String,
+    /// What the empty reply field says ("Write a reply…").
+    pub placeholder: String,
+    /// The button that sends the reply ("Send").
+    pub send: String,
+}
+
+impl Default for CommentThreadLabels {
+    /// No words; the header is the bare count.
+    fn default() -> CommentThreadLabels {
+        CommentThreadLabels {
+            name: String::new(),
+            count: Rc::new(|n| n.to_string()),
+            resolve: String::new(),
+            resolved: String::new(),
+            reply: String::new(),
+            placeholder: String::new(),
+            send: String::new(),
+        }
+    }
+}
+
 /// Collaborative comment thread with initials avatars,
 /// resolved status badge, optional [`ReactionBar`], and inline reply composer.
 pub struct CommentThread<S> {
     key: Key,
+    labels: CommentThreadLabels,
     entries: Vec<CommentEntry>,
     reactions: Vec<ReactionItem>,
     resolved: bool,
@@ -405,13 +443,15 @@ pub struct CommentThread<S> {
 }
 
 impl<S: 'static> CommentThread<S> {
-    /// Creates a comment thread displaying `entries`.
+    /// Creates a comment thread saying `labels`, displaying `entries`.
     pub fn new(
         key: impl Into<Key>,
+        labels: CommentThreadLabels,
         entries: impl IntoIterator<Item = CommentEntry>,
     ) -> CommentThread<S> {
         CommentThread {
             key: key.into(),
+            labels,
             entries: entries.into_iter().collect(),
             reactions: Vec::new(),
             resolved: false,
@@ -472,7 +512,11 @@ impl<S: 'static> CommentThread<S> {
 
         let mut resolve_btn = Button::new(
             format!("{}:resolve", self.key),
-            if self.resolved { "Resolved" } else { "Resolve" },
+            if self.resolved {
+                self.labels.resolved.clone()
+            } else {
+                self.labels.resolve.clone()
+            },
         )
         .variant(ButtonVariant::Secondary)
         .size(ButtonSize::XSmall)
@@ -483,10 +527,10 @@ impl<S: 'static> CommentThread<S> {
         if let Some(cb) = self.on_toggle_resolved {
             resolve_btn = resolve_btn.on_press(move |s, a| cb(s, a));
         }
-        let resolve_btn =
-            resolve_btn
-                .build(cx)
-                .label(if self.resolved { "Reopen" } else { "Resolve" });
+        let resolve_btn = resolve_btn
+            .build(cx)
+            .label(self.labels.resolve.clone())
+            .checked(self.resolved);
 
         let header = row()
             .w_full()
@@ -500,7 +544,7 @@ impl<S: 'static> CommentThread<S> {
             .align(Align::Center)
             .fill(c.sunken)
             .child(
-                text(format!("{} comments", self.entries.len()))
+                text((self.labels.count)(self.entries.len()))
                     .font_size(t.text.xs.size)
                     .weight(t.text.weight.semibold)
                     .color(c.text_strong)
@@ -555,9 +599,9 @@ impl<S: 'static> CommentThread<S> {
         let reply_focused = cx.is_focused(&reply_key);
         let can_send = !self.draft.trim().is_empty();
         let mut reply_field = text_field(reply_key)
-            .label("Reply to thread")
+            .label(self.labels.reply.clone())
             .value(&self.draft)
-            .placeholder("Write a reply…")
+            .placeholder(&self.labels.placeholder)
             .grow(1.0)
             .h_full()
             .align(Align::Center)
@@ -572,15 +616,18 @@ impl<S: 'static> CommentThread<S> {
             reply_field = reply_field.on_submit(move |s, a| f(s, a));
         }
 
-        let mut send_btn =
-            IconButton::new(format!("{}:send", self.key), "Send reply", Builtin::Send)
-                .variant(if can_send {
-                    ButtonVariant::Primary
-                } else {
-                    ButtonVariant::Outline
-                })
-                .size(ButtonSize::XSmall)
-                .disabled(!can_send);
+        let mut send_btn = IconButton::new(
+            format!("{}:send", self.key),
+            self.labels.send.clone(),
+            Builtin::Send,
+        )
+        .variant(if can_send {
+            ButtonVariant::Primary
+        } else {
+            ButtonVariant::Outline
+        })
+        .size(ButtonSize::XSmall)
+        .disabled(!can_send);
         if can_send && let Some(cb) = self.on_submit {
             send_btn = send_btn.on_press(move |s, a| cb(s, a));
         }
@@ -597,7 +644,7 @@ impl<S: 'static> CommentThread<S> {
         card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Group)
-            .label("Comment thread")
+            .label(self.labels.name)
             .w_full()
             .clip()
             .child(header)
@@ -870,22 +917,14 @@ impl RailItem {
         self.badge = Some(n);
         self
     }
-}
 
-/// The count of a rail item: a danger [`Tag`] riding over a corner of the item, cut out of it by
-/// a ring of `ring`, the surface the rail is drawn on. The caller places it.
-fn corner_count<S: 'static>(cx: &Cx, n: u32, size: TagSize, ring: Color) -> El<S> {
-    row()
-        .absolute()
-        .pad(2.0)
-        .radius(cx.theme().radii.pill)
-        .fill(ring)
-        .child(
-            Tag::new(n.to_string())
-                .tone(Tone::Danger)
-                .size(size)
-                .build(cx),
-        )
+    /// Its name for tools: the label, and the count when there is one.
+    fn spoken(&self) -> String {
+        match self.badge {
+            Some(n) if n > 0 => format!("{}, {n}", self.label),
+            _ => self.label.clone(),
+        }
+    }
 }
 
 /// Compact vertical icon rail with active pill (or compact
@@ -945,7 +984,7 @@ impl<S: 'static> NavigationRail<S> {
             let build_compact_item = |it: RailItem| {
                 let on = it.id == self.active;
                 let mut btn =
-                    IconButton::new(format!("{}:r:{}", self.key, it.id), it.label, it.icon)
+                    IconButton::new(format!("{}:r:{}", self.key, it.id), it.spoken(), it.icon)
                         .size(ButtonSize::Small)
                         .selected(on);
                 if let Some(cb) = &self.on_select {
@@ -1019,7 +1058,7 @@ impl<S: 'static> NavigationRail<S> {
                         .color(if on { c.text_strong } else { c.text_muted })
                         .el(),
                 );
-            if let Some(n) = it.badge {
+            if let Some(n) = it.badge.filter(|&n| n > 0) {
                 // A corner badge: it starts at the middle of the icon and rides over its top
                 // right corner.
                 let count = corner_count(cx, n, TagSize::Small, c.sunken);
@@ -1029,7 +1068,7 @@ impl<S: 'static> NavigationRail<S> {
                 .key(format!("{}:r:{}", self.key, it.id))
                 .role(Role::Button)
                 .pressed_scale(crate::look::PRESS_SCALE)
-                .label(it.label.clone())
+                .label(it.spoken())
                 .selected(on)
                 .w_full()
                 .pad_xy(0.0, 4.0)

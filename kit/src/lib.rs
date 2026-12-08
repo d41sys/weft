@@ -269,9 +269,9 @@ pub use animation::{
     animation_start,
 };
 pub use app_patterns::{
-    AnchorToc, BillingCycle, CommentEntry, CommentThread, NavigationRail, NotifFilter,
-    NotificationCenter, NotificationItem, PricingTable, PricingTier, RailItem, ReactionBar,
-    ReactionItem, SpeedDial, SpeedDialAction, TocHeading,
+    AnchorToc, BillingCycle, CommentEntry, CommentThread, CommentThreadLabels, NavigationRail,
+    NotifFilter, NotificationCenter, NotificationItem, PricingTable, PricingTier, RailItem,
+    ReactionBar, ReactionItem, SpeedDial, SpeedDialAction, TocHeading,
 };
 pub use arrow::Arrow;
 pub use avatar::Avatar;
@@ -359,7 +359,7 @@ pub use disclosure::{Disclosure, DisclosureSize};
 pub use divider::Divider;
 pub use dock::{Dock, DockItem};
 pub use document_meta::DocumentMeta;
-pub use donut_chart::{PieChart, PieSlice, slice_spans};
+pub use donut_chart::{PieChart, PieLabels, PieSlice, slice_spans};
 pub use dropdown::{Dropdown, DropdownModel};
 pub use dropzone::{FileDropzone, UploadFile};
 pub use effects::{
@@ -519,8 +519,8 @@ pub use status_indicator::{StatusIndicator, StatusSize, StatusState};
 pub use strength::{PasswordStrength, Spoiler, StrengthScore};
 pub use studio_collab::{
     MediaAsset, MediaKind, MediaLibrary, MediaViewMode, PeerCursor, PeerCursorData,
-    PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock, ScrubberTrack,
-    filter_media_assets, fmt_timecode,
+    PeerCursorStage, PhotoViewer, PhotoViewerItem, PhotoViewerLabels, Scrubber, ScrubberBlock,
+    ScrubberTrack, filter_media_assets, fmt_timecode,
 };
 pub use style_overlay::StyleOverlay;
 pub use style_panel::{
@@ -786,7 +786,7 @@ pub mod dataviz {
     };
     pub use crate::diff::{Aligned, Comment, DiffMode, DiffModel, Hunk, Side};
     pub use crate::diff_view::{Diff, DiffLabels};
-    pub use crate::donut_chart::{PieChart, PieSlice, slice_spans};
+    pub use crate::donut_chart::{PieChart, PieLabels, PieSlice, slice_spans};
     pub use crate::gantt::{GanttChart, GanttTask};
     pub use crate::gauge::{Gauge, Sparkline};
     pub use crate::geo_map::{
@@ -840,9 +840,9 @@ pub mod modules {
         test_pass_rate,
     };
     pub use crate::app_patterns::{
-        AnchorToc, BillingCycle, CommentEntry, CommentThread, NavigationRail, NotifFilter,
-        NotificationCenter, NotificationItem, PricingTable, PricingTier, RailItem, ReactionBar,
-        ReactionItem, SpeedDial, SpeedDialAction, TocHeading,
+        AnchorToc, BillingCycle, CommentEntry, CommentThread, CommentThreadLabels, NavigationRail,
+        NotifFilter, NotificationCenter, NotificationItem, PricingTable, PricingTier, RailItem,
+        ReactionBar, ReactionItem, SpeedDial, SpeedDialAction, TocHeading,
     };
     pub use crate::board::{
         Board, BoardItem, BoardModel, BoardTool, CanvasBox, ResizeHandle, SnapAxis, SnapGuide,
@@ -920,8 +920,8 @@ pub mod modules {
     };
     pub use crate::studio_collab::{
         MediaAsset, MediaKind, MediaLibrary, MediaViewMode, PeerCursor, PeerCursorData,
-        PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock, ScrubberTrack,
-        filter_media_assets, fmt_timecode,
+        PeerCursorStage, PhotoViewer, PhotoViewerItem, PhotoViewerLabels, Scrubber, ScrubberBlock,
+        ScrubberTrack, filter_media_assets, fmt_timecode,
     };
     pub use crate::style_overlay::StyleOverlay;
     pub use crate::style_panel::{
