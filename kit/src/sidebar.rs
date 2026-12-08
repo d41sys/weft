@@ -13,8 +13,9 @@ use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
     collapse_exit, expand_spring, gentle, held, hover, quick, reveal_slip, selected_fill,
-    slip_spring, tone_color,
+    slip_spring,
 };
+use crate::status_indicator::{StatusIndicator, StatusSize};
 
 /// Widths of the pane: open, and collapsed to the rail.
 const OPEN: f32 = 232.0;
@@ -474,14 +475,14 @@ impl<S: 'static> Sidebar<S> {
         if rail {
             if let Some((tone, label)) = &r.status {
                 item = item.child(
-                    el().absolute()
-                        .end(6.0)
-                        .top(6.0)
-                        .role(Role::Image)
+                    StatusIndicator::tone(*tone)
                         .label(label.clone())
-                        .size(7.0, 7.0)
-                        .radius(3.5)
-                        .fill(tone_color(t, *tone)),
+                        .dot_only()
+                        .size(StatusSize::Small)
+                        .build(cx)
+                        .absolute()
+                        .end(3.0)
+                        .top(3.0),
                 );
             }
             return self.wire(item, r, name, false);
@@ -557,12 +558,10 @@ impl<S: 'static> Sidebar<S> {
         item = item.child(label.grow(1.0));
         if let Some((tone, label)) = &r.status {
             item = item.child(
-                el().role(Role::Image)
+                StatusIndicator::tone(*tone)
                     .label(label.clone())
-                    .size(8.0, 8.0)
-                    .shrink(0.0)
-                    .radius(4.0)
-                    .fill(tone_color(t, *tone)),
+                    .dot_only()
+                    .build(cx),
             );
         }
         if let Some(b) = &r.badge {

@@ -5,7 +5,8 @@ use std::rc::Rc;
 use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, el, icon, row, text};
 
 use crate::choice::Tone;
-use crate::look::{Action, PRESS_SCALE, held, hover, pressable, quick, scaled, tone_color};
+use crate::look::{Action, PRESS_SCALE, held, hover, pressable, quick, scaled};
+use crate::status_indicator::{StatusIndicator, StatusSize};
 
 /// One item displayed on the leading or trailing side of a [`StatusBar`].
 pub struct StatusBarItem<S> {
@@ -77,10 +78,11 @@ impl<S: 'static> StatusBarItem<S> {
         }
         if let Some(tone) = self.dot {
             item = item.child(
-                el().size(6.0, 6.0)
-                    .shrink(0.0)
-                    .radius(3.0)
-                    .fill(tone_color(t, tone)),
+                StatusIndicator::tone(tone)
+                    .dot_only()
+                    .size(StatusSize::Small)
+                    .build(cx)
+                    .a11y_hidden(true),
             );
         }
         if let Some(g) = self.icon {
