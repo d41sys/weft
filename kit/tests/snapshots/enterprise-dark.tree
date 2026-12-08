@@ -313,7 +313,7 @@ generic @0,0,1100,900
       textbox #ent-rich:source @249,688,400,148 lb="Release notes" v="## Release notes\n\nThe **kit** now has a _Markdown_ editor with a live preview.\n\n- Select words and press Cmd+B\n- Toggle a > quote or a list\n" sel=[140,140] caret=140 multi tab sc=0,0,0,0 end
       generic #ent-rich:preview-frame @661,688,402,148
        generic #ent-rich:preview @674,701,376,122
-        heading #"ent-rich:preview#release-notes" @674,701,376,28 t="Release notes"
+        heading #ent-rich:preview/b1 @674,701,376,28 t="Release notes"
         text #ent-rich:preview/b2 @674,741,376,22 t="The kit now has a Markdown editor with a live preview."
         list #ent-rich:preview/b3 @674,775,376,48
          generic @674,775,8,48
