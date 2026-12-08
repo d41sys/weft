@@ -1,222 +1,185 @@
-//! One function for each page of the gallery; each returns the body under the page's title.
+//! The gallery's pages, one directory per group of directories of the catalog (see
+//! `crate::catalog::Dir`). Each directory has a `mod.rs` with its `State` (a field of `App`),
+//! `page` (the doc page of one of its entries, or `None` while it is not built), `overlays`,
+//! `shortcuts` and `setup`; this module dispatches to them by the entry's group and knows no
+//! page itself.
 
+pub mod forms_data;
+pub mod foundation_layout;
+pub mod modules_blocks;
+pub mod motion_effects_theming;
+pub mod nav_overlay_status;
+
+use weft::{Cx, El, Runtime, Shortcuts};
+
+use crate::App;
+use crate::catalog::{Dir, Entry};
+
+/// The page of `entry`: its directory's, or the "not built yet" page.
+pub fn page(entry: &'static Entry, s: &App, cx: &Cx) -> El<App> {
+    let id = entry.id;
+    match entry.group.dir() {
+        Dir::FoundationLayout => foundation_layout::page(id, s, cx),
+        Dir::NavOverlayStatus => nav_overlay_status::page(id, s, cx),
+        Dir::MotionEffectsTheming => motion_effects_theming::page(id, s, cx),
+        Dir::FormsData => forms_data::page(id, s, cx),
+        Dir::ModulesBlocks => modules_blocks::page(id, s, cx),
+    }
+    .unwrap_or_else(|| crate::doc::pending(entry, s, cx))
+}
+
+/// What `entry`'s page puts over the window (dialogs, sheets, toasts), as children of the root.
+pub fn overlays(entry: &'static Entry, s: &App, cx: &Cx) -> Vec<El<App>> {
+    let id = entry.id;
+    match entry.group.dir() {
+        Dir::FoundationLayout => foundation_layout::overlays(id, s, cx),
+        Dir::NavOverlayStatus => nav_overlay_status::overlays(id, s, cx),
+        Dir::MotionEffectsTheming => motion_effects_theming::overlays(id, s, cx),
+        Dir::FormsData => forms_data::overlays(id, s, cx),
+        Dir::ModulesBlocks => modules_blocks::overlays(id, s, cx),
+    }
+}
+
+/// The window's shortcuts, with each directory's added.
+pub fn shortcuts(keys: Shortcuts<App>) -> Shortcuts<App> {
+    let keys = foundation_layout::shortcuts(keys);
+    let keys = nav_overlay_status::shortcuts(keys);
+    let keys = motion_effects_theming::shortcuts(keys);
+    let keys = forms_data::shortcuts(keys);
+    modules_blocks::shortcuts(keys)
+}
+
+/// The runtime's hooks each directory sets (find, recording, files), once at start.
+pub fn setup(rt: &mut Runtime<App>) {
+    foundation_layout::setup(rt);
+    nav_overlay_status::setup(rt);
+    motion_effects_theming::setup(rt);
+    forms_data::setup(rt);
+    modules_blocks::setup(rt);
+}
+
+// The pages before the catalog: no longer linked from the shell, kept compiling so the group
+// directories can copy their demos. They go once every group is ported.
+
+mod legacy_helpers;
+#[allow(unused_imports)]
+pub use legacy_helpers::*;
+
+#[allow(dead_code)]
 mod actions;
+#[allow(dead_code)]
 mod agent_studio;
+#[allow(dead_code)]
 mod ai_ops;
+#[allow(dead_code)]
 mod ai_spatial;
+#[allow(dead_code)]
 mod app_patterns;
+#[allow(dead_code)]
 mod blocks;
+#[allow(dead_code)]
 mod chat;
+#[allow(dead_code)]
 mod commerce_nav;
+#[allow(dead_code)]
 mod controls;
+#[allow(dead_code)]
 mod controls_ext;
+#[allow(dead_code)]
 mod creative;
+#[allow(dead_code)]
 mod data;
+#[allow(dead_code)]
 mod data_chat;
+#[allow(dead_code)]
 mod dataviz;
+#[allow(dead_code)]
 mod desktop_pro;
+#[allow(dead_code)]
 mod devtools;
+#[allow(dead_code)]
 mod display;
+#[allow(dead_code)]
 mod enterprise;
+#[allow(dead_code)]
 mod feedback;
+#[allow(dead_code)]
 mod foundations;
+#[allow(dead_code)]
 mod inputs;
+#[allow(dead_code)]
 mod kinetic;
+#[allow(dead_code)]
 mod media;
+#[allow(dead_code)]
 mod motion_kit;
+#[allow(dead_code)]
 mod ops_alarms;
+#[allow(dead_code)]
 mod patterns;
+#[allow(dead_code)]
 mod pro;
+#[allow(dead_code)]
 mod shaders;
+#[allow(dead_code)]
 mod shell;
+#[allow(dead_code)]
 mod showcase_blocks;
+#[allow(dead_code)]
 mod studio;
+#[allow(dead_code)]
 mod studio_media;
+#[allow(dead_code)]
 mod systems;
+#[allow(dead_code)]
 mod tactile;
+#[allow(dead_code)]
 mod telemetry_deck;
+#[allow(dead_code)]
 mod templates;
+#[allow(dead_code)]
 mod tokens_suite;
+#[allow(dead_code)]
 mod workspace;
 
-pub use actions::{actions, files};
-pub use agent_studio::agent_studio;
-pub use ai_ops::ai_ops;
-pub use ai_spatial::ai_spatial;
-pub use app_patterns::app_patterns;
-pub use blocks::{blocks, blocks_overlays};
-pub use chat::{Msg, chat, conversation, open_find};
-pub use commerce_nav::commerce_nav;
-pub use controls::controls;
-pub use controls_ext::controls_ext;
-pub use creative::creative;
-pub use data::{DataState, data};
-pub use data_chat::data_chat;
-pub use dataviz::dataviz;
-pub use desktop_pro::desktop_pro;
-pub use devtools::devtools;
-pub use display::display;
-pub use enterprise::{editor_shortcuts, enterprise};
-pub use feedback::{feedback, toasts};
-pub use foundations::foundations;
-pub use inputs::inputs;
-pub use kinetic::kinetic;
-pub use media::{full_window, media};
-pub use motion_kit::motion_kit;
-pub use ops_alarms::{ops_alarms, sample_ops_alarms};
-pub use patterns::patterns;
-pub use pro::pro;
-pub use shaders::shaders;
-pub use shell::{shell, shell_overlays};
-pub use showcase_blocks::showcase_blocks;
-pub use studio::studio;
-pub use studio_media::{sample_peer_cursors, studio_media, studio_media_overlays};
-pub use systems::systems;
-pub use tactile::tactile;
-pub use telemetry_deck::telemetry_deck;
-pub use templates::templates;
-pub use tokens_suite::tokens_suite;
-pub use workspace::workspace;
-
-use weft::{Color, Cx, El, Role, Theme, col, text};
-use weft_kit::{Button, ButtonVariant};
-
-use crate::Kit;
-
-/// Translucent hover veil matching `weft_kit`'s canonical hover treatment across all surfaces.
-pub fn hover(t: &Theme) -> Color {
-    weft_kit::hover_veil(t)
-}
-
-/// The English words of the calendars on these pages.
-pub fn en_calendar() -> weft_kit::CalendarLabels {
-    weft_kit::CalendarLabels::new(
-        [
-            "January",
-            "February",
-            "March",
-            "April",
-            "May",
-            "June",
-            "July",
-            "August",
-            "September",
-            "October",
-            "November",
-            "December",
-        ],
-        ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
-    )
-    .navigation("Previous month", "Next month")
-    .today("Today")
-    .calendar("Calendar")
-    .views(["Month", "Week", "Day", "Agenda"])
-    .no_events("Nothing planned")
-}
-
-/// How wide a specimen card is.
-pub const SPECIMEN_W: f32 = 270.0;
-
-/// A card with a title over `body`: one specimen of a group.
-pub fn specimen(t: &Theme, title: &str, body: El<Kit>) -> El<Kit> {
-    col()
-        .w(SPECIMEN_W)
-        .shrink(0.0)
-        .pad(t.spacing.s4)
-        .gap(t.spacing.s3)
-        .fill(t.colors.raised)
-        .border(1.0, t.colors.line)
-        .radius(t.radii.large)
-        .child(
-            text(title)
-                .role(Role::Heading)
-                .font_size(t.text.md.size)
-                .weight(t.text.weight.semibold)
-                .color(t.colors.text_strong),
-        )
-        .child(body)
-}
-
-/// Canonical full-width raised card panel with title, subtitle, and body used across gallery pages.
-pub fn panel(t: &Theme, title: &str, subtitle: &str, body: El<Kit>) -> El<Kit> {
-    let c = &t.colors;
-    col()
-        .w_full()
-        .pad(t.spacing.s4)
-        .gap(t.spacing.s3)
-        .fill(c.raised)
-        .border(1.0, c.line)
-        .radius(t.radii.large)
-        .child(
-            col()
-                .gap(2.0)
-                .child(
-                    text(title)
-                        .role(Role::Heading)
-                        .font_size(t.text.md.size)
-                        .weight(t.text.weight.semibold)
-                        .color(c.text_strong),
-                )
-                .child(text(subtitle).font_size(t.text.xs.size).color(c.text_muted)),
-        )
-        .child(body)
-}
-
-/// Single-layer section header for self-carded modules (avoids card-in-card nesting).
-pub fn section(t: &Theme, title: &str, subtitle: &str, body: El<Kit>) -> El<Kit> {
-    let c = &t.colors;
-    col()
-        .w_full()
-        .gap(t.spacing.s2)
-        .child(
-            col()
-                .gap(2.0)
-                .child(
-                    text(title)
-                        .role(Role::Heading)
-                        .font_size(t.text.md.size)
-                        .weight(t.text.weight.semibold)
-                        .color(c.text_strong),
-                )
-                .child(text(subtitle).font_size(t.text.xs.size).color(c.text_muted)),
-        )
-        .child(body)
-}
-
-/// A line of what the page last heard from a part, for scripts to read.
-pub fn readout(t: &Theme, key: &str, words: String) -> El<Kit> {
-    text(words)
-        .key(key)
-        .font_size(t.text.sm.size)
-        .color(t.colors.text_muted)
-}
-
-/// A plain button: the kit's outline button, pressed to run `f`.
-pub fn button(cx: &Cx, key: &str, label: &str, f: impl Fn(&mut Kit) + 'static) -> El<Kit> {
-    Button::new(key, label)
-        .variant(ButtonVariant::Outline)
-        .on_press(move |s, _| f(s))
-        .build(cx)
-}
-
-/// A text field in the look of the page's inputs (36 px height, medium radius, single-line focus border).
-pub fn input(cx: &Cx, key: &str, field: El<Kit>) -> El<Kit> {
-    let t = cx.theme();
-    let c = &t.colors;
-    let focused = cx.is_focused(key);
-    let rest_border = if t.scheme.is_dark() {
-        c.text_faint
-    } else {
-        c.line_strong
-    };
-    field
-        .h(36.0)
-        .pad_xy(t.spacing.s3, 0.0)
-        .fill(c.raised)
-        .border(1.0, if focused { c.accent } else { rest_border })
-        .hover_border(if focused { c.accent } else { c.text_muted })
-        .focus_ring(Color::TRANSPARENT)
-        .radius(t.radii.medium)
-        .font_size((t.text.sm.size - 1.0).max(11.0))
-        .color(c.text_strong)
-}
+#[allow(unused_imports)]
+pub use self::{
+    actions::{actions, files},
+    agent_studio::agent_studio,
+    ai_ops::ai_ops,
+    ai_spatial::ai_spatial,
+    app_patterns::app_patterns,
+    blocks::{blocks, blocks_overlays},
+    chat::{Msg, chat, conversation, open_find},
+    commerce_nav::commerce_nav,
+    controls::controls,
+    controls_ext::controls_ext,
+    creative::creative,
+    data::{DataState, data},
+    data_chat::data_chat,
+    dataviz::dataviz,
+    desktop_pro::desktop_pro,
+    devtools::devtools,
+    display::display,
+    enterprise::{editor_shortcuts, enterprise},
+    feedback::{feedback, toasts},
+    foundations::foundations,
+    inputs::inputs,
+    kinetic::kinetic,
+    media::{full_window, media},
+    motion_kit::motion_kit,
+    ops_alarms::{ops_alarms, sample_ops_alarms},
+    patterns::patterns,
+    pro::pro,
+    shaders::shaders,
+    shell::{shell, shell_overlays},
+    showcase_blocks::showcase_blocks,
+    studio::studio,
+    studio_media::{sample_peer_cursors, studio_media, studio_media_overlays},
+    systems::systems,
+    tactile::tactile,
+    telemetry_deck::telemetry_deck,
+    templates::templates,
+    tokens_suite::tokens_suite,
+    workspace::workspace,
+};
