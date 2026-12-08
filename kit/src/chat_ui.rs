@@ -138,11 +138,11 @@ impl<S: 'static> FormErrorSummary<S> {
                 ])
                 .grow(1.0)
                 .min_w(0.0)
-                .font_size(12.0),
+                .font_size(t.text.sm.size),
                 None => text(item.message)
                     .grow(1.0)
                     .min_w(0.0)
-                    .font_size(12.0)
+                    .font_size(t.text.sm.size)
                     .weight(t.text.weight.medium)
                     .color(ink),
             };
@@ -590,7 +590,7 @@ impl<S: 'static> EmojiPicker<S> {
                 )
                 .child(
                     text(cat.label())
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .weight(if active {
                             t.text.weight.semibold
                         } else {
@@ -622,7 +622,7 @@ impl<S: 'static> EmojiPicker<S> {
         if !searching && !self.recent.is_empty() {
             let mut rec_row = row().w_full().align(Align::Center).gap(4.0).child(
                 text("Recent")
-                    .font_size(11.0)
+                    .font_size(t.text.xs.size)
                     .weight(t.text.weight.medium)
                     .color(c.text_muted)
                     .margin_end(4.0),
@@ -649,7 +649,7 @@ impl<S: 'static> EmojiPicker<S> {
                     .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
                     .pressed_fill(held(t))
                     .animate(quick(t))
-                    .child(text(g.clone()).font_size(16.0));
+                    .child(text(g.clone()).font_size(t.text.md.size));
                 if let Some(cb) = on_s {
                     btn = btn.on_press_with(move |s, a| cb(s, a, glyph_click.clone()));
                 }
@@ -663,7 +663,7 @@ impl<S: 'static> EmojiPicker<S> {
             root = root.child(
                 row().w_full().h(72.0).center().child(
                     text("No matching emoji")
-                        .font_size(12.0)
+                        .font_size(t.text.sm.size)
                         .color(c.text_muted),
                 ),
             );
@@ -699,7 +699,7 @@ impl<S: 'static> EmojiPicker<S> {
                         },
                     )
                     .animate(quick(t))
-                    .child(text(item.glyph.clone()).font_size(17.0));
+                    .child(text(item.glyph.clone()).font_size(t.text.lg.size));
                 if let Some(cb) = on_s {
                     cell = cell.on_press_with(move |s, a| cb(s, a, glyph_click.clone()));
                 }
@@ -722,10 +722,10 @@ impl<S: 'static> EmojiPicker<S> {
                 .radius(t.radii.small)
                 .fill(c.sunken)
                 .border(1.0, c.line)
-                .child(text(it.glyph.clone()).font_size(16.0))
+                .child(text(it.glyph.clone()).font_size(t.text.md.size))
                 .child(
                     text(it.name.replace('-', " "))
-                        .font_size(12.0)
+                        .font_size(t.text.sm.size)
                         .weight(t.text.weight.medium)
                         .color(c.text_strong),
                 )
@@ -733,7 +733,7 @@ impl<S: 'static> EmojiPicker<S> {
                 .child(
                     text(format!(":{}:", it.name))
                         .family(Family::Mono)
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .color(c.text_muted),
                 ),
             None => row()
@@ -745,7 +745,7 @@ impl<S: 'static> EmojiPicker<S> {
                 .border(1.0, c.line)
                 .child(
                     text("Select an emoji to insert")
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .color(c.text_muted),
                 ),
         };
@@ -875,7 +875,7 @@ impl<S: 'static> ChatMessage<S> {
 
         let mut head = row().w_full().align(Align::Center).gap(6.0).child(
             text(self.sender.clone())
-                .font_size(12.5)
+                .font_size(t.text.sm.size)
                 .weight(t.text.weight.semibold)
                 .color(c.text_strong),
         );
@@ -892,7 +892,7 @@ impl<S: 'static> ChatMessage<S> {
         }
         head = head.child(el().grow(1.0)).child(
             text(self.timestamp.clone())
-                .font_size(11.0)
+                .font_size(t.text.xs.size)
                 .color(c.text_muted),
         );
 
@@ -1051,7 +1051,7 @@ impl<S: 'static> ConversationItem<S> {
         top_row = top_row.child(
             text(self.timestamp.clone())
                 .shrink(0.0)
-                .font_size(11.0)
+                .font_size(t.text.xs.size)
                 .color(c.text_muted)
                 .wrap(false),
         );
@@ -1060,7 +1060,7 @@ impl<S: 'static> ConversationItem<S> {
             text(self.preview.clone())
                 .grow(1.0)
                 .min_w(0.0)
-                .font_size(12.0)
+                .font_size(t.text.sm.size)
                 .color(if self.unread > 0 {
                     c.text_body
                 } else {
@@ -1086,7 +1086,7 @@ impl<S: 'static> ConversationItem<S> {
                     .child(
                         text(count_txt)
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
                             .color(c.on_accent)
                             .wrap(false),
@@ -1221,7 +1221,7 @@ impl TypingIndicator {
             .child(dots)
             .child(
                 text(self.label)
-                    .font_size(12.0)
+                    .font_size(t.text.sm.size)
                     .weight(t.text.weight.medium)
                     .color(c.text_muted),
             );
@@ -1318,7 +1318,7 @@ impl WorkingIndicator {
                 )
                 .child(
                     text(self.idle_label)
-                        .font_size(12.0)
+                        .font_size(t.text.sm.size)
                         .weight(t.text.weight.medium)
                         .color(c.text_muted),
                 );
@@ -1390,7 +1390,7 @@ impl WorkingIndicator {
             .child(spinner)
             .child(
                 text(label)
-                    .font_size(12.0)
+                    .font_size(t.text.sm.size)
                     .weight(t.text.weight.medium)
                     .color(tone_ink(t, self.tone)),
             )
@@ -1735,7 +1735,7 @@ impl<S: 'static> VoiceVisualizer<S> {
             )
             .child(
                 text(caption.clone())
-                    .font_size(11.5)
+                    .font_size(t.text.xs.size)
                     .weight(t.text.weight.medium)
                     .color(tone_ink(t, tone)),
             );

@@ -10,7 +10,7 @@ use weft::{
 use crate::choice::Tone;
 use crate::look::{
     Action, Handler, held, held_surface, hover, hover_selected, hover_surface, pressable, quick,
-    scaled, selected_fill, tone_color, tone_ink, tone_tint,
+    selected_fill, tone_color, tone_ink, tone_tint,
 };
 
 // ---------------------------------------------------------------------------
@@ -168,7 +168,7 @@ impl<S: 'static> PlanAnnotator<S> {
                     .child(
                         text(self.revision)
                             .family(Family::Mono)
-                            .font_size(scaled(t, 11.0))
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
                             .color(tone_ink(t, Tone::Accent)),
                     ),
@@ -176,7 +176,7 @@ impl<S: 'static> PlanAnnotator<S> {
             .child(
                 text(format!("{annotated} marked"))
                     .family(Family::Mono)
-                    .font_size(scaled(t, 11.0))
+                    .font_size(t.text.xs.size)
                     .color(c.text_muted),
             );
 
@@ -228,7 +228,7 @@ impl<S: 'static> PlanAnnotator<S> {
                 .animate(quick(t))
                 .child(
                     text(line.mark.label())
-                        .font_size(scaled(t, 11.0))
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.semibold)
                         .color(if line.mark == PlanMark::None {
                             c.text_muted
@@ -246,7 +246,7 @@ impl<S: 'static> PlanAnnotator<S> {
                 col()
                     .grow(1.0)
                     .gap(4.0)
-                    .child(text(line.text).font_size(scaled(t, 12.0)).color(
+                    .child(text(line.text).font_size(t.text.sm.size).color(
                         if line.mark == PlanMark::Delete {
                             tone_ink(t, Tone::Danger)
                         } else {
@@ -265,7 +265,7 @@ impl<S: 'static> PlanAnnotator<S> {
                         .fill(c.raised)
                         .border(1.0, c.warning.with_alpha(0.45))
                         .child(icon(Builtin::PenLine).size(11.0).color(c.warning).into())
-                        .child(text(note).font_size(scaled(t, 11.0)).color(c.text_body)),
+                        .child(text(note).font_size(t.text.xs.size).color(c.text_body)),
                 );
             }
 
@@ -285,7 +285,7 @@ impl<S: 'static> PlanAnnotator<S> {
                                     .w(20.0)
                                     .shrink(0.0)
                                     .family(Family::Mono)
-                                    .font_size(scaled(t, 11.0))
+                                    .font_size(t.text.xs.size)
                                     .color(c.text_muted),
                             )
                             .child(line_col)
@@ -319,7 +319,7 @@ impl<S: 'static> PlanAnnotator<S> {
                 .animate(quick(t))
                 .child(
                     text(lbl)
-                        .font_size(scaled(t, 11.0))
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.semibold)
                         .color(if primary { c.on_accent } else { c.text_strong }),
                 );
@@ -337,7 +337,7 @@ impl<S: 'static> PlanAnnotator<S> {
             .gap(6.0)
             .child(
                 text("Review plan before agent edits files")
-                    .font_size(scaled(t, 11.0))
+                    .font_size(t.text.xs.size)
                     .color(c.text_muted)
                     .grow(1.0),
             )
@@ -510,7 +510,7 @@ impl<S: 'static> GenUiRenderer<S> {
                 .animate(quick(t))
                 .child(
                     text(*lbl)
-                        .font_size(scaled(t, 11.0))
+                        .font_size(t.text.xs.size)
                         .weight(if active {
                             t.text.weight.semibold
                         } else {
@@ -539,7 +539,7 @@ impl<S: 'static> GenUiRenderer<S> {
                     .align(Align::Center)
                     .child(
                         text("GenUI stream")
-                            .font_size(scaled(t, 11.0))
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_muted)
                             .grow(1.0),
@@ -547,7 +547,7 @@ impl<S: 'static> GenUiRenderer<S> {
                     .child(
                         text(format!("~{approx_tokens} tok"))
                             .family(Family::Mono)
-                            .font_size(scaled(t, 11.0))
+                            .font_size(t.text.xs.size)
                             .color(c.accent),
                     ),
             );
@@ -555,7 +555,7 @@ impl<S: 'static> GenUiRenderer<S> {
             dsl_pane = dsl_pane.child(
                 text(line.to_string())
                     .family(Family::Mono)
-                    .font_size(scaled(t, 11.0))
+                    .font_size(t.text.xs.size)
                     .color(c.text_body),
             );
         }
@@ -570,7 +570,7 @@ impl<S: 'static> GenUiRenderer<S> {
             .radius(t.radii.medium)
             .child(
                 text("Rendered native UI")
-                    .font_size(scaled(t, 11.0))
+                    .font_size(t.text.xs.size)
                     .weight(t.text.weight.semibold)
                     .color(c.text_muted),
             );
@@ -596,12 +596,12 @@ impl<S: 'static> GenUiRenderer<S> {
                                     .grow(1.0)
                                     .gap(1.0)
                                     .child(
-                                        text(label).font_size(scaled(t, 11.0)).color(c.text_muted),
+                                        text(label).font_size(t.text.xs.size).color(c.text_muted),
                                     )
                                     .child(
                                         text(value)
                                             .family(Family::Mono)
-                                            .font_size(scaled(t, 17.0))
+                                            .font_size(t.text.lg.size)
                                             .weight(t.text.weight.bold)
                                             .color(c.text_strong),
                                     ),
@@ -616,7 +616,7 @@ impl<S: 'static> GenUiRenderer<S> {
                                     .child(
                                         text(delta)
                                             .family(Family::Mono)
-                                            .font_size(scaled(t, 11.0))
+                                            .font_size(t.text.xs.size)
                                             .weight(t.text.weight.semibold)
                                             .color(tone_ink(t, Tone::Success)),
                                     ),
@@ -639,11 +639,7 @@ impl<S: 'static> GenUiRenderer<S> {
                                     .color(tone_ink(t, tone))
                                     .into(),
                             )
-                            .child(
-                                text(msg)
-                                    .font_size(scaled(t, 11.0))
-                                    .color(tone_ink(t, tone)),
-                            ),
+                            .child(text(msg).font_size(t.text.xs.size).color(tone_ink(t, tone))),
                     );
                 }
                 GenBlock::Kv { key: k, value: v } => {
@@ -654,14 +650,14 @@ impl<S: 'static> GenUiRenderer<S> {
                             .gap(8.0)
                             .child(
                                 text(k)
-                                    .font_size(scaled(t, 11.0))
+                                    .font_size(t.text.xs.size)
                                     .color(c.text_muted)
                                     .grow(1.0),
                             )
                             .child(
                                 text(v)
                                     .family(Family::Mono)
-                                    .font_size(scaled(t, 11.0))
+                                    .font_size(t.text.xs.size)
                                     .color(c.text_strong),
                             ),
                     );
@@ -681,7 +677,7 @@ impl<S: 'static> GenUiRenderer<S> {
                         .animate(quick(t))
                         .child(
                             text(primary.clone())
-                                .font_size(scaled(t, 11.0))
+                                .font_size(t.text.xs.size)
                                 .weight(t.text.weight.semibold)
                                 .color(c.on_accent),
                         );
@@ -700,7 +696,7 @@ impl<S: 'static> GenUiRenderer<S> {
                         .animate(quick(t))
                         .child(
                             text(secondary.clone())
-                                .font_size(scaled(t, 11.0))
+                                .font_size(t.text.xs.size)
                                 .weight(t.text.weight.medium)
                                 .color(c.text_strong),
                         );
@@ -823,7 +819,7 @@ impl<S: 'static> CoworkerQueue<S> {
                         .child(
                             text(sc)
                                 .family(Family::Mono)
-                                .font_size(scaled(t, 11.0))
+                                .font_size(t.text.xs.size)
                                 .color(c.text_muted),
                         ),
                 );
@@ -855,7 +851,7 @@ impl<S: 'static> CoworkerQueue<S> {
                 .animate(quick(t))
                 .child(
                     text(if task.approved { "Running" } else { "Allow" })
-                        .font_size(scaled(t, 11.0))
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.semibold)
                         .color(if task.approved {
                             tone_ink(t, Tone::Success)
@@ -881,7 +877,7 @@ impl<S: 'static> CoworkerQueue<S> {
                             .gap(4.0)
                             .child(
                                 text(task.title)
-                                    .font_size(scaled(t, 12.0))
+                                    .font_size(t.text.sm.size)
                                     .weight(t.text.weight.semibold)
                                     .color(c.text_strong),
                             )
@@ -1011,7 +1007,7 @@ impl<S: 'static> PrototypePinStage<S> {
                     "Desktop 1280px"
                 })
                 .family(Family::Mono)
-                .font_size(scaled(t, 11.0))
+                .font_size(t.text.xs.size)
                 .color(c.text_strong),
             );
         if let Some(cb) = self.on_toggle_viewport {
@@ -1095,7 +1091,7 @@ impl<S: 'static> PrototypePinStage<S> {
                 .child(
                     text(format!("{}", pin.number))
                         .family(Family::Mono)
-                        .font_size(scaled(t, 11.0))
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.bold)
                         .color(if active { c.on_accent } else { c.accent }),
                 );
@@ -1124,13 +1120,13 @@ impl<S: 'static> PrototypePinStage<S> {
                 .radius(t.radii.small)
                 .child(
                     text(format!("#{} {}", p.number, p.author))
-                        .font_size(scaled(t, 11.0))
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.semibold)
                         .color(c.text_strong),
                 )
                 .child(
                     text(p.comment.clone())
-                        .font_size(scaled(t, 11.0))
+                        .font_size(t.text.xs.size)
                         .color(c.text_muted)
                         .grow(1.0),
                 )
@@ -1150,7 +1146,7 @@ impl<S: 'static> PrototypePinStage<S> {
                     .align(Align::Center)
                     .child(
                         text("Interactive Prototype Canvas")
-                            .font_size(scaled(t, 11.5))
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong)
                             .grow(1.0),

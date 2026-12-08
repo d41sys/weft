@@ -742,7 +742,7 @@ impl<S: 'static> LineChart<S> {
                     .child(
                         text(lbl.clone())
                             .family(Family::Mono)
-                            .font_size(scaled(t, 11.0))
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     ),

@@ -4,6 +4,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Cx, El, Family, Key, KeyEvent, Role, col, el, row, text};
 
+use crate::divider::Divider;
 use crate::input_shell::{InputShell, InputSize};
 use crate::look::{Handler, hover, hover_selected, pressable, quick, selected_fill};
 
@@ -214,7 +215,7 @@ impl<S: 'static> InputOtp<S> {
 
             for i in start..end {
                 if i > start {
-                    strip = strip.child(el().w(1.0).h(38.0).fill(c.line));
+                    strip = strip.child(Divider::vertical().build(cx));
                 }
                 let slot_key = format!("{}:s{i}", self.key);
                 let focused = cx.is_focused(&slot_key);

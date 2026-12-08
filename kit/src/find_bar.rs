@@ -254,7 +254,7 @@ impl<S: 'static> FindBar<S> {
                 .animate(quick(t))
                 .child(
                     text(glyph)
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .family(Family::Mono)
                         .weight(t.text.weight.medium)
                         .color(if active { c.text_strong } else { c.text_muted }),

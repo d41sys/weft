@@ -168,7 +168,7 @@ impl<S: 'static> Dock<S> {
                                 .fill(solid_danger_fill(t))
                                 .child(
                                     text(badge)
-                                        .font_size(11.0)
+                                        .font_size(t.text.xs.size)
                                         .weight(t.text.weight.bold)
                                         .color(Color::WHITE),
                                 ),

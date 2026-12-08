@@ -231,14 +231,14 @@ impl Gauge {
                     .child(
                         text(format!("{:.0}", self.min))
                             .family(Family::Mono)
-                            .font_size(scaled(t, 11.0))
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted)
                             .grow(1.0),
                     )
                     .child(
                         text(format!("{:.0}", self.max))
                             .family(Family::Mono)
-                            .font_size(scaled(t, 11.0))
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted),
                     ),
             );

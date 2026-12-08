@@ -158,7 +158,7 @@ impl<S: 'static> LineNumberGutter<S> {
                 .child(el().grow(1.0))
                 .child(
                     text(num.to_string())
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .family(Family::Mono)
                         .color(if selected {
                             c.text_strong
@@ -361,10 +361,13 @@ impl<S: 'static> CodeView<S> {
                 if spans.is_empty() {
                     spans.push(span("").color(c.text_strong));
                 }
-                rich(spans).font_size(12.0).family(Family::Mono).wrap(false)
+                rich(spans)
+                    .font_size(t.text.sm.size)
+                    .family(Family::Mono)
+                    .wrap(false)
             } else {
                 text(line_text)
-                    .font_size(12.0)
+                    .font_size(t.text.sm.size)
                     .family(Family::Mono)
                     .color(c.text_strong)
                     .wrap(false)
@@ -384,7 +387,7 @@ impl<S: 'static> CodeView<S> {
                     text(prefix.0)
                         .w(10.0)
                         .shrink(0.0)
-                        .font_size(12.0)
+                        .font_size(t.text.sm.size)
                         .family(Family::Mono)
                         .color(prefix.1),
                 );
@@ -455,7 +458,7 @@ impl<S: 'static> CodeView<S> {
                     .fill(c.accent.with_alpha(if dark { 0.16 } else { 0.10 }))
                     .child(
                         text(sel_lbl)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .family(Family::Mono)
                             .color(c.text_strong),
                     ),
@@ -465,7 +468,7 @@ impl<S: 'static> CodeView<S> {
         if let Some(lang) = self.language {
             header = header.child(
                 text(lang)
-                    .font_size(11.0)
+                    .font_size(t.text.xs.size)
                     .family(Family::Mono)
                     .color(c.text_muted),
             );

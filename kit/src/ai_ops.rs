@@ -168,7 +168,7 @@ impl<S: 'static> ContextMeter<S> {
                     .fill(tone_tint(t, status_tone))
                     .child(
                         text(format!("{pct:.0}% used"))
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(tone_ink(t, status_tone)),
                     ),
@@ -181,7 +181,7 @@ impl<S: 'static> ContextMeter<S> {
                     fmt_tokens(self.capacity)
                 ))
                 .family(Family::Mono)
-                .font_size(11.5)
+                .font_size(t.text.xs.size)
                 .color(c.text_muted),
             );
 
@@ -205,7 +205,7 @@ impl<S: 'static> ContextMeter<S> {
                     .child(icon(Builtin::Shrink).size(12.0).color(c.text_body).el())
                     .child(
                         text("Compact")
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_strong),
                     )
@@ -390,50 +390,49 @@ impl<S: 'static> CheckpointBar<S> {
             let cp_id = cp.id.clone();
             let on_sel = self.on_select.clone();
 
-            let mut pill = row()
-                .key(format!("{k}-cp-{}", cp.id))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(format!("Checkpoint {} {}", cp.rev, cp.summary))
-                .selected(is_active)
-                .align(Align::Center)
-                .gap(6.0)
-                .pad_xy(10.0, 6.0)
-                .radius(t.radii.medium)
-                .fill(if is_active { c.accent } else { c.sunken })
-                .hover_fill(if is_active {
-                    c.accent.mix(Color::WHITE, 0.08)
-                } else {
-                    hover_surface(t, c.sunken)
-                })
-                .border(1.0, if is_active { c.accent } else { c.line })
-                .animate(slip_spring())
-                .child(
-                    icon(Builtin::GitFork)
-                        .size(12.0)
-                        .color(if is_active { c.on_accent } else { c.text_muted })
-                        .el(),
-                )
-                .child(
-                    text(cp.rev.clone())
-                        .family(Family::Mono)
-                        .font_size(11.5)
-                        .weight(t.text.weight.semibold)
-                        .color(if is_active {
-                            c.on_accent
-                        } else {
-                            c.text_strong
-                        }),
-                )
-                .child(
-                    text(cp.timestamp.clone())
-                        .font_size(11.0)
-                        .color(if is_active {
+            let mut pill =
+                row()
+                    .key(format!("{k}-cp-{}", cp.id))
+                    .role(Role::Button)
+                    .pressed_scale(crate::look::PRESS_SCALE)
+                    .label(format!("Checkpoint {} {}", cp.rev, cp.summary))
+                    .selected(is_active)
+                    .align(Align::Center)
+                    .gap(6.0)
+                    .pad_xy(10.0, 6.0)
+                    .radius(t.radii.medium)
+                    .fill(if is_active { c.accent } else { c.sunken })
+                    .hover_fill(if is_active {
+                        c.accent.mix(Color::WHITE, 0.08)
+                    } else {
+                        hover_surface(t, c.sunken)
+                    })
+                    .border(1.0, if is_active { c.accent } else { c.line })
+                    .animate(slip_spring())
+                    .child(
+                        icon(Builtin::GitFork)
+                            .size(12.0)
+                            .color(if is_active { c.on_accent } else { c.text_muted })
+                            .el(),
+                    )
+                    .child(
+                        text(cp.rev.clone())
+                            .family(Family::Mono)
+                            .font_size(t.text.xs.size)
+                            .weight(t.text.weight.semibold)
+                            .color(if is_active {
+                                c.on_accent
+                            } else {
+                                c.text_strong
+                            }),
+                    )
+                    .child(text(cp.timestamp.clone()).font_size(t.text.xs.size).color(
+                        if is_active {
                             c.on_accent.with_alpha(0.85)
                         } else {
                             c.text_muted
-                        }),
-                );
+                        },
+                    ));
 
             if let Some(sel) = on_sel {
                 pill = pill.on_press_with(move |s, a| sel(s, a, cp_id.clone()));
@@ -495,7 +494,7 @@ impl<S: 'static> CheckpointBar<S> {
                     .child(el().grow(1.0))
                     .child(
                         text(format!("{} snapshots", self.checkpoints.len()))
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted),
                     ),
             )
@@ -527,7 +526,7 @@ impl<S: 'static> CheckpointBar<S> {
                         .child(
                             text(checkpoint_delta_summary(&cp))
                                 .family(Family::Mono)
-                                .font_size(11.5)
+                                .font_size(t.text.xs.size)
                                 .color(c.text_muted),
                         ),
                 );
@@ -552,7 +551,7 @@ impl<S: 'static> CheckpointBar<S> {
                         .child(icon(Builtin::RotateCcw).size(13.0).color(c.accent).el())
                         .child(
                             text(format!("Restore {}", cp.rev))
-                                .font_size(12.0)
+                                .font_size(t.text.sm.size)
                                 .weight(t.text.weight.medium)
                                 .color(c.text_strong),
                         )
@@ -707,7 +706,7 @@ impl<S: 'static> AutonomyDial<S> {
                     .animate(slip_spring())
                     .child(
                         text(self.level.posture())
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(tone_ink(t, tone)),
                     ),
@@ -755,7 +754,7 @@ impl<S: 'static> AutonomyDial<S> {
                 .animate(slip_spring())
                 .child(
                     text(lvl.label())
-                        .font_size(12.0)
+                        .font_size(t.text.sm.size)
                         .weight(if active {
                             t.text.weight.semibold
                         } else {
@@ -843,7 +842,7 @@ impl<S: 'static> AutonomyDial<S> {
                         })
                         .el(),
                     )
-                    .child(text(cap_label).font_size(11.5).color(if granted {
+                    .child(text(cap_label).font_size(t.text.xs.size).color(if granted {
                         tone_ink(t, cap_tone)
                     } else {
                         c.text_muted
@@ -863,7 +862,7 @@ impl<S: 'static> AutonomyDial<S> {
             .child(track)
             .child(
                 text(self.level.description())
-                    .font_size(12.0)
+                    .font_size(t.text.sm.size)
                     .color(c.text_body),
             )
             .child(matrix)
@@ -975,7 +974,7 @@ impl<S: 'static> AgentHandoffCard<S> {
                     .child(icon(Builtin::Bot).size(13.0).color(c.accent).el())
                     .child(
                         text(self.from_agent)
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_strong)
                             .wrap(false),
@@ -998,7 +997,7 @@ impl<S: 'static> AgentHandoffCard<S> {
                     .child(icon(Builtin::Shield).size(13.0).color(c.text_body).el())
                     .child(
                         text(self.to_target)
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_strong)
                             .wrap(false),
@@ -1014,7 +1013,7 @@ impl<S: 'static> AgentHandoffCard<S> {
                     .animate(slip_spring())
                     .child(
                         text(self.status.label())
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(tone_ink(t, st_tone))
                             .wrap(false),
@@ -1035,7 +1034,7 @@ impl<S: 'static> AgentHandoffCard<S> {
                     .gap(8.0)
                     .child(
                         text(self.reason)
-                            .font_size(12.0)
+                            .font_size(t.text.sm.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong)
                             .grow(1.0)
@@ -1046,11 +1045,15 @@ impl<S: 'static> AgentHandoffCard<S> {
                             .shrink(0.0)
                             .wrap(false)
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted),
                     ),
             )
-            .child(text(self.excerpt).font_size(12.0).color(c.text_body));
+            .child(
+                text(self.excerpt)
+                    .font_size(t.text.sm.size)
+                    .color(c.text_body),
+            );
 
         let make_btn = |suffix: &str, label: &str, primary: bool, target: HandoffStatus| {
             let active = self.status == target;
@@ -1090,7 +1093,7 @@ impl<S: 'static> AgentHandoffCard<S> {
                 .animate(quick(t))
                 .child(
                     text(label)
-                        .font_size(12.0)
+                        .font_size(t.text.sm.size)
                         .weight(t.text.weight.medium)
                         .color(fg),
                 );
@@ -1357,7 +1360,7 @@ impl<S: 'static> TestResultsPanel<S> {
             .child(
                 text(format!("{pass_rate:.0}% passed"))
                     .family(Family::Mono)
-                    .font_size(11.5)
+                    .font_size(t.text.xs.size)
                     .color(if failed > 0 {
                         tone_ink(t, Tone::Danger)
                     } else {
@@ -1385,7 +1388,7 @@ impl<S: 'static> TestResultsPanel<S> {
                     .child(icon(Builtin::Play).size(11.0).color(c.text_body).el())
                     .child(
                         text("Rerun")
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_strong),
                     )
@@ -1435,7 +1438,7 @@ impl<S: 'static> TestResultsPanel<S> {
                 .animate(quick(t))
                 .child(
                     text(lbl)
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .weight(if active {
                             t.text.weight.semibold
                         } else {
@@ -1485,7 +1488,7 @@ impl<S: 'static> TestResultsPanel<S> {
                 .child(
                     text(tc.name.clone())
                         .family(Family::Mono)
-                        .font_size(12.0)
+                        .font_size(t.text.sm.size)
                         .color(c.text_strong)
                         .grow(1.0)
                         .min_w(0.0),
@@ -1494,7 +1497,7 @@ impl<S: 'static> TestResultsPanel<S> {
                     row().w(56.0).shrink(0.0).justify(weft::Justify::End).child(
                         text(format!("{} ms", tc.duration_ms))
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted),
                     ),
                 );
@@ -1537,7 +1540,7 @@ impl<S: 'static> TestResultsPanel<S> {
                     trace_box = trace_box.child(
                         text(msg.clone())
                             .family(Family::Mono)
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(tone_ink(t, Tone::Danger)),
                     );
@@ -1551,7 +1554,7 @@ impl<S: 'static> TestResultsPanel<S> {
                             .child(
                                 text(format!("at {}", frame.symbol))
                                     .family(Family::Mono)
-                                    .font_size(11.0)
+                                    .font_size(t.text.xs.size)
                                     .color(c.text_strong)
                                     .grow(1.0)
                                     .min_w(0.0),
@@ -1559,7 +1562,7 @@ impl<S: 'static> TestResultsPanel<S> {
                             .child(
                                 text(frame.location.clone())
                                     .family(Family::Mono)
-                                    .font_size(11.0)
+                                    .font_size(t.text.xs.size)
                                     .color(c.text_muted),
                             ),
                     );
@@ -1778,7 +1781,7 @@ impl<S: 'static> InlineCitationCard<S> {
                 .child(
                     text(format!("{} / {}", active + 1, total))
                         .family(Family::Mono)
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .color(c.text_muted),
                 )
                 .child(nav_btn(
@@ -1815,7 +1818,7 @@ impl<S: 'static> InlineCitationCard<S> {
                         .child(icon(Builtin::BookOpen).size(12.0).color(c.accent).el())
                         .child(
                             text("Open source")
-                                .font_size(11.5)
+                                .font_size(t.text.xs.size)
                                 .weight(t.text.weight.medium)
                                 .color(c.text_strong),
                         )
@@ -1842,7 +1845,7 @@ impl<S: 'static> InlineCitationCard<S> {
                         .child(icon(Builtin::Globe).size(13.0).color(c.accent).el())
                         .child(
                             text(src.title.clone())
-                                .font_size(12.5)
+                                .font_size(t.text.sm.size)
                                 .weight(t.text.weight.semibold)
                                 .color(c.text_strong)
                                 .grow(1.0)
@@ -1850,11 +1853,15 @@ impl<S: 'static> InlineCitationCard<S> {
                         )
                         .child(
                             text(src.published.clone())
-                                .font_size(11.0)
+                                .font_size(t.text.xs.size)
                                 .color(c.text_muted),
                         ),
                 )
-                .child(text(src.excerpt.clone()).font_size(12.0).color(c.text_body))
+                .child(
+                    text(src.excerpt.clone())
+                        .font_size(t.text.sm.size)
+                        .color(c.text_body),
+                )
                 .child(footer);
 
             root = root.child(preview);

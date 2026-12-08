@@ -349,7 +349,11 @@ impl<S: 'static> Knob<S> {
                     .weight(t.text.weight.medium)
                     .color(c.text_strong),
             )
-            .child(text(self.label).font_size(11.0).color(c.text_muted))
+            .child(
+                text(self.label)
+                    .font_size(t.text.xs.size)
+                    .color(c.text_muted),
+            )
     }
 }
 

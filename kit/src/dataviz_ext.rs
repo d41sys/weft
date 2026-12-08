@@ -411,7 +411,7 @@ impl<S: 'static> Treemap<S> {
                         text(delta_str.clone())
                             .shrink(0.0)
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
                             .color(ink)
                             .wrap(false),
@@ -434,7 +434,7 @@ impl<S: 'static> Treemap<S> {
                     bot = bot.child(
                         text(delta_str.clone())
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
                             .color(ink)
                             .wrap(false),
@@ -514,12 +514,16 @@ impl<S: 'static> Treemap<S> {
                     .border(1.0, c.line)
                     .child(
                         text(tile.label.clone())
-                            .font_size(12.0)
+                            .font_size(t.text.sm.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     );
                 if let Some(ref cat) = tile.category {
-                    frow = frow.child(text(cat.clone()).font_size(11.5).color(c.text_muted));
+                    frow = frow.child(
+                        text(cat.clone())
+                            .font_size(t.text.xs.size)
+                            .color(c.text_muted),
+                    );
                 }
                 frow.child(el().grow(1.0))
                     .child(
@@ -530,7 +534,7 @@ impl<S: 'static> Treemap<S> {
                             share
                         ))
                         .family(Family::Mono)
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .color(c.text_body),
                     )
                     .child(
@@ -541,7 +545,7 @@ impl<S: 'static> Treemap<S> {
                             .child(
                                 text(fmt_signed_pct(tile.delta_pct))
                                     .family(Family::Mono)
-                                    .font_size(11.0)
+                                    .font_size(t.text.xs.size)
                                     .weight(t.text.weight.semibold)
                                     .color(tone_ink(t, tone)),
                             ),
@@ -557,7 +561,7 @@ impl<S: 'static> Treemap<S> {
                 .border(1.0, c.line)
                 .child(
                     text(format!("{} tiles", self.tiles.len()))
-                        .font_size(12.0)
+                        .font_size(t.text.sm.size)
                         .weight(t.text.weight.medium)
                         .color(c.text_strong),
                 )
@@ -569,7 +573,7 @@ impl<S: 'static> Treemap<S> {
                         fmt_compact(total_val)
                     ))
                     .family(Family::Mono)
-                    .font_size(11.5)
+                    .font_size(t.text.xs.size)
                     .color(c.text_muted),
                 ),
         };
@@ -777,7 +781,7 @@ impl<S: 'static> LineBarChart<S> {
                     )
                     .child(
                         text(self.bar_name.clone())
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_body),
                     ),
@@ -793,7 +797,7 @@ impl<S: 'static> LineBarChart<S> {
                     )
                     .child(
                         text(self.line_name.clone())
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_body),
                     ),
@@ -814,21 +818,21 @@ impl<S: 'static> LineBarChart<S> {
                     .border(1.0, c.line)
                     .child(
                         text(pt.label.clone())
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     )
                     .child(
                         text(format!("{}{}", fmt_compact(pt.bar_value), self.bar_unit))
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(tone_ink(t, self.bar_tone)),
                     )
                     .child(
                         text(format!("{}{}", fmt_compact(pt.line_value), self.line_unit))
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
                             .color(tone_ink(t, self.line_tone)),
                     ),
@@ -944,7 +948,7 @@ impl<S: 'static> LineBarChart<S> {
                         .child(
                             text(pt.label.clone())
                                 .family(Family::Mono)
-                                .font_size(11.0)
+                                .font_size(t.text.xs.size)
                                 .weight(if is_act {
                                     t.text.weight.semibold
                                 } else {
@@ -1146,7 +1150,7 @@ impl<S: 'static> DivergingBars<S> {
                     .child(el().size(8.0, 8.0).radius(2.0).fill(c.danger))
                     .child(
                         text(self.negative_label.clone())
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_body),
                     ),
@@ -1158,7 +1162,7 @@ impl<S: 'static> DivergingBars<S> {
                     .child(el().size(8.0, 8.0).radius(2.0).fill(c.success))
                     .child(
                         text(self.positive_label.clone())
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_body),
                     ),
@@ -1173,7 +1177,7 @@ impl<S: 'static> DivergingBars<S> {
                     self.unit
                 ))
                 .family(Family::Mono)
-                .font_size(11.0)
+                .font_size(t.text.xs.size)
                 .color(c.text_muted),
             );
 
@@ -1293,7 +1297,7 @@ impl<S: 'static> DivergingBars<S> {
                     text(item.label)
                         .w(112.0)
                         .shrink(0.0)
-                        .font_size(12.0)
+                        .font_size(t.text.sm.size)
                         .weight(if is_sel {
                             t.text.weight.semibold
                         } else {
@@ -1309,7 +1313,7 @@ impl<S: 'static> DivergingBars<S> {
                         .shrink(0.0)
                         .text_align(TextAlign::End)
                         .family(Family::Mono)
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.semibold)
                         .color(tone_ink(t, tone))
                         .wrap(false),

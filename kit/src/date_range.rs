@@ -6,7 +6,7 @@ use std::rc::Rc;
 use weft::{Act, Align, Builtin, Cx, El, Family, Key, Role, col, icon, row, text};
 
 use crate::date_picker::{CalendarMonth, DateValue};
-use crate::look::{Handler, hover_surface, pressable, quick, scaled};
+use crate::look::{Handler, hover_surface, pressable, quick};
 
 /// An inclusive calendar date range (`start <= end`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -224,7 +224,7 @@ impl<S: 'static> DateRangePicker<S> {
                             format!("{}d", self.value.len_days())
                         })
                         .family(Family::Mono)
-                        .font_size(scaled(t, 11.0))
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.semibold)
                         .color(c.text_muted),
                     ),

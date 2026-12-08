@@ -14,7 +14,7 @@ use crate::choice::Tone;
 use crate::date_picker::{DateValue, days_in_month};
 use crate::look::{
     Handler, gentle, held, held_surface, hover, hover_selected, hover_surface, pressable, quick,
-    scaled, selected_fill, slip_spring, tone_color, tone_ink, tone_tint,
+    selected_fill, slip_spring, tone_color, tone_ink, tone_tint,
 };
 
 // ---------------------------------------------------------------------------
@@ -303,7 +303,7 @@ impl<S: 'static> RadarChart<S> {
                 .animate(quick(t))
                 .child(
                     text(ax.clone())
-                        .font_size(scaled(t, 11.0))
+                        .font_size(t.text.xs.size)
                         .weight(if is_hi {
                             t.text.weight.semibold
                         } else {
@@ -433,7 +433,7 @@ impl FunnelChart {
                         .child(
                             text(count_txt)
                                 .family(Family::Mono)
-                                .font_size(scaled(t, 11.0))
+                                .font_size(t.text.xs.size)
                                 .weight(t.text.weight.semibold)
                                 .color(c.text_strong)
                                 .wrap(false),
@@ -462,7 +462,7 @@ impl FunnelChart {
                         .shrink(0.0)
                         .text_align(TextAlign::End)
                         .family(Family::Mono)
-                        .font_size(scaled(t, 11.0))
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.semibold)
                         .color(if i == 0 {
                             c.text_strong
@@ -615,7 +615,7 @@ impl<S: 'static> CandlestickChart<S> {
                         cd.open, cd.high, cd.low, cd.close
                     ))
                     .family(Family::Mono)
-                    .font_size(scaled(t, 11.0))
+                    .font_size(t.text.xs.size)
                     .color(colr)
                     .grow(1.0),
                 );
@@ -707,7 +707,7 @@ impl<S: 'static> CandlestickChart<S> {
             x_row = x_row.child(
                 row().grow(1.0).center().child(
                     text(cd.label.clone())
-                        .font_size(scaled(t, 11.0))
+                        .font_size(t.text.xs.size)
                         .color(if is_hi { c.text_strong } else { c.text_muted })
                         .wrap(false),
                 ),
@@ -916,7 +916,7 @@ impl<S: 'static> StackedBarChart<S> {
                         .child(stack)
                         .child(
                             text(bar.label.clone())
-                                .font_size(scaled(t, 11.0))
+                                .font_size(t.text.xs.size)
                                 .weight(if is_sel {
                                     t.text.weight.semibold
                                 } else {
@@ -1014,7 +1014,7 @@ impl<S: 'static> StackedBarChart<S> {
                 slot = slot.child(
                     text(format!("{tot:.0}"))
                         .family(Family::Mono)
-                        .font_size(scaled(t, 11.0))
+                        .font_size(t.text.xs.size)
                         .weight(if is_hi {
                             t.text.weight.semibold
                         } else {
@@ -1039,7 +1039,7 @@ impl<S: 'static> StackedBarChart<S> {
             x_labels = x_labels.child(
                 row().grow(1.0).center().child(
                     text(bar.label.clone())
-                        .font_size(scaled(t, 11.0))
+                        .font_size(t.text.xs.size)
                         .weight(if is_hi {
                             t.text.weight.semibold
                         } else {
@@ -1185,7 +1185,7 @@ impl<S: 'static> CalendarSchedule<S> {
             dow = dow.child(
                 row().grow(1.0).center().child(
                     text(lbl)
-                        .font_size(scaled(t, 11.0))
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.medium)
                         .color(c.text_muted),
                 ),
@@ -1244,7 +1244,7 @@ impl<S: 'static> CalendarSchedule<S> {
                     .animate(quick(t))
                     .child(
                         text(day.to_string())
-                            .font_size(scaled(t, 11.0))
+                            .font_size(t.text.xs.size)
                             .weight(if is_sel {
                                 t.text.weight.semibold
                             } else {
@@ -1314,7 +1314,7 @@ impl<S: 'static> CalendarSchedule<S> {
                                 .shrink(0.0)
                                 .text_align(TextAlign::End)
                                 .family(Family::Mono)
-                                .font_size(scaled(t, 11.0))
+                                .font_size(t.text.xs.size)
                                 .color(tone_ink(t, ev.tone)),
                         ),
                 );

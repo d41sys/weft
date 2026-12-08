@@ -4,15 +4,14 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Color, Cross, Cx, El, Family, Key, Placement, Role, Side, col, el, overlay, row,
-    text, text_field,
+    Act, Align, Color, Cross, Cx, El, Family, Key, Placement, Role, Side, col, el, overlay,
+    text_field,
 };
 
+use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::color_picker::{ColorPicker, Hsv};
 use crate::input_shell::InputShell;
-use crate::look::{
-    Handler, held_surface, hover_surface, popover_enter, popover_exit, pressable, quick,
-};
+use crate::look::{Handler, overlay_surface, pressable, quick};
 
 /// Display & parse format for [`ColorInput`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -222,32 +221,13 @@ impl<S: 'static> ColorInput<S> {
             field = field.on_submit(move |s, _| get(s).clear_draft());
         }
 
-        let mut fmt_pill = row()
-            .key(format!("{}:fmt", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label("Switch color format")
-            .h(22.0)
-            .pad_xy(6.0, 0.0)
-            .shrink(0.0)
-            .center()
-            .radius(t.radii.small)
-            .fill(c.sunken)
-            .hover_fill(hover_surface(t, c.sunken))
-            .pressed_fill(held_surface(t, c.sunken))
-            .border(1.0, c.line)
-            .animate(quick(t))
-            .child(
-                text(self.model.format.tag())
-                    .font_size(11.0)
-                    .family(Family::Mono)
-                    .weight(t.text.weight.medium)
-                    .color(c.text_muted),
-            );
+        let mut fmt_pill = Button::new(format!("{}:fmt", self.key), self.model.format.tag())
+            .variant(ButtonVariant::Secondary)
+            .size(ButtonSize::XSmall);
         if let Some(get) = self.get {
-            fmt_pill = fmt_pill.on_press_with(move |s, _| get(s).cycle_format());
+            fmt_pill = fmt_pill.on_press(move |s, _| get(s).cycle_format());
         }
-        let fmt_pill = pressable(t, fmt_pill, false);
+        let fmt_pill = fmt_pill.build(cx).label("Switch color format");
 
         let shell = InputShell::new()
             .key(anchor_key.clone())
@@ -275,32 +255,19 @@ impl<S: 'static> ColorInput<S> {
             });
         }
 
-        let panel = col()
-            .pad(10.0)
-            .fill(c.raised)
-            .border(
-                1.0,
-                if t.scheme.is_dark() {
-                    c.line_strong
-                } else {
-                    c.line
-                },
-            )
-            .radius(t.radii.medium)
-            .child(picker.build(cx));
-
-        let mut ov = overlay()
-            .key(format!("{}:ov", self.key))
-            .anchor(anchor_key)
-            .placement(
-                Placement::default()
-                    .side(Side::Bottom)
-                    .cross(Cross::Start)
-                    .gap(4.0),
-            )
-            .enter(popover_enter(t))
-            .exit(popover_exit(t))
-            .child(panel);
+        let mut ov = overlay_surface(
+            t,
+            overlay()
+                .key(format!("{}:ov", self.key))
+                .anchor(anchor_key)
+                .placement(
+                    Placement::default()
+                        .side(Side::Bottom)
+                        .cross(Cross::Start)
+                        .gap(4.0),
+                )
+                .child(col().pad(10.0).child(picker.build(cx))),
+        );
         if let Some(get) = self.get {
             ov = ov.on_dismiss(move |s| get(s).close());
         }
