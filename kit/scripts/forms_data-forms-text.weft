@@ -130,5 +130,5 @@ expect submit-readout text = "Saving…"
 expect-a11y submit-save states contains busy
 press submit-done
 settle
-expect submit-readout text = "Saved 1 times"
+expect submit-readout text = "Saved once"
 snapshot forms_data-submit-button-light

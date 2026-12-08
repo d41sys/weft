@@ -6,9 +6,9 @@ use weft_kit::{
     BarChart, BarPoint, Button, ButtonSize, ButtonVariant, CalendarEvent, CalendarLabels,
     CalendarSchedule, Candle, CandlestickChart, ContributionCalendar, DivergingBars, DivergingItem,
     FunnelChart, FunnelStage, GanttChart, GanttTask, Heatmap, HeatmapRow, LineBarChart,
-    LineBarPoint, LineChart, LineSeries, PieChart, PieSlice, RadarChart, RadarSeries, Segmented,
-    StackedBar, StackedBarChart, StackedSeries, Text, TextInk, Tone, Treemap, TreemapTile,
-    TypeSize, toggle_hidden,
+    LineBarPoint, LineChart, LineSeries, PieChart, PieLabels, PieSlice, RadarChart, RadarSeries,
+    Segmented, StackedBar, StackedBarChart, StackedSeries, Text, TextInk, Tone, Treemap,
+    TreemapTile, TypeSize, toggle_hidden,
 };
 
 use super::{note, say, st};
@@ -412,6 +412,14 @@ pub fn pie_chart(s: &App, cx: &Cx) -> El<App> {
             .show_legend(false)
             .build(cx)
     };
+    let labelled = |key: &str, labels: PieLabels| {
+        PieChart::new(key.to_string(), "Frame time breakdown", slices())
+            .size(180.0)
+            .ring(0.0, 100.0)
+            .labels(labels)
+            .show_legend(false)
+            .build(cx)
+    };
     DocPage::of("pie-chart")
         .once_ui("data/pieChart")
         .example(
@@ -454,6 +462,26 @@ pub fn pie_chart(s: &App, cx: &Cx) -> El<App> {
     .show_legend(false)
     .build(cx)"#)
             .note("A pie of more than five slices is hard to read; a BreakdownList ranks them instead."),
+        )
+        .example(
+            Example::new(
+                "pie-chart-labels",
+                "Labels on the slices",
+                variants(
+                    cx,
+                    vec![
+                        ("PieLabels::Percent", labelled("pie-chart-percent", PieLabels::Percent)),
+                        ("PieLabels::Value", labelled("pie-chart-value", PieLabels::Value)),
+                    ],
+                ),
+            )
+            .description("labels writes each slice's share, or its value, on the slice itself.")
+            .code(r#"PieChart::new("pie", "Frame time breakdown", slices)
+    .size(180.0)
+    .ring(0.0, 100.0)
+    .labels(PieLabels::Percent) // or PieLabels::Value
+    .show_legend(false)
+    .build(cx)"#),
         )
         .build(s, cx)
 }
@@ -662,7 +690,7 @@ pub fn stacked_bar_chart(s: &App, cx: &Cx) -> El<App> {
         })
         .build(cx);
     let pick = StackedBarChart::new("stacked-bar-chart-pick", "Render time", series(), bars())
-        .height(120.0)
+        .height(160.0)
         .active(d.stacked_pick)
         .on_select(|s: &mut App, _, idx| {
             st(s).stacked_pick = Some(idx);
@@ -700,13 +728,13 @@ pub fn stacked_bar_chart(s: &App, cx: &Cx) -> El<App> {
         )
         .example(
             Example::new("stacked-bar-chart-select", "Selectable columns", pick)
-                .description("With on_select each column is a button, drawn compact, and the selected one is lit.")
+                .description("With on_select each column is also a button named by its bar, and the selected one is lit.")
                 .code(r#"StackedBarChart::new("render", "Render time", series, bars)
-    .height(120.0)
+    .height(160.0)
     .active(s.column)
     .on_select(|s: &mut App, _, idx| s.column = Some(idx))
     .build(cx)"#)
-                .note("The selectable form has no legend, totals or hover; name the series beside it."),
+                .note("The legend, the totals and on_hover stay as they are."),
         )
         .build(s, cx)
 }

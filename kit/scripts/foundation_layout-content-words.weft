@@ -91,10 +91,11 @@ snapshot foundation_layout-note-light
 press nav:/content/spoiler
 settle
 expect page-spoiler w > 600
-expect-a11y spoiler-key-pill name = "Reveal secret"
+expect-a11y spoiler-key-pill name = "API key"
+expect-a11y spoiler-key-pill states contains unchecked
 press spoiler-key-pill
 settle
-expect-a11y spoiler-key-pill name = "Hide secret"
+expect-a11y spoiler-key-pill states contains checked
 press spoiler-words-pill
 settle
 snapshot foundation_layout-spoiler-light
@@ -105,4 +106,4 @@ dark off
 settle
 press spoiler-key-pill
 settle
-expect-a11y spoiler-key-pill name = "Reveal secret"
+expect-a11y spoiler-key-pill states contains unchecked

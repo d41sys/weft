@@ -1,11 +1,13 @@
 //! Special inputs: PasswordStrength, ShortcutRecorder, SignaturePad, FileDropzone,
 //! AlignmentMatrix, Transfer and SortableList.
 
-use weft::{Act, Cx, DropPhase, El, FileChoice, Mods, OpenOptions, Runtime};
+use std::rc::Rc;
+
+use weft::{Act, Cx, El, FileChoice, Mods, OpenOptions, Runtime};
 use weft_kit::{
-    AlignPos, AlignmentMatrix, PasswordStrength, ShortcutChord, ShortcutRecorder,
-    ShortcutRecorderModel, SignatureModel, SignaturePad, SortableItem, SortableList, StrengthScore,
-    Tag, TextInput, Transfer, TransferItem, TransferModel, UploadFile,
+    AlignPos, AlignmentMatrix, FileDropzone, FileDropzoneLabels, PasswordStrength, ShortcutChord,
+    ShortcutRecorder, ShortcutRecorderModel, SignatureModel, SignaturePad, SortableItem,
+    SortableList, StrengthScore, Tag, TextInput, Transfer, TransferItem, TransferModel, UploadFile,
 };
 
 use super::{line, readout, stack};
@@ -74,6 +76,17 @@ pub fn setup(rt: &mut Runtime<App>) {
             add_files(s, choice.paths.iter().map(|p| p.as_path()));
         }
     });
+}
+
+/// The upload zone's words around its `title` and `hint`.
+fn upload_words(title: &str, hint: &str) -> FileDropzoneLabels {
+    FileDropzoneLabels {
+        title: title.into(),
+        hint: hint.into(),
+        browse: "Browse files".into(),
+        remove: Rc::new(|file| format!("Remove {file}")),
+        uploading: Rc::new(|file| format!("Uploading {file}")),
+    }
 }
 
 fn add_files<'a>(s: &mut App, paths: impl Iterator<Item = &'a std::path::Path>) {
@@ -236,9 +249,7 @@ pub fn file_dropzone(s: &App, cx: &Cx) -> El<App> {
                 stack(
                     cx,
                     [
-                        weft_kit::FileDropzone::new("file-dropzone-upload", "Drop files to upload")
-                            .hint("PNG, JPG or PDF, up to 10 MB")
-                            .browse_label("Browse files")
+                        FileDropzone::new("file-dropzone-upload", upload_words("Drop files to upload", "PNG, JPG or PDF, up to 10 MB"))
                             .active(st.dragging)
                             .files(st.files.clone())
                             .on_browse(|_: &mut App, a| {
@@ -250,52 +261,60 @@ pub fn file_dropzone(s: &App, cx: &Cx) -> El<App> {
                                     },
                                 );
                             })
+                            .on_drag(|s: &mut App, over| sp(s).dragging = over)
+                            .on_drop(|s: &mut App, _, paths| add_files(s, paths.iter().map(|p| p.as_path())))
                             .on_remove(|s: &mut App, _, i| {
                                 let st = sp(s);
                                 if i < st.files.len() {
                                     st.files.remove(i);
                                 }
                             })
-                            .build(cx)
-                            .on_drop(|s: &mut App, ev| match ev.phase {
-                                DropPhase::Enter => sp(s).dragging = true,
-                                DropPhase::Leave => sp(s).dragging = false,
-                                DropPhase::Drop => {
-                                    sp(s).dragging = false;
-                                    add_files(s, ev.paths.iter().map(|p| p.as_path()));
-                                }
-                            }),
+                            .build(cx),
                         readout(cx, "file-dropzone-readout", format!("{} files", st.files.len())),
                     ],
                 ),
             )
             .description("Drag files from the system onto it, or press it to open a panel; the queue shows each file's progress.")
             .code(
-                r#"FileDropzone::new("upload", "Drop files to upload")
-    .hint("PNG, JPG or PDF, up to 10 MB")
-    .active(s.dragging)
-    .files(s.files.clone())
-    .on_browse(|_: &mut App, a| a.open_panel("upload", OpenOptions::default()))
-    .on_remove(|s: &mut App, _, i| { s.files.remove(i); })
-    .build(cx)
-    .on_drop(|s: &mut App, ev| match ev.phase {
-        DropPhase::Enter => s.dragging = true,
-        DropPhase::Leave => s.dragging = false,
-        DropPhase::Drop => add(s, &ev.paths),
-    })"#,
+                r#"FileDropzone::new("upload", FileDropzoneLabels {
+    title: "Drop files to upload".into(),
+    hint: "PNG, JPG or PDF, up to 10 MB".into(),
+    browse: "Browse files".into(),
+    remove: Rc::new(|file| format!("Remove {file}")),
+    uploading: Rc::new(|file| format!("Uploading {file}")),
+})
+.active(s.dragging)
+.files(s.files.clone())
+.on_browse(|_: &mut App, a| a.open_panel("upload", OpenOptions::default()))
+.on_drag(|s: &mut App, over| s.dragging = over)
+.on_drop(|s: &mut App, _, paths| add(s, &paths))
+.on_remove(|s: &mut App, _, i| { s.files.remove(i); })
+.build(cx)"#,
             )
-            .note("The zone draws the drag; the app hears it with on_drop and passes active back."),
+            .note("The zone draws the drag; on_drag says when files come over it, for the app to pass back to active."),
         )
         .example(
             Example::new(
                 "file-dropzone-disabled",
                 "Disabled",
-                weft_kit::FileDropzone::new("file-dropzone-off", "Uploads are paused")
-                    .hint("Try again after the maintenance window")
-                    .disabled(true)
+                FileDropzone::new(
+                    "file-dropzone-off",
+                    upload_words("Uploads are paused", "Try again after the maintenance window"),
+                )
+                .disabled(true)
                     .build(cx),
             )
-            .code(r#"FileDropzone::new("upload", "Uploads are paused").disabled(true).build(cx)"#),
+            .code(
+                r#"FileDropzone::new("upload", FileDropzoneLabels {
+    title: "Uploads are paused".into(),
+    hint: "Try again after the maintenance window".into(),
+    browse: "Browse files".into(),
+    remove: Rc::new(|file| format!("Remove {file}")),
+    uploading: Rc::new(|file| format!("Uploading {file}")),
+})
+.disabled(true)
+.build(cx)"#,
+            ),
         )
         .build(s, cx)
 }

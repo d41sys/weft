@@ -5,7 +5,7 @@ use weft::{Align, Builtin, Cx, El, ImageFit, col, image, row, wrap_row};
 use weft_kit::{
     CompareSlider, ImageZoom, Logo, LogoCloud, LogoSize, Media, MediaControls, MediaEvent,
     MediaLabels, MediaModel, MediaPlayer, OgCard, OgData, OgDirection, OgPart, OgSize, PhotoViewer,
-    PhotoViewerItem, Switch, Text, TextInk, Tone, TypeSize, ZoomPanModel,
+    PhotoViewerItem, PhotoViewerLabels, Switch, Text, TextInk, Tone, TypeSize, ZoomPanModel,
 };
 
 use super::readout;
@@ -396,9 +396,25 @@ fn photos() -> Vec<PhotoViewerItem> {
     ]
 }
 
+/// The PhotoViewer's words.
+fn photo_words() -> PhotoViewerLabels {
+    PhotoViewerLabels {
+        empty: "No photos".into(),
+        open: "Open".into(),
+        viewer: "Photo viewer".into(),
+        zoom_out: "Zoom out".into(),
+        zoom_reset: "Reset zoom".into(),
+        zoom_in: "Zoom in".into(),
+        close: "Close".into(),
+        previous: "Previous photo".into(),
+        next: "Next photo".into(),
+        hint: "← → to browse, Esc to close".into(),
+    }
+}
+
 fn viewer(s: &App) -> PhotoViewer<App> {
     let st = &s.foundation_layout.content;
-    PhotoViewer::new("photo-viewer-gallery", photos(), st.photo)
+    PhotoViewer::new("photo-viewer-gallery", photo_words(), photos(), st.photo)
         .zoom(st.photo_zoom)
         .on_select(|s: &mut App, _, i| s.foundation_layout.content.photo = i)
         .on_open(|s: &mut App, _, i| {
@@ -441,7 +457,19 @@ pub fn photo_viewer(s: &App, cx: &Cx) -> El<App> {
                 "Pick a photo in the strip, then open it: the lightbox steps with the arrows and zooms.",
             )
             .code(
-                r#"let viewer = PhotoViewer::new("photos", items, s.photo)
+                r#"let words = PhotoViewerLabels {
+    empty: "No photos".into(),
+    open: "Open".into(),
+    viewer: "Photo viewer".into(),
+    zoom_out: "Zoom out".into(),
+    zoom_reset: "Reset zoom".into(),
+    zoom_in: "Zoom in".into(),
+    close: "Close".into(),
+    previous: "Previous photo".into(),
+    next: "Next photo".into(),
+    hint: "← → to browse, Esc to close".into(),
+};
+let viewer = PhotoViewer::new("photos", words, items, s.photo)
     .zoom(s.zoom)
     .on_select(|s: &mut App, _, i| s.photo = i)
     .on_open(|s: &mut App, _, i| { s.photo = i; s.open = true; })

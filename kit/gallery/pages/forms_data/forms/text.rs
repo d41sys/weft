@@ -32,8 +32,7 @@ pub struct TextState {
     pub form_email: String,
     pub form_sent: u32,
     pub summary_focus: String,
-    pub saving: bool,
-    pub submits: u32,
+    pub save: FormModel,
 }
 
 const WIDE: f32 = 360.0;
@@ -709,7 +708,7 @@ pub fn form_error_summary(s: &App, cx: &Cx) -> El<App> {
 
 pub fn submit_button(s: &App, cx: &Cx) -> El<App> {
     let st = &s.forms_data.forms.text;
-    let pending = st.saving;
+    let pending = st.save.is_pending();
     DocPage::of("submit-button")
         .once_ui("form-controls/submitButton")
         .example(
@@ -724,17 +723,13 @@ pub fn submit_button(s: &App, cx: &Cx) -> El<App> {
                             [
                                 SubmitButton::new("submit-save", "Save changes")
                                     .pending_label("Saving…")
-                                    .pending(pending)
-                                    .on_press(|s: &mut App, _| {
-                                        let st = ts(s);
-                                        st.saving = true;
-                                        st.submits += 1;
-                                    })
+                                    .bind(&st.save, |s: &mut App| &mut ts(s).save)
+                                    .on_press(|s: &mut App, _| ts(s).save.begin())
                                     .build(cx),
                                 Button::new("submit-done", "Finish")
                                     .variant(ButtonVariant::Secondary)
                                     .disabled(!pending)
-                                    .on_press(|s: &mut App, _| ts(s).saving = false)
+                                    .on_press(|s: &mut App, _| ts(s).save.settle())
                                     .build(cx),
                             ],
                         ),
@@ -744,7 +739,10 @@ pub fn submit_button(s: &App, cx: &Cx) -> El<App> {
                             if pending {
                                 "Saving…".to_string()
                             } else {
-                                format!("Saved {} times", st.submits)
+                                match st.save.sends() {
+                                    1 => "Saved once".to_string(),
+                                    n => format!("Saved {n} times"),
+                                }
                             },
                         ),
                     ],
@@ -754,8 +752,8 @@ pub fn submit_button(s: &App, cx: &Cx) -> El<App> {
             .code(
                 r#"SubmitButton::new("save", "Save changes")
     .pending_label("Saving…")
-    .pending(s.saving)
-    .on_press(|s: &mut App, _| start_saving(s))
+    .bind(&s.save, |s: &mut App| &mut s.save)
+    .on_press(|s: &mut App, _| s.save.begin()) // FormModel::settle when the save is done
     .build(cx)"#,
             )
             .note("Inside a Form the button follows the form's model: Form::submit takes it and wires the send."),

@@ -546,7 +546,7 @@ pub fn dynamic_island(s: &App, cx: &Cx) -> El<App> {
                         "64%",
                     )
                     .progress(0.64)
-                    .tone(Tone::Success)
+                    .tone(Tone::Accent)
                     .on_state(|s: &mut App, _, state| {
                         let m = &mut s.motion_effects_theming.motion;
                         m.island = state;
@@ -572,7 +572,7 @@ pub fn dynamic_island(s: &App, cx: &Cx) -> El<App> {
             .code(
                 r#"DynamicIsland::new("deploy", s.island, "Deploying weft-kit", "Production · eu-west", "64%")
     .progress(0.64)
-    .tone(Tone::Success)
+    .tone(Tone::Accent)
     .on_state(|s: &mut App, _, state| s.island = state)
     .on_action(|s: &mut App, a| open_deploy(s, a))
     .build(cx)"#,
