@@ -209,11 +209,7 @@ pub fn signature_pad(s: &App, cx: &Cx) -> El<App> {
                         readout(
                             cx,
                             "signature-pad-readout",
-                            if st.signature.is_empty() {
-                                "Not signed".to_string()
-                            } else {
-                                format!("{} strokes", st.signature.strokes().len())
-                            },
+                            if st.signature.is_empty() { "Not signed" } else { "Signed" },
                         ),
                     ],
                 ),
