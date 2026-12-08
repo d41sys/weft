@@ -1,5 +1,5 @@
 # The gallery's shell: the sidebar built from the catalog, its search, the routes, the theme
-# switcher and the Style overlay, and the page of an entry that is not built yet.
+# switcher and the Style overlay.
 #
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/gallery-shell.weft
 
@@ -34,14 +34,6 @@ settle
 expect page-flex w > 600
 expect top-bar-title text contains Layout
 
-# An entry whose page is not built yet says so.
-press nav:group:form-controls
-settle
-press nav:/form-controls/select
-settle
-expect page-select:pending w > 100
-snapshot gallery-shell-pending-light
-
 # The Style overlay opens from the top bar and closes with its button.
 press style-toggle
 settle
@@ -54,6 +46,6 @@ expect-missing style-panel:accent
 # The appearance switcher: dark, then back to the system's.
 press theme:1
 settle
-snapshot gallery-shell-pending-dark
+snapshot gallery-shell-dark
 press theme:2
 settle
