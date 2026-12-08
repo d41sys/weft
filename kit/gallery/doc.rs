@@ -1,14 +1,11 @@
 //! The standard doc page: [`DocPage`] (the title, the summary and a link to the Once UI page of
 //! the component) over [`Example`]s, each a titled card with a live demo, the builder code to
-//! show on demand, and notes. Every page of the gallery is one; [`pending`] is the one shown
-//! for an entry whose page is not built yet.
+//! show on demand, and notes. Every page of the gallery is one.
 
 use std::collections::BTreeSet;
 
-use weft::{Align, Builtin, Cx, El, col, row, wrap_row};
-use weft_kit::{
-    Card, CodeBlock, Collapsible, EmptyState, Heading, Link, Tag, Text, TextInk, TypeSize,
-};
+use weft::{Align, Cx, El, col, row, wrap_row};
+use weft_kit::{Card, CodeBlock, Collapsible, Heading, Link, Tag, Text, TextInk, TypeSize};
 
 use crate::App;
 use crate::catalog::Entry;
@@ -209,27 +206,4 @@ impl Example {
         }
         card.build(cx)
     }
-}
-
-/// The page of an entry that is not built yet: its header, and a note naming the kit types it
-/// will document.
-pub fn pending(entry: &'static Entry, s: &App, cx: &Cx) -> El<App> {
-    let types = if entry.types.is_empty() {
-        "its topic".to_string()
-    } else {
-        entry.types.join(", ")
-    };
-    DocPage::new(entry)
-        .example(Example::new(
-            "pending",
-            "Not built yet",
-            EmptyState::new(
-                format!("page-{}:pending", entry.id),
-                "This page is not built yet",
-            )
-            .icon(Builtin::Clock)
-            .message(format!("Its examples of {types} come in the next phase."))
-            .build(cx),
-        ))
-        .build(s, cx)
 }

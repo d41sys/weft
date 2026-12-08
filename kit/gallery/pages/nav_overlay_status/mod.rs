@@ -16,8 +16,7 @@ pub struct State {
     pub overlays_status: overlays_status::State,
 }
 
-/// The doc page of the entry `id`, or `None` while it is not built (the shell shows the
-/// "not built yet" page).
+/// The doc page of the entry `id`, or `None` if `id` is not one of this directory's entries.
 pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     navigation::page(id, s, cx).or_else(|| overlays_status::page(id, s, cx))
 }

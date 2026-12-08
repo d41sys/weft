@@ -16,8 +16,7 @@ pub struct State {
     pub data: data::DataState,
 }
 
-/// The doc page of the entry `id`, or `None` while it is not built (the shell shows the
-/// "not built yet" page).
+/// The doc page of the entry `id`, or `None` if `id` is not one of this directory's entries.
 pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     if let Some(e) = forms::page(id, s, cx) {
         return Some(e);

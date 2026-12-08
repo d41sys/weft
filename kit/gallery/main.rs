@@ -15,10 +15,7 @@
 
 mod catalog;
 mod doc;
-mod legacy;
 mod pages;
-
-pub(crate) use legacy::{Kit, Page};
 
 use weft::{Act, Align, Args, Builtin, Cx, El, Runtime, Shortcuts, col, el, row};
 use weft_kit::{
@@ -260,4 +257,22 @@ fn setup(rt: &mut Runtime<App>) {
     );
     rt.set_shortcuts(pages::shortcuts(keys));
     pages::setup(rt);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Every catalog entry has a page, and every page builds and lays out without panicking,
+    /// in light and in dark.
+    #[test]
+    fn every_entry_has_a_page() {
+        for entry in ENTRIES.iter() {
+            for dark in [false, true] {
+                let mut rt = Runtime::new(App::new(entry), view, (1100.0, 900.0), 1.0, dark);
+                setup(&mut rt);
+                rt.frame();
+            }
+        }
+    }
 }
