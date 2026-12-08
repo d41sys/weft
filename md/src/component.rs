@@ -76,9 +76,12 @@ impl Component {
     }
 }
 
+/// A component's attributes in the order written: name and value.
+type Attrs = Vec<(String, String)>;
+
 /// The attributes after the name, up to the end of the opening tag: the list, what follows the
 /// tag, and whether the tag closed itself (`/>`).
-fn attributes(mut s: &str) -> Option<(Vec<(String, String)>, &str, bool)> {
+fn attributes(mut s: &str) -> Option<(Attrs, &str, bool)> {
     let mut out = Vec::new();
     loop {
         s = s.trim_start();
