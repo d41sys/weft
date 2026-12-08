@@ -57,7 +57,10 @@ fn a_trailing_icon_comes_after_the_words_at_the_size_of_a_leading_one() {
         trail.x >= words.x + words.w,
         "the chevron {trail:?} follows the words {words:?}"
     );
-    assert!(trail.x + trail.w <= next.x + next.w, "and stays in the button");
+    assert!(
+        trail.x + trail.w <= next.x + next.w,
+        "and stays in the button"
+    );
     let (lead, words) = parts(&cmds, prev);
     assert!(lead.x + lead.w <= words.x, "a leading icon comes first");
     assert_eq!((trail.w, trail.h), (lead.w, lead.h));

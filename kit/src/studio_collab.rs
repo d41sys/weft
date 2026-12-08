@@ -14,17 +14,17 @@ use weft::{
     Key, KeyEvent, Path, Placement, Point, Rect, Role, col, el, icon, overlay, path, row, text,
 };
 
-use crate::button::{ButtonSize, IconButton};
-use crate::card::{CardStyle, card_frame};
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, control_border, dialog_enter, dialog_exit, held, held_surface, hover,
-    hover_selected, hover_surface, pressable, quick, scrim_for, selected_fill, slip_spring,
-    tone_color, tone_ink, tone_tint,
+    Action, Handler, control_border, dialog_enter, dialog_exit, hover_selected, hover_surface,
+    pressable, quick, scrim_for, selected_fill, slip_spring, tone_color, tone_ink, tone_tint,
 };
 use crate::progress::{ProgressBar, Skeleton};
 use crate::search::{SearchBar, fuzzy_match};
+use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::Tag;
 use crate::tag::TagSize;
 
@@ -1127,47 +1127,25 @@ impl<S: 'static> TransformHandles<S> {
             (current.y - 24.0).max(4.0)
         };
         stage = stage.child(
-            row()
+            Tag::new(hud_label)
+                .tone(Tone::Accent)
+                .build(cx)
                 .key(format!("{k}:hud"))
                 .absolute()
                 .left(hud_x)
                 .top(hud_y)
-                .h(20.0)
-                .pad_xy(7.0, 0.0)
-                .align(Align::Center)
-                .radius(t.radii.pill)
-                .fill(c.accent)
-                .a11y_hidden(true)
-                .child(
-                    text(hud_label)
-                        .font_size(t.text.xs.size)
-                        .family(Family::Mono)
-                        .weight(t.text.weight.semibold)
-                        .color(c.on_accent),
-                ),
+                .a11y_hidden(true),
         );
 
         // Footer control strip: deterministic nudge, rotate, and snap readout
         let mk_ctrl = |cid: &str, clabel: &str, glyph: Builtin, delta: (f32, f32, f32)| -> El<S> {
-            let mut b = row()
-                .key(format!("{k}:{cid}"))
-                .role(Role::Button)
-                .label(clabel)
-                .size(26.0, 26.0)
-                .shrink(0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(c.raised)
-                .hover_fill(hover_surface(t, c.raised))
-                .pressed_fill(held_surface(t, c.raised))
-                .border(1.0, control_border(t))
-                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
-                .animate(quick(t))
-                .child(icon(glyph).size(13.0).color(c.text_strong).el());
+            let mut b = IconButton::new(format!("{k}:{cid}"), clabel, glyph)
+                .variant(ButtonVariant::Outline)
+                .size(ButtonSize::Compact);
             if let Some(cb) = &self.on_change {
                 let cb = Rc::clone(cb);
                 let targets = target_boxes.clone();
-                b = b.on_press_with(move |s, a| {
+                b = b.on_press(move |s, a| {
                     let next = CanvasBox {
                         x: current.x + delta.0,
                         y: current.y + delta.1,
@@ -1178,7 +1156,7 @@ impl<S: 'static> TransformHandles<S> {
                     cb(s, a, clamp_and_snap(next, &targets));
                 });
             }
-            pressable(t, b, false)
+            b.build(cx)
         };
 
         let guides_badge = if active_guides.is_empty() {
@@ -1481,31 +1459,21 @@ impl<S: 'static> Scrubber<S> {
         // Top transport & zoom header bar
         let mut header = row().w_full().align(Align::Center).gap(8.0);
         if let Some(toggle) = self.on_toggle_play {
-            let play_btn = row()
-                .key(format!("{k}:play"))
-                .role(Role::Button)
-                .label(if self.playing { "Pause" } else { "Play" })
-                .size(28.0, 28.0)
-                .shrink(0.0)
-                .center()
-                .radius(t.radii.pill)
-                .fill(c.accent)
-                .hover_fill(c.accent_hover)
-                .pressed_fill(held_surface(t, c.accent))
-                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
-                .animate(quick(t))
-                .child(
-                    icon(if self.playing {
+            header = header.child(
+                IconButton::new(
+                    format!("{k}:play"),
+                    if self.playing { "Pause" } else { "Play" },
+                    if self.playing {
                         Builtin::Pause
                     } else {
                         Builtin::Play
-                    })
-                    .size(13.0)
-                    .color(c.on_accent)
-                    .el(),
+                    },
                 )
-                .on_press_with(move |s, a| toggle(s, a));
-            header = header.child(pressable(t, play_btn, false));
+                .variant(ButtonVariant::Primary)
+                .size(ButtonSize::Compact)
+                .on_press(move |s, a| toggle(s, a))
+                .build(cx),
+            );
         }
 
         header = header
@@ -1533,104 +1501,57 @@ impl<S: 'static> Scrubber<S> {
             .child(el().grow(1.0));
 
         // Step seek buttons for precise keyboard/scripted seeking
-        if let Some(ref on_seek) = self.on_seek {
+        if let Some(on_seek) = &self.on_seek {
             let s_prev = Rc::clone(on_seek);
             let s_next = Rc::clone(on_seek);
             let step_ms = (dur * 0.1).max(500.0);
             header = header
-                .child(pressable(
-                    t,
-                    row()
-                        .key(format!("{k}:seek-back"))
-                        .role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE)
-                        .label("Step backward")
-                        .size(24.0, 24.0)
-                        .shrink(0.0)
-                        .center()
-                        .radius(t.radii.small)
-                        .fill(Color::TRANSPARENT)
-                        .hover_fill(hover(t))
-                        .pressed_fill(held(t))
-                        .animate(quick(t))
-                        .child(
-                            icon(Builtin::ChevronLeft)
-                                .size(13.0)
-                                .color(c.text_strong)
-                                .el(),
-                        )
-                        .on_press_with(move |s, a| s_prev(s, a, (ph - step_ms).clamp(0.0, dur))),
-                    false,
-                ))
-                .child(pressable(
-                    t,
-                    row()
-                        .key(format!("{k}:seek-fwd"))
-                        .role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE)
-                        .label("Step forward")
-                        .size(24.0, 24.0)
-                        .shrink(0.0)
-                        .center()
-                        .radius(t.radii.small)
-                        .fill(Color::TRANSPARENT)
-                        .hover_fill(hover(t))
-                        .pressed_fill(held(t))
-                        .animate(quick(t))
-                        .child(
-                            icon(Builtin::ChevronRight)
-                                .size(13.0)
-                                .color(c.text_strong)
-                                .el(),
-                        )
-                        .on_press_with(move |s, a| s_next(s, a, (ph + step_ms).clamp(0.0, dur))),
-                    false,
-                ));
+                .child(
+                    IconButton::new(
+                        format!("{k}:seek-back"),
+                        "Step backward",
+                        Builtin::ChevronLeft,
+                    )
+                    .size(ButtonSize::XSmall)
+                    .on_press(move |s, a| s_prev(s, a, (ph - step_ms).clamp(0.0, dur)))
+                    .build(cx),
+                )
+                .child(
+                    IconButton::new(
+                        format!("{k}:seek-fwd"),
+                        "Step forward",
+                        Builtin::ChevronRight,
+                    )
+                    .size(ButtonSize::XSmall)
+                    .on_press(move |s, a| s_next(s, a, (ph + step_ms).clamp(0.0, dur)))
+                    .build(cx),
+                );
         }
 
-        // Zoom segmented pills (1× / 2×)
-        let mut zoom_strip = row()
-            .pad(2.0)
-            .gap(2.0)
-            .radius(t.radii.small)
-            .fill(c.sunken)
-            .border(1.0, c.line);
-        for (zid, zlabel, zval) in [("zoom-1", "1×", 1.0_f32), ("zoom-2", "2×", 2.0_f32)] {
-            let active = (self.zoom - zval).abs() < 0.25;
-            let mut zb = row()
+        // Zoom segments (1× / 2×)
+        let zooms = [("zoom-1", "1×", 1.0_f32), ("zoom-2", "2×", 2.0_f32)];
+        let mut zoom_track = SegmentTrack::new(format!("{k}:zoom"), "Zoom")
+            .role(Role::Group)
+            .size(ButtonSize::Compact)
+            .equal(false)
+            .selected(zooms.iter().position(|z| (self.zoom - z.2).abs() < 0.25));
+        for (_, zlabel, _) in zooms {
+            zoom_track = zoom_track.segment(Segment::new(zlabel));
+        }
+        let zoom_strip = zoom_track.build_with(cx, |i, cell| {
+            let (zid, zlabel, zval) = zooms[i];
+            let mut cell = cell
                 .key(format!("{k}:{zid}"))
                 .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(format!("Zoom {zlabel}"))
-                .checked(active)
-                .h(22.0)
-                .pad_xy(8.0, 0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(if active { c.raised } else { Color::TRANSPARENT })
-                .hover_fill(if active {
-                    hover_surface(t, c.raised)
-                } else {
-                    hover(t)
-                })
-                .animate(quick(t))
-                .child(
-                    text(zlabel)
-                        .font_size(t.text.xs.size)
-                        .family(Family::Mono)
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if active { c.text_strong } else { c.text_muted }),
-                );
-            if let Some(ref on_zoom) = self.on_zoom {
+                .checked((self.zoom - zval).abs() < 0.25)
+                .focusable();
+            if let Some(on_zoom) = &self.on_zoom {
                 let f = Rc::clone(on_zoom);
-                zb = zb.on_press_with(move |s, a| f(s, a, zval));
+                cell = cell.on_press_with(move |s, a| f(s, a, zval));
             }
-            zoom_strip = zoom_strip.child(pressable(t, zb, false));
-        }
+            cell
+        });
         header = header.child(zoom_strip);
 
         // Time ruler + track lanes
@@ -2068,31 +1989,16 @@ impl<S: 'static> PhotoViewer<S> {
         let cur = self.current.min(total - 1);
         let active = &self.items[cur];
 
-        let mut open_btn = row()
-            .key(format!("{k}:open"))
-            .role(Role::Button)
-            .label(format!("Open {} in lightbox", active.title))
-            .h(28.0)
-            .pad_xy(10.0, 0.0)
-            .gap(6.0)
-            .align(Align::Center)
-            .radius(t.radii.small)
-            .fill(c.accent)
-            .hover_fill(c.accent_hover)
-            .pressed_fill(held_surface(t, c.accent))
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .animate(quick(t))
-            .child(icon(Builtin::Expand).size(13.0).color(c.on_accent).el())
-            .child(
-                text("Open lightbox")
-                    .font_size(t.text.sm.size)
-                    .weight(t.text.weight.medium)
-                    .color(c.on_accent),
-            );
-        if let Some(ref on_open) = self.on_open {
+        let mut open_btn = Button::new(format!("{k}:open"), "Open lightbox")
+            .size(ButtonSize::Compact)
+            .icon(Builtin::Expand);
+        if let Some(on_open) = &self.on_open {
             let f = Rc::clone(on_open);
-            open_btn = open_btn.on_press_with(move |s, a| f(s, a, cur));
+            open_btn = open_btn.on_press(move |s, a| f(s, a, cur));
         }
+        let open_btn = open_btn
+            .build(cx)
+            .label(format!("Open {} in lightbox", active.title));
 
         let mut strip = row().w_full().gap(8.0);
         for (i, item) in self.items.iter().enumerate() {
@@ -2187,7 +2093,7 @@ impl<S: 'static> PhotoViewer<S> {
                                 .size(TagSize::Small)
                                 .build(cx),
                         )
-                        .child(pressable(t, open_btn, false)),
+                        .child(open_btn),
                 )
                 .child(
                     el().w_full()
@@ -2246,31 +2152,14 @@ impl<S: 'static> PhotoViewer<S> {
 
         // Top lightbox toolbar: counter, zoom controls, close button
         let mk_zoom_btn = |zid: &str, lbl: &str, txt: &str, target: f32| -> El<S> {
-            let mut b = row()
-                .key(format!("{k}:{zid}"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(lbl)
-                .h(26.0)
-                .pad_xy(8.0, 0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(c.sunken)
-                .hover_fill(hover_surface(t, c.sunken))
-                .border(1.0, c.line)
-                .animate(quick(t))
-                .child(
-                    text(txt)
-                        .font_size(t.text.xs.size)
-                        .family(Family::Mono)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_strong),
-                );
-            if let Some(ref on_z) = self.on_zoom {
+            let mut b = Button::new(format!("{k}:{zid}"), txt)
+                .variant(ButtonVariant::Outline)
+                .size(ButtonSize::XSmall);
+            if let Some(on_z) = &self.on_zoom {
                 let f = Rc::clone(on_z);
-                b = b.on_press_with(move |s, a| f(s, a, target.clamp(0.5, 2.5)));
+                b = b.on_press(move |s, a| f(s, a, target.clamp(0.5, 2.5)));
             }
-            pressable(t, b, false)
+            b.build(cx).label(lbl)
         };
 
         let mut top_bar = row()
@@ -2325,59 +2214,30 @@ impl<S: 'static> PhotoViewer<S> {
         let art_w = (540.0 * zoom).clamp(260.0, 960.0);
         let art_h = (250.0 * zoom).clamp(140.0, 440.0);
 
-        let mut prev_btn = row()
-            .key(format!("{k}:prev"))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label("Previous photo")
-            .size(34.0, 34.0)
-            .shrink(0.0)
-            .center()
-            .radius(t.radii.pill)
-            .fill(c.raised)
-            .hover_fill(hover_surface(t, c.raised))
-            .border(1.0, control_border(t))
-            .animate(quick(t))
-            .child(
-                icon(Builtin::ChevronLeft)
-                    .size(16.0)
-                    .color(c.text_strong)
-                    .el(),
-            );
-        if total > 1
-            && let Some(ref on_sel) = self.on_select
-        {
-            let f = Rc::clone(on_sel);
-            let prev_idx = (cur + total - 1) % total;
-            prev_btn = prev_btn.on_press_with(move |s, a| f(s, a, prev_idx));
-        }
-
-        let mut next_btn = row()
-            .key(format!("{k}:next"))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label("Next photo")
-            .size(34.0, 34.0)
-            .shrink(0.0)
-            .center()
-            .radius(t.radii.pill)
-            .fill(c.raised)
-            .hover_fill(hover_surface(t, c.raised))
-            .border(1.0, control_border(t))
-            .animate(quick(t))
-            .child(
-                icon(Builtin::ChevronRight)
-                    .size(16.0)
-                    .color(c.text_strong)
-                    .el(),
-            );
-        if total > 1
-            && let Some(ref on_sel) = self.on_select
-        {
-            let f = Rc::clone(on_sel);
-            let next_idx = (cur + 1) % total;
-            next_btn = next_btn.on_press_with(move |s, a| f(s, a, next_idx));
-        }
+        let nav_btn = |slug: &str, lbl: &str, glyph: Builtin, to: usize| -> El<S> {
+            let mut b = IconButton::new(format!("{k}:{slug}"), lbl, glyph)
+                .variant(ButtonVariant::Outline)
+                .disabled(total <= 1);
+            if total > 1
+                && let Some(on_sel) = &self.on_select
+            {
+                let f = Rc::clone(on_sel);
+                b = b.on_press(move |s, a| f(s, a, to));
+            }
+            b.build(cx)
+        };
+        let prev_btn = nav_btn(
+            "prev",
+            "Previous photo",
+            Builtin::ChevronLeft,
+            (cur + total.max(1) - 1) % total.max(1),
+        );
+        let next_btn = nav_btn(
+            "next",
+            "Next photo",
+            Builtin::ChevronRight,
+            (cur + 1) % total.max(1),
+        );
 
         let canvas_view = card_frame(
             t,
@@ -2402,9 +2262,9 @@ impl<S: 'static> PhotoViewer<S> {
             .w_full()
             .align(Align::Center)
             .gap(10.0)
-            .child(pressable(t, prev_btn, total <= 1))
+            .child(prev_btn)
             .child(canvas_view)
-            .child(pressable(t, next_btn, total <= 1));
+            .child(next_btn);
 
         // Caption & metadata bar
         let mut meta_bar = row().w_full().align(Align::Center).gap(10.0);
@@ -2620,10 +2480,6 @@ impl<S: 'static> PeerCursor<S> {
         let c = &t.colors;
         let tone = self.data.tone;
         let accent = tone_color(t, tone);
-        let ink = tone_ink(t, tone);
-        let pill_bg = c
-            .raised
-            .mix(accent, if t.scheme.is_dark() { 0.22 } else { 0.10 });
 
         // Crisp vector pointer arrow polygon
         let mut arrow = Path::new();
@@ -2645,36 +2501,11 @@ impl<S: 'static> PeerCursor<S> {
             .shrink(0.0)
             .a11y_hidden(true);
 
-        let mut pill = row()
-            .pad_xy(8.0, 3.0)
-            .gap(5.0)
-            .align(Align::Center)
-            .radius(t.radii.pill)
-            .fill(pill_bg)
-            .hover_fill(hover_surface(t, pill_bg))
-            .border(if self.selected { 1.5 } else { 1.0 }, accent)
-            .animate(quick(t))
-            .child(
-                el().size(6.0, 6.0)
-                    .radius(t.radii.pill)
-                    .fill(accent)
-                    .shrink(0.0),
-            )
-            .child(
-                text(self.data.name.clone())
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.semibold)
-                    .color(ink)
-                    .shrink(0.0),
-            );
+        let mut pill = Tag::new(self.data.name.clone()).tone(tone);
         if let Some(status) = self.data.status {
-            pill = pill.child(
-                text(format!("· {status}"))
-                    .font_size(t.text.xs.size)
-                    .color(c.text_muted)
-                    .shrink(0.0),
-            );
+            pill = pill.detail(status);
         }
+        let pill = pill.build(cx);
 
         let mut wrap = row()
             .key(self.key)
@@ -2774,56 +2605,26 @@ impl<S: 'static> PeerCursorStage<S> {
         presence_bar = presence_bar.child(el().grow(1.0));
 
         for peer in &self.peers {
-            let pid = peer.id.clone();
-            let accent = tone_color(t, peer.tone);
-            let mut chip = row()
-                .key(format!("{k}:peer-{pid}"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(format!("Toggle {} presence", peer.name))
-                .checked(peer.active)
-                .h(24.0)
-                .pad_xy(8.0, 0.0)
-                .gap(5.0)
-                .align(Align::Center)
-                .radius(t.radii.pill)
-                .fill(if peer.active {
-                    tone_tint(t, peer.tone)
+            // A toggle in the peer's own tone while live, so `selected` (which lights a tag in
+            // the accent) is not used; tools hear the state from `checked`.
+            let mut chip = Tag::new(peer.name.clone())
+                .key(format!("{k}:peer-{}", peer.id))
+                .tone(if peer.active {
+                    peer.tone
                 } else {
-                    c.sunken
+                    Tone::Neutral
                 })
-                .hover_fill(hover(t))
-                .border(
-                    1.0,
-                    if peer.active {
-                        accent.with_alpha(0.55)
-                    } else {
-                        c.line
-                    },
-                )
-                .opacity(if peer.active { 1.0 } else { 0.62 })
-                .animate(quick(t))
-                .child(
-                    el().size(6.0, 6.0)
-                        .radius(t.radii.pill)
-                        .fill(if peer.active { accent } else { c.text_faint })
-                        .shrink(0.0),
-                )
-                .child(
-                    text(peer.name.clone())
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(if peer.active {
-                            tone_ink(t, peer.tone)
-                        } else {
-                            c.text_muted
-                        }),
-                );
-            if let Some(ref on_toggle) = self.on_toggle {
+                .size(TagSize::Medium);
+            if let Some(on_toggle) = &self.on_toggle {
                 let f = Rc::clone(on_toggle);
-                chip = chip.on_press_with(move |s, a| f(s, a, pid.clone()));
+                let pid = peer.id.clone();
+                chip = chip.on_press(move |s, a| f(s, a, pid.clone()));
             }
-            presence_bar = presence_bar.child(pressable(t, chip, false));
+            presence_bar = presence_bar.child(
+                chip.build(cx)
+                    .label(format!("Toggle {} presence", peer.name))
+                    .checked(peer.active),
+            );
         }
 
         // Grounded mock workspace canvas beneath peer cursors
@@ -3171,28 +2972,19 @@ impl<S: 'static> OgCard<S> {
             None => format!("{} ({})", self.data.title, self.data.domain),
         };
 
-        let mut card = col()
+        let on_press = self.on_press;
+        Card::new()
             .key(self.key)
-            .role(Role::Button)
-            .label(accessible_label)
+            .pad(0.0)
+            .child(col().w_full().child(cover_el).child(body))
+            .on_press(accessible_label, move |s, a| {
+                if let Some(cb) = &on_press {
+                    cb(s, a);
+                }
+            })
+            .build(cx)
             .w_full()
-            .fill(c.raised)
-            .hover_fill(hover_surface(t, c.raised))
-            .pressed_fill(held_surface(t, c.raised))
-            .border(1.0, c.line)
-            .hover_border(c.line_strong)
-            .radius(t.radii.large)
-            .pressed_scale(crate::look::PRESS_SCALE_CARD)
-            .animate(quick(t))
             .clip()
-            .child(cover_el)
-            .child(body);
-
-        if let Some(cb) = self.on_press {
-            card = card.on_press_with(move |s, a| cb(s, a));
-        }
-
-        pressable(t, card, false)
     }
 }
 
@@ -3480,51 +3272,18 @@ impl<S: 'static> MediaLibrary<S> {
         }
 
         let mk_view_btn = |vid: &str, vlabel: &str, glyph: Builtin, mode: MediaViewMode| -> El<S> {
-            let active = self.view_mode == mode;
-            let mut b = row()
-                .key(format!("{k}:{vid}"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(vlabel)
-                .checked(active)
-                .size(32.0, 32.0)
-                .shrink(0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(if active { c.raised } else { Color::TRANSPARENT })
-                .hover_fill(if active {
-                    hover_surface(t, c.raised)
-                } else {
-                    hover(t)
-                })
-                .border(
-                    1.0,
-                    if active {
-                        c.line_strong
-                    } else {
-                        Color::TRANSPARENT
-                    },
-                )
-                .animate(quick(t))
-                .child(
-                    icon(glyph)
-                        .size(14.0)
-                        .color(if active { c.text_strong } else { c.text_muted })
-                        .el(),
-                );
-            if let Some(ref on_vm) = self.on_view_mode {
+            let mut b = IconButton::new(format!("{k}:{vid}"), vlabel, glyph)
+                .size(ButtonSize::Small)
+                .selected(self.view_mode == mode);
+            if let Some(on_vm) = &self.on_view_mode {
                 let f = Rc::clone(on_vm);
-                b = b.on_press_with(move |s, a| f(s, a, mode));
+                b = b.on_press(move |s, a| f(s, a, mode));
             }
-            pressable(t, b, false)
+            b.build(cx)
         };
 
         let view_toggle = row()
-            .pad(2.0)
             .gap(2.0)
-            .radius(t.radii.medium)
-            .fill(c.sunken)
-            .border(1.0, c.line)
             .shrink(0.0)
             .child(mk_view_btn(
                 "view-grid",
@@ -3549,40 +3308,15 @@ impl<S: 'static> MediaLibrary<S> {
         // Kind filter pills strip
         let mut filter_row = row().w_full().align(Align::Center).gap(6.0);
         let mk_kind_pill = |kid: &str, label: String, target: Option<MediaKind>| -> El<S> {
-            let active = self.kind_filter == target;
-            let mut pill = row()
+            let mut pill = Tag::new(label.clone())
                 .key(format!("{k}:{kid}"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(format!("Filter {label}"))
-                .checked(active)
-                .h(26.0)
-                .pad_xy(10.0, 0.0)
-                .center()
-                .radius(t.radii.pill)
-                .fill(if active { c.accent } else { c.sunken })
-                .hover_fill(if active {
-                    c.accent_hover
-                } else {
-                    hover_surface(t, c.sunken)
-                })
-                .border(1.0, if active { c.accent } else { c.line })
-                .animate(quick(t))
-                .child(
-                    text(label)
-                        .font_size(t.text.xs.size)
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if active { c.on_accent } else { c.text_body }),
-                );
-            if let Some(ref on_k) = self.on_kind {
+                .size(TagSize::Large)
+                .selected(self.kind_filter == target);
+            if let Some(on_k) = &self.on_kind {
                 let f = Rc::clone(on_k);
-                pill = pill.on_press_with(move |s, a| f(s, a, target));
+                pill = pill.on_press(move |s, a| f(s, a, target));
             }
-            pressable(t, pill, false)
+            pill.build(cx).label(format!("Filter {label}"))
         };
 
         filter_row = filter_row.child(mk_kind_pill(
@@ -3908,30 +3642,14 @@ impl<S: 'static> MediaLibrary<S> {
         if sel_count > 0
             && let Some(on_clear) = self.on_clear_selection
         {
-            footer = footer.child(pressable(
-                t,
-                row()
-                    .key(format!("{k}:clear-sel"))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label("Clear selection")
-                    .h(24.0)
-                    .pad_xy(8.0, 0.0)
-                    .center()
-                    .radius(t.radii.small)
-                    .fill(Color::TRANSPARENT)
-                    .hover_fill(hover(t))
-                    .pressed_fill(held(t))
-                    .animate(quick(t))
-                    .child(
-                        text("Clear")
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_strong),
-                    )
-                    .on_press_with(move |s, a| on_clear(s, a)),
-                false,
-            ));
+            footer = footer.child(
+                Button::new(format!("{k}:clear-sel"), "Clear")
+                    .variant(ButtonVariant::Ghost)
+                    .size(ButtonSize::XSmall)
+                    .on_press(move |s, a| on_clear(s, a))
+                    .build(cx)
+                    .label("Clear selection"),
+            );
         }
 
         let mut root = card_frame(
