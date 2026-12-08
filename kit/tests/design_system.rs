@@ -1776,6 +1776,7 @@ fn layer_dependency_boundaries_are_respected() {
             &[
                 "agent_studio",
                 "agent_ui",
+                "ai_mascot",
                 "ai_ops",
                 "app_patterns",
                 "chat_ui",
