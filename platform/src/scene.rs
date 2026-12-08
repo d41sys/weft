@@ -1,6 +1,8 @@
 //! Hosts anything that can say what to draw and take pointer, key and text input, in a window or
 //! offscreen.
 
+#[cfg(target_family = "wasm")]
+use std::cell::Cell;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::ops::Range;
@@ -841,9 +843,8 @@ struct Host {
     /// The canvas of the page and the surface made for it, until the window takes them.
     #[cfg(target_family = "wasm")]
     canvas: Option<WebCanvas>,
-    /// A page said its device was lost.
     #[cfg(target_family = "wasm")]
-    said_lost: bool,
+    recovery: WebRecovery,
 }
 
 /// What a page's one window is made on.
@@ -851,6 +852,25 @@ struct Host {
 struct WebCanvas {
     canvas: web_sys::HtmlCanvasElement,
     surface: Option<wgpu::Surface<'static>>,
+}
+
+#[cfg(target_family = "wasm")]
+type WebGpu = Result<(Gpu, wgpu::Surface<'static>), String>;
+
+/// Whether the page can ask for a new device after a loss. The result stays on the page's
+/// thread: the event proxy only tells the host when to look for it.
+#[cfg(target_family = "wasm")]
+#[derive(Default)]
+enum WebRecovery {
+    #[default]
+    Ready,
+    Pending(Rc<Cell<Option<WebGpu>>>),
+    Failed,
+}
+
+#[cfg(target_family = "wasm")]
+fn web_gpu_wake(proxy: EventLoopProxy<HostEvent>) -> impl Fn() + Clone + Send {
+    move || drop(proxy.send_event(HostEvent::GpuChanged))
 }
 
 /// A drag of files from another program that is over the window.
@@ -1216,6 +1236,14 @@ impl Win {
             .resize(Size::new(pw as f32 / scale, ph as f32 / scale), scale);
     }
 
+    /// Restarts frame timing after the old renderer was replaced.
+    fn gpu_rebuilt(&mut self) {
+        self.released = false;
+        self.last_tick = None;
+        self.clock.reset_phase();
+        self.sync_pacing();
+    }
+
     fn redraw(&mut self) {
         // A phone's app that is in the background draws nothing: its GPU work is refused.
         #[cfg(mobile)]
@@ -1494,14 +1522,18 @@ impl Win {
         clicks
     }
 
-    /// The earliest moment the window is to be woken for: its blink or what the scene waits for,
-    /// or its idle trim.
-    fn deadline(&self) -> Option<Instant> {
+    /// The earliest moment the window is to be woken, for a frame it can draw or its idle trim.
+    fn deadline(&self, can_draw: bool) -> Option<Instant> {
+        let (wake, frame) = if can_draw {
+            (self.wake_at, self.frame_at)
+        } else {
+            (None, None)
+        };
         #[cfg(mobile)]
         let touch = self.touch_at;
         #[cfg(not(mobile))]
         let touch = None;
-        [self.wake_at, self.frame_at, self.trim.deadline(), touch]
+        [wake, frame, self.trim.deadline(), touch]
             .into_iter()
             .flatten()
             .min()
@@ -2095,13 +2127,10 @@ impl Host {
     /// the scenes hold is not touched, so the windows come back as they were. A device that
     /// cannot be made again ends the run with that said.
     #[cfg(not(target_family = "wasm"))]
-    fn recover_gpu(&mut self, el: &ActiveEventLoop) {
-        let Some(gpu) = self.gpu.as_mut() else {
-            return;
+    fn recover_gpu(&mut self, el: &ActiveEventLoop) -> bool {
+        let Some(gpu) = self.gpu.as_mut().filter(|gpu| gpu.is_lost()) else {
+            return true;
         };
-        if !gpu.is_lost() {
-            return;
-        }
         let probe = self
             .wins
             .values()
@@ -2110,7 +2139,7 @@ impl Host {
         if let Err(e) = gpu.recover(probe.as_ref()) {
             self.error = Some(format!("the GPU was lost and cannot be made again: {e}"));
             el.exit();
-            return;
+            return false;
         }
         for win in self.wins.values_mut() {
             if let Err(e) = win.surf.rebuild(gpu) {
@@ -2118,22 +2147,69 @@ impl Host {
                     "the GPU was lost and the window cannot be drawn on the new one: {e}"
                 ));
                 el.exit();
-                return;
+                return false;
             }
-            win.released = false;
-            win.last_tick = None;
-            win.clock.reset_phase();
-            win.sync_pacing();
+            win.gpu_rebuilt();
         }
+        true
     }
 
-    /// A page cannot make its device again from inside an event (the browser answers with
-    /// `await`), so a lost device is the end of its drawing, which is said.
+    /// Starts one request for a lost device. No frame can be drawn while the browser answers.
     #[cfg(target_family = "wasm")]
-    fn recover_gpu(&mut self, _el: &ActiveEventLoop) {
-        if self.gpu.as_ref().is_some_and(|g| g.is_lost()) && !self.said_lost {
-            self.said_lost = true;
-            web::warn("weft: the GPU device was lost; reload the page to draw again");
+    fn recover_gpu(&mut self, _el: &ActiveEventLoop) -> bool {
+        use winit::platform::web::WindowExtWebSys;
+
+        if !matches!(self.recovery, WebRecovery::Ready) {
+            return false;
+        }
+        let Some(gpu) = self.gpu.as_ref().filter(|gpu| gpu.is_lost()) else {
+            return true;
+        };
+        if let Some(win) = self.wins.values().next() {
+            let canvas = win
+                .surf
+                .window
+                .canvas()
+                .expect("the page's window has a canvas");
+            let proxy = self.proxy.clone();
+            let request = gpu.recover_canvas(canvas, web_gpu_wake(proxy.clone()));
+            let result = Rc::new(Cell::new(None));
+            self.recovery = WebRecovery::Pending(result.clone());
+            wasm_bindgen_futures::spawn_local(async move {
+                result.set(Some(request.await));
+                drop(proxy.send_event(HostEvent::GpuChanged));
+            });
+        }
+        false
+    }
+
+    /// Keeps the scene and replaces everything the canvas drew with.
+    #[cfg(target_family = "wasm")]
+    fn finish_gpu_recovery(&mut self) {
+        let WebRecovery::Pending(result) = &self.recovery else {
+            return;
+        };
+        let Some(result) = result.take() else {
+            return;
+        };
+        match result.and_then(|(gpu, surface)| {
+            if gpu.is_lost() {
+                return Err("the replacement device was lost".into());
+            }
+            if let Some(win) = self.wins.values_mut().next() {
+                win.surf.rebuild_on(&gpu, surface)?;
+                win.gpu_rebuilt();
+            }
+            self.gpu = Some(gpu);
+            Ok(())
+        }) {
+            Ok(()) => self.recovery = WebRecovery::Ready,
+            Err(e) => {
+                self.recovery = WebRecovery::Failed;
+                web::warn(&format!(
+                    "weft: the GPU device was lost and could not be made again; reload the page to draw again: {e}"
+                ));
+            }
         }
     }
 
@@ -2166,7 +2242,9 @@ impl Host {
 
     /// Draws the window and lets the self-drive know when it is the main window.
     fn redraw(&mut self, el: &ActiveEventLoop, winit_id: WinitId) {
-        self.recover_gpu(el);
+        if !self.recover_gpu(el) {
+            return;
+        }
         let Some(win) = self.wins.get_mut(&winit_id) else {
             return;
         };
@@ -2256,6 +2334,8 @@ impl ApplicationHandler<HostEvent> for Host {
             }
             #[cfg(target_family = "wasm")]
             HostEvent::Page(event) => self.page_event(el, event),
+            #[cfg(target_family = "wasm")]
+            HostEvent::GpuChanged => self.finish_gpu_recovery(),
         }
         self.apply_windows(el);
     }
@@ -2286,7 +2366,7 @@ impl ApplicationHandler<HostEvent> for Host {
     /// windows is first.
     fn about_to_wait(&mut self, el: &ActiveEventLoop) {
         self.apply_windows(el);
-        self.recover_gpu(el);
+        let can_draw = self.recover_gpu(el);
         self.sync_app();
         self.drive_turn(el);
         // What a phone does not tell the window: the room at its edges (Android's change with
@@ -2314,7 +2394,11 @@ impl ApplicationHandler<HostEvent> for Host {
             el.set_control_flow(ControlFlow::Poll);
             return;
         }
-        let mut deadline = self.wins.values().filter_map(Win::deadline).min();
+        let mut deadline = self
+            .wins
+            .values()
+            .filter_map(|win| win.deadline(can_draw))
+            .min();
         if polling {
             let at = Instant::now() + DRAG_POLL;
             deadline = Some(deadline.map_or(at, |d| d.min(at)));
@@ -2729,7 +2813,7 @@ pub fn run_scene<S: Scene + 'static>(title: &str, size: Size, scene: S) -> Resul
         #[cfg(target_family = "wasm")]
         canvas: None,
         #[cfg(target_family = "wasm")]
-        said_lost: false,
+        recovery: WebRecovery::default(),
     };
     #[cfg(not(target_family = "wasm"))]
     {
@@ -2743,7 +2827,7 @@ pub fn run_scene<S: Scene + 'static>(title: &str, size: Size, scene: S) -> Resul
         use winit::platform::web::EventLoopExtWebSys;
         // A page's GPU is asked for with `await`, so the loop starts when it has answered.
         wasm_bindgen_futures::spawn_local(async move {
-            match Gpu::for_canvas(&canvas).await {
+            match Gpu::for_canvas(&canvas, web_gpu_wake(host.proxy.clone())).await {
                 Ok((gpu, surface)) => {
                     for data in web::fetch_fonts(&canvas).await {
                         if let Err(e) = host.main.scene.borrow_mut().add_font(data) {
