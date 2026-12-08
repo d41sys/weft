@@ -6,18 +6,20 @@ use std::f32::consts::{FRAC_PI_2, TAU};
 use std::rc::Rc;
 
 use weft::{
-    Act, Adjust, Align, Builtin, Cap, Color, Cursor, Cx, DragEvent, DragPhase, El, Family, Key,
-    KeyEvent, Path, Point, Rect, Role, TextAlign, col, el, icon, path, row, text,
+    Act, Adjust, Align, Builtin, Cap, Color, Cursor, Cx, DragEvent, DragPhase, El, Family, Justify,
+    Key, KeyEvent, Path, Point, Rect, Role, TextAlign, col, el, icon, path, row, text,
 };
 
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::dataviz_charts::{StackedBar, StackedBarChart, StackedSeries};
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, expand_spring, held_surface, hover, hover_surface, pressable, slip_spring,
-    tone_color, tone_tint,
+    Action, Handler, expand_spring, hover, pressable, slip_spring, tone_color, tone_tint,
 };
+use crate::segment_track::{Segment, SegmentTrack};
+use crate::tag::{Tag, TagSize};
 use crate::telemetry::{Tracker, TrackerSlice};
 
 // ---------------------------------------------------------------------------
@@ -530,45 +532,13 @@ impl<S: 'static> RotationRuler<S> {
             ("+15°", clamp_rotation(deg + 15.0)),
         ];
         for (idx, (lbl, target)) in presets.into_iter().enumerate() {
-            let is_reset = idx == 2;
-            let lbl_el = if is_reset {
-                text(lbl)
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.medium)
-                    .color(c.text_strong)
-            } else {
-                text(lbl)
-                    .family(Family::Mono)
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.medium)
-                    .color(c.text_strong)
-            };
-            let mut btn = pressable(
-                t,
-                row()
-                    .key(format!("{}-nudge-{idx}", self.key))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(format!("Rotate {lbl}"))
-                    .grow(1.0)
-                    .h(26.0)
-                    .center()
-                    .radius(t.radii.medium)
-                    .fill(if is_reset && deg.abs() < 0.01 {
-                        c.sunken
-                    } else {
-                        c.raised
-                    })
-                    .hover_fill(hover(t))
-                    .pressed_fill(held_surface(t, c.raised))
-                    .border(1.0, c.line_strong)
-                    .child(lbl_el),
-                false,
-            );
+            let mut btn = Button::new(format!("{}-nudge-{idx}", self.key), lbl)
+                .variant(ButtonVariant::Outline)
+                .size(ButtonSize::Compact);
             if let Some(cb) = self.on_change.clone() {
-                btn = btn.on_press_with(move |s, a| cb(s, a, target));
+                btn = btn.on_press(move |s, a| cb(s, a, target));
             }
-            nudges = nudges.child(btn);
+            nudges = nudges.child(btn.build(cx).label(format!("Rotate {lbl}")).grow(1.0));
         }
 
         card_frame(
@@ -779,80 +749,30 @@ impl<S: 'static> ApiHealthMonitor<S> {
             .unwrap_or(100)
             .max(60) as f32;
 
-        let mut ping_btn = pressable(
-            t,
-            row()
-                .key(format!("{}-ping", self.key))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label("Ping endpoint")
-                .h(26.0)
-                .pad_xy(10.0, 0.0)
-                .gap(5.0)
-                .align(Align::Center)
-                .radius(t.radii.medium)
-                .fill(c.raised)
-                .hover_fill(hover(t))
-                .pressed_fill(held_surface(t, c.raised))
-                .border(1.0, c.line_strong)
-                .child(icon(Builtin::Zap).size(12.0).color(c.text_strong).el())
-                .child(
-                    text("Ping")
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_strong),
-                ),
-            false,
-        );
+        let mut ping_btn = Button::new(format!("{}-ping", self.key), "Ping")
+            .variant(ButtonVariant::Outline)
+            .size(ButtonSize::Compact)
+            .icon(Builtin::Zap);
         if let Some(cb) = self.on_ping.clone() {
-            ping_btn = ping_btn.on_press_with(move |s, a| cb(s, a));
+            ping_btn = ping_btn.on_press(move |s, a| cb(s, a));
         }
+        let ping_btn = ping_btn.build(cx).label("Ping endpoint");
 
-        let mut inc_btn = pressable(
-            t,
-            row()
-                .key(format!("{}-inc", self.key))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label("Simulate incident")
-                .h(26.0)
-                .pad_xy(10.0, 0.0)
-                .gap(5.0)
-                .align(Align::Center)
-                .radius(t.radii.medium)
-                .fill(if self.incident_active {
-                    tone_tint(t, Tone::Danger)
-                } else {
-                    c.raised
-                })
-                .hover_fill(hover(t))
-                .border(
-                    1.0,
-                    if self.incident_active {
-                        tone_color(t, Tone::Danger)
-                    } else {
-                        c.line_strong
-                    },
-                )
-                .child(
-                    text(if self.incident_active {
-                        "Resolve incident"
-                    } else {
-                        "Simulate outage"
-                    })
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.medium)
-                    .color(if self.incident_active {
-                        tone_color(t, Tone::Danger)
-                    } else {
-                        c.text_body
-                    }),
-                ),
-            false,
-        );
+        let mut inc_btn = Button::new(
+            format!("{}-inc", self.key),
+            if self.incident_active {
+                "Resolve incident"
+            } else {
+                "Simulate outage"
+            },
+        )
+        .variant(ButtonVariant::Outline)
+        .size(ButtonSize::Compact)
+        .danger(self.incident_active);
         if let Some(cb) = self.on_toggle_incident.clone() {
-            inc_btn = inc_btn.on_press_with(move |s, a| cb(s, a));
+            inc_btn = inc_btn.on_press(move |s, a| cb(s, a));
         }
+        let inc_btn = inc_btn.build(cx).label("Simulate incident");
 
         let slices: Vec<TrackerSlice> = self
             .checks
@@ -1135,42 +1055,18 @@ impl<S: 'static> TokenUsageChart<S> {
         let mut pills = row().gap(6.0).wrap(true).align(Align::Center);
         for (mi, m) in self.models.iter().enumerate() {
             let on = self.enabled.get(mi).copied().unwrap_or(true);
-            let col_m = tone_color(t, m.tone);
-            let mut pill = pressable(
-                t,
-                row()
-                    .key(format!("{}-mod-{mi}", self.key))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(format!("Toggle {}", m.name))
-                    .pad_xy(8.0, 4.0)
-                    .gap(6.0)
-                    .align(Align::Center)
-                    .radius(t.radii.pill)
-                    .fill(if on { hover(t) } else { Color::TRANSPARENT })
-                    .hover_fill(hover(t))
-                    .border(1.0, if on { c.line_strong } else { c.line })
-                    .child(el().size(7.0, 7.0).radius(t.radii.pill).fill(if on {
-                        col_m
-                    } else {
-                        c.text_faint
-                    }))
-                    .child(
-                        text(m.name.clone())
-                            .font_size(t.text.xs.size)
-                            .weight(if on {
-                                t.text.weight.medium
-                            } else {
-                                t.text.weight.regular
-                            })
-                            .color(if on { c.text_strong } else { c.text_muted }),
-                    ),
-                false,
-            );
+            let mut pill = Tag::new(m.name.clone())
+                .key(format!("{}-mod-{mi}", self.key))
+                .tone(if on { m.tone } else { Tone::Neutral })
+                .size(TagSize::Medium);
             if let Some(cb) = self.on_toggle_model.clone() {
-                pill = pill.on_press_with(move |s, a| cb(s, a, mi));
+                pill = pill.on_press(move |s, a| cb(s, a, mi));
             }
-            pills = pills.child(pill);
+            pills = pills.child(
+                pill.build(cx)
+                    .label(format!("Toggle {}", m.name))
+                    .checked(on),
+            );
         }
 
         let enabled_indices: Vec<usize> = (0..self.models.len())
@@ -1401,72 +1297,35 @@ impl<S: 'static> NotificationStack<S> {
         let c = &t.colors;
         let count = self.alerts.len();
 
-        let mut toggle_btn = pressable(
-            t,
-            row()
-                .key(format!("{}-tog", self.key))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(if self.expanded {
-                    "Collapse notifications"
-                } else {
-                    "Expand notifications"
-                })
-                .h(26.0)
-                .pad_xy(10.0, 0.0)
-                .gap(5.0)
-                .align(Align::Center)
-                .radius(t.radii.medium)
-                .fill(c.raised)
-                .hover_fill(hover_surface(t, c.raised))
-                .pressed_fill(held_surface(t, c.raised))
-                .border(1.0, c.line_strong)
-                .animate(crate::look::quick(t))
-                .child(
-                    text(if self.expanded { "Collapse" } else { "Expand" })
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_strong),
-                )
-                .child(crate::look::disclosure_chevron(
-                    self.expanded,
-                    12.0,
-                    c.text_muted,
-                )),
-            false,
-        );
+        let mut toggle_btn = Button::new(
+            format!("{}-tog", self.key),
+            if self.expanded { "Collapse" } else { "Expand" },
+        )
+        .variant(ButtonVariant::Outline)
+        .size(ButtonSize::Compact)
+        .trailing_icon(if self.expanded {
+            Builtin::ChevronUp
+        } else {
+            Builtin::ChevronDown
+        });
         if let Some(cb) = self.on_toggle.clone() {
-            toggle_btn = toggle_btn.on_press_with(move |s, a| cb(s, a));
+            toggle_btn = toggle_btn.on_press(move |s, a| cb(s, a));
         }
+        let toggle_btn = toggle_btn.build(cx).label(if self.expanded {
+            "Collapse notifications"
+        } else {
+            "Expand notifications"
+        });
 
         let action_btn = self.header_action.map(|(label, glyph, cb)| {
-            let mut btn = row()
-                .key(format!("{}-action", self.key))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(label.clone())
-                .h(26.0)
-                .pad_xy(10.0, 0.0)
-                .gap(5.0)
-                .align(Align::Center)
-                .radius(t.radii.medium)
-                .fill(c.raised)
-                .hover_fill(hover_surface(t, c.raised))
-                .pressed_fill(held_surface(t, c.raised))
-                .border(1.0, c.line_strong)
-                .animate(crate::look::quick(t));
+            let mut btn = Button::new(format!("{}-action", self.key), label)
+                .variant(ButtonVariant::Outline)
+                .size(ButtonSize::Compact)
+                .on_press(move |s, a| cb(s, a));
             if let Some(g) = glyph {
-                btn = btn.child(icon(g).size(12.0).color(c.text_strong).el());
+                btn = btn.icon(g);
             }
-            btn = btn
-                .child(
-                    text(label)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_strong),
-                )
-                .on_press_with(move |s, a| cb(s, a));
-            pressable(t, btn, false)
+            btn.build(cx)
         });
 
         let render_alert = |item: &StackAlert, allow_dismiss: bool| {
@@ -1477,23 +1336,17 @@ impl<S: 'static> NotificationStack<S> {
                 Tone::Accent | Tone::Neutral => Builtin::Inbox,
             };
             let id_owned = item.id.clone();
-            let mut dismiss = pressable(
-                t,
-                row()
-                    .key(format!("{}-x-{}", self.key, item.id))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(format!("Dismiss {}", item.title))
-                    .size(22.0, 22.0)
-                    .center()
-                    .radius(t.radii.small)
-                    .hover_fill(hover(t))
-                    .child(icon(Builtin::Close).size(12.0).color(c.text_muted).el()),
-                false,
-            );
+            let mut dismiss = IconButton::new(
+                format!("{}-x-{}", self.key, item.id),
+                format!("Dismiss {}", item.title),
+                Builtin::Close,
+            )
+            .size(ButtonSize::XSmall)
+            .tone(Tone::Neutral);
             if let Some(cb) = self.on_dismiss.clone() {
-                dismiss = dismiss.on_press_with(move |s, a| cb(s, a, id_owned.clone()));
+                dismiss = dismiss.on_press(move |s, a| cb(s, a, id_owned.clone()));
             }
+            let dismiss = dismiss.build(cx);
             let mut card = row()
                 .w_full()
                 .pad_xy(12.0, 10.0)
@@ -1769,118 +1622,56 @@ impl<S: 'static> SectionPreview<S> {
         let c = &t.colors;
         let compact = self.viewport == ViewportPreset::Mobile;
 
-        let mut sec_tabs = row().gap(4.0).wrap(true).align(Align::Center).grow(1.0);
+        let mut sec_track = SegmentTrack::new(format!("{}-sections", self.key), "Section preset")
+            .role(Role::TabList)
+            .size(ButtonSize::Compact)
+            .equal(false)
+            .selected(SectionKind::ALL.iter().position(|&k| k == self.section));
         for kind in SectionKind::ALL {
-            let active = kind == self.section;
-            let mut tab = pressable(
-                t,
-                row()
-                    .key(format!("{}-sec-{kind:?}", self.key))
-                    .role(Role::Tab)
-                    .selected(active)
-                    .label(kind.label())
-                    .h(28.0)
-                    .pad_xy(10.0, 0.0)
-                    .align(Align::Center)
-                    .radius(t.radii.medium)
-                    .fill(if active { c.accent } else { Color::TRANSPARENT })
-                    .hover_fill(if active { c.accent } else { hover(t) })
-                    .child(
-                        text(kind.label())
-                            .font_size(t.text.xs.size)
-                            .weight(if active {
-                                t.text.weight.semibold
-                            } else {
-                                t.text.weight.medium
-                            })
-                            .color(if active { c.on_accent } else { c.text_body }),
-                    ),
-                false,
-            );
+            sec_track = sec_track.segment(Segment::new(kind.label()));
+        }
+        let sec_tabs = sec_track.build_with(cx, |i, cell| {
+            let kind = SectionKind::ALL[i];
+            let mut cell = cell
+                .key(format!("{}-sec-{kind:?}", self.key))
+                .role(Role::Tab)
+                .label(kind.label())
+                .selected(kind == self.section)
+                .focusable();
             if let Some(cb) = self.on_section.clone() {
-                tab = tab.on_press_with(move |s, a| cb(s, a, kind));
+                cell = cell.on_press_with(move |s, a| cb(s, a, kind));
             }
-            sec_tabs = sec_tabs.child(tab);
-        }
+            cell
+        });
 
-        let mut vp_bar = row()
-            .gap(2.0)
-            .pad(2.0)
-            .radius(t.radii.medium)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .shrink(0.0);
+        let mut vp_track = SegmentTrack::new(format!("{}-viewports", self.key), "Viewport")
+            .role(Role::Group)
+            .size(ButtonSize::Compact)
+            .equal(false)
+            .selected(ViewportPreset::ALL.iter().position(|&v| v == self.viewport));
         for vp in ViewportPreset::ALL {
-            let active = vp == self.viewport;
-            let mut btn = pressable(
-                t,
-                row()
-                    .key(format!("{}-vp-{vp:?}", self.key))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(vp.label())
-                    .h(24.0)
-                    .pad_xy(8.0, 0.0)
-                    .align(Align::Center)
-                    .radius(t.radii.small)
-                    .fill(if active { c.raised } else { Color::TRANSPARENT })
-                    .hover_fill(if active {
-                        hover_surface(t, c.raised)
-                    } else {
-                        hover(t)
-                    })
-                    .border(
-                        1.0,
-                        if active {
-                            c.line_strong
-                        } else {
-                            Color::TRANSPARENT
-                        },
-                    )
-                    .child(
-                        text(vp.label())
-                            .font_size(t.text.xs.size)
-                            .weight(if active {
-                                t.text.weight.semibold
-                            } else {
-                                t.text.weight.regular
-                            })
-                            .color(if active { c.text_strong } else { c.text_muted }),
-                    ),
-                false,
-            );
-            if let Some(cb) = self.on_viewport.clone() {
-                btn = btn.on_press_with(move |s, a| cb(s, a, vp));
-            }
-            vp_bar = vp_bar.child(btn);
+            vp_track = vp_track.segment(Segment::new(vp.label()));
         }
+        let vp_bar = vp_track.build_with(cx, |i, cell| {
+            let vp = ViewportPreset::ALL[i];
+            let mut cell = cell
+                .key(format!("{}-vp-{vp:?}", self.key))
+                .role(Role::Button)
+                .label(vp.label())
+                .checked(vp == self.viewport)
+                .focusable();
+            if let Some(cb) = self.on_viewport.clone() {
+                cell = cell.on_press_with(move |s, a| cb(s, a, vp));
+            }
+            cell
+        });
 
         let primary_cta = |id_suffix: &str, label: &str, action_msg: &'static str| {
-            let mut btn = pressable(
-                t,
-                row()
-                    .key(format!("{}-{id_suffix}", self.key))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(label)
-                    .h(34.0)
-                    .pad_xy(14.0, 0.0)
-                    .align(Align::Center)
-                    .radius(t.radii.medium)
-                    .fill(c.accent)
-                    .hover_fill(hover_surface(t, c.accent))
-                    .child(
-                        text(label)
-                            .font_size(t.text.sm.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.on_accent),
-                    ),
-                false,
-            );
+            let mut btn = Button::new(format!("{}-{id_suffix}", self.key), label);
             if let Some(cb) = self.on_action.clone() {
-                btn = btn.on_press_with(move |s, a| cb(s, a, action_msg.to_string()));
+                btn = btn.on_press(move |s, a| cb(s, a, action_msg.to_string()));
             }
-            btn
+            btn.build(cx)
         };
 
         let stage_inner = match self.section {
@@ -2057,51 +1848,21 @@ impl<S: 'static> SectionPreview<S> {
                     .shrink(0.0)
                     .gap(4.0);
                 for (idx, (num, title, _)) in chapters.iter().enumerate() {
-                    let active = idx == self.chapter;
-                    let mut ch_btn = pressable(
-                        t,
-                        row()
-                            .key(format!("{}-ch-{idx}", self.key))
-                            .role(Role::Button)
-                            .pressed_scale(crate::look::PRESS_SCALE)
+                    let mut ch_btn =
+                        Button::new(format!("{}-ch-{idx}", self.key), format!("{num}  {title}"))
+                            .variant(ButtonVariant::Ghost)
+                            .size(ButtonSize::Small)
+                            .selected(idx == self.chapter);
+                    if let Some(cb) = self.on_chapter.clone() {
+                        ch_btn = ch_btn.on_press(move |s, a| cb(s, a, idx));
+                    }
+                    rails = rails.child(
+                        ch_btn
+                            .build(cx)
                             .label(format!("Chapter {title}"))
                             .w_full()
-                            .pad_xy(10.0, 8.0)
-                            .gap(10.0)
-                            .align(Align::Center)
-                            .radius(t.radii.medium)
-                            .fill(if active { c.raised } else { Color::TRANSPARENT })
-                            .hover_fill(hover(t))
-                            .border(
-                                1.0,
-                                if active {
-                                    c.line_strong
-                                } else {
-                                    Color::TRANSPARENT
-                                },
-                            )
-                            .child(
-                                text(*num)
-                                    .family(Family::Mono)
-                                    .font_size(t.text.xs.size)
-                                    .color(if active { c.accent } else { c.text_muted }),
-                            )
-                            .child(
-                                text(*title)
-                                    .font_size(t.text.sm.size)
-                                    .weight(if active {
-                                        t.text.weight.semibold
-                                    } else {
-                                        t.text.weight.regular
-                                    })
-                                    .color(if active { c.text_strong } else { c.text_body }),
-                            ),
-                        false,
+                            .justify(Justify::Start),
                     );
-                    if let Some(cb) = self.on_chapter.clone() {
-                        ch_btn = ch_btn.on_press_with(move |s, a| cb(s, a, idx));
-                    }
-                    rails = rails.child(ch_btn);
                 }
 
                 let (num, title, desc) = chapters[self.chapter];
