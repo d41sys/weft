@@ -1,6 +1,7 @@
 //! Space and graphs: Map, Canvas, Scene, NodeGraph and Schematic.
 
 use std::rc::Rc;
+use std::time::Instant;
 
 use weft::{Align, Cx, El, col, el, row, text};
 use weft_kit::{
@@ -40,13 +41,13 @@ pub fn map(s: &App, cx: &Cx) -> El<App> {
     };
     // A failed tile is asked for again once its wait is over; this element wakes then, and is
     // in the view only while one waits.
-    let retry = m.map_live.retry_in().map(|secs| {
+    let retry = m.map_live.retry_in(Instant::now()).map(|secs| {
         el().key("map-retry")
             .absolute()
             .size(0.0, 0.0)
             .on_interval(secs, |s: &mut App| {
                 let m = st(s);
-                m.map_live.release_due(&mut m.map_view);
+                m.map_live.release_due(&mut m.map_view, Instant::now());
             })
     });
     let chosen = m
@@ -71,7 +72,7 @@ pub fn map(s: &App, cx: &Cx) -> El<App> {
                         .tiles(move |id| bundled.get(id).or_else(|| fetched(id)))
                         .on_need(|s: &mut App, _, ids| {
                             let m = st(s);
-                            m.map_live.need(ids, &mut m.map_view);
+                            m.map_live.need(ids, &mut m.map_view, Instant::now());
                         })
                         .pins(pins())
                         .cluster(48.0)
@@ -106,7 +107,7 @@ TileMap::new("map", "World map", &s.view, |s: &mut App| &mut s.view)
     // What the map would show and has not got: read from the cache on disk, or queued (the
     // newest 64) for two workers that fetch it (curl) and send it back through the runtime's
     // Proxy. A tile pushed out of the queue is forgotten, so the map asks again if it shows.
-    .on_need(|s: &mut App, _, ids| s.live.need(ids, &mut s.view))
+    .on_need(|s: &mut App, _, ids| s.live.need(ids, &mut s.view, Instant::now()))
     .pins([GeoPin::new("paris", "Paris", 48.86, 2.35).metric("12 ms"), …])
     .cluster(48.0)
     .selected(s.chosen.as_deref())
