@@ -2,8 +2,9 @@
 
 mod common;
 
-use common::{has, node, rect};
-use weft::{Cx, El, Runtime, col, el, text};
+use common::{focused, has, key, node, rect};
+use weft::{Cx, El, Rect, Runtime, col, el, text};
+use weft_gfx::Cmd;
 use weft_kit::{
     EmojiCategory, EmojiPicker, HoverCard, HoverModel, HoverPlacement, InfoTip, TooltipModel,
     default_emojis,
@@ -197,6 +198,15 @@ fn a_cursor_card_in_a_clipping_scroller_is_an_overlay_past_its_edge() {
         card.y + card.h > view.y + view.h && card.w > 120.0 && card.h > 60.0,
         "whole, past the bottom of the view that clips: {card:?} in {view:?}"
     );
+    // Drawn whole: no clip in force where its surface is painted cuts into it.
+    let clips = clips_at_fill(&mut rt, card);
+    assert!(
+        clips.iter().all(|c| c.is_some_and(|c| c.x <= card.x
+            && c.y <= card.y
+            && c.x + c.w >= card.x + card.w
+            && c.y + c.h >= card.y + card.h)),
+        "the scroller's clip is not on the card: {clips:?} over {card:?}"
+    );
     // Where the card is over the trigger, the pointer on it is still on the trigger: the card
     // does not take it, and goes on following it (the pointer was 12 px up and left of it).
     rt.pointer_move(view.x + 20.0, view.y + 20.0);
@@ -210,4 +220,121 @@ fn a_cursor_card_in_a_clipping_scroller_is_an_overlay_past_its_edge() {
         (moved.x - card.x - 16.0).abs() < 0.5,
         "{card:?} -> {moved:?}"
     );
+}
+
+/// The clips in force (`None` for a path clip) where the fill of the box `card` is drawn.
+fn clips_at_fill<S: 'static>(rt: &mut Runtime<S>, card: Rect) -> Vec<Option<Rect>> {
+    let near = |a: &Rect| {
+        (a.x - card.x).abs() < 0.5
+            && (a.y - card.y).abs() < 0.5
+            && (a.w - card.w).abs() < 0.5
+            && (a.h - card.h).abs() < 0.5
+    };
+    let mut clips = Vec::new();
+    for c in &rt.frame().cmds {
+        match c {
+            Cmd::PushClip { rect, .. } => clips.push(Some(*rect)),
+            Cmd::PushPathClip { .. } => clips.push(None),
+            Cmd::PopClip | Cmd::PopPathClip => {
+                clips.pop();
+            }
+            Cmd::Rect { rect, .. } if near(rect) => return clips,
+            _ => {}
+        }
+    }
+    panic!("no fill drawn at {card:?}");
+}
+
+#[derive(Default)]
+struct Focused {
+    cursor: HoverModel,
+}
+
+/// A cursor card on a short trigger that takes the focus, in a view that scrolls.
+fn focus_view(s: &Focused, cx: &Cx) -> El<Focused> {
+    col().size(400.0, 400.0).pad(20.0).child(
+        col()
+            .key("scroller")
+            .size(200.0, 150.0)
+            .scroll_y()
+            .child(el().size(180.0, 60.0))
+            .child(
+                HoverCard::new(
+                    "pin",
+                    "Pin details",
+                    el().key("pin-trigger").size(180.0, 50.0).focusable(),
+                    el().size(120.0, 60.0),
+                )
+                .placement(HoverPlacement::Cursor)
+                .bind(&s.cursor, |s: &mut Focused| &mut s.cursor)
+                .build(cx),
+            )
+            .child(el().size(180.0, 300.0)),
+    )
+}
+
+/// The card sits just under the trigger, its start edge on the trigger's.
+fn under_trigger(rt: &mut Runtime<Focused>) {
+    let trigger = rect(rt, "pin");
+    let card = rect(rt, "pin:card");
+    assert!(
+        (card.x - trigger.x).abs() < 0.5 && (card.y - (trigger.y + trigger.h + 4.0)).abs() < 0.5,
+        "under the trigger: {card:?} for {trigger:?}"
+    );
+}
+
+/// Scrolls the view by a notch with the pointer on its edge, off the trigger.
+fn scroll(rt: &mut Runtime<Focused>) {
+    let view = rect(rt, "scroller");
+    let before = rect(rt, "pin").y;
+    rt.wheel(view.x + 195.0, view.y + 5.0, 0.0, -40.0);
+    rt.advance(1.0);
+    assert!(rect(rt, "pin").y < before, "the trigger scrolled up");
+}
+
+#[test]
+fn a_cursor_card_opened_from_the_keyboard_after_a_hover_and_a_scroll_is_under_its_trigger() {
+    let mut rt = Runtime::new(Focused::default(), focus_view, (400.0, 400.0), 1.0, false);
+    rt.advance(1.0);
+    let trigger = rect(&mut rt, "pin");
+    rt.pointer_move(trigger.x + 100.0, trigger.y + 10.0);
+    rt.advance(2.0);
+    assert!(rt.state().cursor.is_open());
+    rt.pointer_move(380.0, 380.0);
+    rt.advance(2.0);
+    assert!(!rt.state().cursor.is_open());
+    scroll(&mut rt);
+    key(&mut rt, "Tab");
+    rt.advance(1.0);
+    assert_eq!(focused(&rt), "pin-trigger");
+    assert!(rt.state().cursor.is_open(), "the keyboard opens it");
+    under_trigger(&mut rt);
+}
+
+#[test]
+fn a_cursor_card_held_open_by_the_focus_goes_back_under_its_trigger_when_the_pointer_leaves() {
+    let mut rt = Runtime::new(Focused::default(), focus_view, (400.0, 400.0), 1.0, false);
+    rt.advance(1.0);
+    key(&mut rt, "Tab");
+    rt.advance(1.0);
+    assert!(rt.state().cursor.is_open());
+    assert_eq!(rt.state().cursor.pointer(), None);
+    under_trigger(&mut rt);
+
+    let trigger = rect(&mut rt, "pin");
+    let (px, py) = (trigger.x + 100.0, trigger.y + 10.0);
+    rt.pointer_move(px, py);
+    rt.advance(1.0);
+    let card = rect(&mut rt, "pin:card");
+    assert!(
+        (card.x - (px + 12.0)).abs() < 0.5 && (card.y - (py + 12.0)).abs() < 0.5,
+        "by the pointer while it is on the trigger: {card:?}"
+    );
+
+    rt.pointer_move(380.0, 380.0);
+    rt.advance(1.0);
+    assert!(rt.state().cursor.is_open(), "the focus holds it open");
+    under_trigger(&mut rt);
+    scroll(&mut rt);
+    under_trigger(&mut rt);
 }
