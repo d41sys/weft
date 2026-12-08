@@ -156,7 +156,7 @@ generic @0,0,1100,900
  generic #page-systems @224,12,864,876
   generic @232,20,848,66
    heading @232,20,848,30 t="Systems & studio"
-   text @232,54,848,32 t="Tracker, DeltaBar & CategoryBar telemetry, ColorWheel, AlignmentMatrix, Persona & TeachingBubble, workflow badges, HotkeySheet, and interactive Terminal."
+   text @232,54,848,32 t="Tracker, DeltaBar & CategoryBar telemetry, ColorWheel, AlignmentMatrix, User & TeachingBubble, workflow badges, HotkeySheet, and interactive Terminal."
   generic @232,102,848,778 sc=0,0,0,157
    generic @232,102,848,254
     generic @232,102,416,254
@@ -324,7 +324,7 @@ generic @0,0,1100,900
    generic @232,372,848,273
     generic @232,372,416,273
      generic @249,389,382,33
-      heading @249,389,382,18 t="Persona & StateLabel"
+      heading @249,389,382,18 t="User & StateLabel"
       text @249,409,382,13 t="Presence-ring identity rows paired with semantic workflow state pills."
      generic @249,434,382,194
       generic @249,434,382,128
@@ -335,7 +335,8 @@ generic @0,0,1100,900
          generic @274,459,13,13
           generic @276,461,9,9
         generic @295,437,262.97,30
-         text @295,437,262.97,16 t="Ada Lovelace"
+         generic @295,437,262.97,16
+          text @295,437,81.91,16 t="Ada Lovelace"
          text @295,454,262.97,13 t="Graphics Lead · Metal"
         status @567.97,442,63.03,20 lb="Open"
          image @576.97,446.5,11,11 deco
@@ -347,7 +348,8 @@ generic @0,0,1100,900
          generic @274,505,13,13
           generic @276,507,9,9
         generic @295,483,230.38,30
-         text @295,483,230.38,16 t="Ken Thompson"
+         generic @295,483,230.38,16
+          text @295,483,92.65,16 t="Ken Thompson"
          text @295,500,230.38,13 t="Systems · CoreText"
         status @535.38,488,95.62,20 lb="In progress"
          image @544.38,492.5,11,11 deco
@@ -359,7 +361,8 @@ generic @0,0,1100,900
          generic @274,551,13,13
           generic @276,553,9,9
         generic @295,529,250.4,30
-         text @295,529,250.4,16 t="Margaret Hamilton"
+         generic @295,529,250.4,16
+          text @295,529,115.34,16 t="Margaret Hamilton"
          text @295,546,250.4,13 t="Reliability · CI"
         status @555.4,534,75.6,20 lb="Merged"
          image @564.4,538.5,11,11 deco

@@ -19,6 +19,7 @@ pub struct Segmented<S> {
     selected: Option<usize>,
     size: ButtonSize,
     disabled: bool,
+    icons_only: bool,
     on_select: Option<Handler<S, usize>>,
 }
 
@@ -36,6 +37,7 @@ impl<S: 'static> Segmented<S> {
             selected: None,
             size: ButtonSize::Medium,
             disabled: false,
+            icons_only: false,
             on_select: None,
         }
     }
@@ -58,6 +60,12 @@ impl<S: 'static> Segmented<S> {
         self
     }
 
+    /// Shows each choice's icon alone, in a square segment; its words name it for tools.
+    pub fn icons_only(mut self, on: bool) -> Self {
+        self.icons_only = on;
+        self
+    }
+
     /// Sets the handler called with the chosen segment index.
     pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, usize) + 'static) -> Self {
         self.on_select = Some(Rc::new(f));
@@ -74,7 +82,12 @@ impl<S: 'static> Segmented<S> {
             .selected(self.selected)
             .disabled(self.disabled);
         for choice in &self.choices {
-            let mut seg = Segment::new(choice.label.clone()).disabled(choice.disabled);
+            let label = if self.icons_only {
+                String::new()
+            } else {
+                choice.label.clone()
+            };
+            let mut seg = Segment::new(label).disabled(choice.disabled);
             if let Some(g) = choice.icon {
                 seg = seg.icon(g);
             }

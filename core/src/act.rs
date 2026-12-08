@@ -26,6 +26,7 @@ pub(crate) enum Request {
     FocusPrev,
     Scheme(SchemeChoice),
     Theme(Box<Theme>),
+    Themes(Box<(Theme, Theme)>),
     ReducedMotion(bool),
     CaretBrowsing(bool),
     Direction(Direction),
@@ -241,6 +242,13 @@ impl Act {
     /// Replaces the tokens the view reads (see `Runtime::set_theme`).
     pub fn set_theme(&mut self, theme: Theme) {
         self.requests.push(Request::Theme(Box::new(theme)));
+    }
+
+    /// Gives the themes the scheme picks from, light and dark (see `Runtime::set_themes`): the
+    /// view gets the one of the current scheme at once, and the other when the scheme changes,
+    /// whether the app or the system changes it.
+    pub fn set_themes(&mut self, light: Theme, dark: Theme) {
+        self.requests.push(Request::Themes(Box::new((light, dark))));
     }
 
     /// Turns reduced motion on or off (see `Runtime::set_reduced_motion`). The system's
