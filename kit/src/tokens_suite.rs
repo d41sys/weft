@@ -5,16 +5,17 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, ColorExt, Cx, El, Family, Key, Role, TextAlign, col, el, icon, row,
-    text,
+    Act, Align, Builtin, Color, ColorExt, Cx, El, Family, Justify, Key, Role, TextAlign, col, el,
+    icon, row, text,
 };
 
+use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
-use crate::look::{
-    Action, Handler, held_surface, hover, pressable, quick, tone_color, tone_ink, tone_tint,
-};
+use crate::look::{Action, Handler, hover, pressable, quick, tone_ink};
+use crate::segment_track::{Segment, SegmentTrack};
+use crate::tag::{Tag, TagSize};
 
 // ---------------------------------------------------------------------------
 // 1. DesignSystemGallery (Multi-System Token & Specimen Switcher)
@@ -190,47 +191,35 @@ impl<S: 'static> DesignSystemGallery<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        let mut tabs = row().gap(6.0).wrap(true).align(Align::Center);
-        for (idx, p) in self.profiles.iter().enumerate() {
-            let active = idx == self.selected;
+        let mut track = SegmentTrack::new(format!("{}-systems", self.key), "Design system")
+            .role(Role::TabList)
+            .size(ButtonSize::Compact)
+            .equal(false)
+            .selected((self.selected < self.profiles.len()).then_some(self.selected));
+        for p in &self.profiles {
+            // The system's own accent, drawn as data rather than in a tone.
             let dot_col = if t.scheme.is_dark() && p.accent == Color::hex(0x18181B) {
                 Color::hex(0xFAFAFA)
             } else {
                 p.accent
             };
-            let mut tab = pressable(
-                t,
-                row()
-                    .key(format!("{}-sys-{idx}", self.key))
-                    .role(Role::Tab)
-                    .selected(active)
-                    .label(format!("Select {} design system", p.name))
-                    .h(28.0)
-                    .pad_xy(10.0, 0.0)
-                    .gap(6.0)
-                    .align(Align::Center)
-                    .radius(t.radii.medium)
-                    .fill(if active { hover(t) } else { Color::TRANSPARENT })
-                    .hover_fill(hover(t))
-                    .border(1.0, if active { c.line_strong } else { c.line })
-                    .child(el().size(8.0, 8.0).radius(t.radii.pill).fill(dot_col))
-                    .child(
-                        text(p.name.clone())
-                            .font_size(t.text.xs.size)
-                            .weight(if active {
-                                t.text.weight.semibold
-                            } else {
-                                t.text.weight.medium
-                            })
-                            .color(if active { c.text_strong } else { c.text_body }),
-                    ),
-                false,
+            track = track.segment(
+                Segment::new(p.name.clone())
+                    .lead(el().size(8.0, 8.0).radius(t.radii.pill).fill(dot_col)),
             );
-            if let Some(cb) = self.on_select.clone() {
-                tab = tab.on_press_with(move |s, a| cb(s, a, idx));
-            }
-            tabs = tabs.child(tab);
         }
+        let tabs = track.build_with(cx, |idx, cell| {
+            let mut cell = cell
+                .key(format!("{}-sys-{idx}", self.key))
+                .role(Role::Tab)
+                .selected(idx == self.selected)
+                .label(format!("Select {} design system", self.profiles[idx].name))
+                .focusable();
+            if let Some(cb) = self.on_select.clone() {
+                cell = cell.on_press_with(move |s, a| cb(s, a, idx));
+            }
+            cell
+        });
 
         let Some(active_sys) = self.profiles.get(self.selected) else {
             return col().key(self.key);
@@ -520,37 +509,14 @@ impl<S: 'static> TokenParityTable<S> {
 
         let mut bar = row().gap(4.0).wrap(true).align(Align::Center).grow(1.0);
         for (idx, (grp, lbl)) in filters.into_iter().enumerate() {
-            let active = self.filter == grp;
-            let mut btn = pressable(
-                t,
-                row()
-                    .key(format!("{}-flt-{idx}", self.key))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(format!("Filter {lbl} tokens"))
-                    .h(26.0)
-                    .pad_xy(9.0, 0.0)
-                    .align(Align::Center)
-                    .radius(t.radii.medium)
-                    .fill(if active { c.accent } else { Color::TRANSPARENT })
-                    .hover_fill(if active { c.accent } else { hover(t) })
-                    .border(1.0, if active { c.accent } else { c.line })
-                    .child(
-                        text(lbl)
-                            .font_size(t.text.xs.size)
-                            .weight(if active {
-                                t.text.weight.semibold
-                            } else {
-                                t.text.weight.medium
-                            })
-                            .color(if active { c.on_accent } else { c.text_body }),
-                    ),
-                false,
-            );
+            let mut chip = Tag::new(lbl)
+                .key(format!("{}-flt-{idx}", self.key))
+                .size(TagSize::Large)
+                .selected(self.filter == grp);
             if let Some(cb) = self.on_filter.clone() {
-                btn = btn.on_press_with(move |s, a| cb(s, a, grp));
+                chip = chip.on_press(move |s, a| cb(s, a, grp));
             }
-            bar = bar.child(btn);
+            bar = bar.child(chip.build(cx).label(format!("Filter {lbl} tokens")));
         }
 
         let header_row = row()
@@ -607,30 +573,18 @@ impl<S: 'static> TokenParityTable<S> {
             } else {
                 Tone::Warning
             };
-            let path_owned = v.path.clone();
-            let mut status_btn = pressable(
-                t,
-                row()
-                    .key(format!("{}-tok-{}", self.key, v.path))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(format!("Toggle sync for {}", v.path))
-                    .w(72.0)
-                    .h(22.0)
-                    .center()
-                    .radius(t.radii.pill)
-                    .fill(tone_tint(t, status_tone))
-                    .child(
-                        text(if v.synced { "Synced" } else { "Override" })
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(tone_color(t, status_tone)),
-                    ),
-                false,
-            );
+            let mut status = Tag::new(if v.synced { "Synced" } else { "Override" })
+                .key(format!("{}-tok-{}", self.key, v.path))
+                .tone(status_tone);
             if let Some(cb) = self.on_toggle_sync.clone() {
-                status_btn = status_btn.on_press_with(move |s, a| cb(s, a, path_owned.clone()));
+                let path_owned = v.path.clone();
+                status = status.on_press(move |s, a| cb(s, a, path_owned.clone()));
             }
+            let status_btn = row().w(72.0).shrink(0.0).justify(Justify::End).child(
+                status
+                    .build(cx)
+                    .label(format!("Toggle sync for {}", v.path)),
+            );
             list = list.child(
                 row()
                     .w_full()
@@ -852,40 +806,27 @@ impl<S: 'static> TransactionLedger<S> {
             (Some(LedgerStatus::Flagged), "Flagged"),
         ];
 
-        let mut tabs = row().gap(4.0).align(Align::Center).grow(1.0);
-        for (idx, (st, lbl)) in tabs_spec.into_iter().enumerate() {
-            let active = self.filter == st;
-            let mut btn = pressable(
-                t,
-                row()
-                    .key(format!("{}-st-{idx}", self.key))
-                    .role(Role::Tab)
-                    .selected(active)
-                    .label(format!("Filter {lbl}"))
-                    .h(26.0)
-                    .pad_xy(9.0, 0.0)
-                    .align(Align::Center)
-                    .radius(t.radii.medium)
-                    .fill(if active { c.accent } else { Color::TRANSPARENT })
-                    .hover_fill(if active { c.accent } else { hover(t) })
-                    .border(1.0, if active { c.accent } else { c.line })
-                    .child(
-                        text(lbl)
-                            .font_size(t.text.xs.size)
-                            .weight(if active {
-                                t.text.weight.semibold
-                            } else {
-                                t.text.weight.medium
-                            })
-                            .color(if active { c.on_accent } else { c.text_body }),
-                    ),
-                false,
-            );
-            if let Some(cb) = self.on_filter.clone() {
-                btn = btn.on_press_with(move |s, a| cb(s, a, st));
-            }
-            tabs = tabs.child(btn);
+        let mut track = SegmentTrack::new(format!("{}-status", self.key), "Ledger status")
+            .role(Role::TabList)
+            .size(ButtonSize::Compact)
+            .equal(false)
+            .selected(tabs_spec.iter().position(|(st, _)| *st == self.filter));
+        for (_, lbl) in tabs_spec {
+            track = track.segment(Segment::new(lbl));
         }
+        let tabs = track.build_with(cx, |idx, cell| {
+            let (st, lbl) = tabs_spec[idx];
+            let mut cell = cell
+                .key(format!("{}-st-{idx}", self.key))
+                .role(Role::Tab)
+                .selected(self.filter == st)
+                .label(format!("Filter {lbl}"))
+                .focusable();
+            if let Some(cb) = self.on_filter.clone() {
+                cell = cell.on_press_with(move |s, a| cb(s, a, st));
+            }
+            cell
+        });
 
         let visible: Vec<&LedgerEntry> = self
             .entries
@@ -945,17 +886,9 @@ impl<S: 'static> TransactionLedger<S> {
                     .child(
                         row()
                             .w(66.0)
-                            .h(22.0)
-                            .center()
-                            .radius(t.radii.pill)
-                            .fill(tone_tint(t, e.status.tone()))
                             .shrink(0.0)
-                            .child(
-                                text(e.status.label())
-                                    .font_size(t.text.xs.size)
-                                    .weight(t.text.weight.medium)
-                                    .color(tone_color(t, e.status.tone())),
-                            ),
+                            .justify(Justify::Center)
+                            .child(Tag::new(e.status.label()).tone(e.status.tone()).build(cx)),
                     )
                     .child(
                         text(amt_str)
@@ -1001,6 +934,7 @@ impl<S: 'static> TransactionLedger<S> {
                         .align(Align::Center)
                         .gap(10.0)
                         .child(tabs)
+                        .child(el().grow(1.0))
                         .child(
                             text(format!("{} entries", visible.len()))
                                 .font_size(t.text.xs.size)
@@ -1112,88 +1046,40 @@ impl<S: 'static> McpCatalogCard<S> {
 
         let mut rail = col().w(205.0).shrink(0.0).gap(4.0);
         for (i, tool) in self.tools.iter().enumerate() {
-            let active = i == self.selected;
-            let mut item = pressable(
-                t,
-                row()
-                    .key(format!("{}-tool-{i}", self.key))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
+            let mut item = Button::new(format!("{}-tool-{i}", self.key), tool.name.clone())
+                .variant(ButtonVariant::Ghost)
+                .size(ButtonSize::Small)
+                .icon(Builtin::SquareTerminal)
+                .selected(i == self.selected);
+            if let Some(cb) = self.on_select.clone() {
+                item = item.on_press(move |s, a| cb(s, a, i));
+            }
+            rail = rail.child(
+                item.build(cx)
                     .label(format!("Inspect MCP tool {}", tool.name))
                     .w_full()
-                    .pad_xy(10.0, 8.0)
-                    .gap(8.0)
-                    .align(Align::Center)
-                    .radius(t.radii.medium)
-                    .fill(if active { hover(t) } else { Color::TRANSPARENT })
-                    .hover_fill(hover(t))
-                    .border(
-                        1.0,
-                        if active {
-                            c.line_strong
-                        } else {
-                            Color::TRANSPARENT
-                        },
-                    )
-                    .child(
-                        icon(Builtin::SquareTerminal)
-                            .size(13.0)
-                            .color(if active { c.accent } else { c.text_muted })
-                            .el(),
-                    )
-                    .child(
-                        text(tool.name.clone())
-                            .family(Family::Mono)
-                            .font_size(t.text.xs.size)
-                            .weight(if active {
-                                t.text.weight.semibold
-                            } else {
-                                t.text.weight.regular
-                            })
-                            .color(if active { c.text_strong } else { c.text_body }),
-                    ),
-                false,
+                    .justify(Justify::Start),
             );
-            if let Some(cb) = self.on_select.clone() {
-                item = item.on_press_with(move |s, a| cb(s, a, i));
-            }
-            rail = rail.child(item);
         }
 
         let Some(active_tool) = self.tools.get(self.selected) else {
             return col().key(self.key);
         };
 
-        let mut run_btn = pressable(
-            t,
-            row()
-                .key(format!("{}-verify", self.key))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label("Run visual QA check")
-                .h(28.0)
-                .pad_xy(12.0, 0.0)
-                .gap(6.0)
-                .align(Align::Center)
-                .radius(t.radii.medium)
-                .fill(c.accent)
-                .pressed_fill(held_surface(t, c.accent))
-                .child(icon(Builtin::Check).size(12.0).color(c.on_accent).el())
-                .child(
-                    text(if self.verified {
-                        "Verified"
-                    } else {
-                        "Run QA check"
-                    })
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.semibold)
-                    .color(c.on_accent),
-                ),
-            false,
-        );
+        let mut run_btn = Button::new(
+            format!("{}-verify", self.key),
+            if self.verified {
+                "Verified"
+            } else {
+                "Run QA check"
+            },
+        )
+        .size(ButtonSize::Compact)
+        .icon(Builtin::Check);
         if let Some(cb) = self.on_verify.clone() {
-            run_btn = run_btn.on_press_with(move |s, a| cb(s, a));
+            run_btn = run_btn.on_press(move |s, a| cb(s, a));
         }
+        let run_btn = run_btn.build(cx).label("Run visual QA check");
 
         let detail = col()
             .grow(1.0)

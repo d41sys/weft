@@ -6,8 +6,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Family, Justify, Key, Role, TextAlign, col, el, icon, row,
-    text, text_field,
+    Act, Align, Builtin, Color, Cx, El, Family, Justify, Key, Role, TextAlign, col, el, row, text,
+    text_field,
 };
 
 use crate::agent_ui::{ReasoningCard, ReasoningStep, ToolCallCard, ToolStatus};
@@ -22,12 +22,13 @@ use crate::divider::Divider;
 use crate::donut_chart::{DonutChart, DonutSlice};
 use crate::input_shell::InputShell;
 use crate::look::{
-    Action, Handler, held, hover, hover_selected, hover_surface, input_font_size, pressable, quick,
-    selected_fill, tone_ink, tone_tint,
+    Action, Handler, held, hover, hover_selected, input_font_size, pressable, quick, selected_fill,
 };
+use crate::radio_cards::{RadioCard, RadioCards};
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::snippet::Snippet;
 use crate::status_indicator::{StatusIndicator, StatusState};
+use crate::tag::{Tag, TagSize};
 
 // ---------------------------------------------------------------------------
 // 1. HeroSection (21st-Century Product Hero + CLI Snippet + Trust Bar)
@@ -137,19 +138,10 @@ impl<S: 'static> HeroSection<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        let announcement = row()
-            .h(24.0)
-            .pad_xy(10.0, 0.0)
-            .center()
-            .radius(t.radii.pill)
-            .fill(tone_tint(t, Tone::Accent))
-            .border(1.0, c.accent.with_alpha(0.32))
-            .child(
-                text(self.badge)
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.semibold)
-                    .color(tone_ink(t, Tone::Accent)),
-            );
+        let announcement = Tag::new(self.badge)
+            .tone(Tone::Accent)
+            .size(TagSize::Medium)
+            .build(cx);
 
         let mut primary = Button::new(format!("{}:pri", self.key), self.primary_cta)
             .variant(ButtonVariant::Primary)
@@ -635,21 +627,7 @@ impl<S: 'static> DashboardBlock<S> {
                                     .color(c.text_strong)
                                     .grow(1.0),
                             )
-                            .child(
-                                row()
-                                    .h(18.0)
-                                    .pad_xy(6.0, 0.0)
-                                    .center()
-                                    .radius(t.radii.pill)
-                                    .fill(tone_tint(t, k.tone))
-                                    .child(
-                                        text(k.delta)
-                                            .family(Family::Mono)
-                                            .font_size(t.text.xs.size)
-                                            .weight(t.text.weight.semibold)
-                                            .color(tone_ink(t, k.tone)),
-                                    ),
-                            ),
+                            .child(Tag::new(k.delta).tone(k.tone).build(cx)),
                     ),
             ));
         }
@@ -769,53 +747,42 @@ impl<S: 'static> SettingsPageBlock<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        let mut nav = col().w(144.0).shrink(0.0).gap(3.0);
+        // A vertical tab list: neither `Tabs` nor `SegmentTrack` lays out in a column, so each
+        // tab is a button told to tools as a tab.
+        let mut nav = col()
+            .w(144.0)
+            .shrink(0.0)
+            .gap(3.0)
+            .role(Role::TabList)
+            .label("Settings sections");
         for (tb, lbl, glyph) in [
             (SettingsTab::General, "General", Builtin::Settings),
             (SettingsTab::ApiKeys, "API Keys", Builtin::KeyRound),
             (SettingsTab::Billing, "Billing & Usage", Builtin::ChartLine),
         ] {
             let active = self.tab == tb;
-            let mut item = row()
-                .key(format!("{}:tab:{tb:?}", self.key))
-                .role(Role::Tab)
-                .label(lbl)
-                .selected(active)
-                .w_full()
-                .h(30.0)
-                .pad_xy(8.0, 0.0)
-                .gap(8.0)
-                .align(Align::Center)
-                .radius(t.radii.small)
-                .fill(if active {
-                    selected_fill(t)
+            let mut item = Button::new(format!("{}:tab:{tb:?}", self.key), lbl)
+                .variant(if active {
+                    ButtonVariant::Secondary
                 } else {
-                    Color::TRANSPARENT
+                    ButtonVariant::Ghost
                 })
-                .hover_fill(if active { hover_selected(t) } else { hover(t) })
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .child(
-                    icon(glyph)
-                        .size(13.0)
-                        .color(if active { c.text_strong } else { c.text_muted })
-                        .into(),
-                )
-                .child(
-                    text(lbl)
-                        .font_size(t.text.xs.size)
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if active { c.text_strong } else { c.text_muted }),
-                );
-            if let Some(ref cb) = self.on_tab {
-                let f = Rc::clone(cb);
-                item = item.on_press_with(move |s, a| f(s, a, tb));
+                .size(ButtonSize::Compact)
+                .icon(glyph);
+            if !active {
+                item = item.tone(Tone::Neutral);
             }
-            nav = nav.child(pressable(t, item, false));
+            if let Some(cb) = &self.on_tab {
+                let f = Rc::clone(cb);
+                item = item.on_press(move |s, a| f(s, a, tb));
+            }
+            nav = nav.child(
+                item.build(cx)
+                    .role(Role::Tab)
+                    .selected(active)
+                    .w_full()
+                    .justify(Justify::Start),
+            );
         }
 
         let pane: El<S> = match self.tab {
@@ -1122,25 +1089,10 @@ impl<S: 'static> AiWorkspaceBlock<S> {
                             .grow(1.0),
                     )
                     .child(
-                        row()
-                            .h(20.0)
-                            .pad_xy(7.0, 0.0)
-                            .gap(4.0)
-                            .center()
-                            .radius(t.radii.pill)
-                            .fill(tone_tint(t, Tone::Accent))
-                            .child(
-                                icon(Builtin::Brain)
-                                    .size(11.0)
-                                    .color(tone_ink(t, Tone::Accent))
-                                    .into(),
-                            )
-                            .child(
-                                text("Atlas 4.5 Pro")
-                                    .font_size(t.text.xs.size)
-                                    .weight(t.text.weight.semibold)
-                                    .color(tone_ink(t, Tone::Accent)),
-                            ),
+                        Tag::new("Atlas 4.5 Pro")
+                            .tone(Tone::Accent)
+                            .icon(Builtin::Brain)
+                            .build(cx),
                     ),
             )
             .child(reasoning.build(cx))
@@ -1268,58 +1220,20 @@ impl<S: 'static> OnboardingBlock<S> {
             ws_in = ws_in.on_change(move |s, a, v: &str| cb(s, a, v.to_string()));
         }
 
-        let mut cards = row().w_full().gap(8.0);
-        for r in self.roles {
-            let active = r.id == self.selected_role;
-            let mut card = col()
-                .key(format!("{}:r:{}", self.key, r.id))
-                .role(Role::Radio)
-                .label(r.title.clone())
-                .selected(active)
-                .w(0.0)
-                .grow(1.0)
-                .pad(10.0)
-                .gap(5.0)
-                .radius(t.radii.medium)
-                .fill(if active { c.sunken } else { Color::TRANSPARENT })
-                .hover_fill(if active {
-                    hover_surface(t, c.sunken)
-                } else {
-                    hover(t)
-                })
-                .border(1.0, if active { c.accent } else { c.line })
-                .animate(quick(t))
-                .child(
-                    row()
-                        .w_full()
-                        .align(Align::Center)
-                        .child(
-                            icon(r.glyph)
-                                .size(15.0)
-                                .color(if active { c.accent } else { c.text_muted })
-                                .into(),
-                        )
-                        .child(el().grow(1.0))
-                        .child(if active {
-                            icon(Builtin::CircleCheck).size(14.0).color(c.accent).into()
-                        } else {
-                            el()
-                        }),
-                )
-                .child(
-                    text(r.title)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.semibold)
-                        .color(c.text_strong),
-                )
-                .child(text(r.detail).font_size(t.text.xs.size).color(c.text_muted));
-            if let Some(ref cb) = self.on_role {
-                let f = Rc::clone(cb);
-                let id = r.id;
-                card = card.on_press_with(move |s, a| f(s, a, id.clone()));
-            }
-            cards = cards.child(pressable(t, card, false));
+        let selected = self.roles.iter().position(|r| r.id == self.selected_role);
+        let ids: Vec<String> = self.roles.iter().map(|r| r.id.clone()).collect();
+        let mut cards = RadioCards::new(
+            format!("{}:r", self.key),
+            "Workspace role",
+            self.roles
+                .into_iter()
+                .map(|r| RadioCard::new(r.title).description(r.detail).icon(r.glyph)),
+        )
+        .selected(selected);
+        if let Some(cb) = self.on_role {
+            cards = cards.on_select(move |s, a, i| cb(s, a, ids[i].clone()));
         }
+        let cards = cards.build(cx);
 
         let mut launch = Button::new(format!("{}:launch", self.key), "Launch workspace")
             .variant(ButtonVariant::Primary)
@@ -1367,17 +1281,12 @@ impl<S: 'static> OnboardingBlock<S> {
                     ),
             )
             .child(
-                row()
-                    .w_full()
-                    .h(34.0)
-                    .pad_xy(10.0, 0.0)
-                    .gap(8.0)
-                    .align(Align::Center)
-                    .fill(c.sunken)
-                    .border(1.0, if ws_focused { c.accent } else { c.line })
-                    .radius(t.radii.small)
-                    .child(icon(Builtin::Blocks).size(13.0).color(c.text_muted).into())
-                    .child(ws_in),
+                InputShell::new()
+                    .focused(ws_focused)
+                    .leading_icon(Builtin::Blocks)
+                    .child(ws_in)
+                    .build(cx)
+                    .w_full(),
             )
             .child(cards)
             .child(row().w_full().justify(Justify::End).child(launch.build(cx))))

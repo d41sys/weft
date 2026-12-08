@@ -11,10 +11,12 @@ use weft::{
 use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
 use crate::divider::Divider;
+use crate::input_shell::{InputShell, InputSize};
 use crate::look::{
     collapse_exit, expand_spring, gentle, held, hover, quick, reveal_slip, selected_fill,
 };
 use crate::status_indicator::{StatusIndicator, StatusSize};
+use crate::tag::Tag;
 
 /// Widths of the pane: open, and collapsed to the rail.
 const OPEN: f32 = 232.0;
@@ -490,11 +492,6 @@ impl<S: 'static> Sidebar<S> {
                     .value(&draft)
                     .grow(1.0)
                     .min_w(0.0)
-                    .h(24.0)
-                    .pad_xy(6.0, 2.0)
-                    .fill(c.raised)
-                    .border(1.0, if rename_focused { c.accent } else { c.line })
-                    .radius(t.radii.small)
                     .focus_ring(Color::TRANSPARENT)
                     .font_size(crate::look::input_font_size(t))
                     .color(c.text_strong);
@@ -526,7 +523,12 @@ impl<S: 'static> Sidebar<S> {
                         }
                     });
                 }
-                f
+                InputShell::new()
+                    .size(InputSize::Small)
+                    .focused(rename_focused)
+                    .child(f)
+                    .build(cx)
+                    .min_w(0.0)
             }
             None => {
                 let mut words = col().grow(1.0).gap(0.0).child(
@@ -559,22 +561,7 @@ impl<S: 'static> Sidebar<S> {
             );
         }
         if let Some(b) = &r.badge {
-            item = item.child(
-                row()
-                    .h(18.0)
-                    .min_w(18.0)
-                    .shrink(0.0)
-                    .pad_xy(6.0, 0.0)
-                    .radius(t.radii.pill)
-                    .fill(if t.scheme.is_dark() { c.raised } else { c.page })
-                    .center()
-                    .child(
-                        text(b.clone())
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_muted),
-                    ),
-            );
+            item = item.child(Tag::new(b.clone()).build(cx));
         }
         self.wire(item, r, name, true)
     }
