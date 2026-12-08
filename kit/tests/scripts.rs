@@ -2,8 +2,7 @@
 //! snapshots: the pictures and trees in `tests/snapshots` are what the pages look like, in light
 //! and in dark.
 //!
-//! The scripts are found, not listed: every `scripts/*.weft` runs (the folder `scripts/legacy`
-//! is not read). A directory of pages owns the scripts named after it,
+//! The scripts are found, not listed: every `scripts/*.weft` runs. A directory of pages owns the scripts named after it,
 //! `scripts/<dir>-<topic>.weft`, so adding one touches no other file. A script that fails says
 //! which line of which script and why; all of them run before the test fails.
 //!

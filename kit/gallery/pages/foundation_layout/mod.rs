@@ -62,8 +62,7 @@ impl Default for State {
     }
 }
 
-/// The doc page of the entry `id`, or `None` while it is not built (the shell shows the
-/// "not built yet" page).
+/// The doc page of the entry `id`, or `None` if `id` is not one of this directory's entries.
 pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     Some(match id {
         "structure" => basics::structure(s, cx),
