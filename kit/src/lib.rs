@@ -122,6 +122,7 @@ mod logo;
 mod look;
 mod mask;
 mod media;
+mod media_view;
 mod menubar;
 mod meter;
 mod motion_kit;
@@ -303,7 +304,7 @@ pub use field::Field;
 pub use file_kind::FileKind;
 pub use filter_bar::{FilterBar, FilterFacet};
 pub use find_bar::{FindBar, FindBarModel};
-pub use flex::{Corner, Elevation, Flex, FlexAxis, Place, Space, Surface};
+pub use flex::{Corner, Flex, FlexAxis, Place, Space, Surface};
 pub use gantt::{GanttChart, GanttTask};
 pub use gauge::{Gauge, Sparkline};
 pub use geo_map::{GeoArc, GeoMap, GeoPin, GeoPoint, geo_arc_control, project_equirectangular};
@@ -334,6 +335,8 @@ pub use logo::{Logo, LogoSize, monogram};
 pub use look::hover_veil;
 pub use mask::{Mask, MaskShape, mask_stops};
 pub use media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
+pub use media::{MediaPlayer, stage_aspect};
+pub use media_view::{Media, MediaShows, media_shows};
 pub use menubar::{Menubar, MenubarMenu, MenubarModel};
 pub use meter::Meter;
 pub use motion_kit::{
@@ -460,7 +463,7 @@ pub mod foundations {
     pub use crate::breakpoint::Layout;
     pub use crate::breakpoint::{Breakpoint, Responsive};
     pub use crate::choice::{Choice, Tone};
-    pub use crate::flex::{Corner, Elevation, FlexAxis, Place, Space, Surface};
+    pub use crate::flex::{Corner, FlexAxis, Place, Space, Surface};
     pub use crate::headless::{DisclosureState, ListNav, RovingAxis, RovingFocus, RovingOutcome};
     pub use crate::look::{
         PRESS_SCALE, PRESS_SCALE_CARD, PRESS_SCALE_COMPACT, hover_veil, popover_enter,
@@ -696,6 +699,8 @@ pub mod modules {
     pub use crate::inspector::{Inspector, InspectorRow, InspectorSection};
     pub use crate::kanban::{KanbanBoard, KanbanCard, KanbanColumn, KanbanMove, apply_kanban_move};
     pub use crate::media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
+    pub use crate::media::{MediaPlayer, stage_aspect};
+    pub use crate::media_view::{Media, MediaShows, media_shows};
     pub use crate::motion_kit::{
         CardStack, CodeTabItem, CodeTabs, DrilldownAction, DrilldownPanel, DrilldownView,
         ExpandableToolbar, OrbitDiagram, OrbitNode, PopoverForm, PopoverFormOption,

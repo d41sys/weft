@@ -226,7 +226,7 @@ impl<S: 'static> Book<S> {
                 .size(lw, h)
                 .clip()
                 .fill(c.raised)
-                .shadow(t.shadows.mid);
+                .border(1.0, c.line);
             let mut body = el()
                 .absolute()
                 .top(0.0)
@@ -258,8 +258,7 @@ impl<S: 'static> Book<S> {
                     ],
                 ),
         );
-        let frame =
-            card_frame(t, CardStyle::Raised, el().clip().child(spine)).shadow(t.shadows.low);
+        let frame = card_frame(t, CardStyle::Raised, el().clip().child(spine));
 
         let busy = m.turn.is_some();
         let button = |suffix: &str, words: &str, glyph: Builtin, forward: bool, off: bool| {

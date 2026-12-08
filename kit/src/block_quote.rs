@@ -73,13 +73,19 @@ impl<S: 'static> BlockQuote<S> {
         self
     }
 
-    /// Where it is from, named `label` ("once-ui.com"); a link when `f` is given.
-    pub fn source(
+    /// Where it is from, named `label` ("once-ui.com").
+    pub fn source(mut self, label: impl Into<String>) -> Self {
+        self.source = Some((label.into(), None));
+        self
+    }
+
+    /// Where it is from, named `label`, as a link that runs `f`.
+    pub fn source_link(
         mut self,
         label: impl Into<String>,
-        f: Option<Box<dyn Fn(&mut S, &mut Act)>>,
+        f: impl Fn(&mut S, &mut Act) + 'static,
     ) -> Self {
-        self.source = Some((label.into(), f.map(|f| Rc::from(f) as Action<S>)));
+        self.source = Some((label.into(), Some(Rc::new(f))));
         self
     }
 
