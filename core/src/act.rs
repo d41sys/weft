@@ -14,7 +14,7 @@ use crate::shell::{CredentialCall, CredentialKind, Notification, WindowRequest};
 use crate::strings::Strings;
 use crate::theme::{SchemeChoice, Theme};
 use crate::window::{Opening, Window};
-use weft_base::Direction;
+use weft_base::{Direction, Point};
 use weft_platform::{ClipboardItem, EditCommand, Mods, WindowId};
 
 /// One thing a handler asked for, in the order it asked.
@@ -123,6 +123,7 @@ pub struct Act {
     rtl: bool,
     mods: Mods,
     apple: bool,
+    pointer: Option<Point>,
 }
 
 impl Default for Act {
@@ -140,6 +141,7 @@ impl Act {
             rtl: false,
             mods: Mods::default(),
             apple: false,
+            pointer: None,
         }
     }
 
@@ -188,6 +190,19 @@ impl Act {
     /// have `*` and `+`. A runtime says so with `Runtime::set_apple_keys`; the default is no.
     pub fn apple_keys(&self) -> bool {
         self.apple
+    }
+
+    /// In an `on_pointer_move_with` handler: where the pointer is in the window, in logical
+    /// px from the window's top left (the handler's own point is in the element's box). An
+    /// overlay that follows the pointer is anchored here (`anchor_rect`). `None` in any other
+    /// handler.
+    pub fn pointer(&self) -> Option<Point> {
+        self.pointer
+    }
+
+    /// Notes where the pointer is in the window, for a pointer move handler.
+    pub(crate) fn set_pointer(&mut self, at: Point) {
+        self.pointer = Some(at);
     }
 
     /// Notes what a handler is run with.
