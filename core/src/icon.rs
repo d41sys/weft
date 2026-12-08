@@ -791,9 +791,18 @@ static ANY_PROVIDED: AtomicBool = AtomicBool::new(false);
 /// Gives the app's own icons by name, in place of the ones given before. A name a [`Builtin`]
 /// has (`"close"`, `"menu"`) replaces that built-in wherever it is drawn, in the kit's parts
 /// too; another name adds an icon that [`named_icon`] finds. An empty list goes back to the
-/// built-in set. The views that run after it draw the new icons.
+/// built-in set. The views that run after it draw the new icons. An icon that stands in for a
+/// built-in that points a way (an arrow, a chevron) is turned about in right-to-left layouts as
+/// that built-in is ([`Icon::mirrorable`]).
 pub fn provide_icons(icons: impl IntoIterator<Item = (String, Icon)>) {
-    let map: HashMap<String, Icon> = icons.into_iter().collect();
+    let map: HashMap<String, Icon> = icons
+        .into_iter()
+        .map(|(name, icon)| {
+            let points = !icon.mirrors() && Builtin::from_name(&name).is_some_and(Builtin::points);
+            let icon = if points { icon.mirrorable() } else { icon };
+            (name, icon)
+        })
+        .collect();
     let any = !map.is_empty();
     *PROVIDED.write().unwrap_or_else(|e| e.into_inner()) = any.then_some(map);
     ANY_PROVIDED.store(any, Ordering::Release);

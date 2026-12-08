@@ -7,11 +7,12 @@ use weft::{Align, Builtin, Cx, El, Key, KeyEvent, Role, col, el, icon, row, text
 
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::disclosure::Disclosure;
 use crate::divider::Divider;
 use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{
-    Action, Handler, disclosure_body, disclosure_chevron, held, hover, pressable, quick,
-    selected_fill, snappy, tone_ink,
+    Action, Handler, disclosure_body, held, hover, pressable, quick, selected_fill, snappy,
+    tone_ink,
 };
 use crate::tag::Tag;
 
@@ -137,55 +138,26 @@ impl<S: 'static> Collapsible<S> {
     /// Builds the collapsible element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
         let next = !self.open;
-        let mut title_col = col().grow(1.0).gap(2.0).child(
-            text(self.title.clone())
-                .font_size(t.text.sm.size)
-                .weight(t.text.weight.semibold)
-                .color(c.text_strong),
-        );
-        if let Some(sub) = self.subtitle {
-            title_col = title_col.child(text(sub).font_size(t.text.xs.size).color(c.text_muted));
-        }
-
         let body_key = format!("{}:body", self.key);
-        let mut header = row()
-            .key(format!("{}:header", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label(self.title)
-            .expanded(self.open)
-            .w_full()
-            .align(Align::Center)
-            .gap(t.spacing.s2)
-            .pad_xy(t.spacing.s3, t.spacing.s2 + 2.0)
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
-            .animate(quick(t))
-            .child(
-                disclosure_chevron(self.open, 14.0, c.text_muted)
-                    .key(format!("{}:chevron", self.key)),
-            )
-            .child(title_col);
-
+        let mut header = Disclosure::new(format!("{}:header", self.key), self.title, self.open)
+            .disabled(self.disabled);
+        if let Some(sub) = self.subtitle {
+            header = header.subtitle(sub);
+        }
+        if let Some((words, tone)) = self.badge {
+            header = header.trailing(Tag::new(words).tone(tone).build(cx));
+        }
+        if let Some(cb) = self.on_toggle {
+            header = header.on_press(move |s, a| cb(s, a, next));
+        }
+        let mut header = header.build(cx);
         if self.open && self.body.is_some() {
             header = header.controls(body_key);
-        }
-
-        if let Some((words, tone)) = self.badge {
-            header = header.child(Tag::new(words).tone(tone).build(cx));
-        }
-
-        if let Some(cb) = self.on_toggle
-            && !self.disabled
-        {
-            header = header.on_press_with(move |s, a| cb(s, a, next));
         }
         if let Some(kh) = self.on_header_key {
             header = header.on_key_with(move |s, a, k| kh(s, a, k));
         }
-        let header = pressable(t, header, self.disabled);
 
         let key_str = self.key.as_str().to_string();
         let mut root = col().key(self.key).w_full();

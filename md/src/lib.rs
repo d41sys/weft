@@ -25,8 +25,8 @@
 //! it was). For long replies, `readable_width` caps prose (code and tables keep the whole
 //! width), `soft_breaks` draws a line break as one, `break_words` decides what a word longer
 //! than a line does, `on_task` with `toggle_task` ticks a box in the text, and `on_link_hover`
-//! reports the link under the pointer and where it is drawn. A heading is keyed by its anchor
-//! (`{key}#{slug}`, see `slugify` and `Markdown::headings`), for a table of contents.
+//! reports the link under the pointer and where it is drawn. `Markdown::headings` lists the
+//! headings with their anchors (`slugify`) and keys, for a table of contents.
 //!
 //! The crate stays on top of the core: the core knows no parser.
 

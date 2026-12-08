@@ -3,7 +3,7 @@
 
 use weft::{Cross, Cx, El, Key, Placement, Point, Role, Side, col, overlay};
 
-use crate::look::{overlay_surface, popover_enter, popover_exit};
+use crate::look::{overlay_border, overlay_surface, popover_enter, popover_exit};
 
 /// How long the card stays after the pointer left, in seconds, so the pointer can cross the gap.
 const LINGER: f32 = 0.25;
@@ -243,21 +243,25 @@ impl<S: 'static> HoverCard<S> {
                 .enter(popover_enter(t))
                 .exit(popover_exit(t))
                 .child(self.card),
+            // Not an overlay: it sits in the trigger's box at the pointer, so it carries the
+            // popover frame and motion itself.
             HoverPlacement::Cursor => {
                 let at = self.model.pointer.unwrap_or(Point::new(0.0, 0.0));
-                overlay_surface(
-                    t,
-                    col()
-                        .key(card_key)
-                        .role(Role::Group)
-                        .label(self.label)
-                        .absolute()
-                        .left(at.x + CURSOR_GAP)
-                        .top(at.y + CURSOR_GAP)
-                        .z_index(1)
-                        .pad(t.spacing.s4)
-                        .child(self.card),
-                )
+                col()
+                    .key(card_key)
+                    .role(Role::Group)
+                    .label(self.label)
+                    .absolute()
+                    .left(at.x + CURSOR_GAP)
+                    .top(at.y + CURSOR_GAP)
+                    .z_index(1)
+                    .pad(t.spacing.s4)
+                    .fill(t.colors.raised)
+                    .border(1.0, overlay_border(t))
+                    .radius(t.radii.medium)
+                    .enter(popover_enter(t))
+                    .exit(popover_exit(t))
+                    .child(self.card)
             }
         };
         wrap.child(card)

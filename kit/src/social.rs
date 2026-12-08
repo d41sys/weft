@@ -1,6 +1,7 @@
 //! [`SocialLinks`], a row of brand icon buttons that open the app's profiles, and
-//! [`ShareButton`], which shares an address: through the system's share sheet on a phone, and
-//! elsewhere through a menu that copies the link or opens a site's share page.
+//! [`ShareButton`], which shares an address: through the system's share sheet where the system
+//! has one (`Cx::can_share`), and elsewhere through a menu that copies the link or opens a
+//! site's share page.
 //!
 //! The brand drawings ([`Brand`]) are the `simple-icons` paths, bundled under CC0 1.0 (see the
 //! repository's NOTICE). Each is the brand's mark alone, tinted like any icon.
@@ -276,8 +277,9 @@ pub enum ShareVia {
     Target(usize),
 }
 
-/// A button that shares `url`. With the system sheet (a phone's, by default there) a press
-/// shows it; elsewhere a press opens a menu: copy the link, then a share page per target.
+/// A button that shares `url`. Where the system has a share sheet ([`Cx::can_share`], or
+/// [`ShareButton::system_sheet`]) a press shows it; otherwise a press opens a menu: copy the
+/// link, then a share page per target.
 pub struct ShareButton<S> {
     key: Key,
     label: String,
@@ -286,7 +288,7 @@ pub struct ShareButton<S> {
     icon_only: bool,
     size: ButtonSize,
     variant: ButtonVariant,
-    sheet: bool,
+    sheet: Option<bool>,
     open: bool,
     copy: Option<(String, Option<String>)>,
     targets: Vec<ShareTarget>,
@@ -305,7 +307,7 @@ impl<S: 'static> ShareButton<S> {
             icon_only: false,
             size: ButtonSize::Medium,
             variant: ButtonVariant::Secondary,
-            sheet: cfg!(any(target_os = "ios", target_os = "android")),
+            sheet: None,
             open: false,
             copy: None,
             targets: Vec::new(),
@@ -338,10 +340,10 @@ impl<S: 'static> ShareButton<S> {
         self
     }
 
-    /// Whether a press shows the system's share sheet ([`Act::share`]) in place of the menu.
-    /// On by default on iOS and Android, off elsewhere.
+    /// Whether a press shows the system's share sheet ([`Act::share`]) in place of the menu. By
+    /// default it does where the system has one ([`Cx::can_share`]).
     pub fn system_sheet(mut self, on: bool) -> Self {
-        self.sheet = on;
+        self.sheet = Some(on);
         self
     }
 
@@ -391,7 +393,8 @@ impl<S: 'static> ShareButton<S> {
             }
         };
 
-        let press: Action<S> = if self.sheet {
+        let sheet = self.sheet.unwrap_or_else(|| cx.can_share());
+        let press: Action<S> = if sheet {
             let text = if self.title.is_empty() {
                 self.url.clone()
             } else {
@@ -425,7 +428,7 @@ impl<S: 'static> ShareButton<S> {
                 .on_press(move |s, a| press(s, a))
                 .build(cx)
         };
-        if self.sheet {
+        if sheet {
             return trigger;
         }
         let trigger = trigger.has_popup(Popup::Menu).expanded(self.open);
