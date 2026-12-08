@@ -413,6 +413,7 @@ pub use studio_collab::{
 pub use suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
 pub use surface::{Banner, BannerVariant, EmptyState};
 pub use tab_group::{GroupedTab, TabGroupSpec, TabGroups};
+pub use table::page_rows;
 pub use table::{CellEdit, Column, Table, TableEdit, TableModel, sort_rows};
 pub use tabs::{TabItem, Tabs, TabsModel, TabsVariant};
 pub use tactile::{
@@ -630,6 +631,7 @@ pub mod dataviz {
         BridgeWaterfall, SlopeChart, SlopeItem, WaterfallBar, WaterfallKind, WaterfallStep,
         compute_bridge_steps, slope_bounds,
     };
+    pub use crate::table::page_rows;
     pub use crate::table::{CellEdit, Column, Table, TableEdit, TableModel, sort_rows};
     pub use crate::telemetry::{
         CategoryBar, CategorySlice, DeltaBar, Tracker, TrackerSlice, category_cap_summary,

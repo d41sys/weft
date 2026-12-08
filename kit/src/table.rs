@@ -9,16 +9,25 @@
 //! the choice, the row the keys are on, the cell being edited). Sorting is the app's too: the
 //! model says by which column and which way, and [`sort_rows`] orders a list of row numbers by
 //! it, keeping equal rows in the order they had in the data.
+//!
+//! Search, pages and the column menu are the table's chrome around the grid. The query and the
+//! page are kept in the model; the app answers the query through [`Table::filter`], which is
+//! asked while the view runs, so it can borrow the app's data.
 
 use std::cmp::Ordering;
+use std::ops::Range;
 use std::rc::Rc;
 
 use weft::{
     Act, Adjust, Align, Builtin, Color, Cursor, Cx, DragPhase, El, Key, KeyEvent, Mods, Reorder,
-    Role, SortOrder, el, icon, list, row, text,
+    Role, SortOrder, col, el, icon, list, row, text,
 };
 
+use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::context_menu::{MenuOption, dropdown_menu};
 use crate::look::{Handler, hover, quick, selected_fill};
+use crate::pagination::Pagination;
+use crate::search::SearchBar;
 use crate::selection::Selection;
 
 /// A column: what it is called and how wide it may be.
@@ -129,6 +138,12 @@ pub struct TableModel {
     revision: u64,
     /// Hidden columns, each with the place it was shown at, to go back to when shown again.
     hidden: Vec<(usize, usize)>,
+    /// What the search field holds.
+    query: String,
+    /// The page shown, from 1.
+    page: usize,
+    /// Whether the column menu is open.
+    columns_open: bool,
 }
 
 /// What a press or a key does to the choice.
@@ -180,6 +195,9 @@ impl TableModel {
             grab: None,
             revision: 0,
             hidden: Vec::new(),
+            query: String::new(),
+            page: 1,
+            columns_open: false,
         };
         model.update_edges();
         model
@@ -349,6 +367,43 @@ impl TableModel {
         true
     }
 
+    /// What the search field holds.
+    pub fn query(&self) -> &str {
+        &self.query
+    }
+
+    /// Sets what the search field holds and goes back to the first page. False when nothing
+    /// changed.
+    pub fn set_query(&mut self, query: impl Into<String>) -> bool {
+        let query = query.into();
+        if query == self.query {
+            return false;
+        }
+        self.query = query;
+        self.page = 1;
+        true
+    }
+
+    /// The page shown, from 1. The table keeps it within the pages there are.
+    pub fn page(&self) -> usize {
+        self.page
+    }
+
+    /// Shows page `page` (from 1).
+    pub fn set_page(&mut self, page: usize) {
+        self.page = page.max(1);
+    }
+
+    /// Whether the column menu is open.
+    pub fn columns_menu_open(&self) -> bool {
+        self.columns_open
+    }
+
+    /// Opens or closes the column menu.
+    pub fn set_columns_menu(&mut self, open: bool) {
+        self.columns_open = open;
+    }
+
     fn resize(&mut self, col: usize, phase: DragPhase, at: f32) {
         match phase {
             DragPhase::Start => self.grab = Some((col, at)),
@@ -443,6 +498,59 @@ pub fn sort_rows(
             o
         }
     });
+}
+
+/// The rows of page `page` (from 1) of `count` rows, `size` to a page, and how many pages there
+/// are (at least one). A page past the last shows the last.
+///
+/// ```
+/// use weft_kit::page_rows;
+///
+/// assert_eq!(page_rows(25, 3, 10), (20..25, 3));
+/// assert_eq!(page_rows(25, 9, 10), (20..25, 3));
+/// assert_eq!(page_rows(0, 1, 10), (0..0, 1));
+/// ```
+pub fn page_rows(count: usize, page: usize, size: usize) -> (Range<usize>, usize) {
+    let size = size.max(1);
+    let pages = count.div_ceil(size).max(1);
+    let start = (page.clamp(1, pages) - 1) * size;
+    (start..(start + size).min(count), pages)
+}
+
+/// Which row of the app's a row of the grid is, when search or pages show some of them.
+#[derive(Clone)]
+enum RowMap {
+    /// A page of the rows: the first is this one.
+    Shift(usize),
+    /// The rows the filter kept, on this page.
+    Pick(Rc<[usize]>),
+}
+
+impl RowMap {
+    fn at(&self, i: usize) -> usize {
+        match self {
+            RowMap::Shift(start) => start + i,
+            RowMap::Pick(rows) => rows[i],
+        }
+    }
+}
+
+/// The search field, the column menu and the pages around the grid, and what the model said of
+/// them when the view ran.
+#[derive(Default)]
+struct Chrome {
+    query: String,
+    page: usize,
+    /// The columns the model hides.
+    hidden: Vec<usize>,
+    menu_open: bool,
+    /// The rows the filter kept for the query, in the order the app shows.
+    kept: Option<Vec<usize>>,
+    search: Option<(String, String)>,
+    page_size: Option<usize>,
+    page_labels: Option<(String, String)>,
+    column_menu: Option<String>,
+    empty: Option<String>,
 }
 
 /// What the person did to a cell being edited.
@@ -1097,6 +1205,7 @@ pub struct Table<S> {
     on_activate: Option<Handler<S, u64>>,
     on_edit: Option<Handler<S, TableEdit>>,
     resize_label: Option<String>,
+    chrome: Chrome,
 }
 
 impl<S: 'static> Table<S> {
@@ -1136,6 +1245,13 @@ impl<S: 'static> Table<S> {
             on_activate: None,
             on_edit: None,
             resize_label: None,
+            chrome: Chrome {
+                query: model.query.clone(),
+                page: model.page,
+                hidden: model.hidden.iter().map(|&(c, _)| c).collect(),
+                menu_open: model.columns_open,
+                ..Chrome::default()
+            },
         }
     }
 
@@ -1198,8 +1314,54 @@ impl<S: 'static> Table<S> {
         self
     }
 
+    /// Answers the search: `keep(query)` gives the rows to show for what the field holds, as
+    /// places in the order the app shows (what `cell` and `row_id` are asked with), in the
+    /// order to show them. It is asked here, while the view runs, and not at all while the
+    /// query is empty, when every row shows.
+    pub fn filter(mut self, keep: impl FnOnce(&str) -> Vec<usize>) -> Self {
+        if !self.chrome.query.is_empty() {
+            let mut kept = keep(&self.chrome.query);
+            kept.retain(|&r| r < self.rows);
+            self.chrome.kept = Some(kept);
+        }
+        self
+    }
+
+    /// A search field above the table, keyed `{key}:search`, named `label` for tools. What it
+    /// holds is the model's query ([`TableModel::query`]); [`Table::filter`] answers it.
+    pub fn search(mut self, label: impl Into<String>, placeholder: impl Into<String>) -> Self {
+        self.chrome.search = Some((label.into(), placeholder.into()));
+        self
+    }
+
+    /// Shows `size` rows at a time, with a [`Pagination`] under the table keyed `{key}:pages`.
+    /// The page is the model's ([`TableModel::page`]).
+    pub fn paginate(mut self, size: usize) -> Self {
+        self.chrome.page_size = Some(size.max(1));
+        self
+    }
+
+    /// The words of the previous and next page buttons.
+    pub fn page_labels(mut self, prev: impl Into<String>, next: impl Into<String>) -> Self {
+        self.chrome.page_labels = Some((prev.into(), next.into()));
+        self
+    }
+
+    /// A button above the table, keyed `{key}:columns`, that opens a menu with a check row for
+    /// each column, to show or hide it (the last one shown cannot be hidden).
+    pub fn column_menu(mut self, label: impl Into<String>) -> Self {
+        self.chrome.column_menu = Some(label.into());
+        self
+    }
+
+    /// What shows under the header when there are no rows to show (a search that finds none).
+    pub fn empty_label(mut self, words: impl Into<String>) -> Self {
+        self.chrome.empty = Some(words.into());
+        self
+    }
+
     /// Builds the data table element.
-    pub fn build(self, cx: &Cx) -> El<S> {
+    pub fn build(mut self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let row_h = self
             .row_h
@@ -1210,7 +1372,26 @@ impl<S: 'static> Table<S> {
         };
         let key = self.key.as_str().to_string();
         let ncols = self.visible;
-        let rows = self.rows;
+        let chrome = std::mem::take(&mut self.chrome);
+        let total = chrome.kept.as_ref().map_or(self.rows, Vec::len);
+        let (span, pages) = match chrome.page_size {
+            Some(size) => page_rows(total, chrome.page, size),
+            None => (0..total, 1),
+        };
+        let rows = span.len();
+        let map = match &chrome.kept {
+            Some(kept) => Some(RowMap::Pick(kept[span].into())),
+            None if span.start > 0 => Some(RowMap::Shift(span.start)),
+            None => None,
+        };
+        if let Some(map) = map {
+            let (id_map, ids) = (map.clone(), Rc::clone(&self.row_id));
+            self.row_id = Rc::new(move |i| ids(id_map.at(i)));
+            let cell = Rc::clone(&self.cell);
+            self.cell = Rc::new(move |s, cx, i, c| cell(s, cx, map.at(i), c));
+        }
+        let bar = (chrome.search.is_some() || chrome.column_menu.is_some())
+            .then(|| toolbar(cx, &key, &chrome, &self.columns, self.get_mut));
         let shared = Rc::new(Shared {
             key: key.clone(),
             rows: Rows {
@@ -1277,8 +1458,110 @@ impl<S: 'static> Table<S> {
         if let Some(h) = self.height {
             grid = grid.h(h);
         }
-        grid
+        let chromed = chrome.search.is_some()
+            || chrome.column_menu.is_some()
+            || chrome.page_size.is_some()
+            || (rows == 0 && chrome.empty.is_some());
+        if !chromed {
+            return grid;
+        }
+        let mut frame = col().w_full().gap(t.spacing.s2);
+        if let Some(bar) = bar {
+            frame = frame.child(bar);
+        }
+        frame = frame.child(grid);
+        if rows == 0
+            && let Some(words) = chrome.empty
+        {
+            frame = frame.child(
+                text(words)
+                    .key(format!("{key}:empty"))
+                    .role(Role::Status)
+                    .w_full()
+                    .align(Align::Center)
+                    .pad_xy(t.spacing.s3, t.spacing.s4)
+                    .font_size(t.text.sm.size)
+                    .color(t.colors.text_muted),
+            );
+        }
+        if chrome.page_size.is_some() {
+            let get_mut = self.get_mut;
+            let mut pager = Pagination::new(format!("{key}:pages"), chrome.page, pages)
+                .on_change(move |s, _, p| get_mut(s).set_page(p));
+            if let Some((prev, next)) = chrome.page_labels {
+                pager = pager.labels(prev, next);
+            }
+            frame = frame.child(
+                row()
+                    .w_full()
+                    .justify(weft::Justify::End)
+                    .child(pager.build(cx)),
+            );
+        }
+        frame
     }
+}
+
+/// The row above a table: its search field and its column menu.
+fn toolbar<S: 'static>(
+    cx: &Cx,
+    key: &str,
+    chrome: &Chrome,
+    columns: &[Column],
+    get_mut: fn(&mut S) -> &mut TableModel,
+) -> El<S> {
+    let t = cx.theme();
+    let mut bar = row().w_full().gap(t.spacing.s2).align(Align::Center);
+    if let Some((label, placeholder)) = &chrome.search {
+        let field = SearchBar::new(format!("{key}:search"), label.clone(), chrome.query.clone())
+            .placeholder(placeholder.clone())
+            .on_change(move |s, _, q| {
+                get_mut(s).set_query(q);
+            })
+            .on_clear(move |s, _| {
+                get_mut(s).set_query("");
+            });
+        bar = bar.child(field.build(cx).grow(1.0));
+    } else {
+        bar = bar.child(el().grow(1.0));
+    }
+    let Some(label) = &chrome.column_menu else {
+        return bar;
+    };
+    let button_key = format!("{key}:columns");
+    let open = chrome.menu_open;
+    let mut button = Button::new(button_key.as_str(), label.clone())
+        .icon(Builtin::ChevronDown)
+        .variant(ButtonVariant::Secondary)
+        .size(ButtonSize::Medium)
+        .on_press(move |s, _| get_mut(s).set_columns_menu(!open))
+        .build(cx)
+        .has_popup(weft::Popup::Menu)
+        .expanded(open);
+    if open {
+        let shown = columns.len() - chrome.hidden.len();
+        let items = columns
+            .iter()
+            .enumerate()
+            .map(|(c, column)| {
+                let on = !chrome.hidden.contains(&c);
+                MenuOption::new(column.title.clone())
+                    .checked(on)
+                    .disabled(on && shown == 1)
+                    .on_press(move |s: &mut S, _| {
+                        get_mut(s).set_visible(c, !on);
+                    })
+            })
+            .collect();
+        button = button.child(dropdown_menu(
+            cx,
+            &format!("{key}:columns:menu"),
+            &button_key,
+            items,
+            Rc::new(move |s, _| get_mut(s).set_columns_menu(false)),
+        ));
+    }
+    bar.child(button)
 }
 
 #[cfg(test)]
