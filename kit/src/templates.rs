@@ -566,42 +566,27 @@ impl<S: 'static> DashboardBlock<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        let mut seg = card_frame(t, CardStyle::Sunken, row().pad(3.0).gap(2.0));
-        for (i, lbl) in ["7d", "30d", "90d"].iter().enumerate() {
-            let active = self.range_idx == i;
-            let mut b = row()
+        let ranges = ["7d", "30d", "90d"];
+        let mut track = SegmentTrack::new(format!("{}:rng", self.key), "Time range")
+            .role(Role::TabList)
+            .size(ButtonSize::Compact)
+            .selected(Some(self.range_idx));
+        for lbl in ranges {
+            track = track.segment(Segment::new(lbl));
+        }
+        let seg = track.build_with(cx, |i, cell| {
+            let mut cell = cell
                 .key(format!("{}:rng:{i}", self.key))
                 .role(Role::Tab)
-                .label(*lbl)
-                .selected(active)
-                .h(22.0)
-                .pad_xy(8.0, 0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(if active { c.raised } else { Color::TRANSPARENT })
-                .hover_fill(if active {
-                    hover_surface(t, c.raised)
-                } else {
-                    hover(t)
-                })
-                .animate(quick(t))
-                .child(
-                    text(*lbl)
-                        .family(Family::Mono)
-                        .font_size(11.0)
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if active { c.text_strong } else { c.text_muted }),
-                );
-            if let Some(ref cb) = self.on_range {
+                .label(ranges[i])
+                .selected(self.range_idx == i)
+                .focusable();
+            if let Some(cb) = &self.on_range {
                 let f = Rc::clone(cb);
-                b = b.on_press_with(move |s, a| f(s, a, i));
+                cell = cell.on_press_with(move |s, a| f(s, a, i));
             }
-            seg = seg.child(pressable(t, b, false));
-        }
+            cell
+        });
 
         let header = row()
             .w_full()

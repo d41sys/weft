@@ -9,12 +9,14 @@ use weft::{
     col, el, icon, path, row, text, text_field, wrap_row,
 };
 
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
+use crate::input_shell::InputShell;
 use crate::look::{
-    Action, Handler, held_surface, hover, hover_selected, hover_surface, input_font_size,
-    pressable, quick, scaled, selected_fill, tone_color, tone_ink, tone_tint,
+    Action, Handler, hover, hover_selected, hover_surface, input_font_size, pressable, quick,
+    scaled, selected_fill, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
 use crate::status_indicator::{StatusIndicator, StatusState};
@@ -136,60 +138,23 @@ impl<S: 'static> CtaBanner<S> {
                     .color(tone_ink(t, Tone::Accent)),
             );
 
-        let mut pri = row()
-            .key(format!("{}:pri", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label(self.primary_cta.clone())
-            .h(34.0)
-            .pad_xy(14.0, 0.0)
-            .gap(6.0)
-            .center()
-            .radius(t.radii.small)
-            .fill(c.accent)
-            .hover_fill(hover_surface(t, c.accent))
-            .pressed_fill(held_surface(t, c.accent))
-            .animate(quick(t))
-            .child(
-                text(self.primary_cta)
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.semibold)
-                    .color(c.on_accent),
-            );
+        let mut pri = Button::new(format!("{}:pri", self.key), self.primary_cta)
+            .variant(ButtonVariant::Primary)
+            .size(ButtonSize::Medium);
         if let Some(cb) = self.on_primary {
-            pri = pri.on_press_with(move |s, a| cb(s, a));
+            pri = pri.on_press(move |s, a| cb(s, a));
         }
 
-        let mut actions = row()
-            .align(Align::Center)
-            .gap(8.0)
-            .child(pressable(t, pri, false).focus_ring(c.focus_ring));
+        let mut actions = row().align(Align::Center).gap(8.0).child(pri.build(cx));
 
         if let Some(sec_lbl) = self.secondary_cta {
-            let mut sec = row()
-                .key(format!("{}:sec", self.key))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(sec_lbl.clone())
-                .h(34.0)
-                .pad_xy(12.0, 0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(c.sunken)
-                .hover_fill(hover_surface(t, c.sunken))
-                .pressed_fill(held_surface(t, c.sunken))
-                .border(1.0, c.line)
-                .animate(quick(t))
-                .child(
-                    text(sec_lbl)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_strong),
-                );
+            let mut sec = Button::new(format!("{}:sec", self.key), sec_lbl)
+                .variant(ButtonVariant::Secondary)
+                .size(ButtonSize::Medium);
             if let Some(cb) = self.on_secondary {
-                sec = sec.on_press_with(move |s, a| cb(s, a));
+                sec = sec.on_press(move |s, a| cb(s, a));
             }
-            actions = actions.child(pressable(t, sec, false).focus_ring(c.focus_ring));
+            actions = actions.child(sec.build(cx));
         }
 
         let action_block: El<S> = if let Some(draft) = self.email_draft {
@@ -205,14 +170,7 @@ impl<S: 'static> CtaBanner<S> {
             if let Some(cb) = self.on_email {
                 f = f.on_change(move |s, a, v: &str| cb(s, a, v.to_string()));
             }
-            let input_shell = row()
-                .h(34.0)
-                .pad_xy(10.0, 0.0)
-                .align(Align::Center)
-                .fill(c.sunken)
-                .border(1.0, if email_focused { c.accent } else { c.line })
-                .radius(t.radii.small)
-                .child(f);
+            let input_shell = InputShell::new().focused(email_focused).child(f).build(cx);
             row()
                 .align(Align::Center)
                 .gap(8.0)
@@ -692,44 +650,22 @@ impl<S: 'static> ResourceDirectory<S> {
         for chunk in visible.chunks(3) {
             let mut r = row().w_full().gap(8.0);
             for item in chunk {
-                let mut save_btn = row()
-                    .key(format!("{}:save:{}", self.key, item.id))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(if item.saved {
+                let mut save_btn = IconButton::new(
+                    format!("{}:save:{}", self.key, item.id),
+                    if item.saved {
                         "Remove bookmark"
                     } else {
                         "Save bookmark"
-                    })
-                    .size(24.0, 24.0)
-                    .shrink(0.0)
-                    .center()
-                    .radius(t.radii.small)
-                    .fill(if item.saved {
-                        tone_tint(t, Tone::Accent)
-                    } else {
-                        Color::TRANSPARENT
-                    })
-                    .hover_fill(if item.saved {
-                        tone_tint(t, Tone::Accent)
-                    } else {
-                        hover(t)
-                    })
-                    .animate(quick(t))
-                    .child(
-                        icon(Builtin::Pin)
-                            .size(12.0)
-                            .color(if item.saved {
-                                tone_ink(t, Tone::Accent)
-                            } else {
-                                c.text_muted
-                            })
-                            .into(),
-                    );
-                if let Some(ref cb) = self.on_toggle_save {
+                    },
+                    Builtin::Pin,
+                )
+                .size(ButtonSize::XSmall)
+                .tone(Tone::Neutral)
+                .selected(item.saved);
+                if let Some(cb) = &self.on_toggle_save {
                     let f = Rc::clone(cb);
                     let id = item.id.clone();
-                    save_btn = save_btn.on_press_with(move |s, a| f(s, a, id.clone()));
+                    save_btn = save_btn.on_press(move |s, a| f(s, a, id.clone()));
                 }
 
                 r = r.child(
@@ -769,7 +705,7 @@ impl<S: 'static> ResourceDirectory<S> {
                                         .color(tone_ink(t, item.tone))
                                         .grow(1.0),
                                 )
-                                .child(pressable(t, save_btn, false)),
+                                .child(save_btn.build(cx)),
                         )
                         .child(
                             text(item.title.clone())
@@ -1235,24 +1171,14 @@ impl<S: 'static> SlideDeckPreview<S> {
             .unwrap_or_else(|| ("Slide".into(), String::new(), Tone::Accent));
 
         let nav_btn = |k: String, lbl: &str, glyph: Builtin, target: usize| {
-            let mut b = row()
-                .key(k)
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(lbl)
-                .size(26.0, 26.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(c.raised)
-                .hover_fill(hover_surface(t, c.raised))
-                .border(1.0, c.line)
-                .animate(quick(t))
-                .child(icon(glyph).size(12.0).color(c.text_strong).into());
-            if let Some(ref cb) = self.on_select {
+            let mut b = IconButton::new(k, lbl, glyph)
+                .variant(ButtonVariant::Secondary)
+                .size(ButtonSize::XSmall);
+            if let Some(cb) = &self.on_select {
                 let f = Rc::clone(cb);
-                b = b.on_press_with(move |s, a| f(s, a, target));
+                b = b.on_press(move |s, a| f(s, a, target));
             }
-            pressable(t, b, false)
+            b.build(cx)
         };
 
         let prev_i = self.active.saturating_sub(1);
