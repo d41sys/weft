@@ -104,6 +104,9 @@ impl PageTabsModel {
     }
 }
 
+type GetModel<S> = Rc<dyn Fn(&mut S) -> &mut PageTabsModel>;
+type Navigate<S> = Rc<dyn Fn(&mut S, &mut Act, &str)>;
+
 /// Tabs that are links: one page per tab, the selection read from the app's route
 /// ([`PageTabs::value`]). A pressed tab is selected at once and the row is busy until `value`
 /// moves to it (with a [`PageTabsModel`] to hold it), or while [`PageTabs::pending`] says the
@@ -118,10 +121,10 @@ pub struct PageTabs<S> {
     value: String,
     pending: bool,
     held: Option<String>,
-    hold: Option<Rc<dyn Fn(&mut S) -> &mut PageTabsModel>>,
+    hold: Option<GetModel<S>>,
     look: PageTabsLook,
     size: ButtonSize,
-    on_select: Option<Rc<dyn Fn(&mut S, &mut Act, &str)>>,
+    on_select: Option<Navigate<S>>,
 }
 
 impl<S: 'static> PageTabs<S> {

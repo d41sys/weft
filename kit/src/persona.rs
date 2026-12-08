@@ -76,7 +76,7 @@ impl UserSize {
 struct Menu<S> {
     items: Vec<MenuOption<S>>,
     open: bool,
-    on_open: Option<Rc<dyn Fn(&mut S, bool)>>,
+    on_open: Option<crate::dropdown::OnOpen<S>>,
     side: Side,
     cross: Cross,
     min_width: Option<f32>,
