@@ -199,8 +199,8 @@ generic @0,0,1100,900
          generic @910.87,226.85,30.12,4.57
          generic @910.56,232.84,20.13,4.04
         generic @784,227,176,58
-         generic @795,238,154,4
-         text @795,244,154,15 t="Weft Core"
+         generic @795,238,154,3
+         text @795,243,154,16 t="Weft Core"
          text @795,261,154,13 t="3 Rust crates"
    generic @232,328,848,194
     generic @232,328,386.98,194
@@ -210,11 +210,11 @@ generic @0,0,1100,900
        text @249,365,352.98,26 t="Click upper/lower faded drum neighbors to roll smoothly through choices."
       listbox #be-wheel @249,403,352.98,102 lb="Refresh rate"
        option #be-wheel:prev @256,410,338.98,26 lb="90 Hz" tab
-        text @409.14,416.5,32.7,13 t="90 Hz"
+        text @409.77,416.5,31.44,13 t="90 Hz"
        option #be-wheel:cur @256,438,338.98,32 lb="120 Hz ProMotion" tab
         text @369.51,446,111.96,16 t="120 Hz ProMotion"
        option #be-wheel:next @256,472,338.98,26 lb="144 Hz" tab
-        text @406.33,478.5,38.31,13 t="144 Hz"
+        text @407.07,478.5,36.83,13 t="144 Hz"
     generic @634.98,328,445.02,139
      generic @634.98,328,445.02,139
       generic @651.98,345,411.02,46
@@ -246,18 +246,18 @@ generic @0,0,1100,900
      heading @249,555,814,18 t="DownloadButton, HoldToConfirm & MicroActionBar"
      text @249,575,814,13 t="Morphing 3-state download CTA, progressive destructive confirmation sweep, and tactile Like/Bookmark/Share pill."
     generic @249,600,814,40
-     button #be-dl @249,603,190.1,34 lb="Download SDK · 14.2 MB" tab
-      generic @250,604,188.1,32
+     button #be-dl @249,603,200.43,34 lb="Download SDK · 14.2 MB" tab
+      generic @250,604,198.43,32
        image @262,613.5,13,13 deco
-       text @282,612.5,144.1,15 t="Download SDK · 14.2 MB"
-     button #be-hold @451.1,603,168,34 lb="Confirming… 34%" tab
-      generic @452.1,604,166,32
-       generic @452.1,604,56.44,32
-       generic @508.54,604,109.56,32
-      generic @452.1,604,166,32
-       image @471.41,613.5,13,13 deco
-       text @491.41,612.5,107.38,15 t="Confirming… 34%"
-     generic @631.1,620,199.5,0
+       text @282,612,154.43,16 t="Download SDK · 14.2 MB"
+     button #be-hold @461.43,603,168,34 lb="Confirming… 34%" tab
+      generic @462.43,604,166,32
+       generic @462.43,604,56.44,32
+       generic @518.87,604,109.56,32
+      generic @462.43,604,166,32
+       image @477.84,613.5,13,13 deco
+       text @497.84,612,115.18,16 t="Confirming… 34%"
+     generic @641.43,620,189.17,0
      toolbar #be-micro @842.6,600,220.4,40 lb="Micro actions"
       button #be-micro:like @847.6,605,58.4,30 lb="Like" tab
        image @857.6,613.5,13,13 deco

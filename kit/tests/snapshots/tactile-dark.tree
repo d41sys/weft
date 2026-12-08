@@ -200,8 +200,8 @@ generic @0,0,1100,900
          generic @911.77,213.09,20.22,6.43
         generic @784,233,176,52
          generic @795,244,154,0
-         text @795,246,154,15 t="Weft Core"
-         text @795,263,154,13 t="3 Rust crates"
+         text @795,246,154,16 t="Weft Core"
+         text @795,264,154,13 t="3 Rust crates"
    generic @232,328,848,194
     generic @232,328,386.98,194
      generic @232,328,386.98,194
@@ -210,11 +210,11 @@ generic @0,0,1100,900
        text @249,365,352.98,26 t="Click upper/lower faded drum neighbors to roll smoothly through choices."
       listbox #be-wheel @249,403,352.98,102 lb="Refresh rate"
        option #be-wheel:prev @256,410,338.98,26 lb="120 Hz ProMotion" tab
-        text @377.02,416.5,96.94,13 t="120 Hz ProMotion"
+        text @378.87,416.5,93.24,13 t="120 Hz ProMotion"
        option #be-wheel:cur @256,438,338.98,32 lb="144 Hz" tab
         text @403.44,446,44.1,16 t="144 Hz"
        option #be-wheel:next @256,472,338.98,26 lb="240 Hz" tab
-        text @405.69,478.5,39.59,13 t="240 Hz"
+        text @406.46,478.5,38.06,13 t="240 Hz"
     generic @634.98,328,445.02,139
      generic @634.98,328,445.02,139
       generic @651.98,345,411.02,46
@@ -251,15 +251,15 @@ generic @0,0,1100,900
        generic @250,604,107.9,32
        generic @357.9,604,58.1,32
       generic @250,604,166,32
-       image @269.29,613.5,13,13 deco
-       text @289.29,612.5,107.42,15 t="Downloading 65%"
+       image @265.38,613.5,13,13 deco
+       text @285.38,612,115.23,16 t="Downloading 65%"
      button #be-hold @429,603,168,34 lb="Confirming… 34%" tab
       generic @430,604,166,32
        generic @430,604,56.44,32
        generic @486.44,604,109.56,32
       generic @430,604,166,32
-       image @449.31,613.5,13,13 deco
-       text @469.31,612.5,107.38,15 t="Confirming… 34%"
+       image @445.41,613.5,13,13 deco
+       text @465.41,612,115.18,16 t="Confirming… 34%"
      generic @609,620,221.6,0
      toolbar #be-micro @842.6,600,220.4,40 lb="Micro actions"
       button #be-micro:like @847.6,605,58.4,30 lb="Like" tab
