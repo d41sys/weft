@@ -156,7 +156,7 @@ generic @0,0,1100,900
  generic #page-controls @224,12,864,876
   generic @232,20,848,51
    heading @232,20,848,31 t="Form controls"
-   text @232,55,848,16 t="Checkbox, radio, switch, segmented control, slider, stepper, a labelled field and a combobox."
+   text @232,55,848,16 t="Checkbox, radio, switch, segmented control, slider, number input, a labelled field and a combobox."
   generic @232,87,848,793 sc=0,0,0,0 end
    generic @232,87,848,531
     generic @232,87,270,233
@@ -239,7 +239,7 @@ generic @0,0,1100,900
        generic @355.4,398,129.6,0
       text #volume-readout @249,420,236,16 t="Volume 40%"
     generic @518,336,270,141
-     heading @535,353,236,19 t="NumberInput"
+     heading @535,353,236,19 t="Number input"
      generic @535,384,236,60
       group #quantity @535,384,236,36 lb="Quantity"
        textbox #quantity:field @547,385,156,34 lb="Quantity" v="2.0" sel=[3,3] caret=3 tab sc=0,0,0,0 end

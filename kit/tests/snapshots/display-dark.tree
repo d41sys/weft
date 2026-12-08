@@ -156,7 +156,7 @@ generic @0,0,1160,1020
  generic #page-display @224,12,924,996
   generic @232,20,908,66
    heading @232,20,908,30 t="Display"
-   text @232,54,908,32 t="Progress rings, loaders, skeletons, rolling odometer text, dividers, keybinds, tooltips, collapsible sections, accordion, styled list, scrollbar and window titlebar."
+   text @232,54,908,32 t="Progress rings, loaders, skeletons, rolling odometer text, dividers, key caps, tooltips, collapsible sections, accordion, styled list, scrollbar and window titlebar."
   generic @232,102,908,898 sc=0,0,0,0 end
    generic @232,102,908,72
     text @232,102,908,18 t="Window titlebar"

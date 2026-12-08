@@ -324,8 +324,9 @@ generic @0,0,1100,900
       button #app-rail:r:inbox @256,828,54,52 lb="Inbox" tab
        generic @261,832,44,28
         image @275,838,16,16 deco
-        generic @281.87,826,25.13,20
-         text @290.87,829.5,7.13,13 t="3"
+        generic @283,825,29.13,24
+         generic @285,827,25.13,20
+          text @294,830.5,7.13,13 t="3"
        text @268.04,863,29.91,13 t="Inbox"
       button #app-rail:r:code @256,884,54,52 lb="Code" tab
        generic @261,888,44,28
