@@ -1,0 +1,205 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,304
+   navigation #nav @21,133,230,1050 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,0
+    button #nav:group:effects @21,637,230,32 lb="Effects" tab
+     text @31,645,188,16 t="Effects"
+     image @227,646,14,14 deco
+    generic #nav:group:effects:wrap @21,671,230,0
+    button #nav:group:modules @21,673,230,32 lb="Modules" tab
+     text @31,681,188,16 t="Modules"
+     image @227,682,14,14 deco
+    generic #nav:group:modules:wrap @21,707,230,0
+    button #nav:group:blocks @21,709,230,32 lb="Blocks" tab
+     text @31,717,188,16 t="Blocks"
+     image @227,718,14,14 deco
+    generic #nav:group:blocks:wrap @21,743,230,440
+     generic #nav:group:blocks:body @21,743,230,440
+      link #nav:/blocks/hero-section @37,743,214,32 lb="HeroSection" tab
+       text @47,751,194,16 t="HeroSection"
+      link #nav:/blocks/cta-banner @37,777,214,32 lb="CtaBanner" tab
+       text @47,785,194,16 t="CtaBanner"
+      link #nav:/blocks/family-footer @37,811,214,32 lb="FamilyFooter" tab
+       text @47,819,194,16 t="FamilyFooter"
+      link #nav:/blocks/testimonial-grid @37,845,214,32 lb="TestimonialGrid" tab
+       text @47,853,194,16 t="TestimonialGrid"
+      link #nav:/blocks/split-showcase @37,879,214,32 lb="SplitShowcase" tab
+       text @47,887,194,16 t="SplitShowcase"
+      link #nav:/blocks/resource-directory @37,913,214,32 lb="ResourceDirectory" tab
+       text @47,921,194,16 t="ResourceDirectory"
+      link #nav:/blocks/slide-deck-preview @37,947,214,32 lb="SlideDeckPreview" tab
+       text @47,955,194,16 t="SlideDeckPreview"
+      link #nav:/blocks/bento-grid @37,981,214,32 lb="BentoGrid" tab
+       text @47,989,194,16 t="BentoGrid"
+      link #nav:/blocks/auth-card @37,1015,214,32 lb="AuthCard" tab
+       text @47,1023,194,16 t="AuthCard"
+      link #nav:/blocks/dashboard-block @37,1049,214,32 lb="DashboardBlock" tab
+       text @47,1057,194,16 t="DashboardBlock"
+      link #nav:/blocks/onboarding-block @37,1083,214,32 lb="OnboardingBlock" tab
+       text @47,1091,194,16 t="OnboardingBlock"
+      link #nav:/blocks/settings-page-block @37,1117,214,32 lb="SettingsPageBlock" tab
+       text @47,1125,194,16 t="SettingsPageBlock"
+      link #nav:/blocks/ai-workspace-block @37,1151,214,32 lb="AiWorkspaceBlock" tab
+       text @47,1159,194,16 t="AiWorkspaceBlock"
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,672,18 t="Blocks / HeroSection"
+   radiogroup #theme @952,14,92,32 lb="Appearance"
+    generic #theme:glide @956,18,84,24
+     generic #theme:pre @956,18,54.67,24
+     generic #theme:pill @1010.67,18,29.33,24
+     generic #theme:post @1040,18,0,24
+    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
+     image @964,24,12,12 deco
+    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
+     image @992,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,172
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1000
+    generic #page-hero-section @280,68,800,984
+     generic @280,68,800,94
+      heading @280,68,800,34 t="HeroSection"
+      text @280,110,800,22 t="Composed product / welcome hero section combining an announcement pill, display typography."
+      generic @280,140,800,22
+       generic @280,141,53.51,20
+        text @289,144.5,35.51,13 t="Blocks"
+       text @341.51,143,142.8,16 t="weft_kit::HeroSection"
+       link #page-hero-section:once-ui @492.31,140,114.84,22 lb="Once UI docs" tab
+        generic @494.31,141,110.84,18
+         text @494.31,141,93.84,18 t="Once UI docs"
+         image @590.67,141.51,16.97,16.97 deco
+        generic @494.31,160,110.84,1
+     generic #hero-section-launch @280,186,800,506
+      generic @301,207,758,42
+       heading @301,207,758,22 t="Product launch"
+       text @301,231,758,18 t="An announcement pill, display type, two calls to action, a command to copy and a strip of figures."
+      generic @301,261,758,332
+       generic @301,261,758,332
+        region #hero @301,261,758,302 lb="Hero section"
+         generic @302,262,756,242
+          generic @614.1,286,131.81,24
+           text @624.1,291.5,111.81,13 t="v0.2 release · 120 Hz"
+          text @486.45,322,387.11,30 t="Build desktop apps in pure Rust."
+          text @454.13,364,451.74,16 t="One token system, accessible components, GPU charts and spring motion."
+          generic @557.85,392,244.31,36
+           button #hero:pri @557.85,392,115.86,36 lb="Start building" tab
+            text @573.85,402,83.86,16 t="Start building"
+           button #hero:sec @681.71,392,120.45,36 lb="Read the docs" tab
+            text @697.71,402,88.45,16 t="Read the docs"
+          generic @500,440,360,40
+           group #hero:snip @500,440,360,40
+            generic @513,452,305,16 sc=0,0,0,0 end
+             generic @513,452,305,16
+              text @513,452,8.04,16 t="$"
+              text @529.04,452,184.83,16 t="cargo add weft weft-kit"
+            button #hero:snip:copy @826,446,28,28 lb="Copy command" tab
+             image @833,453,14,14 deco
+         generic @302,504,756,1
+         generic @302,505,756,57
+          generic @318,517,172,33
+           text @376.18,517,55.63,18 t="120 Hz"
+           text @368.47,537,71.05,13 t="Frame pacing"
+          generic @502,517,172,33
+           text @569.46,517,37.09,18 t="330+"
+           text @554.72,537,66.57,13 t="Components"
+          generic @686,517,172,33
+           text @767.36,517,9.27,18 t="0"
+           text @734.99,537,74.02,13 t="Unsafe blocks"
+          generic @870,517,172,33
+           text @946.73,517,18.54,18 t="AA"
+           text @933.37,537,45.26,13 t="Contrast"
+        text #hero-note @301,575,758,18 t="Command copied"
+      generic @301,605,758,18
+       generic @301,605,758,18
+        text @301,605,6.06,18 t="•"
+        text @315.06,605,743.94,18 t="Every part after the headline and the primary action is optional."
+      generic #hero-section-launch:code @301,635,758,36
+       button #hero-section-launch:code:header @301,635,758,36 lb="Code" tab
+        image #hero-section-launch:code:header:chevron @313,646,14,14 deco
+        text @335,645,712,16 t="Code"
+       generic #hero-section-launch:code:wrap @301,671,758,0
+     generic #hero-section-minimal @280,716,800,336
+      generic @301,737,758,42
+       heading @301,737,758,22 t="Headline and one action"
+       text @301,761,758,18 t="A welcome hero inside an app needs no more than this."
+      generic @301,791,758,192
+       region #hero-min @301,791,758,192 lb="Hero section"
+        generic @302,792,756,190
+         generic @658.18,816,43.64,24
+          text @668.18,821.5,23.64,13 t="New"
+         text @587.99,852,184.01,30 t="Welcome back."
+         text @601.33,894,157.34,16 t="Pick up where you left off."
+         generic @598.93,922,162.14,36
+          button #hero-min:pri @598.93,922,162.14,36 lb="Open the last project" tab
+           text @614.93,932,130.14,16 t="Open the last project"
+      generic #hero-section-minimal:code @301,995,758,36
+       button #hero-section-minimal:code:header @301,995,758,36 lb="Code" tab
+        image #hero-section-minimal:code:header:chevron @313,1006,14,14 deco
+        text @335,1005,712,16 t="Code"
+       generic #hero-section-minimal:code:wrap @301,1031,758,0
