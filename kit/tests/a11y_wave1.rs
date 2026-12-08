@@ -208,6 +208,7 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
                 s.nav_open,
             )
             .on_open(|s: &mut Ui, _, idx| s.nav_open = idx)
+            .on_select(|_: &mut Ui, _, _| {})
             .build(cx),
         )
         .child(

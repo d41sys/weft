@@ -157,7 +157,7 @@ generic @0,0,1100,900
   generic @232,20,848,50
    heading @232,20,848,30 t="DevTools & data"
    text @232,54,848,16 t="TraceWaterfall, collapsible JsonViewer, filterable LogViewer, KanbanBoard, and ContextualSaveBar."
-  generic @232,86,848,794 sc=0,0,0,198
+  generic @232,86,848,794 sc=0,0,0,208
    generic @232,86,848,295
     generic @249,103,814,33
      heading @249,103,814,18 t="TraceWaterfall (APM Distributed Trace)"
@@ -332,87 +332,96 @@ generic @0,0,1100,900
       text @644.62,434,418.38,13 t="Severity filter chips, search bar, line numbers, and color-coded log lines."
      region #dev-logs @644.62,459,418.38,215 lb="Log viewer"
       generic @645.62,460,416.38,36
-       generic @651.62,466,184.8,24
-        button #dev-logs:lvl:all @651.62,466,36.4,24 lb="Filter All" tab
-         text @659.62,471.5,20.4,13 t="All"
-        button #dev-logs:lvl:info @692.02,466,43.2,24 lb="Filter Info" tab
-         text @700.02,471.5,27.2,13 t="Info"
-        button #dev-logs:lvl:warn @739.22,466,43.2,24 lb="Filter Warn" tab
-         text @747.22,471.5,27.2,13 t="Warn"
-        button #dev-logs:lvl:err @786.42,466,50,24 lb="Filter Error" tab
-         text @794.42,471.5,34,13 t="Error"
-       generic @844.42,466,183.18,24
-        image @853.42,472.5,11,11 deco
-        textbox #dev-logs:search @870.42,471.5,148.18,13 lb="Filter logs" v="" ph="Search logs…" tab sc=0,0,0,0 end
-       text @1035.6,471.5,20.4,13 t="1/5"
+       generic @649.62,466,164.85,24
+        button #dev-logs:lvl:all @649.62,466,29.75,24 lb="Filter All" ck=false tab
+         text @657.62,471.5,13.75,13 t="All"
+        button #dev-logs:lvl:info @683.36,466,36.56,24 lb="Filter Info" ck=false tab
+         text @691.36,471.5,20.56,13 t="Info"
+        button #dev-logs:lvl:warn @723.92,466,43.8,24 lb="Filter Warn" ck=false tab
+         text @731.92,471.5,27.8,13 t="Warn"
+        button #dev-logs:lvl:err @771.72,466,42.76,24 lb="Filter Error" ck tab
+         text @779.72,471.5,26.76,13 t="Error"
+       generic @822.47,462,207.13,32
+        image @832.47,471,14,14 deco
+        textbox #dev-logs:search @852.47,463,167.13,30 lb="Filter logs" v="" ph="Search logs…" tab sc=0,0,0,0 end
+       text @1037.6,471.5,20.4,13 t="1/5"
       generic @645.62,496,416.38,1
       generic @645.62,497,416.38,176 sc=0,0,0,0 end
        generic @653.62,505,400.38,32
         text @659.62,514.5,22,13 t="  4"
         text @689.62,514.5,81.6,13 t="15:04:10.219"
-        generic @779.22,512,44,18
-         text @784.22,514.5,34,13 t="Error"
+        generic @779.22,511,44,20
+         text @787.84,514.5,26.76,13 t="Error"
         text @831.22,514.5,20.4,13 t="net"
         text @859.62,508,188.38,26 t="Telemetry endpoint unreachable"
-   generic @232,733,848,313
+   generic @232,733,848,323
     generic @249,750,814,33
      heading @249,750,814,18 t="KanbanBoard & ContextualSaveBar"
      text @249,770,814,13 t="Multi-column workflow board with card movement and dirty-state contextual save bar."
-    generic @249,795,814,234
-     region #dev-kanban @249,795,814,222 lb="Kanban board"
-      generic @249,795,263.33,222
-       generic @260,806,241.33,18
-        generic @260,811.5,7,7
-        text @273,808.5,203.17,13 t="Backlog"
-        generic @482.17,806,19.17,18
-         text @489.17,808.5,5.17,13 t="1"
-       generic #dev-kanban:card:WFT-101 @260,832,241.33,83
-        text @271,843,219.33,13 t="WFT-101"
-        text @271,862,219.33,16 t="Vulkan swapchain pacing"
-        generic @271,884,219.33,20
-         generic @271,885,35.81,18
-          text @277,887.5,23.81,13 t="GPU"
-         generic @312.81,894,125.53,0
-         generic @444.33,884,20,20
-          text @446.89,887.5,14.88,13 t="KT"
-         button #dev-kanban:mv-r:WFT-101 @470.33,884,20,20 lb="Move Vulkan swapchain pacing right" tab
-          image @474.83,888.5,11,11 deco
-      generic @524.33,795,263.33,222
-       generic @535.33,806,241.33,18
-        generic @535.33,811.5,7,7
-        text @548.33,808.5,201.34,13 t="In Progress"
-        generic @755.67,806,20.99,18
-         text @762.67,808.5,6.99,13 t="0"
-       generic @535.33,832,241.33,56
-        text @632.74,853.5,46.52,13 t="No items"
-      generic @799.67,795,263.33,222
-       generic @810.67,806,241.33,18
-        generic @810.67,811.5,7,7
-        text @823.67,808.5,201.63,13 t="Shipped"
-        generic @1031.3,806,20.7,18
-         text @1038.3,808.5,6.7,13 t="2"
-       generic #dev-kanban:card:WFT-100 @810.67,832,241.33,83
-        text @821.67,843,219.33,13 t="WFT-100"
-        text @821.67,862,219.33,16 t="Vector icons 1.5px pass"
-        generic @821.67,884,219.33,20
-         generic @821.67,885,49.12,18
-          text @827.67,887.5,37.12,13 t="Design"
-         generic @876.79,894,112.21,0
-         generic @995,884,20,20
-          text @1000.05,881,9.9,26 t="MH"
-         button #dev-kanban:mv-l:WFT-100 @1021,884,20,20 lb="Move Vector icons 1.5px pass left" tab
-          image @1025.5,888.5,11,11 deco
-       generic #dev-kanban:card:WFT-102 @810.67,923,241.33,83
-        text @821.67,934,219.33,13 t="WFT-102"
-        text @821.67,953,219.33,16 t="Trace waterfall spans"
-        generic @821.67,975,219.33,20
-         generic @821.67,976,36.73,18
-          text @827.67,978.5,24.73,13 t="APM"
-         generic @864.4,985,124.6,0
-         generic @995,975,20,20
-          text @997.81,978.5,14.38,13 t="AL"
-         button #dev-kanban:mv-l:WFT-102 @1021,975,20,20 lb="Move Trace waterfall spans left" tab
-          image @1025.5,979.5,11,11 deco
-     generic #dev-savebar @249,1029,814,0
-   text #dev-note @232,1062,848,16 t="Saved board changes"
+    generic @249,795,814,244
+     region #dev-kanban @249,795,814,232 lb="Kanban board"
+      generic @249,795,263.33,232
+       generic @260,806,241.33,20
+        status @260,809,14,14 lb="Backlog"
+         generic @260,809,14,14
+          generic @263,812,8,8
+        text @280,809.5,191.97,13 t="Backlog"
+        generic @477.97,806,23.36,20
+         text @486.97,809.5,5.36,13 t="1"
+       generic #dev-kanban:card:WFT-101 @260,834,241.33,87
+        text @271,845,219.33,13 t="WFT-101"
+        text @271,864,219.33,16 t="Vulkan swapchain pacing"
+        generic @271,886,219.33,24
+         generic @271,888,41.81,20
+          text @280,891.5,23.81,13 t="GPU"
+         generic @318.81,898,115.53,0
+         image @440.33,888,20,20 lb="KT"
+          generic @440.33,888,20,20
+           text @442.89,891.5,14.88,13 t="KT"
+         button #dev-kanban:mv-r:WFT-101 @466.33,886,24,24 lb="Move Vulkan swapchain pacing right" tab
+          image @471.33,891,14,14 deco
+      generic @524.33,795,263.33,232
+       generic @535.33,806,241.33,20
+        status @535.33,809,14,14 lb="In Progress"
+         generic @535.33,809,14,14
+          generic @538.33,812,8,8
+        text @555.33,809.5,190.12,13 t="In Progress"
+        generic @751.45,806,25.21,20
+         text @760.45,809.5,7.21,13 t="0"
+       generic @535.33,834,241.33,56
+        text @632.74,855.5,46.52,13 t="No items"
+      generic @799.67,795,263.33,232
+       generic @810.67,806,241.33,20
+        status @810.67,809,14,14 lb="Shipped"
+         generic @810.67,809,14,14
+          generic @813.67,812,8,8
+        text @830.67,809.5,190.47,13 t="Shipped"
+        generic @1027.14,806,24.86,20
+         text @1036.14,809.5,6.86,13 t="2"
+       generic #dev-kanban:card:WFT-100 @810.67,834,241.33,87
+        text @821.67,845,219.33,13 t="WFT-100"
+        text @821.67,864,219.33,16 t="Vector icons 1.5px pass"
+        generic @821.67,886,219.33,24
+         generic @821.67,888,55.12,20
+          text @830.67,891.5,37.12,13 t="Design"
+         generic @882.79,898,102.21,0
+         image @991,888,20,20 lb="MH"
+          generic @991,888,20,20
+           text @991.79,891.5,18.42,13 t="MH"
+         button #dev-kanban:mv-l:WFT-100 @1017,886,24,24 lb="Move Vector icons 1.5px pass left" tab
+          image @1022,891,14,14 deco
+       generic #dev-kanban:card:WFT-102 @810.67,929,241.33,87
+        text @821.67,940,219.33,13 t="WFT-102"
+        text @821.67,959,219.33,16 t="Trace waterfall spans"
+        generic @821.67,981,219.33,24
+         generic @821.67,983,42.73,20
+          text @830.67,986.5,24.73,13 t="APM"
+         generic @870.4,993,114.6,0
+         image @991,983,20,20 lb="AL"
+          generic @991,983,20,20
+           text @993.81,986.5,14.38,13 t="AL"
+         button #dev-kanban:mv-l:WFT-102 @1017,981,24,24 lb="Move Trace waterfall spans left" tab
+          image @1022,986,14,14 deco
+     generic #dev-savebar @249,1039,814,0
+   text #dev-note @232,1072,848,16 t="Saved board changes"
  group #toasts @1084,884,0,0 lb="Notifications"

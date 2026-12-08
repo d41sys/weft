@@ -17,10 +17,11 @@ use crate::divider::Divider;
 use crate::input_shell::InputShell;
 use crate::look::{
     Action, Handler, collapse_exit, held, held_surface, hover, hover_selected, input_font_size,
-    pressable, quick, reveal_slip, selected_fill, slip_spring, solid_danger_fill, tone_color,
+    pressable, quick, reveal_slip, selected_fill, slip_spring,
 };
 use crate::persona::derive_initials;
 use crate::segment_track::{Segment, SegmentTrack};
+use crate::status_indicator::StatusIndicator;
 use crate::tag::{Tag, TagSize};
 
 // ---------------------------------------------------------------------------
@@ -202,7 +203,6 @@ impl<S: 'static> NotificationCenter<S> {
                 if idx > 0 {
                     list = list.child(Divider::horizontal().build(cx));
                 }
-                let tone_col = tone_color(t, it.tone);
                 let mut item_row = row()
                     .key(format!("{}:n:{}", self.key, it.id))
                     .role(Role::ListItem)
@@ -215,17 +215,15 @@ impl<S: 'static> NotificationCenter<S> {
                     .hover_fill(hover(t))
                     .pressed_fill(held(t))
                     .animate(quick(t))
-                    .child(
-                        el().size(7.0, 7.0)
-                            .margin_xy(0.0, 5.0)
-                            .shrink(0.0)
-                            .radius(3.5)
-                            .fill(if it.unread {
-                                tone_col
-                            } else {
-                                Color::TRANSPARENT
-                            }),
-                    )
+                    .child(if it.unread {
+                        StatusIndicator::tone(it.tone)
+                            .label("Unread")
+                            .dot_only()
+                            .build(cx)
+                            .margin_xy(0.0, 1.0)
+                    } else {
+                        el().size(14.0, 14.0).margin_xy(0.0, 1.0).shrink(0.0)
+                    })
                     .child(
                         col()
                             .grow(1.0)
@@ -954,22 +952,11 @@ impl<S: 'static> NavigationRail<S> {
                     );
                 if let Some(cnt) = it.badge.filter(|&n| n > 0) {
                     btn = btn.child(
-                        row()
+                        Tag::dot(format!("{cnt} new"))
+                            .build(cx)
                             .absolute()
-                            .right(2.0)
-                            .top(2.0)
-                            .min_w(14.0)
-                            .h(14.0)
-                            .pad_xy(3.0, 0.0)
-                            .center()
-                            .radius(7.0)
-                            .fill(c.accent)
-                            .child(
-                                text(format!("{cnt}"))
-                                    .font_size(t.text.xs.size)
-                                    .weight(t.text.weight.bold)
-                                    .color(c.on_accent),
-                            ),
+                            .right(5.0)
+                            .top(5.0),
                     );
                 }
                 if let Some(cb) = &self.on_select {
@@ -1040,22 +1027,12 @@ impl<S: 'static> NavigationRail<S> {
                 );
             if let Some(n) = it.badge {
                 pill = pill.child(
-                    row()
+                    Tag::new(n.to_string())
+                        .tone(Tone::Danger)
+                        .build(cx)
                         .absolute()
-                        .top(-2.0)
-                        .right(2.0)
-                        .h(14.0)
-                        .min_w(14.0)
-                        .pad_xy(3.5, 0.0)
-                        .center()
-                        .radius(7.0)
-                        .fill(solid_danger_fill(t))
-                        .child(
-                            text(n.to_string())
-                                .font_size(t.text.xs.size)
-                                .weight(t.text.weight.bold)
-                                .color(Color::WHITE),
-                        ),
+                        .top(-6.0)
+                        .right(-2.0),
                 );
             }
             let mut btn = col()

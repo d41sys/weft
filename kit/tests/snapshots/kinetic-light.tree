@@ -157,31 +157,33 @@ generic @0,0,1100,900
   generic @232,20,848,66
    heading @232,20,848,30 t="Kinetic & Agents"
    text @232,54,848,32 t="Kinetic, motion-first & agent visualization UI: DynamicIsland, AnimatedBeam, AgentFleet, CostWaterfall, GuardrailFunnel, BorderBeamCard, MorphingTabs, and InteractiveGrid."
-  generic @232,102,848,778 sc=0,0,0,525.5
+  generic @232,102,848,778 sc=0,0,0,539.5
    generic @232,102,848,258
-    generic @232,102,369.78,189
-     generic @232,102,369.78,189
+    generic @232,102,369.78,192
+     generic @232,102,369.78,192
       generic @249,119,335.78,46
        heading @249,119,335.78,18 t="DynamicIsland (Morphing Spring Pill)"
        text @249,139,335.78,26 t="Morphing 3-state spring pill transitioning between Compact, Activity, and Expanded modes."
-      region #kin-island @249,177,335.78,97 lb="Dynamic Island"
-       generic #kin-island:pill @261.89,177,310,61
+      region #kin-island @249,177,335.78,100 lb="Dynamic Island"
+       generic #kin-island:pill @261.89,177,310,64
         generic @276.89,190,280,20
-         generic @276.89,196,8,8
-         text @292.89,192,207.6,16 t="Metal Build · weft-kit"
+         status @276.89,193,14,14 lb="Success"
+          generic @276.89,193,14,14
+           generic @279.89,196,8,8
+         text @298.89,192,201.6,16 t="Metal Build · weft-kit"
          text @508.49,193.5,20.4,13 t="82%"
          button #kin-island:collapse @536.89,190,20,20 lb="Collapse island" tab
           image @541.39,194.5,11,11 deco
-        generic @276.89,220,280,5
-         generic @276.89,220,229.6,5
-         generic @506.49,220,50.4,5
-       generic @311.26,250,211.27,24
-        tab #kin-island:st:Compact @311.26,250,68.5,24 lb="Compact" tab
-         text @321.26,255.5,48.5,13 t="Compact"
-        tab #kin-island:st:Activity @383.75,250,61.71,24 lb="Activity" tab
-         text @393.75,255.5,41.71,13 t="Activity"
-        tab #kin-island:st:Expanded @449.46,250,73.06,24 lb="Expanded" tab
-         text @459.46,255.5,53.06,13 t="Expanded"
+        progressbar #kin-island:progress @276.89,220,280,8 lb="Metal Build · weft-kit"
+         generic #kin-island:progress:fill @276.89,220,229.6,8
+         generic @506.49,220,50.4,8
+       tablist #kin-island:states @300.26,253,233.27,24 lb="Island state"
+        tab #kin-island:st:Compact @304.26,257,74.5,16 lb="Compact" tab
+         text @317.26,258.5,48.5,13 t="Compact"
+        tab #kin-island:st:Activity @380.75,257,67.71,16 lb="Activity" tab
+         text @393.75,258.5,41.71,13 t="Activity"
+        tab #kin-island:st:Expanded @450.46,257,79.06,16 lb="Expanded" tab
+         text @463.46,258.5,53.06,13 t="Expanded"
     generic @617.78,102,462.22,258
      generic @617.78,102,462.22,258
       generic @634.78,119,428.22,46
@@ -209,241 +211,241 @@ generic @0,0,1100,900
         generic @822.89,234,52,52
          image @840.89,244.5,16,16 deco
          text @832.87,262.5,32.03,13 t="WEFT"
-   generic @232,376,848,276
+   generic @232,376,848,282
     generic @249,393,814,33
      heading @249,393,814,18 t="AgentFleet (Multi-Agent Monitor)"
      text @249,413,814,13 t="Live parallel agent status rows with semantic pills, progress tracks, and token counts."
-    region #kin-fleet @249,438,814,197 lb="Agent fleet"
+    region #kin-fleet @249,438,814,203 lb="Agent fleet"
      generic @250,439,812,30
       image @262,447,14,14 deco
       text @284,447.5,696.8,13 t="Active Agent Fleet"
       text @988.8,447.5,61.2,13 t="1 running"
      generic @250,469,812,1
-     generic @250,470,812,164
-      listitem #kin-fleet:ag:res @254,474,804,50 lb="Codebase Researcher" tab
-       generic @262,481,788,18
-        text @262,483.5,667.69,13 t="Codebase Researcher"
-        generic @937.69,481,40.31,18
-         text @943.69,483.5,28.31,13 t="Done"
-        text @986,483.5,64,13 t="12.4k tok"
-       generic @262,504,788,13
-        text @262,504,706,13 t="Scanning kit/src/kinetic.rs exports"
-        generic @978,508.5,72,4
-         generic @978,508.5,71.99,4
-         generic @1049.99,508.5,0.01,4
-      listitem #kin-fleet:ag:bld @254,527,804,50 lb="Metal UI Builder" tab
-       generic @262,534,788,18
-        text @262,536.5,651.24,13 t="Metal UI Builder"
-        generic @921.24,534,56.76,18
-         text @927.24,536.5,44.76,13 t="Running"
-        text @986,536.5,64,13 t="28.9k tok"
-       generic @262,557,788,13
-        text @262,557,706,13 t="Rendering 26 dark/light visual snapshots"
-        generic @978,561.5,72,4
-         generic @978,561.5,53.28,4
-         generic @1031.28,561.5,18.72,4
-      listitem #kin-fleet:ag:ver @254,580,804,50 lb="WCAG Contrast Auditor" tab
-       generic @262,587,788,18
-        text @262,589.5,654.89,13 t="WCAG Contrast Auditor"
-        generic @924.89,587,53.11,18
-         text @930.89,589.5,41.11,13 t="Waiting"
-        text @986,589.5,64,13 t="4.1k tok"
-       generic @262,610,788,13
-        text @262,610,706,13 t="Queued for post-build verification"
-        generic @978,614.5,72,4
-         generic @978,614.5,18,4
-         generic @996,614.5,54,4
-   generic @232,668,848,243
-    generic @232,668,435.81,208
-     generic @232,668,435.81,208
-      generic @249,685,401.81,33
-       heading @249,685,401.81,18 t="CostWaterfall (Execution Breakdown)"
-       text @249,705,401.81,13 t="Cumulative LLM token & USD cost waterfall."
-      image #kin-cost @249,730,401.81,129 lb="Cost waterfall"
-       generic @262,743,375.81,13
-        text @262,743,287.41,13 t="Run Cost Breakdown"
-        text @549.41,743,88.4,13 t="Total $0.0240"
-       generic @262,766,375.81,80
-        generic @262,766,375.81,14
-         text @262,766.5,74,13 t="Prompt"
-         generic @344,766,189.81,14
-          generic @344,766,0.02,14
-          generic @344.02,766,33.21,14
-          generic @377.23,766,156.58,14
-         text @541.81,766.5,56,13 t="$0.0042"
-         text @605.81,766.5,32,13 t="18%"
-        generic @262,788,375.81,14
-         text @262,788.5,74,13 t="Reasoning"
-         generic @344,788,189.81,14
-          generic @344,788,33.22,14
-          generic @377.22,788,93.32,14
-          generic @470.54,788,63.27,14
-         text @541.81,788.5,56,13 t="$0.0118"
-         text @605.81,788.5,32,13 t="49%"
-        generic @262,810,375.81,14
-         text @262,810.5,74,13 t="Tool I/O"
-         generic @344,810,189.81,14
-          generic @344,810,126.54,14
-          generic @470.54,810,42.71,14
-          generic @513.25,810,20.56,14
-         text @541.81,810.5,56,13 t="$0.0054"
-         text @605.81,810.5,32,13 t="23%"
-        generic @262,832,375.81,14
-         text @262,832.5,74,13 t="Output"
-         generic @344,832,189.81,14
-          generic @344,832,169.23,14
-          generic @513.23,832,20.56,14
-          generic @533.79,832,0.02,14
-         text @541.81,832.5,56,13 t="$0.0026"
-         text @605.81,832.5,32,13 t="11%"
-    generic @683.81,668,396.19,243
-     generic @683.81,668,396.19,243
-      generic @700.81,685,362.19,33
-       heading @700.81,685,362.19,18 t="GuardrailFunnel (Policy Gates)"
-       text @700.81,705,362.19,13 t="Sequential AI safety & policy evaluation gates."
-      region #kin-guard @700.81,730,362.19,164 lb="Guardrail pipeline"
-       generic @713.81,743,336.19,138
-        generic @713.81,743,336.19,42
-         text @724.81,757.5,13.6,13 t="01"
-         image @746.41,757.5,13,13 deco
-         text @767.41,757.5,131.59,13 t="PII Redaction"
-         text @907,751,54,26 t="412 pass"
-         generic @969,755,70,18
-          text @973.4,757.5,61.2,13 t="0 blocked"
-        generic @713.81,791,336.19,42
-         text @724.81,805.5,13.6,13 t="02"
-         image @746.41,805.5,13,13 deco
-         text @767.41,805.5,131.59,13 t="Schema Validator"
-         text @907,799,54,26 t="410 pass"
-         generic @969,803,70,18
-          text @973.4,805.5,61.2,13 t="2 blocked"
-        generic @713.81,839,336.19,42
-         text @724.81,853.5,13.6,13 t="03"
-         image @746.41,853.5,13,13 deco
-         text @767.41,853.5,131.59,13 t="Tool Sandbox"
-         text @907,847,54,26 t="409 pass"
-         generic @969,851,70,18
-          text @973.4,853.5,61.2,13 t="1 blocked"
-   generic @232,927,848,197.5
-    generic @249,944,814,33
-     heading @249,944,814,18 t="BorderBeamCard (Spotlight Card)"
-     text @249,964,814,13 t="Luminous gradient-rim spotlight cards with spring press response and KPI figures."
-    generic @249,989,814,118.5
-     generic @249,989,264.67,118.5
-      button #kin-bb-1 @249,989,264.67,118.5 lb="120 Hz Instancing" tab
-       generic @250,990,262.67,2.5
-        generic @250,990,39.4,2.5
-        generic @289.4,990,183.87,2.5
-        generic @473.27,990,39.4,2.5
-       generic @250,992.5,262.67,114
-        generic @264,1006.5,234.67,28
-         generic @264,1006.5,28,28
-          image @271,1013.5,14,14 deco
-         text @300,1014,134.41,13 t="METAL GPU"
-         text @442.41,1012.5,56.25,16 t="2.39 ms"
-        text @264,1042.5,234.67,16 t="120 Hz Instancing"
-        text @264,1066.5,234.67,26 t="Sub-3ms frame pacing across 100k virtualized rows."
-     generic @523.67,989,264.67,118.5
-      button #kin-bb-2 @523.67,989,264.67,118.5 lb="Memory Safe UI" tab
-       generic @524.67,990,262.67,2.5
-        generic @524.67,990,39.4,2.5
-        generic @564.07,990,183.87,2.5
-        generic @747.93,990,39.4,2.5
-       generic @524.67,992.5,262.67,114
-        generic @538.67,1006.5,234.67,28
-         generic @538.67,1006.5,28,28
-          image @545.67,1013.5,14,14 deco
-         text @574.67,1014,126.38,13 t="ZERO UNSAFE"
-         text @709.04,1012.5,64.29,16 t="0 blocks"
-        text @538.67,1042.5,234.67,16 t="Memory Safe UI"
-        text @538.67,1066.5,234.67,26 t="Every single core & kit crate forbids unsafe code."
-     generic @798.33,989,264.67,118.5
-      button #kin-bb-3 @798.33,989,264.67,118.5 lb="Spring Physics" tab
-       generic @799.33,990,262.67,2.5
-        generic @799.33,990,39.4,2.5
-        generic @838.73,990,183.87,2.5
-        generic @1022.6,990,39.4,2.5
-       generic @799.33,992.5,262.67,114
-        generic @813.33,1006.5,234.67,28
-         generic @813.33,1006.5,28,28
-          image @820.33,1013.5,14,14 deco
-         text @849.33,1014,134.41,13 t="MOTION"
-         text @991.75,1012.5,56.25,16 t="<150 ms"
-        text @813.33,1042.5,234.67,16 t="Spring Physics"
-        text @813.33,1066.5,234.67,26 t="Interruptible springs respecting reduced motion."
-   generic @232,1140.5,848,201
-    generic @232,1140.5,416,194
-     generic @232,1140.5,416,194
-      generic @249,1157.5,382,33
-       heading @249,1157.5,382,18 t="MorphingTabs (Spring Tab Strip)"
-       text @249,1177.5,382,13 t="Spring-sliding pill tabs with instant panel switch."
-      generic @249,1202.5,382,115
-       tablist #kin-tabs @249,1202.5,277.59,36 lb="Spring-animated tabs"
-        tab #kin-tabs:0 @253,1206.5,94.56,28 lb="Springs" tab
-         image @266,1213.5,14,14 deco
-         text @286,1212.5,48.56,16 t="Springs"
-        tab #kin-tabs:1 @349.56,1206.5,96.95,28 lb="Shaders"
-         image @362.56,1213.5,14,14 deco
-         text @382.56,1212.5,50.95,16 t="Shaders"
-        tab #kin-tabs:2 @448.51,1206.5,74.08,28 lb="A11y"
-         image @461.51,1213.5,14,14 deco
-         text @481.51,1212.5,28.08,16 t="A11y"
-       tabpanel #kin-tabs:panel @249,1248.5,382,69 lb="Springs"
-        generic #kin-tabs:panel:Springs @249,1248.5,382,69
-         generic @249,1248.5,382,69
-          text @262,1261.5,356,13 t="Critically damped springs"
-          text @262,1278.5,356,26 t="Zero overshoot on drawers and popovers with interruptible velocity retargeting."
-    generic @664,1140.5,416,201
-     generic @664,1140.5,416,201
-      generic @681,1157.5,382,33
-       heading @681,1157.5,382,18 t="InteractiveGrid (Tile Matrix)"
-       text @681,1177.5,382,13 t="Hover or click any cell to radiate a Manhattan-distance accent ripple."
-      region #kin-grid @681,1202.5,382,122 lb="Interactive grid matrix"
-       generic @692,1213.5,360,100
-        generic @692,1213.5,360,22
-         generic #kin-grid:g:0 @692,1213.5,32.4,22
-         generic #kin-grid:g:1 @728.4,1213.5,32.4,22
-         generic #kin-grid:g:2 @764.8,1213.5,32.4,22
-         generic #kin-grid:g:3 @801.2,1213.5,32.4,22
-         generic #kin-grid:g:4 @837.6,1213.5,32.4,22
-         generic #kin-grid:g:5 @874,1213.5,32.4,22
-         generic #kin-grid:g:6 @910.4,1213.5,32.4,22
-         generic #kin-grid:g:7 @946.8,1213.5,32.4,22
-         generic #kin-grid:g:8 @983.2,1213.5,32.4,22
-         generic #kin-grid:g:9 @1019.6,1213.5,32.4,22
-        generic @692,1239.5,360,22
-         generic #kin-grid:g:10 @692,1239.5,32.4,22
-         generic #kin-grid:g:11 @728.4,1239.5,32.4,22
-         generic #kin-grid:g:12 @764.8,1239.5,32.4,22
-         generic #kin-grid:g:13 @801.2,1239.5,32.4,22
-         generic #kin-grid:g:14 @837.6,1239.5,32.4,22
-         generic #kin-grid:g:15 @874,1239.5,32.4,22
-         generic #kin-grid:g:16 @910.4,1239.5,32.4,22
-         generic #kin-grid:g:17 @946.8,1239.5,32.4,22
-         generic #kin-grid:g:18 @983.2,1239.5,32.4,22
-         generic #kin-grid:g:19 @1019.6,1239.5,32.4,22
-        generic @692,1265.5,360,22
-         generic #kin-grid:g:20 @692,1265.5,32.4,22
-         generic #kin-grid:g:21 @728.4,1265.5,32.4,22
-         generic #kin-grid:g:22 @764.8,1265.5,32.4,22
-         generic #kin-grid:g:23 @801.2,1265.5,32.4,22
-         generic #kin-grid:g:24 @837.6,1265.5,32.4,22
-         generic #kin-grid:g:25 @874,1265.5,32.4,22
-         generic #kin-grid:g:26 @910.4,1265.5,32.4,22
-         generic #kin-grid:g:27 @946.8,1265.5,32.4,22
-         generic #kin-grid:g:28 @983.2,1265.5,32.4,22
-         generic #kin-grid:g:29 @1019.6,1265.5,32.4,22
-        generic @692,1291.5,360,22
-         generic #kin-grid:g:30 @692,1291.5,32.4,22
-         generic #kin-grid:g:31 @728.4,1291.5,32.4,22
-         generic #kin-grid:g:32 @764.8,1291.5,32.4,22
-         generic #kin-grid:g:33 @801.2,1291.5,32.4,22
-         generic #kin-grid:g:34 @837.6,1291.5,32.4,22
-         generic #kin-grid:g:35 @874,1291.5,32.4,22
-         generic #kin-grid:g:36 @910.4,1291.5,32.4,22
-         generic #kin-grid:g:37 @946.8,1291.5,32.4,22
-         generic #kin-grid:g:38 @983.2,1291.5,32.4,22
-         generic #kin-grid:g:39 @1019.6,1291.5,32.4,22
-   text #kin-note @232,1357.5,848,16 t="Interact with Dynamic Island, Agent Fleet, Spotlight Cards, or Interactive Grid"
-   generic @232,1389.5,848,16
+     generic @250,470,812,170
+      listitem #kin-fleet:ag:res @254,474,804,52 lb="Codebase Researcher" tab
+       generic @262,481,788,20
+        text @262,484.5,662.05,13 t="Codebase Researcher"
+        generic @932.05,481,45.95,20
+         text @941.05,484.5,27.95,13 t="Done"
+        text @986,484.5,64,13 t="12.4k tok"
+       generic @262,506,788,13
+        text @262,506,706,13 t="Scanning kit/src/kinetic.rs exports"
+        progressbar #kin-fleet:ag:res:progress @978,508.5,72,8 lb="Done progress"
+         generic #kin-fleet:ag:res:progress:fill @978,508.5,72,8
+         generic @1050,508.5,0,8
+      listitem #kin-fleet:ag:bld @254,529,804,52 lb="Metal UI Builder" tab
+       generic @262,536,788,20
+        text @262,539.5,646.09,13 t="Metal UI Builder"
+        generic @916.09,536,61.91,20
+         text @925.09,539.5,43.91,13 t="Running"
+        text @986,539.5,64,13 t="28.9k tok"
+       generic @262,561,788,13
+        text @262,561,706,13 t="Rendering 26 dark/light visual snapshots"
+        progressbar #kin-fleet:ag:bld:progress @978,563.5,72,8 lb="Running progress"
+         generic #kin-fleet:ag:bld:progress:fill @978,563.5,53.28,8
+         generic @1031.28,563.5,18.72,8
+      listitem #kin-fleet:ag:ver @254,584,804,52 lb="WCAG Contrast Auditor" tab
+       generic @262,591,788,20
+        text @262,594.5,649.7,13 t="WCAG Contrast Auditor"
+        generic @919.7,591,58.3,20
+         text @928.7,594.5,40.3,13 t="Waiting"
+        text @986,594.5,64,13 t="4.1k tok"
+       generic @262,616,788,13
+        text @262,616,706,13 t="Queued for post-build verification"
+        progressbar #kin-fleet:ag:ver:progress @978,618.5,72,8 lb="Waiting progress"
+         generic #kin-fleet:ag:ver:progress:fill @978,618.5,18,8
+         generic @996,618.5,54,8
+   generic @232,674,848,243
+    generic @232,674,435.81,208
+     generic @232,674,435.81,208
+      generic @249,691,401.81,33
+       heading @249,691,401.81,18 t="CostWaterfall (Execution Breakdown)"
+       text @249,711,401.81,13 t="Cumulative LLM token & USD cost waterfall."
+      image #kin-cost @249,736,401.81,129 lb="Cost waterfall"
+       generic @262,749,375.81,13
+        text @262,749,287.41,13 t="Run Cost Breakdown"
+        text @549.41,749,88.4,13 t="Total $0.0240"
+       generic @262,772,375.81,80
+        generic @262,772,375.81,14
+         text @262,772.5,74,13 t="Prompt"
+         generic @344,772,189.81,14
+          generic @344,772,0.02,14
+          generic @344.02,772,33.21,14
+          generic @377.23,772,156.58,14
+         text @541.81,772.5,56,13 t="$0.0042"
+         text @605.81,772.5,32,13 t="18%"
+        generic @262,794,375.81,14
+         text @262,794.5,74,13 t="Reasoning"
+         generic @344,794,189.81,14
+          generic @344,794,33.22,14
+          generic @377.22,794,93.32,14
+          generic @470.54,794,63.27,14
+         text @541.81,794.5,56,13 t="$0.0118"
+         text @605.81,794.5,32,13 t="49%"
+        generic @262,816,375.81,14
+         text @262,816.5,74,13 t="Tool I/O"
+         generic @344,816,189.81,14
+          generic @344,816,126.54,14
+          generic @470.54,816,42.71,14
+          generic @513.25,816,20.56,14
+         text @541.81,816.5,56,13 t="$0.0054"
+         text @605.81,816.5,32,13 t="23%"
+        generic @262,838,375.81,14
+         text @262,838.5,74,13 t="Output"
+         generic @344,838,189.81,14
+          generic @344,838,169.23,14
+          generic @513.23,838,20.56,14
+          generic @533.79,838,0.02,14
+         text @541.81,838.5,56,13 t="$0.0026"
+         text @605.81,838.5,32,13 t="11%"
+    generic @683.81,674,396.19,243
+     generic @683.81,674,396.19,243
+      generic @700.81,691,362.19,33
+       heading @700.81,691,362.19,18 t="GuardrailFunnel (Policy Gates)"
+       text @700.81,711,362.19,13 t="Sequential AI safety & policy evaluation gates."
+      region #kin-guard @700.81,736,362.19,164 lb="Guardrail pipeline"
+       generic @713.81,749,336.19,138
+        generic @713.81,749,336.19,42
+         text @724.81,763.5,13.6,13 t="01"
+         image @746.41,763.5,13,13 deco
+         text @767.41,763.5,130.9,13 t="PII Redaction"
+         text @906.31,757,54,26 t="412 pass"
+         generic @968.31,760,70.69,20
+          text @977.31,763.5,52.69,13 t="0 blocked"
+        generic @713.81,797,336.19,42
+         text @724.81,811.5,13.6,13 t="02"
+         image @746.41,811.5,13,13 deco
+         text @767.41,811.5,131.25,13 t="Schema Validator"
+         text @906.66,805,54,26 t="410 pass"
+         generic @968.66,808,70.34,20
+          text @977.66,811.5,52.34,13 t="2 blocked"
+        generic @713.81,845,336.19,42
+         text @724.81,859.5,13.6,13 t="03"
+         image @746.41,859.5,13,13 deco
+         text @767.41,859.5,131.59,13 t="Tool Sandbox"
+         text @907,853,54,26 t="409 pass"
+         generic @969,856,70,20
+          text @978.58,859.5,50.84,13 t="1 blocked"
+   generic @232,933,848,201.5
+    generic @249,950,814,33
+     heading @249,950,814,18 t="BorderBeamCard (Spotlight Card)"
+     text @249,970,814,13 t="Luminous gradient-rim spotlight cards with spring press response and KPI figures."
+    generic @249,995,814,122.5
+     generic @249,995,264.67,122.5
+      button #kin-bb-1 @249,995,264.67,122.5 lb="120 Hz Instancing" tab
+       generic @250,996,262.67,2.5
+        generic @250,996,39.4,2.5
+        generic @289.4,996,183.87,2.5
+        generic @473.27,996,39.4,2.5
+       generic @250,998.5,262.67,118
+        generic @266,1014.5,230.67,28
+         generic @266,1014.5,28,28
+          image @273,1021.5,14,14 deco
+         text @302,1022,130.41,13 t="METAL GPU"
+         text @440.41,1020.5,56.25,16 t="2.39 ms"
+        text @266,1050.5,230.67,16 t="120 Hz Instancing"
+        text @266,1074.5,230.67,26 t="Sub-3ms frame pacing across 100k virtualized rows."
+     generic @523.67,995,264.67,122.5
+      button #kin-bb-2 @523.67,995,264.67,122.5 lb="Memory Safe UI" tab
+       generic @524.67,996,262.67,2.5
+        generic @524.67,996,39.4,2.5
+        generic @564.07,996,183.87,2.5
+        generic @747.93,996,39.4,2.5
+       generic @524.67,998.5,262.67,118
+        generic @540.67,1014.5,230.67,28
+         generic @540.67,1014.5,28,28
+          image @547.67,1021.5,14,14 deco
+         text @576.67,1022,122.38,13 t="ZERO UNSAFE"
+         text @707.04,1020.5,64.29,16 t="0 blocks"
+        text @540.67,1050.5,230.67,16 t="Memory Safe UI"
+        text @540.67,1074.5,230.67,26 t="Every single core & kit crate forbids unsafe code."
+     generic @798.33,995,264.67,122.5
+      button #kin-bb-3 @798.33,995,264.67,122.5 lb="Spring Physics" tab
+       generic @799.33,996,262.67,2.5
+        generic @799.33,996,39.4,2.5
+        generic @838.73,996,183.87,2.5
+        generic @1022.6,996,39.4,2.5
+       generic @799.33,998.5,262.67,118
+        generic @815.33,1014.5,230.67,28
+         generic @815.33,1014.5,28,28
+          image @822.33,1021.5,14,14 deco
+         text @851.33,1022,130.41,13 t="MOTION"
+         text @989.75,1020.5,56.25,16 t="<150 ms"
+        text @815.33,1050.5,230.67,16 t="Spring Physics"
+        text @815.33,1074.5,230.67,26 t="Interruptible springs respecting reduced motion."
+   generic @232,1150.5,848,205
+    generic @232,1150.5,416,194
+     generic @232,1150.5,416,194
+      generic @249,1167.5,382,33
+       heading @249,1167.5,382,18 t="MorphingTabs (Spring Tab Strip)"
+       text @249,1187.5,382,13 t="Spring-sliding pill tabs with instant panel switch."
+      generic @249,1212.5,382,115
+       tablist #kin-tabs @249,1212.5,277.59,36 lb="Spring-animated tabs"
+        tab #kin-tabs:0 @253,1216.5,94.56,28 lb="Springs" tab
+         image @266,1223.5,14,14 deco
+         text @286,1222.5,48.56,16 t="Springs"
+        tab #kin-tabs:1 @349.56,1216.5,96.95,28 lb="Shaders"
+         image @362.56,1223.5,14,14 deco
+         text @382.56,1222.5,50.95,16 t="Shaders"
+        tab #kin-tabs:2 @448.51,1216.5,74.08,28 lb="A11y"
+         image @461.51,1223.5,14,14 deco
+         text @481.51,1222.5,28.08,16 t="A11y"
+       tabpanel #kin-tabs:panel @249,1258.5,382,69 lb="Springs"
+        generic #kin-tabs:panel:Springs @249,1258.5,382,69
+         generic @249,1258.5,382,69
+          text @262,1271.5,356,13 t="Critically damped springs"
+          text @262,1288.5,356,26 t="Zero overshoot on drawers and popovers with interruptible velocity retargeting."
+    generic @664,1150.5,416,205
+     generic @664,1150.5,416,205
+      generic @681,1167.5,382,33
+       heading @681,1167.5,382,18 t="InteractiveGrid (Tile Matrix)"
+       text @681,1187.5,382,13 t="Hover or click any cell to radiate a Manhattan-distance accent ripple."
+      region #kin-grid @681,1212.5,382,126 lb="Interactive grid matrix"
+       generic @694,1225.5,356,100
+        generic @694,1225.5,356,22
+         generic #kin-grid:g:0 @694,1225.5,32,22
+         generic #kin-grid:g:1 @730,1225.5,32,22
+         generic #kin-grid:g:2 @766,1225.5,32,22
+         generic #kin-grid:g:3 @802,1225.5,32,22
+         generic #kin-grid:g:4 @838,1225.5,32,22
+         generic #kin-grid:g:5 @874,1225.5,32,22
+         generic #kin-grid:g:6 @910,1225.5,32,22
+         generic #kin-grid:g:7 @946,1225.5,32,22
+         generic #kin-grid:g:8 @982,1225.5,32,22
+         generic #kin-grid:g:9 @1018,1225.5,32,22
+        generic @694,1251.5,356,22
+         generic #kin-grid:g:10 @694,1251.5,32,22
+         generic #kin-grid:g:11 @730,1251.5,32,22
+         generic #kin-grid:g:12 @766,1251.5,32,22
+         generic #kin-grid:g:13 @802,1251.5,32,22
+         generic #kin-grid:g:14 @838,1251.5,32,22
+         generic #kin-grid:g:15 @874,1251.5,32,22
+         generic #kin-grid:g:16 @910,1251.5,32,22
+         generic #kin-grid:g:17 @946,1251.5,32,22
+         generic #kin-grid:g:18 @982,1251.5,32,22
+         generic #kin-grid:g:19 @1018,1251.5,32,22
+        generic @694,1277.5,356,22
+         generic #kin-grid:g:20 @694,1277.5,32,22
+         generic #kin-grid:g:21 @730,1277.5,32,22
+         generic #kin-grid:g:22 @766,1277.5,32,22
+         generic #kin-grid:g:23 @802,1277.5,32,22
+         generic #kin-grid:g:24 @838,1277.5,32,22
+         generic #kin-grid:g:25 @874,1277.5,32,22
+         generic #kin-grid:g:26 @910,1277.5,32,22
+         generic #kin-grid:g:27 @946,1277.5,32,22
+         generic #kin-grid:g:28 @982,1277.5,32,22
+         generic #kin-grid:g:29 @1018,1277.5,32,22
+        generic @694,1303.5,356,22
+         generic #kin-grid:g:30 @694,1303.5,32,22
+         generic #kin-grid:g:31 @730,1303.5,32,22
+         generic #kin-grid:g:32 @766,1303.5,32,22
+         generic #kin-grid:g:33 @802,1303.5,32,22
+         generic #kin-grid:g:34 @838,1303.5,32,22
+         generic #kin-grid:g:35 @874,1303.5,32,22
+         generic #kin-grid:g:36 @910,1303.5,32,22
+         generic #kin-grid:g:37 @946,1303.5,32,22
+         generic #kin-grid:g:38 @982,1303.5,32,22
+         generic #kin-grid:g:39 @1018,1303.5,32,22
+   text #kin-note @232,1371.5,848,16 t="Interact with Dynamic Island, Agent Fleet, Spotlight Cards, or Interactive Grid"
+   generic @232,1403.5,848,16
  group #toasts @1084,884,0,0 lb="Notifications"

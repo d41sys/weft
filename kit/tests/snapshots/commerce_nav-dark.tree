@@ -181,15 +181,17 @@ generic @0,0,1100,900
         text @277,288,180,26 t="Strict clippy, rustdoc, and zero-dependency token ergonomics."
        generic @484,229,566,104
         button #cn-nav-link-docs @484,229,566,49 lb="API Reference" tab
-         image @495,246.5,14,14 deco
-         generic @519,238,520,31
-          text @519,238,520,16 t="API Reference"
-          text @519,256,520,13 t="Builder signatures and spring animations"
+         generic @485,230,564,47
+          image @495,246.5,14,14 deco
+          generic @519,238,520,31
+           text @519,238,520,16 t="API Reference"
+           text @519,256,520,13 t="Builder signatures and spring animations"
         button #cn-nav-link-cli @484,284,566,49 lb="Gallery CLI" tab
-         image @495,301.5,14,14 deco
-         generic @519,293,520,31
-          text @519,293,520,16 t="Gallery CLI"
-          text @519,311,520,13 t="Run interactive scripts and export PNG baselines"
+         generic @485,285,564,47
+          image @495,301.5,14,14 deco
+          generic @519,293,520,31
+           text @519,293,520,16 t="Gallery CLI"
+           text @519,311,520,13 t="Run interactive scripts and export PNG baselines"
    generic @232,387,848,342
     generic @232,387,416,342
      generic @232,387,416,342
@@ -210,15 +212,18 @@ generic @0,0,1100,900
          text @249,506,382,18 t="Which toolkit modules will you enable?"
          text @249,527,382,13 t="Pick any combination for your workspace template (Select any)"
         generic @249,550,382,120
-         button #cn-quiz-opt-0 @249,550,382,36 lb="AI Ops & Eval" tab
-          image @262,561,14,14 deco
-          text @286,560,83.83,16 t="AI Ops & Eval"
-         button #cn-quiz-opt-1 @249,592,382,36 lb="Data Visualization" tab
-          image @262,603,14,14 deco
-          text @286,602,108.21,16 t="Data Visualization"
-         button #cn-quiz-opt-2 @249,634,382,36 lb="Billing & Navigation" tab
-          image @262,645,14,14 deco
-          text @286,644,122.57,16 t="Billing & Navigation"
+         button #cn-quiz-opt-0 @249,550,382,36 lb="AI Ops & Eval" ck tab
+          generic @250,551,380,34
+           image @262,561,14,14 deco
+           text @286,560,83.83,16 t="AI Ops & Eval"
+         button #cn-quiz-opt-1 @249,592,382,36 lb="Data Visualization" ck=false tab
+          generic @250,593,380,34
+           image @262,603,14,14 deco
+           text @286,602,108.21,16 t="Data Visualization"
+         button #cn-quiz-opt-2 @249,634,382,36 lb="Billing & Navigation" ck tab
+          generic @250,635,380,34
+           image @262,645,14,14 deco
+           text @286,644,122.57,16 t="Billing & Navigation"
         generic @249,680,382,32
          button #cn-quiz-back @249,680,54.51,32 lb="Back" tab
           text @261,688,30.51,16 t="Back"
@@ -241,28 +246,31 @@ generic @0,0,1100,900
          text @1006.69,450.5,48.31,13 t="Add card"
        radiogroup #cn-pay-group @681,481,382,175 lb="Payment methods"
         radio #cn-pay-card-pm-visa @681,481,382,53 lb="Visa ending in 4242" ck=false tab
-         image @694,500,15,15 deco
-         generic @719,497.5,40.89,20
-          text @728,501,22.89,13 t="Visa"
-         generic @769.89,492,280.11,31
-          text @769.89,492,280.11,16 t="•••• •••• •••• 4242"
-          text @769.89,510,280.11,13 t="Platform Infra  Expires 08/28"
+         generic @682,482,380,51
+          image @694,500,15,15 deco
+          generic @719,497.5,40.89,20
+           text @728,501,22.89,13 t="Visa"
+          generic @769.89,492,280.11,31
+           text @769.89,492,280.11,16 t="•••• •••• •••• 4242"
+           text @769.89,510,280.11,13 t="Platform Infra  Expires 08/28"
         radio #cn-pay-card-pm-mc @681,542,382,53 lb="Mastercard ending in 8819" ck tab
-         image @694,561,15,15 deco
-         generic @719,558.5,78.94,20
-          text @728,562,60.94,13 t="Mastercard"
-         generic @807.94,553,175.17,31
-          text @807.94,553,175.17,16 t="•••• •••• •••• 8819"
-          text @807.94,571,175.17,13 t="Design Ops  Expires 11/27"
-         generic @993.11,558.5,56.89,20
-          text @1002.11,562,38.89,13 t="Default"
+         generic @682,543,380,51
+          image @694,561,15,15 deco
+          generic @719,558.5,78.94,20
+           text @728,562,60.94,13 t="Mastercard"
+          generic @807.94,553,175.17,31
+           text @807.94,553,175.17,16 t="•••• •••• •••• 8819"
+           text @807.94,571,175.17,13 t="Design Ops  Expires 11/27"
+          generic @993.11,558.5,56.89,20
+           text @1002.11,562,38.89,13 t="Default"
         radio #cn-pay-card-pm-amex @681,603,382,53 lb="Amex ending in 1004" ck=false tab
-         image @694,622,15,15 deco
-         generic @719,619.5,47.9,20
-          text @728,623,29.9,13 t="Amex"
-         generic @776.9,614,273.1,31
-          text @776.9,614,273.1,16 t="•••• •••• •••• 1004"
-          text @776.9,632,273.1,13 t="Research Lab  Expires 04/29"
+         generic @682,604,380,51
+          image @694,622,15,15 deco
+          generic @719,619.5,47.9,20
+           text @728,623,29.9,13 t="Amex"
+          generic @776.9,614,273.1,31
+           text @776.9,614,273.1,16 t="•••• •••• •••• 1004"
+           text @776.9,632,273.1,13 t="Research Lab  Expires 04/29"
    generic @232,753,848,275
     generic @232,753,848,33
      heading @232,753,848,18 t="FeatureMatrix"
@@ -335,29 +343,31 @@ generic @0,0,1100,900
        text @470.97,1141.5,59.26,13 t="Operations"
      generic @249,1170,814,106
       button #cn-roster-member-m-1 @249,1170,814,50 lb="Hana Sato" tab
-       image @260,1179,32,32 lb="Hana Sato, Online"
-        generic @260,1179,32,32
-         text @267.32,1187.5,17.37,15 t="HS"
-        generic @282,1201,12,12
-         generic @284,1203,8,8
-       generic @302,1179.5,600.18,31
-        text @302,1179.5,600.18,16 t="Hana Sato"
-        text @302,1197.5,600.18,13 t="Principal Graphics Engineer"
-       generic @912.18,1185,81.82,20
-        text @921.18,1188.5,63.82,13 t="Engineering"
-       text @1004,1188.5,48,13 t="UTC+9"
+       generic @250,1171,812,48
+        image @260,1179,32,32 lb="Hana Sato, Online"
+         generic @260,1179,32,32
+          text @267.32,1187.5,17.37,15 t="HS"
+         generic @282,1201,12,12
+          generic @284,1203,8,8
+        generic @302,1179.5,600.18,31
+         text @302,1179.5,600.18,16 t="Hana Sato"
+         text @302,1197.5,600.18,13 t="Principal Graphics Engineer"
+        generic @912.18,1185,81.82,20
+         text @921.18,1188.5,63.82,13 t="Engineering"
+        text @1004,1188.5,48,13 t="UTC+9"
       button #cn-roster-member-m-4 @249,1226,814,50 lb="Tariq Mansour" tab
-       image @260,1235,32,32 lb="Tariq Mansour, Online"
-        generic @260,1235,32,32
-         text @266.61,1243.5,18.78,15 t="TM"
-        generic @282,1257,12,12
-         generic @284,1259,8,8
-       generic @302,1235.5,600.18,31
-        text @302,1235.5,600.18,16 t="Tariq Mansour"
-        text @302,1253.5,600.18,13 t="Core Layout Architect"
-       generic @912.18,1241,81.82,20
-        text @921.18,1244.5,63.82,13 t="Engineering"
-       text @1004,1244.5,48,13 t="UTC+0"
+       generic @250,1227,812,48
+        image @260,1235,32,32 lb="Tariq Mansour, Online"
+         generic @260,1235,32,32
+          text @266.61,1243.5,18.78,15 t="TM"
+         generic @282,1257,12,12
+          generic @284,1259,8,8
+        generic @302,1235.5,600.18,31
+         text @302,1235.5,600.18,16 t="Tariq Mansour"
+         text @302,1253.5,600.18,13 t="Core Layout Architect"
+        generic @912.18,1241,81.82,20
+         text @921.18,1244.5,63.82,13 t="Engineering"
+        text @1004,1244.5,48,13 t="UTC+0"
    generic @232,1317,848,199
     generic @232,1317,848,33
      heading @232,1317,848,18 t="MarqueeStrip"

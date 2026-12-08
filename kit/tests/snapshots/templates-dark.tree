@@ -393,8 +393,7 @@ generic @0,0,1100,900
         generic @244,1307,2.5,20
         tab #tpl-ai:rail:r:chat @248,1300,34,34 lb="Chats" tab
          image @256.5,1308.5,17,17 deco
-         generic @266,1302,14,14
-          text @269.43,1302.5,7.14,13 t="2"
+         image @269,1305,8,8 lb="2 new"
        generic @244,1338,42,34
         generic @244,1345,2.5,20
         tab #tpl-ai:rail:r:files @248,1338,34,34 lb="Files" tab

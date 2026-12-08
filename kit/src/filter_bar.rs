@@ -2,13 +2,13 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, icon, row, text, wrap_row};
+use weft::{Act, Align, Builtin, Cx, El, Key, Role, icon, row, text, wrap_row};
 
+use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::choice::Tone;
 use crate::divider::Divider;
-use crate::look::{
-    Action, Handler, held, held_surface, hover, hover_surface, pressable, quick, selected_fill,
-    snappy,
-};
+use crate::look::{Action, Handler, held_surface, hover_surface, pressable, quick};
+use crate::tag::Tag;
 
 /// One interactive filter facet pill inside a [`FilterBar`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -143,23 +143,10 @@ impl<S: 'static> FilterBar<S> {
                 } else {
                     format!("{} selected", facet.selected.len())
                 };
-                pill = pill.child(
-                    row()
-                        .h(20.0)
-                        .pad_xy(7.0, 0.0)
-                        .center()
-                        .radius(t.radii.small)
-                        .fill(selected_fill(t))
-                        .child(
-                            text(summary)
-                                .font_size(t.text.xs.size)
-                                .weight(t.text.weight.medium)
-                                .color(c.text_strong),
-                        ),
-                );
+                pill = pill.child(Tag::new(summary).tone(Tone::Accent).build(cx));
             }
 
-            if let Some(ref on_toggle) = self.on_toggle {
+            if let Some(on_toggle) = &self.on_toggle {
                 let f = Rc::clone(on_toggle);
                 pill = pill.on_press_with(move |s, a| f(s, a, id.clone()));
             }
@@ -167,33 +154,14 @@ impl<S: 'static> FilterBar<S> {
         }
 
         if any_active && let Some(on_reset) = self.on_reset {
-            let reset = pressable(
-                t,
-                row()
-                    .key(format!("{}:reset", self.key))
-                    .role(Role::Button)
-                    .label("Reset filters")
-                    .h(30.0)
-                    .shrink(0.0)
-                    .align(Align::Center)
-                    .gap(5.0)
-                    .pad_xy(9.0, 0.0)
-                    .radius(t.radii.medium)
-                    .fill(Color::TRANSPARENT)
-                    .hover_fill(hover(t))
-                    .pressed_fill(held(t))
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .animate(snappy(t))
-                    .child(
-                        text("Reset")
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_muted),
-                    )
-                    .child(icon(Builtin::Close).size(12.0).color(c.text_muted).el())
-                    .on_press_with(move |s, a| on_reset(s, a)),
-                false,
-            );
+            let reset = Button::new(format!("{}:reset", self.key), "Reset")
+                .variant(ButtonVariant::Ghost)
+                .size(ButtonSize::Compact)
+                .tone(Tone::Neutral)
+                .icon(Builtin::Close)
+                .on_press(move |s, a| on_reset(s, a))
+                .build(cx)
+                .label("Reset filters");
             bar = bar.child(reset);
         }
 

@@ -3,12 +3,12 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text};
+use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row};
 
+use crate::choice::Tone;
 use crate::divider::Divider;
-use crate::look::{
-    Action, held_surface, hover_surface, pressable, quick, slip_spring, solid_danger_fill,
-};
+use crate::look::{Action, held_surface, hover_surface, pressable, quick, slip_spring};
+use crate::tag::Tag;
 
 /// One icon tile or separator inside a [`Dock`].
 pub struct DockItem<S> {
@@ -100,7 +100,7 @@ impl<S: 'static> Dock<S> {
             .shrink(0.0)
             .align(Align::Center)
             .gap(6.0)
-            .pad(8.0)
+            .pad(t.spacing.s2)
             .fill(c.raised)
             .border(1.0, c.line)
             .radius(t.radii.large + 4.0);
@@ -143,31 +143,13 @@ impl<S: 'static> Dock<S> {
                 );
 
             if let Some(badge) = item.badge {
-                // Nested raised cutout avoids SDF inner-fill bleed around the danger pill.
                 tile = tile.child(
-                    row()
+                    Tag::new(badge)
+                        .tone(Tone::Danger)
+                        .build(cx)
                         .absolute()
-                        .top(-5.5)
-                        .right(-5.5)
-                        .pad(1.5)
-                        .radius(9.5)
-                        .fill(c.raised)
-                        .center()
-                        .child(
-                            row()
-                                .h(16.0)
-                                .min_w(16.0)
-                                .pad_xy(4.0, 0.0)
-                                .center()
-                                .radius(8.0)
-                                .fill(solid_danger_fill(t))
-                                .child(
-                                    text(badge)
-                                        .font_size(t.text.xs.size)
-                                        .weight(t.text.weight.bold)
-                                        .color(Color::WHITE),
-                                ),
-                        ),
+                        .top(-7.0)
+                        .right(-7.0),
                 );
             }
 
@@ -186,7 +168,13 @@ impl<S: 'static> Dock<S> {
                 })
                 .animate(quick(t));
 
-            bar = bar.child(col().align(Align::Center).gap(4.0).child(tile).child(dot));
+            bar = bar.child(
+                col()
+                    .align(Align::Center)
+                    .gap(t.spacing.s1)
+                    .child(tile)
+                    .child(dot),
+            );
         }
 
         bar

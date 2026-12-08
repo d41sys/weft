@@ -79,7 +79,7 @@ impl<S: 'static> Field<S> {
             name = name.child(
                 weft::el()
                     .size(5.0, 5.0)
-                    .radius(2.5)
+                    .radius(t.radii.pill)
                     .fill(c.danger)
                     .a11y_hidden(true),
             );

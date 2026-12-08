@@ -8,11 +8,11 @@ use std::rc::Rc;
 
 use weft::{
     Act, Align, Builtin, Cap, Color, Cx, El, Family, Justify, Key, Path, Point, Rect, Role, col,
-    el, icon, path, rich, row, span, text, text_field, wrap_row,
+    el, icon, path, row, text, text_field, wrap_row,
 };
 
 use crate::avatar::Avatar;
-use crate::button::{ButtonSize, IconButton};
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::input_shell::{InputShell, InputSize};
@@ -121,9 +121,8 @@ impl<S: 'static> FormErrorSummary<S> {
                 format!("{count} errors need attention")
             }
         });
-        let ink = tone_ink(t, Tone::Danger);
 
-        let mut list = col().w_full().gap(4.0);
+        let mut list = col().w_full().gap(t.spacing.s1);
         for item in self.items {
             let fid = item.field_id.clone();
             let on_f = self.on_focus.clone();
@@ -132,52 +131,21 @@ impl<S: 'static> FormErrorSummary<S> {
                 None => item.message.clone(),
             };
 
-            let msg_el = match item.field_label {
-                Some(lbl) => rich([
-                    span(format!("{lbl}: "))
-                        .weight(t.text.weight.semibold)
-                        .color(ink),
-                    span(item.message).weight(t.text.weight.medium).color(ink),
-                ])
-                .grow(1.0)
-                .min_w(0.0)
-                .font_size(t.text.sm.size),
-                None => text(item.message)
-                    .grow(1.0)
-                    .min_w(0.0)
-                    .font_size(t.text.sm.size)
-                    .weight(t.text.weight.medium)
-                    .color(ink),
-            };
-
-            let link_row = row()
-                .key(format!("{k}:err-{}", item.field_id))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(format!("Jump to {display}"))
-                .w_full()
-                .align(Align::Start)
-                .gap(6.0)
-                .pad_xy(8.0, 5.0)
-                .radius(t.radii.small)
-                .fill(Color::TRANSPARENT)
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .child(
-                    el().pad_xy(0.0, 2.0)
-                        .shrink(0.0)
-                        .child(icon(Builtin::ArrowRight).size(12.0).color(c.danger).el()),
-                )
-                .child(msg_el)
-                .on_press_with(move |s, a| {
+            let link = Button::new(format!("{k}:err-{}", item.field_id), display.clone())
+                .variant(ButtonVariant::Ghost)
+                .size(ButtonSize::Compact)
+                .danger(true)
+                .icon(Builtin::ArrowRight)
+                .on_press(move |s: &mut S, a: &mut Act| {
                     a.focus(Key::from(fid.clone()));
-                    if let Some(ref f) = on_f {
+                    if let Some(f) = &on_f {
                         f(s, a, fid.clone());
                     }
-                });
+                })
+                .build(cx)
+                .label(format!("Jump to {display}"));
 
-            list = list.child(pressable(t, link_row, false));
+            list = list.child(link);
         }
 
         card_frame(t, CardStyle::Tone(Tone::Danger), col())
@@ -203,7 +171,7 @@ impl<S: 'static> FormErrorSummary<S> {
                         text(heading)
                             .font_size(t.text.sm.size)
                             .weight(t.text.weight.semibold)
-                            .color(ink),
+                            .color(tone_ink(t, Tone::Danger)),
                     ),
             )
             .child(list)

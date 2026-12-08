@@ -2,9 +2,10 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, icon, row, text, text_field};
+use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, row, text, text_field};
 
 use crate::divider::Divider;
+use crate::input_shell::{InputShell, InputSize};
 use crate::kbd::{Kbd, KbdVariant};
 use crate::look::Handler;
 
@@ -142,17 +143,13 @@ impl<S: 'static> HotkeySheet<S> {
             field = field.on_change(move |s, a, v: &str| cb(s, a, v.to_string()));
         }
 
-        let search_bar = row()
-            .w_full()
-            .h(34.0)
-            .pad_xy(t.spacing.s3, 0.0)
-            .gap(8.0)
-            .align(Align::Center)
-            .fill(c.sunken)
-            .border(1.0, if focused { c.accent } else { c.line })
-            .radius(t.radii.small)
-            .child(icon(Builtin::Search).size(13.0).color(c.text_muted).el())
-            .child(field);
+        let search_bar = InputShell::new()
+            .size(InputSize::Small)
+            .focused(focused)
+            .leading_icon(Builtin::Search)
+            .child(field)
+            .build(cx)
+            .w_full();
 
         let visible = filter_hotkeys(&self.groups, &self.query);
         let mut list_body = col()

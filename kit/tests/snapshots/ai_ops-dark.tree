@@ -340,11 +340,12 @@ generic @0,0,1100,900
      generic @249,972,814,111
       generic @249,972,814,111
        button #ao-tests-row-tc-2 @249,972,814,34 lb="Inspect test shaders::backdrop_blur_contrast" tab
-        image @260,982.5,13,13 deco
-        text @281,981,687,16 t="shaders::backdrop_blur_contrast"
-        generic @976,982.5,56,13
-         text @998,982.5,34,13 t="29 ms"
-        image @1040,983,12,12 deco
+        generic @250,973,812,32
+         image @260,982.5,13,13 deco
+         text @281,981,687,16 t="shaders::backdrop_blur_contrast"
+         generic @976,982.5,56,13
+          text @998,982.5,34,13 t="29 ms"
+         image @1040,983,12,12 deco
        generic #ao-tests-trace-tc-2:wrap @249,1010,814,73
         generic #ao-tests-trace-tc-2:body @249,1010,814,73
          text @262,1021,788,13 t="assertion `left >= right` failed: contrast 3.82 < 4.50"

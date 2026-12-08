@@ -5,17 +5,17 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cursor, Cx, El, Family, Justify, Key, Role, TextAlign, col, el,
-    icon, row, text, text_field, wrap_row,
+    Act, Align, Builtin, Color, Cursor, Cx, El, Family, Justify, Key, Role, col, el, icon, row,
+    text, text_field, wrap_row,
 };
 
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
-use crate::look::{
-    Action, Handler, held, held_surface, hover, hover_selected, hover_surface, input_font_size,
-    pressable, quick, reveal_slip, selected_fill, slip_spring, tone_color, tone_tint,
-};
+use crate::input_shell::{InputShell, InputSize};
+use crate::look::{Action, Handler, input_font_size, quick, reveal_slip, slip_spring};
+use crate::progress::ProgressBar;
 use crate::showcase::{StepItem, StepState, Steps};
 
 // ---------------------------------------------------------------------------
@@ -149,110 +149,48 @@ impl<S: 'static> QueryBuilder<S> {
         let c = &t.colors;
         let preview = format_query(self.combinator, &self.rules);
 
-        let mut comb_btn = row()
-            .key(format!("{}:comb", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label("Toggle combinator")
-            .h(24.0)
-            .pad_xy(8.0, 0.0)
-            .center()
-            .radius(t.radii.small)
-            .fill(tone_tint(t, Tone::Accent))
-            .hover_fill(hover_surface(t, tone_tint(t, Tone::Accent)))
-            .border(1.0, c.accent.with_alpha(0.45))
-            .animate(quick(t))
-            .child(
-                text(self.combinator.as_str())
-                    .family(Family::Mono)
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.semibold)
-                    .color(c.accent),
-            );
+        let mut comb_btn = Button::new(format!("{}:comb", self.key), self.combinator.as_str())
+            .variant(ButtonVariant::Outline)
+            .size(ButtonSize::XSmall);
         if let Some(cb) = self.on_toggle_combinator {
-            comb_btn = comb_btn.on_press_with(move |s, a| cb(s, a));
+            comb_btn = comb_btn.on_press(move |s, a| cb(s, a));
         }
 
-        let mut add_btn = row()
-            .key(format!("{}:add", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label("Add rule")
-            .h(24.0)
-            .pad_xy(8.0, 0.0)
-            .gap(4.0)
-            .align(Align::Center)
-            .radius(t.radii.small)
-            .fill(c.sunken)
-            .hover_fill(hover_surface(t, c.sunken))
-            .pressed_fill(held_surface(t, c.sunken))
-            .border(1.0, c.line)
-            .animate(quick(t))
-            .child(icon(Builtin::Plus).size(11.0).color(c.text_muted).el())
-            .child(
-                text("Add rule")
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.medium)
-                    .color(c.text_strong),
-            );
+        let mut add_btn = Button::new(format!("{}:add", self.key), "Add rule")
+            .variant(ButtonVariant::Secondary)
+            .size(ButtonSize::XSmall)
+            .icon(Builtin::Plus);
         if let Some(cb) = self.on_add {
-            add_btn = add_btn.on_press_with(move |s, a| cb(s, a));
+            add_btn = add_btn.on_press(move |s, a| cb(s, a));
         }
 
         let header = row()
             .w_full()
             .align(Align::Center)
-            .gap(8.0)
+            .gap(t.spacing.s2)
             .child(text("Match").font_size(t.text.xs.size).color(c.text_muted))
-            .child(pressable(t, comb_btn, false))
+            .child(comb_btn.build(cx).label("Toggle combinator"))
             .child(el().grow(1.0))
-            .child(pressable(t, add_btn, false));
+            .child(add_btn.build(cx));
 
         let mut list = col().w_full().gap(6.0);
         for (i, rule) in self.rules.iter().enumerate() {
-            let mut op_chip = row()
-                .key(format!("{}:op{i}", self.key))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(format!("Operator {}", rule.op))
-                .h(24.0)
-                .min_w(54.0)
-                .pad_xy(8.0, 0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(c.sunken)
-                .hover_fill(hover_surface(t, c.sunken))
-                .border(1.0, c.line)
-                .animate(quick(t))
-                .child(
-                    text(rule.op.clone())
-                        .family(Family::Mono)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.accent),
-                );
-            if let Some(ref cb) = self.on_cycle_op {
+            let mut op_chip = Button::new(format!("{}:op{i}", self.key), rule.op.clone())
+                .variant(ButtonVariant::Secondary)
+                .size(ButtonSize::XSmall)
+                .tone(Tone::Accent);
+            if let Some(cb) = &self.on_cycle_op {
                 let f = Rc::clone(cb);
-                op_chip = op_chip.on_press_with(move |s, a| f(s, a, i));
+                op_chip = op_chip.on_press(move |s, a| f(s, a, i));
             }
 
-            let mut rm = row()
-                .key(format!("{}:rm{i}", self.key))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label("Remove rule")
-                .size(24.0, 24.0)
-                .shrink(0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(Color::TRANSPARENT)
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .child(icon(Builtin::Close).size(12.0).color(c.text_muted).el());
-            if let Some(ref cb) = self.on_remove {
+            let mut rm =
+                IconButton::new(format!("{}:rm{i}", self.key), "Remove rule", Builtin::Close)
+                    .size(ButtonSize::XSmall)
+                    .tone(Tone::Neutral);
+            if let Some(cb) = &self.on_remove {
                 let f = Rc::clone(cb);
-                rm = rm.on_press_with(move |s, a| f(s, a, i));
+                rm = rm.on_press(move |s, a| f(s, a, i));
             }
 
             // Symmetric 5px inset around 24px controls inside 36px bordered row (inner 34px)
@@ -281,7 +219,12 @@ impl<S: 'static> QueryBuilder<S> {
                         .w(84.0)
                         .shrink(0.0),
                 )
-                .child(pressable(t, op_chip, false))
+                .child(
+                    op_chip
+                        .build(cx)
+                        .label(format!("Operator {}", rule.op))
+                        .min_w(54.0),
+                )
                 .child(
                     text(rule.value.clone())
                         .family(Family::Mono)
@@ -289,13 +232,13 @@ impl<S: 'static> QueryBuilder<S> {
                         .color(c.text_body)
                         .grow(1.0),
                 )
-                .child(pressable(t, rm, false));
+                .child(rm.build(cx));
             list = list.child(rule_row);
         }
 
         let preview_bar = card_frame(t, CardStyle::Sunken, row())
             .w_full()
-            .pad_xy(10.0, 7.0)
+            .pad_xy(t.spacing.s3, t.spacing.s2)
             .child(
                 text(preview)
                     .family(Family::Mono)
@@ -308,7 +251,7 @@ impl<S: 'static> QueryBuilder<S> {
             .role(Role::Group)
             .label("Query builder")
             .w_full()
-            .gap(8.0)
+            .gap(t.spacing.s2)
             .child(header)
             .child(list)
             .child(preview_bar)
@@ -369,7 +312,7 @@ impl<S: 'static> CronBuilder<S> {
                 card_frame(t, CardStyle::Sunken, col())
                     .w(0.0)
                     .grow(1.0)
-                    .pad_xy(6.0, 7.0)
+                    .pad_xy(6.0, t.spacing.s2)
                     .gap(2.0)
                     .align(Align::Center)
                     .child(
@@ -398,40 +341,16 @@ impl<S: 'static> CronBuilder<S> {
         let mut preset_row = wrap_row().w_full().gap(6.0);
         for (i, (name, expr)) in presets.into_iter().enumerate() {
             let active = self.expression.trim() == expr;
-            let mut chip = row()
-                .key(format!("{}:p{i}", self.key))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(name)
-                .h(26.0)
-                .pad_xy(9.0, 0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(if active { c.accent } else { c.sunken })
-                .border(1.0, if active { c.accent } else { c.line })
-                .hover_fill(if active {
-                    c.accent_hover
-                } else {
-                    hover_surface(t, c.sunken)
-                })
-                .pressed_fill(if active {
-                    c.accent_hover
-                } else {
-                    held_surface(t, c.sunken)
-                })
-                .animate(quick(t))
-                .child(
-                    text(name)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(if active { c.on_accent } else { c.text_body }),
-                );
-            if let Some(ref cb) = self.on_change {
+            let mut chip = Button::new(format!("{}:p{i}", self.key), name)
+                .variant(ButtonVariant::Secondary)
+                .size(ButtonSize::Compact)
+                .selected(active);
+            if let Some(cb) = &self.on_change {
                 let f = Rc::clone(cb);
                 let next = expr.to_string();
-                chip = chip.on_press_with(move |s, a| f(s, a, next.clone()));
+                chip = chip.on_press(move |s, a| f(s, a, next.clone()));
             }
-            preset_row = preset_row.child(pressable(t, chip, false));
+            preset_row = preset_row.child(chip.build(cx));
         }
 
         let summary = row()
@@ -543,26 +462,17 @@ impl<S: 'static> Wizard<S> {
             })
             .collect();
         let mut steps_bar = Steps::new(format!("{}:steps", self.key), step_items);
-        if let Some(ref cb) = self.on_step {
+        if let Some(cb) = &self.on_step {
             let f = Rc::clone(cb);
             steps_bar = steps_bar.on_select(move |s, a, idx| f(s, a, idx));
         }
         let head = steps_bar.build(cx);
 
-        let bar = row()
-            .w_full()
-            .h(3.0)
-            .radius(1.5)
-            .clip()
-            .fill(c.sunken)
-            .child(
-                el().w(0.0)
-                    .grow(frac)
-                    .h_full()
-                    .fill(c.accent)
-                    .animate(slip_spring()),
-            )
-            .child(el().w(0.0).grow((1.0 - frac).max(0.0)));
+        let bar = ProgressBar::new(format!("{}:progress", self.key), "Wizard progress")
+            .value(Some(f64::from(frac)))
+            .value_text(format!("Step {} of {total}", cur + 1))
+            .build(cx)
+            .w_full();
 
         let active_body = if cur < self.steps.len() {
             self.steps.swap_remove(cur).body
@@ -572,63 +482,33 @@ impl<S: 'static> Wizard<S> {
         let stage = card_frame(t, CardStyle::Sunken, col())
             .key(format!("{}:stage:{cur}", self.key))
             .w_full()
-            .pad(12.0)
+            .pad(t.spacing.s3)
             .enter(reveal_slip(4.0))
             .child(active_body);
 
         let is_first = cur == 0;
         let is_last = cur + 1 >= total;
-        let mut back_btn = row()
-            .key(format!("{}:back", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label("Back")
-            .h(30.0)
-            .pad_xy(12.0, 0.0)
-            .center()
-            .radius(t.radii.small)
-            .fill(c.raised)
-            .hover_fill(hover_surface(t, c.raised))
-            .pressed_fill(held_surface(t, c.raised))
-            .border(1.0, c.line)
-            .animate(quick(t))
-            .child(
-                text("Back")
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.medium)
-                    .color(c.text_strong),
-            );
-        if !is_first && let Some(ref cb) = self.on_step {
+        let mut back_btn = Button::new(format!("{}:back", self.key), "Back")
+            .variant(ButtonVariant::Secondary)
+            .size(ButtonSize::Compact)
+            .disabled(is_first);
+        if !is_first && let Some(cb) = &self.on_step {
             let f = Rc::clone(cb);
-            back_btn = back_btn.on_press_with(move |s, a| f(s, a, cur - 1));
+            back_btn = back_btn.on_press(move |s, a| f(s, a, cur - 1));
         }
 
-        let mut next_btn = row()
-            .key(format!("{}:next", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label(if is_last { "Finish" } else { "Next" })
-            .h(30.0)
-            .pad_xy(14.0, 0.0)
-            .center()
-            .radius(t.radii.small)
-            .fill(c.accent)
-            .hover_fill(c.accent_hover)
-            .pressed_fill(held_surface(t, c.accent))
-            .animate(quick(t))
-            .child(
-                text(if is_last { "Finish" } else { "Next" })
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.semibold)
-                    .color(c.on_accent),
-            );
+        let mut next_btn = Button::new(
+            format!("{}:next", self.key),
+            if is_last { "Finish" } else { "Next" },
+        )
+        .size(ButtonSize::Compact);
         if is_last {
             if let Some(cb) = self.on_finish {
-                next_btn = next_btn.on_press_with(move |s, a| cb(s, a));
+                next_btn = next_btn.on_press(move |s, a| cb(s, a));
             }
-        } else if let Some(ref cb) = self.on_step {
+        } else if let Some(cb) = &self.on_step {
             let f = Rc::clone(cb);
-            next_btn = next_btn.on_press_with(move |s, a| f(s, a, cur + 1));
+            next_btn = next_btn.on_press(move |s, a| f(s, a, cur + 1));
         }
 
         let footer = row()
@@ -640,9 +520,9 @@ impl<S: 'static> Wizard<S> {
                     .color(c.text_muted)
                     .grow(1.0),
             )
-            .child(pressable(t, back_btn, is_first))
+            .child(back_btn.build(cx))
             .child(el().w(6.0))
-            .child(pressable(t, next_btn, false));
+            .child(next_btn.build(cx));
 
         col()
             .key(self.key)
@@ -801,48 +681,17 @@ impl<S: 'static> CurrencyInput<S> {
             field = field.on_change(move |s, a, v: &str| cb(s, a, v.to_string()));
         }
 
-        // 24px pill inside 36px bordered box (inner 34px) -> 5px symmetric top/bottom/right inset
-        let mut curr_btn = row()
-            .key(format!("{}:curr", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label("Switch currency")
-            .h(24.0)
-            .pad_xy(8.0, 0.0)
-            .center()
-            .radius(t.radii.small)
-            .fill(c.sunken)
-            .hover_fill(hover_surface(t, c.sunken))
-            .pressed_fill(held_surface(t, c.sunken))
-            .border(1.0, c.line)
-            .animate(quick(t))
-            .child(
-                text(self.currency.code())
-                    .family(Family::Mono)
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.semibold)
-                    .color(c.text_strong),
-            );
+        let size = InputSize::Medium;
+        let mut curr_btn = Button::new(format!("{}:curr", self.key), self.currency.code())
+            .variant(ButtonVariant::Secondary)
+            .size(size.action());
         if let Some(cb) = self.on_cycle_currency {
-            curr_btn = curr_btn.on_press_with(move |s, a| cb(s, a));
+            curr_btn = curr_btn.on_press(move |s, a| cb(s, a));
         }
 
-        let shell = row()
-            .w_full()
-            .h(36.0)
-            .pad_edges(weft::Edges {
-                top: 0.0,
-                right: 5.0,
-                bottom: 0.0,
-                left: 10.0,
-            })
-            .gap(6.0)
-            .align(Align::Center)
-            .fill(c.raised)
-            .border(1.0, if focused { c.accent } else { c.line })
-            .hover_border(if focused { c.accent } else { c.line_strong })
-            .radius(t.radii.medium)
-            .animate(quick(t))
+        let shell = InputShell::new()
+            .size(size)
+            .focused(focused)
             .child(
                 text(self.currency.symbol())
                     .family(Family::Mono)
@@ -851,34 +700,23 @@ impl<S: 'static> CurrencyInput<S> {
                     .color(c.text_muted),
             )
             .child(field)
-            .child(pressable(t, curr_btn, false));
+            .trailing(curr_btn.build(cx).label("Switch currency"))
+            .build(cx)
+            .w_full();
 
         let mut presets = row().w_full().align(Align::Center).gap(6.0);
         for amt in [25.0, 100.0, 500.0, 2500.0] {
-            let mut chip = row()
-                .key(format!("{}:q{}", self.key, amt as i32))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(format!("Set {}", amt as i32))
-                .h(22.0)
-                .pad_xy(7.0, 0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(c.sunken)
-                .hover_fill(hover_surface(t, c.sunken))
-                .border(1.0, c.line)
-                .animate(quick(t))
-                .child(
-                    text(format!("{}{}", self.currency.symbol(), amt as i32))
-                        .family(Family::Mono)
-                        .font_size(t.text.xs.size)
-                        .color(c.text_body),
-                );
-            if let Some(ref cb) = self.on_preset {
+            let mut chip = Button::new(
+                format!("{}:q{}", self.key, amt as i32),
+                format!("{}{}", self.currency.symbol(), amt as i32),
+            )
+            .variant(ButtonVariant::Secondary)
+            .size(ButtonSize::XSmall);
+            if let Some(cb) = &self.on_preset {
                 let f = Rc::clone(cb);
-                chip = chip.on_press_with(move |s, a| f(s, a, amt));
+                chip = chip.on_press(move |s, a| f(s, a, amt));
             }
-            presets = presets.child(pressable(t, chip, false));
+            presets = presets.child(chip.build(cx).label(format!("Set {}", amt as i32)));
         }
         presets = presets.child(el().grow(1.0)).child(
             text(format_currency(self.currency, parsed))
@@ -893,7 +731,7 @@ impl<S: 'static> CurrencyInput<S> {
             .role(Role::Group)
             .label(self.label)
             .w_full()
-            .gap(8.0)
+            .gap(t.spacing.s2)
             .child(shell)
             .child(presets)
     }
@@ -962,49 +800,32 @@ impl<S: 'static> RichTextToolbar<S> {
         let f = self.format;
 
         let make_btn = |slug: &'static str, lbl: &str, on: bool, glyph: Option<Builtin>| {
-            let mut b = row()
-                .key(format!("{}:{slug}", self.key))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(lbl)
-                .checked(on)
-                .h(26.0)
-                .min_w(26.0)
-                .pad_xy(7.0, 0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(if on {
-                    selected_fill(t)
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if on { hover_selected(t) } else { hover(t) })
-                .pressed_fill(held(t))
-                .animate(quick(t));
-            if let Some(g) = glyph {
-                b = b.child(
-                    icon(g)
-                        .size(13.0)
-                        .color(if on { c.text_strong } else { c.text_muted })
-                        .el(),
-                );
-            } else {
-                b = b.child(
-                    text(lbl)
-                        .font_size(t.text.xs.size)
-                        .weight(if slug == "bold" || on {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if on { c.text_strong } else { c.text_muted }),
-                );
-            }
-            if let Some(ref cb) = self.on_toggle {
+            let key = format!("{}:{slug}", self.key);
+            let handler = self.on_toggle.as_ref().map(|cb| {
                 let h = Rc::clone(cb);
-                b = b.on_press_with(move |s, a| h(s, a, slug));
+                move |s: &mut S, a: &mut Act| h(s, a, slug)
+            });
+            match glyph {
+                Some(g) => {
+                    let mut b = IconButton::new(key, lbl, g)
+                        .size(ButtonSize::Compact)
+                        .selected(on);
+                    if let Some(h) = handler {
+                        b = b.on_press(h);
+                    }
+                    b.build(cx)
+                }
+                None => {
+                    let mut b = Button::new(key, lbl)
+                        .variant(ButtonVariant::Ghost)
+                        .size(ButtonSize::Compact)
+                        .selected(on);
+                    if let Some(h) = handler {
+                        b = b.on_press(h);
+                    }
+                    b.build(cx)
+                }
             }
-            pressable(t, b, false)
         };
 
         let h_lbl = match f.heading {
@@ -1012,11 +833,11 @@ impl<S: 'static> RichTextToolbar<S> {
             2 => "H2",
             _ => "P",
         };
-        // 26px buttons inside 34px bordered bar (inner 32px) -> exact 3px top/bottom/left/right inset
+        // 28px buttons inside a 34px bordered bar (inner 32px): 2px inset all round.
         let bar = card_frame(t, CardStyle::Sunken, row())
             .w_full()
             .h(34.0)
-            .pad_xy(3.0, 0.0)
+            .pad_xy(2.0, 0.0)
             .gap(2.0)
             .align(Align::Center)
             .child(make_btn("heading", h_lbl, f.heading > 0, None))
@@ -1049,14 +870,11 @@ impl<S: 'static> RichTextToolbar<S> {
         if f.code {
             preview_line = preview_line.family(Family::Mono);
         }
-        let mut preview = row()
+        let mut preview = card_frame(t, CardStyle::Panel, row())
             .w_full()
-            .pad_xy(12.0, 10.0)
+            .pad_xy(t.spacing.s3, 10.0)
             .gap(10.0)
-            .align(Align::Center)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.small);
+            .align(Align::Center);
         if f.quote {
             preview = preview.child(el().w(3.0).h(22.0).radius(1.5).fill(c.accent));
         }
@@ -1067,7 +885,7 @@ impl<S: 'static> RichTextToolbar<S> {
             .role(Role::Toolbar)
             .label("Rich text formatting")
             .w_full()
-            .gap(8.0)
+            .gap(t.spacing.s2)
             .child(bar)
             .child(preview)
     }
@@ -1168,7 +986,7 @@ impl<S: 'static> Equalizer<S> {
                 );
 
             // Clickable discrete vertical snap zones for zero-friction mouse adjustment
-            if let Some(ref cb) = self.on_set_band {
+            if let Some(cb) = &self.on_set_band {
                 let mut zones = col()
                     .absolute()
                     .left(0.0)
@@ -1226,32 +1044,15 @@ impl<S: 'static> Equalizer<S> {
         ];
         let mut p_row = row().w_full().gap(6.0);
         for (i, (name, vals)) in presets.into_iter().enumerate() {
-            let mut chip = row()
-                .key(format!("{}:pre{i}", self.key))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(name)
-                .h(24.0)
-                .pad_xy(8.0, 0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(c.sunken)
-                .hover_fill(hover_surface(t, c.sunken))
-                .pressed_fill(held_surface(t, c.sunken))
-                .border(1.0, c.line)
-                .animate(quick(t))
-                .child(
-                    text(name)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_body),
-                );
-            if let Some(ref cb) = self.on_preset {
+            let mut chip = Button::new(format!("{}:pre{i}", self.key), name)
+                .variant(ButtonVariant::Secondary)
+                .size(ButtonSize::XSmall);
+            if let Some(cb) = &self.on_preset {
                 let f = Rc::clone(cb);
                 let v = vals.to_vec();
-                chip = chip.on_press_with(move |s, a| f(s, a, v.clone()));
+                chip = chip.on_press(move |s, a| f(s, a, v.clone()));
             }
-            p_row = p_row.child(pressable(t, chip, false));
+            p_row = p_row.child(chip.build(cx));
         }
 
         col()
@@ -1332,92 +1133,52 @@ impl<S: 'static> PinPad<S> {
             );
         }
 
-        let key_btn = |id: &str, child: El<S>, lbl: &str| {
-            row()
-                .key(format!("{}:{id}", self.key))
-                .role(Role::Button)
-                .label(lbl)
-                .w(0.0)
-                .grow(1.0)
-                .h(34.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(c.sunken)
-                .hover_fill(hover_surface(t, c.sunken))
-                .pressed_fill(held_surface(t, c.sunken))
-                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
-                .border(1.0, c.line)
-                .animate(quick(t))
-                .child(child)
+        // A key of the pad: as wide as its share of the row, named for tools.
+        let key_btn = |id: &str, words: &str, lbl: &str, f: Option<Action<S>>| {
+            let mut b = Button::new(format!("{}:{id}", self.key), words)
+                .variant(ButtonVariant::Secondary)
+                .size(ButtonSize::Small);
+            if let Some(f) = f {
+                b = b.on_press(move |s, a| f(s, a));
+            }
+            b.build(cx).label(lbl).w(0.0).grow(1.0)
+        };
+        let digit = |ch: char| -> Option<Action<S>> {
+            self.on_digit.as_ref().map(|cb| {
+                let f = Rc::clone(cb);
+                Rc::new(move |s: &mut S, a: &mut Act| f(s, a, ch)) as Action<S>
+            })
         };
 
         let mut grid = col().w_full().gap(6.0);
         for row_digits in [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9']] {
             let mut r = row().w_full().gap(6.0);
             for ch in row_digits {
-                let mut b = key_btn(
+                r = r.child(key_btn(
                     &ch.to_string(),
-                    text(ch.to_string())
-                        .family(Family::Mono)
-                        .font_size(t.text.sm.size)
-                        .weight(t.text.weight.semibold)
-                        .color(c.text_strong),
+                    &ch.to_string(),
                     &format!("Digit {ch}"),
-                );
-                if let Some(ref cb) = self.on_digit {
-                    let f = Rc::clone(cb);
-                    b = b.on_press_with(move |s, a| f(s, a, ch));
-                }
-                r = r.child(pressable(t, b, false));
+                    digit(ch),
+                ));
             }
             grid = grid.child(r);
         }
 
-        let mut clear_b = key_btn(
-            "clear",
-            text("C")
-                .font_size(t.text.xs.size)
-                .weight(t.text.weight.semibold)
-                .color(c.text_muted),
-            "Clear PIN",
-        );
-        if let Some(cb) = self.on_clear {
-            clear_b = clear_b.on_press_with(move |s, a| cb(s, a));
-        }
-
-        let mut zero_b = key_btn(
-            "0",
-            text("0")
-                .family(Family::Mono)
-                .font_size(t.text.sm.size)
-                .weight(t.text.weight.semibold)
-                .color(c.text_strong),
-            "Digit 0",
-        );
-        if let Some(ref cb) = self.on_digit {
-            let f = Rc::clone(cb);
-            zero_b = zero_b.on_press_with(move |s, a| f(s, a, '0'));
-        }
-
-        let mut bs_b = key_btn(
-            "bs",
-            icon(Builtin::ArrowLeft).size(13.0).color(c.text_muted).el(),
-            "Backspace",
-        );
+        let mut bs_b = IconButton::new(format!("{}:bs", self.key), "Backspace", Builtin::ArrowLeft)
+            .variant(ButtonVariant::Secondary)
+            .size(ButtonSize::Small);
         if let Some(cb) = self.on_backspace {
-            bs_b = bs_b.on_press_with(move |s, a| cb(s, a));
+            bs_b = bs_b.on_press(move |s, a| cb(s, a));
         }
 
         grid = grid.child(
             row()
                 .w_full()
                 .gap(6.0)
-                .child(pressable(t, clear_b, false))
-                .child(pressable(t, zero_b, false))
-                .child(pressable(t, bs_b, false)),
+                .child(key_btn("clear", "C", "Clear PIN", self.on_clear.clone()))
+                .child(key_btn("0", "0", "Digit 0", digit('0')))
+                .child(bs_b.build(cx).w(0.0).grow(1.0)),
         );
-
-        let _ = (TextAlign::End, tone_color(t, Tone::Accent));
 
         col()
             .key(self.key)
@@ -1425,7 +1186,7 @@ impl<S: 'static> PinPad<S> {
             .label("PIN keypad")
             .w_full()
             .max_w(220.0)
-            .gap(8.0)
+            .gap(t.spacing.s2)
             .child(dots)
             .child(grid)
     }

@@ -7,16 +7,14 @@ use std::f32::consts::TAU;
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Cap, Color, Cx, El, Family, Justify, Key, KeyEvent, Path, Point, Rect, Role, col,
-    el, path, row, text, wrap_row,
+    Act, Align, Cap, Cx, El, Family, Justify, Key, KeyEvent, Path, Point, Rect, Role, col, el,
+    path, row, text, wrap_row,
 };
 
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::look::{
-    Handler, PRESS_SCALE, PRESS_SCALE_COMPACT, held, hover, hover_selected, pressable, quick,
-    selected_fill, tone_color, tone_ink,
-};
+use crate::look::{Handler, PRESS_SCALE_COMPACT, pressable, quick, tone_color};
+use crate::tag::Tag;
 
 const MAP_COLS: usize = 72;
 const MAP_ROWS: usize = 27;
@@ -525,56 +523,19 @@ impl<S: 'static> GeoMap<S> {
         let mut chips = wrap_row().w_full().gap(6.0);
         for pin in &self.pins {
             let is_sel = self.selected.as_deref() == Some(pin.id.as_str());
-            let pin_col = tone_color(t, pin.tone);
-            let mut chip = row()
+            let mut chip = Tag::new(pin.label.clone())
                 .key(format!("{k}:chip-{}", pin.id))
-                .role(Role::Button)
-                .label(format!("Select {}", pin.label))
-                .selected(is_sel)
-                .pressed_scale(PRESS_SCALE)
-                .h(24.0)
-                .pad_xy(8.0, 0.0)
-                .gap(5.0)
-                .align(Align::Center)
-                .radius(t.radii.pill)
-                .fill(if is_sel {
-                    selected_fill(t)
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
-                .pressed_fill(held(t))
-                .border(1.0, if is_sel { c.accent } else { c.line })
-                .child(el().size(6.0, 6.0).radius(3.0).fill(pin_col).shrink(0.0))
-                .child(
-                    text(pin.label.clone())
-                        .font_size(t.text.xs.size)
-                        .weight(if is_sel {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if is_sel { c.text_strong } else { c.text_body })
-                        .wrap(false),
-                );
-            if let Some(ref metric) = pin.metric {
-                chip = chip.child(
-                    text(metric.clone())
-                        .family(Family::Mono)
-                        .font_size((t.text.xs.size - 0.5).max(10.0))
-                        .color(tone_ink(t, pin.tone))
-                        .wrap(false),
-                );
+                .tone(pin.tone)
+                .selected(is_sel);
+            if let Some(metric) = &pin.metric {
+                chip = chip.detail(metric.clone());
             }
-            if !reduced {
-                chip = chip.animate(quick(t));
-            }
-            if let Some(ref f) = self.on_select {
+            if let Some(f) = &self.on_select {
                 let cb = Rc::clone(f);
                 let pid = pin.id.clone();
-                chip = chip.on_press_with(move |s, a| cb(s, a, pid.clone()));
+                chip = chip.on_press(move |s, a| cb(s, a, pid.clone()));
             }
-            chips = chips.child(pressable(t, chip, false));
+            chips = chips.child(chip.build(cx).label(format!("Select {}", pin.label)));
         }
 
         let summary = self

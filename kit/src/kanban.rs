@@ -4,11 +4,15 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, el, icon, row, text};
+use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, el, row, text};
 
+use crate::avatar::Avatar;
+use crate::button::{ButtonSize, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::look::{Handler, held, hover, pressable, quick, scaled, tone_color, tone_tint};
+use crate::look::{Handler, quick, scaled};
+use crate::status_indicator::StatusIndicator;
+use crate::tag::Tag;
 
 /// One task card inside a [`KanbanColumn`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -151,12 +155,16 @@ impl<S: 'static> KanbanBoard<S> {
             .gap(t.spacing.s3);
 
         for (ci, col_spec) in self.columns.into_iter().enumerate() {
-            let dot_col = tone_color(t, col_spec.tone);
             let header = row()
                 .w_full()
                 .align(Align::Center)
                 .gap(6.0)
-                .child(el().size(7.0, 7.0).radius(3.5).fill(dot_col).shrink(0.0))
+                .child(
+                    StatusIndicator::tone(col_spec.tone)
+                        .label(col_spec.title.clone())
+                        .dot_only()
+                        .build(cx),
+                )
                 .child(
                     text(col_spec.title)
                         .font_size(t.text.xs.size)
@@ -164,27 +172,14 @@ impl<S: 'static> KanbanBoard<S> {
                         .color(c.text_strong)
                         .grow(1.0),
                 )
-                .child(
-                    row()
-                        .min_h(18.0)
-                        .pad_xy(6.0, 0.0)
-                        .radius(t.radii.pill)
-                        .fill(c.raised)
-                        .border(1.0, c.line)
-                        .center()
-                        .child(
-                            text(col_spec.cards.len().to_string())
-                                .font_size(t.text.xs.size)
-                                .color(c.text_muted),
-                        ),
-                );
+                .child(Tag::new(col_spec.cards.len().to_string()).build(cx));
 
             let mut lane = card_frame(t, CardStyle::Sunken, col())
                 .w(0.0)
                 .grow(1.0)
                 .min_w(160.0)
                 .pad(t.spacing.s2 + 2.0)
-                .gap(8.0)
+                .gap(t.spacing.s2)
                 .child(header);
 
             if col_spec.cards.is_empty() {
@@ -206,109 +201,62 @@ impl<S: 'static> KanbanBoard<S> {
             for card in col_spec.cards {
                 let mut foot = row().w_full().align(Align::Center).gap(6.0);
                 if let Some(tag) = &card.tag {
-                    let t_col = if card.tone == Tone::Neutral {
-                        c.text_muted
-                    } else {
-                        tone_color(t, card.tone)
-                    };
-                    foot = foot.child(
-                        row()
-                            .min_h(18.0)
-                            .pad_xy(6.0, 0.0)
-                            .radius(4.0)
-                            .fill(tone_tint(t, card.tone))
-                            .center()
-                            .child(
-                                text(tag.clone())
-                                    .font_size(t.text.xs.size)
-                                    .weight(t.text.weight.medium)
-                                    .color(t_col),
-                            ),
-                    );
+                    foot = foot.child(Tag::new(tag.clone()).tone(card.tone).build(cx));
                 }
                 foot = foot.child(el().grow(1.0));
                 if let Some(who) = &card.assignee {
-                    let badge = scaled(t, 20.0);
                     foot = foot.child(
-                        el().size(badge, badge)
-                            .radius(badge * 0.5)
-                            .fill(c.sunken)
-                            .border(1.0, c.line)
-                            .center()
-                            .child(
-                                text(who.clone())
-                                    .font_size(t.text.xs.size)
-                                    .weight(t.text.weight.semibold)
-                                    .color(c.text_body),
-                            ),
+                        Avatar::new(who.clone(), who.clone())
+                            .size(scaled(t, 20.0))
+                            .build(cx),
                     );
                 }
                 if let Some(cb) = &self.on_move {
                     if ci > 0 {
                         let cb_l = Rc::clone(cb);
                         let id_l = card.id.clone();
-                        let prev = row()
-                            .key(format!("{key_str}:mv-l:{}", card.id))
-                            .role(Role::Button)
-                            .pressed_scale(crate::look::PRESS_SCALE)
-                            .label(format!("Move {} left", card.title))
-                            .size(20.0, 20.0)
-                            .radius(4.0)
-                            .hover_fill(hover(t))
-                            .pressed_fill(held(t))
-                            .animate(quick(t))
-                            .center()
-                            .child(
-                                icon(Builtin::ChevronLeft)
-                                    .size(11.0)
-                                    .color(c.text_muted)
-                                    .el(),
-                            )
-                            .on_press_with(move |s, a| {
-                                cb_l(
-                                    s,
-                                    a,
-                                    KanbanMove {
-                                        card_id: id_l.clone(),
-                                        from_col: ci,
-                                        to_col: ci - 1,
-                                    },
-                                );
-                            });
-                        foot = foot.child(pressable(t, prev, false));
+                        let prev = IconButton::new(
+                            format!("{key_str}:mv-l:{}", card.id),
+                            format!("Move {} left", card.title),
+                            Builtin::ChevronLeft,
+                        )
+                        .size(ButtonSize::XSmall)
+                        .tone(Tone::Neutral)
+                        .on_press(move |s, a| {
+                            cb_l(
+                                s,
+                                a,
+                                KanbanMove {
+                                    card_id: id_l.clone(),
+                                    from_col: ci,
+                                    to_col: ci - 1,
+                                },
+                            );
+                        });
+                        foot = foot.child(prev.build(cx));
                     }
                     if ci + 1 < col_count {
                         let cb_r = Rc::clone(cb);
                         let id_r = card.id.clone();
-                        let next = row()
-                            .key(format!("{key_str}:mv-r:{}", card.id))
-                            .role(Role::Button)
-                            .pressed_scale(crate::look::PRESS_SCALE)
-                            .label(format!("Move {} right", card.title))
-                            .size(20.0, 20.0)
-                            .radius(4.0)
-                            .hover_fill(hover(t))
-                            .pressed_fill(held(t))
-                            .animate(quick(t))
-                            .center()
-                            .child(
-                                icon(Builtin::ChevronRight)
-                                    .size(11.0)
-                                    .color(c.text_muted)
-                                    .el(),
-                            )
-                            .on_press_with(move |s, a| {
-                                cb_r(
-                                    s,
-                                    a,
-                                    KanbanMove {
-                                        card_id: id_r.clone(),
-                                        from_col: ci,
-                                        to_col: ci + 1,
-                                    },
-                                );
-                            });
-                        foot = foot.child(pressable(t, next, false));
+                        let next = IconButton::new(
+                            format!("{key_str}:mv-r:{}", card.id),
+                            format!("Move {} right", card.title),
+                            Builtin::ChevronRight,
+                        )
+                        .size(ButtonSize::XSmall)
+                        .tone(Tone::Neutral)
+                        .on_press(move |s, a| {
+                            cb_r(
+                                s,
+                                a,
+                                KanbanMove {
+                                    card_id: id_r.clone(),
+                                    from_col: ci,
+                                    to_col: ci + 1,
+                                },
+                            );
+                        });
+                        foot = foot.child(next.build(cx));
                     }
                 }
 

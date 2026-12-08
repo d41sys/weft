@@ -2,11 +2,14 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon, row, text};
+use weft::{Act, Align, Builtin, Cx, El, Family, Key, Role, col, el, icon, row, text};
 
+use crate::button::{ButtonSize, IconButton};
 use crate::card::{CardStyle, card_frame};
+use crate::choice::Tone;
 use crate::file_kind::FileKind;
-use crate::look::{Action, Handler, gentle, held, hover, hover_surface, pressable, quick, snappy};
+use crate::look::{Action, Handler, hover_surface, pressable, quick};
+use crate::progress::ProgressBar;
 
 /// One queued or uploading file displayed inside a [`FileDropzone`].
 #[derive(Clone, Debug, PartialEq)]
@@ -128,8 +131,8 @@ impl<S: 'static> FileDropzone<S> {
             .label(self.title.clone())
             .w_full()
             .align(Align::Center)
-            .gap(8.0)
-            .pad_xy(16.0, 20.0)
+            .gap(t.spacing.s2)
+            .pad_xy(t.spacing.s4, 20.0)
             .radius(t.radii.medium)
             .fill(zone_fill)
             .hover_fill(if self.disabled {
@@ -142,7 +145,7 @@ impl<S: 'static> FileDropzone<S> {
             .animate(quick(t))
             .child(
                 el().size(36.0, 36.0)
-                    .radius(18.0)
+                    .radius(t.radii.pill)
                     .center()
                     .fill(c.raised)
                     .border(1.0, c.line)
@@ -188,7 +191,11 @@ impl<S: 'static> FileDropzone<S> {
         }
         let zone = pressable(t, zone, self.disabled);
 
-        let mut root = col().key(self.key.clone()).w_full().gap(8.0).child(zone);
+        let mut root = col()
+            .key(self.key.clone())
+            .w_full()
+            .gap(t.spacing.s2)
+            .child(zone);
         if !self.files.is_empty() {
             let mut list = col().w_full().gap(6.0);
             for (i, file) in self.files.into_iter().enumerate() {
@@ -197,7 +204,7 @@ impl<S: 'static> FileDropzone<S> {
                 let mut header = row()
                     .w_full()
                     .align(Align::Center)
-                    .gap(8.0)
+                    .gap(t.spacing.s2)
                     .child(icon(kind.icon(false)).size(15.0).color(c.text_strong).el())
                     .child(
                         text(file.name.clone())
@@ -227,50 +234,37 @@ impl<S: 'static> FileDropzone<S> {
                     && let Some(ref on_remove) = self.on_remove
                 {
                     let f = Rc::clone(on_remove);
-                    header = header.child(pressable(
-                        t,
-                        el().key(format!("{}:rm:{i}", self.key))
-                            .role(Role::Button)
-                            .label(format!("Remove {}", file.name))
-                            .size(20.0, 20.0)
-                            .shrink(0.0)
-                            .center()
-                            .radius(10.0)
-                            .fill(Color::TRANSPARENT)
-                            .hover_fill(hover(t))
-                            .pressed_fill(held(t))
-                            .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
-                            .animate(snappy(t))
-                            .child(icon(Builtin::Close).size(11.0).color(c.text_muted).el())
-                            .on_press_with(move |s, a| f(s, a, i)),
-                        false,
-                    ));
+                    header = header.child(
+                        IconButton::new(
+                            format!("{}:rm:{i}", self.key),
+                            format!("Remove {}", file.name),
+                            Builtin::Close,
+                        )
+                        .size(ButtonSize::XSmall)
+                        .tone(Tone::Neutral)
+                        .on_press(move |s, a| f(s, a, i))
+                        .build(cx),
+                    );
                 }
 
                 let mut card = card_frame(t, CardStyle::Panel, col())
                     .w_full()
                     .gap(6.0)
-                    .pad_xy(10.0, 8.0)
+                    .pad_xy(t.spacing.s3, t.spacing.s2)
                     .child(header);
 
                 if let Some(p) = file.progress
                     && p < 0.999
                 {
-                    let mut track = row().w_full().h(4.0).radius(2.0).fill(c.sunken).clip();
-                    if p > 0.0 {
-                        track = track.child(
-                            el().w(0.0)
-                                .grow(p)
-                                .h_full()
-                                .radius(2.0)
-                                .fill(c.accent)
-                                .animate(gentle(t)),
-                        );
-                    }
-                    if p < 1.0 {
-                        track = track.child(el().w(0.0).grow(1.0 - p).h_full());
-                    }
-                    card = card.child(track);
+                    card = card.child(
+                        ProgressBar::new(
+                            format!("{}:progress:{i}", self.key),
+                            format!("Uploading {}", file.name),
+                        )
+                        .value(Some(f64::from(p)))
+                        .build(cx)
+                        .w_full(),
+                    );
                 }
                 list = list.child(card);
             }

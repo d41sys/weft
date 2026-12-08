@@ -197,12 +197,12 @@ generic @0,0,1100,900
        text @681,210,316.97,13 t="Stop 2 · 50%"
        text @997.97,210,39.03,13 t="3 stops"
       generic @681,229,356,24
-       button #cre-grad:pre:0 @681,229,52.36,24 lb="Ocean" tab
-        text @690,234.5,34.36,13 t="Ocean"
-       button #cre-grad:pre:1 @739.36,229,55.27,24 lb="Sunset" tab
-        text @748.36,234.5,37.27,13 t="Sunset"
-       button #cre-grad:pre:2 @800.62,229,40.43,24 lb="Noir" tab
-        text @809.62,234.5,22.43,13 t="Noir"
+       button #cre-grad:pre:0 @681,229,50.36,24 lb="Ocean" tab
+        text @689,234.5,34.36,13 t="Ocean"
+       button #cre-grad:pre:1 @737.36,229,53.27,24 lb="Sunset" tab
+        text @745.36,234.5,37.27,13 t="Sunset"
+       button #cre-grad:pre:2 @796.62,229,38.43,24 lb="Noir" tab
+        text @804.62,234.5,22.43,13 t="Noir"
    generic @232,418,848,278
     generic @232,418,416,278
      generic @249,435,382,46

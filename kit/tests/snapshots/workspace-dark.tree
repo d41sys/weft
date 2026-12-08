@@ -157,7 +157,7 @@ generic @0,0,1100,900
   generic @232,20,848,66
    heading @232,20,848,30 t="Workspace & viz"
    text @232,54,848,32 t="Desktop Menubar, StatusBar, searchable MultiSelect, FilterBar, FileDropzone, DescriptionList, GPU DonutChart, contribution Heatmap, PasswordStrength, and Spoiler."
-  generic @232,102,848,778 sc=0,0,0,194
+  generic @232,102,848,778 sc=0,0,0,206
    generic @232,102,848,138
     generic @249,119,814,18
      heading @249,119,635.36,18 t="Menubar & StatusBar"
@@ -207,27 +207,27 @@ generic @0,0,1100,900
            image @453.17,332,10,10 deco
         image @606,330,14,14 deco
       toolbar #ws-filters @249,368,382,66 lb="Filters"
-       button #ws-filters:f:status @249,368,172.97,30 lb="Status" tab
+       button #ws-filters:f:status @249,368,176.97,30 lb="Status" tab
         image @260,376.5,13,13 deco
         text @280,376.5,34.69,13 t="Status"
         generic @321.69,369,1,28
-        generic @329.69,373,87.29,20
-         text @336.69,376.5,73.29,13 t="Open, Review"
-       button #ws-filters:f:priority @427.97,368,129.2,30 lb="Priority" tab
-        image @438.97,376.5,13,13 deco
-        text @458.97,376.5,39.23,13 t="Priority"
-        generic @505.21,369,1,28
-        generic @513.21,373,38.96,20
-         text @520.21,376.5,24.96,13 t="High"
-       button #ws-filters:f:owner @249,404,131.71,30 lb="Owner" tab
+        generic @329.69,373,91.29,20
+         text @338.69,376.5,73.29,13 t="Open, Review"
+       button #ws-filters:f:priority @431.97,368,133.2,30 lb="Priority" tab
+        image @442.97,376.5,13,13 deco
+        text @462.97,376.5,39.23,13 t="Priority"
+        generic @509.21,369,1,28
+        generic @517.21,373,42.96,20
+         text @526.21,376.5,24.96,13 t="High"
+       button #ws-filters:f:owner @249,404,135.71,30 lb="Owner" tab
         image @260,412.5,13,13 deco
         text @280,412.5,35.09,13 t="Owner"
         generic @322.09,405,1,28
-        generic @330.09,409,45.62,20
-         text @337.09,412.5,31.62,13 t="d41sy"
-       button #ws-filters:reset @386.71,404,65.44,30 lb="Reset filters" tab
-        text @395.71,412.5,30.44,13 t="Reset"
-        image @431.15,413,12,12 deco
+        generic @330.09,409,49.62,20
+         text @339.09,412.5,31.62,13 t="d41sy"
+       button #ws-filters:reset @390.71,405,71.21,28 lb="Reset filters" tab
+        image @398.71,412,14,14 deco
+        text @418.71,411,35.21,16 t="Reset"
     generic @664,256,416,233
      generic @681,273,382,33
       heading @681,273,382,18 t="PasswordStrength & Spoiler"
@@ -443,12 +443,12 @@ generic @0,0,1100,900
        generic @1008.32,678.5,10,10
        generic @1022.32,678.5,10,10
        text @1036.32,677,26.68,13 t="More"
-   generic @232,732,848,342
-    generic @232,732,416,342
+   generic @232,732,848,354
+    generic @232,732,416,354
      generic @249,749,382,46
       heading @249,749,382,18 t="FileDropzone"
       text @249,769,382,26 t="Upload target with queued file cards, progress bars, and remove buttons."
-     generic #ws-dropzone @249,807,382,250
+     generic #ws-dropzone @249,807,382,262
       button #ws-dropzone:zone @249,807,382,150 lb="Drop release assets here" tab
        generic @422,828,36,36
         image @432,838,16,16 deco
@@ -457,26 +457,26 @@ generic @0,0,1100,900
         text @324.84,890,230.32,13 t="DMG, PNG, Rust crates or ZIP · up to 50 MB"
        generic @396.44,911,87.11,25
         text @407.44,917,65.11,13 t="Browse files"
-      generic @249,965,382,92
-       generic @249,965,382,38
-        generic @260,974,360,20
-         image @260,976.5,15,15 deco
-         text @283,976,238.2,16 t="weft-kit-0.1.0.crate"
-         text @529.2,977.5,40.8,13 t="1.4 MB"
-         image @578,977,14,14 deco
-         button #ws-dropzone:rm:0 @600,974,20,20 lb="Remove weft-kit-0.1.0.crate" tab
-          image @604.5,978.5,11,11 deco
-       generic @249,1009,382,48
-        generic @260,1018,360,20
-         image @260,1020.5,15,15 deco
-         text @283,1020,260.2,16 t="metal-shaders.zip"
-         text @551.2,1021.5,40.8,13 t="6.8 MB"
-         button #ws-dropzone:rm:1 @600,1018,20,20 lb="Remove metal-shaders.zip" tab
-          image @604.5,1022.5,11,11 deco
-        generic @260,1044,360,4
-         generic @260,1044,230.4,4
-         generic @490.4,1044,129.6,4
-    generic @664,732,416,342
+      generic @249,965,382,104
+       generic @249,965,382,42
+        generic @262,974,356,24
+         image @262,978.5,15,15 deco
+         text @285,978,230.2,16 t="weft-kit-0.1.0.crate"
+         text @523.2,979.5,40.8,13 t="1.4 MB"
+         image @572,979,14,14 deco
+         button #ws-dropzone:rm:0 @594,974,24,24 lb="Remove weft-kit-0.1.0.crate" tab
+          image @599,979,14,14 deco
+       generic @249,1013,382,56
+        generic @262,1022,356,24
+         image @262,1026.5,15,15 deco
+         text @285,1026,252.2,16 t="metal-shaders.zip"
+         text @545.2,1027.5,40.8,13 t="6.8 MB"
+         button #ws-dropzone:rm:1 @594,1022,24,24 lb="Remove metal-shaders.zip" tab
+          image @599,1027,14,14 deco
+        progressbar #ws-dropzone:progress:1 @262,1052,356,8 lb="Uploading metal-shaders.zip"
+         generic #ws-dropzone:progress:1:fill @262,1052,227.84,8
+         generic @489.84,1052,128.16,8
+    generic @664,732,416,354
      generic @681,749,382,46
       heading @681,749,382,18 t="DescriptionList"
       text @681,769,382,26 t="Structured key-value metadata inspector with mono values and status badges."
