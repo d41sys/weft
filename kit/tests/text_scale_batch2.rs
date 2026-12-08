@@ -256,6 +256,9 @@ fn assert_focus_ring_paints(rt: &mut Runtime<()>, key: &str, expected_color: Col
     let target = rt
         .rect_of(key)
         .unwrap_or_else(|| panic!("control `{key}` must have a layout rect"));
+    // Field frames ease their border into the focus colour; judge the settled frame.
+    rt.frame();
+    rt.advance(1.0);
     let list = rt.frame();
     assert!(
         has_visible_focus_border(list, target, expected_color),
@@ -281,7 +284,7 @@ fn showcase_blocks_controls_paint_focus_indicators() {
         assert_focus_ring_paints(&mut rt, key, focus_ring);
     }
 
-    // CtaBanner's wrapped email input switches its outer container border to `c.accent`.
+    // CtaBanner's email InputShell turns its border `c.accent` while the field has focus.
     assert_focus_ring_paints(&mut rt, "sc-cta:email", accent);
 }
 
