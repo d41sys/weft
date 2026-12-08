@@ -1,0 +1,616 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,134
+   navigation #nav @21,133,230,880 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,270
+     generic #nav:group:basics:body @21,167,230,270
+      link #nav:/basics/structure @37,167,214,32 lb="Structure" tab
+       text @47,175,194,16 t="Structure"
+      link #nav:/basics/color @37,201,214,32 lb="Color" tab
+       text @47,209,194,16 t="Color"
+      link #nav:/basics/spacing @37,235,214,32 lb="Spacing" tab
+       text @47,243,194,16 t="Spacing"
+      link #nav:/basics/typography @37,269,214,32 lb="Typography" tab
+       text @47,277,194,16 t="Typography"
+      link #nav:/basics/border @37,303,214,32 lb="Border" tab
+       text @47,311,194,16 t="Border"
+      link #nav:/basics/icons @37,337,214,32 lb="Icons" tab
+       text @47,345,194,16 t="Icons"
+      link #nav:/basics/breakpoints @37,371,214,32 lb="Breakpoints" tab
+       text @47,379,194,16 t="Breakpoints"
+      link #nav:/basics/tokens @37,405,214,32 lb="Tokens" tab
+       text @47,413,194,16 t="Tokens"
+    button #nav:group:layout @21,439,230,32 lb="Layout" tab
+     text @31,447,188,16 t="Layout"
+     image @227,448,14,14 deco
+    generic #nav:group:layout:wrap @21,473,230,0
+    button #nav:group:surfaces @21,475,230,32 lb="Surfaces" tab
+     text @31,483,188,16 t="Surfaces"
+     image @227,484,14,14 deco
+    generic #nav:group:surfaces:wrap @21,509,230,0
+    button #nav:group:content @21,511,230,32 lb="Content" tab
+     text @31,519,188,16 t="Content"
+     image @227,520,14,14 deco
+    generic #nav:group:content:wrap @21,545,230,0
+    button #nav:group:navigation @21,547,230,32 lb="Navigation" tab
+     text @31,555,188,16 t="Navigation"
+     image @227,556,14,14 deco
+    generic #nav:group:navigation:wrap @21,581,230,0
+    button #nav:group:overlays @21,583,230,32 lb="Overlays" tab
+     text @31,591,188,16 t="Overlays"
+     image @227,592,14,14 deco
+    generic #nav:group:overlays:wrap @21,617,230,0
+    button #nav:group:status @21,619,230,32 lb="Status & feedback" tab
+     text @31,627,188,16 t="Status & feedback"
+     image @227,628,14,14 deco
+    generic #nav:group:status:wrap @21,653,230,0
+    button #nav:group:identity @21,655,230,32 lb="Identity" tab
+     text @31,663,188,16 t="Identity"
+     image @227,664,14,14 deco
+    generic #nav:group:identity:wrap @21,689,230,0
+    button #nav:group:scrolling @21,691,230,32 lb="Scrolling" tab
+     text @31,699,188,16 t="Scrolling"
+     image @227,700,14,14 deco
+    generic #nav:group:scrolling:wrap @21,725,230,0
+    button #nav:group:motion @21,727,230,32 lb="Motion" tab
+     text @31,735,188,16 t="Motion"
+     image @227,736,14,14 deco
+    generic #nav:group:motion:wrap @21,761,230,0
+    button #nav:group:theming @21,763,230,32 lb="Theming" tab
+     text @31,771,188,16 t="Theming"
+     image @227,772,14,14 deco
+    generic #nav:group:theming:wrap @21,797,230,0
+    button #nav:group:behaviour @21,799,230,32 lb="Behaviour" tab
+     text @31,807,188,16 t="Behaviour"
+     image @227,808,14,14 deco
+    generic #nav:group:behaviour:wrap @21,833,230,0
+    button #nav:group:form-controls @21,835,230,32 lb="Form controls" tab
+     text @31,843,188,16 t="Form controls"
+     image @227,844,14,14 deco
+    generic #nav:group:form-controls:wrap @21,869,230,0
+    button #nav:group:data @21,871,230,32 lb="Data" tab
+     text @31,879,188,16 t="Data"
+     image @227,880,14,14 deco
+    generic #nav:group:data:wrap @21,905,230,0
+    button #nav:group:effects @21,907,230,32 lb="Effects" tab
+     text @31,915,188,16 t="Effects"
+     image @227,916,14,14 deco
+    generic #nav:group:effects:wrap @21,941,230,0
+    button #nav:group:modules @21,943,230,32 lb="Modules" tab
+     text @31,951,188,16 t="Modules"
+     image @227,952,14,14 deco
+    generic #nav:group:modules:wrap @21,977,230,0
+    button #nav:group:blocks @21,979,230,32 lb="Blocks" tab
+     text @31,987,188,16 t="Blocks"
+     image @227,988,14,14 deco
+    generic #nav:group:blocks:wrap @21,1013,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,672,18 t="Basics / Icons"
+   radiogroup #theme @952,14,92,32 lb="Appearance"
+    generic #theme:glide @956,18,84,24
+     generic #theme:pre @956,18,54.67,24
+     generic #theme:pill @1010.67,18,29.33,24
+     generic #theme:post @1040,18,0,24
+    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
+     image @964,24,12,12 deco
+    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
+     image @992,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,933
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1761
+    generic #page-icons @280,68,800,1745
+     generic @280,68,800,95
+      heading @280,68,800,34 t="Icons"
+      text @280,110,800,22 t="The built-in vector icon set, by name, and how an app swaps in its own."
+      generic @280,140,800,23
+       generic @280,141.5,52.44,20
+        text @289,144.5,34.44,14 t="Basics"
+       text @340.44,143.5,112.37,16 t="weft_kit::IconProvider"
+       link #page-icons:once-ui @460.81,140,117.25,23 lb="Once UI docs" tab
+        generic @462.81,141,113.25,19
+         text @462.81,141,96.25,19 t="Once UI docs"
+         image @561.57,142.01,16.97,16.97 deco
+        generic @462.81,161,113.25,1
+     generic #icons-set @280,187,800,1626
+      generic @301,208,758,42
+       heading @301,208,758,22 t="The built-in set"
+       text @301,232,758,18 t="24 by 24 vector drawings with 1.5 px strokes, drawn crisp at any scale."
+      generic @301,262,758,1452
+       generic @301,262,758,1452
+        search #icons-search @301,262,758,36 lb="Filter icons"
+         image @313,272.5,15,15 deco
+         textbox #icons-search:input @332,263,715,34 lb="Filter icons" v="" ph="Filter icons by name" tab sc=0,0,0,0 end
+        text #icons-count @301,310,758,16 t="156 of 156 icons"
+        generic #icons-grid @301,338,758,1376
+         generic @301,338,92,56
+          image @338,347,18,18 deco
+          text @336.15,369,21.71,16 t="plus"
+         generic @397,338,92,56
+          image @434,347,18,18 deco
+          text @429.12,369,27.76,16 t="close"
+         generic @493,338,92,56
+          image @530,347,18,18 deco
+          text @523.24,369,31.52,16 t="check"
+         generic @589,338,92,56
+          image @626,347,18,18 deco
+          text @604.74,369,60.52,16 t="chevron-up"
+         generic @685,338,92,56
+          image @722,347,18,18 deco
+          text @693.04,369,75.92,16 t="chevron-down"
+         generic @781,338,92,56
+          image @818,347,18,18 deco
+          text @795.17,369,63.65,16 t="chevron-left"
+         generic @877,338,92,56
+          image @914,347,18,18 deco
+          text @887.48,369,71.04,16 t="chevron-right"
+         generic @301,398,92,56
+          image @338,407,18,18 deco
+          text @322.93,429,48.15,16 t="arrow-up"
+         generic @397,398,92,56
+          image @434,407,18,18 deco
+          text @411.23,429,63.54,16 t="arrow-down"
+         generic @493,398,92,56
+          image @530,407,18,18 deco
+          text @513.36,429,51.28,16 t="arrow-left"
+         generic @589,398,92,56
+          image @626,407,18,18 deco
+          text @605.67,429,58.67,16 t="arrow-right"
+         generic @685,398,92,56
+          image @722,407,18,18 deco
+          text @713.37,429,35.25,16 t="search"
+         generic @781,398,92,56
+          image @818,407,18,18 deco
+          text @806.43,429,41.13,16 t="settings"
+         generic @877,398,92,56
+          image @914,407,18,18 deco
+          text @910.21,429,25.58,16 t="copy"
+         generic @301,458,92,56
+          image @338,467,18,18 deco
+          text @333.89,489,26.23,16 t="trash"
+         generic @397,458,92,56
+          image @434,467,18,18 deco
+          text @427.37,489,31.26,16 t="pencil"
+         generic @493,458,92,56
+          image @530,467,18,18 deco
+          text @526.27,489,25.45,16 t="send"
+         generic @589,458,92,56
+          image @626,467,18,18 deco
+          text @623.69,489,22.63,16 t="stop"
+         generic @685,458,92,56
+          image @722,467,18,18 deco
+          text @711.61,489,38.78,16 t="sidebar"
+         generic @781,458,92,56
+          image @818,467,18,18 deco
+          text @817.6,489,18.81,16 t="sun"
+         generic @877,458,92,56
+          image @914,467,18,18 deco
+          text @908.34,489,29.33,16 t="moon"
+         generic @301,518,92,56
+          image @338,527,18,18 deco
+          text @331.85,549,30.3,16 t="folder"
+         generic @397,518,92,56
+          image @434,527,18,18 deco
+          text @435.09,549,15.81,16 t="file"
+         generic @493,518,92,56
+          image @530,527,18,18 deco
+          text @527.69,549,22.63,16 t="dots"
+         generic @589,518,92,56
+          image @626,527,18,18 deco
+          text @614.05,549,41.9,16 t="warning"
+         generic @685,518,92,56
+          image @722,527,18,18 deco
+          text @720.2,549,21.6,16 t="play"
+         generic @781,518,92,56
+          image @818,527,18,18 deco
+          text @811.13,549,31.74,16 t="pause"
+         generic @877,518,92,56
+          image @914,527,18,18 deco
+          text @904.11,549,37.78,16 t="volume"
+         generic @301,578,92,56
+          image @338,587,18,18 deco
+          text @318.43,609,57.15,16 t="volume-off"
+         generic @397,578,92,56
+          image @434,587,18,18 deco
+          text @423.79,609,38.42,16 t="expand"
+         generic @493,578,92,56
+          image @530,587,18,18 deco
+          text @523.12,609,31.76,16 t="shrink"
+         generic @589,578,92,56
+          image @626,587,18,18 deco
+          text @604.06,609,61.89,16 t="microphone"
+         generic @685,578,92,56
+          image @722,587,18,18 deco
+          text @714.03,609,33.95,16 t="record"
+         generic @781,578,92,56
+          image @818,587,18,18 deco
+          text @796.85,609,60.3,16 t="square-pen"
+         generic @877,578,92,56
+          image @914,587,18,18 deco
+          text @908.87,609,28.27,16 t="circle"
+         generic @301,638,92,56
+          image @338,647,18,18 deco
+          text @321.87,669,50.26,16 t="circle-dot"
+         generic @397,638,92,56
+          image @434,647,18,18 deco
+          text @410.57,669,64.85,16 t="circle-check"
+         generic @493,638,92,56
+          image @530,647,18,18 deco
+          text @510.75,669,56.49,16 t="circle-alert"
+         generic @589,638,92,56
+          image @626,647,18,18 deco
+          text @620.87,669,28.25,16 t="inbox"
+         generic @685,638,92,56
+          image @722,647,18,18 deco
+          text @717.07,669,27.87,16 t="clock"
+         generic @781,638,92,56
+          image @818,647,18,18 deco
+          text @798.64,669,56.72,16 t="rotate-ccw"
+         generic @877,638,92,56
+          image @914,647,18,18 deco
+          text @903.73,669,38.55,16 t="git-fork"
+         generic @301,698,92,56
+          image @338,707,18,18 deco
+          text @339.05,729,15.9,16 t="pin"
+         generic @397,698,92,56
+          image @434,707,18,18 deco
+          text @433.71,729,18.58,16 t="eye"
+         generic @493,698,92,56
+          image @530,707,18,18 deco
+          text @520.03,729,37.95,16 t="eye-off"
+         generic @589,698,92,56
+          image @626,707,18,18 deco
+          text @610.76,729,48.47,16 t="paperclip"
+         generic @685,698,92,56
+          image @722,707,18,18 deco
+          text @713.94,729,34.12,16 t="blocks"
+         generic @781,698,92,56
+          image @818,707,18,18 deco
+          text @788.16,729,77.69,16 t="calendar-clock"
+         generic @877,698,92,56
+          image @914,707,18,18 deco
+          text @894.55,729,56.91,16 t="list-checks"
+         generic @301,758,92,56
+          image @338,767,18,18 deco
+          text @325.53,789,42.95,16 t="pen-line"
+         generic @397,758,92,56
+          image @434,767,18,18 deco
+          text @414.62,789,56.77,16 t="book-open"
+         generic @493,758,92,56
+          image @530,767,18,18 deco
+          text @530.54,789,16.93,16 t="bot"
+         generic @589,758,92,56
+          image @626,767,18,18 deco
+          text @621.89,789,26.22,16 t="brain"
+         generic @685,758,92,56
+          image @722,767,18,18 deco
+          text @721.01,789,19.99,16 t="bug"
+         generic @781,758,92,56
+          image @818,767,18,18 deco
+          text @804.4,789,45.2,16 t="calendar"
+         generic @877,758,92,56
+          image @914,767,18,18 deco
+          text @903.53,789,38.94,16 t="camera"
+         generic @301,818,92,56
+          image @338,827,18,18 deco
+          text @322.02,849,49.96,16 t="chart-line"
+         generic @397,818,92,56
+          image @434,827,18,18 deco
+          text @418.43,849,49.15,16 t="code-xml"
+         generic @493,818,92,56
+          image @530,827,18,18 deco
+          text @515.43,849,47.15,16 t="compass"
+         generic @589,818,92,56
+          image @626,827,18,18 deco
+          text @611.01,849,47.98,16 t="database"
+         generic @685,818,92,56
+          image @722,827,18,18 deco
+          text @697.7,849,66.59,16 t="flask-conical"
+         generic @781,818,92,56
+          image @818,827,18,18 deco
+          text @812.42,849,29.15,16 t="globe"
+         generic @877,818,92,56
+          image @914,827,18,18 deco
+          text @896.46,849,53.09,16 t="key-round"
+         generic @301,878,92,56
+          image @338,887,18,18 deco
+          text @337.28,909,19.43,16 t="leaf"
+         generic @397,878,92,56
+          image @434,887,18,18 deco
+          text @432.43,909,21.14,16 t="mail"
+         generic @493,878,92,56
+          image @530,887,18,18 deco
+          text @523.55,909,30.89,16 t="music"
+         generic @589,878,92,56
+          image @626,887,18,18 deco
+          text @618.68,909,32.64,16 t="rocket"
+         generic @685,878,92,56
+          image @722,887,18,18 deco
+          text @715.61,909,30.79,16 t="shield"
+         generic @781,878,92,56
+          image @818,887,18,18 deco
+          text @810.4,909,33.2,16 t="sprout"
+         generic @877,878,92,56
+          image @914,887,18,18 deco
+          text @884.66,909,76.68,16 t="square-terminal"
+         generic @301,938,92,56
+          image @338,947,18,18 deco
+          text @327.67,969,38.66,16 t="wrench"
+         generic @397,938,92,56
+          image @434,947,18,18 deco
+          text @433.51,969,18.99,16 t="zap"
+         generic @493,938,92,56
+          image @530,947,18,18 deco
+          text @524.47,969,29.05,16 t="menu"
+         generic @589,938,92,56
+          image @626,947,18,18 deco
+          text @625.25,969,19.51,16 t="info"
+         generic @685,938,92,56
+          image @722,947,18,18 deco
+          text @703.18,969,55.64,16 t="help-circle"
+         generic @781,938,92,56
+          image @818,947,18,18 deco
+          text @807.46,969,39.09,16 t="circle-x"
+         generic @877,938,92,56
+          image @914,947,18,18 deco
+          text @895.48,969,55.04,16 t="circle-plus"
+         generic @301,998,92,56
+          image @338,1007,18,18 deco
+          text @314.78,1029,64.44,16 t="circle-minus"
+         generic @397,998,92,56
+          image @434,1007,18,18 deco
+          text @427.45,1029,31.11,16 t="minus"
+         generic @493,998,92,56
+          image @530,1007,18,18 deco
+          text @524.43,1029,29.15,16 t="home"
+         generic @589,998,92,56
+          image @626,1007,18,18 deco
+          text @625.76,1029,18.48,16 t="bell"
+         generic @685,998,92,56
+          image @722,1007,18,18 deco
+          text @719.57,1029,22.86,16 t="user"
+         generic @781,998,92,56
+          image @818,1007,18,18 deco
+          text @812.66,1029,28.67,16 t="users"
+         generic @877,998,92,56
+          image @914,1007,18,18 deco
+          text @909.44,1029,27.11,16 t="heart"
+         generic @301,1058,92,56
+          image @338,1067,18,18 deco
+          text @337.11,1089,19.78,16 t="star"
+         generic @397,1058,92,56
+          image @434,1067,18,18 deco
+          text @434.07,1089,17.86,16 t="link"
+         generic @493,1058,92,56
+          image @530,1067,18,18 deco
+          text @506.57,1089,64.87,16 t="external-link"
+         generic @589,1058,92,56
+          image @626,1067,18,18 deco
+          text @596.52,1089,76.97,16 t="arrow-up-right"
+         generic @685,1058,92,56
+          image @722,1067,18,18 deco
+          text @712.12,1089,37.76,16 t="log-out"
+         generic @781,1058,92,56
+          image @818,1067,18,18 deco
+          text @811.89,1089,30.23,16 t="log-in"
+         generic @877,1058,92,56
+          image @914,1067,18,18 deco
+          text @903.19,1089,39.62,16 t="monitor"
+         generic @301,1118,92,56
+          image @338,1127,18,18 deco
+          text @333.41,1149,27.18,16 t="smile"
+         generic @397,1118,92,56
+          image @434,1127,18,18 deco
+          text @425.24,1149,35.52,16 t="upload"
+         generic @493,1118,92,56
+          image @530,1127,18,18 deco
+          text @513.54,1149,50.91,16 t="download"
+         generic @589,1118,92,56
+          image @626,1127,18,18 deco
+          text @623.2,1149,23.61,16 t="filter"
+         generic @685,1118,92,56
+          image @722,1127,18,18 deco
+          text @720.8,1149,20.39,16 t="grid"
+         generic @781,1118,92,56
+          image @818,1127,18,18 deco
+          text @819.63,1149,14.73,16 t="list"
+         generic @877,1118,92,56
+          image @914,1127,18,18 deco
+          text @912.21,1149,21.58,16 t="lock"
+         generic @301,1178,92,56
+          image @338,1187,18,18 deco
+          text @329.71,1209,34.58,16 t="unlock"
+         generic @397,1178,92,56
+          image @434,1187,18,18 deco
+          text @424.44,1209,37.13,16 t="refresh"
+         generic @493,1178,92,56
+          image @530,1187,18,18 deco
+          text @524.57,1209,28.86,16 t="share"
+         generic @589,1178,92,56
+          image @626,1187,18,18 deco
+          text @608.94,1209,52.13,16 t="bookmark"
+         generic @685,1178,92,56
+          image @722,1187,18,18 deco
+          text @722.71,1209,16.58,16 t="tag"
+         generic @781,1178,92,56
+          image @818,1187,18,18 deco
+          text @811.18,1209,31.64,16 t="image"
+         generic @877,1178,92,56
+          image @914,1187,18,18 deco
+          text @908.7,1209,28.59,16 t="video"
+         generic @301,1238,92,56
+          image @338,1247,18,18 deco
+          text @330.63,1269,32.75,16 t="phone"
+         generic @397,1238,92,56
+          image @434,1247,18,18 deco
+          text @421.25,1269,43.51,16 t="map-pin"
+         generic @493,1238,92,56
+          image @530,1247,18,18 deco
+          text @521.2,1269,35.6,16 t="palette"
+         generic @589,1238,92,56
+          image @626,1247,18,18 deco
+          text @615.87,1269,38.25,16 t="sparkle"
+         generic @685,1238,92,56
+          image @722,1247,18,18 deco
+          text @716.61,1269,28.78,16 t="cloud"
+         generic @781,1238,92,56
+          image @818,1247,18,18 deco
+          text @794.06,1269,65.88,16 t="dots-vertical"
+         generic @877,1238,92,56
+          image @914,1247,18,18 deco
+          text @882.55,1269,80.89,16 t="chevrons-up-down"
+         generic @301,1298,92,56
+          image @338,1307,18,18 deco
+          text @306.08,1329,81.84,16 t="arrow-up-down"
+         generic @397,1298,92,56
+          image @434,1307,18,18 deco
+          text @422.39,1329,41.21,16 t="building"
+         generic @493,1298,92,56
+          image @530,1307,18,18 deco
+          text @510.12,1329,57.76,16 t="credit-card"
+         generic @589,1298,92,56
+          image @626,1307,18,18 deco
+          text @598.09,1329,73.83,16 t="shopping-cart"
+         generic @685,1298,92,56
+          image @722,1307,18,18 deco
+          text @717.87,1329,26.26,16 t="store"
+         generic @781,1298,92,56
+          image @818,1307,18,18 deco
+          text @811.5,1329,31.01,16 t="layers"
+         generic @877,1298,92,56
+          image @914,1307,18,18 deco
+          text @907.33,1329,31.35,16 t="layout"
+         generic @301,1358,92,56
+          image @338,1367,18,18 deco
+          text @334.5,1389,24.99,16 t="hash"
+         generic @397,1358,92,56
+          image @434,1367,18,18 deco
+          text @424.83,1389,36.34,16 t="at-sign"
+         generic @493,1358,92,56
+          image @530,1367,18,18 deco
+          text @529.17,1389,19.66,16 t="flag"
+         generic @589,1358,92,56
+          image @626,1367,18,18 deco
+          text @626.65,1389,16.7,16 t="gift"
+         generic @685,1358,92,56
+          image @722,1367,18,18 deco
+          text @702.46,1389,57.08,16 t="thumbs-up"
+         generic @781,1358,92,56
+          image @818,1367,18,18 deco
+          text @803.5,1389,47,16 t="message"
+         generic @877,1358,92,56
+          image @914,1367,18,18 deco
+          text @905.89,1389,34.23,16 t="sliders"
+         generic @301,1418,92,56
+          image @338,1427,18,18 deco
+          text @325.65,1449,42.7,16 t="contrast"
+         generic @397,1418,92,56
+          image @434,1427,18,18 deco
+          text @412.29,1449,61.41,16 t="trending-up"
+         generic @493,1418,92,56
+          image @530,1427,18,18 deco
+          text @500.6,1449,76.81,16 t="trending-down"
+         generic @589,1418,92,56
+          image @626,1427,18,18 deco
+          text @622.9,1449,24.2,16 t="save"
+         generic @685,1418,92,56
+          image @722,1427,18,18 deco
+          text @705.22,1449,51.56,16 t="command"
+         generic @781,1418,92,56
+          image @818,1427,18,18 deco
+          text @815.43,1449,23.14,16 t="type"
+         generic @877,1418,92,56
+          image @914,1427,18,18 deco
+          text @910.03,1449,25.94,16 t="cube"
+         generic @301,1478,92,56
+          image @338,1487,18,18 deco
+          text @331.73,1509,30.55,16 t="target"
+         generic @397,1478,92,56
+          image @434,1487,18,18 deco
+          text @421.52,1509,42.96,16 t="zoom-in"
+         generic @493,1478,92,56
+          image @530,1487,18,18 deco
+          text @513.75,1509,50.5,16 t="zoom-out"
+         generic @589,1478,92,56
+          image @626,1487,18,18 deco
+          text @600.27,1509,69.46,16 t="chevrons-left"
+         generic @685,1478,92,56
+          image @722,1487,18,18 deco
+          text @692.58,1509,76.85,16 t="chevrons-right"
+         generic @781,1478,92,56
+          image @818,1487,18,18 deco
+          text @792.21,1509,69.58,16 t="arrow-up-left"
+         generic @877,1478,92,56
+          image @914,1487,18,18 deco
+          text @882.61,1509,80.77,16 t="arrow-down-left"
+         generic @301,1538,92,56
+          image @338,1547,18,18 deco
+          text @307.95,1569,78.11,16 t="arrow-down-right"
+         generic @397,1538,92,56
+          image @434,1547,18,18 deco
+          text @419.91,1569,46.18,16 t="align-left"
+         generic @493,1538,92,56
+          image @530,1547,18,18 deco
+          text @507.47,1569,63.05,16 t="align-center"
+         generic @589,1538,92,56
+          image @626,1547,18,18 deco
+          text @608.21,1569,53.57,16 t="align-right"
+         generic @685,1538,92,56
+          image @722,1547,18,18 deco
+          text @717.83,1569,26.33,16 t="undo"
+         generic @781,1538,92,56
+          image @818,1547,18,18 deco
+          text @815.15,1569,23.7,16 t="redo"
+         generic @877,1538,92,56
+          image @914,1547,18,18 deco
+          text @898.67,1569,48.66,16 t="clipboard"
+         generic @301,1598,92,56
+          image @338,1607,18,18 deco
+          text @337.8,1629,18.4,16 t="wifi"
+         generic @397,1598,92,56
+          image @434,1607,18,18 deco
+          text @424.49,1629,37.02,16 t="battery"
+         generic @493,1598,92,56
+          image @530,1607,18,18 deco
+          text @521.9,1629,34.19,16 t="printer"
+         generic @589,1598,92,56
+          image @626,1607,18,18 deco
+          text @620.8,1629,28.4,16 t="move"
+         generic @685,1598,92,56
+          image @722,1607,18,18 deco
+          text @719.63,1629,22.73,16 t="bold"
+         generic @781,1598,92,56
+          image @818,1607,18,18 deco
+          text @814.95,1629,24.11,16 t="italic"
+         generic @877,1598,92,56
+          image @914,1607,18,18 deco
+          text @898.65,1629,48.71,16 t="underline"
+         generic @301,1658,92,56
+          image @338,1667,18,18 deco
+          text @312.53,1689,68.93,16 t="strikethrough"
+         generic @397,1658,92,56
+          image @434,1667,18,18 deco
+          text @427.57,1689,30.87,16 t="unlink"
+      generic @301,1726,758,18
+       generic @301,1726,758,18
+        text @301,1726,7.31,18 t="•"
+        text @316.31,1726,742.69,18 t="IconProvider::new().replace(Builtin::Search, my_icon).install() draws an app's own icon in place of a built-in."
+      generic #icons-set:code @301,1756,758,36
+       button #icons-set:code:header @301,1756,758,36 lb="Code" tab
+        image #icons-set:code:chevron @313,1767,14,14 deco
+        generic @335,1766,712,16
+         text @335,1766,712,16 t="Code"
+       generic #icons-set:code:wrap @301,1792,758,0
