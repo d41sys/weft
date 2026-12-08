@@ -151,6 +151,7 @@ mod showcase;
 mod showcase_blocks;
 mod sidebar;
 mod signature_pad;
+mod social;
 mod slider;
 mod slope_waterfall;
 mod sortable;
@@ -369,6 +370,10 @@ pub use showcase_blocks::{
 };
 pub use sidebar::{Sidebar, SidebarModel, SidebarRow, SidebarSection};
 pub use signature_pad::{SignatureModel, SignaturePad};
+pub use social::{
+    Brand, ShareButton, ShareTarget, ShareVia, SocialLink, SocialLinks, encode_uri_component,
+    share_intent,
+};
 pub use slider::{Slider, SliderEvent, SliderModel};
 pub use slope_waterfall::{
     BridgeWaterfall, SlopeChart, SlopeItem, WaterfallBar, WaterfallKind, WaterfallStep,
@@ -672,6 +677,10 @@ pub mod modules {
     pub use crate::page::Page;
     pub use crate::prompt_grid::{PromptCard, PromptGrid};
     pub use crate::settings::{SettingsCard, SettingsRow, Swatch, SwatchPicker};
+    pub use crate::social::{
+        Brand, ShareButton, ShareTarget, ShareVia, SocialLink, SocialLinks, encode_uri_component,
+        share_intent,
+    };
     pub use crate::studio_collab::{
         CanvasBox, MediaAsset, MediaKind, MediaLibrary, MediaViewMode, PeerCursor, PeerCursorData,
         PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock, ScrubberTrack,

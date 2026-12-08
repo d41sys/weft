@@ -2,3 +2,11 @@ weft
 Copyright 2026 The weft Authors
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Bundled third-party material
+
+kit/src/social/*.svg: brand marks from Simple Icons (https://simpleicons.org,
+https://github.com/simple-icons/simple-icons), version 13.21.0, dedicated to the public
+domain under CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/).
+The marks themselves remain trademarks of their owners; use them as the owners' brand
+guidelines allow.
