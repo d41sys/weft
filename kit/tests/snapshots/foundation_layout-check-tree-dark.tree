@@ -157,13 +157,13 @@ generic @0,0,1100,900
         list #check-tree-tree @301,259,758,268
          generic @308,266,744,126
           listitem #check-tree-tree:row:crates @308,266,744,30
-           button @316,273,16,16 lb="Toggle Workspace crates" tab
+           button #check-tree-tree:toggle:crates @316,273,16,16 lb="Workspace crates" tab
             image @318,275,12,12 deco
            checkbox #check-tree-tree:cb:crates @339,273,16,16 lb="Workspace crates" ck tab
             generic @339,273,16,16
              image #check-tree-tree:cb:crates:mark @341,275,12,12 deco
            image @362,274,14,14 deco
-           generic @383,266,661,30
+           generic #check-tree-tree:label:crates @383,266,661,30
             text @383,273,111.35,16 t="Workspace crates"
           generic #check-tree-tree:branch:crates:wrap @308,296,744,96
            generic #check-tree-tree:branch:crates:body @308,296,744,96
@@ -173,7 +173,7 @@ generic @0,0,1100,900
               generic @357,305,16,16
                image #check-tree-tree:cb:core:mark @359,307,12,12 deco
              image @380,306,14,14 deco
-             generic @401,298,643,30
+             generic #check-tree-tree:label:core @401,298,643,30
               text @401,305,59,16 t="weft-core"
             listitem #check-tree-tree:row:kit @308,330,744,30
              generic @334,345,16,0
@@ -181,7 +181,7 @@ generic @0,0,1100,900
               generic @357,337,16,16
                image #check-tree-tree:cb:kit:mark @359,339,12,12 deco
              image @380,338,14,14 deco
-             generic @401,330,643,30
+             generic #check-tree-tree:label:kit @401,330,643,30
               text @401,337,46.93,16 t="weft-kit"
             listitem #check-tree-tree:row:md @308,362,744,30
              generic @334,377,16,0
@@ -189,17 +189,17 @@ generic @0,0,1100,900
               generic @357,369,16,16
                image #check-tree-tree:cb:md:mark @359,371,12,12 deco
              image @380,370,14,14 deco
-             generic @401,362,643,30
+             generic #check-tree-tree:label:md @401,362,643,30
               text @401,369,51.31,16 t="weft-md"
          generic @308,394,744,126
           listitem #check-tree-tree:row:targets @308,394,744,30
-           button @316,401,16,16 lb="Toggle Targets" tab
+           button #check-tree-tree:toggle:targets @316,401,16,16 lb="Targets" tab
             image @318,403,12,12 deco
            checkbox #check-tree-tree:cb:targets @339,401,16,16 lb="Targets" ck=false tab
             generic @339,401,16,16
              generic #check-tree-tree:cb:targets:mixed @343,408,8,2
            image @362,402,14,14 deco
-           generic @383,394,661,30
+           generic #check-tree-tree:label:targets @383,394,661,30
             text @383,401,46.45,16 t="Targets"
           generic #check-tree-tree:branch:targets:wrap @308,424,744,96
            generic #check-tree-tree:branch:targets:body @308,424,744,96
@@ -209,7 +209,7 @@ generic @0,0,1100,900
               generic @357,433,16,16
                generic @365,441,0,0
              image @380,434,14,14 deco
-             generic @401,426,643,30
+             generic #check-tree-tree:label:metal @401,426,643,30
               text @401,433,80.86,16 t="macOS Metal"
             listitem #check-tree-tree:row:vulkan @308,458,744,30
              generic @334,473,16,0
@@ -217,7 +217,7 @@ generic @0,0,1100,900
               generic @357,465,16,16
                generic @365,473,0,0
              image @380,466,14,14 deco
-             generic @401,458,643,30
+             generic #check-tree-tree:label:vulkan @401,458,643,30
               text @401,465,76.27,16 t="Linux Vulkan"
             listitem #check-tree-tree:row:web @308,490,744,30
              generic @334,505,16,0
@@ -225,7 +225,7 @@ generic @0,0,1100,900
               generic @357,497,16,16
                image #check-tree-tree:cb:web:mark @359,499,12,12 deco
              image @380,498,14,14 deco
-             generic @401,490,643,30
+             generic #check-tree-tree:label:web @401,490,643,30
               text @401,497,27.13,16 t="Web"
         generic @301,539,758,18
          text #check-tree-note @301,539,168.47,18 t="Checked: core, kit, md, web"

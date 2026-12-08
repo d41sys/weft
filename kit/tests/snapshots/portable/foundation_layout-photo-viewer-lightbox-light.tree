@@ -161,14 +161,14 @@ generic @0,0,1100,900
        generic @301,262,758,297
         generic #photo-viewer-gallery @301,262,758,267
          generic @314,275,732,32
-          generic @314,275,550.99,32
-           text @314,275,550.99,16 t="Glasshouse"
-           text @314,293,550.99,14 t="5472 × 3648 · RAW"
-          generic @872.99,281,42.37,20
-           text @881.99,284,24.37,14 t="4 / 4"
-          button #photo-viewer-gallery:open @923.36,277,122.64,28 lb="Open Glasshouse in lightbox" tab
-           image @931.36,284,14,14 deco
-           text @951.36,283,86.64,16 t="Open lightbox"
+          generic @314,275,604.17,32
+           text @314,275,604.17,16 t="Glasshouse"
+           text @314,293,604.17,14 t="5472 × 3648 · RAW"
+          generic @926.17,281,42.37,20
+           text @935.17,284,24.37,14 t="4 / 4"
+          button #photo-viewer-gallery:open @976.54,277,69.46,28 lb="Open" tab
+           image @984.54,284,14,14 deco
+           text @1004.54,283,33.46,16 t="Open"
          generic @314,317,732,108
           generic @315,318,730,106
            image @315,318,730,106 deco trim_end=1 trim_start=0
@@ -178,7 +178,7 @@ generic @0,0,1100,900
             generic @663,354,34,34
              image @672,363,16,16 deco
          generic @314,435,732,81
-          button #photo-viewer-gallery:strip-0 @314,435,176.75,81 lb="Select photo Harbour at dawn" tab
+          button #photo-viewer-gallery:strip-0 @314,435,176.75,81 lb="Harbour at dawn" tab
            generic @319,440,166.75,52
             generic @319,440,166.75,52
              image @319,440,166.75,52 deco trim_end=1 trim_start=0
@@ -188,7 +188,7 @@ generic @0,0,1100,900
               generic @385.38,449,34,34
                image @394.38,458,16,16 deco
            text @319,496,166.75,14 t="Harbour at dawn"
-          button #photo-viewer-gallery:strip-1 @498.75,435,176.75,81 lb="Select photo Ridge line" tab
+          button #photo-viewer-gallery:strip-1 @498.75,435,176.75,81 lb="Ridge line" tab
            generic @503.75,440,166.75,52
             generic @503.75,440,166.75,52
              image @503.75,440,166.75,52 deco trim_end=1 trim_start=0
@@ -198,7 +198,7 @@ generic @0,0,1100,900
               generic @570.13,449,34,34
                image @579.13,458,16,16 deco
            text @503.75,496,166.75,14 t="Ridge line"
-          button #photo-viewer-gallery:strip-2 @683.5,435,176.75,81 lb="Select photo Night market" tab
+          button #photo-viewer-gallery:strip-2 @683.5,435,176.75,81 lb="Night market" tab
            generic @688.5,440,166.75,52
             generic @688.5,440,166.75,52
              image @688.5,440,166.75,52 deco trim_end=1 trim_start=0
@@ -208,7 +208,7 @@ generic @0,0,1100,900
               generic @754.88,449,34,34
                image @763.88,458,16,16 deco
            text @688.5,496,166.75,14 t="Night market"
-          button #photo-viewer-gallery:strip-3 @868.25,435,177.75,81 lb="Select photo Glasshouse" tab
+          button #photo-viewer-gallery:strip-3 @868.25,435,177.75,81 lb="Glasshouse" tab
            generic @873.75,440.5,166.75,52
             generic @873.75,440.5,166.75,52
              image @873.75,440.5,166.75,52 deco trim_end=1 trim_start=0
@@ -237,11 +237,11 @@ generic @0,0,1100,900
     text @227.37,225.5,541.26,19 t="Glasshouse"
     button #photo-viewer-gallery:zoom-out @776.62,223,25.34,24 lb="Zoom out" tab
      text @785.62,228,7.34,14 t="−"
-    button #photo-viewer-gallery:zoom-reset @809.97,223,47.69,24 lb="Reset zoom to 100%" tab
+    button #photo-viewer-gallery:zoom-reset @809.97,223,47.69,24 lb="Reset zoom" tab
      text @818.97,228,29.69,14 t="100%"
     button #photo-viewer-gallery:zoom-in @865.66,223,25.34,24 lb="Zoom in" tab
      text @874.66,228,7.34,14 t="+"
-    button #photo-viewer-gallery:close @899,223,24,24 lb="Close photo viewer" foc tab
+    button #photo-viewer-gallery:close @899,223,24,24 lb="Close" foc tab
      image @904,228,14,14 deco
    generic @177,259,746,310
     button #photo-viewer-gallery:prev @177,396,36,36 lb="Previous photo" tab
@@ -258,10 +258,10 @@ generic @0,0,1100,900
     button #photo-viewer-gallery:next @887,396,36,36 lb="Next photo" tab
      image @897,406,16,16 deco
    generic @177,581,746,16
-    text @177,581,634.2,16 t="Use Left/Right arrows to browse, Escape to close."
+    text @177,581,634.2,16 t="← → to browse, Esc to close"
     text @821.2,582,101.8,14 t="5472 × 3648 · RAW"
    generic @177,609,746,68
-    button #photo-viewer-gallery:thumb-0 @177,609,180.25,68 lb="View Harbour at dawn" tab
+    button #photo-viewer-gallery:thumb-0 @177,609,180.25,68 lb="Harbour at dawn" tab
      generic @182,614,170.25,40
       generic @182,614,170.25,40
        image @182,614,170.25,40 deco trim_end=1 trim_start=0
@@ -271,7 +271,7 @@ generic @0,0,1100,900
         generic @250.13,617,34,34
          image @259.13,626,16,16 deco
      text @182,657,170.25,14 t="Harbour at dawn"
-    button #photo-viewer-gallery:thumb-1 @365.25,609,180.25,68 lb="View Ridge line" tab
+    button #photo-viewer-gallery:thumb-1 @365.25,609,180.25,68 lb="Ridge line" tab
      generic @370.25,614,170.25,40
       generic @370.25,614,170.25,40
        image @370.25,614,170.25,40 deco trim_end=1 trim_start=0
@@ -281,7 +281,7 @@ generic @0,0,1100,900
         generic @438.38,617,34,34
          image @447.38,626,16,16 deco
      text @370.25,657,170.25,14 t="Ridge line"
-    button #photo-viewer-gallery:thumb-2 @553.5,609,180.25,68 lb="View Night market" tab
+    button #photo-viewer-gallery:thumb-2 @553.5,609,180.25,68 lb="Night market" tab
      generic @558.5,614,170.25,40
       generic @558.5,614,170.25,40
        image @558.5,614,170.25,40 deco trim_end=1 trim_start=0
@@ -291,7 +291,7 @@ generic @0,0,1100,900
         generic @626.63,617,34,34
          image @635.63,626,16,16 deco
      text @558.5,657,170.25,14 t="Night market"
-    button #photo-viewer-gallery:thumb-3 @741.75,609,181.25,68 lb="View Glasshouse" tab
+    button #photo-viewer-gallery:thumb-3 @741.75,609,181.25,68 lb="Glasshouse" tab
      generic @747.25,614.5,170.25,40
       generic @747.25,614.5,170.25,40
        image @747.25,614.5,170.25,40 deco trim_end=1 trim_start=0

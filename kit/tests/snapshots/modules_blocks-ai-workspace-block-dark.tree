@@ -141,11 +141,11 @@ generic @0,0,1100,900
           generic @313,277,42,110
            generic @313,277,42,34
             generic @313,284,2.5,20
-            button #ai-ws:rail:r:chat @318,278,32,32 lb="Chats" ck tab
+            button #ai-ws:rail:r:chat @318,278,32,32 lb="Chats, 2" ck tab
              image @327,287,14,14 deco
-             generic @332.14,272,22.86,20
-              generic @334.14,274,18.86,16
-               text @340.14,275.5,6.86,13 t="2"
+             generic @335,272,20,20
+              generic @337,274,16,16
+               text @341.8,276,6.4,12 t="2"
            generic @313,315,42,34
             generic @313,322,2.5,20
             button #ai-ws:rail:r:files @318,316,32,32 lb="Files" ck=false tab

@@ -155,7 +155,7 @@ generic @0,0,1100,900
       generic @301,259,758,32
        generic @301,259,758,32
         text @301,266,44.72,18 t="API key"
-        button #spoiler-key-pill @357.72,259,214.76,32 lb="Hide secret" tab
+        button #spoiler-key-pill @357.72,259,214.76,32 lb="API key" ck tab
          image @370.72,268,14,14 deco
          text @390.72,267,168.76,16 t="sk_live_weft_0c963c05"
       generic @301,303,758,18
@@ -174,7 +174,7 @@ generic @0,0,1100,900
       generic @301,489,758,32
        generic @301,489,758,32
         text @301,496,99.85,18 t="The butler did it:"
-        button #spoiler-words-pill @412.85,489,165.29,32 lb="Hide secret" tab
+        button #spoiler-words-pill @412.85,489,165.29,32 lb="Who did it" ck tab
          image @425.85,498,14,14 deco
          text @445.85,497,119.29,16 t="it was the gardener"
       generic #spoiler-words:code @301,533,758,36

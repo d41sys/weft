@@ -133,7 +133,7 @@ generic @0,0,1100,900
         region #dynamic-island-demo @301,259,758,136 lb="Dynamic Island"
          generic #dynamic-island-demo:pill @500,259,360,100
           generic @515,272,330,20
-           status @515,275,14,14 lb="Success"
+           status @515,275,14,14 lb="Info"
             generic @515,275,14,14
              generic @518,278,8,8
            text @537,274,251.6,16 t="Deploying weft-kit"

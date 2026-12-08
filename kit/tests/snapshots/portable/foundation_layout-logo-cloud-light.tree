@@ -158,7 +158,7 @@ generic @0,0,1100,900
        heading @301,208,758,22 t="Basic"
        text @301,232,758,18 t="A caption over a strip of brands, each an icon and a name."
       generic @301,262,758,92
-       region #logo-cloud-strip @301,262,758,92 lb="Customer logos"
+       region #logo-cloud-strip @301,262,758,92 lb="Trusted by teams who ship every day"
         text @581.91,277,196.18,14 t="Trusted by teams who ship every day"
         generic @316,301,728,38
          generic @316,301,139.2,38

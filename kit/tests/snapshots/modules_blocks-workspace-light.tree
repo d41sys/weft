@@ -280,11 +280,11 @@ generic @0,0,1100,900
              text @314,345,156,54 t="plan.md\nmain.rs\nnotes.txt"
            splitter #workspace-main:sidebar:divider @482,307,10,345 lb="Resize sidebar" tab
             generic @485.5,465.5,3,28
-           generic #workspace-main:inspector @492,307,570.24,345
-            generic @492,307,340.24,345
-             generic @492,307,340.24,35
-              generic @492,307,340.24,34
-               tablist #workspace-main:tabs @492,307,340.24,34 lb="Open files" sc=0,0,0,0 end
+           generic #workspace-main:inspector @492,307,566,345
+            generic @492,307,336,345
+             generic @492,307,336,35
+              generic @492,307,336,34
+               tablist #workspace-main:tabs @492,307,304,34 lb="Open files" sc=0,0,36.24,0 end
                 tab #workspace-main:tabs:plan @492,307,111.16,34 lb="plan.md" tab
                  generic @492,311,111.16,24
                   image @500,317,12,12 deco
@@ -306,18 +306,21 @@ generic @0,0,1100,900
                   button #workspace-main:tabs:notes:close @804.24,311,24,24 lb="Close notes.txt" tab
                    image @809.24,316,14,14 deco
                  generic #workspace-main:tabs:notes:bar @751.55,339.6,46.11,0.8
-              generic @492,341,340.24,1
-             tabpanel #workspace-main:tabs:panel @492,342,340.24,310 lb="plan.md"
-              generic #workspace-main:tabs:panel:plan.md @492,342,340.24,68
-               generic #workspace-body @492,342,340.24,68
-                text @504,354,316.24,18 t="plan.md"
-                text @504,380,316.24,18 t="The open tab's editor or preview goes here."
-            splitter #workspace-main:inspector:divider @832.24,307,10,345 lb="Resize inspector" tab
-             generic @835.74,465.5,3,28
-            generic @842.24,307,220,345
-             generic #workspace-inspector @842.24,307,220,345
-              text @854.24,319,196,18 t="Properties"
-              text @854.24,345,196,36 t="Size, owner and history of the open file."
+               generic @800,308,28,32
+                button #workspace-main:tabs:more @800,308,28,28 lb="" tab
+                 image @807,315,14,14 deco
+              generic @492,341,336,1
+             tabpanel #workspace-main:tabs:panel @492,342,336,310 lb="plan.md"
+              generic #workspace-main:tabs:panel:plan.md @492,342,336,68
+               generic #workspace-body @492,342,336,68
+                text @504,354,312,18 t="plan.md"
+                text @504,380,312,18 t="The open tab's editor or preview goes here."
+            splitter #workspace-main:inspector:divider @828,307,10,345 lb="Resize inspector" tab
+             generic @831.5,465.5,3,28
+            generic @838,307,220,345
+             generic #workspace-inspector @838,307,220,345
+              text @850,319,196,18 t="Properties"
+              text @850,345,196,36 t="Size, owner and history of the open file."
           contentinfo @302,652,756,28
            generic @305,655,61.43,22
             generic @305,655,61.43,22

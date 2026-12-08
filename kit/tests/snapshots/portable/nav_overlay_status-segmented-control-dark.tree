@@ -320,15 +320,15 @@ generic @0,0,1100,900
       generic @301,1108,758,92
        generic @301,1108,758,92
         radiogroup #segmented-control-panel @301,1136,309.31,36 lb="Panel"
-         tab #segmented-control-panel:0 @305,1140,74.85,28
+         tab #segmented-control-panel:0 @305,1140,74.85,28 lb="Files"
           image @318,1147,14,14 deco
           text @338,1146,28.85,16 t="Files"
-         tab #segmented-control-panel:1 @381.85,1140,132.81,28
+         tab #segmented-control-panel:1 @381.85,1140,132.81,28 lb="Changes"
           image @394.85,1147,14,14 deco
           text @414.85,1146,55.92,16 t="Changes"
           generic @476.77,1144,24.9,20
            text @485.77,1147,6.9,14 t="3"
-         tab #segmented-control-panel:2 @516.66,1140,89.65,28
+         tab #segmented-control-panel:2 @516.66,1140,89.65,28 lb="Search"
           image @529.66,1147,14,14 deco
           text @549.66,1146,43.65,16 t="Search"
         radiogroup #segmented-control-side @622.31,1108,180,92 lb="Side"
@@ -336,13 +336,13 @@ generic @0,0,1100,900
           generic #segmented-control-side:pre @626.31,1112,172,0
           generic #segmented-control-side:pill @626.31,1112,172,29.33
           generic #segmented-control-side:post @626.31,1141.33,172,54.67
-         generic #segmented-control-side:0 @626.31,1112,172,28
+         generic #segmented-control-side:0 @626.31,1112,172,28 lb="Inbox"
           image @639.31,1119,14,14 deco
           text @659.31,1118,126,16 t="Inbox"
-         generic #segmented-control-side:1 @626.31,1140,172,28
+         generic #segmented-control-side:1 @626.31,1140,172,28 lb="Sent"
           image @639.31,1147,14,14 deco
           text @659.31,1146,126,16 t="Sent"
-         generic #segmented-control-side:2 @626.31,1168,172,28
+         generic #segmented-control-side:2 @626.31,1168,172,28 lb="Drafts"
           image @639.31,1175,14,14 deco
           text @659.31,1174,126,16 t="Drafts"
       generic @301,1212,758,18

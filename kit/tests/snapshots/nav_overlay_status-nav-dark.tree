@@ -214,9 +214,9 @@ generic @0,0,1100,900
            link #nav-demo:/inbox @310,379,222,40 lb="Inbox, 12" tab
             generic @320,391,16,16
              image @321,392,14,14 deco
-            text @344,391,137.58,16 t="Inbox, 12"
-            generic @489.58,389,32.42,20
-             text @498.58,392.5,14.42,13 t="9+"
+            text @344,391,139.78,16 t="Inbox"
+            generic @491.78,389,30.22,20
+             text @500.78,392.5,12.22,13 t="12"
            link #nav-demo:/updates @310,421,222,40 lb="Updates" tab
             generic @320,433,16,16
              image @321,434,14,14 deco

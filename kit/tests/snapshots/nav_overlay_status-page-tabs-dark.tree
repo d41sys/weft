@@ -220,11 +220,11 @@ generic @0,0,1100,900
        generic @301,525,758,76
         navigation #page-tabs-range @301,525,758,32 lb="Report range" sc=0,0,0,0 end
          group #page-tabs-range:track @301,525,188.25,32 lb="Report range"
-          link #page-tabs-range:0 @305,529,49.73,24
+          link #page-tabs-range:0 @305,529,49.73,24 lb="Day"
            text @318,533,23.73,16 t="Day"
-          link #page-tabs-range:1 @356.73,529,60.26,24
+          link #page-tabs-range:1 @356.73,529,60.26,24 lb="Week"
            text @369.73,533,34.26,16 t="Week"
-          link #page-tabs-range:2 @419,529,66.25,24
+          link #page-tabs-range:2 @419,529,66.25,24 lb="Month"
            text @432,533,40.25,16 t="Month"
         generic @301,569,758,32
          button #page-tabs-arrive @301,569,101.81,32 lb="Page arrived" dis

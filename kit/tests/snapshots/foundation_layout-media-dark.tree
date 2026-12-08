@@ -160,7 +160,7 @@ generic @0,0,1100,900
       generic @301,261,758,236
        generic #media-basic-frame @301,261,758,236
         image #media-basic-frame:frame @301,261,420,210 lb="A colour chart"
-         generic @301,261,420,210
+         image @301,261,420,210 lb="A colour chart"
         text @301,479,758,18 t="The colour chart the visual tests draw."
       generic @301,509,758,18
        generic @301,509,758,18
@@ -179,17 +179,17 @@ generic @0,0,1100,900
         generic @301,675,200,224
          generic #media-fit-cover @301,675,200,200
           image #media-fit-cover:frame @301,675,200,200 lb="Covered"
-           generic @301,675,200,200
+           image @301,675,200,200 lb="Covered"
          text @301,883,200,16 t="Cover"
         generic @517,675,200,224
          generic #media-fit-contain @517,675,200,200
           image #media-fit-contain:frame @517,675,200,200 lb="Contained"
-           generic @518,676,198,198
+           image @518,676,198,198 lb="Contained"
          text @517,883,200,16 t="Contain · border"
         generic @733,675,200,224
          generic #media-fit-fill @733,675,200,200
           image #media-fit-fill:frame @733,675,200,200 lb="Stretched"
-           generic @733,675,200,200
+           image @733,675,200,200 lb="Stretched"
          text @733,883,200,16 t="Fill · radius 24"
       generic #media-fit:code @301,911,758,36
        button #media-fit:code:header @301,911,758,36 lb="Code" tab
@@ -216,6 +216,8 @@ generic @0,0,1100,900
          generic #media-states-failed @733,1067,200,133.33
           image #media-states-failed:frame @733,1067,200,133.33 lb="The picture did not load"
            generic @733,1067,200,133.33
+            image @823,1111.67,20,20 deco
+            text @770.34,1139.67,125.32,16 t="The picture did not load"
          text @733,1208.33,200,16 t="failed"
       generic #media-states:code @301,1236.33,758,36
        button #media-states:code:header @301,1236.33,758,36 lb="Code" tab
@@ -229,7 +231,7 @@ generic @0,0,1100,900
       generic @301,1392.33,758,180
        generic #media-lightbox-frame @301,1392.33,758,180
         button #media-lightbox-frame:frame @301,1392.33,180,180 lb="Enlarge the weft mark" tab
-         generic @301,1392.33,180,180
+         image @301,1392.33,180,180 lb="The weft mark"
       generic @301,1584.33,758,18
        generic @301,1584.33,758,18
         text @301,1584.33,6.06,18 t="•"

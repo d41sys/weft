@@ -260,16 +260,16 @@ generic @0,0,1100,900
       generic @301,262,758,54
        generic @301,262,758,54
         generic #reaction-bar-post @301,262,758,24
-         button #rx:like @301,262,46.13,24 lb="Like (11)" ck=false tab
+         button #reaction-bar-post:like @301,262,46.13,24 lb="Like (11)" ck=false tab
           image @311,268,12,12 deco
           text @328,267,9.13,14 t="11"
-         button #rx:love @353.13,262,43.63,24 lb="Love (5)" ck tab
+         button #reaction-bar-post:love @353.13,262,43.63,24 lb="Love (5)" ck tab
           image @363.13,268,12,12 deco
           text @380.13,267,6.63,14 t="5"
-         button #rx:party @402.76,262,43.78,24 lb="Celebrate (2)" ck=false tab
+         button #reaction-bar-post:party @402.76,262,43.78,24 lb="Celebrate (2)" ck=false tab
           image @412.76,268,12,12 deco
           text @429.76,267,6.78,14 t="2"
-         button #rx:idea @452.54,262,44.1,24 lb="Insightful (0)" ck=false tab
+         button #reaction-bar-post:idea @452.54,262,44.1,24 lb="Insightful (0)" ck=false tab
           image @462.54,268,12,12 deco
           text @479.54,267,7.1,14 t="0"
         text #reaction-bar-total @301,298,758,18 t="18 reactions"
