@@ -356,9 +356,8 @@ impl<S: 'static> MultiSelect<S> {
             );
         }
 
-        let panel = overlay_surface(t, col())
+        let panel = col()
             .w(260.0)
-            .clip()
             .child(
                 row()
                     .w_full()
@@ -383,8 +382,11 @@ impl<S: 'static> MultiSelect<S> {
             .child(Divider::horizontal().build(cx))
             .child(footer);
 
-        let mut ov = overlay()
+        // The overlay carries the surface and its enter and exit, so the panel stays while it
+        // fades out.
+        let mut ov = overlay_surface(t, overlay())
             .key(format!("{}:ov", self.key))
+            .clip()
             .anchor(anchor_key)
             .placement(
                 Placement::default()

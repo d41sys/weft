@@ -5,6 +5,7 @@ use std::rc::Rc;
 use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text};
 
 use crate::look::{Action, pressable, quick};
+use crate::typography::TypeSize;
 
 /// Visual tone of a [`Link`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -42,6 +43,7 @@ pub struct Link<S> {
     leading: Option<Builtin>,
     external: bool,
     disabled: bool,
+    size: TypeSize,
     on_press: Option<Action<S>>,
 }
 
@@ -56,6 +58,7 @@ impl<S: 'static> Link<S> {
             leading: None,
             external: false,
             disabled: false,
+            size: TypeSize::Md,
             on_press: None,
         }
     }
@@ -87,6 +90,13 @@ impl<S: 'static> Link<S> {
     /// Disables pointer and keyboard activation when `true`.
     pub fn disabled(mut self, on: bool) -> Self {
         self.disabled = on;
+        self
+    }
+
+    /// Sets the step of the text scale the words are in ([`TypeSize::Md`] unless told
+    /// otherwise): a link in a caption, a crumb of a path.
+    pub fn size(mut self, size: TypeSize) -> Self {
+        self.size = size;
         self
     }
 
@@ -126,7 +136,7 @@ impl<S: 'static> Link<S> {
         }
         content = content.child(
             text(self.label.clone())
-                .font_size(t.text.md.size)
+                .font_size(self.size.of(t).size)
                 .weight(t.text.weight.medium)
                 .color(ink),
         );

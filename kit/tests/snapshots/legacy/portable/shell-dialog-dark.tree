@@ -174,8 +174,8 @@ generic @0,0,1100,1200 hov
     button #tb-delete @1047,92,28,28 lb="Delete" tab
      image @1054,99,14,14 deco
    navigation #crumbs @232,141,848,22 lb="You are here"
-    text #crumbs:0 @232,141,52.71,22 lb="Home"
-     text @240,144,36.71,16 t="Home"
+    text #crumbs:0 @232,141,40.71,22 lb="Home"
+     text @234,144,36.71,16 t="Home"
    text #shell-readout @232,179,848,16 t="Last: none, plain, drafts"
    generic @232,211,848,829
     generic @232,211,556,131
@@ -257,8 +257,8 @@ generic @0,0,1100,1200 hov
          image @834,706,14,14 deco
        generic @821,733,232,290 sc=0,0,0,0 end
         button #side:section:mail @829,741,216,22 lb="Mail" tab
-         image #side:sec:mail:chev @837,746,12,12 deco
-         text @853,745,22.22,14 t="Mail"
+         image #side:section:mail:chevron @837,746,12,12 deco
+         text @855,745,182,14 t="Mail"
         generic #side:sec:mail:wrap @829,767,216,145
          list #side:sec:mail:rows @829,767,216,145 lb="Mail"
           listitem #side:row:inbox @829,767,216,32 lb="Inbox" tab
@@ -284,8 +284,8 @@ generic @0,0,1100,1200 hov
            generic @861,887,176,19
             text @861,887,176,19 t="Archive"
         button #side:section:labels @829,916,216,22 lb="Labels" tab
-         image #side:sec:labels:chev @837,921,12,12 deco
-         text @853,920,34.83,14 t="Labels"
+         image #side:section:labels:chevron @837,921,12,12 deco
+         text @855,920,182,14 t="Labels"
         generic #side:sec:labels:wrap @829,942,216,64
          list #side:sec:labels:rows @829,942,216,64 lb="Labels"
           listitem #side:row:work @829,942,216,31 lb="Work" tab

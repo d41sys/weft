@@ -51,8 +51,14 @@ pub struct InfiniteScroll<S> {
 }
 
 impl<S: 'static> InfiniteScroll<S> {
-    /// A feed named `label` of `items`.
-    pub fn new(key: impl Into<Key>, label: impl Into<String>, items: Vec<El<S>>) -> Self {
+    /// A feed named `label` of `items`; `loading_label` (the app's words, "Loading more") names
+    /// the spinner for tools while more is loading.
+    pub fn new(
+        key: impl Into<Key>,
+        label: impl Into<String>,
+        loading_label: impl Into<String>,
+        items: Vec<El<S>>,
+    ) -> Self {
         InfiniteScroll {
             key: key.into(),
             label: label.into(),
@@ -62,7 +68,7 @@ impl<S: 'static> InfiniteScroll<S> {
             threshold: 160.0,
             height: None,
             gap: None,
-            loading_label: "Loading more".to_string(),
+            loading_label: loading_label.into(),
             done_label: None,
             on_load_more: None,
         }
@@ -95,12 +101,6 @@ impl<S: 'static> InfiniteScroll<S> {
     /// The room between items, px (the theme's `s2` by default).
     pub fn gap(mut self, px: f32) -> Self {
         self.gap = Some(px.max(0.0));
-        self
-    }
-
-    /// The name of the spinner for tools ("Loading more" by default).
-    pub fn loading_label(mut self, words: impl Into<String>) -> Self {
-        self.loading_label = words.into();
         self
     }
 
