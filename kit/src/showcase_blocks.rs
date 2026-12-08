@@ -5,8 +5,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cap, Color, Cx, El, Family, Join, Key, Path, Point, Rect, Role, TextAlign,
-    col, el, icon, path, row, text, text_field, wrap_row,
+    Act, Align, Builtin, Cap, Color, Cx, El, Family, Join, Justify, Key, Path, Point, Rect, Role,
+    TextAlign, col, el, icon, path, row, text, text_field, wrap_row,
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
@@ -15,11 +15,13 @@ use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::input_shell::InputShell;
 use crate::look::{
-    Action, Handler, hover, hover_selected, hover_surface, input_font_size, pressable, quick,
-    selected_fill, tone_color, tone_ink, tone_tint,
+    Action, Handler, hover, hover_selected, input_font_size, pressable, quick, selected_fill,
+    tone_color, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
+use crate::segment_track::{Segment, SegmentTrack};
 use crate::status_indicator::{StatusIndicator, StatusState};
+use crate::tag::{Tag, TagSize};
 
 // ---------------------------------------------------------------------------
 // 1. CtaBanner (Split & Centered Conversion Blocks)
@@ -125,18 +127,7 @@ impl<S: 'static> CtaBanner<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        let badge = row()
-            .h(20.0)
-            .pad_xy(8.0, 0.0)
-            .center()
-            .radius(t.radii.pill)
-            .fill(tone_tint(t, Tone::Accent))
-            .child(
-                text(self.eyebrow)
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.semibold)
-                    .color(tone_ink(t, Tone::Accent)),
-            );
+        let badge = Tag::new(self.eyebrow).tone(Tone::Accent).build(cx);
 
         let mut pri = Button::new(format!("{}:pri", self.key), self.primary_cta)
             .variant(ButtonVariant::Primary)
@@ -606,40 +597,35 @@ impl<S: 'static> ResourceDirectory<S> {
         let c = &t.colors;
         let visible = filter_directory(&self.items, &self.active_category);
 
-        let mut bar = row().w_full().align(Align::Center).gap(6.0);
+        let mut track = SegmentTrack::new(format!("{}:cats", self.key), "Category")
+            .role(Role::TabList)
+            .size(ButtonSize::Compact)
+            .equal(false)
+            .selected(
+                self.categories
+                    .iter()
+                    .position(|cat| cat == &self.active_category),
+            );
         for cat in &self.categories {
-            let active = cat == &self.active_category;
-            let mut chip = row()
+            track = track.segment(Segment::new(cat.clone()));
+        }
+        let tabs = track.build_with(cx, |i, cell| {
+            let cat = &self.categories[i];
+            let mut cell = cell
                 .key(format!("{}:cat:{cat}", self.key))
                 .role(Role::Tab)
                 .label(cat.clone())
-                .selected(active)
-                .h(26.0)
-                .pad_xy(10.0, 0.0)
-                .center()
-                .radius(t.radii.pill)
-                .fill(if active { c.accent } else { c.sunken })
-                .hover_fill(if active {
-                    hover_surface(t, c.accent)
-                } else {
-                    hover_surface(t, c.sunken)
-                })
-                .border(1.0, if active { c.accent } else { c.line })
-                .animate(quick(t))
-                .child(
-                    text(cat.clone())
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(if active { c.on_accent } else { c.text_body }),
-                );
-            if let Some(ref cb) = self.on_category {
+                .selected(cat == &self.active_category)
+                .focusable();
+            if let Some(cb) = &self.on_category {
                 let f = Rc::clone(cb);
                 let cat_s = cat.clone();
-                chip = chip.on_press_with(move |s, a| f(s, a, cat_s.clone()));
+                cell = cell.on_press_with(move |s, a| f(s, a, cat_s.clone()));
             }
-            bar = bar.child(pressable(t, chip, false));
-        }
-        bar = bar.child(el().grow(1.0)).child(
+            cell
+        });
+        let bar = row().w_full().align(Align::Center).gap(6.0).child(tabs);
+        let bar = bar.child(el().grow(1.0)).child(
             text(format!("{} curated", visible.len()))
                 .family(Family::Mono)
                 .font_size(t.text.xs.size)
@@ -957,20 +943,10 @@ impl<S: 'static> SplitShowcase<S> {
                                 .grow(1.0),
                         )
                         .child(
-                            row()
-                                .h(22.0)
-                                .pad_xy(8.0, 0.0)
-                                .center()
-                                .radius(t.radii.pill)
-                                .fill(tone_tint(t, p_tone))
-                                .border(1.0, accent_col.with_alpha(0.4))
-                                .child(
-                                    text(p_badge)
-                                        .family(Family::Mono)
-                                        .font_size(t.text.xs.size)
-                                        .weight(t.text.weight.semibold)
-                                        .color(tone_ink(t, p_tone)),
-                                ),
+                            Tag::new(p_badge)
+                                .tone(p_tone)
+                                .size(TagSize::Medium)
+                                .build(cx),
                         ),
                 )
                 .child(
@@ -1134,48 +1110,40 @@ impl<S: 'static> SlideDeckPreview<S> {
         let total = self.slides.len().max(1);
         let cur = self.slides.get(self.active);
 
-        let mut thumbs = col().w(136.0).shrink(0.0).gap(6.0);
+        // A vertical tab list of slides; each tab is a button told to tools as a tab.
+        let mut thumbs = col()
+            .w(136.0)
+            .shrink(0.0)
+            .gap(6.0)
+            .role(Role::TabList)
+            .label("Slides");
         for (i, sl) in self.slides.iter().enumerate() {
             let active = i == self.active;
-            let mut th = row()
-                .key(format!("{}:s:{i}", self.key))
-                .role(Role::Tab)
-                .label(sl.title.clone())
-                .selected(active)
-                .w_full()
-                .pad_xy(8.0, 7.0)
-                .gap(7.0)
-                .align(Align::Center)
-                .radius(t.radii.small)
-                .fill(if active { c.sunken } else { Color::TRANSPARENT })
-                .hover_fill(if active {
-                    hover_surface(t, c.sunken)
-                } else {
-                    hover(t)
-                })
-                .border(1.0, if active { c.accent } else { c.line })
-                .animate(quick(t))
-                .child(
-                    text(format!("{:02}", i + 1))
-                        .family(Family::Mono)
-                        .font_size(t.text.xs.size)
-                        .color(if active { c.accent } else { c.text_muted }),
-                )
-                .child(
-                    text(sl.title.clone())
-                        .font_size(t.text.xs.size)
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(c.text_strong),
-                );
-            if let Some(ref cb) = self.on_select {
-                let f = Rc::clone(cb);
-                th = th.on_press_with(move |s, a| f(s, a, i));
+            let mut th = Button::new(
+                format!("{}:s:{i}", self.key),
+                format!("{:02}  {}", i + 1, sl.title),
+            )
+            .variant(if active {
+                ButtonVariant::Outline
+            } else {
+                ButtonVariant::Ghost
+            })
+            .size(ButtonSize::Compact);
+            if !active {
+                th = th.tone(Tone::Neutral);
             }
-            thumbs = thumbs.child(pressable(t, th, false));
+            if let Some(cb) = &self.on_select {
+                let f = Rc::clone(cb);
+                th = th.on_press(move |s, a| f(s, a, i));
+            }
+            thumbs = thumbs.child(
+                th.build(cx)
+                    .role(Role::Tab)
+                    .label(sl.title.clone())
+                    .selected(active)
+                    .w_full()
+                    .justify(Justify::Start),
+            );
         }
 
         let (s_title, s_sub, s_tone) = cur
@@ -1210,19 +1178,9 @@ impl<S: 'static> SlideDeckPreview<S> {
                     .pad(18.0)
                     .gap(8.0)
                     .child(
-                        row()
-                            .h(20.0)
-                            .pad_xy(8.0, 0.0)
-                            .center()
-                            .radius(t.radii.pill)
-                            .fill(tone_tint(t, s_tone))
-                            .child(
-                                text(format!("Slide {:02} / {:02}", self.active + 1, total))
-                                    .family(Family::Mono)
-                                    .font_size(t.text.xs.size)
-                                    .weight(t.text.weight.semibold)
-                                    .color(tone_ink(t, s_tone)),
-                            ),
+                        Tag::new(format!("Slide {:02} / {:02}", self.active + 1, total))
+                            .tone(s_tone)
+                            .build(cx),
                     )
                     .child(
                         text(s_title)

@@ -13,8 +13,9 @@ use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{
     Handler, gentle, held, hover, hover_selected, hover_surface, pressable, quick, selected_fill,
-    tone_color, tone_ink, tone_tint,
+    tone_color,
 };
+use crate::tag::{Tag, TagSize};
 
 /// One day / bucket inside a [`Tracker`] uptime strip.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -702,17 +703,10 @@ impl<S: 'static> CategoryBar<S> {
                                     .color(c.text_strong),
                             )
                             .child(
-                                row()
-                                    .pad_xy(7.0, 2.0)
-                                    .radius(t.radii.pill)
-                                    .fill(tone_tint(t, pct_tone))
-                                    .child(
-                                        text(format!("{pct:.0}%"))
-                                            .family(Family::Mono)
-                                            .font_size(t.text.xs.size)
-                                            .weight(t.text.weight.semibold)
-                                            .color(tone_ink(t, pct_tone)),
-                                    ),
+                                Tag::new(format!("{pct:.0}%"))
+                                    .tone(pct_tone)
+                                    .size(TagSize::Small)
+                                    .build(cx),
                             ),
                     )
                     .child(bar_track)

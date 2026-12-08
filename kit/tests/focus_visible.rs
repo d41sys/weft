@@ -182,7 +182,7 @@ fn templates_controls_show_visible_focus_indicators() {
         "set:tab:General",
         "ai:th:0",
         "ai:send",
-        "onb:r:eng",
+        "onb:r:0",
     ] {
         assert_focus_ring_visible(&mut rt, key);
     }
