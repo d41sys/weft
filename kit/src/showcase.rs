@@ -132,7 +132,7 @@ impl<S: 'static> Carousel<S> {
                 .pressed_scale(crate::look::PRESS_SCALE)
                 .label(format!("Slide {}", i + 1))
                 .size(if on { 18.0 } else { 6.0 }, 6.0)
-                .radius(3.0)
+                .radius(t.radii.pill)
                 .fill(if on { c.accent } else { c.line_strong })
                 .animate(slip_spring());
             if let Some(cb) = &self.on_change
@@ -375,14 +375,14 @@ impl<S: 'static> Steps<S> {
                 StepState::Done => el()
                     .size(24.0, 24.0)
                     .shrink(0.0)
-                    .radius(12.0)
+                    .radius(t.radii.pill)
                     .fill(c.accent)
                     .center()
                     .child(icon(Builtin::Check).size(12.0).color(c.on_accent).el()),
                 StepState::Current => el()
                     .size(24.0, 24.0)
                     .shrink(0.0)
-                    .radius(12.0)
+                    .radius(t.radii.pill)
                     .fill(c.raised)
                     .border(1.5, c.accent)
                     .center()
@@ -395,7 +395,7 @@ impl<S: 'static> Steps<S> {
                 StepState::Upcoming => el()
                     .size(24.0, 24.0)
                     .shrink(0.0)
-                    .radius(12.0)
+                    .radius(t.radii.pill)
                     .fill(c.sunken)
                     .border(1.0, c.line)
                     .center()
@@ -422,7 +422,8 @@ impl<S: 'static> Steps<S> {
                     }),
             );
             if let Some(cap) = step.caption {
-                label_col = label_col.child(text(cap).font_size(11.0).color(c.text_muted));
+                label_col =
+                    label_col.child(text(cap).font_size(t.text.xs.size).color(c.text_muted));
             }
             let item_row = row()
                 .align(Align::Center)
@@ -451,7 +452,7 @@ impl<S: 'static> Steps<S> {
             };
             bar = bar.child(node);
             if i + 1 < total {
-                bar = bar.child(el().grow(1.0).min_w(12.0).h(1.5).radius(1.0).fill(
+                bar = bar.child(el().grow(1.0).min_w(12.0).h(1.5).radius(t.radii.pill).fill(
                     if step.state == StepState::Done {
                         c.accent
                     } else {

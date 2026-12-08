@@ -1141,7 +1141,7 @@ impl<S: 'static> Shared<S> {
                             .top(-1.0)
                             .h(2.0)
                             .fill(c.accent)
-                            .radius(1.0),
+                            .radius(t.radii.pill),
                     ),
                     Place::After(_) => line.child(
                         el().key(format!("{key}:line"))
@@ -1151,7 +1151,7 @@ impl<S: 'static> Shared<S> {
                             .bottom(-1.0)
                             .h(2.0)
                             .fill(c.accent)
-                            .radius(1.0),
+                            .radius(t.radii.pill),
                     ),
                 };
             }

@@ -9,7 +9,7 @@ use weft::{Act, Align, Color, Cx, El, Family, Key, Role, col, el, row, text};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
-use crate::look::{Handler, held, hover, pressable, quick, scaled, selected_fill, tone_color};
+use crate::look::{Handler, held, hover, pressable, quick, selected_fill, tone_color};
 
 /// One timed span in a [`TraceWaterfall`].
 #[derive(Clone, Debug, PartialEq)]
@@ -135,7 +135,7 @@ impl<S: 'static> TraceWaterfall<S> {
                     .child(
                         text(format!("{ms:.1}ms"))
                             .family(Family::Mono)
-                            .font_size(scaled(t, 11.0))
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted)
                             .margin_xy(4.0, 0.0),
                     ),
@@ -164,7 +164,7 @@ impl<S: 'static> TraceWaterfall<S> {
                     .shrink(0.0)
                     .text_align(weft::TextAlign::End)
                     .family(Family::Mono)
-                    .font_size(scaled(t, 11.0))
+                    .font_size(t.text.xs.size)
                     .weight(t.text.weight.semibold)
                     .color(c.text_strong),
             );
@@ -191,7 +191,12 @@ impl<S: 'static> TraceWaterfall<S> {
                 name_cell = name_cell.child(el().w(indent).h(1.0).shrink(0.0));
             }
             name_cell = name_cell
-                .child(el().size(6.0, 6.0).radius(3.0).fill(bar_col).shrink(0.0))
+                .child(
+                    el().size(6.0, 6.0)
+                        .radius(t.radii.pill)
+                        .fill(bar_col)
+                        .shrink(0.0),
+                )
                 .child(
                     text(sp.name.clone())
                         .family(Family::Mono)
@@ -207,7 +212,7 @@ impl<S: 'static> TraceWaterfall<S> {
             if let Some(svc) = &sp.service {
                 name_cell = name_cell.child(
                     text(svc.clone())
-                        .font_size(scaled(t, 11.0))
+                        .font_size(t.text.xs.size)
                         .color(c.text_muted)
                         .wrap(false),
                 );
@@ -224,7 +229,7 @@ impl<S: 'static> TraceWaterfall<S> {
                         .grow(dur_frac)
                         .min_w(4.0)
                         .h(12.0)
-                        .radius(3.0)
+                        .radius(t.radii.small)
                         .fill(bar_col),
                 )
                 .child(el().w(0.0).grow(tail_frac));
@@ -259,7 +264,7 @@ impl<S: 'static> TraceWaterfall<S> {
                         .shrink(0.0)
                         .text_align(weft::TextAlign::End)
                         .family(Family::Mono)
-                        .font_size(scaled(t, 11.0))
+                        .font_size(t.text.xs.size)
                         .color(c.text_muted),
                 );
 

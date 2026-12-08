@@ -444,7 +444,7 @@ impl<S: 'static> Tabs<S> {
                     .child(
                         el().key(format!("{name}:bar"))
                             .h(2.0)
-                            .radius(1.0)
+                            .radius(t.radii.pill)
                             .fill(if on { c.accent } else { Color::TRANSPARENT })
                             .scale(if on { 1.0 } else { 0.4 })
                             .opacity(if on { 1.0 } else { 0.0 })

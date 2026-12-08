@@ -195,7 +195,7 @@ impl<S: 'static> PetalChart<S> {
                 .left(center - 33.0)
                 .top(center - 33.0)
                 .size(66.0, 66.0)
-                .radius(33.0)
+                .radius(t.radii.pill)
                 .fill(c.raised)
                 .border(1.0, c.line)
                 .center()
@@ -203,11 +203,11 @@ impl<S: 'static> PetalChart<S> {
                 .child(
                     text(hub_val)
                         .family(Family::Mono)
-                        .font_size(12.0)
+                        .font_size(t.text.sm.size)
                         .weight(t.text.weight.semibold)
                         .color(c.text_strong),
                 )
-                .child(text(hub_cap).font_size(11.0).color(c.text_muted)),
+                .child(text(hub_cap).font_size(t.text.xs.size).color(c.text_muted)),
         );
 
         let mut legend = col().grow(1.0).gap(4.0);
@@ -238,7 +238,12 @@ impl<S: 'static> PetalChart<S> {
                             Color::TRANSPARENT
                         },
                     )
-                    .child(el().size(8.0, 8.0).radius(4.0).fill(swatch_col).shrink(0.0))
+                    .child(
+                        el().size(8.0, 8.0)
+                            .radius(t.radii.pill)
+                            .fill(swatch_col)
+                            .shrink(0.0),
+                    )
                     .child(
                         text(p.label.clone())
                             .font_size(t.text.xs.size)
@@ -253,7 +258,7 @@ impl<S: 'static> PetalChart<S> {
                     .child(
                         text(p.readout.clone())
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_strong)
                             .w(48.0)
@@ -389,7 +394,7 @@ impl<S: 'static> RotationRuler<S> {
                     .left(pcx - 4.0)
                     .top(pcy - 4.0)
                     .size(8.0, 8.0)
-                    .radius(4.0)
+                    .radius(t.radii.pill)
                     .fill(c.raised)
                     .border(2.0, level_col),
             );
@@ -460,7 +465,7 @@ impl<S: 'static> RotationRuler<S> {
                     .left(needle_x - 1.5)
                     .top(2.0)
                     .size(3.0, rh - 4.0)
-                    .radius(1.5)
+                    .radius(t.radii.pill)
                     .fill(level_col)
                     .animate(slip_spring()),
             );
@@ -528,13 +533,13 @@ impl<S: 'static> RotationRuler<S> {
             let is_reset = idx == 2;
             let lbl_el = if is_reset {
                 text(lbl)
-                    .font_size(11.0)
+                    .font_size(t.text.xs.size)
                     .weight(t.text.weight.medium)
                     .color(c.text_strong)
             } else {
                 text(lbl)
                     .family(Family::Mono)
-                    .font_size(11.0)
+                    .font_size(t.text.xs.size)
                     .weight(t.text.weight.medium)
                     .color(c.text_strong)
             };
@@ -587,7 +592,7 @@ impl<S: 'static> RotationRuler<S> {
                         .child(
                             text(deg_str)
                                 .family(Family::Mono)
-                                .font_size(12.0)
+                                .font_size(t.text.sm.size)
                                 .weight(t.text.weight.semibold)
                                 .color(level_col),
                         ),
@@ -793,7 +798,7 @@ impl<S: 'static> ApiHealthMonitor<S> {
                 .child(icon(Builtin::Zap).size(12.0).color(c.text_strong).el())
                 .child(
                     text("Ping")
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.medium)
                         .color(c.text_strong),
                 ),
@@ -835,7 +840,7 @@ impl<S: 'static> ApiHealthMonitor<S> {
                     } else {
                         "Simulate outage"
                     })
-                    .font_size(11.5)
+                    .font_size(t.text.xs.size)
                     .weight(t.text.weight.medium)
                     .color(if self.incident_active {
                         tone_color(t, Tone::Danger)
@@ -891,27 +896,31 @@ impl<S: 'static> ApiHealthMonitor<S> {
                 .gap(16.0)
                 .child(
                     text(format!("Check #{}", idx + 1))
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.medium)
                         .color(c.text_strong),
                 )
                 .child(
                     text(format!("{} ms", ch.latency_ms))
                         .family(Family::Mono)
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .color(c.text_body),
                 )
                 .child(
                     text(format!("HTTP {}", ch.status_code))
                         .family(Family::Mono)
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .color(tone_color(t, ch.state.tone())),
                 )
                 .child(el().grow(1.0))
-                .child(text(ch.when.clone()).font_size(11.5).color(c.text_muted)),
+                .child(
+                    text(ch.when.clone())
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted),
+                ),
             None => row().child(
                 text("No checks recorded")
-                    .font_size(11.5)
+                    .font_size(t.text.xs.size)
                     .color(c.text_muted),
             ),
         };
@@ -953,7 +962,7 @@ impl<S: 'static> ApiHealthMonitor<S> {
                                                 .fill(tone_tint(t, status_tone))
                                                 .child(
                                                     text(overall.label())
-                                                        .font_size(11.0)
+                                                        .font_size(t.text.xs.size)
                                                         .weight(t.text.weight.medium)
                                                         .color(tone_color(t, status_tone)),
                                                 ),
@@ -965,13 +974,13 @@ impl<S: 'static> ApiHealthMonitor<S> {
                                         .child(
                                             text(format!("{uptime:.2}% uptime"))
                                                 .family(Family::Mono)
-                                                .font_size(11.5)
+                                                .font_size(t.text.xs.size)
                                                 .color(c.text_muted),
                                         )
                                         .child(
                                             text(format!("{p95} ms p95"))
                                                 .family(Family::Mono)
-                                                .font_size(11.5)
+                                                .font_size(t.text.xs.size)
                                                 .color(c.text_muted),
                                         ),
                                 ),
@@ -1141,14 +1150,14 @@ impl<S: 'static> TokenUsageChart<S> {
                     .fill(if on { hover(t) } else { Color::TRANSPARENT })
                     .hover_fill(hover(t))
                     .border(1.0, if on { c.line_strong } else { c.line })
-                    .child(el().size(7.0, 7.0).radius(3.5).fill(if on {
+                    .child(el().size(7.0, 7.0).radius(t.radii.pill).fill(if on {
                         col_m
                     } else {
                         c.text_faint
                     }))
                     .child(
                         text(m.name.clone())
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(if on {
                                 t.text.weight.medium
                             } else {
@@ -1228,21 +1237,21 @@ impl<S: 'static> TokenUsageChart<S> {
                 .gap(12.0)
                 .child(
                     text(format!("{} breakdown", d.day))
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.medium)
                         .color(c.text_strong),
                 )
                 .child(
                     text(format!("{day_k:.0}k tokens"))
                         .family(Family::Mono)
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .color(c.text_body),
                 )
                 .child(el().grow(1.0))
                 .child(
                     text(format!("${day_usd:.2}"))
                         .family(Family::Mono)
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.semibold)
                         .color(c.text_strong),
                 )
@@ -1276,7 +1285,7 @@ impl<S: 'static> TokenUsageChart<S> {
                                 )
                                 .child(
                                     text(format!("Estimated spend ${total_usd:.2}"))
-                                        .font_size(11.5)
+                                        .font_size(t.text.xs.size)
                                         .color(c.text_muted),
                                 ),
                         )
@@ -1415,7 +1424,7 @@ impl<S: 'static> NotificationStack<S> {
                 .animate(crate::look::quick(t))
                 .child(
                     text(if self.expanded { "Collapse" } else { "Expand" })
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.medium)
                         .color(c.text_strong),
                 )
@@ -1452,7 +1461,7 @@ impl<S: 'static> NotificationStack<S> {
             btn = btn
                 .child(
                     text(label)
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.medium)
                         .color(c.text_strong),
                 )
@@ -1511,9 +1520,17 @@ impl<S: 'static> NotificationStack<S> {
                                         .color(c.text_strong)
                                         .grow(1.0),
                                 )
-                                .child(text(item.time.clone()).font_size(11.0).color(c.text_muted)),
+                                .child(
+                                    text(item.time.clone())
+                                        .font_size(t.text.xs.size)
+                                        .color(c.text_muted),
+                                ),
                         )
-                        .child(text(item.body.clone()).font_size(11.5).color(c.text_body)),
+                        .child(
+                            text(item.body.clone())
+                                .font_size(t.text.xs.size)
+                                .color(c.text_body),
+                        ),
                 );
             if allow_dismiss {
                 card = card.child(dismiss);
@@ -1529,7 +1546,11 @@ impl<S: 'static> NotificationStack<S> {
                 .radius(t.radii.medium)
                 .fill(c.sunken)
                 .border(1.0, c.line)
-                .child(text(self.empty_text).font_size(11.5).color(c.text_muted))
+                .child(
+                    text(self.empty_text)
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted),
+                )
         } else if self.expanded {
             let mut list = col().w_full().gap(6.0);
             for item in &self.alerts {
@@ -1766,7 +1787,7 @@ impl<S: 'static> SectionPreview<S> {
                     .hover_fill(if active { c.accent } else { hover(t) })
                     .child(
                         text(kind.label())
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .weight(if active {
                                 t.text.weight.semibold
                             } else {
@@ -1818,7 +1839,7 @@ impl<S: 'static> SectionPreview<S> {
                     )
                     .child(
                         text(vp.label())
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(if active {
                                 t.text.weight.semibold
                             } else {
@@ -1850,7 +1871,7 @@ impl<S: 'static> SectionPreview<S> {
                     .hover_fill(hover_surface(t, c.accent))
                     .child(
                         text(label)
-                            .font_size(12.5)
+                            .font_size(t.text.sm.size)
                             .weight(t.text.weight.semibold)
                             .color(c.on_accent),
                     ),
@@ -1870,13 +1891,13 @@ impl<S: 'static> SectionPreview<S> {
                     .child(
                         text("Interfaces built for 120 Hz hardware.")
                             .role(Role::Heading)
-                            .font_size(if compact { 20.0 } else { 26.0 })
+                            .font_size(if compact { t.text.lg.size } else { t.text.xl.size })
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     )
                     .child(
                         text("Direct GPU paths, spring-driven transitions, and strict token discipline across macOS and Linux.")
-                            .font_size(12.5)
+                            .font_size(t.text.sm.size)
                             .color(c.text_body),
                     )
                     .child(
@@ -1886,7 +1907,7 @@ impl<S: 'static> SectionPreview<S> {
                             .child(primary_cta("open-work", "View case study", "Opened case study"))
                             .child(
                                 text("Read architecture notes")
-                                    .font_size(12.0)
+                                    .font_size(t.text.sm.size)
                                     .weight(t.text.weight.medium)
                                     .color(c.text_muted),
                             ),
@@ -1965,13 +1986,13 @@ impl<S: 'static> SectionPreview<S> {
                     .child(
                         text("Critically damped motion curves")
                             .role(Role::Heading)
-                            .font_size(if compact { 18.0 } else { 22.0 })
+                            .font_size(if compact { t.text.lg.size } else { t.text.xl.size })
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     )
                     .child(
                         text("Interruptible velocity-preserving springs settle smoothly without overshoot or layout jitter.")
-                            .font_size(12.5)
+                            .font_size(t.text.sm.size)
                             .color(c.text_body),
                     )
                     .child(primary_cta(
@@ -1998,13 +2019,13 @@ impl<S: 'static> SectionPreview<S> {
                 .child(
                     text("404")
                         .family(Family::Mono)
-                        .font_size(if compact { 40.0 } else { 52.0 })
+                        .font_size(t.text.xl.size * if compact { 1.5 } else { 2.0 })
                         .weight(t.text.weight.semibold)
                         .color(c.text_strong),
                 )
                 .child(
                     text("This route moved or no longer exists in the workspace.")
-                        .font_size(12.5)
+                        .font_size(t.text.sm.size)
                         .color(c.text_body)
                         .text_align(TextAlign::Center),
                 )
@@ -2062,12 +2083,12 @@ impl<S: 'static> SectionPreview<S> {
                             .child(
                                 text(*num)
                                     .family(Family::Mono)
-                                    .font_size(11.5)
+                                    .font_size(t.text.xs.size)
                                     .color(if active { c.accent } else { c.text_muted }),
                             )
                             .child(
                                 text(*title)
-                                    .font_size(12.0)
+                                    .font_size(t.text.sm.size)
                                     .weight(if active {
                                         t.text.weight.semibold
                                     } else {
@@ -2090,17 +2111,21 @@ impl<S: 'static> SectionPreview<S> {
                     .child(
                         text(format!("Chapter {num}"))
                             .family(Family::Mono)
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted),
                     )
                     .child(
                         text(title)
                             .role(Role::Heading)
-                            .font_size(if compact { 18.0 } else { 22.0 })
+                            .font_size(if compact {
+                                t.text.lg.size
+                            } else {
+                                t.text.xl.size
+                            })
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     )
-                    .child(text(desc).font_size(12.5).color(c.text_body));
+                    .child(text(desc).font_size(t.text.sm.size).color(c.text_body));
 
                 if compact {
                     col().w_full().gap(14.0).child(rails).child(detail)
@@ -2160,12 +2185,12 @@ fn index_row<S: 'static>(t: &weft::Theme, num: &str, title: &str, year: &str) ->
         .child(
             text(num)
                 .family(Family::Mono)
-                .font_size(11.0)
+                .font_size(t.text.xs.size)
                 .color(c.text_muted),
         )
         .child(
             text(title)
-                .font_size(12.0)
+                .font_size(t.text.sm.size)
                 .weight(t.text.weight.medium)
                 .color(c.text_strong)
                 .grow(1.0),
@@ -2173,7 +2198,7 @@ fn index_row<S: 'static>(t: &weft::Theme, num: &str, title: &str, year: &str) ->
         .child(
             text(year)
                 .family(Family::Mono)
-                .font_size(11.0)
+                .font_size(t.text.xs.size)
                 .color(c.text_muted),
         )
 }

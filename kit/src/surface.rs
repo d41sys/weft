@@ -318,7 +318,7 @@ impl<S: 'static> EmptyState<S> {
             e = e.child(
                 row()
                     .size(40.0, 40.0)
-                    .radius(20.0)
+                    .radius(t.radii.pill)
                     .fill(c.sunken)
                     .center()
                     .child(icon(g).size(18.0).color(c.text_muted).el()),

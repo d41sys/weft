@@ -6,7 +6,7 @@ use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, el, icon, row,
 
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::look::{Action, PRESS_SCALE, held, hover, pressable, quick, scaled};
+use crate::look::{Action, PRESS_SCALE, held, hover, pressable, quick};
 use crate::status_indicator::{StatusIndicator, StatusSize};
 
 /// One item displayed on the leading or trailing side of a [`StatusBar`].
@@ -91,7 +91,7 @@ impl<S: 'static> StatusBarItem<S> {
         }
 
         let mut lbl = text(self.label.clone())
-            .font_size(scaled(t, 11.5))
+            .font_size(t.text.xs.size)
             .color(c.text_muted);
         if self.mono {
             lbl = lbl.family(Family::Mono);

@@ -11,7 +11,7 @@ use weft::{
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
-use crate::look::{Handler, pressable, quick, scaled, tone_tint};
+use crate::look::{Handler, pressable, quick, tone_tint};
 use crate::status_indicator::{StatusIndicator, StatusSize};
 
 /// One node box inside a [`NodeGraph`].
@@ -271,7 +271,7 @@ impl<S: 'static> NodeGraph<S> {
                 )
                 .child(
                     text(node.title.clone())
-                        .font_size(scaled(t, 11.0))
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.semibold)
                         .color(c.text_strong)
                         .wrap(false),
@@ -289,14 +289,14 @@ impl<S: 'static> NodeGraph<S> {
                         .child(
                             text(in_lbl)
                                 .family(Family::Mono)
-                                .font_size(scaled(t, 11.0))
+                                .font_size(t.text.xs.size)
                                 .color(c.text_muted)
                                 .grow(1.0),
                         )
                         .child(
                             text(out_lbl)
                                 .family(Family::Mono)
-                                .font_size(scaled(t, 11.0))
+                                .font_size(t.text.xs.size)
                                 .color(c.text_body),
                         ),
                 );
@@ -304,7 +304,7 @@ impl<S: 'static> NodeGraph<S> {
             if let Some(sub) = &node.subtitle {
                 body = body.child(
                     text(sub.clone())
-                        .font_size(scaled(t, 11.0))
+                        .font_size(t.text.xs.size)
                         .color(c.text_muted),
                 );
             }
@@ -345,7 +345,7 @@ impl<S: 'static> NodeGraph<S> {
                         .left(pt.x - 4.0)
                         .top(pt.y - 4.0)
                         .size(8.0, 8.0)
-                        .radius(4.0)
+                        .radius(t.radii.pill)
                         .fill(c.raised)
                         .border(1.5, c.accent),
                 );
@@ -357,7 +357,7 @@ impl<S: 'static> NodeGraph<S> {
                         .left(pt.x - 4.0)
                         .top(pt.y - 4.0)
                         .size(8.0, 8.0)
-                        .radius(4.0)
+                        .radius(t.radii.pill)
                         .fill(c.accent),
                 );
             }

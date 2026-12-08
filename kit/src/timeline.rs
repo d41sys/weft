@@ -98,7 +98,7 @@ impl Timeline {
             let node: El<S> = if let Some(g) = item.icon {
                 el().size(22.0, 22.0)
                     .shrink(0.0)
-                    .radius(11.0)
+                    .radius(t.radii.pill)
                     .center()
                     .fill(if item.tone == Tone::Neutral {
                         c.sunken

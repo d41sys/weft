@@ -99,7 +99,7 @@ impl<S: 'static> ResultView<S> {
 
         let medallion = el()
             .size(48.0, 48.0)
-            .radius(24.0)
+            .radius(t.radii.pill)
             .fill(tone_tint(t, tone))
             .border(1.0, ink.with_alpha(0.35))
             .center()

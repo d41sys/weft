@@ -237,7 +237,7 @@ impl Note {
                                 row()
                                     .w(64.0)
                                     .h(6.0)
-                                    .radius(3.0)
+                                    .radius(t.radii.pill)
                                     .clip()
                                     .fill(c.line)
                                     .child(el().grow(add_frac).fill(c.success))

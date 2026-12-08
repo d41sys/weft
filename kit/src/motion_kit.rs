@@ -153,7 +153,7 @@ impl<S: 'static> CodeTabs<S> {
                 .animate(slip_spring())
                 .child(
                     text(tab.label.clone())
-                        .font_size(12.0)
+                        .font_size(t.text.sm.size)
                         .weight(if is_active {
                             t.text.weight.semibold
                         } else {
@@ -269,7 +269,7 @@ impl<S: 'static> CodeTabs<S> {
                     )
                     .child(
                         text(if self.copied { "Copied" } else { "Copy" })
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(if self.copied {
                                 tone_ink(t, Tone::Success)
@@ -411,7 +411,7 @@ impl<S: 'static> ExpandableToolbar<S> {
                     .animate(quick(t))
                     .child(
                         text(act_lbl.clone())
-                            .font_size(12.0)
+                            .font_size(t.text.sm.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_strong),
                     );
@@ -428,7 +428,7 @@ impl<S: 'static> ExpandableToolbar<S> {
                 .child(icon(sec.icon).size(14.0).color(c.accent).el())
                 .child(
                     text(sec.label.clone())
-                        .font_size(12.5)
+                        .font_size(t.text.sm.size)
                         .weight(t.text.weight.semibold)
                         .color(c.text_strong),
                 )
@@ -466,7 +466,11 @@ impl<S: 'static> ExpandableToolbar<S> {
                 .enter(reveal_slip(6.0))
                 .exit(collapse_exit(t))
                 .child(panel_head)
-                .child(text(sec.summary.clone()).font_size(12.0).color(c.text_body))
+                .child(
+                    text(sec.summary.clone())
+                        .font_size(t.text.sm.size)
+                        .color(c.text_body),
+                )
                 .child(chips);
 
             root = root.child(panel);
@@ -511,7 +515,7 @@ impl<S: 'static> ExpandableToolbar<S> {
                 )
                 .child(
                     text(sec.label.clone())
-                        .font_size(12.0)
+                        .font_size(t.text.sm.size)
                         .weight(if active {
                             t.text.weight.semibold
                         } else {
@@ -749,7 +753,7 @@ impl<S: 'static> PopoverForm<S> {
                     .child(icon(self.trigger_icon).size(13.0).color(c.accent).el())
                     .child(
                         text(self.trigger_label)
-                            .font_size(12.5)
+                            .font_size(t.text.sm.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_strong),
                     );
@@ -769,7 +773,7 @@ impl<S: 'static> PopoverForm<S> {
                 if let Some(title) = self.title {
                     open_col = open_col.child(
                         text(title)
-                            .font_size(13.0)
+                            .font_size(t.text.sm.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     );
@@ -798,7 +802,7 @@ impl<S: 'static> PopoverForm<S> {
                             .animate(slip_spring())
                             .child(
                                 text(opt.label)
-                                    .font_size(11.5)
+                                    .font_size(t.text.xs.size)
                                     .weight(t.text.weight.medium)
                                     .color(if active { c.on_accent } else { c.text_strong }),
                             );
@@ -826,7 +830,11 @@ impl<S: 'static> PopoverForm<S> {
                     .hover_fill(hover(t))
                     .border(1.0, c.line)
                     .animate(quick(t))
-                    .child(text(self.cancel_label).font_size(12.0).color(c.text_body));
+                    .child(
+                        text(self.cancel_label)
+                            .font_size(t.text.sm.size)
+                            .color(c.text_body),
+                    );
                 if let Some(cb) = on_cancel {
                     cancel_btn =
                         cancel_btn.on_press_with(move |s, a| cb(s, a, PopoverFormState::Closed));
@@ -848,7 +856,7 @@ impl<S: 'static> PopoverForm<S> {
                     .child(icon(Builtin::Send).size(12.0).color(c.on_accent).el())
                     .child(
                         text(self.submit_label)
-                            .font_size(12.0)
+                            .font_size(t.text.sm.size)
                             .weight(t.text.weight.semibold)
                             .color(c.on_accent),
                     );
@@ -882,7 +890,7 @@ impl<S: 'static> PopoverForm<S> {
                     .animate(quick(t))
                     .child(
                         text(self.reset_label)
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_strong),
                     );
@@ -893,12 +901,13 @@ impl<S: 'static> PopoverForm<S> {
 
                 let mut summary = col().grow(1.0).min_w(0.0).gap(2.0).child(
                     text(self.submitted_title)
-                        .font_size(12.5)
+                        .font_size(t.text.sm.size)
                         .weight(t.text.weight.semibold)
                         .color(tone_ink(t, Tone::Success)),
                 );
                 if let Some(detail) = self.submitted_detail {
-                    summary = summary.child(text(detail).font_size(11.5).color(c.text_body));
+                    summary =
+                        summary.child(text(detail).font_size(t.text.xs.size).color(c.text_body));
                 }
 
                 row()
@@ -1081,7 +1090,7 @@ impl<S: 'static> CardStack<S> {
                                     .fill(tone_tint(t, Tone::Accent))
                                     .child(
                                         text(card.tag.clone())
-                                            .font_size(11.0)
+                                            .font_size(t.text.xs.size)
                                             .weight(t.text.weight.medium)
                                             .color(tone_ink(t, Tone::Accent)),
                                     ),
@@ -1090,25 +1099,25 @@ impl<S: 'static> CardStack<S> {
                             .child(
                                 text(format!("{} / {}", active + 1, total))
                                     .family(Family::Mono)
-                                    .font_size(11.0)
+                                    .font_size(t.text.xs.size)
                                     .color(c.text_muted),
                             ),
                     )
                     .child(
                         text(card.title.clone())
-                            .font_size(14.0)
+                            .font_size(t.text.md.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     )
                     .child(
                         text(card.body.clone())
-                            .font_size(12.0)
+                            .font_size(t.text.sm.size)
                             .color(c.text_body)
                             .grow(1.0),
                     )
                     .child(
                         text(card.footer.clone())
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted),
                     );
 
@@ -1364,13 +1373,13 @@ impl<S: 'static> OrbitDiagram<S> {
                     .size(56.0, 56.0)
                     .center()
                     .gap(2.0)
-                    .radius(28.0)
+                    .radius(t.radii.pill)
                     .fill(tone_tint(t, Tone::Accent))
                     .border(1.5, c.accent)
                     .child(icon(Builtin::Blocks).size(15.0).color(c.accent).el())
                     .child(
                         text(self.hub_label)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
                             .color(tone_ink(t, Tone::Accent)),
                     ),
@@ -1391,7 +1400,7 @@ impl<S: 'static> OrbitDiagram<S> {
                 .top(pt.y - 17.0)
                 .size(34.0, 34.0)
                 .center()
-                .radius(17.0)
+                .radius(t.radii.pill)
                 .fill(if is_sel { c.accent } else { c.raised })
                 .hover_fill(if is_sel {
                     c.accent.mix(Color::WHITE, 0.08)
@@ -1444,13 +1453,13 @@ impl<S: 'static> OrbitDiagram<S> {
                             .gap(2.0)
                             .child(
                                 text(node.name.clone())
-                                    .font_size(12.5)
+                                    .font_size(t.text.sm.size)
                                     .weight(t.text.weight.semibold)
                                     .color(c.text_strong),
                             )
                             .child(
                                 text(node.detail.clone())
-                                    .font_size(11.5)
+                                    .font_size(t.text.xs.size)
                                     .color(c.text_muted),
                             ),
                     )
@@ -1460,7 +1469,7 @@ impl<S: 'static> OrbitDiagram<S> {
                         } else {
                             "Outer ring"
                         })
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .color(c.text_muted),
                     ),
             );
@@ -1600,7 +1609,7 @@ impl<S: 'static> DrilldownPanel<S> {
                 )
                 .child(
                     text("Back")
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.medium)
                         .color(c.text_strong),
                 );
@@ -1618,18 +1627,22 @@ impl<S: 'static> DrilldownPanel<S> {
                     .gap(2.0)
                     .child(
                         text(self.view.title)
-                            .font_size(13.5)
+                            .font_size(t.text.sm.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     )
-                    .child(text(self.view.subtitle).font_size(11.5).color(c.text_muted)),
+                    .child(
+                        text(self.view.subtitle)
+                            .font_size(t.text.xs.size)
+                            .color(c.text_muted),
+                    ),
             )
             .child(
                 text(format!("Level {}", self.depth + 1))
                     .shrink(0.0)
                     .wrap(false)
                     .family(Family::Mono)
-                    .font_size(11.0)
+                    .font_size(t.text.xs.size)
                     .color(c.text_muted),
             );
 
@@ -1665,11 +1678,15 @@ impl<S: 'static> DrilldownPanel<S> {
                         .gap(2.0)
                         .child(
                             text(act.label)
-                                .font_size(12.5)
+                                .font_size(t.text.sm.size)
                                 .weight(t.text.weight.medium)
                                 .color(c.text_strong),
                         )
-                        .child(text(act.detail).font_size(11.5).color(c.text_muted)),
+                        .child(
+                            text(act.detail)
+                                .font_size(t.text.xs.size)
+                                .color(c.text_muted),
+                        ),
                 );
             if act.navigates {
                 row_el = row_el.child(

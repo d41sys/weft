@@ -222,7 +222,7 @@ fn vector_art_banner<S>(
                 .a11y_hidden(true)
                 .child(
                     el().size(34.0, 34.0)
-                        .radius(17.0)
+                        .radius(t.radii.pill)
                         .fill(c.raised.with_alpha(if dark { 0.88 } else { 0.92 }))
                         .border(1.0, accent.with_alpha(0.55))
                         .center()
@@ -592,11 +592,11 @@ impl SnapGuides {
                                 .h(18.0)
                                 .pad_xy(5.0, 0.0)
                                 .align(Align::Center)
-                                .radius(4.0)
+                                .radius(t.radii.small)
                                 .fill(color)
                                 .child(
                                     text(format!("{gap:.0} px"))
-                                        .font_size(11.0)
+                                        .font_size(t.text.xs.size)
                                         .family(Family::Mono)
                                         .weight(t.text.weight.semibold)
                                         .color(ink),
@@ -635,11 +635,11 @@ impl SnapGuides {
                                 .h(18.0)
                                 .pad_xy(5.0, 0.0)
                                 .align(Align::Center)
-                                .radius(4.0)
+                                .radius(t.radii.small)
                                 .fill(color)
                                 .child(
                                     text(format!("{gap:.0} px"))
-                                        .font_size(11.0)
+                                        .font_size(t.text.xs.size)
                                         .family(Family::Mono)
                                         .weight(t.text.weight.semibold)
                                         .color(ink),
@@ -878,14 +878,14 @@ impl<S: 'static> TransformHandles<S> {
                     .a11y_hidden(true)
                     .child(
                         text(name.clone())
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_muted)
                             .max_lines(1),
                     )
                     .child(
                         text(format!("{:.0} × {:.0}", tb.w, tb.h))
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .family(Family::Mono)
                             .color(c.text_muted)
                             .max_lines(1),
@@ -947,17 +947,17 @@ impl<S: 'static> TransformHandles<S> {
                 .gap(2.0)
                 .fill(box_fill)
                 .border(1.5, c.accent)
-                .radius(2.0)
+                .radius(t.radii.small)
                 .child(
                     text(self.selection_label)
-                        .font_size(12.0)
+                        .font_size(t.text.sm.size)
                         .weight(t.text.weight.semibold)
                         .color(c.text_strong)
                         .max_lines(1),
                 )
                 .child(
                     text(format!("x:{:.0} y:{:.0}", current.x, current.y))
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .family(Family::Mono)
                         .color(c.text_muted)
                         .max_lines(1),
@@ -975,7 +975,7 @@ impl<S: 'static> TransformHandles<S> {
                 .left((stem_cx - 7.0).clamp(2.0, sw - 16.0))
                 .top((stem_top - 2.0).clamp(2.0, sh - 16.0))
                 .size(14.0, 14.0)
-                .radius(7.0)
+                .radius(t.radii.pill)
                 .fill(c.raised)
                 .hover_fill(hover_surface(t, c.raised))
                 .border(1.5, c.accent)
@@ -1095,7 +1095,7 @@ impl<S: 'static> TransformHandles<S> {
                 .left((h.x - 4.5).clamp(1.0, sw - 10.0))
                 .top((h.y - 4.5).clamp(1.0, sh - 10.0))
                 .size(9.0, 9.0)
-                .radius(2.0)
+                .radius(t.radii.small)
                 .fill(c.raised)
                 .hover_fill(c.accent)
                 .border(1.5, c.accent)
@@ -1140,7 +1140,7 @@ impl<S: 'static> TransformHandles<S> {
                 .a11y_hidden(true)
                 .child(
                     text(hud_label)
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .family(Family::Mono)
                         .weight(t.text.weight.semibold)
                         .color(c.on_accent),
@@ -1234,7 +1234,7 @@ impl<S: 'static> TransformHandles<S> {
                     "X {:.0}  Y {:.0}  W {:.0}  H {:.0}",
                     current.x, current.y, current.w, current.h
                 ))
-                .font_size(11.0)
+                .font_size(t.text.xs.size)
                 .family(Family::Mono)
                 .color(c.text_muted)
                 .shrink(0.0),
@@ -1262,7 +1262,7 @@ impl<S: 'static> TransformHandles<S> {
                         )
                         .child(
                             text("Arrow keys nudge · Click handles resize")
-                                .font_size(11.0)
+                                .font_size(t.text.xs.size)
                                 .color(c.text_muted)
                                 .shrink(0.0),
                         ),
@@ -1488,7 +1488,7 @@ impl<S: 'static> Scrubber<S> {
                 .size(28.0, 28.0)
                 .shrink(0.0)
                 .center()
-                .radius(14.0)
+                .radius(t.radii.pill)
                 .fill(c.accent)
                 .hover_fill(c.accent_hover)
                 .pressed_fill(held_surface(t, c.accent))
@@ -1524,7 +1524,7 @@ impl<S: 'static> Scrubber<S> {
                     .child(
                         text(format!("{} / {}", fmt_timecode(ph), fmt_timecode(dur)))
                             .key(format!("{k}:timecode"))
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .family(Family::Mono)
                             .weight(t.text.weight.medium)
                             .color(c.text_strong),
@@ -1616,7 +1616,7 @@ impl<S: 'static> Scrubber<S> {
                 .animate(quick(t))
                 .child(
                     text(zlabel)
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .family(Family::Mono)
                         .weight(if active {
                             t.text.weight.semibold
@@ -1654,7 +1654,7 @@ impl<S: 'static> Scrubber<S> {
                     .gap(2.0)
                     .child(
                         text(lbl)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .family(Family::Mono)
                             .color(c.text_muted),
                     )
@@ -1682,7 +1682,7 @@ impl<S: 'static> Scrubber<S> {
                     .align(Align::Center)
                     .child(
                         text("TRACKS")
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_muted),
                     ),
@@ -1764,7 +1764,7 @@ impl<S: 'static> Scrubber<S> {
                     .pad_xy(6.0, 0.0)
                     .gap(5.0)
                     .align(Align::Center)
-                    .radius(4.0)
+                    .radius(t.radii.small)
                     .fill(if is_sel {
                         tone_color(t, block.tone).with_alpha(if t.scheme.is_dark() {
                             0.34
@@ -1787,13 +1787,13 @@ impl<S: 'static> Scrubber<S> {
                     .clip()
                     .child(
                         el().size(3.0, 14.0)
-                            .radius(1.5)
+                            .radius(t.radii.pill)
                             .fill(tone_color(t, block.tone))
                             .shrink(0.0),
                     )
                     .child(
                         text(block.label)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(ink)
                             .max_lines(1),
@@ -1843,7 +1843,7 @@ impl<S: 'static> Scrubber<S> {
             }
             tr_head = tr_head.child(
                 text(track.label)
-                    .font_size(12.0)
+                    .font_size(t.text.sm.size)
                     .weight(t.text.weight.medium)
                     .color(if track.muted {
                         c.text_muted
@@ -2085,7 +2085,7 @@ impl<S: 'static> PhotoViewer<S> {
             .child(icon(Builtin::Expand).size(13.0).color(c.on_accent).el())
             .child(
                 text("Open lightbox")
-                    .font_size(12.0)
+                    .font_size(t.text.sm.size)
                     .weight(t.text.weight.medium)
                     .color(c.on_accent),
             );
@@ -2128,7 +2128,7 @@ impl<S: 'static> PhotoViewer<S> {
                 )
                 .child(
                     text(item.title.clone())
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .weight(if is_cur {
                             t.text.weight.semibold
                         } else {
@@ -2175,7 +2175,7 @@ impl<S: 'static> PhotoViewer<S> {
                                             .clone()
                                             .unwrap_or_else(|| format!("{} / {}", cur + 1, total)),
                                     )
-                                    .font_size(11.0)
+                                    .font_size(t.text.xs.size)
                                     .family(Family::Mono)
                                     .color(c.text_muted)
                                     .max_lines(1),
@@ -2261,7 +2261,7 @@ impl<S: 'static> PhotoViewer<S> {
                 .animate(quick(t))
                 .child(
                     text(txt)
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .family(Family::Mono)
                         .weight(t.text.weight.medium)
                         .color(c.text_strong),
@@ -2333,7 +2333,7 @@ impl<S: 'static> PhotoViewer<S> {
             .size(34.0, 34.0)
             .shrink(0.0)
             .center()
-            .radius(17.0)
+            .radius(t.radii.pill)
             .fill(c.raised)
             .hover_fill(hover_surface(t, c.raised))
             .border(1.0, control_border(t))
@@ -2360,7 +2360,7 @@ impl<S: 'static> PhotoViewer<S> {
             .size(34.0, 34.0)
             .shrink(0.0)
             .center()
-            .radius(17.0)
+            .radius(t.radii.pill)
             .fill(c.raised)
             .hover_fill(hover_surface(t, c.raised))
             .border(1.0, control_border(t))
@@ -2420,7 +2420,7 @@ impl<S: 'static> PhotoViewer<S> {
         if let Some(meta) = meta_str {
             meta_bar = meta_bar.child(
                 text(meta)
-                    .font_size(11.5)
+                    .font_size(t.text.xs.size)
                     .family(Family::Mono)
                     .color(c.text_muted)
                     .shrink(0.0),
@@ -2456,13 +2456,13 @@ impl<S: 'static> PhotoViewer<S> {
                 .child(
                     el().w_full()
                         .h(40.0)
-                        .radius(3.0)
+                        .radius(t.radii.small)
                         .clip()
                         .child(vector_art_banner(cx, 120.0, 40.0, item.tone, i, item.icon)),
                 )
                 .child(
                     text(item.title.clone())
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .color(if is_cur { c.text_strong } else { c.text_muted })
                         .max_lines(1),
                 );
@@ -2654,10 +2654,15 @@ impl<S: 'static> PeerCursor<S> {
             .hover_fill(hover_surface(t, pill_bg))
             .border(if self.selected { 1.5 } else { 1.0 }, accent)
             .animate(quick(t))
-            .child(el().size(6.0, 6.0).radius(3.0).fill(accent).shrink(0.0))
+            .child(
+                el().size(6.0, 6.0)
+                    .radius(t.radii.pill)
+                    .fill(accent)
+                    .shrink(0.0),
+            )
             .child(
                 text(self.data.name.clone())
-                    .font_size(11.5)
+                    .font_size(t.text.xs.size)
                     .weight(t.text.weight.semibold)
                     .color(ink)
                     .shrink(0.0),
@@ -2665,7 +2670,7 @@ impl<S: 'static> PeerCursor<S> {
         if let Some(status) = self.data.status {
             pill = pill.child(
                 text(format!("· {status}"))
-                    .font_size(11.0)
+                    .font_size(t.text.xs.size)
                     .color(c.text_muted)
                     .shrink(0.0),
             );
@@ -2800,13 +2805,13 @@ impl<S: 'static> PeerCursorStage<S> {
                 .animate(quick(t))
                 .child(
                     el().size(6.0, 6.0)
-                        .radius(3.0)
+                        .radius(t.radii.pill)
                         .fill(if peer.active { accent } else { c.text_faint })
                         .shrink(0.0),
                 )
                 .child(
                     text(peer.name.clone())
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.medium)
                         .color(if peer.active {
                             tone_ink(t, peer.tone)
@@ -2842,9 +2847,9 @@ impl<S: 'static> PeerCursorStage<S> {
                             .fill(c.raised)
                             .border(1.0, c.line)
                             .radius(t.radii.small)
-                            .child(el().w(96.0).h(8.0).radius(4.0).fill(c.line_strong))
-                            .child(el().w_full().h(6.0).radius(3.0).fill(c.line))
-                            .child(el().w(120.0).h(6.0).radius(3.0).fill(c.line)),
+                            .child(el().w(96.0).h(8.0).radius(t.radii.pill).fill(c.line_strong))
+                            .child(el().w_full().h(6.0).radius(t.radii.pill).fill(c.line))
+                            .child(el().w(120.0).h(6.0).radius(t.radii.pill).fill(c.line)),
                     )
                     .child(
                         col()
@@ -2856,8 +2861,8 @@ impl<S: 'static> PeerCursorStage<S> {
                             .fill(c.raised)
                             .border(1.0, c.line)
                             .radius(t.radii.small)
-                            .child(el().w(68.0).h(8.0).radius(4.0).fill(c.line_strong))
-                            .child(el().w_full().h(20.0).radius(4.0).fill(c.sunken)),
+                            .child(el().w(68.0).h(8.0).radius(t.radii.pill).fill(c.line_strong))
+                            .child(el().w_full().h(20.0).radius(t.radii.pill).fill(c.sunken)),
                     ),
             )
             .child(
@@ -3097,7 +3102,7 @@ impl<S: 'static> OgCard<S> {
             .gap(6.0)
             .child(
                 el().size(18.0, 18.0)
-                    .radius(4.0)
+                    .radius(t.radii.small)
                     .fill(tone_tint(t, self.data.tone))
                     .border(1.0, tone_color(t, self.data.tone).with_alpha(0.42))
                     .center()
@@ -3111,7 +3116,7 @@ impl<S: 'static> OgCard<S> {
             )
             .child(
                 text(self.data.domain.clone())
-                    .font_size(11.5)
+                    .font_size(t.text.xs.size)
                     .family(Family::Mono)
                     .weight(t.text.weight.medium)
                     .color(c.text_muted)
@@ -3132,7 +3137,7 @@ impl<S: 'static> OgCard<S> {
             )
             .child(
                 text(self.data.description)
-                    .font_size(12.0)
+                    .font_size(t.text.sm.size)
                     .color(c.text_muted)
                     .max_lines(2),
             );
@@ -3147,7 +3152,7 @@ impl<S: 'static> OgCard<S> {
                     .child(
                         text(meta)
                             .grow(1.0)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted)
                             .max_lines(1),
                     )
@@ -3565,7 +3570,7 @@ impl<S: 'static> MediaLibrary<S> {
                 .animate(quick(t))
                 .child(
                     text(label)
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .weight(if active {
                             t.text.weight.semibold
                         } else {
@@ -3620,14 +3625,14 @@ impl<S: 'static> MediaLibrary<S> {
                         .child(
                             text(format!("Uploading {fname}"))
                                 .grow(1.0)
-                                .font_size(12.0)
+                                .font_size(t.text.sm.size)
                                 .weight(t.text.weight.medium)
                                 .color(c.text_strong)
                                 .max_lines(1),
                         )
                         .child(
                             text(format!("{pct:.0}%"))
-                                .font_size(11.5)
+                                .font_size(t.text.xs.size)
                                 .family(Family::Mono)
                                 .weight(t.text.weight.semibold)
                                 .color(c.text_strong)
@@ -3665,7 +3670,7 @@ impl<S: 'static> MediaLibrary<S> {
                     )
                     .child(
                         text("Try clearing the search query or switching category.")
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted),
                     ),
             )
@@ -3723,7 +3728,7 @@ impl<S: 'static> MediaLibrary<S> {
                                                     .right(6.0)
                                                     .top(6.0)
                                                     .size(18.0, 18.0)
-                                                    .radius(9.0)
+                                                    .radius(t.radii.pill)
                                                     .fill(if is_sel {
                                                         c.accent
                                                     } else {
@@ -3750,7 +3755,7 @@ impl<S: 'static> MediaLibrary<S> {
                                     )
                                     .child(
                                         text(asset.name.clone())
-                                            .font_size(12.0)
+                                            .font_size(t.text.sm.size)
                                             .weight(t.text.weight.medium)
                                             .color(c.text_strong)
                                             .max_lines(1),
@@ -3765,14 +3770,14 @@ impl<S: 'static> MediaLibrary<S> {
                                                     || asset.kind.label().to_string(),
                                                 ))
                                                 .grow(1.0)
-                                                .font_size(11.0)
+                                                .font_size(t.text.xs.size)
                                                 .family(Family::Mono)
                                                 .color(c.text_muted)
                                                 .max_lines(1),
                                             )
                                             .child(
                                                 text(asset.size.clone())
-                                                    .font_size(11.0)
+                                                    .font_size(t.text.xs.size)
                                                     .family(Family::Mono)
                                                     .color(c.text_muted)
                                                     .shrink(0.0),
@@ -3822,7 +3827,7 @@ impl<S: 'static> MediaLibrary<S> {
                             .animate(quick(t))
                             .child(
                                 el().size(16.0, 16.0)
-                                    .radius(4.0)
+                                    .radius(t.radii.small)
                                     .fill(if is_sel { c.accent } else { c.raised })
                                     .border(1.0, if is_sel { c.accent } else { control_border(t) })
                                     .center()
@@ -3849,7 +3854,7 @@ impl<S: 'static> MediaLibrary<S> {
                             .child(
                                 text(asset.name.clone())
                                     .grow(1.0)
-                                    .font_size(12.0)
+                                    .font_size(t.text.sm.size)
                                     .weight(t.text.weight.medium)
                                     .color(c.text_strong)
                                     .max_lines(1),
@@ -3862,14 +3867,14 @@ impl<S: 'static> MediaLibrary<S> {
                             )
                             .child(
                                 text(asset.dimensions.clone().unwrap_or_default())
-                                    .font_size(11.0)
+                                    .font_size(t.text.xs.size)
                                     .family(Family::Mono)
                                     .color(c.text_muted)
                                     .shrink(0.0),
                             )
                             .child(
                                 text(asset.size.clone())
-                                    .font_size(11.0)
+                                    .font_size(t.text.xs.size)
                                     .family(Family::Mono)
                                     .color(c.text_muted)
                                     .shrink(0.0),
@@ -3896,7 +3901,7 @@ impl<S: 'static> MediaLibrary<S> {
             ))
             .key(format!("{k}:summary"))
             .grow(1.0)
-            .font_size(11.5)
+            .font_size(t.text.xs.size)
             .family(Family::Mono)
             .color(c.text_muted),
         );
@@ -3920,7 +3925,7 @@ impl<S: 'static> MediaLibrary<S> {
                     .animate(quick(t))
                     .child(
                         text("Clear")
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_strong),
                     )
