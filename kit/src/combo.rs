@@ -315,7 +315,11 @@ impl<S: 'static> Combobox<S> {
             let mut rows = Vec::new();
             for (pos, label) in words.iter().enumerate() {
                 let lit = self.active == Some(pos);
+                let matched = crate::search::fuzzy(self.text.trim(), label)
+                    .map(|(_, at)| at)
+                    .unwrap_or_default();
                 let mut item = OptionRow::new(format!("{key}:opt:{pos}"), label.clone())
+                    .matched(matched)
                     .selected(lit)
                     .highlighted(lit);
                 if let Some(h) = &h {

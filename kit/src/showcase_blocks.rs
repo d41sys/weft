@@ -5,8 +5,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cap, Color, Cx, El, Family, Join, Justify, Key, Path, Point, Rect, Role,
-    TextAlign, col, el, icon, path, row, text, text_field, wrap_row,
+    Act, Align, Builtin, Cap, Color, Cx, El, Family, Join, Key, Path, Point, Rect, Role, TextAlign,
+    col, el, icon, path, row, text, text_field, wrap_row,
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
@@ -21,6 +21,7 @@ use crate::look::{
 use crate::persona::derive_initials;
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::status_indicator::{StatusIndicator, StatusState};
+use crate::tabs::{TabItem, Tabs};
 use crate::tag::{Tag, TagSize};
 
 // ---------------------------------------------------------------------------
@@ -1110,41 +1111,25 @@ impl<S: 'static> SlideDeckPreview<S> {
         let total = self.slides.len().max(1);
         let cur = self.slides.get(self.active);
 
-        // A vertical tab list of slides; each tab is a button told to tools as a tab.
-        let mut thumbs = col()
+        let mut thumbs = Tabs::new(
+            format!("{}:s", self.key),
+            "Slides",
+            self.slides.iter().enumerate().map(|(i, sl)| {
+                TabItem::new(format!("{:02}  {}", i + 1, sl.title)).id(i.to_string())
+            }),
+        )
+        .pill()
+        .vertical(true)
+        .selected(self.active);
+        if let Some(cb) = &self.on_select {
+            let f = Rc::clone(cb);
+            thumbs = thumbs.on_select(move |s, a, i| f(s, a, i));
+        }
+        let thumbs = thumbs
+            .build(cx)
             .w(136.0)
             .shrink(0.0)
-            .gap(6.0)
-            .role(Role::TabList)
-            .label("Slides");
-        for (i, sl) in self.slides.iter().enumerate() {
-            let active = i == self.active;
-            let mut th = Button::new(
-                format!("{}:s:{i}", self.key),
-                format!("{:02}  {}", i + 1, sl.title),
-            )
-            .variant(if active {
-                ButtonVariant::Outline
-            } else {
-                ButtonVariant::Ghost
-            })
-            .size(ButtonSize::Compact);
-            if !active {
-                th = th.tone(Tone::Neutral);
-            }
-            if let Some(cb) = &self.on_select {
-                let f = Rc::clone(cb);
-                th = th.on_press(move |s, a| f(s, a, i));
-            }
-            thumbs = thumbs.child(
-                th.build(cx)
-                    .role(Role::Tab)
-                    .label(sl.title.clone())
-                    .selected(active)
-                    .w_full()
-                    .justify(Justify::Start),
-            );
-        }
+            .align_self(Align::Start);
 
         let (s_title, s_sub, s_tone) = cur
             .map(|s| (s.title.clone(), s.subtitle.clone(), s.tone))

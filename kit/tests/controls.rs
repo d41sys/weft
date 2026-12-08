@@ -385,7 +385,7 @@ fn text_that_is_not_a_number_goes_back_to_the_value() {
 fn the_focus_leaving_commits_what_was_typed_but_moving_to_a_button_does_not() {
     let mut rt = runtime();
     type_in(&mut rt, "st:field", "6");
-    assert!(rt.focus("st:inc"), "a button of the same stepper");
+    assert!(rt.focus("st:inc"), "a button of the same number input");
     assert_eq!(rt.state().qty.draft(), Some("6"), "still the person's text");
     assert!(rt.focus("em"));
     assert_eq!(rt.state().qty.value(), 6.0);

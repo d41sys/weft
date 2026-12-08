@@ -10,7 +10,7 @@ use weft::{
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
-use crate::card::{CardStyle, card_frame};
+use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{Action, Handler, hover, pressable, quick, tone_ink};
@@ -846,70 +846,68 @@ impl<S: 'static> TransactionLedger<S> {
                 format!("-${:.2}", e.amount_usd.abs())
             };
             let id_owned = e.id.clone();
-            let mut line = pressable(
-                t,
-                row()
-                    .key(format!("{}-row-{}", self.key, e.id))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(format!("Inspect {}", e.merchant))
-                    .w_full()
-                    .pad_xy(10.0, 9.0)
-                    .gap(10.0)
-                    .align(Align::Center)
-                    .fill(if is_sel { hover(t) } else { Color::TRANSPARENT })
-                    .hover_fill(hover(t))
-                    .child(
-                        col()
-                            .grow(1.0)
-                            .gap(1.0)
-                            .child(
-                                text(e.merchant.clone())
-                                    .font_size(t.text.sm.size)
-                                    .weight(t.text.weight.medium)
-                                    .color(c.text_strong),
-                            )
-                            .child(
-                                text(e.category.clone())
-                                    .font_size(t.text.xs.size)
-                                    .color(c.text_muted),
-                            ),
-                    )
-                    .child(
-                        text(e.date.clone())
-                            .family(Family::Mono)
-                            .font_size(t.text.xs.size)
-                            .color(c.text_muted)
-                            .w(52.0)
-                            .shrink(0.0),
-                    )
-                    .child(
-                        row()
-                            .w(66.0)
-                            .shrink(0.0)
-                            .justify(Justify::Center)
-                            .child(Tag::new(e.status.label()).tone(e.status.tone()).build(cx)),
-                    )
-                    .child(
-                        text(amt_str)
-                            .family(Family::Mono)
-                            .font_size(t.text.sm.size)
-                            .weight(t.text.weight.semibold)
-                            .color(if e.amount_usd >= 0.0 {
-                                c.success
-                            } else {
-                                c.text_strong
-                            })
-                            .w(82.0)
-                            .text_align(TextAlign::Right)
-                            .shrink(0.0),
-                    ),
-                false,
-            );
+            let line = row()
+                .w_full()
+                .pad_xy(10.0, 9.0)
+                .gap(10.0)
+                .align(Align::Center)
+                .child(
+                    col()
+                        .grow(1.0)
+                        .gap(1.0)
+                        .child(
+                            text(e.merchant.clone())
+                                .font_size(t.text.sm.size)
+                                .weight(t.text.weight.medium)
+                                .color(c.text_strong),
+                        )
+                        .child(
+                            text(e.category.clone())
+                                .font_size(t.text.xs.size)
+                                .color(c.text_muted),
+                        ),
+                )
+                .child(
+                    text(e.date.clone())
+                        .family(Family::Mono)
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted)
+                        .w(52.0)
+                        .shrink(0.0),
+                )
+                .child(
+                    row()
+                        .w(66.0)
+                        .shrink(0.0)
+                        .justify(Justify::Center)
+                        .child(Tag::new(e.status.label()).tone(e.status.tone()).build(cx)),
+                )
+                .child(
+                    text(amt_str)
+                        .family(Family::Mono)
+                        .font_size(t.text.sm.size)
+                        .weight(t.text.weight.semibold)
+                        .color(if e.amount_usd >= 0.0 {
+                            c.success
+                        } else {
+                            c.text_strong
+                        })
+                        .w(82.0)
+                        .text_align(TextAlign::Right)
+                        .shrink(0.0),
+                );
+            let mut item = Card::new()
+                .key(format!("{}-row-{}", self.key, e.id))
+                .style(CardStyle::Ghost)
+                .pad(0.0)
+                .selected(is_sel)
+                .child(line);
             if let Some(cb) = self.on_select.clone() {
-                line = line.on_press_with(move |s, a| cb(s, a, id_owned.clone()));
+                item = item.on_press(format!("Inspect {}", e.merchant), move |s, a| {
+                    cb(s, a, id_owned.clone())
+                });
             }
-            rows = rows.child(line);
+            rows = rows.child(item.build(cx).w_full());
         }
 
         let net_str = if net >= 0.0 {
