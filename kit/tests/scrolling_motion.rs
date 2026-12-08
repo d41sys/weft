@@ -403,7 +403,7 @@ fn feed_view(s: &Feed, cx: &Cx) -> El<Feed> {
         })
         .collect();
     col().pad(8.0).w_full().child(
-        InfiniteScroll::new("feed", "Posts", items)
+        InfiniteScroll::new("feed", "Posts", "Loading more", items)
             .height(300.0)
             .threshold(40.0)
             .loading(s.loading)

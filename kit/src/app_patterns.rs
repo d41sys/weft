@@ -16,8 +16,8 @@ use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::input_shell::InputShell;
 use crate::look::{
-    Action, Handler, collapse_exit, held, held_surface, hover, hover_selected, input_font_size,
-    pressable, quick, reveal_slip, selected_fill, slip_spring,
+    Action, Handler, collapse_exit, held, hover, hover_selected, input_font_size, pressable, quick,
+    reveal_slip, selected_fill, slip_spring,
 };
 use crate::persona::derive_initials;
 use crate::segment_track::{Segment, SegmentTrack};
@@ -872,6 +872,22 @@ impl RailItem {
     }
 }
 
+/// The count of a rail item: a danger [`Tag`] riding over a corner of the item, cut out of it by
+/// a ring of `ring`, the surface the rail is drawn on. The caller places it.
+fn corner_count<S: 'static>(cx: &Cx, n: u32, size: TagSize, ring: Color) -> El<S> {
+    row()
+        .absolute()
+        .pad(2.0)
+        .radius(cx.theme().radii.pill)
+        .fill(ring)
+        .child(
+            Tag::new(n.to_string())
+                .tone(Tone::Danger)
+                .size(size)
+                .build(cx),
+        )
+}
+
 /// Compact vertical icon rail with active pill (or compact
 /// 44 px icon-only strip with left accent bar), badge dots, and optional bottom-pinned utility
 /// items.
@@ -928,41 +944,19 @@ impl<S: 'static> NavigationRail<S> {
         if self.compact {
             let build_compact_item = |it: RailItem| {
                 let on = it.id == self.active;
-                let mut btn = row()
-                    .key(format!("{}:r:{}", self.key, it.id))
-                    .role(Role::Tab)
-                    .label(it.label)
-                    .selected(on)
-                    .size(34.0, 34.0)
-                    .center()
-                    .radius(t.radii.small)
-                    .fill(if on {
-                        selected_fill(t)
-                    } else {
-                        Color::TRANSPARENT
-                    })
-                    .hover_fill(if on { hover_selected(t) } else { hover(t) })
-                    .pressed_fill(held(t))
-                    .animate(quick(t))
-                    .child(
-                        icon(it.icon)
-                            .size(17.0)
-                            .color(if on { c.text_strong } else { c.text_muted })
-                            .el(),
-                    );
-                if let Some(cnt) = it.badge.filter(|&n| n > 0) {
-                    btn = btn.child(
-                        Tag::dot(format!("{cnt} new"))
-                            .build(cx)
-                            .absolute()
-                            .right(5.0)
-                            .top(5.0),
-                    );
-                }
+                let mut btn =
+                    IconButton::new(format!("{}:r:{}", self.key, it.id), it.label, it.icon)
+                        .size(ButtonSize::Small)
+                        .selected(on);
                 if let Some(cb) = &self.on_select {
                     let f = Rc::clone(cb);
                     let id = it.id;
-                    btn = btn.on_press_with(move |s, a| f(s, a, id.clone()));
+                    btn = btn.on_press(move |s, a| f(s, a, id.clone()));
+                }
+                let mut btn = btn.build(cx);
+                if let Some(cnt) = it.badge.filter(|&n| n > 0) {
+                    let count = corner_count(cx, cnt, TagSize::XSmall, c.raised);
+                    btn = btn.child(count.right(-5.0).top(-6.0));
                 }
 
                 row()
@@ -980,7 +974,7 @@ impl<S: 'static> NavigationRail<S> {
                             .fill(if on { c.accent } else { Color::TRANSPARENT })
                             .animate(quick(t)),
                     )
-                    .child(pressable(t, btn, false))
+                    .child(btn)
             };
 
             let mut top_col = col().w_full().align(Align::Center).gap(4.0);
@@ -1027,17 +1021,9 @@ impl<S: 'static> NavigationRail<S> {
                 );
             if let Some(n) = it.badge {
                 // A corner badge: it starts at the middle of the icon and rides over its top
-                // right corner, cut out of the pill by a ring of the rail's own surface.
-                pill = pill.child(
-                    row()
-                        .absolute()
-                        .left(22.0)
-                        .top(-7.0)
-                        .pad(2.0)
-                        .radius(t.radii.pill)
-                        .fill(c.sunken)
-                        .child(Tag::new(n.to_string()).tone(Tone::Danger).build(cx)),
-                );
+                // right corner.
+                let count = corner_count(cx, n, TagSize::Small, c.sunken);
+                pill = pill.child(count.left(22.0).top(-7.0));
             }
             let mut btn = col()
                 .key(format!("{}:r:{}", self.key, it.id))
@@ -1155,7 +1141,6 @@ impl<S: 'static> SpeedDial<S> {
     /// Builds the speed-dial element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
         let mut stack = col().key(self.key.clone()).align(Align::End).gap(8.0);
 
         if self.open {
@@ -1180,33 +1165,15 @@ impl<S: 'static> SpeedDial<S> {
             stack = stack.child(items);
         }
 
-        let mut fab = el()
-            .key(format!("{}:fab", self.key))
-            .role(Role::Button)
-            .label("Quick actions")
-            .expanded(self.open)
-            .size(40.0, 40.0)
-            .radius(20.0)
-            .center()
-            .fill(c.accent)
-            .hover_fill(c.accent_hover)
-            .pressed_fill(held_surface(t, c.accent))
-            .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
-            .animate(quick(t))
-            .child(
-                icon(Builtin::Plus)
-                    .size(18.0)
-                    .color(c.on_accent)
-                    .el()
-                    .key(format!("{}:plus", self.key))
-                    .rotate(if self.open { 45.0 } else { 0.0 })
-                    .animate(slip_spring()),
-            );
+        let mut fab = IconButton::new(format!("{}:fab", self.key), "Quick actions", Builtin::Plus)
+            .variant(ButtonVariant::Primary)
+            .size(ButtonSize::Large)
+            .turn(if self.open { 45.0 } else { 0.0 });
         if let Some(cb) = self.on_toggle {
-            fab = fab.on_press_with(move |s, a| cb(s, a));
+            fab = fab.on_press(move |s, a| cb(s, a));
         }
 
-        stack.child(pressable(t, fab, false))
+        stack.child(fab.build(cx).expanded(self.open).radius(t.radii.pill))
     }
 }
 

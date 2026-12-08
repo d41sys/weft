@@ -11,14 +11,14 @@ settle
 expect page-markdown w = 856
 
 # Blocks of the document, by their place in it.
-expect doc#markdown-as-elements text = Markdown as elements
+expect doc/b1 text = Markdown as elements
 expect doc/b2 text contains hard break right here:
 expect doc/b2/link-0 url = https://example.org/docs
-expect doc#lists text = Lists
+expect doc/b3 text = Lists
 
 # A heading is bigger than the one under it, and than the body.
-expect doc#markdown-as-elements h > 30
-expect doc#lists h < 30
+expect doc/b1 h > 30
+expect doc/b3 h < 30
 
 # Code: a strip with the language, a button, and the text coloured.
 expect doc/b9/label text = rust
@@ -45,8 +45,8 @@ expect-missing plain/b3/r0c0/rule
 
 # The same text with the theme's prose and with prose tokens of its own: the heading takes its
 # margin, the rule its margin round the line, the cells their own type and room.
-expect prose-default#a-heading h = 34
-expect prose-set#a-heading h = 42
+expect prose-default/b1 h = 34
+expect prose-set/b1 h = 42
 expect prose-default/b5 h = 1
 expect prose-set/b5 h = 17
 expect prose-set/b5/line h = 1

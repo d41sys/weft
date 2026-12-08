@@ -4,7 +4,9 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Cx, El, Key, Role, icon, row, text};
 
-use crate::look::{Handler, held, hover, pressable, quick};
+use crate::link::{Link, LinkUnderline, LinkVariant};
+use crate::look::Handler;
+use crate::typography::TypeSize;
 
 /// One step of the path: its words, the app's.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -86,8 +88,11 @@ impl<S: 'static> Breadcrumb<S> {
                         .a11y_hidden(true),
                 );
             }
-            let words = text(crumb.label.clone()).font_size(t.text.sm.size);
             if i == last {
+                let words = text(crumb.label.clone())
+                    .font_size(t.text.sm.size)
+                    .weight(t.text.weight.medium)
+                    .color(c.text_strong);
                 path = path.child(
                     row()
                         .key(format!("{key}:{i}"))
@@ -96,28 +101,20 @@ impl<S: 'static> Breadcrumb<S> {
                         .current()
                         .h(22.0)
                         .align(Align::Center)
-                        .pad_xy(t.spacing.s2, 0.0)
-                        .child(words.weight(t.text.weight.medium).color(c.text_strong)),
+                        .pad_xy(2.0, 0.0)
+                        .child(words),
                 );
                 continue;
             }
-            let mut link = row()
-                .key(format!("{key}:{i}"))
-                .role(Role::Link)
-                .label(crumb.label)
-                .h(22.0)
-                .align(Align::Center)
-                .pad_xy(t.spacing.s2, 0.0)
-                .radius(t.radii.small)
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .child(words.color(c.text_muted));
+            let mut link = Link::new(format!("{key}:{i}"), crumb.label)
+                .variant(LinkVariant::Muted)
+                .underline(LinkUnderline::Hover)
+                .size(TypeSize::Sm);
             if let Some(h) = &self.on_select {
                 let h = Rc::clone(h);
-                link = link.on_press_with(move |s, a| h(s, a, i));
+                link = link.on_press(move |s, a| h(s, a, i));
             }
-            path = path.child(pressable(t, link, false));
+            path = path.child(link.build(cx));
         }
         path
     }

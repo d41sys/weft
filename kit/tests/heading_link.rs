@@ -69,9 +69,9 @@ fn a_documents_headings_become_toc_entries_keyed_for_scrolling() {
     assert_eq!(
         toc,
         [
-            TocHeading::new("doc#install", "Install", 0),
-            TocHeading::new("doc#from-source", "From source", 1),
-            TocHeading::new("doc#install-1", "Install", 0),
+            TocHeading::new("doc/b1", "Install", 0),
+            TocHeading::new("doc/b3", "From source", 1),
+            TocHeading::new("doc/b4", "Install", 0),
         ]
     );
     assert_eq!(
