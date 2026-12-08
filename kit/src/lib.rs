@@ -49,6 +49,7 @@ mod ai_ops;
 mod alignment_matrix;
 mod angle_slider;
 mod app_patterns;
+mod arrow;
 mod avatar;
 mod breadcrumb;
 mod button;
@@ -95,6 +96,7 @@ mod gantt;
 mod gauge;
 mod geo_map;
 mod gradient_editor;
+mod header_menu;
 pub mod headless;
 mod heatmap;
 mod hotkey_sheet;
@@ -118,6 +120,8 @@ mod menubar;
 mod meter;
 mod motion_kit;
 mod multi_select;
+mod nav;
+mod nav_icon;
 mod node_graph;
 mod notes;
 mod number_input;
@@ -125,6 +129,7 @@ mod ops_alarms;
 mod option_row;
 mod org_chart;
 mod page;
+mod page_tabs;
 mod pagination;
 mod persona;
 mod popconfirm;
@@ -138,6 +143,7 @@ mod result_view;
 mod save_bar;
 mod scroll_bar;
 mod scroll_progress;
+mod scroll_to_top;
 mod search;
 mod segment_track;
 mod segmented;
@@ -162,6 +168,7 @@ mod strength;
 mod studio_collab;
 mod suggest;
 mod surface;
+mod tab_bar;
 mod tab_group;
 mod table;
 mod tabs;
@@ -211,6 +218,7 @@ pub use app_patterns::{
     NotificationCenter, NotificationItem, PricingTable, PricingTier, RailItem, ReactionBar,
     ReactionItem, SpeedDial, SpeedDialAction, TocHeading,
 };
+pub use arrow::Arrow;
 pub use avatar::Avatar;
 pub use breadcrumb::{Breadcrumb, Crumb};
 pub use button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
@@ -292,6 +300,7 @@ pub use gantt::{GanttChart, GanttTask};
 pub use gauge::{Gauge, Sparkline};
 pub use geo_map::{GeoArc, GeoMap, GeoPin, GeoPoint, geo_arc_control, project_equirectangular};
 pub use gradient_editor::{GradientEditor, GradientStop};
+pub use header_menu::{HeaderMenu, HeaderMenuModel};
 pub use headless::{DisclosureState, ListNav, RovingAxis, RovingFocus, RovingOutcome};
 pub use heatmap::{Heatmap, bucket_level};
 pub use hotkey_sheet::{HotkeyBinding, HotkeyGroup, HotkeySheet, filter_hotkeys};
@@ -323,6 +332,8 @@ pub use motion_kit::{
     StackCardItem, ToolbarSection, card_stack_offset, orbit_node_position,
 };
 pub use multi_select::{MultiSelect, MultiSelectModel, MultiSelectOption, toggle_value};
+pub use nav::{Nav, NavDensity, NavGroup, NavItem, NavModel, NavVariant, select_nav_href};
+pub use nav_icon::NavIcon;
 pub use node_graph::{GraphEdge, GraphNode, NodeGraph};
 pub use notes::{Note, NoteBlock, NoteStepStatus};
 pub use number_input::{NumberEvent, NumberInput, NumberModel, snap_and_clamp};
@@ -333,6 +344,7 @@ pub use ops_alarms::{
 pub use option_row::OptionRow;
 pub use org_chart::{OrgChart, OrgNode, OrgNodeLayout, layout_org_tree};
 pub use page::Page;
+pub use page_tabs::{PageTab, PageTabs, PageTabsLook, PageTabsModel};
 pub use pagination::Pagination;
 pub use persona::{Presence, User, UserSize, derive_initials};
 pub use popconfirm::Popconfirm;
@@ -346,6 +358,7 @@ pub use result_view::{ResultKind, ResultView};
 pub use save_bar::ContextualSaveBar;
 pub use scroll_bar::ScrollBar;
 pub use scroll_progress::{ScrollProgress, ScrollProgressEdge, scroll_progress_ratio};
+pub use scroll_to_top::ScrollToTop;
 pub use search::{SearchBar, SearchMatch, fuzzy_match};
 pub use segment_track::{Segment, SegmentTrack};
 pub use segmented::Segmented;
@@ -387,6 +400,7 @@ pub use studio_collab::{
 };
 pub use suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
 pub use surface::{Banner, BannerVariant, EmptyState};
+pub use tab_bar::{TabBadge, TabBar, TabBarItem};
 pub use tab_group::{GroupedTab, TabGroupSpec, TabGroups};
 pub use table::{CellEdit, Column, Table, TableEdit, TableModel, sort_rows};
 pub use tabs::{TabItem, Tabs, TabsModel, TabsVariant};
@@ -449,6 +463,7 @@ pub mod foundations {
 /// Layer 2 — Core UI primitives, overlays, navigation chrome, feedback, and visual effects.
 pub mod primitives {
     pub use crate::action_bar::{ActionBar, ActionBarItem};
+    pub use crate::arrow::Arrow;
     pub use crate::avatar::Avatar;
     pub use crate::breadcrumb::{Breadcrumb, Crumb};
     pub use crate::button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
@@ -463,6 +478,7 @@ pub mod primitives {
     pub use crate::dock::{Dock, DockItem};
     pub use crate::dropdown::{Dropdown, DropdownModel};
     pub use crate::file_kind::FileKind;
+    pub use crate::header_menu::{HeaderMenu, HeaderMenuModel};
     pub use crate::hover::{HoverCard, HoverModel};
     pub use crate::input_shell::{InputShell, InputSize};
     pub use crate::kbd::{Kbd, KbdVariant};
@@ -473,6 +489,10 @@ pub mod primitives {
     };
     pub use crate::link::{Link, LinkUnderline, LinkVariant};
     pub use crate::menubar::{Menubar, MenubarMenu, MenubarModel};
+    pub use crate::nav::{
+        Nav, NavDensity, NavGroup, NavItem, NavModel, NavVariant, select_nav_href,
+    };
+    pub use crate::nav_icon::NavIcon;
     pub use crate::notes::{Note, NoteBlock, NoteStepStatus};
     pub use crate::ops_alarms::{
         Alarm, AlarmCounts, AlarmFilter, AlarmList, AlarmMark, AlarmPriority, AlarmState,
@@ -480,6 +500,7 @@ pub mod primitives {
         needs_acknowledge, sort_alarms,
     };
     pub use crate::option_row::OptionRow;
+    pub use crate::page_tabs::{PageTab, PageTabs, PageTabsLook, PageTabsModel};
     pub use crate::pagination::Pagination;
     pub use crate::persona::{Presence, User, UserSize, derive_initials};
     pub use crate::popconfirm::Popconfirm;
@@ -490,6 +511,7 @@ pub mod primitives {
     pub use crate::save_bar::ContextualSaveBar;
     pub use crate::scroll_bar::ScrollBar;
     pub use crate::scroll_progress::{ScrollProgress, ScrollProgressEdge, scroll_progress_ratio};
+    pub use crate::scroll_to_top::ScrollToTop;
     pub use crate::segment_track::{Segment, SegmentTrack};
     pub use crate::shaders::{
         ShaderBackdrop, ShaderCategory, ShaderPreset, ShaderStudio, ShaderSwatch, bayer_4x4,
@@ -505,6 +527,7 @@ pub mod primitives {
     pub use crate::status_indicator::{StatusIndicator, StatusSize, StatusState};
     pub use crate::strength::{PasswordStrength, Spoiler, StrengthScore};
     pub use crate::surface::{Banner, BannerVariant, EmptyState};
+    pub use crate::tab_bar::{TabBadge, TabBar, TabBarItem};
     pub use crate::tab_group::{GroupedTab, TabGroupSpec, TabGroups};
     pub use crate::tabs::{TabItem, Tabs, TabsModel, TabsVariant};
     pub use crate::tactile::{
