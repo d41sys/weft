@@ -2479,22 +2479,23 @@ impl RuntimeCore {
     }
 
     /// Nodes that can take the focus, in tree order. While an overlay is open, those in it: the
-    /// focus does not leave it by Tab. While the focus is in a focus scope (the innermost, in the
-    /// overlay), those in the scope.
+    /// focus does not leave it by Tab. While the focus is in a focus scope that is in the top
+    /// overlay (or anywhere, when none is open), those in the innermost such scope; a scope
+    /// outside the top overlay does not hold the focus.
     fn focus_order(&self) -> Vec<usize> {
-        let mut from = self.top_overlay().unwrap_or(0);
+        let top = self.top_overlay().unwrap_or(0);
+        let mut scope = None;
         let mut at = self.focus.and_then(|id| self.index_of(id));
         while let Some(i) = at {
-            if self.nodes[i].props.focus_scope {
-                from = i;
-                break;
+            if i == top {
+                return self.focus_order_from(scope.unwrap_or(top));
             }
-            if i == from {
-                break;
+            if scope.is_none() && self.nodes[i].props.focus_scope {
+                scope = Some(i);
             }
             at = self.nodes[i].parent;
         }
-        self.focus_order_from(from)
+        self.focus_order_from(top)
     }
 
     /// Nodes in the subtree of `from` that can take the focus, in tree order.
