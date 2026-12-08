@@ -1,0 +1,141 @@
+# Modules, app modules: Calendar, RichTextEditor, MediaLibrary, MediaUpload, Inspector,
+# KanbanBoard, Annunciator, ApiKeyManager and ModelSelector.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/modules_blocks-modules_a-apps.weft
+
+size 1100 900
+a11y on
+
+press nav:group:modules
+settle
+press nav:/modules/calendar
+settle
+expect page-calendar w > 600
+snapshot modules_blocks-calendar-light
+press calendar-main:view:1
+settle
+expect calendar-last text = "Week view · Nothing changed"
+expect calendar-main:event:review w > 20
+dark on
+settle
+snapshot modules_blocks-calendar-dark
+dark off
+settle
+press calendar-main:event:review
+settle
+expect calendar-last text = "Week view · Opened review"
+
+press nav:/modules/rich-text-editor
+settle
+expect page-rich-text-editor w > 600
+snapshot modules_blocks-rich-text-editor-light
+press rich-editor:mode:1
+settle
+expect rich-editor:preview w > 300
+expect-missing rich-editor:source
+press rich-editor:mode:0
+settle
+focus rich-editor:source
+key End cmd
+type More notes
+settle
+expect rich-text-editor-words text = "22 words"
+
+press nav:/modules/media-library
+settle
+expect page-media-library w > 600
+press media-library-main:asset-logo
+settle
+expect media-library-selected text = "2 selected"
+press media-library-main:kind-video
+settle
+expect-missing media-library-main:asset-logo
+snapshot modules_blocks-media-library-light
+dark on
+settle
+snapshot modules_blocks-media-library-dark
+dark off
+settle
+
+press nav:/modules/media-upload
+settle
+expect page-media-upload w > 600
+press media-upload-main:drop:zone
+settle
+expect media-upload-count text = "3 images"
+press media-upload-main:remove:world
+settle
+expect media-upload-count text = "2 images"
+snapshot modules_blocks-media-upload-light
+
+press nav:/modules/inspector
+settle
+expect page-inspector w > 600
+press inspector-blend:2
+settle
+expect inspector-main:rst:appearance:1 w > 4
+press inspector-main:sec:layer
+settle
+expect-missing inspector-visible
+snapshot modules_blocks-inspector-light
+dark on
+settle
+snapshot modules_blocks-inspector-dark
+dark off
+settle
+press inspector-main:reset-all
+settle
+expect inspector-blend:0 checked = true
+
+press nav:/modules/kanban-board
+settle
+expect page-kanban-board w > 600
+press kanban-board-main:mv-r:k1
+settle
+expect kanban-board-last text = "Moved Write the map page to In progress"
+snapshot modules_blocks-kanban-board-light
+
+press nav:/modules/annunciator
+settle
+expect page-annunciator w > 600
+snapshot modules_blocks-annunciator-light
+press annunciator-main:tile-pt-101
+settle
+expect annunciator-waiting text = "1 waiting"
+press annunciator-alarms:ack-all
+settle
+expect annunciator-waiting text = "0 waiting"
+dark on
+settle
+snapshot modules_blocks-annunciator-dark
+dark off
+settle
+press annunciator-reset
+settle
+expect annunciator-waiting text = "2 waiting"
+
+press nav:/modules/api-key-manager
+settle
+expect page-api-key-manager w > 600
+press api-key-manager-main:rev:prod
+settle
+press api-key-manager-main:new
+settle
+expect api-key-manager-main:del:new-1 w > 4
+snapshot modules_blocks-api-key-manager-light
+press api-key-manager-main:del:ci
+settle
+expect-missing api-key-manager-main:del:ci
+
+press nav:/modules/model-selector
+settle
+expect page-model-selector w > 600
+press model-selector-main:m:opus
+settle
+expect model-selector-chosen text = "Model: opus"
+snapshot modules_blocks-model-selector-light
+dark on
+settle
+snapshot modules_blocks-model-selector-dark
+dark off
+settle

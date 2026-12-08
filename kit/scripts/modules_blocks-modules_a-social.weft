@@ -1,0 +1,51 @@
+# Modules, social: ReactionBar, ShareButton and SocialLinks.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/modules_blocks-modules_a-social.weft
+
+size 1100 900
+a11y on
+
+press nav:group:modules
+settle
+press nav:/modules/reaction-bar
+settle
+expect page-reaction-bar w > 600
+press rx:love
+settle
+expect rx:love label = "Love (5)"
+expect reaction-bar-total text = "19 reactions"
+press rx:like
+settle
+expect reaction-bar-total text = "18 reactions"
+snapshot modules_blocks-reaction-bar-light
+dark on
+settle
+snapshot modules_blocks-reaction-bar-dark
+dark off
+settle
+
+# The menu opens; copying the link is told back.
+press nav:/modules/share-button
+settle
+expect page-share-button w > 600
+press share-button-main
+settle
+expect share-button-main:menu:5 label = "Send by email"
+snapshot modules_blocks-share-button-light
+press share-button-main:menu:0
+settle
+expect-missing share-button-main:menu
+expect share-button-last text = "Copied the link"
+
+press nav:/modules/social-links
+settle
+expect page-social-links w > 600
+press social-links-main:2
+settle
+expect social-links-last text = "Opened https://bsky.app/profile/weft.dev"
+snapshot modules_blocks-social-links-light
+dark on
+settle
+snapshot modules_blocks-social-links-dark
+dark off
+settle

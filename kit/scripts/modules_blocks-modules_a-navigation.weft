@@ -1,0 +1,67 @@
+# Modules, finding and moving: Kbar, MegaMenu, HeadingNav and HeadingLink.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/modules_blocks-modules_a-navigation.weft
+
+size 1100 900
+a11y on
+
+press nav:group:modules
+settle
+press nav:/modules/kbar
+settle
+expect page-kbar w > 600
+snapshot modules_blocks-kbar-light
+# The inline box filters by keyword and runs the item pressed.
+focus kbar-command:search
+type preferences
+settle
+expect-missing kbar-command:item:home
+press kbar-command:item:settings
+settle
+expect kbar-last text = "Ran settings"
+# The palette opens over the window and runs what is chosen.
+press kbar-open
+settle
+expect kbar-dialog:cmd:item:new w > 100
+snapshot modules_blocks-kbar-palette-light
+dark on
+settle
+snapshot modules_blocks-kbar-palette-dark
+dark off
+settle
+press kbar-dialog:cmd:item:new
+settle
+expect-missing kbar-dialog:cmd:item:new
+expect kbar-last text = "Ran new"
+
+press nav:/modules/mega-menu
+settle
+expect page-mega-menu w > 600
+press mega-menu-nav:trigger:0
+settle
+expect mega-menu-nav:link:kit w > 100
+snapshot modules_blocks-mega-menu-light
+dark on
+settle
+snapshot modules_blocks-mega-menu-dark
+dark off
+settle
+press mega-menu-nav:link:kit
+settle
+expect mega-menu-last text = "Chose kit"
+
+press nav:/modules/heading-nav
+settle
+expect page-heading-nav w > 600
+press heading-nav-toc:h:dark
+settle
+expect heading-nav-active text = "Active: dark"
+snapshot modules_blocks-heading-nav-light
+
+press nav:/modules/heading-link
+settle
+expect page-heading-link w > 600
+snapshot modules_blocks-heading-link-light
+press heading-link-lg:link
+settle
+expect heading-link-copied text = "Copied https://docs.example.com/guide#installation"
