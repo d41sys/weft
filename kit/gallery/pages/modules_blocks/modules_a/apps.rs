@@ -1,0 +1,745 @@
+//! App modules: Calendar, RichTextEditor, MediaLibrary, MediaUpload, Inspector, KanbanBoard,
+//! Annunciator, ApiKeyManager and ModelSelector.
+
+use weft::{Align, Cx, El, Picture, col, row};
+use weft_kit::{
+    AiModelSpec, AlarmFilter, AlarmList, AlarmMark, AlarmPriority, AlarmState, Annunciator,
+    ApiKeyEntry, ApiKeyManager, Button, ButtonSize, ButtonVariant, Calendar, CalendarLabels,
+    CalendarView, DateValue, Inspector, InspectorRow, InspectorSection, KanbanBoard, KanbanCard,
+    KanbanColumn, MediaAsset, MediaItem, MediaKind, MediaLibrary, MediaUpload, ModelSelector,
+    RichAction, RichLayout, RichTextEditor, RichTextToolbar, Segmented, Slider, Switch, Tone,
+};
+
+use super::{readout, st};
+use crate::App;
+use crate::doc::{DocPage, Example};
+
+/// A picture for the upload demo: one of the bundled map tiles.
+pub fn tile_picture(i: usize) -> Picture {
+    const TILES: [&[u8]; 4] = [
+        include_bytes!("../../../assets/osm/0-0-0.png"),
+        include_bytes!("../../../assets/osm/1-1-0.png"),
+        include_bytes!("../../../assets/osm/2-2-1.png"),
+        include_bytes!("../../../assets/osm/2-1-1.png"),
+    ];
+    Picture::from_bytes(TILES[i % TILES.len()])
+}
+
+fn labels() -> CalendarLabels {
+    CalendarLabels::new(
+        [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December",
+        ],
+        ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    )
+    .navigation("Previous", "Next")
+    .today("Today")
+    .calendar("Team calendar")
+    .views(["Month", "Week", "Day", "Agenda"])
+    .no_events("No events")
+}
+
+pub fn calendar(s: &App, cx: &Cx) -> El<App> {
+    let m = &s.modules_blocks.modules_a;
+    let t = cx.theme();
+    let view = match m.calendar.view {
+        CalendarView::Month => "Month",
+        CalendarView::Week => "Week",
+        CalendarView::Day => "Day",
+        CalendarView::Agenda => "Agenda",
+    };
+    DocPage::of("calendar")
+        .once_ui("modules/calendar")
+        .example(
+            Example::new(
+                "calendar-views",
+                "Month, week, day and agenda",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s2)
+                    .child(
+                        Calendar::new("calendar-main", &labels(), &m.calendar, |s: &mut App| {
+                            &mut st(s).calendar
+                        })
+                        .today(DateValue::new(2026, 12, 8))
+                        .size(660.0, 480.0)
+                        .hour_height(24.0)
+                        .on_change(|s: &mut App, _, id| {
+                            st(s).calendar_last = format!("Changed {id}")
+                        })
+                        .on_open(|s: &mut App, _, id| st(s).calendar_last = format!("Opened {id}"))
+                        .build(cx),
+                    )
+                    .child(readout(
+                        "calendar-last",
+                        format!("{view} view · {}", m.calendar_last),
+                        cx,
+                    )),
+            )
+            .description(
+                "Events that overlap sit side by side; drag one to move it, or its end to resize it.",
+            )
+            .code(
+                r#"let labels = CalendarLabels::new(MONTHS, WEEKDAYS)
+    .navigation("Previous", "Next")
+    .today("Today")
+    .views(["Month", "Week", "Day", "Agenda"])
+    .no_events("No events");
+Calendar::new("calendar", &labels, &s.calendar, |s: &mut App| &mut s.calendar)
+    .today(DateValue::new(2026, 12, 8))
+    .size(660.0, 480.0)
+    .on_change(|s: &mut App, _, id| s.changed = id)
+    .on_open(|s: &mut App, _, id| s.opened = id)
+    .build(cx)"#,
+            )
+            .note("CalendarModel keeps the view, the day it is about and the events; every word comes from CalendarLabels."),
+        )
+        .build(s, cx)
+}
+
+fn toolbar(key: &str, format: weft_kit::RichFormat) -> RichTextToolbar<App> {
+    RichTextToolbar::new(key, "Formatting")
+        .item(RichAction::Bold, "Bold")
+        .item(RichAction::Italic, "Italic")
+        .item(RichAction::Strike, "Strikethrough")
+        .item(RichAction::Code, "Code")
+        .item(RichAction::Link, "Link")
+        .item(RichAction::Heading, "Heading")
+        .item(RichAction::Quote, "Quote")
+        .item(RichAction::List, "List")
+        .format(format)
+}
+
+pub fn rich_text_editor(s: &App, cx: &Cx) -> El<App> {
+    let m = &s.modules_blocks.modules_a;
+    let words = m.rich.text().split_whitespace().count();
+    let t = cx.theme();
+    DocPage::of("rich-text-editor")
+        .once_ui("modules/richTextEditor")
+        .example(
+            Example::new(
+                "rich-text-editor-switch",
+                "Source and preview",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s2)
+                    .child(
+                        RichTextEditor::new("rich-editor", "Release notes", &m.rich, |s: &mut App| {
+                            &mut st(s).rich
+                        })
+                        .toolbar(toolbar("rich-editor:toolbar", m.rich.format()))
+                        .layout(RichLayout::Switch {
+                            label: "View".into(),
+                            source: "Write".into(),
+                            preview: "Preview".into(),
+                        })
+                        .placeholder("Write in Markdown…")
+                        .min_rows(6)
+                        .build(cx),
+                    )
+                    .child(readout("rich-text-editor-words", format!("{words} words"), cx)),
+            )
+            .description("A toolbar over the Markdown source, with a switch to its preview.")
+            .code(
+                r#"RichTextEditor::new("editor", "Release notes", &s.rich, |s: &mut App| &mut s.rich)
+    .toolbar(
+        RichTextToolbar::new("editor:toolbar", "Formatting")
+            .item(RichAction::Bold, "Bold")
+            .item(RichAction::Italic, "Italic")
+            .item(RichAction::Link, "Link")
+            .format(s.rich.format()),
+    )
+    .layout(RichLayout::Switch { label: "View".into(), source: "Write".into(), preview: "Preview".into() })
+    .placeholder("Write in Markdown…")
+    .build(cx)
+
+// once, in the window's shortcuts: Cmd+B, Cmd+I and Cmd+K
+RichTextEditor::shortcuts(keys, "editor", |s: &mut App| &mut s.rich)"#,
+            )
+            .note("The button of a format that holds around the caret is lit."),
+        )
+        .example(
+            Example::new(
+                "rich-text-editor-split",
+                "Split",
+                RichTextEditor::new(
+                    "rich-editor-split",
+                    "Meeting notes",
+                    &m.rich_split,
+                    |s: &mut App| &mut st(s).rich_split,
+                )
+                .toolbar(
+                    RichTextToolbar::new("rich-editor-split:toolbar", "Formatting")
+                        .item(RichAction::Bold, "Bold")
+                        .item(RichAction::Italic, "Italic")
+                        .item(RichAction::Quote, "Quote")
+                        .size(ButtonSize::XSmall)
+                        .format(m.rich_split.format()),
+                )
+                .layout(RichLayout::Split)
+                .min_rows(5)
+                .build(cx),
+            )
+            .description("The source and the live preview side by side.")
+            .code(
+                r#"RichTextEditor::new("notes", "Meeting notes", &s.notes, |s: &mut App| &mut s.notes)
+    .toolbar(RichTextToolbar::new("notes:toolbar", "Formatting")
+        .item(RichAction::Bold, "Bold")
+        .size(ButtonSize::XSmall))
+    .layout(RichLayout::Split)
+    .build(cx)"#,
+            ),
+        )
+        .build(s, cx)
+}
+
+fn assets() -> [MediaAsset; 6] {
+    [
+        MediaAsset::new("hero", "hero-banner.png", MediaKind::Image, "1.2 MB")
+            .dimensions("2400 × 1200")
+            .tone(Tone::Accent),
+        MediaAsset::new("logo", "logo.svg", MediaKind::Image, "8 KB").dimensions("512 × 512"),
+        MediaAsset::new("intro", "intro.mp4", MediaKind::Video, "48 MB")
+            .dimensions("1920 × 1080")
+            .tone(Tone::Warning),
+        MediaAsset::new("jingle", "jingle.wav", MediaKind::Audio, "3.4 MB"),
+        MediaAsset::new("brief", "brand-brief.pdf", MediaKind::Document, "640 KB"),
+        MediaAsset::new("team", "team-photo.jpg", MediaKind::Image, "2.8 MB")
+            .dimensions("3000 × 2000"),
+    ]
+}
+
+pub fn media_library(s: &App, cx: &Cx) -> El<App> {
+    let m = &s.modules_blocks.modules_a;
+    let t = cx.theme();
+    DocPage::of("media-library")
+        .once_ui("modules/mediaLibrary")
+        .example(
+            Example::new(
+                "media-library-browse",
+                "Browse, filter and select",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s2)
+                    .child(
+                        MediaLibrary::new("media-library-main", "Assets", assets())
+                            .query(m.media_query.clone())
+                            .kind_filter(m.media_kind)
+                            .view_mode(m.media_view)
+                            .selected(m.media_selected.iter().cloned())
+                            .uploading("launch-video.mov", 0.62)
+                            .on_query(|s: &mut App, _, q| st(s).media_query = q)
+                            .on_kind(|s: &mut App, _, k| st(s).media_kind = k)
+                            .on_view_mode(|s: &mut App, _, v| st(s).media_view = v)
+                            .on_toggle_select(|s: &mut App, _, id| {
+                                let sel = &mut st(s).media_selected;
+                                if let Some(i) = sel.iter().position(|x| *x == id) {
+                                    sel.remove(i);
+                                } else {
+                                    sel.push(id);
+                                }
+                            })
+                            .on_clear_selection(|s: &mut App, _| st(s).media_selected.clear())
+                            .build(cx),
+                    )
+                    .child(readout(
+                        "media-library-selected",
+                        format!("{} selected", m.media_selected.len()),
+                        cx,
+                    )),
+            )
+            .description("Search, kind pills, a grid or a list, multi-select and an upload in progress.")
+            .code(
+                r#"MediaLibrary::new("library", "Assets", assets)
+    .query(s.query.clone())
+    .kind_filter(s.kind)
+    .view_mode(s.view)
+    .selected(s.selected.iter().cloned())
+    .uploading("launch-video.mov", 0.62)
+    .on_query(|s: &mut App, _, q| s.query = q)
+    .on_kind(|s: &mut App, _, k| s.kind = k)
+    .on_view_mode(|s: &mut App, _, v| s.view = v)
+    .on_toggle_select(|s: &mut App, _, id| s.toggle(id))
+    .on_clear_selection(|s: &mut App, _| s.selected.clear())
+    .build(cx)"#,
+            ),
+        )
+        .build(s, cx)
+}
+
+pub fn media_upload(s: &App, cx: &Cx) -> El<App> {
+    let m = &s.modules_blocks.modules_a;
+    let t = cx.theme();
+    DocPage::of("media-upload")
+        .once_ui("modules/mediaUpload")
+        .example(
+            Example::new(
+                "media-upload-grid",
+                "Drop zone and grid",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s2)
+                    .child(
+                        MediaUpload::new("media-upload-main", "Photos", &m.upload, |s: &mut App| {
+                            &mut st(s).upload
+                        })
+                        .hint("Drop images here, or")
+                        .browse_label("Browse files")
+                        .columns(4)
+                        .aspect_ratio(1.0)
+                        .on_browse(|s: &mut App, _| {
+                            let m = st(s);
+                            let n = m.upload_next;
+                            m.upload_next += 1;
+                            let id = format!("tile-{n}");
+                            m.upload.add(MediaItem::new(
+                                id.clone(),
+                                format!("tile-{n}.png"),
+                                tile_picture(n),
+                            ));
+                            m.upload.set_progress(&id, 0.4);
+                        })
+                        .on_remove(
+                            |name| format!("Remove {name}"),
+                            |_: &mut App, _, _| {},
+                        )
+                        .on_move(|_: &mut App, _| {})
+                        .build(cx),
+                    )
+                    .child(readout(
+                        "media-upload-count",
+                        format!("{} images", m.upload.items.len()),
+                        cx,
+                    )),
+            )
+            .description("Files dragged over the zone light it; each thumbnail shows its upload and can be removed.")
+            .code(
+                r#"MediaUpload::new("upload", "Photos", &s.upload, |s: &mut App| &mut s.upload)
+    .hint("Drop images here, or")
+    .browse_label("Browse files")
+    .columns(4)
+    .on_files(|s: &mut App, _, paths| s.start_upload(paths))
+    .on_browse(|s: &mut App, a| a.open_file_dialog(…))
+    .on_remove(|name| format!("Remove {name}"), |s: &mut App, _, item| s.cancel(item.id))
+    .on_move(|s: &mut App, _| s.reordered = true)
+    .build(cx)"#,
+            )
+            .note("Here Browse adds one of the bundled tiles at 40 % so the progress bar shows.")
+            .note("With on_move the thumbnails reorder by drag; Delete removes the focused one."),
+        )
+        .build(s, cx)
+}
+
+pub fn inspector(s: &App, cx: &Cx) -> El<App> {
+    let m = &s.modules_blocks.modules_a;
+    let open = |id: &str| !m.inspector_closed.iter().any(|x| x == id);
+    let opacity = m.opacity.value();
+    DocPage::of("inspector")
+        .example(
+            Example::new(
+                "inspector-layer",
+                "Layer properties",
+                Inspector::new("inspector-main", "Layer", m.inspector_filter.clone())
+                    .on_filter(|s: &mut App, _, q| st(s).inspector_filter = q)
+                    .on_toggle_section(|s: &mut App, _, id| {
+                        let closed = &mut st(s).inspector_closed;
+                        if let Some(i) = closed.iter().position(|x| *x == id) {
+                            closed.remove(i);
+                        } else {
+                            closed.push(id);
+                        }
+                    })
+                    .on_reset_all(|s: &mut App, _| {
+                        let m = st(s);
+                        m.opacity.set(1.0);
+                        m.visible = true;
+                        m.blend = 0;
+                    })
+                    .section(InspectorSection::new(
+                        "appearance",
+                        "Appearance",
+                        open("appearance"),
+                        [
+                            InspectorRow::new(
+                                "Opacity",
+                                Slider::new("inspector-opacity", "Opacity")
+                                    .range(0.0, 1.0)
+                                    .step(0.05)
+                                    .value(opacity)
+                                    .dragging(m.opacity.is_dragging())
+                                    .value_text(format!("{:.0} %", opacity * 100.0))
+                                    .on_event(|s: &mut App, _, ev| st(s).opacity.apply(ev))
+                                    .build(cx)
+                                    .w_full(),
+                            )
+                            .resettable((opacity - 1.0).abs() > 0.001, |s: &mut App, _| {
+                                st(s).opacity.set(1.0)
+                            }),
+                            InspectorRow::new(
+                                "Blend",
+                                Segmented::new(
+                                    "inspector-blend",
+                                    "Blend",
+                                    ["Normal", "Multiply", "Screen"],
+                                )
+                                .size(ButtonSize::XSmall)
+                                .selected(Some(m.blend))
+                                .on_select(|s: &mut App, _, i| st(s).blend = i)
+                                .build(cx),
+                            )
+                            .resettable(m.blend != 0, |s: &mut App, _| st(s).blend = 0),
+                        ],
+                    ))
+                    .section(InspectorSection::new(
+                        "layer",
+                        "Layer",
+                        open("layer"),
+                        [InspectorRow::new(
+                            "Visible",
+                            Switch::new("inspector-visible", "Visible")
+                                .hide_label()
+                                .on(m.visible)
+                                .on_change(|s: &mut App, _, on| st(s).visible = on)
+                                .build(cx),
+                        )
+                        .resettable(!m.visible, |s: &mut App, _| st(s).visible = true)],
+                    ))
+                    .build(cx)
+                    .w(440.0),
+            )
+            .description(
+                "A filter over the rows, sections that fold, a dot on changed rows and a reset per row.",
+            )
+            .code(
+                r#"Inspector::new("inspector", "Layer", s.filter.clone())
+    .on_filter(|s: &mut App, _, q| s.filter = q)
+    .on_toggle_section(|s: &mut App, _, id| s.toggle(id))
+    .on_reset_all(|s: &mut App, _| s.reset())
+    .section(InspectorSection::new("appearance", "Appearance", s.open, [
+        InspectorRow::new("Opacity", Slider::new("opacity", "Opacity").value(s.opacity).build(cx))
+            .resettable(s.opacity != 1.0, |s: &mut App, _| s.opacity = 1.0),
+    ]))
+    .build(cx)"#,
+            )
+            .note("Each row's control is any kit control; resettable shows the dot and the reset button."),
+        )
+        .build(s, cx)
+}
+
+/// The columns the Kanban page starts with.
+pub fn kanban_columns() -> Vec<KanbanColumn> {
+    vec![
+        KanbanColumn::new(
+            "todo",
+            "To do",
+            Tone::Neutral,
+            [
+                KanbanCard::new("k1", "Write the map page")
+                    .tag("Docs", Tone::Accent)
+                    .assignee("AL"),
+                KanbanCard::new("k2", "Fix the gutter width").tag("Bug", Tone::Danger),
+            ],
+        ),
+        KanbanColumn::new(
+            "doing",
+            "In progress",
+            Tone::Accent,
+            [KanbanCard::new("k3", "Portable goldens")
+                .tag("CI", Tone::Warning)
+                .assignee("ZS")],
+        ),
+        KanbanColumn::new(
+            "done",
+            "Done",
+            Tone::Success,
+            [KanbanCard::new("k4", "Catalog tests").assignee("AT")],
+        ),
+    ]
+}
+
+pub fn kanban_board(s: &App, cx: &Cx) -> El<App> {
+    let m = &s.modules_blocks.modules_a;
+    let t = cx.theme();
+    DocPage::of("kanban-board")
+        .example(
+            Example::new(
+                "kanban-board-flow",
+                "Workflow",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s2)
+                    .child(
+                        KanbanBoard::new("kanban-board-main", m.kanban.iter().cloned())
+                            .on_move(|s: &mut App, _, mv| {
+                                let m = st(s);
+                                let from = &mut m.kanban[mv.from_col].cards;
+                                if let Some(i) = from.iter().position(|c| c.id == mv.card_id) {
+                                    let card = from.remove(i);
+                                    m.kanban_last =
+                                        format!("Moved {} to {}", card.title, m.kanban[mv.to_col].title);
+                                    m.kanban[mv.to_col].cards.push(card);
+                                }
+                            })
+                            .build(cx),
+                    )
+                    .child(readout("kanban-board-last", &m.kanban_last, cx)),
+            )
+            .description("Columns with a tone and a count; a card moves to the next or previous column.")
+            .code(
+                r#"KanbanBoard::new("board", [
+    KanbanColumn::new("todo", "To do", Tone::Neutral, [
+        KanbanCard::new("k1", "Write the map page").tag("Docs", Tone::Accent).assignee("AL"),
+    ]),
+    KanbanColumn::new("done", "Done", Tone::Success, []),
+])
+.on_move(|s: &mut App, _, mv| s.move_card(mv.card_id, mv.from_col, mv.to_col))
+.build(cx)"#,
+            )
+            .note("The board only asks; the app moves the card in its own columns."),
+        )
+        .build(s, cx)
+}
+
+pub fn annunciator(s: &App, cx: &Cx) -> El<App> {
+    let m = &s.modules_blocks.modules_a;
+    let t = cx.theme();
+    let ack = |s: &mut App, id: &str| {
+        if let Some(a) = st(s).alarms.iter_mut().find(|a| a.id == id) {
+            a.state = match a.state {
+                AlarmState::ActiveUnack => AlarmState::ActiveAck,
+                AlarmState::ClearedUnseen => AlarmState::Normal,
+                other => other,
+            };
+        }
+    };
+    let waiting = m
+        .alarms
+        .iter()
+        .filter(|a| matches!(a.state, AlarmState::ActiveUnack | AlarmState::ClearedUnseen))
+        .count();
+    DocPage::of("annunciator")
+        .once_ui("components/annunciator")
+        .example(
+            Example::new(
+                "annunciator-panel",
+                "Annunciator",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s2)
+                    .child(
+                        Annunciator::new("annunciator-main", "Plant alarms", m.alarms.iter().cloned())
+                            .columns(4)
+                            .on_acknowledge(move |s: &mut App, _, id| ack(s, &id))
+                            .build(cx),
+                    )
+                    .child(
+                        row()
+                            .align(Align::Center)
+                            .gap(t.spacing.s3)
+                            .child(readout("annunciator-waiting", format!("{waiting} waiting"), cx))
+                            .child(
+                                Button::new("annunciator-reset", "Raise them again")
+                                    .variant(ButtonVariant::Ghost)
+                                    .size(ButtonSize::Small)
+                                    .on_press(|s: &mut App, _| {
+                                        st(s).alarms = super::ModulesAState::default().alarms
+                                    })
+                                    .build(cx),
+                            ),
+                    ),
+            )
+            .description("A tile per point in fixed order; a waiting tile is pressed to acknowledge it.")
+            .code(
+                r#"Annunciator::new("panel", "Plant alarms", s.alarms.iter().cloned())
+    .columns(4)
+    .on_acknowledge(|s: &mut App, _, id| s.acknowledge(&id))
+    .build(cx)"#,
+            ),
+        )
+        .example(
+            Example::new(
+                "annunciator-list",
+                "AlarmList",
+                AlarmList::new("annunciator-alarms", "Alarm list", m.alarms.iter().cloned())
+                    .filter(m.alarm_filter)
+                    .on_filter(|s: &mut App, _, f| st(s).alarm_filter = f)
+                    .on_acknowledge(move |s: &mut App, _, id| ack(s, &id))
+                    .on_acknowledge_all(|s: &mut App, _| {
+                        let ids: Vec<String> = st(s).alarms.iter().map(|a| a.id.clone()).collect();
+                        for id in ids {
+                            if let Some(a) = st(s).alarms.iter_mut().find(|a| a.id == id) {
+                                a.state = match a.state {
+                                    AlarmState::ActiveUnack => AlarmState::ActiveAck,
+                                    AlarmState::ClearedUnseen => AlarmState::Normal,
+                                    other => other,
+                                };
+                            }
+                        }
+                    })
+                    .build(cx),
+            )
+            .description("The same alarms as a table: most urgent first, with filters and Acknowledge all.")
+            .code(
+                r#"AlarmList::new("list", "Alarm list", s.alarms.iter().cloned())
+    .filter(s.filter)
+    .on_filter(|s: &mut App, _, f| s.filter = f)
+    .on_acknowledge(|s: &mut App, _, id| s.acknowledge(&id))
+    .on_acknowledge_all(|s: &mut App, _| s.acknowledge_all())
+    .build(cx)"#,
+            )
+            .note(format!(
+                "Filters: {}, {} and one per priority.",
+                AlarmFilter::All.label(),
+                AlarmFilter::Waiting.label()
+            )),
+        )
+        .example(
+            Example::new(
+                "annunciator-marks",
+                "AlarmMark",
+                col().gap(t.spacing.s2).children(
+                    [
+                        AlarmPriority::Emergency,
+                        AlarmPriority::High,
+                        AlarmPriority::Medium,
+                        AlarmPriority::Low,
+                    ]
+                    .into_iter()
+                    .map(|p| {
+                        row().align(Align::Center).gap(t.spacing.s3).children(
+                            [
+                                AlarmState::ActiveUnack,
+                                AlarmState::ActiveAck,
+                                AlarmState::ClearedUnseen,
+                                AlarmState::Normal,
+                            ]
+                            .into_iter()
+                            .map(move |state| AlarmMark::new(p, state).size(20.0).build(cx)),
+                        )
+                    }),
+                ),
+            )
+            .description(
+                "Shape says the priority and fill says the state, so a mark reads without colour.",
+            )
+            .code(r#"AlarmMark::new(AlarmPriority::High, AlarmState::ActiveUnack).size(20.0).build(cx)"#)
+            .note("Rows: emergency, high, medium, low. Columns: unacknowledged, acknowledged, cleared unseen, normal."),
+        )
+        .build(s, cx)
+}
+
+pub fn api_key_manager(s: &App, cx: &Cx) -> El<App> {
+    let m = &s.modules_blocks.modules_a;
+    DocPage::of("api-key-manager")
+        .example(
+            Example::new(
+                "api-key-manager-keys",
+                "Keys",
+                ApiKeyManager::new("api-key-manager-main", m.api_keys.iter().cloned())
+                    .copied_id(m.api_copied.clone())
+                    .on_toggle_reveal(|s: &mut App, _, id| {
+                        if let Some(k) = st(s).api_keys.iter_mut().find(|k| k.id == id) {
+                            k.revealed = !k.revealed;
+                        }
+                    })
+                    .on_copy(|s: &mut App, _, id| st(s).api_copied = Some(id))
+                    .on_revoke(|s: &mut App, _, id| st(s).api_keys.retain(|k| k.id != id))
+                    .on_create(|s: &mut App, _| {
+                        let m = st(s);
+                        m.api_created += 1;
+                        let n = m.api_created;
+                        m.api_keys.push(ApiKeyEntry::new(
+                            format!("new-{n}"),
+                            format!("New key {n}"),
+                            format!("sk-live-new{n:04}c0ffee"),
+                            "Read only",
+                            "Never",
+                        ));
+                    })
+                    .build(cx),
+            )
+            .description("Masked secrets with reveal, copy, scope badges, revoke and a new-key button.")
+            .code(
+                r#"ApiKeyManager::new("keys", s.keys.iter().cloned())
+    .copied_id(s.copied.clone())
+    .on_toggle_reveal(|s: &mut App, _, id| s.toggle_reveal(&id))
+    .on_copy(|s: &mut App, _, id| s.copied = Some(id))
+    .on_revoke(|s: &mut App, _, id| s.keys.retain(|k| k.id != id))
+    .on_create(|s: &mut App, _| s.create_key())
+    .build(cx)"#,
+            )
+            .note("The app keeps the keys and their revealed state; the manager only shows and asks."),
+        )
+        .build(s, cx)
+}
+
+pub fn model_selector(s: &App, cx: &Cx) -> El<App> {
+    let m = &s.modules_blocks.modules_a;
+    let t = cx.theme();
+    DocPage::of("model-selector")
+        .example(
+            Example::new(
+                "model-selector-pick",
+                "Pick a model",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s2)
+                    .child(
+                        ModelSelector::new(
+                            "model-selector-main",
+                            [
+                                AiModelSpec::new(
+                                    "opus",
+                                    "Opus",
+                                    "Anthropic",
+                                    "200K context",
+                                    ["Reasoning", "Vision"],
+                                    Tone::Accent,
+                                ),
+                                AiModelSpec::new(
+                                    "sonnet",
+                                    "Sonnet",
+                                    "Anthropic",
+                                    "200K context",
+                                    ["Fast", "Tools"],
+                                    Tone::Success,
+                                ),
+                                AiModelSpec::new(
+                                    "local",
+                                    "Llama 8B",
+                                    "Local",
+                                    "8K context",
+                                    ["Offline"],
+                                    Tone::Neutral,
+                                ),
+                            ],
+                            m.model.clone(),
+                        )
+                        .on_select(|s: &mut App, _, id| st(s).model = id)
+                        .build(cx),
+                    )
+                    .child(readout("model-selector-chosen", format!("Model: {}", m.model), cx)),
+            )
+            .description("A provider dot, the context window and capability chips per model.")
+            .code(
+                r#"ModelSelector::new("models", [
+    AiModelSpec::new("opus", "Opus", "Anthropic", "200K context", ["Reasoning", "Vision"], Tone::Accent),
+    AiModelSpec::new("sonnet", "Sonnet", "Anthropic", "200K context", ["Fast", "Tools"], Tone::Success),
+], s.model.clone())
+.on_select(|s: &mut App, _, id| s.model = id)
+.build(cx)"#,
+            ),
+        )
+        .build(s, cx)
+}
