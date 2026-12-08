@@ -1230,6 +1230,17 @@ impl TocHeading {
             depth: depth.min(2),
         }
     }
+
+    /// The entry for a heading of a Markdown document ([`weft_md::Markdown::headings`]): its
+    /// id is the heading's key, so `on_select` can hand it to `Act::scroll_into_view`, and its
+    /// depth counts from `top` (the level of the document's highest headings, often 2).
+    pub fn from_doc(heading: &weft_md::DocHeading, top: u8) -> TocHeading {
+        TocHeading::new(
+            heading.key.as_str(),
+            heading.text.clone(),
+            heading.level.saturating_sub(top) as usize,
+        )
+    }
 }
 
 /// Interactive document Table of Contents with
@@ -1239,9 +1250,16 @@ pub struct AnchorToc<S> {
     headings: Vec<TocHeading>,
     active: String,
     on_select: Option<Handler<S, String>>,
+    label: Option<String>,
 }
 
 impl<S: 'static> AnchorToc<S> {
+    /// What assistive tools call the list (`"On this page"`).
+    pub fn label(mut self, words: impl Into<String>) -> Self {
+        self.label = Some(words.into());
+        self
+    }
+
     /// Creates a table of contents with `headings` and `active` heading id.
     pub fn new(
         key: impl Into<Key>,
@@ -1253,6 +1271,7 @@ impl<S: 'static> AnchorToc<S> {
             headings: headings.into_iter().collect(),
             active: active.into(),
             on_select: None,
+            label: None,
         }
     }
 
@@ -1269,7 +1288,7 @@ impl<S: 'static> AnchorToc<S> {
         let mut list = col()
             .key(self.key.clone())
             .role(Role::Navigation)
-            .label("On this page")
+            .label(self.label.unwrap_or_else(|| "On this page".into()))
             .w_full()
             .gap(2.0);
         for h in self.headings {

@@ -1642,7 +1642,14 @@ fn layer_dependency_boundaries_are_respected() {
     let layers: [(u8, &[&str]); 5] = [
         (
             1,
-            &["look", "choice", "headless", "selection", "typography"],
+            &[
+                "look",
+                "choice",
+                "glyphs",
+                "headless",
+                "selection",
+                "typography",
+            ],
         ),
         (
             2,
@@ -1661,6 +1668,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "divider",
                 "dock",
                 "file_kind",
+                "heading_link",
                 "hover",
                 "input_shell",
                 "kbd",
