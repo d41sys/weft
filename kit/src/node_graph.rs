@@ -10,7 +10,8 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::divider::Divider;
-use crate::look::{Handler, pressable, quick, scaled, tone_color, tone_tint};
+use crate::look::{Handler, pressable, quick, scaled, tone_tint};
+use crate::status_indicator::{StatusIndicator, StatusSize};
 
 /// One node box inside a [`NodeGraph`].
 #[derive(Clone, Debug, PartialEq)]
@@ -251,7 +252,6 @@ impl<S: 'static> NodeGraph<S> {
 
         for node in &self.nodes {
             let is_sel = self.selected.as_deref() == Some(node.id.as_str());
-            let head_col = tone_color(t, node.tone);
             let port_rows = node.inputs.len().max(node.outputs.len());
 
             let header = row()
@@ -261,7 +261,13 @@ impl<S: 'static> NodeGraph<S> {
                 .gap(6.0)
                 .align(Align::Center)
                 .fill(tone_tint(t, node.tone))
-                .child(el().size(6.0, 6.0).radius(3.0).fill(head_col).shrink(0.0))
+                .child(
+                    StatusIndicator::tone(node.tone)
+                        .dot_only()
+                        .size(StatusSize::Small)
+                        .build(cx)
+                        .a11y_hidden(true),
+                )
                 .child(
                     text(node.title.clone())
                         .font_size(scaled(t, 11.0))
