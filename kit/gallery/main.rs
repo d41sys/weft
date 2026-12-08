@@ -26,11 +26,11 @@ use weft_kit::{
     EmojiCategory, FindBarModel, FxClock, GradientStop, HandoffStatus, HealthCheck, HealthState,
     HoverModel, Hsv, InlineEditModel, InputOtpModel, IslandState, KanbanCard, KanbanColumn,
     KnobModel, LedgerEntry, LedgerStatus, LineSelection, LogLevel, MediaKind, MediaViewMode,
-    MenubarModel, MultiSelectModel, NotifFilter, NotificationItem, NumberModel, PeerCursorData,
-    PlanLine, PlanMark, PopoverFormState, QueryCombinator, QueryRule, RangeSliderModel,
-    ReactionItem, RichFormat, SectionKind, SettingsTab, ShaderPreset, ShortcutChord,
-    ShortcutRecorderModel, SidebarModel, SignatureModel, SliderModel, SplitModel, StackAlert,
-    StackFrame, Swatch, SwatchPicker, TabsModel, TeamRole, TerminalLine, TerminalModel,
+    MegaMenuModel, MenubarModel, MultiSelectModel, NotifFilter, NotificationItem, NumberModel,
+    PeerCursorData, PlanLine, PlanMark, PopoverFormState, QueryCombinator, QueryRule,
+    RangeSliderModel, ReactionItem, RichTextModel, SectionKind, SettingsTab, ShaderPreset,
+    ShortcutChord, ShortcutRecorderModel, SidebarModel, SignatureModel, SliderModel, SplitModel,
+    StackAlert, StackFrame, Swatch, SwatchPicker, TabsModel, TeamRole, TerminalLine, TerminalModel,
     TestCaseEntry, TestCaseStatus, TimeValue, Toast, Toasts, TokenGroup, TokenVariable, Tone,
     ToolStatus, TooltipModel, TransferModel, UploadFile, ViewportPreset, VoiceState, ZoomPanModel,
 };
@@ -323,7 +323,7 @@ impl Page {
                 "Multi-series GPU RadarChart, conversion FunnelChart, financial OHLC CandlestickChart, StackedBarChart, and monthly CalendarSchedule."
             }
             Page::Enterprise => {
-                "Visual QueryBuilder, CronBuilder, multi-step Wizard, CurrencyInput, WYSIWYG RichTextToolbar, 5-band Equalizer, and tactile PinPad."
+                "Visual QueryBuilder, CronBuilder, multi-step Wizard, CurrencyInput, a Markdown RichTextEditor, 5-band Equalizer, and tactile PinPad."
             }
             Page::AppPatterns => {
                 "NotificationCenter inbox, CommentThread with ReactionBar, SaaS PricingTable, NavigationRail, AnchorToc, CountdownFx, and expandable SpeedDial."
@@ -362,7 +362,7 @@ impl Page {
                 "Motion-first interactive primitives: CodeBlock tabs, ExpandableToolbar, PopoverForm, CardStack, OrbitDiagram, and DrilldownPanel."
             }
             Page::CommerceNav => {
-                "Navigation, onboarding, and billing patterns: NavigationMenu, Questionnaire, FeatureMatrix, PaymentMethodCard, TeamRoster, and MarqueeStrip."
+                "Navigation, onboarding, and billing patterns: MegaMenu, Questionnaire, FeatureMatrix, PaymentMethodCard, TeamRoster, and MarqueeStrip."
             }
             Page::Media => {
                 "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
@@ -659,7 +659,7 @@ pub(crate) struct Kit {
     pub ent_wiz_step: usize,
     pub ent_currency: Currency,
     pub ent_amount: String,
-    pub ent_rich: RichFormat,
+    pub ent_rich: RichTextModel,
     pub ent_eq: [f32; 5],
     pub ent_pin: String,
     pub ent_note: String,
@@ -792,7 +792,7 @@ pub(crate) struct Kit {
     pub mk_scroll_ratio: f32,
     pub mk_note: String,
     // Navigation & Billing
-    pub cn_nav_open: Option<usize>,
+    pub cn_nav: MegaMenuModel,
     pub cn_quiz_step: usize,
     pub cn_quiz_done: bool,
     pub cn_quiz_answers: Vec<Vec<usize>>,
@@ -1140,15 +1140,9 @@ impl Kit {
             ent_wiz_step: 1,
             ent_currency: Currency::Usd,
             ent_amount: "2490.00".into(),
-            ent_rich: RichFormat {
-                bold: true,
-                italic: false,
-                underline: false,
-                code: false,
-                heading: 1,
-                quote: false,
-                list: false,
-            },
+            ent_rich: RichTextModel::new(
+                "## Release notes\n\nThe **kit** now has a _Markdown_ editor with a live preview.\n\n- Select words and press Cmd+B\n- Toggle a > quote or a list\n",
+            ),
             ent_eq: [3.0, 1.0, -2.0, 4.0, 2.0],
             ent_pin: "42".into(),
             ent_note: String::new(),
@@ -1538,7 +1532,11 @@ impl Kit {
             mk_scroll_ratio: 0.62,
             mk_note: String::new(),
             // Navigation & Billing
-            cn_nav_open: Some(0),
+            cn_nav: {
+                let mut m = MegaMenuModel::new();
+                m.set_open(Some(0));
+                m
+            },
             cn_quiz_step: 0,
             cn_quiz_done: false,
             cn_quiz_answers: vec![vec![0], vec![0, 2]],
@@ -2174,9 +2172,11 @@ fn main() -> Result<(), String> {
     args.launch_with("weft kit", (1100.0, 900.0), Kit::new(), view, setup)
 }
 
-/// Cmd+F opens the find field of the chat, and what the search finds is told to the page.
+/// Cmd+F opens the find field of the chat, and what the search finds is told to the page;
+/// Cmd+B, Cmd+I and Cmd+K format the enterprise page's Markdown editor.
 fn setup(rt: &mut weft::Runtime<Kit>) {
-    rt.set_shortcuts(weft::Shortcuts::new().bind("mod+f", "find", pages::open_find));
+    let keys = weft::Shortcuts::new().bind("mod+f", "find", pages::open_find);
+    rt.set_shortcuts(pages::editor_shortcuts(keys));
     rt.on_find(|s: &mut Kit, st| s.find_status = Some(st.clone()));
     rt.on_recording(|s: &mut Kit, _, ev| {
         s.mic_note = match ev {

@@ -1,6 +1,6 @@
 //! Enterprise & pro-workflow native controls:
-//! [`QueryBuilder`], [`CronBuilder`], [`Wizard`], [`CurrencyInput`], [`RichTextToolbar`],
-//! [`Equalizer`], and [`PinPad`].
+//! [`QueryBuilder`], [`CronBuilder`], [`Wizard`], [`CurrencyInput`], [`Equalizer`], and
+//! [`PinPad`].
 
 use std::rc::Rc;
 
@@ -12,7 +12,6 @@ use weft::{
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::divider::Divider;
 use crate::input_shell::{InputShell, InputSize};
 use crate::look::{Action, Handler, input_font_size, quick, reveal_slip, slip_spring};
 use crate::progress::ProgressBar;
@@ -734,160 +733,6 @@ impl<S: 'static> CurrencyInput<S> {
             .gap(t.spacing.s2)
             .child(shell)
             .child(presets)
-    }
-}
-
-// ---------------------------------------------------------------------------
-// 5. RichTextToolbar (WYSIWYG formatting bar + live preview)
-// ---------------------------------------------------------------------------
-
-/// Active inline/block formatting flags for [`RichTextToolbar`].
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct RichFormat {
-    /// Bold active.
-    pub bold: bool,
-    /// Italic active.
-    pub italic: bool,
-    /// Underline active.
-    pub underline: bool,
-    /// Inline monospace code active.
-    pub code: bool,
-    /// Heading level (`0` = paragraph, `1` = H1, `2` = H2).
-    pub heading: u8,
-    /// Blockquote active.
-    pub quote: bool,
-    /// Bullet list active.
-    pub list: bool,
-}
-
-/// WYSIWYG formatting ribbon with toggleable inline &
-/// block controls and a live formatted preview box.
-pub struct RichTextToolbar<S> {
-    key: Key,
-    format: RichFormat,
-    sample_text: String,
-    on_toggle: Option<Handler<S, &'static str>>,
-}
-
-impl<S: 'static> RichTextToolbar<S> {
-    /// Creates a rich-text toolbar reflecting `format`.
-    pub fn new(key: impl Into<Key>, format: RichFormat) -> RichTextToolbar<S> {
-        RichTextToolbar {
-            key: key.into(),
-            format,
-            sample_text: "Native Metal typography with live formatting tokens.".to_string(),
-            on_toggle: None,
-        }
-    }
-
-    /// Sets the sample copy rendered in the live preview strip.
-    pub fn sample_text(mut self, words: impl Into<String>) -> Self {
-        self.sample_text = words.into();
-        self
-    }
-
-    /// Called with the toggled control slug (`"bold"`, `"italic"`, `"underline"`, `"code"`,
-    /// `"heading"`, `"quote"`, `"list"`).
-    pub fn on_toggle(mut self, f: impl Fn(&mut S, &mut Act, &'static str) + 'static) -> Self {
-        self.on_toggle = Some(Rc::new(f));
-        self
-    }
-
-    /// Builds the rich-text toolbar element.
-    pub fn build(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let c = &t.colors;
-        let f = self.format;
-
-        let make_btn = |slug: &'static str, lbl: &str, on: bool, glyph: Option<Builtin>| {
-            let key = format!("{}:{slug}", self.key);
-            let handler = self.on_toggle.as_ref().map(|cb| {
-                let h = Rc::clone(cb);
-                move |s: &mut S, a: &mut Act| h(s, a, slug)
-            });
-            match glyph {
-                Some(g) => {
-                    let mut b = IconButton::new(key, lbl, g)
-                        .size(ButtonSize::Compact)
-                        .selected(on);
-                    if let Some(h) = handler {
-                        b = b.on_press(h);
-                    }
-                    b.build(cx)
-                }
-                None => {
-                    let mut b = Button::new(key, lbl)
-                        .variant(ButtonVariant::Ghost)
-                        .size(ButtonSize::Compact)
-                        .selected(on);
-                    if let Some(h) = handler {
-                        b = b.on_press(h);
-                    }
-                    b.build(cx)
-                }
-            }
-        };
-
-        let h_lbl = match f.heading {
-            1 => "H1",
-            2 => "H2",
-            _ => "P",
-        };
-        // 28px buttons inside a 34px bordered bar (inner 32px): 2px inset all round.
-        let bar = card_frame(t, CardStyle::Sunken, row())
-            .w_full()
-            .h(34.0)
-            .pad_xy(2.0, 0.0)
-            .gap(2.0)
-            .align(Align::Center)
-            .child(make_btn("heading", h_lbl, f.heading > 0, None))
-            .child(Divider::vertical().inset(9.0).build(cx))
-            .child(make_btn("bold", "B", f.bold, None))
-            .child(make_btn("italic", "I", f.italic, None))
-            .child(make_btn("underline", "U", f.underline, None))
-            .child(make_btn("code", "Code", f.code, Some(Builtin::CodeXml)))
-            .child(Divider::vertical().inset(9.0).build(cx))
-            .child(make_btn("list", "List", f.list, Some(Builtin::ListChecks)))
-            .child(make_btn("quote", "Quote", f.quote, Some(Builtin::BookOpen)));
-
-        let font_sz = match f.heading {
-            1 => t.text.lg.size,
-            2 => t.text.md.size,
-            _ => t.text.sm.size,
-        };
-        let mut preview_line = text(if f.list {
-            format!("• {}", self.sample_text)
-        } else {
-            self.sample_text
-        })
-        .font_size(font_sz)
-        .weight(if f.bold || f.heading > 0 {
-            t.text.weight.semibold
-        } else {
-            t.text.weight.regular
-        })
-        .color(if f.code { c.accent } else { c.text_strong });
-        if f.code {
-            preview_line = preview_line.family(Family::Mono);
-        }
-        let mut preview = card_frame(t, CardStyle::Panel, row())
-            .w_full()
-            .pad_xy(t.spacing.s3, 10.0)
-            .gap(10.0)
-            .align(Align::Center);
-        if f.quote {
-            preview = preview.child(el().w(3.0).h(22.0).radius(1.5).fill(c.accent));
-        }
-        preview = preview.child(preview_line.grow(1.0));
-
-        col()
-            .key(self.key)
-            .role(Role::Toolbar)
-            .label("Rich text formatting")
-            .w_full()
-            .gap(t.spacing.s2)
-            .child(bar)
-            .child(preview)
     }
 }
 

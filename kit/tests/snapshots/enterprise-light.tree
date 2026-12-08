@@ -156,8 +156,8 @@ generic @0,0,1100,900
  generic #page-enterprise @224,12,864,876
   generic @232,20,848,50
    heading @232,20,848,30 t="Enterprise & audio"
-   text @232,54,848,16 t="Visual QueryBuilder, CronBuilder, multi-step Wizard, CurrencyInput, WYSIWYG RichTextToolbar, 5-band Equalizer, and tactile PinPad."
-  generic @232,86,848,794 sc=0,0,0,225
+   text @232,54,848,16 t="Visual QueryBuilder, CronBuilder, multi-step Wizard, CurrencyInput, a Markdown RichTextEditor, 5-band Equalizer, and tactile PinPad."
+  generic @232,86,848,794 sc=0,0,0,330
    generic @232,86,848,241
     generic @232,86,416,241
      generic @232,86,416,241
@@ -285,153 +285,172 @@ generic @0,0,1100,900
          text @831.65,467.5,35.5,13 t="$2500"
         generic @881.15,474,114.65,0
         text @1001.8,467.5,61.2,13 t="$2,490.00"
-   generic @232,597,848,164
+   generic @232,597,848,269
     generic @249,614,814,33
-     heading @249,614,814,18 t="RichTextToolbar (WYSIWYG Ribbon)"
-     text @249,634,814,13 t="Toggleable heading, bold, italic, underline, code, list, and quote formatting with live preview."
-    toolbar #ent-rich @249,659,814,85 lb="Rich text formatting"
+     heading @249,614,814,18 t="RichTextEditor"
+     text @249,634,814,13 t="Markdown source with a formatting toolbar and a live preview; Cmd+B, Cmd+I and Cmd+K format the selection."
+    generic #ent-rich @249,659,814,190
      generic @249,659,814,34
-      button #ent-rich:heading @252,662,31.95,28 lb="H1" ck tab
-       text @260,668,15.95,16 t="H1"
-      generic @285.95,660,1,32
-      button #ent-rich:bold @288.95,662,24.64,28 lb="B" ck tab
-       text @296.95,668,8.64,16 t="B"
-      button #ent-rich:italic @315.59,662,19.64,28 lb="I" ck=false tab
-       text @323.59,668,3.64,16 t="I"
-      button #ent-rich:underline @337.23,662,25.62,28 lb="U" ck=false tab
-       text @345.23,668,9.62,16 t="U"
-      button #ent-rich:code @364.85,662,28,28 lb="Code" ck=false tab
-       image @371.85,669,14,14 deco
-      generic @394.85,660,1,32
-      button #ent-rich:list @397.85,662,28,28 lb="List" ck=false tab
-       image @404.85,669,14,14 deco
-      button #ent-rich:quote @427.85,662,28,28 lb="Quote" ck=false tab
-       image @434.85,669,14,14 deco
-     generic @249,701,814,43
-      text @262,712,788,21 t="Native Metal typography with live formatting tokens."
-   generic @232,777,848,264
-    generic @232,777,416,258
-     generic @232,777,416,258
-      generic @249,794,382,46
-       heading @249,794,382,18 t="Equalizer (5-Band Pro Audio EQ)"
-       text @249,814,382,26 t="Multi-band vertical dB fader bank with animated thumbs and studio curve presets."
-      group #ent-eq @249,852,382,166 lb="Audio equalizer"
-       generic @249,852,382,132
-        generic @268.8,852,28,132
-         text @276,852,13.6,13 t="+3"
-         generic @268.8,870,28,96
-          generic @280.8,870,4,96
-          generic @280.8,901.5,4,16.5
-          generic @274.8,901.5,16,12
-          generic @268.8,870,28,96
-           generic #ent-eq:b0:z0 @268.8,870,28,19.2
-           generic #ent-eq:b0:z1 @268.8,889.2,28,19.2
-           generic #ent-eq:b0:z2 @268.8,908.4,28,19.2
-           generic #ent-eq:b0:z3 @268.8,927.6,28,19.2
-           generic #ent-eq:b0:z4 @268.8,946.8,28,19.2
-         text @269.2,971,27.2,13 t="60Hz"
-        generic @344.4,852,34,132
-         text @354.6,852,13.6,13 t="+1"
-         generic @347.4,870,28,96
-          generic @359.4,870,4,96
-          generic @359.4,908.5,4,9.5
-          generic @353.4,908.5,16,12
-          generic @347.4,870,28,96
-           generic #ent-eq:b1:z0 @347.4,870,28,19.2
-           generic #ent-eq:b1:z1 @347.4,889.2,28,19.2
-           generic #ent-eq:b1:z2 @347.4,908.4,28,19.2
-           generic #ent-eq:b1:z3 @347.4,927.6,28,19.2
-           generic #ent-eq:b1:z4 @347.4,946.8,28,19.2
-         text @344.4,971,34,13 t="230Hz"
-        generic @426,852,34,132
-         text @436.2,852,13.6,13 t="-2"
-         generic @429,870,28,96
-          generic @441,870,4,96
-          generic @441,918,4,2
-          generic @435,919,16,12
-          generic @429,870,28,96
-           generic #ent-eq:b2:z0 @429,870,28,19.2
-           generic #ent-eq:b2:z1 @429,889.2,28,19.2
-           generic #ent-eq:b2:z2 @429,908.4,28,19.2
-           generic #ent-eq:b2:z3 @429,927.6,28,19.2
-           generic #ent-eq:b2:z4 @429,946.8,28,19.2
-         text @426,971,34,13 t="910Hz"
-        generic @507.6,852,28,132
-         text @514.8,852,13.6,13 t="+4"
-         generic @507.6,870,28,96
-          generic @519.6,870,4,96
-          generic @519.6,898,4,20
-          generic @513.6,898,16,12
-          generic @507.6,870,28,96
-           generic #ent-eq:b3:z0 @507.6,870,28,19.2
-           generic #ent-eq:b3:z1 @507.6,889.2,28,19.2
-           generic #ent-eq:b3:z2 @507.6,908.4,28,19.2
-           generic #ent-eq:b3:z3 @507.6,927.6,28,19.2
-           generic #ent-eq:b3:z4 @507.6,946.8,28,19.2
-         text @508,971,27.2,13 t="3.6k"
-        generic @583.2,852,28,132
-         text @590.4,852,13.6,13 t="+2"
-         generic @583.2,870,28,96
-          generic @595.2,870,4,96
-          generic @595.2,905,4,13
-          generic @589.2,905,16,12
-          generic @583.2,870,28,96
-           generic #ent-eq:b4:z0 @583.2,870,28,19.2
-           generic #ent-eq:b4:z1 @583.2,889.2,28,19.2
-           generic #ent-eq:b4:z2 @583.2,908.4,28,19.2
-           generic #ent-eq:b4:z3 @583.2,927.6,28,19.2
-           generic #ent-eq:b4:z4 @583.2,946.8,28,19.2
-         text @587,971,20.4,13 t="14k"
-       generic @249,994,382,24
-        button #ent-eq:pre0 @249,994,36.02,24 lb="Flat" tab
-         text @257,999.5,20.02,13 t="Flat"
-        button #ent-eq:pre1 @291.02,994,41.61,24 lb="Bass" tab
-         text @299.02,999.5,25.61,13 t="Bass"
-        button #ent-eq:pre2 @338.63,994,45.41,24 lb="Vocal" tab
-         text @346.63,999.5,29.41,13 t="Vocal"
-        button #ent-eq:pre3 @390.04,994,50.74,24 lb="Studio" tab
-         text @398.04,999.5,34.74,13 t="Studio"
-    generic @664,777,416,264
-     generic @664,777,416,264
-      generic @681,794,382,46
-       heading @681,794,382,18 t="PinPad (Tactile Numeric Keypad)"
-       text @681,814,382,26 t="3×4 hardware-style numeric keypad with masked PIN dot feedback, clear, and backspace."
-      generic @681,852,382,172
-       group #ent-pin @762,852,220,172 lb="PIN keypad"
-        generic @762,852,220,18
-         generic @837,856,10,10
-         generic @857,856,10,10
-         generic @877,856,10,10
-         generic @897,856,10,10
-        generic @762,878,220,146
-         generic @762,878,220,32
-          button #ent-pin:1 @762,878,69.33,32 lb="Digit 1" tab
-           text @793.58,886,6.18,16 t="1"
-          button #ent-pin:2 @837.33,878,69.33,32 lb="Digit 2" tab
-           text @868.02,886,7.96,16 t="2"
-          button #ent-pin:3 @912.67,878,69.33,32 lb="Digit 3" tab
-           text @943.2,886,8.27,16 t="3"
-         generic @762,916,220,32
-          button #ent-pin:4 @762,916,69.33,32 lb="Digit 4" tab
-           text @792.42,924,8.5,16 t="4"
-          button #ent-pin:5 @837.33,916,69.33,32 lb="Digit 5" tab
-           text @867.91,924,8.18,16 t="5"
-          button #ent-pin:6 @912.67,916,69.33,32 lb="Digit 6" tab
-           text @943.12,924,8.42,16 t="6"
-         generic @762,954,220,32
-          button #ent-pin:7 @762,954,69.33,32 lb="Digit 7" tab
-           text @792.92,962,7.49,16 t="7"
-          button #ent-pin:8 @837.33,954,69.33,32 lb="Digit 8" tab
-           text @867.76,962,8.49,16 t="8"
-          button #ent-pin:9 @912.67,954,69.33,32 lb="Digit 9" tab
-           text @943.12,962,8.42,16 t="9"
-         generic @762,992,220,32
-          button #ent-pin:clear @762,992,77.33,32 lb="Clear PIN" tab
-           text @795.99,1000,9.35,16 t="C"
-          button #ent-pin:0 @845.33,992,77.33,32 lb="Digit 0" tab
-           text @879.81,1000,8.37,16 t="0"
-          button #ent-pin:bs @928.67,992,53.33,32 lb="Backspace" tab
-           image @948.33,1001,14,14 deco
-   text #ent-note @232,1057,848,16 t="Interact with any workflow control above"
-   generic @232,1089,848,16
+      toolbar #ent-rich:tools @249,659,247,34 lb="Formatting"
+       button #ent-rich:tools:bold @252,662,28,28 lb="Bold" ck=false tab
+        image @259,669,14,14 deco
+       button #ent-rich:tools:italic @282,662,28,28 lb="Italic" ck=false tab
+        image @289,669,14,14 deco
+       button #ent-rich:tools:strike @312,662,28,28 lb="Strikethrough" ck=false tab
+        image @319,669,14,14 deco
+       button #ent-rich:tools:code @342,662,28,28 lb="Code" ck=false tab
+        image @349,669,14,14 deco
+       button #ent-rich:tools:link @372,662,28,28 lb="Link" ck=false tab
+        image @379,669,14,14 deco
+       generic @402,662,1,28
+       button #ent-rich:tools:heading @405,662,28,28 lb="Heading" ck=false tab
+        image @412,669,14,14 deco
+       button #ent-rich:tools:quote @435,662,28,28 lb="Quote" ck=false tab
+        image @442,669,14,14 deco
+       button #ent-rich:tools:list @465,662,28,28 lb="Bulleted list" ck=false tab
+        image @472,669,14,14 deco
+     generic @249,701,814,148
+      textbox #ent-rich:source @249,701,400,148 lb="Release notes" v="## Release notes\n\nThe **kit** now has a _Markdown_ editor with a live preview.\n\n- Select words and press Cmd+B\n- Toggle a > quote or a list\n" sel=[140,140] caret=140 multi tab sc=0,0,0,0 end
+      generic #ent-rich:preview-frame @661,701,402,148
+       generic #ent-rich:preview @674,714,376,122
+        heading #"ent-rich:preview#release-notes" @674,714,376,28 t="Release notes"
+        text #ent-rich:preview/b2 @674,754,376,22 t="The kit now has a Markdown editor with a live preview."
+        list #ent-rich:preview/b3 @674,788,376,48
+         generic @674,788,8,48
+         generic #ent-rich:preview/b3/items @682,788,368,48
+          listitem #ent-rich:preview/b3/i0 @682,788,368,22
+           generic @682,788,22,22
+            text #ent-rich:preview/b3/i0/m @682,788,22,22 t="•"
+           generic #ent-rich:preview/b3/i0/body @712,788,338,22
+            text #ent-rich:preview/b3/i0/0 @712,788,338,22 t="Select words and press Cmd+B"
+          listitem #ent-rich:preview/b3/i1 @682,814,368,22
+           generic @682,814,22,22
+            text #ent-rich:preview/b3/i1/m @682,814,22,22 t="•"
+           generic #ent-rich:preview/b3/i1/body @712,814,338,22
+            text #ent-rich:preview/b3/i1/0 @712,814,338,22 t="Toggle a > quote or a list"
+   generic @232,882,848,264
+    generic @232,882,416,258
+     generic @232,882,416,258
+      generic @249,899,382,46
+       heading @249,899,382,18 t="Equalizer (5-Band Pro Audio EQ)"
+       text @249,919,382,26 t="Multi-band vertical dB fader bank with animated thumbs and studio curve presets."
+      group #ent-eq @249,957,382,166 lb="Audio equalizer"
+       generic @249,957,382,132
+        generic @268.8,957,28,132
+         text @276,957,13.6,13 t="+3"
+         generic @268.8,975,28,96
+          generic @280.8,975,4,96
+          generic @280.8,1006.5,4,16.5
+          generic @274.8,1006.5,16,12
+          generic @268.8,975,28,96
+           generic #ent-eq:b0:z0 @268.8,975,28,19.2
+           generic #ent-eq:b0:z1 @268.8,994.2,28,19.2
+           generic #ent-eq:b0:z2 @268.8,1013.4,28,19.2
+           generic #ent-eq:b0:z3 @268.8,1032.6,28,19.2
+           generic #ent-eq:b0:z4 @268.8,1051.8,28,19.2
+         text @269.2,1076,27.2,13 t="60Hz"
+        generic @344.4,957,34,132
+         text @354.6,957,13.6,13 t="+1"
+         generic @347.4,975,28,96
+          generic @359.4,975,4,96
+          generic @359.4,1013.5,4,9.5
+          generic @353.4,1013.5,16,12
+          generic @347.4,975,28,96
+           generic #ent-eq:b1:z0 @347.4,975,28,19.2
+           generic #ent-eq:b1:z1 @347.4,994.2,28,19.2
+           generic #ent-eq:b1:z2 @347.4,1013.4,28,19.2
+           generic #ent-eq:b1:z3 @347.4,1032.6,28,19.2
+           generic #ent-eq:b1:z4 @347.4,1051.8,28,19.2
+         text @344.4,1076,34,13 t="230Hz"
+        generic @426,957,34,132
+         text @436.2,957,13.6,13 t="-2"
+         generic @429,975,28,96
+          generic @441,975,4,96
+          generic @441,1023,4,2
+          generic @435,1024,16,12
+          generic @429,975,28,96
+           generic #ent-eq:b2:z0 @429,975,28,19.2
+           generic #ent-eq:b2:z1 @429,994.2,28,19.2
+           generic #ent-eq:b2:z2 @429,1013.4,28,19.2
+           generic #ent-eq:b2:z3 @429,1032.6,28,19.2
+           generic #ent-eq:b2:z4 @429,1051.8,28,19.2
+         text @426,1076,34,13 t="910Hz"
+        generic @507.6,957,28,132
+         text @514.8,957,13.6,13 t="+4"
+         generic @507.6,975,28,96
+          generic @519.6,975,4,96
+          generic @519.6,1003,4,20
+          generic @513.6,1003,16,12
+          generic @507.6,975,28,96
+           generic #ent-eq:b3:z0 @507.6,975,28,19.2
+           generic #ent-eq:b3:z1 @507.6,994.2,28,19.2
+           generic #ent-eq:b3:z2 @507.6,1013.4,28,19.2
+           generic #ent-eq:b3:z3 @507.6,1032.6,28,19.2
+           generic #ent-eq:b3:z4 @507.6,1051.8,28,19.2
+         text @508,1076,27.2,13 t="3.6k"
+        generic @583.2,957,28,132
+         text @590.4,957,13.6,13 t="+2"
+         generic @583.2,975,28,96
+          generic @595.2,975,4,96
+          generic @595.2,1010,4,13
+          generic @589.2,1010,16,12
+          generic @583.2,975,28,96
+           generic #ent-eq:b4:z0 @583.2,975,28,19.2
+           generic #ent-eq:b4:z1 @583.2,994.2,28,19.2
+           generic #ent-eq:b4:z2 @583.2,1013.4,28,19.2
+           generic #ent-eq:b4:z3 @583.2,1032.6,28,19.2
+           generic #ent-eq:b4:z4 @583.2,1051.8,28,19.2
+         text @587,1076,20.4,13 t="14k"
+       generic @249,1099,382,24
+        button #ent-eq:pre0 @249,1099,36.02,24 lb="Flat" tab
+         text @257,1104.5,20.02,13 t="Flat"
+        button #ent-eq:pre1 @291.02,1099,41.61,24 lb="Bass" tab
+         text @299.02,1104.5,25.61,13 t="Bass"
+        button #ent-eq:pre2 @338.63,1099,45.41,24 lb="Vocal" tab
+         text @346.63,1104.5,29.41,13 t="Vocal"
+        button #ent-eq:pre3 @390.04,1099,50.74,24 lb="Studio" tab
+         text @398.04,1104.5,34.74,13 t="Studio"
+    generic @664,882,416,264
+     generic @664,882,416,264
+      generic @681,899,382,46
+       heading @681,899,382,18 t="PinPad (Tactile Numeric Keypad)"
+       text @681,919,382,26 t="3×4 hardware-style numeric keypad with masked PIN dot feedback, clear, and backspace."
+      generic @681,957,382,172
+       group #ent-pin @762,957,220,172 lb="PIN keypad"
+        generic @762,957,220,18
+         generic @837,961,10,10
+         generic @857,961,10,10
+         generic @877,961,10,10
+         generic @897,961,10,10
+        generic @762,983,220,146
+         generic @762,983,220,32
+          button #ent-pin:1 @762,983,69.33,32 lb="Digit 1" tab
+           text @793.58,991,6.18,16 t="1"
+          button #ent-pin:2 @837.33,983,69.33,32 lb="Digit 2" tab
+           text @868.02,991,7.96,16 t="2"
+          button #ent-pin:3 @912.67,983,69.33,32 lb="Digit 3" tab
+           text @943.2,991,8.27,16 t="3"
+         generic @762,1021,220,32
+          button #ent-pin:4 @762,1021,69.33,32 lb="Digit 4" tab
+           text @792.42,1029,8.5,16 t="4"
+          button #ent-pin:5 @837.33,1021,69.33,32 lb="Digit 5" tab
+           text @867.91,1029,8.18,16 t="5"
+          button #ent-pin:6 @912.67,1021,69.33,32 lb="Digit 6" tab
+           text @943.12,1029,8.42,16 t="6"
+         generic @762,1059,220,32
+          button #ent-pin:7 @762,1059,69.33,32 lb="Digit 7" tab
+           text @792.92,1067,7.49,16 t="7"
+          button #ent-pin:8 @837.33,1059,69.33,32 lb="Digit 8" tab
+           text @867.76,1067,8.49,16 t="8"
+          button #ent-pin:9 @912.67,1059,69.33,32 lb="Digit 9" tab
+           text @943.12,1067,8.42,16 t="9"
+         generic @762,1097,220,32
+          button #ent-pin:clear @762,1097,77.33,32 lb="Clear PIN" tab
+           text @795.99,1105,9.35,16 t="C"
+          button #ent-pin:0 @845.33,1097,77.33,32 lb="Digit 0" tab
+           text @879.81,1105,8.37,16 t="0"
+          button #ent-pin:bs @928.67,1097,53.33,32 lb="Backspace" tab
+           image @948.33,1106,14,14 deco
+   text #ent-note @232,1162,848,16 t="Interact with any workflow control above"
+   generic @232,1194,848,16
  group #toasts @1084,884,0,0 lb="Notifications"
