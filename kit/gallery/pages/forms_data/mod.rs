@@ -1,0 +1,34 @@
+//! The pages of Form controls and Data: one doc page per catalog entry of these groups. Only this directory
+//! and `kit/scripts/forms_data-*.weft` (with their goldens) are edited by the agent of these groups.
+
+use weft::{Cx, El, Runtime, Shortcuts};
+
+use crate::App;
+
+/// The demo models of these pages: `App::forms_data`. A page binds a part to one with
+/// `|s: &mut App| &mut s.forms_data.<field>`.
+#[derive(Default)]
+pub struct State {}
+
+/// The doc page of the entry `id`, or `None` while it is not built (the shell shows the
+/// "not built yet" page).
+pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
+    let _ = (id, &s.forms_data, cx);
+    None
+}
+
+/// What the page of `id` puts over the window: dialogs, sheets, toasts.
+pub fn overlays(id: &str, s: &App, cx: &Cx) -> Vec<El<App>> {
+    let _ = (id, s, cx);
+    Vec::new()
+}
+
+/// Adds these pages' shortcuts.
+pub fn shortcuts(keys: Shortcuts<App>) -> Shortcuts<App> {
+    keys
+}
+
+/// Sets the runtime's hooks these pages need.
+pub fn setup(rt: &mut Runtime<App>) {
+    let _ = rt;
+}
