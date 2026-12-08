@@ -76,6 +76,12 @@ pub mod prelude {
         fuzzy_match,
     };
 
+    #[cfg(feature = "kit")]
+    pub use weft_kit::{
+        BreakdownItem, BreakdownList, ColorButton, ColorButtonModel, DataTheme, DataThemeProvider,
+        Fieldset, Form, FormField, FormModel, Heatmap, HeatmapRow, RadioButton, SubmitButton,
+    };
+
     #[cfg(feature = "md")]
     pub use weft_md::Markdown;
 }
