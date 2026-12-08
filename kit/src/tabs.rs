@@ -55,8 +55,12 @@ impl TabsModel {
         self.open = false;
     }
 
-    fn seen(&mut self, view: ScrollState) {
-        self.overflowing = view.content.w > view.viewport.w + 0.5;
+    fn seen(&mut self, view: ScrollState, vertical: bool) {
+        self.overflowing = if vertical {
+            view.content.h > view.viewport.h + 0.5
+        } else {
+            view.content.w > view.viewport.w + 0.5
+        };
         if !self.overflowing {
             self.open = false;
         }
@@ -142,9 +146,10 @@ impl From<String> for TabItem {
 
 type MoveHandler<S> = Rc<dyn Fn(&mut S, usize, usize)>;
 
-/// A strip of tabs with an underline or recessed pill track ([`TabsVariant`]). Left and Right
-/// walk it and open the tab they reach (Home and End the first and last), skipping those that are
-/// disabled; one tab at a time has the Tab key, the open one. Given [`Tabs::on_move`], a tab can
+/// A strip of tabs with an underline or recessed pill track ([`TabsVariant`]), side by side or,
+/// [`Tabs::vertical`], stacked down the side of what they open. Left and Right (Up and Down when
+/// stacked) walk it and open the tab they reach (Home and End the first and last), skipping those
+/// that are disabled; one tab at a time has the Tab key, the open one. Given [`Tabs::on_move`], a tab can
 /// be dragged to another place and moved with Alt and the arrows. Put [`Tabs::panel`] around what
 /// a tab opens.
 pub struct Tabs<S> {
@@ -153,6 +158,7 @@ pub struct Tabs<S> {
     tabs: Vec<TabItem>,
     selected: usize,
     variant: TabsVariant,
+    vertical: bool,
     on_select: Option<Handler<S, usize>>,
     on_move: Option<MoveHandler<S>>,
     on_close: Option<(CloseLabel, Handler<S, usize>)>,
@@ -178,6 +184,7 @@ impl<S: 'static> Tabs<S> {
             tabs: tabs.into_iter().map(Into::into).collect(),
             selected: 0,
             variant: TabsVariant::Underline,
+            vertical: false,
             on_select: None,
             on_move: None,
             on_close: None,
@@ -199,6 +206,14 @@ impl<S: 'static> Tabs<S> {
     /// spring-animated active pill.
     pub fn pill(self) -> Self {
         self.variant(TabsVariant::Pill)
+    }
+
+    /// Stacks the tabs top to bottom (`true`), as the sections down the side of a settings page;
+    /// Up and Down walk them. The underline style marks the open tab with a bar at its start and
+    /// has its line at the end of the strip. Side by side unless told otherwise.
+    pub fn vertical(mut self, on: bool) -> Self {
+        self.vertical = on;
+        self
     }
 
     /// Lets the closable tabs be closed: `name` gives the name of the close button of the tab
@@ -280,12 +295,13 @@ impl<S: 'static> Tabs<S> {
         let t = cx.theme();
         let c = &t.colors;
         let selected = self.selected.min(self.tabs.len().saturating_sub(1));
+        let vertical = self.vertical;
         let order = self.on_move.as_ref().map(|m| {
-            Reorder::new(self.key.as_str(), self.tabs.len(), {
+            let order = Reorder::new(self.key.as_str(), self.tabs.len(), {
                 let m = Rc::clone(m);
                 move |s: &mut S, from, to| m(s, from, to)
-            })
-            .horizontal()
+            });
+            if vertical { order } else { order.horizontal() }
         });
         let is_pill = self.variant == TabsVariant::Pill;
         // What every tab has, in either style: the panel it opens, its press, its key and its
@@ -337,6 +353,7 @@ impl<S: 'static> Tabs<S> {
             let mut track = SegmentTrack::new(self.key.clone(), self.label.clone())
                 .role(Role::TabList)
                 .equal(false)
+                .vertical(vertical)
                 .selected(Some(selected));
             for (i, tab) in self.tabs.iter().enumerate() {
                 let on = i == selected;
@@ -368,10 +385,11 @@ impl<S: 'static> Tabs<S> {
                 )
             })
         } else {
-            let mut strip = row()
+            let mut strip = if vertical { col() } else { row() }
                 .key(self.key.clone())
                 .role(Role::TabList)
                 .label(self.label.clone())
+                .vertical(vertical)
                 .gap(t.spacing.s1);
             for (i, tab) in self.tabs.iter().enumerate() {
                 let on = i == selected;
@@ -380,7 +398,6 @@ impl<S: 'static> Tabs<S> {
                 let ink = if on { c.text_strong } else { c.text_muted };
                 let mut head = row()
                     .align(Align::Center)
-                    .margin_xy(0.0, 4.0)
                     .radius(t.radii.small)
                     .hover_fill(if on { Color::TRANSPARENT } else { hover(t) })
                     .pressed_fill(if on { Color::TRANSPARENT } else { held(t) })
@@ -409,6 +426,9 @@ impl<S: 'static> Tabs<S> {
                 if can_close {
                     label = label.pad_end(t.spacing.s1);
                 }
+                if vertical {
+                    label = label.max_lines(1).grow(1.0).min_w(0.0);
+                }
                 head = head.child(
                     label
                         .font_size(t.text.sm.size)
@@ -429,7 +449,24 @@ impl<S: 'static> Tabs<S> {
                             .margin_end(t.spacing.s1),
                     );
                 }
-                let item = col()
+                let bar = el()
+                    .key(format!("{name}:bar"))
+                    .radius(t.radii.pill)
+                    .fill(if on { c.accent } else { Color::TRANSPARENT })
+                    .scale(if on { 1.0 } else { 0.4 })
+                    .opacity(if on { 1.0 } else { 0.0 })
+                    .animate(slip_spring());
+                // Side by side the bar is under the tab; stacked it is at its start.
+                let (item, head, bar) = if vertical {
+                    (
+                        row().w_full().align(Align::Center).gap(t.spacing.s1),
+                        head.grow(1.0).margin_xy(0.0, 2.0),
+                        bar.w(2.0).h(t.spacing.s5),
+                    )
+                } else {
+                    (col(), head.margin_xy(0.0, 4.0), bar.h(2.0))
+                };
+                let item = item
                     .role(Role::Tab)
                     .label(tab.label.clone())
                     .selected(on)
@@ -439,17 +476,12 @@ impl<S: 'static> Tabs<S> {
                         weft::Cursor::Pointer
                     })
                     .disabled(tab.disabled)
-                    .opacity(if tab.disabled { 0.5 } else { 1.0 })
-                    .child(head)
-                    .child(
-                        el().key(format!("{name}:bar"))
-                            .h(2.0)
-                            .radius(t.radii.pill)
-                            .fill(if on { c.accent } else { Color::TRANSPARENT })
-                            .scale(if on { 1.0 } else { 0.4 })
-                            .opacity(if on { 1.0 } else { 0.0 })
-                            .animate(slip_spring()),
-                    );
+                    .opacity(if tab.disabled { 0.5 } else { 1.0 });
+                let item = if vertical {
+                    item.child(bar).child(head)
+                } else {
+                    item.child(head).child(bar)
+                };
                 strip = strip.child(decorate(i, item));
             }
             strip
@@ -490,7 +522,12 @@ impl<S: 'static> Tabs<S> {
                     }
                     return true;
                 }
-                let Some(mv) = key_move(ev, Axis::Horizontal, a.rtl()) else {
+                let axis = if vertical {
+                    Axis::Vertical
+                } else {
+                    Axis::Horizontal
+                };
+                let Some(mv) = key_move(ev, axis, a.rtl()) else {
                     return false;
                 };
                 let Some(to) = reach(&choices, Some(from), mv) else {
@@ -504,24 +541,39 @@ impl<S: 'static> Tabs<S> {
                 true
             });
         }
-        let Some(get) = self.get else {
-            return if is_pill {
-                strip
-            } else {
-                col()
+        // The underline style has its line under the strip, or at its end when stacked.
+        let ruled = |bar: El<S>| -> El<S> {
+            match (is_pill, vertical) {
+                (true, _) => bar,
+                (false, false) => col()
                     .gap(0.0)
-                    .child(strip)
-                    .child(Divider::horizontal().build(cx))
-            };
+                    .child(bar)
+                    .child(Divider::horizontal().build(cx)),
+                (false, true) => row()
+                    .gap(t.spacing.s2)
+                    .child(bar)
+                    .child(Divider::vertical().build(cx)),
+            }
         };
-        // The strip scrolls sideways, and tells the model when its tabs are wider than it.
-        let strip = strip
-            .grow(1.0)
-            .min_w(0.0)
-            .scroll_x()
-            .hide_bar_x()
-            .on_scroll(move |s, view| get(s).seen(view));
-        let mut bar = row().align(Align::Center).gap(t.spacing.s1).child(strip);
+        let Some(get) = self.get else {
+            return ruled(strip);
+        };
+        // The strip scrolls along its length, and tells the model when its tabs are longer than
+        // it.
+        let strip = if vertical {
+            strip.grow(1.0).min_h(0.0).scroll_y().hide_bar_y()
+        } else {
+            strip.grow(1.0).min_w(0.0).scroll_x().hide_bar_x()
+        }
+        .on_scroll(move |s, view| get(s).seen(view, vertical));
+        let mut bar = if vertical { col() } else { row() }
+            .align(if vertical {
+                Align::Stretch
+            } else {
+                Align::Center
+            })
+            .gap(t.spacing.s1)
+            .child(strip);
         if self.model.overflowing {
             let more = format!("{}:more", self.key.as_str());
             let list = format!("{}:menu", self.key.as_str());
@@ -568,20 +620,13 @@ impl<S: 'static> Tabs<S> {
                     .pad_edges(weft::Edges {
                         top: 0.0,
                         right: 0.0,
-                        bottom: 4.0,
+                        bottom: if vertical { 0.0 } else { 4.0 },
                         left: 0.0,
                     })
                     .child(button),
             );
         }
-        if is_pill {
-            bar
-        } else {
-            col()
-                .gap(0.0)
-                .child(bar)
-                .child(Divider::horizontal().build(cx))
-        }
+        ruled(bar)
     }
 }
 
@@ -615,5 +660,40 @@ mod tests {
         assert_eq!(tabs.selected, 1);
         assert_eq!(tabs.tabs[0].icon, Some(Builtin::Zap));
         assert_eq!(tabs.tabs[1].icon, Some(Builtin::FlaskConical));
+    }
+
+    #[test]
+    fn stacked_tabs_walk_with_up_and_down_not_left_and_right() {
+        use weft::Runtime;
+        fn strip(open: usize) -> Tabs<usize> {
+            Tabs::new("t", "Sections", ["General", "Keys", "Billing"])
+                .vertical(true)
+                .selected(open)
+                .on_select(|s: &mut usize, _, i| *s = i)
+        }
+        fn underline(open: &usize, cx: &Cx) -> El<usize> {
+            col().child(strip(*open).build(cx))
+        }
+        fn pill(open: &usize, cx: &Cx) -> El<usize> {
+            col().child(strip(*open).pill().build(cx))
+        }
+        let views: [fn(&usize, &Cx) -> El<usize>; 2] = [underline, pill];
+        for view in views {
+            let mut rt = Runtime::new(0usize, view, (320.0, 240.0), 1.0, false);
+            rt.frame();
+            assert!(rt.focus("t:0"));
+            rt.key_down(&KeyEvent::new("ArrowRight"));
+            rt.frame();
+            assert_eq!(*rt.state(), 0, "Right does not walk a stacked strip");
+            rt.key_down(&KeyEvent::new("ArrowDown"));
+            rt.frame();
+            assert_eq!(*rt.state(), 1);
+            assert_eq!(rt.focused().as_ref().map(|k| k.as_str()), Some("t:1"));
+            rt.key_down(&KeyEvent::new("ArrowUp"));
+            rt.frame();
+            assert_eq!(*rt.state(), 0);
+            let (first, second) = (rt.rect_of("t:0").unwrap(), rt.rect_of("t:1").unwrap());
+            assert!(second.y >= first.y + first.h - 0.5, "the tabs are stacked");
+        }
     }
 }

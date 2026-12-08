@@ -111,7 +111,7 @@ pub fn controls(s: &Kit, cx: &Cx) -> El<Kit> {
             format!("Volume {:.0}%", s.volume.value()),
         ));
 
-    let stepper = col()
+    let number = col()
         .gap(t.spacing.s2)
         .child(
             NumberInput::new("quantity", "Quantity")
@@ -170,7 +170,7 @@ pub fn controls(s: &Kit, cx: &Cx) -> El<Kit> {
                 .child(specimen(t, "Radio group and segmented control", choosing))
                 .child(specimen(t, "Switch", switches))
                 .child(specimen(t, "Slider", slider))
-                .child(specimen(t, "NumberInput", stepper))
+                .child(specimen(t, "Number input", number))
                 .child(specimen(t, "Labelled field", field))
                 .child(specimen(t, "Combobox", combo)),
         )

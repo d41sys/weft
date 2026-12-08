@@ -19,8 +19,8 @@ use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, control_border, dialog_enter, dialog_exit, hover_selected, hover_surface,
-    pressable, quick, scrim_for, selected_fill, slip_spring, tone_color, tone_ink, tone_tint,
+    Action, Handler, control_border, dialog_enter, dialog_exit, hover_surface, pressable, quick,
+    scrim_for, slip_spring, tone_color, tone_ink, tone_tint,
 };
 use crate::progress::{ProgressBar, Skeleton};
 use crate::search::{SearchBar, fuzzy_match};
@@ -2003,28 +2003,11 @@ impl<S: 'static> PhotoViewer<S> {
         let mut strip = row().w_full().gap(8.0);
         for (i, item) in self.items.iter().enumerate() {
             let is_cur = i == cur;
-            let mut thumb = col()
+            let mut thumb = Card::new()
                 .key(format!("{k}:strip-{i}"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(format!("Select photo {}", item.title))
-                .selected(is_cur)
-                .w(0.0)
-                .grow(1.0)
-                .gap(4.0)
+                .style(CardStyle::Sunken)
                 .pad(4.0)
-                .radius(t.radii.medium)
-                .fill(if is_cur { selected_fill(t) } else { c.sunken })
-                .hover_fill(if is_cur {
-                    hover_selected(t)
-                } else {
-                    hover_surface(t, c.sunken)
-                })
-                .border(
-                    if is_cur { 1.5 } else { 1.0 },
-                    if is_cur { c.accent } else { c.line },
-                )
-                .animate(quick(t))
+                .selected(is_cur)
                 .child(
                     el().w_full()
                         .h(52.0)
@@ -2045,9 +2028,11 @@ impl<S: 'static> PhotoViewer<S> {
                 );
             if let Some(ref on_sel) = self.on_select {
                 let f = Rc::clone(on_sel);
-                thumb = thumb.on_press_with(move |s, a| f(s, a, i));
+                thumb = thumb.on_press(format!("Select photo {}", item.title), move |s, a| {
+                    f(s, a, i)
+                });
             }
-            strip = strip.child(pressable(t, thumb, false));
+            strip = strip.child(thumb.build(cx).w(0.0).grow(1.0).gap(4.0));
         }
 
         card_frame(
@@ -2291,28 +2276,11 @@ impl<S: 'static> PhotoViewer<S> {
         let mut filmstrip = row().w_full().gap(8.0);
         for (i, item) in self.items.iter().enumerate() {
             let is_cur = i == cur;
-            let mut thumb = col()
+            let mut thumb = Card::new()
                 .key(format!("{k}:thumb-{i}"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(format!("View {}", item.title))
-                .selected(is_cur)
-                .w(0.0)
-                .grow(1.0)
+                .style(CardStyle::Sunken)
                 .pad(4.0)
-                .gap(3.0)
-                .radius(t.radii.small)
-                .fill(if is_cur { selected_fill(t) } else { c.sunken })
-                .hover_fill(if is_cur {
-                    hover_selected(t)
-                } else {
-                    hover_surface(t, c.sunken)
-                })
-                .border(
-                    if is_cur { 1.5 } else { 1.0 },
-                    if is_cur { c.accent } else { c.line },
-                )
-                .animate(quick(t))
+                .selected(is_cur)
                 .child(
                     el().w_full()
                         .h(40.0)
@@ -2328,9 +2296,16 @@ impl<S: 'static> PhotoViewer<S> {
                 );
             if let Some(ref on_sel) = self.on_select {
                 let f = Rc::clone(on_sel);
-                thumb = thumb.on_press_with(move |s, a| f(s, a, i));
+                thumb = thumb.on_press(format!("View {}", item.title), move |s, a| f(s, a, i));
             }
-            filmstrip = filmstrip.child(pressable(t, thumb, false));
+            filmstrip = filmstrip.child(
+                thumb
+                    .build(cx)
+                    .w(0.0)
+                    .grow(1.0)
+                    .gap(3.0)
+                    .radius(t.radii.small),
+            );
         }
 
         let panel_w = (vw - 64.0).clamp(360.0, 780.0);
@@ -3422,28 +3397,11 @@ impl<S: 'static> MediaLibrary<S> {
                             let tone = asset.tone.unwrap_or_else(|| asset.kind.tone());
 
                             let mut card =
-                                col()
+                                Card::new()
                                     .key(format!("{k}:asset-{aid}"))
-                                    .role(Role::Button)
-                                    .pressed_scale(crate::look::PRESS_SCALE)
-                                    .label(format!("{} ({})", asset.name, asset.size))
-                                    .selected(is_sel)
-                                    .w(0.0)
-                                    .grow(1.0)
-                                    .gap(6.0)
+                                    .style(CardStyle::Sunken)
                                     .pad(8.0)
-                                    .radius(t.radii.medium)
-                                    .fill(if is_sel { selected_fill(t) } else { c.sunken })
-                                    .hover_fill(if is_sel {
-                                        hover_selected(t)
-                                    } else {
-                                        hover_surface(t, c.sunken)
-                                    })
-                                    .border(
-                                        if is_sel { 1.5 } else { 1.0 },
-                                        if is_sel { c.accent } else { c.line },
-                                    )
-                                    .animate(quick(t))
+                                    .selected(is_sel)
                                     .child(
                                         el().w_full()
                                             .h(64.0)
@@ -3520,9 +3478,12 @@ impl<S: 'static> MediaLibrary<S> {
 
                             if let Some(ref on_sel) = self.on_toggle_select {
                                 let f = Rc::clone(on_sel);
-                                card = card.on_press_with(move |s, a| f(s, a, aid.clone()));
+                                card = card.on_press(
+                                    format!("{} ({})", asset.name, asset.size),
+                                    move |s, a| f(s, a, aid.clone()),
+                                );
                             }
-                            grid_row = grid_row.child(pressable(t, card, false));
+                            grid_row = grid_row.child(card.build(cx).w(0.0).grow(1.0).gap(6.0));
                         }
                         for _ in chunk.len()..cols {
                             grid_row = grid_row.child(el().w(0.0).grow(1.0));
@@ -3539,26 +3500,12 @@ impl<S: 'static> MediaLibrary<S> {
                         let is_sel = self.selected.contains(&aid);
                         let tone = asset.tone.unwrap_or_else(|| asset.kind.tone());
 
-                        let mut item_row = row()
-                            .key(format!("{k}:asset-{aid}"))
-                            .role(Role::Button)
-                            .pressed_scale(crate::look::PRESS_SCALE)
-                            .label(format!("{} ({})", asset.name, asset.size))
-                            .selected(is_sel)
+                        let item_row = row()
                             .w_full()
                             .h(38.0)
                             .pad_xy(10.0, 0.0)
                             .gap(10.0)
                             .align(Align::Center)
-                            .radius(t.radii.small)
-                            .fill(if is_sel { selected_fill(t) } else { c.sunken })
-                            .hover_fill(if is_sel {
-                                hover_selected(t)
-                            } else {
-                                hover_surface(t, c.sunken)
-                            })
-                            .border(1.0, if is_sel { c.accent } else { c.line })
-                            .animate(quick(t))
                             .child(
                                 el().size(16.0, 16.0)
                                     .radius(t.radii.small)
@@ -3614,11 +3561,20 @@ impl<S: 'static> MediaLibrary<S> {
                                     .shrink(0.0),
                             );
 
+                        let mut item = Card::new()
+                            .key(format!("{k}:asset-{aid}"))
+                            .style(CardStyle::Sunken)
+                            .pad(0.0)
+                            .selected(is_sel)
+                            .child(item_row);
                         if let Some(ref on_sel) = self.on_toggle_select {
                             let f = Rc::clone(on_sel);
-                            item_row = item_row.on_press_with(move |s, a| f(s, a, aid.clone()));
+                            item = item.on_press(
+                                format!("{} ({})", asset.name, asset.size),
+                                move |s, a| f(s, a, aid.clone()),
+                            );
                         }
-                        list = list.child(pressable(t, item_row, false));
+                        list = list.child(item.build(cx).w_full().radius(t.radii.small));
                     }
                     list
                 }

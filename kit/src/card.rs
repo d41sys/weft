@@ -3,11 +3,12 @@
 
 use std::rc::Rc;
 
-use weft::{Act, ColorExt, Cx, El, Key, Role, Theme, col};
+use weft::{Act, Color, ColorExt, Cx, El, Key, Role, Theme, col};
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, PRESS_SCALE_CARD, held_surface, hover_surface, pressable, quick, tone_color, tone_tint,
+    Action, PRESS_SCALE_CARD, held, held_surface, hover, hover_surface, pressable, quick,
+    tone_color, tone_tint,
 };
 
 /// How a [`Card`] is drawn.
@@ -23,14 +24,18 @@ pub enum CardStyle {
     /// The wash of a tone with a line in it and the medium radius: a card that says how
     /// something is.
     Tone(Tone),
+    /// No fill and no line until it is hovered or chosen, with the medium radius: a row of a
+    /// list that is pressed or chosen as a whole.
+    Ghost,
 }
 
 impl CardStyle {
-    fn fill(self, t: &Theme) -> weft::Color {
+    fn fill(self, t: &Theme) -> Color {
         let c = &t.colors;
         match self {
             CardStyle::Raised | CardStyle::Panel => c.raised,
             CardStyle::Sunken => c.sunken,
+            CardStyle::Ghost => Color::TRANSPARENT,
             CardStyle::Tone(tone) => c
                 .raised
                 .mix(tone_tint(t, tone).with_alpha(1.0), tone_tint(t, tone).a),
@@ -45,6 +50,7 @@ pub(crate) fn card_frame<S>(t: &Theme, style: CardStyle, el: El<S>) -> El<S> {
     let (line, radius) = match style {
         CardStyle::Raised => (c.line, t.radii.large),
         CardStyle::Panel | CardStyle::Sunken => (c.line, t.radii.medium),
+        CardStyle::Ghost => (Color::TRANSPARENT, t.radii.medium),
         CardStyle::Tone(tone) => (
             tone_color(t, tone).with_alpha(if t.scheme.is_dark() { 0.32 } else { 0.22 }),
             t.radii.medium,
@@ -61,6 +67,7 @@ pub struct Card<S> {
     style: CardStyle,
     pad: f32,
     children: Vec<El<S>>,
+    selected: Option<bool>,
     on_press: Option<Action<S>>,
 }
 
@@ -79,6 +86,7 @@ impl<S: 'static> Card<S> {
             style: CardStyle::Raised,
             pad: 20.0,
             children: Vec::new(),
+            selected: None,
             on_press: None,
         }
     }
@@ -113,6 +121,14 @@ impl<S: 'static> Card<S> {
         self
     }
 
+    /// Whether the card is the chosen one of a set (a tile of a picker, a row of a list): when
+    /// it is, an accent line runs round it on a wash of the accent. Tools hear it as selected;
+    /// a card that stands for a radio or a check adds that role and `checked` itself.
+    pub fn selected(mut self, on: bool) -> Self {
+        self.selected = Some(on);
+        self
+    }
+
     /// The card is pressable; `label` names it for tools.
     pub fn on_press(
         mut self,
@@ -128,7 +144,12 @@ impl<S: 'static> Card<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let fill = self.style.fill(t);
+        let on = self.selected == Some(true);
+        let fill = if on {
+            CardStyle::Tone(Tone::Accent).fill(t)
+        } else {
+            self.style.fill(t)
+        };
         let mut card = card_frame(
             t,
             self.style,
@@ -140,14 +161,33 @@ impl<S: 'static> Card<S> {
         if let Some(k) = self.key {
             card = card.key(k);
         }
+        if let Some(on) = self.selected {
+            card = card.selected(on).animate(quick(t));
+            if on {
+                card = card.fill(fill).border(1.5, c.accent);
+            }
+        }
         if let Some(f) = self.on_press {
+            let ghost = self.style == CardStyle::Ghost && !on;
             card = pressable(
                 t,
                 card.role(Role::Button)
                     .label(self.label.unwrap_or_default())
-                    .hover_fill(hover_surface(t, fill))
-                    .hover_border(c.line_strong)
-                    .pressed_fill(held_surface(t, fill))
+                    .hover_fill(if ghost {
+                        hover(t)
+                    } else {
+                        hover_surface(t, fill)
+                    })
+                    .hover_border(match (on, ghost) {
+                        (true, _) => c.accent,
+                        (false, true) => Color::TRANSPARENT,
+                        (false, false) => c.line_strong,
+                    })
+                    .pressed_fill(if ghost {
+                        held(t)
+                    } else {
+                        held_surface(t, fill)
+                    })
                     .pressed_scale(PRESS_SCALE_CARD)
                     .animate(quick(t))
                     .on_press_with(move |s, a| f(s, a)),

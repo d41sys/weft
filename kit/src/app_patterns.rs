@@ -1026,13 +1026,17 @@ impl<S: 'static> NavigationRail<S> {
                         .el(),
                 );
             if let Some(n) = it.badge {
+                // A corner badge: it starts at the middle of the icon and rides over its top
+                // right corner, cut out of the pill by a ring of the rail's own surface.
                 pill = pill.child(
-                    Tag::new(n.to_string())
-                        .tone(Tone::Danger)
-                        .build(cx)
+                    row()
                         .absolute()
-                        .top(-6.0)
-                        .right(-2.0),
+                        .left(22.0)
+                        .top(-7.0)
+                        .pad(2.0)
+                        .radius(t.radii.pill)
+                        .fill(c.sunken)
+                        .child(Tag::new(n.to_string()).tone(Tone::Danger).build(cx)),
                 );
             }
             let mut btn = col()

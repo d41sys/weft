@@ -272,16 +272,16 @@ impl Page {
                 "Layer 1 design-system foundations: color and surface tokens, spacing and density scale, corner radii, typography ramp, built-in vector icons, and canonical disclosure motion."
             }
             Page::Actions => {
-                "Buttons in four looks and three sizes, a menu with icons, badges, checks and a submenu, a popover, a grouped select, tabs that close, pin and overflow, and a page with a toolbar."
+                "Buttons in four looks and three sizes, a menu with icons, tags, checks and a submenu, a popover, a grouped select, tabs that close, pin and overflow, and a page with a toolbar."
             }
             Page::Controls => {
-                "Checkbox, radio, switch, segmented control, slider, stepper, a labelled field and a combobox."
+                "Checkbox, radio, switch, segmented control, slider, number input, a labelled field and a combobox."
             }
             Page::Inputs => {
                 "Dual-thumb range slider, HSV color picker, Gregorian calendar and date picker, segmented time and date-time fields, and a live shortcut recorder."
             }
             Page::Display => {
-                "Progress rings, loaders, skeletons, rolling odometer text, dividers, keybinds, tooltips, collapsible sections, accordion, styled list, scrollbar and window titlebar."
+                "Progress rings, loaders, skeletons, rolling odometer text, dividers, key caps, tooltips, collapsible sections, accordion, styled list, scrollbar and window titlebar."
             }
             Page::Feedback => {
                 "Progress, spinner, badge, avatar, banner, empty state, and toasts that queue and wait."

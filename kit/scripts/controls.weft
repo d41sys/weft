@@ -1,6 +1,6 @@
 # The Form controls page: the checkbox with a state between on and off, the radio group and the
 # segmented control that the arrow keys walk, the switch, the slider (drag, keys, Escape), the
-# stepper (type and commit, step), the labelled field and the combobox.
+# number input (type and commit, step), the labelled field and the combobox.
 #
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/controls.weft
 size 1100 900
