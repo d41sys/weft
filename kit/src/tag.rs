@@ -5,7 +5,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, Edges, El, Family, Key, Live, Role, el, icon, row, text,
+    Act, Align, Builtin, Color, ColorExt, Cx, Edges, El, Family, Key, Live, Role, el, icon, row,
+    text,
 };
 
 use crate::choice::Tone;
@@ -125,6 +126,8 @@ pub struct Tag<S> {
     on_press: Option<Action<S>>,
     on_remove: Option<Action<S>>,
     press_to_remove: bool,
+    announce: bool,
+    lead: Option<String>,
 }
 
 impl<S: 'static> Tag<S> {
@@ -143,6 +146,8 @@ impl<S: 'static> Tag<S> {
             on_press: None,
             on_remove: None,
             press_to_remove: false,
+            announce: false,
+            lead: None,
         }
     }
 
@@ -169,6 +174,23 @@ impl<S: 'static> Tag<S> {
         tag.dot = true;
         tag.tone = Tone::Accent;
         tag
+    }
+
+    /// An announcement pill (Once UI's `<Tag variant="announce">`): the words with an arrow
+    /// after them, and an optional [`Tag::lead`] badge in front ("New"). With [`Tag::on_press`]
+    /// it is a link for tools, named by its words.
+    pub fn announce(label: impl Into<String>) -> Tag<S> {
+        let mut tag = Tag::with(label.into());
+        tag.announce = true;
+        tag.size = TagSize::Large;
+        tag
+    }
+
+    /// The short badge at the front of an announcement ("New", "Beta"), in the tag's tone
+    /// filled (the accent for a neutral tag).
+    pub fn lead(mut self, words: impl Into<String>) -> Self {
+        self.lead = Some(words.into());
+        self
     }
 
     /// Sets an element key.
@@ -279,7 +301,7 @@ impl<S: 'static> Tag<S> {
                 top: 0.0,
                 right: if inner_remove { 3.0 } else { pad },
                 bottom: 0.0,
-                left: pad,
+                left: if self.lead.is_some() { 3.0 } else { pad },
             })
             .radius(t.radii.pill)
             .fill(fill)
@@ -292,6 +314,39 @@ impl<S: 'static> Tag<S> {
                 .role(Role::Status)
                 .live(Live::Off)
                 .label(self.label.clone());
+        }
+        if let Some(lead) = self.lead.clone() {
+            let lead_tone = if tone == Tone::Neutral {
+                Tone::Accent
+            } else {
+                tone
+            };
+            let lead_fill = tone_color(t, lead_tone);
+            let lead_ink = if lead_tone == Tone::Accent {
+                c.on_accent
+            } else if lead_fill.luminance() > 0.45 {
+                Color::BLACK
+            } else {
+                Color::WHITE
+            };
+            let mut badge = row()
+                .h(self.size.height() - 8.0)
+                .shrink(0.0)
+                .align(Align::Center)
+                .pad_xy(7.0, 0.0)
+                .radius(t.radii.pill)
+                .fill(lead_fill)
+                .child(
+                    text(lead)
+                        .font_size(t.text.xs.size)
+                        .weight(t.text.weight.semibold)
+                        .color(lead_ink)
+                        .wrap(false),
+                );
+            if let Some(k) = &self.key {
+                badge = badge.key(format!("{k}:lead"));
+            }
+            pill = pill.child(badge);
         }
         if let Some(g) = self.glyph {
             let glyph_ink = if tone == Tone::Neutral {
@@ -325,6 +380,16 @@ impl<S: 'static> Tag<S> {
                     .family(Family::Mono)
                     .font_size(t.text.xs.size)
                     .color(c.text_muted),
+            );
+        }
+        if self.announce {
+            pill = pill.child(
+                icon(Builtin::ArrowRight)
+                    .size(self.size.glyph())
+                    .color(ink)
+                    .el()
+                    .a11y_hidden(true)
+                    .shrink(0.0),
             );
         }
         let press = |pill: El<S>, label: String, f: Action<S>| {
@@ -381,6 +446,9 @@ impl<S: 'static> Tag<S> {
         }
         if let Some(f) = self.on_press {
             let mut b = press(pill, self.label, f);
+            if self.announce {
+                b = b.role(Role::Link);
+            }
             if let Some(on) = self.selected {
                 b = b.checked(on);
             }

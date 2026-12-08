@@ -92,6 +92,7 @@ mod field;
 mod file_kind;
 mod filter_bar;
 mod find_bar;
+mod focus_trap;
 mod gantt;
 mod gauge;
 mod geo_map;
@@ -115,7 +116,9 @@ mod kinetic;
 mod knob;
 mod link;
 mod log_viewer;
+mod logo_loader;
 mod look;
+mod mascot_panel;
 mod media;
 mod menubar;
 mod meter;
@@ -167,6 +170,8 @@ mod status_bar;
 mod status_indicator;
 mod strength;
 mod studio_collab;
+mod style_overlay;
+mod style_panel;
 mod suggest;
 mod surface;
 mod tab_bar;
@@ -182,6 +187,7 @@ mod telemetry_deck;
 mod templates;
 mod terminal;
 mod text_input;
+mod theme_switcher;
 mod time_field;
 mod timeline;
 mod titlebar;
@@ -195,6 +201,7 @@ mod transfer;
 mod tree;
 mod tree_table;
 mod typography;
+mod visually_hidden;
 mod waveform;
 mod zoom_pan;
 
@@ -297,6 +304,7 @@ pub use field::Field;
 pub use file_kind::FileKind;
 pub use filter_bar::{FilterBar, FilterFacet};
 pub use find_bar::{FindBar, FindBarModel};
+pub use focus_trap::FocusTrap;
 pub use gantt::{GanttChart, GanttTask};
 pub use gauge::{Gauge, Sparkline};
 pub use geo_map::{GeoArc, GeoMap, GeoPin, GeoPoint, geo_arc_control, project_equirectangular};
@@ -325,7 +333,9 @@ pub use kinetic::{
 pub use knob::{Knob, KnobModel};
 pub use link::{Link, LinkUnderline, LinkVariant};
 pub use log_viewer::{LogEntry, LogLevel, LogViewer, filter_logs};
+pub use logo_loader::LogoLoader;
 pub use look::hover_veil;
+pub use mascot_panel::MascotPanel;
 pub use media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
 pub use menubar::{Menubar, MenubarMenu, MenubarModel};
 pub use meter::Meter;
@@ -401,6 +411,11 @@ pub use studio_collab::{
     ScrubberTrack, SnapAxis, SnapGuide, SnapGuides, TransformHandles, filter_media_assets,
     fmt_timecode, snap_canvas_box,
 };
+pub use style_overlay::StyleOverlay;
+pub use style_panel::{
+    AccentColor, BorderStyle, NeutralColor, Scaling, SolidStyle, StylePanel, StyleSettings,
+    StyleWords, Transitions,
+};
 pub use suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
 pub use surface::{Banner, BannerVariant, EmptyState};
 pub use tab_bar::{TabBadge, TabBar, TabBarItem};
@@ -429,6 +444,7 @@ pub use templates::{
 };
 pub use terminal::{Terminal, TerminalLine, TerminalModel};
 pub use text_input::{TextInput, Textarea};
+pub use theme_switcher::ThemeSwitcher;
 pub use time_field::{DateTimeField, DateTimeValue, HourCycle, TimeField, TimeValue};
 pub use timeline::{Timeline, TimelineItem};
 pub use titlebar::WindowTitlebar;
@@ -446,6 +462,7 @@ pub use transfer::{Transfer, TransferItem, TransferModel};
 pub use tree::{Expand, FileTree, Load, Tree, TreeModel, TreeMove, TreeNode};
 pub use tree_table::{TreeTable, TreeTableRow};
 pub use typography::{Heading, Text, TextInk, TypeSize, TypeWeight};
+pub use visually_hidden::VisuallyHidden;
 pub use waveform::{Waveform, fmt_mmss};
 pub use zoom_pan::{ZoomPan, ZoomPanModel};
 
@@ -481,6 +498,7 @@ pub mod primitives {
     pub use crate::dock::{Dock, DockItem};
     pub use crate::dropdown::{Dropdown, DropdownModel};
     pub use crate::file_kind::FileKind;
+    pub use crate::focus_trap::FocusTrap;
     pub use crate::header_menu::{HeaderMenu, HeaderMenuModel};
     pub use crate::hover::HoverPlacement;
     pub use crate::hover::{HoverCard, HoverModel};
@@ -493,6 +511,7 @@ pub mod primitives {
         beam_curve_points, grid_distance, total_cost_usd,
     };
     pub use crate::link::{Link, LinkUnderline, LinkVariant};
+    pub use crate::logo_loader::LogoLoader;
     pub use crate::menubar::{Menubar, MenubarMenu, MenubarModel};
     pub use crate::nav::{
         Nav, NavDensity, NavGroup, NavItem, NavModel, NavVariant, select_nav_href,
@@ -546,6 +565,7 @@ pub mod primitives {
     pub use crate::toast::{Toast, ToastPlace, ToastStack, Toasts};
     pub use crate::toolbar::{Toolbar, ToolbarItem};
     pub use crate::tooltip::{Tooltip, TooltipModel};
+    pub use crate::visually_hidden::VisuallyHidden;
 }
 
 /// Layer 3a — Form controls, inputs, pickers, sliders, and direct-manipulation widgets.
@@ -585,6 +605,7 @@ pub mod controls {
     pub use crate::split_button::SplitButton;
     pub use crate::tag_input::TagInput;
     pub use crate::text_input::{TextInput, Textarea};
+    pub use crate::theme_switcher::ThemeSwitcher;
     pub use crate::time_field::{DateTimeField, DateTimeValue, HourCycle, TimeField, TimeValue};
     pub use crate::toggle::{ButtonGroup, Toggle, ToggleGroup, ToggleGroupItem};
     pub use crate::transfer::{Transfer, TransferItem, TransferModel};
@@ -688,6 +709,7 @@ pub mod modules {
     pub use crate::image_zoom::ImageZoom;
     pub use crate::inspector::{Inspector, InspectorRow, InspectorSection};
     pub use crate::kanban::{KanbanBoard, KanbanCard, KanbanColumn, KanbanMove, apply_kanban_move};
+    pub use crate::mascot_panel::MascotPanel;
     pub use crate::media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
     pub use crate::motion_kit::{
         CardStack, CodeTabItem, CodeTabs, DrilldownAction, DrilldownPanel, DrilldownView,
@@ -703,6 +725,11 @@ pub mod modules {
         PeerCursorData, PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock,
         ScrubberTrack, SnapAxis, SnapGuide, SnapGuides, TransformHandles, filter_media_assets,
         fmt_timecode, snap_canvas_box,
+    };
+    pub use crate::style_overlay::StyleOverlay;
+    pub use crate::style_panel::{
+        AccentColor, BorderStyle, NeutralColor, Scaling, SolidStyle, StylePanel, StyleSettings,
+        StyleWords, Transitions,
     };
     pub use crate::suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
     pub use crate::terminal::{Terminal, TerminalLine, TerminalModel};
