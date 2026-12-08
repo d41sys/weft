@@ -1,0 +1,106 @@
+# Modules, chat and AI: ChatMessage, Composer, ConversationItem, TypingIndicator, Workspace,
+# AiMascot, MascotPanel, WorkingIndicator and VoiceVisualizer.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/modules_blocks-modules_a-chat.weft
+
+size 1100 900
+a11y on
+
+press nav:group:modules
+settle
+press nav:/modules/chat-message
+settle
+expect page-chat-message w > 600
+expect chat-message-actions:copy w > 10
+snapshot modules_blocks-chat-message-light
+dark on
+settle
+snapshot modules_blocks-chat-message-dark
+dark off
+settle
+
+# A message is sent, and a file is attached.
+press nav:/modules/composer
+settle
+expect page-composer w > 600
+press composer-attach
+settle
+expect composer-main:att:f1:remove w > 10
+focus composer-main:field
+type Ship it on Friday
+key Enter
+settle
+expect composer-last text = "Sent: Ship it on Friday"
+snapshot modules_blocks-composer-light
+
+press nav:/modules/conversation-item
+settle
+expect page-conversation-item w > 600
+press conversation-item-release
+settle
+expect conversation-item-open text = "Open: release"
+snapshot modules_blocks-conversation-item-light
+
+press nav:/modules/typing-indicator
+settle
+expect page-typing-indicator w > 600
+snapshot modules_blocks-typing-indicator-light
+press typing-indicator-active
+settle
+expect typing-indicator-active checked = false
+
+press nav:/modules/workspace
+settle
+expect page-workspace w > 600
+snapshot modules_blocks-workspace-light
+press workspace-main:tabs:main
+settle
+expect workspace-active text = "Open: main.rs"
+press workspace-main:toggle-inspector
+settle
+expect-missing workspace-inspector
+dark on
+settle
+snapshot modules_blocks-workspace-dark
+dark off
+settle
+
+press nav:/modules/ai-mascot
+settle
+expect page-ai-mascot w > 600
+press ai-mascot-state:4
+settle
+expect ai-mascot-state:4 checked = true
+snapshot modules_blocks-ai-mascot-light
+
+press nav:/modules/mascot-panel
+settle
+expect page-mascot-panel w > 600
+snapshot modules_blocks-mascot-panel-light
+press mascot-panel-welcome:dismiss
+settle
+expect mascot-panel-state text = "Dismissed"
+
+press nav:/modules/working-indicator
+settle
+expect page-working-indicator w > 600
+snapshot modules_blocks-working-indicator-light
+press working-indicator-active
+settle
+expect working-indicator-active checked = false
+
+press nav:/modules/voice-visualizer
+settle
+expect page-voice-visualizer w > 600
+press voice-visualizer-orb
+settle
+expect voice-visualizer-now text = "State: Thinking"
+press voice-visualizer-state:3
+settle
+expect voice-visualizer-now text = "State: Speaking"
+snapshot modules_blocks-voice-visualizer-light
+dark on
+settle
+snapshot modules_blocks-voice-visualizer-dark
+dark off
+settle
