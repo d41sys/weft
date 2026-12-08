@@ -380,6 +380,7 @@ pub struct Button<S> {
     parts: Parts<S>,
     glyph: Option<Builtin>,
     trailing: Option<Builtin>,
+    stacked: bool,
 }
 
 impl<S: 'static> Button<S> {
@@ -390,6 +391,7 @@ impl<S: 'static> Button<S> {
             parts: Parts::new(key.into(), label.into(), ButtonVariant::Primary),
             glyph: None,
             trailing: None,
+            stacked: false,
         }
     }
 
@@ -408,11 +410,21 @@ impl<S: 'static> Button<S> {
         self
     }
 
+    /// Lays the picture over the words (a tab of a bottom bar, a tile of a sheet) in place of
+    /// beside them. The button is as high as the two need, and at least its size's height.
+    pub fn stacked(mut self, on: bool) -> Self {
+        self.stacked = on;
+        self
+    }
+
     /// Builds the button element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let (b, skin) = self.parts.frame(cx, PRESS_SCALE);
         let size = self.parts.size;
+        if self.stacked {
+            return self.build_stacked(cx, b, skin);
+        }
         let mut b = b.h(size.resolved_height(t)).pad_xy(size.pad(t), 0.0);
         if self.parts.loading {
             b = b.child(self.parts.spinner(cx, skin.ink));
@@ -429,6 +441,28 @@ impl<S: 'static> Button<S> {
             Some(g) => b.child(icon(g).size(size.glyph()).color(skin.ink).el()),
             None => b,
         }
+    }
+
+    /// The picture over the words, in a column inside the button's frame.
+    fn build_stacked(self, cx: &Cx, b: El<S>, skin: Skin) -> El<S> {
+        let t = cx.theme();
+        let size = self.parts.size;
+        let mut stack = weft::col().align(weft::Align::Center).gap(2.0);
+        if self.parts.loading {
+            stack = stack.child(self.parts.spinner(cx, skin.ink));
+        } else if let Some(g) = self.glyph {
+            stack = stack.child(icon(g).size(size.glyph() + 4.0).color(skin.ink).el());
+        }
+        stack = stack.child(
+            text(self.parts.label.clone())
+                .font_size(t.text.xs.size)
+                .weight(t.text.weight.medium)
+                .color(skin.ink)
+                .wrap(false),
+        );
+        b.min_h(size.height())
+            .pad_xy(t.spacing.s2, t.spacing.s1 + 2.0)
+            .child(stack)
     }
 }
 
