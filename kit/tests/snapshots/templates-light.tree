@@ -397,23 +397,25 @@ generic @0,0,1100,900
       generic @244,1307,42,110
        generic @244,1307,42,34
         generic @244,1314,2.5,20
-        tab #tpl-ai:rail:r:chat @248,1307,34,34 lb="Chats" tab
-         image @256.5,1315.5,17,17 deco
-         image @269,1312,8,8 lb="2 new"
+        button #tpl-ai:rail:r:chat @249,1308,32,32 lb="Chats" ck tab
+         image @258,1317,14,14 deco
+         generic @263.14,1302,22.86,20
+          generic @265.14,1304,18.86,16
+           text @271.14,1305.5,6.86,13 t="2"
        generic @244,1345,42,34
         generic @244,1352,2.5,20
-        tab #tpl-ai:rail:r:files @248,1345,34,34 lb="Files" tab
-         image @256.5,1353.5,17,17 deco
+        button #tpl-ai:rail:r:files @249,1346,32,32 lb="Files" ck=false tab
+         image @258,1355,14,14 deco
        generic @244,1383,42,34
         generic @244,1390,2.5,20
-        tab #tpl-ai:rail:r:search @248,1383,34,34 lb="Search" tab
-         image @256.5,1391.5,17,17 deco
+        button #tpl-ai:rail:r:search @249,1384,32,32 lb="Search" ck=false tab
+         image @258,1393,14,14 deco
       generic @244,1423,42,16
       generic @244,1445,42,34
        generic @244,1445,42,34
         generic @244,1452,2.5,20
-        tab #tpl-ai:rail:r:cfg @248,1445,34,34 lb="Settings" tab
-         image @256.5,1453.5,17,17 deco
+        button #tpl-ai:rail:r:cfg @249,1446,32,32 lb="Settings" ck=false tab
+         image @258,1455,14,14 deco
      generic @297,1300,156,143
       text @297,1300,156,17 t="Threads"
       listitem #tpl-ai:th:0 @297,1320,156,39 lb="Metal 120Hz shader" tab
@@ -434,9 +436,9 @@ generic @0,0,1100,900
         text @991.47,1303.5,68.53,13 t="Atlas 4.5 Pro"
       generic #tpl-ai:reason @474,1328,595,38
        button #tpl-ai:reason:toggle @475,1329,593,36 lb="Thought for 1.1s · 2 steps" tab
-        image @487,1340,14,14 deco
-        text @509,1340.5,527,13 t="Thought for 1.1s · 2 steps"
-        image #tpl-ai:reason:chev @1044,1341,12,12 deco
+        image #tpl-ai:reason:toggle:chevron @487,1340,14,14 deco
+        image @509,1340,14,14 deco
+        text @531,1339,525,16 t="Thought for 1.1s · 2 steps"
        generic #tpl-ai:reason:wrap @475,1365,593,0
       region #tpl-ai:tool @474,1374,595,93 lb="Tool cargo_bench"
        generic @475,1375,593,34

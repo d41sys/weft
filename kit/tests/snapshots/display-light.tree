@@ -176,7 +176,7 @@ generic @0,0,1160,1020
           image @1070,144,14,14 deco
          button #ds-tb-gear @1101,135,32,32 lb="Settings" tab
           image @1110,144,14,14 deco
-   generic @232,190,908,735
+   generic @232,190,908,727
     generic @232,190,270,140
      heading @249,207,236,18 t="Progress rings & loaders"
      generic @249,237,236,76
@@ -379,83 +379,81 @@ generic @0,0,1160,1020
          generic @367.4,489.75,2.5,2.5
        generic #ds-sb-demo @381.9,481,90,10
         generic @396.9,483,33.75,6
-    generic @558,366,380,322
+    generic @558,366,380,314
      heading @575,383,346,18 t="Collapsible & accordion"
-     generic @575,413,346,258
-      generic #ds-col @575,413,346,110
-       button #ds-col:header @576,414,344,51 lb="Release notes" tab
-        image #ds-col:chevron @588,432.5,14,14 deco
-        generic @610,424,248.36,31
-         text @610,424,248.36,16 t="Release notes"
-         text @610,442,248.36,13 t="v0.1.0 · Vector Icons + Metal"
-        generic @866.36,429.5,41.64,20
-         text @875.36,433,23.64,13 t="New"
-       generic #ds-col:wrap @576,465,344,57
-        generic #ds-col:body @576,465,344,57
-         generic @576,465,344,1
-         generic @576,466,344,56
-          text @588,478,320,32 t="Unified built-in vector icon set and native Metal GPU backend."
-      generic #ds-acc @575,535,346,136
-       generic #ds-acc:sec @576,536,344,97
-        button #ds-acc:sec:header @576,536,344,40 lb="Zero-unsafe non-host crates" tab
-         image #ds-acc:sec:chevron @588,549,14,14 deco
-         generic @610,548,230.41,16
-          text @610,548,230.41,16 t="Zero-unsafe non-host crates"
-         generic @848.41,546,59.59,20
-          text @857.41,549.5,41.59,13 t="Verified"
-        generic #ds-acc:sec:wrap @576,576,344,57
-         generic #ds-acc:sec:body @576,576,344,57
-          generic @576,576,344,1
-          generic @576,577,344,56
-           text @588,589,320,32 t="All 10 non-host crates enforce #![forbid(unsafe_code)]."
-       generic @576,633,344,1
-       generic #ds-acc:perf @576,634,344,36
-        button #ds-acc:perf:header @576,634,344,36 lb="120 Hz Metal scroll" tab
-         image #ds-acc:perf:chevron @588,645,14,14 deco
-         generic @610,644,298,16
-          text @610,644,298,16 t="120 Hz Metal scroll"
-        generic #ds-acc:perf:wrap @576,670,344,0
-    generic @232,704,380,221
-     heading @249,721,346,18 t="Styled list"
-     list #ds-list @249,751,346,157 lb="Quick actions"
-      listitem #ds-list:i0 @250,752,344,51 lb="Assistant" tab
-       image @262,769.5,16,16 deco
-       generic @290,762,146.55,31
-        text @290,762,146.55,16 t="Assistant"
-        text @290,780,146.55,13 t="Cloud & local models"
-       generic @448.55,767.5,51.45,20
-        text @457.55,771,33.45,13 t="Active"
-       generic @512,767.5,44,20
-        group @510.75,767.5,45.25,20 lb="⌘ 1"
-         generic @510.75,767.5,22.25,20
-          text @516.75,771,10.25,13 t="⌘"
-         generic @536,767.5,20,20
-          text @543.32,771,5.36,13 t="1"
-       generic @568,770.5,14,14
-        image @568,770.5,14,14 deco
-      generic @250,803,344,1
-      listitem #ds-list:i1 @250,804,344,51 lb="Terminal" tab
-       image @262,821.5,16,16 deco
-       generic @290,814,210,31
-        text @290,814,210,16 t="Terminal"
-        text @290,832,210,13 t="Zero-latency PTY host"
-       generic @512,819.5,44,20
-        group @512.75,819.5,43.25,20 lb="⌘ 2"
-         generic @512.75,819.5,20.25,20
-          text @517.75,823,10.25,13 t="⌘"
-         generic @536,819.5,20,20
-          text @542.57,823,6.86,13 t="2"
-       generic @568,822.5,14,14
-        image @568,822.5,14,14 deco
-      generic @250,855,344,1
-      listitem #ds-list:i2 @250,856,344,51 lb="Branches" tab
-       image @262,873.5,16,16 deco
-       generic @290,866,149.53,31
-        text @290,866,149.53,16 t="Branches"
-        text @290,884,149.53,13 t="phase-6-design-system"
-       generic @451.53,871.5,48.47,20
-        text @460.53,875,30.47,13 t="Clean"
-       generic @512,881.5,44,0
-       generic @568,874.5,14,14
-        image @568,874.5,14,14 deco
+     generic @575,413,346,250
+      generic #ds-col @575,413,346,106
+       button #ds-col:header @576,414,344,47 lb="Release notes" tab
+        image #ds-col:header:chevron @588,430.5,14,14 deco
+        generic @610,422,248.36,31
+         text @610,422,248.36,16 t="Release notes"
+         text @610,440,248.36,13 t="v0.1.0 · Vector Icons + Metal"
+        generic @866.36,427.5,41.64,20
+         text @875.36,431,23.64,13 t="New"
+       generic #ds-col:wrap @576,461,344,57
+        generic #ds-col:body @576,461,344,57
+         generic @576,461,344,1
+         generic @576,462,344,56
+          text @588,474,320,32 t="Unified built-in vector icon set and native Metal GPU backend."
+      generic #ds-acc @575,531,346,132
+       generic #ds-acc:sec @576,532,344,93
+        button #ds-acc:sec:header @576,532,344,36 lb="Zero-unsafe non-host crates" tab
+         image #ds-acc:sec:header:chevron @588,543,14,14 deco
+         text @610,542,230.41,16 t="Zero-unsafe non-host crates"
+         generic @848.41,540,59.59,20
+          text @857.41,543.5,41.59,13 t="Verified"
+        generic #ds-acc:sec:wrap @576,568,344,57
+         generic #ds-acc:sec:body @576,568,344,57
+          generic @576,568,344,1
+          generic @576,569,344,56
+           text @588,581,320,32 t="All 10 non-host crates enforce #![forbid(unsafe_code)]."
+       generic @576,625,344,1
+       generic #ds-acc:perf @576,626,344,36
+        button #ds-acc:perf:header @576,626,344,36 lb="120 Hz Metal scroll" tab
+         image #ds-acc:perf:header:chevron @588,637,14,14 deco
+         text @610,636,298,16 t="120 Hz Metal scroll"
+        generic #ds-acc:perf:wrap @576,662,344,0
+    generic @232,696,380,221
+     heading @249,713,346,18 t="Styled list"
+     list #ds-list @249,743,346,157 lb="Quick actions"
+      listitem #ds-list:i0 @250,744,344,51 lb="Assistant" tab
+       image @262,761.5,16,16 deco
+       generic @290,754,146.55,31
+        text @290,754,146.55,16 t="Assistant"
+        text @290,772,146.55,13 t="Cloud & local models"
+       generic @448.55,759.5,51.45,20
+        text @457.55,763,33.45,13 t="Active"
+       generic @512,759.5,44,20
+        group @510.75,759.5,45.25,20 lb="⌘ 1"
+         generic @510.75,759.5,22.25,20
+          text @516.75,763,10.25,13 t="⌘"
+         generic @536,759.5,20,20
+          text @543.32,763,5.36,13 t="1"
+       generic @568,762.5,14,14
+        image @568,762.5,14,14 deco
+      generic @250,795,344,1
+      listitem #ds-list:i1 @250,796,344,51 lb="Terminal" tab
+       image @262,813.5,16,16 deco
+       generic @290,806,210,31
+        text @290,806,210,16 t="Terminal"
+        text @290,824,210,13 t="Zero-latency PTY host"
+       generic @512,811.5,44,20
+        group @512.75,811.5,43.25,20 lb="⌘ 2"
+         generic @512.75,811.5,20.25,20
+          text @517.75,815,10.25,13 t="⌘"
+         generic @536,811.5,20,20
+          text @542.57,815,6.86,13 t="2"
+       generic @568,814.5,14,14
+        image @568,814.5,14,14 deco
+      generic @250,847,344,1
+      listitem #ds-list:i2 @250,848,344,51 lb="Branches" tab
+       image @262,865.5,16,16 deco
+       generic @290,858,149.53,31
+        text @290,858,149.53,16 t="Branches"
+        text @290,876,149.53,13 t="phase-6-design-system"
+       generic @451.53,863.5,48.47,20
+        text @460.53,867,30.47,13 t="Clean"
+       generic @512,873.5,44,0
+       generic @568,866.5,14,14
+        image @568,866.5,14,14 deco
  group #toasts @1144,1004,0,0 lb="Notifications"

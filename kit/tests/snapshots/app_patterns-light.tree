@@ -380,7 +380,7 @@ generic @0,0,1100,900
         text @554.8,1033,20.03,13 t="Sec"
      generic #app-fab @1023,1015,40,40
       button #app-fab:fab @1023,1015,40,40 lb="Quick actions" tab
-       image #app-fab:plus @1034,1026,18,18 deco
+       image #app-fab:fab:glyph @1034,1026,18,18 deco
    text #app-note @232,1088,848,16 t="Interact with notifications, threads, plans, rail, or FAB"
    generic @232,1120,848,16
  group #toasts @1084,884,0,0 lb="Notifications"
