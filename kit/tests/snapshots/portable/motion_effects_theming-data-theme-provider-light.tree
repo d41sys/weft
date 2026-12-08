@@ -1,0 +1,260 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,32
+   navigation #nav @21,133,230,778 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,168
+     generic #nav:group:theming:body @21,527,230,168
+      link #nav:/theming/theme-switcher @37,527,214,32 lb="ThemeSwitcher" tab
+       text @47,535,194,16 t="ThemeSwitcher"
+      link #nav:/theming/style-panel @37,561,214,32 lb="StylePanel" tab
+       text @47,569,194,16 t="StylePanel"
+      link #nav:/theming/style-overlay @37,595,214,32 lb="StyleOverlay" tab
+       text @47,603,194,16 t="StyleOverlay"
+      link #nav:/theming/setting @37,629,214,32 lb="Setting" tab
+       text @47,637,194,16 t="Setting"
+      link #nav:/theming/data-theme-provider @37,663,214,32 lb="DataThemeProvider" tab
+       text @47,671,194,16 t="DataThemeProvider"
+    button #nav:group:behaviour @21,697,230,32 lb="Behaviour" tab
+     text @31,705,188,16 t="Behaviour"
+     image @227,706,14,14 deco
+    generic #nav:group:behaviour:wrap @21,731,230,0
+    button #nav:group:form-controls @21,733,230,32 lb="Form controls" tab
+     text @31,741,188,16 t="Form controls"
+     image @227,742,14,14 deco
+    generic #nav:group:form-controls:wrap @21,767,230,0
+    button #nav:group:data @21,769,230,32 lb="Data" tab
+     text @31,777,188,16 t="Data"
+     image @227,778,14,14 deco
+    generic #nav:group:data:wrap @21,803,230,0
+    button #nav:group:effects @21,805,230,32 lb="Effects" tab
+     text @31,813,188,16 t="Effects"
+     image @227,814,14,14 deco
+    generic #nav:group:effects:wrap @21,839,230,0
+    button #nav:group:modules @21,841,230,32 lb="Modules" tab
+     text @31,849,188,16 t="Modules"
+     image @227,850,14,14 deco
+    generic #nav:group:modules:wrap @21,875,230,0
+    button #nav:group:blocks @21,877,230,32 lb="Blocks" tab
+     text @31,885,188,16 t="Blocks"
+     image @227,886,14,14 deco
+    generic #nav:group:blocks:wrap @21,911,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,672,18 t="Theming / DataThemeProvider"
+   radiogroup #theme @952,14,92,32 lb="Appearance"
+    generic #theme:glide @956,18,84,24
+     generic #theme:pre @956,18,54.67,24
+     generic #theme:pill @1010.67,18,29.33,24
+     generic #theme:post @1040,18,0,24
+    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
+     image @964,24,12,12 deco
+    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
+     image @992,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,21
+   generic #content-top @272,60,816,0
+   generic @272,60,816,849
+    generic #page-data-theme-provider @280,68,800,833
+     generic @280,68,800,95
+      heading @280,68,800,34 t="DataThemeProvider"
+      text @280,110,800,22 t="Hands a DataTheme to every chart built inside DataThemeProvider::build."
+      generic @280,140,800,23
+       generic @280,141.5,64.23,20
+        text @289,144.5,46.23,14 t="Theming"
+       text @352.23,143.5,149.29,16 t="weft_kit::DataThemeProvider"
+       link #page-data-theme-provider:once-ui @509.53,140,117.25,23 lb="Once UI docs" tab
+        generic @511.53,141,113.25,19
+         text @511.53,141,96.25,19 t="Once UI docs"
+         image @610.29,142.01,16.97,16.97 deco
+        generic @511.53,161,113.25,1
+     generic #data-theme-provider-basic @280,187,800,714
+      generic @301,208,758,42
+       heading @301,208,758,22 t="One theme for every chart inside"
+       text @301,232,758,18 t="The palette mode, the fill, the grid and the height come from the provider."
+      generic @301,262,758,518
+       generic @301,262,758,518
+        generic @301,262,758,434
+         image #data-theme-line @301,262,758,234 lb="Visits"
+          generic @314,275,732,208
+           generic @314,275,732,16
+            list #data-theme-line:legend @314,275,168.78,16
+             listitem #data-theme-line:legend:0 @314,275,37.74,16 lb="Web"
+              generic @314,279,8,8
+              text @328,275,23.74,16 t="Web"
+             listitem #data-theme-line:legend:1 @363.74,275,57.55,16 lb="Desktop"
+              generic @363.74,279,8,8
+              text @377.74,275,43.55,16 t="Desktop"
+             listitem #data-theme-line:legend:2 @433.29,275,49.49,16 lb="Mobile"
+              generic @433.29,279,8,8
+              text @447.29,275,35.49,16 t="Mobile"
+           generic @314,299,560,160
+            generic @314,309,560,1
+            generic @314,355.67,560,1
+            generic @314,402.33,560,1
+            generic @314,449,560,1
+            image @314,299,560,160 deco trim_end=1 trim_start=0
+            generic @329.5,397.33,5,5
+            generic @434.3,366.08,5,5
+            generic @539.1,381.71,5,5
+            generic @643.9,334.83,5,5
+            generic @748.7,314,5,5
+            generic @853.5,324.42,5,5
+            image @314,299,560,160 deco trim_end=1 trim_start=0
+            generic @329.5,418.17,5,5
+            generic @434.3,407.75,5,5
+            generic @539.1,386.92,5,5
+            generic @643.9,392.13,5,5
+            generic @748.7,371.29,5,5
+            generic @853.5,350.46,5,5
+            image @314,299,560,160 deco trim_end=1 trim_start=0
+            generic @329.5,439,5,5
+            generic @434.3,423.38,5,5
+            generic @539.1,428.58,5,5
+            generic @643.9,412.96,5,5
+            generic @748.7,397.33,5,5
+            generic @853.5,381.71,5,5
+           generic @314,467,560,16
+            generic @314,467,36,16
+             text @322.52,468,18.95,14 t="Jan"
+            generic @418.8,467,36,16
+             text @427.2,468,19.21,14 t="Feb"
+            generic @523.6,467,36,16
+             text @531.47,468,20.25,14 t="Mar"
+            generic @628.4,467,36,16
+             text @637.17,468,18.47,14 t="Apr"
+            generic @733.2,467,36,16
+             text @740.13,468,22.13,14 t="May"
+            generic @838,467,36,16
+             text @846.36,468,19.28,14 t="Jun"
+         image #data-theme-bars @301,508,758,188 lb="Releases"
+          generic @314,521,732,162
+           generic @314,521,732,140
+            generic @314,521,732,140
+             generic @314,521,732,1
+             generic @314,567.33,732,1
+             generic @314,613.67,732,1
+             generic @314,660,732,1
+            generic @314,521,732,140
+             generic #data-theme-bars:col0 @322,521,171,140
+              generic @407.5,521,0,44.18
+              text @401.61,569.18,11.78,14 t="14"
+              generic #data-theme-bars:b0 @385.5,587.18,44,73.82
+             generic #data-theme-bars:col1 @505,521,172.78,140
+              generic @591.39,521,0,2
+              text @584.61,527,13.56,14 t="22"
+              generic #data-theme-bars:b1 @569.39,545,44,116
+             generic #data-theme-bars:col2 @689.78,521,166.15,140
+              generic @772.86,521,0,70.55
+              text @769.39,595.55,6.93,14 t="9"
+              generic #data-theme-bars:b2 @750.86,613.55,44,47.45
+             generic #data-theme-bars:col3 @867.93,521,170.07,140
+              generic @952.97,521,0,28.36
+              text @947.54,553.36,10.85,14 t="17"
+              generic #data-theme-bars:b3 @930.97,571.36,44,89.64
+           generic @314,669,732,14
+            generic @322,669,170.58,14
+             text @394.79,669,25,14 t="Core"
+            generic @504.58,669,159.41,14
+             text @577.37,669,13.83,14 t="Kit"
+            generic @675.99,669,167.81,14
+             text @748.78,669,22.23,14 t="Text"
+            generic @855.8,669,182.2,14
+             text @928.59,669,36.62,14 t="Gallery"
+        generic @301,708,758,72
+         radiogroup #data-theme-mode @301,708,349.4,32 lb="Mode"
+          generic #data-theme-mode:glide @305,712,341.4,24
+           generic #data-theme-mode:pre @305,712,226.27,24
+           generic #data-theme-mode:pill @531.27,712,115.13,24
+           generic #data-theme-mode:post @646.4,712,0,24
+          radio #data-theme-mode:0 @305,712,113.8,24 lb="Categorical" ck=false tab
+           text @326.18,716,71.45,16 t="Categorical"
+          radio #data-theme-mode:1 @418.8,712,113.8,24 lb="Divergent" ck=false tab
+           text @445.58,716,60.23,16 t="Divergent"
+          radio #data-theme-mode:2 @532.6,712,113.8,24 lb="Sequential" ck tab
+           text @556.14,716,66.71,16 t="Sequential"
+         radiogroup #data-theme-variant @658.4,708,279.2,32 lb="Variant"
+          generic #data-theme-variant:glide @662.4,712,271.2,24
+           generic #data-theme-variant:pre @662.4,712,89.73,24
+           generic #data-theme-variant:pill @752.13,712,91.73,24
+           generic #data-theme-variant:post @843.87,712,89.73,24
+          radio #data-theme-variant:0 @662.4,712,90.4,24 lb="Gradient" ck=false tab
+           text @680.97,716,53.26,16 t="Gradient"
+          radio #data-theme-variant:1 @752.8,712,90.4,24 lb="Flat" ck tab
+           text @786.45,716,23.1,16 t="Flat"
+          radio #data-theme-variant:2 @843.2,712,90.4,24 lb="Outline" ck=false tab
+           text @866.28,716,44.23,16 t="Outline"
+         radiogroup #data-theme-grid @301,748,185.6,32 lb="Grid"
+          generic #data-theme-grid:glide @305,752,177.6,24
+           generic #data-theme-grid:pre @305,752,0,24
+           generic #data-theme-grid:pill @305,752,60.53,24
+           generic #data-theme-grid:post @365.53,752,117.07,24
+          radio #data-theme-grid:0 @305,752,59.2,24 lb="Y" ck tab
+           text @329.96,756,9.27,16 t="Y"
+          radio #data-theme-grid:1 @364.2,752,59.2,24 lb="Both" ck=false tab
+           text @379.48,756,28.65,16 t="Both"
+          radio #data-theme-grid:2 @423.4,752,59.2,24 lb="None" ck=false tab
+           text @436.43,756,33.14,16 t="None"
+      generic @301,792,758,40
+       generic @301,792,758,18
+        text @301,792,7.31,18 t="•"
+        text @316.31,792,742.69,18 t="Providers nest; the innermost wins. A chart's own data theme wins over both."
+       generic @301,814,758,18
+        text @301,814,7.31,18 t="•"
+        text @316.31,814,742.69,18 t="Keep the theme's settings in the state: a change redraws every chart under it."
+      generic #data-theme-provider-basic:code @301,844,758,36
+       button #data-theme-provider-basic:code:header @301,844,758,36 lb="Code" tab
+        image #data-theme-provider-basic:code:header:chevron @313,855,14,14 deco
+        text @335,854,712,16 t="Code"
+       generic #data-theme-provider-basic:code:wrap @301,880,758,0
