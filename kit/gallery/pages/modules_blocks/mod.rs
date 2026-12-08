@@ -2,6 +2,7 @@
 //! and `kit/scripts/modules_blocks-*.weft` (with their goldens) are edited by the agent of these groups.
 
 mod modules_a;
+mod modules_b;
 
 use weft::{Cx, El, Runtime, Shortcuts};
 
@@ -12,6 +13,7 @@ use crate::App;
 #[derive(Default)]
 pub struct State {
     pub modules_a: modules_a::ModulesAState,
+    pub modules_b: modules_b::ModulesBState,
 }
 
 /// The doc page of the entry `id`, or `None` while it is not built (the shell shows the
@@ -20,23 +22,20 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     if let Some(e) = modules_a::page(id, s, cx) {
         return Some(e);
     }
-    let _ = (id, &s.modules_blocks, cx);
+    if let Some(e) = modules_b::page(id, s, cx) {
+        return Some(e);
+    }
     None
 }
 
 /// What the page of `id` puts over the window: dialogs, sheets, toasts.
 pub fn overlays(id: &str, s: &App, cx: &Cx) -> Vec<El<App>> {
-    let mut out = Vec::new();
-    out.extend(modules_a::overlays(id, s, cx));
-    let _ = (id, s, cx);
-    out
+    modules_a::overlays(id, s, cx)
 }
 
 /// Adds these pages' shortcuts.
-#[allow(clippy::let_and_return)]
 pub fn shortcuts(keys: Shortcuts<App>) -> Shortcuts<App> {
-    let keys = modules_a::shortcuts(keys);
-    keys
+    modules_a::shortcuts(keys)
 }
 
 /// Sets the runtime's hooks these pages need.

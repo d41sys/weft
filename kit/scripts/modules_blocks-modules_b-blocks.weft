@@ -1,0 +1,208 @@
+# Blocks: HeroSection, CtaBanner, FamilyFooter, TestimonialGrid, SplitShowcase,
+# ResourceDirectory, SlideDeckPreview, BentoGrid, AuthCard, DashboardBlock, OnboardingBlock,
+# SettingsPageBlock and AiWorkspaceBlock.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/modules_blocks-modules_b-blocks.weft
+
+size 1100 900
+a11y on
+
+press nav:group:blocks
+settle
+
+# HeroSection: the actions report, the command is copied.
+press nav:/blocks/hero-section
+settle
+expect page-hero-section w > 600
+snapshot modules_blocks-hero-section-light
+press hero:sec
+settle
+expect hero-note text = "Secondary: Read the docs"
+press hero:snip:copy
+settle
+expect-clipboard cargo add weft weft-kit
+expect hero-note text = "Command copied"
+dark on
+settle
+snapshot modules_blocks-hero-section-dark
+dark off
+settle
+
+# CtaBanner: the email reaches the app, the action reads it.
+press nav:/blocks/cta-banner
+settle
+expect page-cta-banner w > 600
+snapshot modules_blocks-cta-banner-light
+press cta-split:pri
+settle
+expect cta-note text = "Joined: team@weft.dev"
+press cta-center:sec
+settle
+expect cta-note text = "Centered: View source"
+dark on
+settle
+snapshot modules_blocks-cta-banner-dark
+dark off
+settle
+
+# FamilyFooter: a link reports its label.
+press nav:/blocks/family-footer
+settle
+expect page-family-footer w > 600
+snapshot modules_blocks-family-footer-light
+press footer-family:l:Icons
+settle
+expect footer-note text = "Link: Icons"
+dark on
+settle
+snapshot modules_blocks-family-footer-dark
+dark off
+settle
+
+press nav:/blocks/testimonial-grid
+settle
+expect page-testimonial-grid w > 600
+expect testimonials w > 600
+snapshot modules_blocks-testimonial-grid-light
+dark on
+settle
+snapshot modules_blocks-testimonial-grid-dark
+dark off
+settle
+
+# SplitShowcase: a step is a tab.
+press nav:/blocks/split-showcase
+settle
+expect page-split-showcase w > 600
+snapshot modules_blocks-split-showcase-light
+press tour:step:2
+settle
+expect-a11y tour:step:2 states contains selected
+dark on
+settle
+snapshot modules_blocks-split-showcase-dark
+dark off
+settle
+
+# ResourceDirectory: filter, then bookmark.
+press nav:/blocks/resource-directory
+settle
+expect page-resource-directory w > 600
+snapshot modules_blocks-resource-directory-light
+press directory:cat:Motion
+settle
+expect directory-note text = "Category: Motion"
+press directory:save:d2
+settle
+expect directory-note text = "Saved Spring physics"
+dark on
+settle
+snapshot modules_blocks-resource-directory-dark
+dark off
+settle
+
+# SlideDeckPreview: next moves the stage.
+press nav:/blocks/slide-deck-preview
+settle
+expect page-slide-deck-preview w > 600
+snapshot modules_blocks-slide-deck-preview-light
+press deck:next
+settle
+expect-a11y deck:s:1 states contains selected
+dark on
+settle
+snapshot modules_blocks-slide-deck-preview-dark
+dark off
+settle
+
+press nav:/blocks/bento-grid
+settle
+expect page-bento-grid w > 600
+expect bento w > 600
+snapshot modules_blocks-bento-grid-light
+dark on
+settle
+snapshot modules_blocks-bento-grid-dark
+dark off
+settle
+
+# AuthCard: the mode switch and the password reveal.
+press nav:/blocks/auth-card
+settle
+expect page-auth-card w > 600
+snapshot modules_blocks-auth-card-light
+press auth:mode:SignUp
+settle
+expect auth-note text = "Creating an account"
+press auth:eye
+settle
+press auth:submit
+settle
+expect auth-note text = "Submitted linh@weft.dev"
+dark on
+settle
+snapshot modules_blocks-auth-card-dark
+dark off
+settle
+
+# DashboardBlock: the range is a tab.
+press nav:/blocks/dashboard-block
+settle
+expect page-dashboard-block w > 600
+snapshot modules_blocks-dashboard-block-light
+press dashboard:rng:2
+settle
+expect-a11y dashboard:rng:2 states contains selected
+dark on
+settle
+snapshot modules_blocks-dashboard-block-dark
+dark off
+settle
+
+# OnboardingBlock: pick a role, launch.
+press nav:/blocks/onboarding-block
+settle
+expect page-onboarding-block w > 600
+snapshot modules_blocks-onboarding-block-light
+press onboarding:r:2
+settle
+expect onboarding-note text = "Role: ai"
+press onboarding:launch
+settle
+expect onboarding-note text = "Launched Weft Studio"
+dark on
+settle
+snapshot modules_blocks-onboarding-block-dark
+dark off
+settle
+
+# SettingsPageBlock: a switch flips, the tab changes.
+press nav:/blocks/settings-page-block
+settle
+expect page-settings-page-block w > 600
+snapshot modules_blocks-settings-page-block-light
+press prefs:sw:telemetry
+settle
+expect prefs-note text = "Toggled telemetry"
+press prefs:tab:Billing
+settle
+expect prefs-note text = "Tab: Billing"
+dark on
+settle
+snapshot modules_blocks-settings-page-block-dark
+dark off
+settle
+
+# AiWorkspaceBlock: the reasoning opens.
+press nav:/blocks/ai-workspace-block
+settle
+expect page-ai-workspace-block w > 600
+snapshot modules_blocks-ai-workspace-block-light
+press ai-ws:reason:toggle
+settle
+expect-a11y ai-ws:reason:toggle states contains expanded
+dark on
+settle
+snapshot modules_blocks-ai-workspace-block-dark
+dark off
+settle
