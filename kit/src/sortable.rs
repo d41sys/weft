@@ -3,9 +3,13 @@
 
 use std::rc::Rc;
 
-use weft::{Align, Builtin, Cx, El, Key, KeyEvent, Reorder, Role, col, el, icon, row, text};
+use weft::{Align, Builtin, Cx, El, Key, KeyEvent, Reorder, Role, col, row, text};
 
+use crate::button::{ButtonSize, IconButton};
+use crate::card::{CardStyle, card_frame};
+use crate::choice::Tone;
 use crate::containers::Grip;
+use crate::divider::Divider;
 use crate::look::{hover, pressable, quick};
 
 type MoveCb<S> = Rc<dyn Fn(&mut S, SortableMove)>;
@@ -94,15 +98,16 @@ impl<S: 'static> SortableList<S> {
             })
         });
 
-        let mut list = col()
-            .key(self.key.clone())
-            .role(Role::List)
-            .label(self.label)
-            .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .clip();
+        let mut list = card_frame(
+            t,
+            CardStyle::Panel,
+            col()
+                .key(self.key.clone())
+                .role(Role::List)
+                .label(self.label)
+                .w_full()
+                .clip(),
+        );
 
         let keys: Vec<String> = self
             .items
@@ -112,7 +117,7 @@ impl<S: 'static> SortableList<S> {
 
         for (idx, item) in self.items.into_iter().enumerate() {
             if idx > 0 {
-                list = list.child(el().w_full().h(1.0).fill(c.line));
+                list = list.child(Divider::horizontal().build(cx));
             }
             let row_key = keys[idx].clone();
             let nav_keys = keys.clone();
@@ -150,18 +155,16 @@ impl<S: 'static> SortableList<S> {
                 let can_up = idx > 0;
                 let can_dn = idx + 1 < count;
 
-                let mut up_btn = el()
-                    .key(format!("{}:{}:up", self.key, item.key))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label("Move up")
-                    .size(24.0, 24.0)
-                    .radius(t.radii.small)
-                    .hover_fill(hover(t))
-                    .center()
-                    .child(icon(Builtin::ChevronUp).size(13.0).color(c.text_muted).el());
+                let mut up_btn = IconButton::new(
+                    format!("{}:{}:up", self.key, item.key),
+                    "Move up",
+                    Builtin::ChevronUp,
+                )
+                .size(ButtonSize::XSmall)
+                .tone(Tone::Neutral)
+                .disabled(!can_up);
                 if can_up {
-                    up_btn = up_btn.on_press_with(move |s, _| {
+                    up_btn = up_btn.on_press(move |s, _| {
                         up_cb(
                             s,
                             SortableMove {
@@ -172,23 +175,16 @@ impl<S: 'static> SortableList<S> {
                     });
                 }
 
-                let mut dn_btn = el()
-                    .key(format!("{}:{}:down", self.key, item.key))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label("Move down")
-                    .size(24.0, 24.0)
-                    .radius(t.radii.small)
-                    .hover_fill(hover(t))
-                    .center()
-                    .child(
-                        icon(Builtin::ChevronDown)
-                            .size(13.0)
-                            .color(c.text_muted)
-                            .el(),
-                    );
+                let mut dn_btn = IconButton::new(
+                    format!("{}:{}:down", self.key, item.key),
+                    "Move down",
+                    Builtin::ChevronDown,
+                )
+                .size(ButtonSize::XSmall)
+                .tone(Tone::Neutral)
+                .disabled(!can_dn);
                 if can_dn {
-                    dn_btn = dn_btn.on_press_with(move |s, _| {
+                    dn_btn = dn_btn.on_press(move |s, _| {
                         dn_cb(
                             s,
                             SortableMove {
@@ -202,8 +198,8 @@ impl<S: 'static> SortableList<S> {
                 line = line.child(
                     row()
                         .gap(2.0)
-                        .child(pressable(t, up_btn, !can_up))
-                        .child(pressable(t, dn_btn, !can_dn)),
+                        .child(up_btn.build(cx))
+                        .child(dn_btn.build(cx)),
                 );
             }
 

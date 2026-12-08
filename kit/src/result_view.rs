@@ -3,6 +3,7 @@
 
 use weft::{Align, Builtin, Cx, El, Justify, Key, Role, col, el, icon, row, text};
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{tone_color, tone_tint};
 
@@ -98,30 +99,31 @@ impl<S: 'static> ResultView<S> {
 
         let medallion = el()
             .size(48.0, 48.0)
-            .radius(24.0)
+            .radius(t.radii.pill)
             .fill(tone_tint(t, tone))
             .border(1.0, ink.with_alpha(0.35))
             .center()
             .child(icon(glyph).size(24.0).color(ink).el());
 
-        let mut body = col()
-            .key(self.key)
-            .role(Role::Region)
-            .label(self.title.clone())
-            .w_full()
-            .pad(t.spacing.s5)
-            .gap(t.spacing.s3)
-            .align(Align::Center)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .child(medallion)
-            .child(
-                text(self.title)
-                    .font_size(t.text.lg.size)
-                    .weight(t.text.weight.semibold)
-                    .color(c.text_strong),
-            );
+        let mut body = card_frame(
+            t,
+            CardStyle::Panel,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label(self.title.clone())
+                .w_full()
+                .pad(t.spacing.s5)
+                .gap(t.spacing.s3)
+                .align(Align::Center)
+                .child(medallion)
+                .child(
+                    text(self.title)
+                        .font_size(t.text.lg.size)
+                        .weight(t.text.weight.semibold)
+                        .color(c.text_strong),
+                ),
+        );
 
         if let Some(sub) = self.subtitle {
             body = body.describe(sub.clone()).child(

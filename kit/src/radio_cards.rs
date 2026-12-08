@@ -154,7 +154,7 @@ impl<S: 'static> RadioCards<S> {
             let mut dot = el()
                 .size(16.0, 16.0)
                 .shrink(0.0)
-                .radius(8.0)
+                .radius(t.radii.pill)
                 .border(
                     if on { 1.5 } else { 1.0 },
                     if on { c.accent } else { c.line_strong },
@@ -166,7 +166,7 @@ impl<S: 'static> RadioCards<S> {
                 dot = dot.child(
                     el().key(format!("{key}:{i}:dot"))
                         .size(6.0, 6.0)
-                        .radius(3.0)
+                        .radius(t.radii.pill)
                         .fill(c.on_accent)
                         .enter(Transition::fade(pop_spring()).scale(0.35)),
                 );

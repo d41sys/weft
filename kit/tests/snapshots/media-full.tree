@@ -14,7 +14,7 @@ generic #full-window @0,0,1100,900
      text @1035.2,823,40.8,13 t="24 fps"
   toolbar #player:bar @12,848,1076,40 lb="Playback controls"
    button #player:play @18,854,28,28 lb="Play" tab
-    image @24,860,16,16 deco
+    image @25,861,14,14 deco
    text #player:time @54,860,36,16 t="0:00"
    generic @98,854,764,28
     generic @98,866,764,4
@@ -23,11 +23,11 @@ generic #full-window @0,0,1100,900
     generic @118,868,744,0
    text #player:length @870,860,36,16 t="0:08"
    button #player:mute @914,854,28,28 lb="Mute" tab
-    image @920,860,16,16 deco
+    image @921,861,14,14 deco
    generic @950,854,96,28
     generic @950,866,96,4
     generic #player:volume:fill @950,866,72.2,4
     slider #player:volume @1022.2,858,20,20 lb="Volume" tab
     generic @1042.2,868,3.8,0
    button #player:full @1054,854,28,28 lb="Leave full window" tab
-    image @1060,860,16,16 deco
+    image @1061,861,14,14 deco

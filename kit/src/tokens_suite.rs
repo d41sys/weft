@@ -5,14 +5,17 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, ColorExt, Cx, El, Family, Key, Role, TextAlign, col, el, icon, row,
-    text,
+    Act, Align, Builtin, Color, ColorExt, Cx, El, Family, Justify, Key, Role, TextAlign, col, el,
+    icon, row, text,
 };
 
+use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::look::{
-    Action, Handler, held_surface, hover, pressable, quick, scaled, tone_color, tone_ink, tone_tint,
-};
+use crate::divider::Divider;
+use crate::look::{Action, Handler, hover, pressable, quick, tone_ink};
+use crate::segment_track::{Segment, SegmentTrack};
+use crate::tag::{Tag, TagSize};
 
 // ---------------------------------------------------------------------------
 // 1. DesignSystemGallery (Multi-System Token & Specimen Switcher)
@@ -188,47 +191,35 @@ impl<S: 'static> DesignSystemGallery<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        let mut tabs = row().gap(6.0).wrap(true).align(Align::Center);
-        for (idx, p) in self.profiles.iter().enumerate() {
-            let active = idx == self.selected;
+        let mut track = SegmentTrack::new(format!("{}-systems", self.key), "Design system")
+            .role(Role::TabList)
+            .size(ButtonSize::Compact)
+            .equal(false)
+            .selected((self.selected < self.profiles.len()).then_some(self.selected));
+        for p in &self.profiles {
+            // The system's own accent, drawn as data rather than in a tone.
             let dot_col = if t.scheme.is_dark() && p.accent == Color::hex(0x18181B) {
                 Color::hex(0xFAFAFA)
             } else {
                 p.accent
             };
-            let mut tab = pressable(
-                t,
-                row()
-                    .key(format!("{}-sys-{idx}", self.key))
-                    .role(Role::Tab)
-                    .selected(active)
-                    .label(format!("Select {} design system", p.name))
-                    .h(28.0)
-                    .pad_xy(10.0, 0.0)
-                    .gap(6.0)
-                    .align(Align::Center)
-                    .radius(t.radii.medium)
-                    .fill(if active { hover(t) } else { Color::TRANSPARENT })
-                    .hover_fill(hover(t))
-                    .border(1.0, if active { c.line_strong } else { c.line })
-                    .child(el().size(8.0, 8.0).radius(4.0).fill(dot_col))
-                    .child(
-                        text(p.name.clone())
-                            .font_size(scaled(t, 11.5))
-                            .weight(if active {
-                                t.text.weight.semibold
-                            } else {
-                                t.text.weight.medium
-                            })
-                            .color(if active { c.text_strong } else { c.text_body }),
-                    ),
-                false,
+            track = track.segment(
+                Segment::new(p.name.clone())
+                    .lead(el().size(8.0, 8.0).radius(t.radii.pill).fill(dot_col)),
             );
-            if let Some(cb) = self.on_select.clone() {
-                tab = tab.on_press_with(move |s, a| cb(s, a, idx));
-            }
-            tabs = tabs.child(tab);
         }
+        let tabs = track.build_with(cx, |idx, cell| {
+            let mut cell = cell
+                .key(format!("{}-sys-{idx}", self.key))
+                .role(Role::Tab)
+                .selected(idx == self.selected)
+                .label(format!("Select {} design system", self.profiles[idx].name))
+                .focusable();
+            if let Some(cb) = self.on_select.clone() {
+                cell = cell.on_press_with(move |s, a| cb(s, a, idx));
+            }
+            cell
+        });
 
         let Some(active_sys) = self.profiles.get(self.selected) else {
             return col().key(self.key);
@@ -252,7 +243,7 @@ impl<S: 'static> DesignSystemGallery<S> {
                 .border(1.0, c.line)
                 .child(
                     el().size(18.0, 18.0)
-                        .radius(4.0)
+                        .radius(t.radii.small)
                         .fill(fill)
                         .border(1.0, c.line_strong)
                         .shrink(0.0),
@@ -262,14 +253,14 @@ impl<S: 'static> DesignSystemGallery<S> {
                         .gap(1.0)
                         .child(
                             text(label)
-                                .font_size(scaled(t, 11.0))
+                                .font_size(t.text.xs.size)
                                 .weight(t.text.weight.medium)
                                 .color(c.text_strong),
                         )
                         .child(
                             text(hex)
                                 .family(Family::Mono)
-                                .font_size(scaled(t, 11.0))
+                                .font_size(t.text.xs.size)
                                 .color(c.text_muted),
                         ),
                 )
@@ -291,7 +282,7 @@ impl<S: 'static> DesignSystemGallery<S> {
                 .animate(quick(t))
                 .child(
                     text(format!("Apply {} tokens", active_sys.name))
-                        .font_size(scaled(t, 12.0))
+                        .font_size(t.text.sm.size)
                         .weight(t.text.weight.semibold)
                         .color(btn_ink),
                 ),
@@ -321,7 +312,7 @@ impl<S: 'static> DesignSystemGallery<S> {
                     )
                     .child(
                         text(active_sys.domain.clone())
-                            .font_size(scaled(t, 11.5))
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted),
                     ),
             )
@@ -337,60 +328,61 @@ impl<S: 'static> DesignSystemGallery<S> {
                     .child(
                         text(active_sys.radius_label.clone())
                             .family(Family::Mono)
-                            .font_size(scaled(t, 11.0))
+                            .font_size(t.text.xs.size)
                             .color(c.text_strong),
                     ),
             )
             .child(apply_btn);
 
-        col()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Design system gallery")
-            .w_full()
-            .pad(t.spacing.s4)
-            .gap(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(tabs)
-            .child(
-                row()
-                    .w_full()
-                    .gap(8.0)
-                    .child(swatch_chip("Primary", &active_sys.accent_hex, btn_bg))
-                    .child(swatch_chip(
-                        "Secondary",
-                        &active_sys.secondary_hex,
-                        active_sys.secondary,
-                    ))
-                    .child(
-                        row()
-                            .grow(1.0)
-                            .pad_xy(10.0, 8.0)
-                            .gap(8.0)
-                            .align(Align::Center)
-                            .radius(t.radii.medium)
-                            .fill(c.sunken)
-                            .border(1.0, c.line)
-                            .child(
-                                col()
-                                    .gap(1.0)
-                                    .child(
-                                        text("Type voice")
-                                            .font_size(scaled(t, 11.0))
-                                            .weight(t.text.weight.medium)
-                                            .color(c.text_strong),
-                                    )
-                                    .child(
-                                        text(active_sys.type_voice.clone())
-                                            .font_size(scaled(t, 11.0))
-                                            .color(c.text_muted),
-                                    ),
-                            ),
-                    ),
-            )
-            .child(live_bar)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label("Design system gallery")
+                .w_full()
+                .pad(t.spacing.s4)
+                .gap(12.0)
+                .child(tabs)
+                .child(
+                    row()
+                        .w_full()
+                        .gap(8.0)
+                        .child(swatch_chip("Primary", &active_sys.accent_hex, btn_bg))
+                        .child(swatch_chip(
+                            "Secondary",
+                            &active_sys.secondary_hex,
+                            active_sys.secondary,
+                        ))
+                        .child(
+                            row()
+                                .grow(1.0)
+                                .pad_xy(10.0, 8.0)
+                                .gap(8.0)
+                                .align(Align::Center)
+                                .radius(t.radii.medium)
+                                .fill(c.sunken)
+                                .border(1.0, c.line)
+                                .child(
+                                    col()
+                                        .gap(1.0)
+                                        .child(
+                                            text("Type voice")
+                                                .font_size(t.text.xs.size)
+                                                .weight(t.text.weight.medium)
+                                                .color(c.text_strong),
+                                        )
+                                        .child(
+                                            text(active_sys.type_voice.clone())
+                                                .font_size(t.text.xs.size)
+                                                .color(c.text_muted),
+                                        ),
+                                ),
+                        ),
+                )
+                .child(live_bar),
+        )
     }
 }
 
@@ -517,37 +509,14 @@ impl<S: 'static> TokenParityTable<S> {
 
         let mut bar = row().gap(4.0).wrap(true).align(Align::Center).grow(1.0);
         for (idx, (grp, lbl)) in filters.into_iter().enumerate() {
-            let active = self.filter == grp;
-            let mut btn = pressable(
-                t,
-                row()
-                    .key(format!("{}-flt-{idx}", self.key))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(format!("Filter {lbl} tokens"))
-                    .h(26.0)
-                    .pad_xy(9.0, 0.0)
-                    .align(Align::Center)
-                    .radius(t.radii.medium)
-                    .fill(if active { c.accent } else { Color::TRANSPARENT })
-                    .hover_fill(if active { c.accent } else { hover(t) })
-                    .border(1.0, if active { c.accent } else { c.line })
-                    .child(
-                        text(lbl)
-                            .font_size(scaled(t, 11.0))
-                            .weight(if active {
-                                t.text.weight.semibold
-                            } else {
-                                t.text.weight.medium
-                            })
-                            .color(if active { c.on_accent } else { c.text_body }),
-                    ),
-                false,
-            );
+            let mut chip = Tag::new(lbl)
+                .key(format!("{}-flt-{idx}", self.key))
+                .size(TagSize::Large)
+                .selected(self.filter == grp);
             if let Some(cb) = self.on_filter.clone() {
-                btn = btn.on_press_with(move |s, a| cb(s, a, grp));
+                chip = chip.on_press(move |s, a| cb(s, a, grp));
             }
-            bar = bar.child(btn);
+            bar = bar.child(chip.build(cx).label(format!("Filter {lbl} tokens")));
         }
 
         let header_row = row()
@@ -557,14 +526,14 @@ impl<S: 'static> TokenParityTable<S> {
             .align(Align::Center)
             .child(
                 text("Variable")
-                    .font_size(scaled(t, 11.0))
+                    .font_size(t.text.xs.size)
                     .weight(t.text.weight.medium)
                     .color(c.text_muted)
                     .grow(1.0),
             )
             .child(
                 text("Light")
-                    .font_size(scaled(t, 11.0))
+                    .font_size(t.text.xs.size)
                     .weight(t.text.weight.medium)
                     .color(c.text_muted)
                     .w(74.0)
@@ -572,7 +541,7 @@ impl<S: 'static> TokenParityTable<S> {
             )
             .child(
                 text("Dark")
-                    .font_size(scaled(t, 11.0))
+                    .font_size(t.text.xs.size)
                     .weight(t.text.weight.medium)
                     .color(c.text_muted)
                     .w(74.0)
@@ -580,7 +549,7 @@ impl<S: 'static> TokenParityTable<S> {
             )
             .child(
                 text("Parity")
-                    .font_size(scaled(t, 11.0))
+                    .font_size(t.text.xs.size)
                     .weight(t.text.weight.medium)
                     .color(c.text_muted)
                     .w(72.0)
@@ -597,37 +566,25 @@ impl<S: 'static> TokenParityTable<S> {
 
         for (i, v) in visible.iter().enumerate() {
             if i > 0 {
-                list = list.child(el().w_full().h(1.0).fill(c.line));
+                list = list.child(Divider::horizontal().build(cx));
             }
             let status_tone = if v.synced {
                 Tone::Success
             } else {
                 Tone::Warning
             };
-            let path_owned = v.path.clone();
-            let mut status_btn = pressable(
-                t,
-                row()
-                    .key(format!("{}-tok-{}", self.key, v.path))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(format!("Toggle sync for {}", v.path))
-                    .w(72.0)
-                    .h(22.0)
-                    .center()
-                    .radius(t.radii.pill)
-                    .fill(tone_tint(t, status_tone))
-                    .child(
-                        text(if v.synced { "Synced" } else { "Override" })
-                            .font_size(scaled(t, 11.0))
-                            .weight(t.text.weight.medium)
-                            .color(tone_color(t, status_tone)),
-                    ),
-                false,
-            );
+            let mut status = Tag::new(if v.synced { "Synced" } else { "Override" })
+                .key(format!("{}-tok-{}", self.key, v.path))
+                .tone(status_tone);
             if let Some(cb) = self.on_toggle_sync.clone() {
-                status_btn = status_btn.on_press_with(move |s, a| cb(s, a, path_owned.clone()));
+                let path_owned = v.path.clone();
+                status = status.on_press(move |s, a| cb(s, a, path_owned.clone()));
             }
+            let status_btn = row().w(72.0).shrink(0.0).justify(Justify::End).child(
+                status
+                    .build(cx)
+                    .label(format!("Toggle sync for {}", v.path)),
+            );
             list = list.child(
                 row()
                     .w_full()
@@ -638,14 +595,14 @@ impl<S: 'static> TokenParityTable<S> {
                     .child(
                         text(v.path.clone())
                             .family(Family::Mono)
-                            .font_size(scaled(t, 11.5))
+                            .font_size(t.text.xs.size)
                             .color(c.text_strong)
                             .grow(1.0),
                     )
                     .child(
                         text(v.light_val.clone())
                             .family(Family::Mono)
-                            .font_size(scaled(t, 11.0))
+                            .font_size(t.text.xs.size)
                             .color(c.text_body)
                             .w(74.0)
                             .shrink(0.0),
@@ -653,7 +610,7 @@ impl<S: 'static> TokenParityTable<S> {
                     .child(
                         text(v.dark_val.clone())
                             .family(Family::Mono)
-                            .font_size(scaled(t, 11.0))
+                            .font_size(t.text.xs.size)
                             .color(c.text_body)
                             .w(74.0)
                             .shrink(0.0),
@@ -662,46 +619,47 @@ impl<S: 'static> TokenParityTable<S> {
             );
         }
 
-        col()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Token parity table")
-            .w_full()
-            .pad(t.spacing.s4)
-            .gap(10.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .gap(10.0)
-                    .child(bar)
-                    .child(
-                        text(format!("{synced_n} synced"))
-                            .font_size(scaled(t, 11.0))
-                            .color(tone_ink(t, Tone::Success)),
-                    )
-                    .child(
-                        text(format!("{drift_n} override"))
-                            .font_size(scaled(t, 11.0))
-                            .color(if drift_n > 0 {
-                                tone_ink(t, Tone::Warning)
-                            } else {
-                                c.text_muted
-                            }),
-                    ),
-            )
-            .child(
-                col()
-                    .w_full()
-                    .gap(0.0)
-                    .child(el().w_full().h(1.0).fill(c.line))
-                    .child(header_row)
-                    .child(el().w_full().h(1.0).fill(c.line))
-                    .child(list),
-            )
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label("Token parity table")
+                .w_full()
+                .pad(t.spacing.s4)
+                .gap(10.0)
+                .child(
+                    row()
+                        .w_full()
+                        .align(Align::Center)
+                        .gap(10.0)
+                        .child(bar)
+                        .child(
+                            text(format!("{synced_n} synced"))
+                                .font_size(t.text.xs.size)
+                                .color(tone_ink(t, Tone::Success)),
+                        )
+                        .child(
+                            text(format!("{drift_n} override"))
+                                .font_size(t.text.xs.size)
+                                .color(if drift_n > 0 {
+                                    tone_ink(t, Tone::Warning)
+                                } else {
+                                    c.text_muted
+                                }),
+                        ),
+                )
+                .child(
+                    col()
+                        .w_full()
+                        .gap(0.0)
+                        .child(Divider::horizontal().build(cx))
+                        .child(header_row)
+                        .child(Divider::horizontal().build(cx))
+                        .child(list),
+                ),
+        )
     }
 }
 
@@ -848,40 +806,27 @@ impl<S: 'static> TransactionLedger<S> {
             (Some(LedgerStatus::Flagged), "Flagged"),
         ];
 
-        let mut tabs = row().gap(4.0).align(Align::Center).grow(1.0);
-        for (idx, (st, lbl)) in tabs_spec.into_iter().enumerate() {
-            let active = self.filter == st;
-            let mut btn = pressable(
-                t,
-                row()
-                    .key(format!("{}-st-{idx}", self.key))
-                    .role(Role::Tab)
-                    .selected(active)
-                    .label(format!("Filter {lbl}"))
-                    .h(26.0)
-                    .pad_xy(9.0, 0.0)
-                    .align(Align::Center)
-                    .radius(t.radii.medium)
-                    .fill(if active { c.accent } else { Color::TRANSPARENT })
-                    .hover_fill(if active { c.accent } else { hover(t) })
-                    .border(1.0, if active { c.accent } else { c.line })
-                    .child(
-                        text(lbl)
-                            .font_size(scaled(t, 11.0))
-                            .weight(if active {
-                                t.text.weight.semibold
-                            } else {
-                                t.text.weight.medium
-                            })
-                            .color(if active { c.on_accent } else { c.text_body }),
-                    ),
-                false,
-            );
-            if let Some(cb) = self.on_filter.clone() {
-                btn = btn.on_press_with(move |s, a| cb(s, a, st));
-            }
-            tabs = tabs.child(btn);
+        let mut track = SegmentTrack::new(format!("{}-status", self.key), "Ledger status")
+            .role(Role::TabList)
+            .size(ButtonSize::Compact)
+            .equal(false)
+            .selected(tabs_spec.iter().position(|(st, _)| *st == self.filter));
+        for (_, lbl) in tabs_spec {
+            track = track.segment(Segment::new(lbl));
         }
+        let tabs = track.build_with(cx, |idx, cell| {
+            let (st, lbl) = tabs_spec[idx];
+            let mut cell = cell
+                .key(format!("{}-st-{idx}", self.key))
+                .role(Role::Tab)
+                .selected(self.filter == st)
+                .label(format!("Filter {lbl}"))
+                .focusable();
+            if let Some(cb) = self.on_filter.clone() {
+                cell = cell.on_press_with(move |s, a| cb(s, a, st));
+            }
+            cell
+        });
 
         let visible: Vec<&LedgerEntry> = self
             .entries
@@ -892,7 +837,7 @@ impl<S: 'static> TransactionLedger<S> {
         let mut rows = col().w_full().gap(0.0);
         for (i, e) in visible.iter().enumerate() {
             if i > 0 {
-                rows = rows.child(el().w_full().h(1.0).fill(c.line));
+                rows = rows.child(Divider::horizontal().build(cx));
             }
             let is_sel = self.selected.as_deref() == Some(e.id.as_str());
             let amt_str = if e.amount_usd >= 0.0 {
@@ -920,20 +865,20 @@ impl<S: 'static> TransactionLedger<S> {
                             .gap(1.0)
                             .child(
                                 text(e.merchant.clone())
-                                    .font_size(scaled(t, 12.0))
+                                    .font_size(t.text.sm.size)
                                     .weight(t.text.weight.medium)
                                     .color(c.text_strong),
                             )
                             .child(
                                 text(e.category.clone())
-                                    .font_size(scaled(t, 11.0))
+                                    .font_size(t.text.xs.size)
                                     .color(c.text_muted),
                             ),
                     )
                     .child(
                         text(e.date.clone())
                             .family(Family::Mono)
-                            .font_size(scaled(t, 11.0))
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted)
                             .w(52.0)
                             .shrink(0.0),
@@ -941,22 +886,14 @@ impl<S: 'static> TransactionLedger<S> {
                     .child(
                         row()
                             .w(66.0)
-                            .h(22.0)
-                            .center()
-                            .radius(t.radii.pill)
-                            .fill(tone_tint(t, e.status.tone()))
                             .shrink(0.0)
-                            .child(
-                                text(e.status.label())
-                                    .font_size(scaled(t, 11.0))
-                                    .weight(t.text.weight.medium)
-                                    .color(tone_color(t, e.status.tone())),
-                            ),
+                            .justify(Justify::Center)
+                            .child(Tag::new(e.status.label()).tone(e.status.tone()).build(cx)),
                     )
                     .child(
                         text(amt_str)
                             .family(Family::Mono)
-                            .font_size(scaled(t, 12.0))
+                            .font_size(t.text.sm.size)
                             .weight(t.text.weight.semibold)
                             .color(if e.amount_usd >= 0.0 {
                                 c.success
@@ -981,41 +918,43 @@ impl<S: 'static> TransactionLedger<S> {
             format!("-${:.2}", net.abs())
         };
 
-        col()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Transaction ledger")
-            .w_full()
-            .pad(t.spacing.s4)
-            .gap(10.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .gap(10.0)
-                    .child(tabs)
-                    .child(
-                        text(format!("{} entries", visible.len()))
-                            .font_size(scaled(t, 11.5))
-                            .color(c.text_muted),
-                    )
-                    .child(
-                        text(net_str)
-                            .family(Family::Mono)
-                            .font_size(scaled(t, 12.5))
-                            .weight(t.text.weight.semibold)
-                            .color(if net >= 0.0 {
-                                tone_ink(t, Tone::Success)
-                            } else {
-                                c.text_strong
-                            }),
-                    ),
-            )
-            .child(el().w_full().h(1.0).fill(c.line))
-            .child(rows)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label("Transaction ledger")
+                .w_full()
+                .pad(t.spacing.s4)
+                .gap(10.0)
+                .child(
+                    row()
+                        .w_full()
+                        .align(Align::Center)
+                        .gap(10.0)
+                        .child(tabs)
+                        .child(el().grow(1.0))
+                        .child(
+                            text(format!("{} entries", visible.len()))
+                                .font_size(t.text.xs.size)
+                                .color(c.text_muted),
+                        )
+                        .child(
+                            text(net_str)
+                                .family(Family::Mono)
+                                .font_size(t.text.sm.size)
+                                .weight(t.text.weight.semibold)
+                                .color(if net >= 0.0 {
+                                    tone_ink(t, Tone::Success)
+                                } else {
+                                    c.text_strong
+                                }),
+                        ),
+                )
+                .child(Divider::horizontal().build(cx))
+                .child(rows),
+        )
     }
 }
 
@@ -1107,88 +1046,40 @@ impl<S: 'static> McpCatalogCard<S> {
 
         let mut rail = col().w(205.0).shrink(0.0).gap(4.0);
         for (i, tool) in self.tools.iter().enumerate() {
-            let active = i == self.selected;
-            let mut item = pressable(
-                t,
-                row()
-                    .key(format!("{}-tool-{i}", self.key))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
+            let mut item = Button::new(format!("{}-tool-{i}", self.key), tool.name.clone())
+                .variant(ButtonVariant::Ghost)
+                .size(ButtonSize::Small)
+                .icon(Builtin::SquareTerminal)
+                .selected(i == self.selected);
+            if let Some(cb) = self.on_select.clone() {
+                item = item.on_press(move |s, a| cb(s, a, i));
+            }
+            rail = rail.child(
+                item.build(cx)
                     .label(format!("Inspect MCP tool {}", tool.name))
                     .w_full()
-                    .pad_xy(10.0, 8.0)
-                    .gap(8.0)
-                    .align(Align::Center)
-                    .radius(t.radii.medium)
-                    .fill(if active { hover(t) } else { Color::TRANSPARENT })
-                    .hover_fill(hover(t))
-                    .border(
-                        1.0,
-                        if active {
-                            c.line_strong
-                        } else {
-                            Color::TRANSPARENT
-                        },
-                    )
-                    .child(
-                        icon(Builtin::SquareTerminal)
-                            .size(13.0)
-                            .color(if active { c.accent } else { c.text_muted })
-                            .el(),
-                    )
-                    .child(
-                        text(tool.name.clone())
-                            .family(Family::Mono)
-                            .font_size(scaled(t, 11.5))
-                            .weight(if active {
-                                t.text.weight.semibold
-                            } else {
-                                t.text.weight.regular
-                            })
-                            .color(if active { c.text_strong } else { c.text_body }),
-                    ),
-                false,
+                    .justify(Justify::Start),
             );
-            if let Some(cb) = self.on_select.clone() {
-                item = item.on_press_with(move |s, a| cb(s, a, i));
-            }
-            rail = rail.child(item);
         }
 
         let Some(active_tool) = self.tools.get(self.selected) else {
             return col().key(self.key);
         };
 
-        let mut run_btn = pressable(
-            t,
-            row()
-                .key(format!("{}-verify", self.key))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label("Run visual QA check")
-                .h(28.0)
-                .pad_xy(12.0, 0.0)
-                .gap(6.0)
-                .align(Align::Center)
-                .radius(t.radii.medium)
-                .fill(c.accent)
-                .pressed_fill(held_surface(t, c.accent))
-                .child(icon(Builtin::Check).size(12.0).color(c.on_accent).el())
-                .child(
-                    text(if self.verified {
-                        "Verified"
-                    } else {
-                        "Run QA check"
-                    })
-                    .font_size(scaled(t, 11.5))
-                    .weight(t.text.weight.semibold)
-                    .color(c.on_accent),
-                ),
-            false,
-        );
+        let mut run_btn = Button::new(
+            format!("{}-verify", self.key),
+            if self.verified {
+                "Verified"
+            } else {
+                "Run QA check"
+            },
+        )
+        .size(ButtonSize::Compact)
+        .icon(Builtin::Check);
         if let Some(cb) = self.on_verify.clone() {
-            run_btn = run_btn.on_press_with(move |s, a| cb(s, a));
+            run_btn = run_btn.on_press(move |s, a| cb(s, a));
         }
+        let run_btn = run_btn.build(cx).label("Run visual QA check");
 
         let detail = col()
             .grow(1.0)
@@ -1214,7 +1105,7 @@ impl<S: 'static> McpCatalogCard<S> {
             )
             .child(
                 text(active_tool.summary.clone())
-                    .font_size(scaled(t, 12.0))
+                    .font_size(t.text.sm.size)
                     .color(c.text_body),
             )
             .child(
@@ -1227,7 +1118,7 @@ impl<S: 'static> McpCatalogCard<S> {
                     .child(
                         text(active_tool.invocation.clone())
                             .family(Family::Mono)
-                            .font_size(scaled(t, 11.5))
+                            .font_size(t.text.xs.size)
                             .color(c.text_strong),
                     ),
             )
@@ -1256,7 +1147,7 @@ impl<S: 'static> McpCatalogCard<S> {
                         } else {
                             "Ready to verify token contract and contrast thresholds.".to_string()
                         })
-                        .font_size(scaled(t, 11.5))
+                        .font_size(t.text.xs.size)
                         .color(if self.verified {
                             c.success
                         } else {
@@ -1265,19 +1156,20 @@ impl<S: 'static> McpCatalogCard<S> {
                     ),
             );
 
-        row()
-            .key(self.key)
-            .role(Role::Region)
-            .label("MCP design system catalog")
-            .w_full()
-            .pad(t.spacing.s4)
-            .gap(14.0)
-            .align(Align::Start)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(rail)
-            .child(detail)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            row()
+                .key(self.key)
+                .role(Role::Region)
+                .label("MCP design system catalog")
+                .w_full()
+                .pad(t.spacing.s4)
+                .gap(14.0)
+                .align(Align::Start)
+                .child(rail)
+                .child(detail),
+        )
     }
 }
 

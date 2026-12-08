@@ -5,10 +5,12 @@ use std::rc::Rc;
 
 use weft::{
     Act, Align, Builtin, Cap, Cursor, Cx, DragEvent, DragPhase, El, Key, Path, Point, Rect, Role,
-    col, el, icon, path, row, text,
+    col, el, path, row, text,
 };
 
-use crate::look::{Action, held_surface, hover_surface, pressable, quick, scaled};
+use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::card::{CardStyle, card_frame};
+use crate::look::Action;
 
 /// Persistent multi-stroke vector ink state for [`SignaturePad`].
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -151,31 +153,31 @@ impl<S: 'static> SignaturePad<S> {
         } else {
             h - 30.0
         };
-        let mut canvas = el()
-            .key(format!("{key_str}:canvas"))
-            .size(w, h)
-            .shrink(0.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .clip()
-            .cursor(Cursor::Crosshair)
-            .child(
-                el().absolute()
-                    .left(16.0)
-                    .right(16.0)
-                    .top(baseline_y)
-                    .h(1.0)
-                    .fill(c.line_strong.with_alpha(0.6)),
-            )
-            .child(
-                text("Sign above line")
-                    .font_size(scaled(t, 11.0))
-                    .color(c.text_muted)
-                    .absolute()
-                    .left(16.0)
-                    .top(baseline_y + 6.0),
-            );
+        let mut canvas = card_frame(
+            t,
+            CardStyle::Sunken,
+            el().key(format!("{key_str}:canvas"))
+                .size(w, h)
+                .shrink(0.0)
+                .clip()
+                .cursor(Cursor::Crosshair)
+                .child(
+                    el().absolute()
+                        .left(16.0)
+                        .right(16.0)
+                        .top(baseline_y)
+                        .h(1.0)
+                        .fill(c.line_strong.with_alpha(0.6)),
+                )
+                .child(
+                    text("Sign above line")
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted)
+                        .absolute()
+                        .left(16.0)
+                        .top(baseline_y + 6.0),
+                ),
+        );
 
         if !m.strokes.is_empty() {
             canvas = canvas.child(
@@ -207,52 +209,27 @@ impl<S: 'static> SignaturePad<S> {
         }
 
         let empty = m.is_empty();
-        let mut undo_btn = row()
-            .key(format!("{key_str}:undo"))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label("Undo stroke")
-            .min_h(26.0)
-            .pad_xy(8.0, 0.0)
-            .gap(5.0)
-            .align(Align::Center)
-            .radius(4.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .hover_fill(hover_surface(t, c.sunken))
-            .pressed_fill(held_surface(t, c.sunken))
-            .animate(quick(t))
-            .child(icon(Builtin::RotateCcw).size(12.0).color(c.text_body).el())
-            .child(text("Undo").font_size(t.text.xs.size).color(c.text_body));
-        let mut clear_btn = row()
-            .key(format!("{key_str}:clear"))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label("Clear signature")
-            .min_h(26.0)
-            .pad_xy(8.0, 0.0)
-            .gap(5.0)
-            .align(Align::Center)
-            .radius(4.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .hover_fill(hover_surface(t, c.sunken))
-            .pressed_fill(held_surface(t, c.sunken))
-            .animate(quick(t))
-            .child(icon(Builtin::Trash).size(12.0).color(c.text_muted).el())
-            .child(text("Clear").font_size(t.text.xs.size).color(c.text_body));
+        let tool = |suffix: &str, words: &str, glyph: Builtin| {
+            Button::new(format!("{key_str}:{suffix}"), words)
+                .variant(ButtonVariant::Secondary)
+                .size(ButtonSize::XSmall)
+                .icon(glyph)
+                .disabled(empty)
+        };
+        let mut undo_btn = tool("undo", "Undo", Builtin::RotateCcw);
+        let mut clear_btn = tool("clear", "Clear", Builtin::Trash);
 
         if let Some(get) = get {
             let cb_u = self.on_change.clone();
             let cb_c = self.on_change;
-            undo_btn = undo_btn.on_press_with(move |s, a| {
+            undo_btn = undo_btn.on_press(move |s, a| {
                 if get(s).undo()
                     && let Some(cb) = &cb_u
                 {
                     cb(s, a);
                 }
             });
-            clear_btn = clear_btn.on_press_with(move |s, a| {
+            clear_btn = clear_btn.on_press(move |s, a| {
                 get(s).clear();
                 if let Some(cb) = &cb_c {
                     cb(s, a);
@@ -278,8 +255,8 @@ impl<S: 'static> SignaturePad<S> {
                 .color(c.text_muted)
                 .grow(1.0),
             )
-            .child(pressable(t, undo_btn, empty))
-            .child(pressable(t, clear_btn, empty));
+            .child(undo_btn.build(cx).label("Undo stroke"))
+            .child(clear_btn.build(cx).label("Clear signature"));
 
         col()
             .key(self.key)

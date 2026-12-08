@@ -2,11 +2,11 @@
 //! [`FilterBar`], [`FileDropzone`], [`DescriptionList`], [`DonutChart`], [`Heatmap`],
 //! [`PasswordStrength`], and [`Spoiler`].
 
-use weft::{Align, Builtin, Color, ColorExt, Cx, El, MenuItem, Role, col, row, text};
+use weft::{Align, Builtin, Color, ColorExt, Cx, El, Role, col, row, text};
 use weft_kit::{
     DescriptionList, DescriptionRow, DonutChart, DonutSlice, FileDropzone, FilterBar, FilterFacet,
-    Heatmap, Menubar, MenubarMenu, MultiSelect, MultiSelectOption, PasswordStrength, Spoiler,
-    StatusBar, StatusBarItem, TextInput, Tone,
+    Heatmap, MenuOption, Menubar, MenubarMenu, MultiSelect, MultiSelectOption, PasswordStrength,
+    Spoiler, StatusBar, StatusBarItem, TextInput, Tone,
 };
 
 use super::readout;
@@ -26,51 +26,51 @@ pub fn workspace(s: &Kit, cx: &Cx) -> El<Kit> {
             MenubarMenu::new(
                 "File",
                 vec![
-                    MenuItem::new("New Window")
+                    MenuOption::new("New Window")
                         .icon(Builtin::Plus)
-                        .badge("⌘N")
-                        .on_press(|k: &mut Kit| k.ws_note = "File → New Window".into()),
-                    MenuItem::new("Open Folder…")
+                        .hint("⌘N")
+                        .on_press(|k: &mut Kit, _| k.ws_note = "File → New Window".into()),
+                    MenuOption::new("Open Folder…")
                         .icon(Builtin::Folder)
-                        .badge("⌘O")
-                        .on_press(|k: &mut Kit| k.ws_note = "File → Open Folder".into()),
-                    MenuItem::separator(),
-                    MenuItem::new("Export Release")
+                        .hint("⌘O")
+                        .on_press(|k: &mut Kit, _| k.ws_note = "File → Open Folder".into()),
+                    MenuOption::separator(),
+                    MenuOption::new("Export Release")
                         .icon(Builtin::Rocket)
-                        .on_press(|k: &mut Kit| k.ws_note = "File → Export Release".into()),
+                        .on_press(|k: &mut Kit, _| k.ws_note = "File → Export Release".into()),
                 ],
             ),
             MenubarMenu::new(
                 "Edit",
                 vec![
-                    MenuItem::new("Copy")
+                    MenuOption::new("Copy")
                         .icon(Builtin::Copy)
-                        .badge("⌘C")
-                        .on_press(|k: &mut Kit| k.ws_note = "Edit → Copy".into()),
-                    MenuItem::new("Find in Files")
+                        .hint("⌘C")
+                        .on_press(|k: &mut Kit, _| k.ws_note = "Edit → Copy".into()),
+                    MenuOption::new("Find in Files")
                         .icon(Builtin::Search)
-                        .badge("⌘⇧F")
-                        .on_press(|k: &mut Kit| k.ws_note = "Edit → Find in Files".into()),
+                        .hint("⌘⇧F")
+                        .on_press(|k: &mut Kit, _| k.ws_note = "Edit → Find in Files".into()),
                 ],
             ),
             MenubarMenu::new(
                 "View",
                 vec![
-                    MenuItem::new("Toggle Sidebar")
+                    MenuOption::new("Toggle Sidebar")
                         .icon(Builtin::Sidebar)
-                        .badge("⌘B")
-                        .on_press(|k: &mut Kit| k.ws_note = "View → Toggle Sidebar".into()),
-                    MenuItem::new("Zoom Reset")
-                        .badge("⌘0")
-                        .on_press(|k: &mut Kit| k.ws_note = "View → Zoom Reset".into()),
+                        .hint("⌘B")
+                        .on_press(|k: &mut Kit, _| k.ws_note = "View → Toggle Sidebar".into()),
+                    MenuOption::new("Zoom Reset")
+                        .hint("⌘0")
+                        .on_press(|k: &mut Kit, _| k.ws_note = "View → Zoom Reset".into()),
                 ],
             ),
             MenubarMenu::new(
                 "Help",
                 vec![
-                    MenuItem::new("Keyboard Shortcuts")
+                    MenuOption::new("Keyboard Shortcuts")
                         .icon(Builtin::BookOpen)
-                        .on_press(|k: &mut Kit| k.ws_note = "Help → Shortcuts".into()),
+                        .on_press(|k: &mut Kit, _| k.ws_note = "Help → Shortcuts".into()),
                 ],
             ),
         ],

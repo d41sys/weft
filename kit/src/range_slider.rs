@@ -276,7 +276,7 @@ impl<S: 'static> RangeSlider<S> {
             .key(format!("{}:span", self.key))
             .grow((f_hi - f_lo).max(0.0))
             .h(4.0)
-            .radius(2.0)
+            .radius(t.radii.pill)
             .fill(c.accent);
         if !dragging {
             span_fill = span_fill.animate(slip_spring());
@@ -298,7 +298,7 @@ impl<S: 'static> RangeSlider<S> {
                     .right(0.0)
                     .top(12.0)
                     .h(4.0)
-                    .radius(2.0)
+                    .radius(t.radii.pill)
                     .fill(c.line_strong),
             )
             .child(el().key(format!("{}:pre", self.key)).grow(f_lo))

@@ -14,7 +14,7 @@ use weft::{
 use crate::choice::Tone;
 use crate::look::{
     Handler, PRESS_SCALE_CARD, PRESS_SCALE_COMPACT, held_surface, hover_surface, pressable, quick,
-    scaled, tone_color, tone_ink, tone_tint,
+    tone_color, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
 
@@ -454,7 +454,7 @@ impl<S: 'static> OrgChart<S> {
                 info = info.child(
                     text(dept.clone())
                         .family(Family::Mono)
-                        .font_size((t.text.xs.size - 1.0).max(9.5))
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.medium)
                         .color(ink)
                         .wrap(false),
@@ -464,14 +464,14 @@ impl<S: 'static> OrgChart<S> {
             let avatar = row()
                 .size(28.0, 28.0)
                 .shrink(0.0)
-                .radius(14.0)
+                .radius(t.radii.pill)
                 .fill(tint)
                 .border(1.0, tone_col.with_alpha(0.35))
                 .center()
                 .child(
                     text(initials)
                         .family(Family::Mono)
-                        .font_size(scaled(t, 10.5))
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.semibold)
                         .color(ink)
                         .wrap(false),
@@ -611,7 +611,7 @@ impl<S: 'static> OrgChart<S> {
                     .child(
                         text(badge_text)
                             .family(Family::Mono)
-                            .font_size(scaled(t, 9.5))
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
                             .color(if item.collapsed {
                                 c.on_accent

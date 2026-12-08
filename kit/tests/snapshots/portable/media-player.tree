@@ -177,7 +177,7 @@ generic @0,0,1100,900
           text @682.65,378,33.35,14 t="24 fps"
        toolbar #player:bar @249,405,486,40 lb="Playback controls"
         button #player:play @255,411,28,28 lb="Play" tab
-         image @261,417,16,16 deco
+         image @262,418,14,14 deco
         text #player:time @291,417,36,16 t="0:00"
         generic @335,411,174,28
          generic @335,423,174,4
@@ -186,14 +186,14 @@ generic @0,0,1100,900
          generic @355,425,154,0
         text #player:length @517,417,36,16 t="0:08"
         button #player:mute @561,411,28,28 lb="Mute" tab
-         image @567,417,16,16 deco
+         image @568,418,14,14 deco
         generic @597,411,96,28
          generic @597,423,96,4
          generic #player:volume:fill @597,423,76,4
          slider #player:volume @673,415,20,20 lb="Volume" tab
          generic @693,425,0,0
         button #player:full @701,411,28,28 lb="Fill the window" tab
-         image @707,417,16,16 deco
+         image @708,418,14,14 deco
       text #media-note @249,457,486,16 t="Nothing pressed yet"
       text @249,485,486,32 t="Space or K plays, the arrows seek and set the volume, M mutes, F fills the window."
     generic @768,87,312,447

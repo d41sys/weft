@@ -9,7 +9,9 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Color, Cx, El, Key, KeyEvent, Role, col, el, row, text};
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::{Axis, Choice, key_move, reach};
+use crate::divider::Divider;
 use crate::look::{Handler, pressable, quick};
 
 /// One row inside a [`SettingsCard`]: a label + optional hint on the left and a control on the
@@ -139,23 +141,18 @@ impl<S: 'static> SettingsCard<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let mut card = col()
-            .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .clip();
+        let mut card = card_frame(t, CardStyle::Raised, col().w_full().clip());
         if let Some(k) = self.key {
             card = card.key(k);
         }
         for (i, item) in self.rows.into_iter().enumerate() {
             if i > 0 {
-                card = card.child(el().w_full().h(1.0).fill(c.line));
+                card = card.child(Divider::horizontal().build(cx));
             }
             card = card.child(item.build(cx));
         }
         if let Some(footer) = self.footer {
-            card = card.child(el().w_full().h(1.0).fill(c.line)).child(
+            card = card.child(Divider::horizontal().build(cx)).child(
                 row()
                     .w_full()
                     .min_h(42.0)

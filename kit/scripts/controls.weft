@@ -121,7 +121,7 @@ expect volume-readout text = Volume 99%
 drag 340 385 460 385
 expect volume-readout text = Volume 93%
 
-# Stepper: a button steps by 0.5 and is off at the end of the range; typing is not the value until
+# NumberInput: a button steps by 0.5 and is off at the end of the range; typing is not the value until
 # Enter, and text that is not a number goes back.
 expect quantity-readout text = Quantity 2.0
 press quantity:inc

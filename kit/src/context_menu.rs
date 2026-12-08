@@ -362,6 +362,36 @@ fn menu_panel<S: 'static>(
     panel
 }
 
+/// A menu of [`MenuOption`]s that opens under the element keyed `anchor`: the list of a menu
+/// button, a split button or a menu bar. Its rows are keyed `<key>:<n>`. It closes with `close`
+/// on Escape, on a press outside, and when an item is pressed, before that item's handler runs.
+pub(crate) fn dropdown_menu<S: 'static>(
+    cx: &Cx,
+    key: &str,
+    anchor: &str,
+    items: Vec<MenuOption<S>>,
+    close: Action<S>,
+) -> El<S> {
+    let t = cx.theme();
+    let dismiss = Rc::clone(&close);
+    overlay()
+        .key(key)
+        .role(Role::Menu)
+        .arrow_nav(Nav::Vertical)
+        .press_through(true)
+        .anchor(anchor)
+        .placement(
+            Placement::default()
+                .side(Side::Bottom)
+                .cross(Cross::Start)
+                .gap(4.0),
+        )
+        .on_dismiss_with(move |s, a| dismiss(s, a))
+        .enter(popover_enter(t))
+        .exit(popover_exit(t))
+        .child(menu_panel(cx, key, items, &close))
+}
+
 /// Wraps a target element so a secondary click (right-click) or `Shift+F10` opens a menu of
 /// [`MenuOption`]s at the pointer. Arrow keys, Home, End and typing a letter move through the
 /// items, Enter and Space press the one with the focus, and a press, Escape or a press outside
@@ -448,8 +478,55 @@ impl<S: 'static> ContextMenu<S> {
 
 #[cfg(test)]
 mod tests {
-    use super::ContextMenuModel;
-    use weft::Point;
+    use super::{ContextMenuModel, MenuOption, dropdown_menu};
+    use std::rc::Rc;
+    use weft::{Cx, El, Point, Runtime, col, el};
+
+    struct Menu {
+        open: bool,
+        ran: u32,
+    }
+
+    fn view(s: &Menu, cx: &Cx) -> El<Menu> {
+        let mut root = col()
+            .size(400.0, 300.0)
+            .child(el().key("anchor").size(80.0, 28.0));
+        if s.open {
+            root = root.child(dropdown_menu(
+                cx,
+                "dd",
+                "anchor",
+                vec![
+                    MenuOption::new("Rename").on_press(|s: &mut Menu, _| s.ran += 1),
+                    MenuOption::new("Delete").danger(true),
+                ],
+                Rc::new(|s: &mut Menu, _| s.open = false),
+            ));
+        }
+        root
+    }
+
+    #[test]
+    fn dropdown_opens_under_its_anchor_runs_an_item_and_closes() {
+        let mut rt = Runtime::new(
+            Menu { open: true, ran: 0 },
+            view,
+            (400.0, 300.0),
+            1.0,
+            false,
+        );
+        rt.frame();
+        let anchor = rt.rect_of("anchor").expect("anchor laid out");
+        let row = rt.rect_of("dd:0").expect("menu row laid out");
+        assert!(
+            row.y >= anchor.y + anchor.h,
+            "the menu opens under its anchor"
+        );
+        assert!(rt.press_at(row.x + row.w / 2.0, row.y + row.h / 2.0));
+        rt.frame();
+        assert_eq!(rt.state().ran, 1, "the item ran");
+        assert!(!rt.state().open, "the menu closed");
+    }
 
     #[test]
     fn context_menu_model_opens_and_closes() {

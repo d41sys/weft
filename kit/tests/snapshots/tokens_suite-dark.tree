@@ -157,28 +157,28 @@ generic @0,0,1100,900
   generic @232,20,848,66
    heading @232,20,848,30 t="Design systems"
    text @232,54,848,32 t="Multi-system design tokens and enterprise dashboard widgets: DesignSystemGallery, TokenParityTable, BudgetAllocationBar, TransactionLedger, and McpCatalogCard."
-  generic @232,102,848,1123
+  generic @232,102,848,1120
    generic @232,102,848,230
     generic @232,102,848,33
      heading @232,102,848,18 t="DesignSystemGallery"
      text @232,122,848,13 t="Switch between distinct design-system families to inspect palette, radius, and live controls."
     region #in-sys @232,143,848,189 lb="Design system gallery"
-     generic @249,160,814,28
-      tab #in-sys-sys-0 @249,160,97.91,28 lb="Select Workspace design system" tab
-       generic @260,170,8,8
-       text @274,167.5,61.91,13 t="Workspace"
-      tab #in-sys-sys-1 @352.91,160,74.94,28 lb="Select Ledger design system" tab
-       generic @363.91,170,8,8
-       text @377.91,167.5,38.94,13 t="Ledger"
-      tab #in-sys-sys-2 @433.85,160,82.02,28 lb="Select Console design system" tab
-       generic @444.85,170,8,8
-       text @458.85,167.5,46.02,13 t="Console"
-      tab #in-sys-sys-3 @521.87,160,81.94,28 lb="Select Editorial design system" tab
-       generic @532.87,170,8,8
-       text @546.87,167.5,45.94,13 t="Editorial"
-      tab #in-sys-sys-4 @609.81,160,109.08,28 lb="Select Monochrome design system" tab
-       generic @620.81,170,8,8
-       text @634.81,167.5,73.08,13 t="Monochrome"
+     tablist #in-sys-systems @249,160,814,28 lb="Design system"
+      tab #in-sys-sys-0 @253,164,108.96,20 lb="Select Workspace design system" tab
+       generic @266,170,8,8
+       text @280,166,68.96,16 t="Workspace"
+      tab #in-sys-sys-1 @363.96,164,83.34,20 lb="Select Ledger design system" tab
+       generic @376.96,170,8,8
+       text @390.96,166,43.34,16 t="Ledger"
+      tab #in-sys-sys-2 @449.29,164,91.22,20 lb="Select Console design system" tab
+       generic @462.29,170,8,8
+       text @476.29,166,51.22,16 t="Console"
+      tab #in-sys-sys-3 @542.52,164,90.9,20 lb="Select Editorial design system" tab
+       generic @555.52,170,8,8
+       text @569.52,166,50.9,16 t="Editorial"
+      tab #in-sys-sys-4 @635.42,164,121.47,20 lb="Select Monochrome design system" tab
+       generic @648.42,170,8,8
+       text @662.42,166,81.47,16 t="Monochrome"
      generic @249,200,814,45
       generic @249,200,247.86,45
        generic @260,213.5,18,18
@@ -195,177 +195,185 @@ generic @0,0,1100,900
         text @781.54,209,118.21,13 t="Type voice"
         text @781.54,223,118.21,13 t="Mono-paired technical"
      generic @249,257,814,58
-      generic @264,270.5,493,31
-       text @264,270.5,493,16 t="Console system"
-       text @264,288.5,493,13 t="Developer infrastructure and observability"
-      generic @769,275.5,111.2,21
-       text @777,279.5,95.2,13 t="4 px technical"
-      button #in-sys-apply @892.2,270,155.8,32 lb="Apply Console tokens" tab
-       text @906.2,278.5,127.8,15 t="Apply Console tokens"
-   generic @232,356,848,345
-    generic @232,356,462.22,345
+      generic @264,270.5,483.87,31
+       text @264,270.5,483.87,16 t="Console system"
+       text @264,288.5,483.87,13 t="Developer infrastructure and observability"
+      generic @759.87,275.5,111.2,21
+       text @767.87,279.5,95.2,13 t="4 px technical"
+      button #in-sys-apply @883.07,270,164.93,32 lb="Apply Console tokens" tab
+       text @897.07,278,136.93,16 t="Apply Console tokens"
+   generic @232,356,848,337
+    generic @232,356,462.22,337
      generic @232,356,462.22,46
       heading @232,356,462.22,18 t="TokenParityTable"
       text @232,376,462.22,26 t="Design-to-Rust variable inspector with category filters and Synced or Override parity toggles."
-     region #in-parity @232,410,462.22,291 lb="Token parity table"
-      generic @249,427,428.22,26
-       generic @249,427,307.4,26
-        button #in-parity-flt-0 @249,427,34.16,26 lb="Filter All tokens" tab
-         text @259,433.5,14.16,13 t="All"
-        button #in-parity-flt-1 @287.16,427,48.89,26 lb="Filter Color tokens" tab
-         text @297.16,433.5,28.89,13 t="Color"
-        button #in-parity-flt-2 @340.05,427,63.29,26 lb="Filter Spacing tokens" tab
-         text @350.05,433.5,43.29,13 t="Spacing"
-        button #in-parity-flt-3 @407.34,427,56.26,26 lb="Filter Radius tokens" tab
-         text @417.34,433.5,36.26,13 t="Radius"
-        button #in-parity-flt-4 @467.6,427,46.22,26 lb="Filter Type tokens" tab
-         text @477.6,433.5,26.22,13 t="Type"
-       text @566.4,433.5,47.59,13 t="5 synced"
-       text @623.99,433.5,53.23,13 t="0 override"
-      generic @249,463,428.22,221
-       generic @249,463,428.22,1
-       generic @249,464,428.22,25
-        text @259,470,158.22,13 t="Variable"
-        text @427.22,470,74,13 t="Light"
-        text @511.22,470,74,13 t="Dark"
-        text @595.22,470,72,13 t="Parity"
-       generic @249,489,428.22,1
-       generic @249,490,428.22,194
-        generic @249,490,428.22,38
-         text @259,502.5,158.22,13 t="color.surface.raised"
-         text @427.22,502.5,74,13 t="#FFFFFF"
-         text @511.22,502.5,74,13 t="#18181B"
-         button #in-parity-tok-color.surface.raised @595.22,498,72,22 lb="Toggle sync for color.surface.raised" tab
-          text @611.27,502.5,39.91,13 t="Synced"
+     region #in-parity @232,410,462.22,283 lb="Token parity table"
+      generic @249,427,428.22,28
+       generic @249,427,307.4,28
+        button #in-parity-flt-0 @249,427,37.75,28 lb="Filter All tokens" ck tab
+         text @261,434.5,13.75,13 t="All"
+        button #in-parity-flt-1 @290.75,427,52.89,28 lb="Filter Color tokens" ck=false tab
+         text @302.75,434.5,28.89,13 t="Color"
+        button #in-parity-flt-2 @347.63,427,67.29,28 lb="Filter Spacing tokens" ck=false tab
+         text @359.63,434.5,43.29,13 t="Spacing"
+        button #in-parity-flt-3 @418.92,427,60.26,28 lb="Filter Radius tokens" ck=false tab
+         text @430.92,434.5,36.26,13 t="Radius"
+        button #in-parity-flt-4 @483.18,427,50.22,28 lb="Filter Type tokens" ck=false tab
+         text @495.18,434.5,26.22,13 t="Type"
+       text @566.4,434.5,47.59,13 t="5 synced"
+       text @623.99,434.5,53.23,13 t="0 override"
+      generic @249,465,428.22,211
+       generic @249,465,428.22,1
+       generic @249,466,428.22,25
+        text @259,472,158.22,13 t="Variable"
+        text @427.22,472,74,13 t="Light"
+        text @511.22,472,74,13 t="Dark"
+        text @595.22,472,72,13 t="Parity"
+       generic @249,491,428.22,1
+       generic @249,492,428.22,184
+        generic @249,492,428.22,36
+         text @259,503.5,158.22,13 t="color.surface.raised"
+         text @427.22,503.5,74,13 t="#FFFFFF"
+         text @511.22,503.5,74,13 t="#18181B"
+         generic @595.22,500,72,20
+          button #in-parity-tok-color.surface.raised @609.31,500,57.91,20 lb="Toggle sync for color.surface.raised" tab
+           text @618.31,503.5,39.91,13 t="Synced"
         generic @249,528,428.22,1
-        generic @249,529,428.22,38
-         text @259,541.5,158.22,13 t="color.accent.primary"
-         text @427.22,541.5,74,13 t="#15803D"
-         text @511.22,541.5,74,13 t="#22C55E"
-         button #in-parity-tok-color.accent.primary @595.22,537,72,22 lb="Toggle sync for color.accent.primary" tab
-          text @611.27,541.5,39.91,13 t="Synced"
-        generic @249,567,428.22,1
-        generic @249,568,428.22,38
-         text @259,580.5,158.22,13 t="radius.control"
-         text @427.22,580.5,74,13 t="6 px"
-         text @511.22,580.5,74,13 t="6 px"
-         button #in-parity-tok-radius.control @595.22,576,72,22 lb="Toggle sync for radius.control" tab
-          text @611.27,580.5,39.91,13 t="Synced"
-        generic @249,606,428.22,1
-        generic @249,607,428.22,38
-         text @259,619.5,158.22,13 t="spacing.panel"
-         text @427.22,619.5,74,13 t="16 px"
-         text @511.22,619.5,74,13 t="16 px"
-         button #in-parity-tok-spacing.panel @595.22,615,72,22 lb="Toggle sync for spacing.panel" tab
-          text @611.27,619.5,39.91,13 t="Synced"
-        generic @249,645,428.22,1
-        generic @249,646,428.22,38
-         text @259,658.5,158.22,13 t="text.body.md"
-         text @427.22,658.5,74,13 t="14 px"
-         text @511.22,658.5,74,13 t="14 px"
-         button #in-parity-tok-text.body.md @595.22,654,72,22 lb="Toggle sync for text.body.md" tab
-          text @611.27,658.5,39.91,13 t="Synced"
-    generic @710.22,356,369.78,345
+        generic @249,529,428.22,36
+         text @259,540.5,158.22,13 t="color.accent.primary"
+         text @427.22,540.5,74,13 t="#15803D"
+         text @511.22,540.5,74,13 t="#22C55E"
+         generic @595.22,537,72,20
+          button #in-parity-tok-color.accent.primary @609.31,537,57.91,20 lb="Toggle sync for color.accent.primary" tab
+           text @618.31,540.5,39.91,13 t="Synced"
+        generic @249,565,428.22,1
+        generic @249,566,428.22,36
+         text @259,577.5,158.22,13 t="radius.control"
+         text @427.22,577.5,74,13 t="6 px"
+         text @511.22,577.5,74,13 t="6 px"
+         generic @595.22,574,72,20
+          button #in-parity-tok-radius.control @609.31,574,57.91,20 lb="Toggle sync for radius.control" tab
+           text @618.31,577.5,39.91,13 t="Synced"
+        generic @249,602,428.22,1
+        generic @249,603,428.22,36
+         text @259,614.5,158.22,13 t="spacing.panel"
+         text @427.22,614.5,74,13 t="16 px"
+         text @511.22,614.5,74,13 t="16 px"
+         generic @595.22,611,72,20
+          button #in-parity-tok-spacing.panel @609.31,611,57.91,20 lb="Toggle sync for spacing.panel" tab
+           text @618.31,614.5,39.91,13 t="Synced"
+        generic @249,639,428.22,1
+        generic @249,640,428.22,36
+         text @259,651.5,158.22,13 t="text.body.md"
+         text @427.22,651.5,74,13 t="14 px"
+         text @511.22,651.5,74,13 t="14 px"
+         generic @595.22,648,72,20
+          button #in-parity-tok-text.body.md @609.31,648,57.91,20 lb="Toggle sync for text.body.md" tab
+           text @618.31,651.5,39.91,13 t="Synced"
+    generic @710.22,356,369.78,337
      generic @710.22,356,369.78,46
       heading @710.22,356,369.78,18 t="BudgetAllocationBar"
       text @710.22,376,369.78,26 t="Multi-segment monthly spend allocation with cap utilization and category highlighting."
-     region #in-budget @710.22,410,369.78,231 lb="Monthly cloud budget"
+     region #in-budget @710.22,410,369.78,235 lb="Monthly cloud budget"
       generic @727.22,427,335.78,31
-       generic @727.22,427,239.02,31
-        text @727.22,427,239.02,16 t="Monthly cloud budget"
-        text @727.22,445,239.02,13 t="$1160 remaining of $5000 cap"
-       text @974.24,433.5,46.36,18 t="$3840"
-       generic @1028.6,434,34.4,17
-        text @1035.6,436,20.4,13 t="77%"
+       generic @727.22,427,231.57,31
+        text @727.22,427,231.57,16 t="Monthly cloud budget"
+        text @727.22,445,231.57,13 t="$1160 remaining of $5000 cap"
+       text @966.8,433.5,46.36,18 t="$3840"
+       generic @1021.16,432.5,41.84,20
+        text @1030.16,436,23.84,13 t="77%"
       generic @727.22,470,335.78,14
        generic @730.22,473,108.12,8
        generic @840.34,473,79.8,8
        generic @922.14,473,39.9,8
        generic @964.04,473,19.31,8
        generic @985.35,473,74.65,8
-      generic @727.22,496,335.78,128
-       button #in-budget:cat:0 @727.22,496,335.78,29 lb="Highlight Metal CI runners" tab
-        generic @736.22,506.5,8,8
-        text @752.22,503,189.78,15 t="Metal CI runners"
-        text @950,504,36,13 t="34%"
-        text @994,504,60,13 t="$1680"
-       button #in-budget:cat:1 @727.22,529,335.78,29 lb="Highlight Model inference" tab
-        generic @736.22,539.5,8,8
-        text @752.22,536,189.78,15 t="Model inference"
-        text @950,537,36,13 t="25%"
-        text @994,537,60,13 t="$1240"
-       button #in-budget:cat:2 @727.22,562,335.78,29 lb="Highlight Edge artifacts" tab
-        generic @736.22,572.5,8,8
-        text @752.22,569,189.78,15 t="Edge artifacts"
-        text @950,570,36,13 t="12%"
-        text @994,570,60,13 t="$620"
-       button #in-budget:cat:3 @727.22,595,335.78,29 lb="Highlight Telemetry store" tab
-        generic @736.22,605.5,8,8
-        text @752.22,602,189.78,15 t="Telemetry store"
-        text @950,603,36,13 t="6%"
-        text @994,603,60,13 t="$300"
-   generic @232,725,848,217
-    generic @232,725,848,33
-     heading @232,725,848,18 t="TransactionLedger"
-     text @232,745,848,13 t="Enterprise spend and settlement ledger with status filters, row inspection, and net totals."
-    region #in-ledger @232,766,848,176 lb="Transaction ledger"
-     generic @249,783,814,26
-      generic @249,783,676.71,26
-       tab #in-ledger-st-0 @249,783,33.75,26 lb="Filter All" tab
-        text @259,789.5,13.75,13 t="All"
-       tab #in-ledger-st-1 @286.75,783,59.51,26 lb="Filter Settled" tab
-        text @296.75,789.5,39.51,13 t="Settled"
-       tab #in-ledger-st-2 @350.25,783,63.66,26 lb="Filter Pending" tab
-        text @360.25,789.5,43.66,13 t="Pending"
-       tab #in-ledger-st-3 @417.91,783,63.03,26 lb="Filter Flagged" tab
-        text @427.91,789.5,43.03,13 t="Flagged"
-      text @935.71,789.5,47.75,13 t="2 entries"
-      text @993.46,788.5,69.54,15 t="+$4160.00"
-     generic @249,819,814,1
-     generic @249,830,814,95
-      button #in-ledger-row-tx-101 @249,830,814,47 lb="Inspect Enterprise annual renewal" tab
-       generic @259,839,564,29
-        text @259,839,564,15 t="Enterprise annual renewal"
-        text @259,855,564,13 t="Subscription"
-       text @833,847,52,13 t="Dec 05"
-       generic @895,842.5,66,22
-        text @908.66,847,38.69,13 t="Settled"
-       text @971,846,82,15 t="+$4800.00"
-      generic @249,877,814,1
-      button #in-ledger-row-tx-102 @249,878,814,47 lb="Inspect Mac Studio CI cluster" tab
-       generic @259,887,564,29
-        text @259,887,564,15 t="Mac Studio CI cluster"
-        text @259,903,564,13 t="Compute"
-       text @833,895,52,13 t="Dec 05"
-       generic @895,890.5,66,22
-        text @908.66,895,38.69,13 t="Settled"
-       text @971,894,82,15 t="-$640.00"
-   generic @232,966,848,219
-    generic @232,966,848,33
-     heading @232,966,848,18 t="McpCatalogCard"
-     text @232,986,848,13 t="Queryable AI-agent MCP component contract browser with deterministic QA verification."
-    region #in-mcp @232,1007,848,178 lb="MCP design system catalog"
-     generic @249,1024,205,101
-      button #in-mcp-tool-0 @249,1024,205,31 lb="Inspect MCP tool get_design_tokens" tab
-       image @260,1033,13,13 deco
-       text @281,1033,120.85,13 t="get_design_tokens"
-      button #in-mcp-tool-1 @249,1059,205,31 lb="Inspect MCP tool scaffold_screen" tab
-       image @260,1068,13,13 deco
-       text @281,1068,106.63,13 t="scaffold_screen"
-      button #in-mcp-tool-2 @249,1094,205,31 lb="Inspect MCP tool verify_visual_qa" tab
-       image @260,1103,13,13 deco
-       text @281,1103,113.74,13 t="verify_visual_qa"
-     generic @468,1024,595,144
-      generic @481,1037,569,28
-       text @481,1043,474.83,16 t="get_design_tokens"
-       button #in-mcp-verify @963.83,1037,86.17,28 lb="Run visual QA check" tab
-        image @975.83,1045,12,12 deco
-        text @993.83,1044.5,44.17,13 t="Verified"
-      text @481,1075,569,15 t="Returns resolved light and dark theme variables for the selected token system."
-      generic @481,1100,569,31
-       text @492,1109,398.1,13 t="mcp.call(\"weft/get_design_tokens\", { system: \"ledger\" })"
-      generic @481,1141,569,14
-       image @481,1141,14,14 deco
-       text @503,1141.5,340.46,13 t="QA passed: 100% token parity and WCAG AA contrast verified."
-   text #in-note @232,1209,848,16 t="MCP visual QA check verified"
+      generic @727.22,496,335.78,132
+       button #in-budget:cat:0 @727.22,496,335.78,30 lb="Highlight Metal CI runners" tab
+        generic @736.22,507,8,8
+        text @752.22,503,189.78,16 t="Metal CI runners"
+        text @950,504.5,36,13 t="34%"
+        text @994,504.5,60,13 t="$1680"
+       button #in-budget:cat:1 @727.22,530,335.78,30 lb="Highlight Model inference" tab
+        generic @736.22,541,8,8
+        text @752.22,537,189.78,16 t="Model inference"
+        text @950,538.5,36,13 t="25%"
+        text @994,538.5,60,13 t="$1240"
+       button #in-budget:cat:2 @727.22,564,335.78,30 lb="Highlight Edge artifacts" tab
+        generic @736.22,575,8,8
+        text @752.22,571,189.78,16 t="Edge artifacts"
+        text @950,572.5,36,13 t="12%"
+        text @994,572.5,60,13 t="$620"
+       button #in-budget:cat:3 @727.22,598,335.78,30 lb="Highlight Telemetry store" tab
+        generic @736.22,609,8,8
+        text @752.22,605,189.78,16 t="Telemetry store"
+        text @950,606.5,36,13 t="6%"
+        text @994,606.5,60,13 t="$300"
+   generic @232,717,848,221
+    generic @232,717,848,33
+     heading @232,717,848,18 t="TransactionLedger"
+     text @232,737,848,13 t="Enterprise spend and settlement ledger with status filters, row inspection, and net totals."
+    region #in-ledger @232,758,848,180 lb="Transaction ledger"
+     generic @249,775,814,28
+      tablist #in-ledger-status @249,775,279.73,28 lb="Ledger status"
+       tab #in-ledger-st-0 @253,779,41.79,20 lb="Filter All" tab
+        text @266,781,15.79,16 t="All"
+       tab #in-ledger-st-1 @296.79,779,71.62,20 lb="Filter Settled" tab
+        text @309.79,781,45.62,16 t="Settled"
+       tab #in-ledger-st-2 @370.41,779,76.53,20 lb="Filter Pending" tab
+        text @383.41,781,50.53,16 t="Pending"
+       tab #in-ledger-st-3 @448.94,779,75.78,20 lb="Filter Flagged" tab
+        text @461.94,781,49.78,16 t="Flagged"
+      generic @538.73,789,385.99,0
+      text @934.71,782.5,45.96,13 t="2 entries"
+      text @990.67,781,72.33,16 t="+$4160.00"
+     generic @249,813,814,1
+     generic @249,824,814,97
+      button #in-ledger-row-tx-101 @249,824,814,48 lb="Inspect Enterprise annual renewal" tab
+       generic @259,833,564,30
+        text @259,833,564,16 t="Enterprise annual renewal"
+        text @259,850,564,13 t="Subscription"
+       text @833,841.5,52,13 t="Dec 05"
+       generic @895,838,66,20
+        generic @899.66,838,56.69,20
+         text @908.66,841.5,38.69,13 t="Settled"
+       text @971,840,82,16 t="+$4800.00"
+      generic @249,872,814,1
+      button #in-ledger-row-tx-102 @249,873,814,48 lb="Inspect Mac Studio CI cluster" tab
+       generic @259,882,564,30
+        text @259,882,564,16 t="Mac Studio CI cluster"
+        text @259,899,564,13 t="Compute"
+       text @833,890.5,52,13 t="Dec 05"
+       generic @895,887,66,20
+        generic @899.66,887,56.69,20
+         text @908.66,890.5,38.69,13 t="Settled"
+       text @971,889,82,16 t="-$640.00"
+   generic @232,962,848,220
+    generic @232,962,848,33
+     heading @232,962,848,18 t="McpCatalogCard"
+     text @232,982,848,13 t="Queryable AI-agent MCP component contract browser with deterministic QA verification."
+    region #in-mcp @232,1003,848,179 lb="MCP design system catalog"
+     generic @249,1020,205,104
+      button #in-mcp-tool-0 @249,1020,205,32 lb="Inspect MCP tool get_design_tokens" ck tab
+       image @261,1029,14,14 deco
+       text @281,1028,118.55,16 t="get_design_tokens"
+      button #in-mcp-tool-1 @249,1056,205,32 lb="Inspect MCP tool scaffold_screen" ck=false tab
+       image @261,1065,14,14 deco
+       text @281,1064,99.74,16 t="scaffold_screen"
+      button #in-mcp-tool-2 @249,1092,205,32 lb="Inspect MCP tool verify_visual_qa" ck=false tab
+       image @261,1101,14,14 deco
+       text @281,1100,100.18,16 t="verify_visual_qa"
+     generic @468,1020,595,145
+      generic @481,1033,569,28
+       text @481,1039,477.07,16 t="get_design_tokens"
+       button #in-mcp-verify @966.07,1033,83.93,28 lb="Run visual QA check" tab
+        image @974.07,1040,14,14 deco
+        text @994.07,1039,47.93,16 t="Verified"
+      text @481,1071,569,16 t="Returns resolved light and dark theme variables for the selected token system."
+      generic @481,1097,569,31
+       text @492,1106,380.79,13 t="mcp.call(\"weft/get_design_tokens\", { system: \"ledger\" })"
+      generic @481,1138,569,14
+       image @481,1138,14,14 deco
+       text @503,1138.5,327.56,13 t="QA passed: 100% token parity and WCAG AA contrast verified."
+   text #in-note @232,1206,848,16 t="MCP visual QA check verified"
  group #toasts @1084,884,0,0 lb="Notifications"

@@ -6,9 +6,9 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Cx, El, Key, KeyEvent, Role, col, el, icon, row, text};
 
-use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::choice::Tone;
-use crate::look::{Action, held, hover, pressable, quick, slip_spring, tone_color, tone_tint};
+use crate::look::{Action, slip_spring, tone_color, tone_tint};
 
 /// A step-by-step guided onboarding coachmark card.
 pub struct TeachingBubble<S> {
@@ -125,21 +125,13 @@ impl<S: 'static> TeachingBubble<S> {
         );
         if let Some(dismiss_cb) = &self.on_dismiss {
             let dismiss_cb = Rc::clone(dismiss_cb);
-            let close = row()
-                .key(format!("{key_str}:close"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label("Dismiss tip")
-                .size(24.0, 24.0)
-                .shrink(0.0)
-                .radius(t.radii.small)
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .center()
-                .child(icon(Builtin::Close).size(12.0).color(c.text_muted).el())
-                .on_press_with(move |s, a| dismiss_cb(s, a));
-            header = header.child(pressable(t, close, false));
+            header = header.child(
+                IconButton::new(format!("{key_str}:close"), "Dismiss tip", Builtin::Close)
+                    .size(ButtonSize::XSmall)
+                    .tone(Tone::Neutral)
+                    .on_press(move |s, a| dismiss_cb(s, a))
+                    .build(cx),
+            );
         }
 
         // Step progress dots
@@ -149,7 +141,7 @@ impl<S: 'static> TeachingBubble<S> {
             dots = dots.child(
                 el().key(format!("{key_str}:dot:{i}"))
                     .size(if active { 16.0 } else { 6.0 }, 6.0)
-                    .radius(3.0)
+                    .radius(t.radii.pill)
                     .fill(if active { c.accent } else { c.line_strong })
                     .animate(slip_spring()),
             );

@@ -4,11 +4,13 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text};
 
+use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::look::{
     Handler, held, hover, pressable, quick, reveal_slip, selected_fill, slip_spring, tone_color,
-    tone_ink, tone_tint,
 };
+use crate::tag::{Tag, TagSize};
 
 /// One tab inside a [`TabGroups`] strip.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -150,58 +152,39 @@ impl<S: 'static> TabGroups<S> {
                         .filter(|t| t.group.as_deref() == Some(gid.as_str()))
                         .count();
                     let gcolor = tone_color(t, spec.tone);
-                    let gink = tone_ink(t, spec.tone);
                     let label_txt = if spec.collapsed {
                         format!("{} ({count})", spec.label)
                     } else {
                         spec.label.clone()
                     };
-                    let mut gpill = row()
+                    let mut gpill = Tag::new(label_txt)
                         .key(format!("{}:grp:{}", self.key, spec.id))
-                        .role(Role::Button)
+                        .tone(spec.tone)
+                        .size(TagSize::Large)
+                        .icon(if spec.collapsed {
+                            Builtin::ChevronRight
+                        } else {
+                            Builtin::ChevronDown
+                        });
+                    if let Some(on_tg) = &self.on_toggle_group {
+                        let f = Rc::clone(on_tg);
+                        let id = spec.id.clone();
+                        gpill = gpill.on_press(move |s, a| f(s, a, id.clone()));
+                    }
+                    let gpill = gpill
+                        .build(cx)
                         .label(format!("Toggle group {}", spec.label))
                         .expanded(!spec.collapsed)
-                        .h(28.0)
-                        .shrink(0.0)
-                        .align(Align::Center)
-                        .gap(5.0)
-                        .pad_xy(8.0, 0.0)
                         .margin_edges(weft::Edges {
                             top: 0.0,
                             right: 0.0,
                             bottom: 4.0,
                             left: 0.0,
-                        })
-                        .radius(t.radii.small)
-                        .fill(tone_tint(t, spec.tone))
-                        .hover_fill(gcolor.with_alpha(if t.scheme.is_dark() { 0.26 } else { 0.16 }))
-                        .pressed_scale(crate::look::PRESS_SCALE)
-                        .animate(quick(t))
-                        .child(el().size(6.0, 6.0).radius(3.0).fill(gcolor))
-                        .child(
-                            text(label_txt)
-                                .font_size(11.5)
-                                .weight(t.text.weight.semibold)
-                                .color(gink),
-                        )
-                        .child(
-                            icon(Builtin::ChevronRight)
-                                .size(11.0)
-                                .color(gink)
-                                .el()
-                                .key(format!("{}:grp:{}:chev", self.key, spec.id))
-                                .rotate(if spec.collapsed { 0.0 } else { 90.0 })
-                                .animate(slip_spring()),
-                        );
-                    if let Some(ref on_tg) = self.on_toggle_group {
-                        let f = Rc::clone(on_tg);
-                        let id = spec.id.clone();
-                        gpill = gpill.on_press_with(move |s, a| f(s, a, id.clone()));
-                    }
-                    let gpill_wrap = col().shrink(0.0).child(pressable(t, gpill, false)).child(
+                        });
+                    let gpill_wrap = col().shrink(0.0).child(gpill).child(
                         el().w_full()
                             .h(2.0)
-                            .radius(1.0)
+                            .radius(t.radii.pill)
                             .fill(if spec.collapsed {
                                 Color::TRANSPARENT
                             } else {
@@ -286,24 +269,20 @@ impl<S: 'static> TabGroups<S> {
                     }),
             );
 
-            if let Some(ref on_close) = self.on_close {
+            if let Some(on_close) = &self.on_close {
                 let f = Rc::clone(on_close);
                 let id = tab.id.clone();
-                head = head.child(pressable(
-                    t,
-                    el().key(format!("{}:x:{}", self.key, tab.id))
-                        .role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE)
-                        .label(format!("Close {}", tab.label))
-                        .size(16.0, 16.0)
-                        .shrink(0.0)
-                        .center()
-                        .radius(4.0)
-                        .hover_fill(hover(t))
-                        .child(icon(Builtin::Close).size(10.0).color(c.text_muted).el())
-                        .on_press_with(move |s, a| f(s, a, id.clone())),
-                    false,
-                ));
+                head = head.child(
+                    IconButton::new(
+                        format!("{}:x:{}", self.key, tab.id),
+                        format!("Close {}", tab.label),
+                        Builtin::Close,
+                    )
+                    .size(ButtonSize::XSmall)
+                    .tone(Tone::Neutral)
+                    .on_press(move |s, a| f(s, a, id.clone()))
+                    .build(cx),
+                );
             }
 
             let mut item = col()
@@ -318,7 +297,7 @@ impl<S: 'static> TabGroups<S> {
                     el().key(format!("{}:bar:{}", self.key, tab.id))
                         .w_full()
                         .h(2.0)
-                        .radius(1.0)
+                        .radius(t.radii.pill)
                         .fill(indicator)
                         .animate(slip_spring()),
                 );
@@ -336,6 +315,6 @@ impl<S: 'static> TabGroups<S> {
             .w_full()
             .gap(0.0)
             .child(strip)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
     }
 }

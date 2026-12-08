@@ -286,7 +286,7 @@ generic @0,0,1100,900
          text @694,241,8.04,16 t="$"
          text @710.04,241,144.65,16 t="cargo add weft-kit"
        button #pat-snip-1:copy @1029,235,28,28 lb="Copy command" tab
-        image @1036.5,242.5,13,13 deco
+        image @1036,242,14,14 deco
       group #pat-snip-2 @681,281,382,54 lb="Command snippet"
        generic @694,290,324,36 sc=0,0,0,0 end
         generic @694,290,324,16
@@ -296,7 +296,7 @@ generic @0,0,1100,900
          text @694,310,8.04,16 t="$"
          text @710.04,310,216.98,16 t="cargo run --bin kit-gallery"
        button #pat-snip-2:copy @1026,290,28,28 lb="Copy command" tab
-        image @1033.5,297.5,13,13 deco
+        image @1033,297,14,14 deco
    generic @232,433.68,848,422
     generic @232,433.68,416,422
      generic @249,450.68,382,46
@@ -453,62 +453,56 @@ generic @0,0,1100,900
      generic @249,888.68,382,33
       heading @249,888.68,382,18 t="Transfer (Dual-Pane List)"
       text @249,908.68,382,13 t="Searchable shuttling list for permissions, columns, and workspace roles."
-     group #pat-transfer @249,933.68,382,251 lb="Transfer list"
-      generic @249,933.68,169,251
+     group #pat-transfer @249,933.68,382,253 lb="Transfer list"
+      generic @249,933.68,169,253
        generic @250,934.68,167,34
-        text @262,945.18,125.66,13 t="Available"
-        text @387.66,945.18,17.34,13 t="0/4"
+        text @262,943.68,125.66,16 t="Available"
+        text @387.66,943.68,17.34,16 t="0/4"
        generic @250,968.68,167,1
-       generic @250,969.68,167,42
-        generic @256,975.68,155,30
-         image @265,984.68,12,12 deco
-         textbox #pat-transfer:left:search @283,984.18,119,13 lb="Filter Available" v="" ph="Filter…" tab sc=0,0,0,0 end
-       generic @250,1011.68,167,172 sc=0,0,0,0 end
-        checkbox #pat-transfer:left:vulkan @254,1015.68,159,30 lb="Vulkan" ck=false tab
-         generic @262,1023.68,14,14
-          generic @269,1030.68,0,0
-         text @284,1022.68,85.11,16 t="Vulkan"
-         text @377.11,1024.18,27.89,13 t="Linux"
-        checkbox #pat-transfer:left:md @254,1047.68,159,30 lb="Markdown" ck=false tab
-         generic @262,1055.68,14,14
-          generic @269,1062.68,0,0
-         text @284,1054.68,68.68,16 t="Markdown"
-         text @360.68,1056.18,44.32,13 t="weft-md"
-        checkbox #pat-transfer:left:media @254,1079.68,159,30 lb="Video" ck=false tab
-         generic @262,1087.68,14,14
-          generic @269,1094.68,0,0
-         text @284,1086.68,66.04,16 t="Video"
-         text @358.04,1088.18,46.96,13 t="AVFound"
-        checkbox #pat-transfer:left:ime @254,1111.68,159,30 lb="IME / CJK" ck=false tab
-         generic @262,1119.68,14,14
-          generic @269,1126.68,0,0
-         text @284,1118.68,86.19,16 t="IME / CJK"
-         text @378.19,1120.18,26.81,13 t="Input"
-      generic @426,1028.18,28,62
-       button #pat-transfer:to-right @426,1028.18,28,28 lb="Move selected to right" dis
-        image @433,1035.18,14,14 deco dis
-       button #pat-transfer:to-left @426,1062.18,28,28 lb="Move selected to left" dis
-        image @433,1069.18,14,14 deco dis
-      generic @462,933.68,169,251
+       generic @250,969.68,167,44
+        generic @256,975.68,155,32
+         image @266,984.68,14,14 deco
+         textbox #pat-transfer:left:search @286,985.18,115,13 lb="Filter Available" v="" ph="Filter…" tab sc=0,0,0,0 end
+       generic @250,1013.68,167,172 sc=0,0,0,0 end
+        checkbox #pat-transfer:left:vulkan @254,1017.68,159,28 lb="Vulkan" ck=false tab
+         generic @264,1023.68,16,16
+         text @288,1023.68,79.11,16 t="Vulkan"
+         text @375.11,1025.18,27.89,13 t="Linux"
+        checkbox #pat-transfer:left:md @254,1047.68,159,28 lb="Markdown" ck=false tab
+         generic @264,1053.68,16,16
+         text @288,1053.68,62.68,16 t="Markdown"
+         text @358.68,1055.18,44.32,13 t="weft-md"
+        checkbox #pat-transfer:left:media @254,1077.68,159,28 lb="Video" ck=false tab
+         generic @264,1083.68,16,16
+         text @288,1083.68,60.04,16 t="Video"
+         text @356.04,1085.18,46.96,13 t="AVFound"
+        checkbox #pat-transfer:left:ime @254,1107.68,159,28 lb="IME / CJK" ck=false tab
+         generic @264,1113.68,16,16
+         text @288,1113.68,80.19,16 t="IME / CJK"
+         text @376.19,1115.18,26.81,13 t="Input"
+      generic @426,1029.18,28,62
+       button #pat-transfer:to-right @426,1029.18,28,28 lb="Move selected to right" dis
+        image @433,1036.18,14,14 deco dis
+       button #pat-transfer:to-left @426,1063.18,28,28 lb="Move selected to left" dis
+        image @433,1070.18,14,14 deco dis
+      generic @462,933.68,169,253
        generic @463,934.68,167,34
-        text @475,945.18,125.89,13 t="Enabled"
-        text @600.89,945.18,17.11,13 t="0/2"
+        text @475,943.68,125.89,16 t="Enabled"
+        text @600.89,943.68,17.11,16 t="0/2"
        generic @463,968.68,167,1
-       generic @463,969.68,167,42
-        generic @469,975.68,155,30
-         image @478,984.68,12,12 deco
-         textbox #pat-transfer:right:search @496,984.18,119,13 lb="Filter Enabled" v="" ph="Filter…" tab sc=0,0,0,0 end
-       generic @463,1011.68,167,172 sc=0,0,0,0 end
-        checkbox #pat-transfer:right:metal @467,1015.68,159,30 lb="Metal GPU" ck=false tab
-         generic @475,1023.68,14,14
-          generic @482,1030.68,0,0
-         text @497,1022.68,75.39,16 t="Metal GPU"
-         text @580.39,1024.18,37.61,13 t="macOS"
-        checkbox #pat-transfer:right:a11y @467,1047.68,159,30 lb="AccessKit" ck=false tab
-         generic @475,1055.68,14,14
-          generic @482,1062.68,0,0
-         text @497,1054.68,90.92,16 t="AccessKit"
-         text @595.92,1056.18,22.08,13 t="a11y"
+       generic @463,969.68,167,44
+        generic @469,975.68,155,32
+         image @479,984.68,14,14 deco
+         textbox #pat-transfer:right:search @499,985.18,115,13 lb="Filter Enabled" v="" ph="Filter…" tab sc=0,0,0,0 end
+       generic @463,1013.68,167,172 sc=0,0,0,0 end
+        checkbox #pat-transfer:right:metal @467,1017.68,159,28 lb="Metal GPU" ck=false tab
+         generic @477,1023.68,16,16
+         text @501,1023.68,69.39,16 t="Metal GPU"
+         text @578.39,1025.18,37.61,13 t="macOS"
+        checkbox #pat-transfer:right:a11y @467,1047.68,159,28 lb="AccessKit" ck=false tab
+         generic @477,1053.68,16,16
+         text @501,1053.68,84.92,16 t="AccessKit"
+         text @593.92,1055.18,22.08,13 t="a11y"
     generic @664,871.68,416,370
      generic @681,888.68,382,46
       heading @681,888.68,382,18 t="ResultView"

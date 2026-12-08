@@ -6,7 +6,9 @@ use std::rc::Rc;
 use weft::{Act, Align, Cx, El, Key, KeyEvent, Role, el, row, text};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::choice::Tone;
 use crate::look::{Action, reveal_slip};
+use crate::status_indicator::StatusIndicator;
 
 /// Contextual unsaved-changes bar with Discard and Save actions.
 pub struct ContextualSaveBar<S> {
@@ -115,7 +117,12 @@ impl<S: 'static> ContextualSaveBar<S> {
             .border(1.0, c.warning.with_alpha(0.55))
             .radius(t.radii.medium)
             .enter(reveal_slip(8.0))
-            .child(el().size(8.0, 8.0).radius(4.0).fill(c.warning).shrink(0.0))
+            .child(
+                StatusIndicator::tone(Tone::Warning)
+                    .dot_only()
+                    .build(cx)
+                    .a11y_hidden(true),
+            )
             .child(
                 text(self.message)
                     .font_size(t.text.sm.size)

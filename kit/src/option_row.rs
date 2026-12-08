@@ -5,7 +5,9 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text};
+use weft::{
+    Act, Align, Builtin, Color, Cx, El, Key, Role, Span, col, el, icon, rich, row, span, text,
+};
 
 use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{Action, PRESS_SCALE, held, hover, hover_selected, quick, selected_fill};
@@ -27,9 +29,11 @@ pub struct OptionRow<S> {
     label: String,
     role: Role,
     glyph: Option<Builtin>,
+    lead: Option<El<S>>,
     lead_slot: bool,
     check: Option<bool>,
     description: Option<String>,
+    matched: Vec<usize>,
     tag: Option<String>,
     shortcut: Option<Vec<String>>,
     hint: Option<String>,
@@ -51,9 +55,11 @@ impl<S: 'static> OptionRow<S> {
             label: label.into(),
             role: Role::Option,
             glyph: None,
+            lead: None,
             lead_slot: false,
             check: None,
             description: None,
+            matched: Vec::new(),
             tag: None,
             shortcut: None,
             hint: None,
@@ -80,6 +86,14 @@ impl<S: 'static> OptionRow<S> {
         self
     }
 
+    /// A picture of the caller's own (an initials tile, a tinted swatch) before the words, in the
+    /// place of [`OptionRow::icon`]. It sits in the same column, centred, at least as wide as an
+    /// icon, so its words line up with the other rows.
+    pub fn lead(mut self, lead: El<S>) -> Self {
+        self.lead = Some(lead);
+        self
+    }
+
     /// Keeps the column before the words even when this row has no picture or check, so its
     /// words line up with the rows that have one.
     pub fn lead_slot(mut self, on: bool) -> Self {
@@ -98,6 +112,13 @@ impl<S: 'static> OptionRow<S> {
     /// Quiet words under the label.
     pub fn description(mut self, words: impl Into<String>) -> Self {
         self.description = Some(words.into());
+        self
+    }
+
+    /// The letters of the label a search matched, as char indices: they are drawn bold in the
+    /// accent, so a filtered list shows why each row is in it.
+    pub fn matched(mut self, at: Vec<usize>) -> Self {
+        self.matched = at;
         self
     }
 
@@ -236,29 +257,43 @@ impl<S: 'static> OptionRow<S> {
                 .pressed_scale(PRESS_SCALE)
                 .cursor(weft::Cursor::Pointer);
         }
-        if self.check == Some(true) || self.glyph.is_some() || self.lead_slot {
-            let lead = if self.check == Some(true) {
-                icon(Builtin::Check).size(LEAD_SLOT - 2.0).color(ink).el()
+        if self.check == Some(true) || self.glyph.is_some() || self.lead.is_some() || self.lead_slot
+        {
+            let slot = el().min_w(LEAD_SLOT).min_h(LEAD_SLOT).shrink(0.0).center();
+            r = r.child(if self.check == Some(true) {
+                slot.child(icon(Builtin::Check).size(LEAD_SLOT - 2.0).color(ink).el())
+            } else if let Some(lead) = self.lead {
+                slot.child(lead)
             } else if let Some(g) = self.glyph {
-                icon(g)
-                    .size(LEAD_SLOT - 2.0)
-                    .color(if self.danger || self.disabled {
-                        ink
-                    } else if lit {
-                        c.text_strong
-                    } else {
-                        c.text_muted
-                    })
-                    .el()
+                slot.child(
+                    icon(g)
+                        .size(LEAD_SLOT - 2.0)
+                        .color(if self.danger || self.disabled {
+                            ink
+                        } else if lit {
+                            c.text_strong
+                        } else {
+                            c.text_muted
+                        })
+                        .el(),
+                )
             } else {
-                el()
-            };
-            r = r.child(lead.w(LEAD_SLOT).h(LEAD_SLOT).shrink(0.0).center());
+                slot
+            });
         }
-        let words = text(self.label)
-            .font_size(t.text.menu)
-            .color(ink)
-            .wrap(false);
+        let words = if self.matched.is_empty() {
+            text(self.label)
+        } else {
+            let strong = if self.danger || self.disabled {
+                ink
+            } else {
+                c.accent
+            };
+            rich::<S>(label_spans(&self.label, &self.matched, strong)).label(self.label)
+        }
+        .font_size(t.text.menu)
+        .color(ink)
+        .wrap(false);
         r = match self.description {
             Some(d) => r.child(
                 col()
@@ -300,5 +335,70 @@ impl<S: 'static> OptionRow<S> {
             }
         }
         r
+    }
+}
+
+/// The label as runs of text: the letters at the char indices `at` are bold in `strong`.
+fn label_spans(label: &str, at: &[usize], strong: Color) -> Vec<Span> {
+    let styled = |words: String, matched: bool| {
+        if matched {
+            span(words).weight(700).color(strong)
+        } else {
+            span(words)
+        }
+    };
+    let mut spans = Vec::new();
+    let (mut run, mut on) = (String::new(), false);
+    for (i, ch) in label.chars().enumerate() {
+        let hit = at.contains(&i);
+        if hit != on && !run.is_empty() {
+            spans.push(styled(std::mem::take(&mut run), on));
+        }
+        on = hit;
+        run.push(ch);
+    }
+    if !run.is_empty() {
+        spans.push(styled(run, on));
+    }
+    spans
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn matched_letters_are_bold_runs_in_the_strong_colour() {
+        let strong = Color::rgba8(10, 20, 30, 255);
+        assert_eq!(
+            label_spans("Grace", &[0, 2, 3], strong),
+            vec![
+                span("G").weight(700).color(strong),
+                span("r"),
+                span("ac").weight(700).color(strong),
+                span("e"),
+            ]
+        );
+        assert_eq!(label_spans("Ada", &[], strong), vec![span("Ada")]);
+    }
+
+    #[test]
+    fn a_custom_lead_takes_the_icon_slot() {
+        use weft::Runtime;
+        let view = |_: &(), cx: &Cx| {
+            col().w(240.0).child(
+                OptionRow::new("row", "Acme")
+                    .icon(Builtin::Search)
+                    .lead(el().key("tile").size(20.0, 20.0))
+                    .build(cx),
+            )
+        };
+        let mut rt = Runtime::new((), view, (240.0, 80.0), 1.0, false);
+        rt.frame();
+        let t = weft::Theme::light();
+        let row = rt.rect_of("row").expect("row laid out");
+        let tile = rt.rect_of("tile").expect("lead laid out");
+        assert_eq!(tile.x, row.x + t.spacing.s2 + 2.0);
+        assert!(((tile.y + tile.h / 2.0) - (row.y + row.h / 2.0)).abs() < 0.5);
     }
 }

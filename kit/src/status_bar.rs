@@ -2,10 +2,13 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, el, icon, row, text};
+use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, el, icon, row};
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::look::{Action, PRESS_SCALE, held, hover, pressable, quick, scaled, tone_color};
+use crate::look::{Action, PRESS_SCALE, held, hover, pressable, quick};
+use crate::status_indicator::{StatusIndicator, StatusSize};
+use crate::typography::{Text, TextInk, TypeSize};
 
 /// One item displayed on the leading or trailing side of a [`StatusBar`].
 pub struct StatusBarItem<S> {
@@ -77,23 +80,24 @@ impl<S: 'static> StatusBarItem<S> {
         }
         if let Some(tone) = self.dot {
             item = item.child(
-                el().size(6.0, 6.0)
-                    .shrink(0.0)
-                    .radius(3.0)
-                    .fill(tone_color(t, tone)),
+                StatusIndicator::tone(tone)
+                    .dot_only()
+                    .size(StatusSize::Small)
+                    .build(cx)
+                    .a11y_hidden(true),
             );
         }
         if let Some(g) = self.icon {
             item = item.child(icon(g).size(12.0).color(c.text_muted).el().shrink(0.0));
         }
 
-        let mut lbl = text(self.label.clone())
-            .font_size(scaled(t, 11.5))
-            .color(c.text_muted);
-        if self.mono {
-            lbl = lbl.family(Family::Mono);
-        }
-        item = item.child(lbl);
+        item = item.child(
+            Text::new(self.label.clone())
+                .size(TypeSize::Xs)
+                .ink(TextInk::Muted)
+                .mono(self.mono)
+                .build(cx),
+        );
 
         if let Some(f) = self.on_press {
             item = pressable(
@@ -159,7 +163,6 @@ impl<S: 'static> StatusBar<S> {
     /// Builds the status bar element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
 
         let mut left = row().align(Align::Center).gap(2.0);
         for item in self.leading {
@@ -171,19 +174,20 @@ impl<S: 'static> StatusBar<S> {
             right = right.child(item.build(cx));
         }
 
-        let mut bar = row()
-            .w_full()
-            .min_h(28.0)
-            .shrink(0.0)
-            .align(Align::Center)
-            .pad_xy(2.0, 0.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .role(Role::ContentInfo)
-            .child(left)
-            .child(el().grow(1.0))
-            .child(right);
+        let mut bar = card_frame(
+            t,
+            CardStyle::Sunken,
+            row()
+                .w_full()
+                .min_h(28.0)
+                .shrink(0.0)
+                .align(Align::Center)
+                .pad_xy(2.0, 0.0)
+                .role(Role::ContentInfo)
+                .child(left)
+                .child(el().grow(1.0))
+                .child(right),
+        );
         if let Some(k) = self.key {
             bar = bar.key(k);
         }

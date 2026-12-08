@@ -275,14 +275,17 @@ generic @0,0,1100,1000
   generic @287.41,542,300,104 sc=0,0,0,2
    list #composer:field:suggest @292.41,547,290,96 ls=3,0,2
     option #composer:field:suggest:0 @292.41,547,290,32 lb="Abel Tasman, Design" i=0
-     image @304.41,555,16,16 deco
-     text @328.41,555.5,194.87,15 lb="Abel Tasman" t="Abel Tasman"
-     text @531.27,555.5,39.13,15 t="Design"
+     generic @302.41,555,16,16
+      image @303.41,556,14,14 deco
+     text @326.41,555,201.74,16 lb="Abel Tasman" t="Abel Tasman"
+     text @536.15,556.5,36.26,13 t="Design"
     option #composer:field:suggest:1 @292.41,579,290,32 lb="Cabal Ops, Bot" i=1
-     image @304.41,587,16,16 deco
-     text @328.41,587.5,214.66,15 lb="Cabal Ops" t="Cabal Ops"
-     text @551.07,587.5,19.34,15 t="Bot"
+     generic @302.41,587,16,16
+      image @303.41,588,14,14 deco
+     text @326.41,587,220.08,16 lb="Cabal Ops" t="Cabal Ops"
+     text @554.49,588.5,17.92,13 t="Bot"
     option #composer:field:suggest:2 @292.41,611,290,32 lb="Anna Brown, Design" i=2
-     image @304.41,619,16,16 deco
-     text @328.41,619.5,194.87,15 lb="Anna Brown" t="Anna Brown"
-     text @531.27,619.5,39.13,15 t="Design"
+     generic @302.41,619,16,16
+      image @303.41,620,14,14 deco
+     text @326.41,619,201.74,16 lb="Anna Brown" t="Anna Brown"
+     text @536.15,620.5,36.26,13 t="Design"
