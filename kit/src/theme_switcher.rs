@@ -32,29 +32,24 @@ pub struct ThemeSwitcher<S> {
 }
 
 impl<S: 'static> ThemeSwitcher<S> {
-    /// A switcher named `label` for tools, showing `choice` as the one taken.
-    pub fn new(key: impl Into<Key>, label: impl Into<String>, choice: SchemeChoice) -> Self {
+    /// A switcher named `label` for tools, showing `choice` as the one taken. `words` are the
+    /// app's words for the three choices, light, dark and the system's ("Light", "Dark",
+    /// "System"): they name the icons for tools, and show with [`ThemeSwitcher::show_labels`].
+    pub fn new(
+        key: impl Into<Key>,
+        label: impl Into<String>,
+        words: [impl Into<String>; 3],
+        choice: SchemeChoice,
+    ) -> Self {
         ThemeSwitcher {
             key: key.into(),
             label: label.into(),
             choice,
-            words: ["Light".into(), "Dark".into(), "System".into()],
+            words: words.map(Into::into),
             show_labels: false,
             size: ButtonSize::Small,
             on_change: None,
         }
-    }
-
-    /// The words of the three choices (English unless told otherwise); they name the icons for
-    /// tools, and show with [`ThemeSwitcher::show_labels`].
-    pub fn labels(
-        mut self,
-        light: impl Into<String>,
-        dark: impl Into<String>,
-        system: impl Into<String>,
-    ) -> Self {
-        self.words = [light.into(), dark.into(), system.into()];
-        self
     }
 
     /// Shows the words beside the icons (icons alone unless told otherwise).
