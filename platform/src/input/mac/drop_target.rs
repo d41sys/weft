@@ -181,12 +181,16 @@ extern "C" fn updated(view: *mut AnyObject, _: Sel, sender: *const AnyObject) ->
     let Some(payload) = incoming.as_ref() else {
         return 0;
     };
-    let action = with_scene(view, |scene| {
+    // AppKit repeats this while the pointer rests: a frame is wanted only when the scene changed.
+    let Some((action, dirty)) = with_scene(view, |scene| {
         scene.payload_over(payload, at(view, sender));
-        scene.drop_action()
-    })
-    .flatten();
-    changed(view);
+        (scene.drop_action(), scene.is_dirty())
+    }) else {
+        return 0;
+    };
+    if dirty {
+        changed(view);
+    }
     operation(sender, action)
 }
 
