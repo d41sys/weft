@@ -51,6 +51,8 @@ pub(crate) struct App {
     dock_new: bool,
     pub options: WindowOptions,
     pub keep_running: bool,
+    /// The window's title as the app last set it (`Act::set_title`), if it has.
+    pub title: Option<String>,
     pub focus_lost: Option<Handler>,
     /// What was asked of the application, in a runtime with no host to do it.
     pub asked: Vec<AppRequest>,
@@ -72,6 +74,7 @@ impl Default for App {
             dock_new: false,
             options: WindowOptions::default(),
             keep_running: false,
+            title: None,
             focus_lost: None,
             asked: Vec::new(),
         }

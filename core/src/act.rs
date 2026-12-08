@@ -64,6 +64,8 @@ pub(crate) enum Request {
     ShowMain,
     BringForward(WindowId),
     Badge(Option<String>),
+    Title(String),
+    RepresentedFile(Option<PathBuf>, bool),
     Announce(String, Live),
     Notify(Box<Notification>),
     Video(Box<crate::media::VideoCall>),
@@ -572,6 +574,21 @@ impl Act {
         let label = label.into();
         self.requests
             .push(Request::Badge((!label.is_empty()).then_some(label)));
+    }
+
+    /// Names the window this handler belongs to: the words in its title bar, and what the
+    /// system's window list and switcher show. On the web it is the page's title; a system that
+    /// shows no window title (a phone) keeps it and shows nothing.
+    pub fn set_title(&mut self, title: impl Into<String>) {
+        self.requests.push(Request::Title(title.into()));
+    }
+
+    /// Shows `path` as the file of the window this handler belongs to, and whether it has
+    /// changes that are not saved: `Runtime::set_represented_file`, from a handler. macOS draws
+    /// the file's icon and the edited dot in the title bar; other systems keep it and show
+    /// nothing.
+    pub fn set_represented_file(&mut self, path: Option<PathBuf>, edited: bool) {
+        self.requests.push(Request::RepresentedFile(path, edited));
     }
 
     /// Tells an assistive tool `text`, as a live region would when it changed, and shows
