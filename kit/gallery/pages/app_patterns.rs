@@ -1,10 +1,11 @@
 //! App patterns & social page: NotificationCenter, CommentThread, ReactionBar, PricingTable,
-//! NavigationRail, SpeedDial, AnchorToc, and Countdown.
+//! NavigationRail, SpeedDial, AnchorToc, and CountdownFx.
 
 use weft::{Align, Builtin, Cx, El, col, row};
 use weft_kit::{
-    AnchorToc, CommentEntry, CommentThread, Countdown, NavigationRail, NotificationCenter,
-    PricingTable, PricingTier, RailItem, SpeedDial, SpeedDialAction, TocHeading, Tone,
+    AnchorToc, CommentEntry, CommentThread, CountdownFx, CountdownLabels, NavigationRail,
+    NotificationCenter, PricingTable, PricingTier, RailItem, SpeedDial, SpeedDialAction,
+    TocHeading, Tone,
 };
 
 use super::readout;
@@ -168,7 +169,17 @@ pub fn app_patterns(s: &Kit, cx: &Cx) -> El<Kit> {
                         })
                         .build(cx),
                     )
-                    .child(Countdown::new("app-cd", "v0.2 launch", 185_429).build(cx)),
+                    .child(
+                        CountdownFx::new("app-cd", "v0.2 launch", 185_429.0)
+                            .font_size(t.text.lg.size)
+                            .labels(CountdownLabels {
+                                days: "Days".into(),
+                                hours: "Hrs".into(),
+                                minutes: "Min".into(),
+                                seconds: "Sec".into(),
+                            })
+                            .build(cx),
+                    ),
             )
             .child(
                 SpeedDial::new(

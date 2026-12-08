@@ -23,14 +23,14 @@ use weft_kit::{
     Check, ColorInputModel, ComboModel, CommandModel, CommentEntry, ComposerModel,
     ContextAttachment, ContextMenuModel, CoworkerTask, CubicBezier, Currency, DatePickerModel,
     DateRange, DateRangeModel, DateTimeValue, DateValue, DirectoryItem, DownloadState, Edge,
-    EmojiCategory, FindBarModel, GradientStop, HandoffStatus, HealthCheck, HealthState, HoverModel,
-    Hsv, InlineEditModel, InputOtpModel, IslandState, KanbanCard, KanbanColumn, KnobModel,
-    LedgerEntry, LedgerStatus, LineSelection, LogLevel, MediaKind, MediaViewMode, MenubarModel,
-    MultiSelectModel, NotifFilter, NotificationItem, NumberFieldModel, NumberModel, PeerCursorData,
-    PlanLine, PlanMark, PopoverFormState, QueryCombinator, QueryRule, RangeSliderModel,
-    ReactionItem, RichFormat, SectionKind, SettingsTab, ShaderPreset, ShortcutChord,
-    ShortcutRecorderModel, SidebarModel, SignatureModel, SliderModel, SplitModel, StackAlert,
-    StackFrame, Swatch, SwatchPicker, TabsModel, TeamRole, TerminalLine, TerminalModel,
+    EmojiCategory, FindBarModel, FxClock, GradientStop, HandoffStatus, HealthCheck, HealthState,
+    HoverModel, Hsv, InlineEditModel, InputOtpModel, IslandState, KanbanCard, KanbanColumn,
+    KnobModel, LedgerEntry, LedgerStatus, LineSelection, LogLevel, MediaKind, MediaViewMode,
+    MenubarModel, MultiSelectModel, NotifFilter, NotificationItem, NumberFieldModel, NumberModel,
+    PeerCursorData, PlanLine, PlanMark, PopoverFormState, QueryCombinator, QueryRule,
+    RangeSliderModel, ReactionItem, RichFormat, SectionKind, SettingsTab, ShaderPreset,
+    ShortcutChord, ShortcutRecorderModel, SidebarModel, SignatureModel, SliderModel, SplitModel,
+    StackAlert, StackFrame, Swatch, SwatchPicker, TabsModel, TeamRole, TerminalLine, TerminalModel,
     TestCaseEntry, TestCaseStatus, TimeValue, Toast, Toasts, TokenGroup, TokenVariable, Tone,
     ToolStatus, TooltipModel, TransferModel, UploadFile, ViewportPreset, VoiceState, ZoomPanModel,
 };
@@ -326,7 +326,7 @@ impl Page {
                 "Visual QueryBuilder, CronBuilder, multi-step Wizard, CurrencyInput, WYSIWYG RichTextToolbar, 5-band Equalizer, and tactile PinPad."
             }
             Page::AppPatterns => {
-                "NotificationCenter inbox, CommentThread with ReactionBar, SaaS PricingTable, NavigationRail, AnchorToc, Countdown, and expandable SpeedDial."
+                "NotificationCenter inbox, CommentThread with ReactionBar, SaaS PricingTable, NavigationRail, AnchorToc, CountdownFx, and expandable SpeedDial."
             }
             Page::DesktopPro => {
                 "Desktop workspace patterns: WorkspaceSwitcher, ModelSelector, ApiKeyManager, UsageMeter, ActivityBar, FloatingToolbar, ChangelogFeed, and BentoGrid."
@@ -789,7 +789,8 @@ pub(crate) struct Kit {
     pub mk_stack_idx: usize,
     pub mk_orbit_idx: usize,
     pub mk_drilldown_view: String,
-    pub mk_text_progress: f32,
+    pub mk_type_clock: FxClock,
+    pub mk_letter_clock: FxClock,
     pub mk_text_trigger: u64,
     pub mk_scroll_ratio: f32,
     pub mk_note: String,
@@ -1537,7 +1538,8 @@ impl Kit {
             mk_stack_idx: 0,
             mk_orbit_idx: 0,
             mk_drilldown_view: "root".into(),
-            mk_text_progress: 0.72,
+            mk_type_clock: FxClock::new(),
+            mk_letter_clock: FxClock::new(),
             mk_text_trigger: 0,
             mk_scroll_ratio: 0.62,
             mk_note: String::new(),

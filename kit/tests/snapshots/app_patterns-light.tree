@@ -156,7 +156,7 @@ generic @0,0,1100,900
  generic #page-app_patterns @224,12,864,876
   generic @232,20,848,66
    heading @232,20,848,30 t="App patterns"
-   text @232,54,848,32 t="NotificationCenter inbox, CommentThread with ReactionBar, SaaS PricingTable, NavigationRail, AnchorToc, Countdown, and expandable SpeedDial."
+   text @232,54,848,32 t="NotificationCenter inbox, CommentThread with ReactionBar, SaaS PricingTable, NavigationRail, AnchorToc, CountdownFx, and expandable SpeedDial."
   generic @232,102,848,778 sc=0,0,0,260
    generic @232,102,848,327
     generic @232,102,416,271
@@ -332,44 +332,227 @@ generic @0,0,1100,900
        generic @261,1004,44,28
         image @275,1010,16,16 deco
        text @269.01,1035,27.97,13 t="Prefs"
-     generic @333,855,674,204
-      navigation #app-toc @333,855,674,138 lb="On this page"
-       link #app-toc:h:intro @333,855,674,26 lb="Overview" tab
-        generic @333,859,2,18
-        generic @343,868,0,0
-        text @351,861.5,48.76,13 t="Overview"
-       link #app-toc:h:tokens @333,883,674,26 lb="Design tokens" tab
-        generic @333,887,2,18
-        generic @343,896,0,0
-        text @351,889.5,77.44,13 t="Design tokens"
-       link #app-toc:h:surfaces @333,911,674,26 lb="Surface hierarchy" tab
-        generic @333,915,2,18
-        generic @343,924,12,0
-        text @363,917.5,92.6,13 t="Surface hierarchy"
-       link #app-toc:h:motion @333,939,674,26 lb="Spring physics" tab
-        generic @333,943,2,18
-        generic @343,952,12,0
-        text @363,945.5,76.92,13 t="Spring physics"
-       link #app-toc:h:a11y @333,967,674,26 lb="Accessibility" tab
-        generic @333,971,2,18
-        generic @343,980,0,0
-        text @351,973.5,65.59,13 t="Accessibility"
-      status #app-cd @333,1005,674,54 lb="v0.2 launch"
-       generic @333,1005,48,54
-        text @345.87,1014,22.25,21 t="02"
-        text @343.85,1037,26.3,13 t="Days"
-       text @387,1023,9.27,18 t=":"
-       generic @402.27,1005,48,54
-        text @415.15,1014,22.25,21 t="03"
-        text @416.9,1037,18.74,13 t="Hrs"
-       text @456.27,1023,9.27,18 t=":"
-       generic @471.54,1005,48,54
-        text @484.42,1014,22.25,21 t="30"
-        text @485.84,1037,19.41,13 t="Min"
-       text @525.54,1023,9.27,18 t=":"
-       generic @540.82,1005,48,54
-        text @553.69,1014,22.25,21 t="29"
-        text @554.8,1037,20.03,13 t="Sec"
+     generic @333,861,674,198
+      navigation #app-toc @333,861,674,138 lb="On this page"
+       link #app-toc:h:intro @333,861,674,26 lb="Overview" tab
+        generic @333,865,2,18
+        generic @343,874,0,0
+        text @351,867.5,48.76,13 t="Overview"
+       link #app-toc:h:tokens @333,889,674,26 lb="Design tokens" tab
+        generic @333,893,2,18
+        generic @343,902,0,0
+        text @351,895.5,77.44,13 t="Design tokens"
+       link #app-toc:h:surfaces @333,917,674,26 lb="Surface hierarchy" tab
+        generic @333,921,2,18
+        generic @343,930,12,0
+        text @363,923.5,92.6,13 t="Surface hierarchy"
+       link #app-toc:h:motion @333,945,674,26 lb="Spring physics" tab
+        generic @333,949,2,18
+        generic @343,958,12,0
+        text @363,951.5,76.92,13 t="Spring physics"
+       link #app-toc:h:a11y @333,973,674,26 lb="Accessibility" tab
+        generic @333,977,2,18
+        generic @343,986,0,0
+        text @351,979.5,65.59,13 t="Accessibility"
+      group #app-cd @333,1011,674,48 lb="v0.2 launch"
+       generic @333,1011,42,48
+        generic @333,1011,42,33
+         text #app-cd:d @342,1016,24,23 lb="02"
+          generic @342,1016,12,23
+           generic #app-cd:d:d0 @342,1016,12,230
+            generic @342,1016,12,23
+             text @342.25,1017,11.5,21 t="0"
+            generic @342,1039,12,23
+             text @343.78,1040,8.43,21 t="1"
+            generic @342,1062,12,23
+             text @342.58,1063,10.84,21 t="2"
+            generic @342,1085,12,23
+             text @342.35,1086,11.29,21 t="3"
+            generic @342,1108,12,23
+             text @342.2,1109,11.61,21 t="4"
+            generic @342,1131,12,23
+             text @342.41,1132,11.17,21 t="5"
+            generic @342,1154,12,23
+             text @342.23,1155,11.53,21 t="6"
+            generic @342,1177,12,23
+             text @342.91,1178,10.19,21 t="7"
+            generic @342,1200,12,23
+             text @342.17,1201,11.65,21 t="8"
+            generic @342,1223,12,23
+             text @342.23,1224,11.53,21 t="9"
+          generic @354,1016,12,23
+           generic #app-cd:d:d1 @354,970,12,230
+            generic @354,970,12,23
+             text @354.25,971,11.5,21 t="0"
+            generic @354,993,12,23
+             text @355.78,994,8.43,21 t="1"
+            generic @354,1016,12,23
+             text @354.58,1017,10.84,21 t="2"
+            generic @354,1039,12,23
+             text @354.35,1040,11.29,21 t="3"
+            generic @354,1062,12,23
+             text @354.2,1063,11.61,21 t="4"
+            generic @354,1085,12,23
+             text @354.41,1086,11.17,21 t="5"
+            generic @354,1108,12,23
+             text @354.23,1109,11.53,21 t="6"
+            generic @354,1131,12,23
+             text @354.91,1132,10.19,21 t="7"
+            generic @354,1154,12,23
+             text @354.17,1155,11.65,21 t="8"
+            generic @354,1177,12,23
+             text @354.23,1178,11.53,21 t="9"
+        text @341.16,1046,25.67,13 t="Days"
+       generic @383,1011,5.4,23
+        text @383,1012,5.4,21 t=":"
+       generic @396.4,1011,42,48
+        generic @396.4,1011,42,33
+         text #app-cd:h @405.4,1016,24,23 lb="03"
+          generic @405.4,1016,12,23
+           generic #app-cd:h:d0 @405.4,1016,12,230
+            generic @405.4,1016,12,23
+             text @405.65,1017,11.5,21 t="0"
+            generic @405.4,1039,12,23
+             text @407.19,1040,8.43,21 t="1"
+            generic @405.4,1062,12,23
+             text @405.98,1063,10.84,21 t="2"
+            generic @405.4,1085,12,23
+             text @405.76,1086,11.29,21 t="3"
+            generic @405.4,1108,12,23
+             text @405.6,1109,11.61,21 t="4"
+            generic @405.4,1131,12,23
+             text @405.82,1132,11.17,21 t="5"
+            generic @405.4,1154,12,23
+             text @405.64,1155,11.53,21 t="6"
+            generic @405.4,1177,12,23
+             text @406.31,1178,10.19,21 t="7"
+            generic @405.4,1200,12,23
+             text @405.58,1201,11.65,21 t="8"
+            generic @405.4,1223,12,23
+             text @405.64,1224,11.53,21 t="9"
+          generic @417.4,1016,12,23
+           generic #app-cd:h:d1 @417.4,947,12,230
+            generic @417.4,947,12,23
+             text @417.65,948,11.5,21 t="0"
+            generic @417.4,970,12,23
+             text @419.19,971,8.43,21 t="1"
+            generic @417.4,993,12,23
+             text @417.98,994,10.84,21 t="2"
+            generic @417.4,1016,12,23
+             text @417.76,1017,11.29,21 t="3"
+            generic @417.4,1039,12,23
+             text @417.6,1040,11.61,21 t="4"
+            generic @417.4,1062,12,23
+             text @417.82,1063,11.17,21 t="5"
+            generic @417.4,1085,12,23
+             text @417.64,1086,11.53,21 t="6"
+            generic @417.4,1108,12,23
+             text @418.31,1109,10.19,21 t="7"
+            generic @417.4,1131,12,23
+             text @417.58,1132,11.65,21 t="8"
+            generic @417.4,1154,12,23
+             text @417.64,1155,11.53,21 t="9"
+        text @408.3,1046,18.2,13 t="Hrs"
+       generic @446.4,1011,5.4,23
+        text @446.4,1012,5.4,21 t=":"
+       generic @459.81,1011,42,48
+        generic @459.81,1011,42,33
+         text #app-cd:m @468.81,1016,24,23 lb="30"
+          generic @468.81,1016,12,23
+           generic #app-cd:m:d0 @468.81,947,12,230
+            generic @468.81,947,12,23
+             text @469.06,948,11.5,21 t="0"
+            generic @468.81,970,12,23
+             text @470.59,971,8.43,21 t="1"
+            generic @468.81,993,12,23
+             text @469.38,994,10.84,21 t="2"
+            generic @468.81,1016,12,23
+             text @469.16,1017,11.29,21 t="3"
+            generic @468.81,1039,12,23
+             text @469,1040,11.61,21 t="4"
+            generic @468.81,1062,12,23
+             text @469.22,1063,11.17,21 t="5"
+            generic @468.81,1085,12,23
+             text @469.04,1086,11.53,21 t="6"
+            generic @468.81,1108,12,23
+             text @469.71,1109,10.19,21 t="7"
+            generic @468.81,1131,12,23
+             text @468.98,1132,11.65,21 t="8"
+            generic @468.81,1154,12,23
+             text @469.04,1155,11.53,21 t="9"
+          generic @480.81,1016,12,23
+           generic #app-cd:m:d1 @480.81,1016,12,230
+            generic @480.81,1016,12,23
+             text @481.06,1017,11.5,21 t="0"
+            generic @480.81,1039,12,23
+             text @482.59,1040,8.43,21 t="1"
+            generic @480.81,1062,12,23
+             text @481.38,1063,10.84,21 t="2"
+            generic @480.81,1085,12,23
+             text @481.16,1086,11.29,21 t="3"
+            generic @480.81,1108,12,23
+             text @481,1109,11.61,21 t="4"
+            generic @480.81,1131,12,23
+             text @481.22,1132,11.17,21 t="5"
+            generic @480.81,1154,12,23
+             text @481.04,1155,11.53,21 t="6"
+            generic @480.81,1177,12,23
+             text @481.71,1178,10.19,21 t="7"
+            generic @480.81,1200,12,23
+             text @480.98,1201,11.65,21 t="8"
+            generic @480.81,1223,12,23
+             text @481.04,1224,11.53,21 t="9"
+        text @471.33,1046,18.94,13 t="Min"
+       generic @509.81,1011,5.4,23
+        text @509.81,1012,5.4,21 t=":"
+       generic @523.21,1011,42,48
+        generic @523.21,1011,42,33
+         text #app-cd:s @532.21,1016,24,23 lb="29"
+          generic @532.21,1016,12,23
+           generic #app-cd:s:d0 @532.21,970,12,230
+            generic @532.21,970,12,23
+             text @532.46,971,11.5,21 t="0"
+            generic @532.21,993,12,23
+             text @533.99,994,8.43,21 t="1"
+            generic @532.21,1016,12,23
+             text @532.79,1017,10.84,21 t="2"
+            generic @532.21,1039,12,23
+             text @532.56,1040,11.29,21 t="3"
+            generic @532.21,1062,12,23
+             text @532.41,1063,11.61,21 t="4"
+            generic @532.21,1085,12,23
+             text @532.62,1086,11.17,21 t="5"
+            generic @532.21,1108,12,23
+             text @532.44,1109,11.53,21 t="6"
+            generic @532.21,1131,12,23
+             text @533.12,1132,10.19,21 t="7"
+            generic @532.21,1154,12,23
+             text @532.38,1155,11.65,21 t="8"
+            generic @532.21,1177,12,23
+             text @532.44,1178,11.53,21 t="9"
+          generic @544.21,1016,12,23
+           generic #app-cd:s:d1 @544.21,809,12,230
+            generic @544.21,809,12,23
+             text @544.46,810,11.5,21 t="0"
+            generic @544.21,832,12,23
+             text @545.99,833,8.43,21 t="1"
+            generic @544.21,855,12,23
+             text @544.79,856,10.84,21 t="2"
+            generic @544.21,878,12,23
+             text @544.56,879,11.29,21 t="3"
+            generic @544.21,901,12,23
+             text @544.41,902,11.61,21 t="4"
+            generic @544.21,924,12,23
+             text @544.62,925,11.17,21 t="5"
+            generic @544.21,947,12,23
+             text @544.44,948,11.53,21 t="6"
+            generic @544.21,970,12,23
+             text @545.12,971,10.19,21 t="7"
+            generic @544.21,993,12,23
+             text @544.38,994,11.65,21 t="8"
+            generic @544.21,1016,12,23
+             text @544.44,1017,11.53,21 t="9"
+        text @534.39,1046,19.64,13 t="Sec"
      generic #app-fab @1023,1019,40,40
       button #app-fab:fab @1023,1019,40,40 lb="Quick actions" tab
        image #app-fab:plus @1034,1030,18,18 deco
