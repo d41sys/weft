@@ -1,0 +1,90 @@
+# Form controls, special inputs: PasswordStrength, ShortcutRecorder, SignaturePad,
+# FileDropzone, AlignmentMatrix, Transfer and SortableList.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/forms_data-forms-special.weft
+
+size 1100 900
+a11y on
+
+press nav:group:form-controls
+settle
+
+# PasswordStrength: the meter follows the password.
+press nav:/form-controls/password-strength
+settle
+expect page-password-strength w > 600
+expect password-strength-readout text = "Strength: Weak"
+focus password-strength-field:input
+type 9!X
+settle
+expect password-strength-readout text = "Strength: Strong"
+snapshot forms_data-password-strength-light
+
+# ShortcutRecorder: a press arms it, a chord is recorded.
+press nav:/form-controls/shortcut-recorder
+settle
+expect page-shortcut-recorder w > 600
+focus shortcut-recorder-palette
+press shortcut-recorder-palette
+settle
+key k cmd
+settle
+expect shortcut-recorder-readout text = "⌘ + K"
+snapshot forms_data-shortcut-recorder-light
+
+# SignaturePad: a drag draws a stroke; Undo takes it back.
+press nav:/form-controls/signature-pad
+settle
+expect page-signature-pad w > 600
+drag 340 300 520 330
+settle
+expect signature-pad-readout text = "Signed"
+snapshot forms_data-signature-pad-light
+press signature-pad-sign:undo
+settle
+expect signature-pad-readout text = "Not signed"
+
+# FileDropzone: a drop queues the file; a remove button takes one out; Browse opens a panel.
+press nav:/form-controls/file-dropzone
+settle
+expect page-file-dropzone w > 600
+drop 500 320 /tmp/report.pdf
+settle
+expect file-dropzone-readout text = "3 files"
+press file-dropzone-upload:rm:0
+settle
+expect file-dropzone-readout text = "2 files"
+snapshot forms_data-file-dropzone-light
+dark on
+settle
+snapshot forms_data-file-dropzone-dark
+dark off
+settle
+
+press nav:/form-controls/alignment-matrix
+settle
+expect page-alignment-matrix w > 600
+press alignment-matrix-anchor:2-0
+settle
+expect alignment-matrix-big:2-0 checked = true
+snapshot forms_data-alignment-matrix-light
+
+# Transfer: check an item on the left, move it right.
+press nav:/form-controls/transfer
+settle
+expect page-transfer w > 600
+press transfer-team:left:grace
+settle
+press transfer-team:to-right
+settle
+expect transfer-readout text = "2 on the team"
+snapshot forms_data-transfer-light
+
+# SortableList: the down button moves a row.
+press nav:/form-controls/sortable-list
+settle
+expect page-sortable-list w > 600
+press sortable-list-steps:draft:down
+settle
+expect sortable-list-readout text = "Review → Draft → Approve → Publish"
+snapshot forms_data-sortable-list-light

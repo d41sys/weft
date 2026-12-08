@@ -1,0 +1,80 @@
+# Form controls, dates and times: DateInput, DatePicker with CalendarMonth, DateRangePicker,
+# TimeField and DateTimeField.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/forms_data-forms-date.weft
+
+size 1100 900
+a11y on
+
+press nav:group:form-controls
+settle
+
+# DateInput: the arrows step a segment; Right moves to the next one.
+press nav:/form-controls/date-input
+settle
+expect page-date-input w > 600
+snapshot forms_data-date-input-light
+focus date-input-release:seg:1
+key ArrowUp
+settle
+expect date-input-readout text = "Release: 2026-05-01"
+key ArrowRight
+key ArrowDown
+settle
+expect date-input-readout text = "Release: 2026-05-31"
+
+# DatePicker: the trigger opens a month; picking a day closes it.
+press nav:/form-controls/date-picker
+settle
+expect page-date-picker w > 600
+press date-picker-due:trigger
+settle
+expect date-picker-due:cal w > 200
+snapshot forms_data-date-picker-open-light
+press date-picker-due:cal:2026-03-27
+settle
+expect-missing date-picker-due:cal
+expect date-picker-readout text = "Due: 2026-03-27"
+press date-picker-month:2026-03-12
+settle
+expect date-picker-month-readout text = "Picked: 2026-03-12"
+press date-picker-month:next
+settle
+expect date-picker-month:2026-04-30 w > 10
+dark on
+settle
+snapshot forms_data-date-picker-dark
+dark off
+settle
+
+# DateRangePicker: two presses make a range; a preset jumps to one.
+press nav:/form-controls/date-range-picker
+settle
+expect page-date-range-picker w > 600
+press date-range-picker-trip:cal:2026-03-02
+press date-range-picker-trip:cal:2026-03-05
+settle
+expect date-range-picker-readout text = "2026-03-02 → 2026-03-05 (4 days)"
+snapshot forms_data-date-range-picker-light
+press date-range-picker-trip:preset:0
+settle
+expect date-range-picker-readout text = "2026-03-12 → 2026-03-18 (7 days)"
+
+# TimeField: the arrows step and wrap.
+press nav:/form-controls/time-field
+settle
+expect page-time-field w > 600
+focus time-field-start:hh
+key ArrowDown
+settle
+expect time-field-readout text = "Starts at 08:30:00"
+snapshot forms_data-time-field-light
+
+press nav:/form-controls/date-time-field
+settle
+expect page-date-time-field w > 600
+focus date-time-field-meeting:time:hh
+key ArrowUp
+settle
+expect date-time-field-readout text = "Meeting: 2026-03-20 15:00"
+snapshot forms_data-date-time-field-light
