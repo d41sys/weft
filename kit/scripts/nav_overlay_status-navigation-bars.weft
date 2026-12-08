@@ -1,0 +1,112 @@
+# Navigation, bars of actions: Toolbar, ActionBar, MicroActionBar, SpeedDial, BloomMenu and Dock.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/nav_overlay_status-navigation-bars.weft
+
+size 1100 900
+a11y on
+
+press nav:group:navigation
+settle
+
+press nav:/navigation/toolbar
+settle
+expect page-toolbar w > 600
+press toolbar-bold
+settle
+expect toolbar-note text = "Bold off"
+press toolbar-center
+settle
+expect toolbar-note text = "Align center"
+expect-a11y toolbar-center states contains checked
+press toolbar-publish
+settle
+expect toolbar-note text = "Published"
+snapshot nav_overlay_status-toolbar-light
+dark on
+settle
+snapshot nav_overlay_status-toolbar-dark
+dark off
+settle
+
+# ActionBar: shows while rows are selected, acts on them, and clears them.
+press nav:/navigation/action-bar
+settle
+expect page-action-bar w > 600
+press action-bar-row-1
+settle
+press action-bar-files:act:move
+settle
+expect action-bar-note text = "Move: 3 files"
+snapshot nav_overlay_status-action-bar-light
+dark on
+settle
+snapshot nav_overlay_status-action-bar-dark
+dark off
+settle
+press action-bar-files:clear
+settle
+expect action-bar-note text = "Selection cleared"
+expect-missing action-bar-files
+
+press nav:/navigation/micro-action-bar
+settle
+expect page-micro-action-bar w > 600
+press micro-action-bar-post:like
+settle
+expect micro-action-bar-note text = "Likes: 129"
+press micro-action-bar-post:save
+settle
+expect micro-action-bar-note text = "Saved"
+snapshot nav_overlay_status-micro-action-bar-light
+dark on
+settle
+snapshot nav_overlay_status-micro-action-bar-dark
+dark off
+settle
+
+press nav:/navigation/speed-dial
+settle
+expect page-speed-dial w > 600
+press speed-dial-create:fab
+settle
+expect speed-dial-create:a:deploy w > 0
+snapshot nav_overlay_status-speed-dial-open-light
+press speed-dial-create:a:deploy
+settle
+expect speed-dial-note text = "Action: deploy"
+snapshot nav_overlay_status-speed-dial-light
+dark on
+settle
+snapshot nav_overlay_status-speed-dial-dark
+dark off
+settle
+
+press nav:/navigation/bloom-menu
+settle
+expect page-bloom-menu w > 600
+press bloom-menu-create:trig
+settle
+expect bloom-menu-note text = "Opened"
+snapshot nav_overlay_status-bloom-menu-open-light
+press bloom-menu-create:p:ship
+settle
+expect bloom-menu-note text = "Petal: ship"
+snapshot nav_overlay_status-bloom-menu-light
+dark on
+settle
+snapshot nav_overlay_status-bloom-menu-dark
+dark off
+settle
+
+press nav:/navigation/dock
+settle
+expect page-dock w > 600
+press dock-apps:bot
+settle
+expect dock-note text = "Opened Assistant"
+snapshot nav_overlay_status-dock-light
+dark on
+settle
+snapshot nav_overlay_status-dock-dark
+dark off
+settle
