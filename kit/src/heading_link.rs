@@ -21,6 +21,7 @@ pub struct HeadingLink<S> {
     words: String,
     slug: String,
     size: TypeSize,
+    level: Option<u8>,
     link_label: String,
     base: String,
     on_copy: Option<Action<S>>,
@@ -40,6 +41,7 @@ impl<S: 'static> HeadingLink<S> {
             slug: slugify(&words),
             words,
             size: TypeSize::Lg,
+            level: None,
             link_label: link_label.into(),
             base: String::new(),
             on_copy: None,
@@ -56,6 +58,20 @@ impl<S: 'static> HeadingLink<S> {
     /// The step of the text scale (by default [`TypeSize::Lg`]).
     pub fn size(mut self, size: TypeSize) -> Self {
         self.size = size;
+        self
+    }
+
+    /// The heading's level for assistive tools (1 to 6), and its size: [`TypeSize::Xl`] for 1,
+    /// `Lg` for 2, `Md` for 3, `Sm` below; [`HeadingLink::size`] after this overrides it.
+    pub fn level(mut self, level: u8) -> Self {
+        let level = level.clamp(1, 6);
+        self.level = Some(level);
+        self.size = match level {
+            1 => TypeSize::Xl,
+            2 => TypeSize::Lg,
+            3 => TypeSize::Md,
+            _ => TypeSize::Sm,
+        };
         self
     }
 
@@ -95,11 +111,15 @@ impl<S: 'static> HeadingLink<S> {
             .build(cx)
             .show_on_hover()
             .animate(crate::look::quick(cx.theme()));
+        let mut heading = Heading::new(self.words).size(self.size).build(cx);
+        if let Some(level) = self.level {
+            heading = heading.heading_level(level);
+        }
         row()
             .key(self.key)
             .align(Align::Center)
             .gap(6.0)
-            .child(Heading::new(self.words).size(self.size).build(cx))
+            .child(heading)
             .child(button)
     }
 }
