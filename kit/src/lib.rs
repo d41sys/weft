@@ -82,6 +82,7 @@ mod diff;
 mod diff_view;
 mod divider;
 mod dock;
+mod document_meta;
 mod donut_chart;
 mod dropzone;
 pub mod effects;
@@ -270,6 +271,7 @@ pub use diff::{Aligned, Comment, DiffMode, DiffModel, Hunk, Side};
 pub use diff_view::{Diff, DiffLabels};
 pub use divider::Divider;
 pub use dock::{Dock, DockItem};
+pub use document_meta::DocumentMeta;
 pub use donut_chart::{DonutChart, DonutSlice, slice_spans};
 pub use dropzone::{FileDropzone, UploadFile};
 pub use effects::{
@@ -654,6 +656,7 @@ pub mod modules {
         ChangelogFeed, ModelSelector, UsageMeter, UsageQuota, WorkspaceOption, WorkspaceSwitcher,
         mask_api_key, usage_ratio_and_tone,
     };
+    pub use crate::document_meta::DocumentMeta;
     pub use crate::enterprise::{
         CronBuilder, Currency, CurrencyInput, EqBand, Equalizer, PinPad, QueryBuilder,
         QueryCombinator, QueryRule, RichFormat, RichTextToolbar, Wizard, WizardStep, describe_cron,
