@@ -180,28 +180,28 @@ generic @0,0,1100,900
      tabpanel #mk-code-panel-1 @233,172,846,96 lb="Cargo"
       generic #mk-code-panel-1:gutter @233,172,36,96
        generic #mk-code-panel-1:gutter:l:1 @233,180,36,20
-        generic @241,190,12.89,0
-        text @253.89,183.5,7.11,13 t="1"
+        generic @241,190,13.2,0
+        text @254.2,183.5,6.8,13 t="1"
        generic #mk-code-panel-1:gutter:l:2 @233,200,36,20
-        generic @241,210,12.89,0
-        text @253.89,203.5,7.11,13 t="2"
+        generic @241,210,13.2,0
+        text @254.2,203.5,6.8,13 t="2"
        generic #mk-code-panel-1:gutter:l:3 @233,220,36,20
-        generic @241,230,12.89,0
-        text @253.89,223.5,7.11,13 t="3"
+        generic @241,230,13.2,0
+        text @254.2,223.5,6.8,13 t="3"
        generic #mk-code-panel-1:gutter:l:4 @233,240,36,20
-        generic @241,250,12.89,0
-        text @253.89,243.5,7.11,13 t="4"
+        generic @241,250,13.2,0
+        text @254.2,243.5,6.8,13 t="4"
       generic @269,172,1,96
       generic @270,172,809,96 sc=0,0,0,0 end
        generic @270,172,809,96
         generic @270,180,809,20
-         text @282,182.5,103.85,15 t="[dependencies]"
+         text @282,182,112.51,16 t="[dependencies]"
         generic @270,200,809,20
-         text @282,202.5,178.03,15 t="weft = { path = \"core\" }"
+         text @282,202,192.87,16 t="weft = { path = \"core\" }"
         generic @270,220,809,20
-         text @282,222.5,200.29,15 t="weft-kit = { path = \"kit\" }"
+         text @282,222,216.98,16 t="weft-kit = { path = \"kit\" }"
         generic @270,240,809,20
-         text @282,242.5,185.45,15 t="weft-md = { path = \"md\" }"
+         text @282,242,200.9,16 t="weft-md = { path = \"md\" }"
    generic @232,293,848,218
     generic @232,293,416,218
      generic @232,293,416,218

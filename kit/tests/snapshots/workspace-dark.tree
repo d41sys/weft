@@ -210,19 +210,19 @@ generic @0,0,1100,900
        button #ws-filters:f:status @249,368,172.97,30 lb="Status" tab
         image @260,376.5,13,13 deco
         text @280,376.5,34.69,13 t="Status"
-        generic @321.69,376,1,14
+        generic @321.69,369,1,28
         generic @329.69,373,87.29,20
          text @336.69,376.5,73.29,13 t="Open, Review"
        button #ws-filters:f:priority @427.97,368,129.2,30 lb="Priority" tab
         image @438.97,376.5,13,13 deco
         text @458.97,376.5,39.23,13 t="Priority"
-        generic @505.21,376,1,14
+        generic @505.21,369,1,28
         generic @513.21,373,38.96,20
          text @520.21,376.5,24.96,13 t="High"
        button #ws-filters:f:owner @249,404,131.71,30 lb="Owner" tab
         image @260,412.5,13,13 deco
         text @280,412.5,35.09,13 t="Owner"
-        generic @322.09,412,1,14
+        generic @322.09,405,1,28
         generic @330.09,409,45.62,20
          text @337.09,412.5,31.62,13 t="d41sy"
        button #ws-filters:reset @386.71,404,65.44,30 lb="Reset filters" tab

@@ -194,11 +194,10 @@ generic @0,0,1100,900
       region #ai-tool @249,337,382,93 lb="Tool deploy_release"
        generic @250,338,380,34
         image @262,348.5,13,13 deco
-        text @283,348.5,237.69,13 t="deploy_release"
-        text @528.69,348.5,34,13 t="42 ms"
-        generic @570.69,345,52.31,20
-         generic @577.69,352.5,5,5
-         text @587.69,348.5,28.31,13 t="Done"
+        text @283,348.5,244.05,13 t="deploy_release"
+        text @535.05,348.5,34,13 t="42 ms"
+        generic @577.05,345,45.95,20
+         text @586.05,348.5,27.95,13 t="Done"
        generic @250,372,380,1
        generic @250,373,380,56
         generic @262,385,356,13
@@ -208,12 +207,10 @@ generic @0,0,1100,900
          text @262,404,36,13 t="Out"
          text @306,404,312,13 t="Signed & verified 151 native crates."
       generic @249,440,382,24
-       button #ai-src-1 @249,440,80.88,24 lb="Source 1: weft-core" tab
-        text @258,445.5,6.8,13 t="1"
-        text @269.8,445.5,51.08,13 t="weft-core"
-       button #ai-src-2 @335.88,440,88.45,24 lb="Source 2: Metal Spec" tab
-        text @344.88,445.5,6.8,13 t="2"
-        text @356.68,445.5,58.65,13 t="Metal Spec"
+       button #ai-src-1 @249,440,89.89,24 lb="Source 1: weft-core" ck=false tab
+        text @259,445.5,69.89,13 t="[1] weft-core"
+       button #ai-src-2 @344.89,440,98.69,24 lb="Source 2: Metal Spec" ck=false tab
+        text @354.89,445.5,78.69,13 t="[2] Metal Spec"
     generic @664,102,416,379
      generic @681,119,382,33
       heading @681,119,382,18 t="PromptGrid & Audio Waveform"

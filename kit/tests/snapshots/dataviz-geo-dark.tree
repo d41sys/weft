@@ -710,8 +710,8 @@ generic @0,0,1100,900
         generic @939,595,8,8
        button #dv-geo:pin-syd @956,727,20,20 lb="Sydney, 26 ms (33.9°S, 151.2°E)" tab
         generic @962,733,8,8
-       generic @612,539,123.09,22
-        text @621,544,105.09,12 t="Frankfurt · 14 ms"
+       generic @612,539,133.6,22
+        text @621,543.5,115.6,13 t="Frankfurt · 14 ms"
      generic @249,807,814,24
       button #dv-geo:chip-sfo @249,807,141.78,24 lb="Select San Francisco" tab
        generic @258,816,6,6

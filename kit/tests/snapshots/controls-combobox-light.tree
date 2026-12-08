@@ -266,7 +266,7 @@ generic @0,0,1100,900 hov
    generic @232,610,848,16
  group #toasts @1084,884,0,0 lb="Notifications"
  listbox #fruit:list @249,573,236,67 lb="Fruit" ovl side="bottom"
-  generic @249,573,236,67 sc=0,0,0,0 end
+  generic @250,574,234,65 sc=0,0,0,0 end
    option #fruit:opt:0 @254,578,226,28 lb="Apple"
     text @264,584,206,16 t="Apple"
    option #fruit:opt:1 @254,607,226,28 lb="Apricot"

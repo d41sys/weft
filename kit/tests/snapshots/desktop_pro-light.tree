@@ -157,265 +157,268 @@ generic @0,0,1100,900
   generic @232,20,848,66
    heading @232,20,848,30 t="Desktop Pro"
    text @232,54,848,32 t="Desktop workspace patterns: WorkspaceSwitcher, ModelSelector, ApiKeyManager, UsageMeter, ActivityBar, FloatingToolbar, ChangelogFeed, and BentoGrid."
-  generic @232,102,848,778 sc=0,0,0,486
-   generic @232,102,848,233
-    generic @232,102,369.78,154
-     generic @232,102,369.78,154
+  generic @232,102,848,778 sc=0,0,0,493
+   generic @232,102,848,245
+    generic @232,102,369.78,158
+     generic @232,102,369.78,158
       generic @249,119,335.78,64
        heading @249,119,335.78,36 t="WorkspaceSwitcher (Multi-Tenant Org Selector)"
        text @249,157,335.78,26 t="Workspace switcher trigger with initials tile, plan pill, and animated switcher."
-      generic #dp-ws @249,195,335.78,44
-       button #dp-ws:trigger @249,195,335.78,44 lb="Switch workspace: Weft Studio" tab
-        generic @256,203,28,28
-         text @260.7,210.5,18.6,13 t="WS"
-        generic @294,202,251.78,30
-         generic @294,202,251.78,16
-          text @294,202,74.17,16 t="Weft Studio"
-          generic @374.17,202,28.57,16
-           text @379.17,203.5,18.57,13 t="Pro"
-         text @294,219,251.78,13 t="14 members"
-        generic @555.78,206,22,22
-         image @560.28,210.5,13,13 deco
-       generic #dp-ws:drawer:wrap @249,239,335.78,0
-    generic @617.78,102,462.22,233
-     generic @617.78,102,462.22,233
+      generic #dp-ws @249,195,335.78,48
+       button #dp-ws:trigger @249,195,335.78,48 lb="Switch workspace: Weft Studio" tab
+        generic @256,205,28,28
+         text @260.7,212.5,18.6,13 t="WS"
+        generic @294,202,251.78,34
+         generic @294,202,251.78,20
+          text @294,204,74.17,16 t="Weft Studio"
+          generic @374.17,202,36.21,20
+           text @383.17,205.5,18.21,13 t="Pro"
+         text @294,223,251.78,13 t="14 members"
+        generic @555.78,208,22,22
+         image @560.28,212.5,13,13 deco
+       generic #dp-ws:drawer:wrap @249,243,335.78,0
+    generic @617.78,102,462.22,245
+     generic @617.78,102,462.22,245
       generic @634.78,119,428.22,33
        heading @634.78,119,428.22,18 t="ModelSelector (AI Model Picker)"
        text @634.78,139,428.22,13 t="Desktop model picker with context spec column and capability pills."
-      listbox #dp-model @634.78,164,428.22,154 lb="AI model selector"
-       generic @635.78,165,426.22,152
-        option #dp-model:m:atlas-pro @639.78,169,418.22,46 lb="Atlas 4.5 Pro" tab
-         generic @647.78,180,24,24
-          image @653.28,185.5,13,13 deco
-         generic @679.78,176,232.22,32
+      listbox #dp-model @634.78,164,428.22,166 lb="AI model selector"
+       generic @635.78,165,426.22,164
+        option #dp-model:m:atlas-pro @639.78,169,418.22,50 lb="Atlas 4.5 Pro" tab
+         generic @647.78,182,24,24
+          image @653.28,187.5,13,13 deco
+         generic @679.78,176,232.22,36
           generic @679.78,176,232.22,13
            text @679.78,176,69.9,13 t="Atlas 4.5 Pro"
            text @755.67,176,33.78,13 t="Studio"
-          generic @679.78,192,232.22,16
-           generic @679.78,192,64.47,16
-            text @684.78,193.5,54.47,13 t="Reasoning"
-           generic @748.25,192,41.91,16
-            text @753.25,193.5,31.91,13 t="Vision"
-           generic @794.16,192,37.76,16
-            text @799.16,193.5,27.76,13 t="Tools"
-         text @920,185.5,106,13 t="1M ctx · fast"
-         generic @1034,184,16,16
-          image @1035.5,185.5,13,13 deco
-        option #dp-model:m:pulse-35 @639.78,218,418.22,46 lb="Pulse 3.5" tab
-         generic @647.78,229,24,24
-          image @653.28,234.5,13,13 deco
-         generic @679.78,225,232.22,32
-          generic @679.78,225,232.22,13
-           text @679.78,225,50.28,13 t="Pulse 3.5"
-           text @736.06,225,30.65,13 t="Cloud"
-          generic @679.78,241,232.22,16
-           generic @679.78,241,37.67,16
-            text @684.78,242.5,27.67,13 t="Code"
-           generic @721.45,241,37.76,16
-            text @726.45,242.5,27.76,13 t="Tools"
-         text @920,234.5,106,13 t="200k · balanced"
-         generic @1034,233,16,16
-          generic @1042,241,0,0
-        option #dp-model:m:local-32b @639.78,267,418.22,46 lb="Local 32B" tab
-         generic @647.78,278,24,24
-          image @653.28,283.5,13,13 deco
-         generic @679.78,274,232.22,32
-          generic @679.78,274,232.22,13
-           text @679.78,274,53.72,13 t="Local 32B"
-           text @739.49,274,54.73,13 t="On-device"
-          generic @679.78,290,232.22,16
-           generic @679.78,290,45.1,16
-            text @684.78,291.5,35.1,13 t="Offline"
-           generic @728.88,290,59.96,16
-            text @733.88,291.5,49.96,13 t="Zero cost"
-         text @920,283.5,106,13 t="64k · private"
-         generic @1034,282,16,16
-          generic @1042,290,0,0
-   generic @232,351,848,261
-    generic @232,351,470.26,234
-     generic @232,351,470.26,234
-      generic @249,368,436.26,46
-       heading @249,368,436.26,18 t="ApiKeyManager (BYOK & Developer Vault)"
-       text @249,388,436.26,26 t="Secret masking, one-click reveal eye toggle, copy confirmation, scopes, and key revocation."
-      region #dp-keys @249,426,436.26,142 lb="API keys"
-       generic @250,427,434.26,40
-        image @262,440,14,14 deco
-        text @284,440.5,276.32,13 t="API keys (2)"
-        button #dp-keys:new @568.32,435,103.94,24 lb="Generate key" tab
-         image @577.32,441.5,11,11 deco
-         text @592.32,440.5,70.94,13 t="Generate key"
-       generic @250,467,434.26,1
-       generic @250,468,434.26,99
-        generic @250,468,434.26,49
-         generic @262,477,262.26,31
-          generic @262,477,262.26,16
-           text @262,478.5,107.81,13 t="Production Metal CI"
-           generic @375.81,477,64.76,16
-            text @381.81,478.5,52.76,13 t="read/write"
-          text @262,495,262.26,13 t="wft_••••9a3f"
-         text @534.26,486,52,13 t="2m ago"
-         generic @596.26,480.5,76,24
-          button #dp-keys:rev:k1 @596.26,480.5,24,24 lb="Reveal key" tab
-           image @601.76,486,13,13 deco
-          button #dp-keys:cp:k1 @622.26,480.5,24,24 lb="Copy key" tab
-           image @627.76,486,13,13 deco
-          button #dp-keys:del:k1 @648.26,480.5,24,24 lb="Revoke key" tab
-           image @653.76,486,13,13 deco
-        generic @250,517,434.26,1
-        generic @250,518,434.26,49
-         generic @262,527,262.26,31
-          generic @262,527,262.26,16
-           text @262,528.5,91.79,13 t="Telemetry Ingest"
-           generic @359.79,527,62.58,16
-            text @365.79,528.5,50.58,13 t="read-only"
-          text @262,545,262.26,13 t="wft_••••c81b"
-         text @534.26,536,52,13 t="3h ago"
-         generic @596.26,530.5,76,24
-          button #dp-keys:rev:k2 @596.26,530.5,24,24 lb="Reveal key" tab
-           image @601.76,536,13,13 deco
-          button #dp-keys:cp:k2 @622.26,530.5,24,24 lb="Copy key" tab
-           image @627.76,536,13,13 deco
-          button #dp-keys:del:k2 @648.26,530.5,24,24 lb="Revoke key" tab
-           image @653.76,536,13,13 deco
-    generic @718.26,351,361.74,261
-     generic @718.26,351,361.74,261
-      generic @735.26,368,327.74,46
-       heading @735.26,368,327.74,18 t="UsageMeter (Billing & AI Quota)"
-       text @735.26,388,327.74,26 t="Threshold-colored resource consumption bars (accent -> warning -> danger), reset countdown, and upgrade CTA."
-      region #dp-usage @735.26,426,327.74,169 lb="Usage meter"
-       generic @748.26,439,301.74,92
-        generic @748.26,439,301.74,24
-         generic @748.26,439,301.74,13
-          text @748.26,439,183.74,13 t="AI Tokens"
-          text @940,439,68,13 t="6.4 / 10 M"
-          text @1016,439,34,13 t="64%"
-         progressbar @748.26,457,301.74,6 lb="AI Tokens"
-          generic @748.26,457,193.11,6
-          generic @941.37,457,108.63,6
-        generic @748.26,473,301.74,24
-         generic @748.26,473,301.74,13
-          text @748.26,473,156.54,13 t="GPU Build Minutes"
-          text @912.8,473,95.2,13 t="840 / 1000 min"
-          text @1016,473,34,13 t="84%"
-         progressbar @748.26,491,301.74,6 lb="GPU Build Minutes"
-          generic @748.26,491,253.46,6
-          generic @1001.72,491,48.28,6
-        generic @748.26,507,301.74,24
-         generic @748.26,507,301.74,13
-          text @748.26,507,170.14,13 t="Artifact Storage"
-          text @926.4,507,81.6,13 t="48.2 / 50 GB"
-          text @1016,507,34,13 t="96%"
-         progressbar @748.26,525,301.74,6 lb="Artifact Storage"
-          generic @748.26,525,290.88,6
-          generic @1039.14,525,10.86,6
-       generic @748.26,543,301.74,1
-       generic @748.26,556,301.74,26
-        text @748.26,562.5,226.76,13 t="Pro Workspace · Resets in 11 days"
-        button #dp-usage:upgrade @983.02,556,66.98,26 lb="Upgrade plan" tab
-         text @993.02,562.5,46.98,13 t="Upgrade"
-   generic @232,628,848,303
-    generic @249,645,814,33
-     heading @249,645,814,18 t="ActivityBar & FloatingToolbar"
-     text @249,665,814,13 t="Leftmost 44px icon activity rail paired with a contextual selection toolbar."
-    generic @249,690,814,224
-     navigation #dp-ab @249,690,44,224 lb="Navigation rail"
-      generic @250,697,42,148
-       generic @250,697,42,34
-        generic @250,704,2.5,20
-        tab #dp-ab:r:files @254,697,34,34 lb="Explorer" tab
-         image @262.5,705.5,17,17 deco
-       generic @250,735,42,34
-        generic @250,742,2.5,20
-        tab #dp-ab:r:git @254,735,34,34 lb="Source control" tab
-         image @262.5,743.5,17,17 deco
-         generic @272,737,14,14
-          text @275.19,737.5,7.62,13 t="4"
-       generic @250,773,42,34
-        generic @250,780,2.5,20
-        tab #dp-ab:r:search @254,773,34,34 lb="Search" tab
-         image @262.5,781.5,17,17 deco
-       generic @250,811,42,34
-        generic @250,818,2.5,20
-        tab #dp-ab:r:run @254,811,34,34 lb="Run & debug" tab
-         image @262.5,819.5,17,17 deco
-      generic @250,851,42,16
-      generic @250,873,42,34
-       generic @250,873,42,34
-        generic @250,880,2.5,20
-        tab #dp-ab:r:prefs @254,873,34,34 lb="Settings" tab
-         image @262.5,881.5,17,17 deco
-     generic @309,717.5,754,169
-      toolbar #dp-ft @309,717.5,228.55,37 lb="Selection toolbar"
-       button #dp-ft:t:edit @314,722.5,31,27 lb="Edit" ck tab
-        image @322,728.5,15,15 deco
-       button #dp-ft:t:code @349,722.5,31,27 lb="Code" ck=false tab
-        image @357,728.5,15,15 deco
-       button #dp-ft:t:pin @384,722.5,31,27 lb="Pin" ck=false tab
-        image @392,728.5,15,15 deco
-       button #dp-ft:t:copy @419,722.5,31,27 lb="Duplicate" tab
-        image @427,728.5,15,15 deco
-       separator @454,727,1,18
-       button #dp-ft:primary @459,723.5,73.55,25 lb="Ask AI" tab
-        image @469,729.5,13,13 deco
-        text @488,729.5,34.55,13 t="Ask AI"
-      region #dp-chg @309,766.5,754,120 lb="Changelog"
-       generic @322,779.5,728,94
-        generic @322,779.5,728,94
-         generic @322,779.5,728,20
-          generic @322,779.5,56.8,20
-           text @330,783,40.8,13 t="v0.2.4"
-          text @386.8,781.5,603.95,16 t="Desktop Pro & Composed Templates"
-          text @998.75,783,51.25,13 t="Dec 2026"
-         generic @322,807.5,728,66
-          generic @322,807.5,728,18
-           generic @322,807.5,60,18
-            text @340.01,810,23.99,13 t="New"
-           text @390,810,660,13 t="WorkspaceSwitcher, ApiKeyManager, UsageMeter, and ModelSelector"
-          generic @322,831.5,728,18
-           generic @322,831.5,60,18
-            text @326.4,834,51.2,13 t="Improved"
-           text @390,834,660,13 t="Translucent light-gray BarChart column hover wash"
-          generic @322,855.5,728,18
-           generic @322,855.5,60,18
-            text @337.42,858,29.15,13 t="Fixed"
-           text @390,858,660,13 t="Exact 4-way inset symmetry across all framed shells"
-   generic @232,947,848,355
-    generic @249,964,814,33
-     heading @249,964,814,18 t="BentoGrid (Asymmetric Feature & KPI Grid)"
-     text @249,984,814,13 t="Weighted multi-column Bento showcase with semantic icon badges and live KPIs."
-    generic #dp-bento @249,1009,814,276
-     generic @249,1009,814,150
-      generic @249,1009,526,150
-       generic @264,1024,496,26
-        generic @264,1024,26,26
-         image @270,1030,14,14 deco
-        text @298,1030.5,462,13 t="RENDERER"
-       text @264,1058,496,18 t="120 Hz Metal Instancing"
-       text @264,1084,496,13 t="Zero-copy GPU SDF rectangles, smooth cubic curves, and subpixel text shaping."
-       text @264,1105,496,26 t="2.39 ms p99"
-      generic @785,1009,278,150
-       generic @800,1024,248,26
-        generic @800,1024,26,26
-         image @806,1030,14,14 deco
-        text @834,1030.5,214,13 t="SAFETY"
-       text @800,1058,248,18 t="Zero Unsafe Rust"
-       text @800,1084,248,26 t="Every single crate compiles with #![forbid(unsafe_code)]."
-       text @800,1118,248,26 t="0 unsafe"
-     generic @249,1169,814,116
-      generic @249,1169,278,116
-       generic @264,1184,248,26
-        generic @264,1184,26,26
-         image @270,1190,14,14 deco
-        text @298,1190.5,214,13 t="A11Y"
-       text @264,1218,248,18 t="Full Screen Reader Tree"
-       text @264,1244,248,26 t="WCAG AA contrast verified and native roving keyboard focus."
-      generic @537,1169,526,116
-       generic @552,1184,496,26
-        generic @552,1184,26,26
-         image @558,1190,14,14 deco
-        text @586,1190.5,462,13 t="ECOSYSTEM"
-       text @552,1218,496,18 t="160+ Composable Parts"
-       text @552,1244,496,13 t="Tokens, charts, DevTools, AI UI, creative studio, and full-page templates."
-   text #dp-note @232,1318,848,16 t="Interact with any Desktop Pro component above"
-   generic @232,1350,848,16
+          generic @679.78,192,232.22,20
+           generic @679.78,192,73.85,20
+            text @688.78,195.5,55.85,13 t="Reasoning"
+           generic @757.63,192,50.89,20
+            text @766.63,195.5,32.89,13 t="Vision"
+           generic @812.52,192,46.46,20
+            text @821.52,195.5,28.46,13 t="Tools"
+         text @920,187.5,106,13 t="1M ctx · fast"
+         generic @1034,186,16,16
+          image @1035.5,187.5,13,13 deco
+        option #dp-model:m:pulse-35 @639.78,222,418.22,50 lb="Pulse 3.5" tab
+         generic @647.78,235,24,24
+          image @653.28,240.5,13,13 deco
+         generic @679.78,229,232.22,36
+          generic @679.78,229,232.22,13
+           text @679.78,229,50.28,13 t="Pulse 3.5"
+           text @736.06,229,30.65,13 t="Cloud"
+          generic @679.78,245,232.22,20
+           generic @679.78,245,46.16,20
+            text @688.78,248.5,28.16,13 t="Code"
+           generic @729.94,245,46.46,20
+            text @738.94,248.5,28.46,13 t="Tools"
+         text @920,240.5,106,13 t="200k · balanced"
+         generic @1034,239,16,16
+          generic @1042,247,0,0
+        option #dp-model:m:local-32b @639.78,275,418.22,50 lb="Local 32B" tab
+         generic @647.78,288,24,24
+          image @653.28,293.5,13,13 deco
+         generic @679.78,282,232.22,36
+          generic @679.78,282,232.22,13
+           text @679.78,282,53.72,13 t="Local 32B"
+           text @739.49,282,54.73,13 t="On-device"
+          generic @679.78,298,232.22,20
+           generic @679.78,298,54.18,20
+            text @688.78,301.5,36.18,13 t="Offline"
+           generic @737.96,298,69,20
+            text @746.96,301.5,51,13 t="Zero cost"
+         text @920,293.5,106,13 t="64k · private"
+         generic @1034,292,16,16
+          generic @1042,300,0,0
+   generic @232,363,848,261
+    generic @232,363,470.26,242
+     generic @232,363,470.26,242
+      generic @249,380,436.26,46
+       heading @249,380,436.26,18 t="ApiKeyManager (BYOK & Developer Vault)"
+       text @249,400,436.26,26 t="Secret masking, one-click reveal eye toggle, copy confirmation, scopes, and key revocation."
+      region #dp-keys @249,438,436.26,150 lb="API keys"
+       generic @250,439,434.26,40
+        image @262,452,14,14 deco
+        text @284,452.5,273.32,13 t="API keys (2)"
+        button #dp-keys:new @565.32,447,106.94,24 lb="Generate key" tab
+         image @573.32,452,14,14 deco
+         text @593.32,452.5,70.94,13 t="Generate key"
+       generic @250,479,434.26,1
+       generic @250,480,434.26,107
+        generic @250,480,434.26,53
+         generic @262,489,262.26,35
+          generic @262,489,262.26,20
+           text @262,492.5,107.81,13 t="Production Metal CI"
+           generic @375.81,489,72.54,20
+            text @384.81,492.5,54.54,13 t="read/write"
+          text @262,511,262.26,13 t="wft_••••9a3f"
+         text @534.26,500,52,13 t="2m ago"
+         generic @596.26,494.5,76,24
+          button #dp-keys:rev:k1 @596.26,494.5,24,24 lb="Reveal key" tab
+           image @601.26,499.5,14,14 deco
+          button #dp-keys:cp:k1 @622.26,494.5,24,24 lb="Copy key" tab
+           image @627.26,499.5,14,14 deco
+          button #dp-keys:del:k1 @648.26,494.5,24,24 lb="Revoke key" tab
+           image @653.26,499.5,14,14 deco
+        generic @250,533,434.26,1
+        generic @250,534,434.26,53
+         generic @262,543,262.26,35
+          generic @262,543,262.26,20
+           text @262,546.5,91.79,13 t="Telemetry Ingest"
+           generic @359.79,543,69.96,20
+            text @368.79,546.5,51.96,13 t="read-only"
+          text @262,565,262.26,13 t="wft_••••c81b"
+         text @534.26,554,52,13 t="3h ago"
+         generic @596.26,548.5,76,24
+          button #dp-keys:rev:k2 @596.26,548.5,24,24 lb="Reveal key" tab
+           image @601.26,553.5,14,14 deco
+          button #dp-keys:cp:k2 @622.26,548.5,24,24 lb="Copy key" tab
+           image @627.26,553.5,14,14 deco
+          button #dp-keys:del:k2 @648.26,548.5,24,24 lb="Revoke key" tab
+           image @653.26,553.5,14,14 deco
+    generic @718.26,363,361.74,261
+     generic @718.26,363,361.74,261
+      generic @735.26,380,327.74,46
+       heading @735.26,380,327.74,18 t="UsageMeter (Billing & AI Quota)"
+       text @735.26,400,327.74,26 t="Threshold-colored resource consumption bars (accent -> warning -> danger), reset countdown, and upgrade CTA."
+      region #dp-usage @735.26,438,327.74,169 lb="Usage meter"
+       generic @748.26,451,301.74,92
+        generic @748.26,451,301.74,24
+         generic @748.26,451,301.74,13
+          text @748.26,451,183.74,13 t="AI Tokens"
+          text @940,451,68,13 t="6.4 / 10 M"
+          text @1016,451,34,13 t="64%"
+         progressbar @748.26,469,301.74,6 lb="AI Tokens"
+          generic @748.26,469,193.11,6
+          generic @941.37,469,108.63,6
+        generic @748.26,485,301.74,24
+         generic @748.26,485,301.74,13
+          text @748.26,485,156.54,13 t="GPU Build Minutes"
+          text @912.8,485,95.2,13 t="840 / 1000 min"
+          text @1016,485,34,13 t="84%"
+         progressbar @748.26,503,301.74,6 lb="GPU Build Minutes"
+          generic @748.26,503,253.46,6
+          generic @1001.72,503,48.28,6
+        generic @748.26,519,301.74,24
+         generic @748.26,519,301.74,13
+          text @748.26,519,170.14,13 t="Artifact Storage"
+          text @926.4,519,81.6,13 t="48.2 / 50 GB"
+          text @1016,519,34,13 t="96%"
+         progressbar @748.26,537,301.74,6 lb="Artifact Storage"
+          generic @748.26,537,290.88,6
+          generic @1039.14,537,10.86,6
+       generic @748.26,555,301.74,1
+       generic @748.26,568,301.74,26
+        text @748.26,574.5,226.76,13 t="Pro Workspace · Resets in 11 days"
+        button #dp-usage:upgrade @983.02,568,66.98,26 lb="Upgrade plan" tab
+         text @993.02,574.5,46.98,13 t="Upgrade"
+   generic @232,640,848,303
+    generic @249,657,814,33
+     heading @249,657,814,18 t="ActivityBar & FloatingToolbar"
+     text @249,677,814,13 t="Leftmost 44px icon activity rail paired with a contextual selection toolbar."
+    generic @249,702,814,224
+     navigation #dp-ab @249,702,44,224 lb="Navigation rail"
+      generic @250,709,42,148
+       generic @250,709,42,34
+        generic @250,716,2.5,20
+        tab #dp-ab:r:files @254,709,34,34 lb="Explorer" tab
+         image @262.5,717.5,17,17 deco
+       generic @250,747,42,34
+        generic @250,754,2.5,20
+        tab #dp-ab:r:git @254,747,34,34 lb="Source control" tab
+         image @262.5,755.5,17,17 deco
+         generic @272,749,14,14
+          text @275.19,749.5,7.62,13 t="4"
+       generic @250,785,42,34
+        generic @250,792,2.5,20
+        tab #dp-ab:r:search @254,785,34,34 lb="Search" tab
+         image @262.5,793.5,17,17 deco
+       generic @250,823,42,34
+        generic @250,830,2.5,20
+        tab #dp-ab:r:run @254,823,34,34 lb="Run & debug" tab
+         image @262.5,831.5,17,17 deco
+      generic @250,863,42,16
+      generic @250,885,42,34
+       generic @250,885,42,34
+        generic @250,892,2.5,20
+        tab #dp-ab:r:prefs @254,885,34,34 lb="Settings" tab
+         image @262.5,893.5,17,17 deco
+     generic @309,726.5,754,175
+      toolbar #dp-ft @309,726.5,228.55,37 lb="Selection toolbar"
+       button #dp-ft:t:edit @314,731.5,31,27 lb="Edit" ck tab
+        image @322,737.5,15,15 deco
+       button #dp-ft:t:code @349,731.5,31,27 lb="Code" ck=false tab
+        image @357,737.5,15,15 deco
+       button #dp-ft:t:pin @384,731.5,31,27 lb="Pin" ck=false tab
+        image @392,737.5,15,15 deco
+       button #dp-ft:t:copy @419,731.5,31,27 lb="Duplicate" tab
+        image @427,737.5,15,15 deco
+       separator @454,736,1,18
+       button #dp-ft:primary @459,732.5,73.55,25 lb="Ask AI" tab
+        image @469,738.5,13,13 deco
+        text @488,738.5,34.55,13 t="Ask AI"
+      region #dp-chg @309,775.5,754,126 lb="Changelog"
+       generic @322,788.5,728,100
+        generic @322,788.5,728,100
+         generic @322,788.5,728,20
+          generic @322,788.5,51.52,20
+           text @331,792,33.52,13 t="v0.2.4"
+          text @381.52,790.5,609.23,16 t="Desktop Pro & Composed Templates"
+          text @998.75,792,51.25,13 t="Dec 2026"
+         generic @322,816.5,728,72
+          generic @322,816.5,728,20
+           generic @322,816.5,60,20
+            generic @331.18,816.5,41.64,20
+             text @340.18,820,23.64,13 t="New"
+           text @390,820,660,13 t="WorkspaceSwitcher, ApiKeyManager, UsageMeter, and ModelSelector"
+          generic @322,842.5,728,20
+           generic @322,842.5,60,20
+            generic @317.9,842.5,68.21,20
+             text @326.9,846,50.21,13 t="Improved"
+           text @390,846,660,13 t="Translucent light-gray BarChart column hover wash"
+          generic @322,868.5,728,20
+           generic @322,868.5,60,20
+            generic @328.69,868.5,46.61,20
+             text @337.69,872,28.61,13 t="Fixed"
+           text @390,872,660,13 t="Exact 4-way inset symmetry across all framed shells"
+   generic @232,959,848,350
+    generic @249,976,814,33
+     heading @249,976,814,18 t="BentoGrid (Asymmetric Feature & KPI Grid)"
+     text @249,996,814,13 t="Weighted multi-column Bento showcase with semantic icon badges and live KPIs."
+    generic #dp-bento @249,1021,814,271
+     generic @249,1021,814,145
+      generic @249,1021,526,145
+       generic @264,1036,496,26
+        generic @264,1036,26,26
+         image @270,1042,14,14 deco
+        text @298,1042.5,462,13 t="RENDERER"
+       text @264,1070,496,18 t="120 Hz Metal Instancing"
+       text @264,1096,496,13 t="Zero-copy GPU SDF rectangles, smooth cubic curves, and subpixel text shaping."
+       text @264,1117,496,21 t="2.39 ms p99"
+      generic @785,1021,278,145
+       generic @800,1036,248,26
+        generic @800,1036,26,26
+         image @806,1042,14,14 deco
+        text @834,1042.5,214,13 t="SAFETY"
+       text @800,1070,248,18 t="Zero Unsafe Rust"
+       text @800,1096,248,26 t="Every single crate compiles with #![forbid(unsafe_code)]."
+       text @800,1130,248,21 t="0 unsafe"
+     generic @249,1176,814,116
+      generic @249,1176,278,116
+       generic @264,1191,248,26
+        generic @264,1191,26,26
+         image @270,1197,14,14 deco
+        text @298,1197.5,214,13 t="A11Y"
+       text @264,1225,248,18 t="Full Screen Reader Tree"
+       text @264,1251,248,26 t="WCAG AA contrast verified and native roving keyboard focus."
+      generic @537,1176,526,116
+       generic @552,1191,496,26
+        generic @552,1191,26,26
+         image @558,1197,14,14 deco
+        text @586,1197.5,462,13 t="ECOSYSTEM"
+       text @552,1225,496,18 t="160+ Composable Parts"
+       text @552,1251,496,13 t="Tokens, charts, DevTools, AI UI, creative studio, and full-page templates."
+   text #dp-note @232,1325,848,16 t="Interact with any Desktop Pro component above"
+   generic @232,1357,848,16
  group #toasts @1084,884,0,0 lb="Notifications"

@@ -291,22 +291,22 @@ generic @0,0,1100,900
      text @249,629,814,13 t="Toggleable heading, bold, italic, underline, code, list, and quote formatting with live preview."
     toolbar #ent-rich @249,654,814,85 lb="Rich text formatting"
      generic @249,654,814,34
-      button #ent-rich:heading @253,658,28.58,26 lb="H1" ck tab
-       text @260,664.5,14.58,13 t="H1"
-      generic @286.58,663,1,16
-      button #ent-rich:bold @292.58,658,26,26 lb="B" ck tab
-       text @301.66,664.5,7.85,13 t="B"
-      button #ent-rich:italic @320.58,658,26,26 lb="I" ck=false tab
-       text @331.92,664.5,3.32,13 t="I"
-      button #ent-rich:underline @348.58,658,26,26 lb="U" ck=false tab
-       text @357.28,664.5,8.61,13 t="U"
-      button #ent-rich:code @376.58,658,27,26 lb="Code" ck=false tab
-       image @383.58,664.5,13,13 deco
-      generic @408.58,663,1,16
-      button #ent-rich:list @414.58,658,27,26 lb="List" ck=false tab
-       image @421.58,664.5,13,13 deco
-      button #ent-rich:quote @443.58,658,27,26 lb="Quote" ck=false tab
-       image @450.58,664.5,13,13 deco
+      button #ent-rich:heading @253,658,28.01,26 lb="H1" ck tab
+       text @260,664.5,14.01,13 t="H1"
+      generic @283.01,655,1,32
+      button #ent-rich:bold @286.01,658,26,26 lb="B" ck tab
+       text @295.24,664.5,7.55,13 t="B"
+      button #ent-rich:italic @314.01,658,26,26 lb="I" ck=false tab
+       text @325.41,664.5,3.21,13 t="I"
+      button #ent-rich:underline @342.01,658,26,26 lb="U" ck=false tab
+       text @350.88,664.5,8.27,13 t="U"
+      button #ent-rich:code @370.01,658,27,26 lb="Code" ck=false tab
+       image @377.01,664.5,13,13 deco
+      generic @399.01,655,1,32
+      button #ent-rich:list @402.01,658,27,26 lb="List" ck=false tab
+       image @409.01,664.5,13,13 deco
+      button #ent-rich:quote @431.01,658,27,26 lb="Quote" ck=false tab
+       image @438.01,664.5,13,13 deco
      generic @249,696,814,43
       text @262,707,788,21 t="Native Metal typography with live formatting tokens."
    generic @232,772,848,272

@@ -168,7 +168,7 @@ generic @0,0,1100,900
        generic #kin-island:pill @236.89,177,360,97
         generic @251.89,190,330,20
          generic @251.89,196,8,8
-         text @267.89,192.5,257.6,15 t="Metal Build · weft-kit"
+         text @267.89,192,257.6,16 t="Metal Build · weft-kit"
          text @533.49,193.5,20.4,13 t="82%"
          button #kin-island:collapse @561.89,190,20,20 lb="Collapse island" tab
           image @566.39,194.5,11,11 deco

@@ -175,14 +175,14 @@ generic @0,0,1100,900
        slider #cre-curve:p2 @454.38,168.5,13,13 lb="Control point 2" tab
       text @249,340,382,13 t="cubic-bezier(0.34, 1.30, 0.64, 1.00)"
       generic @249,361,382,24
-       button #cre-curve:pre:0 @249,361,43.47,24 lb="Ease" tab
-        text @258,366.5,25.47,13 t="Ease"
-       button #cre-curve:pre:1 @298.47,361,66.37,24 lb="Ease-out" tab
-        text @307.47,366.5,48.37,13 t="Ease-out"
-       button #cre-curve:pre:2 @370.85,361,53.14,24 lb="Spring" tab
-        text @379.85,366.5,35.14,13 t="Spring"
-       button #cre-curve:pre:3 @429.99,361,51.25,24 lb="Linear" tab
-        text @438.99,366.5,33.25,13 t="Linear"
+       button #cre-curve:pre:0 @249,361,45.47,24 lb="Ease" ck=false tab
+        text @259,366.5,25.47,13 t="Ease"
+       button #cre-curve:pre:1 @300.47,361,68.37,24 lb="Ease-out" ck=false tab
+        text @310.47,366.5,48.37,13 t="Ease-out"
+       button #cre-curve:pre:2 @374.85,361,55.14,24 lb="Spring" ck tab
+        text @384.85,366.5,35.14,13 t="Spring"
+       button #cre-curve:pre:3 @435.99,361,53.25,24 lb="Linear" ck=false tab
+        text @445.99,366.5,33.25,13 t="Linear"
     generic @664,86,416,316
      generic @681,103,382,33
       heading @681,103,382,18 t="GradientEditor (Color Ramp)"

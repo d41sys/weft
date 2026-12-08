@@ -239,62 +239,62 @@ generic @0,0,1100,900
      generic @250,362,812,196
       generic #pro-codeview:gutter @250,362,36,196
        button #pro-codeview:gutter:l:1 @250,370,36,20 lb="Select line 1" tab
-        generic @258,380,12.89,0
-        text @270.89,373.5,7.11,13 t="1"
+        generic @258,380,13.2,0
+        text @271.2,373.5,6.8,13 t="1"
        button #pro-codeview:gutter:l:2 @250,390,36,20 lb="Select line 2" tab
-        generic @258,400,12.89,0
-        text @270.89,393.5,7.11,13 t="2"
+        generic @258,400,13.2,0
+        text @271.2,393.5,6.8,13 t="2"
        button #pro-codeview:gutter:l:3 @250,410,36,20 lb="Select line 3" tab
-        generic @258,420,12.89,0
-        text @270.89,413.5,7.11,13 t="3"
+        generic @258,420,13.2,0
+        text @271.2,413.5,6.8,13 t="3"
        button #pro-codeview:gutter:l:4 @250,430,36,20 lb="Select line 4" tab
-        generic @258,440,12.89,0
-        text @270.89,433.5,7.11,13 t="4"
+        generic @258,440,13.2,0
+        text @271.2,433.5,6.8,13 t="4"
        button #pro-codeview:gutter:l:5 @250,450,36,20 lb="Select line 5" tab
-        generic @258,460,12.89,0
-        text @270.89,453.5,7.11,13 t="5"
+        generic @258,460,13.2,0
+        text @271.2,453.5,6.8,13 t="5"
        button #pro-codeview:gutter:l:6 @250,470,36,20 lb="Select line 6" tab
-        generic @258,480,12.89,0
-        text @270.89,473.5,7.11,13 t="6"
+        generic @258,480,13.2,0
+        text @271.2,473.5,6.8,13 t="6"
        button #pro-codeview:gutter:l:7 @250,490,36,20 lb="Select line 7" tab
-        generic @258,500,12.89,0
-        text @270.89,493.5,7.11,13 t="7"
+        generic @258,500,13.2,0
+        text @271.2,493.5,6.8,13 t="7"
        button #pro-codeview:gutter:l:8 @250,510,36,20 lb="Select line 8" tab
-        generic @258,520,12.89,0
-        text @270.89,513.5,7.11,13 t="8"
+        generic @258,520,13.2,0
+        text @271.2,513.5,6.8,13 t="8"
        button #pro-codeview:gutter:l:9 @250,530,36,20 lb="Select line 9" tab
-        generic @258,540,12.89,0
-        text @270.89,533.5,7.11,13 t="9"
+        generic @258,540,13.2,0
+        text @271.2,533.5,6.8,13 t="9"
       generic @286,362,1,196
       generic @287,362,775,196 sc=0,0,0,0 end
        generic @287,362,775,196
         generic @287,370,775,20
-         text @295,372.5,10,15 t=" "
-         text @311,372.5,437.66,15 t="pub fn render_frame(scene: &Scene, dt: f32) -> FrameStats {"
+         text @295,372,10,16 t=" "
+         text @311,372,474.13,16 t="pub fn render_frame(scene: &Scene, dt: f32) -> FrameStats {"
         generic @287,390,775,20
-         text @295,392.5,10,15 t="+"
-         text @311,392.5,356.06,15 t="    let budget_ms = 8.33; // 120 Hz Metal pacing"
+         text @295,392,10,16 t="+"
+         text @311,392,385.73,16 t="    let budget_ms = 8.33; // 120 Hz Metal pacing"
         generic @287,410,775,20
-         text @295,412.5,10,15 t=" "
-         text @311,412.5,296.72,15 t="    let layout = scene.compute_layout();"
+         text @295,412,10,16 t=" "
+         text @311,412,321.45,16 t="    let layout = scene.compute_layout();"
         generic @287,430,775,20
-         text @295,432.5,10,15 t=" "
-         text @311,432.5,378.32,15 t="    let commands = scene.encode_metal(&layout, dt);"
+         text @295,432,10,16 t=" "
+         text @311,432,409.84,16 t="    let commands = scene.encode_metal(&layout, dt);"
         generic @287,450,775,20
-         text @295,452.5,10,15 t=" "
-         text @311,452.5,267.05,15 t="    if commands.cpu_ms > budget_ms {"
+         text @295,452,10,16 t=" "
+         text @311,452,289.3,16 t="    if commands.cpu_ms > budget_ms {"
         generic @287,470,775,20
-         text @295,472.5,10,15 t=" "
-         text @311,472.5,407.99,15 t="        tracing::warn!(\"frame exceeded 120 Hz budget\");"
+         text @295,472,10,16 t=" "
+         text @311,472,441.99,16 t="        tracing::warn!(\"frame exceeded 120 Hz budget\");"
         generic @287,490,775,20
-         text @295,492.5,10,15 t=" "
-         text @311,492.5,37.09,15 t="    }"
+         text @295,492,10,16 t=" "
+         text @311,492,40.18,16 t="    }"
         generic @287,510,775,20
-         text @295,512.5,10,15 t=" "
-         text @311,512.5,289.3,15 t="    FrameStats::from_commands(commands)"
+         text @295,512,10,16 t=" "
+         text @311,512,313.41,16 t="    FrameStats::from_commands(commands)"
         generic @287,530,775,20
-         text @295,532.5,10,15 t=" "
-         text @311,532.5,7.42,15 t="}"
+         text @295,532,10,16 t=" "
+         text @311,532,8.04,16 t="}"
    generic @232,592,848,352
     generic @232,592,416,352
      generic @249,609,382,33
@@ -369,7 +369,8 @@ generic @0,0,1100,900
          button @696,681,16,16 lb="Toggle Workspace crates" tab
           image @698,683,12,12 deco
          checkbox #pro-checktree:cb:perms-ui @719,681,16,16 lb="Workspace crates" ck=false tab
-          generic @723,688.13,8,1.75
+          generic @719,681,16,16
+           generic #pro-checktree:cb:perms-ui:mixed @723,688,8,2
          image @742,682,14,14 deco
          generic @763,674,285,30
           text @763,681,111.35,16 t="Workspace crates"
@@ -378,20 +379,24 @@ generic @0,0,1100,900
           listitem #pro-checktree:row:c-core @688,706,368,30
            generic @714,721,16,0
            checkbox #pro-checktree:cb:c-core @737,713,16,16 lb="weft-core" ck tab
-            image @739.5,715.5,11,11 deco
+            generic @737,713,16,16
+             image #pro-checktree:cb:c-core:mark @739,715,12,12 deco
            image @760,714,14,14 deco
            generic @781,706,267,30
             text @781,713,59,16 t="weft-core"
           listitem #pro-checktree:row:c-kit @688,738,368,30
            generic @714,753,16,0
            checkbox #pro-checktree:cb:c-kit @737,745,16,16 lb="weft-kit" ck tab
-            image @739.5,747.5,11,11 deco
+            generic @737,745,16,16
+             image #pro-checktree:cb:c-kit:mark @739,747,12,12 deco
            image @760,746,14,14 deco
            generic @781,738,267,30
             text @781,745,46.93,16 t="weft-kit"
           listitem #pro-checktree:row:c-md @688,770,368,30
            generic @714,785,16,0
            checkbox #pro-checktree:cb:c-md @737,777,16,16 lb="weft-md" ck=false tab
+            generic @737,777,16,16
+             generic @745,785,0,0
            image @760,778,14,14 deco
            generic @781,770,267,30
             text @781,777,51.31,16 t="weft-md"
@@ -400,7 +405,8 @@ generic @0,0,1100,900
          button @696,809,16,16 lb="Toggle Targets" tab
           image @698,811,12,12 deco
          checkbox #pro-checktree:cb:perms-targets @719,809,16,16 lb="Targets" ck=false tab
-          generic @723,816.13,8,1.75
+          generic @719,809,16,16
+           generic #pro-checktree:cb:perms-targets:mixed @723,816,8,2
          image @742,810,14,14 deco
          generic @763,802,285,30
           text @763,809,46.45,16 t="Targets"
@@ -409,13 +415,16 @@ generic @0,0,1100,900
           listitem #pro-checktree:row:t-metal @688,834,368,30
            generic @714,849,16,0
            checkbox #pro-checktree:cb:t-metal @737,841,16,16 lb="macOS Metal" ck tab
-            image @739.5,843.5,11,11 deco
+            generic @737,841,16,16
+             image #pro-checktree:cb:t-metal:mark @739,843,12,12 deco
            image @760,842,14,14 deco
            generic @781,834,267,30
             text @781,841,80.86,16 t="macOS Metal"
           listitem #pro-checktree:row:t-vulkan @688,866,368,30
            generic @714,881,16,0
            checkbox #pro-checktree:cb:t-vulkan @737,873,16,16 lb="Linux Vulkan" ck=false tab
+            generic @737,873,16,16
+             generic @745,881,0,0
            image @760,874,14,14 deco
            generic @781,866,267,30
             text @781,873,76.27,16 t="Linux Vulkan"
@@ -481,9 +490,9 @@ generic @0,0,1100,900
            generic #pro-color-input @376,1250,244,36
             generic #pro-color-input:shell @376,1250,244,36
              button #pro-color-input:swatch @383,1257,22,22 lb="Open color picker" tab
-             textbox #pro-color-input:input @413,1251,157.6,34 lb="Accent tint" v="#3B82F6" sel=[7,7] caret=7 tab sc=0,0,0,0 end
-             button #pro-color-input:fmt @578.6,1257,34.4,22 lb="Switch color format" tab
-              text @585.6,1261.5,20.4,13 t="HEX"
+             textbox #pro-color-input:input @413,1251,153.15,34 lb="Accent tint" v="#3B82F6" sel=[7,7] caret=7 tab sc=0,0,0,0 end
+             button #pro-color-input:fmt @574.15,1256,38.85,24 lb="Switch color format" tab
+              text @582.15,1261.5,22.85,13 t="HEX"
     generic @664,960,416,354
      generic @681,977,382,46
       heading @681,977,382,18 t="InlineEdit, ColorInput & Dock"
@@ -495,34 +504,34 @@ generic @0,0,1100,900
       generic #pro-color-standalone @681,1085,382,36
        generic #pro-color-standalone:shell @681,1085,382,36
         button #pro-color-standalone:swatch @688,1092,22,22 lb="Open color picker" tab
-        textbox #pro-color-standalone:input @718,1086,295.6,34 lb="Surface color" v="#3B82F6" sel=[7,7] caret=7 tab sc=0,0,0,0 end
-        button #pro-color-standalone:fmt @1021.6,1092,34.4,22 lb="Switch color format" tab
-         text @1028.6,1096.5,20.4,13 t="HEX"
+        textbox #pro-color-standalone:input @718,1086,291.15,34 lb="Surface color" v="#3B82F6" sel=[7,7] caret=7 tab sc=0,0,0,0 end
+        button #pro-color-standalone:fmt @1017.15,1091,38.85,24 lb="Switch color format" tab
+         text @1025.15,1096.5,22.85,13 t="HEX"
       generic @681,1135,382,92
-       navigation #pro-dock @740.5,1135,263,68 lb="Application dock"
-        generic @749.5,1144,42,50
-         button #pro-dock:code @749.5,1144,42,42 lb="Editor" tab
-          image @761.05,1155.55,18.9,18.9 deco
-         generic @768.5,1190,4,4
-        generic @797.5,1144,42,50
-         button #pro-dock:term @797.5,1144,42,42 lb="Terminal" tab
-          image @809.05,1155.55,18.9,18.9 deco
-         generic @816.5,1190,4,4
-        generic @845.5,1144,42,50
-         button #pro-dock:inbox @845.5,1144,42,42 lb="Inbox" tab
-          image @857.05,1155.55,18.9,18.9 deco
-          generic @873,1139.5,19,19
-           generic @874.5,1141,16,16
-            text @878.79,1142.5,7.42,13 t="3"
-         generic @864.5,1190,4,4
-        generic @895.5,1155.35,1,27.3
-        generic @904.5,1144,42,50
-         button #pro-dock:bot @904.5,1144,42,42 lb="Assistant" tab
-          image @916.05,1155.55,18.9,18.9 deco
-         generic @923.5,1190,4,4
-        generic @952.5,1144,42,50
-         button #pro-dock:cfg @952.5,1144,42,42 lb="Settings" tab
-          image @964.05,1155.55,18.9,18.9 deco
-         generic @971.5,1190,4,4
+       navigation #pro-dock @742.5,1135,259,68 lb="Application dock"
+        generic @751.5,1144,42,50
+         button #pro-dock:code @751.5,1144,42,42 lb="Editor" tab
+          image @763.05,1155.55,18.9,18.9 deco
+         generic @770.5,1190,4,4
+        generic @799.5,1144,42,50
+         button #pro-dock:term @799.5,1144,42,42 lb="Terminal" tab
+          image @811.05,1155.55,18.9,18.9 deco
+         generic @818.5,1190,4,4
+        generic @847.5,1144,42,50
+         button #pro-dock:inbox @847.5,1144,42,42 lb="Inbox" tab
+          image @859.05,1155.55,18.9,18.9 deco
+          generic @875,1139.5,19,19
+           generic @876.5,1141,16,16
+            text @880.79,1142.5,7.42,13 t="3"
+         generic @866.5,1190,4,4
+        generic @895.5,1144,1,50
+        generic @902.5,1144,42,50
+         button #pro-dock:bot @902.5,1144,42,42 lb="Assistant" tab
+          image @914.05,1155.55,18.9,18.9 deco
+         generic @921.5,1190,4,4
+        generic @950.5,1144,42,50
+         button #pro-dock:cfg @950.5,1144,42,42 lb="Settings" tab
+          image @962.05,1155.55,18.9,18.9 deco
+         generic @969.5,1190,4,4
        text #pro-dock-note @818.51,1211,106.98,16 t="Active app: Editor"
  group #toasts @1084,884,0,0 lb="Notifications"
