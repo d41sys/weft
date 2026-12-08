@@ -48,9 +48,14 @@ mod agent_ui;
 mod ai_ops;
 mod alignment_matrix;
 mod angle_slider;
+mod animation;
 mod app_patterns;
 mod avatar;
+mod background;
+mod block_quote;
+mod book;
 mod breadcrumb;
+mod breakpoint;
 mod button;
 mod card;
 mod chart;
@@ -86,19 +91,24 @@ mod donut_chart;
 mod dropzone;
 pub mod effects;
 mod enterprise;
+mod fade;
 mod field;
 mod file_kind;
 mod filter_bar;
 mod find_bar;
+mod flex;
 mod gantt;
 mod gauge;
 mod geo_map;
 mod gradient_editor;
+mod grid;
 pub mod headless;
 mod heatmap;
 mod hotkey_sheet;
 mod hover;
 mod image_zoom;
+mod infinite_scroll;
+mod inline_code;
 mod inline_edit;
 mod input_otp;
 mod input_shell;
@@ -110,8 +120,11 @@ mod kinetic;
 mod knob;
 mod link;
 mod log_viewer;
+mod logo;
 mod look;
+mod mask;
 mod media;
+mod media_view;
 mod menubar;
 mod meter;
 mod motion_kit;
@@ -134,9 +147,13 @@ mod radio_cards;
 mod range_slider;
 mod result_view;
 mod save_bar;
+mod schematic;
 mod scroll_bar;
+mod scroll_lock;
 mod scroll_progress;
+mod scroller;
 mod search;
+mod section;
 mod segment_track;
 mod segmented;
 mod select;
@@ -204,13 +221,22 @@ pub use ai_ops::{
 };
 pub use alignment_matrix::{AlignPos, AlignmentMatrix};
 pub use angle_slider::AngleSlider;
+pub use animation::{
+    Animation, AnimationModel, AnimationPreset, AnimationTiming, AnimationTrigger, SlideFrom,
+    animation_start,
+};
 pub use app_patterns::{
     AnchorToc, BillingCycle, CommentEntry, CommentThread, NavigationRail, NotifFilter,
     NotificationCenter, NotificationItem, PricingTable, PricingTier, RailItem, ReactionBar,
     ReactionItem, SpeedDial, SpeedDialAction, TocHeading,
 };
 pub use avatar::Avatar;
+pub use background::{Background, DotsLayer, GradientLayer, GridLayer, LinesLayer, dot_centres};
+pub use block_quote::{BlockQuote, QuoteAlign};
+pub use book::{Book, BookModel, leaf_width};
 pub use breadcrumb::{Breadcrumb, Crumb};
+pub use breakpoint::Layout;
+pub use breakpoint::{Breakpoint, Responsive};
 pub use button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
 pub use card::{Card, CardStyle};
 pub use chart::{BarChart, BarPoint, LineChart, LineSeries};
@@ -276,24 +302,30 @@ pub use effects::{
     letter_scramble, lightning_flash, mark_points, matrix_delay, matrix_light, particle_push,
     reveal_stagger, shine_light, split_countdown, tilt_pose,
 };
+pub use effects::{RevealModel, RevealScroll};
 pub use enterprise::{
     CronBuilder, Currency, CurrencyInput, EqBand, Equalizer, PinPad, QueryBuilder, QueryCombinator,
     QueryRule, RichFormat, RichTextToolbar, Wizard, WizardStep, describe_cron, format_currency,
     format_query,
 };
+pub use fade::{Fade, FadeEdge};
 pub use field::Field;
 pub use file_kind::FileKind;
 pub use filter_bar::{FilterBar, FilterFacet};
 pub use find_bar::{FindBar, FindBarModel};
+pub use flex::{Corner, Flex, FlexAxis, Place, Space, Surface};
 pub use gantt::{GanttChart, GanttTask};
 pub use gauge::{Gauge, Sparkline};
 pub use geo_map::{GeoArc, GeoMap, GeoPin, GeoPoint, geo_arc_control, project_equirectangular};
 pub use gradient_editor::{GradientEditor, GradientStop};
+pub use grid::{Grid, auto_fit_columns, masonry_columns};
 pub use headless::{DisclosureState, ListNav, RovingAxis, RovingFocus, RovingOutcome};
 pub use heatmap::{Heatmap, bucket_level};
 pub use hotkey_sheet::{HotkeyBinding, HotkeyGroup, HotkeySheet, filter_hotkeys};
 pub use hover::{HoverCard, HoverModel};
 pub use image_zoom::ImageZoom;
+pub use infinite_scroll::{InfiniteScroll, near_end};
+pub use inline_code::InlineCode;
 pub use inline_edit::{InlineEdit, InlineEditModel};
 pub use input_otp::{InputOtp, InputOtpModel};
 pub use input_shell::{InputShell, InputSize};
@@ -309,8 +341,12 @@ pub use kinetic::{
 pub use knob::{Knob, KnobModel};
 pub use link::{Link, LinkUnderline, LinkVariant};
 pub use log_viewer::{LogEntry, LogLevel, LogViewer, filter_logs};
+pub use logo::{Logo, LogoSize, monogram};
 pub use look::hover_veil;
+pub use mask::{Mask, MaskShape, mask_stops};
 pub use media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
+pub use media::{MediaPlayer, stage_aspect};
+pub use media_view::{Media, MediaShows, media_shows};
 pub use menubar::{Menubar, MenubarMenu, MenubarModel};
 pub use meter::Meter;
 pub use motion_kit::{
@@ -340,13 +376,18 @@ pub use radio_cards::{RadioCard, RadioCards};
 pub use range_slider::{RangeHandle, RangeSlider, RangeSliderEvent, RangeSliderModel};
 pub use result_view::{ResultKind, ResultView};
 pub use save_bar::ContextualSaveBar;
+pub use schematic::{PartShape, PartState, Schematic, SchematicLine, SchematicPart, route_line};
 pub use scroll_bar::ScrollBar;
+pub use scroll_lock::ScrollLock;
 pub use scroll_progress::{ScrollProgress, ScrollProgressEdge, scroll_progress_ratio};
+pub use scroller::{ScrollAxis, Scroller, ScrollerModel, marquee_step, scroll_page_target};
 pub use search::{SearchBar, SearchMatch, fuzzy_match};
+pub use section::{Section, SectionLayout};
 pub use segment_track::{Segment, SegmentTrack};
 pub use segmented::Segmented;
 pub use select::Select;
 pub use selection::Selection;
+pub use settings::SettingsBlocks;
 pub use settings::{SettingsCard, SettingsRow, Swatch, SwatchPicker};
 pub use shaders::{
     ShaderBackdrop, ShaderCategory, ShaderPreset, ShaderStudio, ShaderSwatch, bayer_4x4,
@@ -356,11 +397,13 @@ pub use shortcut_recorder::{ShortcutChord, ShortcutRecorder, ShortcutRecorderMod
 pub use showcase::{
     AspectRatio, AvatarGroup, Carousel, Rating, StatCard, StepItem, StepState, Steps,
 };
+pub use showcase::{CarouselMode, snap_index};
 pub use showcase_blocks::{
     CtaBanner, CtaLayout, DeckSlide, DirectoryItem, FooterBlock, FooterColumn, LogoCloud,
     ResourceDirectory, ShowcaseStep, SlideDeckPreview, SplitShowcase, Testimonial, TestimonialGrid,
     filter_directory,
 };
+pub use showcase_blocks::{FamilyProduct, family_siblings};
 pub use sidebar::{Sidebar, SidebarModel, SidebarRow, SidebarSection};
 pub use signature_pad::{SignatureModel, SignaturePad};
 pub use slider::{Slider, SliderEvent, SliderModel};
@@ -384,6 +427,7 @@ pub use studio_collab::{
 pub use suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
 pub use surface::{Banner, BannerVariant, EmptyState};
 pub use tab_group::{GroupedTab, TabGroupSpec, TabGroups};
+pub use table::page_rows;
 pub use table::{CellEdit, Column, Table, TableEdit, TableModel, sort_rows};
 pub use tabs::{TabItem, Tabs, TabsModel, TabsVariant};
 pub use tactile::{
@@ -431,7 +475,10 @@ pub use zoom_pan::{ZoomPan, ZoomPanModel};
 /// Layer 1 — Design-system foundations: hover/surface veils, tones, choices, selection, and
 /// headless state machines.
 pub mod foundations {
+    pub use crate::breakpoint::Layout;
+    pub use crate::breakpoint::{Breakpoint, Responsive};
     pub use crate::choice::{Choice, Tone};
+    pub use crate::flex::{Corner, FlexAxis, Place, Space, Surface};
     pub use crate::headless::{DisclosureState, ListNav, RovingAxis, RovingFocus, RovingOutcome};
     pub use crate::look::{
         PRESS_SCALE, PRESS_SCALE_CARD, PRESS_SCALE_COMPACT, hover_veil, popover_enter,
@@ -444,7 +491,16 @@ pub mod foundations {
 /// Layer 2 — Core UI primitives, overlays, navigation chrome, feedback, and visual effects.
 pub mod primitives {
     pub use crate::action_bar::{ActionBar, ActionBarItem};
+    pub use crate::animation::{
+        Animation, AnimationModel, AnimationPreset, AnimationTiming, AnimationTrigger, SlideFrom,
+        animation_start,
+    };
     pub use crate::avatar::Avatar;
+    pub use crate::background::{
+        Background, DotsLayer, GradientLayer, GridLayer, LinesLayer, dot_centres,
+    };
+    pub use crate::block_quote::{BlockQuote, QuoteAlign};
+    pub use crate::book::{Book, BookModel, leaf_width};
     pub use crate::breadcrumb::{Breadcrumb, Crumb};
     pub use crate::button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
     pub use crate::card::{Card, CardStyle};
@@ -456,8 +512,13 @@ pub mod primitives {
     pub use crate::dialog::{AlertDialog, Dialog, Edge, Sheet};
     pub use crate::divider::Divider;
     pub use crate::dock::{Dock, DockItem};
+    pub use crate::fade::{Fade, FadeEdge};
     pub use crate::file_kind::FileKind;
+    pub use crate::flex::Flex;
+    pub use crate::grid::{Grid, auto_fit_columns, masonry_columns};
     pub use crate::hover::{HoverCard, HoverModel};
+    pub use crate::infinite_scroll::{InfiniteScroll, near_end};
+    pub use crate::inline_code::InlineCode;
     pub use crate::input_shell::{InputShell, InputSize};
     pub use crate::kbd::{Kbd, KbdVariant};
     pub use crate::kinetic::{
@@ -466,6 +527,8 @@ pub mod primitives {
         beam_curve_points, grid_distance, total_cost_usd,
     };
     pub use crate::link::{Link, LinkUnderline, LinkVariant};
+    pub use crate::logo::{Logo, LogoSize, monogram};
+    pub use crate::mask::{Mask, MaskShape, mask_stops};
     pub use crate::menubar::{Menubar, MenubarMenu, MenubarModel};
     pub use crate::notes::{Note, NoteBlock, NoteStepStatus};
     pub use crate::ops_alarms::{
@@ -483,7 +546,12 @@ pub mod primitives {
     pub use crate::result_view::{ResultKind, ResultView};
     pub use crate::save_bar::ContextualSaveBar;
     pub use crate::scroll_bar::ScrollBar;
+    pub use crate::scroll_lock::ScrollLock;
     pub use crate::scroll_progress::{ScrollProgress, ScrollProgressEdge, scroll_progress_ratio};
+    pub use crate::scroller::{
+        ScrollAxis, Scroller, ScrollerModel, marquee_step, scroll_page_target,
+    };
+    pub use crate::section::{Section, SectionLayout};
     pub use crate::segment_track::{Segment, SegmentTrack};
     pub use crate::shaders::{
         ShaderBackdrop, ShaderCategory, ShaderPreset, ShaderStudio, ShaderSwatch, bayer_4x4,
@@ -492,6 +560,7 @@ pub mod primitives {
     pub use crate::showcase::{
         AspectRatio, AvatarGroup, Carousel, Rating, StatCard, StepItem, StepState, Steps,
     };
+    pub use crate::showcase::{CarouselMode, snap_index};
     pub use crate::sidebar::{Sidebar, SidebarModel, SidebarRow, SidebarSection};
     pub use crate::snippet::Snippet;
     pub use crate::split::{Split, SplitAxis, SplitModel};
@@ -586,6 +655,7 @@ pub mod dataviz {
         BridgeWaterfall, SlopeChart, SlopeItem, WaterfallBar, WaterfallKind, WaterfallStep,
         compute_bridge_steps, slope_bounds,
     };
+    pub use crate::table::page_rows;
     pub use crate::table::{CellEdit, Column, Table, TableEdit, TableModel, sort_rows};
     pub use crate::telemetry::{
         CategoryBar, CategorySlice, DeltaBar, Tracker, TrackerSlice, category_cap_summary,
@@ -655,6 +725,8 @@ pub mod modules {
     pub use crate::inspector::{Inspector, InspectorRow, InspectorSection};
     pub use crate::kanban::{KanbanBoard, KanbanCard, KanbanColumn, KanbanMove, apply_kanban_move};
     pub use crate::media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
+    pub use crate::media::{MediaPlayer, stage_aspect};
+    pub use crate::media_view::{Media, MediaShows, media_shows};
     pub use crate::motion_kit::{
         CardStack, CodeTabItem, CodeTabs, DrilldownAction, DrilldownPanel, DrilldownView,
         ExpandableToolbar, OrbitDiagram, OrbitNode, PopoverForm, PopoverFormOption,
@@ -663,6 +735,10 @@ pub mod modules {
     pub use crate::node_graph::{GraphEdge, GraphNode, NodeGraph};
     pub use crate::page::Page;
     pub use crate::prompt_grid::{PromptCard, PromptGrid};
+    pub use crate::schematic::{
+        PartShape, PartState, Schematic, SchematicLine, SchematicPart, route_line,
+    };
+    pub use crate::settings::SettingsBlocks;
     pub use crate::settings::{SettingsCard, SettingsRow, Swatch, SwatchPicker};
     pub use crate::studio_collab::{
         CanvasBox, MediaAsset, MediaKind, MediaLibrary, MediaViewMode, OgCard, OgData, PeerCursor,
@@ -688,6 +764,7 @@ pub mod blocks {
         ResourceDirectory, ShowcaseStep, SlideDeckPreview, SplitShowcase, Testimonial,
         TestimonialGrid, filter_directory,
     };
+    pub use crate::showcase_blocks::{FamilyProduct, family_siblings};
     pub use crate::templates::{
         AiWorkspaceBlock, AuthCard, AuthMode, DashboardBlock, DashboardKpi, HeroSection, HeroStat,
         OnboardingBlock, OnboardingRole, SettingsPageBlock, SettingsTab,
