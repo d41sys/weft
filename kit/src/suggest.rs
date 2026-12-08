@@ -457,7 +457,7 @@ impl<S: 'static> Suggest<S> {
             )
             .estimate(|_| ROW_H)
         };
-        let panel = overlay_surface(&t, col())
+        let panel = col()
             .w(self.width)
             .h(rows_h + 2.0 * t.spacing.s1)
             .pad(t.spacing.s1)
@@ -471,7 +471,9 @@ impl<S: 'static> Suggest<S> {
         if n > 0 {
             field = field.active_descendant(format!("{list_key}:{active}"));
         }
-        let mut pop = overlay()
+        // The overlay carries the surface and its enter and exit, so the list stays while it
+        // fades out.
+        let mut pop = overlay_surface(&t, overlay())
             .key(popup_key)
             .role(Role::ListBox)
             .label(self.label.clone())

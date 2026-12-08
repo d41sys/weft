@@ -165,9 +165,14 @@ fn top_bar(s: &App, entry: &'static Entry, cx: &Cx) -> El<App> {
                 .grow(1.0),
         )
         .child(
-            ThemeSwitcher::new("theme", "Appearance", s.style.scheme)
-                .on_change(|s: &mut App, _, choice| s.style.scheme = choice)
-                .build(cx),
+            ThemeSwitcher::new(
+                "theme",
+                "Appearance",
+                ["Light", "Dark", "System"],
+                s.style.scheme,
+            )
+            .on_change(|s: &mut App, _, choice| s.style.scheme = choice)
+            .build(cx),
         )
         .child(
             IconButton::new("style-toggle", "Style", Builtin::Settings)

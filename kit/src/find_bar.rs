@@ -11,7 +11,7 @@ use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::{Action, disclosure_body, disclosure_chevron, held, hover, pressable, quick};
+use crate::look::{Action, disclosure_body};
 
 /// State for an editor [`FindBar`] stored in application state `S`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -168,30 +168,20 @@ impl<S: 'static> FindBar<S> {
         let get = self.get;
 
         // The rotating chevron that shows the Replace row.
-        let side = ButtonSize::Compact.height();
-        let mut toggle_rep = el()
-            .key(format!("{}:toggle-rep", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label("Toggle replace")
-            .expanded(self.model.show_replace)
-            .size(side, side)
-            .shrink(0.0)
-            .center()
-            .radius(t.radii.small)
-            .fill(Color::TRANSPARENT)
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
-            .animate(quick(t))
-            .child(disclosure_chevron(
-                self.model.show_replace,
-                13.0,
-                c.text_muted,
-            ));
+        let shown = self.model.show_replace;
+        let mut toggle_rep = IconButton::new(
+            format!("{}:toggle-rep", self.key),
+            "Toggle replace",
+            Builtin::ChevronRight,
+        )
+        .size(ButtonSize::Compact)
+        .tone(Tone::Neutral)
+        .selected(shown)
+        .turn(if shown { 90.0 } else { 0.0 });
         if let Some(get) = get {
-            toggle_rep = toggle_rep.on_press_with(move |s, _| get(s).toggle_replace());
+            toggle_rep = toggle_rep.on_press(move |s, _| get(s).toggle_replace());
         }
-        let toggle_rep = pressable(t, toggle_rep, false);
+        let toggle_rep = toggle_rep.build(cx).expanded(shown);
 
         let find_key = format!("{}:find", self.key);
         let find_focused = cx.is_focused(&find_key);

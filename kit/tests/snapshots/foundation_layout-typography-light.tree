@@ -151,9 +151,8 @@ generic @0,0,1100,900
         text @315.06,421,743.94,18 t="11 px is the floor: nothing in the kit is set smaller."
       generic #typography-scale:code @301,451,758,36
        button #typography-scale:code:header @301,451,758,36 lb="Code" tab
-        image #typography-scale:code:chevron @313,462,14,14 deco
-        generic @335,461,712,16
-         text @335,461,712,16 t="Code"
+        image #typography-scale:code:header:chevron @313,462,14,14 deco
+        text @335,461,712,16 t="Code"
        generic #typography-scale:code:wrap @301,487,758,0
      generic #typography-weights @280,532,800,210
       generic @301,553,758,22
@@ -173,7 +172,6 @@ generic @0,0,1100,900
         text @301,655,758,18 t="inset = ((h - 2 * b) - child_h) / 2"
       generic #typography-weights:code @301,685,758,36
        button #typography-weights:code:header @301,685,758,36 lb="Code" tab
-        image #typography-weights:code:chevron @313,696,14,14 deco
-        generic @335,695,712,16
-         text @335,695,712,16 t="Code"
+        image #typography-weights:code:header:chevron @313,696,14,14 deco
+        text @335,695,712,16 t="Code"
        generic #typography-weights:code:wrap @301,721,758,0
