@@ -1793,6 +1793,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "media",
                 "motion_kit",
                 "node_graph",
+                "og_card",
                 "page",
                 "prompt_grid",
                 "settings",

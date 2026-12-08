@@ -121,6 +121,7 @@ mod multi_select;
 mod node_graph;
 mod notes;
 mod number_input;
+mod og_card;
 mod ops_alarms;
 mod option_row;
 mod org_chart;
@@ -326,6 +327,7 @@ pub use multi_select::{MultiSelect, MultiSelectModel, MultiSelectOption, toggle_
 pub use node_graph::{GraphEdge, GraphNode, NodeGraph};
 pub use notes::{Note, NoteBlock, NoteStepStatus};
 pub use number_input::{NumberEvent, NumberInput, NumberModel, snap_and_clamp};
+pub use og_card::{OgCard, OgData, OgDirection, OgPart, OgSize, og_host};
 pub use ops_alarms::{
     Alarm, AlarmCounts, AlarmFilter, AlarmList, AlarmMark, AlarmPriority, AlarmState, Annunciator,
     ConfirmButton, acknowledge_alarm, count_alarms, filter_alarms, needs_acknowledge, sort_alarms,
@@ -379,10 +381,10 @@ pub use status_bar::{StatusBar, StatusBarItem};
 pub use status_indicator::{StatusIndicator, StatusSize, StatusState};
 pub use strength::{PasswordStrength, Spoiler, StrengthScore};
 pub use studio_collab::{
-    CanvasBox, MediaAsset, MediaKind, MediaLibrary, MediaViewMode, OgCard, OgData, PeerCursor,
-    PeerCursorData, PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock,
-    ScrubberTrack, SnapAxis, SnapGuide, SnapGuides, TransformHandles, filter_media_assets,
-    fmt_timecode, snap_canvas_box,
+    CanvasBox, MediaAsset, MediaKind, MediaLibrary, MediaViewMode, PeerCursor, PeerCursorData,
+    PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock, ScrubberTrack,
+    SnapAxis, SnapGuide, SnapGuides, TransformHandles, filter_media_assets, fmt_timecode,
+    snap_canvas_box,
 };
 pub use suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
 pub use surface::{Banner, BannerVariant, EmptyState};
@@ -666,14 +668,15 @@ pub mod modules {
         card_stack_offset, orbit_node_position,
     };
     pub use crate::node_graph::{GraphEdge, GraphNode, NodeGraph};
+    pub use crate::og_card::{OgCard, OgData, OgDirection, OgPart, OgSize, og_host};
     pub use crate::page::Page;
     pub use crate::prompt_grid::{PromptCard, PromptGrid};
     pub use crate::settings::{SettingsCard, SettingsRow, Swatch, SwatchPicker};
     pub use crate::studio_collab::{
-        CanvasBox, MediaAsset, MediaKind, MediaLibrary, MediaViewMode, OgCard, OgData, PeerCursor,
-        PeerCursorData, PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock,
-        ScrubberTrack, SnapAxis, SnapGuide, SnapGuides, TransformHandles, filter_media_assets,
-        fmt_timecode, snap_canvas_box,
+        CanvasBox, MediaAsset, MediaKind, MediaLibrary, MediaViewMode, PeerCursor, PeerCursorData,
+        PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock, ScrubberTrack,
+        SnapAxis, SnapGuide, SnapGuides, TransformHandles, filter_media_assets, fmt_timecode,
+        snap_canvas_box,
     };
     pub use crate::suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
     pub use crate::terminal::{Terminal, TerminalLine, TerminalModel};
