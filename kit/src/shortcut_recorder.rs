@@ -5,9 +5,10 @@ use std::rc::Rc;
 
 use weft::{Align, Builtin, Cx, El, Key, KeyEvent, Mods, Role, icon, row, text};
 
+use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
 use crate::kbd::{Kbd, KbdVariant};
-use crate::look::{Handler, held, hover, pressable, quick, tone_tint};
+use crate::look::{Handler, pressable, quick, tone_tint};
 
 /// A recorded keyboard shortcut chord (`mods` + primary `key`).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -279,27 +280,22 @@ impl<S: 'static> ShortcutRecorder<S> {
             && let Some(get) = get
         {
             let clear_cb = on_change;
-            let clear = row()
-                .key(format!("{}:clear", self.key))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
-                .label("Clear shortcut")
-                .size(28.0, 28.0)
-                .shrink(0.0)
-                .margin_xy(3.0, 0.0)
-                .radius(t.radii.small)
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .center()
-                .child(icon(Builtin::Close).size(14.0).color(c.text_muted).el())
-                .on_press_with(move |s, a| {
-                    get(s).clear();
-                    if let Some(cb) = &clear_cb {
-                        cb(s, a, None);
-                    }
-                });
-            frame = frame.child(pressable(t, clear, false));
+            let clear = IconButton::new(
+                format!("{}:clear", self.key),
+                "Clear shortcut",
+                Builtin::Close,
+            )
+            .size(ButtonSize::Compact)
+            .tone(Tone::Neutral)
+            .on_press(move |s, a| {
+                get(s).clear();
+                if let Some(cb) = &clear_cb {
+                    cb(s, a, None);
+                }
+            })
+            .build(cx)
+            .margin_xy(3.0, 0.0);
+            frame = frame.child(clear);
         }
         frame
     }

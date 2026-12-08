@@ -13,7 +13,6 @@ use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
     collapse_exit, expand_spring, gentle, held, hover, quick, reveal_slip, selected_fill,
-    slip_spring,
 };
 use crate::status_indicator::{StatusIndicator, StatusSize};
 
@@ -292,13 +291,8 @@ impl<S: 'static> Sidebar<S> {
                     .radius(t.radii.small)
                     .hover_fill(hover(t))
                     .child(
-                        icon(Builtin::ChevronRight)
-                            .size(12.0)
-                            .color(c.text_muted)
-                            .el()
-                            .key(format!("{key}:sec:{}:chev", section.id))
-                            .rotate(if folded { 0.0 } else { 90.0 })
-                            .animate(slip_spring()),
+                        crate::look::disclosure_chevron(!folded, 12.0, c.text_muted)
+                            .key(format!("{key}:sec:{}:chev", section.id)),
                     )
                     .child(
                         text(section.title.clone())

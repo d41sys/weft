@@ -3,8 +3,10 @@
 
 use std::rc::Rc;
 
-use weft::{Align, Builtin, Cx, El, Key, KeyEvent, Reorder, Role, col, el, icon, row, text};
+use weft::{Align, Builtin, Cx, El, Key, KeyEvent, Reorder, Role, col, row, text};
 
+use crate::button::{ButtonSize, IconButton};
+use crate::choice::Tone;
 use crate::containers::Grip;
 use crate::divider::Divider;
 use crate::look::{hover, pressable, quick};
@@ -151,18 +153,16 @@ impl<S: 'static> SortableList<S> {
                 let can_up = idx > 0;
                 let can_dn = idx + 1 < count;
 
-                let mut up_btn = el()
-                    .key(format!("{}:{}:up", self.key, item.key))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label("Move up")
-                    .size(24.0, 24.0)
-                    .radius(t.radii.small)
-                    .hover_fill(hover(t))
-                    .center()
-                    .child(icon(Builtin::ChevronUp).size(13.0).color(c.text_muted).el());
+                let mut up_btn = IconButton::new(
+                    format!("{}:{}:up", self.key, item.key),
+                    "Move up",
+                    Builtin::ChevronUp,
+                )
+                .size(ButtonSize::XSmall)
+                .tone(Tone::Neutral)
+                .disabled(!can_up);
                 if can_up {
-                    up_btn = up_btn.on_press_with(move |s, _| {
+                    up_btn = up_btn.on_press(move |s, _| {
                         up_cb(
                             s,
                             SortableMove {
@@ -173,23 +173,16 @@ impl<S: 'static> SortableList<S> {
                     });
                 }
 
-                let mut dn_btn = el()
-                    .key(format!("{}:{}:down", self.key, item.key))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label("Move down")
-                    .size(24.0, 24.0)
-                    .radius(t.radii.small)
-                    .hover_fill(hover(t))
-                    .center()
-                    .child(
-                        icon(Builtin::ChevronDown)
-                            .size(13.0)
-                            .color(c.text_muted)
-                            .el(),
-                    );
+                let mut dn_btn = IconButton::new(
+                    format!("{}:{}:down", self.key, item.key),
+                    "Move down",
+                    Builtin::ChevronDown,
+                )
+                .size(ButtonSize::XSmall)
+                .tone(Tone::Neutral)
+                .disabled(!can_dn);
                 if can_dn {
-                    dn_btn = dn_btn.on_press_with(move |s, _| {
+                    dn_btn = dn_btn.on_press(move |s, _| {
                         dn_cb(
                             s,
                             SortableMove {
@@ -203,8 +196,8 @@ impl<S: 'static> SortableList<S> {
                 line = line.child(
                     row()
                         .gap(2.0)
-                        .child(pressable(t, up_btn, !can_up))
-                        .child(pressable(t, dn_btn, !can_dn)),
+                        .child(up_btn.build(cx))
+                        .child(dn_btn.build(cx)),
                 );
             }
 
