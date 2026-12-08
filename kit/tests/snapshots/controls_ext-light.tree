@@ -156,7 +156,7 @@ generic @0,0,1100,900
  generic #page-controls_ext @224,12,864,876
   generic @232,20,848,66
    heading @232,20,848,30 t="Controls & icons"
-   text @232,54,848,32 t="TextInput, drag-to-scrub NumberInput, segmented DateField, RadioCards, Radar, LinearGauge, Link, ContextMenu, rich Tooltip, SearchBar, and the full searchable 72-icon built-in vector catalog."
+   text @232,54,848,32 t="TextInput, drag-to-scrub NumberInput, segmented DateField, RadioCards, Radar, LinearGauge, Link, ContextMenu, rich Tooltip, SearchBar, and the full searchable built-in vector icon catalog."
   generic @232,102,848,778 sc=0,0,0,1603
    generic @232,102,848,266
     generic @232,102,416,266

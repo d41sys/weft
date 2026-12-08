@@ -214,7 +214,7 @@ generic @0,0,1100,900
        text @681,-897,382,26 t="Proportional conversion pipeline with stage volume labels and right-aligned retention percentages."
       image #dv-funnel @681,-859,382,154 lb="Activation funnel"
        generic @681,-859,382,154
-        generic #fn-0 @681,-859,382,26
+        generic #dv-funnel:row:0 @681,-859,382,26
          text @681,-852.5,78,13 t="Visitors"
          generic @767,-859,248,26
           generic @767,-846,0,0
@@ -222,7 +222,7 @@ generic @0,0,1100,900
            text @874,-852.5,34,13 t="12400"
           generic @1015,-846,0,0
          text @1023,-852.5,40,13 t="100%"
-        generic #fn-1 @681,-827,382,26
+        generic #dv-funnel:row:1 @681,-827,382,26
          text @681,-820.5,78,13 t="Downloads"
          generic @767,-827,248,26
           generic @767,-814,51.75,0
@@ -230,7 +230,7 @@ generic @0,0,1100,900
            text @877.4,-820.5,27.2,13 t="6820"
           generic @963.25,-814,51.75,0
          text @1023,-820.5,40,13 t="55%"
-        generic #fn-2 @681,-795,382,26
+        generic #dv-funnel:row:2 @681,-795,382,26
          text @681,-788.5,78,13 t="Active devs"
          generic @767,-795,248,26
           generic @767,-782,83.38,0
@@ -238,7 +238,7 @@ generic @0,0,1100,900
            text @877.4,-788.5,27.2,13 t="3410"
           generic @931.63,-782,83.38,0
          text @1023,-788.5,40,13 t="28%"
-        generic #fn-3 @681,-763,382,26
+        generic #dv-funnel:row:3 @681,-763,382,26
          text @681,-756.5,78,13 t="Shipped apps"
          generic @767,-763,248,26
           generic @767,-750,94.3,0
@@ -246,7 +246,7 @@ generic @0,0,1100,900
            text @877.4,-756.5,27.2,13 t="1490"
           generic @920.7,-750,94.3,0
          text @1023,-756.5,40,13 t="12%"
-        generic #fn-4 @681,-731,382,26
+        generic #dv-funnel:row:4 @681,-731,382,26
          text @681,-724.5,78,13 t="Enterprise"
          generic @767,-731,248,26
           generic @767,-718,94.3,0
