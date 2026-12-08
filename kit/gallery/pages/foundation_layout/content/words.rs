@@ -1,0 +1,854 @@
+//! The Content pages made of words: Heading, Text, BlockQuote, InlineCode, Kbd, List,
+//! DescriptionList, Timeline, Note and Spoiler.
+
+use weft::{Align, Builtin, Cx, El, col, row, wrap_row};
+use weft_kit::{
+    BlockQuote, DescriptionList, DescriptionRow, Heading, InlineCode, Kbd, KbdVariant, List,
+    ListItem, Note, NoteStepStatus, QuoteAlign, Spoiler, Text, TextInk, Timeline, TimelineItem,
+    Tone, TypeSize, TypeWeight,
+};
+
+use super::readout;
+use crate::App;
+use crate::doc::{DocPage, Example};
+
+const SIZES: [(TypeSize, &str); 5] = [
+    (TypeSize::Xl, "Xl"),
+    (TypeSize::Lg, "Lg"),
+    (TypeSize::Md, "Md"),
+    (TypeSize::Sm, "Sm"),
+    (TypeSize::Xs, "Xs"),
+];
+
+const WEIGHTS: [(TypeWeight, &str); 4] = [
+    (TypeWeight::Regular, "Regular"),
+    (TypeWeight::Medium, "Medium"),
+    (TypeWeight::Semibold, "Semibold"),
+    (TypeWeight::Bold, "Bold"),
+];
+
+const INKS: [(TextInk, &str); 4] = [
+    (TextInk::Strong, "Strong"),
+    (TextInk::Body, "Body"),
+    (TextInk::Muted, "Muted"),
+    (TextInk::Faint, "Faint"),
+];
+
+const TONES: [(Tone, &str); 5] = [
+    (Tone::Neutral, "Neutral"),
+    (Tone::Accent, "Accent"),
+    (Tone::Success, "Success"),
+    (Tone::Warning, "Warning"),
+    (Tone::Danger, "Danger"),
+];
+
+/// A name in small mono type beside a specimen.
+fn label(cx: &Cx, words: &str) -> El<App> {
+    Text::new(words)
+        .size(TypeSize::Xs)
+        .ink(TextInk::Muted)
+        .mono(true)
+        .build(cx)
+        .w(80.0)
+        .shrink(0.0)
+}
+
+/// One specimen per row, named on its left.
+fn specimens(cx: &Cx, rows: impl IntoIterator<Item = (&'static str, El<App>)>) -> El<App> {
+    let t = cx.theme();
+    col()
+        .w_full()
+        .gap(t.spacing.s3)
+        .children(rows.into_iter().map(|(name, el)| {
+            row()
+                .w_full()
+                .align(Align::Center)
+                .gap(t.spacing.s3)
+                .child(label(cx, name))
+                .child(el)
+        }))
+}
+
+pub fn heading(s: &App, cx: &Cx) -> El<App> {
+    let t = cx.theme();
+    DocPage::of("heading")
+        .once_ui("components/heading")
+        .example(
+            Example::new(
+                "heading-sizes",
+                "Sizes",
+                specimens(
+                    cx,
+                    SIZES.map(|(size, name)| {
+                        (
+                            name,
+                            Heading::new("Ship the release notes").size(size).build(cx),
+                        )
+                    }),
+                ),
+            )
+            .description("Five steps of the theme's type scale; Md is the default.")
+            .code(r#"Heading::new("Ship the release notes").size(TypeSize::Lg).build(cx)"#)
+            .note("A page has one Xl or Lg title; sections step down from there."),
+        )
+        .example(
+            Example::new(
+                "heading-weights",
+                "Weights",
+                specimens(
+                    cx,
+                    WEIGHTS.map(|(weight, name)| {
+                        (
+                            name,
+                            Heading::new("Quarterly review")
+                                .size(TypeSize::Lg)
+                                .weight(weight)
+                                .build(cx),
+                        )
+                    }),
+                ),
+            )
+            .description("Headings are semibold unless told otherwise.")
+            .code(
+                r#"Heading::new("Quarterly review")
+    .size(TypeSize::Lg)
+    .weight(TypeWeight::Bold)
+    .build(cx)"#,
+            ),
+        )
+        .example(
+            Example::new(
+                "heading-color",
+                "Ink and tone",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s4)
+                    .child(specimens(
+                        cx,
+                        INKS.map(|(ink, name)| {
+                            (name, Heading::new("Inbox zero").ink(ink).build(cx))
+                        }),
+                    ))
+                    .child(specimens(
+                        cx,
+                        TONES.map(|(tone, name)| {
+                            (name, Heading::new("Deploy finished").tone(tone).build(cx))
+                        }),
+                    )),
+            )
+            .description("An ink sets how loud a heading is; a tone says what it is about.")
+            .code(
+                r#"Heading::new("Inbox zero").ink(TextInk::Muted).build(cx);
+Heading::new("Deploy finished").tone(Tone::Success).build(cx)"#,
+            )
+            .note("A tone wins over an ink when both are set."),
+        )
+        .build(s, cx)
+}
+
+pub fn text(s: &App, cx: &Cx) -> El<App> {
+    let t = cx.theme();
+    let words = "Weft lays out every frame from the state you hand it, so what you see is always \
+                 what the app holds. Nothing is cached behind your back, and nothing drifts.";
+    DocPage::of("text")
+        .once_ui("components/text")
+        .example(
+            Example::new(
+                "text-sizes",
+                "Sizes",
+                specimens(
+                    cx,
+                    SIZES.map(|(size, name)| {
+                        (name, Text::new("The quick brown fox").size(size).build(cx))
+                    }),
+                ),
+            )
+            .description("The same scale as Heading; body text is Md.")
+            .code(r#"Text::new("The quick brown fox").size(TypeSize::Sm).build(cx)"#),
+        )
+        .example(
+            Example::new(
+                "text-weights",
+                "Weights",
+                specimens(
+                    cx,
+                    WEIGHTS.map(|(weight, name)| {
+                        (
+                            name,
+                            Text::new("Saved two minutes ago").weight(weight).build(cx),
+                        )
+                    }),
+                ),
+            )
+            .code(
+                r#"Text::new("Saved two minutes ago")
+    .weight(TypeWeight::Medium)
+    .build(cx)"#,
+            ),
+        )
+        .example(
+            Example::new(
+                "text-color",
+                "Ink and tone",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s4)
+                    .child(specimens(
+                        cx,
+                        INKS.map(|(ink, name)| {
+                            (name, Text::new("Last edited by Mara").ink(ink).build(cx))
+                        }),
+                    ))
+                    .child(specimens(
+                        cx,
+                        TONES.map(|(tone, name)| {
+                            (
+                                name,
+                                Text::new("3 checks need attention").tone(tone).build(cx),
+                            )
+                        }),
+                    )),
+            )
+            .description("Body is the default ink; Muted and Faint step back from it.")
+            .code(
+                r#"Text::new("Last edited by Mara").ink(TextInk::Muted).build(cx);
+Text::new("3 checks need attention").tone(Tone::Warning).build(cx)"#,
+            ),
+        )
+        .example(
+            Example::new(
+                "text-mono",
+                "Mono",
+                specimens(
+                    cx,
+                    [
+                        ("Sans", Text::new("build 4f2a9c1 · 12.4 MB").build(cx)),
+                        (
+                            "Mono",
+                            Text::new("build 4f2a9c1 · 12.4 MB").mono(true).build(cx),
+                        ),
+                    ],
+                ),
+            )
+            .description("For ids, hashes and figures that should line up.")
+            .code(r#"Text::new("build 4f2a9c1").mono(true).build(cx)"#),
+        )
+        .example(
+            Example::new(
+                "text-wrap",
+                "Wrapping and clamping",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s4)
+                    .child(Text::new(words).wrap(true).build(cx))
+                    .child(Text::new(words).wrap(true).max_lines(1).build(cx))
+                    .child(Text::new(words).build(cx)),
+            )
+            .description("Text wraps to its width when asked, and can stop at a number of lines.")
+            .code(
+                r#"Text::new(words).wrap(true).build(cx);
+Text::new(words).wrap(true).max_lines(1).build(cx)"#,
+            )
+            .note("A clamped line ends in an ellipsis.")
+            .note("Without wrap a line stays one line and is cut at the edge of its box."),
+        )
+        .build(s, cx)
+}
+
+pub fn block_quote(s: &App, cx: &Cx) -> El<App> {
+    let t = cx.theme();
+    let st = &s.foundation_layout.content;
+    DocPage::of("block-quote")
+        .once_ui("components/blockquote")
+        .example(
+            Example::new(
+                "block-quote-basic",
+                "Basic",
+                BlockQuote::new(
+                    "block-quote-basic-quote",
+                    "Simplicity is prerequisite for reliability.",
+                )
+                .author("Edsger W. Dijkstra")
+                .source("How do we tell truths that might hurt?")
+                .build(cx),
+            )
+            .code(
+                r#"BlockQuote::new("quote", "Simplicity is prerequisite for reliability.")
+    .author("Edsger W. Dijkstra")
+    .source("How do we tell truths that might hurt?")
+    .build(cx)"#,
+            ),
+        )
+        .example(
+            Example::new(
+                "block-quote-framed",
+                "Preline, subline and picture",
+                BlockQuote::new(
+                    "block-quote-framed-quote",
+                    "We moved the whole design system over in a week, and the app got faster.",
+                )
+                .preline("Customer story")
+                .author_picture("Ana Ruiz", st.mark.clone())
+                .subline("Design lead, Northwind")
+                .build(cx),
+            )
+            .description("A line above the quote, a picture beside the author and a line under.")
+            .code(
+                r#"BlockQuote::new("quote", "We moved the whole design system over in a week…")
+    .preline("Customer story")
+    .author_picture("Ana Ruiz", picture)
+    .subline("Design lead, Northwind")
+    .build(cx)"#,
+            ),
+        )
+        .example(
+            Example::new(
+                "block-quote-centered",
+                "Centered, with a source link",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s3)
+                    .child(
+                        BlockQuote::new(
+                            "block-quote-centered-quote",
+                            "Make it work, make it right, make it fast.",
+                        )
+                        .author("Kent Beck")
+                        .source_link("Read the essay", |s: &mut App, _| {
+                            s.foundation_layout.content.quote_note = "Opened the essay".into();
+                        })
+                        .align(QuoteAlign::Center)
+                        .build(cx),
+                    )
+                    .child(readout(cx, "block-quote-note", st.quote_note.clone())),
+            )
+            .code(
+                r#"BlockQuote::new("quote", "Make it work, make it right, make it fast.")
+    .author("Kent Beck")
+    .source_link("Read the essay", |s: &mut App, _| s.open_essay())
+    .align(QuoteAlign::Center)
+    .build(cx)"#,
+            )
+            .note("The source link is keyed `<key>:source`."),
+        )
+        .build(s, cx)
+}
+
+pub fn inline_code(s: &App, cx: &Cx) -> El<App> {
+    let t = cx.theme();
+    let sentence = |before: &str, code: &str, after: &str, size: Option<f32>| {
+        let mut chip = InlineCode::new(code);
+        if let Some(px) = size {
+            chip = chip.size(px);
+        }
+        wrap_row()
+            .w_full()
+            .align(Align::Center)
+            .gap(t.spacing.s1)
+            .child(Text::new(before).build(cx))
+            .child(chip.build(cx))
+            .child(Text::new(after).build(cx))
+    };
+    DocPage::of("inline-code")
+        .once_ui("components/inlineCode")
+        .example(
+            Example::new(
+                "inline-code-sentence",
+                "In a sentence",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s3)
+                    .child(sentence(
+                        "Run",
+                        "cargo test -p weft-kit",
+                        "before you push.",
+                        None,
+                    ))
+                    .child(sentence(
+                        "Set",
+                        "WEFT_NO_GPU=1",
+                        "to draw on the CPU.",
+                        None,
+                    )),
+            )
+            .code(
+                r#"wrap_row()
+    .gap(t.spacing.s1)
+    .child(Text::new("Run").build(cx))
+    .child(InlineCode::new("cargo test -p weft-kit").build(cx))
+    .child(Text::new("before you push.").build(cx))"#,
+            )
+            .note("For a short name in a table or a label, Text with mono(true) is lighter."),
+        )
+        .example(
+            Example::new(
+                "inline-code-sizes",
+                "Sizes",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s3)
+                    .child(sentence("Small:", "theme.radii.small", "", Some(11.0)))
+                    .child(sentence("Default:", "theme.radii.small", "", None))
+                    .child(sentence("Large:", "theme.radii.small", "", Some(16.0))),
+            )
+            .description("The font size in px; the theme's small text size by default.")
+            .code(r#"InlineCode::new("theme.radii.small").size(16.0).build(cx)"#),
+        )
+        .build(s, cx)
+}
+
+pub fn kbd(s: &App, cx: &Cx) -> El<App> {
+    let t = cx.theme();
+    let line = |items: Vec<El<App>>| {
+        wrap_row()
+            .w_full()
+            .align(Align::Center)
+            .gap(t.spacing.s3)
+            .children(items)
+    };
+    DocPage::of("kbd")
+        .once_ui("components/kbd")
+        .example(
+            Example::new(
+                "kbd-variants",
+                "Variants",
+                specimens(
+                    cx,
+                    [
+                        (
+                            "Boxed",
+                            Kbd::new(["⌘", "K"]).variant(KbdVariant::Boxed).build(cx),
+                        ),
+                        (
+                            "Subtle",
+                            Kbd::new(["⌘", "K"]).variant(KbdVariant::Subtle).build(cx),
+                        ),
+                        (
+                            "Inline",
+                            Kbd::new(["⌘", "K"]).variant(KbdVariant::Inline).build(cx),
+                        ),
+                    ],
+                ),
+            )
+            .description("Boxed keycaps by default; Subtle for menus, Inline for running text.")
+            .code(r#"Kbd::new(["⌘", "K"]).variant(KbdVariant::Subtle).build(cx)"#),
+        )
+        .example(
+            Example::new(
+                "kbd-chords",
+                "Keys and chords",
+                line(vec![
+                    Kbd::new(["Esc"]).build(cx),
+                    Kbd::new(["Enter"]).build(cx),
+                    Kbd::new(["⇧", "⌘", "P"]).build(cx),
+                    Kbd::new(["Ctrl", "Alt", "Del"]).build(cx),
+                    Kbd::new(["↑", "↓"]).build(cx),
+                ]),
+            )
+            .description("Each key of a chord is its own cap.")
+            .code(r#"Kbd::new(["⇧", "⌘", "P"]).build(cx)"#),
+        )
+        .example(
+            Example::new(
+                "kbd-sentence",
+                "In a sentence",
+                line(vec![
+                    Text::new("Press").build(cx),
+                    Kbd::new(["Ctrl", "K"])
+                        .variant(KbdVariant::Inline)
+                        .label("Control K")
+                        .build(cx),
+                    Text::new("to search, or").build(cx),
+                    Kbd::new(["?"]).variant(KbdVariant::Inline).build(cx),
+                    Text::new("for every shortcut.").build(cx),
+                ]),
+            )
+            .code(
+                r#"Kbd::new(["Ctrl", "K"])
+    .variant(KbdVariant::Inline)
+    .label("Control K")
+    .build(cx)"#,
+            )
+            .note("label is what a screen reader says in place of the symbols."),
+        )
+        .build(s, cx)
+}
+
+pub fn list(s: &App, cx: &Cx) -> El<App> {
+    let t = cx.theme();
+    let st = &s.foundation_layout.content;
+    let rows = [
+        (
+            Builtin::Bot,
+            "Assistant",
+            "Cloud and local models",
+            Some(("Active", Tone::Success)),
+            Some(["⌘", "1"]),
+        ),
+        (
+            Builtin::SquareTerminal,
+            "Terminal",
+            "Zero-latency shell",
+            None,
+            Some(["⌘", "2"]),
+        ),
+        (
+            Builtin::GitFork,
+            "Branches",
+            "feat/kit-gallery",
+            Some(("Clean", Tone::Accent)),
+            None,
+        ),
+    ];
+    let mut picker = List::new("list-pick-list", "Quick actions");
+    for (i, (glyph, title, sub, badge, keys)) in rows.into_iter().enumerate() {
+        let mut item = ListItem::new(format!("p{i}"), title)
+            .icon(glyph)
+            .subtitle(sub)
+            .selected(st.list_pick == i)
+            .chevron()
+            .on_press(move |s: &mut App, _| s.foundation_layout.content.list_pick = i);
+        if let Some((words, tone)) = badge {
+            item = item.badge(words, tone);
+        }
+        if let Some(keys) = keys {
+            item = item.shortcut(keys);
+        }
+        picker = picker.item(item);
+    }
+    DocPage::of("list")
+        .once_ui("components/List")
+        .example(
+            Example::new(
+                "list-basic",
+                "Basic",
+                List::new("list-basic-list", "Fruit")
+                    .item(ListItem::new("apple", "Apples"))
+                    .item(ListItem::new("pear", "Pears"))
+                    .item(ListItem::new("plum", "Plums"))
+                    .build(cx)
+                    .w(360.0),
+            )
+            .code(
+                r#"List::new("fruit", "Fruit")
+    .item(ListItem::new("apple", "Apples"))
+    .item(ListItem::new("pear", "Pears"))
+    .item(ListItem::new("plum", "Plums"))
+    .build(cx)"#,
+            ),
+        )
+        .example(
+            Example::new(
+                "list-pick",
+                "Rich and selectable rows",
+                col()
+                    .gap(t.spacing.s3)
+                    .child(picker.build(cx).w(380.0))
+                    .child(readout(
+                        cx,
+                        "list-pick-note",
+                        format!("Picked: {}", rows_title(st.list_pick)),
+                    )),
+            )
+            .description("Icons, subtitles, badges, shortcuts and a chevron; a press picks a row.")
+            .code(
+                r#"ListItem::new("assistant", "Assistant")
+    .icon(Builtin::Bot)
+    .subtitle("Cloud and local models")
+    .badge("Active", Tone::Success)
+    .shortcut(["⌘", "1"])
+    .chevron()
+    .selected(s.pick == 0)
+    .on_press(|s: &mut App, _| s.pick = 0)"#,
+            )
+            .note("Up and Down move between rows; Enter presses the one in focus."),
+        )
+        .example(
+            Example::new(
+                "list-divided",
+                "Divided, with a disabled row",
+                List::new("list-divided-list", "Settings")
+                    .divided(true)
+                    .item(
+                        ListItem::new("account", "Account")
+                            .icon(Builtin::User)
+                            .chevron(),
+                    )
+                    .item(
+                        ListItem::new("alerts", "Notifications")
+                            .icon(Builtin::Bell)
+                            .chevron(),
+                    )
+                    .item(
+                        ListItem::new("billing", "Billing")
+                            .icon(Builtin::CreditCard)
+                            .subtitle("Ask an owner for access")
+                            .disabled(true),
+                    )
+                    .build(cx)
+                    .w(380.0),
+            )
+            .code(
+                r#"List::new("settings", "Settings")
+    .divided(true)
+    .item(ListItem::new("account", "Account").icon(Builtin::User).chevron())
+    .item(ListItem::new("billing", "Billing").disabled(true))
+    .build(cx)"#,
+            ),
+        )
+        .build(s, cx)
+}
+
+fn rows_title(i: usize) -> &'static str {
+    ["Assistant", "Terminal", "Branches"]
+        .get(i)
+        .copied()
+        .unwrap_or("")
+}
+
+pub fn description_list(s: &App, cx: &Cx) -> El<App> {
+    DocPage::of("description-list")
+        .example(
+            Example::new(
+                "description-list-basic",
+                "Basic",
+                DescriptionList::new([
+                    DescriptionRow::new("Name", "weft-kit"),
+                    DescriptionRow::new("Version", "0.4.0"),
+                    DescriptionRow::new("License", "MIT or Apache-2.0"),
+                    DescriptionRow::new("Owner", "Design systems"),
+                ])
+                .key("description-list-basic-list")
+                .build(cx),
+            )
+            .description("Labels on the left, values on the right, one pair per row.")
+            .code(
+                r#"DescriptionList::new([
+    DescriptionRow::new("Name", "weft-kit"),
+    DescriptionRow::new("Version", "0.4.0"),
+    DescriptionRow::new("License", "MIT or Apache-2.0"),
+])
+.build(cx)"#,
+            ),
+        )
+        .example(
+            Example::new(
+                "description-list-rich",
+                "Mono values and badges",
+                DescriptionList::new([
+                    DescriptionRow::new("Commit", "4f2a9c1e").mono(true),
+                    DescriptionRow::new("Checksum", "sha256:9b1d…e07a").mono(true),
+                    DescriptionRow::new("Status", "Deployed").badge(Tone::Success),
+                    DescriptionRow::new("Review", "Changes asked").badge(Tone::Warning),
+                ])
+                .key("description-list-rich-list")
+                .label_width(140.0)
+                .build(cx),
+            )
+            .description("Ids in mono type, states as tagged values, and a wider label column.")
+            .code(
+                r#"DescriptionList::new([
+    DescriptionRow::new("Commit", "4f2a9c1e").mono(true),
+    DescriptionRow::new("Status", "Deployed").badge(Tone::Success),
+])
+.label_width(140.0)
+.build(cx)"#,
+            ),
+        )
+        .build(s, cx)
+}
+
+pub fn timeline(s: &App, cx: &Cx) -> El<App> {
+    DocPage::of("timeline")
+        .once_ui("components/timeline")
+        .example(
+            Example::new(
+                "timeline-basic",
+                "Basic",
+                Timeline::new([
+                    TimelineItem::new("Order placed"),
+                    TimelineItem::new("Packed"),
+                    TimelineItem::new("Shipped"),
+                ])
+                .key("timeline-basic-list")
+                .build(cx),
+            )
+            .code(
+                r#"Timeline::new([
+    TimelineItem::new("Order placed"),
+    TimelineItem::new("Packed"),
+    TimelineItem::new("Shipped"),
+])
+.build(cx)"#,
+            ),
+        )
+        .example(
+            Example::new(
+                "timeline-rich",
+                "Details, times, tones and icons",
+                Timeline::new([
+                    TimelineItem::new("Release 0.4 published")
+                        .detail("Tagged and uploaded to crates.io")
+                        .time("just now")
+                        .tone(Tone::Success)
+                        .icon(Builtin::CircleCheck),
+                    TimelineItem::new("Visual checks passed")
+                        .detail("212 pictures compared on three systems")
+                        .time("12 min ago")
+                        .tone(Tone::Accent)
+                        .icon(Builtin::Rocket),
+                    TimelineItem::new("A flaky test was retried")
+                        .detail("scripts::gallery_shell, passed the second time")
+                        .time("40 min ago")
+                        .tone(Tone::Warning),
+                    TimelineItem::new("Branch opened")
+                        .detail("feat/kit-gallery")
+                        .time("2 h ago"),
+                ])
+                .key("timeline-rich-list")
+                .build(cx),
+            )
+            .description("A tone colours the dot; an icon takes its place.")
+            .code(
+                r#"TimelineItem::new("Release 0.4 published")
+    .detail("Tagged and uploaded to crates.io")
+    .time("just now")
+    .tone(Tone::Success)
+    .icon(Builtin::CircleCheck)"#,
+            )
+            .note("Newest first reads best for activity; oldest first for a process."),
+        )
+        .build(s, cx)
+}
+
+pub fn note(s: &App, cx: &Cx) -> El<App> {
+    DocPage::of("note")
+        .example(
+            Example::new(
+                "note-markdown",
+                "Markdown",
+                Note::new("note-markdown-note")
+                    .markdown(
+                        "**Heads up:** the `main` branch is frozen until Friday.\n\n\
+                         Open pull requests against `release/0.4` instead.",
+                    )
+                    .build(cx),
+            )
+            .description("A note is a stack of blocks; Markdown is the plainest one.")
+            .code(
+                r#"Note::new("freeze")
+    .markdown("**Heads up:** the `main` branch is frozen until Friday.")
+    .build(cx)"#,
+            ),
+        )
+        .example(
+            Example::new(
+                "note-facts",
+                "Facts",
+                Note::new("note-facts-note")
+                    .facts([
+                        ("Region", "eu-west-1"),
+                        ("Instances", "12"),
+                        ("Uptime", "99.98 %"),
+                    ])
+                    .build(cx),
+            )
+            .code(r#"Note::new("facts").facts([("Region", "eu-west-1"), ("Instances", "12")]).build(cx)"#),
+        )
+        .example(
+            Example::new(
+                "note-steps",
+                "Steps and a diff size",
+                Note::new("note-steps-note")
+                    .markdown("Migrating the settings screen")
+                    .steps([
+                        (NoteStepStatus::Done, "Read the old screen", Some("14 fields".to_string())),
+                        (NoteStepStatus::Done, "Port the fields", None),
+                        (NoteStepStatus::Active, "Check the pictures", Some("3 of 8".to_string())),
+                        (NoteStepStatus::Pending, "Open the pull request", None),
+                        (NoteStepStatus::Error, "Run the old tests", Some("2 fail".to_string())),
+                    ])
+                    .size("gallery/settings.rs", 384, 112)
+                    .build(cx),
+            )
+            .description("Steps show where a job is; a size bar shows how much it changed.")
+            .code(
+                r#"Note::new("migration")
+    .markdown("Migrating the settings screen")
+    .steps([
+        (NoteStepStatus::Done, "Port the fields", None),
+        (NoteStepStatus::Active, "Check the pictures", Some("3 of 8".into())),
+        (NoteStepStatus::Error, "Run the old tests", Some("2 fail".into())),
+    ])
+    .size("gallery/settings.rs", 384, 112)
+    .build(cx)"#,
+            ),
+        )
+        .build(s, cx)
+}
+
+pub fn spoiler(s: &App, cx: &Cx) -> El<App> {
+    let t = cx.theme();
+    let st = &s.foundation_layout.content;
+    DocPage::of("spoiler")
+        .example(
+            Example::new(
+                "spoiler-key",
+                "A secret key",
+                row()
+                    .align(Align::Center)
+                    .gap(t.spacing.s3)
+                    .child(Text::new("API key").ink(TextInk::Muted).build(cx))
+                    .child(
+                        Spoiler::new("spoiler-key-pill", "sk_live_weft_0c963c05", st.spoiler_key)
+                            .on_toggle(|s: &mut App, _| {
+                                let st = &mut s.foundation_layout.content;
+                                st.spoiler_key = !st.spoiler_key;
+                            })
+                            .build(cx),
+                    ),
+            )
+            .description("Hidden until pressed; pressed again it hides.")
+            .code(
+                r#"Spoiler::new("key", "sk_live_weft_0c963c05", s.shown)
+    .on_toggle(|s: &mut App, _| s.shown = !s.shown)
+    .build(cx)"#,
+            )
+            .note("The app keeps whether it shows, so it can hide it again on its own."),
+        )
+        .example(
+            Example::new(
+                "spoiler-words",
+                "Words",
+                row()
+                    .align(Align::Center)
+                    .gap(t.spacing.s3)
+                    .child(
+                        Text::new("The butler did it:")
+                            .ink(TextInk::Muted)
+                            .build(cx),
+                    )
+                    .child(
+                        Spoiler::new(
+                            "spoiler-words-pill",
+                            "it was the gardener",
+                            st.spoiler_words,
+                        )
+                        .mono(false)
+                        .on_toggle(|s: &mut App, _| {
+                            let st = &mut s.foundation_layout.content;
+                            st.spoiler_words = !st.spoiler_words;
+                        })
+                        .build(cx),
+                    ),
+            )
+            .description("mono(false) sets the secret in the body font.")
+            .code(
+                r#"Spoiler::new("ending", "it was the gardener", s.shown)
+    .mono(false)
+    .on_toggle(|s: &mut App, _| s.shown = !s.shown)
+    .build(cx)"#,
+            ),
+        )
+        .build(s, cx)
+}
