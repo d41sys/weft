@@ -1770,6 +1770,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "agent_ui",
                 "ai_ops",
                 "app_patterns",
+                "board",
                 "chat_ui",
                 "code_editor",
                 "code_view",
