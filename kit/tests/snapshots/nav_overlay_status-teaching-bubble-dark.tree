@@ -1,0 +1,194 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,304
+   navigation #nav @21,133,230,1050 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,440
+     generic #nav:group:overlays:body @21,347,230,440
+      link #nav:/overlays/dialog @37,347,214,32 lb="Dialog" tab
+       text @47,355,194,16 t="Dialog"
+      link #nav:/overlays/alert-dialog @37,381,214,32 lb="AlertDialog" tab
+       text @47,389,194,16 t="AlertDialog"
+      link #nav:/overlays/sheet @37,415,214,32 lb="Sheet" tab
+       text @47,423,194,16 t="Sheet"
+      link #nav:/overlays/tooltip @37,449,214,32 lb="Tooltip" tab
+       text @47,457,194,16 t="Tooltip"
+      link #nav:/overlays/info-tip @37,483,214,32 lb="InfoTip" tab
+       text @47,491,194,16 t="InfoTip"
+      link #nav:/overlays/hover-card @37,517,214,32 lb="HoverCard" tab
+       text @47,525,194,16 t="HoverCard"
+      link #nav:/overlays/popover @37,551,214,32 lb="Popover" tab
+       text @47,559,194,16 t="Popover"
+      link #nav:/overlays/popconfirm @37,585,214,32 lb="Popconfirm" tab
+       text @47,593,194,16 t="Popconfirm"
+      link #nav:/overlays/popover-form @37,619,214,32 lb="PopoverForm" tab
+       text @47,627,194,16 t="PopoverForm"
+      link #nav:/overlays/popup-list @37,653,214,32 lb="PopupList" tab
+       text @47,661,194,16 t="PopupList"
+      link #nav:/overlays/toast @37,687,214,32 lb="Toast" tab
+       text @47,695,194,16 t="Toast"
+      link #nav:/overlays/emoji-picker @37,721,214,32 lb="EmojiPicker" tab
+       text @47,729,194,16 t="EmojiPicker"
+      link #nav:/overlays/teaching-bubble @37,755,214,32 lb="TeachingBubble" tab
+       text @47,763,194,16 t="TeachingBubble"
+    button #nav:group:status @21,789,230,32 lb="Status & feedback" tab
+     text @31,797,188,16 t="Status & feedback"
+     image @227,798,14,14 deco
+    generic #nav:group:status:wrap @21,823,230,0
+    button #nav:group:identity @21,825,230,32 lb="Identity" tab
+     text @31,833,188,16 t="Identity"
+     image @227,834,14,14 deco
+    generic #nav:group:identity:wrap @21,859,230,0
+    button #nav:group:scrolling @21,861,230,32 lb="Scrolling" tab
+     text @31,869,188,16 t="Scrolling"
+     image @227,870,14,14 deco
+    generic #nav:group:scrolling:wrap @21,895,230,0
+    button #nav:group:motion @21,897,230,32 lb="Motion" tab
+     text @31,905,188,16 t="Motion"
+     image @227,906,14,14 deco
+    generic #nav:group:motion:wrap @21,931,230,0
+    button #nav:group:theming @21,933,230,32 lb="Theming" tab
+     text @31,941,188,16 t="Theming"
+     image @227,942,14,14 deco
+    generic #nav:group:theming:wrap @21,967,230,0
+    button #nav:group:behaviour @21,969,230,32 lb="Behaviour" tab
+     text @31,977,188,16 t="Behaviour"
+     image @227,978,14,14 deco
+    generic #nav:group:behaviour:wrap @21,1003,230,0
+    button #nav:group:form-controls @21,1005,230,32 lb="Form controls" tab
+     text @31,1013,188,16 t="Form controls"
+     image @227,1014,14,14 deco
+    generic #nav:group:form-controls:wrap @21,1039,230,0
+    button #nav:group:data @21,1041,230,32 lb="Data" tab
+     text @31,1049,188,16 t="Data"
+     image @227,1050,14,14 deco
+    generic #nav:group:data:wrap @21,1075,230,0
+    button #nav:group:effects @21,1077,230,32 lb="Effects" tab
+     text @31,1085,188,16 t="Effects"
+     image @227,1086,14,14 deco
+    generic #nav:group:effects:wrap @21,1111,230,0
+    button #nav:group:modules @21,1113,230,32 lb="Modules" tab
+     text @31,1121,188,16 t="Modules"
+     image @227,1122,14,14 deco
+    generic #nav:group:modules:wrap @21,1147,230,0
+    button #nav:group:blocks @21,1149,230,32 lb="Blocks" tab
+     text @31,1157,188,16 t="Blocks"
+     image @227,1158,14,14 deco
+    generic #nav:group:blocks:wrap @21,1183,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,672,18 t="Overlays / TeachingBubble"
+   radiogroup #theme @952,14,92,32 lb="Appearance"
+    generic #theme:glide @956,18,84,24
+     generic #theme:pre @956,18,54.67,24
+     generic #theme:pill @1010.67,18,29.33,24
+     generic #theme:post @1040,18,0,24
+    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
+     image @964,24,12,12 deco
+    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
+     image @992,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,40
+   generic #content-top @272,60,816,0
+   generic @272,60,816,868
+    generic #page-teaching-bubble @280,68,800,852
+     generic @280,68,800,92
+      heading @280,68,800,34 t="TeachingBubble"
+      text @280,110,800,22 t="A step-by-step guided onboarding coachmark card."
+      generic @280,140,800,20
+       generic @280,140,64.71,20
+        text @289,143.5,46.71,13 t="Overlays"
+       text @352.71,142,163.2,16 t="weft_kit::TeachingBubble"
+     generic #teaching-bubble-tour @280,184,800,308
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A guided tour"
+       text @301,229,758,18 t="Steps with Back, Next and Done; the app keeps which step it is on."
+      generic @301,259,758,164
+       generic @301,259,758,164
+        region #teaching-bubble-live @301,259,758,134 lb="Find anything"
+         generic @318,276,724,28
+          generic @318,276,28,28
+           image @324.5,282.5,15,15 deco
+          text @356,281,652,18 t="Find anything"
+          button #teaching-bubble-live:close @1018,278,24,24 lb="Dismiss tip" tab
+           image @1023,283,14,14 deco
+         text @318,316,724,16 t="Press ⌘K to search pages, people and commands."
+         generic @318,344,724,32
+          generic @318,357,38,6
+           generic #teaching-bubble-live:dot:0 @318,357,16,6
+           generic #teaching-bubble-live:dot:1 @339,357,6,6
+           generic #teaching-bubble-live:dot:2 @350,357,6,6
+          text @364,353.5,617.19,13 t="1 / 3"
+          button #teaching-bubble-live:next @989.19,344,52.81,32 lb="Next" tab
+           text @1001.19,352,28.81,16 t="Next"
+        text #teaching-bubble-note @301,405,758,18 t="Tour dismissed"
+      generic #teaching-bubble-tour:code @301,435,758,36
+       button #teaching-bubble-tour:code:header @301,435,758,36 lb="Code" tab
+        image #teaching-bubble-tour:code:header:chevron @313,446,14,14 deco
+        text @335,445,712,16 t="Code"
+       generic #teaching-bubble-tour:code:wrap @301,471,758,0
+     generic #teaching-bubble-tones @280,516,800,404
+      generic @301,537,758,22
+       heading @301,537,758,22 t="Tones"
+      generic @301,571,758,280
+       generic @301,571,758,280
+        region #teaching-bubble-success @301,571,758,134 lb="You are set up"
+         generic @318,588,724,28
+          generic @318,588,28,28
+           image @324.5,594.5,15,15 deco
+          text @356,593,686,18 t="You are set up"
+         text @318,628,724,16 t="Your first project is ready."
+         generic @318,656,724,32
+          generic @318,669,16,6
+           generic #teaching-bubble-success:dot:0 @318,669,16,6
+          text @342,665.5,634.01,13 t="1 / 1"
+          button #teaching-bubble-success:next @984.01,656,57.99,32 lb="Got it" tab
+           text @996.01,664,33.99,16 t="Got it"
+        region #teaching-bubble-warning @301,717,758,134 lb="Unsaved drafts"
+         generic @318,734,724,28
+          generic @318,734,28,28
+           image @324.5,740.5,15,15 deco
+          text @356,739,686,18 t="Unsaved drafts"
+         text @318,774,724,16 t="Drafts older than a week are removed."
+         generic @318,802,724,32
+          generic @318,815,16,6
+           generic #teaching-bubble-warning:dot:0 @318,815,16,6
+          text @342,811.5,623.97,13 t="1 / 1"
+          button #teaching-bubble-warning:next @973.97,802,68.03,32 lb="Review" tab
+           text @985.97,810,44.03,16 t="Review"
+      generic #teaching-bubble-tones:code @301,863,758,36
+       button #teaching-bubble-tones:code:header @301,863,758,36 lb="Code" tab
+        image #teaching-bubble-tones:code:header:chevron @313,874,14,14 deco
+        text @335,873,712,16 t="Code"
+       generic #teaching-bubble-tones:code:wrap @301,899,758,0

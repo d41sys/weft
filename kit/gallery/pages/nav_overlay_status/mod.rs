@@ -2,6 +2,7 @@
 //! and `kit/scripts/nav_overlay_status-*.weft` (with their goldens) are edited by the agent of these groups.
 
 mod navigation;
+mod overlays_status;
 
 use weft::{Cx, El, Runtime, Shortcuts};
 
@@ -12,22 +13,18 @@ use crate::App;
 #[derive(Default)]
 pub struct State {
     pub navigation: navigation::NavigationState,
+    pub overlays_status: overlays_status::State,
 }
 
 /// The doc page of the entry `id`, or `None` while it is not built (the shell shows the
 /// "not built yet" page).
 pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
-    let _ = (id, &s.nav_overlay_status, cx);
-    if let Some(e) = navigation::page(id, s, cx) {
-        return Some(e);
-    }
-    None
+    navigation::page(id, s, cx).or_else(|| overlays_status::page(id, s, cx))
 }
 
 /// What the page of `id` puts over the window: dialogs, sheets, toasts.
 pub fn overlays(id: &str, s: &App, cx: &Cx) -> Vec<El<App>> {
-    let _ = (id, s, cx);
-    Vec::new()
+    overlays_status::overlays(id, s, cx)
 }
 
 /// Adds these pages' shortcuts.

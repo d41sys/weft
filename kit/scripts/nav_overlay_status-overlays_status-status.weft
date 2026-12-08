@@ -1,0 +1,213 @@
+# Status and feedback: one doc page per component, with the live examples driven.
+# Pages that move are snapped with reduced motion, so their pictures hold still.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/nav_overlay_status-overlays_status-status.weft
+
+size 1100 900
+a11y on
+reduced on
+
+press nav:group:status
+settle
+
+press nav:/status/spinner
+settle
+expect page-spinner w > 600
+expect-a11y spinner-ring-24 name = Loading
+expect spinner-ring-48 w = 48
+snapshot nav_overlay_status-spinner-light
+dark on
+settle
+snapshot nav_overlay_status-spinner-dark
+dark off
+settle
+
+# Skeleton: the switch swaps the placeholders for the content.
+press nav:/status/skeleton
+settle
+expect page-skeleton w > 600
+snapshot nav_overlay_status-skeleton-light
+press skeleton-loaded
+settle
+expect-a11y skeleton-loaded states contains checked
+expect skeleton-content w = 320
+dark on
+settle
+snapshot nav_overlay_status-skeleton-dark
+dark off
+settle
+
+# ProgressBar: the steppers move the value, and the readout follows.
+press nav:/status/progress-bar
+settle
+expect page-progress-bar w > 600
+expect progress-bar-readout text = "40%"
+press progress-bar-more
+press progress-bar-more
+settle
+expect progress-bar-readout text = "60%"
+expect-a11y progress-bar-live value = 60%
+press progress-bar-less
+settle
+expect progress-bar-readout text = "50%"
+snapshot nav_overlay_status-progress-bar-light
+dark on
+settle
+snapshot nav_overlay_status-progress-bar-dark
+dark off
+settle
+
+# ProgressCircle shares the value of the bar.
+press nav:/status/progress-circle
+settle
+expect page-progress-circle w > 600
+expect progress-circle-live w = 64
+press progress-circle-more
+settle
+snapshot nav_overlay_status-progress-circle-light
+dark on
+settle
+snapshot nav_overlay_status-progress-circle-dark
+dark off
+settle
+
+press nav:/status/status-indicator
+settle
+expect page-status-indicator w > 600
+expect-a11y status-indicator-state-0 role = status
+snapshot nav_overlay_status-status-indicator-light
+dark on
+settle
+snapshot nav_overlay_status-status-indicator-dark
+dark off
+settle
+
+# Tag: toggles turn on and off; a removed tag goes, and Reset brings them back.
+press nav:/status/tag
+settle
+expect page-tag w > 600
+expect tag-filter-readout text = "Open, Bugs"
+press tag-filter-1
+settle
+expect tag-filter-readout text = "Open, Mine, Bugs"
+expect-a11y tag-filter-1 states contains checked
+press tag-filter-0
+settle
+expect tag-filter-readout text = "Mine, Bugs"
+snapshot nav_overlay_status-tag-light
+dark on
+settle
+snapshot nav_overlay_status-tag-dark
+dark off
+settle
+press tag-value-gpu:remove
+settle
+expect-missing tag-value-gpu
+expect tag-note text = "Removed gpu"
+press tag-reset
+settle
+expect tag-value-gpu w > 10
+press tag-announce-link
+settle
+expect tag-note text = "Opened the announcement"
+
+# EmptyState: its action makes a project, and deleting them brings it back.
+press nav:/status/empty-state
+settle
+expect page-empty-state w > 600
+snapshot nav_overlay_status-empty-state-light
+dark on
+settle
+snapshot nav_overlay_status-empty-state-dark
+dark off
+settle
+press empty-state-projects:action
+settle
+expect-missing empty-state-projects
+press empty-state-clear
+settle
+expect empty-state-projects w > 100
+
+# ResultView: the segments pick the kind.
+press nav:/status/result-view
+settle
+expect page-result-view w > 600
+expect-a11y result-view-live name contains Payment received
+press result-view-kind:3
+settle
+expect-a11y result-view-live name contains Deploy failed
+snapshot nav_overlay_status-result-view-light
+dark on
+settle
+snapshot nav_overlay_status-result-view-dark
+dark off
+settle
+press result-view-primary
+settle
+expect result-view-note text = "Continued"
+
+# ContextualSaveBar: an edit brings the bar; Discard puts the name back, Save keeps it.
+press nav:/status/contextual-save-bar
+settle
+expect page-contextual-save-bar w > 600
+expect contextual-save-bar-demo h = 0
+focus contextual-save-bar-name:input
+select-all
+type Loom
+settle
+expect contextual-save-bar-demo h = 46
+expect-a11y contextual-save-bar-demo role = status
+snapshot nav_overlay_status-contextual-save-bar-light
+dark on
+settle
+snapshot nav_overlay_status-contextual-save-bar-dark
+dark off
+settle
+press contextual-save-bar-demo:discard
+settle
+expect contextual-save-bar-demo h = 0
+expect contextual-save-bar-name:input value = "Weft"
+focus contextual-save-bar-name:input
+select-all
+type Loom
+press contextual-save-bar-demo:save
+settle
+expect contextual-save-bar-demo h = 0
+expect contextual-save-bar-note text = "Saved Loom"
+
+# NotificationStack: Push adds an alert in front; the deck spreads and an alert is dismissed.
+press nav:/status/notification-stack
+settle
+expect page-notification-stack w > 600
+snapshot nav_overlay_status-notification-stack-light
+press notification-stack-demo-action
+settle
+expect notification-stack-note text = "Pushed pushed-1"
+expect notification-stack-demo-x-pushed-1 w > 0
+press notification-stack-demo-tog
+settle
+expect notification-stack-demo-x-latency w > 0
+dark on
+settle
+snapshot nav_overlay_status-notification-stack-dark
+dark off
+settle
+press notification-stack-demo-x-latency
+settle
+expect-missing notification-stack-demo-x-latency
+expect notification-stack-note text = "Dismissed latency"
+
+# LogoLoader: busy while it loads, a still picture when it stops.
+press nav:/status/logo-loader
+settle
+expect page-logo-loader w > 600
+expect-a11y logo-loader-own role = progress-indicator
+snapshot nav_overlay_status-logo-loader-light
+press logo-loader-loading
+settle
+expect-a11y logo-loader-own role = image
+dark on
+settle
+snapshot nav_overlay_status-logo-loader-dark
+dark off
+settle

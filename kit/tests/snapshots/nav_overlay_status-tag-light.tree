@@ -1,0 +1,289 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,236
+   navigation #nav @21,133,230,982 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,372
+     generic #nav:group:status:body @21,383,230,372
+      link #nav:/status/spinner @37,383,214,32 lb="Spinner" tab
+       text @47,391,194,16 t="Spinner"
+      link #nav:/status/skeleton @37,417,214,32 lb="Skeleton" tab
+       text @47,425,194,16 t="Skeleton"
+      link #nav:/status/progress-bar @37,451,214,32 lb="ProgressBar" tab
+       text @47,459,194,16 t="ProgressBar"
+      link #nav:/status/progress-circle @37,485,214,32 lb="ProgressCircle" tab
+       text @47,493,194,16 t="ProgressCircle"
+      link #nav:/status/status-indicator @37,519,214,32 lb="StatusIndicator" tab
+       text @47,527,194,16 t="StatusIndicator"
+      link #nav:/status/tag @37,553,214,32 lb="Tag" tab
+       text @47,561,194,16 t="Tag"
+      link #nav:/status/empty-state @37,587,214,32 lb="EmptyState" tab
+       text @47,595,194,16 t="EmptyState"
+      link #nav:/status/result-view @37,621,214,32 lb="ResultView" tab
+       text @47,629,194,16 t="ResultView"
+      link #nav:/status/contextual-save-bar @37,655,214,32 lb="ContextualSaveBar" tab
+       text @47,663,194,16 t="ContextualSaveBar"
+      link #nav:/status/notification-stack @37,689,214,32 lb="NotificationStack" tab
+       text @47,697,194,16 t="NotificationStack"
+      link #nav:/status/logo-loader @37,723,214,32 lb="LogoLoader" tab
+       text @47,731,194,16 t="LogoLoader"
+    button #nav:group:identity @21,757,230,32 lb="Identity" tab
+     text @31,765,188,16 t="Identity"
+     image @227,766,14,14 deco
+    generic #nav:group:identity:wrap @21,791,230,0
+    button #nav:group:scrolling @21,793,230,32 lb="Scrolling" tab
+     text @31,801,188,16 t="Scrolling"
+     image @227,802,14,14 deco
+    generic #nav:group:scrolling:wrap @21,827,230,0
+    button #nav:group:motion @21,829,230,32 lb="Motion" tab
+     text @31,837,188,16 t="Motion"
+     image @227,838,14,14 deco
+    generic #nav:group:motion:wrap @21,863,230,0
+    button #nav:group:theming @21,865,230,32 lb="Theming" tab
+     text @31,873,188,16 t="Theming"
+     image @227,874,14,14 deco
+    generic #nav:group:theming:wrap @21,899,230,0
+    button #nav:group:behaviour @21,901,230,32 lb="Behaviour" tab
+     text @31,909,188,16 t="Behaviour"
+     image @227,910,14,14 deco
+    generic #nav:group:behaviour:wrap @21,935,230,0
+    button #nav:group:form-controls @21,937,230,32 lb="Form controls" tab
+     text @31,945,188,16 t="Form controls"
+     image @227,946,14,14 deco
+    generic #nav:group:form-controls:wrap @21,971,230,0
+    button #nav:group:data @21,973,230,32 lb="Data" tab
+     text @31,981,188,16 t="Data"
+     image @227,982,14,14 deco
+    generic #nav:group:data:wrap @21,1007,230,0
+    button #nav:group:effects @21,1009,230,32 lb="Effects" tab
+     text @31,1017,188,16 t="Effects"
+     image @227,1018,14,14 deco
+    generic #nav:group:effects:wrap @21,1043,230,0
+    button #nav:group:modules @21,1045,230,32 lb="Modules" tab
+     text @31,1053,188,16 t="Modules"
+     image @227,1054,14,14 deco
+    generic #nav:group:modules:wrap @21,1079,230,0
+    button #nav:group:blocks @21,1081,230,32 lb="Blocks" tab
+     text @31,1089,188,16 t="Blocks"
+     image @227,1090,14,14 deco
+    generic #nav:group:blocks:wrap @21,1115,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,672,18 t="Status & feedback / Tag"
+   radiogroup #theme @952,14,92,32 lb="Appearance"
+    generic #theme:glide @956,18,84,24
+     generic #theme:pre @956,18,54.67,24
+     generic #theme:pill @1010.67,18,29.33,24
+     generic #theme:post @1040,18,0,24
+    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
+     image @964,24,12,12 deco
+    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
+     image @992,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,554
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1382
+    generic #page-tag @280,68,800,1366
+     generic @280,68,800,94
+      heading @280,68,800,34 t="Tag"
+      text @280,110,800,22 t="A short label, count or toggle in a pill (Badge and Chip)."
+      generic @280,140,800,22
+       generic @280,141,116.61,20
+        text @289,144.5,98.61,13 t="Status & feedback"
+       text @404.61,143,88.4,16 t="weft_kit::Tag"
+       link #page-tag:once-ui @501.01,140,114.84,22 lb="Once UI docs" tab
+        generic @503.01,141,110.84,18
+         text @503.01,141,93.84,18 t="Once UI docs"
+         image @599.37,141.51,16.97,16.97 deco
+        generic @503.01,160,110.84,1
+     generic #tag-tones @280,186,800,164
+      generic @301,207,758,42
+       heading @301,207,758,22 t="Tones"
+       text @301,231,758,18 t="A short word or count in a pill, tinted by its tone."
+      generic @301,261,758,20
+       generic @301,261,758,20
+        generic @301,261,57.45,20
+         text @310,264.5,39.45,13 t="Neutral"
+        generic @374.45,261,55.44,20
+         text @383.45,264.5,37.44,13 t="Accent"
+        generic @445.9,261,62.9,20
+         text @454.9,264.5,44.9,13 t="Success"
+        generic @524.8,261,62.31,20
+         text @533.8,264.5,44.31,13 t="Warning"
+        generic @603.11,261,56.92,20
+         text @612.11,264.5,38.92,13 t="Danger"
+      generic #tag-tones:code @301,293,758,36
+       button #tag-tones:code:header @301,293,758,36 lb="Code" tab
+        image #tag-tones:code:header:chevron @313,304,14,14 deco
+        text @335,303,712,16 t="Code"
+       generic #tag-tones:code:wrap @301,329,758,0
+     generic #tag-sizes @280,374,800,172
+      generic @301,395,758,42
+       heading @301,395,758,22 t="Sizes"
+       text @301,419,758,18 t="16, 20, 24 and 28 px tall."
+      generic @301,449,758,28
+       generic @301,449,758,28
+        generic @301,455,49.09,16
+         text @307,456.5,37.09,13 t="XSmall"
+        generic @366.09,453,47.43,20
+         text @375.09,456.5,29.43,13 t="Small"
+        generic @429.52,451,62.74,24
+         text @439.52,456.5,42.74,13 t="Medium"
+        generic @508.26,449,54.41,28
+         text @520.26,456.5,30.41,13 t="Large"
+      generic #tag-sizes:code @301,489,758,36
+       button #tag-sizes:code:header @301,489,758,36 lb="Code" tab
+        image #tag-sizes:code:header:chevron @313,500,14,14 deco
+        text @335,499,712,16 t="Code"
+       generic #tag-sizes:code:wrap @301,525,758,0
+     generic #tag-parts @280,570,800,144
+      generic @301,591,758,22
+       heading @301,591,758,22 t="Icon, detail, dot and count"
+      generic @301,625,758,20
+       generic @301,625,758,20
+        generic @301,625,75.59,20
+         image @310,629.5,11,11 deco
+         text @326,628.5,41.59,13 t="Verified"
+        generic @392.59,625,80.47,20
+         text @401.59,628.5,30.27,13 t="gpt-5"
+         text @436.86,628.5,27.2,13 t="128k"
+        generic @489.06,625,99.54,20
+         image @498.06,629.5,11,11 deco
+         text @514.06,628.5,33.34,13 t="v0.4.2"
+         text @552.4,628.5,27.2,13 t="main"
+        image @604.6,631,8,8 lb="New"
+        generic @628.6,625,39.68,20
+         text @637.6,628.5,21.68,13 t="99+"
+      generic #tag-parts:code @301,657,758,36
+       button #tag-parts:code:header @301,657,758,36 lb="Code" tab
+        image #tag-parts:code:header:chevron @313,668,14,14 deco
+        text @335,667,712,16 t="Code"
+       generic #tag-parts:code:wrap @301,693,758,0
+     generic #tag-toggle @280,738,800,198
+      generic @301,759,758,42
+       heading @301,759,758,22 t="Toggles"
+       text @301,783,758,18 t="selected with on_press makes a toggle: lit in the accent, and pressed for tools."
+      generic @301,813,758,54
+       generic @301,813,758,54
+        generic @301,813,758,24
+         button #tag-filter-0 @301,813,48.66,24 lb="Open" ck=false tab
+          text @311,818.5,28.66,13 t="Open"
+         button #tag-filter-1 @365.66,813,45.88,24 lb="Mine" ck tab
+          text @375.66,818.5,25.88,13 t="Mine"
+         button #tag-filter-2 @427.54,813,47.01,24 lb="Bugs" ck tab
+          text @437.54,818.5,27.01,13 t="Bugs"
+         button #tag-filter-3 @490.55,813,47.26,24 lb="Stale" ck=false tab
+          text @500.55,818.5,27.26,13 t="Stale"
+        text #tag-filter-readout @301,849,758,18 t="Mine, Bugs"
+      generic #tag-toggle:code @301,879,758,36
+       button #tag-toggle:code:header @301,879,758,36 lb="Code" tab
+        image #tag-toggle:code:header:chevron @313,890,14,14 deco
+        text @335,889,712,16 t="Code"
+       generic #tag-toggle:code:wrap @301,915,758,0
+     generic #tag-remove @280,960,800,212
+      generic @301,981,758,42
+       heading @301,981,758,22 t="Removable"
+       text @301,1005,758,18 t="on_remove adds a round × named \"Remove <label>\"."
+      generic @301,1035,758,68
+       generic @301,1035,758,68
+        generic @301,1035,758,24
+         generic #tag-value-rust @301,1035,56.34,24
+          text @311,1040.5,21.34,13 t="rust"
+          button #tag-value-rust:remove @337.34,1039,16,16 lb="Remove rust" tab
+           image @340.34,1042,10,10 deco
+         generic #tag-value-gpu @373.34,1035,55.5,24
+          text @383.34,1040.5,20.5,13 t="gpu"
+          button #tag-value-gpu:remove @408.84,1039,16,16 lb="Remove gpu" tab
+           image @411.84,1042,10,10 deco
+         generic #tag-value-text @444.84,1035,55.76,24
+          text @454.84,1040.5,20.76,13 t="text"
+          button #tag-value-text:remove @480.6,1039,16,16 lb="Remove text" tab
+           image @483.6,1042,10,10 deco
+         generic #tag-value-a11y @516.6,1035,57.91,24
+          text @526.6,1040.5,22.91,13 t="a11y"
+          button #tag-value-a11y:remove @554.51,1039,16,16 lb="Remove a11y" tab
+           image @557.51,1042,10,10 deco
+        generic @301,1071,758,32
+         button #tag-reset @301,1071,59.21,32 lb="Reset" tab
+          text @313,1079,35.21,16 t="Reset"
+         text #tag-note @372.21,1078,120.54,18 t="Nothing removed"
+      generic #tag-remove:code @301,1115,758,36
+       button #tag-remove:code:header @301,1115,758,36 lb="Code" tab
+        image #tag-remove:code:header:chevron @313,1126,14,14 deco
+        text @335,1125,712,16 t="Code"
+       generic #tag-remove:code:wrap @301,1151,758,0
+     generic #tag-announce @280,1196,800,238
+      generic @301,1217,758,42
+       heading @301,1217,758,22 t="Announcement and workflow"
+       text @301,1241,758,18 t="announce is a pill with an arrow and a lead badge; workflow brings a state's words, tone and icon."
+      generic @301,1271,758,64
+       generic @301,1271,758,64
+        generic @301,1271,758,28
+         link #tag-announce-link @301,1271,264.21,28 lb="Gallery rebuilt on the Once UI docs" tab
+          generic #tag-announce-link:lead @305,1275,37.99,20
+           text @312,1278.5,23.99,13 t="New"
+          text @347.99,1278.5,187.23,13 t="Gallery rebuilt on the Once UI docs"
+          image @540.21,1278.5,13,13 deco
+        generic @301,1311,758,24
+         status @301,1311,66.03,24 lb="Open"
+          image @311,1317,12,12 deco
+          text @328,1316.5,29.03,13 t="Open"
+         status @383.03,1311,98.62,24 lb="In progress"
+          image @393.03,1317,12,12 deco
+          text @410.03,1316.5,61.62,13 t="In progress"
+         status @497.65,1311,78.6,24 lb="Merged"
+          image @507.65,1317,12,12 deco
+          text @524.65,1316.5,41.6,13 t="Merged"
+         status @592.25,1311,74.77,24 lb="Closed"
+          image @602.25,1317,12,12 deco
+          text @619.25,1316.5,37.77,13 t="Closed"
+         status @683.03,1311,64.97,24 lb="Draft"
+          image @693.03,1317,12,12 deco
+          text @710.03,1316.5,27.97,13 t="Draft"
+         status @763.99,1311,80.62,24 lb="Blocked"
+          image @773.99,1317,12,12 deco
+          text @790.99,1316.5,43.62,13 t="Blocked"
+      generic @301,1347,758,18
+       generic @301,1347,758,18
+        text @301,1347,6.06,18 t="•"
+        text @315.06,1347,743.94,18 t="Badge and Chip of Once UI 2 are both Tag."
+      generic #tag-announce:code @301,1377,758,36
+       button #tag-announce:code:header @301,1377,758,36 lb="Code" tab
+        image #tag-announce:code:header:chevron @313,1388,14,14 deco
+        text @335,1387,712,16 t="Code"
+       generic #tag-announce:code:wrap @301,1413,758,0

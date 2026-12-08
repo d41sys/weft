@@ -1,0 +1,182 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,304
+   navigation #nav @21,133,230,1050 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,440
+     generic #nav:group:overlays:body @21,347,230,440
+      link #nav:/overlays/dialog @37,347,214,32 lb="Dialog" tab
+       text @47,355,194,16 t="Dialog"
+      link #nav:/overlays/alert-dialog @37,381,214,32 lb="AlertDialog" tab
+       text @47,389,194,16 t="AlertDialog"
+      link #nav:/overlays/sheet @37,415,214,32 lb="Sheet" tab
+       text @47,423,194,16 t="Sheet"
+      link #nav:/overlays/tooltip @37,449,214,32 lb="Tooltip" tab
+       text @47,457,194,16 t="Tooltip"
+      link #nav:/overlays/info-tip @37,483,214,32 lb="InfoTip" tab
+       text @47,491,194,16 t="InfoTip"
+      link #nav:/overlays/hover-card @37,517,214,32 lb="HoverCard" tab
+       text @47,525,194,16 t="HoverCard"
+      link #nav:/overlays/popover @37,551,214,32 lb="Popover" tab
+       text @47,559,194,16 t="Popover"
+      link #nav:/overlays/popconfirm @37,585,214,32 lb="Popconfirm" tab
+       text @47,593,194,16 t="Popconfirm"
+      link #nav:/overlays/popover-form @37,619,214,32 lb="PopoverForm" tab
+       text @47,627,194,16 t="PopoverForm"
+      link #nav:/overlays/popup-list @37,653,214,32 lb="PopupList" tab
+       text @47,661,194,16 t="PopupList"
+      link #nav:/overlays/toast @37,687,214,32 lb="Toast" tab
+       text @47,695,194,16 t="Toast"
+      link #nav:/overlays/emoji-picker @37,721,214,32 lb="EmojiPicker" tab
+       text @47,729,194,16 t="EmojiPicker"
+      link #nav:/overlays/teaching-bubble @37,755,214,32 lb="TeachingBubble" tab
+       text @47,763,194,16 t="TeachingBubble"
+    button #nav:group:status @21,789,230,32 lb="Status & feedback" tab
+     text @31,797,188,16 t="Status & feedback"
+     image @227,798,14,14 deco
+    generic #nav:group:status:wrap @21,823,230,0
+    button #nav:group:identity @21,825,230,32 lb="Identity" tab
+     text @31,833,188,16 t="Identity"
+     image @227,834,14,14 deco
+    generic #nav:group:identity:wrap @21,859,230,0
+    button #nav:group:scrolling @21,861,230,32 lb="Scrolling" tab
+     text @31,869,188,16 t="Scrolling"
+     image @227,870,14,14 deco
+    generic #nav:group:scrolling:wrap @21,895,230,0
+    button #nav:group:motion @21,897,230,32 lb="Motion" tab
+     text @31,905,188,16 t="Motion"
+     image @227,906,14,14 deco
+    generic #nav:group:motion:wrap @21,931,230,0
+    button #nav:group:theming @21,933,230,32 lb="Theming" tab
+     text @31,941,188,16 t="Theming"
+     image @227,942,14,14 deco
+    generic #nav:group:theming:wrap @21,967,230,0
+    button #nav:group:behaviour @21,969,230,32 lb="Behaviour" tab
+     text @31,977,188,16 t="Behaviour"
+     image @227,978,14,14 deco
+    generic #nav:group:behaviour:wrap @21,1003,230,0
+    button #nav:group:form-controls @21,1005,230,32 lb="Form controls" tab
+     text @31,1013,188,16 t="Form controls"
+     image @227,1014,14,14 deco
+    generic #nav:group:form-controls:wrap @21,1039,230,0
+    button #nav:group:data @21,1041,230,32 lb="Data" tab
+     text @31,1049,188,16 t="Data"
+     image @227,1050,14,14 deco
+    generic #nav:group:data:wrap @21,1075,230,0
+    button #nav:group:effects @21,1077,230,32 lb="Effects" tab
+     text @31,1085,188,16 t="Effects"
+     image @227,1086,14,14 deco
+    generic #nav:group:effects:wrap @21,1111,230,0
+    button #nav:group:modules @21,1113,230,32 lb="Modules" tab
+     text @31,1121,188,16 t="Modules"
+     image @227,1122,14,14 deco
+    generic #nav:group:modules:wrap @21,1147,230,0
+    button #nav:group:blocks @21,1149,230,32 lb="Blocks" tab
+     text @31,1157,188,16 t="Blocks"
+     image @227,1158,14,14 deco
+    generic #nav:group:blocks:wrap @21,1183,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,672,18 t="Overlays / PopoverForm"
+   radiogroup #theme @952,14,92,32 lb="Appearance"
+    generic #theme:glide @956,18,84,24
+     generic #theme:pre @956,18,54.67,24
+     generic #theme:pill @1010.67,18,29.33,24
+     generic #theme:post @1040,18,0,24
+    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
+     image @964,24,12,12 deco
+    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
+     image @992,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,740
+    generic #page-popover-form @280,68,800,724
+     generic @280,68,800,92
+      heading @280,68,800,34 t="PopoverForm"
+      text @280,110,800,22 t="Spring-expanding inline form transitioning between trigger, open form, and confirmation."
+      generic @280,140,800,20
+       generic @280,140,64.71,20
+        text @289,143.5,46.71,13 t="Overlays"
+       text @352.71,142,142.8,16 t="weft_kit::PopoverForm"
+     generic #popover-form-feedback @280,184,800,244
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Trigger, form, confirmation"
+       text @301,229,758,18 t="A pill that springs open into a form, and closes into a thank-you."
+      generic @301,259,758,70
+       generic #popover-form-live @301,259,758,70
+        generic #popover-form-live-body-wrap @318,276,724,36
+         generic @318,276,724,36
+          button #popover-form-live-trigger @318,276,148.75,36 lb="Send feedback" tab
+           image @334,286,16,16 deco
+           text @358,286,92.75,16 t="Send feedback"
+      generic @301,341,758,18
+       generic @301,341,758,18
+        text @301,341,6.06,18 t="•"
+        text @315.06,341,743.94,18 t="The app keeps the PopoverFormState: Closed, Open or Submitted."
+      generic #popover-form-feedback:code @301,371,758,36
+       button #popover-form-feedback:code:header @301,371,758,36 lb="Code" tab
+        image #popover-form-feedback:code:header:chevron @313,382,14,14 deco
+        text @335,381,712,16 t="Code"
+       generic #popover-form-feedback:code:wrap @301,407,758,0
+     generic #popover-form-states @280,452,800,340
+      generic @301,473,758,22
+       heading @301,473,758,22 t="Each state"
+      generic @301,507,758,216
+       generic @301,507,758,216
+        generic #popover-form-open @301,507,758,120
+         generic #popover-form-open-body-wrap @318,524,724,86
+          generic #popover-form-open-open @318,524,724,86
+           text @318,524,724,16 t="Rate this page"
+           text @318,550,724,18 t="Held open, with no handlers."
+           generic @318,578,724,32
+            generic @318,594,551.49,0
+            button #popover-form-open-cancel @877.49,578,68.58,32 lb="Cancel" tab
+             text @890.49,586,42.58,16 t="Cancel"
+            button #popover-form-open-submit @954.07,578,87.93,32 lb="Submit" tab
+             image @966.07,587,14,14 deco
+             text @986.07,586,43.93,16 t="Submit"
+        generic #popover-form-submitted @301,639,758,84
+         generic #popover-form-submitted-body-wrap @318,656,724,50
+          generic #popover-form-submitted-done @318,656,724,50
+           image @331,673,16,16 deco
+           generic @357,673,608.79,16
+            text @357,673,608.79,16 t="Submitted"
+           button #popover-form-submitted-reset @975.79,667,53.21,28 lb="Reset" tab
+            text @984.79,673,35.21,16 t="Reset"
+      generic #popover-form-states:code @301,735,758,36
+       button #popover-form-states:code:header @301,735,758,36 lb="Code" tab
+        image #popover-form-states:code:header:chevron @313,746,14,14 deco
+        text @335,745,712,16 t="Code"
+       generic #popover-form-states:code:wrap @301,771,758,0
