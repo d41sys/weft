@@ -141,7 +141,7 @@ generic @0,0,1100,900 hov
     generic #page-animated-beam @280,68,800,500
      generic @280,68,800,92
       heading @280,68,800,34 t="AnimatedBeam"
-      text @280,110,800,22 t="GPU vector curved integration beam diagram routing source nodes on the left through curved Bézier tracks."
+      text @280,110,800,22 t="Nodes joined to a hub by curved lines along which pulses of light travel."
       generic @280,140,800,20
        generic @280,140,54.63,20
         text @289,143,36.63,14 t="Effects"
@@ -178,10 +178,10 @@ generic @0,0,1100,900 hov
          button #animated-beam-play @301,437,70.27,32 lb="Play" tab
           image @313,446,14,14 deco
           text @333,445,26.27,16 t="Play"
-         button #animated-beam-replay @379.27,437,85.85,32 lb="Replay" tab
-          image @391.27,446,14,14 deco
-          text @411.27,445,41.85,16 t="Replay"
-         text #animated-beam-note @473.12,445,66.36,16 t="Pulse at 21%"
+         button #animated-beam-replay @387.27,437,85.85,32 lb="Replay" tab
+          image @399.27,446,14,14 deco
+          text @419.27,445,41.85,16 t="Replay"
+         text #animated-beam-note @489.12,444,78.43,18 t="Pulse at 21%"
       generic @301,481,758,18
        generic @301,481,758,18
         text @301,481,7.31,18 t="•"

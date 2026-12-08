@@ -268,12 +268,12 @@ generic @0,0,1100,900
         status #working-indicator-cycle @301,294,758,30 lb="Running the tests…"
          generic @313,302,14,14
           image @313,302,14,14 deco trim_end=1 trim_start=0
-          image @313,302,14,14 deco trim_end=0.69 trim_start=0.38
+          image @313,302,14,14 deco trim_end=0.13 trim_start=0.81
          text @335,301,119.94,16 t="Running the tests…"
         status #working-indicator-fixed @301,336,758,30 lb="Reading the file…"
          generic @313,344,14,14
           image @313,344,14,14 deco trim_end=1 trim_start=0
-          image @313,344,14,14 deco trim_end=0.69 trim_start=0.38
+          image @313,344,14,14 deco trim_end=0.13 trim_start=0.81
          text @335,343,108.39,16 t="Reading the file…"
       generic #working-indicator-verbs:code @301,378,758,36
        button #working-indicator-verbs:code:header @301,378,758,36 lb="Code" tab

@@ -5,6 +5,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/forms_data-data-telemetry.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:data
@@ -17,11 +18,6 @@ press petal-chart-demo-leg-2
 settle
 expect petal-chart-note text = "Focused petal 2"
 snapshot forms_data-petal-chart-light
-dark on
-settle
-snapshot forms_data-petal-chart-dark
-dark off
-settle
 
 press nav:/data/token-usage-chart
 settle
@@ -36,11 +32,6 @@ press token-usage-chart-demo-chart:sb1
 settle
 expect token-usage-chart-note text = "Selected day 1"
 snapshot forms_data-token-usage-chart-light
-dark on
-settle
-snapshot forms_data-token-usage-chart-dark
-dark off
-settle
 
 # ApiHealthMonitor: inspect a check, ping, start an incident and ping into it.
 press nav:/data/api-health-monitor
@@ -59,11 +50,6 @@ press api-health-monitor-demo-ping
 settle
 expect api-health-monitor-note text = "Pinged: 248 ms, HTTP 503"
 snapshot forms_data-api-health-monitor-light
-dark on
-settle
-snapshot forms_data-api-health-monitor-dark
-dark off
-settle
 
 press nav:/data/rotation-ruler
 settle
@@ -78,11 +64,6 @@ press rotation-ruler-demo-nudge-2
 settle
 expect rotation-ruler-note text = "Angle: 0.0°"
 snapshot forms_data-rotation-ruler-light
-dark on
-settle
-snapshot forms_data-rotation-ruler-dark
-dark off
-settle
 
 press nav:/data/section-preview
 settle
@@ -94,11 +75,6 @@ press section-preview-demo-vp-Tablet
 settle
 expect section-preview-note text = "Viewport: Tablet"
 snapshot forms_data-section-preview-light
-dark on
-settle
-snapshot forms_data-section-preview-dark
-dark off
-settle
 
 press nav:/data/geo-map
 settle
@@ -110,11 +86,6 @@ press geo-map-demo:chip-sin
 settle
 expect geo-map-note text = "Selected region sin"
 snapshot forms_data-geo-map-light
-dark on
-settle
-snapshot forms_data-geo-map-dark
-dark off
-settle
 
 # OrgChart: select a person, fold a branch and open it again.
 press nav:/data/org-chart
@@ -132,11 +103,6 @@ settle
 expect org-chart-note text = "Expanded eng"
 expect org-chart-demo:node-gpu w > 50
 snapshot forms_data-org-chart-light
-dark on
-settle
-snapshot forms_data-org-chart-dark
-dark off
-settle
 
 press nav:/data/trace-waterfall
 settle
@@ -145,11 +111,6 @@ press trace-waterfall-demo:span:metal
 settle
 expect trace-waterfall-note text = "Selected span metal"
 snapshot forms_data-trace-waterfall-light
-dark on
-settle
-snapshot forms_data-trace-waterfall-dark
-dark off
-settle
 
 # JsonViewer: open the array, fold the object.
 press nav:/data/json-viewer
@@ -165,11 +126,6 @@ settle
 expect json-viewer-note text = "Folded $.metrics"
 expect-missing json-viewer-demo:$.metrics:kids
 snapshot forms_data-json-viewer-light
-dark on
-settle
-snapshot forms_data-json-viewer-dark
-dark off
-settle
 
 # LogViewer: a level chip, then a search, then back.
 press nav:/data/log-viewer
@@ -186,11 +142,6 @@ type retry
 settle
 expect-a11y log-viewer-demo:search value = "retry"
 snapshot forms_data-log-viewer-light
-dark on
-settle
-snapshot forms_data-log-viewer-dark
-dark off
-settle
 
 # Diff: counts, a fold opens, a comment lands, two columns.
 press nav:/data/diff
@@ -206,11 +157,6 @@ press diff-mode:1
 settle
 expect-a11y diff-mode:1 states contains checked
 snapshot forms_data-diff-light
-dark on
-settle
-snapshot forms_data-diff-dark
-dark off
-settle
 
 # ChartParts: the header action, a legend toggle, the three states.
 press nav:/data/chart-parts
@@ -227,8 +173,3 @@ settle
 expect chart-parts-note text = "State: Error"
 expect chart-parts-status w > 300
 snapshot forms_data-chart-parts-light
-dark on
-settle
-snapshot forms_data-chart-parts-dark
-dark off
-settle

@@ -125,7 +125,7 @@ generic @0,0,1100,900
     generic #page-popup-list @280,68,800,560
      generic @280,68,800,92
       heading @280,68,800,34 t="PopupList"
-      text @280,110,800,22 t="Anchored floating listbox for palettes, mentions, and filtered menus."
+      text @280,110,800,22 t="A floating list against an anchor, for palettes, mentions and filtered menus."
       generic @280,140,800,20
        generic @280,140,64.53,20
         text @289,143,46.53,14 t="Overlays"

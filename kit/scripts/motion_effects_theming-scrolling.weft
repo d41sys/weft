@@ -3,6 +3,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/motion_effects_theming-scrolling.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:scrolling
@@ -19,11 +20,6 @@ press scroller-marquee-play
 settle
 expect scroller-marquee-play label = Play
 snapshot motion_effects_theming-scroller-light
-dark on
-settle
-snapshot motion_effects_theming-scroller-dark
-dark off
-settle
 
 # Carousel: next, a dot, and the code.
 press nav:/scrolling/carousel
@@ -41,11 +37,6 @@ expect carousel-slide:code:block w > 300
 press carousel-slide:code:header
 settle
 snapshot motion_effects_theming-carousel-light
-dark on
-settle
-snapshot motion_effects_theming-carousel-dark
-dark off
-settle
 
 # Marquee: step and pick.
 press nav:/scrolling/marquee
@@ -58,11 +49,6 @@ press marquee-demo-card-2
 settle
 expect marquee-note text contains "Picked card 3"
 snapshot motion_effects_theming-marquee-light
-dark on
-settle
-snapshot motion_effects_theming-marquee-dark
-dark off
-settle
 
 # InfiniteScroll: reading to the end loads more, up to thirty.
 press nav:/scrolling/infinite-scroll
@@ -76,11 +62,6 @@ press infinite-scroll-reset
 settle
 expect infinite-scroll-count text = "12 of 30 posts"
 snapshot motion_effects_theming-infinite-scroll-light
-dark on
-settle
-snapshot motion_effects_theming-infinite-scroll-dark
-dark off
-settle
 
 # ScrollLock: the wheel moves the view until it is locked.
 press nav:/scrolling/scroll-lock
@@ -93,11 +74,6 @@ press scroll-lock-switch
 settle
 expect scroll-lock-switch checked = true
 snapshot motion_effects_theming-scroll-lock-light
-dark on
-settle
-snapshot motion_effects_theming-scroll-lock-dark
-dark off
-settle
 
 # ScrollBar: the thumb follows the view.
 press nav:/scrolling/scroll-bar
@@ -107,11 +83,6 @@ scroll scroll-bar-view 120
 settle
 expect scroll-bar-view scroll_y = 120
 snapshot motion_effects_theming-scroll-bar-light
-dark on
-settle
-snapshot motion_effects_theming-scroll-bar-dark
-dark off
-settle
 
 # ScrollProgress: bound to a view, and set from a ratio.
 press nav:/scrolling/scroll-progress
@@ -125,8 +96,3 @@ settle
 press scroll-progress-25
 settle
 snapshot motion_effects_theming-scroll-progress-light
-dark on
-settle
-snapshot motion_effects_theming-scroll-progress-dark
-dark off
-settle

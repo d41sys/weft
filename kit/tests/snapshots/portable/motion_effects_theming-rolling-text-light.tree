@@ -248,11 +248,11 @@ generic @0,0,1100,900
         generic @301,318,758,32
          button #rolling-text-1 @301,318,38.07,32 lb="+1" tab
           text @313,326,14.07,16 t="+1"
-         button #rolling-text-25 @347.07,318,48.14,32 lb="+25" tab
-          text @359.07,326,24.14,16 t="+25"
-         button #rolling-text-999 @403.21,318,57.24,32 lb="+999" tab
-          text @415.21,326,33.24,16 t="+999"
-         text #rolling-text-note @468.46,326,41.29,16 t="$13,479"
+         button #rolling-text-25 @355.07,318,48.14,32 lb="+25" tab
+          text @367.07,326,24.14,16 t="+25"
+         button #rolling-text-999 @419.21,318,57.24,32 lb="+999" tab
+          text @431.21,326,33.24,16 t="+999"
+         text #rolling-text-note @492.46,325,48.8,18 t="$13,479"
       generic @301,362,758,18
        generic @301,362,758,18
         text @301,362,7.31,18 t="•"

@@ -191,20 +191,20 @@ generic @0,0,1100,900
          button #blob-fx-play @301,513,70.06,32 lb="Play" tab
           image @313,522,14,14 deco
           text @333,521,26.06,16 t="Play"
-         button #blob-fx-shuffle @379.06,513,109.21,32 lb="New blobs" tab
-          image @391.06,522,14,14 deco
-          text @411.06,521,65.21,16 t="New blobs"
-         radiogroup #blob-fx-count @496.27,513,176,32 lb="Blobs"
-          generic #blob-fx-count:glide @500.27,517,168,24
-           generic #blob-fx-count:pre @500.27,517,110.67,24
-           generic #blob-fx-count:pill @610.94,517,57.33,24
-           generic #blob-fx-count:post @668.27,517,0,24
-          radio #blob-fx-count:0 @500.27,517,56,24 lb="3" ck=false tab
-           text @524.13,521,8.27,16 t="3"
-          radio #blob-fx-count:1 @556.27,517,56,24 lb="5" ck=false tab
-           text @580.18,521,8.18,16 t="5"
-          radio #blob-fx-count:2 @612.27,517,56,24 lb="8" ck tab
-           text @635.93,521,8.68,16 t="8"
+         button #blob-fx-shuffle @387.06,513,109.21,32 lb="New blobs" tab
+          image @399.06,522,14,14 deco
+          text @419.06,521,65.21,16 t="New blobs"
+         radiogroup #blob-fx-count @512.27,513,176,32 lb="Blobs"
+          generic #blob-fx-count:glide @516.27,517,168,24
+           generic #blob-fx-count:pre @516.27,517,110.67,24
+           generic #blob-fx-count:pill @626.94,517,57.33,24
+           generic #blob-fx-count:post @684.27,517,0,24
+          radio #blob-fx-count:0 @516.27,517,56,24 lb="3" ck=false tab
+           text @540.13,521,8.27,16 t="3"
+          radio #blob-fx-count:1 @572.27,517,56,24 lb="5" ck=false tab
+           text @596.18,521,8.18,16 t="5"
+          radio #blob-fx-count:2 @628.27,517,56,24 lb="8" ck tab
+           text @651.93,521,8.68,16 t="8"
       generic @301,557,758,18
        generic @301,557,758,18
         text @301,557,6.06,18 t="•"

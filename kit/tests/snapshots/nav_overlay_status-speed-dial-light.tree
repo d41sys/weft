@@ -183,9 +183,9 @@ generic @0,0,1100,900
       generic @301,259,758,290
        generic @301,259,758,290
         generic @301,259,758,260
-         generic #speed-dial-create @1003,463,40,40
-          button #speed-dial-create:fab @1003,463,40,40 lb="Quick actions" tab
-           image #speed-dial-create:fab:glyph @1014,474,18,18 deco
+         generic #speed-dial-create @1002,462,40,40
+          button #speed-dial-create:fab @1002,462,40,40 lb="Quick actions" tab
+           image #speed-dial-create:fab:glyph @1013,473,18,18 deco
         text #speed-dial-note @301,531,758,18 t="Action: deploy"
       generic @301,561,758,18
        generic @301,561,758,18

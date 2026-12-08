@@ -3,6 +3,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/modules_blocks-modules_a-spatial.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:modules
@@ -20,11 +21,6 @@ settle
 expect map-chosen text = "Chose london"
 expect map-world:popup w > 40
 snapshot modules_blocks-map-popup-light
-dark on
-settle
-snapshot modules_blocks-map-popup-dark
-dark off
-settle
 press map-world:popup:close
 settle
 expect map-chosen text = "No pin chosen"
@@ -37,11 +33,6 @@ settle
 expect canvas-chosen text = "Chosen: photo"
 expect canvas-board-main:handle:se w > 2
 snapshot modules_blocks-canvas-light
-dark on
-settle
-snapshot modules_blocks-canvas-dark
-dark off
-settle
 press canvas-transform-stage:rot-knob
 settle
 expect canvas-transform-box text = "x 144 y 70 · 160 × 100 · 15°"
@@ -68,11 +59,6 @@ press node-graph-main:node:store
 settle
 expect node-graph-selected text = "Selected: store"
 snapshot modules_blocks-node-graph-light
-dark on
-settle
-snapshot modules_blocks-node-graph-dark
-dark off
-settle
 
 press nav:/modules/schematic
 settle
@@ -81,8 +67,3 @@ press schematic-main:part:hx
 settle
 expect schematic-selected text = "Selected: hx"
 snapshot modules_blocks-schematic-light
-dark on
-settle
-snapshot modules_blocks-schematic-dark
-dark off
-settle

@@ -107,10 +107,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,104
+  generic #content-scroll @272,60,816,828 sc=0,0,0,106
    generic #content-top @272,60,816,0
-   generic @272,60,816,932
-    generic #page-fade @280,68,800,916
+   generic @272,60,816,934
+    generic #page-fade @280,68,800,918
      generic @280,68,800,94
       heading @280,68,800,34 t="Fade"
       text @280,110,800,22 t="An overlay along one edge of a box that goes from the colour of the surface behind to clear."
@@ -123,12 +123,12 @@ generic @0,0,1100,900
          text @458.99,141,93.84,18 t="Once UI docs"
          image @555.35,141.51,16.97,16.97 deco
         generic @458.99,160,110.84,1
-     generic #fade-edges @280,186,800,490
+     generic #fade-edges @280,186,800,492
       generic @301,207,758,42
        heading @301,207,758,22 t="Edges"
        text @301,231,758,18 t="Scroll the list: rows dissolve at the edge instead of being cut."
-      generic @301,261,758,294
-       generic @301,261,758,294
+      generic @301,261,758,296
+       generic @301,261,758,296
         radiogroup #fade-edge @301,261,758,32 lb="Edge"
          generic #fade-edge:glide @305,265,750,24
           generic #fade-edge:pre @305,265,187,24
@@ -217,30 +217,30 @@ generic @0,0,1100,900
              text @343,889,364,16 t="Release 0.1"
              text @343,907,364,13 t="7 changes"
          generic @302,478,418,48
-        text #fade-readout @301,539,758,16 t="Fade::new(FadeEdge::Bottom)"
-      generic @301,567,758,40
-       generic @301,567,758,18
-        text @301,567,6.06,18 t="•"
-        text @315.06,567,743.94,18 t="Put a fade in a box that clips: it lies over the edge and takes no presses."
-       generic @301,589,758,18
-        text @301,589,6.06,18 t="•"
-        text @315.06,589,743.94,18 t="base is the colour behind the box: the page's unless told otherwise."
-      generic #fade-edges:code @301,619,758,36
-       button #fade-edges:code:header @301,619,758,36 lb="Code" tab
-        image #fade-edges:code:header:chevron @313,630,14,14 deco
-        text @335,629,712,16 t="Code"
-       generic #fade-edges:code:wrap @301,655,758,0
-     generic #fade-blur @280,700,800,284
-      generic @301,721,758,22
-       heading @301,721,758,22 t="Deeper, with a blur"
-      generic @301,755,758,160
-       generic @301,755,420,160
-        generic @302,756,418,108
-         heading @314,768,394,22 t="Reading on"
-         text @314,798,394,54 t="Content scrolled under a fade dissolves into the surface instead of being cut at the edge. A blur softens what still shows through it, as the frosted bar at the foot of a sheet does."
-        generic @302,834,418,80
-      generic #fade-blur:code @301,927,758,36
-       button #fade-blur:code:header @301,927,758,36 lb="Code" tab
-        image #fade-blur:code:header:chevron @313,938,14,14 deco
-        text @335,937,712,16 t="Code"
-       generic #fade-blur:code:wrap @301,963,758,0
+        text #fade-readout @301,539,758,18 t="Fade::new(FadeEdge::Bottom)"
+      generic @301,569,758,40
+       generic @301,569,758,18
+        text @301,569,6.06,18 t="•"
+        text @315.06,569,743.94,18 t="Put a fade in a box that clips: it lies over the edge and takes no presses."
+       generic @301,591,758,18
+        text @301,591,6.06,18 t="•"
+        text @315.06,591,743.94,18 t="base is the colour behind the box: the page's unless told otherwise."
+      generic #fade-edges:code @301,621,758,36
+       button #fade-edges:code:header @301,621,758,36 lb="Code" tab
+        image #fade-edges:code:header:chevron @313,632,14,14 deco
+        text @335,631,712,16 t="Code"
+       generic #fade-edges:code:wrap @301,657,758,0
+     generic #fade-blur @280,702,800,284
+      generic @301,723,758,22
+       heading @301,723,758,22 t="Deeper, with a blur"
+      generic @301,757,758,160
+       generic @301,757,420,160
+        generic @302,758,418,108
+         heading @314,770,394,22 t="Reading on"
+         text @314,800,394,54 t="Content scrolled under a fade dissolves into the surface instead of being cut at the edge. A blur softens what still shows through it, as the frosted bar at the foot of a sheet does."
+        generic @302,836,418,80
+      generic #fade-blur:code @301,929,758,36
+       button #fade-blur:code:header @301,929,758,36 lb="Code" tab
+        image #fade-blur:code:header:chevron @313,940,14,14 deco
+        text @335,939,712,16 t="Code"
+       generic #fade-blur:code:wrap @301,965,758,0

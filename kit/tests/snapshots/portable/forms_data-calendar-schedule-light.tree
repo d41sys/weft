@@ -183,7 +183,7 @@ generic @0,0,1100,900 hov
     generic #page-calendar-schedule @280,68,800,679 hov
      generic @280,68,800,95
       heading @280,68,800,34 t="CalendarSchedule"
-      text @280,110,800,22 t="Interactive monthly event calendar showing color-coded event chips inside day cells."
+      text @280,110,800,22 t="A month of days with the events of each as coloured chips."
       generic @280,140,800,23
        generic @280,141.5,42.23,20
         text @289,144.5,24.23,14 t="Data"
@@ -204,20 +204,20 @@ generic @0,0,1100,900 hov
           text @301,262,713.71,16 t="December 2026"
           text @1014.71,263,44.29,14 t="6 events"
          generic @301,286,758,14
-          generic @301,286,104.59,14
-           text @346.43,286,13.72,14 t="Su"
-          generic @409.59,286,107.55,14
-           text @455.02,286,16.68,14 t="Mo"
-          generic @521.14,286,103.85,14
-           text @566.57,286,12.99,14 t="Tu"
-          generic @628.99,286,107.81,14
-           text @674.42,286,16.94,14 t="We"
-          generic @740.8,286,104.66,14
-           text @786.23,286,13.8,14 t="Th"
-          generic @849.46,286,101.32,14
-           text @894.9,286,10.45,14 t="Fr"
-          generic @954.78,286,104.22,14
-           text @1000.21,286,13.35,14 t="Sa"
+          generic @301,286,105.53,14
+           text @343.6,286,20.34,14 t="Sun"
+          generic @410.53,286,108.49,14
+           text @453.13,286,23.3,14 t="Mon"
+          generic @523.03,286,104.64,14
+           text @565.62,286,19.45,14 t="Tue"
+          generic @631.67,286,108.93,14
+           text @674.26,286,23.74,14 t="Wed"
+          generic @744.6,286,105.61,14
+           text @787.2,286,20.42,14 t="Thu"
+          generic @854.21,286,98.5,14
+           text @896.8,286,13.31,14 t="Fri"
+          generic @956.71,286,102.29,14
+           text @999.31,286,17.1,14 t="Sat"
          generic @301,308,758,236 hov
           generic @301,308,758,44
            generic @301,308,96.29,44

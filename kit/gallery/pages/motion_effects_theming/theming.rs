@@ -7,9 +7,9 @@ use weft_kit::{
     StyleOverlay, StylePanel, Switch, ThemeSwitcher,
 };
 
-use super::{readout, staged};
+use super::staged;
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, readout};
 
 /// The models of the Theming pages.
 #[derive(Default)]

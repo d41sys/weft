@@ -190,12 +190,12 @@ generic @0,0,1100,900
         generic @301,261,758,36
          button #icon-button-primary @301,261,36,36 lb="Primary" tab
           image @311,271,16,16 deco
-         button #icon-button-secondary @349,261,36,36 lb="Secondary" tab
-          image @359,271,16,16 deco
-         button #icon-button-outline @397,261,36,36 lb="Outline" tab
-          image @407,271,16,16 deco
-         button #icon-button-ghost @445,261,36,36 lb="Ghost" tab
-          image @455,271,16,16 deco
+         button #icon-button-secondary @353,261,36,36 lb="Secondary" tab
+          image @363,271,16,16 deco
+         button #icon-button-outline @405,261,36,36 lb="Outline" tab
+          image @415,271,16,16 deco
+         button #icon-button-ghost @457,261,36,36 lb="Ghost" tab
+          image @467,271,16,16 deco
         text #icon-button-note @301,309,758,18 t="Starred"
       generic #icon-button-variants:code @301,339,758,36
        button #icon-button-variants:code:header @301,339,758,36 lb="Code" tab
@@ -209,14 +209,14 @@ generic @0,0,1100,900
        generic @301,475,758,40
         button #icon-button-size-xsmall @301,483,24,24 lb="XSmall" tab
          image @306,488,14,14 deco
-        button #icon-button-size-compact @337,481,28,28 lb="Compact" tab
-         image @344,488,14,14 deco
-        button #icon-button-size-small @377,479,32,32 lb="Small" tab
-         image @386,488,14,14 deco
-        button #icon-button-size-medium @421,477,36,36 lb="Medium" tab
-         image @431,487,16,16 deco
-        button #icon-button-size-large @469,475,40,40 lb="Large" tab
-         image @480,486,18,18 deco
+        button #icon-button-size-compact @341,481,28,28 lb="Compact" tab
+         image @348,488,14,14 deco
+        button #icon-button-size-small @385,479,32,32 lb="Small" tab
+         image @394,488,14,14 deco
+        button #icon-button-size-medium @433,477,36,36 lb="Medium" tab
+         image @443,487,16,16 deco
+        button #icon-button-size-large @485,475,40,40 lb="Large" tab
+         image @496,486,18,18 deco
       generic @301,527,758,18
        generic @301,527,758,18
         text @301,527,6.06,18 t="•"
@@ -234,22 +234,22 @@ generic @0,0,1100,900
        generic @301,713,758,36
         button #icon-button-star @301,713,36,36 lb="Star" ck tab
          image @311,723,16,16 deco
-        button #icon-button-delete @349,713,36,36 lb="Delete" tab
-         image @359,723,16,16 deco
-        button #icon-button-close @397,713,36,36 lb="Close" tab
-         image @407,723,16,16 deco
-        button #icon-button-sync @445,713,36,36 lb="Syncing" tab
-         progressbar #icon-button-sync:busy @455,723,16,16 lb=""
-          generic @461.4,723,3.2,3.2
-          generic @465.93,724.87,3.2,3.2
-          generic @467.8,729.4,3.2,3.2
-          generic @465.93,733.93,3.2,3.2
-          generic @461.4,735.8,3.2,3.2
-          generic @456.87,733.93,3.2,3.2
-          generic @455,729.4,3.2,3.2
-          generic @456.87,724.87,3.2,3.2
-        button #icon-button-off @493,713,36,36 lb="Locked" dis
-         image @503,723,16,16 deco dis
+        button #icon-button-delete @353,713,36,36 lb="Delete" tab
+         image @363,723,16,16 deco
+        button #icon-button-close @405,713,36,36 lb="Close" tab
+         image @415,723,16,16 deco
+        button #icon-button-sync @457,713,36,36 lb="Syncing" tab
+         progressbar #icon-button-sync:busy @467,723,16,16 lb=""
+          generic @473.4,723,3.2,3.2
+          generic @477.93,724.87,3.2,3.2
+          generic @479.8,729.4,3.2,3.2
+          generic @477.93,733.93,3.2,3.2
+          generic @473.4,735.8,3.2,3.2
+          generic @468.87,733.93,3.2,3.2
+          generic @467,729.4,3.2,3.2
+          generic @468.87,724.87,3.2,3.2
+        button #icon-button-off @509,713,36,36 lb="Locked" dis
+         image @519,723,16,16 deco dis
       generic #icon-button-states:code @301,761,758,36
        button #icon-button-states:code:header @301,761,758,36 lb="Code" tab
         image #icon-button-states:code:header:chevron @313,772,14,14 deco

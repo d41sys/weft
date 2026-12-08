@@ -1,4 +1,4 @@
-generic @0,0,1100,900
+generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft kit"
@@ -171,7 +171,7 @@ generic @0,0,1100,900
     generic #page-pagination @280,68,800,745
      generic @280,68,800,95
       heading @280,68,800,34 t="Pagination"
-      text @280,110,800,22 t="Horizontal pagination bar with Previous, numbered page buttons, ellipsis, and Next."
+      text @280,110,800,22 t="Previous and next buttons around numbered pages, with an ellipsis where pages are left out."
       generic @280,140,800,23
        generic @280,141.5,74.33,20
         text @289,144.5,56.33,14 t="Navigation"
@@ -256,7 +256,7 @@ generic @0,0,1100,900
         image #pagination-siblings:code:header:chevron @313,587,14,14 deco
         text @335,586,712,16 t="Code"
        generic #pagination-siblings:code:wrap @301,612,758,0
-     generic #pagination-short @280,657,800,156
+     generic #pagination-short-example @280,657,800,156
       generic @301,678,758,22
        heading @301,678,758,22 t="Few pages, own labels"
       generic @301,712,758,32
@@ -277,8 +277,8 @@ generic @0,0,1100,900
         button #pagination-short:next @561.85,712,95.14,32 lb="Forward" tab
          text @573.85,720,51.14,16 t="Forward"
          image @631,721,14,14 deco
-      generic #pagination-short:code @301,756,758,36
-       button #pagination-short:code:header @301,756,758,36 lb="Code" tab
-        image #pagination-short:code:header:chevron @313,767,14,14 deco
+      generic #pagination-short-example:code @301,756,758,36
+       button #pagination-short-example:code:header @301,756,758,36 lb="Code" tab
+        image #pagination-short-example:code:header:chevron @313,767,14,14 deco
         text @335,766,712,16 t="Code"
-       generic #pagination-short:code:wrap @301,792,758,0
+       generic #pagination-short-example:code:wrap @301,792,758,0

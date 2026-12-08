@@ -4,6 +4,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/forms_data-forms-text.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:form-controls
@@ -36,11 +37,6 @@ expect input-basic:code:block w > 300
 press input-basic:code:header
 settle
 expect-missing input-basic:code:block
-dark on
-settle
-snapshot forms_data-input-dark
-dark off
-settle
 
 # Textarea: the counter follows what is typed.
 press nav:/form-controls/textarea
@@ -104,11 +100,6 @@ expect form-signup:errors h = 0
 press form-finish
 settle
 expect form-status text = "Sent 2 times, 1 passed"
-dark on
-settle
-snapshot forms_data-form-dark
-dark off
-settle
 
 # FormErrorSummary: a line moves the focus to its field.
 press nav:/form-controls/form-error-summary

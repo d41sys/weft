@@ -115,21 +115,21 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,452
-    generic #page-card-folder @280,68,800,436
+   generic @272,60,816,454
+    generic #page-card-folder @280,68,800,438
      generic @280,68,800,92
       heading @280,68,800,34 t="CardFolder"
-      text @280,110,800,22 t="Interactive expanding card folder."
+      text @280,110,800,22 t="A folder that opens on a press and fans out the cards inside it."
       generic @280,140,800,20
        generic @280,140,55.03,20
         text @289,143.5,37.03,13 t="Motion"
        text @343.03,142,136,16 t="weft_kit::CardFolder"
-     generic #card-folder-basic @280,184,800,320
+     generic #card-folder-basic @280,184,800,322
       generic @301,205,758,42
        heading @301,205,758,22 t="Open and close"
        text @301,229,758,18 t="A press opens the pocket and fans three cards up out of it."
-      generic @301,259,758,146
-       generic @301,259,758,146
+      generic @301,259,758,148
+       generic @301,259,758,148
         generic @301,259,758,118
          button #card-folder-0 @301,259,200,118 lb="Design files folder" tab
           generic @313,285,56,18
@@ -169,14 +169,14 @@ generic @0,0,1100,900
            generic @556,320,154,3
            text @556,325,154,16 t="Releases"
            text @556,343,154,13 t="4 files"
-        generic @301,389,758,16
-         text #card-folder-note @301,389,231.19,16 t="Design files open, Releases closed"
-      generic @301,417,758,18
-       generic @301,417,758,18
-        text @301,417,6.06,18 t="•"
-        text @315.06,417,743.94,18 t="The tone colours the pocket."
-      generic #card-folder-basic:code @301,447,758,36
-       button #card-folder-basic:code:header @301,447,758,36 lb="Code" tab
-        image #card-folder-basic:code:header:chevron @313,458,14,14 deco
-        text @335,457,712,16 t="Code"
-       generic #card-folder-basic:code:wrap @301,483,758,0
+        generic @301,389,758,18
+         text #card-folder-note @301,389,209.47,18 t="Design files open, Releases closed"
+      generic @301,419,758,18
+       generic @301,419,758,18
+        text @301,419,6.06,18 t="•"
+        text @315.06,419,743.94,18 t="The tone colours the pocket."
+      generic #card-folder-basic:code @301,449,758,36
+       button #card-folder-basic:code:header @301,449,758,36 lb="Code" tab
+        image #card-folder-basic:code:header:chevron @313,460,14,14 deco
+        text @335,459,712,16 t="Code"
+       generic #card-folder-basic:code:wrap @301,485,758,0

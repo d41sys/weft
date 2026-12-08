@@ -10,9 +10,8 @@ use weft_kit::{
     SortableList, StrengthScore, Tag, TextInput, Transfer, TransferItem, TransferModel, UploadFile,
 };
 
-use super::{line, readout, stack};
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, demos, readout, stack};
 
 /// The tag of the open panel the dropzone asks for.
 const PANEL: &str = "file-dropzone";
@@ -145,13 +144,10 @@ let score = StrengthScore::evaluate(&s.password); // label() and tone() for your
                     ["abc", "abc12345", "Abc12345!", "c0rrect-H0rse-battery"]
                         .into_iter()
                         .map(|p| {
-                            line(
-                                cx,
-                                [
-                                    Tag::new(p).build(cx),
-                                    PasswordStrength::new(p).show_rules(false).build(cx).w(280.0),
-                                ],
-                            )
+                            demos(cx).children([
+                                Tag::new(p).build(cx),
+                                PasswordStrength::new(p).show_rules(false).build(cx).w(280.0),
+                            ])
                         }),
                 ),
             )
@@ -329,25 +325,22 @@ pub fn alignment_matrix(s: &App, cx: &Cx) -> El<App> {
                 stack(
                     cx,
                     [
-                        line(
-                            cx,
-                            [
-                                AlignmentMatrix::new("alignment-matrix-anchor", "Anchor", st.align)
-                                    .on_change(|s: &mut App, _, p| sp(s).align = p)
-                                    .build(cx),
-                                AlignmentMatrix::new("alignment-matrix-big", "Anchor", st.align)
-                                    .size(108.0)
-                                    .on_change(|s: &mut App, _, p| sp(s).align = p)
-                                    .build(cx),
-                                AlignmentMatrix::new(
-                                    "alignment-matrix-off",
-                                    "Disabled",
-                                    AlignPos::TopLeft,
-                                )
-                                .disabled(true)
+                        demos(cx).children([
+                            AlignmentMatrix::new("alignment-matrix-anchor", "Anchor", st.align)
+                                .on_change(|s: &mut App, _, p| sp(s).align = p)
                                 .build(cx),
-                            ],
-                        ),
+                            AlignmentMatrix::new("alignment-matrix-big", "Anchor", st.align)
+                                .size(108.0)
+                                .on_change(|s: &mut App, _, p| sp(s).align = p)
+                                .build(cx),
+                            AlignmentMatrix::new(
+                                "alignment-matrix-off",
+                                "Disabled",
+                                AlignPos::TopLeft,
+                            )
+                            .disabled(true)
+                            .build(cx),
+                        ]),
                         readout(
                             cx,
                             "alignment-matrix-readout",

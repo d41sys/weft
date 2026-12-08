@@ -9,9 +9,9 @@ use weft_kit::{
     Text, TextInk, Tone, ToolbarSection, TypeSize,
 };
 
-use super::{action, readout, replay, staged};
+use super::{action, replay, staged};
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, readout};
 
 /// The models of the Motion pages.
 pub struct Motion {

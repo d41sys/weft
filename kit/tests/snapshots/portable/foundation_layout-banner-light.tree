@@ -107,10 +107,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,529
+  generic #content-scroll @272,60,816,828 sc=0,0,0,531
    generic #content-top @272,60,816,0
-   generic @272,60,816,1357
-    generic #page-banner @280,68,800,1341
+   generic @272,60,816,1359
+    generic #page-banner @280,68,800,1343
      generic @280,68,800,95
       heading @280,68,800,34 t="Banner"
       text @280,110,800,22 t="A banner, also Once UI's Feedback."
@@ -187,11 +187,11 @@ generic @0,0,1100,900
         image #banner-callout:code:header:chevron @313,843,14,14 deco
         text @335,842,712,16 t="Code"
        generic #banner-callout:code:wrap @301,868,758,0
-     generic #banner-actions @280,913,800,238
+     generic #banner-actions @280,913,800,240
       generic @301,934,758,22
        heading @301,934,758,22 t="Action and dismiss"
-      generic @301,968,758,84
-       generic @301,968,758,84
+      generic @301,968,758,86
+       generic @301,968,758,86
         status #banner-update @301,968,758,60
          generic @318,989,16,18
           image @318,990,16,16 deco
@@ -203,32 +203,32 @@ generic @0,0,1100,900
            text @961.57,990,44.43,16 t="Restart"
           button #banner-update:dismiss @1018,986,24,24 lb="Dismiss" tab
            image @1023,991,14,14 deco
-        text #banner-note @301,1036,758,16 t="Shown again"
-      generic @301,1064,758,18
-       generic @301,1064,758,18
-        text @301,1064,7.31,18 t="•"
-        text @316.31,1064,742.69,18 t="The app keeps whether the banner is closed: dismiss only asks."
-      generic #banner-actions:code @301,1094,758,36
-       button #banner-actions:code:header @301,1094,758,36 lb="Code" tab
-        image #banner-actions:code:header:chevron @313,1105,14,14 deco
-        text @335,1104,712,16 t="Code"
-       generic #banner-actions:code:wrap @301,1130,758,0
-     generic #banner-icons @280,1175,800,234
-      generic @301,1196,758,22
-       heading @301,1196,758,22 t="Icon and extra lines"
-      generic @301,1230,758,110
-       generic @301,1230,758,110
-        status #banner-rocket @301,1230,758,60
-         generic @318,1251,16,18
-          image @318,1252,16,16 deco
-         generic @346,1243,696,34
-          text @346,1243,696,16 t="Version 0.4 is out."
-          text @346,1261,696,16 t="Read the release notes for what changed."
-        status #banner-plain @301,1298,758,42
-         generic @318,1311,724,16
-          text @318,1311,724,16 t="Maintenance is planned for Sunday at 02:00 UTC."
-      generic #banner-icons:code @301,1352,758,36
-       button #banner-icons:code:header @301,1352,758,36 lb="Code" tab
-        image #banner-icons:code:header:chevron @313,1363,14,14 deco
-        text @335,1362,712,16 t="Code"
-       generic #banner-icons:code:wrap @301,1388,758,0
+        text #banner-note @301,1036,758,18 t="Shown again"
+      generic @301,1066,758,18
+       generic @301,1066,758,18
+        text @301,1066,7.31,18 t="•"
+        text @316.31,1066,742.69,18 t="The app keeps whether the banner is closed: dismiss only asks."
+      generic #banner-actions:code @301,1096,758,36
+       button #banner-actions:code:header @301,1096,758,36 lb="Code" tab
+        image #banner-actions:code:header:chevron @313,1107,14,14 deco
+        text @335,1106,712,16 t="Code"
+       generic #banner-actions:code:wrap @301,1132,758,0
+     generic #banner-icons @280,1177,800,234
+      generic @301,1198,758,22
+       heading @301,1198,758,22 t="Icon and extra lines"
+      generic @301,1232,758,110
+       generic @301,1232,758,110
+        status #banner-rocket @301,1232,758,60
+         generic @318,1253,16,18
+          image @318,1254,16,16 deco
+         generic @346,1245,696,34
+          text @346,1245,696,16 t="Version 0.4 is out."
+          text @346,1263,696,16 t="Read the release notes for what changed."
+        status #banner-plain @301,1300,758,42
+         generic @318,1313,724,16
+          text @318,1313,724,16 t="Maintenance is planned for Sunday at 02:00 UTC."
+      generic #banner-icons:code @301,1354,758,36
+       button #banner-icons:code:header @301,1354,758,36 lb="Code" tab
+        image #banner-icons:code:header:chevron @313,1365,14,14 deco
+        text @335,1364,712,16 t="Code"
+       generic #banner-icons:code:wrap @301,1390,758,0

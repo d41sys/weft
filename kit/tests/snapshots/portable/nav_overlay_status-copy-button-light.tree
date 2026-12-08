@@ -204,10 +204,10 @@ generic @0,0,1100,900
        generic @301,513,758,36
         button #copy-button-xs @301,519,24,24 lb="Copy id" tab
          image @306,524,14,14 deco
-        button #copy-button-sm @337,515,32,32 lb="Copy link" tab
-         image @346,524,14,14 deco
-        button #copy-button-md @381,513,36,36 lb="Copy token" tab
-         image @391,523,16,16 deco
+        button #copy-button-sm @341,515,32,32 lb="Copy link" tab
+         image @350,524,14,14 deco
+        button #copy-button-md @389,513,36,36 lb="Copy token" tab
+         image @399,523,16,16 deco
       generic #copy-button-sizes:code @301,561,758,36
        button #copy-button-sizes:code:header @301,561,758,36 lb="Code" tab
         image #copy-button-sizes:code:header:chevron @313,572,14,14 deco

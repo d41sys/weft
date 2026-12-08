@@ -210,14 +210,14 @@ generic @0,0,1100,900
          button #nav-icon-small @302,509,32,32 lb="Menu" tab
           image @311,518,14,14 deco
          text @301,545,34,16 t="small"
-        generic @347,507,40.8,56
-         button #nav-icon-medium @349.4,507,36,36 lb="Menu" tab
-          image @359.4,517,16,16 deco
-         text @347,547,40.8,16 t="medium"
-        generic @399.8,505,40,60
-         button #nav-icon-large @399.8,505,40,40 lb="Menu" tab
-          image @410.8,516,18,18 deco
-         text @402.8,549,34,16 t="large"
+        generic @351,507,40.8,56
+         button #nav-icon-medium @353.4,507,36,36 lb="Menu" tab
+          image @363.4,517,16,16 deco
+         text @351,547,40.8,16 t="medium"
+        generic @407.8,505,40,60
+         button #nav-icon-large @407.8,505,40,40 lb="Menu" tab
+          image @418.8,516,18,18 deco
+         text @410.8,549,34,16 t="large"
       generic #nav-icon-sizes:code @301,577,758,36
        button #nav-icon-sizes:code:header @301,577,758,36 lb="Code" tab
         image #nav-icon-sizes:code:header:chevron @313,588,14,14 deco

@@ -103,10 +103,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,21
+  generic #content-scroll @272,60,816,828 sc=0,0,0,25
    generic #content-top @272,60,816,0
-   generic @272,60,816,849
-    generic #page-data-theme-provider @280,68,800,833
+   generic @272,60,816,853
+    generic #page-data-theme-provider @280,68,800,837
      generic @280,68,800,95
       heading @280,68,800,34 t="DataThemeProvider"
       text @280,110,800,22 t="Hands a DataTheme to every chart built inside DataThemeProvider::build."
@@ -119,12 +119,12 @@ generic @0,0,1100,900
          text @511.53,141,96.25,19 t="Once UI docs"
          image @610.29,142.01,16.97,16.97 deco
         generic @511.53,161,113.25,1
-     generic #data-theme-provider-basic @280,187,800,714
+     generic #data-theme-provider-basic @280,187,800,718
       generic @301,208,758,42
        heading @301,208,758,22 t="One theme for every chart inside"
        text @301,232,758,18 t="The palette mode, the fill, the grid and the height come from the provider."
-      generic @301,262,758,518
-       generic @301,262,758,518
+      generic @301,262,758,522
+       generic @301,262,758,522
         generic @301,262,758,434
          image #data-theme-line @301,262,758,234 lb="Visits"
           generic @314,275,732,208
@@ -212,7 +212,7 @@ generic @0,0,1100,900
              text @748.78,669,22.23,14 t="Text"
             generic @855.8,669,182.2,14
              text @928.59,669,36.62,14 t="Gallery"
-        generic @301,708,758,72
+        generic @301,708,758,76
          radiogroup #data-theme-mode @301,708,349.4,32 lb="Mode"
           generic #data-theme-mode:glide @305,712,341.4,24
            generic #data-theme-mode:pre @305,712,226.27,24
@@ -224,37 +224,37 @@ generic @0,0,1100,900
            text @445.58,716,60.23,16 t="Divergent"
           radio #data-theme-mode:2 @532.6,712,113.8,24 lb="Sequential" ck tab
            text @556.14,716,66.71,16 t="Sequential"
-         radiogroup #data-theme-variant @658.4,708,279.2,32 lb="Variant"
-          generic #data-theme-variant:glide @662.4,712,271.2,24
-           generic #data-theme-variant:pre @662.4,712,89.73,24
-           generic #data-theme-variant:pill @752.13,712,91.73,24
-           generic #data-theme-variant:post @843.87,712,89.73,24
-          radio #data-theme-variant:0 @662.4,712,90.4,24 lb="Gradient" ck=false tab
-           text @680.97,716,53.26,16 t="Gradient"
-          radio #data-theme-variant:1 @752.8,712,90.4,24 lb="Flat" ck tab
-           text @786.45,716,23.1,16 t="Flat"
-          radio #data-theme-variant:2 @843.2,712,90.4,24 lb="Outline" ck=false tab
-           text @866.28,716,44.23,16 t="Outline"
-         radiogroup #data-theme-grid @301,748,185.6,32 lb="Grid"
-          generic #data-theme-grid:glide @305,752,177.6,24
-           generic #data-theme-grid:pre @305,752,0,24
-           generic #data-theme-grid:pill @305,752,60.53,24
-           generic #data-theme-grid:post @365.53,752,117.07,24
-          radio #data-theme-grid:0 @305,752,59.2,24 lb="Y" ck tab
-           text @329.96,756,9.27,16 t="Y"
-          radio #data-theme-grid:1 @364.2,752,59.2,24 lb="Both" ck=false tab
-           text @379.48,756,28.65,16 t="Both"
-          radio #data-theme-grid:2 @423.4,752,59.2,24 lb="None" ck=false tab
-           text @436.43,756,33.14,16 t="None"
-      generic @301,792,758,40
-       generic @301,792,758,18
-        text @301,792,7.31,18 t="•"
-        text @316.31,792,742.69,18 t="Providers nest; the innermost wins. A chart's own data theme wins over both."
-       generic @301,814,758,18
-        text @301,814,7.31,18 t="•"
-        text @316.31,814,742.69,18 t="Keep the theme's settings in the state: a change redraws every chart under it."
-      generic #data-theme-provider-basic:code @301,844,758,36
-       button #data-theme-provider-basic:code:header @301,844,758,36 lb="Code" tab
-        image #data-theme-provider-basic:code:header:chevron @313,855,14,14 deco
-        text @335,854,712,16 t="Code"
-       generic #data-theme-provider-basic:code:wrap @301,880,758,0
+         radiogroup #data-theme-variant @666.4,708,279.2,32 lb="Variant"
+          generic #data-theme-variant:glide @670.4,712,271.2,24
+           generic #data-theme-variant:pre @670.4,712,89.73,24
+           generic #data-theme-variant:pill @760.13,712,91.73,24
+           generic #data-theme-variant:post @851.87,712,89.73,24
+          radio #data-theme-variant:0 @670.4,712,90.4,24 lb="Gradient" ck=false tab
+           text @688.97,716,53.26,16 t="Gradient"
+          radio #data-theme-variant:1 @760.8,712,90.4,24 lb="Flat" ck tab
+           text @794.45,716,23.1,16 t="Flat"
+          radio #data-theme-variant:2 @851.2,712,90.4,24 lb="Outline" ck=false tab
+           text @874.28,716,44.23,16 t="Outline"
+         radiogroup #data-theme-grid @301,752,185.6,32 lb="Grid"
+          generic #data-theme-grid:glide @305,756,177.6,24
+           generic #data-theme-grid:pre @305,756,0,24
+           generic #data-theme-grid:pill @305,756,60.53,24
+           generic #data-theme-grid:post @365.53,756,117.07,24
+          radio #data-theme-grid:0 @305,756,59.2,24 lb="Y" ck tab
+           text @329.96,760,9.27,16 t="Y"
+          radio #data-theme-grid:1 @364.2,756,59.2,24 lb="Both" ck=false tab
+           text @379.48,760,28.65,16 t="Both"
+          radio #data-theme-grid:2 @423.4,756,59.2,24 lb="None" ck=false tab
+           text @436.43,760,33.14,16 t="None"
+      generic @301,796,758,40
+       generic @301,796,758,18
+        text @301,796,7.31,18 t="•"
+        text @316.31,796,742.69,18 t="Providers nest; the innermost wins. A chart's own data theme wins over both."
+       generic @301,818,758,18
+        text @301,818,7.31,18 t="•"
+        text @316.31,818,742.69,18 t="Keep the theme's settings in the state: a change redraws every chart under it."
+      generic #data-theme-provider-basic:code @301,848,758,36
+       button #data-theme-provider-basic:code:header @301,848,758,36 lb="Code" tab
+        image #data-theme-provider-basic:code:header:chevron @313,859,14,14 deco
+        text @335,858,712,16 t="Code"
+       generic #data-theme-provider-basic:code:wrap @301,884,758,0

@@ -176,20 +176,20 @@ generic @0,0,1100,900
          button #gradient-fx-play @301,514,70.27,32 lb="Play" tab
           image @313,523,14,14 deco
           text @333,522,26.27,16 t="Play"
-         button #gradient-fx-shuffle @379.27,514,155.36,32 lb="New arrangement" tab
-          image @391.27,523,14,14 deco
-          text @411.27,522,111.36,16 t="New arrangement"
-         radiogroup #gradient-fx-grain @542.64,514,185.6,32 lb="Grain"
-          generic #gradient-fx-grain:glide @546.64,518,177.6,24
-           generic #gradient-fx-grain:pre @546.64,518,117.07,24
-           generic #gradient-fx-grain:pill @663.7,518,60.53,24
-           generic #gradient-fx-grain:post @724.24,518,0,24
-          radio #gradient-fx-grain:0 @546.64,518,59.2,24 lb="None" ck=false tab
-           text @559.67,522,33.14,16 t="None"
-          radio #gradient-fx-grain:1 @605.84,518,59.2,24 lb="Some" ck=false tab
-           text @617.72,522,35.43,16 t="Some"
-          radio #gradient-fx-grain:2 @665.04,518,59.2,24 lb="Full" ck tab
-           text @683.65,522,21.97,16 t="Full"
+         button #gradient-fx-shuffle @387.27,514,155.36,32 lb="New arrangement" tab
+          image @399.27,523,14,14 deco
+          text @419.27,522,111.36,16 t="New arrangement"
+         radiogroup #gradient-fx-grain @558.64,514,185.6,32 lb="Grain"
+          generic #gradient-fx-grain:glide @562.64,518,177.6,24
+           generic #gradient-fx-grain:pre @562.64,518,117.07,24
+           generic #gradient-fx-grain:pill @679.7,518,60.53,24
+           generic #gradient-fx-grain:post @740.24,518,0,24
+          radio #gradient-fx-grain:0 @562.64,518,59.2,24 lb="None" ck=false tab
+           text @575.67,522,33.14,16 t="None"
+          radio #gradient-fx-grain:1 @621.84,518,59.2,24 lb="Some" ck=false tab
+           text @633.72,522,35.43,16 t="Some"
+          radio #gradient-fx-grain:2 @681.04,518,59.2,24 lb="Full" ck tab
+           text @699.65,522,21.97,16 t="Full"
       generic #gradient-fx-basic:code @301,558,758,36
        button #gradient-fx-basic:code:header @301,558,758,36 lb="Code" tab
         image #gradient-fx-basic:code:header:chevron @313,569,14,14 deco

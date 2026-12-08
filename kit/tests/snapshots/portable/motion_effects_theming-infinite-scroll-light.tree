@@ -179,9 +179,9 @@ generic @0,0,1100,900
            text @314,783,681.17,18 t="Post 12"
            text @1003.17,784,42.83,16 t="Shaders"
         generic @301,514,758,32
-         text #infinite-scroll-count @301,522,73.3,16 t="12 of 30 posts"
-         button #infinite-scroll-reset @382.3,514,84.9,32 lb="Start over" tab
-          text @394.3,522,60.9,16 t="Start over"
+         text #infinite-scroll-count @301,521,86.63,18 t="12 of 30 posts"
+         button #infinite-scroll-reset @403.63,514,84.9,32 lb="Start over" tab
+          text @415.63,522,60.9,16 t="Start over"
       generic @301,558,758,40
        generic @301,558,758,18
         text @301,558,7.31,18 t="•"

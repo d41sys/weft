@@ -203,7 +203,7 @@ generic @0,0,1100,900
             text @314,898,154,16 t="One frame at a time"
             text @314,920,154,28 t="How weft lays out every frame from the state you hand it, and stays fast."
             text @314,954,154,14 t="https://weft.dev/blog/one-frame-at-a-time"
-         text @301,989,180,16 t="S"
+         text @387.47,989,7.06,16 t="S"
         generic @497,767,240,289
          generic #og-card-size-m @497,767,240,265
           generic @498,768,238,263
@@ -216,7 +216,7 @@ generic @0,0,1100,900
             text @510,942,214,19 t="One frame at a time"
             text @510,967,214,32 t="How weft lays out every frame from the state you hand it, and stays fast."
             text @510,1005,214,14 t="https://weft.dev/blog/one-frame-at-a-time"
-         text @497,1040,240,16 t="M"
+         text @612.03,1040,9.94,16 t="M"
         generic @753,767,300,357
          generic #og-card-size-l @753,767,300,333
           generic @754,768,298,331
@@ -229,7 +229,7 @@ generic @0,0,1100,900
             text @766,1002,274,21 t="One frame at a time"
             text @766,1029,274,38 t="How weft lays out every frame from the state you hand it, and stays fast."
             text @766,1073,274,14 t="https://weft.dev/blog/one-frame-at-a-time"
-         text @753,1108,300,16 t="L"
+         text @899.89,1108,6.22,16 t="L"
       generic #og-card-sizes:code @301,1136,758,36
        button #og-card-sizes:code:header @301,1136,758,36 lb="Code" tab
         image #og-card-sizes:code:header:chevron @313,1147,14,14 deco

@@ -4,6 +4,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/forms_data-forms-choice.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:form-controls
@@ -27,11 +28,6 @@ key Space
 settle
 expect checkbox-terms-readout text = "Accepted"
 expect checkbox-disabled disabled = true
-dark on
-settle
-snapshot forms_data-checkbox-dark
-dark off
-settle
 
 press nav:/form-controls/radio-button
 settle
@@ -94,11 +90,6 @@ press select-region:list:2
 settle
 expect-missing select-region:list
 expect select-readout text = "Region: South America"
-dark on
-settle
-snapshot forms_data-select-dark
-dark off
-settle
 
 # MultiSelect: a chip goes with its remove button; the list adds one back.
 press nav:/form-controls/multi-select

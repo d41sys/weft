@@ -1,52 +1,19 @@
 //! Charts: bars, lines, pies, radars, funnels, candles, stacks, diverging bars, treemaps,
 //! heatmaps, contribution calendars, Gantt charts and the month schedule.
 
-use weft::{Align, Cx, El, col, wrap_row};
+use weft::{Cx, El, col};
 use weft_kit::{
     BarChart, BarPoint, Button, ButtonSize, ButtonVariant, CalendarEvent, CalendarLabels,
     CalendarSchedule, Candle, CandlestickChart, ContributionCalendar, DivergingBars, DivergingItem,
     FunnelChart, FunnelStage, GanttChart, GanttTask, Heatmap, HeatmapRow, LineBarChart,
     LineBarPoint, LineChart, LineSeries, PieChart, PieLabels, PieSlice, RadarChart, RadarSeries,
-    Segmented, StackedBar, StackedBarChart, StackedSeries, Text, TextInk, Tone, Treemap,
-    TreemapTile, TypeSize, toggle_hidden,
+    Segmented, StackedBar, StackedBarChart, StackedSeries, Tone, Treemap, TreemapTile,
+    toggle_hidden,
 };
 
-use super::{note, say, st};
+use super::{st, variants};
 use crate::App;
-use crate::doc::{DocPage, Example};
-
-/// A demo over the line that says what its last interaction did.
-fn with_note(cx: &Cx, demo: El<App>, note: El<App>) -> El<App> {
-    col()
-        .w_full()
-        .gap(cx.theme().spacing.s3)
-        .child(demo)
-        .child(note)
-}
-
-/// A small caption under a variant shown side by side with others.
-fn caption(cx: &Cx, words: &str) -> El<App> {
-    Text::new(words)
-        .size(TypeSize::Xs)
-        .ink(TextInk::Muted)
-        .mono(true)
-        .build(cx)
-}
-
-/// Variants side by side, each over its caption.
-fn variants(cx: &Cx, items: Vec<(&str, El<App>)>) -> El<App> {
-    let t = cx.theme();
-    wrap_row()
-        .w_full()
-        .gap(t.spacing.s4)
-        .children(items.into_iter().map(|(words, demo)| {
-            col()
-                .gap(t.spacing.s2)
-                .align(Align::Start)
-                .child(demo)
-                .child(caption(cx, words))
-        }))
-}
+use crate::doc::{DocPage, Example, MONTHS, WEEKDAYS, note, say, with_note};
 
 pub fn bar_chart(s: &App, cx: &Cx) -> El<App> {
     let d = &s.forms_data.data;
@@ -1066,26 +1033,10 @@ pub fn gantt_chart(s: &App, cx: &Cx) -> El<App> {
 
 /// English month and weekday names for the schedule.
 fn calendar_labels() -> CalendarLabels {
-    CalendarLabels::new(
-        [
-            "January",
-            "February",
-            "March",
-            "April",
-            "May",
-            "June",
-            "July",
-            "August",
-            "September",
-            "October",
-            "November",
-            "December",
-        ],
-        ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
-    )
-    .navigation("Previous month", "Next month")
-    .today("Today")
-    .no_events("Nothing planned")
+    CalendarLabels::new(MONTHS, WEEKDAYS)
+        .navigation("Previous month", "Next month")
+        .today("Today")
+        .no_events("Nothing planned")
 }
 
 pub fn calendar_schedule(s: &App, cx: &Cx) -> El<App> {

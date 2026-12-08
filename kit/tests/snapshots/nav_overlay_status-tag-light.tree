@@ -241,7 +241,7 @@ generic @0,0,1100,900
         generic @301,1071,758,32
          button #tag-reset @301,1071,59.21,32 lb="Reset" tab
           text @313,1079,35.21,16 t="Reset"
-         text #tag-note @372.21,1078,120.54,18 t="Nothing removed"
+         text #tag-note @372.21,1078,104.06,18 t="Nothing removed"
       generic #tag-remove:code @301,1115,758,36
        button #tag-remove:code:header @301,1115,758,36 lb="Code" tab
         image #tag-remove:code:header:chevron @313,1126,14,14 deco

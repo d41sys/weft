@@ -183,7 +183,7 @@ generic @0,0,1100,900
     generic #page-gauge @280,68,800,1075.12
      generic @280,68,800,95
       heading @280,68,800,34 t="Gauge"
-      text @280,110,800,22 t="A 220° semicircular GPU vector gauge with radial scale ticks, endpoint cap indicator, min/max bounds."
+      text @280,110,800,22 t="A value on a curved scale with ticks, its bounds and a colour for its threshold."
       generic @280,140,800,23
        generic @280,141.5,42.23,20
         text @289,144.5,24.23,14 t="Data"
@@ -230,34 +230,34 @@ generic @0,0,1100,900
        heading @301,586.8,758,22 t="Sizes and tones"
       generic @301,620.8,758,152.32
        generic @301,620.8,758,152.32
-        generic @301,620.8,96,152.32
-         progressbar #gauge-cpu @301,620.8,96,90.88 lb="CPU"
-          generic @301,620.8,96,74.88
-           image @301,620.8,96,96 deco trim_end=1 trim_start=0
-           image @301,620.8,96,96 deco trim_end=1 trim_start=0
-           image @301,620.8,96,96 deco trim_end=0.42 trim_start=0
-           generic #gauge-cpu:tip @335.63,632.33,5.27,5.27
-           generic @301,654.4,96,36
-            text @329.73,654.4,38.53,20 t="42%"
-            text @337.37,676.4,23.27,14 t="CPU"
-          generic @308.68,697.68,80.64,14
-           text @308.68,697.68,62.29,14 t="0"
-           text @370.97,697.68,18.35,14 t="100"
-         text @327.77,719.68,42.46,16 t="size(96)"
-        generic @413,620.8,120,152.32
-         progressbar #gauge-mem @413,620.8,120,109.6 lb="Memory"
-          generic @413,620.8,120,93.6
-           image @413,620.8,120,120 deco trim_end=1 trim_start=0
-           image @413,620.8,120,120 deco trim_end=1 trim_start=0
-           image @413,620.8,120,120 deco trim_end=0.71 trim_start=0
-           generic #gauge-mem:tip @504.65,645.29,5.27,5.27
-           generic @413,662.8,120,41
-            text @451.96,662.8,42.07,25 t="71%"
-            text @451.17,689.8,43.67,14 t="Memory"
-          generic @422.6,716.4,100.8,14
-           text @422.6,716.4,82.45,14 t="0"
-           text @505.05,716.4,18.35,14 t="100"
-         text @422.77,738.4,100.46,16 t="size(120) · Success"
+        generic @301,639.52,96,114.88
+         progressbar #gauge-cpu @301,639.52,96,90.88 lb="CPU"
+          generic @301,639.52,96,74.88
+           image @301,639.52,96,96 deco trim_end=1 trim_start=0
+           image @301,639.52,96,96 deco trim_end=1 trim_start=0
+           image @301,639.52,96,96 deco trim_end=0.42 trim_start=0
+           generic #gauge-cpu:tip @335.63,651.05,5.27,5.27
+           generic @301,673.12,96,36
+            text @329.73,673.12,38.53,20 t="42%"
+            text @337.37,695.12,23.27,14 t="CPU"
+          generic @308.68,716.4,80.64,14
+           text @308.68,716.4,62.29,14 t="0"
+           text @370.97,716.4,18.35,14 t="100"
+         text @327.77,738.4,42.46,16 t="size(96)"
+        generic @413,630.16,120,133.6
+         progressbar #gauge-mem @413,630.16,120,109.6 lb="Memory"
+          generic @413,630.16,120,93.6
+           image @413,630.16,120,120 deco trim_end=1 trim_start=0
+           image @413,630.16,120,120 deco trim_end=1 trim_start=0
+           image @413,630.16,120,120 deco trim_end=0.71 trim_start=0
+           generic #gauge-mem:tip @504.65,654.65,5.27,5.27
+           generic @413,672.16,120,41
+            text @451.96,672.16,42.07,25 t="71%"
+            text @451.17,699.16,43.67,14 t="Memory"
+          generic @422.6,725.76,100.8,14
+           text @422.6,725.76,82.45,14 t="0"
+           text @505.05,725.76,18.35,14 t="100"
+         text @422.77,747.76,100.46,16 t="size(120) · Success"
         generic @549,620.8,144,152.32
          progressbar #gauge-vram @549,620.8,144,128.32 lb="VRAM"
           generic @549,620.8,144,112.32

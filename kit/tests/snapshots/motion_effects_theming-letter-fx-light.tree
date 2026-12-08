@@ -163,17 +163,17 @@ generic @0,0,1100,900 hov
          button #letter-fx-replay @301,306,85.63,32 lb="Replay" tab
           image @313,315,14,14 deco
           text @333,314,41.63,16 t="Replay"
-         radiogroup #letter-fx-speed @394.63,306,232.4,32 lb="Speed" hov
-          generic #letter-fx-speed:glide @398.63,310,224.4,24
-           generic #letter-fx-speed:pre @398.63,310,148.27,24
-           generic #letter-fx-speed:pill @546.9,310,76.13,24
-           generic #letter-fx-speed:post @623.03,310,0,24
-          radio #letter-fx-speed:0 @398.63,310,74.8,24 lb="Fast" ck=false tab
-           text @422.97,314,26.13,16 t="Fast"
-          radio #letter-fx-speed:1 @473.43,310,74.8,24 lb="Medium" ck=false tab
-           text @486.04,314,49.59,16 t="Medium"
-          radio #letter-fx-speed:2 @548.23,310,74.8,24 lb="Slow" ck tab
-           text @570.52,314,30.23,16 t="Slow"
+         radiogroup #letter-fx-speed @402.63,306,232.4,32 lb="Speed" hov
+          generic #letter-fx-speed:glide @406.63,310,224.4,24
+           generic #letter-fx-speed:pre @406.63,310,148.27,24
+           generic #letter-fx-speed:pill @554.9,310,76.13,24
+           generic #letter-fx-speed:post @631.03,310,0,24
+          radio #letter-fx-speed:0 @406.63,310,74.8,24 lb="Fast" ck=false tab
+           text @430.97,314,26.13,16 t="Fast"
+          radio #letter-fx-speed:1 @481.43,310,74.8,24 lb="Medium" ck=false tab
+           text @494.04,314,49.59,16 t="Medium"
+          radio #letter-fx-speed:2 @556.23,310,74.8,24 lb="Slow" ck tab
+           text @578.52,314,30.23,16 t="Slow"
       generic @301,350,758,18
        generic @301,350,758,18
         text @301,350,6.06,18 t="•"

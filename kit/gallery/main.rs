@@ -65,6 +65,24 @@ impl App {
             a.scroll_into_view("content-top");
         }
     }
+
+    /// Back a page, shown from its top; `false` when there is none.
+    fn back(&mut self, a: &mut Act) -> bool {
+        let moved = self.router.back();
+        if moved {
+            a.scroll_into_view("content-top");
+        }
+        moved
+    }
+
+    /// Forward a page, shown from its top; `false` when there is none.
+    fn forward(&mut self, a: &mut Act) -> bool {
+        let moved = self.router.forward();
+        if moved {
+            a.scroll_into_view("content-top");
+        }
+        moved
+    }
 }
 
 const SIDEBAR_W: f32 = 248.0;
@@ -247,14 +265,15 @@ fn main() -> Result<(), String> {
 /// The routes (deep links, back and forward) and what each directory of pages adds.
 fn setup(rt: &mut Runtime<App>) {
     rt.on_open(Router::open_handler(|s: &mut App| &mut s.router));
-    rt.on_back(Router::back_handler(|s: &mut App| &mut s.router));
-    rt.on_forward(Router::forward_handler(|s: &mut App| &mut s.router));
-    let keys = Router::bind_keys(
-        Shortcuts::new(),
-        |s: &mut App| &mut s.router,
-        "back",
-        "forward",
-    );
+    rt.on_back(App::back);
+    rt.on_forward(App::forward);
+    let keys = Shortcuts::new()
+        .bind("mod+[", "back", |s: &mut App, a| {
+            s.back(a);
+        })
+        .bind("mod+]", "forward", |s: &mut App, a| {
+            s.forward(a);
+        });
     rt.set_shortcuts(pages::shortcuts(keys));
     pages::setup(rt);
 }
@@ -263,16 +282,50 @@ fn setup(rt: &mut Runtime<App>) {
 mod tests {
     use super::*;
 
+    /// The keys in `node` and under it, in tree order.
+    fn keys<'a>(node: &'a serde_json::Value, out: &mut Vec<&'a str>) {
+        if let Some(k) = node.get("key").and_then(|k| k.as_str()) {
+            out.push(k);
+        }
+        for child in node
+            .get("children")
+            .and_then(|c| c.as_array())
+            .into_iter()
+            .flatten()
+        {
+            keys(child, out);
+        }
+    }
+
     /// Every catalog entry has a page, and every page builds and lays out without panicking,
-    /// in light and in dark.
+    /// in light and in dark, with no key twice in its tree: a script finds the first element of
+    /// a key, so a second one would make its checks measure the wrong element.
     #[test]
     fn every_entry_has_a_page() {
+        let mut twice = Vec::new();
         for entry in ENTRIES.iter() {
             for dark in [false, true] {
                 let mut rt = Runtime::new(App::new(entry), view, (1100.0, 900.0), 1.0, dark);
                 setup(&mut rt);
                 rt.frame();
+                if dark {
+                    continue;
+                }
+                let tree = rt.tree();
+                let mut all = Vec::new();
+                keys(&tree, &mut all);
+                all.sort_unstable();
+                for pair in all.windows(2) {
+                    // FunnelChart keys its rows `fn-<i>` without its own key
+                    // (`kit/src/dataviz_charts.rs`), so the page's two funnels share them.
+                    let kit_funnel = entry.id == "funnel-chart" && pair[0].starts_with("fn-");
+                    let dup = (entry.id, pair[0].to_string());
+                    if pair[0] == pair[1] && !kit_funnel && twice.last() != Some(&dup) {
+                        twice.push(dup);
+                    }
+                }
             }
         }
+        assert!(twice.is_empty(), "keys found twice on a page: {twice:?}");
     }
 }

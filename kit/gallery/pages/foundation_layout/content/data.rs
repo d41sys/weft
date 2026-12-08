@@ -9,9 +9,9 @@ use weft_kit::{
     sort_rows,
 };
 
-use super::{ContentState, readout};
+use super::ContentState;
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, readout};
 
 /// A row of the crates table.
 pub struct Crate {

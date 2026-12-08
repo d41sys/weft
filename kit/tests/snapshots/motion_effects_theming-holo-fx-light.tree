@@ -137,8 +137,8 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,486 hov
-    generic #page-holo-fx @280,68,800,470 hov
+   generic @272,60,816,488 hov
+    generic #page-holo-fx @280,68,800,472 hov
      generic @280,68,800,94
       heading @280,68,800,34 t="HoloFx"
       text @280,110,800,22 t="A holographic sheen (Once UI's HoloFx)."
@@ -151,12 +151,12 @@ generic @0,0,1100,900 hov
          text @462.83,141,93.84,18 t="Once UI docs"
          image @559.19,141.51,16.97,16.97 deco
         generic @462.83,160,110.84,1
-     generic #holo-fx-basic @280,186,800,352 hov
+     generic #holo-fx-basic @280,186,800,354 hov
       generic @301,207,758,42
        heading @301,207,758,22 t="A foil card"
        text @301,231,758,18 t="A rainbow and a fine grain over the card, turning with the pointer."
-      generic @301,261,758,178 hov
-       generic @301,261,758,178 hov
+      generic @301,261,758,180 hov
+       generic @301,261,758,180 hov
         generic @301,261,758,150 hov
          generic #holo-fx-card @301,261,260,150 hov
           generic @301,261,260,150
@@ -249,14 +249,14 @@ generic @0,0,1100,900 hov
            generic @585,261,260,150
            image @585,261,260,150 deco trim_end=1 trim_start=0
            generic @585,261,260,150
-        generic @301,423,758,16
-         text #holo-fx-note @301,423,129.2,16 t="Pointer at 56%, 56%"
-      generic @301,451,758,18
-       generic @301,451,758,18
-        text @301,451,6.06,18 t="•"
-        text @315.06,451,743.94,18 t="The view runs again only when the pointer crosses into another zone."
-      generic #holo-fx-basic:code @301,481,758,36
-       button #holo-fx-basic:code:header @301,481,758,36 lb="Code" tab
-        image #holo-fx-basic:code:header:chevron @313,492,14,14 deco
-        text @335,491,712,16 t="Code"
-       generic #holo-fx-basic:code:wrap @301,517,758,0
+        generic @301,423,758,18
+         text #holo-fx-note @301,423,125.51,18 t="Pointer at 56%, 56%"
+      generic @301,453,758,18
+       generic @301,453,758,18
+        text @301,453,6.06,18 t="•"
+        text @315.06,453,743.94,18 t="The view runs again only when the pointer crosses into another zone."
+      generic #holo-fx-basic:code @301,483,758,36
+       button #holo-fx-basic:code:header @301,483,758,36 lb="Code" tab
+        image #holo-fx-basic:code:header:chevron @313,494,14,14 deco
+        text @335,493,712,16 t="Code"
+       generic #holo-fx-basic:code:wrap @301,519,758,0

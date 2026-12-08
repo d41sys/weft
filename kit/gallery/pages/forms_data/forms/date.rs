@@ -8,9 +8,8 @@ use weft_kit::{
     TimeValue,
 };
 
-use super::{line, readout, stack};
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, demos, readout, stack};
 
 fn today() -> DateValue {
     DateValue::new(2026, 3, 18)
@@ -83,16 +82,13 @@ pub fn date_input(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "date-input-orders",
                 "Orders",
-                line(
-                    cx,
-                    [
-                        order("date-input-mdy", "US order", DateOrder::Mdy),
-                        order("date-input-dmy", "European order", DateOrder::Dmy),
-                        DateField::new("date-input-disabled", "Disabled", st.release)
-                            .disabled(true)
-                            .build(cx),
-                    ],
-                ),
+                demos(cx).children([
+                    order("date-input-mdy", "US order", DateOrder::Mdy),
+                    order("date-input-dmy", "European order", DateOrder::Dmy),
+                    DateField::new("date-input-disabled", "Disabled", st.release)
+                        .disabled(true)
+                        .build(cx),
+                ]),
             )
             .code(
                 r#"DateField::new("k", "US order", v).order(DateOrder::Mdy).build(cx);

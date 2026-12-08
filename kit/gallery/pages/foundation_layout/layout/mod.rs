@@ -5,7 +5,7 @@ mod boxes;
 mod surfaces;
 
 use weft::{Cx, El};
-use weft_kit::{BookModel, Card, CardStyle, FxPointer, SplitModel, Text, TextInk, TypeSize};
+use weft_kit::{BookModel, Card, CardStyle, FxPointer, SplitModel, Text, TextInk};
 
 use crate::App;
 
@@ -141,16 +141,6 @@ fn cell(cx: &Cx, words: &str) -> El<App> {
         .pad(t.spacing.s3)
         .child(Text::new(words).ink(TextInk::Muted).build(cx))
         .build(cx)
-}
-
-/// A line of small mono words keyed `key` that says what a demo is doing now; scripts read it.
-fn readout(cx: &Cx, key: &str, words: impl Into<String>) -> El<App> {
-    Text::new(words)
-        .size(TypeSize::Xs)
-        .ink(TextInk::Muted)
-        .mono(true)
-        .build(cx)
-        .key(key.to_string())
 }
 
 /// The state of these pages in the app's state.

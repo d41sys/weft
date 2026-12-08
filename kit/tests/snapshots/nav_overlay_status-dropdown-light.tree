@@ -193,9 +193,9 @@ generic @0,0,1100,900
            image @317,271,16,16 deco
            text @341,271,111.78,16 t="Sort: Most viewed"
            image @460.78,271,16,16 deco
-         generic @504.78,261,36,36
-          button #dropdown-more @504.78,261,36,36 lb="More actions" tab
-           image @514.78,271,16,16 deco
+         generic @508.78,261,36,36
+          button #dropdown-more @508.78,261,36,36 lb="More actions" tab
+           image @518.78,271,16,16 deco
         text #dropdown-note @301,309,758,18 t="Sorted by Most viewed"
       generic @301,339,758,18
        generic @301,339,758,18
@@ -231,20 +231,20 @@ generic @0,0,1100,900
           image @317,719,16,16 deco
           text @341,719,41.37,16 t="Create"
           image @390.37,719,16,16 deco
-        generic @434.37,711,74.02,32
-         button #dropdown-ghost @434.37,711,74.02,32 lb="View" tab
-          text @446.37,719,30.02,16 t="View"
-          image @482.39,720,14,14 deco
-        generic @520.39,711,63.31,32
-         button #dropdown-avatar @520.39,711,63.31,32 lb="Account" tab
-          image @520.39,711,32,32 lb="Ada Lovelace"
-           generic @520.39,711,32,32
-            text @528.52,719.5,15.75,15 t="AL"
-          text @560.39,718,23.31,18 t="Ada"
-        generic @595.7,709,100.68,36
-         button #dropdown-off @595.7,709,100.68,36 lb="Locked" dis
-          text @611.7,719,44.68,16 t="Locked" dis
-          image @664.37,719,16,16 deco dis
+        generic @438.37,711,74.02,32
+         button #dropdown-ghost @438.37,711,74.02,32 lb="View" tab
+          text @450.37,719,30.02,16 t="View"
+          image @486.39,720,14,14 deco
+        generic @528.39,711,63.31,32
+         button #dropdown-avatar @528.39,711,63.31,32 lb="Account" tab
+          image @528.39,711,32,32 lb="Ada Lovelace"
+           generic @528.39,711,32,32
+            text @536.52,719.5,15.75,15 t="AL"
+          text @568.39,718,23.31,18 t="Ada"
+        generic @607.7,709,100.68,36
+         button #dropdown-off @607.7,709,100.68,36 lb="Locked" dis
+          text @623.7,719,44.68,16 t="Locked" dis
+          image @676.37,719,16,16 deco dis
       generic @301,757,758,18
        generic @301,757,758,18
         text @301,757,6.06,18 t="•"

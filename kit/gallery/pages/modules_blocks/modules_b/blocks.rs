@@ -9,9 +9,9 @@ use weft_kit::{
     SplitShowcase, Testimonial, TestimonialGrid, Tone, UsageQuota,
 };
 
-use super::{readout, st, stack};
+use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, readout, stack};
 
 /// What the block pages keep.
 pub struct BlocksState {

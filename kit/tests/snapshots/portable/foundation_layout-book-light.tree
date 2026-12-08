@@ -109,8 +109,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,675
-    generic #page-book @280,68,800,659
+   generic @272,60,816,677
+    generic #page-book @280,68,800,661
      generic @280,68,800,95
       heading @280,68,800,34 t="Book"
       text @280,110,800,22 t="Pages shown two at a time as an open book (a reader, a catalogue, a portfolio)."
@@ -123,12 +123,12 @@ generic @0,0,1100,900
          text @436.09,141,96.25,19 t="Once UI docs"
          image @534.85,142.01,16.97,16.97 deco
         generic @436.09,161,113.25,1
-     generic #book-reader @280,187,800,540
+     generic #book-reader @280,187,800,542
       generic @301,208,758,42
        heading @301,208,758,22 t="A reader"
        text @301,232,758,18 t="Turn a leaf with the buttons or the arrow keys; Home and End go to the first and last spread."
-      generic @301,262,758,326
-       generic @301,262,758,326
+      generic @301,262,758,328
+       generic @301,262,758,328
         group #book-demo @479,262,402,302 lb="Field notes" tab
          generic @479,262,402,262
           generic #book-demo:spread @480,263,400,260
@@ -148,16 +148,16 @@ generic @0,0,1100,900
            image @655,543,14,14 deco
           button #book-demo:next @684,536,28,28 lb="Next spread" tab
            image @691,543,14,14 deco
-        text #book-readout @644.68,572,70.64,16 t="Spread 2 of 3"
-      generic @301,600,758,58
-       generic @301,600,758,36
-        text @301,600,7.31,36 t="•"
-        text @316.31,600,742.69,36 t="A leaf narrows to the spine and opens on the other side with a shade on it; under reduced motion the spread changes at once."
-       generic @301,640,758,18
-        text @301,640,7.31,18 t="•"
-        text @316.31,640,742.69,18 t="duration(seconds) sets how long a leaf takes to turn (0.6 by default)."
-      generic #book-reader:code @301,670,758,36
-       button #book-reader:code:header @301,670,758,36 lb="Code" tab
-        image #book-reader:code:header:chevron @313,681,14,14 deco
-        text @335,680,712,16 t="Code"
-       generic #book-reader:code:wrap @301,706,758,0
+        text #book-readout @638.26,572,83.48,18 t="Spread 2 of 3"
+      generic @301,602,758,58
+       generic @301,602,758,36
+        text @301,602,7.31,36 t="•"
+        text @316.31,602,742.69,36 t="A leaf narrows to the spine and opens on the other side with a shade on it; under reduced motion the spread changes at once."
+       generic @301,642,758,18
+        text @301,642,7.31,18 t="•"
+        text @316.31,642,742.69,18 t="duration(seconds) sets how long a leaf takes to turn (0.6 by default)."
+      generic #book-reader:code @301,672,758,36
+       button #book-reader:code:header @301,672,758,36 lb="Code" tab
+        image #book-reader:code:header:chevron @313,683,14,14 deco
+        text @335,682,712,16 t="Code"
+       generic #book-reader:code:wrap @301,708,758,0

@@ -7,9 +7,9 @@ use weft_kit::{
     TransactionLedger, WindowTitlebar,
 };
 
-use super::{readout, st, stack};
+use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, readout, stack};
 
 /// What the chrome pages keep.
 pub struct ChromeState {

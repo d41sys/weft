@@ -137,21 +137,21 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,444.5 hov
-    generic #page-border-beam-card @280,68,800,428.5 hov
+   generic @272,60,816,446.5 hov
+    generic #page-border-beam-card @280,68,800,430.5 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="BorderBeamCard"
-      text @280,110,800,22 t="High-craft spotlight card with luminous top accent beam, icon tile, KPI value."
+      text @280,110,800,22 t="A card with a beam of light along its top edge, an icon, a figure and a hover."
       generic @280,140,800,20
        generic @280,140,54.63,20
         text @289,143,36.63,14 t="Effects"
        text @342.63,142,136.18,16 t="weft_kit::BorderBeamCard"
-     generic #border-beam-card-tones @280,184,800,312.5 hov
+     generic #border-beam-card-tones @280,184,800,314.5 hov
       generic @301,205,758,42
        heading @301,205,758,22 t="Tones"
        text @301,229,758,18 t="A luminous beam along the top edge, an icon tile and a figure."
-      generic @301,259,758,138.5 hov
-       generic @301,259,758,138.5 hov
+      generic @301,259,758,140.5 hov
+       generic @301,259,758,140.5 hov
         generic @301,259,758,110.5 hov
          button #border-beam-card-0 @301,259,168.69,110.5 lb="Frame time" hov tab
           generic @302,260,166.69,2.5
@@ -192,14 +192,14 @@ generic @0,0,1100,900 hov
             text @756.45,284.5,28.95,16 t="72%"
            text @673.3,314.5,112.09,16 t="Rollout"
            text @673.3,338.5,112.09,14 t="Two regions to go."
-        generic @301,381.5,758,16
-         text #border-beam-card-note @301,381.5,84.33,16 t="Pressed Checks"
-      generic @301,409.5,758,18
-       generic @301,409.5,758,18
-        text @301,409.5,7.31,18 t="•"
-        text @316.31,409.5,742.69,18 t="It springs on hover and press."
-      generic #border-beam-card-tones:code @301,439.5,758,36
-       button #border-beam-card-tones:code:header @301,439.5,758,36 lb="Code" tab
-        image #border-beam-card-tones:code:header:chevron @313,450.5,14,14 deco
-        text @335,449.5,712,16 t="Code"
-       generic #border-beam-card-tones:code:wrap @301,475.5,758,0
+        generic @301,381.5,758,18
+         text #border-beam-card-note @301,381.5,99.66,18 t="Pressed Checks"
+      generic @301,411.5,758,18
+       generic @301,411.5,758,18
+        text @301,411.5,7.31,18 t="•"
+        text @316.31,411.5,742.69,18 t="It springs on hover and press."
+      generic #border-beam-card-tones:code @301,441.5,758,36
+       button #border-beam-card-tones:code:header @301,441.5,758,36 lb="Code" tab
+        image #border-beam-card-tones:code:header:chevron @313,452.5,14,14 deco
+        text @335,451.5,712,16 t="Code"
+       generic #border-beam-card-tones:code:wrap @301,477.5,758,0

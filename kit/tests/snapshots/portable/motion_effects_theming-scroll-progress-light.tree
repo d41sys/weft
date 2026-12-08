@@ -220,10 +220,10 @@ generic @0,0,1100,900
         generic @301,751,758,32
          button #scroll-progress-25 @301,751,52.76,32 lb="25%" tab
           text @313,759,28.76,16 t="25%"
-         button #scroll-progress-60 @361.76,751,53.49,32 lb="60%" tab
-          text @373.76,759,29.49,16 t="60%"
-         button #scroll-progress-100 @423.25,751,59.09,32 lb="100%" tab
-          text @435.25,759,35.09,16 t="100%"
+         button #scroll-progress-60 @369.76,751,53.49,32 lb="60%" tab
+          text @381.76,759,29.49,16 t="60%"
+         button #scroll-progress-100 @439.25,751,59.09,32 lb="100%" tab
+          text @451.25,759,35.09,16 t="100%"
       generic #scroll-progress-ratio:code @301,795,758,36
        button #scroll-progress-ratio:code:header @301,795,758,36 lb="Code" tab
         image #scroll-progress-ratio:code:header:chevron @313,806,14,14 deco

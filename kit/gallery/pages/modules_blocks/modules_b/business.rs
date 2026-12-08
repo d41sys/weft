@@ -14,9 +14,9 @@ use weft_kit::{
     TeamMember, TeamRole, TeamRoster, Tone, Wizard, WizardStep, WorkspaceOption, WorkspaceSwitcher,
 };
 
-use super::{readout, st, stack, words};
+use super::{st, words};
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, readout, stack};
 
 /// What the business pages keep.
 pub struct BusinessState {

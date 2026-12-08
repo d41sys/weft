@@ -243,7 +243,7 @@ generic @0,0,1100,900
     generic #page-comment-thread @280,68,800,810
      generic @280,68,800,92
       heading @280,68,800,34 t="CommentThread"
-      text @280,110,800,22 t="Collaborative comment thread with initials avatars, resolved status badge, optional ReactionBar."
+      text @280,110,800,22 t="Comments in a thread, with avatars, a resolved mark and reactions."
       generic @280,140,800,20
        generic @280,140,63.26,20
         text @289,143,45.26,14 t="Modules"

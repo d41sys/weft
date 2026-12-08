@@ -243,7 +243,7 @@ generic @0,0,1100,900
     generic #page-zoom-pan @280,68,800,560
      generic @280,68,800,92
       heading @280,68,800,34 t="ZoomPan"
-      text @280,110,800,22 t="Interactive zoomable and pannable 2D viewport with floating zoom HUD controls."
+      text @280,110,800,22 t="A view to zoom and pan, with zoom buttons over it."
       generic @280,140,800,20
        generic @280,140,63.6,20
         text @289,143.5,45.6,13 t="Modules"

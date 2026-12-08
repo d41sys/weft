@@ -7,9 +7,9 @@ use weft_kit::{
     TypeSize,
 };
 
-use super::{readout, st};
+use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, readout};
 
 fn command_groups() -> [CommandGroup; 2] {
     [
@@ -62,7 +62,7 @@ pub fn kbar(s: &App, cx: &Cx) -> El<App> {
                             .on_press(|s: &mut App, _| st(s).palette.open())
                             .build(cx),
                     )
-                    .child(readout("kbar-last", &m.command_last, cx)),
+                    .child(readout(cx, "kbar-last", &m.command_last)),
             )
             .description(
                 "A modal Command box over a dimmed scrim; Escape or a press outside closes it.",
@@ -165,7 +165,7 @@ pub fn mega_menu(s: &App, cx: &Cx) -> El<App> {
                 col()
                     .w_full()
                     .gap(t.spacing.s3)
-                    .child(readout("mega-menu-last", &m.mega_last, cx))
+                    .child(readout(cx, "mega-menu-last", &m.mega_last))
                     .child(
                         MegaMenu::new("mega-menu-nav", "Primary navigation", &m.mega, |s: &mut App| {
                             &mut st(s).mega
@@ -309,9 +309,9 @@ pub fn heading_nav(s: &App, cx: &Cx) -> El<App> {
                             .gap(t.spacing.s3)
                             .child(toc)
                             .child(readout(
+                                cx,
                                 "heading-nav-active",
                                 format!("Active: {}", m.toc_active),
-                                cx,
                             )),
                     )
                     .child(doc),
@@ -360,7 +360,7 @@ pub fn heading_link(s: &App, cx: &Cx) -> El<App> {
                     .child(link("heading-link-xl", "Getting started", TypeSize::Xl, 1))
                     .child(link("heading-link-lg", "Installation", TypeSize::Lg, 2))
                     .child(link("heading-link-md", "Requirements", TypeSize::Md, 3))
-                    .child(readout("heading-link-copied", &m.heading_copied, cx)),
+                    .child(readout(cx, "heading-link-copied", &m.heading_copied)),
             )
             .description("The link button shows on hover or focus; pressing it copies {base}#{slug}.")
             .code(

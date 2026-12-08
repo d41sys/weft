@@ -171,7 +171,7 @@ generic @0,0,1100,900
         image #tokens-systems:code:header:chevron @313,471,14,14 deco
         text @335,470,712,16 t="Code"
        generic #tokens-systems:code:wrap @301,496,758,0
-     generic #tokens-parity @280,541,800,342
+     generic #tokens-parity-example @280,541,800,342
       generic @301,562,758,42
        heading @301,562,758,22 t="Token parity"
        text @301,586,758,18 t="Each variable of the design file beside its value in code, synced or overridden."
@@ -217,8 +217,8 @@ generic @0,0,1100,900
              button #tokens-parity-tok-color.accent.primary @974.09,743,57.91,20 lb="Toggle sync for color.accent.primary" tab
               text @983.09,746.5,39.91,13 t="Synced"
         text #tokens-note @301,796,758,18 t="Filtered tokens: Color"
-      generic #tokens-parity:code @301,826,758,36
-       button #tokens-parity:code:header @301,826,758,36 lb="Code" tab
-        image #tokens-parity:code:header:chevron @313,837,14,14 deco
+      generic #tokens-parity-example:code @301,826,758,36
+       button #tokens-parity-example:code:header @301,826,758,36 lb="Code" tab
+        image #tokens-parity-example:code:header:chevron @313,837,14,14 deco
         text @335,836,712,16 t="Code"
-       generic #tokens-parity:code:wrap @301,862,758,0
+       generic #tokens-parity-example:code:wrap @301,862,758,0

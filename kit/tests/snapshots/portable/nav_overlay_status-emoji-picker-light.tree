@@ -125,7 +125,7 @@ generic @0,0,1100,900
     generic #page-emoji-picker @280,68,800,767
      generic @280,68,800,95
       heading @280,68,800,34 t="EmojiPicker"
-      text @280,110,800,22 t="Searchable categorized emoji picker with a recent strip, category tabs, crisp hover grid."
+      text @280,110,800,22 t="Emoji to search and pick, with the recent ones, category tabs and a grid."
       generic @280,140,800,23
        generic @280,141.5,64.53,20
         text @289,144.5,46.53,14 t="Overlays"

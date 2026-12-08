@@ -9,23 +9,9 @@ use weft_kit::{
     TextInk, TextInput, Tone, User, WorkflowState,
 };
 
-use super::{TONES, readout, specimens, st, st_mut};
+use super::{TONES, st, st_mut};
 use crate::App;
-use crate::doc::{DocPage, Example};
-
-/// A specimen with its caption under it.
-fn captioned(cx: &Cx, words: &str, item: El<App>) -> El<App> {
-    col()
-        .align(Align::Center)
-        .gap(cx.theme().spacing.s2)
-        .child(item)
-        .child(
-            Text::new(words)
-                .size(weft_kit::TypeSize::Xs)
-                .ink(TextInk::Muted)
-                .build(cx),
-        )
-}
+use crate::doc::{DocPage, Example, captioned, demos, note, readout, say};
 
 /// The −10 % and +10 % buttons of the live progress examples.
 fn steppers(cx: &Cx, key: &str) -> El<App> {
@@ -66,7 +52,7 @@ pub fn spinner(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "spinner-ring",
                 "Ring",
-                specimens(cx).children([16.0, 24.0, 32.0, 48.0].into_iter().map(|px| {
+                demos(cx).children([16.0, 24.0, 32.0, 48.0].into_iter().map(|px| {
                     captioned(
                         cx,
                         &format!("{px} px"),
@@ -84,7 +70,7 @@ pub fn spinner(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "spinner-dots",
                 "Dots",
-                specimens(cx)
+                demos(cx)
                     .child(
                         Spinner::dots("spinner-dots-small", "Typing")
                             .size(4.0)
@@ -108,7 +94,7 @@ pub fn spinner(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "spinner-tones",
                 "Tones",
-                specimens(cx).children(TONES.into_iter().map(|(tone, name)| {
+                demos(cx).children(TONES.into_iter().map(|(tone, name)| {
                     captioned(
                         cx,
                         name,
@@ -215,7 +201,7 @@ Skeleton::text(2).label("Loading the profile").build(cx)"#,
             Example::new(
                 "skeleton-shapes",
                 "Shapes",
-                specimens(cx)
+                demos(cx)
                     .child(captioned(cx, "circle(48)", Skeleton::circle(48.0).build(cx)))
                     .child(captioned(
                         cx,
@@ -264,7 +250,7 @@ pub fn progress_bar(s: &App, cx: &Cx) -> El<App> {
                             .align(Align::Center)
                             .gap(t.spacing.s3)
                             .child(steppers(cx, "progress-bar"))
-                            .child(readout(cx, "progress-bar-readout", &format!("{pct}%"), "")),
+                            .child(readout(cx, "progress-bar-readout", format!("{pct}%"))),
                     ),
             )
             .description("From 0 to 1; the fill moves on a spring.")
@@ -342,7 +328,7 @@ pub fn progress_circle(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "progress-circle-sizes",
                 "Sizes, strokes and tones",
-                specimens(cx)
+                demos(cx)
                     .child(captioned(
                         cx,
                         "24 px",
@@ -412,7 +398,7 @@ pub fn status_indicator(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "status-indicator-states",
                 "States",
-                specimens(cx).children(states.into_iter().enumerate().map(|(i, state)| {
+                demos(cx).children(states.into_iter().enumerate().map(|(i, state)| {
                     StatusIndicator::state(state)
                         .key(format!("status-indicator-state-{i}"))
                         .build(cx)
@@ -466,7 +452,7 @@ pub fn status_indicator(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "status-indicator-dots",
                 "Dot only",
-                specimens(cx).children(TONES.into_iter().map(|(tone, name)| {
+                demos(cx).children(TONES.into_iter().map(|(tone, name)| {
                     StatusIndicator::tone(tone).label(name).dot_only().build(cx)
                 })),
             )
@@ -504,7 +490,7 @@ pub fn tag(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "tag-tones",
                 "Tones",
-                specimens(cx).children(
+                demos(cx).children(
                     TONES
                         .into_iter()
                         .map(|(tone, name)| Tag::new(name).tone(tone).build(cx)),
@@ -517,7 +503,7 @@ pub fn tag(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "tag-sizes",
                 "Sizes",
-                specimens(cx).children(sizes.into_iter().map(|(size, name)| {
+                demos(cx).children(sizes.into_iter().map(|(size, name)| {
                     Tag::new(name).size(size).tone(Tone::Accent).build(cx)
                 })),
             )
@@ -528,7 +514,7 @@ pub fn tag(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "tag-parts",
                 "Icon, detail, dot and count",
-                specimens(cx)
+                demos(cx)
                     .child(Tag::new("Verified").icon(Builtin::CircleCheck).tone(Tone::Success).build(cx))
                     .child(Tag::new("gpt-5").detail("128k").build(cx))
                     .child(Tag::new("v0.4.2").icon(Builtin::GitFork).detail("main").build(cx))
@@ -547,7 +533,7 @@ Tag::dot("New").build(cx)"#,
                 "Toggles",
                 col()
                     .gap(t.spacing.s3)
-                    .child(specimens(cx).children(FILTERS.into_iter().enumerate().map(|(i, name)| {
+                    .child(demos(cx).children(FILTERS.into_iter().enumerate().map(|(i, name)| {
                         Tag::new(name)
                             .key(format!("tag-filter-{i}"))
                             .size(TagSize::Medium)
@@ -558,18 +544,20 @@ Tag::dot("New").build(cx)"#,
                             })
                             .build(cx)
                     })))
-                    .child(readout(
-                        cx,
-                        "tag-filter-readout",
-                        &FILTERS
+                    .child({
+                        let on: Vec<_> = FILTERS
                             .iter()
                             .zip(d.tag_filters)
                             .filter(|(_, on)| *on)
                             .map(|(n, _)| *n)
-                            .collect::<Vec<_>>()
-                            .join(", "),
-                        "No filters",
-                    )),
+                            .collect();
+                        let words = if on.is_empty() {
+                            "No filters".to_string()
+                        } else {
+                            on.join(", ")
+                        };
+                        readout(cx, "tag-filter-readout", words)
+                    }),
             )
             .description("selected with on_press makes a toggle: lit in the accent, and pressed for tools.")
             .code(
@@ -586,14 +574,14 @@ Tag::dot("New").build(cx)"#,
                 "Removable",
                 col()
                     .gap(t.spacing.s3)
-                    .child(specimens(cx).children(d.tag_values.iter().map(|&v| {
+                    .child(demos(cx).children(d.tag_values.iter().map(|&v| {
                         Tag::new(v)
                             .key(format!("tag-value-{v}"))
                             .size(TagSize::Medium)
                             .on_remove(move |s: &mut App, _| {
                                 let d = st_mut(s);
                                 d.tag_values.retain(|x| *x != v);
-                                d.tag_note = format!("Removed {v}");
+                                say(s, "tag", format!("Removed {v}"));
                             })
                             .build(cx)
                     })))
@@ -608,11 +596,11 @@ Tag::dot("New").build(cx)"#,
                                     .on_press(|s: &mut App, _| {
                                         let d = st_mut(s);
                                         d.tag_values = vec!["rust", "gpu", "text", "a11y"];
-                                        d.tag_note.clear();
+                                        say(s, "tag", "Nothing removed");
                                     })
                                     .build(cx),
                             )
-                            .child(readout(cx, "tag-note", &d.tag_note, "Nothing removed")),
+                            .child(note(s, cx, "tag", "Nothing removed")),
                     ),
             )
             .description("on_remove adds a round × named \"Remove <label>\".")
@@ -634,13 +622,13 @@ Tag::dot("New").build(cx)"#,
                                 .key("tag-announce-link")
                                 .lead("New")
                                 .on_press(|s: &mut App, _| {
-                                    st_mut(s).tag_note = "Opened the announcement".into()
+                                    say(s, "tag", "Opened the announcement")
                                 })
                                 .build(cx),
                         ),
                     )
                     .child(
-                        specimens(cx).children(
+                        demos(cx).children(
                             workflows.into_iter().map(|w| Tag::workflow(w).build(cx)),
                         ),
                     ),
@@ -760,7 +748,7 @@ pub fn result_view(s: &App, cx: &Cx) -> El<App> {
         .subtitle(subtitle)
         .action(
             Button::new("result-view-primary", "Continue")
-                .on_press(|s: &mut App, _| st_mut(s).result_note = "Continued".into())
+                .on_press(|s: &mut App, _| say(s, "result-view", "Continued"))
                 .build(cx),
         )
         .action(
@@ -785,12 +773,7 @@ pub fn result_view(s: &App, cx: &Cx) -> El<App> {
                             .build(cx),
                     )
                     .child(view)
-                    .child(readout(
-                        cx,
-                        "result-view-note",
-                        &d.result_note,
-                        "Nothing done yet",
-                    )),
+                    .child(note(s, cx, "result-view", "Nothing done yet")),
             )
             .description("A centred outcome: its icon and tone come from the kind.")
             .code(
@@ -853,12 +836,13 @@ pub fn contextual_save_bar(s: &App, cx: &Cx) -> El<App> {
                             .on_save(|s: &mut App, _| {
                                 let d = st_mut(s);
                                 d.saved_name = d.draft_name.clone();
-                                d.save_note = format!("Saved {}", d.saved_name);
+                                let note = format!("Saved {}", d.saved_name);
+                                say(s, "contextual-save-bar", note);
                             })
                             .on_discard(|s: &mut App, _| {
                                 let d = st_mut(s);
                                 d.draft_name = d.saved_name.clone();
-                                d.save_note = "Discarded".into();
+                                say(s, "contextual-save-bar", "Discarded");
                             })
                             .build(cx),
                     )
@@ -867,7 +851,7 @@ pub fn contextual_save_bar(s: &App, cx: &Cx) -> El<App> {
                             .on_change(|s: &mut App, _, v| st_mut(s).draft_name = v)
                             .build(cx),
                     )
-                    .child(readout(cx, "contextual-save-bar-note", &d.save_note, "Nothing saved yet")),
+                    .child(note(s, cx, "contextual-save-bar", "Nothing saved yet")),
             )
             .description("Edit the name: the bar comes while there is something to save, and goes when it is saved or discarded.")
             .code(
@@ -952,7 +936,7 @@ pub fn notification_stack(s: &App, cx: &Cx) -> El<App> {
                             .on_dismiss(|s: &mut App, _, id| {
                                 let d = st_mut(s);
                                 d.alerts.retain(|a| a.id != id);
-                                d.alerts_note = format!("Dismissed {id}");
+                                say(s, "notification-stack", format!("Dismissed {id}"));
                             })
                             .header_action("Push", Some(Builtin::Plus), |s: &mut App, _| {
                                 let d = st_mut(s);
@@ -968,12 +952,12 @@ pub fn notification_stack(s: &App, cx: &Cx) -> El<App> {
                                         Tone::Neutral,
                                     ),
                                 );
-                                d.alerts_note = format!("Pushed pushed-{n}");
+                                say(s, "notification-stack", format!("Pushed pushed-{n}"));
                             })
                             .build(cx)
                             .w(420.0),
                     )
-                    .child(readout(cx, "notification-stack-note", &d.alerts_note, "Nothing done yet")),
+                    .child(note(s, cx, "notification-stack", "Nothing done yet")),
             )
             .description("Collapsed, the alerts lie on one another in stepped layers; the header spreads them out.")
             .code(
@@ -1012,7 +996,7 @@ pub fn logo_loader(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "logo-loader-tiles",
                 "Tiles",
-                specimens(cx)
+                demos(cx)
                     .child(captioned(cx, "24 px", LogoLoader::new("logo-loader-24", "Loading").size(24.0).build(cx)))
                     .child(captioned(cx, "32 px", LogoLoader::new("logo-loader-32", "Loading").build(cx)))
                     .child(captioned(

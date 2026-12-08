@@ -634,7 +634,7 @@ pub fn tokens(s: &App, cx: &Cx) -> El<App> {
         )
         .example(
             Example::new(
-                "tokens-parity",
+                "tokens-parity-example",
                 "Token parity",
                 col()
                     .w_full()

@@ -8,9 +8,8 @@ use weft_kit::{
     SearchBar, TagInput, fuzzy_match,
 };
 
-use super::{line, readout, stack};
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, demos, readout, stack};
 
 const SAMPLE: &str = "let total = items.iter().map(|i| i.price).sum();\nlet tax = total * rate;\nprintln!(\"{total} + {tax}\");";
 const CITIES: [&str; 8] = [
@@ -207,27 +206,24 @@ pub fn number_input(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "number-input-states",
                 "Sizes and states",
-                line(
-                    cx,
-                    [
-                        NumberInput::new("number-input-small", "Small")
-                            .size(InputSize::Small)
-                            .value(4.0)
-                            .steppers("Less", "More")
-                            .build(cx)
-                            .w(160.0),
-                        NumberInput::new("number-input-invalid", "Invalid")
-                            .value(42.0)
-                            .invalid(true)
-                            .build(cx)
-                            .w(160.0),
-                        NumberInput::new("number-input-disabled", "Disabled")
-                            .value(7.0)
-                            .disabled(true)
-                            .build(cx)
-                            .w(160.0),
-                    ],
-                ),
+                demos(cx).children([
+                    NumberInput::new("number-input-small", "Small")
+                        .size(InputSize::Small)
+                        .value(4.0)
+                        .steppers("Less", "More")
+                        .build(cx)
+                        .w(160.0),
+                    NumberInput::new("number-input-invalid", "Invalid")
+                        .value(42.0)
+                        .invalid(true)
+                        .build(cx)
+                        .w(160.0),
+                    NumberInput::new("number-input-disabled", "Disabled")
+                        .value(7.0)
+                        .disabled(true)
+                        .build(cx)
+                        .w(160.0),
+                ]),
             )
             .code(
                 r#"NumberInput::new("k", "Small").size(InputSize::Small).value(4.0).build(cx);

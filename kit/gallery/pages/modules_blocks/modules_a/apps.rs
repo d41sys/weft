@@ -10,9 +10,9 @@ use weft_kit::{
     RichAction, RichLayout, RichTextEditor, RichTextToolbar, Segmented, Slider, Switch, Tone,
 };
 
-use super::{readout, st};
+use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, MONTHS, WEEKDAYS, readout};
 
 /// A picture for the upload demo: one of the bundled map tiles.
 pub fn tile_picture(i: usize) -> Picture {
@@ -26,28 +26,12 @@ pub fn tile_picture(i: usize) -> Picture {
 }
 
 fn labels() -> CalendarLabels {
-    CalendarLabels::new(
-        [
-            "January",
-            "February",
-            "March",
-            "April",
-            "May",
-            "June",
-            "July",
-            "August",
-            "September",
-            "October",
-            "November",
-            "December",
-        ],
-        ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-    )
-    .navigation("Previous", "Next")
-    .today("Today")
-    .calendar("Team calendar")
-    .views(["Month", "Week", "Day", "Agenda"])
-    .no_events("No events")
+    CalendarLabels::new(MONTHS, WEEKDAYS)
+        .navigation("Previous", "Next")
+        .today("Today")
+        .calendar("Team calendar")
+        .views(["Month", "Week", "Day", "Agenda"])
+        .no_events("No events")
 }
 
 pub fn calendar(s: &App, cx: &Cx) -> El<App> {
@@ -81,11 +65,7 @@ pub fn calendar(s: &App, cx: &Cx) -> El<App> {
                         .on_open(|s: &mut App, _, id| st(s).calendar_last = format!("Opened {id}"))
                         .build(cx),
                     )
-                    .child(readout(
-                        "calendar-last",
-                        format!("{view} view · {}", m.calendar_last),
-                        cx,
-                    )),
+                    .child(readout(cx, "calendar-last", format!("{view} view · {}", m.calendar_last))),
             )
             .description(
                 "Events that overlap sit side by side; drag one to move it, or its end to resize it.",
@@ -148,7 +128,7 @@ pub fn rich_text_editor(s: &App, cx: &Cx) -> El<App> {
                         .min_rows(6)
                         .build(cx),
                     )
-                    .child(readout("rich-text-editor-words", format!("{words} words"), cx)),
+                    .child(readout(cx, "rich-text-editor-words", format!("{words} words"))),
             )
             .description("A toolbar over the Markdown source, with a switch to its preview.")
             .code(
@@ -254,9 +234,9 @@ pub fn media_library(s: &App, cx: &Cx) -> El<App> {
                             .build(cx),
                     )
                     .child(readout(
+                        cx,
                         "media-library-selected",
                         format!("{} selected", m.media_selected.len()),
-                        cx,
                     )),
             )
             .description(
@@ -319,11 +299,7 @@ pub fn media_upload(s: &App, cx: &Cx) -> El<App> {
                         .on_move(|_: &mut App, _| {})
                         .build(cx),
                     )
-                    .child(readout(
-                        "media-upload-count",
-                        format!("{} images", m.upload.items.len()),
-                        cx,
-                    )),
+                    .child(readout(cx, "media-upload-count", format!("{} images", m.upload.items.len()))),
             )
             .description("Files dragged over the zone light it; each thumbnail shows its upload and can be removed.")
             .code(
@@ -497,7 +473,7 @@ pub fn kanban_board(s: &App, cx: &Cx) -> El<App> {
                             })
                             .build(cx),
                     )
-                    .child(readout("kanban-board-last", &m.kanban_last, cx)),
+                    .child(readout(cx, "kanban-board-last", &m.kanban_last)),
             )
             .description(
                 "Columns with a tone and a count; a card moves to the next or previous column.",
@@ -553,7 +529,7 @@ pub fn annunciator(s: &App, cx: &Cx) -> El<App> {
                         row()
                             .align(Align::Center)
                             .gap(t.spacing.s3)
-                            .child(readout("annunciator-waiting", format!("{waiting} waiting"), cx))
+                            .child(readout(cx, "annunciator-waiting", format!("{waiting} waiting")))
                             .child(
                                 Button::new("annunciator-reset", "Raise them again")
                                     .variant(ButtonVariant::Ghost)
@@ -739,7 +715,7 @@ pub fn model_selector(s: &App, cx: &Cx) -> El<App> {
                         .on_select(|s: &mut App, _, id| st(s).model = id)
                         .build(cx),
                     )
-                    .child(readout("model-selector-chosen", format!("Model: {}", m.model), cx)),
+                    .child(readout(cx, "model-selector-chosen", format!("Model: {}", m.model))),
             )
             .description("A provider dot, the context window and capability chips per model.")
             .code(

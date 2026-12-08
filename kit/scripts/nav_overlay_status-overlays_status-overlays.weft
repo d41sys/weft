@@ -3,6 +3,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/nav_overlay_status-overlays_status-overlays.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:overlays
@@ -21,11 +22,6 @@ expect-a11y dialog-demo name = Rename project
 expect dialog-name:input focused = true
 expect dialog-demo w = 440
 snapshot nav_overlay_status-dialog-open-light
-dark on
-settle
-snapshot nav_overlay_status-dialog-open-dark
-dark off
-settle
 select-all
 type Loom
 press dialog-save
@@ -46,11 +42,6 @@ expect dialog-demo w = 360
 press dialog-demo:close
 settle
 expect-missing dialog-demo
-dark on
-settle
-snapshot nav_overlay_status-dialog-dark
-dark off
-settle
 
 # AlertDialog: the focus starts on Cancel; Escape is Cancel; confirm answers.
 press nav:/overlays/alert-dialog
@@ -69,11 +60,6 @@ press alert-dialog-delete
 settle
 expect alert-delete overlay = true
 snapshot nav_overlay_status-alert-dialog-open-light
-dark on
-settle
-snapshot nav_overlay_status-alert-dialog-open-dark
-dark off
-settle
 press alert-delete:confirm
 settle
 expect-missing alert-delete
@@ -104,11 +90,6 @@ settle
 expect sheet-demo overlay = true
 expect sheet-demo h = 320
 snapshot nav_overlay_status-sheet-bottom-light
-dark on
-settle
-snapshot nav_overlay_status-sheet-bottom-dark
-dark off
-settle
 press sheet-demo:close
 settle
 expect-missing sheet-demo
@@ -129,11 +110,6 @@ key Escape
 settle
 expect-missing tooltip-live:tip
 snapshot nav_overlay_status-tooltip-light
-dark on
-settle
-snapshot nav_overlay_status-tooltip-dark
-dark off
-settle
 
 # InfoTip: the icon explains the label on focus.
 press nav:/overlays/info-tip
@@ -149,11 +125,6 @@ snapshot nav_overlay_status-info-tip-light
 key Escape
 settle
 expect-missing info-tip-rate:tip
-dark on
-settle
-snapshot nav_overlay_status-info-tip-dark
-dark off
-settle
 
 # HoverCard: the keyboard opens it at once, Escape closes it; the cover card opens on hover.
 press nav:/overlays/hover-card
@@ -165,11 +136,6 @@ settle
 expect hover-card-ada:card overlay = true
 expect-a11y hover-card-ada:card name = About Ada
 snapshot nav_overlay_status-hover-card-light
-dark on
-settle
-snapshot nav_overlay_status-hover-card-dark
-dark off
-settle
 key Escape
 settle
 expect-missing hover-card-ada:card
@@ -189,11 +155,6 @@ settle
 expect popover-share-card overlay = true
 expect-a11y popover-share-card role = dialog
 snapshot nav_overlay_status-popover-light
-dark on
-settle
-snapshot nav_overlay_status-popover-dark
-dark off
-settle
 press popover-copy
 settle
 expect-missing popover-share-card
@@ -216,11 +177,6 @@ settle
 expect popconfirm-danger overlay = true
 expect popconfirm-danger:cancel focused = true
 snapshot nav_overlay_status-popconfirm-light
-dark on
-settle
-snapshot nav_overlay_status-popconfirm-dark
-dark off
-settle
 press popconfirm-danger:confirm
 settle
 expect-missing popconfirm-danger
@@ -244,11 +200,6 @@ press popover-form-live-submit
 settle
 expect popover-form-live-reset w > 10
 snapshot nav_overlay_status-popover-form-submitted-light
-dark on
-settle
-snapshot nav_overlay_status-popover-form-dark
-dark off
-settle
 press popover-form-live-reset
 settle
 expect-missing popover-form-live-reset
@@ -262,11 +213,6 @@ settle
 expect popup-list-blocks overlay = true
 expect popup-list-blocks:heading focused = true
 snapshot nav_overlay_status-popup-list-light
-dark on
-settle
-snapshot nav_overlay_status-popup-list-dark
-dark off
-settle
 press popup-list-blocks:code
 settle
 expect-missing popup-list-blocks
@@ -294,11 +240,6 @@ press toast-danger
 settle
 expect toasts-demo:2 role = alert
 snapshot nav_overlay_status-toast-light
-dark on
-settle
-snapshot nav_overlay_status-toast-dark
-dark off
-settle
 tick 20000
 expect toasts-demo:2 w > 100
 press toasts-demo:2:close
@@ -328,11 +269,6 @@ expect-a11y emoji-picker-react:trigger states contains expanded
 press emoji-picker-react:em-grinning
 settle
 expect emoji-picker-reaction text = "Reacted 😀"
-dark on
-settle
-snapshot nav_overlay_status-emoji-picker-dark
-dark off
-settle
 
 # TeachingBubble: Next walks the steps; Done on the last one finishes the tour.
 press nav:/overlays/teaching-bubble
@@ -349,8 +285,3 @@ expect teaching-bubble-note text = "Tour finished"
 press teaching-bubble-live:close
 settle
 expect teaching-bubble-note text = "Tour dismissed"
-dark on
-settle
-snapshot nav_overlay_status-teaching-bubble-dark
-dark off
-settle

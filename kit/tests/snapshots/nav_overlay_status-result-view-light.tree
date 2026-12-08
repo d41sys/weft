@@ -121,7 +121,7 @@ generic @0,0,1100,900
     generic #page-result-view @280,68,800,962
      generic @280,68,800,92
       heading @280,68,800,34 t="ResultView"
-      text @280,110,800,22 t="Centered outcome panel for confirmations, completions, warnings, and fatal errors."
+      text @280,110,800,22 t="A panel that says how something ended: done, a warning or an error, with what to do next."
       generic @280,140,800,20
        generic @280,140,116.61,20
         text @289,143.5,98.61,13 t="Status & feedback"

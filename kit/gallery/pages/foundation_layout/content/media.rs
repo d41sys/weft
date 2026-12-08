@@ -5,31 +5,11 @@ use weft::{Align, Builtin, Cx, El, ImageFit, col, image, row, wrap_row};
 use weft_kit::{
     CompareSlider, ImageZoom, Logo, LogoCloud, LogoSize, Media, MediaControls, MediaEvent,
     MediaLabels, MediaModel, MediaPlayer, OgCard, OgData, OgDirection, OgPart, OgSize, PhotoViewer,
-    PhotoViewerItem, PhotoViewerLabels, Switch, Text, TextInk, Tone, TypeSize, ZoomPanModel,
+    PhotoViewerItem, PhotoViewerLabels, Switch, Tone, ZoomPanModel,
 };
 
-use super::readout;
 use crate::App;
-use crate::doc::{DocPage, Example};
-
-/// A small caption under a specimen.
-fn caption(cx: &Cx, words: &str) -> El<App> {
-    Text::new(words)
-        .size(TypeSize::Xs)
-        .ink(TextInk::Muted)
-        .mono(true)
-        .build(cx)
-}
-
-/// A specimen over its caption, `w` wide.
-fn captioned(cx: &Cx, w: f32, words: &str, el: El<App>) -> El<App> {
-    col()
-        .w(w)
-        .shrink(0.0)
-        .gap(cx.theme().spacing.s2)
-        .child(el)
-        .child(caption(cx, words))
-}
+use crate::doc::{DocPage, Example, caption, captioned, readout};
 
 pub fn media(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
@@ -63,35 +43,44 @@ pub fn media(s: &App, cx: &Cx) -> El<App> {
                 wrap_row()
                     .w_full()
                     .gap(t.spacing.s4)
-                    .child(captioned(
-                        cx,
-                        200.0,
-                        "Cover",
-                        Media::new("media-fit-cover", &st.chart, "Covered")
-                            .aspect(1.0)
-                            .fit(ImageFit::Cover)
-                            .build(cx),
-                    ))
-                    .child(captioned(
-                        cx,
-                        200.0,
-                        "Contain · border",
-                        Media::new("media-fit-contain", &st.chart, "Contained")
-                            .aspect(1.0)
-                            .fit(ImageFit::Contain)
-                            .border(true)
-                            .build(cx),
-                    ))
-                    .child(captioned(
-                        cx,
-                        200.0,
-                        "Fill · radius 24",
-                        Media::new("media-fit-fill", &st.chart, "Stretched")
-                            .aspect(1.0)
-                            .fit(ImageFit::Fill)
-                            .radius(24.0)
-                            .build(cx),
-                    )),
+                    .child(
+                        captioned(
+                            cx,
+                            "Cover",
+                            Media::new("media-fit-cover", &st.chart, "Covered")
+                                .aspect(1.0)
+                                .fit(ImageFit::Cover)
+                                .build(cx),
+                        )
+                        .w(200.0)
+                        .shrink(0.0),
+                    )
+                    .child(
+                        captioned(
+                            cx,
+                            "Contain · border",
+                            Media::new("media-fit-contain", &st.chart, "Contained")
+                                .aspect(1.0)
+                                .fit(ImageFit::Contain)
+                                .border(true)
+                                .build(cx),
+                        )
+                        .w(200.0)
+                        .shrink(0.0),
+                    )
+                    .child(
+                        captioned(
+                            cx,
+                            "Fill · radius 24",
+                            Media::new("media-fit-fill", &st.chart, "Stretched")
+                                .aspect(1.0)
+                                .fit(ImageFit::Fill)
+                                .radius(24.0)
+                                .build(cx),
+                        )
+                        .w(200.0)
+                        .shrink(0.0),
+                    ),
             )
             .code(
                 r#"Media::new("cover", &picture, "Covered")
@@ -109,35 +98,44 @@ pub fn media(s: &App, cx: &Cx) -> El<App> {
                 wrap_row()
                     .w_full()
                     .gap(t.spacing.s4)
-                    .child(captioned(
-                        cx,
-                        200.0,
-                        "pending",
-                        Media::pending("media-states-pending", "Not fetched yet")
-                            .aspect(1.5)
-                            .build(cx),
-                    ))
-                    .child(captioned(
-                        cx,
-                        200.0,
-                        "loading(true)",
-                        Media::new("media-states-loading", &st.chart, "Still fetching")
-                            .aspect(1.5)
-                            .loading(true)
-                            .build(cx),
-                    ))
-                    .child(captioned(
-                        cx,
-                        200.0,
-                        "failed",
-                        Media::new(
-                            "media-states-failed",
-                            &st.broken,
-                            "The picture did not load",
+                    .child(
+                        captioned(
+                            cx,
+                            "pending",
+                            Media::pending("media-states-pending", "Not fetched yet")
+                                .aspect(1.5)
+                                .build(cx),
                         )
-                        .aspect(1.5)
-                        .build(cx),
-                    )),
+                        .w(200.0)
+                        .shrink(0.0),
+                    )
+                    .child(
+                        captioned(
+                            cx,
+                            "loading(true)",
+                            Media::new("media-states-loading", &st.chart, "Still fetching")
+                                .aspect(1.5)
+                                .loading(true)
+                                .build(cx),
+                        )
+                        .w(200.0)
+                        .shrink(0.0),
+                    )
+                    .child(
+                        captioned(
+                            cx,
+                            "failed",
+                            Media::new(
+                                "media-states-failed",
+                                &st.broken,
+                                "The picture did not load",
+                            )
+                            .aspect(1.5)
+                            .build(cx),
+                        )
+                        .w(200.0)
+                        .shrink(0.0),
+                    ),
             )
             .description("A skeleton until there is a picture; the alt words when there is none.")
             .code(
@@ -695,24 +693,9 @@ pub fn og_card(s: &App, cx: &Cx) -> El<App> {
                     .w_full()
                     .align(Align::Start)
                     .gap(t.spacing.s4)
-                    .child(captioned(
-                        cx,
-                        180.0,
-                        "S",
-                        OgCard::new("og-card-size-s", og_data(s)).size(OgSize::S).build(cx),
-                    ))
-                    .child(captioned(
-                        cx,
-                        240.0,
-                        "M",
-                        OgCard::new("og-card-size-m", og_data(s)).size(OgSize::M).build(cx),
-                    ))
-                    .child(captioned(
-                        cx,
-                        300.0,
-                        "L",
-                        OgCard::new("og-card-size-l", og_data(s)).size(OgSize::L).build(cx),
-                    )),
+                    .child(captioned(cx, "S", OgCard::new("og-card-size-s", og_data(s)).size(OgSize::S).build(cx)).w(180.0).shrink(0.0))
+                    .child(captioned(cx, "M", OgCard::new("og-card-size-m", og_data(s)).size(OgSize::M).build(cx)).w(240.0).shrink(0.0))
+                    .child(captioned(cx, "L", OgCard::new("og-card-size-l", og_data(s)).size(OgSize::L).build(cx)).w(300.0).shrink(0.0)),
             )
             .code(r#"OgCard::new("preview", data).size(OgSize::S).build(cx)"#),
         )

@@ -125,7 +125,7 @@ generic @0,0,1100,900
     generic #page-dashboard-block @280,68,800,664
      generic @280,68,800,92
       heading @280,68,800,34 t="DashboardBlock"
-      text @280,110,800,22 t="Complete composed SaaS analytics dashboard block combining a header."
+      text @280,110,800,22 t="An analytics dashboard: a header with a time range, four figures, a line chart and a pie chart."
       generic @280,140,800,20
        generic @280,140,53.06,20
         text @289,143,35.06,14 t="Blocks"

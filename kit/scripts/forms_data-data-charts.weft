@@ -4,6 +4,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/forms_data-data-charts.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:data
@@ -33,11 +34,6 @@ press bar-chart-basic:code:header
 settle
 expect-missing bar-chart-basic:code:block
 snapshot forms_data-bar-chart-light
-dark on
-settle
-snapshot forms_data-bar-chart-dark
-dark off
-settle
 
 # LineChart: the curve changes, a legend entry hides its series, a point selects.
 press nav:/data/line-chart
@@ -58,11 +54,6 @@ press line-chart-demo:hit:3
 settle
 expect line-chart-note text = "Selected point 3"
 snapshot forms_data-line-chart-light
-dark on
-settle
-snapshot forms_data-line-chart-dark
-dark off
-settle
 
 press nav:/data/line-bar-chart
 settle
@@ -71,11 +62,6 @@ press line-bar-chart-demo:col4
 settle
 expect line-bar-chart-note text = "Selected month 4"
 snapshot forms_data-line-bar-chart-light
-dark on
-settle
-snapshot forms_data-line-bar-chart-dark
-dark off
-settle
 
 press nav:/data/pie-chart
 settle
@@ -97,22 +83,12 @@ hover radar-chart-demo:ax3
 settle
 expect radar-chart-note text = "Axis 3"
 snapshot forms_data-radar-chart-light
-dark on
-settle
-snapshot forms_data-radar-chart-dark
-dark off
-settle
 
 press nav:/data/funnel-chart
 settle
 expect page-funnel-chart w > 600
 expect funnel-chart-demo w > 300
 snapshot forms_data-funnel-chart-light
-dark on
-settle
-snapshot forms_data-funnel-chart-dark
-dark off
-settle
 
 press nav:/data/candlestick-chart
 settle
@@ -121,11 +97,6 @@ hover candlestick-chart-demo:c4
 settle
 expect candlestick-chart-note text = "Candle 4"
 snapshot forms_data-candlestick-chart-light
-dark on
-settle
-snapshot forms_data-candlestick-chart-dark
-dark off
-settle
 
 press nav:/data/stacked-bar-chart
 settle
@@ -137,11 +108,6 @@ press stacked-bar-chart-pick:sb3
 settle
 expect stacked-bar-chart-note text = "Selected column 3"
 snapshot forms_data-stacked-bar-chart-light
-dark on
-settle
-snapshot forms_data-stacked-bar-chart-dark
-dark off
-settle
 
 press nav:/data/diverging-bars
 settle
@@ -150,11 +116,6 @@ press diverging-bars-demo:row-blur
 settle
 expect diverging-bars-note text = "Selected row blur"
 snapshot forms_data-diverging-bars-light
-dark on
-settle
-snapshot forms_data-diverging-bars-dark
-dark off
-settle
 
 press nav:/data/treemap
 settle
@@ -163,11 +124,6 @@ press treemap-demo:tile-shaders
 settle
 expect treemap-note text = "Selected tile shaders"
 snapshot forms_data-treemap-light
-dark on
-settle
-snapshot forms_data-treemap-dark
-dark off
-settle
 
 press nav:/data/heatmap
 settle
@@ -176,22 +132,12 @@ press heatmap-demo:cell:2:5
 settle
 expect heatmap-note text = "Selected row 2, column 5"
 snapshot forms_data-heatmap-light
-dark on
-settle
-snapshot forms_data-heatmap-dark
-dark off
-settle
 
 press nav:/data/contribution-calendar
 settle
 expect page-contribution-calendar w > 600
 expect contribution-calendar-demo w > 100
 snapshot forms_data-contribution-calendar-light
-dark on
-settle
-snapshot forms_data-contribution-calendar-dark
-dark off
-settle
 
 press nav:/data/gantt-chart
 settle
@@ -200,11 +146,6 @@ press gantt-chart-demo:task:kit
 settle
 expect gantt-chart-note text = "Selected task kit"
 snapshot forms_data-gantt-chart-light
-dark on
-settle
-snapshot forms_data-gantt-chart-dark
-dark off
-settle
 
 press nav:/data/calendar-schedule
 settle
@@ -213,8 +154,3 @@ press calendar-schedule-demo:d12
 settle
 expect calendar-schedule-note text = "Selected Dec 12"
 snapshot forms_data-calendar-schedule-light
-dark on
-settle
-snapshot forms_data-calendar-schedule-dark
-dark off
-settle

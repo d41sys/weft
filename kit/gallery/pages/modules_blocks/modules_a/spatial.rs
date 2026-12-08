@@ -9,9 +9,9 @@ use weft_kit::{
     SnapGuide, SnapGuides, Text, TextInk, TileMap, Tone, TransformHandles, TypeSize,
 };
 
-use super::{readout, st};
+use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, readout};
 
 fn pins() -> [GeoPin; 6] {
     [
@@ -68,7 +68,7 @@ pub fn map(s: &App, cx: &Cx) -> El<App> {
                         .zoom_controls("Zoom in", "Zoom out")
                         .build(cx),
                     )
-                    .child(readout("map-chosen", chosen, cx)),
+                    .child(readout(cx, "map-chosen", chosen)),
             )
             .description(
                 "Zooms 0 to 2 of the world ship with the gallery; deeper zooms draw those tiles larger.",
@@ -125,7 +125,7 @@ pub fn canvas(s: &App, cx: &Cx) -> El<App> {
                         .on_change(|s: &mut App, _| st(s).board_changes += 1)
                         .build(cx),
                     )
-                    .child(readout("canvas-chosen", chosen, cx)),
+                    .child(readout(cx, "canvas-chosen", chosen)),
             )
             .description(
                 "Drag on the empty board for a marquee, drag an item to move it; it snaps to the others' edges.",
@@ -163,14 +163,10 @@ Board::new("board", "Artboard", &s.board, |s: &mut App| &mut s.board)
                             .on_change(|s: &mut App, _, next| st(s).transform = next)
                             .build(cx),
                     )
-                    .child(readout(
-                        "canvas-transform-box",
-                        format!(
-                            "x {:.0} y {:.0} · {:.0} × {:.0} · {:.0}°",
-                            b.x, b.y, b.w, b.h, b.rotation_deg
-                        ),
-                        cx,
-                    )),
+                    .child(readout(cx, "canvas-transform-box", format!(
+                        "x {:.0} y {:.0} · {:.0} × {:.0} · {:.0}°",
+                        b.x, b.y, b.w, b.h, b.rotation_deg
+                    ))),
             )
             .description("Eight handles, a rotation knob, a size readout and snapping to the targets.")
             .code(
@@ -268,14 +264,10 @@ pub fn scene(s: &App, cx: &Cx) -> El<App> {
                         .color(t.colors.warning)
                         .build(cx),
                     )
-                    .child(readout(
-                        "scene-info",
-                        format!(
-                            "{} · {triangles} triangles · yaw {:.0}° pitch {:.0}°",
-                            MESHES[m.mesh], m.camera.yaw, m.camera.pitch
-                        ),
-                        cx,
-                    )),
+                    .child(readout(cx, "scene-info", format!(
+                        "{} · {triangles} triangles · yaw {:.0}° pitch {:.0}°",
+                        MESHES[m.mesh], m.camera.yaw, m.camera.pitch
+                    ))),
             )
             .description("Drag orbits, the wheel or a pinch zooms; the arrows and + / - work with the focus.")
             .code(
@@ -360,9 +352,9 @@ pub fn node_graph(s: &App, cx: &Cx) -> El<App> {
                         .build(cx),
                     )
                     .child(readout(
+                        cx,
                         "node-graph-selected",
                         format!("Selected: {}", m.node.as_deref().unwrap_or("none")),
-                        cx,
                     )),
             )
             .description(
@@ -430,9 +422,9 @@ pub fn schematic(s: &App, cx: &Cx) -> El<App> {
                             .build(cx),
                     )
                     .child(readout(
+                        cx,
                         "schematic-selected",
                         format!("Selected: {}", m.part.as_deref().unwrap_or("none")),
-                        cx,
                     )),
             )
             .description(

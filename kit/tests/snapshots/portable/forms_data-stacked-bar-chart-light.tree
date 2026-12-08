@@ -183,7 +183,7 @@ generic @0,0,1100,900 hov
     generic #page-stacked-bar-chart @280,68,800,950 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="StackedBarChart"
-      text @280,110,800,22 t="Multi-series stacked column chart with legend, proportional stacked bars."
+      text @280,110,800,22 t="Columns made of the series stacked on one another, with a legend."
       generic @280,140,800,20
        generic @280,140,42.23,20
         text @289,143,24.23,14 t="Data"

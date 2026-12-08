@@ -193,9 +193,9 @@ generic @0,0,1100,900
            image @317,271,16,16 deco
            text @341,271,111.78,16 t="Sort: Most viewed"
            image @460.78,271,16,16 deco
-         generic @504.78,261,36,36
-          button #dropdown-more @504.78,261,36,36 lb="More actions" tab
-           image @514.78,271,16,16 deco
+         generic @508.78,261,36,36
+          button #dropdown-more @508.78,261,36,36 lb="More actions" tab
+           image @518.78,271,16,16 deco
         text #dropdown-note @301,309,758,18 t="Sorted by Most viewed"
       generic @301,339,758,18
        generic @301,339,758,18
@@ -231,20 +231,20 @@ generic @0,0,1100,900
           image @317,719,16,16 deco
           text @341,719,41.37,16 t="Create"
           image @390.37,719,16,16 deco
-        generic @434.37,711,74.02,32
-         button #dropdown-ghost @434.37,711,74.02,32 lb="View" tab
-          text @446.37,719,30.02,16 t="View"
-          image @482.39,720,14,14 deco
-        generic @520.39,711,63.31,32
-         button #dropdown-avatar @520.39,711,63.31,32 lb="Account" tab
-          image @520.39,711,32,32 lb="Ada Lovelace"
-           generic @520.39,711,32,32
-            text @528.52,719.5,15.75,15 t="AL"
-          text @560.39,718,23.31,18 t="Ada"
-        generic @595.7,709,100.68,36
-         button #dropdown-off @595.7,709,100.68,36 lb="Locked" dis
-          text @611.7,719,44.68,16 t="Locked" dis
-          image @664.37,719,16,16 deco dis
+        generic @438.37,711,74.02,32
+         button #dropdown-ghost @438.37,711,74.02,32 lb="View" tab
+          text @450.37,719,30.02,16 t="View"
+          image @486.39,720,14,14 deco
+        generic @528.39,711,63.31,32
+         button #dropdown-avatar @528.39,711,63.31,32 lb="Account" tab
+          image @528.39,711,32,32 lb="Ada Lovelace"
+           generic @528.39,711,32,32
+            text @536.52,719.5,15.75,15 t="AL"
+          text @568.39,718,23.31,18 t="Ada"
+        generic @607.7,709,100.68,36
+         button #dropdown-off @607.7,709,100.68,36 lb="Locked" dis
+          text @623.7,719,44.68,16 t="Locked" dis
+          image @676.37,719,16,16 deco dis
       generic @301,757,758,18
        generic @301,757,758,18
         text @301,757,6.06,18 t="•"
@@ -254,33 +254,33 @@ generic @0,0,1100,900
         image #dropdown-triggers:code:header:chevron @313,798,14,14 deco
         text @335,797,712,16 t="Code"
        generic #dropdown-triggers:code:wrap @301,823,758,0
- menu #dropdown-more:menu @504.78,301,160,184 ovl side="bottom"
-  generic @504.78,301,160,184
-   heading @509.78,306,150,21 t="Document"
-   menuitem #dropdown-more:menu:1 @509.78,327,150,28 lb="Rename" foc tab
-    generic @519.78,333,16,16
-     image @520.78,334,14,14 deco
-    text @543.78,333,85.04,16 t="Rename"
-    text @636.82,334.5,12.96,13 t="F2"
-   menuitem #dropdown-more:menu:2 @509.78,355,150,28 lb="Duplicate" tab
-    generic @519.78,361,16,16
-     image @520.78,362,14,14 deco
-    text @543.78,361,79.77,16 t="Duplicate"
-    text @631.55,362.5,18.23,13 t="⌘D"
-   menuitem #dropdown-more:menu:3 @509.78,383,150,28 lb="Move to" tab
-    generic @519.78,389,16,16
-     image @520.78,390,14,14 deco
-    text @543.78,389,86,16 t="Move to"
-    image @637.78,391,12,12 deco
-   menuitem #dropdown-more:menu:4 @509.78,411,150,32 lb="Share, New" tab
-    generic @519.78,419,16,16
-     image @520.78,420,14,14 deco
-    text @543.78,419,56.36,16 t="Share"
-    generic @608.14,417,41.64,20
-     text @617.14,420.5,23.64,13 t="New"
-   generic @509.78,443,150,9
-    separator @509.78,447,150,1
-   menuitem #dropdown-more:menu:6 @509.78,452,150,28 lb="Delete" tab
-    generic @519.78,458,16,16
-     image @520.78,459,14,14 deco
-    text @543.78,458,106,16 t="Delete"
+ menu #dropdown-more:menu @508.78,301,160,184 ovl side="bottom"
+  generic @508.78,301,160,184
+   heading @513.78,306,150,21 t="Document"
+   menuitem #dropdown-more:menu:1 @513.78,327,150,28 lb="Rename" foc tab
+    generic @523.78,333,16,16
+     image @524.78,334,14,14 deco
+    text @547.78,333,85.04,16 t="Rename"
+    text @640.82,334.5,12.96,13 t="F2"
+   menuitem #dropdown-more:menu:2 @513.78,355,150,28 lb="Duplicate" tab
+    generic @523.78,361,16,16
+     image @524.78,362,14,14 deco
+    text @547.78,361,79.77,16 t="Duplicate"
+    text @635.55,362.5,18.23,13 t="⌘D"
+   menuitem #dropdown-more:menu:3 @513.78,383,150,28 lb="Move to" tab
+    generic @523.78,389,16,16
+     image @524.78,390,14,14 deco
+    text @547.78,389,86,16 t="Move to"
+    image @641.78,391,12,12 deco
+   menuitem #dropdown-more:menu:4 @513.78,411,150,32 lb="Share, New" tab
+    generic @523.78,419,16,16
+     image @524.78,420,14,14 deco
+    text @547.78,419,56.36,16 t="Share"
+    generic @612.14,417,41.64,20
+     text @621.14,420.5,23.64,13 t="New"
+   generic @513.78,443,150,9
+    separator @513.78,447,150,1
+   menuitem #dropdown-more:menu:6 @513.78,452,150,28 lb="Delete" tab
+    generic @523.78,458,16,16
+     image @524.78,459,14,14 deco
+    text @547.78,458,106,16 t="Delete"

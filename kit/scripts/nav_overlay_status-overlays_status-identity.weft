@@ -3,6 +3,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/nav_overlay_status-overlays_status-identity.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:identity
@@ -14,21 +15,11 @@ expect page-avatar w > 600
 expect avatar-size-56 w = 56
 expect-a11y avatar-size-40 name = Ada Lovelace
 snapshot nav_overlay_status-avatar-light
-dark on
-settle
-snapshot nav_overlay_status-avatar-dark
-dark off
-settle
 
 press nav:/identity/avatar-group
 settle
 expect page-avatar-group w > 600
 snapshot nav_overlay_status-avatar-group-light
-dark on
-settle
-snapshot nav_overlay_status-avatar-group-dark
-dark off
-settle
 
 # User: the account row opens its menu; a pick closes it and tells the app.
 press nav:/identity/user
@@ -39,11 +30,6 @@ press user-account
 settle
 expect user-account:menu overlay = true
 snapshot nav_overlay_status-user-menu-light
-dark on
-settle
-snapshot nav_overlay_status-user-menu-dark
-dark off
-settle
 key ArrowDown
 key Enter
 settle

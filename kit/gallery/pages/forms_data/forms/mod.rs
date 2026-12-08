@@ -9,8 +9,7 @@ mod range;
 mod special;
 mod text;
 
-use weft::{Align, Cx, El, Runtime, col, wrap_row};
-use weft_kit::{Text, TextInk, TypeSize};
+use weft::{Cx, El, Runtime};
 
 use crate::App;
 
@@ -87,29 +86,4 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
 /// Sets the runtime hooks of the Form controls pages: the dropzone's open panel.
 pub fn setup(rt: &mut Runtime<App>) {
     special::setup(rt);
-}
-
-/// A line under a demo that says what the control last told the app, keyed for the scripts.
-fn readout(cx: &Cx, key: &str, words: impl Into<String>) -> El<App> {
-    Text::new(words)
-        .size(TypeSize::Sm)
-        .ink(TextInk::Muted)
-        .build(cx)
-        .key(key)
-}
-
-/// Demos one under another.
-fn stack(cx: &Cx, items: impl IntoIterator<Item = El<App>>) -> El<App> {
-    col().w_full().gap(cx.theme().spacing.s3).children(items)
-}
-
-/// Demos side by side, wrapping when the row is full.
-fn line(cx: &Cx, items: impl IntoIterator<Item = El<App>>) -> El<App> {
-    let t = cx.theme();
-    wrap_row()
-        .w_full()
-        .align(Align::Center)
-        .gap(t.spacing.s4)
-        .line_gap(t.spacing.s3)
-        .children(items)
 }

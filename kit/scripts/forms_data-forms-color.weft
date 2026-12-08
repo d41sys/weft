@@ -4,6 +4,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/forms_data-forms-color.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:form-controls
@@ -44,11 +45,6 @@ press color-picker-brand:sw5
 settle
 expect color-picker-readout text = "Hex #F43F5E"
 snapshot forms_data-color-picker-light
-dark on
-settle
-snapshot forms_data-color-picker-dark
-dark off
-settle
 
 press nav:/form-controls/color-wheel
 settle

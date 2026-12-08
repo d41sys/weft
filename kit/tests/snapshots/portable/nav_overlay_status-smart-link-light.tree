@@ -171,7 +171,7 @@ generic @0,0,1100,900
     generic #page-smart-link @280,68,800,718
      generic @280,68,800,95
       heading @280,68,800,34 t="SmartLink"
-      text @280,110,800,22 t="An accessible hyperlink with optional leading icon, external indicator, underline modes."
+      text @280,110,800,22 t="A link with an optional icon before it, a mark when it leaves the app, and a choice of underline."
       generic @280,140,800,23
        generic @280,141.5,74.33,20
         text @289,144.5,56.33,14 t="Navigation"
@@ -192,18 +192,18 @@ generic @0,0,1100,900
           generic @303,263,50.77,19
            text @303,263,50.77,19 t="Accent"
           generic @303,283,50.77,1
-         link #smart-link-default @367.77,262,55.72,23 lb="Default" tab
-          generic @369.77,263,51.72,19
-           text @369.77,263,51.72,19 t="Default"
-          generic @369.77,283,51.72,1
-         link #smart-link-muted @435.49,262,49.75,23 lb="Muted" tab
-          generic @437.49,263,45.75,19
-           text @437.49,263,45.75,19 t="Muted"
-          generic @437.49,283,45.75,1
-         link #smart-link-danger @497.24,262,56.27,23 lb="Danger" tab
-          generic @499.24,263,52.27,19
-           text @499.24,263,52.27,19 t="Danger"
-          generic @499.24,283,52.27,1
+         link #smart-link-default @371.77,262,55.72,23 lb="Default" tab
+          generic @373.77,263,51.72,19
+           text @373.77,263,51.72,19 t="Default"
+          generic @373.77,283,51.72,1
+         link #smart-link-muted @443.49,262,49.75,23 lb="Muted" tab
+          generic @445.49,263,45.75,19
+           text @445.49,263,45.75,19 t="Muted"
+          generic @445.49,283,45.75,1
+         link #smart-link-danger @509.24,262,56.27,23 lb="Danger" tab
+          generic @511.24,263,52.27,19
+           text @511.24,263,52.27,19 t="Danger"
+          generic @511.24,283,52.27,1
         text #smart-link-note @301,297,758,18 t="Followed the Danger link"
       generic #smart-link-variants:code @301,327,758,36
        button #smart-link-variants:code:header @301,327,758,36 lb="Code" tab
@@ -219,14 +219,14 @@ generic @0,0,1100,900
          generic @303,464,132.66,19
           text @303,464,132.66,19 t="Always underlined"
          generic @303,484,132.66,1
-        link #smart-link-u-hover @449.66,463,149.74,23 lb="Underlined on hover" tab
-         generic @451.66,464,145.74,19
-          text @451.66,464,145.74,19 t="Underlined on hover"
-         generic @451.66,484,145.74,1
-        link #smart-link-u-none @611.39,463,127.65,23 lb="Never underlined" tab
-         generic @613.39,464,123.65,19
-          text @613.39,464,123.65,19 t="Never underlined"
-         generic @613.39,484,123.65,1
+        link #smart-link-u-hover @453.66,463,149.74,23 lb="Underlined on hover" tab
+         generic @455.66,464,145.74,19
+          text @455.66,464,145.74,19 t="Underlined on hover"
+         generic @455.66,484,145.74,1
+        link #smart-link-u-none @619.39,463,127.65,23 lb="Never underlined" tab
+         generic @621.39,464,123.65,19
+          text @621.39,464,123.65,19 t="Never underlined"
+         generic @621.39,484,123.65,1
       generic @301,498,758,18
        generic @301,498,758,18
         text @301,498,7.31,18 t="•"
@@ -246,15 +246,15 @@ generic @0,0,1100,900
           image @303,667.5,14,14 deco
           text @322,665,107.15,19 t="Getting started"
          generic @303,685,126.15,1
-        link #smart-link-external @443.15,664,147.42,23 lb="Source on GitHub" tab
-         generic @445.15,665,143.42,19
-          text @445.15,665,126.42,19 t="Source on GitHub"
-          image @574.08,666.01,16.97,16.97 deco
-         generic @445.15,685,143.42,1
-        link #smart-link-disabled @602.57,664,108.07,23 lb="Archived page" dis
-         generic @604.57,665,104.07,19 dis
-          text @604.57,665,104.07,19 t="Archived page" dis
-         generic @604.57,685,104.07,1 dis
+        link #smart-link-external @447.15,664,147.42,23 lb="Source on GitHub" tab
+         generic @449.15,665,143.42,19
+          text @449.15,665,126.42,19 t="Source on GitHub"
+          image @578.08,666.01,16.97,16.97 deco
+         generic @449.15,685,143.42,1
+        link #smart-link-disabled @610.57,664,108.07,23 lb="Archived page" dis
+         generic @612.57,665,104.07,19 dis
+          text @612.57,665,104.07,19 t="Archived page" dis
+         generic @612.57,685,104.07,1 dis
       generic @301,699,758,18
        generic @301,699,758,18
         text @301,699,7.31,18 t="•"

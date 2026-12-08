@@ -6,9 +6,9 @@ use weft_kit::{
     SocialLinks,
 };
 
-use super::{readout, st};
+use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, readout};
 
 pub fn reaction_bar(s: &App, cx: &Cx) -> El<App> {
     let m = &s.modules_blocks.modules_a;
@@ -38,9 +38,9 @@ pub fn reaction_bar(s: &App, cx: &Cx) -> El<App> {
                             .build(cx),
                     )
                     .child(readout(
+                        cx,
                         "reaction-bar-total",
                         format!("{total} reactions"),
-                        cx,
                     )),
             )
             .description("Each chip shows its count; the ones you reacted with are lit.")
@@ -99,7 +99,7 @@ pub fn share_button(s: &App, cx: &Cx) -> El<App> {
                             })
                             .build(cx),
                     )
-                    .child(readout("share-button-last", &m.share_last, cx)),
+                    .child(readout(cx, "share-button-last", &m.share_last)),
             )
             .description("A press opens a menu: copy the link, then one share page per target.")
             .code(
@@ -181,7 +181,7 @@ pub fn social_links(s: &App, cx: &Cx) -> El<App> {
                             .on_open(|s: &mut App, _, url| st(s).social_last = format!("Opened {url}"))
                             .build(cx),
                     )
-                    .child(readout("social-links-last", &m.social_last, cx)),
+                    .child(readout(cx, "social-links-last", &m.social_last)),
             )
             .description("One icon button per profile; a press opens its address.")
             .code(

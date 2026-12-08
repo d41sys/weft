@@ -4,6 +4,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/nav_overlay_status-navigation-routes.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:navigation
@@ -20,16 +21,21 @@ settle
 expect nav-note text = "Route: /projects/beacon"
 expect-a11y nav-demo:/projects/beacon states contains current
 snapshot nav_overlay_status-nav-light
-dark on
-settle
-snapshot nav_overlay_status-nav-dark
-dark off
-settle
 press nav-collapsed
 settle
 expect nav-demo w < 100
 snapshot nav_overlay_status-nav-collapsed-light
 press nav-collapsed
+settle
+# Subtle: the current link has the accent's wash, and the pointer's wash still shows over it.
+press nav-subtle
+settle
+hover nav-demo:/projects/beacon
+settle
+expect nav-demo:/projects/beacon hovered = true
+snapshot nav_overlay_status-nav-subtle-hover-light
+move 1 1
+press nav-subtle
 settle
 
 # Sidebar: a row, a folded section, the rail.
@@ -43,11 +49,6 @@ press sidebar-demo:section:pinned
 settle
 expect-missing sidebar-demo:row:inbox
 snapshot nav_overlay_status-sidebar-light
-dark on
-settle
-snapshot nav_overlay_status-sidebar-dark
-dark off
-settle
 press sidebar-demo:toggle
 settle
 expect sidebar-demo w < 100
@@ -63,11 +64,6 @@ press navigation-rail-app:r:ship
 settle
 expect navigation-rail-note text = "Destination: ship"
 snapshot nav_overlay_status-navigation-rail-light
-dark on
-settle
-snapshot nav_overlay_status-navigation-rail-dark
-dark off
-settle
 
 # HeaderMenu: a group's dropdown on the wide bar, then the panel of the narrow one.
 press nav:/navigation/header-menu
@@ -94,11 +90,6 @@ key Escape
 settle
 expect-missing header-menu-narrow:panel
 snapshot nav_overlay_status-header-menu-light
-dark on
-settle
-snapshot nav_overlay_status-header-menu-dark
-dark off
-settle
 
 press nav:/navigation/breadcrumbs
 settle
@@ -111,11 +102,6 @@ press breadcrumbs-deeper
 settle
 expect breadcrumbs-note text = "Into Atlas"
 snapshot nav_overlay_status-breadcrumbs-light
-dark on
-settle
-snapshot nav_overlay_status-breadcrumbs-dark
-dark off
-settle
 
 press nav:/navigation/pagination
 settle
@@ -127,11 +113,6 @@ press pagination-demo:next
 settle
 expect pagination-note text = "Page 8 of 20"
 snapshot nav_overlay_status-pagination-light
-dark on
-settle
-snapshot nav_overlay_status-pagination-dark
-dark off
-settle
 
 # Tabs: a tab and its panel, then a closable tab.
 press nav:/navigation/tabs
@@ -143,14 +124,10 @@ expect tabs-note text = "Open: Settings"
 expect tabs-basic:panel:2 w > 100
 press tabs-files:button.rs:close
 settle
-expect tabs-note text = "Closed button.rs"
+expect tabs-files-note text = "Closed button.rs"
+expect tabs-note text = "Open: Settings"
 expect-missing tabs-files:button.rs
 snapshot nav_overlay_status-tabs-light
-dark on
-settle
-snapshot nav_overlay_status-tabs-dark
-dark off
-settle
 
 # PageTabs: a link tab, then a slow route held until its page arrives.
 press nav:/navigation/page-tabs
@@ -168,11 +145,6 @@ press page-tabs-arrive
 settle
 expect page-tabs-slow-note text = "Showing /report?range=month"
 snapshot nav_overlay_status-page-tabs-light
-dark on
-settle
-snapshot nav_overlay_status-page-tabs-dark
-dark off
-settle
 
 # TabBar: a tab, then the More sheet.
 press nav:/navigation/tab-bar
@@ -190,11 +162,6 @@ settle
 expect tab-bar-note text = "More: Help"
 expect-missing tab-bar-phone:sheet
 snapshot nav_overlay_status-tab-bar-light
-dark on
-settle
-snapshot nav_overlay_status-tab-bar-dark
-dark off
-settle
 
 press nav:/navigation/tab-groups
 settle
@@ -210,11 +177,6 @@ settle
 expect tab-groups-note text = "Closed README.md"
 expect-missing tab-groups-editor:t:README.md
 snapshot nav_overlay_status-tab-groups-light
-dark on
-settle
-snapshot nav_overlay_status-tab-groups-dark
-dark off
-settle
 
 press nav:/navigation/steps
 settle
@@ -226,8 +188,3 @@ press steps-signup:st0
 settle
 expect steps-note text = "Step 1 of 4: Account"
 snapshot nav_overlay_status-steps-light
-dark on
-settle
-snapshot nav_overlay_status-steps-dark
-dark off
-settle

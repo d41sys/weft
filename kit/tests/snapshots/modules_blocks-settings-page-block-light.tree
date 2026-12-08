@@ -125,7 +125,7 @@ generic @0,0,1100,900
     generic #page-settings-page-block @280,68,800,468
      generic @280,68,800,92
       heading @280,68,800,34 t="SettingsPageBlock"
-      text @280,110,800,22 t="Complete desktop Preferences / Settings page block."
+      text @280,110,800,22 t="A settings page with categories on the left and their settings on the right."
       generic @280,140,800,20
        generic @280,140,53.51,20
         text @289,143.5,35.51,13 t="Blocks"

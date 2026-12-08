@@ -132,7 +132,7 @@ generic @0,0,1100,900
            generic @355,268,696,16
             text @355,268,81.91,16 t="Ada Lovelace"
            text @355,285,696,13 t="ada@weft.dev"
-        text #user-note @301,317,144.65,18 t="Nothing picked yet"
+        text #user-note @301,317,113.89,18 t="Nothing picked yet"
       generic #user-menu:code @301,347,758,36
        button #user-menu:code:header @301,347,758,36 lb="Code" tab
         image #user-menu:code:header:chevron @313,358,14,14 deco

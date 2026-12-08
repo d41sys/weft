@@ -7,9 +7,8 @@ use weft_kit::{
     ColorWheel, CubicBezier, CurveEditor, GradientEditor, GradientStop, Hsv, Swatch, SwatchPicker,
 };
 
-use super::{line, readout, stack};
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, demos, readout, stack};
 
 const BRAND: [(&str, &str, (u8, u8, u8)); 6] = [
     ("indigo", "Indigo", (79, 70, 229)),
@@ -86,15 +85,12 @@ pub fn color_button(s: &App, cx: &Cx) -> El<App> {
                 stack(
                     cx,
                     [
-                        line(
-                            cx,
-                            [ColorButton::new("color-button-accent", "Accent colour", st.button)
-                                .swatches(presets())
-                                .bind(&st.button_model, |s: &mut App| &mut co(s).button_model)
-                                .on_change(|s: &mut App, _, c| co(s).button = Some(c))
-                                .on_commit(|s: &mut App, _, c| co(s).committed = Some(c))
-                                .build(cx)],
-                        ),
+                        demos(cx).children([ColorButton::new("color-button-accent", "Accent colour", st.button)
+                            .swatches(presets())
+                            .bind(&st.button_model, |s: &mut App| &mut co(s).button_model)
+                            .on_change(|s: &mut App, _, c| co(s).button = Some(c))
+                            .on_commit(|s: &mut App, _, c| co(s).committed = Some(c))
+                            .build(cx)]),
                         readout(
                             cx,
                             "color-button-readout",
@@ -118,20 +114,17 @@ pub fn color_button(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "color-button-sizes",
                 "Sizes and states",
-                line(
-                    cx,
-                    [
-                        ColorButton::new("color-button-small", "Small", Some(st.input))
-                            .size(ButtonSize::Compact)
-                            .build(cx),
-                        ColorButton::new("color-button-swatch", "Swatch only", Some(st.picker))
-                            .show_value(false)
-                            .build(cx),
-                        ColorButton::new("color-button-disabled", "Disabled", Some(st.picker))
-                            .disabled(true)
-                            .build(cx),
-                    ],
-                ),
+                demos(cx).children([
+                    ColorButton::new("color-button-small", "Small", Some(st.input))
+                        .size(ButtonSize::Compact)
+                        .build(cx),
+                    ColorButton::new("color-button-swatch", "Swatch only", Some(st.picker))
+                        .show_value(false)
+                        .build(cx),
+                    ColorButton::new("color-button-disabled", "Disabled", Some(st.picker))
+                        .disabled(true)
+                        .build(cx),
+                ]),
             )
             .code(
                 r#"ColorButton::new("k", "Small", Some(c)).size(ButtonSize::Compact).build(cx);
@@ -252,20 +245,17 @@ pub fn color_wheel(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "color-wheel-variants",
                 "Thickness and disabled",
-                line(
-                    cx,
-                    [
-                        ColorWheel::new("color-wheel-thin", "Thin ring", st.hue)
-                            .size(120.0)
-                            .thickness(8.0)
-                            .on_change(|s: &mut App, _, h| co(s).hue = h)
-                            .build(cx),
-                        ColorWheel::new("color-wheel-off", "Disabled", 40.0)
-                            .size(120.0)
-                            .disabled(true)
-                            .build(cx),
-                    ],
-                ),
+                demos(cx).children([
+                    ColorWheel::new("color-wheel-thin", "Thin ring", st.hue)
+                        .size(120.0)
+                        .thickness(8.0)
+                        .on_change(|s: &mut App, _, h| co(s).hue = h)
+                        .build(cx),
+                    ColorWheel::new("color-wheel-off", "Disabled", 40.0)
+                        .size(120.0)
+                        .disabled(true)
+                        .build(cx),
+                ]),
             )
             .code(
                 r#"ColorWheel::new("k", "Thin ring", hue).size(120.0).thickness(8.0).build(cx);

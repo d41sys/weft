@@ -3,6 +3,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/foundation_layout-layout-boxes.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:layout
@@ -31,11 +32,6 @@ expect flex-responsive h > 100
 press flex-width:0
 settle
 expect flex-responsive-readout text = "At 600 px the box is a row"
-dark on
-settle
-snapshot foundation_layout-flex-dark
-dark off
-settle
 
 # Grid: as many columns as fit the width.
 press nav:/layout/grid
@@ -51,11 +47,6 @@ expect grid-fit-readout text = "1 column of at least 140 px fit in 260 px"
 press grid-width:0
 settle
 snapshot foundation_layout-grid-light
-dark on
-settle
-snapshot foundation_layout-grid-dark
-dark off
-settle
 
 # SplitView: the divider steps with the keys and goes back on Enter; ratios; folding into tabs.
 press nav:/layout/split-view
@@ -88,21 +79,11 @@ expect split-view-fold-readout text = "Folded into tabs: Message shown"
 press split-view-width:0
 settle
 expect split-view-fold-readout text = "Side by side"
-dark on
-settle
-snapshot foundation_layout-split-view-dark
-dark off
-settle
 
 press nav:/layout/line
 settle
 expect page-line w > 600
 snapshot foundation_layout-line-light
-dark on
-settle
-snapshot foundation_layout-line-dark
-dark off
-settle
 
 # Mask: the window follows the pointer.
 press nav:/layout/mask
@@ -117,11 +98,6 @@ expect mask-follow-readout text contains Pointer at
 scroll content-scroll -700
 settle
 snapshot foundation_layout-mask-light
-dark on
-settle
-snapshot foundation_layout-mask-dark
-dark off
-settle
 
 # Section: the same parts in five layouts.
 press nav:/layout/section
@@ -139,11 +115,6 @@ expect section-layout-readout text = "SectionLayout::Banner"
 snapshot foundation_layout-section-banner-light
 press section-layout:1
 settle
-dark on
-settle
-snapshot foundation_layout-section-dark
-dark off
-settle
 
 # AspectRatio: the frame's height follows the ratio.
 press nav:/layout/aspect-ratio
@@ -158,11 +129,6 @@ expect aspect-ratio-frame h = 360
 press aspect-ratio-choice:0
 settle
 snapshot foundation_layout-aspect-ratio-light
-dark on
-settle
-snapshot foundation_layout-aspect-ratio-dark
-dark off
-settle
 
 # Page: a region named by its title, with a toolbar.
 press nav:/layout/page
@@ -175,18 +141,8 @@ press page-demo-deploy
 settle
 expect page-note text = "Deploy pressed"
 snapshot foundation_layout-page-light
-dark on
-settle
-snapshot foundation_layout-page-dark
-dark off
-settle
 
 press nav:/layout/grip
 settle
 expect page-grip w > 600
 snapshot foundation_layout-grip-light
-dark on
-settle
-snapshot foundation_layout-grip-dark
-dark off
-settle

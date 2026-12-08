@@ -243,7 +243,7 @@ generic @0,0,1100,900
     generic #page-prototype-pin-stage @280,68,800,529
      generic @280,68,800,92
       heading @280,68,800,34 t="PrototypePinStage"
-      text @280,110,800,22 t="Interactive prototype review stage with Desktop/Mobile viewport toggle."
+      text @280,110,800,22 t="A prototype to review on a desktop or a phone frame, with pins for comments."
       generic @280,140,800,20
        generic @280,140,63.6,20
         text @289,143.5,45.6,13 t="Modules"

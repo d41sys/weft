@@ -183,7 +183,7 @@ generic @0,0,1100,900
     generic #page-bar-chart @280,68,800,1795
      generic @280,68,800,95
       heading @280,68,800,34 t="BarChart"
-      text @280,110,800,22 t="Interactive vertical bar chart with hairline gridlines, category labels, hover highlighting, click selection."
+      text @280,110,800,22 t="Vertical bars by category, with gridlines, hover and a bar to select."
       generic @280,140,800,23
        generic @280,141.5,42.23,20
         text @289,144.5,24.23,14 t="Data"
@@ -286,7 +286,7 @@ generic @0,0,1100,900
              text @426.05,879,15.21,14 t="Q3"
             generic @463.66,879,36.34,14
              text @474.07,879,15.52,14 t="Q4"
-         text @301,914,68.76,16 t="Tone::Accent"
+         text @376.62,914,68.76,16 t="Tone::Accent"
         generic @537,718,220,212
          image #bar-chart-success @537,718,220,188 lb="Quarterly signups"
           generic @550,731,194,162
@@ -322,7 +322,7 @@ generic @0,0,1100,900
              text @662.05,879,15.21,14 t="Q3"
             generic @699.66,879,36.34,14
              text @710.07,879,15.52,14 t="Q4"
-         text @537,914,123.4,16 t="Tone::Success + values"
+         text @585.3,914,123.4,16 t="Tone::Success + values"
         generic @773,718,220,212
          image #bar-chart-warning @773,718,220,188 lb="Quarterly signups"
           generic @786,731,194,162
@@ -358,7 +358,7 @@ generic @0,0,1100,900
              text @898.05,879,15.21,14 t="Q3"
             generic @935.66,879,36.34,14
              text @946.07,879,15.52,14 t="Q4"
-         text @773,914,122.42,16 t="Tone::Warning + values"
+         text @821.79,914,122.42,16 t="Tone::Warning + values"
       generic #bar-chart-tones:code @301,942,758,36
        button #bar-chart-tones:code:header @301,942,758,36 lb="Code" tab
         image #bar-chart-tones:code:header:chevron @313,953,14,14 deco

@@ -9,9 +9,9 @@ use weft_kit::{
     TextInk, TextInput, Toast, ToastPlace, ToastStack, Tone, Tooltip, TypeSize, TypeWeight, User,
 };
 
-use super::{TONES, readout, specimens, st, st_mut};
+use super::{TONES, st, st_mut};
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, demos, note, readout, say};
 
 /// A button that opens an overlay: its popup kind and whether it is open are told to tools. It
 /// keeps its own width in the column of the example.
@@ -43,7 +43,7 @@ pub fn dialog(s: &App, cx: &Cx) -> El<App> {
                     .child(opener(cx, "dialog-open", "Rename project", open(440.0), |s| {
                         st_mut(s).dialog = Some(440.0)
                     }))
-                    .child(readout(cx, "dialog-note", &d.dialog_note, "Nothing done yet")),
+                    .child(note(s, cx, "dialog", "Nothing done yet")),
             )
             .description("A title, a line on what it is for, a field and the actions that end it.")
             .code(
@@ -65,7 +65,7 @@ pub fn dialog(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "dialog-sizes",
                 "Sizes",
-                specimens(cx)
+                demos(cx)
                     .child(opener(cx, "dialog-small", "Small · 360", open(360.0), |s| {
                         st_mut(s).dialog = Some(360.0)
                     }))
@@ -121,7 +121,8 @@ pub fn dialog_overlay(s: &App, cx: &Cx) -> Vec<El<App>> {
 fn save_name(s: &mut App) {
     let d = st_mut(s);
     d.dialog = None;
-    d.dialog_note = format!("Renamed to {}", d.dialog_name);
+    let note = format!("Renamed to {}", d.dialog_name);
+    say(s, "dialog", note);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -144,12 +145,7 @@ pub fn alert_dialog(s: &App, cx: &Cx) -> El<App> {
                         d.alert == Some(false),
                         |s| st_mut(s).alert = Some(false),
                     ))
-                    .child(readout(
-                        cx,
-                        "alert-dialog-note",
-                        &d.alert_note,
-                        "Nothing done yet",
-                    )),
+                    .child(note(s, cx, "alert-dialog", "Nothing done yet")),
             )
             .description("A question with two answers; the focus starts on Cancel.")
             .code(
@@ -212,12 +208,16 @@ pub fn alert_dialog_overlay(s: &App, cx: &Cx) -> Vec<El<App>> {
         .on_cancel(|s: &mut App, _| {
             let d = st_mut(s);
             d.alert = None;
-            d.alert_note = "Cancelled".into();
+            say(s, "alert-dialog", "Cancelled");
         })
         .on_confirm(move |s: &mut App, _| {
             let d = st_mut(s);
             d.alert = None;
-            d.alert_note = if destructive { "Deleted" } else { "Published" }.into();
+            say(
+                s,
+                "alert-dialog",
+                if destructive { "Deleted" } else { "Published" },
+            );
         })
         .build(cx);
     vec![dim, panel]
@@ -242,7 +242,7 @@ pub fn sheet(s: &App, cx: &Cx) -> El<App> {
                 "Edges",
                 col()
                     .gap(cx.theme().spacing.s3)
-                    .child(specimens(cx).children(edges.into_iter().map(|(key, words, edge)| {
+                    .child(demos(cx).children(edges.into_iter().map(|(key, words, edge)| {
                         Button::new(key, words)
                             .variant(ButtonVariant::Secondary)
                             .on_press(move |s: &mut App, _| st_mut(s).sheet = Some((edge, false)))
@@ -250,7 +250,7 @@ pub fn sheet(s: &App, cx: &Cx) -> El<App> {
                             .has_popup(Popup::Dialog)
                             .expanded(d.sheet == Some((edge, false)))
                     })))
-                    .child(readout(cx, "sheet-note", &d.sheet_note, "Nothing done yet")),
+                    .child(note(s, cx, "sheet", "Nothing done yet")),
             )
             .description("A sheet comes from an edge and is as tall, or as wide, as the window.")
             .code(
@@ -299,7 +299,7 @@ pub fn sheet_overlay(s: &App, cx: &Cx) -> Vec<El<App>> {
             .on_press(|s: &mut App, _| {
                 let d = st_mut(s);
                 d.sheet = None;
-                d.sheet_note = "Done".into();
+                say(s, "sheet", "Done");
             })
             .build(cx)
     };
@@ -587,7 +587,7 @@ pub fn hover_card(s: &App, cx: &Cx) -> El<App> {
                         "hover-card-ada",
                         "About Ada",
                         Link::new("hover-card-ada-link", "@ada")
-                            .on_press(|s: &mut App, _| st_mut(s).hover_note = "Opened @ada".into())
+                            .on_press(|s: &mut App, _| say(s, "hover-card", "Opened @ada"))
                             .build(cx),
                         profile_card(cx),
                     )
@@ -608,7 +608,7 @@ pub fn hover_card(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "hover-card-cover",
                 "Cover and cursor",
-                specimens(cx)
+                demos(cx)
                     .child(
                         HoverCard::new(
                             "hover-card-tile",
@@ -620,7 +620,7 @@ pub fn hover_card(s: &App, cx: &Cx) -> El<App> {
                                     Button::new("hover-card-tile-open", "Open")
                                         .size(ButtonSize::Small)
                                         .on_press(|s: &mut App, _| {
-                                            st_mut(s).hover_note = "Opened the photo".into()
+                                            say(s, "hover-card", "Opened the photo")
                                         })
                                         .build(cx),
                                 )
@@ -646,7 +646,7 @@ pub fn hover_card(s: &App, cx: &Cx) -> El<App> {
                         .bind(&d.hover_cursor, |s: &mut App| &mut st_mut(s).hover_cursor)
                         .build(cx),
                     )
-                    .child(readout(cx, "hover-card-note", &d.hover_note, "Nothing opened yet")),
+                    .child(note(s, cx, "hover-card", "Nothing opened yet")),
             )
             .description("Cover lays the card over the trigger, for actions on a tile; Cursor follows the pointer.")
             .code(
@@ -670,7 +670,7 @@ pub fn popover(s: &App, cx: &Cx) -> El<App> {
     let close = |s: &mut App, note: &str| {
         let d = st_mut(s);
         d.popover = None;
-        d.popover_note = note.into();
+        say(s, "popover", note);
     };
     let mut share = row().child(opener(
         cx,
@@ -739,7 +739,7 @@ pub fn popover(s: &App, cx: &Cx) -> El<App> {
                 col()
                     .gap(t.spacing.s3)
                     .child(share)
-                    .child(readout(cx, "popover-note", &d.popover_note, "Nothing done yet")),
+                    .child(note(s, cx, "popover", "Nothing done yet")),
             )
             .description("A card of content against the button that opened it; the focus moves into it.")
             .code(
@@ -791,7 +791,7 @@ pub fn popconfirm(s: &App, cx: &Cx) -> El<App> {
         move |s: &mut App, _: &mut weft::Act| {
             let d = st_mut(s);
             d.popconfirm = None;
-            d.popconfirm_note = note.into();
+            say(s, "popconfirm", note);
         }
     };
     let mut revoke = row().pad_xy(0.0, t.spacing.s7).child(
@@ -847,7 +847,7 @@ pub fn popconfirm(s: &App, cx: &Cx) -> El<App> {
                 col()
                     .gap(t.spacing.s3)
                     .child(revoke)
-                    .child(readout(cx, "popconfirm-note", &d.popconfirm_note, "Nothing done yet")),
+                    .child(note(s, cx, "popconfirm", "Nothing done yet")),
             )
             .description("A question beside the button, without dimming the window. It is danger unless told otherwise.")
             .code(
@@ -930,7 +930,7 @@ pub fn popover_form(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "popover-form-states",
                 "Each state",
-                specimens(cx)
+                demos(cx)
                     .child(
                         PopoverForm::new("popover-form-open", "Send feedback", PopoverFormState::Open)
                             .title("Rate this page")
@@ -961,7 +961,7 @@ pub fn popup_list(s: &App, cx: &Cx) -> El<App> {
     let choose = |s: &mut App, _: &mut weft::Act, id: String| {
         let d = st_mut(s);
         d.popup = None;
-        d.popup_note = format!("Inserted {id}");
+        say(s, "popup-list", format!("Inserted {id}"));
     };
     let mut blocks = row().child(
         Button::new("popup-list-insert", "Insert block")
@@ -1037,7 +1037,7 @@ pub fn popup_list(s: &App, cx: &Cx) -> El<App> {
                 col()
                     .gap(t.spacing.s3)
                     .child(blocks)
-                    .child(readout(cx, "popup-list-note", &d.popup_note, "Nothing inserted yet")),
+                    .child(note(s, cx, "popup-list", "Nothing inserted yet")),
             )
             .description("A floating listbox against an anchor: the arrow keys walk it, Enter takes a row, Escape closes it.")
             .code(
@@ -1084,7 +1084,7 @@ fn push(s: &mut App, toast: Toast) {
 pub fn toast(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
     let d = st(s);
-    let tones = specimens(cx).children(TONES.into_iter().map(|(tone, name)| {
+    let tones = demos(cx).children(TONES.into_iter().map(|(tone, name)| {
         Button::new(format!("toast-{}", name.to_lowercase()), name)
             .variant(ButtonVariant::Secondary)
             .on_press(move |s: &mut App, _| {
@@ -1131,13 +1131,12 @@ pub fn toast(s: &App, cx: &Cx) -> El<App> {
                     .child(readout(
                         cx,
                         "toast-readout",
-                        &format!(
+                        format!(
                             "{} pushed, {} showing, {} waiting",
                             d.toast_count,
                             d.toasts.shown(),
                             d.toasts.len() - d.toasts.shown()
                         ),
-                        "",
                     )),
             )
             .description("A notice stays five seconds unless told otherwise; danger stays until it is closed.")
@@ -1159,7 +1158,7 @@ ToastStack::new("toasts", "Notifications", "Close", &s.toasts, |s: &mut App| &mu
                 col()
                     .gap(t.spacing.s3)
                     .child(row().child(undo))
-                    .child(readout(cx, "toast-note", &d.toast_note, "Nothing undone yet")),
+                    .child(note(s, cx, "toast", "Nothing undone yet")),
             )
             .description("A toast may offer one action; pressing it closes the toast and tells the app.")
             .code(
@@ -1198,7 +1197,7 @@ pub fn toast_stack(s: &App, cx: &Cx) -> El<App> {
     )
     .place(PLACES[d.toast_place.min(PLACES.len() - 1)].0)
     .stacked(d.toast_stacked)
-    .on_action(|s: &mut App, _, _| st_mut(s).toast_note = "Undone".into())
+    .on_action(|s: &mut App, _, _| say(s, "toast", "Undone"))
     .build(cx)
 }
 
@@ -1235,11 +1234,10 @@ pub fn emoji_picker(s: &App, cx: &Cx) -> El<App> {
                 col().gap(t.spacing.s3).child(inline).child(readout(
                     cx,
                     "emoji-picker-note",
-                    &d.emoji_picked
-                        .as_ref()
-                        .map(|g| format!("Picked {g}"))
-                        .unwrap_or_default(),
-                    "Nothing picked yet",
+                    d.emoji_picked.as_ref().map_or_else(
+                        || "Nothing picked yet".to_string(),
+                        |g| format!("Picked {g}"),
+                    ),
                 )),
             )
             .description("A search field, the recent ones, category tabs and the grid.")
@@ -1263,12 +1261,11 @@ pub fn emoji_picker(s: &App, cx: &Cx) -> El<App> {
                     .child(readout(
                         cx,
                         "emoji-picker-reaction",
-                        &if reaction.is_empty() {
-                            String::new()
+                        if reaction.is_empty() {
+                            "No reaction yet".to_string()
                         } else {
                             format!("Reacted {reaction}")
                         },
-                        "No reaction yet",
                     )),
             )
             .description("trigger_button opens it in a dropdown; a pick closes it.")
@@ -1329,22 +1326,17 @@ pub fn teaching_bubble(s: &App, cx: &Cx) -> El<App> {
                                     d.tour_step += 1;
                                 } else {
                                     d.tour_step = 0;
-                                    d.tour_note = "Tour finished".into();
+                                    say(s, "teaching-bubble", "Tour finished");
                                 }
                             })
                             .on_dismiss(|s: &mut App, _| {
                                 let d = st_mut(s);
                                 d.tour_step = 0;
-                                d.tour_note = "Tour dismissed".into();
+                                say(s, "teaching-bubble", "Tour dismissed");
                             })
                             .build(cx),
                     )
-                    .child(readout(
-                        cx,
-                        "teaching-bubble-note",
-                        &d.tour_note,
-                        "Tour running",
-                    )),
+                    .child(note(s, cx, "teaching-bubble", "Tour running")),
             )
             .description("Steps with Back, Next and Done; the app keeps which step it is on.")
             .code(
@@ -1361,7 +1353,7 @@ pub fn teaching_bubble(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "teaching-bubble-tones",
                 "Tones",
-                specimens(cx)
+                demos(cx)
                     .child(
                         TeachingBubble::new(
                             "teaching-bubble-success",

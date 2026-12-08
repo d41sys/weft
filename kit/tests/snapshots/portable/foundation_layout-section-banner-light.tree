@@ -113,8 +113,8 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,567
-    generic #page-section @280,68,800,551
+   generic @272,60,816,569
+    generic #page-section @280,68,800,553
      generic @280,68,800,95
       heading @280,68,800,34 t="Section"
       text @280,110,800,22 t="One band of a landing page, laid out by its layout."
@@ -127,12 +127,12 @@ generic @0,0,1100,900 hov
          text @437.06,141,96.25,19 t="Once UI docs"
          image @535.83,142.01,16.97,16.97 deco
         generic @437.06,161,113.25,1
-     generic #section-layouts @280,187,800,432
+     generic #section-layouts @280,187,800,434
       generic @301,208,758,42
        heading @301,208,758,22 t="Layouts"
        text @301,232,758,18 t="A heading, words, actions, media and content, arranged by one SectionLayout."
-      generic @301,262,758,236
-       generic @301,262,758,236
+      generic @301,262,758,238
+       generic @301,262,758,238
         radiogroup #section-layout @301,262,758,32 lb="Layout"
          generic #section-layout:glide @305,266,750,24
           generic #section-layout:pre @305,266,598.4,24
@@ -161,16 +161,16 @@ generic @0,0,1100,900 hov
             text @813.02,380,69.34,16 t="Get started"
            button #section-docs @906.35,370,120.65,36 lb="Read the docs" tab
             text @922.35,380,88.65,16 t="Read the docs"
-        text #section-layout-readout @301,482,758,16 t="SectionLayout::Banner"
-      generic @301,510,758,40
-       generic @301,510,758,18
-        text @301,510,7.31,18 t="•"
-        text @316.31,510,742.69,18 t="Split and SplitReverse stack from the M breakpoint down; Grid(n) drops to two columns at M and one at S."
-       generic @301,532,758,18
-        text @301,532,7.31,18 t="•"
-        text @316.31,532,742.69,18 t="A section is a region for tools, named by its heading."
-      generic #section-layouts:code @301,562,758,36
-       button #section-layouts:code:header @301,562,758,36 lb="Code" tab
-        image #section-layouts:code:header:chevron @313,573,14,14 deco
-        text @335,572,712,16 t="Code"
-       generic #section-layouts:code:wrap @301,598,758,0
+        text #section-layout-readout @301,482,758,18 t="SectionLayout::Banner"
+      generic @301,512,758,40
+       generic @301,512,758,18
+        text @301,512,7.31,18 t="•"
+        text @316.31,512,742.69,18 t="Split and SplitReverse stack from the M breakpoint down; Grid(n) drops to two columns at M and one at S."
+       generic @301,534,758,18
+        text @301,534,7.31,18 t="•"
+        text @316.31,534,742.69,18 t="A section is a region for tools, named by its heading."
+      generic #section-layouts:code @301,564,758,36
+       button #section-layouts:code:header @301,564,758,36 lb="Code" tab
+        image #section-layouts:code:header:chevron @313,575,14,14 deco
+        text @335,574,712,16 t="Code"
+       generic #section-layouts:code:wrap @301,600,758,0

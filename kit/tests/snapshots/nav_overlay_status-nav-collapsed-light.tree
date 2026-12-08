@@ -199,10 +199,10 @@ generic @0,0,1100,900
            text @417.73,269,45.75,16 t="Normal"
           radio #nav-density:2 @485.8,265,90.4,24 lb="Spacious" ck=false tab
            text @502.63,269,56.75,16 t="Spacious"
-         button #nav-subtle @592.2,261,63.98,32 lb="Subtle" ck=false tab
-          text @604.2,269,39.98,16 t="Subtle"
-         button #nav-collapsed @668.18,261,85.74,32 lb="Collapsed" ck tab
-          text @680.18,269,61.74,16 t="Collapsed"
+         button #nav-subtle @596.2,261,63.98,32 lb="Subtle" ck=false tab
+          text @608.2,269,39.98,16 t="Subtle"
+         button #nav-collapsed @676.18,261,85.74,32 lb="Collapsed" ck tab
+          text @688.18,269,61.74,16 t="Collapsed"
         generic @301,305,758,310
          generic @301,305,64,310
           navigation #nav-demo @310,314,46,292 lb="Workspace"

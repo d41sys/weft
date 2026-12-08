@@ -137,11 +137,11 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,782 hov
-    generic #page-shader-backdrop @280,68,800,766 hov
+   generic @272,60,816,784 hov
+    generic #page-shader-backdrop @280,68,800,768 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="ShaderBackdrop"
-      text @280,110,800,22 t="Drop-in GPU shader background container that renders any ShaderPreset behind arbitrary foreground typography."
+      text @280,110,800,22 t="A shader preset drawn behind any content: a title, cards or buttons."
       generic @280,140,800,20
        generic @280,140,56.03,20
         text @289,143.5,38.03,13 t="Effects"
@@ -165,12 +165,12 @@ generic @0,0,1100,900 hov
          button #shader-backdrop-play @301,491,70.06,32 lb="Play" tab
           image @313,500,14,14 deco
           text @333,499,26.06,16 t="Play"
-         switch #shader-backdrop-frost @379.06,497,80.12,20 lb="Frost" ck tab
-          generic @379.06,497,36,20
-           generic #shader-backdrop-frost:pre @382.06,507,16,0
-           generic #shader-backdrop-frost:knob @398.06,500,14,14
-           generic #shader-backdrop-frost:post @412.06,507,0,0
-          text @423.06,498,36.12,18 t="Frost"
+         switch #shader-backdrop-frost @387.06,497,80.12,20 lb="Frost" ck tab
+          generic @387.06,497,36,20
+           generic #shader-backdrop-frost:pre @390.06,507,16,0
+           generic #shader-backdrop-frost:knob @406.06,500,14,14
+           generic #shader-backdrop-frost:post @420.06,507,0,0
+          text @431.06,498,36.12,18 t="Frost"
       generic @301,535,758,18
        generic @301,535,758,18
         text @301,535,6.06,18 t="•"
@@ -180,12 +180,12 @@ generic @0,0,1100,900 hov
         image #shader-backdrop-basic:code:header:chevron @313,576,14,14 deco
         text @335,575,712,16 t="Code"
        generic #shader-backdrop-basic:code:wrap @301,601,758,0
-     generic #shader-backdrop-presets @280,646,800,188 hov
+     generic #shader-backdrop-presets @280,646,800,190 hov
       generic @301,667,758,42
        heading @301,667,758,22 t="Presets"
        text @301,691,758,18 t="Eight presets in four families; the one picked shows above."
-      generic @301,721,758,44
-       generic @301,721,758,44
+      generic @301,721,758,46
+       generic @301,721,758,46
         generic @301,721,758,20
          button #shader-backdrop-preset-0 @301,721,61.15,20 lb="Borealis" ck=false tab
           text @310,724.5,43.15,13 t="Borealis"
@@ -203,9 +203,9 @@ generic @0,0,1100,900 hov
           text @734.03,724.5,57.63,13 t="Bayer Drift"
          button #shader-backdrop-preset-7 @804.66,721,89.28,20 lb="Ember Bloom" ck=false tab
           text @813.66,724.5,71.28,13 t="Ember Bloom"
-        text #shader-backdrop-note @301,749,758,16 t="Mercury · Liquid & Glass"
-      generic #shader-backdrop-presets:code @301,777,758,36 hov
-       button #shader-backdrop-presets:code:header @301,777,758,36 lb="Code" hov tab
-        image #shader-backdrop-presets:code:header:chevron @313,788,14,14 deco
-        text @335,787,712,16 t="Code" hov
-       generic #shader-backdrop-presets:code:wrap @301,813,758,0
+        text #shader-backdrop-note @301,749,758,18 t="Mercury · Liquid & Glass"
+      generic #shader-backdrop-presets:code @301,779,758,36 hov
+       button #shader-backdrop-presets:code:header @301,779,758,36 lb="Code" hov tab
+        image #shader-backdrop-presets:code:header:chevron @313,790,14,14 deco
+        text @335,789,712,16 t="Code" hov
+       generic #shader-backdrop-presets:code:wrap @301,815,758,0

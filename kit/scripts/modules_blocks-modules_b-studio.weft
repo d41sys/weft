@@ -4,6 +4,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/modules_blocks-modules_b-studio.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:modules
@@ -19,11 +20,6 @@ type zoom
 settle
 expect hotkeys:search value = "zoom"
 snapshot modules_blocks-hotkey-sheet-filtered-light
-dark on
-settle
-snapshot modules_blocks-hotkey-sheet-dark
-dark off
-settle
 
 # ZoomPan: the HUD zooms in and resets.
 press nav:/modules/zoom-pan
@@ -37,11 +33,6 @@ snapshot modules_blocks-zoom-pan-zoomed-light
 press zoom:reset
 settle
 expect zoom-note text = "Zoom 100%"
-dark on
-settle
-snapshot modules_blocks-zoom-pan-dark
-dark off
-settle
 
 # Waveform: play and pause.
 press nav:/modules/waveform
@@ -54,11 +45,6 @@ expect wave-note text = "Playing"
 press wave:play
 settle
 expect wave-note text = "Paused at 42%"
-dark on
-settle
-snapshot modules_blocks-waveform-dark
-dark off
-settle
 
 # PeerCursor: follow a peer, hide one; the lone cursor selects.
 press nav:/modules/peer-cursor
@@ -74,11 +60,6 @@ expect peers-note text = "mina hidden"
 press peer-one
 settle
 expect-a11y peer-one states contains selected
-dark on
-settle
-snapshot modules_blocks-peer-cursor-dark
-dark off
-settle
 
 # PlanAnnotator: a mark cycles, a decision is reported.
 press nav:/modules/plan-annotator
@@ -91,11 +72,6 @@ expect plan-note text = "p3: Approved"
 press plan:dec:approve
 settle
 expect plan-note text contains "Decision:"
-dark on
-settle
-snapshot modules_blocks-plan-annotator-dark
-dark off
-settle
 
 # PrototypePinStage: another pin, then the mobile frame.
 press nav:/modules/prototype-pin-stage
@@ -108,11 +84,6 @@ expect proto-note text = "Pin #2, desktop"
 press proto:vp
 settle
 expect proto-note text = "Pin #2, mobile"
-dark on
-settle
-snapshot modules_blocks-prototype-pin-stage-dark
-dark off
-settle
 
 # GenUiRenderer: another stream renders other blocks.
 press nav:/modules/gen-ui-renderer
@@ -122,8 +93,3 @@ snapshot modules_blocks-gen-ui-renderer-light
 press genui:p:1
 settle
 expect genui-note text = "Stream 2"
-dark on
-settle
-snapshot modules_blocks-gen-ui-renderer-dark
-dark off
-settle

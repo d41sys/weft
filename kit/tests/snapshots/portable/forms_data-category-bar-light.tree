@@ -183,7 +183,7 @@ generic @0,0,1100,900
     generic #page-category-bar @280,68,800,742
      generic @280,68,800,92
       heading @280,68,800,34 t="CategoryBar"
-      text @280,110,800,22 t="Proportional multi-segment breakdown bar (for storage, capacity, and quota readouts)."
+      text @280,110,800,22 t="One bar split into parts by share, for storage, capacity or a quota."
       generic @280,140,800,20
        generic @280,140,42.23,20
         text @289,143,24.23,14 t="Data"

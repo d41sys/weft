@@ -7,8 +7,8 @@ mod business;
 mod chrome;
 mod studio;
 
-use weft::{Align, Cx, El, col, wrap_row};
-use weft_kit::{Text, TextInk, TypeSize};
+use weft::{Cx, El};
+use weft_kit::{Text, TextInk};
 
 use crate::App;
 
@@ -81,31 +81,6 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
 /// The slice's state, for handlers: `st(s).business.…`.
 fn st(s: &mut App) -> &mut ModulesBState {
     &mut s.modules_blocks.modules_b
-}
-
-/// A line under a demo that says what the component last told the app, keyed for the scripts.
-fn readout(cx: &Cx, key: &str, words: impl Into<String>) -> El<App> {
-    Text::new(words)
-        .size(TypeSize::Sm)
-        .ink(TextInk::Muted)
-        .build(cx)
-        .key(key)
-}
-
-/// Demos one under another.
-fn stack(cx: &Cx, items: impl IntoIterator<Item = El<App>>) -> El<App> {
-    col().w_full().gap(cx.theme().spacing.s3).children(items)
-}
-
-/// Demos side by side, wrapping when the row is full.
-fn line(cx: &Cx, items: impl IntoIterator<Item = El<App>>) -> El<App> {
-    let t = cx.theme();
-    wrap_row()
-        .w_full()
-        .align(Align::Start)
-        .gap(t.spacing.s4)
-        .line_gap(t.spacing.s3)
-        .children(items)
 }
 
 /// A short paragraph inside a demo (a wizard step's body, a block's slot).

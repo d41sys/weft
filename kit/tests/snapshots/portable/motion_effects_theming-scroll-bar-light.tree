@@ -113,7 +113,7 @@ generic @0,0,1100,900
     generic #page-scroll-bar @280,68,800,766
      generic @280,68,800,92
       heading @280,68,800,34 t="ScrollBar"
-      text @280,110,800,22 t="A clean thin overlay scrollbar indicator (vertical by default, or horizontal)."
+      text @280,110,800,22 t="A thin scroll bar over the content, vertical by default or horizontal."
       generic @280,140,800,20
        generic @280,140,63.89,20
         text @289,143,45.89,14 t="Scrolling"

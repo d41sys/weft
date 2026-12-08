@@ -6,20 +6,19 @@ mod devtools;
 mod measures;
 mod telemetry;
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 
 use weft::{Cx, El};
 use weft_kit::{
     Comment, ContextAttachment, DiffModel, HealthCheck, HealthState, LogLevel, SectionKind, Side,
-    SliderModel, Text, TextInk, TypeSize, ViewportPreset,
+    SliderModel, ViewportPreset,
 };
 
 use crate::App;
+use crate::doc::{captioned, demos};
 
 /// The demo models of the Data pages: `App::forms_data.data`.
 pub struct DataState {
-    /// What each page's last interaction said, by page id; read by [`note`].
-    pub notes: BTreeMap<&'static str, String>,
     pub bar_hover: Option<usize>,
     pub bar_state: usize,
     pub line_hidden: BTreeSet<usize>,
@@ -81,7 +80,6 @@ impl Default for DataState {
             body: "Should a cache with a limit of 0 hold nothing?".into(),
         });
         DataState {
-            notes: BTreeMap::new(),
             bar_hover: None,
             bar_state: 0,
             line_hidden: BTreeSet::new(),
@@ -207,18 +205,11 @@ fn st(s: &mut App) -> &mut DataState {
     &mut s.forms_data.data
 }
 
-/// Records what the last interaction on page `id` did; [`note`] shows it.
-fn say(s: &mut App, id: &'static str, words: impl Into<String>) {
-    st(s).notes.insert(id, words.into());
-}
-
-/// The line under a demo that says what its last interaction did, keyed `<id>-note`, or
-/// `idle` before there was one.
-fn note(s: &App, cx: &Cx, id: &'static str, idle: &str) -> El<App> {
-    let words = s.forms_data.data.notes.get(id).map_or(idle, String::as_str);
-    Text::new(words)
-        .size(TypeSize::Sm)
-        .ink(TextInk::Muted)
-        .build(cx)
-        .key(format!("{id}-note"))
+/// Variants side by side, each over its caption.
+fn variants(cx: &Cx, items: Vec<(&str, El<App>)>) -> El<App> {
+    demos(cx).children(
+        items
+            .into_iter()
+            .map(|(words, demo)| captioned(cx, words, demo)),
+    )
 }

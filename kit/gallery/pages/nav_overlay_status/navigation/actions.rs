@@ -9,9 +9,9 @@ use weft_kit::{
     Tone, TypeSize,
 };
 
-use super::{caption, demos, model, note, say, st};
+use super::{model, st};
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, caption, demos, note, say};
 
 const VARIANTS: [(&str, ButtonVariant); 4] = [
     ("Primary", ButtonVariant::Primary),

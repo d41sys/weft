@@ -8,9 +8,9 @@ use weft_kit::{
 };
 use weft_md::Markdown;
 
-use super::{readout, st};
+use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, readout};
 
 const RUST: &str = "use weft_kit::Button;\n\nfn save(cx: &Cx) -> El<App> {\n    Button::new(\"save\", \"Save\")\n        .on_press(|s: &mut App, _| s.saved = true)\n        .build(cx)\n}\n";
 
@@ -89,13 +89,9 @@ pub fn code_block(s: &App, cx: &Cx) -> El<App> {
                             })
                             .build(cx),
                     )
-                    .child(readout(
-                        "code-block-selected",
-                        m.code_lines
-                            .label()
-                            .unwrap_or_else(|| "No line selected".into()),
-                        cx,
-                    )),
+                    .child(readout(cx, "code-block-selected", m.code_lines
+                        .label()
+                        .unwrap_or_else(|| "No line selected".into()))),
             )
             .description("Pressing a line number selects that line.")
             .code(
@@ -234,7 +230,7 @@ pub fn mdx(s: &App, cx: &Cx) -> El<App> {
                     .w_full()
                     .gap(t.spacing.s3)
                     .child(m.mdx.view(cx))
-                    .child(readout("mdx-last", &m.mdx_last, cx)),
+                    .child(readout(cx, "mdx-last", &m.mdx_last)),
             )
             .description(
                 "Mdx::kit() draws Tag, Button, Card, Banner, CodeBlock, HeadingLink and Media; the app registers its own.",
@@ -323,7 +319,7 @@ pub fn meta(s: &App, cx: &Cx) -> El<App> {
                                     })
                                     .build(cx),
                             )
-                            .child(readout("meta-applied", shown, cx)),
+                            .child(readout(cx, "meta-applied", shown)),
                     ),
             )
             .description(
@@ -473,9 +469,9 @@ pub fn code_editor(s: &App, cx: &Cx) -> El<App> {
                             .build(cx),
                     )
                     .child(readout(
+                        cx,
                         "code-editor-count",
                         format!("{lines} lines, {} characters", m.editor.chars().count()),
-                        cx,
                     )),
             )
             .description("Tab inserts the indent; the gutter follows the lines.")
@@ -576,9 +572,9 @@ pub fn terminal(s: &App, cx: &Cx) -> El<App> {
                                     .build(cx),
                             )
                             .child(readout(
+                                cx,
                                 "terminal-count",
                                 format!("{} lines", m.terminal.lines().len()),
-                                cx,
                             )),
                     ),
             )

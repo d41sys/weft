@@ -243,7 +243,7 @@ generic @0,0,1100,900
     generic #page-agent-fleet @280,68,800,493
      generic @280,68,800,92
       heading @280,68,800,34 t="AgentFleet"
-      text @280,110,800,22 t="Live multi-agent fleet dashboard displaying parallel agent workers, semantic state pills, progress tracks."
+      text @280,110,800,22 t="The agents running at once, with the state, progress and tokens of each."
       generic @280,140,800,20
        generic @280,140,63.6,20
         text @289,143.5,45.6,13 t="Modules"

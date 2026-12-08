@@ -243,7 +243,7 @@ generic @0,0,1100,900
     generic #page-notification-center @280,68,800,799
      generic @280,68,800,92
       heading @280,68,800,34 t="NotificationCenter"
-      text @280,110,800,22 t="Filterable inbox panel with All / Unread tabs, unread indicators, Mark all read, and single-click read toggle."
+      text @280,110,800,22 t="Notifications in All and Unread tabs, with a way to mark them read."
       generic @280,140,800,20
        generic @280,140,63.6,20
         text @289,143.5,45.6,13 t="Modules"

@@ -6,9 +6,9 @@ use weft_kit::{
     UserSize,
 };
 
-use super::{TONES, readout, specimens, st, st_mut};
+use super::{TONES, st, st_mut};
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, demos, note, say};
 
 const TEAM: [(&str, &str); 8] = [
     ("Ada Lovelace", "AL"),
@@ -31,7 +31,7 @@ pub fn avatar(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "avatar-sizes",
                 "Sizes",
-                specimens(cx).children([24.0, 32.0, 40.0, 56.0, 72.0].into_iter().map(|px| {
+                demos(cx).children([24.0, 32.0, 40.0, 56.0, 72.0].into_iter().map(|px| {
                     Avatar::new("Ada Lovelace", "AL")
                         .key(format!("avatar-size-{px}"))
                         .size(px)
@@ -46,7 +46,7 @@ pub fn avatar(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "avatar-names",
                 "Tints from names",
-                specimens(cx).children(
+                demos(cx).children(
                     TEAM.iter()
                         .map(|(name, ini)| Avatar::new(*name, *ini).size(40.0).build(cx)),
                 ),
@@ -57,7 +57,7 @@ pub fn avatar(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "avatar-tones",
                 "Tones",
-                specimens(cx).children(TONES.into_iter().map(|(tone, name)| {
+                demos(cx).children(TONES.into_iter().map(|(tone, name)| {
                     Avatar::new(name, &name[..1]).size(40.0).tone(tone).build(cx)
                 })),
             )
@@ -68,7 +68,7 @@ pub fn avatar(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "avatar-status",
                 "Status",
-                specimens(cx)
+                demos(cx)
                     .child(
                         Avatar::new("Ada Lovelace", "AL")
                             .size(48.0)
@@ -176,7 +176,7 @@ pub fn user(s: &App, cx: &Cx) -> El<App> {
         move |s: &mut App, _: &mut weft::Act| {
             let d = st_mut(s);
             d.user_menu = false;
-            d.user_note = words.into();
+            say(s, "user", words);
         }
     };
     let account = User::new("Ada Lovelace")
@@ -209,7 +209,7 @@ pub fn user(s: &App, cx: &Cx) -> El<App> {
                     .align(Align::Start)
                     .gap(t.spacing.s3)
                     .child(account)
-                    .child(readout(cx, "user-note", &d.user_note, "Nothing picked yet")),
+                    .child(note(s, cx, "user", "Nothing picked yet")),
             )
             .description("With a menu the whole row is a button that opens it.")
             .code(

@@ -111,10 +111,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,362
+  generic #content-scroll @272,60,816,828 sc=0,0,0,364
    generic #content-top @272,60,816,0
-   generic @272,60,816,1190
-    generic #page-grid @280,68,800,1174
+   generic @272,60,816,1192
+    generic #page-grid @280,68,800,1176
      generic @280,68,800,94
       heading @280,68,800,34 t="Grid"
       text @280,110,800,22 t="Children laid out in two directions (Once UI's Grid)."
@@ -157,12 +157,12 @@ generic @0,0,1100,900
         image #grid-columns:code:header:chevron @313,390,14,14 deco
         text @335,389,712,16 t="Code"
        generic #grid-columns:code:wrap @301,415,758,0
-     generic #grid-fit @280,460,800,368
+     generic #grid-fit-example @280,460,800,370
       generic @301,481,758,42
        heading @301,481,758,22 t="As many as fit"
        text @301,505,758,18 t="min_column_width fits as many columns as the width holds, each at least that wide."
-      generic @301,535,758,172
-       generic @301,535,758,172
+      generic @301,535,758,174
+       generic @301,535,758,174
         radiogroup #grid-width @301,535,758,32 lb="Width of the grid"
          generic #grid-width:glide @305,539,750,24
           generic #grid-width:pre @305,539,0,24
@@ -188,48 +188,48 @@ generic @0,0,1100,900
            text @314,648,125,18 t="Item 5"
           generic @464,635,151,44
            text @477,648,125,18 t="Item 6"
-        text #grid-fit-readout @301,691,758,16 t="4 columns of at least 140 px fit in 640 px"
-      generic @301,719,758,40
-       generic @301,719,758,18
-        text @301,719,6.06,18 t="•"
-        text @315.06,719,743.94,18 t="columns_at(band, n) names a count per breakpoint, and wins over min_column_width at its band."
-       generic @301,741,758,18
-        text @301,741,6.06,18 t="•"
-        text @315.06,741,743.94,18 t="The width is the window's unless width_hint gives the pane's."
-      generic #grid-fit:code @301,771,758,36
-       button #grid-fit:code:header @301,771,758,36 lb="Code" tab
-        image #grid-fit:code:header:chevron @313,782,14,14 deco
-        text @335,781,712,16 t="Code"
-       generic #grid-fit:code:wrap @301,807,758,0
-     generic #grid-masonry-example @280,852,800,390
-      generic @301,873,758,42
-       heading @301,873,758,22 t="Masonry"
-       text @301,897,758,18 t="Children of uneven height go one at a time into the shortest column so far."
-      generic @301,927,758,216
-       generic #grid-masonry @301,927,758,216
-        generic @301,927,247.33,208
-         generic @301,927,247.33,72
-          text @314,940,221.33,18 t="1 · 72 px"
-         generic @301,1007,247.33,56
-          text @314,1020,221.33,18 t="4 · 56 px"
-         generic @301,1071,247.33,64
-          text @314,1084,221.33,18 t="7 · 64 px"
-        generic @556.33,927,247.33,216
-         generic @556.33,927,247.33,128
-          text @569.33,940,221.33,18 t="2 · 128 px"
-         generic @556.33,1063,247.33,80
-          text @569.33,1076,221.33,18 t="6 · 80 px"
-        generic @811.67,927,247.33,216
-         generic @811.67,927,247.33,96
-          text @824.67,940,221.33,18 t="3 · 96 px"
-         generic @811.67,1031,247.33,112
-          text @824.67,1044,221.33,18 t="5 · 112 px"
-      generic @301,1155,758,18
-       generic @301,1155,758,18
-        text @301,1155,6.06,18 t="•"
-        text @315.06,1155,743.94,18 t="The grid cannot measure a child before layout, so sized_child tells it the height to pack by."
-      generic #grid-masonry-example:code @301,1185,758,36
-       button #grid-masonry-example:code:header @301,1185,758,36 lb="Code" tab
-        image #grid-masonry-example:code:header:chevron @313,1196,14,14 deco
-        text @335,1195,712,16 t="Code"
-       generic #grid-masonry-example:code:wrap @301,1221,758,0
+        text #grid-fit-readout @301,691,758,18 t="4 columns of at least 140 px fit in 640 px"
+      generic @301,721,758,40
+       generic @301,721,758,18
+        text @301,721,6.06,18 t="•"
+        text @315.06,721,743.94,18 t="columns_at(band, n) names a count per breakpoint, and wins over min_column_width at its band."
+       generic @301,743,758,18
+        text @301,743,6.06,18 t="•"
+        text @315.06,743,743.94,18 t="The width is the window's unless width_hint gives the pane's."
+      generic #grid-fit-example:code @301,773,758,36
+       button #grid-fit-example:code:header @301,773,758,36 lb="Code" tab
+        image #grid-fit-example:code:header:chevron @313,784,14,14 deco
+        text @335,783,712,16 t="Code"
+       generic #grid-fit-example:code:wrap @301,809,758,0
+     generic #grid-masonry-example @280,854,800,390
+      generic @301,875,758,42
+       heading @301,875,758,22 t="Masonry"
+       text @301,899,758,18 t="Children of uneven height go one at a time into the shortest column so far."
+      generic @301,929,758,216
+       generic #grid-masonry @301,929,758,216
+        generic @301,929,247.33,208
+         generic @301,929,247.33,72
+          text @314,942,221.33,18 t="1 · 72 px"
+         generic @301,1009,247.33,56
+          text @314,1022,221.33,18 t="4 · 56 px"
+         generic @301,1073,247.33,64
+          text @314,1086,221.33,18 t="7 · 64 px"
+        generic @556.33,929,247.33,216
+         generic @556.33,929,247.33,128
+          text @569.33,942,221.33,18 t="2 · 128 px"
+         generic @556.33,1065,247.33,80
+          text @569.33,1078,221.33,18 t="6 · 80 px"
+        generic @811.67,929,247.33,216
+         generic @811.67,929,247.33,96
+          text @824.67,942,221.33,18 t="3 · 96 px"
+         generic @811.67,1033,247.33,112
+          text @824.67,1046,221.33,18 t="5 · 112 px"
+      generic @301,1157,758,18
+       generic @301,1157,758,18
+        text @301,1157,6.06,18 t="•"
+        text @315.06,1157,743.94,18 t="The grid cannot measure a child before layout, so sized_child tells it the height to pack by."
+      generic #grid-masonry-example:code @301,1187,758,36
+       button #grid-masonry-example:code:header @301,1187,758,36 lb="Code" tab
+        image #grid-masonry-example:code:header:chevron @313,1198,14,14 deco
+        text @335,1197,712,16 t="Code"
+       generic #grid-masonry-example:code:wrap @301,1223,758,0

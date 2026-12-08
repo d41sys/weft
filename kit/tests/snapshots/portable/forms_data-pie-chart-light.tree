@@ -284,7 +284,7 @@ generic @0,0,1100,900 hov
             image #pie-chart-pie:s:1 @314,631,150,150 deco trim_end=1 trim_start=0
             image #pie-chart-pie:s:2 @314,631,150,150 deco trim_end=1 trim_start=0
             image #pie-chart-pie:s:3 @314,631,150,150 deco trim_end=1 trim_start=0
-         text @301,802,59.46,16 t="ring(0, 100)"
+         text @359.27,802,59.46,16 t="ring(0, 100)"
         generic @493,618,176,200
          group #pie-chart-ring @493,618,176,176 lb="Frame time breakdown"
           generic @506,631,150,150
@@ -294,7 +294,7 @@ generic @0,0,1100,900 hov
             image #pie-chart-ring:s:1 @506,631,150,150 deco trim_end=0.64 trim_start=0.38
             image #pie-chart-ring:s:2 @506,631,150,150 deco trim_end=0.86 trim_start=0.65
             image #pie-chart-ring:s:3 @506,631,150,150 deco trim_end=0.99 trim_start=0.87
-         text @493,802,109.3,16 t="ring(55, 100) · gap(2)"
+         text @526.35,802,109.3,16 t="ring(55, 100) · gap(2)"
         generic @685,618,176,200
          group #pie-chart-thin @685,618,176,176 lb="Frame time breakdown"
           generic @698,631,150,150
@@ -304,7 +304,7 @@ generic @0,0,1100,900 hov
             image #pie-chart-thin:s:1 @698,631,150,150 deco trim_end=0.64 trim_start=0.38
             image #pie-chart-thin:s:2 @698,631,150,150 deco trim_end=0.86 trim_start=0.65
             image #pie-chart-thin:s:3 @698,631,150,150 deco trim_end=0.99 trim_start=0.87
-         text @685,802,109.98,16 t="ring(85, 100) · gap(4)"
+         text @718.01,802,109.98,16 t="ring(85, 100) · gap(4)"
       generic @301,830,758,18
        generic @301,830,758,18
         text @301,830,7.31,18 t="•"
@@ -336,7 +336,7 @@ generic @0,0,1100,900 hov
              text @335.93,1108.5,24.76,14 t="22%"
             generic #pie-chart-percent:label:3 @361.84,1059.79,40,16
              text @370.49,1060.79,22.7,14 t="13%"
-         text @301,1230,96.59,16 t="PieLabels::Percent"
+         text @355.71,1230,96.59,16 t="PieLabels::Percent"
         generic @523,1016,206,230
          group #pie-chart-value @523,1016,206,206 lb="Frame time breakdown"
           generic @536,1029,180,180
@@ -353,7 +353,7 @@ generic @0,0,1100,900 hov
              text @563.46,1108.5,13.71,14 t="22"
             generic #pie-chart-value:label:3 @583.84,1059.79,40,16
              text @598.01,1060.79,11.65,14 t="13"
-         text @523,1230,84.56,16 t="PieLabels::Value"
+         text @583.72,1230,84.56,16 t="PieLabels::Value"
       generic #pie-chart-labels:code @301,1258,758,36
        button #pie-chart-labels:code:header @301,1258,758,36 lb="Code" tab
         image #pie-chart-labels:code:header:chevron @313,1269,14,14 deco

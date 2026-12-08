@@ -183,7 +183,7 @@ generic @0,0,1100,900 hov
     generic #page-gantt-chart @280,68,800,470 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="GanttChart"
-      text @280,110,800,22 t="Interactive horizontal project timeline / Gantt chart."
+      text @280,110,800,22 t="Tasks as bars on a timeline, for planning a project."
       generic @280,140,800,20
        generic @280,140,42.23,20
         text @289,143,24.23,14 t="Data"

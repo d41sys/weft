@@ -168,21 +168,21 @@ generic @0,0,1100,900
        heading @301,519,758,22 t="Shapes"
       generic @301,553,758,73
        generic @301,553,758,73
-        generic @301,553.5,51.27,72
-         generic @302.64,553.5,48,48
-         text @301,609.5,51.27,16 t="circle(48)"
-        generic @368.27,553.5,160,72
-         generic @368.27,553.5,160,48
-         text @379.03,609.5,138.48,16 t="rect(48).w(160).radius(12)"
-        generic @544.27,553,200,73
-         generic @544.27,553,200,49
-          generic @544.27,553,200,49
-           generic @544.27,553,200,11
-           generic @544.27,572,200,11
-           generic @544.27,591,200,11
-            generic @544.27,591,136,11
-            generic @680.27,591,64,11
-         text @626.52,610,35.5,16 t="text(3)"
+        generic @301,553.5,68,72
+         generic @311,553.5,48,48
+         text @301,609.5,68,16 t="circle(48)"
+        generic @385,553.5,176.79,72
+         generic @393.4,553.5,160,48
+         text @385,609.5,176.79,16 t="rect(48).w(160).radius(12)"
+        generic @577.79,553,200,73
+         generic @577.79,553,200,49
+          generic @577.79,553,200,49
+           generic @577.79,553,200,11
+           generic @577.79,572,200,11
+           generic @577.79,591,200,11
+            generic @577.79,591,136,11
+            generic @713.79,591,64,11
+         text @653.99,610,47.6,16 t="text(3)"
       generic #skeleton-shapes:code @301,638,758,36
        button #skeleton-shapes:code:header @301,638,758,36 lb="Code" tab
         image #skeleton-shapes:code:header:chevron @313,649,14,14 deco

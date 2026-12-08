@@ -243,7 +243,7 @@ generic @0,0,1100,900
     generic #page-pricing-table @280,68,800,542
      generic @280,68,800,92
       heading @280,68,800,34 t="PricingTable"
-      text @280,110,800,22 t="SaaS pricing comparison table with Monthly / Annual toggle, savings badge, highlighted popular tier."
+      text @280,110,800,22 t="Plans side by side with monthly or yearly prices, the saving and the popular plan marked."
       generic @280,140,800,20
        generic @280,140,63.26,20
         text @289,143,45.26,14 t="Modules"

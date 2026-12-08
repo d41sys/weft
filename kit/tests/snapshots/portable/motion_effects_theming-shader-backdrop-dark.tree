@@ -137,75 +137,75 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,804 hov
-    generic #page-shader-backdrop @280,68,800,788 hov
-     generic @280,68,800,114
+   generic @272,60,816,784 hov
+    generic #page-shader-backdrop @280,68,800,768 hov
+     generic @280,68,800,92
       heading @280,68,800,34 t="ShaderBackdrop"
-      text @280,110,800,44 t="Drop-in GPU shader background container that renders any ShaderPreset behind arbitrary foreground typography."
-      generic @280,162,800,20
-       generic @280,162,54.63,20
-        text @289,165,36.63,14 t="Effects"
-       text @342.63,164,133.21,16 t="weft_kit::ShaderBackdrop"
-     generic #shader-backdrop-basic @280,206,800,438
-      generic @301,227,758,42
-       heading @301,227,758,22 t="Behind any content"
-       text @301,251,758,18 t="A GPU shader behind type, glass cards or calls to action."
-      generic @301,281,758,264
-       generic @301,281,758,264
-        region #shader-backdrop-demo @301,281,758,220 lb="Mercury shader backdrop"
-         generic @302,282,756,218
-          generic @302,282,756,218
-          generic @302,282,756,218
-          generic @302,282,756,218
-         generic @302,282,756,218
-          generic @504.53,363,350.94,56
-           heading @504.53,363,350.94,34 t="Mercury"
-           text @504.53,401,350.94,18 t="Liquid chrome conic sweep with twin specular highlights."
-        generic @301,513,758,32
-         button #shader-backdrop-play @301,513,70.27,32 lb="Play" tab
-          image @313,522,14,14 deco
-          text @333,521,26.27,16 t="Play"
-         switch #shader-backdrop-frost @379.27,519,80.21,20 lb="Frost" ck tab
-          generic @379.27,519,36,20
-           generic #shader-backdrop-frost:pre @382.27,529,16,0
-           generic #shader-backdrop-frost:knob @398.27,522,14,14
-           generic #shader-backdrop-frost:post @412.27,529,0,0
-          text @423.27,519.5,36.21,19 t="Frost"
-      generic @301,557,758,18
-       generic @301,557,758,18
-        text @301,557,7.31,18 t="•"
-        text @316.31,557,742.69,18 t="Paused, it holds the phase it was given; under reduced motion it pauses itself."
-      generic #shader-backdrop-basic:code @301,587,758,36
-       button #shader-backdrop-basic:code:header @301,587,758,36 lb="Code" tab
-        image #shader-backdrop-basic:code:header:chevron @313,598,14,14 deco
-        text @335,597,712,16 t="Code"
-       generic #shader-backdrop-basic:code:wrap @301,623,758,0
-     generic #shader-backdrop-presets @280,668,800,188 hov
-      generic @301,689,758,42
-       heading @301,689,758,22 t="Presets"
-       text @301,713,758,18 t="Eight presets in four families; the one picked shows above."
-      generic @301,743,758,44
-       generic @301,743,758,44
-        generic @301,743,758,20
-         button #shader-backdrop-preset-0 @301,743,60.2,20 lb="Borealis" ck=false tab
-          text @310,746,42.2,14 t="Borealis"
-         button #shader-backdrop-preset-1 @365.2,743,68.77,20 lb="Silk Mesh" ck=false tab
-          text @374.2,746,50.77,14 t="Silk Mesh"
-         button #shader-backdrop-preset-2 @437.97,743,62.26,20 lb="Mercury" ck tab
-          text @446.97,746,44.26,14 t="Mercury"
-         button #shader-backdrop-preset-3 @504.23,743,86.49,20 lb="Sunset Glass" ck=false tab
-          text @513.23,746,68.49,14 t="Sunset Glass"
-         button #shader-backdrop-preset-4 @594.72,743,60.48,20 lb="Contour" ck=false tab
-          text @603.72,746,42.48,14 t="Contour"
-         button #shader-backdrop-preset-5 @659.2,743,56.62,20 lb="Iris Orb" ck=false tab
-          text @668.2,746,38.62,14 t="Iris Orb"
-         button #shader-backdrop-preset-6 @719.83,743,73.63,20 lb="Bayer Drift" ck=false tab
-          text @728.83,746,55.63,14 t="Bayer Drift"
-         button #shader-backdrop-preset-7 @797.46,743,87.9,20 lb="Ember Bloom" ck=false tab
-          text @806.46,746,69.9,14 t="Ember Bloom"
-        text #shader-backdrop-note @301,771,758,16 t="Mercury · Liquid & Glass"
-      generic #shader-backdrop-presets:code @301,799,758,36
-       button #shader-backdrop-presets:code:header @301,799,758,36 lb="Code" tab
-        image #shader-backdrop-presets:code:header:chevron @313,810,14,14 deco
-        text @335,809,712,16 t="Code"
-       generic #shader-backdrop-presets:code:wrap @301,835,758,0
+      text @280,110,800,22 t="A shader preset drawn behind any content: a title, cards or buttons."
+      generic @280,140,800,20
+       generic @280,140,54.63,20
+        text @289,143,36.63,14 t="Effects"
+       text @342.63,142,133.21,16 t="weft_kit::ShaderBackdrop"
+     generic #shader-backdrop-basic @280,184,800,438
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Behind any content"
+       text @301,229,758,18 t="A GPU shader behind type, glass cards or calls to action."
+      generic @301,259,758,264
+       generic @301,259,758,264
+        region #shader-backdrop-demo @301,259,758,220 lb="Mercury shader backdrop"
+         generic @302,260,756,218
+          generic @302,260,756,218
+          generic @302,260,756,218
+          generic @302,260,756,218
+         generic @302,260,756,218
+          generic @504.53,341,350.94,56
+           heading @504.53,341,350.94,34 t="Mercury"
+           text @504.53,379,350.94,18 t="Liquid chrome conic sweep with twin specular highlights."
+        generic @301,491,758,32
+         button #shader-backdrop-play @301,491,70.27,32 lb="Play" tab
+          image @313,500,14,14 deco
+          text @333,499,26.27,16 t="Play"
+         switch #shader-backdrop-frost @387.27,497,80.21,20 lb="Frost" ck tab
+          generic @387.27,497,36,20
+           generic #shader-backdrop-frost:pre @390.27,507,16,0
+           generic #shader-backdrop-frost:knob @406.27,500,14,14
+           generic #shader-backdrop-frost:post @420.27,507,0,0
+          text @431.27,497.5,36.21,19 t="Frost"
+      generic @301,535,758,18
+       generic @301,535,758,18
+        text @301,535,7.31,18 t="•"
+        text @316.31,535,742.69,18 t="Paused, it holds the phase it was given; under reduced motion it pauses itself."
+      generic #shader-backdrop-basic:code @301,565,758,36
+       button #shader-backdrop-basic:code:header @301,565,758,36 lb="Code" tab
+        image #shader-backdrop-basic:code:header:chevron @313,576,14,14 deco
+        text @335,575,712,16 t="Code"
+       generic #shader-backdrop-basic:code:wrap @301,601,758,0
+     generic #shader-backdrop-presets @280,646,800,190 hov
+      generic @301,667,758,42
+       heading @301,667,758,22 t="Presets"
+       text @301,691,758,18 t="Eight presets in four families; the one picked shows above."
+      generic @301,721,758,46
+       generic @301,721,758,46
+        generic @301,721,758,20
+         button #shader-backdrop-preset-0 @301,721,60.2,20 lb="Borealis" ck=false tab
+          text @310,724,42.2,14 t="Borealis"
+         button #shader-backdrop-preset-1 @365.2,721,68.77,20 lb="Silk Mesh" ck=false tab
+          text @374.2,724,50.77,14 t="Silk Mesh"
+         button #shader-backdrop-preset-2 @437.97,721,62.26,20 lb="Mercury" ck tab
+          text @446.97,724,44.26,14 t="Mercury"
+         button #shader-backdrop-preset-3 @504.23,721,86.49,20 lb="Sunset Glass" ck=false tab
+          text @513.23,724,68.49,14 t="Sunset Glass"
+         button #shader-backdrop-preset-4 @594.72,721,60.48,20 lb="Contour" ck=false tab
+          text @603.72,724,42.48,14 t="Contour"
+         button #shader-backdrop-preset-5 @659.2,721,56.62,20 lb="Iris Orb" ck=false tab
+          text @668.2,724,38.62,14 t="Iris Orb"
+         button #shader-backdrop-preset-6 @719.83,721,73.63,20 lb="Bayer Drift" ck=false tab
+          text @728.83,724,55.63,14 t="Bayer Drift"
+         button #shader-backdrop-preset-7 @797.46,721,87.9,20 lb="Ember Bloom" ck=false tab
+          text @806.46,724,69.9,14 t="Ember Bloom"
+        text #shader-backdrop-note @301,749,758,18 t="Mercury · Liquid & Glass"
+      generic #shader-backdrop-presets:code @301,779,758,36 hov
+       button #shader-backdrop-presets:code:header @301,779,758,36 lb="Code" hov tab
+        image #shader-backdrop-presets:code:header:chevron @313,790,14,14 deco
+        text @335,789,712,16 t="Code" hov
+       generic #shader-backdrop-presets:code:wrap @301,815,758,0

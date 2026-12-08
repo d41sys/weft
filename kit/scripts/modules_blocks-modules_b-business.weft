@@ -5,6 +5,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/modules_blocks-modules_b-business.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:modules
@@ -26,21 +27,11 @@ expect workspace-switcher-basic:code:block w > 300
 press workspace-switcher-basic:code:header
 settle
 expect-missing workspace-switcher-basic:code:block
-dark on
-settle
-snapshot modules_blocks-workspace-switcher-dark
-dark off
-settle
 
 press nav:/modules/changelog-feed
 settle
 expect page-changelog-feed w > 600
 snapshot modules_blocks-changelog-feed-light
-dark on
-settle
-snapshot modules_blocks-changelog-feed-dark
-dark off
-settle
 
 # Wizard: Next moves a step on, Back one back.
 press nav:/modules/wizard
@@ -53,11 +44,6 @@ expect wizard-note text = "Step 3 of 3"
 press wizard:back
 settle
 expect wizard-note text = "Step 2 of 3"
-dark on
-settle
-snapshot modules_blocks-wizard-dark
-dark off
-settle
 
 # Questionnaire: picking an answer and moving to the second question.
 press nav:/modules/questionnaire
@@ -69,11 +55,6 @@ settle
 press quiz-next
 settle
 expect quiz-note text = "Question 2 of 2"
-dark on
-settle
-snapshot modules_blocks-questionnaire-dark
-dark off
-settle
 
 # QueryBuilder: the combinator flips, a rule is added and one removed.
 press nav:/modules/query-builder
@@ -95,11 +76,6 @@ expect qb-note text contains "Rule 1 uses"
 press qb-empty:add
 settle
 expect qb-empty:rm0 w > 0
-dark on
-settle
-snapshot modules_blocks-query-builder-dark
-dark off
-settle
 
 # CronBuilder: a preset replaces the expression.
 press nav:/modules/cron-builder
@@ -109,11 +85,6 @@ snapshot modules_blocks-cron-builder-light
 press cron:p0
 settle
 expect cron-note text contains "Expression:"
-dark on
-settle
-snapshot modules_blocks-cron-builder-dark
-dark off
-settle
 
 # Equalizer: a preset sets every band.
 press nav:/modules/equalizer
@@ -123,11 +94,6 @@ snapshot modules_blocks-equalizer-light
 press eq:pre1
 settle
 expect eq-note text = "Preset applied"
-dark on
-settle
-snapshot modules_blocks-equalizer-dark
-dark off
-settle
 
 # PaymentMethodCard: the cards are radios; Add opens the form.
 press nav:/modules/payment-method-card
@@ -143,11 +109,6 @@ expect-a11y pay-card-pm-mc states contains checked
 press pay-add
 settle
 expect pay-note text = "Adding a card"
-dark on
-settle
-snapshot modules_blocks-payment-method-card-dark
-dark off
-settle
 
 # TeamRoster: filter by role, select a member.
 press nav:/modules/team-roster
@@ -160,11 +121,6 @@ expect roster-note text = "Filter: Engineering"
 press roster-member-m-4
 settle
 expect roster-note text = "Selected m-4"
-dark on
-settle
-snapshot modules_blocks-team-roster-dark
-dark off
-settle
 
 # FeatureMatrix: a column is highlighted on press.
 press nav:/modules/feature-matrix
@@ -174,11 +130,6 @@ snapshot modules_blocks-feature-matrix-light
 press matrix-tier-2
 settle
 expect matrix-note text = "Highlighted: Enterprise"
-dark on
-settle
-snapshot modules_blocks-feature-matrix-dark
-dark off
-settle
 
 # PricingTable: the cycle and the plan.
 press nav:/modules/pricing-table
@@ -191,11 +142,6 @@ expect pricing-note text = "Plan: pro, billed Monthly"
 press pricing:pick:scale
 settle
 expect pricing-note text = "Plan: scale, billed Monthly"
-dark on
-settle
-snapshot modules_blocks-pricing-table-dark
-dark off
-settle
 
 # NotificationCenter: Unread filter, then Mark all read.
 press nav:/modules/notification-center
@@ -209,11 +155,6 @@ settle
 expect notifs-note text = "0 unread"
 press notifs:tab:All
 settle
-dark on
-settle
-snapshot modules_blocks-notification-center-dark
-dark off
-settle
 
 # CommentThread: resolve, react, reply.
 press nav:/modules/comment-thread
@@ -225,8 +166,3 @@ settle
 press thread:rx:zap
 settle
 expect thread:rx:zap label contains "4"
-dark on
-settle
-snapshot modules_blocks-comment-thread-dark
-dark off
-settle

@@ -18,7 +18,7 @@ use weft_kit::{
     ComposerModel, DateValue, DocumentMeta, GeoPoint, KanbanColumn, LineSelection, MapView,
     MascotState, MediaItem, MediaKind, MediaUploadModel, MediaViewMode, MegaMenuModel, Mesh,
     OrbitCamera, ReactionItem, RichTextEditor, RichTextModel, SliderModel, TerminalLine,
-    TerminalModel, Text, TextInk, Tone, TypeSize, VoiceState, WorkspaceModel, WorkspaceTab,
+    TerminalModel, Tone, VoiceState, WorkspaceModel, WorkspaceTab,
 };
 use weft_md::Markdown;
 
@@ -107,15 +107,6 @@ pub struct ModulesAState {
 /// This slice's state, from a handler's `&mut App`.
 fn st(s: &mut App) -> &mut ModulesAState {
     &mut s.modules_blocks.modules_a
-}
-
-/// A line of muted text keyed `key` that says what a demo did, for the reader and the scripts.
-fn readout(key: &str, words: impl Into<String>, cx: &Cx) -> El<App> {
-    Text::new(words)
-        .size(TypeSize::Sm)
-        .ink(TextInk::Muted)
-        .build(cx)
-        .key(key)
 }
 
 /// The OSM tiles the gallery bundles: zooms 0 to 2 of the whole world.

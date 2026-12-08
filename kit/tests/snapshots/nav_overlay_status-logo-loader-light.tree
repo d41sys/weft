@@ -137,27 +137,27 @@ generic @0,0,1100,900
        text @301,231,758,18 t="Four tiles in a square light one after another round it, then go out in the same order."
       generic @301,261,758,72
        generic @301,261,758,72
-        generic @301,273,29.19,48
-         progressbar #logo-loader-24 @303.59,273,24,24 lb="Loading"
-          generic #logo-loader-24:tile:0 @303.59,273,11,11
-          generic #logo-loader-24:tile:1 @316.59,273,11,11
-          generic #logo-loader-24:tile:2 @316.59,286,11,11
-          generic #logo-loader-24:tile:3 @303.59,286,11,11
-         text @301,305,29.19,16 t="24 px"
-        generic @346.19,269,32,56
-         progressbar #logo-loader-32 @346.19,269,32,32 lb="Loading"
-          generic #logo-loader-32:tile:0 @346.19,269,14.5,14.5
-          generic #logo-loader-32:tile:1 @363.69,269,14.5,14.5
-          generic #logo-loader-32:tile:2 @363.69,286.5,14.5,14.5
-          generic #logo-loader-32:tile:3 @346.19,286.5,14.5,14.5
-         text @347.6,309,29.17,16 t="32 px"
-        generic @394.19,261,82.01,72
-         progressbar #logo-loader-48 @411.19,261,48,48 lb="Loading"
-          generic #logo-loader-48:tile:0 @411.19,261,21.5,21.5
-          generic #logo-loader-48:tile:1 @437.69,261,21.5,21.5
-          generic #logo-loader-48:tile:2 @437.69,287.5,21.5,21.5
-          generic #logo-loader-48:tile:3 @411.19,287.5,21.5,21.5
-         text @394.19,317,82.01,16 t="48 px · success"
+        generic @301,273,34,48
+         progressbar #logo-loader-24 @306,273,24,24 lb="Loading"
+          generic #logo-loader-24:tile:0 @306,273,11,11
+          generic #logo-loader-24:tile:1 @319,273,11,11
+          generic #logo-loader-24:tile:2 @319,286,11,11
+          generic #logo-loader-24:tile:3 @306,286,11,11
+         text @301,305,34,16 t="24 px"
+        generic @351,269,34,56
+         progressbar #logo-loader-32 @352,269,32,32 lb="Loading"
+          generic #logo-loader-32:tile:0 @352,269,14.5,14.5
+          generic #logo-loader-32:tile:1 @369.5,269,14.5,14.5
+          generic #logo-loader-32:tile:2 @369.5,286.5,14.5,14.5
+          generic #logo-loader-32:tile:3 @352,286.5,14.5,14.5
+         text @351,309,34,16 t="32 px"
+        generic @401,261,102,72
+         progressbar #logo-loader-48 @428,261,48,48 lb="Loading"
+          generic #logo-loader-48:tile:0 @428,261,21.5,21.5
+          generic #logo-loader-48:tile:1 @454.5,261,21.5,21.5
+          generic #logo-loader-48:tile:2 @454.5,287.5,21.5,21.5
+          generic #logo-loader-48:tile:3 @428,287.5,21.5,21.5
+         text @401,317,102,16 t="48 px · success"
       generic @301,345,758,18
        generic @301,345,758,18
         text @301,345,6.06,18 t="•"

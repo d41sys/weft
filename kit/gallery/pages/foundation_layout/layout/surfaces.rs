@@ -9,9 +9,9 @@ use weft_kit::{
     TypeWeight,
 };
 
-use super::{readout, st};
+use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, readout};
 
 pub fn card(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
@@ -351,14 +351,16 @@ pub fn fade(s: &App, cx: &Cx) -> El<App> {
             .scroll_x()
             .children(tags.map(|w| Tag::new(w).build(cx)))
     };
-    let boxed = col()
+    let boxed = Card::new()
         .key("fade-box")
-        .w(420.0)
-        .clip()
-        .radius(t.radii.medium)
-        .border(1.0, t.colors.line)
+        .style(CardStyle::Panel)
+        .pad(0.0)
         .child(content)
-        .child(Fade::new(edge).base(t.colors.raised).build(cx));
+        .child(Fade::new(edge).base(t.colors.raised).build(cx))
+        .build(cx)
+        .w(420.0)
+        .gap(0.0)
+        .clip();
     let edges = col()
         .gap(t.spacing.s3)
         .child(
@@ -375,12 +377,9 @@ pub fn fade(s: &App, cx: &Cx) -> El<App> {
             format!("Fade::new(FadeEdge::{name})"),
         ));
 
-    let blurred = col()
-        .w(420.0)
-        .h(160.0)
-        .clip()
-        .radius(t.radii.medium)
-        .border(1.0, t.colors.line)
+    let blurred = Card::new()
+        .style(CardStyle::Panel)
+        .pad(0.0)
         .child(
             col()
                 .w_full()
@@ -401,7 +400,12 @@ pub fn fade(s: &App, cx: &Cx) -> El<App> {
                 .blur(4.0)
                 .base(t.colors.raised)
                 .build(cx),
-        );
+        )
+        .build(cx)
+        .w(420.0)
+        .h(160.0)
+        .gap(0.0)
+        .clip();
 
     DocPage::of("fade")
         .once_ui("components/fade")
