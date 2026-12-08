@@ -9,7 +9,7 @@ use weft::{
 };
 
 use crate::input_shell::InputShell;
-use crate::look::{Handler, popover_enter, popover_exit};
+use crate::look::{Handler, overlay_surface};
 use crate::option_row::OptionRow;
 
 /// What a combobox tells the app.
@@ -332,19 +332,7 @@ impl<S: 'static> Combobox<S> {
                 let item = item.build(cx);
                 rows.push(item);
             }
-            let panel_border = if t.scheme.is_dark() {
-                c.line_strong
-            } else {
-                c.line
-            };
-            let mut panel = col()
-                .pad(t.spacing.s1)
-                .gap(1.0)
-                .fill(c.raised)
-                .border(1.0, panel_border)
-                .radius(t.radii.medium)
-                .max_h(232.0)
-                .scroll_y();
+            let mut panel = col().pad(t.spacing.s1).gap(1.0).max_h(232.0).scroll_y();
             panel = if rows.is_empty() {
                 panel.child(
                     text(self.empty)
@@ -357,7 +345,7 @@ impl<S: 'static> Combobox<S> {
             } else {
                 panel.children(rows)
             };
-            let mut list = overlay()
+            let mut list = overlay_surface(t, overlay())
                 .key(format!("{key}:list"))
                 .role(Role::ListBox)
                 .label(self.label)
@@ -369,8 +357,6 @@ impl<S: 'static> Combobox<S> {
                         .gap(4.0),
                 )
                 .match_anchor_width()
-                .enter(popover_enter(t))
-                .exit(popover_exit(t))
                 .no_focus();
             if let Some(h) = h {
                 list = list.on_dismiss_with(move |s, a| h(s, a, ComboEvent::Open(false)));

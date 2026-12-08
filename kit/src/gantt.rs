@@ -7,7 +7,9 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Color, Cx, El, Family, Key, Role, col, el, row, text};
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::look::{
     Handler, held, hover, pressable, quick, scaled, selected_fill, tone_color, tone_tint,
 };
@@ -366,17 +368,14 @@ impl<S: 'static> GanttChart<S> {
             rows_col = rows_col.child(pressable(t, r, false));
         }
 
-        col()
+        card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Region)
             .label("Project roadmap")
             .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .clip()
             .child(header)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(rows_col)
     }
 }

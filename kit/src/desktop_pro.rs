@@ -9,13 +9,17 @@ use weft::{
     text, wrap_row,
 };
 
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::look::{
     Action, Handler, disclosure_body, disclosure_chevron, held, held_surface, hover,
     hover_selected, hover_surface, pressable, quick, selected_fill, tone_color, tone_ink,
     tone_tint,
 };
 use crate::persona::derive_initials;
+use crate::tag::Tag;
 
 // ---------------------------------------------------------------------------
 // 1. WorkspaceSwitcher (Multi-tenant org/workspace switcher)
@@ -165,20 +169,7 @@ impl<S: 'static> WorkspaceSwitcher<S> {
                                     .weight(t.text.weight.semibold)
                                     .color(c.text_strong),
                             )
-                            .child(
-                                row()
-                                    .h(16.0)
-                                    .pad_xy(5.0, 0.0)
-                                    .center()
-                                    .radius(t.radii.pill)
-                                    .fill(tone_tint(t, current.tone))
-                                    .child(
-                                        text(current.plan.clone())
-                                            .font_size(t.text.xs.size)
-                                            .weight(t.text.weight.semibold)
-                                            .color(tone_ink(t, current.tone)),
-                                    ),
-                            ),
+                            .child(Tag::new(current.plan.clone()).tone(current.tone).build(cx)),
                     )
                     .child(
                         text(current.subtitle.clone())
@@ -262,41 +253,20 @@ impl<S: 'static> WorkspaceSwitcher<S> {
         }
 
         if let Some(cb) = self.on_create {
-            let add_btn = row()
-                .key(format!("{}:create", self.key))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label("Create workspace")
-                .w_full()
-                .h(28.0)
-                .pad_xy(8.0, 0.0)
-                .gap(6.0)
-                .align(Align::Center)
-                .radius(t.radii.small)
-                .fill(Color::TRANSPARENT)
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .on_press_with(move |s, a| cb(s, a))
-                .child(icon(Builtin::Plus).size(12.0).color(c.text_muted).into())
-                .child(
-                    text("Create workspace")
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_body),
-                );
+            let add_btn = Button::new(format!("{}:create", self.key), "Create workspace")
+                .variant(ButtonVariant::Ghost)
+                .size(ButtonSize::Compact)
+                .icon(Builtin::Plus)
+                .on_press(move |s, a| cb(s, a))
+                .build(cx)
+                .w_full();
             list = list
-                .child(el().w_full().h(1.0).fill(c.line).margin_xy(0.0, 2.0))
-                .child(pressable(t, add_btn, false));
+                .child(Divider::horizontal().build(cx).margin_xy(0.0, 2.0))
+                .child(add_btn);
         }
 
         let drawer_key = format!("{}:drawer", self.key);
-        let drawer = col()
-            .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .child(list);
+        let drawer = card_frame(t, CardStyle::Panel, col()).w_full().child(list);
 
         col()
             .key(self.key)
@@ -454,36 +424,19 @@ impl<S: 'static> ApiKeyManager<S> {
                     .grow(1.0),
             );
         if let Some(cb) = self.on_create {
-            let btn = row()
-                .key(format!("{}:new", self.key))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label("Generate key")
-                .h(24.0)
-                .pad_xy(8.0, 0.0)
-                .gap(4.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(c.sunken)
-                .hover_fill(hover_surface(t, c.sunken))
-                .pressed_fill(held_surface(t, c.sunken))
-                .border(1.0, c.line)
-                .animate(quick(t))
-                .on_press_with(move |s, a| cb(s, a))
-                .child(icon(Builtin::Plus).size(11.0).color(c.text_strong).into())
-                .child(
-                    text("Generate key")
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_strong),
-                );
-            header = header.child(pressable(t, btn, false));
+            let btn = Button::new(format!("{}:new", self.key), "Generate key")
+                .variant(ButtonVariant::Secondary)
+                .size(ButtonSize::XSmall)
+                .icon(Builtin::Plus)
+                .on_press(move |s, a| cb(s, a))
+                .build(cx);
+            header = header.child(btn);
         }
 
         let mut list = col().w_full();
         for (idx, item) in self.keys.into_iter().enumerate() {
             if idx > 0 {
-                list = list.child(el().w_full().h(1.0).fill(c.line));
+                list = list.child(Divider::horizontal().build(cx));
             }
             let shown = if item.revealed {
                 item.secret.clone()
@@ -492,21 +445,10 @@ impl<S: 'static> ApiKeyManager<S> {
             };
             let is_copied = self.copied_id.as_deref() == Some(item.id.as_str());
 
-            let icon_btn = |k: String, lbl: &str, glyph: Builtin, colr: Color| {
-                row()
-                    .key(k)
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(lbl)
-                    .size(24.0, 24.0)
-                    .shrink(0.0)
-                    .center()
-                    .radius(t.radii.small)
-                    .fill(Color::TRANSPARENT)
-                    .hover_fill(hover(t))
-                    .pressed_fill(held(t))
-                    .animate(quick(t))
-                    .child(icon(glyph).size(13.0).color(colr).into())
+            let icon_btn = |k: String, lbl: &str, glyph: Builtin, tone: Tone| {
+                IconButton::new(k, lbl, glyph)
+                    .size(ButtonSize::XSmall)
+                    .tone(tone)
             };
 
             let mut rev_btn = icon_btn(
@@ -521,12 +463,12 @@ impl<S: 'static> ApiKeyManager<S> {
                 } else {
                     Builtin::Eye
                 },
-                c.text_muted,
+                Tone::Neutral,
             );
             if let Some(ref cb) = self.on_toggle_reveal {
                 let f = Rc::clone(cb);
                 let id = item.id.clone();
-                rev_btn = rev_btn.on_press_with(move |s, a| f(s, a, id.clone()));
+                rev_btn = rev_btn.on_press(move |s, a| f(s, a, id.clone()));
             }
 
             let mut copy_btn = icon_btn(
@@ -537,24 +479,28 @@ impl<S: 'static> ApiKeyManager<S> {
                 } else {
                     Builtin::Copy
                 },
-                if is_copied { c.success } else { c.text_muted },
+                if is_copied {
+                    Tone::Success
+                } else {
+                    Tone::Neutral
+                },
             );
             if let Some(ref cb) = self.on_copy {
                 let f = Rc::clone(cb);
                 let id = item.id.clone();
-                copy_btn = copy_btn.on_press_with(move |s, a| f(s, a, id.clone()));
+                copy_btn = copy_btn.on_press(move |s, a| f(s, a, id.clone()));
             }
 
             let mut del_btn = icon_btn(
                 format!("{}:del:{}", self.key, item.id),
                 "Revoke key",
                 Builtin::Trash,
-                c.danger,
+                Tone::Danger,
             );
             if let Some(ref cb) = self.on_revoke {
                 let f = Rc::clone(cb);
                 let id = item.id.clone();
-                del_btn = del_btn.on_press_with(move |s, a| f(s, a, id.clone()));
+                del_btn = del_btn.on_press(move |s, a| f(s, a, id.clone()));
             }
 
             list = list.child(
@@ -577,20 +523,7 @@ impl<S: 'static> ApiKeyManager<S> {
                                             .weight(t.text.weight.semibold)
                                             .color(c.text_strong),
                                     )
-                                    .child(
-                                        row()
-                                            .h(16.0)
-                                            .pad_xy(5.0, 0.0)
-                                            .center()
-                                            .radius(t.radii.pill)
-                                            .fill(c.sunken)
-                                            .border(1.0, c.line)
-                                            .child(
-                                                text(item.scope)
-                                                    .font_size(t.text.xs.size)
-                                                    .color(c.text_muted),
-                                            ),
-                                    ),
+                                    .child(Tag::new(item.scope).build(cx)),
                             )
                             .child(
                                 text(shown)
@@ -611,24 +544,21 @@ impl<S: 'static> ApiKeyManager<S> {
                         row()
                             .align(Align::Center)
                             .gap(2.0)
-                            .child(pressable(t, rev_btn, false))
-                            .child(pressable(t, copy_btn, false))
-                            .child(pressable(t, del_btn, false)),
+                            .child(rev_btn.build(cx))
+                            .child(copy_btn.build(cx))
+                            .child(del_btn.build(cx)),
                     ),
             );
         }
 
-        col()
+        card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Region)
             .label("API keys")
             .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .clip()
             .child(header)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(list)
     }
 }
@@ -813,18 +743,15 @@ impl<S: 'static> UsageMeter<S> {
             footer = footer.child(pressable(t, btn, false));
         }
 
-        col()
+        card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Region)
             .label("Usage meter")
             .w_full()
             .pad(12.0)
             .gap(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .child(rows)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(footer)
     }
 }
@@ -912,21 +839,9 @@ impl<S: 'static> ModelSelector<S> {
             let mut tags_row = wrap_row().gap(4.0);
             for tg in m.tags {
                 tags_row = tags_row.child(
-                    row()
-                        .h(16.0)
-                        .pad_xy(5.0, 0.0)
-                        .center()
-                        .radius(t.radii.pill)
-                        .fill(if active {
-                            tone_tint(t, m.tone)
-                        } else {
-                            c.sunken
-                        })
-                        .child(text(tg).font_size(t.text.xs.size).color(if active {
-                            tone_ink(t, m.tone)
-                        } else {
-                            c.text_muted
-                        })),
+                    Tag::new(tg)
+                        .tone(if active { m.tone } else { Tone::Neutral })
+                        .build(cx),
                 );
             }
 
@@ -1012,14 +927,11 @@ impl<S: 'static> ModelSelector<S> {
             list = list.child(pressable(t, item, false));
         }
 
-        col()
+        card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::ListBox)
             .label("AI model selector")
             .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .child(list)
     }
 }
@@ -1107,14 +1019,14 @@ impl ChangelogFeed {
     }
 
     /// Builds the changelog feed element.
-    pub fn build<S>(self, cx: &Cx) -> El<S> {
+    pub fn build<S: 'static>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
 
         let mut list = col().w_full().gap(12.0);
         for (idx, entry) in self.entries.into_iter().enumerate() {
             if idx > 0 {
-                list = list.child(el().w_full().h(1.0).fill(c.line));
+                list = list.child(Divider::horizontal().build(cx));
             }
             let mut items = col().w_full().gap(6.0);
             for (kind, desc) in entry.changes {
@@ -1127,16 +1039,8 @@ impl ChangelogFeed {
                             row()
                                 .w(60.0)
                                 .shrink(0.0)
-                                .h(18.0)
-                                .center()
-                                .radius(t.radii.pill)
-                                .fill(tone_tint(t, kind.tone()))
-                                .child(
-                                    text(kind.label())
-                                        .font_size(t.text.xs.size)
-                                        .weight(t.text.weight.semibold)
-                                        .color(tone_ink(t, kind.tone())),
-                                ),
+                                .justify(Justify::Center)
+                                .child(Tag::new(kind.label()).tone(kind.tone()).build(cx)),
                         )
                         .child(
                             text(desc)
@@ -1155,22 +1059,7 @@ impl ChangelogFeed {
                             .w_full()
                             .align(Align::Center)
                             .gap(8.0)
-                            .child(
-                                row()
-                                    .h(20.0)
-                                    .pad_xy(7.0, 0.0)
-                                    .center()
-                                    .radius(t.radii.small)
-                                    .fill(c.sunken)
-                                    .border(1.0, c.line)
-                                    .child(
-                                        text(entry.version)
-                                            .family(Family::Mono)
-                                            .font_size(t.text.xs.size)
-                                            .weight(t.text.weight.semibold)
-                                            .color(c.text_strong),
-                                    ),
-                            )
+                            .child(Tag::new(entry.version).build(cx))
                             .child(
                                 text(entry.title)
                                     .font_size(t.text.sm.size)
@@ -1188,15 +1077,12 @@ impl ChangelogFeed {
             );
         }
 
-        col()
+        card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Region)
             .label("Changelog")
             .w_full()
             .pad(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .child(list)
     }
 }
@@ -1296,15 +1182,12 @@ impl<S: 'static> BentoGrid<S> {
         for row_cells in self.rows {
             let mut r = row().w_full().gap(10.0);
             for cell in row_cells {
-                let mut card = col()
+                let mut card = card_frame(t, CardStyle::Raised, col())
                     .w(0.0)
                     .grow(cell.span)
                     .pad(14.0)
                     .gap(8.0)
-                    .fill(c.raised)
                     .hover_border(c.line_strong)
-                    .border(1.0, c.line)
-                    .radius(t.radii.large)
                     .animate(quick(t))
                     .child(
                         row()

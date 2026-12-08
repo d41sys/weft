@@ -1,8 +1,10 @@
 //! Structured key-value metadata panel: [`DescriptionList`] and [`DescriptionRow`].
 
-use weft::{Align, Cx, El, Family, Key, Role, col, el, row, text};
+use weft::{Align, Cx, El, Family, Key, Role, col, row, text};
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::tag::Tag;
 
 /// One key-value metadata row inside a [`DescriptionList`].
@@ -79,12 +81,9 @@ impl DescriptionList {
         let t = cx.theme();
         let c = &t.colors;
 
-        let mut list = col()
+        let mut list = card_frame(t, CardStyle::Panel, col())
             .w_full()
             .role(Role::List)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .clip();
         if let Some(k) = self.key {
             list = list.key(k);
@@ -92,7 +91,7 @@ impl DescriptionList {
 
         for (i, item) in self.rows.into_iter().enumerate() {
             if i > 0 {
-                list = list.child(el().w_full().h(1.0).fill(c.line));
+                list = list.child(Divider::horizontal().build(cx));
             }
             let val_el: El<S> = if let Some(tone) = item.badge_tone {
                 Tag::new(item.value).tone(tone).build(cx)

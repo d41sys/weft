@@ -3,10 +3,12 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cx, El, Key, KeyEvent, Placement, Popup, Role, col, el, icon, overlay,
-    row, text, text_field,
+    Act, Align, Builtin, Cx, El, Key, KeyEvent, Placement, Popup, Role, col, icon, overlay, row,
+    text, text_field,
 };
 
+use crate::card::{CardStyle, card_frame};
+use crate::divider::Divider;
 use crate::look::{Action, Handler, dialog_enter, dialog_exit, overlay_border, scrim_for};
 use crate::option_row::OptionRow;
 
@@ -355,7 +357,7 @@ impl<S: 'static> Command<S> {
                 .any(|(_, items)| items.iter().any(|(_, it)| it.icon.is_some()));
             for (gi, (heading, items)) in filtered.into_iter().enumerate() {
                 if gi > 0 {
-                    list = list.child(el().w_full().h(1.0).fill(c.line).margin_xy(0.0, 2.0));
+                    list = list.child(Divider::horizontal().build(cx).margin_xy(0.0, 2.0));
                 }
                 if !heading.is_empty() {
                     list = list.child(
@@ -392,25 +394,20 @@ impl<S: 'static> Command<S> {
             }
         }
 
-        let card_border = if focused {
-            c.accent
+        let mut card = card_frame(t, CardStyle::Raised, col());
+        if focused {
+            card = card.border(1.0, c.accent);
         } else if self.floating {
-            overlay_border(t)
-        } else {
-            c.line
-        };
+            card = card.border(1.0, overlay_border(t));
+        }
 
-        col()
-            .key(self.key)
+        card.key(self.key)
             .role(Role::Group)
             .label("Command menu")
             .w_full()
-            .fill(c.raised)
-            .border(1.0, card_border)
-            .radius(t.radii.large)
             .clip()
             .child(header)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(list)
     }
 }

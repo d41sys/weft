@@ -9,6 +9,8 @@ use weft::{
 use weft_md::highlight::{self, Lang};
 
 use crate::button::CopyButton;
+use crate::card::{CardStyle, card_frame};
+use crate::divider::Divider;
 use crate::look::{Handler, held, hover, pressable, quick};
 
 /// Inclusive 1-based line range selection (`start..=end`) for [`CodeView`] / [`LineNumberGutter`].
@@ -412,7 +414,7 @@ impl<S: 'static> CodeView<S> {
             }
             body = body
                 .child(gutter.build(cx))
-                .child(el().w(1.0).h_full().fill(c.line));
+                .child(Divider::vertical().build(cx));
         }
         body = body.child(
             row()
@@ -485,16 +487,13 @@ impl<S: 'static> CodeView<S> {
         }
         header = header.child(copy_btn.build(cx));
 
-        col()
+        card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Group)
             .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .clip()
             .child(header)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(body)
     }
 }

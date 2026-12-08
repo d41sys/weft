@@ -5,8 +5,10 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Cx, El, Family, Key, Role, col, icon, row, text};
 
+use crate::card::{CardStyle, card_frame};
 use crate::date_picker::{CalendarMonth, DateValue};
-use crate::look::{Handler, hover_surface, pressable, quick};
+use crate::look::Handler;
+use crate::tag::{Tag, TagSize};
 
 /// An inclusive calendar date range (`start <= end`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -255,16 +257,13 @@ impl<S: 'static> DateRangePicker<S> {
                 });
         }
 
-        let mut card = col()
+        let mut card = card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Group)
             .label("Date range picker")
             .w_full()
             .pad(t.spacing.s3)
             .gap(t.spacing.s2)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .child(summary)
             .child(cal.build(cx));
 
@@ -272,40 +271,20 @@ impl<S: 'static> DateRangePicker<S> {
             let mut chips = row().w_full().gap(6.0).margin_xy(0.0, 2.0);
             for (i, (label, range)) in self.presets.into_iter().enumerate() {
                 let active = self.value == range;
-                let mut chip = row()
+                let mut chip = Tag::new(label)
                     .key(format!("{key_str}:preset:{i}"))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(label.clone())
-                    .min_h(24.0)
-                    .pad_xy(8.0, 0.0)
-                    .align(Align::Center)
-                    .radius(t.radii.small)
-                    .fill(if active { c.accent } else { c.sunken })
-                    .border(1.0, if active { c.accent } else { c.line })
-                    .hover_fill(if active {
-                        c.accent_hover
-                    } else {
-                        hover_surface(t, c.sunken)
-                    })
-                    .animate(quick(t))
-                    .child(
-                        text(label)
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(if active { c.on_accent } else { c.text_body })
-                            .wrap(false),
-                    );
+                    .size(TagSize::Medium)
+                    .selected(active);
                 if let Some(cb) = &self.on_change {
                     let cb = Rc::clone(cb);
-                    chip = chip.on_press_with(move |s, a| {
+                    chip = chip.on_press(move |s, a| {
                         if let Some(g) = get {
                             g(s).jump_to(range);
                         }
                         cb(s, a, range);
                     });
                 }
-                chips = chips.child(pressable(t, chip, false));
+                chips = chips.child(chip.build(cx));
             }
             card = card.child(chips);
         }

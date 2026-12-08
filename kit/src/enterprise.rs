@@ -9,7 +9,9 @@ use weft::{
     icon, row, text, text_field, wrap_row,
 };
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::look::{
     Action, Handler, held, held_surface, hover, hover_selected, hover_surface, input_font_size,
     pressable, quick, reveal_slip, selected_fill, slip_spring, tone_color, tone_tint,
@@ -291,12 +293,9 @@ impl<S: 'static> QueryBuilder<S> {
             list = list.child(rule_row);
         }
 
-        let preview_bar = row()
+        let preview_bar = card_frame(t, CardStyle::Sunken, row())
             .w_full()
             .pad_xy(10.0, 7.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.small)
             .child(
                 text(preview)
                     .family(Family::Mono)
@@ -367,15 +366,12 @@ impl<S: 'static> CronBuilder<S> {
         for (i, label) in fields.iter().enumerate() {
             let val = parts.get(i).copied().unwrap_or("*");
             cells = cells.child(
-                col()
+                card_frame(t, CardStyle::Sunken, col())
                     .w(0.0)
                     .grow(1.0)
                     .pad_xy(6.0, 7.0)
                     .gap(2.0)
                     .align(Align::Center)
-                    .fill(c.sunken)
-                    .border(1.0, c.line)
-                    .radius(t.radii.small)
                     .child(
                         text(val)
                             .family(Family::Mono)
@@ -573,13 +569,10 @@ impl<S: 'static> Wizard<S> {
         } else {
             el()
         };
-        let stage = col()
+        let stage = card_frame(t, CardStyle::Sunken, col())
             .key(format!("{}:stage:{cur}", self.key))
             .w_full()
             .pad(12.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.small)
             .enter(reveal_slip(4.0))
             .child(active_body);
 
@@ -1020,22 +1013,19 @@ impl<S: 'static> RichTextToolbar<S> {
             _ => "P",
         };
         // 26px buttons inside 34px bordered bar (inner 32px) -> exact 3px top/bottom/left/right inset
-        let bar = row()
+        let bar = card_frame(t, CardStyle::Sunken, row())
             .w_full()
             .h(34.0)
             .pad_xy(3.0, 0.0)
             .gap(2.0)
             .align(Align::Center)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .child(make_btn("heading", h_lbl, f.heading > 0, None))
-            .child(el().w(1.0).h(16.0).margin_xy(3.0, 0.0).fill(c.line))
+            .child(Divider::vertical().inset(9.0).build(cx))
             .child(make_btn("bold", "B", f.bold, None))
             .child(make_btn("italic", "I", f.italic, None))
             .child(make_btn("underline", "U", f.underline, None))
             .child(make_btn("code", "Code", f.code, Some(Builtin::CodeXml)))
-            .child(el().w(1.0).h(16.0).margin_xy(3.0, 0.0).fill(c.line))
+            .child(Divider::vertical().inset(9.0).build(cx))
             .child(make_btn("list", "List", f.list, Some(Builtin::ListChecks)))
             .child(make_btn("quote", "Quote", f.quote, Some(Builtin::BookOpen)));
 

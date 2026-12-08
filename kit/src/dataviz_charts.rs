@@ -10,6 +10,7 @@ use weft::{
     Role, TextAlign, col, el, icon, path, row, text,
 };
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::date_picker::{DateValue, days_in_month};
 use crate::look::{
@@ -293,7 +294,7 @@ impl<S: 'static> RadarChart<S> {
                 .align(Align::Center)
                 .justify(justify)
                 .pad_xy(4.0, 0.0)
-                .radius(4.0)
+                .radius(t.radii.small)
                 .fill(if is_hi {
                     selected_fill(t)
                 } else {
@@ -653,7 +654,7 @@ impl<S: 'static> CandlestickChart<S> {
                 .key(format!("{}:c{i}", self.key))
                 .grow(1.0)
                 .h(plot_h)
-                .radius(4.0)
+                .radius(t.radii.small)
                 .fill(if is_hi { hover(t) } else { Color::TRANSPARENT })
                 .animate(quick(t))
                 .child(
@@ -985,7 +986,7 @@ impl<S: 'static> StackedBarChart<S> {
                 .w_full()
                 .max_w(36.0)
                 .h(total_h)
-                .radius(4.0)
+                .radius(t.radii.small)
                 .clip()
                 .gap(1.0)
                 .animate(gentle(t));
@@ -1264,13 +1265,10 @@ impl<S: 'static> CalendarSchedule<S> {
 
         // Agenda strip for the selected day
         let day_agenda: Vec<&CalendarEvent> = self.events.iter().filter(|e| e.day == sel).collect();
-        let mut agenda = col()
+        let mut agenda = card_frame(t, CardStyle::Sunken, col())
             .w_full()
             .pad(10.0)
             .gap(6.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.small)
             .child(
                 row()
                     .align(Align::Center)
@@ -1298,7 +1296,7 @@ impl<S: 'static> CalendarSchedule<S> {
                         .align(Align::Center)
                         .gap(8.0)
                         .pad_xy(8.0, 5.0)
-                        .radius(4.0)
+                        .radius(t.radii.small)
                         .fill(tone_tint(t, ev.tone))
                         .child(el().size(6.0, 6.0).radius(3.0).fill(colr).shrink(0.0))
                         .child(

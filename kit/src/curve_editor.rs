@@ -4,11 +4,13 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Cap, Color, Cursor, Cx, DragEvent, El, Family, Key, KeyEvent, Path, Point, Rect,
-    Role, col, el, path, row, text,
+    Act, Cap, Color, Cursor, Cx, DragEvent, El, Family, Key, KeyEvent, Path, Point, Rect, Role,
+    col, el, path, row, text,
 };
 
-use crate::look::{Handler, held_surface, hover_surface, pressable, quick};
+use crate::card::{CardStyle, card_frame};
+use crate::look::Handler;
+use crate::tag::{Tag, TagSize};
 
 /// Cubic-Bézier easing parameters `(x1, y1, x2, y2)` from `(0, 0)` to `(1, 1)`.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -174,13 +176,10 @@ impl<S: 'static> CurveEditor<S> {
             curve.line_to(to_pt(sx, sy));
         }
 
-        let mut canvas = el()
+        let mut canvas = card_frame(t, CardStyle::Sunken, el())
             .key(format!("{key_str}:canvas"))
             .size(w, h)
             .shrink(0.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .clip()
             .child(
                 path(grid_path)
@@ -353,40 +352,15 @@ impl<S: 'static> CurveEditor<S> {
                 && (self.value.y1 - bez.y1).abs() < 0.02
                 && (self.value.x2 - bez.x2).abs() < 0.02
                 && (self.value.y2 - bez.y2).abs() < 0.02;
-            let mut chip = row()
+            let mut chip = Tag::new(name)
                 .key(format!("{key_str}:pre:{i}"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(name)
-                .h(24.0)
-                .pad_xy(8.0, 0.0)
-                .align(Align::Center)
-                .radius(4.0)
-                .fill(if active { c.accent } else { c.sunken })
-                .border(1.0, if active { c.accent } else { c.line })
-                .hover_fill(if active {
-                    c.accent_hover
-                } else {
-                    hover_surface(t, c.sunken)
-                })
-                .pressed_fill(if active {
-                    c.accent_hover
-                } else {
-                    held_surface(t, c.sunken)
-                })
-                .animate(quick(t))
-                .child(
-                    text(name)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(if active { c.on_accent } else { c.text_body })
-                        .wrap(false),
-                );
+                .size(TagSize::Medium)
+                .selected(active);
             if let Some(cb) = &self.on_change {
                 let cb = Rc::clone(cb);
-                chip = chip.on_press_with(move |s, a| cb(s, a, bez));
+                chip = chip.on_press(move |s, a| cb(s, a, bez));
             }
-            preset_row = preset_row.child(pressable(t, chip, false));
+            preset_row = preset_row.child(chip.build(cx));
         }
 
         col()

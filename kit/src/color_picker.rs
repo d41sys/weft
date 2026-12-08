@@ -8,6 +8,7 @@ use weft::{
     wrap_row,
 };
 
+use crate::card::{CardStyle, card_frame};
 use crate::look::{Handler, pressable};
 
 /// Color represented in Hue (`0..360`), Saturation (`0..=1`), Value (`0..=1`), and Alpha (`0..=1`).
@@ -279,7 +280,7 @@ impl<S: 'static> ColorPicker<S> {
                 });
         }
 
-        let mut card = col()
+        let mut card = card_frame(t, CardStyle::Panel, col())
             .key(self.key.clone())
             .role(Role::Group)
             .label(self.label)
@@ -287,9 +288,6 @@ impl<S: 'static> ColorPicker<S> {
             .shrink(0.0)
             .pad(t.spacing.s3)
             .gap(t.spacing.s2 + 2.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .child(sv_pad)
             .child(hue_bar);
 
@@ -386,13 +384,10 @@ impl<S: 'static> ColorPicker<S> {
                     .border(1.0, c.line),
             )
             .child(
-                row()
+                card_frame(t, CardStyle::Panel, row())
                     .grow(1.0)
                     .h(28.0)
                     .pad_xy(t.spacing.s2, 0.0)
-                    .radius(t.radii.small)
-                    .fill(c.raised)
-                    .border(1.0, c.line)
                     .align(Align::Center)
                     .child(
                         text(hsv.to_hex())

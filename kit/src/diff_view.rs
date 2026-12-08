@@ -13,6 +13,7 @@ use weft::{
 };
 use weft_md::highlight::{Kind, Token};
 
+use crate::card::{CardStyle, card_frame};
 use crate::diff::{Aligned, Comment, DiffData, DiffMode, DiffModel, Side, VRow};
 use crate::look::{Handler, hover, hover_surface};
 
@@ -554,13 +555,10 @@ impl<S: 'static> View<S> {
     fn note(&self, t: &Theme, key: String, i: usize) -> El<S> {
         let c = &t.colors;
         let comment = &self.comments[i];
-        let card = col()
+        let card = card_frame(t, CardStyle::Panel, col())
             .key(format!("{key}:card"))
             .gap(t.spacing.s1)
             .pad(t.spacing.s3)
-            .fill(c.raised)
-            .border(1.0, c.line_strong)
-            .radius(t.radii.medium)
             .w(0.0)
             .grow(1.0)
             .min_w(0.0)

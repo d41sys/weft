@@ -288,7 +288,7 @@ fn stepper_ignores_non_finite_adjust_and_guards_builder_values() {
         assert_eq!(
             nd["now"].as_f64(),
             Some(0.0),
-            "default-range Stepper::value({bad}) should fall back cleanly to 0.0"
+            "default-range NumberInput::value({bad}) should fall back cleanly to 0.0"
         );
     }
 }

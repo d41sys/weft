@@ -6,6 +6,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, el, icon, row, text};
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{Handler, held, hover, pressable, quick, scaled, tone_color, tone_tint};
 
@@ -178,15 +179,12 @@ impl<S: 'static> KanbanBoard<S> {
                         ),
                 );
 
-            let mut lane = col()
+            let mut lane = card_frame(t, CardStyle::Sunken, col())
                 .w(0.0)
                 .grow(1.0)
                 .min_w(160.0)
                 .pad(t.spacing.s2 + 2.0)
                 .gap(8.0)
-                .fill(c.sunken)
-                .border(1.0, c.line)
-                .radius(t.radii.medium)
                 .child(header);
 
             if col_spec.cards.is_empty() {
@@ -314,15 +312,12 @@ impl<S: 'static> KanbanBoard<S> {
                     }
                 }
 
-                let card_box = col()
+                let card_box = card_frame(t, CardStyle::Panel, col())
                     .key(format!("{key_str}:card:{}", card.id))
                     .w_full()
                     .pad(t.spacing.s2 + 2.0)
                     .gap(6.0)
-                    .fill(c.raised)
-                    .border(1.0, c.line)
                     .hover_border(c.line_strong)
-                    .radius(t.radii.small)
                     .animate(quick(t))
                     .child(text(card.id).font_size(t.text.xs.size).color(c.text_muted))
                     .child(

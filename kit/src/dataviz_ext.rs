@@ -8,12 +8,14 @@ use weft::{
     Rect, Role, TextAlign, col, el, path, row, text,
 };
 
+use crate::card::{CardStyle, card_frame};
 use crate::chart::smooth_rounded_path;
 use crate::choice::Tone;
 use crate::look::{
     Handler, gentle, held_surface, hover, hover_selected, hover_surface, pressable, quick,
-    selected_fill, slip_spring, tone_color, tone_ink, tone_tint,
+    selected_fill, slip_spring, tone_color, tone_ink,
 };
+use crate::tag::Tag;
 
 /// Sanitizes an `f64` so non-finite values (`NaN`, `inf`, `-inf`) safely become `0.0`.
 #[inline]
@@ -504,14 +506,11 @@ impl<S: 'static> Treemap<S> {
                     0.0
                 };
                 let tone = tile.tone();
-                let mut frow = row()
+                let mut frow = card_frame(t, CardStyle::Sunken, row())
                     .w_full()
                     .align(Align::Center)
                     .gap(8.0)
                     .pad_xy(10.0, 7.0)
-                    .radius(t.radii.small)
-                    .fill(c.sunken)
-                    .border(1.0, c.line)
                     .child(
                         text(tile.label.clone())
                             .font_size(t.text.sm.size)
@@ -538,27 +537,16 @@ impl<S: 'static> Treemap<S> {
                         .color(c.text_body),
                     )
                     .child(
-                        row()
-                            .pad_xy(7.0, 2.0)
-                            .radius(t.radii.pill)
-                            .fill(tone_tint(t, tone))
-                            .child(
-                                text(fmt_signed_pct(tile.delta_pct))
-                                    .family(Family::Mono)
-                                    .font_size(t.text.xs.size)
-                                    .weight(t.text.weight.semibold)
-                                    .color(tone_ink(t, tone)),
-                            ),
+                        Tag::new(fmt_signed_pct(tile.delta_pct))
+                            .tone(tone)
+                            .build(cx),
                     )
             }
-            None => row()
+            None => card_frame(t, CardStyle::Sunken, row())
                 .w_full()
                 .align(Align::Center)
                 .gap(8.0)
                 .pad_xy(10.0, 7.0)
-                .radius(t.radii.small)
-                .fill(c.sunken)
-                .border(1.0, c.line)
                 .child(
                     text(format!("{} tiles", self.tiles.len()))
                         .font_size(t.text.sm.size)
@@ -578,16 +566,13 @@ impl<S: 'static> Treemap<S> {
                 ),
         };
 
-        col()
+        card_frame(t, CardStyle::Raised, col())
             .key(self.key)
             .role(Role::Group)
             .label(self.label)
             .w_full()
             .pad(t.spacing.s3)
             .gap(t.spacing.s2)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
             .child(row().w_full().justify(Justify::Center).child(canvas))
             .child(footer)
     }
@@ -809,13 +794,10 @@ impl<S: 'static> LineBarChart<S> {
             .or_else(|| self.points.last())
         {
             header = header.child(
-                row()
+                card_frame(t, CardStyle::Sunken, row())
                     .align(Align::Center)
                     .gap(8.0)
                     .pad_xy(8.0, 3.0)
-                    .radius(t.radii.small)
-                    .fill(c.sunken)
-                    .border(1.0, c.line)
                     .child(
                         text(pt.label.clone())
                             .font_size(t.text.xs.size)
@@ -1004,16 +986,13 @@ impl<S: 'static> LineBarChart<S> {
             });
         }
 
-        col()
+        card_frame(t, CardStyle::Raised, col())
             .key(self.key)
             .role(Role::Group)
             .label(self.label)
             .w_full()
             .pad(t.spacing.s3)
             .gap(t.spacing.s2)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
             .child(header)
             .child(
                 col()
@@ -1328,16 +1307,13 @@ impl<S: 'static> DivergingBars<S> {
             rows = rows.child(pressable(t, r, false));
         }
 
-        col()
+        card_frame(t, CardStyle::Raised, col())
             .key(self.key)
             .role(Role::Group)
             .label(self.label)
             .w_full()
             .pad(t.spacing.s3)
             .gap(t.spacing.s2)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
             .child(header)
             .child(rows)
     }

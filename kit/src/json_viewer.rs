@@ -7,6 +7,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, KeyEvent, Role, col, icon, row, text};
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{
     Handler, collapse_exit, expand_spring, held, hover, pressable, quick, reveal_slip, slip_spring,
@@ -100,7 +101,6 @@ impl<S: 'static> JsonViewer<S> {
     /// Builds the JSON viewer element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
         let root_key: Rc<str> = Rc::from(self.key.as_str());
         let mut visible = Vec::new();
         collect_visible("$", None, &self.root, &self.expanded, &mut visible);
@@ -120,7 +120,7 @@ impl<S: 'static> JsonViewer<S> {
             &mut cursor,
         );
 
-        col()
+        card_frame(t, CardStyle::Sunken, col())
             .key(self.key)
             .role(Role::Tree)
             .label("JSON viewer")
@@ -129,9 +129,6 @@ impl<S: 'static> JsonViewer<S> {
             .scroll_y()
             .pad(t.spacing.s2)
             .gap(1.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .child(root_node)
     }
 }

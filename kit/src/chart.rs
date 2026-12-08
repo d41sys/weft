@@ -9,8 +9,10 @@ use weft::{
     path, row, text,
 };
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{Handler, gentle, quick, scaled, slip_spring, tone_color};
+use crate::tag::Tag;
 
 /// Replaces every interior vertex of `pts` with a quadratic-Bézier rounded corner
 /// (`corner_px` logical px either side, clamped to 48% of the adjacent segment lengths),
@@ -371,16 +373,13 @@ impl<S: 'static> BarChart<S> {
             });
         }
 
-        col()
+        card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Image)
             .label(self.label)
             .w_full()
             .pad(t.spacing.s3)
             .gap(t.spacing.s2)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .child(plot_wrap)
             .child(labels)
     }
@@ -731,33 +730,17 @@ impl<S: 'static> LineChart<S> {
         if let Some(idx) = active_idx
             && let Some(lbl) = self.x_labels.get(idx)
         {
-            legend = legend.child(el().grow(1.0)).child(
-                row()
-                    .min_h(18.0)
-                    .pad_xy(6.0, 0.0)
-                    .radius(t.radii.small)
-                    .fill(c.sunken)
-                    .border(1.0, c.line)
-                    .center()
-                    .child(
-                        text(lbl.clone())
-                            .family(Family::Mono)
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_strong),
-                    ),
-            );
+            legend = legend
+                .child(el().grow(1.0))
+                .child(Tag::new(lbl.clone()).build(cx));
         }
 
-        let mut root = col()
+        let mut root = card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Image)
             .label(self.label)
             .pad(t.spacing.s3)
             .gap(t.spacing.s2)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .child(legend)
             .child(plot);
 
