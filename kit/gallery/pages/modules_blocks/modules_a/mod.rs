@@ -15,10 +15,10 @@ use weft::{Cx, El, Shortcuts};
 use weft_kit::{
     Alarm, AlarmFilter, AlarmPriority, AlarmState, ApiKeyEntry, BoardItem, BoardModel,
     BundledTiles, CalendarEntry, CalendarModel, CalendarTime, CanvasBox, CommandModel,
-    ComposerModel, DateValue, DocumentMeta, GeoPoint, KanbanColumn, LineSelection,
-    MapView, MascotState, MediaItem, MediaKind, MediaUploadModel, MediaViewMode, MegaMenuModel,
-    Mesh, OrbitCamera, ReactionItem, RichTextEditor, RichTextModel, SliderModel, TerminalLine, TerminalModel,
-    Text, TextInk, Tone, TypeSize, VoiceState, WorkspaceModel, WorkspaceTab,
+    ComposerModel, DateValue, DocumentMeta, GeoPoint, KanbanColumn, LineSelection, MapView,
+    MascotState, MediaItem, MediaKind, MediaUploadModel, MediaViewMode, MegaMenuModel, Mesh,
+    OrbitCamera, ReactionItem, RichTextEditor, RichTextModel, SliderModel, TerminalLine,
+    TerminalModel, Text, TextInk, Tone, TypeSize, VoiceState, WorkspaceModel, WorkspaceTab,
 };
 use weft_md::Markdown;
 
@@ -66,6 +66,8 @@ pub struct ModulesAState {
     pub board_changes: usize,
     pub transform: CanvasBox,
     pub camera: OrbitCamera,
+    /// The spinning cube's own camera: spin moves its yaw.
+    pub spin_camera: OrbitCamera,
     pub mesh: usize,
     pub meshes: [Rc<Mesh>; 3],
     pub node: Option<String>,
@@ -124,9 +126,27 @@ fn osm_tiles() -> BundledTiles {
         };
     }
     tiles!(
-        "0-0-0.png", "1-0-0.png", "1-0-1.png", "1-1-0.png", "1-1-1.png", "2-0-0.png", "2-0-1.png",
-        "2-0-2.png", "2-0-3.png", "2-1-0.png", "2-1-1.png", "2-1-2.png", "2-1-3.png", "2-2-0.png",
-        "2-2-1.png", "2-2-2.png", "2-2-3.png", "2-3-0.png", "2-3-1.png", "2-3-2.png", "2-3-3.png",
+        "0-0-0.png",
+        "1-0-0.png",
+        "1-0-1.png",
+        "1-1-0.png",
+        "1-1-1.png",
+        "2-0-0.png",
+        "2-0-1.png",
+        "2-0-2.png",
+        "2-0-3.png",
+        "2-1-0.png",
+        "2-1-1.png",
+        "2-1-2.png",
+        "2-1-3.png",
+        "2-2-0.png",
+        "2-2-1.png",
+        "2-2-2.png",
+        "2-2-3.png",
+        "2-3-0.png",
+        "2-3-1.png",
+        "2-3-2.png",
+        "2-3-3.png",
     )
 }
 
@@ -190,6 +210,7 @@ impl Default for ModulesAState {
             board_changes: 0,
             transform: CanvasBox::new(140.0, 70.0, 160.0, 100.0),
             camera: OrbitCamera::new(35.0, 25.0, 4.0),
+            spin_camera: OrbitCamera::new(35.0, 25.0, 4.0),
             mesh: 0,
             meshes: [
                 Rc::new(Mesh::torus(1.0, 0.38, 32, 16)),

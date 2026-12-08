@@ -64,7 +64,9 @@ pub fn kbar(s: &App, cx: &Cx) -> El<App> {
                     )
                     .child(readout("kbar-last", &m.command_last, cx)),
             )
-            .description("A modal Command box over a dimmed scrim; Escape or a press outside closes it.")
+            .description(
+                "A modal Command box over a dimmed scrim; Escape or a press outside closes it.",
+            )
             .code(
                 r#"// in the view's overlays, while s.palette.is_open():
 CommandPalette::new(
@@ -80,7 +82,9 @@ CommandPalette::new(
 .on_dismiss(|s: &mut App, _| s.palette.close())
 .build(cx)"#,
             )
-            .note("CommandPalette::build returns the scrim and the dialog; lay both over the window."),
+            .note(
+                "CommandPalette::build returns the scrim and the dialog; lay both over the window.",
+            ),
         )
         .example(
             Example::new(
@@ -90,20 +94,22 @@ CommandPalette::new(
                     .style(CardStyle::Sunken)
                     .pad(t.spacing.s2)
                     .child(
-                        Command::new("kbar-command", &m.command, |s: &mut App| {
-                            &mut st(s).command
-                        })
-                        .placeholder("Search commands…")
-                        .empty_text("No command matches.")
-                        .group(nav)
-                        .group(actions)
-                        .max_height(260.0)
-                        .on_select(|s: &mut App, _, id| st(s).command_last = format!("Ran {id}"))
-                        .build(cx),
+                        Command::new("kbar-command", &m.command, |s: &mut App| &mut st(s).command)
+                            .placeholder("Search commands…")
+                            .empty_text("No command matches.")
+                            .group(nav)
+                            .group(actions)
+                            .max_height(260.0)
+                            .on_select(|s: &mut App, _, id| {
+                                st(s).command_last = format!("Ran {id}")
+                            })
+                            .build(cx),
                     )
                     .build(cx),
             )
-            .description("The same list, in the page: type to filter, arrows to move, Enter to run.")
+            .description(
+                "The same list, in the page: type to filter, arrows to move, Enter to run.",
+            )
             .code(
                 r#"Command::new("command", &s.command, |s: &mut App| &mut s.command)
     .placeholder("Search commands…")
@@ -261,15 +267,22 @@ pub fn heading_nav(s: &App, cx: &Cx) -> El<App> {
         st(s).toc_active = id;
     })
     .build(cx);
-    let doc = col().w(0.0).grow(1.0).gap(t.spacing.s3).children(SECTIONS.iter().map(
-        |(id, label, depth)| {
+    let doc = col()
+        .w(0.0)
+        .grow(1.0)
+        .gap(t.spacing.s3)
+        .children(SECTIONS.iter().map(|(id, label, depth)| {
             col()
                 .key(format!("heading-nav-doc-{id}"))
                 .gap(t.spacing.s1)
                 .child(
                     HeadingLink::new(format!("heading-nav-h-{id}"), *label, "Copy link")
                         .slug(*id)
-                        .size(if *depth == 0 { TypeSize::Lg } else { TypeSize::Md })
+                        .size(if *depth == 0 {
+                            TypeSize::Lg
+                        } else {
+                            TypeSize::Md
+                        })
                         .level(if *depth == 0 { 2 } else { 3 })
                         .build(cx),
                 )
@@ -278,8 +291,7 @@ pub fn heading_nav(s: &App, cx: &Cx) -> El<App> {
                         .ink(TextInk::Muted)
                         .build(cx),
                 )
-        },
-    ));
+        }));
     DocPage::of("heading-nav")
         .once_ui("modules/headingNav")
         .example(

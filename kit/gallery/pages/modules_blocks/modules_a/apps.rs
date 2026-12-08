@@ -259,7 +259,9 @@ pub fn media_library(s: &App, cx: &Cx) -> El<App> {
                         cx,
                     )),
             )
-            .description("Search, kind pills, a grid or a list, multi-select and an upload in progress.")
+            .description(
+                "Search, kind pills, a grid or a list, multi-select and an upload in progress.",
+            )
             .code(
                 r#"MediaLibrary::new("library", "Assets", assets)
     .query(s.query.clone())
@@ -486,8 +488,10 @@ pub fn kanban_board(s: &App, cx: &Cx) -> El<App> {
                                 let from = &mut m.kanban[mv.from_col].cards;
                                 if let Some(i) = from.iter().position(|c| c.id == mv.card_id) {
                                     let card = from.remove(i);
-                                    m.kanban_last =
-                                        format!("Moved {} to {}", card.title, m.kanban[mv.to_col].title);
+                                    m.kanban_last = format!(
+                                        "Moved {} to {}",
+                                        card.title, m.kanban[mv.to_col].title
+                                    );
                                     m.kanban[mv.to_col].cards.push(card);
                                 }
                             })
@@ -495,7 +499,9 @@ pub fn kanban_board(s: &App, cx: &Cx) -> El<App> {
                     )
                     .child(readout("kanban-board-last", &m.kanban_last, cx)),
             )
-            .description("Columns with a tone and a count; a card moves to the next or previous column.")
+            .description(
+                "Columns with a tone and a count; a card moves to the next or previous column.",
+            )
             .code(
                 r#"KanbanBoard::new("board", [
     KanbanColumn::new("todo", "To do", Tone::Neutral, [
@@ -669,7 +675,9 @@ pub fn api_key_manager(s: &App, cx: &Cx) -> El<App> {
                     })
                     .build(cx),
             )
-            .description("Masked secrets with reveal, copy, scope badges, revoke and a new-key button.")
+            .description(
+                "Masked secrets with reveal, copy, scope badges, revoke and a new-key button.",
+            )
             .code(
                 r#"ApiKeyManager::new("keys", s.keys.iter().cloned())
     .copied_id(s.copied.clone())
@@ -679,7 +687,9 @@ pub fn api_key_manager(s: &App, cx: &Cx) -> El<App> {
     .on_create(|s: &mut App, _| s.create_key())
     .build(cx)"#,
             )
-            .note("The app keeps the keys and their revealed state; the manager only shows and asks."),
+            .note(
+                "The app keeps the keys and their revealed state; the manager only shows and asks.",
+            ),
         )
         .build(s, cx)
 }
