@@ -158,6 +158,7 @@ pub struct Cx<'a> {
     direction: Option<Direction>,
     window: (weft_platform::WindowInfo, weft_platform::Inset),
     system: weft_platform::SystemSettings,
+    share_sheet: bool,
     tuning: Option<&'a Tuning>,
 }
 
@@ -191,6 +192,7 @@ impl<'a> Cx<'a> {
             direction: None,
             window: Default::default(),
             system: Default::default(),
+            share_sheet: false,
             tuning: None,
         }
     }
@@ -233,6 +235,19 @@ impl<'a> Cx<'a> {
     pub(crate) fn with_system(mut self, system: weft_platform::SystemSettings) -> Cx<'a> {
         self.system = system;
         self
+    }
+
+    /// Whether the system has a share sheet.
+    pub(crate) fn with_share_sheet(mut self, on: bool) -> Cx<'a> {
+        self.share_sheet = on;
+        self
+    }
+
+    /// Whether the system has a share sheet for `Act::share` to show (a phone has one). False
+    /// where a share asks for nothing to be shown, and in a runtime with no window unless it was
+    /// told otherwise (`Runtime::set_share_sheet`).
+    pub fn can_share(&self) -> bool {
+        self.share_sheet
     }
 
     /// The accent colour of the system: the one the person chose in its settings, else the

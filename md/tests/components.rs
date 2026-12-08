@@ -1,5 +1,5 @@
-//! Components written in the text (MDX) are drawn by the app's hook; headings are keyed by their
-//! anchor.
+//! Components written in the text (MDX) are drawn by the app's hook; headings are listed with
+//! their anchors and keys.
 
 mod common;
 
@@ -47,21 +47,47 @@ fn without_a_hook_a_component_is_its_source() {
 }
 
 #[test]
-fn headings_are_keyed_by_a_unique_slug_and_listed() {
+fn headings_are_listed_with_a_unique_slug_and_the_key_they_are_drawn_under() {
     let mut md: Markdown<Doc> = markdown();
     md.set("# Getting started\n\ntext\n\n## Install\n\n## Install\n");
     let heads = md.headings();
     let slugs: Vec<_> = heads.iter().map(|h| h.slug.as_str()).collect();
     assert_eq!(slugs, ["getting-started", "install", "install-1"]);
     assert_eq!(heads[1].level, 2);
-    assert_eq!(heads[2].key.to_string(), "md#install-1");
+    let keys: Vec<_> = heads.iter().map(|h| h.key.to_string()).collect();
+    assert_eq!(keys, ["md/b1", "md/b3", "md/b4"]);
     let mut rt = runtime(Doc::new(md), 400.0);
     let tree = rt.tree();
     for h in &heads {
-        assert!(
-            find(&tree, &h.key.to_string()).is_some(),
+        assert_eq!(
+            find(&tree, &h.key.to_string()).map(|n| n["role"].clone()),
+            Some("heading".into()),
             "{} in {tree}",
             h.key
         );
     }
+}
+
+#[test]
+fn a_slug_with_a_suffix_another_heading_has_is_made_unlike_it() {
+    let mut md: Markdown<Doc> = markdown();
+    md.set("# Intro\n\n# Intro\n\n# Intro 1\n");
+    let slugs: Vec<_> = md.headings().into_iter().map(|h| h.slug).collect();
+    assert_eq!(slugs, ["intro", "intro-1", "intro-1-1"]);
+}
+
+#[test]
+fn a_streamed_heading_keeps_its_key_while_its_words_come_in_and_after() {
+    let md: Markdown<Doc> = markdown();
+    let chunks = ["Intro\n\n## Get", "ting ", "started", "\n\nMore text"].map(String::from);
+    let mut rt = runtime(Doc::new(md).with_chunks(chunks), 400.0);
+    let mut keys = Vec::new();
+    for _ in 0..4 {
+        assert!(rt.press_key("append"));
+        let key = rt.state().md.headings()[0].key.to_string();
+        assert!(find(&rt.tree(), &key).is_some(), "{key}");
+        keys.push(key);
+    }
+    assert!(keys.iter().all(|k| k == "md/b2"), "{keys:?}");
+    assert_eq!(rt.state().md.headings()[0].slug, "getting-started");
 }

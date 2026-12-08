@@ -157,7 +157,7 @@ generic @0,0,1100,900
   generic @232,20,848,66
    heading @232,20,848,30 t="Workspace & viz"
    text @232,54,848,32 t="Desktop Menubar, StatusBar, searchable MultiSelect, FilterBar, FileDropzone, DescriptionList, GPU PieChart, ContributionCalendar, PasswordStrength, and Spoiler."
-  generic @232,102,848,778 sc=0,0,0,232
+  generic @232,102,848,778 sc=0,0,0,234
    generic @232,102,848,138
     generic @249,119,814,18
      heading @249,119,635.36,18 t="Menubar & StatusBar"
@@ -192,8 +192,8 @@ generic @0,0,1100,900
         generic @955.4,203,12,12
          generic @958.4,206,6,6
        text @972.4,201,81.6,16 t="120 Hz Metal"
-   generic @232,256,848,233
-    generic @232,256,416,233
+   generic @232,256,848,235
+    generic @232,256,416,235
      generic @249,273,382,33
       heading @249,273,382,18 t="MultiSelect & FilterBar"
       text @249,293,382,13 t="Searchable multi-chip dropdown and faceted filter pills."
@@ -232,11 +232,11 @@ generic @0,0,1100,900
        button #ws-filters:reset @390.71,405,71.21,28 lb="Reset filters" tab
         image @398.71,412,14,14 deco
         text @418.71,411,35.21,16 t="Reset"
-    generic @664,256,416,233
+    generic @664,256,416,235
      generic @681,273,382,33
       heading @681,273,382,18 t="PasswordStrength & Spoiler"
       text @681,293,382,13 t="Live 4-rule security evaluation meter and click-to-reveal secret pills."
-     generic @681,318,382,154
+     generic @681,318,382,156
       generic #ws-pw @681,318,382,36
        image @693,328.5,15,15 deco
        textbox #ws-pw:input @714,319,311,34 lb="New passphrase" v="Weft!2026" ph="Type a passphrase…" sel=[9,9] caret=9 tab sc=0,0,0,0 end
@@ -266,286 +266,286 @@ generic @0,0,1100,900
          generic @878,417,185,13
           image @878,417.5,12,12 deco
           text @895,417,78.3,13 t="Symbol (!@#$)"
-      generic @681,442,382,30
-       text @681,450.5,60.34,13 t="Signing key"
-       button #ws-spoiler @749.34,442,210.76,30 lb="Hide secret" tab
-        image @760.34,450.5,13,13 deco
-        text @780.34,449,168.76,16 t="sk_live_weft_0c963c05"
-   generic @232,505,848,237
-    generic @232,505,416,237
-     generic @249,522,382,33
-      heading @249,522,382,18 t="PieChart"
-      text @249,542,382,13 t="Pure GPU vector ring breakdown with centered KPI readout and legend."
-     group #ws-donut @249,567,382,158 lb="Frame time breakdown"
-      generic @262,580,356,132
-       image #ws-donut:pie @262,580,132,132 lb="Frame time breakdown" tab
-        image @262,580,132,132 deco trim_end=1 trim_start=0
-        image #ws-donut:s:0 @262,580,132,132 deco trim_end=0.37 trim_start=0
-        image #ws-donut:s:1 @262,580,132,132 deco trim_end=0.64 trim_start=0.38
-        image #ws-donut:s:2 @262,580,132,132 deco trim_end=0.86 trim_start=0.65
-        image #ws-donut:s:3 @262,580,132,132 deco trim_end=0.99 trim_start=0.87
-        generic @289.06,628.5,77.89,35
-         text @289.06,628.5,77.89,21 t="2.39 ms"
-         text @300.76,650.5,54.49,13 t="p99 frame"
-        generic #ws-donut:hit:0:0 @325.96,580.14,14,14
-        generic #ws-donut:hit:0:1 @335.74,581.8,14,14
-        generic #ws-donut:hit:0:2 @345.1,585.07,14,14
-        generic #ws-donut:hit:0:3 @353.79,589.87,14,14
-        generic #ws-donut:hit:0:4 @361.55,596.04,14,14
-        generic #ws-donut:hit:0:5 @368.16,603.43,14,14
-        generic #ws-donut:hit:0:6 @373.45,611.83,14,14
-        generic #ws-donut:hit:0:7 @377.26,620.99,14,14
-        generic #ws-donut:hit:0:8 @379.48,630.66,14,14
-        generic #ws-donut:hit:0:9 @380.05,640.56,14,14
-        generic #ws-donut:hit:0:10 @378.96,650.42,14,14
-        generic #ws-donut:hit:0:11 @376.23,659.95,14,14
-        generic #ws-donut:hit:0:12 @371.94,668.9,14,14
-        generic #ws-donut:hit:0:13 @366.22,677,14,14
-        generic #ws-donut:hit:1:0 @357.72,685.27,14,14
-        generic #ws-donut:hit:1:1 @349.56,690.71,14,14
-        generic #ws-donut:hit:1:2 @340.61,694.72,14,14
-        generic #ws-donut:hit:1:3 @331.11,697.2,14,14
-        generic #ws-donut:hit:1:4 @321.34,698.07,14,14
-        generic #ws-donut:hit:1:5 @311.56,697.31,14,14
-        generic #ws-donut:hit:1:6 @302.04,694.95,14,14
-        generic #ws-donut:hit:1:7 @293.05,691.04,14,14
-        generic #ws-donut:hit:1:8 @284.82,685.69,14,14
-        generic #ws-donut:hit:1:9 @277.59,679.06,14,14
-        generic #ws-donut:hit:2:0 @270.46,669.57,14,14
-        generic #ws-donut:hit:2:1 @266.05,660.66,14,14
-        generic #ws-donut:hit:2:2 @263.19,651.14,14,14
-        generic #ws-donut:hit:2:3 @261.97,641.27,14,14
-        generic #ws-donut:hit:2:4 @262.43,631.33,14,14
-        generic #ws-donut:hit:2:5 @264.55,621.61,14,14
-        generic #ws-donut:hit:2:6 @268.26,612.39,14,14
-        generic #ws-donut:hit:2:7 @273.47,603.92,14,14
-        generic #ws-donut:hit:3:0 @281.23,595.32,14,14
-        generic #ws-donut:hit:3:1 @288.53,589.65,14,14
-        generic #ws-donut:hit:3:2 @296.63,585.19,14,14
-        generic #ws-donut:hit:3:3 @305.32,582.05,14,14
-        generic #ws-donut:hit:3:4 @314.39,580.3,14,14
-       list #ws-donut:legend @412,595,206,102
-        listitem #ws-donut:legend:0 @412,595,206,24 lb="Text shaping"
-         generic @418,603,8,8
-         text @432,598,153.6,18 t="Text shaping"
-         text @591.6,599,20.4,16 t="38%"
-        listitem #ws-donut:legend:1 @412,621,206,24 lb="Layout pass"
-         generic @418,629,8,8
-         text @432,624,153.6,18 t="Layout pass"
-         text @591.6,625,20.4,16 t="27%"
-        listitem #ws-donut:legend:2 @412,647,206,24 lb="Metal encode"
-         generic @418,655,8,8
-         text @432,650,153.6,18 t="Metal encode"
-         text @591.6,651,20.4,16 t="22%"
-        listitem #ws-donut:legend:3 @412,673,206,24 lb="Idle overhead"
-         generic @418,681,8,8
-         text @432,676,153.6,18 t="Idle overhead"
-         text @591.6,677,20.4,16 t="13%"
-    generic @664,505,416,237
-     generic @681,522,382,33
-      heading @681,522,382,18 t="Activity Heatmap"
-      text @681,542,382,13 t="16-week contribution intensity matrix mapped to semantic tones."
-     image #ws-heatmap @681,567,382,123 lb="Commit activity"
-      generic @681,567,382,102 sc=0,0,0,0 end
-       generic @681,567,237,102
-        generic @681,567,12,102
-         generic @681,567,12,12
-         generic @681,582,12,12
-         generic @681,597,12,12
-         generic @681,612,12,12
-         generic @681,627,12,12
-         generic @681,642,12,12
-         generic @681,657,12,12
-        generic @696,567,12,102
-         generic @696,567,12,12
-         generic @696,582,12,12
-         generic @696,597,12,12
-         generic @696,612,12,12
-         generic @696,627,12,12
-         generic @696,642,12,12
-         generic @696,657,12,12
-        generic @711,567,12,102
-         generic @711,567,12,12
-         generic @711,582,12,12
-         generic @711,597,12,12
-         generic @711,612,12,12
-         generic @711,627,12,12
-         generic @711,642,12,12
-         generic @711,657,12,12
-        generic @726,567,12,102
-         generic @726,567,12,12
-         generic @726,582,12,12
-         generic @726,597,12,12
-         generic @726,612,12,12
-         generic @726,627,12,12
-         generic @726,642,12,12
-         generic @726,657,12,12
-        generic @741,567,12,102
-         generic @741,567,12,12
-         generic @741,582,12,12
-         generic @741,597,12,12
-         generic @741,612,12,12
-         generic @741,627,12,12
-         generic @741,642,12,12
-         generic @741,657,12,12
-        generic @756,567,12,102
-         generic @756,567,12,12
-         generic @756,582,12,12
-         generic @756,597,12,12
-         generic @756,612,12,12
-         generic @756,627,12,12
-         generic @756,642,12,12
-         generic @756,657,12,12
-        generic @771,567,12,102
-         generic @771,567,12,12
-         generic @771,582,12,12
-         generic @771,597,12,12
-         generic @771,612,12,12
-         generic @771,627,12,12
-         generic @771,642,12,12
-         generic @771,657,12,12
-        generic @786,567,12,102
-         generic @786,567,12,12
-         generic @786,582,12,12
-         generic @786,597,12,12
-         generic @786,612,12,12
-         generic @786,627,12,12
-         generic @786,642,12,12
-         generic @786,657,12,12
-        generic @801,567,12,102
-         generic @801,567,12,12
-         generic @801,582,12,12
-         generic @801,597,12,12
-         generic @801,612,12,12
-         generic @801,627,12,12
-         generic @801,642,12,12
-         generic @801,657,12,12
-        generic @816,567,12,102
-         generic @816,567,12,12
-         generic @816,582,12,12
-         generic @816,597,12,12
-         generic @816,612,12,12
-         generic @816,627,12,12
-         generic @816,642,12,12
-         generic @816,657,12,12
-        generic @831,567,12,102
-         generic @831,567,12,12
-         generic @831,582,12,12
-         generic @831,597,12,12
-         generic @831,612,12,12
-         generic @831,627,12,12
-         generic @831,642,12,12
-         generic @831,657,12,12
-        generic @846,567,12,102
-         generic @846,567,12,12
-         generic @846,582,12,12
-         generic @846,597,12,12
-         generic @846,612,12,12
-         generic @846,627,12,12
-         generic @846,642,12,12
-         generic @846,657,12,12
-        generic @861,567,12,102
-         generic @861,567,12,12
-         generic @861,582,12,12
-         generic @861,597,12,12
-         generic @861,612,12,12
-         generic @861,627,12,12
-         generic @861,642,12,12
-         generic @861,657,12,12
-        generic @876,567,12,102
-         generic @876,567,12,12
-         generic @876,582,12,12
-         generic @876,597,12,12
-         generic @876,612,12,12
-         generic @876,627,12,12
-         generic @876,642,12,12
-         generic @876,657,12,12
-        generic @891,567,12,102
-         generic @891,567,12,12
-         generic @891,582,12,12
-         generic @891,597,12,12
-         generic @891,612,12,12
-         generic @891,627,12,12
-         generic @891,642,12,12
-         generic @891,657,12,12
-        generic @906,567,12,102
-         generic @906,567,12,12
-         generic @906,582,12,12
-         generic @906,597,12,12
-         generic @906,612,12,12
-         generic @906,627,12,12
-         generic @906,642,12,12
-         generic @906,657,12,12
-      generic @681,677,382,13
-       generic @681,683.5,253.39,0
-       text @938.39,677,23.93,13 t="Less"
-       generic @966.32,678.5,10,10
-       generic @980.32,678.5,10,10
-       generic @994.32,678.5,10,10
-       generic @1008.32,678.5,10,10
-       generic @1022.32,678.5,10,10
-       text @1036.32,677,26.68,13 t="More"
-   generic @232,758,848,354
-    generic @232,758,416,354
-     generic @249,775,382,46
-      heading @249,775,382,18 t="FileDropzone"
-      text @249,795,382,26 t="Upload target with queued file cards, progress bars, and remove buttons."
-     generic #ws-dropzone @249,833,382,262
-      button #ws-dropzone:zone @249,833,382,150 lb="Drop release assets here" tab
-       generic @422,854,36,36
-        image @432,864,16,16 deco
-       generic @324.84,898,230.32,31
-        text @363.2,898,153.59,16 t="Drop release assets here"
-        text @324.84,916,230.32,13 t="DMG, PNG, Rust crates or ZIP · up to 50 MB"
-       generic @396.44,937,87.11,25
-        text @407.44,943,65.11,13 t="Browse files"
-      generic @249,991,382,104
-       generic @249,991,382,42
-        generic @262,1000,356,24
-         image @262,1004.5,15,15 deco
-         text @285,1004,230.2,16 t="weft-kit-0.1.0.crate"
-         text @523.2,1005.5,40.8,13 t="1.4 MB"
-         image @572,1005,14,14 deco
-         button #ws-dropzone:rm:0 @594,1000,24,24 lb="Remove weft-kit-0.1.0.crate" tab
-          image @599,1005,14,14 deco
-       generic @249,1039,382,56
-        generic @262,1048,356,24
-         image @262,1052.5,15,15 deco
-         text @285,1052,252.2,16 t="metal-shaders.zip"
-         text @545.2,1053.5,40.8,13 t="6.8 MB"
-         button #ws-dropzone:rm:1 @594,1048,24,24 lb="Remove metal-shaders.zip" tab
-          image @599,1053,14,14 deco
-        progressbar #ws-dropzone:progress:1 @262,1078,356,8 lb="Uploading metal-shaders.zip"
-         generic #ws-dropzone:progress:1:fill @262,1078,227.84,8
-         generic @489.84,1078,128.16,8
-    generic @664,758,416,354
-     generic @681,775,382,46
-      heading @681,775,382,18 t="DescriptionList"
-      text @681,795,382,26 t="Structured key-value metadata inspector with mono values and status badges."
-     list #ws-desc @681,833,382,180
-      listitem @682,834,380,34
-       text @694,844.5,120,13 t="Package"
-       generic @826,843,224,16
-        text @826,843,120.54,16 t="weft-kit v0.1.0"
-      generic @682,868,380,1
-      listitem @682,869,380,38
-       text @694,881.5,120,13 t="Safety"
-       generic @826,878,224,20
-        generic @826,878,80.56,20
-         text @835,881.5,62.56,13 t="zero unsafe"
-      generic @682,907,380,1
-      listitem @682,908,380,34
-       text @694,918.5,120,13 t="Release crates"
-       generic @826,917,224,16
-        text @826,917,120.54,16 t="151 (0 patches)"
-      generic @682,942,380,1
-      listitem @682,943,380,34
-       text @694,953.5,120,13 t="Renderer"
-       generic @826,952,224,16
-        text @826,952,172.39,16 t="Apple Silicon Metal · 120 Hz"
-      generic @682,977,380,1
-      listitem @682,978,380,34
-       text @694,988.5,120,13 t="Design tokens"
-       generic @826,987,224,16
-        text @826,987,121.93,16 t="Zinc, Penta, Classic"
+      generic @681,442,382,32
+       text @681,451.5,60.34,13 t="Signing key"
+       button #ws-spoiler @749.34,442,214.76,32 lb="Hide secret" tab
+        image @762.34,451,14,14 deco
+        text @782.34,450,168.76,16 t="sk_live_weft_0c963c05"
+   generic @232,507,848,237
+    generic @232,507,416,237
+     generic @249,524,382,33
+      heading @249,524,382,18 t="PieChart"
+      text @249,544,382,13 t="Pure GPU vector ring breakdown with centered KPI readout and legend."
+     group #ws-donut @249,569,382,158 lb="Frame time breakdown"
+      generic @262,582,356,132
+       image #ws-donut:pie @262,582,132,132 lb="Frame time breakdown" tab
+        image @262,582,132,132 deco trim_end=1 trim_start=0
+        image #ws-donut:s:0 @262,582,132,132 deco trim_end=0.37 trim_start=0
+        image #ws-donut:s:1 @262,582,132,132 deco trim_end=0.64 trim_start=0.38
+        image #ws-donut:s:2 @262,582,132,132 deco trim_end=0.86 trim_start=0.65
+        image #ws-donut:s:3 @262,582,132,132 deco trim_end=0.99 trim_start=0.87
+        generic @289.06,630.5,77.89,35
+         text @289.06,630.5,77.89,21 t="2.39 ms"
+         text @300.76,652.5,54.49,13 t="p99 frame"
+        generic #ws-donut:hit:0:0 @325.96,582.14,14,14
+        generic #ws-donut:hit:0:1 @335.74,583.8,14,14
+        generic #ws-donut:hit:0:2 @345.1,587.07,14,14
+        generic #ws-donut:hit:0:3 @353.79,591.87,14,14
+        generic #ws-donut:hit:0:4 @361.55,598.04,14,14
+        generic #ws-donut:hit:0:5 @368.16,605.43,14,14
+        generic #ws-donut:hit:0:6 @373.45,613.83,14,14
+        generic #ws-donut:hit:0:7 @377.26,622.99,14,14
+        generic #ws-donut:hit:0:8 @379.48,632.66,14,14
+        generic #ws-donut:hit:0:9 @380.05,642.56,14,14
+        generic #ws-donut:hit:0:10 @378.96,652.42,14,14
+        generic #ws-donut:hit:0:11 @376.23,661.95,14,14
+        generic #ws-donut:hit:0:12 @371.94,670.9,14,14
+        generic #ws-donut:hit:0:13 @366.22,679,14,14
+        generic #ws-donut:hit:1:0 @357.72,687.27,14,14
+        generic #ws-donut:hit:1:1 @349.56,692.71,14,14
+        generic #ws-donut:hit:1:2 @340.61,696.72,14,14
+        generic #ws-donut:hit:1:3 @331.11,699.2,14,14
+        generic #ws-donut:hit:1:4 @321.34,700.07,14,14
+        generic #ws-donut:hit:1:5 @311.56,699.31,14,14
+        generic #ws-donut:hit:1:6 @302.04,696.95,14,14
+        generic #ws-donut:hit:1:7 @293.05,693.04,14,14
+        generic #ws-donut:hit:1:8 @284.82,687.69,14,14
+        generic #ws-donut:hit:1:9 @277.59,681.06,14,14
+        generic #ws-donut:hit:2:0 @270.46,671.57,14,14
+        generic #ws-donut:hit:2:1 @266.05,662.66,14,14
+        generic #ws-donut:hit:2:2 @263.19,653.14,14,14
+        generic #ws-donut:hit:2:3 @261.97,643.27,14,14
+        generic #ws-donut:hit:2:4 @262.43,633.33,14,14
+        generic #ws-donut:hit:2:5 @264.55,623.61,14,14
+        generic #ws-donut:hit:2:6 @268.26,614.39,14,14
+        generic #ws-donut:hit:2:7 @273.47,605.92,14,14
+        generic #ws-donut:hit:3:0 @281.23,597.32,14,14
+        generic #ws-donut:hit:3:1 @288.53,591.65,14,14
+        generic #ws-donut:hit:3:2 @296.63,587.19,14,14
+        generic #ws-donut:hit:3:3 @305.32,584.05,14,14
+        generic #ws-donut:hit:3:4 @314.39,582.3,14,14
+       list #ws-donut:legend @412,597,206,102
+        listitem #ws-donut:legend:0 @412,597,206,24 lb="Text shaping"
+         generic @418,605,8,8
+         text @432,600,153.6,18 t="Text shaping"
+         text @591.6,601,20.4,16 t="38%"
+        listitem #ws-donut:legend:1 @412,623,206,24 lb="Layout pass"
+         generic @418,631,8,8
+         text @432,626,153.6,18 t="Layout pass"
+         text @591.6,627,20.4,16 t="27%"
+        listitem #ws-donut:legend:2 @412,649,206,24 lb="Metal encode"
+         generic @418,657,8,8
+         text @432,652,153.6,18 t="Metal encode"
+         text @591.6,653,20.4,16 t="22%"
+        listitem #ws-donut:legend:3 @412,675,206,24 lb="Idle overhead"
+         generic @418,683,8,8
+         text @432,678,153.6,18 t="Idle overhead"
+         text @591.6,679,20.4,16 t="13%"
+    generic @664,507,416,237
+     generic @681,524,382,33
+      heading @681,524,382,18 t="Activity Heatmap"
+      text @681,544,382,13 t="16-week contribution intensity matrix mapped to semantic tones."
+     image #ws-heatmap @681,569,382,123 lb="Commit activity"
+      generic @681,569,382,102 sc=0,0,0,0 end
+       generic @681,569,237,102
+        generic @681,569,12,102
+         generic @681,569,12,12
+         generic @681,584,12,12
+         generic @681,599,12,12
+         generic @681,614,12,12
+         generic @681,629,12,12
+         generic @681,644,12,12
+         generic @681,659,12,12
+        generic @696,569,12,102
+         generic @696,569,12,12
+         generic @696,584,12,12
+         generic @696,599,12,12
+         generic @696,614,12,12
+         generic @696,629,12,12
+         generic @696,644,12,12
+         generic @696,659,12,12
+        generic @711,569,12,102
+         generic @711,569,12,12
+         generic @711,584,12,12
+         generic @711,599,12,12
+         generic @711,614,12,12
+         generic @711,629,12,12
+         generic @711,644,12,12
+         generic @711,659,12,12
+        generic @726,569,12,102
+         generic @726,569,12,12
+         generic @726,584,12,12
+         generic @726,599,12,12
+         generic @726,614,12,12
+         generic @726,629,12,12
+         generic @726,644,12,12
+         generic @726,659,12,12
+        generic @741,569,12,102
+         generic @741,569,12,12
+         generic @741,584,12,12
+         generic @741,599,12,12
+         generic @741,614,12,12
+         generic @741,629,12,12
+         generic @741,644,12,12
+         generic @741,659,12,12
+        generic @756,569,12,102
+         generic @756,569,12,12
+         generic @756,584,12,12
+         generic @756,599,12,12
+         generic @756,614,12,12
+         generic @756,629,12,12
+         generic @756,644,12,12
+         generic @756,659,12,12
+        generic @771,569,12,102
+         generic @771,569,12,12
+         generic @771,584,12,12
+         generic @771,599,12,12
+         generic @771,614,12,12
+         generic @771,629,12,12
+         generic @771,644,12,12
+         generic @771,659,12,12
+        generic @786,569,12,102
+         generic @786,569,12,12
+         generic @786,584,12,12
+         generic @786,599,12,12
+         generic @786,614,12,12
+         generic @786,629,12,12
+         generic @786,644,12,12
+         generic @786,659,12,12
+        generic @801,569,12,102
+         generic @801,569,12,12
+         generic @801,584,12,12
+         generic @801,599,12,12
+         generic @801,614,12,12
+         generic @801,629,12,12
+         generic @801,644,12,12
+         generic @801,659,12,12
+        generic @816,569,12,102
+         generic @816,569,12,12
+         generic @816,584,12,12
+         generic @816,599,12,12
+         generic @816,614,12,12
+         generic @816,629,12,12
+         generic @816,644,12,12
+         generic @816,659,12,12
+        generic @831,569,12,102
+         generic @831,569,12,12
+         generic @831,584,12,12
+         generic @831,599,12,12
+         generic @831,614,12,12
+         generic @831,629,12,12
+         generic @831,644,12,12
+         generic @831,659,12,12
+        generic @846,569,12,102
+         generic @846,569,12,12
+         generic @846,584,12,12
+         generic @846,599,12,12
+         generic @846,614,12,12
+         generic @846,629,12,12
+         generic @846,644,12,12
+         generic @846,659,12,12
+        generic @861,569,12,102
+         generic @861,569,12,12
+         generic @861,584,12,12
+         generic @861,599,12,12
+         generic @861,614,12,12
+         generic @861,629,12,12
+         generic @861,644,12,12
+         generic @861,659,12,12
+        generic @876,569,12,102
+         generic @876,569,12,12
+         generic @876,584,12,12
+         generic @876,599,12,12
+         generic @876,614,12,12
+         generic @876,629,12,12
+         generic @876,644,12,12
+         generic @876,659,12,12
+        generic @891,569,12,102
+         generic @891,569,12,12
+         generic @891,584,12,12
+         generic @891,599,12,12
+         generic @891,614,12,12
+         generic @891,629,12,12
+         generic @891,644,12,12
+         generic @891,659,12,12
+        generic @906,569,12,102
+         generic @906,569,12,12
+         generic @906,584,12,12
+         generic @906,599,12,12
+         generic @906,614,12,12
+         generic @906,629,12,12
+         generic @906,644,12,12
+         generic @906,659,12,12
+      generic @681,679,382,13
+       generic @681,685.5,253.39,0
+       text @938.39,679,23.93,13 t="Less"
+       generic @966.32,680.5,10,10
+       generic @980.32,680.5,10,10
+       generic @994.32,680.5,10,10
+       generic @1008.32,680.5,10,10
+       generic @1022.32,680.5,10,10
+       text @1036.32,679,26.68,13 t="More"
+   generic @232,760,848,354
+    generic @232,760,416,354
+     generic @249,777,382,46
+      heading @249,777,382,18 t="FileDropzone"
+      text @249,797,382,26 t="Upload target with queued file cards, progress bars, and remove buttons."
+     generic #ws-dropzone @249,835,382,262
+      button #ws-dropzone:zone @249,835,382,150 lb="Drop release assets here" tab
+       generic @422,856,36,36
+        image @432,866,16,16 deco
+       generic @324.84,900,230.32,31
+        text @363.2,900,153.59,16 t="Drop release assets here"
+        text @324.84,918,230.32,13 t="DMG, PNG, Rust crates or ZIP · up to 50 MB"
+       generic @396.44,939,87.11,25
+        text @407.44,945,65.11,13 t="Browse files"
+      generic @249,993,382,104
+       generic @249,993,382,42
+        generic @262,1002,356,24
+         image @262,1006.5,15,15 deco
+         text @285,1006,230.2,16 t="weft-kit-0.1.0.crate"
+         text @523.2,1007.5,40.8,13 t="1.4 MB"
+         image @572,1007,14,14 deco
+         button #ws-dropzone:rm:0 @594,1002,24,24 lb="Remove weft-kit-0.1.0.crate" tab
+          image @599,1007,14,14 deco
+       generic @249,1041,382,56
+        generic @262,1050,356,24
+         image @262,1054.5,15,15 deco
+         text @285,1054,252.2,16 t="metal-shaders.zip"
+         text @545.2,1055.5,40.8,13 t="6.8 MB"
+         button #ws-dropzone:rm:1 @594,1050,24,24 lb="Remove metal-shaders.zip" tab
+          image @599,1055,14,14 deco
+        progressbar #ws-dropzone:progress:1 @262,1080,356,8 lb="Uploading metal-shaders.zip"
+         generic #ws-dropzone:progress:1:fill @262,1080,227.84,8
+         generic @489.84,1080,128.16,8
+    generic @664,760,416,354
+     generic @681,777,382,46
+      heading @681,777,382,18 t="DescriptionList"
+      text @681,797,382,26 t="Structured key-value metadata inspector with mono values and status badges."
+     list #ws-desc @681,835,382,180
+      listitem @682,836,380,34
+       text @694,846.5,120,13 t="Package"
+       generic @826,845,224,16
+        text @826,845,120.54,16 t="weft-kit v0.1.0"
+      generic @682,870,380,1
+      listitem @682,871,380,38
+       text @694,883.5,120,13 t="Safety"
+       generic @826,880,224,20
+        generic @826,880,80.56,20
+         text @835,883.5,62.56,13 t="zero unsafe"
+      generic @682,909,380,1
+      listitem @682,910,380,34
+       text @694,920.5,120,13 t="Release crates"
+       generic @826,919,224,16
+        text @826,919,120.54,16 t="151 (0 patches)"
+      generic @682,944,380,1
+      listitem @682,945,380,34
+       text @694,955.5,120,13 t="Renderer"
+       generic @826,954,224,16
+        text @826,954,172.39,16 t="Apple Silicon Metal · 120 Hz"
+      generic @682,979,380,1
+      listitem @682,980,380,34
+       text @694,990.5,120,13 t="Design tokens"
+       generic @826,989,224,16
+        text @826,989,121.93,16 t="Zinc, Penta, Classic"
  group #toasts @1084,884,0,0 lb="Notifications"

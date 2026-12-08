@@ -157,7 +157,7 @@ generic @0,0,1100,900
   generic @232,20,848,66
    heading @232,20,848,30 t="Controls & icons"
    text @232,54,848,32 t="TextInput, drag-to-scrub NumberInput, segmented DateField, RadioCards, Radar, LinearGauge, Link, ContextMenu, rich Tooltip, SearchBar, and the full searchable 72-icon built-in vector catalog."
-  generic @232,102,848,778 sc=0,0,0,943
+  generic @232,102,848,778 sc=0,0,0,1603
    generic @232,102,848,266
     generic @232,102,416,266
      generic @249,119,382,46
@@ -450,10 +450,10 @@ generic @0,0,1100,900
           text @713,1039,301.2,16 t="Zero-unsafe workspace check"
           text @1022.2,1040.5,40.8,13 t="1h ago"
          text @713,1057,350,13 t="151 release crates, 0 [patch.crates-io]"
-   generic @232,1103,848,688
+   generic @232,1103,848,1348
     generic @249,1120,814,36
      generic @249,1121.5,462,33
-      heading @249,1121.5,462,18 t="SearchBar & Built-in Vector Icon Catalog (72 icons)"
+      heading @249,1121.5,462,18 t="SearchBar & Built-in Vector Icon Catalog (156 icons)"
       text @249,1141.5,462,13 t="Live fuzzy search across all built-in icons. Click any tile to copy its slug."
      generic @723,1120,340,36
       search #ext-icon-search @723,1120,340,36 lb="Search icons"
@@ -495,7 +495,7 @@ generic @0,0,1100,900
      generic @249,1202,108,26
       image @259,1208,14,14 deco
       text @279,1208.5,68,13 t="bundle.zip"
-    generic @249,1240,814,534
+    generic @249,1240,814,1194
      generic #ext-ico-plus @249,1240,92,54
       image @286,1249,18,18 deco
       text @281.4,1272,27.2,13 t="plus"
@@ -712,5 +712,257 @@ generic @0,0,1100,900
      generic #ext-ico-zap @935,1720,92,54
       image @972,1729,18,18 deco
       text @970.8,1752,20.4,13 t="zap"
-   text #ext-ctx-note @232,1807,848,16 t="No action yet"
+     generic #ext-ico-menu @249,1780,92,54
+      image @286,1789,18,18 deco
+      text @281.4,1812,27.2,13 t="menu"
+     generic #ext-ico-info @347,1780,92,54
+      image @384,1789,18,18 deco
+      text @379.4,1812,27.2,13 t="info"
+     generic #ext-ico-help-circle @445,1780,92,54
+      image @482,1789,18,18 deco
+      text @453.6,1812,74.8,13 t="help-circle"
+     generic #ext-ico-circle-x @543,1780,92,54
+      image @580,1789,18,18 deco
+      text @561.8,1812,54.4,13 t="circle-x"
+     generic #ext-ico-circle-plus @641,1780,92,54
+      image @678,1789,18,18 deco
+      text @649.6,1812,74.8,13 t="circle-plus"
+     generic #ext-ico-circle-minus @739,1780,92,54
+      image @776,1789,18,18 deco
+      text @747.6,1812,74.8,13 t="circle-minus"
+     generic #ext-ico-minus @837,1780,92,54
+      image @874,1789,18,18 deco
+      text @866,1812,34,13 t="minus"
+     generic #ext-ico-home @935,1780,92,54
+      image @972,1789,18,18 deco
+      text @967.4,1812,27.2,13 t="home"
+     generic #ext-ico-bell @249,1840,92,54
+      image @286,1849,18,18 deco
+      text @281.4,1872,27.2,13 t="bell"
+     generic #ext-ico-user @347,1840,92,54
+      image @384,1849,18,18 deco
+      text @379.4,1872,27.2,13 t="user"
+     generic #ext-ico-users @445,1840,92,54
+      image @482,1849,18,18 deco
+      text @474,1872,34,13 t="users"
+     generic #ext-ico-heart @543,1840,92,54
+      image @580,1849,18,18 deco
+      text @572,1872,34,13 t="heart"
+     generic #ext-ico-star @641,1840,92,54
+      image @678,1849,18,18 deco
+      text @673.4,1872,27.2,13 t="star"
+     generic #ext-ico-link @739,1840,92,54
+      image @776,1849,18,18 deco
+      text @771.4,1872,27.2,13 t="link"
+     generic #ext-ico-external-link @837,1840,92,54
+      image @874,1849,18,18 deco
+      text @845.6,1872,74.8,13 t="external-link"
+     generic #ext-ico-arrow-up-right @935,1840,92,54
+      image @972,1849,18,18 deco
+      text @943.6,1872,74.8,13 t="arrow-up-right"
+     generic #ext-ico-log-out @249,1900,92,54
+      image @286,1909,18,18 deco
+      text @271.2,1932,47.6,13 t="log-out"
+     generic #ext-ico-log-in @347,1900,92,54
+      image @384,1909,18,18 deco
+      text @372.6,1932,40.8,13 t="log-in"
+     generic #ext-ico-monitor @445,1900,92,54
+      image @482,1909,18,18 deco
+      text @467.2,1932,47.6,13 t="monitor"
+     generic #ext-ico-smile @543,1900,92,54
+      image @580,1909,18,18 deco
+      text @572,1932,34,13 t="smile"
+     generic #ext-ico-upload @641,1900,92,54
+      image @678,1909,18,18 deco
+      text @666.6,1932,40.8,13 t="upload"
+     generic #ext-ico-download @739,1900,92,54
+      image @776,1909,18,18 deco
+      text @757.8,1932,54.4,13 t="download"
+     generic #ext-ico-filter @837,1900,92,54
+      image @874,1909,18,18 deco
+      text @862.6,1932,40.8,13 t="filter"
+     generic #ext-ico-grid @935,1900,92,54
+      image @972,1909,18,18 deco
+      text @967.4,1932,27.2,13 t="grid"
+     generic #ext-ico-list @249,1960,92,54
+      image @286,1969,18,18 deco
+      text @281.4,1992,27.2,13 t="list"
+     generic #ext-ico-lock @347,1960,92,54
+      image @384,1969,18,18 deco
+      text @379.4,1992,27.2,13 t="lock"
+     generic #ext-ico-unlock @445,1960,92,54
+      image @482,1969,18,18 deco
+      text @470.6,1992,40.8,13 t="unlock"
+     generic #ext-ico-refresh @543,1960,92,54
+      image @580,1969,18,18 deco
+      text @565.2,1992,47.6,13 t="refresh"
+     generic #ext-ico-share @641,1960,92,54
+      image @678,1969,18,18 deco
+      text @670,1992,34,13 t="share"
+     generic #ext-ico-bookmark @739,1960,92,54
+      image @776,1969,18,18 deco
+      text @757.8,1992,54.4,13 t="bookmark"
+     generic #ext-ico-tag @837,1960,92,54
+      image @874,1969,18,18 deco
+      text @872.8,1992,20.4,13 t="tag"
+     generic #ext-ico-image @935,1960,92,54
+      image @972,1969,18,18 deco
+      text @964,1992,34,13 t="image"
+     generic #ext-ico-video @249,2020,92,54
+      image @286,2029,18,18 deco
+      text @278,2052,34,13 t="video"
+     generic #ext-ico-phone @347,2020,92,54
+      image @384,2029,18,18 deco
+      text @376,2052,34,13 t="phone"
+     generic #ext-ico-map-pin @445,2020,92,54
+      image @482,2029,18,18 deco
+      text @467.2,2052,47.6,13 t="map-pin"
+     generic #ext-ico-palette @543,2020,92,54
+      image @580,2029,18,18 deco
+      text @565.2,2052,47.6,13 t="palette"
+     generic #ext-ico-sparkle @641,2020,92,54
+      image @678,2029,18,18 deco
+      text @663.2,2052,47.6,13 t="sparkle"
+     generic #ext-ico-cloud @739,2020,92,54
+      image @776,2029,18,18 deco
+      text @768,2052,34,13 t="cloud"
+     generic #ext-ico-dots-vertical @837,2020,92,54
+      image @874,2029,18,18 deco
+      text @845.6,2052,74.8,13 t="dots-vertical"
+     generic #ext-ico-chevrons-up-down @935,2020,92,54
+      image @972,2029,18,18 deco
+      text @943.6,2052,74.8,13 t="chevrons-up-down"
+     generic #ext-ico-arrow-up-down @249,2080,92,54
+      image @286,2089,18,18 deco
+      text @257.6,2112,74.8,13 t="arrow-up-down"
+     generic #ext-ico-building @347,2080,92,54
+      image @384,2089,18,18 deco
+      text @365.8,2112,54.4,13 t="building"
+     generic #ext-ico-credit-card @445,2080,92,54
+      image @482,2089,18,18 deco
+      text @453.6,2112,74.8,13 t="credit-card"
+     generic #ext-ico-shopping-cart @543,2080,92,54
+      image @580,2089,18,18 deco
+      text @551.6,2112,74.8,13 t="shopping-cart"
+     generic #ext-ico-store @641,2080,92,54
+      image @678,2089,18,18 deco
+      text @670,2112,34,13 t="store"
+     generic #ext-ico-layers @739,2080,92,54
+      image @776,2089,18,18 deco
+      text @764.6,2112,40.8,13 t="layers"
+     generic #ext-ico-layout @837,2080,92,54
+      image @874,2089,18,18 deco
+      text @862.6,2112,40.8,13 t="layout"
+     generic #ext-ico-hash @935,2080,92,54
+      image @972,2089,18,18 deco
+      text @967.4,2112,27.2,13 t="hash"
+     generic #ext-ico-at-sign @249,2140,92,54
+      image @286,2149,18,18 deco
+      text @271.2,2172,47.6,13 t="at-sign"
+     generic #ext-ico-flag @347,2140,92,54
+      image @384,2149,18,18 deco
+      text @379.4,2172,27.2,13 t="flag"
+     generic #ext-ico-gift @445,2140,92,54
+      image @482,2149,18,18 deco
+      text @477.4,2172,27.2,13 t="gift"
+     generic #ext-ico-thumbs-up @543,2140,92,54
+      image @580,2149,18,18 deco
+      text @558.4,2172,61.2,13 t="thumbs-up"
+     generic #ext-ico-message @641,2140,92,54
+      image @678,2149,18,18 deco
+      text @663.2,2172,47.6,13 t="message"
+     generic #ext-ico-sliders @739,2140,92,54
+      image @776,2149,18,18 deco
+      text @761.2,2172,47.6,13 t="sliders"
+     generic #ext-ico-contrast @837,2140,92,54
+      image @874,2149,18,18 deco
+      text @855.8,2172,54.4,13 t="contrast"
+     generic #ext-ico-trending-up @935,2140,92,54
+      image @972,2149,18,18 deco
+      text @943.6,2172,74.8,13 t="trending-up"
+     generic #ext-ico-trending-down @249,2200,92,54
+      image @286,2209,18,18 deco
+      text @257.6,2232,74.8,13 t="trending-down"
+     generic #ext-ico-save @347,2200,92,54
+      image @384,2209,18,18 deco
+      text @379.4,2232,27.2,13 t="save"
+     generic #ext-ico-command @445,2200,92,54
+      image @482,2209,18,18 deco
+      text @467.2,2232,47.6,13 t="command"
+     generic #ext-ico-type @543,2200,92,54
+      image @580,2209,18,18 deco
+      text @575.4,2232,27.2,13 t="type"
+     generic #ext-ico-cube @641,2200,92,54
+      image @678,2209,18,18 deco
+      text @673.4,2232,27.2,13 t="cube"
+     generic #ext-ico-target @739,2200,92,54
+      image @776,2209,18,18 deco
+      text @764.6,2232,40.8,13 t="target"
+     generic #ext-ico-zoom-in @837,2200,92,54
+      image @874,2209,18,18 deco
+      text @859.2,2232,47.6,13 t="zoom-in"
+     generic #ext-ico-zoom-out @935,2200,92,54
+      image @972,2209,18,18 deco
+      text @953.8,2232,54.4,13 t="zoom-out"
+     generic #ext-ico-chevrons-left @249,2260,92,54
+      image @286,2269,18,18 deco
+      text @257.6,2292,74.8,13 t="chevrons-left"
+     generic #ext-ico-chevrons-right @347,2260,92,54
+      image @384,2269,18,18 deco
+      text @355.6,2292,74.8,13 t="chevrons-right"
+     generic #ext-ico-arrow-up-left @445,2260,92,54
+      image @482,2269,18,18 deco
+      text @453.6,2292,74.8,13 t="arrow-up-left"
+     generic #ext-ico-arrow-down-left @543,2260,92,54
+      image @580,2269,18,18 deco
+      text @551.6,2292,74.8,13 t="arrow-down-left"
+     generic #ext-ico-arrow-down-right @641,2260,92,54
+      image @678,2269,18,18 deco
+      text @649.6,2292,74.8,13 t="arrow-down-right"
+     generic #ext-ico-align-left @739,2260,92,54
+      image @776,2269,18,18 deco
+      text @751,2292,68,13 t="align-left"
+     generic #ext-ico-align-center @837,2260,92,54
+      image @874,2269,18,18 deco
+      text @845.6,2292,74.8,13 t="align-center"
+     generic #ext-ico-align-right @935,2260,92,54
+      image @972,2269,18,18 deco
+      text @943.6,2292,74.8,13 t="align-right"
+     generic #ext-ico-undo @249,2320,92,54
+      image @286,2329,18,18 deco
+      text @281.4,2352,27.2,13 t="undo"
+     generic #ext-ico-redo @347,2320,92,54
+      image @384,2329,18,18 deco
+      text @379.4,2352,27.2,13 t="redo"
+     generic #ext-ico-clipboard @445,2320,92,54
+      image @482,2329,18,18 deco
+      text @460.4,2352,61.2,13 t="clipboard"
+     generic #ext-ico-wifi @543,2320,92,54
+      image @580,2329,18,18 deco
+      text @575.4,2352,27.2,13 t="wifi"
+     generic #ext-ico-battery @641,2320,92,54
+      image @678,2329,18,18 deco
+      text @663.2,2352,47.6,13 t="battery"
+     generic #ext-ico-printer @739,2320,92,54
+      image @776,2329,18,18 deco
+      text @761.2,2352,47.6,13 t="printer"
+     generic #ext-ico-move @837,2320,92,54
+      image @874,2329,18,18 deco
+      text @869.4,2352,27.2,13 t="move"
+     generic #ext-ico-bold @935,2320,92,54
+      image @972,2329,18,18 deco
+      text @967.4,2352,27.2,13 t="bold"
+     generic #ext-ico-italic @249,2380,92,54
+      image @286,2389,18,18 deco
+      text @274.6,2412,40.8,13 t="italic"
+     generic #ext-ico-underline @347,2380,92,54
+      image @384,2389,18,18 deco
+      text @362.4,2412,61.2,13 t="underline"
+     generic #ext-ico-strikethrough @445,2380,92,54
+      image @482,2389,18,18 deco
+      text @453.6,2412,74.8,13 t="strikethrough"
+     generic #ext-ico-unlink @543,2380,92,54
+      image @580,2389,18,18 deco
+      text @568.6,2412,40.8,13 t="unlink"
+   text #ext-ctx-note @232,2467,848,16 t="No action yet"
  group #toasts @1084,884,0,0 lb="Notifications"
