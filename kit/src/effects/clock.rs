@@ -1,0 +1,384 @@
+//! What every effect shares: the clock a timed effect runs on ([`FxClock`]), where the pointer
+//! is over an effect that follows it ([`FxPointer`]), the ambient time of an effect that loops,
+//! and the deterministic noise the effects scatter their pieces with.
+//!
+//! Nothing here asks for a frame by itself. A timed effect asks for one per display frame only
+//! while its clock runs (the timer is an `El::on_interval` the element has only then), an ambient
+//! one only while it plays (`Cx::phase`), and neither does under reduced motion, so a window
+//! whose effects are done or paused sleeps.
+
+use std::rc::Rc;
+
+use weft::{Act, Color, Cx, El, Theme, col, el, row};
+
+/// One display frame, the step every effect moves in.
+pub(crate) const FRAME: f32 = 1.0 / 60.0;
+
+/// Where a clock is.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Run {
+    /// Not started.
+    #[default]
+    Idle,
+    Running,
+    /// Ran to its end or was stopped.
+    Done,
+}
+
+/// The time of a timed effect ([`TypeFx`](crate::TypeFx), [`LetterFx`](crate::LetterFx),
+/// [`CountFx`](crate::CountFx), [`MatrixFx`](crate::MatrixFx),
+/// [`CelebrationFx`](crate::CelebrationFx)). Keep one in the state and bind the effect to it
+/// (`.bind(&clock, |s| &mut s.clock)`): the effect then moves it one display frame at a time
+/// while it runs and stops it at its end, and the window sleeps once it is done.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct FxClock {
+    elapsed: f32,
+    run: Run,
+}
+
+impl FxClock {
+    /// A clock that has not started. An effect that starts by itself (an instant trigger)
+    /// starts it on its first frame.
+    pub fn new() -> FxClock {
+        FxClock::default()
+    }
+
+    /// A clock that runs from zero.
+    pub fn running() -> FxClock {
+        FxClock {
+            elapsed: 0.0,
+            run: Run::Running,
+        }
+    }
+
+    /// Runs again from zero: a replay.
+    pub fn start(&mut self) {
+        *self = FxClock::running();
+    }
+
+    /// Stops where it is; the effect shows its end.
+    pub fn stop(&mut self) {
+        self.run = Run::Done;
+    }
+
+    /// Back to not started.
+    pub fn reset(&mut self) {
+        *self = FxClock::new();
+    }
+
+    /// Seconds since it started.
+    pub fn elapsed(&self) -> f32 {
+        self.elapsed
+    }
+
+    /// Whether it runs.
+    pub fn is_running(&self) -> bool {
+        self.run == Run::Running
+    }
+
+    /// Whether it has not started yet.
+    pub fn is_idle(&self) -> bool {
+        self.run == Run::Idle
+    }
+
+    /// Whether it ran to its end or was stopped.
+    pub fn is_done(&self) -> bool {
+        self.run == Run::Done
+    }
+
+    /// Lets `seconds` go by; at `end` it stops there.
+    pub(crate) fn advance(&mut self, seconds: f32, end: Option<f32>) {
+        if self.run != Run::Running {
+            return;
+        }
+        self.elapsed += seconds.max(0.0);
+        if let Some(end) = end
+            && self.elapsed >= end
+        {
+            self.elapsed = end;
+            self.run = Run::Done;
+        }
+    }
+
+    /// How far through `duration` seconds it is, `0.0..=1.0`: 0 before it starts, 1 once done.
+    pub(crate) fn progress(&self, duration: f32) -> f32 {
+        match self.run {
+            Run::Idle => 0.0,
+            Run::Done => 1.0,
+            Run::Running if duration <= 0.0 => 1.0,
+            Run::Running => (self.elapsed / duration).clamp(0.0, 1.0),
+        }
+    }
+}
+
+/// How an effect reaches its clock in the app's state.
+pub(crate) type ClockGet<S> = fn(&mut S) -> &mut FxClock;
+
+/// Gives `el` the per-frame timer of a bound clock while it runs (or, with `autostart`, until
+/// it starts it), and stops the clock at `end`. Nothing under reduced motion: the effect then
+/// shows its end and the window does not wake for it.
+pub(crate) fn drive<S: 'static>(
+    el: El<S>,
+    cx: &Cx,
+    clock: &FxClock,
+    get: Option<ClockGet<S>>,
+    end: Option<f32>,
+    autostart: bool,
+) -> El<S> {
+    let Some(get) = get else { return el };
+    let wanted = clock.is_running() || (autostart && clock.is_idle());
+    frames(el, cx, wanted, move |s, dt| {
+        let c = get(s);
+        if c.is_idle() {
+            c.start();
+        } else {
+            c.advance(dt, end);
+        }
+    })
+}
+
+/// Gives `el` a timer that runs `tick` with the seconds gone by once per display frame, while
+/// `active` and motion is not reduced.
+pub(crate) fn frames<S: 'static>(
+    el: El<S>,
+    cx: &Cx,
+    active: bool,
+    tick: impl Fn(&mut S, f32) + 'static,
+) -> El<S> {
+    if active && !cx.reduced_motion() {
+        el.on_interval_with(FRAME, move |s, a| tick(s, a.elapsed()))
+    } else {
+        el
+    }
+}
+
+/// How far through a loop of `period` seconds the ambient clock is, `0.0..1.0`, asked a frame
+/// at a time (the caller has checked that it plays). Exact however long the window has run.
+pub(crate) fn ambient_phase(cx: &Cx, period: f32) -> f32 {
+    let frames = cx.phase(FRAME) as f64;
+    (frames * f64::from(FRAME) / f64::from(period.max(FRAME))).fract() as f32
+}
+
+/// How many zones a side of an effect that follows the pointer is cut into.
+pub(crate) const ZONES: u8 = 8;
+
+/// Where the pointer is over an effect that follows it ([`TiltFx`](crate::TiltFx),
+/// [`HoloFx`](crate::HoloFx), [`ParticleFx`](crate::ParticleFx)), to the nearest of
+/// [`ZONES`]² zones. Keep one in the state and bind the effect to it; the view runs again only
+/// when the pointer crosses into another zone.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct FxPointer {
+    cell: Option<(u8, u8)>,
+}
+
+impl FxPointer {
+    /// The pointer is away.
+    pub fn new() -> FxPointer {
+        FxPointer::default()
+    }
+
+    /// Where the pointer is, from `(0.0, 0.0)` at the top left of the effect to `(1.0, 1.0)`
+    /// at the bottom right; `None` while it is away.
+    pub fn at(&self) -> Option<(f32, f32)> {
+        let n = f32::from(ZONES);
+        self.cell
+            .map(|(c, r)| ((f32::from(c) + 0.5) / n, (f32::from(r) + 0.5) / n))
+    }
+
+    /// Forgets the pointer.
+    pub fn clear(&mut self) {
+        self.cell = None;
+    }
+
+    /// The pointer came into zone `(c, r)` (`true`) or left it (`false`). A zone it left
+    /// after another was entered does not clear the newer one.
+    pub(crate) fn hover(&mut self, c: u8, r: u8, on: bool) {
+        if on {
+            self.cell = Some((c.min(ZONES - 1), r.min(ZONES - 1)));
+        } else if self.cell == Some((c, r)) {
+            self.cell = None;
+        }
+    }
+}
+
+/// How an effect reaches its pointer in the app's state.
+pub(crate) type PointerGet<S> = fn(&mut S) -> &mut FxPointer;
+
+/// A press handler an effect passes on.
+pub(crate) type Press<S> = Rc<dyn Fn(&mut S, &mut Act)>;
+
+/// A grid of [`ZONES`]² zones over the whole of its parent that tells `get` where the pointer
+/// is; a press on any of them runs `press`.
+pub(crate) fn pointer_zones<S: 'static>(
+    key: &str,
+    get: PointerGet<S>,
+    press: Option<Press<S>>,
+) -> El<S> {
+    let mut grid = col()
+        .key(format!("{key}:zones"))
+        .absolute()
+        .left(0.0)
+        .top(0.0)
+        .right(0.0)
+        .bottom(0.0);
+    for r in 0..ZONES {
+        let mut line = row().w_full().grow(1.0);
+        for c in 0..ZONES {
+            let mut zone = el()
+                .key(format!("{key}:zone-{c}-{r}"))
+                .grow(1.0)
+                .h_full()
+                .on_hover_with(move |s, _, on| get(s).hover(c, r, on));
+            if let Some(p) = &press {
+                let p = Rc::clone(p);
+                zone = zone.on_press_with(move |s, a| p(s, a));
+            }
+            line = line.child(zone);
+        }
+        grid = grid.child(line);
+    }
+    grid
+}
+
+/// The theme's colours an effect paints with when the app names none.
+pub(crate) fn theme_palette(t: &Theme) -> Vec<Color> {
+    let c = &t.colors;
+    vec![c.accent, c.success, c.warning, c.danger]
+}
+
+/// The app's palette, or the theme's when it named none.
+pub(crate) fn palette_or(t: &Theme, colors: &[Color]) -> Vec<Color> {
+    if colors.is_empty() {
+        theme_palette(t)
+    } else {
+        colors.to_vec()
+    }
+}
+
+/// The width an effect scatters its pieces over: the one it was given, or the window's (the
+/// widest it can be; what falls outside its own box is cut away).
+pub(crate) fn area_width(cx: &Cx, width: Option<f32>) -> f32 {
+    width.unwrap_or_else(|| cx.size().0).max(1.0)
+}
+
+/// The box of an ambient effect: `width` (the parent's when `None`) by `height`, its corners
+/// rounded by `radius`, what is drawn outside it cut away.
+pub(crate) fn stage<S>(key: weft::Key, width: Option<f32>, height: f32, radius: f32) -> El<S> {
+    let e = el().key(key).h(height).radius(radius).clip();
+    match width {
+        Some(w) => e.w(w),
+        None => e.w_full(),
+    }
+}
+
+/// Content laid over the whole of an effect's box, centred.
+pub(crate) fn over<S>(content: El<S>) -> El<S> {
+    col()
+        .absolute()
+        .left(0.0)
+        .top(0.0)
+        .right(0.0)
+        .bottom(0.0)
+        .center()
+        .child(content)
+}
+
+/// An element over the whole of its parent.
+pub(crate) fn fill_parent<S>() -> El<S> {
+    el().absolute().left(0.0).top(0.0).right(0.0).bottom(0.0)
+}
+
+/// A well-mixed 64-bit hash (SplitMix64's finaliser).
+pub(crate) fn mix(mut h: u64) -> u64 {
+    h ^= h >> 30;
+    h = h.wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    h ^= h >> 27;
+    h = h.wrapping_mul(0x94D0_49BB_1331_11EB);
+    h ^ (h >> 31)
+}
+
+/// A number in `0.0..1.0` that is the same for the same `seed`, piece `i` and `salt`.
+pub(crate) fn rand01(seed: u64, i: u64, salt: u64) -> f32 {
+    let h = mix(seed
+        ^ i.wrapping_mul(0x9E37_79B9_7F4A_7C15)
+        ^ salt.wrapping_mul(0xD6E8_FEB8_6659_FD93));
+    (h >> 40) as f32 / (1u64 << 24) as f32
+}
+
+/// `rand01` spread over `lo..hi`.
+pub(crate) fn rand_in(seed: u64, i: u64, salt: u64, lo: f32, hi: f32) -> f32 {
+    lo + (hi - lo) * rand01(seed, i, salt)
+}
+
+/// Fast at first, slowing into the end.
+pub(crate) fn ease_out_cubic(t: f32) -> f32 {
+    let t = t.clamp(0.0, 1.0);
+    1.0 - (1.0 - t).powi(3)
+}
+
+/// Slow at both ends.
+pub(crate) fn ease_in_out(t: f32) -> f32 {
+    let t = t.clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_clock_runs_to_its_end_and_stops_there() {
+        let mut c = FxClock::new();
+        assert!(c.is_idle());
+        assert_eq!(c.progress(2.0), 0.0);
+        c.advance(1.0, Some(2.0));
+        assert_eq!(
+            c.elapsed(),
+            0.0,
+            "a clock that has not started does not move"
+        );
+        c.start();
+        c.advance(0.5, Some(2.0));
+        assert!(c.is_running());
+        assert!((c.progress(2.0) - 0.25).abs() < 1e-6);
+        c.advance(5.0, Some(2.0));
+        assert!(c.is_done());
+        assert_eq!(c.elapsed(), 2.0);
+        assert_eq!(c.progress(2.0), 1.0);
+        c.advance(1.0, Some(2.0));
+        assert_eq!(c.elapsed(), 2.0, "a done clock stays");
+    }
+
+    #[test]
+    fn a_clock_without_an_end_runs_on() {
+        let mut c = FxClock::running();
+        for _ in 0..600 {
+            c.advance(FRAME, None);
+        }
+        assert!(c.is_running());
+        assert!((c.elapsed() - 10.0).abs() < 1e-3);
+    }
+
+    #[test]
+    fn the_pointer_keeps_the_newer_zone_when_an_older_one_is_left_after_it() {
+        let mut p = FxPointer::new();
+        p.hover(1, 1, true);
+        p.hover(2, 1, true);
+        p.hover(1, 1, false);
+        let (x, y) = p.at().unwrap();
+        assert!((x - 2.5 / f32::from(ZONES)).abs() < 1e-6);
+        assert!((y - 1.5 / f32::from(ZONES)).abs() < 1e-6);
+        p.hover(2, 1, false);
+        assert_eq!(p.at(), None);
+    }
+
+    #[test]
+    fn noise_is_deterministic_and_in_range() {
+        for i in 0..1000 {
+            let v = rand01(7, i, 3);
+            assert!((0.0..1.0).contains(&v));
+            assert_eq!(v, rand01(7, i, 3));
+        }
+        assert_ne!(rand01(7, 1, 3), rand01(8, 1, 3));
+    }
+}

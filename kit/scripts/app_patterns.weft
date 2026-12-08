@@ -1,4 +1,4 @@
-# App patterns & social page: NotificationCenter, CommentThread, ReactionBar, PricingTable, NavigationRail, SpeedDial, AnchorToc, Countdown.
+# App patterns & social page: NotificationCenter, CommentThread, ReactionBar, PricingTable, NavigationRail, SpeedDial, AnchorToc, CountdownFx.
 #
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/app_patterns.weft
 

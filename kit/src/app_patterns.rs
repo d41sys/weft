@@ -1,6 +1,6 @@
 //! World-class SaaS, social, and navigation app patterns:
 //! [`NotificationCenter`], [`ReactionBar`], [`CommentThread`], [`PricingTable`],
-//! [`NavigationRail`], [`SpeedDial`], [`AnchorToc`], and [`Countdown`].
+//! [`NavigationRail`], [`SpeedDial`], and [`AnchorToc`].
 
 use std::rc::Rc;
 
@@ -1207,7 +1207,7 @@ impl<S: 'static> SpeedDial<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 6. AnchorToc & Countdown (Gliding Table of Contents + DD:HH:MM:SS clock)
+// 6. AnchorToc (Gliding Table of Contents)
 // ---------------------------------------------------------------------------
 
 /// One heading entry in an [`AnchorToc`].
@@ -1323,92 +1323,9 @@ impl<S: 'static> AnchorToc<S> {
     }
 }
 
-/// Splits total remaining seconds into `(days, hours, minutes, seconds)`.
-pub fn split_countdown(total_secs: u64) -> (u64, u64, u64, u64) {
-    let days = total_secs / 86_400;
-    let rem = total_secs % 86_400;
-    let hours = rem / 3_600;
-    let rem = rem % 3_600;
-    let mins = rem / 60;
-    let secs = rem % 60;
-    (days, hours, mins, secs)
-}
-
-/// Modular `DD : HH : MM : SS` countdown timer tiles for launches, maintenance windows,
-/// and SLA deadlines.
-pub struct Countdown {
-    key: Key,
-    remaining_secs: u64,
-    label: String,
-}
-
-impl Countdown {
-    /// Creates a countdown displaying `remaining_secs`.
-    pub fn new(key: impl Into<Key>, label: impl Into<String>, remaining_secs: u64) -> Countdown {
-        Countdown {
-            key: key.into(),
-            remaining_secs,
-            label: label.into(),
-        }
-    }
-
-    /// Builds the countdown timer element.
-    pub fn build<S>(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let c = &t.colors;
-        let (d, h, m, s) = split_countdown(self.remaining_secs);
-        let units = [(d, "Days"), (h, "Hrs"), (m, "Min"), (s, "Sec")];
-
-        let mut strip = row()
-            .key(self.key)
-            .role(Role::Status)
-            .label(self.label)
-            .align(Align::Center)
-            .gap(6.0);
-        for (i, (val, unit)) in units.into_iter().enumerate() {
-            if i > 0 {
-                strip = strip.child(
-                    text(":")
-                        .family(Family::Mono)
-                        .font_size(t.text.md.size)
-                        .weight(t.text.weight.bold)
-                        .color(c.text_muted),
-                );
-            }
-            strip = strip.child(
-                card_frame(t, CardStyle::Sunken, col())
-                    .w(48.0)
-                    .pad_xy(0.0, 8.0)
-                    .gap(2.0)
-                    .align(Align::Center)
-                    .child(
-                        text(format!("{val:02}"))
-                            .family(Family::Mono)
-                            .font_size(t.text.lg.size)
-                            .weight(t.text.weight.bold)
-                            .color(c.text_strong),
-                    )
-                    .child(
-                        text(unit)
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_muted),
-                    ),
-            );
-        }
-        strip
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn countdown_splits_days_hours_minutes_seconds() {
-        assert_eq!(split_countdown(90_061), (1, 1, 1, 1));
-        assert_eq!(split_countdown(0), (0, 0, 0, 0));
-    }
 
     #[test]
     fn pricing_tier_stores_monthly_and_annual_prices() {

@@ -3,10 +3,10 @@
 
 use weft::{Align, Builtin, Cx, El, Point, ScrollState, Size, col, row, text};
 use weft_kit::{
-    AnimatedText, Button, ButtonSize, ButtonVariant, CardStack, CodeTabItem, CodeTabs,
-    DrilldownAction, DrilldownPanel, DrilldownView, ExpandableToolbar, OrbitDiagram, OrbitNode,
-    PopoverForm, PopoverFormOption, ScrollProgress, ScrollProgressEdge, StackCardItem, TextEffect,
-    Tone, ToolbarSection,
+    Button, ButtonSize, ButtonVariant, CardStack, CodeTabItem, CodeTabs, DrilldownAction,
+    DrilldownPanel, DrilldownView, ExpandableToolbar, LetterFx, OrbitDiagram, OrbitNode,
+    PopoverForm, PopoverFormOption, RevealFx, RevealStyle, ScrollProgress, ScrollProgressEdge,
+    StackCardItem, Tone, ToolbarSection, TypeFx,
 };
 
 use super::readout;
@@ -344,10 +344,16 @@ pub fn motion_kit(s: &Kit, cx: &Cx) -> El<Kit> {
             .build(cx),
     );
 
+    let caption = |words: &'static str| {
+        text(words)
+            .font_size(10.0)
+            .weight(t.text.weight.semibold)
+            .color(t.colors.text_muted)
+    };
     let anim_text_panel = super::panel(
         t,
-        "AnimatedText (Blur, Split, Typewriter, Scramble)",
-        "One-shot text reveals respecting reduced_motion and settling strictly to 0 Hz idle.",
+        "Text effects (RevealFx, TypeFx, LetterFx)",
+        "One-shot text effects respecting reduced_motion and settling strictly to 0 Hz idle.",
         col()
             .w_full()
             .gap(t.spacing.s3)
@@ -355,17 +361,11 @@ pub fn motion_kit(s: &Kit, cx: &Cx) -> El<Kit> {
                 col()
                     .w_full()
                     .gap(2.0)
+                    .child(caption("REVEAL · FOCUS"))
                     .child(
-                        text("BLUR IN")
-                            .font_size(10.0)
-                            .weight(t.text.weight.semibold)
-                            .color(t.colors.text_muted),
-                    )
-                    .child(
-                        AnimatedText::new("mk-at-blur", "Retained vector craft at 120 Hz")
-                            .effect(TextEffect::BlurIn)
-                            .progress(s.mk_text_progress)
-                            .trigger(s.mk_text_trigger)
+                        RevealFx::text("mk-at-blur", "Retained vector craft at 120 Hz")
+                            .style(RevealStyle::Focus)
+                            .replay(s.mk_text_trigger)
                             .font_size(16.0)
                             .build(cx),
                     ),
@@ -374,95 +374,45 @@ pub fn motion_kit(s: &Kit, cx: &Cx) -> El<Kit> {
                 col()
                     .w_full()
                     .gap(2.0)
+                    .child(caption("REVEAL · SLIDE"))
                     .child(
-                        text("WORD SPLIT")
-                            .font_size(10.0)
-                            .weight(t.text.weight.semibold)
-                            .color(t.colors.text_muted),
-                    )
-                    .child(
-                        AnimatedText::new("mk-at-split", "Zero idle CPU between frames")
-                            .effect(TextEffect::WordSplit)
-                            .progress(s.mk_text_progress)
-                            .trigger(s.mk_text_trigger)
+                        RevealFx::text("mk-at-split", "Zero idle CPU between frames")
+                            .replay(s.mk_text_trigger)
                             .font_size(16.0)
                             .tone(Tone::Success)
                             .build(cx),
                     ),
             )
             .child(
-                col()
-                    .w_full()
-                    .gap(2.0)
-                    .child(
-                        text("TYPEWRITER")
-                            .font_size(10.0)
-                            .weight(t.text.weight.semibold)
-                            .color(t.colors.text_muted),
-                    )
-                    .child(
-                        AnimatedText::new("mk-at-type", "cargo test -p weft-kit --locked")
-                            .effect(TextEffect::Typewriter)
-                            .progress(s.mk_text_progress)
-                            .mono()
-                            .font_size(14.0)
-                            .build(cx),
-                    ),
+                col().w_full().gap(2.0).child(caption("TYPEFX")).child(
+                    TypeFx::new("mk-at-type", ["cargo test -p weft-kit --locked"])
+                        .looping(false)
+                        .mono()
+                        .font_size(14.0)
+                        .bind(&s.mk_type_clock, |k: &mut Kit| &mut k.mk_type_clock)
+                        .build(cx),
+                ),
             )
             .child(
-                col()
-                    .w_full()
-                    .gap(2.0)
-                    .child(
-                        text("SCRAMBLE DECODE")
-                            .font_size(10.0)
-                            .weight(t.text.weight.semibold)
-                            .color(t.colors.text_muted),
-                    )
-                    .child(
-                        AnimatedText::new("mk-at-scramble", "SIGNAL VERIFIED · 0 HZ IDLE")
-                            .effect(TextEffect::Scramble)
-                            .progress(s.mk_text_progress)
-                            .tone(Tone::Accent)
-                            .font_size(14.0)
-                            .build(cx),
-                    ),
+                col().w_full().gap(2.0).child(caption("LETTERFX")).child(
+                    LetterFx::new("mk-at-scramble", "SIGNAL VERIFIED · 0 HZ IDLE")
+                        .tone(Tone::Accent)
+                        .font_size(14.0)
+                        .bind(&s.mk_letter_clock, |k: &mut Kit| &mut k.mk_letter_clock)
+                        .build(cx),
+                ),
             )
             .child(
-                row()
-                    .align(Align::Center)
-                    .gap(t.spacing.s2)
-                    .child(
-                        Button::new("mk-at-p50", "50%")
-                            .size(ButtonSize::Small)
-                            .variant(ButtonVariant::Outline)
-                            .on_press(|k: &mut Kit, _| {
-                                k.mk_text_progress = 0.50;
-                                k.mk_note = "AnimatedText progress: 50%".into();
-                            })
-                            .build(cx),
-                    )
-                    .child(
-                        Button::new("mk-at-p100", "100%")
-                            .size(ButtonSize::Small)
-                            .variant(ButtonVariant::Outline)
-                            .on_press(|k: &mut Kit, _| {
-                                k.mk_text_progress = 1.0;
-                                k.mk_note = "AnimatedText progress: 100%".into();
-                            })
-                            .build(cx),
-                    )
-                    .child(
-                        Button::new("mk-at-replay", "Replay")
-                            .size(ButtonSize::Small)
-                            .variant(ButtonVariant::Secondary)
-                            .on_press(|k: &mut Kit, _| {
-                                k.mk_text_trigger += 1;
-                                k.mk_text_progress = 1.0;
-                                k.mk_note = format!("Replayed text reveal #{}", k.mk_text_trigger);
-                            })
-                            .build(cx),
-                    ),
+                Button::new("mk-at-replay", "Replay")
+                    .size(ButtonSize::Small)
+                    .variant(ButtonVariant::Secondary)
+                    .on_press(|k: &mut Kit, _| {
+                        k.mk_text_trigger += 1;
+                        k.mk_type_clock.start();
+                        k.mk_letter_clock.start();
+                        k.mk_note = format!("Replayed text effects #{}", k.mk_text_trigger);
+                    })
+                    .build(cx),
             ),
     );
 
