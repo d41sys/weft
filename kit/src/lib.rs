@@ -80,6 +80,7 @@ mod desktop_pro;
 mod dialog;
 mod diff;
 mod diff_view;
+mod disclosure;
 mod divider;
 mod dock;
 mod donut_chart;
@@ -263,6 +264,7 @@ pub use desktop_pro::{
 pub use dialog::{AlertDialog, Dialog, Edge, Sheet};
 pub use diff::{Aligned, Comment, DiffMode, DiffModel, Hunk, Side};
 pub use diff_view::{Diff, DiffLabels};
+pub use disclosure::{Disclosure, DisclosureSize};
 pub use divider::Divider;
 pub use dock::{Dock, DockItem};
 pub use donut_chart::{DonutChart, DonutSlice, slice_spans};
@@ -446,6 +448,7 @@ pub mod primitives {
     pub use crate::context_menu::{ContextMenu, ContextMenuModel, MenuOption};
     pub use crate::description_list::{DescriptionList, DescriptionRow};
     pub use crate::dialog::{AlertDialog, Dialog, Edge, Sheet};
+    pub use crate::disclosure::{Disclosure, DisclosureSize};
     pub use crate::divider::Divider;
     pub use crate::dock::{Dock, DockItem};
     pub use crate::file_kind::FileKind;

@@ -3,10 +3,11 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon, row, text};
+use weft::{Act, Align, Builtin, Cx, El, Key, col, el, icon, row, text};
 
+use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::choice::Tone;
-use crate::look::{Action, gentle, held_surface, hover_surface, pressable, quick, tone_color};
+use crate::look::{Action, gentle, tone_color};
 
 /// Evaluated password strength summary.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -229,63 +230,30 @@ impl<S: 'static> Spoiler<S> {
 
     /// Builds the spoiler pill element.
     pub fn build(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let c = &t.colors;
-
-        let shown = if self.revealed {
-            self.secret
-        } else {
-            "••••••••••••".to_string()
-        };
-        let mut lbl = text(shown)
-            .font_size(t.text.sm.size)
-            .color(if self.revealed {
-                c.text_strong
-            } else {
-                c.text_muted
-            });
-        if self.mono {
-            lbl = lbl.family(Family::Mono);
-        }
-
-        let reveal_bg = if self.revealed { c.raised } else { c.sunken };
-        let mut pill = row()
-            .key(self.key)
-            .role(Role::Button)
-            .label(if self.revealed {
-                "Hide secret"
-            } else {
-                "Reveal secret"
-            })
-            .min_h(30.0)
-            .shrink(0.0)
-            .align(Align::Center)
-            .gap(7.0)
-            .pad_xy(10.0, 0.0)
-            .radius(t.radii.small)
-            .fill(reveal_bg)
-            .hover_fill(hover_surface(t, reveal_bg))
-            .pressed_fill(held_surface(t, reveal_bg))
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .border(1.0, c.line)
-            .animate(quick(t))
-            .child(
-                icon(if self.revealed {
-                    Builtin::EyeOff
-                } else {
-                    Builtin::Eye
-                })
-                .size(13.0)
-                .color(c.text_muted)
-                .el()
-                .shrink(0.0),
+        let (shown, glyph, variant, name) = if self.revealed {
+            (
+                self.secret,
+                Builtin::EyeOff,
+                ButtonVariant::Outline,
+                "Hide secret",
             )
-            .child(lbl);
-
+        } else {
+            (
+                "••••••••••••".to_string(),
+                Builtin::Eye,
+                ButtonVariant::Secondary,
+                "Reveal secret",
+            )
+        };
+        let mut pill = Button::new(self.key, shown)
+            .variant(variant)
+            .size(ButtonSize::Small)
+            .icon(glyph)
+            .mono(self.mono);
         if let Some(f) = self.on_toggle {
-            pill = pill.on_press_with(move |s, a| f(s, a));
+            pill = pill.on_press(move |s, a| f(s, a));
         }
-        pressable(t, pill, false).focus_ring(Color::TRANSPARENT)
+        pill.build(cx).label(name)
     }
 }
 

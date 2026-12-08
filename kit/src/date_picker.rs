@@ -224,6 +224,7 @@ impl<S: 'static> CalendarMonth<S> {
         self
     }
 
+    /// Draws no frame: the overlay the calendar sits in is its surface.
     pub(crate) fn floating(mut self, floating: bool) -> Self {
         self.floating = floating;
         self
@@ -428,7 +429,7 @@ impl<S: 'static> CalendarMonth<S> {
         } else {
             let inner = inner.w(260.0).shrink(0.0).pad(t.spacing.s3);
             if self.floating {
-                overlay_surface(t, inner)
+                inner
             } else {
                 card_frame(t, CardStyle::Panel, inner)
             }
@@ -590,7 +591,9 @@ impl<S: 'static> DatePicker<S> {
                 .on_navigate(move |s, _, (y, m)| get(s).navigate(y, m));
         }
 
-        let mut ov = overlay()
+        // The overlay carries the surface and its enter and exit, so the calendar stays while
+        // it fades out.
+        let mut ov = overlay_surface(t, overlay())
             .key(format!("{}:ov", self.key))
             .anchor(anchor)
             .placement(
