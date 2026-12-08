@@ -291,6 +291,8 @@ pub struct RuntimeCore {
     panels: Vec<PanelRequest>,
     /// File panels and links go to the system.
     system_files: bool,
+    /// The view is told the system has a share sheet (`Cx::can_share`).
+    share_sheet: bool,
     /// The links a runtime with no window was asked to open.
     opened: Vec<String>,
     /// The texts a runtime with no window was asked to share.
@@ -638,6 +640,7 @@ impl RuntimeCore {
             choices: Arc::new(Choices::new()),
             panels: Vec::new(),
             system_files: false,
+            share_sheet: false,
             opened: Vec::new(),
             shared: Vec::new(),
             file_actions: Vec::new(),
@@ -2876,6 +2879,7 @@ impl RuntimeCore {
                 .with_locale(&self.strings, &self.formats, self.direction)
                 .with_window(self.window_info(), self.titlebar_inset())
                 .with_system(self.sys.settings)
+                .with_share_sheet(self.share_sheet)
                 .with_tuning(self.sys.file.as_ref().map(|f| &f.tune))
                 .with_shortcuts(&self.shortcut_labels);
             let mut root = (self.view)(&*self.state, &cx);

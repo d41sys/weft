@@ -6,7 +6,8 @@ use weft_kit::{Brand, ShareButton, ShareTarget, ShareVia, SocialLink, SocialLink
 #[derive(Default)]
 struct Ui {
     open: bool,
-    sheet: bool,
+    /// What the app asks of `system_sheet`; `None` leaves it to the system.
+    sheet: Option<bool>,
     shared: Vec<ShareVia>,
 }
 
@@ -24,10 +25,13 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
             )
             .build(cx),
         )
-        .child(
-            ShareButton::new("share", "Share", "https://weft.dev/a b")
-                .title("Weft")
-                .system_sheet(s.sheet)
+        .child({
+            let mut share =
+                ShareButton::new("share", "Share", "https://weft.dev/a b").title("Weft");
+            if let Some(on) = s.sheet {
+                share = share.system_sheet(on);
+            }
+            share
                 .open(s.open)
                 .on_open(|s: &mut Ui, _, open| s.open = open)
                 .copy_link("Copy link", Some("Link copied".into()))
@@ -36,8 +40,8 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
                     ShareTarget::email("Email"),
                 ])
                 .on_share(|s: &mut Ui, _, via| s.shared.push(via))
-                .build(cx),
-        )
+                .build(cx)
+        })
 }
 
 fn runtime(ui: Ui) -> Runtime<Ui> {
@@ -80,7 +84,7 @@ fn the_menu_copies_the_link_and_opens_share_pages() {
 #[test]
 fn with_the_system_sheet_a_press_shares_at_once() {
     let mut rt = runtime(Ui {
-        sheet: true,
+        sheet: Some(true),
         ..Ui::default()
     });
     assert!(rt.press_key("share"));
@@ -88,4 +92,26 @@ fn with_the_system_sheet_a_press_shares_at_once() {
     assert_eq!(rt.shared_texts(), ["Weft https://weft.dev/a b"]);
     assert!(!rt.state().open);
     assert_eq!(rt.state().shared, [ShareVia::Sheet]);
+}
+
+#[test]
+fn the_sheet_is_used_by_default_where_the_system_has_one_and_the_app_can_say_no() {
+    let mut rt = runtime(Ui::default());
+    rt.set_share_sheet(true);
+    rt.frame();
+    assert!(rt.press_key("share"));
+    rt.frame();
+    assert_eq!(rt.shared_texts(), ["Weft https://weft.dev/a b"]);
+    assert!(!rt.state().open);
+
+    let mut rt = runtime(Ui {
+        sheet: Some(false),
+        ..Ui::default()
+    });
+    rt.set_share_sheet(true);
+    rt.frame();
+    assert!(rt.press_key("share"));
+    rt.frame();
+    assert!(rt.state().open, "the app's choice wins: the menu opens");
+    assert!(rt.shared_texts().is_empty());
 }

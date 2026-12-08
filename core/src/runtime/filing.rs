@@ -66,6 +66,18 @@ impl RuntimeCore {
     /// `answer_panel` and `opened_urls`.
     pub fn use_system_files(&mut self) {
         self.system_files = true;
+        self.set_share_sheet(weft_platform::can_share());
+    }
+
+    /// Whether the view is told the system has a share sheet ([`crate::Cx::can_share`]). A
+    /// window sets it from the system (`use_system_files`); a test or a script sets it to see
+    /// a view as it is on a system that has one. Off until then.
+    pub fn set_share_sheet(&mut self, on: bool) {
+        if self.share_sheet != on {
+            self.share_sheet = on;
+            self.view_stale = true;
+            self.app.stale = true;
+        }
     }
 
     /// The panels that were asked for and not answered yet, oldest first. Only a runtime that
