@@ -1,0 +1,188 @@
+generic @0,0,1100,900 hov
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,168
+   navigation #nav @21,133,230,914 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,304
+     generic #nav:group:layout:body @21,203,230,304
+      link #nav:/layout/flex @37,203,214,32 lb="Flex" tab
+       text @47,211,194,16 t="Flex"
+      link #nav:/layout/grid @37,237,214,32 lb="Grid" tab
+       text @47,245,194,16 t="Grid"
+      link #nav:/layout/split-view @37,271,214,32 lb="SplitView" tab
+       text @47,279,194,16 t="SplitView"
+      link #nav:/layout/line @37,305,214,32 lb="Line" tab
+       text @47,313,194,16 t="Line"
+      link #nav:/layout/mask @37,339,214,32 lb="Mask" tab
+       text @47,347,194,16 t="Mask"
+      link #nav:/layout/section @37,373,214,32 lb="Section" tab
+       text @47,381,194,16 t="Section"
+      link #nav:/layout/aspect-ratio @37,407,214,32 lb="AspectRatio" tab
+       text @47,415,194,16 t="AspectRatio"
+      link #nav:/layout/page @37,441,214,32 lb="Page" tab
+       text @47,449,194,16 t="Page"
+      link #nav:/layout/grip @37,475,214,32 lb="Grip" tab
+       text @47,483,194,16 t="Grip"
+    button #nav:group:surfaces @21,509,230,32 lb="Surfaces" tab
+     text @31,517,188,16 t="Surfaces"
+     image @227,518,14,14 deco
+    generic #nav:group:surfaces:wrap @21,543,230,0
+    button #nav:group:content @21,545,230,32 lb="Content" tab
+     text @31,553,188,16 t="Content"
+     image @227,554,14,14 deco
+    generic #nav:group:content:wrap @21,579,230,0
+    button #nav:group:navigation @21,581,230,32 lb="Navigation" tab
+     text @31,589,188,16 t="Navigation"
+     image @227,590,14,14 deco
+    generic #nav:group:navigation:wrap @21,615,230,0
+    button #nav:group:overlays @21,617,230,32 lb="Overlays" tab
+     text @31,625,188,16 t="Overlays"
+     image @227,626,14,14 deco
+    generic #nav:group:overlays:wrap @21,651,230,0
+    button #nav:group:status @21,653,230,32 lb="Status & feedback" tab
+     text @31,661,188,16 t="Status & feedback"
+     image @227,662,14,14 deco
+    generic #nav:group:status:wrap @21,687,230,0
+    button #nav:group:identity @21,689,230,32 lb="Identity" tab
+     text @31,697,188,16 t="Identity"
+     image @227,698,14,14 deco
+    generic #nav:group:identity:wrap @21,723,230,0
+    button #nav:group:scrolling @21,725,230,32 lb="Scrolling" tab
+     text @31,733,188,16 t="Scrolling"
+     image @227,734,14,14 deco
+    generic #nav:group:scrolling:wrap @21,759,230,0
+    button #nav:group:motion @21,761,230,32 lb="Motion" tab
+     text @31,769,188,16 t="Motion"
+     image @227,770,14,14 deco
+    generic #nav:group:motion:wrap @21,795,230,0
+    button #nav:group:theming @21,797,230,32 lb="Theming" tab
+     text @31,805,188,16 t="Theming"
+     image @227,806,14,14 deco
+    generic #nav:group:theming:wrap @21,831,230,0
+    button #nav:group:behaviour @21,833,230,32 lb="Behaviour" tab
+     text @31,841,188,16 t="Behaviour"
+     image @227,842,14,14 deco
+    generic #nav:group:behaviour:wrap @21,867,230,0
+    button #nav:group:form-controls @21,869,230,32 lb="Form controls" tab
+     text @31,877,188,16 t="Form controls"
+     image @227,878,14,14 deco
+    generic #nav:group:form-controls:wrap @21,903,230,0
+    button #nav:group:data @21,905,230,32 lb="Data" tab
+     text @31,913,188,16 t="Data"
+     image @227,914,14,14 deco
+    generic #nav:group:data:wrap @21,939,230,0
+    button #nav:group:effects @21,941,230,32 lb="Effects" tab
+     text @31,949,188,16 t="Effects"
+     image @227,950,14,14 deco
+    generic #nav:group:effects:wrap @21,975,230,0
+    button #nav:group:modules @21,977,230,32 lb="Modules" tab
+     text @31,985,188,16 t="Modules"
+     image @227,986,14,14 deco
+    generic #nav:group:modules:wrap @21,1011,230,0
+    button #nav:group:blocks @21,1013,230,32 lb="Blocks" tab
+     text @31,1021,188,16 t="Blocks"
+     image @227,1022,14,14 deco
+    generic #nav:group:blocks:wrap @21,1047,230,0
+ generic #content @272,12,816,876 hov
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,672,18 t="Layout / AspectRatio"
+   radiogroup #theme @952,14,92,32 lb="Appearance"
+    generic #theme:glide @956,18,84,24
+     generic #theme:pre @956,18,54.67,24
+     generic #theme:pill @1010.67,18,29.33,24
+     generic #theme:post @1040,18,0,24
+    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
+     image @964,24,12,12 deco
+    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
+     image @992,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,114
+   generic #content-top @272,60,816,0
+   generic @272,60,816,942 hov
+    generic #page-aspect-ratio @280,68,800,926 hov
+     generic @280,68,800,92
+      heading @280,68,800,34 t="AspectRatio"
+      text @280,110,800,22 t="A frame of a fixed width-to-height ratio that clips what is in it."
+      generic @280,140,800,20
+       generic @280,140,54.14,20
+        text @289,143.5,36.14,13 t="Layout"
+       text @342.14,142,142.8,16 t="weft_kit::AspectRatio"
+     generic #aspect-ratio-ratios @280,184,800,449
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Ratios"
+       text @301,229,758,18 t="The frame is as tall as its width over the ratio, and clips what is in it."
+      generic @301,259,758,275
+       generic @301,259,758,275
+        radiogroup #aspect-ratio-choice @301,259,758,32 lb="Ratio"
+         generic #aspect-ratio-choice:glide @305,263,750,24
+          generic #aspect-ratio-choice:pre @305,263,0,24
+          generic #aspect-ratio-choice:pill @305,263,189,24
+          generic #aspect-ratio-choice:post @494,263,561,24
+         radio #aspect-ratio-choice:0 @305,263,187.5,24 lb="16:9" ck tab
+          text @384.89,267,27.72,16 t="16:9"
+         radio #aspect-ratio-choice:1 @492.5,263,187.5,24 lb="4:3" ck=false tab
+          text @575.88,267,20.75,16 t="4:3"
+         radio #aspect-ratio-choice:2 @680,263,187.5,24 lb="1:1" ck=false tab
+          text @765.56,267,16.39,16 t="1:1"
+         radio #aspect-ratio-choice:3 @867.5,263,187.5,24 lb="21:9" ck=false tab
+          text @947.95,267,26.59,16 t="21:9"
+        generic #aspect-ratio-frame @301,303,360,203
+         generic @467.93,381.5,26.14,46
+          image @469,381.5,24,24 deco
+          text @467.93,409.5,26.14,18 t="16:9"
+        text #aspect-ratio-readout @301,518,758,16 t="360 × 203 px"
+      generic @301,546,758,18
+       generic @301,546,758,18
+        text @301,546,6.06,18 t="•"
+        text @315.06,546,743.94,18 t="Once UI sets a ratio on Media; for a picture, Media::aspect does the same with a placeholder while it loads."
+      generic #aspect-ratio-ratios:code @301,576,758,36
+       button #aspect-ratio-ratios:code:header @301,576,758,36 lb="Code" tab
+        image #aspect-ratio-ratios:code:header:chevron @313,587,14,14 deco
+        text @335,586,712,16 t="Code"
+       generic #aspect-ratio-ratios:code:wrap @301,612,758,0
+     generic #aspect-ratio-thumbs @280,657,800,337 hov
+      generic @301,678,758,22
+       heading @301,678,758,22 t="Thumbnails"
+      generic @301,712,758,213
+       generic @301,712,758,213
+        generic @301,712,160,160
+         generic #aspect-ratio-a @301,713,160,158
+          generic @301,713,160,160
+           generic @301,713,160,160
+            generic @301,713,160,160
+            image @301,713,160,160 deco trim_end=1 trim_start=0
+          generic @301,713,160,158
+        generic @473,712,160,120
+         generic #aspect-ratio-b @473,713,160,118
+          generic @473,713,160,120
+           generic @473,713,160,120
+            generic @473,713,160,120
+            image @473,713,160,120 deco trim_end=1 trim_start=0
+          generic @473,713,160,118
+        generic @645,712,160,213
+         generic #aspect-ratio-c @645,713,160,211
+          generic @645,713,160,213
+           generic @645,713,160,213
+            generic @645,713,160,213
+            image @645,713,160,213 deco trim_end=1 trim_start=0
+          generic @645,713,160,211
+      generic #aspect-ratio-thumbs:code @301,937,758,36
+       button #aspect-ratio-thumbs:code:header @301,937,758,36 lb="Code" tab
+        image #aspect-ratio-thumbs:code:header:chevron @313,948,14,14 deco
+        text @335,947,712,16 t="Code"
+       generic #aspect-ratio-thumbs:code:wrap @301,973,758,0
