@@ -1,5 +1,5 @@
 //! WAI-ARIA 1.2 semantics, keyboard navigation, and 0 Hz idle guarantees for `SwatchPicker`
-//! (ColorSwatches), `Banner::callout`, `StatusDot`, `ResultView`, and `EmptyState`.
+//! (ColorSwatches), `Banner::callout`, `StatusIndicator`, `ResultView`, and `EmptyState`.
 
 #![forbid(unsafe_code)]
 
@@ -10,7 +10,8 @@ use std::cell::Cell;
 use common::{focused, has, key, node};
 use weft::{Color, ColorExt, Cx, Direction, El, KeyEvent, Runtime, col};
 use weft_kit::{
-    Banner, EmptyState, ResultKind, ResultView, StatusDot, StatusState, Swatch, SwatchPicker, Tone,
+    Banner, EmptyState, ResultKind, ResultView, StatusIndicator, StatusState, Swatch, SwatchPicker,
+    Tone,
 };
 
 struct Ui {
@@ -87,21 +88,21 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
         .child(Banner::callout("co_accent", Tone::Accent, "New version available.").build(cx))
         .child(Banner::callout("co_neutral", Tone::Neutral, "Note about settings.").build(cx))
         .child(
-            StatusDot::state(StatusState::Degraded)
+            StatusIndicator::state(StatusState::Degraded)
                 .key("st_deg_dot")
                 .dot_only()
                 .build(cx),
         )
-        .child(StatusDot::tone(Tone::Danger).key("st_tone").build(cx))
+        .child(StatusIndicator::tone(Tone::Danger).key("st_tone").build(cx))
         .child(
-            StatusDot::state(StatusState::Online)
+            StatusIndicator::state(StatusState::Online)
                 .key("st_online")
                 .detail("99.98%")
                 .pulse(false)
                 .build(cx),
         )
         .child(
-            StatusDot::state(StatusState::Offline)
+            StatusIndicator::state(StatusState::Offline)
                 .key("st_plain")
                 .build(cx),
         )
@@ -241,7 +242,7 @@ fn status_dot_always_has_accessible_name_and_exposes_detail_as_description() {
         tone_only["name"]
             .as_str()
             .is_some_and(|n| !n.trim().is_empty()),
-        "StatusDot::tone() must still have a non-empty accessible name: {tone_only}"
+        "StatusIndicator::tone() must still have a non-empty accessible name: {tone_only}"
     );
 
     let online = node(&mut rt, "st_online");

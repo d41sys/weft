@@ -5,9 +5,9 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon, row, text};
 
-use crate::badge::Badge;
 use crate::choice::Tone;
 use crate::look::{Handler, disclosure_body, disclosure_chevron, held, hover, pressable, quick};
+use crate::tag::Tag;
 
 /// One hierarchical row in a [`TreeTable`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -175,7 +175,7 @@ impl<S: 'static> TreeTable<S> {
                 .color(c.text_strong),
         );
         if let Some((b_txt, tone)) = &r.badge {
-            first = first.child(Badge::new(b_txt.clone()).tone(*tone).build(cx));
+            first = first.child(Tag::new(b_txt.clone()).tone(*tone).build(cx));
         }
 
         let mut tr = row()

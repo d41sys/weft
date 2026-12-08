@@ -2,7 +2,7 @@
 
 use weft::{Builtin, Cx, El, col, row, text, wrap_row};
 use weft_kit::{
-    Avatar, Badge, Banner, EmptyState, ProgressBar, Spinner, Toast, ToastPlace, ToastStack, Tone,
+    Avatar, Banner, EmptyState, ProgressBar, Spinner, Tag, Toast, ToastPlace, ToastStack, Tone,
 };
 
 use super::{button, readout, specimen};
@@ -57,17 +57,17 @@ pub fn feedback(s: &Kit, cx: &Cx) -> El<Kit> {
             wrap_row()
                 .gap(t.spacing.s2)
                 .line_gap(t.spacing.s2)
-                .child(Badge::new("New").build(cx))
-                .child(Badge::new("Beta").tone(Tone::Accent).build(cx))
-                .child(Badge::new("Live").tone(Tone::Success).build(cx))
-                .child(Badge::new("Slow").tone(Tone::Warning).build(cx))
-                .child(Badge::new("99+").tone(Tone::Danger).build(cx)),
+                .child(Tag::new("New").build(cx))
+                .child(Tag::new("Beta").tone(Tone::Accent).build(cx))
+                .child(Tag::new("Live").tone(Tone::Success).build(cx))
+                .child(Tag::new("Slow").tone(Tone::Warning).build(cx))
+                .child(Tag::new("99+").tone(Tone::Danger).build(cx)),
         )
         .child(
             row()
                 .gap(t.spacing.s2)
                 .align(weft::Align::Center)
-                .child(Badge::dot("Online").tone(Tone::Success).build(cx))
+                .child(Tag::dot("Online").tone(Tone::Success).build(cx))
                 .child(
                     text("Dot with a name for tools")
                         .font_size(t.text.sm.size)
@@ -201,7 +201,7 @@ pub fn feedback(s: &Kit, cx: &Cx) -> El<Kit> {
                 .line_gap(gap)
                 .child(specimen(t, "Progress bar", progress))
                 .child(specimen(t, "Spinner", spinners))
-                .child(specimen(t, "Badge", badges))
+                .child(specimen(t, "Tag", badges))
                 .child(specimen(t, "Avatar", avatars))
                 .child(specimen(t, "Toast", toasts))
                 .child(specimen(t, "Empty state", empty)),

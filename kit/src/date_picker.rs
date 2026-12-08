@@ -9,6 +9,7 @@ use weft::{
 };
 
 use crate::choice::Tone;
+use crate::input_shell::InputShell;
 use crate::look::{
     Handler, held, hover, overlay_border, popover_enter, popover_exit, pressable, quick,
     selected_fill, tone_tint,
@@ -558,37 +559,32 @@ impl<S: 'static> DatePicker<S> {
             .map_or_else(|| self.placeholder.clone(), DateValue::to_iso);
         let has_val = self.model.selected.is_some();
 
-        let mut trig = row()
+        let mut trig = InputShell::new()
             .key(anchor.clone())
             .role(Role::Button)
             .label(format!("{}: {display}", self.label))
-            .expanded(self.model.open)
-            .min_w(168.0)
-            .h(36.0)
-            .pad_xy(t.spacing.s3, 0.0)
+            .focused(self.model.open)
             .gap(t.spacing.s2)
-            .align(Align::Center)
-            .radius(t.radii.medium)
-            .fill(c.raised)
-            .border(1.0, if self.model.open { c.accent } else { c.line })
-            .hover_border(c.line_strong)
-            .hover_fill(crate::look::hover_surface(t, c.raised))
-            .pressed_fill(crate::look::held_surface(t, c.raised))
-            .pressed_scale(crate::look::PRESS_SCALE_CARD)
-            .animate(quick(t))
-            .child(icon(Builtin::Calendar).size(14.0).color(c.text_muted).el())
+            .pad_x(t.spacing.s3, t.spacing.s3)
+            .leading_icon(Builtin::Calendar)
             .child(
                 text(display)
                     .font_size(crate::look::input_font_size(t))
                     .color(if has_val { c.text_strong } else { c.text_muted })
                     .grow(1.0),
             )
-            .child(
+            .trailing(
                 icon(Builtin::ChevronDown)
                     .size(12.0)
                     .color(c.text_muted)
                     .el(),
-            );
+            )
+            .build(cx)
+            .expanded(self.model.open)
+            .min_w(168.0)
+            .hover_fill(crate::look::hover_surface(t, c.raised))
+            .pressed_fill(crate::look::held_surface(t, c.raised))
+            .pressed_scale(crate::look::PRESS_SCALE_CARD);
 
         if let Some(get) = self.get {
             trig = trig.on_press_with(move |s, _| get(s).toggle());
@@ -706,39 +702,16 @@ impl<S: 'static> DateField<S> {
         };
         let seg_keys: Vec<String> = (0..3).map(|i| format!("{}:seg:{i}", self.key)).collect();
 
-        let mut shell = row()
+        let mut shell = InputShell::new()
             .key(self.key.clone())
             .role(Role::Group)
             .label(self.label)
-            .h(36.0)
-            .shrink(0.0)
-            .align(Align::Center)
+            .focused(focused)
+            .disabled(self.disabled)
             .gap(2.0)
-            .pad_edges(weft::Edges {
-                top: 0.0,
-                right: 5.0,
-                bottom: 0.0,
-                left: 10.0,
-            })
-            .fill(if self.disabled { c.sunken } else { c.raised })
-            .border(1.0, if focused { c.accent } else { c.line })
-            .radius(t.radii.medium)
-            .animate(quick(t))
-            .child(
-                icon(Builtin::Calendar)
-                    .size(15.0)
-                    .color(c.text_muted)
-                    .el()
-                    .pad_edges(weft::Edges {
-                        top: 0.0,
-                        right: 6.0,
-                        bottom: 0.0,
-                        left: 0.0,
-                    }),
-            );
-        if self.disabled {
-            shell = shell.disabled(true).opacity(0.55);
-        }
+            .pad_x(10.0, 5.0)
+            .leading_icon(Builtin::Calendar)
+            .child(el().w(4.0).shrink(0.0));
 
         for (idx, seg) in segs.into_iter().enumerate() {
             if idx > 0 {
@@ -862,7 +835,7 @@ impl<S: 'static> DateField<S> {
             shell = shell.child(pill);
         }
 
-        shell
+        shell.build(cx).shrink(0.0)
     }
 }
 

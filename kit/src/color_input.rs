@@ -9,6 +9,7 @@ use weft::{
 };
 
 use crate::color_picker::{ColorPicker, Hsv};
+use crate::input_shell::InputShell;
 use crate::look::{
     Handler, held_surface, hover_surface, popover_enter, popover_exit, pressable, quick,
 };
@@ -248,21 +249,16 @@ impl<S: 'static> ColorInput<S> {
         }
         let fmt_pill = pressable(t, fmt_pill, false);
 
-        let shell = row()
+        let shell = InputShell::new()
             .key(anchor_key.clone())
-            .w_full()
-            .h(36.0)
-            .align(Align::Center)
+            .focused(focused)
             .gap(8.0)
-            .pad_xy(6.0, 0.0)
-            .fill(c.raised)
-            .border(1.0, if focused { c.accent } else { c.line })
-            .hover_border(if focused { c.accent } else { c.line_strong })
-            .radius(t.radii.medium)
-            .animate(quick(t))
+            .pad_x(6.0, 6.0)
             .child(swatch)
             .child(field)
-            .child(fmt_pill);
+            .trailing(fmt_pill)
+            .build(cx)
+            .w_full();
 
         if !self.model.open {
             return el().key(self.key).w_full().child(shell);

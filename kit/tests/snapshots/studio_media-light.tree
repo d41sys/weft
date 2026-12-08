@@ -206,9 +206,9 @@ generic @0,0,1100,2020
        image @347.5,392.5,13,13 deco
       button #os-xform:rot-ccw @373,386,26,26 lb="Rotate -15 degrees" tab
        image @379.5,392.5,13,13 deco
-      generic @405,399,434.22,0
-      generic @845.22,388,52.59,22
-       text @853.22,392.5,36.59,13 t="3 snap"
+      generic @405,399,432.74,0
+      generic @843.74,389,54.06,20
+       text @852.74,392.5,36.06,13 t="3 snap"
       text @903.8,392.5,163.2,13 t="X 286  Y 58  W 184  H 74"
    generic @232,449,848,251
     generic @232,449,848,33
@@ -330,9 +330,9 @@ generic @0,0,1100,2020
       generic #os-peers @232,765,490.88,266
        generic @245,778,464.88,24
         text @245,782,93.14,16 t="Design Canvas"
-        generic @344.14,779,45.08,22
-         text @352.14,783.5,29.08,13 t="3 live"
-        generic @395.22,790,147.29,0
+        generic @344.14,780,46.59,20
+         text @353.14,783.5,28.59,13 t="3 live"
+        generic @396.73,790,145.78,0
         button #os-peers:peer-ada @548.51,778,49.65,24 lb="Toggle Ada presence" ck tab
          generic @557.51,787,6,6
          text @568.51,783.5,20.65,13 t="Ada"
@@ -418,11 +418,11 @@ generic @0,0,1100,2020
       text @232,1094,848,13 t="Inline gallery preview strip with fullscreen modal lightbox, keyboard navigation, zoom, and filmstrip."
     generic #os-photo @232,1115,848,265
      generic @245,1128,822,31
-      generic @245,1128,647.54,31
-       text @245,1128,647.54,16 t="Metal Shader Pass"
-       text @245,1146,647.54,13 t="3840 × 2160 · PNG"
-      generic @900.54,1132.5,38.56,22
-       text @908.54,1137,22.56,13 t="1 / 4"
+      generic @245,1128,645.76,31
+       text @245,1128,645.76,16 t="Metal Shader Pass"
+       text @245,1146,645.76,13 t="3840 × 2160 · PNG"
+      generic @898.76,1133.5,40.34,20
+       text @907.76,1137,22.34,13 t="1 / 4"
       button #os-photo:open @947.1,1129.5,119.9,28 lb="Open Metal Shader Pass in lightbox" tab
        image @957.1,1137,13,13 deco
        text @976.1,1136,80.9,15 t="Open lightbox"

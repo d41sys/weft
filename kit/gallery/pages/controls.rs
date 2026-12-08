@@ -2,7 +2,7 @@
 
 use weft::{Cx, El, col, row, text_field, wrap_row};
 use weft_kit::{
-    Check, Checkbox, Choice, Combobox, Field, RadioGroup, Segmented, Slider, Stepper, Switch,
+    Check, Checkbox, Choice, Combobox, Field, NumberInput, RadioGroup, Segmented, Slider, Switch,
 };
 
 use super::{input, readout, specimen};
@@ -114,7 +114,8 @@ pub fn controls(s: &Kit, cx: &Cx) -> El<Kit> {
     let stepper = col()
         .gap(t.spacing.s2)
         .child(
-            Stepper::new("quantity", "Quantity", "Fewer", "More")
+            NumberInput::new("quantity", "Quantity")
+                .steppers("Fewer", "More")
                 .range(0.0, 10.0)
                 .step(0.5)
                 .decimals(1)
@@ -169,7 +170,7 @@ pub fn controls(s: &Kit, cx: &Cx) -> El<Kit> {
                 .child(specimen(t, "Radio group and segmented control", choosing))
                 .child(specimen(t, "Switch", switches))
                 .child(specimen(t, "Slider", slider))
-                .child(specimen(t, "Stepper", stepper))
+                .child(specimen(t, "NumberInput", stepper))
                 .child(specimen(t, "Labelled field", field))
                 .child(specimen(t, "Combobox", combo)),
         )

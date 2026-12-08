@@ -365,24 +365,24 @@ generic @0,0,1100,1120 hov
    heading @540,509,210,21 t="Europe"
    option #region:list:1 @540,530,210,28 lb="Paris" foc tab
     generic @550,536,16,16
-    text @574,536.5,166,15 t="Paris"
+    text @574,536,166,16 t="Paris"
    option #region:list:2 @540,558,210,28 lb="Berlin" tab
     generic @550,564,16,16
-    text @574,564.5,166,15 t="Berlin"
+    text @574,564,166,16 t="Berlin"
    option #region:list:3 @540,586,210,28 lb="Lisbon" tab
     generic @550,592,16,16
-    text @574,592.5,166,15 t="Lisbon"
+    text @574,592,166,16 t="Lisbon"
    generic @540,614,210,9
     separator @540,618,210,1
    heading @540,623,210,21 t="Asia"
    option #region:list:6 @540,644,210,28 lb="Tokyo" tab
     generic @550,650,16,16
-    text @574,650.5,166,15 t="Tokyo"
+    text @574,650,166,16 t="Tokyo"
    option #region:list:7 @540,672,210,28 lb="Seoul" tab
     generic @550,678,16,16
-    text @574,678.5,166,15 t="Seoul"
+    text @574,678,166,16 t="Seoul"
    generic @540,700,210,9
     separator @540,704,210,1
    option #region:list:9 @540,709,210,28 lb="Antarctica (none)" dis
     generic @550,715,16,16 dis
-    text @574,715.5,166,15 t="Antarctica (none)" dis
+    text @574,715,166,16 t="Antarctica (none)" dis

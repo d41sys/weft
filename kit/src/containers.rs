@@ -1,77 +1,18 @@
-//! Clean layout, display, and disclosure containers: [`Divider`], [`Grip`], [`Keybind`],
-//! [`Collapsible`], [`Accordion`], [`List`], and [`RollingText`].
+//! Clean layout, display, and disclosure containers: [`Grip`], [`Collapsible`], [`Accordion`],
+//! [`List`], and [`RollingText`].
 
 use std::rc::Rc;
 
 use weft::{Align, Builtin, Cx, El, Key, KeyEvent, Role, col, el, icon, row, text};
 
-use crate::badge::Badge;
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{
-    Action, Handler, disclosure_body, disclosure_chevron, held, hover, panel_surface, pressable,
-    quick, selected_fill, snappy, tone_ink,
+    Action, Handler, disclosure_body, disclosure_chevron, held, hover, pressable, quick,
+    selected_fill, snappy, tone_ink,
 };
-
-// ---- Divider ----
-
-/// A 1 px hairline divider, horizontal (default) or vertical, with an optional subtle label.
-pub struct Divider {
-    vertical: bool,
-    label: Option<String>,
-}
-
-impl Divider {
-    /// Creates a horizontal hairline divider.
-    pub fn horizontal() -> Divider {
-        Divider {
-            vertical: false,
-            label: None,
-        }
-    }
-
-    /// Creates a vertical hairline divider.
-    pub fn vertical() -> Divider {
-        Divider {
-            vertical: true,
-            label: None,
-        }
-    }
-
-    /// Adds a subtle centered text label along a horizontal divider.
-    pub fn label(mut self, words: impl Into<String>) -> Self {
-        self.label = Some(words.into());
-        self
-    }
-
-    /// Builds the divider element.
-    pub fn build<S>(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let line_color = t.colors.line;
-        if self.vertical {
-            return el()
-                .w(1.0)
-                .h_full()
-                .min_h(16.0)
-                .shrink(0.0)
-                .fill(line_color);
-        }
-        match self.label {
-            Some(words) => row()
-                .w_full()
-                .align(Align::Center)
-                .gap(t.spacing.s3)
-                .child(el().h(1.0).grow(1.0).fill(line_color))
-                .child(
-                    text(words)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(t.colors.text_muted),
-                )
-                .child(el().h(1.0).grow(1.0).fill(line_color)),
-            None => el().w_full().h(1.0).shrink(0.0).fill(line_color),
-        }
-    }
-}
+use crate::tag::Tag;
 
 // ---- Grip ----
 
@@ -110,96 +51,6 @@ impl Grip {
                 .child(col().gap(2.5).child(dot()).child(dot()).child(dot()))
                 .child(col().gap(2.5).child(dot()).child(dot()).child(dot()))
         }
-    }
-}
-
-// ---- Keybind ----
-
-/// Visual appearance of a [`Keybind`] hint.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum KeybindVariant {
-    /// Individual raised keycap pills with a subtle border (default).
-    #[default]
-    Boxed,
-    /// Quiet tinted keycap pills with no border.
-    Subtle,
-    /// Compact monospace text with no keycap chrome.
-    Inline,
-}
-
-/// Clean keyboard shortcut hint rendered as keycaps or inline text.
-pub struct Keybind {
-    keys: Vec<String>,
-    variant: KeybindVariant,
-    label: Option<String>,
-}
-
-impl Keybind {
-    /// Creates a keybind display from keycap strings (e.g. `["⌘", "K"]`).
-    pub fn new(keys: impl IntoIterator<Item = impl Into<String>>) -> Keybind {
-        Keybind {
-            keys: keys.into_iter().map(Into::into).collect(),
-            variant: KeybindVariant::Boxed,
-            label: None,
-        }
-    }
-
-    /// Sets the visual variant (`Boxed`, `Subtle`, or `Inline`).
-    pub fn variant(mut self, variant: KeybindVariant) -> Self {
-        self.variant = variant;
-        self
-    }
-
-    /// Sets the spoken label for assistive tools.
-    pub fn label(mut self, words: impl Into<String>) -> Self {
-        self.label = Some(words.into());
-        self
-    }
-
-    /// Builds the keybind element.
-    pub fn build<S>(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let c = &t.colors;
-        let a11y = self.label.unwrap_or_else(|| self.keys.join(" "));
-        if self.variant == KeybindVariant::Inline {
-            return text(self.keys.join(" "))
-                .role(Role::Group)
-                .label(a11y)
-                .font_size(t.text.xs.size)
-                .weight(t.text.weight.medium)
-                .color(c.text_muted);
-        }
-        let mut out = row()
-            .role(Role::Group)
-            .label(a11y)
-            .shrink(0.0)
-            .align(Align::Center)
-            .gap(3.0);
-        for k in self.keys {
-            let mut cap = row()
-                .min_w(20.0)
-                .h(20.0)
-                .pad_xy(5.0, 0.0)
-                .radius(t.radii.small)
-                .center()
-                .child(
-                    text(k)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(if self.variant == KeybindVariant::Boxed {
-                            c.text_body
-                        } else {
-                            c.text_muted
-                        }),
-                );
-            cap = match self.variant {
-                KeybindVariant::Boxed => cap.fill(c.raised).border(1.0, c.line_strong),
-                KeybindVariant::Subtle => cap.fill(c.sunken),
-                KeybindVariant::Inline => cap,
-            };
-            out = out.child(cap);
-        }
-        out
     }
 }
 
@@ -322,7 +173,7 @@ impl<S: 'static> Collapsible<S> {
         }
 
         if let Some((words, tone)) = self.badge {
-            header = header.child(Badge::new(words).tone(tone).build(cx));
+            header = header.child(Tag::new(words).tone(tone).build(cx));
         }
 
         if let Some(cb) = self.on_toggle
@@ -338,7 +189,7 @@ impl<S: 'static> Collapsible<S> {
         let key_str = self.key.as_str().to_string();
         let mut root = col().key(self.key).w_full();
         if self.bordered {
-            root = panel_surface(t, root).clip();
+            root = card_frame(t, CardStyle::Panel, root).clip();
         }
         root = root.child(header);
         let has_body = self.open && self.body.is_some();
@@ -709,7 +560,7 @@ impl<S: 'static> List<S> {
             }
             line = line.child(text_col);
             if let Some((w, tone)) = item.badge {
-                line = line.child(Badge::new(w).tone(tone).build(cx));
+                line = line.child(Tag::new(w).tone(tone).build(cx));
             }
             if any_shortcut {
                 let mut sc_slot = row()
@@ -719,11 +570,11 @@ impl<S: 'static> List<S> {
                     .align(Align::Center);
                 if let Some(sc) = item.shortcut {
                     let variant = if item.selected {
-                        KeybindVariant::Boxed
+                        KbdVariant::Boxed
                     } else {
-                        KeybindVariant::Subtle
+                        KbdVariant::Subtle
                     };
-                    sc_slot = sc_slot.child(Keybind::new(sc).variant(variant).build(cx));
+                    sc_slot = sc_slot.child(Kbd::new(sc).variant(variant).build(cx));
                 }
                 line = line.child(sc_slot);
             }

@@ -2,7 +2,7 @@
 
 use weft::{Align, Cx, El, Key, Role, col, row, text};
 
-use crate::badge::Avatar;
+use crate::avatar::Avatar;
 use crate::choice::Tone;
 
 /// Live availability presence state overlaid on a [`Persona`] avatar.

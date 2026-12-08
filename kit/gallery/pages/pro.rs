@@ -5,7 +5,7 @@
 use weft::{Align, Builtin, Cx, El, Role, col, row, text};
 use weft_kit::{
     CheckTree, CheckTreeNode, CodeView, ColorInput, Dock, DockItem, FindBar, GroupedTab,
-    InlineEdit, Inspector, InspectorRow, InspectorSection, LineMark, NumberField, Switch,
+    InlineEdit, Inspector, InspectorRow, InspectorSection, LineMark, NumberInput, Switch,
     SwitchSize, TabGroupSpec, TabGroups, Tone, TreeTable, TreeTableRow,
 };
 
@@ -240,7 +240,7 @@ pub fn pro(s: &Kit, cx: &Cx) -> El<Kit> {
                 _ => k.pro_insp_open[1] = !k.pro_insp_open[1],
             })
             .on_reset_all(|k: &mut Kit, _| {
-                k.pro_insp_radius = 8.0;
+                k.pro_insp_radius.set(8.0);
                 k.pro_insp_blur = true;
             })
             .section(InspectorSection::new(
@@ -250,18 +250,18 @@ pub fn pro(s: &Kit, cx: &Cx) -> El<Kit> {
                 [
                     InspectorRow::new(
                         "Corner radius",
-                        NumberField::new("pro-insp-r", "Corner radius", s.pro_insp_radius)
-                            .prefix("R")
+                        NumberInput::new("pro-insp-r", "Corner radius")
+                            .scrub("R")
                             .unit("px")
                             .range(0.0, 24.0)
-                            .bind(&s.pro_insp_r_model, |k: &mut Kit| &mut k.pro_insp_r_model)
-                            .on_change(|k: &mut Kit, _, v| k.pro_insp_radius = v)
-                            .build(cx),
+                            .bind(&s.pro_insp_radius, |k: &mut Kit| &mut k.pro_insp_radius)
+                            .build(cx)
+                            .w_full(),
                     )
                     .resettable(
-                        (s.pro_insp_radius - 8.0).abs() > 0.01,
+                        (s.pro_insp_radius.value() - 8.0).abs() > 0.01,
                         |k: &mut Kit, _| {
-                            k.pro_insp_radius = 8.0;
+                            k.pro_insp_radius.set(8.0);
                         },
                     ),
                     InspectorRow::new(

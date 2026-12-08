@@ -1,0 +1,363 @@
+//! [`InputShell`]: the one frame round a field. A [`TextInput`](crate::TextInput), a
+//! [`Textarea`](crate::Textarea), a [`Combobox`](crate::Combobox), a
+//! [`ColorInput`](crate::ColorInput), a [`NumberInput`](crate::NumberInput), the date and time
+//! fields, a [`TagInput`](crate::TagInput) and the cells of an [`InputOtp`](crate::InputOtp) sit
+//! in it, and their inner buttons are [`IconButton`](crate::IconButton)s of
+//! [`InputSize::action`].
+
+use weft::{Align, Builtin, Cx, Edges, El, Key, Role, Theme, el, icon, row, text};
+
+use crate::button::ButtonSize;
+use crate::look::{control_border, input_font_size, quick};
+
+/// How high a field is: `32` / `36` / `40` px, the heights of the buttons of the same names.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum InputSize {
+    /// Compact 32 px field.
+    Small,
+    /// Standard 36 px field.
+    #[default]
+    Medium,
+    /// Generous 40 px field.
+    Large,
+}
+
+impl InputSize {
+    /// The height of the field in px.
+    pub fn height(self) -> f32 {
+        match self {
+            InputSize::Small => 32.0,
+            InputSize::Medium => 36.0,
+            InputSize::Large => 40.0,
+        }
+    }
+
+    /// The size of the buttons inside a field of this size: 8 px lower than the field, so they
+    /// sit 3 px from its edges.
+    pub fn action(self) -> ButtonSize {
+        match self {
+            InputSize::Small => ButtonSize::XSmall,
+            InputSize::Medium => ButtonSize::Compact,
+            InputSize::Large => ButtonSize::Small,
+        }
+    }
+
+    pub(crate) fn pad_x(self) -> f32 {
+        match self {
+            InputSize::Small => 9.0,
+            InputSize::Medium => 11.0,
+            InputSize::Large => 13.0,
+        }
+    }
+
+    pub(crate) fn icon_size(self) -> f32 {
+        match self {
+            InputSize::Small => 14.0,
+            InputSize::Medium => 15.0,
+            InputSize::Large => 16.0,
+        }
+    }
+
+    /// The size of the typed text in a field of this size.
+    pub(crate) fn text_size(self, t: &Theme) -> f32 {
+        match self {
+            InputSize::Small => (input_font_size(t) - 0.5).max(11.0),
+            InputSize::Medium => input_font_size(t),
+            InputSize::Large => input_font_size(t) + 1.0,
+        }
+    }
+}
+
+/// The frame of a field: its height, its fill, its line (accent while it has the focus, danger
+/// while it is invalid, stronger under the pointer), its corners, and its slots: a picture and
+/// a muted addon before what is typed, buttons and an addon after it. It is sunken when read only
+/// or disabled, and dimmed when disabled. It is as wide as what is in it; a field that fills its
+/// row says `.w_full()` on what `build` returns. What is typed, and the keys and handlers, are the
+/// field's own: it puts them in with [`InputShell::child`] and on the element `build` returns.
+pub struct InputShell<S> {
+    key: Option<Key>,
+    role: Option<Role>,
+    label: Option<String>,
+    size: InputSize,
+    focused: bool,
+    invalid: bool,
+    disabled: bool,
+    read_only: bool,
+    multiline: bool,
+    pad: Option<(f32, f32)>,
+    gap: f32,
+    leading: Option<Builtin>,
+    prefix: Option<String>,
+    suffix: Option<String>,
+    body: Vec<El<S>>,
+    trailing: Vec<El<S>>,
+    addon: Option<El<S>>,
+}
+
+impl<S: 'static> Default for InputShell<S> {
+    fn default() -> Self {
+        InputShell::new()
+    }
+}
+
+impl<S: 'static> InputShell<S> {
+    /// An empty medium frame.
+    pub fn new() -> InputShell<S> {
+        InputShell {
+            key: None,
+            role: None,
+            label: None,
+            size: InputSize::Medium,
+            focused: false,
+            invalid: false,
+            disabled: false,
+            read_only: false,
+            multiline: false,
+            pad: None,
+            gap: 6.0,
+            leading: None,
+            prefix: None,
+            suffix: None,
+            body: Vec::new(),
+            trailing: Vec::new(),
+            addon: None,
+        }
+    }
+
+    /// Sets the key of the frame.
+    pub fn key(mut self, key: impl Into<Key>) -> Self {
+        self.key = Some(key.into());
+        self
+    }
+
+    /// The role of the frame for tools (`Group` for a field of several parts, `ComboBox`).
+    pub fn role(mut self, role: Role) -> Self {
+        self.role = Some(role);
+        self
+    }
+
+    /// The name of the frame for tools.
+    pub fn label(mut self, words: impl Into<String>) -> Self {
+        self.label = Some(words.into());
+        self
+    }
+
+    /// Sets the height ([`InputSize::Medium`] unless told otherwise).
+    pub fn size(mut self, size: InputSize) -> Self {
+        self.size = size;
+        self
+    }
+
+    /// The field has the focus: the line is the accent.
+    pub fn focused(mut self, on: bool) -> Self {
+        self.focused = on;
+        self
+    }
+
+    /// The value is not valid: the line is the danger colour (2 px while focused).
+    pub fn invalid(mut self, on: bool) -> Self {
+        self.invalid = on;
+        self
+    }
+
+    /// The field takes no input: sunken and dimmed.
+    pub fn disabled(mut self, on: bool) -> Self {
+        self.disabled = on;
+        self
+    }
+
+    /// The value can be read and copied, not changed: sunken.
+    pub fn read_only(mut self, on: bool) -> Self {
+        self.read_only = on;
+        self
+    }
+
+    /// The frame grows with what is in it (a text area, tags that wrap), from the height of its
+    /// size up, with room above and below.
+    pub fn multiline(mut self, on: bool) -> Self {
+        self.multiline = on;
+        self
+    }
+
+    /// The room before and after what is in the frame, in px (the size's room before, and 3 px
+    /// after when there are buttons, unless told otherwise).
+    pub fn pad_x(mut self, start: f32, end: f32) -> Self {
+        self.pad = Some((start, end));
+        self
+    }
+
+    /// The room between the parts in the frame (6 px unless told otherwise).
+    pub fn gap(mut self, px: f32) -> Self {
+        self.gap = px;
+        self
+    }
+
+    /// A muted picture before what is typed.
+    pub fn leading_icon(mut self, glyph: Builtin) -> Self {
+        self.leading = Some(glyph);
+        self
+    }
+
+    /// Muted words on a sunken addon before the field (`https://`, `@`).
+    pub fn prefix(mut self, words: impl Into<String>) -> Self {
+        self.prefix = Some(words.into());
+        self
+    }
+
+    /// Muted words on a sunken addon after the field (`.dev`, `USD`).
+    pub fn suffix(mut self, words: impl Into<String>) -> Self {
+        self.suffix = Some(words.into());
+        self
+    }
+
+    /// Appends what is typed, or a part of it.
+    pub fn child(mut self, el: El<S>) -> Self {
+        self.body.push(el);
+        self
+    }
+
+    /// Appends a button (an [`IconButton`](crate::IconButton) of [`InputSize::action`]) or a
+    /// picture after what is typed.
+    pub fn trailing(mut self, el: El<S>) -> Self {
+        self.trailing.push(el);
+        self
+    }
+
+    /// An element of the app's after the suffix, set off by a line (a copy button, a unit
+    /// picker).
+    pub fn addon(mut self, el: El<S>) -> Self {
+        self.addon = Some(el);
+        self
+    }
+
+    /// Builds the frame element.
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let border = if self.invalid {
+            c.danger
+        } else if self.focused {
+            c.accent
+        } else {
+            control_border(t)
+        };
+        let fill = if self.disabled || self.read_only {
+            c.sunken
+        } else {
+            c.raised
+        };
+        let h = self.size.height();
+        let pad_start = self.size.pad_x();
+        let (pad_start, pad_end) = self.pad.unwrap_or((
+            pad_start,
+            if self.trailing.is_empty() {
+                pad_start
+            } else {
+                3.0
+            },
+        ));
+        let pad_y = if self.multiline {
+            t.spacing.s1 + 2.0
+        } else {
+            0.0
+        };
+        let text_size = self.size.text_size(t);
+
+        let mut inner = row()
+            .align(if self.multiline {
+                Align::Start
+            } else {
+                Align::Center
+            })
+            .gap(self.gap)
+            .pad_edges(Edges {
+                top: pad_y,
+                right: pad_end,
+                bottom: pad_y,
+                left: pad_start,
+            });
+        if let Some(glyph) = self.leading {
+            inner = inner.child(
+                icon(glyph)
+                    .size(self.size.icon_size())
+                    .color(c.text_muted)
+                    .el()
+                    .shrink(0.0),
+            );
+        }
+        inner = inner.children(self.body).children(self.trailing);
+
+        let has_addons = self.prefix.is_some() || self.suffix.is_some() || self.addon.is_some();
+        let mut frame = if has_addons {
+            let mut frame = row().align(Align::Center).clip();
+            let addon = |words: String| {
+                row()
+                    .h_full()
+                    .pad_xy(t.spacing.s3, 0.0)
+                    .fill(c.sunken)
+                    .center()
+                    .child(text(words).font_size(text_size).color(c.text_muted))
+            };
+            if let Some(p) = self.prefix {
+                frame = frame
+                    .child(addon(p))
+                    .child(el().w(1.0).h_full().fill(c.line));
+            }
+            frame = frame.child(inner.grow(1.0).min_w(0.0).h_full());
+            let has_suffix = self.suffix.is_some();
+            if let Some(sfx) = self.suffix {
+                frame = frame
+                    .child(el().w(1.0).h_full().fill(c.line))
+                    .child(addon(sfx));
+            }
+            if let Some(extra) = self.addon {
+                if has_suffix {
+                    frame = frame.child(el().w(1.0).h_full().fill(c.line));
+                }
+                frame = frame.child(row().pad_xy(3.0, 0.0).center().child(extra));
+            }
+            frame
+        } else {
+            inner
+        };
+        if self.multiline {
+            frame = frame.min_h(h);
+        } else {
+            frame = frame.h(h);
+        }
+        frame = frame
+            .fill(fill)
+            .border(
+                if self.invalid && self.focused {
+                    2.0
+                } else {
+                    1.0
+                },
+                border,
+            )
+            .radius(t.radii.medium)
+            .animate(quick(t));
+        if !self.disabled {
+            frame = frame.hover_border(if self.invalid {
+                c.danger
+            } else if self.focused {
+                c.accent
+            } else {
+                c.line_strong
+            });
+        }
+        if let Some(k) = self.key {
+            frame = frame.key(k);
+        }
+        if let Some(r) = self.role {
+            frame = frame.role(r);
+        }
+        if let Some(l) = self.label {
+            frame = frame.label(l);
+        }
+        if self.disabled {
+            frame = frame.disabled(true).opacity(0.55);
+        }
+        frame
+    }
+}

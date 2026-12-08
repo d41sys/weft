@@ -8,8 +8,8 @@ use std::cell::Cell;
 use common::{focused, has, key, list, node, rect};
 use weft::{Cx, El, Runtime, announced, col};
 use weft_kit::{
-    Avatar, Badge, Banner, Button, ProgressBar, Spinner, StatusDot, StatusState, Toast, ToastPlace,
-    ToastStack, Toasts, Tone, Tooltip, TooltipModel,
+    Avatar, Banner, Button, ProgressBar, Spinner, StatusIndicator, StatusState, Tag, Toast,
+    ToastPlace, ToastStack, Toasts, Tone, Tooltip, TooltipModel,
 };
 
 struct Ui {
@@ -35,8 +35,8 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
                 .build(cx),
         )
         .child(Spinner::new("sp", "Working").size(24.0).build(cx))
-        .child(Badge::new("99+").tone(Tone::Danger).key("badge").build(cx))
-        .child(Badge::dot("Online").key("dot").build(cx))
+        .child(Tag::new("99+").tone(Tone::Danger).key("badge").build(cx))
+        .child(Tag::dot("Online").key("dot").build(cx))
         .child(
             Avatar::new("Ada Lovelace", "AL")
                 .status(Tone::Success, "Online")
@@ -168,7 +168,7 @@ fn a_spinner_is_the_size_asked_for_and_is_named() {
     assert_eq!(node(&mut rt, "sp")["name"], "Working");
 }
 
-// ---- Badge, avatar, banner ----
+// ---- Tag, avatar, banner ----
 
 #[test]
 fn a_dot_has_a_name_and_no_words_and_an_avatar_names_the_person_and_the_status() {
@@ -384,13 +384,13 @@ fn tip_view(s: &TipUi, cx: &Cx) -> El<TipUi> {
             .build(cx),
         )
         .child(
-            StatusDot::state(StatusState::Online)
+            StatusIndicator::state(StatusState::Online)
                 .key("st-online")
                 .pulse(s.pulse)
                 .build(cx),
         )
         .child(
-            StatusDot::tone(Tone::Success)
+            StatusIndicator::tone(Tone::Success)
                 .key("rad-live")
                 .label("Live")
                 .pulse(s.pulse)
@@ -419,11 +419,11 @@ fn idle_tooltip_and_paused_status_indicators_schedule_zero_timers() {
     let mut rt = tip_runtime(false);
     assert!(
         rt.timer_delay().is_none(),
-        "idle tooltip + paused StatusDot must not arm timers, got {:?}",
+        "idle tooltip + paused StatusIndicator must not arm timers, got {:?}",
         rt.timer_delay()
     );
 
-    // Enabling pulse on StatusDot arms a phase timer again.
+    // Enabling pulse on StatusIndicator arms a phase timer again.
     rt.update(|s, _| s.pulse = true);
     rt.advance(0.0);
     assert!(rt.timer_delay().is_some());

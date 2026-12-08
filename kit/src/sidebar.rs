@@ -8,10 +8,11 @@ use weft::{
     text, text_field,
 };
 
+use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
 use crate::look::{
-    collapse_exit, expand_spring, gentle, held, hover, icon_button, quick, reveal_slip,
-    selected_fill, slip_spring, tone_color,
+    collapse_exit, expand_spring, gentle, held, hover, quick, reveal_slip, selected_fill,
+    slip_spring, tone_color,
 };
 
 /// Widths of the pane: open, and collapsed to the rail.
@@ -394,14 +395,15 @@ impl<S: 'static> Sidebar<S> {
         });
         if let Some(toggle) = toggle {
             top = top.child(
-                icon_button(
-                    t,
+                IconButton::new(
                     format!("{key}:toggle"),
-                    &self.toggle_label,
+                    self.toggle_label.clone(),
                     Builtin::Sidebar,
-                    c.text_muted,
-                    toggle,
                 )
+                .size(ButtonSize::XSmall)
+                .tone(Tone::Neutral)
+                .on_press(move |s, a| toggle(s, a))
+                .build(cx)
                 .expanded(!rail),
             );
         }

@@ -371,5 +371,5 @@ generic @0,0,1100,1120 hov
    generic @829,379,246,32
     button #popover-copy @829,379,81.29,32 lb="Copy link" tab
      text @841,387,57.29,16 t="Copy link"
-    generic @918.29,379,51.13,32
+    generic @918.29,385,51.13,20
      text @927.29,388.5,33.13,13 t="Public"

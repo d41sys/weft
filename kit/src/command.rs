@@ -7,11 +7,8 @@ use weft::{
     row, text, text_field,
 };
 
-use crate::containers::{Keybind, KeybindVariant};
-use crate::look::{
-    Action, Handler, dialog_enter, dialog_exit, held, hover, hover_selected, overlay_border,
-    pressable, quick, scrim_for, selected_fill,
-};
+use crate::look::{Action, Handler, dialog_enter, dialog_exit, overlay_border, scrim_for};
+use crate::option_row::OptionRow;
 
 /// State for a [`Command`] box or [`CommandPalette`].
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -372,66 +369,25 @@ impl<S: 'static> Command<S> {
                 }
                 for (idx, item) in items {
                     let is_active = idx == active && !item.disabled;
-                    let mut opt = row()
-                        .key(format!("{}:item:{}", self.key, item.id))
-                        .role(Role::Option)
-                        .label(item.label.clone())
-                        .selected(is_active)
-                        .w_full()
-                        .h(34.0)
-                        .pad_xy(t.spacing.s2, 0.0)
-                        .gap(t.spacing.s2)
-                        .align(Align::Center)
-                        .radius(t.radii.small)
-                        .fill(if is_active {
-                            selected_fill(t)
-                        } else {
-                            weft::Color::TRANSPARENT
-                        })
-                        .hover_fill(if is_active {
-                            hover_selected(t)
-                        } else {
-                            hover(t)
-                        })
-                        .pressed_fill(held(t))
-                        .animate(quick(t));
+                    let mut opt =
+                        OptionRow::new(format!("{}:item:{}", self.key, item.id), item.label)
+                            .selected(is_active)
+                            .highlighted(is_active)
+                            .lead_slot(any_icon)
+                            .focusable(true)
+                            .disabled(item.disabled);
                     if let Some(g) = item.icon {
-                        opt = opt.child(
-                            icon(g)
-                                .size(15.0)
-                                .color(if is_active {
-                                    c.text_strong
-                                } else {
-                                    c.text_muted
-                                })
-                                .el()
-                                .shrink(0.0),
-                        );
-                    } else if any_icon {
-                        opt = opt.child(el().w(15.0).shrink(0.0));
+                        opt = opt.icon(g);
                     }
-                    opt = opt.child(
-                        text(item.label)
-                            .grow(1.0)
-                            .font_size(t.text.sm.size)
-                            .weight(if is_active {
-                                t.text.weight.medium
-                            } else {
-                                t.text.weight.regular
-                            })
-                            .color(c.text_strong),
-                    );
                     if let Some(sc) = item.shortcut {
-                        opt = opt.child(Keybind::new(sc).variant(KeybindVariant::Inline).build(cx));
+                        opt = opt.shortcut(sc);
                     }
-                    if let Some(cb) = &self.on_select
-                        && !item.disabled
-                    {
+                    if let Some(cb) = &self.on_select {
                         let cb = Rc::clone(cb);
                         let id = item.id;
-                        opt = opt.on_press_with(move |s, a| cb(s, a, id.clone()));
+                        opt = opt.on_press(move |s, a| cb(s, a, id.clone()));
                     }
-                    list = list.child(pressable(t, opt, item.disabled));
+                    list = list.child(opt.build(cx));
                 }
             }
         }

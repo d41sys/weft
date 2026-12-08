@@ -1,13 +1,13 @@
-//! Semantic live [`StatusDot`] indicator: compact coloured
-//! indicator dot with optional smooth pulse halo (`cx.phase`, never blocking headless `settle`)
-//! and optional status label.
+//! [`StatusIndicator`]: the one coloured dot that says how something is (online, building,
+//! failing), in three sizes, with a pulse while it is live (`cx.phase`, never blocking a headless
+//! `settle`) and its words beside it.
 
 use weft::{Align, Cx, El, Key, Role, el, row, text};
 
 use crate::choice::Tone;
 use crate::look::tone_color;
 
-/// Built-in semantic preset for [`StatusDot`].
+/// A state with its tone and its words, for [`StatusIndicator::state`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StatusState {
     /// Healthy / online (green).
@@ -46,8 +46,32 @@ impl StatusState {
     }
 }
 
-/// Compact semantic status dot with optional smooth pulse ring and text label.
-pub struct StatusDot {
+/// How big the dot of a [`StatusIndicator`] is.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum StatusSize {
+    /// A 6 px dot, for a row or a tab.
+    Small,
+    /// An 8 px dot.
+    #[default]
+    Medium,
+    /// A 10 px dot, for a card or a legend.
+    Large,
+}
+
+impl StatusSize {
+    /// The diameter of the dot in px.
+    pub fn diameter(self) -> f32 {
+        match self {
+            StatusSize::Small => 6.0,
+            StatusSize::Medium => 8.0,
+            StatusSize::Large => 10.0,
+        }
+    }
+}
+
+/// A coloured dot in a tone, with a pulse ring while it is live and its words beside it. Tools
+/// hear it as a status named by its words (or the tone's name when it has none).
+pub struct StatusIndicator {
     key: Option<Key>,
     tone: Tone,
     fallback_label: &'static str,
@@ -55,7 +79,7 @@ pub struct StatusDot {
     show_label: bool,
     detail: Option<String>,
     pulse: bool,
-    size: f32,
+    size: StatusSize,
 }
 
 fn tone_fallback_label(tone: Tone) -> &'static str {
@@ -68,10 +92,10 @@ fn tone_fallback_label(tone: Tone) -> &'static str {
     }
 }
 
-impl StatusDot {
-    /// Creates a status dot from a [`StatusState`] preset.
-    pub fn state(state: StatusState) -> StatusDot {
-        StatusDot {
+impl StatusIndicator {
+    /// A status from a [`StatusState`]: its tone and its words, pulsing while online or building.
+    pub fn state(state: StatusState) -> StatusIndicator {
+        StatusIndicator {
             key: None,
             tone: state.tone(),
             fallback_label: state.label(),
@@ -79,13 +103,13 @@ impl StatusDot {
             show_label: true,
             detail: None,
             pulse: matches!(state, StatusState::Online | StatusState::Building),
-            size: 8.0,
+            size: StatusSize::Medium,
         }
     }
 
-    /// Creates a status dot with an explicit [`Tone`] and no text label.
-    pub fn tone(tone: Tone) -> StatusDot {
-        StatusDot {
+    /// A status in `tone` with no words (tools hear the tone's name).
+    pub fn tone(tone: Tone) -> StatusIndicator {
+        StatusIndicator {
             key: None,
             tone,
             fallback_label: tone_fallback_label(tone),
@@ -93,7 +117,7 @@ impl StatusDot {
             show_label: true,
             detail: None,
             pulse: false,
-            size: 8.0,
+            size: StatusSize::Medium,
         }
     }
 
@@ -128,22 +152,23 @@ impl StatusDot {
         self
     }
 
-    /// Sets the core dot diameter in logical px (default `8.0`).
-    pub fn size(mut self, px: f32) -> Self {
-        self.size = px.clamp(5.0, 16.0);
+    /// Sets the size of the dot ([`StatusSize::Medium`] unless told otherwise).
+    pub fn size(mut self, size: StatusSize) -> Self {
+        self.size = size;
         self
     }
 
-    /// Builds the status dot element.
+    /// Builds the status element.
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
         let dot_col = tone_color(t, self.tone);
-        let box_sz = self.size + 6.0;
+        let dot = self.size.diameter();
+        let box_sz = dot + 6.0;
         let mut indicator = el().size(box_sz, box_sz).shrink(0.0).center();
         if self.pulse && !cx.reduced_motion() {
             let phase = (cx.phase(0.10) % 16) as f32 / 15.0;
-            let ring_sz = self.size + phase * 6.0;
+            let ring_sz = dot + phase * 6.0;
             let alpha = ((1.0 - phase) * 0.45).clamp(0.0, 0.45);
             let offset = (box_sz - ring_sz) * 0.5;
             indicator = indicator.child(
@@ -157,8 +182,8 @@ impl StatusDot {
             );
         }
         indicator = indicator.child(
-            el().size(self.size, self.size)
-                .radius(self.size * 0.5)
+            el().size(dot, dot)
+                .radius(dot * 0.5)
                 .fill(dot_col)
                 .a11y_hidden(true),
         );

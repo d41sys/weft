@@ -8,11 +8,12 @@ use weft::{
     col, el, icon, path, row, text,
 };
 
-use crate::badge::{Avatar, Badge};
+use crate::avatar::Avatar;
 use crate::choice::Tone;
 use crate::look::{
     Handler, held, hover, pressable, quick, slide_exit, slide_slip, slip_spring, tone_color,
 };
+use crate::tag::Tag;
 
 // ---- Carousel ----
 
@@ -526,7 +527,7 @@ impl StatCard {
     }
 
     /// Builds the KPI stat card element.
-    pub fn build<S>(self, cx: &Cx) -> El<S> {
+    pub fn build<S: 'static>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
 
@@ -538,7 +539,7 @@ impl StatCard {
                 .color(c.text_muted),
         );
         if let Some((words, tone)) = self.delta {
-            top = top.child(Badge::new(words).tone(tone).build(cx));
+            top = top.child(Tag::new(words).tone(tone).build(cx));
         }
 
         let mut mid = row().w_full().align(Align::End).gap(t.spacing.s3).child(

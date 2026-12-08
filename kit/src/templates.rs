@@ -22,7 +22,7 @@ use crate::look::{
     pressable, quick, selected_fill, tone_ink, tone_tint,
 };
 use crate::snippet::Snippet;
-use crate::status_dot::{StatusDot, StatusState};
+use crate::status_indicator::{StatusIndicator, StatusState};
 
 // ---------------------------------------------------------------------------
 // 1. HeroSection (21st-Century Product Hero + CLI Snippet + Trust Bar)
@@ -636,7 +636,7 @@ impl DashboardKpi {
 }
 
 /// Complete composed SaaS analytics dashboard block combining a header with live
-/// [`StatusDot`] and timeframe switch (`7d`/`30d`/`90d`), a 4-up KPI strip, an interactive
+/// [`StatusIndicator`] and timeframe switch (`7d`/`30d`/`90d`), a 4-up KPI strip, an interactive
 /// smooth [`LineChart`], and a GPU [`DonutChart`] breakdown.
 pub struct DashboardBlock<S> {
     key: Key,
@@ -740,7 +740,7 @@ impl<S: 'static> DashboardBlock<S> {
                             .color(c.text_strong),
                     )
                     .child(
-                        StatusDot::state(StatusState::Online)
+                        StatusIndicator::state(StatusState::Online)
                             .pulse(false)
                             .label("Live telemetry · 120 Hz Metal")
                             .build(cx),

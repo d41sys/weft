@@ -1,4 +1,4 @@
-//! Searchable [`MultiSelect`] dropdown displaying selected choices as removable [`Chip`] pills.
+//! Searchable [`MultiSelect`] dropdown displaying selected choices as removable [`Tag`](crate::Tag) pills.
 
 use std::rc::Rc;
 
@@ -12,7 +12,7 @@ use crate::look::{
     selected_fill,
 };
 use crate::search::fuzzy_match;
-use crate::tag_input::Chip;
+use crate::tag::{Tag, TagSize};
 
 /// Open and search-filter state for a [`MultiSelect`] stored in application state `S`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -185,7 +185,9 @@ impl<S: 'static> MultiSelect<S> {
                     .find(|o| &o.value == val)
                     .map(|o| o.label.clone())
                     .unwrap_or_else(|| val.clone());
-                let mut chip = Chip::new(display).key(format!("{}:chip:{val}", self.key));
+                let mut chip = Tag::new(display)
+                    .size(TagSize::Medium)
+                    .key(format!("{}:chip:{val}", self.key));
                 if let Some(ref on_change) = self.on_change {
                     let f = Rc::clone(on_change);
                     let next_list: Vec<String> = self

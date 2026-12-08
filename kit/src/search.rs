@@ -8,7 +8,7 @@ use weft::{
     Act, Align, Builtin, Color, Cx, El, Key, KeyEvent, Role, el, icon, row, text, text_field,
 };
 
-use crate::containers::{Keybind, KeybindVariant};
+use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{
     Action, Handler, PRESS_SCALE_COMPACT, held, hover, hover_selected, pressable, quick,
     selected_fill,
@@ -372,7 +372,7 @@ impl<S: 'static> SearchBar<S> {
                 false,
             ));
         } else if let Some(keys) = self.shortcut {
-            bar = bar.child(Keybind::new(keys).variant(KeybindVariant::Subtle).build(cx));
+            bar = bar.child(Kbd::new(keys).variant(KbdVariant::Subtle).build(cx));
         }
 
         if let Some(cs) = self.case_sensitive {

@@ -1,5 +1,5 @@
 //! Accessibility & arithmetic safety regression tests for Wave 15C (#294):
-//! `Breadcrumb`, `Badge::workflow`, `Persona`, `Timeline`, and `Note` diffstat (`kit/src/notes.rs`).
+//! `Breadcrumb`, `Tag::workflow`, `Persona`, `Timeline`, and `Note` diffstat (`kit/src/notes.rs`).
 
 #![forbid(unsafe_code)]
 
@@ -7,7 +7,7 @@ use accesskit::{Live as AkLive, Node, Role as AkRole};
 use serde_json::Value;
 use weft::{Builtin, Cx, El, Runtime, col};
 use weft_kit::{
-    Badge, Breadcrumb, Note, NoteStepStatus, Persona, PersonaSize, Presence, Timeline,
+    Breadcrumb, Note, NoteStepStatus, Persona, PersonaSize, Presence, Tag, TagSize, Timeline,
     TimelineItem, Tone, WorkflowState,
 };
 
@@ -111,36 +111,32 @@ fn workflow_badge_uses_live_off_and_hides_decorative_icon() {
         let mut root = col().w(600.0).gap(6.0);
         if s.mounted {
             root = root
+                .child(Tag::workflow(WorkflowState::Open).key("st-open").build(cx))
                 .child(
-                    Badge::workflow(WorkflowState::Open)
-                        .key("st-open")
-                        .build(cx),
-                )
-                .child(
-                    Badge::workflow(WorkflowState::InProgress)
+                    Tag::workflow(WorkflowState::InProgress)
                         .key("st-prog")
                         .build(cx),
                 )
                 .child(
-                    Badge::workflow(WorkflowState::Merged)
+                    Tag::workflow(WorkflowState::Merged)
                         .key("st-merged")
                         .build(cx),
                 )
                 .child(
-                    Badge::workflow(WorkflowState::Closed)
+                    Tag::workflow(WorkflowState::Closed)
                         .key("st-closed")
                         .build(cx),
                 )
                 .child(
-                    Badge::workflow(WorkflowState::Draft)
+                    Tag::workflow(WorkflowState::Draft)
                         .key("st-draft")
                         .build(cx),
                 )
                 .child(
-                    Badge::workflow(WorkflowState::Blocked)
+                    Tag::workflow(WorkflowState::Blocked)
                         .key("st-blocked")
                         .label(s.custom_label)
-                        .compact(true)
+                        .size(TagSize::Small)
                         .build(cx),
                 );
         }
@@ -159,30 +155,30 @@ fn workflow_badge_uses_live_off_and_hides_decorative_icon() {
     );
     rt.frame();
 
-    // Attach assistive tool before mounting static workflow Badge pills.
+    // Attach assistive tool before mounting static workflow Tag pills.
     let _ = rt.a11y_tree_update();
     assert_eq!(rt.stats().a11y_announced, 0);
 
-    // Mount all workflow Badge variants while a11y is active: Live::Off must prevent polite announcements.
+    // Mount all workflow Tag variants while a11y is active: Live::Off must prevent polite announcements.
     rt.update(|s, _| s.mounted = true);
     rt.advance(0.0);
     let _ = rt.a11y_update();
     assert_eq!(
         rt.stats().a11y_announced,
         0,
-        "mounting static workflow Badge pills must not trigger live announcements"
+        "mounting static workflow Tag pills must not trigger live announcements"
     );
 
     let full = rt.a11y_tree_update();
     assert!(
         visible_images(&full.nodes).is_empty(),
-        "workflow Badge decorative leading icons must be a11y_hidden"
+        "workflow Tag decorative leading icons must be a11y_hidden"
     );
     assert!(
         full.nodes
             .iter()
             .all(|(_, n)| !matches!(n.live(), Some(AkLive::Polite | AkLive::Assertive))),
-        "workflow Badge must not emit polite or assertive live nodes"
+        "workflow Tag must not emit polite or assertive live nodes"
     );
 
     // Updating text on a Live::Off pill must also stay silent.
@@ -349,7 +345,7 @@ fn all_five_display_widgets_settle_to_zero_hz_idle() {
             .w(600.0)
             .gap(12.0)
             .child(Breadcrumb::new("b", "Path", ["Root", "Kit", "Display"]).build(cx))
-            .child(Badge::workflow(WorkflowState::Open).key("s").build(cx))
+            .child(Tag::workflow(WorkflowState::Open).key("s").build(cx))
             .child(
                 Persona::new("Grace Hopper")
                     .key("p")

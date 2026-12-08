@@ -198,7 +198,7 @@ generic @0,0,1100,900
    generic @232,475,848,409
     generic @232,475,848,33
      heading @232,475,848,18 t="DashboardBlock (Full SaaS Analytics Shell)"
-     text @232,495,848,13 t="Composes live StatusDot, timeframe Segmented control, 4 KPI cards, smooth LineChart, and GPU DonutChart."
+     text @232,495,848,13 t="Composes live StatusIndicator, timeframe Segmented control, 4 KPI cards, smooth LineChart, and GPU DonutChart."
     region #tpl-dash @232,516,848,368 lb="Analytics dashboard"
      generic @247,531,818,36
       generic @247,531,693.6,36

@@ -1,12 +1,12 @@
-//! Patterns & Ops showcase: [`Gauge`], [`Sparkline`], [`StatusDot`], [`Snippet`], [`ActionBar`],
+//! Patterns & Ops showcase: [`Gauge`], [`Sparkline`], [`StatusIndicator`], [`Snippet`], [`ActionBar`],
 //! [`Popconfirm`],
 //! [`DateRangePicker`], [`Transfer`], and [`ResultView`].
 
 use weft::{Align, Builtin, Cx, El, Family, Side, col, row, text, wrap_row};
 use weft_kit::{
     ActionBar, ActionBarItem, Button, ButtonSize, ButtonVariant, DateRange, DateRangePicker,
-    DateValue, Gauge, Popconfirm, ResultKind, ResultView, Snippet, Sparkline, StatusDot,
-    StatusState, Toggle, ToggleSize, ToggleVariant, Tone, Transfer, TransferItem,
+    DateValue, Gauge, Popconfirm, ResultKind, ResultView, Snippet, Sparkline, StatusIndicator,
+    StatusState, Toggle, Tone, Transfer, TransferItem,
 };
 
 use super::readout;
@@ -113,32 +113,32 @@ pub fn patterns(s: &Kit, cx: &Cx) -> El<Kit> {
         ),
     );
 
-    // 2. StatusDot & Snippet
+    // 2. StatusIndicator & Snippet
     let statuses = wrap_row()
         .w_full()
         .gap(14.0)
         .line_gap(8.0)
         .child(
-            StatusDot::state(StatusState::Online)
+            StatusIndicator::state(StatusState::Online)
                 .key("pat-st-online")
                 .detail("99.98%")
                 .pulse(false)
                 .build(cx),
         )
         .child(
-            StatusDot::state(StatusState::Building)
+            StatusIndicator::state(StatusState::Building)
                 .key("pat-st-build")
                 .detail("2m 14s")
                 .pulse(false)
                 .build(cx),
         )
         .child(
-            StatusDot::state(StatusState::Degraded)
+            StatusIndicator::state(StatusState::Degraded)
                 .key("pat-st-deg")
                 .build(cx),
         )
         .child(
-            StatusDot::state(StatusState::Offline)
+            StatusIndicator::state(StatusState::Offline)
                 .key("pat-st-off")
                 .build(cx),
         );
@@ -157,7 +157,7 @@ pub fn patterns(s: &Kit, cx: &Cx) -> El<Kit> {
     .on_copy(|k: &mut Kit, _| k.pat_note = "Copied test + gallery commands".into())
     .build(cx);
     let status_panel = panel(
-        "StatusDot & Snippet",
+        "StatusIndicator & Snippet",
         "Semantic live pulse dots and copyable monospace CLI command snippets.",
         col()
             .w_full()
@@ -176,8 +176,8 @@ pub fn patterns(s: &Kit, cx: &Cx) -> El<Kit> {
         let on = s.pat_selected.contains(&idx);
         item_chips = item_chips.child(
             Toggle::new(format!("pat-sel-{idx}"), name, on)
-                .variant(ToggleVariant::Outline)
-                .size(ToggleSize::Small)
+                .variant(ButtonVariant::Outline)
+                .size(ButtonSize::Small)
                 .on_change(move |k: &mut Kit, _, next| {
                     if next {
                         if !k.pat_selected.contains(&idx) {

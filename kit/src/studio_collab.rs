@@ -14,15 +14,17 @@ use weft::{
     Key, KeyEvent, Path, Placement, Point, Rect, Role, col, el, icon, overlay, path, row, text,
 };
 
-use crate::badge::Badge;
+use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
 use crate::look::{
     Action, Handler, control_border, dialog_enter, dialog_exit, held, held_surface, hover,
-    hover_selected, hover_surface, icon_button, pressable, quick, scrim_for, selected_fill,
-    slip_spring, tone_color, tone_ink, tone_tint,
+    hover_selected, hover_surface, pressable, quick, scrim_for, selected_fill, slip_spring,
+    tone_color, tone_ink, tone_tint,
 };
 use crate::progress::{ProgressBar, Skeleton};
 use crate::search::{SearchBar, fuzzy_match};
+use crate::tag::Tag;
+use crate::tag::TagSize;
 
 /// Sanitizes an `f32`, replacing `NaN` or infinite values with `fallback`.
 #[inline]
@@ -1178,14 +1180,14 @@ impl<S: 'static> TransformHandles<S> {
         };
 
         let guides_badge = if active_guides.is_empty() {
-            Badge::new("Free move")
+            Tag::new("Free move")
                 .tone(Tone::Neutral)
-                .compact(true)
+                .size(TagSize::Small)
                 .build(cx)
         } else {
-            Badge::new(format!("{} snap", active_guides.len()))
+            Tag::new(format!("{} snap", active_guides.len()))
                 .tone(Tone::Danger)
-                .compact(true)
+                .size(TagSize::Small)
                 .build(cx)
         };
 
@@ -2179,9 +2181,9 @@ impl<S: 'static> PhotoViewer<S> {
                             ),
                     )
                     .child(
-                        Badge::new(format!("{} / {total}", cur + 1))
+                        Tag::new(format!("{} / {total}", cur + 1))
                             .tone(Tone::Neutral)
-                            .compact(true)
+                            .size(TagSize::Small)
                             .build(cx),
                     )
                     .child(pressable(t, open_btn, false)),
@@ -2274,9 +2276,9 @@ impl<S: 'static> PhotoViewer<S> {
             .align(Align::Center)
             .gap(8.0)
             .child(
-                Badge::new(counter.clone())
+                Tag::new(counter.clone())
                     .tone(Tone::Accent)
-                    .compact(true)
+                    .size(TagSize::Small)
                     .build(cx),
             )
             .child(
@@ -2307,14 +2309,13 @@ impl<S: 'static> PhotoViewer<S> {
             ));
 
         if let Some(ref on_close) = self.on_close {
-            top_bar = top_bar.child(icon_button(
-                t,
-                format!("{k}:close"),
-                "Close photo viewer",
-                Builtin::Close,
-                c.text_strong,
-                Rc::clone(on_close),
-            ));
+            let on_close = Rc::clone(on_close);
+            top_bar = top_bar.child(
+                IconButton::new(format!("{k}:close"), "Close photo viewer", Builtin::Close)
+                    .size(ButtonSize::XSmall)
+                    .on_press(move |s, a| on_close(s, a))
+                    .build(cx),
+            );
         }
 
         // Main stage with prev/next buttons and zoomed preview canvas
@@ -2763,9 +2764,9 @@ impl<S: 'static> PeerCursorStage<S> {
                 .color(c.text_strong),
         );
         presence_bar = presence_bar.child(
-            Badge::new(format!("{active_count} live"))
+            Tag::new(format!("{active_count} live"))
                 .tone(Tone::Success)
-                .compact(true)
+                .size(TagSize::Small)
                 .build(cx),
         );
         presence_bar = presence_bar.child(el().grow(1.0));
@@ -3857,9 +3858,9 @@ impl<S: 'static> MediaLibrary<S> {
                                     .max_lines(1),
                             )
                             .child(
-                                Badge::new(asset.kind.label())
+                                Tag::new(asset.kind.label())
                                     .tone(tone)
-                                    .compact(true)
+                                    .size(TagSize::Small)
                                     .build(cx),
                             )
                             .child(

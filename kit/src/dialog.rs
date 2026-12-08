@@ -10,9 +10,9 @@ use weft::{
 };
 
 use crate::button::{Button, ButtonVariant};
-use crate::look::{
-    Action, dialog_enter, dialog_exit, gentle, icon_button, overlay_border, scrim_for,
-};
+use crate::button::{ButtonSize, IconButton};
+use crate::choice::Tone;
+use crate::look::{Action, dialog_enter, dialog_exit, gentle, overlay_border, scrim_for};
 
 /// The edge of the window a sheet comes from.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -150,14 +150,14 @@ impl<S: 'static> Dialog<S> {
             .gap(t.spacing.s3)
             .child(title_stack);
         if let (Some(label), Some(f)) = (&self.close_label, &self.on_dismiss) {
-            head = head.child(icon_button(
-                t,
-                format!("{key}:close"),
-                label,
-                Builtin::Close,
-                c.text_muted,
-                Rc::clone(f),
-            ));
+            let f = Rc::clone(f);
+            head = head.child(
+                IconButton::new(format!("{key}:close"), label.clone(), Builtin::Close)
+                    .size(ButtonSize::XSmall)
+                    .tone(Tone::Neutral)
+                    .on_press(move |s, a| f(s, a))
+                    .build(cx),
+            );
         }
         let mut body = col().gap(t.spacing.s4);
         if self.scroll_body || self.footer.is_some() {

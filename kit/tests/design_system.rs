@@ -10,10 +10,10 @@ use weft_kit::{
     ButtonGroup, CalendarMonth, Carousel, CodeEditor, Collapsible, ColorPicker, Command,
     CommandGroup, CommandItem, CommandModel, CopyButton, DatePicker, DatePickerModel,
     DateTimeField, DateTimeValue, DateValue, DisclosureState, Divider, Edge, Grip, HourCycle, Hsv,
-    ImageZoom, IndentStyle, InputOtp, InputOtpModel, Keybind, KeybindVariant, LineChart,
-    LineSeries, List, ListItem, ListNav, Note, NoteStepStatus, Pagination, PopupItem, PopupList,
-    ProgressCircle, RangeSlider, RangeSliderModel, Rating, RollingText, RovingAxis, RovingFocus,
-    RovingOutcome, ScrollBar, SettingsCard, SettingsRow, Sheet, ShortcutChord, ShortcutRecorder,
+    ImageZoom, IndentStyle, InputOtp, InputOtpModel, Kbd, KbdVariant, LineChart, LineSeries, List,
+    ListItem, ListNav, Note, NoteStepStatus, Pagination, PopupItem, PopupList, ProgressCircle,
+    RangeSlider, RangeSliderModel, Rating, RollingText, RovingAxis, RovingFocus, RovingOutcome,
+    ScrollBar, SettingsCard, SettingsRow, Sheet, ShortcutChord, ShortcutRecorder,
     ShortcutRecorderModel, Skeleton, SortableItem, SortableList, Spinner, Split, SplitAxis,
     StatCard, StepItem, StepState, Steps, Swatch, SwatchPicker, TextInput, Textarea, TimeField,
     TimeValue, Toggle, ToggleGroup, ToggleGroupItem, Tone, Tooltip, TooltipModel, WindowTitlebar,
@@ -82,11 +82,7 @@ fn view(s: &State, cx: &Cx) -> El<State> {
         )
         .child(Divider::horizontal().label("Display").build(cx))
         .child(Grip::vertical().build(cx))
-        .child(
-            Keybind::new(["⌘", "K"])
-                .variant(KeybindVariant::Boxed)
-                .build(cx),
-        )
+        .child(Kbd::new(["⌘", "K"]).variant(KbdVariant::Boxed).build(cx))
         .child(
             Collapsible::new("col1", "Details", s.collapsible_open)
                 .body(text("Expanded body"))
@@ -1642,27 +1638,35 @@ fn layer_dependency_boundaries_are_respected() {
     // Layer 1: foundations < Layer 2: primitives < Layer 3: controls & dataviz
     // < Layer 4: modules < Layer 5: blocks
     let layers: [(u8, &[&str]); 5] = [
-        (1, &["look", "choice", "headless", "selection"]),
+        (
+            1,
+            &["look", "choice", "headless", "selection", "typography"],
+        ),
         (
             2,
             &[
                 "action_bar",
                 "animated_text",
-                "badge",
+                "avatar",
                 "breadcrumb",
                 "button",
+                "card",
                 "containers",
                 "context_menu",
                 "description_list",
                 "dialog",
+                "divider",
                 "dock",
                 "file_kind",
                 "hover",
+                "input_shell",
+                "kbd",
                 "kinetic",
                 "link",
                 "menubar",
                 "notes",
                 "ops_alarms",
+                "option_row",
                 "pagination",
                 "persona",
                 "popconfirm",
@@ -1673,17 +1677,19 @@ fn layer_dependency_boundaries_are_respected() {
                 "save_bar",
                 "scroll_bar",
                 "scroll_progress",
+                "segment_track",
                 "shaders",
                 "showcase",
                 "sidebar",
                 "snippet",
                 "split",
                 "status_bar",
-                "status_dot",
+                "status_indicator",
                 "strength",
                 "surface",
                 "tab_group",
                 "tabs",
+                "tag",
                 "tactile",
                 "teaching_bubble",
                 "titlebar",
@@ -1714,8 +1720,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "input_otp",
                 "knob",
                 "multi_select",
-                "number",
-                "number_field",
+                "number_input",
                 "radio_cards",
                 "range_slider",
                 "search",

@@ -6,8 +6,9 @@ use std::rc::Rc;
 use weft::motion::{Motion, Transition};
 use weft::{Act, Align, Builtin, ColorExt, Cx, El, Key, KeyEvent, Live, Role, col, row, text};
 
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::choice::Tone;
-use crate::look::{Action, icon_button, text_button, tone_color, tone_ink};
+use crate::look::{Action, tone_ink};
 use crate::surface::tone_mark;
 
 /// How often a stack with a toast to time looks at the clock, in seconds.
@@ -295,7 +296,6 @@ impl<S: 'static> ToastStack<S> {
         }
         for (id, toast) in self.shown {
             let ink = tone_ink(t, toast.tone);
-            let tone_col = tone_color(t, toast.tone);
             let dark = t.scheme.is_dark();
             let (card_fill, card_border) = match toast.tone {
                 Tone::Neutral => (c.raised, if dark { c.line_strong } else { c.line }),
@@ -321,10 +321,10 @@ impl<S: 'static> ToastStack<S> {
             } else {
                 c.text_body
             };
-            let action_color = if toast.tone == Tone::Neutral {
-                c.accent
+            let action_tone = if toast.tone == Tone::Neutral {
+                Tone::Accent
             } else {
-                tone_col
+                toast.tone
             };
             let (a11y_label, a11y_desc) = match &toast.title {
                 Some(title) if !title.is_empty() => (
@@ -392,23 +392,27 @@ impl<S: 'static> ToastStack<S> {
                         f(s, a, id);
                     }
                 });
-                item = item.child(text_button(
-                    t,
-                    format!("{key}:{id}:action"),
-                    &label,
-                    action_color,
-                    run,
-                ));
+                item = item.child(
+                    Button::new(format!("{key}:{id}:action"), label)
+                        .variant(ButtonVariant::Ghost)
+                        .size(ButtonSize::Compact)
+                        .tone(action_tone)
+                        .on_press(move |s, a| run(s, a))
+                        .build(cx),
+                );
             }
             let close: Action<S> = Rc::new(move |s, _| get(s).dismiss(id));
-            item = item.child(icon_button(
-                t,
-                format!("{key}:{id}:close"),
-                &self.close,
-                Builtin::Close,
-                c.text_muted,
-                close,
-            ));
+            item = item.child(
+                IconButton::new(
+                    format!("{key}:{id}:close"),
+                    self.close.clone(),
+                    Builtin::Close,
+                )
+                .size(ButtonSize::XSmall)
+                .tone(Tone::Neutral)
+                .on_press(move |s, a| close(s, a))
+                .build(cx),
+            );
             stack = stack.child(item);
         }
         stack = stack

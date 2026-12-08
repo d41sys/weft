@@ -8,13 +8,12 @@ mod common;
 use common::{focused, has, key, list, node, rect};
 use serde_json::Value;
 use weft::{
-    Builtin, Color, Cx, Direction, El, KeyEvent, Live, MenuItem, Runtime, announced, col, el, row,
-    text,
+    Builtin, Color, Cx, Direction, El, KeyEvent, Live, Runtime, announced, col, el, row, text,
 };
 use weft_gfx::{Cmd, Paint};
 use weft_kit::{
-    ContextMenu, ContextMenuModel, FileTree, Link, LinkUnderline, Load, Select, Snippet, TreeModel,
-    TreeNode,
+    ContextMenu, ContextMenuModel, FileTree, Link, LinkUnderline, Load, MenuOption, Select,
+    Snippet, TreeModel, TreeNode,
 };
 
 fn settle<S: 'static>(rt: &mut Runtime<S>) {
@@ -278,8 +277,8 @@ fn ctx_view(s: &CtxUi, cx: &Cx) -> El<CtxUi> {
     col().size(400.0, 300.0).pad(16.0).child(
         ContextMenu::new("ctx", target)
             .items(vec![
-                MenuItem::new("Rename").on_press(|s: &mut CtxUi| s.picked.push("rename")),
-                MenuItem::new("Delete").on_press(|s: &mut CtxUi| s.picked.push("delete")),
+                MenuOption::new("Rename").on_press(|s: &mut CtxUi, _| s.picked.push("rename")),
+                MenuOption::new("Delete").on_press(|s: &mut CtxUi, _| s.picked.push("delete")),
             ])
             .bind(&s.menu, |s: &mut CtxUi| &mut s.menu)
             .build(cx),
@@ -343,6 +342,89 @@ fn context_menu_has_popup_preserves_target_geometry_and_restores_focus_on_escape
     rt.frame();
     assert!(!rt.state().menu.is_open());
     assert_eq!(focused(&rt), "ctx-target");
+}
+
+fn ctx_sub_view(s: &CtxUi, cx: &Cx) -> El<CtxUi> {
+    let target = row().key("ctx-target").focusable().size(180.0, 40.0);
+    col().size(600.0, 400.0).pad(16.0).child(
+        ContextMenu::new("ctx", target)
+            .items(vec![
+                MenuOption::new("Rename").on_press(|s: &mut CtxUi, _| s.picked.push("rename")),
+                MenuOption::new("Share").submenu(vec![
+                    MenuOption::new("Mail").on_press(|s: &mut CtxUi, _| s.picked.push("mail")),
+                    MenuOption::new("Link").on_press(|s: &mut CtxUi, _| s.picked.push("link")),
+                ]),
+                MenuOption::new("Delete").on_press(|s: &mut CtxUi, _| s.picked.push("delete")),
+            ])
+            .bind(&s.menu, |s: &mut CtxUi| &mut s.menu)
+            .build(cx),
+    )
+}
+
+#[test]
+fn context_menu_submenu_opens_after_the_pointer_rests_and_its_items_run_and_close_the_menu() {
+    let mut rt = Runtime::new(
+        CtxUi {
+            menu: ContextMenuModel::new(),
+            picked: Vec::new(),
+        },
+        ctx_sub_view,
+        (600.0, 400.0),
+        1.0,
+        false,
+    );
+    rt.set_a11y_active(true);
+    rt.frame();
+    let at = rect(&mut rt, "ctx-target").center();
+    assert!(rt.context_click(at.x, at.y));
+    rt.frame();
+    let delay = weft::Theme::light().motion.submenu_delay;
+    let wait = |rt: &mut Runtime<CtxUi>, seconds: f32| {
+        let mut left = seconds;
+        while left > 1e-4 {
+            let step = left.min(1.0 / 60.0);
+            rt.advance(step);
+            rt.frame();
+            left -= step;
+        }
+    };
+
+    let share = node(&mut rt, "ctx:menu:1");
+    assert_eq!(share["role"], "menu-item");
+    assert_eq!(share["popup"], "menu");
+    let item = rect(&mut rt, "ctx:menu:1").center();
+    rt.pointer_move(item.x, item.y);
+    assert_eq!(focused(&rt), "ctx:menu:1", "the item is lit at once");
+    wait(&mut rt, delay * 0.5);
+    assert!(
+        rt.rect_of("ctx:menu:1:sub").is_none(),
+        "not before the delay"
+    );
+    wait(&mut rt, delay * 0.7);
+    assert!(
+        rt.rect_of("ctx:menu:1:sub").is_some(),
+        "open after the delay"
+    );
+    assert_eq!(focused(&rt), "ctx:menu:1", "the focus stays on the item");
+
+    // Right moves the focus into the submenu; Left gives it back and closes it.
+    assert!(key(&mut rt, "ArrowRight"));
+    rt.frame();
+    assert_eq!(focused(&rt), "ctx:menu:1:sub:0");
+    assert!(key(&mut rt, "ArrowLeft"));
+    rt.frame();
+    assert_eq!(focused(&rt), "ctx:menu:1");
+    assert!(rt.rect_of("ctx:menu:1:sub").is_none());
+
+    // A press on an item of the submenu runs it and closes the whole menu.
+    assert!(key(&mut rt, "ArrowRight"));
+    rt.frame();
+    let link = rect(&mut rt, "ctx:menu:1:sub:1").center();
+    rt.pointer_move(link.x, link.y);
+    rt.press_at(link.x, link.y);
+    settle(&mut rt);
+    assert_eq!(rt.state().picked, vec!["link"]);
+    assert!(!rt.state().menu.is_open());
 }
 
 // ---- Select ----
@@ -647,7 +729,7 @@ fn all_widgets_view(s: &AllWidgetsUi, cx: &Cx) -> El<AllWidgetsUi> {
                     .size(160.0, 32.0)
                     .child(text("Context target")),
             )
-            .items(vec![MenuItem::new("Action")])
+            .items(vec![MenuOption::new("Action")])
             .bind(&s.menu, |s: &mut AllWidgetsUi| &mut s.menu)
             .build(cx),
         )

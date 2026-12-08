@@ -1,0 +1,304 @@
+//! [`OptionRow`]: the one row of a menu or a list of options (Once UI's `Option`). A
+//! [`ContextMenu`](crate::ContextMenu), a [`Select`](crate::Select), a
+//! [`Combobox`](crate::Combobox), a [`Command`](crate::Command) menu and a
+//! [`PopupList`](crate::PopupList) draw their rows with it.
+
+use std::rc::Rc;
+
+use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text};
+
+use crate::kbd::{Kbd, KbdVariant};
+use crate::look::{Action, PRESS_SCALE, held, hover, hover_selected, quick, selected_fill};
+use crate::tag::Tag;
+
+/// The width of the column before the words that holds a check or a picture, so the words of
+/// every row line up.
+const LEAD_SLOT: f32 = 16.0;
+
+type HoverHandler<S> = Rc<dyn Fn(&mut S, &mut Act, bool)>;
+
+/// One row of a menu or a list: a picture or a check before the words, a quiet description under
+/// them, and after them a tag, a shortcut, a hint or the chevron of a submenu. It is lit while it
+/// is [`OptionRow::highlighted`] (under the arrow keys or the pointer), in the danger colour when
+/// it does what cannot be undone, and dimmed when disabled. Its role is `Option` unless told
+/// otherwise.
+pub struct OptionRow<S> {
+    key: Key,
+    label: String,
+    role: Role,
+    glyph: Option<Builtin>,
+    lead_slot: bool,
+    check: Option<bool>,
+    description: Option<String>,
+    tag: Option<String>,
+    shortcut: Option<Vec<String>>,
+    hint: Option<String>,
+    submenu: bool,
+    danger: bool,
+    disabled: bool,
+    highlighted: bool,
+    selected: bool,
+    focusable: bool,
+    on_press: Option<Action<S>>,
+    on_hover: Option<HoverHandler<S>>,
+}
+
+impl<S: 'static> OptionRow<S> {
+    /// A row keyed `key` with these words (its name for tools).
+    pub fn new(key: impl Into<Key>, label: impl Into<String>) -> OptionRow<S> {
+        OptionRow {
+            key: key.into(),
+            label: label.into(),
+            role: Role::Option,
+            glyph: None,
+            lead_slot: false,
+            check: None,
+            description: None,
+            tag: None,
+            shortcut: None,
+            hint: None,
+            submenu: false,
+            danger: false,
+            disabled: false,
+            highlighted: false,
+            selected: false,
+            focusable: false,
+            on_press: None,
+            on_hover: None,
+        }
+    }
+
+    /// The role of the row for tools (`Option` in a list box, `MenuItem` in a menu).
+    pub fn role(mut self, role: Role) -> Self {
+        self.role = role;
+        self
+    }
+
+    /// A picture before the words.
+    pub fn icon(mut self, glyph: Builtin) -> Self {
+        self.glyph = Some(glyph);
+        self
+    }
+
+    /// Keeps the column before the words even when this row has no picture or check, so its
+    /// words line up with the rows that have one.
+    pub fn lead_slot(mut self, on: bool) -> Self {
+        self.lead_slot = on;
+        self
+    }
+
+    /// The row is a choice that is on (`true`, a check shows before the words) or off. In a menu
+    /// (`MenuItem`) tools hear it as checked or not; in a list box [`OptionRow::selected`] says
+    /// it.
+    pub fn check(mut self, on: bool) -> Self {
+        self.check = Some(on);
+        self
+    }
+
+    /// Quiet words under the label.
+    pub fn description(mut self, words: impl Into<String>) -> Self {
+        self.description = Some(words.into());
+        self
+    }
+
+    /// A small [`Tag`] after the words (`3`, `New`).
+    pub fn tag(mut self, words: impl Into<String>) -> Self {
+        self.tag = Some(words.into());
+        self
+    }
+
+    /// The keys of the row's shortcut, after the words, as an inline [`Kbd`].
+    pub fn shortcut(mut self, keys: impl IntoIterator<Item = impl Into<String>>) -> Self {
+        self.shortcut = Some(keys.into_iter().map(Into::into).collect());
+        self
+    }
+
+    /// Quiet words in the right column (a chord written as text, a count).
+    pub fn hint(mut self, words: impl Into<String>) -> Self {
+        self.hint = Some(words.into());
+        self
+    }
+
+    /// The row opens a submenu: a chevron after the words.
+    pub fn submenu(mut self, on: bool) -> Self {
+        self.submenu = on;
+        self
+    }
+
+    /// The row does what cannot be undone: its words are in the danger colour, and it is lit in
+    /// it.
+    pub fn danger(mut self, on: bool) -> Self {
+        self.danger = on;
+        self
+    }
+
+    /// The row is dimmed and takes no press.
+    pub fn disabled(mut self, on: bool) -> Self {
+        self.disabled = on;
+        self
+    }
+
+    /// The row is lit: it is the one under the arrow keys or the pointer.
+    pub fn highlighted(mut self, on: bool) -> Self {
+        self.highlighted = on;
+        self
+    }
+
+    /// Tools hear the row as the selected option.
+    pub fn selected(mut self, on: bool) -> Self {
+        self.selected = on;
+        self
+    }
+
+    /// The row takes the focus (in a menu or a list box that moves the focus through its rows);
+    /// the light, not a ring, shows where it is.
+    pub fn focusable(mut self, on: bool) -> Self {
+        self.focusable = on;
+        self
+    }
+
+    /// Runs when the row is pressed.
+    pub fn on_press(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.on_press = Some(Rc::new(f));
+        self
+    }
+
+    /// Runs when the pointer comes onto the row (`true`) or leaves it.
+    pub fn on_hover(mut self, f: impl Fn(&mut S, &mut Act, bool) + 'static) -> Self {
+        self.on_hover = Some(Rc::new(f));
+        self
+    }
+
+    /// Builds the row element.
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let lit = self.highlighted && !self.disabled;
+        let ink = if self.disabled {
+            c.text_faint
+        } else if self.danger {
+            c.danger
+        } else {
+            c.text_strong
+        };
+        let danger_wash = |a_dark: f32, a_light: f32| {
+            c.danger
+                .with_alpha(if t.scheme.is_dark() { a_dark } else { a_light })
+        };
+        let (rest, over, down) = if self.danger {
+            (
+                if lit {
+                    danger_wash(0.16, 0.10)
+                } else {
+                    Color::TRANSPARENT
+                },
+                danger_wash(0.16, 0.10),
+                danger_wash(0.26, 0.16),
+            )
+        } else {
+            (
+                if lit {
+                    selected_fill(t)
+                } else {
+                    Color::TRANSPARENT
+                },
+                if lit { hover_selected(t) } else { hover(t) },
+                held(t),
+            )
+        };
+        let mut r = row()
+            .key(self.key)
+            .role(self.role)
+            .label(self.label.clone())
+            .w_full()
+            .align(Align::Center)
+            .gap(t.spacing.s2)
+            .pad_xy(t.spacing.s2 + 2.0, t.spacing.s1 + 2.0)
+            .radius(t.radii.small)
+            .fill(rest)
+            .animate(quick(t))
+            .disabled(self.disabled);
+        if self.selected {
+            r = r.selected(true);
+        }
+        if let Some(on) = self.check
+            && self.role == Role::MenuItem
+        {
+            r = r.checked(on);
+        }
+        if self.focusable {
+            r = r.focusable().focus_ring(Color::TRANSPARENT);
+        }
+        if !self.disabled {
+            r = r
+                .hover_fill(over)
+                .pressed_fill(down)
+                .pressed_scale(PRESS_SCALE)
+                .cursor(weft::Cursor::Pointer);
+        }
+        if self.check == Some(true) || self.glyph.is_some() || self.lead_slot {
+            let lead = if self.check == Some(true) {
+                icon(Builtin::Check).size(LEAD_SLOT - 2.0).color(ink).el()
+            } else if let Some(g) = self.glyph {
+                icon(g)
+                    .size(LEAD_SLOT - 2.0)
+                    .color(if self.danger || self.disabled {
+                        ink
+                    } else if lit {
+                        c.text_strong
+                    } else {
+                        c.text_muted
+                    })
+                    .el()
+            } else {
+                el()
+            };
+            r = r.child(lead.w(LEAD_SLOT).h(LEAD_SLOT).shrink(0.0).center());
+        }
+        let words = text(self.label)
+            .font_size(t.text.menu)
+            .color(ink)
+            .wrap(false);
+        r = match self.description {
+            Some(d) => r.child(
+                col()
+                    .grow(1.0)
+                    .min_w(0.0)
+                    .gap(1.0)
+                    .child(words)
+                    .child(text(d).font_size(t.text.xs.size).color(c.text_muted)),
+            ),
+            None => r.child(words.grow(1.0).min_w(0.0)),
+        };
+        if let Some(tag) = self.tag {
+            r = r.child(Tag::new(tag).build(cx));
+        }
+        if let Some(keys) = self.shortcut {
+            r = r.child(Kbd::new(keys).variant(KbdVariant::Inline).build(cx));
+        }
+        if let Some(h) = self.hint {
+            r = r.child(text(h).font_size(t.text.xs.size).color(if lit {
+                c.text_body
+            } else {
+                c.text_muted
+            }));
+        }
+        if self.submenu {
+            r = r.child(
+                icon(Builtin::ChevronRight)
+                    .size(12.0)
+                    .color(if lit { c.text_strong } else { c.text_muted })
+                    .el(),
+            );
+        }
+        if !self.disabled {
+            if let Some(f) = self.on_hover {
+                r = r.on_hover_with(move |s, a, over| f(s, a, over));
+            }
+            if let Some(f) = self.on_press {
+                r = r.on_press_with(move |s, a| f(s, a));
+            }
+        }
+        r
+    }
+}

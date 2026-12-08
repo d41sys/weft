@@ -6,7 +6,7 @@ use std::rc::Rc;
 use weft::{Align, Builtin, Cx, El, Key, KeyEvent, Mods, Role, icon, row, text};
 
 use crate::choice::Tone;
-use crate::containers::{Keybind, KeybindVariant};
+use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{Handler, held, hover, pressable, quick, tone_tint};
 
 /// A recorded keyboard shortcut chord (`mods` + primary `key`).
@@ -182,8 +182,8 @@ impl<S: 'static> ShortcutRecorder<S> {
                 .weight(t.text.weight.medium)
                 .color(c.accent)
         } else if let Some(chord) = &self.chord {
-            Keybind::new(chord.keycaps())
-                .variant(KeybindVariant::Boxed)
+            Kbd::new(chord.keycaps())
+                .variant(KbdVariant::Boxed)
                 .build(cx)
         } else {
             text(self.placeholder)

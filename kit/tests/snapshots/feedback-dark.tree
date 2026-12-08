@@ -223,22 +223,22 @@ generic @0,0,1100,1000
        generic @607,327.4,7.2,7.2
        generic @611.22,317.22,7.2,7.2
     generic @804,266,270,160
-     heading @821,283,236,18 t="Badge"
-     generic @821,313,236,74
-      generic @821,313,236,46
-       generic @821,313,41.64,19
-        text @830,316,23.64,13 t="New"
-       generic @870.64,313,42.45,19
-        text @879.64,316,24.45,13 t="Beta"
-       generic @921.09,313,39.8,19
-        text @930.09,316,21.8,13 t="Live"
-       generic @968.89,313,43.57,19
-        text @977.89,316,25.57,13 t="Slow"
-       generic @821,340,39.68,19
-        text @830,343,21.68,13 t="99+"
-      generic @821,371,236,16
-       image @821,375,8,8 lb="Online"
-       text @837,371,151.68,16 t="Dot with a name for tools"
+     heading @821,283,236,18 t="Tag"
+     generic @821,313,236,76
+      generic @821,313,236,48
+       generic @821,313,41.64,20
+        text @830,316.5,23.64,13 t="New"
+       generic @870.64,313,42.45,20
+        text @879.64,316.5,24.45,13 t="Beta"
+       generic @921.09,313,39.8,20
+        text @930.09,316.5,21.8,13 t="Live"
+       generic @968.89,313,43.57,20
+        text @977.89,316.5,25.57,13 t="Slow"
+       generic @821,341,39.68,20
+        text @830,344.5,21.68,13 t="99+"
+      generic @821,373,236,16
+       image @821,377,8,8 lb="Online"
+       text @837,373,151.68,16 t="Dot with a name for tools"
     generic @232,442,270,250
      heading @249,459,236,18 t="Avatar"
      generic @249,489,236,40

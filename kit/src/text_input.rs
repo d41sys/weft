@@ -8,45 +8,10 @@ use weft::{
     Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text, text_area, text_field,
 };
 
-use crate::look::{Action, Handler, PRESS_SCALE_COMPACT, held, hover, pressable, quick};
-
-/// Height scale of a [`TextInput`].
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum InputSize {
-    /// Compact 32 px input.
-    Small,
-    /// Standard 36 px input.
-    #[default]
-    Medium,
-    /// Generous 40 px input.
-    Large,
-}
-
-impl InputSize {
-    fn height(self) -> f32 {
-        match self {
-            InputSize::Small => 32.0,
-            InputSize::Medium => 36.0,
-            InputSize::Large => 40.0,
-        }
-    }
-
-    fn pad_x(self) -> f32 {
-        match self {
-            InputSize::Small => 9.0,
-            InputSize::Medium => 11.0,
-            InputSize::Large => 13.0,
-        }
-    }
-
-    fn icon_size(self) -> f32 {
-        match self {
-            InputSize::Small => 14.0,
-            InputSize::Medium => 15.0,
-            InputSize::Large => 16.0,
-        }
-    }
-}
+use crate::button::{CopyButton, IconButton};
+use crate::choice::Tone;
+use crate::input_shell::{InputShell, InputSize};
+use crate::look::{Action, Handler};
 
 /// A full kit-styled single-line text input with optional leading/trailing icons, clear button,
 /// password reveal toggle, copy button, read-only and invalid states.
@@ -228,90 +193,33 @@ impl<S: 'static> TextInput<S> {
         let t = cx.theme();
         let c = &t.colors;
         let focused = !self.disabled && cx.focus_within(self.key.as_str());
-        let border_color = if self.invalid {
-            c.danger
-        } else if focused {
-            c.accent
-        } else {
-            crate::look::control_border(t)
-        };
-        let fill = if self.disabled || self.read_only {
-            c.sunken
-        } else {
-            c.raised
-        };
-
         let has_addons =
             self.prefix.is_some() || self.suffix.is_some() || self.trailing_el.is_some();
-        let has_trailing =
-            (self.clearable && !self.value.is_empty() && !self.disabled && !self.read_only)
-                || (self.password && !self.disabled && self.on_toggle_reveal.is_some())
-                || (self.copyable && !self.disabled)
-                || self.trailing.is_some();
-        let h = self.size.height();
-        // Square trailing action slot sized so ((h - 2) - btn_size) / 2 == 3.0 px on top, bottom,
-        // and right across Small (24 px), Medium (28 px), and Large (32 px).
-        let btn_size = h - 8.0;
-        let trail_glyph = match self.size {
-            InputSize::Small | InputSize::Medium => 14.0,
-            InputSize::Large => 15.0,
-        };
-        let pad_left = self.size.pad_x();
-        let pad_right = if has_trailing { 3.0 } else { pad_left };
-        let text_size = match self.size {
-            InputSize::Small => (crate::look::input_font_size(t) - 0.5).max(11.0),
-            InputSize::Medium => crate::look::input_font_size(t),
-            InputSize::Large => crate::look::input_font_size(t) + 1.0,
-        };
-
-        let border_w = if self.invalid && focused { 2.0 } else { 1.0 };
-        let mut field_row = if has_addons {
-            row()
-                .grow(1.0)
-                .min_w(0.0)
-                .h_full()
-                .align(Align::Center)
-                .gap(6.0)
-                .pad_edges(weft::Edges {
-                    top: 0.0,
-                    right: pad_right,
-                    bottom: 0.0,
-                    left: pad_left,
-                })
-        } else {
-            let mut s = row()
-                .key(self.key.clone())
-                .w_full()
-                .h(h)
-                .align(Align::Center)
-                .gap(6.0)
-                .pad_edges(weft::Edges {
-                    top: 0.0,
-                    right: pad_right,
-                    bottom: 0.0,
-                    left: pad_left,
-                })
-                .fill(fill)
-                .border(border_w, border_color)
-                .radius(t.radii.medium)
-                .animate(quick(t));
-            if self.disabled {
-                s = s.disabled(true).opacity(0.55);
-            }
-            s
-        };
-
-        if let Some(glyph) = self.leading {
-            field_row = field_row.child(
-                icon(glyph)
-                    .size(self.size.icon_size())
-                    .color(c.text_muted)
-                    .el()
-                    .shrink(0.0),
-            );
-        }
-
+        let text_size = self.size.text_size(t);
+        let action = self.size.action();
         let input_key = format!("{}:input", self.key);
+        let mut shell = InputShell::new()
+            .key(self.key.clone())
+            .size(self.size)
+            .focused(focused)
+            .invalid(self.invalid)
+            .disabled(self.disabled)
+            .read_only(self.read_only);
+        if has_addons {
+            shell = shell.role(Role::Group).label(self.label.clone());
+        }
+        if let Some(glyph) = self.leading {
+            shell = shell.leading_icon(glyph);
+        }
+        if let Some(p) = self.prefix {
+            shell = shell.prefix(p);
+        }
+        if let Some(sfx) = self.suffix {
+            shell = shell.suffix(sfx);
+        }
+        if let Some(tr) = self.trailing_el {
+            shell = shell.addon(tr);
+        }
 
         if self.read_only {
             let shown = if self.password && !self.revealed {
@@ -321,7 +229,7 @@ impl<S: 'static> TextInput<S> {
             } else {
                 self.value.clone()
             };
-            field_row = field_row.child(
+            shell = shell.child(
                 text(shown)
                     .grow(1.0)
                     .font_size(text_size)
@@ -353,179 +261,70 @@ impl<S: 'static> TextInput<S> {
             if let Some(f) = self.on_submit {
                 field = field.on_submit(move |s, a| f(s, a));
             }
-            field_row = field_row.child(field);
+            shell = shell.child(field);
         }
 
         if self.clearable && !self.value.is_empty() && !self.disabled && !self.read_only {
             let on_change = self.on_change.clone();
             let focus_back = input_key.clone();
-            let clear_btn = pressable(
-                t,
-                el().key(format!("{}:clear", self.key))
-                    .role(Role::Button)
-                    .label("Clear")
-                    .size(btn_size, btn_size)
-                    .shrink(0.0)
-                    .center()
-                    .radius(t.radii.small)
-                    .fill(Color::TRANSPARENT)
-                    .hover_fill(hover(t))
-                    .pressed_fill(held(t))
-                    .pressed_scale(PRESS_SCALE_COMPACT)
-                    .animate(quick(t))
-                    .child(
-                        icon(Builtin::Close)
-                            .size(trail_glyph)
-                            .color(c.text_muted)
-                            .el(),
-                    )
-                    .on_press_with(move |s, a| {
+            shell = shell.trailing(
+                IconButton::new(format!("{}:clear", self.key), "Clear", Builtin::Close)
+                    .size(action)
+                    .tone(Tone::Neutral)
+                    .on_press(move |s, a| {
                         if let Some(ref f) = on_change {
                             f(s, a, String::new());
                         }
                         a.focus(focus_back.clone());
-                    }),
-                false,
+                    })
+                    .build(cx),
             );
-            field_row = field_row.child(clear_btn);
         }
 
         if self.password
             && !self.disabled
             && let Some(toggle) = self.on_toggle_reveal
         {
-            let glyph = if self.revealed {
-                Builtin::EyeOff
+            let (glyph, name) = if self.revealed {
+                (Builtin::EyeOff, "Hide password")
             } else {
-                Builtin::Eye
+                (Builtin::Eye, "Show password")
             };
-            let eye_btn = pressable(
-                t,
-                el().key(format!("{}:reveal", self.key))
-                    .role(Role::Button)
-                    .label(if self.revealed {
-                        "Hide password"
-                    } else {
-                        "Show password"
-                    })
-                    .size(btn_size, btn_size)
-                    .shrink(0.0)
-                    .center()
-                    .radius(t.radii.small)
-                    .fill(Color::TRANSPARENT)
-                    .hover_fill(hover(t))
-                    .pressed_fill(held(t))
-                    .pressed_scale(PRESS_SCALE_COMPACT)
-                    .animate(quick(t))
-                    .child(icon(glyph).size(trail_glyph).color(c.text_muted).el())
-                    .on_press_with(move |s, a| toggle(s, a)),
-                false,
+            shell = shell.trailing(
+                IconButton::new(format!("{}:reveal", self.key), name, glyph)
+                    .size(action)
+                    .tone(Tone::Neutral)
+                    .on_press(move |s, a| toggle(s, a))
+                    .build(cx),
             );
-            field_row = field_row.child(eye_btn);
         }
 
         if self.copyable && !self.disabled {
-            let val = self.value.clone();
-            let on_copy = self.on_copy;
-            let glyph = if self.copied {
-                Builtin::Check
-            } else {
-                Builtin::Copy
-            };
-            let tint = if self.copied { c.success } else { c.text_muted };
-            let copy_btn = pressable(
-                t,
-                el().key(format!("{}:copy", self.key))
-                    .role(Role::Button)
-                    .label(if self.copied { "Copied" } else { "Copy" })
-                    .size(btn_size, btn_size)
-                    .shrink(0.0)
-                    .center()
-                    .radius(t.radii.small)
-                    .fill(Color::TRANSPARENT)
-                    .hover_fill(hover(t))
-                    .pressed_fill(held(t))
-                    .pressed_scale(PRESS_SCALE_COMPACT)
-                    .animate(quick(t))
-                    .child(icon(glyph).size(trail_glyph).color(tint).el())
-                    .on_press_with(move |s, a| {
-                        a.copy(&val);
-                        if let Some(ref f) = on_copy {
-                            f(s, a);
-                        }
-                    }),
-                false,
-            );
-            field_row = field_row.child(copy_btn);
+            let mut copy = CopyButton::new(
+                format!("{}:copy", self.key),
+                if self.copied { "Copied" } else { "Copy" },
+                self.value.clone(),
+                self.copied,
+            )
+            .size(action);
+            if let Some(f) = self.on_copy {
+                copy = copy.on_copy(move |s, a| f(s, a));
+            }
+            shell = shell.trailing(copy.build(cx));
         }
 
         if let Some(glyph) = self.trailing {
-            let tint = if self.invalid { c.danger } else { c.text_muted };
-            field_row = field_row.child(
-                el().size(btn_size, btn_size)
-                    .shrink(0.0)
-                    .center()
-                    .child(icon(glyph).size(trail_glyph).color(tint).el()),
+            let side = action.height();
+            shell = shell.trailing(
+                el().size(side, side).shrink(0.0).center().child(
+                    icon(glyph)
+                        .size(action.glyph())
+                        .color(if self.invalid { c.danger } else { c.text_muted })
+                        .el(),
+                ),
             );
         }
-
-        if !has_addons {
-            return field_row;
-        }
-
-        let mut shell = row()
-            .key(self.key)
-            .role(Role::Group)
-            .label(self.label)
-            .w_full()
-            .h(h)
-            .align(Align::Center)
-            .fill(fill)
-            .border(border_w, border_color)
-            .hover_border(if self.invalid {
-                c.danger
-            } else if focused {
-                c.accent
-            } else {
-                c.line_strong
-            })
-            .radius(t.radii.medium)
-            .clip()
-            .animate(quick(t));
-        if let Some(pref) = self.prefix {
-            shell = shell
-                .child(
-                    row()
-                        .h_full()
-                        .pad_xy(t.spacing.s3, 0.0)
-                        .fill(c.sunken)
-                        .center()
-                        .child(text(pref).font_size(text_size).color(c.text_muted)),
-                )
-                .child(el().w(1.0).h_full().fill(c.line));
-        }
-        shell = shell.child(field_row);
-        let has_suffix = self.suffix.is_some();
-        if let Some(suf) = self.suffix {
-            shell = shell.child(el().w(1.0).h_full().fill(c.line)).child(
-                row()
-                    .h_full()
-                    .pad_xy(t.spacing.s3, 0.0)
-                    .fill(c.sunken)
-                    .center()
-                    .child(text(suf).font_size(text_size).color(c.text_muted)),
-            );
-        }
-        if let Some(tr) = self.trailing_el {
-            if has_suffix {
-                shell = shell.child(el().w(1.0).h_full().fill(c.line));
-            }
-            shell = shell.child(row().pad_xy(3.0, 0.0).center().child(tr));
-        }
-        if self.disabled {
-            shell = shell.disabled(true).opacity(0.55);
-        }
-        shell
+        shell.build(cx).w_full()
     }
 }
 
@@ -609,43 +408,31 @@ impl<S: 'static> Textarea<S> {
 
         let area_key = format!("{}:area", self.key);
         let focused = !self.disabled && cx.is_focused(&area_key);
-        let border = if invalid {
-            c.danger
-        } else if focused {
-            c.accent
-        } else {
-            c.line
-        };
-
-        let border_w = if invalid && focused { 2.0 } else { 1.0 };
         let mut area = text_area(area_key)
             .label(self.label)
             .value(&self.value)
             .invalid(invalid)
             .disabled(self.disabled)
             .w_full()
-            .min_h(self.min_height)
-            .pad_xy(t.spacing.s3, t.spacing.s2)
-            .fill(c.raised)
-            .border(border_w, border)
-            .hover_border(if invalid {
-                c.danger
-            } else if focused {
-                c.accent
-            } else {
-                c.line_strong
-            })
+            .min_h(self.min_height - 2.0 * (t.spacing.s1 + 2.0) - 2.0)
             .focus_ring(Color::TRANSPARENT)
-            .radius(t.radii.medium)
             .font_size(crate::look::input_font_size(t))
-            .color(c.text_strong)
-            .animate(quick(t));
+            .color(c.text_strong);
         if let Some(p) = &self.placeholder {
             area = area.placeholder(p);
         }
         if let Some(cb) = self.on_change {
             area = area.on_change(move |s, a, v: &str| cb(s, a, v.to_string()));
         }
+        let area = InputShell::new()
+            .multiline(true)
+            .focused(focused)
+            .invalid(invalid)
+            .disabled(self.disabled)
+            .pad_x(t.spacing.s3, t.spacing.s3)
+            .child(area)
+            .build(cx)
+            .w_full();
 
         let Some(limit) = self.max_chars else {
             return area;

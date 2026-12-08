@@ -10,9 +10,9 @@ use std::collections::BTreeSet;
 use weft::{Builtin, Color, Cx, El, KeyEvent, Rect, Runtime, col, text};
 use weft_gfx::Cmd;
 use weft_kit::{
-    ButtonGroup, CheckTree, CheckTreeNode, CodeView, Column, Dock, DockItem, FileDropzone,
-    FilterBar, FilterFacet, SearchBar, SplitButton, Table, TableModel, TagInput, ToggleGroup,
-    ToggleGroupItem, ToggleVariant, TreeTable, TreeTableRow, UploadFile,
+    ButtonGroup, ButtonVariant, CheckTree, CheckTreeNode, CodeView, Column, Dock, DockItem,
+    FileDropzone, FilterBar, FilterFacet, SearchBar, SplitButton, Table, TableModel, TagInput,
+    ToggleGroup, ToggleGroupItem, TreeTable, TreeTableRow, UploadFile,
 };
 
 struct State {
@@ -43,7 +43,7 @@ fn view(s: &State, cx: &Cx) -> El<State> {
         )
         .child(
             ToggleGroup::new("tg", "Format", ["bold"])
-                .variant(ToggleVariant::Outline)
+                .variant(ButtonVariant::Outline)
                 .item(ToggleGroupItem::new("bold", "Bold"))
                 .item(ToggleGroupItem::new("italic", "Italic"))
                 .on_toggle(|_: &mut State, _, _| {})

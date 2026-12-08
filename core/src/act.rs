@@ -858,21 +858,23 @@ impl Act {
     /// The pointer is on the item of a menu with this key, which has a submenu or not: the item
     /// takes the focus, the submenu of another item is closed, and the submenu of this one opens
     /// when the pointer has rested (see `Motion::submenu_delay`); an open submenu the pointer is
-    /// on its way to is not left for another item.
-    pub(crate) fn menu_hover(&mut self, item: impl Into<Key>, has_submenu: bool) {
+    /// on its way to is not left for another item. A menu item calls it from its `on_hover_with`
+    /// when the pointer comes onto it.
+    pub fn menu_hover(&mut self, item: impl Into<Key>, has_submenu: bool) {
         self.requests
             .push(Request::MenuHover(item.into(), has_submenu));
     }
 
     /// Opens the submenu of the menu item with this key; from the keyboard (Right, Enter) the
-    /// focus goes to `first`, the first item in it.
-    pub(crate) fn menu_open(&mut self, item: impl Into<Key>, first: Option<Key>) {
+    /// focus goes to `first`, the first item in it. The submenu is the overlay marked
+    /// [`submenu_of`](crate::El::submenu_of) the item.
+    pub fn menu_open(&mut self, item: impl Into<Key>, first: Option<Key>) {
         self.requests.push(Request::MenuOpen(item.into(), first));
     }
 
     /// Closes the submenu of the menu item with this key, and those inside it; with `back` the
-    /// focus goes to the item.
-    pub(crate) fn menu_close(&mut self, item: impl Into<Key>, back: bool) {
+    /// focus goes to the item (Left or Escape in the submenu).
+    pub fn menu_close(&mut self, item: impl Into<Key>, back: bool) {
         self.requests.push(Request::MenuClose(item.into(), back));
     }
 

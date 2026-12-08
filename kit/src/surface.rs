@@ -1,109 +1,13 @@
-//! Surfaces that hold or say something: a card, a banner, an empty state.
+//! Surfaces that say something: a banner and an empty state.
 
 use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, ColorExt, Cx, El, Key, Role, col, el, icon, row, text};
 
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::look::{
-    Action, PRESS_SCALE_CARD, card_surface, held_surface, hover_surface, icon_button,
-    panel_surface, pressable, text_button, tone_color, tone_ink,
-};
-
-/// A card: a raised surface with an edge and room inside. Given a press it is a button as a
-/// whole (a hover, a press and a ring show it), named `label`.
-pub struct Card<S> {
-    key: Option<Key>,
-    label: Option<String>,
-    pad: f32,
-    children: Vec<El<S>>,
-    on_press: Option<Action<S>>,
-}
-
-impl<S: 'static> Default for Card<S> {
-    fn default() -> Self {
-        Card::new()
-    }
-}
-
-impl<S: 'static> Card<S> {
-    /// Creates an empty card with default 20px padding.
-    pub fn new() -> Card<S> {
-        Card {
-            key: None,
-            label: None,
-            pad: 20.0,
-            children: Vec::new(),
-            on_press: None,
-        }
-    }
-
-    /// Sets an element key for the card.
-    pub fn key(mut self, key: impl Into<Key>) -> Self {
-        self.key = Some(key.into());
-        self
-    }
-
-    /// Sets the inner padding in pixels.
-    pub fn pad(mut self, px: f32) -> Self {
-        self.pad = px;
-        self
-    }
-
-    /// Appends a child element to the card.
-    pub fn child(mut self, child: El<S>) -> Self {
-        self.children.push(child);
-        self
-    }
-
-    /// Appends multiple child elements to the card.
-    pub fn children(mut self, children: impl IntoIterator<Item = El<S>>) -> Self {
-        self.children.extend(children);
-        self
-    }
-
-    /// The card is pressable; `label` names it for tools.
-    pub fn on_press(
-        mut self,
-        label: impl Into<String>,
-        f: impl Fn(&mut S, &mut Act) + 'static,
-    ) -> Self {
-        self.label = Some(label.into());
-        self.on_press = Some(Rc::new(f));
-        self
-    }
-
-    /// Builds the card element.
-    pub fn build(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let c = &t.colors;
-        let mut card = card_surface(
-            t,
-            col()
-                .gap(t.spacing.s3)
-                .pad(self.pad)
-                .children(self.children),
-        );
-        if let Some(k) = self.key {
-            card = card.key(k);
-        }
-        if let Some(f) = self.on_press {
-            card = pressable(
-                t,
-                card.role(Role::Button)
-                    .label(self.label.unwrap_or_default())
-                    .hover_fill(hover_surface(t, c.raised))
-                    .hover_border(c.line_strong)
-                    .pressed_fill(held_surface(t, c.raised))
-                    .pressed_scale(PRESS_SCALE_CARD)
-                    .animate(crate::look::quick(t))
-                    .on_press_with(move |s, a| f(s, a)),
-                false,
-            );
-        }
-        card
-    }
-}
+use crate::look::{Action, tone_color, tone_ink};
 
 /// Visual surface style of a [`Banner`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -203,6 +107,7 @@ impl<S: 'static> Banner<S> {
             Tone::Warning | Tone::Danger => Role::Alert,
             _ => Role::Status,
         };
+        let tone = self.tone;
         let monochrome_accent = self.tone == Tone::Accent && c.accent == c.text_strong;
         let ink = if monochrome_accent {
             c.text_strong
@@ -248,17 +153,10 @@ impl<S: 'static> Banner<S> {
                 .gap(t.spacing.s2)
                 .child(head_left);
             if let Some((label, f)) = self.action {
-                head = head.child(text_button(t, format!("{key}:action"), &label, ink, f));
+                head = head.child(action_button(cx, format!("{key}:action"), label, tone, f));
             }
             if let Some((label, f)) = self.dismiss {
-                head = head.child(icon_button(
-                    t,
-                    format!("{key}:dismiss"),
-                    &label,
-                    Builtin::Close,
-                    c.text_muted,
-                    f,
-                ));
+                head = head.child(close_button(cx, format!("{key}:dismiss"), label, f));
             }
 
             let mut body = col().grow(1.0).min_w(0.0).gap(4.0).child(head);
@@ -273,8 +171,9 @@ impl<S: 'static> Banner<S> {
                 body = body.child(child);
             }
 
-            return panel_surface(
+            return card_frame(
                 t,
+                CardStyle::Panel,
                 row()
                     .key(key)
                     .role(role)
@@ -338,17 +237,11 @@ impl<S: 'static> Banner<S> {
         if self.action.is_some() || self.dismiss.is_some() {
             let mut trailing = row().align(Align::Center).gap(t.spacing.s1).shrink(0.0);
             if let Some((label, f)) = self.action {
-                trailing = trailing.child(text_button(t, format!("{key}:action"), &label, ink, f));
+                trailing =
+                    trailing.child(action_button(cx, format!("{key}:action"), label, tone, f));
             }
             if let Some((label, f)) = self.dismiss {
-                trailing = trailing.child(icon_button(
-                    t,
-                    format!("{key}:dismiss"),
-                    &label,
-                    Builtin::Close,
-                    c.text_muted,
-                    f,
-                ));
+                trailing = trailing.child(close_button(cx, format!("{key}:dismiss"), label, f));
             }
             b = b.child(trailing);
         }
@@ -448,15 +341,42 @@ impl<S: 'static> EmptyState<S> {
         }
         if let Some((label, f)) = self.action {
             e = e.child(
-                text_button(t, format!("{key}:action"), &label, c.text_strong, f)
-                    .margin_xy(0.0, t.spacing.s1)
-                    .h(32.0)
-                    .pad_xy(t.spacing.s3, 0.0)
-                    .fill(c.raised)
-                    .border(1.0, c.line)
-                    .hover_border(c.line_strong),
+                Button::new(format!("{key}:action"), label)
+                    .variant(ButtonVariant::Outline)
+                    .size(ButtonSize::Small)
+                    .on_press(move |s, a| f(s, a))
+                    .build(cx)
+                    .margin_xy(0.0, t.spacing.s1),
             );
         }
         e
     }
+}
+
+/// The action of a banner: a compact ghost [`Button`] in the banner's tone (the strong ink for a
+/// neutral banner).
+fn action_button<S: 'static>(
+    cx: &Cx,
+    key: String,
+    label: String,
+    tone: Tone,
+    f: Action<S>,
+) -> El<S> {
+    let mut b = Button::new(key, label)
+        .variant(ButtonVariant::Ghost)
+        .size(ButtonSize::Compact)
+        .on_press(move |s, a| f(s, a));
+    if tone != Tone::Neutral {
+        b = b.tone(tone);
+    }
+    b.build(cx)
+}
+
+/// The close button of a banner: an extra-small quiet [`IconButton`].
+fn close_button<S: 'static>(cx: &Cx, key: String, label: String, f: Action<S>) -> El<S> {
+    IconButton::new(key, label, Builtin::Close)
+        .size(ButtonSize::XSmall)
+        .tone(Tone::Neutral)
+        .on_press(move |s, a| f(s, a))
+        .build(cx)
 }

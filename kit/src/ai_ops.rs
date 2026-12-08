@@ -15,7 +15,7 @@ use crate::look::{
     Action, Handler, control_border, held, held_surface, hover, hover_selected, hover_surface,
     pressable, quick, reveal_slip, selected_fill, slip_spring, tone_color, tone_ink, tone_tint,
 };
-use crate::tag_input::Chip;
+use crate::tag::{Tag, TagSize};
 use crate::telemetry::{CategoryBar, CategorySlice};
 
 // ---------------------------------------------------------------------------
@@ -257,7 +257,8 @@ impl<S: 'static> ContextMeter<S> {
             let mut pills = wrap_row().w_full().gap(8.0).align(Align::Center);
             for att in self.attachments {
                 let att_id = att.id.clone();
-                let mut chip = Chip::new(att.name)
+                let mut chip = Tag::new(att.name)
+                    .size(TagSize::Medium)
                     .key(format!("{k}-att-{}", att.id))
                     .icon(Builtin::File)
                     .detail(fmt_tokens(att.tokens))

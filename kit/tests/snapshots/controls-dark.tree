@@ -202,16 +202,16 @@ generic @0,0,1100,900
          generic @543,212,0,0 dis
         text @559,203,72.34,18 t="Enterprise" dis
       radiogroup #view @535,233,236,36 lb="Layout"
-       generic #view:glide @538,236,230,30
-        generic #view:pre @538,236,0,30
-        generic #view:pill @538,236,78,30
-        generic #view:post @616,236,152,30
-       radio #view:0 @538,236,76.67,30 lb="List" ck tab
-        text @565.07,243,22.52,16 t="List"
-       radio #view:1 @614.67,236,76.67,30 lb="Grid" ck=false tab
+       generic #view:glide @539,237,228,28
+        generic #view:pre @539,237,0,28
+        generic #view:pill @539,237,77.33,28
+        generic #view:post @616.33,237,150.67,28
+       radio #view:0 @539,237,76,28 lb="List" ck tab
+        text @565.46,243,23.08,16 t="List"
+       radio #view:1 @615,237,76,28 lb="Grid" ck=false tab
         text @639.88,243,26.24,16 t="Grid"
-       radio #view:2 @691.33,236,76.67,30 lb="Board" ck=false tab
-        text @711.32,243,36.7,16 t="Board"
+       radio #view:2 @691,237,76,28 lb="Board" ck=false tab
+        text @710.65,243,36.7,16 t="Board"
       text #choice-readout @535,281,236,16 t="Team · List"
     generic @804,86,270,228
      heading @821,103,236,18 t="Switch"
@@ -239,15 +239,14 @@ generic @0,0,1100,900
        generic @355.4,391,129.6,0
       text #volume-readout @249,413,236,16 t="Volume 40%"
     generic @518,330,270,140
-     heading @535,347,236,18 t="Stepper"
+     heading @535,347,236,18 t="NumberInput"
      generic @535,377,236,60
       group #quantity @535,377,236,36 lb="Quantity"
-       button #quantity:dec @539,381,28,28 lb="Fewer" tab
-        generic @548,394.25,10,1.5
-       generic @571,378,164,34
-        textbox #quantity:field @639.4,378,27.2,34 lb="Quantity" v="2.0" sel=[3,3] caret=3 tab sc=0,0,0,0 end
+       textbox #quantity:field @547,378,156,34 lb="Quantity" v="2.0" sel=[3,3] caret=3 tab sc=0,0,0,0 end
+       button #quantity:dec @707,381,28,28 lb="Fewer" tab
+        image @714,388,14,14 deco
        button #quantity:inc @739,381,28,28 lb="More" tab
-        image @746.5,388.5,13,13 deco
+        image @746,388,14,14 deco
       text #quantity-readout @535,421,236,16 t="Quantity 2.0"
     generic @804,330,270,140
      heading @821,347,236,18 t="Labelled field"

@@ -25,8 +25,11 @@
 //! `A`, never the reverse). Every type is available both at the crate root and under its layer
 //! namespace:
 //!
-//! 1. [`foundations`] — theme hover/surface helpers, tones, choices, selection, and headless state
-//! 2. [`primitives`] — buttons, badges, cards, overlays, dialogs, popovers, tabs, chrome, and effects
+//! 1. [`foundations`] — theme hover/surface helpers, typography, tones, choices, selection, and
+//!    headless state
+//! 2. [`primitives`] — the canonical core (buttons, cards, tags, dividers, status indicators,
+//!    option rows, segment tracks, input shells, keycaps), then overlays, dialogs, popovers,
+//!    tabs, chrome, and effects
 //! 3. [`controls`] & [`dataviz`] — form inputs, pickers, sliders, charts, tables, trees, and diffs
 //! 4. [`modules`] — AI/agent workflows, chat, code editor, inspector, studio, media, and enterprise
 //! 5. [`blocks`] — composed landing heroes, CTA sections, dashboards, settings, and page templates
@@ -46,9 +49,10 @@ mod alignment_matrix;
 mod angle_slider;
 mod animated_text;
 mod app_patterns;
-mod badge;
+mod avatar;
 mod breadcrumb;
 mod button;
+mod card;
 mod chart;
 mod chat_ui;
 mod check;
@@ -76,6 +80,7 @@ mod desktop_pro;
 mod dialog;
 mod diff;
 mod diff_view;
+mod divider;
 mod dock;
 mod donut_chart;
 mod dropzone;
@@ -95,9 +100,11 @@ mod hover;
 mod image_zoom;
 mod inline_edit;
 mod input_otp;
+mod input_shell;
 mod inspector;
 mod json_viewer;
 mod kanban;
+mod kbd;
 mod kinetic;
 mod knob;
 mod link;
@@ -110,9 +117,9 @@ mod motion_kit;
 mod multi_select;
 mod node_graph;
 mod notes;
-mod number;
-mod number_field;
+mod number_input;
 mod ops_alarms;
+mod option_row;
 mod org_chart;
 mod page;
 mod pagination;
@@ -129,6 +136,7 @@ mod save_bar;
 mod scroll_bar;
 mod scroll_progress;
 mod search;
+mod segment_track;
 mod segmented;
 mod select;
 mod selection;
@@ -146,7 +154,7 @@ mod sortable;
 mod split;
 mod split_button;
 mod status_bar;
-mod status_dot;
+mod status_indicator;
 mod strength;
 mod studio_collab;
 mod suggest;
@@ -155,6 +163,7 @@ mod tab_group;
 mod table;
 mod tabs;
 mod tactile;
+mod tag;
 mod tag_input;
 mod teaching_bubble;
 mod telemetry;
@@ -174,6 +183,7 @@ mod trace_waterfall;
 mod transfer;
 mod tree;
 mod tree_table;
+mod typography;
 mod waveform;
 mod zoom_pan;
 
@@ -199,9 +209,10 @@ pub use app_patterns::{
     NotificationCenter, NotificationItem, PricingTable, PricingTier, RailItem, ReactionBar,
     ReactionItem, SpeedDial, SpeedDialAction, TocHeading, split_countdown,
 };
-pub use badge::{Avatar, Badge, WorkflowState};
+pub use avatar::Avatar;
 pub use breadcrumb::{Breadcrumb, Crumb};
 pub use button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
+pub use card::{Card, CardStyle};
 pub use chart::{BarChart, BarPoint, LineChart, LineSeries};
 pub use chat_ui::{
     ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, FormErrorItem,
@@ -226,11 +237,8 @@ pub use commerce_nav::{
 };
 pub use compare_slider::CompareSlider;
 pub use composer::{Attachment, Composer, ComposerEvent, ComposerModel, Outgoing};
-pub use containers::{
-    Accordion, AccordionItem, Collapsible, Divider, Grip, Keybind, KeybindVariant, List, ListItem,
-    RollingText,
-};
-pub use context_menu::{ContextMenu, ContextMenuModel};
+pub use containers::{Accordion, AccordionItem, Collapsible, Grip, List, ListItem, RollingText};
+pub use context_menu::{ContextMenu, ContextMenuModel, MenuOption};
 pub use curve_editor::{CubicBezier, CurveEditor};
 pub use dataviz_charts::{
     CalendarEvent, CalendarSchedule, Candle, CandlestickChart, FunnelChart, FunnelStage,
@@ -255,6 +263,7 @@ pub use desktop_pro::{
 pub use dialog::{AlertDialog, Dialog, Edge, Sheet};
 pub use diff::{Aligned, Comment, DiffMode, DiffModel, Hunk, Side};
 pub use diff_view::{Diff, DiffLabels};
+pub use divider::Divider;
 pub use dock::{Dock, DockItem};
 pub use donut_chart::{DonutChart, DonutSlice, slice_spans};
 pub use dropzone::{FileDropzone, UploadFile};
@@ -278,9 +287,11 @@ pub use hover::{HoverCard, HoverModel};
 pub use image_zoom::ImageZoom;
 pub use inline_edit::{InlineEdit, InlineEditModel};
 pub use input_otp::{InputOtp, InputOtpModel};
+pub use input_shell::{InputShell, InputSize};
 pub use inspector::{Inspector, InspectorRow, InspectorSection};
 pub use json_viewer::{JsonValue, JsonViewer};
 pub use kanban::{KanbanBoard, KanbanCard, KanbanColumn, KanbanMove, apply_kanban_move};
+pub use kbd::{Kbd, KbdVariant};
 pub use kinetic::{
     AgentFleet, AnimatedBeam, BorderBeamCard, CostStage, CostWaterfall, DynamicIsland, FleetAgent,
     FleetStatus, GuardrailFunnel, GuardrailGate, InteractiveGrid, IslandState, beam_curve_points,
@@ -301,12 +312,12 @@ pub use motion_kit::{
 pub use multi_select::{MultiSelect, MultiSelectModel, MultiSelectOption, toggle_value};
 pub use node_graph::{GraphEdge, GraphNode, NodeGraph};
 pub use notes::{Note, NoteBlock, NoteStepStatus};
-pub use number::{NumberEvent, NumberModel, Stepper, snap_and_clamp};
-pub use number_field::{NumberField, NumberFieldModel};
+pub use number_input::{NumberEvent, NumberInput, NumberModel, snap_and_clamp};
 pub use ops_alarms::{
     Alarm, AlarmCounts, AlarmFilter, AlarmList, AlarmMark, AlarmPriority, AlarmState, Annunciator,
     ConfirmButton, acknowledge_alarm, count_alarms, filter_alarms, needs_acknowledge, sort_alarms,
 };
+pub use option_row::OptionRow;
 pub use org_chart::{OrgChart, OrgNode, OrgNodeLayout, layout_org_tree};
 pub use page::Page;
 pub use pagination::Pagination;
@@ -323,6 +334,7 @@ pub use save_bar::ContextualSaveBar;
 pub use scroll_bar::ScrollBar;
 pub use scroll_progress::{ScrollProgress, ScrollProgressEdge, scroll_progress_ratio};
 pub use search::{SearchBar, SearchMatch, fuzzy_match};
+pub use segment_track::{Segment, SegmentTrack};
 pub use segmented::Segmented;
 pub use select::Select;
 pub use selection::Selection;
@@ -352,7 +364,7 @@ pub use sortable::{SortableItem, SortableList, SortableMove};
 pub use split::{Split, SplitAxis, SplitModel};
 pub use split_button::SplitButton;
 pub use status_bar::{StatusBar, StatusBarItem};
-pub use status_dot::{StatusDot, StatusState};
+pub use status_indicator::{StatusIndicator, StatusSize, StatusState};
 pub use strength::{PasswordStrength, Spoiler, StrengthScore};
 pub use studio_collab::{
     CanvasBox, MediaAsset, MediaKind, MediaLibrary, MediaViewMode, OgCard, OgData, PeerCursor,
@@ -361,7 +373,7 @@ pub use studio_collab::{
     fmt_timecode, snap_canvas_box,
 };
 pub use suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
-pub use surface::{Banner, BannerVariant, Card, EmptyState};
+pub use surface::{Banner, BannerVariant, EmptyState};
 pub use tab_group::{GroupedTab, TabGroupSpec, TabGroups};
 pub use table::{CellEdit, Column, Table, TableEdit, TableModel, sort_rows};
 pub use tabs::{TabItem, Tabs, TabsModel, TabsVariant};
@@ -370,7 +382,8 @@ pub use tactile::{
     MicroActionBar, RankingChart, RankingEntry, WaveSlider, WheelPicker, bloom_petal_offsets,
     wave_track_points,
 };
-pub use tag_input::{Chip, TagInput};
+pub use tag::{Tag, TagSize, WorkflowState};
+pub use tag_input::TagInput;
 pub use teaching_bubble::TeachingBubble;
 pub use telemetry::{
     CategoryBar, CategorySlice, DeltaBar, Tracker, TrackerSlice, category_cap_summary,
@@ -385,12 +398,12 @@ pub use templates::{
     OnboardingBlock, OnboardingRole, SettingsPageBlock, SettingsTab,
 };
 pub use terminal::{Terminal, TerminalLine, TerminalModel};
-pub use text_input::{InputSize, TextInput, Textarea};
+pub use text_input::{TextInput, Textarea};
 pub use time_field::{DateTimeField, DateTimeValue, HourCycle, TimeField, TimeValue};
 pub use timeline::{Timeline, TimelineItem};
 pub use titlebar::WindowTitlebar;
 pub use toast::{Toast, ToastPlace, ToastStack, Toasts};
-pub use toggle::{ButtonGroup, Toggle, ToggleGroup, ToggleGroupItem, ToggleSize, ToggleVariant};
+pub use toggle::{ButtonGroup, Toggle, ToggleGroup, ToggleGroupItem};
 pub use tokens_suite::{
     DesignSystemGallery, LedgerEntry, LedgerStatus, McpCatalogCard, McpToolSpec, SystemProfile,
     TokenGroup, TokenParityTable, TokenVariable, TransactionLedger, ledger_net_total,
@@ -402,6 +415,7 @@ pub use trace_waterfall::{TraceSpan, TraceWaterfall, trace_total_ms};
 pub use transfer::{Transfer, TransferItem, TransferModel};
 pub use tree::{Expand, FileTree, Load, Tree, TreeModel, TreeMove, TreeNode};
 pub use tree_table::{TreeTable, TreeTableRow};
+pub use typography::{Heading, Text, TextInk, TypeSize, TypeWeight};
 pub use waveform::{Waveform, fmt_mmss};
 pub use zoom_pan::{ZoomPan, ZoomPanModel};
 
@@ -415,25 +429,29 @@ pub mod foundations {
         popover_exit, tone_ink,
     };
     pub use crate::selection::Selection;
+    pub use crate::typography::{Heading, Text, TextInk, TypeSize, TypeWeight};
 }
 
 /// Layer 2 — Core UI primitives, overlays, navigation chrome, feedback, and visual effects.
 pub mod primitives {
     pub use crate::action_bar::{ActionBar, ActionBarItem};
     pub use crate::animated_text::{AnimatedText, TextEffect, scramble_text, typewriter_slice};
-    pub use crate::badge::{Avatar, Badge, WorkflowState};
+    pub use crate::avatar::Avatar;
     pub use crate::breadcrumb::{Breadcrumb, Crumb};
     pub use crate::button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
+    pub use crate::card::{Card, CardStyle};
     pub use crate::containers::{
-        Accordion, AccordionItem, Collapsible, Divider, Grip, Keybind, KeybindVariant, List,
-        ListItem, RollingText,
+        Accordion, AccordionItem, Collapsible, Grip, List, ListItem, RollingText,
     };
-    pub use crate::context_menu::{ContextMenu, ContextMenuModel};
+    pub use crate::context_menu::{ContextMenu, ContextMenuModel, MenuOption};
     pub use crate::description_list::{DescriptionList, DescriptionRow};
     pub use crate::dialog::{AlertDialog, Dialog, Edge, Sheet};
+    pub use crate::divider::Divider;
     pub use crate::dock::{Dock, DockItem};
     pub use crate::file_kind::FileKind;
     pub use crate::hover::{HoverCard, HoverModel};
+    pub use crate::input_shell::{InputShell, InputSize};
+    pub use crate::kbd::{Kbd, KbdVariant};
     pub use crate::kinetic::{
         AgentFleet, AnimatedBeam, BorderBeamCard, CostStage, CostWaterfall, DynamicIsland,
         FleetAgent, FleetStatus, GuardrailFunnel, GuardrailGate, InteractiveGrid, IslandState,
@@ -447,6 +465,7 @@ pub mod primitives {
         Annunciator, ConfirmButton, acknowledge_alarm, count_alarms, filter_alarms,
         needs_acknowledge, sort_alarms,
     };
+    pub use crate::option_row::OptionRow;
     pub use crate::pagination::Pagination;
     pub use crate::persona::{Persona, PersonaSize, Presence, derive_initials};
     pub use crate::popconfirm::Popconfirm;
@@ -457,6 +476,7 @@ pub mod primitives {
     pub use crate::save_bar::ContextualSaveBar;
     pub use crate::scroll_bar::ScrollBar;
     pub use crate::scroll_progress::{ScrollProgress, ScrollProgressEdge, scroll_progress_ratio};
+    pub use crate::segment_track::{Segment, SegmentTrack};
     pub use crate::shaders::{
         ShaderBackdrop, ShaderCategory, ShaderPreset, ShaderStudio, ShaderSwatch, bayer_4x4,
         shader_snippet,
@@ -468,9 +488,9 @@ pub mod primitives {
     pub use crate::snippet::Snippet;
     pub use crate::split::{Split, SplitAxis, SplitModel};
     pub use crate::status_bar::{StatusBar, StatusBarItem};
-    pub use crate::status_dot::{StatusDot, StatusState};
+    pub use crate::status_indicator::{StatusIndicator, StatusSize, StatusState};
     pub use crate::strength::{PasswordStrength, Spoiler, StrengthScore};
-    pub use crate::surface::{Banner, BannerVariant, Card, EmptyState};
+    pub use crate::surface::{Banner, BannerVariant, EmptyState};
     pub use crate::tab_group::{GroupedTab, TabGroupSpec, TabGroups};
     pub use crate::tabs::{TabItem, Tabs, TabsModel, TabsVariant};
     pub use crate::tactile::{
@@ -478,6 +498,7 @@ pub mod primitives {
         MicroAction, MicroActionBar, RankingChart, RankingEntry, WaveSlider, WheelPicker,
         bloom_petal_offsets, wave_track_points,
     };
+    pub use crate::tag::{Tag, TagSize, WorkflowState};
     pub use crate::teaching_bubble::TeachingBubble;
     pub use crate::titlebar::WindowTitlebar;
     pub use crate::toast::{Toast, ToastPlace, ToastStack, Toasts};
@@ -509,8 +530,7 @@ pub mod controls {
     pub use crate::input_otp::{InputOtp, InputOtpModel};
     pub use crate::knob::{Knob, KnobModel};
     pub use crate::multi_select::{MultiSelect, MultiSelectModel, MultiSelectOption, toggle_value};
-    pub use crate::number::{NumberEvent, NumberModel, Stepper, snap_and_clamp};
-    pub use crate::number_field::{NumberField, NumberFieldModel};
+    pub use crate::number_input::{NumberEvent, NumberInput, NumberModel, snap_and_clamp};
     pub use crate::radio_cards::{RadioCard, RadioCards};
     pub use crate::range_slider::{RangeHandle, RangeSlider, RangeSliderEvent, RangeSliderModel};
     pub use crate::search::{SearchBar, SearchMatch, fuzzy_match};
@@ -521,12 +541,10 @@ pub mod controls {
     pub use crate::slider::{Slider, SliderEvent, SliderModel};
     pub use crate::sortable::{SortableItem, SortableList, SortableMove};
     pub use crate::split_button::SplitButton;
-    pub use crate::tag_input::{Chip, TagInput};
-    pub use crate::text_input::{InputSize, TextInput, Textarea};
+    pub use crate::tag_input::TagInput;
+    pub use crate::text_input::{TextInput, Textarea};
     pub use crate::time_field::{DateTimeField, DateTimeValue, HourCycle, TimeField, TimeValue};
-    pub use crate::toggle::{
-        ButtonGroup, Toggle, ToggleGroup, ToggleGroupItem, ToggleSize, ToggleVariant,
-    };
+    pub use crate::toggle::{ButtonGroup, Toggle, ToggleGroup, ToggleGroupItem};
     pub use crate::transfer::{Transfer, TransferItem, TransferModel};
 }
 

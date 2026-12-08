@@ -1,5 +1,5 @@
 //! Behavioral WAI-ARIA AccessKit `Adjust` parity tests for `Waveform`, `DateField`,
-//! `TimeField` / `DateTimeField`, and `NumberField`, plus 0 Hz idle CPU verification.
+//! `TimeField` / `DateTimeField`, and `NumberInput`, plus 0 Hz idle CPU verification.
 
 #![forbid(unsafe_code)]
 
@@ -9,8 +9,8 @@ use accesskit::{Action, ActionData, ActionRequest, NodeId, TreeId};
 use common::{has, list, node};
 use weft::{Cx, El, Runtime, col};
 use weft_kit::{
-    DateField, DateOrder, DateTimeField, DateTimeValue, DateValue, HourCycle, NumberField,
-    NumberFieldModel, TimeField, TimeValue, Waveform,
+    DateField, DateOrder, DateTimeField, DateTimeValue, DateValue, HourCycle, NumberEvent,
+    NumberInput, NumberModel, TimeField, TimeValue, Waveform,
 };
 
 struct Ui {
@@ -21,7 +21,7 @@ struct Ui {
     time12: TimeValue,
     dt: DateTimeValue,
     opacity: f64,
-    opacity_model: NumberFieldModel,
+    opacity_model: NumberModel,
     locked_num: f64,
 }
 
@@ -35,7 +35,7 @@ impl Ui {
             time12: TimeValue::new(14, 30, 0),
             dt: DateTimeValue::new(DateValue::new(2024, 2, 29), TimeValue::new(9, 15, 0)),
             opacity: 50.0,
-            opacity_model: NumberFieldModel::new(),
+            opacity_model: NumberModel::new(50.0),
             locked_num: 10.0,
         }
     }
@@ -83,18 +83,19 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
                 .build(cx),
         )
         .child(
-            NumberField::new("nf", "Opacity", s.opacity)
-                .prefix("α")
+            NumberInput::new("nf", "Opacity")
+                .scrub("α")
                 .unit("%")
                 .range(0.0, 100.0)
                 .step(2.5)
                 .decimals(1)
-                .bind(&s.opacity_model, |st: &mut Ui| &mut st.opacity_model)
                 .on_change(|st: &mut Ui, _, v| st.opacity = v)
+                .bind(&s.opacity_model, |st: &mut Ui| &mut st.opacity_model)
                 .build(cx),
         )
         .child(
-            NumberField::new("nf-dis", "Locked width", s.locked_num)
+            NumberInput::new("nf-dis", "Locked width")
+                .value(s.locked_num)
                 .range(0.0, 100.0)
                 .step(5.0)
                 .disabled(true)
@@ -364,7 +365,7 @@ fn number_field_exposes_range_and_responds_to_accesskit_adjust() {
     assert_eq!(n["value"], "50.0 %");
 
     // Seed an uncommitted draft and confirm Adjust clears it cleanly.
-    rt.update(|s, _| s.opacity_model.edit("draft"));
+    rt.update(|s, _| s.opacity_model.apply(NumberEvent::Edit("draft".into())));
     let _ = rt.frame();
 
     assert!(ask(&mut rt, "nf", Action::Increment, None));
@@ -405,7 +406,7 @@ fn number_field_exposes_range_and_responds_to_accesskit_adjust() {
     ));
     assert_eq!(rt.state().opacity, 0.0);
 
-    // Disabled NumberField rejects AccessKit Adjust.
+    // Disabled NumberInput rejects AccessKit Adjust.
     let dis = node(&mut rt, "nf-dis");
     assert!(has(&dis, "disabled"));
     assert!(!ask(&mut rt, "nf-dis", Action::Increment, None));

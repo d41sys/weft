@@ -15,7 +15,7 @@ use crate::look::{
     pressable, quick, scaled, selected_fill, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
-use crate::status_dot::{StatusDot, StatusState};
+use crate::status_indicator::{StatusIndicator, StatusState};
 
 // ---------------------------------------------------------------------------
 // 1. CtaBanner (Split & Centered Conversion Blocks)
@@ -1362,7 +1362,7 @@ impl FooterColumn {
 }
 
 /// Complete multi-column product footer
-/// with brand column, structured link groups, copyright notice, and live [`StatusDot`].
+/// with brand column, structured link groups, copyright notice, and live [`StatusIndicator`].
 pub struct FooterBlock<S> {
     key: Key,
     brand: String,
@@ -1473,7 +1473,7 @@ impl<S: 'static> FooterBlock<S> {
                             .grow(1.0),
                     )
                     .child(
-                        StatusDot::state(StatusState::Online)
+                        StatusIndicator::state(StatusState::Online)
                             .pulse(false)
                             .label("All systems operational")
                             .build(cx),

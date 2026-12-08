@@ -156,7 +156,7 @@ generic @0,0,1100,900
  generic #page-patterns @224,12,864,876
   generic @232,20,848,66
    heading @232,20,848,30 t="Patterns & ops"
-   text @232,54,848,32 t="GPU Gauge & Sparkline telemetry, live StatusDot, copyable CLI Snippet, bulk ActionBar, inline Popconfirm, Gregorian DateRangePicker, dual-pane Transfer, and structured ResultView."
+   text @232,54,848,32 t="GPU Gauge & Sparkline telemetry, live StatusIndicator, copyable CLI Snippet, bulk ActionBar, inline Popconfirm, Gregorian DateRangePicker, dual-pane Transfer, and structured ResultView."
   generic @232,102,848,778 sc=0,0,0,393.68
    generic @232,102,848,315.68
     generic @232,102,416,315.68
@@ -258,7 +258,7 @@ generic @0,0,1100,900
          text @568,377.18,54,13 t="+4"
     generic @664,102,416,315.68
      generic @681,119,382,46
-      heading @681,119,382,18 t="StatusDot & Snippet"
+      heading @681,119,382,18 t="StatusIndicator & Snippet"
       text @681,139,382,26 t="Semantic live pulse dots and copyable monospace CLI command snippets."
      generic @681,177,382,158
       generic @681,177,382,40
@@ -304,14 +304,14 @@ generic @0,0,1100,900
       text @249,470.68,382,26 t="Contextual bulk-selection command bar and lightweight inline confirmation popover."
      generic @249,508.68,382,156
       generic @249,508.68,382,32
-       button #pat-sel-0 @249,508.68,63.81,32 lb="main.rs" ck tab
-        text @258,516.68,45.81,16 t="main.rs"
-       button #pat-sel-1 @318.81,508.68,73.13,32 lb="theme.rs" ck=false tab
-        text @327.81,516.68,55.13,16 t="theme.rs"
-       button #pat-sel-2 @397.94,508.68,65.19,32 lb="paint.rs" ck tab
-        text @406.94,516.68,47.19,16 t="paint.rs"
-       button #pat-sel-3 @469.12,508.68,71.73,32 lb="layout.rs" ck=false tab
-        text @478.12,516.68,53.73,16 t="layout.rs"
+       button #pat-sel-0 @249,508.68,71.81,32 lb="main.rs" ck tab
+        text @262,516.68,45.81,16 t="main.rs"
+       button #pat-sel-1 @326.81,508.68,81.13,32 lb="theme.rs" ck=false tab
+        text @339.81,516.68,55.13,16 t="theme.rs"
+       button #pat-sel-2 @413.94,508.68,73.19,32 lb="paint.rs" ck tab
+        text @426.94,516.68,47.19,16 t="paint.rs"
+       button #pat-sel-3 @493.12,508.68,79.73,32 lb="layout.rs" ck=false tab
+        text @506.12,516.68,53.73,16 t="layout.rs"
       toolbar #pat-actionbar @249,552.68,382,42 lb="Selection actions: 2 selected"
        generic @256,559.68,78.81,28
         text @267,567.18,56.81,13 t="2 selected"

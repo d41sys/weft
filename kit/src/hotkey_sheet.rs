@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text, text_field};
 
-use crate::containers::{Keybind, KeybindVariant};
+use crate::kbd::{Kbd, KbdVariant};
 use crate::look::Handler;
 
 /// One keyboard shortcut entry inside a [`HotkeyGroup`].
@@ -193,11 +193,7 @@ impl<S: 'static> HotkeySheet<S> {
                                     .color(c.text_body)
                                     .grow(1.0),
                             )
-                            .child(
-                                Keybind::new(b.keys)
-                                    .variant(KeybindVariant::Boxed)
-                                    .build(cx),
-                            ),
+                            .child(Kbd::new(b.keys).variant(KbdVariant::Boxed).build(cx)),
                     );
                 }
                 list_body = list_body.child(g_col);
