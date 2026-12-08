@@ -103,6 +103,7 @@ mod hotkey_sheet;
 mod hover;
 mod icon_provider;
 mod image_zoom;
+mod info_tip;
 mod inline_edit;
 mod input_otp;
 mod input_shell;
@@ -305,8 +306,10 @@ pub use headless::{DisclosureState, ListNav, RovingAxis, RovingFocus, RovingOutc
 pub use heatmap::{Heatmap, bucket_level};
 pub use hotkey_sheet::{HotkeyBinding, HotkeyGroup, HotkeySheet, filter_hotkeys};
 pub use hover::{HoverCard, HoverModel};
+pub use hover::HoverPlacement;
 pub use icon_provider::IconProvider;
 pub use image_zoom::ImageZoom;
+pub use info_tip::InfoTip;
 pub use inline_edit::{InlineEdit, InlineEditModel};
 pub use input_otp::{InputOtp, InputOtpModel};
 pub use input_shell::{InputShell, InputSize};
@@ -480,6 +483,8 @@ pub mod primitives {
     pub use crate::file_kind::FileKind;
     pub use crate::header_menu::{HeaderMenu, HeaderMenuModel};
     pub use crate::hover::{HoverCard, HoverModel};
+    pub use crate::hover::HoverPlacement;
+    pub use crate::info_tip::InfoTip;
     pub use crate::input_shell::{InputShell, InputSize};
     pub use crate::kbd::{Kbd, KbdVariant};
     pub use crate::kinetic::{
