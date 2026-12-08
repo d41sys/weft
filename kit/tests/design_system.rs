@@ -1798,6 +1798,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "og_card",
                 "page",
                 "prompt_grid",
+                "router",
                 "schema",
                 "settings",
                 "studio_collab",
