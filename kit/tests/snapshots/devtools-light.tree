@@ -451,8 +451,10 @@ generic @0,0,1100,900
          button #dev-kanban:mv-l:WFT-100 @1017,886,24,24 lb="Move Vector icons 1.5px pass left" tab
           image @1022,891,14,14 deco
      status #dev-savebar @249,944,814,46 lb="Unsaved board changes"
-      generic @262,963,8,8
-      text @278,959,580.82,16 t="Unsaved board changes"
+      status @262,960,14,14 lb="Warning"
+       generic @262,960,14,14
+        generic @265,963,8,8
+      text @284,959,574.82,16 t="Unsaved board changes"
       button #dev-savebar:discard @866.82,951,71.38,32 lb="Discard" tab
        text @878.82,959,47.38,16 t="Discard"
       button #dev-savebar:save @946.19,951,109.81,32 lb="Save changes" tab

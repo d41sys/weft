@@ -157,306 +157,309 @@ generic @0,0,1100,900
   generic @232,20,848,50
    heading @232,20,848,30 t="Motion & Primitives"
    text @232,54,848,16 t="Motion-first interactive primitives: CodeTabs, ExpandableToolbar, PopoverForm, CardStack, OrbitDiagram, and DrilldownPanel."
-  generic #mk-scroll @232,86,848,794 sc=0,0,0,802
-   generic @232,86,848,223
+  generic #mk-scroll @232,86,848,794 sc=0,0,0,827
+   generic @232,86,848,224
     generic @232,86,848,33
      heading @232,86,848,18 t="CodeTabs"
      text @232,106,848,13 t="Multi-language syntax-highlighted snippet switcher with gliding spring tabs and copy state."
-    generic #mk-code @232,127,848,182
-     generic @233,128,846,43
-      image @243,142.5,14,14 deco
-      tablist #mk-code-tablist @265,136,164.1,27 lb="Code language"
-       tab #mk-code-tab-0 @265,136,48.79,27 lb="Rust" tab
-        text @276,142,26.79,15 t="Rust"
-       tab #mk-code-tab-1 @317.79,136,56.82,27 lb="Cargo" tab
-        text @328.79,142,34.82,15 t="Cargo"
-       tab #mk-code-tab-2 @378.61,136,50.49,27 lb="Shell" tab
-        text @389.61,142,28.49,15 t="Shell"
-      generic @437.1,149.5,558.1,0
-      button #mk-code-copy @1003.2,137,65.8,25 lb="Copy snippet" tab
-       image @1013.2,143.5,12,12 deco
-       text @1030.2,143,28.8,13 t="Copy"
-     generic @233,171,846,1
-     tabpanel #mk-code-panel-0 @233,172,846,136 lb="Rust"
-      generic #mk-code-panel-0:gutter @233,172,36,136
-       generic #mk-code-panel-0:gutter:l:1 @233,180,36,20
-        generic @241,190,13.2,0
-        text @254.2,183.5,6.8,13 t="1"
-       generic #mk-code-panel-0:gutter:l:2 @233,200,36,20
-        generic @241,210,13.2,0
-        text @254.2,203.5,6.8,13 t="2"
-       generic #mk-code-panel-0:gutter:l:3 @233,220,36,20
-        generic @241,230,13.2,0
-        text @254.2,223.5,6.8,13 t="3"
-       generic #mk-code-panel-0:gutter:l:4 @233,240,36,20
-        generic @241,250,13.2,0
-        text @254.2,243.5,6.8,13 t="4"
-       generic #mk-code-panel-0:gutter:l:5 @233,260,36,20
-        generic @241,270,13.2,0
-        text @254.2,263.5,6.8,13 t="5"
-       generic #mk-code-panel-0:gutter:l:6 @233,280,36,20
-        generic @241,290,13.2,0
-        text @254.2,283.5,6.8,13 t="6"
-      generic @269,172,1,136
-      generic @270,172,809,136 sc=0,0,0,0 end
-       generic @270,172,809,136
-        generic @270,180,809,20
-         text @282,182,409.84,16 t="use weft_kit::{ContextMeter, ContextSegment, Tone};"
-        generic @270,200,809,20
-         text @282,202,0,16 t=""
-        generic @270,220,809,20
-         text @282,222,482.17,16 t="let meter = ContextMeter::new(\"ctx\", \"Atlas 4.5\", 128_000, ["
-        generic @270,240,809,20
-         text @282,242,450.02,16 t="    ContextSegment::new(\"System\", 12_400, Tone::Accent),"
-        generic @270,260,809,20
-         text @282,262,466.1,16 t="    ContextSegment::new(\"History\", 41_600, Tone::Warning),"
-        generic @270,280,809,20
-         text @282,282,24.11,16 t="]);"
-   generic @232,333,848,236
-    generic @232,333,416,236
-     generic @232,333,416,218
-      generic @232,333,416,33
-       heading @232,333,416,18 t="ExpandableToolbar"
-       text @232,353,416,13 t="Compact pill toolbar that spring-expands into contextual action panels."
-      generic #mk-bar @232,374,416,177
-       generic #mk-bar-panel-0 @245,387,390,104
-        generic @258,398,364,24
-         image @258,403,14,14 deco
-         text @280,402.5,42.56,15 t="Search"
-         generic @330.56,410,259.44,0
-         button #mk-bar-close @598,398,24,24 lb="Collapse toolbar panel" tab
-          image @604,404,12,12 deco
-        text @258,430,364,15 t="Jump directly to tokens, symbols, or open gallery pages."
-        generic @258,453,364,27
-         button #mk-bar-act-0 @258,453,91.85,27 lb="Find symbol" tab
-          text @269,459,69.85,15 t="Find symbol"
-         button #mk-bar-act-1 @355.85,453,77.04,27 lb="Go to line" tab
-          text @366.85,459,55.04,15 t="Go to line"
-         button #mk-bar-act-2 @438.89,453,90.05,27 lb="Recent files" tab
-          text @449.89,459,68.05,15 t="Recent files"
-       toolbar #mk-bar-toolbar @245,501,390,37 lb="Quick actions"
-        button #mk-bar-tool-0 @250,506,84.07,27 lb="Search" tab
-         image @262,513,13,13 deco
-         text @281,512,41.07,15 t="Search"
-        button #mk-bar-tool-1 @338.07,506,82,27 lb="Layout" tab
-         image @350.07,513,13,13 deco
-         text @369.07,512,39,15 t="Layout"
-        button #mk-bar-tool-2 @424.07,506,76.48,27 lb="Share" tab
-         image @436.07,513,13,13 deco
-         text @455.07,512,33.48,15 t="Share"
-    generic @664,333,416,236
-     generic @664,333,416,236
-      generic @664,333,416,46
-       heading @664,333,416,18 t="PopoverForm"
-       text @664,353,416,26 t="Spring-expanding inline form transitioning from trigger to open form to confirmation."
-      generic #mk-form @664,387,416,182
-       generic #mk-form-body-wrap @681,404,382,148
-        generic #mk-form-open @681,404,382,148
-         text @681,404,382,16 t="Share quick feedback"
-         generic @681,430,382,25
-          button #mk-form-opt-helpful @681,430,62.23,25 lb="Helpful" tab
-           text @692,436,40.23,13 t="Helpful"
-          button #mk-form-opt-issue @749.23,430,91.84,25 lb="Report issue" tab
-           text @760.23,436,69.84,13 t="Report issue"
-          button #mk-form-opt-idea @847.07,430,91.28,25 lb="Feature idea" tab
-           text @858.07,436,69.28,13 t="Feature idea"
+    generic #mk-code @232,127,848,183
+     generic @233,128,846,44
+      image @243,143,14,14 deco
+      tablist #mk-code-tablist @265,136,186.54,28 lb="Code language"
+       tab #mk-code-tab-0 @269,140,54.72,20 lb="Rust" tab
+        text @282,142,28.72,16 t="Rust"
+       tab #mk-code-tab-1 @325.72,140,63.34,20 lb="Cargo" tab
+        text @338.72,142,37.34,16 t="Cargo"
+       tab #mk-code-tab-2 @391.06,140,56.48,20 lb="Shell" tab
+        text @404.06,142,30.48,16 t="Shell"
+      generic @459.54,150,535.78,0
+      button #mk-code-copy @1003.32,138,65.68,24 lb="Copy snippet" tab
+       image @1012.32,143,14,14 deco
+       text @1032.32,143.5,27.68,13 t="Copy"
+     generic @233,172,846,1
+     tabpanel #mk-code-panel-0 @233,173,846,136 lb="Rust"
+      generic #mk-code-panel-0:gutter @233,173,36,136
+       generic #mk-code-panel-0:gutter:l:1 @233,181,36,20
+        generic @241,191,13.2,0
+        text @254.2,184.5,6.8,13 t="1"
+       generic #mk-code-panel-0:gutter:l:2 @233,201,36,20
+        generic @241,211,13.2,0
+        text @254.2,204.5,6.8,13 t="2"
+       generic #mk-code-panel-0:gutter:l:3 @233,221,36,20
+        generic @241,231,13.2,0
+        text @254.2,224.5,6.8,13 t="3"
+       generic #mk-code-panel-0:gutter:l:4 @233,241,36,20
+        generic @241,251,13.2,0
+        text @254.2,244.5,6.8,13 t="4"
+       generic #mk-code-panel-0:gutter:l:5 @233,261,36,20
+        generic @241,271,13.2,0
+        text @254.2,264.5,6.8,13 t="5"
+       generic #mk-code-panel-0:gutter:l:6 @233,281,36,20
+        generic @241,291,13.2,0
+        text @254.2,284.5,6.8,13 t="6"
+      generic @269,173,1,136
+      generic @270,173,809,136 sc=0,0,0,0 end
+       generic @270,173,809,136
+        generic @270,181,809,20
+         text @282,183,409.84,16 t="use weft_kit::{ContextMeter, ContextSegment, Tone};"
+        generic @270,201,809,20
+         text @282,203,0,16 t=""
+        generic @270,221,809,20
+         text @282,223,482.17,16 t="let meter = ContextMeter::new(\"ctx\", \"Atlas 4.5\", 128_000, ["
+        generic @270,241,809,20
+         text @282,243,450.02,16 t="    ContextSegment::new(\"System\", 12_400, Tone::Accent),"
+        generic @270,261,809,20
+         text @282,263,466.1,16 t="    ContextSegment::new(\"History\", 41_600, Tone::Warning),"
+        generic @270,281,809,20
+         text @282,283,24.11,16 t="]);"
+   generic @232,334,848,238
+    generic @232,334,416,238
+     generic @232,334,416,215
+      generic @232,334,416,33
+       heading @232,334,416,18 t="ExpandableToolbar"
+       text @232,354,416,13 t="Compact pill toolbar that spring-expands into contextual action panels."
+      generic #mk-bar @232,375,416,174
+       generic #mk-bar-panel-0 @245,388,390,106
+        generic @258,399,364,24
+         image @258,404,14,14 deco
+         text @280,403,44.03,16 t="Search"
+         generic @332.03,411,257.97,0
+         button #mk-bar-close @598,399,24,24 lb="Collapse toolbar panel" tab
+          image @603,404,14,14 deco
+        text @258,431,364,16 t="Jump directly to tokens, symbols, or open gallery pages."
+        generic @258,455,364,28
+         button #mk-bar-act-0 @258,455,92.84,28 lb="Find symbol" tab
+          text @267,461,74.84,16 t="Find symbol"
+         button #mk-bar-act-1 @356.84,455,76.87,28 lb="Go to line" tab
+          text @365.84,461,58.87,16 t="Go to line"
+         button #mk-bar-act-2 @439.7,455,90.8,28 lb="Recent files" tab
+          text @448.7,461,72.8,16 t="Recent files"
+       toolbar #mk-bar-toolbar @245,504,390,32 lb="Quick actions"
+        button #mk-bar-tool-0 @249,508,88.03,24 lb="Search" tab
+         image @262,514,12,12 deco
+         text @280,512,44.03,16 t="Search"
+        button #mk-bar-tool-1 @339.03,508,85.8,24 lb="Layout" tab
+         image @352.03,514,12,12 deco
+         text @370.03,512,41.8,16 t="Layout"
+        button #mk-bar-tool-2 @426.83,508,79.89,24 lb="Share" tab
+         image @439.83,514,12,12 deco
+         text @457.83,512,35.89,16 t="Share"
+    generic @664,334,416,238
+     generic @664,334,416,238
+      generic @664,334,416,46
+       heading @664,334,416,18 t="PopoverForm"
+       text @664,354,416,26 t="Spring-expanding inline form transitioning from trigger to open form to confirmation."
+      generic #mk-form @664,388,416,184
+       generic #mk-form-body-wrap @681,405,382,150
+        generic #mk-form-open @681,405,382,150
+         text @681,405,382,16 t="Share quick feedback"
+         generic @681,431,382,24
+          button #mk-form-opt-helpful @681,431,58.71,24 lb="Helpful" ck tab
+           text @691,436.5,38.71,13 t="Helpful"
+          button #mk-form-opt-issue @745.71,431,87.19,24 lb="Report issue" ck=false tab
+           text @755.71,436.5,67.19,13 t="Report issue"
+          button #mk-form-opt-idea @838.9,431,86.66,24 lb="Feature idea" ck=false tab
+           text @848.9,436.5,66.66,13 t="Feature idea"
          generic @681,465,382,48
           text @692,474,360,30 t="Spring transitions feel crisp across both dark and light Zinc tokens."
-         generic @681,523,382,29
-          generic @681,537.5,231.18,0
-          button #mk-form-cancel @920.18,523,62.82,29 lb="Cancel" tab
-           text @932.18,530,38.82,15 t="Cancel"
-          button #mk-form-submit @991,524,72,27 lb="Send" tab
-           image @1003,531.5,12,12 deco
-           text @1021,530,30,15 t="Send"
-   generic @232,593,848,306
-    generic @232,593,416,306
-     generic @232,593,416,284
-      generic @232,593,416,46
-       heading @232,593,416,18 t="CardStack"
-       text @232,613,416,26 t="Layered depth-offset interactive card deck with click cycling and spring dot indicators."
-      generic #mk-stack @232,647,416,230
-       generic @249,664,382,158
-        generic #mk-stack-card-2-d2 @273,664,334,136
-        generic #mk-stack-card-1-d1 @261,674,358,136
-        button #mk-stack-front @249,684,382,136 lb="Cycle card GPU-native vector paths" tab
-         generic @264,699,352,17
-          generic @264,699,70.8,17
-           text @272,701,54.8,13 t="Rendering"
-          generic @342.8,707.5,231.2,0
-          text @582,701,34,13 t="1 / 3"
-         text @264,724,352,17 t="GPU-native vector paths"
-         text @264,749,352,35 t="Every icon, ring, and curve rasterizes directly through the Metal and wgpu pipeline."
-         text @264,792,352,13 t="0 DOM nodes, 120 FPS"
-       generic @249,832,382,28
-        generic @249,842.5,44,7
-         button #mk-stack-dot-0 @249,842.5,18,7 lb="Card 1" tab
-         button #mk-stack-dot-1 @273,842.5,7,7 lb="Card 2" tab
-         button #mk-stack-dot-2 @286,842.5,7,7 lb="Card 3" tab
-        generic @301,846,258,0
-        button #mk-stack-prev @567,832,28,28 lb="Previous card" tab
-         image @574.5,839.5,13,13 deco
-        button #mk-stack-next @603,832,28,28 lb="Next card" tab
-         image @610.5,839.5,13,13 deco
-    generic @664,593,416,306
-     generic @664,593,416,306
-      generic @664,593,416,46
-       heading @664,593,416,18 t="DrilldownPanel"
-       text @664,613,416,26 t="Nested multi-view inline panel switcher with animated back navigation and depth tracking."
-      generic #mk-drill @664,647,416,252
-       generic @681,664,382,31
-        generic @681,664,326.4,31
-         text @681,664,326.4,16 t="Workspace settings"
-         text @681,682,326.4,13 t="Navigate nested panels with smooth spring transitions."
-        text @1015.4,673,47.6,13 t="Level 1"
-       generic @681,707,382,1
-       generic #mk-drill-view-root @681,720,382,162
-        button #mk-drill-item-security @681,720,382,50 lb="Security keys" tab
-         image @694,737.5,15,15 deco
-         generic @719,730,308,30
-          text @719,730,308,15 t="Security keys"
-          text @719,747,308,13 t="Manage passkeys and signing rules"
-         image @1037,738.5,13,13 deco
-        button #mk-drill-item-sync @681,776,382,50 lb="Device sync" tab
-         image @694,793.5,15,15 deco
-         generic @719,786,308,30
-          text @719,786,308,15 t="Device sync"
-          text @719,803,308,13 t="Token and layout sync across machines"
-         image @1037,794.5,13,13 deco
-        button #mk-drill-item-export @681,832,382,50 lb="Export snapshot bundle" tab
-         image @694,849.5,15,15 deco
-         generic @719,842,331,30
-          text @719,842,331,15 t="Export snapshot bundle"
-          text @719,859,331,13 t="Save light and dark verification artifacts"
-   generic @232,923,848,357
-    generic @232,923,848,33
-     heading @232,923,848,18 t="OrbitDiagram"
-     text @232,943,848,13 t="Concentric GPU vector orbital map highlighting connected services at 0 Hz idle CPU."
-    generic #mk-orbit @232,964,848,316
-     generic @506,981,300,224
-      image @506,981,300,224 deco trim_end=1 trim_start=0
-      image @506,981,300,224 deco trim_end=1 trim_start=0
-      image @506,981,300,224 deco trim_end=1 trim_start=0
-      generic @628,1065,56,56
-       image @648.5,1078,15,15 deco
-       text @643.12,1095,25.75,13 t="Weft"
-      button #mk-orbit-node-0 @639,1020,34,34 lb="Metal GPU" tab
-       image @648.5,1029.5,15,15 deco
-      button #mk-orbit-node-1 @687.5,1104,34,34 lb="Layout" tab
-       image @697,1113.5,15,15 deco
-      button #mk-orbit-node-2 @590.5,1104,34,34 lb="Themes" tab
-       image @600,1113.5,15,15 deco
-      button #mk-orbit-node-3 @718.67,1030,34,34 lb="Scripts" tab
-       image @728.17,1039.5,15,15 deco
-      button #mk-orbit-node-4 @639,1168,34,34 lb="Agents" tab
-       image @648.5,1177.5,15,15 deco
-      button #mk-orbit-node-5 @559.33,1030,34,34 lb="Syntax" tab
-       image @568.83,1039.5,15,15 deco
-     generic #mk-orbit-insp-0 @249,1215,814,48
-      image @262,1231.5,15,15 deco
-      generic @287,1224,702.98,30
-       text @287,1224,702.98,15 t="Metal GPU"
-       text @287,1241,702.98,13 t="Direct command buffer submission on macOS"
-      text @999.98,1232.5,50.02,13 t="Inner ring"
-   generic @232,1304,848,298
-    generic @232,1304,416,298
-     generic @232,1304,416,298
-      generic @249,1321,382,46
-       heading @249,1321,382,18 t="AnimatedText (Blur, Split, Typewriter, Scramble)"
-       text @249,1341,382,26 t="One-shot text reveals respecting reduced_motion and settling strictly to 0 Hz idle."
-      generic @249,1379,382,206
-       generic @249,1379,382,32
-        text @249,1379,382,12 t="BLUR IN"
-        text #mk-at-blur @249,1393,382,18 lb="Retained vector craft at 120 Hz"
-         generic #mk-at-blur:blur:0:0 @249,1393,66.86,18
-          text @249,1393,66.86,18 t="Retained"
-         generic #mk-at-blur:blur:0:1 @319.86,1393,48.27,18
-          text @319.86,1393,48.27,18 t="vector"
-         generic #mk-at-blur:blur:0:2 @372.13,1393,36.05,18
-          text @372.13,1393,36.05,18 t="craft"
-         generic #mk-at-blur:blur:0:3 @412.18,1393,14.9,18
-          text @412.18,1393,14.9,18 t="at"
-         generic #mk-at-blur:blur:0:4 @431.08,1393,27.66,18
-          text @431.08,1393,27.66,18 t="120"
-         generic #mk-at-blur:blur:0:5 @462.73,1393,20.57,18
-          text @462.73,1393,20.57,18 t="Hz"
-       generic @249,1423,382,32
-        text @249,1423,382,12 t="WORD SPLIT"
-        text #mk-at-split @249,1437,382,18 lb="Zero idle CPU between frames"
-         generic @249,1437,34.89,18
-          generic #mk-at-split:word:0:0 @249,1437,34.89,18
-           text @249,1437,34.89,18 t="Zero"
-         generic @287.89,1437,27.23,18
-          generic #mk-at-split:word:0:1 @287.89,1437,27.23,18
-           text @287.89,1437,27.23,18 t="idle"
-         generic @319.11,1437,33.35,18
-          generic #mk-at-split:word:0:2 @319.11,1437,33.35,18
-           text @319.11,1437,33.35,18 t="CPU"
-         generic @356.47,1437,65.22,18
-          generic #mk-at-split:word:0:3 @356.47,1437,65.22,18
-           text @356.47,1437,65.22,18 t="between"
-         generic @425.68,1437,52.94,18
-          generic #mk-at-split:word:0:4 @425.68,1437,52.94,18
-           text @425.68,1437,52.94,18 t="frames"
-       generic @249,1467,382,31
-        text @249,1467,382,12 t="TYPEWRITER"
-        text #mk-at-type @249,1481,382,17 lb="cargo test -p weft-kit --locked"
-         text @249,1481,190.39,17 t="cargo test -p weft-kit"
-         generic #mk-at-type:caret @441.39,1481.5,2,16
-       generic @249,1510,382,31
-        text @249,1510,382,12 t="SCRAMBLE DECODE"
-        text #mk-at-scramble @249,1524,382,17 lb="SIGNAL VERIFIED · 0 HZ IDLE"
-         text @249,1524,382,17 t="SIGNAL VERIFIED · 0 1M 2@@L"
-       generic @249,1553,382,32
-        button #mk-at-p50 @249,1553,55.03,32 lb="50%" tab
-         text @262,1561,29.03,16 t="50%"
-        button #mk-at-p100 @312.03,1553,61.41,32 lb="100%" tab
-         text @325.03,1561,35.41,16 t="100%"
-        button #mk-at-replay @381.43,1553,65.63,32 lb="Replay" tab
-         text @393.43,1561,41.63,16 t="Replay"
-    generic @664,1304,416,243
-     generic @664,1304,416,243
-      generic @681,1321,382,46
-       heading @681,1321,382,18 t="ScrollProgress (Edge Reading Bar)"
-       text @681,1341,382,26 t="Thin top/side scroll indicator bound to ScrollState with section milestones and 0 Hz idle."
-      generic @681,1379,382,151
-       generic @681,1379,382,31
-        text @681,1379,382,12 t="TOP EDGE · WITH MILESTONES & PERCENTAGE"
-        progressbar #mk-sp-top @681,1397,382,13 lb="Document scroll progress"
-         generic @681,1401,353.6,5
-          generic @681,1401,353.6,5
-           generic #mk-sp-top:fill @681,1401,219.23,5
-           generic @900.23,1401,134.37,5
-          generic @681,1401,353.6,5
-           generic @681,1401,87.28,5
-           generic @768.28,1401,1.5,5
-           generic @769.78,1401,87.28,5
-           generic @857.05,1401,1.5,5
-           generic @858.55,1401,87.28,5
-           generic @945.83,1401,1.5,5
-           generic @947.33,1401,87.28,5
-         text @1042.6,1397,20.4,13 t="62%"
-       generic @681,1422,382,64
-        generic @681,1438.5,330.4,31
-         text @681,1438.5,330.4,12 t="SUCCESS TONE · HAIRLINE"
-         progressbar #mk-sp-thin @681,1456.5,330.4,13 lb="Build log progress"
-          generic @681,1461.5,302,3
-           generic #mk-sp-thin:fill @681,1461.5,241.6,3
-           generic @922.6,1461.5,60.4,3
-          text @991,1456.5,20.4,13 t="80%"
-        generic @1027.4,1422,35.6,64
-         text @1027.4,1448,23.6,12 t="SIDE"
-         progressbar #mk-sp-side @1059,1422,4,64 lb="Vertical reading rail"
-          generic @1059,1422,4,64
-           generic #mk-sp-side:fill @1059,1422,4,39.68
-           generic @1059,1461.68,4,24.32
-       generic @681,1498,382,32
-        button #mk-sp-25 @681,1498,54.61,32 lb="25%" tab
-         text @694,1506,28.61,16 t="25%"
-        button #mk-sp-62 @743.61,1498,54.86,32 lb="62%" tab
-         text @756.61,1506,28.86,16 t="62%"
-        button #mk-sp-100 @806.47,1498,61.41,32 lb="100%" tab
-         text @819.47,1506,35.41,16 t="100%"
-   text #mk-note @232,1626,848,16 t="Switch code tabs, expand the toolbar, cycle the card stack, or drill into the panel."
-   generic @232,1666,848,16
+         generic @681,523,382,32
+          generic @681,539,221.74,0
+          button #mk-form-cancel @910.74,523,68.58,32 lb="Cancel" tab
+           text @923.74,531,42.58,16 t="Cancel"
+          button #mk-form-submit @987.32,523,75.68,32 lb="Send" tab
+           image @999.32,532,14,14 deco
+           text @1019.32,531,31.68,16 t="Send"
+   generic @232,596,848,327
+    generic @232,596,416,327
+     generic @232,596,416,284
+      generic @232,596,416,46
+       heading @232,596,416,18 t="CardStack"
+       text @232,616,416,26 t="Layered depth-offset interactive card deck with click cycling and spring dot indicators."
+      generic #mk-stack @232,650,416,230
+       generic @249,667,382,158
+        generic #mk-stack-card-2-d2 @273,667,334,136
+        generic #mk-stack-card-1-d1 @261,677,358,136
+        button #mk-stack-front @249,687,382,136 lb="Cycle card GPU-native vector paths" tab
+         generic @264,702,352,20
+          generic @264,702,72.8,20
+           text @273,705.5,54.8,13 t="Rendering"
+          generic @344.8,712,229.2,0
+          text @582,705.5,34,13 t="1 / 3"
+         text @264,730,352,18 t="GPU-native vector paths"
+         text @264,756,352,32 t="Every icon, ring, and curve rasterizes directly through the Metal and wgpu pipeline."
+         text @264,796,352,13 t="0 DOM nodes, 120 FPS"
+       generic @249,835,382,28
+        generic @249,845.5,44,7
+         button #mk-stack-dot-0 @249,845.5,18,7 lb="Card 1" tab
+         button #mk-stack-dot-1 @273,845.5,7,7 lb="Card 2" tab
+         button #mk-stack-dot-2 @286,845.5,7,7 lb="Card 3" tab
+        generic @301,849,258,0
+        button #mk-stack-prev @567,835,28,28 lb="Previous card" tab
+         image @574,842,14,14 deco
+        button #mk-stack-next @603,835,28,28 lb="Next card" tab
+         image @610,842,14,14 deco
+    generic @664,596,416,327
+     generic @664,596,416,327
+      generic @664,596,416,46
+       heading @664,596,416,18 t="DrilldownPanel"
+       text @664,616,416,26 t="Nested multi-view inline panel switcher with animated back navigation and depth tracking."
+      generic #mk-drill @664,650,416,273
+       generic @681,667,382,31
+        generic @681,667,326.4,31
+         text @681,667,326.4,16 t="Workspace settings"
+         text @681,685,326.4,13 t="Navigate nested panels with smooth spring transitions."
+        text @1015.4,676,47.6,13 t="Level 1"
+       generic @681,710,382,1
+       generic #mk-drill-view-root @681,723,382,183
+        button #mk-drill-item-security @681,723,382,57 lb="Security keys" tab
+         generic @694,736,356,31
+          image @694,744,15,15 deco
+          generic @719,736,308,31
+           text @719,736,308,16 t="Security keys"
+           text @719,754,308,13 t="Manage passkeys and signing rules"
+          image @1037,745,13,13 deco
+        button #mk-drill-item-sync @681,786,382,57 lb="Device sync" tab
+         generic @694,799,356,31
+          image @694,807,15,15 deco
+          generic @719,799,308,31
+           text @719,799,308,16 t="Device sync"
+           text @719,817,308,13 t="Token and layout sync across machines"
+          image @1037,808,13,13 deco
+        button #mk-drill-item-export @681,849,382,57 lb="Export snapshot bundle" tab
+         generic @694,862,356,31
+          image @694,870,15,15 deco
+          generic @719,862,331,31
+           text @719,862,331,16 t="Export snapshot bundle"
+           text @719,880,331,13 t="Save light and dark verification artifacts"
+   generic @232,947,848,358
+    generic @232,947,848,33
+     heading @232,947,848,18 t="OrbitDiagram"
+     text @232,967,848,13 t="Concentric GPU vector orbital map highlighting connected services at 0 Hz idle CPU."
+    generic #mk-orbit @232,988,848,317
+     generic @506,1005,300,224
+      image @506,1005,300,224 deco trim_end=1 trim_start=0
+      image @506,1005,300,224 deco trim_end=1 trim_start=0
+      image @506,1005,300,224 deco trim_end=1 trim_start=0
+      generic @628,1089,56,56
+       image @648.5,1102,15,15 deco
+       text @643.12,1119,25.75,13 t="Weft"
+      button #mk-orbit-node-0 @639,1044,34,34 lb="Metal GPU" tab
+       image @648.5,1053.5,15,15 deco
+      button #mk-orbit-node-1 @687.5,1128,34,34 lb="Layout" tab
+       image @697,1137.5,15,15 deco
+      button #mk-orbit-node-2 @590.5,1128,34,34 lb="Themes" tab
+       image @600,1137.5,15,15 deco
+      button #mk-orbit-node-3 @718.67,1054,34,34 lb="Scripts" tab
+       image @728.17,1063.5,15,15 deco
+      button #mk-orbit-node-4 @639,1192,34,34 lb="Agents" tab
+       image @648.5,1201.5,15,15 deco
+      button #mk-orbit-node-5 @559.33,1054,34,34 lb="Syntax" tab
+       image @568.83,1063.5,15,15 deco
+     generic #mk-orbit-insp-0 @249,1239,814,49
+      image @262,1256,15,15 deco
+      generic @287,1248,702.98,31
+       text @287,1248,702.98,16 t="Metal GPU"
+       text @287,1266,702.98,13 t="Direct command buffer submission on macOS"
+      text @999.98,1257,50.02,13 t="Inner ring"
+   generic @232,1329,848,298
+    generic @232,1329,416,298
+     generic @232,1329,416,298
+      generic @249,1346,382,46
+       heading @249,1346,382,18 t="AnimatedText (Blur, Split, Typewriter, Scramble)"
+       text @249,1366,382,26 t="One-shot text reveals respecting reduced_motion and settling strictly to 0 Hz idle."
+      generic @249,1404,382,206
+       generic @249,1404,382,32
+        text @249,1404,382,12 t="BLUR IN"
+        text #mk-at-blur @249,1418,382,18 lb="Retained vector craft at 120 Hz"
+         generic #mk-at-blur:blur:0:0 @249,1418,66.86,18
+          text @249,1418,66.86,18 t="Retained"
+         generic #mk-at-blur:blur:0:1 @319.86,1418,48.27,18
+          text @319.86,1418,48.27,18 t="vector"
+         generic #mk-at-blur:blur:0:2 @372.13,1418,36.05,18
+          text @372.13,1418,36.05,18 t="craft"
+         generic #mk-at-blur:blur:0:3 @412.18,1418,14.9,18
+          text @412.18,1418,14.9,18 t="at"
+         generic #mk-at-blur:blur:0:4 @431.08,1418,27.66,18
+          text @431.08,1418,27.66,18 t="120"
+         generic #mk-at-blur:blur:0:5 @462.73,1418,20.57,18
+          text @462.73,1418,20.57,18 t="Hz"
+       generic @249,1448,382,32
+        text @249,1448,382,12 t="WORD SPLIT"
+        text #mk-at-split @249,1462,382,18 lb="Zero idle CPU between frames"
+         generic @249,1462,34.89,18
+          generic #mk-at-split:word:0:0 @249,1462,34.89,18
+           text @249,1462,34.89,18 t="Zero"
+         generic @287.89,1462,27.23,18
+          generic #mk-at-split:word:0:1 @287.89,1462,27.23,18
+           text @287.89,1462,27.23,18 t="idle"
+         generic @319.11,1462,33.35,18
+          generic #mk-at-split:word:0:2 @319.11,1462,33.35,18
+           text @319.11,1462,33.35,18 t="CPU"
+         generic @356.47,1462,65.22,18
+          generic #mk-at-split:word:0:3 @356.47,1462,65.22,18
+           text @356.47,1462,65.22,18 t="between"
+         generic @425.68,1462,52.94,18
+          generic #mk-at-split:word:0:4 @425.68,1462,52.94,18
+           text @425.68,1462,52.94,18 t="frames"
+       generic @249,1492,382,31
+        text @249,1492,382,12 t="TYPEWRITER"
+        text #mk-at-type @249,1506,382,17 lb="cargo test -p weft-kit --locked"
+         text @249,1506,190.39,17 t="cargo test -p weft-kit"
+         generic #mk-at-type:caret @441.39,1506.5,2,16
+       generic @249,1535,382,31
+        text @249,1535,382,12 t="SCRAMBLE DECODE"
+        text #mk-at-scramble @249,1549,382,17 lb="SIGNAL VERIFIED · 0 HZ IDLE"
+         text @249,1549,382,17 t="SIGNAL VERIFIED · 0 1M 2@@L"
+       generic @249,1578,382,32
+        button #mk-at-p50 @249,1578,55.03,32 lb="50%" tab
+         text @262,1586,29.03,16 t="50%"
+        button #mk-at-p100 @312.03,1578,61.41,32 lb="100%" tab
+         text @325.03,1586,35.41,16 t="100%"
+        button #mk-at-replay @381.43,1578,65.63,32 lb="Replay" tab
+         text @393.43,1586,41.63,16 t="Replay"
+    generic @664,1329,416,243
+     generic @664,1329,416,243
+      generic @681,1346,382,46
+       heading @681,1346,382,18 t="ScrollProgress (Edge Reading Bar)"
+       text @681,1366,382,26 t="Thin top/side scroll indicator bound to ScrollState with section milestones and 0 Hz idle."
+      generic @681,1404,382,151
+       generic @681,1404,382,31
+        text @681,1404,382,12 t="TOP EDGE · WITH MILESTONES & PERCENTAGE"
+        progressbar #mk-sp-top @681,1422,382,13 lb="Document scroll progress"
+         generic @681,1426,353.6,5
+          generic @681,1426,353.6,5
+           generic #mk-sp-top:fill @681,1426,219.23,5
+           generic @900.23,1426,134.37,5
+          generic @681,1426,353.6,5
+           generic @681,1426,87.28,5
+           generic @768.28,1426,1.5,5
+           generic @769.78,1426,87.28,5
+           generic @857.05,1426,1.5,5
+           generic @858.55,1426,87.28,5
+           generic @945.83,1426,1.5,5
+           generic @947.33,1426,87.28,5
+         text @1042.6,1422,20.4,13 t="62%"
+       generic @681,1447,382,64
+        generic @681,1463.5,330.4,31
+         text @681,1463.5,330.4,12 t="SUCCESS TONE · HAIRLINE"
+         progressbar #mk-sp-thin @681,1481.5,330.4,13 lb="Build log progress"
+          generic @681,1486.5,302,3
+           generic #mk-sp-thin:fill @681,1486.5,241.6,3
+           generic @922.6,1486.5,60.4,3
+          text @991,1481.5,20.4,13 t="80%"
+        generic @1027.4,1447,35.6,64
+         text @1027.4,1473,23.6,12 t="SIDE"
+         progressbar #mk-sp-side @1059,1447,4,64 lb="Vertical reading rail"
+          generic @1059,1447,4,64
+           generic #mk-sp-side:fill @1059,1447,4,39.68
+           generic @1059,1486.68,4,24.32
+       generic @681,1523,382,32
+        button #mk-sp-25 @681,1523,54.61,32 lb="25%" tab
+         text @694,1531,28.61,16 t="25%"
+        button #mk-sp-62 @743.61,1523,54.86,32 lb="62%" tab
+         text @756.61,1531,28.86,16 t="62%"
+        button #mk-sp-100 @806.47,1523,61.41,32 lb="100%" tab
+         text @819.47,1531,35.41,16 t="100%"
+   text #mk-note @232,1651,848,16 t="Switch code tabs, expand the toolbar, cycle the card stack, or drill into the panel."
+   generic @232,1691,848,16
  group #toasts @1084,884,0,0 lb="Notifications"

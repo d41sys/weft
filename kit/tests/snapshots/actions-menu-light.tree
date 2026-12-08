@@ -156,7 +156,7 @@ generic @0,0,1100,1120
  generic #page-actions @224,12,864,1096
   generic @232,20,848,66
    heading @232,20,848,30 t="Buttons and menus"
-   text @232,54,848,32 t="Buttons in four looks and three sizes, a menu with icons, badges, checks and a submenu, a popover, a grouped select, tabs that close, pin and overflow, and a page with a toolbar."
+   text @232,54,848,32 t="Buttons in four looks and three sizes, a menu with icons, tags, checks and a submenu, a popover, a grouped select, tabs that close, pin and overflow, and a page with a toolbar."
   generic @232,102,848,998 sc=0,149,0,149 end
    generic @232,-47,848,1115
     generic @232,-47,430,256
