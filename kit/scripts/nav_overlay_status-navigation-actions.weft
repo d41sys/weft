@@ -1,0 +1,219 @@
+# Navigation, the buttons: SmartLink, Button, IconButton, ToggleButton, ButtonGroup, ToggleGroup,
+# SplitButton, CopyButton, ConfirmButton, HoldToConfirm, DownloadButton and Arrow.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/nav_overlay_status-navigation-actions.weft
+
+size 1100 900
+a11y on
+
+press nav:group:navigation
+settle
+
+press nav:/navigation/smart-link
+settle
+expect page-smart-link w > 600
+expect page-smart-link:once-ui w > 20
+press smart-link-danger
+settle
+expect smart-link-note text = "Followed the Danger link"
+expect-a11y smart-link-disabled states contains disabled
+snapshot nav_overlay_status-smart-link-light
+dark on
+settle
+snapshot nav_overlay_status-smart-link-dark
+dark off
+settle
+
+# Button: a press, the loading state and its spinner, the code disclosure.
+press nav:/navigation/button
+settle
+expect page-button w > 600
+press button-outline
+settle
+expect button-note text = "Pressed Outline"
+press button-save
+settle
+expect button-save:busy w > 0
+expect-a11y button-save states contains busy
+press button-done
+settle
+expect button-note text = "Saved"
+expect-missing button-save:busy
+press button-variants:code:header
+settle
+expect button-variants:code:block w > 300
+snapshot nav_overlay_status-button-light
+dark on
+settle
+snapshot nav_overlay_status-button-dark
+dark off
+settle
+press button-variants:code:header
+settle
+expect-missing button-variants:code:block
+
+press nav:/navigation/icon-button
+settle
+expect page-icon-button w > 600
+press icon-button-star
+settle
+expect icon-button-note text = "Starred"
+expect-a11y icon-button-star states contains checked
+snapshot nav_overlay_status-icon-button-light
+dark on
+settle
+snapshot nav_overlay_status-icon-button-dark
+dark off
+settle
+
+press nav:/navigation/toggle-button
+settle
+expect page-toggle-button w > 600
+press toggle-button-italic
+settle
+expect toggle-button-note text = "Italic on"
+expect-a11y toggle-button-italic states contains checked
+snapshot nav_overlay_status-toggle-button-light
+dark on
+settle
+snapshot nav_overlay_status-toggle-button-dark
+dark off
+settle
+
+press nav:/navigation/button-group
+settle
+expect page-button-group w > 600
+press button-group-history-redo
+settle
+expect button-group-note text = "Redo"
+snapshot nav_overlay_status-button-group-light
+dark on
+settle
+snapshot nav_overlay_status-button-group-dark
+dark off
+settle
+
+press nav:/navigation/toggle-group
+settle
+expect page-toggle-group w > 600
+press toggle-group-align:center
+settle
+expect toggle-group-note text = "Aligned center"
+press toggle-group-marks:italic
+settle
+expect toggle-group-note text = "Marks: bold, italic"
+snapshot nav_overlay_status-toggle-group-light
+dark on
+settle
+snapshot nav_overlay_status-toggle-group-dark
+dark off
+settle
+
+# SplitButton: the main action, then the menu of the chevron.
+press nav:/navigation/split-button
+settle
+expect page-split-button w > 600
+press split-button-merge
+settle
+expect split-button-note text = "Merged"
+press split-button-merge:trigger
+settle
+expect-a11y split-button-merge:menu role = menu
+snapshot nav_overlay_status-split-button-menu-light
+press split-button-merge:menu:1
+settle
+expect-missing split-button-merge:menu
+expect split-button-note text = "Rebase and merge"
+snapshot nav_overlay_status-split-button-light
+dark on
+settle
+snapshot nav_overlay_status-split-button-dark
+dark off
+settle
+
+press nav:/navigation/copy-button
+settle
+expect page-copy-button w > 600
+press copy-button-cli
+settle
+expect-clipboard cargo add weft-kit
+expect copy-button-note text = "Copied with copy-button-cli"
+snapshot nav_overlay_status-copy-button-light
+dark on
+settle
+snapshot nav_overlay_status-copy-button-dark
+dark off
+settle
+
+# ConfirmButton: arm, cancel, arm, confirm.
+press nav:/navigation/confirm-button
+settle
+expect page-confirm-button w > 600
+press confirm-button-branch
+settle
+expect confirm-button-note text = "Armed: press again to confirm"
+expect confirm-button-branch:cancel w > 0
+press confirm-button-branch:cancel
+settle
+expect confirm-button-note text = "Cancelled"
+press confirm-button-branch
+settle
+snapshot nav_overlay_status-confirm-button-armed-light
+press confirm-button-branch:confirm
+settle
+expect confirm-button-note text = "Confirmed"
+snapshot nav_overlay_status-confirm-button-light
+dark on
+settle
+snapshot nav_overlay_status-confirm-button-dark
+dark off
+settle
+
+press nav:/navigation/hold-to-confirm
+settle
+expect page-hold-to-confirm w > 600
+press hold-to-confirm-purge
+settle
+expect hold-to-confirm-note text = "Progress: 34%"
+press hold-to-confirm-purge
+press hold-to-confirm-purge
+settle
+expect hold-to-confirm-note text = "Progress: 100%"
+snapshot nav_overlay_status-hold-to-confirm-light
+dark on
+settle
+snapshot nav_overlay_status-hold-to-confirm-dark
+dark off
+settle
+
+press nav:/navigation/download-button
+settle
+expect page-download-button w > 600
+press download-button-sdk
+settle
+expect download-button-note text = "Downloading 65%"
+press download-button-sdk
+settle
+expect download-button-note text = "Complete"
+snapshot nav_overlay_status-download-button-light
+dark on
+settle
+snapshot nav_overlay_status-download-button-dark
+dark off
+settle
+
+press nav:/navigation/arrow
+settle
+expect page-arrow w > 600
+press arrow-card-blog
+settle
+expect arrow-note text = "Opened Latest post"
+press arrow-toggle
+settle
+expect-a11y arrow-toggle states contains checked
+snapshot nav_overlay_status-arrow-light
+dark on
+settle
+snapshot nav_overlay_status-arrow-dark
+dark off
+settle

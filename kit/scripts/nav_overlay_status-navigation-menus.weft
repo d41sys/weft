@@ -1,0 +1,159 @@
+# Navigation, choices and menus: SegmentedControl, Dropdown, Option, ContextMenu, Menubar,
+# NavIcon and ScrollToTop.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/nav_overlay_status-navigation-menus.weft
+
+size 1100 900
+a11y on
+
+press nav:group:navigation
+settle
+
+press nav:/navigation/segmented-control
+settle
+expect page-segmented-control w > 600
+press segmented-control-range:2
+settle
+expect segmented-control-note text = "Range: Month"
+expect-a11y segmented-control-range:2 states contains checked
+press segmented-control-panel:1
+settle
+snapshot nav_overlay_status-segmented-control-light
+dark on
+settle
+snapshot nav_overlay_status-segmented-control-dark
+dark off
+settle
+
+# Dropdown: a menu of checks, then the icon menu with its submenu.
+press nav:/navigation/dropdown
+settle
+expect page-dropdown w > 600
+press dropdown-sort
+settle
+expect-a11y dropdown-sort:menu role = menu
+press dropdown-sort:menu:2
+settle
+expect-missing dropdown-sort:menu
+expect dropdown-note text = "Sorted by Most viewed"
+press dropdown-more
+settle
+expect dropdown-more:menu w > 100
+snapshot nav_overlay_status-dropdown-menu-light
+key Escape
+settle
+expect-missing dropdown-more:menu
+press dropdown-filter
+settle
+expect dropdown-filter:panel w > 200
+press dropdown-filter-1
+settle
+expect-a11y dropdown-filter-1 states contains checked
+key Escape
+settle
+expect-missing dropdown-filter:panel
+snapshot nav_overlay_status-dropdown-light
+dark on
+settle
+snapshot nav_overlay_status-dropdown-dark
+dark off
+settle
+
+press nav:/navigation/option
+settle
+expect page-option w > 600
+press option-profile
+settle
+expect option-note text = "Pressed Profile"
+press option-pick-2
+settle
+expect option-pick-note text = "Assigned to Alan Turing"
+expect-a11y option-pick-2 states contains selected
+snapshot nav_overlay_status-option-light
+dark on
+settle
+snapshot nav_overlay_status-option-dark
+dark off
+settle
+
+# ContextMenu: the keyboard asks the focused card for its menu.
+press nav:/navigation/context-menu
+settle
+expect page-context-menu w > 600
+focus context-menu-target
+key F10 shift
+settle
+expect-a11y context-menu-file:menu role = menu
+snapshot nav_overlay_status-context-menu-open-light
+press context-menu-file:menu:2
+settle
+expect-missing context-menu-file:menu
+expect context-menu-note text = "Pinned"
+focus context-menu-target
+key ContextMenu
+settle
+press context-menu-file:menu:0
+settle
+expect context-menu-note text = "Opened report.pdf"
+snapshot nav_overlay_status-context-menu-light
+dark on
+settle
+snapshot nav_overlay_status-context-menu-dark
+dark off
+settle
+
+press nav:/navigation/menubar
+settle
+expect page-menubar w > 600
+press menubar-app:m:0
+settle
+expect menubar-app:list:0 w > 100
+snapshot nav_overlay_status-menubar-open-light
+press menubar-app:list:0:3
+settle
+expect-missing menubar-app:list:0
+expect menubar-note text = "Ran Save"
+snapshot nav_overlay_status-menubar-light
+dark on
+settle
+snapshot nav_overlay_status-menubar-dark
+dark off
+settle
+
+press nav:/navigation/nav-icon
+settle
+expect page-nav-icon w > 600
+press nav-icon-menu
+settle
+expect nav-icon-note text = "Menu open"
+expect nav-icon-panel w > 100
+snapshot nav_overlay_status-nav-icon-open-light
+press nav-icon-link-docs
+settle
+expect nav-icon-note text = "Went to Docs"
+expect-missing nav-icon-panel
+snapshot nav_overlay_status-nav-icon-light
+dark on
+settle
+snapshot nav_overlay_status-nav-icon-dark
+dark off
+settle
+
+# ScrollToTop: hidden at the top, shown past the offset, and it brings the top back.
+press nav:/navigation/scroll-to-top
+settle
+expect page-scroll-to-top w > 600
+expect-missing scroll-to-top-button
+scroll scroll-to-top-area 400
+settle
+expect scroll-to-top-button w > 20
+snapshot nav_overlay_status-scroll-to-top-light
+dark on
+settle
+snapshot nav_overlay_status-scroll-to-top-dark
+dark off
+settle
+press scroll-to-top-button
+settle
+expect scroll-to-top-area scroll_y < 10
+expect-missing scroll-to-top-button
