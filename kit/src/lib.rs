@@ -139,6 +139,7 @@ mod radio_cards;
 mod range_slider;
 mod result_view;
 mod save_bar;
+mod schema;
 mod scroll_bar;
 mod scroll_progress;
 mod search;
@@ -350,6 +351,7 @@ pub use radio_cards::{RadioCard, RadioCards};
 pub use range_slider::{RangeHandle, RangeSlider, RangeSliderEvent, RangeSliderModel};
 pub use result_view::{ResultKind, ResultView};
 pub use save_bar::ContextualSaveBar;
+pub use schema::{Schema, SchemaKind};
 pub use scroll_bar::ScrollBar;
 pub use scroll_progress::{ScrollProgress, ScrollProgressEdge, scroll_progress_ratio};
 pub use search::{SearchBar, SearchMatch, fuzzy_match};
@@ -677,6 +679,7 @@ pub mod modules {
     pub use crate::og_card::{OgCard, OgData, OgDirection, OgPart, OgSize, og_host};
     pub use crate::page::Page;
     pub use crate::prompt_grid::{PromptCard, PromptGrid};
+    pub use crate::schema::{Schema, SchemaKind};
     pub use crate::settings::{SettingsCard, SettingsRow, Swatch, SwatchPicker};
     pub use crate::studio_collab::{
         CanvasBox, MediaAsset, MediaKind, MediaLibrary, MediaViewMode, PeerCursor, PeerCursorData,
