@@ -43,6 +43,7 @@ pub struct OptionRow<S> {
     highlighted: bool,
     selected: bool,
     focusable: bool,
+    standalone: bool,
     on_press: Option<Action<S>>,
     on_hover: Option<HoverHandler<S>>,
 }
@@ -69,6 +70,7 @@ impl<S: 'static> OptionRow<S> {
             highlighted: false,
             selected: false,
             focusable: false,
+            standalone: false,
             on_press: None,
             on_hover: None,
         }
@@ -178,6 +180,14 @@ impl<S: 'static> OptionRow<S> {
         self
     }
 
+    /// The row stands on its own, outside a menu or a list box whose light follows the focus (a
+    /// list of choices each reached with Tab, an action under a list): it takes the focus and
+    /// shows the focus ring round itself there.
+    pub fn standalone(mut self, on: bool) -> Self {
+        self.standalone = on;
+        self
+    }
+
     /// Runs when the row is pressed.
     pub fn on_press(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
         self.on_press = Some(Rc::new(f));
@@ -247,7 +257,9 @@ impl<S: 'static> OptionRow<S> {
         {
             r = r.checked(on);
         }
-        if self.focusable {
+        if self.standalone {
+            r = r.focusable().focus_ring(c.focus_ring);
+        } else if self.focusable {
             r = r.focusable().focus_ring(Color::TRANSPARENT);
         }
         if !self.disabled {

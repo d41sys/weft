@@ -1,8 +1,9 @@
-//! [`SegmentTrack`]: the one strip of pill segments in a sunken track, the chosen one raised. A
-//! [`Segmented`](crate::Segmented) control and [`Tabs`](crate::Tabs) in their pill style are
-//! built on it; each says what its segments are for tools and which keys walk them.
+//! [`SegmentTrack`]: the one strip of pill segments in a sunken track, the chosen one raised, side
+//! by side or stacked. A [`Segmented`](crate::Segmented) control and [`Tabs`](crate::Tabs) in
+//! their pill style are built on it; each says what its segments are for tools and which keys
+//! walk them.
 
-use weft::{Builtin, Color, Cx, El, Justify, Key, Role, el, icon, row, text};
+use weft::{Builtin, Color, Cx, El, Justify, Key, Role, col, el, icon, row, text};
 
 use crate::button::ButtonSize;
 use crate::look::{PRESS_SCALE, held, held_surface, hover, hover_surface, quick, slip_spring};
@@ -56,13 +57,15 @@ impl<S: 'static> Segment<S> {
 
 /// A sunken track of [`Segment`]s, the chosen one on a raised pill. With [`SegmentTrack::equal`]
 /// (the default) the segments share the width and the pill slides on a spring from one to the
-/// next; without it each segment is as wide as its words and is raised in place.
+/// next; without it each segment is as wide as its words and is raised in place. A
+/// [`SegmentTrack::vertical`] track stacks its segments, each as wide as the track.
 pub struct SegmentTrack<S> {
     key: Key,
     label: String,
     role: Role,
     size: ButtonSize,
     equal: bool,
+    vertical: bool,
     selected: Option<usize>,
     disabled: bool,
     segments: Vec<Segment<S>>,
@@ -77,6 +80,7 @@ impl<S: 'static> SegmentTrack<S> {
             role: Role::RadioGroup,
             size: ButtonSize::Medium,
             equal: true,
+            vertical: false,
             selected: None,
             disabled: false,
             segments: Vec::new(),
@@ -100,6 +104,14 @@ impl<S: 'static> SegmentTrack<S> {
     /// their words, raised in place (`false`).
     pub fn equal(mut self, equal: bool) -> Self {
         self.equal = equal;
+        self
+    }
+
+    /// Stacks the segments top to bottom (`true`), each as wide as the track and its words at
+    /// the start, as a list of sections down the side of a page; the pill slides up and down.
+    /// Side by side unless told otherwise.
+    pub fn vertical(mut self, on: bool) -> Self {
+        self.vertical = on;
         self
     }
 
@@ -145,11 +157,12 @@ impl<S: 'static> SegmentTrack<S> {
         } else {
             c.line
         };
-        let mut track = row()
+        let vertical = self.vertical;
+        let mut track = if vertical { col() } else { row() }
             .key(self.key.clone())
             .role(self.role)
             .label(self.label)
-            .vertical(false)
+            .vertical(vertical)
             .shrink(0.0)
             .pad(pad)
             .gap(if self.equal { 0.0 } else { 2.0 })
@@ -162,17 +175,22 @@ impl<S: 'static> SegmentTrack<S> {
         if self.equal
             && let Some(sel) = selected
         {
-            let pill = el()
-                .key(format!("{key}:pill"))
-                .w(0.0)
-                .grow(1.0)
-                .h_full()
+            // The pill and the room before and after it share the track's length by the number
+            // of segments in each, so the pill sits over the chosen one.
+            let share = |e: El<S>, n: f32| {
+                if vertical {
+                    e.h(0.0).grow(n).w_full()
+                } else {
+                    e.w(0.0).grow(n).h_full()
+                }
+            };
+            let pill = share(el().key(format!("{key}:pill")), 1.0)
                 .radius(t.radii.small)
                 .fill(pill_fill)
                 .border(1.0, pill_line)
                 .animate(slip_spring());
             track = track.child(
-                row()
+                if vertical { col() } else { row() }
                     .key(format!("{key}:glide"))
                     .absolute()
                     .left(pad)
@@ -180,18 +198,17 @@ impl<S: 'static> SegmentTrack<S> {
                     .top(pad)
                     .bottom(pad)
                     .a11y_hidden(true)
-                    .child(el().key(format!("{key}:pre")).w(0.0).grow(sel as f32))
+                    .child(share(el().key(format!("{key}:pre")), sel as f32))
                     .child(pill)
-                    .child(
-                        el().key(format!("{key}:post"))
-                            .w(0.0)
-                            .grow((count - 1 - sel) as f32),
-                    ),
+                    .child(share(
+                        el().key(format!("{key}:post")),
+                        (count - 1 - sel) as f32,
+                    )),
             );
         }
         let text_size = self.size.text(t);
         let glyph_size = self.size.glyph() - 2.0;
-        let min_w = self.equal.then(|| {
+        let min_w = (self.equal && !vertical).then(|| {
             self.segments
                 .iter()
                 .map(|s| {
@@ -218,7 +235,11 @@ impl<S: 'static> SegmentTrack<S> {
                 .pad_xy(t.spacing.s3, 0.0)
                 .gap(6.0)
                 .center()
-                .justify(Justify::Center)
+                .justify(if vertical {
+                    Justify::Start
+                } else {
+                    Justify::Center
+                })
                 .radius(t.radii.small)
                 .fill(rest)
                 .hover_fill(over)
@@ -233,7 +254,9 @@ impl<S: 'static> SegmentTrack<S> {
                 )
                 .pressed_scale(PRESS_SCALE)
                 .animate(if self.equal { quick(t) } else { slip_spring() });
-            if let Some(w) = min_w {
+            if vertical {
+                cell = cell.w_full();
+            } else if let Some(w) = min_w {
                 cell = cell.min_w(w).w(0.0).grow(1.0);
             } else {
                 cell = cell.shrink(0.0);
@@ -250,17 +273,21 @@ impl<S: 'static> SegmentTrack<S> {
                         .shrink(0.0),
                 );
             }
-            cell = cell.child(
-                text(seg.label)
-                    .font_size(text_size)
-                    .weight(if on {
-                        t.text.weight.semibold
-                    } else {
-                        t.text.weight.medium
-                    })
-                    .color(ink)
-                    .wrap(false),
-            );
+            let words = text(seg.label)
+                .font_size(text_size)
+                .weight(if on {
+                    t.text.weight.semibold
+                } else {
+                    t.text.weight.medium
+                })
+                .color(ink);
+            // Stacked, words longer than the track end in "…"; side by side the track is as
+            // wide as they are.
+            cell = cell.child(if vertical {
+                words.max_lines(1).grow(1.0).min_w(0.0)
+            } else {
+                words.wrap(false)
+            });
             if let Some(trail) = seg.trail {
                 cell = cell.child(trail);
             }

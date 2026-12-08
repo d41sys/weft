@@ -5,8 +5,7 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Family, Justify, Key, Role, TextAlign, col, el, icon, row,
-    text, wrap_row,
+    Act, Align, Builtin, Cx, El, Family, Justify, Key, Role, TextAlign, col, icon, row, text,
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
@@ -14,10 +13,10 @@ use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, disclosure_body, disclosure_chevron, held, held_surface, hover,
-    hover_selected, hover_surface, pressable, quick, selected_fill, tone_color, tone_ink,
-    tone_tint,
+    Action, Handler, disclosure_body, disclosure_chevron, held_surface, hover_surface, pressable,
+    quick, tone_color, tone_ink, tone_tint,
 };
+use crate::option_row::OptionRow;
 use crate::persona::derive_initials;
 use crate::tag::Tag;
 
@@ -191,75 +190,28 @@ impl<S: 'static> WorkspaceSwitcher<S> {
         let mut list = col().w_full().pad(4.0).gap(2.0);
         for ws in &self.workspaces {
             let is_cur = ws.id == self.active;
-            let mut item = row()
-                .key(format!("{}:ws:{}", self.key, ws.id))
-                .role(Role::Option)
-                .label(ws.name.clone())
+            let mut item = OptionRow::new(format!("{}:ws:{}", self.key, ws.id), ws.name.clone())
+                .lead(badge_tile(ws, 24.0))
+                .description(ws.subtitle.clone())
+                .hint(ws.plan.clone())
+                .highlighted(is_cur)
                 .selected(is_cur)
-                .w_full()
-                .pad_xy(6.0, 6.0)
-                .gap(8.0)
-                .align(Align::Center)
-                .radius(t.radii.small)
-                .fill(if is_cur {
-                    selected_fill(t)
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if is_cur { hover_selected(t) } else { hover(t) })
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .child(badge_tile(ws, 24.0))
-                .child(
-                    col()
-                        .grow(1.0)
-                        .gap(1.0)
-                        .child(
-                            text(ws.name.clone())
-                                .font_size(t.text.xs.size)
-                                .weight(if is_cur {
-                                    t.text.weight.semibold
-                                } else {
-                                    t.text.weight.medium
-                                })
-                                .color(c.text_strong),
-                        )
-                        .child(
-                            text(ws.subtitle.clone())
-                                .font_size(t.text.xs.size)
-                                .color(c.text_muted),
-                        ),
-                )
-                .child(
-                    row()
-                        .w(36.0)
-                        .shrink(0.0)
-                        .justify(Justify::End)
-                        .align(Align::Center)
-                        .child(if is_cur {
-                            icon(Builtin::Check).size(13.0).color(c.accent).into()
-                        } else {
-                            text(ws.plan.clone())
-                                .font_size(t.text.xs.size)
-                                .color(c.text_muted)
-                        }),
-                );
+                .standalone(true);
             if let Some(ref cb) = self.on_select {
                 let f = Rc::clone(cb);
                 let id = ws.id.clone();
-                item = item.on_press_with(move |s, a| f(s, a, id.clone()));
+                item = item.on_press(move |s, a| f(s, a, id.clone()));
             }
-            list = list.child(pressable(t, item, false));
+            list = list.child(item.build(cx));
         }
 
         if let Some(cb) = self.on_create {
-            let add_btn = Button::new(format!("{}:create", self.key), "Create workspace")
-                .variant(ButtonVariant::Ghost)
-                .size(ButtonSize::Compact)
+            let add_btn = OptionRow::new(format!("{}:create", self.key), "Create workspace")
+                .role(Role::Button)
                 .icon(Builtin::Plus)
+                .standalone(true)
                 .on_press(move |s, a| cb(s, a))
-                .build(cx)
-                .w_full();
+                .build(cx);
             list = list
                 .child(Divider::horizontal().build(cx).margin_xy(0.0, 2.0))
                 .child(add_btn);
@@ -831,39 +783,15 @@ impl<S: 'static> ModelSelector<S> {
     /// Builds the model selector element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
 
         let mut list = col().w_full().pad(4.0).gap(3.0);
         for m in self.models {
             let active = m.id == self.selected;
-            let mut tags_row = wrap_row().gap(4.0);
-            for tg in m.tags {
-                tags_row = tags_row.child(
-                    Tag::new(tg)
-                        .tone(if active { m.tone } else { Tone::Neutral })
-                        .build(cx),
-                );
-            }
-
-            let mut item = row()
-                .key(format!("{}:m:{}", self.key, m.id))
-                .role(Role::Option)
-                .label(m.name.clone())
-                .selected(active)
-                .w_full()
-                .pad_xy(8.0, 7.0)
-                .gap(8.0)
-                .align(Align::Center)
-                .radius(t.radii.small)
-                .fill(if active {
-                    selected_fill(t)
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if active { hover_selected(t) } else { hover(t) })
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .child(
+            let about = std::iter::once(m.provider)
+                .chain(m.tags)
+                .collect::<Vec<_>>();
+            let mut item = OptionRow::new(format!("{}:m:{}", self.key, m.id), m.name)
+                .lead(
                     row()
                         .size(24.0, 24.0)
                         .shrink(0.0)
@@ -877,54 +805,17 @@ impl<S: 'static> ModelSelector<S> {
                                 .into(),
                         ),
                 )
-                .child(
-                    col()
-                        .grow(1.0)
-                        .gap(3.0)
-                        .child(
-                            row()
-                                .align(Align::Center)
-                                .gap(6.0)
-                                .child(
-                                    text(m.name)
-                                        .font_size(t.text.xs.size)
-                                        .weight(t.text.weight.semibold)
-                                        .color(c.text_strong),
-                                )
-                                .child(
-                                    text(m.provider)
-                                        .font_size(t.text.xs.size)
-                                        .color(c.text_muted),
-                                ),
-                        )
-                        .child(tags_row),
-                )
-                .child(
-                    text(m.spec)
-                        .w(106.0)
-                        .shrink(0.0)
-                        .text_align(TextAlign::End)
-                        .family(Family::Mono)
-                        .font_size(t.text.xs.size)
-                        .color(c.text_muted),
-                )
-                .child(
-                    row()
-                        .size(16.0, 16.0)
-                        .shrink(0.0)
-                        .center()
-                        .child(if active {
-                            icon(Builtin::Check).size(13.0).color(c.accent).into()
-                        } else {
-                            el()
-                        }),
-                );
+                .description(about.join(" · "))
+                .hint(m.spec)
+                .highlighted(active)
+                .selected(active)
+                .standalone(true);
             if let Some(ref cb) = self.on_select {
                 let f = Rc::clone(cb);
                 let id = m.id;
-                item = item.on_press_with(move |s, a| f(s, a, id.clone()));
+                item = item.on_press(move |s, a| f(s, a, id.clone()));
             }
-            list = list.child(pressable(t, item, false));
+            list = list.child(item.build(cx));
         }
 
         card_frame(t, CardStyle::Panel, col())

@@ -75,6 +75,8 @@ impl From<&String> for Choice {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Axis {
     Horizontal,
+    /// Up and Down: a list stacked top to bottom.
+    Vertical,
     /// Both: a radio group is walked by any arrow.
     Both,
 }
@@ -95,10 +97,11 @@ pub(crate) fn key_move(ev: &KeyEvent, axis: Axis, rtl: bool) -> Option<Move> {
     if m.cmd || m.ctrl || m.alt {
         return None;
     }
-    let down = axis == Axis::Both;
+    let across = axis != Axis::Vertical;
+    let down = axis != Axis::Horizontal;
     match ev.key.as_str() {
-        "ArrowLeft" => Some(if rtl { Move::Next } else { Move::Previous }),
-        "ArrowRight" => Some(if rtl { Move::Previous } else { Move::Next }),
+        "ArrowLeft" if across => Some(if rtl { Move::Next } else { Move::Previous }),
+        "ArrowRight" if across => Some(if rtl { Move::Previous } else { Move::Next }),
         "ArrowUp" if down => Some(Move::Previous),
         "ArrowDown" if down => Some(Move::Next),
         "Home" => Some(Move::First),
