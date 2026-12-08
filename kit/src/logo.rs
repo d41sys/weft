@@ -40,7 +40,7 @@ enum Mark<S> {
     None,
     Icon(Builtin),
     Picture(Picture),
-    Custom(El<S>),
+    Custom(Box<El<S>>),
     Monogram,
 }
 
@@ -96,7 +96,7 @@ impl<S: 'static> Logo<S> {
 
     /// The mark is an element the app draws, at the logo's height.
     pub fn mark(mut self, mark: El<S>) -> Self {
-        self.mark = Mark::Custom(mark);
+        self.mark = Mark::Custom(Box::new(mark));
         self
     }
 
@@ -141,7 +141,7 @@ impl<S: 'static> Logo<S> {
             Mark::None => None,
             Mark::Icon(glyph) => Some(icon(glyph).size(h).color(ink).el()),
             Mark::Picture(p) => Some(image(&p).size(h, h).radius(t.radii.small)),
-            Mark::Custom(e) => Some(el().size(h, h).center().child(e)),
+            Mark::Custom(e) => Some(el().size(h, h).center().child(*e)),
             Mark::Monogram => Some(
                 el().size(h, h)
                     .radius((h * 0.28).round())

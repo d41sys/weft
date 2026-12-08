@@ -141,7 +141,7 @@ impl<S: 'static> Mask<S> {
                 // outside the window must be drawn over too, as clear.
                 let half = [(0.0, 0.0), (w, 0.0), (0.0, h), (w, h)]
                     .iter()
-                    .map(|(cx, cy)| ((cx - x) as f32).hypot(cy - y))
+                    .map(|&(px, py): &(f32, f32)| (px - x).hypot(py - y))
                     .fold(1.0_f32, f32::max);
                 let reach = half * std::f32::consts::SQRT_2;
                 let [(inner, _), (outer, _)] = mask_stops(self.radius, self.feather, reach);

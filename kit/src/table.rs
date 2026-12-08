@@ -127,6 +127,8 @@ pub struct TableModel {
     grab: Option<(usize, f32)>,
     /// Counts the changes of the choice, so that a hook can tell whether one happened.
     revision: u64,
+    /// Hidden columns, each with the place it was shown at, to go back to when shown again.
+    hidden: Vec<(usize, usize)>,
 }
 
 /// What a press or a key does to the choice.
@@ -177,6 +179,7 @@ impl TableModel {
             editing: None,
             grab: None,
             revision: 0,
+            hidden: Vec::new(),
         };
         model.update_edges();
         model
@@ -304,6 +307,46 @@ impl TableModel {
         }
         self.selection.forget(&id);
         self.revision += 1;
+    }
+
+    /// Whether column `col` is shown.
+    pub fn is_visible(&self, col: usize) -> bool {
+        self.order.contains(&col)
+    }
+
+    /// How many columns are shown.
+    pub fn visible(&self) -> usize {
+        self.order.len()
+    }
+
+    /// Shows or hides column `col`. A hidden column goes back to the place it had when it is
+    /// shown again; the last column shown cannot be hidden. False when nothing changed.
+    pub fn set_visible(&mut self, col: usize, on: bool) -> bool {
+        if col >= self.widths.len() || self.is_visible(col) == on {
+            return false;
+        }
+        if on {
+            let Some(i) = self.hidden.iter().position(|&(c, _)| c == col) else {
+                return false;
+            };
+            let (_, place) = self.hidden.remove(i);
+            self.order.insert(place.min(self.order.len()), col);
+        } else {
+            if self.order.len() == 1 {
+                return false;
+            }
+            let place = self.order.iter().position(|&c| c == col).unwrap_or(0);
+            self.order.remove(place);
+            self.hidden.push((col, place));
+            if self.active_col == col {
+                self.active_col = self.order[place.min(self.order.len() - 1)];
+            }
+            if self.editing.is_some_and(|(_, c)| c == col) {
+                self.editing = None;
+            }
+        }
+        self.update_edges();
+        true
     }
 
     fn resize(&mut self, col: usize, phase: DragPhase, at: f32) {
@@ -690,7 +733,7 @@ impl<S: 'static> Shared<S> {
         let t = cx.theme();
         let c = &t.colors;
         let key = self.key.as_str();
-        let cols = Reorder::new(format!("{key}:cols"), self.columns.len(), {
+        let cols = Reorder::new(format!("{key}:cols"), m.order.len(), {
             let get_mut = self.get_mut;
             move |s: &mut S, from, to| {
                 get_mut(s).move_column(from, to);
@@ -1042,6 +1085,8 @@ pub struct Table<S> {
     /// keys are on.
     multi: bool,
     active: Option<u64>,
+    /// How many columns the model shows.
+    visible: usize,
     get: fn(&S) -> &TableModel,
     get_mut: fn(&mut S) -> &mut TableModel,
     row_h: Option<f32>,
@@ -1080,6 +1125,7 @@ impl<S: 'static> Table<S> {
             cell: Rc::new(cell),
             multi: model.selection.is_multi(),
             active: model.active(),
+            visible: model.visible(),
             get,
             get_mut,
             row_h: None,
@@ -1163,7 +1209,7 @@ impl<S: 'static> Table<S> {
             ((room / row_h) as usize).saturating_sub(1).max(1)
         };
         let key = self.key.as_str().to_string();
-        let ncols = self.columns.len();
+        let ncols = self.visible;
         let rows = self.rows;
         let shared = Rc::new(Shared {
             key: key.clone(),
@@ -1287,6 +1333,20 @@ mod tests {
         assert_eq!(order, [0, 2, 4, 1, 3], "ties are not turned round");
         sort_rows(&mut order, None, by);
         assert_eq!(order, [0, 1, 2, 3, 4]);
+    }
+
+    #[test]
+    fn a_hidden_column_comes_back_at_its_place_and_one_always_shows() {
+        let mut m = TableModel::new(&columns(), false);
+        assert!(m.set_visible(1, false));
+        assert_eq!(m.order(), [0, 2]);
+        assert!(!m.is_visible(1));
+        assert!(m.set_visible(1, true));
+        assert_eq!(m.order(), [0, 1, 2]);
+        m.set_visible(0, false);
+        m.set_visible(1, false);
+        assert!(!m.set_visible(2, false), "the last column shown stays");
+        assert_eq!(m.visible(), 1);
     }
 
     #[test]

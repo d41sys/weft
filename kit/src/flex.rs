@@ -1,6 +1,6 @@
 //! [`Flex`]: the one-axis layout box with Once UI's props: a direction that may change per
 //! [`Breakpoint`], alignment by side rather than by axis, and spacing, surface, border, radius
-//! and elevation from the theme's tokens ([`Space`], [`Surface`], [`Corner`], [`Elevation`]).
+//! from the theme's tokens ([`Space`], [`Surface`], [`Corner`]).
 
 use weft::{Align, Cx, El, Justify, Key, Role, Theme, col, row, wrap_row};
 
@@ -112,20 +112,6 @@ impl Corner {
     }
 }
 
-/// How far a box stands off what is under it, from the theme's shadows.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Elevation {
-    /// Flat.
-    #[default]
-    None,
-    /// A low shadow.
-    Low,
-    /// A middle shadow.
-    Mid,
-    /// A high shadow.
-    High,
-}
-
 /// Which way the children of a [`Flex`] run.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum FlexAxis {
@@ -197,7 +183,6 @@ pub struct Flex<S> {
     surface: Surface,
     border: bool,
     corner: Corner,
-    elevation: Elevation,
     fill_width: bool,
     fill_height: bool,
     max_width: Option<f32>,
@@ -223,7 +208,6 @@ impl<S: 'static> Flex<S> {
             surface: Surface::None,
             border: false,
             corner: Corner::None,
-            elevation: Elevation::None,
             fill_width: false,
             fill_height: false,
             max_width: None,
@@ -333,12 +317,6 @@ impl<S: 'static> Flex<S> {
         self
     }
 
-    /// How far it stands off what is under it.
-    pub fn elevation(mut self, elevation: Elevation) -> Self {
-        self.elevation = elevation;
-        self
-    }
-
     /// The box takes the whole width of what it is in.
     pub fn fill_width(mut self) -> Self {
         self.fill_width = true;
@@ -417,12 +395,6 @@ impl<S: 'static> Flex<S> {
             if self.corner != Corner::None {
                 b = b.radius(self.corner.px(t));
             }
-            b = match self.elevation {
-                Elevation::None => b,
-                Elevation::Low => b.shadow(t.shadows.low),
-                Elevation::Mid => b.shadow(t.shadows.mid),
-                Elevation::High => b.shadow(t.shadows.high),
-            };
             if self.fill_width {
                 b = b.w_full();
             }
