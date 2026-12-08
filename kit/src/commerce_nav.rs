@@ -166,7 +166,7 @@ impl<S: 'static> NavigationMenu<S> {
                 .animate(slip_spring())
                 .child(
                     text(sec.label.clone())
-                        .font_size(12.5)
+                        .font_size(t.text.sm.size)
                         .weight(if active {
                             t.text.weight.semibold
                         } else {
@@ -244,13 +244,13 @@ impl<S: 'static> NavigationMenu<S> {
                 .child(icon(Builtin::Compass).size(16.0).color(c.accent).el())
                 .child(
                     text(sec.featured_title.clone())
-                        .font_size(13.0)
+                        .font_size(t.text.sm.size)
                         .weight(t.text.weight.semibold)
                         .color(c.text_strong),
                 )
                 .child(
                     text(sec.featured_body.clone())
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .color(c.text_body),
                 );
             if let Some(cb) = on_feat {
@@ -284,13 +284,13 @@ impl<S: 'static> NavigationMenu<S> {
                             .gap(2.0)
                             .child(
                                 text(lnk.title.clone())
-                                    .font_size(12.5)
+                                    .font_size(t.text.sm.size)
                                     .weight(t.text.weight.medium)
                                     .color(c.text_strong),
                             )
                             .child(
                                 text(lnk.description.clone())
-                                    .font_size(11.5)
+                                    .font_size(t.text.xs.size)
                                     .color(c.text_muted),
                             ),
                     );
@@ -501,7 +501,7 @@ impl<S: 'static> Questionnaire<S> {
                 } else {
                     format!("Step {} of {}", step_idx + 1, total)
                 })
-                .font_size(12.0)
+                .font_size(t.text.sm.size)
                 .weight(t.text.weight.semibold)
                 .color(c.text_strong),
             )
@@ -509,7 +509,7 @@ impl<S: 'static> Questionnaire<S> {
             .child(
                 text(format!("{pct:.0}%"))
                     .family(Family::Mono)
-                    .font_size(11.0)
+                    .font_size(t.text.xs.size)
                     .color(c.text_muted),
             );
 
@@ -546,14 +546,14 @@ impl<S: 'static> Questionnaire<S> {
                         .border(1.0, c.line)
                         .child(
                             text(st.prompt.clone())
-                                .font_size(12.0)
+                                .font_size(t.text.sm.size)
                                 .color(c.text_muted)
                                 .grow(1.0)
                                 .min_w(0.0),
                         )
                         .child(
                             text(answer)
-                                .font_size(12.0)
+                                .font_size(t.text.sm.size)
                                 .weight(t.text.weight.semibold)
                                 .color(c.text_strong),
                         ),
@@ -578,7 +578,7 @@ impl<S: 'static> Questionnaire<S> {
                         .child(icon(Builtin::RotateCcw).size(12.0).color(c.text_body).el())
                         .child(
                             text("Start over")
-                                .font_size(12.0)
+                                .font_size(t.text.sm.size)
                                 .weight(t.text.weight.medium)
                                 .color(c.text_strong),
                         )
@@ -634,7 +634,7 @@ impl<S: 'static> Questionnaire<S> {
                     )
                     .child(
                         text(opt.clone())
-                            .font_size(12.5)
+                            .font_size(t.text.sm.size)
                             .weight(if is_sel {
                                 t.text.weight.semibold
                             } else {
@@ -663,7 +663,7 @@ impl<S: 'static> Questionnaire<S> {
                     .hover_fill(hover_surface(t, c.sunken))
                     .border(1.0, control_border(t))
                     .animate(quick(t))
-                    .child(text("Back").font_size(12.0).color(c.text_strong));
+                    .child(text("Back").font_size(t.text.sm.size).color(c.text_strong));
                 if let Some(cb) = on_st {
                     back = back.on_press_with(move |s, a| cb(s, a, step_idx - 1));
                 }
@@ -686,7 +686,7 @@ impl<S: 'static> Questionnaire<S> {
                 .animate(quick(t))
                 .child(
                     text(next_lbl)
-                        .font_size(12.0)
+                        .font_size(t.text.sm.size)
                         .weight(t.text.weight.semibold)
                         .color(c.on_accent),
                 )
@@ -719,7 +719,7 @@ impl<S: 'static> Questionnaire<S> {
                         .gap(3.0)
                         .child(
                             text(st.prompt.clone())
-                                .font_size(14.0)
+                                .font_size(t.text.md.size)
                                 .weight(t.text.weight.semibold)
                                 .color(c.text_strong),
                         )
@@ -732,7 +732,7 @@ impl<S: 'static> Questionnaire<S> {
                                     QuestionKind::Multi => "Select any",
                                 }
                             ))
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted),
                         ),
                 )
@@ -859,7 +859,7 @@ impl<S: 'static> FeatureMatrix<S> {
             .fill(c.sunken)
             .child(
                 text("Capability")
-                    .font_size(12.0)
+                    .font_size(t.text.sm.size)
                     .weight(t.text.weight.semibold)
                     .color(c.text_muted)
                     .w(0.0)
@@ -906,7 +906,7 @@ impl<S: 'static> FeatureMatrix<S> {
                 .animate(slip_spring())
                 .child(
                     text(tier.name.clone())
-                        .font_size(12.5)
+                        .font_size(t.text.sm.size)
                         .weight(t.text.weight.semibold)
                         .color(if active {
                             tone_ink(t, Tone::Accent)
@@ -917,7 +917,7 @@ impl<S: 'static> FeatureMatrix<S> {
                 .child(
                     text(tier.price.clone())
                         .family(Family::Mono)
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .color(c.text_muted),
                 );
             if let Some(cb) = on_sel {
@@ -969,7 +969,7 @@ impl<S: 'static> FeatureMatrix<S> {
                 .gap(8.0)
                 .child(
                     text(row_item.feature)
-                        .font_size(12.0)
+                        .font_size(t.text.sm.size)
                         .color(c.text_strong)
                         .w(0.0)
                         .grow(1.6)
@@ -983,10 +983,10 @@ impl<S: 'static> FeatureMatrix<S> {
                         .size(14.0)
                         .color(if active { c.accent } else { c.success })
                         .el(),
-                    MatrixCell::Excluded => text("-").font_size(12.0).color(c.text_muted),
+                    MatrixCell::Excluded => text("-").font_size(t.text.sm.size).color(c.text_muted),
                     MatrixCell::Text(val) => text(val)
                         .family(Family::Mono)
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .weight(if active {
                             t.text.weight.semibold
                         } else {
@@ -1150,7 +1150,7 @@ impl<S: 'static> PaymentMethodCard<S> {
                     )
                     .child(
                         text(lbl)
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_strong),
                     )
@@ -1226,7 +1226,7 @@ impl<S: 'static> PaymentMethodCard<S> {
                         .border(1.0, c.line)
                         .child(
                             text(card.brand)
-                                .font_size(11.0)
+                                .font_size(t.text.xs.size)
                                 .weight(t.text.weight.semibold)
                                 .color(c.text_strong),
                         ),
@@ -1239,13 +1239,13 @@ impl<S: 'static> PaymentMethodCard<S> {
                         .child(
                             text(mask_card_last4(&card.last4))
                                 .family(Family::Mono)
-                                .font_size(12.0)
+                                .font_size(t.text.sm.size)
                                 .weight(t.text.weight.medium)
                                 .color(c.text_strong),
                         )
                         .child(
                             text(format!("{}  Expires {}", card.holder, card.expiry))
-                                .font_size(11.0)
+                                .font_size(t.text.xs.size)
                                 .color(c.text_muted),
                         ),
                 );
@@ -1257,7 +1257,7 @@ impl<S: 'static> PaymentMethodCard<S> {
                         .fill(c.accent)
                         .child(
                             text("Default")
-                                .font_size(11.0)
+                                .font_size(t.text.xs.size)
                                 .weight(t.text.weight.medium)
                                 .color(c.on_accent),
                         ),
@@ -1316,13 +1316,13 @@ impl<S: 'static> PaymentMethodCard<S> {
                     .exit(collapse_exit(t))
                     .child(
                         text("Tokenized billing vault ready")
-                            .font_size(12.0)
+                            .font_size(t.text.sm.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     )
                     .child(
                         text("New corporate cards are verified via 3DS and stored without raw PAN retention.")
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted),
                     ),
             );
@@ -1515,7 +1515,7 @@ impl<S: 'static> TeamRoster<S> {
             .animate(quick(t))
             .child(
                 text(format!("All ({})", self.members.len()))
-                    .font_size(11.5)
+                    .font_size(t.text.xs.size)
                     .weight(if all_active {
                         t.text.weight.semibold
                     } else {
@@ -1552,7 +1552,7 @@ impl<S: 'static> TeamRoster<S> {
                 .animate(quick(t))
                 .child(
                     text(role.label())
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .weight(if active {
                             t.text.weight.semibold
                         } else {
@@ -1586,7 +1586,7 @@ impl<S: 'static> TeamRoster<S> {
                         .border(1.0, tone_color(t, role_tone).with_alpha(0.35))
                         .child(
                             text(derive_initials(&m.name))
-                                .font_size(11.5)
+                                .font_size(t.text.xs.size)
                                 .weight(t.text.weight.semibold)
                                 .color(tone_ink(t, role_tone)),
                         ),
@@ -1627,11 +1627,15 @@ impl<S: 'static> TeamRoster<S> {
                         .gap(2.0)
                         .child(
                             text(m.name.clone())
-                                .font_size(12.5)
+                                .font_size(t.text.sm.size)
                                 .weight(t.text.weight.semibold)
                                 .color(c.text_strong),
                         )
-                        .child(text(m.title.clone()).font_size(11.5).color(c.text_muted)),
+                        .child(
+                            text(m.title.clone())
+                                .font_size(t.text.xs.size)
+                                .color(c.text_muted),
+                        ),
                 )
                 .child(
                     row()
@@ -1640,7 +1644,7 @@ impl<S: 'static> TeamRoster<S> {
                         .fill(tone_tint(t, role_tone))
                         .child(
                             text(m.role.label())
-                                .font_size(11.0)
+                                .font_size(t.text.xs.size)
                                 .weight(t.text.weight.medium)
                                 .color(tone_ink(t, role_tone)),
                         ),
@@ -1651,7 +1655,7 @@ impl<S: 'static> TeamRoster<S> {
                         .shrink(0.0)
                         .text_align(TextAlign::End)
                         .family(Family::Mono)
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .color(c.text_muted),
                 );
             if let Some(cb) = on_sel {
@@ -1682,7 +1686,7 @@ impl<S: 'static> TeamRoster<S> {
                     .child(el().grow(1.0))
                     .child(
                         text(format!("{online_count} online"))
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .color(tone_ink(t, Tone::Success)),
                     ),
             )
@@ -1819,7 +1823,7 @@ impl<S: 'static> MarqueeStrip<S> {
             .child(
                 text(format!("Window {} / {}", start + 1, total))
                     .family(Family::Mono)
-                    .font_size(11.0)
+                    .font_size(t.text.xs.size)
                     .color(c.text_muted),
             )
             .child(el().grow(1.0))
@@ -1877,20 +1881,20 @@ impl<S: 'static> MarqueeStrip<S> {
                         .child(icon(item.icon).size(14.0).color(c.accent).el())
                         .child(
                             text(item.category.clone())
-                                .font_size(11.0)
+                                .font_size(t.text.xs.size)
                                 .color(c.text_muted),
                         ),
                 )
                 .child(
                     text(item.title.clone())
-                        .font_size(13.0)
+                        .font_size(t.text.sm.size)
                         .weight(t.text.weight.semibold)
                         .color(c.text_strong),
                 )
                 .child(
                     text(item.metric.clone())
                         .family(Family::Mono)
-                        .font_size(12.0)
+                        .font_size(t.text.sm.size)
                         .weight(t.text.weight.medium)
                         .color(if is_lead {
                             tone_ink(t, Tone::Accent)

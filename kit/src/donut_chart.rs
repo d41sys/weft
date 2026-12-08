@@ -8,7 +8,7 @@ use weft::{
 };
 
 use crate::choice::Tone;
-use crate::look::{Handler, gentle, hover, quick, scaled, tone_color};
+use crate::look::{Handler, gentle, hover, quick, tone_color};
 
 /// One weighted slice inside a [`DonutChart`].
 #[derive(Clone, Debug, PartialEq)]
@@ -197,7 +197,7 @@ impl<S: 'static> DonutChart<S> {
                     .color(c.text_strong),
             );
             if let Some(cap) = cap {
-                center = center.child(text(cap).font_size(scaled(t, 11.0)).color(c.text_muted));
+                center = center.child(text(cap).font_size(t.text.xs.size).color(c.text_muted));
             }
             ring = ring.child(center);
         }

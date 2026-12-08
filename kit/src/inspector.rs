@@ -179,7 +179,7 @@ impl<S: 'static> Inspector<S> {
                     .child(icon(Builtin::RotateCcw).size(11.0).color(c.text_muted).el())
                     .child(
                         text("Reset")
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_muted),
                     )

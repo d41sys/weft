@@ -151,7 +151,7 @@ impl<S: 'static> GanttChart<S> {
                     .child(
                         text(b.clone())
                             .family(Family::Mono)
-                            .font_size(scaled(t, 11.0))
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_muted)
                             .margin_xy(6.0, 0.0),
@@ -302,7 +302,7 @@ impl<S: 'static> GanttChart<S> {
                             .child(
                                 text(pct_txt)
                                     .family(Family::Mono)
-                                    .font_size(scaled(t, 11.0))
+                                    .font_size(t.text.xs.size)
                                     .weight(t.text.weight.semibold)
                                     .color(if task.progress >= 0.35 {
                                         on_bar
@@ -327,7 +327,7 @@ impl<S: 'static> GanttChart<S> {
             if let Some(owner) = task.owner {
                 label_col = label_col.child(
                     text(owner)
-                        .font_size(scaled(t, 11.0))
+                        .font_size(t.text.xs.size)
                         .color(c.text_muted)
                         .wrap(false),
                 );

@@ -161,28 +161,27 @@ impl<S: 'static> NotificationCenter<S> {
             pressable(t, b, false)
         };
 
-        let mut mark_all = row()
-            .key(format!("{}:mark-all", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label("Mark all read")
-            .h(24.0)
-            .pad_xy(8.0, 0.0)
-            .center()
-            .radius(t.radii.small)
-            .fill(Color::TRANSPARENT)
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
-            .animate(quick(t))
-            .child(
-                text("Mark all read")
-                    .font_size(11.0)
-                    .color(if unread_count > 0 {
+        let mut mark_all =
+            row()
+                .key(format!("{}:mark-all", self.key))
+                .role(Role::Button)
+                .pressed_scale(crate::look::PRESS_SCALE)
+                .label("Mark all read")
+                .h(24.0)
+                .pad_xy(8.0, 0.0)
+                .center()
+                .radius(t.radii.small)
+                .fill(Color::TRANSPARENT)
+                .hover_fill(hover(t))
+                .pressed_fill(held(t))
+                .animate(quick(t))
+                .child(text("Mark all read").font_size(t.text.xs.size).color(
+                    if unread_count > 0 {
                         c.accent
                     } else {
                         c.text_muted
-                    }),
-            );
+                    },
+                ));
         if let Some(cb) = self.on_mark_all {
             mark_all = mark_all.on_press_with(move |s, a| cb(s, a));
         }
@@ -260,14 +259,14 @@ impl<S: 'static> NotificationCenter<S> {
                                     })
                                     .color(c.text_strong),
                             )
-                            .child(text(it.body).font_size(11.0).color(c.text_muted)),
+                            .child(text(it.body).font_size(t.text.xs.size).color(c.text_muted)),
                     )
                     .child(
                         text(it.time)
                             .w(44.0)
                             .shrink(0.0)
                             .text_align(TextAlign::End)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted),
                     );
                 if let Some(ref cb) = self.on_mark_read {
@@ -402,7 +401,7 @@ impl<S: 'static> ReactionBar<S> {
                 .child(
                     text(item.count.to_string())
                         .family(Family::Mono)
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.medium)
                         .color(if on { c.accent } else { c.text_body }),
                 );
@@ -575,7 +574,7 @@ impl<S: 'static> CommentThread<S> {
             )
             .child(
                 text(if self.resolved { "Resolved" } else { "Resolve" })
-                    .font_size(11.0)
+                    .font_size(t.text.xs.size)
                     .weight(t.text.weight.medium)
                     .color(if self.resolved {
                         tone_ink(t, Tone::Success)
@@ -619,7 +618,7 @@ impl<S: 'static> CommentThread<S> {
                 .center()
                 .child(
                     text(initials)
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.semibold)
                         .color(tone_ink(t, e.tone)),
                 );
@@ -643,7 +642,9 @@ impl<S: 'static> CommentThread<S> {
                                             .weight(t.text.weight.semibold)
                                             .color(c.text_strong),
                                     )
-                                    .child(text(e.time).font_size(11.0).color(c.text_muted)),
+                                    .child(
+                                        text(e.time).font_size(t.text.xs.size).color(c.text_muted),
+                                    ),
                             )
                             .child(text(e.body).font_size(t.text.xs.size).color(c.text_body)),
                     ),
@@ -899,7 +900,7 @@ impl<S: 'static> PricingTable<S> {
                     .fill(tone_tint(t, Tone::Success))
                     .child(
                         text("Save 20%")
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
                             .color(tone_ink(t, Tone::Success)),
                     ),
@@ -929,7 +930,7 @@ impl<S: 'static> PricingTable<S> {
                         .fill(tone_tint(t, Tone::Accent))
                         .child(
                             text(badge)
-                                .font_size(11.0)
+                                .font_size(t.text.xs.size)
                                 .weight(t.text.weight.semibold)
                                 .color(c.accent),
                         ),
@@ -943,7 +944,7 @@ impl<S: 'static> PricingTable<S> {
                         .align(Align::Center)
                         .gap(6.0)
                         .child(icon(Builtin::Check).size(12.0).color(c.success).el())
-                        .child(text(feat).font_size(11.5).color(c.text_body)),
+                        .child(text(feat).font_size(t.text.xs.size).color(c.text_body)),
                 );
             }
 
@@ -1001,14 +1002,14 @@ impl<S: 'static> PricingTable<S> {
                             .child(
                                 text(format!("${price}"))
                                     .family(Family::Mono)
-                                    .font_size(20.0)
+                                    .font_size(t.text.lg.size)
                                     .weight(t.text.weight.bold)
                                     .color(c.text_strong)
                                     .wrap(false),
                             )
                             .child(
                                 text("/mo")
-                                    .font_size(11.0)
+                                    .font_size(t.text.xs.size)
                                     .color(c.text_muted)
                                     .pad_xy(0.0, 2.0)
                                     .wrap(false),
@@ -1157,7 +1158,7 @@ impl<S: 'static> NavigationRail<S> {
                             .fill(c.accent)
                             .child(
                                 text(format!("{cnt}"))
-                                    .font_size(11.0)
+                                    .font_size(t.text.xs.size)
                                     .weight(t.text.weight.bold)
                                     .color(c.on_accent),
                             ),
@@ -1246,7 +1247,7 @@ impl<S: 'static> NavigationRail<S> {
                         .fill(solid_danger_fill(t))
                         .child(
                             text(n.to_string())
-                                .font_size(11.0)
+                                .font_size(t.text.xs.size)
                                 .weight(t.text.weight.bold)
                                 .color(Color::WHITE),
                         ),
@@ -1266,7 +1267,7 @@ impl<S: 'static> NavigationRail<S> {
                 .child(pill)
                 .child(
                     text(it.label)
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .weight(if on {
                             t.text.weight.semibold
                         } else {
@@ -1636,7 +1637,7 @@ impl Countdown {
                     )
                     .child(
                         text(unit)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_muted),
                     ),

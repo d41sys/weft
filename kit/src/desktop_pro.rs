@@ -174,7 +174,7 @@ impl<S: 'static> WorkspaceSwitcher<S> {
                                     .fill(tone_tint(t, current.tone))
                                     .child(
                                         text(current.plan.clone())
-                                            .font_size(11.0)
+                                            .font_size(t.text.xs.size)
                                             .weight(t.text.weight.semibold)
                                             .color(tone_ink(t, current.tone)),
                                     ),
@@ -182,7 +182,7 @@ impl<S: 'static> WorkspaceSwitcher<S> {
                     )
                     .child(
                         text(current.subtitle.clone())
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted),
                     ),
             )
@@ -235,7 +235,7 @@ impl<S: 'static> WorkspaceSwitcher<S> {
                         )
                         .child(
                             text(ws.subtitle.clone())
-                                .font_size(11.0)
+                                .font_size(t.text.xs.size)
                                 .color(c.text_muted),
                         ),
                 )
@@ -248,7 +248,9 @@ impl<S: 'static> WorkspaceSwitcher<S> {
                         .child(if is_cur {
                             icon(Builtin::Check).size(13.0).color(c.accent).into()
                         } else {
-                            text(ws.plan.clone()).font_size(11.0).color(c.text_muted)
+                            text(ws.plan.clone())
+                                .font_size(t.text.xs.size)
+                                .color(c.text_muted)
                         }),
                 );
             if let Some(ref cb) = self.on_select {
@@ -471,7 +473,7 @@ impl<S: 'static> ApiKeyManager<S> {
                 .child(icon(Builtin::Plus).size(11.0).color(c.text_strong).into())
                 .child(
                     text("Generate key")
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.medium)
                         .color(c.text_strong),
                 );
@@ -585,7 +587,7 @@ impl<S: 'static> ApiKeyManager<S> {
                                             .border(1.0, c.line)
                                             .child(
                                                 text(item.scope)
-                                                    .font_size(11.0)
+                                                    .font_size(t.text.xs.size)
                                                     .color(c.text_muted),
                                             ),
                                     ),
@@ -593,7 +595,7 @@ impl<S: 'static> ApiKeyManager<S> {
                             .child(
                                 text(shown)
                                     .family(Family::Mono)
-                                    .font_size(11.0)
+                                    .font_size(t.text.xs.size)
                                     .color(c.text_muted),
                             ),
                     )
@@ -602,7 +604,7 @@ impl<S: 'static> ApiKeyManager<S> {
                             .w(52.0)
                             .shrink(0.0)
                             .text_align(TextAlign::End)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted),
                     )
                     .child(
@@ -759,7 +761,7 @@ impl<S: 'static> UsageMeter<S> {
                             .child(
                                 text(usage_lbl)
                                     .family(Family::Mono)
-                                    .font_size(11.0)
+                                    .font_size(t.text.xs.size)
                                     .color(c.text_muted),
                             )
                             .child(
@@ -768,7 +770,7 @@ impl<S: 'static> UsageMeter<S> {
                                     .shrink(0.0)
                                     .text_align(TextAlign::End)
                                     .family(Family::Mono)
-                                    .font_size(11.0)
+                                    .font_size(t.text.xs.size)
                                     .weight(t.text.weight.semibold)
                                     .color(if tone == Tone::Accent {
                                         c.text_strong
@@ -783,7 +785,7 @@ impl<S: 'static> UsageMeter<S> {
 
         let mut footer = row().w_full().align(Align::Center).gap(8.0).child(
             text(format!("{} · {}", self.plan, self.resets_in))
-                .font_size(11.0)
+                .font_size(t.text.xs.size)
                 .color(c.text_muted)
                 .grow(1.0),
         );
@@ -804,7 +806,7 @@ impl<S: 'static> UsageMeter<S> {
                 .on_press_with(move |s, a| cb(s, a))
                 .child(
                     text("Upgrade")
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.semibold)
                         .color(c.on_accent),
                 );
@@ -920,7 +922,7 @@ impl<S: 'static> ModelSelector<S> {
                         } else {
                             c.sunken
                         })
-                        .child(text(tg).font_size(11.0).color(if active {
+                        .child(text(tg).font_size(t.text.xs.size).color(if active {
                             tone_ink(t, m.tone)
                         } else {
                             c.text_muted
@@ -974,7 +976,11 @@ impl<S: 'static> ModelSelector<S> {
                                         .weight(t.text.weight.semibold)
                                         .color(c.text_strong),
                                 )
-                                .child(text(m.provider).font_size(11.0).color(c.text_muted)),
+                                .child(
+                                    text(m.provider)
+                                        .font_size(t.text.xs.size)
+                                        .color(c.text_muted),
+                                ),
                         )
                         .child(tags_row),
                 )
@@ -984,7 +990,7 @@ impl<S: 'static> ModelSelector<S> {
                         .shrink(0.0)
                         .text_align(TextAlign::End)
                         .family(Family::Mono)
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .color(c.text_muted),
                 )
                 .child(
@@ -1127,7 +1133,7 @@ impl ChangelogFeed {
                                 .fill(tone_tint(t, kind.tone()))
                                 .child(
                                     text(kind.label())
-                                        .font_size(11.0)
+                                        .font_size(t.text.xs.size)
                                         .weight(t.text.weight.semibold)
                                         .color(tone_ink(t, kind.tone())),
                                 ),
@@ -1160,7 +1166,7 @@ impl ChangelogFeed {
                                     .child(
                                         text(entry.version)
                                             .family(Family::Mono)
-                                            .font_size(11.0)
+                                            .font_size(t.text.xs.size)
                                             .weight(t.text.weight.semibold)
                                             .color(c.text_strong),
                                     ),
@@ -1172,7 +1178,11 @@ impl ChangelogFeed {
                                     .color(c.text_strong)
                                     .grow(1.0),
                             )
-                            .child(text(entry.date).font_size(11.0).color(c.text_muted)),
+                            .child(
+                                text(entry.date)
+                                    .font_size(t.text.xs.size)
+                                    .color(c.text_muted),
+                            ),
                     )
                     .child(items),
             );
@@ -1317,7 +1327,7 @@ impl<S: 'static> BentoGrid<S> {
                             )
                             .child(
                                 text(cell.eyebrow)
-                                    .font_size(11.0)
+                                    .font_size(t.text.xs.size)
                                     .weight(t.text.weight.semibold)
                                     .color(tone_ink(t, cell.tone))
                                     .grow(1.0),
@@ -1338,7 +1348,7 @@ impl<S: 'static> BentoGrid<S> {
                     card = card.child(
                         text(metric)
                             .family(Family::Mono)
-                            .font_size(22.0)
+                            .font_size(t.text.lg.size)
                             .weight(t.text.weight.bold)
                             .color(c.text_strong),
                     );

@@ -8,11 +8,12 @@ use weft::{
     Side, col, el, icon, overlay, row, text,
 };
 
+use crate::button::{ButtonSize, IconButton};
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::input_shell::InputShell;
 use crate::look::{
-    Handler, held, hover, overlay_border, popover_enter, popover_exit, pressable, quick,
-    selected_fill, tone_tint,
+    Handler, PRESS_SCALE, hover, overlay_surface, pressable, quick, selected_fill, tone_tint,
 };
 
 /// A calendar date (`year`, `month` in `1..=12`, `day` in `1..=31`).
@@ -258,23 +259,13 @@ impl<S: 'static> CalendarMonth<S> {
         };
 
         let nav_btn = |suffix: &str, glyph: Builtin, label: &str, target: (i32, u8)| -> El<S> {
-            let mut btn = el()
-                .key(format!("{}:{suffix}", self.key))
-                .role(Role::Button)
-                .label(label.to_string())
-                .size(28.0, 28.0)
-                .radius(t.radii.small)
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
-                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
-                .animate(quick(t))
-                .center()
-                .child(icon(glyph).size(14.0).color(c.text_strong).el());
+            let mut btn = IconButton::new(format!("{}:{suffix}", self.key), label, glyph)
+                .size(ButtonSize::Compact);
             if let Some(cb) = &self.on_navigate {
                 let cb = Rc::clone(cb);
-                btn = btn.on_press_with(move |s, a| cb(s, a, target));
+                btn = btn.on_press(move |s, a| cb(s, a, target));
             }
-            pressable(t, btn, false)
+            btn.build(cx)
         };
 
         let header = row()
@@ -435,20 +426,12 @@ impl<S: 'static> CalendarMonth<S> {
         if self.embedded {
             inner.w_full()
         } else {
-            inner
-                .w(260.0)
-                .shrink(0.0)
-                .pad(t.spacing.s3)
-                .fill(c.raised)
-                .border(
-                    1.0,
-                    if self.floating {
-                        overlay_border(t)
-                    } else {
-                        c.line
-                    },
-                )
-                .radius(t.radii.medium)
+            let inner = inner.w(260.0).shrink(0.0).pad(t.spacing.s3);
+            if self.floating {
+                overlay_surface(t, inner)
+            } else {
+                card_frame(t, CardStyle::Panel, inner)
+            }
         }
     }
 }
@@ -582,9 +565,7 @@ impl<S: 'static> DatePicker<S> {
             .build(cx)
             .expanded(self.model.open)
             .min_w(168.0)
-            .hover_fill(crate::look::hover_surface(t, c.raised))
-            .pressed_fill(crate::look::held_surface(t, c.raised))
-            .pressed_scale(crate::look::PRESS_SCALE_CARD);
+            .pressed_scale(PRESS_SCALE);
 
         if let Some(get) = self.get {
             trig = trig.on_press_with(move |s, _| get(s).toggle());
@@ -618,8 +599,6 @@ impl<S: 'static> DatePicker<S> {
                     .cross(Cross::Start)
                     .gap(4.0),
             )
-            .enter(popover_enter(t))
-            .exit(popover_exit(t))
             .child(cal.build(cx));
         if let Some(get) = self.get {
             ov = ov.on_dismiss(move |s| get(s).close());

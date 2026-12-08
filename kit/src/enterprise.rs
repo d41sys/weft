@@ -163,7 +163,7 @@ impl<S: 'static> QueryBuilder<S> {
             .child(
                 text(self.combinator.as_str())
                     .family(Family::Mono)
-                    .font_size(11.0)
+                    .font_size(t.text.xs.size)
                     .weight(t.text.weight.semibold)
                     .color(c.accent),
             );
@@ -189,7 +189,7 @@ impl<S: 'static> QueryBuilder<S> {
             .child(icon(Builtin::Plus).size(11.0).color(c.text_muted).el())
             .child(
                 text("Add rule")
-                    .font_size(11.0)
+                    .font_size(t.text.xs.size)
                     .weight(t.text.weight.medium)
                     .color(c.text_strong),
             );
@@ -225,7 +225,7 @@ impl<S: 'static> QueryBuilder<S> {
                 .child(
                     text(rule.op.clone())
                         .family(Family::Mono)
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.medium)
                         .color(c.accent),
                 );
@@ -300,7 +300,7 @@ impl<S: 'static> QueryBuilder<S> {
             .child(
                 text(preview)
                     .family(Family::Mono)
-                    .font_size(11.0)
+                    .font_size(t.text.xs.size)
                     .color(c.text_muted),
             );
 
@@ -385,7 +385,7 @@ impl<S: 'static> CronBuilder<S> {
                     )
                     .child(
                         text(*label)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_muted),
                     ),
@@ -826,7 +826,7 @@ impl<S: 'static> CurrencyInput<S> {
             .child(
                 text(self.currency.code())
                     .family(Family::Mono)
-                    .font_size(11.0)
+                    .font_size(t.text.xs.size)
                     .weight(t.text.weight.semibold)
                     .color(c.text_strong),
             );
@@ -878,7 +878,7 @@ impl<S: 'static> CurrencyInput<S> {
                 .child(
                     text(format!("{}{}", self.currency.symbol(), amt as i32))
                         .family(Family::Mono)
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .color(c.text_body),
                 );
             if let Some(ref cb) = self.on_preset {
@@ -998,7 +998,7 @@ impl<S: 'static> RichTextToolbar<S> {
             } else {
                 b = b.child(
                     text(lbl)
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .weight(if slug == "bold" || on {
                             t.text.weight.semibold
                         } else {
@@ -1210,7 +1210,7 @@ impl<S: 'static> Equalizer<S> {
                     .child(
                         text(db_lbl)
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
                             .color(if band.db.abs() > 0.5 {
                                 c.accent
@@ -1222,7 +1222,7 @@ impl<S: 'static> Equalizer<S> {
                     .child(
                         text(band.freq.clone())
                             .family(Family::Mono)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted),
                     ),
             );

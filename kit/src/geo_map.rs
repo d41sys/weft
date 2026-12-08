@@ -14,7 +14,7 @@ use weft::{
 use crate::choice::Tone;
 use crate::look::{
     Handler, PRESS_SCALE, PRESS_SCALE_COMPACT, held, hover, hover_selected, pressable, quick,
-    scaled, selected_fill, tone_color, tone_ink,
+    selected_fill, tone_color, tone_ink,
 };
 
 const MAP_COLS: usize = 72;
@@ -515,7 +515,7 @@ impl<S: 'static> GeoMap<S> {
                     .child(
                         text(label_txt)
                             .family(Family::Mono)
-                            .font_size(scaled(t, 10.0))
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong)
                             .wrap(false),

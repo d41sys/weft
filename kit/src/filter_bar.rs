@@ -151,7 +151,7 @@ impl<S: 'static> FilterBar<S> {
                         .fill(selected_fill(t))
                         .child(
                             text(summary)
-                                .font_size(11.0)
+                                .font_size(t.text.xs.size)
                                 .weight(t.text.weight.medium)
                                 .color(c.text_strong),
                         ),

@@ -9,9 +9,7 @@ use weft::{
 };
 
 use crate::choice::Tone;
-use crate::look::{
-    Handler, held_surface, hover_surface, pressable, quick, scaled, tone_color, tone_tint,
-};
+use crate::look::{Handler, held_surface, hover_surface, pressable, quick, tone_color, tone_tint};
 
 /// Severity level of a [`LogEntry`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -200,7 +198,7 @@ impl<S: 'static> LogViewer<S> {
                 .child(
                     text(lbl)
                         .family(Family::Mono)
-                        .font_size(scaled(t, 11.0))
+                        .font_size(t.text.xs.size)
                         .weight(t.text.weight.semibold)
                         .color(if active { c.on_accent } else { c.text_muted }),
                 );
@@ -251,7 +249,7 @@ impl<S: 'static> LogViewer<S> {
             .child(
                 text(format!("{}/{}", matched.len(), self.entries.len()))
                     .family(Family::Mono)
-                    .font_size(scaled(t, 11.0))
+                    .font_size(t.text.xs.size)
                     .color(c.text_muted)
                     .shrink(0.0),
             );
@@ -290,7 +288,7 @@ impl<S: 'static> LogViewer<S> {
                         .child(
                             text(format!("{:>3}", idx + 1))
                                 .family(Family::Mono)
-                                .font_size(scaled(t, 11.0))
+                                .font_size(t.text.xs.size)
                                 .color(c.text_muted)
                                 .w(22.0)
                                 .shrink(0.0),
@@ -298,7 +296,7 @@ impl<S: 'static> LogViewer<S> {
                         .child(
                             text(e.timestamp.clone())
                                 .family(Family::Mono)
-                                .font_size(scaled(t, 11.0))
+                                .font_size(t.text.xs.size)
                                 .color(c.text_muted)
                                 .shrink(0.0),
                         )
@@ -313,7 +311,7 @@ impl<S: 'static> LogViewer<S> {
                                 .child(
                                     text(e.level.tag())
                                         .family(Family::Mono)
-                                        .font_size(scaled(t, 11.0))
+                                        .font_size(t.text.xs.size)
                                         .weight(t.text.weight.semibold)
                                         .color(lvl_col),
                                 ),
@@ -321,14 +319,14 @@ impl<S: 'static> LogViewer<S> {
                         .child(
                             text(e.target.clone())
                                 .family(Family::Mono)
-                                .font_size(scaled(t, 11.0))
+                                .font_size(t.text.xs.size)
                                 .color(c.text_muted)
                                 .shrink(0.0),
                         )
                         .child(
                             text(e.message.clone())
                                 .family(Family::Mono)
-                                .font_size(scaled(t, 11.0))
+                                .font_size(t.text.xs.size)
                                 .color(c.text_strong)
                                 .grow(1.0),
                         ),
