@@ -11,11 +11,13 @@
 //! A frame budget (`Runtime::set_frame_budget`) turns the timing on with no sink and remembers
 //! the first frame that took longer, for a script to fail on.
 
+use std::collections::VecDeque;
 use std::fmt;
 use std::io::Write;
 use std::time::{Duration, Instant};
 
 use serde_json::Value;
+use weft_platform::DrawReport;
 
 use crate::shaping::Stats;
 
@@ -139,6 +141,7 @@ struct Record {
     why: u16,
     awake: u16,
     draw_ms: Option<f32>,
+    gpu_timing: Option<weft_gfx::GpuTiming>,
 }
 
 fn ms(d: Duration) -> f64 {
@@ -146,6 +149,12 @@ fn ms(d: Duration) -> f64 {
 }
 
 impl Record {
+    fn waits_for_gpu(&self) -> bool {
+        self.gpu_timing
+            .as_ref()
+            .is_some_and(|timing| timing.get().is_none())
+    }
+
     fn total(&self) -> Duration {
         self.spent.iter().sum()
     }
@@ -181,9 +190,15 @@ impl Record {
             self.awake,
             AWAKE.iter().map(|(n, a)| (*n, *a as u16)),
         );
-        match self.draw_ms {
-            Some(d) => line.push_str(&format!(",\"draw_ms\":{}", (d * 1e3).round() / 1e3)),
-            None => line.push_str(",\"draw_ms\":null"),
+        let gpu_ms = self
+            .gpu_timing
+            .as_ref()
+            .and_then(|timing| timing.get().copied().flatten());
+        for (name, value) in [("draw_ms", self.draw_ms), ("gpu_ms", gpu_ms)] {
+            match value {
+                Some(ms) => line.push_str(&format!(",\"{name}\":{}", (ms * 1e3).round() / 1e3)),
+                None => line.push_str(&format!(",\"{name}\":null")),
+            }
         }
         line.push('}');
         line
@@ -251,6 +266,8 @@ pub(crate) struct Trace {
     why: u16,
     /// The line of the last frame, held until the window says what the draw took.
     pending: Option<Record>,
+    /// Frames that ended but are still waiting for a GPU timestamp, in trace order.
+    delayed: VecDeque<Record>,
     budget: Option<f64>,
     over: Option<OverBudget>,
     /// The document is closed: nothing more is written.
@@ -266,6 +283,7 @@ impl Trace {
             seen: stats,
             why: Why::Start as u16,
             pending: None,
+            delayed: VecDeque::new(),
             budget: None,
             over: None,
             closed: false,
@@ -306,7 +324,7 @@ impl Trace {
 
     /// Whether anything is written (not only watched).
     pub(crate) fn writes(&self) -> bool {
-        !matches!(self.out, Out::Discard)
+        !self.closed && !matches!(self.out, Out::Discard)
     }
 
     /// Keeps what a budget has seen and the budget, and writes elsewhere.
@@ -355,6 +373,7 @@ impl Trace {
             why: self.why,
             awake,
             draw_ms: None,
+            gpu_timing: None,
         };
         self.spent = [Duration::ZERO; PHASES.len()];
         self.seen = stats;
@@ -377,25 +396,38 @@ impl Trace {
                 });
             }
         }
-        self.flush();
+        if let Some(previous) = self.pending.take() {
+            self.queue(previous);
+        }
         if hold && self.writes() {
             self.pending = Some(record);
         } else {
-            self.write(&record);
+            self.queue(record);
         }
     }
 
-    /// A window drew the last frame and it took `ms`: the line of that frame is written.
-    pub(crate) fn drawn(&mut self, ms: f32) {
+    /// A window drew the last frame. Its GPU timing can arrive on a later frame.
+    pub(crate) fn drawn(&mut self, report: DrawReport) {
         if let Some(mut record) = self.pending.take() {
-            record.draw_ms = Some(ms);
-            self.write(&record);
+            record.draw_ms = Some(report.ms);
+            record.gpu_timing = report.gpu_timing;
+            self.queue(record);
         }
     }
 
-    /// Writes the line that waits, as it is.
-    pub(crate) fn flush(&mut self) {
-        if let Some(record) = self.pending.take() {
+    fn queue(&mut self, record: Record) {
+        if self.delayed.is_empty() && !record.waits_for_gpu() {
+            self.write(&record);
+            return;
+        }
+        self.delayed.push_back(record);
+        // Bound the wait and keep the records in order even if the device stops answering.
+        const MAX_DELAYED_FRAMES: usize = 8;
+        while let Some(record) = self.delayed.front() {
+            if self.delayed.len() <= MAX_DELAYED_FRAMES && record.waits_for_gpu() {
+                break;
+            }
+            let record = self.delayed.pop_front().expect("front frame");
             self.write(&record);
         }
     }
@@ -403,7 +435,12 @@ impl Trace {
     /// Ends a document: the memory is written after the frames, and nothing after it. A trace of
     /// lines is only flushed.
     pub(crate) fn finish(&mut self, memory: Option<Value>) {
-        self.flush();
+        while let Some(record) = self.delayed.pop_front() {
+            self.write(&record);
+        }
+        if let Some(record) = self.pending.take() {
+            self.write(&record);
+        }
         if self.closed {
             return;
         }

@@ -719,9 +719,10 @@ impl RuntimeCore {
     /// Each line also has `why` (what happened since the last frame: `start`, `state`, `input`,
     /// `motion`, `resize`, `settings`, `tokens`, `pictures`, `events`), `awake` (what still asks
     /// for a frame when it ends: `motion`, `placing`, `blink`, `autoscroll`, `glide`, `pictures`,
-    /// `pending`) and `draw_ms` (what the window took to draw and present it; `null` where no
-    /// window did). A frame of a window is written when the window has drawn it, or with the
-    /// next frame.
+    /// `pending`), `draw_ms` (time the window thread spent drawing and presenting), and `gpu_ms`
+    /// (time on the GPU from the first render pass to the end of the final blit). `draw_ms` is
+    /// `null` when no window drew the frame. `gpu_ms` is `null` when timestamps are unsupported
+    /// or unavailable. A window's trace line can wait for a later frame to read the GPU timing.
     pub fn trace_frames(&mut self, sink: Option<Box<dyn std::io::Write>>) {
         let stats = self.stats();
         self.put_trace(sink.map(|s| Trace::new(s, stats)));
@@ -822,8 +823,12 @@ impl RuntimeCore {
     pub(crate) fn frame_drawn(&mut self, report: weft_platform::DrawReport) {
         self.gpu_use = Some(report.gpu);
         if let Some(t) = self.trace.as_mut() {
-            t.drawn(report.ms);
+            t.drawn(report);
         }
+    }
+
+    pub(crate) fn wants_gpu_timing(&self) -> bool {
+        self.trace.as_ref().is_some_and(Trace::writes)
     }
 
     /// What the runtime has done so far: views run, texts shaped, layouts made, rows built.
