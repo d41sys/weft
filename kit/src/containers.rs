@@ -7,6 +7,7 @@ use weft::{Align, Builtin, Cx, El, Key, KeyEvent, Role, col, el, icon, row, text
 
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{
     Action, Handler, disclosure_body, disclosure_chevron, held, hover, pressable, quick,
@@ -196,7 +197,7 @@ impl<S: 'static> Collapsible<S> {
         let body_el = match self.body {
             Some(body) if self.open => col()
                 .w_full()
-                .child(el().w_full().h(1.0).fill(c.line))
+                .child(Divider::horizontal().build(cx))
                 .child(col().w_full().pad(t.spacing.s3).child(body)),
             _ => col().w_full(),
         };
@@ -305,17 +306,14 @@ impl<S: 'static> Accordion<S> {
             .collect();
         let count = self.items.len();
 
-        let mut stack = col()
+        let mut stack = card_frame(t, CardStyle::Panel, col())
             .key(self.key.clone())
             .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .clip();
 
         for (idx, item) in self.items.into_iter().enumerate() {
             if idx > 0 {
-                stack = stack.child(el().w_full().h(1.0).fill(c.line));
+                stack = stack.child(Divider::horizontal().build(cx));
             }
             let is_open = self.open.iter().any(|o| o == &item.id);
             let item_id = item.id.clone();
@@ -493,19 +491,16 @@ impl<S: 'static> List<S> {
         let any_shortcut = self.items.iter().any(|it| it.shortcut.is_some());
         let any_chevron = self.items.iter().any(|it| it.chevron);
 
-        let mut container = col()
+        let mut container = card_frame(t, CardStyle::Panel, col())
             .key(self.key.clone())
             .role(Role::List)
             .label(self.label)
             .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .clip();
 
         for (idx, item) in self.items.into_iter().enumerate() {
             if self.divided && idx > 0 {
-                container = container.child(el().w_full().h(1.0).fill(c.line));
+                container = container.child(Divider::horizontal().build(cx));
             }
             let row_key = keys[idx].clone();
             let nav_keys = keys.clone();

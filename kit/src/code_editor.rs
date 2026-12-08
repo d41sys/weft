@@ -8,7 +8,9 @@ use weft::{
 };
 use weft_md::highlight::{self, Lang};
 
-use crate::look::{Handler, pressable, quick};
+use crate::button::{ButtonSize, CopyButton};
+use crate::divider::Divider;
+use crate::look::Handler;
 
 /// Indentation unit inserted on Tab in a [`CodeEditor`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -153,33 +155,9 @@ impl<S: 'static> CodeEditor<S> {
         };
         let copy_src = self.source.clone();
 
-        let copy_hover = if t.scheme.is_dark() {
-            c.overlay
-        } else {
-            c.line.with_alpha(0.65)
-        };
-        let copy_btn = pressable(
-            t,
-            row()
-                .key(format!("{}:copy", self.key))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label("Copy code")
-                .h(24.0)
-                .pad_xy(t.spacing.s2, 0.0)
-                .gap(5.0)
-                .align(Align::Center)
-                .radius(4.0)
-                .fill(weft::Color::TRANSPARENT)
-                .hover_fill(copy_hover)
-                .animate(quick(t))
-                .child(icon(Builtin::Copy).size(12.0).color(c.text_muted).el())
-                .child(text("Copy").font_size(t.text.xs.size).color(c.text_body))
-                .on_press_with(move |_, a| {
-                    a.copy(copy_src.clone());
-                }),
-            false,
-        );
+        let copy_btn = CopyButton::new(format!("{}:copy", self.key), "Copy code", copy_src, false)
+            .size(ButtonSize::XSmall)
+            .build(cx);
 
         let header = col()
             .w_full()
@@ -216,7 +194,7 @@ impl<S: 'static> CodeEditor<S> {
                     .child(el().grow(1.0))
                     .child(copy_btn),
             )
-            .child(el().w_full().h(1.0).fill(c.line));
+            .child(Divider::horizontal().build(cx));
 
         let mut gutter = col()
             .pad_xy(t.spacing.s2 + 2.0, t.spacing.s2 + 2.0)
@@ -282,9 +260,7 @@ impl<S: 'static> CodeEditor<S> {
 
         let mut content = row().w_full().min_h(self.min_height);
         if self.line_numbers {
-            content = content
-                .child(gutter)
-                .child(el().w(1.0).h_full().fill(c.line));
+            content = content.child(gutter).child(Divider::vertical().build(cx));
         }
         content = content.child(editor_body);
 

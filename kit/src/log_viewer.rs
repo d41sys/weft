@@ -5,10 +5,11 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon, row, text, text_field,
+    Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, icon, row, text, text_field,
 };
 
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::look::{Handler, held_surface, hover_surface, pressable, quick, tone_color, tone_tint};
 
 /// Severity level of a [`LogEntry`].
@@ -344,7 +345,7 @@ impl<S: 'static> LogViewer<S> {
             .radius(t.radii.medium)
             .clip()
             .child(toolbar)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(list_body)
     }
 }

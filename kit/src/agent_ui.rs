@@ -10,11 +10,12 @@ use std::rc::Rc;
 use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon, row, text};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::look::{
-    Action, collapse_exit, expand_spring, held, hover, pressable, quick, reveal_slip, slip_spring,
-    tone_color, tone_tint,
-};
+use crate::divider::Divider;
+use crate::look::{Action, held, hover, pressable, quick};
+use crate::look::{disclosure_body, disclosure_chevron};
+use crate::tag::{Tag, TagSize};
 
 /// Status of an individual step inside a [`ReasoningCard`] Chain-of-Thought timeline.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -170,41 +171,17 @@ impl<S: 'static> ReasoningCard<S> {
             );
 
         if self.thinking {
-            trigger = trigger.child(
-                row()
-                    .h(18.0)
-                    .pad_xy(6.0, 0.0)
-                    .radius(t.radii.pill)
-                    .fill(tone_tint(t, Tone::Accent))
-                    .center()
-                    .child(
-                        text("Thinking")
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.accent),
-                    ),
-            );
+            trigger = trigger.child(Tag::new("Thinking").tone(Tone::Accent).build(cx));
         }
 
         trigger = trigger.child(
-            icon(Builtin::ChevronRight)
-                .size(12.0)
-                .color(c.text_muted)
-                .el()
-                .key(format!("{key_str}:chev"))
-                .rotate(if self.open { 90.0 } else { 0.0 })
-                .animate(slip_spring()),
+            disclosure_chevron(self.open, 12.0, c.text_muted).key(format!("{key_str}:chev")),
         );
         if let Some(cb) = self.on_toggle {
             trigger = trigger.on_press_with(move |s, a| cb(s, a));
         }
 
-        let mut wrap = col()
-            .key(format!("{key_str}:wrap"))
-            .w_full()
-            .clip()
-            .ease_height(expand_spring());
-
+        let mut body = col().w_full();
         if self.open {
             let inner = if !self.steps.is_empty() {
                 let total = self.steps.len();
@@ -274,23 +251,15 @@ impl<S: 'static> ReasoningCard<S> {
                 )
             };
 
-            wrap = wrap.child(
-                col()
-                    .key(format!("{key_str}:body"))
-                    .w_full()
-                    .enter(reveal_slip(-4.0))
-                    .exit(collapse_exit(t))
-                    .child(el().w_full().h(1.0).fill(c.line))
-                    .child(col().w_full().pad(t.spacing.s3).child(inner)),
-            );
+            body = body
+                .child(Divider::horizontal().build(cx))
+                .child(col().w_full().pad(t.spacing.s3).child(inner));
         }
+        let wrap = disclosure_body(key_str, self.open, t, body);
 
-        col()
+        card_frame(t, CardStyle::Sunken, col())
             .key(self.key)
             .w_full()
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .clip()
             .child(pressable(t, trigger, false))
             .child(wrap)
@@ -399,7 +368,6 @@ impl<S: 'static> ToolCallCard<S> {
         let c = &t.colors;
         let key_str = self.key.as_str().to_string();
         let tone = self.status.tone();
-        let badge_ink = tone_color(t, tone);
 
         let mut header = row()
             .w_full()
@@ -430,31 +398,13 @@ impl<S: 'static> ToolCallCard<S> {
                     .color(c.text_muted),
             );
         }
-        header = header.child(
-            row()
-                .h(20.0)
-                .pad_xy(7.0, 0.0)
-                .gap(5.0)
-                .radius(t.radii.pill)
-                .fill(tone_tint(t, tone))
-                .align(Align::Center)
-                .child(el().size(5.0, 5.0).radius(2.5).fill(badge_ink))
-                .child(
-                    text(self.status.label())
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.semibold)
-                        .color(badge_ink),
-                ),
-        );
+        header = header.child(Tag::new(self.status.label()).tone(tone).build(cx));
 
-        let mut card = col()
+        let mut card = card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Region)
             .label(format!("Tool {}", self.tool_name))
             .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .clip()
             .child(header);
 
@@ -508,7 +458,7 @@ impl<S: 'static> ToolCallCard<S> {
                         ),
                 );
             }
-            card = card.child(el().w_full().h(1.0).fill(c.line)).child(body);
+            card = card.child(Divider::horizontal().build(cx)).child(body);
         }
 
         if self.status == ToolStatus::Pending
@@ -548,7 +498,7 @@ impl<S: 'static> ToolCallCard<S> {
                         .build(cx),
                 );
             }
-            card = card.child(el().w_full().h(1.0).fill(c.line)).child(actions);
+            card = card.child(Divider::horizontal().build(cx)).child(actions);
         }
 
         card
@@ -590,51 +540,15 @@ impl<S: 'static> SourceCitation<S> {
 
     /// Builds the citation pill element.
     pub fn build(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let c = &t.colors;
-        let is_active = self.active;
-        let mut pill = row()
+        let label = format!("Source {}: {}", self.index, self.title);
+        let mut pill = Tag::new(format!("[{}] {}", self.index, self.title))
             .key(self.key)
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label(format!("Source {}: {}", self.index, self.title))
-            .h(24.0)
-            .pad_xy(8.0, 0.0)
-            .gap(5.0)
-            .align(Align::Center)
-            .fill(if is_active { c.accent } else { c.sunken })
-            .hover_fill(if is_active {
-                c.accent_hover
-            } else {
-                crate::look::hover_surface(t, c.sunken)
-            })
-            .pressed_fill(if is_active {
-                crate::look::held_surface(t, c.accent)
-            } else {
-                crate::look::held_surface(t, c.sunken)
-            })
-            .border(1.0, if is_active { c.accent } else { c.line })
-            .radius(t.radii.pill)
-            .animate(quick(t))
-            .child(
-                text(self.index.to_string())
-                    .family(Family::Mono)
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.bold)
-                    .color(if is_active { c.on_accent } else { c.accent }),
-            )
-            .child(
-                text(self.title)
-                    .font_size(t.text.xs.size)
-                    .color(if is_active { c.on_accent } else { c.text_body }),
-            );
-        if is_active {
-            pill = pill.selected(true);
-        }
+            .size(TagSize::Medium)
+            .selected(self.active);
         if let Some(cb) = self.on_press {
-            pill = pill.on_press_with(move |s, a| cb(s, a));
+            pill = pill.on_press(move |s, a| cb(s, a));
         }
-        pressable(t, pill, false)
+        pill.build(cx).label(label).selected(self.active)
     }
 }
 

@@ -226,6 +226,7 @@ fn app_patterns_controls_show_visible_focus_indicators() {
                         false,
                     )],
                 )
+                .on_toggle(|_, _, _| {})
                 .build(cx),
             )
             .child(

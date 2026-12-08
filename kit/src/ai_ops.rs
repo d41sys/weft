@@ -5,16 +5,20 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, ColorExt, Cx, El, Family, Key, KeyEvent, Role, col, el, icon, row,
-    text, wrap_row,
+    Act, Align, Builtin, ColorExt, Cx, El, Family, Key, KeyEvent, Role, col, el, icon, row, text,
+    wrap_row,
 };
 
 use crate::agent_ui::SourceCitation;
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::card::{CardStyle, card_frame};
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
+use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, control_border, held, held_surface, hover, hover_selected, hover_surface,
-    pressable, quick, reveal_slip, selected_fill, slip_spring, tone_color, tone_ink, tone_tint,
+    Action, Handler, control_border, hover_surface, pressable, quick, reveal_slip, tone_color,
+    tone_ink,
 };
+use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::{Tag, TagSize};
 use crate::telemetry::{CategoryBar, CategorySlice};
 
@@ -162,16 +166,9 @@ impl<S: 'static> ContextMeter<S> {
                     .color(c.text_strong),
             )
             .child(
-                row()
-                    .pad_xy(8.0, 2.0)
-                    .radius(t.radii.pill)
-                    .fill(tone_tint(t, status_tone))
-                    .child(
-                        text(format!("{pct:.0}% used"))
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(tone_ink(t, status_tone)),
-                    ),
+                Tag::new(format!("{pct:.0}% used"))
+                    .tone(status_tone)
+                    .build(cx),
             )
             .child(el().grow(1.0))
             .child(
@@ -186,32 +183,13 @@ impl<S: 'static> ContextMeter<S> {
             );
 
         if let Some(on_compact) = self.on_compact {
-            let btn = pressable(
-                t,
-                row()
-                    .key(format!("{k}-compact"))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label("Compact context")
-                    .align(Align::Center)
-                    .gap(5.0)
-                    .pad_xy(10.0, 5.0)
-                    .radius(t.radii.medium)
-                    .fill(c.sunken)
-                    .hover_fill(hover_surface(t, c.sunken))
-                    .pressed_fill(held_surface(t, c.sunken))
-                    .border(1.0, control_border(t))
-                    .animate(quick(t))
-                    .child(icon(Builtin::Shrink).size(12.0).color(c.text_body).el())
-                    .child(
-                        text("Compact")
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_strong),
-                    )
-                    .on_press_with(move |s, a| on_compact(s, a)),
-                false,
-            );
+            let btn = Button::new(format!("{k}-compact"), "Compact")
+                .variant(ButtonVariant::Secondary)
+                .size(ButtonSize::Compact)
+                .icon(Builtin::Shrink)
+                .on_press(move |s, a| on_compact(s, a))
+                .build(cx)
+                .label("Compact context");
             header = header.child(btn);
         }
 
@@ -242,14 +220,11 @@ impl<S: 'static> ContextMeter<S> {
             .total(f64::from(self.capacity))
             .build(cx);
 
-        let mut root = col()
+        let mut root = card_frame(t, CardStyle::Raised, col())
             .key(self.key)
             .w_full()
             .pad(t.spacing.s4)
             .gap(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
             .child(header)
             .child(breakdown);
 
@@ -268,7 +243,7 @@ impl<S: 'static> ContextMeter<S> {
                 }
                 pills = pills.child(chip.build(cx));
             }
-            root = root.child(el().w_full().h(1.0).fill(c.line)).child(pills);
+            root = root.child(Divider::horizontal().build(cx)).child(pills);
         }
 
         root
@@ -390,54 +365,20 @@ impl<S: 'static> CheckpointBar<S> {
             let cp_id = cp.id.clone();
             let on_sel = self.on_select.clone();
 
-            let mut pill =
-                row()
-                    .key(format!("{k}-cp-{}", cp.id))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(format!("Checkpoint {} {}", cp.rev, cp.summary))
-                    .selected(is_active)
-                    .align(Align::Center)
-                    .gap(6.0)
-                    .pad_xy(10.0, 6.0)
-                    .radius(t.radii.medium)
-                    .fill(if is_active { c.accent } else { c.sunken })
-                    .hover_fill(if is_active {
-                        c.accent.mix(Color::WHITE, 0.08)
-                    } else {
-                        hover_surface(t, c.sunken)
-                    })
-                    .border(1.0, if is_active { c.accent } else { c.line })
-                    .animate(slip_spring())
-                    .child(
-                        icon(Builtin::GitFork)
-                            .size(12.0)
-                            .color(if is_active { c.on_accent } else { c.text_muted })
-                            .el(),
-                    )
-                    .child(
-                        text(cp.rev.clone())
-                            .family(Family::Mono)
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.semibold)
-                            .color(if is_active {
-                                c.on_accent
-                            } else {
-                                c.text_strong
-                            }),
-                    )
-                    .child(text(cp.timestamp.clone()).font_size(t.text.xs.size).color(
-                        if is_active {
-                            c.on_accent.with_alpha(0.85)
-                        } else {
-                            c.text_muted
-                        },
-                    ));
-
+            let mut pill = Tag::new(cp.rev.clone())
+                .key(format!("{k}-cp-{}", cp.id))
+                .size(TagSize::Large)
+                .icon(Builtin::GitFork)
+                .detail(cp.timestamp.clone())
+                .selected(is_active);
             if let Some(sel) = on_sel {
-                pill = pill.on_press_with(move |s, a| sel(s, a, cp_id.clone()));
+                pill = pill.on_press(move |s, a| sel(s, a, cp_id.clone()));
             }
-            rail = rail.child(pressable(t, pill, false));
+            rail = rail.child(
+                pill.build(cx)
+                    .label(format!("Checkpoint {} {}", cp.rev, cp.summary))
+                    .selected(is_active),
+            );
 
             if idx + 1 < self.checkpoints.len() {
                 rail = rail.child(el().w(14.0).h(1.5).fill(c.line_strong));
@@ -471,14 +412,11 @@ impl<S: 'static> CheckpointBar<S> {
             });
         }
 
-        let mut root = col()
+        let mut root = card_frame(t, CardStyle::Raised, col())
             .key(self.key)
             .w_full()
             .pad(t.spacing.s4)
             .gap(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
             .child(
                 row()
                     .w_full()
@@ -502,15 +440,12 @@ impl<S: 'static> CheckpointBar<S> {
 
         if let Some(cp) = active {
             let cp_id = cp.id.clone();
-            let mut detail = row()
+            let mut detail = card_frame(t, CardStyle::Sunken, row())
                 .key(format!("{k}-detail-{}", cp.id))
                 .w_full()
                 .align(Align::Center)
                 .pad_xy(12.0, 10.0)
                 .gap(12.0)
-                .radius(t.radii.medium)
-                .fill(c.sunken)
-                .border(1.0, c.line)
                 .enter(reveal_slip(4.0))
                 .child(
                     col()
@@ -532,32 +467,12 @@ impl<S: 'static> CheckpointBar<S> {
                 );
 
             if let Some(on_restore) = self.on_restore {
-                let btn = pressable(
-                    t,
-                    row()
-                        .key(format!("{k}-restore"))
-                        .role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE)
-                        .label(format!("Restore {}", cp.rev))
-                        .align(Align::Center)
-                        .gap(6.0)
-                        .pad_xy(12.0, 7.0)
-                        .radius(t.radii.medium)
-                        .fill(c.raised)
-                        .hover_fill(hover_surface(t, c.raised))
-                        .pressed_fill(held_surface(t, c.raised))
-                        .border(1.0, control_border(t))
-                        .animate(quick(t))
-                        .child(icon(Builtin::RotateCcw).size(13.0).color(c.accent).el())
-                        .child(
-                            text(format!("Restore {}", cp.rev))
-                                .font_size(t.text.sm.size)
-                                .weight(t.text.weight.medium)
-                                .color(c.text_strong),
-                        )
-                        .on_press_with(move |s, a| on_restore(s, a, cp_id.clone())),
-                    false,
-                );
+                let btn = Button::new(format!("{k}-restore"), format!("Restore {}", cp.rev))
+                    .variant(ButtonVariant::Outline)
+                    .size(ButtonSize::Small)
+                    .icon(Builtin::RotateCcw)
+                    .on_press(move |s, a| on_restore(s, a, cp_id.clone()))
+                    .build(cx);
                 detail = detail.child(btn);
             }
 
@@ -698,75 +613,28 @@ impl<S: 'static> AutonomyDial<S> {
                     .color(c.text_strong),
             )
             .child(el().grow(1.0))
-            .child(
-                row()
-                    .pad_xy(8.0, 2.0)
-                    .radius(t.radii.pill)
-                    .fill(tone_tint(t, tone))
-                    .animate(slip_spring())
-                    .child(
-                        text(self.level.posture())
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(tone_ink(t, tone)),
-                    ),
-            );
+            .child(Tag::new(self.level.posture()).tone(tone).build(cx));
 
-        let mut track = row()
-            .key(format!("{k}-group"))
-            .role(Role::RadioGroup)
-            .label("Agent autonomy")
-            .w_full()
-            .pad(3.0)
-            .gap(4.0)
-            .radius(t.radii.medium)
-            .fill(c.sunken)
-            .border(1.0, c.line);
-
-        for (idx, lvl) in AutonomyLevel::ALL.into_iter().enumerate() {
-            let active = lvl == self.level;
-            let on_ch = self.on_change.clone();
-            let mut seg = row()
-                .key(format!("{k}-lvl-{idx}"))
-                .role(Role::Radio)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(lvl.label())
-                .checked(active)
-                .grow(1.0)
-                .min_w(0.0)
-                .center()
-                .pad_xy(8.0, 7.0)
-                .radius(t.radii.small)
-                .fill(if active { c.raised } else { Color::TRANSPARENT })
-                .hover_fill(if active {
-                    hover_surface(t, c.raised)
-                } else {
-                    hover(t)
-                })
-                .border(
-                    1.0,
-                    if active {
-                        control_border(t)
-                    } else {
-                        Color::TRANSPARENT
-                    },
-                )
-                .animate(slip_spring())
-                .child(
-                    text(lvl.label())
-                        .font_size(t.text.sm.size)
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if active { c.text_strong } else { c.text_muted }),
-                );
-            if let Some(cb) = on_ch {
-                seg = seg.on_press_with(move |s, a| cb(s, a, lvl));
-            }
-            track = track.child(pressable(t, seg, false));
+        let mut track = SegmentTrack::new(format!("{k}-group"), "Agent autonomy")
+            .selected(Some(self.level as usize));
+        for lvl in AutonomyLevel::ALL {
+            track = track.segment(Segment::new(lvl.label()));
         }
+        let mut track = track
+            .build_with(cx, |idx, cell| {
+                let lvl = AutonomyLevel::ALL[idx];
+                let mut seg = cell
+                    .key(format!("{k}-lvl-{idx}"))
+                    .role(Role::Radio)
+                    .label(lvl.label())
+                    .checked(lvl == self.level)
+                    .focusable();
+                if let Some(cb) = self.on_change.clone() {
+                    seg = seg.on_press_with(move |s, a| cb(s, a, lvl));
+                }
+                seg
+            })
+            .w_full();
 
         {
             let choices: Vec<Choice> = AutonomyLevel::ALL
@@ -803,61 +671,22 @@ impl<S: 'static> AutonomyDial<S> {
         let mut matrix = wrap_row().w_full().gap(8.0);
         for (cap_label, req) in capabilities {
             let granted = self.level.grants(req);
-            let cap_tone = if granted {
-                Tone::Success
+            let mut chip = Tag::new(cap_label).size(TagSize::Large).icon(if granted {
+                Builtin::CircleCheck
             } else {
-                Tone::Neutral
-            };
-            matrix = matrix.child(
-                row()
-                    .align(Align::Center)
-                    .gap(6.0)
-                    .pad_xy(10.0, 6.0)
-                    .radius(t.radii.medium)
-                    .fill(if granted {
-                        tone_tint(t, Tone::Success)
-                    } else {
-                        c.sunken
-                    })
-                    .border(
-                        1.0,
-                        if granted {
-                            tone_color(t, Tone::Success).with_alpha(0.35)
-                        } else {
-                            c.line
-                        },
-                    )
-                    .animate(quick(t))
-                    .child(
-                        icon(if granted {
-                            Builtin::CircleCheck
-                        } else {
-                            Builtin::CircleAlert
-                        })
-                        .size(13.0)
-                        .color(if granted {
-                            tone_ink(t, cap_tone)
-                        } else {
-                            c.text_muted
-                        })
-                        .el(),
-                    )
-                    .child(text(cap_label).font_size(t.text.xs.size).color(if granted {
-                        tone_ink(t, cap_tone)
-                    } else {
-                        c.text_muted
-                    })),
-            );
+                Builtin::CircleAlert
+            });
+            if granted {
+                chip = chip.tone(Tone::Success);
+            }
+            matrix = matrix.child(chip.build(cx));
         }
 
-        col()
+        card_frame(t, CardStyle::Raised, col())
             .key(self.key)
             .w_full()
             .pad(t.spacing.s4)
             .gap(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
             .child(header)
             .child(track)
             .child(
@@ -964,21 +793,10 @@ impl<S: 'static> AgentHandoffCard<S> {
             .align(Align::Center)
             .gap(6.0)
             .child(
-                row()
-                    .align(Align::Center)
-                    .gap(5.0)
-                    .pad_xy(8.0, 4.0)
-                    .radius(t.radii.medium)
-                    .fill(c.sunken)
-                    .border(1.0, c.line)
-                    .child(icon(Builtin::Bot).size(13.0).color(c.accent).el())
-                    .child(
-                        text(self.from_agent)
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_strong)
-                            .wrap(false),
-                    ),
+                Tag::new(self.from_agent)
+                    .size(TagSize::Medium)
+                    .icon(Builtin::Bot)
+                    .build(cx),
             )
             .child(
                 icon(Builtin::ArrowRight)
@@ -987,46 +805,18 @@ impl<S: 'static> AgentHandoffCard<S> {
                     .el(),
             )
             .child(
-                row()
-                    .align(Align::Center)
-                    .gap(5.0)
-                    .pad_xy(8.0, 4.0)
-                    .radius(t.radii.medium)
-                    .fill(c.sunken)
-                    .border(1.0, c.line)
-                    .child(icon(Builtin::Shield).size(13.0).color(c.text_body).el())
-                    .child(
-                        text(self.to_target)
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_strong)
-                            .wrap(false),
-                    ),
+                Tag::new(self.to_target)
+                    .size(TagSize::Medium)
+                    .icon(Builtin::Shield)
+                    .build(cx),
             )
             .child(el().grow(1.0))
-            .child(
-                row()
-                    .shrink(0.0)
-                    .pad_xy(8.0, 3.0)
-                    .radius(t.radii.pill)
-                    .fill(tone_tint(t, st_tone))
-                    .animate(slip_spring())
-                    .child(
-                        text(self.status.label())
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(tone_ink(t, st_tone))
-                            .wrap(false),
-                    ),
-            );
+            .child(Tag::new(self.status.label()).tone(st_tone).build(cx));
 
-        let excerpt_box = col()
+        let excerpt_box = card_frame(t, CardStyle::Sunken, col())
             .w_full()
             .pad_xy(12.0, 10.0)
             .gap(6.0)
-            .radius(t.radii.medium)
-            .fill(c.sunken)
-            .border(1.0, c.line)
             .child(
                 row()
                     .w_full()
@@ -1056,51 +846,17 @@ impl<S: 'static> AgentHandoffCard<S> {
             );
 
         let make_btn = |suffix: &str, label: &str, primary: bool, target: HandoffStatus| {
-            let active = self.status == target;
-            let on_dec = self.on_decision.clone();
-            let fill = if primary || active {
-                c.accent
-            } else {
-                c.sunken
-            };
-            let fg = if primary || active {
-                c.on_accent
-            } else {
-                c.text_strong
-            };
-            let mut b = row()
-                .key(format!("{k}-{suffix}"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(label)
-                .align(Align::Center)
-                .pad_xy(12.0, 7.0)
-                .radius(t.radii.medium)
-                .fill(fill)
-                .hover_fill(if primary || active {
-                    c.accent.mix(Color::WHITE, 0.08)
+            let mut b = Button::new(format!("{k}-{suffix}"), label)
+                .size(ButtonSize::Small)
+                .variant(if primary || self.status == target {
+                    ButtonVariant::Primary
                 } else {
-                    hover_surface(t, c.sunken)
-                })
-                .border(
-                    1.0,
-                    if primary || active {
-                        c.accent
-                    } else {
-                        control_border(t)
-                    },
-                )
-                .animate(quick(t))
-                .child(
-                    text(label)
-                        .font_size(t.text.sm.size)
-                        .weight(t.text.weight.medium)
-                        .color(fg),
-                );
-            if let Some(cb) = on_dec {
-                b = b.on_press_with(move |s, a| cb(s, a, target));
+                    ButtonVariant::Secondary
+                });
+            if let Some(cb) = self.on_decision.clone() {
+                b = b.on_press(move |s, a| cb(s, a, target));
             }
-            pressable(t, b, false)
+            b.build(cx)
         };
 
         let actions = wrap_row()
@@ -1126,14 +882,11 @@ impl<S: 'static> AgentHandoffCard<S> {
                 HandoffStatus::TakenOver,
             ));
 
-        col()
+        card_frame(t, CardStyle::Raised, col())
             .key(self.key)
             .w_full()
             .pad(t.spacing.s4)
             .gap(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
             .child(route_bar)
             .child(excerpt_box)
             .child(actions)
@@ -1370,31 +1123,13 @@ impl<S: 'static> TestResultsPanel<S> {
             .child(el().grow(1.0));
 
         if let Some(on_rerun) = self.on_rerun {
-            let btn = pressable(
-                t,
-                row()
-                    .key(format!("{k}-rerun"))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label("Rerun suite")
-                    .align(Align::Center)
-                    .gap(5.0)
-                    .pad_xy(10.0, 5.0)
-                    .radius(t.radii.medium)
-                    .fill(c.sunken)
-                    .hover_fill(hover_surface(t, c.sunken))
-                    .border(1.0, control_border(t))
-                    .animate(quick(t))
-                    .child(icon(Builtin::Play).size(11.0).color(c.text_body).el())
-                    .child(
-                        text("Rerun")
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_strong),
-                    )
-                    .on_press_with(move |s, a| on_rerun(s, a)),
-                false,
-            );
+            let btn = Button::new(format!("{k}-rerun"), "Rerun")
+                .variant(ButtonVariant::Secondary)
+                .size(ButtonSize::Compact)
+                .icon(Builtin::Play)
+                .on_press(move |s, a| on_rerun(s, a))
+                .build(cx)
+                .label("Rerun suite");
             header = header.child(btn);
         }
 
@@ -1419,37 +1154,14 @@ impl<S: 'static> TestResultsPanel<S> {
 
         let mut filters = wrap_row().w_full().gap(6.0);
         for (slug, lbl, st) in filter_specs {
-            let active = self.filter == st;
-            let on_flt = self.on_filter.clone();
-            let mut chip = row()
+            let mut chip = Tag::new(lbl)
                 .key(format!("{k}-flt-{slug}"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(lbl.clone())
-                .pad_xy(10.0, 4.0)
-                .radius(t.radii.pill)
-                .fill(if active {
-                    selected_fill(t)
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if active { hover_selected(t) } else { hover(t) })
-                .border(1.0, if active { control_border(t) } else { c.line })
-                .animate(quick(t))
-                .child(
-                    text(lbl)
-                        .font_size(t.text.xs.size)
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.regular
-                        })
-                        .color(if active { c.text_strong } else { c.text_muted }),
-                );
-            if let Some(cb) = on_flt {
-                chip = chip.on_press_with(move |s, a| cb(s, a, st));
+                .size(TagSize::Medium)
+                .selected(self.filter == st);
+            if let Some(cb) = self.on_filter.clone() {
+                chip = chip.on_press(move |s, a| cb(s, a, st));
             }
-            filters = filters.child(pressable(t, chip, false));
+            filters = filters.child(chip.build(cx));
         }
 
         let visible = filter_test_cases(&self.cases, self.filter);
@@ -1528,13 +1240,10 @@ impl<S: 'static> TestResultsPanel<S> {
                 );
             }
 
-            let mut trace_box = col()
+            let mut trace_box = card_frame(t, CardStyle::Tone(Tone::Danger), col())
                 .w_full()
                 .pad_xy(12.0, 10.0)
-                .gap(6.0)
-                .radius(t.radii.medium)
-                .fill(tone_tint(t, Tone::Danger))
-                .border(1.0, tone_color(t, Tone::Danger).with_alpha(0.35));
+                .gap(6.0);
             if expanded && has_detail {
                 if let Some(msg) = &tc.message {
                     trace_box = trace_box.child(
@@ -1595,14 +1304,11 @@ impl<S: 'static> TestResultsPanel<S> {
             rows = rows.child(item);
         }
 
-        col()
+        card_frame(t, CardStyle::Raised, col())
             .key(self.key)
             .w_full()
             .pad(t.spacing.s4)
             .gap(10.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
             .child(header)
             .child(filters)
             .child(rows)
@@ -1733,14 +1439,11 @@ impl<S: 'static> InlineCitationCard<S> {
             });
         }
 
-        let mut root = col()
+        let mut root = card_frame(t, CardStyle::Raised, col())
             .key(self.key)
             .w_full()
             .pad(t.spacing.s4)
             .gap(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
             .child(
                 text(self.claim)
                     .font_size(t.text.sm.size)
@@ -1753,25 +1456,14 @@ impl<S: 'static> InlineCitationCard<S> {
             let next_idx = (active + 1) % total;
 
             let nav_btn = |slug: &str, ic: Builtin, target_idx: usize, lbl: &str| {
-                let on_sel = self.on_select.clone();
-                let mut b = row()
-                    .key(format!("{k}-{slug}"))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(lbl)
-                    .size(26.0, 26.0)
-                    .center()
-                    .radius(t.radii.small)
-                    .fill(c.raised)
-                    .hover_fill(hover_surface(t, c.raised))
-                    .pressed_fill(held(t))
-                    .border(1.0, c.line)
-                    .animate(quick(t))
-                    .child(icon(ic).size(12.0).color(c.text_body).el());
-                if let Some(cb) = on_sel {
-                    b = b.on_press_with(move |s, a| cb(s, a, target_idx));
+                let mut b = IconButton::new(format!("{k}-{slug}"), lbl, ic)
+                    .variant(ButtonVariant::Outline)
+                    .size(ButtonSize::Compact)
+                    .disabled(total <= 1);
+                if let Some(cb) = self.on_select.clone() {
+                    b = b.on_press(move |s, a| cb(s, a, target_idx));
                 }
-                pressable(t, b, total <= 1)
+                b.build(cx)
             };
 
             let mut footer = row()
@@ -1800,42 +1492,20 @@ impl<S: 'static> InlineCitationCard<S> {
 
             if let Some(on_open) = self.on_open {
                 let title_c = src.title.clone();
-                let open_btn = pressable(
-                    t,
-                    row()
-                        .key(format!("{k}-open"))
-                        .role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE)
-                        .label("Open source")
-                        .align(Align::Center)
-                        .gap(5.0)
-                        .pad_xy(10.0, 5.0)
-                        .radius(t.radii.medium)
-                        .fill(c.raised)
-                        .hover_fill(hover_surface(t, c.raised))
-                        .border(1.0, control_border(t))
-                        .animate(quick(t))
-                        .child(icon(Builtin::BookOpen).size(12.0).color(c.accent).el())
-                        .child(
-                            text("Open source")
-                                .font_size(t.text.xs.size)
-                                .weight(t.text.weight.medium)
-                                .color(c.text_strong),
-                        )
-                        .on_press_with(move |s, a| on_open(s, a, title_c.clone())),
-                    false,
-                );
+                let open_btn = Button::new(format!("{k}-open"), "Open source")
+                    .variant(ButtonVariant::Outline)
+                    .size(ButtonSize::Compact)
+                    .icon(Builtin::BookOpen)
+                    .on_press(move |s, a| on_open(s, a, title_c.clone()))
+                    .build(cx);
                 footer = footer.child(open_btn);
             }
 
-            let preview = col()
+            let preview = card_frame(t, CardStyle::Sunken, col())
                 .key(format!("{k}-src-{active}"))
                 .w_full()
                 .pad_xy(12.0, 10.0)
                 .gap(8.0)
-                .radius(t.radii.medium)
-                .fill(c.sunken)
-                .border(1.0, c.line)
                 .enter(reveal_slip(4.0))
                 .child(
                     row()

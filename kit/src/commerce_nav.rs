@@ -5,17 +5,22 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, ColorExt, Cx, El, Family, Key, KeyEvent, Role, TextAlign, col, el,
-    icon, row, text, wrap_row,
+    Act, Align, Builtin, Color, Cx, El, Family, Key, KeyEvent, Role, TextAlign, col, el, icon, row,
+    text, wrap_row,
 };
 
+use crate::avatar::Avatar;
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::card::{CardStyle, card_frame};
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
+use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, collapse_exit, control_border, gentle, held_surface, hover, hover_selected,
-    hover_surface, pressable, quick, reveal_slip, selected_fill, slip_spring, tone_color, tone_ink,
-    tone_tint,
+    Action, Handler, collapse_exit, control_border, held_surface, hover, hover_surface, pressable,
+    quick, reveal_slip, selected_fill, slip_spring, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
+use crate::progress::ProgressBar;
+use crate::tag::{Tag, TagSize};
 
 // ---------------------------------------------------------------------------
 // 1. NavigationMenu (Horizontal Top-Level Nav Bar with Rich Dropdown Panels)
@@ -124,65 +129,34 @@ impl<S: 'static> NavigationMenu<S> {
         let c = &t.colors;
         let k = self.key.as_str().to_owned();
 
-        let mut bar = row()
+        let mut bar = card_frame(t, CardStyle::Sunken, row())
             .key(format!("{k}-bar"))
             .role(Role::Navigation)
             .label("Primary navigation")
             .w_full()
             .align(Align::Center)
             .gap(6.0)
-            .pad_xy(10.0, 8.0)
-            .radius(t.radii.medium)
-            .fill(c.sunken)
-            .border(1.0, c.line);
+            .pad_xy(10.0, 8.0);
 
         for (i, sec) in self.sections.iter().enumerate() {
             let active = self.open_section == Some(i);
             let on_open = self.on_open.clone();
-            let mut trig = row()
-                .key(format!("{k}-trig-{i}"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(sec.label.clone())
+            let mut trig = Button::new(format!("{k}-trig-{i}"), sec.label.clone())
+                .variant(ButtonVariant::Ghost)
+                .size(ButtonSize::Compact)
+                .selected(active);
+            if let Some(cb) = on_open {
+                let next = if active { None } else { Some(i) };
+                trig = trig.on_press(move |s, a| cb(s, a, next));
+            }
+            let mut trig = trig
+                .build(cx)
                 .expanded(active)
-                .align(Align::Center)
-                .gap(5.0)
-                .pad_xy(11.0, 6.0)
-                .radius(t.radii.small)
-                .fill(if active { c.raised } else { Color::TRANSPARENT })
-                .hover_fill(if active {
-                    hover_surface(t, c.raised)
-                } else {
-                    hover(t)
-                })
-                .border(
-                    1.0,
-                    if active {
-                        control_border(t)
-                    } else {
-                        Color::TRANSPARENT
-                    },
-                )
-                .animate(slip_spring())
-                .child(
-                    text(sec.label.clone())
-                        .font_size(t.text.sm.size)
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if active { c.text_strong } else { c.text_body }),
-                )
                 .child(crate::look::disclosure_chevron(active, 12.0, c.text_muted));
             if active {
                 trig = trig.controls(format!("{k}-panel-{i}"));
             }
-            if let Some(cb) = on_open {
-                let next = if active { None } else { Some(i) };
-                trig = trig.on_press_with(move |s, a| cb(s, a, next));
-            }
-            bar = bar.child(pressable(t, trig, false));
+            bar = bar.child(trig);
         }
 
         if !self.sections.is_empty() {
@@ -207,21 +181,18 @@ impl<S: 'static> NavigationMenu<S> {
             });
         }
 
-        let mut root = col()
+        let mut root = card_frame(t, CardStyle::Raised, col())
             .key(self.key)
             .w_full()
             .pad(t.spacing.s4)
             .gap(10.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
             .child(bar);
 
         if let Some(idx) = self.open_section.filter(|&i| i < self.sections.len()) {
             let sec = &self.sections[idx];
             let on_feat = self.on_select.clone();
             let feat_id = format!("featured:{}", sec.label);
-            let mut featured = col()
+            let mut featured = card_frame(t, CardStyle::Tone(Tone::Accent), col())
                 .key(format!("{k}-feat"))
                 .role(Role::Button)
                 .pressed_scale(crate::look::PRESS_SCALE)
@@ -230,8 +201,6 @@ impl<S: 'static> NavigationMenu<S> {
                 .shrink(0.0)
                 .pad(14.0)
                 .gap(6.0)
-                .radius(t.radii.medium)
-                .fill(tone_tint(t, Tone::Accent))
                 .hover_fill(
                     tone_color(t, Tone::Accent).with_alpha(if t.scheme.is_dark() {
                         0.24
@@ -239,7 +208,6 @@ impl<S: 'static> NavigationMenu<S> {
                         0.15
                     }),
                 )
-                .border(1.0, tone_color(t, Tone::Accent).with_alpha(0.35))
                 .animate(quick(t))
                 .child(icon(Builtin::Compass).size(16.0).color(c.accent).el())
                 .child(
@@ -261,7 +229,7 @@ impl<S: 'static> NavigationMenu<S> {
             for lnk in &sec.links {
                 let id_c = lnk.id.clone();
                 let on_sel = self.on_select.clone();
-                let mut item = row()
+                let mut item = card_frame(t, CardStyle::Panel, row())
                     .key(format!("{k}-link-{}", lnk.id))
                     .role(Role::Button)
                     .pressed_scale(crate::look::PRESS_SCALE)
@@ -270,11 +238,8 @@ impl<S: 'static> NavigationMenu<S> {
                     .align(Align::Center)
                     .gap(10.0)
                     .pad_xy(10.0, 8.0)
-                    .radius(t.radii.medium)
-                    .fill(c.raised)
                     .hover_fill(hover_surface(t, c.raised))
                     .pressed_fill(held_surface(t, c.raised))
-                    .border(1.0, c.line)
                     .animate(quick(t))
                     .child(icon(lnk.icon).size(14.0).color(c.accent).el())
                     .child(
@@ -300,14 +265,11 @@ impl<S: 'static> NavigationMenu<S> {
                 link_col = link_col.child(pressable(t, item, false));
             }
 
-            let panel = row()
+            let panel = card_frame(t, CardStyle::Sunken, row())
                 .key(format!("{k}-panel-{idx}"))
                 .w_full()
                 .gap(12.0)
                 .pad(12.0)
-                .radius(t.radii.medium)
-                .fill(c.sunken)
-                .border(1.0, c.line)
                 .enter(reveal_slip(-4.0))
                 .exit(collapse_exit(t))
                 .child(pressable(t, featured, false))
@@ -474,21 +436,13 @@ impl<S: 'static> Questionnaire<S> {
         }
         let step_idx = self.current.min(total - 1);
         let pct = questionnaire_progress_pct(step_idx, total, self.completed);
-        let filled_frac = (pct / 100.0).clamp(0.0, 1.0);
+        let filled_frac = pct / 100.0;
 
-        let progress_bar = row()
-            .w_full()
-            .h(6.0)
-            .radius(t.radii.pill)
-            .fill(c.sunken)
-            .clip()
-            .child(
-                el().h_full()
-                    .grow(filled_frac)
-                    .fill(c.accent)
-                    .animate(gentle(t)),
-            )
-            .child(el().h_full().grow((1.0 - filled_frac).max(0.0)));
+        let progress_bar = ProgressBar::new(format!("{k}-progress"), "Questionnaire progress")
+            .value(Some(filled_frac as f64))
+            .value_text(format!("{pct:.0}%"))
+            .build(cx)
+            .w_full();
 
         let header = row()
             .w_full()
@@ -536,14 +490,11 @@ impl<S: 'static> Questionnaire<S> {
                     chosen.join(", ")
                 };
                 summary = summary.child(
-                    row()
+                    card_frame(t, CardStyle::Sunken, row())
                         .w_full()
                         .align(Align::Center)
                         .gap(8.0)
                         .pad_xy(10.0, 8.0)
-                        .radius(t.radii.medium)
-                        .fill(c.sunken)
-                        .border(1.0, c.line)
                         .child(
                             text(st.prompt.clone())
                                 .font_size(t.text.sm.size)
@@ -560,31 +511,12 @@ impl<S: 'static> Questionnaire<S> {
                 );
             }
             if let Some(on_reset) = self.on_reset {
-                let reset_btn = pressable(
-                    t,
-                    row()
-                        .key(format!("{k}-reset"))
-                        .role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE)
-                        .label("Start over")
-                        .align(Align::Center)
-                        .gap(6.0)
-                        .pad_xy(12.0, 6.0)
-                        .radius(t.radii.medium)
-                        .fill(c.sunken)
-                        .hover_fill(hover_surface(t, c.sunken))
-                        .border(1.0, control_border(t))
-                        .animate(quick(t))
-                        .child(icon(Builtin::RotateCcw).size(12.0).color(c.text_body).el())
-                        .child(
-                            text("Start over")
-                                .font_size(t.text.sm.size)
-                                .weight(t.text.weight.medium)
-                                .color(c.text_strong),
-                        )
-                        .on_press_with(move |s, a| on_reset(s, a)),
-                    false,
-                );
+                let reset_btn = Button::new(format!("{k}-reset"), "Start over")
+                    .variant(ButtonVariant::Secondary)
+                    .size(ButtonSize::Small)
+                    .icon(Builtin::RotateCcw)
+                    .on_press(move |s, a| on_reset(s, a))
+                    .build(cx);
                 summary = summary.child(row().w_full().child(el().grow(1.0)).child(reset_btn));
             }
             summary
@@ -600,7 +532,12 @@ impl<S: 'static> Questionnaire<S> {
             for (oi, opt) in st.options.iter().enumerate() {
                 let is_sel = chosen.contains(&oi);
                 let on_tog = self.on_toggle_option.clone();
-                let mut item = row()
+                let style = if is_sel {
+                    CardStyle::Tone(Tone::Accent)
+                } else {
+                    CardStyle::Sunken
+                };
+                let mut item = card_frame(t, style, row())
                     .key(format!("{k}-opt-{oi}"))
                     .role(Role::Button)
                     .pressed_scale(crate::look::PRESS_SCALE)
@@ -609,18 +546,11 @@ impl<S: 'static> Questionnaire<S> {
                     .align(Align::Center)
                     .gap(10.0)
                     .pad_xy(12.0, 9.0)
-                    .radius(t.radii.medium)
-                    .fill(if is_sel {
-                        tone_tint(t, Tone::Accent)
-                    } else {
-                        c.sunken
-                    })
                     .hover_fill(if is_sel {
                         tone_tint(t, Tone::Accent)
                     } else {
                         hover_surface(t, c.sunken)
                     })
-                    .border(1.0, if is_sel { c.accent } else { control_border(t) })
                     .animate(slip_spring())
                     .child(
                         icon(if is_sel {
@@ -652,62 +582,32 @@ impl<S: 'static> Questionnaire<S> {
             let mut footer = row().w_full().align(Align::Center).gap(8.0);
             if step_idx > 0 {
                 let on_st = self.on_step.clone();
-                let mut back = row()
-                    .key(format!("{k}-back"))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label("Back")
-                    .pad_xy(12.0, 7.0)
-                    .radius(t.radii.medium)
-                    .fill(c.sunken)
-                    .hover_fill(hover_surface(t, c.sunken))
-                    .border(1.0, control_border(t))
-                    .animate(quick(t))
-                    .child(text("Back").font_size(t.text.sm.size).color(c.text_strong));
+                let mut back = Button::new(format!("{k}-back"), "Back")
+                    .variant(ButtonVariant::Secondary)
+                    .size(ButtonSize::Small);
                 if let Some(cb) = on_st {
-                    back = back.on_press_with(move |s, a| cb(s, a, step_idx - 1));
+                    back = back.on_press(move |s, a| cb(s, a, step_idx - 1));
                 }
-                footer = footer.child(pressable(t, back, false));
+                footer = footer.child(back.build(cx));
             }
             footer = footer.child(el().grow(1.0));
 
             let next_lbl = if is_last { "Finish" } else { "Next step" };
-            let mut next_btn = row()
-                .key(format!("{k}-next"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(next_lbl)
-                .align(Align::Center)
-                .gap(5.0)
-                .pad_xy(14.0, 7.0)
-                .radius(t.radii.medium)
-                .fill(c.accent)
-                .hover_fill(c.accent.mix(Color::WHITE, 0.08))
-                .animate(quick(t))
-                .child(
-                    text(next_lbl)
-                        .font_size(t.text.sm.size)
-                        .weight(t.text.weight.semibold)
-                        .color(c.on_accent),
-                )
-                .child(
-                    icon(if is_last {
-                        Builtin::Check
-                    } else {
-                        Builtin::ArrowRight
-                    })
-                    .size(12.0)
-                    .color(c.on_accent)
-                    .el(),
-                );
+            let mut next_btn = Button::new(format!("{k}-next"), next_lbl)
+                .size(ButtonSize::Small)
+                .icon(if is_last {
+                    Builtin::Check
+                } else {
+                    Builtin::ArrowRight
+                });
             if is_last {
                 if let Some(cb) = self.on_finish {
-                    next_btn = next_btn.on_press_with(move |s, a| cb(s, a));
+                    next_btn = next_btn.on_press(move |s, a| cb(s, a));
                 }
             } else if let Some(cb) = self.on_step {
-                next_btn = next_btn.on_press_with(move |s, a| cb(s, a, step_idx + 1));
+                next_btn = next_btn.on_press(move |s, a| cb(s, a, step_idx + 1));
             }
-            footer = footer.child(pressable(t, next_btn, false));
+            footer = footer.child(next_btn.build(cx));
 
             col()
                 .key(format!("{k}-step-{step_idx}"))
@@ -740,14 +640,11 @@ impl<S: 'static> Questionnaire<S> {
                 .child(footer)
         };
 
-        col()
+        card_frame(t, CardStyle::Raised, col())
             .key(self.key)
             .w_full()
             .pad(t.spacing.s4)
             .gap(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
             .child(header)
             .child(progress_bar)
             .child(body)
@@ -952,12 +849,9 @@ impl<S: 'static> FeatureMatrix<S> {
             });
         }
 
-        let mut table = col()
+        let mut table = card_frame(t, CardStyle::Raised, col())
             .key(self.key)
             .w_full()
-            .radius(t.radii.large)
-            .fill(c.raised)
-            .border(1.0, c.line)
             .clip()
             .child(head);
 
@@ -1012,7 +906,7 @@ impl<S: 'static> FeatureMatrix<S> {
                 );
             }
 
-            table = table.child(el().w_full().h(1.0).fill(c.line)).child(line);
+            table = table.child(Divider::horizontal().build(cx)).child(line);
         }
 
         table
@@ -1123,40 +1017,16 @@ impl<S: 'static> PaymentMethodCard<S> {
 
         if let Some(on_add) = self.on_toggle_add {
             let lbl = if self.adding { "Close" } else { "Add card" };
-            let btn = pressable(
-                t,
-                row()
-                    .key(format!("{k}-add"))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(lbl)
-                    .align(Align::Center)
-                    .gap(5.0)
-                    .pad_xy(10.0, 5.0)
-                    .radius(t.radii.medium)
-                    .fill(c.sunken)
-                    .hover_fill(hover_surface(t, c.sunken))
-                    .border(1.0, control_border(t))
-                    .animate(quick(t))
-                    .child(
-                        icon(if self.adding {
-                            Builtin::Close
-                        } else {
-                            Builtin::Plus
-                        })
-                        .size(12.0)
-                        .color(c.text_body)
-                        .el(),
-                    )
-                    .child(
-                        text(lbl)
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_strong),
-                    )
-                    .on_press_with(move |s, a| on_add(s, a)),
-                false,
-            );
+            let btn = Button::new(format!("{k}-add"), lbl)
+                .variant(ButtonVariant::Secondary)
+                .size(ButtonSize::XSmall)
+                .icon(if self.adding {
+                    Builtin::Close
+                } else {
+                    Builtin::Plus
+                })
+                .on_press(move |s, a| on_add(s, a))
+                .build(cx);
             header = header.child(btn);
         }
 
@@ -1178,7 +1048,12 @@ impl<S: 'static> PaymentMethodCard<S> {
             let is_default = card.id == self.default_id;
             let card_id = card.id.clone();
             let on_sel = self.on_select.clone();
-            let mut item = row()
+            let style = if is_default {
+                CardStyle::Tone(Tone::Accent)
+            } else {
+                CardStyle::Sunken
+            };
+            let mut item = card_frame(t, style, row())
                 .key(format!("{k}-card-{}", card.id))
                 .role(Role::Radio)
                 .pressed_scale(crate::look::PRESS_SCALE)
@@ -1188,25 +1063,11 @@ impl<S: 'static> PaymentMethodCard<S> {
                 .align(Align::Center)
                 .gap(10.0)
                 .pad_xy(12.0, 10.0)
-                .radius(t.radii.medium)
-                .fill(if is_default {
-                    tone_tint(t, Tone::Accent)
-                } else {
-                    c.sunken
-                })
                 .hover_fill(if is_default {
                     tone_tint(t, Tone::Accent)
                 } else {
                     hover_surface(t, c.sunken)
                 })
-                .border(
-                    1.0,
-                    if is_default {
-                        c.accent
-                    } else {
-                        control_border(t)
-                    },
-                )
                 .animate(slip_spring())
                 .child(
                     icon(if is_default {
@@ -1218,19 +1079,7 @@ impl<S: 'static> PaymentMethodCard<S> {
                     .color(if is_default { c.accent } else { c.text_muted })
                     .el(),
                 )
-                .child(
-                    row()
-                        .pad_xy(7.0, 3.0)
-                        .radius(t.radii.small)
-                        .fill(c.raised)
-                        .border(1.0, c.line)
-                        .child(
-                            text(card.brand)
-                                .font_size(t.text.xs.size)
-                                .weight(t.text.weight.semibold)
-                                .color(c.text_strong),
-                        ),
-                )
+                .child(Tag::new(card.brand).build(cx))
                 .child(
                     col()
                         .grow(1.0)
@@ -1250,18 +1099,7 @@ impl<S: 'static> PaymentMethodCard<S> {
                         ),
                 );
             if is_default {
-                item = item.child(
-                    row()
-                        .pad_xy(8.0, 2.0)
-                        .radius(t.radii.pill)
-                        .fill(c.accent)
-                        .child(
-                            text("Default")
-                                .font_size(t.text.xs.size)
-                                .weight(t.text.weight.medium)
-                                .color(c.on_accent),
-                        ),
-                );
+                item = item.child(Tag::new("Default").tone(Tone::Accent).build(cx));
             }
             if let Some(cb) = on_sel {
                 item = item.on_press_with(move |s, a| cb(s, a, card_id.clone()));
@@ -1291,27 +1129,21 @@ impl<S: 'static> PaymentMethodCard<S> {
             });
         }
 
-        let mut root = col()
+        let mut root = card_frame(t, CardStyle::Raised, col())
             .key(self.key)
             .w_full()
             .pad(t.spacing.s4)
             .gap(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
             .child(header)
             .child(list);
 
         if self.adding {
             root = root.child(
-                col()
+                card_frame(t, CardStyle::Sunken, col())
                     .key(format!("{k}-add-panel"))
                     .w_full()
                     .pad_xy(12.0, 10.0)
                     .gap(4.0)
-                    .radius(t.radii.medium)
-                    .fill(c.sunken)
-                    .border(1.0, c.line)
                     .enter(reveal_slip(4.0))
                     .exit(collapse_exit(t))
                     .child(
@@ -1487,83 +1319,26 @@ impl<S: 'static> TeamRoster<S> {
 
         let mut filter_row = wrap_row().w_full().gap(6.0);
         let all_active = self.filter.is_none();
-        let mut all_chip = row()
+        let mut all_chip = Tag::new(format!("All ({})", self.members.len()))
             .key(format!("{k}-role-all"))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label("All roles")
-            .pad_xy(10.0, 4.0)
-            .radius(t.radii.pill)
-            .fill(if all_active {
-                selected_fill(t)
-            } else {
-                Color::TRANSPARENT
-            })
-            .hover_fill(if all_active {
-                hover_selected(t)
-            } else {
-                hover(t)
-            })
-            .border(
-                1.0,
-                if all_active {
-                    control_border(t)
-                } else {
-                    c.line
-                },
-            )
-            .animate(quick(t))
-            .child(
-                text(format!("All ({})", self.members.len()))
-                    .font_size(t.text.xs.size)
-                    .weight(if all_active {
-                        t.text.weight.semibold
-                    } else {
-                        t.text.weight.regular
-                    })
-                    .color(if all_active {
-                        c.text_strong
-                    } else {
-                        c.text_muted
-                    }),
-            );
+            .size(TagSize::Medium)
+            .selected(all_active);
         if let Some(cb) = self.on_filter.clone() {
-            all_chip = all_chip.on_press_with(move |s, a| cb(s, a, None));
+            all_chip = all_chip.on_press(move |s, a| cb(s, a, None));
         }
-        filter_row = filter_row.child(pressable(t, all_chip, false));
+        filter_row = filter_row.child(all_chip.build(cx).label("All roles"));
 
         for role in TeamRole::ALL {
             let active = self.filter == Some(role);
             let on_flt = self.on_filter.clone();
-            let mut chip = row()
+            let mut chip = Tag::new(role.label())
                 .key(format!("{k}-role-{}", role.slug()))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(role.label())
-                .pad_xy(10.0, 4.0)
-                .radius(t.radii.pill)
-                .fill(if active {
-                    selected_fill(t)
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if active { hover_selected(t) } else { hover(t) })
-                .border(1.0, if active { control_border(t) } else { c.line })
-                .animate(quick(t))
-                .child(
-                    text(role.label())
-                        .font_size(t.text.xs.size)
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.regular
-                        })
-                        .color(if active { c.text_strong } else { c.text_muted }),
-                );
+                .size(TagSize::Medium)
+                .selected(active);
             if let Some(cb) = on_flt {
-                chip = chip.on_press_with(move |s, a| cb(s, a, Some(role)));
+                chip = chip.on_press(move |s, a| cb(s, a, Some(role)));
             }
-            filter_row = filter_row.child(pressable(t, chip, false));
+            filter_row = filter_row.child(chip.build(cx));
         }
 
         let visible = filter_team_members(&self.members, self.filter);
@@ -1574,34 +1349,25 @@ impl<S: 'static> TeamRoster<S> {
             let id_c = m.id.clone();
             let on_sel = self.on_select.clone();
 
-            let avatar = el()
-                .size(32.0, 32.0)
-                .shrink(0.0)
-                .child(
-                    row()
-                        .size(32.0, 32.0)
-                        .center()
-                        .radius(16.0)
-                        .fill(tone_tint(t, role_tone))
-                        .border(1.0, tone_color(t, role_tone).with_alpha(0.35))
-                        .child(
-                            text(derive_initials(&m.name))
-                                .font_size(t.text.xs.size)
-                                .weight(t.text.weight.semibold)
-                                .color(tone_ink(t, role_tone)),
-                        ),
+            let avatar = Avatar::new(m.name.clone(), derive_initials(&m.name))
+                .size(32.0)
+                .tone(role_tone)
+                .status(
+                    if m.online {
+                        Tone::Success
+                    } else {
+                        Tone::Neutral
+                    },
+                    if m.online { "Online" } else { "Offline" },
                 )
-                .child(
-                    el().absolute()
-                        .right(0.0)
-                        .bottom(0.0)
-                        .size(9.0, 9.0)
-                        .radius(4.5)
-                        .fill(if m.online { c.success } else { c.text_muted })
-                        .border(1.5, c.raised),
-                );
+                .build(cx);
 
-            let mut item = row()
+            let style = if is_sel {
+                CardStyle::Tone(Tone::Accent)
+            } else {
+                CardStyle::Sunken
+            };
+            let mut item = card_frame(t, style, row())
                 .key(format!("{k}-member-{}", m.id))
                 .role(Role::Button)
                 .pressed_scale(crate::look::PRESS_SCALE)
@@ -1610,14 +1376,11 @@ impl<S: 'static> TeamRoster<S> {
                 .align(Align::Center)
                 .gap(10.0)
                 .pad_xy(10.0, 8.0)
-                .radius(t.radii.medium)
-                .fill(if is_sel { selected_fill(t) } else { c.sunken })
                 .hover_fill(if is_sel {
-                    hover_selected(t)
+                    tone_tint(t, Tone::Accent)
                 } else {
                     hover_surface(t, c.sunken)
                 })
-                .border(1.0, if is_sel { control_border(t) } else { c.line })
                 .animate(quick(t))
                 .child(avatar)
                 .child(
@@ -1637,18 +1400,7 @@ impl<S: 'static> TeamRoster<S> {
                                 .color(c.text_muted),
                         ),
                 )
-                .child(
-                    row()
-                        .pad_xy(8.0, 2.0)
-                        .radius(t.radii.pill)
-                        .fill(tone_tint(t, role_tone))
-                        .child(
-                            text(m.role.label())
-                                .font_size(t.text.xs.size)
-                                .weight(t.text.weight.medium)
-                                .color(tone_ink(t, role_tone)),
-                        ),
-                )
+                .child(Tag::new(m.role.label()).tone(role_tone).build(cx))
                 .child(
                     text(m.timezone.clone())
                         .w(48.0)
@@ -1664,14 +1416,11 @@ impl<S: 'static> TeamRoster<S> {
             rows = rows.child(pressable(t, item, false));
         }
 
-        col()
+        card_frame(t, CardStyle::Raised, col())
             .key(self.key)
             .w_full()
             .pad(t.spacing.s4)
             .gap(10.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
             .child(
                 row()
                     .w_full()
@@ -1791,23 +1540,14 @@ impl<S: 'static> MarqueeStrip<S> {
 
         let nav_btn = |slug: &str, ic: Builtin, target: usize, lbl: &str| {
             let on_sh = self.on_shift.clone();
-            let mut b = row()
-                .key(format!("{k}-{slug}"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(lbl)
-                .size(28.0, 28.0)
-                .center()
-                .radius(t.radii.medium)
-                .fill(c.sunken)
-                .hover_fill(hover_surface(t, c.sunken))
-                .border(1.0, control_border(t))
-                .animate(quick(t))
-                .child(icon(ic).size(13.0).color(c.text_strong).el());
+            let mut b = IconButton::new(format!("{k}-{slug}"), lbl, ic)
+                .variant(ButtonVariant::Outline)
+                .size(ButtonSize::Compact)
+                .disabled(total <= 1);
             if let Some(cb) = on_sh {
-                b = b.on_press_with(move |s, a| cb(s, a, target));
+                b = b.on_press(move |s, a| cb(s, a, target));
             }
-            pressable(t, b, total <= 1)
+            b.build(cx)
         };
 
         let header = row()
@@ -1851,7 +1591,12 @@ impl<S: 'static> MarqueeStrip<S> {
             let item = &self.items[idx];
             let is_lead = slot == 0;
             let on_sel = self.on_select.clone();
-            let mut card = col()
+            let style = if is_lead {
+                CardStyle::Tone(Tone::Accent)
+            } else {
+                CardStyle::Sunken
+            };
+            let mut card = card_frame(t, style, col())
                 .key(format!("{k}-card-{idx}"))
                 .role(Role::Button)
                 .pressed_scale(crate::look::PRESS_SCALE)
@@ -1860,18 +1605,11 @@ impl<S: 'static> MarqueeStrip<S> {
                 .min_w(0.0)
                 .pad(12.0)
                 .gap(6.0)
-                .radius(t.radii.medium)
-                .fill(if is_lead {
-                    tone_tint(t, Tone::Accent)
-                } else {
-                    c.sunken
-                })
                 .hover_fill(if is_lead {
                     tone_tint(t, Tone::Accent)
                 } else {
                     hover_surface(t, c.sunken)
                 })
-                .border(1.0, if is_lead { c.accent } else { c.line })
                 .animate(slip_spring())
                 .child(
                     row()
@@ -1908,14 +1646,11 @@ impl<S: 'static> MarqueeStrip<S> {
             strip = strip.child(pressable(t, card, false));
         }
 
-        col()
+        card_frame(t, CardStyle::Raised, col())
             .key(self.key)
             .w_full()
             .pad(t.spacing.s4)
             .gap(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
             .child(header)
             .child(strip)
     }

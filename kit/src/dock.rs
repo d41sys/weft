@@ -5,6 +5,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text};
 
+use crate::divider::Divider;
 use crate::look::{
     Action, held_surface, hover_surface, pressable, quick, slip_spring, solid_danger_fill,
 };
@@ -106,13 +107,7 @@ impl<S: 'static> Dock<S> {
 
         for item in self.items {
             let Some(glyph) = item.glyph else {
-                bar = bar.child(
-                    el().w(1.0)
-                        .h(self.tile_size * 0.65)
-                        .shrink(0.0)
-                        .margin_xy(2.0, 0.0)
-                        .fill(c.line),
-                );
+                bar = bar.child(Divider::vertical().inset(self.tile_size * 0.175).build(cx));
                 continue;
             };
 

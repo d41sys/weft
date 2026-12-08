@@ -7,11 +7,13 @@ use weft::{
     Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon, row, text, wrap_row,
 };
 
+use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::look::{
-    Action, Handler, held, held_surface, hover, hover_selected, hover_surface, pressable, quick,
-    selected_fill, tone_color, tone_ink, tone_tint,
-};
+use crate::divider::Divider;
+use crate::look::{Action, Handler, pressable, quick, tone_color, tone_ink};
+use crate::segment_track::{Segment, SegmentTrack};
+use crate::tag::Tag;
 
 // ---------------------------------------------------------------------------
 // 1. PlanAnnotator (Visual Coding Agent Plan Review)
@@ -158,21 +160,7 @@ impl<S: 'static> PlanAnnotator<S> {
                     .color(c.text_strong)
                     .grow(1.0),
             )
-            .child(
-                row()
-                    .h(18.0)
-                    .pad_xy(6.0, 0.0)
-                    .center()
-                    .radius(t.radii.pill)
-                    .fill(tone_tint(t, Tone::Accent))
-                    .child(
-                        text(self.revision)
-                            .family(Family::Mono)
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.semibold)
-                            .color(tone_ink(t, Tone::Accent)),
-                    ),
-            )
+            .child(Tag::new(self.revision).tone(Tone::Accent).build(cx))
             .child(
                 text(format!("{annotated} marked"))
                     .family(Family::Mono)
@@ -183,7 +171,7 @@ impl<S: 'static> PlanAnnotator<S> {
         let mut body = col().w_full();
         for (i, line) in self.lines.into_iter().enumerate() {
             if i > 0 {
-                body = body.child(el().w_full().h(1.0).fill(c.line));
+                body = body.child(Divider::horizontal().build(cx));
             }
             let tone = line.mark.tone();
             let stripe = if line.mark == PlanMark::None {
@@ -197,50 +185,17 @@ impl<S: 'static> PlanAnnotator<S> {
                 tone_color(t, tone).with_alpha(if t.scheme.is_dark() { 0.09 } else { 0.07 })
             };
 
-            let mut mark_btn = row()
+            let mut mark_btn = Tag::new(line.mark.label())
                 .key(format!("{}:m:{}", self.key, line.id))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(format!("Cycle annotation on line {}", i + 1))
-                .w(68.0)
-                .shrink(0.0)
-                .h(22.0)
-                .center()
-                .radius(t.radii.pill)
-                .fill(if line.mark == PlanMark::None {
-                    c.sunken
-                } else {
-                    tone_tint(t, tone)
-                })
-                .hover_fill(if line.mark == PlanMark::None {
-                    hover_surface(t, c.sunken)
-                } else {
-                    tone_tint(t, tone)
-                })
-                .border(
-                    1.0,
-                    if line.mark == PlanMark::None {
-                        c.line
-                    } else {
-                        tone_color(t, tone).with_alpha(0.45)
-                    },
-                )
-                .animate(quick(t))
-                .child(
-                    text(line.mark.label())
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.semibold)
-                        .color(if line.mark == PlanMark::None {
-                            c.text_muted
-                        } else {
-                            tone_ink(t, tone)
-                        }),
-                );
-            if let Some(ref cb) = self.on_cycle_mark {
+                .tone(tone);
+            if let Some(cb) = &self.on_cycle_mark {
                 let f = Rc::clone(cb);
                 let id = line.id;
-                mark_btn = mark_btn.on_press_with(move |s, a| f(s, a, id.clone()));
+                mark_btn = mark_btn.on_press(move |s, a| f(s, a, id.clone()));
             }
+            let mark_btn = mark_btn
+                .build(cx)
+                .label(format!("Cycle annotation on line {}", i + 1));
 
             let mut line_col =
                 col()
@@ -257,13 +212,10 @@ impl<S: 'static> PlanAnnotator<S> {
                 && let Some(note) = line.note
             {
                 line_col = line_col.child(
-                    row()
+                    card_frame(t, CardStyle::Tone(Tone::Warning), row())
                         .pad_xy(8.0, 4.0)
                         .gap(6.0)
                         .align(Align::Center)
-                        .radius(4.0)
-                        .fill(c.raised)
-                        .border(1.0, c.warning.with_alpha(0.45))
                         .child(icon(Builtin::PenLine).size(11.0).color(c.warning).into())
                         .child(text(note).font_size(t.text.xs.size).color(c.text_body)),
                 );
@@ -289,45 +241,24 @@ impl<S: 'static> PlanAnnotator<S> {
                                     .color(c.text_muted),
                             )
                             .child(line_col)
-                            .child(pressable(t, mark_btn, false).focus_ring(Color::TRANSPARENT)),
+                            .child(mark_btn),
                     ),
             );
         }
 
         let decision_btn = |slug: &'static str, lbl: &str, primary: bool| {
-            let mut b = row()
-                .key(format!("{}:dec:{slug}", self.key))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(lbl)
-                .h(28.0)
-                .pad_xy(10.0, 0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(if primary { c.accent } else { c.sunken })
-                .hover_fill(if primary {
-                    hover_surface(t, c.accent)
+            let mut b = Button::new(format!("{}:dec:{slug}", self.key), lbl)
+                .size(ButtonSize::Compact)
+                .variant(if primary {
+                    ButtonVariant::Primary
                 } else {
-                    hover_surface(t, c.sunken)
-                })
-                .pressed_fill(if primary {
-                    held_surface(t, c.accent)
-                } else {
-                    held_surface(t, c.sunken)
-                })
-                .border(1.0, if primary { c.accent } else { c.line })
-                .animate(quick(t))
-                .child(
-                    text(lbl)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.semibold)
-                        .color(if primary { c.on_accent } else { c.text_strong }),
-                );
-            if let Some(ref cb) = self.on_decision {
+                    ButtonVariant::Secondary
+                });
+            if let Some(cb) = &self.on_decision {
                 let f = Rc::clone(cb);
-                b = b.on_press_with(move |s, a| f(s, a, slug));
+                b = b.on_press(move |s, a| f(s, a, slug));
             }
-            pressable(t, b, false).focus_ring(Color::TRANSPARENT)
+            b.build(cx)
         };
 
         let footer = row()
@@ -345,19 +276,16 @@ impl<S: 'static> PlanAnnotator<S> {
             .child(decision_btn("approve_notes", "Approve w/ Notes", false))
             .child(decision_btn("approve", "Approve Plan", true));
 
-        col()
+        card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Region)
             .label("Plan annotator")
             .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .clip()
             .child(header)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(body)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(footer)
     }
 }
@@ -485,54 +413,33 @@ impl<S: 'static> GenUiRenderer<S> {
         let blocks = parse_genui_dsl(&self.dsl);
         let approx_tokens = self.dsl.split_whitespace().count();
 
-        let mut presets = row().align(Align::Center).gap(4.0);
-        for (i, lbl) in ["Deploy Card", "Incident Brief", "Benchmark"]
-            .iter()
-            .enumerate()
-        {
-            let active = i == self.preset_idx;
-            let mut b = row()
+        let mut presets = SegmentTrack::new(format!("{}:presets", self.key), "Sample stream")
+            .role(Role::TabList)
+            .size(ButtonSize::Compact)
+            .equal(false)
+            .selected(Some(self.preset_idx));
+        for lbl in ["Deploy Card", "Incident Brief", "Benchmark"] {
+            presets = presets.segment(Segment::new(lbl));
+        }
+        let presets = presets.build_with(cx, |i, cell| {
+            let mut cell = cell
                 .key(format!("{}:p:{i}", self.key))
                 .role(Role::Tab)
-                .label(*lbl)
-                .selected(active)
-                .h(22.0)
-                .pad_xy(8.0, 0.0)
-                .center()
-                .radius(t.radii.pill)
-                .fill(if active {
-                    selected_fill(t)
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if active { hover_selected(t) } else { hover(t) })
-                .border(1.0, if active { c.line_strong } else { c.line })
-                .animate(quick(t))
-                .child(
-                    text(*lbl)
-                        .font_size(t.text.xs.size)
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if active { c.text_strong } else { c.text_muted }),
-                );
-            if let Some(ref cb) = self.on_preset {
+                .label(["Deploy Card", "Incident Brief", "Benchmark"][i])
+                .selected(i == self.preset_idx)
+                .focusable();
+            if let Some(cb) = &self.on_preset {
                 let f = Rc::clone(cb);
-                b = b.on_press_with(move |s, a| f(s, a, i));
+                cell = cell.on_press_with(move |s, a| f(s, a, i));
             }
-            presets = presets.child(pressable(t, b, false).focus_ring(Color::TRANSPARENT));
-        }
+            cell
+        });
 
-        let mut dsl_pane = col()
+        let mut dsl_pane = card_frame(t, CardStyle::Sunken, col())
             .w(0.0)
             .grow(1.0)
             .pad(10.0)
             .gap(4.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .child(
                 row()
                     .w_full()
@@ -560,14 +467,11 @@ impl<S: 'static> GenUiRenderer<S> {
             );
         }
 
-        let mut rendered = col()
+        let mut rendered = card_frame(t, CardStyle::Panel, col())
             .w(0.0)
             .grow(1.15)
             .pad(12.0)
             .gap(8.0)
-            .fill(c.raised)
-            .border(1.0, c.line_strong)
-            .radius(t.radii.medium)
             .child(
                 text("Rendered native UI")
                     .font_size(t.text.xs.size)
@@ -583,14 +487,11 @@ impl<S: 'static> GenUiRenderer<S> {
                     delta,
                 } => {
                     rendered = rendered.child(
-                        row()
+                        card_frame(t, CardStyle::Sunken, row())
                             .w_full()
                             .pad(10.0)
                             .align(Align::Center)
                             .gap(8.0)
-                            .fill(c.sunken)
-                            .border(1.0, c.line)
-                            .radius(t.radii.small)
                             .child(
                                 col()
                                     .grow(1.0)
@@ -606,33 +507,16 @@ impl<S: 'static> GenUiRenderer<S> {
                                             .color(c.text_strong),
                                     ),
                             )
-                            .child(
-                                row()
-                                    .h(20.0)
-                                    .pad_xy(7.0, 0.0)
-                                    .center()
-                                    .radius(t.radii.pill)
-                                    .fill(tone_tint(t, Tone::Success))
-                                    .child(
-                                        text(delta)
-                                            .family(Family::Mono)
-                                            .font_size(t.text.xs.size)
-                                            .weight(t.text.weight.semibold)
-                                            .color(tone_ink(t, Tone::Success)),
-                                    ),
-                            ),
+                            .child(Tag::new(delta).tone(Tone::Success).build(cx)),
                     );
                 }
                 GenBlock::Callout { tone, text: msg } => {
                     rendered = rendered.child(
-                        row()
+                        card_frame(t, CardStyle::Tone(tone), row())
                             .w_full()
                             .pad_xy(10.0, 7.0)
                             .gap(8.0)
                             .align(Align::Center)
-                            .fill(tone_tint(t, tone))
-                            .border(1.0, tone_color(t, tone).with_alpha(0.4))
-                            .radius(t.radii.small)
                             .child(
                                 icon(Builtin::CircleCheck)
                                     .size(13.0)
@@ -663,55 +547,24 @@ impl<S: 'static> GenUiRenderer<S> {
                     );
                 }
                 GenBlock::Actions { primary, secondary } => {
-                    let mut p_btn = row()
-                        .key(format!("{}:act:{i}:p", self.key))
-                        .role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE)
-                        .label(primary.clone())
-                        .h(28.0)
-                        .pad_xy(12.0, 0.0)
-                        .center()
-                        .radius(t.radii.small)
-                        .fill(c.accent)
-                        .hover_fill(hover_surface(t, c.accent))
-                        .animate(quick(t))
-                        .child(
-                            text(primary.clone())
-                                .font_size(t.text.xs.size)
-                                .weight(t.text.weight.semibold)
-                                .color(c.on_accent),
-                        );
-                    let mut s_btn = row()
-                        .key(format!("{}:act:{i}:s", self.key))
-                        .role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE)
-                        .label(secondary.clone())
-                        .h(28.0)
-                        .pad_xy(10.0, 0.0)
-                        .center()
-                        .radius(t.radii.small)
-                        .fill(c.sunken)
-                        .hover_fill(hover_surface(t, c.sunken))
-                        .border(1.0, c.line)
-                        .animate(quick(t))
-                        .child(
-                            text(secondary.clone())
-                                .font_size(t.text.xs.size)
-                                .weight(t.text.weight.medium)
-                                .color(c.text_strong),
-                        );
-                    if let Some(ref cb) = self.on_action {
+                    let mut p_btn = Button::new(format!("{}:act:{i}:p", self.key), primary.clone())
+                        .size(ButtonSize::Compact);
+                    let mut s_btn =
+                        Button::new(format!("{}:act:{i}:s", self.key), secondary.clone())
+                            .variant(ButtonVariant::Secondary)
+                            .size(ButtonSize::Compact);
+                    if let Some(cb) = &self.on_action {
                         let f1 = Rc::clone(cb);
-                        p_btn = p_btn.on_press_with(move |s, a| f1(s, a, primary.clone()));
+                        p_btn = p_btn.on_press(move |s, a| f1(s, a, primary.clone()));
                         let f2 = Rc::clone(cb);
-                        s_btn = s_btn.on_press_with(move |s, a| f2(s, a, secondary.clone()));
+                        s_btn = s_btn.on_press(move |s, a| f2(s, a, secondary.clone()));
                     }
                     rendered = rendered.child(
                         row()
                             .w_full()
                             .gap(6.0)
-                            .child(pressable(t, p_btn, false).focus_ring(Color::TRANSPARENT))
-                            .child(pressable(t, s_btn, false).focus_ring(Color::TRANSPARENT)),
+                            .child(p_btn.build(cx))
+                            .child(s_btn.build(cx)),
                     );
                 }
             }
@@ -804,66 +657,30 @@ impl<S: 'static> CoworkerQueue<S> {
         let mut list = col().w_full();
         for (i, task) in self.tasks.into_iter().enumerate() {
             if i > 0 {
-                list = list.child(el().w_full().h(1.0).fill(c.line));
+                list = list.child(Divider::horizontal().build(cx));
             }
             let mut chips = wrap_row().gap(4.0);
             for sc in task.scopes {
-                chips = chips.child(
-                    row()
-                        .h(16.0)
-                        .pad_xy(6.0, 0.0)
-                        .center()
-                        .radius(t.radii.pill)
-                        .fill(c.sunken)
-                        .border(1.0, c.line)
-                        .child(
-                            text(sc)
-                                .family(Family::Mono)
-                                .font_size(t.text.xs.size)
-                                .color(c.text_muted),
-                        ),
-                );
+                chips = chips.child(Tag::new(sc).build(cx));
             }
-            let mut btn = row()
-                .key(format!("{}:t:{}", self.key, task.id))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(if task.approved {
-                    "Pause task"
-                } else {
-                    "Approve scope"
-                })
-                .w(84.0)
-                .shrink(0.0)
-                .h(24.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(if task.approved {
-                    tone_tint(t, Tone::Success)
-                } else {
-                    c.accent
-                })
-                .hover_fill(if task.approved {
-                    tone_tint(t, Tone::Success)
-                } else {
-                    hover_surface(t, c.accent)
-                })
-                .animate(quick(t))
-                .child(
-                    text(if task.approved { "Running" } else { "Allow" })
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.semibold)
-                        .color(if task.approved {
-                            tone_ink(t, Tone::Success)
-                        } else {
-                            c.on_accent
-                        }),
-                );
-            if let Some(ref cb) = self.on_toggle {
+            let mut btn = Button::new(
+                format!("{}:t:{}", self.key, task.id),
+                if task.approved { "Running" } else { "Allow" },
+            )
+            .size(ButtonSize::XSmall);
+            if task.approved {
+                btn = btn.variant(ButtonVariant::Secondary).tone(Tone::Success);
+            }
+            if let Some(cb) = &self.on_toggle {
                 let f = Rc::clone(cb);
                 let id = task.id;
-                btn = btn.on_press_with(move |s, a| f(s, a, id.clone()));
+                btn = btn.on_press(move |s, a| f(s, a, id.clone()));
             }
+            let btn = btn.build(cx).label(if task.approved {
+                "Pause task"
+            } else {
+                "Approve scope"
+            });
 
             list = list.child(
                 row()
@@ -883,18 +700,15 @@ impl<S: 'static> CoworkerQueue<S> {
                             )
                             .child(chips),
                     )
-                    .child(pressable(t, btn, false).focus_ring(Color::TRANSPARENT)),
+                    .child(btn),
             );
         }
 
-        col()
+        card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Region)
             .label("Local coworker queue")
             .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .clip()
             .child(list)
     }
@@ -986,39 +800,23 @@ impl<S: 'static> PrototypePinStage<S> {
         let stage_w = if self.mobile { 220.0 } else { 380.0 };
         let stage_h = 148.0;
 
-        let mut vp_btn = row()
-            .key(format!("{}:vp", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label("Toggle viewport")
-            .h(24.0)
-            .pad_xy(9.0, 0.0)
-            .center()
-            .radius(t.radii.small)
-            .fill(c.sunken)
-            .hover_fill(hover_surface(t, c.sunken))
-            .pressed_fill(held(t))
-            .border(1.0, c.line)
-            .animate(quick(t))
-            .child(
-                text(if self.mobile {
-                    "Mobile 390px"
-                } else {
-                    "Desktop 1280px"
-                })
-                .family(Family::Mono)
-                .font_size(t.text.xs.size)
-                .color(c.text_strong),
-            );
+        let mut vp_btn = Button::new(
+            format!("{}:vp", self.key),
+            if self.mobile {
+                "Mobile 390px"
+            } else {
+                "Desktop 1280px"
+            },
+        )
+        .variant(ButtonVariant::Secondary)
+        .size(ButtonSize::XSmall);
         if let Some(cb) = self.on_toggle_viewport {
-            vp_btn = vp_btn.on_press_with(move |s, a| cb(s, a));
+            vp_btn = vp_btn.on_press(move |s, a| cb(s, a));
         }
+        let vp_btn = vp_btn.build(cx).label("Toggle viewport");
 
-        let mut frame = el()
+        let mut frame = card_frame(t, CardStyle::Sunken, el())
             .size(stage_w, stage_h)
-            .fill(c.sunken)
-            .border(1.0, c.line_strong)
-            .radius(t.radii.medium)
             .clip()
             .animate(quick(t))
             .child(
@@ -1095,7 +893,7 @@ impl<S: 'static> PrototypePinStage<S> {
                         .weight(t.text.weight.bold)
                         .color(if active { c.on_accent } else { c.accent }),
                 );
-            if let Some(ref cb) = self.on_select_pin {
+            if let Some(cb) = &self.on_select_pin {
                 let f = Rc::clone(cb);
                 let num = pin.number;
                 dot = dot.on_press_with(move |s, a| f(s, a, num));
@@ -1110,14 +908,11 @@ impl<S: 'static> PrototypePinStage<S> {
             .or_else(|| self.pins.first());
 
         let note_bar = if let Some(p) = active_pin {
-            row()
+            card_frame(t, CardStyle::Sunken, row())
                 .w_full()
                 .pad_xy(10.0, 7.0)
                 .gap(8.0)
                 .align(Align::Center)
-                .fill(c.sunken)
-                .border(1.0, c.line)
-                .radius(t.radii.small)
                 .child(
                     text(format!("#{} {}", p.number, p.author))
                         .font_size(t.text.xs.size)
@@ -1151,7 +946,7 @@ impl<S: 'static> PrototypePinStage<S> {
                             .color(c.text_strong)
                             .grow(1.0),
                     )
-                    .child(pressable(t, vp_btn, false).focus_ring(Color::TRANSPARENT)),
+                    .child(vp_btn),
             )
             .child(row().w_full().center().child(frame))
             .child(note_bar)

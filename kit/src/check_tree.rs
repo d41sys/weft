@@ -4,12 +4,11 @@
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, Transition, col, el, icon, row, text};
+use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text};
 
-use crate::check::Check;
-use crate::look::{
-    Handler, disclosure_body, disclosure_chevron, held, hover, pop_spring, pressable, quick, snappy,
-};
+use crate::card::{CardStyle, card_frame};
+use crate::check::{Check, Checkbox};
+use crate::look::{Handler, disclosure_body, disclosure_chevron, held, hover, pressable, quick};
 
 /// One node inside a [`CheckTree`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -160,17 +159,13 @@ impl<S: 'static> CheckTree<S> {
     /// Builds the checkable tree element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
 
-        let mut list = col()
+        let mut list = card_frame(t, CardStyle::Panel, col())
             .key(self.key.clone())
             .role(Role::List)
             .w_full()
             .gap(2.0)
-            .pad(6.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium);
+            .pad(6.0);
 
         for node in &self.roots {
             list = list.child(self.build_node(cx, node, 0));
@@ -185,51 +180,17 @@ impl<S: 'static> CheckTree<S> {
         let is_branch = !node.children.is_empty();
         let is_open = is_branch && self.expanded.iter().any(|id| id == &node.id);
         let state = node.check_state(&self.checked);
-        let filled = state != Check::Off;
 
-        let mut box_el = el()
-            .key(format!("{}:cb:{}", self.key, node.id))
-            .role(Role::Checkbox)
-            .label(node.label.clone())
-            .checked(state == Check::On)
-            .size(16.0, 16.0)
-            .shrink(0.0)
-            .radius(4.0)
-            .center()
-            .fill(if filled { c.accent } else { Color::TRANSPARENT })
-            .border(1.0, if filled { c.accent } else { c.line_strong })
-            .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
-            .animate(snappy(t));
-        match state {
-            Check::On => {
-                box_el = box_el.child(
-                    icon(Builtin::Check)
-                        .size(11.0)
-                        .color(c.on_accent)
-                        .el()
-                        .enter(Transition::fade(pop_spring()).scale(0.45)),
-                );
-            }
-            Check::Mixed => {
-                box_el = box_el.child(
-                    el().w(8.0)
-                        .h(1.75)
-                        .radius(1.0)
-                        .fill(c.on_accent)
-                        .enter(Transition::fade(pop_spring()).scale(0.45)),
-                );
-            }
-            Check::Off => {}
-        }
-        if let Some(ref on_change) = self.on_change {
+        let mut checkbox =
+            Checkbox::new(format!("{}:cb:{}", self.key, node.id), node.label.clone())
+                .state(state)
+                .hide_label();
+        if let Some(on_change) = &self.on_change {
             let f = Rc::clone(on_change);
             let next_set = toggle_check_node(&self.roots, &self.checked, &node.id);
-            box_el = pressable(
-                t,
-                box_el.on_press_with(move |s, a| f(s, a, next_set.clone())),
-                false,
-            );
+            checkbox = checkbox.on_change(move |s, a, _| f(s, a, next_set.clone()));
         }
+        let box_el = checkbox.build(cx);
 
         let mut row_el = row()
             .key(format!("{}:row:{}", self.key, node.id))

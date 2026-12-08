@@ -9,13 +9,19 @@ use weft::{
     text, text_field, wrap_row,
 };
 
+use crate::avatar::Avatar;
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::divider::Divider;
+use crate::input_shell::InputShell;
 use crate::look::{
-    Action, Handler, collapse_exit, held, held_surface, hover, hover_selected, hover_surface,
-    input_font_size, pressable, quick, reveal_slip, selected_fill, slip_spring, solid_danger_fill,
-    tone_color, tone_ink, tone_tint,
+    Action, Handler, collapse_exit, held, held_surface, hover, hover_selected, input_font_size,
+    pressable, quick, reveal_slip, selected_fill, slip_spring, solid_danger_fill, tone_color,
 };
 use crate::persona::derive_initials;
+use crate::segment_track::{Segment, SegmentTrack};
+use crate::tag::{Tag, TagSize};
 
 // ---------------------------------------------------------------------------
 // 1. NotificationCenter (Filterable All/Unread inbox + Mark all read)
@@ -126,64 +132,43 @@ impl<S: 'static> NotificationCenter<S> {
         let c = &t.colors;
         let unread_count = self.items.iter().filter(|i| i.unread).count();
 
-        let tab_btn = |lbl: String, target: NotifFilter| {
-            let active = self.filter == target;
-            let mut b = row()
+        let filters = [
+            ("All".to_string(), NotifFilter::All),
+            (format!("Unread ({unread_count})"), NotifFilter::Unread),
+        ];
+        let mut tabs = SegmentTrack::new(format!("{}:tabs", self.key), "Filter notifications")
+            .role(Role::TabList)
+            .size(ButtonSize::Compact)
+            .equal(false)
+            .selected(filters.iter().position(|(_, f)| *f == self.filter));
+        for (lbl, _) in &filters {
+            tabs = tabs.segment(Segment::new(lbl.clone()));
+        }
+        let tabs = tabs.build_with(cx, |i, cell| {
+            let (lbl, target) = &filters[i];
+            let target = *target;
+            let mut cell = cell
                 .key(format!("{}:tab:{target:?}", self.key))
                 .role(Role::Tab)
                 .label(lbl.clone())
-                .selected(active)
-                .h(24.0)
-                .pad_xy(8.0, 0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(if active {
-                    selected_fill(t)
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if active { hover_selected(t) } else { hover(t) })
-                .animate(quick(t))
-                .child(
-                    text(lbl)
-                        .font_size(t.text.xs.size)
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if active { c.text_strong } else { c.text_muted }),
-                );
-            if let Some(ref cb) = self.on_filter {
+                .selected(self.filter == target)
+                .focusable();
+            if let Some(cb) = &self.on_filter {
                 let f = Rc::clone(cb);
-                b = b.on_press_with(move |s, a| f(s, a, target));
+                cell = cell.on_press_with(move |s, a| f(s, a, target));
             }
-            pressable(t, b, false)
-        };
+            cell
+        });
 
-        let mut mark_all =
-            row()
-                .key(format!("{}:mark-all", self.key))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label("Mark all read")
-                .h(24.0)
-                .pad_xy(8.0, 0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(Color::TRANSPARENT)
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .child(text("Mark all read").font_size(t.text.xs.size).color(
-                    if unread_count > 0 {
-                        c.accent
-                    } else {
-                        c.text_muted
-                    },
-                ));
+        let mut mark_all = Button::new(format!("{}:mark-all", self.key), "Mark all read")
+            .variant(ButtonVariant::Ghost)
+            .size(ButtonSize::XSmall)
+            .disabled(unread_count == 0);
+        if unread_count > 0 {
+            mark_all = mark_all.tone(Tone::Accent);
+        }
         if let Some(cb) = self.on_mark_all {
-            mark_all = mark_all.on_press_with(move |s, a| cb(s, a));
+            mark_all = mark_all.on_press(move |s, a| cb(s, a));
         }
 
         let header = row()
@@ -193,13 +178,9 @@ impl<S: 'static> NotificationCenter<S> {
             .gap(4.0)
             .align(Align::Center)
             .fill(c.sunken)
-            .child(tab_btn("All".into(), NotifFilter::All))
-            .child(tab_btn(
-                format!("Unread ({unread_count})"),
-                NotifFilter::Unread,
-            ))
+            .child(tabs)
             .child(el().grow(1.0))
-            .child(pressable(t, mark_all, unread_count == 0));
+            .child(mark_all.build(cx));
 
         let shown: Vec<NotificationItem> = self
             .items
@@ -219,7 +200,7 @@ impl<S: 'static> NotificationCenter<S> {
         } else {
             for (idx, it) in shown.into_iter().enumerate() {
                 if idx > 0 {
-                    list = list.child(el().w_full().h(1.0).fill(c.line));
+                    list = list.child(Divider::horizontal().build(cx));
                 }
                 let tone_col = tone_color(t, it.tone);
                 let mut item_row = row()
@@ -269,7 +250,7 @@ impl<S: 'static> NotificationCenter<S> {
                             .font_size(t.text.xs.size)
                             .color(c.text_muted),
                     );
-                if let Some(ref cb) = self.on_mark_read {
+                if let Some(cb) = &self.on_mark_read {
                     let f = Rc::clone(cb);
                     let id = it.id;
                     item_row = item_row.on_press_with(move |s, a| f(s, a, id.clone()));
@@ -278,17 +259,14 @@ impl<S: 'static> NotificationCenter<S> {
             }
         }
 
-        col()
+        card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Region)
             .label("Notifications")
             .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .clip()
             .child(header)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(list)
     }
 }
@@ -359,58 +337,22 @@ impl<S: 'static> ReactionBar<S> {
 
     /// Builds the reaction bar element.
     pub fn build(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let c = &t.colors;
         let mut bar = wrap_row().key(self.key).gap(6.0).align(Align::Center);
         for item in self.items {
-            let on = item.reacted;
-            let base = if on {
-                tone_tint(t, Tone::Accent)
-            } else {
-                c.sunken
-            };
-            let mut chip = row()
+            let mut chip = Tag::new(item.count.to_string())
                 .key(format!("rx:{}", item.id))
-                .role(Role::Button)
-                .label(format!("{} ({})", item.label, item.count))
-                .checked(on)
-                .h(24.0)
-                .pad_xy(8.0, 0.0)
-                .gap(5.0)
-                .align(Align::Center)
-                .radius(t.radii.pill)
-                .fill(base)
-                .hover_fill(hover_surface(t, base))
-                .pressed_fill(held_surface(t, base))
-                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
-                .border(
-                    1.0,
-                    if on {
-                        c.accent.with_alpha(0.55)
-                    } else {
-                        c.line
-                    },
-                )
-                .animate(quick(t))
-                .child(
-                    icon(item.icon)
-                        .size(12.0)
-                        .color(if on { c.accent } else { c.text_muted })
-                        .el(),
-                )
-                .child(
-                    text(item.count.to_string())
-                        .family(Family::Mono)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(if on { c.accent } else { c.text_body }),
-                );
-            if let Some(ref cb) = self.on_toggle {
+                .size(TagSize::Medium)
+                .icon(item.icon)
+                .selected(item.reacted);
+            if let Some(cb) = &self.on_toggle {
                 let f = Rc::clone(cb);
                 let id = item.id;
-                chip = chip.on_press_with(move |s, a| f(s, a, id.clone()));
+                chip = chip.on_press(move |s, a| f(s, a, id.clone()));
             }
-            bar = bar.child(pressable(t, chip, false));
+            bar = bar.child(
+                chip.build(cx)
+                    .label(format!("{} ({})", item.label, item.count)),
+            );
         }
         bar
     }
@@ -530,61 +472,23 @@ impl<S: 'static> CommentThread<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        let mut resolve_btn = row()
-            .key(format!("{}:resolve", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label(if self.resolved { "Reopen" } else { "Resolve" })
-            .h(24.0)
-            .pad_xy(8.0, 0.0)
-            .gap(4.0)
-            .align(Align::Center)
-            .radius(t.radii.small)
-            .fill(if self.resolved {
-                tone_tint(t, Tone::Success)
-            } else {
-                c.sunken
-            })
-            .hover_fill(hover_surface(
-                t,
-                if self.resolved {
-                    tone_tint(t, Tone::Success)
-                } else {
-                    c.sunken
-                },
-            ))
-            .border(
-                1.0,
-                if self.resolved {
-                    c.success.with_alpha(0.5)
-                } else {
-                    c.line
-                },
-            )
-            .animate(quick(t))
-            .child(
-                icon(Builtin::CircleCheck)
-                    .size(12.0)
-                    .color(if self.resolved {
-                        c.success
-                    } else {
-                        c.text_muted
-                    })
-                    .el(),
-            )
-            .child(
-                text(if self.resolved { "Resolved" } else { "Resolve" })
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.medium)
-                    .color(if self.resolved {
-                        tone_ink(t, Tone::Success)
-                    } else {
-                        c.text_body
-                    }),
-            );
-        if let Some(cb) = self.on_toggle_resolved {
-            resolve_btn = resolve_btn.on_press_with(move |s, a| cb(s, a));
+        let mut resolve_btn = Button::new(
+            format!("{}:resolve", self.key),
+            if self.resolved { "Resolved" } else { "Resolve" },
+        )
+        .variant(ButtonVariant::Secondary)
+        .size(ButtonSize::XSmall)
+        .icon(Builtin::CircleCheck);
+        if self.resolved {
+            resolve_btn = resolve_btn.tone(Tone::Success);
         }
+        if let Some(cb) = self.on_toggle_resolved {
+            resolve_btn = resolve_btn.on_press(move |s, a| cb(s, a));
+        }
+        let resolve_btn =
+            resolve_btn
+                .build(cx)
+                .label(if self.resolved { "Reopen" } else { "Resolve" });
 
         let header = row()
             .w_full()
@@ -604,24 +508,14 @@ impl<S: 'static> CommentThread<S> {
                     .color(c.text_strong)
                     .grow(1.0),
             )
-            .child(pressable(t, resolve_btn, false));
+            .child(resolve_btn);
 
         let mut thread = col().w_full().pad(12.0).gap(10.0);
         for e in self.entries {
-            let initials = derive_initials(&e.author);
-            let avatar = el()
-                .size(26.0, 26.0)
-                .shrink(0.0)
-                .radius(13.0)
-                .fill(tone_tint(t, e.tone))
-                .border(1.0, tone_color(t, e.tone).with_alpha(0.35))
-                .center()
-                .child(
-                    text(initials)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.semibold)
-                        .color(tone_ink(t, e.tone)),
-                );
+            let avatar = Avatar::new(e.author.clone(), derive_initials(&e.author))
+                .size(26.0)
+                .tone(e.tone)
+                .build(cx);
             thread = thread.child(
                 row()
                     .w_full()
@@ -675,67 +569,41 @@ impl<S: 'static> CommentThread<S> {
         if let Some(cb) = self.on_draft {
             reply_field = reply_field.on_change(move |s, a, v: &str| cb(s, a, v.to_string()));
         }
-        if let Some(ref cb) = self.on_submit {
+        if let Some(cb) = &self.on_submit {
             let f = Rc::clone(cb);
             reply_field = reply_field.on_submit(move |s, a| f(s, a));
         }
 
-        let mut send_btn = row()
-            .key(format!("{}:send", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label("Send reply")
-            .size(24.0, 24.0)
-            .shrink(0.0)
-            .center()
-            .radius(t.radii.small)
-            .fill(if can_send { c.accent } else { c.raised })
-            .border(1.0, if can_send { c.accent } else { c.line })
-            .hover_fill(if can_send {
-                c.accent_hover
-            } else {
-                hover_surface(t, c.raised)
-            })
-            .animate(quick(t))
-            .child(
-                icon(Builtin::Send)
-                    .size(12.0)
-                    .color(if can_send { c.on_accent } else { c.text_body })
-                    .el(),
-            );
+        let mut send_btn =
+            IconButton::new(format!("{}:send", self.key), "Send reply", Builtin::Send)
+                .variant(if can_send {
+                    ButtonVariant::Primary
+                } else {
+                    ButtonVariant::Outline
+                })
+                .size(ButtonSize::XSmall)
+                .disabled(!can_send);
         if can_send && let Some(cb) = self.on_submit {
-            send_btn = send_btn.on_press_with(move |s, a| cb(s, a));
+            send_btn = send_btn.on_press(move |s, a| cb(s, a));
         }
 
-        // 24px send button inside 36px bordered box (inner 34px) -> 5px symmetric inset
-        let composer = row()
-            .w_full()
-            .h(36.0)
-            .pad_edges(weft::Edges {
-                top: 0.0,
-                right: 5.0,
-                bottom: 0.0,
-                left: 10.0,
-            })
+        let composer = InputShell::new()
+            .focused(reply_focused)
+            .pad_x(10.0, 5.0)
             .gap(6.0)
-            .align(Align::Center)
-            .fill(c.sunken)
-            .border(1.0, if reply_focused { c.accent } else { c.line })
-            .radius(t.radii.small)
             .child(reply_field)
-            .child(pressable(t, send_btn, !can_send));
+            .trailing(send_btn.build(cx))
+            .build(cx)
+            .w_full();
 
-        col()
+        card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Group)
             .label("Comment thread")
             .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .clip()
             .child(header)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(thread.child(composer))
     }
 }
@@ -843,68 +711,38 @@ impl<S: 'static> PricingTable<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        let cycle_btn = |lbl: &str, cyc: BillingCycle| {
-            let active = self.cycle == cyc;
-            let mut b = row()
+        let cycles = [
+            ("Monthly", BillingCycle::Monthly),
+            ("Annual", BillingCycle::Annual),
+        ];
+        let mut track = SegmentTrack::new(format!("{}:cycle", self.key), "Billing cycle")
+            .role(Role::TabList)
+            .size(ButtonSize::Small)
+            .equal(false)
+            .selected(cycles.iter().position(|(_, cyc)| *cyc == self.cycle));
+        for (lbl, _) in cycles {
+            track = track.segment(Segment::new(lbl));
+        }
+        let track = track.build_with(cx, |i, cell| {
+            let (lbl, cyc) = cycles[i];
+            let mut cell = cell
                 .key(format!("{}:cyc:{cyc:?}", self.key))
                 .role(Role::Tab)
                 .label(lbl)
-                .selected(active)
-                .h(26.0)
-                .pad_xy(10.0, 0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(if active { c.raised } else { Color::TRANSPARENT })
-                .hover_fill(if active {
-                    hover_surface(t, c.raised)
-                } else {
-                    hover(t)
-                })
-                .animate(quick(t))
-                .child(
-                    text(lbl)
-                        .font_size(t.text.xs.size)
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if active { c.text_strong } else { c.text_muted }),
-                );
-            if let Some(ref cb) = self.on_cycle {
+                .selected(self.cycle == cyc)
+                .focusable();
+            if let Some(cb) = &self.on_cycle {
                 let f = Rc::clone(cb);
-                b = b.on_press_with(move |s, a| f(s, a, cyc));
+                cell = cell.on_press_with(move |s, a| f(s, a, cyc));
             }
-            pressable(t, b, false)
-        };
+            cell
+        });
 
         let toggle = row()
             .align(Align::Center)
             .gap(8.0)
-            .child(
-                row()
-                    .pad(3.0)
-                    .gap(2.0)
-                    .fill(c.sunken)
-                    .border(1.0, c.line)
-                    .radius(t.radii.medium)
-                    .child(cycle_btn("Monthly", BillingCycle::Monthly))
-                    .child(cycle_btn("Annual", BillingCycle::Annual)),
-            )
-            .child(
-                row()
-                    .h(20.0)
-                    .pad_xy(7.0, 0.0)
-                    .center()
-                    .radius(t.radii.pill)
-                    .fill(tone_tint(t, Tone::Success))
-                    .child(
-                        text("Save 20%")
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.semibold)
-                            .color(tone_ink(t, Tone::Success)),
-                    ),
-            );
+            .child(track)
+            .child(Tag::new("Save 20%").tone(Tone::Success).build(cx));
 
         let mut cards = row().w_full().gap(10.0).align(Align::Stretch);
         for tier in self.tiers {
@@ -921,20 +759,7 @@ impl<S: 'static> PricingTable<S> {
                     .grow(1.0),
             );
             if let Some(badge) = tier.badge {
-                head = head.child(
-                    row()
-                        .h(18.0)
-                        .pad_xy(6.0, 0.0)
-                        .center()
-                        .radius(t.radii.pill)
-                        .fill(tone_tint(t, Tone::Accent))
-                        .child(
-                            text(badge)
-                                .font_size(t.text.xs.size)
-                                .weight(t.text.weight.semibold)
-                                .color(c.accent),
-                        ),
-                );
+                head = head.child(Tag::new(badge).tone(Tone::Accent).build(cx));
             }
 
             let mut feats = col().w_full().gap(5.0).grow(1.0);
@@ -948,53 +773,36 @@ impl<S: 'static> PricingTable<S> {
                 );
             }
 
-            let mut cta = row()
-                .key(format!("{}:pick:{}", self.key, tier.id))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(format!("Choose {}", tier.name))
-                .w_full()
-                .h(30.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(if is_sel { c.accent } else { c.sunken })
-                .hover_fill(if is_sel {
-                    c.accent_hover
-                } else {
-                    hover_surface(t, c.sunken)
-                })
-                .pressed_fill(if is_sel {
-                    held_surface(t, c.accent)
-                } else {
-                    held_surface(t, c.sunken)
-                })
-                .border(1.0, if is_sel { c.accent } else { c.line })
-                .animate(quick(t))
-                .child(
-                    text(if is_sel { "Current plan" } else { "Select" })
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.semibold)
-                        .color(if is_sel { c.on_accent } else { c.text_strong }),
-                );
-            if let Some(ref cb) = self.on_select {
+            let mut cta = Button::new(
+                format!("{}:pick:{}", self.key, tier.id),
+                if is_sel { "Current plan" } else { "Select" },
+            )
+            .size(ButtonSize::Compact)
+            .variant(if is_sel {
+                ButtonVariant::Primary
+            } else {
+                ButtonVariant::Secondary
+            });
+            if let Some(cb) = &self.on_select {
                 let f = Rc::clone(cb);
                 let id = tier.id;
-                cta = cta.on_press_with(move |s, a| f(s, a, id.clone()));
+                cta = cta.on_press(move |s, a| f(s, a, id.clone()));
             }
+            let cta = cta
+                .build(cx)
+                .w_full()
+                .label(format!("Choose {}", tier.name));
 
+            let mut card = card_frame(t, CardStyle::Panel, col())
+                .w(0.0)
+                .grow(1.0)
+                .pad(12.0)
+                .gap(10.0);
+            if is_sel {
+                card = card.border(1.5, c.accent);
+            }
             cards = cards.child(
-                col()
-                    .w(0.0)
-                    .grow(1.0)
-                    .pad(12.0)
-                    .gap(10.0)
-                    .fill(c.raised)
-                    .border(
-                        if is_sel { 1.5 } else { 1.0 },
-                        if is_sel { c.accent } else { c.line },
-                    )
-                    .radius(t.radii.medium)
-                    .child(head)
+                card.child(head)
                     .child(
                         row()
                             .align(Align::End)
@@ -1016,7 +824,7 @@ impl<S: 'static> PricingTable<S> {
                             ),
                     )
                     .child(feats)
-                    .child(pressable(t, cta, false)),
+                    .child(cta),
             );
         }
 
@@ -1164,7 +972,7 @@ impl<S: 'static> NavigationRail<S> {
                             ),
                     );
                 }
-                if let Some(ref cb) = self.on_select {
+                if let Some(cb) = &self.on_select {
                     let f = Rc::clone(cb);
                     let id = it.id;
                     btn = btn.on_press_with(move |s, a| f(s, a, id.clone()));
@@ -1197,7 +1005,7 @@ impl<S: 'static> NavigationRail<S> {
                 bot_col = bot_col.child(build_compact_item(it));
             }
 
-            return col()
+            return card_frame(t, CardStyle::Panel, col())
                 .key(self.key)
                 .role(Role::Navigation)
                 .label("Navigation rail")
@@ -1205,9 +1013,6 @@ impl<S: 'static> NavigationRail<S> {
                 .shrink(0.0)
                 .pad_xy(0.0, 6.0)
                 .gap(6.0)
-                .fill(c.raised)
-                .border(1.0, c.line)
-                .radius(t.radii.medium)
                 .child(top_col)
                 .child(el().grow(1.0).min_h(16.0))
                 .child(bot_col);
@@ -1275,7 +1080,7 @@ impl<S: 'static> NavigationRail<S> {
                         })
                         .color(if on { c.text_strong } else { c.text_muted }),
                 );
-            if let Some(ref cb) = self.on_select {
+            if let Some(cb) = &self.on_select {
                 let f = Rc::clone(cb);
                 let id = it.id;
                 btn = btn.on_press_with(move |s, a| f(s, a, id.clone()));
@@ -1283,7 +1088,7 @@ impl<S: 'static> NavigationRail<S> {
             pressable(t, btn, false)
         };
 
-        let mut rail = col()
+        let mut rail = card_frame(t, CardStyle::Sunken, col())
             .key(self.key.clone())
             .role(Role::Navigation)
             .label("Navigation rail")
@@ -1291,10 +1096,7 @@ impl<S: 'static> NavigationRail<S> {
             .shrink(0.0)
             .pad(6.0)
             .gap(4.0)
-            .align(Align::Center)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium);
+            .align(Align::Center);
 
         for it in self.items {
             rail = rail.child(build_item(it));
@@ -1383,39 +1185,16 @@ impl<S: 'static> SpeedDial<S> {
                 .enter(reveal_slip(8.0))
                 .exit(collapse_exit(t));
             for act in self.actions {
-                let mut item_btn = row()
-                    .key(format!("{}:a:{}", self.key, act.id))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(act.label.clone())
-                    .h(32.0)
-                    .pad_edges(weft::Edges {
-                        top: 0.0,
-                        right: 10.0,
-                        bottom: 0.0,
-                        left: 10.0,
-                    })
-                    .gap(8.0)
-                    .align(Align::Center)
-                    .radius(16.0)
-                    .fill(c.raised)
-                    .hover_fill(hover_surface(t, c.raised))
-                    .pressed_fill(held_surface(t, c.raised))
-                    .border(1.0, c.line)
-                    .animate(quick(t))
-                    .child(
-                        text(act.label)
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_strong),
-                    )
-                    .child(icon(act.icon).size(14.0).color(c.accent).el());
-                if let Some(ref cb) = self.on_action {
+                let mut item_btn = Button::new(format!("{}:a:{}", self.key, act.id), act.label)
+                    .variant(ButtonVariant::Outline)
+                    .size(ButtonSize::Small)
+                    .icon(act.icon);
+                if let Some(cb) = &self.on_action {
                     let f = Rc::clone(cb);
                     let id = act.id;
-                    item_btn = item_btn.on_press_with(move |s, a| f(s, a, id.clone()));
+                    item_btn = item_btn.on_press(move |s, a| f(s, a, id.clone()));
                 }
-                items = items.child(pressable(t, item_btn, false));
+                items = items.child(item_btn.build(cx));
             }
             stack = stack.child(items);
         }
@@ -1534,7 +1313,7 @@ impl<S: 'static> AnchorToc<S> {
                     bottom: 0.0,
                     left: 0.0,
                 })
-                .radius(4.0)
+                .radius(t.radii.small)
                 .fill(Color::TRANSPARENT)
                 .hover_fill(hover(t))
                 .animate(quick(t))
@@ -1556,7 +1335,7 @@ impl<S: 'static> AnchorToc<S> {
                         })
                         .color(if on { c.text_strong } else { c.text_muted }),
                 );
-            if let Some(ref cb) = self.on_select {
+            if let Some(cb) = &self.on_select {
                 let f = Rc::clone(cb);
                 let id = h.id;
                 item = item.on_press_with(move |s, a| f(s, a, id.clone()));
@@ -1620,14 +1399,11 @@ impl Countdown {
                 );
             }
             strip = strip.child(
-                col()
+                card_frame(t, CardStyle::Sunken, col())
                     .w(48.0)
                     .pad_xy(0.0, 8.0)
                     .gap(2.0)
                     .align(Align::Center)
-                    .fill(c.sunken)
-                    .border(1.0, c.line)
-                    .radius(t.radii.small)
                     .child(
                         text(format!("{val:02}"))
                             .family(Family::Mono)

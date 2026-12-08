@@ -9,7 +9,9 @@ use weft::{
     col, el, icon, path, row, text,
 };
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::look::{
     Action, Handler, expand_spring, gentle, held, hover, hover_selected, hover_surface, pressable,
     quick, selected_fill, tone_color, tone_ink, tone_tint,
@@ -456,15 +458,12 @@ impl AnimatedBeam {
         }
 
         let node_tile = |x: f32, y: f32, glyph: Builtin, lbl: String| {
-            row()
+            card_frame(t, CardStyle::Panel, row())
                 .absolute()
                 .left(x - 18.0)
                 .top(y - 18.0)
                 .size(36.0, 36.0)
                 .center()
-                .radius(t.radii.medium)
-                .fill(c.raised)
-                .border(1.0, c.line_strong)
                 .label(lbl)
                 .child(icon(glyph).size(15.0).color(c.text_strong).into())
         };
@@ -502,16 +501,13 @@ impl AnimatedBeam {
                 ),
         );
 
-        row()
+        card_frame(t, CardStyle::Sunken, row())
             .key(self.key)
             .role(Role::Image)
             .label("Animated integration beam diagram")
             .w_full()
             .center()
             .pad_xy(8.0, 4.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .child(stage)
     }
 }
@@ -722,14 +718,11 @@ impl<S: 'static> AgentFleet<S> {
             list = list.child(pressable(t, item, false).focus_ring(Color::TRANSPARENT));
         }
 
-        col()
+        card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Region)
             .label("Agent fleet")
             .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .clip()
             .child(
                 row()
@@ -752,7 +745,7 @@ impl<S: 'static> AgentFleet<S> {
                             .color(c.text_muted),
                     ),
             )
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(list)
     }
 }
@@ -865,16 +858,13 @@ impl CostWaterfall {
             );
         }
 
-        col()
+        card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Image)
             .label("Cost waterfall")
             .w_full()
             .pad(12.0)
             .gap(10.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .child(
                 row()
                     .w_full()
@@ -956,14 +946,11 @@ impl GuardrailFunnel {
                 Tone::Warning
             };
             list = list.child(
-                row()
+                card_frame(t, CardStyle::Sunken, row())
                     .w_full()
                     .pad_xy(10.0, 7.0)
                     .gap(8.0)
                     .align(Align::Center)
-                    .fill(c.sunken)
-                    .border(1.0, c.line)
-                    .radius(t.radii.small)
                     .child(
                         text(format!("0{}", i + 1))
                             .family(Family::Mono)
@@ -1023,16 +1010,13 @@ impl GuardrailFunnel {
             );
         }
 
-        col()
+        card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Region)
             .label("Guardrail pipeline")
             .w_full()
             .pad(12.0)
             .gap(8.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .child(list)
     }
 }
@@ -1266,15 +1250,12 @@ impl<S: 'static> InteractiveGrid<S> {
             matrix = matrix.child(line);
         }
 
-        let mut wrap = col()
+        let mut wrap = card_frame(t, CardStyle::Panel, col())
             .key(self.key)
             .role(Role::Region)
             .label("Interactive grid matrix")
             .w_full()
             .pad(10.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .child(matrix);
         if let Some(cb) = self.on_hover {
             wrap = wrap.on_hover_with(move |s, a, over| {

@@ -2,8 +2,9 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, el, icon, row, text, wrap_row};
+use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, icon, row, text, wrap_row};
 
+use crate::divider::Divider;
 use crate::look::{
     Action, Handler, held, held_surface, hover, hover_surface, pressable, quick, selected_fill,
     snappy,
@@ -136,7 +137,7 @@ impl<S: 'static> FilterBar<S> {
             );
 
             if active {
-                pill = pill.child(el().w(1.0).h(14.0).fill(c.text_muted.with_alpha(0.32)));
+                pill = pill.child(Divider::vertical().inset(8.0).build(cx));
                 let summary = if facet.selected.len() <= 2 {
                     facet.selected.join(", ")
                 } else {

@@ -2,8 +2,9 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text, text_field};
+use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, icon, row, text, text_field};
 
+use crate::divider::Divider;
 use crate::kbd::{Kbd, KbdVariant};
 use crate::look::Handler;
 
@@ -179,7 +180,7 @@ impl<S: 'static> HotkeySheet<S> {
                 );
                 for (i, b) in grp.bindings.into_iter().enumerate() {
                     if i > 0 {
-                        g_col = g_col.child(el().w_full().h(1.0).fill(c.line.with_alpha(0.55)));
+                        g_col = g_col.child(Divider::horizontal().build(cx));
                     }
                     g_col = g_col.child(
                         row()

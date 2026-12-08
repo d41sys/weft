@@ -4,6 +4,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon, row, text};
 
+use crate::card::{CardStyle, card_frame};
 use crate::file_kind::FileKind;
 use crate::look::{Action, Handler, gentle, held, hover, hover_surface, pressable, quick, snappy};
 
@@ -169,11 +170,8 @@ impl<S: 'static> FileDropzone<S> {
                     ),
             )
             .child(
-                row()
+                card_frame(t, CardStyle::Panel, row())
                     .pad_xy(10.0, 5.0)
-                    .radius(t.radii.small)
-                    .fill(c.raised)
-                    .border(1.0, c.line)
                     .child(
                         text(self.browse_label)
                             .font_size(t.text.xs.size)
@@ -249,13 +247,10 @@ impl<S: 'static> FileDropzone<S> {
                     ));
                 }
 
-                let mut card = col()
+                let mut card = card_frame(t, CardStyle::Panel, col())
                     .w_full()
                     .gap(6.0)
                     .pad_xy(10.0, 8.0)
-                    .radius(t.radii.small)
-                    .fill(c.raised)
-                    .border(1.0, c.line)
                     .child(header);
 
                 if let Some(p) = file.progress

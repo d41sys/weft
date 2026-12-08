@@ -11,6 +11,7 @@ use weft::{
     el, path, row, text, wrap_row,
 };
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{
     Handler, PRESS_SCALE, PRESS_SCALE_COMPACT, held, hover, hover_selected, pressable, quick,
@@ -326,13 +327,10 @@ impl<S: 'static> GeoMap<S> {
             c.text_muted.with_alpha(0.36)
         };
 
-        let mut canvas = el()
+        let mut canvas = card_frame(t, CardStyle::Sunken, el())
             .w(w)
             .h(h)
             .shrink(0.0)
-            .radius(t.radii.medium)
-            .fill(c.sunken)
-            .border(1.0, c.line)
             .clip();
 
         // 2. Subtle graticule hairlines (equator, tropics, prime meridian).

@@ -8,6 +8,7 @@ use weft::{
     text_field,
 };
 
+use crate::card::{CardStyle, card_frame};
 use crate::look::{
     Action, disclosure_body, held, held_surface, hover, hover_selected, hover_surface, pressable,
     quick, selected_fill, slip_spring,
@@ -460,7 +461,7 @@ impl<S: 'static> FindBar<S> {
                 rep_body,
             ));
 
-        row()
+        card_frame(t, CardStyle::Panel, row())
             .key(self.key)
             .role(Role::Search)
             .label("Find and replace")
@@ -468,9 +469,6 @@ impl<S: 'static> FindBar<S> {
             .align(Align::Start)
             .gap(6.0)
             .pad(8.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
             .child(toggle_rep)
             .child(rows)
     }

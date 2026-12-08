@@ -7,18 +7,21 @@ use std::f32::consts::{FRAC_PI_2, TAU};
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cap, Color, ColorExt, Cursor, Cx, El, Family, Justify, Key, Path, Point,
-    Rect, Role, col, el, icon, path, rich, row, span, text, text_field, wrap_row,
+    Act, Align, Builtin, Cap, Color, Cx, El, Family, Justify, Key, Path, Point, Rect, Role, col,
+    el, icon, path, rich, row, span, text, text_field, wrap_row,
 };
 
 use crate::avatar::Avatar;
+use crate::button::{ButtonSize, IconButton};
+use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::input_shell::{InputShell, InputSize};
 use crate::look::{
-    Action, Handler, PRESS_SCALE_CARD, control_border, gentle, held, held_surface, hover,
-    hover_selected, hover_surface, input_font_size, pressable, quick, selected_fill, slip_spring,
-    tone_color, tone_ink, tone_tint,
+    Action, Handler, gentle, held, hover, hover_selected, input_font_size, pressable, quick,
+    selected_fill, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::{Presence, derive_initials};
+use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::Tag;
 use crate::tag::TagSize;
 
@@ -177,20 +180,13 @@ impl<S: 'static> FormErrorSummary<S> {
             list = list.child(pressable(t, link_row, false));
         }
 
-        col()
+        card_frame(t, CardStyle::Tone(Tone::Danger), col())
             .key(self.key)
             .role(Role::Alert)
             .label(heading.clone())
             .w_full()
             .pad(t.spacing.s3)
             .gap(8.0)
-            .fill(tone_tint(t, Tone::Danger))
-            .border(
-                1.0,
-                c.danger
-                    .with_alpha(if t.scheme.is_dark() { 0.50 } else { 0.42 }),
-            )
-            .radius(t.radii.medium)
             .child(
                 row()
                     .w_full()
@@ -501,120 +497,63 @@ impl<S: 'static> EmojiPicker<S> {
             field = field.on_change(move |s, a, next| f(s, a, next.to_string()));
         }
 
-        let mut search_bar = row()
-            .w_full()
-            .h(32.0)
-            .align(Align::Center)
+        let mut search_bar = InputShell::new()
+            .size(InputSize::Small)
+            .focused(focused)
             .gap(6.0)
-            .pad_xy(9.0, 0.0)
-            .radius(t.radii.medium)
-            .fill(c.sunken)
-            .border(1.0, if focused { c.accent } else { control_border(t) })
-            .animate(quick(t))
-            .child(
-                icon(Builtin::Search)
-                    .size(13.0)
-                    .color(if focused { c.text_strong } else { c.text_muted })
-                    .el()
-                    .shrink(0.0),
-            )
+            .leading_icon(Builtin::Search)
             .child(field);
 
-        if searching && let Some(ref on_q) = self.on_query {
+        if searching && let Some(on_q) = &self.on_query {
             let f = Rc::clone(on_q);
-            search_bar = search_bar.child(pressable(
-                t,
-                el().key(format!("{k}:clear"))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label("Clear emoji search")
-                    .size(20.0, 20.0)
-                    .shrink(0.0)
-                    .center()
-                    .radius(10.0)
-                    .hover_fill(hover(t))
-                    .pressed_fill(held(t))
-                    .child(icon(Builtin::Close).size(11.0).color(c.text_muted).el())
-                    .on_press_with(move |s, a| f(s, a, String::new())),
-                false,
-            ));
+            search_bar = search_bar.trailing(
+                IconButton::new(format!("{k}:clear"), "Clear emoji search", Builtin::Close)
+                    .size(ButtonSize::XSmall)
+                    .tone(Tone::Neutral)
+                    .on_press(move |s, a| f(s, a, String::new()))
+                    .build(cx),
+            );
         }
+        let search_bar = search_bar.build(cx).w_full();
 
         // Category tabs
-        let mut tabs = row()
+        let active_cat = (!searching)
+            .then(|| {
+                EmojiCategory::ALL
+                    .iter()
+                    .position(|&cat| cat == self.category)
+            })
+            .flatten();
+        let mut tabs = SegmentTrack::new(format!("{k}:cats"), "Emoji categories")
             .role(Role::TabList)
-            .label("Emoji categories")
-            .w_full()
-            .gap(4.0)
-            .pad(2.0)
-            .radius(t.radii.medium)
-            .fill(c.sunken)
-            .border(1.0, c.line);
-
+            .size(ButtonSize::Compact)
+            .selected(active_cat);
         for cat in EmojiCategory::ALL {
-            let active = !searching && self.category == cat;
-            let on_c = self.on_category.clone();
-            let mut tab = row()
-                .key(format!("{k}:cat-{}", cat.id()))
-                .role(Role::Tab)
-                .label(cat.label())
-                .selected(active)
-                .grow(1.0)
-                .min_w(0.0)
-                .h(26.0)
-                .center()
-                .gap(3.0)
-                .pad_xy(4.0, 0.0)
-                .radius(t.radii.small)
-                .fill(if active { c.raised } else { Color::TRANSPARENT })
-                .hover_fill(if active {
-                    hover_surface(t, c.raised)
-                } else {
-                    hover(t)
-                })
-                .border(
-                    1.0,
-                    if active {
-                        control_border(t)
-                    } else {
-                        Color::TRANSPARENT
-                    },
-                )
-                .animate(slip_spring())
-                .child(
-                    icon(cat.icon())
-                        .size(12.0)
-                        .color(if active { c.text_strong } else { c.text_muted })
-                        .el()
-                        .shrink(0.0),
-                )
-                .child(
-                    text(cat.label())
-                        .font_size(t.text.xs.size)
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if active { c.text_strong } else { c.text_muted })
-                        .wrap(false),
-                );
-            if let Some(cb) = on_c {
-                tab = tab.on_press_with(move |s, a| cb(s, a, cat));
-            }
-            tabs = tabs.child(pressable(t, tab, false));
+            tabs = tabs.segment(Segment::new(cat.label()).icon(cat.icon()));
         }
+        let tabs = tabs
+            .build_with(cx, |i, cell| {
+                let cat = EmojiCategory::ALL[i];
+                let mut tab = cell
+                    .key(format!("{k}:cat-{}", cat.id()))
+                    .role(Role::Tab)
+                    .label(cat.label())
+                    .selected(active_cat == Some(i))
+                    .focusable();
+                if let Some(cb) = self.on_category.clone() {
+                    tab = tab.on_press_with(move |s, a| cb(s, a, cat));
+                }
+                tab
+            })
+            .w_full();
 
-        let mut root = col()
+        let mut root = card_frame(t, CardStyle::Raised, col())
             .key(self.key)
             .role(Role::Group)
             .label("Emoji picker")
             .w_full()
             .pad(t.spacing.s3)
             .gap(8.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
             .child(search_bar)
             .child(tabs);
 
@@ -714,14 +653,11 @@ impl<S: 'static> EmojiPicker<S> {
             .as_deref()
             .and_then(|g| self.items.iter().find(|it| it.glyph == g));
         let footer = match sel_item {
-            Some(it) => row()
+            Some(it) => card_frame(t, CardStyle::Sunken, row())
                 .w_full()
                 .align(Align::Center)
                 .gap(8.0)
                 .pad_xy(8.0, 6.0)
-                .radius(t.radii.small)
-                .fill(c.sunken)
-                .border(1.0, c.line)
                 .child(text(it.glyph.clone()).font_size(t.text.md.size))
                 .child(
                     text(it.name.replace('-', " "))
@@ -736,13 +672,10 @@ impl<S: 'static> EmojiPicker<S> {
                         .font_size(t.text.xs.size)
                         .color(c.text_muted),
                 ),
-            None => row()
+            None => card_frame(t, CardStyle::Sunken, row())
                 .w_full()
                 .align(Align::Center)
                 .pad_xy(8.0, 6.0)
-                .radius(t.radii.small)
-                .fill(c.sunken)
-                .border(1.0, c.line)
                 .child(
                     text("Select an emoji to insert")
                         .font_size(t.text.xs.size)
@@ -855,7 +788,6 @@ impl<S: 'static> ChatMessage<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let dark = t.scheme.is_dark();
         let letters = self
             .initials
             .unwrap_or_else(|| derive_initials(&self.sender));
@@ -864,13 +796,10 @@ impl<S: 'static> ChatMessage<S> {
             .tone(self.role.tone())
             .build(cx);
 
-        let (bg, border) = match self.role {
-            MessageRole::User => (
-                c.raised.mix(c.accent, if dark { 0.10 } else { 0.05 }),
-                c.accent.with_alpha(if dark { 0.34 } else { 0.24 }),
-            ),
-            MessageRole::Assistant => (c.raised, c.line),
-            MessageRole::System => (c.sunken, c.line),
+        let style = match self.role {
+            MessageRole::User => CardStyle::Tone(Tone::Accent),
+            MessageRole::Assistant => CardStyle::Panel,
+            MessageRole::System => CardStyle::Sunken,
         };
 
         let mut head = row().w_full().align(Align::Center).gap(6.0).child(
@@ -906,7 +835,7 @@ impl<S: 'static> ChatMessage<S> {
             content = content.child(foot);
         }
 
-        row()
+        card_frame(t, style, row())
             .key(self.key)
             .role(Role::ListItem)
             .label(format!("{}, {}", self.sender, self.timestamp))
@@ -914,9 +843,6 @@ impl<S: 'static> ChatMessage<S> {
             .align(Align::Start)
             .gap(10.0)
             .pad_xy(12.0, 10.0)
-            .radius(t.radii.medium)
-            .fill(bg)
-            .border(1.0, border)
             .child(avatar)
             .child(content)
     }
@@ -1074,24 +1000,7 @@ impl<S: 'static> ConversationItem<S> {
             } else {
                 self.unread.to_string()
             };
-            bot_row = bot_row.child(
-                row()
-                    .shrink(0.0)
-                    .min_w(18.0)
-                    .h(18.0)
-                    .pad_xy(5.0, 0.0)
-                    .radius(t.radii.pill)
-                    .fill(c.accent)
-                    .center()
-                    .child(
-                        text(count_txt)
-                            .family(Family::Mono)
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.on_accent)
-                            .wrap(false),
-                    ),
-            );
+            bot_row = bot_row.child(Tag::new(count_txt).tone(Tone::Accent).build(cx));
         }
 
         let a11y_label = if self.unread > 0 {
@@ -1294,34 +1203,17 @@ impl WorkingIndicator {
     }
 
     /// Builds the working indicator element.
-    pub fn build<S>(self, cx: &Cx) -> El<S> {
+    pub fn build<S: 'static>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
 
         if !self.active {
-            return row()
+            return Tag::new(self.idle_label.clone())
+                .size(TagSize::Large)
+                .icon(Builtin::CircleCheck)
+                .build(cx)
                 .key(self.key)
                 .role(Role::Status)
-                .label(self.idle_label.clone())
-                .align(Align::Center)
-                .gap(7.0)
-                .pad_xy(10.0, 6.0)
-                .radius(t.radii.pill)
-                .fill(c.sunken)
-                .border(1.0, c.line)
-                .child(
-                    icon(Builtin::CircleCheck)
-                        .size(13.0)
-                        .color(c.text_muted)
-                        .el()
-                        .shrink(0.0),
-                )
-                .child(
-                    text(self.idle_label)
-                        .font_size(t.text.sm.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_muted),
-                );
+                .label(self.idle_label);
         }
 
         let reduced = cx.reduced_motion();
@@ -1721,56 +1613,30 @@ impl<S: 'static> VoiceVisualizer<S> {
             }
         };
 
-        let status_pill = row()
-            .align(Align::Center)
-            .gap(5.0)
-            .pad_xy(8.0, 3.0)
-            .radius(t.radii.pill)
-            .fill(tone_tint(t, tone))
-            .child(
-                el().size(6.0, 6.0)
-                    .radius(3.0)
-                    .fill(accent)
-                    .a11y_hidden(true),
-            )
-            .child(
-                text(caption.clone())
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.medium)
-                    .color(tone_ink(t, tone)),
-            );
+        let status_pill = Tag::new(caption.clone())
+            .tone(tone)
+            .size(TagSize::Medium)
+            .build(cx);
 
-        let mut card = col()
+        let mut card = Card::new()
             .key(self.key)
-            .role(if self.on_press.is_some() {
-                Role::Button
-            } else {
-                Role::Status
-            })
-            .label(format!("Voice: {caption}"))
-            .busy(self.state != VoiceState::Idle)
-            .align(Align::Center)
-            .justify(Justify::Center)
-            .gap(10.0)
-            .pad_xy(16.0, 12.0)
-            .radius(t.radii.large)
-            .fill(c.raised)
-            .border(1.0, c.line)
+            .style(CardStyle::Raised)
+            .pad(14.0)
             .child(visual)
             .child(status_pill);
-
+        let pressable_card = self.on_press.is_some();
         if let Some(on_p) = self.on_press {
-            card = card
-                .cursor(Cursor::Pointer)
-                .hover_fill(hover_surface(t, c.raised))
-                .pressed_fill(held_surface(t, c.raised))
-                .pressed_scale(PRESS_SCALE_CARD)
-                .animate(quick(t))
-                .on_press_with(move |s, a| on_p(s, a));
-            pressable(t, card, false)
-        } else {
-            card
+            card = card.on_press(format!("Voice: {caption}"), move |s, a| on_p(s, a));
         }
+        let mut card = card
+            .build(cx)
+            .busy(self.state != VoiceState::Idle)
+            .align(Align::Center)
+            .justify(Justify::Center);
+        if !pressable_card {
+            card = card.role(Role::Status).label(format!("Voice: {caption}"));
+        }
+        card
     }
 }
 

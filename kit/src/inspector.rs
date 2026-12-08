@@ -6,6 +6,7 @@ use std::rc::Rc;
 use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text, text_field};
 
 use crate::card::{CardStyle, card_frame};
+use crate::divider::Divider;
 use crate::look::{
     Action, Handler, disclosure_body, disclosure_chevron, held, hover, pressable, quick,
 };
@@ -229,7 +230,7 @@ impl<S: 'static> Inspector<S> {
                 continue;
             }
             if si > 0 {
-                body = body.child(el().w_full().h(1.0).fill(c.line));
+                body = body.child(Divider::horizontal().build(cx));
             }
             let open = filtering || sec.open;
             let mut sec_head = row()
@@ -331,9 +332,9 @@ impl<S: 'static> Inspector<S> {
                 .w_full()
                 .clip()
                 .child(header)
-                .child(el().w_full().h(1.0).fill(c.line))
+                .child(Divider::horizontal().build(cx))
                 .child(filter_row)
-                .child(el().w_full().h(1.0).fill(c.line))
+                .child(Divider::horizontal().build(cx))
                 .child(body),
         )
     }
