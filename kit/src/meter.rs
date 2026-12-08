@@ -1,14 +1,16 @@
-//! Threshold metric gauge [`Meter`] with automatic semantic warning/danger bands and optional
-//! discrete pill segments.
+//! Threshold metric gauge [`LinearGauge`] with automatic semantic warning/danger bands, optional
+//! discrete pill segments, and a tick-mark track with labels.
 
-use weft::{Align, Cx, El, Family, Key, Role, col, el, row, text};
+use weft::{Align, Color, Cx, El, Family, Justify, Key, Role, col, el, row, text};
+
+use crate::data_theme::ValueFormat;
 
 use crate::choice::Tone;
 use crate::look::{gentle, tone_color};
 
 /// A threshold metric gauge bar (e.g., CPU, memory, quota, or storage usage) with automatic
 /// semantic color thresholds and optional segmented ticks.
-pub struct Meter {
+pub struct LinearGauge {
     label: String,
     value: f32,
     warn_at: f32,
@@ -20,17 +22,43 @@ pub struct Meter {
     bar_only: bool,
     animated: bool,
     key: Option<Key>,
+    ticks: Option<usize>,
+    tick_size: (f32, f32),
+    labels: GaugeLabels,
+    labels_above: bool,
+    color: Option<Color>,
 }
 
-impl Meter {
+/// The words along a [`LinearGauge`]'s ticks.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub enum GaugeLabels {
+    /// No labels.
+    #[default]
+    None,
+    /// 0 %, 25 %, 50 %, 75 % and 100 %, in the app's locale.
+    Percentage,
+    /// The app's own words, spread evenly from one end to the other.
+    Custom(Vec<String>),
+}
+
+/// How many of `count` ticks a gauge at `value` (`0..=1`) fills: a tick is filled once the value
+/// reaches its place, so 0 fills none and 1 fills all.
+pub fn filled_ticks(value: f32, count: usize) -> usize {
+    if count == 0 || value.is_nan() || value <= 0.0 {
+        return 0;
+    }
+    ((value.min(1.0) * count as f32).round() as usize).min(count)
+}
+
+impl LinearGauge {
     /// Creates a meter gauge with `label` and normalized `value` in `0.0..=1.0`.
-    pub fn new(label: impl Into<String>, value: f32) -> Meter {
+    pub fn new(label: impl Into<String>, value: f32) -> LinearGauge {
         let value = if value.is_finite() {
             value.clamp(0.0, 1.0)
         } else {
             0.0
         };
-        Meter {
+        LinearGauge {
             label: label.into(),
             value,
             warn_at: 0.70,
@@ -42,7 +70,44 @@ impl Meter {
             bar_only: false,
             animated: true,
             key: None,
+            ticks: None,
+            tick_size: (2.0, 24.0),
+            labels: GaugeLabels::None,
+            labels_above: false,
+            color: None,
         }
+    }
+
+    /// Draws the track as `count` tick marks, the reached ones filled (Once UI's tick gauge).
+    pub fn ticks(mut self, count: usize) -> Self {
+        self.ticks = Some(count.clamp(2, 200));
+        self
+    }
+
+    /// Sets each tick's `width` and `length` in px (default `2 × 24`).
+    pub fn tick_size(mut self, width: f32, length: f32) -> Self {
+        if width.is_finite() && length.is_finite() {
+            self.tick_size = (width.clamp(1.0, 16.0), length.clamp(4.0, 96.0));
+        }
+        self
+    }
+
+    /// Writes labels along the ticks (none by default).
+    pub fn labels(mut self, labels: GaugeLabels) -> Self {
+        self.labels = labels;
+        self
+    }
+
+    /// Puts the labels above the track instead of under it.
+    pub fn labels_above(mut self, above: bool) -> Self {
+        self.labels_above = above;
+        self
+    }
+
+    /// Fills with this one colour whatever the value, in place of the tone and its thresholds.
+    pub fn color(mut self, color: Color) -> Self {
+        self.color = Some(color);
+        self
     }
 
     /// Sets custom warning and danger thresholds in `0.0..=1.0` (pass `danger_at > 1.0` to disable
@@ -125,13 +190,64 @@ impl Meter {
         } else {
             self.base_tone
         };
-        let fill = tone_color(t, tone);
+        let fill = self.color.unwrap_or_else(|| tone_color(t, tone));
         let radius = self.height * 0.5;
         let pct = (self.value * 100.0).round() as i32;
         let custom_readout = self.readout.clone();
         let readout = self.readout.unwrap_or_else(|| format!("{pct}%"));
 
-        let track: El<S> = if let Some(n) = self.segments {
+        let track: El<S> = if let Some(n) = self.ticks {
+            let (tw, tl) = self.tick_size;
+            let filled = filled_ticks(self.value, n);
+            let mut marks = row()
+                .w_full()
+                .h(tl)
+                .align(Align::Center)
+                .justify(Justify::SpaceBetween);
+            for i in 0..n {
+                let mut mark = el()
+                    .w(tw)
+                    .h(tl)
+                    .shrink(0.0)
+                    .radius(tw * 0.5)
+                    .fill(if i < filled { fill } else { c.line });
+                if let Some(k) = &self.key {
+                    mark = mark.key(format!("{k}:tick:{i}"));
+                }
+                if self.animated {
+                    mark = mark.animate(gentle(t));
+                }
+                marks = marks.child(mark);
+            }
+            let words: Vec<String> = match &self.labels {
+                GaugeLabels::None => Vec::new(),
+                GaugeLabels::Percentage => [0.0, 0.25, 0.5, 0.75, 1.0]
+                    .iter()
+                    .map(|f| ValueFormat::Percent(0).format(cx, *f))
+                    .collect(),
+                GaugeLabels::Custom(words) => words.clone(),
+            };
+            if words.is_empty() {
+                marks
+            } else {
+                let mut scale = row().w_full().justify(Justify::SpaceBetween);
+                for w in words {
+                    scale = scale.child(
+                        text(w)
+                            .font_size(t.text.xs.size)
+                            .color(c.text_muted)
+                            .wrap(false),
+                    );
+                }
+                let mut stack = col().w_full().gap(4.0);
+                if self.labels_above {
+                    stack = stack.child(scale).child(marks);
+                } else {
+                    stack = stack.child(marks).child(scale);
+                }
+                stack
+            }
+        } else if let Some(n) = self.segments {
             let filled = ((self.value * n as f32).round() as usize).min(n);
             let mut seg_row = row().w_full().h(self.height).gap(3.0);
             for i in 0..n {
@@ -244,36 +360,47 @@ mod tests {
 
     #[test]
     fn thresholds_guards_non_finite_without_panicking() {
-        let m = Meter::new("CPU", 0.5).thresholds(f32::NAN, 0.9);
+        let m = LinearGauge::new("CPU", 0.5).thresholds(f32::NAN, 0.9);
         assert_eq!(m.warn_at, 0.70);
         assert_eq!(m.danger_at, 0.90);
 
-        let m2 = Meter::new("CPU", 0.5).thresholds(0.95, f32::NAN);
+        let m2 = LinearGauge::new("CPU", 0.5).thresholds(0.95, f32::NAN);
         assert_eq!(m2.warn_at, 0.95);
         assert_eq!(m2.danger_at, 0.95);
 
-        let m3 = Meter::new("CPU", 0.5).thresholds(f32::INFINITY, f32::NEG_INFINITY);
+        let m3 = LinearGauge::new("CPU", 0.5).thresholds(f32::INFINITY, f32::NEG_INFINITY);
         assert!(m3.warn_at.is_finite());
         assert!(m3.danger_at.is_finite());
         assert!(m3.warn_at <= m3.danger_at);
 
-        let disabled = Meter::new("CPU", 0.5).thresholds(0.6, 1.5);
+        let disabled = LinearGauge::new("CPU", 0.5).thresholds(0.6, 1.5);
         assert_eq!(disabled.warn_at, 0.6);
         assert!(disabled.danger_at > 1.0);
     }
 
     #[test]
+    fn ticks_fill_from_the_start_as_the_value_grows() {
+        assert_eq!(filled_ticks(0.0, 20), 0);
+        assert_eq!(filled_ticks(f32::NAN, 20), 0);
+        assert_eq!(filled_ticks(0.65, 20), 13);
+        assert_eq!(filled_ticks(1.0, 20), 20);
+        assert_eq!(filled_ticks(0.5, 0), 0);
+    }
+
+    #[test]
     fn height_ignores_non_finite_and_clamps_finite() {
-        let m = Meter::new("Mem", 0.4).height(f32::NAN);
+        let m = LinearGauge::new("Mem", 0.4).height(f32::NAN);
         assert_eq!(m.height, 7.0);
 
-        let m2 = Meter::new("Mem", 0.4).height(12.0).height(f32::INFINITY);
+        let m2 = LinearGauge::new("Mem", 0.4)
+            .height(12.0)
+            .height(f32::INFINITY);
         assert_eq!(m2.height, 12.0);
 
-        let m3 = Meter::new("Mem", 0.4).height(f32::NEG_INFINITY);
+        let m3 = LinearGauge::new("Mem", 0.4).height(f32::NEG_INFINITY);
         assert_eq!(m3.height, 7.0);
 
-        assert_eq!(Meter::new("Mem", 0.4).height(1.0).height, 4.0);
-        assert_eq!(Meter::new("Mem", 0.4).height(100.0).height, 24.0);
+        assert_eq!(LinearGauge::new("Mem", 0.4).height(1.0).height, 4.0);
+        assert_eq!(LinearGauge::new("Mem", 0.4).height(100.0).height, 24.0);
     }
 }

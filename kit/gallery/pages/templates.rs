@@ -4,8 +4,8 @@
 
 use weft::{Align, Builtin, Cx, El, Role, col, row, text};
 use weft_kit::{
-    AiWorkspaceBlock, AuthCard, DashboardBlock, DashboardKpi, DonutSlice, HeroSection, HeroStat,
-    LineSeries, OnboardingBlock, OnboardingRole, SettingsPageBlock, Tone, UsageQuota,
+    AiWorkspaceBlock, AuthCard, DashboardBlock, DashboardKpi, HeroSection, HeroStat, LineSeries,
+    OnboardingBlock, OnboardingRole, PieSlice, SettingsPageBlock, Tone, UsageQuota,
 };
 
 use super::readout;
@@ -81,7 +81,7 @@ pub fn templates(s: &Kit, cx: &Cx) -> El<Kit> {
         .gap(8.0)
         .child(section_hdr(
             "DashboardBlock (Full SaaS Analytics Shell)",
-            "Composes live StatusIndicator, timeframe Segmented control, 4 KPI cards, smooth LineChart, and GPU DonutChart.",
+            "Composes live StatusIndicator, timeframe Segmented control, 4 KPI cards, smooth LineChart, and GPU PieChart.",
         ))
         .child(
             DashboardBlock::new(
@@ -104,9 +104,9 @@ pub fn templates(s: &Kit, cx: &Cx) -> El<Kit> {
                 ],
                 ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
                 [
-                    DonutSlice::new("macOS Metal", 58.0, Tone::Accent),
-                    DonutSlice::new("Linux Vulkan", 27.0, Tone::Success),
-                    DonutSlice::new("Windows DX12", 15.0, Tone::Warning),
+                    PieSlice::new("macOS Metal", 58.0, Tone::Accent),
+                    PieSlice::new("Linux Vulkan", 27.0, Tone::Success),
+                    PieSlice::new("Windows DX12", 15.0, Tone::Warning),
                 ],
             )
             .on_range(|k: &mut Kit, _, idx| {

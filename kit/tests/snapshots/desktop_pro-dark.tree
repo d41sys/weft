@@ -373,44 +373,44 @@ generic @0,0,1100,900
         generic @250,979,2.5,20
         tab #dp-ab:r:prefs @254,972,34,34 lb="Settings" tab
          image @262.5,980.5,17,17 deco
-     generic @309,813.5,754,175
-      toolbar #dp-ft @309,813.5,228.55,37 lb="Selection toolbar"
-       button #dp-ft:t:edit @314,818.5,31,27 lb="Edit" ck tab
-        image @322,824.5,15,15 deco
-       button #dp-ft:t:code @349,818.5,31,27 lb="Code" ck=false tab
-        image @357,824.5,15,15 deco
-       button #dp-ft:t:pin @384,818.5,31,27 lb="Pin" ck=false tab
-        image @392,824.5,15,15 deco
-       button #dp-ft:t:copy @419,818.5,31,27 lb="Duplicate" tab
-        image @427,824.5,15,15 deco
-       separator @454,823,1,18
-       button #dp-ft:primary @459,819.5,73.55,25 lb="Ask AI" tab
-        image @469,825.5,13,13 deco
-        text @488,825.5,34.55,13 t="Ask AI"
-      region #dp-chg @309,862.5,754,126 lb="Changelog"
-       generic @322,875.5,728,100
-        generic @322,875.5,728,100
-         generic @322,875.5,728,20
-          generic @322,875.5,51.52,20
-           text @331,879,33.52,13 t="v0.2.4"
-          text @381.52,877.5,609.23,16 t="Desktop Pro & Composed Templates"
-          text @998.75,879,51.25,13 t="Dec 2026"
-         generic @322,903.5,728,72
-          generic @322,903.5,728,20
-           generic @322,903.5,60,20
-            generic @331.18,903.5,41.64,20
-             text @340.18,907,23.64,13 t="New"
-           text @390,907,660,13 t="WorkspaceSwitcher, ApiKeyManager, UsageMeter, and ModelSelector"
-          generic @322,929.5,728,20
-           generic @322,929.5,60,20
-            generic @317.9,929.5,68.21,20
-             text @326.9,933,50.21,13 t="Improved"
-           text @390,933,660,13 t="Translucent light-gray BarChart column hover wash"
-          generic @322,955.5,728,20
-           generic @322,955.5,60,20
-            generic @328.69,955.5,46.61,20
-             text @337.69,959,28.61,13 t="Fixed"
-           text @390,959,660,13 t="Exact 4-way inset symmetry across all framed shells"
+     generic @309,813,754,176
+      toolbar #dp-ft @309,813,218.08,38 lb="Selection toolbar"
+       button #dp-ft:t:edit @314,818,28,28 lb="Edit" ck tab
+        image @321,825,14,14 deco
+       button #dp-ft:t:code @346,818,28,28 lb="Code" ck=false tab
+        image @353,825,14,14 deco
+       button #dp-ft:t:pin @378,818,28,28 lb="Pin" ck=false tab
+        image @385,825,14,14 deco
+       button #dp-ft:t:copy @410,818,28,28 lb="Duplicate" tab
+        image @417,825,14,14 deco
+       separator @442,823,1,18
+       button #dp-ft:primary @447,818,75.08,28 lb="Ask AI" tab
+        image @455,825,14,14 deco
+        text @475,824,39.08,16 t="Ask AI"
+      region #dp-chg @309,863,754,126 lb="Changelog"
+       generic @322,876,728,100
+        generic @322,876,728,100
+         generic @322,876,728,20
+          generic @322,876,51.52,20
+           text @331,879.5,33.52,13 t="v0.2.4"
+          text @381.52,878,609.23,16 t="Desktop Pro & Composed Templates"
+          text @998.75,879.5,51.25,13 t="Dec 2026"
+         generic @322,904,728,72
+          generic @322,904,728,20
+           generic @322,904,60,20
+            generic @331.18,904,41.64,20
+             text @340.18,907.5,23.64,13 t="New"
+           text @390,907.5,660,13 t="WorkspaceSwitcher, ApiKeyManager, UsageMeter, and ModelSelector"
+          generic @322,930,728,20
+           generic @322,930,60,20
+            generic @317.9,930,68.21,20
+             text @326.9,933.5,50.21,13 t="Improved"
+           text @390,933.5,660,13 t="Translucent light-gray BarChart column hover wash"
+          generic @322,956,728,20
+           generic @322,956,60,20
+            generic @328.69,956,46.61,20
+             text @337.69,959.5,28.61,13 t="Fixed"
+           text @390,959.5,660,13 t="Exact 4-way inset symmetry across all framed shells"
    generic @232,1046,848,350
     generic @249,1063,814,33
      heading @249,1063,814,18 t="BentoGrid (Asymmetric Feature & KPI Grid)"
