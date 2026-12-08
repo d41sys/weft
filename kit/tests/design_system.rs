@@ -1668,7 +1668,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "page_tabs",
                 "scroll_to_top",
                 "tab_bar",
-                "animated_text",
+                "effects",
                 "animation",
                 "avatar",
                 "background",
@@ -1929,16 +1929,39 @@ fn layer_dependency_boundaries_are_respected() {
     let mut unassigned = Vec::new();
     let mut violations = Vec::new();
 
-    for entry in fs::read_dir(&src_dir).expect("read kit/src") {
-        let path = entry.expect("entry").path();
-        if path.extension().and_then(|s| s.to_str()) != Some("rs") {
+    // Every `.rs` file under kit/src: a file in a folder (`effects/blob.rs`) belongs to the
+    // module named by the folder and has its layer; its `super::` is that module (the same
+    // layer), except in the folder's `mod.rs`, where it is the crate.
+    let mut files = Vec::new();
+    let mut dirs = vec![src_dir.clone()];
+    while let Some(dir) = dirs.pop() {
+        for entry in fs::read_dir(&dir).expect("read kit/src") {
+            let path = entry.expect("entry").path();
+            if path.is_dir() {
+                dirs.push(path);
+            } else if path.extension().and_then(|s| s.to_str()) == Some("rs") {
+                files.push(path);
+            }
+        }
+    }
+    files.sort();
+
+    for path in files {
+        let rel = path.strip_prefix(&src_dir).unwrap();
+        let module = rel
+            .components()
+            .next()
+            .unwrap()
+            .as_os_str()
+            .to_string_lossy()
+            .trim_end_matches(".rs")
+            .to_string();
+        if module == "lib" {
             continue;
         }
-        let stem = path.file_stem().unwrap().to_string_lossy().to_string();
-        if stem == "lib" {
-            continue;
-        }
-        let Some(&src_layer) = map.get(stem.as_str()) else {
+        let nested = rel.components().count() > 1;
+        let stem = rel.with_extension("").to_string_lossy().to_string();
+        let Some(&src_layer) = map.get(module.as_str()) else {
             unassigned.push(stem);
             continue;
         };
@@ -1946,7 +1969,12 @@ fn layer_dependency_boundaries_are_respected() {
         let code = strip_comments_and_tests(&raw_text);
 
         // Check `crate::...` and `super::...` references, including grouped `{a, b::C}` imports.
-        for prefix in ["crate::", "super::"] {
+        let prefixes: &[&str] = if nested && !path.ends_with("mod.rs") {
+            &["crate::"]
+        } else {
+            &["crate::", "super::"]
+        };
+        for &prefix in prefixes {
             let mut rest = code.as_str();
             while let Some(pos) = rest.find(prefix) {
                 let after = &rest[pos + prefix.len()..];
