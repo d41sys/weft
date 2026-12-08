@@ -54,6 +54,15 @@ settle
 expect page-grid w > 600
 expect content-scroll scroll_y = 0
 
+# The pictures of the shell are taken on the page it opens on, so that the look of the pages
+# visited above never shows in them.
+press nav:group:basics
+settle
+press nav:/basics/structure
+settle
+expect page-structure w > 600
+expect top-bar-title text contains Structure
+
 # The Style overlay opens from the top bar and closes with its button.
 press style-toggle
 settle

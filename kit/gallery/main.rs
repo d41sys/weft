@@ -10,6 +10,11 @@
 //!
 //! `--page <id>` opens the page of a catalog entry (see `catalog.rs`); every other argument is
 //! weft's own (`Args`).
+//!
+//! In a window the Map page fetches OpenStreetMap tiles past the bundled zooms 0 to 2, into
+//! `<temp>/weft-kit-gallery-tiles`. A script, a snapshot or a tree run stays off the network,
+//! so its pictures never depend on it. `WEFT_GALLERY_OFFLINE=1` keeps a window offline too;
+//! `WEFT_GALLERY_ONLINE=1` lets a run with no window fetch (and show the tiles already cached).
 
 #![forbid(unsafe_code)]
 
@@ -259,11 +264,27 @@ fn main() -> Result<(), String> {
     let mut raw: Vec<String> = std::env::args().skip(1).collect();
     let home = page_arg(&mut raw)?;
     let args = Args::parse(raw)?;
-    args.launch_with("weft kit", (1100.0, 900.0), App::new(home), view, setup)
+    let online = online(&args);
+    args.launch_with(
+        "weft kit",
+        (1100.0, 900.0),
+        App::new(home),
+        view,
+        move |rt| {
+            setup(rt, online);
+        },
+    )
+}
+
+/// Whether the gallery may reach the network: in a window, unless `WEFT_GALLERY_OFFLINE=1`;
+/// with no window, only with `WEFT_GALLERY_ONLINE=1`.
+fn online(args: &Args) -> bool {
+    let set = |name: &str| std::env::var_os(name).is_some_and(|v| v == "1");
+    !set("WEFT_GALLERY_OFFLINE") && (!args.headless() || set("WEFT_GALLERY_ONLINE"))
 }
 
 /// The routes (deep links, back and forward) and what each directory of pages adds.
-fn setup(rt: &mut Runtime<App>) {
+fn setup(rt: &mut Runtime<App>, online: bool) {
     rt.on_open(Router::open_handler(|s: &mut App| &mut s.router));
     rt.on_back(App::back);
     rt.on_forward(App::forward);
@@ -275,7 +296,7 @@ fn setup(rt: &mut Runtime<App>) {
             s.forward(a);
         });
     rt.set_shortcuts(pages::shortcuts(keys));
-    pages::setup(rt);
+    pages::setup(rt, online);
 }
 
 #[cfg(test)]
@@ -306,7 +327,7 @@ mod tests {
         for entry in ENTRIES.iter() {
             for dark in [false, true] {
                 let mut rt = Runtime::new(App::new(entry), view, (1100.0, 900.0), 1.0, dark);
-                setup(&mut rt);
+                setup(&mut rt, false);
                 rt.frame();
                 if dark {
                     continue;

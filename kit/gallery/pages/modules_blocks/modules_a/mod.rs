@@ -5,9 +5,12 @@
 mod apps;
 mod chat;
 mod code;
+mod live_tiles;
 mod navigation;
 mod social;
 mod spatial;
+
+pub use live_tiles::go_online;
 
 use std::rc::Rc;
 
@@ -61,6 +64,7 @@ pub struct ModulesAState {
     // Spatial
     pub map_view: MapView,
     pub map_tiles: BundledTiles,
+    pub map_live: live_tiles::LiveTiles,
     pub map_selected: Option<String>,
     pub board: BoardModel,
     pub board_changes: usize,
@@ -192,6 +196,7 @@ impl Default for ModulesAState {
             social_last: "No profile opened".into(),
             map_view: MapView::new(GeoPoint::new(30.0, 10.0), 1.0).range(0.0, 6.0),
             map_tiles: osm_tiles(),
+            map_live: Default::default(),
             map_selected: None,
             board: BoardModel::new(vec![
                 BoardItem::new("title", "Title", CanvasBox::new(60.0, 60.0, 200.0, 64.0)),

@@ -49,11 +49,12 @@ pub fn shortcuts(keys: Shortcuts<App>) -> Shortcuts<App> {
     modules_blocks::shortcuts(keys)
 }
 
-/// The runtime's hooks each directory sets (find, recording, files), once at start.
-pub fn setup(rt: &mut Runtime<App>) {
+/// The runtime's hooks each directory sets (find, recording, files), once at start; `online`
+/// lets the pages that can reach the network do so (see `main.rs`).
+pub fn setup(rt: &mut Runtime<App>, online: bool) {
     foundation_layout::setup(rt);
     nav_overlay_status::setup(rt);
     motion_effects_theming::setup(rt);
     forms_data::setup(rt);
-    modules_blocks::setup(rt);
+    modules_blocks::setup(rt, online);
 }

@@ -2,14 +2,14 @@
 
 use std::rc::Rc;
 
-use weft::{Align, Cx, El, col, row, text};
+use weft::{Align, Cx, El, col, el, row, text};
 use weft_kit::{
     Board, Button, ButtonSize, ButtonVariant, CanvasBox, GeoPin, GraphEdge, GraphNode, NodeGraph,
     PartShape, PartState, Scene3D, Schematic, SchematicLine, SchematicPart, Segmented, SnapAxis,
     SnapGuide, SnapGuides, Text, TextInk, TileMap, Tone, TransformHandles, TypeSize,
 };
 
-use super::st;
+use super::{live_tiles, st};
 use crate::App;
 use crate::doc::{DocPage, Example, readout};
 
@@ -31,7 +31,24 @@ fn pins() -> [GeoPin; 6] {
 pub fn map(s: &App, cx: &Cx) -> El<App> {
     let m = &s.modules_blocks.modules_a;
     let t = cx.theme();
-    let tiles = m.map_tiles.clone();
+    let bundled = m.map_tiles.clone();
+    let fetched = m.map_live.source();
+    let max_tile_zoom = if m.map_live.online() {
+        live_tiles::MAX_ZOOM
+    } else {
+        m.map_tiles.max_zoom()
+    };
+    // A failed tile is asked for again once its wait is over; this element looks every 2 s
+    // while one waits.
+    let retry = m.map_live.retrying().then(|| {
+        el().key("map-retry")
+            .absolute()
+            .size(0.0, 0.0)
+            .on_interval(2.0, |s: &mut App| {
+                let m = st(s);
+                m.map_live.release_due(&mut m.map_view);
+            })
+    });
     let chosen = m
         .map_selected
         .as_deref()
@@ -41,7 +58,7 @@ pub fn map(s: &App, cx: &Cx) -> El<App> {
         .example(
             Example::new(
                 "map-pins",
-                "Bundled OpenStreetMap tiles",
+                "OpenStreetMap tiles, fetched on demand",
                 col()
                     .w_full()
                     .gap(t.spacing.s2)
@@ -50,8 +67,9 @@ pub fn map(s: &App, cx: &Cx) -> El<App> {
                             &mut st(s).map_view
                         })
                         .size(660.0, 380.0)
-                        .max_tile_zoom(m.map_tiles.max_zoom())
-                        .tiles(move |id| tiles.get(id))
+                        .max_tile_zoom(max_tile_zoom)
+                        .tiles(move |id| bundled.get(id).or_else(|| fetched(id)))
+                        .on_need(|s: &mut App, _, ids| st(s).map_live.need(ids))
                         .pins(pins())
                         .cluster(48.0)
                         .cluster_label(|n| format!("{n} places"))
@@ -68,18 +86,23 @@ pub fn map(s: &App, cx: &Cx) -> El<App> {
                         .zoom_controls("Zoom in", "Zoom out")
                         .build(cx),
                     )
-                    .child(readout(cx, "map-chosen", chosen)),
+                    .child(readout(cx, "map-chosen", chosen))
+                    .children(retry),
             )
             .description(
-                "Zooms 0 to 2 of the world ship with the gallery; deeper zooms draw those tiles larger.",
+                "Zooms 0 to 2 of the world ship with the gallery. In a window it fetches deeper tiles from tile.openstreetmap.org as the map asks for them, and draws the bundled ones larger until they come.",
             )
             .code(
                 r#"// BundledTiles::new([("0-0-0.png", include_bytes!("osm/0-0-0.png")), …])
-let tiles = s.tiles.clone();
+let bundled = s.bundled.clone();
+let fetched = s.live.source(); // the tiles the app's workers have brought so far
 TileMap::new("map", "World map", &s.view, |s: &mut App| &mut s.view)
     .size(660.0, 380.0)
-    .max_tile_zoom(s.tiles.max_zoom())
-    .tiles(move |id| tiles.get(id))
+    .max_tile_zoom(19)
+    .tiles(move |id| bundled.get(id).or_else(|| fetched(id)))
+    // What the map would show and has not got: read from the cache on disk, or queued for
+    // two workers that fetch it (curl) and send it back through the runtime's Proxy.
+    .on_need(|s: &mut App, _, ids| s.live.need(ids))
     .pins([GeoPin::new("paris", "Paris", 48.86, 2.35).metric("12 ms"), …])
     .cluster(48.0)
     .selected(s.chosen.as_deref())
@@ -88,9 +111,14 @@ TileMap::new("map", "World map", &s.view, |s: &mut App| &mut s.view)
     .close_label("Close")
     .attribution(Text::new("© OpenStreetMap contributors").build(cx))
     .zoom_controls("Zoom in", "Zoom out")
-    .build(cx)"#,
+    .build(cx)
+
+// On a worker, when a fetch is done:
+proxy.send(move |s: &mut App, _| s.live.finished(id, ok));"#,
             )
-            .note("The kit fetches nothing: the app hands it a picture per tile, and hears on_need for the ones it lacks.")
+            .note("The kit fetches nothing: the app hands it a picture per tile, and hears on_need for the ones it lacks. While one is on its way, the nearest coarser tile is drawn larger in its place.")
+            .note("The gallery fetches two tiles at a time, as the OSM tile usage policy asks, and keeps them in <temp>/weft-kit-gallery-tiles. A fetch that fails (offline, no curl, an HTTP error) leaves the coarser tile and is tried again after 5 s, then 10 s, up to 5 min.")
+            .note("Scripts and snapshots stay on the bundled tiles, so their pictures never depend on the network; WEFT_GALLERY_OFFLINE=1 keeps a window offline too.")
             .note("Drag pans, Cmd or Ctrl with the wheel zooms about the pointer; arrows and + / - work while it has the focus.")
             .note("Pins close together gather into a bubble; pressing it zooms onto them.")
             .note("Map data © OpenStreetMap contributors, under the ODbL; the attribution must stay visible."),
