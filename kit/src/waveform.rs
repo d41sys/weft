@@ -7,10 +7,11 @@ use std::rc::Rc;
 
 use weft::{
     Act, Adjust, Align, Builtin, Cursor, Cx, DragEvent, El, Family, Key, KeyEvent, Role, col, el,
-    icon, row, text,
+    row, text,
 };
 
-use crate::look::{Action, Handler, pressable, quick, slip_spring};
+use crate::button::{ButtonSize, ButtonVariant, IconButton};
+use crate::look::{Action, Handler, pressable, slip_spring};
 
 /// Interactive mirrored audio waveform timeline scrubber.
 pub struct Waveform<S> {
@@ -189,31 +190,20 @@ impl<S: 'static> Waveform<S> {
 
         let mut track_row = row().w_full().align(Align::Center).gap(10.0);
         if let Some(toggle) = self.on_toggle_play {
-            let btn = row()
-                .key(format!("{key_str}:play"))
-                .role(Role::Button)
-                .label(if self.playing { "Pause" } else { "Play" })
-                .size(34.0, 34.0)
-                .shrink(0.0)
-                .radius(17.0)
-                .fill(c.accent)
-                .hover_fill(c.accent_hover)
-                .pressed_fill(crate::look::held_surface(t, c.accent))
-                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
-                .animate(quick(t))
-                .center()
-                .child(
-                    icon(if self.playing {
-                        Builtin::Pause
-                    } else {
-                        Builtin::Play
-                    })
-                    .size(14.0)
-                    .color(c.on_accent)
-                    .el(),
-                )
-                .on_press_with(move |s, a| toggle(s, a));
-            track_row = track_row.child(pressable(t, btn, false));
+            let btn = IconButton::new(
+                format!("{key_str}:play"),
+                if self.playing { "Pause" } else { "Play" },
+                if self.playing {
+                    Builtin::Pause
+                } else {
+                    Builtin::Play
+                },
+            )
+            .variant(ButtonVariant::Primary)
+            .size(ButtonSize::Medium)
+            .on_press(move |s, a| toggle(s, a))
+            .build(cx);
+            track_row = track_row.child(btn);
         }
         track_row = track_row.child(pressable(t, bars, false));
 

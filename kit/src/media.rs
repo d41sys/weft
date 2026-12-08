@@ -5,10 +5,11 @@ use std::rc::Rc;
 
 use weft::{
     Act, Align, Builtin, Cx, El, Key, KeyEvent, Role, Video, VideoPhase, VideoState, col,
-    format_time, icon, row, text,
+    format_time, row, text,
 };
 
-use crate::look::{held, hover, pressable, quick};
+use crate::button::{ButtonSize, IconButton};
+use crate::look::quick;
 use crate::meter::Meter;
 use crate::slider::{Slider, SliderEvent, SliderModel};
 
@@ -450,22 +451,11 @@ fn button<S: 'static>(
     disabled: bool,
     action: impl Fn(&mut S, &mut Act) + 'static,
 ) -> El<S> {
-    let t = cx.theme();
-    let b = row()
-        .key(key)
-        .role(Role::Button)
-        .pressed_scale(crate::look::PRESS_SCALE)
-        .label(label.to_string())
-        .size(28.0, 28.0)
-        .shrink(0.0)
-        .radius(t.radii.small)
-        .hover_fill(hover(t))
-        .pressed_fill(held(t))
-        .animate(quick(t))
-        .center()
-        .child(icon(glyph).size(16.0).color(t.colors.text_strong).el())
-        .on_press_with(move |s, a| action(s, a));
-    pressable(t, b, disabled)
+    IconButton::new(key, label, glyph)
+        .size(ButtonSize::Compact)
+        .disabled(disabled)
+        .on_press(action)
+        .build(cx)
 }
 
 /// A bar for how loud the microphone hears, 0 to 1, as a recording runs. It is a progress bar for

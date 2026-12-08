@@ -3,10 +3,11 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, icon, row, text};
+use weft::{Act, Align, Cx, El, Family, Key, Role, col, row, text};
 
+use crate::button::CopyButton;
 use crate::choice::Tone;
-use crate::look::{Action, held, hover, pressable, quick, tone_color, tone_tint};
+use crate::look::{Action, tone_color, tone_tint};
 
 /// A compact monospace command snippet box (`$ cargo add weft-kit`) with one-click clipboard copy.
 pub struct Snippet<S> {
@@ -111,37 +112,23 @@ impl<S: 'static> Snippet<S> {
         }
 
         let copy_cb = self.on_copy;
-        let copy_glyph = if self.copied {
-            Builtin::Check
-        } else {
-            Builtin::Copy
-        };
-        let copy_ink = if self.copied { c.success } else { c.text_muted };
-        let copy_btn = row()
-            .key(format!("{key_str}:copy"))
-            .role(Role::Button)
-            .label(if self.copied {
+        let copy_btn = CopyButton::new(
+            format!("{key_str}:copy"),
+            if self.copied {
                 "Copied"
             } else {
                 "Copy command"
-            })
-            .size(28.0, 28.0)
-            .shrink(0.0)
-            .radius(t.radii.small)
-            .fill(Color::TRANSPARENT)
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
-            .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
-            .animate(quick(t))
-            .center()
-            .child(icon(copy_glyph).size(13.0).color(copy_ink).el())
-            .on_press_with(move |s, a| {
-                a.copy(payload.clone());
-                a.announce("Copied to clipboard", weft::Live::Polite);
-                if let Some(cb) = &copy_cb {
-                    cb(s, a);
-                }
-            });
+            },
+            payload,
+            self.copied,
+        )
+        .on_copy(move |s, a| {
+            a.announce("Copied to clipboard", weft::Live::Polite);
+            if let Some(cb) = &copy_cb {
+                cb(s, a);
+            }
+        })
+        .build(cx);
 
         let multi = self.lines.len() > 1;
         let pad_v = if multi { 8.0 } else { 5.0 };
@@ -163,7 +150,7 @@ impl<S: 'static> Snippet<S> {
             .border(1.0, border_col)
             .radius(t.radii.medium)
             .child(body.scroll_x().hide_bar_x())
-            .child(pressable(t, copy_btn, false))
+            .child(copy_btn)
     }
 }
 

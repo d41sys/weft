@@ -4,6 +4,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text};
 
+use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
@@ -287,24 +288,20 @@ impl<S: 'static> TabGroups<S> {
                     }),
             );
 
-            if let Some(ref on_close) = self.on_close {
+            if let Some(on_close) = &self.on_close {
                 let f = Rc::clone(on_close);
                 let id = tab.id.clone();
-                head = head.child(pressable(
-                    t,
-                    el().key(format!("{}:x:{}", self.key, tab.id))
-                        .role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE)
-                        .label(format!("Close {}", tab.label))
-                        .size(16.0, 16.0)
-                        .shrink(0.0)
-                        .center()
-                        .radius(4.0)
-                        .hover_fill(hover(t))
-                        .child(icon(Builtin::Close).size(10.0).color(c.text_muted).el())
-                        .on_press_with(move |s, a| f(s, a, id.clone())),
-                    false,
-                ));
+                head = head.child(
+                    IconButton::new(
+                        format!("{}:x:{}", self.key, tab.id),
+                        format!("Close {}", tab.label),
+                        Builtin::Close,
+                    )
+                    .size(ButtonSize::XSmall)
+                    .tone(Tone::Neutral)
+                    .on_press(move |s, a| f(s, a, id.clone()))
+                    .build(cx),
+                );
             }
 
             let mut item = col()
