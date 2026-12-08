@@ -170,7 +170,7 @@ pub use files::{
 pub use find::FindOptions;
 pub use formats::{Date, Formats, ListKind};
 pub use grid::Track;
-pub use icon::{Builtin, Icon, IconEl, IconError, icon};
+pub use icon::{Builtin, Icon, IconEl, IconError, icon, named_icon, provide_icons, provided_icon};
 pub use image::{ImageFit, Picture, PictureState, image};
 pub use list::list;
 pub use media::{

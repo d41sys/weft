@@ -1468,6 +1468,7 @@ impl RuntimeCore {
         self.out_move(p);
         let path = self.path_at(p);
         self.follow(&path);
+        self.pointer_moved(&path, p);
         self.bar_hover(&path, p);
         self.drag(p, DragPhase::Move);
         self.zoom_drag(p);
@@ -2259,6 +2260,22 @@ impl RuntimeCore {
         (0..self.nodes.len())
             .filter(|&i| self.nodes[i].hovered)
             .collect()
+    }
+
+    /// Tells the elements under the pointer that asked (`on_pointer_move_with`) where it is in
+    /// each one's box.
+    fn pointer_moved(&mut self, path: &[usize], p: Point) {
+        let mut told = Vec::new();
+        for &i in path {
+            if let Some(h) = &self.nodes[i].props.on_pointer_move {
+                told.push((h.clone(), i));
+            }
+        }
+        for (h, i) in told {
+            let r = self.on_screen(i);
+            let at = Point::new(p.x - r.x, p.y - r.y);
+            self.act(|s, a| h(s, a, at));
+        }
     }
 
     /// Makes `path` (root first) the hovered nodes and tells the ones that changed.

@@ -47,6 +47,7 @@ pub(crate) fn downcast_mut<S: 'static>(any: &mut AnyState) -> &mut S {
 pub(crate) type Handler = Rc<dyn Fn(&mut AnyState, &mut Act)>;
 pub(crate) type HoverHandler = Rc<dyn Fn(&mut AnyState, &mut Act, bool)>;
 pub(crate) type DragHandler = Rc<dyn Fn(&mut AnyState, &mut Act, DragEvent)>;
+pub(crate) type PointerMoveHandler = Rc<dyn Fn(&mut AnyState, &mut Act, Point)>;
 pub(crate) type WheelHandler = Rc<dyn Fn(&mut AnyState, &mut Act, WheelEvent)>;
 pub(crate) type KeyHandler = Rc<dyn Fn(&mut AnyState, &mut Act, &KeyEvent) -> bool>;
 pub(crate) type DropHandler = Rc<dyn Fn(&mut AnyState, &mut Act, &DropEvent)>;
@@ -593,6 +594,8 @@ pub(crate) struct Props {
     pub on_press: Option<Handler>,
     pub on_hover: Option<HoverHandler>,
     pub on_drag: Option<DragHandler>,
+    /// Runs as the pointer moves over the element, with the point in its own box.
+    pub on_pointer_move: Option<PointerMoveHandler>,
     pub on_wheel: Option<WheelHandler>,
     /// For which modifiers the element's `on_wheel` takes the wheel from what is inside it.
     pub wheel_claim: Option<Rc<dyn Fn(Mods) -> bool>>,
@@ -783,6 +786,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             on_press: None,
             on_hover: None,
             on_drag: None,
+            on_pointer_move: None,
             on_wheel: None,
             wheel_claim: None,
             on_key: None,
@@ -1650,6 +1654,23 @@ impl<S: 'static> El<S> {
     #[track_caller]
     pub fn on_drag_with(mut self, handler: impl Fn(&mut S, &mut Act, DragEvent) + 'static) -> Self {
         self.p().on_drag = Some(Rc::new(move |s, a, e| handler(downcast_mut::<S>(s), a, e)));
+        self
+    }
+
+    /// Runs each time the pointer moves while it is over the element or anything in it, with
+    /// where the pointer is in the element's own box: logical px from the top left corner of
+    /// the box as it is on the screen (not window coordinates). The pointer coming onto the
+    /// element is a move too. For a card that follows the pointer, a tilt or a glow that
+    /// tracks it. Only elements with this handler are told, so moves cost nothing when none
+    /// has one.
+    #[track_caller]
+    pub fn on_pointer_move_with(
+        mut self,
+        handler: impl Fn(&mut S, &mut Act, Point) + 'static,
+    ) -> Self {
+        self.p().on_pointer_move = Some(Rc::new(move |s, a, at| {
+            handler(downcast_mut::<S>(s), a, at)
+        }));
         self
     }
 
