@@ -308,7 +308,7 @@ impl Page {
                 "GPU Gauge & Sparkline telemetry, live StatusIndicator, copyable CLI Snippet, bulk ActionBar, inline Popconfirm, Gregorian DateRangePicker, dual-pane Transfer, and structured ResultView."
             }
             Page::Systems => {
-                "Tracker, DeltaBar & CategoryBar telemetry, ColorWheel, AlignmentMatrix, Persona & TeachingBubble, workflow badges, HotkeySheet, and interactive Terminal."
+                "Tracker, DeltaBar & CategoryBar telemetry, ColorWheel, AlignmentMatrix, User & TeachingBubble, workflow badges, HotkeySheet, and interactive Terminal."
             }
             Page::DevTools => {
                 "TraceWaterfall, collapsible JsonViewer, filterable LogViewer, KanbanBoard, and ContextualSaveBar."

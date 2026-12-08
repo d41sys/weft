@@ -1,11 +1,19 @@
-//! User identity [`Persona`] with live [`Presence`] badge ring.
+//! [`User`]: who someone is at a glance (picture, name, a line under it, a tag), with live
+//! [`Presence`], a loading state, and an account menu.
 
-use weft::{Align, Cx, El, Key, Role, col, row, text};
+use std::rc::Rc;
+
+use weft::{Align, Cross, Cx, El, Key, Picture, Role, Side, col, row, text};
 
 use crate::avatar::Avatar;
 use crate::choice::Tone;
+use crate::context_menu::MenuOption;
+use crate::dropdown::{Dropdown, DropdownModel};
+use crate::look::{held, hover, quick};
+use crate::progress::Skeleton;
+use crate::tag::{Tag, TagSize};
 
-/// Live availability presence state overlaid on a [`Persona`] avatar.
+/// Live availability presence state overlaid on a [`User`] avatar.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Presence {
     /// Available / active (green).
@@ -42,9 +50,9 @@ impl Presence {
     }
 }
 
-/// Visual size scale for a [`Persona`].
+/// Visual size scale for a [`User`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum PersonaSize {
+pub enum UserSize {
     /// Compact `28px` avatar.
     Small,
     /// Standard `36px` avatar.
@@ -54,41 +62,63 @@ pub enum PersonaSize {
     Large,
 }
 
-impl PersonaSize {
+impl UserSize {
     fn avatar_px(self) -> f32 {
         match self {
-            PersonaSize::Small => 28.0,
-            PersonaSize::Medium => 36.0,
-            PersonaSize::Large => 44.0,
+            UserSize::Small => 28.0,
+            UserSize::Medium => 36.0,
+            UserSize::Large => 44.0,
         }
     }
 }
 
-/// Rich user identity badge combining initials avatar, presence indicator, name, secondary title,
-/// and optional trailing element.
-pub struct Persona<S> {
+/// The menu a [`User`] opens, and whether it is open.
+struct Menu<S> {
+    items: Vec<MenuOption<S>>,
+    open: bool,
+    on_open: Option<Rc<dyn Fn(&mut S, bool)>>,
+    side: Side,
+    cross: Cross,
+    min_width: Option<f32>,
+}
+
+/// Who someone is at a glance: an avatar (initials or a picture, with a presence badge), the
+/// name, a line under it, a [`Tag`] beside the name, and an optional trailing element.
+///
+/// While [`User::loading`] it shows placeholders in their place and tells tools it is busy.
+/// Given [`User::menu`] the whole row is the trigger of an account menu: a button named by the
+/// person, keyed with the user's key (`"user"` when it has none), opening `<key>:menu`.
+pub struct User<S> {
     key: Option<Key>,
     name: String,
     secondary: Option<String>,
     initials: Option<String>,
+    picture: Option<Picture>,
     presence: Option<Presence>,
     tone: Tone,
-    size: PersonaSize,
+    size: UserSize,
+    tag: Option<(String, Tone)>,
+    loading: bool,
     trailing: Option<El<S>>,
+    menu: Option<Menu<S>>,
 }
 
-impl<S: 'static> Persona<S> {
-    /// Creates a persona for `name`.
-    pub fn new(name: impl Into<String>) -> Persona<S> {
-        Persona {
+impl<S: 'static> User<S> {
+    /// Creates a user called `name`.
+    pub fn new(name: impl Into<String>) -> User<S> {
+        User {
             key: None,
             name: name.into(),
             secondary: None,
             initials: None,
+            picture: None,
             presence: None,
             tone: Tone::Neutral,
-            size: PersonaSize::Medium,
+            size: UserSize::Medium,
+            tag: None,
+            loading: false,
             trailing: None,
+            menu: None,
         }
     }
 
@@ -110,6 +140,12 @@ impl<S: 'static> Persona<S> {
         self
     }
 
+    /// Shows this picture in the avatar in place of the initials once it has loaded.
+    pub fn picture(mut self, picture: Picture) -> Self {
+        self.picture = Some(picture);
+        self
+    }
+
     /// Overlays a live presence badge at the bottom-right of the avatar.
     pub fn presence(mut self, state: Presence) -> Self {
         self.presence = Some(state);
@@ -122,9 +158,22 @@ impl<S: 'static> Persona<S> {
         self
     }
 
-    /// Sets the persona size scale (`Small`, `Medium`, `Large`).
-    pub fn size(mut self, size: PersonaSize) -> Self {
+    /// Sets the size scale (`Small`, `Medium`, `Large`).
+    pub fn size(mut self, size: UserSize) -> Self {
         self.size = size;
+        self
+    }
+
+    /// A small [`Tag`] after the name in `tone`, such as a role ("Admin") or a plan ("Pro").
+    pub fn tag(mut self, words: impl Into<String>, tone: Tone) -> Self {
+        self.tag = Some((words.into(), tone));
+        self
+    }
+
+    /// While `true`, placeholders stand in for the avatar and the words, and tools hear that
+    /// the user is busy loading.
+    pub fn loading(mut self, on: bool) -> Self {
+        self.loading = on;
         self
     }
 
@@ -134,56 +183,172 @@ impl<S: 'static> Persona<S> {
         self
     }
 
-    /// Builds the persona element.
+    /// Makes the user the trigger of a menu of these options (account, settings, sign out).
+    pub fn menu(mut self, items: Vec<MenuOption<S>>) -> Self {
+        self.menu = Some(Menu {
+            items,
+            open: false,
+            on_open: None,
+            side: Side::Bottom,
+            cross: Cross::Start,
+            min_width: None,
+        });
+        self
+    }
+
+    fn menu_mut(&mut self) -> &mut Menu<S> {
+        self.menu.get_or_insert_with(|| Menu {
+            items: Vec::new(),
+            open: false,
+            on_open: None,
+            side: Side::Bottom,
+            cross: Cross::Start,
+            min_width: None,
+        })
+    }
+
+    /// Whether the menu is showing.
+    pub fn open(mut self, open: bool) -> Self {
+        self.menu_mut().open = open;
+        self
+    }
+
+    /// Called with `true` when the user is pressed to open the menu, `false` when it closes.
+    pub fn on_open(mut self, f: impl Fn(&mut S, bool) + 'static) -> Self {
+        self.menu_mut().on_open = Some(Rc::new(f));
+        self
+    }
+
+    /// Reads the menu's open state from `model` and keeps it there, through `get`.
+    pub fn bind(
+        mut self,
+        model: &DropdownModel,
+        get: impl Fn(&mut S) -> &mut DropdownModel + 'static,
+    ) -> Self {
+        let m = self.menu_mut();
+        m.open = model.is_open();
+        m.on_open = Some(Rc::new(move |s, open| get(s).set_open(open)));
+        self
+    }
+
+    /// Where the menu opens against the user; below, lined up with the start, by default.
+    pub fn menu_placement(mut self, side: Side, cross: Cross) -> Self {
+        let m = self.menu_mut();
+        m.side = side;
+        m.cross = cross;
+        self
+    }
+
+    /// The narrowest the menu may be.
+    pub fn menu_min_width(mut self, px: f32) -> Self {
+        self.menu_mut().min_width = Some(px);
+        self
+    }
+
+    /// Builds the user element (and its menu while open).
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let letters = self.initials.unwrap_or_else(|| derive_initials(&self.name));
-
-        let mut avatar = Avatar::new(self.name.clone(), letters)
-            .size(self.size.avatar_px())
-            .tone(self.tone);
-        if let Some(pres) = self.presence {
-            avatar = avatar.status(pres.tone(), pres.label());
-            if pres == Presence::DoNotDisturb {
-                avatar = avatar.status_bar(true);
-            }
-        }
-        let coin = avatar.build(cx).a11y_hidden(true);
-
-        let mut info = col().grow(1.0).min_w(0.0).gap(1.0).child(
-            text(self.name.clone())
-                .font_size(match self.size {
-                    PersonaSize::Small => t.text.xs.size,
-                    PersonaSize::Medium => t.text.sm.size,
-                    PersonaSize::Large => t.text.md.size,
-                })
-                .weight(t.text.weight.medium)
-                .color(c.text_strong),
-        );
-        if let Some(sec) = self.secondary {
-            info = info.child(text(sec).font_size(t.text.xs.size).color(c.text_muted));
-        }
-
-        let a11y_name = match self.presence {
-            Some(p) => format!("{}, {}", self.name, p.label()),
-            None => self.name,
+        let px = self.size.avatar_px();
+        let name_size = match self.size {
+            UserSize::Small => t.text.xs.size,
+            UserSize::Medium => t.text.sm.size,
+            UserSize::Large => t.text.md.size,
         };
+
+        let (coin, info) = if self.loading {
+            let lines = col()
+                .grow(1.0)
+                .min_w(0.0)
+                .gap(4.0)
+                .child(Skeleton::rect(name_size).w(px * 3.0).build(cx))
+                .child(Skeleton::rect(t.text.xs.size).w(px * 2.0).build(cx));
+            (Skeleton::circle(px).build(cx), lines)
+        } else {
+            let letters = self
+                .initials
+                .clone()
+                .unwrap_or_else(|| derive_initials(&self.name));
+            let mut avatar = Avatar::new(self.name.clone(), letters)
+                .size(px)
+                .tone(self.tone);
+            if let Some(p) = self.picture {
+                avatar = avatar.picture(p);
+            }
+            if let Some(pres) = self.presence {
+                avatar = avatar.status(pres.tone(), pres.label());
+                if pres == Presence::DoNotDisturb {
+                    avatar = avatar.status_bar(true);
+                }
+            }
+            let mut head = row().align(Align::Center).gap(t.spacing.s2).child(
+                text(self.name.clone())
+                    .font_size(name_size)
+                    .weight(t.text.weight.medium)
+                    .color(c.text_strong),
+            );
+            if let Some((words, tone)) = &self.tag {
+                head = head.child(
+                    Tag::new(words.clone())
+                        .tone(*tone)
+                        .size(TagSize::Small)
+                        .build(cx),
+                );
+            }
+            let mut info = col().grow(1.0).min_w(0.0).gap(1.0).child(head);
+            if let Some(sec) = &self.secondary {
+                info = info.child(
+                    text(sec.clone())
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted),
+                );
+            }
+            (avatar.build(cx), info)
+        };
+
+        let mut a11y_name = self.name.clone();
+        if let Some(p) = self.presence {
+            a11y_name = format!("{a11y_name}, {}", p.label());
+        }
+        if let Some((words, _)) = &self.tag {
+            a11y_name = format!("{a11y_name}, {words}");
+        }
         let mut r = row()
-            .role(Role::Group)
-            .label(a11y_name)
             .w_full()
             .align(Align::Center)
             .gap(t.spacing.s2 + 2.0)
-            .child(coin)
+            .child(coin.a11y_hidden(true))
             .child(info);
-        if let Some(k) = self.key {
-            r = r.key(k);
-        }
         if let Some(tr) = self.trailing {
             r = r.child(tr);
         }
-        r
+
+        let Some(menu) = self.menu else {
+            r = r.role(Role::Group).label(a11y_name).busy(self.loading);
+            if let Some(k) = self.key {
+                r = r.key(k);
+            }
+            return r;
+        };
+        let key = self.key.unwrap_or_else(|| Key::from("user"));
+        let r = r
+            .pad_xy(t.spacing.s2, t.spacing.s1)
+            .radius(t.radii.medium)
+            .animate(quick(t))
+            .hover_fill(hover(t))
+            .pressed_fill(held(t))
+            .busy(self.loading);
+        let mut d = Dropdown::custom(key, a11y_name, r)
+            .items(menu.items)
+            .open(menu.open)
+            .placement(menu.side, menu.cross);
+        if let Some(f) = menu.on_open {
+            d = d.on_open(move |s, open| f(s, open));
+        }
+        if let Some(w) = menu.min_width {
+            d = d.min_width(w);
+        }
+        d.build(cx).w_full()
     }
 }
 

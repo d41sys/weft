@@ -1,12 +1,12 @@
 //! Systems & Studio showcase: [`Tracker`], [`DeltaBar`],
-//! [`CategoryBar`], [`AlignmentMatrix`], [`ColorWheel`], [`Persona`], [`Tag::workflow`],
+//! [`CategoryBar`], [`AlignmentMatrix`], [`ColorWheel`], [`User`], [`Tag::workflow`],
 //! [`HotkeySheet`], [`TeachingBubble`], and [`Terminal`].
 
 use weft::{Align, Builtin, Cx, El, Family, col, row, text, wrap_row};
 use weft_kit::{
     AlignmentMatrix, CategoryBar, CategorySlice, ColorWheel, DeltaBar, HotkeyBinding, HotkeyGroup,
-    HotkeySheet, Persona, PersonaSize, Presence, Tag, TagSize, TeachingBubble, Terminal,
-    TerminalLine, Tone, Tracker, TrackerSlice, WorkflowState,
+    HotkeySheet, Presence, Tag, TagSize, TeachingBubble, Terminal, TerminalLine, Tone, Tracker,
+    TrackerSlice, User, UserSize, WorkflowState,
 };
 
 use super::readout;
@@ -129,9 +129,9 @@ pub fn systems(s: &Kit, cx: &Cx) -> El<Kit> {
         ),
     );
 
-    // 3. Persona + Workflow Badges
+    // 3. User + Workflow Badges
     let identity_panel = panel(
-        "Persona & StateLabel",
+        "User & StateLabel",
         "Presence-ring identity rows paired with semantic workflow state pills.",
         col()
             .w_full()
@@ -141,7 +141,7 @@ pub fn systems(s: &Kit, cx: &Cx) -> El<Kit> {
                     .w_full()
                     .gap(10.0)
                     .child(
-                        Persona::new("Ada Lovelace")
+                        User::new("Ada Lovelace")
                             .key("sys-p-ada")
                             .secondary("Graphics Lead · Metal")
                             .presence(Presence::Available)
@@ -154,7 +154,7 @@ pub fn systems(s: &Kit, cx: &Cx) -> El<Kit> {
                             .build(cx),
                     )
                     .child(
-                        Persona::new("Ken Thompson")
+                        User::new("Ken Thompson")
                             .key("sys-p-ken")
                             .secondary("Systems · CoreText")
                             .presence(Presence::Busy)
@@ -167,11 +167,11 @@ pub fn systems(s: &Kit, cx: &Cx) -> El<Kit> {
                             .build(cx),
                     )
                     .child(
-                        Persona::new("Margaret Hamilton")
+                        User::new("Margaret Hamilton")
                             .key("sys-p-mh")
                             .secondary("Reliability · CI")
                             .presence(Presence::Away)
-                            .size(PersonaSize::Medium)
+                            .size(UserSize::Medium)
                             .trailing(
                                 Tag::workflow(WorkflowState::Merged)
                                     .size(TagSize::Small)

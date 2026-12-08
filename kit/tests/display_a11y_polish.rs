@@ -1,5 +1,5 @@
 //! Accessibility & arithmetic safety regression tests for Wave 15C (#294):
-//! `Breadcrumb`, `Tag::workflow`, `Persona`, `Timeline`, and `Note` diffstat (`kit/src/notes.rs`).
+//! `Breadcrumb`, `Tag::workflow`, `User`, `Timeline`, and `Note` diffstat (`kit/src/notes.rs`).
 
 #![forbid(unsafe_code)]
 
@@ -7,8 +7,8 @@ use accesskit::{Live as AkLive, Node, Role as AkRole};
 use serde_json::Value;
 use weft::{Builtin, Cx, El, Runtime, col};
 use weft_kit::{
-    Breadcrumb, Note, NoteStepStatus, Persona, PersonaSize, Presence, Tag, TagSize, Timeline,
-    TimelineItem, Tone, WorkflowState,
+    Breadcrumb, Note, NoteStepStatus, Presence, Tag, TagSize, Timeline, TimelineItem, Tone, User,
+    UserSize, WorkflowState,
 };
 
 fn visible_images(nodes: &[(accesskit::NodeId, Node)]) -> Vec<&Node> {
@@ -204,18 +204,18 @@ fn persona_hides_decorative_initials_coin_from_accesskit() {
             .w(400.0)
             .gap(8.0)
             .child(
-                Persona::new("Ada Lovelace")
+                User::new("Ada Lovelace")
                     .key("p-ada")
                     .secondary("Graphics Lead")
                     .presence(Presence::Available)
-                    .size(PersonaSize::Medium)
+                    .size(UserSize::Medium)
                     .tone(Tone::Accent)
                     .build(cx),
             )
             .child(
-                Persona::new("Ken Thompson")
+                User::new("Ken Thompson")
                     .key("p-ken")
-                    .size(PersonaSize::Small)
+                    .size(UserSize::Small)
                     .build(cx),
             )
     }
@@ -347,7 +347,7 @@ fn all_five_display_widgets_settle_to_zero_hz_idle() {
             .child(Breadcrumb::new("b", "Path", ["Root", "Kit", "Display"]).build(cx))
             .child(Tag::workflow(WorkflowState::Open).key("s").build(cx))
             .child(
-                Persona::new("Grace Hopper")
+                User::new("Grace Hopper")
                     .key("p")
                     .secondary("Compiler Architect")
                     .presence(Presence::Available)
