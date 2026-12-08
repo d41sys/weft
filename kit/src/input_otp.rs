@@ -4,6 +4,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Cx, El, Family, Key, KeyEvent, Role, col, el, row, text};
 
+use crate::input_shell::{InputShell, InputSize};
 use crate::look::{Handler, hover, hover_selected, pressable, quick, selected_fill};
 
 /// State for an [`InputOtp`] verification code field.
@@ -204,12 +205,12 @@ impl<S: 'static> InputOtp<S> {
                         .shrink(0.0),
                 );
             }
-            let mut strip = row()
-                .align(Align::Center)
-                .fill(c.raised)
-                .border(1.0, c.line)
-                .radius(t.radii.medium)
-                .clip();
+            let group_focused = (start..end).any(|i| cx.is_focused(&format!("{}:s{i}", self.key)));
+            let mut strip = InputShell::new()
+                .size(InputSize::Large)
+                .focused(group_focused)
+                .gap(0.0)
+                .pad_x(0.0, 0.0);
 
             for i in start..end {
                 if i > start {
@@ -287,7 +288,7 @@ impl<S: 'static> InputOtp<S> {
                     .child(el().w_full().h(2.0).fill(weft::Color::TRANSPARENT));
                 strip = strip.child(pressable(t, cell, false).focus_ring(weft::Color::TRANSPARENT));
             }
-            root = root.child(strip);
+            root = root.child(strip.build(cx).clip());
             start = end;
         }
         root

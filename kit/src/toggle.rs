@@ -1,69 +1,66 @@
-//! Pressable [`Toggle`], single/multi-select [`ToggleGroup`], and seamless attached
-//! [`ButtonGroup`].
+//! Toggles on [`Button`]: a pressable [`Toggle`], a single/multi-select [`ToggleGroup`], and an
+//! attached [`ButtonGroup`]. Each of their buttons is a [`Button`] or an [`IconButton`].
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Nav, Role, el, icon, row, text};
+use weft::{Act, Align, Builtin, Cx, El, Key, Nav, Role, el, row};
 
-use crate::look::{Handler, PRESS_SCALE, held, hover, pressable, quick, selected_fill};
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::look::{Action, Handler};
 
-/// Visual style of a [`Toggle`] or [`ToggleGroup`].
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum ToggleVariant {
-    /// Transparent at rest; highlights with muted neutral fill on hover or when pressed.
-    #[default]
-    Default,
-    /// Raised surface with `1px` border.
-    Outline,
-}
-
-/// Height scale of a [`Toggle`] or [`ToggleGroup`] (`32` / `36` / `40` px).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum ToggleSize {
-    /// Compact 32px height.
-    Small,
-    /// Standard 36px height.
-    #[default]
-    Medium,
-    /// Prominent 40px height.
-    Large,
-}
-
-impl ToggleSize {
-    fn height(self) -> f32 {
-        match self {
-            ToggleSize::Small => 32.0,
-            ToggleSize::Medium => 36.0,
-            ToggleSize::Large => 40.0,
+/// The button of a toggle: an [`IconButton`] when it shows its picture alone, else a [`Button`].
+#[allow(clippy::too_many_arguments)]
+fn toggle_button<S: 'static>(
+    cx: &Cx,
+    key: Key,
+    label: String,
+    glyph: Option<Builtin>,
+    show_label: bool,
+    on: bool,
+    variant: ButtonVariant,
+    size: ButtonSize,
+    disabled: bool,
+    press: Option<Action<S>>,
+) -> El<S> {
+    match glyph {
+        Some(g) if !show_label => {
+            let mut b = IconButton::new(key, label, g)
+                .variant(variant)
+                .size(size)
+                .selected(on)
+                .disabled(disabled);
+            if let Some(f) = press {
+                b = b.on_press(move |s, a| f(s, a));
+            }
+            b.build(cx)
         }
-    }
-
-    fn pad_x(self) -> f32 {
-        match self {
-            ToggleSize::Small => 8.0,
-            ToggleSize::Medium => 10.0,
-            ToggleSize::Large => 12.0,
-        }
-    }
-
-    fn glyph(self) -> f32 {
-        match self {
-            ToggleSize::Small => 14.0,
-            ToggleSize::Medium => 15.0,
-            ToggleSize::Large => 17.0,
+        _ => {
+            let mut b = Button::new(key, label)
+                .variant(variant)
+                .size(size)
+                .selected(on)
+                .disabled(disabled);
+            if let Some(g) = glyph {
+                b = b.icon(g);
+            }
+            if let Some(f) = press {
+                b = b.on_press(move |s, a| f(s, a));
+            }
+            b.build(cx)
         }
     }
 }
 
-/// A two-state pressable toggle button (e.g. Bold, Italic, Mute, Grid view).
+/// A two-state [`Button`] (Bold, Italic, Mute, Grid view): tools hear it as pressed or not, and
+/// it is lit while it is on. Ghost and medium unless told otherwise.
 pub struct Toggle<S> {
     key: Key,
     label: String,
     glyph: Option<Builtin>,
     show_label: bool,
     pressed: bool,
-    variant: ToggleVariant,
-    size: ToggleSize,
+    variant: ButtonVariant,
+    size: ButtonSize,
     disabled: bool,
     on_change: Option<Handler<S, bool>>,
 }
@@ -77,8 +74,8 @@ impl<S: 'static> Toggle<S> {
             glyph: None,
             show_label: true,
             pressed,
-            variant: ToggleVariant::Default,
-            size: ToggleSize::Medium,
+            variant: ButtonVariant::Ghost,
+            size: ButtonSize::Medium,
             disabled: false,
             on_change: None,
         }
@@ -90,20 +87,21 @@ impl<S: 'static> Toggle<S> {
         self
     }
 
-    /// Controls whether the text label is visually shown beside the icon.
+    /// Controls whether the text label is visually shown beside the icon (an icon-only toggle is
+    /// an [`IconButton`]).
     pub fn show_label(mut self, on: bool) -> Self {
         self.show_label = on;
         self
     }
 
-    /// Sets the visual variant (`Default` or `Outline`).
-    pub fn variant(mut self, variant: ToggleVariant) -> Self {
+    /// Sets the button variant ([`ButtonVariant::Ghost`] unless told otherwise).
+    pub fn variant(mut self, variant: ButtonVariant) -> Self {
         self.variant = variant;
         self
     }
 
-    /// Sets the button height scale (`Small`, `Medium`, or `Large`).
-    pub fn size(mut self, size: ToggleSize) -> Self {
+    /// Sets the button size.
+    pub fn size(mut self, size: ButtonSize) -> Self {
         self.size = size;
         self
     }
@@ -122,68 +120,22 @@ impl<S: 'static> Toggle<S> {
 
     /// Builds the toggle button element.
     pub fn build(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let c = &t.colors;
-        let on = self.pressed;
-        let next = !on;
-        let ink = if on { c.text_strong } else { c.text_muted };
-        let fill = if on {
-            selected_fill(t)
-        } else if self.variant == ToggleVariant::Outline {
-            c.raised
-        } else {
-            Color::TRANSPARENT
-        };
-
-        let mut btn = row()
-            .key(self.key)
-            .role(Role::Button)
-            .label(self.label.clone())
-            .checked(on)
-            .h(self.size.height())
-            .min_w(self.size.height())
-            .shrink(0.0)
-            .center()
-            .gap(6.0)
-            .pad_xy(
-                if self.show_label || self.glyph.is_none() {
-                    self.size.pad_x()
-                } else {
-                    0.0
-                },
-                0.0,
-            )
-            .radius(t.radii.small)
-            .fill(fill)
-            .hover_fill(if on {
-                crate::look::hover_selected(t)
-            } else {
-                hover(t)
-            })
-            .pressed_fill(held(t))
-            .pressed_scale(PRESS_SCALE)
-            .animate(quick(t));
-
-        if self.variant == ToggleVariant::Outline {
-            btn = btn.border(1.0, c.line).hover_border(c.line_strong);
-        }
-        if let Some(g) = self.glyph {
-            btn = btn.child(icon(g).size(self.size.glyph()).color(ink).el());
-        }
-        if self.show_label || self.glyph.is_none() {
-            btn = btn.child(
-                text(self.label)
-                    .font_size(t.text.sm.size)
-                    .weight(t.text.weight.medium)
-                    .color(ink),
-            );
-        }
-        if let Some(cb) = self.on_change
-            && !self.disabled
-        {
-            btn = btn.on_press_with(move |s, a| cb(s, a, next));
-        }
-        pressable(t, btn, self.disabled)
+        let next = !self.pressed;
+        let press = self.on_change.map(|cb| {
+            Rc::new(move |s: &mut S, a: &mut Act| cb(s, a, next)) as Rc<dyn Fn(&mut S, &mut Act)>
+        });
+        toggle_button(
+            cx,
+            self.key,
+            self.label,
+            self.glyph,
+            self.show_label,
+            self.pressed,
+            self.variant,
+            self.size,
+            self.disabled,
+            press,
+        )
     }
 }
 
@@ -233,15 +185,16 @@ impl ToggleGroupItem {
     }
 }
 
-/// A horizontal row of related [`ToggleGroupItem`]s supporting single or multi-selection
-/// (with arrow-key navigation and seamless outline or spaced layout).
+/// A row of related toggles ([`ToggleGroupItem`]s), one or many of which are on, walked with the
+/// arrow keys. [`ButtonVariant::Outline`] (the default) joins them in one framed strip with lines
+/// between them; any other variant spaces them apart as buttons of that variant.
 pub struct ToggleGroup<S> {
     key: Key,
     label: String,
     items: Vec<ToggleGroupItem>,
     active: Vec<String>,
-    variant: ToggleVariant,
-    size: ToggleSize,
+    variant: ButtonVariant,
+    size: ButtonSize,
     on_toggle: Option<Handler<S, String>>,
 }
 
@@ -257,8 +210,8 @@ impl<S: 'static> ToggleGroup<S> {
             label: label.into(),
             items: Vec::new(),
             active: active.into_iter().map(Into::into).collect(),
-            variant: ToggleVariant::Outline,
-            size: ToggleSize::Medium,
+            variant: ButtonVariant::Outline,
+            size: ButtonSize::Medium,
             on_toggle: None,
         }
     }
@@ -269,14 +222,14 @@ impl<S: 'static> ToggleGroup<S> {
         self
     }
 
-    /// Sets the visual variant (`Default` spaced or `Outline` attached).
-    pub fn variant(mut self, variant: ToggleVariant) -> Self {
+    /// Sets the variant: `Outline` attached, any other spaced.
+    pub fn variant(mut self, variant: ButtonVariant) -> Self {
         self.variant = variant;
         self
     }
 
-    /// Sets the height scale (`Small`, `Medium`, or `Large`).
-    pub fn size(mut self, size: ToggleSize) -> Self {
+    /// Sets the button size.
+    pub fn size(mut self, size: ButtonSize) -> Self {
         self.size = size;
         self
     }
@@ -291,7 +244,7 @@ impl<S: 'static> ToggleGroup<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let attached = self.variant == ToggleVariant::Outline;
+        let attached = self.variant == ButtonVariant::Outline;
         let mut strip = row()
             .key(self.key.clone())
             .role(Role::Group)
@@ -299,90 +252,64 @@ impl<S: 'static> ToggleGroup<S> {
             .align(Align::Center)
             .shrink(0.0)
             .arrow_nav(Nav::Horizontal);
-
         if attached {
-            strip = strip
-                .fill(c.raised)
-                .border(1.0, c.line)
-                .radius(t.radii.medium)
-                .clip();
+            strip = attach(t, strip);
         } else {
             strip = strip.gap(t.spacing.s1);
         }
-
+        let inner_h = self.size.height() - 2.0;
         for (i, item) in self.items.into_iter().enumerate() {
             if attached && i > 0 {
-                strip = strip.child(el().w(1.0).h(self.size.height() - 2.0).fill(c.line));
+                strip = strip.child(el().w(1.0).h(inner_h).fill(c.line));
             }
             let on = self.active.iter().any(|id| id == &item.id);
-            let ink = if on { c.text_strong } else { c.text_muted };
-            let h = if attached {
-                self.size.height() - 2.0
-            } else {
-                self.size.height()
-            };
-            let mut btn = row()
-                .key(format!("{}:{}", self.key, item.id))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(item.label.clone())
-                .checked(on)
-                .h(h)
-                .min_w(h)
-                .shrink(0.0)
-                .center()
-                .gap(6.0)
-                .pad_xy(
-                    if item.show_label || item.icon.is_none() {
-                        self.size.pad_x()
-                    } else {
-                        0.0
-                    },
-                    0.0,
-                )
-                .radius(if attached { 0.0 } else { t.radii.small })
-                .fill(if on {
-                    selected_fill(t)
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if on {
-                    crate::look::hover_selected(t)
-                } else {
-                    hover(t)
-                })
-                .pressed_fill(held(t))
-                .animate(quick(t));
-
-            if let Some(g) = item.icon {
-                btn = btn.child(icon(g).size(self.size.glyph()).color(ink).el());
-            }
-            if item.show_label || item.icon.is_none() {
-                btn = btn.child(
-                    text(item.label)
-                        .font_size(t.text.sm.size)
-                        .weight(t.text.weight.medium)
-                        .color(ink),
-                );
-            }
-            if let Some(cb) = &self.on_toggle
-                && !item.disabled
-            {
+            let press = self.on_toggle.as_ref().map(|cb| {
                 let cb = Rc::clone(cb);
-                let id = item.id;
-                btn = btn.on_press_with(move |s, a| cb(s, a, id.clone()));
-            }
-            strip = strip.child(pressable(t, btn, item.disabled));
+                let id = item.id.clone();
+                Rc::new(move |s: &mut S, a: &mut Act| cb(s, a, id.clone()))
+                    as Rc<dyn Fn(&mut S, &mut Act)>
+            });
+            let b = toggle_button(
+                cx,
+                format!("{}:{}", self.key, item.id).into(),
+                item.label,
+                item.icon,
+                item.show_label,
+                on,
+                if attached {
+                    ButtonVariant::Ghost
+                } else {
+                    self.variant
+                },
+                self.size,
+                item.disabled,
+                press,
+            );
+            strip = strip.child(if attached {
+                b.h(inner_h).min_w(inner_h).radius(0.0)
+            } else {
+                b
+            });
         }
         strip
     }
 }
 
-/// Seamless attached [`ButtonGroup`]: joins related action
-/// buttons with shared outer corner radius, hairline dividers,.
+/// The frame of an attached strip of buttons: raised, a line round it, its corners clipped.
+fn attach<S>(t: &weft::Theme, strip: El<S>) -> El<S> {
+    strip
+        .fill(t.colors.raised)
+        .border(1.0, t.colors.line)
+        .radius(t.radii.medium)
+        .clip()
+}
+
+/// Related action buttons joined in one framed strip, with lines between them. Each is a ghost
+/// [`Button`] ([`ButtonGroup::button`]) or an element of the app's ([`ButtonGroup::child`]).
 pub struct ButtonGroup<S> {
     key: Key,
     label: String,
+    size: ButtonSize,
     items: Vec<El<S>>,
 }
 
@@ -392,17 +319,24 @@ impl<S: 'static> ButtonGroup<S> {
         ButtonGroup {
             key: key.into(),
             label: label.into(),
+            size: ButtonSize::Medium,
             items: Vec::new(),
         }
     }
 
-    /// Appends one interactive button (or text segment) to the attached strip.
+    /// Sets the size of the group's buttons (set it before [`ButtonGroup::button`]).
+    pub fn size(mut self, size: ButtonSize) -> Self {
+        self.size = size;
+        self
+    }
+
+    /// Appends one interactive element (a button, a text segment) to the strip.
     pub fn child(mut self, item: El<S>) -> Self {
         self.items.push(item);
         self
     }
 
-    /// Appends a styled outline-matching group button with `label` and optional `glyph`.
+    /// Appends a ghost [`Button`] with `label` and an optional picture.
     pub fn button(
         self,
         cx: &Cx,
@@ -411,52 +345,34 @@ impl<S: 'static> ButtonGroup<S> {
         glyph: Option<Builtin>,
         on_press: impl Fn(&mut S, &mut Act) + 'static,
     ) -> Self {
-        let t = cx.theme();
-        let c = &t.colors;
-        let label = label.into();
-        let mut btn = row()
-            .key(key)
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label(label.clone())
-            .h(34.0)
-            .pad_xy(t.spacing.s3, 0.0)
-            .gap(6.0)
-            .center()
-            .fill(Color::TRANSPARENT)
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
-            .animate(quick(t))
-            .on_press_with(on_press);
+        let mut b = Button::new(key, label)
+            .variant(ButtonVariant::Ghost)
+            .size(self.size)
+            .on_press(on_press);
         if let Some(g) = glyph {
-            btn = btn.child(icon(g).size(14.0).color(c.text_strong).el());
+            b = b.icon(g);
         }
-        btn = btn.child(
-            text(label)
-                .font_size(t.text.sm.size)
-                .weight(t.text.weight.medium)
-                .color(c.text_strong),
-        );
-        self.child(pressable(t, btn, false))
+        let inner_h = self.size.height() - 2.0;
+        let el = b.build(cx).h(inner_h).radius(0.0);
+        self.child(el)
     }
 
     /// Builds the attached button group element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
-        let mut out = row()
-            .key(self.key)
-            .role(Role::Group)
-            .label(self.label)
-            .align(Align::Center)
-            .shrink(0.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .clip();
+        let inner_h = self.size.height() - 2.0;
+        let mut out = attach(
+            t,
+            row()
+                .key(self.key)
+                .role(Role::Group)
+                .label(self.label)
+                .align(Align::Center)
+                .shrink(0.0),
+        );
         for (i, item) in self.items.into_iter().enumerate() {
             if i > 0 {
-                out = out.child(el().w(1.0).h(34.0).fill(c.line));
+                out = out.child(el().w(1.0).h(inner_h).fill(t.colors.line));
             }
             out = out.child(item);
         }

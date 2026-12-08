@@ -7,7 +7,7 @@ use weft_kit::{
     AlertDialog, AspectRatio, AvatarGroup, Banner, Button, ButtonGroup, ButtonVariant, Carousel,
     Command, CommandGroup, CommandItem, CommandPalette, CopyButton, Edge, InputOtp, Pagination,
     Rating, SettingsCard, SettingsRow, Sheet, StatCard, StepItem, StepState, Steps, Switch,
-    TextInput, Textarea, Toggle, ToggleGroup, ToggleGroupItem, ToggleVariant, Tone,
+    TextInput, Textarea, Toggle, ToggleGroup, ToggleGroupItem, Tone,
 };
 
 use crate::Kit;
@@ -170,7 +170,7 @@ pub fn blocks(s: &Kit, cx: &Cx) -> El<Kit> {
                     .gap(t.spacing.s2)
                     .child(
                         Toggle::new("blk-tgl", "Pin", s.pinned)
-                            .variant(ToggleVariant::Outline)
+                            .variant(ButtonVariant::Outline)
                             .icon(Builtin::Zap)
                             .on_change(|k: &mut Kit, _, on| k.pinned = on)
                             .build(cx),

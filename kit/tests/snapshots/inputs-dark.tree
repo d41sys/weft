@@ -193,46 +193,46 @@ generic @0,0,1160,980
       generic @249,277,266,53
        text @249,277,266,13 t="24-hour with seconds"
        group #ds-time-24 @249,294,266,36 lb="Time 24h"
-        image @260,305,14,14 deco
-        slider #ds-time-24:hh @276,300,25.69,24 lb="Hour" tab
-         text @282,304.5,13.69,15 t="14"
-        text @303.69,304.5,3.56,15 t=":"
-        slider #ds-time-24:mm @309.25,300,27.49,24 lb="Minute" tab
-         text @315.25,304.5,15.49,15 t="30"
-        text @338.74,304.5,3.56,15 t=":"
-        slider #ds-time-24:ss @344.3,300,27.6,24 lb="Second" tab
-         text @350.3,304.5,15.6,15 t="00"
+        image @260,304.5,15,15 deco
+        slider #ds-time-24:hh @277,300,25.69,24 lb="Hour" tab
+         text @283,304.5,13.69,15 t="14"
+        text @304.69,304.5,3.56,15 t=":"
+        slider #ds-time-24:mm @310.25,300,27.49,24 lb="Minute" tab
+         text @316.25,304.5,15.49,15 t="30"
+        text @339.74,304.5,3.56,15 t=":"
+        slider #ds-time-24:ss @345.3,300,27.6,24 lb="Second" tab
+         text @351.3,304.5,15.6,15 t="00"
       generic @249,342,266,53
        text @249,342,266,13 t="12-hour"
        group #ds-time-12 @249,359,266,36 lb="Time 12h"
-        image @260,370,14,14 deco
-        slider #ds-time-12:hh @276,365,27.22,24 lb="Hour" tab
-         text @282,369.5,15.22,15 t="02"
-        text @305.22,369.5,3.56,15 t=":"
-        slider #ds-time-12:mm @310.78,365,27.49,24 lb="Minute" tab
-         text @316.78,369.5,15.49,15 t="30"
-        button #ds-time-12:ampm @340.26,365,30.42,24 lb="Period" tab
-         text @346.26,369.5,18.42,15 t="PM"
+        image @260,369.5,15,15 deco
+        slider #ds-time-12:hh @277,365,27.22,24 lb="Hour" tab
+         text @283,369.5,15.22,15 t="02"
+        text @306.22,369.5,3.56,15 t=":"
+        slider #ds-time-12:mm @311.78,365,27.49,24 lb="Minute" tab
+         text @317.78,369.5,15.49,15 t="30"
+        button #ds-time-12:ampm @341.26,365,30.42,24 lb="Period" tab
+         text @347.26,369.5,18.42,15 t="PM"
       generic @249,407,266,53
        text @249,407,266,13 t="Combined date & time"
        group #ds-dt @249,424,266,36 lb="Schedule"
-        generic @249,424,147.71,36
-         image @260,435,14,14 deco
-         slider #ds-dt:yyyy @276,430,42.48,24 lb="Year" tab
-          text @282,434.5,30.48,15 t="2026"
-         text @320.48,434.5,5.66,15 t="-"
-         slider #ds-dt:mo @328.14,430,25.19,24 lb="Month" tab
-          text @334.14,434.5,13.19,15 t="12"
-         text @355.33,434.5,5.66,15 t="-"
-         slider #ds-dt:dd @362.99,430,27.71,24 lb="Day" tab
-          text @368.99,434.5,15.71,15 t="04"
-        group #ds-dt:time @404.71,424,93.74,36 lb="Time"
-         image @415.71,435,14,14 deco
-         slider #ds-dt:time:hh @431.71,430,25.69,24 lb="Hour" tab
-          text @437.71,434.5,13.69,15 t="14"
-         text @459.4,434.5,3.56,15 t=":"
-         slider #ds-dt:time:mm @464.96,430,27.49,24 lb="Minute" tab
-          text @470.96,434.5,15.49,15 t="30"
+        generic #ds-dt:date @249,424,148.71,36
+         image @260,434.5,15,15 deco
+         slider #ds-dt:yyyy @277,430,42.48,24 lb="Year" tab
+          text @283,434.5,30.48,15 t="2026"
+         text @321.48,434.5,5.66,15 t="-"
+         slider #ds-dt:mo @329.14,430,25.19,24 lb="Month" tab
+          text @335.14,434.5,13.19,15 t="12"
+         text @356.33,434.5,5.66,15 t="-"
+         slider #ds-dt:dd @363.99,430,27.71,24 lb="Day" tab
+          text @369.99,434.5,15.71,15 t="04"
+        group #ds-dt:time @405.71,424,94.74,36 lb="Time"
+         image @416.71,434.5,15,15 deco
+         slider #ds-dt:time:hh @433.71,430,25.69,24 lb="Hour" tab
+          text @439.71,434.5,13.69,15 t="14"
+         text @461.4,434.5,3.56,15 t=":"
+         slider #ds-dt:time:mm @466.96,430,27.49,24 lb="Minute" tab
+          text @472.96,434.5,15.49,15 t="30"
       text #ds-dt-out @249,472,266,16 t="Scheduled 2026-12-04 14:30"
     generic @548,230,264,364
      heading @565,247,230,18 t="Color picker"
@@ -265,8 +265,8 @@ generic @0,0,1160,980
      heading @845,247,258,18 t="Date picker"
      generic @845,277,258,344
       button #ds-date:trigger @845,277,258,36 lb="Release date: 2026-12-04" tab
-       image @858,288,14,14 deco
-       text @880,287.5,190,15 t="2026-12-04"
+       image @858,287.5,15,15 deco
+       text @881,287.5,189,15 t="2026-12-04"
        image @1078,289,12,12 deco
       group #ds-cal-inline @845,325,260,296 lb="Calendar"
        generic @858,338,234,28

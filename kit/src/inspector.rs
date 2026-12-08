@@ -5,9 +5,9 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text, text_field};
 
+use crate::card::{CardStyle, card_frame};
 use crate::look::{
-    Action, Handler, disclosure_body, disclosure_chevron, held, hover, panel_surface, pressable,
-    quick,
+    Action, Handler, disclosure_body, disclosure_chevron, held, hover, pressable, quick,
 };
 use crate::search::fuzzy_match;
 
@@ -322,8 +322,9 @@ impl<S: 'static> Inspector<S> {
             body = body.child(disclosure_body(sec_key, open, t, rows_col));
         }
 
-        panel_surface(
+        card_frame(
             t,
+            CardStyle::Panel,
             col()
                 .key(self.key)
                 .role(Role::Complementary)

@@ -1,11 +1,11 @@
 //! Systems & Studio showcase: [`Tracker`], [`DeltaBar`],
-//! [`CategoryBar`], [`AlignmentMatrix`], [`ColorWheel`], [`Persona`], [`Badge::workflow`],
+//! [`CategoryBar`], [`AlignmentMatrix`], [`ColorWheel`], [`Persona`], [`Tag::workflow`],
 //! [`HotkeySheet`], [`TeachingBubble`], and [`Terminal`].
 
 use weft::{Align, Builtin, Cx, El, Family, col, row, text, wrap_row};
 use weft_kit::{
-    AlignmentMatrix, Badge, CategoryBar, CategorySlice, ColorWheel, DeltaBar, HotkeyBinding,
-    HotkeyGroup, HotkeySheet, Persona, PersonaSize, Presence, TeachingBubble, Terminal,
+    AlignmentMatrix, CategoryBar, CategorySlice, ColorWheel, DeltaBar, HotkeyBinding, HotkeyGroup,
+    HotkeySheet, Persona, PersonaSize, Presence, Tag, TagSize, TeachingBubble, Terminal,
     TerminalLine, Tone, Tracker, TrackerSlice, WorkflowState,
 };
 
@@ -146,7 +146,11 @@ pub fn systems(s: &Kit, cx: &Cx) -> El<Kit> {
                             .secondary("Graphics Lead · Metal")
                             .presence(Presence::Available)
                             .tone(Tone::Accent)
-                            .trailing(Badge::workflow(WorkflowState::Open).compact(true).build(cx))
+                            .trailing(
+                                Tag::workflow(WorkflowState::Open)
+                                    .size(TagSize::Small)
+                                    .build(cx),
+                            )
                             .build(cx),
                     )
                     .child(
@@ -156,8 +160,8 @@ pub fn systems(s: &Kit, cx: &Cx) -> El<Kit> {
                             .presence(Presence::Busy)
                             .tone(Tone::Success)
                             .trailing(
-                                Badge::workflow(WorkflowState::InProgress)
-                                    .compact(true)
+                                Tag::workflow(WorkflowState::InProgress)
+                                    .size(TagSize::Small)
                                     .build(cx),
                             )
                             .build(cx),
@@ -169,8 +173,8 @@ pub fn systems(s: &Kit, cx: &Cx) -> El<Kit> {
                             .presence(Presence::Away)
                             .size(PersonaSize::Medium)
                             .trailing(
-                                Badge::workflow(WorkflowState::Merged)
-                                    .compact(true)
+                                Tag::workflow(WorkflowState::Merged)
+                                    .size(TagSize::Small)
                                     .build(cx),
                             )
                             .build(cx),
@@ -180,12 +184,12 @@ pub fn systems(s: &Kit, cx: &Cx) -> El<Kit> {
                 wrap_row()
                     .w_full()
                     .gap(6.0)
-                    .child(Badge::workflow(WorkflowState::Open).build(cx))
-                    .child(Badge::workflow(WorkflowState::InProgress).build(cx))
-                    .child(Badge::workflow(WorkflowState::Merged).build(cx))
-                    .child(Badge::workflow(WorkflowState::Closed).build(cx))
-                    .child(Badge::workflow(WorkflowState::Draft).build(cx))
-                    .child(Badge::workflow(WorkflowState::Blocked).build(cx)),
+                    .child(Tag::workflow(WorkflowState::Open).build(cx))
+                    .child(Tag::workflow(WorkflowState::InProgress).build(cx))
+                    .child(Tag::workflow(WorkflowState::Merged).build(cx))
+                    .child(Tag::workflow(WorkflowState::Closed).build(cx))
+                    .child(Tag::workflow(WorkflowState::Draft).build(cx))
+                    .child(Tag::workflow(WorkflowState::Blocked).build(cx)),
             ),
     );
 

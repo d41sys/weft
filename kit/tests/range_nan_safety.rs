@@ -1,5 +1,5 @@
 //! Regression suite for Issue #258: non-finite (`NaN` / `Infinity`) safety across `Slider`,
-//! `RangeSlider`, `Stepper`, `Split`, and `ProgressCircle`, plus `ProgressCircle` `value_text`,
+//! `RangeSlider`, `NumberInput`, `Split`, and `ProgressCircle`, plus `ProgressCircle` `value_text`,
 //! `11.0px` Hallmark Floor text minimum, and `0 Hz` idle settle.
 
 #![forbid(unsafe_code)]
@@ -13,8 +13,8 @@ use common::node;
 use serde_json::Value;
 use weft::{Cx, El, Runtime, col, el, text};
 use weft_kit::{
-    NumberModel, ProgressCircle, RangeSlider, RangeSliderModel, Slider, SliderModel, Split,
-    SplitModel, Stepper,
+    NumberInput, NumberModel, ProgressCircle, RangeSlider, RangeSliderModel, Slider, SliderModel,
+    Split, SplitModel,
 };
 
 struct Ui {
@@ -61,7 +61,8 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
                 .build(cx),
         )
         .child(
-            Stepper::new("st", "Quantity", "Fewer", "More")
+            NumberInput::new("st", "Quantity")
+                .steppers("Fewer", "More")
                 .range(0.0, 10.0)
                 .decimals(1)
                 .bind(&s.stepper, |s: &mut Ui| &mut s.stepper)
@@ -238,7 +239,7 @@ fn stepper_ignores_non_finite_adjust_and_guards_builder_values() {
         assert_eq!(
             rt.state().stepper.value(),
             4.0,
-            "Stepper must ignore non-finite Adjust::Set({bad})"
+            "NumberInput must ignore non-finite Adjust::Set({bad})"
         );
         let n = node(&mut rt, "st");
         assert_eq!(n["now"].as_f64(), Some(4.0));
@@ -255,14 +256,16 @@ fn stepper_ignores_non_finite_adjust_and_guards_builder_values() {
             |v: &f64, cx: &Cx| {
                 col()
                     .child(
-                        Stepper::new("st_bounded", "Bounded", "Dec", "Inc")
+                        NumberInput::new("st_bounded", "Bounded")
+                            .steppers("Dec", "Inc")
                             .range(2.0, 10.0)
                             .decimals(1)
                             .value(*v)
                             .build(cx),
                     )
                     .child(
-                        Stepper::new("st_default", "Default", "Dec", "Inc")
+                        NumberInput::new("st_default", "Default")
+                            .steppers("Dec", "Inc")
                             .value(*v)
                             .build(cx),
                     )
@@ -277,7 +280,7 @@ fn stepper_ignores_non_finite_adjust_and_guards_builder_values() {
             nb["now"]
                 .as_f64()
                 .is_some_and(|x| x.is_finite() && (2.0..=10.0).contains(&x)),
-            "bounded Stepper::value({bad}) emitted {:?}",
+            "bounded NumberInput::value({bad}) emitted {:?}",
             nb["now"]
         );
         assert_ne!(nb["value"].as_str(), Some("NaN"));

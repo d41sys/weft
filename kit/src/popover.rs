@@ -6,7 +6,9 @@ use weft::{
     Act, Align, Builtin, Cross, Cx, El, Key, Placement, Role, Side, col, overlay, row, text,
 };
 
-use crate::look::{Action, icon_button, overlay_surface};
+use crate::button::{ButtonSize, IconButton};
+use crate::choice::Tone;
+use crate::look::{Action, overlay_surface};
 
 /// A card of content that opens against the element keyed `anchor` (a button the app draws, which
 /// has its `expanded` state to say so), with a title, a few words, and what the app puts in it.
@@ -136,14 +138,14 @@ impl<S: 'static> Popover<S> {
         }
         head = head.child(header_text);
         if let (Some(label), Some(f)) = (&self.close_label, &self.on_dismiss) {
-            head = head.child(icon_button(
-                t,
-                format!("{key}:close"),
-                label,
-                Builtin::Close,
-                c.text_muted,
-                Rc::clone(f),
-            ));
+            let f = Rc::clone(f);
+            head = head.child(
+                IconButton::new(format!("{key}:close"), label.clone(), Builtin::Close)
+                    .size(ButtonSize::XSmall)
+                    .tone(Tone::Neutral)
+                    .on_press(move |s, a| f(s, a))
+                    .build(cx),
+            );
         }
         let body = col().gap(t.spacing.s3).child(head).children(self.children);
         let mut card = overlay_surface(

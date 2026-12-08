@@ -7,8 +7,8 @@ use common::{alt, focused, has, key, list, node, rect};
 use serde_json::Value;
 use weft::{Cx, El, KeyEvent, Runtime, col, text_field};
 use weft_kit::{
-    Check, Checkbox, Choice, ComboEvent, ComboModel, Combobox, Field, NumberModel, RadioGroup,
-    RotationRuler, Segmented, Slider, SliderModel, Stepper, Switch,
+    Check, Checkbox, Choice, ComboEvent, ComboModel, Combobox, Field, NumberInput, NumberModel,
+    RadioGroup, RotationRuler, Segmented, Slider, SliderModel, Switch,
 };
 
 struct Ui {
@@ -100,7 +100,8 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
                 .build(cx),
         )
         .child(
-            Stepper::new("st", "Quantity", "Fewer", "More")
+            NumberInput::new("st", "Quantity")
+                .steppers("Fewer", "More")
                 .range(0.0, 10.0)
                 .decimals(1)
                 .bind(&s.qty, |s: &mut Ui| &mut s.qty)
@@ -346,7 +347,7 @@ fn a_tool_can_adjust_a_slider_and_it_stays_in_range() {
     assert_eq!(n["max"].as_f64(), Some(100.0));
 }
 
-// ---- Stepper ----
+// ---- NumberInput ----
 
 fn type_in(rt: &mut Runtime<Ui>, field: &str, words: &str) {
     assert!(rt.focus(field));

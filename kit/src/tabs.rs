@@ -9,11 +9,11 @@ use weft::{
 };
 
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
-use crate::choice::{Axis, Choice, key_move, reach};
+use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::look::{
-    Handler, held, held_surface, hover, hover_surface, popover_enter, popover_exit, quick,
-    reveal_slip, slip_spring,
+    Handler, held, hover, popover_enter, popover_exit, quick, reveal_slip, slip_spring,
 };
+use crate::segment_track::{Segment, SegmentTrack};
 
 /// Visual style of a [`Tabs`] strip.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -287,108 +287,97 @@ impl<S: 'static> Tabs<S> {
             .horizontal()
         });
         let is_pill = self.variant == TabsVariant::Pill;
-        let mut strip = if is_pill {
-            row()
-                .key(self.key.clone())
-                .role(Role::TabList)
-                .label(self.label.clone())
-                .align(Align::Center)
-                .pad(3.0)
-                .gap(2.0)
-                .fill(c.sunken)
-                .border(1.0, c.line)
-                .radius(t.radii.medium)
-        } else {
-            row()
-                .key(self.key.clone())
-                .role(Role::TabList)
-                .label(self.label.clone())
-                .gap(t.spacing.s1)
-        };
-        for (i, tab) in self.tabs.iter().enumerate() {
+        // What every tab has, in either style: the panel it opens, its press, its key and its
+        // place in the order of the keys (or the reordering that moves it).
+        let decorate = |i: usize, mut item: El<S>| -> El<S> {
+            let tab = &self.tabs[i];
             let on = i == selected;
             let name = self.name(i);
-            let can_close = tab.closable && !tab.pinned && !tab.disabled && self.on_close.is_some();
-            let ink = if on { c.text_strong } else { c.text_muted };
-            let mut item = if is_pill {
-                let mut pill = row()
+            if on {
+                item = item.controls(format!("{}:panel", self.key.as_str()));
+            }
+            if tab.pinned
+                && let Some(words) = &self.pinned_label
+            {
+                item = item.describe(words.clone());
+            }
+            if let Some(h) = &self.on_select {
+                let h = Rc::clone(h);
+                item = item.on_press_with(move |s, a| h(s, a, i));
+            }
+            item = match &order {
+                Some(order) => order
+                    .item(cx, i, name, item)
                     .role(Role::Tab)
-                    .label(tab.label.clone())
-                    .selected(on)
-                    .h(26.0)
-                    .pad_xy(10.0, 0.0)
-                    .gap(5.0)
-                    .center()
-                    .radius(t.radii.small)
-                    .fill(if on { c.raised } else { Color::TRANSPARENT })
-                    .hover_fill(if on {
-                        hover_surface(t, c.raised)
+                    .focus_ring(c.focus_ring),
+                None => {
+                    let item = item.key(name);
+                    // One tab stop: the open tab.
+                    if on && !tab.disabled {
+                        item.focusable().focus_ring(c.focus_ring)
                     } else {
-                        hover(t)
-                    })
-                    .pressed_fill(if on {
-                        held_surface(t, c.raised)
-                    } else {
-                        held(t)
-                    })
-                    .border(1.0, if on { c.line } else { Color::TRANSPARENT })
-                    .animate(slip_spring())
-                    .cursor(if tab.disabled {
-                        weft::Cursor::NotAllowed
-                    } else {
-                        weft::Cursor::Pointer
-                    })
-                    .disabled(tab.disabled)
-                    .opacity(if tab.disabled { 0.5 } else { 1.0 });
+                        item
+                    }
+                }
+            };
+            item
+        };
+        let close_label = |tab: &TabItem| {
+            let can_close = tab.closable && !tab.pinned && !tab.disabled && self.on_close.is_some();
+            can_close
+                .then(|| {
+                    self.on_close
+                        .as_ref()
+                        .map(|(label, f)| (label(&tab.label), Rc::clone(f)))
+                })
+                .flatten()
+        };
+        let mut strip = if is_pill {
+            let mut track = SegmentTrack::new(self.key.clone(), self.label.clone())
+                .role(Role::TabList)
+                .equal(false)
+                .selected(Some(selected));
+            for (i, tab) in self.tabs.iter().enumerate() {
+                let on = i == selected;
+                let mut seg = Segment::new(tab.label.clone()).disabled(tab.disabled);
                 if tab.pinned {
-                    pill = pill.child(el().w(5.0).h(5.0).shrink(0.0).radius(2.5).fill(if on {
-                        c.accent
-                    } else {
-                        c.text_faint
-                    }));
+                    seg = seg.lead(pin_mark(t, on));
                 }
                 if let Some(glyph) = tab.icon {
-                    pill = pill.child(
-                        icon(glyph)
-                            .size(12.0)
-                            .color(if on { c.accent } else { c.text_muted })
-                            .el()
-                            .shrink(0.0),
+                    seg = seg.icon(glyph);
+                }
+                if let Some((label, close)) = close_label(tab) {
+                    seg = seg.trail(
+                        IconButton::new(format!("{}:close", self.name(i)), label, Builtin::Close)
+                            .size(ButtonSize::XSmall)
+                            .tone(Tone::Neutral)
+                            .on_press(move |s, a| close(s, a, i))
+                            .build(cx)
+                            .size(20.0, 20.0),
                     );
                 }
-                pill = pill.child(
-                    text(tab.label.clone())
-                        .font_size(11.5)
-                        .weight(if on {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(ink)
-                        .wrap(false),
-                );
-                if can_close && let Some((label, close)) = &self.on_close {
-                    let close = Rc::clone(close);
-                    pill = pill.child(
-                        row()
-                            .key(format!("{name}:close"))
-                            .role(Role::Button)
-                            .pressed_scale(crate::look::PRESS_SCALE)
-                            .label(label(&tab.label))
-                            .size(18.0, 18.0)
-                            .shrink(0.0)
-                            .radius(t.radii.small)
-                            .hover_fill(hover(t))
-                            .pressed_fill(held(t))
-                            .animate(quick(t))
-                            .cursor(weft::Cursor::Pointer)
-                            .center()
-                            .child(icon(Builtin::Close).size(11.0).color(ink).el())
-                            .on_press_with(move |s, a| close(s, a, i)),
-                    );
-                }
-                pill
-            } else {
+                track = track.segment(seg);
+            }
+            track.build_with(cx, |i, cell| {
+                let tab = &self.tabs[i];
+                decorate(
+                    i,
+                    cell.role(Role::Tab)
+                        .label(tab.label.clone())
+                        .selected(i == selected),
+                )
+            })
+        } else {
+            let mut strip = row()
+                .key(self.key.clone())
+                .role(Role::TabList)
+                .label(self.label.clone())
+                .gap(t.spacing.s1);
+            for (i, tab) in self.tabs.iter().enumerate() {
+                let on = i == selected;
+                let name = self.name(i);
+                let can_close = close_label(tab).is_some();
+                let ink = if on { c.text_strong } else { c.text_muted };
                 let mut head = row()
                     .align(Align::Center)
                     .margin_xy(0.0, 4.0)
@@ -458,7 +447,7 @@ impl<S: 'static> Tabs<S> {
                             .on_press_with(move |s, a| close(s, a, i)),
                     );
                 }
-                col()
+                let item = col()
                     .role(Role::Tab)
                     .label(tab.label.clone())
                     .selected(on)
@@ -478,37 +467,11 @@ impl<S: 'static> Tabs<S> {
                             .scale(if on { 1.0 } else { 0.4 })
                             .opacity(if on { 1.0 } else { 0.0 })
                             .animate(slip_spring()),
-                    )
-            };
-            if on {
-                item = item.controls(format!("{}:panel", self.key.as_str()));
+                    );
+                strip = strip.child(decorate(i, item));
             }
-            if tab.pinned
-                && let Some(words) = &self.pinned_label
-            {
-                item = item.describe(words.clone());
-            }
-            if let Some(h) = &self.on_select {
-                let h = Rc::clone(h);
-                item = item.on_press_with(move |s, a| h(s, a, i));
-            }
-            item = match &order {
-                Some(order) => order
-                    .item(cx, i, name, item)
-                    .role(Role::Tab)
-                    .focus_ring(c.focus_ring),
-                None => {
-                    let item = item.key(name);
-                    // One tab stop: the open tab.
-                    if on && !tab.disabled {
-                        item.focusable().focus_ring(c.focus_ring)
-                    } else {
-                        item
-                    }
-                }
-            };
-            strip = strip.child(item);
-        }
+            strip
+        };
         let names: Vec<String> = (0..self.tabs.len()).map(|i| self.name(i)).collect();
         let scrolls = self.get.is_some();
         if let Some(h) = self.on_select.clone() {
@@ -637,6 +600,15 @@ impl<S: 'static> Tabs<S> {
             col().gap(0.0).child(bar).child(el().h(1.0).fill(c.line))
         }
     }
+}
+
+/// The mark of a pinned tab: a small dot in the accent while the tab is open.
+fn pin_mark<S>(t: &weft::Theme, on: bool) -> El<S> {
+    el().w(5.0).h(5.0).shrink(0.0).radius(2.5).fill(if on {
+        t.colors.accent
+    } else {
+        t.colors.text_faint
+    })
 }
 
 #[cfg(test)]

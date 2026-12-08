@@ -1,11 +1,11 @@
 //! Display, feedback & disclosure: ProgressCircle, Loader, Skeleton, RollingText, Divider,
-//! Keybind, Tooltip, Collapsible, Accordion, List, WindowTitlebar, and ScrollBar.
+//! Kbd, Tooltip, Collapsible, Accordion, List, WindowTitlebar, and ScrollBar.
 
 use weft::{Align, Builtin, Cx, El, Point, ScrollState, Size, col, row, text, wrap_row};
 use weft_kit::{
     Accordion, AccordionItem, Button, ButtonSize, ButtonVariant, Collapsible, Divider, Grip,
-    IconButton, Keybind, KeybindVariant, List, ListItem, ProgressCircle, RollingText, ScrollBar,
-    Skeleton, Spinner, Tone, Tooltip, WindowTitlebar,
+    IconButton, Kbd, KbdVariant, List, ListItem, ProgressCircle, RollingText, ScrollBar, Skeleton,
+    Spinner, Tone, Tooltip, WindowTitlebar,
 };
 
 use crate::Kit;
@@ -131,21 +131,13 @@ pub fn display(s: &Kit, cx: &Cx) -> El<Kit> {
                 row()
                     .align(Align::Center)
                     .gap(t.spacing.s3)
+                    .child(Kbd::new(["⌘", "K"]).variant(KbdVariant::Boxed).build(cx))
                     .child(
-                        Keybind::new(["⌘", "K"])
-                            .variant(KeybindVariant::Boxed)
+                        Kbd::new(["⇧", "⌘", "P"])
+                            .variant(KbdVariant::Subtle)
                             .build(cx),
                     )
-                    .child(
-                        Keybind::new(["⇧", "⌘", "P"])
-                            .variant(KeybindVariant::Subtle)
-                            .build(cx),
-                    )
-                    .child(
-                        Keybind::new(["Esc"])
-                            .variant(KeybindVariant::Boxed)
-                            .build(cx),
-                    ),
+                    .child(Kbd::new(["Esc"]).variant(KbdVariant::Boxed).build(cx)),
             )
             .child(Divider::horizontal().label("or").build(cx))
             .child(

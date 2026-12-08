@@ -415,17 +415,17 @@ generic @0,0,1100,1500
     heading @249,895,814,18 t="Diff"
     generic @249,925,814,468
      generic @249,925,814,36
-      radiogroup #diff-mode @249,925,233.6,36 lb="Layout"
-       generic #diff-mode:glide @252,928,227.6,30
-        generic #diff-mode:pre @252,928,0,30
-        generic #diff-mode:pill @252,928,114.8,30
-        generic #diff-mode:post @366.8,928,112.8,30
-       radio #diff-mode:0 @252,928,113.8,30 lb="One column" ck tab
-        text @271.82,935,74.15,16 t="One column"
-       radio #diff-mode:1 @365.8,928,113.8,30 lb="Two columns" ck=false tab
-        text @382.06,935,81.28,16 t="Two columns"
-      text #diff-counts @498.6,935,39.58,16 t="+10 -2"
-      text #diff-note @554.18,935,0,16 t=""
+      radiogroup #diff-mode @249,925,235.6,36 lb="Layout"
+       generic #diff-mode:glide @253,929,227.6,28
+        generic #diff-mode:pre @253,929,0,28
+        generic #diff-mode:pill @253,929,114.8,28
+        generic #diff-mode:post @367.8,929,112.8,28
+       radio #diff-mode:0 @253,929,113.8,28 lb="One column" ck tab
+        text @272.28,935,75.24,16 t="One column"
+       radio #diff-mode:1 @366.8,929,113.8,28 lb="Two columns" ck=false tab
+        text @383.06,935,81.28,16 t="Two columns"
+      text #diff-counts @500.6,935,39.58,16 t="+10 -2"
+      text #diff-note @556.18,935,0,16 t=""
      list #diff @249,973,814,420 lb="Changes to cache.rs" tab sc=0,0,0,472 ls=41,0,40
       listitem #diff:0.0 @249,973,814,20 lb="1: use std::collections::HashMap;" i=0
        button #diff:0.0:o @249,973,33,20 lb="Comment on this line" tab

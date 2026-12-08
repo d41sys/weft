@@ -4,9 +4,10 @@
 
 use weft::{Align, Cx, El, col, row, text, text_field};
 use weft_kit::{
-    Badge, ChatMessage, ConversationItem, DivergingBars, DivergingItem, EmojiPicker, FormErrorItem,
-    FormErrorSummary, LineBarChart, LineBarPoint, MessageRole, Presence, Tone, Treemap,
-    TreemapTile, TypingIndicator, VoiceState, VoiceVariant, VoiceVisualizer, WorkingIndicator,
+    ChatMessage, ConversationItem, DivergingBars, DivergingItem, EmojiPicker, FormErrorItem,
+    FormErrorSummary, LineBarChart, LineBarPoint, MessageRole, Presence, Tag, TagSize, Tone,
+    Treemap, TreemapTile, TypingIndicator, VoiceState, VoiceVariant, VoiceVisualizer,
+    WorkingIndicator,
 };
 
 use super::{input, readout};
@@ -284,8 +285,8 @@ pub fn data_chat(s: &Kit, cx: &Cx) -> El<Kit> {
                 row()
                     .align(Align::Center)
                     .gap(6.0)
-                    .child(Badge::new("0 Hz idle").tone(Tone::Success).compact(true).build(cx))
-                    .child(Badge::new("WCAG AA").tone(Tone::Neutral).compact(true).build(cx)),
+                    .child(Tag::new("0 Hz idle").tone(Tone::Success).size(TagSize::Small).build(cx))
+                    .child(Tag::new("WCAG AA").tone(Tone::Neutral).size(TagSize::Small).build(cx)),
             )
             .build(cx),
         )

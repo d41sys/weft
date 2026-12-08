@@ -4,11 +4,13 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cross, Cx, El, Key, KeyEvent, Placement, Popup, Role, Side, col, icon,
-    overlay, row, text, text_field,
+    Act, Builtin, Cross, Cx, El, Key, KeyEvent, Placement, Popup, Role, Side, col, icon, overlay,
+    text, text_field,
 };
 
-use crate::look::{Handler, held, hover, popover_enter, popover_exit, quick, selected_fill};
+use crate::input_shell::InputShell;
+use crate::look::{Handler, popover_enter, popover_exit};
+use crate::option_row::OptionRow;
 
 /// What a combobox tells the app.
 #[derive(Clone, Debug, PartialEq)]
@@ -274,34 +276,25 @@ impl<S: 'static> Combobox<S> {
                 });
         }
 
-        let bar_border = if focused {
-            c.accent
-        } else {
-            crate::look::control_border(t)
-        };
-        let mut bar = row()
+        let mut bar = InputShell::new()
             .key(key.clone())
             .role(Role::ComboBox)
             .label(self.label.clone())
-            .expanded(open)
-            .has_popup(Popup::ListBox)
-            .h(36.0)
-            .align(Align::Center)
+            .focused(focused)
+            .disabled(self.disabled)
             .gap(t.spacing.s1)
-            .pad_end(t.spacing.s3)
-            .fill(c.raised)
-            .border(1.0, bar_border)
-            .hover_border(if focused { c.accent } else { c.text_muted })
-            .radius(t.radii.medium)
-            .clip()
-            .animate(quick(t))
+            .pad_x(0.0, t.spacing.s3)
             .child(field)
-            .child(
+            .trailing(
                 icon(Builtin::ChevronDown)
                     .size(14.0)
                     .color(c.text_muted)
                     .el(),
-            );
+            )
+            .build(cx)
+            .expanded(open)
+            .has_popup(Popup::ListBox)
+            .clip();
         if open {
             bar = bar.controls(list_id.clone());
         }
@@ -322,42 +315,21 @@ impl<S: 'static> Combobox<S> {
             let mut rows = Vec::new();
             for (pos, label) in words.iter().enumerate() {
                 let lit = self.active == Some(pos);
-                let mut item = row()
-                    .key(format!("{key}:opt:{pos}"))
-                    .role(Role::Option)
-                    .label(label.clone())
+                let mut item = OptionRow::new(format!("{key}:opt:{pos}"), label.clone())
                     .selected(lit)
-                    .pad_xy(t.spacing.s2, t.spacing.s1 + 2.0)
-                    .radius(t.radii.small)
-                    .fill(if lit {
-                        selected_fill(t)
-                    } else {
-                        weft::Color::TRANSPARENT
-                    })
-                    .animate(quick(t))
-                    .child(
-                        text(label.clone())
-                            .font_size(t.text.select)
-                            .weight(if lit {
-                                t.text.weight.medium
-                            } else {
-                                t.text.weight.regular
-                            })
-                            .color(c.text_strong),
-                    );
+                    .highlighted(lit);
                 if let Some(h) = &h {
                     let (pick, over) = (Rc::clone(h), Rc::clone(h));
                     let label = label.clone();
                     item = item
-                        .hover_fill(if lit { selected_fill(t) } else { hover(t) })
-                        .pressed_fill(held(t))
-                        .on_hover_with(move |s, a, on| {
+                        .on_hover(move |s, a, on| {
                             if on {
                                 over(s, a, ComboEvent::Highlight(pos));
                             }
                         })
-                        .on_press_with(move |s, a| pick(s, a, ComboEvent::Choose(label.clone())));
+                        .on_press(move |s, a| pick(s, a, ComboEvent::Choose(label.clone())));
                 }
+                let item = item.build(cx);
                 rows.push(item);
             }
             let panel_border = if t.scheme.is_dark() {

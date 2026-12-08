@@ -206,9 +206,9 @@ generic @0,0,1100,2020
        image @347.5,392.5,13,13 deco
       button #os-xform:rot-ccw @373,386,26,26 lb="Rotate -15 degrees" tab
        image @379.5,392.5,13,13 deco
-      generic @405,399,434.22,0
-      generic @845.22,388,52.59,22
-       text @853.22,392.5,36.59,13 t="3 snap"
+      generic @405,399,432.74,0
+      generic @843.74,389,54.06,20
+       text @852.74,392.5,36.06,13 t="3 snap"
       text @903.8,392.5,163.2,13 t="X 274  Y 58  W 184  H 74"
    generic @232,449,848,251
     generic @232,449,848,33
@@ -324,9 +324,9 @@ generic @0,0,1100,2020
       generic #os-peers @232,765,490.88,266
        generic @245,778,464.88,24
         text @245,782,93.14,16 t="Design Canvas"
-        generic @344.14,779,44.81,22
-         text @352.14,783.5,28.81,13 t="2 live"
-        generic @394.95,790,147.56,0
+        generic @344.14,780,46.32,20
+         text @353.14,783.5,28.32,13 t="2 live"
+        generic @396.46,790,146.05,0
         button #os-peers:peer-ada @548.51,778,49.65,24 lb="Toggle Ada presence" ck tab
          generic @557.51,787,6,6
          text @568.51,783.5,20.65,13 t="Ada"
@@ -402,11 +402,11 @@ generic @0,0,1100,2020
       text @232,1094,848,13 t="Inline gallery preview strip with fullscreen modal lightbox, keyboard navigation, zoom, and filmstrip."
     generic #os-photo @232,1115,848,265
      generic @245,1128,822,31
-      generic @245,1128,645.79,31
-       text @245,1128,645.79,16 t="Spatial Canvas"
-       text @245,1146,645.79,13 t="2560 × 1440 · WEBP"
-      generic @898.79,1132.5,40.31,22
-       text @906.79,1137,24.31,13 t="3 / 4"
+      generic @245,1128,643.99,31
+       text @245,1128,643.99,16 t="Spatial Canvas"
+       text @245,1146,643.99,13 t="2560 × 1440 · WEBP"
+      generic @896.99,1133.5,42.11,20
+       text @905.99,1137,24.11,13 t="3 / 4"
       button #os-photo:open @947.1,1129.5,119.9,28 lb="Open Spatial Canvas in lightbox" tab
        image @957.1,1137,13,13 deco
        text @976.1,1136,80.9,15 t="Open lightbox"
@@ -500,9 +500,9 @@ generic @0,0,1100,2020
         image @259,1613,10,10 deco
        generic @282,1606,24,24
         image @287.5,1611.5,13,13 deco
-       text @316,1610.5,538.88,15 t="hero-frame.png"
-       generic @864.88,1607,55.52,22
-        text @872.88,1611.5,39.52,13 t="Images"
+       text @316,1610.5,537.64,15 t="hero-frame.png"
+       generic @863.64,1608,56.76,20
+        text @872.64,1611.5,38.76,13 t="Images"
        text @930.4,1611.5,74.8,13 t="2400 × 1600"
        text @1015.2,1611.5,40.8,13 t="2.4 MB"
       button #os-media:asset-reel @245,1641,822,38 lb="launch-reel.mp4 (18.6 MB)" tab
@@ -510,9 +510,9 @@ generic @0,0,1100,2020
         image @259,1655,10,10 deco
        generic @282,1648,24,24
         image @287.5,1653.5,13,13 deco
-       text @316,1652.5,581.14,15 t="launch-reel.mp4"
-       generic @907.14,1649,47.27,22
-        text @915.14,1653.5,31.27,13 t="Video"
+       text @316,1652.5,579.67,15 t="launch-reel.mp4"
+       generic @905.67,1650,48.73,20
+        text @914.67,1653.5,30.73,13 t="Video"
        text @964.4,1653.5,34,13 t="00:30"
        text @1008.4,1653.5,47.6,13 t="18.6 MB"
       button #os-media:asset-chime @245,1683,822,38 lb="ui-chime.wav (1.8 MB)" tab
@@ -520,9 +520,9 @@ generic @0,0,1100,2020
         generic @264,1702,0,0
        generic @282,1690,24,24
         image @287.5,1695.5,13,13 deco
-       text @316,1694.5,587.93,15 t="ui-chime.wav"
-       generic @913.93,1691,47.27,22
-        text @921.93,1695.5,31.27,13 t="Audio"
+       text @316,1694.5,586.52,15 t="ui-chime.wav"
+       generic @912.52,1692,48.68,20
+        text @921.52,1695.5,30.68,13 t="Audio"
        text @971.2,1695.5,34,13 t="00:08"
        text @1015.2,1695.5,40.8,13 t="1.8 MB"
       button #os-media:asset-spec @245,1725,822,38 lb="design-spec.pdf (940 KB)" tab
@@ -530,9 +530,9 @@ generic @0,0,1100,2020
         generic @264,1744,0,0
        generic @282,1732,24,24
         image @287.5,1737.5,13,13 deco
-       text @316,1736.5,571.3,15 t="design-spec.pdf"
-       generic @897.3,1733,43.5,22
-        text @905.3,1737.5,27.5,13 t="Docs"
+       text @316,1736.5,569.66,15 t="design-spec.pdf"
+       generic @895.66,1734,45.15,20
+        text @904.66,1737.5,27.15,13 t="Docs"
        text @950.8,1737.5,54.4,13 t="14 pages"
        text @1015.2,1737.5,40.8,13 t="940 KB"
       button #os-media:asset-pass @245,1767,822,38 lb="shader-pass.png (3.1 MB)" tab
@@ -540,9 +540,9 @@ generic @0,0,1100,2020
         generic @264,1786,0,0
        generic @282,1774,24,24
         image @287.5,1779.5,13,13 deco
-       text @316,1778.5,538.88,15 t="shader-pass.png"
-       generic @864.88,1775,55.52,22
-        text @872.88,1779.5,39.52,13 t="Images"
+       text @316,1778.5,537.64,15 t="shader-pass.png"
+       generic @863.64,1776,56.76,20
+        text @872.64,1779.5,38.76,13 t="Images"
        text @930.4,1779.5,74.8,13 t="3840 × 2160"
        text @1015.2,1779.5,40.8,13 t="3.1 MB"
       button #os-media:asset-cut @245,1809,822,38 lb="demo-cut.mp4 (12.4 MB)" tab
@@ -550,9 +550,9 @@ generic @0,0,1100,2020
         generic @264,1828,0,0
        generic @282,1816,24,24
         image @287.5,1821.5,13,13 deco
-       text @316,1820.5,581.14,15 t="demo-cut.mp4"
-       generic @907.14,1817,47.27,22
-        text @915.14,1821.5,31.27,13 t="Video"
+       text @316,1820.5,579.67,15 t="demo-cut.mp4"
+       generic @905.67,1818,48.73,20
+        text @914.67,1821.5,30.73,13 t="Video"
        text @964.4,1821.5,34,13 t="00:18"
        text @1008.4,1821.5,47.6,13 t="12.4 MB"
      generic @245,1857,822,24

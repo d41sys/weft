@@ -3,13 +3,10 @@
 
 use std::rc::Rc;
 
-use weft::{
-    Align, Builtin, Cross, Cx, El, Key, Nav, Placement, Role, Side, col, el, icon, overlay, row,
-    text,
-};
+use weft::{Builtin, Cross, Cx, El, Key, Nav, Placement, Role, Side, col, overlay, row, text};
 
-use crate::containers::{Keybind, KeybindVariant};
-use crate::look::{Handler, held, hover, overlay_surface, pressable, quick, selected_fill};
+use crate::look::{Handler, overlay_surface};
+use crate::option_row::OptionRow;
 
 /// One selectable option inside a [`PopupList`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -165,62 +162,29 @@ impl<S: 'static> PopupList<S> {
         } else {
             let any_icon = self.items.iter().any(|item| item.icon.is_some());
             for (idx, item) in self.items.into_iter().enumerate() {
-                let is_active = self.active == Some(idx);
-                let mut text_col = col().grow(1.0).gap(1.0).child(
-                    text(item.label.clone())
-                        .font_size(t.text.sm.size)
-                        .weight(if is_active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(c.text_strong),
-                );
-                if let Some(desc) = item.description {
-                    text_col =
-                        text_col.child(text(desc).font_size(t.text.xs.size).color(c.text_muted));
-                }
-
-                let mut opt = row()
-                    .key(format!("{}:{}", self.key, item.id))
-                    .role(Role::Option)
-                    .label(item.label)
-                    .selected(is_active)
-                    .w_full()
-                    .align(Align::Center)
-                    .gap(t.spacing.s2)
-                    .pad_xy(t.spacing.s2, t.spacing.s1 + 2.0)
-                    .radius(t.radii.small)
-                    .fill(if is_active {
-                        selected_fill(t)
-                    } else {
-                        weft::Color::TRANSPARENT
-                    })
-                    .hover_fill(if is_active {
-                        crate::look::hover_selected(t)
-                    } else {
-                        hover(t)
-                    })
-                    .pressed_fill(held(t))
-                    .animate(quick(t));
-
+                let okey = format!("{}:{}", self.key, item.id);
+                let lit = self.active == Some(idx) || cx.is_focused(&okey);
+                let mut opt = OptionRow::new(okey, item.label)
+                    .selected(self.active == Some(idx))
+                    .highlighted(lit)
+                    .lead_slot(any_icon)
+                    .focusable(true)
+                    .disabled(item.disabled);
                 if let Some(g) = item.icon {
-                    opt = opt.child(icon(g).size(15.0).color(c.text_muted).el().shrink(0.0));
-                } else if any_icon {
-                    opt = opt.child(el().w(15.0).shrink(0.0));
+                    opt = opt.icon(g);
                 }
-                opt = opt.child(text_col);
+                if let Some(d) = item.description {
+                    opt = opt.description(d);
+                }
                 if let Some(sc) = item.shortcut {
-                    opt = opt.child(Keybind::new(sc).variant(KeybindVariant::Subtle).build(cx));
+                    opt = opt.shortcut(sc);
                 }
-                if let Some(cb) = &self.on_choose
-                    && !item.disabled
-                {
+                if let Some(cb) = &self.on_choose {
                     let cb = Rc::clone(cb);
                     let id = item.id;
-                    opt = opt.on_press_with(move |s, a| cb(s, a, id.clone()));
+                    opt = opt.on_press(move |s, a| cb(s, a, id.clone()));
                 }
-                body = body.child(pressable(t, opt, item.disabled));
+                body = body.child(opt.build(cx));
             }
         }
 

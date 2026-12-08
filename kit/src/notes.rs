@@ -4,9 +4,9 @@
 use weft::{Align, Builtin, Cx, El, Family, Key, Role, col, el, icon, row, text};
 use weft_md::Markdown;
 
-use crate::badge::Badge;
 use crate::choice::Tone;
 use crate::look::tone_ink;
+use crate::tag::Tag;
 
 /// Status of one step in a `steps` block inside [`Note`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -197,7 +197,7 @@ impl Note {
                             line = line.child(el().grow(1.0));
                         }
                         if let Some((w, tone)) = badge {
-                            line = line.child(Badge::new(w).tone(tone).build(cx));
+                            line = line.child(Tag::new(w).tone(tone).build(cx));
                         }
                         list = list.child(line);
                     }

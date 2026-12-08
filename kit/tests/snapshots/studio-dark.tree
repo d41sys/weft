@@ -157,8 +157,8 @@ generic @0,0,1160,980
   generic @232,20,908,50
    heading @232,20,908,30 t="Charts and code"
    text @232,54,908,16 t="Vector bar and line charts, syntax-highlighted code editor, drag-and-keyboard sortable list, and a zoomable pan canvas."
-  generic @232,86,908,874 sc=0,0,0,22
-   generic @232,86,908,896
+  generic @232,86,908,874 sc=0,0,0,23
+   generic @232,86,908,897
     generic @232,86,360,271
      heading @249,103,326,18 t="Bar chart (p99 GPU scroll ms)"
      image #ds-bars @249,133,326,207 lb="GPU scroll p99 latency"
@@ -284,7 +284,7 @@ generic @0,0,1160,980
        generic @797.5,445,109.35,31
         text @797.5,445,109.35,16 t="Parse & shape"
         text @797.5,463,109.35,13 t="Two-tier text cache"
-       generic @918.85,451,49.15,19
+       generic @918.85,450.5,49.15,20
         text @927.85,454,31.15,13 t="Stage"
        generic @980,448.5,50,24
         button #"ds-sortable:Parse & shape:up" @980,448.5,24,24 lb="Move up" dis
@@ -305,7 +305,7 @@ generic @0,0,1160,980
        generic @797.5,497,109.35,31
         text @797.5,497,109.35,16 t="Layout & paint"
         text @797.5,515,109.35,13 t="Subtree translation"
-       generic @918.85,503,49.15,19
+       generic @918.85,502.5,49.15,20
         text @927.85,506,31.15,13 t="Stage"
        generic @980,500.5,50,24
         button #"ds-sortable:Layout & paint:up" @980,500.5,24,24 lb="Move up" tab
@@ -326,7 +326,7 @@ generic @0,0,1160,980
        generic @797.5,549,109.35,31
         text @797.5,549,109.35,16 t="Metal encode"
         text @797.5,567,109.35,13 t="Unified memory"
-       generic @918.85,555,49.15,19
+       generic @918.85,554.5,49.15,20
         text @927.85,558,31.15,13 t="Stage"
        generic @980,552.5,50,24
         button #"ds-sortable:Metal encode:up" @980,552.5,24,24 lb="Move up" tab
@@ -356,9 +356,9 @@ generic @0,0,1160,980
         text @578.04,927.5,29.96,13 t="125%"
        button #ds-canvas:in @616,922,24,24 lb="Zoom in" tab
         image @622,928,12,12 deco
-    generic @688,724,336,258
+    generic @688,724,336,259
      heading @705,741,302,18 t="Structured note"
-     group #ds-note @705,771,302,194
+     group #ds-note @705,771,302,195
       generic @705,771,302,67
        generic @706,772,300,32
         text @718,781.5,120,13 t="Icons"
@@ -367,22 +367,22 @@ generic @0,0,1160,980
        generic @706,805,300,32
         text @718,814.5,120,13 t="Crates"
         text @850,813,144,16 t="151 native"
-      generic @705,850,302,69
+      generic @705,850,302,70
        generic @718,863,276,16
         image @718,863.5,15,15 deco
         text @741,863,88.02,16 t="Design tokens"
         text @837.02,864.5,156.98,13 t="zero unsafe"
-       generic @718,887,276,19
-        image @718,889,15,15 deco
-        text @741,888.5,72.33,16 t="Visual audit"
-        generic @821.33,896.5,102.76,0
-        generic @932.09,887,61.91,19
-         text @941.09,890,43.91,13 t="Running"
-      generic @705,931,302,34
-       text @718,940,128.4,16 t="kit/src"
-       text @858.4,941.5,27.2,13 t="+384"
-       text @897.6,941.5,20.4,13 t="-18"
-       generic @930,945,64,6
-        generic @930,945,61.13,6
-        generic @991.13,945,2.87,6
+       generic @718,887,276,20
+        image @718,889.5,15,15 deco
+        text @741,889,72.33,16 t="Visual audit"
+        generic @821.33,897,102.76,0
+        generic @932.09,887,61.91,20
+         text @941.09,890.5,43.91,13 t="Running"
+      generic @705,932,302,34
+       text @718,941,128.4,16 t="kit/src"
+       text @858.4,942.5,27.2,13 t="+384"
+       text @897.6,942.5,20.4,13 t="-18"
+       generic @930,946,64,6
+        generic @930,946,61.13,6
+        generic @991.13,946,2.87,6
  group #toasts @1144,964,0,0 lb="Notifications"

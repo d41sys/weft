@@ -3,19 +3,17 @@
 use std::rc::Rc;
 
 use weft::{
-    Align, Builtin, Color, Cross, Cursor, Cx, El, Key, KeyEvent, Nav, Placement, Role, Side, col,
-    el, icon, overlay, row, text,
+    Align, Builtin, Cross, Cursor, Cx, El, Key, KeyEvent, Nav, Placement, Role, Side, col, el,
+    icon, overlay, row, text,
 };
 
 use crate::look::{
-    PRESS_SCALE, held, held_surface, hover, hover_selected, hover_surface, overlay_border,
-    popover_enter, popover_exit, quick, selected_fill,
+    PRESS_SCALE, held_surface, hover_surface, overlay_border, popover_enter, popover_exit, quick,
 };
+use crate::option_row::OptionRow;
 
 type OpenHandler<S> = Rc<dyn Fn(&mut S, bool)>;
 type ChooseHandler<S> = Rc<dyn Fn(&mut S, usize)>;
-
-const CHECK_SLOT: f32 = 16.0;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Entry {
@@ -231,67 +229,32 @@ impl<S: 'static> Select<S> {
                         let okey = format!("{list_key}:{i}");
                         let is_selected = selected_entry == Some(i);
                         let is_focused = cx.is_focused(&okey);
-                        let ink = if *disabled {
-                            c.text_faint
-                        } else {
-                            c.text_strong
-                        };
-                        let mark = if is_selected {
-                            icon(Builtin::Check).size(CHECK_SLOT - 2.0).color(ink).el()
-                        } else {
-                            el()
-                        };
-                        let mut item = row()
-                            .key(okey.as_str())
-                            .role(Role::Option)
-                            .label(label.clone())
+                        let mut item = OptionRow::new(okey.as_str(), label.clone())
                             .selected(is_selected)
-                            .disabled(*disabled)
-                            .focusable()
-                            .focus_ring(Color::TRANSPARENT)
-                            .align(Align::Center)
-                            .gap(t.spacing.s2)
-                            .pad_xy(t.spacing.s2 + 2.0, t.spacing.s1 + 2.0)
-                            .radius(t.radii.small)
-                            .fill(if is_focused {
-                                selected_fill(t)
-                            } else {
-                                Color::TRANSPARENT
-                            })
-                            .hover_fill(if is_focused {
-                                hover_selected(t)
-                            } else {
-                                hover(t)
-                            })
-                            .pressed_fill(held(t))
-                            .pressed_scale(PRESS_SCALE)
-                            .animate(quick(t))
-                            .child(mark.w(CHECK_SLOT).h(CHECK_SLOT).center())
-                            .child(
-                                text(label.clone())
-                                    .font_size(t.text.select)
-                                    .color(ink)
-                                    .grow(1.0),
-                            );
+                            .check(is_selected)
+                            .lead_slot(true)
+                            .highlighted(is_focused)
+                            .focusable(true)
+                            .disabled(*disabled);
                         if !*disabled {
                             let opt_pos = self.options.iter().position(|&e| e == i);
                             let choose = Rc::clone(&on_choose);
                             let close = Rc::clone(&on_open);
                             let hover_key = okey.clone();
                             item = item
-                                .cursor(Cursor::Pointer)
-                                .on_hover_with(move |_, a, over| {
+                                .on_hover(move |_, a, over| {
                                     if over {
                                         a.focus(hover_key.as_str());
                                     }
                                 })
-                                .on_press(move |s| {
+                                .on_press(move |s, _| {
                                     close(s, false);
                                     if let Some(pos) = opt_pos {
                                         choose(s, pos);
                                     }
                                 });
                         }
+                        let item = item.build(cx);
                         rows.push(item);
                     }
                 }

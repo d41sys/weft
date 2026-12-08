@@ -10,8 +10,8 @@
 use weft::{Builtin, Cx, El, Picture, Rect, Runtime, SystemSettings, col, row};
 use weft_gfx::Cmd;
 use weft_kit::{
-    Avatar, Badge, Button, ButtonSize, ButtonVariant, DescriptionList, DescriptionRow, IconButton,
-    ImageZoom, Tone, ZoomPanModel,
+    Avatar, Button, ButtonSize, ButtonVariant, DescriptionList, DescriptionRow, IconButton,
+    ImageZoom, Tag, Tone, ZoomPanModel,
 };
 
 fn assert_finite_positive(rect: Rect, name: &str) {
@@ -458,7 +458,7 @@ fn all_four_widgets_settle_to_zero_hz_idle() {
                             .on_press(|st: &mut State, _| st.clicks += 1)
                             .build(cx),
                     )
-                    .child(Badge::new("v1.0").tone(Tone::Accent).build(cx))
+                    .child(Tag::new("v1.0").tone(Tone::Accent).build(cx))
                     .child(
                         Avatar::new("Ada Lovelace", "AL")
                             .key("idle-av")

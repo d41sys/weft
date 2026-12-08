@@ -1,13 +1,15 @@
-//! Buttons: [`Button`], [`IconButton`], and [`CopyButton`], in the four looks and three sizes
-//! the kit has, with a state for work in progress and a danger tone.
+//! Buttons: [`Button`], [`IconButton`], and [`CopyButton`], in the four looks and five sizes
+//! (24 to 40 px) the kit has, with a toggle state, a state for work in progress, a tone for
+//! their ink and a danger tone. Every button of the kit is one of these.
 
 use std::rc::Rc;
 
 use weft::{Act, Builtin, Color, ColorExt, Cursor, Cx, El, Key, Role, Theme, icon, row, text};
 
+use crate::choice::Tone;
 use crate::look::{
-    Action, PRESS_SCALE, PRESS_SCALE_COMPACT, held, held_surface, hover, hover_surface, pressable,
-    quick, solid_danger_fill,
+    Action, PRESS_SCALE, PRESS_SCALE_COMPACT, held, held_surface, hover, hover_selected,
+    hover_surface, pressable, quick, selected_fill, solid_danger_fill, tone_ink,
 };
 use crate::progress::Spinner;
 
@@ -25,15 +27,20 @@ pub enum ButtonVariant {
     Ghost,
 }
 
-/// How big a button is: its height, its text and its room round it (`32` / `36` / `40` px).
+/// How big a button is: its height, its text and its room round it, from `24` to `40` px. An
+/// [`IconButton`] is as wide as it is high.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ButtonSize {
-    /// Compact 32px height (`h-8`).
+    /// 24 px: the buttons inside a row, a tag or a field (close, clear, reveal).
+    XSmall,
+    /// 28 px: toolbars, banners, toasts and the actions of a card.
+    Compact,
+    /// 32 px (`h-8`).
     Small,
-    /// Standard 36px height (`h-9`).
+    /// 36 px (`h-9`), the size of a field.
     #[default]
     Medium,
-    /// Prominent 40px height (`h-10`).
+    /// 40 px (`h-10`), for the one thing on a page.
     Large,
 }
 
@@ -41,15 +48,18 @@ impl ButtonSize {
     /// The height of the button, which is also the width of an icon button.
     pub fn height(self) -> f32 {
         match self {
+            ButtonSize::XSmall => 24.0,
+            ButtonSize::Compact => 28.0,
             ButtonSize::Small => 32.0,
             ButtonSize::Medium => 36.0,
             ButtonSize::Large => 40.0,
         }
     }
 
-    pub(crate) fn glyph(self) -> f32 {
+    /// The size of the picture on a button of this size.
+    pub fn glyph(self) -> f32 {
         match self {
-            ButtonSize::Small => 14.0,
+            ButtonSize::XSmall | ButtonSize::Compact | ButtonSize::Small => 14.0,
             ButtonSize::Medium => 16.0,
             ButtonSize::Large => 18.0,
         }
@@ -57,20 +67,23 @@ impl ButtonSize {
 
     pub(crate) fn text(self, t: &Theme) -> f32 {
         match self {
-            ButtonSize::Small | ButtonSize::Medium => t.text.sm.size,
+            ButtonSize::XSmall => t.text.xs.size,
+            ButtonSize::Compact | ButtonSize::Small | ButtonSize::Medium => t.text.sm.size,
             ButtonSize::Large => t.text.md.size,
         }
     }
 
     pub(crate) fn line(self, t: &Theme) -> f32 {
         match self {
-            ButtonSize::Small | ButtonSize::Medium => t.text.sm.line,
+            ButtonSize::XSmall => t.text.xs.line,
+            ButtonSize::Compact | ButtonSize::Small | ButtonSize::Medium => t.text.sm.line,
             ButtonSize::Large => t.text.md.line,
         }
     }
 
     pub(crate) fn resolved_height(self, t: &Theme) -> f32 {
         let pad_y = match self {
+            ButtonSize::XSmall | ButtonSize::Compact => 4.0,
             ButtonSize::Small => 8.0,
             ButtonSize::Medium | ButtonSize::Large => 12.0,
         };
@@ -84,15 +97,23 @@ impl ButtonSize {
 
     pub(crate) fn pad(self, t: &Theme) -> f32 {
         match self {
+            ButtonSize::XSmall | ButtonSize::Compact => t.spacing.s2,
             ButtonSize::Small => t.spacing.s3,
             ButtonSize::Medium => t.spacing.s4,
             ButtonSize::Large => t.spacing.s5,
         }
     }
 
+    pub(crate) fn gap(self, t: &Theme) -> f32 {
+        match self {
+            ButtonSize::XSmall | ButtonSize::Compact | ButtonSize::Small => 6.0,
+            ButtonSize::Medium | ButtonSize::Large => t.spacing.s2,
+        }
+    }
+
     pub(crate) fn radius(self, t: &Theme) -> f32 {
         match self {
-            ButtonSize::Small => t.radii.small,
+            ButtonSize::XSmall | ButtonSize::Compact | ButtonSize::Small => t.radii.small,
             ButtonSize::Medium | ButtonSize::Large => t.radii.medium,
         }
     }
@@ -190,44 +211,79 @@ struct Parts<S> {
     variant: ButtonVariant,
     size: ButtonSize,
     danger: bool,
+    tone: Option<Tone>,
+    selected: Option<bool>,
     loading: bool,
     disabled: bool,
     on_press: Option<Action<S>>,
 }
 
 impl<S: 'static> Parts<S> {
-    fn new(key: Key, label: String) -> Parts<S> {
+    fn new(key: Key, label: String, variant: ButtonVariant) -> Parts<S> {
         Parts {
             key,
             label,
-            variant: ButtonVariant::default(),
+            variant,
             size: ButtonSize::default(),
             danger: false,
+            tone: None,
+            selected: None,
             loading: false,
             disabled: false,
             on_press: None,
         }
     }
 
+    /// The colours of the button, with its tone and its selected state.
+    fn skin(&self, t: &Theme) -> Skin {
+        let c = &t.colors;
+        let mut sk = skin(t, self.variant, self.danger);
+        if self.variant != ButtonVariant::Primary {
+            if let Some(on) = self.selected {
+                let base = match self.variant {
+                    ButtonVariant::Secondary => Some(c.sunken),
+                    ButtonVariant::Outline => Some(c.raised),
+                    _ => None,
+                };
+                if on {
+                    sk.fill = base.map_or_else(|| selected_fill(t), |b| held_surface(t, b));
+                    sk.hover = base.map_or_else(
+                        || hover_selected(t),
+                        |b| hover_surface(t, held_surface(t, b)),
+                    );
+                } else if !self.danger {
+                    sk.ink = c.text_muted;
+                }
+            }
+            if let Some(tone) = self.tone {
+                sk.ink = match tone {
+                    Tone::Neutral => c.text_muted,
+                    Tone::Accent if c.accent == c.text_strong => c.text_strong,
+                    tone => tone_ink(t, tone),
+                };
+            }
+        }
+        sk
+    }
+
     /// The button without its content: its box, its colours, and what a press does. `label` is
     /// the name tools have of it.
     fn frame(&self, cx: &Cx, press_scale: f32) -> (El<S>, Skin) {
         let t = cx.theme();
-        let skin = skin(t, self.variant, self.danger);
+        let skin = self.skin(t);
         let mut b = row()
             .key(self.key.clone())
             .role(Role::Button)
             .label(self.label.clone())
             .shrink(0.0)
             .center()
-            .gap(if self.size == ButtonSize::Small {
-                6.0
-            } else {
-                t.spacing.s2
-            })
+            .gap(self.size.gap(t))
             .radius(self.size.radius(t))
             .fill(skin.fill)
             .animate(quick(t));
+        if let Some(on) = self.selected {
+            b = b.checked(on);
+        }
         if let Some(line) = skin.border {
             b = b.border(1.0, line);
             if !self.disabled && !self.loading && !self.danger {
@@ -261,62 +317,85 @@ impl<S: 'static> Parts<S> {
     }
 }
 
+/// The builder methods the two buttons share, written once.
+macro_rules! shared_builders {
+    () => {
+        /// Sets the visual style variant.
+        pub fn variant(mut self, variant: ButtonVariant) -> Self {
+            self.parts.variant = variant;
+            self
+        }
+
+        /// Sets the size, from [`ButtonSize::XSmall`] (24 px) to [`ButtonSize::Large`] (40 px).
+        pub fn size(mut self, size: ButtonSize) -> Self {
+            self.parts.size = size;
+            self
+        }
+
+        /// The danger colour in the place of the accent, for what cannot be undone.
+        pub fn danger(mut self, danger: bool) -> Self {
+            self.parts.danger = danger;
+            self
+        }
+
+        /// Draws the words and the picture in a tone in place of the variant's ink (not on a
+        /// primary button): [`Tone::Neutral`] is the quiet ink of a close or a clear button.
+        pub fn tone(mut self, tone: Tone) -> Self {
+            self.parts.tone = Some(tone);
+            self
+        }
+
+        /// Makes the button a toggle that is on (`true`) or off (`false`): tools hear it as
+        /// pressed or not, and an `on` button is lit while an `off` one is quiet.
+        pub fn selected(mut self, on: bool) -> Self {
+            self.parts.selected = Some(on);
+            self
+        }
+
+        /// Work is going on: the button shows a spinner, says it is busy and takes no press.
+        pub fn loading(mut self, loading: bool) -> Self {
+            self.parts.loading = loading;
+            self
+        }
+
+        /// Disables pointer and keyboard interaction when `true`.
+        pub fn disabled(mut self, disabled: bool) -> Self {
+            self.parts.disabled = disabled;
+            self
+        }
+
+        /// Sets the press handler.
+        pub fn on_press(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+            self.parts.on_press = Some(Rc::new(f));
+            self
+        }
+    };
+}
+
 /// A button with words, and, if it has one, a picture before them. Space and Enter press it; the
 /// ring shows while the keyboard has the focus. While it is [`Button::loading`] a spinner takes
-/// the place of the picture, tools are told it is busy, and a press does nothing.
+/// the place of the picture, tools are told it is busy, and a press does nothing. Given
+/// [`Button::selected`] it is a toggle.
 pub struct Button<S> {
     parts: Parts<S>,
     glyph: Option<Builtin>,
 }
 
 impl<S: 'static> Button<S> {
-    /// `label` is the words on the button (and its name for tools).
+    /// `label` is the words on the button (and its name for tools). Primary unless told
+    /// otherwise.
     pub fn new(key: impl Into<Key>, label: impl Into<String>) -> Button<S> {
         Button {
-            parts: Parts::new(key.into(), label.into()),
+            parts: Parts::new(key.into(), label.into(), ButtonVariant::Primary),
             glyph: None,
         }
     }
 
-    /// Sets the visual style variant.
-    pub fn variant(mut self, variant: ButtonVariant) -> Self {
-        self.parts.variant = variant;
-        self
-    }
-
-    /// Sets the button size.
-    pub fn size(mut self, size: ButtonSize) -> Self {
-        self.parts.size = size;
-        self
-    }
-
-    /// The danger colour in the place of the accent, for what cannot be undone.
-    pub fn danger(mut self, danger: bool) -> Self {
-        self.parts.danger = danger;
-        self
-    }
+    shared_builders!();
 
     /// A picture before the words.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.glyph = Some(glyph);
-        self
-    }
-
-    /// Work is going on: the button shows a spinner, says it is busy and takes no press.
-    pub fn loading(mut self, loading: bool) -> Self {
-        self.parts.loading = loading;
-        self
-    }
-
-    /// Disables pointer and keyboard interaction when `true`.
-    pub fn disabled(mut self, disabled: bool) -> Self {
-        self.parts.disabled = disabled;
-        self
-    }
-
-    /// Sets the press handler.
-    pub fn on_press(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
-        self.parts.on_press = Some(Rc::new(f));
         self
     }
 
@@ -341,7 +420,7 @@ impl<S: 'static> Button<S> {
 }
 
 /// A square button with a picture and a name, which is all a tool has of it. The same variants,
-/// sizes, loading and danger as [`Button`].
+/// sizes, tone, toggle state, loading and danger as [`Button`]; ghost unless told otherwise.
 pub struct IconButton<S> {
     parts: Parts<S>,
     glyph: Builtin,
@@ -350,46 +429,13 @@ pub struct IconButton<S> {
 impl<S: 'static> IconButton<S> {
     /// Creates an icon button with accessible `label` and `glyph`.
     pub fn new(key: impl Into<Key>, label: impl Into<String>, glyph: Builtin) -> IconButton<S> {
-        let mut parts = Parts::new(key.into(), label.into());
-        parts.variant = ButtonVariant::Ghost;
-        IconButton { parts, glyph }
+        IconButton {
+            parts: Parts::new(key.into(), label.into(), ButtonVariant::Ghost),
+            glyph,
+        }
     }
 
-    /// Ghost unless told otherwise.
-    pub fn variant(mut self, variant: ButtonVariant) -> Self {
-        self.parts.variant = variant;
-        self
-    }
-
-    /// Sets the button size.
-    pub fn size(mut self, size: ButtonSize) -> Self {
-        self.parts.size = size;
-        self
-    }
-
-    /// Uses the danger colour in place of the accent when `true`.
-    pub fn danger(mut self, danger: bool) -> Self {
-        self.parts.danger = danger;
-        self
-    }
-
-    /// Shows a spinner and suppresses presses while `true`.
-    pub fn loading(mut self, loading: bool) -> Self {
-        self.parts.loading = loading;
-        self
-    }
-
-    /// Disables interaction when `true`.
-    pub fn disabled(mut self, disabled: bool) -> Self {
-        self.parts.disabled = disabled;
-        self
-    }
-
-    /// Sets the press handler.
-    pub fn on_press(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
-        self.parts.on_press = Some(Rc::new(f));
-        self
-    }
+    shared_builders!();
 
     /// Builds the icon button element.
     pub fn build(self, cx: &Cx) -> El<S> {
@@ -409,13 +455,14 @@ impl<S: 'static> IconButton<S> {
     }
 }
 
-/// One-click clipboard copy button that copies `text` via [`Act::copy`] and shows a checkmark
-/// confirmation while `copied` is `true`.
+/// An [`IconButton`] that copies `payload` to the clipboard ([`Act::copy`]) and shows a check
+/// in the success tone while `copied` is `true`.
 pub struct CopyButton<S> {
     key: Key,
     label: String,
     payload: String,
     copied: bool,
+    size: ButtonSize,
     on_copy: Option<Action<S>>,
 }
 
@@ -432,8 +479,15 @@ impl<S: 'static> CopyButton<S> {
             label: label.into(),
             payload: payload.into(),
             copied,
+            size: ButtonSize::Compact,
             on_copy: None,
         }
+    }
+
+    /// Sets the size ([`ButtonSize::Compact`], 28 px, unless told otherwise).
+    pub fn size(mut self, size: ButtonSize) -> Self {
+        self.size = size;
+        self
     }
 
     /// Optional callback invoked after copying (e.g. to flip `copied = true`).
@@ -444,34 +498,22 @@ impl<S: 'static> CopyButton<S> {
 
     /// Builds the copy button element.
     pub fn build(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let c = &t.colors;
         let payload = self.payload;
         let cb = self.on_copy;
-        let (glyph, ink) = if self.copied {
-            (Builtin::Check, c.success)
+        let (glyph, tone) = if self.copied {
+            (Builtin::Check, Tone::Success)
         } else {
-            (Builtin::Copy, c.text_muted)
+            (Builtin::Copy, Tone::Neutral)
         };
-        let btn = row()
-            .key(self.key)
-            .role(Role::Button)
-            .label(self.label)
-            .size(28.0, 28.0)
-            .shrink(0.0)
-            .radius(t.radii.small)
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
-            .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
-            .animate(quick(t))
-            .center()
-            .child(icon(glyph).size(14.0).color(ink).el())
-            .on_press_with(move |s, a| {
+        IconButton::new(self.key, self.label, glyph)
+            .size(self.size)
+            .tone(tone)
+            .on_press(move |s, a| {
                 a.copy(payload.clone());
                 if let Some(f) = &cb {
                     f(s, a);
                 }
-            });
-        pressable(t, btn, false)
+            })
+            .build(cx)
     }
 }

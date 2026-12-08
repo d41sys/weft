@@ -1,0 +1,419 @@
+//! [`Tag`]: the one small pill of the kit (Once UI's `Tag`), in place of a badge and a chip:
+//! words in a tone, with a picture, a count, a remove button, or a toggle state, in three sizes.
+//! [`Tag::dot`] is the dot alone and [`Tag::workflow`] a lifecycle state.
+
+use std::rc::Rc;
+
+use weft::{
+    Act, Align, Builtin, Color, Cx, Edges, El, Family, Key, Live, Role, el, icon, row, text,
+};
+
+use crate::choice::Tone;
+use crate::look::{
+    Action, PRESS_SCALE, PRESS_SCALE_COMPACT, held, hover, hover_surface, pressable, quick, snappy,
+    tone_color, tone_ink, tone_tint,
+};
+
+/// Workflow or repository lifecycle state for [`Tag::workflow`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WorkflowState {
+    /// Active / open issue or PR.
+    Open,
+    /// Work actively underway.
+    InProgress,
+    /// Merged / shipped.
+    Merged,
+    /// Closed / completed.
+    Closed,
+    /// Draft / backlog.
+    Draft,
+    /// Blocked / failing checks.
+    Blocked,
+}
+
+impl WorkflowState {
+    /// Default visible label for this workflow state.
+    pub fn default_label(self) -> &'static str {
+        match self {
+            WorkflowState::Open => "Open",
+            WorkflowState::InProgress => "In progress",
+            WorkflowState::Merged => "Merged",
+            WorkflowState::Closed => "Closed",
+            WorkflowState::Draft => "Draft",
+            WorkflowState::Blocked => "Blocked",
+        }
+    }
+
+    /// Semantic [`Tone`] for this state.
+    pub fn tone(self) -> Tone {
+        match self {
+            WorkflowState::Open => Tone::Success,
+            WorkflowState::InProgress => Tone::Warning,
+            WorkflowState::Merged => Tone::Accent,
+            WorkflowState::Closed | WorkflowState::Blocked => Tone::Danger,
+            WorkflowState::Draft => Tone::Neutral,
+        }
+    }
+
+    /// Leading vector icon for this workflow state.
+    pub fn icon(self) -> Builtin {
+        match self {
+            WorkflowState::Open => Builtin::CircleDot,
+            WorkflowState::InProgress => Builtin::Clock,
+            WorkflowState::Merged => Builtin::GitFork,
+            WorkflowState::Closed => Builtin::CircleCheck,
+            WorkflowState::Draft => Builtin::Circle,
+            WorkflowState::Blocked => Builtin::CircleAlert,
+        }
+    }
+}
+
+/// How big a [`Tag`] is: its height and the room round its words.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TagSize {
+    /// 20 px: a count or a state beside other words.
+    #[default]
+    Small,
+    /// 24 px: a removable value in a field, a filter.
+    Medium,
+    /// 28 px: a tag on its own, in a toolbar or a header.
+    Large,
+}
+
+impl TagSize {
+    /// The height of the tag in px.
+    pub fn height(self) -> f32 {
+        match self {
+            TagSize::Small => 20.0,
+            TagSize::Medium => 24.0,
+            TagSize::Large => 28.0,
+        }
+    }
+
+    fn pad(self) -> f32 {
+        match self {
+            TagSize::Small => 8.0,
+            TagSize::Medium => 9.0,
+            TagSize::Large => 11.0,
+        }
+    }
+
+    fn glyph(self) -> f32 {
+        match self {
+            TagSize::Small => 11.0,
+            TagSize::Medium => 12.0,
+            TagSize::Large => 13.0,
+        }
+    }
+}
+
+/// A short word or count in a pill, tinted by its tone. It may have a picture before the words
+/// ([`Tag::icon`]), quiet monospace words after them ([`Tag::detail`]), a remove button
+/// ([`Tag::on_remove`]), or be a toggle the person presses ([`Tag::selected`] with
+/// [`Tag::on_press`]). A tag with no handler is text for tools; a workflow tag is a status.
+pub struct Tag<S> {
+    key: Option<Key>,
+    label: String,
+    tone: Tone,
+    size: TagSize,
+    glyph: Option<Builtin>,
+    detail: Option<String>,
+    dot: bool,
+    status_role: bool,
+    weight_strong: bool,
+    selected: Option<bool>,
+    on_press: Option<Action<S>>,
+    on_remove: Option<Action<S>>,
+    press_to_remove: bool,
+}
+
+impl<S: 'static> Tag<S> {
+    fn with(label: String) -> Tag<S> {
+        Tag {
+            key: None,
+            label,
+            tone: Tone::Neutral,
+            size: TagSize::Small,
+            glyph: None,
+            detail: None,
+            dot: false,
+            status_role: false,
+            weight_strong: false,
+            selected: None,
+            on_press: None,
+            on_remove: None,
+            press_to_remove: false,
+        }
+    }
+
+    /// A tag with these words (the app writes a count as it likes: `9`, `99+`).
+    pub fn new(label: impl Into<String>) -> Tag<S> {
+        Tag::with(label.into())
+    }
+
+    /// A lifecycle state: its words, tone and picture, a status for tools that is not
+    /// announced when it appears.
+    pub fn workflow(state: WorkflowState) -> Tag<S> {
+        let mut tag = Tag::with(state.default_label().to_string());
+        tag.tone = state.tone();
+        tag.glyph = Some(state.icon());
+        tag.status_role = true;
+        tag.weight_strong = true;
+        tag.size = TagSize::Medium;
+        tag
+    }
+
+    /// The dot alone (8 px, the accent unless told otherwise), named `label` for tools.
+    pub fn dot(label: impl Into<String>) -> Tag<S> {
+        let mut tag = Tag::with(label.into());
+        tag.dot = true;
+        tag.tone = Tone::Accent;
+        tag
+    }
+
+    /// Sets an element key.
+    pub fn key(mut self, key: impl Into<Key>) -> Self {
+        self.key = Some(key.into());
+        self
+    }
+
+    /// Sets the words (a workflow tag's own words, for one).
+    pub fn label(mut self, words: impl Into<String>) -> Self {
+        self.label = words.into();
+        self
+    }
+
+    /// Sets the tone (`Neutral` unless told otherwise).
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
+        self
+    }
+
+    /// Sets the size ([`TagSize::Small`], 20 px, unless told otherwise).
+    pub fn size(mut self, size: TagSize) -> Self {
+        self.size = size;
+        self
+    }
+
+    /// A picture before the words.
+    pub fn icon(mut self, glyph: Builtin) -> Self {
+        self.glyph = Some(glyph);
+        self
+    }
+
+    /// Quiet monospace words after the label (a token count, a version).
+    pub fn detail(mut self, words: impl Into<String>) -> Self {
+        self.detail = Some(words.into());
+        self
+    }
+
+    /// Makes the tag a toggle that is on (`true`) or off: an `on` tag is lit in the accent, and
+    /// tools hear it as pressed. Give it [`Tag::on_press`].
+    pub fn selected(mut self, on: bool) -> Self {
+        self.selected = Some(on);
+        self
+    }
+
+    /// The whole tag is a button that runs `f`.
+    pub fn on_press(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.on_press = Some(Rc::new(f));
+        self
+    }
+
+    /// A round `×` after the words, named "Remove <label>", that runs `f`.
+    pub fn on_remove(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.on_remove = Some(Rc::new(f));
+        self
+    }
+
+    /// With [`Tag::on_remove`], the whole tag is the remove button (keyed as the tag) in place
+    /// of a `×` inside it.
+    pub fn press_to_remove(mut self, whole: bool) -> Self {
+        self.press_to_remove = whole;
+        self
+    }
+
+    /// Builds the tag element.
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        if self.dot {
+            let mut d = el()
+                .role(Role::Image)
+                .label(self.label)
+                .size(8.0, 8.0)
+                .shrink(0.0)
+                .align_self(Align::Center)
+                .radius(4.0)
+                .fill(tone_color(t, self.tone));
+            if let Some(k) = self.key {
+                d = d.key(k);
+            }
+            return d;
+        }
+        let on = self.selected == Some(true);
+        let tone = if on { Tone::Accent } else { self.tone };
+        let ink = tone_ink(t, tone);
+        // A neutral tag a person can act on sits in a well; one that only says something has the
+        // neutral wash.
+        let acts = self.on_press.is_some() || self.on_remove.is_some();
+        let fill = if tone == Tone::Neutral && acts {
+            c.sunken
+        } else {
+            tone_tint(t, tone)
+        };
+        let border = if tone == Tone::Neutral {
+            c.line
+        } else {
+            tone_color(t, tone).with_alpha(if t.scheme.is_dark() { 0.32 } else { 0.22 })
+        };
+        let inner_remove = self.on_remove.is_some() && !self.press_to_remove;
+        let pad = self.size.pad();
+        let mut pill = row()
+            .h(self.size.height())
+            .shrink(0.0)
+            .align_self(Align::Center)
+            .align(Align::Center)
+            .gap(5.0)
+            .pad_edges(Edges {
+                top: 0.0,
+                right: if inner_remove { 3.0 } else { pad },
+                bottom: 0.0,
+                left: pad,
+            })
+            .radius(t.radii.pill)
+            .fill(fill)
+            .border(1.0, border);
+        if let Some(k) = self.key.clone() {
+            pill = pill.key(k);
+        }
+        if self.status_role {
+            pill = pill
+                .role(Role::Status)
+                .live(Live::Off)
+                .label(self.label.clone());
+        }
+        if let Some(g) = self.glyph {
+            let glyph_ink = if tone == Tone::Neutral {
+                c.text_muted
+            } else {
+                tone_color(t, tone)
+            };
+            pill = pill.child(
+                icon(g)
+                    .size(self.size.glyph())
+                    .color(glyph_ink)
+                    .el()
+                    .a11y_hidden(true)
+                    .shrink(0.0),
+            );
+        }
+        pill = pill.child(
+            text(self.label.clone())
+                .font_size(t.text.xs.size)
+                .weight(if self.weight_strong {
+                    t.text.weight.semibold
+                } else {
+                    t.text.weight.medium
+                })
+                .color(ink)
+                .wrap(false),
+        );
+        if let Some(det) = self.detail {
+            pill = pill.child(
+                text(det)
+                    .family(Family::Mono)
+                    .font_size(t.text.xs.size)
+                    .color(c.text_muted),
+            );
+        }
+        let press = |pill: El<S>, label: String, f: Action<S>| {
+            pressable(
+                t,
+                pill.role(Role::Button)
+                    .label(label)
+                    .hover_fill(hover_surface(t, fill))
+                    .pressed_fill(held(t))
+                    .pressed_scale(PRESS_SCALE)
+                    .animate(quick(t))
+                    .on_press_with(move |s, a| f(s, a)),
+                false,
+            )
+        };
+        if let Some(remove) = self.on_remove {
+            let name = format!("Remove {}", self.label);
+            if self.press_to_remove {
+                return press(
+                    pill.child(
+                        icon(Builtin::Close)
+                            .size(self.size.glyph() - 1.0)
+                            .color(c.text_muted)
+                            .el(),
+                    ),
+                    name,
+                    remove,
+                );
+            }
+            let rm_key = self
+                .key
+                .map(|k| format!("{k}:remove"))
+                .unwrap_or_else(|| format!("tag-rm:{}", self.label));
+            let side = self.size.height() - 8.0;
+            pill = pill.child(pressable(
+                t,
+                el().key(rm_key)
+                    .role(Role::Button)
+                    .label(name)
+                    .size(side, side)
+                    .shrink(0.0)
+                    .center()
+                    .radius(side / 2.0)
+                    .fill(Color::TRANSPARENT)
+                    .hover_fill(hover(t))
+                    .pressed_fill(held(t))
+                    .pressed_scale(PRESS_SCALE_COMPACT)
+                    .animate(snappy(t))
+                    .child(icon(Builtin::Close).size(side - 6.0).color(ink).el())
+                    .on_press_with(move |s, a| remove(s, a)),
+                false,
+            ));
+            return pill;
+        }
+        if let Some(f) = self.on_press {
+            let mut b = press(pill, self.label, f);
+            if let Some(on) = self.selected {
+                b = b.checked(on);
+            }
+            return b;
+        }
+        pill
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn workflow_state_defaults_are_distinct() {
+        assert_eq!(WorkflowState::Open.tone(), Tone::Success);
+        assert_eq!(WorkflowState::InProgress.tone(), Tone::Warning);
+        assert_eq!(WorkflowState::Merged.tone(), Tone::Accent);
+        assert_eq!(WorkflowState::Closed.tone(), Tone::Danger);
+        assert_eq!(WorkflowState::Blocked.tone(), Tone::Danger);
+        assert_eq!(WorkflowState::Draft.default_label(), "Draft");
+        assert_eq!(WorkflowState::Merged.icon(), Builtin::GitFork);
+    }
+
+    #[test]
+    fn workflow_tag_carries_state_defaults() {
+        let b: Tag<()> = Tag::workflow(WorkflowState::InProgress)
+            .size(TagSize::Small)
+            .label("Running");
+        assert_eq!(b.label, "Running");
+        assert_eq!(b.tone, Tone::Warning);
+        assert_eq!(b.glyph, Some(Builtin::Clock));
+        assert_eq!(b.size, TagSize::Small);
+        assert!(b.status_role);
+    }
+}

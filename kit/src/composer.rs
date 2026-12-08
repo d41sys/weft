@@ -10,7 +10,9 @@ use weft::{
     Act, Align, Builtin, Cx, El, Key, Mark, Role, col, icon, row, text, text_area, wrap_row,
 };
 
-use crate::look::{Action, Handler, icon_button};
+use crate::button::{ButtonSize, ButtonVariant, IconButton};
+use crate::choice::Tone;
+use crate::look::{Action, Handler};
 use crate::suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
 
 /// A file attached to a message: an id the app knows it by, and the name shown.
@@ -370,27 +372,22 @@ impl<S: 'static> Composer<S> {
         };
 
         let send_btn = {
-            let b = icon_button(
-                t,
+            let send = Rc::clone(&send);
+            IconButton::new(
                 format!("{key}:send"),
-                &self.send_label,
+                self.send_label.clone(),
                 Builtin::Send,
-                if can_send { c.on_accent } else { c.text_faint },
-                Rc::clone(&send),
             )
-            .size(28.0, 28.0)
-            .radius(t.radii.pill)
-            .fill(if can_send {
-                c.accent
+            .variant(if can_send {
+                ButtonVariant::Primary
             } else {
-                weft::Color::TRANSPARENT
+                ButtonVariant::Ghost
             })
-            .disabled(!can_send);
-            if can_send {
-                b.hover_fill(c.accent_hover)
-            } else {
-                b
-            }
+            .size(ButtonSize::Compact)
+            .disabled(!can_send)
+            .on_press(move |s, a| send(s, a))
+            .build(cx)
+            .radius(t.radii.pill)
         };
 
         let focused = cx.focus_within(&key);
@@ -503,17 +500,18 @@ impl<S: 'static> Composer<S> {
                                 .color(c.text_body),
                         )
                         .child(
-                            icon_button(
-                                t,
+                            IconButton::new(
                                 format!("{key}:att:{}:remove", att.id),
-                                &format!("{} {}", self.remove_label, att.name),
+                                format!("{} {}", self.remove_label, att.name),
                                 Builtin::Close,
-                                c.text_muted,
-                                remove,
                             )
+                            .size(ButtonSize::XSmall)
+                            .tone(Tone::Neutral)
+                            .disabled(self.disabled)
+                            .on_press(move |s, a| remove(s, a))
+                            .build(cx)
                             .size(20.0, 20.0)
-                            .radius(t.radii.pill)
-                            .disabled(self.disabled),
+                            .radius(t.radii.pill),
                         ),
                 );
             }

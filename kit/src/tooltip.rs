@@ -3,8 +3,8 @@
 
 use weft::{Align, Cross, Cx, El, Key, KeyEvent, Placement, Role, Side, col, overlay, row, text};
 
-use crate::containers::{Keybind, KeybindVariant};
 use crate::hover::HoverModel;
+use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{popover_enter, popover_exit};
 
 /// Delay before a pointer-hovered tooltip opens, in seconds.
@@ -200,11 +200,11 @@ impl<S: 'static> Tooltip<S> {
         );
         if let Some(sc) = self.shortcut {
             head = head.child(
-                Keybind::new(sc)
+                Kbd::new(sc)
                     .variant(if rich {
-                        KeybindVariant::Boxed
+                        KbdVariant::Boxed
                     } else {
-                        KeybindVariant::Inline
+                        KbdVariant::Inline
                     })
                     .build(cx),
             );

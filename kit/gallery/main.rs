@@ -26,13 +26,13 @@ use weft_kit::{
     EmojiCategory, FindBarModel, GradientStop, HandoffStatus, HealthCheck, HealthState, HoverModel,
     Hsv, InlineEditModel, InputOtpModel, IslandState, KanbanCard, KanbanColumn, KnobModel,
     LedgerEntry, LedgerStatus, LineSelection, LogLevel, MediaKind, MediaViewMode, MenubarModel,
-    MultiSelectModel, NotifFilter, NotificationItem, NumberFieldModel, NumberModel, PeerCursorData,
-    PlanLine, PlanMark, PopoverFormState, QueryCombinator, QueryRule, RangeSliderModel,
-    ReactionItem, RichFormat, SectionKind, SettingsTab, ShaderPreset, ShortcutChord,
-    ShortcutRecorderModel, SidebarModel, SignatureModel, SliderModel, SplitModel, StackAlert,
-    StackFrame, Swatch, SwatchPicker, TabsModel, TeamRole, TerminalLine, TerminalModel,
-    TestCaseEntry, TestCaseStatus, TimeValue, Toast, Toasts, TokenGroup, TokenVariable, Tone,
-    ToolStatus, TooltipModel, TransferModel, UploadFile, ViewportPreset, VoiceState, ZoomPanModel,
+    MultiSelectModel, NotifFilter, NotificationItem, NumberModel, PeerCursorData, PlanLine,
+    PlanMark, PopoverFormState, QueryCombinator, QueryRule, RangeSliderModel, ReactionItem,
+    RichFormat, SectionKind, SettingsTab, ShaderPreset, ShortcutChord, ShortcutRecorderModel,
+    SidebarModel, SignatureModel, SliderModel, SplitModel, StackAlert, StackFrame, Swatch,
+    SwatchPicker, TabsModel, TeamRole, TerminalLine, TerminalModel, TestCaseEntry, TestCaseStatus,
+    TimeValue, Toast, Toasts, TokenGroup, TokenVariable, Tone, ToolStatus, TooltipModel,
+    TransferModel, UploadFile, ViewportPreset, VoiceState, ZoomPanModel,
 };
 
 /// One page of the gallery.
@@ -296,7 +296,7 @@ impl Page {
                 "Command palette, alert dialog, bottom drawer, OTP input, input groups, textarea, toggles, button groups, pagination, carousel, steps, KPI stat cards, and rating."
             }
             Page::ControlsExt => {
-                "TextInput, drag-to-scrub NumberField, segmented DateField, RadioCards, Radar, Meter, Link, ContextMenu, rich Tooltip, SearchBar, and the full searchable 72-icon built-in vector catalog."
+                "TextInput, drag-to-scrub NumberInput, segmented DateField, RadioCards, Radar, Meter, Link, ContextMenu, rich Tooltip, SearchBar, and the full searchable 72-icon built-in vector catalog."
             }
             Page::Workspace => {
                 "Desktop Menubar, StatusBar, searchable MultiSelect, FilterBar, FileDropzone, DescriptionList, GPU DonutChart, contribution Heatmap, PasswordStrength, and Spoiler."
@@ -305,7 +305,7 @@ impl Page {
                 "Editor FindBar (Find & Replace), CodeView with LineNumberGutter & LineSelection, HEX/RGB/HSL ColorInput, TreeTable, tri-state CheckTree, Inspector, Dock, and TabGroups."
             }
             Page::Patterns => {
-                "GPU Gauge & Sparkline telemetry, live StatusDot, copyable CLI Snippet, bulk ActionBar, inline Popconfirm, Gregorian DateRangePicker, dual-pane Transfer, and structured ResultView."
+                "GPU Gauge & Sparkline telemetry, live StatusIndicator, copyable CLI Snippet, bulk ActionBar, inline Popconfirm, Gregorian DateRangePicker, dual-pane Transfer, and structured ResultView."
             }
             Page::Systems => {
                 "Tracker, DeltaBar & CategoryBar telemetry, ColorWheel, AlignmentMatrix, Persona & TeachingBubble, workflow badges, HotkeySheet, and interactive Terminal."
@@ -545,10 +545,8 @@ pub(crate) struct Kit {
     pub ext_secret: String,
     pub ext_secret_shown: bool,
     pub ext_token_copied: bool,
-    pub ext_width: f64,
-    pub ext_width_model: NumberFieldModel,
-    pub ext_opacity: f64,
-    pub ext_opacity_model: NumberFieldModel,
+    pub ext_width: NumberModel,
+    pub ext_opacity: NumberModel,
     pub ext_date: DateValue,
     pub ext_tier: usize,
     pub ext_ctx: ContextMenuModel,
@@ -590,8 +588,7 @@ pub(crate) struct Kit {
     pub pro_ct_checked: BTreeSet<String>,
     pub pro_insp_filter: String,
     pub pro_insp_open: [bool; 2],
-    pub pro_insp_radius: f64,
-    pub pro_insp_r_model: NumberFieldModel,
+    pub pro_insp_radius: NumberModel,
     pub pro_insp_blur: bool,
     pub pro_color: Hsv,
     pub pro_color_model: ColorInputModel,
@@ -980,10 +977,8 @@ impl Kit {
             ext_secret: "weft-token-2026".into(),
             ext_secret_shown: false,
             ext_token_copied: false,
-            ext_width: 1100.0,
-            ext_width_model: NumberFieldModel::new(),
-            ext_opacity: 92.0,
-            ext_opacity_model: NumberFieldModel::new(),
+            ext_width: NumberModel::new(1100.0),
+            ext_opacity: NumberModel::new(92.0),
             ext_date: DateValue::new(2026, 12, 5),
             ext_tier: 0,
             ext_ctx: ContextMenuModel::new(),
@@ -1029,8 +1024,7 @@ impl Kit {
                 .collect(),
             pro_insp_filter: String::new(),
             pro_insp_open: [true, true],
-            pro_insp_radius: 12.0,
-            pro_insp_r_model: NumberFieldModel::new(),
+            pro_insp_radius: NumberModel::new(12.0),
             pro_insp_blur: true,
             pro_color: Hsv::from_color(Color::rgba8(59, 130, 246, 255)),
             pro_color_model: ColorInputModel::new(),

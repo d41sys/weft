@@ -372,27 +372,27 @@ generic @0,0,1100,900
         text @813.33,1042.5,234.67,16 t="Spring Physics"
         text @813.33,1066.5,234.67,26 t="Interruptible springs respecting reduced motion."
    generic @232,1140.5,848,201
-    generic @232,1140.5,416,192
-     generic @232,1140.5,416,192
+    generic @232,1140.5,416,194
+     generic @232,1140.5,416,194
       generic @249,1157.5,382,33
        heading @249,1157.5,382,18 t="MorphingTabs (Spring Tab Strip)"
        text @249,1177.5,382,13 t="Spring-sliding pill tabs with instant panel switch."
-      generic @249,1202.5,382,113
-       tablist #kin-tabs @249,1202.5,243.68,34 lb="Spring-animated tabs"
-        tab #kin-tabs:0 @253,1206.5,82.66,26 lb="Springs" tab
-         image @264,1213.5,12,12 deco
-         text @281,1213,43.66,13 t="Springs"
-        tab #kin-tabs:1 @337.66,1206.5,84.78,26 lb="Shaders"
-         image @348.66,1213.5,12,12 deco
-         text @365.66,1213,45.78,13 t="Shaders"
-        tab #kin-tabs:2 @424.44,1206.5,64.24,26 lb="A11y"
-         image @435.44,1213.5,12,12 deco
-         text @452.44,1213,25.24,13 t="A11y"
-       tabpanel #kin-tabs:panel @249,1246.5,382,69 lb="Springs"
-        generic #kin-tabs:panel:Springs @249,1246.5,382,69
-         generic @249,1246.5,382,69
-          text @262,1259.5,356,13 t="Critically damped springs"
-          text @262,1276.5,356,26 t="Zero overshoot on drawers and popovers with interruptible velocity retargeting."
+      generic @249,1202.5,382,115
+       tablist #kin-tabs @249,1202.5,277.59,36 lb="Spring-animated tabs"
+        tab #kin-tabs:0 @253,1206.5,94.56,28 lb="Springs" tab
+         image @266,1213.5,14,14 deco
+         text @286,1212.5,48.56,16 t="Springs"
+        tab #kin-tabs:1 @349.56,1206.5,96.95,28 lb="Shaders"
+         image @362.56,1213.5,14,14 deco
+         text @382.56,1212.5,50.95,16 t="Shaders"
+        tab #kin-tabs:2 @448.51,1206.5,74.08,28 lb="A11y"
+         image @461.51,1213.5,14,14 deco
+         text @481.51,1212.5,28.08,16 t="A11y"
+       tabpanel #kin-tabs:panel @249,1248.5,382,69 lb="Springs"
+        generic #kin-tabs:panel:Springs @249,1248.5,382,69
+         generic @249,1248.5,382,69
+          text @262,1261.5,356,13 t="Critically damped springs"
+          text @262,1278.5,356,26 t="Zero overshoot on drawers and popovers with interruptible velocity retargeting."
     generic @664,1140.5,416,201
      generic @664,1140.5,416,201
       generic @681,1157.5,382,33

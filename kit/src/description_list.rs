@@ -2,8 +2,8 @@
 
 use weft::{Align, Cx, El, Family, Key, Role, col, el, row, text};
 
-use crate::badge::Badge;
 use crate::choice::Tone;
+use crate::tag::Tag;
 
 /// One key-value metadata row inside a [`DescriptionList`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -14,7 +14,7 @@ pub struct DescriptionRow {
     pub value: String,
     /// Uses monospace typography for the value when `true`.
     pub mono: bool,
-    /// Renders the value as a semantic [`Badge`] pill when set.
+    /// Renders the value as a semantic [`Tag`](crate::Tag) pill when set.
     pub badge_tone: Option<Tone>,
 }
 
@@ -35,7 +35,7 @@ impl DescriptionRow {
         self
     }
 
-    /// Displays the value inside a semantic [`Badge`] pill.
+    /// Displays the value inside a semantic [`Tag`](crate::Tag) pill.
     pub fn badge(mut self, tone: Tone) -> Self {
         self.badge_tone = Some(tone);
         self
@@ -75,7 +75,7 @@ impl DescriptionList {
     }
 
     /// Builds the description list element.
-    pub fn build<S>(self, cx: &Cx) -> El<S> {
+    pub fn build<S: 'static>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
 
@@ -95,7 +95,7 @@ impl DescriptionList {
                 list = list.child(el().w_full().h(1.0).fill(c.line));
             }
             let val_el: El<S> = if let Some(tone) = item.badge_tone {
-                Badge::new(item.value).tone(tone).build(cx)
+                Tag::new(item.value).tone(tone).build(cx)
             } else {
                 let mut v = text(item.value)
                     .font_size(t.text.sm.size)

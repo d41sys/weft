@@ -477,30 +477,30 @@ generic @0,0,1100,900
      generic @681,749,382,46
       heading @681,749,382,18 t="DescriptionList"
       text @681,769,382,26 t="Structured key-value metadata inspector with mono values and status badges."
-     list #ws-desc @681,807,382,179
+     list #ws-desc @681,807,382,180
       listitem @682,808,380,34
        text @694,818.5,120,13 t="Package"
        generic @826,817,224,16
         text @826,817,120.54,16 t="weft-kit v0.1.0"
       generic @682,842,380,1
-      listitem @682,843,380,37
-       text @694,855,120,13 t="Safety"
-       generic @826,852,224,19
-        generic @826,852,80.56,19
-         text @835,855,62.56,13 t="zero unsafe"
-      generic @682,880,380,1
-      listitem @682,881,380,34
-       text @694,891.5,120,13 t="Release crates"
-       generic @826,890,224,16
-        text @826,890,120.54,16 t="151 (0 patches)"
-      generic @682,915,380,1
-      listitem @682,916,380,34
-       text @694,926.5,120,13 t="Renderer"
-       generic @826,925,224,16
-        text @826,925,172.39,16 t="Apple Silicon Metal · 120 Hz"
-      generic @682,950,380,1
-      listitem @682,951,380,34
-       text @694,961.5,120,13 t="Design tokens"
-       generic @826,960,224,16
-        text @826,960,121.93,16 t="Zinc, Penta, Classic"
+      listitem @682,843,380,38
+       text @694,855.5,120,13 t="Safety"
+       generic @826,852,224,20
+        generic @826,852,80.56,20
+         text @835,855.5,62.56,13 t="zero unsafe"
+      generic @682,881,380,1
+      listitem @682,882,380,34
+       text @694,892.5,120,13 t="Release crates"
+       generic @826,891,224,16
+        text @826,891,120.54,16 t="151 (0 patches)"
+      generic @682,916,380,1
+      listitem @682,917,380,34
+       text @694,927.5,120,13 t="Renderer"
+       generic @826,926,224,16
+        text @826,926,172.39,16 t="Apple Silicon Metal · 120 Hz"
+      generic @682,951,380,1
+      listitem @682,952,380,34
+       text @694,962.5,120,13 t="Design tokens"
+       generic @826,961,224,16
+        text @826,961,121.93,16 t="Zinc, Penta, Classic"
  group #toasts @1084,884,0,0 lb="Notifications"

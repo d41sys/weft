@@ -3,9 +3,10 @@
 use std::fmt;
 use std::rc::Rc;
 
-use weft::{Adjust, Align, Builtin, Cx, El, Key, KeyEvent, Role, icon, row, text};
+use weft::{Adjust, Align, Builtin, Cx, El, Key, KeyEvent, Role, row, text};
 
 use crate::date_picker::{DateValue, days_in_month};
+use crate::input_shell::InputShell;
 use crate::look::{Handler, held, hover, pressable, quick};
 
 /// 12-hour or 24-hour clock display.
@@ -339,26 +340,14 @@ impl<S: 'static> TimeField<S> {
             }) as Handler<S, Adjust>
         });
 
-        let mut out = row()
+        let mut out = InputShell::new()
             .key(self.key.clone())
             .role(Role::Group)
             .label(self.label)
-            .h(36.0)
-            .pad_edges(weft::Edges {
-                top: 0.0,
-                right: 5.0,
-                bottom: 0.0,
-                left: 10.0,
-            })
+            .focused(cx.focus_within(self.key.as_str()))
             .gap(2.0)
-            .align(Align::Center)
-            .radius(t.radii.medium)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .hover_border(c.line_strong)
-            .animate(quick(t))
-            .shrink(0.0)
-            .child(icon(Builtin::Clock).size(14.0).color(c.text_muted).el())
+            .pad_x(10.0, 5.0)
+            .leading_icon(Builtin::Clock)
             .child(segment(
                 cx,
                 format!("{}:hh", self.key),
@@ -420,7 +409,7 @@ impl<S: 'static> TimeField<S> {
                 None,
             ));
         }
-        out
+        out.build(cx).shrink(0.0)
     }
 }
 
@@ -544,6 +533,7 @@ impl<S: 'static> DateTimeField<S> {
             }) as Handler<S, Adjust>
         });
 
+        let date_key = format!("{}:date", self.key);
         let mut tf = TimeField::new(format!("{}:time", self.key), "Time", v.time)
             .hour_cycle(self.hour_cycle);
         if let Some(cb) = self.on_change {
@@ -558,27 +548,11 @@ impl<S: 'static> DateTimeField<S> {
             .gap(t.spacing.s2)
             .shrink(0.0)
             .child(
-                row()
-                    .h(36.0)
-                    .pad_edges(weft::Edges {
-                        top: 0.0,
-                        right: 5.0,
-                        bottom: 0.0,
-                        left: 10.0,
-                    })
+                InputShell::new()
+                    .focused(cx.focus_within(&date_key))
                     .gap(2.0)
-                    .align(Align::Center)
-                    .radius(t.radii.medium)
-                    .fill(c.raised)
-                    .border(1.0, c.line)
-                    .hover_border(c.line_strong)
-                    .animate(quick(t))
-                    .child(
-                        icon(Builtin::CalendarClock)
-                            .size(14.0)
-                            .color(c.text_muted)
-                            .el(),
-                    )
+                    .pad_x(10.0, 5.0)
+                    .leading_icon(Builtin::CalendarClock)
                     .child(segment(
                         cx,
                         format!("{}:yyyy", self.key),
@@ -607,7 +581,9 @@ impl<S: 'static> DateTimeField<S> {
                         Some((f64::from(v.date.day), 1.0, max_day)),
                         day_cb,
                         day_adj,
-                    )),
+                    ))
+                    .build(cx)
+                    .key(date_key.as_str()),
             )
             .child(tf.build(cx))
     }

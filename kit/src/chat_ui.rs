@@ -11,7 +11,7 @@ use weft::{
     Rect, Role, col, el, icon, path, rich, row, span, text, text_field, wrap_row,
 };
 
-use crate::badge::{Avatar, Badge};
+use crate::avatar::Avatar;
 use crate::choice::Tone;
 use crate::look::{
     Action, Handler, PRESS_SCALE_CARD, control_border, gentle, held, held_surface, hover,
@@ -19,6 +19,8 @@ use crate::look::{
     tone_color, tone_ink, tone_tint,
 };
 use crate::persona::{Presence, derive_initials};
+use crate::tag::Tag;
+use crate::tag::TagSize;
 
 fn presence_tone(p: Presence) -> Tone {
     match p {
@@ -882,9 +884,9 @@ impl<S: 'static> ChatMessage<S> {
                 .badge_label
                 .unwrap_or_else(|| self.role.label().to_string());
             head = head.child(
-                Badge::new(lbl)
+                Tag::new(lbl)
                     .tone(self.role.tone())
-                    .compact(true)
+                    .size(TagSize::Small)
                     .build(cx),
             );
         }

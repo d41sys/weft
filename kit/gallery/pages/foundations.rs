@@ -3,7 +3,7 @@
 //! motion.
 
 use weft::{Align, Builtin, Color, Cx, El, Family, Role, col, el, icon, row, text, wrap_row};
-use weft_kit::{Badge, Collapsible, Tone};
+use weft_kit::{Collapsible, Tag, Tone};
 
 use super::panel;
 use crate::Kit;
@@ -294,11 +294,11 @@ pub fn foundations(s: &Kit, cx: &Cx) -> El<Kit> {
                 wrap_row()
                     .w_full()
                     .gap(6.0)
-                    .child(Badge::new("1 Foundations").tone(Tone::Accent).build(cx))
-                    .child(Badge::new("2 Primitives").tone(Tone::Neutral).build(cx))
-                    .child(Badge::new("3 Controls & DataViz").tone(Tone::Neutral).build(cx))
-                    .child(Badge::new("4 Modules").tone(Tone::Neutral).build(cx))
-                    .child(Badge::new("5 Blocks").tone(Tone::Neutral).build(cx)),
+                    .child(Tag::new("1 Foundations").tone(Tone::Accent).build(cx))
+                    .child(Tag::new("2 Primitives").tone(Tone::Neutral).build(cx))
+                    .child(Tag::new("3 Controls & DataViz").tone(Tone::Neutral).build(cx))
+                    .child(Tag::new("4 Modules").tone(Tone::Neutral).build(cx))
+                    .child(Tag::new("5 Blocks").tone(Tone::Neutral).build(cx)),
             )
             .child(
                 Collapsible::new(

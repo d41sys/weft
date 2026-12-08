@@ -4,8 +4,8 @@
 
 use weft::{Builtin, Cx, El, MenuItem, col, menu, move_item, row, text, wrap_row};
 use weft_kit::{
-    Badge, Button, ButtonSize, ButtonVariant, IconButton, Page, Popover, Select, SplitButton,
-    TabItem, Tabs, Tone,
+    Button, ButtonSize, ButtonVariant, IconButton, Page, Popover, Select, SplitButton, TabItem,
+    Tabs, Tag, Tone,
 };
 
 use super::{readout, specimen};
@@ -249,7 +249,7 @@ pub fn actions(s: &Kit, cx: &Cx) -> El<Kit> {
                                 })
                                 .build(cx),
                         )
-                        .child(Badge::new("Public").tone(Tone::Success).build(cx)),
+                        .child(Tag::new("Public").tone(Tone::Success).build(cx)),
                 )
                 .on_dismiss(|s: &mut Kit, _| s.popover = false)
                 .build(cx),

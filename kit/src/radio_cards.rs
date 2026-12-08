@@ -7,9 +7,9 @@ use weft::{
     Act, Align, Builtin, Color, Cx, El, Key, KeyEvent, Role, Transition, col, el, icon, row, text,
 };
 
-use crate::badge::Badge;
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::look::{Handler, held_surface, hover_surface, pop_spring, pressable, quick, snappy};
+use crate::tag::Tag;
 
 /// One selectable option inside a [`RadioCards`] group.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -190,7 +190,7 @@ impl<S: 'static> RadioCards<S> {
                     .color(if off { c.text_muted } else { c.text_strong }),
             );
             if let Some((badge_text, tone)) = card.badge {
-                head = head.child(Badge::new(badge_text).tone(tone).build(cx));
+                head = head.child(Tag::new(badge_text).tone(tone).build(cx));
             }
             head = head.child(dot);
 

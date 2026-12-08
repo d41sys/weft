@@ -1,12 +1,13 @@
-//! Extended controls & icon catalog page: [`Link`], [`TextInput`], drag-to-scrub [`NumberField`],
-//! segmented [`DateField`], [`RadioCards`], [`StatusDot`], [`Meter`], [`ContextMenu`], rich
+//! Extended controls & icon catalog page: [`Link`], [`TextInput`], drag-to-scrub [`NumberInput`],
+//! segmented [`DateField`], [`RadioCards`], [`StatusIndicator`], [`Meter`], [`ContextMenu`], rich
 //! [`Tooltip`], [`SearchBar`], and the full searchable 72-icon built-in vector + [`FileKind`] catalog.
 
-use weft::{Align, Builtin, Cx, El, Family, MenuItem, Role, col, el, icon, row, text, wrap_row};
+use weft::{Align, Builtin, Cx, El, Family, Role, col, el, icon, row, text, wrap_row};
 use weft_kit::{
     Choice, ContextMenu, DateField, DateOrder, FileKind, Knob, Link, LinkUnderline, LinkVariant,
-    Meter, NumberField, RadioCard, RadioCards, SearchBar, Segmented, StatusDot, Switch, SwitchSize,
-    TagInput, TextInput, Timeline, TimelineItem, Tone, Tooltip, fuzzy_match,
+    MenuOption, Meter, NumberInput, RadioCard, RadioCards, SearchBar, Segmented, StatusIndicator,
+    StatusSize, Switch, SwitchSize, TagInput, TextInput, Timeline, TimelineItem, Tone, Tooltip,
+    fuzzy_match,
 };
 
 use super::readout;
@@ -62,9 +63,9 @@ pub fn controls_ext(s: &Kit, cx: &Cx) -> El<Kit> {
             ),
     );
 
-    // 2. NumberField (drag-to-scrub) & DateField (segmented)
+    // 2. NumberInput (drag-to-scrub) & DateField (segmented)
     let scrub_and_date = panel(
-        "NumberField & DateField",
+        "NumberInput & DateField",
         "Drag W / Opacity handles horizontally to scrub (Shift = 0.1×, Alt = 10×); arrows step DateField.",
         col()
             .w_full()
@@ -74,26 +75,28 @@ pub fn controls_ext(s: &Kit, cx: &Cx) -> El<Kit> {
                     .w_full()
                     .gap(8.0)
                     .child(
-                        NumberField::new("ext-nf-w", "Width", s.ext_width)
-                            .prefix("W")
+                        NumberInput::new("ext-nf-w", "Width")
+                            .scrub("W")
                             .unit("px")
                             .range(120.0, 1920.0)
                             .step(2.0)
                             .decimals(0)
-                            .bind(&s.ext_width_model, |k: &mut Kit| &mut k.ext_width_model)
-                            .on_change(|k: &mut Kit, _, v| k.ext_width = v)
-                            .build(cx),
+                            .bind(&s.ext_width, |k: &mut Kit| &mut k.ext_width)
+                            .build(cx)
+                            .w(0.0)
+                            .grow(1.0),
                     )
                     .child(
-                        NumberField::new("ext-nf-op", "Opacity", s.ext_opacity)
-                            .prefix("α")
+                        NumberInput::new("ext-nf-op", "Opacity")
+                            .scrub("α")
                             .unit("%")
                             .range(0.0, 100.0)
                             .step(1.0)
                             .decimals(0)
-                            .bind(&s.ext_opacity_model, |k: &mut Kit| &mut k.ext_opacity_model)
-                            .on_change(|k: &mut Kit, _, v| k.ext_opacity = v)
-                            .build(cx),
+                            .bind(&s.ext_opacity, |k: &mut Kit| &mut k.ext_opacity)
+                            .build(cx)
+                            .w(0.0)
+                            .grow(1.0),
                     ),
             )
             .child(
@@ -119,7 +122,8 @@ pub fn controls_ext(s: &Kit, cx: &Cx) -> El<Kit> {
                 "ext-scrub-note",
                 format!(
                     "Width {:.0} px · Opacity {:.0}%",
-                    s.ext_width, s.ext_opacity
+                    s.ext_width.value(),
+                    s.ext_opacity.value()
                 ),
             )),
     );
@@ -226,23 +230,23 @@ pub fn controls_ext(s: &Kit, cx: &Cx) -> El<Kit> {
         );
 
     let ctx_items = vec![
-        MenuItem::new("Copy path")
+        MenuOption::new("Copy path")
             .icon(Builtin::Copy)
-            .badge("⌘C")
-            .on_press(|k: &mut Kit| {
+            .hint("⌘C")
+            .on_press(|k: &mut Kit, _| {
                 k.ext_ctx_note = "Copied path".to_string();
             }),
-        MenuItem::new("Rename…")
+        MenuOption::new("Rename…")
             .icon(Builtin::Pencil)
-            .badge("F2")
-            .on_press(|k: &mut Kit| {
+            .hint("F2")
+            .on_press(|k: &mut Kit, _| {
                 k.ext_ctx_note = "Renamed item".to_string();
             }),
-        MenuItem::separator(),
-        MenuItem::new("Delete")
+        MenuOption::separator(),
+        MenuOption::new("Delete")
             .icon(Builtin::Trash)
             .danger(true)
-            .on_press(|k: &mut Kit| {
+            .on_press(|k: &mut Kit, _| {
                 k.ext_ctx_note = "Deleted item".to_string();
             }),
     ];
@@ -432,7 +436,7 @@ pub fn controls_ext(s: &Kit, cx: &Cx) -> El<Kit> {
                         .tone(Tone::Success)
                         .icon(Builtin::CircleCheck),
                     TimelineItem::new("Extended control kit landed")
-                        .detail("Knobs, NumberField, DateField, SearchBar, RadioCards")
+                        .detail("Knobs, NumberInput, DateField, SearchBar, RadioCards")
                         .time("5m ago")
                         .tone(Tone::Accent)
                         .icon(Builtin::Rocket),
@@ -651,9 +655,9 @@ fn radar_pill(cx: &Cx, label: &str, tone: Tone, _active: bool) -> El<Kit> {
         .fill(t.colors.sunken)
         .border(1.0, t.colors.line)
         .child(
-            StatusDot::tone(tone)
+            StatusIndicator::tone(tone)
                 .label(label)
-                .size(10.0)
+                .size(StatusSize::Large)
                 .pulse(false)
                 .dot_only()
                 .build(cx),

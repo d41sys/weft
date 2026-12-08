@@ -214,9 +214,12 @@ impl<S> El<S> {
 
     /// The overlay is the submenu of the menu item with this key: the runtime draws it while it
     /// has the submenu open and otherwise leaves it out, and it answers the pointer without taking
-    /// the focus away from the menu it hangs from.
+    /// the focus away from the menu it hangs from. A menu built outside this crate (a kit's own
+    /// menu rows) uses it with [`Act::menu_hover`](crate::Act::menu_hover),
+    /// [`Act::menu_open`](crate::Act::menu_open) and [`Act::menu_close`](crate::Act::menu_close)
+    /// to get the same submenus as [`menu`](crate::menu).
     #[track_caller]
-    pub(crate) fn submenu_of(mut self, item: impl Into<Key>) -> Self {
+    pub fn submenu_of(mut self, item: impl Into<Key>) -> Self {
         let s = self.spec();
         s.submenu = Some(item.into());
         s.keep_focus = true;

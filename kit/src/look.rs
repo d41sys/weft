@@ -3,9 +3,7 @@
 use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
-use weft::{
-    Act, Align, Builtin, Color, ColorExt, Cursor, Cx, El, Key, Role, Theme, col, icon, row, text,
-};
+use weft::{Act, Builtin, Color, ColorExt, Cursor, Cx, El, Key, Theme, col, icon};
 
 use crate::choice::Tone;
 
@@ -25,20 +23,6 @@ pub(crate) fn overlay_border(t: &Theme) -> Color {
     } else {
         t.colors.line
     }
-}
-
-/// Applies the canonical raised card surface (`c.raised`, 1 px `c.line` border, `radii.large`).
-pub(crate) fn card_surface<S>(t: &Theme, el: El<S>) -> El<S> {
-    el.fill(t.colors.raised)
-        .border(1.0, t.colors.line)
-        .radius(t.radii.large)
-}
-
-/// Applies the canonical raised panel surface (`c.raised`, 1 px `c.line` border, `radii.medium`).
-pub(crate) fn panel_surface<S>(t: &Theme, el: El<S>) -> El<S> {
-    el.fill(t.colors.raised)
-        .border(1.0, t.colors.line)
-        .radius(t.radii.medium)
 }
 
 /// Applies the canonical floating overlay surface (`c.raised`, theme overlay border, `radii.medium`,
@@ -358,62 +342,6 @@ pub(crate) fn snap(v: f64, min: f64, max: f64, step: f64) -> f64 {
     let snapped = (min + n * step).clamp(min, max);
     // Steps like 0.1 land on 0.30000000000000004: tidy what a person would not write.
     (snapped * 1e9).round() / 1e9
-}
-
-/// A quiet button with words, as a banner or a toast has: hover and press shown, the ring for
-/// the keyboard.
-pub(crate) fn text_button<S: 'static>(
-    t: &Theme,
-    key: String,
-    label: &str,
-    ink: Color,
-    action: Action<S>,
-) -> El<S> {
-    let b = row()
-        .key(key)
-        .role(Role::Button)
-        .label(label.to_string())
-        .pad_xy(t.spacing.s2, t.spacing.s1)
-        .radius(t.radii.small)
-        .hover_fill(hover(t))
-        .pressed_fill(held(t))
-        .pressed_scale(PRESS_SCALE)
-        .animate(quick(t))
-        .align(Align::Center)
-        .child(
-            text(label.to_string())
-                .font_size(t.text.sm.size)
-                .weight(t.text.weight.medium)
-                .color(ink),
-        )
-        .on_press_with(move |s, a| action(s, a));
-    pressable(t, b, false)
-}
-
-/// A square button with a picture and a name (which is all a tool has of it).
-pub(crate) fn icon_button<S: 'static>(
-    t: &Theme,
-    key: String,
-    label: &str,
-    glyph: Builtin,
-    ink: Color,
-    action: Action<S>,
-) -> El<S> {
-    let b = row()
-        .key(key)
-        .role(Role::Button)
-        .label(label.to_string())
-        .size(24.0, 24.0)
-        .shrink(0.0)
-        .radius(t.radii.small)
-        .hover_fill(hover(t))
-        .pressed_fill(held(t))
-        .pressed_scale(PRESS_SCALE_COMPACT)
-        .animate(quick(t))
-        .center()
-        .child(icon(glyph).size(14.0).color(ink).el())
-        .on_press_with(move |s, a| action(s, a));
-    pressable(t, b, false)
 }
 
 #[cfg(test)]

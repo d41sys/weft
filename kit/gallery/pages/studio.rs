@@ -2,8 +2,8 @@
 
 use weft::{Align, Builtin, Cx, El, col, icon, move_item, row, text, wrap_row};
 use weft_kit::{
-    Badge, BarChart, BarPoint, CodeEditor, IndentStyle, LineChart, LineSeries, Note,
-    NoteStepStatus, SortableItem, SortableList, ZoomPan,
+    BarChart, BarPoint, CodeEditor, IndentStyle, LineChart, LineSeries, Note, NoteStepStatus,
+    SortableItem, SortableList, Tag, ZoomPan,
 };
 
 use crate::Kit;
@@ -84,7 +84,7 @@ pub fn studio(s: &Kit, cx: &Cx) -> El<Kit> {
         sortable = sortable.item(
             SortableItem::new(label.clone(), label.clone())
                 .subtitle(note.clone())
-                .trailing(Badge::new("Stage").tone(*tone).build(cx)),
+                .trailing(Tag::new("Stage").tone(*tone).build(cx)),
         );
     }
     let sort_card = specimen(t, "Sortable list", sortable.build(cx)).w(312.0);

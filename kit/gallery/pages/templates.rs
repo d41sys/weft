@@ -81,7 +81,7 @@ pub fn templates(s: &Kit, cx: &Cx) -> El<Kit> {
         .gap(8.0)
         .child(section_hdr(
             "DashboardBlock (Full SaaS Analytics Shell)",
-            "Composes live StatusDot, timeframe Segmented control, 4 KPI cards, smooth LineChart, and GPU DonutChart.",
+            "Composes live StatusIndicator, timeframe Segmented control, 4 KPI cards, smooth LineChart, and GPU DonutChart.",
         ))
         .child(
             DashboardBlock::new(
