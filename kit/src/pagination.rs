@@ -3,7 +3,7 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Role, icon, row, text};
+use weft::{Act, Align, Builtin, Cx, El, Key, Role, row, text};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::look::Handler;
@@ -110,21 +110,14 @@ impl<S: 'static> Pagination<S> {
             if let Some(g) = leading {
                 b = b.icon(g);
             }
+            if let Some(g) = trailing {
+                b = b.trailing_icon(g);
+            }
             if let Some(cb) = &self.on_change {
                 let cb = Rc::clone(cb);
                 b = b.on_press(move |s, a| cb(s, a, target));
             }
-            let b = b.build(cx);
-            match trailing {
-                // The words come first and the arrow after them.
-                Some(g) => b.child(
-                    icon(g)
-                        .size(ButtonSize::Small.glyph())
-                        .color(c.text_strong)
-                        .el(),
-                ),
-                None => b,
-            }
+            b.build(cx)
         };
 
         let mut bar = row()
