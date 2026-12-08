@@ -394,7 +394,7 @@ generic @0,0,1100,900
          image @704.5,470.5,15,15 deco
         text @736,469,276,18 t="Spatial layout controls"
         button #sys-tour:close @1022,466,24,24 lb="Dismiss tip" tab
-         image @1028,472,12,12 deco
+         image @1027,471,14,14 deco
        text @698,504,348,32 t="Click any cell in the 9-dot alignment matrix or use arrow keys to snap anchor alignment."
        generic @698,548,348,32
         generic @698,561,38,6

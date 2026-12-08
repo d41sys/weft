@@ -288,9 +288,9 @@ generic @0,0,1160,980
         text @927.85,454,31.15,13 t="Stage"
        generic @980,448.5,50,24
         button #"ds-sortable:Parse & shape:up" @980,448.5,24,24 lb="Move up" dis
-         image @985.5,454,13,13 deco dis
+         image @985,453.5,14,14 deco dis
         button #"ds-sortable:Parse & shape:down" @1006,448.5,24,24 lb="Move down" tab
-         image @1011.5,454,13,13 deco
+         image @1011,453.5,14,14 deco
       generic @766,486,276,1
       listitem #"ds-sortable:Layout & paint" @766,487,276,51 lb="Layout & paint" tab
        generic @778,506.25,7.5,12.5
@@ -309,9 +309,9 @@ generic @0,0,1160,980
         text @927.85,506,31.15,13 t="Stage"
        generic @980,500.5,50,24
         button #"ds-sortable:Layout & paint:up" @980,500.5,24,24 lb="Move up" tab
-         image @985.5,506,13,13 deco
+         image @985,505.5,14,14 deco
         button #"ds-sortable:Layout & paint:down" @1006,500.5,24,24 lb="Move down" tab
-         image @1011.5,506,13,13 deco
+         image @1011,505.5,14,14 deco
       generic @766,538,276,1
       listitem #"ds-sortable:Metal encode" @766,539,276,51 lb="Metal encode" tab
        generic @778,558.25,7.5,12.5
@@ -330,9 +330,9 @@ generic @0,0,1160,980
         text @927.85,558,31.15,13 t="Stage"
        generic @980,552.5,50,24
         button #"ds-sortable:Metal encode:up" @980,552.5,24,24 lb="Move up" tab
-         image @985.5,558,13,13 deco
+         image @985,557.5,14,14 deco
         button #"ds-sortable:Metal encode:down" @1006,552.5,24,24 lb="Move down" dis
-         image @1011.5,558,13,13 deco dis
+         image @1011,557.5,14,14 deco dis
     generic @232,724,440,254
      heading @249,741,406,18 t="Zoom & pan canvas"
      group #ds-canvas @249,771,406,190 lb="Interactive diagram" tab
@@ -349,13 +349,13 @@ generic @0,0,1160,980
           image @488.54,846.63,17.5,17.5 deco
           text @513.54,845.38,116.31,20 t="MetalRenderer"
          text @488.54,870.38,141.31,16.25 t="Unified memory"
-      generic @542.04,918,101.96,32
-       button #ds-canvas:out @546.04,922,24,24 lb="Zoom out" tab
-        text @553.99,926,8.11,16 t="−"
-       button #ds-canvas:reset @572.04,922,41.96,24 lb="Reset zoom" tab
-        text @578.04,927.5,29.96,13 t="125%"
+      generic @538.88,918,105.12,32
+       button #ds-canvas:out @542.88,922,23.16,24 lb="Zoom out" tab
+        text @550.88,927.5,7.16,13 t="−"
+       button #ds-canvas:reset @568.04,922,45.96,24 lb="Reset zoom" tab
+        text @576.04,927.5,29.96,13 t="125%"
        button #ds-canvas:in @616,922,24,24 lb="Zoom in" tab
-        image @622,928,12,12 deco
+        image @621,927,14,14 deco
     generic @688,724,336,259
      heading @705,741,302,18 t="Structured note"
      group #ds-note @705,771,302,195

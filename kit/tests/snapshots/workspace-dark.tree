@@ -163,30 +163,34 @@ generic @0,0,1100,900
      heading @249,119,635.36,18 t="Menubar & StatusBar"
      text #ws-note @884.36,120,178.64,16 t="Click any menu or status item"
     toolbar #ws-menubar @249,149,814,34 lb="Menu bar"
-     button #ws-menubar:m:0 @253,153,41.71,26 lb="File" tab
-      text @263,158,21.71,16 t="File"
-     button #ws-menubar:m:1 @296.71,153,44.09,26 lb="Edit" tab
-      text @306.71,158,24.09,16 t="Edit"
-     button #ws-menubar:m:2 @342.8,153,50.02,26 lb="View" tab
-      text @352.8,158,30.02,16 t="View"
-     button #ws-menubar:m:3 @394.82,153,48.7,26 lb="Help" tab
-      text @404.82,158,28.7,16 t="Help"
+     button #ws-menubar:m:0 @253,152,37.71,28 lb="File" tab
+      text @261,158,21.71,16 t="File"
+     button #ws-menubar:m:1 @292.71,152,40.09,28 lb="Edit" tab
+      text @300.71,158,24.09,16 t="Edit"
+     button #ws-menubar:m:2 @334.8,152,46.02,28 lb="View" tab
+      text @342.8,158,30.02,16 t="View"
+     button #ws-menubar:m:3 @382.82,152,44.7,28 lb="Help" tab
+      text @390.82,158,28.7,16 t="Help"
     contentinfo #ws-statusbar @249,195,814,28
-     generic @252,198,125.54,22
+     generic @252,198,131.54,22
       button #ws-sb-branch @252,198,57.44,22 lb="main" tab
        image @258,203,12,12 deco
        text @275,202.5,28.44,13 t="main"
-      button #ws-sb-ok @311.44,198,66.1,22 lb="0 errors" tab
-       generic @317.44,206,6,6
-       text @328.44,202.5,43.1,13 t="0 errors"
-     generic @377.54,209,418.2,0
-     generic @795.73,198,264.27,22
-      generic @795.73,198,104.42,22
-       text @801.73,202.5,92.42,13 t="Ln 42, Col 18"
-      generic @902.15,198,47.54,22
-       text @908.15,202.5,35.54,13 t="UTF-8"
-      button #ws-sb-fps @951.69,198,108.31,22 lb="120 Hz Metal" tab
-       generic @957.69,206,6,6
+      button #ws-sb-ok @311.44,198,72.1,22 lb="0 errors" tab
+       status @317.44,203,12,12 lb="Success"
+        generic @317.44,203,12,12
+         generic @320.44,206,6,6
+       text @334.44,202.5,43.1,13 t="0 errors"
+     generic @383.54,209,406.2,0
+     generic @789.73,198,270.27,22
+      generic @789.73,198,104.42,22
+       text @795.73,202.5,92.42,13 t="Ln 42, Col 18"
+      generic @896.15,198,47.54,22
+       text @902.15,202.5,35.54,13 t="UTF-8"
+      button #ws-sb-fps @945.69,198,114.31,22 lb="120 Hz Metal" tab
+       status @951.69,203,12,12 lb="Info"
+        generic @951.69,203,12,12
+         generic @954.69,206,6,6
        text @968.69,202.5,85.31,13 t="120 Hz Metal"
    generic @232,256,848,233
     generic @232,256,416,233
@@ -205,7 +209,7 @@ generic @0,0,1100,900
           text @377.24,330.5,67.93,13 t="Linux Vulkan"
           button #ws-multi:chip:linux:remove @450.17,329,16,16 lb="Remove Linux Vulkan" tab
            image @453.17,332,10,10 deco
-        image @606,330,14,14 deco
+        image @606,325,14,14 deco
       toolbar #ws-filters @249,368,382,66 lb="Filters"
        button #ws-filters:f:status @249,368,172.97,30 lb="Status" tab
         image @260,376.5,13,13 deco
