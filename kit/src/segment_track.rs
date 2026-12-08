@@ -208,7 +208,12 @@ impl<S: 'static> SegmentTrack<S> {
         }
         let text_size = self.size.text(t);
         let glyph_size = self.size.glyph() - 2.0;
+        // Segments with no words are icons in square cells.
+        let icons_only = self.segments.iter().all(|s| s.label.is_empty());
         let min_w = (self.equal && !vertical).then(|| {
+            if icons_only {
+                return cell_h + 4.0;
+            }
             self.segments
                 .iter()
                 .map(|s| {
@@ -232,7 +237,7 @@ impl<S: 'static> SegmentTrack<S> {
             };
             let mut cell = row()
                 .h(cell_h)
-                .pad_xy(t.spacing.s3, 0.0)
+                .pad_xy(if icons_only { 0.0 } else { t.spacing.s3 }, 0.0)
                 .gap(6.0)
                 .center()
                 .justify(if vertical {
@@ -273,21 +278,23 @@ impl<S: 'static> SegmentTrack<S> {
                         .shrink(0.0),
                 );
             }
-            let words = text(seg.label)
-                .font_size(text_size)
-                .weight(if on {
-                    t.text.weight.semibold
+            if !seg.label.is_empty() {
+                let words = text(seg.label)
+                    .font_size(text_size)
+                    .weight(if on {
+                        t.text.weight.semibold
+                    } else {
+                        t.text.weight.medium
+                    })
+                    .color(ink);
+                // Stacked, words longer than the track end in "…"; side by side the track is as
+                // wide as they are.
+                cell = cell.child(if vertical {
+                    words.max_lines(1).grow(1.0).min_w(0.0)
                 } else {
-                    t.text.weight.medium
-                })
-                .color(ink);
-            // Stacked, words longer than the track end in "…"; side by side the track is as
-            // wide as they are.
-            cell = cell.child(if vertical {
-                words.max_lines(1).grow(1.0).min_w(0.0)
-            } else {
-                words.wrap(false)
-            });
+                    words.wrap(false)
+                });
+            }
             if let Some(trail) = seg.trail {
                 cell = cell.child(trail);
             }

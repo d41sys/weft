@@ -1468,6 +1468,7 @@ impl RuntimeCore {
         self.out_move(p);
         let path = self.path_at(p);
         self.follow(&path);
+        self.pointer_moved(&path, p);
         self.bar_hover(&path, p);
         self.drag(p, DragPhase::Move);
         self.zoom_drag(p);
@@ -1932,6 +1933,10 @@ impl RuntimeCore {
                 }
                 Request::Scheme(choice) => self.set_scheme(choice),
                 Request::Theme(theme) => self.set_theme(*theme),
+                Request::Themes(themes) => {
+                    let (light, dark) = *themes;
+                    self.set_themes(light, dark);
+                }
                 Request::ReducedMotion(on) => self.set_reduced_motion(on),
                 Request::Direction(d) => self.set_direction(d),
                 Request::Strings(t) => self.set_strings(*t),
@@ -2261,6 +2266,22 @@ impl RuntimeCore {
             .collect()
     }
 
+    /// Tells the elements under the pointer that asked (`on_pointer_move_with`) where it is in
+    /// each one's box.
+    fn pointer_moved(&mut self, path: &[usize], p: Point) {
+        let mut told = Vec::new();
+        for &i in path {
+            if let Some(h) = &self.nodes[i].props.on_pointer_move {
+                told.push((h.clone(), i));
+            }
+        }
+        for (h, i) in told {
+            let r = self.on_screen(i);
+            let at = Point::new(p.x - r.x, p.y - r.y);
+            self.act(|s, a| h(s, a, at));
+        }
+    }
+
     /// Makes `path` (root first) the hovered nodes and tells the ones that changed.
     fn set_hover(&mut self, path: &[usize]) {
         self.tip_follow(path);
@@ -2456,9 +2477,21 @@ impl RuntimeCore {
     }
 
     /// Nodes that can take the focus, in tree order. While an overlay is open, those in it: the
-    /// focus does not leave it by Tab.
+    /// focus does not leave it by Tab. While the focus is in a focus scope (the innermost, in the
+    /// overlay), those in the scope.
     fn focus_order(&self) -> Vec<usize> {
-        let from = self.top_overlay().unwrap_or(0);
+        let mut from = self.top_overlay().unwrap_or(0);
+        let mut at = self.focus.and_then(|id| self.index_of(id));
+        while let Some(i) = at {
+            if self.nodes[i].props.focus_scope {
+                from = i;
+                break;
+            }
+            if i == from {
+                break;
+            }
+            at = self.nodes[i].parent;
+        }
         self.focus_order_from(from)
     }
 
