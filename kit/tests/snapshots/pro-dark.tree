@@ -164,33 +164,31 @@ generic @0,0,1100,900
      text #pro-tab-note @949.42,120,113.58,16 t="Active tab: paint.rs"
     tablist #pro-tgroups @249,149,814,35
      generic @249,149,814,34 sc=0,0,0,0 end
-      generic @249,149,89.86,34
-       button #pro-tgroups:grp:core @249,149,89.86,28 lb="Toggle group Core" tab
-        generic @257,160,6,6
-        text @268,156.5,46.86,13 t="Core (2)"
-        image #pro-tgroups:grp:core:chev @319.86,157.5,11,11 deco
-       generic @249,181,89.86,2
-      generic @342.86,149,58.71,34
-       button #pro-tgroups:grp:kit @342.86,149,58.71,28 lb="Toggle group Kit" tab
-        generic @350.86,160,6,6
-        text @361.86,156.5,15.71,13 t="Kit"
-        image #pro-tgroups:grp:kit:chev @382.57,157.5,11,11 deco
-       generic @342.86,181,58.71,2
-      tab #pro-tgroups:t:knob.rs @405.57,149,85.61,34 lb="knob.rs" tab
-       generic @405.57,149,85.61,28
-        image @415.57,156.5,13,13 deco
-        text @434.57,155,46.61,16 t="knob.rs"
-       generic #pro-tgroups:bar:knob.rs @405.57,181,85.61,2
-      tab #pro-tgroups:t:dock.rs @495.18,149,85.37,34 lb="dock.rs" tab
-       generic @495.18,149,85.37,28
-        image @505.18,156.5,13,13 deco
-        text @524.18,155,46.37,16 t="dock.rs"
-       generic #pro-tgroups:bar:dock.rs @495.18,181,85.37,2
-      tab #pro-tgroups:t:README.md @584.55,149,116.71,34 lb="README.md" tab
-       generic @584.55,149,116.71,28
-        image @594.55,156.5,13,13 deco
-        text @613.55,155,77.71,16 t="README.md"
-       generic #pro-tgroups:bar:README.md @584.55,181,116.71,2
+      generic @249,149,86.34,34
+       button #pro-tgroups:grp:core @249,149,86.34,28 lb="Toggle group Core" tab
+        image @261,156.5,13,13 deco
+        text @279,156.5,44.34,13 t="Core (2)"
+       generic @249,181,86.34,2
+      generic @339.34,149,56.72,34
+       button #pro-tgroups:grp:kit @339.34,149,56.72,28 lb="Toggle group Kit" tab
+        image @351.34,156.5,13,13 deco
+        text @369.34,156.5,14.72,13 t="Kit"
+       generic @339.34,181,56.72,2
+      tab #pro-tgroups:t:knob.rs @400.06,149,85.61,34 lb="knob.rs" tab
+       generic @400.06,149,85.61,28
+        image @410.06,156.5,13,13 deco
+        text @429.06,155,46.61,16 t="knob.rs"
+       generic #pro-tgroups:bar:knob.rs @400.06,181,85.61,2
+      tab #pro-tgroups:t:dock.rs @489.67,149,85.37,34 lb="dock.rs" tab
+       generic @489.67,149,85.37,28
+        image @499.67,156.5,13,13 deco
+        text @518.67,155,46.37,16 t="dock.rs"
+       generic #pro-tgroups:bar:dock.rs @489.67,181,85.37,2
+      tab #pro-tgroups:t:README.md @579.04,149,116.71,34 lb="README.md" tab
+       generic @579.04,149,116.71,28
+        image @589.04,156.5,13,13 deco
+        text @608.04,155,77.71,16 t="README.md"
+       generic #pro-tgroups:bar:README.md @579.04,181,116.71,2
      generic @249,183,814,1
    generic @232,217,848,395
     generic @249,234,814,18

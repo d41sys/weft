@@ -157,12 +157,12 @@ generic @0,0,1100,900
   generic @232,20,848,66
    heading @232,20,848,30 t="Shaders"
    text @232,54,848,32 t="GPU procedural shaders: Borealis, Silk Mesh, Mercury, Sunset Glass, Contour, Iris Orb, Bayer Drift, and Ember Bloom with hardware backdrop blur."
-  generic @232,102,848,778 sc=0,0,0,95
-   generic @232,102,848,641
+  generic @232,102,848,778 sc=0,0,0,97
+   generic @232,102,848,643
     generic @249,119,814,34
      heading @249,119,814,18 t="ShaderStudio (GPU Procedural Shaders)"
      text @249,140,814,13 t="8 GPU-native procedural presets with live Metal animation, glass frost, intensity control, and copyable Rust snippets."
-    region #sh-studio @249,165,814,561 lb="GPU Shader Studio"
+    region #sh-studio @249,165,814,563 lb="GPU Shader Studio"
      region #sh-studio:stage @249,165,814,210 lb="Borealis shader backdrop"
       generic @250,166,812,208
        generic @250,166,812,208
@@ -172,11 +172,11 @@ generic @0,0,1100,900
        image @250,166,480,91.78 deco trim_end=1 trim_start=0
        generic @250,166,812,208
       generic @250,166,812,208
-       generic @467.7,214.5,376.59,111
-        generic @567.64,231.5,176.73,20
-         text @575.64,235,160.73,13 t="Aurora & Mesh · Metal 120 Hz"
-        text @614.62,259.5,82.76,26 t="Borealis"
-        text @488.7,293.5,334.59,15 t="Polar emerald & violet curtains with sweeping light ribbons."
+       generic @456.05,212,399.91,116
+        generic @567.64,229,176.73,20
+         text @575.64,232.5,160.73,13 t="Aurora & Mesh · Metal 120 Hz"
+        text @607.08,257,97.84,30 t="Borealis"
+        text @477.05,295,357.91,16 t="Polar emerald & violet curtains with sweeping light ribbons."
      generic @249,387,814,28
       button #sh-studio:play @249,387,87.11,28 lb="Play shader" tab
        image @257,394,14,14 deco
@@ -198,10 +198,10 @@ generic @0,0,1100,900
         text @931.04,393,31.52,16 t="Vivid"
        tab #sh-studio:int:Neon @984.2,391,74.8,20 lb="Neon" tab
         text @1005.28,393,32.65,16 t="Neon"
-     generic @249,427,814,247
-      generic @249,427,814,120
-       generic @249,427,197.5,120
-        option #sh-studio:sw:Borealis @249,427,197.5,120 lb="Borealis" tab
+     generic @249,427,814,249
+      generic @249,427,814,121
+       generic @249,427,197.5,121
+        option #sh-studio:sw:Borealis @249,427,197.5,121 lb="Borealis" tab
          generic @250.5,428.5,194.5,68
           generic @250.5,428.5,194.5,68
            generic @250.5,428.5,194.5,68
@@ -209,128 +209,128 @@ generic @0,0,1100,900
            generic @250.5,428.5,194.5,68
            generic @250.5,428.5,194.5,68
            image @250.5,428.5,480,91.95 deco trim_end=1 trim_start=0
-         generic @250.5,496.5,194.5,49
-          generic @259.5,505.5,176.5,15
-           text @259.5,505.5,157.5,15 t="Borealis"
-           image @423,506.5,13,13 deco
-          text @259.5,523.5,176.5,13 t="Aurora & Mesh"
-       generic @454.5,427,197.5,120
-        option #sh-studio:sw:SilkMesh @454.5,427,197.5,119 lb="Silk Mesh" tab
+         generic @250.5,496.5,194.5,50
+          generic @259.5,505.5,176.5,16
+           text @259.5,505.5,157.5,16 t="Borealis"
+           image @423,507,13,13 deco
+          text @259.5,524.5,176.5,13 t="Aurora & Mesh"
+       generic @454.5,427,197.5,121
+        option #sh-studio:sw:SilkMesh @454.5,427,197.5,120 lb="Silk Mesh" tab
          generic @455.5,428,195.5,68
           generic @455.5,428,195.5,68
            generic @455.5,428,195.5,68
            generic @455.5,428,195.5,68
            generic @455.5,428,195.5,68
            generic @455.5,428,195.5,68
-         generic @455.5,496,195.5,49
-          generic @464.5,505,177.5,15
-           text @464.5,505,171.5,15 t="Silk Mesh"
-           generic @642,512.5,0,0
-          text @464.5,523,177.5,13 t="Aurora & Mesh"
-       generic @660,427,197.5,120
-        option #sh-studio:sw:Mercury @660,427,197.5,119 lb="Mercury" tab
+         generic @455.5,496,195.5,50
+          generic @464.5,505,177.5,16
+           text @464.5,505,171.5,16 t="Silk Mesh"
+           generic @642,513,0,0
+          text @464.5,524,177.5,13 t="Aurora & Mesh"
+       generic @660,427,197.5,121
+        option #sh-studio:sw:Mercury @660,427,197.5,120 lb="Mercury" tab
          generic @661,428,195.5,68
           generic @661,428,195.5,68
            generic @661,428,195.5,68
            generic @661,428,195.5,68
-         generic @661,496,195.5,49
-          generic @670,505,177.5,15
-           text @670,505,171.5,15 t="Mercury"
-           generic @847.5,512.5,0,0
-          text @670,523,177.5,13 t="Liquid & Glass"
-       generic @865.5,427,197.5,120
-        option #sh-studio:sw:SunsetGlass @865.5,427,197.5,119 lb="Sunset Glass" tab
+         generic @661,496,195.5,50
+          generic @670,505,177.5,16
+           text @670,505,171.5,16 t="Mercury"
+           generic @847.5,513,0,0
+          text @670,524,177.5,13 t="Liquid & Glass"
+       generic @865.5,427,197.5,121
+        option #sh-studio:sw:SunsetGlass @865.5,427,197.5,120 lb="Sunset Glass" tab
          generic @866.5,428,195.5,68
           generic @866.5,428,195.5,68
            generic @866.5,428,195.5,68
            generic @866.5,428,195.5,68
            generic @866.5,428,195.5,68
-         generic @866.5,496,195.5,49
-          generic @875.5,505,177.5,15
-           text @875.5,505,171.5,15 t="Sunset Glass"
-           generic @1053,512.5,0,0
-          text @875.5,523,177.5,13 t="Liquid & Glass"
-      generic @249,555,814,119
-       generic @249,555,197.5,119
-        option #sh-studio:sw:Contour @249,555,197.5,119 lb="Contour" tab
-         generic @250,556,195.5,68
-          generic @250,556,195.5,68
-           generic @250,556,195.5,68
-           image @250,556,480,178.44 deco trim_end=1 trim_start=0
-           image @250,556,480,161.73 deco trim_end=1 trim_start=0
-         generic @250,624,195.5,49
-          generic @259,633,177.5,15
-           text @259,633,171.5,15 t="Contour"
-           generic @436.5,640.5,0,0
-          text @259,651,177.5,13 t="Warp & 3D"
-       generic @454.5,555,197.5,119
-        option #sh-studio:sw:IrisOrb @454.5,555,197.5,119 lb="Iris Orb" tab
-         generic @455.5,556,195.5,68
-          generic @455.5,556,195.5,68
-           generic @455.5,556,195.5,68
-           generic @455.5,556,195.5,68
-           generic @455.5,556,195.5,68
-            generic @505.25,542,96,96
-         generic @455.5,624,195.5,49
-          generic @464.5,633,177.5,15
-           text @464.5,633,171.5,15 t="Iris Orb"
-           generic @642,640.5,0,0
-          text @464.5,651,177.5,13 t="Warp & 3D"
-       generic @660,555,197.5,119
-        option #sh-studio:sw:BayerDrift @660,555,197.5,119 lb="Bayer Drift" tab
-         generic @661,556,195.5,68
-          generic @661,556,195.5,68
-           generic @661,556,195.5,68
-           image @661,556,295,135 deco trim_end=1 trim_start=0
-           image @661,556,298.4,138.4 deco trim_end=1 trim_start=0
-         generic @661,624,195.5,49
-          generic @670,633,177.5,15
-           text @670,633,171.5,15 t="Bayer Drift"
-           generic @847.5,640.5,0,0
-          text @670,651,177.5,13 t="Dither & Retro"
-       generic @865.5,555,197.5,119
-        option #sh-studio:sw:EmberBloom @865.5,555,197.5,119 lb="Ember Bloom" tab
-         generic @866.5,556,195.5,68
-          generic @866.5,556,195.5,68
-           generic @866.5,556,195.5,68
-           generic @866.5,556,195.5,68
-           image @866.5,556,234.4,68.51 deco trim_end=1 trim_start=0
-         generic @866.5,624,195.5,49
-          generic @875.5,633,177.5,15
-           text @875.5,633,171.5,15 t="Ember Bloom"
-           generic @1053,640.5,0,0
-          text @875.5,651,177.5,13 t="Dither & Retro"
-     group #sh-studio:code @249,686,814,40 lb="Command snippet"
-      generic @262,698,759,16 sc=0,0,0,0 end
-       generic @262,698,759,16
-        text @262,698,16.07,16 t="rs"
-        text @286.07,698,586.64,16 t="ShaderBackdrop::new(\"hero\", ShaderPreset::Borealis).phase(0.43).build(cx)"
-      button #sh-studio:code:copy @1029,692,28,28 lb="Copy command" tab
-       image @1036,699,14,14 deco
-   generic @232,759,848,152
-    generic @232,759,416,152
-     region #sh-card-sunset @232,759,416,152 lb="Sunset Glass shader backdrop"
-      generic @233,760,414,150
-       generic @233,760,414,150
-       generic @233,760,414,150
-       generic @233,760,414,150
-      generic @233,760,414,150
-       generic @340.44,796,199.11,78
-        text @406.94,809,66.13,13 t="Fluted glass"
-        text @392.39,826,95.21,18 t="Sunset Glass"
-        text @357.44,848,165.11,13 t="Refractive ribs + backdrop_blur"
-    generic @664,759,416,152
-     region #sh-card-iris @664,759,416,152 lb="Iris Orb shader backdrop"
-      generic @665,760,414,150
-       generic @665,760,414,150
-       generic @665,760,414,150
-       generic @665,760,414,150
-        generic @824,787,96,96
-      generic @665,760,414,150
-       generic @774.93,796,194.14,78
-        text @834.06,809,75.89,13 t="Conic & radial"
-        text @844.91,826,54.19,18 t="Iris Orb"
-        text @791.93,848,160.14,13 t="Luminous glass core at 120 Hz"
-   text #sh-note @232,927,848,16 t="Shader: Borealis"
-   generic @232,959,848,16
+         generic @866.5,496,195.5,50
+          generic @875.5,505,177.5,16
+           text @875.5,505,171.5,16 t="Sunset Glass"
+           generic @1053,513,0,0
+          text @875.5,524,177.5,13 t="Liquid & Glass"
+      generic @249,556,814,120
+       generic @249,556,197.5,120
+        option #sh-studio:sw:Contour @249,556,197.5,120 lb="Contour" tab
+         generic @250,557,195.5,68
+          generic @250,557,195.5,68
+           generic @250,557,195.5,68
+           image @250,557,480,178.44 deco trim_end=1 trim_start=0
+           image @250,557,480,161.73 deco trim_end=1 trim_start=0
+         generic @250,625,195.5,50
+          generic @259,634,177.5,16
+           text @259,634,171.5,16 t="Contour"
+           generic @436.5,642,0,0
+          text @259,653,177.5,13 t="Warp & 3D"
+       generic @454.5,556,197.5,120
+        option #sh-studio:sw:IrisOrb @454.5,556,197.5,120 lb="Iris Orb" tab
+         generic @455.5,557,195.5,68
+          generic @455.5,557,195.5,68
+           generic @455.5,557,195.5,68
+           generic @455.5,557,195.5,68
+           generic @455.5,557,195.5,68
+            generic @505.25,543,96,96
+         generic @455.5,625,195.5,50
+          generic @464.5,634,177.5,16
+           text @464.5,634,171.5,16 t="Iris Orb"
+           generic @642,642,0,0
+          text @464.5,653,177.5,13 t="Warp & 3D"
+       generic @660,556,197.5,120
+        option #sh-studio:sw:BayerDrift @660,556,197.5,120 lb="Bayer Drift" tab
+         generic @661,557,195.5,68
+          generic @661,557,195.5,68
+           generic @661,557,195.5,68
+           image @661,557,295,135 deco trim_end=1 trim_start=0
+           image @661,557,298.4,138.4 deco trim_end=1 trim_start=0
+         generic @661,625,195.5,50
+          generic @670,634,177.5,16
+           text @670,634,171.5,16 t="Bayer Drift"
+           generic @847.5,642,0,0
+          text @670,653,177.5,13 t="Dither & Retro"
+       generic @865.5,556,197.5,120
+        option #sh-studio:sw:EmberBloom @865.5,556,197.5,120 lb="Ember Bloom" tab
+         generic @866.5,557,195.5,68
+          generic @866.5,557,195.5,68
+           generic @866.5,557,195.5,68
+           generic @866.5,557,195.5,68
+           image @866.5,557,234.4,68.51 deco trim_end=1 trim_start=0
+         generic @866.5,625,195.5,50
+          generic @875.5,634,177.5,16
+           text @875.5,634,171.5,16 t="Ember Bloom"
+           generic @1053,642,0,0
+          text @875.5,653,177.5,13 t="Dither & Retro"
+     group #sh-studio:code @249,688,814,40 lb="Command snippet"
+      generic @262,700,759,16 sc=0,0,0,0 end
+       generic @262,700,759,16
+        text @262,700,16.07,16 t="rs"
+        text @286.07,700,586.64,16 t="ShaderBackdrop::new(\"hero\", ShaderPreset::Borealis).phase(0.43).build(cx)"
+      button #sh-studio:code:copy @1029,694,28,28 lb="Copy command" tab
+       image @1036,701,14,14 deco
+   generic @232,761,848,152
+    generic @232,761,416,152
+     region #sh-card-sunset @232,761,416,152 lb="Sunset Glass shader backdrop"
+      generic @233,762,414,150
+       generic @233,762,414,150
+       generic @233,762,414,150
+       generic @233,762,414,150
+      generic @233,762,414,150
+       generic @340.44,798,199.11,78
+        text @406.94,811,66.13,13 t="Fluted glass"
+        text @392.39,828,95.21,18 t="Sunset Glass"
+        text @357.44,850,165.11,13 t="Refractive ribs + backdrop_blur"
+    generic @664,761,416,152
+     region #sh-card-iris @664,761,416,152 lb="Iris Orb shader backdrop"
+      generic @665,762,414,150
+       generic @665,762,414,150
+       generic @665,762,414,150
+       generic @665,762,414,150
+        generic @824,789,96,96
+      generic @665,762,414,150
+       generic @774.93,798,194.14,78
+        text @834.06,811,75.89,13 t="Conic & radial"
+        text @844.91,828,54.19,18 t="Iris Orb"
+        text @791.93,850,160.14,13 t="Luminous glass core at 120 Hz"
+   text #sh-note @232,929,848,16 t="Shader: Borealis"
+   generic @232,961,848,16
  group #toasts @1084,884,0,0 lb="Notifications"

@@ -259,46 +259,46 @@ generic @0,0,1100,1200 hov
         button #side:section:mail @829,734,216,21 lb="Mail" tab
          image #side:sec:mail:chev @837,738.5,12,12 deco
          text @853,738,22.5,13 t="Mail"
-        generic #side:sec:mail:wrap @829,759,216,139
-         list #side:sec:mail:rows @829,759,216,139 lb="Mail"
-          listitem #side:row:inbox @829,759,216,30 lb="Inbox" tab
-           image @837,766,16,16 deco
-           generic @861,765,148.87,18
-            text @861,765,148.87,18 t="Inbox"
-           generic @1017.87,765,19.13,18
-            text @1023.87,767.5,7.13,13 t="3"
-          listitem #side:row:drafts @829,791,216,43 lb="Drafts" tab
-           image @837,804.5,16,16 deco
-           generic @861,797,176,31
-            text @861,797,176,18 t="Drafts"
-            text @861,815,176,13 t="2 unsent"
-          listitem #side:row:sent @829,836,216,30 lb="Sent" tab
-           image @837,843,16,16 deco
-           generic @861,842,154,18
-            text @861,842,154,18 t="Sent"
-           status @1023,844,14,14 lb="Delivered"
-            generic @1023,844,14,14
-             generic @1026,847,8,8
-          listitem #side:row:archive @829,868,216,30 lb="Archive" tab
-           image @837,875,16,16 deco
-           generic @861,874,176,18
-            text @861,874,176,18 t="Archive"
-        button #side:section:labels @829,902,216,21 lb="Labels" tab
-         image #side:sec:labels:chev @837,906.5,12,12 deco
-         text @853,906,35.79,13 t="Labels"
-        generic #side:sec:labels:wrap @829,927,216,62
-         list #side:sec:labels:rows @829,927,216,62 lb="Labels"
-          listitem #side:row:work @829,927,216,30 lb="Work" tab
-           image @837,934,16,16 deco
-           generic @861,933,176,18
-            text @861,933,176,18 t="Work"
-          listitem #side:row:home @829,959,216,30 lb="Home" tab
-           image @837,966,16,16 deco
-           generic @861,965,154,18
-            text @861,965,154,18 t="Home"
-           status @1023,967,14,14 lb="Needs attention"
-            generic @1023,967,14,14
-             generic @1026,970,8,8
+        generic #side:sec:mail:wrap @829,759,216,141
+         list #side:sec:mail:rows @829,759,216,141 lb="Mail"
+          listitem #side:row:inbox @829,759,216,32 lb="Inbox" tab
+           image @837,767,16,16 deco
+           generic @861,766,142.87,18
+            text @861,766,142.87,18 t="Inbox"
+           generic @1011.87,765,25.13,20
+            text @1020.87,768.5,7.13,13 t="3"
+          listitem #side:row:drafts @829,793,216,43 lb="Drafts" tab
+           image @837,806.5,16,16 deco
+           generic @861,799,176,31
+            text @861,799,176,18 t="Drafts"
+            text @861,817,176,13 t="2 unsent"
+          listitem #side:row:sent @829,838,216,30 lb="Sent" tab
+           image @837,845,16,16 deco
+           generic @861,844,154,18
+            text @861,844,154,18 t="Sent"
+           status @1023,846,14,14 lb="Delivered"
+            generic @1023,846,14,14
+             generic @1026,849,8,8
+          listitem #side:row:archive @829,870,216,30 lb="Archive" tab
+           image @837,877,16,16 deco
+           generic @861,876,176,18
+            text @861,876,176,18 t="Archive"
+        button #side:section:labels @829,904,216,21 lb="Labels" tab
+         image #side:sec:labels:chev @837,908.5,12,12 deco
+         text @853,908,35.79,13 t="Labels"
+        generic #side:sec:labels:wrap @829,929,216,62
+         list #side:sec:labels:rows @829,929,216,62 lb="Labels"
+          listitem #side:row:work @829,929,216,30 lb="Work" tab
+           image @837,936,16,16 deco
+           generic @861,935,176,18
+            text @861,935,176,18 t="Work"
+          listitem #side:row:home @829,961,216,30 lb="Home" tab
+           image @837,968,16,16 deco
+           generic @861,967,154,18
+            text @861,967,154,18 t="Home"
+           status @1023,969,14,14 lb="Needs attention"
+            generic @1023,969,14,14
+             generic @1026,972,8,8
    generic @232,1049,848,16
  group #toasts @1084,1184,0,0 lb="Notifications"
  group #person:card @821,428,254,72 lb="About Ada" ovl side="bottom"

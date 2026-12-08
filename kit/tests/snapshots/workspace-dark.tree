@@ -172,26 +172,26 @@ generic @0,0,1100,900
      button #ws-menubar:m:3 @382.82,152,44.7,28 lb="Help" tab
       text @390.82,158,28.7,16 t="Help"
     contentinfo #ws-statusbar @249,195,814,28
-     generic @252,198,131.54,22
-      button #ws-sb-branch @252,198,57.44,22 lb="main" tab
+     generic @252,198,128.69,22
+      button #ws-sb-branch @252,198,56.2,22 lb="main" tab
        image @258,203,12,12 deco
-       text @275,202.5,28.44,13 t="main"
-      button #ws-sb-ok @311.44,198,72.1,22 lb="0 errors" tab
-       status @317.44,203,12,12 lb="Success"
-        generic @317.44,203,12,12
-         generic @320.44,206,6,6
-       text @334.44,202.5,43.1,13 t="0 errors"
-     generic @383.54,209,406.2,0
-     generic @789.73,198,270.27,22
-      generic @789.73,198,104.42,22
-       text @795.73,202.5,92.42,13 t="Ln 42, Col 18"
-      generic @896.15,198,47.54,22
-       text @902.15,202.5,35.54,13 t="UTF-8"
-      button #ws-sb-fps @945.69,198,114.31,22 lb="120 Hz Metal" tab
-       status @951.69,203,12,12 lb="Info"
-        generic @951.69,203,12,12
-         generic @954.69,206,6,6
-       text @968.69,202.5,85.31,13 t="120 Hz Metal"
+       text @275,201,27.2,16 t="main"
+      button #ws-sb-ok @310.2,198,70.49,22 lb="0 errors" tab
+       status @316.2,203,12,12 lb="Success"
+        generic @316.2,203,12,12
+         generic @319.2,206,6,6
+       text @333.2,201,41.49,16 t="0 errors"
+     generic @380.69,209,418.32,0
+     generic @799.01,198,260.99,22
+      generic @799.01,198,100.4,22
+       text @805.01,201,88.4,16 t="Ln 42, Col 18"
+      generic @901.4,198,46,22
+       text @907.4,201,34,16 t="UTF-8"
+      button #ws-sb-fps @949.4,198,110.6,22 lb="120 Hz Metal" tab
+       status @955.4,203,12,12 lb="Info"
+        generic @955.4,203,12,12
+         generic @958.4,206,6,6
+       text @972.4,201,81.6,16 t="120 Hz Metal"
    generic @232,256,848,233
     generic @232,256,416,233
      generic @249,273,382,33
@@ -255,17 +255,17 @@ generic @0,0,1100,900
         generic @681,400,185,30
          generic @681,400,185,13
           image @681,400.5,12,12 deco
-          text @698,400,76.03,13 t="8+ characters"
+          text @698,400,73.14,13 t="8+ characters"
          generic @681,417,185,13
           image @681,417.5,12,12 deco
-          text @698,417,103,13 t="Upper & lowercase"
+          text @698,417,99.07,13 t="Upper & lowercase"
         generic @878,400,185,30
          generic @878,400,185,13
           image @878,400.5,12,12 deco
-          text @895,400,76.96,13 t="Number (0–9)"
+          text @895,400,74,13 t="Number (0–9)"
          generic @878,417,185,13
           image @878,417.5,12,12 deco
-          text @895,417,81.42,13 t="Symbol (!@#$)"
+          text @895,417,78.3,13 t="Symbol (!@#$)"
       generic @681,442,382,30
        text @681,450.5,60.34,13 t="Signing key"
        button #ws-spoiler @749.34,442,210.76,30 lb="Hide secret" tab

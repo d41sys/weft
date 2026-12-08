@@ -158,12 +158,12 @@ generic @0,0,1100,2020
    heading @232,20,848,30 t="Studio & media"
    text @232,54,848,32 t="Studio, Media, and Collab: TransformHandles, SnapGuides, multi-track Scrubber, PhotoViewer lightbox, PeerCursorStage, OgCard, and MediaLibrary."
   generic @232,102,848,1898 sc=0,0,0,0 end
-   generic @232,102,848,323
+   generic @232,102,848,325
     generic @232,102,848,33
      generic @232,102,848,33
       heading @232,102,848,18 t="TransformHandles & SnapGuides"
       text @232,122,848,13 t="8-point resize handles, vector rotation knob, Arrow nudge, and live edge/center snap guides with pixel gaps."
-    generic #os-xform @232,143,848,282
+    generic #os-xform @232,143,848,284
      generic @245,156,822,16
       text @245,156,606.2,16 t="Artboard Selection"
       text @859.2,157.5,207.8,13 t="Arrow keys nudge · Click handles resize"
@@ -182,8 +182,8 @@ generic @0,0,1100,2020
        image @246,183,800,194 deco trim_end=1 trim_start=0
       image @246,183,800,194 deco trim_end=1 trim_start=0
       generic #os-xform:box @520,241,184,74
-       text @577.75,263,68.5,15 t="Hero Frame"
-       text @578,280,68,13 t="x:274 y:58"
+       text @575.28,262.5,73.44,16 t="Hero Frame"
+       text @578,280.5,68,13 t="x:274 y:58"
       button #os-xform:rot-knob @605,219,14,14 lb="Rotate selection +15 degrees" tab
       button #os-xform:h-nw @515.5,236.5,9,9 lb="Resize north-west" tab
       button #os-xform:h-n @607.5,236.5,9,9 lb="Resize north" tab
@@ -193,372 +193,368 @@ generic @0,0,1100,2020
       button #os-xform:h-s @607.5,310.5,9,9 lb="Resize south" tab
       button #os-xform:h-sw @515.5,310.5,9,9 lb="Resize south-west" tab
       button #os-xform:h-w @515.5,273.5,9,9 lb="Resize west" tab
-      generic #os-xform:hud @555,323,109.2,20
-       text @562,326.5,95.2,13 t="184 × 74 · 15°"
-     generic @245,386,822,26
-      button #os-xform:nudge-left @245,386,26,26 lb="Nudge left" tab
-       image @251.5,392.5,13,13 deco
-      button #os-xform:nudge-right @277,386,26,26 lb="Nudge right" tab
-       image @283.5,392.5,13,13 deco
-      button #os-xform:nudge-up @309,386,26,26 lb="Nudge up" tab
-       image @315.5,392.5,13,13 deco
-      button #os-xform:nudge-down @341,386,26,26 lb="Nudge down" tab
-       image @347.5,392.5,13,13 deco
-      button #os-xform:rot-ccw @373,386,26,26 lb="Rotate -15 degrees" tab
-       image @379.5,392.5,13,13 deco
-      generic @405,399,432.74,0
-      generic @843.74,389,54.06,20
-       text @852.74,392.5,36.06,13 t="3 snap"
-      text @903.8,392.5,163.2,13 t="X 274  Y 58  W 184  H 74"
-   generic @232,449,848,251
-    generic @232,449,848,33
-     generic @232,449,848,33
-      heading @232,449,848,18 t="Scrubber"
-      text @232,469,848,13 t="Multi-track clip timeline with ruler ticks, 1×/2× zoom, playhead seeking, and clip selection."
-    generic #os-scrubber @232,490,848,210
-     generic @245,503,822,28
-      button #os-scrubber:play @245,503,28,28 lb="Play" tab
-       image @252.5,510.5,13,13 deco
-      text @281,509,71.78,16 t="Launch Cut"
-      generic @360.78,506.5,153.07,21
-       text #os-scrubber:timecode @369.78,510.5,135.07,13 t="00:14.40 / 00:30.00"
-      generic @521.85,517,405.95,0
-      button #os-scrubber:seek-back @935.8,505,24,24 lb="Step backward" tab
-       image @941.3,510.5,13,13 deco
-      button #os-scrubber:seek-fwd @967.8,505,24,24 lb="Step forward" tab
-       image @973.3,510.5,13,13 deco
-      generic @999.8,503,67.2,28
-       button #os-scrubber:zoom-1 @1002.8,506,29.6,22 lb="Zoom 1×" ck=false tab
-        text @1010.8,510.5,13.6,13 t="1×"
-       button #os-scrubber:zoom-2 @1034.4,506,29.6,22 lb="Zoom 2×" ck tab
-        text @1042.4,510.5,13.6,13 t="2×"
-     generic @245,541,822,146
-      slider #os-scrubber:ruler @245,541,822,26 lb="Launch Cut timeline scrubber" tab
-       generic @246,542,104,24
-        text @254,547.5,45.13,13 t="TRACKS"
-       generic @350,542,1,24
-       generic @351,542,715,26
-        generic @359,546,34,19
-         text @359,546,34,13 t="00:06"
-         generic @375.5,561,1,4
-        generic @492,546,34,19
-         text @492,546,34,13 t="00:09"
-         generic @508.5,561,1,4
-        generic @625,546,34,19
-         text @625,546,34,13 t="00:12"
-         generic @641.5,561,1,4
-        generic @758,546,34,19
-         text @758,546,34,13 t="00:15"
-         generic @774.5,561,1,4
-        generic @891,546,34,19
-         text @891,546,34,13 t="00:18"
-         generic @907.5,561,1,4
-        generic @1024,546,34,19
-         text @1024,546,34,13 t="00:21"
-         generic @1040.5,561,1,4
-      generic @245,573,822,114
-       generic @245,573,822,34
-        generic @245,573,104,34
-         image @254,583.5,13,13 deco
-         text @273,582.5,33.17,15 t="Video"
-        generic @355,573,712,34
-         generic @358,577,706,26
-          generic @358,590,0,0
-          button #os-scrubber:block-v-intro @358,577,41.68,26 lb="Clip Intro Title on Video" tab
-           generic @365,583,3,14
-           text @373,583.5,51.92,13 t="Intro Title"
-          generic @399.68,590,664.32,0
-         generic @358,577,706,26
-          generic @358,590,59.97,0
-          button #os-scrubber:block-v-hero @417.97,577,613.73,26 lb="Clip Hero Cut on Video" tab
-           generic @424.97,583,3,14
-           text @432.97,583.5,47.89,13 t="Hero Cut"
-          generic @1031.71,590,32.29,0
-       generic @245,613,822,34
-        generic @245,613,104,34
-         image @254,623.5,13,13 deco
-         text @273,622.5,33.12,15 t="Audio"
-        generic @355,613,712,34
-         generic @358,617,706,26
-          generic @358,630,0,0
-          button #os-scrubber:block-a-synth @358,617,498.7,26 lb="Clip Synth Bed on Audio" tab
-           generic @365.5,623,3,14
-           text @373.5,623.5,55.06,13 t="Synth Bed"
-          generic @856.7,630,207.3,0
-         generic @358,617,706,26
-          generic @358,630,521.31,0
-          button #os-scrubber:block-a-voice @879.31,617,184.69,26 lb="Clip Voiceover on Audio" tab
-           generic @886.31,623,3,14
-           text @894.31,623.5,52.88,13 t="Voiceover"
-          generic @1064,630,0,0
-       generic @245,653,822,34
-        generic @245,653,104,34
-         image @254,663.5,13,13 deco
-         text @273,662.5,51.57,15 t="Captions"
-        generic @355,653,712,34
-         generic @358,657,706,26
-          generic @358,670,0,0
-          button #os-scrubber:block-c-en @358,657,415.36,26 lb="Clip EN Subtitles on Captions" tab
-           generic @365,663,3,14
-           text @373,663.5,65.92,13 t="EN Subtitles"
-          generic @773.36,670,290.64,0
-         generic @358,657,706,26
-          generic @358,670,576.67,0
-          button #os-scrubber:block-c-cta @934.67,657,129.33,26 lb="Clip CTA Callout on Captions" tab
-           generic @941.67,663,3,14
-           text @949.67,663.5,62.81,13 t="CTA Callout"
-          generic @1064,670,0,0
-      generic @355,558,710,129
-       generic #os-scrubber:ph-pre @355,558,350,129
-       generic #os-scrubber:ph @705,558,10,129
-        image @705.5,558,9,9 deco trim_end=1 trim_start=0
-        generic @709.25,567,1.5,120
-       generic #os-scrubber:ph-post @715,558,350,129
-   generic @232,724,848,326
-    generic @232,724,490.88,326
-     generic @232,724,490.88,307
-      generic @232,724,490.88,33
-       generic @232,724,490.88,33
-        heading @232,724,490.88,18 t="PeerCursorStage"
-        text @232,744,490.88,13 t="Live multiplayer pointers with vector arrows, presence chips, and status pills."
-      generic #os-peers @232,765,490.88,266
-       generic @245,778,464.88,24
-        text @245,782,93.14,16 t="Design Canvas"
-        generic @344.14,780,46.32,20
-         text @353.14,783.5,28.32,13 t="2 live"
-        generic @396.46,790,146.05,0
-        button #os-peers:peer-ada @548.51,778,49.65,24 lb="Toggle Ada presence" ck tab
-         generic @557.51,787,6,6
-         text @568.51,783.5,20.65,13 t="Ada"
-        button #os-peers:peer-lin @604.16,778,45.02,24 lb="Toggle Lin presence" ck tab
-         generic @613.16,787,6,6
-         text @624.16,783.5,16.02,13 t="Lin"
-        button #os-peers:peer-mina @655.18,778,54.7,24 lb="Toggle Mina presence" ck=false tab
-         generic @664.18,787,6,6
-         text @675.18,783.5,25.7,13 t="Mina"
-       generic @245,812,464.88,206
-        generic @246,813,462.88,204
-         generic @260,827,434.88,68
-          generic @260,827,244.18,68
-           generic @271,838,96,8
-           generic @271,852,222.18,6
-           generic @271,864,120,6
-          generic @514.18,827,180.7,68
-           generic @525.18,838,68,8
-           generic @525.18,852,158.7,20
-         generic @260,905,434.88,98
-          generic @260,905,212.44,98
-          generic @482.44,905,212.44,98
-        generic @254,838.92,446.88,33
-         generic @254,838.92,42.63,0
-         button #os-peers:cursor-ada @296.63,838.92,142.4,33 lb="Collaborator Ada" tab
-          image @296.63,838.92,15,17 deco trim_end=1 trim_start=0
-          generic @313.63,838.92,125.4,33
-           generic @313.63,844.92,125.4,21
-            generic @322.63,852.42,6,6
-            text @333.63,848.92,21.89,13 t="Ada"
-            text @360.52,848.92,69.5,13 t="· Editing hero"
-         generic @439.02,838.92,261.86,0
-        generic @254,897.24,446.88,34
-         generic @254,897.24,167.16,0
-         button #os-peers:cursor-lin @421.16,897.24,148.37,34 lb="Collaborator Lin" tab
-          image @421.16,897.24,15,17 deco trim_end=1 trim_start=0
-          generic @438.16,897.24,131.37,34
-           generic @438.16,903.24,131.37,22
-            generic @447.66,911.24,6,6
-            text @458.66,907.74,16.99,13 t="Lin"
-            text @480.65,907.74,79.38,13 t="· Checking grid"
-         generic @569.54,897.24,131.34,0
-    generic @738.88,724,341.12,326
-     generic @738.88,724,341.12,326
-      generic @738.88,724,341.12,59
-       generic @738.88,724,214.85,59
-        heading @738.88,724,214.85,18 t="OgCard"
-        text @738.88,744,214.85,39 t="OpenGraph link preview with vector cover, domain chip, and Skeleton loading mode."
-       button #os-og-toggle @961.73,737.5,118.27,32 lb="Skeleton mode" tab
-        text @974.73,745.5,92.27,16 t="Skeleton mode"
-      button #os-og @738.88,791,341.12,259 lb="Zero-Idle-CPU Studio Primitives on Metal & WebGPU (https://weft.dev/blog/studio-primitives)" tab
-       generic @739.88,792,339.12,114
-        image @739.88,792,339.12,114 deco trim_end=1 trim_start=0
-        image @739.88,792,339.12,114 deco trim_end=1 trim_start=0
-        generic @739.88,905,339.12,1
-        generic @739.88,792,339.12,114
-         generic @892.44,832,34,34
-          image @901.44,841,16,16 deco
-       generic @739.88,906,339.12,143
-        generic @751.88,918,315.12,18
-         generic @751.88,918,18,18
-          image @755.38,921.5,11,11 deco
-         text @775.88,920.5,56.87,13 t="weft.dev"
-        text @751.88,942,315.12,36 t="Zero-Idle-CPU Studio Primitives on Metal & WebGPU"
-        text @751.88,984,315.12,30 t="Architecture notes on spatial snapping, multi-track scrubbing, and deterministic snapshot testing."
-        generic @751.88,1020,315.12,17
-         text @751.88,1022,297.12,13 t="6 min read · Engineering"
-         image @1055,1022.5,12,12 deco
-   generic @232,1074,848,306
-    generic @232,1074,848,33
-     generic @232,1074,848,33
-      heading @232,1074,848,18 t="PhotoViewer"
-      text @232,1094,848,13 t="Inline gallery preview strip with fullscreen modal lightbox, keyboard navigation, zoom, and filmstrip."
-    generic #os-photo @232,1115,848,265
-     generic @245,1128,822,31
-      generic @245,1128,643.99,31
-       text @245,1128,643.99,16 t="Spatial Canvas"
-       text @245,1146,643.99,13 t="2560 × 1440 · WEBP"
-      generic @896.99,1133.5,42.11,20
-       text @905.99,1137,24.11,13 t="3 / 4"
-      button #os-photo:open @947.1,1129.5,119.9,28 lb="Open Spatial Canvas in lightbox" tab
-       image @957.1,1137,13,13 deco
-       text @976.1,1136,80.9,15 t="Open lightbox"
-     generic @245,1169,822,108
-      generic @246,1170,820,106
-       image @246,1170,820,106 deco trim_end=1 trim_start=0
-       image @246,1170,820,106 deco trim_end=1 trim_start=0
-       generic @246,1275,820,1
-       generic @246,1170,820,106
-        generic @639,1206,34,34
-         image @648,1215,16,16 deco
-     generic @245,1287,822,80
-      button #os-photo:strip-0 @245,1287,199.25,80 lb="Select photo Metal Shader Pass" tab
-       generic @250,1292,189.25,52
-        generic @250,1292,189.25,52
-         image @250,1292,189.25,52 deco trim_end=1 trim_start=0
-         image @250,1292,189.25,52 deco trim_end=1 trim_start=0
-         generic @250,1343,189.25,1
-         generic @250,1292,189.25,52
-          generic @327.63,1301,34,34
-           image @336.63,1310,16,16 deco
-       text @250,1348,189.25,13 t="Metal Shader Pass"
-      button #os-photo:strip-1 @452.25,1287,199.25,80 lb="Select photo Vector Icon Grid" tab
-       generic @457.25,1292,189.25,52
-        generic @457.25,1292,189.25,52
-         image @457.25,1292,189.25,52 deco trim_end=1 trim_start=0
-         image @457.25,1292,189.25,52 deco trim_end=1 trim_start=0
-         generic @457.25,1343,189.25,1
-         generic @457.25,1292,189.25,52
-          generic @534.88,1301,34,34
-           image @543.88,1310,16,16 deco
-       text @457.25,1348,189.25,13 t="Vector Icon Grid"
-      button #os-photo:strip-2 @659.5,1287,200.25,80 lb="Select photo Spatial Canvas" tab
-       generic @665,1292.5,189.25,52
-        generic @665,1292.5,189.25,52
-         image @665,1292.5,189.25,52 deco trim_end=1 trim_start=0
-         image @665,1292.5,189.25,52 deco trim_end=1 trim_start=0
-         generic @665,1343.5,189.25,1
-         generic @665,1292.5,189.25,52
-          generic @742.63,1301.5,34,34
-           image @751.63,1310.5,16,16 deco
-       text @665,1348.5,189.25,13 t="Spatial Canvas"
-      button #os-photo:strip-3 @867.75,1287,199.25,80 lb="Select photo Token Matrix" tab
-       generic @872.75,1292,189.25,52
-        generic @872.75,1292,189.25,52
-         image @872.75,1292,189.25,52 deco trim_end=1 trim_start=0
-         image @872.75,1292,189.25,52 deco trim_end=1 trim_start=0
-         generic @872.75,1343,189.25,1
-         generic @872.75,1292,189.25,52
-          generic @950.38,1301,34,34
-           image @959.38,1310,16,16 deco
-       text @872.75,1348,189.25,13 t="Token Matrix"
-   generic @232,1404,848,490
-    generic @232,1404,848,33
-     generic @232,1404,848,33
-      heading @232,1404,848,18 t="MediaLibrary"
-      text @232,1424,848,13 t="Desktop asset browser composing SearchBar and ProgressBar with kind filters, Grid/List toggle, and selection."
-    generic #os-media @232,1445,848,449
-     generic @245,1458,822,38
-      generic @245,1459,742,36
-       search #os-media:search @245,1459,742,36 lb="Project Assets"
-        image @257,1469.5,15,15 deco
-        textbox #os-media:search:input @276,1460,699,34 lb="Project Assets" v="" ph="Filter assets by name or size…" tab sc=0,0,0,0 end
-      generic @995,1458,72,38
-       button #os-media:view-grid @998,1461,32,32 lb="Grid view" ck=false tab
-        image @1007,1470,14,14 deco
-       button #os-media:view-list @1032,1461,32,32 lb="List view" ck tab
-        image @1041,1470,14,14 deco
-     generic @245,1506,822,26
-      button #os-media:kind-all @245,1506,57.03,26 lb="Filter All (6)" ck tab
-       text @256,1512.5,35.03,13 t="All (6)"
-      button #os-media:kind-image @308.03,1506,81.88,26 lb="Filter Images (2)" ck=false tab
-       text @319.03,1512.5,59.88,13 t="Images (2)"
-      button #os-media:kind-video @395.91,1506,73.51,26 lb="Filter Video (2)" ck=false tab
-       text @406.91,1512.5,51.51,13 t="Video (2)"
-      button #os-media:kind-audio @475.42,1506,71.89,26 lb="Filter Audio (1)" ck=false tab
-       text @486.42,1512.5,49.89,13 t="Audio (1)"
-      button #os-media:kind-document @553.31,1506,68.23,26 lb="Filter Docs (1)" ck=false tab
-       text @564.31,1512.5,46.23,13 t="Docs (1)"
-     generic #os-media:upload @245,1542,822,47
-      generic @256,1551,800,15
-       image @256,1552,13,13 deco
-       text @275,1551,753.67,15 t="Uploading export-4k.mov"
-       text @1034.67,1552,21.33,13 t="68%"
-      progressbar #os-media:upload-bar @256,1572,800,8 lb="Upload progress for export-4k.mov"
-       generic #os-media:upload-bar:fill @256,1572,544,8
-       generic @800,1572,256,8
-     generic @245,1599,822,248
-      button #os-media:asset-hero @245,1599,822,38 lb="hero-frame.png (2.4 MB)" tab
-       generic @256,1610,16,16
-        image @259,1613,10,10 deco
-       generic @282,1606,24,24
-        image @287.5,1611.5,13,13 deco
-       text @316,1610.5,537.64,15 t="hero-frame.png"
-       generic @863.64,1608,56.76,20
-        text @872.64,1611.5,38.76,13 t="Images"
-       text @930.4,1611.5,74.8,13 t="2400 × 1600"
-       text @1015.2,1611.5,40.8,13 t="2.4 MB"
-      button #os-media:asset-reel @245,1641,822,38 lb="launch-reel.mp4 (18.6 MB)" tab
-       generic @256,1652,16,16
-        image @259,1655,10,10 deco
-       generic @282,1648,24,24
-        image @287.5,1653.5,13,13 deco
-       text @316,1652.5,579.67,15 t="launch-reel.mp4"
-       generic @905.67,1650,48.73,20
-        text @914.67,1653.5,30.73,13 t="Video"
-       text @964.4,1653.5,34,13 t="00:30"
-       text @1008.4,1653.5,47.6,13 t="18.6 MB"
-      button #os-media:asset-chime @245,1683,822,38 lb="ui-chime.wav (1.8 MB)" tab
-       generic @256,1694,16,16
-        generic @264,1702,0,0
-       generic @282,1690,24,24
-        image @287.5,1695.5,13,13 deco
-       text @316,1694.5,586.52,15 t="ui-chime.wav"
-       generic @912.52,1692,48.68,20
-        text @921.52,1695.5,30.68,13 t="Audio"
-       text @971.2,1695.5,34,13 t="00:08"
-       text @1015.2,1695.5,40.8,13 t="1.8 MB"
-      button #os-media:asset-spec @245,1725,822,38 lb="design-spec.pdf (940 KB)" tab
-       generic @256,1736,16,16
-        generic @264,1744,0,0
-       generic @282,1732,24,24
-        image @287.5,1737.5,13,13 deco
-       text @316,1736.5,569.66,15 t="design-spec.pdf"
-       generic @895.66,1734,45.15,20
-        text @904.66,1737.5,27.15,13 t="Docs"
-       text @950.8,1737.5,54.4,13 t="14 pages"
-       text @1015.2,1737.5,40.8,13 t="940 KB"
-      button #os-media:asset-pass @245,1767,822,38 lb="shader-pass.png (3.1 MB)" tab
-       generic @256,1778,16,16
-        generic @264,1786,0,0
-       generic @282,1774,24,24
-        image @287.5,1779.5,13,13 deco
-       text @316,1778.5,537.64,15 t="shader-pass.png"
-       generic @863.64,1776,56.76,20
-        text @872.64,1779.5,38.76,13 t="Images"
-       text @930.4,1779.5,74.8,13 t="3840 × 2160"
-       text @1015.2,1779.5,40.8,13 t="3.1 MB"
-      button #os-media:asset-cut @245,1809,822,38 lb="demo-cut.mp4 (12.4 MB)" tab
-       generic @256,1820,16,16
-        generic @264,1828,0,0
-       generic @282,1816,24,24
-        image @287.5,1821.5,13,13 deco
-       text @316,1820.5,579.67,15 t="demo-cut.mp4"
-       generic @905.67,1818,48.73,20
-        text @914.67,1821.5,30.73,13 t="Video"
-       text @964.4,1821.5,34,13 t="00:18"
-       text @1008.4,1821.5,47.6,13 t="12.4 MB"
-     generic @245,1857,822,24
-      text #os-media:summary @245,1862.5,768.6,13 t="2 selected · 6 of 6 assets"
-      button #os-media:clear-sel @1021.6,1857,45.4,24 lb="Clear selection" tab
-       text @1029.6,1862.5,29.4,13 t="Clear"
-   generic @232,1918,848,2
-   text #os-note @232,1944,848,16 t="Closed lightbox"
+      generic #os-xform:hud @555,323,91.83,20
+       text @564,326.5,73.83,13 t="184 × 74 · 15°"
+     generic @245,386,822,28
+      button #os-xform:nudge-left @245,386,28,28 lb="Nudge left" tab
+       image @252,393,14,14 deco
+      button #os-xform:nudge-right @279,386,28,28 lb="Nudge right" tab
+       image @286,393,14,14 deco
+      button #os-xform:nudge-up @313,386,28,28 lb="Nudge up" tab
+       image @320,393,14,14 deco
+      button #os-xform:nudge-down @347,386,28,28 lb="Nudge down" tab
+       image @354,393,14,14 deco
+      button #os-xform:rot-ccw @381,386,28,28 lb="Rotate -15 degrees" tab
+       image @388,393,14,14 deco
+      generic @415,400,422.74,0
+      generic @843.74,390,54.06,20
+       text @852.74,393.5,36.06,13 t="3 snap"
+      text @903.8,393.5,163.2,13 t="X 274  Y 58  W 184  H 74"
+   generic @232,451,848,251
+    generic @232,451,848,33
+     generic @232,451,848,33
+      heading @232,451,848,18 t="Scrubber"
+      text @232,471,848,13 t="Multi-track clip timeline with ruler ticks, 1×/2× zoom, playhead seeking, and clip selection."
+    generic #os-scrubber @232,492,848,210
+     generic @245,505,822,28
+      button #os-scrubber:play @245,505,28,28 lb="Play" tab
+       image @252,512,14,14 deco
+      text @281,511,71.78,16 t="Launch Cut"
+      generic @360.78,508.5,147.2,21
+       text #os-scrubber:timecode @369.78,512.5,129.2,13 t="00:14.40 / 00:30.00"
+      generic @515.98,519,385.98,0
+      button #os-scrubber:seek-back @909.96,507,24,24 lb="Step backward" tab
+       image @914.96,512,14,14 deco
+      button #os-scrubber:seek-fwd @941.96,507,24,24 lb="Step forward" tab
+       image @946.96,512,14,14 deco
+      group #os-scrubber:zoom @973.96,505,93.04,28 lb="Zoom"
+       button #os-scrubber:zoom-1 @977.96,509,40.49,20 lb="Zoom 1×" ck=false tab
+        text @990.96,511,14.49,16 t="1×"
+       button #os-scrubber:zoom-2 @1020.45,509,42.55,20 lb="Zoom 2×" ck tab
+        text @1033.45,511,16.55,16 t="2×"
+     generic @245,543,822,146
+      slider #os-scrubber:ruler @245,543,822,26 lb="Launch Cut timeline scrubber" tab
+       generic @246,544,104,24
+        text @254,549.5,45.13,13 t="TRACKS"
+       generic @350,544,1,24
+       generic @351,544,715,26
+        generic @359,548,34,19
+         text @359,548,34,13 t="00:06"
+         generic @375.5,563,1,4
+        generic @492,548,34,19
+         text @492,548,34,13 t="00:09"
+         generic @508.5,563,1,4
+        generic @625,548,34,19
+         text @625,548,34,13 t="00:12"
+         generic @641.5,563,1,4
+        generic @758,548,34,19
+         text @758,548,34,13 t="00:15"
+         generic @774.5,563,1,4
+        generic @891,548,34,19
+         text @891,548,34,13 t="00:18"
+         generic @907.5,563,1,4
+        generic @1024,548,34,19
+         text @1024,548,34,13 t="00:21"
+         generic @1040.5,563,1,4
+      generic @245,575,822,114
+       generic @245,575,822,34
+        generic @245,575,104,34
+         image @254,585.5,13,13 deco
+         text @273,584,35.56,16 t="Video"
+        generic @355,575,712,34
+         generic @358,579,706,26
+          generic @358,592,0,0
+          button #os-scrubber:block-v-intro @358,579,41.68,26 lb="Clip Intro Title on Video" tab
+           generic @365,585,3,14
+           text @373,585.5,51.92,13 t="Intro Title"
+          generic @399.68,592,664.32,0
+         generic @358,579,706,26
+          generic @358,592,59.97,0
+          button #os-scrubber:block-v-hero @417.97,579,613.73,26 lb="Clip Hero Cut on Video" tab
+           generic @424.97,585,3,14
+           text @432.97,585.5,47.89,13 t="Hero Cut"
+          generic @1031.71,592,32.29,0
+       generic @245,615,822,34
+        generic @245,615,104,34
+         image @254,625.5,13,13 deco
+         text @273,624,35.49,16 t="Audio"
+        generic @355,615,712,34
+         generic @358,619,706,26
+          generic @358,632,0,0
+          button #os-scrubber:block-a-synth @358,619,498.7,26 lb="Clip Synth Bed on Audio" tab
+           generic @365.5,625,3,14
+           text @373.5,625.5,55.06,13 t="Synth Bed"
+          generic @856.7,632,207.3,0
+         generic @358,619,706,26
+          generic @358,632,521.31,0
+          button #os-scrubber:block-a-voice @879.31,619,184.69,26 lb="Clip Voiceover on Audio" tab
+           generic @886.31,625,3,14
+           text @894.31,625.5,52.88,13 t="Voiceover"
+          generic @1064,632,0,0
+       generic @245,655,822,34
+        generic @245,655,104,34
+         image @254,665.5,13,13 deco
+         text @273,664,55.26,16 t="Captions"
+        generic @355,655,712,34
+         generic @358,659,706,26
+          generic @358,672,0,0
+          button #os-scrubber:block-c-en @358,659,415.36,26 lb="Clip EN Subtitles on Captions" tab
+           generic @365,665,3,14
+           text @373,665.5,65.92,13 t="EN Subtitles"
+          generic @773.36,672,290.64,0
+         generic @358,659,706,26
+          generic @358,672,576.67,0
+          button #os-scrubber:block-c-cta @934.67,659,129.33,26 lb="Clip CTA Callout on Captions" tab
+           generic @941.67,665,3,14
+           text @949.67,665.5,62.81,13 t="CTA Callout"
+          generic @1064,672,0,0
+      generic @355,560,710,129
+       generic #os-scrubber:ph-pre @355,560,350,129
+       generic #os-scrubber:ph @705,560,10,129
+        image @705.5,560,9,9 deco trim_end=1 trim_start=0
+        generic @709.25,569,1.5,120
+       generic #os-scrubber:ph-post @715,560,350,129
+   generic @232,726,848,328
+    generic @232,726,490.88,328
+     generic @232,726,490.88,307
+      generic @232,726,490.88,33
+       generic @232,726,490.88,33
+        heading @232,726,490.88,18 t="PeerCursorStage"
+        text @232,746,490.88,13 t="Live multiplayer pointers with vector arrows, presence chips, and status pills."
+      generic #os-peers @232,767,490.88,266
+       generic @245,780,464.88,24
+        text @245,784,93.14,16 t="Design Canvas"
+        generic @344.14,782,46.32,20
+         text @353.14,785.5,28.32,13 t="2 live"
+        generic @396.46,792,173.05,0
+        button #os-peers:peer-ada @575.51,780,40.65,24 lb="Toggle Ada presence" ck tab
+         text @585.51,785.5,20.65,13 t="Ada"
+        button #os-peers:peer-lin @622.16,780,36.02,24 lb="Toggle Lin presence" ck tab
+         text @632.16,785.5,16.02,13 t="Lin"
+        button #os-peers:peer-mina @664.18,780,45.7,24 lb="Toggle Mina presence" ck=false tab
+         text @674.18,785.5,25.7,13 t="Mina"
+       generic @245,814,464.88,206
+        generic @246,815,462.88,204
+         generic @260,829,434.88,68
+          generic @260,829,244.18,68
+           generic @271,840,96,8
+           generic @271,854,222.18,6
+           generic @271,866,120,6
+          generic @514.18,829,180.7,68
+           generic @525.18,840,68,8
+           generic @525.18,854,158.7,20
+         generic @260,907,434.88,98
+          generic @260,907,212.44,98
+          generic @482.44,907,212.44,98
+        generic @254,840.92,446.88,32
+         generic @254,840.92,42.65,0
+         button #os-peers:cursor-ada @296.65,840.92,142.25,32 lb="Collaborator Ada" tab
+          image @296.65,840.92,15,17 deco trim_end=1 trim_start=0
+          generic @313.65,840.92,125.25,32
+           generic @313.65,846.92,125.25,20
+            text @322.65,850.42,20.65,13 t="Ada"
+            text @348.3,850.42,81.6,13 t="Editing hero"
+         generic @438.89,840.92,261.99,0
+        generic @254,899.24,446.88,32
+         generic @254,899.24,169.38,0
+         button #os-peers:cursor-lin @423.38,899.24,144.42,32 lb="Collaborator Lin" tab
+          image @423.38,899.24,15,17 deco trim_end=1 trim_start=0
+          generic @440.38,899.24,127.42,32
+           generic @440.38,905.24,127.42,20
+            text @449.38,908.74,16.02,13 t="Lin"
+            text @470.4,908.74,88.4,13 t="Checking grid"
+         generic @567.8,899.24,133.08,0
+    generic @738.88,726,341.12,328
+     generic @738.88,726,341.12,328
+      generic @738.88,726,341.12,59
+       generic @738.88,726,214.85,59
+        heading @738.88,726,214.85,18 t="OgCard"
+        text @738.88,746,214.85,39 t="OpenGraph link preview with vector cover, domain chip, and Skeleton loading mode."
+       button #os-og-toggle @961.73,739.5,118.27,32 lb="Skeleton mode" tab
+        text @974.73,747.5,92.27,16 t="Skeleton mode"
+      button #os-og @738.88,793,341.12,261 lb="Zero-Idle-CPU Studio Primitives on Metal & WebGPU (https://weft.dev/blog/studio-primitives)" tab
+       generic @739.88,794,339.12,259
+        generic @739.88,794,339.12,114
+         image @739.88,794,339.12,114 deco trim_end=1 trim_start=0
+         image @739.88,794,339.12,114 deco trim_end=1 trim_start=0
+         generic @739.88,907,339.12,1
+         generic @739.88,794,339.12,114
+          generic @892.44,834,34,34
+           image @901.44,843,16,16 deco
+        generic @739.88,908,339.12,145
+         generic @751.88,920,315.12,18
+          generic @751.88,920,18,18
+           image @755.38,923.5,11,11 deco
+          text @775.88,922.5,54.4,13 t="weft.dev"
+         text @751.88,944,315.12,36 t="Zero-Idle-CPU Studio Primitives on Metal & WebGPU"
+         text @751.88,986,315.12,32 t="Architecture notes on spatial snapping, multi-track scrubbing, and deterministic snapshot testing."
+         generic @751.88,1024,315.12,17
+          text @751.88,1026,297.12,13 t="6 min read · Engineering"
+          image @1055,1026.5,12,12 deco
+   generic @232,1078,848,306
+    generic @232,1078,848,33
+     generic @232,1078,848,33
+      heading @232,1078,848,18 t="PhotoViewer"
+      text @232,1098,848,13 t="Inline gallery preview strip with fullscreen modal lightbox, keyboard navigation, zoom, and filmstrip."
+    generic #os-photo @232,1119,848,265
+     generic @245,1132,822,31
+      generic @245,1132,641.24,31
+       text @245,1132,641.24,16 t="Spatial Canvas"
+       text @245,1150,641.24,13 t="2560 × 1440 · WEBP"
+      generic @894.24,1137.5,42.11,20
+       text @903.24,1141,24.11,13 t="3 / 4"
+      button #os-photo:open @944.35,1133.5,122.65,28 lb="Open Spatial Canvas in lightbox" tab
+       image @952.35,1140.5,14,14 deco
+       text @972.35,1139.5,86.65,16 t="Open lightbox"
+     generic @245,1173,822,108
+      generic @246,1174,820,106
+       image @246,1174,820,106 deco trim_end=1 trim_start=0
+       image @246,1174,820,106 deco trim_end=1 trim_start=0
+       generic @246,1279,820,1
+       generic @246,1174,820,106
+        generic @639,1210,34,34
+         image @648,1219,16,16 deco
+     generic @245,1291,822,80
+      button #os-photo:strip-0 @245,1291,199.25,80 lb="Select photo Metal Shader Pass" tab
+       generic @250,1296,189.25,52
+        generic @250,1296,189.25,52
+         image @250,1296,189.25,52 deco trim_end=1 trim_start=0
+         image @250,1296,189.25,52 deco trim_end=1 trim_start=0
+         generic @250,1347,189.25,1
+         generic @250,1296,189.25,52
+          generic @327.63,1305,34,34
+           image @336.63,1314,16,16 deco
+       text @250,1352,189.25,13 t="Metal Shader Pass"
+      button #os-photo:strip-1 @452.25,1291,199.25,80 lb="Select photo Vector Icon Grid" tab
+       generic @457.25,1296,189.25,52
+        generic @457.25,1296,189.25,52
+         image @457.25,1296,189.25,52 deco trim_end=1 trim_start=0
+         image @457.25,1296,189.25,52 deco trim_end=1 trim_start=0
+         generic @457.25,1347,189.25,1
+         generic @457.25,1296,189.25,52
+          generic @534.88,1305,34,34
+           image @543.88,1314,16,16 deco
+       text @457.25,1352,189.25,13 t="Vector Icon Grid"
+      button #os-photo:strip-2 @659.5,1291,200.25,80 lb="Select photo Spatial Canvas" tab
+       generic @665,1296.5,189.25,52
+        generic @665,1296.5,189.25,52
+         image @665,1296.5,189.25,52 deco trim_end=1 trim_start=0
+         image @665,1296.5,189.25,52 deco trim_end=1 trim_start=0
+         generic @665,1347.5,189.25,1
+         generic @665,1296.5,189.25,52
+          generic @742.63,1305.5,34,34
+           image @751.63,1314.5,16,16 deco
+       text @665,1352.5,189.25,13 t="Spatial Canvas"
+      button #os-photo:strip-3 @867.75,1291,199.25,80 lb="Select photo Token Matrix" tab
+       generic @872.75,1296,189.25,52
+        generic @872.75,1296,189.25,52
+         image @872.75,1296,189.25,52 deco trim_end=1 trim_start=0
+         image @872.75,1296,189.25,52 deco trim_end=1 trim_start=0
+         generic @872.75,1347,189.25,1
+         generic @872.75,1296,189.25,52
+          generic @950.38,1305,34,34
+           image @959.38,1314,16,16 deco
+       text @872.75,1352,189.25,13 t="Token Matrix"
+   generic @232,1408,848,491
+    generic @232,1408,848,33
+     generic @232,1408,848,33
+      heading @232,1408,848,18 t="MediaLibrary"
+      text @232,1428,848,13 t="Desktop asset browser composing SearchBar and ProgressBar with kind filters, Grid/List toggle, and selection."
+    generic #os-media @232,1449,848,450
+     generic @245,1462,822,36
+      generic @245,1462,748,36
+       search #os-media:search @245,1462,748,36 lb="Project Assets"
+        image @257,1472.5,15,15 deco
+        textbox #os-media:search:input @276,1463,705,34 lb="Project Assets" v="" ph="Filter assets by name or size…" tab sc=0,0,0,0 end
+      generic @1001,1464,66,32
+       button #os-media:view-grid @1001,1464,32,32 lb="Grid view" ck=false tab
+        image @1010,1473,14,14 deco
+       button #os-media:view-list @1035,1464,32,32 lb="List view" ck tab
+        image @1044,1473,14,14 deco
+     generic @245,1508,822,28
+      button #os-media:kind-all @245,1508,56.97,28 lb="Filter All (6)" ck tab
+       text @257,1515.5,32.97,13 t="All (6)"
+      button #os-media:kind-image @307.97,1508,81.59,28 lb="Filter Images (2)" ck=false tab
+       text @319.97,1515.5,57.59,13 t="Images (2)"
+      button #os-media:kind-video @395.57,1508,73.56,28 lb="Filter Video (2)" ck=false tab
+       text @407.57,1515.5,49.56,13 t="Video (2)"
+      button #os-media:kind-audio @475.13,1508,72.01,28 lb="Filter Audio (1)" ck=false tab
+       text @487.13,1515.5,48.01,13 t="Audio (1)"
+      button #os-media:kind-document @553.14,1508,68.48,28 lb="Filter Docs (1)" ck=false tab
+       text @565.14,1515.5,44.48,13 t="Docs (1)"
+     generic #os-media:upload @245,1546,822,48
+      generic @256,1555,800,16
+       image @256,1556.5,13,13 deco
+       text @275,1555,754.6,16 t="Uploading export-4k.mov"
+       text @1035.6,1556.5,20.4,13 t="68%"
+      progressbar #os-media:upload-bar @256,1577,800,8 lb="Upload progress for export-4k.mov"
+       generic #os-media:upload-bar:fill @256,1577,544,8
+       generic @800,1577,256,8
+     generic @245,1604,822,248
+      button #os-media:asset-hero @245,1604,822,38 lb="hero-frame.png (2.4 MB)" tab
+       generic @256,1615,16,16
+        image @259,1618,10,10 deco
+       generic @282,1611,24,24
+        image @287.5,1616.5,13,13 deco
+       text @316,1615,537.64,16 t="hero-frame.png"
+       generic @863.64,1613,56.76,20
+        text @872.64,1616.5,38.76,13 t="Images"
+       text @930.4,1616.5,74.8,13 t="2400 × 1600"
+       text @1015.2,1616.5,40.8,13 t="2.4 MB"
+      button #os-media:asset-reel @245,1646,822,38 lb="launch-reel.mp4 (18.6 MB)" tab
+       generic @256,1657,16,16
+        image @259,1660,10,10 deco
+       generic @282,1653,24,24
+        image @287.5,1658.5,13,13 deco
+       text @316,1657,579.67,16 t="launch-reel.mp4"
+       generic @905.67,1655,48.73,20
+        text @914.67,1658.5,30.73,13 t="Video"
+       text @964.4,1658.5,34,13 t="00:30"
+       text @1008.4,1658.5,47.6,13 t="18.6 MB"
+      button #os-media:asset-chime @245,1688,822,38 lb="ui-chime.wav (1.8 MB)" tab
+       generic @256,1699,16,16
+        generic @264,1707,0,0
+       generic @282,1695,24,24
+        image @287.5,1700.5,13,13 deco
+       text @316,1699,586.52,16 t="ui-chime.wav"
+       generic @912.52,1697,48.68,20
+        text @921.52,1700.5,30.68,13 t="Audio"
+       text @971.2,1700.5,34,13 t="00:08"
+       text @1015.2,1700.5,40.8,13 t="1.8 MB"
+      button #os-media:asset-spec @245,1730,822,38 lb="design-spec.pdf (940 KB)" tab
+       generic @256,1741,16,16
+        generic @264,1749,0,0
+       generic @282,1737,24,24
+        image @287.5,1742.5,13,13 deco
+       text @316,1741,569.66,16 t="design-spec.pdf"
+       generic @895.66,1739,45.15,20
+        text @904.66,1742.5,27.15,13 t="Docs"
+       text @950.8,1742.5,54.4,13 t="14 pages"
+       text @1015.2,1742.5,40.8,13 t="940 KB"
+      button #os-media:asset-pass @245,1772,822,38 lb="shader-pass.png (3.1 MB)" tab
+       generic @256,1783,16,16
+        generic @264,1791,0,0
+       generic @282,1779,24,24
+        image @287.5,1784.5,13,13 deco
+       text @316,1783,537.64,16 t="shader-pass.png"
+       generic @863.64,1781,56.76,20
+        text @872.64,1784.5,38.76,13 t="Images"
+       text @930.4,1784.5,74.8,13 t="3840 × 2160"
+       text @1015.2,1784.5,40.8,13 t="3.1 MB"
+      button #os-media:asset-cut @245,1814,822,38 lb="demo-cut.mp4 (12.4 MB)" tab
+       generic @256,1825,16,16
+        generic @264,1833,0,0
+       generic @282,1821,24,24
+        image @287.5,1826.5,13,13 deco
+       text @316,1825,579.67,16 t="demo-cut.mp4"
+       generic @905.67,1823,48.73,20
+        text @914.67,1826.5,30.73,13 t="Video"
+       text @964.4,1826.5,34,13 t="00:18"
+       text @1008.4,1826.5,47.6,13 t="12.4 MB"
+     generic @245,1862,822,24
+      text #os-media:summary @245,1867.5,769.72,13 t="2 selected · 6 of 6 assets"
+      button #os-media:clear-sel @1022.72,1862,44.28,24 lb="Clear selection" tab
+       text @1030.72,1867.5,28.28,13 t="Clear"
+   generic @232,1923,848,2
+   text #os-note @232,1949,848,16 t="Closed lightbox"
  group #toasts @1084,2004,0,0 lb="Notifications"
