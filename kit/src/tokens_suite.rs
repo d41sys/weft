@@ -10,6 +10,7 @@ use weft::{
 };
 
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::look::{
     Action, Handler, held_surface, hover, pressable, quick, scaled, tone_color, tone_ink, tone_tint,
 };
@@ -597,7 +598,7 @@ impl<S: 'static> TokenParityTable<S> {
 
         for (i, v) in visible.iter().enumerate() {
             if i > 0 {
-                list = list.child(el().w_full().h(1.0).fill(c.line));
+                list = list.child(Divider::horizontal().build(cx));
             }
             let status_tone = if v.synced {
                 Tone::Success
@@ -697,9 +698,9 @@ impl<S: 'static> TokenParityTable<S> {
                 col()
                     .w_full()
                     .gap(0.0)
-                    .child(el().w_full().h(1.0).fill(c.line))
+                    .child(Divider::horizontal().build(cx))
                     .child(header_row)
-                    .child(el().w_full().h(1.0).fill(c.line))
+                    .child(Divider::horizontal().build(cx))
                     .child(list),
             )
     }
@@ -892,7 +893,7 @@ impl<S: 'static> TransactionLedger<S> {
         let mut rows = col().w_full().gap(0.0);
         for (i, e) in visible.iter().enumerate() {
             if i > 0 {
-                rows = rows.child(el().w_full().h(1.0).fill(c.line));
+                rows = rows.child(Divider::horizontal().build(cx));
             }
             let is_sel = self.selected.as_deref() == Some(e.id.as_str());
             let amt_str = if e.amount_usd >= 0.0 {
@@ -1014,7 +1015,7 @@ impl<S: 'static> TransactionLedger<S> {
                             }),
                     ),
             )
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(rows)
     }
 }

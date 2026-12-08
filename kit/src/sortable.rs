@@ -6,6 +6,7 @@ use std::rc::Rc;
 use weft::{Align, Builtin, Cx, El, Key, KeyEvent, Reorder, Role, col, el, icon, row, text};
 
 use crate::containers::Grip;
+use crate::divider::Divider;
 use crate::look::{hover, pressable, quick};
 
 type MoveCb<S> = Rc<dyn Fn(&mut S, SortableMove)>;
@@ -112,7 +113,7 @@ impl<S: 'static> SortableList<S> {
 
         for (idx, item) in self.items.into_iter().enumerate() {
             if idx > 0 {
-                list = list.child(el().w_full().h(1.0).fill(c.line));
+                list = list.child(Divider::horizontal().build(cx));
             }
             let row_key = keys[idx].clone();
             let nav_keys = keys.clone();

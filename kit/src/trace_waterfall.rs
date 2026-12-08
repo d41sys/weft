@@ -7,6 +7,7 @@ use std::rc::Rc;
 use weft::{Act, Align, Color, Cx, El, Family, Key, Role, col, el, row, text};
 
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::look::{Handler, held, hover, pressable, quick, scaled, selected_fill, tone_color};
 
 /// One timed span in a [`TraceWaterfall`].
@@ -170,7 +171,7 @@ impl<S: 'static> TraceWaterfall<S> {
         let mut rows_col = col().w_full();
         for (i, sp) in self.spans.into_iter().enumerate() {
             if i > 0 {
-                rows_col = rows_col.child(el().w_full().h(1.0).fill(c.line.with_alpha(0.5)));
+                rows_col = rows_col.child(Divider::horizontal().build(cx));
             }
             let is_sel = self.selected.as_deref() == Some(sp.id.as_str());
             let start_frac = (sp.start_ms / total).clamp(0.0, 1.0) as f32;
@@ -279,7 +280,7 @@ impl<S: 'static> TraceWaterfall<S> {
             .radius(t.radii.medium)
             .clip()
             .child(header)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(rows_col)
     }
 }

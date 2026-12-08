@@ -5,6 +5,7 @@ use std::rc::Rc;
 use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text};
 
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::look::{
     Handler, held, hover, pressable, quick, reveal_slip, selected_fill, slip_spring, tone_color,
     tone_ink, tone_tint,
@@ -336,6 +337,6 @@ impl<S: 'static> TabGroups<S> {
             .w_full()
             .gap(0.0)
             .child(strip)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
     }
 }

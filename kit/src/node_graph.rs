@@ -9,6 +9,7 @@ use weft::{
 };
 
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::look::{Handler, pressable, quick, scaled, tone_color, tone_tint};
 
 /// One node box inside a [`NodeGraph`].
@@ -319,7 +320,7 @@ impl<S: 'static> NodeGraph<S> {
                 .clip()
                 .animate(quick(t))
                 .child(header)
-                .child(el().w_full().h(1.0).fill(c.line))
+                .child(Divider::horizontal().build(cx))
                 .child(body);
 
             if let Some(cb) = &self.on_select {

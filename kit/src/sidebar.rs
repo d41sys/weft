@@ -10,6 +10,7 @@ use weft::{
 
 use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::look::{
     collapse_exit, expand_spring, gentle, held, hover, quick, reveal_slip, selected_fill,
     slip_spring, tone_color,
@@ -311,7 +312,7 @@ impl<S: 'static> Sidebar<S> {
                 }
                 body = body.child(head);
             } else if rail && !first {
-                body = body.child(el().h(1.0).fill(c.line));
+                body = body.child(Divider::horizontal().build(cx));
             }
             first = false;
             let mut sec_wrap = col()

@@ -16,6 +16,7 @@ use weft::{
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::look::{
     Action, Handler, held, held_surface, hover, hover_surface, pressable, quick, tone_color,
     tone_ink, tone_tint,
@@ -1408,12 +1409,12 @@ impl<S: 'static> AlarmList<S> {
 
                 rows_col = rows_col.child(data_row);
                 if pos + 1 < total_rows {
-                    rows_col = rows_col.child(el().w_full().h(1.0).fill(c.line).a11y_hidden(true));
+                    rows_col = rows_col.child(Divider::horizontal().build(cx).a11y_hidden(true));
                 }
             }
         }
 
-        let sep = || el().w_full().h(1.0).fill(c.line).a11y_hidden(true);
+        let sep = || Divider::horizontal().build(cx).a11y_hidden(true);
 
         col()
             .key(self.key)

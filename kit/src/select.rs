@@ -3,10 +3,11 @@
 use std::rc::Rc;
 
 use weft::{
-    Align, Builtin, Cross, Cursor, Cx, El, Key, KeyEvent, Nav, Placement, Role, Side, col, el,
-    icon, overlay, row, text,
+    Align, Builtin, Cross, Cursor, Cx, El, Key, KeyEvent, Nav, Placement, Role, Side, col, icon,
+    overlay, row, text,
 };
 
+use crate::divider::Divider;
 use crate::look::{
     PRESS_SCALE, held_surface, hover_surface, overlay_border, popover_enter, popover_exit, quick,
 };
@@ -212,7 +213,7 @@ impl<S: 'static> Select<S> {
                         rows.push(
                             col()
                                 .pad_xy(0.0, t.spacing.s1)
-                                .child(el().role(Role::Separator).h(1.0).fill(c.line)),
+                                .child(Divider::horizontal().build(cx).role(Role::Separator)),
                         );
                     }
                     Entry::Heading(label) => {

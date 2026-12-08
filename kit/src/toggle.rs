@@ -3,9 +3,10 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Nav, Role, el, row};
+use weft::{Act, Align, Builtin, Cx, El, Key, Nav, Role, row};
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::divider::Divider;
 use crate::look::{Action, Handler};
 
 /// The button of a toggle: an [`IconButton`] when it shows its picture alone, else a [`Button`].
@@ -243,7 +244,6 @@ impl<S: 'static> ToggleGroup<S> {
     /// Builds the toggle group element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
         let attached = self.variant == ButtonVariant::Outline;
         let mut strip = row()
             .key(self.key.clone())
@@ -260,7 +260,7 @@ impl<S: 'static> ToggleGroup<S> {
         let inner_h = self.size.height() - 2.0;
         for (i, item) in self.items.into_iter().enumerate() {
             if attached && i > 0 {
-                strip = strip.child(el().w(1.0).h(inner_h).fill(c.line));
+                strip = strip.child(Divider::vertical().build(cx).h(inner_h));
             }
             let on = self.active.iter().any(|id| id == &item.id);
             let press = self.on_toggle.as_ref().map(|cb| {
@@ -372,7 +372,7 @@ impl<S: 'static> ButtonGroup<S> {
         );
         for (i, item) in self.items.into_iter().enumerate() {
             if i > 0 {
-                out = out.child(el().w(1.0).h(inner_h).fill(t.colors.line));
+                out = out.child(Divider::vertical().build(cx).h(inner_h));
             }
             out = out.child(item);
         }

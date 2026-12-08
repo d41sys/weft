@@ -16,6 +16,7 @@ use crate::chart::{LineChart, LineSeries};
 use crate::check::Switch;
 use crate::choice::Tone;
 use crate::desktop_pro::{ApiKeyEntry, ApiKeyManager, UsageMeter, UsageQuota};
+use crate::divider::Divider;
 use crate::donut_chart::{DonutChart, DonutSlice};
 use crate::look::{
     Action, Handler, held, held_surface, hover, hover_selected, hover_surface, input_font_size,
@@ -262,7 +263,7 @@ impl<S: 'static> HeroSection<S> {
                         .child(text(st.label).font_size(11.0).color(c.text_muted)),
                 );
             }
-            shell = shell.child(el().w_full().h(1.0).fill(c.line)).child(bar);
+            shell = shell.child(Divider::horizontal().build(cx)).child(bar);
         }
         shell
     }
@@ -451,17 +452,9 @@ impl<S: 'static> AuthCard<S> {
             oauth_row = oauth_row.child(pressable(t, btn, false));
         }
 
-        let divider = row()
-            .w_full()
-            .align(Align::Center)
-            .gap(8.0)
-            .child(el().grow(1.0).h(1.0).fill(c.line))
-            .child(
-                text("or continue with email")
-                    .font_size(11.0)
-                    .color(c.text_muted),
-            )
-            .child(el().grow(1.0).h(1.0).fill(c.line));
+        let divider = Divider::horizontal()
+            .label("or continue with email")
+            .build(cx);
 
         let email_key = format!("{}:email", self.key);
         let email_focused = cx.is_focused(&email_key);
@@ -995,7 +988,7 @@ impl<S: 'static> SettingsPageBlock<S> {
                 .enumerate()
                 {
                     if i > 0 {
-                        rows = rows.child(el().w_full().h(1.0).fill(c.line));
+                        rows = rows.child(Divider::horizontal().build(cx));
                     }
                     let mut sw = Switch::new(format!("{}:sw:{slug}", self.key), title)
                         .on(val)
@@ -1051,7 +1044,7 @@ impl<S: 'static> SettingsPageBlock<S> {
             .border(1.0, c.line)
             .radius(t.radii.large)
             .child(nav)
-            .child(el().w(1.0).h(176.0).fill(c.line).shrink(0.0))
+            .child(Divider::vertical().build(cx))
             .child(col().w(0.0).grow(1.0).child(pane))
     }
 }
@@ -1328,7 +1321,7 @@ impl<S: 'static> AiWorkspaceBlock<S> {
             .radius(t.radii.large)
             .child(rail.build(cx))
             .child(threads)
-            .child(el().w(1.0).h(220.0).fill(c.line).shrink(0.0))
+            .child(Divider::vertical().build(cx))
             .child(stage)
     }
 }

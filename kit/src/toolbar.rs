@@ -4,6 +4,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Cx, El, Key, Nav, Role, el, icon, row, text};
 
+use crate::divider::Divider;
 use crate::look::{
     Action, held, held_surface, hover, hover_selected, hover_surface, pressable, quick,
     selected_fill,
@@ -173,12 +174,11 @@ impl<S: 'static> Toolbar<S> {
         }
         for item in self.items {
             bar = bar.child(match item.0 {
-                Kind::Separator => el()
+                Kind::Separator => Divider::vertical()
+                    .build(cx)
                     .role(Role::Separator)
                     .vertical(true)
-                    .w(1.0)
-                    .h(18.0)
-                    .fill(c.line),
+                    .h(18.0),
                 Kind::Spacer => el().grow(1.0),
                 Kind::Button {
                     key,
