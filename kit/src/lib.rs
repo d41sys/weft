@@ -113,6 +113,7 @@ mod link;
 mod log_viewer;
 mod look;
 mod media;
+mod media_upload;
 mod menubar;
 mod meter;
 mod motion_kit;
@@ -318,6 +319,7 @@ pub use link::{Link, LinkUnderline, LinkVariant};
 pub use log_viewer::{LogEntry, LogLevel, LogViewer, filter_logs};
 pub use look::hover_veil;
 pub use media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
+pub use media_upload::{MediaItem, MediaUpload, MediaUploadModel, grid_drop_index};
 pub use menubar::{Menubar, MenubarMenu, MenubarModel};
 pub use meter::Meter;
 pub use motion_kit::{
@@ -671,6 +673,7 @@ pub mod modules {
     pub use crate::inspector::{Inspector, InspectorRow, InspectorSection};
     pub use crate::kanban::{KanbanBoard, KanbanCard, KanbanColumn, KanbanMove, apply_kanban_move};
     pub use crate::media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
+    pub use crate::media_upload::{MediaItem, MediaUpload, MediaUploadModel, grid_drop_index};
     pub use crate::motion_kit::{
         CardStack, CodeTabItem, CodeTabs, DrilldownAction, DrilldownPanel, DrilldownView,
         ExpandableToolbar, OrbitDiagram, OrbitNode, PopoverForm, PopoverFormOption,

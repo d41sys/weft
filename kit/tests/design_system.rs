@@ -1785,6 +1785,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "inspector",
                 "kanban",
                 "media",
+                "media_upload",
                 "motion_kit",
                 "node_graph",
                 "page",
