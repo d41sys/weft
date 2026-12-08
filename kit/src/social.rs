@@ -276,8 +276,9 @@ pub enum ShareVia {
     Target(usize),
 }
 
-/// A button that shares `url`. With the system sheet (a phone's, by default there) a press
-/// shows it; elsewhere a press opens a menu: copy the link, then a share page per target.
+/// A button that shares `url`. With the system sheet turned on ([`ShareButton::system_sheet`],
+/// for a phone) a press shows it; otherwise a press opens a menu: copy the link, then a share
+/// page per target.
 pub struct ShareButton<S> {
     key: Key,
     label: String,
@@ -305,7 +306,7 @@ impl<S: 'static> ShareButton<S> {
             icon_only: false,
             size: ButtonSize::Medium,
             variant: ButtonVariant::Secondary,
-            sheet: cfg!(any(target_os = "ios", target_os = "android")),
+            sheet: false,
             open: false,
             copy: None,
             targets: Vec::new(),
@@ -339,7 +340,7 @@ impl<S: 'static> ShareButton<S> {
     }
 
     /// Whether a press shows the system's share sheet ([`Act::share`]) in place of the menu.
-    /// On by default on iOS and Android, off elsewhere.
+    /// Off by default; an app running on a phone turns it on.
     pub fn system_sheet(mut self, on: bool) -> Self {
         self.sheet = on;
         self
