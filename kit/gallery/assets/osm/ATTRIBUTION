@@ -1,0 +1,9 @@
+Map tiles in this folder: © OpenStreetMap contributors.
+
+The map data is available under the Open Database License (ODbL):
+https://www.openstreetmap.org/copyright
+
+The 21 tiles (zoom levels 0 to 2, named `{z}-{x}-{y}.png`) were downloaded once from
+https://tile.openstreetmap.org/ for an offline demo of `TileMap` in the gallery. They are not
+fetched again at run time. Any view that shows them must show the attribution
+"© OpenStreetMap contributors".

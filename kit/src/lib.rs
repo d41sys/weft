@@ -54,10 +54,12 @@ mod avatar;
 mod background;
 mod block_quote;
 mod book;
+mod board;
 mod breadcrumb;
 mod breakpoint;
 mod breakdown_list;
 mod button;
+mod calendar;
 mod card;
 mod chart;
 mod chart_parts;
@@ -132,6 +134,7 @@ mod look;
 mod mask;
 mod media;
 mod media_view;
+mod media_upload;
 mod menubar;
 mod meter;
 mod motion_kit;
@@ -155,6 +158,7 @@ mod range_slider;
 mod result_view;
 mod save_bar;
 mod schematic;
+mod scene3d;
 mod scroll_bar;
 mod scroll_lock;
 mod scroll_progress;
@@ -197,6 +201,7 @@ mod telemetry_deck;
 mod templates;
 mod terminal;
 mod text_input;
+mod tile_map;
 mod time_field;
 mod timeline;
 mod titlebar;
@@ -211,6 +216,7 @@ mod tree;
 mod tree_table;
 mod typography;
 mod waveform;
+mod workspace;
 mod zoom_pan;
 
 pub use action_bar::{ActionBar, ActionBarItem};
@@ -242,6 +248,10 @@ pub use avatar::Avatar;
 pub use background::{Background, DotsLayer, GradientLayer, GridLayer, LinesLayer, dot_centres};
 pub use block_quote::{BlockQuote, QuoteAlign};
 pub use book::{Book, BookModel, leaf_width};
+pub use board::{
+    Board, BoardItem, BoardModel, BoardTool, CanvasBox, ResizeHandle, SnapAxis, SnapGuide,
+    SnapGuides, TransformHandles, bounds_of, grid_step, items_in_rect, resize_box, snap_canvas_box,
+};
 pub use breadcrumb::{Breadcrumb, Crumb};
 pub use breakpoint::Layout;
 pub use breakpoint::{Breakpoint, Responsive};
@@ -249,6 +259,10 @@ pub use breakdown_list::{
     BreakdownItem, BreakdownLine, BreakdownList, BreakdownScale, breakdown_lines,
 };
 pub use button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
+pub use calendar::{
+    Calendar, CalendarEntry, CalendarModel, CalendarTime, CalendarView, SNAP_MINUTES, days_between,
+    interval_columns, snap_minutes,
+};
 pub use card::{Card, CardStyle};
 pub use chart::{BarChart, BarPoint, LineChart, LineSeries};
 pub use chart_parts::{
@@ -297,8 +311,8 @@ pub use dataviz_ext::{
     diverging_max_abs, line_bar_bounds, squarify_tiles,
 };
 pub use date_picker::{
-    CalendarMonth, DateField, DateOrder, DatePicker, DatePickerModel, DateValue, days_in_month,
-    is_leap_year,
+    CalendarLabels, CalendarMonth, DateField, DateOrder, DatePicker, DatePickerModel, DateValue,
+    days_in_month, is_leap_year,
 };
 pub use date_range::{DateRange, DateRangeModel, DateRangePicker};
 pub use description_list::{DescriptionList, DescriptionRow};
@@ -372,6 +386,7 @@ pub use mask::{Mask, MaskShape, mask_stops};
 pub use media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
 pub use media::{MediaPlayer, stage_aspect};
 pub use media_view::{Media, MediaShows, media_shows};
+pub use media_upload::{MediaItem, MediaUpload, MediaUploadModel, grid_drop_index};
 pub use menubar::{Menubar, MenubarMenu, MenubarModel};
 pub use meter::LinearGauge;
 pub use meter::{GaugeLabels, filled_ticks};
@@ -403,6 +418,7 @@ pub use range_slider::{RangeHandle, RangeSlider, RangeSliderEvent, RangeSliderMo
 pub use result_view::{ResultKind, ResultView};
 pub use save_bar::ContextualSaveBar;
 pub use schematic::{PartShape, PartState, Schematic, SchematicLine, SchematicPart, route_line};
+pub use scene3d::{Face, Mesh, OrbitCamera, Scene3D, Vec3, project_mesh};
 pub use scroll_bar::ScrollBar;
 pub use scroll_lock::ScrollLock;
 pub use scroll_progress::{ScrollProgress, ScrollProgressEdge, scroll_progress_ratio};
@@ -445,10 +461,9 @@ pub use status_bar::{StatusBar, StatusBarItem};
 pub use status_indicator::{StatusIndicator, StatusSize, StatusState};
 pub use strength::{PasswordStrength, Spoiler, StrengthScore};
 pub use studio_collab::{
-    CanvasBox, MediaAsset, MediaKind, MediaLibrary, MediaViewMode, OgCard, OgData, PeerCursor,
-    PeerCursorData, PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock,
-    ScrubberTrack, SnapAxis, SnapGuide, SnapGuides, TransformHandles, filter_media_assets,
-    fmt_timecode, snap_canvas_box,
+    MediaAsset, MediaKind, MediaLibrary, MediaViewMode, OgCard, OgData, PeerCursor, PeerCursorData,
+    PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock, ScrubberTrack,
+    filter_media_assets, fmt_timecode,
 };
 pub use submit_button::SubmitButton;
 pub use suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
@@ -479,6 +494,10 @@ pub use templates::{
 };
 pub use terminal::{Terminal, TerminalLine, TerminalModel};
 pub use text_input::{TextInput, Textarea};
+pub use tile_map::{
+    BundledTiles, Cluster, MapView, TILE_SIZE, TileId, TileMap, cluster, lonlat_to_px,
+    parse_tile_name, px_to_lonlat, visible_tiles,
+};
 pub use time_field::{DateTimeField, DateTimeValue, HourCycle, TimeField, TimeValue};
 pub use timeline::{Timeline, TimelineItem};
 pub use titlebar::WindowTitlebar;
@@ -497,6 +516,7 @@ pub use tree::{Expand, FileTree, Load, Tree, TreeModel, TreeMove, TreeNode};
 pub use tree_table::{TreeTable, TreeTableRow};
 pub use typography::{Heading, Text, TextInk, TypeSize, TypeWeight};
 pub use waveform::{Waveform, fmt_mmss};
+pub use workspace::{Workspace, WorkspaceHost, WorkspaceLabels, WorkspaceModel, WorkspaceTab};
 pub use zoom_pan::{ZoomPan, ZoomPanModel};
 
 /// Layer 1 — Design-system foundations: hover/surface veils, tones, choices, selection, and
@@ -623,8 +643,8 @@ pub mod controls {
     pub use crate::combo::{ComboEvent, ComboModel, Combobox};
     pub use crate::curve_editor::{CubicBezier, CurveEditor};
     pub use crate::date_picker::{
-        CalendarMonth, DateField, DateOrder, DatePicker, DatePickerModel, DateValue, days_in_month,
-        is_leap_year,
+        CalendarLabels, CalendarMonth, DateField, DateOrder, DatePicker, DatePickerModel,
+        DateValue, days_in_month, is_leap_year,
     };
     pub use crate::date_range::{DateRange, DateRangeModel, DateRangePicker};
     pub use crate::dropzone::{FileDropzone, UploadFile};
@@ -737,6 +757,15 @@ pub mod modules {
         NotificationCenter, NotificationItem, PricingTable, PricingTier, RailItem, ReactionBar,
         ReactionItem, SpeedDial, SpeedDialAction, TocHeading,
     };
+    pub use crate::board::{
+        Board, BoardItem, BoardModel, BoardTool, CanvasBox, ResizeHandle, SnapAxis, SnapGuide,
+        SnapGuides, TransformHandles, bounds_of, grid_step, items_in_rect, resize_box,
+        snap_canvas_box,
+    };
+    pub use crate::calendar::{
+        Calendar, CalendarEntry, CalendarModel, CalendarTime, CalendarView, SNAP_MINUTES,
+        days_between, interval_columns, snap_minutes,
+    };
     pub use crate::chat_ui::{
         ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, FormErrorItem,
         FormErrorSummary, MessageRole, TypingIndicator, VoiceState, VoiceVariant, VoiceVisualizer,
@@ -772,6 +801,7 @@ pub mod modules {
     pub use crate::media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
     pub use crate::media::{MediaPlayer, stage_aspect};
     pub use crate::media_view::{Media, MediaShows, media_shows};
+    pub use crate::media_upload::{MediaItem, MediaUpload, MediaUploadModel, grid_drop_index};
     pub use crate::motion_kit::{
         CardStack, CodeTabItem, CodeTabs, DrilldownAction, DrilldownPanel, DrilldownView,
         ExpandableToolbar, OrbitDiagram, OrbitNode, PopoverForm, PopoverFormOption,
@@ -784,22 +814,29 @@ pub mod modules {
         PartShape, PartState, Schematic, SchematicLine, SchematicPart, route_line,
     };
     pub use crate::settings::SettingsBlocks;
+    pub use crate::scene3d::{Face, Mesh, OrbitCamera, Scene3D, Vec3, project_mesh};
     pub use crate::settings::{SettingsCard, SettingsRow, Swatch, SwatchPicker};
     pub use crate::studio_collab::{
-        CanvasBox, MediaAsset, MediaKind, MediaLibrary, MediaViewMode, OgCard, OgData, PeerCursor,
+        MediaAsset, MediaKind, MediaLibrary, MediaViewMode, OgCard, OgData, PeerCursor,
         PeerCursorData, PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock,
-        ScrubberTrack, SnapAxis, SnapGuide, SnapGuides, TransformHandles, filter_media_assets,
-        fmt_timecode, snap_canvas_box,
+        ScrubberTrack, filter_media_assets, fmt_timecode,
     };
     pub use crate::submit_button::SubmitButton;
     pub use crate::suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
     pub use crate::terminal::{Terminal, TerminalLine, TerminalModel};
+    pub use crate::tile_map::{
+        BundledTiles, Cluster, MapView, TILE_SIZE, TileId, TileMap, cluster, lonlat_to_px,
+        parse_tile_name, px_to_lonlat, visible_tiles,
+    };
     pub use crate::tokens_suite::{
         DesignSystemGallery, LedgerEntry, LedgerStatus, McpCatalogCard, McpToolSpec, SystemProfile,
         TokenGroup, TokenParityTable, TokenVariable, TransactionLedger, ledger_net_total,
         token_parity_counts,
     };
     pub use crate::waveform::{Waveform, fmt_mmss};
+    pub use crate::workspace::{
+        Workspace, WorkspaceHost, WorkspaceLabels, WorkspaceModel, WorkspaceTab,
+    };
     pub use crate::zoom_pan::{ZoomPan, ZoomPanModel};
 }
 

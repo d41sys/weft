@@ -94,6 +94,11 @@ pub struct WheelEvent {
     pub dy: f32,
     /// The modifier keys held.
     pub mods: Mods,
+    /// Where the pointer is, from the top left of the element whose handler runs, in logical
+    /// px: the point to anchor a wheel zoom on.
+    pub at: Point,
+    /// The size of that element's box.
+    pub size: Size,
 }
 
 /// A request for the context menu of an element: a secondary click (the right button, or Ctrl

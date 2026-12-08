@@ -284,6 +284,7 @@ pub fn patterns(s: &Kit, cx: &Cx) -> El<Kit> {
         "Two-click Gregorian range selection with continuous span tint and quick presets.",
         DateRangePicker::new("pat-range", s.pat_range)
             .today(today)
+            .labels(&crate::pages::en_calendar())
             .presets([
                 (
                     "7d",

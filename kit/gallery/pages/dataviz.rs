@@ -107,6 +107,7 @@ pub fn dataviz(s: &Kit, cx: &Cx) -> El<Kit> {
         CalendarEvent::new(18, "Weft v0.2 launch", "09:00", Tone::Success),
         CalendarEvent::new(22, "Community office hours", "17:00", Tone::Accent),
     ];
+    let sched_count = format!("{} events", sched_events.len());
     let calendar_panel = panel(
         "CalendarSchedule (Monthly Event Grid)",
         "Interactive Gregorian monthly event grid with colored dot indicators and selected-day agenda.",
@@ -115,6 +116,8 @@ pub fn dataviz(s: &Kit, cx: &Cx) -> El<Kit> {
             .gap(8.0)
             .child(
                 CalendarSchedule::new("dv-cal", 2026, 12, s.dv_cal_day, sched_events)
+                    .labels(&super::en_calendar())
+                    .summary(sched_count)
                     .on_select_day(|k: &mut Kit, _, d| {
                         k.dv_cal_day = d;
                         k.dv_note = format!("Selected Dec {d}");

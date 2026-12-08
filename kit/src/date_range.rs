@@ -6,7 +6,7 @@ use std::rc::Rc;
 use weft::{Act, Align, Builtin, Cx, El, Family, Key, Role, col, icon, row, text};
 
 use crate::card::{CardStyle, card_frame};
-use crate::date_picker::{CalendarMonth, DateValue};
+use crate::date_picker::{CalendarLabels, CalendarMonth, DateValue};
 use crate::look::Handler;
 use crate::tag::{Tag, TagSize};
 
@@ -112,6 +112,7 @@ pub struct DateRangePicker<S> {
     key: Key,
     value: DateRange,
     today: Option<DateValue>,
+    labels: CalendarLabels,
     presets: Vec<(String, DateRange)>,
     model: Option<(DateRangeModel, RangeGetter<S>)>,
     on_change: Option<Handler<S, DateRange>>,
@@ -124,6 +125,7 @@ impl<S: 'static> DateRangePicker<S> {
             key: key.into(),
             value,
             today: None,
+            labels: CalendarLabels::default(),
             presets: Vec::new(),
             model: None,
             on_change: None,
@@ -133,6 +135,12 @@ impl<S: 'static> DateRangePicker<S> {
     /// Highlights `day` with a subtle today ring.
     pub fn today(mut self, day: DateValue) -> Self {
         self.today = Some(day);
+        self
+    }
+
+    /// The month and weekday names and button names of its calendar.
+    pub fn labels(mut self, labels: &CalendarLabels) -> Self {
+        self.labels = labels.clone();
         self
     }
 
@@ -234,6 +242,7 @@ impl<S: 'static> DateRangePicker<S> {
 
         let mut cal = CalendarMonth::new(format!("{key_str}:cal"), year, month)
             .embedded(true)
+            .labels(&self.labels)
             .today(self.today);
         if let Some(anchor) = m.pending_start {
             cal = cal.selected(Some(anchor));

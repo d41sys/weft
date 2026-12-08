@@ -2,8 +2,8 @@
 
 use serde_json::Value;
 use weft_core::{
-    Align, Color, Cursor, Cx, DragEvent, DragPhase, El, Justify, KeyEvent, Runtime, WheelEvent,
-    col, el, row, text,
+    Align, Color, Cursor, Cx, DragEvent, DragPhase, El, Justify, KeyEvent, Point, Runtime, Size,
+    WheelEvent, col, el, row, text,
 };
 use weft_gfx::{Cmd, DisplayList, Paint};
 
@@ -362,6 +362,7 @@ fn a_drag_reports_the_distance_since_the_press() {
 #[test]
 fn the_wheel_goes_to_the_deepest_handler_under_the_pointer() {
     let mut rt = rt();
+    let pad = rt.rect_of("pad").unwrap();
     let inner = rt.rect_of("inner").unwrap().center();
     assert!(rt.wheel(inner.x, inner.y, 1.5, -12.0));
     assert_eq!(
@@ -369,7 +370,10 @@ fn the_wheel_goes_to_the_deepest_handler_under_the_pointer() {
         [WheelEvent {
             dx: 1.5,
             dy: -12.0,
-            mods: Default::default()
+            mods: Default::default(),
+            // From the top left of the element whose handler ran, not of the one under it.
+            at: Point::new(inner.x - pad.x, inner.y - pad.y),
+            size: Size::new(pad.w, pad.h),
         }]
     );
     assert!(
