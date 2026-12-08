@@ -3,6 +3,7 @@
 //! are edited by the agent of these groups.
 
 mod basics;
+mod content;
 mod layout;
 
 use weft::{Cx, El, Runtime, Shortcuts};
@@ -24,6 +25,8 @@ pub struct State {
     pub token_note: String,
     /// Layout and Surfaces: the demo models of their pages.
     pub layout: layout::State,
+    /// Content: the demo models of the Content pages.
+    pub content: content::ContentState,
 }
 
 impl Default for State {
@@ -54,6 +57,7 @@ impl Default for State {
             token_filter: None,
             token_note: String::new(),
             layout: layout::State::default(),
+            content: content::ContentState::default(),
         }
     }
 }
@@ -71,14 +75,38 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "breakpoints" => basics::breakpoints(s, cx),
         "tokens" => basics::tokens(s, cx),
         id if layout::IDS.contains(&id) => return layout::page(id, s, cx),
+        "heading" => content::heading(s, cx),
+        "text" => content::text(s, cx),
+        "block-quote" => content::block_quote(s, cx),
+        "inline-code" => content::inline_code(s, cx),
+        "kbd" => content::kbd(s, cx),
+        "list" => content::list(s, cx),
+        "table" => content::table(s, cx),
+        "tree" => content::tree(s, cx),
+        "tree-table" => content::tree_table(s, cx),
+        "check-tree" => content::check_tree(s, cx),
+        "description-list" => content::description_list(s, cx),
+        "timeline" => content::timeline(s, cx),
+        "note" => content::note(s, cx),
+        "media" => content::media(s, cx),
+        "media-players" => content::media_players(s, cx),
+        "compare-image" => content::compare_image(s, cx),
+        "image-zoom" => content::image_zoom(s, cx),
+        "photo-viewer" => content::photo_viewer(s, cx),
+        "logo" => content::logo(s, cx),
+        "logo-cloud" => content::logo_cloud(s, cx),
+        "og-card" => content::og_card(s, cx),
+        "spoiler" => content::spoiler(s, cx),
         _ => return None,
     })
 }
 
 /// What the page of `id` puts over the window: dialogs, sheets, toasts.
 pub fn overlays(id: &str, s: &App, cx: &Cx) -> Vec<El<App>> {
-    let _ = (id, s, cx);
-    Vec::new()
+    match id {
+        "photo-viewer" => content::photo_viewer_overlay(s, cx),
+        _ => Vec::new(),
+    }
 }
 
 /// Adds these pages' shortcuts.
