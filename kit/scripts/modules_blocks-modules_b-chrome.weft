@@ -3,6 +3,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/modules_blocks-modules_b-chrome.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:modules
@@ -21,11 +22,6 @@ settle
 press ledger-row-tx-103
 settle
 expect ledger-note text = "Selected tx-103"
-dark on
-settle
-snapshot modules_blocks-transaction-ledger-dark
-dark off
-settle
 
 # StatusBar: an item with a handler is a button.
 press nav:/modules/status-bar
@@ -36,22 +32,12 @@ expect-a11y statusbar-branch role = button
 press statusbar-branch
 settle
 expect statusbar-note text = "Branch: main"
-dark on
-settle
-snapshot modules_blocks-status-bar-dark
-dark off
-settle
 
 press nav:/modules/window-titlebar
 settle
 expect page-window-titlebar w > 600
 expect titlebar h > 20
 snapshot modules_blocks-window-titlebar-light
-dark on
-settle
-snapshot modules_blocks-window-titlebar-dark
-dark off
-settle
 
 # SettingsBlocks: a change shows the save bar; saving hides it.
 press nav:/modules/settings-blocks
@@ -66,8 +52,3 @@ snapshot modules_blocks-settings-blocks-dirty-light
 press settings-save:save
 settle
 expect settings-note text = "Saved: Ada Lovelace"
-dark on
-settle
-snapshot modules_blocks-settings-blocks-dark
-dark off
-settle

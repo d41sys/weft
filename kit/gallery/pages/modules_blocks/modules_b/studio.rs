@@ -8,9 +8,9 @@ use weft_kit::{
     ReviewPin, Tag, Text, TextInk, Tone, TypeSize, TypeWeight, Waveform, ZoomPan, ZoomPanModel,
 };
 
-use super::{line, readout, st, stack};
+use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, demos, readout, stack};
 
 /// What the studio pages keep.
 pub struct StudioState {
@@ -341,28 +341,25 @@ pub fn peer_cursor(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "peer-cursor-single",
                 "One cursor",
-                line(
-                    cx,
-                    [
-                        PeerCursor::new(
-                            "peer-one",
-                            PeerCursorData::new("kai", "Kai", 0.0, 0.0)
-                                .tone(Tone::Danger)
-                                .status("Presenting"),
-                        )
-                        .selected(so.cursor_sel)
-                        .on_press(|s: &mut App, _| {
-                            let so = sd(s);
-                            so.cursor_sel = !so.cursor_sel;
-                        })
-                        .build(cx),
-                        PeerCursor::<App>::new(
-                            "peer-two",
-                            PeerCursorData::new("ivy", "Ivy", 0.0, 0.0).tone(Tone::Neutral),
-                        )
-                        .build(cx),
-                    ],
-                ),
+                demos(cx).children([
+                    PeerCursor::new(
+                        "peer-one",
+                        PeerCursorData::new("kai", "Kai", 0.0, 0.0)
+                            .tone(Tone::Danger)
+                            .status("Presenting"),
+                    )
+                    .selected(so.cursor_sel)
+                    .on_press(|s: &mut App, _| {
+                        let so = sd(s);
+                        so.cursor_sel = !so.cursor_sel;
+                    })
+                    .build(cx),
+                    PeerCursor::<App>::new(
+                        "peer-two",
+                        PeerCursorData::new("ivy", "Ivy", 0.0, 0.0).tone(Tone::Neutral),
+                    )
+                    .build(cx),
+                ]),
             )
             .description("PeerCursor alone is the arrow and the name pill, for an app that places pointers itself.")
             .code(

@@ -213,21 +213,21 @@ generic @0,0,1100,900
           generic @385.64,505,1,32
           button #split-button-secondary:trigger @386.64,505,32,32 lb="More options" tab
            image @395.64,514,14,14 deco
-        generic @430.64,503,132.86,36
-         group #split-button-danger:group @430.64,503,132.86,36
-          button #split-button-danger @430.64,503,95.86,36 lb="Delete" tab
-           image @446.64,513,16,16 deco
-           text @470.64,513,39.86,16 t="Delete"
-          generic @526.51,503,1,36
-          button #split-button-danger:trigger @527.51,503,36,36 lb="More options" tab
-           image @537.51,513,16,16 deco
-        generic @575.51,503,114.57,36
-         group #split-button-off:group @575.51,503,114.57,36
-          button #split-button-off @575.51,503,77.57,36 lb="Publish" dis
-           text @591.51,513,45.57,16 t="Publish" dis
-          generic @653.08,503,1,36
-          button #split-button-off:trigger @654.08,503,36,36 lb="More options" dis
-           image @664.08,513,16,16 deco dis
+        generic @434.64,503,132.86,36
+         group #split-button-danger:group @434.64,503,132.86,36
+          button #split-button-danger @434.64,503,95.86,36 lb="Delete" tab
+           image @450.64,513,16,16 deco
+           text @474.64,513,39.86,16 t="Delete"
+          generic @530.51,503,1,36
+          button #split-button-danger:trigger @531.51,503,36,36 lb="More options" tab
+           image @541.51,513,16,16 deco
+        generic @583.51,503,114.57,36
+         group #split-button-off:group @583.51,503,114.57,36
+          button #split-button-off @583.51,503,77.57,36 lb="Publish" dis
+           text @599.51,513,45.57,16 t="Publish" dis
+          generic @661.08,503,1,36
+          button #split-button-off:trigger @662.08,503,36,36 lb="More options" dis
+           image @672.08,513,16,16 deco dis
       generic #split-button-variants:code @301,551,758,36
        button #split-button-variants:code:header @301,551,758,36 lb="Code" tab
         image #split-button-variants:code:header:chevron @313,562,14,14 deco

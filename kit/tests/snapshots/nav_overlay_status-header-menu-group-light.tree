@@ -1,4 +1,4 @@
-generic @0,0,1100,900
+generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft kit"
@@ -181,7 +181,7 @@ generic @0,0,1100,900
          text @509.3,141,93.84,18 t="Once UI docs"
          image @605.66,141.51,16.97,16.97 deco
         generic @509.3,160,110.84,1
-     generic #header-menu-wide @280,186,800,254
+     generic #header-menu-wide-example @280,186,800,254
       generic @301,207,758,42
        heading @301,207,758,22 t="Inline"
        text @301,231,758,18 t="On a wide window each link is a ghost button and each group a dropdown of its links."
@@ -211,12 +211,12 @@ generic @0,0,1100,900
        generic @301,353,758,18
         text @301,353,6.06,18 t="•"
         text @315.06,353,743.94,18 t="Links are keyed <key>:<href> and a group's trigger <key>:group:<id>."
-      generic #header-menu-wide:code @301,383,758,36
-       button #header-menu-wide:code:header @301,383,758,36 lb="Code" tab
-        image #header-menu-wide:code:header:chevron @313,394,14,14 deco
+      generic #header-menu-wide-example:code @301,383,758,36
+       button #header-menu-wide-example:code:header @301,383,758,36 lb="Code" tab
+        image #header-menu-wide-example:code:header:chevron @313,394,14,14 deco
         text @335,393,712,16 t="Code"
-       generic #header-menu-wide:code:wrap @301,419,758,0
-     generic #header-menu-narrow @280,464,800,250
+       generic #header-menu-wide-example:code:wrap @301,419,758,0
+     generic #header-menu-narrow-example @280,464,800,250
       generic @301,485,758,42
        heading @301,485,758,22 t="Behind the menu button"
        text @301,509,758,18 t="Below collapse_below (1024 px by default) a NavIcon opens the links in a panel under the header."
@@ -236,11 +236,11 @@ generic @0,0,1100,900
        generic @301,627,758,18
         text @301,627,6.06,18 t="•"
         text @315.06,627,743.94,18 t="This demo sets a very wide collapse_below so it shows the narrow form on any window."
-      generic #header-menu-narrow:code @301,657,758,36
-       button #header-menu-narrow:code:header @301,657,758,36 lb="Code" tab
-        image #header-menu-narrow:code:header:chevron @313,668,14,14 deco
+      generic #header-menu-narrow-example:code @301,657,758,36
+       button #header-menu-narrow-example:code:header @301,657,758,36 lb="Code" tab
+        image #header-menu-narrow-example:code:header:chevron @313,668,14,14 deco
         text @335,667,712,16 t="Code"
-       generic #header-menu-narrow:code:wrap @301,693,758,0
+       generic #header-menu-narrow-example:code:wrap @301,693,758,0
  menu #header-menu-wide:group:product:menu @418.82,306,160,66 ovl side="bottom"
   generic @418.82,306,160,66
    menuitem #header-menu-wide:group:product:menu:0 @423.82,311,150,28 lb="Editor" foc tab

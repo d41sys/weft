@@ -211,20 +211,20 @@ generic @0,0,1100,900
          generic @302,502,166,32
           image @344.16,511.5,13,13 deco
           text @364.16,510,61.68,16 t="Wipe disk"
-        button #hold-to-confirm-at-1 @481,501,168,34 lb="Confirming… 50%" tab
-         generic @482,502,166,32
-          generic @482,502,83,32
-          generic @565,502,83,32
-         generic @482,502,166,32
-          image @497.5,511.5,13,13 deco
-          text @517.5,510,115.01,16 t="Confirming… 50%"
-        button #hold-to-confirm-at-2 @661,501,168,34 lb="Wiped" tab
-         generic @662,502,166,32
-          generic @662,502,165.98,32
-          generic @827.98,502,0.02,32
-         generic @662,502,166,32
-          image @714.86,511.5,13,13 deco
-          text @734.86,510,40.28,16 t="Wiped"
+        button #hold-to-confirm-at-1 @485,501,168,34 lb="Confirming… 50%" tab
+         generic @486,502,166,32
+          generic @486,502,83,32
+          generic @569,502,83,32
+         generic @486,502,166,32
+          image @501.5,511.5,13,13 deco
+          text @521.5,510,115.01,16 t="Confirming… 50%"
+        button #hold-to-confirm-at-2 @669,501,168,34 lb="Wiped" tab
+         generic @670,502,166,32
+          generic @670,502,165.98,32
+          generic @835.98,502,0.02,32
+         generic @670,502,166,32
+          image @722.86,511.5,13,13 deco
+          text @742.86,510,40.28,16 t="Wiped"
       generic #hold-to-confirm-states:code @301,547,758,36
        button #hold-to-confirm-states:code:header @301,547,758,36 lb="Code" tab
         image #hold-to-confirm-states:code:header:chevron @313,558,14,14 deco

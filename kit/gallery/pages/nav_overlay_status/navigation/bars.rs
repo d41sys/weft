@@ -7,9 +7,9 @@ use weft_kit::{
     ToolbarItem,
 };
 
-use super::{caption, demos, model, note, say, st};
+use super::{model, st};
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, caption, demos, note, say};
 
 pub fn toolbar(s: &App, cx: &Cx) -> El<App> {
     let m = model(s);
@@ -288,10 +288,8 @@ pub fn speed_dial(s: &App, cx: &Cx) -> El<App> {
                     .w_full()
                     .gap(t.spacing.s3)
                     .child(
-                        el().w_full()
-                            .h(260.0)
-                            .radius(t.radii.medium)
-                            .fill(t.colors.sunken)
+                        Card::new()
+                            .style(CardStyle::Sunken)
                             .child(
                                 SpeedDial::new(
                                     "speed-dial-create",
@@ -311,7 +309,10 @@ pub fn speed_dial(s: &App, cx: &Cx) -> El<App> {
                                 .absolute()
                                 .right(t.spacing.s4)
                                 .bottom(t.spacing.s4),
-                            ),
+                            )
+                            .build(cx)
+                            .w_full()
+                            .h(260.0),
                     )
                     .child(note(s, cx, "speed-dial", "Press the plus.")),
             )

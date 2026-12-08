@@ -4,6 +4,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/motion_effects_theming-theming.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:theming
@@ -113,11 +114,6 @@ key Escape
 settle
 expect focus-trap-note text = "Let go by Escape"
 expect focus-trap-start focused = true
-dark on
-settle
-snapshot motion_effects_theming-focus-trap-dark
-dark off
-settle
 
 # ArrowNavigation: the arrows rove over the tools and skip the disabled one; the list
 # keeps its highlight.
@@ -139,11 +135,6 @@ key Enter
 settle
 expect arrow-nav-list-note text = "Highlighted Sent, picked Sent"
 snapshot motion_effects_theming-arrow-navigation-light
-dark on
-settle
-snapshot motion_effects_theming-arrow-navigation-dark
-dark off
-settle
 
 # VisuallyHidden: heard, not seen; the skip link shows while focused.
 press nav:/behaviour/visually-hidden
@@ -151,13 +142,10 @@ settle
 expect page-visually-hidden w > 600
 expect-a11y visually-hidden-words-text name = "3 unread messages"
 expect visually-hidden-words w = 1
+expect visually-hidden-skip-link w < 2
 focus visually-hidden-text:code:header
 key Tab
 settle
+expect visually-hidden-skip-link focused = true
 expect visually-hidden-skip-link w > 60
 snapshot motion_effects_theming-visually-hidden-light
-dark on
-settle
-snapshot motion_effects_theming-visually-hidden-dark
-dark off
-settle

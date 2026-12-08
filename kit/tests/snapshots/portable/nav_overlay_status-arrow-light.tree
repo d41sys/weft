@@ -194,12 +194,12 @@ generic @0,0,1100,900
            generic @504,284,16,16
             image @504,284,16,16 deco
             generic @507.2,291.25,8,1.5
-         button #arrow-card-blog @553,262,240,60 lb="Latest post" tab
-          generic @574,283,198,18
-           text @574,283,174,18 t="Latest post"
-           generic @756,284,16,16
-            image @756,284,16,16 deco
-            generic @759.2,291.25,8,1.5
+         button #arrow-card-blog @557,262,240,60 lb="Latest post" tab
+          generic @578,283,198,18
+           text @578,283,174,18 t="Latest post"
+           generic @760,284,16,16
+            image @760,284,16,16 deco
+            generic @763.2,291.25,8,1.5
         text #arrow-note @301,334,758,18 t="Opened Latest post"
       generic #arrow-hover:code @301,364,758,36
        button #arrow-hover:code:header @301,364,758,36 lb="Code" tab
@@ -213,18 +213,18 @@ generic @0,0,1100,900
        generic @301,500,758,36
         button #arrow-toggle @301,500,86.39,36 lb="Reached" ck tab
          text @317,510,54.39,16 t="Reached"
-        generic @399.39,510,16,16
-         image @401.31,510,16,16 deco
-         generic @402.59,517.25,8,1.5
-        generic @427.39,506,24,24
-         image @430.27,506,24,24 deco
-         generic @432.19,516.88,12,2.25
-        generic @463.39,502,32,32
-         image @467.23,502,32,32 deco
-         generic @469.79,516.5,16,3
-        generic @507.39,506,24,24
-         image @510.27,506,24,24 deco
-         generic @512.19,516.88,12,2.25
+        generic @403.39,510,16,16
+         image @405.31,510,16,16 deco
+         generic @406.59,517.25,8,1.5
+        generic @435.39,506,24,24
+         image @438.27,506,24,24 deco
+         generic @440.19,516.88,12,2.25
+        generic @475.39,502,32,32
+         image @479.23,502,32,32 deco
+         generic @481.79,516.5,16,3
+        generic @523.39,506,24,24
+         image @526.27,506,24,24 deco
+         generic @528.19,516.88,12,2.25
       generic @301,548,758,18
        generic @301,548,758,18
         text @301,548,7.31,18 t="•"

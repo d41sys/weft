@@ -239,45 +239,47 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,456
-    generic #page-mcp-catalog-card @280,68,800,440
+   generic @272,60,816,486
+    generic #page-mcp-catalog-card @280,68,800,470
      generic @280,68,800,92
       heading @280,68,800,34 t="McpCatalogCard"
-      text @280,110,800,22 t="Interactive AI-agent MCP component & token registry for inspecting structured design-system tools."
+      text @280,110,800,22 t="The MCP tools an agent may call, each with its call and a check to run."
       generic @280,140,800,20
        generic @280,140,63.26,20
         text @289,143,45.26,14 t="Modules"
        text @351.26,142,134.44,16 t="weft_kit::McpCatalogCard"
-     generic #mcp-catalog-card-basic @280,184,800,324
+     generic #mcp-catalog-card-basic @280,184,800,354
       generic @301,205,758,42
        heading @301,205,758,22 t="Tool registry"
        text @301,229,758,18 t="The tools an agent may call: pick one to see its call, and verify it to show its QA result."
-      generic @301,259,758,180
-       region #mcp @301,259,758,180 lb="MCP design system catalog"
-        generic @318,276,205,104
-         button #mcp-tool-0 @318,276,205,32 lb="Inspect MCP tool get_design_tokens" ck tab
-          image @330,285,14,14 deco
-          text @350,284,115.56,16 t="get_design_tokens"
-         button #mcp-tool-1 @318,312,205,32 lb="Inspect MCP tool scaffold_screen" ck=false tab
-          image @330,321,14,14 deco
-          text @350,320,98.57,16 t="scaffold_screen"
-         button #mcp-tool-2 @318,348,205,32 lb="Inspect MCP tool verify_visual_qa" ck=false tab
-          image @330,357,14,14 deco
-          text @350,356,97.3,16 t="verify_visual_qa"
-        generic @537,276,505,146
-         generic @550,289,479,28
-          text @550,295,347.54,16 t="get_design_tokens"
-          button #mcp-verify @905.54,289,123.46,28 lb="Run visual QA check" tab
-           image @913.54,296,14,14 deco
-           text @933.54,295,87.46,16 t="Run QA check"
-         text @550,327,479,16 t="Returns the light and dark values of the chosen token system."
-         generic @550,353,479,32
-          text @561,362,292.6,14 t="mcp.call(\"weft/get_design_tokens\", { system: \"ledger\" })"
-         generic @550,395,479,14
-          image @550,395,14,14 deco
-          text @572,395,285.71,14 t="Ready to verify token contract and contrast thresholds."
-      generic #mcp-catalog-card-basic:code @301,451,758,36
-       button #mcp-catalog-card-basic:code:header @301,451,758,36 lb="Code" tab
-        image #mcp-catalog-card-basic:code:header:chevron @313,462,14,14 deco
-        text @335,461,712,16 t="Code"
-       generic #mcp-catalog-card-basic:code:wrap @301,487,758,0
+      generic @301,259,758,210
+       generic @301,259,758,210
+        region #mcp @301,259,758,180 lb="MCP design system catalog"
+         generic @318,276,205,104
+          button #mcp-tool-0 @318,276,205,32 lb="Inspect MCP tool get_design_tokens" ck tab
+           image @330,285,14,14 deco
+           text @350,284,115.56,16 t="get_design_tokens"
+          button #mcp-tool-1 @318,312,205,32 lb="Inspect MCP tool scaffold_screen" ck=false tab
+           image @330,321,14,14 deco
+           text @350,320,98.57,16 t="scaffold_screen"
+          button #mcp-tool-2 @318,348,205,32 lb="Inspect MCP tool verify_visual_qa" ck=false tab
+           image @330,357,14,14 deco
+           text @350,356,97.3,16 t="verify_visual_qa"
+         generic @537,276,505,146
+          generic @550,289,479,28
+           text @550,295,347.54,16 t="get_design_tokens"
+           button #mcp-verify @905.54,289,123.46,28 lb="Run visual QA check" tab
+            image @913.54,296,14,14 deco
+            text @933.54,295,87.46,16 t="Run QA check"
+          text @550,327,479,16 t="Returns the light and dark values of the chosen token system."
+          generic @550,353,479,32
+           text @561,362,292.6,14 t="mcp.call(\"weft/get_design_tokens\", { system: \"ledger\" })"
+          generic @550,395,479,14
+           image @550,395,14,14 deco
+           text @572,395,285.71,14 t="Ready to verify token contract and contrast thresholds."
+        text #mcp-readout @301,451,758,18 t="Tool 1, not verified"
+      generic #mcp-catalog-card-basic:code @301,481,758,36
+       button #mcp-catalog-card-basic:code:header @301,481,758,36 lb="Code" tab
+        image #mcp-catalog-card-basic:code:header:chevron @313,492,14,14 deco
+        text @335,491,712,16 t="Code"
+       generic #mcp-catalog-card-basic:code:wrap @301,517,758,0

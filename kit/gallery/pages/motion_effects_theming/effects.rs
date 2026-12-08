@@ -9,9 +9,9 @@ use weft_kit::{
     TextInk, TiltFx, Tone, TypeFx, TypeMode, TypeSize,
 };
 
-use super::{action, play_pause, readout, replay, staged};
+use super::{action, play_pause, replay, staged};
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, readout};
 
 /// Two days, three hours, four minutes and five seconds.
 const COUNTDOWN_START: f64 = 183_845.0;

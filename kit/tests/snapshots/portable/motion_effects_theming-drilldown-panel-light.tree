@@ -115,8 +115,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,547
-    generic #page-drilldown-panel @280,68,800,531
+   generic @272,60,816,549
+    generic #page-drilldown-panel @280,68,800,533
      generic @280,68,800,92
       heading @280,68,800,34 t="DrilldownPanel"
       text @280,110,800,22 t="Nested multi-view inline panel switcher with animated back navigation."
@@ -124,12 +124,12 @@ generic @0,0,1100,900
        generic @280,140,54.46,20
         text @289,143,36.46,14 t="Motion"
        text @342.46,142,124.13,16 t="weft_kit::DrilldownPanel"
-     generic #drilldown-panel-basic @280,184,800,415
+     generic #drilldown-panel-basic @280,184,800,417
       generic @301,205,758,42
        heading @301,205,758,22 t="Nested views"
        text @301,229,758,18 t="A row with a chevron opens the next view; Back returns."
-      generic @301,259,758,241
-       generic @301,259,758,241
+      generic @301,259,758,243
+       generic @301,259,758,243
         generic #drilldown-panel-demo @301,259,758,213
          generic @318,276,724,32
           button #drilldown-panel-demo-back @318,280,63.97,24 lb="Back" tab
@@ -153,14 +153,14 @@ generic @0,0,1100,900
             generic @356,410,673,32
              text @356,410,673,16 t="Conflicts"
              text @356,428,673,14 t="Newest wins"
-        generic @301,484,758,16
-         text #drilldown-panel-note @301,484,69.07,16 t="Opened sync"
-      generic @301,512,758,18
-       generic @301,512,758,18
-        text @301,512,7.31,18 t="•"
-        text @316.31,512,742.69,18 t="The app keeps which view shows and how deep it is; Back shows from depth 1."
-      generic #drilldown-panel-basic:code @301,542,758,36
-       button #drilldown-panel-basic:code:header @301,542,758,36 lb="Code" tab
-        image #drilldown-panel-basic:code:header:chevron @313,553,14,14 deco
-        text @335,552,712,16 t="Code"
-       generic #drilldown-panel-basic:code:wrap @301,578,758,0
+        generic @301,484,758,18
+         text #drilldown-panel-note @301,484,81.63,18 t="Opened sync"
+      generic @301,514,758,18
+       generic @301,514,758,18
+        text @301,514,7.31,18 t="•"
+        text @316.31,514,742.69,18 t="The app keeps which view shows and how deep it is; Back shows from depth 1."
+      generic #drilldown-panel-basic:code @301,544,758,36
+       button #drilldown-panel-basic:code:header @301,544,758,36 lb="Code" tab
+        image #drilldown-panel-basic:code:header:chevron @313,555,14,14 deco
+        text @335,554,712,16 t="Code"
+       generic #drilldown-panel-basic:code:wrap @301,580,758,0

@@ -171,17 +171,17 @@ generic @0,0,1100,900
          button #glitch-fx-play @301,489,70.27,32 lb="Play" tab
           image @313,498,14,14 deco
           text @333,497,26.27,16 t="Play"
-         radiogroup #glitch-fx-intensity @379.27,489,232.4,32 lb="Intensity"
-          generic #glitch-fx-intensity:glide @383.27,493,224.4,24
-           generic #glitch-fx-intensity:pre @383.27,493,148.27,24
-           generic #glitch-fx-intensity:pill @531.54,493,76.13,24
-           generic #glitch-fx-intensity:post @607.67,493,0,24
-          radio #glitch-fx-intensity:0 @383.27,493,74.8,24 lb="Soft" ck=false tab
-           text @408.1,497,25.14,16 t="Soft"
-          radio #glitch-fx-intensity:1 @458.07,493,74.8,24 lb="Normal" ck=false tab
-           text @472.93,497,45.08,16 t="Normal"
-          radio #glitch-fx-intensity:2 @532.87,493,74.8,24 lb="Hard" ck tab
-           text @555.2,497,30.15,16 t="Hard"
+         radiogroup #glitch-fx-intensity @387.27,489,232.4,32 lb="Intensity"
+          generic #glitch-fx-intensity:glide @391.27,493,224.4,24
+           generic #glitch-fx-intensity:pre @391.27,493,148.27,24
+           generic #glitch-fx-intensity:pill @539.54,493,76.13,24
+           generic #glitch-fx-intensity:post @615.67,493,0,24
+          radio #glitch-fx-intensity:0 @391.27,493,74.8,24 lb="Soft" ck=false tab
+           text @416.1,497,25.14,16 t="Soft"
+          radio #glitch-fx-intensity:1 @466.07,493,74.8,24 lb="Normal" ck=false tab
+           text @480.93,497,45.08,16 t="Normal"
+          radio #glitch-fx-intensity:2 @540.87,493,74.8,24 lb="Hard" ck tab
+           text @563.2,497,30.15,16 t="Hard"
       generic @301,533,758,18
        generic @301,533,758,18
         text @301,533,7.31,18 t="•"

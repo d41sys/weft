@@ -8,9 +8,9 @@ use weft_kit::{
     Text, TextInk, TypeSize,
 };
 
-use super::{caption, demos, model, note, say, st};
+use super::{model, st};
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, caption, demos, note, say};
 
 const RANGES: [&str; 4] = ["Day", "Week", "Month", "Year"];
 const SORTS: [&str; 3] = ["Newest", "Oldest", "Most viewed"];
@@ -774,15 +774,10 @@ pub fn scroll_to_top(s: &App, cx: &Cx) -> El<App> {
         col()
             .w_full()
             .child(
-                col()
+                Card::new()
                     .key(key)
-                    .w_full()
-                    .h(240.0)
-                    .scroll_y()
-                    .gap(t.spacing.s2)
+                    .style(CardStyle::Sunken)
                     .pad(t.spacing.s3)
-                    .radius(t.radii.medium)
-                    .fill(t.colors.sunken)
                     .child(el().key(top).w_full().h(0.0))
                     .children((1..=14).map(|i| {
                         Text::new(format!(
@@ -790,7 +785,12 @@ pub fn scroll_to_top(s: &App, cx: &Cx) -> El<App> {
                         ))
                         .wrap(true)
                         .build(cx)
-                    })),
+                    }))
+                    .build(cx)
+                    .w_full()
+                    .h(240.0)
+                    .gap(t.spacing.s2)
+                    .scroll_y(),
             )
             .child(button.build(cx).absolute().right(t.spacing.s3).bottom(t.spacing.s3))
     };

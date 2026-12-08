@@ -105,8 +105,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,642
-    generic #page-theme-switcher @280,68,800,626
+   generic @272,60,816,644
+    generic #page-theme-switcher @280,68,800,628
      generic @280,68,800,94
       heading @280,68,800,34 t="ThemeSwitcher"
       text @280,110,800,22 t="Light, dark or the system's appearance (Once UI's ThemeSwitcher)."
@@ -119,12 +119,12 @@ generic @0,0,1100,900
          text @519.12,141,93.84,18 t="Once UI docs"
          image @615.48,141.51,16.97,16.97 deco
         generic @519.12,160,110.84,1
-     generic #theme-switcher-basic @280,186,800,256
+     generic #theme-switcher-basic @280,186,800,258
       generic @301,207,758,42
        heading @301,207,758,22 t="Icons"
        text @301,231,758,18 t="A sun, a moon and a screen. This one is the gallery's own appearance."
-      generic @301,261,758,60
-       generic @301,261,758,60
+      generic @301,261,758,62
+       generic @301,261,758,62
         radiogroup #theme-switcher-demo @301,261,758,32 lb="Appearance"
          generic #theme-switcher-demo:glide @305,265,750,24
           generic #theme-switcher-demo:pre @305,265,249.33,24
@@ -136,53 +136,53 @@ generic @0,0,1100,900
           image @674,271,12,12 deco
          radio #theme-switcher-demo:2 @805,265,250,24 lb="System" ck=false tab
           image @924,271,12,12 deco
-        generic @301,305,758,16
-         text #theme-switcher-note @301,305,108.8,16 t="Appearance: Dark"
-      generic @301,333,758,40
-       generic @301,333,758,18
-        text @301,333,6.06,18 t="•"
-        text @315.06,333,743.94,18 t="A press asks the window for the scheme, then tells on_change, where the app keeps it."
-       generic @301,355,758,18
-        text @301,355,6.06,18 t="•"
-        text @315.06,355,743.94,18 t="The segments are keyed <key>:0 (light), <key>:1 (dark) and <key>:2 (system)."
-      generic #theme-switcher-basic:code @301,385,758,36
-       button #theme-switcher-basic:code:header @301,385,758,36 lb="Code" tab
-        image #theme-switcher-basic:code:header:chevron @313,396,14,14 deco
-        text @335,395,712,16 t="Code"
-       generic #theme-switcher-basic:code:wrap @301,421,758,0
-     generic #theme-switcher-labels @280,466,800,228
-      generic @301,487,758,42
-       heading @301,487,758,22 t="With words and sizes"
-       text @301,511,758,18 t="The words show beside the icons; the size matches a button's."
-      generic @301,541,758,84
-       generic @301,541,758,84
-        radiogroup #theme-switcher-words @301,541,758,32 lb="Appearance"
-         generic #theme-switcher-words:glide @305,545,750,24
-          generic #theme-switcher-words:pre @305,545,249.33,24
-          generic #theme-switcher-words:pill @554.33,545,251.33,24
-          generic #theme-switcher-words:post @805.67,545,249.33,24
-         radio #theme-switcher-words:0 @305,545,250,24 lb="Light" ck=false tab
-          image @405.28,551,12,12 deco
-          text @423.28,549,31.44,16 t="Light"
-         radio #theme-switcher-words:1 @555,545,250,24 lb="Dark" ck tab
-          image @656.15,551,12,12 deco
-          text @674.15,549,29.69,16 t="Dark"
-         radio #theme-switcher-words:2 @805,545,250,24 lb="System" ck=false tab
-          image @897.93,551,12,12 deco
-          text @915.93,549,46.15,16 t="System"
-        radiogroup #theme-switcher-large @301,585,758,40 lb="Appearance"
-         generic #theme-switcher-large:glide @305,589,750,32
-          generic #theme-switcher-large:pre @305,589,249.33,32
-          generic #theme-switcher-large:pill @554.33,589,251.33,32
-          generic #theme-switcher-large:post @805.67,589,249.33,32
-         radio #theme-switcher-large:0 @305,589,250,32 lb="Light" ck=false tab
-          image @422,597,16,16 deco
-         radio #theme-switcher-large:1 @555,589,250,32 lb="Dark" ck tab
-          image @672,597,16,16 deco
-         radio #theme-switcher-large:2 @805,589,250,32 lb="System" ck=false tab
-          image @922,597,16,16 deco
-      generic #theme-switcher-labels:code @301,637,758,36
-       button #theme-switcher-labels:code:header @301,637,758,36 lb="Code" tab
-        image #theme-switcher-labels:code:header:chevron @313,648,14,14 deco
-        text @335,647,712,16 t="Code"
-       generic #theme-switcher-labels:code:wrap @301,673,758,0
+        generic @301,305,758,18
+         text #theme-switcher-note @301,305,108.56,18 t="Appearance: Dark"
+      generic @301,335,758,40
+       generic @301,335,758,18
+        text @301,335,6.06,18 t="•"
+        text @315.06,335,743.94,18 t="A press asks the window for the scheme, then tells on_change, where the app keeps it."
+       generic @301,357,758,18
+        text @301,357,6.06,18 t="•"
+        text @315.06,357,743.94,18 t="The segments are keyed <key>:0 (light), <key>:1 (dark) and <key>:2 (system)."
+      generic #theme-switcher-basic:code @301,387,758,36
+       button #theme-switcher-basic:code:header @301,387,758,36 lb="Code" tab
+        image #theme-switcher-basic:code:header:chevron @313,398,14,14 deco
+        text @335,397,712,16 t="Code"
+       generic #theme-switcher-basic:code:wrap @301,423,758,0
+     generic #theme-switcher-labels @280,468,800,228
+      generic @301,489,758,42
+       heading @301,489,758,22 t="With words and sizes"
+       text @301,513,758,18 t="The words show beside the icons; the size matches a button's."
+      generic @301,543,758,84
+       generic @301,543,758,84
+        radiogroup #theme-switcher-words @301,543,758,32 lb="Appearance"
+         generic #theme-switcher-words:glide @305,547,750,24
+          generic #theme-switcher-words:pre @305,547,249.33,24
+          generic #theme-switcher-words:pill @554.33,547,251.33,24
+          generic #theme-switcher-words:post @805.67,547,249.33,24
+         radio #theme-switcher-words:0 @305,547,250,24 lb="Light" ck=false tab
+          image @405.28,553,12,12 deco
+          text @423.28,551,31.44,16 t="Light"
+         radio #theme-switcher-words:1 @555,547,250,24 lb="Dark" ck tab
+          image @656.15,553,12,12 deco
+          text @674.15,551,29.69,16 t="Dark"
+         radio #theme-switcher-words:2 @805,547,250,24 lb="System" ck=false tab
+          image @897.93,553,12,12 deco
+          text @915.93,551,46.15,16 t="System"
+        radiogroup #theme-switcher-large @301,587,758,40 lb="Appearance"
+         generic #theme-switcher-large:glide @305,591,750,32
+          generic #theme-switcher-large:pre @305,591,249.33,32
+          generic #theme-switcher-large:pill @554.33,591,251.33,32
+          generic #theme-switcher-large:post @805.67,591,249.33,32
+         radio #theme-switcher-large:0 @305,591,250,32 lb="Light" ck=false tab
+          image @422,599,16,16 deco
+         radio #theme-switcher-large:1 @555,591,250,32 lb="Dark" ck tab
+          image @672,599,16,16 deco
+         radio #theme-switcher-large:2 @805,591,250,32 lb="System" ck=false tab
+          image @922,599,16,16 deco
+      generic #theme-switcher-labels:code @301,639,758,36
+       button #theme-switcher-labels:code:header @301,639,758,36 lb="Code" tab
+        image #theme-switcher-labels:code:header:chevron @313,650,14,14 deco
+        text @335,649,712,16 t="Code"
+       generic #theme-switcher-labels:code:wrap @301,675,758,0

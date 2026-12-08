@@ -190,10 +190,10 @@ generic @0,0,1100,900
         generic @301,262,758,36
          button #toggle-button-bold @301,262,36,36 lb="Bold" ck tab
           image @311,272,16,16 deco
-         button #toggle-button-italic @349,262,36,36 lb="Italic" ck tab
-          image @359,272,16,16 deco
-         button #toggle-button-underline @397,262,36,36 lb="Underline" ck=false tab
-          image @407,272,16,16 deco
+         button #toggle-button-italic @353,262,36,36 lb="Italic" ck tab
+          image @363,272,16,16 deco
+         button #toggle-button-underline @405,262,36,36 lb="Underline" ck=false tab
+          image @415,272,16,16 deco
         text #toggle-button-note @301,310,758,18 t="Italic on"
       generic #toggle-button-icons:code @301,340,758,36
        button #toggle-button-icons:code:header @301,340,758,36 lb="Code" tab
@@ -208,12 +208,12 @@ generic @0,0,1100,900
         button #toggle-button-mute @301,476,87.62,36 lb="Mute" ck=false tab
          image @317,486,16,16 deco
          text @341,486,31.62,16 t="Mute"
-        button #toggle-button-grid @400.62,476,116.57,36 lb="Grid view" ck tab
-         image @417.62,486,16,16 deco
-         text @441.62,486,58.57,16 t="Grid view"
-        button #toggle-button-off @529.19,476,101.35,36 lb="Locked" ck=false dis
-         image @545.19,486,16,16 deco dis
-         text @569.19,486,45.35,16 t="Locked" dis
+        button #toggle-button-grid @404.62,476,116.57,36 lb="Grid view" ck tab
+         image @421.62,486,16,16 deco
+         text @445.62,486,58.57,16 t="Grid view"
+        button #toggle-button-off @537.19,476,101.35,36 lb="Locked" ck=false dis
+         image @553.19,486,16,16 deco dis
+         text @577.19,486,45.35,16 t="Locked" dis
       generic #toggle-button-label:code @301,524,758,36
        button #toggle-button-label:code:header @301,524,758,36 lb="Code" tab
         image #toggle-button-label:code:header:chevron @313,535,14,14 deco
@@ -227,18 +227,18 @@ generic @0,0,1100,900
         button #toggle-button-size-xsmall @301,668,72.25,24 lb="XSmall" ck tab
          image @309,673,14,14 deco
          text @329,673,36.25,14 t="XSmall"
-        button #toggle-button-size-compact @385.25,666,92.41,28 lb="Compact" ck tab
-         image @393.25,673,14,14 deco
-         text @413.25,672,56.41,16 t="Compact"
-        button #toggle-button-size-small @489.66,664,77.88,32 lb="Small" ck tab
-         image @501.66,673,14,14 deco
-         text @521.66,672,33.88,16 t="Small"
-        button #toggle-button-size-medium @579.54,662,106.18,36 lb="Medium" ck tab
-         image @595.54,672,16,16 deco
-         text @619.54,672,50.18,16 t="Medium"
-        button #toggle-button-size-large @697.72,660,114.62,40 lb="Large" ck tab
-         image @721.72,671,18,18 deco
-         text @747.72,670.5,40.62,19 t="Large"
+        button #toggle-button-size-compact @389.25,666,92.41,28 lb="Compact" ck tab
+         image @397.25,673,14,14 deco
+         text @417.25,672,56.41,16 t="Compact"
+        button #toggle-button-size-small @497.66,664,77.88,32 lb="Small" ck tab
+         image @509.66,673,14,14 deco
+         text @529.66,672,33.88,16 t="Small"
+        button #toggle-button-size-medium @591.54,662,106.18,36 lb="Medium" ck tab
+         image @607.54,672,16,16 deco
+         text @631.54,672,50.18,16 t="Medium"
+        button #toggle-button-size-large @713.72,660,114.62,40 lb="Large" ck tab
+         image @737.72,671,18,18 deco
+         text @763.72,670.5,40.62,19 t="Large"
       generic #toggle-button-sizes:code @301,712,758,36
        button #toggle-button-sizes:code:header @301,712,758,36 lb="Code" tab
         image #toggle-button-sizes:code:header:chevron @313,723,14,14 deco

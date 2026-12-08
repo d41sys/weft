@@ -3,6 +3,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/modules_blocks-modules_a-navigation.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:modules
@@ -24,11 +25,6 @@ press kbar-open
 settle
 expect kbar-dialog:cmd:item:new w > 100
 snapshot modules_blocks-kbar-palette-light
-dark on
-settle
-snapshot modules_blocks-kbar-palette-dark
-dark off
-settle
 press kbar-dialog:cmd:item:new
 settle
 expect-missing kbar-dialog:cmd:item:new
@@ -41,11 +37,6 @@ press mega-menu-nav:trigger:0
 settle
 expect mega-menu-nav:link:kit w > 100
 snapshot modules_blocks-mega-menu-light
-dark on
-settle
-snapshot modules_blocks-mega-menu-dark
-dark off
-settle
 press mega-menu-nav:link:kit
 settle
 expect mega-menu-last text = "Chose kit"

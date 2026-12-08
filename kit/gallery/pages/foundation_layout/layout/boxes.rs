@@ -9,9 +9,9 @@ use weft_kit::{
     Text, TextInk, Tone, TypeSize, TypeWeight,
 };
 
-use super::{cell, readout, st};
+use super::{cell, st};
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, readout};
 
 const PLACES_ALONG: [(&str, Place); 4] = [
     ("Start", Place::Start),
@@ -377,7 +377,7 @@ pub fn grid(s: &App, cx: &Cx) -> El<App> {
                 .note("Every column has the same width; a row is as tall as its tallest cell."),
         )
         .example(
-            Example::new("grid-fit", "As many as fit", fit)
+            Example::new("grid-fit-example", "As many as fit", fit)
                 .description("min_column_width fits as many columns as the width holds, each at least that wide.")
                 .code(
                     r#"Grid::new()

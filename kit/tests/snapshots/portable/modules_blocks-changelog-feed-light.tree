@@ -243,7 +243,7 @@ generic @0,0,1100,900
     generic #page-changelog-feed @280,68,800,757
      generic @280,68,800,92
       heading @280,68,800,34 t="ChangelogFeed"
-      text @280,110,800,22 t="In-app What's New / release notes feed with version pills, release dates."
+      text @280,110,800,22 t="Release notes, newest first, with the version and date of each."
       generic @280,140,800,20
        generic @280,140,63.26,20
         text @289,143,45.26,14 t="Modules"

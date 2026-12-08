@@ -152,28 +152,28 @@ generic @0,0,1100,900
        heading @301,437,758,22 t="Sizes, strokes and tones"
       generic @301,471,758,80
        generic @301,471,758,80
-        generic @301,487,29.19,48
-         progressbar #progress-circle-24 @303.59,487,24,24 lb="Small"
-          image @303.59,487,24,24 deco trim_end=1 trim_start=0
-          image #progress-circle-24:arc @303.59,487,24,24 deco trim_end=0.3 trim_start=0
-         text @301,519,29.19,16 t="24 px"
-        generic @346.19,479,81.91,64
-         progressbar #progress-circle-40 @367.14,479,40,40 lb="Done"
-          image @367.14,479,40,40 deco trim_end=1 trim_start=0
-          image #progress-circle-40:arc @367.14,479,40,40 deco trim_end=1 trim_start=0
-         text @346.19,527,81.91,16 t="40 px · success"
-        generic @444.1,471,80.51,80
-         progressbar #progress-circle-56 @456.36,471,56,56 lb="Quota"
-          image @456.36,471,56,56 deco trim_end=1 trim_start=0
-          image #progress-circle-56:arc @456.36,471,56,56 deco trim_end=0.85 trim_start=0
-          generic @456.36,471,56,56
-           text @469.42,491,29.87,16 t="85%"
-         text @444.1,535,80.51,16 t="56 px · warning"
-        generic @540.61,479,45.57,64
-         progressbar #progress-circle-busy @543.4,479,40,40 lb="Working"
-          image @543.4,479,40,40 deco trim_end=1 trim_start=0
-          image #progress-circle-busy:arc @543.4,479,40,40 deco trim_end=0.3 trim_start=0
-         text @540.61,527,45.57,16 t="No value"
+        generic @301,487,34,48
+         progressbar #progress-circle-24 @306,487,24,24 lb="Small"
+          image @306,487,24,24 deco trim_end=1 trim_start=0
+          image #progress-circle-24:arc @306,487,24,24 deco trim_end=0.3 trim_start=0
+         text @301,519,34,16 t="24 px"
+        generic @351,479,102,64
+         progressbar #progress-circle-40 @382,479,40,40 lb="Done"
+          image @382,479,40,40 deco trim_end=1 trim_start=0
+          image #progress-circle-40:arc @382,479,40,40 deco trim_end=1 trim_start=0
+         text @351,527,102,16 t="40 px · success"
+        generic @469,471,102,80
+         progressbar #progress-circle-56 @491.99,471,56,56 lb="Quota"
+          image @491.99,471,56,56 deco trim_end=1 trim_start=0
+          image #progress-circle-56:arc @491.99,471,56,56 deco trim_end=0.85 trim_start=0
+          generic @491.99,471,56,56
+           text @505.06,491,29.87,16 t="85%"
+         text @469,535,102,16 t="56 px · warning"
+        generic @586.99,479,54.4,64
+         progressbar #progress-circle-busy @594.19,479,40,40 lb="Working"
+          image @594.19,479,40,40 deco trim_end=1 trim_start=0
+          image #progress-circle-busy:arc @594.19,479,40,40 deco trim_end=0.3 trim_start=0
+         text @586.99,527,54.4,16 t="No value"
       generic @301,563,758,18
        generic @301,563,758,18
         text @301,563,6.06,18 t="•"

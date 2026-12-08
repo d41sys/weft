@@ -8,9 +8,8 @@ use weft_kit::{
     Tone, TypeSize, TypeWeight,
 };
 
-use super::readout;
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, readout};
 
 const SIZES: [(TypeSize, &str); 5] = [
     (TypeSize::Xl, "Xl"),

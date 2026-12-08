@@ -243,7 +243,7 @@ generic @0,0,1100,900
     generic #page-query-builder @280,68,800,710
      generic @280,68,800,92
       heading @280,68,800,34 t="QueryBuilder"
-      text @280,110,800,22 t="Visual boolean rule builder with AND / OR toggle, operator cycling, add/remove rows."
+      text @280,110,800,22 t="Rules to filter by, joined by AND or OR, with rows to add and remove."
       generic @280,140,800,20
        generic @280,140,63.26,20
         text @289,143,45.26,14 t="Modules"

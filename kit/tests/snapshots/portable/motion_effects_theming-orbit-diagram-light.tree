@@ -119,7 +119,7 @@ generic @0,0,1100,900
     generic #page-orbit-diagram @280,68,800,608
      generic @280,68,800,92
       heading @280,68,800,34 t="OrbitDiagram"
-      text @280,110,800,22 t="Concentric GPU vector orbital integration map at 0 Hz idle CPU."
+      text @280,110,800,22 t="Nodes on rings around a centre; picking one shows what it is."
       generic @280,140,800,20
        generic @280,140,54.46,20
         text @289,143,36.46,14 t="Motion"

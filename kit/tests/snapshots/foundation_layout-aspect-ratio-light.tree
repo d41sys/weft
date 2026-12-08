@@ -111,10 +111,10 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 hov sc=0,0,0,114
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,116
    generic #content-top @272,60,816,0
-   generic @272,60,816,942 hov
-    generic #page-aspect-ratio @280,68,800,926 hov
+   generic @272,60,816,944 hov
+    generic #page-aspect-ratio @280,68,800,928 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="AspectRatio"
       text @280,110,800,22 t="A frame of a fixed width-to-height ratio that clips what is in it."
@@ -122,12 +122,12 @@ generic @0,0,1100,900 hov
        generic @280,140,54.14,20
         text @289,143.5,36.14,13 t="Layout"
        text @342.14,142,142.8,16 t="weft_kit::AspectRatio"
-     generic #aspect-ratio-ratios @280,184,800,449
+     generic #aspect-ratio-ratios @280,184,800,451
       generic @301,205,758,42
        heading @301,205,758,22 t="Ratios"
        text @301,229,758,18 t="The frame is as tall as its width over the ratio, and clips what is in it."
-      generic @301,259,758,275
-       generic @301,259,758,275
+      generic @301,259,758,277
+       generic @301,259,758,277
         radiogroup #aspect-ratio-choice @301,259,758,32 lb="Ratio"
          generic #aspect-ratio-choice:glide @305,263,750,24
           generic #aspect-ratio-choice:pre @305,263,0,24
@@ -145,44 +145,44 @@ generic @0,0,1100,900 hov
          generic @467.93,381.5,26.14,46
           image @469,381.5,24,24 deco
           text @467.93,409.5,26.14,18 t="16:9"
-        text #aspect-ratio-readout @301,518,758,16 t="360 × 203 px"
-      generic @301,546,758,18
-       generic @301,546,758,18
-        text @301,546,6.06,18 t="•"
-        text @315.06,546,743.94,18 t="Once UI sets a ratio on Media; for a picture, Media::aspect does the same with a placeholder while it loads."
-      generic #aspect-ratio-ratios:code @301,576,758,36
-       button #aspect-ratio-ratios:code:header @301,576,758,36 lb="Code" tab
-        image #aspect-ratio-ratios:code:header:chevron @313,587,14,14 deco
-        text @335,586,712,16 t="Code"
-       generic #aspect-ratio-ratios:code:wrap @301,612,758,0
-     generic #aspect-ratio-thumbs @280,657,800,337 hov
-      generic @301,678,758,22
-       heading @301,678,758,22 t="Thumbnails"
-      generic @301,712,758,213
-       generic @301,712,758,213
-        generic @301,712,160,160
-         generic #aspect-ratio-a @301,713,160,158
-          generic @301,713,160,160
-           generic @301,713,160,160
-            generic @301,713,160,160
-            image @301,713,160,160 deco trim_end=1 trim_start=0
-          generic @301,713,160,158
-        generic @473,712,160,120
-         generic #aspect-ratio-b @473,713,160,118
-          generic @473,713,160,120
-           generic @473,713,160,120
-            generic @473,713,160,120
-            image @473,713,160,120 deco trim_end=1 trim_start=0
-          generic @473,713,160,118
-        generic @645,712,160,213
-         generic #aspect-ratio-c @645,713,160,211
-          generic @645,713,160,213
-           generic @645,713,160,213
-            generic @645,713,160,213
-            image @645,713,160,213 deco trim_end=1 trim_start=0
-          generic @645,713,160,211
-      generic #aspect-ratio-thumbs:code @301,937,758,36
-       button #aspect-ratio-thumbs:code:header @301,937,758,36 lb="Code" tab
-        image #aspect-ratio-thumbs:code:header:chevron @313,948,14,14 deco
-        text @335,947,712,16 t="Code"
-       generic #aspect-ratio-thumbs:code:wrap @301,973,758,0
+        text #aspect-ratio-readout @301,518,758,18 t="360 × 203 px"
+      generic @301,548,758,18
+       generic @301,548,758,18
+        text @301,548,6.06,18 t="•"
+        text @315.06,548,743.94,18 t="Once UI sets a ratio on Media; for a picture, Media::aspect does the same with a placeholder while it loads."
+      generic #aspect-ratio-ratios:code @301,578,758,36
+       button #aspect-ratio-ratios:code:header @301,578,758,36 lb="Code" tab
+        image #aspect-ratio-ratios:code:header:chevron @313,589,14,14 deco
+        text @335,588,712,16 t="Code"
+       generic #aspect-ratio-ratios:code:wrap @301,614,758,0
+     generic #aspect-ratio-thumbs @280,659,800,337 hov
+      generic @301,680,758,22
+       heading @301,680,758,22 t="Thumbnails"
+      generic @301,714,758,213
+       generic @301,714,758,213
+        generic @301,714,160,160
+         generic #aspect-ratio-a @301,715,160,158
+          generic @301,715,160,160
+           generic @301,715,160,160
+            generic @301,715,160,160
+            image @301,715,160,160 deco trim_end=1 trim_start=0
+          generic @301,715,160,158
+        generic @473,714,160,120
+         generic #aspect-ratio-b @473,715,160,118
+          generic @473,715,160,120
+           generic @473,715,160,120
+            generic @473,715,160,120
+            image @473,715,160,120 deco trim_end=1 trim_start=0
+          generic @473,715,160,118
+        generic @645,714,160,213
+         generic #aspect-ratio-c @645,715,160,211
+          generic @645,715,160,213
+           generic @645,715,160,213
+            generic @645,715,160,213
+            image @645,715,160,213 deco trim_end=1 trim_start=0
+          generic @645,715,160,211
+      generic #aspect-ratio-thumbs:code @301,939,758,36
+       button #aspect-ratio-thumbs:code:header @301,939,758,36 lb="Code" tab
+        image #aspect-ratio-thumbs:code:header:chevron @313,950,14,14 deco
+        text @335,949,712,16 t="Code"
+       generic #aspect-ratio-thumbs:code:wrap @301,975,758,0

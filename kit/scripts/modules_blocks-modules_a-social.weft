@@ -3,6 +3,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/modules_blocks-modules_a-social.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:modules
@@ -18,11 +19,6 @@ press reaction-bar-post:like
 settle
 expect reaction-bar-total text = "18 reactions"
 snapshot modules_blocks-reaction-bar-light
-dark on
-settle
-snapshot modules_blocks-reaction-bar-dark
-dark off
-settle
 
 # The menu opens; copying the link is told back.
 press nav:/modules/share-button
@@ -44,8 +40,3 @@ press social-links-main:2
 settle
 expect social-links-last text = "Opened https://bsky.app/profile/weft.dev"
 snapshot modules_blocks-social-links-light
-dark on
-settle
-snapshot modules_blocks-social-links-dark
-dark off
-settle

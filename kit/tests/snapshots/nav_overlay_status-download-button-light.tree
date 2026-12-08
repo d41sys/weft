@@ -207,21 +207,21 @@ generic @0,0,1100,900
           generic @302,522,166,32
            image @314.55,531.5,13,13 deco
            text @334.55,530,120.9,16 t="Report.pdf · 2.1 MB"
-        generic @481,501,168,54
-         text @481,501,168,16 t="Downloading(0.4)"
-         button #download-button-busy @481,521,168,34 lb="Downloading 40%" tab
-          generic @482,522,166,32
-           generic @482,522,66.4,32
-           generic @548.4,522,99.6,32
-          generic @482,522,166,32
-           image @497.24,531.5,13,13 deco
-           text @517.24,530,115.52,16 t="Downloading 40%"
-        generic @661,501,168,54
-         text @661,501,168,16 t="Complete"
-         button #download-button-done @661,521,168,34 lb="Downloaded" tab
-          generic @662,522,166,32
-           image @695.8,531.5,13,13 deco
-           text @715.8,530,78.4,16 t="Downloaded"
+        generic @485,501,168,54
+         text @485,501,168,16 t="Downloading(0.4)"
+         button #download-button-busy @485,521,168,34 lb="Downloading 40%" tab
+          generic @486,522,166,32
+           generic @486,522,66.4,32
+           generic @552.4,522,99.6,32
+          generic @486,522,166,32
+           image @501.24,531.5,13,13 deco
+           text @521.24,530,115.52,16 t="Downloading 40%"
+        generic @669,501,168,54
+         text @669,501,168,16 t="Complete"
+         button #download-button-done @669,521,168,34 lb="Downloaded" tab
+          generic @670,522,166,32
+           image @703.8,531.5,13,13 deco
+           text @723.8,530,78.4,16 t="Downloaded"
       generic #download-button-states:code @301,567,758,36
        button #download-button-states:code:header @301,567,758,36 lb="Code" tab
         image #download-button-states:code:header:chevron @313,578,14,14 deco

@@ -107,10 +107,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,171
+  generic #content-scroll @272,60,816,828 sc=0,0,0,175
    generic #content-top @272,60,816,0
-   generic @272,60,816,999
-    generic #page-card @280,68,800,983
+   generic @272,60,816,1003
+    generic #page-card @280,68,800,987
      generic @280,68,800,94
       heading @280,68,800,34 t="Card"
       text @280,110,800,22 t="A surface that holds content, raised, as a panel or sunken, and pressable or selectable."
@@ -157,12 +157,12 @@ generic @0,0,1100,900
         image #card-styles:code:header:chevron @313,374,14,14 deco
         text @335,373,712,16 t="Code"
        generic #card-styles:code:wrap @301,399,758,0
-     generic #card-pressable @280,444,800,278
+     generic #card-pressable @280,444,800,280
       generic @301,465,758,42
        heading @301,465,758,22 t="Pressable"
        text @301,489,758,18 t="Given a press, the whole card is one button: it shows hover, press and the focus ring."
-      generic @301,519,758,104
-       generic @301,519,758,104
+      generic @301,519,758,106
+       generic @301,519,758,106
         button #card-press @301,519,360,80 lb="Open the weft project" tab
          generic @322,540,318,38
           generic @322,549,42.29,20
@@ -170,45 +170,45 @@ generic @0,0,1100,900
           generic @376.29,540,263.71,38
            text @376.29,540,263.71,18 t="weft"
            text @376.29,562,263.71,16 t="A native UI toolkit. Press the card to open it."
-        text #card-press-readout @301,607,758,16 t="Opened 2 times"
-      generic @301,635,758,18
-       generic @301,635,758,18
-        text @301,635,6.06,18 t="•"
-        text @315.06,635,743.94,18 t="The label names the card for tools, since its content is read as one button."
-      generic #card-pressable:code @301,665,758,36
-       button #card-pressable:code:header @301,665,758,36 lb="Code" tab
-        image #card-pressable:code:header:chevron @313,676,14,14 deco
-        text @335,675,712,16 t="Code"
-       generic #card-pressable:code:wrap @301,701,758,0
-     generic #card-selectable @280,746,800,305
-      generic @301,767,758,42
-       heading @301,767,758,22 t="Selected"
-       text @301,791,758,18 t="The chosen card of a set has an accent line round it on a wash of the accent."
-      generic @301,821,758,131
-       generic @301,821,758,131
-        generic @301,821,758,107
-         button #card-plan-0 @301,821,244.33,107 lb="Hobby plan" tab
-          generic @322,842,202.33,64
-           text @322,842,202.33,18 t="Hobby"
-           heading @322,864,202.33,22 t="$0 a month"
-           text @322,890,202.33,16 t="One project, community help."
-         button #card-plan-1 @557.33,821,245.33,107 lb="Pro plan" tab
-          generic @578.83,842.5,202.33,64
-           text @578.83,842.5,202.33,18 t="Pro"
-           heading @578.83,864.5,202.33,22 t="$12 a month"
-           text @578.83,890.5,202.33,16 t="Every project, email help."
-         button #card-plan-2 @814.67,821,244.33,107 lb="Team plan" tab
-          generic @835.67,842,202.33,64
-           text @835.67,842,202.33,18 t="Team"
-           heading @835.67,864,202.33,22 t="$40 a month"
-           text @835.67,890,202.33,16 t="Seats, roles and an audit log."
-        text #card-plan-readout @301,936,758,16 t="Chosen: Pro"
-      generic @301,964,758,18
-       generic @301,964,758,18
-        text @301,964,6.06,18 t="•"
-        text @315.06,964,743.94,18 t="A card that stands for a radio or a check adds that role and its checked state itself."
-      generic #card-selectable:code @301,994,758,36
-       button #card-selectable:code:header @301,994,758,36 lb="Code" tab
-        image #card-selectable:code:header:chevron @313,1005,14,14 deco
-        text @335,1004,712,16 t="Code"
-       generic #card-selectable:code:wrap @301,1030,758,0
+        text #card-press-readout @301,607,758,18 t="Opened 2 times"
+      generic @301,637,758,18
+       generic @301,637,758,18
+        text @301,637,6.06,18 t="•"
+        text @315.06,637,743.94,18 t="The label names the card for tools, since its content is read as one button."
+      generic #card-pressable:code @301,667,758,36
+       button #card-pressable:code:header @301,667,758,36 lb="Code" tab
+        image #card-pressable:code:header:chevron @313,678,14,14 deco
+        text @335,677,712,16 t="Code"
+       generic #card-pressable:code:wrap @301,703,758,0
+     generic #card-selectable @280,748,800,307
+      generic @301,769,758,42
+       heading @301,769,758,22 t="Selected"
+       text @301,793,758,18 t="The chosen card of a set has an accent line round it on a wash of the accent."
+      generic @301,823,758,133
+       generic @301,823,758,133
+        generic @301,823,758,107
+         button #card-plan-0 @301,823,244.33,107 lb="Hobby plan" tab
+          generic @322,844,202.33,64
+           text @322,844,202.33,18 t="Hobby"
+           heading @322,866,202.33,22 t="$0 a month"
+           text @322,892,202.33,16 t="One project, community help."
+         button #card-plan-1 @557.33,823,245.33,107 lb="Pro plan" tab
+          generic @578.83,844.5,202.33,64
+           text @578.83,844.5,202.33,18 t="Pro"
+           heading @578.83,866.5,202.33,22 t="$12 a month"
+           text @578.83,892.5,202.33,16 t="Every project, email help."
+         button #card-plan-2 @814.67,823,244.33,107 lb="Team plan" tab
+          generic @835.67,844,202.33,64
+           text @835.67,844,202.33,18 t="Team"
+           heading @835.67,866,202.33,22 t="$40 a month"
+           text @835.67,892,202.33,16 t="Seats, roles and an audit log."
+        text #card-plan-readout @301,938,758,18 t="Chosen: Pro"
+      generic @301,968,758,18
+       generic @301,968,758,18
+        text @301,968,6.06,18 t="•"
+        text @315.06,968,743.94,18 t="A card that stands for a radio or a check adds that role and its checked state itself."
+      generic #card-selectable:code @301,998,758,36
+       button #card-selectable:code:header @301,998,758,36 lb="Code" tab
+        image #card-selectable:code:header:chevron @313,1009,14,14 deco
+        text @335,1008,712,16 t="Code"
+       generic #card-selectable:code:wrap @301,1034,758,0

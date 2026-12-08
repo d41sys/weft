@@ -9,9 +9,9 @@ use weft_kit::{
     WeatherFx, WeatherKind,
 };
 
-use super::{action, play_pause, readout, replay, staged};
+use super::{action, play_pause, replay, staged};
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, readout};
 
 /// The models of the ambient effects.
 pub struct Ambient {
@@ -779,6 +779,19 @@ pub fn shader_studio(s: &App, cx: &Cx) -> El<App> {
         m.studio_copied = true;
     })
     .build(cx);
+    let studio = col()
+        .w_full()
+        .gap(t.spacing.s3)
+        .child(studio)
+        .child(readout(
+            cx,
+            "shader-studio-readout",
+            format!(
+                "Phase {:.0}%, frost {}",
+                st.studio_phase * 100.0,
+                if st.studio_frost { "on" } else { "off" }
+            ),
+        ));
     let swatches = wrap_row()
         .w_full()
         .gap(t.spacing.s2)

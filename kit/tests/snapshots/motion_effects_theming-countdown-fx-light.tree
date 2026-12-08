@@ -360,10 +360,10 @@ generic @0,0,1100,900
          button #countdown-fx-play @301,332,70.06,32 lb="Play" tab
           image @313,341,14,14 deco
           text @333,340,26.06,16 t="Play"
-         button #countdown-fx-reset @379.06,332,85.63,32 lb="Replay" tab
-          image @391.06,341,14,14 deco
-          text @411.06,340,41.63,16 t="Replay"
-         text #countdown-fx-note @472.7,340,68,16 t="Time is up"
+         button #countdown-fx-reset @387.06,332,85.63,32 lb="Replay" tab
+          image @399.06,341,14,14 deco
+          text @419.06,340,41.63,16 t="Replay"
+         text #countdown-fx-note @488.7,339,62.15,18 t="Time is up"
       generic @301,376,758,40
        generic @301,376,758,18
         text @301,376,6.06,18 t="•"

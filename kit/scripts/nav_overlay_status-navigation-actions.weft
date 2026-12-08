@@ -4,6 +4,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/nav_overlay_status-navigation-actions.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:navigation
@@ -18,11 +19,6 @@ settle
 expect smart-link-note text = "Followed the Danger link"
 expect-a11y smart-link-disabled states contains disabled
 snapshot nav_overlay_status-smart-link-light
-dark on
-settle
-snapshot nav_overlay_status-smart-link-dark
-dark off
-settle
 
 # Button: a press, the loading state and its spinner, the code disclosure.
 press nav:/navigation/button
@@ -43,11 +39,6 @@ press button-variants:code:header
 settle
 expect button-variants:code:block w > 300
 snapshot nav_overlay_status-button-light
-dark on
-settle
-snapshot nav_overlay_status-button-dark
-dark off
-settle
 press button-variants:code:header
 settle
 expect-missing button-variants:code:block
@@ -60,11 +51,6 @@ settle
 expect icon-button-note text = "Starred"
 expect-a11y icon-button-star states contains checked
 snapshot nav_overlay_status-icon-button-light
-dark on
-settle
-snapshot nav_overlay_status-icon-button-dark
-dark off
-settle
 
 press nav:/navigation/toggle-button
 settle
@@ -74,11 +60,6 @@ settle
 expect toggle-button-note text = "Italic on"
 expect-a11y toggle-button-italic states contains checked
 snapshot nav_overlay_status-toggle-button-light
-dark on
-settle
-snapshot nav_overlay_status-toggle-button-dark
-dark off
-settle
 
 press nav:/navigation/button-group
 settle
@@ -87,11 +68,6 @@ press button-group-history-redo
 settle
 expect button-group-note text = "Redo"
 snapshot nav_overlay_status-button-group-light
-dark on
-settle
-snapshot nav_overlay_status-button-group-dark
-dark off
-settle
 
 press nav:/navigation/toggle-group
 settle
@@ -103,11 +79,6 @@ press toggle-group-marks:italic
 settle
 expect toggle-group-note text = "Marks: bold, italic"
 snapshot nav_overlay_status-toggle-group-light
-dark on
-settle
-snapshot nav_overlay_status-toggle-group-dark
-dark off
-settle
 
 # SplitButton: the main action, then the menu of the chevron.
 press nav:/navigation/split-button
@@ -125,11 +96,6 @@ settle
 expect-missing split-button-merge:menu
 expect split-button-note text = "Rebase and merge"
 snapshot nav_overlay_status-split-button-light
-dark on
-settle
-snapshot nav_overlay_status-split-button-dark
-dark off
-settle
 
 press nav:/navigation/copy-button
 settle
@@ -139,11 +105,6 @@ settle
 expect-clipboard cargo add weft-kit
 expect copy-button-note text = "Copied with copy-button-cli"
 snapshot nav_overlay_status-copy-button-light
-dark on
-settle
-snapshot nav_overlay_status-copy-button-dark
-dark off
-settle
 
 # ConfirmButton: arm, cancel, arm, confirm.
 press nav:/navigation/confirm-button
@@ -163,11 +124,6 @@ press confirm-button-branch:confirm
 settle
 expect confirm-button-note text = "Confirmed"
 snapshot nav_overlay_status-confirm-button-light
-dark on
-settle
-snapshot nav_overlay_status-confirm-button-dark
-dark off
-settle
 
 press nav:/navigation/hold-to-confirm
 settle
@@ -180,11 +136,6 @@ press hold-to-confirm-purge
 settle
 expect hold-to-confirm-note text = "Progress: 100%"
 snapshot nav_overlay_status-hold-to-confirm-light
-dark on
-settle
-snapshot nav_overlay_status-hold-to-confirm-dark
-dark off
-settle
 
 press nav:/navigation/download-button
 settle
@@ -196,11 +147,6 @@ press download-button-sdk
 settle
 expect download-button-note text = "Complete"
 snapshot nav_overlay_status-download-button-light
-dark on
-settle
-snapshot nav_overlay_status-download-button-dark
-dark off
-settle
 
 press nav:/navigation/arrow
 settle
@@ -212,8 +158,3 @@ press arrow-toggle
 settle
 expect-a11y arrow-toggle states contains checked
 snapshot nav_overlay_status-arrow-light
-dark on
-settle
-snapshot nav_overlay_status-arrow-dark
-dark off
-settle

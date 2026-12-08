@@ -183,7 +183,7 @@ generic @0,0,1100,900
     generic #page-geo-map @280,68,800,1018
      generic @280,68,800,92
       heading @280,68,800,34 t="GeoMap"
-      text @280,110,800,22 t="Pure 2D weft::Path dotted world map displaying location pins, curved routes."
+      text @280,110,800,22 t="A dotted world map with pins and the routes between them."
       generic @280,140,800,20
        generic @280,140,42.23,20
         text @289,143,24.23,14 t="Data"

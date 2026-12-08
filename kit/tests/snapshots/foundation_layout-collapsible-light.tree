@@ -113,7 +113,7 @@ generic @0,0,1100,900
     generic #page-collapsible @280,68,800,1539
      generic @280,68,800,94
       heading @280,68,800,34 t="Collapsible"
-      text @280,110,800,22 t="A clean expandable section with a clickable header, chevron indicator, and hidden body."
+      text @280,110,800,22 t="A section whose header shows or hides its body, with a chevron that turns."
       generic @280,140,800,22
        generic @280,141,65.79,20
         text @289,144.5,47.79,13 t="Surfaces"

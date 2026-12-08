@@ -11,9 +11,9 @@ use weft_kit::{
     ToolCallCard, ToolStatus,
 };
 
-use super::{line, readout, st, stack};
+use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, demos, readout, stack};
 
 /// What the agent pages keep.
 pub struct AgentsState {
@@ -304,7 +304,7 @@ pub fn source_citation(s: &App, cx: &Cx) -> El<App> {
                 stack(
                     cx,
                     [
-                        line(cx, [pill(1, "weft-core"), pill(2, "Metal spec"), pill(3, "WCAG 2.2")]),
+                        demos(cx).children([pill(1, "weft-core"), pill(2, "Metal spec"), pill(3, "WCAG 2.2")]),
                         readout(cx, "cite-note", a.cite_note.as_str()),
                     ],
                 ),
@@ -394,7 +394,7 @@ pub fn agent_handoff_card(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "agent-handoff-card-basic",
                 "Escalation",
-                AgentHandoffCard::new(
+                stack(cx, [AgentHandoffCard::new(
                     "handoff",
                     "Release agent",
                     "Security reviewer",
@@ -405,6 +405,7 @@ pub fn agent_handoff_card(s: &App, cx: &Cx) -> El<App> {
                 )
                 .on_decision(|s: &mut App, _, status| ag(s).handoff = status)
                 .build(cx),
+                readout(cx, "handoff-readout", format!("Decision: {:?}", a.handoff))]),
             )
             .description("Who hands off to whom, why, the agent's confidence, and Accept, Redirect or Take over.")
             .code(
@@ -688,7 +689,7 @@ pub fn mcp_catalog_card(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "mcp-catalog-card-basic",
                 "Tool registry",
-                McpCatalogCard::new(
+                stack(cx, [McpCatalogCard::new(
                     "mcp",
                     [
                         McpToolSpec::new(
@@ -720,6 +721,15 @@ pub fn mcp_catalog_card(s: &App, cx: &Cx) -> El<App> {
                 })
                 .on_verify(|s: &mut App, _| ag(s).mcp_verified = true)
                 .build(cx),
+                readout(
+                    cx,
+                    "mcp-readout",
+                    format!(
+                        "Tool {}, {}",
+                        a.mcp_idx + 1,
+                        if a.mcp_verified { "verified" } else { "not verified" }
+                    ),
+                )]),
             )
             .description("The tools an agent may call: pick one to see its call, and verify it to show its QA result.")
             .code(

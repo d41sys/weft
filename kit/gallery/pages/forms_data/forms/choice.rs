@@ -10,9 +10,8 @@ use weft_kit::{
     Select, Switch, SwitchSize, Tone,
 };
 
-use super::{line, readout, stack};
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, demos, readout, stack};
 
 const CHANNELS: [&str; 3] = ["Email", "Push", "Text message"];
 const PLANS: [&str; 3] = ["Free", "Team", "Enterprise"];
@@ -148,22 +147,19 @@ Checkbox::new("all", "All channels")
             Example::new(
                 "checkbox-states",
                 "States",
-                line(
-                    cx,
-                    [
-                        Checkbox::new("checkbox-invalid", "Required")
-                            .invalid(true)
-                            .build(cx),
-                        Checkbox::new("checkbox-disabled", "Disabled").disabled(true).build(cx),
-                        Checkbox::new("checkbox-disabled-on", "Disabled on")
-                            .state(Check::On)
-                            .disabled(true)
-                            .build(cx),
-                        Checkbox::new("checkbox-bare", "No visible label")
-                            .hide_label()
-                            .build(cx),
-                    ],
-                ),
+                demos(cx).children([
+                    Checkbox::new("checkbox-invalid", "Required")
+                        .invalid(true)
+                        .build(cx),
+                    Checkbox::new("checkbox-disabled", "Disabled").disabled(true).build(cx),
+                    Checkbox::new("checkbox-disabled-on", "Disabled on")
+                        .state(Check::On)
+                        .disabled(true)
+                        .build(cx),
+                    Checkbox::new("checkbox-bare", "No visible label")
+                        .hide_label()
+                        .build(cx),
+                ]),
             )
             .code(
                 r#"Checkbox::new("k", "Required").invalid(true).build(cx);
@@ -231,22 +227,19 @@ pub fn radio_button(s: &App, cx: &Cx) -> El<App> {
                             .description("Delivered tomorrow before noon.")
                             .checked(true)
                             .build(cx),
-                        line(
-                            cx,
-                            [
-                                RadioButton::new("radio-button-small", "Small")
-                                    .size(RadioSize::Small)
-                                    .checked(true)
-                                    .build(cx),
-                                RadioButton::new("radio-button-large", "Large")
-                                    .size(RadioSize::Large)
-                                    .checked(true)
-                                    .build(cx),
-                                RadioButton::new("radio-button-disabled", "Disabled")
-                                    .disabled(true)
-                                    .build(cx),
-                            ],
-                        ),
+                        demos(cx).children([
+                            RadioButton::new("radio-button-small", "Small")
+                                .size(RadioSize::Small)
+                                .checked(true)
+                                .build(cx),
+                            RadioButton::new("radio-button-large", "Large")
+                                .size(RadioSize::Large)
+                                .checked(true)
+                                .build(cx),
+                            RadioButton::new("radio-button-disabled", "Disabled")
+                                .disabled(true)
+                                .build(cx),
+                        ]),
                         RadioButton::new("radio-button-invalid", "Standard")
                             .invalid(true)
                             .error_message("Choose a delivery option.")
@@ -343,18 +336,15 @@ pub fn radio_group(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "radio-group-states",
                 "Invalid and disabled",
-                line(
-                    cx,
-                    [
-                        RadioGroup::new("radio-group-invalid", "Invalid", ["Yes", "No"])
-                            .invalid(true)
-                            .build(cx),
-                        RadioGroup::new("radio-group-disabled", "Disabled", ["Yes", "No"])
-                            .selected(Some(0))
-                            .disabled(true)
-                            .build(cx),
-                    ],
-                ),
+                demos(cx).children([
+                    RadioGroup::new("radio-group-invalid", "Invalid", ["Yes", "No"])
+                        .invalid(true)
+                        .build(cx),
+                    RadioGroup::new("radio-group-disabled", "Disabled", ["Yes", "No"])
+                        .selected(Some(0))
+                        .disabled(true)
+                        .build(cx),
+                ]),
             )
             .code(
                 r#"RadioGroup::new("k", "Invalid", ["Yes", "No"]).invalid(true).build(cx);
@@ -466,8 +456,7 @@ pub fn switch(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "switch-sizes",
                 "Sizes",
-                line(
-                    cx,
+                demos(cx).children(
                     [
                         (SwitchSize::Small, "Small"),
                         (SwitchSize::Medium, "Medium"),
@@ -490,22 +479,19 @@ pub fn switch(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "switch-states",
                 "States",
-                line(
-                    cx,
-                    [
-                        Switch::new("switch-disabled", "Disabled")
-                            .disabled(true)
-                            .build(cx),
-                        Switch::new("switch-disabled-on", "Disabled on")
-                            .on(true)
-                            .disabled(true)
-                            .build(cx),
-                        Switch::new("switch-bare", "Wi-Fi")
-                            .hide_label()
-                            .on(true)
-                            .build(cx),
-                    ],
-                ),
+                demos(cx).children([
+                    Switch::new("switch-disabled", "Disabled")
+                        .disabled(true)
+                        .build(cx),
+                    Switch::new("switch-disabled-on", "Disabled on")
+                        .on(true)
+                        .disabled(true)
+                        .build(cx),
+                    Switch::new("switch-bare", "Wi-Fi")
+                        .hide_label()
+                        .on(true)
+                        .build(cx),
+                ]),
             )
             .code(
                 r#"Switch::new("k", "Disabled").on(true).disabled(true).build(cx);

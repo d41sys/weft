@@ -7,9 +7,8 @@ use weft_kit::{
     FormField, FormModel, InputShell, InputSize, SubmitButton, Switch, TextInput, Textarea,
 };
 
-use super::{line, readout, stack};
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, demos, readout, stack};
 
 /// What the text and form pages keep.
 #[derive(Default)]
@@ -89,14 +88,11 @@ pub fn input(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "input-sizes",
                 "Sizes",
-                line(
-                    cx,
-                    [
-                        size("input-small", "Small", InputSize::Small),
-                        size("input-medium", "Medium", InputSize::Medium),
-                        size("input-large", "Large", InputSize::Large),
-                    ],
-                ),
+                demos(cx).children([
+                    size("input-small", "Small", InputSize::Small),
+                    size("input-medium", "Medium", InputSize::Medium),
+                    size("input-large", "Large", InputSize::Large),
+                ]),
             )
             .description("32, 36 and 40 px tall, the heights of the buttons beside them.")
             .code(r#"TextInput::new("q", "Small", "").size(InputSize::Small).build(cx)"#),
@@ -190,23 +186,20 @@ TextInput::new("token", "API token", token)
             Example::new(
                 "input-states",
                 "States",
-                line(
-                    cx,
-                    [
-                        TextInput::new("input-read-only", "Read only", "Read only")
-                            .read_only(true)
-                            .build(cx)
-                            .w(220.0),
-                        TextInput::new("input-invalid", "Invalid", "not an email")
-                            .invalid(true)
-                            .build(cx)
-                            .w(220.0),
-                        TextInput::new("input-disabled", "Disabled", "Disabled")
-                            .disabled(true)
-                            .build(cx)
-                            .w(220.0),
-                    ],
-                ),
+                demos(cx).children([
+                    TextInput::new("input-read-only", "Read only", "Read only")
+                        .read_only(true)
+                        .build(cx)
+                        .w(220.0),
+                    TextInput::new("input-invalid", "Invalid", "not an email")
+                        .invalid(true)
+                        .build(cx)
+                        .w(220.0),
+                    TextInput::new("input-disabled", "Disabled", "Disabled")
+                        .disabled(true)
+                        .build(cx)
+                        .w(220.0),
+                ]),
             )
             .code(
                 r#"TextInput::new("k", "Read only", v).read_only(true).build(cx);
@@ -342,16 +335,13 @@ pub fn input_shell(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "input-shell-states",
                 "States",
-                line(
-                    cx,
-                    [
-                        frame("shell-rest", "At rest", InputShell::new()),
-                        frame("shell-focused", "Focused", InputShell::new().focused(true)),
-                        frame("shell-invalid", "Invalid", InputShell::new().invalid(true)),
-                        frame("shell-read-only", "Read only", InputShell::new().read_only(true)),
-                        frame("shell-disabled", "Disabled", InputShell::new().disabled(true)),
-                    ],
-                ),
+                demos(cx).children([
+                    frame("shell-rest", "At rest", InputShell::new()),
+                    frame("shell-focused", "Focused", InputShell::new().focused(true)),
+                    frame("shell-invalid", "Invalid", InputShell::new().invalid(true)),
+                    frame("shell-read-only", "Read only", InputShell::new().read_only(true)),
+                    frame("shell-disabled", "Disabled", InputShell::new().disabled(true)),
+                ]),
             )
             .description("The line is the accent with the focus and the danger colour when invalid.")
             .code(r#"InputShell::new().focused(true).child(Text::new("Focused").build(cx)).build(cx)"#),
@@ -360,26 +350,23 @@ pub fn input_shell(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "input-shell-slots",
                 "Slots and sizes",
-                line(
-                    cx,
-                    [
-                        frame(
-                            "shell-small",
-                            "Small",
-                            InputShell::new().size(InputSize::Small).prefix("€"),
-                        ),
-                        frame(
-                            "shell-medium",
-                            "Medium",
-                            InputShell::new().leading_icon(Builtin::Globe).suffix("ms"),
-                        ),
-                        frame(
-                            "shell-large",
-                            "Large",
-                            InputShell::new().size(InputSize::Large).leading_icon(Builtin::Mail),
-                        ),
-                    ],
-                ),
+                demos(cx).children([
+                    frame(
+                        "shell-small",
+                        "Small",
+                        InputShell::new().size(InputSize::Small).prefix("€"),
+                    ),
+                    frame(
+                        "shell-medium",
+                        "Medium",
+                        InputShell::new().leading_icon(Builtin::Globe).suffix("ms"),
+                    ),
+                    frame(
+                        "shell-large",
+                        "Large",
+                        InputShell::new().size(InputSize::Large).leading_icon(Builtin::Mail),
+                    ),
+                ]),
             )
             .code(
                 r#"InputShell::new().size(InputSize::Small).prefix("€");
@@ -597,17 +584,14 @@ pub fn form(s: &App, cx: &Cx) -> El<App> {
                     cx,
                     [
                         form.build(cx),
-                        line(
-                            cx,
-                            [
-                                readout(cx, "form-status", status),
-                                Button::new("form-finish", "Finish sending")
-                                    .variant(ButtonVariant::Secondary)
-                                    .disabled(!st.form.is_pending())
-                                    .on_press(|s: &mut App, _| ts(s).form.settle())
-                                    .build(cx),
-                            ],
-                        ),
+                        demos(cx).children([
+                            readout(cx, "form-status", status),
+                            Button::new("form-finish", "Finish sending")
+                                .variant(ButtonVariant::Secondary)
+                                .disabled(!st.form.is_pending())
+                                .on_press(|s: &mut App, _| ts(s).form.settle())
+                                .build(cx),
+                        ]),
                     ],
                 ),
             )
@@ -718,21 +702,18 @@ pub fn submit_button(s: &App, cx: &Cx) -> El<App> {
                 stack(
                     cx,
                     [
-                        line(
-                            cx,
-                            [
-                                SubmitButton::new("submit-save", "Save changes")
-                                    .pending_label("Saving…")
-                                    .bind(&st.save, |s: &mut App| &mut ts(s).save)
-                                    .on_press(|s: &mut App, _| ts(s).save.begin())
-                                    .build(cx),
-                                Button::new("submit-done", "Finish")
-                                    .variant(ButtonVariant::Secondary)
-                                    .disabled(!pending)
-                                    .on_press(|s: &mut App, _| ts(s).save.settle())
-                                    .build(cx),
-                            ],
-                        ),
+                        demos(cx).children([
+                            SubmitButton::new("submit-save", "Save changes")
+                                .pending_label("Saving…")
+                                .bind(&st.save, |s: &mut App| &mut ts(s).save)
+                                .on_press(|s: &mut App, _| ts(s).save.begin())
+                                .build(cx),
+                            Button::new("submit-done", "Finish")
+                                .variant(ButtonVariant::Secondary)
+                                .disabled(!pending)
+                                .on_press(|s: &mut App, _| ts(s).save.settle())
+                                .build(cx),
+                        ]),
                         readout(
                             cx,
                             "submit-readout",
@@ -762,20 +743,17 @@ pub fn submit_button(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "submit-button-variants",
                 "Variants and states",
-                line(
-                    cx,
-                    [
-                        SubmitButton::new("submit-primary", "Send").icon(Builtin::Send).build(cx),
-                        SubmitButton::new("submit-secondary", "Save draft")
-                            .variant(ButtonVariant::Secondary)
-                            .build(cx),
-                        SubmitButton::new("submit-pending", "Send")
-                            .pending(true)
-                            .pending_label("Sending…")
-                            .build(cx),
-                        SubmitButton::new("submit-disabled", "Send").disabled(true).build(cx),
-                    ],
-                ),
+                demos(cx).children([
+                    SubmitButton::new("submit-primary", "Send").icon(Builtin::Send).build(cx),
+                    SubmitButton::new("submit-secondary", "Save draft")
+                        .variant(ButtonVariant::Secondary)
+                        .build(cx),
+                    SubmitButton::new("submit-pending", "Send")
+                        .pending(true)
+                        .pending_label("Sending…")
+                        .build(cx),
+                    SubmitButton::new("submit-disabled", "Send").disabled(true).build(cx),
+                ]),
             )
             .code(
                 r#"SubmitButton::new("send", "Send").icon(Builtin::Send).build(cx);

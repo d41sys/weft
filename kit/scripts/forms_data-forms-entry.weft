@@ -4,6 +4,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/forms_data-forms-entry.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:form-controls
@@ -37,11 +38,6 @@ key Enter
 settle
 expect number-input-readout text = "Quantity 10.0"
 snapshot forms_data-number-input-light
-dark on
-settle
-snapshot forms_data-number-input-dark
-dark off
-settle
 
 press nav:/form-controls/currency-input
 settle

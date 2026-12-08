@@ -7,10 +7,8 @@ mod words;
 
 use std::collections::BTreeSet;
 
-use weft::{Cx, El, Picture, Video};
-use weft_kit::{MediaModel, TableModel, Text, TextInk, TypeSize, ZoomPanModel};
-
-use crate::App;
+use weft::{Picture, Video};
+use weft_kit::{MediaModel, TableModel, ZoomPanModel};
 
 pub use data::{check_tree, table, tree, tree_table};
 pub use media::{
@@ -123,13 +121,4 @@ impl Default for ContentState {
             spoiler_words: false,
         }
     }
-}
-
-/// A muted line keyed `key` that says what a demo did.
-fn readout(cx: &Cx, key: &str, words: impl Into<String>) -> El<App> {
-    Text::new(words)
-        .size(TypeSize::Sm)
-        .ink(TextInk::Muted)
-        .build(cx)
-        .key(key)
 }

@@ -113,8 +113,8 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,716 hov
-    generic #page-page @280,68,800,700 hov
+   generic @272,60,816,718 hov
+    generic #page-page @280,68,800,702 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="Page"
       text @280,110,800,22 t="A region of an app with a title and a toolbar."
@@ -122,12 +122,12 @@ generic @0,0,1100,900 hov
        generic @280,140,54.14,20
         text @289,143.5,36.14,13 t="Layout"
        text @342.14,142,95.2,16 t="weft_kit::Page"
-     generic #page-basic @280,184,800,584 hov
+     generic #page-basic @280,184,800,586 hov
       generic @301,205,758,42
        heading @301,205,758,22 t="A region with a toolbar"
        text @301,229,758,18 t="A title, a line under it, the toolbar at the end of the header, and content that scrolls when it is taller than the room left."
-      generic @301,259,758,366
-       generic @301,259,758,366
+      generic @301,259,758,368
+       generic @301,259,758,368
         generic @301,259,758,342
          region #page-demo @302,260,756,340 lb="Deployments"
           generic @302,260,756,84
@@ -185,19 +185,19 @@ generic @0,0,1100,900 hov
              text @398.6,755,559.17,18 t="Mask follows the pointer"
              generic @969.77,754,51.23,20
               text @978.77,757.5,33.23,13 t="Ready"
-        text #page-note @301,609,758,16 t="Deploy pressed"
-      generic @301,637,758,62
-       generic @301,637,758,18
-        text @301,637,6.06,18 t="•"
-        text @315.06,637,743.94,18 t="Give a page a height, or a parent that lets it grow; its content scrolls inside."
-       generic @301,659,758,18
-        text @301,659,6.06,18 t="•"
-        text @315.06,659,743.94,18 t="scrolls(false) is for content that scrolls by itself, as a long virtual list does."
-       generic @301,681,758,18
-        text @301,681,6.06,18 t="•"
-        text @315.06,681,743.94,18 t="The toolbar is one stop for Tab; the arrow keys move inside it."
-      generic #page-basic:code @301,711,758,36
-       button #page-basic:code:header @301,711,758,36 lb="Code" tab
-        image #page-basic:code:header:chevron @313,722,14,14 deco
-        text @335,721,712,16 t="Code"
-       generic #page-basic:code:wrap @301,747,758,0
+        text #page-note @301,609,758,18 t="Deploy pressed"
+      generic @301,639,758,62
+       generic @301,639,758,18
+        text @301,639,6.06,18 t="•"
+        text @315.06,639,743.94,18 t="Give a page a height, or a parent that lets it grow; its content scrolls inside."
+       generic @301,661,758,18
+        text @301,661,6.06,18 t="•"
+        text @315.06,661,743.94,18 t="scrolls(false) is for content that scrolls by itself, as a long virtual list does."
+       generic @301,683,758,18
+        text @301,683,6.06,18 t="•"
+        text @315.06,683,743.94,18 t="The toolbar is one stop for Tab; the arrow keys move inside it."
+      generic #page-basic:code @301,713,758,36
+       button #page-basic:code:header @301,713,758,36 lb="Code" tab
+        image #page-basic:code:header:chevron @313,724,14,14 deco
+        text @335,723,712,16 t="Code"
+       generic #page-basic:code:wrap @301,749,758,0

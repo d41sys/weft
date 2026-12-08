@@ -1,4 +1,4 @@
-generic @0,0,1100,900
+generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft kit"
@@ -165,10 +165,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,335
+  generic #content-scroll @272,60,816,828 sc=0,0,0,365
    generic #content-top @272,60,816,0
-   generic @272,60,816,1163
-    generic #page-tabs @280,68,800,1147
+   generic @272,60,816,1193
+    generic #page-tabs @280,68,800,1177
      generic @280,68,800,95
       heading @280,68,800,34 t="Tabs"
       text @280,110,800,22 t="A strip of tabs over the panel each one opens, underlined or on a pill track, side by side or stacked."
@@ -206,7 +206,7 @@ generic @0,0,1100,900
          generic #tabs-basic:panel:2 @301,309,758,60
           generic @301,309,758,60
            text @322,330,716,18 t="What Settings shows."
-        text #tabs-note @301,381,758,18 t="Closed button.rs"
+        text #tabs-note @301,381,758,18 t="Open: Settings"
       generic @301,411,758,18
        generic @301,411,758,18
         text @301,411,7.31,18 t="•"
@@ -216,7 +216,7 @@ generic @0,0,1100,900
         image #tabs-underline:code:header:chevron @313,452,14,14 deco
         text @335,451,712,16 t="Code"
        generic #tabs-underline:code:wrap @301,477,758,0
-     generic #tabs-pill @280,522,800,190
+     generic #tabs-pill-example @280,522,800,190
       generic @301,543,758,22
        heading @301,543,758,22 t="Pill"
       generic @301,577,758,36
@@ -233,11 +233,11 @@ generic @0,0,1100,900
        generic @301,625,758,18
         text @301,625,7.31,18 t="•"
         text @316.31,625,742.69,18 t="Disabled tabs are skipped by the keys."
-      generic #tabs-pill:code @301,655,758,36
-       button #tabs-pill:code:header @301,655,758,36 lb="Code" tab
-        image #tabs-pill:code:header:chevron @313,666,14,14 deco
+      generic #tabs-pill-example:code @301,655,758,36
+       button #tabs-pill-example:code:header @301,655,758,36 lb="Code" tab
+        image #tabs-pill-example:code:header:chevron @313,666,14,14 deco
         text @335,665,712,16 t="Code"
-       generic #tabs-pill:code:wrap @301,691,758,0
+       generic #tabs-pill-example:code:wrap @301,691,758,0
      generic #tabs-vertical @280,736,800,246
       generic @301,757,758,22
        heading @301,757,758,22 t="Vertical"
@@ -271,43 +271,45 @@ generic @0,0,1100,900
         image #tabs-vertical:code:header:chevron @313,936,14,14 deco
         text @335,935,712,16 t="Code"
        generic #tabs-vertical:code:wrap @301,961,758,0
-     generic #tabs-files @280,1006,800,209
+     generic #tabs-files-example @280,1006,800,239
       generic @301,1027,758,42
        heading @301,1027,758,22 t="Closable, pinned and reordered"
        text @301,1051,758,18 t="Tabs with icons that close, a pinned one, drag or Alt and the arrows to reorder, and a menu when they overflow."
-      generic @301,1081,758,35
-       generic @301,1081,420,35
-        generic @301,1081,420,34
-         tablist #tabs-files @301,1081,420,34 lb="Open files" sc=0,0,0,0 end
-          tab #tabs-files:main.rs @301,1081,102,34 lb="main.rs" tab
-           generic @301,1085,102,24
-            status @309,1091,12,12 lb="Status"
-             generic @309,1091,12,12
-              generic @312,1094,6,6
-            image @329,1091,12,12 deco
-            text @341,1085,62,24 t="main.rs"
-           generic #tabs-files:main.rs:bar @331.6,1113.6,40.8,0.8
-          tab #tabs-files:theme.rs @407,1081,116.1,34 lb="theme.rs" tab
-           generic @407,1085,116.1,24
-            image @415,1091,12,12 deco
-            text @427,1085,68.1,24 t="theme.rs"
-            button #tabs-files:theme.rs:close @495.1,1085,24,24 lb="Close theme.rs" tab
-             image @500.1,1090,14,14 deco
-           generic #tabs-files:theme.rs:bar @407,1113,116.1,2
-          tab #tabs-files:README.md @527.1,1081,138.09,34 lb="README.md" tab
-           generic @527.1,1085,138.09,24
-            image @535.1,1091,12,12 deco
-            text @547.1,1085,90.09,24 t="README.md"
-            button #tabs-files:README.md:close @637.18,1085,24,24 lb="Close README.md" tab
-             image @642.18,1090,14,14 deco
-           generic #tabs-files:README.md:bar @568.52,1113.6,55.24,0.8
-        generic @301,1115,420,1
-      generic @301,1128,758,18
-       generic @301,1128,758,18
-        text @301,1128,7.31,18 t="•"
-        text @316.31,1128,742.69,18 t="A close button is keyed <tab>:close."
-      generic #tabs-files:code @301,1158,758,36
-       button #tabs-files:code:header @301,1158,758,36 lb="Code" tab
-        image #tabs-files:code:header:chevron @313,1169,14,14 deco
-        text @335,1168,712,16 t="Code"
-       generic #tabs-files:code:wrap @301,1194,758,0
+      generic @301,1081,758,65
+       generic @301,1081,758,65
+        generic @301,1081,420,35
+         generic @301,1081,420,34
+          tablist #tabs-files @301,1081,420,34 lb="Open files" sc=0,0,0,0 end
+           tab #tabs-files:main.rs @301,1081,102,34 lb="main.rs" tab
+            generic @301,1085,102,24
+             status @309,1091,12,12 lb="Status"
+              generic @309,1091,12,12
+               generic @312,1094,6,6
+             image @329,1091,12,12 deco
+             text @341,1085,62,24 t="main.rs"
+            generic #tabs-files:main.rs:bar @331.6,1113.6,40.8,0.8
+           tab #tabs-files:theme.rs @407,1081,116.1,34 lb="theme.rs" tab
+            generic @407,1085,116.1,24
+             image @415,1091,12,12 deco
+             text @427,1085,68.1,24 t="theme.rs"
+             button #tabs-files:theme.rs:close @495.1,1085,24,24 lb="Close theme.rs" tab
+              image @500.1,1090,14,14 deco
+            generic #tabs-files:theme.rs:bar @407,1113,116.1,2
+           tab #tabs-files:README.md @527.1,1081,138.09,34 lb="README.md" tab
+            generic @527.1,1085,138.09,24
+             image @535.1,1091,12,12 deco
+             text @547.1,1085,90.09,24 t="README.md"
+             button #tabs-files:README.md:close @637.18,1085,24,24 lb="Close README.md" tab
+              image @642.18,1090,14,14 deco
+            generic #tabs-files:README.md:bar @568.52,1113.6,55.24,0.8
+         generic @301,1115,420,1
+        text #tabs-files-note @301,1128,758,18 t="Closed button.rs"
+      generic @301,1158,758,18
+       generic @301,1158,758,18
+        text @301,1158,7.31,18 t="•"
+        text @316.31,1158,742.69,18 t="A close button is keyed <tab>:close."
+      generic #tabs-files-example:code @301,1188,758,36
+       button #tabs-files-example:code:header @301,1188,758,36 lb="Code" tab
+        image #tabs-files-example:code:header:chevron @313,1199,14,14 deco
+        text @335,1198,712,16 t="Code"
+       generic #tabs-files-example:code:wrap @301,1224,758,0

@@ -125,7 +125,7 @@ generic @0,0,1100,900
     generic #page-cta-banner @280,68,800,791
      generic @280,68,800,95
       heading @280,68,800,34 t="CtaBanner"
-      text @280,110,800,22 t="High-converting Call-to-Action section supporting split or centered layouts, trust checkmarks."
+      text @280,110,800,22 t="A call to action, split or centred, with checkmarks, an optional email field and two buttons."
       generic @280,140,800,23
        generic @280,141.5,53.06,20
         text @289,144.5,35.06,14 t="Blocks"

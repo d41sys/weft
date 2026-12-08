@@ -6,9 +6,9 @@ use weft_kit::{
     RovingFocus, RovingOutcome, Tag, Text, TextInk, Tone, TypeSize, VisuallyHidden,
 };
 
-use super::{readout, staged};
+use super::staged;
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, readout};
 
 /// The models of the Behaviour pages.
 pub struct Behaviour {
@@ -329,7 +329,7 @@ VisuallyHidden::new("unread", Text::new("3 unread messages").build(cx)).build(cx
                 .note("It takes no room and is not drawn, but is in the tree tools read."),
         )
         .example(
-            Example::new("visually-hidden-skip-link", "A skip link", skip)
+            Example::new("visually-hidden-skip-link-example", "A skip link", skip)
                 .description("show_on_focus draws it while the focus is in it.")
                 .code(
                     r#"VisuallyHidden::new("skip", Button::new("skip-link", "Skip to content").build(cx))

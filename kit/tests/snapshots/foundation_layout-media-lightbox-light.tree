@@ -180,17 +180,17 @@ generic @0,0,1100,900
          generic #media-fit-cover @301,675,200,200
           image #media-fit-cover:frame @301,675,200,200 lb="Covered"
            image @301,675,200,200 lb="Covered"
-         text @301,883,200,16 t="Cover"
+         text @384,883,34,16 t="Cover"
         generic @517,675,200,224
          generic #media-fit-contain @517,675,200,200
           image #media-fit-contain:frame @517,675,200,200 lb="Contained"
            image @518,676,198,198 lb="Contained"
-         text @517,883,200,16 t="Contain · border"
+         text @562.6,883,108.8,16 t="Contain · border"
         generic @733,675,200,224
          generic #media-fit-fill @733,675,200,200
           image #media-fit-fill:frame @733,675,200,200 lb="Stretched"
            image @733,675,200,200 lb="Stretched"
-         text @733,883,200,16 t="Fill · radius 24"
+         text @778.6,883,108.8,16 t="Fill · radius 24"
       generic #media-fit:code @301,911,758,36
        button #media-fit:code:header @301,911,758,36 lb="Code" tab
         image #media-fit:code:header:chevron @313,922,14,14 deco
@@ -206,19 +206,19 @@ generic @0,0,1100,900
          generic #media-states-pending @301,1067,200,133.33
           image #media-states-pending:frame @301,1067,200,133.33 lb="Not fetched yet"
            generic @301,1067,200,133.33
-         text @301,1208.33,200,16 t="pending"
+         text @377.2,1208.33,47.6,16 t="pending"
         generic @517,1067,200,157.33
          generic #media-states-loading @517,1067,200,133.33
           image #media-states-loading:frame @517,1067,200,133.33 lb="Still fetching"
            generic @517,1067,200,133.33
-         text @517,1208.33,200,16 t="loading(true)"
+         text @572.8,1208.33,88.4,16 t="loading(true)"
         generic @733,1067,200,157.33
          generic #media-states-failed @733,1067,200,133.33
           image #media-states-failed:frame @733,1067,200,133.33 lb="The picture did not load"
            generic @733,1067,200,133.33
             image @823,1111.67,20,20 deco
             text @770.34,1139.67,125.32,16 t="The picture did not load"
-         text @733,1208.33,200,16 t="failed"
+         text @812.6,1208.33,40.8,16 t="failed"
       generic #media-states:code @301,1236.33,758,36
        button #media-states:code:header @301,1236.33,758,36 lb="Code" tab
         image #media-states:code:header:chevron @313,1247.33,14,14 deco

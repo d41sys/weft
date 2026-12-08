@@ -112,8 +112,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,763
-    generic #page-arrow-navigation @280,68,800,747
+   generic @272,60,816,767
+    generic #page-arrow-navigation @280,68,800,751
      generic @280,68,800,95
       heading @280,68,800,34 t="ArrowNavigation"
       text @280,110,800,22 t="Arrow keys across a collection: roving focus and list navigation."
@@ -127,12 +127,12 @@ generic @0,0,1100,900
          text @575.47,141,96.25,19 t="Once UI docs"
          image @674.23,142.01,16.97,16.97 deco
         generic @575.47,161,113.25,1
-     generic #arrow-nav-roving @280,187,800,234
+     generic #arrow-nav-roving @280,187,800,236
       generic @301,208,758,42
        heading @301,208,758,22 t="RovingFocus: a toolbar"
        text @301,232,758,18 t="Left and Right move the focus, Home and End jump, and the disabled tool is skipped."
-      generic @301,262,758,60
-       generic @301,262,758,60
+      generic @301,262,758,62
+       generic @301,262,758,62
         toolbar #arrow-nav-toolbar @301,262,758,32
          button #arrow-nav-tool-0 @301,262,71.7,32 lb="Bold" ck tab
           image @313,271,14,14 deco
@@ -149,44 +149,44 @@ generic @0,0,1100,900
          button #arrow-nav-tool-4 @595.83,262,83.86,32 lb="Delete" ck=false tab
           image @607.83,271,14,14 deco
           text @627.83,270,39.86,16 t="Delete"
-        generic @301,306,758,16
-         text #arrow-nav-tool-note @301,306,91.22,16 t="Current tool: Bold"
-      generic @301,334,758,18
-       generic @301,334,758,18
-        text @301,334,7.31,18 t="•"
-        text @316.31,334,742.69,18 t="It wraps round at the ends; wrap(false) stops there."
-      generic #arrow-nav-roving:code @301,364,758,36
-       button #arrow-nav-roving:code:header @301,364,758,36 lb="Code" tab
-        image #arrow-nav-roving:code:header:chevron @313,375,14,14 deco
-        text @335,374,712,16 t="Code"
-       generic #arrow-nav-roving:code:wrap @301,400,758,0
-     generic #arrow-nav-list-nav @280,445,800,370
-      generic @301,466,758,42
-       heading @301,466,758,22 t="ListNav: a highlighted row"
-       text @301,490,758,18 t="The focus stays on the list; Up and Down move the highlight, Enter picks."
-      generic @301,520,758,196
-       generic @301,520,758,196
-        listbox #arrow-nav-list @301,520,260,168 foc tab
-         option #arrow-nav-row-0 @301,520,260,28 lb="Inbox"
-          text @311,526,240,16 t="Inbox"
-         option #arrow-nav-row-1 @301,548,260,28 lb="Drafts"
-          text @311,554,240,16 t="Drafts"
-         option #arrow-nav-row-2 @301,576,260,28 lb="Sent"
-          text @311,582,240,16 t="Sent"
-         option #arrow-nav-row-3 @301,604,260,28 lb="Archive"
-          text @311,610,240,16 t="Archive"
-         option #arrow-nav-row-4 @301,632,260,28 lb="Spam" dis
-          text @311,638,240,16 t="Spam" dis
-         option #arrow-nav-row-5 @301,660,260,28 lb="Trash"
-          text @311,666,240,16 t="Trash"
-        generic @301,700,758,16
-         text #arrow-nav-list-note @301,700,153.52,16 t="Highlighted Sent, picked Sent"
-      generic @301,728,758,18
-       generic @301,728,758,18
-        text @301,728,7.31,18 t="•"
-        text @316.31,728,742.69,18 t="This is how menus, comboboxes and the command palette keep their highlight."
-      generic #arrow-nav-list-nav:code @301,758,758,36
-       button #arrow-nav-list-nav:code:header @301,758,758,36 lb="Code" tab
-        image #arrow-nav-list-nav:code:header:chevron @313,769,14,14 deco
-        text @335,768,712,16 t="Code"
-       generic #arrow-nav-list-nav:code:wrap @301,794,758,0
+        generic @301,306,758,18
+         text #arrow-nav-tool-note @301,306,107.8,18 t="Current tool: Bold"
+      generic @301,336,758,18
+       generic @301,336,758,18
+        text @301,336,7.31,18 t="•"
+        text @316.31,336,742.69,18 t="It wraps round at the ends; wrap(false) stops there."
+      generic #arrow-nav-roving:code @301,366,758,36
+       button #arrow-nav-roving:code:header @301,366,758,36 lb="Code" tab
+        image #arrow-nav-roving:code:header:chevron @313,377,14,14 deco
+        text @335,376,712,16 t="Code"
+       generic #arrow-nav-roving:code:wrap @301,402,758,0
+     generic #arrow-nav-list-nav @280,447,800,372
+      generic @301,468,758,42
+       heading @301,468,758,22 t="ListNav: a highlighted row"
+       text @301,492,758,18 t="The focus stays on the list; Up and Down move the highlight, Enter picks."
+      generic @301,522,758,198
+       generic @301,522,758,198
+        listbox #arrow-nav-list @301,522,260,168 foc tab
+         option #arrow-nav-row-0 @301,522,260,28 lb="Inbox"
+          text @311,528,240,16 t="Inbox"
+         option #arrow-nav-row-1 @301,550,260,28 lb="Drafts"
+          text @311,556,240,16 t="Drafts"
+         option #arrow-nav-row-2 @301,578,260,28 lb="Sent"
+          text @311,584,240,16 t="Sent"
+         option #arrow-nav-row-3 @301,606,260,28 lb="Archive"
+          text @311,612,240,16 t="Archive"
+         option #arrow-nav-row-4 @301,634,260,28 lb="Spam" dis
+          text @311,640,240,16 t="Spam" dis
+         option #arrow-nav-row-5 @301,662,260,28 lb="Trash"
+          text @311,668,240,16 t="Trash"
+        generic @301,702,758,18
+         text #arrow-nav-list-note @301,702,181.43,18 t="Highlighted Sent, picked Sent"
+      generic @301,732,758,18
+       generic @301,732,758,18
+        text @301,732,7.31,18 t="•"
+        text @316.31,732,742.69,18 t="This is how menus, comboboxes and the command palette keep their highlight."
+      generic #arrow-nav-list-nav:code @301,762,758,36
+       button #arrow-nav-list-nav:code:header @301,762,758,36 lb="Code" tab
+        image #arrow-nav-list-nav:code:header:chevron @313,773,14,14 deco
+        text @335,772,712,16 t="Code"
+       generic #arrow-nav-list-nav:code:wrap @301,798,758,0

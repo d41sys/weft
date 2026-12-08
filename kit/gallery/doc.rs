@@ -2,7 +2,7 @@
 //! the component) over [`Example`]s, each a titled card with a live demo, the builder code to
 //! show on demand, and notes. Every page of the gallery is one.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 
 use weft::{Align, Cx, El, col, row, wrap_row};
 use weft_kit::{Card, CodeBlock, Collapsible, Heading, Link, Tag, Text, TextInk, TypeSize};
@@ -10,12 +10,13 @@ use weft_kit::{Card, CodeBlock, Collapsible, Heading, Link, Tag, Text, TextInk, 
 use crate::App;
 use crate::catalog::Entry;
 
-/// What the doc pages keep for themselves: the examples whose code is shown, and the one whose
-/// code was just copied.
+/// What the doc pages keep for themselves: the examples whose code is shown, the one whose
+/// code was just copied, and what the last interaction on each page did ([`say`]).
 #[derive(Debug, Default)]
 pub struct DocState {
     open_code: BTreeSet<String>,
     copied: Option<String>,
+    notes: HashMap<&'static str, String>,
 }
 
 /// A component's page: its entry's title and summary, an optional link to its Once UI page,
@@ -206,4 +207,84 @@ impl Example {
         }
         card.build(cx)
     }
+}
+
+/// The English month names, January first, for the calendars and charts.
+pub const MONTHS: [&str; 12] = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+];
+
+/// The short English weekday names, Sunday first, for the calendars.
+pub const WEEKDAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/// A muted line keyed `key` that says what a demo did or is doing now, for the reader and
+/// the scripts.
+pub fn readout(cx: &Cx, key: &str, words: impl Into<String>) -> El<App> {
+    Text::new(words.into())
+        .size(TypeSize::Sm)
+        .ink(TextInk::Muted)
+        .build(cx)
+        .key(key)
+}
+
+/// Records what the last interaction on the demo `id` did; [`note`] shows it.
+pub fn say(s: &mut App, id: &'static str, words: impl Into<String>) {
+    s.docs.notes.insert(id, words.into());
+}
+
+/// The [`readout`] keyed `<id>-note` of what the last interaction on the demo `id` did
+/// ([`say`]), or `idle` before there was one.
+pub fn note(s: &App, cx: &Cx, id: &'static str, idle: &str) -> El<App> {
+    let words = s.docs.notes.get(id).map_or(idle, String::as_str);
+    readout(cx, &format!("{id}-note"), words)
+}
+
+/// `demo` over the line that says what its last interaction did.
+pub fn with_note(cx: &Cx, demo: El<App>, note: El<App>) -> El<App> {
+    stack(cx, [demo, note])
+}
+
+/// Demos of the full width, one under another.
+pub fn stack(cx: &Cx, items: impl IntoIterator<Item = El<App>>) -> El<App> {
+    col().w_full().gap(cx.theme().spacing.s3).children(items)
+}
+
+/// An empty row that lays demos side by side, centred on the cross axis, wrapping when it
+/// is full; add them with `child` or `children`.
+pub fn demos(cx: &Cx) -> El<App> {
+    let t = cx.theme();
+    wrap_row()
+        .w_full()
+        .align(Align::Center)
+        .gap(t.spacing.s4)
+        .line_gap(t.spacing.s3)
+}
+
+/// A small mono caption naming the variant or option a demo shows.
+pub fn caption(cx: &Cx, words: &str) -> El<App> {
+    Text::new(words)
+        .size(TypeSize::Xs)
+        .ink(TextInk::Muted)
+        .mono(true)
+        .build(cx)
+}
+
+/// `demo` over its [`caption`], both centred.
+pub fn captioned(cx: &Cx, words: &str, demo: El<App>) -> El<App> {
+    col()
+        .align(Align::Center)
+        .gap(cx.theme().spacing.s2)
+        .child(demo)
+        .child(caption(cx, words))
 }

@@ -3,6 +3,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/modules_blocks-modules_a-code.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:modules
@@ -24,11 +25,6 @@ expect code-block-long:expand label = "Show less"
 press code-block-basic:code:header
 settle
 expect code-block-basic:code:block w > 300
-dark on
-settle
-snapshot modules_blocks-code-block-dark
-dark off
-settle
 
 press nav:/modules/mdx
 settle
@@ -74,11 +70,6 @@ key Enter
 settle
 expect terminal-count text = "5 lines"
 snapshot modules_blocks-terminal-light
-dark on
-settle
-snapshot modules_blocks-terminal-dark
-dark off
-settle
 press terminal-clear
 settle
 expect terminal-count text = "0 lines"

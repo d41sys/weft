@@ -7,9 +7,8 @@ use weft_kit::{
     WaveSlider, WheelPicker,
 };
 
-use super::{line, readout, stack};
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, demos, readout, stack};
 
 const SIZES: [&str; 6] = ["XS", "S", "M", "L", "XL", "XXL"];
 
@@ -195,22 +194,19 @@ pub fn angle_slider(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "angle-slider-sizes",
                 "Sizes and disabled",
-                line(
-                    cx,
-                    [
-                        AngleSlider::new("angle-slider-small", "Small", st.angle)
-                            .size(56.0)
-                            .on_change(|s: &mut App, _, a| rs(s).angle = a)
-                            .build(cx),
-                        AngleSlider::new("angle-slider-large", "Large", st.angle)
-                            .size(120.0)
-                            .on_change(|s: &mut App, _, a| rs(s).angle = a)
-                            .build(cx),
-                        AngleSlider::new("angle-slider-off", "Disabled", 270.0)
-                            .disabled(true)
-                            .build(cx),
-                    ],
-                ),
+                demos(cx).children([
+                    AngleSlider::new("angle-slider-small", "Small", st.angle)
+                        .size(56.0)
+                        .on_change(|s: &mut App, _, a| rs(s).angle = a)
+                        .build(cx),
+                    AngleSlider::new("angle-slider-large", "Large", st.angle)
+                        .size(120.0)
+                        .on_change(|s: &mut App, _, a| rs(s).angle = a)
+                        .build(cx),
+                    AngleSlider::new("angle-slider-off", "Disabled", 270.0)
+                        .disabled(true)
+                        .build(cx),
+                ]),
             )
             .code(r#"AngleSlider::new("k", "Large", angle).size(120.0).build(cx)"#),
         )
@@ -227,32 +223,29 @@ pub fn knob(s: &App, cx: &Cx) -> El<App> {
                 stack(
                     cx,
                     [
-                        line(
-                            cx,
-                            [
-                                Knob::new("knob-gain", "Gain", st.gain)
-                                    .range(-12.0, 12.0)
-                                    .step(0.5)
-                                    .decimals(1)
-                                    .unit("dB")
-                                    .bind(&st.gain_model, |s: &mut App| &mut rs(s).gain_model)
-                                    .on_change(|s: &mut App, _, v| rs(s).gain = v)
-                                    .build(cx),
-                                Knob::new("knob-cutoff", "Cutoff", st.cutoff)
-                                    .range(20.0, 20000.0)
-                                    .step(10.0)
-                                    .unit("Hz")
-                                    .size(72.0)
-                                    .bind(&st.cutoff_model, |s: &mut App| &mut rs(s).cutoff_model)
-                                    .on_change(|s: &mut App, _, v| rs(s).cutoff = v)
-                                    .build(cx),
-                                Knob::new("knob-off", "Mix", 50.0)
-                                    .range(0.0, 100.0)
-                                    .unit("%")
-                                    .disabled(true)
-                                    .build(cx),
-                            ],
-                        ),
+                        demos(cx).children([
+                            Knob::new("knob-gain", "Gain", st.gain)
+                                .range(-12.0, 12.0)
+                                .step(0.5)
+                                .decimals(1)
+                                .unit("dB")
+                                .bind(&st.gain_model, |s: &mut App| &mut rs(s).gain_model)
+                                .on_change(|s: &mut App, _, v| rs(s).gain = v)
+                                .build(cx),
+                            Knob::new("knob-cutoff", "Cutoff", st.cutoff)
+                                .range(20.0, 20000.0)
+                                .step(10.0)
+                                .unit("Hz")
+                                .size(72.0)
+                                .bind(&st.cutoff_model, |s: &mut App| &mut rs(s).cutoff_model)
+                                .on_change(|s: &mut App, _, v| rs(s).cutoff = v)
+                                .build(cx),
+                            Knob::new("knob-off", "Mix", 50.0)
+                                .range(0.0, 100.0)
+                                .unit("%")
+                                .disabled(true)
+                                .build(cx),
+                        ]),
                         readout(
                             cx,
                             "knob-readout",

@@ -190,12 +190,12 @@ generic @0,0,1100,900
         generic @301,262,758,36
          button #button-primary @301,262,80.38,36 lb="Primary" tab
           text @317,272,48.38,16 t="Primary"
-         button #button-secondary @393.38,262,99.34,36 lb="Secondary" tab
-          text @409.38,272,67.34,16 t="Secondary"
-         button #button-outline @504.72,262,78.23,36 lb="Outline" tab
-          text @521.72,272,44.23,16 t="Outline"
-         button #button-ghost @594.95,262,68.82,36 lb="Ghost" tab
-          text @610.95,272,36.82,16 t="Ghost"
+         button #button-secondary @397.38,262,99.34,36 lb="Secondary" tab
+          text @413.38,272,67.34,16 t="Secondary"
+         button #button-outline @512.72,262,78.23,36 lb="Outline" tab
+          text @529.72,272,44.23,16 t="Outline"
+         button #button-ghost @606.95,262,68.82,36 lb="Ghost" tab
+          text @622.95,272,36.82,16 t="Ghost"
         text #button-note @301,310,758,18 t="Saved"
       generic #button-variants:code @301,340,758,196
        button #button-variants:code:header @301,340,758,36 lb="Code" tab
@@ -231,14 +231,14 @@ generic @0,0,1100,900
        generic @301,636,758,40
         button #button-size-xsmall @301,644,52.25,24 lb="XSmall" tab
          text @309,649,36.25,14 t="XSmall"
-        button #button-size-compact @365.25,642,72.41,28 lb="Compact" tab
-         text @373.25,648,56.41,16 t="Compact"
-        button #button-size-small @449.66,640,57.88,32 lb="Small" tab
-         text @461.66,648,33.88,16 t="Small"
-        button #button-size-medium @519.54,638,82.18,36 lb="Medium" tab
-         text @535.54,648,50.18,16 t="Medium"
-        button #button-size-large @613.72,636,88.62,40 lb="Large" tab
-         text @637.72,646.5,40.62,19 t="Large"
+        button #button-size-compact @369.25,642,72.41,28 lb="Compact" tab
+         text @377.25,648,56.41,16 t="Compact"
+        button #button-size-small @457.66,640,57.88,32 lb="Small" tab
+         text @469.66,648,33.88,16 t="Small"
+        button #button-size-medium @531.54,638,82.18,36 lb="Medium" tab
+         text @547.54,648,50.18,16 t="Medium"
+        button #button-size-large @629.72,636,88.62,40 lb="Large" tab
+         text @653.72,646.5,40.62,19 t="Large"
       generic @301,688,758,18
        generic @301,688,758,18
         text @301,688,7.31,18 t="•"
@@ -256,13 +256,13 @@ generic @0,0,1100,900
         button #button-new @301,860,106.65,36 lb="New file" tab
          image @317,870,16,16 deco
          text @341,870,50.65,16 t="New file"
-        button #button-next @419.65,860,112.18,36 lb="Continue" tab
-         text @435.65,870,56.18,16 t="Continue"
-         image @499.84,870,16,16 deco
-        button #button-upload @543.84,854,53.51,48 lb="Upload" tab
-         generic @551.84,860,37.51,36
-          image @560.59,860,20,20 deco
-          text @551.84,882,37.51,14 t="Upload"
+        button #button-next @423.65,860,112.18,36 lb="Continue" tab
+         text @439.65,870,56.18,16 t="Continue"
+         image @503.84,870,16,16 deco
+        button #button-upload @551.84,854,53.51,48 lb="Upload" tab
+         generic @559.84,860,37.51,36
+          image @568.59,860,20,20 deco
+          text @559.84,882,37.51,14 t="Upload"
       generic #button-icons:code @301,914,758,36
        button #button-icons:code:header @301,914,758,36 lb="Code" tab
         image #button-icons:code:header:chevron @313,925,14,14 deco
@@ -277,16 +277,16 @@ generic @0,0,1100,900
         button #button-save @301,1070,86.44,36 lb="Save" tab
          image @317,1080,16,16 deco
          text @341,1080,30.44,16 t="Save"
-        button #button-done @399.44,1070,115.12,36 lb="Finish saving" dis
-         text @416.44,1080,81.12,16 t="Finish saving" dis
-        button #button-delete @526.56,1070,95.86,36 lb="Delete" tab
-         image @542.56,1080,16,16 deco
-         text @566.56,1080,39.86,16 t="Delete"
-        button #button-star @634.42,1070,101.91,36 lb="Starred" ck=false tab
-         image @650.42,1080,16,16 deco
-         text @674.42,1080,45.91,16 t="Starred"
-        button #button-off @748.34,1070,86.02,36 lb="Disabled" dis
-         text @764.34,1080,54.02,16 t="Disabled" dis
+        button #button-done @403.44,1070,115.12,36 lb="Finish saving" dis
+         text @420.44,1080,81.12,16 t="Finish saving" dis
+        button #button-delete @534.56,1070,95.86,36 lb="Delete" tab
+         image @550.56,1080,16,16 deco
+         text @574.56,1080,39.86,16 t="Delete"
+        button #button-star @646.42,1070,101.91,36 lb="Starred" ck=false tab
+         image @662.42,1080,16,16 deco
+         text @686.42,1080,45.91,16 t="Starred"
+        button #button-off @764.34,1070,86.02,36 lb="Disabled" dis
+         text @780.34,1080,54.02,16 t="Disabled" dis
       generic @301,1118,758,18
        generic @301,1118,758,18
         text @301,1118,7.31,18 t="•"
@@ -303,12 +303,12 @@ generic @0,0,1100,900
        generic @301,1284,758,36
         button #button-tone-neutral @301,1284,77.34,36 lb="Neutral" tab
          text @317,1294,45.34,16 t="Neutral"
-        button #button-tone-success @390.34,1284,84.86,36 lb="Success" tab
-         text @406.34,1294,52.86,16 t="Success"
-        button #button-tone-warning @487.2,1284,83.89,36 lb="Warning" tab
-         text @503.2,1294,51.89,16 t="Warning"
-        button #button-tone-danger @583.1,1284,77.3,36 lb="Danger" tab
-         text @599.1,1294,45.3,16 t="Danger"
+        button #button-tone-success @394.34,1284,84.86,36 lb="Success" tab
+         text @410.34,1294,52.86,16 t="Success"
+        button #button-tone-warning @495.2,1284,83.89,36 lb="Warning" tab
+         text @511.2,1294,51.89,16 t="Warning"
+        button #button-tone-danger @595.1,1284,77.3,36 lb="Danger" tab
+         text @611.1,1294,45.3,16 t="Danger"
       generic @301,1332,758,18
        generic @301,1332,758,18
         text @301,1332,7.31,18 t="•"

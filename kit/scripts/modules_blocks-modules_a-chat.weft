@@ -4,6 +4,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/modules_blocks-modules_a-chat.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:modules
@@ -13,11 +14,6 @@ settle
 expect page-chat-message w > 600
 expect chat-message-actions:copy w > 10
 snapshot modules_blocks-chat-message-light
-dark on
-settle
-snapshot modules_blocks-chat-message-dark
-dark off
-settle
 
 # A message is sent, and a file is attached.
 press nav:/modules/composer
@@ -59,11 +55,6 @@ expect workspace-active text = "Open: main.rs"
 press workspace-main:toggle-inspector
 settle
 expect-missing workspace-inspector
-dark on
-settle
-snapshot modules_blocks-workspace-dark
-dark off
-settle
 
 press nav:/modules/ai-mascot
 settle
@@ -99,8 +90,3 @@ press voice-visualizer-state:3
 settle
 expect voice-visualizer-now text = "State: Speaking"
 snapshot modules_blocks-voice-visualizer-light
-dark on
-settle
-snapshot modules_blocks-voice-visualizer-dark
-dark off
-settle

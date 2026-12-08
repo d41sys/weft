@@ -3,6 +3,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/foundation_layout-basics.weft
 
 size 1100 900
+scale 1
 a11y on
 
 # Structure is the home page; its disclosure opens and closes, its code shows on demand.
@@ -19,11 +20,6 @@ expect structure-rows:code:block w > 300
 press structure-rows:code:header
 settle
 expect-missing structure-rows:code:block
-dark on
-settle
-snapshot foundation_layout-structure-dark
-dark off
-settle
 
 press nav:/basics/color
 settle

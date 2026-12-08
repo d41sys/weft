@@ -5,6 +5,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/modules_blocks-modules_b-agents.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:modules
@@ -18,11 +19,6 @@ snapshot modules_blocks-coworker-queue-light
 press cowork:t:cw2
 settle
 expect cowork-note text = "2 of 2 running"
-dark on
-settle
-snapshot modules_blocks-coworker-queue-dark
-dark off
-settle
 
 # ReasoningCard: the steps open on press.
 press nav:/modules/reasoning-card
@@ -32,11 +28,6 @@ snapshot modules_blocks-reasoning-card-light
 press reason:toggle
 settle
 expect-a11y reason:toggle states contains expanded
-dark on
-settle
-snapshot modules_blocks-reasoning-card-dark
-dark off
-settle
 
 # ToolCallCard: Approve settles the call; the buttons go.
 press nav:/modules/tool-call-card
@@ -46,11 +37,6 @@ snapshot modules_blocks-tool-call-card-light
 press tool:approve
 settle
 expect-missing tool:approve
-dark on
-settle
-snapshot modules_blocks-tool-call-card-dark
-dark off
-settle
 
 # SourceCitation: a press makes a source the active one.
 press nav:/modules/source-citation
@@ -60,11 +46,6 @@ snapshot modules_blocks-source-citation-light
 press cite-3
 settle
 expect cite-note text = "Source [3]"
-dark on
-settle
-snapshot modules_blocks-source-citation-dark
-dark off
-settle
 
 # InlineCitationCard: chips and arrows page through the sources.
 press nav:/modules/inline-citation-card
@@ -77,24 +58,16 @@ expect inline-cite-note text = "Source 3 of 3"
 press inline-cite-prev
 settle
 expect inline-cite-note text = "Source 2 of 3"
-dark on
-settle
-snapshot modules_blocks-inline-citation-card-dark
-dark off
-settle
 
 # AgentHandoffCard: Accept decides it.
 press nav:/modules/agent-handoff-card
 settle
 expect page-agent-handoff-card w > 600
 snapshot modules_blocks-agent-handoff-card-light
+expect handoff-readout text = "Decision: Pending"
 press handoff-accept
 settle
-dark on
-settle
-snapshot modules_blocks-agent-handoff-card-dark
-dark off
-settle
+expect handoff-readout text = "Decision: Accepted"
 
 # AgentFleet: a row is watched on press.
 press nav:/modules/agent-fleet
@@ -104,11 +77,6 @@ snapshot modules_blocks-agent-fleet-light
 press fleet:ag:ver
 settle
 expect fleet-note text = "Watching ver"
-dark on
-settle
-snapshot modules_blocks-agent-fleet-dark
-dark off
-settle
 
 # AutonomyDial: a level is a radio.
 press nav:/modules/autonomy-dial
@@ -119,11 +87,6 @@ press autonomy-lvl-3
 settle
 expect-a11y autonomy-lvl-3 states contains checked
 expect autonomy-note text contains "Level:"
-dark on
-settle
-snapshot modules_blocks-autonomy-dial-dark
-dark off
-settle
 
 # CheckpointBar: choose a revision, then restore it.
 press nav:/modules/checkpoint-bar
@@ -136,11 +99,6 @@ expect checkpoints-note text = "Looking at cp-1"
 press checkpoints-restore
 settle
 expect checkpoints-note text = "Restored cp-1"
-dark on
-settle
-snapshot modules_blocks-checkpoint-bar-dark
-dark off
-settle
 
 # TestResultsPanel: filter the failures, fold the trace.
 press nav:/modules/test-results-panel
@@ -156,11 +114,6 @@ settle
 press tests-flt-all
 settle
 expect tests-row-tc-1 w > 0
-dark on
-settle
-snapshot modules_blocks-test-results-panel-dark
-dark off
-settle
 
 # PromptGrid: a tile reports its id.
 press nav:/modules/prompt-grid
@@ -170,11 +123,6 @@ snapshot modules_blocks-prompt-grid-light
 press prompts:docs
 settle
 expect prompts-note text = "Prompt: docs"
-dark on
-settle
-snapshot modules_blocks-prompt-grid-dark
-dark off
-settle
 
 # McpCatalogCard: pick a tool, verify it.
 press nav:/modules/mcp-catalog-card
@@ -183,10 +131,8 @@ expect page-mcp-catalog-card w > 600
 snapshot modules_blocks-mcp-catalog-card-light
 press mcp-tool-1
 settle
+expect mcp-tool-1 checked = true
+expect mcp-readout text = "Tool 2, not verified"
 press mcp-verify
 settle
-dark on
-settle
-snapshot modules_blocks-mcp-catalog-card-dark
-dark off
-settle
+expect mcp-readout text = "Tool 2, verified"

@@ -115,8 +115,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,564
-    generic #page-card-stack @280,68,800,548
+   generic @272,60,816,566
+    generic #page-card-stack @280,68,800,550
      generic @280,68,800,92
       heading @280,68,800,34 t="CardStack"
       text @280,110,800,22 t="Layered depth-offset interactive card deck."
@@ -124,12 +124,12 @@ generic @0,0,1100,900
        generic @280,140,54.46,20
         text @289,143,36.46,14 t="Motion"
        text @342.46,142,100.65,16 t="weft_kit::CardStack"
-     generic #card-stack-deck @280,184,800,432
+     generic #card-stack-deck @280,184,800,434
       generic @301,205,758,42
        heading @301,205,758,22 t="A deck"
        text @301,229,758,18 t="The cards behind peek out above the front one; the buttons cycle them."
-      generic @301,259,758,258
-       generic @301,259,758,258
+      generic @301,259,758,260
+       generic @301,259,758,260
         generic #card-stack-demo @301,259,758,230
          generic @318,276,724,158
           generic #card-stack-demo-card-0-d2 @342,276,676,136
@@ -153,14 +153,14 @@ generic @0,0,1100,900
            image @985,451,14,14 deco
           button #card-stack-demo-next @1014,444,28,28 lb="Next card" tab
            image @1021,451,14,14 deco
-        generic @301,501,758,16
-         text #card-stack-note @301,501,98.43,16 t="Card 2 of 3 in front"
-      generic @301,529,758,18
-       generic @301,529,758,18
-        text @301,529,7.31,18 t="•"
-        text @316.31,529,742.69,18 t="The dots under the deck jump straight to a card."
-      generic #card-stack-deck:code @301,559,758,36
-       button #card-stack-deck:code:header @301,559,758,36 lb="Code" tab
-        image #card-stack-deck:code:header:chevron @313,570,14,14 deco
-        text @335,569,712,16 t="Code"
-       generic #card-stack-deck:code:wrap @301,595,758,0
+        generic @301,501,758,18
+         text #card-stack-note @301,501,116.33,18 t="Card 2 of 3 in front"
+      generic @301,531,758,18
+       generic @301,531,758,18
+        text @301,531,7.31,18 t="•"
+        text @316.31,531,742.69,18 t="The dots under the deck jump straight to a card."
+      generic #card-stack-deck:code @301,561,758,36
+       button #card-stack-deck:code:header @301,561,758,36 lb="Code" tab
+        image #card-stack-deck:code:header:chevron @313,572,14,14 deco
+        text @335,571,712,16 t="Code"
+       generic #card-stack-deck:code:wrap @301,597,758,0

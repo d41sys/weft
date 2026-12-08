@@ -183,7 +183,7 @@ generic @0,0,1100,900
     generic #page-sparkline @280,68,800,558
      generic @280,68,800,94
       heading @280,68,800,34 t="Sparkline"
-      text @280,110,800,22 t="Interactive inline GPU vector sparkline for tables, KPI cards, and telemetry rows."
+      text @280,110,800,22 t="A small line of a value over time, for tables, figure cards and status rows."
       generic @280,140,800,22
        generic @280,141,42.95,20
         text @289,144.5,24.95,13 t="Data"

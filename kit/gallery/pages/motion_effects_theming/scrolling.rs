@@ -7,9 +7,9 @@ use weft_kit::{
     Switch, Text, TextInk, Tone, TypeSize,
 };
 
-use super::{action, play_pause, readout, staged};
+use super::{action, play_pause, staged};
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, readout};
 
 /// The models of the Scrolling pages.
 pub struct Scrolling {

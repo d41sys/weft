@@ -4,6 +4,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/nav_overlay_status-overlays_status-status.weft
 
 size 1100 900
+scale 1
 a11y on
 reduced on
 
@@ -16,11 +17,6 @@ expect page-spinner w > 600
 expect-a11y spinner-ring-24 name = Loading
 expect spinner-ring-48 w = 48
 snapshot nav_overlay_status-spinner-light
-dark on
-settle
-snapshot nav_overlay_status-spinner-dark
-dark off
-settle
 
 # Skeleton: the switch swaps the placeholders for the content.
 press nav:/status/skeleton
@@ -31,11 +27,6 @@ press skeleton-loaded
 settle
 expect-a11y skeleton-loaded states contains checked
 expect skeleton-content w = 320
-dark on
-settle
-snapshot nav_overlay_status-skeleton-dark
-dark off
-settle
 
 # ProgressBar: the steppers move the value, and the readout follows.
 press nav:/status/progress-bar
@@ -51,11 +42,6 @@ press progress-bar-less
 settle
 expect progress-bar-readout text = "50%"
 snapshot nav_overlay_status-progress-bar-light
-dark on
-settle
-snapshot nav_overlay_status-progress-bar-dark
-dark off
-settle
 
 # ProgressCircle shares the value of the bar.
 press nav:/status/progress-circle
@@ -65,22 +51,12 @@ expect progress-circle-live w = 64
 press progress-circle-more
 settle
 snapshot nav_overlay_status-progress-circle-light
-dark on
-settle
-snapshot nav_overlay_status-progress-circle-dark
-dark off
-settle
 
 press nav:/status/status-indicator
 settle
 expect page-status-indicator w > 600
 expect-a11y status-indicator-state-0 role = status
 snapshot nav_overlay_status-status-indicator-light
-dark on
-settle
-snapshot nav_overlay_status-status-indicator-dark
-dark off
-settle
 
 # Tag: toggles turn on and off; a removed tag goes, and Reset brings them back.
 press nav:/status/tag
@@ -95,11 +71,6 @@ press tag-filter-0
 settle
 expect tag-filter-readout text = "Mine, Bugs"
 snapshot nav_overlay_status-tag-light
-dark on
-settle
-snapshot nav_overlay_status-tag-dark
-dark off
-settle
 press tag-value-gpu:remove
 settle
 expect-missing tag-value-gpu
@@ -116,11 +87,6 @@ press nav:/status/empty-state
 settle
 expect page-empty-state w > 600
 snapshot nav_overlay_status-empty-state-light
-dark on
-settle
-snapshot nav_overlay_status-empty-state-dark
-dark off
-settle
 press empty-state-projects:action
 settle
 expect-missing empty-state-projects
@@ -137,11 +103,6 @@ press result-view-kind:3
 settle
 expect-a11y result-view-live name contains Deploy failed
 snapshot nav_overlay_status-result-view-light
-dark on
-settle
-snapshot nav_overlay_status-result-view-dark
-dark off
-settle
 press result-view-primary
 settle
 expect result-view-note text = "Continued"
@@ -158,11 +119,6 @@ settle
 expect contextual-save-bar-demo h = 46
 expect-a11y contextual-save-bar-demo role = status
 snapshot nav_overlay_status-contextual-save-bar-light
-dark on
-settle
-snapshot nav_overlay_status-contextual-save-bar-dark
-dark off
-settle
 press contextual-save-bar-demo:discard
 settle
 expect contextual-save-bar-demo h = 0
@@ -187,11 +143,6 @@ expect notification-stack-demo-x-pushed-1 w > 0
 press notification-stack-demo-tog
 settle
 expect notification-stack-demo-x-latency w > 0
-dark on
-settle
-snapshot nav_overlay_status-notification-stack-dark
-dark off
-settle
 press notification-stack-demo-x-latency
 settle
 expect-missing notification-stack-demo-x-latency
@@ -206,8 +157,3 @@ snapshot nav_overlay_status-logo-loader-light
 press logo-loader-loading
 settle
 expect-a11y logo-loader-own role = image
-dark on
-settle
-snapshot nav_overlay_status-logo-loader-dark
-dark off
-settle

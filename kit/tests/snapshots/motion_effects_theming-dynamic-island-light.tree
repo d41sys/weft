@@ -157,7 +157,7 @@ generic @0,0,1100,900
         generic @301,407,758,32
          button #dynamic-island-next @301,407,87.62,32 lb="Next state" tab
           text @313,415,63.62,16 t="Next state"
-         text #dynamic-island-note @396.62,415,54.4,16 t="Expanded"
+         text #dynamic-island-note @404.62,414,60.04,18 t="Expanded"
       generic @301,451,758,18
        generic @301,451,758,18
         text @301,451,6.06,18 t="•"

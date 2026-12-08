@@ -595,12 +595,12 @@ generic @0,0,1100,900 hov
          button #particle-fx-play @301,513,70.06,32 lb="Play" tab
           image @313,522,14,14 deco
           text @333,521,26.06,16 t="Play"
-         switch #particle-fx-gather @379.06,519,165.64,20 lb="Gather into a ring" ck tab
-          generic @379.06,519,36,20
-           generic #particle-fx-gather:pre @382.06,529,16,0
-           generic #particle-fx-gather:knob @398.06,522,14,14
-           generic #particle-fx-gather:post @412.06,529,0,0
-          text @423.06,520,121.64,18 t="Gather into a ring"
+         switch #particle-fx-gather @387.06,519,165.64,20 lb="Gather into a ring" ck tab
+          generic @387.06,519,36,20
+           generic #particle-fx-gather:pre @390.06,529,16,0
+           generic #particle-fx-gather:knob @406.06,522,14,14
+           generic #particle-fx-gather:post @420.06,529,0,0
+          text @431.06,520,121.64,18 t="Gather into a ring"
       generic @301,557,758,18
        generic @301,557,758,18
         text @301,557,6.06,18 t="•"

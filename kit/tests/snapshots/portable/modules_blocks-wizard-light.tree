@@ -243,7 +243,7 @@ generic @0,0,1100,900
     generic #page-wizard @280,68,800,480
      generic @280,68,800,92
       heading @280,68,800,34 t="Wizard"
-      text @280,110,800,22 t="Multi-step guided workflow shell with step indicator strip, smooth progress bar, animated step panel reveal."
+      text @280,110,800,22 t="A task in steps, with the steps on top, a progress bar, and Back, Next and Finish."
       generic @280,140,800,20
        generic @280,140,63.26,20
         text @289,143,45.26,14 t="Modules"

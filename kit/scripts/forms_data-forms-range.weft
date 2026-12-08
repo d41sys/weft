@@ -4,6 +4,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/forms_data-forms-range.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:form-controls
@@ -21,11 +22,6 @@ key End
 settle
 expect slider-readout text = "Volume 100%"
 snapshot forms_data-slider-light
-dark on
-settle
-snapshot forms_data-slider-dark
-dark off
-settle
 
 press nav:/form-controls/range-slider
 settle

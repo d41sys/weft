@@ -4,6 +4,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/gallery-shell.weft
 
 size 1100 900
+scale 1
 a11y on
 expect page-structure w > 600
 expect top-bar-title text contains Structure
@@ -33,6 +34,25 @@ press nav:/layout/flex
 settle
 expect page-flex w > 600
 expect top-bar-title text contains Layout
+
+# Back and forward show the page from its top, whatever the scroll of the page before.
+press nav:/layout/grid
+settle
+expect page-grid w > 600
+wheel 600 500 0 -400
+settle
+expect content-scroll scroll_y > 100
+back
+settle
+expect page-flex w > 600
+expect content-scroll scroll_y = 0
+wheel 600 500 0 -400
+settle
+expect content-scroll scroll_y > 100
+forward
+settle
+expect page-grid w > 600
+expect content-scroll scroll_y = 0
 
 # The Style overlay opens from the top bar and closes with its button.
 press style-toggle

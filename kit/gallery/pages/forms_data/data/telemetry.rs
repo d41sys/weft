@@ -1,16 +1,16 @@
 //! Telemetry and spatial views: petals, token usage, endpoint health, the rotation ruler, the
 //! section preview, the world map, the org chart and the trace waterfall.
 
-use weft::{Cx, El, col};
+use weft::{Cx, El};
 use weft_kit::{
     ApiHealthMonitor, ContextAttachment, GeoArc, GeoMap, GeoPin, GeoPoint, HealthCheck,
     HealthState, OrgChart, OrgNode, PetalChart, PetalSlice, RotationRuler, SectionPreview,
     TokenDay, TokenModel, TokenUsageChart, Tone, TraceSpan, TraceWaterfall,
 };
 
-use super::{note, say, st};
+use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, note, say, with_note};
 
 /// The files attached to the context meter's demo, as it starts and after a restore.
 pub fn attachments() -> Vec<ContextAttachment> {
@@ -19,15 +19,6 @@ pub fn attachments() -> Vec<ContextAttachment> {
         ContextAttachment::new("att-2", "core/src/layout.rs", 4_100),
         ContextAttachment::new("att-3", "kit/src/look.rs", 1_900),
     ]
-}
-
-/// A demo over the line that says what its last interaction did.
-fn with_note(cx: &Cx, demo: El<App>, note: El<App>) -> El<App> {
-    col()
-        .w_full()
-        .gap(cx.theme().spacing.s3)
-        .child(demo)
-        .child(note)
 }
 
 pub fn petal_chart(s: &App, cx: &Cx) -> El<App> {

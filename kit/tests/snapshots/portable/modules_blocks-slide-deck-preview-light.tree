@@ -125,7 +125,7 @@ generic @0,0,1100,900
     generic #page-slide-deck-preview @280,68,800,470
      generic @280,68,800,92
       heading @280,68,800,34 t="SlideDeckPreview"
-      text @280,110,800,22 t="Interactive slide deck & storyboard studio."
+      text @280,110,800,22 t="Slides as thumbnails beside the one on the stage, with previous and next."
       generic @280,140,800,20
        generic @280,140,53.06,20
         text @289,143,35.06,14 t="Blocks"

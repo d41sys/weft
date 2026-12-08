@@ -183,7 +183,7 @@ generic @0,0,1100,900
     generic #page-rotation-ruler @280,68,800,548
      generic @280,68,800,92
       heading @280,68,800,34 t="RotationRuler"
-      text @280,110,800,22 t="Photo and canvas straightening control featuring a live GPU vector tilted horizon preview."
+      text @280,110,800,22 t="A ruler from -45° to +45° to straighten a picture, with a preview of the horizon."
       generic @280,140,800,20
        generic @280,140,42.23,20
         text @289,143,24.23,14 t="Data"

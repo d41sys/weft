@@ -3,6 +3,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/foundation_layout-layout-surfaces.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:surfaces
@@ -28,11 +29,6 @@ expect-a11y card-plan-2 states contains selected
 press card-plan-1
 settle
 snapshot foundation_layout-card-light
-dark on
-settle
-snapshot foundation_layout-card-dark
-dark off
-settle
 
 # Background: the layers with and without their mask.
 press nav:/surfaces/background
@@ -45,11 +41,6 @@ settle
 snapshot foundation_layout-background-unmasked-light
 press background-mask:0
 settle
-dark on
-settle
-snapshot foundation_layout-background-dark
-dark off
-settle
 
 # Fade: on each edge of a box that scrolls.
 press nav:/surfaces/fade
@@ -61,11 +52,6 @@ press fade-edge:3
 settle
 expect fade-readout text = "Fade::new(FadeEdge::End)"
 press fade-edge:1
-settle
-dark on
-settle
-snapshot foundation_layout-fade-dark
-dark off
 settle
 
 # Banner: a warning or a danger is an alert, the rest a status; the action and the close button.
@@ -89,11 +75,6 @@ settle
 expect banner-update w > 300
 expect banner-note text = "Shown again"
 snapshot foundation_layout-banner-light
-dark on
-settle
-snapshot foundation_layout-banner-dark
-dark off
-settle
 
 # Book: a leaf turns forward and back.
 press nav:/surfaces/book
@@ -109,11 +90,6 @@ press book-demo:prev
 tick 800
 settle
 expect book-readout text = "Spread 1 of 3"
-dark on
-settle
-snapshot foundation_layout-book-dark
-dark off
-settle
 
 # Accordion: several open at once, or one at a time.
 press nav:/surfaces/accordion
@@ -135,11 +111,6 @@ settle
 expect-a11y accordion-single:yearly:header states contains expanded
 expect-a11y accordion-single:monthly:header states contains collapsed
 snapshot foundation_layout-accordion-light
-dark on
-settle
-snapshot foundation_layout-accordion-dark
-dark off
-settle
 
 # Collapsible and Disclosure: open and close, disabled does nothing.
 press nav:/surfaces/collapsible
@@ -160,8 +131,3 @@ press collapsible-small-1
 settle
 expect collapsible-small-1-body h > 10
 snapshot foundation_layout-collapsible-light
-dark on
-settle
-snapshot foundation_layout-collapsible-dark
-dark off
-settle

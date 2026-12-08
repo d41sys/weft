@@ -172,7 +172,7 @@ generic @0,0,1100,900
         generic @301,423,758,32
          button #flip-fx-turn @301,423,63.79,32 lb="Turn it" tab
           text @313,431,39.79,16 t="Turn it"
-         text #flip-fx-note @372.79,431,27.2,16 t="Back"
+         text #flip-fx-note @380.79,430,29.75,18 t="Back"
       generic @301,467,758,18
        generic @301,467,758,18
         text @301,467,6.06,18 t="•"

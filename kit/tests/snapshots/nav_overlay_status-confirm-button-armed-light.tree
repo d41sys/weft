@@ -210,11 +210,11 @@ generic @0,0,1100,900
        generic @301,513,758,36
         button #confirm-button-cache @301,515,99.34,32 lb="Clear cache" tab
          text @314,523,73.34,16 t="Clear cache"
-        button #confirm-button-reset @412.34,513,91.21,36 lb="Reset" tab
-         image @429.34,523,16,16 deco
-         text @451.34,523,35.21,16 t="Reset"
-        button #confirm-button-off @515.55,513,78.79,36 lb="Revoke" dis
-         text @532.55,523,44.79,16 t="Revoke" dis
+        button #confirm-button-reset @416.34,513,91.21,36 lb="Reset" tab
+         image @433.34,523,16,16 deco
+         text @455.34,523,35.21,16 t="Reset"
+        button #confirm-button-off @523.55,513,78.79,36 lb="Revoke" dis
+         text @540.55,523,44.79,16 t="Revoke" dis
       generic #confirm-button-tones:code @301,561,758,36
        button #confirm-button-tones:code:header @301,561,758,36 lb="Code" tab
         image #confirm-button-tones:code:header:chevron @313,572,14,14 deco

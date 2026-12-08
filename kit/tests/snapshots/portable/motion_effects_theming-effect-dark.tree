@@ -137,8 +137,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,647
-    generic #page-effect @280,68,800,631
+   generic @272,60,816,651
+    generic #page-effect @280,68,800,635
      generic @280,68,800,95
       heading @280,68,800,34 t="Effect"
       text @280,110,800,22 t="One slot for the interchangeable ambient effects (Once UI's Effect)."
@@ -151,12 +151,12 @@ generic @0,0,1100,900
          text @429.46,141,96.25,19 t="Once UI docs"
          image @528.22,142.01,16.97,16.97 deco
         generic @429.46,161,113.25,1
-     generic #effect-kinds @280,187,800,512
+     generic #effect-kinds @280,187,800,516
       generic @301,208,758,42
        heading @301,208,758,22 t="One slot, any effect"
        text @301,232,758,18 t="The template keeps its area, colours and content; the effect is one setting."
-      generic @301,262,758,316
-       generic @301,262,758,316
+      generic @301,262,758,320
+       generic @301,262,758,320
         generic #effect-demo @301,262,758,220
          image @301,262,1100,220 deco trim_end=1 trim_start=0
          image @301,262,1100,220 deco trim_end=1 trim_start=0
@@ -166,54 +166,54 @@ generic @0,0,1100,900
           generic @593.28,344,173.44,56
            heading @593.28,344,173.44,34 t="Same content"
            text @593.28,382,173.44,18 t="Matrix"
-        generic @301,494,758,84
+        generic @301,494,758,88
          button #effect-play @301,494,70.27,32 lb="Play" tab
           image @313,503,14,14 deco
           text @333,502,26.27,16 t="Play"
-         generic @301,534,758,44
-          button #effect-kind-0 @301,534,46.04,20 lb="None" ck=false tab
-           text @310,537,28.04,14 t="None"
-          button #effect-kind-1 @351.04,534,63.07,20 lb="Gradient" ck=false tab
-           text @360.04,537,45.07,14 t="Gradient"
-          button #effect-kind-2 @418.11,534,41.44,20 lb="Blob" ck=false tab
-           text @427.11,537,23.44,14 t="Blob"
-          button #effect-kind-3 @463.55,534,51.27,20 lb="Matrix" ck tab
-           text @472.55,537,33.27,14 t="Matrix"
-          button #effect-kind-4 @518.82,534,63.72,20 lb="Particles" ck=false tab
-           text @527.82,537,45.72,14 t="Particles"
-          button #effect-kind-5 @586.54,534,40.71,20 lb="Rain" ck=false tab
-           text @595.54,537,22.71,14 t="Rain"
-          button #effect-kind-6 @631.25,534,47.3,20 lb="Snow" ck=false tab
-           text @640.25,537,29.3,14 t="Snow"
-          button #effect-kind-7 @682.55,534,55.36,20 lb="Leaves" ck=false tab
-           text @691.55,537,37.36,14 t="Leaves"
-          button #effect-kind-8 @741.91,534,49.55,20 lb="Storm" ck=false tab
-           text @750.91,537,31.55,14 t="Storm"
-          button #effect-kind-9 @795.46,534,60.2,20 lb="Borealis" ck=false tab
-           text @804.46,537,42.2,14 t="Borealis"
-          button #effect-kind-10 @859.66,534,68.77,20 lb="Silk Mesh" ck=false tab
-           text @868.66,537,50.77,14 t="Silk Mesh"
-          button #effect-kind-11 @932.43,534,62.26,20 lb="Mercury" ck=false tab
-           text @941.43,537,44.26,14 t="Mercury"
-          button #effect-kind-12 @301,558,86.49,20 lb="Sunset Glass" ck=false tab
-           text @310,561,68.49,14 t="Sunset Glass"
-          button #effect-kind-13 @391.49,558,60.48,20 lb="Contour" ck=false tab
-           text @400.49,561,42.48,14 t="Contour"
-          button #effect-kind-14 @455.97,558,56.62,20 lb="Iris Orb" ck=false tab
-           text @464.97,561,38.62,14 t="Iris Orb"
-          button #effect-kind-15 @516.6,558,73.63,20 lb="Bayer Drift" ck=false tab
-           text @525.6,561,55.63,14 t="Bayer Drift"
-          button #effect-kind-16 @594.23,558,87.9,20 lb="Ember Bloom" ck=false tab
-           text @603.23,561,69.9,14 t="Ember Bloom"
-      generic @301,590,758,40
-       generic @301,590,758,18
-        text @301,590,7.31,18 t="•"
-        text @316.31,590,742.69,18 t="EffectKind::all() lists every kind for a picker, with name() for its words."
-       generic @301,612,758,18
-        text @301,612,7.31,18 t="•"
-        text @316.31,612,742.69,18 t="For the settings a kind has of its own, use that effect directly."
-      generic #effect-kinds:code @301,642,758,36
-       button #effect-kinds:code:header @301,642,758,36 lb="Code" tab
-        image #effect-kinds:code:header:chevron @313,653,14,14 deco
-        text @335,652,712,16 t="Code"
-       generic #effect-kinds:code:wrap @301,678,758,0
+         generic @301,538,758,44
+          button #effect-kind-0 @301,538,46.04,20 lb="None" ck=false tab
+           text @310,541,28.04,14 t="None"
+          button #effect-kind-1 @351.04,538,63.07,20 lb="Gradient" ck=false tab
+           text @360.04,541,45.07,14 t="Gradient"
+          button #effect-kind-2 @418.11,538,41.44,20 lb="Blob" ck=false tab
+           text @427.11,541,23.44,14 t="Blob"
+          button #effect-kind-3 @463.55,538,51.27,20 lb="Matrix" ck tab
+           text @472.55,541,33.27,14 t="Matrix"
+          button #effect-kind-4 @518.82,538,63.72,20 lb="Particles" ck=false tab
+           text @527.82,541,45.72,14 t="Particles"
+          button #effect-kind-5 @586.54,538,40.71,20 lb="Rain" ck=false tab
+           text @595.54,541,22.71,14 t="Rain"
+          button #effect-kind-6 @631.25,538,47.3,20 lb="Snow" ck=false tab
+           text @640.25,541,29.3,14 t="Snow"
+          button #effect-kind-7 @682.55,538,55.36,20 lb="Leaves" ck=false tab
+           text @691.55,541,37.36,14 t="Leaves"
+          button #effect-kind-8 @741.91,538,49.55,20 lb="Storm" ck=false tab
+           text @750.91,541,31.55,14 t="Storm"
+          button #effect-kind-9 @795.46,538,60.2,20 lb="Borealis" ck=false tab
+           text @804.46,541,42.2,14 t="Borealis"
+          button #effect-kind-10 @859.66,538,68.77,20 lb="Silk Mesh" ck=false tab
+           text @868.66,541,50.77,14 t="Silk Mesh"
+          button #effect-kind-11 @932.43,538,62.26,20 lb="Mercury" ck=false tab
+           text @941.43,541,44.26,14 t="Mercury"
+          button #effect-kind-12 @301,562,86.49,20 lb="Sunset Glass" ck=false tab
+           text @310,565,68.49,14 t="Sunset Glass"
+          button #effect-kind-13 @391.49,562,60.48,20 lb="Contour" ck=false tab
+           text @400.49,565,42.48,14 t="Contour"
+          button #effect-kind-14 @455.97,562,56.62,20 lb="Iris Orb" ck=false tab
+           text @464.97,565,38.62,14 t="Iris Orb"
+          button #effect-kind-15 @516.6,562,73.63,20 lb="Bayer Drift" ck=false tab
+           text @525.6,565,55.63,14 t="Bayer Drift"
+          button #effect-kind-16 @594.23,562,87.9,20 lb="Ember Bloom" ck=false tab
+           text @603.23,565,69.9,14 t="Ember Bloom"
+      generic @301,594,758,40
+       generic @301,594,758,18
+        text @301,594,7.31,18 t="•"
+        text @316.31,594,742.69,18 t="EffectKind::all() lists every kind for a picker, with name() for its words."
+       generic @301,616,758,18
+        text @301,616,7.31,18 t="•"
+        text @316.31,616,742.69,18 t="For the settings a kind has of its own, use that effect directly."
+      generic #effect-kinds:code @301,646,758,36
+       button #effect-kinds:code:header @301,646,758,36 lb="Code" tab
+        image #effect-kinds:code:header:chevron @313,657,14,14 deco
+        text @335,656,712,16 t="Code"
+       generic #effect-kinds:code:wrap @301,682,758,0

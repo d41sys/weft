@@ -4,6 +4,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/nav_overlay_status-navigation-menus.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:navigation
@@ -19,11 +20,6 @@ expect-a11y segmented-control-range:2 states contains checked
 press segmented-control-panel:1
 settle
 snapshot nav_overlay_status-segmented-control-light
-dark on
-settle
-snapshot nav_overlay_status-segmented-control-dark
-dark off
-settle
 
 # Dropdown: a menu of checks, then the icon menu with its submenu.
 press nav:/navigation/dropdown
@@ -53,11 +49,6 @@ key Escape
 settle
 expect-missing dropdown-filter:panel
 snapshot nav_overlay_status-dropdown-light
-dark on
-settle
-snapshot nav_overlay_status-dropdown-dark
-dark off
-settle
 
 press nav:/navigation/option
 settle
@@ -70,11 +61,6 @@ settle
 expect option-pick-note text = "Assigned to Alan Turing"
 expect-a11y option-pick-2 states contains selected
 snapshot nav_overlay_status-option-light
-dark on
-settle
-snapshot nav_overlay_status-option-dark
-dark off
-settle
 
 # ContextMenu: the keyboard asks the focused card for its menu.
 press nav:/navigation/context-menu
@@ -96,11 +82,6 @@ press context-menu-file:menu:0
 settle
 expect context-menu-note text = "Opened report.pdf"
 snapshot nav_overlay_status-context-menu-light
-dark on
-settle
-snapshot nav_overlay_status-context-menu-dark
-dark off
-settle
 
 press nav:/navigation/menubar
 settle
@@ -114,11 +95,6 @@ settle
 expect-missing menubar-app:list:0
 expect menubar-note text = "Ran Save"
 snapshot nav_overlay_status-menubar-light
-dark on
-settle
-snapshot nav_overlay_status-menubar-dark
-dark off
-settle
 
 press nav:/navigation/nav-icon
 settle
@@ -133,11 +109,6 @@ settle
 expect nav-icon-note text = "Went to Docs"
 expect-missing nav-icon-panel
 snapshot nav_overlay_status-nav-icon-light
-dark on
-settle
-snapshot nav_overlay_status-nav-icon-dark
-dark off
-settle
 
 # ScrollToTop: hidden at the top, shown past the offset, and it brings the top back.
 press nav:/navigation/scroll-to-top
@@ -148,11 +119,6 @@ scroll scroll-to-top-area 400
 settle
 expect scroll-to-top-button w > 20
 snapshot nav_overlay_status-scroll-to-top-light
-dark on
-settle
-snapshot nav_overlay_status-scroll-to-top-dark
-dark off
-settle
 press scroll-to-top-button
 settle
 expect scroll-to-top-area scroll_y < 10

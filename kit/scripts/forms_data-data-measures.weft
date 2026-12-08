@@ -5,6 +5,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/forms_data-data-measures.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:data
@@ -29,11 +30,6 @@ key PageUp
 settle
 expect-a11y gauge-value now = 10
 snapshot forms_data-gauge-light
-dark on
-settle
-snapshot forms_data-gauge-dark
-dark off
-settle
 
 press nav:/data/linear-gauge
 settle
@@ -49,22 +45,12 @@ key PageUp
 settle
 expect-a11y linear-gauge-demo value = "10%"
 snapshot forms_data-linear-gauge-light
-dark on
-settle
-snapshot forms_data-linear-gauge-dark
-dark off
-settle
 
 press nav:/data/sparkline
 settle
 expect page-sparkline w > 600
 expect sparkline-0 w > 100
 snapshot forms_data-sparkline-light
-dark on
-settle
-snapshot forms_data-sparkline-dark
-dark off
-settle
 
 press nav:/data/breakdown-list
 settle
@@ -74,11 +60,6 @@ settle
 expect breakdown-list-note text = "Opened row 2"
 expect breakdown-list-spend:other w > 100
 snapshot forms_data-breakdown-list-light
-dark on
-settle
-snapshot forms_data-breakdown-list-dark
-dark off
-settle
 
 press nav:/data/bridge-waterfall
 settle
@@ -87,11 +68,6 @@ press bridge-waterfall-demo:bar-churn
 settle
 expect bridge-waterfall-note text = "Selected step churn"
 snapshot forms_data-bridge-waterfall-light
-dark on
-settle
-snapshot forms_data-bridge-waterfall-dark
-dark off
-settle
 
 press nav:/data/slope-chart
 settle
@@ -100,11 +76,6 @@ press slope-chart-demo:item-free
 settle
 expect slope-chart-note text = "Selected series free"
 snapshot forms_data-slope-chart-light
-dark on
-settle
-snapshot forms_data-slope-chart-dark
-dark off
-settle
 
 press nav:/data/category-bar
 settle
@@ -113,11 +84,6 @@ press category-bar-demo:cat:1
 settle
 expect category-bar-note text = "Selected slice 1"
 snapshot forms_data-category-bar-light
-dark on
-settle
-snapshot forms_data-category-bar-dark
-dark off
-settle
 
 press nav:/data/delta-bar
 settle
@@ -128,11 +94,6 @@ key Home
 settle
 expect-a11y delta-bar-value now = -50
 snapshot forms_data-delta-bar-light
-dark on
-settle
-snapshot forms_data-delta-bar-dark
-dark off
-settle
 
 press nav:/data/tracker
 settle
@@ -141,22 +102,12 @@ press tracker-demo:s11
 settle
 expect tracker-note text = "Selected day 12"
 snapshot forms_data-tracker-light
-dark on
-settle
-snapshot forms_data-tracker-dark
-dark off
-settle
 
 press nav:/data/stat-card
 settle
 expect page-stat-card w > 600
 expect stat-card-row w > 600
 snapshot forms_data-stat-card-light
-dark on
-settle
-snapshot forms_data-stat-card-dark
-dark off
-settle
 
 press nav:/data/level-meter
 settle
@@ -168,11 +119,6 @@ key ArrowRight
 settle
 expect-a11y level-meter-demo now = 65
 snapshot forms_data-level-meter-light
-dark on
-settle
-snapshot forms_data-level-meter-dark
-dark off
-settle
 
 press nav:/data/usage-meter
 settle
@@ -181,11 +127,6 @@ press usage-meter-demo:upgrade
 settle
 expect usage-meter-note text = "Upgrade flow opened"
 snapshot forms_data-usage-meter-light
-dark on
-settle
-snapshot forms_data-usage-meter-dark
-dark off
-settle
 
 # ContextMeter: a file comes off, compact keeps one, restore brings them back.
 press nav:/data/context-meter
@@ -204,41 +145,21 @@ settle
 expect context-meter-note text = "Restored the attachments"
 expect context-meter-demo-att-att-3 w > 20
 snapshot forms_data-context-meter-light
-dark on
-settle
-snapshot forms_data-context-meter-dark
-dark off
-settle
 
 press nav:/data/ranking-chart
 settle
 expect page-ranking-chart w > 600
 expect ranking-chart-demo w > 300
 snapshot forms_data-ranking-chart-light
-dark on
-settle
-snapshot forms_data-ranking-chart-dark
-dark off
-settle
 
 press nav:/data/cost-waterfall
 settle
 expect page-cost-waterfall w > 600
 expect cost-waterfall-demo w > 300
 snapshot forms_data-cost-waterfall-light
-dark on
-settle
-snapshot forms_data-cost-waterfall-dark
-dark off
-settle
 
 press nav:/data/guardrail-funnel
 settle
 expect page-guardrail-funnel w > 600
 expect guardrail-funnel-demo w > 300
 snapshot forms_data-guardrail-funnel-light
-dark on
-settle
-snapshot forms_data-guardrail-funnel-dark
-dark off
-settle

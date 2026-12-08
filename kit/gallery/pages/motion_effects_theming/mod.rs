@@ -8,10 +8,11 @@ mod motion;
 mod scrolling;
 mod theming;
 
-use weft::{Align, Builtin, Cx, El, Runtime, Shortcuts, col, wrap_row};
-use weft_kit::{Button, ButtonSize, ButtonVariant, Text, TextInk, TypeSize};
+use weft::{Builtin, Cx, El, Runtime, Shortcuts, col};
+use weft_kit::{Button, ButtonSize, ButtonVariant};
 
 use crate::App;
+use crate::doc::demos;
 
 /// The demo models of these pages: `App::motion_effects_theming`. A page binds a part to one with
 /// `|s: &mut App| &mut s.motion_effects_theming.<field>`.
@@ -103,16 +104,7 @@ fn staged(cx: &Cx, demo: El<App>, controls: impl IntoIterator<Item = El<App>>) -
         .w_full()
         .gap(t.spacing.s3)
         .child(demo)
-        .child(controls_row(cx, controls))
-}
-
-/// A wrapping row of the controls under a demo.
-fn controls_row(cx: &Cx, controls: impl IntoIterator<Item = El<App>>) -> El<App> {
-    wrap_row()
-        .w_full()
-        .align(Align::Center)
-        .gap(cx.theme().spacing.s2)
-        .children(controls)
+        .child(demos(cx).children(controls))
 }
 
 /// A small secondary button that drives a demo.
@@ -134,14 +126,4 @@ fn play_pause(key: impl Into<String>, playing: bool) -> Button<App> {
     } else {
         action(key, "Play").icon(Builtin::Play)
     }
-}
-
-/// A line that reads back what a demo did, keyed for scripts.
-fn readout(cx: &Cx, key: &str, words: impl Into<String>) -> El<App> {
-    Text::new(words)
-        .size(TypeSize::Xs)
-        .ink(TextInk::Muted)
-        .mono(true)
-        .build(cx)
-        .key(key.to_string())
 }

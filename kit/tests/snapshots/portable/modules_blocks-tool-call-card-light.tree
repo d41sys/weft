@@ -243,7 +243,7 @@ generic @0,0,1100,900
     generic #page-tool-call-card @280,68,800,911
      generic @280,68,800,92
       heading @280,68,800,34 t="ToolCallCard"
-      text @280,110,800,22 t="Structured AI tool invocation card with status badge, args/output preview."
+      text @280,110,800,22 t="One call of an AI tool: its status, its arguments and its output."
       generic @280,140,800,20
        generic @280,140,63.26,20
         text @289,143,45.26,14 t="Modules"

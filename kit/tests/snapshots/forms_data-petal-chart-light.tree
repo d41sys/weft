@@ -183,7 +183,7 @@ generic @0,0,1100,900
     generic #page-petal-chart @280,68,800,510
      generic @280,68,800,92
       heading @280,68,800,34 t="PetalChart"
-      text @280,110,800,22 t="Soft radial bar chart featuring rounded GPU vector petals over concentric ruler-ringed tracks."
+      text @280,110,800,22 t="A radial bar chart: one rounded petal per value, over rings that mark the scale."
       generic @280,140,800,20
        generic @280,140,42.95,20
         text @289,143.5,24.95,13 t="Data"

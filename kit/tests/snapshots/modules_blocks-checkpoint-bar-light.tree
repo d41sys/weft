@@ -243,7 +243,7 @@ generic @0,0,1100,900
     generic #page-checkpoint-bar @280,68,800,446
      generic @280,68,800,92
       heading @280,68,800,34 t="CheckpointBar"
-      text @280,110,800,22 t="Interactive agent checkpoint selector with revision pills and spring-animated rewind action."
+      text @280,110,800,22 t="The checkpoints of an agent's run, to go back to one."
       generic @280,140,800,20
        generic @280,140,63.6,20
         text @289,143.5,45.6,13 t="Modules"

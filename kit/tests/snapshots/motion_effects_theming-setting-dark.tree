@@ -166,7 +166,7 @@ generic @0,0,1100,900
             generic #setting-public:post @335,481,16,0
          generic @302,503,756,1
          generic @302,504,756,42
-          text #setting-note @318,517,271.99,16 t="Email on, digest weekly, profile private"
+          text #setting-note @318,516,231.2,18 t="Email on, digest weekly, profile private"
       generic #setting-rows:code @301,559,758,36
        button #setting-rows:code:header @301,559,758,36 lb="Code" tab
         image #setting-rows:code:header:chevron @313,570,14,14 deco
@@ -190,7 +190,7 @@ generic @0,0,1100,900
            text @989.84,736,40.16,16 t="Delete"
          generic @508.46,772,549.54,1
          generic @508.46,773,549.54,42
-          text #setting-danger-note @524.46,786,197.19,16 t="Asked to delete the workspace"
+          text #setting-danger-note @524.46,785,186.16,18 t="Asked to delete the workspace"
       generic @301,828,758,18
        generic @301,828,758,18
         text @301,828,6.06,18 t="•"

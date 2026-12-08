@@ -5,6 +5,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/motion_effects_theming-effects.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:effects

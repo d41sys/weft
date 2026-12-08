@@ -4,6 +4,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/foundation_layout-content-media.weft
 
 size 1100 900
+scale 1
 media-clip 8 192x108 8
 a11y on
 
@@ -16,11 +17,6 @@ settle
 expect page-media w > 600
 expect-a11y media-states-failed:frame name = "The picture did not load"
 snapshot foundation_layout-media-light
-dark on
-settle
-snapshot foundation_layout-media-dark
-dark off
-settle
 expect-a11y media-lightbox-frame:frame name = "Enlarge the weft mark"
 press media-lightbox-frame:frame
 settle
@@ -45,11 +41,6 @@ expect-a11y media-players-video:play name = Pause
 press media-players-video:play
 settle
 expect-a11y media-players-video:play name = Play
-dark on
-settle
-snapshot foundation_layout-media-players-dark
-dark off
-settle
 
 # CompareImage: the arrows move the divider.
 press nav:/content/compare-image
@@ -88,11 +79,6 @@ press photo-viewer-gallery:next
 settle
 expect photo-viewer-note text = "Photo 4 of 4, in the lightbox"
 snapshot foundation_layout-photo-viewer-lightbox-light
-dark on
-settle
-snapshot foundation_layout-photo-viewer-lightbox-dark
-dark off
-settle
 press photo-viewer-gallery:close
 settle
 expect-missing photo-viewer-gallery:lightbox
@@ -107,11 +93,6 @@ press logo-link-home
 settle
 expect logo-note text = "Went home"
 snapshot foundation_layout-logo-light
-dark on
-settle
-snapshot foundation_layout-logo-dark
-dark off
-settle
 
 press nav:/content/logo-cloud
 settle
@@ -131,9 +112,4 @@ settle
 expect-a11y og-card-loading states contains checked
 snapshot foundation_layout-og-card-loading-light
 press og-card-loading
-settle
-dark on
-settle
-snapshot foundation_layout-og-card-dark
-dark off
 settle

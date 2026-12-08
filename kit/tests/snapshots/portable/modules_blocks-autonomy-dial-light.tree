@@ -243,7 +243,7 @@ generic @0,0,1100,900
     generic #page-autonomy-dial @280,68,800,490
      generic @280,68,800,92
       heading @280,68,800,34 t="AutonomyDial"
-      text @280,110,800,22 t="Interactive agent autonomy selector with gliding spring pill and live permission matrix."
+      text @280,110,800,22 t="How much an agent may do alone, and what it may do at that level."
       generic @280,140,800,20
        generic @280,140,63.26,20
         text @289,143,45.26,14 t="Modules"

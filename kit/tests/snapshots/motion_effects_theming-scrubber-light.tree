@@ -115,8 +115,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,566
-    generic #page-scrubber @280,68,800,550
+   generic @272,60,816,568
+    generic #page-scrubber @280,68,800,552
      generic @280,68,800,92
       heading @280,68,800,34 t="Scrubber"
       text @280,110,800,22 t="Multi-track time-positioned clip/keyframe timeline scrubber."
@@ -124,12 +124,12 @@ generic @0,0,1100,900
        generic @280,140,55.03,20
         text @289,143.5,37.03,13 t="Motion"
        text @343.03,142,122.4,16 t="weft_kit::Scrubber"
-     generic #scrubber-tracks @280,184,800,434
+     generic #scrubber-tracks @280,184,800,436
       generic @301,205,758,42
        heading @301,205,758,22 t="Tracks and clips"
        text @301,229,758,18 t="Click or drag the ruler to seek, pick a clip, zoom, or play."
-      generic @301,259,758,238
-       generic @301,259,758,238
+      generic @301,259,758,240
+       generic @301,259,758,240
         generic #scrubber-demo @301,259,758,210
          generic @314,272,732,28
           button #scrubber-demo:play @314,272,28,28 lb="Play" tab
@@ -229,17 +229,17 @@ generic @0,0,1100,900
             image @636.31,327,9,9 deco trim_end=1 trim_start=0
             generic @640.06,336,1.5,120
            generic #scrubber-demo:ph-post @645.81,327,398.19,129
-        generic @301,481,758,16
-         text #scrubber-note @301,481,170,16 t="4.2 s, zoom 1x, clip demo"
-      generic @301,509,758,40
-       generic @301,509,758,18
-        text @301,509,6.06,18 t="•"
-        text @315.06,509,743.94,18 t="The app moves the playhead while it plays; here a timer on the scrubber does."
-       generic @301,531,758,18
-        text @301,531,6.06,18 t="•"
-        text @315.06,531,743.94,18 t="Arrow keys seek once the ruler has the focus. A muted track dims its clips."
-      generic #scrubber-tracks:code @301,561,758,36
-       button #scrubber-tracks:code:header @301,561,758,36 lb="Code" tab
-        image #scrubber-tracks:code:header:chevron @313,572,14,14 deco
-        text @335,571,712,16 t="Code"
-       generic #scrubber-tracks:code:wrap @301,597,758,0
+        generic @301,481,758,18
+         text #scrubber-note @301,481,152.72,18 t="4.2 s, zoom 1x, clip demo"
+      generic @301,511,758,40
+       generic @301,511,758,18
+        text @301,511,6.06,18 t="•"
+        text @315.06,511,743.94,18 t="The app moves the playhead while it plays; here a timer on the scrubber does."
+       generic @301,533,758,18
+        text @301,533,6.06,18 t="•"
+        text @315.06,533,743.94,18 t="Arrow keys seek once the ruler has the focus. A muted track dims its clips."
+      generic #scrubber-tracks:code @301,563,758,36
+       button #scrubber-tracks:code:header @301,563,758,36 lb="Code" tab
+        image #scrubber-tracks:code:header:chevron @313,574,14,14 deco
+        text @335,573,712,16 t="Code"
+       generic #scrubber-tracks:code:wrap @301,599,758,0

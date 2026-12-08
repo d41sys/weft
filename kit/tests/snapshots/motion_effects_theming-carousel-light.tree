@@ -113,7 +113,7 @@ generic @0,0,1100,900
     generic #page-carousel @280,68,800,1182
      generic @280,68,800,94
       heading @280,68,800,34 t="Carousel"
-      text @280,110,800,22 t="Paginated horizontal Carousel with prev/next outline buttons, dot indicators, and keyboard Left/Right stepping."
+      text @280,110,800,22 t="Slides one at a time, with previous and next buttons, dots and the arrow keys."
       generic @280,140,800,22
        generic @280,141,65.11,20
         text @289,144.5,47.11,13 t="Scrolling"

@@ -243,7 +243,7 @@ generic @0,0,1100,900
     generic #page-cron-builder @280,68,800,708
      generic @280,68,800,92
       heading @280,68,800,34 t="CronBuilder"
-      text @280,110,800,22 t="Visual 5-field Cron schedule builder with segmented field tiles, quick presets."
+      text @280,110,800,22 t="The five fields of a cron schedule, with presets for the common ones."
       generic @280,140,800,20
        generic @280,140,63.6,20
         text @289,143.5,45.6,13 t="Modules"

@@ -146,7 +146,7 @@ generic @0,0,1100,900
         image #visually-hidden-text:code:header:chevron @313,335,14,14 deco
         text @335,334,712,16 t="Code"
        generic #visually-hidden-text:code:wrap @301,360,758,0
-     generic #visually-hidden-skip-link @280,405,800,188
+     generic #visually-hidden-skip-link-example @280,405,800,188
       generic @301,426,758,42
        heading @301,426,758,22 t="A skip link"
        text @301,450,758,18 t="show_on_focus draws it while the focus is in it."
@@ -157,8 +157,8 @@ generic @0,0,1100,900
         generic #visually-hidden-skip @301,480,117.41,32
          button #visually-hidden-skip-link @301,480,117.41,32 lb="Skip to content" foc tab
           text @313,488,93.41,16 t="Skip to content"
-      generic #visually-hidden-skip-link:code @301,536,758,36
-       button #visually-hidden-skip-link:code:header @301,536,758,36 lb="Code" tab
-        image #visually-hidden-skip-link:code:header:chevron @313,547,14,14 deco
+      generic #visually-hidden-skip-link-example:code @301,536,758,36
+       button #visually-hidden-skip-link-example:code:header @301,536,758,36 lb="Code" tab
+        image #visually-hidden-skip-link-example:code:header:chevron @313,547,14,14 deco
         text @335,546,712,16 t="Code"
-       generic #visually-hidden-skip-link:code:wrap @301,572,758,0
+       generic #visually-hidden-skip-link-example:code:wrap @301,572,758,0

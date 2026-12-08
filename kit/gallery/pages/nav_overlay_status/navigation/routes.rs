@@ -10,9 +10,9 @@ use weft_kit::{
     TextInk, Toggle, Tone, TypeSize,
 };
 
-use super::{NavigationState, caption, demos, model, note, say, st};
+use super::{NavigationState, model, st};
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, caption, demos, note, say, with_note};
 
 /// A quiet surface standing in for the page a navigation part sits beside.
 fn pane(cx: &Cx, words: impl Into<String>) -> El<App> {
@@ -393,7 +393,7 @@ pub fn header_menu(s: &App, cx: &Cx) -> El<App> {
         .once_ui("components/headerMenu")
         .example(
             Example::new(
-                "header-menu-wide",
+                "header-menu-wide-example",
                 "Inline",
                 col()
                     .w_full()
@@ -423,7 +423,7 @@ pub fn header_menu(s: &App, cx: &Cx) -> El<App> {
         )
         .example(
             Example::new(
-                "header-menu-narrow",
+                "header-menu-narrow-example",
                 "Behind the menu button",
                 bar("header-menu-narrow", narrow, el_gap()),
             )
@@ -547,7 +547,7 @@ pub fn pagination(s: &App, cx: &Cx) -> El<App> {
         )
         .example(
             Example::new(
-                "pagination-short",
+                "pagination-short-example",
                 "Few pages, own labels",
                 Pagination::new("pagination-short", m.page_small, 5)
                     .labels("Back", "Forward")
@@ -614,7 +614,7 @@ Tabs::panel("project", s.tab.to_string(), content)"#,
         )
         .example(
             Example::new(
-                "tabs-pill",
+                "tabs-pill-example",
                 "Pill",
                 Tabs::new(
                     "tabs-pill",
@@ -663,9 +663,11 @@ Tabs::panel("project", s.tab.to_string(), content)"#,
         )
         .example(
             Example::new(
-                "tabs-files",
+                "tabs-files-example",
                 "Closable, pinned and reordered",
-                Tabs::new("tabs-files", "Open files", files)
+                with_note(
+                    cx,
+                    Tabs::new("tabs-files", "Open files", files)
                     .selected(m.file)
                     .pinned_label("Pinned")
                     .overflow_label("All open files")
@@ -677,7 +679,7 @@ Tabs::panel("project", s.tab.to_string(), content)"#,
                             let m = st(s);
                             let name = m.files.remove(i);
                             m.file = m.file.min(m.files.len().saturating_sub(1));
-                            say(s, "tabs", format!("Closed {name}"));
+                            say(s, "tabs-files", format!("Closed {name}"));
                         },
                     )
                     .on_move(|s: &mut App, from, to| {
@@ -687,6 +689,8 @@ Tabs::panel("project", s.tab.to_string(), content)"#,
                     })
                     .build(cx)
                     .w(420.0),
+                    note(s, cx, "tabs-files", "Nothing closed yet"),
+                ),
             )
             .description("Tabs with icons that close, a pinned one, drag or Alt and the arrows to reorder, and a menu when they overflow.")
             .code(

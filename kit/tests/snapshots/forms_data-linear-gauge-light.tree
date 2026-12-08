@@ -183,7 +183,7 @@ generic @0,0,1100,900
     generic #page-linear-gauge @280,68,800,777
      generic @280,68,800,94
       heading @280,68,800,34 t="LinearGauge"
-      text @280,110,800,22 t="A threshold metric gauge bar (e.g., CPU, memory, quota, or storage usage)."
+      text @280,110,800,22 t="A value on a straight bar with thresholds, for CPU, memory, quota or storage."
       generic @280,140,800,22
        generic @280,141,42.95,20
         text @289,144.5,24.95,13 t="Data"

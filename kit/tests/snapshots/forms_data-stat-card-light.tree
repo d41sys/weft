@@ -183,7 +183,7 @@ generic @0,0,1100,900
     generic #page-stat-card @280,68,800,638
      generic @280,68,800,94
       heading @280,68,800,34 t="StatCard"
-      text @280,110,800,22 t="Dashboard KPI metric card with value, semantic delta badge, caption, and optional inline vector sparkline."
+      text @280,110,800,22 t="A key figure with its change, a caption and an optional sparkline."
       generic @280,140,800,22
        generic @280,141,42.95,20
         text @289,144.5,24.95,13 t="Data"

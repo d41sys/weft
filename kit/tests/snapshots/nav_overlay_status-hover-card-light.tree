@@ -171,7 +171,7 @@ generic @0,0,1100,900
           generic @600,502,220,120
            image @696,537,28,28 deco
            text @667.63,569,84.74,18 t="Move over me"
-        text #hover-card-note @857,553,144.65,18 t="Nothing opened yet"
+        text #hover-card-note @857,553,119.35,18 t="Nothing opened yet"
       generic #hover-card-cover:code @301,655,758,36
        button #hover-card-cover:code:header @301,655,758,36 lb="Code" tab
         image #hover-card-cover:code:header:chevron @313,666,14,14 deco

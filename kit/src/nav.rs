@@ -8,7 +8,7 @@ use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, text};
 
 use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
-use crate::look::{PRESS_SCALE, count_words, disclosure_body, disclosure_chevron, hover};
+use crate::look::{PRESS_SCALE, count_words, disclosure_body, disclosure_chevron, tone_tint};
 use crate::option_row::OptionRow;
 use crate::tag::Tag;
 
@@ -70,7 +70,7 @@ pub enum NavVariant {
     /// The row is filled.
     #[default]
     Solid,
-    /// The row has the quiet wash of a row under the pointer.
+    /// The row has a quiet wash of the accent, which darkens under the pointer.
     Subtle,
 }
 
@@ -444,7 +444,9 @@ impl<S: 'static> Ctx<'_, S> {
             .h(self.density.height())
             .focus_ring(t.colors.focus_ring);
         if here && !solid {
-            r = r.fill(hover(t));
+            // The accent's wash, so the pointer's own wash still shows over it.
+            let wash = tone_tint(t, Tone::Accent);
+            r = r.fill(wash).hover_fill(wash.with_alpha(wash.a + 0.06));
         }
         if item.dot {
             r = r.child(

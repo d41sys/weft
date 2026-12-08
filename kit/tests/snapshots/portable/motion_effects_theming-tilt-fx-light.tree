@@ -250,7 +250,7 @@ generic @0,0,1100,900 hov
            text @394.66,432,45.08,16 t="Normal"
           radio #tilt-fx-strength:2 @454.6,428,74.8,24 lb="Strong" ck tab
            text @471.04,432,41.92,16 t="Strong"
-         text #tilt-fx-note @541.4,432,80.94,16 t="Pressed 1 times"
+         text #tilt-fx-note @549.4,431,95.65,18 t="Pressed 1 times"
       generic @301,468,758,18
        generic @301,468,758,18
         text @301,468,7.31,18 t="•"

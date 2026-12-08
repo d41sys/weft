@@ -7,20 +7,16 @@ mod bars;
 mod menus;
 mod routes;
 
-use std::collections::HashMap;
-
-use weft::{Align, Cx, El, wrap_row};
+use weft::{Cx, El};
 use weft_kit::{
     ContextMenuModel, DownloadState, DropdownModel, HeaderMenuModel, MenubarModel, NavModel,
-    PageTabsModel, SidebarModel, TabsModel, Text, TextInk, TypeSize,
+    PageTabsModel, SidebarModel, TabsModel,
 };
 
 use crate::App;
 
 /// The demo models of the Navigation pages: `App::nav_overlay_status.navigation`.
 pub struct NavigationState {
-    /// What the last interaction on each page did, keyed by the page id.
-    notes: HashMap<&'static str, String>,
     // Button, IconButton.
     saving: bool,
     starred: bool,
@@ -111,7 +107,6 @@ pub struct NavigationState {
 impl Default for NavigationState {
     fn default() -> NavigationState {
         NavigationState {
-            notes: HashMap::new(),
             saving: false,
             starred: false,
             bold: true,
@@ -257,37 +252,4 @@ fn st(s: &mut App) -> &mut NavigationState {
 /// The Navigation models, read for a page.
 fn model(s: &App) -> &NavigationState {
     &s.nav_overlay_status.navigation
-}
-
-/// Records what the last interaction on the page `id` did; [`note`] shows it.
-fn say(s: &mut App, id: &'static str, words: impl Into<String>) {
-    st(s).notes.insert(id, words.into());
-}
-
-/// A quiet line keyed `<id>-note` saying what the last interaction on the page did, or `idle`
-/// before the first one.
-fn note(s: &App, cx: &Cx, id: &'static str, idle: &str) -> El<App> {
-    let words = model(s).notes.get(id).map_or(idle, String::as_str);
-    Text::new(words)
-        .size(TypeSize::Sm)
-        .ink(TextInk::Muted)
-        .build(cx)
-        .key(format!("{id}-note"))
-}
-
-/// A wrapping row of demos with the kit's gap, centred on the cross axis.
-fn demos(cx: &Cx) -> El<App> {
-    wrap_row()
-        .w_full()
-        .align(Align::Center)
-        .gap(cx.theme().spacing.s3)
-}
-
-/// A small mono caption over a demo, naming the option it shows.
-fn caption(cx: &Cx, words: &str) -> El<App> {
-    Text::new(words)
-        .size(TypeSize::Xs)
-        .ink(TextInk::Muted)
-        .mono(true)
-        .build(cx)
 }

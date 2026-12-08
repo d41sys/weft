@@ -125,7 +125,7 @@ generic @0,0,1100,900
     generic #page-family-footer @280,68,800,988
      generic @280,68,800,95
       heading @280,68,800,34 t="FamilyFooter"
-      text @280,110,800,22 t="Complete multi-column product footer with brand column, structured link groups, copyright notice."
+      text @280,110,800,22 t="A site footer with the brand, columns of links and the copyright line."
       generic @280,140,800,23
        generic @280,141.5,53.06,20
         text @289,144.5,35.06,14 t="Blocks"

@@ -183,7 +183,7 @@ generic @0,0,1100,900
     generic #page-json-viewer @280,68,800,588
      generic @280,68,800,92
       heading @280,68,800,34 t="JsonViewer"
-      text @280,110,800,22 t="Interactive collapsible JSON tree inspector."
+      text @280,110,800,22 t="JSON as a tree whose objects and arrays fold."
       generic @280,140,800,20
        generic @280,140,42.23,20
         text @289,143,24.23,14 t="Data"

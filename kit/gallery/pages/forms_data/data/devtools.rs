@@ -7,9 +7,9 @@ use weft_kit::{
     LogEntry, LogLevel, LogViewer, Segmented, SwatchSize, Text, TextInk, TypeSize,
 };
 
-use super::{note, say, st};
+use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, note, say};
 
 /// The file before the change the diff page shows.
 pub const OLD: &str = "\

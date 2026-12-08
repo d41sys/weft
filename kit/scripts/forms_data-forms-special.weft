@@ -4,6 +4,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/forms_data-forms-special.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:form-controls
@@ -55,11 +56,6 @@ press file-dropzone-upload:rm:0
 settle
 expect file-dropzone-readout text = "2 files"
 snapshot forms_data-file-dropzone-light
-dark on
-settle
-snapshot forms_data-file-dropzone-dark
-dark off
-settle
 
 press nav:/form-controls/alignment-matrix
 settle

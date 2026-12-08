@@ -111,10 +111,10 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 hov sc=0,0,0,738
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,740
    generic #content-top @272,60,816,0
-   generic @272,60,816,1566 hov
-    generic #page-mask @280,68,800,1550 hov
+   generic @272,60,816,1568 hov
+    generic #page-mask @280,68,800,1552 hov
      generic @280,68,800,94
       heading @280,68,800,34 t="Mask"
       text @280,110,800,22 t="Content seen through a soft window (Once UI's Mask)."
@@ -190,12 +190,12 @@ generic @0,0,1100,900 hov
         image #mask-linear-example:code:header:chevron @313,1170,14,14 deco
         text @335,1169,712,16 t="Code"
        generic #mask-linear-example:code:wrap @301,1195,758,0
-     generic #mask-follow-example @280,1240,800,378
+     generic #mask-follow-example @280,1240,800,380
       generic @301,1261,758,42
        heading @301,1261,758,22 t="Following the pointer"
        text @301,1285,758,18 t="Move the pointer over the picture: the window follows it on a spring."
-      generic @301,1315,758,204
-       generic @301,1315,758,204
+      generic @301,1315,758,206
+       generic @301,1315,758,206
         generic #mask-follow @301,1315,300,180
          generic #mask-follow-bg @301,1315,300,180
           generic @301,1315,300,180
@@ -279,13 +279,13 @@ generic @0,0,1100,900 hov
            generic #mask-follow:zone-5-7 @488.5,1472.5,37.5,22.5
            generic #mask-follow:zone-6-7 @526,1472.5,37.5,22.5
            generic #mask-follow:zone-7-7 @563.5,1472.5,37.5,22.5
-        text #mask-follow-readout @301,1503,758,16 t="Pointer away: the window rests in the middle"
-      generic @301,1531,758,18
-       generic @301,1531,758,18
-        text @301,1531,6.06,18 t="•"
-        text @315.06,1531,743.94,18 t="The pointer is kept to the nearest of 8 × 8 zones, so the view runs again only when it crosses one."
-      generic #mask-follow-example:code @301,1561,758,36
-       button #mask-follow-example:code:header @301,1561,758,36 lb="Code" tab
-        image #mask-follow-example:code:header:chevron @313,1572,14,14 deco
-        text @335,1571,712,16 t="Code"
-       generic #mask-follow-example:code:wrap @301,1597,758,0
+        text #mask-follow-readout @301,1503,758,18 t="Pointer away: the window rests in the middle"
+      generic @301,1533,758,18
+       generic @301,1533,758,18
+        text @301,1533,6.06,18 t="•"
+        text @315.06,1533,743.94,18 t="The pointer is kept to the nearest of 8 × 8 zones, so the view runs again only when it crosses one."
+      generic #mask-follow-example:code @301,1563,758,36
+       button #mask-follow-example:code:header @301,1563,758,36 lb="Code" tab
+        image #mask-follow-example:code:header:chevron @313,1574,14,14 deco
+        text @335,1573,712,16 t="Code"
+       generic #mask-follow-example:code:wrap @301,1599,758,0

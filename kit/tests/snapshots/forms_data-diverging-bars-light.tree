@@ -183,7 +183,7 @@ generic @0,0,1100,900 hov
     generic #page-diverging-bars @280,68,800,804 hov
      generic @280,68,800,94
       heading @280,68,800,34 t="DivergingBars"
-      text @280,110,800,22 t="Multi-row horizontal signed gain/loss bar chart sharing a vertical zero centerline."
+      text @280,110,800,22 t="Gains and losses as bars to either side of a zero line, one row each."
       generic @280,140,800,22
        generic @280,141,42.95,20
         text @289,144.5,24.95,13 t="Data"

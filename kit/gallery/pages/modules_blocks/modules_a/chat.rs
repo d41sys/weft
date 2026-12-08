@@ -10,9 +10,9 @@ use weft_kit::{
     Workspace, WorkspaceHost, WorkspaceLabels, WorkspaceModel,
 };
 
-use super::{readout, st};
+use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example};
+use crate::doc::{DocPage, Example, readout};
 
 /// The gallery's only `WorkspaceHost`: the trait hands one `WorkspaceModel` per state, so every
 /// `Workspace` in the gallery binds this one.
@@ -195,7 +195,7 @@ pub fn composer(s: &App, cx: &Cx) -> El<App> {
                                     })
                                     .build(cx),
                             )
-                            .child(readout("composer-last", last, cx)),
+                            .child(readout(cx, "composer-last", last)),
                     ),
             )
             .description("Enter sends, Shift+Enter breaks the line; @ and / open suggestions.")
@@ -299,9 +299,9 @@ pub fn conversation_item(s: &App, cx: &Cx) -> El<App> {
                             .w(360.0),
                     )
                     .child(readout(
+                        cx,
                         "conversation-item-open",
                         format!("Open: {}", m.conversation),
-                        cx,
                     )),
             )
             .description("Presence, an unread count, a pin and the selected row.")
@@ -472,9 +472,9 @@ pub fn voice_visualizer(s: &App, cx: &Cx) -> El<App> {
                             ),
                     )
                     .child(readout(
+                        cx,
                         "voice-visualizer-now",
                         format!("State: {}", m.voice.label()),
-                        cx,
                     )),
             )
             .description("Each state has its tone and motion; pressing the orb steps to the next.")
@@ -586,7 +586,7 @@ pub fn mascot_panel(s: &App, cx: &Cx) -> El<App> {
         row()
             .align(Align::Center)
             .gap(t.spacing.s3)
-            .child(readout("mascot-panel-state", "Dismissed", cx))
+            .child(readout(cx, "mascot-panel-state", "Dismissed"))
             .child(
                 Button::new("mascot-panel-restore", "Show it again")
                     .variant(ButtonVariant::Secondary)
@@ -597,7 +597,7 @@ pub fn mascot_panel(s: &App, cx: &Cx) -> El<App> {
     } else {
         MascotPanel::new(
             "mascot-panel-welcome",
-            mascot("mascot-panel-welcome:mascot", MascotState::Speaking),
+            mascot("mascot-panel-welcome-mascot", MascotState::Speaking),
             "I can summarize this thread, draft a reply or find the files it mentions.",
         )
         .title("Hi, I'm your assistant")
@@ -635,7 +635,7 @@ pub fn mascot_panel(s: &App, cx: &Cx) -> El<App> {
                 "Stacked, sunken",
                 MascotPanel::new(
                     "mascot-panel-error",
-                    mascot("mascot-panel-error:mascot", MascotState::Error),
+                    mascot("mascot-panel-error-mascot", MascotState::Error),
                     "I couldn't reach the server. Check the connection and try again.",
                 )
                 .title("Something went wrong")
@@ -722,7 +722,7 @@ pub fn workspace(s: &App, cx: &Cx) -> El<App> {
                             .build(cx)
                             .h(420.0),
                     )
-                    .child(readout("workspace-active", format!("Open: {active}"), cx)),
+                    .child(readout(cx, "workspace-active", format!("Open: {active}"))),
             )
             .description(
                 "A titlebar with the panel toggles, a sidebar, tabbed content, an inspector and a status bar.",

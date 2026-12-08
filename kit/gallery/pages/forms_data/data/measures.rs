@@ -2,7 +2,7 @@
 //! waterfalls, slopes, category and delta bars, trackers, stat cards, the level, usage and
 //! context meters, rankings, cost waterfalls and guardrail funnels.
 
-use weft::{Align, Builtin, Cx, El, col, icon, row, wrap_row};
+use weft::{Align, Builtin, Cx, El, col, icon, row};
 use weft_kit::{
     BreakdownItem, BreakdownList, BreakdownScale, BridgeWaterfall, Button, ButtonVariant,
     CategoryBar, CategorySlice, ContextMeter, ContextSegment, CostStage, CostWaterfall, DeltaBar,
@@ -11,44 +11,9 @@ use weft_kit::{
     TrackerSlice, TypeSize, UsageMeter, UsageQuota, WaterfallBar,
 };
 
-use super::{note, say, st, telemetry};
+use super::{st, telemetry, variants};
 use crate::App;
-use crate::doc::{DocPage, Example};
-
-/// A demo over the line that says what its last interaction did.
-fn with_note(cx: &Cx, demo: El<App>, note: El<App>) -> El<App> {
-    col()
-        .w_full()
-        .gap(cx.theme().spacing.s3)
-        .child(demo)
-        .child(note)
-}
-
-/// Variants side by side, each over a caption.
-fn variants(cx: &Cx, items: Vec<(&str, El<App>)>) -> El<App> {
-    let t = cx.theme();
-    wrap_row()
-        .w_full()
-        .gap(t.spacing.s4)
-        .children(items.into_iter().map(|(words, demo)| {
-            col()
-                .gap(t.spacing.s2)
-                .align(Align::Center)
-                .child(demo)
-                .child(
-                    Text::new(words)
-                        .size(TypeSize::Xs)
-                        .ink(TextInk::Muted)
-                        .mono(true)
-                        .build(cx),
-                )
-        }))
-}
-
-/// Rows of the same width, one under the other.
-fn stack(cx: &Cx, items: impl IntoIterator<Item = El<App>>) -> El<App> {
-    col().w_full().gap(cx.theme().spacing.s3).children(items)
-}
+use crate::doc::{DocPage, Example, note, say, stack, with_note};
 
 pub fn gauge(s: &App, cx: &Cx) -> El<App> {
     let d = &s.forms_data.data;

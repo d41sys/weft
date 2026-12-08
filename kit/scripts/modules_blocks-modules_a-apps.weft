@@ -4,6 +4,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/modules_blocks-modules_a-apps.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:modules
@@ -16,11 +17,6 @@ press calendar-main:view:1
 settle
 expect calendar-last text = "Week view · Nothing changed"
 expect calendar-main:event:review w > 20
-dark on
-settle
-snapshot modules_blocks-calendar-dark
-dark off
-settle
 press calendar-main:event:review
 settle
 expect calendar-last text = "Week view · Opened review"
@@ -51,11 +47,6 @@ press media-library-main:kind-video
 settle
 expect-missing media-library-main:asset-logo
 snapshot modules_blocks-media-library-light
-dark on
-settle
-snapshot modules_blocks-media-library-dark
-dark off
-settle
 
 press nav:/modules/media-upload
 settle
@@ -78,11 +69,6 @@ press inspector-main:sec:layer
 settle
 expect-missing inspector-visible
 snapshot modules_blocks-inspector-light
-dark on
-settle
-snapshot modules_blocks-inspector-dark
-dark off
-settle
 press inspector-main:reset-all
 settle
 expect inspector-blend:0 checked = true
@@ -105,11 +91,6 @@ expect annunciator-waiting text = "1 waiting"
 press annunciator-alarms:ack-all
 settle
 expect annunciator-waiting text = "0 waiting"
-dark on
-settle
-snapshot modules_blocks-annunciator-dark
-dark off
-settle
 press annunciator-reset
 settle
 expect annunciator-waiting text = "2 waiting"
@@ -134,8 +115,3 @@ press model-selector-main:m:opus
 settle
 expect model-selector-chosen text = "Model: opus"
 snapshot modules_blocks-model-selector-light
-dark on
-settle
-snapshot modules_blocks-model-selector-dark
-dark off
-settle

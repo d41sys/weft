@@ -273,10 +273,10 @@ generic @0,0,1100,900
         generic @301,600,758,32
          button #count-fx-plus-1 @301,600,38.49,32 lb="+1" tab
           text @313,608,14.49,16 t="+1"
-         button #count-fx-plus-111 @347.49,600,50.86,32 lb="+111" tab
-          text @359.49,608,26.86,16 t="+111"
-         button #count-fx-minus-50 @406.35,600,46.66,32 lb="-50" tab
-          text @418.35,608,22.66,16 t="-50"
+         button #count-fx-plus-111 @355.49,600,50.86,32 lb="+111" tab
+          text @367.49,608,26.86,16 t="+111"
+         button #count-fx-minus-50 @422.35,600,46.66,32 lb="-50" tab
+          text @434.35,608,22.66,16 t="-50"
       generic #count-fx-wheel:code @301,644,758,36
        button #count-fx-wheel:code:header @301,644,758,36 lb="Code" tab
         image #count-fx-wheel:code:header:chevron @313,655,14,14 deco

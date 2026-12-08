@@ -183,19 +183,19 @@ generic @0,0,1100,900
       generic @301,259,758,290
        generic @301,259,758,290
         generic @301,259,758,260
-         generic #speed-dial-create @933.78,347,109.22,156
-          generic #speed-dial-create:items @933.78,347,109.22,108
-           button #speed-dial-create:a:doc @942.89,347,100.11,32 lb="New doc" tab
-            image @955.89,356,14,14 deco
-            text @975.89,355,54.11,16 t="New doc"
-           button #speed-dial-create:a:issue @933.78,385,109.22,32 lb="New issue" tab
-            image @946.78,394,14,14 deco
-            text @966.78,393,63.22,16 t="New issue"
-           button #speed-dial-create:a:deploy @953.88,423,89.12,32 lb="Deploy" tab
-            image @966.88,432,14,14 deco
-            text @986.88,431,43.12,16 t="Deploy"
-          button #speed-dial-create:fab @1003,463,40,40 lb="Quick actions" tab
-           image #speed-dial-create:fab:glyph @1010.27,470.27,25.46,25.46 deco
+         generic #speed-dial-create @932.78,346,109.22,156
+          generic #speed-dial-create:items @932.78,346,109.22,108
+           button #speed-dial-create:a:doc @941.89,346,100.11,32 lb="New doc" tab
+            image @954.89,355,14,14 deco
+            text @974.89,354,54.11,16 t="New doc"
+           button #speed-dial-create:a:issue @932.78,384,109.22,32 lb="New issue" tab
+            image @945.78,393,14,14 deco
+            text @965.78,392,63.22,16 t="New issue"
+           button #speed-dial-create:a:deploy @952.88,422,89.12,32 lb="Deploy" tab
+            image @965.88,431,14,14 deco
+            text @985.88,430,43.12,16 t="Deploy"
+          button #speed-dial-create:fab @1002,462,40,40 lb="Quick actions" tab
+           image #speed-dial-create:fab:glyph @1009.27,469.27,25.46,25.46 deco
         text #speed-dial-note @301,531,758,18 t="Press the plus."
       generic @301,561,758,18
        generic @301,561,758,18

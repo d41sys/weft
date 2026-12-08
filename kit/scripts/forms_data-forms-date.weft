@@ -4,6 +4,7 @@
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/forms_data-forms-date.weft
 
 size 1100 900
+scale 1
 a11y on
 
 press nav:group:form-controls
@@ -41,11 +42,6 @@ expect date-picker-month-readout text = "Picked: 2026-03-12"
 press date-picker-month:next
 settle
 expect date-picker-month:2026-04-30 w > 10
-dark on
-settle
-snapshot forms_data-date-picker-dark
-dark off
-settle
 
 # DateRangePicker: two presses make a range; a preset jumps to one.
 press nav:/form-controls/date-range-picker

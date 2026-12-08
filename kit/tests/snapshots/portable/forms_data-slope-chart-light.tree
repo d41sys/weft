@@ -183,7 +183,7 @@ generic @0,0,1100,900
     generic #page-slope-chart @280,68,800,996
      generic @280,68,800,92
       heading @280,68,800,34 t="SlopeChart"
-      text @280,110,800,22 t="Interactive 2-point before/after SlopeChart connecting left and right vertical value rails."
+      text @280,110,800,22 t="Values before and after, joined by lines between two vertical rails."
       generic @280,140,800,20
        generic @280,140,42.23,20
         text @289,143,24.23,14 t="Data"

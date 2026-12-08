@@ -183,7 +183,7 @@ generic @0,0,1100,900
     generic #page-line-chart @280,68,800,1056
      generic @280,68,800,94
       heading @280,68,800,34 t="LineChart"
-      text @280,110,800,22 t="Interactive multi-series vector line chart."
+      text @280,110,800,22 t="Lines of one or more series over an x axis, with hover."
       generic @280,140,800,22
        generic @280,141,42.95,20
         text @289,144.5,24.95,13 t="Data"

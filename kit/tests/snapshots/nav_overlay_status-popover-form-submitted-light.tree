@@ -125,7 +125,7 @@ generic @0,0,1100,900
     generic #page-popover-form @280,68,800,741
      generic @280,68,800,92
       heading @280,68,800,34 t="PopoverForm"
-      text @280,110,800,22 t="Spring-expanding inline form transitioning between trigger, open form, and confirmation."
+      text @280,110,800,22 t="A button that opens into a small form and then shows that it was sent."
       generic @280,140,800,20
        generic @280,140,64.71,20
         text @289,143.5,46.71,13 t="Overlays"

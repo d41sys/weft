@@ -243,7 +243,7 @@ generic @0,0,1100,900
     generic #page-team-roster @280,68,800,945
      generic @280,68,800,92
       heading @280,68,800,34 t="TeamRoster"
-      text @280,110,800,22 t="Role-filterable team roster with initials avatars, live online dots, and selection state."
+      text @280,110,800,22 t="Team members with avatars, roles and who is online, filtered by role."
       generic @280,140,800,20
        generic @280,140,63.6,20
         text @289,143.5,45.6,13 t="Modules"
