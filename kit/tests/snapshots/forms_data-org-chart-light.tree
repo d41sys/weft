@@ -1,0 +1,261 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1290
+   navigation #nav @21,133,230,2036 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,1426
+     generic #nav:group:data:body @21,635,230,1426
+      link #nav:/data/bar-chart @37,635,214,32 lb="BarChart" tab
+       text @47,643,194,16 t="BarChart"
+      link #nav:/data/line-chart @37,669,214,32 lb="LineChart" tab
+       text @47,677,194,16 t="LineChart"
+      link #nav:/data/line-bar-chart @37,703,214,32 lb="LineBarChart" tab
+       text @47,711,194,16 t="LineBarChart"
+      link #nav:/data/pie-chart @37,737,214,32 lb="PieChart" tab
+       text @47,745,194,16 t="PieChart"
+      link #nav:/data/radar-chart @37,771,214,32 lb="RadarChart" tab
+       text @47,779,194,16 t="RadarChart"
+      link #nav:/data/funnel-chart @37,805,214,32 lb="FunnelChart" tab
+       text @47,813,194,16 t="FunnelChart"
+      link #nav:/data/candlestick-chart @37,839,214,32 lb="CandlestickChart" tab
+       text @47,847,194,16 t="CandlestickChart"
+      link #nav:/data/stacked-bar-chart @37,873,214,32 lb="StackedBarChart" tab
+       text @47,881,194,16 t="StackedBarChart"
+      link #nav:/data/diverging-bars @37,907,214,32 lb="DivergingBars" tab
+       text @47,915,194,16 t="DivergingBars"
+      link #nav:/data/treemap @37,941,214,32 lb="Treemap" tab
+       text @47,949,194,16 t="Treemap"
+      link #nav:/data/heatmap @37,975,214,32 lb="Heatmap" tab
+       text @47,983,194,16 t="Heatmap"
+      link #nav:/data/contribution-calendar @37,1009,214,32 lb="ContributionCalendar" tab
+       text @47,1017,194,16 t="ContributionCalendar"
+      link #nav:/data/gantt-chart @37,1043,214,32 lb="GanttChart" tab
+       text @47,1051,194,16 t="GanttChart"
+      link #nav:/data/calendar-schedule @37,1077,214,32 lb="CalendarSchedule" tab
+       text @47,1085,194,16 t="CalendarSchedule"
+      link #nav:/data/gauge @37,1111,214,32 lb="Gauge" tab
+       text @47,1119,194,16 t="Gauge"
+      link #nav:/data/linear-gauge @37,1145,214,32 lb="LinearGauge" tab
+       text @47,1153,194,16 t="LinearGauge"
+      link #nav:/data/sparkline @37,1179,214,32 lb="Sparkline" tab
+       text @47,1187,194,16 t="Sparkline"
+      link #nav:/data/breakdown-list @37,1213,214,32 lb="BreakdownList" tab
+       text @47,1221,194,16 t="BreakdownList"
+      link #nav:/data/bridge-waterfall @37,1247,214,32 lb="BridgeWaterfall" tab
+       text @47,1255,194,16 t="BridgeWaterfall"
+      link #nav:/data/slope-chart @37,1281,214,32 lb="SlopeChart" tab
+       text @47,1289,194,16 t="SlopeChart"
+      link #nav:/data/category-bar @37,1315,214,32 lb="CategoryBar" tab
+       text @47,1323,194,16 t="CategoryBar"
+      link #nav:/data/delta-bar @37,1349,214,32 lb="DeltaBar" tab
+       text @47,1357,194,16 t="DeltaBar"
+      link #nav:/data/tracker @37,1383,214,32 lb="Tracker" tab
+       text @47,1391,194,16 t="Tracker"
+      link #nav:/data/petal-chart @37,1417,214,32 lb="PetalChart" tab
+       text @47,1425,194,16 t="PetalChart"
+      link #nav:/data/token-usage-chart @37,1451,214,32 lb="TokenUsageChart" tab
+       text @47,1459,194,16 t="TokenUsageChart"
+      link #nav:/data/api-health-monitor @37,1485,214,32 lb="ApiHealthMonitor" tab
+       text @47,1493,194,16 t="ApiHealthMonitor"
+      link #nav:/data/rotation-ruler @37,1519,214,32 lb="RotationRuler" tab
+       text @47,1527,194,16 t="RotationRuler"
+      link #nav:/data/section-preview @37,1553,214,32 lb="SectionPreview" tab
+       text @47,1561,194,16 t="SectionPreview"
+      link #nav:/data/geo-map @37,1587,214,32 lb="GeoMap" tab
+       text @47,1595,194,16 t="GeoMap"
+      link #nav:/data/org-chart @37,1621,214,32 lb="OrgChart" tab
+       text @47,1629,194,16 t="OrgChart"
+      link #nav:/data/trace-waterfall @37,1655,214,32 lb="TraceWaterfall" tab
+       text @47,1663,194,16 t="TraceWaterfall"
+      link #nav:/data/stat-card @37,1689,214,32 lb="StatCard" tab
+       text @47,1697,194,16 t="StatCard"
+      link #nav:/data/level-meter @37,1723,214,32 lb="LevelMeter" tab
+       text @47,1731,194,16 t="LevelMeter"
+      link #nav:/data/usage-meter @37,1757,214,32 lb="UsageMeter" tab
+       text @47,1765,194,16 t="UsageMeter"
+      link #nav:/data/context-meter @37,1791,214,32 lb="ContextMeter" tab
+       text @47,1799,194,16 t="ContextMeter"
+      link #nav:/data/ranking-chart @37,1825,214,32 lb="RankingChart" tab
+       text @47,1833,194,16 t="RankingChart"
+      link #nav:/data/cost-waterfall @37,1859,214,32 lb="CostWaterfall" tab
+       text @47,1867,194,16 t="CostWaterfall"
+      link #nav:/data/guardrail-funnel @37,1893,214,32 lb="GuardrailFunnel" tab
+       text @47,1901,194,16 t="GuardrailFunnel"
+      link #nav:/data/json-viewer @37,1927,214,32 lb="JsonViewer" tab
+       text @47,1935,194,16 t="JsonViewer"
+      link #nav:/data/log-viewer @37,1961,214,32 lb="LogViewer" tab
+       text @47,1969,194,16 t="LogViewer"
+      link #nav:/data/diff @37,1995,214,32 lb="Diff" tab
+       text @47,2003,194,16 t="Diff"
+      link #nav:/data/chart-parts @37,2029,214,32 lb="ChartParts" tab
+       text @47,2037,194,16 t="ChartParts"
+    button #nav:group:effects @21,2063,230,32 lb="Effects" tab
+     text @31,2071,188,16 t="Effects"
+     image @227,2072,14,14 deco
+    generic #nav:group:effects:wrap @21,2097,230,0
+    button #nav:group:modules @21,2099,230,32 lb="Modules" tab
+     text @31,2107,188,16 t="Modules"
+     image @227,2108,14,14 deco
+    generic #nav:group:modules:wrap @21,2133,230,0
+    button #nav:group:blocks @21,2135,230,32 lb="Blocks" tab
+     text @31,2143,188,16 t="Blocks"
+     image @227,2144,14,14 deco
+    generic #nav:group:blocks:wrap @21,2169,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,672,18 t="Data / OrgChart"
+   radiogroup #theme @952,14,92,32 lb="Appearance"
+    generic #theme:glide @956,18,84,24
+     generic #theme:pre @956,18,54.67,24
+     generic #theme:pill @1010.67,18,29.33,24
+     generic #theme:post @1040,18,0,24
+    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
+     image @964,24,12,12 deco
+    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
+     image @992,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,611
+    generic #page-org-chart @280,68,800,595
+     generic @280,68,800,92
+      heading @280,68,800,34 t="OrgChart"
+      text @280,110,800,22 t="A top-down organization chart with selectable people and folding branches."
+      generic @280,140,800,20
+       generic @280,140,42.95,20
+        text @289,143.5,24.95,13 t="Data"
+       text @330.95,142,122.4,16 t="weft_kit::OrgChart"
+     generic #org-chart-basic @280,184,800,479
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A team tree"
+       text @301,229,758,18 t="A tidy top-down tree; a branch folds under its head."
+      generic @301,259,758,335
+       generic @301,259,758,335
+        tree #org-chart-demo @301,259,758,305 lb="Organization"
+         generic @301,259,758,13
+          text @301,259,145.11,13 t="Clara Lindqvist · VP Design"
+          text @1004.6,259,54.4,13 t="6 people"
+         generic @301,280,758,284 sc=0,0,0,0 end
+          generic @399,280,562,284
+           image @399,280,562,284 deco trim_end=1 trim_start=0
+           image @399,280,562,284 deco trim_end=1 trim_start=0
+           button #org-chart-demo:node-ceo @595,290,170,64 lb="Elena Rostova, Chief Executive, 2 direct reports" tab
+            generic @606,308,28,28
+             text @613.2,315.5,13.6,13 t="ER"
+            generic @643,299,111,46
+             text @643,299,111,16 t="Elena Rostova"
+             text @643,317,111,13 t="Chief Executive"
+             text @643,332,111,13 t="EXEC"
+           button #org-chart-demo:toggle-ceo @663,345,34,18 lb="Collapse Elena Rostova (2 reports)" tab
+            image @671.1,349.5,9,9 deco
+            text @682.1,347.5,6.8,13 t="2"
+           button #org-chart-demo:node-eng @503,384,170,64 lb="Marcus Chen, VP Engineering, 2 direct reports" tab
+            generic @514,402,28,28
+             text @521.2,409.5,13.6,13 t="MC"
+            generic @551,393,111,46
+             text @551,393,111,16 t="Marcus Chen"
+             text @551,411,111,13 t="VP Engineering"
+             text @551,426,111,13 t="CORE"
+           button #org-chart-demo:toggle-eng @571,439,34,18 lb="Collapse Marcus Chen (2 reports)" tab
+            image @579.1,443.5,9,9 deco
+            text @590.1,441.5,6.8,13 t="2"
+           button #org-chart-demo:node-gpu @411,478,170,64 lb="Sora Sato, Graphics Lead" tab
+            generic @422,496,28,28
+             text @429.2,503.5,13.6,13 t="SS"
+            generic @459,487,111,46
+             text @459,487,111,16 t="Sora Sato"
+             text @459,505,111,13 t="Graphics Lead"
+             text @459,520,111,13 t="METAL"
+           button #org-chart-demo:node-a11y @595,478,170,64 lb="Nadia Al-Mansoor, A11y Lead" tab
+            generic @606,496,28,28
+             text @613.2,503.5,13.6,13 t="NA"
+            generic @643,487,111,46
+             text @643,487,111,16 t="Nadia Al-Mansoor"
+             text @643,505,111,13 t="A11y Lead"
+             text @643,520,111,13 t="ACCESS"
+           button #org-chart-demo:node-des @779,384,170,64 lb="Clara Lindqvist, VP Design, 1 direct reports" tab
+            generic @790.5,402,28,28
+             text @797.7,409.5,13.6,13 t="CL"
+            generic @827.5,393,110,46
+             text @827.5,393,110,16 t="Clara Lindqvist"
+             text @827.5,411,110,13 t="VP Design"
+             text @827.5,426,110,13 t="SYSTEMS"
+           button #org-chart-demo:toggle-des @847,439,34,18 lb="Collapse Clara Lindqvist (1 reports)" tab
+            image @855.1,443.5,9,9 deco
+            text @866.1,441.5,6.8,13 t="1"
+           button #org-chart-demo:node-tok @779,478,170,64 lb="Tomasz Nowak, Design Tokens" tab
+            generic @790,496,28,28
+             text @797.2,503.5,13.6,13 t="TN"
+            generic @827,487,111,46
+             text @827,487,111,16 t="Tomasz Nowak"
+             text @827,505,111,13 t="Design Tokens"
+             text @827,520,111,13 t="CRAFT"
+        text #org-chart-note @301,576,758,18 t="Expanded eng"
+      generic #org-chart-basic:code @301,606,758,36
+       button #org-chart-basic:code:header @301,606,758,36 lb="Code" tab
+        image #org-chart-basic:code:header:chevron @313,617,14,14 deco
+        text @335,616,712,16 t="Code"
+       generic #org-chart-basic:code:wrap @301,642,758,0

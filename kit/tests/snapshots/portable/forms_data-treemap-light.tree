@@ -1,0 +1,322 @@
+generic @0,0,1100,900 hov
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1290
+   navigation #nav @21,133,230,2036 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,1426
+     generic #nav:group:data:body @21,635,230,1426
+      link #nav:/data/bar-chart @37,635,214,32 lb="BarChart" tab
+       text @47,643,194,16 t="BarChart"
+      link #nav:/data/line-chart @37,669,214,32 lb="LineChart" tab
+       text @47,677,194,16 t="LineChart"
+      link #nav:/data/line-bar-chart @37,703,214,32 lb="LineBarChart" tab
+       text @47,711,194,16 t="LineBarChart"
+      link #nav:/data/pie-chart @37,737,214,32 lb="PieChart" tab
+       text @47,745,194,16 t="PieChart"
+      link #nav:/data/radar-chart @37,771,214,32 lb="RadarChart" tab
+       text @47,779,194,16 t="RadarChart"
+      link #nav:/data/funnel-chart @37,805,214,32 lb="FunnelChart" tab
+       text @47,813,194,16 t="FunnelChart"
+      link #nav:/data/candlestick-chart @37,839,214,32 lb="CandlestickChart" tab
+       text @47,847,194,16 t="CandlestickChart"
+      link #nav:/data/stacked-bar-chart @37,873,214,32 lb="StackedBarChart" tab
+       text @47,881,194,16 t="StackedBarChart"
+      link #nav:/data/diverging-bars @37,907,214,32 lb="DivergingBars" tab
+       text @47,915,194,16 t="DivergingBars"
+      link #nav:/data/treemap @37,941,214,32 lb="Treemap" tab
+       text @47,949,194,16 t="Treemap"
+      link #nav:/data/heatmap @37,975,214,32 lb="Heatmap" tab
+       text @47,983,194,16 t="Heatmap"
+      link #nav:/data/contribution-calendar @37,1009,214,32 lb="ContributionCalendar" tab
+       text @47,1017,194,16 t="ContributionCalendar"
+      link #nav:/data/gantt-chart @37,1043,214,32 lb="GanttChart" tab
+       text @47,1051,194,16 t="GanttChart"
+      link #nav:/data/calendar-schedule @37,1077,214,32 lb="CalendarSchedule" tab
+       text @47,1085,194,16 t="CalendarSchedule"
+      link #nav:/data/gauge @37,1111,214,32 lb="Gauge" tab
+       text @47,1119,194,16 t="Gauge"
+      link #nav:/data/linear-gauge @37,1145,214,32 lb="LinearGauge" tab
+       text @47,1153,194,16 t="LinearGauge"
+      link #nav:/data/sparkline @37,1179,214,32 lb="Sparkline" tab
+       text @47,1187,194,16 t="Sparkline"
+      link #nav:/data/breakdown-list @37,1213,214,32 lb="BreakdownList" tab
+       text @47,1221,194,16 t="BreakdownList"
+      link #nav:/data/bridge-waterfall @37,1247,214,32 lb="BridgeWaterfall" tab
+       text @47,1255,194,16 t="BridgeWaterfall"
+      link #nav:/data/slope-chart @37,1281,214,32 lb="SlopeChart" tab
+       text @47,1289,194,16 t="SlopeChart"
+      link #nav:/data/category-bar @37,1315,214,32 lb="CategoryBar" tab
+       text @47,1323,194,16 t="CategoryBar"
+      link #nav:/data/delta-bar @37,1349,214,32 lb="DeltaBar" tab
+       text @47,1357,194,16 t="DeltaBar"
+      link #nav:/data/tracker @37,1383,214,32 lb="Tracker" tab
+       text @47,1391,194,16 t="Tracker"
+      link #nav:/data/petal-chart @37,1417,214,32 lb="PetalChart" tab
+       text @47,1425,194,16 t="PetalChart"
+      link #nav:/data/token-usage-chart @37,1451,214,32 lb="TokenUsageChart" tab
+       text @47,1459,194,16 t="TokenUsageChart"
+      link #nav:/data/api-health-monitor @37,1485,214,32 lb="ApiHealthMonitor" tab
+       text @47,1493,194,16 t="ApiHealthMonitor"
+      link #nav:/data/rotation-ruler @37,1519,214,32 lb="RotationRuler" tab
+       text @47,1527,194,16 t="RotationRuler"
+      link #nav:/data/section-preview @37,1553,214,32 lb="SectionPreview" tab
+       text @47,1561,194,16 t="SectionPreview"
+      link #nav:/data/geo-map @37,1587,214,32 lb="GeoMap" tab
+       text @47,1595,194,16 t="GeoMap"
+      link #nav:/data/org-chart @37,1621,214,32 lb="OrgChart" tab
+       text @47,1629,194,16 t="OrgChart"
+      link #nav:/data/trace-waterfall @37,1655,214,32 lb="TraceWaterfall" tab
+       text @47,1663,194,16 t="TraceWaterfall"
+      link #nav:/data/stat-card @37,1689,214,32 lb="StatCard" tab
+       text @47,1697,194,16 t="StatCard"
+      link #nav:/data/level-meter @37,1723,214,32 lb="LevelMeter" tab
+       text @47,1731,194,16 t="LevelMeter"
+      link #nav:/data/usage-meter @37,1757,214,32 lb="UsageMeter" tab
+       text @47,1765,194,16 t="UsageMeter"
+      link #nav:/data/context-meter @37,1791,214,32 lb="ContextMeter" tab
+       text @47,1799,194,16 t="ContextMeter"
+      link #nav:/data/ranking-chart @37,1825,214,32 lb="RankingChart" tab
+       text @47,1833,194,16 t="RankingChart"
+      link #nav:/data/cost-waterfall @37,1859,214,32 lb="CostWaterfall" tab
+       text @47,1867,194,16 t="CostWaterfall"
+      link #nav:/data/guardrail-funnel @37,1893,214,32 lb="GuardrailFunnel" tab
+       text @47,1901,194,16 t="GuardrailFunnel"
+      link #nav:/data/json-viewer @37,1927,214,32 lb="JsonViewer" tab
+       text @47,1935,194,16 t="JsonViewer"
+      link #nav:/data/log-viewer @37,1961,214,32 lb="LogViewer" tab
+       text @47,1969,194,16 t="LogViewer"
+      link #nav:/data/diff @37,1995,214,32 lb="Diff" tab
+       text @47,2003,194,16 t="Diff"
+      link #nav:/data/chart-parts @37,2029,214,32 lb="ChartParts" tab
+       text @47,2037,194,16 t="ChartParts"
+    button #nav:group:effects @21,2063,230,32 lb="Effects" tab
+     text @31,2071,188,16 t="Effects"
+     image @227,2072,14,14 deco
+    generic #nav:group:effects:wrap @21,2097,230,0
+    button #nav:group:modules @21,2099,230,32 lb="Modules" tab
+     text @31,2107,188,16 t="Modules"
+     image @227,2108,14,14 deco
+    generic #nav:group:modules:wrap @21,2133,230,0
+    button #nav:group:blocks @21,2135,230,32 lb="Blocks" tab
+     text @31,2143,188,16 t="Blocks"
+     image @227,2144,14,14 deco
+    generic #nav:group:blocks:wrap @21,2169,230,0
+ generic #content @272,12,816,876 hov
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,672,18 t="Data / Treemap"
+   radiogroup #theme @952,14,92,32 lb="Appearance"
+    generic #theme:glide @956,18,84,24
+     generic #theme:pre @956,18,54.67,24
+     generic #theme:pill @1010.67,18,29.33,24
+     generic #theme:post @1040,18,0,24
+    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
+     image @964,24,12,12 deco
+    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
+     image @992,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,215
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1043 hov
+    generic #page-treemap @280,68,800,1027 hov
+     generic @280,68,800,95
+      heading @280,68,800,34 t="Treemap"
+      text @280,110,800,22 t="Tiles sized by value and coloured by their change, every tile focusable."
+      generic @280,140,800,23
+       generic @280,141.5,42.23,20
+        text @289,144.5,24.23,14 t="Data"
+       text @330.23,143.5,91.97,16 t="weft_kit::Treemap"
+       link #page-treemap:once-ui @430.2,140,117.25,23 lb="Once UI docs" tab
+        generic @432.2,141,113.25,19
+         text @432.2,141,96.25,19 t="Once UI docs"
+         image @530.97,142.01,16.97,16.97 deco
+        generic @432.2,161,113.25,1
+     generic #treemap-basic @280,187,800,514 hov
+      generic @301,208,758,42
+       heading @301,208,758,22 t="Sized by value, coloured by change"
+       text @301,232,758,18 t="A tile's area is its value; green grew, red shrank, grey held."
+      generic @301,262,758,340 hov
+       generic @301,262,758,340 hov
+        group #treemap-demo @301,262,758,310 lb="Runtime budget" hov
+         generic @314,275,732,284 hov
+          generic @314,275,732,240 hov
+           generic @340,275,680,240 hov
+            button #treemap-demo:tile-gpu @342,277,225.53,236 lb="GPU core, $42.8k, +6.4%" tab
+             generic @343,278,223.53,234
+              generic @351,284,207.53,15
+               text @351,284,207.53,15 t="GPU core"
+              generic @351,476,207.53,30
+               text @351,476,207.53,15 t="$42.8k"
+               text @351,492,207.53,14 t="+6.4%"
+            button #treemap-demo:tile-layout @571.53,277,148.84,236 lb="Layout, $28.5k, +3.1%" hov tab
+             generic @572.53,278,146.84,234 hov
+              generic @580.53,284,130.84,15
+               text @580.53,284,130.84,15 t="Layout"
+              generic @580.53,476,130.84,30
+               text @580.53,476,130.84,15 t="$28.5k"
+               text @580.53,492,130.84,14 t="+3.1%"
+            button #treemap-demo:tile-shaders @724.37,277,177.26,132.33 lb="Shaders, $19.2k, -2.4%" tab
+             generic @726.37,279,173.26,128.33
+              generic @734.37,285,157.26,15
+               text @734.37,285,157.26,15 t="Shaders"
+              generic @734.37,371.33,157.26,30
+               text @734.37,371.33,157.26,15 t="$19.2k"
+               text @734.37,387.33,157.26,14 t="-2.4%"
+            button #treemap-demo:tile-text @724.37,413.33,177.26,99.67 lb="Text shaping, $14.6k, +1.8%" tab
+             generic @725.37,414.33,175.26,97.67
+              generic @733.37,420.33,159.26,15
+               text @733.37,420.33,159.26,15 t="Text shaping"
+              generic @733.37,476,159.26,30
+               text @733.37,476,159.26,15 t="$14.6k"
+               text @733.37,492,159.26,14 t="+1.8%"
+            button #treemap-demo:tile-media @905.63,277,112.37,99.96 lb="Media, $9.4k, -4.6%" tab
+             generic @906.63,278,110.37,97.96
+              generic @914.63,284,94.37,15
+               text @914.63,284,94.37,15 t="Media"
+              generic @914.63,339.96,94.37,30
+               text @914.63,339.96,94.37,15 t="$9.4k"
+               text @914.63,355.96,94.37,14 t="-4.6%"
+            button #treemap-demo:tile-a11y @905.63,380.96,112.37,74.53 lb="AccessKit, $7.1k, 0.0%" tab
+             generic @906.63,381.96,110.37,72.53
+              generic @914.63,387.96,94.37,15
+               text @914.63,387.96,94.37,15 t="AccessKit"
+              generic @914.63,418.49,94.37,30
+               text @914.63,418.49,94.37,15 t="$7.1k"
+               text @914.63,434.49,94.37,14 t="0.0%"
+            button #treemap-demo:tile-audio @905.63,459.49,112.37,53.51 lb="Audio, $5.2k, +2.9%" tab
+             generic @906.63,460.49,110.37,51.51
+              generic @914.63,466.49,94.37,15
+               text @914.63,466.49,94.37,15 t="Audio"
+              generic @914.63,491,94.37,15
+               text @914.63,491,94.37,15 t="$5.2k"
+          generic @314,523,732,36
+           text @325,533,51.98,16 t="Shaders"
+           text @384.98,534,32.32,14 t="WGSL"
+           generic @425.3,541,439.18,0
+           text @872.49,534,103.5,14 t="$19.2k · 15.1% share"
+           generic @983.98,531,51.02,20
+            text @992.98,534,33.02,14 t="-2.4%"
+        text #treemap-note @301,584,758,18 t="Selected tile shaders"
+      generic @301,614,758,18
+       generic @301,614,758,18
+        text @301,614,7.31,18 t="•"
+        text @316.31,614,742.69,18 t="Every tile takes the focus; Enter selects it."
+      generic #treemap-basic:code @301,644,758,36
+       button #treemap-basic:code:header @301,644,758,36 lb="Code" tab
+        image #treemap-basic:code:header:chevron @313,655,14,14 deco
+        text @335,654,712,16 t="Code"
+       generic #treemap-basic:code:wrap @301,680,758,0
+     generic #treemap-small @280,725,800,370
+      generic @301,746,758,42
+       heading @301,746,758,22 t="Small"
+       text @301,770,758,18 t="Tiles too small for their words keep only the value, then only the colour."
+      generic @301,800,758,226
+       group #treemap-mini @301,800,758,226 lb="Runtime budget"
+        generic @314,813,732,200
+         generic @314,813,732,160
+          generic @520,813,320,160
+           button #treemap-mini:tile-gpu @522,815,104.01,156 lb="GPU core, 42.8k, +6.4%" tab
+            generic @523,816,102.01,154
+             generic @531,822,86.01,14
+              text @531,822,86.01,14 t="GPU core"
+             generic @531,935,86.01,29
+              text @531,935,86.01,14 t="42.8k"
+              text @531,950,86.01,14 t="+6.4%"
+           button #treemap-mini:tile-layout @630.01,815,116.38,91.6 lb="Layout, 28.5k, +3.1%" tab
+            generic @631.01,816,114.38,89.6
+             generic @639.01,822,98.38,15
+              text @639.01,822,98.38,15 t="Layout"
+             generic @639.01,869.6,98.38,30
+              text @639.01,869.6,98.38,15 t="28.5k"
+              text @639.01,885.6,98.38,14 t="+3.1%"
+           button #treemap-mini:tile-shaders @630.01,910.6,116.38,60.4 lb="Shaders, 19.2k, -2.4%" tab
+            generic @631.01,911.6,114.38,58.4
+             generic @639.01,917.6,98.38,15
+              text @639.01,917.6,98.38,15 t="Shaders"
+             generic @639.01,949,98.38,15
+              text @639.01,949,98.38,15 t="19.2k"
+           button #treemap-mini:tile-text @750.39,815,87.61,60.35 lb="Text shaping, 14.6k, +1.8%" tab
+            generic @751.39,816,85.61,58.35
+             generic @756.39,822,75.61,14
+              text @756.39,822,75.61,14 t="Text shaping"
+             generic @756.39,854.35,75.61,14
+              text @756.39,854.35,75.61,14 t="14.6k"
+           button #treemap-mini:tile-media @750.39,879.35,48.19,68.73 lb="Media, 9.4k, -4.6%" tab
+            generic @751.39,880.35,46.19,66.73
+             generic @756.39,886.35,36.19,14
+              text @756.39,886.35,36.19,14 t="Media"
+           button #treemap-mini:tile-a11y @802.58,879.35,35.42,68.73 lb="AccessKit, 7.1k, 0.0%" tab
+            generic @803.58,880.35,33.42,66.73
+           button #treemap-mini:tile-audio @750.39,952.08,87.61,18.92 lb="Audio, 5.2k, +2.9%" tab
+            generic @751.39,953.08,85.61,16.92
+         generic @314,981,732,32
+          text @325,989,36.51,16 t="7 tiles"
+          generic @369.51,997,595.67,0
+          text @973.18,990,61.82,14 t="Total 126.8k"
+      generic #treemap-small:code @301,1038,758,36
+       button #treemap-small:code:header @301,1038,758,36 lb="Code" tab
+        image #treemap-small:code:header:chevron @313,1049,14,14 deco
+        text @335,1048,712,16 t="Code"
+       generic #treemap-small:code:wrap @301,1074,758,0
