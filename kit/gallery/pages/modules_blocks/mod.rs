@@ -1,6 +1,8 @@
 //! The pages of Modules and Blocks: one doc page per catalog entry of these groups. Only this directory
 //! and `kit/scripts/modules_blocks-*.weft` (with their goldens) are edited by the agent of these groups.
 
+mod modules_b;
+
 use weft::{Cx, El, Runtime, Shortcuts};
 
 use crate::App;
@@ -8,11 +10,16 @@ use crate::App;
 /// The demo models of these pages: `App::modules_blocks`. A page binds a part to one with
 /// `|s: &mut App| &mut s.modules_blocks.<field>`.
 #[derive(Default)]
-pub struct State {}
+pub struct State {
+    pub modules_b: modules_b::ModulesBState,
+}
 
 /// The doc page of the entry `id`, or `None` while it is not built (the shell shows the
 /// "not built yet" page).
 pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
+    if let Some(e) = modules_b::page(id, s, cx) {
+        return Some(e);
+    }
     let _ = (id, &s.modules_blocks, cx);
     None
 }
