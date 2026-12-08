@@ -1,0 +1,173 @@
+# Ambient effects: backdrops on the renderer's clock, celebrations, the matrix, particles,
+# weather, the shader backdrops, the animated beam and the shader studio. Each one that runs
+# by itself is paused before its picture.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/motion_effects_theming-ambient.weft
+
+size 1100 900
+a11y on
+
+press nav:group:effects
+settle
+
+# Effect: pick a kind, then pause.
+press nav:/effects/effect
+settle
+expect page-effect w > 600
+press effect-kind-3
+settle
+expect effect-kind-3 checked = true
+press effect-play
+settle
+expect effect-play label = Play
+snapshot motion_effects_theming-effect-light
+dark on
+settle
+snapshot motion_effects_theming-effect-dark
+dark off
+settle
+
+# BlobFx: more blobs, a new arrangement, paused.
+press nav:/effects/blob-fx
+settle
+expect page-blob-fx w > 600
+press blob-fx-count:2
+press blob-fx-shuffle
+press blob-fx-play
+settle
+expect blob-fx-play label = Play
+snapshot motion_effects_theming-blob-fx-light
+dark on
+settle
+snapshot motion_effects_theming-blob-fx-dark
+dark off
+settle
+
+# CelebrationFx: each picture is taken mid-burst.
+press nav:/effects/celebration-fx
+settle
+expect page-celebration-fx w > 600
+press celebration-fx-replay
+press celebration-fx-fireworks-replay
+tick 400
+expect celebration-fx-demo w > 300
+snapshot motion_effects_theming-celebration-fx-light
+dark on
+press celebration-fx-replay
+press celebration-fx-fireworks-replay
+tick 400
+snapshot motion_effects_theming-celebration-fx-dark
+dark off
+settle
+
+# GradientFx: grain, a new arrangement, paused.
+press nav:/effects/gradient-fx
+settle
+expect page-gradient-fx w > 600
+press gradient-fx-grain:2
+press gradient-fx-shuffle
+press gradient-fx-play
+settle
+expect gradient-fx-play label = Play
+snapshot motion_effects_theming-gradient-fx-light
+dark on
+settle
+snapshot motion_effects_theming-gradient-fx-dark
+dark off
+settle
+
+# MatrixFx: from the top, replayed to its end.
+press nav:/effects/matrix-fx
+settle
+expect page-matrix-fx w > 600
+press matrix-fx-from:1
+press matrix-fx-replay
+tick 4000
+settle
+hover matrix-fx-hover-demo
+settle
+expect matrix-fx-demo w > 200
+snapshot motion_effects_theming-matrix-fx-light
+dark on
+settle
+snapshot motion_effects_theming-matrix-fx-dark
+dark off
+settle
+
+# ParticleFx: gathered into a ring, paused.
+press nav:/effects/particle-fx
+settle
+expect page-particle-fx w > 600
+press particle-fx-gather
+press particle-fx-play
+settle
+expect particle-fx-gather checked = true
+snapshot motion_effects_theming-particle-fx-light
+dark on
+settle
+snapshot motion_effects_theming-particle-fx-dark
+dark off
+settle
+
+# WeatherFx: another kind, paused.
+press nav:/effects/weather-fx
+settle
+expect page-weather-fx w > 600
+press weather-fx-kind:1
+press weather-fx-play
+settle
+expect weather-fx-play label = Play
+snapshot motion_effects_theming-weather-fx-light
+dark on
+settle
+snapshot motion_effects_theming-weather-fx-dark
+dark off
+settle
+
+# ShaderBackdrop: a preset, frosted, paused.
+press nav:/effects/shader-backdrop
+settle
+expect page-shader-backdrop w > 600
+press shader-backdrop-preset-2
+press shader-backdrop-frost
+press shader-backdrop-play
+settle
+expect shader-backdrop-frost checked = true
+snapshot motion_effects_theming-shader-backdrop-light
+dark on
+settle
+snapshot motion_effects_theming-shader-backdrop-dark
+dark off
+settle
+
+# AnimatedBeam: replay from the start, run a moment and pause.
+press nav:/effects/animated-beam
+settle
+expect page-animated-beam w > 600
+press animated-beam-replay
+tick 500
+press animated-beam-play
+settle
+expect animated-beam-play label = Play
+snapshot motion_effects_theming-animated-beam-light
+dark on
+settle
+snapshot motion_effects_theming-animated-beam-dark
+dark off
+settle
+
+# ShaderStudio: frost, step, pick a swatch; paused.
+press nav:/effects/shader-studio
+settle
+expect page-shader-studio w > 600
+press shader-studio-demo:frost
+settle
+press shader-studio-demo:step
+settle
+snapshot motion_effects_theming-shader-studio-light
+dark on
+settle
+snapshot motion_effects_theming-shader-studio-dark
+dark off
+settle
+

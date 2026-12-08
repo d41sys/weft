@@ -1,0 +1,405 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,576
+   navigation #nav @21,133,230,1322 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,0
+    button #nav:group:effects @21,637,230,32 lb="Effects" tab
+     text @31,645,188,16 t="Effects"
+     image @227,646,14,14 deco
+    generic #nav:group:effects:wrap @21,671,230,712
+     generic #nav:group:effects:body @21,671,230,712
+      link #nav:/effects/effect @37,671,214,32 lb="Effect" tab
+       text @47,679,194,16 t="Effect"
+      link #nav:/effects/blob-fx @37,705,214,32 lb="BlobFx" tab
+       text @47,713,194,16 t="BlobFx"
+      link #nav:/effects/celebration-fx @37,739,214,32 lb="CelebrationFx" tab
+       text @47,747,194,16 t="CelebrationFx"
+      link #nav:/effects/count-fx @37,773,214,32 lb="CountFx" tab
+       text @47,781,194,16 t="CountFx"
+      link #nav:/effects/countdown-fx @37,807,214,32 lb="CountdownFx" tab
+       text @47,815,194,16 t="CountdownFx"
+      link #nav:/effects/flip-fx @37,841,214,32 lb="FlipFx" tab
+       text @47,849,194,16 t="FlipFx"
+      link #nav:/effects/glitch-fx @37,875,214,32 lb="GlitchFx" tab
+       text @47,883,194,16 t="GlitchFx"
+      link #nav:/effects/gradient-fx @37,909,214,32 lb="GradientFx" tab
+       text @47,917,194,16 t="GradientFx"
+      link #nav:/effects/holo-fx @37,943,214,32 lb="HoloFx" tab
+       text @47,951,194,16 t="HoloFx"
+      link #nav:/effects/letter-fx @37,977,214,32 lb="LetterFx" tab
+       text @47,985,194,16 t="LetterFx"
+      link #nav:/effects/matrix-fx @37,1011,214,32 lb="MatrixFx" tab
+       text @47,1019,194,16 t="MatrixFx"
+      link #nav:/effects/particle-fx @37,1045,214,32 lb="ParticleFx" tab
+       text @47,1053,194,16 t="ParticleFx"
+      link #nav:/effects/shine-fx @37,1079,214,32 lb="ShineFx" tab
+       text @47,1087,194,16 t="ShineFx"
+      link #nav:/effects/tilt-fx @37,1113,214,32 lb="TiltFx" tab
+       text @47,1121,194,16 t="TiltFx"
+      link #nav:/effects/type-fx @37,1147,214,32 lb="TypeFx" tab
+       text @47,1155,194,16 t="TypeFx"
+      link #nav:/effects/weather-fx @37,1181,214,32 lb="WeatherFx" tab
+       text @47,1189,194,16 t="WeatherFx"
+      link #nav:/effects/shader-backdrop @37,1215,214,32 lb="ShaderBackdrop" tab
+       text @47,1223,194,16 t="ShaderBackdrop"
+      link #nav:/effects/border-beam-card @37,1249,214,32 lb="BorderBeamCard" tab
+       text @47,1257,194,16 t="BorderBeamCard"
+      link #nav:/effects/animated-beam @37,1283,214,32 lb="AnimatedBeam" tab
+       text @47,1291,194,16 t="AnimatedBeam"
+      link #nav:/effects/interactive-grid @37,1317,214,32 lb="InteractiveGrid" tab
+       text @47,1325,194,16 t="InteractiveGrid"
+      link #nav:/effects/shader-studio @37,1351,214,32 lb="ShaderStudio" tab
+       text @47,1359,194,16 t="ShaderStudio"
+    button #nav:group:modules @21,1385,230,32 lb="Modules" tab
+     text @31,1393,188,16 t="Modules"
+     image @227,1394,14,14 deco
+    generic #nav:group:modules:wrap @21,1419,230,0
+    button #nav:group:blocks @21,1421,230,32 lb="Blocks" tab
+     text @31,1429,188,16 t="Blocks"
+     image @227,1430,14,14 deco
+    generic #nav:group:blocks:wrap @21,1455,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,672,18 t="Effects / CountdownFx"
+   radiogroup #theme @952,14,92,32 lb="Appearance"
+    generic #theme:glide @956,18,84,24
+     generic #theme:pre @956,18,54.67,24
+     generic #theme:pill @1010.67,18,29.33,24
+     generic #theme:post @1040,18,0,24
+    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
+     image @964,24,12,12 deco
+    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
+     image @992,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,663
+    generic #page-countdown-fx @280,68,800,647
+     generic @280,68,800,94
+      heading @280,68,800,34 t="CountdownFx"
+      text @280,110,800,22 t="Days, hours, minutes and seconds to a moment (Once UI's CountdownFx)."
+      generic @280,140,800,22
+       generic @280,141,56.03,20
+        text @289,144.5,38.03,13 t="Effects"
+       text @344.03,143,142.8,16 t="weft_kit::CountdownFx"
+       link #page-countdown-fx:once-ui @494.83,140,114.84,22 lb="Once UI docs" tab
+        generic @496.83,141,110.84,18
+         text @496.83,141,93.84,18 t="Once UI docs"
+         image @593.19,141.51,16.97,16.97 deco
+        generic @496.83,160,110.84,1
+     generic #countdown-fx-wheels @280,186,800,299
+      generic @301,207,758,42
+       heading @301,207,758,22 t="Wheels with labels"
+       text @301,231,758,18 t="Each pair of figures rolls on a wheel to the next."
+      generic @301,261,758,103
+       generic @301,261,758,103
+        group #countdown-fx-launch @301,261,758,59 lb="Time to launch"
+         generic @301,261,52,59
+          generic @301,261,52,44
+           text #countdown-fx-launch:d @310,266,34,34 lb="02"
+            generic @310,266,17,34
+             generic #countdown-fx-launch:d:d0 @310,266,17,340
+              generic @310,266,17,34
+               text @310.07,268,16.86,30 t="0"
+              generic @310,300,17,34
+               text @312.29,302,12.41,30 t="1"
+              generic @310,334,17,34
+               text @310.68,336,15.63,30 t="2"
+              generic @310,368,17,34
+               text @310.34,370,16.31,30 t="3"
+              generic @310,402,17,34
+               text @310.13,404,16.73,30 t="4"
+              generic @310,436,17,34
+               text @310.41,438,16.17,30 t="5"
+              generic @310,470,17,34
+               text @310.05,472,16.9,30 t="6"
+              generic @310,504,17,34
+               text @311.04,506,14.92,30 t="7"
+              generic @310,538,17,34
+               text @310.14,540,16.72,30 t="8"
+              generic @310,572,17,34
+               text @310.05,574,16.9,30 t="9"
+            generic @327,266,17,34
+             generic #countdown-fx-launch:d:d1 @327,198,17,340
+              generic @327,198,17,34
+               text @327.07,200,16.86,30 t="0"
+              generic @327,232,17,34
+               text @329.29,234,12.41,30 t="1"
+              generic @327,266,17,34
+               text @327.68,268,15.63,30 t="2"
+              generic @327,300,17,34
+               text @327.34,302,16.31,30 t="3"
+              generic @327,334,17,34
+               text @327.13,336,16.73,30 t="4"
+              generic @327,368,17,34
+               text @327.41,370,16.17,30 t="5"
+              generic @327,402,17,34
+               text @327.05,404,16.9,30 t="6"
+              generic @327,436,17,34
+               text @328.04,438,14.92,30 t="7"
+              generic @327,470,17,34
+               text @327.14,472,16.72,30 t="8"
+              generic @327,504,17,34
+               text @327.05,506,16.9,30 t="9"
+          text @314.78,307,24.44,13 t="days"
+         generic @361,261,6.46,34
+          text @361,263,6.46,30 t=":"
+         generic @375.46,261,52,59
+          generic @375.46,261,52,44
+           text #countdown-fx-launch:h @384.46,266,34,34 lb="03"
+            generic @384.46,266,17,34
+             generic #countdown-fx-launch:h:d0 @384.46,266,17,340
+              generic @384.46,266,17,34
+               text @384.53,268,16.86,30 t="0"
+              generic @384.46,300,17,34
+               text @386.75,302,12.41,30 t="1"
+              generic @384.46,334,17,34
+               text @385.14,336,15.63,30 t="2"
+              generic @384.46,368,17,34
+               text @384.8,370,16.31,30 t="3"
+              generic @384.46,402,17,34
+               text @384.59,404,16.73,30 t="4"
+              generic @384.46,436,17,34
+               text @384.87,438,16.17,30 t="5"
+              generic @384.46,470,17,34
+               text @384.51,472,16.9,30 t="6"
+              generic @384.46,504,17,34
+               text @385.5,506,14.92,30 t="7"
+              generic @384.46,538,17,34
+               text @384.6,540,16.72,30 t="8"
+              generic @384.46,572,17,34
+               text @384.51,574,16.9,30 t="9"
+            generic @401.46,266,17,34
+             generic #countdown-fx-launch:h:d1 @401.46,164,17,340
+              generic @401.46,164,17,34
+               text @401.53,166,16.86,30 t="0"
+              generic @401.46,198,17,34
+               text @403.75,200,12.41,30 t="1"
+              generic @401.46,232,17,34
+               text @402.14,234,15.63,30 t="2"
+              generic @401.46,266,17,34
+               text @401.8,268,16.31,30 t="3"
+              generic @401.46,300,17,34
+               text @401.59,302,16.73,30 t="4"
+              generic @401.46,334,17,34
+               text @401.87,336,16.17,30 t="5"
+              generic @401.46,368,17,34
+               text @401.51,370,16.9,30 t="6"
+              generic @401.46,402,17,34
+               text @402.5,404,14.92,30 t="7"
+              generic @401.46,436,17,34
+               text @401.6,438,16.72,30 t="8"
+              generic @401.46,470,17,34
+               text @401.51,472,16.9,30 t="9"
+          text @386.68,307,29.55,13 t="hours"
+         generic @435.46,261,6.46,34
+          text @435.46,263,6.46,30 t=":"
+         generic @449.92,261,52,59
+          generic @449.92,261,52,44
+           text #countdown-fx-launch:m @458.92,266,34,34 lb="04"
+            generic @458.92,266,17,34
+             generic #countdown-fx-launch:m:d0 @458.92,266,17,340
+              generic @458.92,266,17,34
+               text @458.99,268,16.86,30 t="0"
+              generic @458.92,300,17,34
+               text @461.21,302,12.41,30 t="1"
+              generic @458.92,334,17,34
+               text @459.6,336,15.63,30 t="2"
+              generic @458.92,368,17,34
+               text @459.26,370,16.31,30 t="3"
+              generic @458.92,402,17,34
+               text @459.05,404,16.73,30 t="4"
+              generic @458.92,436,17,34
+               text @459.33,438,16.17,30 t="5"
+              generic @458.92,470,17,34
+               text @458.97,472,16.9,30 t="6"
+              generic @458.92,504,17,34
+               text @459.96,506,14.92,30 t="7"
+              generic @458.92,538,17,34
+               text @459.06,540,16.72,30 t="8"
+              generic @458.92,572,17,34
+               text @458.97,574,16.9,30 t="9"
+            generic @475.92,266,17,34
+             generic #countdown-fx-launch:m:d1 @475.92,130,17,340
+              generic @475.92,130,17,34
+               text @475.99,132,16.86,30 t="0"
+              generic @475.92,164,17,34
+               text @478.21,166,12.41,30 t="1"
+              generic @475.92,198,17,34
+               text @476.6,200,15.63,30 t="2"
+              generic @475.92,232,17,34
+               text @476.26,234,16.31,30 t="3"
+              generic @475.92,266,17,34
+               text @476.05,268,16.73,30 t="4"
+              generic @475.92,300,17,34
+               text @476.33,302,16.17,30 t="5"
+              generic @475.92,334,17,34
+               text @475.97,336,16.9,30 t="6"
+              generic @475.92,368,17,34
+               text @476.96,370,14.92,30 t="7"
+              generic @475.92,402,17,34
+               text @476.06,404,16.72,30 t="8"
+              generic @475.92,436,17,34
+               text @475.97,438,16.9,30 t="9"
+          text @455.15,307,41.53,13 t="minutes"
+         generic @509.92,261,6.46,34
+          text @509.92,263,6.46,30 t=":"
+         generic @524.38,261,52,59
+          generic @524.38,261,52,44
+           text #countdown-fx-launch:s @533.38,266,34,34 lb="05"
+            generic @533.38,266,17,34
+             generic #countdown-fx-launch:s:d0 @533.38,266,17,340
+              generic @533.38,266,17,34
+               text @533.45,268,16.86,30 t="0"
+              generic @533.38,300,17,34
+               text @535.67,302,12.41,30 t="1"
+              generic @533.38,334,17,34
+               text @534.06,336,15.63,30 t="2"
+              generic @533.38,368,17,34
+               text @533.72,370,16.31,30 t="3"
+              generic @533.38,402,17,34
+               text @533.51,404,16.73,30 t="4"
+              generic @533.38,436,17,34
+               text @533.79,438,16.17,30 t="5"
+              generic @533.38,470,17,34
+               text @533.43,472,16.9,30 t="6"
+              generic @533.38,504,17,34
+               text @534.42,506,14.92,30 t="7"
+              generic @533.38,538,17,34
+               text @533.52,540,16.72,30 t="8"
+              generic @533.38,572,17,34
+               text @533.43,574,16.9,30 t="9"
+            generic @550.38,266,17,34
+             generic #countdown-fx-launch:s:d1 @550.38,96,17,340
+              generic @550.38,96,17,34
+               text @550.45,98,16.86,30 t="0"
+              generic @550.38,130,17,34
+               text @552.67,132,12.41,30 t="1"
+              generic @550.38,164,17,34
+               text @551.06,166,15.63,30 t="2"
+              generic @550.38,198,17,34
+               text @550.72,200,16.31,30 t="3"
+              generic @550.38,232,17,34
+               text @550.51,234,16.73,30 t="4"
+              generic @550.38,266,17,34
+               text @550.79,268,16.17,30 t="5"
+              generic @550.38,300,17,34
+               text @550.43,302,16.9,30 t="6"
+              generic @550.38,334,17,34
+               text @551.42,336,14.92,30 t="7"
+              generic @550.38,368,17,34
+               text @550.52,370,16.72,30 t="8"
+              generic @550.38,402,17,34
+               text @550.43,404,16.9,30 t="9"
+          text @528.34,307,44.08,13 t="seconds"
+        generic @301,332,758,32
+         button #countdown-fx-play @301,332,70.06,32 lb="Play" tab
+          image @313,341,14,14 deco
+          text @333,340,26.06,16 t="Play"
+         button #countdown-fx-reset @379.06,332,85.63,32 lb="Replay" tab
+          image @391.06,341,14,14 deco
+          text @411.06,340,41.63,16 t="Replay"
+         text #countdown-fx-note @472.7,340,68,16 t="Time is up"
+      generic @301,376,758,40
+       generic @301,376,758,18
+        text @301,376,6.06,18 t="•"
+        text @315.06,376,743.94,18 t="Bound, it ticks once a second until the time is up, then stops; unbound it holds still."
+       generic @301,398,758,18
+        text @301,398,6.06,18 t="•"
+        text @315.06,398,743.94,18 t="The days show while a day or more is left."
+      generic #countdown-fx-wheels:code @301,428,758,36
+       button #countdown-fx-wheels:code:header @301,428,758,36 lb="Code" tab
+        image #countdown-fx-wheels:code:header:chevron @313,439,14,14 deco
+        text @335,438,712,16 t="Code"
+       generic #countdown-fx-wheels:code:wrap @301,464,758,0
+     generic #countdown-fx-plain @280,509,800,206
+      generic @301,530,758,22
+       heading @301,530,758,22 t="Swapped figures, no days"
+      generic @301,564,758,82
+       generic @301,564,758,82
+        group #countdown-fx-short @301,564,758,38 lb="Ten seconds"
+         generic @301,564,47.67,38
+          generic @301,564,47.67,38
+           text @310,569,29.67,28 t="00"
+         generic @356.67,564,6.05,31
+          text @356.67,565.5,6.05,28 t=":"
+         generic @370.72,564,47.67,38
+          generic @370.72,564,47.67,38
+           text @379.72,569,29.67,28 t="00"
+         generic @426.39,564,6.05,31
+          text @426.39,565.5,6.05,28 t=":"
+         generic @440.44,564,47.67,38
+          generic @440.44,564,47.67,38
+           text @449.44,569,29.67,28 t="00"
+        generic @301,614,758,32
+         button #countdown-fx-short-start @301,614,133.88,32 lb="Start ten seconds" tab
+          text @313,622,109.88,16 t="Start ten seconds"
+      generic #countdown-fx-plain:code @301,658,758,36
+       button #countdown-fx-plain:code:header @301,658,758,36 lb="Code" tab
+        image #countdown-fx-plain:code:header:chevron @313,669,14,14 deco
+        text @335,668,712,16 t="Code"
+       generic #countdown-fx-plain:code:wrap @301,694,758,0
