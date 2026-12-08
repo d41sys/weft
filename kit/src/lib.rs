@@ -53,6 +53,7 @@ mod avatar;
 mod board;
 mod breadcrumb;
 mod button;
+mod calendar;
 mod card;
 mod chart;
 mod chat_ui;
@@ -220,6 +221,10 @@ pub use board::{
 };
 pub use breadcrumb::{Breadcrumb, Crumb};
 pub use button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
+pub use calendar::{
+    Calendar, CalendarEntry, CalendarModel, CalendarTime, CalendarView, SNAP_MINUTES, days_between,
+    interval_columns, snap_minutes,
+};
 pub use card::{Card, CardStyle};
 pub use chart::{BarChart, BarPoint, LineChart, LineSeries};
 pub use chat_ui::{
@@ -641,6 +646,10 @@ pub mod modules {
         Board, BoardItem, BoardModel, BoardTool, CanvasBox, ResizeHandle, SnapAxis, SnapGuide,
         SnapGuides, TransformHandles, bounds_of, grid_step, items_in_rect, resize_box,
         snap_canvas_box,
+    };
+    pub use crate::calendar::{
+        Calendar, CalendarEntry, CalendarModel, CalendarTime, CalendarView, SNAP_MINUTES,
+        days_between, interval_columns, snap_minutes,
     };
     pub use crate::chat_ui::{
         ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, FormErrorItem,

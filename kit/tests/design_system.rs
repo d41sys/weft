@@ -1771,6 +1771,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "ai_ops",
                 "app_patterns",
                 "board",
+                "calendar",
                 "chat_ui",
                 "code_editor",
                 "code_view",
