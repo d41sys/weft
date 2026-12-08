@@ -222,7 +222,7 @@ generic @0,0,1100,900
           text @317,271,85.81,16 t="Save changes"
          button #submit-done @434.81,261,68.57,36 lb="Finish" dis
           text @450.81,271,36.57,16 t="Finish" dis
-        text #submit-readout @301,309,758,18 t="Saved 1 times"
+        text #submit-readout @301,309,758,18 t="Saved once"
       generic @301,339,758,18
        generic @301,339,758,18
         text @301,339,6.06,18 t="•"

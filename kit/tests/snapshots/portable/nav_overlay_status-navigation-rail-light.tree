@@ -183,13 +183,13 @@ generic @0,0,1100,900
       generic @301,259,758,350
        generic @301,259,758,350
         generic @301,259,758,320
-         navigation #navigation-rail-app @301,259,68,320 lb="Navigation rail"
-          button #navigation-rail-app:r:inbox @308,266,54,53 lb="Inbox" tab
+         navigation #navigation-rail-app @301,259,68,320 lb="Sections"
+          button #navigation-rail-app:r:inbox @308,266,54,53 lb="Inbox, 3" tab
            generic @313,270,44,28
             image @327,276,16,16 deco
-            generic @335,263,28.9,24
-             generic @337,265,24.9,20
-              text @346,268,6.9,14 t="3"
+            generic @335,263,24,24
+             generic @337,265,20,20
+              text @343.5,268,7,14 t="3"
            text @320.52,301,28.95,14 t="Inbox"
           button #navigation-rail-app:r:code @308,323,54,53 lb="Code" tab
            generic @313,327,44,28
@@ -220,7 +220,7 @@ generic @0,0,1100,900
        heading @301,753,758,22 t="Compact, with bottom items"
       generic @301,787,758,320
        generic @301,787,758,320
-        navigation #navigation-rail-ide @301,787,44,320 lb="Navigation rail"
+        navigation #navigation-rail-ide @301,787,44,320 lb="Activity bar"
          generic @302,794,42,148
           generic @302,794,42,34
            generic @302,801,2.5,20
@@ -228,11 +228,11 @@ generic @0,0,1100,900
             image @316,804,14,14 deco
           generic @302,832,42,34
            generic @302,839,2.5,20
-           button #navigation-rail-ide:r:git @307,833,32,32 lb="Source control" ck=false tab
+           button #navigation-rail-ide:r:git @307,833,32,32 lb="Source control, 4" ck=false tab
             image @316,842,14,14 deco
-            generic @320.78,827,23.22,20
-             generic @322.78,829,19.22,16
-              text @328.78,830,7.22,14 t="4"
+            generic @324,827,20,20
+             generic @326,829,16,16
+              text @330.67,831,6.66,12 t="4"
           generic @302,870,42,34
            generic @302,877,2.5,20
            button #navigation-rail-ide:r:search @307,871,32,32 lb="Search" ck=false tab

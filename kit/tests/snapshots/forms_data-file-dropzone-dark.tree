@@ -243,7 +243,7 @@ generic @0,0,1100,900 hov
       generic @301,563,758,18
        generic @301,563,758,18
         text @301,563,6.06,18 t="•"
-        text @315.06,563,743.94,18 t="The zone draws the drag; the app hears it with on_drop and passes active back."
+        text @315.06,563,743.94,18 t="The zone draws the drag; on_drag says when files come over it, for the app to pass back to active."
       generic #file-dropzone-basic:code @301,593,758,36
        button #file-dropzone-basic:code:header @301,593,758,36 lb="Code" tab
         image #file-dropzone-basic:code:header:chevron @313,604,14,14 deco

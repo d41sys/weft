@@ -203,15 +203,18 @@ generic @0,0,1100,900
               text @403.04,498,36.93,14 t="Search"
             link #tab-bar-phone:2 @462.96,468,66.93,50 lb="Inbox, 3 unread" ck tab
              generic @481.95,474,28.95,38
-              image @485.42,474,22,22 deco
+              generic @485.42,474,22,22
+               image @485.42,474,22,22 deco
+               generic @497.52,468,20,20
+                generic @499.52,470,16,16
+                 text @504.34,472,6.36,12 t="3"
               text @481.95,498,28.95,14 t="Inbox"
-             generic @492.99,470,24.9,20
-              text @501.99,473,6.9,14 t="3"
             link #tab-bar-phone:3 @533.89,468,77.95,50 lb="Activity, new" ck=false tab
              generic @552.88,474,39.97,38
-              image @561.86,474,22,22 deco
+              generic @561.86,474,22,22
+               image @561.86,474,22,22 deco
+               image @573.96,468,8,8 lb=""
               text @552.88,498,39.97,14 t="Activity"
-             image @591.83,470,8,8 lb="New"
             button #tab-bar-phone:more @615.83,468,65.17,50 lb="More" ck tab
              generic @634.82,474,27.19,38
               image @637.42,474,22,22 deco

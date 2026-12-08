@@ -179,8 +179,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,546
-    generic #page-token-usage-chart @280,68,800,530
+   generic @272,60,816,540
+    generic #page-token-usage-chart @280,68,800,524
      generic @280,68,800,92
       heading @280,68,800,34 t="TokenUsageChart"
       text @280,110,800,22 t="Daily stacked LLM token consumption chart."
@@ -188,13 +188,13 @@ generic @0,0,1100,900
        generic @280,140,42.95,20
         text @289,143.5,24.95,13 t="Data"
        text @330.95,142,170,16 t="weft_kit::TokenUsageChart"
-     generic #token-usage-chart-basic @280,184,800,414
+     generic #token-usage-chart-basic @280,184,800,408
       generic @301,205,758,42
        heading @301,205,758,22 t="Tokens per day by model"
        text @301,229,758,18 t="Each day stacks the models' thousands of tokens; the readout prices the selected day."
-      generic @301,259,758,270
-       generic @301,259,758,270
-        region #token-usage-chart-demo @301,259,758,240 lb="Token usage chart"
+      generic @301,259,758,264
+       generic @301,259,758,264
+        region #token-usage-chart-demo @301,259,758,234 lb="Token usage chart"
          generic @318,276,724,33
           generic @318,276,564.86,33
            text @318,276,564.86,18 t="6.36M tokens"
@@ -206,59 +206,81 @@ generic @0,0,1100,900
             text @949.06,286,28.47,13 t="Flash"
            button #token-usage-chart-demo-mod-2 @993.54,280.5,48.46,24 lb="Toggle Local" ck tab
             text @1003.54,286,28.46,13 t="Local"
-         group #token-usage-chart-demo-chart @318,321,724,123 lb="Daily token usage"
-          group #token-usage-chart-demo-chart:columns @318,321,724,123 lb="Daily token usage"
-           button #token-usage-chart-demo-chart:sb0 @318,321,99.76,123 lb="Inspect Mon" tab
-            generic @322,325,91.76,96
-             generic @322,354,91.76,17
-             generic @322,373,91.76,32
-             generic @322,407,91.76,14
-            text @356.52,427,22.73,13 t="Mon"
-           button #token-usage-chart-demo-chart:sb1 @425.76,321,96.95,123 lb="Inspect Tue" tab
-            generic @429.76,325,88.95,96
-             generic @429.76,343,88.95,15
-             generic @429.76,360,88.95,40
-             generic @429.76,402,88.95,19
-            text @464.28,427,19.91,13 t="Tue"
-           button #token-usage-chart-demo-chart:sb2 @530.71,321,100.38,123 lb="Inspect Wed" tab
-            generic @534.71,325,92.38,96
-             generic @534.71,344,92.38,20
-             generic @534.71,366,92.38,37
-             generic @534.71,405,92.38,16
-            text @569.23,427,23.34,13 t="Wed"
-           button #token-usage-chart-demo-chart:sb3 @639.09,321,97.09,123 lb="Inspect Thu" tab
-            generic @643.09,325,89.09,96
-             generic @643.09,334,89.09,16
-             generic @643.09,352,89.09,43
-             generic @643.09,397,89.09,24
-            text @677.61,427,20.06,13 t="Thu"
-           button #token-usage-chart-demo-chart:sb4 @744.18,321,90.43,123 lb="Inspect Fri" tab
-            generic @748.18,325,82.43,96
-             generic @748.18,329,82.43,19
-             generic @748.18,350,82.43,47
-             generic @748.18,399,82.43,22
-            text @782.7,427,13.4,13 t="Fri"
-           button #token-usage-chart-demo-chart:sb5 @842.62,321,94.31,123 lb="Inspect Sat" tab
-            generic @846.62,325,86.31,96
-             generic @846.62,367,86.31,14
-             generic @846.62,383,86.31,25
-             generic @846.62,410,86.31,11
-            text @881.14,427,17.27,13 t="Sat"
-           button #token-usage-chart-demo-chart:sb6 @944.92,321,97.08,123 lb="Inspect Sun" tab
-            generic @948.92,325,89.08,96
-             generic @948.92,356,89.08,16
-             generic @948.92,374,89.08,30
-             generic @948.92,406,89.08,15
-            text @983.44,427,20.04,13 t="Sun"
-         generic @318,456,724,1
-         generic @318,469,724,13
-          text @318,469,81.6,13 t="Tue breakdown"
-          text @411.6,469,74.8,13 t="950k tokens"
-          generic @498.4,475.5,497.6,0
-          text @1008,469,34,13 t="$1.07"
-        text #token-usage-chart-note @301,511,758,18 t="Selected day 1"
-      generic #token-usage-chart-basic:code @301,541,758,36
-       button #token-usage-chart-basic:code:header @301,541,758,36 lb="Code" tab
-        image #token-usage-chart-basic:code:header:chevron @313,552,14,14 deco
-        text @335,551,712,16 t="Code"
-       generic #token-usage-chart-basic:code:wrap @301,577,758,0
+         group #token-usage-chart-demo-chart @318,321,724,117 lb="Daily token usage"
+          generic @318,321,724,117
+           generic @318,321,724,96
+            generic @318,321,724,96
+             generic @318,321,724,1
+             generic @318,352.67,724,1
+             generic @318,384.33,724,1
+             generic @318,416,724,1
+            generic @318,321,724,96
+             button #token-usage-chart-demo-chart:sb0 @318,321,94.86,96 lb="Mon" tab
+              generic @365.43,321,0,39.19
+              generic @347.43,364.19,36,52.81
+               generic @347.43,364.19,36,13.8
+               generic @347.43,378.99,36,25.72
+               generic @347.43,405.71,36,11.29
+             button #token-usage-chart-demo-chart:sb1 @422.86,321,94.86,96 lb="Tue" tab
+              generic @470.29,321,0,30.06
+              generic @452.29,355.06,36,61.94
+               generic @452.29,355.06,36,11.99
+               generic @452.29,368.05,36,32.81
+               generic @452.29,401.86,36,15.14
+             button #token-usage-chart-demo-chart:sb2 @527.71,321,94.86,96 lb="Wed" tab
+              generic @575.14,321,0,30.06
+              generic @557.14,355.06,36,61.94
+               generic @557.14,355.06,36,16.4
+               generic @557.14,372.47,36,30.28
+               generic @557.14,403.75,36,13.25
+             button #token-usage-chart-demo-chart:sb3 @632.57,321,94.86,96 lb="Thu" tab
+              generic @680,321,0,21.59
+              generic @662,346.59,36,70.41
+               generic @662,346.59,36,13.3
+               generic @662,360.89,36,35.47
+               generic @662,397.36,36,19.64
+             button #token-usage-chart-demo-chart:sb4 @737.43,321,94.86,96 lb="Fri" tab
+              generic @784.86,321,0,18
+              generic @766.86,343,36,74
+               generic @766.86,343,36,15.22
+               generic @766.86,359.22,36,38.7
+               generic @766.86,398.92,36,18.08
+             button #token-usage-chart-demo-chart:sb5 @842.29,321,94.86,96 lb="Sat" tab
+              generic @889.71,321,0,50.27
+              generic @871.71,375.27,36,41.73
+               generic @871.71,375.27,36,11.17
+               generic @871.71,387.45,36,19.86
+               generic @871.71,408.31,36,8.69
+             button #token-usage-chart-demo-chart:sb6 @947.14,321,94.86,96 lb="Sun" tab
+              generic @994.57,321,0,40.49
+              generic @976.57,365.49,36,51.51
+               generic @976.57,365.49,36,12.85
+               generic @976.57,379.34,36,24.44
+               generic @976.57,404.78,36,12.22
+           generic @318,425,724,13
+            generic @318,425,98.05,13
+             text @355.66,425,22.73,13 t="Mon"
+            generic @426.05,425,95.23,13
+             text @463.71,425,19.91,13 t="Tue"
+            generic @531.28,425,98.67,13
+             text @568.94,425,23.34,13 t="Wed"
+            generic @639.95,425,95.38,13
+             text @677.61,425,20.06,13 t="Thu"
+            generic @745.33,425,88.72,13
+             text @782.99,425,13.4,13 t="Fri"
+            generic @844.05,425,92.59,13
+             text @881.71,425,17.27,13 t="Sat"
+            generic @946.64,425,95.36,13
+             text @984.3,425,20.04,13 t="Sun"
+         generic @318,450,724,1
+         generic @318,463,724,13
+          text @318,463,81.6,13 t="Tue breakdown"
+          text @411.6,463,74.8,13 t="950k tokens"
+          generic @498.4,469.5,497.6,0
+          text @1008,463,34,13 t="$1.07"
+        text #token-usage-chart-note @301,505,758,18 t="Selected day 1"
+      generic #token-usage-chart-basic:code @301,535,758,36
+       button #token-usage-chart-basic:code:header @301,535,758,36 lb="Code" tab
+        image #token-usage-chart-basic:code:header:chevron @313,546,14,14 deco
+        text @335,545,712,16 t="Code"
+       generic #token-usage-chart-basic:code:wrap @301,571,758,0

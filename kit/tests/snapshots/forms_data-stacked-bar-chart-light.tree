@@ -177,10 +177,10 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 hov sc=0,0,0,78
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,136
    generic #content-top @272,60,816,0
-   generic @272,60,816,906 hov
-    generic #page-stacked-bar-chart @280,68,800,890 hov
+   generic @272,60,816,964 hov
+    generic #page-stacked-bar-chart @280,68,800,948 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="StackedBarChart"
       text @280,110,800,22 t="Multi-series stacked column chart with legend, proportional stacked bars."
@@ -263,43 +263,76 @@ generic @0,0,1100,900 hov
         image #stacked-bar-chart-basic:code:header:chevron @313,567,14,14 deco
         text @335,566,712,16 t="Code"
        generic #stacked-bar-chart-basic:code:wrap @301,592,758,0
-     generic #stacked-bar-chart-select @280,637,800,321
+     generic #stacked-bar-chart-select @280,637,800,379
       generic @301,658,758,42
        heading @301,658,758,22 t="Selectable columns"
-       text @301,682,758,18 t="With on_select each column is a button, drawn compact, and the selected one is lit."
-      generic @301,712,758,147
-       group #stacked-bar-chart-pick @301,712,758,147 lb="Render time"
-        group #stacked-bar-chart-pick:columns @301,712,758,147 lb="Render time"
-         button #stacked-bar-chart-pick:sb0 @301,712,182.07,147 lb="Inspect Q1" tab
-          generic @305,716,174.07,120
-           generic @305,721,174.07,29
-           generic @305,752,174.07,45
-           generic @305,799,174.07,37
-          text @385.18,842,13.72,13 t="Q1"
-         button #stacked-bar-chart-pick:sb1 @491.07,712,183.61,147 lb="Inspect Q2" tab
-          generic @495.07,716,175.61,120
-           generic @495.07,725,175.61,34
-           generic @495.07,761,175.61,41
-           generic @495.07,804,175.61,32
-          text @575.25,842,15.25,13 t="Q2"
-         button #stacked-bar-chart-pick:sb2 @682.68,712,183.87,147 lb="Inspect Q3" tab
-          generic @686.68,716,175.87,120
-           generic @686.68,720,175.87,46
-           generic @686.68,768,175.87,37
-           generic @686.68,807,175.87,29
-          text @766.86,842,15.51,13 t="Q3"
-         button #stacked-bar-chart-pick:sb3 @874.55,712,184.45,147 lb="Inspect Q4" tab
-          generic @878.55,716,176.45,120
-           generic @878.55,720,176.45,55
-           generic @878.55,777,176.45,33
-           generic @878.55,812,176.45,24
-          text @958.72,842,16.1,13 t="Q4"
-      generic @301,871,758,18
-       generic @301,871,758,18
-        text @301,871,6.06,18 t="•"
-        text @315.06,871,743.94,18 t="The selectable form has no legend, totals or hover; name the series beside it."
-      generic #stacked-bar-chart-select:code @301,901,758,36
-       button #stacked-bar-chart-select:code:header @301,901,758,36 lb="Code" tab
-        image #stacked-bar-chart-select:code:header:chevron @313,912,14,14 deco
-        text @335,911,712,16 t="Code"
-       generic #stacked-bar-chart-select:code:wrap @301,937,758,0
+       text @301,682,758,18 t="With on_select each column is also a button named by its bar, and the selected one is lit."
+      generic @301,712,758,205
+       group #stacked-bar-chart-pick @301,712,758,205 lb="Render time"
+        generic @301,712,758,205
+         list #stacked-bar-chart-pick:legend @301,712,758,16
+          listitem #stacked-bar-chart-pick:legend:0 @301,712,69.74,16 lb="Layout"
+           generic @301,716,8,8
+           text @315,712,36.14,16 t="Layout"
+           text @357.14,712,13.6,16 t="18"
+          listitem #stacked-bar-chart-pick:legend:1 @382.74,712,56.25,16 lb="Text"
+           generic @382.74,716,8,8
+           text @396.74,712,22.65,16 t="Text"
+           text @425.39,712,13.6,16 t="25"
+          listitem #stacked-bar-chart-pick:legend:2 @450.99,712,57.41,16 lb="GPU"
+           generic @450.99,716,8,8
+           text @464.99,712,23.81,16 t="GPU"
+           text @494.8,712,13.6,16 t="42"
+         generic @301,736,758,160
+          generic @301,736,758,160
+           generic @301,736,758,1
+           generic @301,789,758,1
+           generic @301,842,758,1
+           generic @301,895,758,1
+          generic @301,736,758,160
+           button #stacked-bar-chart-pick:sb0 @301,736,182,160 lb="Q1" tab
+            generic @392,736,0,2.62
+            text @385.2,742.62,13.6,13 t="84"
+            generic @374,759.62,36,136.38
+             generic @374,759.62,36,35.19
+             generic @374,795.82,36,54.39
+             generic @374,851.21,36,44.79
+           button #stacked-bar-chart-pick:sb1 @493,736,182,160 lb="Q2" tab
+            generic @584,736,0,7.49
+            text @577.2,747.49,13.6,13 t="81"
+            generic @566,764.49,36,131.51
+             generic @566,764.49,36,41.57
+             generic @566,807.06,36,49.56
+             generic @566,857.63,36,38.37
+           button #stacked-bar-chart-pick:sb2 @685,736,182,160 lb="Q3" tab
+            generic @776,736,0,1
+            text @769.2,741,13.6,13 t="85"
+            generic @758,758,36,138
+             generic @758,758,36,56
+             generic @758,815,36,44.8
+             generic @758,860.8,36,35.2
+           button #stacked-bar-chart-pick:sb3 @877,736,182,160 lb="Q4" tab
+            generic @968,736,0,1
+            text @961.2,741,13.6,13 t="85"
+            generic @950,758,36,138
+             generic @950,758,36,67.2
+             generic @950,826.2,36,40
+             generic @950,867.2,36,28.8
+         generic @301,904,758,13
+          generic @301,904,180.57,13
+           text @384.43,904,13.72,13 t="Q1"
+          generic @491.57,904,182.11,13
+           text @575,904,15.25,13 t="Q2"
+          generic @683.68,904,182.37,13
+           text @767.11,904,15.51,13 t="Q3"
+          generic @876.05,904,182.95,13
+           text @959.47,904,16.1,13 t="Q4"
+      generic @301,929,758,18
+       generic @301,929,758,18
+        text @301,929,6.06,18 t="•"
+        text @315.06,929,743.94,18 t="The legend, the totals and on_hover stay as they are."
+      generic #stacked-bar-chart-select:code @301,959,758,36
+       button #stacked-bar-chart-select:code:header @301,959,758,36 lb="Code" tab
+        image #stacked-bar-chart-select:code:header:chevron @313,970,14,14 deco
+        text @335,969,712,16 t="Code"
+       generic #stacked-bar-chart-select:code:wrap @301,995,758,0

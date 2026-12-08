@@ -256,13 +256,13 @@ generic @0,0,1100,900
    group #color-button-accent:picker @312,309,224,248 lb="Accent colour"
     slider #color-button-accent:picker:sv @325,322,200,130 lb="Saturation and value" foc tab
      generic @325,322,200,130
-     generic @326,380,14,14
+     generic @456.86,328.25,14,14
     slider #color-button-accent:picker:hue @325,462,200,14 lb="Hue" tab
-     generic @325,462,14,14
+     generic @453.22,462,14,14
     generic @325,486,198,28
      generic @325,486,28,28
      generic @361,486,162,28
-      text @370,493,49.1,14 t="#808080"
+      text @370,493,48.14,14 t="#4F46E5"
     generic @325,524,198,20
      button #color-button-accent:picker:sw0 @325,524,20,20 lb="#4F46E5" tab
      button #color-button-accent:picker:sw1 @351,524,20,20 lb="#0EA5E9" tab

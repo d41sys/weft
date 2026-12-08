@@ -177,10 +177,10 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 hov sc=0,0,0,36
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,434
    generic #content-top @272,60,816,0
-   generic @272,60,816,864 hov
-    generic #page-pie-chart @280,68,800,848 hov
+   generic @272,60,816,1262 hov
+    generic #page-pie-chart @280,68,800,1246 hov
      generic @280,68,800,94
       heading @280,68,800,34 t="PieChart"
       text @280,110,800,22 t="Parts of a whole as a pie or a donut."
@@ -314,3 +314,48 @@ generic @0,0,1100,900 hov
         image #pie-chart-shapes:code:header:chevron @313,870,14,14 deco
         text @335,869,712,16 t="Code"
        generic #pie-chart-shapes:code:wrap @301,895,758,0
+     generic #pie-chart-labels @280,940,800,374
+      generic @301,961,758,42
+       heading @301,961,758,22 t="Labels on the slices"
+       text @301,985,758,18 t="labels writes each slice's share, or its value, on the slice itself."
+      generic @301,1015,758,230
+       generic @301,1015,758,230
+        generic @301,1015,206,230
+         group #pie-chart-percent @301,1015,206,206 lb="Frame time breakdown"
+          generic @314,1028,180,180
+           image #pie-chart-percent:pie @314,1028,180,180 lb="Frame time breakdown"
+            image #pie-chart-percent:s:0 @314,1028,180,180 deco trim_end=1 trim_start=0
+            image #pie-chart-percent:s:1 @314,1028,180,180 deco trim_end=1 trim_start=0
+            image #pie-chart-percent:s:2 @314,1028,180,180 deco trim_end=1 trim_start=0
+            image #pie-chart-percent:s:3 @314,1028,180,180 deco trim_end=1 trim_start=0
+            generic #pie-chart-percent:label:0 @435.88,1089.46,40,16
+             text @445.68,1090.96,20.4,13 t="38%"
+            generic #pie-chart-percent:label:1 @378.75,1165.55,40,16
+             text @388.55,1167.05,20.4,13 t="27%"
+            generic #pie-chart-percent:label:2 @328.31,1106.5,40,16
+             text @338.11,1108,20.4,13 t="22%"
+            generic #pie-chart-percent:label:3 @361.84,1058.79,40,16
+             text @371.64,1060.29,20.4,13 t="13%"
+         text @301,1229,122.4,16 t="PieLabels::Percent"
+        generic @523,1015,206,230
+         group #pie-chart-value @523,1015,206,206 lb="Frame time breakdown"
+          generic @536,1028,180,180
+           image #pie-chart-value:pie @536,1028,180,180 lb="Frame time breakdown"
+            image #pie-chart-value:s:0 @536,1028,180,180 deco trim_end=1 trim_start=0
+            image #pie-chart-value:s:1 @536,1028,180,180 deco trim_end=1 trim_start=0
+            image #pie-chart-value:s:2 @536,1028,180,180 deco trim_end=1 trim_start=0
+            image #pie-chart-value:s:3 @536,1028,180,180 deco trim_end=1 trim_start=0
+            generic #pie-chart-value:label:0 @657.88,1089.46,40,16
+             text @671.08,1090.96,13.6,13 t="38"
+            generic #pie-chart-value:label:1 @600.75,1165.55,40,16
+             text @613.95,1167.05,13.6,13 t="27"
+            generic #pie-chart-value:label:2 @550.31,1106.5,40,16
+             text @563.51,1108,13.6,13 t="22"
+            generic #pie-chart-value:label:3 @583.84,1058.79,40,16
+             text @597.04,1060.29,13.6,13 t="13"
+         text @523,1229,108.8,16 t="PieLabels::Value"
+      generic #pie-chart-labels:code @301,1257,758,36
+       button #pie-chart-labels:code:header @301,1257,758,36 lb="Code" tab
+        image #pie-chart-labels:code:header:chevron @313,1268,14,14 deco
+        text @335,1267,712,16 t="Code"
+       generic #pie-chart-labels:code:wrap @301,1293,758,0
