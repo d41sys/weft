@@ -29,6 +29,7 @@ pub struct OptionRow<S> {
     label: String,
     role: Role,
     glyph: Option<Builtin>,
+    lead: Option<El<S>>,
     lead_slot: bool,
     check: Option<bool>,
     description: Option<String>,
@@ -54,6 +55,7 @@ impl<S: 'static> OptionRow<S> {
             label: label.into(),
             role: Role::Option,
             glyph: None,
+            lead: None,
             lead_slot: false,
             check: None,
             description: None,
@@ -81,6 +83,14 @@ impl<S: 'static> OptionRow<S> {
     /// A picture before the words.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.glyph = Some(glyph);
+        self
+    }
+
+    /// A picture of the caller's own (an initials tile, a tinted swatch) before the words, in the
+    /// place of [`OptionRow::icon`]. It sits in the same column, centred, at least as wide as an
+    /// icon, so its words line up with the other rows.
+    pub fn lead(mut self, lead: El<S>) -> Self {
+        self.lead = Some(lead);
         self
     }
 
@@ -247,24 +257,29 @@ impl<S: 'static> OptionRow<S> {
                 .pressed_scale(PRESS_SCALE)
                 .cursor(weft::Cursor::Pointer);
         }
-        if self.check == Some(true) || self.glyph.is_some() || self.lead_slot {
-            let lead = if self.check == Some(true) {
-                icon(Builtin::Check).size(LEAD_SLOT - 2.0).color(ink).el()
+        if self.check == Some(true) || self.glyph.is_some() || self.lead.is_some() || self.lead_slot
+        {
+            let slot = el().min_w(LEAD_SLOT).min_h(LEAD_SLOT).shrink(0.0).center();
+            r = r.child(if self.check == Some(true) {
+                slot.child(icon(Builtin::Check).size(LEAD_SLOT - 2.0).color(ink).el())
+            } else if let Some(lead) = self.lead {
+                slot.child(lead)
             } else if let Some(g) = self.glyph {
-                icon(g)
-                    .size(LEAD_SLOT - 2.0)
-                    .color(if self.danger || self.disabled {
-                        ink
-                    } else if lit {
-                        c.text_strong
-                    } else {
-                        c.text_muted
-                    })
-                    .el()
+                slot.child(
+                    icon(g)
+                        .size(LEAD_SLOT - 2.0)
+                        .color(if self.danger || self.disabled {
+                            ink
+                        } else if lit {
+                            c.text_strong
+                        } else {
+                            c.text_muted
+                        })
+                        .el(),
+                )
             } else {
-                el()
-            };
-            r = r.child(lead.w(LEAD_SLOT).h(LEAD_SLOT).shrink(0.0).center());
+                slot
+            });
         }
         let words = if self.matched.is_empty() {
             text(self.label)
@@ -365,5 +380,25 @@ mod tests {
             ]
         );
         assert_eq!(label_spans("Ada", &[], strong), vec![span("Ada")]);
+    }
+
+    #[test]
+    fn a_custom_lead_takes_the_icon_slot() {
+        use weft::Runtime;
+        let view = |_: &(), cx: &Cx| {
+            col().w(240.0).child(
+                OptionRow::new("row", "Acme")
+                    .icon(Builtin::Search)
+                    .lead(el().key("tile").size(20.0, 20.0))
+                    .build(cx),
+            )
+        };
+        let mut rt = Runtime::new((), view, (240.0, 80.0), 1.0, false);
+        rt.frame();
+        let t = weft::Theme::light();
+        let row = rt.rect_of("row").expect("row laid out");
+        let tile = rt.rect_of("tile").expect("lead laid out");
+        assert_eq!(tile.x, row.x + t.spacing.s2 + 2.0);
+        assert!(((tile.y + tile.h / 2.0) - (row.y + row.h / 2.0)).abs() < 0.5);
     }
 }
