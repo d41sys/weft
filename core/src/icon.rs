@@ -705,11 +705,34 @@ builtins! {
     TypeIcon, "type", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 7V4H20V7M12 4V20M9 20H15"/>"###;
     Cube, "cube", r###"<path fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 2L21 7V17L12 22L3 17V7ZM3 7L12 12L21 7M12 12V22"/>"###;
     Target, "target", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></g>"###;
+    ZoomIn, "zoom-in", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><circle cx="11.5" cy="11.5" r="9.5"/><path d="M18.2168 18.2178L21.9994 22.0004"/><path d="M8.5 11.5H14.5M11.5 8.5V14.5"/></g>"###;
+    ZoomOut, "zoom-out", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><circle cx="11.5" cy="11.5" r="9.5"/><path d="M18.2168 18.2178L21.9994 22.0004"/><path d="M8.5 11.5H14.5"/></g>"###;
+    ChevronsLeft, "chevrons-left", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M18 5L12 12L18 19M12 5L6 12L12 19"/></g>"###;
+    ChevronsRight, "chevrons-right", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M6 5L12 12L6 19M12 5L18 12L12 19"/></g>"###;
+    ArrowUpLeft, "arrow-up-left", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M18 18L6 6M6 15V6H15"/></g>"###;
+    ArrowDownLeft, "arrow-down-left", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M18 6L6 18M6 9V18H15"/></g>"###;
+    ArrowDownRight, "arrow-down-right", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M6 6L18 18M18 9V18H9"/></g>"###;
+    AlignLeft, "align-left", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M3 6H21M3 10H15M3 14H21M3 18H15"/></g>"###;
+    AlignCenter, "align-center", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M3 6H21M6 10H18M3 14H21M6 18H18"/></g>"###;
+    AlignRight, "align-right", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M3 6H21M9 10H21M3 14H21M9 18H21"/></g>"###;
+    Undo, "undo", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M9 14L4 9L9 4"/><path d="M4 9H14.5C17.5376 9 20 11.4624 20 14.5C20 17.5376 17.5376 20 14.5 20H11"/></g>"###;
+    Redo, "redo", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M15 14L20 9L15 4"/><path d="M20 9H9.5C6.46243 9 4 11.4624 4 14.5C4 17.5376 6.46243 20 9.5 20H13"/></g>"###;
+    Clipboard, "clipboard", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M16 4H17C18.6569 4 20 5.34315 20 7V19C20 20.6569 18.6569 22 17 22H7C5.34315 22 4 20.6569 4 19V7C4 5.34315 5.34315 4 7 4H8"/><path d="M9 2H15C15.5523 2 16 2.44772 16 3V5C16 5.55228 15.5523 6 15 6H9C8.44772 6 8 5.55228 8 5V3C8 2.44772 8.44772 2 9 2Z"/></g>"###;
+    Wifi, "wifi", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M2 8.5C7.5 3.83 16.5 3.83 22 8.5"/><path d="M5 12C9 8.67 15 8.67 19 12"/><path d="M8.5 15.5C10.5 13.83 13.5 13.83 15.5 15.5"/><path d="M12 19.5H12.0001"/></g>"###;
+    Battery, "battery", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M6 7H15C16.6569 7 18 8.34315 18 10V14C18 15.6569 16.6569 17 15 17H6C4.34315 17 3 15.6569 3 14V10C3 8.34315 4.34315 7 6 7Z"/><path d="M21 10.5V13.5"/><path d="M6.5 10.5V13.5M9.5 10.5V13.5"/></g>"###;
+    Printer, "printer", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M7 9V3H17V9"/><path d="M7 18H5C3.89543 18 3 17.1046 3 16V11C3 9.89543 3.89543 9 5 9H19C20.1046 9 21 9.89543 21 11V16C21 17.1046 20.1046 18 19 18H17"/><path d="M7 14H17V21H7V14Z"/></g>"###;
+    Move, "move", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M12 2V22M2 12H22"/><path d="M9 5L12 2L15 5M9 19L12 22L15 19M5 9L2 12L5 15M19 9L22 12L19 15"/></g>"###;
+    Bold, "bold", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M6 4H13C15.2091 4 17 5.79086 17 8C17 10.2091 15.2091 12 13 12H6V4Z"/><path d="M6 12H14C16.2091 12 18 13.7909 18 16C18 18.2091 16.2091 20 14 20H6V12Z"/></g>"###;
+    Italic, "italic", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M10 4H19M5 20H14M15 4L9 20"/></g>"###;
+    Underline, "underline", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M6 4V10C6 13.3137 8.68629 16 12 16C15.3137 16 18 13.3137 18 10V4"/><path d="M4 20H20"/></g>"###;
+    Strikethrough, "strikethrough", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M4 12H20"/><path d="M17 7.5C16.5 5.5 14.5 4 12 4C9.23858 4 7 5.79086 7 8C7 9.6 8 10.8 10 11.5M8 16.5C8.5 18.5 10.5 20 12.5 20C15.2614 20 17.5 18.2091 17.5 16C17.5 15 17.2 14.2 16.6 13.5"/></g>"###;
+    Unlink, "unlink", r###"<g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M9.5 6.5L10.8 5.2C12.9 3.1 16.4 3.1 18.5 5.2C20.6 7.3 20.6 10.8 18.5 12.9L17.2 14.2"/><path d="M14.5 17.5L13.2 18.8C11.1 20.9 7.6 20.9 5.5 18.8C3.4 16.7 3.4 13.2 5.5 11.1L6.8 9.8"/><path d="M3 3L21 21"/></g>"###;
 }
 
 impl Builtin {
     /// The drawing points a way along the line of text, so that it is turned about in an
-    /// element laid out right to left: the arrows and chevrons that go left and right, and Send.
+    /// element laid out right to left: the arrows and chevrons that go left and right, Send, log
+    /// in and out, and undo and redo.
     pub fn points(self) -> bool {
         matches!(
             self,
@@ -720,6 +743,10 @@ impl Builtin {
                 | Builtin::Send
                 | Builtin::LogIn
                 | Builtin::LogOut
+                | Builtin::ChevronsLeft
+                | Builtin::ChevronsRight
+                | Builtin::Undo
+                | Builtin::Redo
         )
     }
 
