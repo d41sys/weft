@@ -38,13 +38,13 @@ pub fn map(s: &App, cx: &Cx) -> El<App> {
     } else {
         m.map_tiles.max_zoom()
     };
-    // A failed tile is asked for again once its wait is over; this element looks every 2 s
-    // while one waits.
-    let retry = m.map_live.retrying().then(|| {
+    // A failed tile is asked for again once its wait is over; this element wakes then, and is
+    // in the view only while one waits.
+    let retry = m.map_live.retry_in().map(|secs| {
         el().key("map-retry")
             .absolute()
             .size(0.0, 0.0)
-            .on_interval(2.0, |s: &mut App| {
+            .on_interval(secs, |s: &mut App| {
                 let m = st(s);
                 m.map_live.release_due(&mut m.map_view);
             })
@@ -69,7 +69,10 @@ pub fn map(s: &App, cx: &Cx) -> El<App> {
                         .size(660.0, 380.0)
                         .max_tile_zoom(max_tile_zoom)
                         .tiles(move |id| bundled.get(id).or_else(|| fetched(id)))
-                        .on_need(|s: &mut App, _, ids| st(s).map_live.need(ids))
+                        .on_need(|s: &mut App, _, ids| {
+                            let m = st(s);
+                            m.map_live.need(ids, &mut m.map_view);
+                        })
                         .pins(pins())
                         .cluster(48.0)
                         .cluster_label(|n| format!("{n} places"))
@@ -100,9 +103,10 @@ TileMap::new("map", "World map", &s.view, |s: &mut App| &mut s.view)
     .size(660.0, 380.0)
     .max_tile_zoom(19)
     .tiles(move |id| bundled.get(id).or_else(|| fetched(id)))
-    // What the map would show and has not got: read from the cache on disk, or queued for
-    // two workers that fetch it (curl) and send it back through the runtime's Proxy.
-    .on_need(|s: &mut App, _, ids| s.live.need(ids))
+    // What the map would show and has not got: read from the cache on disk, or queued (the
+    // newest 64) for two workers that fetch it (curl) and send it back through the runtime's
+    // Proxy. A tile pushed out of the queue is forgotten, so the map asks again if it shows.
+    .on_need(|s: &mut App, _, ids| s.live.need(ids, &mut s.view))
     .pins([GeoPin::new("paris", "Paris", 48.86, 2.35).metric("12 ms"), …])
     .cluster(48.0)
     .selected(s.chosen.as_deref())
@@ -117,7 +121,7 @@ TileMap::new("map", "World map", &s.view, |s: &mut App| &mut s.view)
 proxy.send(move |s: &mut App, _| s.live.finished(id, ok));"#,
             )
             .note("The kit fetches nothing: the app hands it a picture per tile, and hears on_need for the ones it lacks. While one is on its way, the nearest coarser tile is drawn larger in its place.")
-            .note("The gallery fetches two tiles at a time, as the OSM tile usage policy asks, and keeps them in <temp>/weft-kit-gallery-tiles. A fetch that fails (offline, no curl, an HTTP error) leaves the coarser tile and is tried again after 5 s, then 10 s, up to 5 min.")
+            .note("The gallery fetches two tiles at a time, as the OSM tile usage policy asks, and keeps them in the person's cache directory (weft-kit-gallery/tiles under ~/Library/Caches, %LOCALAPPDATA%, or $XDG_CACHE_HOME or ~/.cache). A fetch that fails (offline, no curl, an HTTP error) leaves the coarser tile and is tried again after 5 s, then 10 s, up to 5 min.")
             .note("Scripts and snapshots stay on the bundled tiles, so their pictures never depend on the network; WEFT_GALLERY_OFFLINE=1 keeps a window offline too.")
             .note("Drag pans, Cmd or Ctrl with the wheel zooms about the pointer; arrows and + / - work while it has the focus.")
             .note("Pins close together gather into a bubble; pressing it zooms onto them.")

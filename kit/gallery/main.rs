@@ -12,9 +12,11 @@
 //! weft's own (`Args`).
 //!
 //! In a window the Map page fetches OpenStreetMap tiles past the bundled zooms 0 to 2, into
-//! `<temp>/weft-kit-gallery-tiles`. A script, a snapshot or a tree run stays off the network,
-//! so its pictures never depend on it. `WEFT_GALLERY_OFFLINE=1` keeps a window offline too;
-//! `WEFT_GALLERY_ONLINE=1` lets a run with no window fetch (and show the tiles already cached).
+//! `weft-kit-gallery/tiles` in the person's cache directory (`~/Library/Caches` on macOS,
+//! `%LOCALAPPDATA%` on Windows, else `$XDG_CACHE_HOME` or `~/.cache`). A script, a snapshot
+//! or a tree run stays off the network, so its pictures never depend on it.
+//! `WEFT_GALLERY_OFFLINE=1` keeps a window offline too; `WEFT_GALLERY_ONLINE=1` lets a run
+//! with no window fetch (and show the tiles already cached).
 
 #![forbid(unsafe_code)]
 
