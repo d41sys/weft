@@ -74,16 +74,41 @@ fn keys_orbit_and_zoom_with_the_focus_on_it() {
 }
 
 #[test]
+fn a_drag_on_a_spinning_model_takes_it_where_it_is_drawn_and_leaves_it_there() {
+    let mut rt = app(90.0);
+    rt.frame();
+    rt.advance(0.5);
+    rt.frame();
+    let spun = rt.state().cam.yaw;
+    assert!((40.0..=45.0).contains(&spun), "{spun}");
+    let r = rect(&mut rt, "s");
+    rt.pointer_down(r.x + 100.0, r.y + 90.0);
+    rt.pointer_move(r.x + 90.0, r.y + 90.0);
+    rt.pointer_move(r.x + 75.0, r.y + 90.0);
+    let held = rt.state().cam.yaw;
+    assert!((held - (spun + 10.0)).abs() < 0.01, "no snap: {held}");
+    rt.advance(0.5);
+    rt.frame();
+    assert_eq!(rt.state().cam.yaw, held, "no spin while held");
+    rt.pointer_up(r.x + 75.0, r.y + 90.0);
+    rt.frame();
+    assert_eq!(rt.state().cam.yaw, held, "no jump on release");
+    rt.advance(0.1);
+    rt.frame();
+    assert!(rt.state().cam.yaw > held, "and it spins on from there");
+}
+
+#[test]
 fn the_idle_spin_turns_but_keeps_still_and_quiet_under_reduced_motion() {
     let mut rt = app(90.0);
     let a = format!("{:?}", rt.frame());
     rt.advance(0.5);
     let b = format!("{:?}", rt.frame());
     assert_ne!(a, b, "it turns");
-    assert_eq!(
-        rt.state().cam.yaw,
-        0.0,
-        "the spin is drawn, not written to the camera"
+    let yaw = rt.state().cam.yaw;
+    assert!(
+        (40.0..=45.0).contains(&yaw),
+        "half a second at 90° a second is written to the camera: {yaw}"
     );
 
     let mut rt = app(90.0);

@@ -447,12 +447,12 @@ generic @0,0,1100,2020
           generic @950.38,1284,34,34
            image @959.38,1293,16,16 deco
        text @872.75,1331,189.25,13 t="Token Matrix"
-   generic @232,1387,848,491
+   generic @232,1387,848,505
     generic @232,1387,848,33
      generic @232,1387,848,33
       heading @232,1387,848,18 t="MediaLibrary"
       text @232,1407,848,13 t="Desktop asset browser composing SearchBar and ProgressBar with kind filters, Grid/List toggle, and selection."
-    generic #os-media @232,1428,848,450
+    generic #os-media @232,1428,848,464
      generic @245,1441,822,36
       generic @245,1441,748,36
        search #os-media:search @245,1441,748,36 lb="Project Assets"
@@ -482,71 +482,77 @@ generic @0,0,1100,2020
       progressbar #os-media:upload-bar @256,1556,800,8 lb="Upload progress for export-4k.mov"
        generic #os-media:upload-bar:fill @256,1556,544,8
        generic @800,1556,256,8
-     generic @245,1583,822,248
-      button #os-media:asset-hero @245,1583,822,38 lb="hero-frame.png (2.4 MB)" tab
-       generic @256,1594,16,16
-        image @259,1597,10,10 deco
-       generic @282,1590,24,24
-        image @287.5,1595.5,13,13 deco
-       text @316,1594,537.64,16 t="hero-frame.png"
-       generic @863.64,1592,56.76,20
-        text @872.64,1595.5,38.76,13 t="Images"
-       text @930.4,1595.5,74.8,13 t="2400 × 1600"
-       text @1015.2,1595.5,40.8,13 t="2.4 MB"
-      button #os-media:asset-reel @245,1625,822,38 lb="launch-reel.mp4 (18.6 MB)" tab
-       generic @256,1636,16,16
-        image @259,1639,10,10 deco
-       generic @282,1632,24,24
-        image @287.5,1637.5,13,13 deco
-       text @316,1636,579.67,16 t="launch-reel.mp4"
-       generic @905.67,1634,48.73,20
-        text @914.67,1637.5,30.73,13 t="Video"
-       text @964.4,1637.5,34,13 t="00:30"
-       text @1008.4,1637.5,47.6,13 t="18.6 MB"
-      button #os-media:asset-chime @245,1667,822,38 lb="ui-chime.wav (1.8 MB)" tab
-       generic @256,1678,16,16
-        generic @264,1686,0,0
-       generic @282,1674,24,24
-        image @287.5,1679.5,13,13 deco
-       text @316,1678,586.52,16 t="ui-chime.wav"
-       generic @912.52,1676,48.68,20
-        text @921.52,1679.5,30.68,13 t="Audio"
-       text @971.2,1679.5,34,13 t="00:08"
-       text @1015.2,1679.5,40.8,13 t="1.8 MB"
-      button #os-media:asset-spec @245,1709,822,38 lb="design-spec.pdf (940 KB)" tab
-       generic @256,1720,16,16
-        generic @264,1728,0,0
-       generic @282,1716,24,24
-        image @287.5,1721.5,13,13 deco
-       text @316,1720,569.66,16 t="design-spec.pdf"
-       generic @895.66,1718,45.15,20
-        text @904.66,1721.5,27.15,13 t="Docs"
-       text @950.8,1721.5,54.4,13 t="14 pages"
-       text @1015.2,1721.5,40.8,13 t="940 KB"
-      button #os-media:asset-pass @245,1751,822,38 lb="shader-pass.png (3.1 MB)" tab
-       generic @256,1762,16,16
-        generic @264,1770,0,0
-       generic @282,1758,24,24
-        image @287.5,1763.5,13,13 deco
-       text @316,1762,537.64,16 t="shader-pass.png"
-       generic @863.64,1760,56.76,20
-        text @872.64,1763.5,38.76,13 t="Images"
-       text @930.4,1763.5,74.8,13 t="3840 × 2160"
-       text @1015.2,1763.5,40.8,13 t="3.1 MB"
-      button #os-media:asset-cut @245,1793,822,38 lb="demo-cut.mp4 (12.4 MB)" tab
-       generic @256,1804,16,16
-        generic @264,1812,0,0
-       generic @282,1800,24,24
-        image @287.5,1805.5,13,13 deco
-       text @316,1804,579.67,16 t="demo-cut.mp4"
-       generic @905.67,1802,48.73,20
-        text @914.67,1805.5,30.73,13 t="Video"
-       text @964.4,1805.5,34,13 t="00:18"
-       text @1008.4,1805.5,47.6,13 t="12.4 MB"
-     generic @245,1841,822,24
-      text #os-media:summary @245,1846.5,769.72,13 t="2 selected · 6 of 6 assets"
-      button #os-media:clear-sel @1022.72,1841,44.28,24 lb="Clear selection" tab
-       text @1030.72,1846.5,28.28,13 t="Clear"
-   generic @232,1902,848,2
-   text #os-note @232,1928,848,16 t="Closed lightbox"
+     generic @245,1583,822,262
+      button #os-media:asset-hero @245,1583,822,41 lb="hero-frame.png (2.4 MB)" tab
+       generic @246.5,1584.5,819,38
+        generic @256.5,1595.5,16,16
+         image @259.5,1598.5,10,10 deco
+        generic @282.5,1591.5,24,24
+         image @288,1597,13,13 deco
+        text @316.5,1595.5,536.64,16 t="hero-frame.png"
+        generic @863.14,1593.5,56.76,20
+         text @872.14,1597,38.76,13 t="Images"
+        text @929.9,1597,74.8,13 t="2400 × 1600"
+        text @1014.7,1597,40.8,13 t="2.4 MB"
+      button #os-media:asset-reel @245,1628,822,41 lb="launch-reel.mp4 (18.6 MB)" tab
+       generic @246.5,1629.5,819,38
+        generic @256.5,1640.5,16,16
+         image @259.5,1643.5,10,10 deco
+        generic @282.5,1636.5,24,24
+         image @288,1642,13,13 deco
+        text @316.5,1640.5,578.67,16 t="launch-reel.mp4"
+        generic @905.17,1638.5,48.73,20
+         text @914.17,1642,30.73,13 t="Video"
+        text @963.9,1642,34,13 t="00:30"
+        text @1007.9,1642,47.6,13 t="18.6 MB"
+      button #os-media:asset-chime @245,1673,822,40 lb="ui-chime.wav (1.8 MB)" tab
+       generic @246,1674,820,38
+        generic @256,1685,16,16
+         generic @264,1693,0,0
+        generic @282,1681,24,24
+         image @287.5,1686.5,13,13 deco
+        text @316,1685,586.52,16 t="ui-chime.wav"
+        generic @912.52,1683,48.68,20
+         text @921.52,1686.5,30.68,13 t="Audio"
+        text @971.2,1686.5,34,13 t="00:08"
+        text @1015.2,1686.5,40.8,13 t="1.8 MB"
+      button #os-media:asset-spec @245,1717,822,40 lb="design-spec.pdf (940 KB)" tab
+       generic @246,1718,820,38
+        generic @256,1729,16,16
+         generic @264,1737,0,0
+        generic @282,1725,24,24
+         image @287.5,1730.5,13,13 deco
+        text @316,1729,569.66,16 t="design-spec.pdf"
+        generic @895.66,1727,45.15,20
+         text @904.66,1730.5,27.15,13 t="Docs"
+        text @950.8,1730.5,54.4,13 t="14 pages"
+        text @1015.2,1730.5,40.8,13 t="940 KB"
+      button #os-media:asset-pass @245,1761,822,40 lb="shader-pass.png (3.1 MB)" tab
+       generic @246,1762,820,38
+        generic @256,1773,16,16
+         generic @264,1781,0,0
+        generic @282,1769,24,24
+         image @287.5,1774.5,13,13 deco
+        text @316,1773,537.64,16 t="shader-pass.png"
+        generic @863.64,1771,56.76,20
+         text @872.64,1774.5,38.76,13 t="Images"
+        text @930.4,1774.5,74.8,13 t="3840 × 2160"
+        text @1015.2,1774.5,40.8,13 t="3.1 MB"
+      button #os-media:asset-cut @245,1805,822,40 lb="demo-cut.mp4 (12.4 MB)" tab
+       generic @246,1806,820,38
+        generic @256,1817,16,16
+         generic @264,1825,0,0
+        generic @282,1813,24,24
+         image @287.5,1818.5,13,13 deco
+        text @316,1817,579.67,16 t="demo-cut.mp4"
+        generic @905.67,1815,48.73,20
+         text @914.67,1818.5,30.73,13 t="Video"
+        text @964.4,1818.5,34,13 t="00:18"
+        text @1008.4,1818.5,47.6,13 t="12.4 MB"
+     generic @245,1855,822,24
+      text #os-media:summary @245,1860.5,769.72,13 t="2 selected · 6 of 6 assets"
+      button #os-media:clear-sel @1022.72,1855,44.28,24 lb="Clear selection" tab
+       text @1030.72,1860.5,28.28,13 t="Clear"
+   generic @232,1916,848,2
+   text #os-note @232,1942,848,16 t="Closed lightbox"
  group #toasts @1084,2004,0,0 lb="Notifications"

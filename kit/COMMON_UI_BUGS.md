@@ -73,7 +73,7 @@ Examples:
 
 **Rule:**
 - All cards, panels, dialogs, sheets, popovers, menus, command palettes, and floating surfaces use the canonical `c.raised` fill via `Card` (or the crate-private `card_frame`) / `overlay_surface(t)` (with `c.line_strong` in dark / `c.line` in light for floating overlays, `c.line` for inline cards).
-- All anchored floating overlays (`Menu`, `ContextMenu`, `Popover`, `HoverCard`, `PopupList`, `Select`, `Combobox`, `DatePicker`, `ColorInput`, `MultiSelect`) share identical anchor gap (`4.0 px`) and `popover_enter(t)` / `popover_exit(t)` motion.
+- All anchored floating overlays (`Menu`, `ContextMenu`, `Popover`, `HoverCard`, `PopupList`, `Select`, `Combobox`, `DatePicker`, `ColorInput`, `MultiSelect`, `Suggest`) share identical anchor gap (`4.0 px`) and `popover_enter(t)` / `popover_exit(t)` motion, on the `overlay()` itself: `overlay_surface(t, overlay())`, never `overlay_surface` on a panel inside it. Only a keyed element with its own exit stays while it leaves, so a panel's exit never runs when its overlay closes.
 - Zero drop shadows anywhere in `weft-kit`.
 
 ---
@@ -84,8 +84,8 @@ Examples:
 
 **Root cause:** Conditional `if open { body }` without a height-eased clip wrapper.
 
-**Rule:** Every expandable/collapsible section uses the canonical Inspector disclosure helpers in `kit/src/look.rs`:
-- `disclosure_chevron(open, color)` — `Builtin::ChevronRight` rotated `0° -> 90°` with `slip_spring()`.
+**Rule:** Every expandable/collapsible section uses the canonical disclosure parts:
+- `Disclosure` — the header row (title, optional icon, subtitle and trailing slot, the turning chevron, expanded state, focus ring), used by `Collapsible`, `Accordion`, `Inspector`, `Sidebar` and `ReasoningCard`. Its chevron is `disclosure_chevron` in `kit/src/look.rs`: `Builtin::ChevronRight` rotated `0° -> 90°` with `slip_spring()`.
 - `disclosure_body(key, open, t, content)` — `col().key(...).w_full().clip().ease_height(expand_spring())` wrapping content with `.enter(reveal_slip(-4.0)).exit(collapse_exit(t))`.
 - Settled state produces `0 Hz` idle wakeups; reduced motion is respected automatically via `Theme::motion`.
 

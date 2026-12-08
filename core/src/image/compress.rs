@@ -74,8 +74,8 @@ fn fit(w: u32, h: u32, px: Vec<u8>, max_side: u32) -> (u32, u32, Vec<u8>) {
     let nw = ((w as f32 * scale).round() as u32).max(1);
     let nh = ((h as f32 * scale).round() as u32).max(1);
     let (sx, sy) = (w as f32 / nw as f32, h as f32 / nh as f32);
-    let at = |x: u32, y: u32| ((y * w + x) * 4) as usize;
-    let mut out = Vec::with_capacity((nw * nh * 4) as usize);
+    let at = |x: u32, y: u32| (y as usize * w as usize + x as usize) * 4;
+    let mut out = Vec::with_capacity(nw as usize * nh as usize * 4);
     for y in 0..nh {
         let fy = ((y as f32 + 0.5) * sy - 0.5).clamp(0.0, (h - 1) as f32);
         let (y0, ty) = (fy.floor() as u32, fy.fract());

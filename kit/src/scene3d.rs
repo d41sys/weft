@@ -518,7 +518,8 @@ impl<S: 'static> Scene3D<S> {
     }
 
     /// Turns the model `degrees_per_second` about the vertical while nothing holds it, as an
-    /// idle state. It is still under reduced motion, and costs nothing then.
+    /// idle state: the camera's `yaw` moves, so a drag starts from what is drawn. It is still
+    /// under reduced motion, and costs nothing then.
     pub fn spin(mut self, degrees_per_second: f32) -> Self {
         self.spin = if degrees_per_second.is_finite() {
             degrees_per_second
@@ -534,12 +535,7 @@ impl<S: 'static> Scene3D<S> {
         let c = &t.colors;
         let get = self.get;
         let size = self.size;
-        let mut cam = self.camera;
-        if self.spin != 0.0 && !cam.is_dragging() && !cx.reduced_motion() {
-            // 30 steps a second; the window wakes only for them.
-            let step = cx.phase(1.0 / 30.0);
-            cam.orbit((step as f32 * self.spin / 30.0) % 360.0, 0.0);
-        }
+        let cam = self.camera;
         let base = self.color.unwrap_or(c.accent);
         let ambient: f32 = if t.scheme.is_dark() { 0.32 } else { 0.4 };
 
@@ -586,11 +582,19 @@ impl<S: 'static> Scene3D<S> {
             layer
         });
 
+        let mut view = el().key(self.key);
+        if self.spin != 0.0 && !cam.is_dragging() && !cx.reduced_motion() {
+            // 30 steps a second, written to the camera, so a drag takes hold of the model where
+            // it is drawn and lets go of it there; the window wakes only for them.
+            let spin = self.spin;
+            view = view.on_interval_with(1.0 / 30.0, move |s, a| {
+                get(s).orbit((spin * a.elapsed()) % 360.0, 0.0);
+            });
+        }
         card_frame(
             t,
             CardStyle::Sunken,
-            el().key(self.key)
-                .role(Role::Image)
+            view.role(Role::Image)
                 .label(self.label)
                 .size(size.w, size.h)
                 .shrink(0.0)

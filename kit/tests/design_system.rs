@@ -986,6 +986,38 @@ fn strip_helper_calls(expr: &str, helpers: &[&str]) -> String {
     current
 }
 
+/// The expression that starts at `start`: up to the `;` that ends its statement, or the bracket
+/// that closes the call it is an argument of. Brackets inside string literals do not count.
+fn expression_from(s: &str, start: usize) -> &str {
+    let mut depth = 0i32;
+    let mut in_str = false;
+    let mut escaped = false;
+    for (i, ch) in s[start..].char_indices() {
+        if in_str {
+            match ch {
+                _ if escaped => escaped = false,
+                '\\' => escaped = true,
+                '"' => in_str = false,
+                _ => {}
+            }
+            continue;
+        }
+        match ch {
+            '"' => in_str = true,
+            '(' | '[' | '{' => depth += 1,
+            ')' | ']' | '}' => {
+                depth -= 1;
+                if depth < 0 {
+                    return &s[start..start + i];
+                }
+            }
+            ';' if depth == 0 => return &s[start..start + i],
+            _ => {}
+        }
+    }
+    &s[start..]
+}
+
 #[test]
 fn common_ui_bug_source_invariants() {
     use std::fs;
@@ -1139,24 +1171,85 @@ fn common_ui_bug_source_invariants() {
         }
 
         if is_src {
-            if code.contains("Role::Button") && !code.contains("pressed_scale") {
+            // A hand-built button (a `row()`, `col()` or `el()` given the role) needs the press
+            // scale; an `OptionRow` given the role has it already.
+            let hand_built_button = code.match_indices("Role::Button").any(|(pos, _)| {
+                let back = &code[..pos];
+                let frame = ["row()", "col()", "el()"]
+                    .iter()
+                    .filter_map(|p| back.rfind(p))
+                    .max();
+                back.rfind("OptionRow::new(") <= frame
+            });
+            if hand_built_button && !code.contains("pressed_scale") {
                 missing_scale.push(rel.clone());
             }
 
-            // 6. Anchored floating overlays & menus in kit/src must pair popover_enter + popover_exit
-            let has_anchored_overlay = code.contains("overlay()")
-                && (code.contains(".anchor(") || code.contains(".anchor_caret("));
+            // 6. An anchored overlay fades in and out as a whole: the `overlay()` itself
+            //    carries the popover transitions, as `overlay_surface(t, overlay())` or with
+            //    `.exit(popover_exit(..))` on its own chain. Only a keyed element with its own
+            //    exit stays while it leaves, so a surface (and its exit) on a panel inside the
+            //    overlay is dropped at once with the overlay when the popup closes.
+            let mut o_off = 0usize;
+            while let Some(pos) = code[o_off..].find("overlay()") {
+                let start = o_off + pos;
+                o_off = start + "overlay()".len();
+                if code[..start]
+                    .chars()
+                    .next_back()
+                    .is_some_and(|ch| ch.is_alphanumeric() || ch == '_')
+                {
+                    continue;
+                }
+                let chain = expression_from(&code, start);
+                let anchored = [".anchor(", ".anchor_caret(", ".anchor_rect("]
+                    .iter()
+                    .any(|a| chain.contains(a));
+                // A submenu opens and closes with the row it hangs from, without transitions.
+                if !anchored || chain.contains(".submenu_of(") {
+                    continue;
+                }
+                let before: String = code[..start]
+                    .chars()
+                    .rev()
+                    .filter(|ch| !ch.is_whitespace())
+                    .take(20)
+                    .collect::<Vec<_>>()
+                    .into_iter()
+                    .rev()
+                    .collect();
+                let surfaced = before.ends_with("overlay_surface(t,")
+                    || before.ends_with("overlay_surface(&t,");
+                if !surfaced && !chain.contains(".exit(popover_exit(") {
+                    let line_no = code[..start].lines().count();
+                    overlay_transition_missing.push(format!("{rel}:{line_no}"));
+                }
+            }
+            // The surface goes on the overlay, never on a panel inside it.
+            let mut s_off = 0usize;
+            while let Some(pos) = code[s_off..].find("overlay_surface(") {
+                let open = s_off + pos + "overlay_surface".len();
+                s_off = open;
+                let Some(args) = extract_balanced_call_arg(&code, open) else {
+                    continue;
+                };
+                let target = args
+                    .split_once(',')
+                    .map_or("", |(_, rest)| rest.trim_start());
+                if !target.starts_with("overlay()") {
+                    let line_no = code[..open].lines().count();
+                    overlay_transition_missing.push(format!("{rel}:{line_no} (surface)"));
+                }
+            }
             let has_floating_menu = code.contains("weft::context_menu(")
                 || code.contains("weft::menu(")
                 || code.contains("menu(cx,");
-            if has_anchored_overlay || has_floating_menu {
-                // `dropdown_menu` (context_menu.rs) carries the popover transitions itself.
-                let has_transitions = code.contains("overlay_surface(")
-                    || code.contains("dropdown_menu(")
-                    || (code.contains("popover_enter(") && code.contains("popover_exit("));
-                if !has_transitions {
-                    overlay_transition_missing.push(rel.clone());
-                }
+            // `dropdown_menu` (context_menu.rs) carries the popover transitions itself.
+            if has_floating_menu
+                && !code.contains("dropdown_menu(")
+                && !(code.contains("popover_enter(") && code.contains("popover_exit("))
+            {
+                overlay_transition_missing.push(rel.clone());
             }
         }
     }
@@ -1199,7 +1292,7 @@ fn common_ui_bug_source_invariants() {
     );
     assert!(
         overlay_transition_missing.is_empty(),
-        "Floating overlays/menus missing popover_enter + popover_exit (Rule 5): {overlay_transition_missing:?}"
+        "Anchored overlays must carry the popover enter and exit themselves (overlay_surface(t, overlay()) or .exit(popover_exit(..)) on the overlay) (Rule 6): {overlay_transition_missing:?}"
     );
 }
 
@@ -1577,7 +1670,7 @@ fn floating_overlays_use_overlay_border_in_dark_theme() {
     };
 
     assert_eq!(
-        border_of("dp:cal"),
+        border_of("dp:ov"),
         dark.colors.line_strong,
         "DatePicker floating calendar must use overlay_border (line_strong in dark mode)"
     );
@@ -1668,7 +1761,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "page_tabs",
                 "scroll_to_top",
                 "tab_bar",
-                "animated_text",
+                "effects",
                 "animation",
                 "avatar",
                 "background",
@@ -1690,6 +1783,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "context_menu",
                 "description_list",
                 "dialog",
+                "disclosure",
                 "divider",
                 "dock",
                 "file_kind",
@@ -1929,16 +2023,39 @@ fn layer_dependency_boundaries_are_respected() {
     let mut unassigned = Vec::new();
     let mut violations = Vec::new();
 
-    for entry in fs::read_dir(&src_dir).expect("read kit/src") {
-        let path = entry.expect("entry").path();
-        if path.extension().and_then(|s| s.to_str()) != Some("rs") {
+    // Every `.rs` file under kit/src: a file in a folder (`effects/blob.rs`) belongs to the
+    // module named by the folder and has its layer; its `super::` is that module (the same
+    // layer), except in the folder's `mod.rs`, where it is the crate.
+    let mut files = Vec::new();
+    let mut dirs = vec![src_dir.clone()];
+    while let Some(dir) = dirs.pop() {
+        for entry in fs::read_dir(&dir).expect("read kit/src") {
+            let path = entry.expect("entry").path();
+            if path.is_dir() {
+                dirs.push(path);
+            } else if path.extension().and_then(|s| s.to_str()) == Some("rs") {
+                files.push(path);
+            }
+        }
+    }
+    files.sort();
+
+    for path in files {
+        let rel = path.strip_prefix(&src_dir).unwrap();
+        let module = rel
+            .components()
+            .next()
+            .unwrap()
+            .as_os_str()
+            .to_string_lossy()
+            .trim_end_matches(".rs")
+            .to_string();
+        if module == "lib" {
             continue;
         }
-        let stem = path.file_stem().unwrap().to_string_lossy().to_string();
-        if stem == "lib" {
-            continue;
-        }
-        let Some(&src_layer) = map.get(stem.as_str()) else {
+        let nested = rel.components().count() > 1;
+        let stem = rel.with_extension("").to_string_lossy().to_string();
+        let Some(&src_layer) = map.get(module.as_str()) else {
             unassigned.push(stem);
             continue;
         };
@@ -1946,7 +2063,12 @@ fn layer_dependency_boundaries_are_respected() {
         let code = strip_comments_and_tests(&raw_text);
 
         // Check `crate::...` and `super::...` references, including grouped `{a, b::C}` imports.
-        for prefix in ["crate::", "super::"] {
+        let prefixes: &[&str] = if nested && !path.ends_with("mod.rs") {
+            &["crate::"]
+        } else {
+            &["crate::", "super::"]
+        };
+        for &prefix in prefixes {
             let mut rest = code.as_str();
             while let Some(pos) = rest.find(prefix) {
                 let after = &rest[pos + prefix.len()..];

@@ -111,8 +111,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,827
-    generic #page-structure @280,68,800,811
+   generic @272,60,816,823
+    generic #page-structure @280,68,800,807
      generic @280,68,800,94
       heading @280,68,800,34 t="Structure"
       text @280,110,800,22 t="How a page is put together: rows and columns, spacing from gaps, and the layers of the kit."
@@ -147,9 +147,8 @@ generic @0,0,1100,900
         text @315.06,373,743.94,18 t="grow shares the free width; w(0.0) first makes the shares exact."
       generic #structure-rows:code @301,403,758,36
        button #structure-rows:code:header @301,403,758,36 lb="Code" tab
-        image #structure-rows:code:chevron @313,414,14,14 deco
-        generic @335,413,712,16
-         text @335,413,712,16 t="Code"
+        image #structure-rows:code:header:chevron @313,414,14,14 deco
+        text @335,413,712,16 t="Code"
        generic #structure-rows:code:wrap @301,439,758,0
      generic #structure-layers @280,484,800,194
       generic @301,505,758,42
@@ -173,24 +172,22 @@ generic @0,0,1100,900
         text @315.06,591,743.94,18 t="A control calls Button, InputShell and OptionRow; it never draws its own."
       generic #structure-layers:code @301,621,758,36
        button #structure-layers:code:header @301,621,758,36 lb="Code" tab
-        image #structure-layers:code:chevron @313,632,14,14 deco
-        generic @335,631,712,16
-         text @335,631,712,16 t="Code"
+        image #structure-layers:code:header:chevron @313,632,14,14 deco
+        text @335,631,712,16 t="Code"
        generic #structure-layers:code:wrap @301,657,758,0
-     generic #structure-disclosure @280,702,800,177
+     generic #structure-disclosure @280,702,800,173
       generic @301,723,758,22
        heading @301,723,758,22 t="Disclosure"
-      generic @301,757,758,53
-       generic #foundations-disclosure @301,757,758,53
-        button #foundations-disclosure:header @302,758,756,51 lb="Shared disclosure motion" tab
-         image #foundations-disclosure:chevron @314,776.5,14,14 deco
-         generic @336,768,710,31
-          text @336,768,710,16 t="Shared disclosure motion"
-          text @336,786,710,13 t="Chevron, height and reveal on one spring"
-        generic #foundations-disclosure:wrap @302,809,756,0
-      generic #structure-disclosure:code @301,822,758,36
-       button #structure-disclosure:code:header @301,822,758,36 lb="Code" tab
-        image #structure-disclosure:code:chevron @313,833,14,14 deco
-        generic @335,832,712,16
-         text @335,832,712,16 t="Code"
-       generic #structure-disclosure:code:wrap @301,858,758,0
+      generic @301,757,758,49
+       generic #foundations-disclosure @301,757,758,49
+        button #foundations-disclosure:header @302,758,756,47 lb="Shared disclosure motion" tab
+         image #foundations-disclosure:header:chevron @314,774.5,14,14 deco
+         generic @336,766,710,31
+          text @336,766,710,16 t="Shared disclosure motion"
+          text @336,784,710,13 t="Chevron, height and reveal on one spring"
+        generic #foundations-disclosure:wrap @302,805,756,0
+      generic #structure-disclosure:code @301,818,758,36
+       button #structure-disclosure:code:header @301,818,758,36 lb="Code" tab
+        image #structure-disclosure:code:header:chevron @313,829,14,14 deco
+        text @335,828,712,16 t="Code"
+       generic #structure-disclosure:code:wrap @301,854,758,0

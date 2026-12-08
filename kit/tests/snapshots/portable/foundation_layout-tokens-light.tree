@@ -168,9 +168,8 @@ generic @0,0,1100,900
           text @875.74,396,137.26,16 t="Apply Console tokens"
       generic #tokens-systems:code @301,462,758,36
        button #tokens-systems:code:header @301,462,758,36 lb="Code" tab
-        image #tokens-systems:code:chevron @313,473,14,14 deco
-        generic @335,472,712,16
-         text @335,472,712,16 t="Code"
+        image #tokens-systems:code:header:chevron @313,473,14,14 deco
+        text @335,472,712,16 t="Code"
        generic #tokens-systems:code:wrap @301,498,758,0
      generic #tokens-parity @280,543,800,343
       generic @301,564,758,42
@@ -220,7 +219,6 @@ generic @0,0,1100,900
         text #tokens-note @301,799,758,18 t="Filtered tokens: Color"
       generic #tokens-parity:code @301,829,758,36
        button #tokens-parity:code:header @301,829,758,36 lb="Code" tab
-        image #tokens-parity:code:chevron @313,840,14,14 deco
-        generic @335,839,712,16
-         text @335,839,712,16 t="Code"
+        image #tokens-parity:code:header:chevron @313,840,14,14 deco
+        text @335,839,712,16 t="Code"
        generic #tokens-parity:code:wrap @301,865,758,0
