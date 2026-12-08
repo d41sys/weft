@@ -1,5 +1,6 @@
 //! Penta-inspired settings primitives: [`SettingsCard`], [`SettingsRow`], [`SwatchPicker`],
-//! and [`Swatch`].
+//! and [`Swatch`], and the page they make up, [`SettingsBlocks`] (Once UI's settings blocks):
+//! sections of rows, a danger zone and a save bar.
 //!
 //! Modelled after clean flat bordered preference surfaces: hairline-divided rows with left
 //! label/hint metadata and right-aligned controls, and circular accent swatches with concentric
@@ -9,10 +10,12 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Color, Cx, El, Key, KeyEvent, Role, col, el, row, text};
 
+use crate::breakpoint::{Breakpoint, Layout};
 use crate::card::{CardStyle, card_frame};
-use crate::choice::{Axis, Choice, key_move, reach};
+use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::divider::Divider;
-use crate::look::{Handler, pressable, quick};
+use crate::look::{Handler, pressable, quick, tone_ink};
+use crate::save_bar::ContextualSaveBar;
 
 /// One row inside a [`SettingsCard`]: a label + optional hint on the left and a control on the
 /// right (or stacked below via [`SettingsRow::stacked`]).
@@ -21,6 +24,7 @@ pub struct SettingsRow<S> {
     hint: Option<String>,
     control: El<S>,
     stacked: bool,
+    danger: bool,
 }
 
 impl<S: 'static> SettingsRow<S> {
@@ -31,6 +35,7 @@ impl<S: 'static> SettingsRow<S> {
             hint: None,
             control,
             stacked: false,
+            danger: false,
         }
     }
 
@@ -46,14 +51,25 @@ impl<S: 'static> SettingsRow<S> {
         self
     }
 
+    /// Labels the row in the danger ink: an action that cannot be undone (delete the account).
+    pub fn danger(mut self, on: bool) -> Self {
+        self.danger = on;
+        self
+    }
+
     fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
+        let label = if self.danger {
+            tone_ink(t, Tone::Danger)
+        } else {
+            c.text_strong
+        };
         let mut meta = col().grow(1.0).min_w(0.0).gap(2.0).child(
             text(self.label)
                 .font_size(t.text.sm.size)
                 .weight(t.text.weight.medium)
-                .color(c.text_strong),
+                .color(label),
         );
         if let Some(hint) = self.hint {
             meta = meta.child(text(hint).font_size(t.text.xs.size).color(c.text_muted));
@@ -87,6 +103,9 @@ pub struct SettingsCard<S> {
     description: Option<String>,
     rows: Vec<SettingsRow<S>>,
     footer: Option<El<S>>,
+    danger: bool,
+    aside: bool,
+    width_hint: Option<f32>,
 }
 
 impl<S: 'static> Default for SettingsCard<S> {
@@ -104,6 +123,9 @@ impl<S: 'static> SettingsCard<S> {
             description: None,
             rows: Vec::new(),
             footer: None,
+            danger: false,
+            aside: false,
+            width_hint: None,
         }
     }
 
@@ -137,11 +159,37 @@ impl<S: 'static> SettingsCard<S> {
         self
     }
 
+    /// A danger zone: the frame and the heading take the danger tone. Its rows are the actions
+    /// that cannot be undone, each with a danger [`Button`](crate::Button).
+    pub fn danger(mut self, on: bool) -> Self {
+        self.danger = on;
+        self
+    }
+
+    /// Puts the heading and its description beside the card, on the start side, when there is
+    /// room (wider than [`Breakpoint::S`]); above it otherwise.
+    pub fn aside(mut self, on: bool) -> Self {
+        self.aside = on;
+        self
+    }
+
+    /// The width the card is laid out in, px, for [`SettingsCard::aside`] (the window's by
+    /// default).
+    pub fn width_hint(mut self, px: f32) -> Self {
+        self.width_hint = Some(px);
+        self
+    }
+
     /// Builds the settings card (plus optional heading/description above it).
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let mut card = card_frame(t, CardStyle::Raised, col().w_full().clip());
+        let style = if self.danger {
+            CardStyle::Tone(Tone::Danger)
+        } else {
+            CardStyle::Raised
+        };
+        let mut card = card_frame(t, style, col().w_full().clip());
         if let Some(k) = self.key {
             card = card.key(k);
         }
@@ -163,24 +211,121 @@ impl<S: 'static> SettingsCard<S> {
             );
         }
 
-        if self.title.is_some() || self.description.is_some() {
-            let mut head = col().gap(2.0);
-            if let Some(title) = self.title {
-                head = head.child(
-                    text(title)
-                        .role(Role::Heading)
-                        .font_size(t.text.md.size)
-                        .weight(t.text.weight.semibold)
-                        .color(c.text_strong),
-                );
-            }
-            if let Some(desc) = self.description {
-                head = head.child(text(desc).font_size(t.text.xs.size).color(c.text_muted));
-            }
-            col().w_full().gap(t.spacing.s2).child(head).child(card)
-        } else {
-            card
+        if self.title.is_none() && self.description.is_none() {
+            return card;
         }
+        let mut head = col().gap(2.0);
+        if let Some(title) = self.title {
+            head = head.child(
+                text(title)
+                    .role(Role::Heading)
+                    .font_size(t.text.md.size)
+                    .weight(t.text.weight.semibold)
+                    .color(if self.danger {
+                        tone_ink(t, Tone::Danger)
+                    } else {
+                        c.text_strong
+                    }),
+            );
+        }
+        if let Some(desc) = self.description {
+            head = head.child(text(desc).font_size(t.text.xs.size).color(c.text_muted));
+        }
+        let beside = self.aside && !Layout::of_hint(cx, self.width_hint).at_most(Breakpoint::S);
+        if beside {
+            row()
+                .w_full()
+                .gap(t.spacing.s6)
+                .child(head.w(240.0).pad_xy(0.0, t.spacing.s2))
+                .child(card.grow(1.0).min_w(0.0))
+        } else {
+            col().w_full().gap(t.spacing.s2).child(head).child(card)
+        }
+    }
+}
+
+/// A settings page (Once UI's settings blocks): sections of [`SettingsCard`]s, a danger zone
+/// last, and a [`ContextualSaveBar`] under them that shows while there are unsaved changes.
+/// Given a height, the sections scroll and the save bar stays in view below them.
+pub struct SettingsBlocks<S> {
+    key: Key,
+    sections: Vec<SettingsCard<S>>,
+    danger: Option<SettingsCard<S>>,
+    save: Option<ContextualSaveBar<S>>,
+    aside: bool,
+    height: Option<f32>,
+}
+
+impl<S: 'static> SettingsBlocks<S> {
+    /// An empty settings page keyed `key`; its sections scroll in `{key}:sections`.
+    pub fn new(key: impl Into<Key>) -> SettingsBlocks<S> {
+        SettingsBlocks {
+            key: key.into(),
+            sections: Vec::new(),
+            danger: None,
+            save: None,
+            aside: false,
+            height: None,
+        }
+    }
+
+    /// Appends a section.
+    pub fn section(mut self, card: SettingsCard<S>) -> Self {
+        self.sections.push(card);
+        self
+    }
+
+    /// The danger zone, shown after the sections (it is made a danger card).
+    pub fn danger_zone(mut self, card: SettingsCard<S>) -> Self {
+        self.danger = Some(card.danger(true));
+        self
+    }
+
+    /// The save bar under the sections.
+    pub fn save_bar(mut self, bar: ContextualSaveBar<S>) -> Self {
+        self.save = Some(bar);
+        self
+    }
+
+    /// Puts every section's heading beside it when there is room ([`SettingsCard::aside`]).
+    pub fn aside(mut self, on: bool) -> Self {
+        self.aside = on;
+        self
+    }
+
+    /// The height of the page, px: the sections scroll inside it.
+    pub fn height(mut self, px: f32) -> Self {
+        self.height = Some(px.max(0.0));
+        self
+    }
+
+    /// Builds the settings page.
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let key = self.key.as_str().to_string();
+        let aside = self.aside;
+        let mut sections = col()
+            .key(format!("{key}:sections"))
+            .w_full()
+            .gap(t.spacing.s6);
+        for card in self.sections.into_iter().chain(self.danger) {
+            let beside = aside || card.aside;
+            sections = sections.child(card.aside(beside).build(cx));
+        }
+        let mut page = col()
+            .key(self.key)
+            .role(Role::Group)
+            .w_full()
+            .gap(t.spacing.s4);
+        if let Some(h) = self.height {
+            page = page.h(h);
+            sections = sections.grow(1.0).min_h(0.0).scroll_y();
+        }
+        page = page.child(sections);
+        if let Some(bar) = self.save {
+            page = page.child(bar.build(cx));
+        }
+        page
     }
 }
 

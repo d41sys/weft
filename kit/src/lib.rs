@@ -375,6 +375,7 @@ pub use segment_track::{Segment, SegmentTrack};
 pub use segmented::Segmented;
 pub use select::Select;
 pub use selection::Selection;
+pub use settings::SettingsBlocks;
 pub use settings::{SettingsCard, SettingsRow, Swatch, SwatchPicker};
 pub use shaders::{
     ShaderBackdrop, ShaderCategory, ShaderPreset, ShaderStudio, ShaderSwatch, bayer_4x4,
@@ -714,6 +715,7 @@ pub mod modules {
     pub use crate::schematic::{
         PartShape, PartState, Schematic, SchematicLine, SchematicPart, route_line,
     };
+    pub use crate::settings::SettingsBlocks;
     pub use crate::settings::{SettingsCard, SettingsRow, Swatch, SwatchPicker};
     pub use crate::studio_collab::{
         CanvasBox, MediaAsset, MediaKind, MediaLibrary, MediaViewMode, OgCard, OgData, PeerCursor,
