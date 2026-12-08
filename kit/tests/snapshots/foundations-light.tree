@@ -157,7 +157,7 @@ generic @0,0,1100,1120
   generic @232,20,848,66
    heading @232,20,848,30 t="Foundations"
    text @232,54,848,32 t="Layer 1 design-system foundations: color and surface tokens, spacing and density scale, corner radii, typography ramp, built-in vector icons, and canonical disclosure motion."
-  generic @232,102,848,1133
+  generic @232,102,848,1129
    generic @232,102,848,233
     generic @249,119,814,33
      heading @249,119,814,18 t="Color & Surface Tokens"
@@ -376,11 +376,11 @@ generic @0,0,1100,1120
      generic @669,988,78,52
       image @700,997,16,16 deco
       text @692.57,1018,30.86,13 t="Globe"
-   generic @232,1073,848,162
+   generic @232,1073,848,158
     generic @249,1090,814,33
      heading @249,1090,814,18 t="Motion, Layers & Disclosure Standard"
      text @249,1110,814,13 t="Strict A < B layering, unified 0.98 press scale, and Inspector expand/close choreography."
-    generic @249,1135,814,83
+    generic @249,1135,814,79
      generic @249,1135,814,20
       generic @249,1135,92.68,20
        text @258,1138.5,74.68,13 t="1 Foundations"
@@ -392,11 +392,11 @@ generic @0,0,1100,1120
        text @578.79,1138.5,55.98,13 t="4 Modules"
       generic @649.77,1135,63.62,20
        text @658.77,1138.5,45.62,13 t="5 Blocks"
-     generic #foundations-disclosure @249,1165,814,53
-      button #foundations-disclosure:header @250,1166,812,51 lb="Inspector disclosure animation standard" tab
-       image #foundations-disclosure:chevron @262,1184.5,14,14 deco
-       generic @284,1176,766,31
-        text @284,1176,766,16 t="Inspector disclosure animation standard"
-        text @284,1194,766,13 t="slip_spring chevron + ease_height(expand_spring) + reveal_slip"
-      generic #foundations-disclosure:wrap @250,1217,812,0
+     generic #foundations-disclosure @249,1165,814,49
+      button #foundations-disclosure:header @250,1166,812,47 lb="Inspector disclosure animation standard" tab
+       image #foundations-disclosure:header:chevron @262,1182.5,14,14 deco
+       generic @284,1174,766,31
+        text @284,1174,766,16 t="Inspector disclosure animation standard"
+        text @284,1192,766,13 t="slip_spring chevron + ease_height(expand_spring) + reveal_slip"
+      generic #foundations-disclosure:wrap @250,1213,812,0
  group #toasts @1084,1104,0,0 lb="Notifications"

@@ -157,7 +157,7 @@ generic @0,0,1100,900
   generic @232,20,848,66
    heading @232,20,848,30 t="Editor & pro"
    text @232,54,848,32 t="Editor FindBar (Find & Replace), CodeView with LineNumberGutter & LineSelection, HEX/RGB/HSL ColorInput, TreeTable, tri-state CheckTree, Inspector, Dock, and TabGroups."
-  generic @232,102,848,778 sc=0,0,0,478
+  generic @232,102,848,778 sc=0,0,0,460
    generic @232,102,848,99
     generic @249,119,814,18
      heading @249,119,700.42,18 t="TabGroups (Collapsible Color Groups)"
@@ -195,8 +195,8 @@ generic @0,0,1100,900
      heading @249,234,574.65,18 t="FindBar & CodeView (LineNumberGutter + LineSelection)"
      text #pro-find-note @823.65,235,239.35,16 t="Click any line number or toggle Replace"
     search #pro-findbar @249,264,814,88 lb="Find and replace"
-     button #pro-findbar:toggle-rep @258,273,28,28 lb="Toggle replace" tab
-      image @265.5,280.5,13,13 deco
+     button #pro-findbar:toggle-rep @258,273,28,28 lb="Toggle replace" ck tab
+      image #pro-findbar:toggle-rep:glyph @265,280,14,14 deco
      generic @292,273,762,70
       generic @292,273,762,32
        generic @292,273,620,32
@@ -424,12 +424,12 @@ generic @0,0,1100,900
            generic @781,906,267,30
             text @781,913,76.27,16 t="Linux Vulkan"
       text #pro-ct-note @681,951,382,16 t="3 items selected"
-   generic @232,1000,848,358
-    generic @232,1000,416,358
+   generic @232,1000,848,340
+    generic @232,1000,416,340
      generic @249,1017,382,33
       heading @249,1017,382,18 t="Property Inspector"
       text @249,1037,382,13 t="Searchable collapsible property sheet with dirty dots and per-row reset."
-     complementary #pro-inspector @249,1062,382,279
+     complementary #pro-inspector @249,1062,382,261
       generic @250,1063,380,34
        image @260,1073.5,13,13 deco
        text @281,1073.5,268.56,13 t="Layer Inspector"
@@ -442,55 +442,55 @@ generic @0,0,1100,900
         image @268,1115,14,14 deco
         textbox #pro-inspector:filter @288,1107,324,30 lb="Filter properties" v="" ph="Filter knobs…" tab sc=0,0,0,0 end
       generic @250,1146,380,1
-      generic @250,1147,380,193
-       button #pro-inspector:sec:geom @250,1147,380,30 lb="Geometry" tab
-        image @260,1156,12,12 deco
-        text @278,1155.5,342,13 t="Geometry"
-       generic #pro-inspector:sec:geom:wrap @250,1177,380,84
-        generic #pro-inspector:sec:geom:body @250,1177,380,84
-         generic @260,1179,360,36
-          generic @260,1190.5,108,13
-           status @260,1191,12,12 lb="Modified"
-            generic @260,1191,12,12
-             generic @263,1194,6,6
-           text @277,1190.5,71.4,13 t="Corner radius"
-          generic @376,1179,212,36
-           group #pro-insp-r @376,1179,212,36 lb="Corner radius"
-            generic @377,1180,28.42,34
-             generic #pro-insp-r:scrub @377,1180,27.42,34
-              text @387,1190.5,7.42,13 t="R"
-             generic @404.42,1180,1,34
-            textbox #pro-insp-r:field @409.42,1180,150.24,34 lb="Corner radius" v="12" sel=[2,2] caret=2 tab sc=0,0,0,0 end
-            text @563.66,1190.5,12.34,13 t="px"
-          button #pro-inspector:rst:geom:0 @596,1185,24,24 lb="Reset Corner radius" tab
-           image @601,1190,14,14 deco
-         generic @260,1221,360,30
-          generic @260,1229.5,108,13
-           text @260,1229.5,57.7,13 t="Spring blur"
-          generic @376,1227,244,18
-           switch #pro-insp-blur @376,1227,83.33,18 lb="Enable" ck tab
-            generic @376,1228,28,16
-             generic #pro-insp-blur:pre @379,1236,12,0
-             generic #pro-insp-blur:knob @391,1231,10,10
-             generic #pro-insp-blur:post @401,1236,0,0
-            text @412,1227,47.33,18 t="Enable"
-       generic @250,1261,380,1
-       button #pro-inspector:sec:fill @250,1262,380,30 lb="Appearance" tab
-        image @260,1271,12,12 deco
-        text @278,1270.5,342,13 t="Appearance"
-       generic #pro-inspector:sec:fill:wrap @250,1292,380,48
-        generic #pro-inspector:sec:fill:body @250,1292,380,48
-         generic @260,1294,360,36
-          generic @260,1305.5,108,13
-           text @260,1305.5,57.03,13 t="Accent tint"
-          generic @376,1294,244,36
-           generic #pro-color-input @376,1294,244,36
-            generic #pro-color-input:shell @376,1294,244,36
-             button #pro-color-input:swatch @383,1301,22,22 lb="Open color picker" tab
-             textbox #pro-color-input:input @413,1295,152.81,34 lb="Accent tint" v="rgb(59, 130, 246)" sel=[17,17] caret=17 tab sc=0,0,0,0 end
-             button #pro-color-input:fmt @573.81,1300,39.19,24 lb="Switch color format" tab
-              text @581.81,1305.5,23.19,13 t="RGB"
-    generic @664,1000,416,358
+      generic @250,1147,380,175
+       button #pro-inspector:sec:geom @250,1147,380,21 lb="Geometry" tab
+        image #pro-inspector:sec:geom:chevron @258,1151.5,12,12 deco
+        text @276,1151,346,13 t="Geometry"
+       generic #pro-inspector:sec:geom:wrap @250,1168,380,84
+        generic #pro-inspector:sec:geom:body @250,1168,380,84
+         generic @260,1170,360,36
+          generic @260,1181.5,108,13
+           status @260,1182,12,12 lb="Modified"
+            generic @260,1182,12,12
+             generic @263,1185,6,6
+           text @277,1181.5,71.4,13 t="Corner radius"
+          generic @376,1170,212,36
+           group #pro-insp-r @376,1170,212,36 lb="Corner radius"
+            generic @377,1171,28.42,34
+             generic #pro-insp-r:scrub @377,1171,27.42,34
+              text @387,1181.5,7.42,13 t="R"
+             generic @404.42,1171,1,34
+            textbox #pro-insp-r:field @409.42,1171,150.24,34 lb="Corner radius" v="12" sel=[2,2] caret=2 tab sc=0,0,0,0 end
+            text @563.66,1181.5,12.34,13 t="px"
+          button #pro-inspector:rst:geom:0 @596,1176,24,24 lb="Reset Corner radius" tab
+           image @601,1181,14,14 deco
+         generic @260,1212,360,30
+          generic @260,1220.5,108,13
+           text @260,1220.5,57.7,13 t="Spring blur"
+          generic @376,1218,244,18
+           switch #pro-insp-blur @376,1218,83.33,18 lb="Enable" ck tab
+            generic @376,1219,28,16
+             generic #pro-insp-blur:pre @379,1227,12,0
+             generic #pro-insp-blur:knob @391,1222,10,10
+             generic #pro-insp-blur:post @401,1227,0,0
+            text @412,1218,47.33,18 t="Enable"
+       generic @250,1252,380,1
+       button #pro-inspector:sec:fill @250,1253,380,21 lb="Appearance" tab
+        image #pro-inspector:sec:fill:chevron @258,1257.5,12,12 deco
+        text @276,1257,346,13 t="Appearance"
+       generic #pro-inspector:sec:fill:wrap @250,1274,380,48
+        generic #pro-inspector:sec:fill:body @250,1274,380,48
+         generic @260,1276,360,36
+          generic @260,1287.5,108,13
+           text @260,1287.5,57.03,13 t="Accent tint"
+          generic @376,1276,244,36
+           generic #pro-color-input @376,1276,244,36
+            generic #pro-color-input:shell @376,1276,244,36
+             button #pro-color-input:swatch @383,1283,22,22 lb="Open color picker" tab
+             textbox #pro-color-input:input @413,1277,152.81,34 lb="Accent tint" v="rgb(59, 130, 246)" sel=[17,17] caret=17 tab sc=0,0,0,0 end
+             button #pro-color-input:fmt @573.81,1282,39.19,24 lb="Switch color format" tab
+              text @581.81,1287.5,23.19,13 t="RGB"
+    generic @664,1000,416,340
      generic @681,1017,382,46
       heading @681,1017,382,18 t="InlineEdit, ColorInput & Dock"
       text @681,1037,382,26 t="Click-to-edit heading, HEX/RGB/HSL ColorInput, and spring-lifted app dock with badges."
