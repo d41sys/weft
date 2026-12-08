@@ -79,33 +79,30 @@ impl FrameTimer {
             Ok(Progress::Mapped(mapped)) => mapped,
             Err(_) => return,
         };
-        let ms = if mapped {
-            let elapsed = {
-                let bytes = self
-                    .readback
-                    .slice(..)
-                    .get_mapped_range()
-                    .expect("mapped timestamps");
-                let [start, end] = bytemuck::pod_read_unaligned::<[u64; 2]>(&bytes);
-                // A zero pair or Metal's counter-error value is not a timing.
-                match (start, end) {
-                    (0, 0) | (_, u64::MAX) => None,
-                    _ => end
-                        .checked_sub(start)
-                        .map(|ticks| (ticks as f64 * self.period / 1e6) as f32),
-                }
-            };
-            self.readback.unmap();
-            elapsed
+        // A buffer destroyed with a lost device after its map completed cannot be read: that
+        // frame has no timing, and the timer stops like after a failed map.
+        let bytes = if mapped {
+            self.readback.slice(..).get_mapped_range().ok()
         } else {
             None
         };
-        let _ = timing.set(ms);
-        self.state = if mapped {
-            Readback::Idle
-        } else {
-            Readback::Failed
+        let Some(bytes) = bytes else {
+            let _ = timing.set(None);
+            self.state = Readback::Failed;
+            return;
         };
+        let [start, end] = bytemuck::pod_read_unaligned::<[u64; 2]>(&bytes);
+        drop(bytes);
+        self.readback.unmap();
+        // A zero pair or Metal's counter-error value is not a timing.
+        let ms = match (start, end) {
+            (0, 0) | (_, u64::MAX) => None,
+            _ => end
+                .checked_sub(start)
+                .map(|ticks| (ticks as f64 * self.period / 1e6) as f32),
+        };
+        let _ = timing.set(ms);
+        self.state = Readback::Idle;
     }
 
     pub(crate) fn begin(&mut self) -> Option<GpuTiming> {

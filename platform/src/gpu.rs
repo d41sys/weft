@@ -667,4 +667,63 @@ mod tests {
         let (_, blit) = render(Some(timer));
         read(timer, blit.expect("the blit also has a timing"));
     }
+
+    /// A device lost after the timestamps were read back but before the timer looked at them
+    /// leaves that frame without a timing; it does not end the window thread.
+    #[test]
+    fn a_device_lost_during_readback_gives_no_timing() {
+        let Ok(gpu) = Gpu::headless() else {
+            eprintln!("no GPU adapter: skipped");
+            return;
+        };
+        let (device, queue) = (&gpu.device, &gpu.queue);
+        let Some(mut timer) = FrameTimer::new(device, queue) else {
+            eprintln!("GPU adapter has no timestamp queries: skipped");
+            return;
+        };
+        let format = wgpu::TextureFormat::Rgba8Unorm;
+        let texture = device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("timestamp loss target"),
+            size: wgpu::Extent3d {
+                width: 96,
+                height: 64,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+            view_formats: &[],
+        });
+        let target = texture.create_view(&Default::default());
+        let mut renderer = Renderer::new(device, queue, format);
+        let mut fonts = FontSystem::new();
+        let (_, timing) = renderer.render_with_timing(
+            device,
+            queue,
+            &mut fonts,
+            &picture(),
+            &target,
+            96,
+            64,
+            Some(&mut timer),
+        );
+        let timing = timing.expect("the frame is timed");
+        let wait = || {
+            device
+                .poll(wgpu::PollType::Wait {
+                    submission_index: None,
+                    timeout: Some(std::time::Duration::from_secs(5)),
+                })
+                .expect("test work completes");
+        };
+        wait();
+        timer.poll(device, queue);
+        // The readback's map completes here, then the system takes the device away.
+        wait();
+        device.destroy();
+        timer.poll(device, queue);
+        assert_eq!(timing.get(), Some(&None), "a lost readback has no timing");
+    }
 }
