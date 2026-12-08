@@ -10,6 +10,7 @@ use weft::{
 
 use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
+use crate::disclosure::{Disclosure, DisclosureSize};
 use crate::divider::Divider;
 use crate::input_shell::{InputShell, InputSize};
 use crate::look::{
@@ -281,33 +282,17 @@ impl<S: 'static> Sidebar<S> {
         for section in &self.sections {
             let folded = !rail && self.model.is_folded(&section.id) && !section.title.is_empty();
             if !section.title.is_empty() && !rail {
-                let mut head = row()
-                    .key(format!("{key}:section:{}", section.id))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(section.title.clone())
-                    .expanded(!folded)
-                    .align(Align::Center)
-                    .gap(t.spacing.s1)
-                    .pad_xy(t.spacing.s2, t.spacing.s1)
-                    .radius(t.radii.small)
-                    .hover_fill(hover(t))
-                    .child(
-                        crate::look::disclosure_chevron(!folded, 12.0, c.text_muted)
-                            .key(format!("{key}:sec:{}:chev", section.id)),
-                    )
-                    .child(
-                        text(section.title.clone())
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_muted),
-                    );
-                head = crate::look::pressable(t, head, false);
+                let mut head = Disclosure::new(
+                    format!("{key}:section:{}", section.id),
+                    section.title.clone(),
+                    !folded,
+                )
+                .size(DisclosureSize::Small);
                 if let Some(get) = get {
                     let id = section.id.clone();
-                    head = head.on_press_with(move |s, _| get(s).toggle_section(&id));
+                    head = head.on_press(move |s, _| get(s).toggle_section(&id));
                 }
-                body = body.child(head);
+                body = body.child(head.build(cx));
             } else if rail && !first {
                 body = body.child(Divider::horizontal().build(cx));
             }

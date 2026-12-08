@@ -12,9 +12,9 @@ use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon,
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::disclosure::Disclosure;
 use crate::divider::Divider;
-use crate::look::{Action, held, hover, pressable, quick};
-use crate::look::{disclosure_body, disclosure_chevron};
+use crate::look::{Action, disclosure_body};
 use crate::tag::{Tag, TagSize};
 
 /// Status of an individual step inside a [`ReasoningCard`] Chain-of-Thought timeline.
@@ -136,49 +136,13 @@ impl<S: 'static> ReasoningCard<S> {
         let c = &t.colors;
         let key_str = self.key.as_str().to_string();
 
-        let mut trigger = row()
-            .key(format!("{key_str}:toggle"))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label(self.summary.clone())
-            .expanded(self.open)
-            .w_full()
-            .h(36.0)
-            .pad_xy(t.spacing.s3, 0.0)
-            .gap(8.0)
-            .align(Align::Center)
-            .fill(Color::TRANSPARENT)
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
-            .animate(quick(t))
-            .child(
-                icon(Builtin::Brain)
-                    .size(14.0)
-                    .color(if self.thinking {
-                        c.accent
-                    } else {
-                        c.text_muted
-                    })
-                    .el()
-                    .shrink(0.0),
-            )
-            .child(
-                text(self.summary)
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.medium)
-                    .color(c.text_strong)
-                    .grow(1.0),
-            );
-
+        let mut trigger = Disclosure::new(format!("{key_str}:toggle"), self.summary, self.open)
+            .icon(Builtin::Brain);
         if self.thinking {
-            trigger = trigger.child(Tag::new("Thinking").tone(Tone::Accent).build(cx));
+            trigger = trigger.trailing(Tag::new("Thinking").tone(Tone::Accent).build(cx));
         }
-
-        trigger = trigger.child(
-            disclosure_chevron(self.open, 12.0, c.text_muted).key(format!("{key_str}:chev")),
-        );
         if let Some(cb) = self.on_toggle {
-            trigger = trigger.on_press_with(move |s, a| cb(s, a));
+            trigger = trigger.on_press(move |s, a| cb(s, a));
         }
 
         let mut body = col().w_full();
@@ -261,7 +225,7 @@ impl<S: 'static> ReasoningCard<S> {
             .key(self.key)
             .w_full()
             .clip()
-            .child(pressable(t, trigger, false))
+            .child(trigger.build(cx))
             .child(wrap)
     }
 }
