@@ -15,6 +15,7 @@ use crate::avatar::Avatar;
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::dropdown::Dropdown;
 use crate::input_shell::{InputShell, InputSize};
 use crate::look::{
     Action, Handler, gentle, held, hover, hover_selected, input_font_size, pressable, quick,
@@ -381,6 +382,17 @@ pub struct EmojiPicker<S> {
     on_query: Option<Handler<S, String>>,
     on_category: Option<Handler<S, EmojiCategory>>,
     on_select: Option<Handler<S, String>>,
+    trigger: Option<EmojiTrigger<S>>,
+    open: bool,
+    on_open: Option<Rc<dyn Fn(&mut S, bool)>>,
+    close_after_pick: bool,
+}
+
+/// What opens an [`EmojiPicker`] given a trigger.
+enum EmojiTrigger<S> {
+    Button(String),
+    Icon(String),
+    Custom(String, El<S>),
 }
 
 impl<S: 'static> EmojiPicker<S> {
@@ -400,6 +412,10 @@ impl<S: 'static> EmojiPicker<S> {
             on_query: None,
             on_category: None,
             on_select: None,
+            trigger: None,
+            open: false,
+            on_open: None,
+            close_after_pick: true,
         }
     }
 
@@ -439,8 +455,79 @@ impl<S: 'static> EmojiPicker<S> {
         self
     }
 
-    /// Builds the emoji picker element.
-    pub fn build(self, cx: &Cx) -> El<S> {
+    /// Opens the picker in a [`Dropdown`] from a secondary button that says `label`, in place
+    /// of showing it inline. The trigger is keyed `<key>:trigger`.
+    pub fn trigger_button(mut self, label: impl Into<String>) -> Self {
+        self.trigger = Some(EmojiTrigger::Button(label.into()));
+        self
+    }
+
+    /// Opens the picker in a [`Dropdown`] from a smiley icon button named `label`.
+    pub fn trigger_icon(mut self, label: impl Into<String>) -> Self {
+        self.trigger = Some(EmojiTrigger::Icon(label.into()));
+        self
+    }
+
+    /// Opens the picker in a [`Dropdown`] from the app's own element, named `label` for tools.
+    pub fn trigger(mut self, label: impl Into<String>, trigger: El<S>) -> Self {
+        self.trigger = Some(EmojiTrigger::Custom(label.into(), trigger));
+        self
+    }
+
+    /// With a trigger: whether the picker is showing.
+    pub fn open(mut self, open: bool) -> Self {
+        self.open = open;
+        self
+    }
+
+    /// With a trigger: hears `true` when the trigger asks to open the picker and `false` when it
+    /// should close (a pick, Escape, a press outside).
+    pub fn on_open(mut self, f: impl Fn(&mut S, bool) + 'static) -> Self {
+        self.on_open = Some(Rc::new(f));
+        self
+    }
+
+    /// With a trigger: whether a pick closes the picker (`true` by default).
+    pub fn close_after_pick(mut self, on: bool) -> Self {
+        self.close_after_pick = on;
+        self
+    }
+
+    /// Builds the emoji picker, or its trigger and, while open, the picker under it.
+    pub fn build(mut self, cx: &Cx) -> El<S> {
+        let Some(trigger) = self.trigger.take() else {
+            return self.build_picker(cx);
+        };
+        let key = format!("{}:trigger", self.key.as_str());
+        let open = self.open;
+        let on_open = self.on_open.clone();
+        if self.close_after_pick
+            && let Some(pick) = self.on_select.take()
+        {
+            let close = on_open.clone();
+            self.on_select = Some(Rc::new(move |s, a, glyph| {
+                pick(s, a, glyph);
+                if let Some(f) = &close {
+                    f(s, false);
+                }
+            }));
+        }
+        let picker = self.build_picker(cx).w(340.0);
+        let d = match trigger {
+            EmojiTrigger::Button(label) => Dropdown::new(key, label),
+            EmojiTrigger::Icon(label) => {
+                Dropdown::icon(key, label, Builtin::Smile).variant(ButtonVariant::Secondary)
+            }
+            EmojiTrigger::Custom(label, el) => Dropdown::custom(key, label, el),
+        };
+        let mut d = d.panel(picker).open(open);
+        if let Some(f) = on_open {
+            d = d.on_open(move |s, on| f(s, on));
+        }
+        d.build(cx)
+    }
+
+    fn build_picker(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
         let k = self.key.as_str().to_owned();
