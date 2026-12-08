@@ -1,14 +1,19 @@
 //! Enterprise & workflows page: QueryBuilder, CronBuilder, Wizard, CurrencyInput,
-//! RichTextToolbar, Equalizer, and PinPad.
+//! RichTextEditor, Equalizer, and PinPad.
 
-use weft::{Align, Cx, El, col, row, text};
+use weft::{Align, Cx, El, Shortcuts, col, row, text};
 use weft_kit::{
-    CronBuilder, CurrencyInput, EqBand, Equalizer, PinPad, QueryBuilder, QueryRule,
-    RichTextToolbar, Wizard, WizardStep,
+    CronBuilder, CurrencyInput, EqBand, Equalizer, PinPad, QueryBuilder, QueryRule, RichAction,
+    RichTextEditor, RichTextToolbar, Wizard, WizardStep,
 };
 
 use super::readout;
 use crate::Kit;
+
+/// Cmd+B, Cmd+I and Cmd+K for the page's Markdown editor.
+pub fn editor_shortcuts(table: Shortcuts<Kit>) -> Shortcuts<Kit> {
+    RichTextEditor::shortcuts(table, "ent-rich", |k: &mut Kit| &mut k.ent_rich)
+}
 
 /// Builds the Enterprise & workflows gallery page.
 pub fn enterprise(s: &Kit, cx: &Cx) -> El<Kit> {
@@ -116,23 +121,25 @@ pub fn enterprise(s: &Kit, cx: &Cx) -> El<Kit> {
     );
 
     let rich_panel = panel(
-        "RichTextToolbar (WYSIWYG Ribbon)",
-        "Toggleable heading, bold, italic, underline, code, list, and quote formatting with live preview.",
-        RichTextToolbar::new("ent-rich", s.ent_rich)
-            .on_toggle(|k: &mut Kit, _, slug| {
-                match slug {
-                    "bold" => k.ent_rich.bold = !k.ent_rich.bold,
-                    "italic" => k.ent_rich.italic = !k.ent_rich.italic,
-                    "underline" => k.ent_rich.underline = !k.ent_rich.underline,
-                    "code" => k.ent_rich.code = !k.ent_rich.code,
-                    "heading" => k.ent_rich.heading = (k.ent_rich.heading + 1) % 3,
-                    "quote" => k.ent_rich.quote = !k.ent_rich.quote,
-                    "list" => k.ent_rich.list = !k.ent_rich.list,
-                    _ => {}
-                }
-                k.ent_note = format!("Toggled {slug}");
-            })
-            .build(cx),
+        "RichTextEditor",
+        "Markdown source with a formatting toolbar and a live preview; Cmd+B, Cmd+I and Cmd+K format the selection.",
+        RichTextEditor::new("ent-rich", "Release notes", &s.ent_rich, |k: &mut Kit| {
+            &mut k.ent_rich
+        })
+        .toolbar(
+            RichTextToolbar::new("ent-rich:tools", "Formatting")
+                .item(RichAction::Bold, "Bold")
+                .item(RichAction::Italic, "Italic")
+                .item(RichAction::Strike, "Strikethrough")
+                .item(RichAction::Code, "Code")
+                .item(RichAction::Link, "Link")
+                .item(RichAction::Heading, "Heading")
+                .item(RichAction::Quote, "Quote")
+                .item(RichAction::List, "Bulleted list"),
+        )
+        .min_rows(7)
+        .on_change(|k: &mut Kit, _, _| k.ent_note = "Edited release notes".into())
+        .build(cx),
     );
 
     let eq_labels = ["60Hz", "230Hz", "910Hz", "3.6k", "14k"];

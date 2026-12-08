@@ -56,7 +56,7 @@ pub use dataviz::dataviz;
 pub use desktop_pro::desktop_pro;
 pub use devtools::devtools;
 pub use display::display;
-pub use enterprise::enterprise;
+pub use enterprise::{editor_shortcuts, enterprise};
 pub use feedback::{feedback, toasts};
 pub use foundations::foundations;
 pub use inputs::inputs;
