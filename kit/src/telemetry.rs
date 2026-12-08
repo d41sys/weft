@@ -9,11 +9,13 @@ use weft::{
     Act, Align, Color, Cx, El, Family, Justify, Key, Role, TextAlign, col, el, row, text, wrap_row,
 };
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{
     Handler, gentle, held, hover, hover_selected, hover_surface, pressable, quick, selected_fill,
-    tone_color, tone_ink, tone_tint,
+    tone_color,
 };
+use crate::tag::{Tag, TagSize};
 
 /// One day / bucket inside a [`Tracker`] uptime strip.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -150,7 +152,7 @@ impl<S: 'static> Tracker<S> {
                     .child(
                         el().w_full()
                             .h(bh)
-                            .radius(2.5)
+                            .radius(t.radii.small)
                             .fill(fill_col)
                             .hover_fill(if is_sel {
                                 hover_surface(t, base_col)
@@ -178,7 +180,7 @@ impl<S: 'static> Tracker<S> {
                         .w(0.0)
                         .grow(1.0)
                         .h_full()
-                        .radius(2.5)
+                        .radius(t.radii.small)
                         .fill(base_col),
                 );
             }
@@ -281,7 +283,7 @@ impl DeltaBar {
                 el().w(0.0)
                     .grow(if frac < 0.0 { mag } else { 0.0 })
                     .h_full()
-                    .radius(3.0)
+                    .radius(t.radii.pill)
                     .fill(bar_col),
             );
         let right_half = row()
@@ -292,7 +294,7 @@ impl DeltaBar {
                 el().w(0.0)
                     .grow(if frac > 0.0 { mag } else { 0.0 })
                     .h_full()
-                    .radius(3.0)
+                    .radius(t.radii.pill)
                     .fill(bar_col),
             )
             .child(el().w(0.0).grow(1.0 - if frac > 0.0 { mag } else { 0.0 }));
@@ -551,7 +553,7 @@ impl<S: 'static> CategoryBar<S> {
                 bar_track = bar_track.child(
                     el().grow((sl.value / denom) as f32)
                         .h_full()
-                        .radius(3.0)
+                        .radius(t.radii.pill)
                         .fill(if active {
                             col_s
                         } else {
@@ -603,10 +605,10 @@ impl<S: 'static> CategoryBar<S> {
                                 Color::TRANSPARENT
                             },
                         )
-                        .child(el().size(8.0, 8.0).radius(4.0).fill(col_s))
+                        .child(el().size(8.0, 8.0).radius(t.radii.pill).fill(col_s))
                         .child(
                             text(sl.label.clone())
-                                .font_size(12.0)
+                                .font_size(t.text.sm.size)
                                 .weight(if is_sel {
                                     t.text.weight.semibold
                                 } else {
@@ -618,7 +620,7 @@ impl<S: 'static> CategoryBar<S> {
                         .child(
                             text(format!("{share:.0}%"))
                                 .family(Family::Mono)
-                                .font_size(11.0)
+                                .font_size(t.text.xs.size)
                                 .color(c.text_muted)
                                 .w(36.0)
                                 .text_align(TextAlign::Right),
@@ -626,7 +628,7 @@ impl<S: 'static> CategoryBar<S> {
                         .child(
                             text(amount_str)
                                 .family(Family::Mono)
-                                .font_size(11.5)
+                                .font_size(t.text.xs.size)
                                 .weight(t.text.weight.medium)
                                 .color(c.text_strong)
                                 .w(60.0)
@@ -662,60 +664,54 @@ impl<S: 'static> CategoryBar<S> {
                 Tone::Success
             };
 
-            return col()
-                .key(self.key)
-                .role(Role::Region)
-                .label(self.label.clone())
-                .w_full()
-                .pad(t.spacing.s4)
-                .gap(12.0)
-                .fill(c.raised)
-                .border(1.0, c.line)
-                .radius(t.radii.large)
-                .child(
-                    row()
-                        .w_full()
-                        .align(Align::Center)
-                        .gap(8.0)
-                        .child(
-                            col()
-                                .grow(1.0)
-                                .gap(2.0)
-                                .child(
-                                    text(self.label)
-                                        .font_size(t.text.sm.size)
-                                        .weight(t.text.weight.semibold)
-                                        .color(c.text_strong),
-                                )
-                                .child(text(status_copy).font_size(11.5).color(if over > 0.0 {
-                                    c.danger
-                                } else {
-                                    c.text_muted
-                                })),
-                        )
-                        .child(
-                            text(format_category_amount(allocated, cur, unit))
-                                .family(Family::Mono)
-                                .font_size(t.text.md.size)
-                                .weight(t.text.weight.semibold)
-                                .color(c.text_strong),
-                        )
-                        .child(
-                            row()
-                                .pad_xy(7.0, 2.0)
-                                .radius(t.radii.pill)
-                                .fill(tone_tint(t, pct_tone))
-                                .child(
-                                    text(format!("{pct:.0}%"))
-                                        .family(Family::Mono)
-                                        .font_size(11.0)
-                                        .weight(t.text.weight.semibold)
-                                        .color(tone_ink(t, pct_tone)),
-                                ),
-                        ),
-                )
-                .child(bar_track)
-                .child(rows);
+            return card_frame(
+                t,
+                CardStyle::Raised,
+                col()
+                    .key(self.key)
+                    .role(Role::Region)
+                    .label(self.label.clone())
+                    .w_full()
+                    .pad(t.spacing.s4)
+                    .gap(12.0)
+                    .child(
+                        row()
+                            .w_full()
+                            .align(Align::Center)
+                            .gap(8.0)
+                            .child(
+                                col()
+                                    .grow(1.0)
+                                    .gap(2.0)
+                                    .child(
+                                        text(self.label)
+                                            .font_size(t.text.sm.size)
+                                            .weight(t.text.weight.semibold)
+                                            .color(c.text_strong),
+                                    )
+                                    .child(
+                                        text(status_copy).font_size(t.text.xs.size).color(
+                                            if over > 0.0 { c.danger } else { c.text_muted },
+                                        ),
+                                    ),
+                            )
+                            .child(
+                                text(format_category_amount(allocated, cur, unit))
+                                    .family(Family::Mono)
+                                    .font_size(t.text.md.size)
+                                    .weight(t.text.weight.semibold)
+                                    .color(c.text_strong),
+                            )
+                            .child(
+                                Tag::new(format!("{pct:.0}%"))
+                                    .tone(pct_tone)
+                                    .size(TagSize::Small)
+                                    .build(cx),
+                            ),
+                    )
+                    .child(bar_track)
+                    .child(rows),
+            );
         }
 
         let sum: f64 = self.slices.iter().map(|s| s.value).sum();
@@ -763,7 +759,7 @@ impl<S: 'static> CategoryBar<S> {
             let chip = row()
                 .align(Align::Center)
                 .gap(5.0)
-                .child(el().size(8.0, 8.0).radius(4.0).fill(colr))
+                .child(el().size(8.0, 8.0).radius(t.radii.pill).fill(colr))
                 .child(
                     text(sl.label.clone())
                         .font_size(t.text.xs.size)

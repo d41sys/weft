@@ -5,11 +5,12 @@ use std::rc::Rc;
 
 use weft::{
     Act, Adjust, Align, Builtin, Color, Cursor, Cx, DragEvent, DragPhase, El, Key, KeyEvent, Role,
-    el, row, text, text_field,
+    row, text, text_field,
 };
 
 use crate::button::IconButton;
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::input_shell::{InputShell, InputSize};
 use crate::look::{Handler, hover_surface, quick};
 
@@ -430,7 +431,7 @@ impl<S: 'static> NumberInput<S> {
                     .h_full()
                     .shrink(0.0)
                     .child(handle)
-                    .child(el().w(1.0).h_full().fill(c.line)),
+                    .child(Divider::vertical().build(cx)),
             );
         }
 

@@ -1,6 +1,8 @@
 //! A page: a title with a toolbar beside it, over content that scrolls.
 
-use weft::{Align, Cx, El, Key, Nav, Role, col, el, row, text};
+use weft::{Align, Cx, El, Key, Nav, Role, col, row, text};
+
+use crate::divider::Divider;
 
 /// A page of an app: a header with the page's title (and a line under it that says more), the
 /// toolbar to the end of the header, a line, and the content, which scrolls when it is taller
@@ -121,7 +123,7 @@ impl<S: 'static> Page<S> {
             .role(Role::Region)
             .label(self.title)
             .child(head)
-            .child(el().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(body);
         if let Some(d) = described {
             page = page.describe(d);

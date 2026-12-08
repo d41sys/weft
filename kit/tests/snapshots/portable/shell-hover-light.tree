@@ -159,20 +159,20 @@ generic @0,0,1100,1200 hov
    text @232,55,848,16 t="Card, tabs, toolbar, breadcrumb, shortcut hints, split view, sidebar, dialog, sheet and hover card."
   generic @232,87,848,1093 hov sc=0,0,0,0 end
    toolbar #toolbar @232,87,848,38 lb="Formatting"
-    button #tb-bold @237,92,64.7,28 lb="Bold" ck=false tab
-     image @245,98.5,15,15 deco
-     text @266,98,27.7,16 t="Bold"
-    button #tb-copy @305.7,92,69.65,28 lb="Copy" tab
-     image @313.7,98.5,15,15 deco
-     text @334.7,98,32.65,16 t="Copy"
-    separator @379.35,97,1,18
-    button #tb-search @384.35,92.5,31,27 lb="Search" tab
-     image @392.35,98.5,15,15 deco
-    button #tb-gone @419.35,92,88.27,28 lb="Unavailable" dis
-     text @427.35,98,72.27,16 t="Unavailable" dis
-    generic @511.63,106,528.37,0
-    button #tb-delete @1044,92.5,31,27 lb="Delete" tab
-     image @1052,98.5,15,15 deco
+    button #tb-bold @237,92,63.7,28 lb="Bold" ck=false tab
+     image @245,99,14,14 deco
+     text @265,98,27.7,16 t="Bold"
+    button #tb-copy @304.7,92,68.65,28 lb="Copy" tab
+     image @312.7,99,14,14 deco
+     text @332.7,98,32.65,16 t="Copy"
+    separator @377.35,97,1,18
+    button #tb-search @382.35,92,28,28 lb="Search" tab
+     image @389.35,99,14,14 deco
+    button #tb-gone @414.35,92,88.27,28 lb="Unavailable" dis
+     text @422.35,98,72.27,16 t="Unavailable" dis
+    generic @506.63,106,536.37,0
+    button #tb-delete @1047,92,28,28 lb="Delete" tab
+     image @1054,99,14,14 deco
    navigation #crumbs @232,141,848,22 lb="You are here"
     text #crumbs:0 @232,141,52.71,22 lb="Home"
      text @240,144,36.71,16 t="Home"
@@ -259,42 +259,46 @@ generic @0,0,1100,1200 hov
         button #side:section:mail @829,741,216,22 lb="Mail" tab
          image #side:sec:mail:chev @837,746,12,12 deco
          text @853,745,22.22,14 t="Mail"
-        generic #side:sec:mail:wrap @829,767,216,144
-         list #side:sec:mail:rows @829,767,216,144 lb="Mail"
-          listitem #side:row:inbox @829,767,216,31 lb="Inbox" tab
-           image @837,774.5,16,16 deco
-           generic @861,773,149.1,19
-            text @861,773,149.1,19 t="Inbox"
-           generic @1018.1,773.5,18.9,18
-            text @1024.1,775.5,6.9,14 t="3"
-          listitem #side:row:drafts @829,800,216,45 lb="Drafts" tab
-           image @837,814.5,16,16 deco
-           generic @861,806,176,33
-            text @861,806,176,19 t="Drafts"
-            text @861,825,176,14 t="2 unsent"
-          listitem #side:row:sent @829,847,216,31 lb="Sent" tab
-           image @837,854.5,16,16 deco
-           generic @861,853,160,19
-            text @861,853,160,19 t="Sent"
-           image @1029,858.5,8,8 lb="Delivered"
-          listitem #side:row:archive @829,880,216,31 lb="Archive" tab
-           image @837,887.5,16,16 deco
-           generic @861,886,176,19
-            text @861,886,176,19 t="Archive"
-        button #side:section:labels @829,915,216,22 lb="Labels" tab
-         image #side:sec:labels:chev @837,920,12,12 deco
-         text @853,919,34.83,14 t="Labels"
-        generic #side:sec:labels:wrap @829,941,216,64
-         list #side:sec:labels:rows @829,941,216,64 lb="Labels"
-          listitem #side:row:work @829,941,216,31 lb="Work" tab
-           image @837,948.5,16,16 deco
-           generic @861,947,176,19
-            text @861,947,176,19 t="Work"
-          listitem #side:row:home @829,974,216,31 lb="Home" tab
-           image @837,981.5,16,16 deco
-           generic @861,980,160,19
-            text @861,980,160,19 t="Home"
-           image @1029,985.5,8,8 lb="Needs attention"
+        generic #side:sec:mail:wrap @829,767,216,145
+         list #side:sec:mail:rows @829,767,216,145 lb="Mail"
+          listitem #side:row:inbox @829,767,216,32 lb="Inbox" tab
+           image @837,775,16,16 deco
+           generic @861,773.5,143.1,19
+            text @861,773.5,143.1,19 t="Inbox"
+           generic @1012.1,773,24.9,20
+            text @1021.1,776,6.9,14 t="3"
+          listitem #side:row:drafts @829,801,216,45 lb="Drafts" tab
+           image @837,815.5,16,16 deco
+           generic @861,807,176,33
+            text @861,807,176,19 t="Drafts"
+            text @861,826,176,14 t="2 unsent"
+          listitem #side:row:sent @829,848,216,31 lb="Sent" tab
+           image @837,855.5,16,16 deco
+           generic @861,854,154,19
+            text @861,854,154,19 t="Sent"
+           status @1023,856.5,14,14 lb="Delivered"
+            generic @1023,856.5,14,14
+             generic @1026,859.5,8,8
+          listitem #side:row:archive @829,881,216,31 lb="Archive" tab
+           image @837,888.5,16,16 deco
+           generic @861,887,176,19
+            text @861,887,176,19 t="Archive"
+        button #side:section:labels @829,916,216,22 lb="Labels" tab
+         image #side:sec:labels:chev @837,921,12,12 deco
+         text @853,920,34.83,14 t="Labels"
+        generic #side:sec:labels:wrap @829,942,216,64
+         list #side:sec:labels:rows @829,942,216,64 lb="Labels"
+          listitem #side:row:work @829,942,216,31 lb="Work" tab
+           image @837,949.5,16,16 deco
+           generic @861,948,176,19
+            text @861,948,176,19 t="Work"
+          listitem #side:row:home @829,975,216,31 lb="Home" tab
+           image @837,982.5,16,16 deco
+           generic @861,981,154,19
+            text @861,981,154,19 t="Home"
+           status @1023,983.5,14,14 lb="Needs attention"
+            generic @1023,983.5,14,14
+             generic @1026,986.5,8,8
    generic @232,1056,848,16
  group #toasts @1084,1184,0,0 lb="Notifications"
  group #person:card @821,433,254,73 lb="About Ada" ovl side="bottom"

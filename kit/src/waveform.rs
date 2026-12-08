@@ -7,10 +7,12 @@ use std::rc::Rc;
 
 use weft::{
     Act, Adjust, Align, Builtin, Cursor, Cx, DragEvent, El, Family, Key, KeyEvent, Role, col, el,
-    icon, row, text,
+    row, text,
 };
 
-use crate::look::{Action, Handler, pressable, quick, slip_spring};
+use crate::button::{ButtonSize, ButtonVariant, IconButton};
+use crate::card::{CardStyle, card_frame};
+use crate::look::{Action, Handler, pressable, slip_spring};
 
 /// Interactive mirrored audio waveform timeline scrubber.
 pub struct Waveform<S> {
@@ -86,45 +88,52 @@ impl<S: 'static> Waveform<S> {
         let count = self.peaks.len().max(1);
         let h = self.height;
 
-        let mut bars = row()
-            .key(self.key)
-            .role(Role::Slider)
-            .label(self.label)
-            .range(f64::from(self.progress), 0.0, 1.0, 0.05)
-            .value_text(format!("{:.0}%", self.progress * 100.0))
-            .w(0.0)
-            .grow(1.0)
-            .h(h)
-            .pad_xy(10.0, 6.0)
-            .gap(2.5)
-            .align(Align::Center)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .clip()
-            .cursor(Cursor::Pointer)
-            .child(
-                // Subtle center baseline hairline
-                el().absolute()
-                    .left(10.0)
-                    .right(10.0)
-                    .top(h * 0.5 - 0.5)
-                    .h(1.0)
-                    .fill(c.line.with_alpha(0.65))
-                    .a11y_hidden(true),
-            );
+        let mut bars = card_frame(
+            t,
+            CardStyle::Sunken,
+            row()
+                .key(self.key)
+                .role(Role::Slider)
+                .label(self.label)
+                .range(f64::from(self.progress), 0.0, 1.0, 0.05)
+                .value_text(format!("{:.0}%", self.progress * 100.0))
+                .w(0.0)
+                .grow(1.0)
+                .h(h)
+                .pad_xy(10.0, 6.0)
+                .gap(2.5)
+                .align(Align::Center)
+                .clip()
+                .cursor(Cursor::Pointer)
+                .child(
+                    // Subtle center baseline hairline
+                    el().absolute()
+                        .left(10.0)
+                        .right(10.0)
+                        .top(h * 0.5 - 0.5)
+                        .h(1.0)
+                        .fill(c.line.with_alpha(0.65))
+                        .a11y_hidden(true),
+                ),
+        );
 
         let max_bar_h = (h - 16.0).max(12.0);
         for (i, amp) in self.peaks.into_iter().enumerate() {
             let frac = (i as f32 + 0.5) / count as f32;
             let played = frac <= self.progress;
             let bh = (amp * max_bar_h).max(4.0);
-            bars = bars.child(el().w(0.0).grow(1.0).h(bh).radius(2.0).fill(if played {
-                c.accent
-            } else {
-                c.line_strong
-                    .with_alpha(if t.scheme.is_dark() { 0.85 } else { 0.75 })
-            }));
+            bars = bars.child(
+                el().w(0.0)
+                    .grow(1.0)
+                    .h(bh)
+                    .radius(t.radii.pill)
+                    .fill(if played {
+                        c.accent
+                    } else {
+                        c.line_strong
+                            .with_alpha(if t.scheme.is_dark() { 0.85 } else { 0.75 })
+                    }),
+            );
         }
 
         // Crisp vertical playhead needle aligned to `self.progress`
@@ -145,7 +154,7 @@ impl<S: 'static> Waveform<S> {
                         .h_full()
                         .align(Align::Center)
                         .animate(slip_spring())
-                        .child(el().size(6.0, 4.0).radius(2.0).fill(c.accent))
+                        .child(el().size(6.0, 4.0).radius(t.radii.pill).fill(c.accent))
                         .child(el().w(1.5).grow(1.0).fill(c.accent)),
                 )
                 .child(
@@ -189,31 +198,20 @@ impl<S: 'static> Waveform<S> {
 
         let mut track_row = row().w_full().align(Align::Center).gap(10.0);
         if let Some(toggle) = self.on_toggle_play {
-            let btn = row()
-                .key(format!("{key_str}:play"))
-                .role(Role::Button)
-                .label(if self.playing { "Pause" } else { "Play" })
-                .size(34.0, 34.0)
-                .shrink(0.0)
-                .radius(17.0)
-                .fill(c.accent)
-                .hover_fill(c.accent_hover)
-                .pressed_fill(crate::look::held_surface(t, c.accent))
-                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
-                .animate(quick(t))
-                .center()
-                .child(
-                    icon(if self.playing {
-                        Builtin::Pause
-                    } else {
-                        Builtin::Play
-                    })
-                    .size(14.0)
-                    .color(c.on_accent)
-                    .el(),
-                )
-                .on_press_with(move |s, a| toggle(s, a));
-            track_row = track_row.child(pressable(t, btn, false));
+            let btn = IconButton::new(
+                format!("{key_str}:play"),
+                if self.playing { "Pause" } else { "Play" },
+                if self.playing {
+                    Builtin::Pause
+                } else {
+                    Builtin::Play
+                },
+            )
+            .variant(ButtonVariant::Primary)
+            .size(ButtonSize::Medium)
+            .on_press(move |s, a| toggle(s, a))
+            .build(cx);
+            track_row = track_row.child(btn);
         }
         track_row = track_row.child(pressable(t, bars, false));
 

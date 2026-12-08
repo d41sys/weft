@@ -157,7 +157,7 @@ generic @0,0,1100,1480
   generic @232,20,848,66
    heading @232,20,848,30 t="Ops & alarms"
    text @232,54,848,32 t="ISA-18.2 Ops Telemetry & Two-Click Confirm: color-independent AlarmMark, fixed-order Annunciator, AlarmList operator console, and inline ConfirmButton."
-  generic @232,102,848,1358 sc=0,0,0,0 end
+  generic @232,102,848,1358 sc=0,0,0,5
    generic @232,102,848,200
     generic @232,102,848,33
      generic @232,102,848,33
@@ -252,7 +252,7 @@ generic @0,0,1100,1480
        generic @916.5,276,150.5,18
         image @982.75,276,18,18 lb="Low priority, Normal"
          image @982.75,276,18,18 deco trim_end=1 trim_start=0
-   generic @232,326,848,287
+   generic @232,326,848,302
     generic @232,326,848,33
      generic @232,326,713.66,33
       heading @232,326,713.66,18 t="Annunciator"
@@ -260,389 +260,390 @@ generic @0,0,1100,1480
      button #oo-reset-alarms @953.66,326.5,126.34,32 lb="Reset alarms" tab
       image @966.66,335.5,14,14 deco
       text @986.66,334.5,80.34,16 t="Reset alarms"
-    region #oo-annunciator @232,367,848,246 lb="Node Telemetry Board"
-     generic @245,380,822,22
-      generic @245,383,160.73,16
-       image @245,384,14,14 deco
-       text @265,383,140.73,16 t="Node Telemetry Board"
-      generic @876.42,380,190.58,22
-       generic @876.42,380,85.1,22
-        image @885.42,385,12,12 deco
-        text @902.42,384.5,50.1,13 t="4 waiting"
-       text @969.51,384.5,97.49,13 t="3 active · 8 points"
-     generic @245,412,822,188
-      generic @245,412,822,90
-       button #oo-annunciator:tile-gpu-01 @245,412,199.75,90 lb="Acknowledge GPU-01 Metal command queue stall: Emergency (UNACK)" tab
-        generic @256.5,423.5,176.75,20
-         generic @256.5,425.5,64.65,16
-          image @256.5,425.5,16,16 lb="Emergency priority, Active unacknowledged"
-           image @256.5,425.5,16,16 deco trim_end=1 trim_start=0
-           image @256.5,425.5,16,16 deco trim_end=1 trim_start=0
-          text @278.5,427,42.65,13 t="GPU-01"
-         generic @385.25,423.5,48,20
-          text @392.25,427,34,13 t="UNACK"
-        text @256.5,452,176.75,15 t="Metal command queue stall"
-        generic @256.5,475.5,176.75,15
-         text @256.5,475.5,51.93,15 t="18.4 ms"
-         generic @398.33,476.5,34.92,13
-          image @398.33,477.25,11.5,11.5 deco
-          text @412.83,476.5,20.42,13 t="Ack"
-       button #oo-annunciator:tile-therm-04 @452.75,412,199.75,90 lb="Acknowledge THERM-04 Die temp threshold exceeded: High (UNACK)" tab
-        generic @464.25,423.5,176.75,20
-         generic @464.25,425.5,78.87,16
-          image @464.25,425.5,16,16 lb="High priority, Active unacknowledged"
-           image @464.25,425.5,16,16 deco trim_end=1 trim_start=0
-           image @464.25,425.5,16,16 deco trim_end=1 trim_start=0
-          text @486.25,427,56.87,13 t="THERM-04"
-         generic @593,423.5,48,20
-          text @600,427,34,13 t="UNACK"
-        text @464.25,452,176.75,15 t="Die temp threshold exceeded"
-        generic @464.25,475.5,176.75,15
-         text @464.25,475.5,51.93,15 t="91.2 °C"
-         generic @606.08,476.5,34.92,13
-          image @606.08,477.25,11.5,11.5 deco
-          text @620.58,476.5,20.42,13 t="Ack"
-       button #oo-annunciator:tile-mem-02 @660.5,412,199.75,90 lb="Acknowledge MEM-02 Atlas slab pressure returned: Medium (RTN)" tab
-        generic @672,423.5,176.75,20
-         generic @672,425.5,64.65,16
-          image @672,425.5,16,16 lb="Medium priority, Returned to normal, unacknowledged"
-           image @672,425.5,16,16 deco trim_end=1 trim_start=0
-           image @672,425.5,16,16 deco trim_end=1 trim_start=0
-          text @694,427,42.65,13 t="MEM-02"
-         generic @814.35,423.5,34.4,20
-          text @821.35,427,20.4,13 t="RTN"
-        text @672,452,176.75,15 t="Atlas slab pressure returned"
-        generic @672,475.5,176.75,15
-         text @672,475.5,44.51,15 t="64.2 %"
-         generic @813.83,476.5,34.92,13
-          image @813.83,477.25,11.5,11.5 deco
-          text @828.33,476.5,20.42,13 t="Ack"
-       group #oo-annunciator:tile-sync-07 @868.25,412,198.75,90 lb="SYNC-07 VBlank phase drift: High (ACK)"
-        generic @879.25,423,176.75,20
-         generic @879.25,425,71.76,16
-          image @879.25,425,16,16 lb="High priority, Active acknowledged"
-           image @879.25,425,16,16 deco trim_end=1 trim_start=0
-          text @901.25,426.5,49.76,13 t="SYNC-07"
-         generic @1021.6,423,34.4,20
-          text @1028.6,426.5,20.4,13 t="ACK"
-        text @879.25,452,176.75,15 t="VBlank phase drift"
-        generic @879.25,476,176.75,15
-         text @879.25,476,51.93,15 t="0.42 ms"
-         generic @1017.76,477,38.24,13
-          text @1017.76,477,38.24,13 t="Display"
-      generic @245,510,822,90
-       button #oo-annunciator:tile-io-03 @245,510,200.25,90 lb="Acknowledge IO-03 Shader cache miss burst: Low (RTN)" tab
-        generic @256.5,521.5,177.25,20
-         generic @256.5,523.5,57.54,16
-          image @256.5,523.5,16,16 lb="Low priority, Returned to normal, unacknowledged"
-           image @256.5,523.5,16,16 deco trim_end=1 trim_start=0
-           image @256.5,523.5,16,16 deco trim_end=1 trim_start=0
-          text @278.5,525,35.54,13 t="IO-03"
-         generic @399.35,521.5,34.4,20
-          text @406.35,525,20.4,13 t="RTN"
-        text @256.5,550,177.25,15 t="Shader cache miss burst"
-        generic @256.5,573.5,177.25,15
-         text @256.5,573.5,44.51,15 t="14 / s"
-         generic @398.83,574.5,34.92,13
-          image @398.83,575.25,11.5,11.5 deco
-          text @413.33,574.5,20.42,13 t="Ack"
-       group #oo-annunciator:tile-net-11 @453.25,510,199.25,90 lb="NET-11 Telemetry uplink nominal: Low (OK)"
-        generic @464.25,521,177.25,20
-         generic @464.25,523,64.65,16
-          image @464.25,523,16,16 lb="Low priority, Normal"
-           image @464.25,523,16,16 deco trim_end=1 trim_start=0
-          text @486.25,524.5,42.65,13 t="NET-11"
-         generic @613.9,521,27.6,20
-          text @620.9,524.5,13.6,13 t="OK"
-        text @464.25,550,177.25,15 t="Telemetry uplink nominal"
-        generic @464.25,574,177.25,15
-         text @464.25,574,37.09,15 t="12 ms"
-         generic @597.64,575,43.86,13
-          text @597.64,575,43.86,13 t="Network"
-       group #oo-annunciator:tile-pwr-02 @660.5,510,199.25,90 lb="PWR-02 Rail voltage nominal: Medium (OK)"
-        generic @671.5,521,177.25,20
-         generic @671.5,523,64.65,16
-          image @671.5,523,16,16 lb="Medium priority, Normal"
-           image @671.5,523,16,16 deco trim_end=1 trim_start=0
-          text @693.5,524.5,42.65,13 t="PWR-02"
-         generic @821.15,521,27.6,20
-          text @828.15,524.5,13.6,13 t="OK"
-        text @671.5,550,177.25,15 t="Rail voltage nominal"
-        generic @671.5,574,177.25,15
-         text @671.5,574,51.93,15 t="12.01 V"
-         generic @816.54,575,32.21,13
-          text @816.54,575,32.21,13 t="Power"
-       group #oo-annunciator:tile-fan-01 @867.75,510,199.25,90 lb="FAN-01 Intake RPM steady: Low (OK)"
-        generic @878.75,521,177.25,20
-         generic @878.75,523,64.65,16
-          image @878.75,523,16,16 lb="Low priority, Normal"
-           image @878.75,523,16,16 deco trim_end=1 trim_start=0
-          text @900.75,524.5,42.65,13 t="FAN-01"
-         generic @1028.4,521,27.6,20
-          text @1035.4,524.5,13.6,13 t="OK"
-        text @878.75,550,177.25,15 t="Intake RPM steady"
-        generic @878.75,574,177.25,15
-         text @878.75,574,59.34,15 t="1840 rpm"
-         generic @1013.1,575,42.9,13
-          text @1013.1,575,42.9,13 t="Thermal"
-   generic @232,637,848,496
-    generic @232,637,848,33
-     generic @232,637,848,33
-      heading @232,637,848,18 t="AlarmList"
-      text @232,657,848,13 t="Urgency-sorted operator console with waiting/priority filter pills, per-row Ack, and bulk Acknowledge all."
-    region #oo-list @232,678,848,455 lb="Operator Alarm Console"
-     generic @233,679,846,54
-      generic @247,690.5,156.18,31
-       text @247,690.5,156.18,16 t="Operator Alarm Console"
-       text #oo-list:summary @247,708.5,156.18,13 t="4 unacknowledged · 3 active"
-      button #oo-list:ack-all @920.23,690,144.77,32 lb="Acknowledge all" tab
-       image @932.23,699,14,14 deco
-       text @952.23,698,100.77,16 t="Acknowledge all"
-     generic @233,733,846,1
-     generic @233,734,846,42
-      button #oo-list:filter-all @247,742,57.12,26 lb="All (8)" tab
-       text @258,748.5,35.12,13 t="All (8)"
-      button #oo-list:filter-waiting @310.12,742,83.92,26 lb="Waiting (4)" tab
-       text @321.12,748.5,61.92,13 t="Waiting (4)"
-      button #oo-list:filter-emergency @400.04,742,114.43,26 lb="Emergency (1)" tab
-       generic @411.04,751.5,7,7
-       text @423.04,748.5,80.43,13 t="Emergency (1)"
-      button #oo-list:filter-high @520.47,742,79.52,26 lb="High (2)" tab
-       generic @531.47,751.5,7,7
-       text @543.47,748.5,45.52,13 t="High (2)"
-      button #oo-list:filter-medium @605.99,742,98.03,26 lb="Medium (2)" tab
-       generic @616.99,751.5,7,7
-       text @628.99,748.5,64.03,13 t="Medium (2)"
-      button #oo-list:filter-low @710.02,742,76.19,26 lb="Low (3)" tab
-       generic @721.02,751.5,7,7
-       text @733.02,748.5,42.19,13 t="Low (3)"
-     generic @233,776,846,1
-     generic @233,777,846,27
-      generic @247,784,94,13
-       text @247,784,40.29,13 t="Priority"
-      generic @349,784,72,13
-       text @349,784,19.57,13 t="Tag"
-      generic @429,784,264,13
-       text @429,784,52.82,13 t="Condition"
-      generic @701,784,78,13
-       text @701,784,25.32,13 t="Area"
-      generic @787,784,74,13
-       text @830.94,784,30.06,13 t="Value"
-      generic @869,784,64,13
-       text @906.2,784,26.8,13 t="Time"
-      generic @941,784,60,13
-       text @956.48,784,29.04,13 t="State"
-      generic @1009,784,56,13
-       text @1029.93,784,35.07,13 t="Action"
-     generic @233,804,846,1
-     generic @233,805,846,327
-      row #oo-list:row-gpu-01 @233,805,846,40 lb="GPU-01 Metal command queue stall Emergency UNACK"
-       generic @247,817.5,94,15
-        image @247,817.5,15,15 lb="Emergency priority, Active unacknowledged"
-         image @247,817.5,15,15 deco trim_end=1 trim_start=0
-         image @247,817.5,15,15 deco trim_end=1 trim_start=0
-        text @268,818.5,63.57,13 t="Emergency"
-       generic @349,818.5,72,13
-        text @349,818.5,42.65,13 t="GPU-01"
-       generic @429,817.5,264,15
-        text @429,817.5,159.08,15 t="Metal command queue stall"
-       generic @701,818.5,78,13
-        text @701,818.5,49.69,13 t="Renderer"
-       generic @787,818.5,74,13
-        text @811.24,818.5,49.76,13 t="18.4 ms"
-       generic @869,818.5,64,13
-        text @876.13,818.5,56.87,13 t="21:42:08"
-       generic @941,815,60,20
-        generic @947,815,48,20
-         text @954,818.5,34,13 t="UNACK"
-       generic @1009,812,56,26
-        button #oo-list:ack-gpu-01 @1021.75,812,43.25,26 lb="Acknowledge GPU-01" tab
-         text @1032.75,818.5,21.25,13 t="Ack"
-      generic @233,845,846,1
-      row #oo-list:row-therm-04 @233,846,846,40 lb="THERM-04 Die temp threshold exceeded High UNACK"
-       generic @247,858.5,94,15
-        image @247,858.5,15,15 lb="High priority, Active unacknowledged"
-         image @247,858.5,15,15 deco trim_end=1 trim_start=0
-         image @247,858.5,15,15 deco trim_end=1 trim_start=0
-        text @268,859.5,26.46,13 t="High"
-       generic @349,859.5,72,13
-        text @349,859.5,56.87,13 t="THERM-04"
-       generic @429,858.5,264,15
-        text @429,858.5,169.42,15 t="Die temp threshold exceeded"
-       generic @701,859.5,78,13
-        text @701,859.5,44.61,13 t="Thermal"
-       generic @787,859.5,74,13
-        text @811.24,859.5,49.76,13 t="91.2 °C"
-       generic @869,859.5,64,13
-        text @876.13,859.5,56.87,13 t="21:41:53"
-       generic @941,856,60,20
-        generic @947,856,48,20
-         text @954,859.5,34,13 t="UNACK"
-       generic @1009,853,56,26
-        button #oo-list:ack-therm-04 @1021.75,853,43.25,26 lb="Acknowledge THERM-04" tab
-         text @1032.75,859.5,21.25,13 t="Ack"
-      generic @233,886,846,1
-      row #oo-list:row-mem-02 @233,887,846,40 lb="MEM-02 Atlas slab pressure returned Medium RTN"
-       generic @247,899.5,94,15
-        image @247,899.5,15,15 lb="Medium priority, Returned to normal, unacknowledged"
-         image @247,899.5,15,15 deco trim_end=1 trim_start=0
-         image @247,899.5,15,15 deco trim_end=1 trim_start=0
-        text @268,900.5,45.23,13 t="Medium"
-       generic @349,900.5,72,13
-        text @349,900.5,42.65,13 t="MEM-02"
-       generic @429,899.5,264,15
-        text @429,899.5,163.65,15 t="Atlas slab pressure returned"
-       generic @701,900.5,78,13
-        text @701,900.5,44.3,13 t="Memory"
-       generic @787,900.5,74,13
-        text @818.35,900.5,42.65,13 t="64.2 %"
-       generic @869,900.5,64,13
-        text @876.13,900.5,56.87,13 t="21:40:19"
-       generic @941,897,60,20
-        generic @953.8,897,34.4,20
-         text @960.8,900.5,20.4,13 t="RTN"
-       generic @1009,894,56,26
-        button #oo-list:ack-mem-02 @1021.75,894,43.25,26 lb="Acknowledge MEM-02" tab
-         text @1032.75,900.5,21.25,13 t="Ack"
-      generic @233,927,846,1
-      row #oo-list:row-io-03 @233,928,846,40 lb="IO-03 Shader cache miss burst Low RTN"
-       generic @247,940.5,94,15
-        image @247,940.5,15,15 lb="Low priority, Returned to normal, unacknowledged"
-         image @247,940.5,15,15 deco trim_end=1 trim_start=0
-         image @247,940.5,15,15 deco trim_end=1 trim_start=0
-        text @268,941.5,22.74,13 t="Low"
-       generic @349,941.5,72,13
-        text @349,941.5,35.54,13 t="IO-03"
-       generic @429,940.5,264,15
-        text @429,940.5,142.79,15 t="Shader cache miss burst"
-       generic @701,941.5,78,13
-        text @701,941.5,42.75,13 t="Storage"
-       generic @787,941.5,74,13
-        text @818.35,941.5,42.65,13 t="14 / s"
-       generic @869,941.5,64,13
-        text @876.13,941.5,56.87,13 t="21:37:41"
-       generic @941,938,60,20
-        generic @953.8,938,34.4,20
-         text @960.8,941.5,20.4,13 t="RTN"
-       generic @1009,935,56,26
-        button #oo-list:ack-io-03 @1021.75,935,43.25,26 lb="Acknowledge IO-03" tab
-         text @1032.75,941.5,21.25,13 t="Ack"
-      generic @233,968,846,1
-      row #oo-list:row-sync-07 @233,969,846,40 lb="SYNC-07 VBlank phase drift High ACK"
-       generic @247,981.5,94,15
-        image @247,981.5,15,15 lb="High priority, Active acknowledged"
-         image @247,981.5,15,15 deco trim_end=1 trim_start=0
-        text @268,982.5,26.46,13 t="High"
-       generic @349,982.5,72,13
-        text @349,982.5,49.76,13 t="SYNC-07"
-       generic @429,981.5,264,15
-        text @429,981.5,103.65,15 t="VBlank phase drift"
-       generic @701,982.5,78,13
-        text @701,982.5,39.74,13 t="Display"
-       generic @787,982.5,74,13
-        text @811.24,982.5,49.76,13 t="0.42 ms"
-       generic @869,982.5,64,13
-        text @876.13,982.5,56.87,13 t="21:39:04"
-       generic @941,979,60,20
-        generic @953.8,979,34.4,20
-         text @960.8,982.5,20.4,13 t="ACK"
-       generic @1009,982.5,56,13
-        image @1046,982.5,13,13 deco
-      generic @233,1009,846,1
-      row #oo-list:row-pwr-02 @233,1010,846,40 lb="PWR-02 Rail voltage nominal Medium OK"
-       generic @247,1022.5,94,15
-        image @247,1022.5,15,15 lb="Medium priority, Normal"
-         image @247,1022.5,15,15 deco trim_end=1 trim_start=0
-        text @268,1023.5,45.23,13 t="Medium"
-       generic @349,1023.5,72,13
-        text @349,1023.5,42.65,13 t="PWR-02"
-       generic @429,1022.5,264,15
-        text @429,1022.5,112.91,15 t="Rail voltage nominal"
-       generic @701,1023.5,78,13
-        text @701,1023.5,33.51,13 t="Power"
-       generic @787,1023.5,74,13
-        text @811.24,1023.5,49.76,13 t="12.01 V"
-       generic @869,1023.5,64,13
-        text @876.13,1023.5,56.87,13 t="21:30:12"
-       generic @941,1020,60,20
-        generic @957.2,1020,27.6,20
-         text @964.2,1023.5,13.6,13 t="OK"
-       generic @1009,1023.5,56,13
-        image @1046,1023.5,13,13 deco
-      generic @233,1050,846,1
-      row #oo-list:row-net-11 @233,1051,846,40 lb="NET-11 Telemetry uplink nominal Low OK"
-       generic @247,1063.5,94,15
-        image @247,1063.5,15,15 lb="Low priority, Normal"
-         image @247,1063.5,15,15 deco trim_end=1 trim_start=0
-        text @268,1064.5,22.74,13 t="Low"
-       generic @349,1064.5,72,13
-        text @349,1064.5,42.65,13 t="NET-11"
-       generic @429,1063.5,264,15
-        text @429,1063.5,140.73,15 t="Telemetry uplink nominal"
-       generic @701,1064.5,78,13
-        text @701,1064.5,45.62,13 t="Network"
-       generic @787,1064.5,74,13
-        text @825.46,1064.5,35.54,13 t="12 ms"
-       generic @869,1064.5,64,13
-        text @876.13,1064.5,56.87,13 t="21:35:00"
-       generic @941,1061,60,20
-        generic @957.2,1061,27.6,20
-         text @964.2,1064.5,13.6,13 t="OK"
-       generic @1009,1064.5,56,13
-        image @1046,1064.5,13,13 deco
-      generic @233,1091,846,1
-      row #oo-list:row-fan-01 @233,1092,846,40 lb="FAN-01 Intake RPM steady Low OK"
-       generic @247,1104.5,94,15
-        image @247,1104.5,15,15 lb="Low priority, Normal"
-         image @247,1104.5,15,15 deco trim_end=1 trim_start=0
-        text @268,1105.5,22.74,13 t="Low"
-       generic @349,1105.5,72,13
-        text @349,1105.5,42.65,13 t="FAN-01"
-       generic @429,1104.5,264,15
-        text @429,1104.5,104.83,15 t="Intake RPM steady"
-       generic @701,1105.5,78,13
-        text @701,1105.5,44.61,13 t="Thermal"
-       generic @787,1105.5,74,13
-        text @804.13,1105.5,56.87,13 t="1840 rpm"
-       generic @869,1105.5,64,13
-        text @876.13,1105.5,56.87,13 t="21:28:45"
-       generic @941,1102,60,20
-        generic @957.2,1102,27.6,20
-         text @964.2,1105.5,13.6,13 t="OK"
-       generic @1009,1105.5,56,13
-        image @1046,1105.5,13,13 deco
-   generic @232,1157,848,225
-    generic @232,1157,848,33
-     generic @232,1157,848,33
-      heading @232,1157,848,18 t="ConfirmButton"
-      text @232,1177,848,13 t="Compact two-click inline destructive confirmation: single press arms, second press confirms, Cancel or Escape disarms (0 Hz idle)."
-    generic @232,1198,848,184
-     generic @247,1213,818,32
-      generic @247,1213.5,673.6,31
-       text @247,1213.5,673.6,16 t="Destroy production cluster"
-       text @247,1231.5,673.6,13 t="Permanently tears down prod-us-west compute pool (Escape or Cancel disarms)."
-      button #oo-confirm-cluster @932.6,1213,132.4,32 lb="Delete cluster" tab
-       image @945.6,1222,14,14 deco
-       text @965.6,1221,86.4,16 t="Delete cluster"
-     generic @247,1257,818,1
-     generic @247,1270,818,32
-      generic @247,1270.5,685.99,31
-       text @247,1270.5,685.99,16 t="Flush Metal shader pipeline cache"
-       text @247,1288.5,685.99,13 t="Forces cold pipeline recompilation across active worker nodes."
-      button #oo-confirm-cache @944.99,1270,120.01,32 lb="Flush cache" tab
-       image @957.99,1279,14,14 deco
-       text @977.99,1278,74.01,16 t="Flush cache"
-     generic @247,1314,818,1
-     generic @247,1327,818,40
-      generic @247,1331.5,590.1,31
-       text @247,1331.5,590.1,16 t="Drain telemetry collector node"
-       text @247,1349.5,590.1,13 t="Pre-armed example illustrating the inline confirm + cancel pair."
-      group #oo-confirm-drain:armed @849.1,1327,215.9,40 lb="Confirm Drain node"
-       button #oo-confirm-drain:confirm @853.1,1331,137.32,32 lb="Confirm drain?" tab
-        image @865.1,1340,14,14 deco
-        text @885.1,1339,93.32,16 t="Confirm drain?"
-       button #oo-confirm-drain:cancel @996.42,1331,64.58,32 lb="Cancel" tab
-        text @1007.42,1339,42.58,16 t="Cancel"
-   generic @232,1406,848,2
-   text #oo-note @232,1432,848,16 t="Press any waiting annunciator tile, filter or acknowledge alarms in the console, or arm ConfirmButton."
+    region #oo-annunciator @232,367,848,261 lb="Node Telemetry Board"
+     generic @245,380,822,24
+      generic @245,384,160.73,16
+       image @245,385,14,14 deco
+       text @265,384,140.73,16 t="Node Telemetry Board"
+      generic @879.04,380,187.96,24
+       generic @879.04,380,86.1,24
+        image @889.04,386,12,12 deco
+        text @906.04,385.5,49.1,13 t="4 waiting"
+       text @973.14,385.5,93.86,13 t="3 active · 8 points"
+     generic @245,414,822,201
+      generic @245,414,822,103
+       button #oo-annunciator:tile-gpu-01 @245,414,199.75,103 lb="Acknowledge GPU-01 Metal command queue stall: Emergency (UNACK)" tab
+        generic @256.5,425.5,176.75,20
+         generic @256.5,427.5,62.8,16
+          image @256.5,427.5,16,16 lb="Emergency priority, Active unacknowledged"
+           image @256.5,427.5,16,16 deco trim_end=1 trim_start=0
+           image @256.5,427.5,16,16 deco trim_end=1 trim_start=0
+          text @278.5,429,40.8,13 t="GPU-01"
+         generic @385.25,425.5,48,20
+          text @392.25,429,34,13 t="UNACK"
+        text @256.5,459.5,176.75,16 t="Metal command queue stall"
+        generic @256.5,489.5,176.75,16
+         text @256.5,489.5,56.25,16 t="18.4 ms"
+         generic @398.33,491,34.92,13
+          image @398.33,491.75,11.5,11.5 deco
+          text @412.83,491,20.42,13 t="Ack"
+       button #oo-annunciator:tile-therm-04 @452.75,414,199.75,103 lb="Acknowledge THERM-04 Die temp threshold exceeded: High (UNACK)" tab
+        generic @464.25,425.5,176.75,20
+         generic @464.25,427.5,76.4,16
+          image @464.25,427.5,16,16 lb="High priority, Active unacknowledged"
+           image @464.25,427.5,16,16 deco trim_end=1 trim_start=0
+           image @464.25,427.5,16,16 deco trim_end=1 trim_start=0
+          text @486.25,429,54.4,13 t="THERM-04"
+         generic @593,425.5,48,20
+          text @600,429,34,13 t="UNACK"
+        text @464.25,451.5,176.75,32 t="Die temp threshold exceeded"
+        generic @464.25,489.5,176.75,16
+         text @464.25,489.5,56.25,16 t="91.2 °C"
+         generic @606.08,491,34.92,13
+          image @606.08,491.75,11.5,11.5 deco
+          text @620.58,491,20.42,13 t="Ack"
+       button #oo-annunciator:tile-mem-02 @660.5,414,199.75,103 lb="Acknowledge MEM-02 Atlas slab pressure returned: Medium (RTN)" tab
+        generic @672,425.5,176.75,20
+         generic @672,427.5,62.8,16
+          image @672,427.5,16,16 lb="Medium priority, Returned to normal, unacknowledged"
+           image @672,427.5,16,16 deco trim_end=1 trim_start=0
+           image @672,427.5,16,16 deco trim_end=1 trim_start=0
+          text @694,429,40.8,13 t="MEM-02"
+         generic @814.35,425.5,34.4,20
+          text @821.35,429,20.4,13 t="RTN"
+        text @672,451.5,176.75,32 t="Atlas slab pressure returned"
+        generic @672,489.5,176.75,16
+         text @672,489.5,48.22,16 t="64.2 %"
+         generic @813.83,491,34.92,13
+          image @813.83,491.75,11.5,11.5 deco
+          text @828.33,491,20.42,13 t="Ack"
+       group #oo-annunciator:tile-sync-07 @868.25,414,198.75,103 lb="SYNC-07 VBlank phase drift: High (ACK)"
+        generic @879.25,425,176.75,20
+         generic @879.25,427,69.6,16
+          image @879.25,427,16,16 lb="High priority, Active acknowledged"
+           image @879.25,427,16,16 deco trim_end=1 trim_start=0
+          text @901.25,428.5,47.6,13 t="SYNC-07"
+         generic @1021.6,425,34.4,20
+          text @1028.6,428.5,20.4,13 t="ACK"
+        text @879.25,459.5,176.75,16 t="VBlank phase drift"
+        generic @879.25,490,176.75,16
+         text @879.25,490,56.25,16 t="0.42 ms"
+         generic @1017.76,491.5,38.24,13
+          text @1017.76,491.5,38.24,13 t="Display"
+      generic @245,525,822,90
+       button #oo-annunciator:tile-io-03 @245,525,200.25,90 lb="Acknowledge IO-03 Shader cache miss burst: Low (RTN)" tab
+        generic @256.5,536.5,177.25,20
+         generic @256.5,538.5,56,16
+          image @256.5,538.5,16,16 lb="Low priority, Returned to normal, unacknowledged"
+           image @256.5,538.5,16,16 deco trim_end=1 trim_start=0
+           image @256.5,538.5,16,16 deco trim_end=1 trim_start=0
+          text @278.5,540,34,13 t="IO-03"
+         generic @399.35,536.5,34.4,20
+          text @406.35,540,20.4,13 t="RTN"
+        text @256.5,564,177.25,16 t="Shader cache miss burst"
+        generic @256.5,587.5,177.25,16
+         text @256.5,587.5,48.22,16 t="14 / s"
+         generic @398.83,589,34.92,13
+          image @398.83,589.75,11.5,11.5 deco
+          text @413.33,589,20.42,13 t="Ack"
+       group #oo-annunciator:tile-net-11 @453.25,525,199.25,90 lb="NET-11 Telemetry uplink nominal: Low (OK)"
+        generic @464.25,536,177.25,20
+         generic @464.25,538,62.8,16
+          image @464.25,538,16,16 lb="Low priority, Normal"
+           image @464.25,538,16,16 deco trim_end=1 trim_start=0
+          text @486.25,539.5,40.8,13 t="NET-11"
+         generic @613.9,536,27.6,20
+          text @620.9,539.5,13.6,13 t="OK"
+        text @464.25,564,177.25,16 t="Telemetry uplink nominal"
+        generic @464.25,588,177.25,16
+         text @464.25,588,40.18,16 t="12 ms"
+         generic @597.64,589.5,43.86,13
+          text @597.64,589.5,43.86,13 t="Network"
+       group #oo-annunciator:tile-pwr-02 @660.5,525,199.25,90 lb="PWR-02 Rail voltage nominal: Medium (OK)"
+        generic @671.5,536,177.25,20
+         generic @671.5,538,62.8,16
+          image @671.5,538,16,16 lb="Medium priority, Normal"
+           image @671.5,538,16,16 deco trim_end=1 trim_start=0
+          text @693.5,539.5,40.8,13 t="PWR-02"
+         generic @821.15,536,27.6,20
+          text @828.15,539.5,13.6,13 t="OK"
+        text @671.5,564,177.25,16 t="Rail voltage nominal"
+        generic @671.5,588,177.25,16
+         text @671.5,588,56.25,16 t="12.01 V"
+         generic @816.54,589.5,32.21,13
+          text @816.54,589.5,32.21,13 t="Power"
+       group #oo-annunciator:tile-fan-01 @867.75,525,199.25,90 lb="FAN-01 Intake RPM steady: Low (OK)"
+        generic @878.75,536,177.25,20
+         generic @878.75,538,62.8,16
+          image @878.75,538,16,16 lb="Low priority, Normal"
+           image @878.75,538,16,16 deco trim_end=1 trim_start=0
+          text @900.75,539.5,40.8,13 t="FAN-01"
+         generic @1028.4,536,27.6,20
+          text @1035.4,539.5,13.6,13 t="OK"
+        text @878.75,564,177.25,16 t="Intake RPM steady"
+        generic @878.75,588,177.25,16
+         text @878.75,588,64.29,16 t="1840 rpm"
+         generic @1013.1,589.5,42.9,13
+          text @1013.1,589.5,42.9,13 t="Thermal"
+   generic @232,652,848,498
+    generic @232,652,848,33
+     generic @232,652,848,33
+      heading @232,652,848,18 t="AlarmList"
+      text @232,672,848,13 t="Urgency-sorted operator console with waiting/priority filter pills, per-row Ack, and bulk Acknowledge all."
+    region #oo-list @232,693,848,457 lb="Operator Alarm Console"
+     generic @233,694,846,54
+      generic @247,705.5,151.91,31
+       text @247,705.5,151.91,16 t="Operator Alarm Console"
+       text #oo-list:summary @247,723.5,151.91,13 t="4 unacknowledged · 3 active"
+      button #oo-list:ack-all @920.23,705,144.77,32 lb="Acknowledge all" tab
+       image @932.23,714,14,14 deco
+       text @952.23,713,100.77,16 t="Acknowledge all"
+     generic @233,748,846,1
+     generic @233,749,846,44
+      group #oo-list:filters @247,757,591.76,28 lb="Alarm filter"
+       button #oo-list:filter-all @251,761,64.9,20 ck tab
+        text @264,763,38.9,16 t="All (8)"
+       button #oo-list:filter-waiting @317.9,761,94.74,20 ck=false tab
+        text @330.9,763,68.74,16 t="Waiting (4)"
+       button #oo-list:filter-emergency @414.64,761,128.44,20 ck=false tab
+        generic @427.64,767.5,7,7
+        text @440.64,763,89.44,16 t="Emergency (1)"
+       button #oo-list:filter-high @545.08,761,89.54,20 ck=false tab
+        generic @558.08,767.5,7,7
+        text @571.08,763,50.54,16 t="High (2)"
+       button #oo-list:filter-medium @636.62,761,110.24,20 ck=false tab
+        generic @649.62,767.5,7,7
+        text @662.62,763,71.24,16 t="Medium (2)"
+       button #oo-list:filter-low @748.86,761,85.9,20 ck=false tab
+        generic @761.86,767.5,7,7
+        text @774.86,763,46.9,16 t="Low (3)"
+     generic @233,793,846,1
+     generic @233,794,846,27
+      generic @247,801,94,13
+       text @247,801,40.29,13 t="Priority"
+      generic @349,801,72,13
+       text @349,801,19.57,13 t="Tag"
+      generic @429,801,264,13
+       text @429,801,52.82,13 t="Condition"
+      generic @701,801,78,13
+       text @701,801,25.32,13 t="Area"
+      generic @787,801,74,13
+       text @830.94,801,30.06,13 t="Value"
+      generic @869,801,64,13
+       text @906.2,801,26.8,13 t="Time"
+      generic @941,801,60,13
+       text @956.48,801,29.04,13 t="State"
+      generic @1009,801,56,13
+       text @1029.93,801,35.07,13 t="Action"
+     generic @233,821,846,1
+     generic @233,822,846,327
+      row #oo-list:row-gpu-01 @233,822,846,40 lb="GPU-01 Metal command queue stall Emergency UNACK"
+       generic @247,834.5,94,15
+        image @247,834.5,15,15 lb="Emergency priority, Active unacknowledged"
+         image @247,834.5,15,15 deco trim_end=1 trim_start=0
+         image @247,834.5,15,15 deco trim_end=1 trim_start=0
+        text @268,835.5,61.1,13 t="Emergency"
+       generic @349,835.5,72,13
+        text @349,835.5,40.8,13 t="GPU-01"
+       generic @429,834,264,16
+        text @429,834,170.43,16 t="Metal command queue stall"
+       generic @701,835.5,78,13
+        text @701,835.5,47.79,13 t="Renderer"
+       generic @787,835.5,74,13
+        text @813.4,835.5,47.6,13 t="18.4 ms"
+       generic @869,835.5,64,13
+        text @878.6,835.5,54.4,13 t="21:42:08"
+       generic @941,832,60,20
+        generic @947,832,48,20
+         text @954,835.5,34,13 t="UNACK"
+       generic @1009,829,56,26
+        button #oo-list:ack-gpu-01 @1022.58,829,42.42,26 lb="Acknowledge GPU-01" tab
+         text @1033.58,835.5,20.42,13 t="Ack"
+      generic @233,862,846,1
+      row #oo-list:row-therm-04 @233,863,846,40 lb="THERM-04 Die temp threshold exceeded High UNACK"
+       generic @247,875.5,94,15
+        image @247,875.5,15,15 lb="High priority, Active unacknowledged"
+         image @247,875.5,15,15 deco trim_end=1 trim_start=0
+         image @247,875.5,15,15 deco trim_end=1 trim_start=0
+        text @268,876.5,25.43,13 t="High"
+       generic @349,876.5,72,13
+        text @349,876.5,54.4,13 t="THERM-04"
+       generic @429,875,264,16
+        text @429,875,181.48,16 t="Die temp threshold exceeded"
+       generic @701,876.5,78,13
+        text @701,876.5,42.9,13 t="Thermal"
+       generic @787,876.5,74,13
+        text @813.4,876.5,47.6,13 t="91.2 °C"
+       generic @869,876.5,64,13
+        text @878.6,876.5,54.4,13 t="21:41:53"
+       generic @941,873,60,20
+        generic @947,873,48,20
+         text @954,876.5,34,13 t="UNACK"
+       generic @1009,870,56,26
+        button #oo-list:ack-therm-04 @1022.58,870,42.42,26 lb="Acknowledge THERM-04" tab
+         text @1033.58,876.5,20.42,13 t="Ack"
+      generic @233,903,846,1
+      row #oo-list:row-mem-02 @233,904,846,40 lb="MEM-02 Atlas slab pressure returned Medium RTN"
+       generic @247,916.5,94,15
+        image @247,916.5,15,15 lb="Medium priority, Returned to normal, unacknowledged"
+         image @247,916.5,15,15 deco trim_end=1 trim_start=0
+         image @247,916.5,15,15 deco trim_end=1 trim_start=0
+        text @268,917.5,43.46,13 t="Medium"
+       generic @349,917.5,72,13
+        text @349,917.5,40.8,13 t="MEM-02"
+       generic @429,916,264,16
+        text @429,916,175.16,16 t="Atlas slab pressure returned"
+       generic @701,917.5,78,13
+        text @701,917.5,42.57,13 t="Memory"
+       generic @787,917.5,74,13
+        text @820.2,917.5,40.8,13 t="64.2 %"
+       generic @869,917.5,64,13
+        text @878.6,917.5,54.4,13 t="21:40:19"
+       generic @941,914,60,20
+        generic @953.8,914,34.4,20
+         text @960.8,917.5,20.4,13 t="RTN"
+       generic @1009,911,56,26
+        button #oo-list:ack-mem-02 @1022.58,911,42.42,26 lb="Acknowledge MEM-02" tab
+         text @1033.58,917.5,20.42,13 t="Ack"
+      generic @233,944,846,1
+      row #oo-list:row-io-03 @233,945,846,40 lb="IO-03 Shader cache miss burst Low RTN"
+       generic @247,957.5,94,15
+        image @247,957.5,15,15 lb="Low priority, Returned to normal, unacknowledged"
+         image @247,957.5,15,15 deco trim_end=1 trim_start=0
+         image @247,957.5,15,15 deco trim_end=1 trim_start=0
+        text @268,958.5,21.85,13 t="Low"
+       generic @349,958.5,72,13
+        text @349,958.5,34,13 t="IO-03"
+       generic @429,957,264,16
+        text @429,957,152.93,16 t="Shader cache miss burst"
+       generic @701,958.5,78,13
+        text @701,958.5,41.12,13 t="Storage"
+       generic @787,958.5,74,13
+        text @820.2,958.5,40.8,13 t="14 / s"
+       generic @869,958.5,64,13
+        text @878.6,958.5,54.4,13 t="21:37:41"
+       generic @941,955,60,20
+        generic @953.8,955,34.4,20
+         text @960.8,958.5,20.4,13 t="RTN"
+       generic @1009,952,56,26
+        button #oo-list:ack-io-03 @1022.58,952,42.42,26 lb="Acknowledge IO-03" tab
+         text @1033.58,958.5,20.42,13 t="Ack"
+      generic @233,985,846,1
+      row #oo-list:row-sync-07 @233,986,846,40 lb="SYNC-07 VBlank phase drift High ACK"
+       generic @247,998.5,94,15
+        image @247,998.5,15,15 lb="High priority, Active acknowledged"
+         image @247,998.5,15,15 deco trim_end=1 trim_start=0
+        text @268,999.5,25.43,13 t="High"
+       generic @349,999.5,72,13
+        text @349,999.5,47.6,13 t="SYNC-07"
+       generic @429,998,264,16
+        text @429,998,110.91,16 t="VBlank phase drift"
+       generic @701,999.5,78,13
+        text @701,999.5,38.24,13 t="Display"
+       generic @787,999.5,74,13
+        text @813.4,999.5,47.6,13 t="0.42 ms"
+       generic @869,999.5,64,13
+        text @878.6,999.5,54.4,13 t="21:39:04"
+       generic @941,996,60,20
+        generic @953.8,996,34.4,20
+         text @960.8,999.5,20.4,13 t="ACK"
+       generic @1009,999.5,56,13
+        image @1046,999.5,13,13 deco
+      generic @233,1026,846,1
+      row #oo-list:row-pwr-02 @233,1027,846,40 lb="PWR-02 Rail voltage nominal Medium OK"
+       generic @247,1039.5,94,15
+        image @247,1039.5,15,15 lb="Medium priority, Normal"
+         image @247,1039.5,15,15 deco trim_end=1 trim_start=0
+        text @268,1040.5,43.46,13 t="Medium"
+       generic @349,1040.5,72,13
+        text @349,1040.5,40.8,13 t="PWR-02"
+       generic @429,1039,264,16
+        text @429,1039,120.8,16 t="Rail voltage nominal"
+       generic @701,1040.5,78,13
+        text @701,1040.5,32.21,13 t="Power"
+       generic @787,1040.5,74,13
+        text @813.4,1040.5,47.6,13 t="12.01 V"
+       generic @869,1040.5,64,13
+        text @878.6,1040.5,54.4,13 t="21:30:12"
+       generic @941,1037,60,20
+        generic @957.2,1037,27.6,20
+         text @964.2,1040.5,13.6,13 t="OK"
+       generic @1009,1040.5,56,13
+        image @1046,1040.5,13,13 deco
+      generic @233,1067,846,1
+      row #oo-list:row-net-11 @233,1068,846,40 lb="NET-11 Telemetry uplink nominal Low OK"
+       generic @247,1080.5,94,15
+        image @247,1080.5,15,15 lb="Low priority, Normal"
+         image @247,1080.5,15,15 deco trim_end=1 trim_start=0
+        text @268,1081.5,21.85,13 t="Low"
+       generic @349,1081.5,72,13
+        text @349,1081.5,40.8,13 t="NET-11"
+       generic @429,1080,264,16
+        text @429,1080,150.63,16 t="Telemetry uplink nominal"
+       generic @701,1081.5,78,13
+        text @701,1081.5,43.86,13 t="Network"
+       generic @787,1081.5,74,13
+        text @827,1081.5,34,13 t="12 ms"
+       generic @869,1081.5,64,13
+        text @878.6,1081.5,54.4,13 t="21:35:00"
+       generic @941,1078,60,20
+        generic @957.2,1078,27.6,20
+         text @964.2,1081.5,13.6,13 t="OK"
+       generic @1009,1081.5,56,13
+        image @1046,1081.5,13,13 deco
+      generic @233,1108,846,1
+      row #oo-list:row-fan-01 @233,1109,846,40 lb="FAN-01 Intake RPM steady Low OK"
+       generic @247,1121.5,94,15
+        image @247,1121.5,15,15 lb="Low priority, Normal"
+         image @247,1121.5,15,15 deco trim_end=1 trim_start=0
+        text @268,1122.5,21.85,13 t="Low"
+       generic @349,1122.5,72,13
+        text @349,1122.5,40.8,13 t="FAN-01"
+       generic @429,1121,264,16
+        text @429,1121,112.27,16 t="Intake RPM steady"
+       generic @701,1122.5,78,13
+        text @701,1122.5,42.9,13 t="Thermal"
+       generic @787,1122.5,74,13
+        text @806.6,1122.5,54.4,13 t="1840 rpm"
+       generic @869,1122.5,64,13
+        text @878.6,1122.5,54.4,13 t="21:28:45"
+       generic @941,1119,60,20
+        generic @957.2,1119,27.6,20
+         text @964.2,1122.5,13.6,13 t="OK"
+       generic @1009,1122.5,56,13
+        image @1046,1122.5,13,13 deco
+   generic @232,1174,848,225
+    generic @232,1174,848,33
+     generic @232,1174,848,33
+      heading @232,1174,848,18 t="ConfirmButton"
+      text @232,1194,848,13 t="Compact two-click inline destructive confirmation: single press arms, second press confirms, Cancel or Escape disarms (0 Hz idle)."
+    generic @232,1215,848,184
+     generic @247,1230,818,32
+      generic @247,1230.5,673.6,31
+       text @247,1230.5,673.6,16 t="Destroy production cluster"
+       text @247,1248.5,673.6,13 t="Permanently tears down prod-us-west compute pool (Escape or Cancel disarms)."
+      button #oo-confirm-cluster @932.6,1230,132.4,32 lb="Delete cluster" tab
+       image @945.6,1239,14,14 deco
+       text @965.6,1238,86.4,16 t="Delete cluster"
+     generic @247,1274,818,1
+     generic @247,1287,818,32
+      generic @247,1287.5,685.99,31
+       text @247,1287.5,685.99,16 t="Flush Metal shader pipeline cache"
+       text @247,1305.5,685.99,13 t="Forces cold pipeline recompilation across active worker nodes."
+      button #oo-confirm-cache @944.99,1287,120.01,32 lb="Flush cache" tab
+       image @957.99,1296,14,14 deco
+       text @977.99,1295,74.01,16 t="Flush cache"
+     generic @247,1331,818,1
+     generic @247,1344,818,40
+      generic @247,1348.5,590.1,31
+       text @247,1348.5,590.1,16 t="Drain telemetry collector node"
+       text @247,1366.5,590.1,13 t="Pre-armed example illustrating the inline confirm + cancel pair."
+      group #oo-confirm-drain:armed @849.1,1344,215.9,40 lb="Confirm Drain node"
+       button #oo-confirm-drain:confirm @853.1,1348,137.32,32 lb="Confirm drain?" tab
+        image @865.1,1357,14,14 deco
+        text @885.1,1356,93.32,16 t="Confirm drain?"
+       button #oo-confirm-drain:cancel @996.42,1348,64.58,32 lb="Cancel" tab
+        text @1007.42,1356,42.58,16 t="Cancel"
+   generic @232,1423,848,2
+   text #oo-note @232,1449,848,16 t="Press any waiting annunciator tile, filter or acknowledge alarms in the console, or arm ConfirmButton."
  group #toasts @1084,1464,0,0 lb="Notifications"

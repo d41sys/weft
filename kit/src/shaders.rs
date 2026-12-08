@@ -8,15 +8,14 @@ use std::f32::consts::TAU;
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Family, Key, Path, Point, Rect, Role, TextAlign, col, el,
-    icon, path, row, text,
+    Act, Align, Builtin, Color, Cx, El, Key, Path, Point, Rect, Role, TextAlign, col, el, icon,
+    path, row, text,
 };
 
+use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::choice::Tone;
-use crate::look::{
-    Action, Handler, held, held_surface, hover, hover_selected, hover_surface, pressable, quick,
-    scaled, selected_fill, tone_ink, tone_tint,
-};
+use crate::look::{Action, Handler, hover_surface, pressable, quick, tone_ink};
+use crate::segment_track::{Segment, SegmentTrack};
 use crate::snippet::Snippet;
 
 // ---------------------------------------------------------------------------
@@ -866,7 +865,7 @@ impl<S: 'static> ShaderSwatch<S> {
                             .gap(6.0)
                             .child(
                                 text(self.preset.name())
-                                    .font_size(scaled(t, 12.0))
+                                    .font_size(t.text.sm.size)
                                     .weight(t.text.weight.semibold)
                                     .color(c.text_strong)
                                     .grow(1.0),
@@ -879,7 +878,7 @@ impl<S: 'static> ShaderSwatch<S> {
                     )
                     .child(
                         text(cat.label())
-                            .font_size(scaled(t, 11.0))
+                            .font_size(t.text.xs.size)
                             .color(tone_ink(t, cat.tone())),
                     ),
             );
@@ -986,7 +985,7 @@ impl<S: 'static> ShaderStudio<S> {
     /// Builds the interactive shader studio element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
+        let _c = &t.colors;
         let cat = self.preset.category();
 
         // Frosted glass hero overlay sitting cleanly over the live GPU shader
@@ -1009,21 +1008,21 @@ impl<S: 'static> ShaderStudio<S> {
                     .fill(Color::WHITE.with_alpha(0.12))
                     .child(
                         text(format!("{} · Metal 120 Hz", cat.label()))
-                            .font_size(scaled(t, 11.0))
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
                             .color(Color::WHITE),
                     ),
             )
             .child(
                 text(self.preset.name())
-                    .font_size(scaled(t, 22.0))
+                    .font_size(t.text.xl.size)
                     .weight(t.text.weight.bold)
                     .text_align(TextAlign::Center)
                     .color(Color::WHITE),
             )
             .child(
                 text(self.preset.description())
-                    .font_size(scaled(t, 12.0))
+                    .font_size(t.text.sm.size)
                     .text_align(TextAlign::Center)
                     .color(Color::rgba8(255, 255, 255, 210)),
             );
@@ -1038,165 +1037,86 @@ impl<S: 'static> ShaderStudio<S> {
             .build(cx);
 
         // Controls toolbar: Play/Pause, Phase step, Glass Frost toggle, Intensity presets
-        let mut play_btn = row()
-            .key(format!("{}:play", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label(if self.playing {
-                "Pause shader"
-            } else {
-                "Play shader"
-            })
-            .h(28.0)
-            .pad_xy(10.0, 0.0)
-            .gap(5.0)
-            .center()
-            .radius(t.radii.small)
-            .fill(c.accent)
-            .hover_fill(hover_surface(t, c.accent))
-            .pressed_fill(held_surface(t, c.accent))
-            .animate(quick(t))
-            .child(
-                icon(if self.playing {
-                    Builtin::Pause
-                } else {
-                    Builtin::Play
-                })
-                .size(12.0)
-                .color(c.on_accent)
-                .into(),
-            )
-            .child(
-                text(if self.playing { "Pause" } else { "Animate" })
-                    .font_size(scaled(t, 11.5))
-                    .weight(t.text.weight.semibold)
-                    .color(c.on_accent),
-            );
+        let mut play_btn = Button::new(
+            format!("{}:play", self.key),
+            if self.playing { "Pause" } else { "Animate" },
+        )
+        .variant(ButtonVariant::Primary)
+        .size(ButtonSize::Compact)
+        .icon(if self.playing {
+            Builtin::Pause
+        } else {
+            Builtin::Play
+        });
         if let Some(cb) = self.on_toggle_play {
-            play_btn = play_btn.on_press_with(move |s, a| cb(s, a));
+            play_btn = play_btn.on_press(move |s, a| cb(s, a));
         }
 
-        let mut step_btn = row()
-            .key(format!("{}:step", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label("Advance phase")
-            .h(28.0)
-            .pad_xy(10.0, 0.0)
-            .gap(5.0)
-            .center()
-            .radius(t.radii.small)
-            .fill(c.sunken)
-            .hover_fill(hover_surface(t, c.sunken))
-            .pressed_fill(held_surface(t, c.sunken))
-            .border(1.0, c.line)
-            .animate(quick(t))
-            .child(
-                icon(Builtin::RotateCcw)
-                    .size(12.0)
-                    .color(c.text_strong)
-                    .into(),
-            )
-            .child(
-                text(format!("Phase {:.0}%", self.phase * 100.0))
-                    .family(Family::Mono)
-                    .font_size(scaled(t, 11.0))
-                    .color(c.text_strong),
-            );
+        let mut step_btn = Button::new(
+            format!("{}:step", self.key),
+            format!("Phase {:.0}%", self.phase * 100.0),
+        )
+        .variant(ButtonVariant::Secondary)
+        .size(ButtonSize::Compact)
+        .icon(Builtin::RotateCcw);
         if let Some(cb) = self.on_phase {
             let next = (self.phase + 0.15).rem_euclid(1.0);
-            step_btn = step_btn.on_press_with(move |s, a| cb(s, a, next));
+            step_btn = step_btn.on_press(move |s, a| cb(s, a, next));
         }
 
-        let mut frost_btn = row()
-            .key(format!("{}:frost", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label("Toggle glass frost")
-            .selected(self.frost)
-            .h(28.0)
-            .pad_xy(10.0, 0.0)
-            .center()
-            .radius(t.radii.small)
-            .fill(if self.frost {
-                tone_tint(t, Tone::Accent)
+        let mut frost_btn = Button::new(
+            format!("{}:frost", self.key),
+            if self.frost {
+                "Frost: On"
             } else {
-                c.sunken
-            })
-            .hover_fill(if self.frost {
-                tone_tint(t, Tone::Accent)
-            } else {
-                hover_surface(t, c.sunken)
-            })
-            .border(1.0, if self.frost { c.accent } else { c.line })
-            .animate(quick(t))
-            .child(
-                text(if self.frost {
-                    "Frost: On"
-                } else {
-                    "Frost: Off"
-                })
-                .font_size(scaled(t, 11.0))
-                .weight(t.text.weight.medium)
-                .color(if self.frost {
-                    tone_ink(t, Tone::Accent)
-                } else {
-                    c.text_body
-                }),
-            );
+                "Frost: Off"
+            },
+        )
+        .variant(ButtonVariant::Secondary)
+        .size(ButtonSize::Compact)
+        .selected(self.frost);
         if let Some(cb) = self.on_toggle_frost {
-            frost_btn = frost_btn.on_press_with(move |s, a| cb(s, a));
+            frost_btn = frost_btn.on_press(move |s, a| cb(s, a));
         }
 
-        let mut inten_seg = row()
-            .pad(3.0)
-            .gap(2.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.small);
-        for (lbl, val) in [("Subtle", 0.72_f32), ("Vivid", 1.0_f32), ("Neon", 1.25_f32)] {
-            let active = (self.intensity - val).abs() < 0.08;
-            let mut b = row()
+        let levels = [("Subtle", 0.72_f32), ("Vivid", 1.0_f32), ("Neon", 1.25_f32)];
+        let mut inten_track = SegmentTrack::new(format!("{}:int", self.key), "Intensity")
+            .role(Role::TabList)
+            .size(ButtonSize::Compact)
+            .selected(
+                levels
+                    .iter()
+                    .position(|(_, val)| (self.intensity - val).abs() < 0.08),
+            );
+        for (lbl, _) in levels {
+            inten_track = inten_track.segment(Segment::new(lbl));
+        }
+        let inten_seg = inten_track.build_with(cx, |i, cell| {
+            let (lbl, val) = levels[i];
+            let mut cell = cell
                 .key(format!("{}:int:{lbl}", self.key))
                 .role(Role::Tab)
                 .label(lbl)
-                .selected(active)
-                .h(22.0)
-                .pad_xy(8.0, 0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(if active {
-                    selected_fill(t)
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if active { hover_selected(t) } else { hover(t) })
-                .pressed_fill(held(t))
-                .animate(quick(t))
-                .child(
-                    text(lbl)
-                        .font_size(scaled(t, 11.0))
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if active { c.text_strong } else { c.text_muted }),
-                );
-            if let Some(ref cb) = self.on_intensity {
+                .selected((self.intensity - val).abs() < 0.08)
+                .focusable();
+            if let Some(cb) = &self.on_intensity {
                 let f = Rc::clone(cb);
-                b = b.on_press_with(move |s, a| f(s, a, val));
+                cell = cell.on_press_with(move |s, a| f(s, a, val));
             }
-            inten_seg = inten_seg.child(pressable(t, b, false));
-        }
+            cell
+        });
 
         let controls = row()
             .w_full()
             .align(Align::Center)
             .gap(8.0)
-            .child(pressable(t, play_btn, false).focus_ring(c.focus_ring))
-            .child(pressable(t, step_btn, false))
-            .child(pressable(t, frost_btn, false))
+            .child(play_btn.build(cx).label(if self.playing {
+                "Pause shader"
+            } else {
+                "Play shader"
+            }))
+            .child(step_btn.build(cx).label("Advance phase"))
+            .child(frost_btn.build(cx).label("Toggle glass frost"))
             .child(el().grow(1.0))
             .child(inten_seg);
 

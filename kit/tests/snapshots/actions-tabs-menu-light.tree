@@ -246,13 +246,13 @@ generic @0,0,1100,1120 hov
      heading @249,434,236,18 t="Split button"
      generic @249,464,236,36
       generic @249,464,236,36
-       group #split-merge:group @249,464,148.84,36
+       group #split-merge:group @249,464,152.84,36
         button #split-merge @249,464,115.84,36 lb="Merge PR" tab
          image @265,474,16,16 deco
          text @289,474,59.84,16 t="Merge PR"
         generic @364.84,464,1,36
-        button #split-merge:trigger @365.84,464,32,36 lb="Merge options" tab
-         image @375.34,475.5,13,13 deco
+        button #split-merge:trigger @365.84,464,36,36 lb="Merge options" tab
+         image @375.84,474,16,16 deco
     generic @518,417,270,128
      heading @535,434,236,18 t="Grouped select"
      generic @535,464,220,64
@@ -265,43 +265,47 @@ generic @0,0,1100,1120 hov
      generic @249,608,478,63
       generic @249,608,478,35
        generic @249,608,478,34
-        tablist #files @249,608,446,34 lb="Open files" sc=0,0,125.93,0 end
-         tab #files:readme @249,608,83.07,34 lb="README" tab
-          generic @249,612,83.07,24
-           generic @257,621.5,5,5
-           text @262,612,70.07,24 t="README"
-          generic #files:readme:bar @273.92,640.6,33.23,0.8
-         tab #files:main @336.07,608,74.81,34 lb="main.rs" tab
-          generic @336.07,612,74.81,24
-           generic @344.07,621.5,5,5
-           text @349.07,612,61.81,24 t="main.rs"
-          generic #files:main:bar @358.51,640.6,29.92,0.8
-         tab #files:runtime @414.88,608,105.37,34 lb="runtime.rs" tab
-          generic @414.88,612,105.37,24
-           text @414.88,612,81.37,24 t="runtime.rs"
-           button #files:runtime:close @496.25,615,18,18 lb="Close runtime.rs"
-            image @499.75,618.5,11,11 deco
-          generic #files:runtime:bar @414.88,640,105.37,2
-         tab #files:overlay @524.25,608,99.72,34 lb="overlay.rs" tab
-          generic @524.25,612,99.72,24
-           text @524.25,612,75.72,24 t="overlay.rs"
-           button #files:overlay:close @599.97,615,18,18 lb="Close overlay.rs"
-            image @603.47,618.5,11,11 deco
-          generic #files:overlay:bar @554.17,640.6,39.89,0.8
-         tab #files:popup @627.97,608,95.36,34 lb="popup.rs" tab
-          generic @627.97,612,95.36,24
-           text @627.97,612,71.36,24 t="popup.rs"
-           button #files:popup:close @699.33,615,18,18 lb="Close popup.rs"
-            image @702.83,618.5,11,11 deco
-          generic #files:popup:bar @656.58,640.6,38.14,0.8
-         tab #files:select @727.33,608,93.6,34 lb="select.rs" tab
-          generic @727.33,612,93.6,24
-           text @727.33,612,69.6,24 t="select.rs"
-           button #files:select:close @796.93,615,18,18 lb="Close select.rs"
-            image @800.43,618.5,11,11 deco
-          generic #files:select:bar @755.41,640.6,37.44,0.8
-        generic @699,610,28,30
-         button #files:more @699,610,28,26 lb="All files" tab
+        tablist #files @249,608,446,34 lb="Open files" sc=0,0,155.93,0 end
+         tab #files:readme @249,608,90.07,34 lb="README" tab
+          generic @249,612,90.07,24
+           status @257,618,12,12 lb="Status"
+            generic @257,618,12,12
+             generic @260,621,6,6
+           text @269,612,70.07,24 t="README"
+          generic #files:readme:bar @276.02,640.6,36.03,0.8
+         tab #files:main @343.07,608,81.81,34 lb="main.rs" tab
+          generic @343.07,612,81.81,24
+           status @351.07,618,12,12 lb="Status"
+            generic @351.07,618,12,12
+             generic @354.07,621,6,6
+           text @363.07,612,61.81,24 t="main.rs"
+          generic #files:main:bar @367.61,640.6,32.72,0.8
+         tab #files:runtime @428.88,608,109.37,34 lb="runtime.rs" tab
+          generic @428.88,612,109.37,24
+           text @428.88,612,81.37,24 t="runtime.rs"
+           button #files:runtime:close @510.25,612,24,24 lb="Close runtime.rs" tab
+            image @515.25,617,14,14 deco
+          generic #files:runtime:bar @428.88,640,109.37,2
+         tab #files:overlay @542.25,608,103.72,34 lb="overlay.rs" tab
+          generic @542.25,612,103.72,24
+           text @542.25,612,75.72,24 t="overlay.rs"
+           button #files:overlay:close @617.97,612,24,24 lb="Close overlay.rs" tab
+            image @622.97,617,14,14 deco
+          generic #files:overlay:bar @573.37,640.6,41.49,0.8
+         tab #files:popup @649.97,608,99.36,34 lb="popup.rs" tab
+          generic @649.97,612,99.36,24
+           text @649.97,612,71.36,24 t="popup.rs"
+           button #files:popup:close @721.33,612,24,24 lb="Close popup.rs" tab
+            image @726.33,617,14,14 deco
+          generic #files:popup:bar @679.78,640.6,39.74,0.8
+         tab #files:select @753.33,608,97.6,34 lb="select.rs" tab
+          generic @753.33,612,97.6,24
+           text @753.33,612,69.6,24 t="select.rs"
+           button #files:select:close @822.93,612,24,24 lb="Close select.rs" tab
+            image @827.93,617,14,14 deco
+          generic #files:select:bar @782.61,640.6,39.04,0.8
+        generic @699,609,28,32
+         button #files:more @699,609,28,28 lb="All files" tab
           image @706,616,14,14 deco
        generic @249,642,478,1
       text #files-readout @249,655,478,16 t="Open: runtime.rs · 6 tabs"
@@ -319,52 +323,53 @@ generic @0,0,1100,1120 hov
          button #page-new @627.19,778,118.81,32 lb="New project" tab
           image @639.19,787,14,14 deco
           text @659.19,786,74.81,16 t="New project"
-       generic @250,836,520,0.23
-       generic #demo-page:content @250,836.23,520,213.77 sc=0,0,0,548.23
-        text @274,860.23,472,18 t="The content of a page scrolls when it is taller than the room it has."
-        generic @274,894.23,472,42
-         text @286,906.23,59.21,18 t="Project 1"
-        generic @274,952.23,472,42
-         text @286,964.23,61.3,18 t="Project 2"
-        generic @274,1010.23,472,42
-         text @286,1022.23,61.66,18 t="Project 3"
-        generic @274,1068.23,472,42
-         text @286,1080.23,61.9,18 t="Project 4"
-        generic @274,1126.23,472,42
-         text @286,1138.23,61.52,18 t="Project 5"
-        generic @274,1184.23,472,42
-         text @286,1196.23,61.8,18 t="Project 6"
-        generic @274,1242.23,472,42
-         text @286,1254.23,60.79,18 t="Project 7"
-        generic @274,1300.23,472,42
-         text @286,1312.23,61.83,18 t="Project 8"
-        generic @274,1358.23,472,42
-         text @286,1370.23,61.8,18 t="Project 9"
-        generic @274,1416.23,472,42
-         text @286,1428.23,68.42,18 t="Project 10"
-        generic @274,1474.23,472,42
-         text @286,1486.23,65.93,18 t="Project 11"
-        generic @274,1532.23,472,42
-         text @286,1544.23,68.03,18 t="Project 12"
+       generic @250,836,520,1
+       generic #demo-page:content @250,837,520,213 sc=0,0,0,549
+        text @274,861,472,18 t="The content of a page scrolls when it is taller than the room it has."
+        generic @274,895,472,42
+         text @286,907,59.21,18 t="Project 1"
+        generic @274,953,472,42
+         text @286,965,61.3,18 t="Project 2"
+        generic @274,1011,472,42
+         text @286,1023,61.66,18 t="Project 3"
+        generic @274,1069,472,42
+         text @286,1081,61.9,18 t="Project 4"
+        generic @274,1127,472,42
+         text @286,1139,61.52,18 t="Project 5"
+        generic @274,1185,472,42
+         text @286,1197,61.8,18 t="Project 6"
+        generic @274,1243,472,42
+         text @286,1255,60.79,18 t="Project 7"
+        generic @274,1301,472,42
+         text @286,1313,61.83,18 t="Project 8"
+        generic @274,1359,472,42
+         text @286,1371,61.8,18 t="Project 9"
+        generic @274,1417,472,42
+         text @286,1429,68.42,18 t="Project 10"
+        generic @274,1475,472,42
+         text @286,1487,65.93,18 t="Project 11"
+        generic @274,1533,472,42
+         text @286,1545,68.03,18 t="Project 12"
    generic @232,1084,848,16
  group #toasts @1084,1104,0,0 lb="Notifications"
- menu #files:menu @699,640,160,178 ovl side="bottom"
-  generic @699,640,160,178
-   menuitem #files:menu:0 @704,645,150,28 lb="README" ck=false foc tab
-    generic @714,651,16,16
-    text @738,651,106,16 t="README"
-   menuitem #files:menu:1 @704,673,150,28 lb="main.rs" ck=false tab
-    generic @714,679,16,16
-    text @738,679,106,16 t="main.rs"
-   menuitem #files:menu:2 @704,701,150,28 lb="runtime.rs" ck tab
-    image @714,707,16,16 deco
-    text @738,707,106,16 t="runtime.rs"
-   menuitem #files:menu:3 @704,729,150,28 lb="overlay.rs" ck=false tab
-    generic @714,735,16,16
-    text @738,735,106,16 t="overlay.rs"
-   menuitem #files:menu:4 @704,757,150,28 lb="popup.rs" ck=false tab
-    generic @714,763,16,16
-    text @738,763,106,16 t="popup.rs"
-   menuitem #files:menu:5 @704,785,150,28 lb="select.rs" ck=false tab
-    generic @714,791,16,16
-    text @738,791,106,16 t="select.rs"
+ menu #files:menu @699,641,160,178 ovl side="bottom"
+  generic @699,641,160,178
+   menuitem #files:menu:0 @704,646,150,28 lb="README" ck=false foc tab
+    generic @714,652,16,16
+    text @738,652,106,16 t="README"
+   menuitem #files:menu:1 @704,674,150,28 lb="main.rs" ck=false tab
+    generic @714,680,16,16
+    text @738,680,106,16 t="main.rs"
+   menuitem #files:menu:2 @704,702,150,28 lb="runtime.rs" ck tab
+    generic @714,708,16,16
+     image @715,709,14,14 deco
+    text @738,708,106,16 t="runtime.rs"
+   menuitem #files:menu:3 @704,730,150,28 lb="overlay.rs" ck=false tab
+    generic @714,736,16,16
+    text @738,736,106,16 t="overlay.rs"
+   menuitem #files:menu:4 @704,758,150,28 lb="popup.rs" ck=false tab
+    generic @714,764,16,16
+    text @738,764,106,16 t="popup.rs"
+   menuitem #files:menu:5 @704,786,150,28 lb="select.rs" ck=false tab
+    generic @714,792,16,16
+    text @738,792,106,16 t="select.rs"

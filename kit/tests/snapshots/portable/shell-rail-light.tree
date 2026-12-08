@@ -159,20 +159,20 @@ generic @0,0,1100,1200 hov
    text @232,55,848,16 t="Card, tabs, toolbar, breadcrumb, shortcut hints, split view, sidebar, dialog, sheet and hover card."
   generic @232,87,848,1093 hov sc=0,0,0,0 end
    toolbar #toolbar @232,87,848,38 lb="Formatting"
-    button #tb-bold @237,92,64.7,28 lb="Bold" ck=false tab
-     image @245,98.5,15,15 deco
-     text @266,98,27.7,16 t="Bold"
-    button #tb-copy @305.7,92,69.65,28 lb="Copy" tab
-     image @313.7,98.5,15,15 deco
-     text @334.7,98,32.65,16 t="Copy"
-    separator @379.35,97,1,18
-    button #tb-search @384.35,92.5,31,27 lb="Search" tab
-     image @392.35,98.5,15,15 deco
-    button #tb-gone @419.35,92,88.27,28 lb="Unavailable" dis
-     text @427.35,98,72.27,16 t="Unavailable" dis
-    generic @511.63,106,528.37,0
-    button #tb-delete @1044,92.5,31,27 lb="Delete" tab
-     image @1052,98.5,15,15 deco
+    button #tb-bold @237,92,63.7,28 lb="Bold" ck=false tab
+     image @245,99,14,14 deco
+     text @265,98,27.7,16 t="Bold"
+    button #tb-copy @304.7,92,68.65,28 lb="Copy" tab
+     image @312.7,99,14,14 deco
+     text @332.7,98,32.65,16 t="Copy"
+    separator @377.35,97,1,18
+    button #tb-search @382.35,92,28,28 lb="Search" tab
+     image @389.35,99,14,14 deco
+    button #tb-gone @414.35,92,88.27,28 lb="Unavailable" dis
+     text @422.35,98,72.27,16 t="Unavailable" dis
+    generic @506.63,106,536.37,0
+    button #tb-delete @1047,92,28,28 lb="Delete" tab
+     image @1054,99,14,14 deco
    navigation #crumbs @232,141,848,22 lb="You are here"
     text #crumbs:0 @232,141,52.71,22 lb="Home"
      text @240,144,36.71,16 t="Home"
@@ -264,7 +264,9 @@ generic @0,0,1100,1200 hov
            image @837,777,16,16 deco
           listitem #side:row:sent @829,801,36,28 lb="Sent" tab
            image @837,807,16,16 deco
-           image @852,807,7,7 lb="Delivered"
+           status @850,804,12,12 lb="Delivered"
+            generic @850,804,12,12
+             generic @853,807,6,6
           listitem #side:row:archive @829,831,36,28 lb="Archive" tab
            image @837,837,16,16 deco
         generic @829,863,36,1
@@ -274,6 +276,8 @@ generic @0,0,1100,1200 hov
            image @837,874,16,16 deco
           listitem #side:row:home @829,898,36,28 lb="Home" tab
            image @837,904,16,16 deco
-           image @852,904,7,7 lb="Needs attention"
+           status @850,901,12,12 lb="Needs attention"
+            generic @850,901,12,12
+             generic @853,904,6,6
    generic @232,1056,848,16
  group #toasts @1084,1184,0,0 lb="Notifications"

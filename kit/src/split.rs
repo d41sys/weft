@@ -6,6 +6,7 @@ use std::rc::Rc;
 
 use weft::{Act, Adjust, Cursor, Cx, DragPhase, El, Key, KeyEvent, Role, col, el, row};
 
+use crate::divider::Divider;
 use crate::look::Handler;
 
 /// Layout axis of a [`Split`].
@@ -252,7 +253,6 @@ impl<S: 'static> Split<S> {
     /// Builds the split view element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
         let key = self.key.as_str().to_string();
         let stacked = self.vertical;
         let divider_key = format!("{key}:divider");
@@ -478,9 +478,9 @@ impl<S: 'static> Split<S> {
 
                 // Hairline separator behind the centered pill grip gives nested ratio splits clear bounds.
                 let line = if stacked {
-                    el().w_full().h(1.0).fill(c.line)
+                    Divider::horizontal().build(cx)
                 } else {
-                    el().w(1.0).h_full().fill(c.line)
+                    Divider::vertical().build(cx)
                 };
                 let bar = bar.child(el().absolute().w_full().h_full().center().child(line));
 
@@ -530,7 +530,7 @@ fn divider_shell<S>(
     };
     let grip = el()
         .size(gw, gh)
-        .radius(2.0)
+        .radius(t.radii.pill)
         .fill(if active { c.accent } else { c.line_strong })
         .hover_fill(c.text_muted)
         .animate(crate::look::quick(t));

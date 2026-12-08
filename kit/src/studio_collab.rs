@@ -14,15 +14,17 @@ use weft::{
     Key, KeyEvent, Path, Placement, Point, Rect, Role, col, el, icon, overlay, path, row, text,
 };
 
-use crate::button::{ButtonSize, IconButton};
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, control_border, dialog_enter, dialog_exit, held, held_surface, hover,
-    hover_selected, hover_surface, pressable, quick, scrim_for, selected_fill, slip_spring,
-    tone_color, tone_ink, tone_tint,
+    Action, Handler, control_border, dialog_enter, dialog_exit, hover_selected, hover_surface,
+    pressable, quick, scrim_for, selected_fill, slip_spring, tone_color, tone_ink, tone_tint,
 };
 use crate::progress::{ProgressBar, Skeleton};
 use crate::search::{SearchBar, fuzzy_match};
+use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::Tag;
 use crate::tag::TagSize;
 
@@ -220,7 +222,7 @@ fn vector_art_banner<S>(
                 .a11y_hidden(true)
                 .child(
                     el().size(34.0, 34.0)
-                        .radius(17.0)
+                        .radius(t.radii.pill)
                         .fill(c.raised.with_alpha(if dark { 0.88 } else { 0.92 }))
                         .border(1.0, accent.with_alpha(0.55))
                         .center()
@@ -590,11 +592,11 @@ impl SnapGuides {
                                 .h(18.0)
                                 .pad_xy(5.0, 0.0)
                                 .align(Align::Center)
-                                .radius(4.0)
+                                .radius(t.radii.small)
                                 .fill(color)
                                 .child(
                                     text(format!("{gap:.0} px"))
-                                        .font_size(11.0)
+                                        .font_size(t.text.xs.size)
                                         .family(Family::Mono)
                                         .weight(t.text.weight.semibold)
                                         .color(ink),
@@ -633,11 +635,11 @@ impl SnapGuides {
                                 .h(18.0)
                                 .pad_xy(5.0, 0.0)
                                 .align(Align::Center)
-                                .radius(4.0)
+                                .radius(t.radii.small)
                                 .fill(color)
                                 .child(
                                     text(format!("{gap:.0} px"))
-                                        .font_size(11.0)
+                                        .font_size(t.text.xs.size)
                                         .family(Family::Mono)
                                         .weight(t.text.weight.semibold)
                                         .color(ink),
@@ -792,32 +794,32 @@ impl<S: 'static> TransformHandles<S> {
             gy += step;
         }
 
-        let mut stage = el()
-            .key(format!("{k}:stage"))
-            .role(Role::Group)
-            .label(format!(
-                "{} ({:.0}x{:.0} at {:.0},{:.0})",
-                self.label, current.w, current.h, current.x, current.y
-            ))
-            .size(sw, sh)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .clip()
-            .child(
-                path(grid_path)
-                    .view_box(Rect::new(0.0, 0.0, sw, sh))
-                    .absolute()
-                    .left(0.0)
-                    .top(0.0)
-                    .size(sw, sh)
-                    .path_stroke(
-                        c.line
-                            .with_alpha(if t.scheme.is_dark() { 0.45 } else { 0.55 }),
-                        1.0,
-                    )
-                    .a11y_hidden(true),
-            );
+        let mut stage = card_frame(
+            t,
+            CardStyle::Sunken,
+            el().key(format!("{k}:stage"))
+                .role(Role::Group)
+                .label(format!(
+                    "{} ({:.0}x{:.0} at {:.0},{:.0})",
+                    self.label, current.w, current.h, current.x, current.y
+                ))
+                .size(sw, sh)
+                .clip()
+                .child(
+                    path(grid_path)
+                        .view_box(Rect::new(0.0, 0.0, sw, sh))
+                        .absolute()
+                        .left(0.0)
+                        .top(0.0)
+                        .size(sw, sh)
+                        .path_stroke(
+                            c.line
+                                .with_alpha(if t.scheme.is_dark() { 0.45 } else { 0.55 }),
+                            1.0,
+                        )
+                        .a11y_hidden(true),
+                ),
+        );
 
         // Keyboard arrow nudge + drag repositioning on the stationary stage
         if let Some(cb) = &self.on_change {
@@ -876,14 +878,14 @@ impl<S: 'static> TransformHandles<S> {
                     .a11y_hidden(true)
                     .child(
                         text(name.clone())
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_muted)
                             .max_lines(1),
                     )
                     .child(
                         text(format!("{:.0} × {:.0}", tb.w, tb.h))
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .family(Family::Mono)
                             .color(c.text_muted)
                             .max_lines(1),
@@ -945,17 +947,17 @@ impl<S: 'static> TransformHandles<S> {
                 .gap(2.0)
                 .fill(box_fill)
                 .border(1.5, c.accent)
-                .radius(2.0)
+                .radius(t.radii.small)
                 .child(
                     text(self.selection_label)
-                        .font_size(12.0)
+                        .font_size(t.text.sm.size)
                         .weight(t.text.weight.semibold)
                         .color(c.text_strong)
                         .max_lines(1),
                 )
                 .child(
                     text(format!("x:{:.0} y:{:.0}", current.x, current.y))
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .family(Family::Mono)
                         .color(c.text_muted)
                         .max_lines(1),
@@ -973,7 +975,7 @@ impl<S: 'static> TransformHandles<S> {
                 .left((stem_cx - 7.0).clamp(2.0, sw - 16.0))
                 .top((stem_top - 2.0).clamp(2.0, sh - 16.0))
                 .size(14.0, 14.0)
-                .radius(7.0)
+                .radius(t.radii.pill)
                 .fill(c.raised)
                 .hover_fill(hover_surface(t, c.raised))
                 .border(1.5, c.accent)
@@ -1093,7 +1095,7 @@ impl<S: 'static> TransformHandles<S> {
                 .left((h.x - 4.5).clamp(1.0, sw - 10.0))
                 .top((h.y - 4.5).clamp(1.0, sh - 10.0))
                 .size(9.0, 9.0)
-                .radius(2.0)
+                .radius(t.radii.small)
                 .fill(c.raised)
                 .hover_fill(c.accent)
                 .border(1.5, c.accent)
@@ -1125,47 +1127,25 @@ impl<S: 'static> TransformHandles<S> {
             (current.y - 24.0).max(4.0)
         };
         stage = stage.child(
-            row()
+            Tag::new(hud_label)
+                .tone(Tone::Accent)
+                .build(cx)
                 .key(format!("{k}:hud"))
                 .absolute()
                 .left(hud_x)
                 .top(hud_y)
-                .h(20.0)
-                .pad_xy(7.0, 0.0)
-                .align(Align::Center)
-                .radius(t.radii.pill)
-                .fill(c.accent)
-                .a11y_hidden(true)
-                .child(
-                    text(hud_label)
-                        .font_size(11.0)
-                        .family(Family::Mono)
-                        .weight(t.text.weight.semibold)
-                        .color(c.on_accent),
-                ),
+                .a11y_hidden(true),
         );
 
         // Footer control strip: deterministic nudge, rotate, and snap readout
         let mk_ctrl = |cid: &str, clabel: &str, glyph: Builtin, delta: (f32, f32, f32)| -> El<S> {
-            let mut b = row()
-                .key(format!("{k}:{cid}"))
-                .role(Role::Button)
-                .label(clabel)
-                .size(26.0, 26.0)
-                .shrink(0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(c.raised)
-                .hover_fill(hover_surface(t, c.raised))
-                .pressed_fill(held_surface(t, c.raised))
-                .border(1.0, control_border(t))
-                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
-                .animate(quick(t))
-                .child(icon(glyph).size(13.0).color(c.text_strong).el());
+            let mut b = IconButton::new(format!("{k}:{cid}"), clabel, glyph)
+                .variant(ButtonVariant::Outline)
+                .size(ButtonSize::Compact);
             if let Some(cb) = &self.on_change {
                 let cb = Rc::clone(cb);
                 let targets = target_boxes.clone();
-                b = b.on_press_with(move |s, a| {
+                b = b.on_press(move |s, a| {
                     let next = CanvasBox {
                         x: current.x + delta.0,
                         y: current.y + delta.1,
@@ -1176,7 +1156,7 @@ impl<S: 'static> TransformHandles<S> {
                     cb(s, a, clamp_and_snap(next, &targets));
                 });
             }
-            pressable(t, b, false)
+            b.build(cx)
         };
 
         let guides_badge = if active_guides.is_empty() {
@@ -1232,41 +1212,42 @@ impl<S: 'static> TransformHandles<S> {
                     "X {:.0}  Y {:.0}  W {:.0}  H {:.0}",
                     current.x, current.y, current.w, current.h
                 ))
-                .font_size(11.0)
+                .font_size(t.text.xs.size)
                 .family(Family::Mono)
                 .color(c.text_muted)
                 .shrink(0.0),
             );
 
-        col()
-            .key(self.key)
-            .w_full()
-            .pad(t.spacing.s3)
-            .gap(10.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .gap(8.0)
-                    .child(
-                        text(self.label)
-                            .grow(1.0)
-                            .font_size(t.text.sm.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_strong),
-                    )
-                    .child(
-                        text("Arrow keys nudge · Click handles resize")
-                            .font_size(11.0)
-                            .color(c.text_muted)
-                            .shrink(0.0),
-                    ),
-            )
-            .child(stage)
-            .child(controls)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .w_full()
+                .pad(t.spacing.s3)
+                .gap(10.0)
+                .child(
+                    row()
+                        .w_full()
+                        .align(Align::Center)
+                        .gap(8.0)
+                        .child(
+                            text(self.label)
+                                .grow(1.0)
+                                .font_size(t.text.sm.size)
+                                .weight(t.text.weight.semibold)
+                                .color(c.text_strong),
+                        )
+                        .child(
+                            text("Arrow keys nudge · Click handles resize")
+                                .font_size(t.text.xs.size)
+                                .color(c.text_muted)
+                                .shrink(0.0),
+                        ),
+                )
+                .child(stage)
+                .child(controls),
+        )
     }
 }
 
@@ -1478,31 +1459,21 @@ impl<S: 'static> Scrubber<S> {
         // Top transport & zoom header bar
         let mut header = row().w_full().align(Align::Center).gap(8.0);
         if let Some(toggle) = self.on_toggle_play {
-            let play_btn = row()
-                .key(format!("{k}:play"))
-                .role(Role::Button)
-                .label(if self.playing { "Pause" } else { "Play" })
-                .size(28.0, 28.0)
-                .shrink(0.0)
-                .center()
-                .radius(14.0)
-                .fill(c.accent)
-                .hover_fill(c.accent_hover)
-                .pressed_fill(held_surface(t, c.accent))
-                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
-                .animate(quick(t))
-                .child(
-                    icon(if self.playing {
+            header = header.child(
+                IconButton::new(
+                    format!("{k}:play"),
+                    if self.playing { "Pause" } else { "Play" },
+                    if self.playing {
                         Builtin::Pause
                     } else {
                         Builtin::Play
-                    })
-                    .size(13.0)
-                    .color(c.on_accent)
-                    .el(),
+                    },
                 )
-                .on_press_with(move |s, a| toggle(s, a));
-            header = header.child(pressable(t, play_btn, false));
+                .variant(ButtonVariant::Primary)
+                .size(ButtonSize::Compact)
+                .on_press(move |s, a| toggle(s, a))
+                .build(cx),
+            );
         }
 
         header = header
@@ -1521,7 +1492,7 @@ impl<S: 'static> Scrubber<S> {
                     .child(
                         text(format!("{} / {}", fmt_timecode(ph), fmt_timecode(dur)))
                             .key(format!("{k}:timecode"))
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .family(Family::Mono)
                             .weight(t.text.weight.medium)
                             .color(c.text_strong),
@@ -1530,104 +1501,57 @@ impl<S: 'static> Scrubber<S> {
             .child(el().grow(1.0));
 
         // Step seek buttons for precise keyboard/scripted seeking
-        if let Some(ref on_seek) = self.on_seek {
+        if let Some(on_seek) = &self.on_seek {
             let s_prev = Rc::clone(on_seek);
             let s_next = Rc::clone(on_seek);
             let step_ms = (dur * 0.1).max(500.0);
             header = header
-                .child(pressable(
-                    t,
-                    row()
-                        .key(format!("{k}:seek-back"))
-                        .role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE)
-                        .label("Step backward")
-                        .size(24.0, 24.0)
-                        .shrink(0.0)
-                        .center()
-                        .radius(t.radii.small)
-                        .fill(Color::TRANSPARENT)
-                        .hover_fill(hover(t))
-                        .pressed_fill(held(t))
-                        .animate(quick(t))
-                        .child(
-                            icon(Builtin::ChevronLeft)
-                                .size(13.0)
-                                .color(c.text_strong)
-                                .el(),
-                        )
-                        .on_press_with(move |s, a| s_prev(s, a, (ph - step_ms).clamp(0.0, dur))),
-                    false,
-                ))
-                .child(pressable(
-                    t,
-                    row()
-                        .key(format!("{k}:seek-fwd"))
-                        .role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE)
-                        .label("Step forward")
-                        .size(24.0, 24.0)
-                        .shrink(0.0)
-                        .center()
-                        .radius(t.radii.small)
-                        .fill(Color::TRANSPARENT)
-                        .hover_fill(hover(t))
-                        .pressed_fill(held(t))
-                        .animate(quick(t))
-                        .child(
-                            icon(Builtin::ChevronRight)
-                                .size(13.0)
-                                .color(c.text_strong)
-                                .el(),
-                        )
-                        .on_press_with(move |s, a| s_next(s, a, (ph + step_ms).clamp(0.0, dur))),
-                    false,
-                ));
+                .child(
+                    IconButton::new(
+                        format!("{k}:seek-back"),
+                        "Step backward",
+                        Builtin::ChevronLeft,
+                    )
+                    .size(ButtonSize::XSmall)
+                    .on_press(move |s, a| s_prev(s, a, (ph - step_ms).clamp(0.0, dur)))
+                    .build(cx),
+                )
+                .child(
+                    IconButton::new(
+                        format!("{k}:seek-fwd"),
+                        "Step forward",
+                        Builtin::ChevronRight,
+                    )
+                    .size(ButtonSize::XSmall)
+                    .on_press(move |s, a| s_next(s, a, (ph + step_ms).clamp(0.0, dur)))
+                    .build(cx),
+                );
         }
 
-        // Zoom segmented pills (1× / 2×)
-        let mut zoom_strip = row()
-            .pad(2.0)
-            .gap(2.0)
-            .radius(t.radii.small)
-            .fill(c.sunken)
-            .border(1.0, c.line);
-        for (zid, zlabel, zval) in [("zoom-1", "1×", 1.0_f32), ("zoom-2", "2×", 2.0_f32)] {
-            let active = (self.zoom - zval).abs() < 0.25;
-            let mut zb = row()
+        // Zoom segments (1× / 2×)
+        let zooms = [("zoom-1", "1×", 1.0_f32), ("zoom-2", "2×", 2.0_f32)];
+        let mut zoom_track = SegmentTrack::new(format!("{k}:zoom"), "Zoom")
+            .role(Role::Group)
+            .size(ButtonSize::Compact)
+            .equal(false)
+            .selected(zooms.iter().position(|z| (self.zoom - z.2).abs() < 0.25));
+        for (_, zlabel, _) in zooms {
+            zoom_track = zoom_track.segment(Segment::new(zlabel));
+        }
+        let zoom_strip = zoom_track.build_with(cx, |i, cell| {
+            let (zid, zlabel, zval) = zooms[i];
+            let mut cell = cell
                 .key(format!("{k}:{zid}"))
                 .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
                 .label(format!("Zoom {zlabel}"))
-                .checked(active)
-                .h(22.0)
-                .pad_xy(8.0, 0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(if active { c.raised } else { Color::TRANSPARENT })
-                .hover_fill(if active {
-                    hover_surface(t, c.raised)
-                } else {
-                    hover(t)
-                })
-                .animate(quick(t))
-                .child(
-                    text(zlabel)
-                        .font_size(11.0)
-                        .family(Family::Mono)
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if active { c.text_strong } else { c.text_muted }),
-                );
-            if let Some(ref on_zoom) = self.on_zoom {
+                .checked((self.zoom - zval).abs() < 0.25)
+                .focusable();
+            if let Some(on_zoom) = &self.on_zoom {
                 let f = Rc::clone(on_zoom);
-                zb = zb.on_press_with(move |s, a| f(s, a, zval));
+                cell = cell.on_press_with(move |s, a| f(s, a, zval));
             }
-            zoom_strip = zoom_strip.child(pressable(t, zb, false));
-        }
+            cell
+        });
         header = header.child(zoom_strip);
 
         // Time ruler + track lanes
@@ -1651,7 +1575,7 @@ impl<S: 'static> Scrubber<S> {
                     .gap(2.0)
                     .child(
                         text(lbl)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .family(Family::Mono)
                             .color(c.text_muted),
                     )
@@ -1679,12 +1603,12 @@ impl<S: 'static> Scrubber<S> {
                     .align(Align::Center)
                     .child(
                         text("TRACKS")
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_muted),
                     ),
             )
-            .child(el().w(1.0).h_full().fill(c.line))
+            .child(Divider::vertical().build(cx))
             .child(ruler_ticks);
 
         if let Some(ref on_seek) = self.on_seek {
@@ -1761,7 +1685,7 @@ impl<S: 'static> Scrubber<S> {
                     .pad_xy(6.0, 0.0)
                     .gap(5.0)
                     .align(Align::Center)
-                    .radius(4.0)
+                    .radius(t.radii.small)
                     .fill(if is_sel {
                         tone_color(t, block.tone).with_alpha(if t.scheme.is_dark() {
                             0.34
@@ -1784,13 +1708,13 @@ impl<S: 'static> Scrubber<S> {
                     .clip()
                     .child(
                         el().size(3.0, 14.0)
-                            .radius(1.5)
+                            .radius(t.radii.pill)
                             .fill(tone_color(t, block.tone))
                             .shrink(0.0),
                     )
                     .child(
                         text(block.label)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(ink)
                             .max_lines(1),
@@ -1840,7 +1764,7 @@ impl<S: 'static> Scrubber<S> {
             }
             tr_head = tr_head.child(
                 text(track.label)
-                    .font_size(12.0)
+                    .font_size(t.text.sm.size)
                     .weight(t.text.weight.medium)
                     .color(if track.muted {
                         c.text_muted
@@ -1898,16 +1822,17 @@ impl<S: 'static> Scrubber<S> {
             .child(tracks_col)
             .child(playhead_overlay);
 
-        col()
-            .key(self.key)
-            .w_full()
-            .pad(t.spacing.s3)
-            .gap(10.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(header)
-            .child(timeline_body)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .w_full()
+                .pad(t.spacing.s3)
+                .gap(10.0)
+                .child(header)
+                .child(timeline_body),
+        )
     }
 }
 
@@ -2049,49 +1974,31 @@ impl<S: 'static> PhotoViewer<S> {
         let c = &t.colors;
         let k = self.key.as_str().to_owned();
         if self.items.is_empty() {
-            return col()
-                .key(self.key)
-                .w_full()
-                .pad(t.spacing.s4)
-                .fill(c.raised)
-                .border(1.0, c.line)
-                .radius(t.radii.large)
-                .child(
+            return card_frame(
+                t,
+                CardStyle::Raised,
+                col().key(self.key).w_full().pad(t.spacing.s4).child(
                     text("No photos in gallery")
                         .font_size(t.text.sm.size)
                         .color(c.text_muted),
-                );
+                ),
+            );
         }
 
         let total = self.items.len();
         let cur = self.current.min(total - 1);
         let active = &self.items[cur];
 
-        let mut open_btn = row()
-            .key(format!("{k}:open"))
-            .role(Role::Button)
-            .label(format!("Open {} in lightbox", active.title))
-            .h(28.0)
-            .pad_xy(10.0, 0.0)
-            .gap(6.0)
-            .align(Align::Center)
-            .radius(t.radii.small)
-            .fill(c.accent)
-            .hover_fill(c.accent_hover)
-            .pressed_fill(held_surface(t, c.accent))
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .animate(quick(t))
-            .child(icon(Builtin::Expand).size(13.0).color(c.on_accent).el())
-            .child(
-                text("Open lightbox")
-                    .font_size(12.0)
-                    .weight(t.text.weight.medium)
-                    .color(c.on_accent),
-            );
-        if let Some(ref on_open) = self.on_open {
+        let mut open_btn = Button::new(format!("{k}:open"), "Open lightbox")
+            .size(ButtonSize::Compact)
+            .icon(Builtin::Expand);
+        if let Some(on_open) = &self.on_open {
             let f = Rc::clone(on_open);
-            open_btn = open_btn.on_press_with(move |s, a| f(s, a, cur));
+            open_btn = open_btn.on_press(move |s, a| f(s, a, cur));
         }
+        let open_btn = open_btn
+            .build(cx)
+            .label(format!("Open {} in lightbox", active.title));
 
         let mut strip = row().w_full().gap(8.0);
         for (i, item) in self.items.iter().enumerate() {
@@ -2127,7 +2034,7 @@ impl<S: 'static> PhotoViewer<S> {
                 )
                 .child(
                     text(item.title.clone())
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .weight(if is_cur {
                             t.text.weight.semibold
                         } else {
@@ -2143,67 +2050,68 @@ impl<S: 'static> PhotoViewer<S> {
             strip = strip.child(pressable(t, thumb, false));
         }
 
-        col()
-            .key(self.key)
-            .w_full()
-            .pad(t.spacing.s3)
-            .gap(10.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .gap(8.0)
-                    .child(
-                        col()
-                            .grow(1.0)
-                            .gap(2.0)
-                            .child(
-                                text(active.title.clone())
-                                    .font_size(t.text.sm.size)
-                                    .weight(t.text.weight.semibold)
-                                    .color(c.text_strong)
-                                    .max_lines(1),
-                            )
-                            .child(
-                                text(
-                                    active
-                                        .meta
-                                        .clone()
-                                        .unwrap_or_else(|| format!("{} / {}", cur + 1, total)),
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .w_full()
+                .pad(t.spacing.s3)
+                .gap(10.0)
+                .child(
+                    row()
+                        .w_full()
+                        .align(Align::Center)
+                        .gap(8.0)
+                        .child(
+                            col()
+                                .grow(1.0)
+                                .gap(2.0)
+                                .child(
+                                    text(active.title.clone())
+                                        .font_size(t.text.sm.size)
+                                        .weight(t.text.weight.semibold)
+                                        .color(c.text_strong)
+                                        .max_lines(1),
                                 )
-                                .font_size(11.0)
-                                .family(Family::Mono)
-                                .color(c.text_muted)
-                                .max_lines(1),
-                            ),
-                    )
-                    .child(
-                        Tag::new(format!("{} / {total}", cur + 1))
-                            .tone(Tone::Neutral)
-                            .size(TagSize::Small)
-                            .build(cx),
-                    )
-                    .child(pressable(t, open_btn, false)),
-            )
-            .child(
-                el().w_full()
-                    .h(108.0)
-                    .radius(t.radii.medium)
-                    .border(1.0, c.line)
-                    .clip()
-                    .child(vector_art_banner(
-                        cx,
-                        800.0,
-                        108.0,
-                        active.tone,
-                        cur,
-                        active.icon,
-                    )),
-            )
-            .child(strip)
+                                .child(
+                                    text(
+                                        active
+                                            .meta
+                                            .clone()
+                                            .unwrap_or_else(|| format!("{} / {}", cur + 1, total)),
+                                    )
+                                    .font_size(t.text.xs.size)
+                                    .family(Family::Mono)
+                                    .color(c.text_muted)
+                                    .max_lines(1),
+                                ),
+                        )
+                        .child(
+                            Tag::new(format!("{} / {total}", cur + 1))
+                                .tone(Tone::Neutral)
+                                .size(TagSize::Small)
+                                .build(cx),
+                        )
+                        .child(open_btn),
+                )
+                .child(
+                    el().w_full()
+                        .h(108.0)
+                        .radius(t.radii.medium)
+                        .border(1.0, c.line)
+                        .clip()
+                        .child(vector_art_banner(
+                            cx,
+                            800.0,
+                            108.0,
+                            active.tone,
+                            cur,
+                            active.icon,
+                        )),
+                )
+                .child(strip),
+        )
     }
 
     /// Builds the fullscreen modal lightbox `[scrim, dialog_panel]` overlays to append to the
@@ -2244,31 +2152,14 @@ impl<S: 'static> PhotoViewer<S> {
 
         // Top lightbox toolbar: counter, zoom controls, close button
         let mk_zoom_btn = |zid: &str, lbl: &str, txt: &str, target: f32| -> El<S> {
-            let mut b = row()
-                .key(format!("{k}:{zid}"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(lbl)
-                .h(26.0)
-                .pad_xy(8.0, 0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(c.sunken)
-                .hover_fill(hover_surface(t, c.sunken))
-                .border(1.0, c.line)
-                .animate(quick(t))
-                .child(
-                    text(txt)
-                        .font_size(11.5)
-                        .family(Family::Mono)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_strong),
-                );
-            if let Some(ref on_z) = self.on_zoom {
+            let mut b = Button::new(format!("{k}:{zid}"), txt)
+                .variant(ButtonVariant::Outline)
+                .size(ButtonSize::XSmall);
+            if let Some(on_z) = &self.on_zoom {
                 let f = Rc::clone(on_z);
-                b = b.on_press_with(move |s, a| f(s, a, target.clamp(0.5, 2.5)));
+                b = b.on_press(move |s, a| f(s, a, target.clamp(0.5, 2.5)));
             }
-            pressable(t, b, false)
+            b.build(cx).label(lbl)
         };
 
         let mut top_bar = row()
@@ -2323,70 +2214,35 @@ impl<S: 'static> PhotoViewer<S> {
         let art_w = (540.0 * zoom).clamp(260.0, 960.0);
         let art_h = (250.0 * zoom).clamp(140.0, 440.0);
 
-        let mut prev_btn = row()
-            .key(format!("{k}:prev"))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label("Previous photo")
-            .size(34.0, 34.0)
-            .shrink(0.0)
-            .center()
-            .radius(17.0)
-            .fill(c.raised)
-            .hover_fill(hover_surface(t, c.raised))
-            .border(1.0, control_border(t))
-            .animate(quick(t))
-            .child(
-                icon(Builtin::ChevronLeft)
-                    .size(16.0)
-                    .color(c.text_strong)
-                    .el(),
-            );
-        if total > 1
-            && let Some(ref on_sel) = self.on_select
-        {
-            let f = Rc::clone(on_sel);
-            let prev_idx = (cur + total - 1) % total;
-            prev_btn = prev_btn.on_press_with(move |s, a| f(s, a, prev_idx));
-        }
+        let nav_btn = |slug: &str, lbl: &str, glyph: Builtin, to: usize| -> El<S> {
+            let mut b = IconButton::new(format!("{k}:{slug}"), lbl, glyph)
+                .variant(ButtonVariant::Outline)
+                .disabled(total <= 1);
+            if total > 1
+                && let Some(on_sel) = &self.on_select
+            {
+                let f = Rc::clone(on_sel);
+                b = b.on_press(move |s, a| f(s, a, to));
+            }
+            b.build(cx)
+        };
+        let prev_btn = nav_btn(
+            "prev",
+            "Previous photo",
+            Builtin::ChevronLeft,
+            (cur + total.max(1) - 1) % total.max(1),
+        );
+        let next_btn = nav_btn(
+            "next",
+            "Next photo",
+            Builtin::ChevronRight,
+            (cur + 1) % total.max(1),
+        );
 
-        let mut next_btn = row()
-            .key(format!("{k}:next"))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label("Next photo")
-            .size(34.0, 34.0)
-            .shrink(0.0)
-            .center()
-            .radius(17.0)
-            .fill(c.raised)
-            .hover_fill(hover_surface(t, c.raised))
-            .border(1.0, control_border(t))
-            .animate(quick(t))
-            .child(
-                icon(Builtin::ChevronRight)
-                    .size(16.0)
-                    .color(c.text_strong)
-                    .el(),
-            );
-        if total > 1
-            && let Some(ref on_sel) = self.on_select
-        {
-            let f = Rc::clone(on_sel);
-            let next_idx = (cur + 1) % total;
-            next_btn = next_btn.on_press_with(move |s, a| f(s, a, next_idx));
-        }
-
-        let canvas_view = el()
-            .w(0.0)
-            .grow(1.0)
-            .h(stage_h)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .clip()
-            .center()
-            .child(
+        let canvas_view = card_frame(
+            t,
+            CardStyle::Sunken,
+            el().w(0.0).grow(1.0).h(stage_h).clip().center().child(
                 el().size(art_w, art_h)
                     .radius(t.radii.medium)
                     .border(1.0, c.line_strong)
@@ -2399,15 +2255,16 @@ impl<S: 'static> PhotoViewer<S> {
                         cur,
                         active.and_then(|a| a.icon),
                     )),
-            );
+            ),
+        );
 
         let stage_row = row()
             .w_full()
             .align(Align::Center)
             .gap(10.0)
-            .child(pressable(t, prev_btn, total <= 1))
+            .child(prev_btn)
             .child(canvas_view)
-            .child(pressable(t, next_btn, total <= 1));
+            .child(next_btn);
 
         // Caption & metadata bar
         let mut meta_bar = row().w_full().align(Align::Center).gap(10.0);
@@ -2423,7 +2280,7 @@ impl<S: 'static> PhotoViewer<S> {
         if let Some(meta) = meta_str {
             meta_bar = meta_bar.child(
                 text(meta)
-                    .font_size(11.5)
+                    .font_size(t.text.xs.size)
                     .family(Family::Mono)
                     .color(c.text_muted)
                     .shrink(0.0),
@@ -2459,13 +2316,13 @@ impl<S: 'static> PhotoViewer<S> {
                 .child(
                     el().w_full()
                         .h(40.0)
-                        .radius(3.0)
+                        .radius(t.radii.small)
                         .clip()
                         .child(vector_art_banner(cx, 120.0, 40.0, item.tone, i, item.icon)),
                 )
                 .child(
                     text(item.title.clone())
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .color(if is_cur { c.text_strong } else { c.text_muted })
                         .max_lines(1),
                 );
@@ -2623,10 +2480,6 @@ impl<S: 'static> PeerCursor<S> {
         let c = &t.colors;
         let tone = self.data.tone;
         let accent = tone_color(t, tone);
-        let ink = tone_ink(t, tone);
-        let pill_bg = c
-            .raised
-            .mix(accent, if t.scheme.is_dark() { 0.22 } else { 0.10 });
 
         // Crisp vector pointer arrow polygon
         let mut arrow = Path::new();
@@ -2648,31 +2501,11 @@ impl<S: 'static> PeerCursor<S> {
             .shrink(0.0)
             .a11y_hidden(true);
 
-        let mut pill = row()
-            .pad_xy(8.0, 3.0)
-            .gap(5.0)
-            .align(Align::Center)
-            .radius(t.radii.pill)
-            .fill(pill_bg)
-            .hover_fill(hover_surface(t, pill_bg))
-            .border(if self.selected { 1.5 } else { 1.0 }, accent)
-            .animate(quick(t))
-            .child(el().size(6.0, 6.0).radius(3.0).fill(accent).shrink(0.0))
-            .child(
-                text(self.data.name.clone())
-                    .font_size(11.5)
-                    .weight(t.text.weight.semibold)
-                    .color(ink)
-                    .shrink(0.0),
-            );
+        let mut pill = Tag::new(self.data.name.clone()).tone(tone);
         if let Some(status) = self.data.status {
-            pill = pill.child(
-                text(format!("· {status}"))
-                    .font_size(11.0)
-                    .color(c.text_muted)
-                    .shrink(0.0),
-            );
+            pill = pill.detail(status);
         }
+        let pill = pill.build(cx);
 
         let mut wrap = row()
             .key(self.key)
@@ -2772,56 +2605,26 @@ impl<S: 'static> PeerCursorStage<S> {
         presence_bar = presence_bar.child(el().grow(1.0));
 
         for peer in &self.peers {
-            let pid = peer.id.clone();
-            let accent = tone_color(t, peer.tone);
-            let mut chip = row()
-                .key(format!("{k}:peer-{pid}"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(format!("Toggle {} presence", peer.name))
-                .checked(peer.active)
-                .h(24.0)
-                .pad_xy(8.0, 0.0)
-                .gap(5.0)
-                .align(Align::Center)
-                .radius(t.radii.pill)
-                .fill(if peer.active {
-                    tone_tint(t, peer.tone)
+            // A toggle in the peer's own tone while live, so `selected` (which lights a tag in
+            // the accent) is not used; tools hear the state from `checked`.
+            let mut chip = Tag::new(peer.name.clone())
+                .key(format!("{k}:peer-{}", peer.id))
+                .tone(if peer.active {
+                    peer.tone
                 } else {
-                    c.sunken
+                    Tone::Neutral
                 })
-                .hover_fill(hover(t))
-                .border(
-                    1.0,
-                    if peer.active {
-                        accent.with_alpha(0.55)
-                    } else {
-                        c.line
-                    },
-                )
-                .opacity(if peer.active { 1.0 } else { 0.62 })
-                .animate(quick(t))
-                .child(
-                    el().size(6.0, 6.0)
-                        .radius(3.0)
-                        .fill(if peer.active { accent } else { c.text_faint })
-                        .shrink(0.0),
-                )
-                .child(
-                    text(peer.name.clone())
-                        .font_size(11.0)
-                        .weight(t.text.weight.medium)
-                        .color(if peer.active {
-                            tone_ink(t, peer.tone)
-                        } else {
-                            c.text_muted
-                        }),
-                );
-            if let Some(ref on_toggle) = self.on_toggle {
+                .size(TagSize::Medium);
+            if let Some(on_toggle) = &self.on_toggle {
                 let f = Rc::clone(on_toggle);
-                chip = chip.on_press_with(move |s, a| f(s, a, pid.clone()));
+                let pid = peer.id.clone();
+                chip = chip.on_press(move |s, a| f(s, a, pid.clone()));
             }
-            presence_bar = presence_bar.child(pressable(t, chip, false));
+            presence_bar = presence_bar.child(
+                chip.build(cx)
+                    .label(format!("Toggle {} presence", peer.name))
+                    .checked(peer.active),
+            );
         }
 
         // Grounded mock workspace canvas beneath peer cursors
@@ -2845,9 +2648,9 @@ impl<S: 'static> PeerCursorStage<S> {
                             .fill(c.raised)
                             .border(1.0, c.line)
                             .radius(t.radii.small)
-                            .child(el().w(96.0).h(8.0).radius(4.0).fill(c.line_strong))
-                            .child(el().w_full().h(6.0).radius(3.0).fill(c.line))
-                            .child(el().w(120.0).h(6.0).radius(3.0).fill(c.line)),
+                            .child(el().w(96.0).h(8.0).radius(t.radii.pill).fill(c.line_strong))
+                            .child(el().w_full().h(6.0).radius(t.radii.pill).fill(c.line))
+                            .child(el().w(120.0).h(6.0).radius(t.radii.pill).fill(c.line)),
                     )
                     .child(
                         col()
@@ -2859,8 +2662,8 @@ impl<S: 'static> PeerCursorStage<S> {
                             .fill(c.raised)
                             .border(1.0, c.line)
                             .radius(t.radii.small)
-                            .child(el().w(68.0).h(8.0).radius(4.0).fill(c.line_strong))
-                            .child(el().w_full().h(20.0).radius(4.0).fill(c.sunken)),
+                            .child(el().w(68.0).h(8.0).radius(t.radii.pill).fill(c.line_strong))
+                            .child(el().w_full().h(20.0).radius(t.radii.pill).fill(c.sunken)),
                     ),
             )
             .child(
@@ -2886,14 +2689,11 @@ impl<S: 'static> PeerCursorStage<S> {
                     ),
             );
 
-        let mut canvas = el()
-            .w_full()
-            .h(stage_h)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .clip()
-            .child(mock_doc);
+        let mut canvas = card_frame(
+            t,
+            CardStyle::Sunken,
+            el().w_full().h(stage_h).clip().child(mock_doc),
+        );
 
         for peer in self.peers.into_iter().filter(|p| p.active) {
             let pid = peer.id.clone();
@@ -2922,16 +2722,17 @@ impl<S: 'static> PeerCursorStage<S> {
             );
         }
 
-        col()
-            .key(self.key)
-            .w_full()
-            .pad(t.spacing.s3)
-            .gap(10.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(presence_bar)
-            .child(canvas)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .w_full()
+                .pad(t.spacing.s3)
+                .gap(10.0)
+                .child(presence_bar)
+                .child(canvas),
+        )
     }
 }
 
@@ -3056,32 +2857,33 @@ impl<S: 'static> OgCard<S> {
         let c = &t.colors;
 
         if self.loading {
-            return col()
-                .key(self.key)
-                .role(Role::ProgressBar)
-                .label(format!("Loading preview for {}", self.data.domain))
-                .busy(true)
-                .w_full()
-                .fill(c.raised)
-                .border(1.0, c.line)
-                .radius(t.radii.large)
-                .clip()
-                .child(Skeleton::rect(self.cover_height).radius(0.0).build(cx))
-                .child(
-                    col()
-                        .w_full()
-                        .pad(t.spacing.s3)
-                        .gap(8.0)
-                        .child(
-                            row()
-                                .align(Align::Center)
-                                .gap(6.0)
-                                .child(Skeleton::circle(18.0).build(cx))
-                                .child(Skeleton::rect(11.0).w(92.0).build(cx)),
-                        )
-                        .child(Skeleton::rect(15.0).w(210.0).build(cx))
-                        .child(Skeleton::text(2).build(cx)),
-                );
+            return card_frame(
+                t,
+                CardStyle::Raised,
+                col()
+                    .key(self.key)
+                    .role(Role::ProgressBar)
+                    .label(format!("Loading preview for {}", self.data.domain))
+                    .busy(true)
+                    .w_full()
+                    .clip()
+                    .child(Skeleton::rect(self.cover_height).radius(0.0).build(cx))
+                    .child(
+                        col()
+                            .w_full()
+                            .pad(t.spacing.s3)
+                            .gap(8.0)
+                            .child(
+                                row()
+                                    .align(Align::Center)
+                                    .gap(6.0)
+                                    .child(Skeleton::circle(18.0).build(cx))
+                                    .child(Skeleton::rect(11.0).w(92.0).build(cx)),
+                            )
+                            .child(Skeleton::rect(15.0).w(210.0).build(cx))
+                            .child(Skeleton::text(2).build(cx)),
+                    ),
+            );
         }
 
         let cover_el = match self.cover {
@@ -3101,7 +2903,7 @@ impl<S: 'static> OgCard<S> {
             .gap(6.0)
             .child(
                 el().size(18.0, 18.0)
-                    .radius(4.0)
+                    .radius(t.radii.small)
                     .fill(tone_tint(t, self.data.tone))
                     .border(1.0, tone_color(t, self.data.tone).with_alpha(0.42))
                     .center()
@@ -3115,7 +2917,7 @@ impl<S: 'static> OgCard<S> {
             )
             .child(
                 text(self.data.domain.clone())
-                    .font_size(11.5)
+                    .font_size(t.text.xs.size)
                     .family(Family::Mono)
                     .weight(t.text.weight.medium)
                     .color(c.text_muted)
@@ -3136,7 +2938,7 @@ impl<S: 'static> OgCard<S> {
             )
             .child(
                 text(self.data.description)
-                    .font_size(12.0)
+                    .font_size(t.text.sm.size)
                     .color(c.text_muted)
                     .max_lines(2),
             );
@@ -3151,7 +2953,7 @@ impl<S: 'static> OgCard<S> {
                     .child(
                         text(meta)
                             .grow(1.0)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted)
                             .max_lines(1),
                     )
@@ -3170,28 +2972,19 @@ impl<S: 'static> OgCard<S> {
             None => format!("{} ({})", self.data.title, self.data.domain),
         };
 
-        let mut card = col()
+        let on_press = self.on_press;
+        Card::new()
             .key(self.key)
-            .role(Role::Button)
-            .label(accessible_label)
+            .pad(0.0)
+            .child(col().w_full().child(cover_el).child(body))
+            .on_press(accessible_label, move |s, a| {
+                if let Some(cb) = &on_press {
+                    cb(s, a);
+                }
+            })
+            .build(cx)
             .w_full()
-            .fill(c.raised)
-            .hover_fill(hover_surface(t, c.raised))
-            .pressed_fill(held_surface(t, c.raised))
-            .border(1.0, c.line)
-            .hover_border(c.line_strong)
-            .radius(t.radii.large)
-            .pressed_scale(crate::look::PRESS_SCALE_CARD)
-            .animate(quick(t))
             .clip()
-            .child(cover_el)
-            .child(body);
-
-        if let Some(cb) = self.on_press {
-            card = card.on_press_with(move |s, a| cb(s, a));
-        }
-
-        pressable(t, card, false)
     }
 }
 
@@ -3479,51 +3272,18 @@ impl<S: 'static> MediaLibrary<S> {
         }
 
         let mk_view_btn = |vid: &str, vlabel: &str, glyph: Builtin, mode: MediaViewMode| -> El<S> {
-            let active = self.view_mode == mode;
-            let mut b = row()
-                .key(format!("{k}:{vid}"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(vlabel)
-                .checked(active)
-                .size(32.0, 32.0)
-                .shrink(0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(if active { c.raised } else { Color::TRANSPARENT })
-                .hover_fill(if active {
-                    hover_surface(t, c.raised)
-                } else {
-                    hover(t)
-                })
-                .border(
-                    1.0,
-                    if active {
-                        c.line_strong
-                    } else {
-                        Color::TRANSPARENT
-                    },
-                )
-                .animate(quick(t))
-                .child(
-                    icon(glyph)
-                        .size(14.0)
-                        .color(if active { c.text_strong } else { c.text_muted })
-                        .el(),
-                );
-            if let Some(ref on_vm) = self.on_view_mode {
+            let mut b = IconButton::new(format!("{k}:{vid}"), vlabel, glyph)
+                .size(ButtonSize::Small)
+                .selected(self.view_mode == mode);
+            if let Some(on_vm) = &self.on_view_mode {
                 let f = Rc::clone(on_vm);
-                b = b.on_press_with(move |s, a| f(s, a, mode));
+                b = b.on_press(move |s, a| f(s, a, mode));
             }
-            pressable(t, b, false)
+            b.build(cx)
         };
 
         let view_toggle = row()
-            .pad(2.0)
             .gap(2.0)
-            .radius(t.radii.medium)
-            .fill(c.sunken)
-            .border(1.0, c.line)
             .shrink(0.0)
             .child(mk_view_btn(
                 "view-grid",
@@ -3548,40 +3308,15 @@ impl<S: 'static> MediaLibrary<S> {
         // Kind filter pills strip
         let mut filter_row = row().w_full().align(Align::Center).gap(6.0);
         let mk_kind_pill = |kid: &str, label: String, target: Option<MediaKind>| -> El<S> {
-            let active = self.kind_filter == target;
-            let mut pill = row()
+            let mut pill = Tag::new(label.clone())
                 .key(format!("{k}:{kid}"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(format!("Filter {label}"))
-                .checked(active)
-                .h(26.0)
-                .pad_xy(10.0, 0.0)
-                .center()
-                .radius(t.radii.pill)
-                .fill(if active { c.accent } else { c.sunken })
-                .hover_fill(if active {
-                    c.accent_hover
-                } else {
-                    hover_surface(t, c.sunken)
-                })
-                .border(1.0, if active { c.accent } else { c.line })
-                .animate(quick(t))
-                .child(
-                    text(label)
-                        .font_size(11.5)
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if active { c.on_accent } else { c.text_body }),
-                );
-            if let Some(ref on_k) = self.on_kind {
+                .size(TagSize::Large)
+                .selected(self.kind_filter == target);
+            if let Some(on_k) = &self.on_kind {
                 let f = Rc::clone(on_k);
-                pill = pill.on_press_with(move |s, a| f(s, a, target));
+                pill = pill.on_press(move |s, a| f(s, a, target));
             }
-            pressable(t, pill, false)
+            pill.build(cx).label(format!("Filter {label}"))
         };
 
         filter_row = filter_row.child(mk_kind_pill(
@@ -3624,14 +3359,14 @@ impl<S: 'static> MediaLibrary<S> {
                         .child(
                             text(format!("Uploading {fname}"))
                                 .grow(1.0)
-                                .font_size(12.0)
+                                .font_size(t.text.sm.size)
                                 .weight(t.text.weight.medium)
                                 .color(c.text_strong)
                                 .max_lines(1),
                         )
                         .child(
                             text(format!("{pct:.0}%"))
-                                .font_size(11.5)
+                                .font_size(t.text.xs.size)
                                 .family(Family::Mono)
                                 .weight(t.text.weight.semibold)
                                 .color(c.text_strong)
@@ -3652,26 +3387,27 @@ impl<S: 'static> MediaLibrary<S> {
 
         // Asset Grid or List body
         let body: El<S> = if filtered_indices.is_empty() {
-            col()
-                .w_full()
-                .pad_xy(16.0, 28.0)
-                .align(Align::Center)
-                .gap(4.0)
-                .fill(c.sunken)
-                .border(1.0, c.line)
-                .radius(t.radii.medium)
-                .child(icon(Builtin::Search).size(18.0).color(c.text_muted).el())
-                .child(
-                    text("No matching assets")
-                        .font_size(t.text.sm.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_strong),
-                )
-                .child(
-                    text("Try clearing the search query or switching category.")
-                        .font_size(11.5)
-                        .color(c.text_muted),
-                )
+            card_frame(
+                t,
+                CardStyle::Sunken,
+                col()
+                    .w_full()
+                    .pad_xy(16.0, 28.0)
+                    .align(Align::Center)
+                    .gap(4.0)
+                    .child(icon(Builtin::Search).size(18.0).color(c.text_muted).el())
+                    .child(
+                        text("No matching assets")
+                            .font_size(t.text.sm.size)
+                            .weight(t.text.weight.medium)
+                            .color(c.text_strong),
+                    )
+                    .child(
+                        text("Try clearing the search query or switching category.")
+                            .font_size(t.text.xs.size)
+                            .color(c.text_muted),
+                    ),
+            )
         } else {
             match self.view_mode {
                 MediaViewMode::Grid => {
@@ -3726,7 +3462,7 @@ impl<S: 'static> MediaLibrary<S> {
                                                     .right(6.0)
                                                     .top(6.0)
                                                     .size(18.0, 18.0)
-                                                    .radius(9.0)
+                                                    .radius(t.radii.pill)
                                                     .fill(if is_sel {
                                                         c.accent
                                                     } else {
@@ -3753,7 +3489,7 @@ impl<S: 'static> MediaLibrary<S> {
                                     )
                                     .child(
                                         text(asset.name.clone())
-                                            .font_size(12.0)
+                                            .font_size(t.text.sm.size)
                                             .weight(t.text.weight.medium)
                                             .color(c.text_strong)
                                             .max_lines(1),
@@ -3768,14 +3504,14 @@ impl<S: 'static> MediaLibrary<S> {
                                                     || asset.kind.label().to_string(),
                                                 ))
                                                 .grow(1.0)
-                                                .font_size(11.0)
+                                                .font_size(t.text.xs.size)
                                                 .family(Family::Mono)
                                                 .color(c.text_muted)
                                                 .max_lines(1),
                                             )
                                             .child(
                                                 text(asset.size.clone())
-                                                    .font_size(11.0)
+                                                    .font_size(t.text.xs.size)
                                                     .family(Family::Mono)
                                                     .color(c.text_muted)
                                                     .shrink(0.0),
@@ -3825,7 +3561,7 @@ impl<S: 'static> MediaLibrary<S> {
                             .animate(quick(t))
                             .child(
                                 el().size(16.0, 16.0)
-                                    .radius(4.0)
+                                    .radius(t.radii.small)
                                     .fill(if is_sel { c.accent } else { c.raised })
                                     .border(1.0, if is_sel { c.accent } else { control_border(t) })
                                     .center()
@@ -3852,7 +3588,7 @@ impl<S: 'static> MediaLibrary<S> {
                             .child(
                                 text(asset.name.clone())
                                     .grow(1.0)
-                                    .font_size(12.0)
+                                    .font_size(t.text.sm.size)
                                     .weight(t.text.weight.medium)
                                     .color(c.text_strong)
                                     .max_lines(1),
@@ -3865,14 +3601,14 @@ impl<S: 'static> MediaLibrary<S> {
                             )
                             .child(
                                 text(asset.dimensions.clone().unwrap_or_default())
-                                    .font_size(11.0)
+                                    .font_size(t.text.xs.size)
                                     .family(Family::Mono)
                                     .color(c.text_muted)
                                     .shrink(0.0),
                             )
                             .child(
                                 text(asset.size.clone())
-                                    .font_size(11.0)
+                                    .font_size(t.text.xs.size)
                                     .family(Family::Mono)
                                     .color(c.text_muted)
                                     .shrink(0.0),
@@ -3899,49 +3635,34 @@ impl<S: 'static> MediaLibrary<S> {
             ))
             .key(format!("{k}:summary"))
             .grow(1.0)
-            .font_size(11.5)
+            .font_size(t.text.xs.size)
             .family(Family::Mono)
             .color(c.text_muted),
         );
         if sel_count > 0
             && let Some(on_clear) = self.on_clear_selection
         {
-            footer = footer.child(pressable(
-                t,
-                row()
-                    .key(format!("{k}:clear-sel"))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label("Clear selection")
-                    .h(24.0)
-                    .pad_xy(8.0, 0.0)
-                    .center()
-                    .radius(t.radii.small)
-                    .fill(Color::TRANSPARENT)
-                    .hover_fill(hover(t))
-                    .pressed_fill(held(t))
-                    .animate(quick(t))
-                    .child(
-                        text("Clear")
-                            .font_size(11.5)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_strong),
-                    )
-                    .on_press_with(move |s, a| on_clear(s, a)),
-                false,
-            ));
+            footer = footer.child(
+                Button::new(format!("{k}:clear-sel"), "Clear")
+                    .variant(ButtonVariant::Ghost)
+                    .size(ButtonSize::XSmall)
+                    .on_press(move |s, a| on_clear(s, a))
+                    .build(cx)
+                    .label("Clear selection"),
+            );
         }
 
-        let mut root = col()
-            .key(self.key)
-            .w_full()
-            .pad(t.spacing.s3)
-            .gap(10.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(top_bar)
-            .child(filter_row);
+        let mut root = card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .w_full()
+                .pad(t.spacing.s3)
+                .gap(10.0)
+                .child(top_bar)
+                .child(filter_row),
+        );
         if let Some(up) = upload_row {
             root = root.child(up);
         }

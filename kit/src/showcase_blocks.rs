@@ -5,17 +5,23 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Cap, Color, Cx, El, Family, Join, Key, Path, Point, Rect, Role, TextAlign,
-    col, el, icon, path, row, text, text_field, wrap_row,
+    Act, Align, Builtin, Cap, Color, Cx, El, Family, Join, Justify, Key, Path, Point, Rect, Role,
+    TextAlign, col, el, icon, path, row, text, text_field, wrap_row,
 };
 
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::divider::Divider;
+use crate::input_shell::InputShell;
 use crate::look::{
-    Action, Handler, held_surface, hover, hover_selected, hover_surface, input_font_size,
-    pressable, quick, scaled, selected_fill, tone_color, tone_ink, tone_tint,
+    Action, Handler, hover, hover_selected, input_font_size, pressable, quick, selected_fill,
+    tone_color, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
+use crate::segment_track::{Segment, SegmentTrack};
 use crate::status_indicator::{StatusIndicator, StatusState};
+use crate::tag::{Tag, TagSize};
 
 // ---------------------------------------------------------------------------
 // 1. CtaBanner (Split & Centered Conversion Blocks)
@@ -121,73 +127,25 @@ impl<S: 'static> CtaBanner<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        let badge = row()
-            .h(20.0)
-            .pad_xy(8.0, 0.0)
-            .center()
-            .radius(t.radii.pill)
-            .fill(tone_tint(t, Tone::Accent))
-            .child(
-                text(self.eyebrow)
-                    .font_size(scaled(t, 11.0))
-                    .weight(t.text.weight.semibold)
-                    .color(tone_ink(t, Tone::Accent)),
-            );
+        let badge = Tag::new(self.eyebrow).tone(Tone::Accent).build(cx);
 
-        let mut pri = row()
-            .key(format!("{}:pri", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label(self.primary_cta.clone())
-            .h(34.0)
-            .pad_xy(14.0, 0.0)
-            .gap(6.0)
-            .center()
-            .radius(t.radii.small)
-            .fill(c.accent)
-            .hover_fill(hover_surface(t, c.accent))
-            .pressed_fill(held_surface(t, c.accent))
-            .animate(quick(t))
-            .child(
-                text(self.primary_cta)
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.semibold)
-                    .color(c.on_accent),
-            );
+        let mut pri = Button::new(format!("{}:pri", self.key), self.primary_cta)
+            .variant(ButtonVariant::Primary)
+            .size(ButtonSize::Medium);
         if let Some(cb) = self.on_primary {
-            pri = pri.on_press_with(move |s, a| cb(s, a));
+            pri = pri.on_press(move |s, a| cb(s, a));
         }
 
-        let mut actions = row()
-            .align(Align::Center)
-            .gap(8.0)
-            .child(pressable(t, pri, false).focus_ring(c.focus_ring));
+        let mut actions = row().align(Align::Center).gap(8.0).child(pri.build(cx));
 
         if let Some(sec_lbl) = self.secondary_cta {
-            let mut sec = row()
-                .key(format!("{}:sec", self.key))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(sec_lbl.clone())
-                .h(34.0)
-                .pad_xy(12.0, 0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(c.sunken)
-                .hover_fill(hover_surface(t, c.sunken))
-                .pressed_fill(held_surface(t, c.sunken))
-                .border(1.0, c.line)
-                .animate(quick(t))
-                .child(
-                    text(sec_lbl)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_strong),
-                );
+            let mut sec = Button::new(format!("{}:sec", self.key), sec_lbl)
+                .variant(ButtonVariant::Secondary)
+                .size(ButtonSize::Medium);
             if let Some(cb) = self.on_secondary {
-                sec = sec.on_press_with(move |s, a| cb(s, a));
+                sec = sec.on_press(move |s, a| cb(s, a));
             }
-            actions = actions.child(pressable(t, sec, false).focus_ring(c.focus_ring));
+            actions = actions.child(sec.build(cx));
         }
 
         let action_block: El<S> = if let Some(draft) = self.email_draft {
@@ -203,14 +161,7 @@ impl<S: 'static> CtaBanner<S> {
             if let Some(cb) = self.on_email {
                 f = f.on_change(move |s, a, v: &str| cb(s, a, v.to_string()));
             }
-            let input_shell = row()
-                .h(34.0)
-                .pad_xy(10.0, 0.0)
-                .align(Align::Center)
-                .fill(c.sunken)
-                .border(1.0, if email_focused { c.accent } else { c.line })
-                .radius(t.radii.small)
-                .child(f);
+            let input_shell = InputShell::new().focused(email_focused).child(f).build(cx);
             row()
                 .align(Align::Center)
                 .gap(8.0)
@@ -227,71 +178,73 @@ impl<S: 'static> CtaBanner<S> {
                     .align(Align::Center)
                     .gap(4.0)
                     .child(icon(Builtin::Check).size(11.0).color(c.success).into())
-                    .child(text(b).font_size(scaled(t, 11.0)).color(c.text_muted)),
+                    .child(text(b).font_size(t.text.xs.size).color(c.text_muted)),
             );
         }
 
         match self.layout {
-            CtaLayout::Split => row()
-                .key(self.key)
-                .role(Role::Region)
-                .label("Call to action")
-                .w_full()
-                .pad(18.0)
-                .gap(16.0)
-                .align(Align::Center)
-                .fill(c.raised)
-                .border(1.0, c.line)
-                .radius(t.radii.large)
-                .child(
-                    col()
-                        .w(0.0)
-                        .grow(1.0)
-                        .align(Align::Start)
-                        .gap(6.0)
-                        .child(badge)
-                        .child(
-                            text(self.title)
-                                .font_size(scaled(t, 17.0))
-                                .weight(t.text.weight.bold)
-                                .color(c.text_strong),
-                        )
-                        .child(
-                            text(self.subtitle)
-                                .font_size(t.text.xs.size)
-                                .color(c.text_muted),
-                        )
-                        .child(bullet_row),
-                )
-                .child(action_block),
-            CtaLayout::Centered => col()
-                .key(self.key)
-                .role(Role::Region)
-                .label("Call to action")
-                .w_full()
-                .pad(22.0)
-                .gap(10.0)
-                .align(Align::Center)
-                .fill(c.raised)
-                .border(1.0, c.line)
-                .radius(t.radii.large)
-                .child(badge)
-                .child(
-                    text(self.title)
-                        .font_size(scaled(t, 19.0))
-                        .weight(t.text.weight.bold)
-                        .text_align(TextAlign::Center)
-                        .color(c.text_strong),
-                )
-                .child(
-                    text(self.subtitle)
-                        .max_w(480.0)
-                        .font_size(t.text.xs.size)
-                        .text_align(TextAlign::Center)
-                        .color(c.text_muted),
-                )
-                .child(action_block)
-                .child(bullet_row),
+            CtaLayout::Split => card_frame(
+                t,
+                CardStyle::Raised,
+                row()
+                    .key(self.key)
+                    .role(Role::Region)
+                    .label("Call to action")
+                    .w_full()
+                    .pad(18.0)
+                    .gap(16.0)
+                    .align(Align::Center)
+                    .child(
+                        col()
+                            .w(0.0)
+                            .grow(1.0)
+                            .align(Align::Start)
+                            .gap(6.0)
+                            .child(badge)
+                            .child(
+                                text(self.title)
+                                    .font_size(t.text.lg.size)
+                                    .weight(t.text.weight.bold)
+                                    .color(c.text_strong),
+                            )
+                            .child(
+                                text(self.subtitle)
+                                    .font_size(t.text.xs.size)
+                                    .color(c.text_muted),
+                            )
+                            .child(bullet_row),
+                    )
+                    .child(action_block),
+            ),
+            CtaLayout::Centered => card_frame(
+                t,
+                CardStyle::Raised,
+                col()
+                    .key(self.key)
+                    .role(Role::Region)
+                    .label("Call to action")
+                    .w_full()
+                    .pad(22.0)
+                    .gap(10.0)
+                    .align(Align::Center)
+                    .child(badge)
+                    .child(
+                        text(self.title)
+                            .font_size(t.text.lg.size)
+                            .weight(t.text.weight.bold)
+                            .text_align(TextAlign::Center)
+                            .color(c.text_strong),
+                    )
+                    .child(
+                        text(self.subtitle)
+                            .max_w(480.0)
+                            .font_size(t.text.xs.size)
+                            .text_align(TextAlign::Center)
+                            .color(c.text_muted),
+                    )
+                    .child(action_block)
+                    .child(bullet_row),
+            ),
         }
     }
 }
@@ -328,16 +281,15 @@ impl LogoCloud {
 
         let mut strip = row().w_full().gap(8.0);
         for (glyph, name) in self.brands {
-            strip = strip.child(
+            strip = strip.child(card_frame(
+                t,
+                CardStyle::Sunken,
                 row()
                     .w(0.0)
                     .grow(1.0)
                     .h(38.0)
                     .gap(7.0)
                     .center()
-                    .fill(c.sunken)
-                    .border(1.0, c.line)
-                    .radius(t.radii.medium)
                     .child(icon(glyph).size(14.0).color(c.text_muted).into())
                     .child(
                         text(name)
@@ -345,27 +297,28 @@ impl LogoCloud {
                             .weight(t.text.weight.semibold)
                             .color(c.text_body),
                     ),
-            );
+            ));
         }
 
-        col()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Customer logos")
-            .w_full()
-            .pad(14.0)
-            .gap(10.0)
-            .align(Align::Center)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(
-                text(self.caption)
-                    .font_size(scaled(t, 11.0))
-                    .weight(t.text.weight.medium)
-                    .color(c.text_muted),
-            )
-            .child(strip)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label("Customer logos")
+                .w_full()
+                .pad(14.0)
+                .gap(10.0)
+                .align(Align::Center)
+                .child(
+                    text(self.caption)
+                        .font_size(t.text.xs.size)
+                        .weight(t.text.weight.medium)
+                        .color(c.text_muted),
+                )
+                .child(strip),
+        )
     }
 }
 
@@ -448,15 +401,14 @@ impl TestimonialGrid {
                         .stroke_join(Join::Round),
                 );
             }
-            cards = cards.child(
+            cards = cards.child(card_frame(
+                t,
+                CardStyle::Sunken,
                 col()
                     .w(0.0)
                     .grow(1.0)
                     .pad(14.0)
                     .gap(10.0)
-                    .fill(c.sunken)
-                    .border(1.0, c.line)
-                    .radius(t.radii.medium)
                     .child(stars_row)
                     .child(
                         text(format!("\"{}\"", item.quote))
@@ -474,11 +426,11 @@ impl TestimonialGrid {
                                     .size(26.0, 26.0)
                                     .shrink(0.0)
                                     .center()
-                                    .radius(13.0)
+                                    .radius(t.radii.pill)
                                     .fill(tone_tint(t, item.tone))
                                     .child(
                                         text(derive_initials(&item.author))
-                                            .font_size(scaled(t, 11.0))
+                                            .font_size(t.text.xs.size)
                                             .weight(t.text.weight.bold)
                                             .color(tone_ink(t, item.tone)),
                                     ),
@@ -488,49 +440,50 @@ impl TestimonialGrid {
                                     .gap(1.0)
                                     .child(
                                         text(item.author)
-                                            .font_size(scaled(t, 11.5))
+                                            .font_size(t.text.xs.size)
                                             .weight(t.text.weight.semibold)
                                             .color(c.text_strong),
                                     )
                                     .child(
                                         text(item.role)
-                                            .font_size(scaled(t, 11.0))
+                                            .font_size(t.text.xs.size)
                                             .color(c.text_muted),
                                     ),
                             ),
                     ),
-            );
+            ));
         }
 
-        col()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Testimonials")
-            .w_full()
-            .pad(14.0)
-            .gap(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .child(
-                        text("Loved by product & systems teams")
-                            .font_size(t.text.sm.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_strong)
-                            .grow(1.0),
-                    )
-                    .child(
-                        text(self.summary)
-                            .family(Family::Mono)
-                            .font_size(scaled(t, 11.0))
-                            .color(c.text_muted),
-                    ),
-            )
-            .child(cards)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label("Testimonials")
+                .w_full()
+                .pad(14.0)
+                .gap(12.0)
+                .child(
+                    row()
+                        .w_full()
+                        .align(Align::Center)
+                        .child(
+                            text("Loved by product & systems teams")
+                                .font_size(t.text.sm.size)
+                                .weight(t.text.weight.semibold)
+                                .color(c.text_strong)
+                                .grow(1.0),
+                        )
+                        .child(
+                            text(self.summary)
+                                .family(Family::Mono)
+                                .font_size(t.text.xs.size)
+                                .color(c.text_muted),
+                        ),
+                )
+                .child(cards),
+        )
     }
 }
 
@@ -644,43 +597,38 @@ impl<S: 'static> ResourceDirectory<S> {
         let c = &t.colors;
         let visible = filter_directory(&self.items, &self.active_category);
 
-        let mut bar = row().w_full().align(Align::Center).gap(6.0);
+        let mut track = SegmentTrack::new(format!("{}:cats", self.key), "Category")
+            .role(Role::TabList)
+            .size(ButtonSize::Compact)
+            .equal(false)
+            .selected(
+                self.categories
+                    .iter()
+                    .position(|cat| cat == &self.active_category),
+            );
         for cat in &self.categories {
-            let active = cat == &self.active_category;
-            let mut chip = row()
+            track = track.segment(Segment::new(cat.clone()));
+        }
+        let tabs = track.build_with(cx, |i, cell| {
+            let cat = &self.categories[i];
+            let mut cell = cell
                 .key(format!("{}:cat:{cat}", self.key))
                 .role(Role::Tab)
                 .label(cat.clone())
-                .selected(active)
-                .h(26.0)
-                .pad_xy(10.0, 0.0)
-                .center()
-                .radius(t.radii.pill)
-                .fill(if active { c.accent } else { c.sunken })
-                .hover_fill(if active {
-                    hover_surface(t, c.accent)
-                } else {
-                    hover_surface(t, c.sunken)
-                })
-                .border(1.0, if active { c.accent } else { c.line })
-                .animate(quick(t))
-                .child(
-                    text(cat.clone())
-                        .font_size(scaled(t, 11.0))
-                        .weight(t.text.weight.medium)
-                        .color(if active { c.on_accent } else { c.text_body }),
-                );
-            if let Some(ref cb) = self.on_category {
+                .selected(cat == &self.active_category)
+                .focusable();
+            if let Some(cb) = &self.on_category {
                 let f = Rc::clone(cb);
                 let cat_s = cat.clone();
-                chip = chip.on_press_with(move |s, a| f(s, a, cat_s.clone()));
+                cell = cell.on_press_with(move |s, a| f(s, a, cat_s.clone()));
             }
-            bar = bar.child(pressable(t, chip, false));
-        }
-        bar = bar.child(el().grow(1.0)).child(
+            cell
+        });
+        let bar = row().w_full().align(Align::Center).gap(6.0).child(tabs);
+        let bar = bar.child(el().grow(1.0)).child(
             text(format!("{} curated", visible.len()))
                 .family(Family::Mono)
-                .font_size(scaled(t, 11.0))
+                .font_size(t.text.xs.size)
                 .color(c.text_muted),
         );
 
@@ -688,44 +636,22 @@ impl<S: 'static> ResourceDirectory<S> {
         for chunk in visible.chunks(3) {
             let mut r = row().w_full().gap(8.0);
             for item in chunk {
-                let mut save_btn = row()
-                    .key(format!("{}:save:{}", self.key, item.id))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(if item.saved {
+                let mut save_btn = IconButton::new(
+                    format!("{}:save:{}", self.key, item.id),
+                    if item.saved {
                         "Remove bookmark"
                     } else {
                         "Save bookmark"
-                    })
-                    .size(24.0, 24.0)
-                    .shrink(0.0)
-                    .center()
-                    .radius(t.radii.small)
-                    .fill(if item.saved {
-                        tone_tint(t, Tone::Accent)
-                    } else {
-                        Color::TRANSPARENT
-                    })
-                    .hover_fill(if item.saved {
-                        tone_tint(t, Tone::Accent)
-                    } else {
-                        hover(t)
-                    })
-                    .animate(quick(t))
-                    .child(
-                        icon(Builtin::Pin)
-                            .size(12.0)
-                            .color(if item.saved {
-                                tone_ink(t, Tone::Accent)
-                            } else {
-                                c.text_muted
-                            })
-                            .into(),
-                    );
-                if let Some(ref cb) = self.on_toggle_save {
+                    },
+                    Builtin::Pin,
+                )
+                .size(ButtonSize::XSmall)
+                .tone(Tone::Neutral)
+                .selected(item.saved);
+                if let Some(cb) = &self.on_toggle_save {
                     let f = Rc::clone(cb);
                     let id = item.id.clone();
-                    save_btn = save_btn.on_press_with(move |s, a| f(s, a, id.clone()));
+                    save_btn = save_btn.on_press(move |s, a| f(s, a, id.clone()));
                 }
 
                 r = r.child(
@@ -760,12 +686,12 @@ impl<S: 'static> ResourceDirectory<S> {
                                 )
                                 .child(
                                     text(item.category.clone())
-                                        .font_size(scaled(t, 11.0))
+                                        .font_size(t.text.xs.size)
                                         .weight(t.text.weight.semibold)
                                         .color(tone_ink(t, item.tone))
                                         .grow(1.0),
                                 )
-                                .child(pressable(t, save_btn, false)),
+                                .child(save_btn.build(cx)),
                         )
                         .child(
                             text(item.title.clone())
@@ -775,7 +701,7 @@ impl<S: 'static> ResourceDirectory<S> {
                         )
                         .child(
                             text(item.summary.clone())
-                                .font_size(scaled(t, 11.0))
+                                .font_size(t.text.xs.size)
                                 .color(c.text_muted),
                         ),
                 );
@@ -786,18 +712,19 @@ impl<S: 'static> ResourceDirectory<S> {
             grid = grid.child(r);
         }
 
-        col()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Resource directory")
-            .w_full()
-            .pad(14.0)
-            .gap(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(bar)
-            .child(grid)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label("Resource directory")
+                .w_full()
+                .pad(14.0)
+                .gap(12.0)
+                .child(bar)
+                .child(grid),
+        )
     }
 }
 
@@ -913,7 +840,7 @@ impl<S: 'static> SplitShowcase<S> {
                         .size(22.0, 22.0)
                         .shrink(0.0)
                         .center()
-                        .radius(11.0)
+                        .radius(t.radii.pill)
                         .fill(if active {
                             tone_color(t, st.tone)
                         } else {
@@ -922,7 +849,7 @@ impl<S: 'static> SplitShowcase<S> {
                         .child(
                             text(format!("{}", i + 1))
                                 .family(Family::Mono)
-                                .font_size(scaled(t, 11.0))
+                                .font_size(t.text.xs.size)
                                 .weight(t.text.weight.bold)
                                 .color(if active { c.on_accent } else { c.text_muted }),
                         ),
@@ -939,7 +866,7 @@ impl<S: 'static> SplitShowcase<S> {
                         )
                         .child(
                             text(st.detail.clone())
-                                .font_size(scaled(t, 11.0))
+                                .font_size(t.text.xs.size)
                                 .color(c.text_muted),
                         ),
                 );
@@ -993,120 +920,124 @@ impl<S: 'static> SplitShowcase<S> {
             _ => [("Blocks", "170+ parts"), ("Unsafe", "0 blocks")],
         };
 
-        let preview = col()
-            .w(0.0)
-            .grow(1.25)
-            .pad(14.0)
-            .gap(12.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .gap(8.0)
-                    .child(icon(Builtin::Blocks).size(14.0).color(accent_col).into())
-                    .child(
-                        text(p_title)
-                            .family(Family::Mono)
-                            .font_size(scaled(t, 11.0))
-                            .weight(t.text.weight.medium)
-                            .color(c.text_strong)
-                            .grow(1.0),
-                    )
-                    .child(
-                        row()
-                            .h(22.0)
-                            .pad_xy(8.0, 0.0)
-                            .center()
-                            .radius(t.radii.pill)
-                            .fill(tone_tint(t, p_tone))
-                            .border(1.0, accent_col.with_alpha(0.4))
-                            .child(
-                                text(p_badge)
-                                    .family(Family::Mono)
-                                    .font_size(scaled(t, 11.0))
-                                    .weight(t.text.weight.semibold)
-                                    .color(tone_ink(t, p_tone)),
-                            ),
-                    ),
-            )
-            .child(
-                col()
-                    .w_full()
-                    .pad(10.0)
-                    .gap(6.0)
-                    .fill(c.raised)
-                    .border(1.0, c.line)
-                    .radius(t.radii.small)
-                    .child(
-                        row()
-                            .w_full()
-                            .align(Align::Center)
-                            .child(
-                                text(p_step_title)
-                                    .font_size(scaled(t, 11.5))
-                                    .weight(t.text.weight.semibold)
-                                    .color(c.text_strong)
-                                    .grow(1.0),
-                            )
-                            .child(
-                                row()
-                                    .gap(4.0)
-                                    .align(Align::Center)
-                                    .child(el().size(11.0, 11.0).radius(2.5).fill(c.accent))
-                                    .child(el().size(11.0, 11.0).radius(2.5).fill(c.success))
-                                    .child(el().size(11.0, 11.0).radius(2.5).fill(c.warning)),
-                            ),
-                    )
-                    .child(
-                        path(spark)
-                            .view_box(Rect::new(0.0, 0.0, sw, sh))
-                            .w_full()
-                            .h(sh)
-                            .path_stroke(accent_col, 2.0)
-                            .stroke_cap(Cap::Round)
-                            .stroke_join(Join::Round),
-                    ),
-            )
-            .child(
-                row()
-                    .w_full()
-                    .gap(8.0)
-                    .children(metrics.into_iter().map(|(k, v)| {
-                        col()
-                            .w(0.0)
-                            .grow(1.0)
-                            .pad_xy(10.0, 8.0)
-                            .gap(2.0)
-                            .fill(c.raised)
-                            .border(1.0, c.line)
-                            .radius(t.radii.small)
-                            .child(text(k).font_size(scaled(t, 11.0)).color(c.text_muted))
-                            .child(
-                                text(v)
-                                    .family(Family::Mono)
-                                    .font_size(scaled(t, 12.0))
-                                    .weight(t.text.weight.semibold)
-                                    .color(c.text_strong),
-                            )
-                    })),
-            );
+        let preview = card_frame(
+            t,
+            CardStyle::Sunken,
+            col()
+                .w(0.0)
+                .grow(1.25)
+                .pad(14.0)
+                .gap(12.0)
+                .child(
+                    row()
+                        .w_full()
+                        .align(Align::Center)
+                        .gap(8.0)
+                        .child(icon(Builtin::Blocks).size(14.0).color(accent_col).into())
+                        .child(
+                            text(p_title)
+                                .family(Family::Mono)
+                                .font_size(t.text.xs.size)
+                                .weight(t.text.weight.medium)
+                                .color(c.text_strong)
+                                .grow(1.0),
+                        )
+                        .child(
+                            Tag::new(p_badge)
+                                .tone(p_tone)
+                                .size(TagSize::Medium)
+                                .build(cx),
+                        ),
+                )
+                .child(
+                    col()
+                        .w_full()
+                        .pad(10.0)
+                        .gap(6.0)
+                        .fill(c.raised)
+                        .border(1.0, c.line)
+                        .radius(t.radii.small)
+                        .child(
+                            row()
+                                .w_full()
+                                .align(Align::Center)
+                                .child(
+                                    text(p_step_title)
+                                        .font_size(t.text.xs.size)
+                                        .weight(t.text.weight.semibold)
+                                        .color(c.text_strong)
+                                        .grow(1.0),
+                                )
+                                .child(
+                                    row()
+                                        .gap(4.0)
+                                        .align(Align::Center)
+                                        .child(
+                                            el().size(11.0, 11.0)
+                                                .radius(t.radii.small)
+                                                .fill(c.accent),
+                                        )
+                                        .child(
+                                            el().size(11.0, 11.0)
+                                                .radius(t.radii.small)
+                                                .fill(c.success),
+                                        )
+                                        .child(
+                                            el().size(11.0, 11.0)
+                                                .radius(t.radii.small)
+                                                .fill(c.warning),
+                                        ),
+                                ),
+                        )
+                        .child(
+                            path(spark)
+                                .view_box(Rect::new(0.0, 0.0, sw, sh))
+                                .w_full()
+                                .h(sh)
+                                .path_stroke(accent_col, 2.0)
+                                .stroke_cap(Cap::Round)
+                                .stroke_join(Join::Round),
+                        ),
+                )
+                .child(
+                    row()
+                        .w_full()
+                        .gap(8.0)
+                        .children(metrics.into_iter().map(|(k, v)| {
+                            col()
+                                .w(0.0)
+                                .grow(1.0)
+                                .pad_xy(10.0, 8.0)
+                                .gap(2.0)
+                                .fill(c.raised)
+                                .border(1.0, c.line)
+                                .radius(t.radii.small)
+                                .child(text(k).font_size(t.text.xs.size).color(c.text_muted))
+                                .child(
+                                    text(v)
+                                        .family(Family::Mono)
+                                        .font_size(t.text.sm.size)
+                                        .weight(t.text.weight.semibold)
+                                        .color(c.text_strong),
+                                )
+                        })),
+                ),
+        );
 
-        row()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Split feature showcase")
-            .w_full()
-            .pad(14.0)
-            .gap(14.0)
-            .align(Align::Center)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(left)
-            .child(preview)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            row()
+                .key(self.key)
+                .role(Role::Region)
+                .label("Split feature showcase")
+                .w_full()
+                .pad(14.0)
+                .gap(14.0)
+                .align(Align::Center)
+                .child(left)
+                .child(preview),
+        )
     }
 }
 
@@ -1179,48 +1110,40 @@ impl<S: 'static> SlideDeckPreview<S> {
         let total = self.slides.len().max(1);
         let cur = self.slides.get(self.active);
 
-        let mut thumbs = col().w(136.0).shrink(0.0).gap(6.0);
+        // A vertical tab list of slides; each tab is a button told to tools as a tab.
+        let mut thumbs = col()
+            .w(136.0)
+            .shrink(0.0)
+            .gap(6.0)
+            .role(Role::TabList)
+            .label("Slides");
         for (i, sl) in self.slides.iter().enumerate() {
             let active = i == self.active;
-            let mut th = row()
-                .key(format!("{}:s:{i}", self.key))
-                .role(Role::Tab)
-                .label(sl.title.clone())
-                .selected(active)
-                .w_full()
-                .pad_xy(8.0, 7.0)
-                .gap(7.0)
-                .align(Align::Center)
-                .radius(t.radii.small)
-                .fill(if active { c.sunken } else { Color::TRANSPARENT })
-                .hover_fill(if active {
-                    hover_surface(t, c.sunken)
-                } else {
-                    hover(t)
-                })
-                .border(1.0, if active { c.accent } else { c.line })
-                .animate(quick(t))
-                .child(
-                    text(format!("{:02}", i + 1))
-                        .family(Family::Mono)
-                        .font_size(scaled(t, 11.0))
-                        .color(if active { c.accent } else { c.text_muted }),
-                )
-                .child(
-                    text(sl.title.clone())
-                        .font_size(scaled(t, 11.0))
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(c.text_strong),
-                );
-            if let Some(ref cb) = self.on_select {
-                let f = Rc::clone(cb);
-                th = th.on_press_with(move |s, a| f(s, a, i));
+            let mut th = Button::new(
+                format!("{}:s:{i}", self.key),
+                format!("{:02}  {}", i + 1, sl.title),
+            )
+            .variant(if active {
+                ButtonVariant::Outline
+            } else {
+                ButtonVariant::Ghost
+            })
+            .size(ButtonSize::Compact);
+            if !active {
+                th = th.tone(Tone::Neutral);
             }
-            thumbs = thumbs.child(pressable(t, th, false));
+            if let Some(cb) = &self.on_select {
+                let f = Rc::clone(cb);
+                th = th.on_press(move |s, a| f(s, a, i));
+            }
+            thumbs = thumbs.child(
+                th.build(cx)
+                    .role(Role::Tab)
+                    .label(sl.title.clone())
+                    .selected(active)
+                    .w_full()
+                    .justify(Justify::Start),
+            );
         }
 
         let (s_title, s_sub, s_tone) = cur
@@ -1228,24 +1151,14 @@ impl<S: 'static> SlideDeckPreview<S> {
             .unwrap_or_else(|| ("Slide".into(), String::new(), Tone::Accent));
 
         let nav_btn = |k: String, lbl: &str, glyph: Builtin, target: usize| {
-            let mut b = row()
-                .key(k)
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(lbl)
-                .size(26.0, 26.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(c.raised)
-                .hover_fill(hover_surface(t, c.raised))
-                .border(1.0, c.line)
-                .animate(quick(t))
-                .child(icon(glyph).size(12.0).color(c.text_strong).into());
-            if let Some(ref cb) = self.on_select {
+            let mut b = IconButton::new(k, lbl, glyph)
+                .variant(ButtonVariant::Secondary)
+                .size(ButtonSize::XSmall);
+            if let Some(cb) = &self.on_select {
                 let f = Rc::clone(cb);
-                b = b.on_press_with(move |s, a| f(s, a, target));
+                b = b.on_press(move |s, a| f(s, a, target));
             }
-            pressable(t, b, false)
+            b.build(cx)
         };
 
         let prev_i = self.active.saturating_sub(1);
@@ -1255,34 +1168,23 @@ impl<S: 'static> SlideDeckPreview<S> {
             .w(0.0)
             .grow(1.0)
             .gap(8.0)
-            .child(
+            .child(card_frame(
+                t,
+                CardStyle::Sunken,
                 col()
                     .w_full()
                     .h(148.0)
                     .center()
                     .pad(18.0)
                     .gap(8.0)
-                    .fill(c.sunken)
-                    .border(1.0, c.line)
-                    .radius(t.radii.medium)
                     .child(
-                        row()
-                            .h(20.0)
-                            .pad_xy(8.0, 0.0)
-                            .center()
-                            .radius(t.radii.pill)
-                            .fill(tone_tint(t, s_tone))
-                            .child(
-                                text(format!("Slide {:02} / {:02}", self.active + 1, total))
-                                    .family(Family::Mono)
-                                    .font_size(scaled(t, 11.0))
-                                    .weight(t.text.weight.semibold)
-                                    .color(tone_ink(t, s_tone)),
-                            ),
+                        Tag::new(format!("Slide {:02} / {:02}", self.active + 1, total))
+                            .tone(s_tone)
+                            .build(cx),
                     )
                     .child(
                         text(s_title)
-                            .font_size(scaled(t, 19.0))
+                            .font_size(t.text.lg.size)
                             .weight(t.text.weight.bold)
                             .text_align(TextAlign::Center)
                             .color(c.text_strong),
@@ -1293,7 +1195,7 @@ impl<S: 'static> SlideDeckPreview<S> {
                             .text_align(TextAlign::Center)
                             .color(c.text_muted),
                     ),
-            )
+            ))
             .child(
                 row()
                     .w_full()
@@ -1301,7 +1203,7 @@ impl<S: 'static> SlideDeckPreview<S> {
                     .gap(6.0)
                     .child(
                         text("16:9 · Global design tokens synced")
-                            .font_size(scaled(t, 11.0))
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted)
                             .grow(1.0),
                     )
@@ -1319,19 +1221,20 @@ impl<S: 'static> SlideDeckPreview<S> {
                     )),
             );
 
-        row()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Slide deck preview")
-            .w_full()
-            .pad(14.0)
-            .gap(12.0)
-            .align(Align::Start)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(thumbs)
-            .child(stage)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            row()
+                .key(self.key)
+                .role(Role::Region)
+                .label("Slide deck preview")
+                .w_full()
+                .pad(14.0)
+                .gap(12.0)
+                .align(Align::Start)
+                .child(thumbs)
+                .child(stage),
+        )
     }
 }
 
@@ -1412,7 +1315,7 @@ impl<S: 'static> FooterBlock<S> {
                 )
                 .child(
                     text(self.tagline)
-                        .font_size(scaled(t, 11.0))
+                        .font_size(t.text.xs.size)
                         .color(c.text_muted),
                 ),
         );
@@ -1420,7 +1323,7 @@ impl<S: 'static> FooterBlock<S> {
         for col_spec in self.columns {
             let mut g = col().w(0.0).grow(1.0).gap(5.0).child(
                 text(col_spec.heading)
-                    .font_size(scaled(t, 11.0))
+                    .font_size(t.text.xs.size)
                     .weight(t.text.weight.semibold)
                     .color(c.text_strong),
             );
@@ -1431,13 +1334,13 @@ impl<S: 'static> FooterBlock<S> {
                     .label(link_lbl.clone())
                     .h(20.0)
                     .align(Align::Center)
-                    .radius(4.0)
+                    .radius(t.radii.small)
                     .fill(Color::TRANSPARENT)
                     .hover_fill(hover(t))
                     .animate(quick(t))
                     .child(
                         text(link_lbl.clone())
-                            .font_size(scaled(t, 11.0))
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted),
                     );
                 if let Some(ref cb) = self.on_link {
@@ -1450,35 +1353,36 @@ impl<S: 'static> FooterBlock<S> {
             top = top.child(g);
         }
 
-        col()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Footer")
-            .w_full()
-            .pad(16.0)
-            .gap(14.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(top)
-            .child(el().w_full().h(1.0).fill(c.line))
-            .child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .child(
-                        text(format!("© 2026 {} · MIT License", self.brand))
-                            .font_size(scaled(t, 11.0))
-                            .color(c.text_muted)
-                            .grow(1.0),
-                    )
-                    .child(
-                        StatusIndicator::state(StatusState::Online)
-                            .pulse(false)
-                            .label("All systems operational")
-                            .build(cx),
-                    ),
-            )
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label("Footer")
+                .w_full()
+                .pad(16.0)
+                .gap(14.0)
+                .child(top)
+                .child(Divider::horizontal().build(cx))
+                .child(
+                    row()
+                        .w_full()
+                        .align(Align::Center)
+                        .child(
+                            text(format!("© 2026 {} · MIT License", self.brand))
+                                .font_size(t.text.xs.size)
+                                .color(c.text_muted)
+                                .grow(1.0),
+                        )
+                        .child(
+                            StatusIndicator::state(StatusState::Online)
+                                .pulse(false)
+                                .label("All systems operational")
+                                .build(cx),
+                        ),
+                ),
+        )
     }
 }
 

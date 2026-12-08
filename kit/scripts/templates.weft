@@ -15,7 +15,7 @@ press tpl-auth:mode:SignUp
 settle
 expect tpl-note text = "Auth mode: SignUp"
 
-press tpl-onb:r:ai
+press tpl-onb:r:2
 settle
 expect tpl-note text = "Onboarding role: ai"
 

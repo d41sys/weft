@@ -9,6 +9,8 @@ use weft::{
 };
 
 use crate::avatar::Avatar;
+use crate::button::{ButtonSize, ButtonVariant, IconButton};
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{
     Handler, held, hover, pressable, quick, slide_exit, slide_slip, slip_spring, tone_color,
@@ -76,29 +78,15 @@ impl<S: 'static> Carousel<S> {
 
         let arrow_btn =
             |suffix: &str, label: &str, glyph: Builtin, target: usize, disabled: bool| {
-                let mut b = row()
-                    .key(format!("{}:{suffix}", self.key))
-                    .role(Role::Button)
-                    .label(label.to_string())
-                    .size(30.0, 30.0)
-                    .shrink(0.0)
-                    .center()
-                    .radius(t.radii.pill)
-                    .fill(c.raised)
-                    .border(1.0, c.line)
-                    .hover_border(c.line_strong)
-                    .hover_fill(crate::look::hover_surface(t, c.raised))
-                    .pressed_fill(crate::look::held_surface(t, c.raised))
-                    .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
-                    .animate(quick(t))
-                    .child(icon(glyph).size(14.0).color(c.text_strong).el());
-                if let Some(cb) = &self.on_change
-                    && !disabled
-                {
+                let mut b = IconButton::new(format!("{}:{suffix}", self.key), label, glyph)
+                    .variant(ButtonVariant::Secondary)
+                    .size(ButtonSize::Compact)
+                    .disabled(disabled);
+                if let Some(cb) = &self.on_change {
                     let cb = Rc::clone(cb);
-                    b = b.on_press_with(move |s, a| cb(s, a, target));
+                    b = b.on_press(move |s, a| cb(s, a, target));
                 }
-                pressable(t, b, disabled)
+                b.build(cx).radius(t.radii.pill)
             };
 
         let prev = arrow_btn(
@@ -121,23 +109,18 @@ impl<S: 'static> Carousel<S> {
             .align(Align::Center)
             .gap(t.spacing.s2)
             .child(prev)
-            .child(
-                el().grow(1.0)
-                    .h(self.height)
-                    .fill(c.sunken)
-                    .border(1.0, c.line)
-                    .radius(t.radii.medium)
-                    .clip()
-                    .center()
-                    .child(
-                        col()
-                            .key(format!("{}:slide:{current}", self.key))
-                            .align(Align::Center)
-                            .enter(slide_slip())
-                            .exit(slide_exit(t))
-                            .child(active_slide),
-                    ),
-            )
+            .child(card_frame(
+                t,
+                CardStyle::Sunken,
+                el().grow(1.0).h(self.height).clip().center().child(
+                    col()
+                        .key(format!("{}:slide:{current}", self.key))
+                        .align(Align::Center)
+                        .enter(slide_slip())
+                        .exit(slide_exit(t))
+                        .child(active_slide),
+                ),
+            ))
             .child(next);
 
         let mut dots = row().align(Align::Center).gap(6.0);
@@ -149,7 +132,7 @@ impl<S: 'static> Carousel<S> {
                 .pressed_scale(crate::look::PRESS_SCALE)
                 .label(format!("Slide {}", i + 1))
                 .size(if on { 18.0 } else { 6.0 }, 6.0)
-                .radius(3.0)
+                .radius(t.radii.pill)
                 .fill(if on { c.accent } else { c.line_strong })
                 .animate(slip_spring());
             if let Some(cb) = &self.on_change
@@ -392,14 +375,14 @@ impl<S: 'static> Steps<S> {
                 StepState::Done => el()
                     .size(24.0, 24.0)
                     .shrink(0.0)
-                    .radius(12.0)
+                    .radius(t.radii.pill)
                     .fill(c.accent)
                     .center()
                     .child(icon(Builtin::Check).size(12.0).color(c.on_accent).el()),
                 StepState::Current => el()
                     .size(24.0, 24.0)
                     .shrink(0.0)
-                    .radius(12.0)
+                    .radius(t.radii.pill)
                     .fill(c.raised)
                     .border(1.5, c.accent)
                     .center()
@@ -412,7 +395,7 @@ impl<S: 'static> Steps<S> {
                 StepState::Upcoming => el()
                     .size(24.0, 24.0)
                     .shrink(0.0)
-                    .radius(12.0)
+                    .radius(t.radii.pill)
                     .fill(c.sunken)
                     .border(1.0, c.line)
                     .center()
@@ -439,7 +422,8 @@ impl<S: 'static> Steps<S> {
                     }),
             );
             if let Some(cap) = step.caption {
-                label_col = label_col.child(text(cap).font_size(11.0).color(c.text_muted));
+                label_col =
+                    label_col.child(text(cap).font_size(t.text.xs.size).color(c.text_muted));
             }
             let item_row = row()
                 .align(Align::Center)
@@ -468,7 +452,7 @@ impl<S: 'static> Steps<S> {
             };
             bar = bar.child(node);
             if i + 1 < total {
-                bar = bar.child(el().grow(1.0).min_w(12.0).h(1.5).radius(1.0).fill(
+                bar = bar.child(el().grow(1.0).min_w(12.0).h(1.5).radius(t.radii.pill).fill(
                     if step.state == StepState::Done {
                         c.accent
                     } else {
@@ -581,15 +565,16 @@ impl StatCard {
             );
         }
 
-        let mut card = col()
-            .w_full()
-            .pad(t.spacing.s4)
-            .gap(t.spacing.s2)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(top)
-            .child(mid);
+        let mut card = card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .w_full()
+                .pad(t.spacing.s4)
+                .gap(t.spacing.s2)
+                .child(top)
+                .child(mid),
+        );
 
         if let Some(cap) = self.caption {
             card = card.child(text(cap).font_size(t.text.xs.size).color(c.text_muted));

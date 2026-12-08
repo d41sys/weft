@@ -2,11 +2,11 @@
 //! and compact floating zoom controls.
 
 use weft::{
-    Align, Builtin, Cursor, Cx, DragEvent, DragPhase, El, Key, KeyEvent, Role, WheelEvent, el,
-    icon, row, text,
+    Align, Builtin, Cursor, Cx, DragEvent, DragPhase, El, Key, KeyEvent, Role, WheelEvent, el, row,
 };
 
-use crate::look::{hover, pressable, quick};
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::card::{CardStyle, card_frame};
 
 /// Persistent pan & zoom state for a [`ZoomPan`] viewport.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -143,64 +143,55 @@ impl<S: 'static> ZoomPan<S> {
             .scale(self.model.zoom)
             .child(self.content);
 
-        let mut viewport = el()
-            .key(self.key.clone())
-            .role(Role::Group)
-            .label(self.label)
-            .value_text(format!("{pct}%"))
-            .w_full()
-            .h(self.height)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .clip()
-            .focusable()
-            .focus_ring(t.colors.focus_ring)
-            .cursor(Cursor::Grab)
-            .on_drag_with(move |s, _, ev: DragEvent| get(s).handle_drag(ev))
-            .on_wheel_with(move |s, _, ev: WheelEvent| {
-                get(s).handle_wheel(&ev);
-            })
-            .on_key_with(move |s, _, ev: &KeyEvent| {
-                if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
-                    return false;
-                }
-                const PAN_STEP: f32 = 24.0;
-                let m = get(s);
-                match ev.key.as_str() {
-                    "ArrowLeft" => m.pan_x += PAN_STEP,
-                    "ArrowRight" => m.pan_x -= PAN_STEP,
-                    "ArrowUp" => m.pan_y += PAN_STEP,
-                    "ArrowDown" => m.pan_y -= PAN_STEP,
-                    "+" | "=" => m.zoom_by(1.25),
-                    "-" => m.zoom_by(0.8),
-                    "0" => m.reset(),
-                    _ => return false,
-                }
-                true
-            })
-            .child(stage);
+        let mut viewport = card_frame(
+            t,
+            CardStyle::Sunken,
+            el().key(self.key.clone())
+                .role(Role::Group)
+                .label(self.label)
+                .value_text(format!("{pct}%"))
+                .w_full()
+                .h(self.height)
+                .clip()
+                .focusable()
+                .focus_ring(t.colors.focus_ring)
+                .cursor(Cursor::Grab)
+                .on_drag_with(move |s, _, ev: DragEvent| get(s).handle_drag(ev))
+                .on_wheel_with(move |s, _, ev: WheelEvent| {
+                    get(s).handle_wheel(&ev);
+                })
+                .on_key_with(move |s, _, ev: &KeyEvent| {
+                    if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
+                        return false;
+                    }
+                    const PAN_STEP: f32 = 24.0;
+                    let m = get(s);
+                    match ev.key.as_str() {
+                        "ArrowLeft" => m.pan_x += PAN_STEP,
+                        "ArrowRight" => m.pan_x -= PAN_STEP,
+                        "ArrowUp" => m.pan_y += PAN_STEP,
+                        "ArrowDown" => m.pan_y -= PAN_STEP,
+                        "+" | "=" => m.zoom_by(1.25),
+                        "-" => m.zoom_by(0.8),
+                        "0" => m.reset(),
+                        _ => return false,
+                    }
+                    true
+                })
+                .child(stage),
+        );
 
         if self.controls {
-            let hud_btn = |suffix: &str, lbl: &str, child: El<S>, action: fn(&mut ZoomPanModel)| {
-                pressable(
-                    t,
-                    el().key(format!("{}:{suffix}", self.key))
-                        .role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE)
+            let key = self.key.as_str().to_string();
+            let hud_btn =
+                |suffix: &str, words: String, lbl: &str, action: fn(&mut ZoomPanModel)| {
+                    Button::new(format!("{key}:{suffix}"), words)
+                        .variant(ButtonVariant::Ghost)
+                        .size(ButtonSize::XSmall)
+                        .on_press(move |s, _| action(get(s)))
+                        .build(cx)
                         .label(lbl.to_string())
-                        .h(24.0)
-                        .min_w(24.0)
-                        .pad_xy(6.0, 0.0)
-                        .radius(t.radii.small)
-                        .hover_fill(hover(t))
-                        .animate(quick(t))
-                        .center()
-                        .child(child)
-                        .on_press_with(move |s, _| action(get(s))),
-                    false,
-                )
-            };
+                };
 
             let hud = row()
                 .absolute()
@@ -212,27 +203,19 @@ impl<S: 'static> ZoomPan<S> {
                 .fill(c.raised)
                 .border(1.0, c.line)
                 .radius(t.radii.small)
-                .child(hud_btn(
-                    "out",
-                    "Zoom out",
-                    text("−").font_size(t.text.sm.size).color(c.text_strong),
-                    |m| m.zoom_by(0.8),
-                ))
+                .child(hud_btn("out", "−".into(), "Zoom out", |m| m.zoom_by(0.8)))
                 .child(hud_btn(
                     "reset",
+                    format!("{pct}%"),
                     "Reset zoom",
-                    text(format!("{pct}%"))
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_strong),
                     ZoomPanModel::reset,
                 ))
-                .child(hud_btn(
-                    "in",
-                    "Zoom in",
-                    icon(Builtin::Plus).size(12.0).color(c.text_strong).el(),
-                    |m| m.zoom_by(1.25),
-                ));
+                .child(
+                    IconButton::new(format!("{key}:in"), "Zoom in", Builtin::Plus)
+                        .size(ButtonSize::XSmall)
+                        .on_press(move |s, _| get(s).zoom_by(1.25))
+                        .build(cx),
+                );
             viewport = viewport.child(hud);
         }
         viewport

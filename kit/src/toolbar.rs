@@ -2,12 +2,11 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Nav, Role, el, icon, row, text};
+use weft::{Act, Align, Builtin, Cx, El, Key, Nav, Role, el, row};
 
-use crate::look::{
-    Action, held, held_surface, hover, hover_selected, hover_surface, pressable, quick,
-    selected_fill,
-};
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::divider::Divider;
+use crate::look::Action;
 
 enum Kind<S> {
     Button {
@@ -173,12 +172,11 @@ impl<S: 'static> Toolbar<S> {
         }
         for item in self.items {
             bar = bar.child(match item.0 {
-                Kind::Separator => el()
+                Kind::Separator => Divider::vertical()
+                    .build(cx)
                     .role(Role::Separator)
                     .vertical(true)
-                    .w(1.0)
-                    .h(18.0)
-                    .fill(c.line),
+                    .h(18.0),
                 Kind::Spacer => el().grow(1.0),
                 Kind::Button {
                     key,
@@ -190,82 +188,42 @@ impl<S: 'static> Toolbar<S> {
                     disabled,
                     on_press,
                 } => {
-                    let on = toggled == Some(true);
-                    let ink = if primary {
-                        c.on_accent
-                    } else if on {
-                        c.text_strong
+                    let variant = if primary {
+                        ButtonVariant::Primary
                     } else {
-                        c.text_muted
+                        ButtonVariant::Ghost
                     };
-                    let mut b = row()
-                        .key(key)
-                        .role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE)
-                        .label(label.clone())
-                        .align(Align::Center)
-                        .gap(6.0)
-                        .pad_xy(
-                            if primary {
-                                t.spacing.s2 + 2.0
-                            } else {
-                                t.spacing.s2
-                            },
-                            t.spacing.s1 + 2.0,
-                        )
-                        .radius(t.radii.small)
-                        .fill(if primary {
-                            c.accent
-                        } else if on {
-                            selected_fill(t)
-                        } else {
-                            weft::Color::TRANSPARENT
-                        })
-                        .hover_fill(if primary {
-                            hover_surface(t, c.accent)
-                        } else if on {
-                            hover_selected(t)
-                        } else {
-                            hover(t)
-                        })
-                        .pressed_fill(if primary {
-                            held_surface(t, c.accent)
-                        } else {
-                            held(t)
-                        })
-                        .pressed_scale(crate::look::PRESS_SCALE)
-                        .animate(quick(t));
-                    if let Some(on) = toggled {
-                        b = b.checked(on);
+                    match glyph.filter(|_| !show_label) {
+                        Some(g) => {
+                            let mut b = IconButton::new(key, label, g)
+                                .variant(variant)
+                                .size(ButtonSize::Compact)
+                                .disabled(disabled);
+                            if let Some(on) = toggled {
+                                b = b.selected(on);
+                            }
+                            if let Some(f) = on_press {
+                                b = b.on_press(move |s, a| f(s, a));
+                            }
+                            b.build(cx)
+                        }
+                        None => {
+                            let mut b = Button::new(key, label)
+                                .variant(variant)
+                                .size(ButtonSize::Compact)
+                                .disabled(disabled);
+                            if let Some(g) = glyph {
+                                b = b.icon(g);
+                            }
+                            if let Some(on) = toggled {
+                                b = b.selected(on);
+                            }
+                            if let Some(f) = on_press {
+                                b = b.on_press(move |s, a| f(s, a));
+                            }
+                            b.build(cx)
+                        }
                     }
-                    if let Some(g) = glyph {
-                        b = b.child(
-                            icon(g)
-                                .size(if primary { 13.0 } else { 15.0 })
-                                .color(ink)
-                                .el(),
-                        );
-                    }
-                    if show_label || glyph.is_none() {
-                        b = b.child(
-                            text(label)
-                                .font_size(if primary {
-                                    t.text.xs.size
-                                } else {
-                                    t.text.sm.size
-                                })
-                                .weight(if primary {
-                                    t.text.weight.semibold
-                                } else {
-                                    t.text.weight.medium
-                                })
-                                .color(ink),
-                        );
-                    }
-                    if let Some(f) = on_press {
-                        b = b.on_press_with(move |s, a| f(s, a));
-                    }
-                    pressable(t, b, disabled)
                 }
             });
         }

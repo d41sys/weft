@@ -15,11 +15,14 @@ use weft::{
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, held, held_surface, hover, hover_surface, pressable, quick, tone_color,
-    tone_ink, tone_tint,
+    Action, Handler, held_surface, hover_surface, pressable, quick, tone_color, tone_ink, tone_tint,
 };
+use crate::segment_track::{Segment, SegmentTrack};
+use crate::tag::{Tag, TagSize};
 
 /// Sanitizes an `f32`, replacing `NaN` or infinite values with `fallback`.
 #[inline]
@@ -431,7 +434,7 @@ fn state_pill<S>(cx: &Cx, priority: AlarmPriority, state: AlarmState) -> El<S> {
         .justify(Justify::Center)
         .child(
             text(state.badge_label())
-                .font_size(11.0)
+                .font_size(t.text.xs.size)
                 .family(Family::Mono)
                 .weight(t.text.weight.semibold)
                 .color(ink)
@@ -698,36 +701,18 @@ impl<S: 'static> Annunciator<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let dark = t.scheme.is_dark();
         let k = self.key.as_str().to_owned();
         let counts = count_alarms(&self.alarms);
 
         // Panel header bar
         let mut header_right = row().align(Align::Center).gap(8.0);
         if counts.unacknowledged > 0 {
-            let waiting_bg = c.raised.mix(c.danger, if dark { 0.22 } else { 0.10 });
             header_right = header_right.child(
-                row()
-                    .h(22.0)
-                    .pad_xy(8.0, 0.0)
-                    .radius(t.radii.pill)
-                    .fill(waiting_bg)
-                    .border(1.0, c.danger.with_alpha(if dark { 0.55 } else { 0.42 }))
-                    .align(Align::Center)
-                    .gap(5.0)
-                    .child(
-                        icon(Builtin::CircleAlert)
-                            .size(12.0)
-                            .color(priority_ink(t, AlarmPriority::Emergency))
-                            .el(),
-                    )
-                    .child(
-                        text(format!("{} waiting", counts.unacknowledged))
-                            .font_size(11.0)
-                            .weight(t.text.weight.semibold)
-                            .color(priority_ink(t, AlarmPriority::Emergency))
-                            .wrap(false),
-                    ),
+                Tag::new(format!("{} waiting", counts.unacknowledged))
+                    .tone(Tone::Danger)
+                    .size(TagSize::Medium)
+                    .icon(Builtin::CircleAlert)
+                    .build(cx),
             );
         }
         header_right = header_right.child(
@@ -735,7 +720,7 @@ impl<S: 'static> Annunciator<S> {
                 "{} active · {} points",
                 counts.active, counts.total
             ))
-            .font_size(11.5)
+            .font_size(t.text.xs.size)
             .color(c.text_muted)
             .wrap(false),
         );
@@ -789,18 +774,19 @@ impl<S: 'static> Annunciator<S> {
             }
         }
 
-        col()
-            .key(self.key)
-            .role(Role::Region)
-            .label(self.label)
-            .w_full()
-            .pad(12.0)
-            .gap(10.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(header)
-            .child(grid)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label(self.label)
+                .w_full()
+                .pad(12.0)
+                .gap(10.0)
+                .child(header)
+                .child(grid),
+        )
     }
 }
 
@@ -856,7 +842,7 @@ fn build_annunciator_tile<S: 'static>(
                 )
                 .child(
                     text(alarm.tag.clone())
-                        .font_size(11.5)
+                        .font_size(t.text.xs.size)
                         .family(Family::Mono)
                         .weight(t.text.weight.semibold)
                         .color(if alarm.state == AlarmState::Normal {
@@ -870,7 +856,7 @@ fn build_annunciator_tile<S: 'static>(
         .child(state_pill(cx, alarm.priority, alarm.state));
 
     let label_el = text(alarm.label.clone())
-        .font_size(12.0)
+        .font_size(t.text.sm.size)
         .weight(if waiting {
             t.text.weight.semibold
         } else {
@@ -896,7 +882,7 @@ fn build_annunciator_tile<S: 'static>(
             .child(icon(Builtin::Check).size(11.5).color(pri_text).el())
             .child(
                 text("Ack")
-                    .font_size(11.0)
+                    .font_size(t.text.xs.size)
                     .weight(t.text.weight.semibold)
                     .color(pri_text)
                     .wrap(false),
@@ -904,7 +890,7 @@ fn build_annunciator_tile<S: 'static>(
     } else {
         row().align(Align::Center).child(
             text(alarm.area.clone())
-                .font_size(11.0)
+                .font_size(t.text.xs.size)
                 .color(c.text_muted)
                 .wrap(false),
         )
@@ -917,7 +903,7 @@ fn build_annunciator_tile<S: 'static>(
         .gap(6.0)
         .child(
             text(reading)
-                .font_size(12.0)
+                .font_size(t.text.sm.size)
                 .family(Family::Mono)
                 .weight(t.text.weight.semibold)
                 .color(if alarm.state == AlarmState::Normal {
@@ -1081,7 +1067,7 @@ impl<S: 'static> AlarmList<S> {
                     .child(
                         text(summary_text)
                             .key(format!("{k}:summary"))
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .color(if counts.unacknowledged > 0 {
                                 priority_ink(t, AlarmPriority::Emergency)
                             } else {
@@ -1092,83 +1078,49 @@ impl<S: 'static> AlarmList<S> {
             .child(ack_all_btn.build(cx));
 
         // 2. Filter pill bar
-        let mut filter_bar = row()
-            .w_full()
-            .pad_xy(14.0, 8.0)
-            .gap(6.0)
-            .align(Align::Center)
-            .fill(c.sunken);
-
+        let mut track = SegmentTrack::new(format!("{k}:filters"), "Alarm filter")
+            .role(Role::Group)
+            .size(ButtonSize::Compact)
+            .equal(false)
+            .selected(AlarmFilter::ALL.iter().position(|f| *f == self.filter));
         for f in AlarmFilter::ALL {
             let count = self.alarms.iter().filter(|a| f.matches(a)).count();
-            let active = self.filter == f;
-            let pill_label = format!("{} ({})", f.label(), count);
-            let pill_bg = if active { c.raised } else { Color::TRANSPARENT };
-            let mut pill = row()
-                .key(format!("{k}:filter-{}", f.id()))
-                .role(Role::Button)
-                .label(pill_label.clone())
-                .selected(active)
-                .h(26.0)
-                .pad_xy(10.0, 0.0)
-                .radius(t.radii.pill)
-                .fill(pill_bg)
-                .border(
-                    1.0,
-                    if active {
-                        c.line_strong
-                    } else {
-                        Color::TRANSPARENT
-                    },
-                )
-                .hover_fill(if active {
-                    hover_surface(t, c.raised)
-                } else {
-                    hover(t)
-                })
-                .pressed_fill(if active {
-                    held_surface(t, c.raised)
-                } else {
-                    held(t)
-                })
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .animate(quick(t))
-                .align(Align::Center)
-                .gap(5.0);
-
+            let mut seg = Segment::new(format!("{} ({})", f.label(), count));
             if let AlarmFilter::Priority(p) = f {
-                pill = pill.child(
+                seg = seg.lead(
                     el().size(7.0, 7.0)
-                        .radius(3.5)
+                        .radius(t.radii.pill)
                         .fill(priority_color(t, p))
                         .shrink(0.0)
                         .a11y_hidden(true),
                 );
             }
-
-            pill = pill.child(
-                text(pill_label)
-                    .font_size(11.5)
-                    .weight(if active {
-                        t.text.weight.semibold
-                    } else {
-                        t.text.weight.medium
-                    })
-                    .color(if active { c.text_strong } else { c.text_muted })
-                    .wrap(false),
-            );
-
+            track = track.segment(seg);
+        }
+        let filters = track.build_with(cx, |i, cell| {
+            let f = AlarmFilter::ALL[i];
+            let mut cell = cell
+                .key(format!("{k}:filter-{}", f.id()))
+                .role(Role::Button)
+                .checked(self.filter == f)
+                .focusable();
             if let Some(cb) = &self.on_filter {
                 let cb = Rc::clone(cb);
-                pill = pill.on_press_with(move |s, a| cb(s, a, f));
+                cell = cell.on_press_with(move |s, a| cb(s, a, f));
             }
-            filter_bar = filter_bar.child(pressable(t, pill, false));
-        }
+            cell
+        });
+        let filter_bar = row()
+            .w_full()
+            .pad_xy(14.0, 8.0)
+            .align(Align::Center)
+            .fill(c.sunken)
+            .child(filters);
 
         // 3. Table column header strip
         let col_head = |words: &str| {
             text(words)
-                .font_size(11.0)
+                .font_size(t.text.xs.size)
                 .weight(t.text.weight.semibold)
                 .color(c.text_muted)
                 .wrap(false)
@@ -1269,7 +1221,7 @@ impl<S: 'static> AlarmList<S> {
                         .justify(Justify::Center)
                         .child(
                             text("Ack")
-                                .font_size(11.5)
+                                .font_size(t.text.xs.size)
                                 .weight(t.text.weight.semibold)
                                 .color(pri_text)
                                 .wrap(false),
@@ -1325,7 +1277,7 @@ impl<S: 'static> AlarmList<S> {
                             )
                             .child(
                                 text(alarm.priority.label())
-                                    .font_size(11.5)
+                                    .font_size(t.text.xs.size)
                                     .weight(t.text.weight.semibold)
                                     .color(if alarm.state == AlarmState::Normal {
                                         c.text_muted
@@ -1338,7 +1290,7 @@ impl<S: 'static> AlarmList<S> {
                     .child(
                         row().w(72.0).shrink(0.0).child(
                             text(alarm.tag.clone())
-                                .font_size(11.5)
+                                .font_size(t.text.xs.size)
                                 .family(Family::Mono)
                                 .weight(t.text.weight.semibold)
                                 .color(if alarm.state == AlarmState::Normal {
@@ -1352,7 +1304,7 @@ impl<S: 'static> AlarmList<S> {
                     .child(
                         row().w(0.0).grow(1.0).child(
                             text(alarm.label.clone())
-                                .font_size(12.0)
+                                .font_size(t.text.sm.size)
                                 .weight(if waiting {
                                     t.text.weight.medium
                                 } else {
@@ -1369,7 +1321,7 @@ impl<S: 'static> AlarmList<S> {
                     .child(
                         row().w(78.0).shrink(0.0).child(
                             text(alarm.area.clone())
-                                .font_size(11.5)
+                                .font_size(t.text.xs.size)
                                 .color(c.text_muted)
                                 .wrap(false),
                         ),
@@ -1377,7 +1329,7 @@ impl<S: 'static> AlarmList<S> {
                     .child(
                         row().w(74.0).shrink(0.0).justify(Justify::End).child(
                             text(alarm.value.clone())
-                                .font_size(11.5)
+                                .font_size(t.text.xs.size)
                                 .family(Family::Mono)
                                 .weight(t.text.weight.medium)
                                 .color(if alarm.state == AlarmState::Normal {
@@ -1391,7 +1343,7 @@ impl<S: 'static> AlarmList<S> {
                     .child(
                         row().w(64.0).shrink(0.0).justify(Justify::End).child(
                             text(alarm.timestamp.clone())
-                                .font_size(11.5)
+                                .font_size(t.text.xs.size)
                                 .family(Family::Mono)
                                 .color(c.text_muted)
                                 .wrap(false),
@@ -1408,29 +1360,30 @@ impl<S: 'static> AlarmList<S> {
 
                 rows_col = rows_col.child(data_row);
                 if pos + 1 < total_rows {
-                    rows_col = rows_col.child(el().w_full().h(1.0).fill(c.line).a11y_hidden(true));
+                    rows_col = rows_col.child(Divider::horizontal().build(cx).a11y_hidden(true));
                 }
             }
         }
 
-        let sep = || el().w_full().h(1.0).fill(c.line).a11y_hidden(true);
+        let sep = || Divider::horizontal().build(cx).a11y_hidden(true);
 
-        col()
-            .key(self.key)
-            .role(Role::Region)
-            .label(self.label)
-            .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .clip()
-            .child(header)
-            .child(sep())
-            .child(filter_bar)
-            .child(sep())
-            .child(table_header)
-            .child(sep())
-            .child(rows_col)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label(self.label)
+                .w_full()
+                .clip()
+                .child(header)
+                .child(sep())
+                .child(filter_bar)
+                .child(sep())
+                .child(table_header)
+                .child(sep())
+                .child(rows_col),
+        )
     }
 }
 
@@ -1543,7 +1496,7 @@ impl<S: 'static> ConfirmButton<S> {
         let h = self.size.height();
         let pad_x = self.size.pad(t);
         let radius = self.size.radius(t);
-        let text_size = self.size.text(t).max(11.5);
+        let text_size = self.size.text(t).max(t.text.xs.size);
         let glyph_size = self.size.glyph();
 
         if !self.armed {

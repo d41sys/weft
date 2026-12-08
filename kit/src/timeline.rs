@@ -5,6 +5,7 @@ use weft::{Align, Builtin, Cx, El, Family, Key, Role, col, el, icon, row, text};
 
 use crate::choice::Tone;
 use crate::look::{tone_color, tone_tint};
+use crate::status_indicator::StatusIndicator;
 
 /// One entry in a vertical [`Timeline`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -97,7 +98,7 @@ impl Timeline {
             let node: El<S> = if let Some(g) = item.icon {
                 el().size(22.0, 22.0)
                     .shrink(0.0)
-                    .radius(11.0)
+                    .radius(t.radii.pill)
                     .center()
                     .fill(if item.tone == Tone::Neutral {
                         c.sunken
@@ -114,10 +115,12 @@ impl Timeline {
                     )
                     .child(icon(g).size(12.0).color(color).el().a11y_hidden(true))
             } else {
-                el().size(22.0, 22.0)
-                    .shrink(0.0)
-                    .center()
-                    .child(el().size(8.0, 8.0).radius(4.0).fill(color))
+                el().size(22.0, 22.0).shrink(0.0).center().child(
+                    StatusIndicator::tone(item.tone)
+                        .dot_only()
+                        .build(cx)
+                        .a11y_hidden(true),
+                )
             };
 
             let mut rail = col().w(22.0).shrink(0.0).align(Align::Center).child(node);

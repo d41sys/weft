@@ -190,45 +190,49 @@ generic @0,0,1100,900
        image @987,151,76,26 deco trim_end=1 trim_start=0
       text @838.64,185,224.36,13 t="Zinc tokens · Vector icons"
    generic @232,231,848,586
-    generic @232,231,349.89,586
-     generic @232,231,349.89,346
-      heading @249,248,315.89,18 t="Command & ⌘K palette"
-      generic @249,278,315.89,282
-       group #blk-cmd @249,278,315.89,234 lb="Command menu"
-        generic @250,279,313.89,40
+    generic @232,231,344.34,586
+     generic @232,231,344.34,346
+      heading @249,248,310.34,18 t="Command & ⌘K palette"
+      generic @249,278,310.34,282
+       group #blk-cmd @249,278,310.34,234 lb="Command menu"
+        generic @250,279,308.34,40
          image @262,291.5,15,15 deco
-         combobox #blk-cmd:search @285,279,266.89,40 lb="Command search" v="" ph="Search commands…" tab sc=0,0,0,0 end
-        generic @250,319,313.89,1
-        listbox #blk-cmd:list @250,320,313.89,191 sc=0,0,0,0 end
-         generic @254,324,305.89,21
+         combobox #blk-cmd:search @285,279,261.34,40 lb="Command search" v="" ph="Search commands…" tab sc=0,0,0,0 end
+        generic @250,319,308.34,1
+        listbox #blk-cmd:list @250,320,308.34,191 sc=0,0,0,0 end
+         generic @254,324,300.34,21
           text @262,328,66.67,13 t="Suggestions"
-         option #blk-cmd:item:cal @254,349,305.89,28 lb="Calendar" tab
-          image @264,355,16,16 deco
-          text @288,355,235.22,16 t="Calendar"
-          group @531.22,356.5,18.67,13 lb="⌘ 1" t="⌘ 1"
-         option #blk-cmd:item:search @254,381,305.89,28 lb="Search files" tab
-          image @264,387,16,16 deco
-          text @288,387,233.37,16 t="Search files"
-          group @529.37,388.5,20.52,13 lb="⌘ P" t="⌘ P"
-         generic @254,415,305.89,1
-         generic @254,422,305.89,21
+         option #blk-cmd:item:cal @254,349,300.34,28 lb="Calendar" tab
+          generic @264,355,16,16
+           image @265,356,14,14 deco
+          text @288,355,229.67,16 t="Calendar"
+          group @525.67,356.5,18.67,13 lb="⌘ 1" t="⌘ 1"
+         option #blk-cmd:item:search @254,381,300.34,28 lb="Search files" tab
+          generic @264,387,16,16
+           image @265,388,14,14 deco
+          text @288,387,227.83,16 t="Search files"
+          group @523.83,388.5,20.52,13 lb="⌘ P" t="⌘ P"
+         generic @254,415,300.34,1
+         generic @254,422,300.34,21
           text @262,426,40.35,13 t="Actions"
-         option #blk-cmd:item:share @254,447,305.89,28 lb="Share preview" tab
-          image @264,453,16,16 deco
-          text @288,453,219.29,16 t="Share preview"
-          group @515.29,454.5,34.6,13 lb="⌘ ⇧ S" t="⌘ ⇧ S"
-         option #blk-cmd:item:trash @254,479,305.89,28 lb="Delete draft" dis
-          image @264,485,16,16 deco dis
-          text @288,485,261.89,16 t="Delete draft" dis
-       generic @249,524,315.89,36
+         option #blk-cmd:item:share @254,447,300.34,28 lb="Share preview" tab
+          generic @264,453,16,16
+           image @265,454,14,14 deco
+          text @288,453,213.74,16 t="Share preview"
+          group @509.74,454.5,34.6,13 lb="⌘ ⇧ S" t="⌘ ⇧ S"
+         option #blk-cmd:item:trash @254,479,300.34,28 lb="Delete draft" dis
+          generic @264,485,16,16 dis
+           image @265,486,14,14 deco dis
+          text @288,485,256.34,16 t="Delete draft" dis
+       generic @249,524,310.34,36
         button #blk-open-cmd @249,524,162.3,36 lb="Open ⌘K palette" tab
          image @266,534,16,16 deco
          text @290,534,104.3,16 t="Open ⌘K palette"
         text #blk-cmd-out @419.3,534,121.83,16 t="Press any command"
-     generic @232,593,349.89,224
-      heading @249,610,315.89,18 t="Toggles, button group & overlays"
-      generic @249,640,315.89,160
-       generic @249,640,315.89,36
+     generic @232,593,344.34,224
+      heading @249,610,310.34,18 t="Toggles, button group & overlays"
+      generic @249,640,310.34,160
+       generic @249,640,310.34,36
         button #blk-tgl @249,640,77.41,36 lb="Pin" ck=false tab
          image @266,650,16,16 deco
          text @290,650,19.41,16 t="Pin"
@@ -241,7 +245,7 @@ generic @0,0,1100,900
          generic @449.17,641,1,34
          button #blk-tgrp:code @450.17,641,64.67,34 lb="Code" ck=false tab
           text @466.17,650,32.67,16 t="Code"
-       generic @249,688,315.89,36
+       generic @249,688,310.34,36
         group #blk-bgrp @249,688,264.08,36 lb="Quick actions"
          button #blk-bg-copy @250,689,88.1,34 lb="Copy" tab
           image @266,698,16,16 deco
@@ -254,53 +258,53 @@ generic @0,0,1100,900
          button #blk-bg-send @420.19,689,91.89,34 lb="Share" tab
           image @436.19,698,16,16 deco
           text @460.19,698,35.89,16 t="Share"
-       generic @249,736,315.89,36
+       generic @249,736,310.34,36
         button #blk-alert @249,736,105.35,36 lb="Alert dialog" tab
          text @266,746,71.35,16 t="Alert dialog"
         button #blk-drawer @362.35,736,125.7,36 lb="Bottom drawer" tab
          text @379.35,746,91.7,16 t="Bottom drawer"
-       text #blk-ov-out @249,784,315.89,16 t="Cancelled alert"
-    generic @597.89,231,482.11,570
-     generic @597.89,231,482.11,262
-      heading @614.89,248,448.11,18 t="OTP, input group & textarea"
-      generic @614.89,278,448.11,198
-       generic @614.89,278,448.11,57
-        text @614.89,278,448.11,13 t="Verification code"
-        group #blk-otp @614.89,295,448.11,40 lb="Verification code"
-         generic @614.89,295,112,40
-          button #blk-otp:s0 @615.89,296,36,38 lb="Digit 1" tab
-           generic @615.89,296,36,36
-            text @629.87,306,8.04,16 t="4"
-           generic @615.89,332,36,2
-          generic @651.89,296,1,38
-          button #blk-otp:s1 @652.89,296,36,38 lb="Digit 2" tab
-           generic @652.89,296,36,36
-            text @666.87,306,8.04,16 t="8"
-           generic @652.89,332,36,2
-          generic @688.89,296,1,38
-          button #blk-otp:s2 @689.89,296,36,38 lb="Digit 3" tab
-           generic @689.89,296,36,36
-            text @703.87,306,8.04,16 t="2"
-           generic @689.89,332,36,2
-         generic @734.89,314.25,8,1.5
-         generic @750.89,295,112,40
-          button #blk-otp:s3 @751.89,296,36,38 lb="Digit 4" tab
-           generic @751.89,296,36,36
-           generic @751.89,332,36,2
-          generic @787.89,296,1,38
-          button #blk-otp:s4 @788.89,296,36,38 lb="Digit 5" tab
-           generic @788.89,296,36,36
-           generic @788.89,332,36,2
-          generic @824.89,296,1,38
-          button #blk-otp:s5 @825.89,296,36,38 lb="Digit 6" tab
-           generic @825.89,296,36,36
-           generic @825.89,332,36,2
-       group #blk-url @614.89,347,448.11,36 lb="Domain"
-        generic @615.89,348,64.26,34
-         text @627.89,357.5,40.26,15 t="https://"
-        generic @680.15,348,1,34
-        generic @681.15,348,296.91,34
-         textbox #blk-url:input @692.15,348,274.91,34 lb="Domain" v="weft" ph="" sel=[4,4] caret=4 tab sc=0,0,0,0 end
+       text #blk-ov-out @249,784,310.34,16 t="Cancelled alert"
+    generic @592.34,231,487.66,568
+     generic @592.34,231,487.66,262
+      heading @609.34,248,453.66,18 t="OTP, input group & textarea"
+      generic @609.34,278,453.66,198
+       generic @609.34,278,453.66,57
+        text @609.34,278,453.66,13 t="Verification code"
+        group #blk-otp @609.34,295,453.66,40 lb="Verification code"
+         generic @609.34,295,112,40
+          button #blk-otp:s0 @610.34,296,36,38 lb="Digit 1" tab
+           generic @610.34,296,36,36
+            text @624.33,306,8.04,16 t="4"
+           generic @610.34,332,36,2
+          generic @646.34,296,1,38
+          button #blk-otp:s1 @647.34,296,36,38 lb="Digit 2" tab
+           generic @647.34,296,36,36
+            text @661.33,306,8.04,16 t="8"
+           generic @647.34,332,36,2
+          generic @683.34,296,1,38
+          button #blk-otp:s2 @684.34,296,36,38 lb="Digit 3" tab
+           generic @684.34,296,36,36
+            text @698.33,306,8.04,16 t="2"
+           generic @684.34,332,36,2
+         generic @729.34,314.25,8,1.5
+         generic @745.34,295,112,40
+          button #blk-otp:s3 @746.34,296,36,38 lb="Digit 4" tab
+           generic @746.34,296,36,36
+           generic @746.34,332,36,2
+          generic @782.34,296,1,38
+          button #blk-otp:s4 @783.34,296,36,38 lb="Digit 5" tab
+           generic @783.34,296,36,36
+           generic @783.34,332,36,2
+          generic @819.34,296,1,38
+          button #blk-otp:s5 @820.34,296,36,38 lb="Digit 6" tab
+           generic @820.34,296,36,36
+           generic @820.34,332,36,2
+       group #blk-url @609.34,347,453.66,36 lb="Domain"
+        generic @610.34,348,64.26,34
+         text @622.34,357.5,40.26,15 t="https://"
+        generic @674.6,348,1,34
+        generic @675.6,348,302.45,34
+         textbox #blk-url:input @686.6,348,280.45,34 lb="Domain" v="weft" ph="" sel=[4,4] caret=4 tab sc=0,0,0,0 end
         generic @978.06,348,1,34
         generic @979.06,348,47.94,34
          text @991.06,357.5,23.94,15 t=".dev"
@@ -308,101 +312,101 @@ generic @0,0,1100,900
         generic @1028,351,34,28
          button #blk-copy @1031,351,28,28 lb="Copy URL" tab
           image @1038,358,14,14 deco
-       generic #blk-bio @614.89,395,448.11,81
-        generic @614.89,395,448.11,64
-         textbox #blk-bio:area @627.89,402,422.11,50 lb="Release notes" v="Clean Zinc tokens, built-in vector icons, and 120 Hz Metal rendering." ph="Write concise notes…" sel=[69,69] caret=69 multi tab sc=0,0,0,0 end
-        generic @614.89,463,448.11,13
-         generic @614.89,463,405.01,13
+       generic #blk-bio @609.34,395,453.66,81
+        generic @609.34,395,453.66,64
+         textbox #blk-bio:area @622.34,402,427.66,50 lb="Release notes" v="Clean Zinc tokens, built-in vector icons, and 120 Hz Metal rendering." ph="Write concise notes…" sel=[69,69] caret=69 multi tab sc=0,0,0,0 end
+        generic @609.34,463,453.66,13
+         generic @609.34,463,410.56,13
          text @1019.9,463,43.1,13 t="69 / 160"
-     generic @597.89,509,482.11,292
-      heading @614.89,526,448.11,18 t="Pagination, steps, carousel & rating"
-      generic @614.89,556,448.11,228
-       group #blk-steps @614.89,556,448.11,24 lb="Progress steps"
-        generic @614.89,556,67.86,24
-         generic @614.89,556,24,24
-          image @620.89,562,12,12 deco
-         generic @644.89,561.5,37.86,13
-          text @644.89,561.5,37.86,13 t="Tokens"
-        generic @690.75,567.25,116.34,1.5
-        generic @815.09,556,62.39,24
-         generic @815.09,556,24,24
-          text @823.6,561.5,6.98,13 t="2"
-         generic @845.09,561.5,32.39,13
-          text @845.09,561.5,32.39,13 t="Polish"
-        generic @885.49,567.25,116.34,1.5
+     generic @592.34,509,487.66,290
+      heading @609.34,526,453.66,18 t="Pagination, steps, carousel & rating"
+      generic @609.34,556,453.66,226
+       group #blk-steps @609.34,556,453.66,24 lb="Progress steps"
+        generic @609.34,556,67.86,24
+         generic @609.34,556,24,24
+          image @615.34,562,12,12 deco
+         generic @639.34,561.5,37.86,13
+          text @639.34,561.5,37.86,13 t="Tokens"
+        generic @685.21,567.25,119.11,1.5
+        generic @812.32,556,62.39,24
+         generic @812.32,556,24,24
+          text @820.83,561.5,6.98,13 t="2"
+         generic @842.32,561.5,32.39,13
+          text @842.32,561.5,32.39,13 t="Polish"
+        generic @882.72,567.25,119.11,1.5
         generic @1009.83,556,53.17,24
          generic @1009.83,556,24,24
           text @1018.26,561.5,7.13,13 t="3"
          generic @1039.83,561.5,23.17,13
           text @1039.83,561.5,23.17,13 t="Ship"
-       navigation #blk-pages @614.89,592,448.11,34 lb="Pagination"
-        button #blk-pages:prev @614.89,592,91.54,34 lb="Previous" tab
-         image @624.89,602,14,14 deco
-         text @642.89,601,53.54,16 t="Previous"
-        button #blk-pages:p1 @710.43,592,34,34 lb="Page 1" tab
-         text @724.34,601,6.18,16 t="1"
-        generic @748.43,592,32,34
-         text @759.24,601,10.38,16 t="…"
-        button #blk-pages:p3 @784.43,592,34,34 lb="Page 3" tab
-         text @797.29,601,8.27,16 t="3"
-        button #blk-pages:p4 @822.43,592,34,34 lb="Page 4" tab
-         text @835.18,601,8.5,16 t="4"
-        button #blk-pages:p5 @860.43,592,34,34 lb="Page 5" tab
-         text @873.34,601,8.18,16 t="5"
-        generic @898.43,592,32,34
-         text @909.24,601,10.38,16 t="…"
-        button #blk-pages:p12 @934.43,592,34,34 lb="Page 12" tab
-         text @944.36,601,14.14,16 t="12"
-        button #blk-pages:next @972.43,592,66.81,34 lb="Next" tab
-         text @982.43,601,28.81,16 t="Next"
-         image @1015.24,602,14,14 deco
-       group #blk-car @614.89,638,448.11,98 lb="Highlights"
-        generic @614.89,638,448.11,84
-         button #blk-car:prev @614.89,665,30,30 lb="Previous slide" tab
-          image @622.89,673,14,14 deco
-         generic @652.89,638,372.11,84
-          generic #blk-car:slide:1 @760.18,650.5,157.52,59
-           generic @760.18,650.5,157.52,59
-            image @828.94,650.5,20,20 deco
-            text @766.37,674.5,145.15,18 t="Built-in Vector Icons"
-            text @760.18,696.5,157.52,13 t="72 rounded 1.5px vector icons"
-         button #blk-car:next @1033,665,30,30 lb="Next slide" tab
-          image @1041,673,14,14 deco
-        generic @817.94,730,42,6
-         button #blk-car:dot0 @817.94,730,6,6 lb="Slide 1" tab
-         button #blk-car:dot1 @829.94,730,18,6 lb="Slide 2" tab
-         button #blk-car:dot2 @853.94,730,6,6 lb="Slide 3" tab
-       generic @614.89,748,448.11,36
-        group @614.89,750,104,32 lb="Team"
-         generic @614.89,750,32,32
-          image @616.89,752,28,28 lb="Ada Lovelace"
-           generic @616.89,752,28,28
-            text @623.7,759.5,14.38,13 t="AL"
-         generic @638.89,750,32,32
-          image @640.89,752,28,28 lb="Grace Hopper"
-           generic @640.89,752,28,28
-            text @646.44,759.5,16.89,13 t="GH"
-         generic @662.89,750,32,32
-          image @664.89,752,28,28 lb="Margaret Hamilton"
-           generic @664.89,752,28,28
-            text @669.68,759.5,18.42,13 t="MH"
-         generic @686.89,750,32,32
-          generic @688.89,752,28,28
-           text @695.76,759.5,14.26,13 t="+2"
-        slider #blk-rating @734.89,753,138,26 lb="Design quality" tab
-         generic @734.89,753,138,26
-          generic #blk-rating:s1 @734.89,753,26,26
-           image @739.89,758,16,16 deco trim_end=1 trim_start=0
-          generic #blk-rating:s2 @762.89,753,26,26
-           image @767.89,758,16,16 deco trim_end=1 trim_start=0
-          generic #blk-rating:s3 @790.89,753,26,26
-           image @795.89,758,16,16 deco trim_end=1 trim_start=0
-          generic #blk-rating:s4 @818.89,753,26,26
-           image @823.89,758,16,16 deco trim_end=1 trim_start=0
-          generic #blk-rating:s5 @846.89,753,26,26
-           image @851.89,758,16,16 deco trim_end=1 trim_start=0
-        generic @888.89,748,64,36
-         text @909.18,759.5,23.41,13 t="16:9"
+       navigation #blk-pages @609.34,592,453.66,32 lb="Pagination"
+        button #blk-pages:prev @609.34,592,97.54,32 lb="Previous" tab
+         image @621.34,601,14,14 deco
+         text @641.34,600,53.54,16 t="Previous"
+        button #blk-pages:p1 @710.89,592,32,32 lb="Page 1" tab
+         text @723.8,600,6.18,16 t="1"
+        generic @746.89,592,32,32
+         text @757.7,600,10.38,16 t="…"
+        button #blk-pages:p3 @782.89,592,32.27,32 lb="Page 3" tab
+         text @794.89,600,8.27,16 t="3"
+        button #blk-pages:p4 @819.16,592,34.5,32 lb="Page 4" tab
+         text @832.16,600,8.5,16 t="4"
+        button #blk-pages:p5 @857.66,592,32.18,32 lb="Page 5" tab
+         text @869.66,600,8.18,16 t="5"
+        generic @893.83,592,32,32
+         text @904.64,600,10.38,16 t="…"
+        button #blk-pages:p12 @929.83,592,38.14,32 lb="Page 12" tab
+         text @941.83,600,14.14,16 t="12"
+        button #blk-pages:next @971.98,592,72.81,32 lb="Next" tab
+         text @983.98,600,28.81,16 t="Next"
+         image @1018.79,601,14,14 deco
+       group #blk-car @609.34,636,453.66,98 lb="Highlights"
+        generic @609.34,636,453.66,84
+         button #blk-car:prev @609.34,664,28,28 lb="Previous slide" tab
+          image @616.34,671,14,14 deco
+         generic @645.34,636,381.66,84
+          generic #blk-car:slide:1 @757.41,648.5,157.52,59
+           generic @757.41,648.5,157.52,59
+            image @826.17,648.5,20,20 deco
+            text @763.6,672.5,145.15,18 t="Built-in Vector Icons"
+            text @757.41,694.5,157.52,13 t="72 rounded 1.5px vector icons"
+         button #blk-car:next @1035,664,28,28 lb="Next slide" tab
+          image @1042,671,14,14 deco
+        generic @815.17,728,42,6
+         button #blk-car:dot0 @815.17,728,6,6 lb="Slide 1" tab
+         button #blk-car:dot1 @827.17,728,18,6 lb="Slide 2" tab
+         button #blk-car:dot2 @851.17,728,6,6 lb="Slide 3" tab
+       generic @609.34,746,453.66,36
+        group @609.34,748,104,32 lb="Team"
+         generic @609.34,748,32,32
+          image @611.34,750,28,28 lb="Ada Lovelace"
+           generic @611.34,750,28,28
+            text @618.15,757.5,14.38,13 t="AL"
+         generic @633.34,748,32,32
+          image @635.34,750,28,28 lb="Grace Hopper"
+           generic @635.34,750,28,28
+            text @640.9,757.5,16.89,13 t="GH"
+         generic @657.34,748,32,32
+          image @659.34,750,28,28 lb="Margaret Hamilton"
+           generic @659.34,750,28,28
+            text @664.13,757.5,18.42,13 t="MH"
+         generic @681.34,748,32,32
+          generic @683.34,750,28,28
+           text @690.21,757.5,14.26,13 t="+2"
+        slider #blk-rating @729.34,751,138,26 lb="Design quality" tab
+         generic @729.34,751,138,26
+          generic #blk-rating:s1 @729.34,751,26,26
+           image @734.34,756,16,16 deco trim_end=1 trim_start=0
+          generic #blk-rating:s2 @757.34,751,26,26
+           image @762.34,756,16,16 deco trim_end=1 trim_start=0
+          generic #blk-rating:s3 @785.34,751,26,26
+           image @790.34,756,16,16 deco trim_end=1 trim_start=0
+          generic #blk-rating:s4 @813.34,751,26,26
+           image @818.34,756,16,16 deco trim_end=1 trim_start=0
+          generic #blk-rating:s5 @841.34,751,26,26
+           image @846.34,756,16,16 deco trim_end=1 trim_start=0
+        generic @883.34,746,64,36
+         text @903.64,757.5,23.41,13 t="16:9"
    status #blk-callout @232,833,848,67
     generic @245,846,2,41
     generic @259,846,808,41

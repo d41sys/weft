@@ -10,13 +10,17 @@ use weft::{
     col, el, icon, path, row, text, wrap_row,
 };
 
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::code_view::CodeView;
+use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, collapse_exit, control_border, gentle, held, held_surface, hover,
-    hover_surface, pressable, quick, reveal_slip, slide_exit, slide_slip, slip_spring, tone_color,
-    tone_ink, tone_tint,
+    Action, Handler, collapse_exit, control_border, gentle, hover_surface, pressable, quick,
+    reveal_slip, slide_exit, slide_slip, slip_spring, tone_color, tone_ink, tone_tint,
 };
+use crate::segment_track::{Segment, SegmentTrack};
+use crate::tag::{Tag, TagSize};
 
 // ---------------------------------------------------------------------------
 // 1. CodeTabs (Multi-Language / Tool Syntax-Highlighted Code Switcher)
@@ -112,62 +116,27 @@ impl<S: 'static> CodeTabs<S> {
             self.active.min(self.tabs.len() - 1)
         };
 
-        let mut tab_strip = row()
-            .key(format!("{k}-tablist"))
+        let mut track = SegmentTrack::new(format!("{k}-tablist"), "Code language")
             .role(Role::TabList)
-            .label("Code language")
-            .align(Align::Center)
-            .gap(4.0);
-        for (i, tab) in self.tabs.iter().enumerate() {
-            let is_active = i == idx;
-            let on_sel = self.on_select.clone();
-            let mut btn = row()
+            .size(ButtonSize::Compact)
+            .equal(false)
+            .selected((!self.tabs.is_empty()).then_some(idx));
+        for tab in &self.tabs {
+            track = track.segment(Segment::new(tab.label.clone()));
+        }
+        let mut tab_strip = track.build_with(cx, |i, cell| {
+            let mut cell = cell
                 .key(format!("{k}-tab-{i}"))
                 .role(Role::Tab)
-                .label(tab.label.clone())
-                .selected(is_active)
+                .label(self.tabs[i].label.clone())
+                .selected(i == idx)
                 .controls(format!("{k}-panel-{i}"))
-                .align(Align::Center)
-                .pad_xy(10.0, 5.0)
-                .radius(t.radii.small)
-                .fill(if is_active {
-                    c.raised
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if is_active {
-                    hover_surface(t, c.raised)
-                } else {
-                    hover(t)
-                })
-                .border(
-                    1.0,
-                    if is_active {
-                        control_border(t)
-                    } else {
-                        Color::TRANSPARENT
-                    },
-                )
-                .animate(slip_spring())
-                .child(
-                    text(tab.label.clone())
-                        .font_size(12.0)
-                        .weight(if is_active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if is_active {
-                            c.text_strong
-                        } else {
-                            c.text_muted
-                        }),
-                );
-            if let Some(cb) = on_sel {
-                btn = btn.on_press_with(move |s, a| cb(s, a, i));
+                .focusable();
+            if let Some(cb) = self.on_select.clone() {
+                cell = cell.on_press_with(move |s, a| cb(s, a, i));
             }
-            tab_strip = tab_strip.child(pressable(t, btn, false));
-        }
+            cell
+        });
 
         if !self.tabs.is_empty() {
             let choices: Vec<Choice> = self
@@ -217,68 +186,26 @@ impl<S: 'static> CodeTabs<S> {
 
         if let Some(on_copy) = self.on_copy {
             let code_c = active_code.to_string();
-            let copy_btn = pressable(
-                t,
-                row()
-                    .key(format!("{k}-copy"))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(if self.copied {
-                        "Copied"
-                    } else {
-                        "Copy snippet"
-                    })
-                    .align(Align::Center)
-                    .gap(5.0)
-                    .pad_xy(9.0, 5.0)
-                    .radius(t.radii.small)
-                    .fill(if self.copied {
-                        tone_tint(t, Tone::Success)
-                    } else {
-                        c.raised
-                    })
-                    .hover_fill(if self.copied {
-                        tone_tint(t, Tone::Success)
-                    } else {
-                        hover_surface(t, c.raised)
-                    })
-                    .border(
-                        1.0,
-                        if self.copied {
-                            tone_color(t, Tone::Success).with_alpha(0.45)
-                        } else {
-                            control_border(t)
-                        },
-                    )
-                    .animate(quick(t))
-                    .child(
-                        icon(if self.copied {
-                            Builtin::Check
-                        } else {
-                            Builtin::Copy
-                        })
-                        .size(12.0)
-                        .color(if self.copied {
-                            tone_ink(t, Tone::Success)
-                        } else {
-                            c.text_body
-                        })
-                        .el(),
-                    )
-                    .child(
-                        text(if self.copied { "Copied" } else { "Copy" })
-                            .font_size(11.5)
-                            .weight(t.text.weight.medium)
-                            .color(if self.copied {
-                                tone_ink(t, Tone::Success)
-                            } else {
-                                c.text_strong
-                            }),
-                    )
-                    .on_press_with(move |s, a| on_copy(s, a, code_c.clone())),
-                false,
-            );
-            header = header.child(copy_btn);
+            let mut copy_btn = Button::new(
+                format!("{k}-copy"),
+                if self.copied { "Copied" } else { "Copy" },
+            )
+            .variant(ButtonVariant::Outline)
+            .size(ButtonSize::XSmall)
+            .icon(if self.copied {
+                Builtin::Check
+            } else {
+                Builtin::Copy
+            })
+            .on_press(move |s, a| on_copy(s, a, code_c.clone()));
+            if self.copied {
+                copy_btn = copy_btn.tone(Tone::Success);
+            }
+            header = header.child(copy_btn.build(cx).label(if self.copied {
+                "Copied"
+            } else {
+                "Copy snippet"
+            }));
         }
 
         let body = CodeView::new(format!("{k}-panel-{idx}"), active_code)
@@ -298,7 +225,7 @@ impl<S: 'static> CodeTabs<S> {
             .border(1.0, c.line)
             .clip()
             .child(header)
-            .child(el().w_full().h(1.0).fill(c.line))
+            .child(Divider::horizontal().build(cx))
             .child(body)
     }
 }
@@ -383,43 +310,24 @@ impl<S: 'static> ExpandableToolbar<S> {
         let c = &t.colors;
         let k = self.key.as_str().to_owned();
 
-        let mut root = col()
-            .key(self.key)
-            .w_full()
-            .pad(t.spacing.s3)
-            .gap(10.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large);
+        let mut root = card_frame(
+            t,
+            CardStyle::Raised,
+            col().key(self.key).w_full().pad(t.spacing.s3).gap(10.0),
+        );
 
         if let Some(open_idx) = self.open_index.filter(|&i| i < self.sections.len()) {
             let sec = &self.sections[open_idx];
             let mut chips = wrap_row().w_full().gap(6.0);
             for (ai, act_lbl) in sec.actions.iter().enumerate() {
-                let on_act = self.on_action.clone();
-                let lbl_c = act_lbl.clone();
-                let mut chip = row()
-                    .key(format!("{k}-act-{ai}"))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(act_lbl.clone())
-                    .pad_xy(10.0, 5.0)
-                    .radius(t.radii.medium)
-                    .fill(c.raised)
-                    .hover_fill(hover_surface(t, c.raised))
-                    .pressed_fill(held_surface(t, c.raised))
-                    .border(1.0, control_border(t))
-                    .animate(quick(t))
-                    .child(
-                        text(act_lbl.clone())
-                            .font_size(12.0)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_strong),
-                    );
-                if let Some(cb) = on_act {
-                    chip = chip.on_press_with(move |s, a| cb(s, a, lbl_c.clone()));
+                let mut chip = Button::new(format!("{k}-act-{ai}"), act_lbl.clone())
+                    .variant(ButtonVariant::Outline)
+                    .size(ButtonSize::Compact);
+                if let Some(cb) = self.on_action.clone() {
+                    let lbl_c = act_lbl.clone();
+                    chip = chip.on_press(move |s, a| cb(s, a, lbl_c.clone()));
                 }
-                chips = chips.child(pressable(t, chip, false));
+                chips = chips.child(chip.build(cx));
             }
 
             let mut panel_head = row()
@@ -429,31 +337,24 @@ impl<S: 'static> ExpandableToolbar<S> {
                 .child(icon(sec.icon).size(14.0).color(c.accent).el())
                 .child(
                     text(sec.label.clone())
-                        .font_size(12.5)
+                        .font_size(t.text.sm.size)
                         .weight(t.text.weight.semibold)
                         .color(c.text_strong),
                 )
                 .child(el().grow(1.0));
 
             if let Some(on_tog) = self.on_toggle.clone() {
-                let close_btn = pressable(
-                    t,
-                    row()
-                        .key(format!("{k}-close"))
-                        .role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE)
-                        .label("Collapse toolbar panel")
-                        .size(24.0, 24.0)
-                        .center()
-                        .radius(t.radii.small)
-                        .fill(Color::TRANSPARENT)
-                        .hover_fill(hover(t))
-                        .animate(quick(t))
-                        .child(icon(Builtin::Close).size(12.0).color(c.text_muted).el())
-                        .on_press_with(move |s, a| on_tog(s, a, None)),
-                    false,
+                panel_head = panel_head.child(
+                    IconButton::new(
+                        format!("{k}-close"),
+                        "Collapse toolbar panel",
+                        Builtin::Close,
+                    )
+                    .size(ButtonSize::XSmall)
+                    .tone(Tone::Neutral)
+                    .on_press(move |s, a| on_tog(s, a, None))
+                    .build(cx),
                 );
-                panel_head = panel_head.child(close_btn);
             }
 
             let panel = col()
@@ -467,68 +368,41 @@ impl<S: 'static> ExpandableToolbar<S> {
                 .enter(reveal_slip(6.0))
                 .exit(collapse_exit(t))
                 .child(panel_head)
-                .child(text(sec.summary.clone()).font_size(12.0).color(c.text_body))
+                .child(
+                    text(sec.summary.clone())
+                        .font_size(t.text.sm.size)
+                        .color(c.text_body),
+                )
                 .child(chips);
 
             root = root.child(panel);
         }
 
-        let mut bar = wrap_row()
-            .key(format!("{k}-toolbar"))
+        let mut track = SegmentTrack::new(format!("{k}-toolbar"), "Quick actions")
             .role(Role::Toolbar)
-            .label("Quick actions")
-            .align(Align::Center)
-            .pad(4.0)
-            .gap(4.0)
-            .radius(t.radii.pill)
-            .fill(c.sunken)
-            .border(1.0, c.line);
-
-        for (i, sec) in self.sections.iter().enumerate() {
+            .size(ButtonSize::Small)
+            .equal(false)
+            .selected(self.open_index);
+        for sec in &self.sections {
+            track = track.segment(Segment::new(sec.label.clone()).icon(sec.icon));
+        }
+        let mut bar = track.build_with(cx, |i, cell| {
             let active = self.open_index == Some(i);
-            let on_tog = self.on_toggle.clone();
-            let mut pill = row()
+            let mut cell = cell
                 .key(format!("{k}-tool-{i}"))
                 .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(sec.label.clone())
+                .label(self.sections[i].label.clone())
                 .expanded(active)
-                .align(Align::Center)
-                .gap(6.0)
-                .pad_xy(12.0, 6.0)
-                .radius(t.radii.pill)
-                .fill(if active { c.accent } else { Color::TRANSPARENT })
-                .hover_fill(if active {
-                    c.accent.mix(Color::WHITE, 0.08)
-                } else {
-                    hover(t)
-                })
-                .animate(slip_spring())
-                .child(
-                    icon(sec.icon)
-                        .size(13.0)
-                        .color(if active { c.on_accent } else { c.text_muted })
-                        .el(),
-                )
-                .child(
-                    text(sec.label.clone())
-                        .font_size(12.0)
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if active { c.on_accent } else { c.text_strong }),
-                );
+                .focusable();
             if active {
-                pill = pill.controls(format!("{k}-panel-{i}"));
+                cell = cell.controls(format!("{k}-panel-{i}"));
             }
-            if let Some(cb) = on_tog {
+            if let Some(cb) = self.on_toggle.clone() {
                 let next = if active { None } else { Some(i) };
-                pill = pill.on_press_with(move |s, a| cb(s, a, next));
+                cell = cell.on_press_with(move |s, a| cb(s, a, next));
             }
-            bar = bar.child(pressable(t, pill, false));
-        }
+            cell
+        });
 
         if !self.sections.is_empty() {
             let choices: Vec<Choice> = self
@@ -731,33 +605,13 @@ impl<S: 'static> PopoverForm<S> {
 
         let body = match self.state {
             PopoverFormState::Closed => {
-                let on_st = self.on_state.clone();
-                let mut trig = row()
-                    .key(format!("{k}-trigger"))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(self.trigger_label.clone())
-                    .expanded(self.state == PopoverFormState::Open)
-                    .align(Align::Center)
-                    .gap(7.0)
-                    .pad_xy(14.0, 8.0)
-                    .radius(t.radii.medium)
-                    .fill(c.sunken)
-                    .hover_fill(hover_surface(t, c.sunken))
-                    .pressed_fill(held_surface(t, c.sunken))
-                    .border(1.0, control_border(t))
-                    .animate(slip_spring())
-                    .child(icon(self.trigger_icon).size(13.0).color(c.accent).el())
-                    .child(
-                        text(self.trigger_label)
-                            .font_size(12.5)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_strong),
-                    );
-                if let Some(cb) = on_st {
-                    trig = trig.on_press_with(move |s, a| cb(s, a, PopoverFormState::Open));
+                let mut trig = Button::new(format!("{k}-trigger"), self.trigger_label)
+                    .variant(ButtonVariant::Secondary)
+                    .icon(self.trigger_icon);
+                if let Some(cb) = self.on_state.clone() {
+                    trig = trig.on_press(move |s, a| cb(s, a, PopoverFormState::Open));
                 }
-                row().child(pressable(t, trig, false))
+                row().child(trig.build(cx).expanded(false))
             }
             PopoverFormState::Open => {
                 let mut open_col = col()
@@ -770,7 +624,7 @@ impl<S: 'static> PopoverForm<S> {
                 if let Some(title) = self.title {
                     open_col = open_col.child(
                         text(title)
-                            .font_size(13.0)
+                            .font_size(t.text.sm.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     );
@@ -780,33 +634,15 @@ impl<S: 'static> PopoverForm<S> {
                     let mut opt_row = wrap_row().w_full().gap(6.0);
                     for opt in self.options {
                         let active = self.selected_option.as_deref() == Some(opt.id.as_str());
-                        let opt_id = opt.id.clone();
-                        let on_opt = self.on_option.clone();
-                        let mut chip = row()
+                        let mut chip = Tag::new(opt.label)
                             .key(format!("{k}-opt-{}", opt.id))
-                            .role(Role::Button)
-                            .pressed_scale(crate::look::PRESS_SCALE)
-                            .label(opt.label.clone())
-                            .pad_xy(10.0, 5.0)
-                            .radius(t.radii.pill)
-                            .fill(if active { c.accent } else { c.sunken })
-                            .hover_fill(if active {
-                                c.accent.mix(Color::WHITE, 0.08)
-                            } else {
-                                hover_surface(t, c.sunken)
-                            })
-                            .border(1.0, if active { c.accent } else { c.line })
-                            .animate(slip_spring())
-                            .child(
-                                text(opt.label)
-                                    .font_size(11.5)
-                                    .weight(t.text.weight.medium)
-                                    .color(if active { c.on_accent } else { c.text_strong }),
-                            );
-                        if let Some(cb) = on_opt {
-                            chip = chip.on_press_with(move |s, a| cb(s, a, opt_id.clone()));
+                            .size(TagSize::Medium)
+                            .selected(active);
+                        if let Some(cb) = self.on_option.clone() {
+                            let opt_id = opt.id;
+                            chip = chip.on_press(move |s, a| cb(s, a, opt_id.clone()));
                         }
-                        opt_row = opt_row.child(pressable(t, chip, false));
+                        opt_row = opt_row.child(chip.build(cx));
                     }
                     open_col = open_col.child(opt_row);
                 }
@@ -815,47 +651,19 @@ impl<S: 'static> PopoverForm<S> {
                     open_col = open_col.child(content);
                 }
 
-                let on_cancel = self.on_state.clone();
-                let mut cancel_btn = row()
-                    .key(format!("{k}-cancel"))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(self.cancel_label.clone())
-                    .pad_xy(11.0, 6.0)
-                    .radius(t.radii.medium)
-                    .fill(Color::TRANSPARENT)
-                    .hover_fill(hover(t))
-                    .border(1.0, c.line)
-                    .animate(quick(t))
-                    .child(text(self.cancel_label).font_size(12.0).color(c.text_body));
-                if let Some(cb) = on_cancel {
+                let mut cancel_btn = Button::new(format!("{k}-cancel"), self.cancel_label)
+                    .variant(ButtonVariant::Outline)
+                    .size(ButtonSize::Small);
+                if let Some(cb) = self.on_state.clone() {
                     cancel_btn =
-                        cancel_btn.on_press_with(move |s, a| cb(s, a, PopoverFormState::Closed));
+                        cancel_btn.on_press(move |s, a| cb(s, a, PopoverFormState::Closed));
                 }
-
-                let on_sub = self.on_state.clone();
-                let mut submit_btn = row()
-                    .key(format!("{k}-submit"))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(self.submit_label.clone())
-                    .align(Align::Center)
-                    .gap(6.0)
-                    .pad_xy(12.0, 6.0)
-                    .radius(t.radii.medium)
-                    .fill(c.accent)
-                    .hover_fill(c.accent.mix(Color::WHITE, 0.08))
-                    .animate(quick(t))
-                    .child(icon(Builtin::Send).size(12.0).color(c.on_accent).el())
-                    .child(
-                        text(self.submit_label)
-                            .font_size(12.0)
-                            .weight(t.text.weight.semibold)
-                            .color(c.on_accent),
-                    );
-                if let Some(cb) = on_sub {
+                let mut submit_btn = Button::new(format!("{k}-submit"), self.submit_label)
+                    .size(ButtonSize::Small)
+                    .icon(Builtin::Send);
+                if let Some(cb) = self.on_state.clone() {
                     submit_btn =
-                        submit_btn.on_press_with(move |s, a| cb(s, a, PopoverFormState::Submitted));
+                        submit_btn.on_press(move |s, a| cb(s, a, PopoverFormState::Submitted));
                 }
 
                 open_col.child(
@@ -864,42 +672,27 @@ impl<S: 'static> PopoverForm<S> {
                         .align(Align::Center)
                         .gap(8.0)
                         .child(el().grow(1.0))
-                        .child(pressable(t, cancel_btn, false))
-                        .child(pressable(t, submit_btn, false)),
+                        .child(cancel_btn.build(cx))
+                        .child(submit_btn.build(cx)),
                 )
             }
             PopoverFormState::Submitted => {
-                let on_reset = self.on_state.clone();
-                let mut reset_btn = row()
-                    .key(format!("{k}-reset"))
-                    .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
-                    .label(self.reset_label.clone())
-                    .pad_xy(10.0, 5.0)
-                    .radius(t.radii.medium)
-                    .fill(c.raised)
-                    .hover_fill(hover_surface(t, c.raised))
-                    .border(1.0, control_border(t))
-                    .animate(quick(t))
-                    .child(
-                        text(self.reset_label)
-                            .font_size(11.5)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_strong),
-                    );
-                if let Some(cb) = on_reset {
-                    reset_btn =
-                        reset_btn.on_press_with(move |s, a| cb(s, a, PopoverFormState::Closed));
+                let mut reset_btn = Button::new(format!("{k}-reset"), self.reset_label)
+                    .variant(ButtonVariant::Outline)
+                    .size(ButtonSize::Compact);
+                if let Some(cb) = self.on_state.clone() {
+                    reset_btn = reset_btn.on_press(move |s, a| cb(s, a, PopoverFormState::Closed));
                 }
 
                 let mut summary = col().grow(1.0).min_w(0.0).gap(2.0).child(
                     text(self.submitted_title)
-                        .font_size(12.5)
+                        .font_size(t.text.sm.size)
                         .weight(t.text.weight.semibold)
                         .color(tone_ink(t, Tone::Success)),
                 );
                 if let Some(detail) = self.submitted_detail {
-                    summary = summary.child(text(detail).font_size(11.5).color(c.text_body));
+                    summary =
+                        summary.child(text(detail).font_size(t.text.xs.size).color(c.text_body));
                 }
 
                 row()
@@ -920,25 +713,22 @@ impl<S: 'static> PopoverForm<S> {
                             .el(),
                     )
                     .child(summary)
-                    .child(pressable(t, reset_btn, false))
+                    .child(reset_btn.build(cx))
             }
         };
 
-        let mut root = col()
-            .key(self.key)
-            .w_full()
-            .pad(t.spacing.s4)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(
+        let mut root = card_frame(
+            t,
+            CardStyle::Raised,
+            col().key(self.key).w_full().pad(t.spacing.s4).child(
                 col()
                     .key(format!("{k}-body-wrap"))
                     .w_full()
                     .clip()
                     .ease_height(crate::look::expand_spring())
                     .child(body),
-            );
+            ),
+        );
 
         if self.state == PopoverFormState::Open
             && let Some(on_st) = self.on_state
@@ -1078,41 +868,30 @@ impl<S: 'static> CardStack<S> {
                             .w_full()
                             .align(Align::Center)
                             .gap(8.0)
-                            .child(
-                                row()
-                                    .pad_xy(8.0, 2.0)
-                                    .radius(t.radii.pill)
-                                    .fill(tone_tint(t, Tone::Accent))
-                                    .child(
-                                        text(card.tag.clone())
-                                            .font_size(11.0)
-                                            .weight(t.text.weight.medium)
-                                            .color(tone_ink(t, Tone::Accent)),
-                                    ),
-                            )
+                            .child(Tag::new(card.tag.clone()).tone(Tone::Accent).build(cx))
                             .child(el().grow(1.0))
                             .child(
                                 text(format!("{} / {}", active + 1, total))
                                     .family(Family::Mono)
-                                    .font_size(11.0)
+                                    .font_size(t.text.xs.size)
                                     .color(c.text_muted),
                             ),
                     )
                     .child(
                         text(card.title.clone())
-                            .font_size(14.0)
+                            .font_size(t.text.md.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     )
                     .child(
                         text(card.body.clone())
-                            .font_size(12.0)
+                            .font_size(t.text.sm.size)
                             .color(c.text_body)
                             .grow(1.0),
                     )
                     .child(
                         text(card.footer.clone())
-                            .font_size(11.5)
+                            .font_size(t.text.xs.size)
                             .color(c.text_muted),
                     );
 
@@ -1134,25 +913,14 @@ impl<S: 'static> CardStack<S> {
         }
 
         let nav_btn = |slug: &str, ic: Builtin, target: usize, lbl: &str| {
-            let on_ch = self.on_change.clone();
-            let mut b = row()
-                .key(format!("{k}-{slug}"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(lbl)
-                .size(28.0, 28.0)
-                .center()
-                .radius(t.radii.medium)
-                .fill(c.sunken)
-                .hover_fill(hover_surface(t, c.sunken))
-                .pressed_fill(held(t))
-                .border(1.0, control_border(t))
-                .animate(quick(t))
-                .child(icon(ic).size(13.0).color(c.text_strong).el());
-            if let Some(cb) = on_ch {
-                b = b.on_press_with(move |s, a| cb(s, a, target));
+            let mut b = IconButton::new(format!("{k}-{slug}"), lbl, ic)
+                .variant(ButtonVariant::Secondary)
+                .size(ButtonSize::Compact)
+                .disabled(total <= 1);
+            if let Some(cb) = self.on_change.clone() {
+                b = b.on_press(move |s, a| cb(s, a, target));
             }
-            pressable(t, b, total <= 1)
+            b.build(cx)
         };
 
         let mut dots = row().align(Align::Center).gap(6.0);
@@ -1194,16 +962,17 @@ impl<S: 'static> CardStack<S> {
                 "Next card",
             ));
 
-        col()
-            .key(self.key)
-            .w_full()
-            .pad(t.spacing.s4)
-            .gap(10.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(deck)
-            .child(controls)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .w_full()
+                .pad(t.spacing.s4)
+                .gap(10.0)
+                .child(deck)
+                .child(controls),
+        )
     }
 }
 
@@ -1367,13 +1136,13 @@ impl<S: 'static> OrbitDiagram<S> {
                     .size(56.0, 56.0)
                     .center()
                     .gap(2.0)
-                    .radius(28.0)
+                    .radius(t.radii.pill)
                     .fill(tone_tint(t, Tone::Accent))
                     .border(1.5, c.accent)
                     .child(icon(Builtin::Blocks).size(15.0).color(c.accent).el())
                     .child(
                         text(self.hub_label)
-                            .font_size(11.0)
+                            .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
                             .color(tone_ink(t, Tone::Accent)),
                     ),
@@ -1394,7 +1163,7 @@ impl<S: 'static> OrbitDiagram<S> {
                 .top(pt.y - 17.0)
                 .size(34.0, 34.0)
                 .center()
-                .radius(17.0)
+                .radius(t.radii.pill)
                 .fill(if is_sel { c.accent } else { c.raised })
                 .hover_fill(if is_sel {
                     c.accent.mix(Color::WHITE, 0.08)
@@ -1415,16 +1184,17 @@ impl<S: 'static> OrbitDiagram<S> {
             stage = stage.child(pressable(t, tile, false));
         }
 
-        let mut root = col()
-            .key(self.key)
-            .w_full()
-            .pad(t.spacing.s4)
-            .gap(10.0)
-            .align(Align::Center)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(stage);
+        let mut root = card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .w_full()
+                .pad(t.spacing.s4)
+                .gap(10.0)
+                .align(Align::Center)
+                .child(stage),
+        );
 
         if let Some(node) = self.nodes.get(sel_idx) {
             root = root.child(
@@ -1446,13 +1216,13 @@ impl<S: 'static> OrbitDiagram<S> {
                             .gap(2.0)
                             .child(
                                 text(node.name.clone())
-                                    .font_size(12.5)
+                                    .font_size(t.text.sm.size)
                                     .weight(t.text.weight.semibold)
                                     .color(c.text_strong),
                             )
                             .child(
                                 text(node.detail.clone())
-                                    .font_size(11.5)
+                                    .font_size(t.text.xs.size)
                                     .color(c.text_muted),
                             ),
                     )
@@ -1462,7 +1232,7 @@ impl<S: 'static> OrbitDiagram<S> {
                         } else {
                             "Outer ring"
                         })
-                        .font_size(11.0)
+                        .font_size(t.text.xs.size)
                         .color(c.text_muted),
                     ),
             );
@@ -1581,35 +1351,14 @@ impl<S: 'static> DrilldownPanel<S> {
 
         let mut header = row().w_full().align(Align::Center).gap(8.0);
         if self.depth > 0 {
-            let mut back_btn = row()
-                .key(format!("{k}-back"))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label("Back")
-                .align(Align::Center)
-                .gap(4.0)
-                .pad_xy(8.0, 5.0)
-                .radius(t.radii.small)
-                .fill(c.sunken)
-                .hover_fill(hover_surface(t, c.sunken))
-                .border(1.0, control_border(t))
-                .animate(quick(t))
-                .child(
-                    icon(Builtin::ChevronLeft)
-                        .size(12.0)
-                        .color(c.text_strong)
-                        .el(),
-                )
-                .child(
-                    text("Back")
-                        .font_size(11.5)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_strong),
-                );
+            let mut back_btn = Button::new(format!("{k}-back"), "Back")
+                .variant(ButtonVariant::Outline)
+                .size(ButtonSize::XSmall)
+                .icon(Builtin::ChevronLeft);
             if let Some(cb) = self.on_back.clone() {
-                back_btn = back_btn.on_press_with(move |s, a| cb(s, a));
+                back_btn = back_btn.on_press(move |s, a| cb(s, a));
             }
-            header = header.child(pressable(t, back_btn, false));
+            header = header.child(back_btn.build(cx));
         }
 
         header = header
@@ -1620,18 +1369,22 @@ impl<S: 'static> DrilldownPanel<S> {
                     .gap(2.0)
                     .child(
                         text(self.view.title)
-                            .font_size(13.5)
+                            .font_size(t.text.sm.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     )
-                    .child(text(self.view.subtitle).font_size(11.5).color(c.text_muted)),
+                    .child(
+                        text(self.view.subtitle)
+                            .font_size(t.text.xs.size)
+                            .color(c.text_muted),
+                    ),
             )
             .child(
                 text(format!("Level {}", self.depth + 1))
                     .shrink(0.0)
                     .wrap(false)
                     .family(Family::Mono)
-                    .font_size(11.0)
+                    .font_size(t.text.xs.size)
                     .color(c.text_muted),
             );
 
@@ -1642,23 +1395,10 @@ impl<S: 'static> DrilldownPanel<S> {
             .enter(reveal_slip(5.0));
 
         for act in self.view.actions {
-            let act_id = act.id.clone();
-            let on_sel = self.on_select.clone();
-            let mut row_el = row()
-                .key(format!("{k}-item-{}", act.id))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(act.label.clone())
+            let mut line = row()
                 .w_full()
                 .align(Align::Center)
                 .gap(10.0)
-                .pad_xy(12.0, 9.0)
-                .radius(t.radii.medium)
-                .fill(c.sunken)
-                .hover_fill(hover_surface(t, c.sunken))
-                .pressed_fill(held_surface(t, c.sunken))
-                .border(1.0, c.line)
-                .animate(quick(t))
                 .child(icon(act.icon).size(15.0).color(c.accent).el())
                 .child(
                     col()
@@ -1666,38 +1406,53 @@ impl<S: 'static> DrilldownPanel<S> {
                         .min_w(0.0)
                         .gap(2.0)
                         .child(
-                            text(act.label)
-                                .font_size(12.5)
+                            text(act.label.clone())
+                                .font_size(t.text.sm.size)
                                 .weight(t.text.weight.medium)
                                 .color(c.text_strong),
                         )
-                        .child(text(act.detail).font_size(11.5).color(c.text_muted)),
+                        .child(
+                            text(act.detail)
+                                .font_size(t.text.xs.size)
+                                .color(c.text_muted),
+                        ),
                 );
             if act.navigates {
-                row_el = row_el.child(
+                line = line.child(
                     icon(Builtin::ChevronRight)
                         .size(13.0)
                         .color(c.text_muted)
                         .el(),
                 );
             }
-            if let Some(cb) = on_sel {
-                row_el = row_el.on_press_with(move |s, a| cb(s, a, act_id.clone()));
-            }
-            list = list.child(pressable(t, row_el, false));
+            // A row is a button whether or not the app listens, so the keyboard reaches it.
+            let on_sel = self.on_select.clone();
+            let act_id = act.id.clone();
+            let card = Card::new()
+                .key(format!("{k}-item-{}", act.id))
+                .style(CardStyle::Sunken)
+                .pad(t.spacing.s3)
+                .child(line)
+                .on_press(act.label, move |s, a| {
+                    if let Some(cb) = &on_sel {
+                        cb(s, a, act_id.clone());
+                    }
+                });
+            list = list.child(card.build(cx).w_full());
         }
 
-        let mut root = col()
-            .key(self.key)
-            .w_full()
-            .pad(t.spacing.s4)
-            .gap(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(header)
-            .child(el().w_full().h(1.0).fill(c.line))
-            .child(list);
+        let mut root = card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .w_full()
+                .pad(t.spacing.s4)
+                .gap(12.0)
+                .child(header)
+                .child(Divider::horizontal().build(cx))
+                .child(list),
+        );
 
         if self.depth > 0
             && let Some(on_back) = self.on_back

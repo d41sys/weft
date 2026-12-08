@@ -379,6 +379,7 @@ macro_rules! shared_builders {
 pub struct Button<S> {
     parts: Parts<S>,
     glyph: Option<Builtin>,
+    trailing: Option<Builtin>,
 }
 
 impl<S: 'static> Button<S> {
@@ -388,6 +389,7 @@ impl<S: 'static> Button<S> {
         Button {
             parts: Parts::new(key.into(), label.into(), ButtonVariant::Primary),
             glyph: None,
+            trailing: None,
         }
     }
 
@@ -396,6 +398,13 @@ impl<S: 'static> Button<S> {
     /// A picture before the words.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.glyph = Some(glyph);
+        self
+    }
+
+    /// A picture after the words, such as a chevron or an arrow, at the same size as
+    /// [`Button::icon`]. It stays while the button is loading.
+    pub fn trailing_icon(mut self, glyph: Builtin) -> Self {
+        self.trailing = Some(glyph);
         self
     }
 
@@ -410,12 +419,16 @@ impl<S: 'static> Button<S> {
         } else if let Some(g) = self.glyph {
             b = b.child(icon(g).size(size.glyph()).color(skin.ink).el());
         }
-        b.child(
+        b = b.child(
             text(self.parts.label.clone())
                 .font_size(size.text(t))
                 .weight(t.text.weight.medium)
                 .color(skin.ink),
-        )
+        );
+        match self.trailing {
+            Some(g) => b.child(icon(g).size(size.glyph()).color(skin.ink).el()),
+            None => b,
+        }
     }
 }
 
