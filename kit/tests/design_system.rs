@@ -1789,6 +1789,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "node_graph",
                 "page",
                 "prompt_grid",
+                "scene3d",
                 "settings",
                 "studio_collab",
                 "suggest",
