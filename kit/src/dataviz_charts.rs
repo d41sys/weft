@@ -444,7 +444,7 @@ impl<S: 'static> FunnelChart<S> {
                 .child(el().w(0.0).grow(pad_frac));
 
             let r = row()
-                .key(format!("fn-{i}"))
+                .key(format!("{}:row:{i}", self.key))
                 .w_full()
                 .align(Align::Center)
                 .gap(8.0)

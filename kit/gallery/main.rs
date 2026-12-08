@@ -316,11 +316,8 @@ mod tests {
                 keys(&tree, &mut all);
                 all.sort_unstable();
                 for pair in all.windows(2) {
-                    // FunnelChart keys its rows `fn-<i>` without its own key
-                    // (`kit/src/dataviz_charts.rs`), so the page's two funnels share them.
-                    let kit_funnel = entry.id == "funnel-chart" && pair[0].starts_with("fn-");
                     let dup = (entry.id, pair[0].to_string());
-                    if pair[0] == pair[1] && !kit_funnel && twice.last() != Some(&dup) {
+                    if pair[0] == pair[1] && twice.last() != Some(&dup) {
                         twice.push(dup);
                     }
                 }
