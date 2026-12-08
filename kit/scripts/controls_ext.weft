@@ -1,5 +1,5 @@
 # Extended controls & vector icon catalog: Link, TextInput, NumberInput, DateField, RadioCards,
-# Radar, Meter, ContextMenu, Rich Tooltip, SearchBar + 72-icon catalog.
+# Radar, LinearGauge, ContextMenu, Rich Tooltip, SearchBar + the built-in icon catalog.
 #
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/controls_ext.weft
 
