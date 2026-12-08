@@ -44,7 +44,7 @@ pub fn shaders(s: &Kit, cx: &Cx) -> El<Kit> {
                 s.sh_frost,
                 s.sh_playing,
             )
-            .copied(s.sh_copied)
+            .copy("Copy code", s.sh_copied)
             .on_select(|k: &mut Kit, _, p| {
                 k.sh_preset = p;
                 k.sh_copied = false;

@@ -17,6 +17,7 @@ use crate::card::{CardStyle, card_frame};
 use crate::chart::{LineChart, LineSeries};
 use crate::check::Switch;
 use crate::choice::Tone;
+use crate::code_block::CodeBlock;
 use crate::desktop_pro::{ApiKeyEntry, ApiKeyManager, UsageMeter, UsageQuota};
 use crate::divider::Divider;
 use crate::donut_chart::{DonutChart, DonutSlice};
@@ -26,12 +27,11 @@ use crate::look::{
 };
 use crate::radio_cards::{RadioCard, RadioCards};
 use crate::segment_track::{Segment, SegmentTrack};
-use crate::snippet::Snippet;
 use crate::status_indicator::{StatusIndicator, StatusState};
 use crate::tag::{Tag, TagSize};
 
 // ---------------------------------------------------------------------------
-// 1. HeroSection (21st-Century Product Hero + CLI Snippet + Trust Bar)
+// 1. HeroSection (21st-Century Product Hero + CLI Command + Trust Bar)
 // ---------------------------------------------------------------------------
 
 /// One metric pill shown in the bottom trust bar of a [`HeroSection`].
@@ -55,7 +55,7 @@ impl HeroStat {
 
 /// Composed product / welcome hero section
 /// combining an announcement pill, display typography, dual primary/secondary CTAs, a live
-/// copyable CLI [`Snippet`], and a 4-up trust/metrics footer bar.
+/// copyable CLI [`CodeBlock::command`], and a 4-up trust/metrics footer bar.
 pub struct HeroSection<S> {
     key: Key,
     badge: String,
@@ -65,6 +65,7 @@ pub struct HeroSection<S> {
     secondary_cta: Option<String>,
     command: Option<String>,
     command_copied: bool,
+    command_copy: String,
     stats: Vec<HeroStat>,
     on_primary: Option<Action<S>>,
     on_secondary: Option<Action<S>>,
@@ -89,6 +90,7 @@ impl<S: 'static> HeroSection<S> {
             secondary_cta: None,
             command: None,
             command_copied: false,
+            command_copy: String::new(),
             stats: Vec::new(),
             on_primary: None,
             on_secondary: None,
@@ -102,9 +104,16 @@ impl<S: 'static> HeroSection<S> {
         self
     }
 
-    /// Embeds a copyable CLI install [`Snippet`] beneath the CTA buttons.
-    pub fn command(mut self, cmd: impl Into<String>, copied: bool) -> Self {
+    /// Embeds a copyable CLI install command ([`CodeBlock::command`]) beneath the CTA buttons:
+    /// `copy` names its copy button, `copied` shows the button's check.
+    pub fn command(
+        mut self,
+        cmd: impl Into<String>,
+        copy: impl Into<String>,
+        copied: bool,
+    ) -> Self {
         self.command = Some(cmd.into());
+        self.command_copy = copy.into();
         self.command_copied = copied;
         self
     }
@@ -185,8 +194,9 @@ impl<S: 'static> HeroSection<S> {
             .child(ctas);
 
         if let Some(cmd) = self.command {
-            let mut snip =
-                Snippet::new(format!("{}:snip", self.key), cmd).copied(self.command_copied);
+            let mut snip = CodeBlock::new(format!("{}:snip", self.key), "sh", cmd)
+                .command("$")
+                .copy(self.command_copy, self.command_copied);
             if let Some(cb) = self.on_copy_command {
                 snip = snip.on_copy(move |s, a| cb(s, a));
             }

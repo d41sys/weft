@@ -58,8 +58,8 @@ mod chat_ui;
 mod check;
 mod check_tree;
 mod choice;
+mod code_block;
 mod code_editor;
-mod code_view;
 mod color_input;
 mod color_picker;
 mod color_wheel;
@@ -150,7 +150,6 @@ mod sidebar;
 mod signature_pad;
 mod slider;
 mod slope_waterfall;
-mod snippet;
 mod sortable;
 mod split;
 mod split_button;
@@ -222,8 +221,10 @@ pub use chat_ui::{
 pub use check::{Check, Checkbox, RadioGroup, Switch, SwitchSize};
 pub use check_tree::{CheckTree, CheckTreeNode, toggle_check_node};
 pub use choice::{Choice, Tone};
+pub use code_block::{
+    CodeBlock, CodeTab, LineMark, LineNumberGutter, LineSelection, code_lines, diff_marks,
+};
 pub use code_editor::{CodeEditor, IndentStyle, matching_bracket};
-pub use code_view::{CodeView, LineMark, LineNumberGutter, LineSelection};
 pub use color_input::{ColorFormat, ColorInput, ColorInputModel, parse_color_text};
 pub use color_picker::{ColorPicker, Hsv};
 pub use color_wheel::{ColorWheel, angle_from_point};
@@ -314,9 +315,9 @@ pub use media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
 pub use menubar::{Menubar, MenubarMenu, MenubarModel};
 pub use meter::Meter;
 pub use motion_kit::{
-    CardStack, CodeTabItem, CodeTabs, DrilldownAction, DrilldownPanel, DrilldownView,
-    ExpandableToolbar, OrbitDiagram, OrbitNode, PopoverForm, PopoverFormOption, PopoverFormState,
-    StackCardItem, ToolbarSection, card_stack_offset, orbit_node_position,
+    CardStack, DrilldownAction, DrilldownPanel, DrilldownView, ExpandableToolbar, OrbitDiagram,
+    OrbitNode, PopoverForm, PopoverFormOption, PopoverFormState, StackCardItem, ToolbarSection,
+    card_stack_offset, orbit_node_position,
 };
 pub use multi_select::{MultiSelect, MultiSelectModel, MultiSelectOption, toggle_value};
 pub use node_graph::{GraphEdge, GraphNode, NodeGraph};
@@ -368,7 +369,6 @@ pub use slope_waterfall::{
     BridgeWaterfall, SlopeChart, SlopeItem, WaterfallBar, WaterfallKind, WaterfallStep,
     compute_bridge_steps, slope_bounds,
 };
-pub use snippet::Snippet;
 pub use sortable::{SortableItem, SortableList, SortableMove};
 pub use split::{Split, SplitAxis, SplitModel};
 pub use split_button::SplitButton;
@@ -448,6 +448,9 @@ pub mod primitives {
     pub use crate::breadcrumb::{Breadcrumb, Crumb};
     pub use crate::button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
     pub use crate::card::{Card, CardStyle};
+    pub use crate::code_block::{
+        CodeBlock, CodeTab, LineMark, LineNumberGutter, LineSelection, code_lines, diff_marks,
+    };
     pub use crate::containers::{
         Accordion, AccordionItem, Collapsible, Grip, List, ListItem, RollingText,
     };
@@ -493,7 +496,6 @@ pub mod primitives {
         AspectRatio, AvatarGroup, Carousel, Rating, StatCard, StepItem, StepState, Steps,
     };
     pub use crate::sidebar::{Sidebar, SidebarModel, SidebarRow, SidebarSection};
-    pub use crate::snippet::Snippet;
     pub use crate::split::{Split, SplitAxis, SplitModel};
     pub use crate::status_bar::{StatusBar, StatusBarItem};
     pub use crate::status_indicator::{StatusIndicator, StatusSize, StatusState};
@@ -630,7 +632,6 @@ pub mod modules {
         WorkingIndicator, default_emojis, filter_emojis, voice_bar_levels,
     };
     pub use crate::code_editor::{CodeEditor, IndentStyle, matching_bracket};
-    pub use crate::code_view::{CodeView, LineMark, LineNumberGutter, LineSelection};
     pub use crate::command::{Command, CommandGroup, CommandItem, CommandModel, CommandPalette};
     pub use crate::commerce_nav::{
         FeatureMatrix, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow, MatrixTier, NavMenuLink,
@@ -656,9 +657,9 @@ pub mod modules {
     pub use crate::kanban::{KanbanBoard, KanbanCard, KanbanColumn, KanbanMove, apply_kanban_move};
     pub use crate::media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
     pub use crate::motion_kit::{
-        CardStack, CodeTabItem, CodeTabs, DrilldownAction, DrilldownPanel, DrilldownView,
-        ExpandableToolbar, OrbitDiagram, OrbitNode, PopoverForm, PopoverFormOption,
-        PopoverFormState, StackCardItem, ToolbarSection, card_stack_offset, orbit_node_position,
+        CardStack, DrilldownAction, DrilldownPanel, DrilldownView, ExpandableToolbar, OrbitDiagram,
+        OrbitNode, PopoverForm, PopoverFormOption, PopoverFormState, StackCardItem, ToolbarSection,
+        card_stack_offset, orbit_node_position,
     };
     pub use crate::node_graph::{GraphEdge, GraphNode, NodeGraph};
     pub use crate::page::Page;

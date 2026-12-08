@@ -300,12 +300,12 @@ generic @0,0,1100,900
            text @875.5,634,171.5,16 t="Ember Bloom"
            generic @1053,642,0,0
           text @875.5,653,177.5,13 t="Dither & Retro"
-     group #sh-studio:code @249,688,814,40 lb="Command snippet"
+     group #sh-studio:code @249,688,814,40
       generic @262,700,759,16 sc=0,0,0,0 end
        generic @262,700,759,16
         text @262,700,16.07,16 t="rs"
         text @286.07,700,586.64,16 t="ShaderBackdrop::new(\"hero\", ShaderPreset::Borealis).phase(0.43).build(cx)"
-      button #sh-studio:code:copy @1029,694,28,28 lb="Copy command" tab
+      button #sh-studio:code:copy @1029,694,28,28 lb="Copy code" tab
        image @1036,701,14,14 deco
    generic @232,761,848,152
     generic @232,761,416,152

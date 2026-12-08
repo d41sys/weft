@@ -1,12 +1,12 @@
-//! Patterns & Ops showcase: [`Gauge`], [`Sparkline`], [`StatusIndicator`], [`Snippet`], [`ActionBar`],
+//! Patterns & Ops showcase: [`Gauge`], [`Sparkline`], [`StatusIndicator`], [`CodeBlock`], [`ActionBar`],
 //! [`Popconfirm`],
 //! [`DateRangePicker`], [`Transfer`], and [`ResultView`].
 
 use weft::{Align, Builtin, Cx, El, Family, Side, col, row, text, wrap_row};
 use weft_kit::{
-    ActionBar, ActionBarItem, Button, ButtonSize, ButtonVariant, DateRange, DateRangePicker,
-    DateValue, Gauge, Popconfirm, ResultKind, ResultView, Snippet, Sparkline, StatusIndicator,
-    StatusState, Toggle, Tone, Transfer, TransferItem,
+    ActionBar, ActionBarItem, Button, ButtonSize, ButtonVariant, CodeBlock, DateRange,
+    DateRangePicker, DateValue, Gauge, Popconfirm, ResultKind, ResultView, Sparkline,
+    StatusIndicator, StatusState, Toggle, Tone, Transfer, TransferItem,
 };
 
 use super::readout;
@@ -113,7 +113,7 @@ pub fn patterns(s: &Kit, cx: &Cx) -> El<Kit> {
         ),
     );
 
-    // 2. StatusIndicator & Snippet
+    // 2. StatusIndicator & CodeBlock command
     let statuses = wrap_row()
         .w_full()
         .gap(14.0)
@@ -142,22 +142,26 @@ pub fn patterns(s: &Kit, cx: &Cx) -> El<Kit> {
                 .key("pat-st-off")
                 .build(cx),
         );
-    let snippet_single = Snippet::new("pat-snip-1", "cargo add weft-kit")
-        .copied(s.pat_snip_copied)
+    let snippet_single = CodeBlock::new("pat-snip-1", "sh", "cargo add weft-kit")
+        .command("$")
+        .copy("Copy command", s.pat_snip_copied)
         .on_copy(|k: &mut Kit, _| {
             k.pat_snip_copied = true;
             k.pat_note = "Copied CLI install command".into();
         })
         .build(cx);
-    let snippet_multi = Snippet::multi(
+    let snippet_multi = CodeBlock::new(
         "pat-snip-2",
-        ["cargo test -p weft-kit", "cargo run --bin kit-gallery"],
+        "sh",
+        "cargo test -p weft-kit\ncargo run --bin kit-gallery",
     )
+    .command("$")
+    .copy("Copy command", false)
     .tone(Tone::Accent)
     .on_copy(|k: &mut Kit, _| k.pat_note = "Copied test + gallery commands".into())
     .build(cx);
     let status_panel = panel(
-        "StatusIndicator & Snippet",
+        "StatusIndicator & CodeBlock command",
         "Semantic live pulse dots and copyable monospace CLI command snippets.",
         col()
             .w_full()

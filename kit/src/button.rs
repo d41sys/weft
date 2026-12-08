@@ -4,7 +4,9 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Builtin, Color, ColorExt, Cursor, Cx, El, Icon, Key, Role, Theme, icon, row, text};
+use weft::{
+    Act, Builtin, Color, ColorExt, Cursor, Cx, El, Icon, Key, Role, Theme, icon, row, text,
+};
 
 use crate::choice::Tone;
 use crate::look::{
