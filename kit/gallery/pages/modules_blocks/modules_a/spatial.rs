@@ -265,7 +265,7 @@ pub fn scene(s: &App, cx: &Cx) -> El<App> {
                         })
                         .mesh_version(m.mesh as u64)
                         .size(660.0, 320.0)
-                        .color(t.colors.accent)
+                        .color(t.colors.warning)
                         .build(cx),
                     )
                     .child(readout(
@@ -283,7 +283,7 @@ pub fn scene(s: &App, cx: &Cx) -> El<App> {
     &s.camera, |s: &mut App| &mut s.camera)
     .mesh_version(s.mesh_version)
     .size(660.0, 320.0)
-    .color(t.colors.accent)
+    .color(t.colors.warning)
     .build(cx)"#,
             )
             .note("It is drawn on the CPU with flat light; mesh_version tells it when the mesh changed."),
@@ -296,8 +296,8 @@ pub fn scene(s: &App, cx: &Cx) -> El<App> {
                     "scene-spinner",
                     "Spinning cube",
                     Rc::clone(&m.meshes[2]),
-                    &m.camera,
-                    |s: &mut App| &mut st(s).camera,
+                    &m.spin_camera,
+                    |s: &mut App| &mut st(s).spin_camera,
                 )
                 .size(240.0, 200.0)
                 .color(t.colors.success)
@@ -365,7 +365,9 @@ pub fn node_graph(s: &App, cx: &Cx) -> El<App> {
                         cx,
                     )),
             )
-            .description("Nodes with named sockets and the wires between them; pressing a node selects it.")
+            .description(
+                "Nodes with named sockets and the wires between them; pressing a node selects it.",
+            )
             .code(
                 r#"NodeGraph::new("graph", [
     GraphNode::new("load", "Load documents", 20.0, 40.0).outputs(["docs"]),
@@ -450,7 +452,9 @@ pub fn schematic(s: &App, cx: &Cx) -> El<App> {
     .on_select(|s: &mut App, _, id| s.part = Some(id))
     .build(cx)"#,
             )
-            .note("A part takes a tone only when something is wrong, and its note says so in words.")
+            .note(
+                "A part takes a tone only when something is wrong, and its note says so in words.",
+            )
             .note("With on_select each part is a button named by its label."),
         )
         .build(s, cx)

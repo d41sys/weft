@@ -26,9 +26,7 @@ pub fn reaction_bar(s: &App, cx: &Cx) -> El<App> {
                     .child(
                         ReactionBar::new("reaction-bar-post", m.reactions.iter().cloned())
                             .on_toggle(|s: &mut App, _, id| {
-                                if let Some(r) =
-                                    st(s).reactions.iter_mut().find(|r| r.id == id)
-                                {
+                                if let Some(r) = st(s).reactions.iter_mut().find(|r| r.id == id) {
                                     r.reacted = !r.reacted;
                                     if r.reacted {
                                         r.count += 1;
@@ -153,8 +151,16 @@ fn profiles() -> [SocialLink; 4] {
     [
         SocialLink::new("GitHub", Brand::GitHub.icon(), "https://github.com/weft"),
         SocialLink::new("X", Brand::X.icon(), "https://x.com/weft"),
-        SocialLink::new("Bluesky", Brand::Bluesky.icon(), "https://bsky.app/profile/weft.dev"),
-        SocialLink::new("YouTube", Brand::YouTube.icon(), "https://youtube.com/@weft"),
+        SocialLink::new(
+            "Bluesky",
+            Brand::Bluesky.icon(),
+            "https://bsky.app/profile/weft.dev",
+        ),
+        SocialLink::new(
+            "YouTube",
+            Brand::YouTube.icon(),
+            "https://youtube.com/@weft",
+        ),
     ]
 }
 

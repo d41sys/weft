@@ -6,8 +6,8 @@ use weft_kit::{
     AiMascot, Attachment, Button, ButtonSize, ButtonVariant, Card, CardStyle, ChatMessage,
     Composer, ConversationItem, IconButton, MascotPanel, MascotState, MessageRole, Presence,
     Segmented, StatusBar, StatusBarItem, Suggestion, Switch, Text, TextInk, Tone, Trigger,
-    TypingIndicator, VoiceState, VoiceVariant, WorkingIndicator, VoiceVisualizer, WindowTitlebar, Workspace,
-    WorkspaceHost, WorkspaceLabels, WorkspaceModel,
+    TypingIndicator, VoiceState, VoiceVariant, VoiceVisualizer, WindowTitlebar, WorkingIndicator,
+    Workspace, WorkspaceHost, WorkspaceLabels, WorkspaceModel,
 };
 
 use super::{readout, st};
@@ -398,7 +398,9 @@ pub fn working_indicator(s: &App, cx: &Cx) -> El<App> {
                             .build(cx),
                     ),
             )
-            .description("A spinning arc and a verb, fixed or cycling; idle_label shows once it stops.")
+            .description(
+                "A spinning arc and a verb, fixed or cycling; idle_label shows once it stops.",
+            )
             .code(
                 r#"WorkingIndicator::new("working", "Inspecting shaders…")
     .verbs(["Inspecting shaders…", "Checking contrast…", "Running the tests…"])
@@ -538,7 +540,9 @@ pub fn ai_mascot(s: &App, cx: &Cx) -> El<App> {
                             .build(cx),
                     ),
             )
-            .description("Idle, listening, thinking, speaking or in error; it moves only while not idle.")
+            .description(
+                "Idle, listening, thinking, speaking or in error; it moves only while not idle.",
+            )
             .code(
                 r#"AiMascot::new("mascot", "Assistant")
     .state(MascotState::Thinking)

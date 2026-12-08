@@ -450,7 +450,8 @@ schema.apply(col().child(body))"#,
         .build(s, cx)
 }
 
-pub const EDITOR_SOURCE: &str = "fn main() {\n    let name = \"weft\";\n    println!(\"Hello, {name}!\");\n}\n";
+pub const EDITOR_SOURCE: &str =
+    "fn main() {\n    let name = \"weft\";\n    println!(\"Hello, {name}!\");\n}\n";
 
 pub fn code_editor(s: &App, cx: &Cx) -> El<App> {
     let m = &s.modules_blocks.modules_a;
@@ -535,9 +536,12 @@ pub fn terminal(s: &App, cx: &Cx) -> El<App> {
                     .w_full()
                     .gap(t.spacing.s2)
                     .child(
-                        Terminal::new("terminal-main", "zsh — weft", &m.terminal, |s: &mut App| {
-                            &mut st(s).terminal
-                        })
+                        Terminal::new(
+                            "terminal-main",
+                            "zsh — weft",
+                            &m.terminal,
+                            |s: &mut App| &mut st(s).terminal,
+                        )
                         .prompt("~/weft $")
                         .placeholder("Type help")
                         .height(240.0)
@@ -547,13 +551,12 @@ pub fn terminal(s: &App, cx: &Cx) -> El<App> {
                                 "help" => term.push(TerminalLine::output(
                                     "Commands: help, status, clear, fail",
                                 )),
-                                "status" => term.push(TerminalLine::toned(
-                                    Tone::Success,
-                                    "All 36 pages built",
-                                )),
+                                "status" => term
+                                    .push(TerminalLine::toned(Tone::Success, "All 36 pages built")),
                                 "clear" => term.clear(),
-                                "fail" => term
-                                    .push(TerminalLine::toned(Tone::Danger, "error: it failed")),
+                                "fail" => {
+                                    term.push(TerminalLine::toned(Tone::Danger, "error: it failed"))
+                                }
                                 other => term.push(TerminalLine::toned(
                                     Tone::Warning,
                                     format!("command not found: {other}"),
