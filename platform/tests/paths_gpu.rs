@@ -17,10 +17,11 @@ struct Rig {
     device: &'static wgpu::Device,
     queue: &'static wgpu::Queue,
     fonts: FontSystem,
-    renderer: Renderer,
+    renderer: Option<Renderer>,
 }
 
 fn rig() -> Option<Rig> {
+    let _guard = weft_platform::shared_headless_lock();
     // One device for the whole test process: the system's Vulkan library is not safe to start
     // from several test threads at once.
     let Ok((device, queue)) = weft_platform::shared_headless_device() else {
@@ -32,12 +33,25 @@ fn rig() -> Option<Rig> {
         device,
         queue,
         fonts: FontSystem::new(),
-        renderer,
+        renderer: Some(renderer),
     })
+}
+
+impl Drop for Rig {
+    fn drop(&mut self) {
+        let _guard = weft_platform::shared_headless_lock();
+        let _ = self.device.poll(wgpu::PollType::wait_indefinitely());
+        if let Some(r) = self.renderer.as_mut() {
+            r.release();
+        }
+        self.renderer = None;
+        let _ = self.device.poll(wgpu::PollType::wait_indefinitely());
+    }
 }
 
 impl Rig {
     fn draw(&mut self, w: f32, h: f32, scale: f32, cmds: Vec<Cmd>) -> RgbaImage {
+        let _guard = weft_platform::shared_headless_lock();
         let list = DisplayList {
             cmds,
             clear: Color::WHITE,
@@ -45,6 +59,8 @@ impl Rig {
             scale,
         };
         self.renderer
+            .as_mut()
+            .expect("rig renderer")
             .render_to_image(self.device, self.queue, &mut self.fonts, &list)
     }
 }
@@ -462,34 +478,40 @@ fn a_path_that_changes_between_frames_is_redrawn_and_the_old_one_is_gone() {
         scale: 1.0,
     };
     let (w, h) = (40, 20);
-    let target = rig.device.create_texture(&wgpu::TextureDescriptor {
-        label: Some("target"),
-        size: wgpu::Extent3d {
-            width: w,
-            height: h,
-            depth_or_array_layers: 1,
-        },
-        mip_level_count: 1,
-        sample_count: 1,
-        dimension: wgpu::TextureDimension::D2,
-        format: wgpu::TextureFormat::Rgba8Unorm,
-        usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
-        view_formats: &[],
-    });
-    let view = target.create_view(&Default::default());
-    // Frames are drawn into the retained texture with damage: the second frame draws only
-    // what changed, and has to leave nothing of the first.
     let mut stats = Vec::new();
-    for end in [1.0, 0.5, 0.25] {
-        stats.push(rig.renderer.render(
-            rig.device,
-            rig.queue,
-            &mut rig.fonts,
-            &list(end),
-            &view,
-            w,
-            h,
-        ));
+    {
+        let _guard = weft_platform::shared_headless_lock();
+        let target = rig.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("target"),
+            size: wgpu::Extent3d {
+                width: w,
+                height: h,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: wgpu::TextureFormat::Rgba8Unorm,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+            view_formats: &[],
+        });
+        let view = target.create_view(&Default::default());
+        // Frames are drawn into the retained texture with damage: the second frame draws only
+        // what changed, and has to leave nothing of the first.
+        for end in [1.0, 0.5, 0.25] {
+            stats.push(rig.renderer.as_mut().expect("rig renderer").render(
+                rig.device,
+                rig.queue,
+                &mut rig.fonts,
+                &list(end),
+                &view,
+                w,
+                h,
+            ));
+        }
+        let _ = rig.device.poll(wgpu::PollType::wait_indefinitely());
+        drop(view);
+        drop(target);
     }
     assert!(stats[1].damage.is_some() && stats[2].damage.is_some());
     // The picture after the last frame is the same as drawing it from nothing.

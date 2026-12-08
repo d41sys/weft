@@ -13,9 +13,9 @@ media = ["weft-core/media"]
 full = ["kit", "md", "media"]
 
 [dependencies]
-weft-core = { path = "../core", default-features = false }
-weft-kit = { path = "../kit", optional = true }
-weft-md = { path = "../md", optional = true }
+weft-core = { path = "../core", version = "0.1.0", default-features = false }
+weft-kit = { path = "../kit", version = "0.1.0", optional = true }
+weft-md = { path = "../md", version = "0.1.0", optional = true }
 
 [lints]
 workspace = true

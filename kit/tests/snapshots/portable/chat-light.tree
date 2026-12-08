@@ -1,113 +1,197 @@
 generic @0,0,1100,1000
  list #sidebar @12,12,200,976 lb="Pages"
-  generic @21,21,182,55
-   text @33,33,158,31 t="weft kit"
-  listitem #nav-actions @21,78,182,32 lb="Buttons and menus" tab
-   text @33,84.5,136.57,19 t="Buttons and menus"
-  listitem #nav-controls @21,112,182,32 lb="Form controls" tab
-   text @33,118.5,97.77,19 t="Form controls"
-  listitem #nav-feedback @21,146,182,32 lb="Feedback" tab
-   text @33,152.5,69.49,19 t="Feedback"
-  listitem #nav-shell @21,180,182,32 lb="Containers and shell" tab
-   text @33,186.5,144.73,19 t="Containers and shell"
-  listitem #nav-chat @21,214,182,32 lb="Chat" tab
-   text @33,220.5,34.15,19 t="Chat"
-  listitem #nav-media @21,248,182,32 lb="Video and sound" tab
-   text @33,254.5,119.64,19 t="Video and sound"
-  listitem #nav-data @21,282,182,32 lb="Data" tab
-   text @33,288.5,32.65,19 t="Data"
+  generic @21,21,182,53
+   text @33,29,158,21 t="weft kit"
+   text @33,52,158,14 t="Zinc tokens · Solar Icons"
+  generic @21,80,182,1
+  generic @21,87,182,669 sc=0,0,0,0 end
+   listitem #nav-actions @21,87,182,26 lb="Buttons and menus" tab
+    text @33,92,118.36,16 t="Buttons and menus"
+   listitem #nav-controls @21,115,182,26 lb="Form controls" tab
+    text @33,120,84.73,16 t="Form controls"
+   listitem #nav-inputs @21,143,182,26 lb="Pickers and inputs" tab
+    text @33,148,112.77,16 t="Pickers and inputs"
+   listitem #nav-display @21,171,182,26 lb="Display" tab
+    text @33,176,44.92,16 t="Display"
+   listitem #nav-feedback @21,199,182,26 lb="Feedback" tab
+    text @33,204,60.23,16 t="Feedback"
+   listitem #nav-shell @21,227,182,26 lb="Containers and shell" tab
+    text @33,232,125.43,16 t="Containers and shell"
+   listitem #nav-studio @21,255,182,26 lb="Charts and code" tab
+    text @33,260,101.58,16 t="Charts and code"
+   listitem #nav-blocks @21,283,182,26 lb="Blocks and patterns" tab
+    text @33,288,122.11,16 t="Blocks and patterns"
+   listitem #nav-rune @21,311,182,26 lb="Rune & icons" tab
+    text @33,316,79.91,16 t="Rune & icons"
+   listitem #nav-workspace @21,339,182,26 lb="Workspace & viz" tab
+    text @33,344,102.75,16 t="Workspace & viz"
+   listitem #nav-pro @21,367,182,26 lb="Editor & pro" tab
+    text @33,372,71.86,16 t="Editor & pro"
+   listitem #nav-patterns @21,395,182,26 lb="Patterns & ops" tab
+    text @33,400,89.5,16 t="Patterns & ops"
+   listitem #nav-systems @21,423,182,26 lb="Systems & studio" tab
+    text @33,428,105.85,16 t="Systems & studio"
+   listitem #nav-devtools @21,451,182,26 lb="DevTools & data" tab
+    text @33,456,99.11,16 t="DevTools & data"
+   listitem #nav-creative @21,479,182,26 lb="Creative studio" tab
+    text @33,484,92.57,16 t="Creative studio"
+   listitem #nav-ai @21,507,182,26 lb="AI & spatial" tab
+    text @33,512,68.24,16 t="AI & spatial"
+   listitem #nav-chat @21,535,182,26 lb="Chat" tab
+    text @33,540,29.16,16 t="Chat"
+   listitem #nav-media @21,563,182,26 lb="Video and sound" tab
+    text @33,568,103.69,16 t="Video and sound"
+   listitem #nav-data @21,591,182,26 lb="Data" tab
+    text @33,596,28.3,16 t="Data"
+  generic @21,762,182,1
+  generic @21,769,182,210
+   generic @25,773,174,46
+    text @25,773,174,14 t="Design"
+    radiogroup #gallery-design @25,791,174,28 lb="Design style"
+     generic @27,793,170,24
+      generic @27,793,0,24
+      generic #gallery-design:pill @27,793,56.67,24
+      generic @83.67,793,113.33,24
+     radio #gallery-design:0 @27,793,56.67,24 lb="Zinc" ck tab
+      text @43.94,798,22.78,14 t="Zinc"
+     radio #gallery-design:1 @83.67,793,56.67,24 lb="Penta" ck=false tab
+      text @97.15,798,29.71,14 t="Penta"
+     radio #gallery-design:2 @140.33,793,56.67,24 lb="Classic" ck=false tab
+      text @149.95,798,37.44,14 t="Classic"
+   generic @25,827,174,46
+    text @25,827,174,14 t="Appearance"
+    radiogroup #gallery-scheme @25,845,174,28 lb="Color scheme"
+     generic @27,847,170,24
+      generic @27,847,0,24
+      generic #gallery-scheme:pill @27,847,85,24
+      generic @112,847,85,24
+     radio #gallery-scheme:0 @27,847,85,24 lb="Light" ck tab
+      text @56.42,852,26.17,14 t="Light"
+     radio #gallery-scheme:1 @112,847,85,24 lb="Dark" ck=false tab
+      text @142.27,852,24.47,14 t="Dark"
+   generic @25,881,174,40
+    text @25,881,174,14 t="Accent"
+    group #gallery-accent @25,899,174,22 lb="Accent color"
+     radio #gallery-accent:native @25,899,22,22 lb="Default accent" ck tab
+      generic @28,902,16,16
+     radio #gallery-accent:cyan @55,899,22,22 lb="Tern Cyan" ck=false tab
+      generic @58,902,16,16
+     radio #gallery-accent:cobalt @85,899,22,22 lb="Cobalt" ck=false tab
+      generic @88,902,16,16
+     radio #gallery-accent:emerald @115,899,22,22 lb="Emerald" ck=false tab
+      generic @118,902,16,16
+     radio #gallery-accent:amber @145,899,22,22 lb="Amber" ck=false tab
+      generic @148,902,16,16
+     radio #gallery-accent:rose @175,899,22,22 lb="Rose" ck=false tab
+      generic @178,902,16,16
+   generic @25,929,174,46
+    text @25,929,174,14 t="Corners"
+    radiogroup #gallery-corners @25,947,174,28 lb="Corner style"
+     generic @27,949,170,24
+      generic @27,949,113.33,24
+      generic #gallery-corners:pill @140.33,949,56.67,24
+      generic @197,949,0,24
+     radio #gallery-corners:0 @27,949,56.67,24 lb="Sharp" ck=false tab
+      text @39.94,954,30.79,14 t="Sharp"
+     radio #gallery-corners:1 @83.67,949,56.67,24 lb="Soft" ck=false tab
+      text @101.53,954,20.95,14 t="Soft"
+     radio #gallery-corners:2 @140.33,949,56.67,24 lb="Round" ck tab
+      text @151.84,954,33.66,14 t="Round"
  generic #page-chat @224,12,864,976
-  generic @232,20,848,69
+  generic @232,20,848,51
    heading @232,20,848,31 t="Chat"
-   text @232,51,848,38 t="A long conversation with find (Cmd+F), messages that end with their time, and a composer with suggestions for @ and /."
-  generic @232,105,560,506
-   generic @232,105,560,400
-    generic #chat-scroll @233,106,558,398 sc=0,0,0,4573
-     list #chat-list @233,106,554.31,4971 ls=80,0,19
-      generic #m0 @233,106,554.31,51 i=0
-       text @245,114,530.31,16 t="Ada"
-       text #body-0 @245,130,530.31,19 t="Can you send the résumé before Friday?"
-        text @747.1,133,28.21,16 t="9:00"
-      generic #m1 @233,157,554.31,51 i=1
-       text @245,165,530.31,16 t="Abel"
-       text #body-1 @245,181,530.31,19 t="Please check the ＣＡＦＥ sign in the header, it is set in full-width letters."
-        text @748.2,184,27.11,16 t="9:07"
-      generic #m2 @233,208,554.31,51 i=2
-       text @245,216,530.31,16 t="Zed"
-       text #body-2 @245,232,530.31,19 t="The new build is green, ship it."
-        text @749.82,235,25.49,16 t="9:14"
-      generic #m3 @233,259,554.31,70 i=3
-       text @245,267,530.31,16 t="Ada"
-       text #body-3 @245,283,530.31,38 t="Thanks! I merged it and left a few comments about the spacing under the title."
-        text @750.29,305,25.02,16 t="9:21"
-      generic #m4 @233,329,554.31,51 i=4
-       text @245,337,530.31,16 t="Abel"
-       text #body-4 @245,353,530.31,19 t="Reviewing the design notes now."
-        text @747.53,356,27.78,16 t="9:28"
-      generic #m5 @233,380,554.31,51 i=5
-       text @245,388,530.31,16 t="Zed"
-       text #body-5 @245,404,530.31,19 t="Sure, I will attach the café report as well."
-        text @747.76,407,27.55,16 t="9:35"
-      generic #m6 @233,431,554.31,51 i=6
-       text @245,439,530.31,16 t="Ada"
-       text #body-6 @245,455,530.31,19 t="Done."
-        text @747.18,458,28.13,16 t="9:42"
-      generic #m7 @233,482,554.31,70 i=7
-       text @245,490,530.31,16 t="Abel"
-       text #body-7 @245,506,530.31,38 t="Lunch at the Café on Main Street, or somewhere quieter that has room for the whole team?"
-        text @747.04,528,28.27,16 t="9:49"
-      generic #m8 @233,552,554.31,51 i=8
-       text @245,560,530.31,16 t="Zed"
-       text #body-8 @245,576,530.31,19 t="Sure, I will attach the café report as well."
-        text @747.73,579,27.58,16 t="9:56"
-      generic #m9 @233,603,554.31,51 i=9
-       text @245,611,530.31,16 t="Ada"
-       text #body-9 @245,627,530.31,19 t="Done."
-        text @747.27,630,28.04,16 t="9:03"
-      generic #m10 @233,654,554.31,70 i=10
-       text @245,662,530.31,16 t="Abel"
-       text #body-10 @245,678,530.31,38 t="Lunch at the Café on Main Street, or somewhere quieter that has room for the whole team?"
-        text @750.01,700,25.3,16 t="9:10"
-      generic #m11 @233,724,554.31,51 i=11
-       text @245,732,530.31,16 t="Zed"
-       text #body-11 @245,748,530.31,19 t="Can you send the résumé before Friday?"
-        text @750.86,751,24.45,16 t="9:17"
-      generic #m12 @233,775,554.31,67 i=12
-       text @245,783,530.31,16 t="Ada"
-       text #body-12 @245,799,530.31,35 t="Please check the ＣＡＦＥ sign in the header, it is set in full-width letters."
-        text @741.95,818,33.36,16 t="10:24"
-      generic #m13 @233,842,554.31,51 i=13
-       text @245,850,530.31,16 t="Abel"
-       text #body-13 @245,866,530.31,19 t="The new build is green, ship it."
-        text @744.76,869,30.55,16 t="10:31"
-      generic #m14 @233,893,554.31,70 i=14
-       text @245,901,530.31,16 t="Zed"
-       text #body-14 @245,917,530.31,38 t="Thanks! I merged it and left a few comments about the spacing under the title."
-        text @742,939,33.31,16 t="10:38"
-      generic #m15 @233,963,554.31,51 i=15
-       text @245,971,530.31,16 t="Ada"
-       text #body-15 @245,987,530.31,19 t="Reviewing the design notes now."
-        text @741.96,990,33.34,16 t="10:45"
-      generic #m16 @233,1014,554.31,51 i=16
-       text @245,1022,530.31,16 t="Abel"
-       text #body-16 @245,1038,530.31,19 t="The new build is green, ship it."
-        text @742.43,1041,32.87,16 t="10:52"
-      generic #m17 @233,1065,554.31,70 i=17
-       text @245,1073,530.31,16 t="Zed"
-       text #body-17 @245,1089,530.31,38 t="Thanks! I merged it and left a few comments about the spacing under the title."
-        text @742.3,1111,33.01,16 t="10:59"
-      generic #m18 @233,1135,554.31,51 i=18
-       text @245,1143,530.31,16 t="Ada"
-       text #body-18 @245,1159,530.31,19 t="Reviewing the design notes now."
-        text @741.81,1162,33.5,16 t="10:06"
-      generic #m19 @233,1186,554.31,51 i=19
-       text @245,1194,530.31,16 t="Abel"
-       text #body-19 @245,1210,530.31,19 t="Sure, I will attach the café report as well."
-        text @744.76,1213,30.55,16 t="10:13"
-   group #composer @232,517,560,46 lb="Message"
-    textbox #composer:field @233,518,558,44 lb="Message" v="" ph="Message the team: @ mentions, / commands" multi tab sc=0,0,0,0 end
-   generic @232,575,560,36
-    button #chat-attach @232,575,108.93,36 lb="Attach a file" tab
-     text @249,585,74.93,16 t="Attach a file"
-    text #chat-readout @352.93,585,157.14,16 t="80 messages, 0 files sent"
+   text @232,55,848,16 t="A long conversation with find (Cmd+F), messages that end with their time, and a composer with suggestions for @ and /."
+  generic @232,87,760,526
+   generic @232,87,760,424
+    generic #chat-scroll @233,88,758,422 sc=0,0,0,4446
+     list #chat-list @233,92,702.78,4860 ls=80,0,19
+      generic #m0 @233,92,702.78,51 i=0
+       text @245,100,678.78,16 t="Ada"
+       text #body-0 @245,116,678.78,19 t="Can you send the résumé before Friday?"
+        text @895.57,119,28.21,16 t="9:00"
+      generic #m1 @233,143,702.78,51 i=1
+       text @245,151,678.78,16 t="Abel"
+       text #body-1 @245,167,678.78,19 t="Please check the ＣＡＦＥ sign in the header, it is set in full-width letters."
+        text @896.67,170,27.11,16 t="9:07"
+      generic #m2 @233,194,702.78,51 i=2
+       text @245,202,678.78,16 t="Zed"
+       text #body-2 @245,218,678.78,19 t="The new build is green, ship it."
+        text @898.29,221,25.49,16 t="9:14"
+      generic #m3 @233,245,702.78,51 i=3
+       text @245,253,678.78,16 t="Ada"
+       text #body-3 @245,269,678.78,19 t="Thanks! I merged it and left a few comments about the spacing under the title."
+        text @898.76,272,25.02,16 t="9:21"
+      generic #m4 @233,296,702.78,51 i=4
+       text @245,304,678.78,16 t="Abel"
+       text #body-4 @245,320,678.78,19 t="Reviewing the design notes now."
+        text @896.01,323,27.78,16 t="9:28"
+      generic #m5 @233,347,702.78,51 i=5
+       text @245,355,678.78,16 t="Zed"
+       text #body-5 @245,371,678.78,19 t="Sure, I will attach the café report as well."
+        text @896.23,374,27.55,16 t="9:35"
+      generic #m6 @233,398,702.78,51 i=6
+       text @245,406,678.78,16 t="Ada"
+       text #body-6 @245,422,678.78,19 t="Done."
+        text @895.65,425,28.13,16 t="9:42"
+      generic #m7 @233,449,702.78,51 i=7
+       text @245,457,678.78,16 t="Abel"
+       text #body-7 @245,473,678.78,19 t="Lunch at the Café on Main Street, or somewhere quieter that has room for the whole team?"
+        text @895.52,476,28.27,16 t="9:49"
+      generic #m8 @233,500,702.78,51 i=8
+       text @245,508,678.78,16 t="Zed"
+       text #body-8 @245,524,678.78,19 t="Sure, I will attach the café report as well."
+        text @896.2,527,27.58,16 t="9:56"
+      generic #m9 @233,551,702.78,51 i=9
+       text @245,559,678.78,16 t="Ada"
+       text #body-9 @245,575,678.78,19 t="Done."
+        text @895.75,578,28.04,16 t="9:03"
+      generic #m10 @233,602,702.78,51 i=10
+       text @245,610,678.78,16 t="Abel"
+       text #body-10 @245,626,678.78,19 t="Lunch at the Café on Main Street, or somewhere quieter that has room for the whole team?"
+        text @898.49,629,25.3,16 t="9:10"
+      generic #m11 @233,653,702.78,51 i=11
+       text @245,661,678.78,16 t="Zed"
+       text #body-11 @245,677,678.78,19 t="Can you send the résumé before Friday?"
+        text @899.33,680,24.45,16 t="9:17"
+      generic #m12 @233,704,702.78,51 i=12
+       text @245,712,678.78,16 t="Ada"
+       text #body-12 @245,728,678.78,19 t="Please check the ＣＡＦＥ sign in the header, it is set in full-width letters."
+        text @890.43,731,33.36,16 t="10:24"
+      generic #m13 @233,755,702.78,51 i=13
+       text @245,763,678.78,16 t="Abel"
+       text #body-13 @245,779,678.78,19 t="The new build is green, ship it."
+        text @893.23,782,30.55,16 t="10:31"
+      generic #m14 @233,806,702.78,51 i=14
+       text @245,814,678.78,16 t="Zed"
+       text #body-14 @245,830,678.78,19 t="Thanks! I merged it and left a few comments about the spacing under the title."
+        text @890.48,833,33.31,16 t="10:38"
+      generic #m15 @233,857,702.78,51 i=15
+       text @245,865,678.78,16 t="Ada"
+       text #body-15 @245,881,678.78,19 t="Reviewing the design notes now."
+        text @890.44,884,33.34,16 t="10:45"
+      generic #m16 @233,908,702.78,51 i=16
+       text @245,916,678.78,16 t="Abel"
+       text #body-16 @245,932,678.78,19 t="The new build is green, ship it."
+        text @890.91,935,32.87,16 t="10:52"
+      generic #m17 @233,959,702.78,51 i=17
+       text @245,967,678.78,16 t="Zed"
+       text #body-17 @245,983,678.78,19 t="Thanks! I merged it and left a few comments about the spacing under the title."
+        text @890.78,986,33.01,16 t="10:59"
+      generic #m18 @233,1010,702.78,51 i=18
+       text @245,1018,678.78,16 t="Ada"
+       text #body-18 @245,1034,678.78,19 t="Reviewing the design notes now."
+        text @890.29,1037,33.5,16 t="10:06"
+      generic #m19 @233,1061,702.78,51 i=19
+       text @245,1069,678.78,16 t="Abel"
+       text #body-19 @245,1085,678.78,19 t="Sure, I will attach the café report as well."
+        text @893.23,1088,30.55,16 t="10:13"
+   group #composer @232,523,760,42 lb="Message"
+    generic @233,524,758,40
+     textbox #composer:field @239,532,708,26 lb="Message" v="" ph="Message the team: @ mentions, / commands" multi tab sc=0,0,0,0 end
+     button #composer:send @955,530,28,28 lb="Send" dis
+      image @962,537,14,14 deco dis
+   generic @232,577,760,36
+    button #chat-attach @232,577,107.98,36 lb="Attach a file" tab
+     text @249,587,73.98,16 t="Attach a file"
+    text #chat-readout @351.98,587,157.14,16 t="80 messages, 0 files sent"
  group #toasts @1084,984,0,0 lb="Notifications"

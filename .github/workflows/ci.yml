@@ -13,7 +13,7 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: bash scripts/check-security.sh
       - run: cargo test --workspace --locked
-      - run: cargo run -p weft --example hello --locked -- --script core/scripts/hello.weft
+      - run: cargo run -p weft-core --example hello --locked -- --script core/scripts/hello.weft
       # The app: a release build in a bundle, signed ad hoc.
       - run: scripts/bundle-macos.sh
       - uses: actions/upload-artifact@v4
@@ -44,8 +44,8 @@ jobs:
       # The tests that need scripts the bundled font has no letters for use the system's fonts.
       - name: Tests that need the fonts of the system
         run: |
-          cargo test -p weft --locked --test rich mixed_scripts_all_have_glyphs
-          cargo test -p weft --locked --test corners_tracking the_theme_has_a_serif_family
+          cargo test -p weft-core --locked --test rich mixed_scripts_all_have_glyphs
+          cargo test -p weft-core --locked --test corners_tracking the_theme_has_a_serif_family
         env:
           WEFT_FONTS: ""
       - run: scripts/bundle-linux.sh
@@ -66,8 +66,8 @@ jobs:
       - run: cargo test --workspace --locked
       - name: Tests that need the fonts of the system
         run: |
-          cargo test -p weft --locked --test rich mixed_scripts_all_have_glyphs
-          cargo test -p weft --locked --test corners_tracking the_theme_has_a_serif_family
+          cargo test -p weft-core --locked --test rich mixed_scripts_all_have_glyphs
+          cargo test -p weft-core --locked --test corners_tracking the_theme_has_a_serif_family
         env:
           WEFT_FONTS: ""
       - run: ./scripts/bundle-windows.ps1
@@ -80,10 +80,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: EmbarkStudios/cargo-deny-action@v2
-      - uses: rustsec/audit-check@v2.0.0
+      - uses: taiki-e/install-action@v2
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          tool: cargo-deny,cargo-audit
+      - name: Ensure pinned Rust toolchain
+        run: cargo --version
+      - name: Check dependencies with cargo-deny
+        run: cargo deny --all-features check
+      - name: Audit Cargo.lock with cargo-audit
+        run: cargo audit
       - name: Verify zero patches and < 250 crate dependency closure
         run: bash scripts/check-security.sh
 

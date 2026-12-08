@@ -1,0 +1,648 @@
+generic @0,0,1100,900
+ list #sidebar @12,12,200,876 lb="Pages"
+  generic @21,21,182,53
+   text @33,29,158,21 t="weft kit"
+   text @33,52,158,14 t="Zinc tokens · Solar Icons"
+  generic @21,80,182,1
+  generic @21,87,182,569 sc=0,0,0,0 end
+   listitem #nav-actions @21,87,182,26 lb="Buttons and menus" tab
+    text @33,92,118.36,16 t="Buttons and menus"
+   listitem #nav-controls @21,115,182,26 lb="Form controls" tab
+    text @33,120,84.73,16 t="Form controls"
+   listitem #nav-inputs @21,143,182,26 lb="Pickers and inputs" tab
+    text @33,148,112.77,16 t="Pickers and inputs"
+   listitem #nav-display @21,171,182,26 lb="Display" tab
+    text @33,176,44.92,16 t="Display"
+   listitem #nav-feedback @21,199,182,26 lb="Feedback" tab
+    text @33,204,60.23,16 t="Feedback"
+   listitem #nav-shell @21,227,182,26 lb="Containers and shell" tab
+    text @33,232,125.43,16 t="Containers and shell"
+   listitem #nav-studio @21,255,182,26 lb="Charts and code" tab
+    text @33,260,101.58,16 t="Charts and code"
+   listitem #nav-blocks @21,283,182,26 lb="Blocks and patterns" tab
+    text @33,288,122.11,16 t="Blocks and patterns"
+   listitem #nav-rune @21,311,182,26 lb="Rune & icons" tab
+    text @33,316,80.58,16 t="Rune & icons"
+   listitem #nav-workspace @21,339,182,26 lb="Workspace & viz" tab
+    text @33,344,102.75,16 t="Workspace & viz"
+   listitem #nav-pro @21,367,182,26 lb="Editor & pro" tab
+    text @33,372,71.86,16 t="Editor & pro"
+   listitem #nav-patterns @21,395,182,26 lb="Patterns & ops" tab
+    text @33,400,89.5,16 t="Patterns & ops"
+   listitem #nav-systems @21,423,182,26 lb="Systems & studio" tab
+    text @33,428,105.85,16 t="Systems & studio"
+   listitem #nav-devtools @21,451,182,26 lb="DevTools & data" tab
+    text @33,456,99.11,16 t="DevTools & data"
+   listitem #nav-creative @21,479,182,26 lb="Creative studio" tab
+    text @33,484,92.57,16 t="Creative studio"
+   listitem #nav-ai @21,507,182,26 lb="AI & spatial" tab
+    text @33,512,68.24,16 t="AI & spatial"
+   listitem #nav-chat @21,535,182,26 lb="Chat" tab
+    text @33,540,28.74,16 t="Chat"
+   listitem #nav-media @21,563,182,26 lb="Video and sound" tab
+    text @33,568,103.69,16 t="Video and sound"
+   listitem #nav-data @21,591,182,26 lb="Data" tab
+    text @33,596,28.3,16 t="Data"
+  generic @21,662,182,1
+  generic @21,669,182,210
+   generic @25,673,174,46
+    text @25,673,174,14 t="Design"
+    radiogroup #gallery-design @25,691,174,28 lb="Design style"
+     generic @27,693,170,24
+      generic @27,693,0,24
+      generic #gallery-design:pill @27,693,58,24
+      generic @85,693,112,24
+     radio #gallery-design:0 @27,693,56.67,24 lb="Zinc" ck tab
+      text @43.94,698,22.78,14 t="Zinc"
+     radio #gallery-design:1 @83.67,693,56.67,24 lb="Penta" ck=false tab
+      text @97.15,698,29.71,14 t="Penta"
+     radio #gallery-design:2 @140.33,693,56.67,24 lb="Classic" ck=false tab
+      text @149.95,698,37.44,14 t="Classic"
+   generic @25,727,174,46
+    text @25,727,174,14 t="Appearance"
+    radiogroup #gallery-scheme @25,745,174,28 lb="Color scheme"
+     generic @27,747,170,24
+      generic @27,747,84,24
+      generic #gallery-scheme:pill @111,747,86,24
+      generic @197,747,0,24
+     radio #gallery-scheme:0 @27,747,85,24 lb="Light" ck=false tab
+      text @56.63,752,25.73,14 t="Light"
+     radio #gallery-scheme:1 @112,747,85,24 lb="Dark" ck tab
+      text @142.12,752,24.76,14 t="Dark"
+   generic @25,781,174,40
+    text @25,781,174,14 t="Accent"
+    group #gallery-accent @25,799,174,22 lb="Accent color"
+     radio #gallery-accent:native @25,799,22,22 lb="Default accent" ck tab
+      generic @28,802,16,16
+     radio #gallery-accent:cyan @55,799,22,22 lb="Tern Cyan" ck=false tab
+      generic @58,802,16,16
+     radio #gallery-accent:cobalt @85,799,22,22 lb="Cobalt" ck=false tab
+      generic @88,802,16,16
+     radio #gallery-accent:emerald @115,799,22,22 lb="Emerald" ck=false tab
+      generic @118,802,16,16
+     radio #gallery-accent:amber @145,799,22,22 lb="Amber" ck=false tab
+      generic @148,802,16,16
+     radio #gallery-accent:rose @175,799,22,22 lb="Rose" ck=false tab
+      generic @178,802,16,16
+   generic @25,829,174,46
+    text @25,829,174,14 t="Corners"
+    radiogroup #gallery-corners @25,847,174,28 lb="Corner style"
+     generic @27,849,170,24
+      generic @27,849,112,24
+      generic #gallery-corners:pill @139,849,58,24
+      generic @197,849,0,24
+     radio #gallery-corners:0 @27,849,56.67,24 lb="Sharp" ck=false tab
+      text @39.94,854,30.79,14 t="Sharp"
+     radio #gallery-corners:1 @83.67,849,56.67,24 lb="Soft" ck=false tab
+      text @101.53,854,20.95,14 t="Soft"
+     radio #gallery-corners:2 @140.33,849,56.67,24 lb="Round" ck tab
+      text @151.84,854,33.66,14 t="Round"
+ generic #page-rune @224,12,864,876
+  generic @232,20,848,67
+   heading @232,20,848,31 t="Rune & icons"
+   text @232,55,848,32 t="TextInput, drag-to-scrub NumberField, segmented DateField, RadioCards, Radar, Meter, Link, ContextMenu, rich Tooltip, SearchBar, and the full searchable 72-icon Solar Linear catalog."
+  generic @232,103,848,777 sc=0,0,0,872
+   generic @232,103,848,261
+    generic @232,103,416,261
+     generic @249,120,382,49
+      heading @249,120,382,19 t="TextInput"
+      text @249,141,382,28 t="Leading icons, clear button, password reveal, inline copy, and invalid state."
+     generic @249,181,382,166
+      generic #rune-ti-user @249,181,382,36
+       image @261,191.5,15,15 deco
+       textbox #rune-ti-user:input @282,182,311,34 lb="Workspace slug" v="weft-studio" ph="Type workspace name…" sel=[11,11] caret=11 tab sc=0,0,0,0 end
+       button #rune-ti-user:clear @599,189,20,20 lb="Clear" tab
+        image @603,193,12,12 deco
+      generic #rune-ti-pass @249,227,382,36
+       image @261,237.5,15,15 deco
+       textbox #rune-ti-pass:input @282,228,307,34 lb="Password" v="hunter2-metal" ph="Enter secret" sel=[13,13] caret=13 tab sc=0,0,0,0 end
+       button #rune-ti-pass:reveal @595,233,24,24 lb="Hide password" tab
+        image @600,238,14,14 deco
+      generic #rune-ti-token @249,273,382,32
+       text @259,279.5,332,19 t="wft_live_9f4a21c8e0b3"
+       button #rune-ti-token:copy @597,277,24,24 lb="Copy" tab
+        image @602,282,14,14 deco
+      generic #rune-ti-invalid @249,315,382,32
+       textbox #rune-ti-invalid:input @259,316,342,30 lb="Webhook URL" v="http://invalid-host" ph="" sel=[19,19] caret=19 tab sc=0,0,0,0 end
+       image @607,324,14,14 deco
+    generic @664,103,416,261
+     generic @681,120,382,49
+      heading @681,120,382,19 t="NumberField & DateField"
+      text @681,141,382,28 t="Drag W / Opacity handles horizontally to scrub (Shift = 0.1×, Alt = 10×); arrows step DateField."
+     generic @681,181,382,108
+      generic @681,181,382,36
+       generic #rune-nf-w @681,181,187,36
+        generic #rune-nf-w:scrub @682,182,31.03,34
+         text @692,192,11.03,14 t="W"
+        generic @713.03,182,1,34
+        textbox #rune-nf-w:input @714.03,182,124.47,34 lb="Width" v="1100" sel=[4,4] caret=4 tab sc=0,0,0,0 end
+        generic @838.51,182,28.49,34
+         text @846.51,192,12.49,14 t="px"
+       generic #rune-nf-op @876,181,187,36
+        generic #rune-nf-op:scrub @877,182,27.22,34
+         text @887,192,7.22,14 t="α"
+        generic @904.22,182,1,34
+        textbox #rune-nf-op:input @905.22,182,129.98,34 lb="Opacity" v="92" sel=[2,2] caret=2 tab sc=0,0,0,0 end
+        generic @1035.2,182,26.8,34
+         text @1043.2,192,10.8,14 t="%"
+      generic @681,227,382,36
+       group #rune-df @681,227,157.04,36 lb="Release date"
+        image @692,237.5,15,15 deco
+        slider #rune-df:seg:0 @709,233,47.06,24 lb="Year" tab
+         text @714,235.5,37.06,19 t="2026"
+        text @758.06,237,4.68,16 t="/"
+        slider #rune-df:seg:1 @764.75,233,25.25,24 lb="Month" tab
+         text @769.75,235.5,15.25,19 t="12"
+        text @791.99,237,4.68,16 t="/"
+        slider #rune-df:seg:2 @798.68,233,28.36,24 lb="Day" tab
+         text @803.68,235.5,18.36,19 t="05"
+       text @848.04,238,83.46,14 t="ISO 2026-12-05"
+      text #rune-scrub-note @681,273,382,16 t="Width 1100 px · Opacity 92%"
+   generic @232,380,848,154
+    generic @249,397,814,19
+     heading @249,397,711.27,19 t="RadioCards (RadioSurface)"
+     text #rune-tier-note @960.27,398.5,102.73,16 t="Active: Balanced"
+    radiogroup #rune-radio-cards @249,428,814,89 lb="Rendering profile"
+     radio #rune-radio-cards:0 @249,428,263,89 lb="Metal 120 Hz" ck=false tab
+      generic @264,443,233,20
+       image @264,445,16,16 deco
+       text @288,443.5,136.84,19 t="Metal 120 Hz"
+       generic @432.84,443,40.16,20
+        text @441.84,446,22.16,14 t="Fast"
+       generic @481,445,16,16
+      text @264,469,233,32 t="Direct Apple Silicon command queue with spring interpolation."
+     radio #rune-radio-cards:1 @524,428,264,89 lb="Balanced" ck tab
+      generic @539.5,443.5,233,20
+       image @539.5,445.5,16,16 deco
+       text @563.5,444,121.07,19 t="Balanced"
+       generic @692.57,443.5,55.93,20
+        text @701.57,446.5,37.93,14 t="Default"
+       generic @756.5,445.5,16,16
+        generic #rune-radio-cards:1:dot @761.5,450.5,6,6
+      text @539.5,469.5,233,32 t="Adaptive frame pacing with zero idle GPU wakeups."
+     radio #rune-radio-cards:2 @800,428,263,89 lb="Low Power" ck=false tab
+      generic @815,443,233,19
+       image @815,444.5,16,16 deco
+       text @839,443,185,19 t="Low Power"
+       generic @1032,444.5,16,16
+      text @815,468,233,32 t="Conserves battery by throttling background loop motion."
+   generic @232,550,848,239
+    generic @232,550,416,239
+     generic @249,567,382,35
+      heading @249,567,382,19 t="Radar & Meter"
+      text @249,588,382,14 t="Live sonar status pulses and semantic threshold gauges."
+     generic @249,614,382,149.8
+      generic @249,614,382,26.8
+       generic @249,614,62.36,26.8
+        status @258,619,16.8,16.8 lb="Live"
+         generic @260.69,621.69,11.42,11.42
+         generic @262.4,623.4,8,8
+        text @280.8,620.4,21.56,14 t="Live"
+       generic @327.36,614,83.4,26.8
+        status @336.36,619,16.8,16.8 lb="Syncing"
+         generic @339.05,621.69,11.42,11.42
+         generic @340.76,623.4,8,8
+        text @359.16,620.4,42.6,14 t="Syncing"
+       generic @426.77,614,66.02,26.8
+        status @435.77,619,16.8,16.8 lb="Alert"
+         generic @438.46,621.69,11.42,11.42
+         generic @440.17,623.4,8,8
+        text @458.57,620.4,25.22,14 t="Alert"
+       generic @508.79,614,59.83,26.8
+        status @517.79,619,16.8,16.8 lb="Idle"
+         generic @522.19,623.4,8,8
+        text @540.59,620.4,19.03,14 t="Idle"
+      progressbar @249,652.8,382,29 lb="CPU budget"
+       generic @249,652.8,382,16
+        text @249,652.8,340.27,16 t="CPU budget"
+        text @589.27,653.8,41.73,14 t="2.39 ms"
+       generic @249,674.8,382,7
+        generic @249,674.8,160.44,7
+        generic @409.44,674.8,221.56,7
+      progressbar @249,693.8,382,29 lb="Memory pressure"
+       generic @249,693.8,382,16
+        text @249,693.8,345.76,16 t="Memory pressure"
+        text @594.76,694.8,36.24,14 t="56 MiB"
+       generic @249,715.8,382,7
+        generic @249,715.8,29.08,7
+        generic @281.08,715.8,29.08,7
+        generic @313.17,715.8,29.08,7
+        generic @345.25,715.8,29.08,7
+        generic @377.33,715.8,29.08,7
+        generic @409.42,715.8,29.08,7
+        generic @441.5,715.8,29.08,7
+        generic @473.58,715.8,29.08,7
+        generic @505.67,715.8,29.08,7
+        generic @537.75,715.8,29.08,7
+        generic @569.83,715.8,29.08,7
+        generic @601.92,715.8,29.08,7
+      progressbar @249,734.8,382,29 lb="Cache quota"
+       generic @249,734.8,382,16
+        text @249,734.8,357.58,16 t="Cache quota"
+        text @606.58,735.8,24.42,14 t="93%"
+       generic @249,756.8,382,7
+        generic @249,756.8,355.26,7
+        generic @604.26,756.8,26.74,7
+    generic @664,550,416,239
+     generic @681,567,382,35
+      heading @681,567,382,19 t="Link, ContextMenu & Rich Tooltip"
+      text @681,588,382,14 t="Accessible links, right-click context menu, and title + description tooltips."
+     generic @681,614,382,158
+      generic @681,614,382,60
+       link #rune-link-docs @681,614,149.39,23 lb="Documentation" tab
+        generic @683,615,145.39,19
+         image @683,617.5,14,14 deco
+         text @702,615,109.39,19 t="Documentation"
+         image @813.9,616.01,16.97,16.97 deco
+        generic @683,635,145.39,1
+       link #rune-link-always @844.39,614,81.81,23 lb="Changelog" tab
+        generic @846.39,615,77.81,19
+         text @846.39,615,77.81,19 t="Changelog"
+        generic @846.39,635,77.81,1
+       link #rune-link-muted @940.19,614,59.64,23 lb="License" tab
+        generic @942.19,615,55.64,19
+         text @942.19,615,55.64,19 t="License"
+        generic @942.19,635,55.64,1
+       link #rune-link-danger @681,651,100.2,23 lb="Revoke token" tab
+        generic @683,652,96.2,19
+         text @683,652,96.2,19 t="Revoke token"
+        generic @683,672,96.2,1
+      generic @681,686,382,28
+       generic #rune-rich-tip:anchor @681,686,130.28,28
+        text @692,693,108.28,14 t="Hover for rich tooltip"
+       text #rune-ctx-note @821.28,692,82.4,16 t="Opened docs"
+      generic #rune-ctx-target @681,726,382,46
+       generic @696,741,352,16
+        image @696,741.5,15,15 deco
+        text @719,741,329,16 t="Right-click here (or Shift+F10) for ContextMenu"
+   generic @232,805,848,277
+    generic @232,805,416,277
+     generic @249,822,382,49
+      heading @249,822,382,19 t="Knobs, Switch Sizes & Rich Segmented"
+      text @249,843,382,28 t="Drag rotary knobs vertically, switch sizes (Small / Medium / Large), and icon segmented pill."
+     generic @249,883,382,178
+      generic @249,883,382,90
+       generic @285.67,883,54,90
+        slider #rune-knob-gain @285.67,883,54,54 lb="Gain" tab
+         image @285.67,883,54,54 deco trim_end=1 trim_start=0
+         image #rune-knob-gain:arc @285.67,883,54,54 deco trim_end=0.72 trim_start=0
+         generic @292.67,890,40,40
+         generic @322.65,900.12,5,5
+        text @300.67,941,23.99,14 t="72%"
+        text @300.89,959,23.55,14 t="Gain"
+       generic @413,883,54,90
+        slider #rune-knob-cut @413,883,54,54 lb="Cutoff" tab
+         image @413,883,54,54 deco trim_end=1 trim_start=0
+         image #rune-knob-cut:arc @413,883,54,54 deco trim_end=0.29 trim_start=0
+         generic @420,890,40,40
+         generic @425.44,899.44,5,5
+        text @420.74,941,38.52,14 t="640 Hz"
+        text @423.83,959,32.34,14 t="Cutoff"
+       generic @540.33,883,54,90
+        slider #rune-knob-mix @540.33,883,54,54 lb="Mix" tab
+         image @540.33,883,54,54 deco trim_end=1 trim_start=0
+         image #rune-knob-mix:arc @540.33,883,54,54 deco trim_end=0.35 trim_start=0
+         generic @547.33,890,40,40
+         generic @555.42,896.47,5,5
+        text @555.11,941,24.45,14 t="35%"
+        text @558.03,959,18.61,14 t="Mix"
+      radiogroup #rune-rich-seg @249,987,382,36 lb="Canvas view"
+       generic @252,990,376,30
+        generic @252,990,0,30
+        generic #rune-rich-seg:pill @252,990,126.67,30
+        generic @378.67,990,249.33,30
+       radio #rune-rich-seg:0 @252,990,125.33,30 lb="Design" ck tab
+        image @283.08,998,14,14 deco
+        text @303.08,997,43.17,16 t="Design"
+       radio #rune-rich-seg:1 @377.33,990,125.33,30 lb="Code" ck=false tab
+        image @413.47,998,14,14 deco
+        text @433.47,997,33.06,16 t="Code"
+       radio #rune-rich-seg:2 @502.67,990,125.33,30 lb="Preview" ck=false tab
+        image @530.61,998,14,14 deco
+        text @550.61,997,49.45,16 t="Preview"
+      generic @249,1037,382,24
+       switch #rune-sw-sm @249,1039.5,75.09,19 lb="Small" ck tab
+        generic @249,1041,28,16
+         generic #rune-sw-sm:knob @263,1043,12,12
+        text @285,1039.5,39.09,19 t="Small"
+       switch #rune-sw-md @340.09,1039,101.9,20 lb="Medium" ck tab
+        generic @340.09,1039,36,20
+         generic #rune-sw-md:knob @358.09,1041,16,16
+        text @384.09,1039.5,57.9,19 t="Medium"
+       switch #rune-sw-lg @457.99,1037,92.62,24 lb="Large" ck=false tab
+        generic @457.99,1037,44,24
+         generic #rune-sw-lg:knob @459.99,1039,20,20
+        text @509.99,1039.5,40.62,19 t="Large"
+    generic @664,805,416,277
+     generic @681,822,382,49
+      heading @681,822,382,19 t="TagInput & Timeline"
+      text @681,843,382,28 t="Type a tag and press Enter/comma (Backspace removes); vertical activity timeline."
+     generic @681,883,382,182
+      generic #rune-tags @681,883,382,38
+       generic @690,890,364,24
+        generic #rune-tags:tag:0 @690,890,65.05,24
+         text @700,895,29.05,14 t="metal"
+         button #rune-tags:tag:0:remove @734.05,894,16,16 lb="Remove metal" tab
+          image @737.05,897,10,10 deco
+        generic #rune-tags:tag:1 @761.05,890,67.21,24
+         text @771.05,895,31.21,14 t="120hz"
+         button #rune-tags:tag:1:remove @807.26,894,16,16 lb="Remove 120hz" tab
+          image @810.26,897,10,10 deco
+        generic #rune-tags:tag:2 @834.26,890,99.95,24
+         text @844.26,895,63.95,14 t="zero-unsafe"
+         button #rune-tags:tag:2:remove @913.21,894,16,16 lb="Remove zero-unsafe" tab
+          image @916.21,897,10,10 deco
+        textbox #rune-tags:input @940.21,890,113.79,24 lb="Project tags" v="" ph="Add tag…" tab sc=0,0,0,0 end
+      list @681,935,382,130
+       listitem @681,935,382,48
+        generic @681,935,22,48
+         generic @681,935,22,22
+          image @686,940,12,12 deco
+         generic @691.5,957,1,26
+        generic @713,935,350,48
+         generic @713,937,350,16
+          text @713,937,298.44,16 t="Metal 120 Hz pipeline verified"
+          text @1019.44,938,43.56,14 t="just now"
+         text @713,955,350,14 t="2.39 ms p99 across 6,000 markdown rows"
+       listitem @681,983,382,48
+        generic @681,983,22,48
+         generic @681,983,22,22
+          image @686,988,12,12 deco
+         generic @691.5,1005,1,26
+        generic @713,983,350,48
+         generic @713,985,350,16
+          text @713,985,303.23,16 t="Rune parity kit landed"
+          text @1024.23,986,38.77,14 t="5m ago"
+         text @713,1003,350,14 t="Knobs, NumberField, DateField, SearchBar, RadioCards"
+       listitem @681,1031,382,34
+        generic @681,1031,22,34
+         generic @681,1031,22,22
+          generic @688,1038,8,8
+        generic @713,1031,350,34
+         generic @713,1033,350,16
+          text @713,1033,308.41,16 t="Zero-unsafe workspace check"
+          text @1029.41,1034,33.59,14 t="1h ago"
+         text @713,1051,350,14 t="151 release crates, 0 [patch.crates-io]"
+   generic @232,1098,848,654
+    generic @249,1115,814,36
+     generic @249,1115.5,462,35
+      heading @249,1115.5,462,19 t="SearchBar & Solar Linear Icon Catalog (72 icons)"
+      text @249,1136.5,462,14 t="Live fuzzy search across all built-in icons. Click any tile to copy its slug."
+     generic @723,1115,340,36
+      search #rune-icon-search @723,1115,340,36 lb="Search icons"
+       image @734,1125.5,15,15 deco
+       textbox #rune-icon-search:input @755,1116,159.95,34 lb="Search icons" v="" ph="Filter icons…" tab sc=0,0,0,0 end
+       group @920.95,1123,43,20 lb="⌘ F"
+        generic @920.95,1123,20,20
+         text @927.35,1126,7.22,14 t="⌘"
+        generic @943.95,1123,20,20
+         text @950.71,1126,6.48,14 t="F"
+       button #rune-icon-search:case @969.95,1122,26.05,22 lb="Match case" ck=false tab
+        text @975.95,1126,14.05,14 t="Aa"
+       button #rune-icon-search:prev @1002,1122,22,22 lb="Previous match" tab
+        image @1006.5,1126.5,13,13 deco
+       button #rune-icon-search:next @1030,1122,22,22 lb="Next match" tab
+        image @1034.5,1126.5,13,13 deco
+    generic @249,1163,814,26
+     generic @249,1163,78.09,26
+      image @259,1169,14,14 deco
+      text @279,1169,38.09,14 t="main.rs"
+     generic @335.09,1163,79.53,26
+      image @345.09,1169,14,14 deco
+      text @365.09,1169,39.53,14 t="App.tsx"
+     generic @422.62,1163,105.31,26
+      image @432.62,1169,14,14 deco
+      text @452.62,1169,65.31,14 t="README.md"
+     generic @535.93,1163,97.07,26
+      image @545.93,1169,14,14 deco
+      text @565.93,1169,57.07,14 t="Cargo.toml"
+     generic @641,1163,86.62,26
+      image @651,1169,14,14 deco
+      text @671,1169,46.62,14 t="hero.png"
+     generic @735.62,1163,96.03,26
+      image @745.62,1169,14,14 deco
+      text @765.62,1169,56.03,14 t="demo.mp4"
+     generic @839.65,1163,96.93,26
+      image @849.65,1169,14,14 deco
+      text @869.65,1169,56.93,14 t="theme.wav"
+     generic @944.58,1163,94.19,26
+      image @954.58,1169,14,14 deco
+      text @974.58,1169,54.19,14 t="bundle.zip"
+    generic @249,1201,814,534
+     generic #rune-ico-plus @249,1201,92,54
+      image @286,1210,18,18 deco
+      text @284.64,1233,20.72,13 t="plus"
+     generic #rune-ico-close @347,1201,92,54
+      image @384,1210,18,18 deco
+      text @379.75,1233,26.5,13 t="close"
+     generic #rune-ico-check @445,1201,92,54
+      image @482,1210,18,18 deco
+      text @475.95,1233,30.09,13 t="check"
+     generic #rune-ico-chevron-up @543,1201,92,54
+      image @580,1210,18,18 deco
+      text @560.11,1233,57.77,13 t="chevron-up"
+     generic #rune-ico-chevron-down @641,1201,92,54
+      image @678,1210,18,18 deco
+      text @650.77,1233,72.46,13 t="chevron-down"
+     generic #rune-ico-chevron-left @739,1201,92,54
+      image @776,1210,18,18 deco
+      text @754.62,1233,60.76,13 t="chevron-left"
+     generic #rune-ico-chevron-right @837,1201,92,54
+      image @874,1210,18,18 deco
+      text @849.09,1233,67.81,13 t="chevron-right"
+     generic #rune-ico-arrow-up @935,1201,92,54
+      image @972,1210,18,18 deco
+      text @958.02,1233,45.96,13 t="arrow-up"
+     generic #rune-ico-arrow-down @249,1261,92,54
+      image @286,1270,18,18 deco
+      text @264.67,1293,60.65,13 t="arrow-down"
+     generic #rune-ico-arrow-left @347,1261,92,54
+      image @384,1270,18,18 deco
+      text @368.53,1293,48.95,13 t="arrow-left"
+     generic #rune-ico-arrow-right @445,1261,92,54
+      image @482,1270,18,18 deco
+      text @463,1293,56,13 t="arrow-right"
+     generic #rune-ico-search @543,1261,92,54
+      image @580,1270,18,18 deco
+      text @572.18,1293,33.65,13 t="search"
+     generic #rune-ico-settings @641,1261,92,54
+      image @678,1270,18,18 deco
+      text @667.37,1293,39.26,13 t="settings"
+     generic #rune-ico-copy @739,1261,92,54
+      image @776,1270,18,18 deco
+      text @772.79,1293,24.42,13 t="copy"
+     generic #rune-ico-trash @837,1261,92,54
+      image @874,1270,18,18 deco
+      text @870.48,1293,25.03,13 t="trash"
+     generic #rune-ico-pencil @935,1261,92,54
+      image @972,1270,18,18 deco
+      text @966.08,1293,29.84,13 t="pencil"
+     generic #rune-ico-send @249,1321,92,54
+      image @286,1330,18,18 deco
+      text @282.85,1353,24.3,13 t="send"
+     generic #rune-ico-stop @347,1321,92,54
+      image @384,1330,18,18 deco
+      text @382.2,1353,21.6,13 t="stop"
+     generic #rune-ico-sidebar @445,1321,92,54
+      image @482,1330,18,18 deco
+      text @472.49,1353,37.02,13 t="sidebar"
+     generic #rune-ico-sun @543,1321,92,54
+      image @580,1330,18,18 deco
+      text @580.02,1353,17.95,13 t="sun"
+     generic #rune-ico-moon @641,1321,92,54
+      image @678,1330,18,18 deco
+      text @673,1353,27.99,13 t="moon"
+     generic #rune-ico-folder @739,1321,92,54
+      image @776,1330,18,18 deco
+      text @770.54,1353,28.92,13 t="folder"
+     generic #rune-ico-file @837,1321,92,54
+      image @874,1330,18,18 deco
+      text @875.45,1353,15.09,13 t="file"
+     generic #rune-ico-dots @935,1321,92,54
+      image @972,1330,18,18 deco
+      text @970.2,1353,21.6,13 t="dots"
+     generic #rune-ico-warning @249,1381,92,54
+      image @286,1390,18,18 deco
+      text @275,1413,40,13 t="warning"
+     generic #rune-ico-play @347,1381,92,54
+      image @384,1390,18,18 deco
+      text @382.69,1413,20.62,13 t="play"
+     generic #rune-ico-pause @445,1381,92,54
+      image @482,1390,18,18 deco
+      text @475.85,1413,30.3,13 t="pause"
+     generic #rune-ico-volume @543,1381,92,54
+      image @580,1390,18,18 deco
+      text @570.97,1413,36.06,13 t="volume"
+     generic #rune-ico-volume-off @641,1381,92,54
+      image @678,1390,18,18 deco
+      text @659.72,1413,54.55,13 t="volume-off"
+     generic #rune-ico-expand @739,1381,92,54
+      image @776,1390,18,18 deco
+      text @766.66,1413,36.68,13 t="expand"
+     generic #rune-ico-shrink @837,1381,92,54
+      image @874,1390,18,18 deco
+      text @867.84,1413,30.32,13 t="shrink"
+     generic #rune-ico-microphone @935,1381,92,54
+      image @972,1390,18,18 deco
+      text @951.46,1413,59.07,13 t="microphone"
+     generic #rune-ico-record @249,1441,92,54
+      image @286,1450,18,18 deco
+      text @278.8,1473,32.4,13 t="record"
+     generic #rune-ico-square-pen @347,1441,92,54
+      image @384,1450,18,18 deco
+      text @364.22,1473,57.56,13 t="square-pen"
+     generic #rune-ico-circle @445,1441,92,54
+      image @482,1450,18,18 deco
+      text @477.51,1473,26.98,13 t="circle"
+     generic #rune-ico-circle-dot @543,1441,92,54
+      image @580,1450,18,18 deco
+      text @565.01,1473,47.97,13 t="circle-dot"
+     generic #rune-ico-circle-check @641,1441,92,54
+      image @678,1450,18,18 deco
+      text @656.05,1473,61.9,13 t="circle-check"
+     generic #rune-ico-circle-alert @739,1441,92,54
+      image @776,1450,18,18 deco
+      text @758.04,1473,53.93,13 t="circle-alert"
+     generic #rune-ico-inbox @837,1441,92,54
+      image @874,1450,18,18 deco
+      text @869.52,1473,26.97,13 t="inbox"
+     generic #rune-ico-clock @935,1441,92,54
+      image @972,1450,18,18 deco
+      text @967.7,1473,26.6,13 t="clock"
+     generic #rune-ico-rotate-ccw @249,1501,92,54
+      image @286,1510,18,18 deco
+      text @267.93,1533,54.14,13 t="rotate-ccw"
+     generic #rune-ico-git-fork @347,1501,92,54
+      image @384,1510,18,18 deco
+      text @374.6,1533,36.8,13 t="git-fork"
+     generic #rune-ico-pin @445,1501,92,54
+      image @482,1510,18,18 deco
+      text @483.41,1533,15.18,13 t="pin"
+     generic #rune-ico-eye @543,1501,92,54
+      image @580,1510,18,18 deco
+      text @580.13,1533,17.73,13 t="eye"
+     generic #rune-ico-eye-off @641,1501,92,54
+      image @678,1510,18,18 deco
+      text @668.89,1533,36.22,13 t="eye-off"
+     generic #rune-ico-paperclip @739,1501,92,54
+      image @776,1510,18,18 deco
+      text @761.86,1533,46.27,13 t="paperclip"
+     generic #rune-ico-blocks @837,1501,92,54
+      image @874,1510,18,18 deco
+      text @866.71,1533,32.57,13 t="blocks"
+     generic #rune-ico-calendar-clock @935,1501,92,54
+      image @972,1510,18,18 deco
+      text @943.92,1533,74.16,13 t="calendar-clock"
+     generic #rune-ico-list-checks @249,1561,92,54
+      image @286,1570,18,18 deco
+      text @267.84,1593,54.32,13 t="list-checks"
+     generic #rune-ico-pen-line @347,1561,92,54
+      image @384,1570,18,18 deco
+      text @372.5,1593,41,13 t="pen-line"
+     generic #rune-ico-book-open @445,1561,92,54
+      image @482,1570,18,18 deco
+      text @463.91,1593,54.19,13 t="book-open"
+     generic #rune-ico-bot @543,1561,92,54
+      image @580,1570,18,18 deco
+      text @580.92,1593,16.16,13 t="bot"
+     generic #rune-ico-brain @641,1561,92,54
+      image @678,1570,18,18 deco
+      text @674.49,1593,25.02,13 t="brain"
+     generic #rune-ico-bug @739,1561,92,54
+      image @776,1570,18,18 deco
+      text @775.46,1593,19.08,13 t="bug"
+     generic #rune-ico-calendar @837,1561,92,54
+      image @874,1570,18,18 deco
+      text @861.43,1593,43.14,13 t="calendar"
+     generic #rune-ico-camera @935,1561,92,54
+      image @972,1570,18,18 deco
+      text @962.42,1593,37.17,13 t="camera"
+     generic #rune-ico-chart-line @249,1621,92,54
+      image @286,1630,18,18 deco
+      text @271.15,1653,47.69,13 t="chart-line"
+     generic #rune-ico-code-xml @347,1621,92,54
+      image @384,1630,18,18 deco
+      text @369.54,1653,46.91,13 t="code-xml"
+     generic #rune-ico-compass @445,1621,92,54
+      image @482,1630,18,18 deco
+      text @468.5,1653,45,13 t="compass"
+     generic #rune-ico-database @543,1621,92,54
+      image @580,1630,18,18 deco
+      text @566.1,1653,45.8,13 t="database"
+     generic #rune-ico-flask-conical @641,1621,92,54
+      image @678,1630,18,18 deco
+      text @655.22,1653,63.56,13 t="flask-conical"
+     generic #rune-ico-globe @739,1621,92,54
+      image @776,1630,18,18 deco
+      text @771.09,1653,27.83,13 t="globe"
+     generic #rune-ico-key-round @837,1621,92,54
+      image @874,1630,18,18 deco
+      text @857.66,1653,50.67,13 t="key-round"
+     generic #rune-ico-leaf @935,1621,92,54
+      image @972,1630,18,18 deco
+      text @971.73,1653,18.55,13 t="leaf"
+     generic #rune-ico-mail @249,1681,92,54
+      image @286,1690,18,18 deco
+      text @284.91,1713,20.18,13 t="mail"
+     generic #rune-ico-music @347,1681,92,54
+      image @384,1690,18,18 deco
+      text @378.25,1713,29.49,13 t="music"
+     generic #rune-ico-rocket @445,1681,92,54
+      image @482,1690,18,18 deco
+      text @475.42,1713,31.16,13 t="rocket"
+     generic #rune-ico-shield @543,1681,92,54
+      image @580,1690,18,18 deco
+      text @574.31,1713,29.39,13 t="shield"
+     generic #rune-ico-sprout @641,1681,92,54
+      image @678,1690,18,18 deco
+      text @671.16,1713,31.69,13 t="sprout"
+     generic #rune-ico-square-terminal @739,1681,92,54
+      image @776,1690,18,18 deco
+      text @748.4,1713,73.19,13 t="square-terminal"
+     generic #rune-ico-wrench @837,1681,92,54
+      image @874,1690,18,18 deco
+      text @864.55,1713,36.9,13 t="wrench"
+     generic #rune-ico-zap @935,1681,92,54
+      image @972,1690,18,18 deco
+      text @971.94,1713,18.12,13 t="zap"
+ group #toasts @1084,884,0,0 lb="Notifications"

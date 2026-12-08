@@ -74,13 +74,13 @@ generic #page @0,0,390,844 hov
     button #row-22 @16,1270,358,56 lb="Ridge 3" i=22
      text @28,1289.5,50.31,17 t="Ridge 3"
      text @362,1289.5,0,17 t=""
- menu #row-menu @195,210,160,115 hov ovl side="bottom"
-  generic @195,210,160,115 hov
-   menuitem #row-menu:0 @200,215,150,32 lb="Open" foc tab
-    text @212,223,126,16 t="Open"
-   menuitem #row-menu:1 @200,247,150,32 lb="Pin" tab
-    text @212,255,126,16 t="Pin"
-   generic @200,279,150,9
-    generic @200,283,150,1
-   menuitem #row-menu:3 @200,288,150,32 lb="Share" tab
-    text @212,296,126,16 t="Share"
+ menu #row-menu @195,210,160,103 hov ovl side="bottom"
+  generic @195,210,160,103 hov
+   menuitem #row-menu:0 @200,215,150,28 lb="Open" foc tab
+    text @210,221,130,16 t="Open"
+   menuitem #row-menu:1 @200,243,150,28 lb="Pin" tab
+    text @210,249,130,16 t="Pin"
+   generic @200,271,150,9
+    generic @200,275,150,1
+   menuitem #row-menu:3 @200,280,150,28 lb="Share" tab
+    text @210,286,130,16 t="Share"
