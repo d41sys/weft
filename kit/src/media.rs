@@ -10,7 +10,7 @@ use weft::{
 
 use crate::button::{ButtonSize, IconButton};
 use crate::look::quick;
-use crate::meter::Meter;
+use crate::meter::LinearGauge;
 use crate::slider::{Slider, SliderEvent, SliderModel};
 
 /// How far an arrow key moves a video, in seconds, and how much one moves the volume.
@@ -489,7 +489,7 @@ impl LevelMeter {
 
     /// Builds the level meter element.
     pub fn build<S>(self, cx: &Cx) -> El<S> {
-        Meter::new(self.label, self.level)
+        LinearGauge::new(self.label, self.level)
             .key(self.key)
             .thresholds(0.9, 1.01)
             .readout(format!("{:.0}%", self.level * 100.0))

@@ -379,6 +379,7 @@ macro_rules! shared_builders {
 pub struct Button<S> {
     parts: Parts<S>,
     glyph: Option<Builtin>,
+    lead: Option<El<S>>,
     trailing: Option<Builtin>,
 }
 
@@ -389,6 +390,7 @@ impl<S: 'static> Button<S> {
         Button {
             parts: Parts::new(key.into(), label.into(), ButtonVariant::Primary),
             glyph: None,
+            lead: None,
             trailing: None,
         }
     }
@@ -398,6 +400,14 @@ impl<S: 'static> Button<S> {
     /// A picture before the words.
     pub fn icon(mut self, glyph: Builtin) -> Self {
         self.glyph = Some(glyph);
+        self
+    }
+
+    /// Something drawn before the words in the place of [`Button::icon`], such as a colour
+    /// swatch or an avatar. Like the icon, it gives way to the spinner while the button is
+    /// loading. It wins over `icon` when both are given.
+    pub fn lead(mut self, lead: El<S>) -> Self {
+        self.lead = Some(lead);
         self
     }
 
@@ -416,6 +426,8 @@ impl<S: 'static> Button<S> {
         let mut b = b.h(size.resolved_height(t)).pad_xy(size.pad(t), 0.0);
         if self.parts.loading {
             b = b.child(self.parts.spinner(cx, skin.ink));
+        } else if let Some(lead) = self.lead {
+            b = b.child(lead);
         } else if let Some(g) = self.glyph {
             b = b.child(icon(g).size(size.glyph()).color(skin.ink).el());
         }

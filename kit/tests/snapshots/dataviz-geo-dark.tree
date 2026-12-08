@@ -157,101 +157,103 @@ generic @0,0,1100,900
   generic @232,20,848,50
    heading @232,20,848,30 t="DataViz & analytics"
    text @232,54,848,16 t="Multi-series GPU RadarChart, conversion FunnelChart, financial OHLC CandlestickChart, StackedBarChart, and monthly CalendarSchedule."
-  generic #dv-scroll @232,86,848,794 sc=0,1603,0,1603 end
-   generic @232,-1517,848,329
-    generic @232,-1517,416,329
-     generic @232,-1517,416,329
-      generic @249,-1500,382,46
-       heading @249,-1500,382,18 t="RadarChart (Spider / Polygon)"
-       text @249,-1480,382,26 t="Multi-series GPU vector polygon radar with concentric web rings and interactive vertex hover."
-      image #dv-radar @249,-1442,382,237 lb="Engine benchmarks"
-       generic @300,-1442,280,216
-        image @300,-1442,280,216 deco trim_end=1 trim_start=0
-        image @300,-1442,280,216 deco trim_end=1 trim_start=0
-        image @300,-1442,280,216 deco trim_end=1 trim_start=0
-        image @300,-1442,280,216 deco trim_end=1 trim_start=0
-        image @300,-1442,280,216 deco trim_end=1 trim_start=0
-        image @300,-1442,280,216 deco trim_end=1 trim_start=0
-        image @300,-1442,280,216 deco trim_end=1 trim_start=0
-        generic #dv-radar:s0:v0 @437.5,-1407.06,5,5
-        generic #dv-radar:s0:v1 @492.37,-1368.18,5,5
-        generic #dv-radar:s0:v2 @496.11,-1302.66,5,5
-        generic #dv-radar:s0:v3 @437.5,-1270.26,5,5
-        generic #dv-radar:s0:v4 @378.26,-1302.3,5,5
-        generic #dv-radar:s0:v5 @375.15,-1372.5,5,5
-        image @300,-1442,280,216 deco trim_end=1 trim_start=0
-        image @300,-1442,280,216 deco trim_end=1 trim_start=0
-        generic #dv-radar:s1:v0 @437.5,-1392.66,5,5
-        generic #dv-radar:s1:v1 @483.64,-1363.14,5,5
-        generic #dv-radar:s1:v2 @481.15,-1311.3,5,5
-        generic #dv-radar:s1:v3 @437.5,-1278.9,5,5
-        generic #dv-radar:s1:v4 @384.5,-1305.9,5,5
-        generic #dv-radar:s1:v5 @380.13,-1369.62,5,5
-        generic #dv-radar:ax0 @410,-1435,60,18
-         text @429.55,-1432.5,20.89,13 t="FPS"
-        generic #dv-radar:ax1 @514.35,-1379,60,18
-         text @518.35,-1376.5,43.64,13 t="Memory"
-        generic #dv-radar:ax2 @514.35,-1307,60,18
-         text @518.35,-1304.5,42.61,13 t="Latency"
-        generic #dv-radar:ax3 @410,-1251,60,18
-         text @428.67,-1248.5,22.65,13 t="Text"
-        generic #dv-radar:ax4 @305.65,-1307,60,18
-         text @337.37,-1304.5,24.27,13 t="A11y"
-        generic #dv-radar:ax5 @305.65,-1379,60,18
-         text @327.18,-1376.5,34.47,13 t="Safety"
-       generic @383.31,-1218,113.39,13
-        generic @383.31,-1218,41.84,13
-         generic @383.31,-1215,7,7
-         text @395.31,-1218,29.84,13 t="Metal"
-        generic @437.15,-1218,59.55,13
-         generic @437.15,-1215,7,7
-         text @449.15,-1218,47.55,13 t="WebGPU"
-    generic @664,-1517,416,246
-     generic @664,-1517,416,246
-      generic @681,-1500,382,46
-       heading @681,-1500,382,18 t="FunnelChart (Conversion Stages)"
-       text @681,-1480,382,26 t="Proportional conversion pipeline with stage volume labels and right-aligned retention percentages."
-      image #dv-funnel @681,-1442,382,154 lb="Activation funnel"
-       generic #fn-0 @681,-1442,382,26
-        text @681,-1435.5,78,13 t="Visitors"
-        generic @767,-1442,248,26
-         generic @767,-1429,0,0
-         generic @767,-1441,248,24
-          text @874,-1435.5,34,13 t="12.4k"
-         generic @1015,-1429,0,0
-        text @1023,-1435.5,40,13 t="100%"
-       generic #fn-1 @681,-1410,382,26
-        text @681,-1403.5,78,13 t="Downloads"
-        generic @767,-1410,248,26
-         generic @767,-1397,51.75,0
-         generic @818.75,-1409,144.5,24
-          text @877.4,-1403.5,27.2,13 t="6.8k"
-         generic @963.25,-1397,51.75,0
-        text @1023,-1403.5,40,13 t="55%"
-       generic #fn-2 @681,-1378,382,26
-        text @681,-1371.5,78,13 t="Active devs"
-        generic @767,-1378,248,26
-         generic @767,-1365,83.38,0
-         generic @850.38,-1377,81.25,24
-          text @877.4,-1371.5,27.2,13 t="3.4k"
-         generic @931.63,-1365,83.38,0
-        text @1023,-1371.5,40,13 t="28%"
-       generic #fn-3 @681,-1346,382,26
-        text @681,-1339.5,78,13 t="Shipped apps"
-        generic @767,-1346,248,26
-         generic @767,-1333,94.3,0
-         generic @861.3,-1345,59.4,24
-          text @877.4,-1339.5,27.2,13 t="1.5k"
-         generic @920.7,-1333,94.3,0
-        text @1023,-1339.5,40,13 t="12%"
-       generic #fn-4 @681,-1314,382,26
-        text @681,-1307.5,78,13 t="Enterprise"
-        generic @767,-1314,248,26
-         generic @767,-1301,94.3,0
-         generic @861.3,-1313,59.4,24
-          text @880.8,-1307.5,20.4,13 t="420"
-         generic @920.7,-1301,94.3,0
-        text @1023,-1307.5,40,13 t="3%"
+  generic #dv-scroll @232,86,848,794 sc=0,1606,0,1606 end
+   generic @232,-1520,848,332
+    generic @232,-1520,416,332
+     generic @232,-1520,416,332
+      generic @249,-1503,382,46
+       heading @249,-1503,382,18 t="RadarChart (Spider / Polygon)"
+       text @249,-1483,382,26 t="Multi-series GPU vector polygon radar with concentric web rings and interactive vertex hover."
+      image #dv-radar @249,-1445,382,240 lb="Engine benchmarks"
+       generic @249,-1445,382,240
+        generic @300,-1445,280,216
+         image @300,-1445,280,216 deco trim_end=1 trim_start=0
+         image @300,-1445,280,216 deco trim_end=1 trim_start=0
+         image @300,-1445,280,216 deco trim_end=1 trim_start=0
+         image @300,-1445,280,216 deco trim_end=1 trim_start=0
+         image @300,-1445,280,216 deco trim_end=1 trim_start=0
+         image @300,-1445,280,216 deco trim_end=1 trim_start=0
+         image @300,-1445,280,216 deco trim_end=1 trim_start=0
+         generic #dv-radar:s0:v0 @437.5,-1410.06,5,5
+         generic #dv-radar:s0:v1 @492.37,-1371.18,5,5
+         generic #dv-radar:s0:v2 @496.11,-1305.66,5,5
+         generic #dv-radar:s0:v3 @437.5,-1273.26,5,5
+         generic #dv-radar:s0:v4 @378.26,-1305.3,5,5
+         generic #dv-radar:s0:v5 @375.15,-1375.5,5,5
+         image @300,-1445,280,216 deco trim_end=1 trim_start=0
+         image @300,-1445,280,216 deco trim_end=1 trim_start=0
+         generic #dv-radar:s1:v0 @437.5,-1395.66,5,5
+         generic #dv-radar:s1:v1 @483.64,-1366.14,5,5
+         generic #dv-radar:s1:v2 @481.15,-1314.3,5,5
+         generic #dv-radar:s1:v3 @437.5,-1281.9,5,5
+         generic #dv-radar:s1:v4 @384.5,-1308.9,5,5
+         generic #dv-radar:s1:v5 @380.13,-1372.62,5,5
+         generic #dv-radar:ax0 @410,-1438,60,18
+          text @429.55,-1435.5,20.89,13 t="FPS"
+         generic #dv-radar:ax1 @514.35,-1382,60,18
+          text @518.35,-1379.5,43.64,13 t="Memory"
+         generic #dv-radar:ax2 @514.35,-1310,60,18
+          text @518.35,-1307.5,42.61,13 t="Latency"
+         generic #dv-radar:ax3 @410,-1254,60,18
+          text @428.67,-1251.5,22.65,13 t="Text"
+         generic #dv-radar:ax4 @305.65,-1310,60,18
+          text @337.37,-1307.5,24.27,13 t="A11y"
+         generic #dv-radar:ax5 @305.65,-1382,60,18
+          text @327.18,-1379.5,34.47,13 t="Safety"
+        list #dv-radar:legend @381.31,-1221,117.39,16
+         listitem #dv-radar:legend:0 @381.31,-1221,43.84,16 lb="Metal"
+          generic @381.31,-1217,8,8
+          text @395.31,-1221,29.84,16 t="Metal"
+         listitem #dv-radar:legend:1 @437.15,-1221,61.55,16 lb="WebGPU"
+          generic @437.15,-1217,8,8
+          text @451.15,-1221,47.55,16 t="WebGPU"
+    generic @664,-1520,416,246
+     generic @664,-1520,416,246
+      generic @681,-1503,382,46
+       heading @681,-1503,382,18 t="FunnelChart (Conversion Stages)"
+       text @681,-1483,382,26 t="Proportional conversion pipeline with stage volume labels and right-aligned retention percentages."
+      image #dv-funnel @681,-1445,382,154 lb="Activation funnel"
+       generic @681,-1445,382,154
+        generic #fn-0 @681,-1445,382,26
+         text @681,-1438.5,78,13 t="Visitors"
+         generic @767,-1445,248,26
+          generic @767,-1432,0,0
+          generic @767,-1444,248,24
+           text @874,-1438.5,34,13 t="12400"
+          generic @1015,-1432,0,0
+         text @1023,-1438.5,40,13 t="100%"
+        generic #fn-1 @681,-1413,382,26
+         text @681,-1406.5,78,13 t="Downloads"
+         generic @767,-1413,248,26
+          generic @767,-1400,51.75,0
+          generic @818.75,-1412,144.5,24
+           text @877.4,-1406.5,27.2,13 t="6820"
+          generic @963.25,-1400,51.75,0
+         text @1023,-1406.5,40,13 t="55%"
+        generic #fn-2 @681,-1381,382,26
+         text @681,-1374.5,78,13 t="Active devs"
+         generic @767,-1381,248,26
+          generic @767,-1368,83.38,0
+          generic @850.38,-1380,81.25,24
+           text @877.4,-1374.5,27.2,13 t="3410"
+          generic @931.63,-1368,83.38,0
+         text @1023,-1374.5,40,13 t="28%"
+        generic #fn-3 @681,-1349,382,26
+         text @681,-1342.5,78,13 t="Shipped apps"
+         generic @767,-1349,248,26
+          generic @767,-1336,94.3,0
+          generic @861.3,-1348,59.4,24
+           text @877.4,-1342.5,27.2,13 t="1490"
+          generic @920.7,-1336,94.3,0
+         text @1023,-1342.5,40,13 t="12%"
+        generic #fn-4 @681,-1317,382,26
+         text @681,-1310.5,78,13 t="Enterprise"
+         generic @767,-1317,248,26
+          generic @767,-1304,94.3,0
+          generic @861.3,-1316,59.4,24
+           text @880.8,-1310.5,20.4,13 t="420"
+          generic @920.7,-1304,94.3,0
+         text @1023,-1310.5,40,13 t="3%"
    generic @232,-1172,848,311
     generic @232,-1172,416,311
      generic @232,-1172,416,311
@@ -259,141 +261,143 @@ generic @0,0,1100,900
        heading @249,-1155,382,18 t="CandlestickChart (OHLC + Volume)"
        text @249,-1135,382,26 t="Financial OHLC wicks, bullish/bearish bodies, volume histogram strip, and live hover readout."
       image #dv-candle @249,-1097,382,219 lb="WFT price"
-       generic @249,-1097,382,20
-        text @249,-1093.5,20.91,13 t="Sun"
-        text @279.91,-1093.5,351.09,13 t="O 152.6  H 161.4  L 152.0  C 159.8"
-       generic @249,-1071,382,144
+       generic @249,-1097,382,219
+        generic @249,-1097,382,20
+         text @249,-1093.5,20.91,13 t="Sun"
+         text @279.91,-1093.5,351.09,13 t="O 152.6  H 161.4  L 152  C 159.8"
         generic @249,-1071,382,144
-         generic @249,-1063,382,1
-         generic @249,-1020.33,382,1
-         generic @249,-977.67,382,1
-         generic @249,-935,382,1
-        generic @249,-1071,382,144
-         generic #dv-candle:c0 @249,-1071,51.14,144
-          generic @249,-989.29,51.14,54.29
-           generic @273.82,-989.29,1.5,54.29
-          generic @249,-976.14,51.14,24
-           generic @269.57,-976.14,10,24
-         generic #dv-candle:c1 @304.14,-1071,51.14,144
-          generic @304.14,-1003.57,51.14,40
-           generic @328.96,-1003.57,1.5,40
-          generic @304.14,-996.71,51.14,20.57
-           generic @324.71,-996.71,10,20.57
-         generic #dv-candle:c2 @359.29,-1071,51.14,144
-          generic @359.29,-1011.57,51.14,50.86
-           generic @384.11,-1011.57,1.5,50.86
-          generic @359.29,-996.71,51.14,26.86
-           generic @379.86,-996.71,10,26.86
-         generic #dv-candle:c3 @414.43,-1071,51.14,144
-          generic @414.43,-992.14,51.14,41.14
-           generic @439.25,-992.14,1.5,41.14
-          generic @414.43,-988.71,51.14,18.86
-           generic @435,-988.71,10,18.86
-         generic #dv-candle:c4 @469.57,-1071,51.14,144
-          generic @469.57,-1033.29,51.14,49.71
-           generic @494.39,-1033.29,1.5,49.71
-          generic @469.57,-1025.86,51.14,37.14
-           generic @490.14,-1025.86,10,37.14
-         generic #dv-candle:c5 @524.71,-1071,51.14,144
-          generic @524.71,-1043.57,51.14,38.86
-           generic @549.54,-1043.57,1.5,38.86
-          generic @524.71,-1025.86,51.14,13.14
-           generic @545.29,-1025.86,10,13.14
-         generic #dv-candle:c6 @579.86,-1071,51.14,144
-          generic @579.86,-1063,51.14,53.71
-           generic @604.68,-1063,1.5,53.71
-          generic @579.86,-1053.86,51.14,41.14
-           generic @600.43,-1053.86,10,41.14
-       generic @249,-921,382,24
-        generic @249,-921,51.14,24
-         generic @269.57,-909.4,10,12.4
-        generic @304.14,-921,51.14,24
-         generic @324.71,-912.6,10,15.6
-        generic @359.29,-921,51.14,24
-         generic @379.86,-915.2,10,18.2
-        generic @414.43,-921,51.14,24
-         generic @435,-910.6,10,13.6
-        generic @469.57,-921,51.14,24
-         generic @490.14,-919,10,22
-        generic @524.71,-921,51.14,24
-         generic @545.29,-907.8,10,10.8
-        generic @579.86,-921,51.14,24
-         generic @600.43,-916.2,10,19.2
-       generic @249,-891,382,13
-        generic @249,-891,54.46,13
-         text @264.87,-891,22.73,13 t="Mon"
-        generic @307.46,-891,50.79,13
-         text @323.32,-891,19.06,13 t="Tue"
-        generic @362.25,-891,55.07,13
-         text @378.11,-891,23.34,13 t="Wed"
-        generic @421.32,-891,51.79,13
-         text @437.19,-891,20.06,13 t="Thu"
-        generic @477.11,-891,45.13,13
-         text @492.97,-891,13.4,13 t="Fri"
-        generic @526.23,-891,49,13
-         text @542.1,-891,17.27,13 t="Sat"
-        generic @579.23,-891,51.77,13
-         text @595.1,-891,20.04,13 t="Sun"
-    generic @664,-1172,416,274
-     generic @664,-1172,416,274
+         generic @249,-1071,382,144
+          generic @249,-1063,382,1
+          generic @249,-1020.33,382,1
+          generic @249,-977.67,382,1
+          generic @249,-935,382,1
+         generic @249,-1071,382,144
+          generic #dv-candle:c0 @249,-1071,51.14,144
+           generic @249,-989.29,51.14,54.29
+            generic @273.82,-989.29,1.5,54.29
+           generic @249,-976.14,51.14,24
+            generic @269.57,-976.14,10,24
+          generic #dv-candle:c1 @304.14,-1071,51.14,144
+           generic @304.14,-1003.57,51.14,40
+            generic @328.96,-1003.57,1.5,40
+           generic @304.14,-996.71,51.14,20.57
+            generic @324.71,-996.71,10,20.57
+          generic #dv-candle:c2 @359.29,-1071,51.14,144
+           generic @359.29,-1011.57,51.14,50.86
+            generic @384.11,-1011.57,1.5,50.86
+           generic @359.29,-996.71,51.14,26.86
+            generic @379.86,-996.71,10,26.86
+          generic #dv-candle:c3 @414.43,-1071,51.14,144
+           generic @414.43,-992.14,51.14,41.14
+            generic @439.25,-992.14,1.5,41.14
+           generic @414.43,-988.71,51.14,18.86
+            generic @435,-988.71,10,18.86
+          generic #dv-candle:c4 @469.57,-1071,51.14,144
+           generic @469.57,-1033.29,51.14,49.71
+            generic @494.39,-1033.29,1.5,49.71
+           generic @469.57,-1025.86,51.14,37.14
+            generic @490.14,-1025.86,10,37.14
+          generic #dv-candle:c5 @524.71,-1071,51.14,144
+           generic @524.71,-1043.57,51.14,38.86
+            generic @549.54,-1043.57,1.5,38.86
+           generic @524.71,-1025.86,51.14,13.14
+            generic @545.29,-1025.86,10,13.14
+          generic #dv-candle:c6 @579.86,-1071,51.14,144
+           generic @579.86,-1063,51.14,53.71
+            generic @604.68,-1063,1.5,53.71
+           generic @579.86,-1053.86,51.14,41.14
+            generic @600.43,-1053.86,10,41.14
+        generic @249,-921,382,24
+         generic @249,-921,51.14,24
+          generic @269.57,-909.4,10,12.4
+         generic @304.14,-921,51.14,24
+          generic @324.71,-912.6,10,15.6
+         generic @359.29,-921,51.14,24
+          generic @379.86,-915.2,10,18.2
+         generic @414.43,-921,51.14,24
+          generic @435,-910.6,10,13.6
+         generic @469.57,-921,51.14,24
+          generic @490.14,-919,10,22
+         generic @524.71,-921,51.14,24
+          generic @545.29,-907.8,10,10.8
+         generic @579.86,-921,51.14,24
+          generic @600.43,-916.2,10,19.2
+        generic @249,-891,382,13
+         generic @249,-891,54.46,13
+          text @264.87,-891,22.73,13 t="Mon"
+         generic @307.46,-891,50.79,13
+          text @323.32,-891,19.06,13 t="Tue"
+         generic @362.25,-891,55.07,13
+          text @378.11,-891,23.34,13 t="Wed"
+         generic @421.32,-891,51.79,13
+          text @437.19,-891,20.06,13 t="Thu"
+         generic @477.11,-891,45.13,13
+          text @492.97,-891,13.4,13 t="Fri"
+         generic @526.23,-891,49,13
+          text @542.1,-891,17.27,13 t="Sat"
+         generic @579.23,-891,51.77,13
+          text @595.1,-891,20.04,13 t="Sun"
+    generic @664,-1172,416,277
+     generic @664,-1172,416,277
       generic @681,-1155,382,46
        heading @681,-1155,382,18 t="StackedBarChart (Multi-Series Breakdown)"
        text @681,-1135,382,26 t="Proportional stacked columns with semantic series legend and live hover breakdown."
-      image #dv-stacked @681,-1097,382,182 lb="Monthly render time"
-       generic @681,-1097,382,13
-        generic @681,-1097,47.16,13
-         generic @681,-1094,7,7
-         text @693,-1097,35.16,13 t="Layout"
-        generic @740.16,-1097,33.99,13
-         generic @740.16,-1094,7,7
-         text @752.16,-1097,21.99,13 t="Text"
-        generic @786.15,-1097,35.5,13
-         generic @786.15,-1094,7,7
-         text @798.15,-1097,23.5,13 t="GPU"
-       generic @681,-1076,382,140
-        generic @681,-1076,382,140
-         generic @681,-1076,382,1
-         generic @681,-1029.67,382,1
-         generic @681,-983.33,382,1
-         generic @681,-937,382,1
-        generic @681,-1076,382,140
-         generic #dv-stacked:sb0 @681,-1076,88,140
-          generic @725,-1076,0,2.39
-          text @718.2,-1069.61,13.6,13 t="84"
-          generic @707,-1052.61,36,116.61
-           generic @707,-1052.61,36,30.02
-           generic @707,-1021.59,36,46.39
-           generic @707,-974.2,36,38.2
-         generic #dv-stacked:sb1 @779,-1076,88,140
-          generic @823,-1076,0,6.55
-          text @816.2,-1065.45,13.6,13 t="81"
-          generic @805,-1048.45,36,112.45
-           generic @805,-1048.45,36,35.45
-           generic @805,-1011.99,36,42.27
-           generic @805,-968.73,36,32.73
-         generic #dv-stacked:sb2 @877,-1076,88,140
-          generic @921,-1076,0,1
-          text @914.2,-1071,13.6,13 t="85"
-          generic @903,-1054,36,118
-           generic @903,-1054,36,47.76
-           generic @903,-1005.24,36,38.21
-           generic @903,-966.02,36,30.02
-         generic #dv-stacked:sb3 @975,-1076,88,140
-          generic @1019,-1076,0,1
-          text @1012.2,-1071,13.6,13 t="85"
-          generic @1001,-1054,36,118
-           generic @1001,-1054,36,57.32
-           generic @1001,-995.68,36,34.12
-           generic @1001,-960.56,36,24.56
-       generic @681,-928,382,13
-        generic @681,-928,86.67,13
-         text @717.48,-928,13.72,13 t="Q1"
-        generic @777.67,-928,88.21,13
-         text @814.15,-928,15.25,13 t="Q2"
-        generic @875.88,-928,88.47,13
-         text @912.36,-928,15.51,13 t="Q3"
-        generic @974.35,-928,88.65,13
-         text @1010.83,-928,15.69,13 t="Q4"
+      image #dv-stacked @681,-1097,382,185 lb="Monthly render time"
+       generic @681,-1097,382,185
+        list #dv-stacked:legend @681,-1097,382,16
+         listitem #dv-stacked:legend:0 @681,-1097,50.14,16 lb="Layout"
+          generic @681,-1093,8,8
+          text @695,-1097,36.14,16 t="Layout"
+         listitem #dv-stacked:legend:1 @743.14,-1097,36.65,16 lb="Text"
+          generic @743.14,-1093,8,8
+          text @757.14,-1097,22.65,16 t="Text"
+         listitem #dv-stacked:legend:2 @791.79,-1097,37.81,16 lb="GPU"
+          generic @791.79,-1093,8,8
+          text @805.79,-1097,23.81,16 t="GPU"
+        generic @681,-1073,382,140
+         generic @681,-1073,382,140
+          generic @681,-1073,382,1
+          generic @681,-1026.67,382,1
+          generic @681,-980.33,382,1
+          generic @681,-934,382,1
+         generic @681,-1073,382,140
+          generic #dv-stacked:sb0 @681,-1073,88,140
+           generic @725,-1073,0,2.39
+           text @718.2,-1066.61,13.6,13 t="84"
+           generic @707,-1049.61,36,116.61
+            generic @707,-1049.61,36,30.02
+            generic @707,-1018.59,36,46.39
+            generic @707,-971.2,36,38.2
+          generic #dv-stacked:sb1 @779,-1073,88,140
+           generic @823,-1073,0,6.55
+           text @816.2,-1062.45,13.6,13 t="81"
+           generic @805,-1045.45,36,112.45
+            generic @805,-1045.45,36,35.45
+            generic @805,-1008.99,36,42.27
+            generic @805,-965.73,36,32.73
+          generic #dv-stacked:sb2 @877,-1073,88,140
+           generic @921,-1073,0,1
+           text @914.2,-1068,13.6,13 t="85"
+           generic @903,-1051,36,118
+            generic @903,-1051,36,47.76
+            generic @903,-1002.24,36,38.21
+            generic @903,-963.02,36,30.02
+          generic #dv-stacked:sb3 @975,-1073,88,140
+           generic @1019,-1073,0,1
+           text @1012.2,-1068,13.6,13 t="85"
+           generic @1001,-1051,36,118
+            generic @1001,-1051,36,57.32
+            generic @1001,-992.68,36,34.12
+            generic @1001,-957.56,36,24.56
+        generic @681,-925,382,13
+         generic @681,-925,86.67,13
+          text @717.48,-925,13.72,13 t="Q1"
+         generic @777.67,-925,88.21,13
+          text @814.15,-925,15.25,13 t="Q2"
+         generic @875.88,-925,88.47,13
+          text @912.36,-925,15.51,13 t="Q3"
+         generic @974.35,-925,88.65,13
+          text @1010.83,-925,15.69,13 t="Q4"
    generic @232,-845,848,456
     generic @249,-828,814,33
      heading @249,-828,814,18 t="CalendarSchedule (Monthly Event Grid)"
@@ -553,39 +557,39 @@ generic @0,0,1100,900
          generic @354.03,-193.72,6.5,6.5
          generic @519.47,-241.77,6.5,6.5
          text @252,-197.47,95.28,13 t="Enterprise  64%"
-         text @532.72,-245.52,95.28,12 t="86% (+22%)"
+         text @532.72,-245.52,95.28,13 t="86% (+22%)"
          image @252,-277,376,196 deco trim_end=1 trim_start=0
          generic @354.03,-160.96,6.5,6.5
          generic @519.47,-187.17,6.5,6.5
          text @252,-164.71,95.28,13 t="Teams  49%"
-         text @532.72,-190.92,95.28,12 t="61% (+12%)"
+         text @532.72,-190.92,95.28,13 t="61% (+12%)"
          image @252,-277,376,196 deco trim_end=1 trim_start=0
          generic @354.03,-143.49,6.5,6.5
          generic @519.47,-150.04,6.5,6.5
          text @252,-147.24,95.28,13 t="Pro  41%"
-         text @532.72,-153.79,95.28,12 t="44% (+3%)"
+         text @532.72,-153.79,95.28,13 t="44% (+3%)"
          image @252,-277,376,196 deco trim_end=1 trim_start=0
          generic @353.28,-126.77,8,8
          generic @518.72,-111.48,8,8
          text @252,-129.77,95.28,13 t="Starter  33%"
-         text @532.72,-114.48,95.28,12 t="26% (-7%)"
+         text @532.72,-114.48,95.28,13 t="26% (-7%)"
        generic @249,-73,382,54
-        button #dv-slope:item-ent @249,-73,115.37,24 lb="Enterprise: 64% to 86% (+22%)" tab
+        button #dv-slope:item-ent @249,-73,116.61,24 lb="Enterprise: 64% to 86% (+22%)" tab
          generic @258,-64,6,6
          text @269,-67.5,55.41,13 t="Enterprise"
-         text @329.41,-67,25.96,12 t="+22%"
-        button #dv-slope:item-team @370.37,-73,94.69,24 lb="Teams: 49% to 61% (+12%)" tab
-         generic @379.37,-64,6,6
-         text @390.37,-67.5,34.72,13 t="Teams"
-         text @430.1,-67,25.96,12 t="+12%"
-        button #dv-slope:item-pro @471.06,-73,71.68,24 lb="Pro: 41% to 44% (+3%)" tab
-         generic @480.06,-64,6,6
-         text @491.06,-67.5,18.21,13 t="Pro"
-         text @514.27,-67,19.47,12 t="+3%"
-        button #dv-slope:item-free @249,-43,91.9,24 lb="Starter: 33% to 26% (-7%)" tab
+         text @329.41,-67.5,27.2,13 t="+22%"
+        button #dv-slope:item-team @371.61,-73,95.92,24 lb="Teams: 49% to 61% (+12%)" tab
+         generic @380.61,-64,6,6
+         text @391.61,-67.5,34.72,13 t="Teams"
+         text @431.33,-67.5,27.2,13 t="+12%"
+        button #dv-slope:item-pro @473.53,-73,72.61,24 lb="Pro: 41% to 44% (+3%)" tab
+         generic @482.53,-64,6,6
+         text @493.53,-67.5,18.21,13 t="Pro"
+         text @516.74,-67.5,20.4,13 t="+3%"
+        button #dv-slope:item-free @249,-43,92.83,24 lb="Starter: 33% to 26% (-7%)" tab
          generic @258,-34,6,6
          text @269,-37.5,38.43,13 t="Starter"
-         text @312.43,-37,19.47,12 t="-7%"
+         text @312.43,-37.5,20.4,13 t="-7%"
     generic @664,-373,416,309
      generic @664,-373,416,309
       generic @681,-356,382,46
@@ -599,22 +603,22 @@ generic @0,0,1100,900
          image @684,-277,376,196 deco trim_end=1 trim_start=0
          image @684,-277,376,196 deco trim_end=1 trim_start=0
          button #dv-wf:bar-start @709,-189.42,32.85,78.42 lb="Start: $120k" tab
-         text @696,-205.42,58.67,12 t="$120k"
+         text @696,-205.42,58.67,13 t="$120k"
          text @696,-103,58.67,13 t="Start"
          button #dv-wf:bar-new @768,-219.49,32.85,30.06 lb="New: +$46k" tab
-         text @754.67,-235.49,58.67,12 t="+$46k"
+         text @754.67,-235.49,58.67,13 t="+$46k"
          text @754.67,-103,58.67,13 t="New"
          button #dv-wf:bar-exp @826,-237.79,32.85,18.3 lb="Expand: +$28k" tab
-         text @813.33,-253.79,58.67,12 t="+$28k"
+         text @813.33,-253.79,58.67,13 t="+$28k"
          text @813.33,-103,58.67,13 t="Expand"
          button #dv-wf:bar-churn @885,-237.79,32.85,11.76 lb="Churn: -$18k" tab
-         text @872,-253.79,58.67,12 t="-$18k"
+         text @872,-253.79,58.67,13 t="-$18k"
          text @872,-103,58.67,13 t="Churn"
          button #dv-wf:bar-cnt @944,-226.02,32.85,5.23 lb="Contr.: -$8k" tab
-         text @930.67,-242.02,58.67,12 t="-$8k"
+         text @930.67,-242.02,58.67,13 t="-$8k"
          text @930.67,-103,58.67,13 t="Contr."
          button #dv-wf:bar-end @1002,-220.79,32.85,109.79 lb="End: $168k" tab
-         text @989.33,-236.79,58.67,12 t="$168k"
+         text @989.33,-236.79,58.67,13 t="$168k"
          text @989.33,-103,58.67,13 t="End"
    generic @232,14,848,400
     generic @249,31,814,33
@@ -630,55 +634,55 @@ generic @0,0,1100,900
        image @355,97,602,300 deco trim_end=1 trim_start=0
        button #dv-org:node-ceo @565,107,182,68 lb="Elena Rostova, Chief Executive, 2 direct reports" tab
         generic @576,127,28,28
-         text @583.51,135,12.98,12 t="ER"
-        generic @613,118.5,123,45
-         text @613,118.5,123,16 t="Elena Rostova"
-         text @613,136.5,123,13 t="Chief Executive"
-         text @613,151.5,123,12 t="EXEC"
+         text @583.2,134.5,13.6,13 t="ER"
+        generic @613,118,123,46
+         text @613,118,123,16 t="Elena Rostova"
+         text @613,136,123,13 t="Chief Executive"
+         text @613,151,123,13 t="EXEC"
        button #dv-org:toggle-ceo @639,166,34,18 lb="Collapse Elena Rostova (2 reports)" tab
-        image @647.56,170.5,9,9 deco
-        text @658.56,169.5,5.87,11 t="2"
+        image @647.1,170.5,9,9 deco
+        text @658.1,168.5,6.8,13 t="2"
        button #dv-org:node-eng @466,207,182,68 lb="Marcus Chen, VP Engineering, 2 direct reports" tab
         generic @477,227,28,28
-         text @484.51,235,12.98,12 t="MC"
-        generic @514,218.5,123,45
-         text @514,218.5,123,16 t="Marcus Chen"
-         text @514,236.5,123,13 t="VP Engineering"
-         text @514,251.5,123,12 t="CORE"
+         text @484.2,234.5,13.6,13 t="MC"
+        generic @514,218,123,46
+         text @514,218,123,16 t="Marcus Chen"
+         text @514,236,123,13 t="VP Engineering"
+         text @514,251,123,13 t="CORE"
        button #dv-org:toggle-eng @540,266,34,18 lb="Collapse Marcus Chen (2 reports)" tab
-        image @548.56,270.5,9,9 deco
-        text @559.56,269.5,5.87,11 t="2"
+        image @548.1,270.5,9,9 deco
+        text @559.1,268.5,6.8,13 t="2"
        button #dv-org:node-gpu @367,307,182,68 lb="Sora Sato, Graphics Lead" tab
         generic @378,327,28,28
-         text @385.51,335,12.98,12 t="SS"
-        generic @415,318.5,123,45
-         text @415,318.5,123,16 t="Sora Sato"
-         text @415,336.5,123,13 t="Graphics Lead"
-         text @415,351.5,123,12 t="METAL"
+         text @385.2,334.5,13.6,13 t="SS"
+        generic @415,318,123,46
+         text @415,318,123,16 t="Sora Sato"
+         text @415,336,123,13 t="Graphics Lead"
+         text @415,351,123,13 t="METAL"
        button #dv-org:node-a11y @565,307,182,68 lb="Nadia Al-Mansoor, A11y Lead" tab
         generic @576,327,28,28
-         text @583.51,335,12.98,12 t="NA"
-        generic @613,318.5,123,45
-         text @613,318.5,123,16 t="Nadia Al-Mansoor"
-         text @613,336.5,123,13 t="A11y Lead"
-         text @613,351.5,123,12 t="ACCESS"
+         text @583.2,334.5,13.6,13 t="NA"
+        generic @613,318,123,46
+         text @613,318,123,16 t="Nadia Al-Mansoor"
+         text @613,336,123,13 t="A11y Lead"
+         text @613,351,123,13 t="ACCESS"
        button #dv-org:node-des @763,207,182,68 lb="Clara Lindqvist, VP Design, 1 direct reports" tab
         generic @774.5,227,28,28
-         text @782.01,235,12.98,12 t="CL"
-        generic @811.5,218.5,122,45
-         text @811.5,218.5,122,16 t="Clara Lindqvist"
-         text @811.5,236.5,122,13 t="VP Design"
-         text @811.5,251.5,122,12 t="SYSTEMS"
+         text @781.7,234.5,13.6,13 t="CL"
+        generic @811.5,218,122,46
+         text @811.5,218,122,16 t="Clara Lindqvist"
+         text @811.5,236,122,13 t="VP Design"
+         text @811.5,251,122,13 t="SYSTEMS"
        button #dv-org:toggle-des @837,266,34,18 lb="Collapse Clara Lindqvist (1 reports)" tab
-        image @845.56,270.5,9,9 deco
-        text @856.56,269.5,5.87,11 t="1"
+        image @845.1,270.5,9,9 deco
+        text @856.1,268.5,6.8,13 t="1"
        button #dv-org:node-tok @763,307,182,68 lb="Tomasz Nowak, Design Tokens" tab
         generic @774,327,28,28
-         text @781.51,335,12.98,12 t="TN"
-        generic @811,318.5,123,45
-         text @811,318.5,123,16 t="Tomasz Nowak"
-         text @811,336.5,123,13 t="Design Tokens"
-         text @811,351.5,123,12 t="CRAFT"
+         text @781.2,334.5,13.6,13 t="TN"
+        generic @811,318,123,46
+         text @811,318,123,16 t="Tomasz Nowak"
+         text @811,336,123,13 t="Design Tokens"
+         text @811,351,123,13 t="CRAFT"
    generic @232,430,848,418
     generic @249,447,814,33
      heading @249,447,814,18 t="GeoMap (Dotted Vector World Map)"

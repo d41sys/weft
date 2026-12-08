@@ -8,10 +8,10 @@
 use weft::{Builtin, Cx, El, Runtime, SystemSettings, col};
 use weft_gfx::{Cmd, DisplayList};
 use weft_kit::{
-    DateRange, DateRangePicker, DateValue, DonutChart, DonutSlice, GanttChart, GanttTask, Gauge,
-    GraphEdge, GraphNode, Heatmap, KanbanBoard, KanbanCard, KanbanColumn, LineChart, LineSeries,
-    NodeGraph, PasswordStrength, PromptCard, PromptGrid, SignatureModel, SignaturePad, Spoiler,
-    StatusBar, StatusBarItem, Tone,
+    ContributionCalendar, DateRange, DateRangePicker, DateValue, GanttChart, GanttTask, Gauge,
+    GraphEdge, GraphNode, KanbanBoard, KanbanCard, KanbanColumn, LineChart, LineSeries, NodeGraph,
+    PasswordStrength, PieChart, PieSlice, PromptCard, PromptGrid, SignatureModel, SignaturePad,
+    Spoiler, StatusBar, StatusBarItem, Tone,
 };
 
 struct SigState {
@@ -134,7 +134,7 @@ fn view_gantt(_: &(), cx: &Cx) -> El<()> {
 
 fn view_heatmap(_: &(), cx: &Cx) -> El<()> {
     col().w_full().child(
-        Heatmap::new("Commits", [0, 1, 3, 5, 2, 4, 8])
+        ContributionCalendar::new("Commits", [0, 1, 3, 5, 2, 4, 8])
             .key("hm")
             .show_legend(true)
             .build(cx),
@@ -165,12 +165,12 @@ fn view_chart(_: &(), cx: &Cx) -> El<()> {
 
 fn view_donut_chart(_: &(), cx: &Cx) -> El<()> {
     col().w_full().child(
-        DonutChart::new(
+        PieChart::new(
             "dc",
             "Memory",
             [
-                DonutSlice::new("Textures", 60.0, Tone::Accent),
-                DonutSlice::new("Glyphs", 40.0, Tone::Success),
+                PieSlice::new("Textures", 60.0, Tone::Accent),
+                PieSlice::new("Glyphs", 40.0, Tone::Success),
             ],
         )
         .center("60%", "Used")

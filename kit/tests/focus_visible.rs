@@ -12,12 +12,12 @@ use weft_gfx::Cmd;
 use weft_kit::{
     AiModelSpec, AiWorkspaceBlock, AnchorToc, ApiKeyEntry, ApiKeyManager, AuthCard, AuthMode,
     BillingCycle, CommentEntry, CommentThread, CronBuilder, Currency, CurrencyInput,
-    DashboardBlock, DashboardKpi, DonutSlice, EqBand, Equalizer, LineSeries, ModelSelector,
-    NavigationRail, NotifFilter, NotificationCenter, NotificationItem, OnboardingBlock,
-    OnboardingRole, PinPad, PricingTable, PricingTier, QueryBuilder, QueryCombinator, QueryRule,
-    RailItem, ReactionBar, ReactionItem, RichFormat, RichTextToolbar, SettingsPageBlock,
-    SettingsTab, SpeedDial, SpeedDialAction, TocHeading, Tone, UsageMeter, UsageQuota, Wizard,
-    WizardStep, WorkspaceOption, WorkspaceSwitcher,
+    DashboardBlock, DashboardKpi, EqBand, Equalizer, LineSeries, ModelSelector, NavigationRail,
+    NotifFilter, NotificationCenter, NotificationItem, OnboardingBlock, OnboardingRole, PieSlice,
+    PinPad, PricingTable, PricingTier, QueryBuilder, QueryCombinator, QueryRule, RailItem,
+    ReactionBar, ReactionItem, RichFormat, RichTextToolbar, SettingsPageBlock, SettingsTab,
+    SpeedDial, SpeedDialAction, TocHeading, Tone, UsageMeter, UsageQuota, Wizard, WizardStep,
+    WorkspaceOption, WorkspaceSwitcher,
 };
 
 fn rect_encloses(outer: Rect, inner: Rect) -> bool {
@@ -138,7 +138,7 @@ fn templates_controls_show_visible_focus_indicators() {
                     [DashboardKpi::new("FPS", "120", "+2%", Tone::Success)],
                     [LineSeries::new("Frame", [1.0, 2.0, 3.0])],
                     ["1m", "2m", "3m"],
-                    [DonutSlice::new("GPU", 80.0, Tone::Accent)],
+                    [PieSlice::new("GPU", 80.0, Tone::Accent)],
                 )
                 .build(cx),
             )

@@ -156,7 +156,7 @@ generic @0,0,1100,900
  generic #page-controls_ext @224,12,864,876
   generic @232,20,848,66
    heading @232,20,848,30 t="Controls & icons"
-   text @232,54,848,32 t="TextInput, drag-to-scrub NumberInput, segmented DateField, RadioCards, Radar, Meter, Link, ContextMenu, rich Tooltip, SearchBar, and the full searchable 72-icon built-in vector catalog."
+   text @232,54,848,32 t="TextInput, drag-to-scrub NumberInput, segmented DateField, RadioCards, Radar, LinearGauge, Link, ContextMenu, rich Tooltip, SearchBar, and the full searchable 72-icon built-in vector catalog."
   generic @232,102,848,778 sc=0,0,0,943
    generic @232,102,848,266
     generic @232,102,416,266
@@ -247,7 +247,7 @@ generic @0,0,1100,900
    generic @232,553,848,247
     generic @232,553,416,247
      generic @249,570,382,33
-      heading @249,570,382,18 t="Radar & Meter"
+      heading @249,570,382,18 t="Radar & LinearGauge"
       text @249,590,382,13 t="Live sonar status pulses and semantic threshold gauges."
      generic @249,615,382,149
       generic @249,615,382,26

@@ -19,7 +19,7 @@ use crate::check::Switch;
 use crate::choice::Tone;
 use crate::desktop_pro::{ApiKeyEntry, ApiKeyManager, UsageMeter, UsageQuota};
 use crate::divider::Divider;
-use crate::donut_chart::{DonutChart, DonutSlice};
+use crate::donut_chart::{PieChart, PieSlice};
 use crate::input_shell::InputShell;
 use crate::look::{
     Action, Handler, held, hover, hover_selected, input_font_size, pressable, quick, selected_fill,
@@ -512,7 +512,7 @@ impl DashboardKpi {
 
 /// Complete composed SaaS analytics dashboard block combining a header with live
 /// [`StatusIndicator`] and timeframe switch (`7d`/`30d`/`90d`), a 4-up KPI strip, an interactive
-/// smooth [`LineChart`], and a GPU [`DonutChart`] breakdown.
+/// smooth [`LineChart`], and a GPU [`PieChart`] breakdown.
 pub struct DashboardBlock<S> {
     key: Key,
     title: String,
@@ -520,7 +520,7 @@ pub struct DashboardBlock<S> {
     kpis: Vec<DashboardKpi>,
     series: Vec<LineSeries>,
     x_labels: Vec<String>,
-    slices: Vec<DonutSlice>,
+    slices: Vec<PieSlice>,
     on_range: Option<Handler<S, usize>>,
 }
 
@@ -533,7 +533,7 @@ impl<S: 'static> DashboardBlock<S> {
         kpis: impl IntoIterator<Item = DashboardKpi>,
         series: impl IntoIterator<Item = LineSeries>,
         x_labels: impl IntoIterator<Item = impl Into<String>>,
-        slices: impl IntoIterator<Item = DonutSlice>,
+        slices: impl IntoIterator<Item = PieSlice>,
     ) -> DashboardBlock<S> {
         DashboardBlock {
             key: key.into(),
@@ -648,8 +648,9 @@ impl<S: 'static> DashboardBlock<S> {
                 t,
                 CardStyle::Panel,
                 col().w(0.0).grow(1.0).pad(12.0).child(
-                    DonutChart::new(format!("{}:donut", self.key), "Runtime share", self.slices)
+                    PieChart::new(format!("{}:donut", self.key), "Runtime share", self.slices)
                         .size(118.0)
+                        .framed(false)
                         .center("99.9%", "uptime")
                         .build(cx),
                 ),

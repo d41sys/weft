@@ -1,13 +1,13 @@
 //! Extended controls & icon catalog page: [`Link`], [`TextInput`], drag-to-scrub [`NumberInput`],
-//! segmented [`DateField`], [`RadioCards`], [`StatusIndicator`], [`Meter`], [`ContextMenu`], rich
+//! segmented [`DateField`], [`RadioCards`], [`StatusIndicator`], [`LinearGauge`], [`ContextMenu`], rich
 //! [`Tooltip`], [`SearchBar`], and the full searchable 72-icon built-in vector + [`FileKind`] catalog.
 
 use weft::{Align, Builtin, Cx, El, Family, Role, col, el, icon, row, text, wrap_row};
 use weft_kit::{
-    Choice, ContextMenu, DateField, DateOrder, FileKind, Knob, Link, LinkUnderline, LinkVariant,
-    MenuOption, Meter, NumberInput, RadioCard, RadioCards, SearchBar, Segmented, StatusIndicator,
-    StatusSize, Switch, SwitchSize, TagInput, TextInput, Timeline, TimelineItem, Tone, Tooltip,
-    fuzzy_match,
+    Choice, ContextMenu, DateField, DateOrder, FileKind, Knob, LinearGauge, Link, LinkUnderline,
+    LinkVariant, MenuOption, NumberInput, RadioCard, RadioCards, SearchBar, Segmented,
+    StatusIndicator, StatusSize, Switch, SwitchSize, TagInput, TextInput, Timeline, TimelineItem,
+    Tone, Tooltip, fuzzy_match,
 };
 
 use super::readout;
@@ -182,9 +182,9 @@ pub fn controls_ext(s: &Kit, cx: &Cx) -> El<Kit> {
             .build(cx),
         );
 
-    // 4. Radar, Meter, Links, ContextMenu & Rich Tooltip
+    // 4. Radar, LinearGauge, Links, ContextMenu & Rich Tooltip
     let radar_and_meters = panel(
-        "Radar & Meter",
+        "Radar & LinearGauge",
         "Live sonar status pulses and semantic threshold gauges.",
         col()
             .w_full()
@@ -198,14 +198,22 @@ pub fn controls_ext(s: &Kit, cx: &Cx) -> El<Kit> {
                     .child(radar_pill(cx, "Alert", Tone::Danger, true))
                     .child(radar_pill(cx, "Idle", Tone::Neutral, false)),
             )
-            .child(Meter::new("CPU budget", 0.42).readout("2.39 ms").build(cx))
             .child(
-                Meter::new("Memory pressure", 0.78)
+                LinearGauge::new("CPU budget", 0.42)
+                    .readout("2.39 ms")
+                    .build(cx),
+            )
+            .child(
+                LinearGauge::new("Memory pressure", 0.78)
                     .segments(12)
                     .readout("56 MiB")
                     .build(cx),
             )
-            .child(Meter::new("Cache quota", 0.93).readout("93%").build(cx)),
+            .child(
+                LinearGauge::new("Cache quota", 0.93)
+                    .readout("93%")
+                    .build(cx),
+            ),
     );
 
     let ctx_surface = el()
