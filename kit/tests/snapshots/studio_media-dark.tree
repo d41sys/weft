@@ -314,8 +314,8 @@ generic @0,0,1100,2020
         image @705.5,560,9,9 deco trim_end=1 trim_start=0
         generic @709.25,569,1.5,120
        generic #os-scrubber:ph-post @715,560,350,129
-   generic @232,726,848,328
-    generic @232,726,490.88,328
+   generic @232,726,848,307
+    generic @232,726,490.88,307
      generic @232,726,490.88,307
       generic @232,726,490.88,33
        generic @232,726,490.88,33
@@ -364,203 +364,189 @@ generic @0,0,1100,2020
             text @449.38,908.74,16.02,13 t="Lin"
             text @470.4,908.74,88.4,13 t="Checking grid"
          generic @567.8,899.24,133.08,0
-    generic @738.88,726,341.12,328
-     generic @738.88,726,341.12,328
-      generic @738.88,726,341.12,59
-       generic @738.88,726,214.85,59
+    generic @738.88,726,341.12,307
+     generic @738.88,726,341.12,307
+      generic @738.88,726,341.12,72
+       generic @738.88,726,214.85,72
         heading @738.88,726,214.85,18 t="OgCard"
-        text @738.88,746,214.85,39 t="OpenGraph link preview with vector cover, domain chip, and Skeleton loading mode."
-       button #os-og-toggle @961.73,739.5,118.27,32 lb="Skeleton mode" tab
-        text @974.73,747.5,92.27,16 t="Skeleton mode"
-      button #os-og @738.88,793,341.12,261 lb="Zero-Idle-CPU Studio Primitives on Metal & WebGPU (https://weft.dev/blog/studio-primitives)" tab
-       generic @739.88,794,339.12,259
-        generic @739.88,794,339.12,114
-         image @739.88,794,339.12,114 deco trim_end=1 trim_start=0
-         image @739.88,794,339.12,114 deco trim_end=1 trim_start=0
-         generic @739.88,907,339.12,1
-         generic @739.88,794,339.12,114
-          generic @892.44,834,34,34
-           image @901.44,843,16,16 deco
-        generic @739.88,908,339.12,145
-         generic @751.88,920,315.12,18
-          generic @751.88,920,18,18
-           image @755.38,923.5,11,11 deco
-          text @775.88,922.5,54.4,13 t="weft.dev"
-         text @751.88,944,315.12,36 t="Zero-Idle-CPU Studio Primitives on Metal & WebGPU"
-         text @751.88,986,315.12,32 t="Architecture notes on spatial snapping, multi-track scrubbing, and deterministic snapshot testing."
-         generic @751.88,1024,315.12,17
-          text @751.88,1026,297.12,13 t="6 min read · Engineering"
-          image @1055,1026.5,12,12 deco
-   generic @232,1078,848,306
-    generic @232,1078,848,33
-     generic @232,1078,848,33
-      heading @232,1078,848,18 t="PhotoViewer"
-      text @232,1098,848,13 t="Inline gallery preview strip with fullscreen modal lightbox, keyboard navigation, zoom, and filmstrip."
-    generic #os-photo @232,1119,848,265
-     generic @245,1132,822,31
-      generic @245,1132,641.24,31
-       text @245,1132,641.24,16 t="Spatial Canvas"
-       text @245,1150,641.24,13 t="2560 × 1440 · WEBP"
-      generic @894.24,1137.5,42.11,20
-       text @903.24,1141,24.11,13 t="3 / 4"
-      button #os-photo:open @944.35,1133.5,122.65,28 lb="Open Spatial Canvas in lightbox" tab
-       image @952.35,1140.5,14,14 deco
-       text @972.35,1139.5,86.65,16 t="Open lightbox"
-     generic @245,1173,822,108
-      generic @246,1174,820,106
-       image @246,1174,820,106 deco trim_end=1 trim_start=0
-       image @246,1174,820,106 deco trim_end=1 trim_start=0
-       generic @246,1279,820,1
-       generic @246,1174,820,106
-        generic @639,1210,34,34
-         image @648,1219,16,16 deco
-     generic @245,1291,822,80
-      button #os-photo:strip-0 @245,1291,199.25,80 lb="Select photo Metal Shader Pass" tab
-       generic @250,1296,189.25,52
-        generic @250,1296,189.25,52
-         image @250,1296,189.25,52 deco trim_end=1 trim_start=0
-         image @250,1296,189.25,52 deco trim_end=1 trim_start=0
-         generic @250,1347,189.25,1
-         generic @250,1296,189.25,52
-          generic @327.63,1305,34,34
-           image @336.63,1314,16,16 deco
-       text @250,1352,189.25,13 t="Metal Shader Pass"
-      button #os-photo:strip-1 @452.25,1291,199.25,80 lb="Select photo Vector Icon Grid" tab
-       generic @457.25,1296,189.25,52
-        generic @457.25,1296,189.25,52
-         image @457.25,1296,189.25,52 deco trim_end=1 trim_start=0
-         image @457.25,1296,189.25,52 deco trim_end=1 trim_start=0
-         generic @457.25,1347,189.25,1
-         generic @457.25,1296,189.25,52
-          generic @534.88,1305,34,34
-           image @543.88,1314,16,16 deco
-       text @457.25,1352,189.25,13 t="Vector Icon Grid"
-      button #os-photo:strip-2 @659.5,1291,200.25,80 lb="Select photo Spatial Canvas" tab
-       generic @665,1296.5,189.25,52
-        generic @665,1296.5,189.25,52
-         image @665,1296.5,189.25,52 deco trim_end=1 trim_start=0
-         image @665,1296.5,189.25,52 deco trim_end=1 trim_start=0
-         generic @665,1347.5,189.25,1
-         generic @665,1296.5,189.25,52
-          generic @742.63,1305.5,34,34
-           image @751.63,1314.5,16,16 deco
-       text @665,1352.5,189.25,13 t="Spatial Canvas"
-      button #os-photo:strip-3 @867.75,1291,199.25,80 lb="Select photo Token Matrix" tab
-       generic @872.75,1296,189.25,52
-        generic @872.75,1296,189.25,52
-         image @872.75,1296,189.25,52 deco trim_end=1 trim_start=0
-         image @872.75,1296,189.25,52 deco trim_end=1 trim_start=0
-         generic @872.75,1347,189.25,1
-         generic @872.75,1296,189.25,52
-          generic @950.38,1305,34,34
-           image @959.38,1314,16,16 deco
-       text @872.75,1352,189.25,13 t="Token Matrix"
-   generic @232,1408,848,505
-    generic @232,1408,848,33
-     generic @232,1408,848,33
-      heading @232,1408,848,18 t="MediaLibrary"
-      text @232,1428,848,13 t="Desktop asset browser composing SearchBar and ProgressBar with kind filters, Grid/List toggle, and selection."
-    generic #os-media @232,1449,848,464
-     generic @245,1462,822,36
-      generic @245,1462,748,36
-       search #os-media:search @245,1462,748,36 lb="Project Assets"
-        image @257,1472.5,15,15 deco
-        textbox #os-media:search:input @276,1463,705,34 lb="Project Assets" v="" ph="Filter assets by name or size…" tab sc=0,0,0,0 end
-      generic @1001,1464,66,32
-       button #os-media:view-grid @1001,1464,32,32 lb="Grid view" ck=false tab
-        image @1010,1473,14,14 deco
-       button #os-media:view-list @1035,1464,32,32 lb="List view" ck tab
-        image @1044,1473,14,14 deco
-     generic @245,1508,822,28
-      button #os-media:kind-all @245,1508,56.97,28 lb="Filter All (6)" ck tab
-       text @257,1515.5,32.97,13 t="All (6)"
-      button #os-media:kind-image @307.97,1508,81.59,28 lb="Filter Images (2)" ck=false tab
-       text @319.97,1515.5,57.59,13 t="Images (2)"
-      button #os-media:kind-video @395.57,1508,73.56,28 lb="Filter Video (2)" ck=false tab
-       text @407.57,1515.5,49.56,13 t="Video (2)"
-      button #os-media:kind-audio @475.13,1508,72.01,28 lb="Filter Audio (1)" ck=false tab
-       text @487.13,1515.5,48.01,13 t="Audio (1)"
-      button #os-media:kind-document @553.14,1508,68.48,28 lb="Filter Docs (1)" ck=false tab
-       text @565.14,1515.5,44.48,13 t="Docs (1)"
-     generic #os-media:upload @245,1546,822,48
-      generic @256,1555,800,16
-       image @256,1556.5,13,13 deco
-       text @275,1555,754.6,16 t="Uploading export-4k.mov"
-       text @1035.6,1556.5,20.4,13 t="68%"
-      progressbar #os-media:upload-bar @256,1577,800,8 lb="Upload progress for export-4k.mov"
-       generic #os-media:upload-bar:fill @256,1577,544,8
-       generic @800,1577,256,8
-     generic @245,1604,822,262
-      button #os-media:asset-hero @245,1604,822,41 lb="hero-frame.png (2.4 MB)" tab
-       generic @246.5,1605.5,819,38
-        generic @256.5,1616.5,16,16
-         image @259.5,1619.5,10,10 deco
-        generic @282.5,1612.5,24,24
-         image @288,1618,13,13 deco
-        text @316.5,1616.5,536.64,16 t="hero-frame.png"
-        generic @863.14,1614.5,56.76,20
-         text @872.14,1618,38.76,13 t="Images"
-        text @929.9,1618,74.8,13 t="2400 × 1600"
-        text @1014.7,1618,40.8,13 t="2.4 MB"
-      button #os-media:asset-reel @245,1649,822,41 lb="launch-reel.mp4 (18.6 MB)" tab
-       generic @246.5,1650.5,819,38
-        generic @256.5,1661.5,16,16
-         image @259.5,1664.5,10,10 deco
-        generic @282.5,1657.5,24,24
-         image @288,1663,13,13 deco
-        text @316.5,1661.5,578.67,16 t="launch-reel.mp4"
-        generic @905.17,1659.5,48.73,20
-         text @914.17,1663,30.73,13 t="Video"
-        text @963.9,1663,34,13 t="00:30"
-        text @1007.9,1663,47.6,13 t="18.6 MB"
-      button #os-media:asset-chime @245,1694,822,40 lb="ui-chime.wav (1.8 MB)" tab
-       generic @246,1695,820,38
-        generic @256,1706,16,16
-         generic @264,1714,0,0
-        generic @282,1702,24,24
-         image @287.5,1707.5,13,13 deco
-        text @316,1706,586.52,16 t="ui-chime.wav"
-        generic @912.52,1704,48.68,20
-         text @921.52,1707.5,30.68,13 t="Audio"
-        text @971.2,1707.5,34,13 t="00:08"
-        text @1015.2,1707.5,40.8,13 t="1.8 MB"
-      button #os-media:asset-spec @245,1738,822,40 lb="design-spec.pdf (940 KB)" tab
-       generic @246,1739,820,38
-        generic @256,1750,16,16
-         generic @264,1758,0,0
-        generic @282,1746,24,24
-         image @287.5,1751.5,13,13 deco
-        text @316,1750,569.66,16 t="design-spec.pdf"
-        generic @895.66,1748,45.15,20
-         text @904.66,1751.5,27.15,13 t="Docs"
-        text @950.8,1751.5,54.4,13 t="14 pages"
-        text @1015.2,1751.5,40.8,13 t="940 KB"
-      button #os-media:asset-pass @245,1782,822,40 lb="shader-pass.png (3.1 MB)" tab
-       generic @246,1783,820,38
-        generic @256,1794,16,16
-         generic @264,1802,0,0
-        generic @282,1790,24,24
-         image @287.5,1795.5,13,13 deco
-        text @316,1794,537.64,16 t="shader-pass.png"
-        generic @863.64,1792,56.76,20
-         text @872.64,1795.5,38.76,13 t="Images"
-        text @930.4,1795.5,74.8,13 t="3840 × 2160"
-        text @1015.2,1795.5,40.8,13 t="3.1 MB"
-      button #os-media:asset-cut @245,1826,822,40 lb="demo-cut.mp4 (12.4 MB)" tab
-       generic @246,1827,820,38
-        generic @256,1838,16,16
-         generic @264,1846,0,0
-        generic @282,1834,24,24
-         image @287.5,1839.5,13,13 deco
-        text @316,1838,579.67,16 t="demo-cut.mp4"
-        generic @905.67,1836,48.73,20
-         text @914.67,1839.5,30.73,13 t="Video"
-        text @964.4,1839.5,34,13 t="00:18"
-        text @1008.4,1839.5,47.6,13 t="12.4 MB"
-     generic @245,1876,822,24
-      text #os-media:summary @245,1881.5,769.72,13 t="2 selected · 6 of 6 assets"
-      button #os-media:clear-sel @1022.72,1876,44.28,24 lb="Clear selection" tab
-       text @1030.72,1881.5,28.28,13 t="Clear"
-   generic @232,1937,848,2
-   text #os-note @232,1963,848,16 t="Closed lightbox"
+        text @738.88,746,214.85,52 t="Open Graph link preview: the app's loaded cover and site icon, title, description, and a Skeleton while it loads."
+       button #os-og-toggle @961.73,746,118.27,32 lb="Skeleton mode" tab
+        text @974.73,754,92.27,16 t="Skeleton mode"
+      button #os-og @738.88,806,341.12,227 lb="Zero-Idle-CPU Studio Primitives on Metal & WebGPU" tab
+       generic @739.88,807,339.12,225
+        generic @739.88,807,339.12,96
+         image @739.88,807,339.12,96
+        generic @739.88,903,339.12,129
+         generic @751.88,915,315.12,16
+          image @751.88,915,16,16
+          text @773.88,916.5,46.45,13 t="weft.dev"
+         text @751.88,937,315.12,32 t="Zero-Idle-CPU Studio Primitives on Metal & WebGPU"
+         text @751.88,975,315.12,26 t="Architecture notes on spatial snapping, multi-track scrubbing, and deterministic snapshot testing."
+         text @751.88,1007,315.12,13 t="https://weft.dev/blog/studio-primitives"
+   generic @232,1057,848,306
+    generic @232,1057,848,33
+     generic @232,1057,848,33
+      heading @232,1057,848,18 t="PhotoViewer"
+      text @232,1077,848,13 t="Inline gallery preview strip with fullscreen modal lightbox, keyboard navigation, zoom, and filmstrip."
+    generic #os-photo @232,1098,848,265
+     generic @245,1111,822,31
+      generic @245,1111,641.24,31
+       text @245,1111,641.24,16 t="Spatial Canvas"
+       text @245,1129,641.24,13 t="2560 × 1440 · WEBP"
+      generic @894.24,1116.5,42.11,20
+       text @903.24,1120,24.11,13 t="3 / 4"
+      button #os-photo:open @944.35,1112.5,122.65,28 lb="Open Spatial Canvas in lightbox" tab
+       image @952.35,1119.5,14,14 deco
+       text @972.35,1118.5,86.65,16 t="Open lightbox"
+     generic @245,1152,822,108
+      generic @246,1153,820,106
+       image @246,1153,820,106 deco trim_end=1 trim_start=0
+       image @246,1153,820,106 deco trim_end=1 trim_start=0
+       generic @246,1258,820,1
+       generic @246,1153,820,106
+        generic @639,1189,34,34
+         image @648,1198,16,16 deco
+     generic @245,1270,822,80
+      button #os-photo:strip-0 @245,1270,199.25,80 lb="Select photo Metal Shader Pass" tab
+       generic @250,1275,189.25,52
+        generic @250,1275,189.25,52
+         image @250,1275,189.25,52 deco trim_end=1 trim_start=0
+         image @250,1275,189.25,52 deco trim_end=1 trim_start=0
+         generic @250,1326,189.25,1
+         generic @250,1275,189.25,52
+          generic @327.63,1284,34,34
+           image @336.63,1293,16,16 deco
+       text @250,1331,189.25,13 t="Metal Shader Pass"
+      button #os-photo:strip-1 @452.25,1270,199.25,80 lb="Select photo Vector Icon Grid" tab
+       generic @457.25,1275,189.25,52
+        generic @457.25,1275,189.25,52
+         image @457.25,1275,189.25,52 deco trim_end=1 trim_start=0
+         image @457.25,1275,189.25,52 deco trim_end=1 trim_start=0
+         generic @457.25,1326,189.25,1
+         generic @457.25,1275,189.25,52
+          generic @534.88,1284,34,34
+           image @543.88,1293,16,16 deco
+       text @457.25,1331,189.25,13 t="Vector Icon Grid"
+      button #os-photo:strip-2 @659.5,1270,200.25,80 lb="Select photo Spatial Canvas" tab
+       generic @665,1275.5,189.25,52
+        generic @665,1275.5,189.25,52
+         image @665,1275.5,189.25,52 deco trim_end=1 trim_start=0
+         image @665,1275.5,189.25,52 deco trim_end=1 trim_start=0
+         generic @665,1326.5,189.25,1
+         generic @665,1275.5,189.25,52
+          generic @742.63,1284.5,34,34
+           image @751.63,1293.5,16,16 deco
+       text @665,1331.5,189.25,13 t="Spatial Canvas"
+      button #os-photo:strip-3 @867.75,1270,199.25,80 lb="Select photo Token Matrix" tab
+       generic @872.75,1275,189.25,52
+        generic @872.75,1275,189.25,52
+         image @872.75,1275,189.25,52 deco trim_end=1 trim_start=0
+         image @872.75,1275,189.25,52 deco trim_end=1 trim_start=0
+         generic @872.75,1326,189.25,1
+         generic @872.75,1275,189.25,52
+          generic @950.38,1284,34,34
+           image @959.38,1293,16,16 deco
+       text @872.75,1331,189.25,13 t="Token Matrix"
+   generic @232,1387,848,491
+    generic @232,1387,848,33
+     generic @232,1387,848,33
+      heading @232,1387,848,18 t="MediaLibrary"
+      text @232,1407,848,13 t="Desktop asset browser composing SearchBar and ProgressBar with kind filters, Grid/List toggle, and selection."
+    generic #os-media @232,1428,848,450
+     generic @245,1441,822,36
+      generic @245,1441,748,36
+       search #os-media:search @245,1441,748,36 lb="Project Assets"
+        image @257,1451.5,15,15 deco
+        textbox #os-media:search:input @276,1442,705,34 lb="Project Assets" v="" ph="Filter assets by name or size…" tab sc=0,0,0,0 end
+      generic @1001,1443,66,32
+       button #os-media:view-grid @1001,1443,32,32 lb="Grid view" ck=false tab
+        image @1010,1452,14,14 deco
+       button #os-media:view-list @1035,1443,32,32 lb="List view" ck tab
+        image @1044,1452,14,14 deco
+     generic @245,1487,822,28
+      button #os-media:kind-all @245,1487,56.97,28 lb="Filter All (6)" ck tab
+       text @257,1494.5,32.97,13 t="All (6)"
+      button #os-media:kind-image @307.97,1487,81.59,28 lb="Filter Images (2)" ck=false tab
+       text @319.97,1494.5,57.59,13 t="Images (2)"
+      button #os-media:kind-video @395.57,1487,73.56,28 lb="Filter Video (2)" ck=false tab
+       text @407.57,1494.5,49.56,13 t="Video (2)"
+      button #os-media:kind-audio @475.13,1487,72.01,28 lb="Filter Audio (1)" ck=false tab
+       text @487.13,1494.5,48.01,13 t="Audio (1)"
+      button #os-media:kind-document @553.14,1487,68.48,28 lb="Filter Docs (1)" ck=false tab
+       text @565.14,1494.5,44.48,13 t="Docs (1)"
+     generic #os-media:upload @245,1525,822,48
+      generic @256,1534,800,16
+       image @256,1535.5,13,13 deco
+       text @275,1534,754.6,16 t="Uploading export-4k.mov"
+       text @1035.6,1535.5,20.4,13 t="68%"
+      progressbar #os-media:upload-bar @256,1556,800,8 lb="Upload progress for export-4k.mov"
+       generic #os-media:upload-bar:fill @256,1556,544,8
+       generic @800,1556,256,8
+     generic @245,1583,822,248
+      button #os-media:asset-hero @245,1583,822,38 lb="hero-frame.png (2.4 MB)" tab
+       generic @256,1594,16,16
+        image @259,1597,10,10 deco
+       generic @282,1590,24,24
+        image @287.5,1595.5,13,13 deco
+       text @316,1594,537.64,16 t="hero-frame.png"
+       generic @863.64,1592,56.76,20
+        text @872.64,1595.5,38.76,13 t="Images"
+       text @930.4,1595.5,74.8,13 t="2400 × 1600"
+       text @1015.2,1595.5,40.8,13 t="2.4 MB"
+      button #os-media:asset-reel @245,1625,822,38 lb="launch-reel.mp4 (18.6 MB)" tab
+       generic @256,1636,16,16
+        image @259,1639,10,10 deco
+       generic @282,1632,24,24
+        image @287.5,1637.5,13,13 deco
+       text @316,1636,579.67,16 t="launch-reel.mp4"
+       generic @905.67,1634,48.73,20
+        text @914.67,1637.5,30.73,13 t="Video"
+       text @964.4,1637.5,34,13 t="00:30"
+       text @1008.4,1637.5,47.6,13 t="18.6 MB"
+      button #os-media:asset-chime @245,1667,822,38 lb="ui-chime.wav (1.8 MB)" tab
+       generic @256,1678,16,16
+        generic @264,1686,0,0
+       generic @282,1674,24,24
+        image @287.5,1679.5,13,13 deco
+       text @316,1678,586.52,16 t="ui-chime.wav"
+       generic @912.52,1676,48.68,20
+        text @921.52,1679.5,30.68,13 t="Audio"
+       text @971.2,1679.5,34,13 t="00:08"
+       text @1015.2,1679.5,40.8,13 t="1.8 MB"
+      button #os-media:asset-spec @245,1709,822,38 lb="design-spec.pdf (940 KB)" tab
+       generic @256,1720,16,16
+        generic @264,1728,0,0
+       generic @282,1716,24,24
+        image @287.5,1721.5,13,13 deco
+       text @316,1720,569.66,16 t="design-spec.pdf"
+       generic @895.66,1718,45.15,20
+        text @904.66,1721.5,27.15,13 t="Docs"
+       text @950.8,1721.5,54.4,13 t="14 pages"
+       text @1015.2,1721.5,40.8,13 t="940 KB"
+      button #os-media:asset-pass @245,1751,822,38 lb="shader-pass.png (3.1 MB)" tab
+       generic @256,1762,16,16
+        generic @264,1770,0,0
+       generic @282,1758,24,24
+        image @287.5,1763.5,13,13 deco
+       text @316,1762,537.64,16 t="shader-pass.png"
+       generic @863.64,1760,56.76,20
+        text @872.64,1763.5,38.76,13 t="Images"
+       text @930.4,1763.5,74.8,13 t="3840 × 2160"
+       text @1015.2,1763.5,40.8,13 t="3.1 MB"
+      button #os-media:asset-cut @245,1793,822,38 lb="demo-cut.mp4 (12.4 MB)" tab
+       generic @256,1804,16,16
+        generic @264,1812,0,0
+       generic @282,1800,24,24
+        image @287.5,1805.5,13,13 deco
+       text @316,1804,579.67,16 t="demo-cut.mp4"
+       generic @905.67,1802,48.73,20
+        text @914.67,1805.5,30.73,13 t="Video"
+       text @964.4,1805.5,34,13 t="00:18"
+       text @1008.4,1805.5,47.6,13 t="12.4 MB"
+     generic @245,1841,822,24
+      text #os-media:summary @245,1846.5,769.72,13 t="2 selected · 6 of 6 assets"
+      button #os-media:clear-sel @1022.72,1841,44.28,24 lb="Clear selection" tab
+       text @1030.72,1846.5,28.28,13 t="Clear"
+   generic @232,1902,848,2
+   text #os-note @232,1928,848,16 t="Closed lightbox"
  group #toasts @1084,2004,0,0 lb="Notifications"

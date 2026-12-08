@@ -1,5 +1,5 @@
 //! WCAG / WAI-ARIA 1.2 accessibility and interaction regressions for `Tree`, `ContextMenu`,
-//! `Select`, `Link`, and `Snippet` (Issue #284).
+//! `Select`, `Link`, and `CodeBlock::command` (Issue #284).
 
 #![forbid(unsafe_code)]
 
@@ -12,8 +12,8 @@ use weft::{
 };
 use weft_gfx::{Cmd, Paint};
 use weft_kit::{
-    ContextMenu, ContextMenuModel, FileTree, Link, LinkUnderline, Load, MenuOption, Select,
-    Snippet, TreeModel, TreeNode,
+    CodeBlock, ContextMenu, ContextMenuModel, FileTree, Link, LinkUnderline, Load, MenuOption,
+    Select, TreeModel, TreeNode,
 };
 
 fn settle<S: 'static>(rt: &mut Runtime<S>) {
@@ -626,9 +626,13 @@ struct SnippetUi {
 
 fn snippet_view(s: &SnippetUi, cx: &Cx) -> El<SnippetUi> {
     col().size(500.0, 200.0).pad(16.0).selectable().child(
-        Snippet::new("snip", "cargo add weft-kit")
-            .copied(s.copied)
-            .on_copy(|s: &mut SnippetUi, _| s.copied = true)
+        CodeBlock::new("snip", "sh", "cargo add weft-kit")
+            .command("$")
+            .copy("Copy command", s.copied)
+            .on_copy(|s: &mut SnippetUi, a| {
+                s.copied = true;
+                a.announce("Copied to clipboard", Live::Polite);
+            })
             .build(cx),
     )
 }
@@ -677,7 +681,7 @@ fn snippet_hides_prompt_from_a11y_marks_unselectable_and_announces_copy() {
         "prompt must be excluded by .unselectable()"
     );
 
-    // Pressing copy button copies payload and emits polite "Copied to clipboard" announcement.
+    // Pressing copy button copies payload, and the app's `on_copy` announces it.
     assert!(rt.press_key("snip:copy"));
     rt.frame();
     assert!(rt.state().copied);
@@ -760,8 +764,9 @@ fn all_widgets_view(s: &AllWidgetsUi, cx: &Cx) -> El<AllWidgetsUi> {
                 ),
         )
         .child(
-            Snippet::new("all-snip", "echo ok")
-                .copied(s.copied)
+            CodeBlock::new("all-snip", "sh", "echo ok")
+                .command("$")
+                .copy("Copy command", s.copied)
                 .on_copy(|s: &mut AllWidgetsUi, _| s.copied = true)
                 .build(cx),
         )

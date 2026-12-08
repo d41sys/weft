@@ -4,12 +4,21 @@
 use weft::{Align, Builtin, Cx, El, Role, col, el, row, text};
 use weft_kit::{
     Button, ButtonSize, ButtonVariant, CanvasBox, MediaAsset, MediaKind, MediaLibrary, OgCard,
-    OgData, PeerCursorData, PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock,
-    ScrubberTrack, Tone, TransformHandles, fmt_timecode,
+    OgData, OgSize, PeerCursorData, PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber,
+    ScrubberBlock, ScrubberTrack, Tone, TransformHandles, fmt_timecode,
 };
 
 use super::readout;
 use crate::Kit;
+
+thread_local! {
+    /// The OgCard's cover and site icon: what an app would have fetched and loaded.
+    static OG_COVER: weft::Picture =
+        weft::Picture::from_bytes(include_bytes!("../../../gallery/assets/swatch.png").to_vec());
+    static OG_ICON: weft::Picture = weft::Picture::from_bytes(
+        include_bytes!("../../../gallery/assets/icon/weft-256.png").to_vec(),
+    );
+}
 
 /// Sample photo items shared between the inline gallery preview and fullscreen lightbox overlay.
 pub fn sample_photos() -> Vec<PhotoViewerItem> {
@@ -229,21 +238,19 @@ pub fn studio_media(s: &Kit, cx: &Cx) -> El<Kit> {
 
     let og_sec = section(
         "OgCard",
-        "OpenGraph link preview with vector cover, domain chip, and Skeleton loading mode.",
+        "Open Graph link preview: the app's loaded cover and site icon, title, description, and a Skeleton while it loads.",
         Some(og_toggle),
         OgCard::new(
             "os-og",
-            OgData::new(
-                "weft.dev",
-                "Zero-Idle-CPU Studio Primitives on Metal & WebGPU",
-                "Architecture notes on spatial snapping, multi-track scrubbing, and deterministic snapshot testing.",
-            )
-            .url("https://weft.dev/blog/studio-primitives")
-            .meta("6 min read · Engineering")
-            .tone(Tone::Accent)
-            .icon(Builtin::Rocket),
+            OgData::new("https://weft.dev/blog/studio-primitives")
+                .title("Zero-Idle-CPU Studio Primitives on Metal & WebGPU")
+                .description(
+                    "Architecture notes on spatial snapping, multi-track scrubbing, and deterministic snapshot testing.",
+                )
+                .cover(OG_COVER.with(Clone::clone))
+                .favicon(OG_ICON.with(Clone::clone)),
         )
-        .cover_height(114.0)
+        .size(OgSize::S)
         .loading(s.os_og_loading)
         .on_press(|k: &mut Kit, _| {
             k.os_note = "Opened OgCard weft.dev".into();

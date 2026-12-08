@@ -156,51 +156,51 @@ generic @0,0,1100,900
  generic #page-motion_kit @224,12,864,876
   generic @232,20,848,50
    heading @232,20,848,30 t="Motion & Primitives"
-   text @232,54,848,16 t="Motion-first interactive primitives: CodeTabs, ExpandableToolbar, PopoverForm, CardStack, OrbitDiagram, and DrilldownPanel."
-  generic #mk-scroll @232,86,848,794 sc=0,722,0,722 end
-   generic @232,-636,848,184
-    generic @232,-636,848,33
-     heading @232,-636,848,18 t="CodeTabs"
-     text @232,-616,848,13 t="Multi-language syntax-highlighted snippet switcher with gliding spring tabs and copy state."
-    generic #mk-code @232,-595,848,143
-     generic @233,-594,846,44
-      image @243,-579,14,14 deco
-      tablist #mk-code-tablist @265,-586,186.56,28 lb="Code language"
-       tab #mk-code-tab-0 @269,-582,54.09,20 lb="Rust" tab
-        text @282,-580,28.09,16 t="Rust"
-       tab #mk-code-tab-1 @325.09,-582,63.98,20 lb="Cargo" tab
-        text @338.09,-580,37.98,16 t="Cargo"
-       tab #mk-code-tab-2 @391.07,-582,56.48,20 lb="Shell" tab
-        text @404.07,-580,30.48,16 t="Shell"
-      generic @459.56,-572,525.41,0
-      button #mk-code-copy @992.97,-584,76.03,24 lb="Copied" tab
-       image @1001.97,-579,14,14 deco
-       text @1021.97,-578.5,38.03,13 t="Copied"
+   text @232,54,848,16 t="Motion-first interactive primitives: CodeBlock tabs, ExpandableToolbar, PopoverForm, CardStack, OrbitDiagram, and DrilldownPanel."
+  generic #mk-scroll @232,86,848,794 sc=0,714,0,714 end
+   generic @232,-628,848,176
+    generic @232,-628,848,33
+     heading @232,-628,848,18 t="CodeBlock tabs"
+     text @232,-608,848,13 t="Multi-language syntax-highlighted snippet switcher with gliding spring tabs and copy state."
+    group #mk-code @232,-587,848,135
+     generic @233,-586,846,36
+      image @243,-575,14,14 deco
+      tablist #mk-code:tabs @265,-582,186.56,28 lb="Code language"
+       tab #mk-code:tab:0 @269,-578,54.09,20 lb="Rust" tab
+        text @282,-576,28.09,16 t="Rust"
+       tab #mk-code:tab:1 @325.09,-578,63.98,20 lb="Cargo" tab
+        text @338.09,-576,37.98,16 t="Cargo"
+       tab #mk-code:tab:2 @391.07,-578,56.48,20 lb="Shell" tab
+        text @404.07,-576,30.48,16 t="Shell"
+      generic @459.56,-568,544.24,0
+      text @1011.8,-574.5,27.2,13 t="TOML"
+      button #mk-code:copy @1047,-582,28,28 lb="Copy snippet" tab
+       image @1054,-575,14,14 deco
      generic @233,-550,846,1
-     tabpanel #mk-code-panel-1 @233,-549,846,96 lb="Cargo"
-      generic #mk-code-panel-1:gutter @233,-549,36,96
-       generic #mk-code-panel-1:gutter:l:1 @233,-541,36,20
+     tabpanel #mk-code:body @233,-549,846,96 lb="Cargo"
+      generic #mk-code:gutter @233,-549,36,96
+       generic #mk-code:gutter:l:1 @233,-541,36,20
         generic @241,-531,13.2,0
         text @254.2,-537.5,6.8,13 t="1"
-       generic #mk-code-panel-1:gutter:l:2 @233,-521,36,20
+       generic #mk-code:gutter:l:2 @233,-521,36,20
         generic @241,-511,13.2,0
         text @254.2,-517.5,6.8,13 t="2"
-       generic #mk-code-panel-1:gutter:l:3 @233,-501,36,20
+       generic #mk-code:gutter:l:3 @233,-501,36,20
         generic @241,-491,13.2,0
         text @254.2,-497.5,6.8,13 t="3"
-       generic #mk-code-panel-1:gutter:l:4 @233,-481,36,20
+       generic #mk-code:gutter:l:4 @233,-481,36,20
         generic @241,-471,13.2,0
         text @254.2,-477.5,6.8,13 t="4"
       generic @269,-549,1,96
       generic @270,-549,809,96 sc=0,0,0,0 end
        generic @270,-549,809,96
-        generic @270,-541,809,20
+        generic #mk-code:line:1 @270,-541,809,20
          text @282,-539,112.51,16 t="[dependencies]"
-        generic @270,-521,809,20
+        generic #mk-code:line:2 @270,-521,809,20
          text @282,-519,192.87,16 t="weft = { path = \"core\" }"
-        generic @270,-501,809,20
+        generic #mk-code:line:3 @270,-501,809,20
          text @282,-499,216.98,16 t="weft-kit = { path = \"kit\" }"
-        generic @270,-481,809,20
+        generic #mk-code:line:4 @270,-481,809,20
          text @282,-479,200.9,16 t="weft-md = { path = \"md\" }"
    generic @232,-428,848,215
     generic @232,-428,416,215

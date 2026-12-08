@@ -1,6 +1,6 @@
 //! WCAG 2.2 SC 2.4.7 (Focus Visible) behavioral DisplayList tests for the final 11 `weft-kit`
 //! modules audited in #235:
-//! `filter_bar`, `toggle`, `dropzone`, `check_tree`, `table`, `split_button`, `code_view`,
+//! `filter_bar`, `toggle`, `dropzone`, `check_tree`, `table`, `split_button`, `code_block`,
 //! `tag_input`, `dock`, `tree_table`, and `search`.
 
 #![forbid(unsafe_code)]
@@ -10,7 +10,7 @@ use std::collections::BTreeSet;
 use weft::{Builtin, Color, Cx, El, KeyEvent, Rect, Runtime, col, text};
 use weft_gfx::Cmd;
 use weft_kit::{
-    ButtonGroup, ButtonVariant, CheckTree, CheckTreeNode, CodeView, Column, Dock, DockItem,
+    ButtonGroup, ButtonVariant, CheckTree, CheckTreeNode, CodeBlock, Column, Dock, DockItem,
     FileDropzone, FilterBar, FilterFacet, SearchBar, SplitButton, Table, TableModel, TagInput,
     ToggleGroup, ToggleGroupItem, TreeTable, TreeTableRow, UploadFile,
 };
@@ -99,7 +99,8 @@ fn view(s: &State, cx: &Cx) -> El<State> {
                 .build(cx),
         )
         .child(
-            CodeView::new("cv", "fn main() {}\nlet x = 1;")
+            CodeBlock::new("cv", "rust", "fn main() {}\nlet x = 1;")
+                .line_numbers(true)
                 .on_select_line(|_: &mut State, _, _| {})
                 .build(cx),
         )
@@ -220,7 +221,7 @@ fn keyboard_focus_paints_visible_focus_ring_across_audited_controls() {
         ("Table column header", "tbl:h:name"),
         ("SplitButton primary action", "sb"),
         ("SplitButton menu trigger", "sb:trigger"),
-        ("CodeView line number gutter cell", "cv:gutter:l:1"),
+        ("CodeBlock line number gutter cell", "cv:gutter:l:1"),
         ("Dock app tile", "dock:home"),
         ("TreeTable branch row", "tt:r:core"),
     ];

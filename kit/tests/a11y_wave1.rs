@@ -8,8 +8,8 @@ mod common;
 use common::{focused, has, key, list, node};
 use weft::{Builtin, Cx, El, Runtime, col};
 use weft_kit::{
-    AutonomyDial, AutonomyLevel, CheckpointBar, CheckpointEntry, CitationSource, CodeTabItem,
-    CodeTabs, DrilldownAction, DrilldownPanel, DrilldownView, ExpandableToolbar, FeatureMatrix,
+    AutonomyDial, AutonomyLevel, CheckpointBar, CheckpointEntry, CitationSource, CodeBlock,
+    CodeTab, DrilldownAction, DrilldownPanel, DrilldownView, ExpandableToolbar, FeatureMatrix,
     InlineCitationCard, MatrixCell, MatrixRow, MatrixTier, NavMenuLink, NavMenuSection,
     NavigationMenu, PaymentMethodCard, PopoverForm, PopoverFormState, SavedCard, StackFrame,
     TestCaseEntry, TestCaseStatus, TestResultsPanel, ToolbarSection,
@@ -137,16 +137,17 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
             .build(cx),
         )
         .child(
-            CodeTabs::new(
+            CodeBlock::tabs(
                 "code",
+                "Code language",
                 [
-                    CodeTabItem::new("Rust", "rust", "let x = 1;"),
-                    CodeTabItem::new("Cargo", "toml", "[package]"),
-                    CodeTabItem::new("Shell", "bash", "cargo test"),
+                    CodeTab::new("Rust", "rust", "let x = 1;"),
+                    CodeTab::new("Cargo", "toml", "[package]"),
+                    CodeTab::new("Shell", "bash", "cargo test"),
                 ],
                 s.code_tab,
             )
-            .on_select(|s: &mut Ui, _, idx| s.code_tab = idx)
+            .on_tab(|s: &mut Ui, _, idx| s.code_tab = idx)
             .build(cx),
         )
         .child(
@@ -258,43 +259,43 @@ fn runtime() -> Runtime<Ui> {
 fn code_tabs_exposes_tablist_roles_controls_and_keyboard_navigation() {
     let mut rt = runtime();
 
-    let tablist = node(&mut rt, "code-tablist");
+    let tablist = node(&mut rt, "code:tabs");
     assert_eq!(tablist["role"], "tab-list");
     assert_eq!(tablist["name"], "Code language");
 
-    let t0 = node(&mut rt, "code-tab-0");
+    let t0 = node(&mut rt, "code:tab:0");
     assert_eq!(t0["role"], "tab");
     assert!(has(&t0, "selected"));
-    assert_eq!(list(&t0, "controls"), ["code-panel-0"]);
-    assert!(!has(&node(&mut rt, "code-tab-1"), "selected"));
-    assert_eq!(node(&mut rt, "code-panel-0")["role"], "tab-panel");
+    assert_eq!(list(&t0, "controls"), ["code:body"]);
+    assert!(!has(&node(&mut rt, "code:tab:1"), "selected"));
+    assert_eq!(node(&mut rt, "code:body")["role"], "tab-panel");
 
-    assert!(rt.focus("code-tab-0"));
+    assert!(rt.focus("code:tab:0"));
     assert!(key(&mut rt, "ArrowRight"));
     assert_eq!(rt.state().code_tab, 1);
-    assert_eq!(focused(&rt), "code-tab-1");
-    assert!(has(&node(&mut rt, "code-tab-1"), "selected"));
+    assert_eq!(focused(&rt), "code:tab:1");
+    assert!(has(&node(&mut rt, "code:tab:1"), "selected"));
     assert_eq!(
-        list(&node(&mut rt, "code-tab-1"), "controls"),
-        ["code-panel-1"]
+        list(&node(&mut rt, "code:tab:1"), "controls"),
+        ["code:body"]
     );
-    assert_eq!(node(&mut rt, "code-panel-1")["role"], "tab-panel");
+    assert_eq!(node(&mut rt, "code:body")["role"], "tab-panel");
 
     assert!(key(&mut rt, "End"));
     assert_eq!(rt.state().code_tab, 2);
-    assert_eq!(focused(&rt), "code-tab-2");
+    assert_eq!(focused(&rt), "code:tab:2");
 
     assert!(key(&mut rt, "ArrowRight"));
     assert_eq!(rt.state().code_tab, 0);
-    assert_eq!(focused(&rt), "code-tab-0");
+    assert_eq!(focused(&rt), "code:tab:0");
 
     assert!(key(&mut rt, "ArrowLeft"));
     assert_eq!(rt.state().code_tab, 2);
-    assert_eq!(focused(&rt), "code-tab-2");
+    assert_eq!(focused(&rt), "code:tab:2");
 
     assert!(key(&mut rt, "Home"));
     assert_eq!(rt.state().code_tab, 0);
-    assert_eq!(focused(&rt), "code-tab-0");
+    assert_eq!(focused(&rt), "code:tab:0");
 }
 
 #[test]

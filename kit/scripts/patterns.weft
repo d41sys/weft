@@ -1,4 +1,4 @@
-# Patterns & ops page: Gauge, Sparkline, StatusIndicator, Snippet, ActionBar, Popconfirm,
+# Patterns & ops page: Gauge, Sparkline, StatusIndicator, CodeBlock commands, ActionBar, Popconfirm,
 # DateRangePicker, Transfer, and ResultView.
 #
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/patterns.weft

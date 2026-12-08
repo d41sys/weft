@@ -1,9 +1,9 @@
-//! Motion & Primitives gallery page: CodeTabs, ExpandableToolbar, PopoverForm, CardStack,
+//! Motion & Primitives gallery page: CodeBlock tabs, ExpandableToolbar, PopoverForm, CardStack,
 //! OrbitDiagram, and DrilldownPanel.
 
 use weft::{Align, Builtin, Cx, El, Point, ScrollState, Size, col, row, text};
 use weft_kit::{
-    Button, ButtonSize, ButtonVariant, CardStack, CodeTabItem, CodeTabs, DrilldownAction,
+    Button, ButtonSize, ButtonVariant, CardStack, CodeBlock, CodeTab, DrilldownAction,
     DrilldownPanel, DrilldownView, ExpandableToolbar, LetterFx, OrbitDiagram, OrbitNode,
     PopoverForm, PopoverFormOption, RevealFx, RevealStyle, ScrollProgress, ScrollProgressEdge,
     StackCardItem, Tone, ToolbarSection, TypeFx,
@@ -104,22 +104,23 @@ pub fn motion_kit(s: &Kit, cx: &Cx) -> El<Kit> {
         |title: &str, subtitle: &str, body: El<Kit>| super::section(t, title, subtitle, body);
 
     let code_sec = section(
-        "CodeTabs",
+        "CodeBlock tabs",
         "Multi-language syntax-highlighted snippet switcher with gliding spring tabs and copy state.",
-        CodeTabs::new(
+        CodeBlock::tabs(
             "mk-code",
+            "Code language",
             [
-                CodeTabItem::new(
+                CodeTab::new(
                     "Rust",
                     "rust",
                     "use weft_kit::{ContextMeter, ContextSegment, Tone};\n\nlet meter = ContextMeter::new(\"ctx\", \"Atlas 4.5\", 128_000, [\n    ContextSegment::new(\"System\", 12_400, Tone::Accent),\n    ContextSegment::new(\"History\", 41_600, Tone::Warning),\n]);",
                 ),
-                CodeTabItem::new(
+                CodeTab::new(
                     "Cargo",
                     "toml",
                     "[dependencies]\nweft = { path = \"core\" }\nweft-kit = { path = \"kit\" }\nweft-md = { path = \"md\" }",
                 ),
-                CodeTabItem::new(
+                CodeTab::new(
                     "Shell",
                     "bash",
                     "cargo fmt --all\ncargo clippy -p weft-kit --all-targets -- -D warnings\ncargo test -p weft-kit --test scripts",
@@ -127,13 +128,14 @@ pub fn motion_kit(s: &Kit, cx: &Cx) -> El<Kit> {
             ],
             s.mk_code_tab,
         )
-        .copied(s.mk_code_copied)
-        .on_select(|k: &mut Kit, _, idx| {
+        .line_numbers(true)
+        .copy("Copy snippet", s.mk_code_copied)
+        .on_tab(|k: &mut Kit, _, idx| {
             k.mk_code_tab = idx;
             k.mk_code_copied = false;
             k.mk_note = format!("Switched code tab #{idx}");
         })
-        .on_copy(|k: &mut Kit, _, _| {
+        .on_copy(|k: &mut Kit, _| {
             k.mk_code_copied = true;
             k.mk_note = "Copied active code snippet".into();
         })

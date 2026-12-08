@@ -54,11 +54,11 @@ mod arrow;
 mod avatar;
 mod background;
 mod block_quote;
-mod book;
 mod board;
+mod book;
 mod breadcrumb;
-mod breakpoint;
 mod breakdown_list;
+mod breakpoint;
 mod button;
 mod calendar;
 mod card;
@@ -68,8 +68,8 @@ mod chat_ui;
 mod check;
 mod check_tree;
 mod choice;
+mod code_block;
 mod code_editor;
-mod code_view;
 mod color_button;
 mod color_input;
 mod color_picker;
@@ -94,6 +94,7 @@ mod diff;
 mod diff_view;
 mod divider;
 mod dock;
+mod document_meta;
 mod donut_chart;
 mod dropdown;
 mod dropzone;
@@ -106,14 +107,16 @@ mod file_kind;
 mod filter_bar;
 mod find_bar;
 mod flex;
-mod form;
 mod focus_trap;
+mod form;
 mod gantt;
 mod gauge;
 mod geo_map;
+mod glyphs;
 mod gradient_editor;
 mod grid;
 mod header_menu;
+mod heading_link;
 pub mod headless;
 mod heatmap;
 mod heatmap_grid;
@@ -122,8 +125,8 @@ mod hover;
 mod icon_provider;
 mod image_zoom;
 mod infinite_scroll;
-mod inline_code;
 mod info_tip;
+mod inline_code;
 mod inline_edit;
 mod input_otp;
 mod input_shell;
@@ -136,13 +139,14 @@ mod knob;
 mod link;
 mod log_viewer;
 mod logo;
-mod look;
-mod mask;
 mod logo_loader;
+mod look;
 mod mascot_panel;
+mod mask;
+mod mdx;
 mod media;
-mod media_view;
 mod media_upload;
+mod media_view;
 mod menubar;
 mod meter;
 mod motion_kit;
@@ -152,6 +156,7 @@ mod nav_icon;
 mod node_graph;
 mod notes;
 mod number_input;
+mod og_card;
 mod ops_alarms;
 mod option_row;
 mod org_chart;
@@ -167,14 +172,16 @@ mod prompt_grid;
 mod radio_cards;
 mod range_slider;
 mod result_view;
+mod router;
 mod save_bar;
-mod schematic;
 mod scene3d;
+mod schema;
+mod schematic;
 mod scroll_bar;
 mod scroll_lock;
 mod scroll_progress;
-mod scroller;
 mod scroll_to_top;
+mod scroller;
 mod search;
 mod section;
 mod segment_track;
@@ -190,7 +197,6 @@ mod sidebar;
 mod signature_pad;
 mod slider;
 mod slope_waterfall;
-mod snippet;
 mod sortable;
 mod split;
 mod split_button;
@@ -198,9 +204,9 @@ mod status_bar;
 mod status_indicator;
 mod strength;
 mod studio_collab;
-mod submit_button;
 mod style_overlay;
 mod style_panel;
+mod submit_button;
 mod suggest;
 mod surface;
 mod tab_bar;
@@ -216,8 +222,8 @@ mod telemetry_deck;
 mod templates;
 mod terminal;
 mod text_input;
-mod tile_map;
 mod theme_switcher;
+mod tile_map;
 mod time_field;
 mod timeline;
 mod titlebar;
@@ -265,17 +271,17 @@ pub use arrow::Arrow;
 pub use avatar::Avatar;
 pub use background::{Background, DotsLayer, GradientLayer, GridLayer, LinesLayer, dot_centres};
 pub use block_quote::{BlockQuote, QuoteAlign};
-pub use book::{Book, BookModel, leaf_width};
 pub use board::{
     Board, BoardItem, BoardModel, BoardTool, CanvasBox, ResizeHandle, SnapAxis, SnapGuide,
     SnapGuides, TransformHandles, bounds_of, grid_step, items_in_rect, resize_box, snap_canvas_box,
 };
+pub use book::{Book, BookModel, leaf_width};
 pub use breadcrumb::{Breadcrumb, Crumb};
-pub use breakpoint::Layout;
-pub use breakpoint::{Breakpoint, Responsive};
 pub use breakdown_list::{
     BreakdownItem, BreakdownLine, BreakdownList, BreakdownScale, breakdown_lines,
 };
+pub use breakpoint::Layout;
+pub use breakpoint::{Breakpoint, Responsive};
 pub use button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
 pub use calendar::{
     Calendar, CalendarEntry, CalendarModel, CalendarTime, CalendarView, SNAP_MINUTES, days_between,
@@ -296,8 +302,10 @@ pub use check::{Check, Checkbox, RadioGroup, Switch, SwitchSize};
 pub use check::{RadioButton, RadioSize};
 pub use check_tree::{CheckTree, CheckTreeNode, toggle_check_node};
 pub use choice::{Choice, Tone};
+pub use code_block::{
+    CodeBlock, CodeTab, LineMark, LineNumberGutter, LineSelection, code_lines, diff_marks,
+};
 pub use code_editor::{CodeEditor, IndentStyle, matching_bracket};
-pub use code_view::{CodeView, LineMark, LineNumberGutter, LineSelection};
 pub use color_button::{ColorButton, ColorButtonModel};
 pub use color_input::{ColorFormat, ColorInput, ColorInputModel, parse_color_text};
 pub use color_picker::{ColorPicker, Hsv};
@@ -344,6 +352,7 @@ pub use diff::{Aligned, Comment, DiffMode, DiffModel, Hunk, Side};
 pub use diff_view::{Diff, DiffLabels};
 pub use divider::Divider;
 pub use dock::{Dock, DockItem};
+pub use document_meta::DocumentMeta;
 pub use donut_chart::{PieChart, PieSlice, slice_spans};
 pub use dropdown::{Dropdown, DropdownModel};
 pub use dropzone::{FileDropzone, UploadFile};
@@ -369,14 +378,15 @@ pub use file_kind::FileKind;
 pub use filter_bar::{FilterBar, FilterFacet};
 pub use find_bar::{FindBar, FindBarModel};
 pub use flex::{Corner, Flex, FlexAxis, Place, Space, Surface};
-pub use form::{Form, FormDensity, FormField, FormModel, form_rows};
 pub use focus_trap::FocusTrap;
+pub use form::{Form, FormDensity, FormField, FormModel, form_rows};
 pub use gantt::{GanttChart, GanttTask};
 pub use gauge::{Gauge, Sparkline};
 pub use geo_map::{GeoArc, GeoMap, GeoPin, GeoPoint, geo_arc_control, project_equirectangular};
 pub use gradient_editor::{GradientEditor, GradientStop};
 pub use grid::{Grid, auto_fit_columns, masonry_columns};
 pub use header_menu::{HeaderMenu, HeaderMenuModel};
+pub use heading_link::{HeadingLink, slugify};
 pub use headless::{DisclosureState, ListNav, RovingAxis, RovingFocus, RovingOutcome};
 pub use heatmap::heat_level;
 pub use heatmap::{ContributionCalendar, bucket_level};
@@ -387,8 +397,8 @@ pub use hover::{HoverCard, HoverModel};
 pub use icon_provider::IconProvider;
 pub use image_zoom::ImageZoom;
 pub use infinite_scroll::{InfiniteScroll, near_end};
-pub use inline_code::InlineCode;
 pub use info_tip::InfoTip;
+pub use inline_code::InlineCode;
 pub use inline_edit::{InlineEdit, InlineEditModel};
 pub use input_otp::{InputOtp, InputOtpModel};
 pub use input_shell::{InputShell, InputSize};
@@ -405,21 +415,22 @@ pub use knob::{Knob, KnobModel};
 pub use link::{Link, LinkUnderline, LinkVariant};
 pub use log_viewer::{LogEntry, LogLevel, LogViewer, filter_logs};
 pub use logo::{Logo, LogoSize, monogram};
-pub use look::hover_veil;
-pub use mask::{Mask, MaskShape, mask_stops};
 pub use logo_loader::LogoLoader;
+pub use look::hover_veil;
 pub use mascot_panel::MascotPanel;
+pub use mask::{Mask, MaskShape, mask_stops};
+pub use mdx::Mdx;
 pub use media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
 pub use media::{MediaPlayer, stage_aspect};
-pub use media_view::{Media, MediaShows, media_shows};
 pub use media_upload::{MediaItem, MediaUpload, MediaUploadModel, grid_drop_index};
+pub use media_view::{Media, MediaShows, media_shows};
 pub use menubar::{Menubar, MenubarMenu, MenubarModel};
 pub use meter::LinearGauge;
 pub use meter::{GaugeLabels, filled_ticks};
 pub use motion_kit::{
-    CardStack, CodeTabItem, CodeTabs, DrilldownAction, DrilldownPanel, DrilldownView,
-    ExpandableToolbar, OrbitDiagram, OrbitNode, PopoverForm, PopoverFormOption, PopoverFormState,
-    StackCardItem, ToolbarSection, card_stack_offset, orbit_node_position,
+    CardStack, DrilldownAction, DrilldownPanel, DrilldownView, ExpandableToolbar, OrbitDiagram,
+    OrbitNode, PopoverForm, PopoverFormOption, PopoverFormState, StackCardItem, ToolbarSection,
+    card_stack_offset, orbit_node_position,
 };
 pub use multi_select::{MultiSelect, MultiSelectModel, MultiSelectOption, toggle_value};
 pub use nav::{Nav, NavDensity, NavGroup, NavItem, NavModel, NavVariant, select_nav_href};
@@ -427,6 +438,7 @@ pub use nav_icon::NavIcon;
 pub use node_graph::{GraphEdge, GraphNode, NodeGraph};
 pub use notes::{Note, NoteBlock, NoteStepStatus};
 pub use number_input::{NumberEvent, NumberInput, NumberModel, snap_and_clamp};
+pub use og_card::{OgCard, OgData, OgDirection, OgPart, OgSize, og_host};
 pub use ops_alarms::{
     Alarm, AlarmCounts, AlarmFilter, AlarmList, AlarmMark, AlarmPriority, AlarmState, Annunciator,
     ConfirmButton, acknowledge_alarm, count_alarms, filter_alarms, needs_acknowledge, sort_alarms,
@@ -445,14 +457,16 @@ pub use prompt_grid::{PromptCard, PromptGrid};
 pub use radio_cards::{RadioCard, RadioCards};
 pub use range_slider::{RangeHandle, RangeSlider, RangeSliderEvent, RangeSliderModel};
 pub use result_view::{ResultKind, ResultView};
+pub use router::{Route, RouteTarget, Router};
 pub use save_bar::ContextualSaveBar;
-pub use schematic::{PartShape, PartState, Schematic, SchematicLine, SchematicPart, route_line};
 pub use scene3d::{Face, Mesh, OrbitCamera, Scene3D, Vec3, project_mesh};
+pub use schema::{Schema, SchemaKind};
+pub use schematic::{PartShape, PartState, Schematic, SchematicLine, SchematicPart, route_line};
 pub use scroll_bar::ScrollBar;
 pub use scroll_lock::ScrollLock;
 pub use scroll_progress::{ScrollProgress, ScrollProgressEdge, scroll_progress_ratio};
-pub use scroller::{ScrollAxis, Scroller, ScrollerModel, marquee_step, scroll_page_target};
 pub use scroll_to_top::ScrollToTop;
+pub use scroller::{ScrollAxis, Scroller, ScrollerModel, marquee_step, scroll_page_target};
 pub use search::{SearchBar, SearchMatch, fuzzy_match};
 pub use section::{Section, SectionLayout};
 pub use segment_track::{Segment, SegmentTrack};
@@ -483,7 +497,6 @@ pub use slope_waterfall::{
     BridgeWaterfall, SlopeChart, SlopeItem, WaterfallBar, WaterfallKind, WaterfallStep,
     compute_bridge_steps, slope_bounds,
 };
-pub use snippet::Snippet;
 pub use sortable::{SortableItem, SortableList, SortableMove};
 pub use split::{Split, SplitAxis, SplitModel};
 pub use split_button::SplitButton;
@@ -491,16 +504,16 @@ pub use status_bar::{StatusBar, StatusBarItem};
 pub use status_indicator::{StatusIndicator, StatusSize, StatusState};
 pub use strength::{PasswordStrength, Spoiler, StrengthScore};
 pub use studio_collab::{
-    MediaAsset, MediaKind, MediaLibrary, MediaViewMode, OgCard, OgData, PeerCursor, PeerCursorData,
+    MediaAsset, MediaKind, MediaLibrary, MediaViewMode, PeerCursor, PeerCursorData,
     PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock, ScrubberTrack,
     filter_media_assets, fmt_timecode,
 };
-pub use submit_button::SubmitButton;
 pub use style_overlay::StyleOverlay;
 pub use style_panel::{
     AccentColor, BorderStyle, NeutralColor, Scaling, SolidStyle, StylePanel, StyleSettings,
     StyleWords, Transitions,
 };
+pub use submit_button::SubmitButton;
 pub use suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
 pub use surface::{Banner, BannerVariant, EmptyState};
 pub use tab_bar::{TabBadge, TabBar, TabBarItem};
@@ -530,11 +543,11 @@ pub use templates::{
 };
 pub use terminal::{Terminal, TerminalLine, TerminalModel};
 pub use text_input::{TextInput, Textarea};
+pub use theme_switcher::ThemeSwitcher;
 pub use tile_map::{
     BundledTiles, Cluster, MapView, TILE_SIZE, TileId, TileMap, cluster, lonlat_to_px,
     parse_tile_name, px_to_lonlat, visible_tiles,
 };
-pub use theme_switcher::ThemeSwitcher;
 pub use time_field::{DateTimeField, DateTimeValue, HourCycle, TimeField, TimeValue};
 pub use timeline::{Timeline, TimelineItem};
 pub use titlebar::WindowTitlebar;
@@ -591,6 +604,9 @@ pub mod primitives {
     pub use crate::breadcrumb::{Breadcrumb, Crumb};
     pub use crate::button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
     pub use crate::card::{Card, CardStyle};
+    pub use crate::code_block::{
+        CodeBlock, CodeTab, LineMark, LineNumberGutter, LineSelection, code_lines, diff_marks,
+    };
     pub use crate::containers::{
         Accordion, AccordionItem, Collapsible, Grip, List, ListItem, RollingText,
     };
@@ -599,18 +615,19 @@ pub mod primitives {
     pub use crate::dialog::{AlertDialog, Dialog, Edge, Sheet};
     pub use crate::divider::Divider;
     pub use crate::dock::{Dock, DockItem};
+    pub use crate::dropdown::{Dropdown, DropdownModel};
     pub use crate::fade::{Fade, FadeEdge};
     pub use crate::file_kind::FileKind;
     pub use crate::flex::Flex;
+    pub use crate::focus_trap::FocusTrap;
     pub use crate::grid::{Grid, auto_fit_columns, masonry_columns};
+    pub use crate::header_menu::{HeaderMenu, HeaderMenuModel};
+    pub use crate::heading_link::{HeadingLink, slugify};
+    pub use crate::hover::HoverPlacement;
     pub use crate::hover::{HoverCard, HoverModel};
     pub use crate::infinite_scroll::{InfiniteScroll, near_end};
-    pub use crate::inline_code::InlineCode;
-    pub use crate::dropdown::{Dropdown, DropdownModel};
-    pub use crate::focus_trap::FocusTrap;
-    pub use crate::header_menu::{HeaderMenu, HeaderMenuModel};
-    pub use crate::hover::HoverPlacement;
     pub use crate::info_tip::InfoTip;
+    pub use crate::inline_code::InlineCode;
     pub use crate::input_shell::{InputShell, InputSize};
     pub use crate::kbd::{Kbd, KbdVariant};
     pub use crate::kinetic::{
@@ -620,8 +637,8 @@ pub mod primitives {
     };
     pub use crate::link::{Link, LinkUnderline, LinkVariant};
     pub use crate::logo::{Logo, LogoSize, monogram};
-    pub use crate::mask::{Mask, MaskShape, mask_stops};
     pub use crate::logo_loader::LogoLoader;
+    pub use crate::mask::{Mask, MaskShape, mask_stops};
     pub use crate::menubar::{Menubar, MenubarMenu, MenubarModel};
     pub use crate::nav::{
         Nav, NavDensity, NavGroup, NavItem, NavModel, NavVariant, select_nav_href,
@@ -646,11 +663,11 @@ pub mod primitives {
     pub use crate::scroll_bar::ScrollBar;
     pub use crate::scroll_lock::ScrollLock;
     pub use crate::scroll_progress::{ScrollProgress, ScrollProgressEdge, scroll_progress_ratio};
+    pub use crate::scroll_to_top::ScrollToTop;
     pub use crate::scroller::{
         ScrollAxis, Scroller, ScrollerModel, marquee_step, scroll_page_target,
     };
     pub use crate::section::{Section, SectionLayout};
-    pub use crate::scroll_to_top::ScrollToTop;
     pub use crate::segment_track::{Segment, SegmentTrack};
     pub use crate::shaders::{
         ShaderBackdrop, ShaderCategory, ShaderPreset, ShaderStudio, ShaderSwatch, bayer_4x4,
@@ -661,7 +678,6 @@ pub mod primitives {
     };
     pub use crate::showcase::{CarouselMode, snap_index};
     pub use crate::sidebar::{Sidebar, SidebarModel, SidebarRow, SidebarSection};
-    pub use crate::snippet::Snippet;
     pub use crate::split::{Split, SplitAxis, SplitModel};
     pub use crate::status_bar::{StatusBar, StatusBarItem};
     pub use crate::status_indicator::{StatusIndicator, StatusSize, StatusState};
@@ -827,7 +843,6 @@ pub mod modules {
         WorkingIndicator, default_emojis, filter_emojis, voice_bar_levels,
     };
     pub use crate::code_editor::{CodeEditor, IndentStyle, matching_bracket};
-    pub use crate::code_view::{CodeView, LineMark, LineNumberGutter, LineSelection};
     pub use crate::command::{Command, CommandGroup, CommandItem, CommandModel, CommandPalette};
     pub use crate::commerce_nav::{
         FeatureMatrix, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow, MatrixTier, NavMenuLink,
@@ -842,6 +857,7 @@ pub mod modules {
         ChangelogFeed, ModelSelector, UsageMeter, UsageQuota, WorkspaceOption, WorkspaceSwitcher,
         mask_api_key, usage_ratio_and_tone,
     };
+    pub use crate::document_meta::DocumentMeta;
     pub use crate::enterprise::{
         CronBuilder, Currency, CurrencyInput, EqBand, Equalizer, PinPad, QueryBuilder,
         QueryCombinator, QueryRule, RichFormat, RichTextToolbar, Wizard, WizardStep, describe_cron,
@@ -854,35 +870,39 @@ pub mod modules {
     pub use crate::inspector::{Inspector, InspectorRow, InspectorSection};
     pub use crate::kanban::{KanbanBoard, KanbanCard, KanbanColumn, KanbanMove, apply_kanban_move};
     pub use crate::mascot_panel::MascotPanel;
+    pub use crate::mdx::Mdx;
     pub use crate::media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
     pub use crate::media::{MediaPlayer, stage_aspect};
-    pub use crate::media_view::{Media, MediaShows, media_shows};
     pub use crate::media_upload::{MediaItem, MediaUpload, MediaUploadModel, grid_drop_index};
+    pub use crate::media_view::{Media, MediaShows, media_shows};
     pub use crate::motion_kit::{
-        CardStack, CodeTabItem, CodeTabs, DrilldownAction, DrilldownPanel, DrilldownView,
-        ExpandableToolbar, OrbitDiagram, OrbitNode, PopoverForm, PopoverFormOption,
-        PopoverFormState, StackCardItem, ToolbarSection, card_stack_offset, orbit_node_position,
+        CardStack, DrilldownAction, DrilldownPanel, DrilldownView, ExpandableToolbar, OrbitDiagram,
+        OrbitNode, PopoverForm, PopoverFormOption, PopoverFormState, StackCardItem, ToolbarSection,
+        card_stack_offset, orbit_node_position,
     };
     pub use crate::node_graph::{GraphEdge, GraphNode, NodeGraph};
+    pub use crate::og_card::{OgCard, OgData, OgDirection, OgPart, OgSize, og_host};
     pub use crate::page::Page;
     pub use crate::prompt_grid::{PromptCard, PromptGrid};
+    pub use crate::router::{Route, RouteTarget, Router};
+    pub use crate::scene3d::{Face, Mesh, OrbitCamera, Scene3D, Vec3, project_mesh};
+    pub use crate::schema::{Schema, SchemaKind};
     pub use crate::schematic::{
         PartShape, PartState, Schematic, SchematicLine, SchematicPart, route_line,
     };
     pub use crate::settings::SettingsBlocks;
-    pub use crate::scene3d::{Face, Mesh, OrbitCamera, Scene3D, Vec3, project_mesh};
     pub use crate::settings::{SettingsCard, SettingsRow, Swatch, SwatchPicker};
     pub use crate::studio_collab::{
-        MediaAsset, MediaKind, MediaLibrary, MediaViewMode, OgCard, OgData, PeerCursor,
-        PeerCursorData, PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock,
-        ScrubberTrack, filter_media_assets, fmt_timecode,
+        MediaAsset, MediaKind, MediaLibrary, MediaViewMode, PeerCursor, PeerCursorData,
+        PeerCursorStage, PhotoViewer, PhotoViewerItem, Scrubber, ScrubberBlock, ScrubberTrack,
+        filter_media_assets, fmt_timecode,
     };
-    pub use crate::submit_button::SubmitButton;
     pub use crate::style_overlay::StyleOverlay;
     pub use crate::style_panel::{
         AccentColor, BorderStyle, NeutralColor, Scaling, SolidStyle, StylePanel, StyleSettings,
         StyleWords, Transitions,
     };
+    pub use crate::submit_button::SubmitButton;
     pub use crate::suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
     pub use crate::terminal::{Terminal, TerminalLine, TerminalModel};
     pub use crate::tile_map::{
