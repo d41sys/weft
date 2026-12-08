@@ -1,5 +1,5 @@
-//! Choosing with a mark: a checkbox (with a state between on and off), a switch, and a radio
-//! group.
+//! Choosing with a mark: a checkbox (with a state between on and off), a switch, a radio button
+//! and a radio group.
 
 use std::rc::Rc;
 
@@ -336,6 +336,221 @@ impl<S: 'static> Switch<S> {
     }
 }
 
+/// How big a [`RadioButton`] is: its dot and its words.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum RadioSize {
+    /// A 14 px dot with small words.
+    Small,
+    /// A 16 px dot with body words (default).
+    #[default]
+    Medium,
+    /// A 20 px dot with large words.
+    Large,
+}
+
+impl RadioSize {
+    /// The dot's side in px.
+    pub fn dot(self) -> f32 {
+        match self {
+            RadioSize::Small => 14.0,
+            RadioSize::Medium => 16.0,
+            RadioSize::Large => 20.0,
+        }
+    }
+}
+
+/// One radio button: a dot, its words and a quiet description under them, and an error message
+/// under it all when it is wrong. Pressing it, or Space on it, takes it (a radio is never turned
+/// off by a press; another in its group is taken instead). With [`RadioButton::hoverable`] the
+/// whole row lights under the pointer. Keys: `key` on the radio, `{key}:dot` on the taken dot,
+/// `{key}:error` on the message, which also describes the radio.
+pub struct RadioButton<S> {
+    key: Key,
+    label: String,
+    description: Option<String>,
+    checked: bool,
+    disabled: bool,
+    hoverable: bool,
+    invalid: bool,
+    error_message: Option<String>,
+    size: RadioSize,
+    position: Option<(usize, usize)>,
+    on_change: Option<Handler<S, bool>>,
+}
+
+impl<S: 'static> RadioButton<S> {
+    /// A radio named `label`.
+    pub fn new(key: impl Into<Key>, label: impl Into<String>) -> RadioButton<S> {
+        RadioButton {
+            key: key.into(),
+            label: label.into(),
+            description: None,
+            checked: false,
+            disabled: false,
+            hoverable: false,
+            invalid: false,
+            error_message: None,
+            size: RadioSize::Medium,
+            position: None,
+            on_change: None,
+        }
+    }
+
+    /// Writes `words` under the label, quietly.
+    pub fn description(mut self, words: impl Into<String>) -> Self {
+        self.description = Some(words.into());
+        self
+    }
+
+    /// Whether this one is taken.
+    pub fn checked(mut self, on: bool) -> Self {
+        self.checked = on;
+        self
+    }
+
+    /// Dims it and takes no presses.
+    pub fn disabled(mut self, on: bool) -> Self {
+        self.disabled = on;
+        self
+    }
+
+    /// Lights the whole row under the pointer.
+    pub fn hoverable(mut self, on: bool) -> Self {
+        self.hoverable = on;
+        self
+    }
+
+    /// Marks it wrong: a danger edge, and invalid for tools.
+    pub fn invalid(mut self, on: bool) -> Self {
+        self.invalid = on;
+        self
+    }
+
+    /// Writes `words` under it in the danger colour and marks it invalid.
+    pub fn error_message(mut self, words: impl Into<String>) -> Self {
+        self.error_message = Some(words.into());
+        self.invalid = true;
+        self
+    }
+
+    /// Sets its size (medium by default).
+    pub fn size(mut self, size: RadioSize) -> Self {
+        self.size = size;
+        self
+    }
+
+    /// Tells tools it is the `index`th of `of` in its group.
+    pub fn position(mut self, index: usize, of: usize) -> Self {
+        self.position = Some((index, of));
+        self
+    }
+
+    /// Runs with `true` when it is taken by a press.
+    pub fn on_change(mut self, f: impl Fn(&mut S, &mut Act, bool) + 'static) -> Self {
+        self.on_change = Some(Rc::new(f));
+        self
+    }
+
+    /// Builds the radio button.
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let key = self.key.as_str().to_string();
+        let on = self.checked;
+        let side = self.size.dot();
+        let words = match self.size {
+            RadioSize::Small => t.text.sm.size,
+            RadioSize::Medium => t.text.md.size,
+            RadioSize::Large => t.text.lg.size,
+        };
+        let dot = el()
+            .size(side, side)
+            .shrink(0.0)
+            .radius(side * 0.5)
+            .fill(c.raised)
+            .border(
+                1.0,
+                if on {
+                    c.accent
+                } else if self.invalid {
+                    c.danger
+                } else {
+                    control_border(t)
+                },
+            )
+            .hover_fill(hover_surface(t, c.raised))
+            .pressed_fill(held_surface(t, c.raised))
+            .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
+            .animate(snappy(t))
+            .center()
+            .child(if on {
+                el().key(format!("{key}:dot"))
+                    .size(side * 0.5, side * 0.5)
+                    .radius(side * 0.25)
+                    .fill(c.accent)
+                    .enter(Transition::fade(pop_spring()).scale(0.35))
+            } else {
+                el()
+            });
+        let label = text(self.label.clone())
+            .font_size(words)
+            .weight(t.text.weight.medium)
+            .color(c.text_strong);
+        let described = self.description.is_some();
+        let words_el = match self.description {
+            Some(d) => col()
+                .gap(2.0)
+                .child(label)
+                .child(text(d).font_size(t.text.sm.size).color(c.text_muted)),
+            None => label,
+        };
+        let mut item = row()
+            .key(self.key.clone())
+            .role(Role::Radio)
+            .label(self.label)
+            .checked(on)
+            .invalid(self.invalid)
+            .gap(t.spacing.s2)
+            .align(if described {
+                Align::Start
+            } else {
+                Align::Center
+            })
+            .radius(t.radii.small)
+            .child(dot)
+            .child(words_el);
+        if let Some((i, of)) = self.position {
+            item = item.a11y_position(i, of);
+        }
+        if self.hoverable {
+            item = item
+                .pad(t.spacing.s2)
+                .hover_fill(crate::look::hover(t))
+                .animate(quick(t));
+        }
+        if self.error_message.is_some() {
+            item = item.described_by(format!("{key}:error"));
+        }
+        if let Some(h) = self.on_change {
+            item = item.on_press_with(move |s, a| h(s, a, true));
+        }
+        // One shape with or without the message, so the radio keeps its place in the tree and
+        // its focus when the message comes and goes.
+        let mut out = col()
+            .gap(t.spacing.s1)
+            .child(pressable(t, item, self.disabled));
+        if let Some(message) = self.error_message {
+            out = out.child(
+                text(message)
+                    .key(format!("{key}:error"))
+                    .font_size(t.text.sm.size)
+                    .color(c.danger),
+            );
+        }
+        out
+    }
+}
+
 /// A group of radio buttons, of which one is taken. The arrow keys walk it and take the one
 /// they reach (Home and End the first and last), skipping those that are disabled. Its name is
 /// `label`, which the app gives; so is each choice's.
@@ -347,6 +562,7 @@ pub struct RadioGroup<S> {
     horizontal: bool,
     disabled: bool,
     invalid: bool,
+    size: RadioSize,
     on_select: Option<Handler<S, usize>>,
 }
 
@@ -365,8 +581,15 @@ impl<S: 'static> RadioGroup<S> {
             horizontal: false,
             disabled: false,
             invalid: false,
+            size: RadioSize::Medium,
             on_select: None,
         }
+    }
+
+    /// Sets the size of every radio in it (medium by default).
+    pub fn size(mut self, size: RadioSize) -> Self {
+        self.size = size;
+        self
     }
 
     /// Sets the currently selected choice index.
@@ -402,7 +625,6 @@ impl<S: 'static> RadioGroup<S> {
     /// Builds the radio group element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
         let key = self.key.as_str().to_string();
         let count = self.choices.len();
         let mut group = if self.horizontal {
@@ -417,58 +639,17 @@ impl<S: 'static> RadioGroup<S> {
         .invalid(self.invalid)
         .disabled(self.disabled);
         for (i, choice) in self.choices.iter().enumerate() {
-            let on = self.selected == Some(i);
-            let off = self.disabled || choice.disabled;
-            let dot = el()
-                .size(16.0, 16.0)
-                .shrink(0.0)
-                .radius(8.0)
-                .fill(c.raised)
-                .border(
-                    1.0,
-                    if on {
-                        c.accent
-                    } else if self.invalid {
-                        c.danger
-                    } else {
-                        control_border(t)
-                    },
-                )
-                .hover_fill(hover_surface(t, c.raised))
-                .pressed_fill(held_surface(t, c.raised))
-                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
-                .animate(snappy(t))
-                .center()
-                .child(if on {
-                    el().key(format!("{key}:{i}:dot"))
-                        .size(8.0, 8.0)
-                        .radius(4.0)
-                        .fill(c.accent)
-                        .enter(Transition::fade(pop_spring()).scale(0.35))
-                } else {
-                    el()
-                });
-            let mut item = row()
-                .key(format!("{key}:{i}"))
-                .role(Role::Radio)
-                .label(choice.label.clone())
-                .checked(on)
-                .a11y_position(i, count)
-                .gap(t.spacing.s2)
-                .align(Align::Center)
-                .radius(t.radii.small)
-                .child(dot)
-                .child(
-                    text(choice.label.clone())
-                        .font_size(t.text.md.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_strong),
-                );
+            let mut radio = RadioButton::new(format!("{key}:{i}"), choice.label.clone())
+                .checked(self.selected == Some(i))
+                .disabled(self.disabled || choice.disabled)
+                .invalid(self.invalid)
+                .size(self.size)
+                .position(i, count);
             if let Some(h) = &self.on_select {
                 let h = Rc::clone(h);
-                item = item.on_press_with(move |s, a| h(s, a, i));
+                radio = radio.on_change(move |s, a, _| h(s, a, i));
             }
-            group = group.child(pressable(t, item, off));
+            group = group.child(radio.build(cx));
         }
         if let Some(h) = self.on_select {
             let choices = self.choices;

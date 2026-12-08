@@ -616,7 +616,7 @@ impl<S: 'static> UsageMeter<S> {
                 }
             };
             let usage_lbl = format!("{} / {} {}", fmt_num(q.used), fmt_num(q.limit), q.unit);
-            let bar = crate::meter::Meter::new(q.label.clone(), ratio)
+            let bar = crate::meter::LinearGauge::new(q.label.clone(), ratio)
                 .thresholds(0.78, 0.92)
                 .base_tone(Tone::Accent)
                 .readout(usage_lbl.clone())

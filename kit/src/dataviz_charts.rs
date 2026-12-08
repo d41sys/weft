@@ -11,6 +11,7 @@ use weft::{
 };
 
 use crate::card::{CardStyle, card_frame};
+use crate::chart_parts::{ChartBase, LegendEntry, chart_builders};
 use crate::choice::Tone;
 use crate::date_picker::{DateValue, days_in_month};
 use crate::look::{
@@ -97,6 +98,7 @@ pub struct RadarChart<S> {
     size: f32,
     active_axis: Option<usize>,
     on_hover_axis: Option<Handler<S, Option<usize>>>,
+    base: ChartBase<S>,
 }
 
 impl<S: 'static> RadarChart<S> {
@@ -116,8 +118,11 @@ impl<S: 'static> RadarChart<S> {
             size: 220.0,
             active_axis: None,
             on_hover_axis: None,
+            base: ChartBase::framed(false),
         }
     }
+
+    chart_builders!();
 
     /// Sets the outer ring scale maximum (default `100.0`).
     pub fn max_value(mut self, max: f64) -> Self {
@@ -156,6 +161,8 @@ impl<S: 'static> RadarChart<S> {
         let radius = (sz * 0.5 - 36.0).max(36.0);
         let view = Rect::new(0.0, 0.0, canvas_w, sz);
         let active = self.active_axis.filter(|&i| i < self.axes.len());
+        let theme = self.base.theme();
+        let n_series = self.series.len();
 
         let mut canvas = el().size(canvas_w, sz).shrink(0.0);
 
@@ -195,9 +202,17 @@ impl<S: 'static> RadarChart<S> {
         );
 
         // Series polygons + vertices
-        let mut legend = row().gap(t.spacing.s3).align(Align::Center);
+        let mut entries = Vec::with_capacity(n_series);
         for (si, ser) in self.series.iter().enumerate() {
             let colr = ser.color.unwrap_or_else(|| tone_color(t, ser.tone));
+            let mut entry = LegendEntry::new(ser.name.clone(), colr);
+            if let Some(v) = active.and_then(|ai| ser.values.get(ai)) {
+                entry = entry.value(theme.format_value(cx, *v));
+            }
+            entries.push(entry);
+            if self.base.is_hidden(si) {
+                continue;
+            }
             let ratios: Vec<f32> = (0..n)
                 .map(|i| {
                     let v = ser.values.get(i).copied().unwrap_or(0.0);
@@ -241,31 +256,11 @@ impl<S: 'static> RadarChart<S> {
                         .animate(quick(t)),
                 );
             }
-
-            let val_suffix = active
-                .and_then(|ai| ser.values.get(ai))
-                .map(|v| format!(" {v:.0}"));
-            let mut leg_item = row()
-                .align(Align::Center)
-                .gap(5.0)
-                .child(el().size(7.0, 7.0).radius(3.5).fill(colr))
-                .child(
-                    text(ser.name.clone())
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_body),
-                );
-            if let Some(vs) = val_suffix {
-                leg_item = leg_item.child(
-                    text(vs)
-                        .family(Family::Mono)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.semibold)
-                        .color(c.text_strong),
-                );
-            }
-            legend = legend.child(leg_item);
         }
+        let legend = self
+            .base
+            .legend(format!("{}:legend", self.key), entries)
+            .build(cx);
 
         // Interactive axis labels positioned with generous radial clearance around vertices
         for (i, ax) in self.axes.iter().enumerate() {
@@ -324,15 +319,23 @@ impl<S: 'static> RadarChart<S> {
             canvas = canvas.child(lbl);
         }
 
-        col()
-            .key(self.key)
-            .role(Role::Image)
-            .label(self.label)
-            .w_full()
-            .align(Align::Center)
-            .gap(t.spacing.s2)
-            .child(canvas)
-            .child(legend)
+        let no_data = self.series.is_empty() || self.axes.is_empty();
+        self.base.frame(
+            cx,
+            self.key,
+            self.label,
+            Role::Image,
+            no_data,
+            sz,
+            move || {
+                col()
+                    .w_full()
+                    .align(Align::Center)
+                    .gap(t.spacing.s2)
+                    .child(canvas)
+                    .child(legend)
+            },
+        )
     }
 }
 
@@ -373,47 +376,45 @@ pub fn funnel_conversions(stages: &[FunnelStage]) -> Vec<f64> {
 
 /// Proportional conversion funnel with aligned labels, centered rounded stage bars,
 /// formatted counts, and fixed-width right-aligned conversion `%` badges.
-pub struct FunnelChart {
+pub struct FunnelChart<S = ()> {
     key: Key,
     label: String,
     stages: Vec<FunnelStage>,
+    base: ChartBase<S>,
 }
 
-impl FunnelChart {
+impl<S: 'static> FunnelChart<S> {
     /// Creates a funnel chart from ordered `stages`.
     pub fn new(
         key: impl Into<Key>,
         label: impl Into<String>,
         stages: impl IntoIterator<Item = FunnelStage>,
-    ) -> FunnelChart {
+    ) -> FunnelChart<S> {
         FunnelChart {
             key: key.into(),
             label: label.into(),
             stages: stages.into_iter().collect(),
+            base: ChartBase::framed(false),
         }
     }
 
+    chart_builders!();
+
     /// Builds the funnel chart element.
-    pub fn build<S>(self, cx: &Cx) -> El<S> {
+    pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
+        let theme = self.base.theme();
         let pcts = funnel_conversions(&self.stages);
-        let mut stack = col()
-            .key(self.key)
-            .role(Role::Image)
-            .label(self.label)
-            .w_full()
-            .gap(6.0);
+        let no_data = self.stages.is_empty();
+        let height = self.stages.len().max(3) as f32 * 32.0;
+        let mut stack = col().w_full().gap(6.0);
 
         for (i, (st, pct)) in self.stages.into_iter().zip(pcts).enumerate() {
             let frac = (pct as f32 / 100.0).clamp(0.18, 1.0);
             let pad_frac = ((1.0 - frac) * 0.5).max(0.0);
             let fill = tone_color(t, st.tone);
-            let count_txt = if st.value >= 1000.0 {
-                format!("{:.1}k", st.value / 1000.0)
-            } else {
-                format!("{:.0}", st.value)
-            };
+            let count_txt = theme.format_value(cx, st.value);
 
             let bar_track = row()
                 .grow(1.0)
@@ -473,7 +474,15 @@ impl FunnelChart {
                 );
             stack = stack.child(r);
         }
-        stack
+        self.base.frame(
+            cx,
+            self.key,
+            self.label,
+            Role::Image,
+            no_data,
+            height,
+            move || stack,
+        )
     }
 }
 
@@ -533,6 +542,7 @@ pub struct CandlestickChart<S> {
     height: f32,
     active: Option<usize>,
     on_hover: Option<Handler<S, Option<usize>>>,
+    base: ChartBase<S>,
 }
 
 impl<S: 'static> CandlestickChart<S> {
@@ -549,8 +559,11 @@ impl<S: 'static> CandlestickChart<S> {
             height: 148.0,
             active: None,
             on_hover: None,
+            base: ChartBase::framed(false),
         }
     }
+
+    chart_builders!();
 
     /// Sets the price plot height in logical px (default `148.0`).
     pub fn height(mut self, px: f32) -> Self {
@@ -580,6 +593,7 @@ impl<S: 'static> CandlestickChart<S> {
         let shown = active_idx
             .and_then(|i| self.candles.get(i))
             .or_else(|| self.candles.last());
+        let theme = self.base.theme();
 
         let mut min_p = f64::INFINITY;
         let mut max_p = f64::NEG_INFINITY;
@@ -612,8 +626,11 @@ impl<S: 'static> CandlestickChart<S> {
                 )
                 .child(
                     text(format!(
-                        "O {:.1}  H {:.1}  L {:.1}  C {:.1}",
-                        cd.open, cd.high, cd.low, cd.close
+                        "O {}  H {}  L {}  C {}",
+                        theme.format_value(cx, cd.open),
+                        theme.format_value(cx, cd.high),
+                        theme.format_value(cx, cd.low),
+                        theme.format_value(cx, cd.close)
                     ))
                     .family(Family::Mono)
                     .font_size(t.text.xs.size)
@@ -625,6 +642,9 @@ impl<S: 'static> CandlestickChart<S> {
         // Price gridlines
         let mut grid = col().w_full().h(plot_h).absolute().left(0.0).top(0.0);
         for i in 0..4 {
+            if !theme.grid.horizontal() {
+                break;
+            }
             let y = 8.0 + (i as f32 / 3.0) * (plot_h - 16.0);
             grid = grid.child(
                 el().absolute()
@@ -632,7 +652,7 @@ impl<S: 'static> CandlestickChart<S> {
                     .right(0.0)
                     .top(y)
                     .h(1.0)
-                    .fill(c.line.with_alpha(0.55)),
+                    .fill(theme.grid_color(t)),
             );
         }
 
@@ -724,16 +744,24 @@ impl<S: 'static> CandlestickChart<S> {
             });
         }
 
-        col()
-            .key(self.key)
-            .role(Role::Image)
-            .label(self.label)
-            .w_full()
-            .gap(6.0)
-            .child(ohlc_bar)
-            .child(plot_wrap)
-            .child(vol_row)
-            .child(x_row)
+        let no_data = self.candles.is_empty();
+        self.base.frame(
+            cx,
+            self.key,
+            self.label,
+            Role::Image,
+            no_data,
+            plot_h,
+            move || {
+                col()
+                    .w_full()
+                    .gap(6.0)
+                    .child(ohlc_bar)
+                    .child(plot_wrap)
+                    .child(vol_row)
+                    .child(x_row)
+            },
+        )
     }
 }
 
@@ -797,6 +825,7 @@ pub struct StackedBarChart<S> {
     show_totals: bool,
     on_hover: Option<Handler<S, Option<usize>>>,
     on_select: Option<Handler<S, usize>>,
+    base: ChartBase<S>,
 }
 
 impl<S: 'static> StackedBarChart<S> {
@@ -818,8 +847,11 @@ impl<S: 'static> StackedBarChart<S> {
             show_totals: true,
             on_hover: None,
             on_select: None,
+            base: ChartBase::framed(false),
         }
     }
+
+    chart_builders!();
 
     /// Sets the plot height in logical px (default `140.0`).
     pub fn height(mut self, px: f32) -> Self {
@@ -862,32 +894,46 @@ impl<S: 'static> StackedBarChart<S> {
         let t = cx.theme();
         let c = &t.colors;
         let plot_h = self.height;
+        let theme = self.base.theme();
+        let no_data = self.bars.is_empty();
         let active_idx = self.active.filter(|&i| i < self.bars.len());
+        let shown: Vec<bool> = (0..self.series.len())
+            .map(|i| !self.base.is_hidden(i))
+            .collect();
+        let shown_total = |b: &StackedBar| -> f64 {
+            b.values
+                .iter()
+                .zip(&shown)
+                .filter(|(_, on)| **on)
+                .map(|(v, _)| *v)
+                .sum()
+        };
         let max_total = self
             .bars
             .iter()
-            .map(StackedBar::total)
+            .map(shown_total)
             .fold(0.0_f64, f64::max)
             .max(1e-6);
+        let colors: Vec<Color> = self.series.iter().map(|s| tone_color(t, s.tone)).collect();
 
         if self.on_select.is_some() {
             let mut chart_row = row()
-                .key(self.key.clone())
+                .key(format!("{}:columns", self.key))
                 .role(Role::Group)
-                .label(self.label)
+                .label(self.label.clone())
                 .w_full()
                 .gap(8.0)
                 .align(Align::End);
             for (ci, bar) in self.bars.iter().enumerate() {
                 let is_sel = active_idx == Some(ci);
                 let mut stack = col().w_full().h(plot_h).justify(Justify::End).gap(2.0);
-                for (si, ser) in self.series.iter().enumerate().rev() {
+                for si in (0..self.series.len()).rev() {
                     let v = bar.values.get(si).copied().unwrap_or(0.0);
-                    if v <= 0.0 {
+                    if v <= 0.0 || !shown[si] {
                         continue;
                     }
                     let seg_h = ((v / max_total) as f32 * (plot_h - 8.0)).max(4.0).round();
-                    let seg_col = tone_color(t, ser.tone);
+                    let seg_col = colors[si];
                     stack = stack.child(
                         el().w_full()
                             .h(seg_h)
@@ -932,38 +978,40 @@ impl<S: 'static> StackedBarChart<S> {
                 }
                 chart_row = chart_row.child(col_btn);
             }
-            return chart_row;
+            return self.base.frame(
+                cx,
+                self.key,
+                self.label,
+                Role::Group,
+                no_data,
+                plot_h,
+                move || chart_row,
+            );
         }
 
-        let mut legend = row().w_full().gap(t.spacing.s3).align(Align::Center);
+        let mut entries = Vec::with_capacity(self.series.len());
         for (si, ser) in self.series.iter().enumerate() {
-            let colr = tone_color(t, ser.tone);
-            let mut item = row()
-                .align(Align::Center)
-                .gap(5.0)
-                .child(el().size(7.0, 7.0).radius(2.0).fill(colr))
-                .child(
-                    text(ser.name.clone())
-                        .font_size(t.text.xs.size)
-                        .color(c.text_body),
-                );
+            let mut entry = LegendEntry::new(ser.name.clone(), colors[si]);
             if let Some(v) = active_idx
                 .and_then(|ci| self.bars.get(ci))
                 .and_then(|b| b.values.get(si))
+                && shown[si]
             {
-                item = item.child(
-                    text(format!("{v:.0}"))
-                        .family(Family::Mono)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.semibold)
-                        .color(c.text_strong),
-                );
+                entry = entry.value(theme.format_value(cx, *v));
             }
-            legend = legend.child(item);
+            entries.push(entry);
         }
+        let legend = self.show_legend.then(|| {
+            self.base
+                .legend(format!("{}:legend", self.key), entries)
+                .build(cx)
+        });
 
         let mut grid = col().w_full().h(plot_h).absolute().left(0.0).top(0.0);
         for i in 0..4 {
+            if !theme.grid.horizontal() {
+                break;
+            }
             let y = (i as f32 / 3.0) * (plot_h - 1.0);
             grid = grid.child(
                 el().absolute()
@@ -971,7 +1019,7 @@ impl<S: 'static> StackedBarChart<S> {
                     .right(0.0)
                     .top(y)
                     .h(1.0)
-                    .fill(c.line.with_alpha(0.55)),
+                    .fill(theme.grid_color(t)),
             );
         }
 
@@ -979,7 +1027,7 @@ impl<S: 'static> StackedBarChart<S> {
         let mut x_labels = row().w_full().gap(10.0);
         for (ci, bar) in self.bars.iter().enumerate() {
             let is_hi = active_idx == Some(ci);
-            let tot = bar.total();
+            let tot = shown_total(bar);
             let total_h = ((tot / max_total) as f32 * (plot_h - 22.0)).max(2.0);
 
             let mut stack_box = col()
@@ -991,16 +1039,16 @@ impl<S: 'static> StackedBarChart<S> {
                 .gap(1.0)
                 .animate(gentle(t));
             // Top-to-bottom stack (reverse series so index 0 sits at the base)
-            for (si, ser) in self.series.iter().enumerate().rev() {
+            for si in (0..self.series.len()).rev() {
                 let v = bar.values.get(si).copied().unwrap_or(0.0);
-                if v > 0.0 {
+                if v > 0.0 && shown[si] {
                     let frac = (v / tot.max(1e-6)) as f32;
-                    stack_box = stack_box.child(
-                        el().w_full()
-                            .h(0.0)
-                            .grow(frac)
-                            .fill(tone_color(t, ser.tone)),
-                    );
+                    let fill = theme.fill_of(t, colors[si]);
+                    let mut seg = el().w_full().h(0.0).grow(frac).fill(fill.fill);
+                    if let Some(edge) = fill.edge {
+                        seg = seg.border(1.0, edge);
+                    }
+                    stack_box = stack_box.child(seg);
                 }
             }
 
@@ -1013,7 +1061,7 @@ impl<S: 'static> StackedBarChart<S> {
                 .child(el().grow(1.0));
             if self.show_totals {
                 slot = slot.child(
-                    text(format!("{tot:.0}"))
+                    text(theme.format_value(cx, tot))
                         .family(Family::Mono)
                         .font_size(t.text.xs.size)
                         .weight(if is_hi {
@@ -1060,16 +1108,21 @@ impl<S: 'static> StackedBarChart<S> {
             });
         }
 
-        let mut root = col()
-            .key(self.key)
-            .role(Role::Image)
-            .label(self.label)
-            .w_full()
-            .gap(8.0);
-        if self.show_legend {
-            root = root.child(legend);
-        }
-        root.child(plot_wrap).child(x_labels)
+        self.base.frame(
+            cx,
+            self.key,
+            self.label,
+            Role::Image,
+            no_data,
+            plot_h,
+            move || {
+                let mut body = col().w_full().gap(8.0);
+                if let Some(legend) = legend {
+                    body = body.child(legend);
+                }
+                body.child(plot_wrap).child(x_labels)
+            },
+        )
     }
 }
 

@@ -9,7 +9,7 @@ use weft::{
     path, row, text,
 };
 
-use crate::card::{CardStyle, card_frame};
+use crate::chart_parts::{ChartBase, LegendEntry, chart_builders};
 use crate::choice::Tone;
 use crate::look::{Handler, gentle, quick, scaled, slip_spring, tone_color};
 use crate::tag::Tag;
@@ -114,18 +114,6 @@ fn append_rounded_curve(p: &mut Path, pts: &[Point], corner_px: f32) {
     }
     p.line_to(pts[pts.len() - 1]);
 }
-
-/// Formats a numeric chart readout compactly (`84` vs `2.39`).
-fn fmt_chart_val(v: f64) -> String {
-    if (v.round() - v).abs() < 1e-3 {
-        format!("{v:.0}")
-    } else if (v * 10.0 - (v * 10.0).round()).abs() < 1e-2 {
-        format!("{v:.1}")
-    } else {
-        format!("{v:.2}")
-    }
-}
-
 /// One bar entry in a [`BarChart`].
 #[derive(Clone, Debug, PartialEq)]
 pub struct BarPoint {
@@ -155,19 +143,21 @@ impl BarPoint {
 }
 
 /// Interactive vertical bar chart with hairline gridlines, category labels, hover highlighting,
-/// click selection, live readout badge, and spring-animated bars.
+/// click selection, and spring-animated bars. It takes the shared chart parts: a header, the
+/// loading, error and empty states, and the data theme's palette, fill, grid and value format.
 pub struct BarChart<S = ()> {
     key: Key,
     label: String,
     points: Vec<BarPoint>,
-    height: f32,
-    tone: Tone,
+    height: Option<f32>,
+    tone: Option<Tone>,
     show_values: bool,
     max_value: Option<f64>,
     unit: String,
     active: Option<usize>,
     on_hover: Option<Handler<S, Option<usize>>>,
     on_select: Option<Handler<S, usize>>,
+    base: ChartBase<S>,
 }
 
 impl<S: 'static> BarChart<S> {
@@ -181,26 +171,29 @@ impl<S: 'static> BarChart<S> {
             key: key.into(),
             label: label.into(),
             points: points.into_iter().collect(),
-            height: 180.0,
-            tone: Tone::Accent,
+            height: None,
+            tone: None,
             show_values: true,
             max_value: None,
             unit: String::new(),
             active: None,
             on_hover: None,
             on_select: None,
+            base: ChartBase::default(),
         }
     }
 
-    /// Sets the plot area height in logical px (minimum `80.0`).
+    chart_builders!();
+
+    /// Sets the plot area height in logical px (minimum `80.0`); the data theme's otherwise.
     pub fn height(mut self, px: f32) -> Self {
-        self.height = px.max(80.0);
+        self.height = Some(px.max(80.0));
         self
     }
 
-    /// Sets the default semantic tone for bars without an explicit color.
+    /// Draws bars without their own colour in this tone, in place of the first palette colour.
     pub fn tone(mut self, tone: Tone) -> Self {
-        self.tone = tone;
+        self.tone = Some(tone);
         self
     }
 
@@ -210,7 +203,7 @@ impl<S: 'static> BarChart<S> {
         self
     }
 
-    /// Sets an optional unit suffix shown in the interactive hover readout (e.g. `"ms"`).
+    /// Sets a unit written after each value (e.g. `"ms"`).
     pub fn unit(mut self, unit: impl Into<String>) -> Self {
         self.unit = unit.into();
         self
@@ -243,145 +236,171 @@ impl<S: 'static> BarChart<S> {
     /// Builds the bar chart element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
-        let default_fill = tone_color(t, self.tone);
-        let plot_h = self.height;
-        let interactive = self.on_hover.is_some() || self.on_select.is_some();
-        let max_v = self
-            .max_value
-            .unwrap_or_else(|| self.points.iter().map(|p| p.value).fold(0.0_f64, f64::max))
-            .max(1e-6);
+        let theme = self.base.theme();
+        let plot_h = self.height.unwrap_or(theme.height);
+        let key = self.key;
+        let no_data = self.points.is_empty();
+        let points = self.points;
+        let tone = self.tone;
+        let show_values = self.show_values;
+        let max_value = self.max_value;
+        let unit = self.unit;
+        let active = self.active;
+        let on_hover = self.on_hover;
+        let on_select = self.on_select;
+        let body_key = key.as_str().to_string();
+        self.base
+            .frame(
+                cx,
+                key,
+                self.label,
+                Role::Image,
+                no_data,
+                plot_h,
+                move || {
+                    let c = &t.colors;
+                    let default_fill =
+                        tone.map_or_else(|| theme.series_color(t, 0, 1), |tn| tone_color(t, tn));
+                    let interactive = on_hover.is_some() || on_select.is_some();
+                    let max_v = max_value
+                        .unwrap_or_else(|| points.iter().map(|p| p.value).fold(0.0_f64, f64::max))
+                        .max(1e-6);
 
-        let mut grid = col().w_full().h(plot_h).absolute().left(0.0).top(0.0);
-        for i in 0..4 {
-            let y = (i as f32 / 3.0) * (plot_h - 1.0);
-            grid = grid.child(
-                el().absolute()
-                    .left(0.0)
-                    .right(0.0)
-                    .top(y)
-                    .h(1.0)
-                    .fill(c.line.with_alpha(0.6)),
-            );
-        }
-
-        let mut bars = row()
-            .w_full()
-            .h(plot_h)
-            .align(Align::End)
-            .gap(t.spacing.s3)
-            .pad_xy(t.spacing.s2, 0.0);
-
-        let mut labels = row().w_full().gap(t.spacing.s3).pad_xy(t.spacing.s2, 0.0);
-
-        let hover_bg = if t.scheme.is_dark() {
-            Color::rgba8(200, 204, 212, 22)
-        } else {
-            Color::rgba8(148, 152, 164, 34)
-        };
-
-        for (i, pt) in self.points.into_iter().enumerate() {
-            let frac = (pt.value / max_v).clamp(0.0, 1.0) as f32;
-            let bar_h = (frac * (plot_h - 24.0)).max(if pt.value > 0.0 { 3.0 } else { 0.0 });
-            let fill = pt.color.unwrap_or(default_fill);
-            let is_active = self.active == Some(i);
-
-            let mut slot = col()
-                .key(format!("{}:col{i}", self.key))
-                .grow(1.0)
-                .h(plot_h)
-                .pad_xy(4.0, 0.0)
-                .radius(t.radii.small)
-                .fill(if is_active {
-                    hover_bg
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(hover_bg)
-                .animate(quick(t))
-                .align(Align::Center)
-                .gap(4.0);
-            if interactive {
-                slot = slot.cursor(Cursor::Pointer);
-            }
-            if let Some(ref on_h) = self.on_hover {
-                let f = Rc::clone(on_h);
-                slot = slot.on_hover_with(move |s, a, over| {
-                    if over {
-                        f(s, a, Some(i));
+                    let mut grid = col().w_full().h(plot_h).absolute().left(0.0).top(0.0);
+                    if theme.grid.horizontal() {
+                        for i in 0..4 {
+                            let y = (i as f32 / 3.0) * (plot_h - 1.0);
+                            grid = grid.child(
+                                el().absolute()
+                                    .left(0.0)
+                                    .right(0.0)
+                                    .top(y)
+                                    .h(1.0)
+                                    .fill(theme.grid_color(t)),
+                            );
+                        }
                     }
-                });
-            }
-            if let Some(ref on_sel) = self.on_select {
-                let f = Rc::clone(on_sel);
-                slot = slot.on_press_with(move |s, a| f(s, a, i));
-            }
-            slot = slot.child(el().grow(1.0));
-            if self.show_values {
-                let txt = fmt_chart_val(pt.value);
-                slot = slot.child(
-                    text(txt)
-                        .family(Family::Mono)
-                        .font_size(t.text.xs.size)
-                        .weight(if is_active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if is_active {
-                            c.text_strong
-                        } else {
-                            c.text_muted
-                        }),
-                );
-            }
-            slot = slot.child(
-                el().key(format!("{}:b{i}", self.key))
-                    .w_full()
-                    .max_w(44.0)
-                    .h(bar_h)
-                    .radius(t.radii.small)
-                    .fill(fill)
-                    .animate(gentle(t)),
-            );
-            bars = bars.child(slot);
 
-            labels = labels.child(
-                row().grow(1.0).center().child(
-                    text(pt.label)
-                        .font_size(t.text.xs.size)
-                        .weight(if is_active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.regular
-                        })
-                        .color(if is_active {
-                            c.text_strong
-                        } else {
-                            c.text_muted
-                        }),
-                ),
-            );
-        }
+                    let mut bars = row()
+                        .w_full()
+                        .h(plot_h)
+                        .align(Align::End)
+                        .gap(t.spacing.s3)
+                        .pad_xy(t.spacing.s2, 0.0);
+                    let mut labels = row().w_full().gap(t.spacing.s3).pad_xy(t.spacing.s2, 0.0);
+                    let hover_bg = if t.scheme.is_dark() {
+                        Color::rgba8(200, 204, 212, 22)
+                    } else {
+                        Color::rgba8(148, 152, 164, 34)
+                    };
 
-        let mut plot_wrap = el().w_full().h(plot_h).child(grid).child(bars);
-        if let Some(on_h) = self.on_hover {
-            plot_wrap = plot_wrap.on_hover_with(move |s, a, over| {
-                if !over {
-                    on_h(s, a, None);
-                }
-            });
-        }
+                    for (i, pt) in points.into_iter().enumerate() {
+                        let frac = (pt.value / max_v).clamp(0.0, 1.0) as f32;
+                        let bar_h =
+                            (frac * (plot_h - 24.0)).max(if pt.value > 0.0 { 3.0 } else { 0.0 });
+                        let fill = theme.fill_of(t, pt.color.unwrap_or(default_fill));
+                        let is_active = active == Some(i);
 
-        card_frame(t, CardStyle::Panel, col())
-            .key(self.key)
-            .role(Role::Image)
-            .label(self.label)
+                        let mut slot = col()
+                            .key(format!("{body_key}:col{i}"))
+                            .grow(1.0)
+                            .h(plot_h)
+                            .pad_xy(4.0, 0.0)
+                            .radius(t.radii.small)
+                            .fill(if is_active {
+                                hover_bg
+                            } else {
+                                Color::TRANSPARENT
+                            })
+                            .hover_fill(hover_bg)
+                            .animate(quick(t))
+                            .align(Align::Center)
+                            .gap(4.0);
+                        if interactive {
+                            slot = slot.cursor(Cursor::Pointer);
+                        }
+                        if let Some(ref on_h) = on_hover {
+                            let f = Rc::clone(on_h);
+                            slot = slot.on_hover_with(move |s, a, over| {
+                                if over {
+                                    f(s, a, Some(i));
+                                }
+                            });
+                        }
+                        if let Some(ref on_sel) = on_select {
+                            let f = Rc::clone(on_sel);
+                            slot = slot.on_press_with(move |s, a| f(s, a, i));
+                        }
+                        slot = slot.child(el().grow(1.0));
+                        if show_values {
+                            let txt = format!("{}{unit}", theme.format_value(cx, pt.value));
+                            slot = slot.child(
+                                text(txt)
+                                    .family(Family::Mono)
+                                    .font_size(theme.tick_size(t))
+                                    .weight(if is_active {
+                                        t.text.weight.semibold
+                                    } else {
+                                        t.text.weight.medium
+                                    })
+                                    .color(if is_active {
+                                        c.text_strong
+                                    } else {
+                                        theme.tick_color(t)
+                                    }),
+                            );
+                        }
+                        let mut bar = el()
+                            .key(format!("{body_key}:b{i}"))
+                            .w_full()
+                            .max_w(44.0)
+                            .h(bar_h)
+                            .radius(t.radii.small)
+                            .fill(fill.fill)
+                            .animate(gentle(t));
+                        if let Some(fade) = fill.fade {
+                            bar = bar.linear_gradient(180.0, [(0.0, fill.fill), (1.0, fade)]);
+                        }
+                        if let Some(edge) = fill.edge {
+                            bar = bar.border(1.5, edge);
+                        }
+                        slot = slot.child(bar);
+                        bars = bars.child(slot);
+
+                        labels = labels.child(
+                            row().grow(1.0).center().child(
+                                text(pt.label)
+                                    .font_size(theme.tick_size(t))
+                                    .weight(if is_active {
+                                        t.text.weight.semibold
+                                    } else {
+                                        t.text.weight.regular
+                                    })
+                                    .color(if is_active {
+                                        c.text_strong
+                                    } else {
+                                        theme.tick_color(t)
+                                    }),
+                            ),
+                        );
+                    }
+
+                    let mut plot_wrap = el().w_full().h(plot_h).child(grid).child(bars);
+                    if let Some(on_h) = on_hover {
+                        plot_wrap = plot_wrap.on_hover_with(move |s, a, over| {
+                            if !over {
+                                on_h(s, a, None);
+                            }
+                        });
+                    }
+                    col()
+                        .w_full()
+                        .gap(t.spacing.s2)
+                        .child(plot_wrap)
+                        .child(labels)
+                },
+            )
             .w_full()
-            .pad(t.spacing.s3)
-            .gap(t.spacing.s2)
-            .child(plot_wrap)
-            .child(labels)
     }
 }
 
@@ -422,21 +441,43 @@ impl LineSeries {
     }
 }
 
+/// The smallest and largest finite values of the series that are shown, opened up when they
+/// are equal and `(0, 1)` when there are none.
+pub(crate) fn shown_bounds<'a>(values: impl Iterator<Item = &'a [f64]>) -> (f64, f64) {
+    let mut min_v = f64::INFINITY;
+    let mut max_v = f64::NEG_INFINITY;
+    for v in values.flatten().copied().filter(|v| v.is_finite()) {
+        min_v = min_v.min(v);
+        max_v = max_v.max(v);
+    }
+    if !min_v.is_finite() || !max_v.is_finite() {
+        return (0.0, 1.0);
+    }
+    if (max_v - min_v).abs() < 1e-6 {
+        return ((min_v - 1.0).min(0.0), max_v + 1.0);
+    }
+    (min_v, max_v)
+}
+
 /// Interactive multi-series vector line chart with smooth rounded-corner curves,
 /// optional smooth-step mode, hover vertical crosshair, hollow ring markers, and live readouts.
+/// The legend names each series in its palette colour and writes its value under the cursor;
+/// with [`LineChart::on_toggle`] each entry hides and shows its series and the value axis
+/// rescales to what is left.
 pub struct LineChart<S = ()> {
     key: Key,
     label: String,
     series: Vec<LineSeries>,
     x_labels: Vec<String>,
     width: f32,
-    height: f32,
+    height: Option<f32>,
     stroke_width: f32,
     smooth: bool,
     stepped: bool,
     active: Option<usize>,
     on_hover: Option<Handler<S, Option<usize>>>,
     on_select: Option<Handler<S, usize>>,
+    base: ChartBase<S>,
 }
 
 impl<S: 'static> LineChart<S> {
@@ -452,15 +493,18 @@ impl<S: 'static> LineChart<S> {
             series: series.into_iter().collect(),
             x_labels: Vec::new(),
             width: 360.0,
-            height: 170.0,
+            height: None,
             stroke_width: 1.8,
             smooth: true,
             stepped: false,
             active: None,
             on_hover: None,
             on_select: None,
+            base: ChartBase::default(),
         }
     }
+
+    chart_builders!();
 
     /// Sets category labels along the X axis.
     pub fn x_labels(mut self, labels: impl IntoIterator<Item = impl Into<String>>) -> Self {
@@ -468,10 +512,10 @@ impl<S: 'static> LineChart<S> {
         self
     }
 
-    /// Sets the plot canvas size in logical px.
+    /// Sets the plot canvas size in logical px; the height is the data theme's otherwise.
     pub fn size(mut self, width: f32, height: f32) -> Self {
         self.width = width.max(120.0);
-        self.height = height.max(80.0);
+        self.height = Some(height.max(80.0));
         self
     }
 
@@ -515,273 +559,295 @@ impl<S: 'static> LineChart<S> {
     /// Builds the line chart element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
-        let palette = [c.accent, c.success, c.warning, c.danger];
-        let (w, h) = (self.width, self.height);
-        let pad_x = 18.0f32;
-        let pad_y = 10.0f32;
-        let inner_w = (w - pad_x * 2.0).max(1.0);
-        let inner_h = (h - pad_y * 2.0).max(1.0);
-        let view = Rect::new(0.0, 0.0, w, h);
+        let theme = self.base.theme();
+        let (w, h) = (self.width, self.height.unwrap_or(theme.height));
+        let no_data = self.series.iter().all(|s| s.values.is_empty());
+        let key = self.key.as_str().to_string();
+        let n_series = self.series.len();
+        let colors: Vec<Color> = self
+            .series
+            .iter()
+            .enumerate()
+            .map(|(i, s)| {
+                s.color
+                    .unwrap_or_else(|| theme.series_color(t, i, n_series))
+            })
+            .collect();
+        let max_len = self
+            .series
+            .iter()
+            .map(|s| s.values.len())
+            .max()
+            .unwrap_or(0);
+        let active_idx = self.active.filter(|&i| i < max_len);
 
-        let mut min_v = f64::INFINITY;
-        let mut max_v = f64::NEG_INFINITY;
-        let mut max_len = 0usize;
-        for s in &self.series {
-            max_len = max_len.max(s.values.len());
-            for &v in &s.values {
-                if v.is_finite() {
-                    min_v = min_v.min(v);
-                    max_v = max_v.max(v);
+        let mut entries = Vec::with_capacity(n_series);
+        for (si, ser) in self.series.iter().enumerate() {
+            let mut entry = LegendEntry::new(ser.name.clone(), colors[si]);
+            if let Some(v) = active_idx.and_then(|idx| ser.values.get(idx).copied())
+                && !self.base.is_hidden(si)
+            {
+                entry = entry.value(theme.format_value(cx, v));
+            }
+            entries.push(entry);
+        }
+        let legend = self.base.legend(format!("{key}:legend"), entries).build(cx);
+        let shown: Vec<bool> = (0..n_series).map(|i| !self.base.is_hidden(i)).collect();
+
+        let LineChart {
+            key: el_key,
+            label,
+            series,
+            x_labels,
+            stroke_width,
+            smooth,
+            stepped,
+            on_hover,
+            on_select,
+            base,
+            ..
+        } = self;
+
+        base.frame(cx, el_key, label, Role::Image, no_data, h, move || {
+            let c = &t.colors;
+            let pad_x = 18.0f32;
+            let pad_y = 10.0f32;
+            let inner_w = (w - pad_x * 2.0).max(1.0);
+            let inner_h = (h - pad_y * 2.0).max(1.0);
+            let view = Rect::new(0.0, 0.0, w, h);
+
+            let (min_v, max_v) = shown_bounds(
+                series
+                    .iter()
+                    .zip(&shown)
+                    .filter(|(_, on)| **on)
+                    .map(|(s, _)| s.values.as_slice()),
+            );
+            // Subtle 6% vertical headroom so peaks never clip against the top gridline.
+            let span_v = max_v - min_v;
+            let plot_min = min_v - span_v * 0.06;
+            let plot_max = max_v + span_v * 0.06;
+            let corner_px = if smooth { 10.0 } else { 0.0 };
+
+            let mut plot = el().size(w, h).shrink(0.0);
+            if theme.grid.horizontal() {
+                for i in 0..4 {
+                    let y = pad_y + (i as f32 / 3.0) * inner_h;
+                    plot = plot.child(
+                        el().absolute()
+                            .left(0.0)
+                            .right(0.0)
+                            .top(y)
+                            .h(1.0)
+                            .fill(theme.grid_color(t)),
+                    );
                 }
             }
-        }
-        if !min_v.is_finite() || !max_v.is_finite() {
-            min_v = 0.0;
-            max_v = 1.0;
-        }
-        if (max_v - min_v).abs() < 1e-6 {
-            min_v = (min_v - 1.0).min(0.0);
-            max_v += 1.0;
-        }
-        // Subtle 6% vertical headroom so peaks never clip against the top gridline.
-        let span_v = max_v - min_v;
-        let plot_min = min_v - span_v * 0.06;
-        let plot_max = max_v + span_v * 0.06;
-
-        let active_idx = self.active.filter(|&i| i < max_len);
-        let corner_px = if self.smooth { 10.0 } else { 0.0 };
-
-        let mut plot = el().size(w, h).shrink(0.0);
-        for i in 0..4 {
-            let y = pad_y + (i as f32 / 3.0) * inner_h;
-            plot = plot.child(
-                el().absolute()
-                    .left(0.0)
-                    .right(0.0)
-                    .top(y)
-                    .h(1.0)
-                    .fill(c.line.with_alpha(0.55)),
-            );
-        }
-
-        let mut legend = row().w_full().gap(t.spacing.s3).align(Align::Center);
-        let mut active_markers: Vec<(Point, Color)> = Vec::new();
-        let mut crosshair_x: Option<f32> = None;
-
-        for (si, ser) in self.series.iter().enumerate() {
-            let color = ser.color.unwrap_or(palette[si % palette.len()]);
-            let active_val = active_idx.and_then(|idx| ser.values.get(idx).copied());
-            let mut leg_item = row()
-                .align(Align::Center)
-                .gap(6.0)
-                .child(el().size(8.0, 8.0).radius(4.0).fill(color))
-                .child(
-                    text(ser.name.clone())
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_body),
-                );
-            if let Some(v) = active_val {
-                leg_item = leg_item.child(
-                    text(fmt_chart_val(v))
-                        .family(Family::Mono)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.semibold)
-                        .color(c.text_strong),
-                );
-            }
-            legend = legend.child(leg_item);
-
-            if ser.values.len() < 2 {
-                continue;
-            }
-            let n = ser.values.len();
-            let raw_pts: Vec<Point> = ser
-                .values
-                .iter()
-                .enumerate()
-                .map(|(i, &v)| {
-                    let x = pad_x + (i as f32 / (n - 1) as f32) * inner_w;
-                    let norm = ((v - plot_min) / (plot_max - plot_min)).clamp(0.0, 1.0) as f32;
-                    let y = pad_y + (1.0 - norm) * inner_h;
-                    Point::new(x, y)
-                })
-                .collect();
-
-            if let Some(idx) = active_idx.filter(|&idx| idx < raw_pts.len()) {
-                crosshair_x = Some(raw_pts[idx].x);
-                active_markers.push((raw_pts[idx], color));
+            if theme.grid.vertical() && max_len >= 2 {
+                for i in 0..max_len {
+                    let x = pad_x + (i as f32 / (max_len - 1) as f32) * inner_w;
+                    plot = plot.child(
+                        el().absolute()
+                            .left(x)
+                            .top(pad_y)
+                            .size(1.0, inner_h)
+                            .fill(theme.grid_color(t)),
+                    );
+                }
             }
 
-            let curve_pts = if self.stepped {
-                smooth_step_vertices(&raw_pts, inner_h)
-            } else {
-                raw_pts.clone()
-            };
+            let mut active_markers: Vec<(Point, Color)> = Vec::new();
+            let mut crosshair_x: Option<f32> = None;
 
-            if ser.area {
-                let area = smooth_rounded_area(&curve_pts, pad_y + inner_h, corner_px);
+            for (si, ser) in series.iter().enumerate() {
+                if !shown[si] || ser.values.len() < 2 {
+                    continue;
+                }
+                let color = colors[si];
+                let n = ser.values.len();
+                let raw_pts: Vec<Point> = ser
+                    .values
+                    .iter()
+                    .enumerate()
+                    .map(|(i, &v)| {
+                        let x = pad_x + (i as f32 / (n - 1) as f32) * inner_w;
+                        let norm = ((v - plot_min) / (plot_max - plot_min)).clamp(0.0, 1.0) as f32;
+                        let y = pad_y + (1.0 - norm) * inner_h;
+                        Point::new(x, y)
+                    })
+                    .collect();
+
+                if let Some(idx) = active_idx.filter(|&idx| idx < raw_pts.len()) {
+                    crosshair_x = Some(raw_pts[idx].x);
+                    active_markers.push((raw_pts[idx], color));
+                }
+
+                let curve_pts = if stepped {
+                    smooth_step_vertices(&raw_pts, inner_h)
+                } else {
+                    raw_pts.clone()
+                };
+
+                let (area_fill, _) = theme.area_of(t, color);
+                if ser.area && !area_fill.is_transparent() {
+                    let area = smooth_rounded_area(&curve_pts, pad_y + inner_h, corner_px);
+                    plot = plot.child(
+                        path(area)
+                            .view_box(view)
+                            .size(w, h)
+                            .absolute()
+                            .left(0.0)
+                            .top(0.0)
+                            .path_fill(area_fill),
+                    );
+                }
+
+                let line = smooth_rounded_path(&curve_pts, corner_px);
                 plot = plot.child(
-                    path(area)
+                    path(line)
                         .view_box(view)
                         .size(w, h)
                         .absolute()
                         .left(0.0)
                         .top(0.0)
-                        .path_fill(color.with_alpha(if t.scheme.is_dark() { 0.14 } else { 0.10 })),
+                        .path_stroke(color, stroke_width)
+                        .stroke_cap(Cap::Round)
+                        .stroke_join(Join::Round),
                 );
+
+                // Subtle data dots when idle; active sample uses crisp hollow rings below.
+                if active_idx.is_none() {
+                    for &pt in &raw_pts {
+                        plot = plot.child(
+                            el().absolute()
+                                .left(pt.x - 2.5)
+                                .top(pt.y - 2.5)
+                                .size(5.0, 5.0)
+                                .radius(2.5)
+                                .fill(c.raised)
+                                .border(1.5, color),
+                        );
+                    }
+                }
             }
 
-            let line = smooth_rounded_path(&curve_pts, corner_px);
-            plot = plot.child(
-                path(line)
-                    .view_box(view)
-                    .size(w, h)
-                    .absolute()
-                    .left(0.0)
-                    .top(0.0)
-                    .path_stroke(color, self.stroke_width)
-                    .stroke_cap(Cap::Round)
-                    .stroke_join(Join::Round),
-            );
-
-            // Subtle data dots when idle; active sample uses crisp hollow rings below.
-            if active_idx.is_none() {
-                for &pt in &raw_pts {
+            // Active crosshair line & hollow-ring markers
+            if let Some(cx_x) = crosshair_x {
+                plot = plot.child(
+                    el().key(format!("{key}:xhair"))
+                        .absolute()
+                        .left(cx_x - 0.5)
+                        .top(pad_y)
+                        .size(1.0, inner_h)
+                        .fill(c.text_muted.with_alpha(0.65))
+                        .animate(slip_spring()),
+                );
+                for (mi, (pt, color)) in active_markers.into_iter().enumerate() {
                     plot = plot.child(
-                        el().absolute()
-                            .left(pt.x - 2.5)
-                            .top(pt.y - 2.5)
-                            .size(5.0, 5.0)
-                            .radius(2.5)
+                        el().key(format!("{key}:dot:{mi}"))
+                            .absolute()
+                            .left(pt.x - 4.5)
+                            .top(pt.y - 4.5)
+                            .size(9.0, 9.0)
+                            .radius(4.5)
                             .fill(c.raised)
-                            .border(1.5, color),
+                            .border(2.0, color)
+                            .animate(slip_spring()),
                     );
                 }
             }
-        }
 
-        // Active crosshair line & hollow-ring markers
-        if let Some(cx_x) = crosshair_x {
-            plot = plot.child(
-                el().key(format!("{}:xhair", self.key))
+            // Interactive pointer hit columns across all samples
+            if (on_hover.is_some() || on_select.is_some()) && max_len >= 2 {
+                let mut hit_strip = row()
                     .absolute()
-                    .left(cx_x - 0.5)
-                    .top(pad_y)
-                    .size(1.0, inner_h)
-                    .fill(c.text_muted.with_alpha(0.65))
-                    .animate(slip_spring()),
-            );
-            for (mi, (pt, color)) in active_markers.into_iter().enumerate() {
-                plot = plot.child(
-                    el().key(format!("{}:dot:{mi}", self.key))
-                        .absolute()
-                        .left(pt.x - 4.5)
-                        .top(pt.y - 4.5)
-                        .size(9.0, 9.0)
-                        .radius(4.5)
-                        .fill(c.raised)
-                        .border(2.0, color)
-                        .animate(slip_spring()),
-                );
-            }
-        }
-
-        // Interactive pointer hit columns across all samples
-        if (self.on_hover.is_some() || self.on_select.is_some()) && max_len >= 2 {
-            let mut hit_strip = row()
-                .absolute()
-                .left(0.0)
-                .top(0.0)
-                .size(w, h)
-                .cursor(Cursor::Pointer);
-            for i in 0..max_len {
-                let mut col_hit = el()
-                    .key(format!("{}:hit:{i}", self.key))
-                    .w(0.0)
-                    .grow(1.0)
-                    .h_full();
-                if let Some(ref on_h) = self.on_hover {
-                    let f = Rc::clone(on_h);
-                    col_hit = col_hit.on_hover_with(move |s, a, over| {
-                        if over {
-                            f(s, a, Some(i));
+                    .left(0.0)
+                    .top(0.0)
+                    .size(w, h)
+                    .cursor(Cursor::Pointer);
+                for i in 0..max_len {
+                    let mut col_hit = el().key(format!("{key}:hit:{i}")).w(0.0).grow(1.0).h_full();
+                    if let Some(ref on_h) = on_hover {
+                        let f = Rc::clone(on_h);
+                        col_hit = col_hit.on_hover_with(move |s, a, over| {
+                            if over {
+                                f(s, a, Some(i));
+                            }
+                        });
+                    }
+                    if let Some(ref on_sel) = on_select {
+                        let f = Rc::clone(on_sel);
+                        col_hit = col_hit.on_press_with(move |s, a| f(s, a, i));
+                    }
+                    hit_strip = hit_strip.child(col_hit);
+                }
+                if let Some(on_h) = on_hover {
+                    hit_strip = hit_strip.on_hover_with(move |s, a, over| {
+                        if !over {
+                            on_h(s, a, None);
                         }
                     });
                 }
-                if let Some(ref on_sel) = self.on_select {
-                    let f = Rc::clone(on_sel);
-                    col_hit = col_hit.on_press_with(move |s, a| f(s, a, i));
+                plot = plot.child(hit_strip);
+            }
+
+            let mut top = row()
+                .w_full()
+                .gap(t.spacing.s3)
+                .align(Align::Center)
+                .child(legend);
+            // Active X-label pill in legend corner when hovering
+            if let Some(idx) = active_idx
+                && let Some(lbl) = x_labels.get(idx)
+            {
+                top = top
+                    .child(el().grow(1.0))
+                    .child(Tag::new(lbl.clone()).build(cx));
+            }
+
+            let mut body = col().gap(t.spacing.s2).child(top).child(plot);
+            if !x_labels.is_empty() {
+                let count = x_labels.len();
+                let slot_w = (pad_x * 2.0).max(36.0);
+                let x_h = scaled(t, 16.0);
+                let mut x_row = el().w(w).h(x_h).shrink(0.0);
+                for (i, lbl) in x_labels.into_iter().enumerate() {
+                    let is_act = active_idx == Some(i);
+                    let x_center = if count <= 1 {
+                        w * 0.5
+                    } else {
+                        pad_x + (i as f32 / (count - 1) as f32) * inner_w
+                    };
+                    x_row = x_row.child(
+                        row()
+                            .absolute()
+                            .left((x_center - slot_w * 0.5).clamp(0.0, (w - slot_w).max(0.0)))
+                            .top(0.0)
+                            .w(slot_w)
+                            .h(x_h)
+                            .center()
+                            .child(
+                                text(lbl)
+                                    .family(Family::Mono)
+                                    .font_size(theme.tick_size(t))
+                                    .weight(if is_act {
+                                        t.text.weight.semibold
+                                    } else {
+                                        t.text.weight.regular
+                                    })
+                                    .color(if is_act {
+                                        c.text_strong
+                                    } else {
+                                        theme.tick_color(t)
+                                    })
+                                    .wrap(false),
+                            ),
+                    );
                 }
-                hit_strip = hit_strip.child(col_hit);
+                body = body.child(x_row);
             }
-            if let Some(on_h) = self.on_hover {
-                hit_strip = hit_strip.on_hover_with(move |s, a, over| {
-                    if !over {
-                        on_h(s, a, None);
-                    }
-                });
-            }
-            plot = plot.child(hit_strip);
-        }
-
-        // Active X-label pill in legend corner when hovering
-        if let Some(idx) = active_idx
-            && let Some(lbl) = self.x_labels.get(idx)
-        {
-            legend = legend
-                .child(el().grow(1.0))
-                .child(Tag::new(lbl.clone()).build(cx));
-        }
-
-        let mut root = card_frame(t, CardStyle::Panel, col())
-            .key(self.key)
-            .role(Role::Image)
-            .label(self.label)
-            .pad(t.spacing.s3)
-            .gap(t.spacing.s2)
-            .child(legend)
-            .child(plot);
-
-        if !self.x_labels.is_empty() {
-            let count = self.x_labels.len();
-            let slot_w = (pad_x * 2.0).max(36.0);
-            let x_h = scaled(t, 16.0);
-            let mut x_row = el().w(w).h(x_h).shrink(0.0);
-            for (i, lbl) in self.x_labels.into_iter().enumerate() {
-                let is_act = active_idx == Some(i);
-                let x_center = if count <= 1 {
-                    w * 0.5
-                } else {
-                    pad_x + (i as f32 / (count - 1) as f32) * inner_w
-                };
-                x_row = x_row.child(
-                    row()
-                        .absolute()
-                        .left((x_center - slot_w * 0.5).clamp(0.0, (w - slot_w).max(0.0)))
-                        .top(0.0)
-                        .w(slot_w)
-                        .h(x_h)
-                        .center()
-                        .child(
-                            text(lbl)
-                                .family(Family::Mono)
-                                .font_size(t.text.xs.size)
-                                .weight(if is_act {
-                                    t.text.weight.semibold
-                                } else {
-                                    t.text.weight.regular
-                                })
-                                .color(if is_act { c.text_strong } else { c.text_muted })
-                                .wrap(false),
-                        ),
-                );
-            }
-            root = root.child(x_row);
-        }
-
-        root
+            body
+        })
     }
 }
 
@@ -790,11 +856,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn bar_and_line_charts_handle_empty_and_uniform_data() {
-        let bar = BarChart::<()>::new("b", "Empty", []);
-        assert_eq!(bar.points.len(), 0);
-        let line = LineChart::<()>::new("l", "Flat", [LineSeries::new("s", [5.0, 5.0, 5.0])]);
-        assert_eq!(line.series[0].values.len(), 3);
+    fn shown_bounds_cover_the_shown_values_and_open_a_flat_line() {
+        let a = [1.0, 5.0, f64::NAN];
+        let b = [-2.0, 3.0];
+        assert_eq!(shown_bounds([&a[..], &b[..]].into_iter()), (-2.0, 5.0));
+        assert_eq!(shown_bounds([&a[..]].into_iter()), (1.0, 5.0));
+        assert_eq!(shown_bounds([&[4.0, 4.0][..]].into_iter()), (0.0, 5.0));
+        assert_eq!(shown_bounds(std::iter::empty()), (0.0, 1.0));
     }
 
     #[test]
