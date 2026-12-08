@@ -88,6 +88,32 @@ pub fn hover(t: &Theme) -> Color {
     weft_kit::hover_veil(t)
 }
 
+/// The English words of the calendars on these pages.
+pub fn en_calendar() -> weft_kit::CalendarLabels {
+    weft_kit::CalendarLabels::new(
+        [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December",
+        ],
+        ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+    )
+    .navigation("Previous month", "Next month")
+    .today("Today")
+    .calendar("Calendar")
+    .views(["Month", "Week", "Day", "Agenda"])
+    .no_events("Nothing planned")
+}
+
 /// How wide a specimen card is.
 pub const SPECIMEN_W: f32 = 270.0;
 

@@ -148,21 +148,99 @@ pub fn days_in_month(year: i32, month: u8) -> u8 {
     }
 }
 
-fn month_name(month: u8) -> &'static str {
-    match month {
-        1 => "January",
-        2 => "February",
-        3 => "March",
-        4 => "April",
-        5 => "May",
-        6 => "June",
-        7 => "July",
-        8 => "August",
-        9 => "September",
-        10 => "October",
-        11 => "November",
-        12 => "December",
-        _ => "",
+/// The words a calendar shows, all from the app: month and weekday names, the names of its
+/// buttons for tools, and those of [`crate::Calendar`]'s views. The kit has none of its own;
+/// [`CalendarLabels::default`] numbers the months (`"01"` … `"12"`), hides the weekday row and
+/// leaves the rest empty.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CalendarLabels {
+    /// January to December, as headings show them.
+    pub months: [String; 12],
+    /// Short weekday names, Sunday first; all empty hides the weekday row.
+    pub weekdays: [String; 7],
+    /// The button to the period before.
+    pub previous: String,
+    /// The button to the period after.
+    pub next: String,
+    /// The button back to today.
+    pub today: String,
+    /// What tools call the calendar.
+    pub calendar: String,
+    /// The month, week, day and agenda views.
+    pub views: [String; 4],
+    /// What an empty agenda says.
+    pub no_events: String,
+}
+
+impl Default for CalendarLabels {
+    fn default() -> Self {
+        CalendarLabels {
+            months: std::array::from_fn(|i| format!("{:02}", i + 1)),
+            weekdays: Default::default(),
+            previous: String::new(),
+            next: String::new(),
+            today: String::new(),
+            calendar: String::new(),
+            views: Default::default(),
+            no_events: String::new(),
+        }
+    }
+}
+
+impl CalendarLabels {
+    /// Labels with these month names (January first) and short weekday names (Sunday first).
+    pub fn new<M: Into<String>, W: Into<String>>(months: [M; 12], weekdays: [W; 7]) -> Self {
+        CalendarLabels {
+            months: months.map(Into::into),
+            weekdays: weekdays.map(Into::into),
+            ..CalendarLabels::default()
+        }
+    }
+
+    /// Names the buttons to the period before and after.
+    pub fn navigation(mut self, previous: impl Into<String>, next: impl Into<String>) -> Self {
+        self.previous = previous.into();
+        self.next = next.into();
+        self
+    }
+
+    /// Names the button back to today.
+    pub fn today(mut self, words: impl Into<String>) -> Self {
+        self.today = words.into();
+        self
+    }
+
+    /// What tools call the calendar.
+    pub fn calendar(mut self, words: impl Into<String>) -> Self {
+        self.calendar = words.into();
+        self
+    }
+
+    /// Names the month, week, day and agenda views.
+    pub fn views<V: Into<String>>(mut self, views: [V; 4]) -> Self {
+        self.views = views.map(Into::into);
+        self
+    }
+
+    /// What an empty agenda says.
+    pub fn no_events(mut self, words: impl Into<String>) -> Self {
+        self.no_events = words.into();
+        self
+    }
+
+    /// The name of `month` (`1..=12`, held to the range).
+    pub fn month(&self, month: u8) -> &str {
+        &self.months[usize::from(month.clamp(1, 12) - 1)]
+    }
+
+    /// The short name of `weekday` (`0` = Sunday; past 6 wraps).
+    pub fn weekday(&self, weekday: u8) -> &str {
+        &self.weekdays[usize::from(weekday % 7)]
+    }
+
+    /// Whether there are weekday names to show.
+    pub fn has_weekdays(&self) -> bool {
+        self.weekdays.iter().any(|w| !w.is_empty())
     }
 }
 
@@ -177,6 +255,7 @@ pub struct CalendarMonth<S> {
     today: Option<DateValue>,
     embedded: bool,
     floating: bool,
+    labels: CalendarLabels,
     on_select: Option<Handler<S, DateValue>>,
     on_navigate: Option<Handler<S, (i32, u8)>>,
 }
@@ -193,9 +272,16 @@ impl<S: 'static> CalendarMonth<S> {
             today: None,
             embedded: false,
             floating: false,
+            labels: CalendarLabels::default(),
             on_select: None,
             on_navigate: None,
         }
+    }
+
+    /// The month and weekday names and the names of its buttons.
+    pub fn labels(mut self, labels: &CalendarLabels) -> Self {
+        self.labels = labels.clone();
+        self
     }
 
     /// Highlights `date` as the selected day.
@@ -274,14 +360,14 @@ impl<S: 'static> CalendarMonth<S> {
             .child(nav_btn(
                 "prev",
                 Builtin::ChevronLeft,
-                "Previous month",
+                &self.labels.previous,
                 (prev.year, prev.month),
             ))
             .child(
                 row().grow(1.0).center().child(
                     text(format!(
                         "{} {}",
-                        month_name(self.visible_month),
+                        self.labels.month(self.visible_month),
                         self.visible_year
                     ))
                     .font_size(t.text.sm.size)
@@ -292,15 +378,18 @@ impl<S: 'static> CalendarMonth<S> {
             .child(nav_btn(
                 "next",
                 Builtin::ChevronRight,
-                "Next month",
+                &self.labels.next,
                 (next.year, next.month),
             ));
 
         let cell_gap = if self.range.is_some() { 0.0 } else { 2.0 };
         let mut weekdays = row().w_full().gap(cell_gap);
-        for wd in ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"] {
+        for wd in 0..7 {
+            if !self.labels.has_weekdays() {
+                break;
+            }
             let mut hdr_cell = el().min_h(24.0).center().child(
-                text(wd)
+                text(self.labels.weekday(wd).to_string())
                     .font_size(t.text.xs.size)
                     .weight(t.text.weight.medium)
                     .color(c.text_muted),
@@ -417,7 +506,7 @@ impl<S: 'static> CalendarMonth<S> {
         let inner = col()
             .key(self.key)
             .role(Role::Group)
-            .label("Calendar")
+            .label(self.labels.calendar.clone())
             .gap(t.spacing.s2)
             .child(header)
             .child(weekdays)
@@ -497,6 +586,7 @@ pub struct DatePicker<S> {
     label: String,
     placeholder: String,
     today: Option<DateValue>,
+    labels: CalendarLabels,
     model: DatePickerModel,
     get: Option<fn(&mut S) -> &mut DatePickerModel>,
 }
@@ -514,6 +604,7 @@ impl<S: 'static> DatePicker<S> {
             label: label.into(),
             placeholder: "Select date".to_string(),
             today: None,
+            labels: CalendarLabels::default(),
             model: *model,
             get: Some(get),
         }
@@ -528,6 +619,12 @@ impl<S: 'static> DatePicker<S> {
     /// Marks `today` on the calendar grid.
     pub fn today(mut self, date: DateValue) -> Self {
         self.today = Some(date);
+        self
+    }
+
+    /// The month and weekday names and button names of its calendar.
+    pub fn labels(mut self, labels: &CalendarLabels) -> Self {
+        self.labels = labels.clone();
         self
     }
 
@@ -582,6 +679,7 @@ impl<S: 'static> DatePicker<S> {
             self.model.visible_month,
         )
         .floating(true)
+        .labels(&self.labels)
         .selected(self.model.selected)
         .today(self.today);
         if let Some(get) = self.get {
@@ -855,6 +953,19 @@ fn adjust_date_segment(v: DateValue, seg: DateSeg, adjust: Adjust) -> Option<Dat
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn labels_name_months_and_weekdays_and_default_to_numbers() {
+        let d = CalendarLabels::default();
+        assert_eq!((d.month(1), d.month(12), d.month(0)), ("01", "12", "01"));
+        assert!(!d.has_weekdays());
+        let l = CalendarLabels::new(
+            ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"],
+            ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+        );
+        assert_eq!((l.month(2), l.weekday(0), l.weekday(8)), ("F", "Su", "Mo"));
+        assert!(l.has_weekdays());
+    }
 
     #[test]
     fn gregorian_calendar_math_handles_leap_years_and_navigation() {

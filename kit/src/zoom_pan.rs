@@ -2,7 +2,8 @@
 //! and compact floating zoom controls.
 
 use weft::{
-    Align, Builtin, Cursor, Cx, DragEvent, DragPhase, El, Key, KeyEvent, Role, WheelEvent, el, row,
+    Align, Builtin, Cursor, Cx, DragEvent, DragPhase, El, Key, KeyEvent, Point, Role, Size,
+    WheelEvent, el, row,
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
@@ -48,6 +49,20 @@ impl ZoomPanModel {
         self.zoom = (self.zoom * factor).clamp(self.min_zoom, self.max_zoom);
     }
 
+    /// Multiplies zoom by `factor` keeping the content point under `at` where it is: `at` is
+    /// from the top left of a viewport of `size` whose content is scaled about its centre.
+    pub fn zoom_at(&mut self, factor: f32, at: Point, size: Size) {
+        let old = self.zoom;
+        self.zoom_by(factor);
+        let k = self.zoom / old;
+        if !k.is_finite() {
+            return;
+        }
+        let (ax, ay) = (at.x - size.w * 0.5, at.y - size.h * 0.5);
+        self.pan_x = ax - k * (ax - self.pan_x);
+        self.pan_y = ay - k * (ay - self.pan_y);
+    }
+
     /// Resets pan to `(0, 0)` and zoom to `1.0`.
     pub fn reset(&mut self) {
         self.pan_x = 0.0;
@@ -73,11 +88,11 @@ impl ZoomPanModel {
         }
     }
 
-    /// Applies a wheel scroll event (Cmd/Ctrl zooms; plain scroll pans).
+    /// Applies a wheel scroll event: Cmd/Ctrl zooms about the pointer, plain scroll pans.
     pub fn handle_wheel(&mut self, ev: &WheelEvent) {
         if ev.mods.cmd || ev.mods.ctrl {
             let factor = (1.0 - ev.dy * 0.002).clamp(0.8, 1.25);
-            self.zoom_by(factor);
+            self.zoom_at(factor, ev.at, ev.size);
         } else {
             self.pan_x -= ev.dx;
             self.pan_y -= ev.dy;
@@ -236,5 +251,31 @@ mod tests {
         m.pan_x = 42.0;
         m.reset();
         assert_eq!((m.pan_x, m.pan_y, m.zoom), (0.0, 0.0, 1.0));
+    }
+
+    #[test]
+    fn wheel_zoom_keeps_the_point_under_the_pointer() {
+        let size = Size::new(400.0, 300.0);
+        let mut m = ZoomPanModel::new();
+        m.pan_x = 30.0;
+        m.pan_y = -10.0;
+        let at = Point::new(320.0, 60.0);
+        // The content point under `at`: screen = centre + pan + zoom * (p - centre).
+        let content = |m: &ZoomPanModel| {
+            (
+                200.0 + (at.x - 200.0 - m.pan_x) / m.zoom,
+                150.0 + (at.y - 150.0 - m.pan_y) / m.zoom,
+            )
+        };
+        let before = content(&m);
+        m.zoom_at(1.25, at, size);
+        let after = content(&m);
+        assert!((m.zoom - 1.25).abs() < 1e-6);
+        assert!((before.0 - after.0).abs() < 1e-3 && (before.1 - after.1).abs() < 1e-3);
+        // Clamped at the most: nothing moves.
+        m.zoom = m.max_zoom;
+        let (px, py) = (m.pan_x, m.pan_y);
+        m.zoom_at(2.0, at, size);
+        assert_eq!((m.pan_x, m.pan_y), (px, py));
     }
 }

@@ -167,6 +167,7 @@ pub struct Split<S> {
     sizing: SplitSizing<S>,
     collapse: Option<Collapse<S>>,
     width_hint: Option<f32>,
+    size_second: bool,
 }
 
 /// How a split folds into tabs.
@@ -203,6 +204,7 @@ impl<S: 'static> Split<S> {
                 model: SplitModel::new(240.0),
                 get: None,
             },
+            size_second: false,
         }
     }
 
@@ -224,6 +226,7 @@ impl<S: 'static> Split<S> {
                 step: 0.04,
                 on_change: None,
             },
+            size_second: false,
         }
     }
 
@@ -242,6 +245,14 @@ impl<S: 'static> Split<S> {
     /// Sets the accessible divider label.
     pub fn label(mut self, words: impl Into<String>) -> Self {
         self.label = words.into();
+        self
+    }
+
+    /// The model sizes the second pane and the first takes what is left (pixel mode): an
+    /// inspector at the end of a row, or a panel at the bottom. The divider and its keys move
+    /// the same way on the screen; `min_second` then holds for the first pane.
+    pub fn size_second(mut self, on: bool) -> Self {
+        self.size_second = on;
         self
     }
 
@@ -362,16 +373,23 @@ impl<S: 'static> Split<S> {
                 } else {
                     m.min
                 };
-                let first = if stacked {
-                    self.first.h(size).grow(0.0).shrink(1.0).min_h(m.min).clip()
+                let flip = self.size_second;
+                let (sized, rest) = if flip {
+                    (self.second, self.first)
                 } else {
-                    self.first.w(size).grow(0.0).shrink(1.0).min_w(m.min).clip()
+                    (self.first, self.second)
                 };
-                let second = if stacked {
-                    self.second.grow(1.0).shrink(0.0).min_h(min_second).clip()
+                let sized = if stacked {
+                    sized.h(size).grow(0.0).shrink(1.0).min_h(m.min).clip()
                 } else {
-                    self.second.grow(1.0).shrink(0.0).min_w(min_second).clip()
+                    sized.w(size).grow(0.0).shrink(1.0).min_w(m.min).clip()
                 };
+                let rest = if stacked {
+                    rest.grow(1.0).shrink(0.0).min_h(min_second).clip()
+                } else {
+                    rest.grow(1.0).shrink(0.0).min_w(min_second).clip()
+                };
+                let (first, second) = if flip { (rest, sized) } else { (sized, rest) };
 
                 let active = m.is_dragging() || focused;
                 let mut bar = divider_shell(
@@ -391,7 +409,8 @@ impl<S: 'static> Split<S> {
                     bar = bar
                         .on_drag_with(move |s, _, ev| {
                             // The first pane is on the right in a split laid out right to left, and
-                            // grows as the divider goes left.
+                            // grows as the divider goes left; a sized second pane grows as the
+                            // divider goes back.
                             let at = if stacked {
                                 ev.at.y
                             } else if ev.rtl {
@@ -399,6 +418,7 @@ impl<S: 'static> Split<S> {
                             } else {
                                 ev.at.x
                             };
+                            let at = if flip { -at } else { at };
                             get(s).apply(match ev.phase {
                                 DragPhase::Start => SplitEvent::Begin(at),
                                 DragPhase::Move => SplitEvent::Drag(at),
@@ -415,6 +435,7 @@ impl<S: 'static> Split<S> {
                             } else {
                                 ("ArrowLeft", "ArrowRight")
                             };
+                            let (less, more) = if flip { (more, less) } else { (less, more) };
                             let m = ev.mods;
                             if m.cmd || m.ctrl || m.alt {
                                 return false;
