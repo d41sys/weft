@@ -72,10 +72,10 @@ impl LiveTiles {
         move |id| pictures.borrow().get(&id).cloned()
     }
 
-    /// Answers `TileMap::on_need`: a cached tile is shown at once, the rest are queued. A tile
-    /// pushed out of a full queue is given back to `view`, which asks for it again if it is
-    /// still in sight.
-    pub fn need(&mut self, ids: Vec<TileId>, view: &mut MapView) {
+    /// Answers `TileMap::on_need` at `now`: a cached tile is shown at once, the rest are
+    /// queued, but for a failed tile still waiting. A tile pushed out of a full queue is given
+    /// back to `view`, which asks for it again if it is still in sight.
+    pub fn need(&mut self, ids: Vec<TileId>, view: &mut MapView, now: Instant) {
         let LiveTiles {
             online: Some(online),
             pictures,
@@ -86,7 +86,6 @@ impl LiveTiles {
         else {
             return;
         };
-        let now = Instant::now();
         let mut queued = false;
         {
             let mut queue = lock(&online.queue.0);
@@ -115,10 +114,12 @@ impl LiveTiles {
         }
     }
 
-    /// A worker is done with `id`: the tile is in the cache, or it failed and waits.
-    fn finished(&mut self, id: TileId, ok: bool) {
+    /// A worker was done with `id` at `now`: the tile is in the cache, or it failed and waits,
+    /// twice as long as the time before, up to `MOST_BACKOFF`.
+    fn finished(&mut self, id: TileId, ok: bool, now: Instant) {
         self.pending.remove(&id);
         if ok {
+            self.waiting.retain(|&w| w != id);
             self.failed.remove(&id);
             if let Some(online) = &self.online {
                 self.pictures
@@ -135,7 +136,7 @@ impl LiveTiles {
             id,
             Failure {
                 times,
-                retry_at: Instant::now() + wait,
+                retry_at: now + wait,
             },
         );
         if !self.waiting.contains(&id) {
@@ -143,9 +144,9 @@ impl LiveTiles {
         }
     }
 
-    /// Seconds until the first failed tile may be asked for again; `None` when none waits.
-    pub fn retry_in(&self) -> Option<f32> {
-        let now = Instant::now();
+    /// Seconds from `now` until the first failed tile may be asked for again (a quarter of a
+    /// second at least); `None` when none waits.
+    pub fn retry_in(&self, now: Instant) -> Option<f32> {
         self.waiting
             .iter()
             .filter_map(|id| self.failed.get(id))
@@ -154,9 +155,8 @@ impl LiveTiles {
             .map(|s| s.max(0.25))
     }
 
-    /// Lets the map ask again for the failed tiles whose wait is over.
-    pub fn release_due(&mut self, view: &mut MapView) {
-        let now = Instant::now();
+    /// Lets the map ask again for the failed tiles whose wait is over at `now`.
+    pub fn release_due(&mut self, view: &mut MapView, now: Instant) {
         let failed = &self.failed;
         self.waiting.retain(|&id| {
             let due = failed.get(&id).is_none_or(|f| f.retry_at <= now);
@@ -212,7 +212,12 @@ fn work(worker: usize, queue: &Queue, cache: &Path, proxy: &Proxy<App>) {
             }
         };
         let ok = fetch(worker, cache, id);
-        proxy.send(move |s: &mut App, _| s.modules_blocks.modules_a.map_live.finished(id, ok));
+        proxy.send(move |s: &mut App, _| {
+            s.modules_blocks
+                .modules_a
+                .map_live
+                .finished(id, ok, Instant::now());
+        });
     }
 }
 
@@ -283,6 +288,113 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use weft_kit::GeoPoint;
+
+    const A: TileId = TileId { z: 5, x: 16, y: 10 };
+    const B: TileId = TileId { z: 5, x: 17, y: 10 };
+
+    /// Online, with no workers and a cache that holds nothing.
+    fn online() -> LiveTiles {
+        LiveTiles {
+            online: Some(Online {
+                queue: Arc::default(),
+                cache: Arc::from(std::env::temp_dir().join("weft-kit-gallery-no-such-cache")),
+            }),
+            ..LiveTiles::default()
+        }
+    }
+
+    fn view() -> MapView {
+        MapView::new(GeoPoint::new(48.86, 2.35), 5.0)
+    }
+
+    /// What waits for a worker, oldest first.
+    fn queued(tiles: &LiveTiles) -> Vec<TileId> {
+        let online = tiles.online.as_ref().unwrap();
+        lock(&online.queue.0).iter().copied().collect()
+    }
+
+    /// What a worker would do: take the newest tile off the queue.
+    fn take(tiles: &LiveTiles) -> Option<TileId> {
+        lock(&tiles.online.as_ref().unwrap().queue.0).pop_back()
+    }
+
+    fn secs(s: u64) -> Duration {
+        Duration::from_secs(s)
+    }
+
+    #[test]
+    fn a_failed_tile_is_not_queued_again_until_its_wait_is_over() {
+        let (mut tiles, mut view, t0) = (online(), view(), Instant::now());
+        tiles.need(vec![A], &mut view, t0);
+        assert_eq!(queued(&tiles), [A]);
+        assert_eq!(take(&tiles), Some(A));
+        tiles.finished(A, false, t0);
+        assert_eq!(tiles.retry_in(t0), Some(5.0));
+        tiles.need(vec![A], &mut view, t0 + secs(4));
+        assert!(queued(&tiles).is_empty(), "asked again 4 s into a 5 s wait");
+        tiles.need(vec![A], &mut view, t0 + secs(5));
+        assert_eq!(queued(&tiles), [A]);
+    }
+
+    #[test]
+    fn the_wait_doubles_at_each_failure_up_to_five_minutes() {
+        let (mut tiles, t0) = (online(), Instant::now());
+        let mut waits = Vec::new();
+        for _ in 0..8 {
+            tiles.finished(A, false, t0);
+            waits.push(tiles.failed[&A].retry_at - t0);
+        }
+        let expected = [5, 10, 20, 40, 80, 160, 300, 300].map(secs);
+        assert_eq!(waits, expected);
+    }
+
+    #[test]
+    fn a_fetch_that_succeeds_ends_the_wait() {
+        let (mut tiles, mut view, t0) = (online(), view(), Instant::now());
+        tiles.finished(A, false, t0);
+        tiles.finished(A, false, t0);
+        tiles.finished(A, true, t0 + secs(11));
+        assert_eq!(tiles.retry_in(t0 + secs(11)), None);
+        assert!(tiles.pictures.borrow().contains_key(&A));
+        // It is shown, so it is never fetched again; failing later starts from 5 s.
+        tiles.need(vec![A], &mut view, t0 + secs(12));
+        assert!(queued(&tiles).is_empty());
+        tiles.finished(A, false, t0 + secs(20));
+        assert_eq!(tiles.retry_in(t0 + secs(20)), Some(5.0));
+    }
+
+    #[test]
+    fn the_retry_timer_wakes_at_the_first_wait_to_end() {
+        let (mut tiles, mut view, t0) = (online(), view(), Instant::now());
+        assert_eq!(tiles.retry_in(t0), None);
+        tiles.finished(A, false, t0); // due at 5 s
+        tiles.finished(B, false, t0 - secs(1));
+        tiles.finished(B, false, t0 + secs(2)); // due at 12 s
+        assert_eq!(tiles.retry_in(t0 + secs(1)), Some(4.0));
+        tiles.release_due(&mut view, t0 + secs(5));
+        assert_eq!(tiles.retry_in(t0 + secs(5)), Some(7.0));
+        tiles.release_due(&mut view, t0 + secs(12));
+        assert_eq!(tiles.retry_in(t0 + secs(12)), None);
+    }
+
+    /// The Map page has its retry timer only while a failed tile waits.
+    #[test]
+    fn the_map_page_has_a_retry_timer_only_while_a_tile_waits() {
+        let entry = crate::catalog::find("map").unwrap();
+        let mut rt = Runtime::new(App::new(entry), crate::view, (1100.0, 900.0), 1.0, false);
+        let has_timer = |rt: &mut Runtime<App>| rt.tree().to_string().contains("\"map-retry\"");
+        rt.frame();
+        assert!(!has_timer(&mut rt));
+        let t0 = Instant::now();
+        rt.update(|s, _| s.modules_blocks.modules_a.map_live.finished(A, false, t0));
+        assert!(has_timer(&mut rt));
+        rt.update(|s, _| {
+            let m = &mut s.modules_blocks.modules_a;
+            m.map_live.release_due(&mut m.map_view, t0 + secs(5));
+        });
+        assert!(!has_timer(&mut rt));
+    }
 
     /// A full queue keeps the newest tiles and gives back the oldest, one for each it takes.
     #[test]
