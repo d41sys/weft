@@ -10,6 +10,7 @@ use weft::{
 
 use crate::card::{CardStyle, card_frame};
 use crate::chart::smooth_rounded_path;
+use crate::chart_parts::{ChartBase, LegendEntry, chart_builders};
 use crate::choice::Tone;
 use crate::look::{
     Handler, gentle, held_surface, hover, hover_selected, hover_surface, pressable, quick,
@@ -282,6 +283,7 @@ pub struct Treemap<S> {
     value_prefix: String,
     selected: Option<String>,
     on_select: Option<Handler<S, String>>,
+    base: ChartBase<S>,
 }
 
 impl<S: 'static> Treemap<S> {
@@ -300,8 +302,11 @@ impl<S: 'static> Treemap<S> {
             value_prefix: String::new(),
             selected: None,
             on_select: None,
+            base: ChartBase::default(),
         }
     }
+
+    chart_builders!();
 
     /// Sets the canvas dimensions in logical px (default `540.0 × 224.0`).
     pub fn size(mut self, width: f32, height: f32) -> Self {
@@ -566,15 +571,23 @@ impl<S: 'static> Treemap<S> {
                 ),
         };
 
-        card_frame(t, CardStyle::Raised, col())
-            .key(self.key)
-            .role(Role::Group)
-            .label(self.label)
-            .w_full()
-            .pad(t.spacing.s3)
-            .gap(t.spacing.s2)
-            .child(row().w_full().justify(Justify::Center).child(canvas))
-            .child(footer)
+        let no_data = self.tiles.is_empty();
+        let height = self.height;
+        self.base.frame(
+            cx,
+            self.key,
+            self.label,
+            Role::Group,
+            no_data,
+            height,
+            move || {
+                col()
+                    .w_full()
+                    .gap(t.spacing.s2)
+                    .child(row().w_full().justify(Justify::Center).child(canvas))
+                    .child(footer)
+            },
+        )
     }
 }
 
@@ -647,6 +660,7 @@ pub struct LineBarChart<S> {
     active: Option<usize>,
     on_hover: Option<Handler<S, Option<usize>>>,
     on_select: Option<Handler<S, usize>>,
+    base: ChartBase<S>,
 }
 
 impl<S: 'static> LineBarChart<S> {
@@ -671,8 +685,11 @@ impl<S: 'static> LineBarChart<S> {
             active: None,
             on_hover: None,
             on_select: None,
+            base: ChartBase::default(),
         }
     }
+
+    chart_builders!();
 
     /// Names the bar series and line series displayed in the legend.
     pub fn series_names(
@@ -751,42 +768,21 @@ impl<S: 'static> LineBarChart<S> {
         let line_max = max_line + line_span * 0.12;
 
         // Top legend + live readout
+        let legend = self
+            .base
+            .legend(
+                format!("{k}:legend"),
+                vec![
+                    LegendEntry::new(self.bar_name.clone(), bar_col),
+                    LegendEntry::new(self.line_name.clone(), line_col),
+                ],
+            )
+            .build(cx);
         let mut header = row()
             .w_full()
             .align(Align::Center)
             .gap(12.0)
-            .child(
-                row()
-                    .align(Align::Center)
-                    .gap(5.0)
-                    .child(
-                        el().size(9.0, 9.0)
-                            .radius(2.0)
-                            .fill(bar_col.with_alpha(if dark { 0.72 } else { 0.65 })),
-                    )
-                    .child(
-                        text(self.bar_name.clone())
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_body),
-                    ),
-            )
-            .child(
-                row()
-                    .align(Align::Center)
-                    .gap(5.0)
-                    .child(
-                        row()
-                            .align(Align::Center)
-                            .child(el().size(12.0, 2.0).radius(1.0).fill(line_col)),
-                    )
-                    .child(
-                        text(self.line_name.clone())
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_body),
-                    ),
-            )
+            .child(legend)
             .child(el().grow(1.0));
 
         if let Some(pt) = active_idx
@@ -986,22 +982,25 @@ impl<S: 'static> LineBarChart<S> {
             });
         }
 
-        card_frame(t, CardStyle::Raised, col())
-            .key(self.key)
-            .role(Role::Group)
-            .label(self.label)
-            .w_full()
-            .pad(t.spacing.s3)
-            .gap(t.spacing.s2)
-            .child(header)
-            .child(
-                col()
-                    .w_full()
-                    .align(Align::Center)
-                    .gap(4.0)
-                    .child(plot)
-                    .child(x_axis),
-            )
+        let no_data = self.points.is_empty();
+        self.base.frame(
+            cx,
+            self.key,
+            self.label,
+            Role::Group,
+            no_data,
+            h,
+            move || {
+                col().w_full().gap(t.spacing.s2).child(header).child(
+                    col()
+                        .w_full()
+                        .align(Align::Center)
+                        .gap(4.0)
+                        .child(plot)
+                        .child(x_axis),
+                )
+            },
+        )
     }
 }
 
@@ -1060,6 +1059,7 @@ pub struct DivergingBars<S> {
     negative_label: String,
     selected: Option<String>,
     on_select: Option<Handler<S, String>>,
+    base: ChartBase<S>,
 }
 
 impl<S: 'static> DivergingBars<S> {
@@ -1078,8 +1078,11 @@ impl<S: 'static> DivergingBars<S> {
             negative_label: "Loss".to_string(),
             selected: None,
             on_select: None,
+            base: ChartBase::default(),
         }
     }
+
+    chart_builders!();
 
     /// Sets the unit suffix appended to numeric readouts (default `"%"`).
     pub fn unit(mut self, unit: impl Into<String>) -> Self {
@@ -1117,35 +1120,22 @@ impl<S: 'static> DivergingBars<S> {
         let dark = t.scheme.is_dark();
         let k = self.key.as_str().to_owned();
         let max_abs = diverging_max_abs(&self.items);
+        let no_data = self.items.is_empty();
+        let height = self.items.len().max(3) as f32 * 28.0;
 
+        let legend = crate::chart_parts::ChartLegend::new(
+            format!("{k}:legend"),
+            [
+                LegendEntry::new(self.negative_label.clone(), c.danger),
+                LegendEntry::new(self.positive_label.clone(), c.success),
+            ],
+        )
+        .build(cx);
         let header = row()
             .w_full()
             .align(Align::Center)
             .gap(12.0)
-            .child(
-                row()
-                    .align(Align::Center)
-                    .gap(5.0)
-                    .child(el().size(8.0, 8.0).radius(2.0).fill(c.danger))
-                    .child(
-                        text(self.negative_label.clone())
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_body),
-                    ),
-            )
-            .child(
-                row()
-                    .align(Align::Center)
-                    .gap(5.0)
-                    .child(el().size(8.0, 8.0).radius(2.0).fill(c.success))
-                    .child(
-                        text(self.positive_label.clone())
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_body),
-                    ),
-            )
+            .child(legend)
             .child(el().grow(1.0))
             .child(
                 text(format!(
@@ -1307,15 +1297,15 @@ impl<S: 'static> DivergingBars<S> {
             rows = rows.child(pressable(t, r, false));
         }
 
-        card_frame(t, CardStyle::Raised, col())
-            .key(self.key)
-            .role(Role::Group)
-            .label(self.label)
-            .w_full()
-            .pad(t.spacing.s3)
-            .gap(t.spacing.s2)
-            .child(header)
-            .child(rows)
+        self.base.frame(
+            cx,
+            self.key,
+            self.label,
+            Role::Group,
+            no_data,
+            height,
+            move || col().w_full().gap(t.spacing.s2).child(header).child(rows),
+        )
     }
 }
 

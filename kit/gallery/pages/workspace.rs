@@ -1,12 +1,12 @@
 //! Workspace & visualization showcase: [`Menubar`], [`StatusBar`], [`MultiSelect`],
-//! [`FilterBar`], [`FileDropzone`], [`DescriptionList`], [`DonutChart`], [`Heatmap`],
+//! [`FilterBar`], [`FileDropzone`], [`DescriptionList`], [`PieChart`], [`ContributionCalendar`],
 //! [`PasswordStrength`], and [`Spoiler`].
 
 use weft::{Align, Builtin, Color, ColorExt, Cx, El, Role, col, row, text};
 use weft_kit::{
-    DescriptionList, DescriptionRow, DonutChart, DonutSlice, FileDropzone, FilterBar, FilterFacet,
-    Heatmap, MenuOption, Menubar, MenubarMenu, MultiSelect, MultiSelectOption, PasswordStrength,
-    Spoiler, StatusBar, StatusBarItem, TextInput, Tone,
+    ContributionCalendar, DescriptionList, DescriptionRow, FileDropzone, FilterBar, FilterFacet,
+    MenuOption, Menubar, MenubarMenu, MultiSelect, MultiSelectOption, PasswordStrength, PieChart,
+    PieSlice, Spoiler, StatusBar, StatusBarItem, TextInput, Tone,
 };
 
 use super::readout;
@@ -238,18 +238,18 @@ pub fn workspace(s: &Kit, cx: &Cx) -> El<Kit> {
             ),
     );
 
-    // 4. DonutChart & Heatmap
+    // 4. PieChart & ContributionCalendar
     let donut = panel(
-        "DonutChart",
+        "PieChart",
         "Pure GPU vector ring breakdown with centered KPI readout and legend.",
-        DonutChart::new(
+        PieChart::new(
             "ws-donut",
             "Frame time breakdown",
             [
-                DonutSlice::new("Text shaping", 38.0, Tone::Accent).color(Color::hex(0x4F8DF7)),
-                DonutSlice::new("Layout pass", 27.0, Tone::Success),
-                DonutSlice::new("Metal encode", 22.0, Tone::Warning),
-                DonutSlice::new("Idle overhead", 13.0, Tone::Danger),
+                PieSlice::new("Text shaping", 38.0, Tone::Accent).color(Color::hex(0x4F8DF7)),
+                PieSlice::new("Layout pass", 27.0, Tone::Success),
+                PieSlice::new("Metal encode", 22.0, Tone::Warning),
+                PieSlice::new("Idle overhead", 13.0, Tone::Danger),
             ],
         )
         .center("2.39 ms", "p99 frame")
@@ -267,7 +267,7 @@ pub fn workspace(s: &Kit, cx: &Cx) -> El<Kit> {
     let heatmap = panel(
         "Activity Heatmap",
         "16-week contribution intensity matrix mapped to semantic tones.",
-        Heatmap::new("Commit activity", activity)
+        ContributionCalendar::new("Commit activity", activity)
             .key("ws-heatmap")
             .tone(Tone::Success)
             .build(cx),

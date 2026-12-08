@@ -56,15 +56,18 @@ mod block_quote;
 mod book;
 mod breadcrumb;
 mod breakpoint;
+mod breakdown_list;
 mod button;
 mod card;
 mod chart;
+mod chart_parts;
 mod chat_ui;
 mod check;
 mod check_tree;
 mod choice;
 mod code_editor;
 mod code_view;
+mod color_button;
 mod color_input;
 mod color_picker;
 mod color_wheel;
@@ -76,6 +79,7 @@ mod composer;
 mod containers;
 mod context_menu;
 mod curve_editor;
+mod data_theme;
 mod dataviz_charts;
 mod dataviz_ext;
 mod date_picker;
@@ -93,10 +97,12 @@ pub mod effects;
 mod enterprise;
 mod fade;
 mod field;
+mod fieldset;
 mod file_kind;
 mod filter_bar;
 mod find_bar;
 mod flex;
+mod form;
 mod gantt;
 mod gauge;
 mod geo_map;
@@ -104,6 +110,7 @@ mod gradient_editor;
 mod grid;
 pub mod headless;
 mod heatmap;
+mod heatmap_grid;
 mod hotkey_sheet;
 mod hover;
 mod image_zoom;
@@ -175,6 +182,7 @@ mod status_bar;
 mod status_indicator;
 mod strength;
 mod studio_collab;
+mod submit_button;
 mod suggest;
 mod surface;
 mod tab_group;
@@ -237,19 +245,28 @@ pub use book::{Book, BookModel, leaf_width};
 pub use breadcrumb::{Breadcrumb, Crumb};
 pub use breakpoint::Layout;
 pub use breakpoint::{Breakpoint, Responsive};
+pub use breakdown_list::{
+    BreakdownItem, BreakdownLine, BreakdownList, BreakdownScale, breakdown_lines,
+};
 pub use button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
 pub use card::{Card, CardStyle};
 pub use chart::{BarChart, BarPoint, LineChart, LineSeries};
+pub use chart_parts::{
+    ChartHeader, ChartLegend, ChartStatus, ChartStatusKind, ChartSwatch, LegendEntry, SwatchSize,
+    toggle_hidden,
+};
 pub use chat_ui::{
     ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, FormErrorItem,
     FormErrorSummary, MessageRole, TypingIndicator, VoiceState, VoiceVariant, VoiceVisualizer,
     WorkingIndicator, default_emojis, filter_emojis, voice_bar_levels,
 };
 pub use check::{Check, Checkbox, RadioGroup, Switch, SwitchSize};
+pub use check::{RadioButton, RadioSize};
 pub use check_tree::{CheckTree, CheckTreeNode, toggle_check_node};
 pub use choice::{Choice, Tone};
 pub use code_editor::{CodeEditor, IndentStyle, matching_bracket};
 pub use code_view::{CodeView, LineMark, LineNumberGutter, LineSelection};
+pub use color_button::{ColorButton, ColorButtonModel};
 pub use color_input::{ColorFormat, ColorInput, ColorInputModel, parse_color_text};
 pub use color_picker::{ColorPicker, Hsv};
 pub use color_wheel::{ColorWheel, angle_from_point};
@@ -266,6 +283,10 @@ pub use composer::{Attachment, Composer, ComposerEvent, ComposerModel, Outgoing}
 pub use containers::{Accordion, AccordionItem, Collapsible, Grip, List, ListItem, RollingText};
 pub use context_menu::{ContextMenu, ContextMenuModel, MenuOption};
 pub use curve_editor::{CubicBezier, CurveEditor};
+pub use data_theme::{
+    DataMode, DataTheme, DataThemeProvider, DataVariant, DateFormat, GridLines, SeriesFill,
+    ValueFormat, compact_parts, series_color,
+};
 pub use dataviz_charts::{
     CalendarEvent, CalendarSchedule, Candle, CandlestickChart, FunnelChart, FunnelStage,
     RadarChart, RadarSeries, StackedBar, StackedBarChart, StackedSeries, funnel_conversions,
@@ -291,7 +312,7 @@ pub use diff::{Aligned, Comment, DiffMode, DiffModel, Hunk, Side};
 pub use diff_view::{Diff, DiffLabels};
 pub use divider::Divider;
 pub use dock::{Dock, DockItem};
-pub use donut_chart::{DonutChart, DonutSlice, slice_spans};
+pub use donut_chart::{PieChart, PieSlice, slice_spans};
 pub use dropzone::{FileDropzone, UploadFile};
 pub use effects::{
     BlobFx, CelebrationFx, CelebrationKind, CountEffect, CountFx, CountdownFx, CountdownLabels,
@@ -310,17 +331,21 @@ pub use enterprise::{
 };
 pub use fade::{Fade, FadeEdge};
 pub use field::Field;
+pub use fieldset::Fieldset;
 pub use file_kind::FileKind;
 pub use filter_bar::{FilterBar, FilterFacet};
 pub use find_bar::{FindBar, FindBarModel};
 pub use flex::{Corner, Flex, FlexAxis, Place, Space, Surface};
+pub use form::{Form, FormDensity, FormField, FormModel, form_rows};
 pub use gantt::{GanttChart, GanttTask};
 pub use gauge::{Gauge, Sparkline};
 pub use geo_map::{GeoArc, GeoMap, GeoPin, GeoPoint, geo_arc_control, project_equirectangular};
 pub use gradient_editor::{GradientEditor, GradientStop};
 pub use grid::{Grid, auto_fit_columns, masonry_columns};
 pub use headless::{DisclosureState, ListNav, RovingAxis, RovingFocus, RovingOutcome};
-pub use heatmap::{Heatmap, bucket_level};
+pub use heatmap::heat_level;
+pub use heatmap::{ContributionCalendar, bucket_level};
+pub use heatmap_grid::{Heatmap, HeatmapRow};
 pub use hotkey_sheet::{HotkeyBinding, HotkeyGroup, HotkeySheet, filter_hotkeys};
 pub use hover::{HoverCard, HoverModel};
 pub use image_zoom::ImageZoom;
@@ -348,7 +373,8 @@ pub use media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
 pub use media::{MediaPlayer, stage_aspect};
 pub use media_view::{Media, MediaShows, media_shows};
 pub use menubar::{Menubar, MenubarMenu, MenubarModel};
-pub use meter::Meter;
+pub use meter::LinearGauge;
+pub use meter::{GaugeLabels, filled_ticks};
 pub use motion_kit::{
     CardStack, CodeTabItem, CodeTabs, DrilldownAction, DrilldownPanel, DrilldownView,
     ExpandableToolbar, OrbitDiagram, OrbitNode, PopoverForm, PopoverFormOption, PopoverFormState,
@@ -424,6 +450,7 @@ pub use studio_collab::{
     ScrubberTrack, SnapAxis, SnapGuide, SnapGuides, TransformHandles, filter_media_assets,
     fmt_timecode, snap_canvas_box,
 };
+pub use submit_button::SubmitButton;
 pub use suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
 pub use surface::{Banner, BannerVariant, EmptyState};
 pub use tab_group::{GroupedTab, TabGroupSpec, TabGroups};
@@ -588,6 +615,8 @@ pub mod controls {
     pub use crate::alignment_matrix::{AlignPos, AlignmentMatrix};
     pub use crate::angle_slider::AngleSlider;
     pub use crate::check::{Check, Checkbox, RadioGroup, Switch, SwitchSize};
+    pub use crate::check::{RadioButton, RadioSize};
+    pub use crate::color_button::{ColorButton, ColorButtonModel};
     pub use crate::color_input::{ColorFormat, ColorInput, ColorInputModel, parse_color_text};
     pub use crate::color_picker::{ColorPicker, Hsv};
     pub use crate::color_wheel::{ColorWheel, angle_from_point};
@@ -627,8 +656,19 @@ pub mod controls {
 
 /// Layer 3b — Data visualization, charts, tables, trees, diffs, logs, and telemetry views.
 pub mod dataviz {
+    pub use crate::breakdown_list::{
+        BreakdownItem, BreakdownLine, BreakdownList, BreakdownScale, breakdown_lines,
+    };
     pub use crate::chart::{BarChart, BarPoint, LineChart, LineSeries};
+    pub use crate::chart_parts::{
+        ChartHeader, ChartLegend, ChartStatus, ChartStatusKind, ChartSwatch, LegendEntry,
+        SwatchSize, toggle_hidden,
+    };
     pub use crate::check_tree::{CheckTree, CheckTreeNode, toggle_check_node};
+    pub use crate::data_theme::{
+        DataMode, DataTheme, DataThemeProvider, DataVariant, DateFormat, GridLines, SeriesFill,
+        ValueFormat, compact_parts, series_color,
+    };
     pub use crate::dataviz_charts::{
         CalendarEvent, CalendarSchedule, Candle, CandlestickChart, FunnelChart, FunnelStage,
         RadarChart, RadarSeries, StackedBar, StackedBarChart, StackedSeries, funnel_conversions,
@@ -640,16 +680,19 @@ pub mod dataviz {
     };
     pub use crate::diff::{Aligned, Comment, DiffMode, DiffModel, Hunk, Side};
     pub use crate::diff_view::{Diff, DiffLabels};
-    pub use crate::donut_chart::{DonutChart, DonutSlice, slice_spans};
+    pub use crate::donut_chart::{PieChart, PieSlice, slice_spans};
     pub use crate::gantt::{GanttChart, GanttTask};
     pub use crate::gauge::{Gauge, Sparkline};
     pub use crate::geo_map::{
         GeoArc, GeoMap, GeoPin, GeoPoint, geo_arc_control, project_equirectangular,
     };
-    pub use crate::heatmap::{Heatmap, bucket_level};
+    pub use crate::heatmap::heat_level;
+    pub use crate::heatmap::{ContributionCalendar, bucket_level};
+    pub use crate::heatmap_grid::{Heatmap, HeatmapRow};
     pub use crate::json_viewer::{JsonValue, JsonViewer};
     pub use crate::log_viewer::{LogEntry, LogLevel, LogViewer, filter_logs};
-    pub use crate::meter::Meter;
+    pub use crate::meter::LinearGauge;
+    pub use crate::meter::{GaugeLabels, filled_ticks};
     pub use crate::org_chart::{OrgChart, OrgNode, OrgNodeLayout, layout_org_tree};
     pub use crate::slope_waterfall::{
         BridgeWaterfall, SlopeChart, SlopeItem, WaterfallBar, WaterfallKind, WaterfallStep,
@@ -720,6 +763,8 @@ pub mod modules {
         QueryCombinator, QueryRule, RichFormat, RichTextToolbar, Wizard, WizardStep, describe_cron,
         format_currency, format_query,
     };
+    pub use crate::fieldset::Fieldset;
+    pub use crate::form::{Form, FormDensity, FormField, FormModel, form_rows};
     pub use crate::hotkey_sheet::{HotkeyBinding, HotkeyGroup, HotkeySheet, filter_hotkeys};
     pub use crate::image_zoom::ImageZoom;
     pub use crate::inspector::{Inspector, InspectorRow, InspectorSection};
@@ -746,6 +791,7 @@ pub mod modules {
         ScrubberTrack, SnapAxis, SnapGuide, SnapGuides, TransformHandles, filter_media_assets,
         fmt_timecode, snap_canvas_box,
     };
+    pub use crate::submit_button::SubmitButton;
     pub use crate::suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
     pub use crate::terminal::{Terminal, TerminalLine, TerminalModel};
     pub use crate::tokens_suite::{

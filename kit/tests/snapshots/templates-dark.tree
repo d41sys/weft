@@ -157,7 +157,7 @@ generic @0,0,1100,900
   generic @232,20,848,66
    heading @232,20,848,30 t="Pages & heroes"
    text @232,54,848,32 t="Composed full-page blocks and heroes: HeroSection, DashboardBlock, AuthCard, OnboardingBlock, AiWorkspaceBlock, and SettingsPageBlock."
-  generic @232,102,848,778 sc=0,0,0,933
+  generic @232,102,848,778 sc=0,0,0,936
    generic @232,102,848,359
     generic @232,102,848,33
      heading @232,102,848,18 t="HeroSection (Product Launch Hero + CLI Snippet)"
@@ -195,11 +195,11 @@ generic @0,0,1100,900
       generic @868.5,415,194.5,33
        text @933.3,415,64.91,18 t="WCAG AA"
        text @922.24,435,87.02,13 t="Verified contrast"
-   generic @232,477,848,410
+   generic @232,477,848,413
     generic @232,477,848,33
      heading @232,477,848,18 t="DashboardBlock (Full SaaS Analytics Shell)"
-     text @232,497,848,13 t="Composes live StatusIndicator, timeframe Segmented control, 4 KPI cards, smooth LineChart, and GPU DonutChart."
-    region #tpl-dash @232,518,848,369 lb="Analytics dashboard"
+     text @232,497,848,13 t="Composes live StatusIndicator, timeframe Segmented control, 4 KPI cards, smooth LineChart, and GPU PieChart."
+    region #tpl-dash @232,518,848,372 lb="Analytics dashboard"
      generic @247,533,818,36
       generic @247,533,632,36
        text @247,533,632,18 t="Weft Cloud Telemetry"
@@ -243,282 +243,277 @@ generic @0,0,1100,900
         text @877.5,609,93.07,21 t="0.01%"
         generic @976.57,609.5,77.43,20
          text @985.57,613,59.43,13 t="Within SLO"
-     generic @247,653,818,219
-      generic @247,653,449.23,219
-       image #tpl-dash:line @247,653,449.23,219 lb="Throughput"
-        generic @260,666,423.23,13
-         generic @260,666,82.12,13
-          generic @260,668.5,8,8
-          text @274,666,68.12,13 t="Requests (k)"
-         generic @354.12,666,78.94,13
-          generic @354.12,668.5,8,8
-          text @368.12,666,64.94,13 t="GPU hits (k)"
-        generic @260,687,340,148
-         generic @260,697,340,1
-         generic @260,739.67,340,1
-         generic @260,782.33,340,1
-         generic @260,825,340,1
-         image @260,687,340,148 deco trim_end=1 trim_start=0
-         image @260,687,340,148 deco trim_end=1 trim_start=0
-         generic @275.5,776.55,5,5
-         generic @326.17,764.52,5,5
-         generic @376.83,752.48,5,5
-         generic @427.5,741.96,5,5
-         generic @478.17,725.42,5,5
-         generic @528.83,707.37,5,5
-         generic @579.5,701.36,5,5
-         image @260,687,340,148 deco trim_end=1 trim_start=0
-         image @260,687,340,148 deco trim_end=1 trim_start=0
-         generic @275.5,815.64,5,5
-         generic @326.17,805.12,5,5
-         generic @376.83,802.11,5,5
-         generic @427.5,794.59,5,5
-         generic @478.17,788.58,5,5
-         generic @528.83,779.55,5,5
-         generic @579.5,772.03,5,5
-        generic @260,843,340,16
-         generic @260,843,36,16
-          text @267.8,844.5,20.4,13 t="Mon"
-         generic @310.67,843,36,16
-          text @318.47,844.5,20.4,13 t="Tue"
-         generic @361.33,843,36,16
-          text @369.13,844.5,20.4,13 t="Wed"
-         generic @412,843,36,16
-          text @419.8,844.5,20.4,13 t="Thu"
-         generic @462.67,843,36,16
-          text @470.47,844.5,20.4,13 t="Fri"
-         generic @513.33,843,36,16
-          text @521.13,844.5,20.4,13 t="Sat"
-         generic @564,843,36,16
-          text @571.8,844.5,20.4,13 t="Sun"
+     generic @247,653,818,222
+      generic @247,653,449.23,222
+       image #tpl-dash:line @247,653,449.23,222 lb="Throughput"
+        generic @260,666,423.23,196
+         generic @260,666,423.23,16
+          list #tpl-dash:line:legend @260,666,173.06,16
+           listitem #tpl-dash:line:legend:0 @260,666,82.12,16 lb="Requests (k)"
+            generic @260,670,8,8
+            text @274,666,68.12,16 t="Requests (k)"
+           listitem #tpl-dash:line:legend:1 @354.12,666,78.94,16 lb="GPU hits (k)"
+            generic @354.12,670,8,8
+            text @368.12,666,64.94,16 t="GPU hits (k)"
+         generic @260,690,340,148
+          generic @260,700,340,1
+          generic @260,742.67,340,1
+          generic @260,785.33,340,1
+          generic @260,828,340,1
+          image @260,690,340,148 deco trim_end=1 trim_start=0
+          image @260,690,340,148 deco trim_end=1 trim_start=0
+          generic @275.5,779.55,5,5
+          generic @326.17,767.52,5,5
+          generic @376.83,755.48,5,5
+          generic @427.5,744.96,5,5
+          generic @478.17,728.42,5,5
+          generic @528.83,710.37,5,5
+          generic @579.5,704.36,5,5
+          image @260,690,340,148 deco trim_end=1 trim_start=0
+          image @260,690,340,148 deco trim_end=1 trim_start=0
+          generic @275.5,818.64,5,5
+          generic @326.17,808.12,5,5
+          generic @376.83,805.11,5,5
+          generic @427.5,797.59,5,5
+          generic @478.17,791.58,5,5
+          generic @528.83,782.55,5,5
+          generic @579.5,775.03,5,5
+         generic @260,846,340,16
+          generic @260,846,36,16
+           text @267.8,847.5,20.4,13 t="Mon"
+          generic @310.67,846,36,16
+           text @318.47,847.5,20.4,13 t="Tue"
+          generic @361.33,846,36,16
+           text @369.13,847.5,20.4,13 t="Wed"
+          generic @412,846,36,16
+           text @419.8,847.5,20.4,13 t="Thu"
+          generic @462.67,846,36,16
+           text @470.47,847.5,20.4,13 t="Fri"
+          generic @513.33,846,36,16
+           text @521.13,847.5,20.4,13 t="Sat"
+          generic @564,846,36,16
+           text @571.8,847.5,20.4,13 t="Sun"
       generic @706.23,653,358.77,144
-       generic #tpl-dash:donut @719.23,666,332.77,118
-        image @719.23,666,118,118 lb="Runtime share"
-         image @719.23,666,118,118 deco trim_end=1 trim_start=0
-         image #tpl-dash:donut:s:0 @719.23,666,118,118 deco trim_end=0.57 trim_start=0
-         image #tpl-dash:donut:s:1 @719.23,666,118,118 deco trim_end=0.84 trim_start=0.58
-         image #tpl-dash:donut:s:2 @719.23,666,118,118 deco trim_end=0.99 trim_start=0.85
-         generic @750.42,707.5,55.63,35
-          text @750.42,707.5,55.63,21 t="99.9%"
-          text @760.19,729.5,36.09,13 t="uptime"
-        generic @855.23,688,196.77,74
-         generic #tpl-dash:donut:leg:0 @855.23,688,196.77,22
-          generic @861.23,695,8,8
-          text @877.23,691,128.77,16 t="macOS Metal"
-          text @1014,692.5,32,13 t="58%"
-         generic #tpl-dash:donut:leg:1 @855.23,714,196.77,22
-          generic @861.23,721,8,8
-          text @877.23,717,128.77,16 t="Linux Vulkan"
-          text @1014,718.5,32,13 t="27%"
-         generic #tpl-dash:donut:leg:2 @855.23,740,196.77,22
-          generic @861.23,747,8,8
-          text @877.23,743,128.77,16 t="Windows DX12"
-          text @1014,744.5,32,13 t="15%"
-   generic @232,903,848,329
-    generic @232,903,386.98,329
-     generic @232,903,386.98,46
-      heading @232,903,386.98,18 t="AuthCard (Sign In / Sign Up Block)"
-      text @232,923,386.98,26 t="OAuth providers, email/password fields, reveal toggle, and mode switcher."
-     region #tpl-auth @232,957,386.98,275 lb="Authentication"
-      tablist #tpl-auth:mode @249,974,352.98,32 lb="Authentication mode"
-       generic #tpl-auth:mode:glide @253,978,344.98,24
-        generic #tpl-auth:mode:pre @253,978,171.49,24
-        generic #tpl-auth:mode:pill @424.49,978,173.49,24
-        generic #tpl-auth:mode:post @597.98,978,0,24
-       tab #tpl-auth:mode:SignIn @253,978,172.49,24 lb="Sign in" tab
-        text @318.26,982,41.96,16 t="Sign in"
-       tab #tpl-auth:mode:SignUp @425.49,978,172.49,24 lb="Create account" tab
-        text @463.51,982,96.46,16 t="Create account"
-      generic @249,1018,352.98,32
-       button #tpl-auth:oauth:passkey @249,1018,172.49,32 lb="Continue with Passkey" tab
-        image @299.94,1027,14,14 deco
-        text @319.94,1026,50.62,16 t="Passkey"
-       button #tpl-auth:oauth:sso @429.49,1018,172.49,32 lb="Continue with SAML SSO" tab
-        image @472.49,1027,14,14 deco
-        text @492.49,1026,66.49,16 t="SAML SSO"
-      generic @249,1062,352.98,13
-       generic @249,1068,105.29,1
-       text @366.29,1062,118.4,13 t="or continue with email"
-       generic @496.69,1068,105.29,1
-      generic @249,1087,352.98,80
-       generic @249,1087,352.98,36
-        image @261,1097.5,15,15 deco
-        textbox #tpl-auth:email @282,1097.5,307.98,15 v="" ph="you@company.dev" tab sc=0,0,0,0 end
-       generic @249,1131,352.98,36
-        image @261,1141.5,15,15 deco
-        textbox #tpl-auth:pass @282,1141.5,285.98,15 v="" ph="Password" tab sc=0,0,0,0 end
-        button #tpl-auth:eye @573.98,1137,24,24 lb="Toggle password visibility" tab
-         image @578.98,1142,14,14 deco
-      button #tpl-auth:submit @249,1179,352.98,36 lb="Create workspace account" tab
-       text @342.83,1189,165.31,16 t="Create workspace account"
-    generic @634.98,903,445.02,317
-     generic @634.98,903,445.02,33
-      heading @634.98,903,445.02,18 t="OnboardingBlock (Workspace Setup Flow)"
-      text @634.98,923,445.02,13 t="Role selection cards, workspace name input, and launch CTA."
-     region #tpl-onb @634.98,944,445.02,276 lb="Workspace onboarding"
-      generic @651.98,961,411.02,33
-       generic @651.98,961,328.23,33
-        text @651.98,961,328.23,18 t="Set up your workspace"
-        text @651.98,981,328.23,13 t="Tailor default shortcuts, layout density, and starter panels."
-       text @988.2,971,74.8,13 t="Step 2 of 2"
-      generic @651.98,1006,411.02,36
-       image @663.98,1016.5,15,15 deco
-       textbox #tpl-onb:ws @684.98,1016.5,366.02,15 v="" ph="Workspace name" tab sc=0,0,0,0 end
-      radiogroup #tpl-onb:r @651.98,1054,411.02,105 lb="Workspace role"
-       radio #tpl-onb:r:0 @651.98,1054,128.67,105 lb="Product Eng" ck=false tab
-        generic @666.98,1069,98.67,36
-         image @666.98,1079,16,16 deco
-         text @690.98,1069,55.72,36 t="Product Eng"
-         generic @754.7,1079,16,16
-        text @666.98,1111,98.67,32 t="Fast native apps & shortcuts"
-       radio #tpl-onb:r:1 @792.65,1054,128.67,105 lb="Design Sys" ck=false tab
-        generic @807.65,1069,98.67,36
-         image @807.65,1079,16,16 deco
-         text @831.65,1069,50.67,36 t="Design Sys"
-         generic @890.33,1079,16,16
-        text @807.65,1111,98.67,32 t="Tokens, motion & themes"
-       radio #tpl-onb:r:2 @933.33,1054,129.67,105 lb="AI Agents" ck tab
-        generic @948.83,1069.5,98.67,36
-         image @948.83,1079.5,16,16 deco
-         text @972.83,1069.5,50.67,36 t="AI Agents"
-         generic @1031.5,1079.5,16,16
-          generic #tpl-onb:r:2:dot @1036.5,1084.5,6,6
-        text @948.83,1111.5,98.67,32 t="CoT, tools & streaming UI"
-      generic @651.98,1171,411.02,32
-       button #tpl-onb:launch @903.26,1171,159.74,32 lb="Launch workspace" tab
-        image @915.26,1180,14,14 deco
-        text @935.26,1179,115.74,16 t="Launch workspace"
-   generic @232,1248,848,274
-    generic @232,1248,848,33
-     heading @232,1248,848,18 t="AiWorkspaceBlock (AI Desktop Shell)"
-     text @232,1268,848,13 t="Combines ActivityBar, thread list, ReasoningCard CoT, ToolCallCard, model badge, and prompt composer."
-    region #tpl-ai @232,1289,848,233 lb="AI desktop workspace"
-     navigation #tpl-ai:rail @243,1300,44,186 lb="Navigation rail"
-      generic @244,1307,42,110
-       generic @244,1307,42,34
-        generic @244,1314,2.5,20
-        tab #tpl-ai:rail:r:chat @248,1307,34,34 lb="Chats" tab
-         image @256.5,1315.5,17,17 deco
-         image @269,1312,8,8 lb="2 new"
-       generic @244,1345,42,34
-        generic @244,1352,2.5,20
-        tab #tpl-ai:rail:r:files @248,1345,34,34 lb="Files" tab
-         image @256.5,1353.5,17,17 deco
-       generic @244,1383,42,34
-        generic @244,1390,2.5,20
-        tab #tpl-ai:rail:r:search @248,1383,34,34 lb="Search" tab
-         image @256.5,1391.5,17,17 deco
-      generic @244,1423,42,16
-      generic @244,1445,42,34
-       generic @244,1445,42,34
-        generic @244,1452,2.5,20
-        tab #tpl-ai:rail:r:cfg @248,1445,34,34 lb="Settings" tab
-         image @256.5,1453.5,17,17 deco
-     generic @297,1300,156,143
-      text @297,1300,156,17 t="Threads"
-      listitem #tpl-ai:th:0 @297,1320,156,39 lb="Metal 120Hz shader" tab
-       text @305,1326,140,13 t="Metal 120Hz shader"
-       text @305,1340,140,13 t="2m ago"
-      listitem #tpl-ai:th:1 @297,1362,156,39 lb="Zinc token audit" tab
-       text @305,1368,140,13 t="Zinc token audit"
-       text @305,1382,140,13 t="1h ago"
-      listitem #tpl-ai:th:2 @297,1404,156,39 lb="Release v0.2 notes" tab
-       text @305,1410,140,13 t="Release v0.2 notes"
-       text @305,1424,140,13 t="Yesterday"
-     generic @463,1300,1,211
-     generic @474,1300,595,211
-      generic @474,1300,595,20
-       text @474,1302,484.47,16 t="Metal 120Hz shader"
-       generic @966.47,1300,102.53,20
-        image @975.47,1304.5,11,11 deco
-        text @991.47,1303.5,68.53,13 t="Atlas 4.5 Pro"
-      generic #tpl-ai:reason @474,1328,595,38
-       button #tpl-ai:reason:toggle @475,1329,593,36 lb="Thought for 1.1s · 2 steps" tab
-        image @487,1340,14,14 deco
-        text @509,1340.5,527,13 t="Thought for 1.1s · 2 steps"
-        image #tpl-ai:reason:chev @1044,1341,12,12 deco
-       generic #tpl-ai:reason:wrap @475,1365,593,0
-      region #tpl-ai:tool @474,1374,595,93 lb="Tool cargo_bench"
-       generic @475,1375,593,34
-        image @487,1385.5,13,13 deco
-        text @508,1385.5,443.45,13 t="cargo_bench"
-        text @959.45,1385.5,47.6,13 t="2.39 ms"
-        generic @1015.05,1382,45.95,20
-         text @1024.05,1385.5,27.95,13 t="Done"
-       generic @475,1409,593,1
-       generic @475,1410,593,56
-        generic @487,1422,569,13
-         text @487,1422,36,13 t="Args"
-         text @531,1422,525,13 t="crate = \"weft-kit\", target = \"metal\""
-        generic @487,1441,569,13
-         text @487,1441,36,13 t="Out"
-         text @531,1441,525,13 t="120.0 FPS, 2.39 ms p99, 0 drops"
-      generic @474,1475,595,36
-       textbox #tpl-ai:draft @486,1485.5,545,15 v="" ph="Ask Weft Agent anything…" tab sc=0,0,0,0 end
-       button #tpl-ai:send @1037,1479,28,28 lb="Send prompt" tab
-        image @1044,1486,14,14 deco
-   generic @232,1538,848,211
-    generic @232,1538,848,33
-     heading @232,1538,848,18 t="SettingsPageBlock (Desktop Preferences Shell)"
-     text @232,1558,848,13 t="Category sidebar switching between General Switches, embedded ApiKeyManager, and UsageMeter."
-    region #tpl-set @232,1579,848,170 lb="Settings page"
-     generic @247,1594,164,92
-      tablist #tpl-set:tab @247,1594,135.45,92 lb="Settings sections"
-       tab #tpl-set:tab:General @247,1594,135.45,28 lb="General"
-        generic #tpl-set:tab:General:bar @247.6,1603.2,0.8,9.6
-        generic @253,1596,129.45,24
-         image @261,1602,12,12 deco
-         text @273,1596,109.45,24 t="General"
-       tab #tpl-set:tab:ApiKeys @247,1626,135.45,28 lb="API Keys" tab
-        generic #tpl-set:tab:ApiKeys:bar @247,1628,2,24
-        generic @253,1628,129.45,24
-         image @261,1634,12,12 deco
-         text @273,1628,109.45,24 t="API Keys"
-       tab #tpl-set:tab:Billing @247,1658,135.45,28 lb="Billing & Usage"
-        generic #tpl-set:tab:Billing:bar @247.6,1667.2,0.8,9.6
-        generic @253,1660,129.45,24
-         image @261,1666,12,12 deco
-         text @273,1660,109.45,24 t="Billing & Usage"
-      generic @390.45,1594,1,92
-     generic @425,1594,1,140
-     generic @440,1594,625,140
-      region #tpl-set:ak @440,1594,625,140 lb="API keys"
-       generic @441,1595,623,30
-        image @453,1603,14,14 deco
-        text @475,1603.5,577,13 t="API keys (2)"
-       generic @441,1625,623,1
-       generic @441,1626,623,107
-        generic @441,1626,623,53
-         generic @453,1635,451,35
-          generic @453,1635,451,20
-           text @453,1638.5,107.81,13 t="Production Metal CI"
-           generic @566.81,1635,72.54,20
-            text @575.81,1638.5,54.54,13 t="read/write"
-          text @453,1657,451,13 t="wft_••••9a3f"
-         text @914,1646,52,13 t="2m ago"
-         generic @976,1640.5,76,24
-          button #tpl-set:ak:rev:k1 @976,1640.5,24,24 lb="Reveal key" tab
-           image @981,1645.5,14,14 deco
-          button #tpl-set:ak:cp:k1 @1002,1640.5,24,24 lb="Copy key" tab
-           image @1007,1645.5,14,14 deco
-          button #tpl-set:ak:del:k1 @1028,1640.5,24,24 lb="Revoke key" tab
-           image @1033,1645.5,14,14 deco
-        generic @441,1679,623,1
-        generic @441,1680,623,53
-         generic @453,1689,451,35
-          generic @453,1689,451,20
-           text @453,1692.5,91.79,13 t="Telemetry Ingest"
-           generic @550.79,1689,69.96,20
-            text @559.79,1692.5,51.96,13 t="read-only"
-          text @453,1711,451,13 t="wft_••••c81b"
-         text @914,1700,52,13 t="3h ago"
-         generic @976,1694.5,76,24
-          button #tpl-set:ak:rev:k2 @976,1694.5,24,24 lb="Reveal key" tab
-           image @981,1699.5,14,14 deco
-          button #tpl-set:ak:cp:k2 @1002,1694.5,24,24 lb="Copy key" tab
-           image @1007,1699.5,14,14 deco
-          button #tpl-set:ak:del:k2 @1028,1694.5,24,24 lb="Revoke key" tab
-           image @1033,1699.5,14,14 deco
-   text #tpl-note @232,1765,848,16 t="Settings tab: ApiKeys"
-   generic @232,1797,848,16
+       group #tpl-dash:donut @719.23,666,332.77,118 lb="Runtime share"
+        generic @719.23,666,332.77,118
+         image #tpl-dash:donut:pie @719.23,666,118,118 lb="Runtime share"
+          image @719.23,666,118,118 deco trim_end=1 trim_start=0
+          image #tpl-dash:donut:s:0 @719.23,666,118,118 deco trim_end=0.57 trim_start=0
+          image #tpl-dash:donut:s:1 @719.23,666,118,118 deco trim_end=0.84 trim_start=0.58
+          image #tpl-dash:donut:s:2 @719.23,666,118,118 deco trim_end=0.99 trim_start=0.85
+          generic @750.42,707.5,55.63,35
+           text @750.42,707.5,55.63,21 t="99.9%"
+           text @760.19,729.5,36.09,13 t="uptime"
+         list #tpl-dash:donut:legend @855.23,687,196.77,76
+          listitem #tpl-dash:donut:legend:0 @855.23,687,196.77,24 lb="macOS Metal"
+           generic @861.23,695,8,8
+           text @875.23,690,144.37,18 t="macOS Metal"
+           text @1025.6,691,20.4,16 t="58%"
+          listitem #tpl-dash:donut:legend:1 @855.23,713,196.77,24 lb="Linux Vulkan"
+           generic @861.23,721,8,8
+           text @875.23,716,144.37,18 t="Linux Vulkan"
+           text @1025.6,717,20.4,16 t="27%"
+          listitem #tpl-dash:donut:legend:2 @855.23,739,196.77,24 lb="Windows DX12"
+           generic @861.23,747,8,8
+           text @875.23,742,144.37,18 t="Windows DX12"
+           text @1025.6,743,20.4,16 t="15%"
+   generic @232,906,848,329
+    generic @232,906,386.98,329
+     generic @232,906,386.98,46
+      heading @232,906,386.98,18 t="AuthCard (Sign In / Sign Up Block)"
+      text @232,926,386.98,26 t="OAuth providers, email/password fields, reveal toggle, and mode switcher."
+     region #tpl-auth @232,960,386.98,275 lb="Authentication"
+      tablist #tpl-auth:mode @249,977,352.98,32 lb="Authentication mode"
+       generic #tpl-auth:mode:glide @253,981,344.98,24
+        generic #tpl-auth:mode:pre @253,981,171.49,24
+        generic #tpl-auth:mode:pill @424.49,981,173.49,24
+        generic #tpl-auth:mode:post @597.98,981,0,24
+       tab #tpl-auth:mode:SignIn @253,981,172.49,24 lb="Sign in" tab
+        text @318.26,985,41.96,16 t="Sign in"
+       tab #tpl-auth:mode:SignUp @425.49,981,172.49,24 lb="Create account" tab
+        text @463.51,985,96.46,16 t="Create account"
+      generic @249,1021,352.98,32
+       button #tpl-auth:oauth:passkey @249,1021,172.49,32 lb="Continue with Passkey" tab
+        image @299.94,1030,14,14 deco
+        text @319.94,1029,50.62,16 t="Passkey"
+       button #tpl-auth:oauth:sso @429.49,1021,172.49,32 lb="Continue with SAML SSO" tab
+        image @472.49,1030,14,14 deco
+        text @492.49,1029,66.49,16 t="SAML SSO"
+      generic @249,1065,352.98,13
+       generic @249,1071,105.29,1
+       text @366.29,1065,118.4,13 t="or continue with email"
+       generic @496.69,1071,105.29,1
+      generic @249,1090,352.98,80
+       generic @249,1090,352.98,36
+        image @261,1100.5,15,15 deco
+        textbox #tpl-auth:email @282,1100.5,307.98,15 v="" ph="you@company.dev" tab sc=0,0,0,0 end
+       generic @249,1134,352.98,36
+        image @261,1144.5,15,15 deco
+        textbox #tpl-auth:pass @282,1144.5,285.98,15 v="" ph="Password" tab sc=0,0,0,0 end
+        button #tpl-auth:eye @573.98,1140,24,24 lb="Toggle password visibility" tab
+         image @578.98,1145,14,14 deco
+      button #tpl-auth:submit @249,1182,352.98,36 lb="Create workspace account" tab
+       text @342.83,1192,165.31,16 t="Create workspace account"
+    generic @634.98,906,445.02,317
+     generic @634.98,906,445.02,33
+      heading @634.98,906,445.02,18 t="OnboardingBlock (Workspace Setup Flow)"
+      text @634.98,926,445.02,13 t="Role selection cards, workspace name input, and launch CTA."
+     region #tpl-onb @634.98,947,445.02,276 lb="Workspace onboarding"
+      generic @651.98,964,411.02,33
+       generic @651.98,964,328.23,33
+        text @651.98,964,328.23,18 t="Set up your workspace"
+        text @651.98,984,328.23,13 t="Tailor default shortcuts, layout density, and starter panels."
+       text @988.2,974,74.8,13 t="Step 2 of 2"
+      generic @651.98,1009,411.02,36
+       image @663.98,1019.5,15,15 deco
+       textbox #tpl-onb:ws @684.98,1019.5,366.02,15 v="" ph="Workspace name" tab sc=0,0,0,0 end
+      radiogroup #tpl-onb:r @651.98,1057,411.02,105 lb="Workspace role"
+       radio #tpl-onb:r:0 @651.98,1057,128.67,105 lb="Product Eng" ck=false tab
+        generic @666.98,1072,98.67,36
+         image @666.98,1082,16,16 deco
+         text @690.98,1072,55.72,36 t="Product Eng"
+         generic @754.7,1082,16,16
+        text @666.98,1114,98.67,32 t="Fast native apps & shortcuts"
+       radio #tpl-onb:r:1 @792.65,1057,128.67,105 lb="Design Sys" ck=false tab
+        generic @807.65,1072,98.67,36
+         image @807.65,1082,16,16 deco
+         text @831.65,1072,50.67,36 t="Design Sys"
+         generic @890.33,1082,16,16
+        text @807.65,1114,98.67,32 t="Tokens, motion & themes"
+       radio #tpl-onb:r:2 @933.33,1057,129.67,105 lb="AI Agents" ck tab
+        generic @948.83,1072.5,98.67,36
+         image @948.83,1082.5,16,16 deco
+         text @972.83,1072.5,50.67,36 t="AI Agents"
+         generic @1031.5,1082.5,16,16
+          generic #tpl-onb:r:2:dot @1036.5,1087.5,6,6
+        text @948.83,1114.5,98.67,32 t="CoT, tools & streaming UI"
+      generic @651.98,1174,411.02,32
+       button #tpl-onb:launch @903.26,1174,159.74,32 lb="Launch workspace" tab
+        image @915.26,1183,14,14 deco
+        text @935.26,1182,115.74,16 t="Launch workspace"
+   generic @232,1251,848,274
+    generic @232,1251,848,33
+     heading @232,1251,848,18 t="AiWorkspaceBlock (AI Desktop Shell)"
+     text @232,1271,848,13 t="Combines ActivityBar, thread list, ReasoningCard CoT, ToolCallCard, model badge, and prompt composer."
+    region #tpl-ai @232,1292,848,233 lb="AI desktop workspace"
+     navigation #tpl-ai:rail @243,1303,44,186 lb="Navigation rail"
+      generic @244,1310,42,110
+       generic @244,1310,42,34
+        generic @244,1317,2.5,20
+        tab #tpl-ai:rail:r:chat @248,1310,34,34 lb="Chats" tab
+         image @256.5,1318.5,17,17 deco
+         image @269,1315,8,8 lb="2 new"
+       generic @244,1348,42,34
+        generic @244,1355,2.5,20
+        tab #tpl-ai:rail:r:files @248,1348,34,34 lb="Files" tab
+         image @256.5,1356.5,17,17 deco
+       generic @244,1386,42,34
+        generic @244,1393,2.5,20
+        tab #tpl-ai:rail:r:search @248,1386,34,34 lb="Search" tab
+         image @256.5,1394.5,17,17 deco
+      generic @244,1426,42,16
+      generic @244,1448,42,34
+       generic @244,1448,42,34
+        generic @244,1455,2.5,20
+        tab #tpl-ai:rail:r:cfg @248,1448,34,34 lb="Settings" tab
+         image @256.5,1456.5,17,17 deco
+     generic @297,1303,156,143
+      text @297,1303,156,17 t="Threads"
+      listitem #tpl-ai:th:0 @297,1323,156,39 lb="Metal 120Hz shader" tab
+       text @305,1329,140,13 t="Metal 120Hz shader"
+       text @305,1343,140,13 t="2m ago"
+      listitem #tpl-ai:th:1 @297,1365,156,39 lb="Zinc token audit" tab
+       text @305,1371,140,13 t="Zinc token audit"
+       text @305,1385,140,13 t="1h ago"
+      listitem #tpl-ai:th:2 @297,1407,156,39 lb="Release v0.2 notes" tab
+       text @305,1413,140,13 t="Release v0.2 notes"
+       text @305,1427,140,13 t="Yesterday"
+     generic @463,1303,1,211
+     generic @474,1303,595,211
+      generic @474,1303,595,20
+       text @474,1305,484.47,16 t="Metal 120Hz shader"
+       generic @966.47,1303,102.53,20
+        image @975.47,1307.5,11,11 deco
+        text @991.47,1306.5,68.53,13 t="Atlas 4.5 Pro"
+      generic #tpl-ai:reason @474,1331,595,38
+       button #tpl-ai:reason:toggle @475,1332,593,36 lb="Thought for 1.1s · 2 steps" tab
+        image @487,1343,14,14 deco
+        text @509,1343.5,527,13 t="Thought for 1.1s · 2 steps"
+        image #tpl-ai:reason:chev @1044,1344,12,12 deco
+       generic #tpl-ai:reason:wrap @475,1368,593,0
+      region #tpl-ai:tool @474,1377,595,93 lb="Tool cargo_bench"
+       generic @475,1378,593,34
+        image @487,1388.5,13,13 deco
+        text @508,1388.5,443.45,13 t="cargo_bench"
+        text @959.45,1388.5,47.6,13 t="2.39 ms"
+        generic @1015.05,1385,45.95,20
+         text @1024.05,1388.5,27.95,13 t="Done"
+       generic @475,1412,593,1
+       generic @475,1413,593,56
+        generic @487,1425,569,13
+         text @487,1425,36,13 t="Args"
+         text @531,1425,525,13 t="crate = \"weft-kit\", target = \"metal\""
+        generic @487,1444,569,13
+         text @487,1444,36,13 t="Out"
+         text @531,1444,525,13 t="120.0 FPS, 2.39 ms p99, 0 drops"
+      generic @474,1478,595,36
+       textbox #tpl-ai:draft @486,1488.5,545,15 v="" ph="Ask Weft Agent anything…" tab sc=0,0,0,0 end
+       button #tpl-ai:send @1037,1482,28,28 lb="Send prompt" tab
+        image @1044,1489,14,14 deco
+   generic @232,1541,848,211
+    generic @232,1541,848,33
+     heading @232,1541,848,18 t="SettingsPageBlock (Desktop Preferences Shell)"
+     text @232,1561,848,13 t="Category sidebar switching between General Switches, embedded ApiKeyManager, and UsageMeter."
+    region #tpl-set @232,1582,848,170 lb="Settings page"
+     tablist @247,1597,144,90 lb="Settings sections"
+      tab #tpl-set:tab:General @247,1597,144,28 lb="General" tab
+       image @255,1604,14,14 deco
+       text @275,1603,48.17,16 t="General"
+      tab #tpl-set:tab:ApiKeys @247,1628,144,28 lb="API Keys" tab
+       image @255,1635,14,14 deco
+       text @275,1634,53.97,16 t="API Keys"
+      tab #tpl-set:tab:Billing @247,1659,144,28 lb="Billing & Usage" tab
+       image @255,1666,14,14 deco
+       text @275,1665,93.45,16 t="Billing & Usage"
+     generic @405,1597,1,140
+     generic @420,1597,645,140
+      region #tpl-set:ak @420,1597,645,140 lb="API keys"
+       generic @421,1598,643,30
+        image @433,1606,14,14 deco
+        text @455,1606.5,597,13 t="API keys (2)"
+       generic @421,1628,643,1
+       generic @421,1629,643,107
+        generic @421,1629,643,53
+         generic @433,1638,471,35
+          generic @433,1638,471,20
+           text @433,1641.5,107.81,13 t="Production Metal CI"
+           generic @546.81,1638,72.54,20
+            text @555.81,1641.5,54.54,13 t="read/write"
+          text @433,1660,471,13 t="wft_••••9a3f"
+         text @914,1649,52,13 t="2m ago"
+         generic @976,1643.5,76,24
+          button #tpl-set:ak:rev:k1 @976,1643.5,24,24 lb="Reveal key" tab
+           image @981,1648.5,14,14 deco
+          button #tpl-set:ak:cp:k1 @1002,1643.5,24,24 lb="Copy key" tab
+           image @1007,1648.5,14,14 deco
+          button #tpl-set:ak:del:k1 @1028,1643.5,24,24 lb="Revoke key" tab
+           image @1033,1648.5,14,14 deco
+        generic @421,1682,643,1
+        generic @421,1683,643,53
+         generic @433,1692,471,35
+          generic @433,1692,471,20
+           text @433,1695.5,91.79,13 t="Telemetry Ingest"
+           generic @530.79,1692,69.96,20
+            text @539.79,1695.5,51.96,13 t="read-only"
+          text @433,1714,471,13 t="wft_••••c81b"
+         text @914,1703,52,13 t="3h ago"
+         generic @976,1697.5,76,24
+          button #tpl-set:ak:rev:k2 @976,1697.5,24,24 lb="Reveal key" tab
+           image @981,1702.5,14,14 deco
+          button #tpl-set:ak:cp:k2 @1002,1697.5,24,24 lb="Copy key" tab
+           image @1007,1702.5,14,14 deco
+          button #tpl-set:ak:del:k2 @1028,1697.5,24,24 lb="Revoke key" tab
+           image @1033,1702.5,14,14 deco
+   text #tpl-note @232,1768,848,16 t="Settings tab: ApiKeys"
+   generic @232,1800,848,16
  group #toasts @1084,884,0,0 lb="Notifications"
