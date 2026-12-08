@@ -25,7 +25,8 @@ use weft_kit::{
     DateRange, DateRangeModel, DateTimeValue, DateValue, DirectoryItem, DownloadState, Edge,
     EmojiCategory, FindBarModel, FxClock, GradientStop, HandoffStatus, HealthCheck, HealthState, HoverModel,
     Hsv, InlineEditModel, InputOtpModel, IslandState, KanbanCard, KanbanColumn, KnobModel,
-    LedgerEntry, LedgerStatus, LineSelection, LogLevel, MediaKind, MediaViewMode, MenubarModel,
+    LedgerEntry, LedgerStatus, LineSelection, LogLevel, MediaKind, MediaViewMode, MegaMenuModel,
+    MenubarModel,
     MultiSelectModel, NotifFilter, NotificationItem, NumberModel, PeerCursorData, PlanLine,
     PlanMark, PopoverFormState, QueryCombinator, QueryRule, RangeSliderModel, ReactionItem,
     RichFormat, SectionKind, SettingsTab, ShaderPreset, ShortcutChord, ShortcutRecorderModel,
@@ -362,7 +363,7 @@ impl Page {
                 "Motion-first interactive primitives: CodeBlock tabs, ExpandableToolbar, PopoverForm, CardStack, OrbitDiagram, and DrilldownPanel."
             }
             Page::CommerceNav => {
-                "Navigation, onboarding, and billing patterns: NavigationMenu, Questionnaire, FeatureMatrix, PaymentMethodCard, TeamRoster, and MarqueeStrip."
+                "Navigation, onboarding, and billing patterns: MegaMenu, Questionnaire, FeatureMatrix, PaymentMethodCard, TeamRoster, and MarqueeStrip."
             }
             Page::Media => {
                 "The controls of a video, with the keys of a player and a full-window button, and the level meter of a recording."
@@ -792,7 +793,7 @@ pub(crate) struct Kit {
     pub mk_scroll_ratio: f32,
     pub mk_note: String,
     // Navigation & Billing
-    pub cn_nav_open: Option<usize>,
+    pub cn_nav: MegaMenuModel,
     pub cn_quiz_step: usize,
     pub cn_quiz_done: bool,
     pub cn_quiz_answers: Vec<Vec<usize>>,
@@ -1538,7 +1539,11 @@ impl Kit {
             mk_scroll_ratio: 0.62,
             mk_note: String::new(),
             // Navigation & Billing
-            cn_nav_open: Some(0),
+            cn_nav: {
+                let mut m = MegaMenuModel::new();
+                m.set_open(Some(0));
+                m
+            },
             cn_quiz_step: 0,
             cn_quiz_done: false,
             cn_quiz_answers: vec![vec![0], vec![0, 2]],

@@ -1,4 +1,4 @@
-# Navigation & Billing page: NavigationMenu, Questionnaire, FeatureMatrix,
+# Navigation & Billing page: MegaMenu, Questionnaire, FeatureMatrix,
 # PaymentMethodCard, TeamRoster, and MarqueeStrip.
 #
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/commerce_nav.weft
@@ -9,21 +9,21 @@ snapshot commerce_nav-light
 
 # Verify WAI-ARIA APG roles and initial states
 a11y on
-expect-a11y cn-nav-bar role = navigation
-expect-a11y cn-nav-bar name = "Primary navigation"
-expect-a11y cn-nav-trig-0 states contains expanded
-expect-a11y cn-nav-trig-0 controls contains cn-nav-panel-0
+expect-a11y cn-nav:bar role = navigation
+expect-a11y cn-nav:bar name = "Primary navigation"
+expect-a11y cn-nav:trigger:0 states contains expanded
+expect-a11y cn-nav:trigger:0 controls contains cn-nav:panel:0
 expect-a11y cn-pay-group role = radio-group
 expect-a11y cn-pay-card-pm-visa role = radio-button
 expect-a11y cn-pay-card-pm-visa states contains checked
 expect-a11y cn-matrix-tier-1 states contains selected
 
 # Switch navigation menu, advance survey, toggle payment card, highlight plan tier, filter team, shift marquee
-press cn-nav-trig-1
+press cn-nav:trigger:1
 settle
 expect cn-note text = "Opened navigation section #1"
-expect-a11y cn-nav-trig-1 states contains expanded
-expect-a11y cn-nav-trig-1 controls contains cn-nav-panel-1
+expect-a11y cn-nav:trigger:1 states contains expanded
+expect-a11y cn-nav:trigger:1 controls contains cn-nav:panel:1
 
 press cn-quiz-next
 settle
@@ -54,18 +54,18 @@ snapshot commerce_nav-dark
 dark off
 settle
 
-# WAI-ARIA APG keyboard navigation: NavigationMenu, PaymentMethodCard, FeatureMatrix
-focus cn-nav-trig-1
+# WAI-ARIA APG keyboard navigation: MegaMenu, PaymentMethodCard, FeatureMatrix
+focus cn-nav:trigger:1
 key ArrowRight
 settle
-expect cn-nav-trig-2 focused = true
+expect cn-nav:trigger:2 focused = true
 key Home
 settle
-expect cn-nav-trig-0 focused = true
+expect cn-nav:trigger:0 focused = true
 key Escape
 settle
 expect cn-note text = "Closed navigation menu"
-expect-a11y cn-nav-trig-1 states contains collapsed
+expect-a11y cn-nav:trigger:1 states contains collapsed
 
 focus cn-pay-card-pm-mc
 key ArrowRight

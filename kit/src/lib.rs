@@ -115,6 +115,7 @@ mod link;
 mod log_viewer;
 mod look;
 mod media;
+mod mega_menu;
 mod menubar;
 mod meter;
 mod motion_kit;
@@ -152,9 +153,9 @@ mod showcase;
 mod showcase_blocks;
 mod sidebar;
 mod signature_pad;
-mod social;
 mod slider;
 mod slope_waterfall;
+mod social;
 mod sortable;
 mod split;
 mod split_button;
@@ -237,10 +238,9 @@ pub use color_wheel::{ColorWheel, angle_from_point};
 pub use combo::{ComboEvent, ComboModel, Combobox};
 pub use command::{Command, CommandGroup, CommandItem, CommandModel, CommandPalette};
 pub use commerce_nav::{
-    FeatureMatrix, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow, MatrixTier, NavMenuLink,
-    NavMenuSection, NavigationMenu, PaymentMethodCard, QuestionKind, QuestionStep, Questionnaire,
-    SavedCard, TeamMember, TeamRole, TeamRoster, filter_team_members, mask_card_last4,
-    questionnaire_progress_pct,
+    FeatureMatrix, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow, MatrixTier, PaymentMethodCard,
+    QuestionKind, QuestionStep, Questionnaire, SavedCard, TeamMember, TeamRole, TeamRoster,
+    filter_team_members, mask_card_last4, questionnaire_progress_pct,
 };
 pub use compare_slider::CompareSlider;
 pub use composer::{Attachment, Composer, ComposerEvent, ComposerModel, Outgoing};
@@ -319,6 +319,7 @@ pub use link::{Link, LinkUnderline, LinkVariant};
 pub use log_viewer::{LogEntry, LogLevel, LogViewer, filter_logs};
 pub use look::hover_veil;
 pub use media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
+pub use mega_menu::{MegaCard, MegaGroup, MegaLink, MegaMenu, MegaMenuModel, MegaSection};
 pub use menubar::{Menubar, MenubarMenu, MenubarModel};
 pub use meter::Meter;
 pub use motion_kit::{
@@ -372,14 +373,14 @@ pub use showcase_blocks::{
 };
 pub use sidebar::{Sidebar, SidebarModel, SidebarRow, SidebarSection};
 pub use signature_pad::{SignatureModel, SignaturePad};
-pub use social::{
-    Brand, ShareButton, ShareTarget, ShareVia, SocialLink, SocialLinks, encode_uri_component,
-    share_intent,
-};
 pub use slider::{Slider, SliderEvent, SliderModel};
 pub use slope_waterfall::{
     BridgeWaterfall, SlopeChart, SlopeItem, WaterfallBar, WaterfallKind, WaterfallStep,
     compute_bridge_steps, slope_bounds,
+};
+pub use social::{
+    Brand, ShareButton, ShareTarget, ShareVia, SocialLink, SocialLinks, encode_uri_component,
+    share_intent,
 };
 pub use sortable::{SortableItem, SortableList, SortableMove};
 pub use split::{Split, SplitAxis, SplitModel};
@@ -648,10 +649,9 @@ pub mod modules {
     pub use crate::code_editor::{CodeEditor, IndentStyle, matching_bracket};
     pub use crate::command::{Command, CommandGroup, CommandItem, CommandModel, CommandPalette};
     pub use crate::commerce_nav::{
-        FeatureMatrix, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow, MatrixTier, NavMenuLink,
-        NavMenuSection, NavigationMenu, PaymentMethodCard, QuestionKind, QuestionStep,
-        Questionnaire, SavedCard, TeamMember, TeamRole, TeamRoster, filter_team_members,
-        mask_card_last4, questionnaire_progress_pct,
+        FeatureMatrix, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow, MatrixTier,
+        PaymentMethodCard, QuestionKind, QuestionStep, Questionnaire, SavedCard, TeamMember,
+        TeamRole, TeamRoster, filter_team_members, mask_card_last4, questionnaire_progress_pct,
     };
     pub use crate::compare_slider::CompareSlider;
     pub use crate::composer::{Attachment, Composer, ComposerEvent, ComposerModel, Outgoing};
@@ -670,6 +670,9 @@ pub mod modules {
     pub use crate::inspector::{Inspector, InspectorRow, InspectorSection};
     pub use crate::kanban::{KanbanBoard, KanbanCard, KanbanColumn, KanbanMove, apply_kanban_move};
     pub use crate::media::{LevelMeter, MediaControls, MediaEvent, MediaLabels, MediaModel};
+    pub use crate::mega_menu::{
+        MegaCard, MegaGroup, MegaLink, MegaMenu, MegaMenuModel, MegaSection,
+    };
     pub use crate::motion_kit::{
         CardStack, DrilldownAction, DrilldownPanel, DrilldownView, ExpandableToolbar, OrbitDiagram,
         OrbitNode, PopoverForm, PopoverFormOption, PopoverFormState, StackCardItem, ToolbarSection,
