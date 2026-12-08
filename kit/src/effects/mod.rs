@@ -40,6 +40,7 @@ mod weather;
 
 pub use blob::BlobFx;
 pub use celebration::{CelebrationFx, CelebrationKind, celebration_duration};
+pub(crate) use clock::{ClockGet, PointerGet, drive, frames, pointer_zones};
 pub use clock::{FxClock, FxPointer};
 pub use count::{CountEffect, CountFx, count_value};
 pub use countdown::{CountdownFx, CountdownLabels, CountdownModel, split_countdown};

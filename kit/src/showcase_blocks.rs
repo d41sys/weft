@@ -1,6 +1,7 @@
 //! Curated editorial, conversion, directory, and studio showcase blocks:
 //! [`CtaBanner`], [`LogoCloud`], [`TestimonialGrid`],
-//! [`ResourceDirectory`], [`SplitShowcase`], [`SlideDeckPreview`], and [`FooterBlock`].
+//! [`ResourceDirectory`], [`SplitShowcase`], [`SlideDeckPreview`], and [`FooterBlock`] (with the
+//! family row of sibling products and the co-brand bar of Once UI's `FamilyFooter`).
 
 use std::rc::Rc;
 
@@ -10,10 +11,13 @@ use weft::{
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::card::Card;
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
+use crate::grid::Grid;
 use crate::input_shell::InputShell;
+use crate::logo::{Logo, LogoSize};
 use crate::look::{
     Action, Handler, hover, hover_selected, input_font_size, pressable, quick, selected_fill,
     tone_color, tone_ink, tone_tint,
@@ -22,6 +26,7 @@ use crate::persona::derive_initials;
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::status_indicator::{StatusIndicator, StatusState};
 use crate::tag::{Tag, TagSize};
+use crate::typography::{Text, TextInk, TypeSize, TypeWeight};
 
 // ---------------------------------------------------------------------------
 // 1. CtaBanner (Split & Centered Conversion Blocks)
@@ -1264,14 +1269,75 @@ impl FooterColumn {
     }
 }
 
+/// A sibling product in the family row of a [`FooterBlock`]: its mark, its name and a line of a
+/// few words.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FamilyProduct {
+    /// What the app knows the product by (told to [`FooterBlock::on_product`]).
+    pub id: String,
+    /// The product's name.
+    pub name: String,
+    /// What it is, in four to six words.
+    pub line: String,
+    /// Its mark.
+    pub icon: Builtin,
+}
+
+impl FamilyProduct {
+    /// A sibling product.
+    pub fn new(
+        id: impl Into<String>,
+        name: impl Into<String>,
+        line: impl Into<String>,
+        icon: Builtin,
+    ) -> FamilyProduct {
+        FamilyProduct {
+            id: id.into(),
+            name: name.into(),
+            line: line.into(),
+            icon,
+        }
+    }
+}
+
+/// The products of a family a footer shows: all of them but the one it is on.
+pub fn family_siblings<'a>(
+    products: &'a [FamilyProduct],
+    current: Option<&str>,
+) -> Vec<&'a FamilyProduct> {
+    products
+        .iter()
+        .filter(|p| Some(p.id.as_str()) != current)
+        .collect()
+}
+
+/// The bar at the foot of a family footer: "A product by" and the parent's mark, the legal line,
+/// and what else the app puts there (a language switch, a theme switch, social links).
+struct CoBrand<S> {
+    words: String,
+    parent: String,
+    icon: Option<Builtin>,
+    legal: String,
+    extras: Vec<El<S>>,
+}
+
 /// Complete multi-column product footer
 /// with brand column, structured link groups, copyright notice, and live [`StatusIndicator`].
+///
+/// As Once UI's `FamilyFooter`, it adds the family row ([`FooterBlock::family`]): a tile for each
+/// sibling product (the product the footer is on is left out, [`FooterBlock::current`]), and
+/// the co-brand bar ([`FooterBlock::co_brand`]) in place of the status line. Both sit on neutral
+/// surfaces so the products read as one family.
 pub struct FooterBlock<S> {
     key: Key,
     brand: String,
     tagline: String,
     columns: Vec<FooterColumn>,
     on_link: Option<Handler<S, String>>,
+    family: Option<(String, Vec<FamilyProduct>)>,
+    current: Option<String>,
+    on_product: Option<Handler<S, String>>,
+    co_brand: Option<CoBrand<S>>,
 }
 
 impl<S: 'static> FooterBlock<S> {
@@ -1288,12 +1354,74 @@ impl<S: 'static> FooterBlock<S> {
             tagline: tagline.into(),
             columns: columns.into_iter().collect(),
             on_link: None,
+            family: None,
+            current: None,
+            on_product: None,
+            co_brand: None,
         }
     }
 
     /// Called with the label of any clicked footer link.
     pub fn on_link(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
         self.on_link = Some(Rc::new(f));
+        self
+    }
+
+    /// Adds the family row headed `heading` ("More from Halden") with a tile for each of
+    /// `products`.
+    pub fn family(
+        mut self,
+        heading: impl Into<String>,
+        products: impl IntoIterator<Item = FamilyProduct>,
+    ) -> Self {
+        self.family = Some((heading.into(), products.into_iter().collect()));
+        self
+    }
+
+    /// The id of the product the footer is on, left out of the family row.
+    pub fn current(mut self, id: impl Into<String>) -> Self {
+        self.current = Some(id.into());
+        self
+    }
+
+    /// Called with the id of a sibling product whose tile is pressed.
+    pub fn on_product(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
+        self.on_product = Some(Rc::new(f));
+        self
+    }
+
+    /// Puts the co-brand bar at the foot: `words` ("A product by") and the `parent`'s name and
+    /// mark, then `legal` (the year and the legal entity).
+    pub fn co_brand(
+        mut self,
+        words: impl Into<String>,
+        parent: impl Into<String>,
+        legal: impl Into<String>,
+    ) -> Self {
+        self.co_brand = Some(CoBrand {
+            words: words.into(),
+            parent: parent.into(),
+            icon: None,
+            legal: legal.into(),
+            extras: Vec::new(),
+        });
+        self
+    }
+
+    /// The parent's mark in the co-brand bar.
+    pub fn co_brand_icon(mut self, glyph: Builtin) -> Self {
+        if let Some(cb) = &mut self.co_brand {
+            cb.icon = Some(glyph);
+        }
+        self
+    }
+
+    /// Appends something to the end of the co-brand bar (a language or theme switch, social
+    /// links).
+    pub fn co_brand_extra(mut self, extra: El<S>) -> Self {
+        if let Some(cb) = &mut self.co_brand {
+            cb.extras.push(extra);
+        }
         self
     }
 
@@ -1353,35 +1481,109 @@ impl<S: 'static> FooterBlock<S> {
             top = top.child(g);
         }
 
+        let k = self.key.as_str().to_owned();
+        let bottom = match self.co_brand {
+            Some(cb) => {
+                let mut parent = Logo::new(format!("{k}:parent"), cb.parent).size(LogoSize::Xs);
+                if let Some(glyph) = cb.icon {
+                    parent = parent.icon(glyph);
+                }
+                row()
+                    .key(format!("{k}:cobrand"))
+                    .w_full()
+                    .align(Align::Center)
+                    .gap(t.spacing.s3)
+                    .child(
+                        Text::new(cb.words)
+                            .size(TypeSize::Xs)
+                            .ink(TextInk::Muted)
+                            .build(cx),
+                    )
+                    .child(parent.build(cx))
+                    .child(
+                        Text::new(cb.legal)
+                            .size(TypeSize::Xs)
+                            .ink(TextInk::Muted)
+                            .build(cx)
+                            .grow(1.0),
+                    )
+                    .children(cb.extras)
+            }
+            None => row()
+                .w_full()
+                .align(Align::Center)
+                .child(
+                    text(format!("© 2026 {} · MIT License", self.brand))
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted)
+                        .grow(1.0),
+                )
+                .child(
+                    StatusIndicator::state(StatusState::Online)
+                        .pulse(false)
+                        .label("All systems operational")
+                        .build(cx),
+                ),
+        };
+        let mut body = col()
+            .key(self.key)
+            .role(Role::Region)
+            .label("Footer")
+            .w_full()
+            .pad(16.0)
+            .gap(14.0)
+            .child(top);
+        if let Some((heading, products)) = self.family {
+            let siblings = family_siblings(&products, self.current.as_deref());
+            let n = siblings.len().clamp(1, 4);
+            let mut grid = Grid::new()
+                .key(format!("{k}:family"))
+                .role(Role::List)
+                .label(heading.clone())
+                .columns(n)
+                .columns_at(crate::breakpoint::Breakpoint::M, n.min(2))
+                .columns_at(crate::breakpoint::Breakpoint::Xs, 1);
+            for p in siblings {
+                let mut card = Card::new()
+                    .key(format!("{k}:product:{}", p.id))
+                    .style(CardStyle::Sunken)
+                    .pad(t.spacing.s3)
+                    .child(
+                        Logo::new(format!("{k}:product:{}:logo", p.id), p.name.clone())
+                            .icon(p.icon)
+                            .size(LogoSize::S)
+                            .build(cx),
+                    )
+                    .child(
+                        Text::new(p.line.clone())
+                            .size(TypeSize::Xs)
+                            .ink(TextInk::Muted)
+                            .build(cx),
+                    );
+                if let Some(f) = &self.on_product {
+                    let (f, id) = (Rc::clone(f), p.id.clone());
+                    card = card.on_press(p.name.clone(), move |s, a| f(s, a, id.clone()));
+                }
+                grid = grid.child(card.build(cx).role(Role::ListItem));
+            }
+            body = body.child(Divider::horizontal().build(cx)).child(
+                col()
+                    .w_full()
+                    .gap(t.spacing.s2)
+                    .child(
+                        Text::new(heading)
+                            .size(TypeSize::Xs)
+                            .weight(TypeWeight::Semibold)
+                            .ink(TextInk::Strong)
+                            .build(cx),
+                    )
+                    .child(grid.build(cx)),
+            );
+        }
         card_frame(
             t,
             CardStyle::Raised,
-            col()
-                .key(self.key)
-                .role(Role::Region)
-                .label("Footer")
-                .w_full()
-                .pad(16.0)
-                .gap(14.0)
-                .child(top)
-                .child(Divider::horizontal().build(cx))
-                .child(
-                    row()
-                        .w_full()
-                        .align(Align::Center)
-                        .child(
-                            text(format!("© 2026 {} · MIT License", self.brand))
-                                .font_size(t.text.xs.size)
-                                .color(c.text_muted)
-                                .grow(1.0),
-                        )
-                        .child(
-                            StatusIndicator::state(StatusState::Online)
-                                .pulse(false)
-                                .label("All systems operational")
-                                .build(cx),
-                        ),
-                ),
+            body.child(Divider::horizontal().build(cx)).child(bottom),
         )
     }
 }
@@ -1389,6 +1591,20 @@ impl<S: 'static> FooterBlock<S> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_family_row_leaves_out_the_product_it_is_on() {
+        let family = [
+            FamilyProduct::new("a", "Chirio", "Users, understood", Builtin::Bot),
+            FamilyProduct::new("b", "Ember", "Tables and specials", Builtin::Leaf),
+        ];
+        let names: Vec<_> = family_siblings(&family, Some("a"))
+            .iter()
+            .map(|p| p.name.as_str())
+            .collect();
+        assert_eq!(names, ["Ember"]);
+        assert_eq!(family_siblings(&family, None).len(), 2);
+    }
 
     #[test]
     fn filter_directory_returns_all_or_matching_category() {
