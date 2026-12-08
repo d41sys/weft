@@ -1,0 +1,108 @@
+# Content, the pages made of words: Heading, Text, BlockQuote, InlineCode, Kbd, List,
+# DescriptionList, Timeline, Note and Spoiler.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/foundation_layout-content-words.weft
+
+size 1100 900
+a11y on
+
+press nav:group:content
+settle
+
+# Heading, with its code shown and hidden.
+press nav:/content/heading
+settle
+expect page-heading w > 600
+snapshot foundation_layout-heading-light
+press heading-sizes:code:header
+settle
+expect heading-sizes:code:block w > 300
+press heading-sizes:code:header
+settle
+expect-missing heading-sizes:code:block
+dark on
+settle
+snapshot foundation_layout-heading-dark
+dark off
+settle
+
+press nav:/content/text
+settle
+expect page-text w > 600
+snapshot foundation_layout-text-light
+
+# BlockQuote: the source link runs the app's handler.
+press nav:/content/block-quote
+settle
+expect page-block-quote w > 600
+expect block-quote-note text = "Source not opened yet"
+press block-quote-centered-quote:source
+settle
+expect block-quote-note text = "Opened the essay"
+snapshot foundation_layout-block-quote-light
+
+press nav:/content/inline-code
+settle
+expect page-inline-code w > 600
+snapshot foundation_layout-inline-code-light
+
+press nav:/content/kbd
+settle
+expect page-kbd w > 600
+snapshot foundation_layout-kbd-light
+dark on
+settle
+snapshot foundation_layout-kbd-dark
+dark off
+settle
+
+# List: a press picks a row.
+press nav:/content/list
+settle
+expect page-list w > 600
+expect list-pick-note text = "Picked: Assistant"
+press list-pick-list:p1
+settle
+expect list-pick-note text = "Picked: Terminal"
+expect-a11y list-pick-list:p1 states contains selected
+snapshot foundation_layout-list-light
+
+press nav:/content/description-list
+settle
+expect page-description-list w > 600
+snapshot foundation_layout-description-list-light
+
+press nav:/content/timeline
+settle
+expect page-timeline w > 600
+snapshot foundation_layout-timeline-light
+dark on
+settle
+snapshot foundation_layout-timeline-dark
+dark off
+settle
+
+press nav:/content/note
+settle
+expect page-note w > 600
+snapshot foundation_layout-note-light
+
+# Spoiler: a press shows the secret, another hides it.
+press nav:/content/spoiler
+settle
+expect page-spoiler w > 600
+expect-a11y spoiler-key-pill name = "Reveal secret"
+press spoiler-key-pill
+settle
+expect-a11y spoiler-key-pill name = "Hide secret"
+press spoiler-words-pill
+settle
+snapshot foundation_layout-spoiler-light
+dark on
+settle
+snapshot foundation_layout-spoiler-dark
+dark off
+settle
+press spoiler-key-pill
+settle
+expect-a11y spoiler-key-pill name = "Reveal secret"
