@@ -156,9 +156,8 @@ generic @0,0,1100,900
          generic @1059,361,0,0
       generic #breakpoints-bands:code @301,382,758,36
        button #breakpoints-bands:code:header @301,382,758,36 lb="Code" tab
-        image #breakpoints-bands:code:chevron @313,393,14,14 deco
-        generic @335,392,712,16
-         text @335,392,712,16 t="Code"
+        image #breakpoints-bands:code:header:chevron @313,393,14,14 deco
+        text @335,392,712,16 t="Code"
        generic #breakpoints-bands:code:wrap @301,418,758,0
      generic #breakpoints-responsive @280,463,800,142
       generic @301,484,758,22
@@ -167,7 +166,6 @@ generic @0,0,1100,900
        text #breakpoints-columns @301,518,758,18 t="Columns here: 4 (4 wide, 2 from M down, 1 from S down)"
       generic #breakpoints-responsive:code @301,548,758,36
        button #breakpoints-responsive:code:header @301,548,758,36 lb="Code" tab
-        image #breakpoints-responsive:code:chevron @313,559,14,14 deco
-        generic @335,558,712,16
-         text @335,558,712,16 t="Code"
+        image #breakpoints-responsive:code:header:chevron @313,559,14,14 deco
+        text @335,558,712,16 t="Code"
        generic #breakpoints-responsive:code:wrap @301,584,758,0

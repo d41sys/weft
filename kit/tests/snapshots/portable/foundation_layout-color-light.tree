@@ -156,9 +156,8 @@ generic @0,0,1100,900
            text @346,347,104.8,16 t="A tint over a surface"
       generic #color-surfaces:code @301,384,758,36
        button #color-surfaces:code:header @301,384,758,36 lb="Code" tab
-        image #color-surfaces:code:chevron @313,395,14,14 deco
-        generic @335,394,712,16
-         text @335,394,712,16 t="Code"
+        image #color-surfaces:code:header:chevron @313,395,14,14 deco
+        text @335,394,712,16 t="Code"
        generic #color-surfaces:code:wrap @301,420,758,0
      generic #color-ink @280,465,800,264
       generic @301,486,758,22
@@ -207,9 +206,8 @@ generic @0,0,1100,900
         text @316.31,642,742.69,18 t="Pick an ink through Text and Heading rather than a colour of the theme."
       generic #color-ink:code @301,672,758,36
        button #color-ink:code:header @301,672,758,36 lb="Code" tab
-        image #color-ink:code:chevron @313,683,14,14 deco
-        generic @335,682,712,16
-         text @335,682,712,16 t="Code"
+        image #color-ink:code:header:chevron @313,683,14,14 deco
+        text @335,682,712,16 t="Code"
        generic #color-ink:code:wrap @301,708,758,0
      generic #color-tones @280,753,800,332
       generic @301,774,758,42
@@ -259,7 +257,6 @@ generic @0,0,1100,900
         text @316.31,998,742.69,18 t="The accent follows the Style panel; the tones keep their meaning in every theme."
       generic #color-tones:code @301,1028,758,36
        button #color-tones:code:header @301,1028,758,36 lb="Code" tab
-        image #color-tones:code:chevron @313,1039,14,14 deco
-        generic @335,1038,712,16
-         text @335,1038,712,16 t="Code"
+        image #color-tones:code:header:chevron @313,1039,14,14 deco
+        text @335,1038,712,16 t="Code"
        generic #color-tones:code:wrap @301,1064,758,0
