@@ -4,7 +4,9 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Builtin, Color, ColorExt, Cursor, Cx, El, Key, Role, Theme, icon, row, text};
+use weft::{
+    Act, Builtin, Color, ColorExt, Cursor, Cx, El, Icon, Key, Role, Theme, icon, row, text,
+};
 
 use crate::choice::Tone;
 use crate::look::{
@@ -393,9 +395,9 @@ macro_rules! shared_builders {
 /// [`Button::selected`] it is a toggle.
 pub struct Button<S> {
     parts: Parts<S>,
-    glyph: Option<Builtin>,
+    glyph: Option<Icon>,
     lead: Option<El<S>>,
-    trailing: Option<Builtin>,
+    trailing: Option<Icon>,
     stacked: bool,
 }
 
@@ -415,8 +417,8 @@ impl<S: 'static> Button<S> {
     shared_builders!();
 
     /// A picture before the words.
-    pub fn icon(mut self, glyph: Builtin) -> Self {
-        self.glyph = Some(glyph);
+    pub fn icon(mut self, glyph: impl Into<Icon>) -> Self {
+        self.glyph = Some(glyph.into());
         self
     }
 
@@ -430,8 +432,8 @@ impl<S: 'static> Button<S> {
 
     /// A picture after the words, such as a chevron or an arrow, at the same size as
     /// [`Button::icon`]. It stays while the button is loading.
-    pub fn trailing_icon(mut self, glyph: Builtin) -> Self {
-        self.trailing = Some(glyph);
+    pub fn trailing_icon(mut self, glyph: impl Into<Icon>) -> Self {
+        self.trailing = Some(glyph.into());
         self
     }
 
@@ -497,15 +499,20 @@ impl<S: 'static> Button<S> {
 /// sizes, tone, toggle state, loading and danger as [`Button`]; ghost unless told otherwise.
 pub struct IconButton<S> {
     parts: Parts<S>,
-    glyph: Builtin,
+    glyph: Icon,
 }
 
 impl<S: 'static> IconButton<S> {
-    /// Creates an icon button with accessible `label` and `glyph`.
-    pub fn new(key: impl Into<Key>, label: impl Into<String>, glyph: Builtin) -> IconButton<S> {
+    /// Creates an icon button with accessible `label` and `glyph`: a [`Builtin`] or any
+    /// [`Icon`] (an app's or a brand's SVG).
+    pub fn new(
+        key: impl Into<Key>,
+        label: impl Into<String>,
+        glyph: impl Into<Icon>,
+    ) -> IconButton<S> {
         IconButton {
             parts: Parts::new(key.into(), label.into(), ButtonVariant::Ghost),
-            glyph,
+            glyph: glyph.into(),
         }
     }
 

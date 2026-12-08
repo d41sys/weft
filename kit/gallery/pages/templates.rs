@@ -33,8 +33,8 @@ pub fn templates(s: &Kit, cx: &Cx) -> El<Kit> {
         .w_full()
         .gap(8.0)
         .child(section_hdr(
-            "HeroSection (Product Launch Hero + CLI Snippet)",
-            "Combines announcement pill, display copy, dual CTAs, copyable CLI Snippet, and 4-up metric strip.",
+            "HeroSection (Product Launch Hero + CLI command)",
+            "Combines announcement pill, display copy, dual CTAs, copyable CLI command, and 4-up metric strip.",
         ))
         .child(
             HeroSection::new(
@@ -45,7 +45,7 @@ pub fn templates(s: &Kit, cx: &Cx) -> El<Kit> {
                 "Start building",
             )
             .secondary_cta("Explore docs")
-            .command("cargo add weft weft-kit", s.tpl_hero_copied)
+            .command("cargo add weft weft-kit", "Copy command", s.tpl_hero_copied)
             .stats([
                 HeroStat::new("120 Hz", "Metal frame pacing"),
                 HeroStat::new("160+", "Kit components"),

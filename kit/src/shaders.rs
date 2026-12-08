@@ -14,9 +14,9 @@ use weft::{
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::choice::Tone;
+use crate::code_block::CodeBlock;
 use crate::look::{Action, Handler, hover_surface, pressable, quick, tone_ink};
 use crate::segment_track::{Segment, SegmentTrack};
-use crate::snippet::Snippet;
 
 // ---------------------------------------------------------------------------
 // ShaderPreset & ShaderCategory
@@ -896,7 +896,7 @@ impl<S: 'static> ShaderSwatch<S> {
 
 /// Complete interactive GPU Shader Studio pairing a live
 /// hero-over-shader stage (with frosted `backdrop_blur` overlay), Play/Pause & Phase/Frost/
-/// Intensity controls, an 8-preset live preview grid, and a copyable Rust [`Snippet`].
+/// Intensity controls, an 8-preset live preview grid, and a copyable Rust [`CodeBlock`].
 pub struct ShaderStudio<S> {
     key: Key,
     preset: ShaderPreset,
@@ -905,6 +905,7 @@ pub struct ShaderStudio<S> {
     frost: bool,
     playing: bool,
     copied: bool,
+    copy_label: String,
     on_select: Option<Handler<S, ShaderPreset>>,
     on_phase: Option<Handler<S, f32>>,
     on_intensity: Option<Handler<S, f32>>,
@@ -931,6 +932,7 @@ impl<S: 'static> ShaderStudio<S> {
             frost,
             playing,
             copied: false,
+            copy_label: String::new(),
             on_select: None,
             on_phase: None,
             on_intensity: None,
@@ -940,9 +942,11 @@ impl<S: 'static> ShaderStudio<S> {
         }
     }
 
-    /// Shows the copied checkmark state on the embedded code snippet.
-    pub fn copied(mut self, on: bool) -> Self {
-        self.copied = on;
+    /// Names the copy button of the embedded code snippet (`label`) and shows its check while
+    /// `copied`.
+    pub fn copy(mut self, label: impl Into<String>, copied: bool) -> Self {
+        self.copy_label = label.into();
+        self.copied = copied;
         self
     }
 
@@ -1139,12 +1143,13 @@ impl<S: 'static> ShaderStudio<S> {
             grid = grid.child(r);
         }
 
-        let mut snip = Snippet::new(
+        let mut snip = CodeBlock::new(
             format!("{}:code", self.key),
+            "rust",
             shader_snippet(self.preset, self.phase),
         )
-        .prompt(Some("rs"))
-        .copied(self.copied);
+        .command("rs")
+        .copy(self.copy_label, self.copied);
         if let Some(cb) = self.on_copy {
             snip = snip.on_copy(move |s, a| cb(s, a));
         }

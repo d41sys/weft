@@ -113,6 +113,23 @@ fn a_refused_app_posts_nothing_and_its_badge_still_works() {
 }
 
 #[test]
+fn a_handler_names_the_window_and_its_file() {
+    let mut rt = rt();
+    assert_eq!(rt.title(), None);
+    rt.update(|_, a| {
+        a.set_title("Draft — Notes");
+        a.set_represented_file(Some("/tmp/draft.md".into()), true);
+    });
+    assert_eq!(rt.title(), Some("Draft — Notes"));
+    let options = rt.window_options();
+    assert_eq!(
+        options.represented_file.as_deref(),
+        Some(std::path::Path::new("/tmp/draft.md"))
+    );
+    assert!(options.edited);
+}
+
+#[test]
 fn permission_is_read_and_asked_for_without_posting() {
     let mut rt = rt();
     rt.on_notification_permission(|s: &mut App, _, p| s.permission.push(p));
