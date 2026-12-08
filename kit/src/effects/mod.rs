@@ -2,7 +2,8 @@
 //!
 //! Text: [`TypeFx`] (typewriter, fading letters), [`LetterFx`] (random characters before the
 //! reveal), [`ShineFx`] (a band of light), [`GlitchFx`], [`CountFx`] (numbers that count),
-//! [`CountdownFx`] (wheels to a moment). Content: [`RevealFx`] (slide in on enter),
+//! [`CountdownFx`] (wheels to a moment). Content: [`RevealFx`] (slide in on enter; a
+//! [`RevealScroll`] plays it as each item is scrolled into view),
 //! [`TiltFx`] (3D lean to the pointer), [`HoloFx`] (holographic sheen), [`FlipFx`] (a card
 //! that turns over). Ambient areas: [`GradientFx`], [`BlobFx`], [`MatrixFx`], [`ParticleFx`],
 //! [`WeatherFx`], [`CelebrationFx`], and [`Effect`], one slot that picks one by setting.
@@ -40,8 +41,8 @@ mod weather;
 
 pub use blob::BlobFx;
 pub use celebration::{CelebrationFx, CelebrationKind, celebration_duration};
+pub(crate) use clock::{FRAME, PointerGet, frames, pointer_zones};
 pub use clock::{FxClock, FxPointer};
-pub(crate) use clock::{PointerGet, frames, pointer_zones};
 pub use count::{CountEffect, CountFx, count_value};
 pub use countdown::{CountdownFx, CountdownLabels, CountdownModel, split_countdown};
 pub use effect::{Effect, EffectKind};
@@ -52,7 +53,7 @@ pub use holo::{HoloFx, holo_angle};
 pub use letter::{LETTER_CHARSET, LetterFx, LetterSpeed, LetterTrigger, letter_scramble};
 pub use matrix::{MatrixFx, MatrixTrigger, RevealFrom, matrix_delay, matrix_light};
 pub use particle::{ParticleFx, mark_points, particle_push};
-pub use reveal::{RevealFx, RevealStyle, reveal_stagger};
+pub use reveal::{RevealFx, RevealModel, RevealScroll, RevealStyle, reveal_stagger};
 pub use shine::{ShineFx, shine_light};
 pub use tilt::{TiltFx, tilt_pose};
 pub use type_fx::{TypeFx, TypeMode};
