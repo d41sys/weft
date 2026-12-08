@@ -1790,6 +1790,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "image_zoom",
                 "inspector",
                 "kanban",
+                "mdx",
                 "media",
                 "motion_kit",
                 "node_graph",
