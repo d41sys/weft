@@ -1,0 +1,58 @@
+//! Layer 2b — effects: Once UI's `*Fx` set, drawn by weft.
+//!
+//! Text: [`TypeFx`] (typewriter, fading letters), [`LetterFx`] (random characters before the
+//! reveal), [`ShineFx`] (a band of light), [`GlitchFx`], [`CountFx`] (numbers that count),
+//! [`CountdownFx`] (wheels to a moment). Content: [`RevealFx`] (slide in on enter),
+//! [`TiltFx`] (3D lean to the pointer), [`HoloFx`] (holographic sheen), [`FlipFx`] (a card
+//! that turns over). Ambient areas: [`GradientFx`], [`BlobFx`], [`MatrixFx`], [`ParticleFx`],
+//! [`WeatherFx`], [`CelebrationFx`], and [`Effect`], one slot that picks one by setting.
+//!
+//! Every effect is still under reduced motion and asks for no frames once it is done or
+//! paused. What moves on its own does so on one of three clocks:
+//!
+//! - the renderer's: a value that loops (`Motion::repeat`) or springs to a new place, with no
+//!   view run per frame (drift, fall, twinkle, tilt, reveal);
+//! - a bound [`FxClock`], advanced a frame at a time only while it runs (typing, counting,
+//!   settling letters, a wave, a burst, a turn);
+//! - the ambient phase, asked only while `playing` (a sweep of light, a glitch, lightning).
+//!
+//! An ambient effect cannot see whether it is scrolled out of view: set `playing(false)` then,
+//! and the window sleeps.
+
+mod blob;
+mod celebration;
+mod clock;
+mod count;
+mod countdown;
+mod effect;
+mod flip;
+mod glitch;
+mod gradient;
+mod holo;
+mod letter;
+mod matrix;
+mod particle;
+mod reveal;
+mod shine;
+mod tilt;
+mod type_fx;
+mod weather;
+
+pub use blob::BlobFx;
+pub use celebration::{CelebrationFx, CelebrationKind, celebration_duration};
+pub use clock::{FxClock, FxPointer};
+pub use count::{CountEffect, CountFx, count_value};
+pub use countdown::{CountdownFx, CountdownLabels, CountdownModel, split_countdown};
+pub use effect::{Effect, EffectKind};
+pub use flip::{FlipFx, FlipModel};
+pub use glitch::{GlitchFx, glitch_burst};
+pub use gradient::GradientFx;
+pub use holo::{HoloFx, holo_angle};
+pub use letter::{LETTER_CHARSET, LetterFx, LetterSpeed, LetterTrigger, letter_scramble};
+pub use matrix::{MatrixFx, MatrixTrigger, RevealFrom, matrix_delay, matrix_light};
+pub use particle::{ParticleFx, mark_points, particle_push};
+pub use reveal::{RevealFx, RevealStyle, reveal_stagger};
+pub use shine::{ShineFx, shine_light};
+pub use tilt::{TiltFx, tilt_pose};
+pub use type_fx::{TypeFx, TypeMode};
+pub use weather::{WeatherFx, WeatherKind, lightning_flash};

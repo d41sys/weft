@@ -1,17 +1,19 @@
 //! Behavioral, `0 Hz` idle, `reduced_motion`, and `text_scale` integration tests for
-//! [`AnimatedText`], [`ScrollProgress`], [`OrgChart`], [`SlopeChart`], [`BridgeWaterfall`],
+//! the text effects ([`RevealFx`], [`TypeFx`], [`LetterFx`]), [`ScrollProgress`], [`OrgChart`], [`SlopeChart`], [`BridgeWaterfall`],
 //! and [`GeoMap`].
 
 #![forbid(unsafe_code)]
 
 use weft::{Cx, El, KeyEvent, Mods, Point, Runtime, ScrollState, Size, SystemSettings, col};
 use weft_kit::{
-    AnimatedText, BridgeWaterfall, GeoArc, GeoMap, GeoPin, GeoPoint, OrgChart, OrgNode,
-    ScrollProgress, ScrollProgressEdge, SlopeChart, SlopeItem, TextEffect, Tone, WaterfallBar,
+    BridgeWaterfall, FxClock, GeoArc, GeoMap, GeoPin, GeoPoint, LetterFx, OrgChart, OrgNode,
+    RevealFx, RevealStyle, ScrollProgress, ScrollProgressEdge, SlopeChart, SlopeItem, Tone, TypeFx,
+    WaterfallBar,
 };
 
 struct State {
-    text_progress: f32,
+    type_clock: FxClock,
+    letter_clock: FxClock,
     text_trigger: u64,
     scroll_offset: f32,
     org_selected: Option<String>,
@@ -51,30 +53,26 @@ fn view(s: &State, cx: &Cx) -> El<State> {
         .w(800.0)
         .gap(12.0)
         .child(
-            AnimatedText::new("at-blur", "Weft native GPU text")
-                .effect(TextEffect::BlurIn)
-                .progress(s.text_progress)
-                .trigger(s.text_trigger)
+            RevealFx::text("at-blur", "Weft native GPU text")
+                .style(RevealStyle::Focus)
+                .replay(s.text_trigger)
                 .build(cx),
         )
         .child(
-            AnimatedText::new("at-split", "Zero idle wakeups")
-                .effect(TextEffect::WordSplit)
-                .progress(s.text_progress)
-                .trigger(s.text_trigger)
+            RevealFx::text("at-split", "Zero idle wakeups")
+                .replay(s.text_trigger)
                 .build(cx),
         )
         .child(
-            AnimatedText::new("at-type", "Typewriter preview")
-                .effect(TextEffect::Typewriter)
-                .progress(s.text_progress)
+            TypeFx::new("at-type", ["Typewriter preview"])
+                .looping(false)
+                .bind(&s.type_clock, |s: &mut State| &mut s.type_clock)
                 .build(cx),
         )
         .child(
-            AnimatedText::new("at-scramble", "DECRYPTED SIGNAL")
-                .effect(TextEffect::Scramble)
-                .progress(s.text_progress)
+            LetterFx::new("at-scramble", "DECRYPTED SIGNAL")
                 .tone(Tone::Accent)
+                .bind(&s.letter_clock, |s: &mut State| &mut s.letter_clock)
                 .build(cx),
         )
         .child(
@@ -167,7 +165,8 @@ fn view(s: &State, cx: &Cx) -> El<State> {
 fn new_rt() -> Runtime<State> {
     Runtime::new(
         State {
-            text_progress: 1.0,
+            type_clock: FxClock::new(),
+            letter_clock: FxClock::new(),
             text_trigger: 0,
             scroll_offset: 320.0,
             org_selected: Some("ceo".into()),
@@ -189,8 +188,8 @@ fn all_five_components_interact_and_settle_to_zero_hz_idle() {
     let dl = rt.frame();
     assert!(!dl.cmds.is_empty());
 
-    // Settle one-shot entrance transitions and prove strict 0 Hz idle.
-    for _ in 0..90 {
+    // Settle one-shot entrance transitions and text effects, and prove strict 0 Hz idle.
+    for _ in 0..180 {
         rt.advance(1.0 / 60.0);
     }
     rt.frame();
@@ -238,24 +237,32 @@ fn all_five_components_interact_and_settle_to_zero_hz_idle() {
     });
     assert_eq!(rt.state().map_selected.as_deref(), Some("nrt"));
 
-    // Re-triggering AnimatedText plays one-shot transitions and settles back to 0 Hz idle.
+    // Replaying the text effects plays them again and settles back to 0 Hz idle.
     rt.update(|s, _| {
         s.text_trigger += 1;
-        s.text_progress = 0.6;
+        s.type_clock.start();
+        s.letter_clock.start();
         s.scroll_offset = 600.0;
     });
     rt.frame();
+    assert!(rt.is_animating(), "replayed reveals should animate");
     assert!(
-        rt.is_animating(),
-        "re-triggered AnimatedText should animate"
+        rt.timer_delay().is_some(),
+        "running text effects ask for frames"
     );
-    for _ in 0..90 {
+    for _ in 0..180 {
         rt.advance(1.0 / 60.0);
     }
     rt.frame();
     assert!(
         !rt.is_moving() && !rt.is_animating(),
         "components must return to strict 0 Hz idle after settling"
+    );
+    assert!(rt.state().type_clock.is_done() && rt.state().letter_clock.is_done());
+    assert_eq!(
+        rt.timer_delay(),
+        None,
+        "done text effects ask for no frames"
     );
 }
 
@@ -268,19 +275,20 @@ fn reduced_motion_and_large_text_scale_are_respected() {
         ..SystemSettings::default()
     });
     rt.update(|s, _| {
-        s.text_progress = 0.5;
+        s.type_clock.start();
         s.text_trigger += 1;
         s.scroll_offset = 400.0;
     });
     let dl = rt.frame();
     assert!(!dl.cmds.is_empty());
 
-    // Under reduced motion, AnimatedText & ScrollProgress must not trigger spatial springs
-    // or lingering animation loops.
+    // Under reduced motion, the text effects & ScrollProgress must not trigger spatial
+    // springs, lingering animation loops or frame timers.
     assert!(
         !rt.is_moving() && !rt.is_animating(),
         "reduced_motion render must settle immediately at 0 Hz idle"
     );
+    assert_eq!(rt.timer_delay(), None, "no effect asks for frames");
 
     // OrgChart cards must scale vertically to fit larger text without collapsing.
     let ceo_rect = rt.rect_of("org:node-ceo").expect("ceo card rect");
