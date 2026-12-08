@@ -156,7 +156,7 @@ generic @0,0,1100,900
  generic #page-patterns @224,12,864,876
   generic @232,20,848,66
    heading @232,20,848,30 t="Patterns & ops"
-   text @232,54,848,32 t="GPU Gauge & Sparkline telemetry, live StatusIndicator, copyable CLI Snippet, bulk ActionBar, inline Popconfirm, Gregorian DateRangePicker, dual-pane Transfer, and structured ResultView."
+   text @232,54,848,32 t="GPU Gauge & Sparkline telemetry, live StatusIndicator, copyable CLI CodeBlock commands, bulk ActionBar, inline Popconfirm, Gregorian DateRangePicker, dual-pane Transfer, and structured ResultView."
   generic @232,102,848,778 sc=0,0,0,393.68
    generic @232,102,848,315.68
     generic @232,102,416,315.68
@@ -258,7 +258,7 @@ generic @0,0,1100,900
          text @568,377.18,54,13 t="+4"
     generic @664,102,416,315.68
      generic @681,119,382,46
-      heading @681,119,382,18 t="StatusIndicator & Snippet"
+      heading @681,119,382,18 t="StatusIndicator & CodeBlock command"
       text @681,139,382,26 t="Semantic live pulse dots and copyable monospace CLI command snippets."
      generic @681,177,382,158
       generic @681,177,382,40
@@ -280,14 +280,14 @@ generic @0,0,1100,900
         generic @681,202,14,14
          generic @684,205,8,8
         text @699,201,41.69,16 t="Offline"
-      group #pat-snip-1 @681,229,382,40 lb="Command snippet"
+      group #pat-snip-1 @681,229,382,40
        generic @694,241,327,16 sc=0,0,0,0 end
         generic @694,241,327,16
          text @694,241,8.04,16 t="$"
          text @710.04,241,144.65,16 t="cargo add weft-kit"
        button #pat-snip-1:copy @1029,235,28,28 lb="Copy command" tab
         image @1036,242,14,14 deco
-      group #pat-snip-2 @681,281,382,54 lb="Command snippet"
+      group #pat-snip-2 @681,281,382,54
        generic @694,290,324,36 sc=0,0,0,0 end
         generic @694,290,324,16
          text @694,290,8.04,16 t="$"

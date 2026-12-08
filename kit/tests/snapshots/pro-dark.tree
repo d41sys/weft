@@ -156,7 +156,7 @@ generic @0,0,1100,900
  generic #page-pro @224,12,864,876
   generic @232,20,848,66
    heading @232,20,848,30 t="Editor & pro"
-   text @232,54,848,32 t="Editor FindBar (Find & Replace), CodeView with LineNumberGutter & LineSelection, HEX/RGB/HSL ColorInput, TreeTable, tri-state CheckTree, Inspector, Dock, and TabGroups."
+   text @232,54,848,32 t="Editor FindBar (Find & Replace), CodeBlock with LineNumberGutter & LineSelection, HEX/RGB/HSL ColorInput, TreeTable, tri-state CheckTree, Inspector, Dock, and TabGroups."
   generic @232,102,848,778 sc=0,0,0,478
    generic @232,102,848,99
     generic @249,119,814,18
@@ -192,7 +192,7 @@ generic @0,0,1100,900
      generic @249,183,814,1
    generic @232,217,848,399
     generic @249,234,814,18
-     heading @249,234,574.65,18 t="FindBar & CodeView (LineNumberGutter + LineSelection)"
+     heading @249,234,574.65,18 t="FindBar & CodeBlock (LineNumberGutter + LineSelection)"
      text #pro-find-note @823.65,235,239.35,16 t="Click any line number or toggle Replace"
     search #pro-findbar @249,264,814,88 lb="Find and replace"
      button #pro-findbar:toggle-rep @258,273,28,28 lb="Toggle replace" tab
@@ -220,7 +220,7 @@ generic @0,0,1100,900
          text @958.77,319,49.45,16 t="Replace"
         button #pro-findbar:rep-all @1022.21,313,31.79,28 lb="All" tab
          text @1030.21,319,15.79,16 t="All"
-    group #pro-codeview @249,364,814,235
+    group #pro-codeview @249,364,814,235 lb="core/src/render.rs"
      generic @250,365,812,36
       image @260,376,14,14 deco
       text @282,376.5,122.4,13 t="core/src/render.rs"
@@ -231,63 +231,63 @@ generic @0,0,1100,900
       button #pro-codeview:copy @1030,369,28,28 lb="Copy code" tab
        image @1037,376,14,14 deco
      generic @250,401,812,1
-     generic @250,402,812,196
+     generic #pro-codeview:body @250,402,812,196
       generic #pro-codeview:gutter @250,402,36,196
-       button #pro-codeview:gutter:l:1 @250,410,36,20 lb="Select line 1" tab
+       button #pro-codeview:gutter:l:1 @250,410,36,20 lb="1" tab
         generic @258,420,13.2,0
         text @271.2,413.5,6.8,13 t="1"
-       button #pro-codeview:gutter:l:2 @250,430,36,20 lb="Select line 2" tab
+       button #pro-codeview:gutter:l:2 @250,430,36,20 lb="2" tab
         generic @258,440,13.2,0
         text @271.2,433.5,6.8,13 t="2"
-       button #pro-codeview:gutter:l:3 @250,450,36,20 lb="Select line 3" tab
+       button #pro-codeview:gutter:l:3 @250,450,36,20 lb="3" tab
         generic @258,460,13.2,0
         text @271.2,453.5,6.8,13 t="3"
-       button #pro-codeview:gutter:l:4 @250,470,36,20 lb="Select line 4" tab
+       button #pro-codeview:gutter:l:4 @250,470,36,20 lb="4" tab
         generic @258,480,13.2,0
         text @271.2,473.5,6.8,13 t="4"
-       button #pro-codeview:gutter:l:5 @250,490,36,20 lb="Select line 5" tab
+       button #pro-codeview:gutter:l:5 @250,490,36,20 lb="5" tab
         generic @258,500,13.2,0
         text @271.2,493.5,6.8,13 t="5"
-       button #pro-codeview:gutter:l:6 @250,510,36,20 lb="Select line 6" tab
+       button #pro-codeview:gutter:l:6 @250,510,36,20 lb="6" tab
         generic @258,520,13.2,0
         text @271.2,513.5,6.8,13 t="6"
-       button #pro-codeview:gutter:l:7 @250,530,36,20 lb="Select line 7" tab
+       button #pro-codeview:gutter:l:7 @250,530,36,20 lb="7" tab
         generic @258,540,13.2,0
         text @271.2,533.5,6.8,13 t="7"
-       button #pro-codeview:gutter:l:8 @250,550,36,20 lb="Select line 8" tab
+       button #pro-codeview:gutter:l:8 @250,550,36,20 lb="8" tab
         generic @258,560,13.2,0
         text @271.2,553.5,6.8,13 t="8"
-       button #pro-codeview:gutter:l:9 @250,570,36,20 lb="Select line 9" tab
+       button #pro-codeview:gutter:l:9 @250,570,36,20 lb="9" tab
         generic @258,580,13.2,0
         text @271.2,573.5,6.8,13 t="9"
       generic @286,402,1,196
       generic @287,402,775,196 sc=0,0,0,0 end
        generic @287,402,775,196
-        generic @287,410,775,20
+        generic #pro-codeview:line:1 @287,410,775,20
          text @295,412,10,16 t=" "
          text @311,412,474.13,16 t="pub fn render_frame(scene: &Scene, dt: f32) -> FrameStats {"
-        generic @287,430,775,20
+        generic #pro-codeview:line:2 @287,430,775,20
          text @295,432,10,16 t="+"
          text @311,432,385.73,16 t="    let budget_ms = 8.33; // 120 Hz Metal pacing"
-        generic @287,450,775,20
+        generic #pro-codeview:line:3 @287,450,775,20
          text @295,452,10,16 t=" "
          text @311,452,321.45,16 t="    let layout = scene.compute_layout();"
-        generic @287,470,775,20
+        generic #pro-codeview:line:4 @287,470,775,20
          text @295,472,10,16 t=" "
          text @311,472,409.84,16 t="    let commands = scene.encode_metal(&layout, dt);"
-        generic @287,490,775,20
+        generic #pro-codeview:line:5 @287,490,775,20
          text @295,492,10,16 t=" "
          text @311,492,289.3,16 t="    if commands.cpu_ms > budget_ms {"
-        generic @287,510,775,20
+        generic #pro-codeview:line:6 @287,510,775,20
          text @295,512,10,16 t=" "
          text @311,512,441.99,16 t="        tracing::warn!(\"frame exceeded 120 Hz budget\");"
-        generic @287,530,775,20
+        generic #pro-codeview:line:7 @287,530,775,20
          text @295,532,10,16 t=" "
          text @311,532,40.18,16 t="    }"
-        generic @287,550,775,20
+        generic #pro-codeview:line:8 @287,550,775,20
          text @295,552,10,16 t=" "
          text @311,552,313.41,16 t="    FrameStats::from_commands(commands)"
-        generic @287,570,775,20
+        generic #pro-codeview:line:9 @287,570,775,20
          text @295,572,10,16 t=" "
          text @311,572,8.04,16 t="}"
    generic @232,632,848,352

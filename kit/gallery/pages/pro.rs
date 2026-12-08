@@ -1,10 +1,10 @@
-//! Editor & Pro showcase: [`FindBar`], [`CodeView`] with `LineNumberGutter` and
+//! Editor & Pro showcase: [`FindBar`], [`CodeBlock`] with `LineNumberGutter` and
 //! `LineSelection`, [`ColorInput`], [`TreeTable`], [`CheckTree`], [`Inspector`],
 //! [`Dock`], and [`TabGroups`].
 
 use weft::{Align, Builtin, Cx, El, Role, col, row, text};
 use weft_kit::{
-    CheckTree, CheckTreeNode, CodeView, ColorInput, Dock, DockItem, FindBar, GroupedTab,
+    CheckTree, CheckTreeNode, CodeBlock, ColorInput, Dock, DockItem, FindBar, GroupedTab,
     InlineEdit, Inspector, InspectorRow, InspectorSection, LineMark, NumberInput, Switch,
     SwitchSize, TabGroupSpec, TabGroups, Tone, TreeTable, TreeTableRow,
 };
@@ -22,7 +22,7 @@ const SAMPLE_CODE: &str = r#"pub fn render_frame(scene: &Scene, dt: f32) -> Fram
     FrameStats::from_commands(commands)
 }"#;
 
-/// Live showcase for FindBar, CodeView, ColorInput, TreeTable, CheckTree, Inspector, Dock, and TabGroups.
+/// Live showcase for FindBar, CodeBlock, ColorInput, TreeTable, CheckTree, Inspector, Dock, and TabGroups.
 pub fn pro(s: &Kit, cx: &Cx) -> El<Kit> {
     let t = cx.theme();
     let c = &t.colors;
@@ -87,7 +87,7 @@ pub fn pro(s: &Kit, cx: &Cx) -> El<Kit> {
             .build(cx),
         );
 
-    // 2. FindBar + CodeView (with LineNumberGutter & LineSelection)
+    // 2. FindBar + CodeBlock (with LineNumberGutter & LineSelection)
     let matches = s.pro_find.count_in(SAMPLE_CODE);
     let editor_tools = col()
         .w_full()
@@ -101,7 +101,7 @@ pub fn pro(s: &Kit, cx: &Cx) -> El<Kit> {
                 .w_full()
                 .align(Align::Center)
                 .child(
-                    text("FindBar & CodeView (LineNumberGutter + LineSelection)")
+                    text("FindBar & CodeBlock (LineNumberGutter + LineSelection)")
                         .role(Role::Heading)
                         .grow(1.0)
                         .font_size(t.text.md.size)
@@ -131,13 +131,13 @@ pub fn pro(s: &Kit, cx: &Cx) -> El<Kit> {
                 .build(cx),
         )
         .child(
-            CodeView::new("pro-codeview", SAMPLE_CODE)
+            CodeBlock::new("pro-codeview", "rust", SAMPLE_CODE)
                 .filename("core/src/render.rs")
-                .language("Rust")
+                .line_numbers(true)
                 .selection(s.pro_line_sel)
-                .mark_line(2, LineMark::Added)
-                .mark_line(4, LineMark::Highlight)
-                .copied(s.pro_code_copied)
+                .mark(2, LineMark::Added)
+                .highlight(4..=4)
+                .copy("Copy code", s.pro_code_copied)
                 .on_select_line(|k: &mut Kit, _, line| {
                     k.pro_line_sel.select(line, false);
                 })
