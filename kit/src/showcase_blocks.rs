@@ -14,6 +14,7 @@ use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::input_shell::InputShell;
+use crate::link::{Link, LinkUnderline, LinkVariant};
 use crate::look::{
     Action, Handler, hover, hover_selected, input_font_size, pressable, quick, selected_fill,
     tone_color, tone_ink, tone_tint,
@@ -23,6 +24,7 @@ use crate::segment_track::{Segment, SegmentTrack};
 use crate::status_indicator::{StatusIndicator, StatusState};
 use crate::tabs::{TabItem, Tabs};
 use crate::tag::{Tag, TagSize};
+use crate::typography::TypeSize;
 
 // ---------------------------------------------------------------------------
 // 1. CtaBanner (Split & Centered Conversion Blocks)
@@ -1313,27 +1315,16 @@ impl<S: 'static> FooterBlock<S> {
                     .color(c.text_strong),
             );
             for link_lbl in col_spec.links {
-                let mut lnk = row()
-                    .key(format!("{}:l:{link_lbl}", self.key))
-                    .role(Role::Link)
-                    .label(link_lbl.clone())
-                    .h(20.0)
-                    .align(Align::Center)
-                    .radius(t.radii.small)
-                    .fill(Color::TRANSPARENT)
-                    .hover_fill(hover(t))
-                    .animate(quick(t))
-                    .child(
-                        text(link_lbl.clone())
-                            .font_size(t.text.xs.size)
-                            .color(c.text_muted),
-                    );
-                if let Some(ref cb) = self.on_link {
+                let mut lnk = Link::new(format!("{}:l:{link_lbl}", self.key), link_lbl.clone())
+                    .variant(LinkVariant::Muted)
+                    .underline(LinkUnderline::Hover)
+                    .size(TypeSize::Xs);
+                if let Some(cb) = &self.on_link {
                     let f = Rc::clone(cb);
                     let lbl = link_lbl;
-                    lnk = lnk.on_press_with(move |s, a| f(s, a, lbl.clone()));
+                    lnk = lnk.on_press(move |s, a| f(s, a, lbl.clone()));
                 }
-                g = g.child(pressable(t, lnk, false));
+                g = g.child(lnk.build(cx));
             }
             top = top.child(g);
         }

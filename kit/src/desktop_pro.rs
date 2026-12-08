@@ -9,12 +9,11 @@ use weft::{
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
-use crate::card::{CardStyle, card_frame};
+use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, disclosure_body, disclosure_chevron, held_surface, hover_surface, pressable,
-    quick, tone_color, tone_ink, tone_tint,
+    Action, Handler, disclosure_body, disclosure_chevron, quick, tone_color, tone_ink, tone_tint,
 };
 use crate::option_row::OptionRow;
 use crate::persona::derive_initials;
@@ -137,22 +136,11 @@ impl<S: 'static> WorkspaceSwitcher<S> {
                 )
         };
 
-        let mut trigger = row()
-            .key(format!("{}:trigger", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label(format!("Switch workspace: {}", current.name))
-            .expanded(self.open)
+        let name = format!("Switch workspace: {}", current.name);
+        let face = row()
             .w_full()
-            .pad(6.0)
             .gap(10.0)
             .align(Align::Center)
-            .fill(c.raised)
-            .hover_fill(hover_surface(t, c.raised))
-            .pressed_fill(held_surface(t, c.raised))
-            .border(1.0, if self.open { c.line_strong } else { c.line })
-            .radius(t.radii.medium)
-            .animate(quick(t))
             .child(badge_tile(&current, 28.0))
             .child(
                 col()
@@ -183,8 +171,17 @@ impl<S: 'static> WorkspaceSwitcher<S> {
                     .center()
                     .child(disclosure_chevron(self.open, 13.0, c.text_muted)),
             );
+        let mut trigger = Card::new()
+            .key(format!("{}:trigger", self.key))
+            .style(CardStyle::Panel)
+            .pad(6.0)
+            .child(face);
         if let Some(cb) = self.on_toggle {
-            trigger = trigger.on_press_with(move |s, a| cb(s, a));
+            trigger = trigger.on_press(name.clone(), move |s, a| cb(s, a));
+        }
+        let mut trigger = trigger.build(cx).label(name).expanded(self.open).w_full();
+        if self.open {
+            trigger = trigger.border(1.0, c.line_strong);
         }
 
         let mut list = col().w_full().pad(4.0).gap(2.0);
@@ -224,7 +221,7 @@ impl<S: 'static> WorkspaceSwitcher<S> {
             .key(self.key)
             .w_full()
             .gap(if self.open { 6.0 } else { 0.0 })
-            .child(pressable(t, trigger, false).focus_ring(c.focus_ring))
+            .child(trigger)
             .child(disclosure_body(drawer_key, self.open, t, drawer))
     }
 }
@@ -672,27 +669,12 @@ impl<S: 'static> UsageMeter<S> {
                 .grow(1.0),
         );
         if let Some(cb) = self.on_upgrade {
-            let btn = row()
-                .key(format!("{}:upgrade", self.key))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label("Upgrade plan")
-                .h(26.0)
-                .pad_xy(10.0, 0.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(c.accent)
-                .hover_fill(hover_surface(t, c.accent))
-                .pressed_fill(held_surface(t, c.accent))
-                .animate(quick(t))
-                .on_press_with(move |s, a| cb(s, a))
-                .child(
-                    text("Upgrade")
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.semibold)
-                        .color(c.on_accent),
-                );
-            footer = footer.child(pressable(t, btn, false));
+            let btn = Button::new(format!("{}:upgrade", self.key), "Upgrade")
+                .size(ButtonSize::XSmall)
+                .on_press(move |s, a| cb(s, a))
+                .build(cx)
+                .label("Upgrade plan");
+            footer = footer.child(btn);
         }
 
         card_frame(t, CardStyle::Panel, col())

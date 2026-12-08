@@ -4,14 +4,28 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Builtin, Color, ColorExt, Cursor, Cx, El, Key, Role, Theme, icon, row, text};
+use weft::{
+    Act, Builtin, Color, ColorExt, Cursor, Cx, El, Family, Key, Role, Theme, icon, row, text,
+};
 
 use crate::choice::Tone;
 use crate::look::{
     Action, PRESS_SCALE, PRESS_SCALE_COMPACT, held, held_surface, hover, hover_selected,
-    hover_surface, pressable, quick, selected_fill, solid_danger_fill, tone_ink,
+    hover_surface, pressable, quick, selected_fill, slip_spring, solid_danger_fill, tone_ink,
 };
 use crate::progress::Spinner;
+
+/// Where a button sits in a strip of buttons drawn as one, such as the halves of a split button.
+/// The strip draws the line round them and clips its own corners; a joined button draws no line
+/// of its own, fills the height inside the strip's line, and is round only on the strip's outer
+/// side.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Joined {
+    /// The first button: round at the start.
+    First,
+    /// The last button: round at the end.
+    Last,
+}
 
 /// How a button is drawn, from the one that asks most to the one that asks least.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -216,6 +230,8 @@ struct Parts<S> {
     loading: bool,
     disabled: bool,
     on_press: Option<Action<S>>,
+    joined: Option<Joined>,
+    turn: Option<f32>,
 }
 
 impl<S: 'static> Parts<S> {
@@ -231,6 +247,8 @@ impl<S: 'static> Parts<S> {
             loading: false,
             disabled: false,
             on_press: None,
+            joined: None,
+            turn: None,
         }
     }
 
@@ -293,13 +311,23 @@ impl<S: 'static> Parts<S> {
             .shrink(0.0)
             .center()
             .gap(self.size.gap(t))
-            .radius(self.size.radius(t))
             .fill(skin.fill)
             .animate(quick(t));
+        b = match self.joined {
+            None => b.radius(self.size.radius(t)),
+            Some(at) => {
+                // Inside the strip's 1 px line, so one less than its radius.
+                let r = (self.size.radius(t) - 1.0).max(0.0);
+                b.h_full().radius_corners(match at {
+                    Joined::First => [r, 0.0, 0.0, r],
+                    Joined::Last => [0.0, r, r, 0.0],
+                })
+            }
+        };
         if let Some(on) = self.selected {
             b = b.checked(on);
         }
-        if let Some(line) = skin.border {
+        if let Some(line) = skin.border.filter(|_| self.joined.is_none()) {
             b = b.border(1.0, line);
             if !self.disabled && !self.loading && !self.danger {
                 b = b.hover_border(t.colors.line_strong);
@@ -329,6 +357,18 @@ impl<S: 'static> Parts<S> {
             .size(self.size.glyph())
             .ink(ink)
             .build(cx)
+    }
+
+    /// The picture of the button, turned by `turn` if it has one.
+    fn glyph(&self, glyph: Builtin, ink: Color) -> El<S> {
+        let g = icon(glyph).size(self.size.glyph()).color(ink).el();
+        match self.turn {
+            Some(deg) => g
+                .key(format!("{}:glyph", self.key.as_str()))
+                .rotate(deg)
+                .animate(slip_spring()),
+            None => g,
+        }
     }
 }
 
@@ -384,6 +424,12 @@ macro_rules! shared_builders {
             self.parts.on_press = Some(Rc::new(f));
             self
         }
+
+        /// Sits the button in a strip of buttons drawn as one, at `at`.
+        pub(crate) fn joined(mut self, at: Joined) -> Self {
+            self.parts.joined = Some(at);
+            self
+        }
     };
 }
 
@@ -395,6 +441,7 @@ pub struct Button<S> {
     parts: Parts<S>,
     glyph: Option<Builtin>,
     trailing: Option<Builtin>,
+    mono: bool,
 }
 
 impl<S: 'static> Button<S> {
@@ -405,6 +452,7 @@ impl<S: 'static> Button<S> {
             parts: Parts::new(key.into(), label.into(), ButtonVariant::Primary),
             glyph: None,
             trailing: None,
+            mono: false,
         }
     }
 
@@ -423,23 +471,34 @@ impl<S: 'static> Button<S> {
         self
     }
 
+    /// Sets the words in the monospace family: a secret, a code.
+    pub(crate) fn mono(mut self, on: bool) -> Self {
+        self.mono = on;
+        self
+    }
+
     /// Builds the button element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let (b, skin) = self.parts.frame(cx, PRESS_SCALE);
         let size = self.parts.size;
-        let mut b = b.h(size.resolved_height(t)).pad_xy(size.pad(t), 0.0);
+        let mut b = b.pad_xy(size.pad(t), 0.0);
+        if self.parts.joined.is_none() {
+            b = b.h(size.resolved_height(t));
+        }
         if self.parts.loading {
             b = b.child(self.parts.spinner(cx, skin.ink));
         } else if let Some(g) = self.glyph {
-            b = b.child(icon(g).size(size.glyph()).color(skin.ink).el());
+            b = b.child(self.parts.glyph(g, skin.ink));
         }
-        b = b.child(
-            text(self.parts.label.clone())
-                .font_size(size.text(t))
-                .weight(t.text.weight.medium)
-                .color(skin.ink),
-        );
+        let mut words = text(self.parts.label.clone())
+            .font_size(size.text(t))
+            .weight(t.text.weight.medium)
+            .color(skin.ink);
+        if self.mono {
+            words = words.family(Family::Mono);
+        }
+        b = b.child(words);
         match self.trailing {
             Some(g) => b.child(icon(g).size(size.glyph()).color(skin.ink).el()),
             None => b,
@@ -465,20 +524,26 @@ impl<S: 'static> IconButton<S> {
 
     shared_builders!();
 
+    /// Turns the picture by `degrees`, on a spring when it changes: a chevron that opens a
+    /// row, a plus that becomes a cross.
+    pub(crate) fn turn(mut self, degrees: f32) -> Self {
+        self.parts.turn = Some(degrees);
+        self
+    }
+
     /// Builds the icon button element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let (b, skin) = self.parts.frame(cx, PRESS_SCALE_COMPACT);
         let side = self.parts.size.height();
-        let b = b.w(side).h(side);
+        let b = if self.parts.joined.is_some() {
+            b.w(side)
+        } else {
+            b.w(side).h(side)
+        };
         if self.parts.loading {
             b.child(self.parts.spinner(cx, skin.ink))
         } else {
-            b.child(
-                icon(self.glyph)
-                    .size(self.parts.size.glyph())
-                    .color(skin.ink)
-                    .el(),
-            )
+            b.child(self.parts.glyph(self.glyph, skin.ink))
         }
     }
 }

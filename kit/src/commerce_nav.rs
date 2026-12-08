@@ -578,7 +578,7 @@ impl<S: 'static> Questionnaire<S> {
             let next_lbl = if is_last { "Finish" } else { "Next step" };
             let mut next_btn = Button::new(format!("{k}-next"), next_lbl)
                 .size(ButtonSize::Small)
-                .icon(if is_last {
+                .trailing_icon(if is_last {
                     Builtin::Check
                 } else {
                     Builtin::ArrowRight

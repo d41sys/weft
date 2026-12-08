@@ -8,9 +8,10 @@ use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, icon, row, text, 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::disclosure::{Disclosure, DisclosureSize};
 use crate::divider::Divider;
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::{Action, Handler, disclosure_body, disclosure_chevron, hover, pressable, quick};
+use crate::look::{Action, Handler, disclosure_body};
 use crate::search::fuzzy_match;
 use crate::status_indicator::{StatusIndicator, StatusSize};
 
@@ -215,38 +216,15 @@ impl<S: 'static> Inspector<S> {
                 body = body.child(Divider::horizontal().build(cx));
             }
             let open = filtering || sec.open;
-            let mut sec_head = row()
-                .key(format!("{}:sec:{}", self.key, sec.id))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(sec.title.clone())
-                .expanded(open)
-                .w_full()
-                .h(30.0)
-                .align(Align::Center)
-                .gap(6.0)
-                .pad_xy(10.0, 0.0)
-                .fill(Color::TRANSPARENT)
-                .hover_fill(hover(t))
-                .animate(quick(t))
-                .child(disclosure_chevron(open, 12.0, c.text_muted))
-                .child(
-                    text(sec.title)
-                        .grow(1.0)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.semibold)
-                        .color(c.text_muted),
-                );
+            let mut sec_head =
+                Disclosure::new(format!("{}:sec:{}", self.key, sec.id), sec.title, open)
+                    .size(DisclosureSize::Small);
             if let Some(on_toggle) = &self.on_toggle_section {
                 let f = Rc::clone(on_toggle);
                 let id = sec.id.clone();
-                sec_head = pressable(
-                    t,
-                    sec_head.on_press_with(move |s, a| f(s, a, id.clone())),
-                    false,
-                );
+                sec_head = sec_head.on_press(move |s, a| f(s, a, id.clone()));
             }
-            body = body.child(sec_head);
+            body = body.child(sec_head.build(cx));
 
             let sec_key = format!("{}:sec:{}", self.key, sec.id);
             let mut rows_col = col().w_full().gap(6.0).pad_edges(weft::Edges {

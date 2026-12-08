@@ -3,13 +3,13 @@
 use std::rc::Rc;
 
 use weft::{
-    Align, Builtin, Cross, Cursor, Cx, El, Key, KeyEvent, Nav, Placement, Role, Side, col, icon,
-    overlay, row, text,
+    Builtin, Cross, Cx, El, Key, KeyEvent, Nav, Placement, Role, Side, col, icon, overlay, text,
 };
 
 use crate::divider::Divider;
+use crate::input_shell::InputShell;
 use crate::look::{
-    PRESS_SCALE, held_surface, hover_surface, overlay_border, popover_enter, popover_exit, quick,
+    PRESS_SCALE, input_font_size, overlay_border, popover_enter, popover_exit, pressable,
 };
 use crate::option_row::OptionRow;
 
@@ -138,30 +138,16 @@ impl<S: 'static> Select<S> {
         let toggle = Rc::clone(&on_open);
         let arrows = Rc::clone(&on_open);
 
-        let mut trigger = row()
+        let trigger = InputShell::new()
             .key(self.key.clone())
             .role(Role::ComboBox)
             .label(shown.unwrap_or(&self.placeholder))
-            .expanded(open)
-            .has_popup(weft::Popup::ListBox)
-            .focusable()
-            .focus_ring(c.focus_ring)
-            .cursor(Cursor::Pointer)
-            .h(36.0)
-            .align(Align::Center)
+            .focused(open)
             .gap(t.spacing.s2)
-            .pad_xy(t.spacing.s3, 0.0)
-            .fill(c.raised)
-            .hover_fill(hover_surface(t, c.raised))
-            .hover_border(c.line_strong)
-            .pressed_fill(held_surface(t, c.raised))
-            .pressed_scale(PRESS_SCALE)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .animate(quick(t))
+            .pad_x(t.spacing.s3, t.spacing.s3)
             .child(
                 text(shown.unwrap_or(&self.placeholder))
-                    .font_size(t.text.select)
+                    .font_size(input_font_size(t))
                     .color(if shown.is_some() {
                         c.text_strong
                     } else {
@@ -169,12 +155,16 @@ impl<S: 'static> Select<S> {
                     })
                     .grow(1.0),
             )
-            .child(
+            .trailing(
                 icon(Builtin::ChevronDown)
                     .size(14.0)
                     .color(c.text_muted)
                     .el(),
             )
+            .build(cx)
+            .expanded(open)
+            .has_popup(weft::Popup::ListBox)
+            .pressed_scale(PRESS_SCALE)
             .on_press(move |s| toggle(s, !open))
             .on_key(move |s, ev: &KeyEvent| {
                 if !open && matches!(ev.key.as_str(), "ArrowDown" | "ArrowUp") {
@@ -183,6 +173,7 @@ impl<S: 'static> Select<S> {
                 }
                 false
             });
+        let mut trigger = pressable(t, trigger, false);
 
         if open {
             let list_key = format!("{}:list", self.key.as_str());
