@@ -3,9 +3,10 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, icon, row, text};
+use weft::{Act, Align, Builtin, Cx, El, Key, Role, icon, row, text};
 
-use crate::look::{Handler, held, hover, pressable, quick};
+use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::look::Handler;
 
 /// One slot produced by [`page_slots`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -102,39 +103,28 @@ impl<S: 'static> Pagination<S> {
                        leading: Option<Builtin>,
                        trailing: Option<Builtin>|
          -> El<S> {
-            let mut b = row()
-                .key(format!("{}:{suffix}", self.key))
-                .role(Role::Button)
-                .label(label.clone())
-                .h(34.0)
-                .pad_xy(10.0, 0.0)
-                .gap(4.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(Color::TRANSPARENT)
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .animate(quick(t));
+            let mut b = Button::new(format!("{}:{suffix}", self.key), label)
+                .variant(ButtonVariant::Ghost)
+                .size(ButtonSize::Small)
+                .disabled(disabled);
             if let Some(g) = leading {
-                b = b.child(icon(g).size(14.0).color(c.text_strong).el());
+                b = b.icon(g);
             }
-            b = b.child(
-                text(label)
-                    .font_size(t.text.sm.size)
-                    .weight(t.text.weight.medium)
-                    .color(c.text_strong),
-            );
-            if let Some(g) = trailing {
-                b = b.child(icon(g).size(14.0).color(c.text_strong).el());
-            }
-            if let Some(cb) = &self.on_change
-                && !disabled
-            {
+            if let Some(cb) = &self.on_change {
                 let cb = Rc::clone(cb);
-                b = b.on_press_with(move |s, a| cb(s, a, target));
+                b = b.on_press(move |s, a| cb(s, a, target));
             }
-            pressable(t, b, disabled)
+            let b = b.build(cx);
+            match trailing {
+                // The words come first and the arrow after them.
+                Some(g) => b.child(
+                    icon(g)
+                        .size(ButtonSize::Small.glyph())
+                        .color(c.text_strong)
+                        .el(),
+                ),
+                None => b,
+            }
         };
 
         let mut bar = row()
@@ -158,7 +148,7 @@ impl<S: 'static> Pagination<S> {
                 Slot::Ellipsis => {
                     bar = bar.child(
                         row()
-                            .size(32.0, 34.0)
+                            .size(32.0, 32.0)
                             .center()
                             .a11y_hidden(true)
                             .child(text("…").font_size(t.text.sm.size).color(c.text_muted)),
@@ -166,35 +156,24 @@ impl<S: 'static> Pagination<S> {
                 }
                 Slot::Page(n) => {
                     let active = n == current;
-                    let mut p = row()
-                        .key(format!("{}:p{n}", self.key))
-                        .role(Role::Button)
-                        .label(format!("Page {n}"))
-                        .size(34.0, 34.0)
-                        .shrink(0.0)
-                        .center()
-                        .radius(t.radii.small)
-                        .fill(if active { c.raised } else { Color::TRANSPARENT })
-                        .hover_fill(hover(t))
-                        .pressed_fill(held(t))
-                        .pressed_scale(crate::look::PRESS_SCALE)
-                        .animate(quick(t))
-                        .child(
-                            text(n.to_string())
-                                .font_size(t.text.sm.size)
-                                .weight(t.text.weight.medium)
-                                .color(if active { c.text_strong } else { c.text_muted }),
-                        );
-                    if active {
-                        p = p.current().border(1.0, c.line).hover_border(c.line_strong);
-                    }
+                    let mut p = Button::new(format!("{}:p{n}", self.key), n.to_string())
+                        .variant(if active {
+                            ButtonVariant::Outline
+                        } else {
+                            ButtonVariant::Ghost
+                        })
+                        .size(ButtonSize::Small);
                     if let Some(cb) = &self.on_change
                         && !active
                     {
                         let cb = Rc::clone(cb);
-                        p = p.on_press_with(move |s, a| cb(s, a, n));
+                        p = p.on_press(move |s, a| cb(s, a, n));
                     }
-                    bar = bar.child(pressable(t, p, false));
+                    let mut p = p.build(cx).label(format!("Page {n}")).min_w(32.0);
+                    if active {
+                        p = p.current();
+                    }
+                    bar = bar.child(p);
                 }
             }
         }
