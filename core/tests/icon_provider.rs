@@ -10,7 +10,12 @@ fn given_icons_replace_built_ins_add_names_and_clear() {
     let built = Builtin::Close.icon();
     let mine = Icon::from_svg("my-close", DOT).unwrap();
     let logo = Icon::from_svg("brand", DOT).unwrap();
-    provide_icons([("close".to_string(), mine), ("brand".to_string(), logo)]);
+    let back = Icon::from_svg("my-back", DOT).unwrap();
+    provide_icons([
+        ("close".to_string(), mine),
+        ("brand".to_string(), logo),
+        ("arrow-left".to_string(), back),
+    ]);
 
     assert_eq!(
         Builtin::Close.icon().name(),
@@ -18,6 +23,16 @@ fn given_icons_replace_built_ins_add_names_and_clear() {
         "the built-in is replaced"
     );
     assert_eq!(Builtin::Menu.icon().name(), "menu", "the rest stay");
+    let arrow = Builtin::ArrowLeft.icon();
+    assert_eq!(arrow.name(), "my-back");
+    assert!(
+        arrow.mirrors(),
+        "an icon in place of a pointing built-in turns in RTL"
+    );
+    assert!(
+        !Builtin::Close.icon().mirrors(),
+        "one in place of a built-in that does not point does not"
+    );
     assert_eq!(
         named_icon("brand").map(|i| i.name().to_string()).as_deref(),
         Some("brand")

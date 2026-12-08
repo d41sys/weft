@@ -9,7 +9,7 @@
 //! shown, and nothing before it is touched.
 
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 use std::rc::Rc;
 
@@ -56,18 +56,26 @@ pub struct DocHeading {
     pub level: u8,
     /// Its words, without their marks.
     pub text: String,
-    /// Its anchor: `slugify` of its words, with `-1`, `-2` ... after one an earlier heading has.
+    /// Its anchor: `slugify` of its words, with `-1`, `-2` ... after it when an earlier heading
+    /// has that anchor. For a link to the heading (`HeadingLink`, a page's `#fragment`).
     pub slug: String,
-    /// The key its element has, for `Act::scroll_into_view`.
+    /// The key its element has, for `Act::scroll_into_view`: the key of its block, which is
+    /// where the block is in the message (as every block's), so it stays while the heading's
+    /// words are still coming in.
     pub key: Key,
 }
 
-/// `slugify(text)`, made unlike the slugs `seen` has with a `-n` after it.
-fn unique_slug(seen: &mut HashMap<String, usize>, text: &str) -> String {
+/// `slugify(text)`, with `-1`, `-2` ... after it until it is unlike every slug in `seen`, and
+/// put in `seen`.
+fn unique_slug(seen: &mut HashSet<String>, text: &str) -> String {
     let base = slugify(text);
-    let n = seen.entry(base.clone()).or_insert(0);
-    let slug = if *n == 0 { base } else { format!("{base}-{n}") };
-    *n += 1;
+    let mut slug = base.clone();
+    let mut n = 0;
+    while seen.contains(&slug) {
+        n += 1;
+        slug = format!("{base}-{n}");
+    }
+    seen.insert(slug.clone());
     slug
 }
 
@@ -321,36 +329,35 @@ impl<S> Markdown<S> {
         self
     }
 
-    /// The headings of the message in order, with the anchor (`slugify`) and the key each is
-    /// drawn under: `{key}#{slug}`, and `{key}#{slug}-1`, `-2` ... after a slug an earlier heading
-    /// has. Give the key to `Act::scroll_into_view` to bring the heading into view.
+    /// The headings of the message in order, with their anchors (`slugify`, made unlike the
+    /// earlier ones) and the key each is drawn under. Give the key to `Act::scroll_into_view` to
+    /// bring the heading into view; find the heading of a link's `#fragment` by its slug.
     pub fn headings(&self) -> Vec<DocHeading> {
-        let mut seen = HashMap::new();
+        let mut seen = HashSet::new();
         self.blocks()
-            .filter_map(|b| match b {
-                Block::Heading(level, runs) => Some((*level, runs)),
+            .filter_map(|(key, b)| match b {
+                Block::Heading(level, runs) => Some((key, *level, runs)),
                 _ => None,
             })
-            .map(|(level, runs)| {
+            .map(|(key, level, runs)| {
                 let text: String = runs.iter().map(|r| r.text.as_str()).collect();
                 let slug = unique_slug(&mut seen, &text);
-                let key = Key::from(format!("{}#{slug}", self.opts.key));
                 DocHeading {
                     level,
                     text,
                     slug,
-                    key,
+                    key: key.clone(),
                 }
             })
             .collect()
     }
 
-    /// The top-level blocks, finished then open.
-    fn blocks(&self) -> impl Iterator<Item = &Block> {
+    /// The top-level blocks and their keys, finished then open.
+    fn blocks(&self) -> impl Iterator<Item = (&Key, &Block)> {
         self.done
             .iter()
-            .map(|d| &*d.block)
-            .chain(self.open.iter().map(|o| &*o.block))
+            .map(|d| (&d.key, &*d.block))
+            .chain(self.open.iter().map(|o| (&o.key, &*o.block)))
     }
 
     /// Shows a picture that stands alone in a paragraph (`![alt](address)`) as a picture. The
@@ -768,7 +775,6 @@ impl<S: 'static> Markdown<S> {
         if self.ease {
             root = root.ease_height(theme.motion.spring_gentle);
         }
-        let mut slugs = HashMap::new();
         let blocks = self
             .done
             .iter()
@@ -779,27 +785,16 @@ impl<S: 'static> Markdown<S> {
                     .map(|o| (o.id, &o.key, &o.block, &o.range, o.rev)),
             );
         for (id, key, block, range, rev) in blocks {
-            let slug_key;
-            let key = match &**block {
-                Block::Heading(_, runs) => {
-                    let text: String = runs.iter().map(|r| r.text.as_str()).collect();
-                    let slug = unique_slug(&mut slugs, &text);
-                    slug_key = Key::from(format!("{}#{slug}", self.opts.key));
-                    &slug_key
-                }
-                Block::Html(html) => {
-                    if let Some(el) = self.component(cx, key, html) {
-                        root = root.child(el.markdown_source(
-                            Rc::clone(src),
-                            range.clone(),
-                            crate::html::to_html,
-                        ));
-                        continue;
-                    }
-                    key
-                }
-                _ => key,
-            };
+            if let Block::Html(html) = &**block
+                && let Some(el) = self.component(cx, key, html)
+            {
+                root = root.child(el.markdown_source(
+                    Rc::clone(src),
+                    range.clone(),
+                    crate::html::to_html,
+                ));
+                continue;
+            }
             root = root.child(make(id, key, block, range, looks << 40 | u64::from(rev)));
         }
         root

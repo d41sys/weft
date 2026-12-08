@@ -573,7 +573,7 @@ generic @0,0,1100,900
         image @986.88,984,14,14 deco
         text @1006.88,983,43.12,16 t="Deploy"
       button #app-fab:fab @1023,1015,40,40 lb="Quick actions" tab
-       image #app-fab:plus @1030.27,1022.27,25.46,25.46 deco
+       image #app-fab:fab:glyph @1030.27,1022.27,25.46,25.46 deco
    text #app-note @232,1088,848,16 t="Billing: Annual"
    generic @232,1120,848,16
  group #toasts @1084,884,0,0 lb="Notifications"

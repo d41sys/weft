@@ -152,9 +152,8 @@ generic @0,0,1100,900
           text @946.85,330,40.8,16 t="999 px"
       generic #border-radii:code @301,371,758,36
        button #border-radii:code:header @301,371,758,36 lb="Code" tab
-        image #border-radii:code:chevron @313,382,14,14 deco
-        generic @335,381,712,16
-         text @335,381,712,16 t="Code"
+        image #border-radii:code:header:chevron @313,382,14,14 deco
+        text @335,381,712,16 t="Code"
        generic #border-radii:code:wrap @301,407,758,0
      generic #border-lines @280,452,800,214
       generic @301,473,758,42
@@ -173,7 +172,6 @@ generic @0,0,1100,900
          text @349.61,572,31.62,18 t="Right"
       generic #border-lines:code @301,609,758,36
        button #border-lines:code:header @301,609,758,36 lb="Code" tab
-        image #border-lines:code:chevron @313,620,14,14 deco
-        generic @335,619,712,16
-         text @335,619,712,16 t="Code"
+        image #border-lines:code:header:chevron @313,620,14,14 deco
+        text @335,619,712,16 t="Code"
        generic #border-lines:code:wrap @301,645,758,0

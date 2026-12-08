@@ -537,11 +537,14 @@ impl<S: 'static> StylePanel<S> {
             Field::new(format!("{key}:{name}:field"), label, control).build(cx)
         };
 
-        let [light, dark, system] = w.schemes.clone();
-        let scheme_row = ThemeSwitcher::new(format!("{key}:scheme"), &w.scheme, st.scheme)
-            .labels(light, dark, system)
-            .on_change(move |s: &mut S, _, choice| get(s).scheme = choice)
-            .build(cx);
+        let scheme_row = ThemeSwitcher::new(
+            format!("{key}:scheme"),
+            &w.scheme,
+            w.schemes.clone(),
+            st.scheme,
+        )
+        .on_change(move |s: &mut S, _, choice| get(s).scheme = choice)
+        .build(cx);
 
         let theme_accent = (base)(scheme).colors.accent;
         let accents = AccentColor::ALL
