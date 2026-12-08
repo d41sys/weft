@@ -1,0 +1,134 @@
+# Form controls, text and forms: Input, Textarea, InputShell, Field, Fieldset, Form,
+# FormErrorSummary and SubmitButton.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/forms_data-forms-text.weft
+
+size 1100 900
+a11y on
+
+press nav:group:form-controls
+settle
+
+# Input: typing reaches the app; the password shows on demand; the clear button empties.
+press nav:/form-controls/input
+settle
+expect page-input w > 600
+snapshot forms_data-input-light
+focus input-name:input
+type Ada
+settle
+expect input-name-readout text = "Hello, Ada"
+focus input-password-field:input
+type hunter22
+expect input-password-field:reveal label = "Show password"
+press input-password-field:reveal
+settle
+expect input-password-field:reveal label = "Hide password"
+focus input-search:input
+type rust
+settle
+press input-search:clear
+settle
+expect input-search:input value = ""
+press input-basic:code:header
+settle
+expect input-basic:code:block w > 300
+press input-basic:code:header
+settle
+expect-missing input-basic:code:block
+dark on
+settle
+snapshot forms_data-input-dark
+dark off
+settle
+
+# Textarea: the counter follows what is typed.
+press nav:/form-controls/textarea
+settle
+expect page-textarea w > 600
+focus textarea-bio:area
+type Hello there
+settle
+expect textarea-bio:area value = "Hello there"
+snapshot forms_data-textarea-light
+
+press nav:/form-controls/input-shell
+settle
+expect page-input-shell w > 600
+focus shell-custom:field
+type weft.dev/abc
+settle
+expect shell-custom:field value = "weft.dev/abc"
+snapshot forms_data-input-shell-light
+
+# Field: two letters are too short, three are fine.
+press nav:/form-controls/field
+settle
+expect page-field w > 600
+focus field-handle-input:input
+type ab
+settle
+expect-a11y field-handle-input:input states contains invalid
+snapshot forms_data-field-light
+type c
+settle
+expect field-handle-input:input value = "abc"
+press field-sync-switch
+settle
+expect field-sync-switch checked = true
+
+press nav:/form-controls/fieldset
+settle
+expect page-fieldset w > 600
+expect-a11y fieldset-off role = group
+snapshot forms_data-fieldset-light
+
+# Form: sent empty, both fields fail and the focus goes to the first; filled, it sends.
+press nav:/form-controls/form
+settle
+expect page-form w > 600
+press form-send
+settle
+expect form-signup:errors h > 20
+expect form-name:input focused = true
+expect form-status text = "Sent 1 times, 0 passed"
+snapshot forms_data-form-errors-light
+focus form-name:input
+type Ada
+focus form-email:input
+type ada@example.com
+press form-send
+settle
+expect form-status text = "Sending…"
+expect form-signup:errors h = 0
+press form-finish
+settle
+expect form-status text = "Sent 2 times, 1 passed"
+dark on
+settle
+snapshot forms_data-form-dark
+dark off
+settle
+
+# FormErrorSummary: a line moves the focus to its field.
+press nav:/form-controls/form-error-summary
+settle
+expect page-form-error-summary w > 600
+snapshot forms_data-form-error-summary-light
+press summary:err-summary-password:input
+settle
+expect summary-password:input focused = true
+expect summary-readout text = "Focused summary-password:input"
+
+# SubmitButton: pending ignores presses until the app finishes.
+press nav:/form-controls/submit-button
+settle
+expect page-submit-button w > 600
+press submit-save
+settle
+expect submit-readout text = "Saving…"
+expect-a11y submit-save states contains busy
+press submit-done
+settle
+expect submit-readout text = "Saved 1 times"
+snapshot forms_data-submit-button-light
