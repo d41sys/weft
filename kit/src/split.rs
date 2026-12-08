@@ -1,6 +1,7 @@
 //! A split view: two panes with a divider between them that is dragged, moved with the keys,
 //! and put back by a double press. Supports both pixel-sized ([`Split::new`]) and nestable
 //! ratio-based ([`Split::ratio`]) layouts along [`SplitAxis::Horizontal`] or [`SplitAxis::Vertical`].
+//! Below a width ([`Split::collapse_below`]) the panes fold into tabs, one pane at a time.
 
 use std::rc::Rc;
 
@@ -8,6 +9,7 @@ use weft::{Act, Adjust, Cursor, Cx, DragPhase, El, Key, KeyEvent, Role, col, el,
 
 use crate::divider::Divider;
 use crate::look::Handler;
+use crate::tabs::Tabs;
 
 /// Layout axis of a [`Split`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -29,6 +31,8 @@ pub struct SplitModel {
     min: f32,
     max: f32,
     grab: Option<f32>,
+    /// The pane shown while the split is folded into tabs.
+    pane: usize,
 }
 
 /// What the divider tells the model.
@@ -54,6 +58,7 @@ impl SplitModel {
             min: 0.0,
             max: f32::MAX,
             grab: None,
+            pane: 0,
         }
     }
 
@@ -78,6 +83,16 @@ impl SplitModel {
             return;
         }
         self.size = size.clamp(self.min, self.max);
+    }
+
+    /// The pane (0 or 1) shown while the split is folded into tabs.
+    pub fn pane(&self) -> usize {
+        self.pane
+    }
+
+    /// Shows pane `pane` (0 or 1) while the split is folded into tabs.
+    pub fn set_pane(&mut self, pane: usize) {
+        self.pane = pane.min(1);
     }
 
     /// Returns `true` while the divider is being dragged.
@@ -138,6 +153,11 @@ enum SplitSizing<S> {
 /// into binary split trees (`A | (B / C)`). The divider takes focus (`Role::Splitter`): arrow keys
 /// step it, Home and End go to the ends of its range, Enter and double press reset it, and
 /// assistive tools can increment, decrement, or set its value.
+///
+/// With [`Split::collapse_below`], a split narrower than a width (the window's, or the one given
+/// to [`Split::width_hint`]) shows one pane at a time under a strip of two tabs named after the
+/// panes (Once UI's `SplitView` on a phone). The pane shown is the bound model's
+/// ([`SplitModel::pane`]), or the one given to [`Split::pane`].
 pub struct Split<S> {
     key: Key,
     label: String,
@@ -145,6 +165,21 @@ pub struct Split<S> {
     second: El<S>,
     vertical: bool,
     sizing: SplitSizing<S>,
+    collapse: Option<Collapse<S>>,
+    width_hint: Option<f32>,
+}
+
+/// How a split folds into tabs.
+struct Collapse<S> {
+    below: f32,
+    names: [String; 2],
+    pane: Option<usize>,
+    on_pane: Option<Handler<S, usize>>,
+}
+
+/// Whether a split `width` px wide that folds below `below` px is folded.
+pub(crate) fn folds(width: f32, below: f32) -> bool {
+    width < below
 }
 
 impl<S: 'static> Split<S> {
@@ -161,6 +196,8 @@ impl<S: 'static> Split<S> {
             first,
             second,
             vertical: false,
+            collapse: None,
+            width_hint: None,
             sizing: SplitSizing::Pixels {
                 min_second: 0.0,
                 model: SplitModel::new(240.0),
@@ -178,6 +215,8 @@ impl<S: 'static> Split<S> {
             first,
             second,
             vertical: false,
+            collapse: None,
+            width_hint: None,
             sizing: SplitSizing::Ratio {
                 ratio: ratio.clamp(0.05, 0.95),
                 min_ratio: 0.15,
@@ -250,8 +289,60 @@ impl<S: 'static> Split<S> {
         self
     }
 
+    /// Below `width` px the split shows one pane at a time under two tabs named `first` and
+    /// `second`.
+    pub fn collapse_below(
+        mut self,
+        width: f32,
+        first: impl Into<String>,
+        second: impl Into<String>,
+    ) -> Self {
+        let (pane, on_pane) = self
+            .collapse
+            .take()
+            .map_or((None, None), |c| (c.pane, c.on_pane));
+        self.collapse = Some(Collapse {
+            below: width,
+            names: [first.into(), second.into()],
+            pane,
+            on_pane,
+        });
+        self
+    }
+
+    /// The pane (0 or 1) shown while folded, for a split with no bound model (ratio mode).
+    pub fn pane(mut self, pane: usize) -> Self {
+        if let Some(c) = &mut self.collapse {
+            c.pane = Some(pane.min(1));
+        }
+        self
+    }
+
+    /// Runs with the pane (0 or 1) a tab opened while folded, after a bound model has it.
+    pub fn on_pane(mut self, f: impl Fn(&mut S, &mut Act, usize) + 'static) -> Self {
+        if let Some(c) = &mut self.collapse {
+            c.on_pane = Some(Rc::new(f));
+        }
+        self
+    }
+
+    /// The width the split has, in logical px, for [`Split::collapse_below`]: the window's by
+    /// default.
+    pub fn width_hint(mut self, px: f32) -> Self {
+        self.width_hint = Some(px);
+        self
+    }
+
     /// Builds the split view element.
-    pub fn build(self, cx: &Cx) -> El<S> {
+    pub fn build(mut self, cx: &Cx) -> El<S> {
+        if let Some(collapse) = self.collapse.take()
+            && folds(
+                crate::breakpoint::Layout::of_hint(cx, self.width_hint).width(),
+                collapse.below,
+            )
+        {
+            return self.build_tabs(cx, collapse);
+        }
         let t = cx.theme();
         let key = self.key.as_str().to_string();
         let stacked = self.vertical;
@@ -496,6 +587,47 @@ impl<S: 'static> Split<S> {
     }
 }
 
+impl<S: 'static> Split<S> {
+    /// The split folded: two tabs named after the panes and the open one under them.
+    fn build_tabs(self, cx: &Cx, collapse: Collapse<S>) -> El<S> {
+        let key = self.key.as_str().to_string();
+        let tabs_key = format!("{key}:tabs");
+        let get = match &self.sizing {
+            SplitSizing::Pixels { get, .. } => *get,
+            SplitSizing::Ratio { .. } => None,
+        };
+        let pane = match &self.sizing {
+            SplitSizing::Pixels {
+                model,
+                get: Some(_),
+                ..
+            } => model.pane,
+            _ => collapse.pane.unwrap_or(0),
+        }
+        .min(1);
+        let open = collapse.names[pane].clone();
+        let on_pane = collapse.on_pane;
+        let strip = Tabs::new(tabs_key.clone(), self.label, collapse.names)
+            .selected(pane)
+            .on_select(move |s, a, i| {
+                if let Some(get) = get {
+                    get(s).set_pane(i);
+                }
+                if let Some(f) = &on_pane {
+                    f(s, a, i);
+                }
+            })
+            .build(cx);
+        let content = if pane == 0 { self.first } else { self.second };
+        col()
+            .key(self.key)
+            .w_full()
+            .h_full()
+            .child(strip)
+            .child(Tabs::panel(tabs_key, open, content.grow(1.0)).grow(1.0))
+    }
+}
+
 fn divider_shell<S>(
     t: &weft::Theme,
     divider_key: String,
@@ -552,6 +684,15 @@ mod tests {
         m.apply(SplitEvent::End);
         m.apply(SplitEvent::Drag(0.0));
         assert_eq!(m.size(), 300.0, "moves with no button down change nothing");
+    }
+
+    #[test]
+    fn a_split_folds_only_below_its_width() {
+        assert!(folds(599.0, 600.0));
+        assert!(!folds(600.0, 600.0));
+        let mut m = SplitModel::new(200.0);
+        m.set_pane(5);
+        assert_eq!(m.pane(), 1, "there are two panes");
     }
 
     #[test]

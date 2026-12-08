@@ -1,7 +1,13 @@
-//! [`RevealFx`]: content, or the words of a line, that slide in as they come into view.
+//! [`RevealFx`]: content, or the words of a line, that slide in as they come into view, and
+//! [`RevealScroll`], a scroll of items that each reveal themselves once, as they are scrolled
+//! into view.
+
+use std::collections::BTreeSet;
+use std::ops::Range;
+use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
-use weft::{Cx, El, Family, Key, Role, el, text, wrap_row};
+use weft::{Cx, El, Family, Key, Role, el, list, text, wrap_row};
 
 use crate::choice::Tone;
 use crate::look::tone_ink;
@@ -182,6 +188,176 @@ fn enter_of(style: RevealStyle, seconds: f32, offset: f32) -> Transition {
         RevealStyle::Focus => Transition::fade(Motion::ease(seconds))
             .scale(0.94)
             .offset(0.0, offset * 0.25),
+    }
+}
+
+/// Which items of a [`RevealScroll`] have come into view. Keep one in the state and bind the
+/// scroll to it.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct RevealModel {
+    seen: BTreeSet<usize>,
+}
+
+impl RevealModel {
+    /// A scroll none of whose items has come into view.
+    pub fn new() -> RevealModel {
+        RevealModel::default()
+    }
+
+    /// Whether item `i` has come into view.
+    pub fn is_revealed(&self, i: usize) -> bool {
+        self.seen.contains(&i)
+    }
+
+    /// Marks the items in `rows` as come into view.
+    pub fn reveal(&mut self, rows: Range<usize>) {
+        self.seen.extend(rows);
+    }
+
+    /// Forgets them all: each reveals itself again.
+    pub fn reset(&mut self) {
+        self.seen.clear();
+    }
+}
+
+type RowFn<S> = Rc<dyn Fn(&S, &Cx, usize) -> El<S>>;
+
+/// A scroll of items that reveal themselves as they are scrolled into view (Once UI's `RevealFx`
+/// with its scroll trigger): `item(state, cx, i)` for `i` in `0..count`, keyed `{key}:{i}`. An
+/// item plays its [`RevealFx`] when the first px of it comes into the view, and once only: one
+/// scrolled out and back shows at once ([`RevealScroll::replay`] plays it each time). The items
+/// in view when the scroll first shows are not played.
+///
+/// It is a `list`, so only the items in view are built; that is what tells it when one comes
+/// in. Before any item is measured the list guesses their height, and a guess that is short
+/// builds (and counts as seen) items below the view: give [`RevealScroll::item_height`] when it
+/// is known. Content outside such a scroll has no place in it to watch: give it
+/// [`RevealFx::replay`] when the app knows.
+pub struct RevealScroll<S> {
+    key: Key,
+    count: usize,
+    item: RowFn<S>,
+    get: fn(&S) -> &RevealModel,
+    get_mut: fn(&mut S) -> &mut RevealModel,
+    style: RevealStyle,
+    offset: f32,
+    duration: f32,
+    gap: f32,
+    height: Option<f32>,
+    item_height: Option<f32>,
+    once: bool,
+}
+
+impl<S: 'static> RevealScroll<S> {
+    /// A scroll of `count` items made by `item`, its model found by `get` and `get_mut`.
+    pub fn new(
+        key: impl Into<Key>,
+        count: usize,
+        item: impl Fn(&S, &Cx, usize) -> El<S> + 'static,
+        get: fn(&S) -> &RevealModel,
+        get_mut: fn(&mut S) -> &mut RevealModel,
+    ) -> RevealScroll<S> {
+        RevealScroll {
+            key: key.into(),
+            count,
+            item: Rc::new(item),
+            get,
+            get_mut,
+            style: RevealStyle::Slide,
+            offset: 16.0,
+            duration: 0.6,
+            gap: 0.0,
+            height: None,
+            item_height: None,
+            once: true,
+        }
+    }
+
+    /// How each item comes in (default [`RevealStyle::Slide`]).
+    pub fn style(mut self, style: RevealStyle) -> Self {
+        self.style = style;
+        self
+    }
+
+    /// How far below its place an item starts, px (default `16`).
+    pub fn offset(mut self, px: f32) -> Self {
+        self.offset = px.max(0.0);
+        self
+    }
+
+    /// Seconds an item takes to come in (default `0.6`).
+    pub fn duration(mut self, seconds: f32) -> Self {
+        self.duration = seconds.clamp(0.05, 5.0);
+        self
+    }
+
+    /// The room between items, px.
+    pub fn gap(mut self, px: f32) -> Self {
+        self.gap = px.max(0.0);
+        self
+    }
+
+    /// The height of the scroll, px (the room it is given by default).
+    pub fn height(mut self, px: f32) -> Self {
+        self.height = Some(px.max(0.0));
+        self
+    }
+
+    /// The height of an item before it is built, px (with the gap), so the first view builds
+    /// only the items it shows.
+    pub fn item_height(mut self, px: f32) -> Self {
+        self.item_height = Some(px.max(1.0));
+        self
+    }
+
+    /// Plays an item each time it comes into view, not only the first.
+    pub fn replay(mut self, on: bool) -> Self {
+        self.once = !on;
+        self
+    }
+
+    /// Builds the scroll.
+    pub fn build(self, _cx: &Cx) -> El<S> {
+        let key = self.key.as_str().to_string();
+        let (get, get_mut, item) = (self.get, self.get_mut, self.item);
+        let (style, offset, duration, once) = (self.style, self.offset, self.duration, self.once);
+        let half = self.gap / 2.0;
+        let row_key = key.clone();
+        let fx_key = key.clone();
+        let mut scroll = list(
+            self.key,
+            self.count,
+            move |i| format!("{row_key}:{i}"),
+            move |s: &S, cx: &Cx, i| {
+                let content = item(s, cx, i);
+                let fx = format!("{fx_key}:{i}:fx");
+                // A revealed item keeps the shape of its reveal, without the entrance: one that
+                // is playing goes on, one that comes back shows at once.
+                let body = if once && get(s).is_revealed(i) {
+                    el().key(fx.as_str())
+                        .child(el().key(format!("{fx}:0")).child(content))
+                } else {
+                    RevealFx::new(fx, content)
+                        .style(style)
+                        .offset(offset)
+                        .duration(duration)
+                        .build(cx)
+                };
+                el().w_full().pad_xy(0.0, half).child(body)
+            },
+        )
+        .overscan(0.0)
+        .on_visible_rows(move |s, rows| get_mut(s).reveal(rows))
+        .w_full()
+        .scroll_y();
+        if let Some(px) = self.item_height {
+            scroll = scroll.estimate(move |_| px);
+        }
+        scroll = match self.height {
+            Some(h) => scroll.h(h),
+            None => scroll.grow(1.0).min_h(0.0),
+        };
+        scroll
     }
 }
 
