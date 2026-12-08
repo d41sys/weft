@@ -1,0 +1,225 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,100
+   navigation #nav @21,133,230,846 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,236
+     generic #nav:group:scrolling:body @21,455,230,236
+      link #nav:/scrolling/scroller @37,455,214,32 lb="Scroller" tab
+       text @47,463,194,16 t="Scroller"
+      link #nav:/scrolling/carousel @37,489,214,32 lb="Carousel" tab
+       text @47,497,194,16 t="Carousel"
+      link #nav:/scrolling/marquee @37,523,214,32 lb="Marquee" tab
+       text @47,531,194,16 t="Marquee"
+      link #nav:/scrolling/infinite-scroll @37,557,214,32 lb="InfiniteScroll" tab
+       text @47,565,194,16 t="InfiniteScroll"
+      link #nav:/scrolling/scroll-lock @37,591,214,32 lb="ScrollLock" tab
+       text @47,599,194,16 t="ScrollLock"
+      link #nav:/scrolling/scroll-bar @37,625,214,32 lb="ScrollBar" tab
+       text @47,633,194,16 t="ScrollBar"
+      link #nav:/scrolling/scroll-progress @37,659,214,32 lb="ScrollProgress" tab
+       text @47,667,194,16 t="ScrollProgress"
+    button #nav:group:motion @21,693,230,32 lb="Motion" tab
+     text @31,701,188,16 t="Motion"
+     image @227,702,14,14 deco
+    generic #nav:group:motion:wrap @21,727,230,0
+    button #nav:group:theming @21,729,230,32 lb="Theming" tab
+     text @31,737,188,16 t="Theming"
+     image @227,738,14,14 deco
+    generic #nav:group:theming:wrap @21,763,230,0
+    button #nav:group:behaviour @21,765,230,32 lb="Behaviour" tab
+     text @31,773,188,16 t="Behaviour"
+     image @227,774,14,14 deco
+    generic #nav:group:behaviour:wrap @21,799,230,0
+    button #nav:group:form-controls @21,801,230,32 lb="Form controls" tab
+     text @31,809,188,16 t="Form controls"
+     image @227,810,14,14 deco
+    generic #nav:group:form-controls:wrap @21,835,230,0
+    button #nav:group:data @21,837,230,32 lb="Data" tab
+     text @31,845,188,16 t="Data"
+     image @227,846,14,14 deco
+    generic #nav:group:data:wrap @21,871,230,0
+    button #nav:group:effects @21,873,230,32 lb="Effects" tab
+     text @31,881,188,16 t="Effects"
+     image @227,882,14,14 deco
+    generic #nav:group:effects:wrap @21,907,230,0
+    button #nav:group:modules @21,909,230,32 lb="Modules" tab
+     text @31,917,188,16 t="Modules"
+     image @227,918,14,14 deco
+    generic #nav:group:modules:wrap @21,943,230,0
+    button #nav:group:blocks @21,945,230,32 lb="Blocks" tab
+     text @31,953,188,16 t="Blocks"
+     image @227,954,14,14 deco
+    generic #nav:group:blocks:wrap @21,979,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,672,18 t="Scrolling / InfiniteScroll"
+   radiogroup #theme @952,14,92,32 lb="Appearance"
+    generic #theme:glide @956,18,84,24
+     generic #theme:pre @956,18,54.67,24
+     generic #theme:pill @1010.67,18,29.33,24
+     generic #theme:post @1040,18,0,24
+    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
+     image @964,24,12,12 deco
+    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
+     image @992,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,102
+   generic #content-top @272,60,816,0
+   generic @272,60,816,930
+    generic #page-infinite-scroll @280,68,800,914
+     generic @280,68,800,94
+      heading @280,68,800,34 t="InfiniteScroll"
+      text @280,110,800,22 t="A feed that grows as it is read (Once UI's InfiniteScroll)."
+      generic @280,140,800,22
+       generic @280,141,65.11,20
+        text @289,144.5,47.11,13 t="Scrolling"
+       text @353.11,143,163.2,16 t="weft_kit::InfiniteScroll"
+       link #page-infinite-scroll:once-ui @524.3,140,114.84,22 lb="Once UI docs" tab
+        generic @526.3,141,110.84,18
+         text @526.3,141,93.84,18 t="Once UI docs"
+         image @622.66,141.51,16.97,16.97 deco
+        generic @526.3,160,110.84,1
+     generic #infinite-scroll-feed @280,186,800,480
+      generic @301,207,758,42
+       heading @301,207,758,22 t="A feed"
+       text @301,231,758,18 t="Scroll near the end and six more posts come in, up to thirty."
+      generic @301,261,758,284
+       generic @301,261,758,284
+        feed #infinite-scroll-demo @301,261,758,240 lb="Posts" sc=0,64,0,376
+         generic @301,197,758,44
+          generic @314,210,732,18
+           text @314,210,670.62,18 t="Post 1"
+           text @992.62,211,53.38,16 t="Rendering"
+         generic @301,249,758,44
+          generic @314,262,732,18
+           text @314,262,688.84,18 t="Post 2"
+           text @1010.84,263,35.16,16 t="Layout"
+         generic @301,301,758,44
+          generic @314,314,732,18
+           text @314,314,702.01,18 t="Post 3"
+           text @1024.01,315,21.99,16 t="Text"
+         generic @301,353,758,44
+          generic @314,366,732,18
+           text @314,366,687.87,18 t="Post 4"
+           text @1009.87,367,36.13,16 t="Motion"
+         generic @301,405,758,44
+          generic @314,418,732,18
+           text @314,418,682.27,18 t="Post 5"
+           text @1004.27,419,41.73,16 t="Themes"
+         generic @301,457,758,44
+          generic @314,470,732,18
+           text @314,470,695.9,18 t="Post 6"
+           text @1017.9,471,28.1,16 t="Icons"
+         generic @301,509,758,44
+          generic @314,522,732,18
+           text @314,522,697.19,18 t="Post 7"
+           text @1019.19,523,26.81,16 t="Input"
+         generic @301,561,758,44
+          generic @314,574,732,18
+           text @314,574,687.12,18 t="Post 8"
+           text @1009.12,575,36.88,16 t="Scripts"
+         generic @301,613,758,44
+          generic @314,626,732,18
+           text @314,626,689.25,18 t="Post 9"
+           text @1011.25,627,34.75,16 t="Charts"
+         generic @301,665,758,44
+          generic @314,678,732,18
+           text @314,678,692.24,18 t="Post 10"
+           text @1014.24,679,31.76,16 t="Media"
+         generic @301,717,758,44
+          generic @314,730,732,18
+           text @314,730,686.52,18 t="Post 11"
+           text @1008.52,731,37.48,16 t="Access"
+         generic @301,769,758,44
+          generic @314,782,732,18
+           text @314,782,681.12,18 t="Post 12"
+           text @1003.12,783,42.88,16 t="Shaders"
+        generic @301,513,758,32
+         text #infinite-scroll-count @301,521,95.2,16 t="12 of 30 posts"
+         button #infinite-scroll-reset @404.2,513,85.17,32 lb="Start over" tab
+          text @416.2,521,61.17,16 t="Start over"
+      generic @301,557,758,40
+       generic @301,557,758,18
+        text @301,557,6.06,18 t="•"
+        text @315.06,557,743.94,18 t="It asks on its first layout too, so a short feed fills its own view."
+       generic @301,579,758,18
+        text @301,579,6.06,18 t="•"
+        text @315.06,579,743.94,18 t="No more is asked for while it is loading or done."
+      generic #infinite-scroll-feed:code @301,609,758,36
+       button #infinite-scroll-feed:code:header @301,609,758,36 lb="Code" tab
+        image #infinite-scroll-feed:code:header:chevron @313,620,14,14 deco
+        text @335,619,712,16 t="Code"
+       generic #infinite-scroll-feed:code:wrap @301,645,758,0
+     generic #infinite-scroll-loading @280,690,800,292
+      generic @301,711,758,42
+       heading @301,711,758,22 t="While it loads"
+       text @301,735,758,18 t="A spinner shows under the items while more is on its way."
+      generic @301,765,758,148
+       feed #infinite-scroll-busy @301,765,758,148 lb="Posts loading" sc=0,0,0,0 end
+        generic @301,765,758,44
+         generic @314,778,732,18
+          text @314,778,670.62,18 t="Post 1"
+          text @992.62,779,53.38,16 t="Rendering"
+        generic @301,817,758,44
+         generic @314,830,732,18
+          text @314,830,688.84,18 t="Post 2"
+          text @1010.84,831,35.16,16 t="Layout"
+        generic #infinite-scroll-busy:loading @301,869,758,44
+         progressbar #infinite-scroll-busy:spinner @670,881,20,20 lb="Loading more posts"
+          generic @678,881,4,4
+          generic @683.66,883.34,4,4
+          generic @686,889,4,4
+          generic @683.66,894.66,4,4
+          generic @678,897,4,4
+          generic @672.34,894.66,4,4
+          generic @670,889,4,4
+          generic @672.34,883.34,4,4
+      generic #infinite-scroll-loading:code @301,925,758,36
+       button #infinite-scroll-loading:code:header @301,925,758,36 lb="Code" tab
+        image #infinite-scroll-loading:code:header:chevron @313,936,14,14 deco
+        text @335,935,712,16 t="Code"
+       generic #infinite-scroll-loading:code:wrap @301,961,758,0

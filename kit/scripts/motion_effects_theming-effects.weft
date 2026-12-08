@@ -1,0 +1,191 @@
+# Effects on text and cards: numbers, countdowns, flips, glitches, holo, letters, shine,
+# tilt, typing, beams and the interactive grid. An effect clock runs on a timer, which settle
+# does not wait for, so each replay is ticked to its end; the ambient ones are paused.
+#
+#   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/motion_effects_theming-effects.weft
+
+size 1100 900
+a11y on
+
+press nav:group:effects
+settle
+
+# CountFx: step the values and replay the count.
+press nav:/effects/count-fx
+settle
+expect page-count-fx w > 600
+press count-fx-plus-111
+settle
+press count-fx-minus-50
+settle
+press count-fx-replay
+tick 3000
+settle
+expect count-fx-users w > 40
+snapshot motion_effects_theming-count-fx-light
+dark on
+settle
+snapshot motion_effects_theming-count-fx-dark
+dark off
+settle
+
+# CountdownFx: run three seconds, pause; the short one runs out.
+press nav:/effects/countdown-fx
+settle
+expect page-countdown-fx w > 600
+press countdown-fx-play
+tick 3000
+press countdown-fx-play
+settle
+expect countdown-fx-note text = "Paused"
+press countdown-fx-short-start
+tick 11000
+settle
+expect countdown-fx-note text = "Time is up"
+press countdown-fx-reset
+settle
+snapshot motion_effects_theming-countdown-fx-light
+dark on
+settle
+snapshot motion_effects_theming-countdown-fx-dark
+dark off
+settle
+
+# FlipFx: the button turns it; the self-turning card is paused.
+press nav:/effects/flip-fx
+settle
+expect page-flip-fx w > 600
+press flip-fx-turn
+tick 1000
+settle
+expect flip-fx-note text = "Back"
+press flip-fx-auto-play
+settle
+snapshot motion_effects_theming-flip-fx-light
+dark on
+settle
+snapshot motion_effects_theming-flip-fx-dark
+dark off
+settle
+
+# GlitchFx: harder, then paused.
+press nav:/effects/glitch-fx
+settle
+expect page-glitch-fx w > 600
+press glitch-fx-intensity:2
+press glitch-fx-play
+settle
+expect glitch-fx-play label = Play
+snapshot motion_effects_theming-glitch-fx-light
+dark on
+settle
+snapshot motion_effects_theming-glitch-fx-dark
+dark off
+settle
+
+# HoloFx: the sheen follows the pointer.
+press nav:/effects/holo-fx
+settle
+expect page-holo-fx w > 600
+hover holo-fx-card
+settle
+expect holo-fx-note text contains "Pointer at"
+snapshot motion_effects_theming-holo-fx-light
+dark on
+settle
+snapshot motion_effects_theming-holo-fx-dark
+dark off
+settle
+
+# LetterFx: replay, slower, and the decrypt.
+press nav:/effects/letter-fx
+settle
+expect page-letter-fx w > 600
+press letter-fx-speed:2
+press letter-fx-replay
+tick 4000
+press letter-fx-decrypt
+tick 4000
+settle
+expect letter-fx-demo w > 100
+snapshot motion_effects_theming-letter-fx-light
+dark on
+settle
+snapshot motion_effects_theming-letter-fx-dark
+dark off
+settle
+
+# ShineFx: paused before the picture.
+press nav:/effects/shine-fx
+settle
+expect page-shine-fx w > 600
+press shine-fx-play
+settle
+expect shine-fx-play label = Play
+snapshot motion_effects_theming-shine-fx-light
+dark on
+settle
+snapshot motion_effects_theming-shine-fx-dark
+dark off
+settle
+
+# TiltFx: stronger, pressed.
+press nav:/effects/tilt-fx
+settle
+expect page-tilt-fx w > 600
+press tilt-fx-strength:2
+settle
+press-at 360 300
+settle
+expect tilt-fx-note text = "Pressed 1 times"
+snapshot motion_effects_theming-tilt-fx-light
+dark on
+settle
+snapshot motion_effects_theming-tilt-fx-dark
+dark off
+settle
+
+# TypeFx: replay types the line out once.
+press nav:/effects/type-fx
+settle
+expect page-type-fx w > 600
+press type-fx-replay
+press type-fx-fade-replay
+tick 12000
+settle
+expect type-fx-demo w > 50
+snapshot motion_effects_theming-type-fx-light
+dark on
+settle
+snapshot motion_effects_theming-type-fx-dark
+dark off
+settle
+
+# BorderBeamCard: press one.
+press nav:/effects/border-beam-card
+settle
+expect page-border-beam-card w > 600
+press border-beam-card-1
+settle
+expect border-beam-card-note text = "Pressed Checks"
+snapshot motion_effects_theming-border-beam-card-light
+dark on
+settle
+snapshot motion_effects_theming-border-beam-card-dark
+dark off
+settle
+
+# InteractiveGrid: a click on a cell.
+press nav:/effects/interactive-grid
+settle
+expect page-interactive-grid w > 600
+press interactive-grid-demo:g:13
+settle
+expect interactive-grid-note text = "Clicked cell 13"
+snapshot motion_effects_theming-interactive-grid-light
+dark on
+settle
+snapshot motion_effects_theming-interactive-grid-dark
+dark off
+settle
+

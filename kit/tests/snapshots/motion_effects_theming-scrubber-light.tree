@@ -1,0 +1,245 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,202
+   navigation #nav @21,133,230,948 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,338
+     generic #nav:group:motion:body @21,491,230,338
+      link #nav:/motion/animation @37,491,214,32 lb="Animation" tab
+       text @47,499,194,16 t="Animation"
+      link #nav:/motion/reveal-fx @37,525,214,32 lb="RevealFx" tab
+       text @47,533,194,16 t="RevealFx"
+      link #nav:/motion/scrubber @37,559,214,32 lb="Scrubber" tab
+       text @47,567,194,16 t="Scrubber"
+      link #nav:/motion/card-stack @37,593,214,32 lb="CardStack" tab
+       text @47,601,194,16 t="CardStack"
+      link #nav:/motion/card-folder @37,627,214,32 lb="CardFolder" tab
+       text @47,635,194,16 t="CardFolder"
+      link #nav:/motion/dynamic-island @37,661,214,32 lb="DynamicIsland" tab
+       text @47,669,194,16 t="DynamicIsland"
+      link #nav:/motion/orbit-diagram @37,695,214,32 lb="OrbitDiagram" tab
+       text @47,703,194,16 t="OrbitDiagram"
+      link #nav:/motion/drilldown-panel @37,729,214,32 lb="DrilldownPanel" tab
+       text @47,737,194,16 t="DrilldownPanel"
+      link #nav:/motion/expandable-toolbar @37,763,214,32 lb="ExpandableToolbar" tab
+       text @47,771,194,16 t="ExpandableToolbar"
+      link #nav:/motion/rolling-text @37,797,214,32 lb="RollingText" tab
+       text @47,805,194,16 t="RollingText"
+    button #nav:group:theming @21,831,230,32 lb="Theming" tab
+     text @31,839,188,16 t="Theming"
+     image @227,840,14,14 deco
+    generic #nav:group:theming:wrap @21,865,230,0
+    button #nav:group:behaviour @21,867,230,32 lb="Behaviour" tab
+     text @31,875,188,16 t="Behaviour"
+     image @227,876,14,14 deco
+    generic #nav:group:behaviour:wrap @21,901,230,0
+    button #nav:group:form-controls @21,903,230,32 lb="Form controls" tab
+     text @31,911,188,16 t="Form controls"
+     image @227,912,14,14 deco
+    generic #nav:group:form-controls:wrap @21,937,230,0
+    button #nav:group:data @21,939,230,32 lb="Data" tab
+     text @31,947,188,16 t="Data"
+     image @227,948,14,14 deco
+    generic #nav:group:data:wrap @21,973,230,0
+    button #nav:group:effects @21,975,230,32 lb="Effects" tab
+     text @31,983,188,16 t="Effects"
+     image @227,984,14,14 deco
+    generic #nav:group:effects:wrap @21,1009,230,0
+    button #nav:group:modules @21,1011,230,32 lb="Modules" tab
+     text @31,1019,188,16 t="Modules"
+     image @227,1020,14,14 deco
+    generic #nav:group:modules:wrap @21,1045,230,0
+    button #nav:group:blocks @21,1047,230,32 lb="Blocks" tab
+     text @31,1055,188,16 t="Blocks"
+     image @227,1056,14,14 deco
+    generic #nav:group:blocks:wrap @21,1081,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,672,18 t="Motion / Scrubber"
+   radiogroup #theme @952,14,92,32 lb="Appearance"
+    generic #theme:glide @956,18,84,24
+     generic #theme:pre @956,18,54.67,24
+     generic #theme:pill @1010.67,18,29.33,24
+     generic #theme:post @1040,18,0,24
+    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
+     image @964,24,12,12 deco
+    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
+     image @992,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,566
+    generic #page-scrubber @280,68,800,550
+     generic @280,68,800,92
+      heading @280,68,800,34 t="Scrubber"
+      text @280,110,800,22 t="Multi-track time-positioned clip/keyframe timeline scrubber."
+      generic @280,140,800,20
+       generic @280,140,55.03,20
+        text @289,143.5,37.03,13 t="Motion"
+       text @343.03,142,122.4,16 t="weft_kit::Scrubber"
+     generic #scrubber-tracks @280,184,800,434
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Tracks and clips"
+       text @301,229,758,18 t="Click or drag the ruler to seek, pick a clip, zoom, or play."
+      generic @301,259,758,238
+       generic @301,259,758,238
+        generic #scrubber-demo @301,259,758,210
+         generic @314,272,732,28
+          button #scrubber-demo:play @314,272,28,28 lb="Play" tab
+           image @321,279,14,14 deco
+          text @350,278,78.35,16 t="Edit timeline"
+          generic @436.35,275.5,147.2,21
+           text #scrubber-demo:timecode @445.35,279.5,129.2,13 t="00:04.16 / 00:12.00"
+          generic @591.54,286,289.39,0
+          button #scrubber-demo:seek-back @888.93,274,24,24 lb="Step backward" tab
+           image @893.93,279,14,14 deco
+          button #scrubber-demo:seek-fwd @920.93,274,24,24 lb="Step forward" tab
+           image @925.93,279,14,14 deco
+          group #scrubber-demo:zoom @952.93,272,93.07,28 lb="Zoom"
+           button #scrubber-demo:zoom-1 @956.93,276,40.8,20 lb="Zoom 1×" ck tab
+            text @969.93,278,14.8,16 t="1×"
+           button #scrubber-demo:zoom-2 @999.73,276,42.27,20 lb="Zoom 2×" ck=false tab
+            text @1012.73,278,16.27,16 t="2×"
+         generic @314,310,732,146
+          slider #scrubber-demo:ruler @314,310,732,26 lb="Edit timeline timeline scrubber" tab
+           generic @315,311,104,24
+            text @323,316.5,45.13,13 t="TRACKS"
+           generic @419,311,1,24
+           generic @420,311,625,26
+            generic @428,315,34,19
+             text @428,315,34,13 t="00:00"
+             generic @444.5,330,1,4
+            generic @543,315,34,19
+             text @543,315,34,13 t="00:02"
+             generic @559.5,330,1,4
+            generic @658,315,34,19
+             text @658,315,34,13 t="00:04"
+             generic @674.5,330,1,4
+            generic @773,315,34,19
+             text @773,315,34,13 t="00:07"
+             generic @789.5,330,1,4
+            generic @888,315,34,19
+             text @888,315,34,13 t="00:09"
+             generic @904.5,330,1,4
+            generic @1003,315,34,19
+             text @1003,315,34,13 t="00:12"
+             generic @1019.5,330,1,4
+          generic @314,342,732,114
+           generic @314,342,732,34
+            generic @314,342,104,34
+             image @323,352.5,13,13 deco
+             text @342,351,35.56,16 t="Video"
+            generic @424,342,622,34
+             generic @427,346,616,26
+              generic @427,359,0,0
+              button #scrubber-demo:block-intro @427,346,154.47,26 lb="Clip Intro on Video" tab
+               generic @434,352,3,14
+               text @442,352.5,25.13,13 t="Intro"
+              generic @581.47,359,461.53,0
+             generic @427,346,616,26
+              generic @427,359,140.23,0
+              button #scrubber-demo:block-demo @567.23,346,295.47,26 lb="Clip Demo on Video" tab
+               generic @574.73,352,3,14
+               text @582.73,352.5,31.17,13 t="Demo"
+              generic @862.7,359,180.3,0
+             generic @427,346,616,26
+              generic @427,359,421.4,0
+              button #scrubber-demo:block-outro @848.4,346,194.6,26 lb="Clip Outro on Video" tab
+               generic @855.4,352,3,14
+               text @863.4,352.5,30.53,13 t="Outro"
+              generic @1043,359,0,0
+           generic @314,382,732,34
+            generic @314,382,104,34
+             image @323,392.5,13,13 deco
+             text @342,391,35.49,16 t="Audio"
+            generic @424,382,622,34
+             generic @427,386,616,26
+              generic @427,399,0,0
+              button #scrubber-demo:block-music @427,386,616,26 lb="Clip Music bed on Audio" tab
+               generic @434,392,3,14
+               text @442,392.5,55.21,13 t="Music bed"
+              generic @1043,399,0,0
+           generic @314,422,732,34
+            generic @314,422,104,34
+             image @323,432.5,13,13 deco
+             text @342,431,55.26,16 t="Captions"
+            generic @424,422,622,34
+             generic @427,426,616,26
+              generic @427,439,30.1,0
+              button #scrubber-demo:block-c1 @457.1,426,104.3,26 lb="Clip Hello on Captions" tab
+               generic @464.1,432,3,14
+               text @472.1,432.5,27.57,13 t="Hello"
+              generic @561.4,439,481.6,0
+             generic @427,426,616,26
+              generic @427,439,150.5,0
+              button #scrubber-demo:block-c2 @577.5,426,174.53,26 lb="Clip Meet weft on Captions" tab
+               generic @584.5,432,3,14
+               text @592.5,432.5,53.7,13 t="Meet weft"
+              generic @752.03,439,290.97,0
+          generic @424,327,620,129
+           generic #scrubber-demo:ph-pre @424,327,211.81,129
+           generic #scrubber-demo:ph @635.81,327,10,129
+            image @636.31,327,9,9 deco trim_end=1 trim_start=0
+            generic @640.06,336,1.5,120
+           generic #scrubber-demo:ph-post @645.81,327,398.19,129
+        generic @301,481,758,16
+         text #scrubber-note @301,481,170,16 t="4.2 s, zoom 1x, clip demo"
+      generic @301,509,758,40
+       generic @301,509,758,18
+        text @301,509,6.06,18 t="•"
+        text @315.06,509,743.94,18 t="The app moves the playhead while it plays; here a timer on the scrubber does."
+       generic @301,531,758,18
+        text @301,531,6.06,18 t="•"
+        text @315.06,531,743.94,18 t="Arrow keys seek once the ruler has the focus. A muted track dims its clips."
+      generic #scrubber-tracks:code @301,561,758,36
+       button #scrubber-tracks:code:header @301,561,758,36 lb="Code" tab
+        image #scrubber-tracks:code:header:chevron @313,572,14,14 deco
+        text @335,571,712,16 t="Code"
+       generic #scrubber-tracks:code:wrap @301,597,758,0
