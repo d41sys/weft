@@ -1785,6 +1785,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "compare_slider",
                 "composer",
                 "desktop_pro",
+                "document_meta",
                 "enterprise",
                 "hotkey_sheet",
                 "image_zoom",
