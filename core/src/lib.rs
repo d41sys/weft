@@ -171,7 +171,7 @@ pub use find::FindOptions;
 pub use formats::{Date, Formats, ListKind};
 pub use grid::Track;
 pub use icon::{Builtin, Icon, IconEl, IconError, icon};
-pub use image::{ImageFit, Picture, PictureState, image};
+pub use image::{CompressFormat, ImageFit, Picture, PictureState, compress, image};
 pub use list::list;
 pub use media::{
     Phase as VideoPhase, RecorderState, RecordingEvent, Sound, SoundPhase, SoundState, Video,

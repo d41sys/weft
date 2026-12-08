@@ -28,11 +28,13 @@
 //! other from them; with neither it is as large as the picture has pixels (and no wider than
 //! what holds it); with both, `ImageFit` says what the picture does in the box.
 
+mod compress;
 mod decode;
 mod decoded;
 pub(crate) mod encode;
 mod heic;
 mod icc;
+mod jpeg;
 
 use std::collections::{HashMap, VecDeque};
 use std::io::Read;
@@ -47,6 +49,7 @@ use weft_platform::Waker;
 
 use crate::el::{El, Role, el};
 
+pub use compress::{CompressFormat, compress};
 pub(crate) use decoded::Decoded;
 
 /// The size a picture is wanted at, in device px: the box that is the most it is drawn in.
