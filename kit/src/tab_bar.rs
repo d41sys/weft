@@ -8,7 +8,7 @@ use weft::{Act, Align, Builtin, Cx, El, Key, Popup, Role, col, row};
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::choice::Tone;
 use crate::dialog::{Edge, Sheet};
-use crate::tag::{Tag, TagSize};
+use crate::tag::{Tag, TagSize, corner_count};
 
 /// What a [`TabBarItem`] shows over its icon.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -16,7 +16,7 @@ pub enum TabBadge {
     /// Nothing.
     #[default]
     None,
-    /// A count, "9+" past nine; zero shows nothing.
+    /// A count, "99+" past 99; zero shows nothing.
     Count(u32),
     /// A dot, when no number is worth showing.
     Dot,
@@ -29,6 +29,7 @@ pub struct TabBarItem {
     label: String,
     icon: Builtin,
     badge: TabBadge,
+    badge_name: String,
 }
 
 impl TabBarItem {
@@ -39,12 +40,15 @@ impl TabBarItem {
             label: label.into(),
             icon,
             badge: TabBadge::None,
+            badge_name: String::new(),
         }
     }
 
-    /// A count or a dot over the icon.
-    pub fn badge(mut self, badge: TabBadge) -> Self {
+    /// A count or a dot over the icon, and the tab's name for tools while it shows
+    /// ("Inbox, 3 unread", "Inbox, new"): the app's words, as the kit has none.
+    pub fn badge(mut self, badge: TabBadge, name: impl Into<String>) -> Self {
         self.badge = badge;
+        self.badge_name = name.into();
         self
     }
 
@@ -170,14 +174,26 @@ impl<S: 'static> TabBar<S> {
             .border(1.0, t.colors.line);
         for (i, item) in self.items.into_iter().enumerate() {
             let here = self.selected.as_deref() == Some(item.href.as_str());
-            let spoken = match item.badge {
-                TabBadge::Count(n) if n > 0 => format!("{}, {n} unread", item.label),
-                TabBadge::Dot => format!("{}, new", item.label),
-                _ => item.label.clone(),
+            let shows_badge =
+                matches!(item.badge, TabBadge::Count(n) if n > 0) || item.badge == TabBadge::Dot;
+            let spoken = if shows_badge && !item.badge_name.is_empty() {
+                item.badge_name.clone()
+            } else {
+                item.label.clone()
             };
             let go = self.on_navigate.clone();
             let href = item.href.clone();
-            let mut b = tab(format!("{key}:{i}"), item.label, item.icon, here)
+            let mut b = tab(format!("{key}:{i}"), item.label, item.icon, here);
+            match item.badge {
+                TabBadge::Count(n) if n > 0 => {
+                    b = b.corner(corner_count(cx, n, TagSize::XSmall, t.colors.raised));
+                }
+                TabBadge::Dot => {
+                    b = b.corner(Tag::dot("").tone(Tone::Danger).build(cx).a11y_hidden(true));
+                }
+                _ => {}
+            }
+            let mut b = b
                 .on_press(move |s, a| {
                     if let Some(f) = &go {
                         f(s, a, &href);
@@ -189,19 +205,6 @@ impl<S: 'static> TabBar<S> {
                 .grow(1.0);
             if here {
                 b = b.current();
-            }
-            let mark = match item.badge {
-                TabBadge::Count(n) if n > 0 => Some(
-                    Tag::new(if n > 9 { "9+".into() } else { n.to_string() })
-                        .tone(Tone::Danger)
-                        .size(TagSize::Small)
-                        .build(cx),
-                ),
-                TabBadge::Dot => Some(Tag::dot("New").tone(Tone::Danger).build(cx)),
-                _ => None,
-            };
-            if let Some(m) = mark {
-                b = b.child(m.a11y_hidden(true).absolute().top(2.0).right(t.spacing.s3));
             }
             bar = bar.child(b);
         }

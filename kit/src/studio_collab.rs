@@ -837,6 +837,32 @@ impl PhotoViewerItem {
     }
 }
 
+/// The words a [`PhotoViewer`] says, which the app gives (the kit has none of its own). Each
+/// left empty is not said.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct PhotoViewerLabels {
+    /// What the card says with no photos ("No photos").
+    pub empty: String,
+    /// The button that opens the lightbox ("Open").
+    pub open: String,
+    /// The lightbox's name with no photo in it ("Photo viewer").
+    pub viewer: String,
+    /// The zoom buttons ("Zoom out", "Reset zoom", "Zoom in").
+    pub zoom_out: String,
+    /// See `zoom_out`.
+    pub zoom_reset: String,
+    /// See `zoom_out`.
+    pub zoom_in: String,
+    /// The button that closes the lightbox ("Close").
+    pub close: String,
+    /// The arrows ("Previous photo", "Next photo").
+    pub previous: String,
+    /// See `previous`.
+    pub next: String,
+    /// What the lightbox says under a photo with no caption ("← → to browse, Esc to close").
+    pub hint: String,
+}
+
 /// Fullscreen modal lightbox gallery (`build_overlay`) paired with a clean inline preview card
 /// and selectable filmstrip trigger (`build`).
 ///
@@ -845,6 +871,7 @@ impl PhotoViewerItem {
 /// clickable bottom thumbnail filmstrip.
 pub struct PhotoViewer<S> {
     key: Key,
+    labels: PhotoViewerLabels,
     items: Vec<PhotoViewerItem>,
     current: usize,
     zoom: f32,
@@ -855,9 +882,10 @@ pub struct PhotoViewer<S> {
 }
 
 impl<S: 'static> PhotoViewer<S> {
-    /// Creates a photo viewer for `items` positioned at `current`.
+    /// Creates a photo viewer saying `labels`, for `items` positioned at `current`.
     pub fn new(
         key: impl Into<Key>,
+        labels: PhotoViewerLabels,
         items: impl IntoIterator<Item = PhotoViewerItem>,
         current: usize,
     ) -> PhotoViewer<S> {
@@ -869,6 +897,7 @@ impl<S: 'static> PhotoViewer<S> {
         };
         PhotoViewer {
             key: key.into(),
+            labels,
             items: list,
             current: idx,
             zoom: 1.0,
@@ -920,7 +949,7 @@ impl<S: 'static> PhotoViewer<S> {
                 t,
                 CardStyle::Raised,
                 col().key(self.key).w_full().pad(t.spacing.s4).child(
-                    text("No photos in gallery")
+                    text(self.labels.empty)
                         .font_size(t.text.sm.size)
                         .color(c.text_muted),
                 ),
@@ -931,16 +960,14 @@ impl<S: 'static> PhotoViewer<S> {
         let cur = self.current.min(total - 1);
         let active = &self.items[cur];
 
-        let mut open_btn = Button::new(format!("{k}:open"), "Open lightbox")
+        let mut open_btn = Button::new(format!("{k}:open"), self.labels.open.clone())
             .size(ButtonSize::Compact)
             .icon(Builtin::Expand);
         if let Some(on_open) = &self.on_open {
             let f = Rc::clone(on_open);
             open_btn = open_btn.on_press(move |s, a| f(s, a, cur));
         }
-        let open_btn = open_btn
-            .build(cx)
-            .label(format!("Open {} in lightbox", active.title));
+        let open_btn = open_btn.build(cx);
 
         let mut strip = row().w_full().gap(8.0);
         for (i, item) in self.items.iter().enumerate() {
@@ -970,9 +997,7 @@ impl<S: 'static> PhotoViewer<S> {
                 );
             if let Some(ref on_sel) = self.on_select {
                 let f = Rc::clone(on_sel);
-                thumb = thumb.on_press(format!("Select photo {}", item.title), move |s, a| {
-                    f(s, a, i)
-                });
+                thumb = thumb.on_press(item.title.clone(), move |s, a| f(s, a, i));
             }
             strip = strip.child(thumb.build(cx).w(0.0).grow(1.0).gap(4.0));
         }
@@ -1068,7 +1093,7 @@ impl<S: 'static> PhotoViewer<S> {
         let active = self.items.get(cur);
         let title_str = active
             .map(|a| a.title.clone())
-            .unwrap_or_else(|| "Photo viewer".to_string());
+            .unwrap_or_else(|| self.labels.viewer.clone());
         let caption_str = active.and_then(|a| a.caption.clone());
         let meta_str = active.and_then(|a| a.meta.clone());
         let counter = if total == 0 {
@@ -1109,19 +1134,19 @@ impl<S: 'static> PhotoViewer<S> {
             )
             .child(mk_zoom_btn(
                 "zoom-out",
-                "Zoom out",
+                &self.labels.zoom_out,
                 "−",
                 (zoom - 0.25).max(0.5),
             ))
             .child(mk_zoom_btn(
                 "zoom-reset",
-                "Reset zoom to 100%",
+                &self.labels.zoom_reset,
                 &format!("{:.0}%", zoom * 100.0),
                 1.0,
             ))
             .child(mk_zoom_btn(
                 "zoom-in",
-                "Zoom in",
+                &self.labels.zoom_in,
                 "+",
                 (zoom + 0.25).min(2.5),
             ));
@@ -1129,10 +1154,14 @@ impl<S: 'static> PhotoViewer<S> {
         if let Some(ref on_close) = self.on_close {
             let on_close = Rc::clone(on_close);
             top_bar = top_bar.child(
-                IconButton::new(format!("{k}:close"), "Close photo viewer", Builtin::Close)
-                    .size(ButtonSize::XSmall)
-                    .on_press(move |s, a| on_close(s, a))
-                    .build(cx),
+                IconButton::new(
+                    format!("{k}:close"),
+                    self.labels.close.clone(),
+                    Builtin::Close,
+                )
+                .size(ButtonSize::XSmall)
+                .on_press(move |s, a| on_close(s, a))
+                .build(cx),
             );
         }
 
@@ -1155,13 +1184,13 @@ impl<S: 'static> PhotoViewer<S> {
         };
         let prev_btn = nav_btn(
             "prev",
-            "Previous photo",
+            &self.labels.previous,
             Builtin::ChevronLeft,
             (cur + total.max(1) - 1) % total.max(1),
         );
         let next_btn = nav_btn(
             "next",
-            "Next photo",
+            &self.labels.next,
             Builtin::ChevronRight,
             (cur + 1) % total.max(1),
         );
@@ -1196,13 +1225,11 @@ impl<S: 'static> PhotoViewer<S> {
         // Caption & metadata bar
         let mut meta_bar = row().w_full().align(Align::Center).gap(10.0);
         meta_bar = meta_bar.child(
-            text(caption_str.unwrap_or_else(|| {
-                "Use Left/Right arrows to browse, Escape to close.".to_string()
-            }))
-            .grow(1.0)
-            .font_size(t.text.sm.size)
-            .color(c.text_body)
-            .max_lines(2),
+            text(caption_str.unwrap_or_else(|| self.labels.hint.clone()))
+                .grow(1.0)
+                .font_size(t.text.sm.size)
+                .color(c.text_body)
+                .max_lines(2),
         );
         if let Some(meta) = meta_str {
             meta_bar = meta_bar.child(
@@ -1238,7 +1265,7 @@ impl<S: 'static> PhotoViewer<S> {
                 );
             if let Some(ref on_sel) = self.on_select {
                 let f = Rc::clone(on_sel);
-                thumb = thumb.on_press(format!("View {}", item.title), move |s, a| f(s, a, i));
+                thumb = thumb.on_press(item.title.clone(), move |s, a| f(s, a, i));
             }
             filmstrip = filmstrip.child(
                 thumb

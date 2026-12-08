@@ -1,8 +1,9 @@
 //! Modern file upload [`FileDropzone`] and [`UploadFile`] queue with progress bars and file icons.
 
+use std::path::PathBuf;
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Family, Key, Role, col, el, icon, row, text};
+use weft::{Act, Align, Builtin, Cx, DropPhase, El, Family, Key, Role, col, el, icon, row, text};
 
 use crate::button::{ButtonSize, IconButton};
 use crate::card::{CardStyle, card_frame};
@@ -10,6 +11,8 @@ use crate::choice::Tone;
 use crate::file_kind::FileKind;
 use crate::look::{Action, Handler, hover_surface, pressable, quick};
 use crate::progress::ProgressBar;
+
+type DragHandler<S> = Rc<dyn Fn(&mut S, bool)>;
 
 /// One queued or uploading file displayed inside a [`FileDropzone`].
 #[derive(Clone, Debug, PartialEq)]
@@ -39,46 +42,64 @@ impl UploadFile {
     }
 }
 
+/// The words a [`FileDropzone`] says, which the app gives (the kit has none of its own).
+#[derive(Clone)]
+pub struct FileDropzoneLabels {
+    /// The headline, and the zone's name for tools ("Drop files to upload").
+    pub title: String,
+    /// The caption under it ("PNG, PDF or ZIP · up to 25 MB").
+    pub hint: String,
+    /// The browse button ("Browse files").
+    pub browse: String,
+    /// The name of the button that removes a file, for its file name ("Remove report.pdf").
+    pub remove: Rc<dyn Fn(&str) -> String>,
+    /// The name of a file's progress bar, for its file name ("Uploading report.pdf").
+    pub uploading: Rc<dyn Fn(&str) -> String>,
+}
+
+impl Default for FileDropzoneLabels {
+    /// No words; a file's controls are named by the file name alone.
+    fn default() -> FileDropzoneLabels {
+        FileDropzoneLabels {
+            title: String::new(),
+            hint: String::new(),
+            browse: String::new(),
+            remove: Rc::new(str::to_string),
+            uploading: Rc::new(str::to_string),
+        }
+    }
+}
+
 /// A file drop & browse zone with clean bordered target, accepted-types caption, and an optional
-/// attached file queue showing per-file progress and remove buttons.
+/// attached file queue showing per-file progress and remove buttons. Files dragged from other
+/// programs go to [`FileDropzone::on_drop`]; [`FileDropzone::on_drag`] hears them come over the
+/// zone and leave it, for the app to keep and give back to [`FileDropzone::active`].
 pub struct FileDropzone<S> {
     key: Key,
-    title: String,
-    hint: String,
-    browse_label: String,
+    labels: FileDropzoneLabels,
     active: bool,
     disabled: bool,
     files: Vec<UploadFile>,
     on_browse: Option<Action<S>>,
     on_remove: Option<Handler<S, usize>>,
+    on_drag: Option<DragHandler<S>>,
+    on_drop: Option<Handler<S, Vec<PathBuf>>>,
 }
 
 impl<S: 'static> FileDropzone<S> {
-    /// Creates a file dropzone with `key` and headline `title`.
-    pub fn new(key: impl Into<Key>, title: impl Into<String>) -> FileDropzone<S> {
+    /// Creates a file dropzone with `key`, saying `labels`.
+    pub fn new(key: impl Into<Key>, labels: FileDropzoneLabels) -> FileDropzone<S> {
         FileDropzone {
             key: key.into(),
-            title: title.into(),
-            hint: "PNG, PDF, Rust or ZIP · up to 25 MB".to_string(),
-            browse_label: "Browse files".to_string(),
+            labels,
             active: false,
             disabled: false,
             files: Vec::new(),
             on_browse: None,
             on_remove: None,
+            on_drag: None,
+            on_drop: None,
         }
-    }
-
-    /// Sets the helper caption below the title.
-    pub fn hint(mut self, hint: impl Into<String>) -> Self {
-        self.hint = hint.into();
-        self
-    }
-
-    /// Sets the label of the inline browse action button.
-    pub fn browse_label(mut self, label: impl Into<String>) -> Self {
-        self.browse_label = label.into();
-        self
     }
 
     /// Highlights the dropzone border/surface while an external file drag hovers over it.
@@ -105,6 +126,19 @@ impl<S: 'static> FileDropzone<S> {
         self
     }
 
+    /// Hears `true` when files dragged from another program come over the zone, and `false`
+    /// when they leave it or are dropped: what to give [`FileDropzone::active`].
+    pub fn on_drag(mut self, f: impl Fn(&mut S, bool) + 'static) -> Self {
+        self.on_drag = Some(Rc::new(f));
+        self
+    }
+
+    /// Hears the files dropped on the zone. Nothing is opened or read.
+    pub fn on_drop(mut self, f: impl Fn(&mut S, &mut Act, Vec<PathBuf>) + 'static) -> Self {
+        self.on_drop = Some(Rc::new(f));
+        self
+    }
+
     /// Called with the index of a file removed from the queue.
     pub fn on_remove(mut self, f: impl Fn(&mut S, &mut Act, usize) + 'static) -> Self {
         self.on_remove = Some(Rc::new(f));
@@ -128,7 +162,7 @@ impl<S: 'static> FileDropzone<S> {
             .key(format!("{}:zone", self.key))
             .role(Role::Button)
             .pressed_scale(crate::look::PRESS_SCALE)
-            .label(self.title.clone())
+            .label(self.labels.title.clone())
             .w_full()
             .align(Align::Center)
             .gap(t.spacing.s2)
@@ -161,13 +195,13 @@ impl<S: 'static> FileDropzone<S> {
                     .align(Align::Center)
                     .gap(2.0)
                     .child(
-                        text(self.title)
+                        text(self.labels.title)
                             .font_size(t.text.sm.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_strong),
                     )
                     .child(
-                        text(self.hint)
+                        text(self.labels.hint)
                             .font_size(t.text.xs.size)
                             .color(c.text_muted),
                     ),
@@ -176,7 +210,7 @@ impl<S: 'static> FileDropzone<S> {
                 card_frame(t, CardStyle::Panel, row())
                     .pad_xy(10.0, 5.0)
                     .child(
-                        text(self.browse_label)
+                        text(self.labels.browse)
                             .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_strong),
@@ -187,6 +221,20 @@ impl<S: 'static> FileDropzone<S> {
             zone = zone.pressed_scale(crate::look::PRESS_SCALE_CARD);
             if let Some(cb) = self.on_browse {
                 zone = zone.on_press_with(move |s, a| cb(s, a));
+            }
+            if self.on_drag.is_some() || self.on_drop.is_some() {
+                let (drag, drop) = (self.on_drag, self.on_drop);
+                zone = zone.on_drop_with(move |s, a, ev| {
+                    if let Some(f) = &drag {
+                        f(s, ev.phase == DropPhase::Enter);
+                    }
+                    if ev.phase == DropPhase::Drop
+                        && !ev.paths.is_empty()
+                        && let Some(f) = &drop
+                    {
+                        f(s, a, ev.paths.clone());
+                    }
+                });
             }
         }
         let zone = pressable(t, zone, self.disabled);
@@ -237,7 +285,7 @@ impl<S: 'static> FileDropzone<S> {
                     header = header.child(
                         IconButton::new(
                             format!("{}:rm:{i}", self.key),
-                            format!("Remove {}", file.name),
+                            (self.labels.remove)(&file.name),
                             Builtin::Close,
                         )
                         .size(ButtonSize::XSmall)
@@ -259,7 +307,7 @@ impl<S: 'static> FileDropzone<S> {
                     card = card.child(
                         ProgressBar::new(
                             format!("{}:progress:{i}", self.key),
-                            format!("Uploading {}", file.name),
+                            (self.labels.uploading)(&file.name),
                         )
                         .value(Some(f64::from(p)))
                         .build(cx)

@@ -72,6 +72,8 @@ pub enum TextInk {
     Muted,
     /// `text_faint`: placeholders and what is out of reach.
     Faint,
+    /// `on_accent`: words on an accent fill.
+    OnAccent,
 }
 
 /// The colour of words: one of the text inks, or a tone.
@@ -88,6 +90,7 @@ fn ink(t: &Theme, ink: Ink) -> weft::Color {
         Ink::Text(TextInk::Body) => c.text_body,
         Ink::Text(TextInk::Muted) => c.text_muted,
         Ink::Text(TextInk::Faint) => c.text_faint,
+        Ink::Text(TextInk::OnAccent) => c.on_accent,
         Ink::Tone(Tone::Neutral) => tone_color(t, Tone::Neutral),
         Ink::Tone(tone) => tone_ink(t, tone),
     }

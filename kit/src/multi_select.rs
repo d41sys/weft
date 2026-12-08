@@ -104,12 +104,48 @@ impl MultiSelectOption {
 
 type MultiSelectGetter<S> = fn(&mut S) -> &mut MultiSelectModel;
 
+/// The words a [`MultiSelect`] says, which the app gives (the kit has none of its own).
+#[derive(Clone)]
+pub struct MultiSelectLabels {
+    /// The control's name for tools ("Tags").
+    pub name: String,
+    /// What the trigger says with nothing chosen ("Select options…").
+    pub placeholder: String,
+    /// The filter field's name ("Filter options").
+    pub filter: String,
+    /// What the empty filter field says ("Filter…").
+    pub filter_placeholder: String,
+    /// What the list says when the filter matches nothing ("No matches").
+    pub no_matches: String,
+    /// The footer for this many chosen options ("3 selected").
+    pub selected: Rc<dyn Fn(usize) -> String>,
+    /// The button that clears the choice ("Clear").
+    pub clear: String,
+    /// The same button's name for tools ("Clear all").
+    pub clear_all: String,
+}
+
+impl Default for MultiSelectLabels {
+    /// No words; the footer is the bare count.
+    fn default() -> MultiSelectLabels {
+        MultiSelectLabels {
+            name: String::new(),
+            placeholder: String::new(),
+            filter: String::new(),
+            filter_placeholder: String::new(),
+            no_matches: String::new(),
+            selected: Rc::new(|n| n.to_string()),
+            clear: String::new(),
+            clear_all: String::new(),
+        }
+    }
+}
+
 /// A searchable multi-select control showing selected options as removable chips inside a clean
 /// single-border trigger shell, with a filterable popover list and clear-all action.
 pub struct MultiSelect<S> {
     key: Key,
-    label: String,
-    placeholder: String,
+    labels: MultiSelectLabels,
     options: Vec<MultiSelectOption>,
     selected: Vec<String>,
     max_chips: usize,
@@ -119,17 +155,17 @@ pub struct MultiSelect<S> {
 }
 
 impl<S: 'static> MultiSelect<S> {
-    /// Creates a multi-select with `options` and currently `selected` option values.
+    /// Creates a multi-select saying `labels`, with `options` and currently `selected` option
+    /// values.
     pub fn new(
         key: impl Into<Key>,
-        label: impl Into<String>,
+        labels: MultiSelectLabels,
         options: impl IntoIterator<Item = MultiSelectOption>,
         selected: impl IntoIterator<Item = impl Into<String>>,
     ) -> MultiSelect<S> {
         MultiSelect {
             key: key.into(),
-            label: label.into(),
-            placeholder: "Select options…".to_string(),
+            labels,
             options: options.into_iter().collect(),
             selected: selected.into_iter().map(Into::into).collect(),
             max_chips: 4,
@@ -137,12 +173,6 @@ impl<S: 'static> MultiSelect<S> {
             get: None,
             on_change: None,
         }
-    }
-
-    /// Sets placeholder text shown when no options are selected.
-    pub fn placeholder(mut self, text: impl Into<String>) -> Self {
-        self.placeholder = text.into();
-        self
     }
 
     /// Caps the number of visible chips in the trigger before collapsing into a `+N` counter.
@@ -174,7 +204,7 @@ impl<S: 'static> MultiSelect<S> {
         let mut chips = wrap_row().grow(1.0).align(Align::Center).gap(5.0);
         if self.selected.is_empty() {
             chips = chips.child(
-                text(self.placeholder.clone())
+                text(self.labels.placeholder.clone())
                     .font_size(crate::look::input_font_size(t))
                     .color(c.text_muted),
             );
@@ -216,7 +246,7 @@ impl<S: 'static> MultiSelect<S> {
         let mut trig = InputShell::new()
             .key(anchor_key.clone())
             .role(Role::ComboBox)
-            .label(self.label.clone())
+            .label(self.labels.name.clone())
             .focused(focused)
             .multiline(true)
             .pad_x(if self.selected.is_empty() { 10.0 } else { 6.0 }, 10.0)
@@ -258,9 +288,9 @@ impl<S: 'static> MultiSelect<S> {
         let search_key = format!("{}:search", self.key);
         let search_focused = cx.is_focused(&search_key);
         let mut search = text_field(search_key)
-            .label("Filter options")
+            .label(self.labels.filter.clone())
             .value(&self.model.query)
-            .placeholder("Filter…")
+            .placeholder(&self.labels.filter_placeholder)
             .w_full()
             .h(30.0)
             .align(Align::Center)
@@ -303,7 +333,7 @@ impl<S: 'static> MultiSelect<S> {
         if filtered.is_empty() {
             list = list.child(
                 row().w_full().pad(10.0).center().child(
-                    Text::new("No matches")
+                    Text::new(self.labels.no_matches.clone())
                         .size(TypeSize::Xs)
                         .ink(TextInk::Muted)
                         .build(cx),
@@ -336,7 +366,7 @@ impl<S: 'static> MultiSelect<S> {
             .pad_xy(8.0, 6.0)
             .gap(8.0)
             .child(
-                Text::new(format!("{} selected", self.selected.len()))
+                Text::new((self.labels.selected)(self.selected.len()))
                     .size(TypeSize::Xs)
                     .ink(TextInk::Muted)
                     .build(cx)
@@ -347,17 +377,17 @@ impl<S: 'static> MultiSelect<S> {
         {
             let f = Rc::clone(on_change);
             footer = footer.child(
-                Button::new(format!("{}:clear", self.key), "Clear")
+                Button::new(format!("{}:clear", self.key), self.labels.clear.clone())
                     .variant(ButtonVariant::Ghost)
                     .size(ButtonSize::XSmall)
                     .on_press(move |s, a| f(s, a, Vec::new()))
                     .build(cx)
-                    .label("Clear all"),
+                    .label(self.labels.clear_all.clone()),
             );
         }
 
         let panel = col()
-            .w(260.0)
+            .min_w(260.0)
             .child(
                 row()
                     .w_full()
@@ -388,6 +418,7 @@ impl<S: 'static> MultiSelect<S> {
             .key(format!("{}:ov", self.key))
             .clip()
             .anchor(anchor_key)
+            .match_anchor_width()
             .placement(
                 Placement::default()
                     .side(Side::Bottom)

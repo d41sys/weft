@@ -11,13 +11,14 @@ use weft::{Builtin, Cx, El, KeyEvent, Rect, Runtime, col, text};
 use weft_gfx::Cmd;
 use weft_kit::{
     AiModelSpec, AiWorkspaceBlock, AnchorToc, ApiKeyEntry, ApiKeyManager, AuthCard, AuthMode,
-    BillingCycle, CommentEntry, CommentThread, CronBuilder, Currency, CurrencyInput,
-    DashboardBlock, DashboardKpi, EqBand, Equalizer, LineSeries, ModelSelector, NavigationRail,
-    NotifFilter, NotificationCenter, NotificationItem, OnboardingBlock, OnboardingRole, PieSlice,
-    PinPad, PricingTable, PricingTier, QueryBuilder, QueryCombinator, QueryRule, RailItem,
-    ReactionBar, ReactionItem, RichAction, RichTextToolbar, SettingsPageBlock, SettingsTab,
-    SpeedDial, SpeedDialAction, TocHeading, Tone, UsageMeter, UsageQuota, Wizard, WizardStep,
-    WorkspaceOption, WorkspaceSwitcher,
+    BillingCycle, CommentEntry, CommentThread, CommentThreadLabels, CronBuilder, Currency,
+    CurrencyInput, DashboardBlock, DashboardKpi, EqBand, Equalizer, LineSeries, ModelSelector,
+    NavigationRail, NotifFilter, NotificationCenter, NotificationCenterLabels, NotificationItem,
+    OnboardingBlock, OnboardingRole, PieSlice, PinPad, PricingTable, PricingTableLabels,
+    PricingTier, QueryBuilder, QueryCombinator, QueryRule, RailItem, ReactionBar, ReactionItem,
+    RichAction, RichTextToolbar, SettingsPageBlock, SettingsTab, SpeedDial, SpeedDialAction,
+    TocHeading, Tone, UsageMeter, UsageQuota, Wizard, WizardStep, WorkspaceOption,
+    WorkspaceSwitcher,
 };
 
 fn rect_encloses(outer: Rect, inner: Rect) -> bool {
@@ -204,6 +205,7 @@ fn app_patterns_controls_show_visible_focus_indicators() {
             .child(
                 NotificationCenter::new(
                     "nc",
+                    NotificationCenterLabels::default(),
                     [NotificationItem::new(
                         "1",
                         "Build passed",
@@ -232,6 +234,7 @@ fn app_patterns_controls_show_visible_focus_indicators() {
             .child(
                 CommentThread::new(
                     "ct",
+                    CommentThreadLabels::default(),
                     [CommentEntry::new("Ada", "1m", "Looks clean", Tone::Accent)],
                 )
                 .draft("Ship it")
@@ -240,6 +243,7 @@ fn app_patterns_controls_show_visible_focus_indicators() {
             .child(
                 PricingTable::new(
                     "price",
+                    PricingTableLabels::default(),
                     [PricingTier::new("pro", "Pro", 20, 16, ["GPU rendering"])],
                     BillingCycle::Monthly,
                     "pro",
@@ -249,6 +253,7 @@ fn app_patterns_controls_show_visible_focus_indicators() {
             .child(
                 NavigationRail::new(
                     "rail",
+                    "Navigation rail",
                     [RailItem::new("home", "Home", Builtin::Folder)],
                     "home",
                 )
@@ -257,6 +262,7 @@ fn app_patterns_controls_show_visible_focus_indicators() {
             .child(
                 NavigationRail::new(
                     "crail",
+                    "Navigation rail",
                     [RailItem::new("chat", "Chats", Builtin::Bot)],
                     "chat",
                 )
@@ -288,7 +294,7 @@ fn app_patterns_controls_show_visible_focus_indicators() {
         "nc:tab:All",
         "nc:mark-all",
         "nc:n:1",
-        "rx:rocket",
+        "rxbar:rocket",
         "ct:resolve",
         "ct:send",
         "price:cyc:Monthly",

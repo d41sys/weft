@@ -3,8 +3,8 @@
 use weft::{Cx, El, Family, Role, el, text};
 
 /// Code inside a sentence (Once UI's `InlineCode`): the monospace face on the theme's code
-/// surface, with the prose's code padding and a small radius, at the size of the words around
-/// it. It never breaks across lines; put it in a `wrap_row` with the words for a sentence that
+/// surface, with a padding that keeps it to the height of the line and a small radius, at the
+/// size of the words around it. It never breaks across lines; put it in a `wrap_row` with the words for a sentence that
 /// wraps.
 pub struct InlineCode {
     code: String,
@@ -30,11 +30,10 @@ impl InlineCode {
     /// Builds the code.
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let p = &t.prose;
         let size = self.size.unwrap_or(t.text.sm.size);
         el().role(Role::Text)
             .label(self.code.clone())
-            .pad_xy(p.code_pad_x, p.code_pad_y)
+            .pad_xy(t.spacing.s1 + 1.0, 1.0)
             .radius(t.radii.small)
             .fill(t.code.surface)
             .border(1.0, t.colors.line)

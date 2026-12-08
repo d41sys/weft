@@ -5,8 +5,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Family, Justify, Key, Path, Point, Rect, Role, TextAlign,
-    col, el, icon, path, row, text,
+    Act, Align, Builtin, Color, ColorExt, Cx, El, Family, Justify, Key, Path, Point, Rect, Role,
+    TextAlign, col, el, icon, path, row, text,
 };
 
 use crate::button::ButtonSize;
@@ -14,8 +14,8 @@ use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, expand_spring, held, hover, hover_selected, hover_surface, pressable, quick,
-    selected_fill, tone_color, tone_ink, tone_tint,
+    Action, Handler, expand_spring, held, hover, hover_selected, ink_on_fill, pressable, quick,
+    selected_fill, tone_color, tone_ink, tone_on_surface, tone_tint,
 };
 use crate::progress::ProgressBar;
 use crate::segment_track::{Segment, SegmentTrack};
@@ -122,7 +122,9 @@ impl<S: 'static> DynamicIsland<S> {
         let pill_border = Color::rgba8(255, 255, 255, if dark { 28 } else { 36 });
         let fg = Color::WHITE;
         let fg_muted = Color::rgba8(255, 255, 255, 165);
-        let dot_col = tone_color(t, self.tone);
+        // The pill is dark in both schemes, so its tone comes from the pill, not the theme's
+        // page: a near-black accent would vanish on it.
+        let dot_col = tone_on_surface(t, self.tone, pill_bg);
 
         let (target_w, radius) = match self.state {
             IslandState::Compact => (214.0, 18.0),
@@ -134,7 +136,12 @@ impl<S: 'static> DynamicIsland<S> {
             .w_full()
             .align(Align::Center)
             .gap(8.0)
-            .child(StatusIndicator::tone(self.tone).dot_only().build(cx))
+            .child(
+                StatusIndicator::tone(self.tone)
+                    .color(dot_col)
+                    .dot_only()
+                    .build(cx),
+            )
             .child(
                 text(self.title.clone())
                     .font_size(t.text.sm.size)
@@ -197,6 +204,7 @@ impl<S: 'static> DynamicIsland<S> {
                 ProgressBar::new(format!("{}:progress", self.key), self.title.clone())
                     .value(Some(f64::from(self.progress)))
                     .tone(self.tone)
+                    .colors(dot_col, dot_col.with_alpha(0.24))
                     .build(cx)
                     .w_full(),
             );
@@ -215,13 +223,13 @@ impl<S: 'static> DynamicIsland<S> {
                 .center()
                 .radius(t.radii.pill)
                 .fill(dot_col)
-                .hover_fill(hover_surface(t, dot_col))
+                .hover_fill(dot_col.mix(pill_bg, 0.14))
                 .animate(quick(t))
                 .child(
                     text("Inspect")
                         .font_size(t.text.xs.size)
                         .weight(t.text.weight.semibold)
-                        .color(Color::rgba8(12, 12, 14, 255)),
+                        .color(ink_on_fill(dot_col)),
                 );
             if let Some(cb) = self.on_action {
                 act_btn = act_btn.on_press_with(move |s, a| cb(s, a));

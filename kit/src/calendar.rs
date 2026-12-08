@@ -679,7 +679,7 @@ impl<S: 'static> Calendar<S> {
                                             TypeWeight::Regular
                                         })
                                         .ink(if today {
-                                            TextInk::Strong
+                                            TextInk::OnAccent
                                         } else if in_month {
                                             TextInk::Body
                                         } else {
@@ -814,7 +814,10 @@ impl<S: 'static> Calendar<S> {
                         .left(di as f32 * col_w)
                         .top(0.0)
                         .size(col_w, grid_h)
-                        .fill(tone_tint(t, Tone::Accent).with_alpha(0.35))
+                        .fill(
+                            c.accent
+                                .with_alpha(if t.scheme.is_dark() { 0.06 } else { 0.05 }),
+                        )
                         .a11y_hidden(true),
                 );
             }

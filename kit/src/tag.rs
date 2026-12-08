@@ -11,8 +11,8 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, PRESS_SCALE, PRESS_SCALE_COMPACT, held, hover, hover_surface, pressable, quick, snappy,
-    tone_color, tone_ink, tone_tint,
+    Action, PRESS_SCALE, PRESS_SCALE_COMPACT, count_words, held, hover, hover_surface, pressable,
+    quick, snappy, solid_danger_fill, tone_color, tone_ink, tone_tint,
 };
 
 /// Workflow or repository lifecycle state for [`Tag::workflow`].
@@ -461,6 +461,38 @@ impl<S: 'static> Tag<S> {
         }
         pill
     }
+}
+
+/// A count on the corner of a picture (unread mail on a bell): white on the solid danger fill,
+/// in a ring of `ring`, the surface it sits on, so it stands off the picture. Absolute; the
+/// caller places it. Tools do not hear it: the thing it marks says the count in its name.
+pub(crate) fn corner_count<S: 'static>(cx: &Cx, n: u32, size: TagSize, ring: Color) -> El<S> {
+    let t = cx.theme();
+    let h = size.height();
+    row()
+        .absolute()
+        .pad(2.0)
+        .radius(t.radii.pill)
+        .fill(ring)
+        .a11y_hidden(true)
+        .child(
+            row()
+                .h(h)
+                .min_w(h)
+                .shrink(0.0)
+                .align(Align::Center)
+                .justify(weft::Justify::Center)
+                .pad_xy((h * 0.25).round(), 0.0)
+                .radius(t.radii.pill)
+                .fill(solid_danger_fill(t))
+                .child(
+                    text(count_words(n))
+                        .font_size(size.glyph())
+                        .weight(t.text.weight.semibold)
+                        .color(Color::WHITE)
+                        .wrap(false),
+                ),
+        )
 }
 
 #[cfg(test)]

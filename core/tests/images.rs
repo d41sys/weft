@@ -101,6 +101,32 @@ fn a_png_is_decoded_off_the_thread_and_shows_its_pixels_premultiplied() {
     );
 }
 
+#[test]
+fn a_picture_a_view_only_asks_about_is_decoded_so_the_view_can_show_it_when_ready() {
+    // A view that waits for its picture before it draws it: a placeholder while loading.
+    fn wait_then_show(s: &App, cx: &Cx) -> El<App> {
+        match cx.picture(&s.picture) {
+            PictureState::Ready { .. } => col().child(image::<App>(&s.picture).key("img")),
+            _ => col().child(el().key("placeholder").size(10.0, 10.0)),
+        }
+    }
+    let pic = Picture::from_bytes(png_bytes());
+    let state = App {
+        picture: pic.clone(),
+        fit: ImageFit::Contain,
+        size: None,
+    };
+    let mut rt = Runtime::new(state, wait_then_show, (300.0, 300.0), 1.0, false);
+    assert!(rt.rect_of("placeholder").is_some());
+    assert!(rt.wait_for_pictures(WAIT));
+    let _ = rt.frame();
+    assert!(
+        rt.rect_of("img").is_some(),
+        "the view ran again once it was decoded"
+    );
+    assert_eq!(images(&mut rt).len(), 1);
+}
+
 fn weft_text_of(rt: &mut Runtime<App>, key: &str) -> String {
     fn find(n: &serde_json::Value, key: &str) -> Option<String> {
         if n["key"] == key {

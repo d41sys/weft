@@ -5,7 +5,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Builtin, Color, ColorExt, Cursor, Cx, El, Family, Icon, Key, Role, Theme, icon, row, text,
+    Act, Builtin, Color, ColorExt, Cursor, Cx, El, Family, Icon, Key, Role, Theme, el, icon, row,
+    text,
 };
 
 use crate::choice::Tone;
@@ -442,6 +443,7 @@ pub struct Button<S> {
     glyph: Option<Icon>,
     lead: Option<El<S>>,
     trailing: Option<Icon>,
+    corner: Option<El<S>>,
     stacked: bool,
     mono: bool,
 }
@@ -455,6 +457,7 @@ impl<S: 'static> Button<S> {
             glyph: None,
             lead: None,
             trailing: None,
+            corner: None,
             stacked: false,
             mono: false,
         }
@@ -487,6 +490,12 @@ impl<S: 'static> Button<S> {
     /// beside them. The button is as high as the two need, and at least its size's height.
     pub fn stacked(mut self, on: bool) -> Self {
         self.stacked = on;
+        self
+    }
+
+    /// A mark over the top right of the picture of a [`Button::stacked`] button: a count, a dot.
+    pub(crate) fn corner(mut self, mark: El<S>) -> Self {
+        self.corner = Some(mark);
         self
     }
 
@@ -537,7 +546,16 @@ impl<S: 'static> Button<S> {
         if self.parts.loading {
             stack = stack.child(self.parts.spinner(cx, skin.ink));
         } else if let Some(g) = self.glyph {
-            stack = stack.child(icon(g).size(size.glyph() + 4.0).color(skin.ink).el());
+            let side = size.glyph() + 4.0;
+            let picture = icon(g).size(side).color(skin.ink).el();
+            stack = stack.child(match self.corner {
+                // The mark starts past the middle of the picture and rides over its corner.
+                Some(mark) => el()
+                    .size(side, side)
+                    .child(picture)
+                    .child(mark.absolute().left(side * 0.55).top(-6.0)),
+                None => picture,
+            });
         }
         stack = stack.child(
             text(self.parts.label.clone())

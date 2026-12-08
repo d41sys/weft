@@ -195,9 +195,11 @@ impl PasswordStrength {
     }
 }
 
-/// Click-to-reveal redacted text or secret token pill (`Spoiler`).
+/// Click-to-reveal redacted text or secret token pill (`Spoiler`): a toggle named by its label,
+/// on while the secret shows.
 pub struct Spoiler<S> {
     key: Key,
+    label: String,
     secret: String,
     revealed: bool,
     mono: bool,
@@ -205,10 +207,16 @@ pub struct Spoiler<S> {
 }
 
 impl<S: 'static> Spoiler<S> {
-    /// Creates a click-to-reveal spoiler pill for `secret`.
-    pub fn new(key: impl Into<Key>, secret: impl Into<String>, revealed: bool) -> Spoiler<S> {
+    /// Creates a click-to-reveal spoiler pill for `secret`, named `label` ("API key").
+    pub fn new(
+        key: impl Into<Key>,
+        label: impl Into<String>,
+        secret: impl Into<String>,
+        revealed: bool,
+    ) -> Spoiler<S> {
         Spoiler {
             key: key.into(),
+            label: label.into(),
             secret: secret.into(),
             revealed,
             mono: true,
@@ -230,19 +238,13 @@ impl<S: 'static> Spoiler<S> {
 
     /// Builds the spoiler pill element.
     pub fn build(self, cx: &Cx) -> El<S> {
-        let (shown, glyph, variant, name) = if self.revealed {
-            (
-                self.secret,
-                Builtin::EyeOff,
-                ButtonVariant::Outline,
-                "Hide secret",
-            )
+        let (shown, glyph, variant) = if self.revealed {
+            (self.secret, Builtin::EyeOff, ButtonVariant::Outline)
         } else {
             (
                 "••••••••••••".to_string(),
                 Builtin::Eye,
                 ButtonVariant::Secondary,
-                "Reveal secret",
             )
         };
         let mut pill = Button::new(self.key, shown)
@@ -253,7 +255,7 @@ impl<S: 'static> Spoiler<S> {
         if let Some(f) = self.on_toggle {
             pill = pill.on_press(move |s, a| f(s, a));
         }
-        pill.build(cx).label(name)
+        pill.build(cx).label(self.label).checked(self.revealed)
     }
 }
 

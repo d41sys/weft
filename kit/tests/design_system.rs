@@ -477,6 +477,8 @@ fn every_design_system_component_mounts_and_interacts_cleanly() {
     );
     let mut nav = ListNav::new();
     assert!(nav.handle_key("ArrowDown", 3, |i| i != 1));
+    assert_eq!(nav.active(), Some(0));
+    assert!(nav.handle_key("ArrowDown", 3, |i| i != 1));
     assert_eq!(nav.active(), Some(2));
     let mut disc = DisclosureState::new(false);
     assert!(disc.toggle());
@@ -1296,6 +1298,242 @@ fn common_ui_bug_source_invariants() {
     );
 }
 
+/// Key names the kit matches key events against: words, but the platform's, not the app's.
+const KEY_NAMES: &[&str] = &[
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "Backspace",
+    "Delete",
+    "End",
+    "Enter",
+    "Escape",
+    "Home",
+    "PageDown",
+    "PageUp",
+    "Space",
+    "Tab",
+];
+
+/// The string literals of `code` (comments and tests already stripped), as written between the
+/// quotes, leaving out those a call that never reaches a person takes.
+fn string_literals(code: &str) -> Vec<&str> {
+    let bytes = code.as_bytes();
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < bytes.len() {
+        let b = bytes[i];
+        let ident_before = i > 0 && (bytes[i - 1].is_ascii_alphanumeric() || bytes[i - 1] == b'_');
+        // A char literal holding a quote: '"'.
+        if b == b'\'' && code[i..].starts_with("'\"'") {
+            i += 3;
+            continue;
+        }
+        if b == b'\'' && code[i..].starts_with("'\\\"'") {
+            i += 4;
+            continue;
+        }
+        // Raw string: r"..", r#".."#, br#".."#.
+        if (b == b'r' || (b == b'b' && bytes.get(i + 1) == Some(&b'r'))) && !ident_before {
+            let start = if b == b'b' { i + 2 } else { i + 1 };
+            let hashes = bytes[start..].iter().take_while(|&&c| c == b'#').count();
+            if bytes.get(start + hashes) == Some(&b'"') {
+                let body_start = start + hashes + 1;
+                let close = format!("\"{}", "#".repeat(hashes));
+                let len = code[body_start..]
+                    .find(&close)
+                    .unwrap_or(code.len() - body_start);
+                let ctx_start = code[..i].rfind('\n').map_or(0, |p| p + 1);
+                if !from_unspoken_call(&code[ctx_start..i]) {
+                    out.push(&code[body_start..body_start + len]);
+                }
+                i = body_start + len + close.len();
+                continue;
+            }
+        }
+        if b == b'"' {
+            let body_start = i + 1;
+            let mut j = body_start;
+            while j < bytes.len() && bytes[j] != b'"' {
+                j += if bytes[j] == b'\\' { 2 } else { 1 };
+            }
+            let ctx_start = code[..i].rfind('\n').map_or(0, |p| p + 1);
+            if !from_unspoken_call(&code[ctx_start..i]) {
+                out.push(&code[body_start..j.min(bytes.len())]);
+            }
+            i = j + 1;
+            continue;
+        }
+        i += 1;
+    }
+    out
+}
+
+/// Whether the line before a literal hands it to something only a developer reads: a key, a
+/// panic or assertion message, a debug formatter.
+fn from_unspoken_call(before: &str) -> bool {
+    let before = before.trim_end();
+    [
+        ".key(",
+        "key(format!(",
+        "Key::from(",
+        "expect(",
+        "panic!(",
+        "unreachable!(",
+        "assert!(",
+        "assert_eq!(",
+        "debug_assert!(",
+        "debug_assert_eq!(",
+        "env!(",
+        "include_str!(",
+    ]
+    .iter()
+    .any(|call| before.ends_with(call))
+}
+
+/// Whether a literal's text reads as English a person would see or hear: a capitalised word,
+/// or two words with a space between them. Placeholders, markup and key names are not.
+fn reads_as_english(body: &str) -> bool {
+    if body.contains('<') || KEY_NAMES.contains(&body) {
+        return false;
+    }
+    let mut text = String::with_capacity(body.len());
+    let mut depth = 0usize;
+    for ch in body.chars() {
+        match ch {
+            '{' => depth += 1,
+            '}' => depth = depth.saturating_sub(1),
+            _ if depth == 0 => text.push(ch),
+            _ => {}
+        }
+    }
+    let words: Vec<&str> = text
+        .split(|c: char| !c.is_alphabetic())
+        .filter(|w| w.chars().count() >= 2)
+        .collect();
+    let capitalised = words.iter().any(|w| {
+        let mut cs = w.chars();
+        cs.next().is_some_and(char::is_uppercase) && cs.all(char::is_lowercase)
+    });
+    capitalised || (!words.is_empty() && text.contains(' '))
+}
+
+/// `code` with the bodies of its `Debug` impls blanked: what they write is for developers.
+fn strip_debug_impls(code: &str) -> String {
+    let mut out = code.to_string();
+    let mut from = 0;
+    while let Some(at) = out[from..].find("Debug for ").map(|p| p + from) {
+        let Some(open) = out[at..].find('{').map(|p| p + at) else {
+            break;
+        };
+        let mut depth = 0usize;
+        let mut close = out.len();
+        for (i, b) in out.bytes().enumerate().skip(open) {
+            match b {
+                b'{' => depth += 1,
+                b'}' => {
+                    depth -= 1;
+                    if depth == 0 {
+                        close = i;
+                        break;
+                    }
+                }
+                _ => {}
+            }
+        }
+        out.replace_range(open + 1..close, "");
+        from = open + 1;
+    }
+    out
+}
+
+/// Literals that read as words but are notation, the same in every language: CSS colour and
+/// easing values a field shows and takes back.
+const NOT_ENGLISH: &[&str] = &[
+    "src/color_input.rs: \"hsl({h}°, {s}%, {l}%)\"",
+    "src/color_input.rs: \"rgb({r}, {g}, {b})\"",
+    "src/curve_editor.rs: \"cubic-bezier({:.2}, {:.2}, {:.2}, {:.2})\"",
+];
+
+/// The kit has no words of its own: the app passes every label, name and hint (a required
+/// parameter, or a `<Component>Labels` struct). English still in `kit/src` is a debt listed in
+/// `tests/english_baseline.txt`; the list may only shrink. A literal not on it fails, and so
+/// does an entry that no longer matches anything (delete the line).
+#[test]
+fn kit_source_has_no_new_english() {
+    use std::collections::BTreeSet;
+    use std::path::Path;
+
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut files = Vec::new();
+    collect_rs_files(&manifest.join("src"), &mut files);
+    files.sort();
+
+    let mut found = BTreeSet::new();
+    for path in &files {
+        let rel = path.strip_prefix(manifest).unwrap().to_string_lossy();
+        let code = strip_debug_impls(&strip_comments_and_tests(
+            &std::fs::read_to_string(path).expect("read source"),
+        ));
+        for body in string_literals(&code) {
+            if reads_as_english(body) {
+                found.insert(format!("{rel}: \"{body}\""));
+            }
+        }
+    }
+
+    let baseline_text = std::fs::read_to_string(manifest.join("tests/english_baseline.txt"))
+        .expect("read english_baseline.txt");
+    let baseline: BTreeSet<String> = baseline_text
+        .lines()
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+        .map(str::to_string)
+        .chain(NOT_ENGLISH.iter().map(|s| s.to_string()))
+        .collect();
+
+    let new: Vec<&String> = found.difference(&baseline).collect();
+    let gone: Vec<&String> = baseline.difference(&found).collect();
+    assert!(
+        new.is_empty(),
+        "English in kit/src that the app should pass in (a constructor parameter or a \
+         <Component>Labels struct):\n{}",
+        new.iter()
+            .map(|s| s.as_str())
+            .collect::<Vec<_>>()
+            .join("\n")
+    );
+    assert!(
+        gone.is_empty(),
+        "Entries in tests/english_baseline.txt (or NOT_ENGLISH) that no longer exist; delete \
+         them:\n{}",
+        gone.iter()
+            .map(|s| s.as_str())
+            .collect::<Vec<_>>()
+            .join("\n")
+    );
+}
+
+#[test]
+fn the_english_scan_tells_words_from_keys() {
+    let code = r##"
+let a = text("No matches");
+let b = format!("{}, {n} unread", label);
+let c = row().key(format!("{}:clear", key));
+let d = matches!(k, "ArrowDown");
+let e = "{k}-tab-{i}";
+let f = r#"<path d="M0 0"/>"#;
+let g = x.expect("Theme has a scheme");
+let h = "png";
+let q = '"'; let i = "two words";
+"##;
+    let english: Vec<&str> = string_literals(code)
+        .into_iter()
+        .filter(|b| reads_as_english(b))
+        .collect();
+    assert_eq!(english, ["No matches", "{}, {n} unread", "two words"]);
+}
+
 #[test]
 fn button_loading_and_icon_button_press_motion() {
     use weft::{Point, row};
@@ -1367,7 +1605,7 @@ fn button_loading_and_icon_button_press_motion() {
 #[test]
 fn active_command_and_multiselect_rows_do_not_dim_on_hover() {
     use weft_gfx::{Cmd, Paint};
-    use weft_kit::{MultiSelect, MultiSelectModel, MultiSelectOption};
+    use weft_kit::{MultiSelect, MultiSelectLabels, MultiSelectModel, MultiSelectOption};
 
     struct S {
         cmd: CommandModel,
@@ -1394,7 +1632,10 @@ fn active_command_and_multiselect_rows_do_not_dim_on_hover() {
             .child(
                 MultiSelect::new(
                     "ms",
-                    "Tags",
+                    MultiSelectLabels {
+                        name: "Tags".into(),
+                        ..MultiSelectLabels::default()
+                    },
                     [
                         MultiSelectOption::new("rust", "Rust").icon(Builtin::Zap),
                         MultiSelectOption::new("gpu", "GPU"),

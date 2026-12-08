@@ -300,6 +300,36 @@ pub fn tone_ink(t: &Theme, tone: Tone) -> Color {
     base.mix(t.colors.text_strong, 0.55)
 }
 
+/// A tone that reads on `surface`, a fill the theme does not own: the tone moved towards white
+/// or black, whichever stands out from `surface` more, until it reaches `4.5:1` against it.
+pub(crate) fn tone_on_surface(t: &Theme, tone: Tone, surface: Color) -> Color {
+    let base = tone_color(t, tone).with_alpha(1.0);
+    let toward = if surface.contrast(Color::WHITE) >= surface.contrast(Color::BLACK) {
+        Color::WHITE
+    } else {
+        Color::BLACK
+    };
+    (0..=20)
+        .map(|step| base.mix(toward, step as f32 / 20.0))
+        .find(|c| c.contrast(surface) >= 4.5)
+        .unwrap_or(toward)
+}
+
+/// The text on a solid `fill`: near black or white, whichever stands out more.
+pub(crate) fn ink_on_fill(fill: Color) -> Color {
+    let dark = Color::hex(0x09090B);
+    if fill.contrast(dark) >= fill.contrast(Color::WHITE) {
+        dark
+    } else {
+        Color::WHITE
+    }
+}
+
+/// A count as a badge writes it: the number, or `99+` past 99.
+pub(crate) fn count_words(n: u32) -> String {
+    if n > 99 { "99+".into() } else { n.to_string() }
+}
+
 /// High-contrast solid danger fill preserving `>= 4.5:1` WCAG 2.1 AA contrast with
 /// [`Color::WHITE`] ink across all light and dark themes.
 pub(crate) fn solid_danger_fill(t: &Theme) -> Color {

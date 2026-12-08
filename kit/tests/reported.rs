@@ -1,0 +1,237 @@
+//! What the gallery found wrong: names and states tools hear, keys that collide or are missing,
+//! counts, and handlers a component did not offer.
+
+mod common;
+
+use std::collections::BTreeSet;
+use std::path::PathBuf;
+
+use common::{has, node};
+use serde_json::Value;
+use weft::{Builtin, Cx, El, Role, Runtime, col};
+use weft_kit::{
+    AlarmFilter, AlarmList, CheckTree, CheckTreeNode, CodeBlock, CodeTab, FileDropzone,
+    FileDropzoneLabels, Nav, NavItem, OptionRow, ReactionBar, ReactionItem, StackedBar,
+    StackedBarChart, StackedSeries,
+};
+
+/// Every word drawn in the node and under it.
+fn words(n: &Value) -> Vec<String> {
+    let mut out = Vec::new();
+    if let Some(t) = n["text"].as_str() {
+        out.push(t.to_string());
+    }
+    for c in n["children"].as_array().into_iter().flatten() {
+        out.extend(words(c));
+    }
+    out
+}
+
+/// The element with this key in the tree of what is drawn.
+fn drawn(n: &Value, key: &str) -> Value {
+    fn find(n: &Value, key: &str) -> Option<Value> {
+        if n["key"] == key {
+            return Some(n.clone());
+        }
+        n["children"].as_array()?.iter().find_map(|c| find(c, key))
+    }
+    find(n, key).unwrap_or_else(|| panic!("no element has the key {key}"))
+}
+
+#[test]
+fn a_nav_link_shows_its_label_and_count_and_says_both() {
+    fn view(_: &(), cx: &Cx) -> El<()> {
+        col().w(300.0).child(
+            Nav::new("nav", "Main")
+                .item(NavItem::new("/inbox", "Inbox").badge(12))
+                .item(NavItem::new("/spam", "Spam").badge(250))
+                .build(cx),
+        )
+    }
+    let mut rt = Runtime::new((), view, (300.0, 300.0), 1.0, false);
+    assert_eq!(node(&mut rt, "nav:/inbox")["name"], "Inbox, 12");
+    let tree = rt.tree();
+    let shown = words(&drawn(&tree, "nav:/inbox"));
+    assert_eq!(shown, ["Inbox", "12"]);
+    assert_eq!(words(&drawn(&tree, "nav:/spam")), ["Spam", "99+"]);
+}
+
+#[test]
+fn two_reaction_bars_with_the_same_reactions_have_keys_of_their_own() {
+    fn view(_: &(), cx: &Cx) -> El<()> {
+        let items = || {
+            [ReactionItem::new(
+                "rocket",
+                "Rocket",
+                Builtin::Rocket,
+                2,
+                false,
+            )]
+        };
+        col()
+            .child(ReactionBar::new("a", items()).build(cx))
+            .child(ReactionBar::new("b", items()).build(cx))
+    }
+    let mut rt = Runtime::new((), view, (300.0, 200.0), 1.0, false);
+    rt.frame();
+    let (a, b) = (rt.rect_of("a:rocket"), rt.rect_of("b:rocket"));
+    assert!(a.is_some() && b.is_some());
+    assert_ne!(a, b);
+}
+
+#[test]
+fn a_checked_option_row_is_selected_in_a_list_and_checked_elsewhere() {
+    fn view(_: &(), cx: &Cx) -> El<()> {
+        col()
+            .w(240.0)
+            .child(OptionRow::new("opt", "Rust").check(true).build(cx))
+            .child(
+                OptionRow::new("item", "Wrap")
+                    .role(Role::MenuItem)
+                    .check(true)
+                    .build(cx),
+            )
+            .child(
+                OptionRow::new("off", "Bold")
+                    .role(Role::MenuItem)
+                    .check(false)
+                    .build(cx),
+            )
+    }
+    let mut rt = Runtime::new((), view, (240.0, 200.0), 1.0, false);
+    assert!(has(&node(&mut rt, "opt"), "selected"));
+    assert!(has(&node(&mut rt, "item"), "checked"));
+    assert!(!has(&node(&mut rt, "off"), "checked"));
+}
+
+#[test]
+fn the_shown_tab_of_a_code_block_is_selected_for_tools() {
+    fn view(_: &(), cx: &Cx) -> El<()> {
+        col().w(500.0).child(
+            CodeBlock::tabs(
+                "code",
+                "Files",
+                [
+                    CodeTab::new("Cargo", "toml", "[package]"),
+                    CodeTab::new("main.rs", "rust", "fn main() {}"),
+                ],
+                1,
+            )
+            .build(cx),
+        )
+    }
+    let mut rt = Runtime::new((), view, (500.0, 300.0), 1.0, false);
+    let shown = node(&mut rt, "code:tab:1");
+    assert_eq!(shown["role"], "tab");
+    assert_eq!(shown["name"], "main.rs");
+    assert!(has(&shown, "selected"), "{shown}");
+    assert!(!has(&node(&mut rt, "code:tab:0"), "selected"));
+}
+
+#[test]
+fn the_filters_of_an_alarm_list_are_named_by_their_words() {
+    fn view(_: &(), cx: &Cx) -> El<()> {
+        col()
+            .w(900.0)
+            .child(AlarmList::new("alarms", "Alarms", []).build(cx))
+    }
+    let mut rt = Runtime::new((), view, (900.0, 600.0), 1.0, false);
+    for f in AlarmFilter::ALL {
+        let n = node(&mut rt, &format!("alarms:filter-{}", f.id()));
+        assert_eq!(n["name"], format!("{} (0)", f.label()));
+    }
+}
+
+#[test]
+fn a_selectable_stacked_bar_chart_keeps_its_legend_and_selects_a_column() {
+    struct Ui {
+        picked: Option<usize>,
+    }
+    fn view(s: &Ui, cx: &Cx) -> El<Ui> {
+        col().w(500.0).child(
+            StackedBarChart::new(
+                "sb",
+                "Load",
+                [
+                    StackedSeries::new("Web", weft_kit::Tone::Accent),
+                    StackedSeries::new("Jobs", weft_kit::Tone::Success),
+                ],
+                [
+                    StackedBar::new("Mon", [2.0, 3.0]),
+                    StackedBar::new("Tue", [4.0, 1.0]),
+                ],
+            )
+            .active(s.picked)
+            .on_select(|s: &mut Ui, _, i| s.picked = Some(i))
+            .build(cx),
+        )
+    }
+    let mut rt = Runtime::new(Ui { picked: None }, view, (500.0, 400.0), 1.0, false);
+    rt.frame();
+    assert!(rt.rect_of("sb:legend").is_some());
+    let tue = node(&mut rt, "sb:sb1");
+    assert_eq!(tue["role"], "button");
+    assert_eq!(tue["name"], "Tue");
+    assert!(rt.press_key("sb:sb1"));
+    assert_eq!(rt.state().picked, Some(1));
+    assert!(has(&node(&mut rt, "sb:sb1"), "selected"));
+}
+
+#[test]
+fn a_check_tree_branch_opens_from_its_keyed_chevron() {
+    struct Ui {
+        open: Vec<String>,
+    }
+    fn view(s: &Ui, cx: &Cx) -> El<Ui> {
+        col().w(300.0).child(
+            CheckTree::new(
+                "tree",
+                [
+                    CheckTreeNode::new("src", "src")
+                        .children([CheckTreeNode::new("lib", "lib.rs")]),
+                ],
+                s.open.clone(),
+                &BTreeSet::new(),
+            )
+            .on_toggle_expand(|s: &mut Ui, _, id| s.open.push(id))
+            .build(cx),
+        )
+    }
+    let mut rt = Runtime::new(Ui { open: Vec::new() }, view, (300.0, 300.0), 1.0, false);
+    let chevron = node(&mut rt, "tree:toggle:src");
+    assert_eq!(chevron["name"], "src");
+    assert!(has(&chevron, "collapsed"), "{chevron}");
+    assert!(rt.press_key("tree:toggle:src"));
+    assert_eq!(rt.state().open, ["src"]);
+    assert!(rt.rect_of("tree:label:src").is_some());
+}
+
+#[test]
+fn a_dropzone_lights_while_files_are_over_it_and_hears_the_drop() {
+    #[derive(Default)]
+    struct Ui {
+        over: bool,
+        dropped: Vec<PathBuf>,
+    }
+    fn view(s: &Ui, cx: &Cx) -> El<Ui> {
+        col().w(400.0).child(
+            FileDropzone::new(
+                "dz",
+                FileDropzoneLabels {
+                    title: "Drop files".into(),
+                    ..FileDropzoneLabels::default()
+                },
+            )
+            .active(s.over)
+            .on_drag(|s: &mut Ui, over| s.over = over)
+            .on_drop(|s: &mut Ui, _, paths| s.dropped = paths)
+            .build(cx),
+        )
+    }
+    let mut rt = Runtime::new(Ui::default(), view, (400.0, 300.0), 1.0, false);
+    rt.frame();
+    let z = rt.rect_of("dz:zone").expect("the zone");
+    assert!(rt.drop_files(vec!["/tmp/a.png".into()], z.x + 10.0, z.y + 10.0));
+    assert_eq!(rt.state().dropped, [PathBuf::from("/tmp/a.png")]);
+    assert!(!rt.state().over, "the drop ends the hover");
+}

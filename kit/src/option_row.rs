@@ -103,9 +103,8 @@ impl<S: 'static> OptionRow<S> {
         self
     }
 
-    /// The row is a choice that is on (`true`, a check shows before the words) or off. In a menu
-    /// (`MenuItem`) tools hear it as checked or not; in a list box [`OptionRow::selected`] says
-    /// it.
+    /// The row is a choice that is on (`true`, a check shows before the words) or off. Tools hear
+    /// an `Option` as selected or not, a row of any other role as checked or not.
     pub fn check(mut self, on: bool) -> Self {
         self.check = Some(on);
         self
@@ -252,10 +251,11 @@ impl<S: 'static> OptionRow<S> {
         if self.selected {
             r = r.selected(true);
         }
-        if let Some(on) = self.check
-            && self.role == Role::MenuItem
-        {
-            r = r.checked(on);
+        // A checked option of a list box is selected; any other row is checked or not.
+        match self.check {
+            Some(on) if self.role == Role::Option => r = r.selected(on || self.selected),
+            Some(on) => r = r.checked(on),
+            None => {}
         }
         if self.standalone {
             r = r.focusable().focus_ring(c.focus_ring);
