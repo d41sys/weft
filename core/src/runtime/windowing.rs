@@ -40,6 +40,22 @@ impl RuntimeCore {
         }
     }
 
+    /// Names this window: the words in its title bar and in the system's window list (the
+    /// page's title on the web). `Act::set_title` does this from a handler. The title is kept,
+    /// so `title` reads it back, also in a runtime with no host.
+    pub fn set_title(&mut self, title: String) {
+        if let Some(host) = &self.children.host {
+            host.set_title(self.window_id, title.clone());
+        }
+        self.app.title = Some(title);
+    }
+
+    /// The title the app last gave this window (`set_title`), or `None` when it has given none
+    /// since the window opened with the title of its `Window`.
+    pub fn title(&self) -> Option<&str> {
+        self.app.title.as_deref()
+    }
+
     /// Changes the running application's icon from RGBA pixels. The image is also used for
     /// windows where the system shows a separate window icon.
     pub fn set_app_icon(&mut self, icon: Option<RgbaImage>) {

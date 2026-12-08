@@ -2002,6 +2002,8 @@ impl RuntimeCore {
                 Request::ShowMain => self.ask_app(AppRequest::ShowMain),
                 Request::BringForward(id) => self.ask_app(AppRequest::BringForward(id)),
                 Request::Badge(label) => self.ask_app(AppRequest::Badge(label)),
+                Request::Title(title) => self.set_title(title),
+                Request::RepresentedFile(path, edited) => self.set_represented_file(path, edited),
                 Request::CaretBrowsing(on) => self.set_caret_browsing(on),
                 Request::Announce(text, live) => self.announce(text, live),
                 Request::Video(call) => self.video_asked(*call),
