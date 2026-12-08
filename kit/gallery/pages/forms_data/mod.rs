@@ -1,6 +1,7 @@
 //! The pages of Form controls and Data: one doc page per catalog entry of these groups. Only this directory
 //! and `kit/scripts/forms_data-*.weft` (with their goldens) are edited by the agent of these groups.
 
+mod data;
 mod forms;
 
 use weft::{Cx, El, Runtime, Shortcuts};
@@ -12,12 +13,16 @@ use crate::App;
 #[derive(Default)]
 pub struct State {
     pub forms: forms::FormsState,
+    pub data: data::DataState,
 }
 
 /// The doc page of the entry `id`, or `None` while it is not built (the shell shows the
 /// "not built yet" page).
 pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
     if let Some(e) = forms::page(id, s, cx) {
+        return Some(e);
+    }
+    if let Some(e) = data::page(id, s, cx) {
         return Some(e);
     }
     let _ = (id, &s.forms_data, cx);

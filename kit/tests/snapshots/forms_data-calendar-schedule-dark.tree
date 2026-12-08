@@ -1,0 +1,347 @@
+generic @0,0,1100,900 hov
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1290
+   navigation #nav @21,133,230,2036 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,1426
+     generic #nav:group:data:body @21,635,230,1426
+      link #nav:/data/bar-chart @37,635,214,32 lb="BarChart" tab
+       text @47,643,194,16 t="BarChart"
+      link #nav:/data/line-chart @37,669,214,32 lb="LineChart" tab
+       text @47,677,194,16 t="LineChart"
+      link #nav:/data/line-bar-chart @37,703,214,32 lb="LineBarChart" tab
+       text @47,711,194,16 t="LineBarChart"
+      link #nav:/data/pie-chart @37,737,214,32 lb="PieChart" tab
+       text @47,745,194,16 t="PieChart"
+      link #nav:/data/radar-chart @37,771,214,32 lb="RadarChart" tab
+       text @47,779,194,16 t="RadarChart"
+      link #nav:/data/funnel-chart @37,805,214,32 lb="FunnelChart" tab
+       text @47,813,194,16 t="FunnelChart"
+      link #nav:/data/candlestick-chart @37,839,214,32 lb="CandlestickChart" tab
+       text @47,847,194,16 t="CandlestickChart"
+      link #nav:/data/stacked-bar-chart @37,873,214,32 lb="StackedBarChart" tab
+       text @47,881,194,16 t="StackedBarChart"
+      link #nav:/data/diverging-bars @37,907,214,32 lb="DivergingBars" tab
+       text @47,915,194,16 t="DivergingBars"
+      link #nav:/data/treemap @37,941,214,32 lb="Treemap" tab
+       text @47,949,194,16 t="Treemap"
+      link #nav:/data/heatmap @37,975,214,32 lb="Heatmap" tab
+       text @47,983,194,16 t="Heatmap"
+      link #nav:/data/contribution-calendar @37,1009,214,32 lb="ContributionCalendar" tab
+       text @47,1017,194,16 t="ContributionCalendar"
+      link #nav:/data/gantt-chart @37,1043,214,32 lb="GanttChart" tab
+       text @47,1051,194,16 t="GanttChart"
+      link #nav:/data/calendar-schedule @37,1077,214,32 lb="CalendarSchedule" tab
+       text @47,1085,194,16 t="CalendarSchedule"
+      link #nav:/data/gauge @37,1111,214,32 lb="Gauge" tab
+       text @47,1119,194,16 t="Gauge"
+      link #nav:/data/linear-gauge @37,1145,214,32 lb="LinearGauge" tab
+       text @47,1153,194,16 t="LinearGauge"
+      link #nav:/data/sparkline @37,1179,214,32 lb="Sparkline" tab
+       text @47,1187,194,16 t="Sparkline"
+      link #nav:/data/breakdown-list @37,1213,214,32 lb="BreakdownList" tab
+       text @47,1221,194,16 t="BreakdownList"
+      link #nav:/data/bridge-waterfall @37,1247,214,32 lb="BridgeWaterfall" tab
+       text @47,1255,194,16 t="BridgeWaterfall"
+      link #nav:/data/slope-chart @37,1281,214,32 lb="SlopeChart" tab
+       text @47,1289,194,16 t="SlopeChart"
+      link #nav:/data/category-bar @37,1315,214,32 lb="CategoryBar" tab
+       text @47,1323,194,16 t="CategoryBar"
+      link #nav:/data/delta-bar @37,1349,214,32 lb="DeltaBar" tab
+       text @47,1357,194,16 t="DeltaBar"
+      link #nav:/data/tracker @37,1383,214,32 lb="Tracker" tab
+       text @47,1391,194,16 t="Tracker"
+      link #nav:/data/petal-chart @37,1417,214,32 lb="PetalChart" tab
+       text @47,1425,194,16 t="PetalChart"
+      link #nav:/data/token-usage-chart @37,1451,214,32 lb="TokenUsageChart" tab
+       text @47,1459,194,16 t="TokenUsageChart"
+      link #nav:/data/api-health-monitor @37,1485,214,32 lb="ApiHealthMonitor" tab
+       text @47,1493,194,16 t="ApiHealthMonitor"
+      link #nav:/data/rotation-ruler @37,1519,214,32 lb="RotationRuler" tab
+       text @47,1527,194,16 t="RotationRuler"
+      link #nav:/data/section-preview @37,1553,214,32 lb="SectionPreview" tab
+       text @47,1561,194,16 t="SectionPreview"
+      link #nav:/data/geo-map @37,1587,214,32 lb="GeoMap" tab
+       text @47,1595,194,16 t="GeoMap"
+      link #nav:/data/org-chart @37,1621,214,32 lb="OrgChart" tab
+       text @47,1629,194,16 t="OrgChart"
+      link #nav:/data/trace-waterfall @37,1655,214,32 lb="TraceWaterfall" tab
+       text @47,1663,194,16 t="TraceWaterfall"
+      link #nav:/data/stat-card @37,1689,214,32 lb="StatCard" tab
+       text @47,1697,194,16 t="StatCard"
+      link #nav:/data/level-meter @37,1723,214,32 lb="LevelMeter" tab
+       text @47,1731,194,16 t="LevelMeter"
+      link #nav:/data/usage-meter @37,1757,214,32 lb="UsageMeter" tab
+       text @47,1765,194,16 t="UsageMeter"
+      link #nav:/data/context-meter @37,1791,214,32 lb="ContextMeter" tab
+       text @47,1799,194,16 t="ContextMeter"
+      link #nav:/data/ranking-chart @37,1825,214,32 lb="RankingChart" tab
+       text @47,1833,194,16 t="RankingChart"
+      link #nav:/data/cost-waterfall @37,1859,214,32 lb="CostWaterfall" tab
+       text @47,1867,194,16 t="CostWaterfall"
+      link #nav:/data/guardrail-funnel @37,1893,214,32 lb="GuardrailFunnel" tab
+       text @47,1901,194,16 t="GuardrailFunnel"
+      link #nav:/data/json-viewer @37,1927,214,32 lb="JsonViewer" tab
+       text @47,1935,194,16 t="JsonViewer"
+      link #nav:/data/log-viewer @37,1961,214,32 lb="LogViewer" tab
+       text @47,1969,194,16 t="LogViewer"
+      link #nav:/data/diff @37,1995,214,32 lb="Diff" tab
+       text @47,2003,194,16 t="Diff"
+      link #nav:/data/chart-parts @37,2029,214,32 lb="ChartParts" tab
+       text @47,2037,194,16 t="ChartParts"
+    button #nav:group:effects @21,2063,230,32 lb="Effects" tab
+     text @31,2071,188,16 t="Effects"
+     image @227,2072,14,14 deco
+    generic #nav:group:effects:wrap @21,2097,230,0
+    button #nav:group:modules @21,2099,230,32 lb="Modules" tab
+     text @31,2107,188,16 t="Modules"
+     image @227,2108,14,14 deco
+    generic #nav:group:modules:wrap @21,2133,230,0
+    button #nav:group:blocks @21,2135,230,32 lb="Blocks" tab
+     text @31,2143,188,16 t="Blocks"
+     image @227,2144,14,14 deco
+    generic #nav:group:blocks:wrap @21,2169,230,0
+ generic #content @272,12,816,876 hov
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,672,18 t="Data / CalendarSchedule"
+   radiogroup #theme @952,14,92,32 lb="Appearance"
+    generic #theme:glide @956,18,84,24
+     generic #theme:pre @956,18,54.67,24
+     generic #theme:pill @1010.67,18,29.33,24
+     generic #theme:post @1040,18,0,24
+    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
+     image @964,24,12,12 deco
+    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
+     image @992,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,691 hov
+    generic #page-calendar-schedule @280,68,800,675 hov
+     generic @280,68,800,94
+      heading @280,68,800,34 t="CalendarSchedule"
+      text @280,110,800,22 t="Interactive monthly event calendar showing color-coded event chips inside day cells."
+      generic @280,140,800,22
+       generic @280,141,42.95,20
+        text @289,144.5,24.95,13 t="Data"
+       text @330.95,143,176.79,16 t="weft_kit::CalendarSchedule"
+       link #page-calendar-schedule:once-ui @515.75,140,114.84,22 lb="Once UI docs" tab
+        generic @517.75,141,110.84,18
+         text @517.75,141,93.84,18 t="Once UI docs"
+         image @614.11,141.51,16.97,16.97 deco
+        generic @517.75,160,110.84,1
+     generic #calendar-schedule-basic @280,186,800,557 hov
+      generic @301,207,758,42
+       heading @301,207,758,22 t="A month of events"
+       text @301,231,758,18 t="A dot per event in its day; the selected day lists its events."
+      generic @301,261,758,383 hov
+       generic @301,261,758,383 hov
+        region #calendar-schedule-demo @301,261,758,353 lb="Monthly schedule" hov
+         generic @301,261,758,16
+          text @301,261,713.11,16 t="December 2026"
+          text @1014.11,262.5,44.89,13 t="6 events"
+         generic @301,285,758,13
+          generic @301,285,104.67,13
+           text @346.39,285,13.89,13 t="Su"
+          generic @409.67,285,107.28,13
+           text @455.06,285,16.49,13 t="Mo"
+          generic @520.95,285,103.87,13
+           text @566.34,285,13.08,13 t="Tu"
+          generic @628.82,285,107.55,13
+           text @674.21,285,16.77,13 t="We"
+          generic @740.37,285,104.64,13
+           text @785.76,285,13.86,13 t="Th"
+          generic @849.01,285,101.72,13
+           text @894.4,285,10.93,13 t="Fr"
+          generic @954.73,285,104.27,13
+           text @1000.12,285,13.48,13 t="Sa"
+         generic @301,306,758,236 hov
+          generic @301,306,758,44
+           generic @301,306,96.29,44
+           generic @401.29,306,96.29,44
+           button #calendar-schedule-demo:d1 @501.57,306,108.29,44 lb="December 1" tab
+            text @507.57,312,96.29,13 t="1"
+            generic @507.57,329,96.29,0
+           button #calendar-schedule-demo:d2 @613.86,306,108.29,44 lb="December 2" tab
+            text @619.86,312,96.29,13 t="2"
+            generic @619.86,329,96.29,0
+           button #calendar-schedule-demo:d3 @726.14,306,108.29,44 lb="December 3" tab
+            text @732.14,312,96.29,13 t="3"
+            generic @732.14,329,96.29,0
+           button #calendar-schedule-demo:d4 @838.43,306,108.29,44 lb="December 4" tab
+            text @844.43,312,96.29,13 t="4"
+            generic @844.43,329,96.29,5
+             generic @844.43,329,5,5
+             generic @852.43,329,5,5
+           button #calendar-schedule-demo:d5 @950.71,306,108.29,44 lb="December 5" tab
+            text @956.71,312,96.29,13 t="5"
+            generic @956.71,329,96.29,0
+          generic @301,354,758,44 hov
+           button #calendar-schedule-demo:d6 @301,354,104.86,44 lb="December 6" tab
+            text @307,360,92.86,13 t="6"
+            generic @307,377,92.86,0
+           button #calendar-schedule-demo:d7 @409.86,354,104.86,44 lb="December 7" tab
+            text @415.86,360,92.86,13 t="7"
+            generic @415.86,377,92.86,0
+           button #calendar-schedule-demo:d8 @518.71,354,104.86,44 lb="December 8" hov tab
+            text @524.71,360,92.86,13 t="8"
+            generic @524.71,377,92.86,0
+           button #calendar-schedule-demo:d9 @627.57,354,104.86,44 lb="December 9" tab
+            text @633.57,360,92.86,13 t="9"
+            generic @633.57,377,92.86,5
+             generic @633.57,377,5,5
+           button #calendar-schedule-demo:d10 @736.43,354,104.86,44 lb="December 10" tab
+            text @742.43,360,92.86,13 t="10"
+            generic @742.43,377,92.86,0
+           button #calendar-schedule-demo:d11 @845.29,354,104.86,44 lb="December 11" tab
+            text @851.29,360,92.86,13 t="11"
+            generic @851.29,377,92.86,0
+           button #calendar-schedule-demo:d12 @954.14,354,104.86,44 lb="December 12" tab
+            text @960.14,360,92.86,13 t="12"
+            generic @960.14,377,92.86,5
+             generic @960.14,377,5,5
+          generic @301,402,758,44
+           button #calendar-schedule-demo:d13 @301,402,104.86,44 lb="December 13" tab
+            text @307,408,92.86,13 t="13"
+            generic @307,425,92.86,0
+           button #calendar-schedule-demo:d14 @409.86,402,104.86,44 lb="December 14" tab
+            text @415.86,408,92.86,13 t="14"
+            generic @415.86,425,92.86,0
+           button #calendar-schedule-demo:d15 @518.71,402,104.86,44 lb="December 15" tab
+            text @524.71,408,92.86,13 t="15"
+            generic @524.71,425,92.86,0
+           button #calendar-schedule-demo:d16 @627.57,402,104.86,44 lb="December 16" tab
+            text @633.57,408,92.86,13 t="16"
+            generic @633.57,425,92.86,0
+           button #calendar-schedule-demo:d17 @736.43,402,104.86,44 lb="December 17" tab
+            text @742.43,408,92.86,13 t="17"
+            generic @742.43,425,92.86,0
+           button #calendar-schedule-demo:d18 @845.29,402,104.86,44 lb="December 18" tab
+            text @851.29,408,92.86,13 t="18"
+            generic @851.29,425,92.86,5
+             generic @851.29,425,5,5
+           button #calendar-schedule-demo:d19 @954.14,402,104.86,44 lb="December 19" tab
+            text @960.14,408,92.86,13 t="19"
+            generic @960.14,425,92.86,0
+          generic @301,450,758,44
+           button #calendar-schedule-demo:d20 @301,450,104.86,44 lb="December 20" tab
+            text @307,456,92.86,13 t="20"
+            generic @307,473,92.86,0
+           button #calendar-schedule-demo:d21 @409.86,450,104.86,44 lb="December 21" tab
+            text @415.86,456,92.86,13 t="21"
+            generic @415.86,473,92.86,0
+           button #calendar-schedule-demo:d22 @518.71,450,104.86,44 lb="December 22" tab
+            text @524.71,456,92.86,13 t="22"
+            generic @524.71,473,92.86,5
+             generic @524.71,473,5,5
+           button #calendar-schedule-demo:d23 @627.57,450,104.86,44 lb="December 23" tab
+            text @633.57,456,92.86,13 t="23"
+            generic @633.57,473,92.86,0
+           button #calendar-schedule-demo:d24 @736.43,450,104.86,44 lb="December 24" tab
+            text @742.43,456,92.86,13 t="24"
+            generic @742.43,473,92.86,0
+           button #calendar-schedule-demo:d25 @845.29,450,104.86,44 lb="December 25" tab
+            text @851.29,456,92.86,13 t="25"
+            generic @851.29,473,92.86,0
+           button #calendar-schedule-demo:d26 @954.14,450,104.86,44 lb="December 26" tab
+            text @960.14,456,92.86,13 t="26"
+            generic @960.14,473,92.86,0
+          generic @301,498,758,44
+           button #calendar-schedule-demo:d27 @301,498,108.29,44 lb="December 27" tab
+            text @307,504,96.29,13 t="27"
+            generic @307,521,96.29,0
+           button #calendar-schedule-demo:d28 @413.29,498,108.29,44 lb="December 28" tab
+            text @419.29,504,96.29,13 t="28"
+            generic @419.29,521,96.29,0
+           button #calendar-schedule-demo:d29 @525.57,498,108.29,44 lb="December 29" tab
+            text @531.57,504,96.29,13 t="29"
+            generic @531.57,521,96.29,0
+           button #calendar-schedule-demo:d30 @637.86,498,108.29,44 lb="December 30" tab
+            text @643.86,504,96.29,13 t="30"
+            generic @643.86,521,96.29,0
+           button #calendar-schedule-demo:d31 @750.14,498,108.29,44 lb="December 31" tab
+            text @756.14,504,96.29,13 t="31"
+            generic @756.14,521,96.29,0
+           generic @862.43,498,96.29,44
+           generic @962.71,498,96.29,44
+         generic @301,550,758,64
+          generic @312,561,736,13
+           image @312,561.5,12,12 deco
+           text @330,561,71.53,13 t="December 12"
+          generic @312,580,736,23
+           generic @320,588.5,6,6
+           text @334,585,654,13 t="Release candidate cut"
+           text @996,585,44,13 t="16:00"
+        text #calendar-schedule-note @301,626,758,18 t="Selected Dec 12"
+      generic @301,656,758,18
+       generic @301,656,758,18
+        text @301,656,6.06,18 t="•"
+        text @315.06,656,743.94,18 t="Without labels the months are written as numbers; give it the app's own words."
+      generic #calendar-schedule-basic:code @301,686,758,36
+       button #calendar-schedule-basic:code:header @301,686,758,36 lb="Code" tab
+        image #calendar-schedule-basic:code:header:chevron @313,697,14,14 deco
+        text @335,696,712,16 t="Code"
+       generic #calendar-schedule-basic:code:wrap @301,722,758,0
