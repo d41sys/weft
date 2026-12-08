@@ -19,14 +19,17 @@ pub enum BannerVariant {
     Callout,
 }
 
-/// A banner: a message in a tint of its tone (or a raised [`BannerVariant::Callout`] card with a
-/// 2 px vertical accent rule) across the width of what it sits in, with a title, optional body
-/// children, an action, and a way to close it when asked. Warning and danger are an alert for
-/// tools, the others a status.
+/// A banner, also Once UI's `Feedback`: an inline message of a severity (the tone: accent or
+/// neutral is info, then success, warning and danger) in a tint of its tone (or a raised
+/// [`BannerVariant::Callout`] card with a 2 px vertical accent rule) across the width of what it
+/// sits in, with the severity's icon, a title, optional body children, an action, and a way to
+/// close it when asked. Warning and danger are an alert for tools, the others a status.
 pub struct Banner<S> {
     key: Key,
     tone: Tone,
     variant: BannerVariant,
+    glyph: Option<Builtin>,
+    show_icon: bool,
     title: Option<String>,
     message: String,
     children: Vec<El<S>>,
@@ -41,6 +44,8 @@ impl<S: 'static> Banner<S> {
             key: key.into(),
             tone,
             variant: BannerVariant::Tinted,
+            glyph: None,
+            show_icon: true,
             title: None,
             message: message.into(),
             children: Vec::new(),
@@ -57,6 +62,18 @@ impl<S: 'static> Banner<S> {
     /// Sets the visual variant ([`BannerVariant::Tinted`] or [`BannerVariant::Callout`]).
     pub fn variant(mut self, variant: BannerVariant) -> Self {
         self.variant = variant;
+        self
+    }
+
+    /// Draws this icon in place of the severity's own.
+    pub fn icon(mut self, glyph: Builtin) -> Self {
+        self.glyph = Some(glyph);
+        self
+    }
+
+    /// Whether the icon shows (`true` unless told otherwise).
+    pub fn show_icon(mut self, on: bool) -> Self {
+        self.show_icon = on;
         self
     }
 
@@ -114,21 +131,20 @@ impl<S: 'static> Banner<S> {
         } else {
             tone_ink(t, self.tone)
         };
+        let glyph = self
+            .show_icon
+            .then(|| self.glyph.unwrap_or_else(|| tone_glyph(self.tone)));
 
         if self.variant == BannerVariant::Callout {
             let accent = tone_color(t, self.tone);
-            let glyph = match self.tone {
-                Tone::Success => Builtin::CircleCheck,
-                Tone::Warning | Tone::Danger => Builtin::Warning,
-                Tone::Accent | Tone::Neutral => Builtin::CircleAlert,
-            };
-
             let mut head_left = row()
                 .grow(1.0)
                 .min_w(0.0)
                 .align(Align::Center)
-                .gap(t.spacing.s2)
-                .child(icon(glyph).size(15.0).color(accent).el());
+                .gap(t.spacing.s2);
+            if let Some(g) = glyph {
+                head_left = head_left.child(icon(g).size(15.0).color(accent).el());
+            }
 
             let has_title = self.title.is_some();
             if let Some(title) = self.title {
@@ -185,7 +201,7 @@ impl<S: 'static> Banner<S> {
             );
         }
 
-        let mark = tone_mark(self.tone, ink, c.on_accent);
+        let mark = glyph.map(|g| tone_mark(g, ink));
         let mut words = col().grow(1.0).gap(2.0);
         if let Some(title) = self.title {
             words = words.child(
@@ -203,11 +219,13 @@ impl<S: 'static> Banner<S> {
         for child in self.children {
             words = words.child(child);
         }
-        let mark_slot = row()
-            .h(t.text.sm.line)
-            .align(Align::Center)
-            .shrink(0.0)
-            .child(mark);
+        let mark_slot = mark.map(|m| {
+            row()
+                .h(t.text.sm.line)
+                .align(Align::Center)
+                .shrink(0.0)
+                .child(m)
+        });
         let (bg, border) = if self.tone == Tone::Neutral || monochrome_accent {
             (c.raised, c.line)
         } else {
@@ -231,9 +249,11 @@ impl<S: 'static> Banner<S> {
             .pad_xy(t.spacing.s4, t.spacing.s3)
             .radius(t.radii.medium)
             .fill(bg)
-            .border(1.0, border)
-            .child(mark_slot)
-            .child(words);
+            .border(1.0, border);
+        if let Some(slot) = mark_slot {
+            b = b.child(slot);
+        }
+        b = b.child(words);
         if self.action.is_some() || self.dismiss.is_some() {
             let mut trailing = row().align(Align::Center).gap(t.spacing.s1).shrink(0.0);
             if let Some((label, f)) = self.action {
@@ -249,13 +269,18 @@ impl<S: 'static> Banner<S> {
     }
 }
 
-/// The picture that says a tone: a warning triangle, a check circle, or an info circle.
-pub(crate) fn tone_mark<S>(tone: Tone, ink: weft::Color, _on: weft::Color) -> El<S> {
-    let glyph = match tone {
-        Tone::Warning | Tone::Danger => Builtin::Warning,
+/// The icon of a severity: an info circle, a check circle, a warning triangle, an x circle.
+pub(crate) fn tone_glyph(tone: Tone) -> Builtin {
+    match tone {
+        Tone::Accent | Tone::Neutral => Builtin::Info,
         Tone::Success => Builtin::CircleCheck,
-        Tone::Accent | Tone::Neutral => Builtin::CircleAlert,
-    };
+        Tone::Warning => Builtin::Warning,
+        Tone::Danger => Builtin::CircleX,
+    }
+}
+
+/// A severity's icon at the size a banner or a toast draws it.
+pub(crate) fn tone_mark<S>(glyph: Builtin, ink: weft::Color) -> El<S> {
     icon(glyph).size(16.0).color(ink).el().shrink(0.0)
 }
 

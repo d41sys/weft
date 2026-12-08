@@ -1,0 +1,670 @@
+//! [`StylePanel`]: the live theme settings (Once UI's `StylePanel`), and [`StyleSettings`], what
+//! they are and the themes they make.
+
+use weft::{
+    Act, Color, ColorExt, CornerStyle, Cx, El, Key, Role, Scheme, SchemeChoice, SpringSpec, Theme,
+    col,
+};
+
+use crate::button::ButtonSize;
+use crate::choice::Choice;
+use crate::field::Field;
+use crate::segmented::Segmented;
+use crate::settings::{Swatch, SwatchPicker};
+use crate::theme_switcher::ThemeSwitcher;
+
+/// The accent: the theme's own, or one of Once UI's palette.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum AccentColor {
+    /// The accent of the base theme.
+    #[default]
+    Theme,
+    /// Blue.
+    Blue,
+    /// Indigo.
+    Indigo,
+    /// Violet.
+    Violet,
+    /// Magenta.
+    Magenta,
+    /// Pink.
+    Pink,
+    /// Red.
+    Red,
+    /// Orange.
+    Orange,
+    /// Yellow.
+    Yellow,
+    /// Moss.
+    Moss,
+    /// Green.
+    Green,
+    /// Emerald.
+    Emerald,
+    /// Aqua.
+    Aqua,
+    /// Cyan.
+    Cyan,
+}
+
+impl AccentColor {
+    /// Every accent, in the order the panel shows them.
+    pub const ALL: [AccentColor; 14] = [
+        AccentColor::Theme,
+        AccentColor::Blue,
+        AccentColor::Indigo,
+        AccentColor::Violet,
+        AccentColor::Magenta,
+        AccentColor::Pink,
+        AccentColor::Red,
+        AccentColor::Orange,
+        AccentColor::Yellow,
+        AccentColor::Moss,
+        AccentColor::Green,
+        AccentColor::Emerald,
+        AccentColor::Aqua,
+        AccentColor::Cyan,
+    ];
+
+    /// Its name, in English.
+    pub fn name(self) -> &'static str {
+        match self {
+            AccentColor::Theme => "Theme",
+            AccentColor::Blue => "Blue",
+            AccentColor::Indigo => "Indigo",
+            AccentColor::Violet => "Violet",
+            AccentColor::Magenta => "Magenta",
+            AccentColor::Pink => "Pink",
+            AccentColor::Red => "Red",
+            AccentColor::Orange => "Orange",
+            AccentColor::Yellow => "Yellow",
+            AccentColor::Moss => "Moss",
+            AccentColor::Green => "Green",
+            AccentColor::Emerald => "Emerald",
+            AccentColor::Aqua => "Aqua",
+            AccentColor::Cyan => "Cyan",
+        }
+    }
+
+    /// The colour in `scheme` (deeper on light, brighter on dark); `None` for the theme's own.
+    pub fn color(self, scheme: Scheme) -> Option<Color> {
+        let (light, dark) = match self {
+            AccentColor::Theme => return None,
+            AccentColor::Blue => (0x2563EB, 0x4F8DF7),
+            AccentColor::Indigo => (0x4F46E5, 0x818CF8),
+            AccentColor::Violet => (0x7C3AED, 0xA78BFA),
+            AccentColor::Magenta => (0xC026D3, 0xE879F9),
+            AccentColor::Pink => (0xDB2777, 0xF472B6),
+            AccentColor::Red => (0xDC2626, 0xF87171),
+            AccentColor::Orange => (0xEA580C, 0xFB923C),
+            AccentColor::Yellow => (0xCA8A04, 0xFACC15),
+            AccentColor::Moss => (0x65A30D, 0xA3E635),
+            AccentColor::Green => (0x16A34A, 0x4ADE80),
+            AccentColor::Emerald => (0x059669, 0x34D399),
+            AccentColor::Aqua => (0x0D9488, 0x2DD4BF),
+            AccentColor::Cyan => (0x0891B2, 0x22D3EE),
+        };
+        Some(Color::hex(if scheme.is_dark() { dark } else { light }))
+    }
+}
+
+/// The tint of the greys: surfaces, text and lines.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum NeutralColor {
+    /// The base theme's greys.
+    #[default]
+    Gray,
+    /// Cool, toward blue.
+    Slate,
+    /// Warm, toward sand.
+    Sand,
+}
+
+impl NeutralColor {
+    /// Every neutral, in the order the panel shows them.
+    pub const ALL: [NeutralColor; 3] =
+        [NeutralColor::Gray, NeutralColor::Slate, NeutralColor::Sand];
+
+    /// Its name, in English.
+    pub fn name(self) -> &'static str {
+        match self {
+            NeutralColor::Gray => "Gray",
+            NeutralColor::Slate => "Slate",
+            NeutralColor::Sand => "Sand",
+        }
+    }
+
+    /// The colour the greys move toward; `None` for the theme's own.
+    pub fn tint(self) -> Option<Color> {
+        match self {
+            NeutralColor::Gray => None,
+            NeutralColor::Slate => Some(Color::hex(0x4F6A9A)),
+            NeutralColor::Sand => Some(Color::hex(0x9A8360)),
+        }
+    }
+}
+
+/// How big everything is, from 90 to 110 percent: text, spacing and corners.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Scaling {
+    /// 90 %.
+    S90,
+    /// 95 %.
+    S95,
+    /// 100 %.
+    #[default]
+    S100,
+    /// 105 %.
+    S105,
+    /// 110 %.
+    S110,
+}
+
+impl Scaling {
+    /// Every scaling, smallest first.
+    pub const ALL: [Scaling; 5] = [
+        Scaling::S90,
+        Scaling::S95,
+        Scaling::S100,
+        Scaling::S105,
+        Scaling::S110,
+    ];
+
+    /// The factor, 0.9 to 1.1.
+    pub fn factor(self) -> f32 {
+        match self {
+            Scaling::S90 => 0.9,
+            Scaling::S95 => 0.95,
+            Scaling::S100 => 1.0,
+            Scaling::S105 => 1.05,
+            Scaling::S110 => 1.1,
+        }
+    }
+
+    /// Its name, as a percentage.
+    pub fn name(self) -> &'static str {
+        match self {
+            Scaling::S90 => "90",
+            Scaling::S95 => "95",
+            Scaling::S100 => "100",
+            Scaling::S105 => "105",
+            Scaling::S110 => "110",
+        }
+    }
+}
+
+/// Which of the theme's motions play. Small ones are the quick time and the snappy spring
+/// (presses, toggles); large ones the normal and slow times and the gentle and bouncy springs
+/// (panels, sheets). Motions a part sets for itself rather than from the theme are not
+/// changed; the person's reduced-motion setting still holds over all of them.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Transitions {
+    /// Every motion.
+    #[default]
+    All,
+    /// The small ones only.
+    Micro,
+    /// The large ones only.
+    Macro,
+    /// None of the theme's motions.
+    None,
+}
+
+impl Transitions {
+    /// Every setting, in the order the panel shows them.
+    pub const ALL: [Transitions; 4] = [
+        Transitions::All,
+        Transitions::Micro,
+        Transitions::Macro,
+        Transitions::None,
+    ];
+
+    /// Its name, in English.
+    pub fn name(self) -> &'static str {
+        match self {
+            Transitions::All => "All",
+            Transitions::Micro => "Micro",
+            Transitions::Macro => "Macro",
+            Transitions::None => "None",
+        }
+    }
+}
+
+/// What a solid fill (a primary button, a checked box) is filled with.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum SolidStyle {
+    /// The accent.
+    #[default]
+    Color,
+    /// The strongest text colour: black on light, white on dark.
+    Contrast,
+}
+
+impl SolidStyle {
+    /// Every style, in the order the panel shows them.
+    pub const ALL: [SolidStyle; 2] = [SolidStyle::Color, SolidStyle::Contrast];
+
+    /// Its name, in English.
+    pub fn name(self) -> &'static str {
+        match self {
+            SolidStyle::Color => "Color",
+            SolidStyle::Contrast => "Contrast",
+        }
+    }
+}
+
+/// How strong the lines round cards, fields and dividers are.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum BorderStyle {
+    /// Fainter than the theme's.
+    Subtle,
+    /// The theme's.
+    #[default]
+    Default,
+    /// The theme's strong line everywhere.
+    Strong,
+}
+
+impl BorderStyle {
+    /// Every style, in the order the panel shows them.
+    pub const ALL: [BorderStyle; 3] = [
+        BorderStyle::Subtle,
+        BorderStyle::Default,
+        BorderStyle::Strong,
+    ];
+
+    /// Its name, in English.
+    pub fn name(self) -> &'static str {
+        match self {
+            BorderStyle::Subtle => "Subtle",
+            BorderStyle::Default => "Default",
+            BorderStyle::Strong => "Strong",
+        }
+    }
+}
+
+/// The corner styles, in the order the panel shows them.
+const CORNERS: [CornerStyle; 3] = [CornerStyle::Sharp, CornerStyle::Soft, CornerStyle::Round];
+
+/// Everything a [`StylePanel`] sets. Keep one in the state; [`StyleSettings::install`] (or a
+/// change in the panel) gives the window the themes it makes.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct StyleSettings {
+    /// Light, dark or the system's.
+    pub scheme: SchemeChoice,
+    /// The accent.
+    pub accent: AccentColor,
+    /// The tint of the greys.
+    pub neutral: NeutralColor,
+    /// The corners.
+    pub radius: CornerStyle,
+    /// How big everything is.
+    pub scaling: Scaling,
+    /// Which motions play.
+    pub transitions: Transitions,
+    /// What solid fills are filled with.
+    pub solid: SolidStyle,
+    /// How strong lines are.
+    pub border: BorderStyle,
+}
+
+impl StyleSettings {
+    /// `base` with these settings on it (the scheme is the base's).
+    pub fn apply(&self, base: Theme) -> Theme {
+        let scheme = base.scheme;
+        let mut t = base;
+        if let Some(tint) = self.neutral.tint() {
+            let (surface, ink, line) = if scheme.is_dark() {
+                (0.10, 0.08, 0.16)
+            } else {
+                (0.05, 0.10, 0.14)
+            };
+            let c = &mut t.colors;
+            for s in [&mut c.page, &mut c.raised, &mut c.sunken, &mut c.overlay] {
+                *s = s.mix(tint, surface);
+            }
+            for s in [&mut c.text_body, &mut c.text_muted, &mut c.text_faint] {
+                *s = s.mix(tint, ink);
+            }
+            for s in [&mut c.line, &mut c.line_strong] {
+                let a = s.a;
+                *s = s.with_alpha(1.0).mix(tint, line).with_alpha(a);
+            }
+        }
+        if let Some(accent) = self.accent.color(scheme) {
+            t = t.with_accent(accent);
+        }
+        if self.solid == SolidStyle::Contrast {
+            let strong = t.colors.text_strong;
+            t = t.with_accent(strong);
+        }
+        match self.border {
+            BorderStyle::Subtle => {
+                let c = &mut t.colors;
+                c.line = c.line.with_alpha(c.line.a * 0.6);
+                c.line_strong = c.line_strong.with_alpha(c.line_strong.a * 0.7);
+            }
+            BorderStyle::Default => {}
+            BorderStyle::Strong => {
+                let c = &mut t.colors;
+                c.line = c.line_strong;
+                c.line_strong = c.line_strong.mix(c.text_muted, 0.35);
+            }
+        }
+        t = t.with_corners(self.radius);
+        let f = self.scaling.factor();
+        if f != 1.0 {
+            t = t.with_text_scale(f);
+            let s = &mut t.spacing;
+            for v in [
+                &mut s.s1, &mut s.s2, &mut s.s3, &mut s.s4, &mut s.s5, &mut s.s6, &mut s.s7,
+                &mut s.s8,
+            ] {
+                *v *= f;
+            }
+            let r = &mut t.radii;
+            for v in [&mut r.small, &mut r.medium, &mut r.large] {
+                *v *= f;
+            }
+        }
+        let still = SpringSpec {
+            stiffness: 0.0,
+            damping: 0.0,
+        };
+        let m = &mut t.motion;
+        if matches!(self.transitions, Transitions::Macro | Transitions::None) {
+            m.fast = 0.0;
+            m.spring_snappy = still;
+        }
+        if matches!(self.transitions, Transitions::Micro | Transitions::None) {
+            m.normal = 0.0;
+            m.slow = 0.0;
+            m.spring_gentle = still;
+            m.spring_bouncy = still;
+        }
+        t
+    }
+
+    /// The light and the dark theme these settings make from the default ones.
+    pub fn themes(&self) -> (Theme, Theme) {
+        self.themes_from(Theme::for_scheme)
+    }
+
+    /// The light and the dark theme these settings make from the ones `base` gives.
+    pub fn themes_from(&self, base: fn(Scheme) -> Theme) -> (Theme, Theme) {
+        (
+            self.apply(base(Scheme::Light)),
+            self.apply(base(Scheme::Dark)),
+        )
+    }
+
+    /// Gives the window the scheme and the themes of these settings (from the default themes).
+    pub fn install(&self, a: &mut Act) {
+        self.install_from(Theme::for_scheme, a);
+    }
+
+    /// Gives the window the scheme and the themes of these settings, made from the ones `base`
+    /// gives.
+    pub fn install_from(&self, base: fn(Scheme) -> Theme, a: &mut Act) {
+        let (light, dark) = self.themes_from(base);
+        a.set_scheme(self.scheme);
+        a.set_themes(light, dark);
+    }
+}
+
+/// The words of a [`StylePanel`]: the name of each setting and of the scheme's choices.
+/// `Default` is English; the names of the colours and styles are their `name()`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StyleWords {
+    /// "Theme".
+    pub scheme: String,
+    /// "Light", "Dark" and "System".
+    pub schemes: [String; 3],
+    /// "Accent".
+    pub accent: String,
+    /// "Neutral".
+    pub neutral: String,
+    /// "Radius".
+    pub radius: String,
+    /// "Sharp", "Soft" and "Round".
+    pub corners: [String; 3],
+    /// "Scaling".
+    pub scaling: String,
+    /// "Transitions".
+    pub transitions: String,
+    /// "Solid style".
+    pub solid: String,
+    /// "Border style".
+    pub border: String,
+}
+
+impl Default for StyleWords {
+    fn default() -> StyleWords {
+        let s = |w: &str| w.to_string();
+        StyleWords {
+            scheme: s("Theme"),
+            schemes: [s("Light"), s("Dark"), s("System")],
+            accent: s("Accent"),
+            neutral: s("Neutral"),
+            radius: s("Radius"),
+            corners: [s("Sharp"), s("Soft"), s("Round")],
+            scaling: s("Scaling"),
+            transitions: s("Transitions"),
+            solid: s("Solid style"),
+            border: s("Border style"),
+        }
+    }
+}
+
+/// The live theme settings (Once UI's `StylePanel`): the scheme, the accent and the greys, the
+/// corners, the scaling, the transitions, the solid style and the lines, each in a labelled
+/// [`Field`] made of a [`ThemeSwitcher`], a [`SwatchPicker`] or a [`Segmented`]. A change is
+/// written to the app's [`StyleSettings`] and the window is given the themes they make at once
+/// (`Act::set_scheme`, `Act::set_themes`). Controls are keyed `<key>:scheme`, `<key>:accent`,
+/// `<key>:neutral`, `<key>:radius`, `<key>:scaling`, `<key>:transitions`, `<key>:solid` and
+/// `<key>:border`.
+pub struct StylePanel<S> {
+    key: Key,
+    label: String,
+    settings: StyleSettings,
+    get: fn(&mut S) -> &mut StyleSettings,
+    base: fn(Scheme) -> Theme,
+    words: StyleWords,
+}
+
+impl<S: 'static> StylePanel<S> {
+    /// A panel named `label` for tools, showing `settings`, which `get` finds in the state.
+    pub fn new(
+        key: impl Into<Key>,
+        label: impl Into<String>,
+        settings: &StyleSettings,
+        get: fn(&mut S) -> &mut StyleSettings,
+    ) -> Self {
+        StylePanel {
+            key: key.into(),
+            label: label.into(),
+            settings: settings.clone(),
+            get,
+            base: Theme::for_scheme,
+            words: StyleWords::default(),
+        }
+    }
+
+    /// The words it says ([`StyleWords::default`], English, unless told otherwise).
+    pub fn words(mut self, words: StyleWords) -> Self {
+        self.words = words;
+        self
+    }
+
+    /// The themes the settings are put on (`Theme::for_scheme` unless told otherwise).
+    pub fn base(mut self, base: fn(Scheme) -> Theme) -> Self {
+        self.base = base;
+        self
+    }
+
+    /// Builds the panel.
+    pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let key = self.key.as_str().to_string();
+        let st = self.settings;
+        let get = self.get;
+        let base = self.base;
+        let w = self.words;
+        let scheme = t.scheme;
+        // A change to one setting: write it, then give the window the themes.
+        fn change<S, V: 'static>(
+            get: fn(&mut S) -> &mut StyleSettings,
+            base: fn(Scheme) -> Theme,
+            set: fn(&mut StyleSettings, V),
+        ) -> impl Fn(&mut S, &mut Act, V) {
+            move |s, a, v| {
+                let st = get(s);
+                set(st, v);
+                let (light, dark) = st.themes_from(base);
+                a.set_themes(light, dark);
+            }
+        }
+        let segmented = |name: &str, label: &str, words: Vec<String>, at: usize| {
+            Segmented::<S>::new(
+                format!("{key}:{name}"),
+                label,
+                words.into_iter().map(Choice::new),
+            )
+            .size(ButtonSize::Small)
+            .selected(Some(at))
+        };
+        let field = |name: &str, label: &str, control: El<S>| {
+            Field::new(format!("{key}:{name}:field"), label, control).build(cx)
+        };
+
+        let [light, dark, system] = w.schemes.clone();
+        let scheme_row = ThemeSwitcher::new(format!("{key}:scheme"), &w.scheme, st.scheme)
+            .labels(light, dark, system)
+            .on_change(move |s: &mut S, _, choice| get(s).scheme = choice)
+            .build(cx);
+
+        let theme_accent = (base)(scheme).colors.accent;
+        let accents = AccentColor::ALL
+            .map(|a| Swatch::new(a.name(), a.name(), a.color(scheme).unwrap_or(theme_accent)));
+        let on_accent = change(get, base, |st, v: AccentColor| st.accent = v);
+        let accent_row = SwatchPicker::new(
+            format!("{key}:accent"),
+            w.accent.clone(),
+            accents,
+            Some(st.accent.name()),
+        )
+        .size(16.0)
+        .on_select(move |s, a, id: String| {
+            if let Some(v) = AccentColor::ALL.into_iter().find(|c| c.name() == id) {
+                on_accent(s, a, v);
+            }
+        })
+        .build(cx);
+
+        let neutrals = NeutralColor::ALL.map(|n| {
+            let base_page = (base)(scheme).colors.text_muted;
+            Swatch::new(n.name(), n.name(), n.tint().unwrap_or(base_page))
+        });
+        let on_neutral = change(get, base, |st, v: NeutralColor| st.neutral = v);
+        let neutral_row = SwatchPicker::new(
+            format!("{key}:neutral"),
+            w.neutral.clone(),
+            neutrals,
+            Some(st.neutral.name()),
+        )
+        .size(16.0)
+        .on_select(move |s, a, id: String| {
+            if let Some(v) = NeutralColor::ALL.into_iter().find(|c| c.name() == id) {
+                on_neutral(s, a, v);
+            }
+        })
+        .build(cx);
+
+        let on_radius = change(get, base, |st, i: usize| st.radius = CORNERS[i]);
+        let radius_row = segmented(
+            "radius",
+            &w.radius,
+            w.corners.to_vec(),
+            CORNERS.iter().position(|&c| c == st.radius).unwrap_or(2),
+        )
+        .on_select(on_radius)
+        .build(cx);
+
+        let on_scaling = change(get, base, |st, i: usize| st.scaling = Scaling::ALL[i]);
+        let scaling_row = segmented(
+            "scaling",
+            &w.scaling,
+            Scaling::ALL.iter().map(|s| s.name().to_string()).collect(),
+            Scaling::ALL
+                .iter()
+                .position(|&s| s == st.scaling)
+                .unwrap_or(2),
+        )
+        .on_select(on_scaling)
+        .build(cx);
+
+        let on_transitions = change(get, base, |st, i: usize| {
+            st.transitions = Transitions::ALL[i]
+        });
+        let transitions_row = segmented(
+            "transitions",
+            &w.transitions,
+            Transitions::ALL
+                .iter()
+                .map(|s| s.name().to_string())
+                .collect(),
+            Transitions::ALL
+                .iter()
+                .position(|&s| s == st.transitions)
+                .unwrap_or(0),
+        )
+        .on_select(on_transitions)
+        .build(cx);
+
+        let on_solid = change(get, base, |st, i: usize| st.solid = SolidStyle::ALL[i]);
+        let solid_row = segmented(
+            "solid",
+            &w.solid,
+            SolidStyle::ALL
+                .iter()
+                .map(|s| s.name().to_string())
+                .collect(),
+            SolidStyle::ALL
+                .iter()
+                .position(|&s| s == st.solid)
+                .unwrap_or(0),
+        )
+        .on_select(on_solid)
+        .build(cx);
+
+        let on_border = change(get, base, |st, i: usize| st.border = BorderStyle::ALL[i]);
+        let border_row = segmented(
+            "border",
+            &w.border,
+            BorderStyle::ALL
+                .iter()
+                .map(|s| s.name().to_string())
+                .collect(),
+            BorderStyle::ALL
+                .iter()
+                .position(|&s| s == st.border)
+                .unwrap_or(1),
+        )
+        .on_select(on_border)
+        .build(cx);
+
+        col()
+            .key(self.key.clone())
+            .role(Role::Group)
+            .label(self.label)
+            .gap(t.spacing.s4)
+            .child(field("scheme", &w.scheme, scheme_row))
+            .child(field("accent", &w.accent, accent_row))
+            .child(field("neutral", &w.neutral, neutral_row))
+            .child(field("radius", &w.radius, radius_row))
+            .child(field("scaling", &w.scaling, scaling_row))
+            .child(field("transitions", &w.transitions, transitions_row))
+            .child(field("solid", &w.solid, solid_row))
+            .child(field("border", &w.border, border_row))
+    }
+}

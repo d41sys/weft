@@ -191,7 +191,12 @@ impl<S: 'static> SegmentTrack<S> {
         }
         let text_size = self.size.text(t);
         let glyph_size = self.size.glyph() - 2.0;
+        // Segments with no words are icons in square cells.
+        let icons_only = self.segments.iter().all(|s| s.label.is_empty());
         let min_w = self.equal.then(|| {
+            if icons_only {
+                return cell_h + 4.0;
+            }
             self.segments
                 .iter()
                 .map(|s| {
@@ -215,7 +220,7 @@ impl<S: 'static> SegmentTrack<S> {
             };
             let mut cell = row()
                 .h(cell_h)
-                .pad_xy(t.spacing.s3, 0.0)
+                .pad_xy(if icons_only { 0.0 } else { t.spacing.s3 }, 0.0)
                 .gap(6.0)
                 .center()
                 .justify(Justify::Center)
@@ -250,17 +255,19 @@ impl<S: 'static> SegmentTrack<S> {
                         .shrink(0.0),
                 );
             }
-            cell = cell.child(
-                text(seg.label)
-                    .font_size(text_size)
-                    .weight(if on {
-                        t.text.weight.semibold
-                    } else {
-                        t.text.weight.medium
-                    })
-                    .color(ink)
-                    .wrap(false),
-            );
+            if !seg.label.is_empty() {
+                cell = cell.child(
+                    text(seg.label)
+                        .font_size(text_size)
+                        .weight(if on {
+                            t.text.weight.semibold
+                        } else {
+                            t.text.weight.medium
+                        })
+                        .color(ink)
+                        .wrap(false),
+                );
+            }
             if let Some(trail) = seg.trail {
                 cell = cell.child(trail);
             }
