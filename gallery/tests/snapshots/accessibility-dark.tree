@@ -1,0 +1,112 @@
+generic @0,0,1100,760 hov
+ list #sidebar @12,12,208,736 lb="Pages"
+  generic @21,21,190,72
+   text @33,33,166,30 t="weft"
+   text @33,65,166,16 t="gallery"
+  generic #pages @21,95,190,613 sc=0,73,0,99
+   listitem #nav-layout @21,22,190,32 lb="Layout" tab
+    text @33,29.5,43.35,17 t="Layout"
+   listitem #nav-text @21,56,190,32 lb="Text" tab
+    text @33,63.5,27.06,17 t="Text"
+   listitem #nav-surfaces @21,90,190,32 lb="Surfaces" tab
+    text @33,97.5,57.37,17 t="Surfaces"
+   listitem #nav-buttons @21,124,190,32 lb="Buttons and states" tab
+    text @33,131.5,121.25,17 t="Buttons and states"
+   listitem #nav-motion @21,158,190,32 lb="Motion" tab
+    text @33,165.5,44.59,17 t="Motion"
+   listitem #nav-scrolling @21,192,190,32 lb="Scrolling" tab
+    text @33,199.5,56.04,17 t="Scrolling"
+   listitem #nav-long @21,226,190,32 lb="Long list" tab
+    text @33,233.5,54.51,17 t="Long list"
+   listitem #nav-tokens @21,260,190,32 lb="Tokens" tab
+    text @33,267.5,45.63,17 t="Tokens"
+   listitem #nav-icons @21,294,190,32 lb="Icons" tab
+    text @33,301.5,34.6,17 t="Icons"
+   listitem #nav-rich @21,328,190,32 lb="Rich text" tab
+    text @33,335.5,56.4,17 t="Rich text"
+   listitem #nav-markdown @21,362,190,32 lb="Markdown" tab
+    text @33,369.5,66.96,17 t="Markdown"
+   listitem #nav-streaming @21,396,190,32 lb="Streaming" tab
+    text @33,403.5,65.84,17 t="Streaming"
+   listitem #nav-selection @21,430,190,32 lb="Selection" tab
+    text @33,437.5,60.06,17 t="Selection"
+   listitem #nav-fields @21,464,190,32 lb="Text fields" tab
+    text @33,471.5,65.93,17 t="Text fields"
+   listitem #nav-spelling @21,498,190,32 lb="Spelling" tab
+    text @33,505.5,51.5,17 t="Spelling"
+   listitem #nav-overlays @21,532,190,32 lb="Overlays" tab
+    text @33,539.5,55.96,17 t="Overlays"
+   listitem #nav-files @21,566,190,32 lb="Files" tab
+    text @33,573.5,29.59,17 t="Files"
+   listitem #nav-media @21,600,190,32 lb="Video and sound" tab
+    text @33,607.5,108.41,17 t="Video and sound"
+   listitem #nav-rtl @21,634,190,32 lb="Right to left" tab
+    text @33,641.5,75.33,17 t="Right to left"
+   listitem #nav-accessibility @21,668,190,32 lb="Accessibility" tab
+    text @33,675.5,85.18,17 t="Accessibility"
+   listitem #nav-settings @21,702,190,32 lb="System settings" tab
+    text @33,709.5,103.41,17 t="System settings"
+  text @21,710,190,29 t="Tab, then the arrow keys"
+ generic #page-accessibility @232,12,856,736 hov
+  generic @240,20,840,48
+   heading @240,20,840,30 t="Accessibility"
+   text @240,50,840,18 t="What a screen reader gets from controls, text, live messages and a long list."
+  generic @240,84,840,656 sc=0,0,0,0 end
+   generic @240,84,840,196
+    heading @257,101,806,18 t="Controls and text"
+    generic @257,131,806,132
+     switch #a11y-receipts @257,131,806,20 lb="Read receipts" ck=false tab
+      generic @257,131,36,20
+       generic #a11y-receipts:knob @259,133,16,16
+      text @301,132,96.26,18 t="Read receipts"
+     text #a11y-paragraph @257,159,520,36 t="A screen reader reads this paragraph as one node. The line can wrap and some words can be bold, but the sentence is still read in order."
+     text @257,203,806,16 t="Contact name"
+     generic @257,227,520,36
+      textbox #a11y-name @257,227,337.33,36 lb="Contact name" v="Ada Lovelace" sel=[4,12] caret=12 foc tab sc=0,0,0,0 end
+      button #a11y-select @602.33,227,174.67,36 lb="Fill and select surname" tab
+       text @618.33,237,142.67,16 t="Fill and select surname"
+   generic @240,292,840,148
+    heading @257,309,806,18 t="Live messages"
+    generic @257,339,806,84
+     generic @257,339,806,36
+      button #a11y-next @257,339,122.92,36 lb="Send next part" dis
+       text @273,349,90.92,16 t="Send next part" dis
+      button #a11y-reset @387.92,339,101.81,36 lb="Reset reply" tab
+       text @403.92,349,69.81,16 t="Reset reply"
+      button #a11y-connection @497.73,339,152.34,36 lb="Restore connection" tab
+       text @513.73,349,120.34,16 t="Restore connection"
+     generic @257,383,806,16
+      text @257,383,130,16 t="Polite reply"
+      text #a11y-reply @395,383,265.9,16 t="The report is ready. Two files were checked."
+     generic @257,407,806,16
+      text @257,407,130,16 t="Assertive status"
+      text #a11y-status @395,407,98.92,16 t="Connection lost."
+   generic @240,452,840,238
+    heading @257,469,806,18 t="Ten thousand rows"
+    generic @257,499,806,174
+     generic @257,499,806,36
+      text @257,509,655.54,16 t="Each row exposes its position in the full list."
+      button #a11y-jump @920.54,499,142.46,36 lb="Jump to row 7001" tab
+       text @936.54,509,110.46,16 t="Jump to row 7001"
+     generic @257,543,806,130 sc=0,224000,0,319872
+      list #a11y-rows @258,-223456,804,320000 lb="Sample rows" ls=10000,6992,7011
+       listitem #a11y-row-6993 @258,288,804,32 lb="Sample row 6993" t="Sample row 6993" i=6992
+       listitem #a11y-row-6994 @258,320,804,32 lb="Sample row 6994" t="Sample row 6994" i=6993
+       listitem #a11y-row-6995 @258,352,804,32 lb="Sample row 6995" t="Sample row 6995" i=6994
+       listitem #a11y-row-6996 @258,384,804,32 lb="Sample row 6996" t="Sample row 6996" i=6995
+       listitem #a11y-row-6997 @258,416,804,32 lb="Sample row 6997" t="Sample row 6997" i=6996
+       listitem #a11y-row-6998 @258,448,804,32 lb="Sample row 6998" t="Sample row 6998" i=6997
+       listitem #a11y-row-6999 @258,480,804,32 lb="Sample row 6999" t="Sample row 6999" i=6998
+       listitem #a11y-row-7000 @258,512,804,32 lb="Sample row 7000" t="Sample row 7000" i=6999
+       listitem #a11y-row-7001 @258,544,804,32 lb="Sample row 7001" t="Sample row 7001" i=7000
+       listitem #a11y-row-7002 @258,576,804,32 lb="Sample row 7002" t="Sample row 7002" i=7001
+       listitem #a11y-row-7003 @258,608,804,32 lb="Sample row 7003" t="Sample row 7003" i=7002
+       listitem #a11y-row-7004 @258,640,804,32 lb="Sample row 7004" t="Sample row 7004" i=7003
+       listitem #a11y-row-7005 @258,672,804,32 lb="Sample row 7005" t="Sample row 7005" i=7004
+       listitem #a11y-row-7006 @258,704,804,32 lb="Sample row 7006" t="Sample row 7006" i=7005
+       listitem #a11y-row-7007 @258,736,804,32 lb="Sample row 7007" t="Sample row 7007" i=7006
+       listitem #a11y-row-7008 @258,768,804,32 lb="Sample row 7008" t="Sample row 7008" i=7007
+       listitem #a11y-row-7009 @258,800,804,32 lb="Sample row 7009" t="Sample row 7009" i=7008
+       listitem #a11y-row-7010 @258,832,804,32 lb="Sample row 7010" t="Sample row 7010" i=7009
+       listitem #a11y-row-7011 @258,864,804,32 lb="Sample row 7011" t="Sample row 7011" i=7010
+       listitem #a11y-row-7012 @258,896,804,32 lb="Sample row 7012" t="Sample row 7012" i=7011
