@@ -1799,6 +1799,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "tile_map",
                 "tokens_suite",
                 "waveform",
+                "workspace",
                 "zoom_pan",
             ],
         ),
