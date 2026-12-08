@@ -2,12 +2,13 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, el, icon, row, text};
+use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, el, icon, row};
 
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{Action, PRESS_SCALE, held, hover, pressable, quick};
 use crate::status_indicator::{StatusIndicator, StatusSize};
+use crate::typography::{Text, TextInk, TypeSize};
 
 /// One item displayed on the leading or trailing side of a [`StatusBar`].
 pub struct StatusBarItem<S> {
@@ -90,13 +91,13 @@ impl<S: 'static> StatusBarItem<S> {
             item = item.child(icon(g).size(12.0).color(c.text_muted).el().shrink(0.0));
         }
 
-        let mut lbl = text(self.label.clone())
-            .font_size(t.text.xs.size)
-            .color(c.text_muted);
-        if self.mono {
-            lbl = lbl.family(Family::Mono);
-        }
-        item = item.child(lbl);
+        item = item.child(
+            Text::new(self.label.clone())
+                .size(TypeSize::Xs)
+                .ink(TextInk::Muted)
+                .mono(self.mono)
+                .build(cx),
+        );
 
         if let Some(f) = self.on_press {
             item = pressable(
@@ -162,7 +163,6 @@ impl<S: 'static> StatusBar<S> {
     /// Builds the status bar element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let _c = &t.colors;
 
         let mut left = row().align(Align::Center).gap(2.0);
         for item in self.leading {
