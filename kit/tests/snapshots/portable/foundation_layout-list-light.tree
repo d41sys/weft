@@ -1,0 +1,263 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,610
+   navigation #nav @21,133,230,1356 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,746
+     generic #nav:group:content:body @21,275,230,746
+      link #nav:/content/heading @37,275,214,32 lb="Heading" tab
+       text @47,283,194,16 t="Heading"
+      link #nav:/content/text @37,309,214,32 lb="Text" tab
+       text @47,317,194,16 t="Text"
+      link #nav:/content/block-quote @37,343,214,32 lb="BlockQuote" tab
+       text @47,351,194,16 t="BlockQuote"
+      link #nav:/content/inline-code @37,377,214,32 lb="InlineCode" tab
+       text @47,385,194,16 t="InlineCode"
+      link #nav:/content/kbd @37,411,214,32 lb="Kbd" tab
+       text @47,419,194,16 t="Kbd"
+      link #nav:/content/list @37,445,214,32 lb="List" tab
+       text @47,453,194,16 t="List"
+      link #nav:/content/table @37,479,214,32 lb="Table" tab
+       text @47,487,194,16 t="Table"
+      link #nav:/content/tree @37,513,214,32 lb="Tree" tab
+       text @47,521,194,16 t="Tree"
+      link #nav:/content/tree-table @37,547,214,32 lb="TreeTable" tab
+       text @47,555,194,16 t="TreeTable"
+      link #nav:/content/check-tree @37,581,214,32 lb="CheckTree" tab
+       text @47,589,194,16 t="CheckTree"
+      link #nav:/content/description-list @37,615,214,32 lb="DescriptionList" tab
+       text @47,623,194,16 t="DescriptionList"
+      link #nav:/content/timeline @37,649,214,32 lb="Timeline" tab
+       text @47,657,194,16 t="Timeline"
+      link #nav:/content/note @37,683,214,32 lb="Note" tab
+       text @47,691,194,16 t="Note"
+      link #nav:/content/media @37,717,214,32 lb="Media" tab
+       text @47,725,194,16 t="Media"
+      link #nav:/content/media-players @37,751,214,32 lb="MediaPlayers" tab
+       text @47,759,194,16 t="MediaPlayers"
+      link #nav:/content/compare-image @37,785,214,32 lb="CompareImage" tab
+       text @47,793,194,16 t="CompareImage"
+      link #nav:/content/image-zoom @37,819,214,32 lb="ImageZoom" tab
+       text @47,827,194,16 t="ImageZoom"
+      link #nav:/content/photo-viewer @37,853,214,32 lb="PhotoViewer" tab
+       text @47,861,194,16 t="PhotoViewer"
+      link #nav:/content/logo @37,887,214,32 lb="Logo" tab
+       text @47,895,194,16 t="Logo"
+      link #nav:/content/logo-cloud @37,921,214,32 lb="LogoCloud" tab
+       text @47,929,194,16 t="LogoCloud"
+      link #nav:/content/og-card @37,955,214,32 lb="OgCard" tab
+       text @47,963,194,16 t="OgCard"
+      link #nav:/content/spoiler @37,989,214,32 lb="Spoiler" tab
+       text @47,997,194,16 t="Spoiler"
+    button #nav:group:navigation @21,1023,230,32 lb="Navigation" tab
+     text @31,1031,188,16 t="Navigation"
+     image @227,1032,14,14 deco
+    generic #nav:group:navigation:wrap @21,1057,230,0
+    button #nav:group:overlays @21,1059,230,32 lb="Overlays" tab
+     text @31,1067,188,16 t="Overlays"
+     image @227,1068,14,14 deco
+    generic #nav:group:overlays:wrap @21,1093,230,0
+    button #nav:group:status @21,1095,230,32 lb="Status & feedback" tab
+     text @31,1103,188,16 t="Status & feedback"
+     image @227,1104,14,14 deco
+    generic #nav:group:status:wrap @21,1129,230,0
+    button #nav:group:identity @21,1131,230,32 lb="Identity" tab
+     text @31,1139,188,16 t="Identity"
+     image @227,1140,14,14 deco
+    generic #nav:group:identity:wrap @21,1165,230,0
+    button #nav:group:scrolling @21,1167,230,32 lb="Scrolling" tab
+     text @31,1175,188,16 t="Scrolling"
+     image @227,1176,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1201,230,0
+    button #nav:group:motion @21,1203,230,32 lb="Motion" tab
+     text @31,1211,188,16 t="Motion"
+     image @227,1212,14,14 deco
+    generic #nav:group:motion:wrap @21,1237,230,0
+    button #nav:group:theming @21,1239,230,32 lb="Theming" tab
+     text @31,1247,188,16 t="Theming"
+     image @227,1248,14,14 deco
+    generic #nav:group:theming:wrap @21,1273,230,0
+    button #nav:group:behaviour @21,1275,230,32 lb="Behaviour" tab
+     text @31,1283,188,16 t="Behaviour"
+     image @227,1284,14,14 deco
+    generic #nav:group:behaviour:wrap @21,1309,230,0
+    button #nav:group:form-controls @21,1311,230,32 lb="Form controls" tab
+     text @31,1319,188,16 t="Form controls"
+     image @227,1320,14,14 deco
+    generic #nav:group:form-controls:wrap @21,1345,230,0
+    button #nav:group:data @21,1347,230,32 lb="Data" tab
+     text @31,1355,188,16 t="Data"
+     image @227,1356,14,14 deco
+    generic #nav:group:data:wrap @21,1381,230,0
+    button #nav:group:effects @21,1383,230,32 lb="Effects" tab
+     text @31,1391,188,16 t="Effects"
+     image @227,1392,14,14 deco
+    generic #nav:group:effects:wrap @21,1417,230,0
+    button #nav:group:modules @21,1419,230,32 lb="Modules" tab
+     text @31,1427,188,16 t="Modules"
+     image @227,1428,14,14 deco
+    generic #nav:group:modules:wrap @21,1453,230,0
+    button #nav:group:blocks @21,1455,230,32 lb="Blocks" tab
+     text @31,1463,188,16 t="Blocks"
+     image @227,1464,14,14 deco
+    generic #nav:group:blocks:wrap @21,1489,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,672,18 t="Content / List"
+   radiogroup #theme @952,14,92,32 lb="Appearance"
+    generic #theme:glide @956,18,84,24
+     generic #theme:pre @956,18,54.67,24
+     generic #theme:pill @1010.67,18,29.33,24
+     generic #theme:post @1040,18,0,24
+    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
+     image @964,24,12,12 deco
+    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
+     image @992,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,207
+   generic #content-top @272,60,816,0
+   generic @272,60,816,1035
+    generic #page-list @280,68,800,1019
+     generic @280,68,800,95
+      heading @280,68,800,34 t="List"
+      text @280,110,800,22 t="Rows of items with icons, badges and shortcuts, picked by press or keys."
+      generic @280,140,800,23
+       generic @280,141.5,59.79,20
+        text @289,144.5,41.79,14 t="Content"
+       text @347.79,143.5,64.82,16 t="weft_kit::List"
+       link #page-list:once-ui @420.61,140,117.25,23 lb="Once UI docs" tab
+        generic @422.61,141,113.25,19
+         text @422.61,141,96.25,19 t="Once UI docs"
+         image @521.37,142.01,16.97,16.97 deco
+        generic @422.61,161,113.25,1
+     generic #list-basic @280,187,800,236
+      generic @301,208,758,22
+       heading @301,208,758,22 t="Basic"
+      generic @301,242,758,112
+       list #list-basic-list @301,242,360,112 lb="Fruit"
+        listitem #list-basic-list:apple @302,243,358,36 lb="Apples" tab
+         generic @314,253,334,16
+          text @314,253,334,16 t="Apples"
+        generic @302,279,358,1
+        listitem #list-basic-list:pear @302,280,358,36 lb="Pears" tab
+         generic @314,290,334,16
+          text @314,290,334,16 t="Pears"
+        generic @302,316,358,1
+        listitem #list-basic-list:plum @302,317,358,36 lb="Plums" tab
+         generic @314,327,334,16
+          text @314,327,334,16 t="Plums"
+      generic #list-basic:code @301,366,758,36
+       button #list-basic:code:header @301,366,758,36 lb="Code" tab
+        image #list-basic:code:header:chevron @313,377,14,14 deco
+        text @335,376,712,16 t="Code"
+       generic #list-basic:code:wrap @301,402,758,0
+     generic #list-pick @280,447,800,364
+      generic @301,468,758,42
+       heading @301,468,758,22 t="Rich and selectable rows"
+       text @301,492,758,18 t="Icons, subtitles, badges, shortcuts and a chevron; a press picks a row."
+      generic @301,522,758,190
+       generic @301,522,758,190
+        list #list-pick-list @301,522,380,160 lb="Quick actions"
+         listitem #list-pick-list:p0 @302,523,378,52 lb="Assistant" tab
+          image @314,541,16,16 deco
+          generic @342,533,180.85,32
+           text @342,533,180.85,16 t="Assistant"
+           text @342,551,180.85,14 t="Cloud and local models"
+          generic @534.85,539,51.15,20
+           text @543.85,542,33.15,14 t="Active"
+          generic @598,539,44,20
+           group @599,539,43,20 lb="⌘ 1"
+            generic @599,539,20,20
+             text @605.39,542,7.22,14 t="⌘"
+            generic @622,539,20,20
+             text @629.72,542,4.57,14 t="1"
+          generic @654,542,14,14
+           image @654,542,14,14 deco
+         generic @302,575,378,1
+         listitem #list-pick-list:p1 @302,576,378,52 lb="Terminal" tab
+          image @314,594,16,16 deco
+          generic @342,586,244,32
+           text @342,586,244,16 t="Terminal"
+           text @342,604,244,14 t="Zero-latency shell"
+          generic @598,592,44,20
+           group @599,592,43,20 lb="⌘ 2"
+            generic @599,592,20,20
+             text @605.39,595,7.22,14 t="⌘"
+            generic @622,592,20,20
+             text @628.61,595,6.78,14 t="2"
+          generic @654,595,14,14
+           image @654,595,14,14 deco
+         generic @302,628,378,1
+         listitem #list-pick-list:p2 @302,629,378,52 lb="Branches" tab
+          image @314,647,16,16 deco
+          generic @342,639,183.73,32
+           text @342,639,183.73,16 t="Branches"
+           text @342,657,183.73,14 t="feat/kit-gallery"
+          generic @537.73,645,48.27,20
+           text @546.73,648,30.27,14 t="Clean"
+          generic @598,655,44,0
+          generic @654,648,14,14
+           image @654,648,14,14 deco
+        text #list-pick-note @301,694,758,18 t="Picked: Terminal"
+      generic @301,724,758,18
+       generic @301,724,758,18
+        text @301,724,7.31,18 t="•"
+        text @316.31,724,742.69,18 t="Up and Down move between rows; Enter presses the one in focus."
+      generic #list-pick:code @301,754,758,36
+       button #list-pick:code:header @301,754,758,36 lb="Code" tab
+        image #list-pick:code:header:chevron @313,765,14,14 deco
+        text @335,764,712,16 t="Code"
+       generic #list-pick:code:wrap @301,790,758,0
+     generic #list-divided @280,835,800,252
+      generic @301,856,758,22
+       heading @301,856,758,22 t="Divided, with a disabled row"
+      generic @301,890,758,128
+       list #list-divided-list @301,890,380,128 lb="Settings"
+        listitem #list-divided-list:account @302,891,378,36 lb="Account" tab
+         image @314,901,16,16 deco
+         generic @342,901,300,16
+          text @342,901,300,16 t="Account"
+         generic @654,902,14,14
+          image @654,902,14,14 deco
+        generic @302,927,378,1
+        listitem #list-divided-list:alerts @302,928,378,36 lb="Notifications" tab
+         image @314,938,16,16 deco
+         generic @342,938,300,16
+          text @342,938,300,16 t="Notifications"
+         generic @654,939,14,14
+          image @654,939,14,14 deco
+        generic @302,964,378,1
+        listitem #list-divided-list:billing @302,965,378,52 lb="Billing" dis
+         image @314,983,16,16 deco dis
+         generic @342,975,300,32 dis
+          text @342,975,300,16 t="Billing" dis
+          text @342,993,300,14 t="Ask an owner for access" dis
+         generic @654,991,14,0 dis
+      generic #list-divided:code @301,1030,758,36
+       button #list-divided:code:header @301,1030,758,36 lb="Code" tab
+        image #list-divided:code:header:chevron @313,1041,14,14 deco
+        text @335,1040,712,16 t="Code"
+       generic #list-divided:code:wrap @301,1066,758,0

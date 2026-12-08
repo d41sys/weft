@@ -1,0 +1,225 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,610
+   navigation #nav @21,133,230,1356 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,746
+     generic #nav:group:content:body @21,275,230,746
+      link #nav:/content/heading @37,275,214,32 lb="Heading" tab
+       text @47,283,194,16 t="Heading"
+      link #nav:/content/text @37,309,214,32 lb="Text" tab
+       text @47,317,194,16 t="Text"
+      link #nav:/content/block-quote @37,343,214,32 lb="BlockQuote" tab
+       text @47,351,194,16 t="BlockQuote"
+      link #nav:/content/inline-code @37,377,214,32 lb="InlineCode" tab
+       text @47,385,194,16 t="InlineCode"
+      link #nav:/content/kbd @37,411,214,32 lb="Kbd" tab
+       text @47,419,194,16 t="Kbd"
+      link #nav:/content/list @37,445,214,32 lb="List" tab
+       text @47,453,194,16 t="List"
+      link #nav:/content/table @37,479,214,32 lb="Table" tab
+       text @47,487,194,16 t="Table"
+      link #nav:/content/tree @37,513,214,32 lb="Tree" tab
+       text @47,521,194,16 t="Tree"
+      link #nav:/content/tree-table @37,547,214,32 lb="TreeTable" tab
+       text @47,555,194,16 t="TreeTable"
+      link #nav:/content/check-tree @37,581,214,32 lb="CheckTree" tab
+       text @47,589,194,16 t="CheckTree"
+      link #nav:/content/description-list @37,615,214,32 lb="DescriptionList" tab
+       text @47,623,194,16 t="DescriptionList"
+      link #nav:/content/timeline @37,649,214,32 lb="Timeline" tab
+       text @47,657,194,16 t="Timeline"
+      link #nav:/content/note @37,683,214,32 lb="Note" tab
+       text @47,691,194,16 t="Note"
+      link #nav:/content/media @37,717,214,32 lb="Media" tab
+       text @47,725,194,16 t="Media"
+      link #nav:/content/media-players @37,751,214,32 lb="MediaPlayers" tab
+       text @47,759,194,16 t="MediaPlayers"
+      link #nav:/content/compare-image @37,785,214,32 lb="CompareImage" tab
+       text @47,793,194,16 t="CompareImage"
+      link #nav:/content/image-zoom @37,819,214,32 lb="ImageZoom" tab
+       text @47,827,194,16 t="ImageZoom"
+      link #nav:/content/photo-viewer @37,853,214,32 lb="PhotoViewer" tab
+       text @47,861,194,16 t="PhotoViewer"
+      link #nav:/content/logo @37,887,214,32 lb="Logo" tab
+       text @47,895,194,16 t="Logo"
+      link #nav:/content/logo-cloud @37,921,214,32 lb="LogoCloud" tab
+       text @47,929,194,16 t="LogoCloud"
+      link #nav:/content/og-card @37,955,214,32 lb="OgCard" tab
+       text @47,963,194,16 t="OgCard"
+      link #nav:/content/spoiler @37,989,214,32 lb="Spoiler" tab
+       text @47,997,194,16 t="Spoiler"
+    button #nav:group:navigation @21,1023,230,32 lb="Navigation" tab
+     text @31,1031,188,16 t="Navigation"
+     image @227,1032,14,14 deco
+    generic #nav:group:navigation:wrap @21,1057,230,0
+    button #nav:group:overlays @21,1059,230,32 lb="Overlays" tab
+     text @31,1067,188,16 t="Overlays"
+     image @227,1068,14,14 deco
+    generic #nav:group:overlays:wrap @21,1093,230,0
+    button #nav:group:status @21,1095,230,32 lb="Status & feedback" tab
+     text @31,1103,188,16 t="Status & feedback"
+     image @227,1104,14,14 deco
+    generic #nav:group:status:wrap @21,1129,230,0
+    button #nav:group:identity @21,1131,230,32 lb="Identity" tab
+     text @31,1139,188,16 t="Identity"
+     image @227,1140,14,14 deco
+    generic #nav:group:identity:wrap @21,1165,230,0
+    button #nav:group:scrolling @21,1167,230,32 lb="Scrolling" tab
+     text @31,1175,188,16 t="Scrolling"
+     image @227,1176,14,14 deco
+    generic #nav:group:scrolling:wrap @21,1201,230,0
+    button #nav:group:motion @21,1203,230,32 lb="Motion" tab
+     text @31,1211,188,16 t="Motion"
+     image @227,1212,14,14 deco
+    generic #nav:group:motion:wrap @21,1237,230,0
+    button #nav:group:theming @21,1239,230,32 lb="Theming" tab
+     text @31,1247,188,16 t="Theming"
+     image @227,1248,14,14 deco
+    generic #nav:group:theming:wrap @21,1273,230,0
+    button #nav:group:behaviour @21,1275,230,32 lb="Behaviour" tab
+     text @31,1283,188,16 t="Behaviour"
+     image @227,1284,14,14 deco
+    generic #nav:group:behaviour:wrap @21,1309,230,0
+    button #nav:group:form-controls @21,1311,230,32 lb="Form controls" tab
+     text @31,1319,188,16 t="Form controls"
+     image @227,1320,14,14 deco
+    generic #nav:group:form-controls:wrap @21,1345,230,0
+    button #nav:group:data @21,1347,230,32 lb="Data" tab
+     text @31,1355,188,16 t="Data"
+     image @227,1356,14,14 deco
+    generic #nav:group:data:wrap @21,1381,230,0
+    button #nav:group:effects @21,1383,230,32 lb="Effects" tab
+     text @31,1391,188,16 t="Effects"
+     image @227,1392,14,14 deco
+    generic #nav:group:effects:wrap @21,1417,230,0
+    button #nav:group:modules @21,1419,230,32 lb="Modules" tab
+     text @31,1427,188,16 t="Modules"
+     image @227,1428,14,14 deco
+    generic #nav:group:modules:wrap @21,1453,230,0
+    button #nav:group:blocks @21,1455,230,32 lb="Blocks" tab
+     text @31,1463,188,16 t="Blocks"
+     image @227,1464,14,14 deco
+    generic #nav:group:blocks:wrap @21,1489,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,672,18 t="Content / MediaPlayers"
+   radiogroup #theme @952,14,92,32 lb="Appearance"
+    generic #theme:glide @956,18,84,24
+     generic #theme:pre @956,18,54.67,24
+     generic #theme:pill @1010.67,18,29.33,24
+     generic #theme:post @1040,18,0,24
+    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
+     image @964,24,12,12 deco
+    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
+     image @992,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,113
+   generic #content-top @272,60,816,0
+   generic @272,60,816,941
+    generic #page-media-players @280,68,800,925
+     generic @280,68,800,94
+      heading @280,68,800,34 t="MediaPlayers"
+      text @280,110,800,22 t="Audio and video players with real controls."
+      generic @280,140,800,22
+       generic @280,141,60.96,20
+        text @289,144.5,42.96,13 t="Content"
+       text @348.96,143,142.8,16 t="weft_kit::MediaPlayer"
+       text @499.76,143,156.4,16 t="weft_kit::MediaControls"
+       link #page-media-players:once-ui @664.15,140,114.84,22 lb="Once UI docs" tab
+        generic @666.15,141,110.84,18
+         text @666.15,141,93.84,18 t="Once UI docs"
+         image @762.51,141.51,16.97,16.97 deco
+        generic @666.15,160,110.84,1
+     generic #media-players-player @280,186,800,599
+      generic @301,207,758,60
+       heading @301,207,758,22 t="MediaPlayer"
+       text @301,231,758,36 t="A stage and its controls: play, a scrubber, volume and full window. With the stage in focus, Space or K plays, the arrows seek and M mutes."
+      generic @301,279,758,385
+       generic @301,279,758,385
+        generic #media-players-video:player @301,279,560,355
+         video #media-players-video:stage @301,279,560,315 lb="Sample clip" tab
+         toolbar #media-players-video:bar @301,594,560,40 lb="Playback controls"
+          button #media-players-video:play @307,600,28,28 lb="Play" tab
+           image @314,607,14,14 deco
+          text #media-players-video:time @343,606,36,16 t="0:00"
+          generic @387,600,248,28
+           generic @387,612,248,4
+           generic #media-players-video:seek:fill @387,612,0,4
+           slider #media-players-video:seek @387,604,20,20 lb="Position" tab
+           generic @407,614,228,0
+          text #media-players-video:length @643,606,36,16 t="0:08"
+          button #media-players-video:mute @687,600,28,28 lb="Mute" tab
+           image @694,607,14,14 deco
+          generic @723,600,96,28
+           generic @723,612,96,4
+           generic #media-players-video:volume:fill @723,612,76,4
+           slider #media-players-video:volume @799,604,20,20 lb="Volume" tab
+           generic @819,614,0,0
+          button #media-players-video:full @827,600,28,28 lb="Fill the window" tab
+           image @834,607,14,14 deco
+        text #media-players-note @301,646,758,18 t="Nothing pressed yet"
+      generic @301,676,758,40
+       generic @301,676,758,18
+        text @301,676,6.06,18 t="•"
+        text @315.06,676,743.94,18 t="The kit has no words of its own: the app names every control in MediaLabels."
+       generic @301,698,758,18
+        text @301,698,6.06,18 t="•"
+        text @315.06,698,743.94,18 t="Full window lays the player over the whole window; Escape leaves it."
+      generic #media-players-player:code @301,728,758,36
+       button #media-players-player:code:header @301,728,758,36 lb="Code" tab
+        image #media-players-player:code:header:chevron @313,739,14,14 deco
+        text @335,738,712,16 t="Code"
+       generic #media-players-player:code:wrap @301,764,758,0
+     generic #media-players-bar @280,809,800,184
+      generic @301,830,758,42
+       heading @301,830,758,22 t="MediaControls"
+       text @301,854,758,18 t="The bar on its own, for a stage the app draws, or audio with none."
+      generic @301,884,758,40
+       toolbar #media-players-controls:bar @301,884,560,40 lb="Playback controls"
+        button #media-players-controls:play @307,890,28,28 lb="Play" tab
+         image @314,897,14,14 deco
+        text #media-players-controls:time @343,896,36,16 t="0:00"
+        generic @387,890,248,28
+         generic @387,902,248,4
+         generic #media-players-controls:seek:fill @387,902,0,4
+         slider #media-players-controls:seek @387,894,20,20 lb="Position" tab
+         generic @407,904,228,0
+        text #media-players-controls:length @643,896,36,16 t="0:08"
+        button #media-players-controls:mute @687,890,28,28 lb="Mute" tab
+         image @694,897,14,14 deco
+        generic @723,890,96,28
+         generic @723,902,96,4
+         generic #media-players-controls:volume:fill @723,902,76,4
+         slider #media-players-controls:volume @799,894,20,20 lb="Volume" tab
+         generic @819,904,0,0
+        button #media-players-controls:full @827,890,28,28 lb="Fill the window" tab
+         image @834,897,14,14 deco
+      generic #media-players-bar:code @301,936,758,36
+       button #media-players-bar:code:header @301,936,758,36 lb="Code" tab
+        image #media-players-bar:code:header:chevron @313,947,14,14 deco
+        text @335,946,712,16 t="Code"
+       generic #media-players-bar:code:wrap @301,972,758,0
