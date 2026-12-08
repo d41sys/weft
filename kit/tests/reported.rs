@@ -10,8 +10,9 @@ use common::{has, node};
 use serde_json::Value;
 use weft::{Builtin, Cx, El, Role, Runtime, col};
 use weft_kit::{
-    AlarmFilter, AlarmList, CheckTree, CheckTreeNode, CodeBlock, CodeTab, FileDropzone, Nav,
-    NavItem, OptionRow, ReactionBar, ReactionItem, StackedBar, StackedBarChart, StackedSeries,
+    AlarmFilter, AlarmList, CheckTree, CheckTreeNode, CodeBlock, CodeTab, FileDropzone,
+    FileDropzoneLabels, Nav, NavItem, OptionRow, ReactionBar, ReactionItem, StackedBar,
+    StackedBarChart, StackedSeries,
 };
 
 /// Every word drawn in the node and under it.
@@ -214,11 +215,17 @@ fn a_dropzone_lights_while_files_are_over_it_and_hears_the_drop() {
     }
     fn view(s: &Ui, cx: &Cx) -> El<Ui> {
         col().w(400.0).child(
-            FileDropzone::new("dz", "Drop files")
-                .active(s.over)
-                .on_drag(|s: &mut Ui, over| s.over = over)
-                .on_drop(|s: &mut Ui, _, paths| s.dropped = paths)
-                .build(cx),
+            FileDropzone::new(
+                "dz",
+                FileDropzoneLabels {
+                    title: "Drop files".into(),
+                    ..FileDropzoneLabels::default()
+                },
+            )
+            .active(s.over)
+            .on_drag(|s: &mut Ui, over| s.over = over)
+            .on_drop(|s: &mut Ui, _, paths| s.dropped = paths)
+            .build(cx),
         )
     }
     let mut rt = Runtime::new(Ui::default(), view, (400.0, 300.0), 1.0, false);

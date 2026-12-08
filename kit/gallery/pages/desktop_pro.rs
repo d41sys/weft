@@ -150,6 +150,7 @@ pub fn desktop_pro(s: &Kit, cx: &Cx) -> El<Kit> {
             .child(
                 NavigationRail::new(
                     "dp-ab",
+                    "Navigation rail",
                     [
                         RailItem::new("files", "Explorer", Builtin::Folder),
                         RailItem::new("git", "Source control", Builtin::GitFork).badge(4),

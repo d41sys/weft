@@ -18,7 +18,7 @@ use weft::{
 use crate::button::{ButtonSize, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::dropzone::FileDropzone;
+use crate::dropzone::{FileDropzone, FileDropzoneLabels};
 use crate::look::Handler;
 use crate::progress::{ProgressBar, Spinner};
 use crate::typography::{Text, TypeSize};
@@ -284,9 +284,13 @@ impl<S: 'static> MediaUpload<S> {
         let k = self.key.as_str().to_string();
         let get = self.get;
 
-        let mut zone = FileDropzone::new(format!("{k}:drop"), self.title.clone())
-            .hint(self.hint.clone().unwrap_or_default())
-            .browse_label(self.browse_label.clone().unwrap_or_default())
+        let labels = FileDropzoneLabels {
+            title: self.title.clone(),
+            hint: self.hint.clone().unwrap_or_default(),
+            browse: self.browse_label.clone().unwrap_or_default(),
+            ..FileDropzoneLabels::default()
+        };
+        let mut zone = FileDropzone::new(format!("{k}:drop"), labels)
             .active(self.model.hovering)
             .on_drag(move |s, over| get(s).hovering = over);
         if let Some(f) = self.on_browse.clone() {

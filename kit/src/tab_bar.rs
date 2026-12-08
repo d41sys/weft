@@ -29,6 +29,7 @@ pub struct TabBarItem {
     label: String,
     icon: Builtin,
     badge: TabBadge,
+    badge_name: String,
 }
 
 impl TabBarItem {
@@ -39,12 +40,15 @@ impl TabBarItem {
             label: label.into(),
             icon,
             badge: TabBadge::None,
+            badge_name: String::new(),
         }
     }
 
-    /// A count or a dot over the icon.
-    pub fn badge(mut self, badge: TabBadge) -> Self {
+    /// A count or a dot over the icon, and the tab's name for tools while it shows
+    /// ("Inbox, 3 unread", "Inbox, new"): the app's words, as the kit has none.
+    pub fn badge(mut self, badge: TabBadge, name: impl Into<String>) -> Self {
         self.badge = badge;
+        self.badge_name = name.into();
         self
     }
 
@@ -170,10 +174,12 @@ impl<S: 'static> TabBar<S> {
             .border(1.0, t.colors.line);
         for (i, item) in self.items.into_iter().enumerate() {
             let here = self.selected.as_deref() == Some(item.href.as_str());
-            let spoken = match item.badge {
-                TabBadge::Count(n) if n > 0 => format!("{}, {n} unread", item.label),
-                TabBadge::Dot => format!("{}, new", item.label),
-                _ => item.label.clone(),
+            let shows_badge =
+                matches!(item.badge, TabBadge::Count(n) if n > 0) || item.badge == TabBadge::Dot;
+            let spoken = if shows_badge && !item.badge_name.is_empty() {
+                item.badge_name.clone()
+            } else {
+                item.label.clone()
             };
             let go = self.on_navigate.clone();
             let href = item.href.clone();

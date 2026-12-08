@@ -17,7 +17,10 @@ fn bar(s: &Ui, cx: &Cx) -> El<Ui> {
     col().size(cx.size().0, cx.size().1).child(
         TabBar::new("tabs", "Product")
             .item(TabBarItem::new("/", "Home", Builtin::Home))
-            .item(TabBarItem::new("/inbox", "Inbox", Builtin::Bell).badge(TabBadge::Count(12)))
+            .item(
+                TabBarItem::new("/inbox", "Inbox", Builtin::Bell)
+                    .badge(TabBadge::Count(12), "Inbox, 12 unread"),
+            )
             .selected(s.path.clone())
             .on_navigate(|s: &mut Ui, _, href| s.path = href.to_string())
             .more(

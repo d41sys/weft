@@ -11,8 +11,8 @@ use weft::{Builtin, Color, Cx, El, KeyEvent, Rect, Runtime, col, text};
 use weft_gfx::Cmd;
 use weft_kit::{
     ButtonGroup, ButtonVariant, CheckTree, CheckTreeNode, CodeBlock, Column, Dock, DockItem,
-    FileDropzone, FilterBar, FilterFacet, SearchBar, SplitButton, Table, TableModel, TagInput,
-    ToggleGroup, ToggleGroupItem, TreeTable, TreeTableRow, UploadFile,
+    FileDropzone, FileDropzoneLabels, FilterBar, FilterFacet, SearchBar, SplitButton, Table,
+    TableModel, TagInput, ToggleGroup, ToggleGroupItem, TreeTable, TreeTableRow, UploadFile,
 };
 
 struct State {
@@ -56,11 +56,17 @@ fn view(s: &State, cx: &Cx) -> El<State> {
                 .build(cx),
         )
         .child(
-            FileDropzone::new("dz", "Drop files")
-                .files([UploadFile::new("spec.pdf", "42 KB")])
-                .on_browse(|_: &mut State, _| {})
-                .on_remove(|_: &mut State, _, _| {})
-                .build(cx),
+            FileDropzone::new(
+                "dz",
+                FileDropzoneLabels {
+                    title: "Drop files".into(),
+                    ..FileDropzoneLabels::default()
+                },
+            )
+            .files([UploadFile::new("spec.pdf", "42 KB")])
+            .on_browse(|_: &mut State, _| {})
+            .on_remove(|_: &mut State, _, _| {})
+            .build(cx),
         )
         .child(
             CheckTree::new(

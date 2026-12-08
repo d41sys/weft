@@ -955,6 +955,7 @@ impl<S: 'static> AiWorkspaceBlock<S> {
 
         let mut rail = NavigationRail::new(
             format!("{}:rail", self.key),
+            "Navigation rail",
             [
                 RailItem::new("chat", "Chats", Builtin::Bot).badge(2),
                 RailItem::new("files", "Files", Builtin::Folder),
