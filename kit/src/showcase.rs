@@ -3,6 +3,7 @@
 
 use std::rc::Rc;
 
+use weft::motion::{Motion, Transition};
 use weft::{
     Act, Adjust, Align, Builtin, Cap, Cursor, Cx, El, Join, Key, KeyEvent, Path, Point, Rect, Role,
     col, el, icon, path, row, text,
@@ -19,14 +20,44 @@ use crate::tag::Tag;
 
 // ---- Carousel ----
 
+/// How a [`Carousel`] goes from one slide to the next.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CarouselMode {
+    /// The next slide slips in over the last (the default).
+    #[default]
+    Slide,
+    /// The slides cross-fade in place.
+    Fade,
+    /// The slides sit side by side in a strip that scrolls, by the wheel and the trackpad too, and
+    /// settles on the nearest slide once it stops.
+    Snap,
+}
+
+/// The slide a strip of slides `width` px wide each is nearest to at `offset`.
+///
+/// ```
+/// use weft_kit::snap_index;
+///
+/// assert_eq!(snap_index(0.0, 300.0, 4), 0);
+/// assert_eq!(snap_index(460.0, 300.0, 4), 2);
+/// assert_eq!(snap_index(5000.0, 300.0, 4), 3);
+/// ```
+pub fn snap_index(offset: f32, width: f32, count: usize) -> usize {
+    if count == 0 || width <= 0.0 || !offset.is_finite() {
+        return 0;
+    }
+    ((offset / width).round().max(0.0) as usize).min(count - 1)
+}
+
 /// Paginated horizontal [`Carousel`] with prev/next outline buttons, dot indicators, and keyboard
-/// Left/Right stepping.
+/// Left/Right stepping. Its [`CarouselMode`] says how the slides change.
 pub struct Carousel<S> {
     key: Key,
     label: String,
     slides: Vec<El<S>>,
     index: usize,
     height: f32,
+    mode: CarouselMode,
     on_change: Option<Handler<S, usize>>,
 }
 
@@ -44,6 +75,7 @@ impl<S: 'static> Carousel<S> {
             slides,
             index,
             height: 140.0,
+            mode: CarouselMode::Slide,
             on_change: None,
         }
     }
@@ -51,6 +83,14 @@ impl<S: 'static> Carousel<S> {
     /// Sets slide viewport height in logical px (default `140.0`).
     pub fn height(mut self, px: f32) -> Self {
         self.height = px.max(60.0);
+        self
+    }
+
+    /// How the slides change (default [`CarouselMode::Slide`]). In [`CarouselMode::Snap`] the
+    /// strip is keyed `{key}:track` and each slide `{key}:slide:{i}`; scrolling it to another
+    /// slide runs `on_change` too.
+    pub fn mode(mut self, mode: CarouselMode) -> Self {
+        self.mode = mode;
         self
     }
 
@@ -70,19 +110,27 @@ impl<S: 'static> Carousel<S> {
         } else {
             self.index.min(count - 1)
         };
-        let active_slide = if count == 0 {
-            el()
-        } else {
-            self.slides.swap_remove(current)
+        let snap = self.mode == CarouselMode::Snap;
+        let key = self.key.as_str().to_string();
+        // In a strip, going to a slide is also gliding the strip to it.
+        let go: Option<Handler<S, usize>> = match (&self.on_change, snap) {
+            (Some(cb), true) => {
+                let (cb, key) = (Rc::clone(cb), key.clone());
+                Some(Rc::new(move |s, a, i| {
+                    a.scroll_center(format!("{key}:slide:{i}"));
+                    cb(s, a, i);
+                }))
+            }
+            (cb, false) => cb.clone(),
+            (None, true) => None,
         };
-
         let arrow_btn =
             |suffix: &str, label: &str, glyph: Builtin, target: usize, disabled: bool| {
-                let mut b = IconButton::new(format!("{}:{suffix}", self.key), label, glyph)
+                let mut b = IconButton::new(format!("{key}:{suffix}"), label, glyph)
                     .variant(ButtonVariant::Secondary)
                     .size(ButtonSize::Compact)
                     .disabled(disabled);
-                if let Some(cb) = &self.on_change {
+                if let Some(cb) = &go {
                     let cb = Rc::clone(cb);
                     b = b.on_press(move |s, a| cb(s, a, target));
                 }
@@ -104,30 +152,106 @@ impl<S: 'static> Carousel<S> {
             count <= 1 || current + 1 >= count,
         );
 
-        let stage = row()
-            .w_full()
-            .align(Align::Center)
-            .gap(t.spacing.s2)
-            .child(prev)
-            .child(card_frame(
-                t,
-                CardStyle::Sunken,
-                el().grow(1.0).h(self.height).clip().center().child(
-                    col()
-                        .key(format!("{}:slide:{current}", self.key))
-                        .align(Align::Center)
-                        .enter(slide_slip())
-                        .exit(slide_exit(t))
-                        .child(active_slide),
-                ),
-            ))
-            .child(next);
+        let stage = if snap {
+            let track_key = format!("{key}:track");
+            let state = cx.scroll(&track_key);
+            let width = state.map_or(cx.size().0 * 0.5, |s| s.viewport.w).max(1.0);
+            let mut strip = row();
+            for (i, slide) in std::mem::take(&mut self.slides).into_iter().enumerate() {
+                strip = strip.child(
+                    el().key(format!("{key}:slide:{i}"))
+                        .role(Role::Group)
+                        .label(format!("Slide {} of {count}", i + 1))
+                        .w(width)
+                        .h(self.height)
+                        .center()
+                        .child(slide),
+                );
+            }
+            let mut track = row()
+                .key(track_key.as_str())
+                .w_full()
+                .h(self.height)
+                .scroll_x()
+                .hide_bar_x()
+                .child(strip);
+            if let Some(cb) = &self.on_change {
+                let cb = Rc::clone(cb);
+                track = track.on_scroll_with(move |s, a, st| {
+                    let near = snap_index(st.offset.x, st.viewport.w, count);
+                    if near != current {
+                        cb(s, a, near);
+                    }
+                });
+            }
+            let mut frame = el().grow(1.0).min_w(0.0).clip().child(track);
+            // Once the strip has stood off a slide for a moment, it settles on the nearest one:
+            // the timer is keyed by where the strip is, so each move starts it again.
+            if let Some(st) = state {
+                let near = snap_index(st.offset.x, width, count);
+                let off = st.offset.x - near as f32 * width;
+                if off.abs() > 0.5 {
+                    let slide = format!("{key}:slide:{near}");
+                    frame = frame.child(
+                        el().key(format!("{key}:settle:{}", st.offset.x.round() as i64))
+                            .on_interval_with(0.18, move |_, a| a.scroll_center(slide.as_str())),
+                    );
+                }
+            }
+            row()
+                .w_full()
+                .align(Align::Center)
+                .gap(t.spacing.s2)
+                .child(prev)
+                .child(card_frame(t, CardStyle::Sunken, frame))
+                .child(next)
+        } else {
+            let active_slide = if count == 0 {
+                el()
+            } else {
+                self.slides.swap_remove(current)
+            };
+            let fade = self.mode == CarouselMode::Fade;
+            let (enter, exit) = if fade {
+                let motion = Motion::ease(t.motion.slow.max(0.2));
+                (Transition::fade(motion), Transition::fade(motion))
+            } else {
+                (slide_slip(), slide_exit(t))
+            };
+            let mut slide = col()
+                .key(format!("{key}:slide:{current}"))
+                .align(Align::Center)
+                .enter(enter)
+                .exit(exit)
+                .child(active_slide);
+            if fade {
+                // The slides lie on one another, so the one going and the one coming cross.
+                slide = slide
+                    .absolute()
+                    .left(0.0)
+                    .top(0.0)
+                    .right(0.0)
+                    .bottom(0.0)
+                    .center();
+            }
+            row()
+                .w_full()
+                .align(Align::Center)
+                .gap(t.spacing.s2)
+                .child(prev)
+                .child(card_frame(
+                    t,
+                    CardStyle::Sunken,
+                    el().grow(1.0).h(self.height).clip().center().child(slide),
+                ))
+                .child(next)
+        };
 
         let mut dots = row().align(Align::Center).gap(6.0);
         for i in 0..count {
             let on = i == current;
             let mut d = el()
-                .key(format!("{}:dot{i}", self.key))
+                .key(format!("{key}:dot{i}"))
                 .role(Role::Button)
                 .pressed_scale(crate::look::PRESS_SCALE)
                 .label(format!("Slide {}", i + 1))
@@ -135,7 +259,7 @@ impl<S: 'static> Carousel<S> {
                 .radius(t.radii.pill)
                 .fill(if on { c.accent } else { c.line_strong })
                 .animate(slip_spring());
-            if let Some(cb) = &self.on_change
+            if let Some(cb) = &go
                 && !on
             {
                 let cb = Rc::clone(cb);
@@ -154,7 +278,7 @@ impl<S: 'static> Carousel<S> {
             .child(stage)
             .child(dots);
 
-        if let Some(cb) = self.on_change
+        if let Some(cb) = go
             && count > 1
         {
             root = root.on_key_with(move |s, a, ev: &KeyEvent| match ev.key.as_str() {

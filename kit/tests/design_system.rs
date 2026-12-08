@@ -1649,6 +1649,7 @@ fn layer_dependency_boundaries_are_respected() {
             &[
                 "action_bar",
                 "animated_text",
+                "animation",
                 "avatar",
                 "background",
                 "block_quote",
@@ -1690,6 +1691,9 @@ fn layer_dependency_boundaries_are_respected() {
                 "save_bar",
                 "scroll_bar",
                 "scroll_progress",
+                "scroll_lock",
+                "scroller",
+                "infinite_scroll",
                 "segment_track",
                 "shaders",
                 "showcase",
