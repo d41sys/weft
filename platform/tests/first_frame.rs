@@ -6,6 +6,8 @@
 //!
 //! On a machine with no GPU the test says so and passes.
 
+#![cfg(not(target_family = "wasm"))]
+
 use std::time::{Duration, Instant};
 
 use weft_base::{BlendMode, Color, Filter, Radii, Rect, Size, Transform};
@@ -59,43 +61,41 @@ fn blurred() -> DisplayList {
 
 #[test]
 fn the_first_frame_the_first_picture_and_the_first_blur_take_no_longer_than_they_should() {
-    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
-    let Ok(adapter) = pollster::block_on(instance.request_adapter(&Default::default())) else {
-        eprintln!("no GPU adapter: skipped");
-        return;
+    let _guard = weft_platform::shared_headless_lock();
+    let (device, queue) = match weft_platform::shared_headless_device() {
+        Ok(parts) => parts,
+        Err(reason) if reason.starts_with("no GPU adapter:") => {
+            eprintln!("{reason}: skipped");
+            return;
+        }
+        Err(reason) => panic!("could not create the test device: {reason}"),
     };
-    let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
-        memory_hints: wgpu::MemoryHints::MemoryUsage,
-        ..Default::default()
-    }))
-    .expect("a device");
     let format = wgpu::TextureFormat::Rgba8Unorm;
-    let target = device
-        .create_texture(&wgpu::TextureDescriptor {
-            label: Some("target"),
-            size: wgpu::Extent3d {
-                width: SIZE.0,
-                height: SIZE.1,
-                depth_or_array_layers: 1,
-            },
-            mip_level_count: 1,
-            sample_count: 1,
-            dimension: wgpu::TextureDimension::D2,
-            format,
-            usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
-            view_formats: &[],
-        })
-        .create_view(&Default::default());
+    let texture = device.create_texture(&wgpu::TextureDescriptor {
+        label: Some("target"),
+        size: wgpu::Extent3d {
+            width: SIZE.0,
+            height: SIZE.1,
+            depth_or_array_layers: 1,
+        },
+        mip_level_count: 1,
+        sample_count: 1,
+        dimension: wgpu::TextureDimension::D2,
+        format,
+        usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+        view_formats: &[],
+    });
+    let target = texture.create_view(&Default::default());
     let mut fonts = FontSystem::new();
 
     let t = Instant::now();
-    let mut renderer = Renderer::new(&device, &queue, format);
+    let mut renderer = Renderer::new(device, queue, format);
     let pipelines = t.elapsed();
 
     let t = Instant::now();
     renderer.render(
-        &device,
-        &queue,
+        device,
+        queue,
         &mut fonts,
         &list(boxes()),
         &target,
@@ -108,13 +108,13 @@ fn the_first_frame_the_first_picture_and_the_first_blur_take_no_longer_than_they
     let first_frame = t.elapsed();
 
     let t = Instant::now();
-    let _ = renderer.render_to_image(&device, &queue, &mut fonts, &list(boxes()));
+    let _ = renderer.render_to_image(device, queue, &mut fonts, &list(boxes()));
     let first_picture = t.elapsed();
 
     let t = Instant::now();
     renderer.render(
-        &device,
-        &queue,
+        device,
+        queue,
         &mut fonts,
         &blurred(),
         &target,
@@ -125,6 +125,12 @@ fn the_first_frame_the_first_picture_and_the_first_blur_take_no_longer_than_they
         .poll(wgpu::PollType::wait_indefinitely())
         .expect("poll");
     let first_blur = t.elapsed();
+
+    renderer.release();
+    drop(target);
+    drop(texture);
+    drop(renderer);
+    let _ = device.poll(wgpu::PollType::wait_indefinitely());
 
     println!(
         "pipelines {:.1} ms, first frame {:.1} ms, first picture {:.1} ms, first blur {:.1} ms",

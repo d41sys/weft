@@ -68,18 +68,18 @@ generic @0,0,1100,760 hov
        textbox #short @257,363,378,37 v="" ph="At most twelve" tab sc=0,0,0,0 end
        text @257,404,378,14 t="max_len(12), counted in graphemes"
       generic @257,430,378,36
-       button #fill-end @257,430,157.48,36 lb="Fill, caret at the end" tab
-        text @274,440,123.48,16 t="Fill, caret at the end"
-       button #fill-surname @422.48,430,179.36,36 lb="Fill, select the surname" tab
-        text @439.48,440,145.36,16 t="Fill, select the surname"
+       button #fill-end @257,430,154.34,36 lb="Fill, caret at the end" tab
+        text @273,440,122.34,16 t="Fill, caret at the end"
+       button #fill-surname @419.34,430,175.6,36 lb="Fill, select the surname" tab
+        text @435.34,440,143.6,16 t="Fill, select the surname"
       text @257,478,378,48 t="Act::set_caret and set_selection place the caret after the text is set, and leave the focus where it is unless the handler asks for it."
     generic @240,559,412,142
      heading @257,576,378,19 t="A secret"
      generic @257,607,378,77
       generic @257,607,378,37
-       password #password @257,607,300.95,37 mask len=0 ph="Password" tab sc=0,0,0,0 end
-       button #show-password @565.95,607.5,69.05,36 lb="Show" tab
-        text @582.95,617.5,35.05,16 t="Show"
+       password #password @257,607,303.37,37 mask len=0 ph="Password" tab sc=0,0,0,0 end
+       button #show-password @568.37,607.5,66.63,36 lb="Show" tab
+        text @584.37,617.5,34.63,16 t="Show"
       text @257,652,378,32 t="masked: dots, no copy or cut, no input method. The app drives the toggle."
     generic @240,717,412,217
      heading @257,734,378,19 t="Marks"
@@ -101,9 +101,9 @@ generic @0,0,1100,760 hov
      heading @685,282,378,19 t="A message box"
      generic @685,313,378,93
       generic @685,313,378,37
-       textbox #message @685,313,305.79,37 v="" ph="Write a message" multi tab sc=0,0,0,0 end
-       button #send @998.79,314,64.21,36 lb="Send" dis
-        text @1014.79,324,32.21,16 t="Send" dis
+       textbox #message @685,313,306.11,37 v="" ph="Write a message" multi tab sc=0,0,0,0 end
+       button #send @999.11,314,63.89,36 lb="Send" dis
+        text @1015.11,324,31.89,16 t="Send" dis
       text @685,362,378,16 t="Enter sends; Shift+Enter starts a new line."
       text #sent-log @685,390,378,16 t="Nothing sent yet."
     generic @668,439,412,240

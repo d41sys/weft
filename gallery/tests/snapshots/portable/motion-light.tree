@@ -49,8 +49,8 @@ generic @0,0,1100,760
   generic @240,20,840,50
    heading @240,20,840,31 t="Motion"
    text @240,51,840,19 t="Easing against springs, a dot that breathes, a list item that comes and goes, reduced motion."
-  generic @240,86,840,736
-   generic @240,86,484,736
+  generic @240,86,840,732
+   generic @240,86,484,732
     generic @240,86,484,269
      heading @257,103,450,19 t="Easing and springs"
      generic @257,134,450,204
@@ -67,39 +67,39 @@ generic @0,0,1100,760
        generic @373,246,334,44
         generic #ball-bouncy @668,252,32,32
       generic @257,302,450,36
-       button #move @257,302,100.69,36 lb="Move back" tab
-        text @273,312,68.69,16 t="Move back"
-       text @369.69,304,337.31,32 t="An ease takes a time and stops; a spring has no time, only a pull."
+       button #move @257,302,100.11,36 lb="Move back" tab
+        text @273,312,68.11,16 t="Move back"
+       text @369.11,304,337.89,32 t="An ease takes a time and stops; a spring has no time, only a pull."
     generic @240,371,484,113
      heading @257,388,450,19 t="A motion that repeats"
      generic @257,419,450,48
       generic @257,419,48,48
        generic #dot @274,436,14,14
-      button #think @321,425,67.3,36 lb="Think" tab
-       text @337,435,35.3,16 t="Think"
-      generic @404.3,427,302.7,32
-       text @404.3,427,302.7,32 t="Out and back for as long as the page waits; the system's wish for less motion stops it where it is."
-    generic @240,500,484,145
+      button #think @321,425,66.67,36 lb="Think" tab
+       text @337,435,34.67,16 t="Think"
+      generic @403.67,427,303.33,32
+       text @403.67,427,303.33,32 t="Out and back for as long as the page waits; the system's wish for less motion stops it where it is."
+    generic @240,500,484,141
      heading @257,517,450,19 t="Reduced motion"
-     generic @257,548,450,80
-      generic @257,548,450,24
-       switch #reduce @257,548,40,24 lb="Reduce motion" ck=false tab
-        generic @257,548,40,24
-         generic #reduce:knob @259,550,20,20
-       text @309,550.5,106.3,19 t="Reduce motion"
-      text #motion-state @257,584,450,16 t="Full: things ease and spring to where they are going."
-      text @257,612,450,16 t="The system has no wish for less motion."
-    generic @240,661,484,161
-     heading @257,678,450,19 t="Trim"
-     generic @257,709,450,96
-      generic @257,725,64,64
-       image #trim-ring @257,725,64,64 deco trim_end=0 trim_start=0
-      generic @337,725,64,64
-       image #trim-tick @337,725,64,64 deco trim_end=0 trim_start=0
-      button #trim-draw @417,739,64.8,36 lb="Draw" tab
-       text @433,749,32.8,16 t="Draw"
-      generic @497.8,709,209.2,96
-       text @497.8,709,209.2,96 t="trim(start, end) draws a part of the line's length. With animate the two move to their new values: the ring is a circle whose end is the progress, and the tick draws itself from nothing."
+     generic @257,548,450,76
+      generic @257,548,450,20
+       switch #reduce @257,548,36,20 lb="Reduce motion" ck=false tab
+        generic @257,548,36,20
+         generic #reduce:knob @259,550,16,16
+       text @305,548.5,106.3,19 t="Reduce motion"
+      text #motion-state @257,580,450,16 t="Full: things ease and spring to where they are going."
+      text @257,608,450,16 t="The system has no wish for less motion."
+    generic @240,657,484,161
+     heading @257,674,450,19 t="Trim"
+     generic @257,705,450,96
+      generic @257,721,64,64
+       image #trim-ring @257,721,64,64 deco trim_end=0 trim_start=0
+      generic @337,721,64,64
+       image #trim-tick @337,721,64,64 deco trim_end=0 trim_start=0
+      button #trim-draw @417,735,64.51,36 lb="Draw" tab
+       text @433,745,32.51,16 t="Draw"
+      generic @497.51,705,209.49,96
+       text @497.51,705,209.49,96 t="trim(start, end) draws a part of the line's length. With animate the two move to their new values: the ring is a circle whose end is the progress, and the tick draws itself from nothing."
    generic @740,86,340,365
     generic @740,86,340,365
      heading @757,103,306,19 t="A list item that comes and goes"
@@ -107,21 +107,21 @@ generic @0,0,1100,760
       list #list @757,134,306,252 lb="Items"
        listitem #item-1 @757,134,306,44 lb="Item 1"
         text @770,146.5,41.21,19 t="Item 1"
-        button #remove-1 @967.54,140,82.46,32 lb="Remove" tab
-         text @983.54,148,50.46,16 t="Remove"
+        button #remove-1 @968.11,140,81.89,32 lb="Remove" tab
+         text @984.11,148,49.89,16 t="Remove"
        listitem #item-3 @757,186,306,44 lb="Item 3"
         text @770,198.5,44.38,19 t="Item 3"
-        button #remove-3 @967.54,192,82.46,32 lb="Remove" tab
-         text @983.54,200,50.46,16 t="Remove"
+        button #remove-3 @968.11,192,81.89,32 lb="Remove" tab
+         text @984.11,200,49.89,16 t="Remove"
        listitem #item-4 @757,238,306,44 lb="Item 4"
         text @770,250.5,44.8,19 t="Item 4"
-        button #remove-4 @967.54,244,82.46,32 lb="Remove" tab
-         text @983.54,252,50.46,16 t="Remove"
+        button #remove-4 @968.11,244,81.89,32 lb="Remove" tab
+         text @984.11,252,49.89,16 t="Remove"
        listitem #item-5 @757,290,306,44 lb="Item 5"
         text @770,302.5,44.01,19 t="Item 5"
-        button #remove-5 @967.54,296,82.46,32 lb="Remove" tab
-         text @983.54,304,50.46,16 t="Remove"
+        button #remove-5 @968.11,296,81.89,32 lb="Remove" tab
+         text @984.11,304,49.89,16 t="Remove"
       generic @757,398,306,36
-       button #add @757,398,106.71,36 lb="Add an item" tab
-        text @773,408,74.71,16 t="Add an item"
-       text @875.71,409,30.49,14 t="4 of 5"
+       button #add @757,398,106.08,36 lb="Add an item" tab
+        text @773,408,74.08,16 t="Add an item"
+       text @875.08,409,30.49,14 t="4 of 5"

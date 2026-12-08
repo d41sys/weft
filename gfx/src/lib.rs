@@ -496,19 +496,18 @@ pub fn encode_png(img: &RgbaImage) -> Vec<u8> {
 /// premultiplied pixels; the final blit converts for *Srgb targets. Layer `radii` clip only the
 /// backdrop copy; clip layer content with a `PushClip` when it should be rounded too.
 pub struct Renderer {
-    gpu: Gpu,
-    atlas: Atlas,
-    images: Images,
-    masks: Masks,
-    pool: Pool,
-    staging: StagingPool,
+    bg0: Option<wgpu::BindGroup>,
     scratch: Scratch,
+    pool: Pool,
+    masks: Masks,
+    images: Images,
+    atlas: Atlas,
+    staging: StagingPool,
     inst_buf: GrowBuf,
     clip_tex: DataTex,
     stop_tex: DataTex,
     pass_buf: GrowBuf,
     pass_bytes: Vec<u8>,
-    bg0: Option<wgpu::BindGroup>,
     /// Pool texture holding the last frame, with the size it was made for.
     retained: Option<(usize, u32, u32)>,
     prev: Option<DisplayList>,
@@ -516,6 +515,13 @@ pub struct Renderer {
     layers: Vec<(u64, Rect, bool)>,
     frame: u64,
     space: OutputSpace,
+    gpu: Gpu,
+}
+
+impl Drop for Renderer {
+    fn drop(&mut self) {
+        self.gpu.stop_prewarm();
+    }
 }
 
 impl Renderer {

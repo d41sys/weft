@@ -53,10 +53,10 @@ generic @0,0,1100,800 sel={"anchor":{"offset":0,"path":"page-selection > #1 > #1
    heading @257,103,806,19 t="A conversation"
    generic @257,134,806,589
     generic @257,134,806,36
-     button #sel-copy @257,134,67.01,36 lb="Copy" tab
-      text @274,144,33.01,16 t="Copy"
-     button #sel-copy-md @332.01,134,154.8,36 lb="Copy as Markdown" tab
-      text @349.01,144,120.8,16 t="Copy as Markdown"
+     button #sel-copy @257,134,64.65,36 lb="Copy" tab
+      text @273,144,32.65,16 t="Copy"
+     button #sel-copy-md @329.65,134,151.69,36 lb="Copy as Markdown" tab
+      text @345.65,144,119.69,16 t="Copy as Markdown"
     generic #talk @257,182,806,513
      generic @257,182,806,50
       generic @663,182,400,50
