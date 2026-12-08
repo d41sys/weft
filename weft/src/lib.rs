@@ -49,8 +49,8 @@ pub mod prelude {
     pub use weft_kit::{
         Accordion, AccordionItem, AlertDialog, AspectRatio, Avatar, AvatarGroup, Banner,
         BannerVariant, BarChart, BarPoint, Button, ButtonGroup, ButtonSize, ButtonVariant,
-        CalendarMonth, Card, CardStyle, Carousel, CheckTree, CheckTreeNode, Checkbox, CodeEditor,
-        CodeView, Collapsible, ColorFormat, ColorInput, ColorInputModel, ColorPicker, Command,
+        CalendarMonth, Card, CardStyle, Carousel, CheckTree, CheckTreeNode, Checkbox, CodeBlock,
+        CodeEditor, Collapsible, ColorFormat, ColorInput, ColorInputModel, ColorPicker, Command,
         CommandGroup, CommandItem, CommandModel, CommandPalette, ContextMenu, ContextMenuModel,
         CopyButton, DateField, DateOrder, DatePicker, DatePickerModel, DateTimeField,
         DateTimeValue, DateValue, DescriptionList, DescriptionRow, Dialog, DisclosureState,
