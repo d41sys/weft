@@ -48,12 +48,18 @@ impl RuntimeCore {
 
     /// Tells the cache how large each picture is drawn, now that the layout is made: a picture
     /// drawn larger than the pixels it has is decoded again at the size, and the pixels a drawing
-    /// does not use are let go.
+    /// does not use are let go. A picture the views only ask about keeps its smallest level: its
+    /// answer is its size, which that does not change, and showing it decodes it again.
     pub(super) fn fit_pictures(&mut self) {
         let mut wants: std::collections::HashMap<PictureKey, (f32, f32)> =
             std::collections::HashMap::new();
+        let mut shown_keys = std::collections::HashSet::new();
         for n in self.nodes.iter().filter(|n| !n.leaving) {
-            let (Some(spec), Some(shown)) = (n.props.image.as_deref(), n.picture.as_ref()) else {
+            let Some(spec) = n.props.image.as_deref() else {
+                continue;
+            };
+            shown_keys.insert(spec.picture.key());
+            let Some(shown) = n.picture.as_ref() else {
                 continue;
             };
             let at = self.drawn_picture(n, shown);
@@ -62,6 +68,12 @@ impl RuntimeCore {
                 .entry(spec.picture.key().clone())
                 .or_insert((0.0, 0.0));
             *e = (e.0.max(w), e.1.max(h));
+        }
+        for ask in &self.picture_asks {
+            let key = ask.picture.key();
+            if !shown_keys.contains(key) {
+                wants.insert(key.clone(), (1.0, 1.0));
+            }
         }
         if self.pictures.fit(&wants) {
             self.refresh_pictures();

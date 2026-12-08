@@ -783,8 +783,122 @@ fn collect_rs_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
     }
 }
 
+/// `src` without comments and without the items marked `#[cfg(test)]`. Removed text keeps its
+/// newlines, so line numbers still match the file.
 fn strip_comments_and_tests(src: &str) -> String {
-    let code = src.split("#[cfg(test)]").next().unwrap_or(src);
+    let code = strip_comments(src);
+    let mut out = String::with_capacity(code.len());
+    let mut rest = code.as_str();
+    while let Some(at) = rest.find("#[cfg(test)]") {
+        out.push_str(&rest[..at]);
+        let end = at + item_len(&rest[at..]);
+        out.extend(rest[at..end].chars().filter(|&c| c == '\n'));
+        rest = &rest[end..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// The byte length of the item `code` starts with, its attributes included: up to the `;` that
+/// ends it, or the `}` that closes its body.
+fn item_len(code: &str) -> usize {
+    let bytes = code.as_bytes();
+    let (mut braces, mut others) = (0usize, 0usize);
+    let mut i = 0;
+    while i < bytes.len() {
+        if let Some(lit) = literal_at(code, i) {
+            i = lit.end;
+            continue;
+        }
+        match bytes[i] {
+            b'(' | b'[' => others += 1,
+            b')' | b']' => others -= 1,
+            b'{' => braces += 1,
+            b'}' => {
+                braces -= 1;
+                if braces == 0 && others == 0 {
+                    return i + 1;
+                }
+            }
+            b';' if braces == 0 && others == 0 => return i + 1,
+            _ => {}
+        }
+        i += 1;
+    }
+    bytes.len()
+}
+
+/// A string or char literal in source code: the byte range of what is between its quotes, the
+/// byte after it, and whether it is a string.
+struct Lit {
+    body: std::ops::Range<usize>,
+    end: usize,
+    is_str: bool,
+}
+
+/// The string literal (plain, raw or byte) or char literal that starts at byte `i` of `code`.
+fn literal_at(code: &str, i: usize) -> Option<Lit> {
+    let bytes = code.as_bytes();
+    let ident_before = i > 0 && (bytes[i - 1].is_ascii_alphanumeric() || bytes[i - 1] == b'_');
+    match bytes[i] {
+        b'\'' => {
+            let rest = &code[i + 1..];
+            let len = match rest.strip_prefix('\\') {
+                Some(esc) if esc.starts_with('u') => 1 + esc.find('\'')?,
+                Some(esc) => 1 + esc.chars().next()?.len_utf8(),
+                None => rest
+                    .chars()
+                    .next()
+                    .filter(|&c| c != '\'' && c != '\n')?
+                    .len_utf8(),
+            };
+            rest[len..].starts_with('\'').then(|| Lit {
+                body: i + 1..i + 1 + len,
+                end: i + 2 + len,
+                is_str: false,
+            })
+        }
+        b'"' => {
+            let mut j = i + 1;
+            while j < bytes.len() && bytes[j] != b'"' {
+                j += if bytes[j] == b'\\' { 2 } else { 1 };
+            }
+            let j = j.min(bytes.len());
+            Some(Lit {
+                body: i + 1..j,
+                end: (j + 1).min(bytes.len()),
+                is_str: true,
+            })
+        }
+        b'r' | b'b' if !ident_before => {
+            let mut start = i + 1;
+            if bytes[i] == b'b' {
+                match bytes.get(start) {
+                    Some(b'r') => start += 1,
+                    Some(b'"') => return literal_at(code, start),
+                    _ => return None,
+                }
+            }
+            let hashes = bytes[start..].iter().take_while(|&&c| c == b'#').count();
+            if bytes.get(start + hashes) != Some(&b'"') {
+                return None;
+            }
+            let body_start = start + hashes + 1;
+            let close = format!("\"{}", "#".repeat(hashes));
+            let len = code[body_start..]
+                .find(&close)
+                .unwrap_or(code.len() - body_start);
+            Some(Lit {
+                body: body_start..body_start + len,
+                end: (body_start + len + close.len()).min(code.len()),
+                is_str: true,
+            })
+        }
+        _ => None,
+    }
+}
+
+fn strip_comments(code: &str) -> String {
     let mut out = String::with_capacity(code.len());
     let mut chars = code.char_indices().peekable();
     let mut block_depth = 0usize;
@@ -929,7 +1043,11 @@ let label = "https://weft.dev · 120×60 — © 2026 ° … →"; // trailing co
 let raw = r#"https://raw.dev // /* not a comment */"#;
 let quote_char = '"'; /* nested /* comment */ still comment */ let after = text("ok").color(c.text_faint);
 #[cfg(test)]
-mod tests { let ignored = text("no").color(c.text_faint); }
+mod tests { let ignored = text("no}").color(c.text_faint); fn f() { '}'; } }
+#[cfg(test)]
+#[derive(Debug)]
+struct OnlyInTests([u8; 2]);
+fn kept_after_tests() { text("still scanned"); }
 "##;
     let stripped = strip_comments_and_tests(src);
     assert!(stripped.contains("https://weft.dev · 120×60 — © 2026 ° … →"));
@@ -938,6 +1056,9 @@ mod tests { let ignored = text("no").color(c.text_faint); }
     assert!(!stripped.contains("still comment"));
     assert!(stripped.contains("let after = text(\"ok\").color(c.text_faint);"));
     assert!(!stripped.contains("ignored"));
+    assert!(!stripped.contains("OnlyInTests"));
+    assert!(stripped.contains("text(\"still scanned\")"));
+    assert_eq!(stripped.lines().count(), src.lines().count());
 
     // Slicing mid-codepoint across multi-byte UTF-8 must never panic.
     let utf8 = "text(\"×·—…→°©\")";
@@ -1316,80 +1437,163 @@ const KEY_NAMES: &[&str] = &[
     "Tab",
 ];
 
-/// The string literals of `code` (comments and tests already stripped), as written between the
-/// quotes, leaving out those a call that never reaches a person takes.
-fn string_literals(code: &str) -> Vec<&str> {
+/// A string literal of the kit's source, as written between its quotes.
+#[derive(Debug, PartialEq)]
+struct Literal<'a> {
+    body: &'a str,
+    /// It is the text of a call that shows or speaks words (`label(..)`, `Text::new(..)`), a
+    /// field of that name, or what a function of that name returns.
+    spoken: bool,
+}
+
+/// The string literals of `code` (comments and tests already stripped), leaving out those a
+/// call that never reaches a person takes.
+fn string_literals(code: &str) -> Vec<Literal<'_>> {
+    /// What a literal sits inside: a call's parentheses (and which argument), brackets, or a
+    /// block (a function's body knows the function's name).
+    enum Frame<'a> {
+        Call(&'a str, usize),
+        Brackets,
+        Block(Option<&'a str>),
+    }
     let bytes = code.as_bytes();
+    let mut frames: Vec<Frame> = Vec::new();
+    let mut next_fn: Option<&str> = None;
     let mut out = Vec::new();
     let mut i = 0;
     while i < bytes.len() {
-        let b = bytes[i];
-        let ident_before = i > 0 && (bytes[i - 1].is_ascii_alphanumeric() || bytes[i - 1] == b'_');
-        // A char literal holding a quote: '"'.
-        if b == b'\'' && code[i..].starts_with("'\"'") {
-            i += 3;
+        if let Some(lit) = literal_at(code, i) {
+            // The innermost call, block or field that decides what the literal is for.
+            let line = &code[code[..i].rfind('\n').map_or(0, |p| p + 1)..i];
+            let owner = frames.iter().rev().find_map(|frame| match *frame {
+                Frame::Call(name, arg) if !PASSES_TEXT_ON.contains(&name) => Some((name, arg)),
+                Frame::Block(Some(name)) => Some((name, usize::MAX)),
+                _ => None,
+            });
+            let unspoken = owner.is_some_and(|(name, _)| UNSPOKEN_CALLS.contains(&name));
+            if lit.is_str && !unspoken {
+                let spoken = field_speaks(line)
+                    || owner.is_some_and(|(name, arg)| match name.strip_suffix("::new") {
+                        Some(ty) => WORDS_ARG_OF_NEW.contains(&(ty, arg)),
+                        None => speaks(name),
+                    });
+                out.push(Literal {
+                    body: &code[lit.body],
+                    spoken,
+                });
+            }
+            i = lit.end;
             continue;
         }
-        if b == b'\'' && code[i..].starts_with("'\\\"'") {
-            i += 4;
-            continue;
-        }
-        // Raw string: r"..", r#".."#, br#".."#.
-        if (b == b'r' || (b == b'b' && bytes.get(i + 1) == Some(&b'r'))) && !ident_before {
-            let start = if b == b'b' { i + 2 } else { i + 1 };
-            let hashes = bytes[start..].iter().take_while(|&&c| c == b'#').count();
-            if bytes.get(start + hashes) == Some(&b'"') {
-                let body_start = start + hashes + 1;
-                let close = format!("\"{}", "#".repeat(hashes));
-                let len = code[body_start..]
-                    .find(&close)
-                    .unwrap_or(code.len() - body_start);
-                let ctx_start = code[..i].rfind('\n').map_or(0, |p| p + 1);
-                if !from_unspoken_call(&code[ctx_start..i]) {
-                    out.push(&code[body_start..body_start + len]);
+        match bytes[i] {
+            b'(' => {
+                let name_len = code[..i]
+                    .bytes()
+                    .rev()
+                    .take_while(|&c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b':' | b'!'))
+                    .count();
+                frames.push(Frame::Call(&code[i - name_len..i], 0));
+            }
+            b',' => {
+                if let Some(Frame::Call(_, arg)) = frames.last_mut() {
+                    *arg += 1;
                 }
-                i = body_start + len + close.len();
-                continue;
             }
-        }
-        if b == b'"' {
-            let body_start = i + 1;
-            let mut j = body_start;
-            while j < bytes.len() && bytes[j] != b'"' {
-                j += if bytes[j] == b'\\' { 2 } else { 1 };
+            b'[' => frames.push(Frame::Brackets),
+            b'{' => frames.push(Frame::Block(next_fn.take())),
+            b')' | b']' | b'}' => {
+                frames.pop();
             }
-            let ctx_start = code[..i].rfind('\n').map_or(0, |p| p + 1);
-            if !from_unspoken_call(&code[ctx_start..i]) {
-                out.push(&code[body_start..j.min(bytes.len())]);
+            b';' if matches!(frames.last(), None | Some(Frame::Block(_))) => next_fn = None,
+            b'f' if code[i..].starts_with("fn ")
+                && (i == 0 || !(bytes[i - 1].is_ascii_alphanumeric() || bytes[i - 1] == b'_')) =>
+            {
+                let name = code[i + 3..].trim_start();
+                let len = name
+                    .bytes()
+                    .take_while(|&c| c.is_ascii_alphanumeric() || c == b'_')
+                    .count();
+                next_fn = Some(&name[..len]);
             }
-            i = j + 1;
-            continue;
+            _ => {}
         }
         i += 1;
     }
     out
 }
 
-/// Whether the line before a literal hands it to something only a developer reads: a key, a
-/// panic or assertion message, a debug formatter.
-fn from_unspoken_call(before: &str) -> bool {
-    let before = before.trim_end();
-    [
-        ".key(",
-        "key(format!(",
-        "Key::from(",
-        "expect(",
-        "panic!(",
-        "unreachable!(",
-        "assert!(",
-        "assert_eq!(",
-        "debug_assert!(",
-        "debug_assert_eq!(",
-        "env!(",
-        "include_str!(",
-    ]
-    .iter()
-    .any(|call| before.ends_with(call))
+/// Calls whose result is the text they take, so the call around them decides: formatting, an
+/// owned copy, an option, and a tuple's or group's bare parentheses.
+const PASSES_TEXT_ON: &[&str] = &["", "format!", "Some", "String::from", "Cow::Borrowed"];
+
+/// Calls only a developer reads: keys, panic and assertion messages, build-time paths.
+const UNSPOKEN_CALLS: &[&str] = &[
+    "key",
+    "Key::from",
+    "expect",
+    "panic!",
+    "unreachable!",
+    "assert!",
+    "assert_eq!",
+    "debug_assert!",
+    "debug_assert_eq!",
+    "env!",
+    "include_str!",
+];
+
+/// Constructors and the argument that holds the words they show (the others are keys, tones
+/// and icons).
+const WORDS_ARG_OF_NEW: &[(&str, usize)] = &[
+    ("Text", 0),
+    ("Tag", 0),
+    ("Toast", 1),
+    ("Button", 1),
+    ("IconButton", 1),
+    ("Checkbox", 1),
+    ("Switch", 1),
+    ("Link", 1),
+    ("Banner", 2),
+];
+
+/// Whether a method, field or function of this name holds text a person reads or hears.
+fn speaks(name: &str) -> bool {
+    const WORDS: &[&str] = &[
+        "label",
+        "text",
+        "placeholder",
+        "tooltip",
+        "title",
+        "subtitle",
+        "hint",
+        "caption",
+        "description",
+        "heading",
+        "announce",
+        "message",
+        "summary",
+    ];
+    /// Functions returning tables of words a person reads or types: the emoji names and search
+    /// words.
+    const WORD_TABLES: &[&str] = &["default_emojis"];
+    let last = name.rsplit("::").next().unwrap_or(name);
+    WORD_TABLES.contains(&last)
+        || WORDS.iter().any(|w| {
+            last.strip_suffix(w)
+                .is_some_and(|head| head.is_empty() || head.ends_with('_'))
+        })
+}
+
+/// Whether the line before a literal sets a field that holds words: `label: "…"`.
+fn field_speaks(before: &str) -> bool {
+    let Some(head) = before.trim_end().strip_suffix(':') else {
+        return false;
+    };
+    let len = head
+        .bytes()
+        .rev()
+        .take_while(|&c| c.is_ascii_alphanumeric() || c == b'_')
+        .count();
+    !head.ends_with(':') && len > 0 && speaks(&head[head.len() - len..])
 }
 
 /// Whether a literal's text reads as English a person would see or hear: a capitalised word,
@@ -1449,20 +1653,48 @@ fn strip_debug_impls(code: &str) -> String {
 }
 
 /// Literals that read as words but are notation, the same in every language: CSS colour and
-/// easing values a field shows and takes back.
+/// easing values a field shows and takes back, and JSON's literal names.
 const NOT_ENGLISH: &[&str] = &[
     "src/color_input.rs: \"hsl({h}°, {s}%, {l}%)\"",
     "src/color_input.rs: \"rgb({r}, {g}, {b})\"",
     "src/curve_editor.rs: \"cubic-bezier({:.2}, {:.2}, {:.2}, {:.2})\"",
+    "src/json_viewer.rs: \"false\"",
+    "src/json_viewer.rs: \"null\"",
+    "src/json_viewer.rs: \"true\"",
 ];
+
+/// Whether a literal holds English: any word handed to a call that shows or speaks it, else
+/// text that reads as English on its own.
+fn is_english(lit: &Literal) -> bool {
+    if !lit.spoken {
+        return reads_as_english(lit.body);
+    }
+    if lit.body.contains('<') {
+        return false;
+    }
+    let mut chars = lit.body.chars();
+    let mut depth = 0usize;
+    while let Some(ch) = chars.next() {
+        match ch {
+            '\\' => {
+                chars.next();
+            }
+            '{' => depth += 1,
+            '}' => depth = depth.saturating_sub(1),
+            _ if depth == 0 && ch.is_alphabetic() => return true,
+            _ => {}
+        }
+    }
+    false
+}
 
 /// The kit has no words of its own: the app passes every label, name and hint (a required
 /// parameter, or a `<Component>Labels` struct). English still in `kit/src` is a debt listed in
-/// `tests/english_baseline.txt`; the list may only shrink. A literal not on it fails, and so
-/// does an entry that no longer matches anything (delete the line).
+/// `tests/english_baseline.txt`, one line per copy of a literal in a file; the list may only
+/// shrink. More copies of a literal than the list has fail, and so do fewer (delete the lines).
 #[test]
 fn kit_source_has_no_new_english() {
-    use std::collections::BTreeSet;
+    use std::collections::{BTreeMap, BTreeSet};
     use std::path::Path;
 
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -1470,47 +1702,58 @@ fn kit_source_has_no_new_english() {
     collect_rs_files(&manifest.join("src"), &mut files);
     files.sort();
 
-    let mut found = BTreeSet::new();
+    let mut found: BTreeMap<String, usize> = BTreeMap::new();
     for path in &files {
         let rel = path.strip_prefix(manifest).unwrap().to_string_lossy();
         let code = strip_debug_impls(&strip_comments_and_tests(
             &std::fs::read_to_string(path).expect("read source"),
         ));
-        for body in string_literals(&code) {
-            if reads_as_english(body) {
-                found.insert(format!("{rel}: \"{body}\""));
+        for lit in string_literals(&code) {
+            if is_english(&lit) {
+                *found.entry(format!("{rel}: \"{}\"", lit.body)).or_default() += 1;
             }
         }
+    }
+    for notation in NOT_ENGLISH {
+        assert!(
+            found.remove(*notation).is_some(),
+            "{notation} is no longer in kit/src; delete it from NOT_ENGLISH"
+        );
     }
 
     let baseline_text = std::fs::read_to_string(manifest.join("tests/english_baseline.txt"))
         .expect("read english_baseline.txt");
-    let baseline: BTreeSet<String> = baseline_text
+    let mut baseline: BTreeMap<String, usize> = BTreeMap::new();
+    for line in baseline_text
         .lines()
         .filter(|l| !l.is_empty() && !l.starts_with('#'))
-        .map(str::to_string)
-        .chain(NOT_ENGLISH.iter().map(|s| s.to_string()))
-        .collect();
+    {
+        *baseline.entry(line.to_string()).or_default() += 1;
+    }
 
-    let new: Vec<&String> = found.difference(&baseline).collect();
-    let gone: Vec<&String> = baseline.difference(&found).collect();
+    let keys: BTreeSet<&String> = found.keys().chain(baseline.keys()).collect();
+    let (mut more, mut fewer) = (Vec::new(), Vec::new());
+    for key in keys {
+        let now = found.get(key).copied().unwrap_or(0);
+        let was = baseline.get(key).copied().unwrap_or(0);
+        let line = format!("{key}  ({now} in the source, {was} in the list)");
+        match now.cmp(&was) {
+            std::cmp::Ordering::Greater => more.push(line),
+            std::cmp::Ordering::Less => fewer.push(line),
+            std::cmp::Ordering::Equal => {}
+        }
+    }
     assert!(
-        new.is_empty(),
+        more.is_empty(),
         "English in kit/src that the app should pass in (a constructor parameter or a \
          <Component>Labels struct):\n{}",
-        new.iter()
-            .map(|s| s.as_str())
-            .collect::<Vec<_>>()
-            .join("\n")
+        more.join("\n")
     );
     assert!(
-        gone.is_empty(),
-        "Entries in tests/english_baseline.txt (or NOT_ENGLISH) that no longer exist; delete \
-         them:\n{}",
-        gone.iter()
-            .map(|s| s.as_str())
-            .collect::<Vec<_>>()
-            .join("\n")
+        fewer.is_empty(),
+        "English in tests/english_baseline.txt that kit/src no longer has as often; delete \
+         lines until the counts match:\n{}",
+        fewer.join("\n")
     );
 }
 
@@ -1526,12 +1769,46 @@ let f = r#"<path d="M0 0"/>"#;
 let g = x.expect("Theme has a scheme");
 let h = "png";
 let q = '"'; let i = "two words";
+let j = el().label("close");
+let k = text("copied").color(c.text_faint);
+let l = Button::new("ok-btn", "OK");
+let m = IconButton::new("x", "dismiss", Builtin::X).tooltip(format!("{n} left"));
+let mk = row().key(format!(
+    "{}:clear row",
+    k,
+));
+let n = el().aria_label(
+    "menu",
+);
+let o = text("{n}").key("open").icon("search");
+let p = Toggle { title: "on", id: "kind" };
+fn label(self) -> &'static str { match self { A => "alpha", B => "{n}" } }
+fn default_emojis() -> Vec<E> { let raw = [("👍", "thumbs-up", &["yes"])]; to_items(&raw) }
+fn id(self) -> &'static str { "beta" }
 "##;
     let english: Vec<&str> = string_literals(code)
-        .into_iter()
-        .filter(|b| reads_as_english(b))
+        .iter()
+        .filter(|l| is_english(l))
+        .map(|l| l.body)
         .collect();
-    assert_eq!(english, ["No matches", "{}, {n} unread", "two words"]);
+    assert_eq!(
+        english,
+        [
+            "No matches",
+            "{}, {n} unread",
+            "two words",
+            "close",
+            "copied",
+            "OK",
+            "dismiss",
+            "{n} left",
+            "menu",
+            "on",
+            "alpha",
+            "thumbs-up",
+            "yes",
+        ]
+    );
 }
 
 #[test]

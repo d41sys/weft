@@ -153,3 +153,49 @@ fn the_agenda_lists_days_with_events_and_says_so_when_there_are_none() {
     rt.set_a11y_active(true);
     assert!(rt.a11y_json().unwrap().to_string().contains("\"Free\""));
 }
+
+#[test]
+fn today_in_the_month_reads_on_its_accent_pill_in_light_and_dark() {
+    use weft::{ColorExt, Theme};
+    use weft_gfx::{Cmd, Paint};
+
+    for theme in [Theme::light(), Theme::dark()] {
+        let accent = theme.colors.accent;
+        let mut rt = app(CalendarView::Month);
+        rt.set_theme(theme);
+        let cell = rect(&mut rt, "c:day:2026-03-11");
+        let within = |x: f32, y: f32| {
+            x >= cell.x && y >= cell.y && x <= cell.x + cell.w && y <= cell.y + cell.h
+        };
+        let list = rt.frame();
+        let pill = list
+            .cmds
+            .iter()
+            .find_map(|c| match c {
+                Cmd::Rect {
+                    rect,
+                    paint: Paint::Solid(fill),
+                    ..
+                } if *fill == accent && within(rect.x, rect.y) => Some(*rect),
+                _ => None,
+            })
+            .expect("today has an accent pill");
+        let ink = list
+            .cmds
+            .iter()
+            .find_map(|c| match c {
+                Cmd::Text { origin, colors, .. }
+                    if origin.x >= pill.x
+                        && origin.y >= pill.y - 1.0
+                        && origin.x <= pill.x + pill.w
+                        && origin.y <= pill.y + pill.h =>
+                {
+                    colors.first().copied()
+                }
+                _ => None,
+            })
+            .expect("today's number is on its pill");
+        let ratio = ink.with_alpha(1.0).contrast(accent);
+        assert!(ratio >= 4.5, "today's number is {ratio:.2}:1 on its pill");
+    }
+}

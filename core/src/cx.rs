@@ -503,7 +503,9 @@ impl<'a> Cx<'a> {
     /// size in px, or why it could not be read. Asking sends it to be decoded, as showing it
     /// does, so a view may wait for it before it shows it. The view runs again when the answer
     /// changes, so a caption with the size, or a message for a file that is not a picture,
-    /// follows.
+    /// follows. A picture that is asked about and not shown keeps only its smallest pixels once
+    /// it is decoded, so asking about many files holds little memory; showing it later decodes
+    /// it again at the size it is drawn.
     pub fn picture(&self, picture: &Picture) -> PictureState {
         let mut asked = self.picture_asked.borrow_mut();
         if let Some(a) = asked.iter().find(|a| a.picture.key() == picture.key()) {

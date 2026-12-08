@@ -195,7 +195,7 @@ generic @0,0,1100,900 hov
       generic @301,259,758,154
        image #funnel-chart-demo @301,259,758,154 lb="Activation funnel"
         generic @301,259,758,154
-         generic #fn-0 @301,259,758,26
+         generic #funnel-chart-demo:row:0 @301,259,758,26
           text @301,265.5,78,13 t="Visitors"
           generic @387,259,624,26
            generic @387,272,0,0
@@ -203,7 +203,7 @@ generic @0,0,1100,900 hov
             text @682,265.5,34,13 t="12400"
            generic @1011,272,0,0
           text @1019,265.5,40,13 t="100%"
-         generic #fn-1 @301,291,758,26
+         generic #funnel-chart-demo:row:1 @301,291,758,26
           text @301,297.5,78,13 t="Downloads"
           generic @387,291,624,26
            generic @387,304,136.35,0
@@ -211,7 +211,7 @@ generic @0,0,1100,900 hov
             text @685.4,297.5,27.2,13 t="6820"
            generic @874.65,304,136.35,0
           text @1019,297.5,40,13 t="55%"
-         generic #fn-2 @301,323,758,26
+         generic #funnel-chart-demo:row:2 @301,323,758,26
           text @301,329.5,78,13 t="Active devs"
           generic @387,323,624,26
            generic @387,336,219.68,0
@@ -219,7 +219,7 @@ generic @0,0,1100,900 hov
             text @685.4,329.5,27.2,13 t="3410"
            generic @791.33,336,219.68,0
           text @1019,329.5,40,13 t="28%"
-         generic #fn-3 @301,355,758,26
+         generic #funnel-chart-demo:row:3 @301,355,758,26
           text @301,361.5,78,13 t="Shipped apps"
           generic @387,355,624,26
            generic @387,368,248.46,0
@@ -227,7 +227,7 @@ generic @0,0,1100,900 hov
             text @685.4,361.5,27.2,13 t="1490"
            generic @762.54,368,248.46,0
           text @1019,361.5,40,13 t="12%"
-         generic #fn-4 @301,387,758,26
+         generic #funnel-chart-demo:row:4 @301,387,758,26
           text @301,393.5,78,13 t="Enterprise"
           generic @387,387,624,26
            generic @387,400,248.46,0
@@ -246,7 +246,7 @@ generic @0,0,1100,900 hov
       generic @301,561,758,90
        image #funnel-chart-checkout @301,561,758,90 lb="Checkout"
         generic @301,561,758,90
-         generic #fn-0 @301,561,758,26
+         generic #funnel-chart-checkout:row:0 @301,561,758,26
           text @301,567.5,78,13 t="Cart"
           generic @387,561,624,26
            generic @387,574,0,0
@@ -254,7 +254,7 @@ generic @0,0,1100,900 hov
             text @688.8,567.5,20.4,13 t="980"
            generic @1011,574,0,0
           text @1019,567.5,40,13 t="100%"
-         generic #fn-1 @301,593,758,26
+         generic #funnel-chart-checkout:row:1 @301,593,758,26
           text @301,599.5,78,13 t="Payment"
           generic @387,593,624,26
            generic @387,606,114.4,0
@@ -262,7 +262,7 @@ generic @0,0,1100,900 hov
             text @688.8,599.5,20.4,13 t="610"
            generic @896.6,606,114.4,0
           text @1019,599.5,40,13 t="62%"
-         generic #fn-2 @301,625,758,26
+         generic #funnel-chart-checkout:row:2 @301,625,758,26
           text @301,631.5,78,13 t="Paid"
           generic @387,625,624,26
            generic @387,638,136.04,0
