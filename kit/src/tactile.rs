@@ -10,6 +10,7 @@ use weft::{
     icon, path, row, text,
 };
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{
     Action, Handler, expand_spring, gentle, held, held_surface, hover, hover_surface, pressable,
@@ -295,34 +296,35 @@ impl<S: 'static> WheelPicker<S> {
             .unwrap_or("");
         let next_txt = self.items.get(next_idx).map(String::as_str).unwrap_or("");
 
-        col()
-            .key(self.key.clone())
-            .role(Role::ListBox)
-            .label(self.label)
-            .w_full()
-            .pad(6.0)
-            .gap(2.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .child(slot(
-                format!("{}:prev", self.key),
-                prev_idx,
-                prev_txt,
-                false,
-            ))
-            .child(slot(
-                format!("{}:cur", self.key),
-                self.selected,
-                cur_txt,
-                true,
-            ))
-            .child(slot(
-                format!("{}:next", self.key),
-                next_idx,
-                next_txt,
-                false,
-            ))
+        card_frame(
+            t,
+            CardStyle::Sunken,
+            col()
+                .key(self.key.clone())
+                .role(Role::ListBox)
+                .label(self.label)
+                .w_full()
+                .pad(6.0)
+                .gap(2.0)
+                .child(slot(
+                    format!("{}:prev", self.key),
+                    prev_idx,
+                    prev_txt,
+                    false,
+                ))
+                .child(slot(
+                    format!("{}:cur", self.key),
+                    self.selected,
+                    cur_txt,
+                    true,
+                ))
+                .child(slot(
+                    format!("{}:next", self.key),
+                    next_idx,
+                    next_txt,
+                    false,
+                )),
+        )
     }
 }
 
@@ -1046,16 +1048,17 @@ impl RankingChart {
         // Keep FRAC_PI_2 & TAU cleanly referenced
         let _ = (FRAC_PI_2, TAU);
 
-        col()
-            .key(self.key)
-            .role(Role::Image)
-            .label("Ranking chart")
-            .w_full()
-            .pad(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .child(list)
+        card_frame(
+            t,
+            CardStyle::Panel,
+            col()
+                .key(self.key)
+                .role(Role::Image)
+                .label("Ranking chart")
+                .w_full()
+                .pad(12.0)
+                .child(list),
+        )
     }
 }
 

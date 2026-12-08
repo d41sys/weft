@@ -5,6 +5,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, el, icon, row, text};
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{Handler, disclosure_body, disclosure_chevron, held, hover, pressable, quick};
@@ -126,17 +127,18 @@ impl<S: 'static> TreeTable<S> {
             body = body.child(self.build_row(cx, r, 0, idx > 0));
         }
 
-        col()
-            .key(self.key)
-            .role(Role::Grid)
-            .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .clip()
-            .child(head)
-            .child(Divider::horizontal().build(cx))
-            .child(body)
+        card_frame(
+            t,
+            CardStyle::Panel,
+            col()
+                .key(self.key)
+                .role(Role::Grid)
+                .w_full()
+                .clip()
+                .child(head)
+                .child(Divider::horizontal().build(cx))
+                .child(body),
+        )
     }
 
     fn build_row(&self, cx: &Cx, r: &TreeTableRow, depth: usize, top_divider: bool) -> El<S> {

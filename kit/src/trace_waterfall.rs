@@ -6,6 +6,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Color, Cx, El, Family, Key, Role, col, el, row, text};
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{Handler, held, hover, pressable, quick, scaled, selected_fill, tone_color};
@@ -270,18 +271,19 @@ impl<S: 'static> TraceWaterfall<S> {
             rows_col = rows_col.child(pressable(t, item_row, false));
         }
 
-        col()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Trace waterfall")
-            .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .clip()
-            .child(header)
-            .child(Divider::horizontal().build(cx))
-            .child(rows_col)
+        card_frame(
+            t,
+            CardStyle::Panel,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label("Trace waterfall")
+                .w_full()
+                .clip()
+                .child(header)
+                .child(Divider::horizontal().build(cx))
+                .child(rows_col),
+        )
     }
 }
 

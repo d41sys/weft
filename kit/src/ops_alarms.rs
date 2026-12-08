@@ -15,6 +15,7 @@ use weft::{
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
@@ -790,18 +791,19 @@ impl<S: 'static> Annunciator<S> {
             }
         }
 
-        col()
-            .key(self.key)
-            .role(Role::Region)
-            .label(self.label)
-            .w_full()
-            .pad(12.0)
-            .gap(10.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(header)
-            .child(grid)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label(self.label)
+                .w_full()
+                .pad(12.0)
+                .gap(10.0)
+                .child(header)
+                .child(grid),
+        )
     }
 }
 
@@ -1416,22 +1418,23 @@ impl<S: 'static> AlarmList<S> {
 
         let sep = || Divider::horizontal().build(cx).a11y_hidden(true);
 
-        col()
-            .key(self.key)
-            .role(Role::Region)
-            .label(self.label)
-            .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .clip()
-            .child(header)
-            .child(sep())
-            .child(filter_bar)
-            .child(sep())
-            .child(table_header)
-            .child(sep())
-            .child(rows_col)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label(self.label)
+                .w_full()
+                .clip()
+                .child(header)
+                .child(sep())
+                .child(filter_bar)
+                .child(sep())
+                .child(table_header)
+                .child(sep())
+                .child(rows_col),
+        )
     }
 }
 

@@ -4,6 +4,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, el, icon, row, text};
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{Action, PRESS_SCALE, held, hover, pressable, quick, scaled};
 use crate::status_indicator::{StatusIndicator, StatusSize};
@@ -161,7 +162,7 @@ impl<S: 'static> StatusBar<S> {
     /// Builds the status bar element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
+        let _c = &t.colors;
 
         let mut left = row().align(Align::Center).gap(2.0);
         for item in self.leading {
@@ -173,19 +174,20 @@ impl<S: 'static> StatusBar<S> {
             right = right.child(item.build(cx));
         }
 
-        let mut bar = row()
-            .w_full()
-            .min_h(28.0)
-            .shrink(0.0)
-            .align(Align::Center)
-            .pad_xy(2.0, 0.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .role(Role::ContentInfo)
-            .child(left)
-            .child(el().grow(1.0))
-            .child(right);
+        let mut bar = card_frame(
+            t,
+            CardStyle::Sunken,
+            row()
+                .w_full()
+                .min_h(28.0)
+                .shrink(0.0)
+                .align(Align::Center)
+                .pad_xy(2.0, 0.0)
+                .role(Role::ContentInfo)
+                .child(left)
+                .child(el().grow(1.0))
+                .child(right),
+        );
         if let Some(k) = self.key {
             bar = bar.key(k);
         }

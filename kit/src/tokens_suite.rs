@@ -9,6 +9,7 @@ use weft::{
     text,
 };
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
@@ -344,54 +345,55 @@ impl<S: 'static> DesignSystemGallery<S> {
             )
             .child(apply_btn);
 
-        col()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Design system gallery")
-            .w_full()
-            .pad(t.spacing.s4)
-            .gap(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(tabs)
-            .child(
-                row()
-                    .w_full()
-                    .gap(8.0)
-                    .child(swatch_chip("Primary", &active_sys.accent_hex, btn_bg))
-                    .child(swatch_chip(
-                        "Secondary",
-                        &active_sys.secondary_hex,
-                        active_sys.secondary,
-                    ))
-                    .child(
-                        row()
-                            .grow(1.0)
-                            .pad_xy(10.0, 8.0)
-                            .gap(8.0)
-                            .align(Align::Center)
-                            .radius(t.radii.medium)
-                            .fill(c.sunken)
-                            .border(1.0, c.line)
-                            .child(
-                                col()
-                                    .gap(1.0)
-                                    .child(
-                                        text("Type voice")
-                                            .font_size(scaled(t, 11.0))
-                                            .weight(t.text.weight.medium)
-                                            .color(c.text_strong),
-                                    )
-                                    .child(
-                                        text(active_sys.type_voice.clone())
-                                            .font_size(scaled(t, 11.0))
-                                            .color(c.text_muted),
-                                    ),
-                            ),
-                    ),
-            )
-            .child(live_bar)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label("Design system gallery")
+                .w_full()
+                .pad(t.spacing.s4)
+                .gap(12.0)
+                .child(tabs)
+                .child(
+                    row()
+                        .w_full()
+                        .gap(8.0)
+                        .child(swatch_chip("Primary", &active_sys.accent_hex, btn_bg))
+                        .child(swatch_chip(
+                            "Secondary",
+                            &active_sys.secondary_hex,
+                            active_sys.secondary,
+                        ))
+                        .child(
+                            row()
+                                .grow(1.0)
+                                .pad_xy(10.0, 8.0)
+                                .gap(8.0)
+                                .align(Align::Center)
+                                .radius(t.radii.medium)
+                                .fill(c.sunken)
+                                .border(1.0, c.line)
+                                .child(
+                                    col()
+                                        .gap(1.0)
+                                        .child(
+                                            text("Type voice")
+                                                .font_size(scaled(t, 11.0))
+                                                .weight(t.text.weight.medium)
+                                                .color(c.text_strong),
+                                        )
+                                        .child(
+                                            text(active_sys.type_voice.clone())
+                                                .font_size(scaled(t, 11.0))
+                                                .color(c.text_muted),
+                                        ),
+                                ),
+                        ),
+                )
+                .child(live_bar),
+        )
     }
 }
 
@@ -663,46 +665,47 @@ impl<S: 'static> TokenParityTable<S> {
             );
         }
 
-        col()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Token parity table")
-            .w_full()
-            .pad(t.spacing.s4)
-            .gap(10.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .gap(10.0)
-                    .child(bar)
-                    .child(
-                        text(format!("{synced_n} synced"))
-                            .font_size(scaled(t, 11.0))
-                            .color(tone_ink(t, Tone::Success)),
-                    )
-                    .child(
-                        text(format!("{drift_n} override"))
-                            .font_size(scaled(t, 11.0))
-                            .color(if drift_n > 0 {
-                                tone_ink(t, Tone::Warning)
-                            } else {
-                                c.text_muted
-                            }),
-                    ),
-            )
-            .child(
-                col()
-                    .w_full()
-                    .gap(0.0)
-                    .child(Divider::horizontal().build(cx))
-                    .child(header_row)
-                    .child(Divider::horizontal().build(cx))
-                    .child(list),
-            )
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label("Token parity table")
+                .w_full()
+                .pad(t.spacing.s4)
+                .gap(10.0)
+                .child(
+                    row()
+                        .w_full()
+                        .align(Align::Center)
+                        .gap(10.0)
+                        .child(bar)
+                        .child(
+                            text(format!("{synced_n} synced"))
+                                .font_size(scaled(t, 11.0))
+                                .color(tone_ink(t, Tone::Success)),
+                        )
+                        .child(
+                            text(format!("{drift_n} override"))
+                                .font_size(scaled(t, 11.0))
+                                .color(if drift_n > 0 {
+                                    tone_ink(t, Tone::Warning)
+                                } else {
+                                    c.text_muted
+                                }),
+                        ),
+                )
+                .child(
+                    col()
+                        .w_full()
+                        .gap(0.0)
+                        .child(Divider::horizontal().build(cx))
+                        .child(header_row)
+                        .child(Divider::horizontal().build(cx))
+                        .child(list),
+                ),
+        )
     }
 }
 
@@ -982,41 +985,42 @@ impl<S: 'static> TransactionLedger<S> {
             format!("-${:.2}", net.abs())
         };
 
-        col()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Transaction ledger")
-            .w_full()
-            .pad(t.spacing.s4)
-            .gap(10.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .gap(10.0)
-                    .child(tabs)
-                    .child(
-                        text(format!("{} entries", visible.len()))
-                            .font_size(scaled(t, 11.5))
-                            .color(c.text_muted),
-                    )
-                    .child(
-                        text(net_str)
-                            .family(Family::Mono)
-                            .font_size(scaled(t, 12.5))
-                            .weight(t.text.weight.semibold)
-                            .color(if net >= 0.0 {
-                                tone_ink(t, Tone::Success)
-                            } else {
-                                c.text_strong
-                            }),
-                    ),
-            )
-            .child(Divider::horizontal().build(cx))
-            .child(rows)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label("Transaction ledger")
+                .w_full()
+                .pad(t.spacing.s4)
+                .gap(10.0)
+                .child(
+                    row()
+                        .w_full()
+                        .align(Align::Center)
+                        .gap(10.0)
+                        .child(tabs)
+                        .child(
+                            text(format!("{} entries", visible.len()))
+                                .font_size(scaled(t, 11.5))
+                                .color(c.text_muted),
+                        )
+                        .child(
+                            text(net_str)
+                                .family(Family::Mono)
+                                .font_size(scaled(t, 12.5))
+                                .weight(t.text.weight.semibold)
+                                .color(if net >= 0.0 {
+                                    tone_ink(t, Tone::Success)
+                                } else {
+                                    c.text_strong
+                                }),
+                        ),
+                )
+                .child(Divider::horizontal().build(cx))
+                .child(rows),
+        )
     }
 }
 
@@ -1266,19 +1270,20 @@ impl<S: 'static> McpCatalogCard<S> {
                     ),
             );
 
-        row()
-            .key(self.key)
-            .role(Role::Region)
-            .label("MCP design system catalog")
-            .w_full()
-            .pad(t.spacing.s4)
-            .gap(14.0)
-            .align(Align::Start)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(rail)
-            .child(detail)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            row()
+                .key(self.key)
+                .role(Role::Region)
+                .label("MCP design system catalog")
+                .w_full()
+                .pad(t.spacing.s4)
+                .gap(14.0)
+                .align(Align::Start)
+                .child(rail)
+                .child(detail),
+        )
     }
 }
 

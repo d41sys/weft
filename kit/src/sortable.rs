@@ -6,6 +6,7 @@ use std::rc::Rc;
 use weft::{Align, Builtin, Cx, El, Key, KeyEvent, Reorder, Role, col, row, text};
 
 use crate::button::{ButtonSize, IconButton};
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::containers::Grip;
 use crate::divider::Divider;
@@ -97,15 +98,16 @@ impl<S: 'static> SortableList<S> {
             })
         });
 
-        let mut list = col()
-            .key(self.key.clone())
-            .role(Role::List)
-            .label(self.label)
-            .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .clip();
+        let mut list = card_frame(
+            t,
+            CardStyle::Panel,
+            col()
+                .key(self.key.clone())
+                .role(Role::List)
+                .label(self.label)
+                .w_full()
+                .clip(),
+        );
 
         let keys: Vec<String> = self
             .items

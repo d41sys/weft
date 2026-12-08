@@ -12,16 +12,20 @@ use weft::{
 
 use crate::agent_ui::{ReasoningCard, ReasoningStep, ToolCallCard, ToolStatus};
 use crate::app_patterns::{NavigationRail, RailItem};
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::card::{CardStyle, card_frame};
 use crate::chart::{LineChart, LineSeries};
 use crate::check::Switch;
 use crate::choice::Tone;
 use crate::desktop_pro::{ApiKeyEntry, ApiKeyManager, UsageMeter, UsageQuota};
 use crate::divider::Divider;
 use crate::donut_chart::{DonutChart, DonutSlice};
+use crate::input_shell::InputShell;
 use crate::look::{
-    Action, Handler, held, held_surface, hover, hover_selected, hover_surface, input_font_size,
-    pressable, quick, selected_fill, tone_ink, tone_tint,
+    Action, Handler, held, hover, hover_selected, hover_surface, input_font_size, pressable, quick,
+    selected_fill, tone_ink, tone_tint,
 };
+use crate::segment_track::{Segment, SegmentTrack};
 use crate::snippet::Snippet;
 use crate::status_indicator::{StatusIndicator, StatusState};
 
@@ -147,59 +151,23 @@ impl<S: 'static> HeroSection<S> {
                     .color(tone_ink(t, Tone::Accent)),
             );
 
-        let mut primary = row()
-            .key(format!("{}:pri", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label(self.primary_cta.clone())
-            .h(34.0)
-            .pad_xy(16.0, 0.0)
-            .center()
-            .radius(t.radii.medium)
-            .fill(c.accent)
-            .hover_fill(hover_surface(t, c.accent))
-            .pressed_fill(held_surface(t, c.accent))
-            .animate(quick(t))
-            .child(
-                text(self.primary_cta)
-                    .font_size(t.text.sm.size)
-                    .weight(t.text.weight.semibold)
-                    .color(c.on_accent),
-            );
+        let mut primary = Button::new(format!("{}:pri", self.key), self.primary_cta)
+            .variant(ButtonVariant::Primary)
+            .size(ButtonSize::Medium);
         if let Some(cb) = self.on_primary {
-            primary = primary.on_press_with(move |s, a| cb(s, a));
+            primary = primary.on_press(move |s, a| cb(s, a));
         }
 
-        let mut ctas = row()
-            .align(Align::Center)
-            .gap(8.0)
-            .child(pressable(t, primary, false).focus_ring(c.focus_ring));
+        let mut ctas = row().align(Align::Center).gap(8.0).child(primary.build(cx));
 
         if let Some(sec_lbl) = self.secondary_cta {
-            let mut sec = row()
-                .key(format!("{}:sec", self.key))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(sec_lbl.clone())
-                .h(34.0)
-                .pad_xy(14.0, 0.0)
-                .center()
-                .radius(t.radii.medium)
-                .fill(c.sunken)
-                .hover_fill(hover_surface(t, c.sunken))
-                .pressed_fill(held_surface(t, c.sunken))
-                .border(1.0, c.line)
-                .animate(quick(t))
-                .child(
-                    text(sec_lbl)
-                        .font_size(t.text.sm.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_strong),
-                );
+            let mut sec = Button::new(format!("{}:sec", self.key), sec_lbl)
+                .variant(ButtonVariant::Secondary)
+                .size(ButtonSize::Medium);
             if let Some(cb) = self.on_secondary {
-                sec = sec.on_press_with(move |s, a| cb(s, a));
+                sec = sec.on_press(move |s, a| cb(s, a));
             }
-            ctas = ctas.child(pressable(t, sec, false).focus_ring(c.focus_ring));
+            ctas = ctas.child(sec.build(cx));
         }
 
         let mut center_col = col()
@@ -233,16 +201,17 @@ impl<S: 'static> HeroSection<S> {
             center_col = center_col.child(el().w_full().max_w(360.0).child(snip.build(cx)));
         }
 
-        let mut shell = col()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Hero section")
-            .w_full()
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .clip()
-            .child(center_col);
+        let mut shell = card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label("Hero section")
+                .w_full()
+                .clip()
+                .child(center_col),
+        );
 
         if !self.stats.is_empty() {
             let mut bar = row().w_full().fill(c.sunken).pad_xy(16.0, 12.0).gap(12.0);
@@ -370,86 +339,55 @@ impl<S: 'static> AuthCard<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        let mode_btn = |lbl: &str, m: AuthMode| {
-            let active = self.mode == m;
-            let mut b = row()
-                .key(format!("{}:mode:{m:?}", self.key))
-                .role(Role::Tab)
-                .label(lbl)
-                .selected(active)
-                .w(0.0)
-                .grow(1.0)
-                .h(26.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(if active { c.raised } else { Color::TRANSPARENT })
-                .hover_fill(if active {
-                    hover_surface(t, c.raised)
-                } else {
-                    hover(t)
-                })
-                .animate(quick(t))
-                .child(
-                    text(lbl)
-                        .font_size(t.text.xs.size)
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if active { c.text_strong } else { c.text_muted }),
-                );
-            if let Some(ref cb) = self.on_mode {
-                let f = Rc::clone(cb);
-                b = b.on_press_with(move |s, a| f(s, a, m));
-            }
-            pressable(t, b, false)
-        };
-
-        let mode_switch = row()
-            .w_full()
-            .pad(3.0)
-            .gap(2.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .child(mode_btn("Sign in", AuthMode::SignIn))
-            .child(mode_btn("Create account", AuthMode::SignUp));
+        let modes = [
+            ("Sign in", AuthMode::SignIn),
+            ("Create account", AuthMode::SignUp),
+        ];
+        let mut mode_track = SegmentTrack::new(format!("{}:mode", self.key), "Authentication mode")
+            .role(Role::TabList)
+            .size(ButtonSize::Small)
+            .equal(true)
+            .selected(modes.iter().position(|(_, m)| *m == self.mode));
+        for (lbl, _) in modes {
+            mode_track = mode_track.segment(Segment::new(lbl));
+        }
+        let mode_switch = mode_track
+            .build_with(cx, |i, cell| {
+                let (lbl, m) = modes[i];
+                let mut cell = cell
+                    .key(format!("{}:mode:{m:?}", self.key))
+                    .role(Role::Tab)
+                    .label(lbl)
+                    .selected(self.mode == m)
+                    .focusable();
+                if let Some(cb) = &self.on_mode {
+                    let f = Rc::clone(cb);
+                    cell = cell.on_press_with(move |s, a| f(s, a, m));
+                }
+                cell
+            })
+            .w_full();
 
         let mut oauth_row = row().w_full().gap(8.0);
         for (id, lbl, glyph) in [
             ("passkey", "Passkey", Builtin::KeyRound),
             ("sso", "SAML SSO", Builtin::Shield),
         ] {
-            let mut btn = row()
-                .key(format!("{}:oauth:{id}", self.key))
-                .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .label(format!("Continue with {lbl}"))
-                .w(0.0)
-                .grow(1.0)
-                .h(32.0)
-                .gap(6.0)
-                .center()
-                .radius(t.radii.small)
-                .fill(c.sunken)
-                .hover_fill(hover_surface(t, c.sunken))
-                .pressed_fill(held_surface(t, c.sunken))
-                .border(1.0, c.line)
-                .animate(quick(t))
-                .child(icon(glyph).size(13.0).color(c.text_strong).into())
-                .child(
-                    text(lbl)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_strong),
-                );
-            if let Some(ref cb) = self.on_oauth {
+            let mut btn = Button::new(format!("{}:oauth:{id}", self.key), lbl)
+                .variant(ButtonVariant::Secondary)
+                .size(ButtonSize::Small)
+                .icon(glyph);
+            if let Some(cb) = &self.on_oauth {
                 let f = Rc::clone(cb);
                 let provider = lbl.to_string();
-                btn = btn.on_press_with(move |s, a| f(s, a, provider.clone()));
+                btn = btn.on_press(move |s, a| f(s, a, provider.clone()));
             }
-            oauth_row = oauth_row.child(pressable(t, btn, false));
+            oauth_row = oauth_row.child(
+                btn.build(cx)
+                    .label(format!("Continue with {lbl}"))
+                    .w(0.0)
+                    .grow(1.0),
+            );
         }
 
         let divider = Divider::horizontal()
@@ -469,17 +407,12 @@ impl<S: 'static> AuthCard<S> {
         if let Some(cb) = self.on_email {
             email_in = email_in.on_change(move |s, a, v: &str| cb(s, a, v.to_string()));
         }
-        let email_box = row()
-            .w_full()
-            .h(34.0)
-            .pad_xy(10.0, 0.0)
-            .gap(8.0)
-            .align(Align::Center)
-            .fill(c.sunken)
-            .border(1.0, if email_focused { c.accent } else { c.line })
-            .radius(t.radii.small)
-            .child(icon(Builtin::Mail).size(13.0).color(c.text_muted).into())
-            .child(email_in);
+        let email_box = InputShell::new()
+            .focused(email_focused)
+            .leading_icon(Builtin::Mail)
+            .child(email_in)
+            .build(cx)
+            .w_full();
 
         let pass_display = if self.show_password {
             self.password.clone()
@@ -499,98 +432,55 @@ impl<S: 'static> AuthCard<S> {
         if let Some(cb) = self.on_password {
             pass_in = pass_in.on_change(move |s, a, v: &str| cb(s, a, v.to_string()));
         }
-        let mut eye_btn = row()
-            .key(format!("{}:eye", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label("Toggle password visibility")
-            .size(24.0, 24.0)
-            .shrink(0.0)
-            .center()
-            .radius(t.radii.small)
-            .fill(Color::TRANSPARENT)
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
-            .animate(quick(t))
-            .child(
-                icon(if self.show_password {
-                    Builtin::EyeOff
-                } else {
-                    Builtin::Eye
-                })
-                .size(13.0)
-                .color(c.text_muted)
-                .into(),
-            );
+        let mut eye_btn = IconButton::new(
+            format!("{}:eye", self.key),
+            "Toggle password visibility",
+            if self.show_password {
+                Builtin::EyeOff
+            } else {
+                Builtin::Eye
+            },
+        )
+        .size(ButtonSize::XSmall)
+        .tone(Tone::Neutral);
         if let Some(cb) = self.on_toggle_password {
-            eye_btn = eye_btn.on_press_with(move |s, a| cb(s, a));
+            eye_btn = eye_btn.on_press(move |s, a| cb(s, a));
         }
-        // 24px eye button inside 34px bordered box (inner 32px) -> 4px symmetric inset
-        let pass_box = row()
-            .w_full()
-            .h(34.0)
-            .pad_edges(weft::Edges {
-                top: 0.0,
-                right: 4.0,
-                bottom: 0.0,
-                left: 10.0,
-            })
-            .gap(8.0)
-            .align(Align::Center)
-            .fill(c.sunken)
-            .border(1.0, if pass_focused { c.accent } else { c.line })
-            .radius(t.radii.small)
-            .child(
-                icon(Builtin::KeyRound)
-                    .size(13.0)
-                    .color(c.text_muted)
-                    .into(),
-            )
+        let pass_box = InputShell::new()
+            .focused(pass_focused)
+            .leading_icon(Builtin::KeyRound)
             .child(pass_in)
-            .child(pressable(t, eye_btn, false));
+            .trailing(eye_btn.build(cx))
+            .build(cx)
+            .w_full();
 
         let submit_lbl = match self.mode {
             AuthMode::SignIn => "Sign in to workspace",
             AuthMode::SignUp => "Create workspace account",
         };
-        let mut submit = row()
-            .key(format!("{}:submit", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label(submit_lbl)
-            .w_full()
-            .h(34.0)
-            .center()
-            .radius(t.radii.small)
-            .fill(c.accent)
-            .hover_fill(hover_surface(t, c.accent))
-            .pressed_fill(held_surface(t, c.accent))
-            .animate(quick(t))
-            .child(
-                text(submit_lbl)
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.semibold)
-                    .color(c.on_accent),
-            );
+        let mut submit = Button::new(format!("{}:submit", self.key), submit_lbl)
+            .variant(ButtonVariant::Primary)
+            .size(ButtonSize::Medium);
         if let Some(cb) = self.on_submit {
-            submit = submit.on_press_with(move |s, a| cb(s, a));
+            submit = submit.on_press(move |s, a| cb(s, a));
         }
 
-        col()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Authentication")
-            .w_full()
-            .pad(16.0)
-            .gap(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(mode_switch)
-            .child(oauth_row)
-            .child(divider)
-            .child(col().w_full().gap(8.0).child(email_box).child(pass_box))
-            .child(pressable(t, submit, false).focus_ring(c.focus_ring))
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label("Authentication")
+                .w_full()
+                .pad(16.0)
+                .gap(12.0)
+                .child(mode_switch)
+                .child(oauth_row)
+                .child(divider)
+                .child(col().w_full().gap(8.0).child(email_box).child(pass_box))
+                .child(submit.build(cx).w_full()),
+        )
     }
 }
 
@@ -676,12 +566,7 @@ impl<S: 'static> DashboardBlock<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        let mut seg = row()
-            .pad(3.0)
-            .gap(2.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium);
+        let mut seg = card_frame(t, CardStyle::Sunken, row().pad(3.0).gap(2.0));
         for (i, lbl) in ["7d", "30d", "90d"].iter().enumerate() {
             let active = self.range_idx == i;
             let mut b = row()
@@ -743,15 +628,14 @@ impl<S: 'static> DashboardBlock<S> {
 
         let mut kpi_row = row().w_full().gap(8.0);
         for k in self.kpis {
-            kpi_row = kpi_row.child(
+            kpi_row = kpi_row.child(card_frame(
+                t,
+                CardStyle::Sunken,
                 col()
                     .w(0.0)
                     .grow(1.0)
                     .pad(10.0)
                     .gap(4.0)
-                    .fill(c.sunken)
-                    .border(1.0, c.line)
-                    .radius(t.radii.medium)
                     .child(text(k.label).font_size(11.0).color(c.text_muted))
                     .child(
                         row()
@@ -782,7 +666,7 @@ impl<S: 'static> DashboardBlock<S> {
                                     ),
                             ),
                     ),
-            );
+            ));
         }
 
         let charts_row = row()
@@ -797,39 +681,31 @@ impl<S: 'static> DashboardBlock<S> {
                         .build(cx),
                 ),
             )
-            .child(
-                col()
-                    .w(0.0)
-                    .grow(1.0)
-                    .pad(12.0)
-                    .fill(c.raised)
-                    .border(1.0, c.line)
-                    .radius(t.radii.medium)
-                    .child(
-                        DonutChart::new(
-                            format!("{}:donut", self.key),
-                            "Runtime share",
-                            self.slices,
-                        )
+            .child(card_frame(
+                t,
+                CardStyle::Panel,
+                col().w(0.0).grow(1.0).pad(12.0).child(
+                    DonutChart::new(format!("{}:donut", self.key), "Runtime share", self.slices)
                         .size(118.0)
                         .center("99.9%", "uptime")
                         .build(cx),
-                    ),
-            );
+                ),
+            ));
 
-        col()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Analytics dashboard")
-            .w_full()
-            .pad(14.0)
-            .gap(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(header)
-            .child(kpi_row)
-            .child(charts_row)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label("Analytics dashboard")
+                .w_full()
+                .pad(14.0)
+                .gap(12.0)
+                .child(header)
+                .child(kpi_row)
+                .child(charts_row),
+        )
     }
 }
 
@@ -959,11 +835,7 @@ impl<S: 'static> SettingsPageBlock<S> {
 
         let pane: El<S> = match self.tab {
             SettingsTab::General => {
-                let mut rows = col()
-                    .w_full()
-                    .fill(c.sunken)
-                    .border(1.0, c.line)
-                    .radius(t.radii.medium);
+                let mut rows = card_frame(t, CardStyle::Sunken, col().w_full());
                 for (i, (slug, title, desc, val)) in [
                     (
                         "gpu",
@@ -1032,20 +904,21 @@ impl<S: 'static> SettingsPageBlock<S> {
             .build(cx),
         };
 
-        row()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Settings page")
-            .w_full()
-            .pad(14.0)
-            .gap(14.0)
-            .align(Align::Start)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(nav)
-            .child(Divider::vertical().build(cx))
-            .child(col().w(0.0).grow(1.0).child(pane))
+        card_frame(
+            t,
+            CardStyle::Raised,
+            row()
+                .key(self.key)
+                .role(Role::Region)
+                .label("Settings page")
+                .w_full()
+                .pad(14.0)
+                .gap(14.0)
+                .align(Align::Start)
+                .child(nav)
+                .child(Divider::vertical().build(cx))
+                .child(col().w(0.0).grow(1.0).child(pane)),
+        )
     }
 }
 
@@ -1230,41 +1103,20 @@ impl<S: 'static> AiWorkspaceBlock<S> {
         if let Some(cb) = self.on_draft {
             field = field.on_change(move |s, a, v: &str| cb(s, a, v.to_string()));
         }
-        let mut send_btn = row()
-            .key(format!("{}:send", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label("Send prompt")
-            .size(26.0, 26.0)
-            .shrink(0.0)
-            .center()
-            .radius(t.radii.small)
-            .fill(c.accent)
-            .hover_fill(hover_surface(t, c.accent))
-            .pressed_fill(held_surface(t, c.accent))
-            .animate(quick(t))
-            .child(icon(Builtin::Send).size(12.0).color(c.on_accent).into());
+        let mut send_btn =
+            IconButton::new(format!("{}:send", self.key), "Send prompt", Builtin::Send)
+                .variant(ButtonVariant::Primary)
+                .size(ButtonSize::Compact);
         if let Some(cb) = self.on_send {
-            send_btn = send_btn.on_press_with(move |s, a| cb(s, a));
+            send_btn = send_btn.on_press(move |s, a| cb(s, a));
         }
 
-        // 26px send button inside 36px bordered box (inner 34px) -> 4px symmetric inset
-        let composer = row()
-            .w_full()
-            .h(36.0)
-            .pad_edges(weft::Edges {
-                top: 0.0,
-                right: 4.0,
-                bottom: 0.0,
-                left: 10.0,
-            })
-            .gap(8.0)
-            .align(Align::Center)
-            .fill(c.sunken)
-            .border(1.0, if draft_focused { c.accent } else { c.line })
-            .radius(t.radii.medium)
+        let composer = InputShell::new()
+            .focused(draft_focused)
             .child(field)
-            .child(pressable(t, send_btn, false));
+            .trailing(send_btn.build(cx))
+            .build(cx)
+            .w_full();
 
         let stage = col()
             .w(0.0)
@@ -1308,21 +1160,22 @@ impl<S: 'static> AiWorkspaceBlock<S> {
             .child(tool_card)
             .child(composer);
 
-        row()
-            .key(self.key)
-            .role(Role::Region)
-            .label("AI desktop workspace")
-            .w_full()
-            .pad(10.0)
-            .gap(10.0)
-            .align(Align::Start)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(rail.build(cx))
-            .child(threads)
-            .child(Divider::vertical().build(cx))
-            .child(stage)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            row()
+                .key(self.key)
+                .role(Role::Region)
+                .label("AI desktop workspace")
+                .w_full()
+                .pad(10.0)
+                .gap(10.0)
+                .align(Align::Start)
+                .child(rail.build(cx))
+                .child(threads)
+                .child(Divider::vertical().build(cx))
+                .child(stage),
+        )
     }
 }
 
@@ -1481,41 +1334,21 @@ impl<S: 'static> OnboardingBlock<S> {
             cards = cards.child(pressable(t, card, false));
         }
 
-        let mut launch = row()
-            .key(format!("{}:launch", self.key))
-            .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
-            .label("Launch workspace")
-            .h(32.0)
-            .pad_xy(14.0, 0.0)
-            .gap(6.0)
-            .center()
-            .radius(t.radii.small)
-            .fill(c.accent)
-            .hover_fill(hover_surface(t, c.accent))
-            .pressed_fill(held_surface(t, c.accent))
-            .animate(quick(t))
-            .child(
-                text("Launch workspace")
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.semibold)
-                    .color(c.on_accent),
-            )
-            .child(icon(Builtin::Rocket).size(12.0).color(c.on_accent).into());
+        let mut launch = Button::new(format!("{}:launch", self.key), "Launch workspace")
+            .variant(ButtonVariant::Primary)
+            .size(ButtonSize::Small)
+            .icon(Builtin::Rocket);
         if let Some(cb) = self.on_launch {
-            launch = launch.on_press_with(move |s, a| cb(s, a));
+            launch = launch.on_press(move |s, a| cb(s, a));
         }
 
-        col()
+        card_frame(t, CardStyle::Raised, col()
             .key(self.key)
             .role(Role::Region)
             .label("Workspace onboarding")
             .w_full()
             .pad(16.0)
             .gap(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
             .child(
                 row()
                     .w_full()
@@ -1560,12 +1393,7 @@ impl<S: 'static> OnboardingBlock<S> {
                     .child(ws_in),
             )
             .child(cards)
-            .child(
-                row()
-                    .w_full()
-                    .justify(Justify::End)
-                    .child(pressable(t, launch, false).focus_ring(c.focus_ring)),
-            )
+            .child(row().w_full().justify(Justify::End).child(launch.build(cx))))
     }
 }
 

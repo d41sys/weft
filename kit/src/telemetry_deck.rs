@@ -10,6 +10,7 @@ use weft::{
     KeyEvent, Path, Point, Rect, Role, TextAlign, col, el, icon, path, row, text,
 };
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::dataviz_charts::{StackedBar, StackedBarChart, StackedSeries};
 use crate::divider::Divider;
@@ -267,19 +268,20 @@ impl<S: 'static> PetalChart<S> {
             legend = legend.child(item);
         }
 
-        row()
-            .key(self.key)
-            .role(Role::Region)
-            .label(self.label)
-            .w_full()
-            .pad(t.spacing.s4)
-            .gap(16.0)
-            .align(Align::Center)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(dial)
-            .child(legend)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            row()
+                .key(self.key)
+                .role(Role::Region)
+                .label(self.label)
+                .w_full()
+                .pad(t.spacing.s4)
+                .gap(16.0)
+                .align(Align::Center)
+                .child(dial)
+                .child(legend),
+        )
     }
 }
 
@@ -564,35 +566,36 @@ impl<S: 'static> RotationRuler<S> {
             nudges = nudges.child(btn);
         }
 
-        col()
-            .w_full()
-            .pad(t.spacing.s4)
-            .gap(10.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .child(
-                        text(self.label)
-                            .font_size(t.text.sm.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_strong)
-                            .grow(1.0),
-                    )
-                    .child(
-                        text(deg_str)
-                            .family(Family::Mono)
-                            .font_size(12.0)
-                            .weight(t.text.weight.semibold)
-                            .color(level_col),
-                    ),
-            )
-            .child(row().w_full().center().child(preview))
-            .child(row().w_full().center().child(ruler_strip))
-            .child(nudges)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .w_full()
+                .pad(t.spacing.s4)
+                .gap(10.0)
+                .child(
+                    row()
+                        .w_full()
+                        .align(Align::Center)
+                        .child(
+                            text(self.label)
+                                .font_size(t.text.sm.size)
+                                .weight(t.text.weight.medium)
+                                .color(c.text_strong)
+                                .grow(1.0),
+                        )
+                        .child(
+                            text(deg_str)
+                                .family(Family::Mono)
+                                .font_size(12.0)
+                                .weight(t.text.weight.semibold)
+                                .color(level_col),
+                        ),
+                )
+                .child(row().w_full().center().child(preview))
+                .child(row().w_full().center().child(ruler_strip))
+                .child(nudges),
+        )
     }
 }
 
@@ -913,72 +916,73 @@ impl<S: 'static> ApiHealthMonitor<S> {
             ),
         };
 
-        col()
-            .key(self.key)
-            .role(Role::Region)
-            .label(format!("API health {}", self.endpoint))
-            .w_full()
-            .pad(t.spacing.s4)
-            .gap(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .gap(10.0)
-                    .child(
-                        col()
-                            .grow(1.0)
-                            .gap(2.0)
-                            .child(
-                                row()
-                                    .align(Align::Center)
-                                    .gap(8.0)
-                                    .child(
-                                        text(self.endpoint)
-                                            .family(Family::Mono)
-                                            .font_size(t.text.sm.size)
-                                            .weight(t.text.weight.semibold)
-                                            .color(c.text_strong),
-                                    )
-                                    .child(
-                                        row()
-                                            .pad_xy(7.0, 2.0)
-                                            .radius(t.radii.pill)
-                                            .fill(tone_tint(t, status_tone))
-                                            .child(
-                                                text(overall.label())
-                                                    .font_size(11.0)
-                                                    .weight(t.text.weight.medium)
-                                                    .color(tone_color(t, status_tone)),
-                                            ),
-                                    ),
-                            )
-                            .child(
-                                row()
-                                    .gap(14.0)
-                                    .child(
-                                        text(format!("{uptime:.2}% uptime"))
-                                            .family(Family::Mono)
-                                            .font_size(11.5)
-                                            .color(c.text_muted),
-                                    )
-                                    .child(
-                                        text(format!("{p95} ms p95"))
-                                            .family(Family::Mono)
-                                            .font_size(11.5)
-                                            .color(c.text_muted),
-                                    ),
-                            ),
-                    )
-                    .child(ping_btn)
-                    .child(inc_btn),
-            )
-            .child(bars)
-            .child(Divider::horizontal().build(cx))
-            .child(footer)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label(format!("API health {}", self.endpoint))
+                .w_full()
+                .pad(t.spacing.s4)
+                .gap(12.0)
+                .child(
+                    row()
+                        .w_full()
+                        .align(Align::Center)
+                        .gap(10.0)
+                        .child(
+                            col()
+                                .grow(1.0)
+                                .gap(2.0)
+                                .child(
+                                    row()
+                                        .align(Align::Center)
+                                        .gap(8.0)
+                                        .child(
+                                            text(self.endpoint)
+                                                .family(Family::Mono)
+                                                .font_size(t.text.sm.size)
+                                                .weight(t.text.weight.semibold)
+                                                .color(c.text_strong),
+                                        )
+                                        .child(
+                                            row()
+                                                .pad_xy(7.0, 2.0)
+                                                .radius(t.radii.pill)
+                                                .fill(tone_tint(t, status_tone))
+                                                .child(
+                                                    text(overall.label())
+                                                        .font_size(11.0)
+                                                        .weight(t.text.weight.medium)
+                                                        .color(tone_color(t, status_tone)),
+                                                ),
+                                        ),
+                                )
+                                .child(
+                                    row()
+                                        .gap(14.0)
+                                        .child(
+                                            text(format!("{uptime:.2}% uptime"))
+                                                .family(Family::Mono)
+                                                .font_size(11.5)
+                                                .color(c.text_muted),
+                                        )
+                                        .child(
+                                            text(format!("{p95} ms p95"))
+                                                .family(Family::Mono)
+                                                .font_size(11.5)
+                                                .color(c.text_muted),
+                                        ),
+                                ),
+                        )
+                        .child(ping_btn)
+                        .child(inc_btn),
+                )
+                .child(bars)
+                .child(Divider::horizontal().build(cx))
+                .child(footer),
+        )
     }
 }
 
@@ -1244,43 +1248,44 @@ impl<S: 'static> TokenUsageChart<S> {
                 )
         });
 
-        col()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Token usage chart")
-            .w_full()
-            .pad(t.spacing.s4)
-            .gap(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .gap(12.0)
-                    .child(
-                        col()
-                            .gap(2.0)
-                            .grow(1.0)
-                            .child(
-                                text(total_label)
-                                    .family(Family::Mono)
-                                    .font_size(t.text.md.size)
-                                    .weight(t.text.weight.semibold)
-                                    .color(c.text_strong),
-                            )
-                            .child(
-                                text(format!("Estimated spend ${total_usd:.2}"))
-                                    .font_size(11.5)
-                                    .color(c.text_muted),
-                            ),
-                    )
-                    .child(pills),
-            )
-            .child(chart_row)
-            .child(Divider::horizontal().build(cx))
-            .child(day_footer)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label("Token usage chart")
+                .w_full()
+                .pad(t.spacing.s4)
+                .gap(12.0)
+                .child(
+                    row()
+                        .w_full()
+                        .align(Align::Center)
+                        .gap(12.0)
+                        .child(
+                            col()
+                                .gap(2.0)
+                                .grow(1.0)
+                                .child(
+                                    text(total_label)
+                                        .family(Family::Mono)
+                                        .font_size(t.text.md.size)
+                                        .weight(t.text.weight.semibold)
+                                        .color(c.text_strong),
+                                )
+                                .child(
+                                    text(format!("Estimated spend ${total_usd:.2}"))
+                                        .font_size(11.5)
+                                        .color(c.text_muted),
+                                ),
+                        )
+                        .child(pills),
+                )
+                .child(chart_row)
+                .child(Divider::horizontal().build(cx))
+                .child(day_footer),
+        )
     }
 }
 
@@ -1584,18 +1589,19 @@ impl<S: 'static> NotificationStack<S> {
         }
         header = header.child(toggle_btn);
 
-        col()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Notification stack")
-            .w_full()
-            .pad(t.spacing.s4)
-            .gap(10.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(header)
-            .child(body)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label("Notification stack")
+                .w_full()
+                .pad(t.spacing.s4)
+                .gap(10.0)
+                .child(header)
+                .child(body),
+        )
     }
 }
 
@@ -2121,25 +2127,26 @@ impl<S: 'static> SectionPreview<S> {
             None => frame.w_full(),
         };
 
-        col()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Interactive section preview")
-            .w_full()
-            .pad(t.spacing.s4)
-            .gap(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .gap(10.0)
-                    .child(sec_tabs)
-                    .child(vp_bar),
-            )
-            .child(row().w_full().center().child(frame))
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .role(Role::Region)
+                .label("Interactive section preview")
+                .w_full()
+                .pad(t.spacing.s4)
+                .gap(12.0)
+                .child(
+                    row()
+                        .w_full()
+                        .align(Align::Center)
+                        .gap(10.0)
+                        .child(sec_tabs)
+                        .child(vp_bar),
+                )
+                .child(row().w_full().center().child(frame)),
+        )
     }
 }
 

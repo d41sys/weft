@@ -4,6 +4,7 @@
 use weft::{Align, Builtin, Cx, El, Family, Key, Role, col, el, icon, row, text};
 use weft_md::Markdown;
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::tone_ink;
@@ -120,12 +121,7 @@ impl Note {
                     root = root.child(md.view(cx));
                 }
                 NoteBlock::Facts(pairs) => {
-                    let mut grid = col()
-                        .w_full()
-                        .fill(c.raised)
-                        .border(1.0, c.line)
-                        .radius(t.radii.medium)
-                        .clip();
+                    let mut grid = card_frame(t, CardStyle::Panel, col().w_full().clip());
                     for (ri, (k, v)) in pairs.into_iter().enumerate() {
                         if ri > 0 {
                             grid = grid.child(Divider::horizontal().build(cx));
@@ -154,13 +150,11 @@ impl Note {
                     root = root.child(grid);
                 }
                 NoteBlock::Steps(rows) => {
-                    let mut list = col()
-                        .w_full()
-                        .pad(t.spacing.s3)
-                        .gap(t.spacing.s2)
-                        .fill(c.raised)
-                        .border(1.0, c.line)
-                        .radius(t.radii.medium);
+                    let mut list = card_frame(
+                        t,
+                        CardStyle::Panel,
+                        col().w_full().pad(t.spacing.s3).gap(t.spacing.s2),
+                    );
                     for (st, title, note) in rows {
                         let (glyph, color, badge) = match st {
                             NoteStepStatus::Done => (Builtin::CircleCheck, c.success, None),
@@ -212,15 +206,14 @@ impl Note {
                     let total = added.saturating_add(removed).max(1) as f32;
                     let add_frac = added as f32 / total;
                     let rem_frac = removed as f32 / total;
-                    root = root.child(
+                    root = root.child(card_frame(
+                        t,
+                        CardStyle::Panel,
                         row()
                             .w_full()
                             .pad_xy(t.spacing.s3, t.spacing.s2)
                             .gap(t.spacing.s3)
                             .align(Align::Center)
-                            .fill(c.raised)
-                            .border(1.0, c.line)
-                            .radius(t.radii.medium)
                             .child(
                                 text(label)
                                     .font_size(t.text.sm.size)
@@ -250,7 +243,7 @@ impl Note {
                                     .child(el().grow(add_frac).fill(c.success))
                                     .child(el().grow(rem_frac).fill(c.danger)),
                             ),
-                    );
+                    ));
                 }
             }
         }

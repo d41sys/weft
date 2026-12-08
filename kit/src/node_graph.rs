@@ -8,6 +8,7 @@ use weft::{
     Act, Align, Cap, Cx, El, Family, Key, Path, Point, Rect, Role, col, el, path, row, text,
 };
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{Handler, pressable, quick, scaled, tone_tint};
@@ -220,35 +221,35 @@ impl<S: 'static> NodeGraph<S> {
             }
         }
 
-        let mut canvas = el()
-            .key(self.key)
-            .role(Role::Region)
-            .label("Node graph")
-            .size(w, h)
-            .shrink(0.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .clip()
-            .child(
-                path(grid)
-                    .view_box(view)
-                    .path_stroke(c.line.with_alpha(0.45), 1.0)
-                    .size(w, h)
-                    .absolute()
-                    .left(0.0)
-                    .top(0.0),
-            )
-            .child(
-                path(wires)
-                    .view_box(view)
-                    .path_stroke(c.accent, 2.0)
-                    .stroke_cap(Cap::Round)
-                    .size(w, h)
-                    .absolute()
-                    .left(0.0)
-                    .top(0.0),
-            );
+        let mut canvas = card_frame(
+            t,
+            CardStyle::Sunken,
+            el().key(self.key)
+                .role(Role::Region)
+                .label("Node graph")
+                .size(w, h)
+                .shrink(0.0)
+                .clip()
+                .child(
+                    path(grid)
+                        .view_box(view)
+                        .path_stroke(c.line.with_alpha(0.45), 1.0)
+                        .size(w, h)
+                        .absolute()
+                        .left(0.0)
+                        .top(0.0),
+                )
+                .child(
+                    path(wires)
+                        .view_box(view)
+                        .path_stroke(c.accent, 2.0)
+                        .stroke_cap(Cap::Round)
+                        .size(w, h)
+                        .absolute()
+                        .left(0.0)
+                        .top(0.0),
+                ),
+        );
 
         for node in &self.nodes {
             let is_sel = self.selected.as_deref() == Some(node.id.as_str());
