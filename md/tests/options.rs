@@ -33,7 +33,7 @@ fn prose_keeps_to_the_readable_width_and_code_and_tables_do_not() {
     let tree = rt.tree();
     for (key, what) in [
         ("md/b1", "paragraph"),
-        ("md/b2", "heading"),
+        ("md#a-heading", "heading"),
         ("md/b3", "quote"),
         ("md/b4", "list"),
     ] {

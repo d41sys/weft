@@ -54,10 +54,10 @@ generic @0,0,1100,3300
     heading @257,103,806,19 t="A document"
     generic @257,134,806,2121
      generic #doc @257,134,806,2093
-      heading #doc/b1 @257,134,806,34 t="Markdown as elements"
+      heading #"doc#markdown-as-elements" @257,134,806,34 t="Markdown as elements"
       text #doc/b2 @257,180,806,66 t="A paragraph holds strong, emphasis, both, struck and inline code runs, a link to the docs, and a hard break right here:\nthe next line follows. Long lines wrap with the page, and a paragraph is one text."
        link #doc/b2/link-0 @774.06,181,107.96,19 ~774.06,181,107.96,19 lb="link to the docs" url="https://example.org/docs" tab
-      heading #doc/b3 @257,258,806,28 t="Lists"
+      heading #"doc#lists" @257,258,806,28 t="Lists"
       list #doc/b4 @257,298,806,152
        generic @257,298,8,152
        generic #doc/b4/items @265,298,798,152
@@ -126,7 +126,7 @@ generic @0,0,1100,3300
               text #doc/b5/i1/1/i1/m @303,548,22,22 t="2."
              generic #doc/b5/i1/1/i1/body @333,548,730,22
               text #doc/b5/i1/1/i1/0 @333,548,730,22 t="Loosely"
-      heading #doc/b6 @257,582,806,28 t="Quotes"
+      heading #"doc#quotes" @257,582,806,28 t="Quotes"
       generic #doc/b7 @257,622,806,90
        generic #doc/b7/bar @257,622,3,90
        generic #doc/b7/body @272,622,791,90
@@ -143,7 +143,7 @@ generic @0,0,1100,3300
               text #doc/b7/1/1/i0/m @295,690,22,22 t="▪"
              generic #doc/b7/1/1/i0/body @325,690,738,22
               text #doc/b7/1/1/i0/0 @325,690,738,22 t="like this one"
-      heading #doc/b8 @257,724,806,26 t="Code"
+      heading #"doc#code" @257,724,806,26 t="Code"
       generic #doc/b9 @257,762,806,218
        generic #doc/b9/strip @258,763,804,32
         text #doc/b9/label @270,772,20.54,14 t="rust"
@@ -184,7 +184,7 @@ generic @0,0,1100,3300
          text @1014.37,1412,27.63,14 t="Copy"
        generic #doc/b13/body @258,1435,804,44 sc=0,0,0,0 end
         text #doc/b13/code @270,1447,250.57,20 t="A language that is not known stays plain."
-      heading #doc/b14 @257,1492,806,24 t="Tables"
+      heading #"doc#tables" @257,1492,806,24 t="Tables"
       generic #doc/b15 @257,1528,806,125 sc=0,0,0,0 end
        generic @257,1528,806,125
         generic #doc/b15/box @257,1528,383.78,125
@@ -226,7 +226,7 @@ generic @0,0,1100,3300
            text #doc/b16/r1c0/t @268,1703,378.39,18 t="A table is as wide as its columns want, up to the room there is"
           generic #doc/b16/r1c1 @657.39,1697,404.61,48
            text #doc/b16/r1c1/t @667.39,1703,384.61,36 t="The words of a cell wrap in a narrower table, and a word that does not fit keeps its width"
-      heading #doc/b17 @257,1758,806,22 t="Other blocks"
+      heading #"doc#other-blocks" @257,1758,806,22 t="Other blocks"
       generic #doc/b18 @257,1792,806,1
       text #doc/b19 @257,1805,806,22 t="Image: A picture of a cat"
        link #doc/b19/link-0 @257,1806,173.62,19 ~257,1806,173.62,19 lb="Image: A picture of a cat" url="https://example.org/cat.png" tab
@@ -239,7 +239,7 @@ generic @0,0,1100,3300
          text @1014.37,1879,27.63,14 t="Copy"
        generic #doc/b21/body @258,1902,804,44 sc=0,0,0,0 end
         text #doc/b21/code @270,1914,155.93,20 t="Indented text is code too."
-      heading #doc/b22 @257,1959,806,20 t="The smallest heading"
+      heading #"doc#the-smallest-heading" @257,1959,806,20 t="The smallest heading"
       text #doc/b23 @257,1991,806,22 t="A note appears here[note]."
       generic #doc/b24 @257,2025,806,22
        generic @257,2025,42.14,22
@@ -337,9 +337,9 @@ generic @0,0,1100,3300
      generic @257,2715,806,403
       generic @257,2715,395,369
        generic #prose-default @257,2715,395,351
-        heading #prose-default/b1 @257,2715,395,34 t="A heading"
+        heading #"prose-default#a-heading" @257,2715,395,34 t="A heading"
         text #prose-default/b2 @257,2761,395,22 t="Some text under it, then a smaller heading."
-        heading #prose-default/b3 @257,2795,395,28 t="The next one"
+        heading #"prose-default#the-next-one" @257,2795,395,28 t="The next one"
         generic #prose-default/b4 @257,2835,395,22
          generic #prose-default/b4/bar @257,2835,3,22
          generic #prose-default/b4/body @272,2835,380,22
@@ -372,9 +372,9 @@ generic @0,0,1100,3300
        text @257,3070,395,14 t="the theme's prose"
       generic @668,2715,395,403
        generic #prose-set @668,2715,395,385
-        heading #prose-set/b1 @668,2715,395,42 t="A heading"
+        heading #"prose-set#a-heading" @668,2715,395,42 t="A heading"
         text #prose-set/b2 @668,2769,395,22 t="Some text under it, then a smaller heading."
-        heading #prose-set/b3 @668,2803,395,44 t="The next one"
+        heading #"prose-set#the-next-one" @668,2803,395,44 t="The next one"
         generic #prose-set/b4 @668,2859,395,34
          generic #prose-set/b4/bar @668,2859,3,34
          generic #prose-set/b4/body @691,2859,372,34

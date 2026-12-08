@@ -18,6 +18,7 @@ use weft::{
 };
 
 use crate::block::{self, Block, Item, Refs};
+use crate::component::{Component, slugify};
 use crate::highlight::{Highlighter, Lang, Run};
 use crate::repair;
 use crate::reveal::{self, Reveal};
@@ -43,6 +44,31 @@ struct Open {
     range: Range<usize>,
     /// Changes each time the block is parsed again.
     rev: u32,
+}
+
+/// What `Markdown::on_component` is: the window, and the component, to the element drawn for it.
+type ComponentHook<S> = Rc<dyn Fn(&Cx, &Component) -> Option<El<S>>>;
+
+/// A heading of a message (`Markdown::headings`): for a table of contents.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DocHeading {
+    /// 1 to 6.
+    pub level: u8,
+    /// Its words, without their marks.
+    pub text: String,
+    /// Its anchor: `slugify` of its words, with `-1`, `-2` ... after one an earlier heading has.
+    pub slug: String,
+    /// The key its element has, for `Act::scroll_into_view`.
+    pub key: Key,
+}
+
+/// `slugify(text)`, made unlike the slugs `seen` has with a `-n` after it.
+fn unique_slug(seen: &mut HashMap<String, usize>, text: &str) -> String {
+    let base = slugify(text);
+    let n = seen.entry(base.clone()).or_insert(0);
+    let slug = if *n == 0 { base } else { format!("{base}-{n}") };
+    *n += 1;
+    slug
 }
 
 /// Markdown that is read as it is written. `S` is the app's state (what a link's handler gets).
@@ -85,6 +111,8 @@ pub struct Markdown<S> {
     /// Builds the card that opens over a link the pointer rests on (`on_link_preview`).
     #[allow(clippy::type_complexity)]
     preview: Option<Rc<dyn Fn(&LinkHover) -> Option<El<S>>>>,
+    /// Builds a component written in the text (`on_component`).
+    component: Option<ComponentHook<S>>,
     /// The prose tokens this message is drawn with in place of the theme's own.
     prose: Option<Prose>,
     /// The message takes a new height over the theme's gentle spring (on, the default), or at
@@ -135,6 +163,7 @@ impl<S> Markdown<S> {
             words: RefCell::new(None),
             looks: Cell::new(0),
             preview: None,
+            component: None,
             prose: None,
             ease: true,
             reveal: false,
@@ -276,6 +305,52 @@ impl<S> Markdown<S> {
     pub fn on_link_preview(mut self, f: impl Fn(&LinkHover) -> Option<El<S>> + 'static) -> Self {
         self.preview = Some(Rc::new(f));
         self
+    }
+
+    /// Draws components written in the text (MDX): an HTML block at the top of the message that
+    /// is one `<Name …/>` or `<Name …>…</Name>` with a capitalised name (see [`Component`]) is
+    /// given to `f` with the window's `Cx`, and the element `f` returns is drawn in its place.
+    /// A block `f` returns `None` for, an HTML block that is not one component, and one inside
+    /// a quote or a list are drawn as written, as without a hook.
+    ///
+    /// A component's block is built each time the message is viewed (it is not kept as the
+    /// other blocks are), so what it shows may follow the app's state. Its element is put in a
+    /// box keyed [`Component::key`]; key what it makes under that key.
+    pub fn on_component(mut self, f: impl Fn(&Cx, &Component) -> Option<El<S>> + 'static) -> Self {
+        self.component = Some(Rc::new(f));
+        self
+    }
+
+    /// The headings of the message in order, with the anchor (`slugify`) and the key each is
+    /// drawn under: `{key}#{slug}`, and `{key}#{slug}-1`, `-2` ... after a slug an earlier heading
+    /// has. Give the key to `Act::scroll_into_view` to bring the heading into view.
+    pub fn headings(&self) -> Vec<DocHeading> {
+        let mut seen = HashMap::new();
+        self.blocks()
+            .filter_map(|b| match b {
+                Block::Heading(level, runs) => Some((*level, runs)),
+                _ => None,
+            })
+            .map(|(level, runs)| {
+                let text: String = runs.iter().map(|r| r.text.as_str()).collect();
+                let slug = unique_slug(&mut seen, &text);
+                let key = Key::from(format!("{}#{slug}", self.opts.key));
+                DocHeading {
+                    level,
+                    text,
+                    slug,
+                    key,
+                }
+            })
+            .collect()
+    }
+
+    /// The top-level blocks, finished then open.
+    fn blocks(&self) -> impl Iterator<Item = &Block> {
+        self.done
+            .iter()
+            .map(|d| &*d.block)
+            .chain(self.open.iter().map(|o| &*o.block))
     }
 
     /// Shows a picture that stands alone in a paragraph (`![alt](address)`) as a picture. The
@@ -693,25 +768,50 @@ impl<S: 'static> Markdown<S> {
         if self.ease {
             root = root.ease_height(theme.motion.spring_gentle);
         }
-        for d in &self.done {
-            root = root.child(make(
-                d.id,
-                &d.key,
-                &d.block,
-                &d.range,
-                looks << 40 | u64::from(d.rev),
-            ));
-        }
-        if let Some(o) = &self.open {
-            root = root.child(make(
-                o.id,
-                &o.key,
-                &o.block,
-                &o.range,
-                looks << 40 | u64::from(o.rev),
-            ));
+        let mut slugs = HashMap::new();
+        let blocks = self
+            .done
+            .iter()
+            .map(|d| (d.id, &d.key, &d.block, &d.range, d.rev))
+            .chain(
+                self.open
+                    .iter()
+                    .map(|o| (o.id, &o.key, &o.block, &o.range, o.rev)),
+            );
+        for (id, key, block, range, rev) in blocks {
+            let slug_key;
+            let key = match &**block {
+                Block::Heading(_, runs) => {
+                    let text: String = runs.iter().map(|r| r.text.as_str()).collect();
+                    let slug = unique_slug(&mut slugs, &text);
+                    slug_key = Key::from(format!("{}#{slug}", self.opts.key));
+                    &slug_key
+                }
+                Block::Html(html) => {
+                    if let Some(el) = self.component(cx, key, html) {
+                        root = root.child(el.markdown_source(
+                            Rc::clone(src),
+                            range.clone(),
+                            crate::html::to_html,
+                        ));
+                        continue;
+                    }
+                    key
+                }
+                _ => key,
+            };
+            root = root.child(make(id, key, block, range, looks << 40 | u64::from(rev)));
         }
         root
+    }
+
+    /// The element the app's `on_component` makes of an HTML block, in a box keyed as the block.
+    fn component(&self, cx: &Cx, key: &Key, html: &str) -> Option<El<S>> {
+        let hook = self.component.as_ref()?;
+        let mut c = Component::parse(html)?;
+        c.key = key.to_string();
+        let el = hook(cx, &c)?;
+        Some(col().key(key.clone()).child(el))
     }
 
     /// The card of `on_link_preview` for the link the pointer is over, an overlay under the link

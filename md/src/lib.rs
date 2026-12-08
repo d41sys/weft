@@ -9,7 +9,8 @@
 //! Headings, paragraphs, lists (nested, numbered, tasks), quotes, code (coloured by language,
 //! with a strip that names it and copies it), rules, tables (columns sized from their text),
 //! pictures (a labelled stand-in, or the picture itself when the app's `on_image` allows the
-//! address; nothing is fetched here) and HTML (shown as written) are blocks;
+//! address; nothing is fetched here) and HTML (shown as written, or, for a block that is one
+//! `<Name …/>` component, drawn by the app's `on_component`: MDX) are blocks;
 //! emphasis, strong, strike, inline code, links and line breaks are runs of a paragraph, laid
 //! out by `weft::rich`. A link calls the `on_link` the app set. What it all looks like comes
 //! from the theme's tokens (`prose`, `code` and the colours); `Markdown::style` chooses between a
@@ -24,7 +25,8 @@
 //! it was). For long replies, `readable_width` caps prose (code and tables keep the whole
 //! width), `soft_breaks` draws a line break as one, `break_words` decides what a word longer
 //! than a line does, `on_task` with `toggle_task` ticks a box in the text, and `on_link_hover`
-//! reports the link under the pointer and where it is drawn.
+//! reports the link under the pointer and where it is drawn. A heading is keyed by its anchor
+//! (`{key}#{slug}`, see `slugify` and `Markdown::headings`), for a table of contents.
 //!
 //! The crate stays on top of the core: the core knows no parser.
 
@@ -33,6 +35,7 @@
 mod block;
 mod callout;
 mod code;
+mod component;
 mod diagram;
 mod diagram_extra;
 mod doc;
@@ -45,7 +48,8 @@ mod style;
 mod table;
 mod view;
 
-pub use doc::Markdown;
+pub use component::{Component, slugify};
+pub use doc::{DocHeading, Markdown};
 pub use html::to_html;
 pub use style::{CodeHeader, MdStyle, Quote, TableRules};
 pub use view::TaskToggle;
