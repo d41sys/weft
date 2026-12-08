@@ -9,6 +9,7 @@ use weft::{
     Act, Align, Color, Cx, El, Family, Justify, Key, Role, TextAlign, col, el, row, text, wrap_row,
 };
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{
     Handler, gentle, held, hover, hover_selected, hover_surface, pressable, quick, selected_fill,
@@ -662,60 +663,63 @@ impl<S: 'static> CategoryBar<S> {
                 Tone::Success
             };
 
-            return col()
-                .key(self.key)
-                .role(Role::Region)
-                .label(self.label.clone())
-                .w_full()
-                .pad(t.spacing.s4)
-                .gap(12.0)
-                .fill(c.raised)
-                .border(1.0, c.line)
-                .radius(t.radii.large)
-                .child(
-                    row()
-                        .w_full()
-                        .align(Align::Center)
-                        .gap(8.0)
-                        .child(
-                            col()
-                                .grow(1.0)
-                                .gap(2.0)
-                                .child(
-                                    text(self.label)
-                                        .font_size(t.text.sm.size)
-                                        .weight(t.text.weight.semibold)
-                                        .color(c.text_strong),
-                                )
-                                .child(text(status_copy).font_size(11.5).color(if over > 0.0 {
-                                    c.danger
-                                } else {
-                                    c.text_muted
-                                })),
-                        )
-                        .child(
-                            text(format_category_amount(allocated, cur, unit))
-                                .family(Family::Mono)
-                                .font_size(t.text.md.size)
-                                .weight(t.text.weight.semibold)
-                                .color(c.text_strong),
-                        )
-                        .child(
-                            row()
-                                .pad_xy(7.0, 2.0)
-                                .radius(t.radii.pill)
-                                .fill(tone_tint(t, pct_tone))
-                                .child(
-                                    text(format!("{pct:.0}%"))
-                                        .family(Family::Mono)
-                                        .font_size(11.0)
-                                        .weight(t.text.weight.semibold)
-                                        .color(tone_ink(t, pct_tone)),
-                                ),
-                        ),
-                )
-                .child(bar_track)
-                .child(rows);
+            return card_frame(
+                t,
+                CardStyle::Raised,
+                col()
+                    .key(self.key)
+                    .role(Role::Region)
+                    .label(self.label.clone())
+                    .w_full()
+                    .pad(t.spacing.s4)
+                    .gap(12.0)
+                    .child(
+                        row()
+                            .w_full()
+                            .align(Align::Center)
+                            .gap(8.0)
+                            .child(
+                                col()
+                                    .grow(1.0)
+                                    .gap(2.0)
+                                    .child(
+                                        text(self.label)
+                                            .font_size(t.text.sm.size)
+                                            .weight(t.text.weight.semibold)
+                                            .color(c.text_strong),
+                                    )
+                                    .child(
+                                        text(status_copy).font_size(11.5).color(if over > 0.0 {
+                                            c.danger
+                                        } else {
+                                            c.text_muted
+                                        }),
+                                    ),
+                            )
+                            .child(
+                                text(format_category_amount(allocated, cur, unit))
+                                    .family(Family::Mono)
+                                    .font_size(t.text.md.size)
+                                    .weight(t.text.weight.semibold)
+                                    .color(c.text_strong),
+                            )
+                            .child(
+                                row()
+                                    .pad_xy(7.0, 2.0)
+                                    .radius(t.radii.pill)
+                                    .fill(tone_tint(t, pct_tone))
+                                    .child(
+                                        text(format!("{pct:.0}%"))
+                                            .family(Family::Mono)
+                                            .font_size(11.0)
+                                            .weight(t.text.weight.semibold)
+                                            .color(tone_ink(t, pct_tone)),
+                                    ),
+                            ),
+                    )
+                    .child(bar_track)
+                    .child(rows),
+            );
         }
 
         let sum: f64 = self.slices.iter().map(|s| s.value).sum();

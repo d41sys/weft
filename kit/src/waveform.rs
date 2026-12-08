@@ -11,6 +11,7 @@ use weft::{
 };
 
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
+use crate::card::{CardStyle, card_frame};
 use crate::look::{Action, Handler, pressable, slip_spring};
 
 /// Interactive mirrored audio waveform timeline scrubber.
@@ -87,33 +88,34 @@ impl<S: 'static> Waveform<S> {
         let count = self.peaks.len().max(1);
         let h = self.height;
 
-        let mut bars = row()
-            .key(self.key)
-            .role(Role::Slider)
-            .label(self.label)
-            .range(f64::from(self.progress), 0.0, 1.0, 0.05)
-            .value_text(format!("{:.0}%", self.progress * 100.0))
-            .w(0.0)
-            .grow(1.0)
-            .h(h)
-            .pad_xy(10.0, 6.0)
-            .gap(2.5)
-            .align(Align::Center)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .clip()
-            .cursor(Cursor::Pointer)
-            .child(
-                // Subtle center baseline hairline
-                el().absolute()
-                    .left(10.0)
-                    .right(10.0)
-                    .top(h * 0.5 - 0.5)
-                    .h(1.0)
-                    .fill(c.line.with_alpha(0.65))
-                    .a11y_hidden(true),
-            );
+        let mut bars = card_frame(
+            t,
+            CardStyle::Sunken,
+            row()
+                .key(self.key)
+                .role(Role::Slider)
+                .label(self.label)
+                .range(f64::from(self.progress), 0.0, 1.0, 0.05)
+                .value_text(format!("{:.0}%", self.progress * 100.0))
+                .w(0.0)
+                .grow(1.0)
+                .h(h)
+                .pad_xy(10.0, 6.0)
+                .gap(2.5)
+                .align(Align::Center)
+                .clip()
+                .cursor(Cursor::Pointer)
+                .child(
+                    // Subtle center baseline hairline
+                    el().absolute()
+                        .left(10.0)
+                        .right(10.0)
+                        .top(h * 0.5 - 0.5)
+                        .h(1.0)
+                        .fill(c.line.with_alpha(0.65))
+                        .a11y_hidden(true),
+                ),
+        );
 
         let max_bar_h = (h - 16.0).max(12.0);
         for (i, amp) in self.peaks.into_iter().enumerate() {

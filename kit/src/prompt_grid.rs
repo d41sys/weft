@@ -2,9 +2,11 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, el, icon, row, text, wrap_row};
+use weft::{Act, Align, Builtin, Cx, El, Key, Role, el, icon, row, wrap_row};
 
-use crate::look::{Handler, held_surface, hover_surface, pressable, quick, scaled};
+use crate::card::{Card, CardStyle};
+use crate::look::Handler;
+use crate::typography::{Text, TextInk, TypeSize, TypeWeight};
 
 /// One clickable prompt starter card in a [`PromptGrid`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -81,51 +83,43 @@ impl<S: 'static> PromptGrid<S> {
             .gap(t.spacing.s2 + 2.0);
 
         for card in self.cards {
-            let mut tile = col()
+            let mut tile = Card::new()
                 .key(format!("{key_str}:{}", card.id))
-                .role(Role::Button)
-                .label(card.title.clone())
-                .w(self.card_width)
+                .style(CardStyle::Sunken)
                 .pad(t.spacing.s3)
-                .gap(6.0)
-                .fill(c.sunken)
-                .border(1.0, c.line)
-                .hover_fill(hover_surface(t, c.sunken))
-                .hover_border(c.line_strong)
-                .pressed_fill(held_surface(t, c.sunken))
-                .pressed_scale(crate::look::PRESS_SCALE)
-                .animate(quick(t))
-                .radius(t.radii.medium)
                 .child(
                     row()
                         .align(Align::Center)
                         .gap(6.0)
                         .child(
                             el().size(22.0, 22.0)
-                                .radius(6.0)
+                                .radius(t.radii.small)
                                 .fill(c.raised)
                                 .border(1.0, c.line)
                                 .center()
                                 .child(icon(card.icon).size(12.0).color(c.accent).el()),
                         )
                         .child(
-                            text(card.title)
-                                .font_size(t.text.xs.size)
-                                .weight(t.text.weight.semibold)
-                                .color(c.text_strong),
+                            Text::new(card.title.clone())
+                                .size(TypeSize::Xs)
+                                .weight(TypeWeight::Semibold)
+                                .ink(TextInk::Strong)
+                                .build(cx),
                         ),
                 )
                 .child(
-                    text(card.description)
-                        .font_size(scaled(t, 11.0))
-                        .color(c.text_muted),
+                    Text::new(card.description)
+                        .size(TypeSize::Xs)
+                        .ink(TextInk::Muted)
+                        .wrap(true)
+                        .build(cx),
                 );
             if let Some(cb) = &self.on_select {
                 let cb = Rc::clone(cb);
                 let id = card.id;
-                tile = tile.on_press_with(move |s, a| cb(s, a, id.clone()));
+                tile = tile.on_press(card.title, move |s, a| cb(s, a, id.clone()));
             }
-            grid = grid.child(pressable(t, tile, false));
+            grid = grid.child(tile.build(cx).gap(6.0).w(self.card_width));
         }
 
         grid

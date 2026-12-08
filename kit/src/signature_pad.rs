@@ -9,6 +9,7 @@ use weft::{
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::card::{CardStyle, card_frame};
 use crate::look::{Action, scaled};
 
 /// Persistent multi-stroke vector ink state for [`SignaturePad`].
@@ -152,31 +153,31 @@ impl<S: 'static> SignaturePad<S> {
         } else {
             h - 30.0
         };
-        let mut canvas = el()
-            .key(format!("{key_str}:canvas"))
-            .size(w, h)
-            .shrink(0.0)
-            .fill(c.sunken)
-            .border(1.0, c.line)
-            .radius(t.radii.medium)
-            .clip()
-            .cursor(Cursor::Crosshair)
-            .child(
-                el().absolute()
-                    .left(16.0)
-                    .right(16.0)
-                    .top(baseline_y)
-                    .h(1.0)
-                    .fill(c.line_strong.with_alpha(0.6)),
-            )
-            .child(
-                text("Sign above line")
-                    .font_size(scaled(t, 11.0))
-                    .color(c.text_muted)
-                    .absolute()
-                    .left(16.0)
-                    .top(baseline_y + 6.0),
-            );
+        let mut canvas = card_frame(
+            t,
+            CardStyle::Sunken,
+            el().key(format!("{key_str}:canvas"))
+                .size(w, h)
+                .shrink(0.0)
+                .clip()
+                .cursor(Cursor::Crosshair)
+                .child(
+                    el().absolute()
+                        .left(16.0)
+                        .right(16.0)
+                        .top(baseline_y)
+                        .h(1.0)
+                        .fill(c.line_strong.with_alpha(0.6)),
+                )
+                .child(
+                    text("Sign above line")
+                        .font_size(scaled(t, 11.0))
+                        .color(c.text_muted)
+                        .absolute()
+                        .left(16.0)
+                        .top(baseline_y + 6.0),
+                ),
+        );
 
         if !m.strokes.is_empty() {
             canvas = canvas.child(

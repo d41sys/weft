@@ -10,6 +10,7 @@ use weft::{
     col, el, icon, path, row, text, wrap_row,
 };
 
+use crate::card::{CardStyle, card_frame};
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::code_view::CodeView;
 use crate::divider::Divider;
@@ -384,14 +385,11 @@ impl<S: 'static> ExpandableToolbar<S> {
         let c = &t.colors;
         let k = self.key.as_str().to_owned();
 
-        let mut root = col()
-            .key(self.key)
-            .w_full()
-            .pad(t.spacing.s3)
-            .gap(10.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large);
+        let mut root = card_frame(
+            t,
+            CardStyle::Raised,
+            col().key(self.key).w_full().pad(t.spacing.s3).gap(10.0),
+        );
 
         if let Some(open_idx) = self.open_index.filter(|&i| i < self.sections.len()) {
             let sec = &self.sections[open_idx];
@@ -925,21 +923,18 @@ impl<S: 'static> PopoverForm<S> {
             }
         };
 
-        let mut root = col()
-            .key(self.key)
-            .w_full()
-            .pad(t.spacing.s4)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(
+        let mut root = card_frame(
+            t,
+            CardStyle::Raised,
+            col().key(self.key).w_full().pad(t.spacing.s4).child(
                 col()
                     .key(format!("{k}-body-wrap"))
                     .w_full()
                     .clip()
                     .ease_height(crate::look::expand_spring())
                     .child(body),
-            );
+            ),
+        );
 
         if self.state == PopoverFormState::Open
             && let Some(on_st) = self.on_state
@@ -1195,16 +1190,17 @@ impl<S: 'static> CardStack<S> {
                 "Next card",
             ));
 
-        col()
-            .key(self.key)
-            .w_full()
-            .pad(t.spacing.s4)
-            .gap(10.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(deck)
-            .child(controls)
+        card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .w_full()
+                .pad(t.spacing.s4)
+                .gap(10.0)
+                .child(deck)
+                .child(controls),
+        )
     }
 }
 
@@ -1416,16 +1412,17 @@ impl<S: 'static> OrbitDiagram<S> {
             stage = stage.child(pressable(t, tile, false));
         }
 
-        let mut root = col()
-            .key(self.key)
-            .w_full()
-            .pad(t.spacing.s4)
-            .gap(10.0)
-            .align(Align::Center)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(stage);
+        let mut root = card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .w_full()
+                .pad(t.spacing.s4)
+                .gap(10.0)
+                .align(Align::Center)
+                .child(stage),
+        );
 
         if let Some(node) = self.nodes.get(sel_idx) {
             root = root.child(
@@ -1688,17 +1685,18 @@ impl<S: 'static> DrilldownPanel<S> {
             list = list.child(pressable(t, row_el, false));
         }
 
-        let mut root = col()
-            .key(self.key)
-            .w_full()
-            .pad(t.spacing.s4)
-            .gap(12.0)
-            .fill(c.raised)
-            .border(1.0, c.line)
-            .radius(t.radii.large)
-            .child(header)
-            .child(Divider::horizontal().build(cx))
-            .child(list);
+        let mut root = card_frame(
+            t,
+            CardStyle::Raised,
+            col()
+                .key(self.key)
+                .w_full()
+                .pad(t.spacing.s4)
+                .gap(12.0)
+                .child(header)
+                .child(Divider::horizontal().build(cx))
+                .child(list),
+        );
 
         if self.depth > 0
             && let Some(on_back) = self.on_back
