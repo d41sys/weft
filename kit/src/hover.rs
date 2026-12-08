@@ -88,10 +88,23 @@ impl HoverModel {
             (Phase::Closing { .. }, true) | (Phase::Open, true) => Phase::Open,
             (Phase::Closing { left }, false) => Phase::Closing { left },
         };
+        self.forget_closed_pointer();
+    }
+
+    /// A closed card forgets where the pointer was: the next opening (from the keyboard, after
+    /// the page moved) is not pinned to an old window point.
+    fn forget_closed_pointer(&mut self) {
+        if self.phase == Phase::Closed {
+            self.pointer = None;
+        }
     }
 
     pub(crate) fn hover_trigger(&mut self, on: bool, delay: f32) {
         self.over_trigger = on;
+        if !on && self.focused {
+            // Held open by the focus: it goes back under the trigger, which may move away.
+            self.pointer = None;
+        }
         self.settle(delay);
     }
 
@@ -118,6 +131,7 @@ impl HoverModel {
             },
             other => other,
         };
+        self.forget_closed_pointer();
     }
 
     /// Escape or a press elsewhere: closed at once.
