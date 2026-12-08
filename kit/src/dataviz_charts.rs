@@ -12,7 +12,7 @@ use weft::{
 
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::date_picker::{DateValue, days_in_month};
+use crate::date_picker::{CalendarLabels, DateValue, days_in_month};
 use crate::look::{
     Handler, gentle, held, held_surface, hover, hover_selected, hover_surface, pressable, quick,
     selected_fill, slip_spring, tone_color, tone_ink, tone_tint,
@@ -1115,6 +1115,8 @@ pub struct CalendarSchedule<S> {
     month: u8,
     selected_day: u8,
     events: Vec<CalendarEvent>,
+    labels: CalendarLabels,
+    summary: Option<String>,
     on_select_day: Option<Handler<S, u8>>,
 }
 
@@ -1133,8 +1135,22 @@ impl<S: 'static> CalendarSchedule<S> {
             month: month.clamp(1, 12),
             selected_day: selected_day.max(1),
             events: events.into_iter().collect(),
+            labels: CalendarLabels::default(),
+            summary: None,
             on_select_day: None,
         }
+    }
+
+    /// The month and weekday names.
+    pub fn labels(mut self, labels: &CalendarLabels) -> Self {
+        self.labels = labels.clone();
+        self
+    }
+
+    /// Words beside the month heading, such as how many events there are.
+    pub fn summary(mut self, words: impl Into<String>) -> Self {
+        self.summary = Some(words.into());
+        self
     }
 
     /// Called when the user selects a day cell.
@@ -1150,42 +1166,27 @@ impl<S: 'static> CalendarSchedule<S> {
         let days = days_in_month(self.year, self.month);
         let first_wd = DateValue::new(self.year, self.month, 1).weekday() as usize;
         let sel = self.selected_day.min(days);
-        let month_name = match self.month {
-            1 => "January",
-            2 => "February",
-            3 => "March",
-            4 => "April",
-            5 => "May",
-            6 => "June",
-            7 => "July",
-            8 => "August",
-            9 => "September",
-            10 => "October",
-            11 => "November",
-            _ => "December",
-        };
+        let month_name = self.labels.month(self.month).to_string();
 
-        let header = row()
-            .w_full()
-            .align(Align::Center)
-            .child(
-                text(format!("{month_name} {}", self.year))
-                    .font_size(t.text.sm.size)
-                    .weight(t.text.weight.semibold)
-                    .color(c.text_strong)
-                    .grow(1.0),
-            )
-            .child(
-                text(format!("{} events", self.events.len()))
-                    .font_size(t.text.xs.size)
-                    .color(c.text_muted),
-            );
+        let mut header = row().w_full().align(Align::Center).child(
+            text(format!("{month_name} {}", self.year))
+                .font_size(t.text.sm.size)
+                .weight(t.text.weight.semibold)
+                .color(c.text_strong)
+                .grow(1.0),
+        );
+        if let Some(words) = self.summary.clone() {
+            header = header.child(text(words).font_size(t.text.xs.size).color(c.text_muted));
+        }
 
         let mut dow = row().w_full().gap(4.0);
-        for lbl in ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"] {
+        for wd in 0..7 {
+            if !self.labels.has_weekdays() {
+                break;
+            }
             dow = dow.child(
                 row().grow(1.0).center().child(
-                    text(lbl)
+                    text(self.labels.weekday(wd).to_string())
                         .font_size(t.text.xs.size)
                         .weight(t.text.weight.medium)
                         .color(c.text_muted),

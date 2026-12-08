@@ -65,12 +65,14 @@ pub fn inputs(s: &Kit, cx: &Cx) -> El<Kit> {
                     &mut k.release_date
                 })
                 .today(today)
+                .labels(&crate::pages::en_calendar())
                 .build(cx),
             )
             .child(
                 CalendarMonth::new("ds-cal-inline", s.cal_year, s.cal_month)
                     .selected(s.release_date.selected())
                     .today(Some(today))
+                    .labels(&crate::pages::en_calendar())
                     .on_select(|k: &mut Kit, _, d| k.release_date.select(d))
                     .on_navigate(|k: &mut Kit, _, (y, m)| {
                         k.cal_year = y;
