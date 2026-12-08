@@ -1,0 +1,293 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,2310
+   navigation #nav @21,133,230,3056 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,0
+    button #nav:group:data @21,601,230,32 lb="Data" tab
+     text @31,609,188,16 t="Data"
+     image @227,610,14,14 deco
+    generic #nav:group:data:wrap @21,635,230,0
+    button #nav:group:effects @21,637,230,32 lb="Effects" tab
+     text @31,645,188,16 t="Effects"
+     image @227,646,14,14 deco
+    generic #nav:group:effects:wrap @21,671,230,0
+    button #nav:group:modules @21,673,230,32 lb="Modules" tab
+     text @31,681,188,16 t="Modules"
+     image @227,682,14,14 deco
+    generic #nav:group:modules:wrap @21,707,230,2446
+     generic #nav:group:modules:body @21,707,230,2446
+      link #nav:/modules/code-block @37,707,214,32 lb="CodeBlock" tab
+       text @47,715,194,16 t="CodeBlock"
+      link #nav:/modules/kbar @37,741,214,32 lb="Kbar" tab
+       text @47,749,194,16 t="Kbar"
+      link #nav:/modules/mega-menu @37,775,214,32 lb="MegaMenu" tab
+       text @47,783,194,16 t="MegaMenu"
+      link #nav:/modules/heading-nav @37,809,214,32 lb="HeadingNav" tab
+       text @47,817,194,16 t="HeadingNav"
+      link #nav:/modules/heading-link @37,843,214,32 lb="HeadingLink" tab
+       text @47,851,194,16 t="HeadingLink"
+      link #nav:/modules/chat-message @37,877,214,32 lb="ChatMessage" tab
+       text @47,885,194,16 t="ChatMessage"
+      link #nav:/modules/composer @37,911,214,32 lb="Composer" tab
+       text @47,919,194,16 t="Composer"
+      link #nav:/modules/conversation-item @37,945,214,32 lb="ConversationItem" tab
+       text @47,953,194,16 t="ConversationItem"
+      link #nav:/modules/typing-indicator @37,979,214,32 lb="TypingIndicator" tab
+       text @47,987,194,16 t="TypingIndicator"
+      link #nav:/modules/workspace @37,1013,214,32 lb="Workspace" tab
+       text @47,1021,194,16 t="Workspace"
+      link #nav:/modules/ai-mascot @37,1047,214,32 lb="AiMascot" tab
+       text @47,1055,194,16 t="AiMascot"
+      link #nav:/modules/mascot-panel @37,1081,214,32 lb="MascotPanel" tab
+       text @47,1089,194,16 t="MascotPanel"
+      link #nav:/modules/working-indicator @37,1115,214,32 lb="WorkingIndicator" tab
+       text @47,1123,194,16 t="WorkingIndicator"
+      link #nav:/modules/voice-visualizer @37,1149,214,32 lb="VoiceVisualizer" tab
+       text @47,1157,194,16 t="VoiceVisualizer"
+      link #nav:/modules/reaction-bar @37,1183,214,32 lb="ReactionBar" tab
+       text @47,1191,194,16 t="ReactionBar"
+      link #nav:/modules/share-button @37,1217,214,32 lb="ShareButton" tab
+       text @47,1225,194,16 t="ShareButton"
+      link #nav:/modules/social-links @37,1251,214,32 lb="SocialLinks" tab
+       text @47,1259,194,16 t="SocialLinks"
+      link #nav:/modules/map @37,1285,214,32 lb="Map" tab
+       text @47,1293,194,16 t="Map"
+      link #nav:/modules/canvas @37,1319,214,32 lb="Canvas" tab
+       text @47,1327,194,16 t="Canvas"
+      link #nav:/modules/scene @37,1353,214,32 lb="Scene" tab
+       text @47,1361,194,16 t="Scene"
+      link #nav:/modules/calendar @37,1387,214,32 lb="Calendar" tab
+       text @47,1395,194,16 t="Calendar"
+      link #nav:/modules/rich-text-editor @37,1421,214,32 lb="RichTextEditor" tab
+       text @47,1429,194,16 t="RichTextEditor"
+      link #nav:/modules/media-library @37,1455,214,32 lb="MediaLibrary" tab
+       text @47,1463,194,16 t="MediaLibrary"
+      link #nav:/modules/media-upload @37,1489,214,32 lb="MediaUpload" tab
+       text @47,1497,194,16 t="MediaUpload"
+      link #nav:/modules/mdx @37,1523,214,32 lb="MDX" tab
+       text @47,1531,194,16 t="MDX"
+      link #nav:/modules/meta @37,1557,214,32 lb="Meta" tab
+       text @47,1565,194,16 t="Meta"
+      link #nav:/modules/schema @37,1591,214,32 lb="Schema" tab
+       text @47,1599,194,16 t="Schema"
+      link #nav:/modules/code-editor @37,1625,214,32 lb="CodeEditor" tab
+       text @47,1633,194,16 t="CodeEditor"
+      link #nav:/modules/terminal @37,1659,214,32 lb="Terminal" tab
+       text @47,1667,194,16 t="Terminal"
+      link #nav:/modules/inspector @37,1693,214,32 lb="Inspector" tab
+       text @47,1701,194,16 t="Inspector"
+      link #nav:/modules/node-graph @37,1727,214,32 lb="NodeGraph" tab
+       text @47,1735,194,16 t="NodeGraph"
+      link #nav:/modules/schematic @37,1761,214,32 lb="Schematic" tab
+       text @47,1769,194,16 t="Schematic"
+      link #nav:/modules/kanban-board @37,1795,214,32 lb="KanbanBoard" tab
+       text @47,1803,194,16 t="KanbanBoard"
+      link #nav:/modules/annunciator @37,1829,214,32 lb="Annunciator" tab
+       text @47,1837,194,16 t="Annunciator"
+      link #nav:/modules/api-key-manager @37,1863,214,32 lb="ApiKeyManager" tab
+       text @47,1871,194,16 t="ApiKeyManager"
+      link #nav:/modules/model-selector @37,1897,214,32 lb="ModelSelector" tab
+       text @47,1905,194,16 t="ModelSelector"
+      link #nav:/modules/workspace-switcher @37,1931,214,32 lb="WorkspaceSwitcher" tab
+       text @47,1939,194,16 t="WorkspaceSwitcher"
+      link #nav:/modules/changelog-feed @37,1965,214,32 lb="ChangelogFeed" tab
+       text @47,1973,194,16 t="ChangelogFeed"
+      link #nav:/modules/wizard @37,1999,214,32 lb="Wizard" tab
+       text @47,2007,194,16 t="Wizard"
+      link #nav:/modules/questionnaire @37,2033,214,32 lb="Questionnaire" tab
+       text @47,2041,194,16 t="Questionnaire"
+      link #nav:/modules/query-builder @37,2067,214,32 lb="QueryBuilder" tab
+       text @47,2075,194,16 t="QueryBuilder"
+      link #nav:/modules/cron-builder @37,2101,214,32 lb="CronBuilder" tab
+       text @47,2109,194,16 t="CronBuilder"
+      link #nav:/modules/equalizer @37,2135,214,32 lb="Equalizer" tab
+       text @47,2143,194,16 t="Equalizer"
+      link #nav:/modules/payment-method-card @37,2169,214,32 lb="PaymentMethodCard" tab
+       text @47,2177,194,16 t="PaymentMethodCard"
+      link #nav:/modules/team-roster @37,2203,214,32 lb="TeamRoster" tab
+       text @47,2211,194,16 t="TeamRoster"
+      link #nav:/modules/feature-matrix @37,2237,214,32 lb="FeatureMatrix" tab
+       text @47,2245,194,16 t="FeatureMatrix"
+      link #nav:/modules/pricing-table @37,2271,214,32 lb="PricingTable" tab
+       text @47,2279,194,16 t="PricingTable"
+      link #nav:/modules/notification-center @37,2305,214,32 lb="NotificationCenter" tab
+       text @47,2313,194,16 t="NotificationCenter"
+      link #nav:/modules/comment-thread @37,2339,214,32 lb="CommentThread" tab
+       text @47,2347,194,16 t="CommentThread"
+      link #nav:/modules/hotkey-sheet @37,2373,214,32 lb="HotkeySheet" tab
+       text @47,2381,194,16 t="HotkeySheet"
+      link #nav:/modules/zoom-pan @37,2407,214,32 lb="ZoomPan" tab
+       text @47,2415,194,16 t="ZoomPan"
+      link #nav:/modules/waveform @37,2441,214,32 lb="Waveform" tab
+       text @47,2449,194,16 t="Waveform"
+      link #nav:/modules/peer-cursor @37,2475,214,32 lb="PeerCursor" tab
+       text @47,2483,194,16 t="PeerCursor"
+      link #nav:/modules/plan-annotator @37,2509,214,32 lb="PlanAnnotator" tab
+       text @47,2517,194,16 t="PlanAnnotator"
+      link #nav:/modules/prototype-pin-stage @37,2543,214,32 lb="PrototypePinStage" tab
+       text @47,2551,194,16 t="PrototypePinStage"
+      link #nav:/modules/gen-ui-renderer @37,2577,214,32 lb="GenUiRenderer" tab
+       text @47,2585,194,16 t="GenUiRenderer"
+      link #nav:/modules/coworker-queue @37,2611,214,32 lb="CoworkerQueue" tab
+       text @47,2619,194,16 t="CoworkerQueue"
+      link #nav:/modules/reasoning-card @37,2645,214,32 lb="ReasoningCard" tab
+       text @47,2653,194,16 t="ReasoningCard"
+      link #nav:/modules/tool-call-card @37,2679,214,32 lb="ToolCallCard" tab
+       text @47,2687,194,16 t="ToolCallCard"
+      link #nav:/modules/source-citation @37,2713,214,32 lb="SourceCitation" tab
+       text @47,2721,194,16 t="SourceCitation"
+      link #nav:/modules/inline-citation-card @37,2747,214,32 lb="InlineCitationCard" tab
+       text @47,2755,194,16 t="InlineCitationCard"
+      link #nav:/modules/agent-handoff-card @37,2781,214,32 lb="AgentHandoffCard" tab
+       text @47,2789,194,16 t="AgentHandoffCard"
+      link #nav:/modules/agent-fleet @37,2815,214,32 lb="AgentFleet" tab
+       text @47,2823,194,16 t="AgentFleet"
+      link #nav:/modules/autonomy-dial @37,2849,214,32 lb="AutonomyDial" tab
+       text @47,2857,194,16 t="AutonomyDial"
+      link #nav:/modules/checkpoint-bar @37,2883,214,32 lb="CheckpointBar" tab
+       text @47,2891,194,16 t="CheckpointBar"
+      link #nav:/modules/test-results-panel @37,2917,214,32 lb="TestResultsPanel" tab
+       text @47,2925,194,16 t="TestResultsPanel"
+      link #nav:/modules/prompt-grid @37,2951,214,32 lb="PromptGrid" tab
+       text @47,2959,194,16 t="PromptGrid"
+      link #nav:/modules/mcp-catalog-card @37,2985,214,32 lb="McpCatalogCard" tab
+       text @47,2993,194,16 t="McpCatalogCard"
+      link #nav:/modules/transaction-ledger @37,3019,214,32 lb="TransactionLedger" tab
+       text @47,3027,194,16 t="TransactionLedger"
+      link #nav:/modules/status-bar @37,3053,214,32 lb="StatusBar" tab
+       text @47,3061,194,16 t="StatusBar"
+      link #nav:/modules/window-titlebar @37,3087,214,32 lb="WindowTitlebar" tab
+       text @47,3095,194,16 t="WindowTitlebar"
+      link #nav:/modules/settings-blocks @37,3121,214,32 lb="SettingsBlocks" tab
+       text @47,3129,194,16 t="SettingsBlocks"
+    button #nav:group:blocks @21,3155,230,32 lb="Blocks" tab
+     text @31,3163,188,16 t="Blocks"
+     image @227,3164,14,14 deco
+    generic #nav:group:blocks:wrap @21,3189,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,672,18 t="Modules / WindowTitlebar"
+   radiogroup #theme @952,14,92,32 lb="Appearance"
+    generic #theme:glide @956,18,84,24
+     generic #theme:pre @956,18,54.67,24
+     generic #theme:pill @1010.67,18,29.33,24
+     generic #theme:post @1040,18,0,24
+    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
+     image @964,24,12,12 deco
+    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
+     image @992,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,533
+    generic #page-window-titlebar @280,68,800,517
+     generic @280,68,800,92
+      heading @280,68,800,34 t="WindowTitlebar"
+      text @280,110,800,22 t="Clean unified window titlebar with automatic leading traffic-light inset room on macOS, optional subtitle."
+      generic @280,140,800,20
+       generic @280,140,63.26,20
+        text @289,143,45.26,14 t="Modules"
+       text @351.26,142,127.71,16 t="weft_kit::WindowTitlebar"
+     generic #window-titlebar-centered @280,184,800,189
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Centered, with controls"
+       text @301,229,758,18 t="The title centered over the window with controls at both ends; on macOS the leading side keeps room for the traffic lights."
+      generic @301,259,758,45
+       generic @301,259,758,45
+        banner #titlebar @301,259,758,44 lb="Weft Workspace"
+         generic @307,265,288.94,32
+          button #titlebar-sidebar @307,265,32,32 lb="Toggle sidebar" tab
+           image @316,274,14,14 deco
+         generic @607.94,265.5,104.11,31
+          text @607.94,265.5,104.11,16 t="Weft Workspace"
+          text @613.96,282.5,92.07,14 t="main · 0 warnings"
+         generic @724.06,265,328.94,32
+          generic @724.06,265,256.94,32
+          generic @981,265,72,32
+           button #titlebar-search @981,265,32,32 lb="Search" tab
+            image @990,274,14,14 deco
+           button #titlebar-settings @1021,265,32,32 lb="Settings" tab
+            image @1030,274,14,14 deco
+        generic @301,303,758,1
+      generic #window-titlebar-centered:code @301,316,758,36
+       button #window-titlebar-centered:code:header @301,316,758,36 lb="Code" tab
+        image #window-titlebar-centered:code:header:chevron @313,327,14,14 deco
+        text @335,326,712,16 t="Code"
+       generic #window-titlebar-centered:code:wrap @301,352,758,0
+     generic #window-titlebar-plain @280,397,800,188
+      generic @301,418,758,42
+       heading @301,418,758,22 t="Leading title, no divider"
+       text @301,442,758,18 t="A title at the start and a taller bar, without the hairline under it."
+      generic @301,472,758,44
+       generic @301,472,758,44
+        banner #titlebar-plain @301,472,758,44 lb="Untitled document"
+         generic @307,494,0,0
+         generic @319,486,116.1,16
+          text @319,486,116.1,16 t="Untitled document"
+         generic @447.1,494,593.9,0
+         generic @1053,494,0,0
+      generic #window-titlebar-plain:code @301,528,758,36
+       button #window-titlebar-plain:code:header @301,528,758,36 lb="Code" tab
+        image #window-titlebar-plain:code:header:chevron @313,539,14,14 deco
+        text @335,538,712,16 t="Code"
+       generic #window-titlebar-plain:code:wrap @301,564,758,0

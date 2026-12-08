@@ -192,15 +192,21 @@ pub fn zoom_pan(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "zoom-pan-basic",
                 "A diagram",
-                ZoomPan::new(
-                    "zoom",
-                    "Render pipeline",
-                    &so.zoom,
-                    |s: &mut App| &mut s.modules_blocks.modules_b.studio.zoom,
-                    diagram,
-                )
-                .height(240.0)
-                .build(cx),
+                stack(
+                    cx,
+                    [
+                        ZoomPan::new(
+                            "zoom",
+                            "Render pipeline",
+                            &so.zoom,
+                            |s: &mut App| &mut s.modules_blocks.modules_b.studio.zoom,
+                            diagram,
+                        )
+                        .height(240.0)
+                        .build(cx),
+                        readout(cx, "zoom-note", format!("Zoom {:.0}%", so.zoom.zoom * 100.0)),
+                    ],
+                ),
             )
             .description("Drag to pan, scroll or use the buttons to zoom; the HUD shows the level and resets it.")
             .code(

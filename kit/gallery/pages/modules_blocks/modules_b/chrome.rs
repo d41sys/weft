@@ -248,7 +248,7 @@ pub fn settings_blocks(s: &App, cx: &Cx) -> El<App> {
                     cx,
                     [
                         SettingsBlocks::new("settings")
-                            .height(420.0)
+                            .height(560.0)
                             .section(
                                 SettingsCard::new()
                                     .key("settings-profile")
@@ -331,14 +331,18 @@ pub fn settings_blocks(s: &App, cx: &Cx) -> El<App> {
                                     }),
                             )
                             .build(cx),
-                        readout(cx, "settings-note", c.settings_note.as_str()),
+                        readout(
+                            cx,
+                            "settings-note",
+                            if c.dirty { "Unsaved changes" } else { c.settings_note.as_str() },
+                        ),
                     ],
                 ),
             )
             .description("Sections of label-and-control rows, the danger zone last, and a save bar that shows once something changed.")
             .code(
                 r#"SettingsBlocks::new("settings")
-    .height(420.0)
+    .height(560.0)
     .section(
         SettingsCard::new()
             .title("Profile")
