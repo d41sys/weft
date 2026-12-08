@@ -240,9 +240,8 @@ generic @0,0,1100,900
         text @315.06,373,743.94,18 t="position tells assistive tools the place of the button in its set; RadioGroup does it for you."
       generic #radio-button-basic:code @301,403,758,36
        button #radio-button-basic:code:header @301,403,758,36 lb="Code" tab
-        image #radio-button-basic:code:chevron @313,414,14,14 deco
-        generic @335,413,712,16
-         text @335,413,712,16 t="Code"
+        image #radio-button-basic:code:header:chevron @313,414,14,14 deco
+        text @335,413,712,16 t="Code"
        generic #radio-button-basic:code:wrap @301,439,758,0
      generic #radio-button-details @280,484,800,243
       generic @301,505,758,22
@@ -280,7 +279,6 @@ generic @0,0,1100,900
          text #radio-button-invalid:error @301,642,758,16 t="Choose a delivery option."
       generic #radio-button-details:code @301,670,758,36
        button #radio-button-details:code:header @301,670,758,36 lb="Code" tab
-        image #radio-button-details:code:chevron @313,681,14,14 deco
-        generic @335,680,712,16
-         text @335,680,712,16 t="Code"
+        image #radio-button-details:code:header:chevron @313,681,14,14 deco
+        text @335,680,712,16 t="Code"
        generic #radio-button-details:code:wrap @301,706,758,0

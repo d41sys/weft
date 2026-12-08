@@ -224,9 +224,8 @@ generic @0,0,1100,900
         text #checkbox-terms-readout @301,291,758,18 t="Accepted"
       generic #checkbox-basic:code @301,321,758,36
        button #checkbox-basic:code:header @301,321,758,36 lb="Code" tab
-        image #checkbox-basic:code:chevron @313,332,14,14 deco
-        generic @335,331,712,16
-         text @335,331,712,16 t="Code"
+        image #checkbox-basic:code:header:chevron @313,332,14,14 deco
+        text @335,331,712,16 t="Code"
        generic #checkbox-basic:code:wrap @301,357,758,0
      generic #checkbox-mixed @280,402,800,240
       generic @301,423,758,42
@@ -255,9 +254,8 @@ generic @0,0,1100,900
           text @349,555,96.52,18 t="Text message"
       generic #checkbox-mixed:code @301,585,758,36
        button #checkbox-mixed:code:header @301,585,758,36 lb="Code" tab
-        image #checkbox-mixed:code:chevron @313,596,14,14 deco
-        generic @335,595,712,16
-         text @335,595,712,16 t="Code"
+        image #checkbox-mixed:code:header:chevron @313,596,14,14 deco
+        text @335,595,712,16 t="Code"
        generic #checkbox-mixed:code:wrap @301,621,758,0
      generic #checkbox-states @280,666,800,172
       generic @301,687,758,22
@@ -285,7 +283,6 @@ generic @0,0,1100,900
         text @315.06,751,743.94,18 t="hide_label keeps the label for assistive tools, for a box in a table row."
       generic #checkbox-states:code @301,781,758,36
        button #checkbox-states:code:header @301,781,758,36 lb="Code" tab
-        image #checkbox-states:code:chevron @313,792,14,14 deco
-        generic @335,791,712,16
-         text @335,791,712,16 t="Code"
+        image #checkbox-states:code:header:chevron @313,792,14,14 deco
+        text @335,791,712,16 t="Code"
        generic #checkbox-states:code:wrap @301,817,758,0
