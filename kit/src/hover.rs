@@ -1,9 +1,9 @@
 //! A hover card: more about a thing, in a card that opens when the pointer rests on it (or the
 //! keyboard is on it) and stays while the pointer is on the card.
 
-use weft::{Cross, Cx, El, Key, Placement, Point, Role, Side, col, overlay};
+use weft::{Cross, Cx, El, Key, Placement, Point, Rect, Role, Side, col, overlay};
 
-use crate::look::{overlay_border, overlay_surface, popover_enter, popover_exit};
+use crate::look::{overlay_surface, popover_enter, popover_exit};
 
 /// How long the card stays after the pointer left, in seconds, so the pointer can cross the gap.
 const LINGER: f32 = 0.25;
@@ -125,7 +125,7 @@ impl HoverModel {
         *self = HoverModel::default();
     }
 
-    /// Where the pointer last was over the trigger, from the trigger's top left.
+    /// Where the pointer last was over the trigger, in the window: logical px from its top left.
     pub fn pointer(&self) -> Option<Point> {
         self.pointer
     }
@@ -205,7 +205,11 @@ impl<S: 'static> HoverCard<S> {
             .on_hover_with(move |s, _, on| get(s).hover_trigger(on, delay))
             .on_focus_change_with(move |s, _, within| get(s).focus(within, delay));
         if self.placement == HoverPlacement::Cursor {
-            wrap = wrap.on_pointer_move_with(move |s, _, at| get(s).point(at));
+            wrap = wrap.on_pointer_move_with(move |s, a, _| {
+                if let Some(at) = a.pointer() {
+                    get(s).point(at);
+                }
+            });
         }
         if self.model.waiting() {
             wrap = wrap.on_interval_with(TICK, move |s, a| get(s).tick(a.elapsed()));
@@ -243,25 +247,40 @@ impl<S: 'static> HoverCard<S> {
                 .enter(popover_enter(t))
                 .exit(popover_exit(t))
                 .child(self.card),
-            // Not an overlay: it sits in the trigger's box at the pointer, so it carries the
-            // popover frame and motion itself.
+            // An overlay at the pointer, so no clipping or later sibling cuts it. Passive: the
+            // pointer goes through it to the trigger, which keeps hearing the moves, so the card
+            // never catches the pointer and closes under it.
             HoverPlacement::Cursor => {
-                let at = self.model.pointer.unwrap_or(Point::new(0.0, 0.0));
-                col()
-                    .key(card_key)
-                    .role(Role::Group)
-                    .label(self.label)
-                    .absolute()
-                    .left(at.x + CURSOR_GAP)
-                    .top(at.y + CURSOR_GAP)
-                    .z_index(1)
-                    .pad(t.spacing.s4)
-                    .fill(t.colors.raised)
-                    .border(1.0, overlay_border(t))
-                    .radius(t.radii.medium)
-                    .enter(popover_enter(t))
-                    .exit(popover_exit(t))
-                    .child(self.card)
+                // Opened from the keyboard, with no pointer on it yet: under the trigger.
+                let card = overlay_surface(
+                    t,
+                    overlay()
+                        .key(card_key)
+                        .role(Role::Group)
+                        .label(self.label)
+                        .passive()
+                        .anchor(key.as_str())
+                        .placement(
+                            Placement::default()
+                                .side(Side::Bottom)
+                                .cross(Cross::Start)
+                                .gap(4.0),
+                        )
+                        .pad(t.spacing.s4)
+                        .child(self.card),
+                );
+                match self.model.pointer {
+                    // Across by the gap from the anchor, and down by the placement's gap.
+                    Some(at) => card
+                        .anchor_rect(Rect::new(at.x + CURSOR_GAP, at.y, 0.0, 0.0))
+                        .placement(
+                            Placement::default()
+                                .side(Side::Bottom)
+                                .cross(Cross::Start)
+                                .gap(CURSOR_GAP),
+                        ),
+                    None => card,
+                }
             }
         };
         wrap.child(card)

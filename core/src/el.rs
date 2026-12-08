@@ -1677,10 +1677,10 @@ impl<S: 'static> El<S> {
 
     /// Runs each time the pointer moves while it is over the element or anything in it, with
     /// where the pointer is in the element's own box: logical px from the top left corner of
-    /// the box as it is on the screen (not window coordinates). The pointer coming onto the
-    /// element is a move too. For a card that follows the pointer, a tilt or a glow that
-    /// tracks it. Only elements with this handler are told, so moves cost nothing when none
-    /// has one.
+    /// the box as it is on the screen; `Act::pointer` has the window point. The pointer coming
+    /// onto the element is a move too. For a card that follows the pointer, a tilt or a glow
+    /// that tracks it. Only elements with this handler are told, so moves cost nothing when
+    /// none has one.
     #[track_caller]
     pub fn on_pointer_move_with(
         mut self,

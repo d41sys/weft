@@ -2272,7 +2272,7 @@ impl RuntimeCore {
     }
 
     /// Tells the elements under the pointer that asked (`on_pointer_move_with`) where it is in
-    /// each one's box.
+    /// each one's box, and in the window (`Act::pointer`).
     fn pointer_moved(&mut self, path: &[usize], p: Point) {
         let mut told = Vec::new();
         for &i in path {
@@ -2283,7 +2283,10 @@ impl RuntimeCore {
         for (h, i) in told {
             let r = self.on_screen(i);
             let at = Point::new(p.x - r.x, p.y - r.y);
-            self.act(|s, a| h(s, a, at));
+            self.act(|s, a| {
+                a.set_pointer(p);
+                h(s, a, at)
+            });
         }
     }
 
