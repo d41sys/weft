@@ -45,6 +45,7 @@
 mod action_bar;
 mod agent_studio;
 mod agent_ui;
+mod ai_mascot;
 mod ai_ops;
 mod alignment_matrix;
 mod angle_slider;
@@ -199,6 +200,7 @@ pub use agent_studio::{
 pub use agent_ui::{
     ReasoningCard, ReasoningStep, ReasoningStepStatus, SourceCitation, ToolCallCard, ToolStatus,
 };
+pub use ai_mascot::{AiMascot, MascotPose, MascotState, mascot_pose};
 pub use ai_ops::{
     AgentHandoffCard, AutonomyDial, AutonomyLevel, CheckpointBar, CheckpointEntry, CitationSource,
     ContextAttachment, ContextMeter, ContextSegment, HandoffStatus, InlineCitationCard, StackFrame,
@@ -625,6 +627,7 @@ pub mod modules {
     pub use crate::agent_ui::{
         ReasoningCard, ReasoningStep, ReasoningStepStatus, SourceCitation, ToolCallCard, ToolStatus,
     };
+    pub use crate::ai_mascot::{AiMascot, MascotPose, MascotState, mascot_pose};
     pub use crate::ai_ops::{
         AgentHandoffCard, AutonomyDial, AutonomyLevel, CheckpointBar, CheckpointEntry,
         CitationSource, ContextAttachment, ContextMeter, ContextSegment, HandoffStatus,
