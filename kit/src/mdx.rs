@@ -167,8 +167,8 @@ impl<S> Mdx<S> {
     }
 
     /// What a link does: a `Button`'s `href` and the links of the Markdown. Without it a link is
-    /// opened with [`Act::open_url`]; a [`Router`](crate::Router)'s `navigate` sends the app's
-    /// own addresses to its screens.
+    /// opened with [`Act::open_url`]; [`Router::link_handler`](crate::Router::link_handler)
+    /// sends the app's own addresses to its screens.
     pub fn on_link(mut self, f: impl Fn(&mut S, &mut Act, &str) + 'static) -> Self {
         self.link = Some(Rc::new(f));
         self
