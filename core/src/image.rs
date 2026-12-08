@@ -191,6 +191,10 @@ impl Picture {
         &self.key
     }
 
+    pub(crate) fn has_bytes(&self, bytes: &[u8]) -> bool {
+        matches!(&self.source, Source::Bytes(b) if b.as_ref() == bytes)
+    }
+
     /// The picture as the bytes of a PNG: its own file when that is one, else the picture
     /// decoded at its full size and written. Reads and decodes on the calling thread, which
     /// is for what a person asked for (a copy).

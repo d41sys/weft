@@ -437,6 +437,10 @@ impl Scene for RuntimeCore {
         RuntimeCore::drop_action(self)
     }
 
+    fn prefers_drop(&mut self, preferred: &Dragged, fallback: &Dragged, at: Point) -> bool {
+        RuntimeCore::prefers_drop(self, preferred, fallback, at)
+    }
+
     fn drag_out(&mut self) -> Option<weft_platform::DragOut> {
         RuntimeCore::take_drag_out(self)
     }
@@ -715,6 +719,9 @@ impl<S: 'static> Scene for Runtime<S> {
     }
     fn drop_action(&self) -> Option<DropAction> {
         Scene::drop_action(&self.core)
+    }
+    fn prefers_drop(&mut self, preferred: &Dragged, fallback: &Dragged, at: Point) -> bool {
+        Scene::prefers_drop(&mut self.core, preferred, fallback, at)
     }
     fn drag_out(&mut self) -> Option<weft_platform::DragOut> {
         Scene::drag_out(&mut self.core)

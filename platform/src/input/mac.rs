@@ -30,6 +30,8 @@
 //! closed is no client any more, and what the system still asks of its view gets the answer of a
 //! view with no text.
 
+mod drop_target;
+
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::ops::Range;
@@ -44,6 +46,7 @@ use objc2_foundation::{NSPoint, NSRange, NSRect, NSSize, NSString};
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use winit::window::Window;
 
+use crate::drag::Dragged;
 use crate::scene::{EditCommand, KeyEvent, Mods, Scene};
 
 /// What the protocol uses for "no place".
@@ -73,6 +76,7 @@ struct Client {
     enabled: Cell<bool>,
     /// Text came in since the host last drew.
     activity: Cell<bool>,
+    incoming: RefCell<Option<Dragged>>,
 }
 
 /// What the input method did with the key being offered to it.
@@ -123,8 +127,10 @@ pub(crate) fn install(window: &Arc<Window>, scene: Rc<RefCell<dyn Scene>>) -> Op
         _view: retained,
         enabled: Cell::new(false),
         activity: Cell::new(false),
+        incoming: RefCell::new(None),
     });
     CLIENTS.with(|c| c.borrow_mut().insert(key, client));
+    drop_target::register(view);
     Some(key)
 }
 
@@ -153,6 +159,7 @@ fn subclass(superclass: &AnyClass) -> Option<&'static AnyClass> {
     static CLASS: OnceLock<Option<&'static AnyClass>> = OnceLock::new();
     *CLASS.get_or_init(|| {
         let mut b = ClassBuilder::new(WEFT_VIEW, superclass)?;
+        drop_target::add_methods(&mut b);
         // SAFETY: each function has the arguments and the result its selector has in the
         // protocol (`NSTextInputClient`) and in `NSResponder`.
         unsafe {

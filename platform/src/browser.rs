@@ -313,6 +313,16 @@ pub(crate) fn file_path(serial: u64, name: &str) -> PathBuf {
         .join(clean_name(name))
 }
 
+/// One picture is given by its bytes. Multiple files and formats `Picture` cannot read keep
+/// their paths.
+pub(crate) fn is_picture_offer(count: usize, mime: &str) -> bool {
+    count == 1
+        && matches!(
+            mime,
+            "image/png" | "image/jpeg" | "image/gif" | "image/webp"
+        )
+}
+
 /// The `accept` of the file input for an open panel: the extensions, with their dots.
 pub(crate) fn accept(extensions: &[String]) -> String {
     extensions
@@ -657,6 +667,15 @@ mod tests {
         assert_eq!(file_path(1, ".."), Path::new("/browser-files/1/file"));
         assert_eq!(file_path(1, ""), Path::new("/browser-files/1/file"));
         assert_eq!(file_path(1, "a\\b\nc"), Path::new("/browser-files/1/a_b_c"));
+    }
+
+    #[test]
+    fn a_single_browser_picture_is_typed_but_a_batch_keeps_its_paths() {
+        assert!(is_picture_offer(1, "image/png"));
+        assert!(is_picture_offer(1, "image/jpeg"));
+        assert!(!is_picture_offer(2, "image/png"));
+        assert!(!is_picture_offer(1, "image/svg+xml"));
+        assert!(!is_picture_offer(1, ""));
     }
 
     #[test]

@@ -365,12 +365,14 @@ impl RuntimeCore {
         }
 
         let scrolls = self.scroll_snapshot();
+        let drop_rejections = self.drop_rejections();
         let cx = Cx::new(&self.theme, self.size, self.scale, self.reduced)
             .with_window(self.window_info(), self.titlebar_inset())
             .with_system(self.sys.settings)
             .with_tuning(self.sys.file.as_ref().map(|f| &f.tune))
             .with_locale(&self.strings, &self.formats, self.direction)
             .with_focus(self.focus_path())
+            .with_drop_rejections(&drop_rejections)
             .with_scrolls(&scrolls);
         let mut jobs: HashMap<NodeId, Vec<RawEl>> = HashMap::new();
         let mut keys: Vec<Vec<Key>> = Vec::new();

@@ -270,7 +270,9 @@ fn preview(s: &Gallery, cx: &Cx) -> View {
 }
 
 /// A zone that takes pictures and text and refuses the rest, and what it is given.
-fn typed_drop(s: &Gallery, t: &Theme) -> View {
+fn typed_drop(s: &Gallery, cx: &Cx) -> View {
+    let t = cx.theme();
+    let rejected = cx.drop_rejected("typed-zone");
     let c = &t.colors;
     let zone = col()
         .key("typed-zone")
@@ -280,7 +282,7 @@ fn typed_drop(s: &Gallery, t: &Theme) -> View {
         .align(Align::Center)
         .justify(Justify::Center)
         .radius(t.radii.large)
-        .border(2.0, c.line_strong)
+        .border(2.0, if rejected { c.danger } else { c.line_strong })
         .fill(c.sunken)
         .accepts_drop(|p| match p {
             weft::DropPayload::Text(_) => Some(weft::DropAction::Copy),
@@ -305,7 +307,11 @@ fn typed_drop(s: &Gallery, t: &Theme) -> View {
             }
         })
         .child(text("Pictures and text go here").color(c.text_strong))
-        .child(tag(t, "an address or another kind of file is refused"));
+        .child(if rejected {
+            tag(t, "This drop is not accepted").key("typed-drop-hint")
+        } else {
+            tag(t, "an address or another kind of file is refused")
+        });
     section(
         t,
         "Typed drops",
@@ -432,7 +438,7 @@ pub fn files(s: &Gallery, cx: &Cx) -> View {
         .child(drop_zone(s, t))
         .child(panels(s, cx))
         .child(preview(s, cx))
-        .child(typed_drop(s, t))
+        .child(typed_drop(s, cx))
         .child(taking_out(s, cx))
         .child(zooming(s, cx))
         .child(

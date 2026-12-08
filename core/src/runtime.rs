@@ -2829,6 +2829,7 @@ impl RuntimeCore {
             let pictures = self.picture_snapshot();
             let media = self.media_snapshot();
             let drag = self.drag_view();
+            let drop_rejections = self.drop_rejections();
             let cx = Cx::new(&self.theme, self.size, self.scale, self.reduced)
                 .with_focus(self.focus_path())
                 .with_scrolls(&scrolls)
@@ -2836,6 +2837,7 @@ impl RuntimeCore {
                 .with_pictures(&pictures)
                 .with_media(&media)
                 .with_drag(drag.clone())
+                .with_drop_rejections(&drop_rejections)
                 .with_clock(self.clock)
                 .with_locale(&self.strings, &self.formats, self.direction)
                 .with_window(self.window_info(), self.titlebar_inset())

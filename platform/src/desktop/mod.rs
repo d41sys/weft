@@ -10,4 +10,6 @@ pub(crate) mod files;
 pub(crate) mod motion;
 pub(crate) mod screens;
 #[cfg(target_os = "windows")]
+pub(crate) mod win_drop;
+#[cfg(target_os = "windows")]
 pub(crate) mod win_menu;
