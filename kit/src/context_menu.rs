@@ -4,8 +4,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Builtin, Cross, Cx, El, Key, KeyEvent, Nav, Placement, Point, Popup, Rect, Role, Side,
-    col, overlay, text,
+    Act, Cross, Cx, El, Icon, Key, KeyEvent, Nav, Placement, Point, Popup, Rect, Role, Side, col,
+    overlay, text,
 };
 
 use crate::divider::Divider;
@@ -48,7 +48,7 @@ impl ContextMenuModel {
 /// What a line of a [`MenuOption`] is.
 enum MenuKind<S> {
     Item {
-        icon: Option<Builtin>,
+        icon: Option<Icon>,
         hint: Option<String>,
         tag: Option<String>,
         checked: Option<bool>,
@@ -108,7 +108,8 @@ impl<S: 'static> MenuOption<S> {
     }
 
     /// A picture before the words; every item has the room for one when any has it.
-    pub fn icon(self, glyph: Builtin) -> Self {
+    pub fn icon(self, glyph: impl Into<Icon>) -> Self {
+        let glyph = glyph.into();
         self.item(|k| {
             if let MenuKind::Item { icon, .. } = k {
                 *icon = Some(glyph);

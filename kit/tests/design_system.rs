@@ -1797,6 +1797,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "page",
                 "prompt_grid",
                 "settings",
+                "social",
                 "studio_collab",
                 "suggest",
                 "terminal",
