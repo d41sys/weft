@@ -468,8 +468,8 @@ generic @0,0,1100,2020
      generic @245,1458,822,38
       generic @245,1459,742,36
        search #os-media:search @245,1459,742,36 lb="Project Assets"
-        image @256,1469.5,15,15 deco
-        textbox #os-media:search:input @275,1460,701,34 lb="Project Assets" v="" ph="Filter assets by name or size…" tab sc=0,0,0,0 end
+        image @257,1469.5,15,15 deco
+        textbox #os-media:search:input @276,1460,699,34 lb="Project Assets" v="" ph="Filter assets by name or size…" tab sc=0,0,0,0 end
       generic @995,1458,72,38
        button #os-media:view-grid @998,1461,32,32 lb="Grid view" ck=false tab
         image @1007,1470,14,14 deco

@@ -204,77 +204,77 @@ generic @0,0,1100,900
      generic @681,119,382,33
       heading @681,119,382,18 t="PromptGrid & Audio Waveform"
       text @681,139,382,13 t="Starter prompt tiles paired with a mirrored audio waveform scrubber."
-     generic @681,164,382,164
-      group #ai-prompts @681,164,382,80 lb="Starter prompts"
-       button #ai-prompts:audit @681,164,172,80 lb="Audit UI" tab
+     generic @681,164,382,170
+      group #ai-prompts @681,164,382,86 lb="Starter prompts"
+       button #ai-prompts:audit @681,164,172,86 lb="Audit UI" tab
         generic @694,177,146,22
          generic @694,177,22,22
           image @699,182,12,12 deco
-         text @722,181.5,43.61,13 t="Audit UI"
-        text @694,205,146,26 t="Inspect spacing, borders & contrast"
-       button #ai-prompts:bench @863,164,172,80 lb="Profile GPU" tab
+         text @722,180,43.61,16 t="Audit UI"
+        text @694,205,146,32 t="Inspect spacing, borders & contrast"
+       button #ai-prompts:bench @863,164,172,86 lb="Profile GPU" tab
         generic @876,177,146,22
          generic @876,177,22,22
           image @881,182,12,12 deco
-         text @904,181.5,62.71,13 t="Profile GPU"
-        text @876,205,146,26 t="Capture 120 Hz Metal frame trace"
-      generic @681,256,382,72
-       generic @681,256,382,54
-        button #ai-wave:play @681,266,34,34 lb="Play" tab
-         image @691,276,14,14 deco
-        slider #ai-wave @725,256,338,54 lb="Voice memo" tab
-         generic @736,283.5,316,1
-         generic @736,279.58,5.08,6.84
-         generic @743.58,276.54,5.08,12.92
-         generic @751.17,272.36,5.08,21.28
-         generic @758.75,275.02,5.08,15.96
-         generic @766.33,268.18,5.08,29.64
-         generic @773.92,265.52,5.08,34.96
-         generic @781.5,270.65,5.08,24.7
-         generic @789.08,273.88,5.08,18.24
-         generic @796.67,277.3,5.08,11.4
-         generic @804.25,271.22,5.08,23.56
-         generic @811.83,266.66,5.08,32.68
-         generic @819.42,264.38,5.08,37.24
-         generic @827,268.94,5.08,28.12
-         generic @834.58,273.12,5.08,19.76
-         generic @842.17,275.78,5.08,14.44
-         generic @849.75,274.45,5.08,17.1
-         generic @857.33,269.32,5.08,27.36
-         generic @864.92,266.28,5.08,33.44
-         generic @872.5,270.84,5.08,24.32
-         generic @880.08,275.4,5.08,15.2
-         generic @887.67,278.25,5.08,9.5
-         generic @895.25,273.5,5.08,19
-         generic @902.83,267.42,5.08,31.16
-         generic @910.42,264.95,5.08,36.1
-         generic @918,268.56,5.08,28.88
-         generic @925.58,271.6,5.08,22.8
-         generic @933.17,274.64,5.08,16.72
-         generic @940.75,270.08,5.08,25.84
-         generic @948.33,265.9,5.08,34.2
-         generic @955.92,268.18,5.08,29.64
-         generic @963.5,272.74,5.08,20.52
-         generic @971.08,276.16,5.08,13.68
-         generic @978.67,273.88,5.08,18.24
-         generic @986.25,269.7,5.08,26.6
-         generic @993.83,267.04,5.08,31.92
-         generic @1001.42,271.22,5.08,23.56
-         generic @1009,275.02,5.08,15.96
-         generic @1016.58,276.92,5.08,12.16
-         generic @1024.17,272.55,5.08,20.9
-         generic @1031.75,275.4,5.08,15.2
-         generic @1039.33,278.06,5.08,9.88
-         generic @1046.92,279.96,5.08,6.08
-         generic @736,261,316,44
-          generic #ai-wave:ph-pre @736,261,131.88,44
-          generic #ai-wave:ph @867.88,261,2,44
-           generic @865.88,261,6,4
-           generic @868.13,265,1.5,40
-          generic #ai-wave:ph-post @869.88,261,182.12,44
-       generic @681,315,382,13
-        text @681,315,286.8,13 t="01:00"
-        text @967.8,315,95.2,13 t="-01:22 / 02:22"
+         text @904,180,62.71,16 t="Profile GPU"
+        text @876,205,146,32 t="Capture 120 Hz Metal frame trace"
+      generic @681,262,382,72
+       generic @681,262,382,54
+        button #ai-wave:play @681,271,36,36 lb="Play" tab
+         image @691,281,16,16 deco
+        slider #ai-wave @727,262,336,54 lb="Voice memo" tab
+         generic @738,289.5,314,1
+         generic @738,285.58,5.04,6.84
+         generic @745.54,282.54,5.04,12.92
+         generic @753.07,278.36,5.04,21.28
+         generic @760.61,281.02,5.04,15.96
+         generic @768.14,274.18,5.04,29.64
+         generic @775.68,271.52,5.04,34.96
+         generic @783.21,276.65,5.04,24.7
+         generic @790.75,279.88,5.04,18.24
+         generic @798.29,283.3,5.04,11.4
+         generic @805.82,277.22,5.04,23.56
+         generic @813.36,272.66,5.04,32.68
+         generic @820.89,270.38,5.04,37.24
+         generic @828.43,274.94,5.04,28.12
+         generic @835.96,279.12,5.04,19.76
+         generic @843.5,281.78,5.04,14.44
+         generic @851.04,280.45,5.04,17.1
+         generic @858.57,275.32,5.04,27.36
+         generic @866.11,272.28,5.04,33.44
+         generic @873.64,276.84,5.04,24.32
+         generic @881.18,281.4,5.04,15.2
+         generic @888.71,284.25,5.04,9.5
+         generic @896.25,279.5,5.04,19
+         generic @903.79,273.42,5.04,31.16
+         generic @911.32,270.95,5.04,36.1
+         generic @918.86,274.56,5.04,28.88
+         generic @926.39,277.6,5.04,22.8
+         generic @933.93,280.64,5.04,16.72
+         generic @941.46,276.08,5.04,25.84
+         generic @949,271.9,5.04,34.2
+         generic @956.54,274.18,5.04,29.64
+         generic @964.07,278.74,5.04,20.52
+         generic @971.61,282.16,5.04,13.68
+         generic @979.14,279.88,5.04,18.24
+         generic @986.68,275.7,5.04,26.6
+         generic @994.21,273.04,5.04,31.92
+         generic @1001.75,277.22,5.04,23.56
+         generic @1009.29,281.02,5.04,15.96
+         generic @1016.82,282.92,5.04,12.16
+         generic @1024.36,278.55,5.04,20.9
+         generic @1031.89,281.4,5.04,15.2
+         generic @1039.43,284.06,5.04,9.88
+         generic @1046.96,285.96,5.04,6.08
+         generic @738,267,314,44
+          generic #ai-wave:ph-pre @738,267,131.04,44
+          generic #ai-wave:ph @869.04,267,2,44
+           generic @867.04,267,6,4
+           generic @869.29,271,1.5,40
+          generic #ai-wave:ph-post @871.04,267,180.96,44
+       generic @681,321,382,13
+        text @681,321,286.8,13 t="01:00"
+        text @967.8,321,95.2,13 t="-01:22 / 02:22"
    generic @232,434,848,259
     generic @232,434,416,259
      generic @249,451,382,46
@@ -432,8 +432,10 @@ generic @0,0,1100,900
      image @250,772,720,214 deco trim_end=1 trim_start=0
      button #ai-graph:node:src @274,796,148,98 lb="Scene Tree" tab
       generic @275,797,146,26
-       generic @285,807,6,6
-       text @297,803.5,60.77,13 t="Scene Tree"
+       status @285,804,12,12 lb="Info"
+        generic @285,804,12,12
+         generic @288,807,6,6
+       text @303,803.5,60.77,13 t="Scene Tree"
       generic @275,823,146,1
       generic @275,824,146,69
        generic @285,830,126,18
@@ -447,8 +449,10 @@ generic @0,0,1100,900
      generic @418,854,8,8
      button #ai-graph:node:lay @518,790,148,77 lb="Taffy Layout" tab
       generic @519.5,791.5,145,26
-       generic @529.5,801.5,6,6
-       text @541.5,798,67.59,13 t="Taffy Layout"
+       status @529.5,798.5,12,12 lb="Warning"
+        generic @529.5,798.5,12,12
+         generic @532.5,801.5,6,6
+       text @547.5,798,67.59,13 t="Taffy Layout"
       generic @519.5,817.5,145,1
       generic @519.5,818.5,145,47
        generic @529.5,824.5,125,18
@@ -459,8 +463,10 @@ generic @0,0,1100,900
      generic @662,826,8,8
      button #ai-graph:node:txt @518,890,148,76 lb="CoreText Atlas" tab
       generic @519,891,146,26
-       generic @529,901,6,6
-       text @541,897.5,78.67,13 t="CoreText Atlas"
+       status @529,898,12,12 lb="Success"
+        generic @529,898,12,12
+         generic @532,901,6,6
+       text @547,897.5,78.67,13 t="CoreText Atlas"
       generic @519,917,146,1
       generic @519,918,146,47
        generic @529,924,126,18
@@ -471,8 +477,10 @@ generic @0,0,1100,900
      generic @662,926,8,8
      button #ai-graph:node:mtl @774,834,148,98 lb="Metal Encoder" tab
       generic @775,835,146,26
-       generic @785,845,6,6
-       text @797,841.5,78.42,13 t="Metal Encoder"
+       status @785,842,12,12 lb="Error"
+        generic @785,842,12,12
+         generic @788,845,6,6
+       text @803,841.5,78.42,13 t="Metal Encoder"
       generic @775,861,146,1
       generic @775,862,146,69
        generic @785,868,126,18

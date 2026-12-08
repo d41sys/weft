@@ -203,25 +203,25 @@ generic @0,0,1100,900
         text @748.36,234.5,37.27,13 t="Sunset"
        button #cre-grad:pre:2 @800.62,229,40.43,24 lb="Noir" tab
         text @809.62,234.5,22.43,13 t="Noir"
-   generic @232,418,848,278
-    generic @232,418,416,278
+   generic @232,418,848,276
+    generic @232,418,416,276
      generic @249,435,382,46
       heading @249,435,382,18 t="SignaturePad (Freehand Vector Ink)"
       text @249,455,382,26 t="Sketch smooth multi-stroke GPU vector paths with undo and clear controls."
-     group #cre-sig @249,493,382,186 lb="Author signature"
+     group #cre-sig @249,493,382,184 lb="Author signature"
       generic #cre-sig:canvas @249,493,356,152
        generic @266,616,322,1
        text @266,622,79.35,13 t="Sign above line"
        image @250,494,356,152 deco trim_end=1 trim_start=0
-      generic @249,653,356,26
-       text @249,659.5,218.44,13 t="1 stroke"
-       button #cre-sig:undo @473.44,653,63.04,26 lb="Undo stroke" tab
-        image @482.44,660,12,12 deco
-        text @499.44,659.5,28.04,13 t="Undo"
-       button #cre-sig:clear @542.48,653,62.52,26 lb="Clear signature" tab
-        image @551.48,660,12,12 deco
-        text @568.48,659.5,27.52,13 t="Clear"
-    generic @664,418,416,278
+      generic @249,653,356,24
+       text @249,658.5,215.14,13 t="1 stroke"
+       button #cre-sig:undo @470.14,653,64.58,24 lb="Undo stroke" tab
+        image @478.14,658,14,14 deco
+        text @498.14,658.5,28.58,13 t="Undo"
+       button #cre-sig:clear @540.72,653,64.28,24 lb="Clear signature" tab
+        image @548.72,658,14,14 deco
+        text @568.72,658.5,28.28,13 t="Clear"
+    generic @664,418,416,276
      generic @681,435,382,46
       heading @681,435,382,18 t="AngleSlider (Directional Dial)"
       text @681,455,382,26 t="Circular 0° to 359° compass dial with pointer drag and Shift 15° snapping."
@@ -241,5 +241,5 @@ generic @0,0,1100,900
          generic @859.4,537,6,6
          generic @883.85,510.54,8,8
         text @807,591,108.8,13 t="Key light · 315°"
-   text #cre-note @232,712,848,16 t="Signature: 1 stroke"
+   text #cre-note @232,710,848,16 t="Signature: 1 stroke"
  group #toasts @1084,884,0,0 lb="Notifications"

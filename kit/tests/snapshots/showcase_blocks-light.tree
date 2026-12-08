@@ -163,7 +163,7 @@ generic @0,0,1100,900
      heading @232,102,848,18 t="CtaBanner: Split Conversion & Waitlist"
      text @232,122,848,13 t="High-contrast conversion block with trust checkmarks, inline email capture, and primary CTA."
     region #sc-cta-split @232,143,848,122 lb="Call to action"
-     generic @251,162,490.57,84
+     generic @251,162,476.45,84
       generic @251,162,92.61,20
        text @259,165.5,76.61,13 t="Release ready"
       text @251,188,282.45,20 t="Ready to build native 120 Hz apps?"
@@ -178,12 +178,12 @@ generic @0,0,1100,900
        generic @459.08,233,116.83,13
         image @459.08,234,11,11 deco
         text @474.08,233,101.83,13 t="macOS, Linux, Web"
-     generic @757.57,187,303.43,34
-      generic @757.57,187,202,34
-       textbox #sc-cta-split:email @768.57,196.5,180,15 v="" ph="work@studio.dev" tab sc=0,0,0,0 end
-      generic @967.57,187,93.43,34
-       button #sc-cta-split:pri @967.57,187,93.43,34 lb="Join waitlist" tab
-        text @981.57,197.5,65.43,13 t="Join waitlist"
+     generic @743.45,186,317.55,36
+      generic @743.45,186,204,36
+       textbox #sc-cta-split:email @755.45,196.5,180,15 v="" ph="work@studio.dev" tab sc=0,0,0,0 end
+      generic @955.45,186,105.55,36
+       button #sc-cta-split:pri @955.45,186,105.55,36 lb="Join waitlist" tab
+        text @971.45,196,73.55,16 t="Join waitlist"
    region #sc-logos @232,281,848,91 lb="Customer logos"
     text @537.27,296,237.45,13 t="Designed for native desktop design systems"
     generic @247,319,818,38
@@ -270,8 +270,8 @@ generic @0,0,1100,900
          generic @260,783,26,26
           image @266.5,789.5,13,13 deco
          text @294,789.5,175.33,13 t="Icons"
-         button #sc-dir:save:d1 @477.33,784,24,24 lb="Remove bookmark" tab
-          image @483.33,790,12,12 deco
+         button #sc-dir:save:d1 @477.33,784,24,24 lb="Remove bookmark" ck tab
+          image @482.33,789,14,14 deco
         text @260,817,241.33,13 t="Vector Icon Set"
         text @260,838,241.33,26 t="72 built-in 1.5px vector strokes tuned for crisp Retina rendering."
        generic @522.33,770,267.33,107
@@ -279,8 +279,8 @@ generic @0,0,1100,900
          generic @535.33,783,26,26
           image @541.83,789.5,13,13 deco
          text @569.33,789.5,175.33,13 t="Motion"
-         button #sc-dir:save:d2 @752.67,784,24,24 lb="Save bookmark" tab
-          image @758.67,790,12,12 deco
+         button #sc-dir:save:d2 @752.67,784,24,24 lb="Save bookmark" ck=false tab
+          image @757.67,789,14,14 deco
         text @535.33,817,241.33,13 t="Spring Physics"
         text @535.33,838,241.33,26 t="Interruptible critically-damped springs & slip transitions."
        generic @797.67,770,267.33,107
@@ -288,8 +288,8 @@ generic @0,0,1100,900
          generic @810.67,783,26,26
           image @817.17,789.5,13,13 deco
          text @844.67,789.5,175.33,13 t="Templates"
-         button #sc-dir:save:d3 @1028,784,24,24 lb="Save bookmark" tab
-          image @1034,790,12,12 deco
+         button #sc-dir:save:d3 @1028,784,24,24 lb="Save bookmark" ck=false tab
+          image @1033,789,14,14 deco
         text @810.67,817,241.33,13 t="Workspace Layouts"
         text @810.67,838,241.33,26 t="Hero, dashboard, auth, and onboarding compositions."
       generic @247,885,818,107
@@ -298,8 +298,8 @@ generic @0,0,1100,900
          generic @260,898,26,26
           image @266.5,904.5,13,13 deco
          text @294,904.5,175.33,13 t="Motion"
-         button #sc-dir:save:d4 @477.33,899,24,24 lb="Save bookmark" tab
-          image @483.33,905,12,12 deco
+         button #sc-dir:save:d4 @477.33,899,24,24 lb="Save bookmark" ck=false tab
+          image @482.33,904,14,14 deco
         text @260,932,241.33,13 t="Procedural Shaders"
         text @260,953,241.33,26 t="GPU backdrop shaders, stage previews, and motion timelines."
        generic @522.33,885,267.33,107
@@ -307,8 +307,8 @@ generic @0,0,1100,900
          generic @535.33,898,26,26
           image @541.83,904.5,13,13 deco
          text @569.33,904.5,175.33,13 t="Templates"
-         button #sc-dir:save:d5 @752.67,899,24,24 lb="Save bookmark" tab
-          image @758.67,905,12,12 deco
+         button #sc-dir:save:d5 @752.67,899,24,24 lb="Save bookmark" ck=false tab
+          image @757.67,904,14,14 deco
         text @535.33,932,241.33,13 t="Modular Sections"
         text @535.33,953,241.33,26 t="Modular CTA banners, pricing tables, and footer blocks."
        generic @797.67,885,267.33,107
@@ -316,15 +316,15 @@ generic @0,0,1100,900
          generic @810.67,898,26,26
           image @817.17,904.5,13,13 deco
          text @844.67,904.5,175.33,13 t="Icons"
-         button #sc-dir:save:d6 @1028,899,24,24 lb="Save bookmark" tab
-          image @1034,905,12,12 deco
+         button #sc-dir:save:d6 @1028,899,24,24 lb="Save bookmark" ck=false tab
+          image @1033,904,14,14 deco
         text @810.67,932,241.33,13 t="Glyph Catalog"
         text @810.67,953,241.33,26 t="Multi-style UI glyphs with instant search & token tinting."
-   generic @232,1023,848,253
+   generic @232,1023,848,251
     generic @232,1023,848,33
      heading @232,1023,848,18 t="SlideDeckPreview (Storyboard Studio)"
      text @232,1043,848,13 t="Global token-synced presentation storyboard with thumbnail rail and previous/next stage."
-    region #sc-deck @232,1064,848,212 lb="Slide deck preview"
+    region #sc-deck @232,1064,848,210 lb="Slide deck preview"
      generic @247,1079,136,138
       tab #sc-deck:s:0 @247,1079,136,42 lb="Weft Design System" tab
        text @256,1093.5,13.6,13 t="01"
@@ -335,104 +335,104 @@ generic @0,0,1100,900
       tab #sc-deck:s:2 @247,1175,136,42 lb="Ship Full Desktop Apps" tab
        text @256,1189.5,13.6,13 t="03"
        text @276.6,1183,97.4,26 t="Ship Full Desktop Apps"
-     generic @395,1079,670,182
+     generic @395,1079,670,180
       generic @395,1079,670,148
        generic @677.8,1117.5,104.4,20
         text @685.8,1121,88.4,13 t="Slide 01 / 03"
        text @638.58,1145.5,182.84,22 t="Weft Design System"
        text @581.92,1175.5,296.16,13 t="Native Rust GPU UI with unified light & dark Zinc tokens."
-      generic @395,1235,670,26
-       text @395,1241.5,606,13 t="16:9 · Global design tokens synced"
-       button #sc-deck:prev @1007,1235,26,26 lb="Previous slide" tab
-        image @1014,1242,12,12 deco
-       button #sc-deck:next @1039,1235,26,26 lb="Next slide" tab
-        image @1046,1242,12,12 deco
-   region #sc-test @232,1292,848,187 lb="Testimonials"
-    generic @247,1307,818,16
-     text @247,1307,593.61,16 t="Loved by product & systems teams"
-     text @840.61,1308.5,224.39,13 t="Verified by desktop product teams"
-    generic @247,1335,818,129
-     generic @247,1335,266,129
-      generic @262,1350,236,13
-       image @262,1350,13,13 deco trim_end=1 trim_start=0
-       image @277,1350,13,13 deco trim_end=1 trim_start=0
-       image @292,1350,13,13 deco trim_end=1 trim_start=0
-       image @307,1350,13,13 deco trim_end=1 trim_start=0
-       image @322,1350,13,13 deco trim_end=1 trim_start=0
-      text @262,1373,236,39 t="\"Replaced our webview shell in two weeks. Scroll latency dropped from 18 ms to 2.3 ms.\""
-      generic @262,1422,236,27
-       generic @262,1422.5,26,26
-        text @266.39,1429,17.23,13 t="NO"
-       generic @296,1422,144.82,27
-        text @296,1422,144.82,13 t="Nadia Okafor"
-        text @296,1436,144.82,13 t="Staff Engineer, Desktop IDE"
-     generic @523,1335,266,129
-      generic @538,1350,236,13
-       image @538,1350,13,13 deco trim_end=1 trim_start=0
-       image @553,1350,13,13 deco trim_end=1 trim_start=0
-       image @568,1350,13,13 deco trim_end=1 trim_start=0
-       image @583,1350,13,13 deco trim_end=1 trim_start=0
-       image @598,1350,13,13 deco trim_end=1 trim_start=0
-      text @538,1373,236,39 t="\"The Zinc tokens, built-in vector icons, and 4-way symmetric padding look hand-crafted out of the box.\""
-      generic @538,1422,236,27
-       generic @538,1422.5,26,26
-        text @543.55,1429,14.89,13 t="DL"
-       generic @572,1422,112.43,27
-        text @572,1422,112.43,13 t="David Lindholm"
-        text @572,1436,112.43,13 t="Design Systems Lead"
-     generic @799,1335,266,129
-      generic @814,1350,236,13
-       image @814,1350,13,13 deco trim_end=1 trim_start=0
-       image @829,1350,13,13 deco trim_end=1 trim_start=0
-       image @844,1350,13,13 deco trim_end=1 trim_start=0
-       image @859,1350,13,13 deco trim_end=1 trim_start=0
-       image @874,1350,13,13 deco trim_end=1 trim_start=0
-      text @814,1373,236,39 t="\"Having composed Auth, Dashboard, AI Workspace, and CTA blocks saved us months.\""
-      generic @814,1422,236,27
-       generic @814,1422.5,26,26
-        text @819.59,1429,14.82,13 t="ST"
-       generic @848,1422,105.31,27
-        text @848,1422,105.31,13 t="Sora Takahashi"
-        text @848,1436,105.31,13 t="Founder, Studio Lab"
-   generic @232,1495,848,210
-    generic @232,1495,848,33
-     heading @232,1495,848,18 t="FaqAccordion (Interactive Q&A)"
-     text @232,1515,848,13 t="Smooth spring-animated Q&A section with rotating chevron indicators."
-    generic #sc-faq @232,1536,848,169
-     generic #sc-faq:native @233,1537,846,93
-      button #sc-faq:native:header @233,1537,846,36 lb="Is weft-kit a native Rust UI framework or a webview wrapper?" tab
-       image #sc-faq:native:chevron @245,1548,14,14 deco
-       generic @267,1547,800,16
-        text @267,1547,800,16 t="Is weft-kit a native Rust UI framework or a webview wrapper?"
-      generic #sc-faq:native:wrap @233,1573,846,57
-       generic #sc-faq:native:body @233,1573,846,57
-        generic @233,1573,846,1
-        generic @233,1574,846,56
-         text @245,1586,822,32 t="100% native Rust rendered directly on GPU (Metal on macOS, wgpu on Linux/Windows) with zero HTML, CSS, or embedded browser runtime."
-     generic @233,1630,846,1
-     generic #sc-faq:themes @233,1631,846,36
-      button #sc-faq:themes:header @233,1631,846,36 lb="Do all composed blocks adapt automatically to Zinc, Penta, and Classic themes?" tab
-       image #sc-faq:themes:chevron @245,1642,14,14 deco
-       generic @267,1641,800,16
-        text @267,1641,800,16 t="Do all composed blocks adapt automatically to Zinc, Penta, and Classic themes?"
-      generic #sc-faq:themes:wrap @233,1667,846,0
-     generic @233,1667,846,1
-     generic #sc-faq:a11y @233,1668,846,36
-      button #sc-faq:a11y:header @233,1668,846,36 lb="Are keyboard navigation and screen readers built in?" tab
-       image #sc-faq:a11y:chevron @245,1679,14,14 deco
-       generic @267,1678,800,16
-        text @267,1678,800,16 t="Are keyboard navigation and screen readers built in?"
-      generic #sc-faq:a11y:wrap @233,1704,846,0
-   region #sc-cta-center @232,1721,848,188 lb="Call to action"
-    generic @613.42,1744,85.15,20
-     text @621.42,1747.5,69.15,13 t="Open source"
-    text @460.85,1774,390.29,22 t="Start shipping native Rust interfaces today."
-    text @440.12,1806,431.76,13 t="Explore all 31 gallery pages, test live themes, and compose your own desktop app."
-    generic @550.45,1829,211.1,34
-     button #sc-cta-center:pri @550.45,1829,110.44,34 lb="Start with Weft" tab
-      text @564.45,1839.5,82.44,13 t="Start with Weft"
-     button #sc-cta-center:sec @668.89,1829,92.67,34 lb="View Source" tab
-      text @681.89,1839.5,66.67,13 t="View Source"
+      generic @395,1235,670,24
+       text @395,1240.5,610,13 t="16:9 · Global design tokens synced"
+       button #sc-deck:prev @1011,1235,24,24 lb="Previous slide" tab
+        image @1016,1240,14,14 deco
+       button #sc-deck:next @1041,1235,24,24 lb="Next slide" tab
+        image @1046,1240,14,14 deco
+   region #sc-test @232,1290,848,187 lb="Testimonials"
+    generic @247,1305,818,16
+     text @247,1305,593.61,16 t="Loved by product & systems teams"
+     text @840.61,1306.5,224.39,13 t="Verified by desktop product teams"
+    generic @247,1333,818,129
+     generic @247,1333,266,129
+      generic @262,1348,236,13
+       image @262,1348,13,13 deco trim_end=1 trim_start=0
+       image @277,1348,13,13 deco trim_end=1 trim_start=0
+       image @292,1348,13,13 deco trim_end=1 trim_start=0
+       image @307,1348,13,13 deco trim_end=1 trim_start=0
+       image @322,1348,13,13 deco trim_end=1 trim_start=0
+      text @262,1371,236,39 t="\"Replaced our webview shell in two weeks. Scroll latency dropped from 18 ms to 2.3 ms.\""
+      generic @262,1420,236,27
+       generic @262,1420.5,26,26
+        text @266.39,1427,17.23,13 t="NO"
+       generic @296,1420,144.82,27
+        text @296,1420,144.82,13 t="Nadia Okafor"
+        text @296,1434,144.82,13 t="Staff Engineer, Desktop IDE"
+     generic @523,1333,266,129
+      generic @538,1348,236,13
+       image @538,1348,13,13 deco trim_end=1 trim_start=0
+       image @553,1348,13,13 deco trim_end=1 trim_start=0
+       image @568,1348,13,13 deco trim_end=1 trim_start=0
+       image @583,1348,13,13 deco trim_end=1 trim_start=0
+       image @598,1348,13,13 deco trim_end=1 trim_start=0
+      text @538,1371,236,39 t="\"The Zinc tokens, built-in vector icons, and 4-way symmetric padding look hand-crafted out of the box.\""
+      generic @538,1420,236,27
+       generic @538,1420.5,26,26
+        text @543.55,1427,14.89,13 t="DL"
+       generic @572,1420,112.43,27
+        text @572,1420,112.43,13 t="David Lindholm"
+        text @572,1434,112.43,13 t="Design Systems Lead"
+     generic @799,1333,266,129
+      generic @814,1348,236,13
+       image @814,1348,13,13 deco trim_end=1 trim_start=0
+       image @829,1348,13,13 deco trim_end=1 trim_start=0
+       image @844,1348,13,13 deco trim_end=1 trim_start=0
+       image @859,1348,13,13 deco trim_end=1 trim_start=0
+       image @874,1348,13,13 deco trim_end=1 trim_start=0
+      text @814,1371,236,39 t="\"Having composed Auth, Dashboard, AI Workspace, and CTA blocks saved us months.\""
+      generic @814,1420,236,27
+       generic @814,1420.5,26,26
+        text @819.59,1427,14.82,13 t="ST"
+       generic @848,1420,105.31,27
+        text @848,1420,105.31,13 t="Sora Takahashi"
+        text @848,1434,105.31,13 t="Founder, Studio Lab"
+   generic @232,1493,848,210
+    generic @232,1493,848,33
+     heading @232,1493,848,18 t="FaqAccordion (Interactive Q&A)"
+     text @232,1513,848,13 t="Smooth spring-animated Q&A section with rotating chevron indicators."
+    generic #sc-faq @232,1534,848,169
+     generic #sc-faq:native @233,1535,846,93
+      button #sc-faq:native:header @233,1535,846,36 lb="Is weft-kit a native Rust UI framework or a webview wrapper?" tab
+       image #sc-faq:native:chevron @245,1546,14,14 deco
+       generic @267,1545,800,16
+        text @267,1545,800,16 t="Is weft-kit a native Rust UI framework or a webview wrapper?"
+      generic #sc-faq:native:wrap @233,1571,846,57
+       generic #sc-faq:native:body @233,1571,846,57
+        generic @233,1571,846,1
+        generic @233,1572,846,56
+         text @245,1584,822,32 t="100% native Rust rendered directly on GPU (Metal on macOS, wgpu on Linux/Windows) with zero HTML, CSS, or embedded browser runtime."
+     generic @233,1628,846,1
+     generic #sc-faq:themes @233,1629,846,36
+      button #sc-faq:themes:header @233,1629,846,36 lb="Do all composed blocks adapt automatically to Zinc, Penta, and Classic themes?" tab
+       image #sc-faq:themes:chevron @245,1640,14,14 deco
+       generic @267,1639,800,16
+        text @267,1639,800,16 t="Do all composed blocks adapt automatically to Zinc, Penta, and Classic themes?"
+      generic #sc-faq:themes:wrap @233,1665,846,0
+     generic @233,1665,846,1
+     generic #sc-faq:a11y @233,1666,846,36
+      button #sc-faq:a11y:header @233,1666,846,36 lb="Are keyboard navigation and screen readers built in?" tab
+       image #sc-faq:a11y:chevron @245,1677,14,14 deco
+       generic @267,1676,800,16
+        text @267,1676,800,16 t="Are keyboard navigation and screen readers built in?"
+      generic #sc-faq:a11y:wrap @233,1702,846,0
+   region #sc-cta-center @232,1719,848,190 lb="Call to action"
+    generic @613.42,1742,85.15,20
+     text @621.42,1745.5,69.15,13 t="Open source"
+    text @460.85,1772,390.29,22 t="Start shipping native Rust interfaces today."
+    text @440.12,1804,431.76,13 t="Explore all 31 gallery pages, test live themes, and compose your own desktop app."
+    generic @534.83,1827,242.34,36
+     button #sc-cta-center:pri @534.83,1827,125.23,36 lb="Start with Weft" tab
+      text @550.83,1837,93.23,16 t="Start with Weft"
+     button #sc-cta-center:sec @668.06,1827,109.11,36 lb="View Source" tab
+      text @684.06,1837,77.11,16 t="View Source"
     generic @501.84,1873,308.33,13
      generic @501.84,1873,102.58,13
       image @501.84,1874,11,11 deco
