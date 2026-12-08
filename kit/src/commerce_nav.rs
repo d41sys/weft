@@ -144,15 +144,17 @@ impl<S: 'static> NavigationMenu<S> {
             let mut trig = Button::new(format!("{k}-trig-{i}"), sec.label.clone())
                 .variant(ButtonVariant::Ghost)
                 .size(ButtonSize::Compact)
+                .trailing_icon(if active {
+                    Builtin::ChevronUp
+                } else {
+                    Builtin::ChevronDown
+                })
                 .selected(active);
             if let Some(cb) = on_open {
                 let next = if active { None } else { Some(i) };
                 trig = trig.on_press(move |s, a| cb(s, a, next));
             }
-            let mut trig = trig
-                .build(cx)
-                .expanded(active)
-                .child(crate::look::disclosure_chevron(active, 12.0, c.text_muted));
+            let mut trig = trig.build(cx).expanded(active);
             if active {
                 trig = trig.controls(format!("{k}-panel-{i}"));
             }
@@ -521,14 +523,10 @@ impl<S: 'static> Questionnaire<S> {
             for (oi, opt) in st.options.iter().enumerate() {
                 let is_sel = chosen.contains(&oi);
                 let on_tog = self.on_toggle_option.clone();
-                let style = if is_sel {
-                    CardStyle::Tone(Tone::Accent)
-                } else {
-                    CardStyle::Sunken
-                };
                 let mut item = Card::new()
                     .key(format!("{k}-opt-{oi}"))
-                    .style(style)
+                    .style(CardStyle::Sunken)
+                    .selected(is_sel)
                     .pad(0.0)
                     .child(
                         row()
@@ -1033,11 +1031,6 @@ impl<S: 'static> PaymentMethodCard<S> {
             let is_default = card.id == self.default_id;
             let card_id = card.id.clone();
             let on_sel = self.on_select.clone();
-            let style = if is_default {
-                CardStyle::Tone(Tone::Accent)
-            } else {
-                CardStyle::Sunken
-            };
             let mut row_el = row()
                 .w_full()
                 .align(Align::Center)
@@ -1078,7 +1071,8 @@ impl<S: 'static> PaymentMethodCard<S> {
             let label = format!("{} ending in {}", card.brand, card.last4);
             let mut item = Card::new()
                 .key(format!("{k}-card-{}", card.id))
-                .style(style)
+                .style(CardStyle::Sunken)
+                .selected(is_default)
                 .pad(0.0)
                 .child(row_el);
             if let Some(cb) = on_sel {
@@ -1348,14 +1342,10 @@ impl<S: 'static> TeamRoster<S> {
                 )
                 .build(cx);
 
-            let style = if is_sel {
-                CardStyle::Tone(Tone::Accent)
-            } else {
-                CardStyle::Sunken
-            };
             let mut item = Card::new()
                 .key(format!("{k}-member-{}", m.id))
-                .style(style)
+                .style(CardStyle::Sunken)
+                .selected(is_sel)
                 .pad(0.0)
                 .child(
                     row()

@@ -553,39 +553,39 @@ generic @0,0,1100,900
          generic @353.28,1408.53,8,8
          generic @518.72,1360.48,8,8
          text @252,1405.53,95.28,13 t="Enterprise  64%"
-         text @532.72,1357.48,95.28,12 t="86% (+22%)"
+         text @532.72,1357.48,95.28,13 t="86% (+22%)"
          image @252,1326,376,196 deco trim_end=1 trim_start=0
          generic @354.03,1442.04,6.5,6.5
          generic @519.47,1415.83,6.5,6.5
          text @252,1438.29,95.28,13 t="Teams  49%"
-         text @532.72,1412.08,95.28,12 t="61% (+12%)"
+         text @532.72,1412.08,95.28,13 t="61% (+12%)"
          image @252,1326,376,196 deco trim_end=1 trim_start=0
          generic @354.03,1459.51,6.5,6.5
          generic @519.47,1452.96,6.5,6.5
          text @252,1455.76,95.28,13 t="Pro  41%"
-         text @532.72,1449.21,95.28,12 t="44% (+3%)"
+         text @532.72,1449.21,95.28,13 t="44% (+3%)"
          image @252,1326,376,196 deco trim_end=1 trim_start=0
          generic @354.03,1476.98,6.5,6.5
          generic @519.47,1492.27,6.5,6.5
          text @252,1473.23,95.28,13 t="Starter  33%"
-         text @532.72,1488.52,95.28,12 t="26% (-7%)"
+         text @532.72,1488.52,95.28,13 t="26% (-7%)"
        generic @249,1530,382,54
-        button #dv-slope:item-ent @249,1530,116.56,24 lb="Enterprise: 64% to 86% (+22%)" tab
+        button #dv-slope:item-ent @249,1530,117.8,24 lb="Enterprise: 64% to 86% (+22%)" tab
          generic @258,1539,6,6
          text @269,1535.5,56.6,13 t="Enterprise"
-         text @330.6,1536,25.96,12 t="+22%"
-        button #dv-slope:item-team @371.56,1530,94.69,24 lb="Teams: 49% to 61% (+12%)" tab
-         generic @380.56,1539,6,6
-         text @391.56,1535.5,34.72,13 t="Teams"
-         text @431.28,1536,25.96,12 t="+12%"
-        button #dv-slope:item-pro @472.25,1530,71.68,24 lb="Pro: 41% to 44% (+3%)" tab
-         generic @481.25,1539,6,6
-         text @492.25,1535.5,18.21,13 t="Pro"
-         text @515.45,1536,19.47,12 t="+3%"
-        button #dv-slope:item-free @249,1560,90.97,24 lb="Starter: 33% to 26% (-7%)" tab
+         text @330.6,1535.5,27.2,13 t="+22%"
+        button #dv-slope:item-team @372.8,1530,95.92,24 lb="Teams: 49% to 61% (+12%)" tab
+         generic @381.8,1539,6,6
+         text @392.8,1535.5,34.72,13 t="Teams"
+         text @432.52,1535.5,27.2,13 t="+12%"
+        button #dv-slope:item-pro @474.72,1530,72.61,24 lb="Pro: 41% to 44% (+3%)" tab
+         generic @483.72,1539,6,6
+         text @494.72,1535.5,18.21,13 t="Pro"
+         text @517.93,1535.5,20.4,13 t="+3%"
+        button #dv-slope:item-free @249,1560,91.9,24 lb="Starter: 33% to 26% (-7%)" tab
          generic @258,1569,6,6
          text @269,1565.5,37.5,13 t="Starter"
-         text @311.5,1566,19.47,12 t="-7%"
+         text @311.5,1565.5,20.4,13 t="-7%"
     generic @664,1230,416,309
      generic @664,1230,416,309
       generic @681,1247,382,46
@@ -599,22 +599,22 @@ generic @0,0,1100,900
          image @684,1326,376,196 deco trim_end=1 trim_start=0
          image @684,1326,376,196 deco trim_end=1 trim_start=0
          button #dv-wf:bar-start @709,1413.58,32.85,78.42 lb="Start: $120k" tab
-         text @696,1397.58,58.67,12 t="$120k"
+         text @696,1397.58,58.67,13 t="$120k"
          text @696,1500,58.67,13 t="Start"
          button #dv-wf:bar-new @768,1383.51,32.85,30.06 lb="New: +$46k" tab
-         text @754.67,1367.51,58.67,12 t="+$46k"
+         text @754.67,1367.51,58.67,13 t="+$46k"
          text @754.67,1500,58.67,13 t="New"
          button #dv-wf:bar-exp @826,1365.21,32.85,18.3 lb="Expand: +$28k" tab
-         text @813.33,1349.21,58.67,12 t="+$28k"
+         text @813.33,1349.21,58.67,13 t="+$28k"
          text @813.33,1500,58.67,13 t="Expand"
          button #dv-wf:bar-churn @885,1365.21,32.85,11.76 lb="Churn: -$18k" tab
-         text @872,1349.21,58.67,12 t="-$18k"
+         text @872,1349.21,58.67,13 t="-$18k"
          text @872,1500,58.67,13 t="Churn"
          button #dv-wf:bar-cnt @944,1376.98,32.85,5.23 lb="Contr.: -$8k" tab
-         text @930.67,1360.98,58.67,12 t="-$8k"
+         text @930.67,1360.98,58.67,13 t="-$8k"
          text @930.67,1500,58.67,13 t="Contr."
          button #dv-wf:bar-end @1002,1382.21,32.85,109.79 lb="End: $168k" tab
-         text @989.33,1366.21,58.67,12 t="$168k"
+         text @989.33,1366.21,58.67,13 t="$168k"
          text @989.33,1500,58.67,13 t="End"
    generic @232,1617,848,400
     generic @249,1634,814,33
@@ -630,55 +630,55 @@ generic @0,0,1100,900
        image @355,1700,602,300 deco trim_end=1 trim_start=0
        button #dv-org:node-ceo @565,1710,182,68 lb="Elena Rostova, Chief Executive, 2 direct reports" tab
         generic @576,1730,28,28
-         text @583.51,1738,12.98,12 t="ER"
-        generic @613,1721.5,123,45
-         text @613,1721.5,123,16 t="Elena Rostova"
-         text @613,1739.5,123,13 t="Chief Executive"
-         text @613,1754.5,123,12 t="EXEC"
+         text @583.2,1737.5,13.6,13 t="ER"
+        generic @613,1721,123,46
+         text @613,1721,123,16 t="Elena Rostova"
+         text @613,1739,123,13 t="Chief Executive"
+         text @613,1754,123,13 t="EXEC"
        button #dv-org:toggle-ceo @639,1769,34,18 lb="Collapse Elena Rostova (2 reports)" tab
-        image @647.56,1773.5,9,9 deco
-        text @658.56,1772.5,5.87,11 t="2"
+        image @647.1,1773.5,9,9 deco
+        text @658.1,1771.5,6.8,13 t="2"
        button #dv-org:node-eng @466,1810,182,68 lb="Marcus Chen, VP Engineering, 2 direct reports" tab
         generic @477.5,1830,28,28
-         text @485.01,1838,12.98,12 t="MC"
-        generic @514.5,1821.5,122,45
-         text @514.5,1821.5,122,16 t="Marcus Chen"
-         text @514.5,1839.5,122,13 t="VP Engineering"
-         text @514.5,1854.5,122,12 t="CORE"
+         text @484.7,1837.5,13.6,13 t="MC"
+        generic @514.5,1821,122,46
+         text @514.5,1821,122,16 t="Marcus Chen"
+         text @514.5,1839,122,13 t="VP Engineering"
+         text @514.5,1854,122,13 t="CORE"
        button #dv-org:toggle-eng @540,1869,34,18 lb="Collapse Marcus Chen (2 reports)" tab
-        image @548.56,1873.5,9,9 deco
-        text @559.56,1872.5,5.87,11 t="2"
+        image @548.1,1873.5,9,9 deco
+        text @559.1,1871.5,6.8,13 t="2"
        button #dv-org:node-gpu @367,1910,182,68 lb="Sora Sato, Graphics Lead" tab
         generic @378,1930,28,28
-         text @385.51,1938,12.98,12 t="SS"
-        generic @415,1921.5,123,45
-         text @415,1921.5,123,16 t="Sora Sato"
-         text @415,1939.5,123,13 t="Graphics Lead"
-         text @415,1954.5,123,12 t="METAL"
+         text @385.2,1937.5,13.6,13 t="SS"
+        generic @415,1921,123,46
+         text @415,1921,123,16 t="Sora Sato"
+         text @415,1939,123,13 t="Graphics Lead"
+         text @415,1954,123,13 t="METAL"
        button #dv-org:node-a11y @565,1910,182,68 lb="Nadia Al-Mansoor, A11y Lead" tab
         generic @576,1930,28,28
-         text @583.51,1938,12.98,12 t="NA"
-        generic @613,1921.5,123,45
-         text @613,1921.5,123,16 t="Nadia Al-Mansoor"
-         text @613,1939.5,123,13 t="A11y Lead"
-         text @613,1954.5,123,12 t="ACCESS"
+         text @583.2,1937.5,13.6,13 t="NA"
+        generic @613,1921,123,46
+         text @613,1921,123,16 t="Nadia Al-Mansoor"
+         text @613,1939,123,13 t="A11y Lead"
+         text @613,1954,123,13 t="ACCESS"
        button #dv-org:node-des @763,1810,182,68 lb="Clara Lindqvist, VP Design, 1 direct reports" tab
         generic @774,1830,28,28
-         text @781.51,1838,12.98,12 t="CL"
-        generic @811,1821.5,123,45
-         text @811,1821.5,123,16 t="Clara Lindqvist"
-         text @811,1839.5,123,13 t="VP Design"
-         text @811,1854.5,123,12 t="SYSTEMS"
+         text @781.2,1837.5,13.6,13 t="CL"
+        generic @811,1821,123,46
+         text @811,1821,123,16 t="Clara Lindqvist"
+         text @811,1839,123,13 t="VP Design"
+         text @811,1854,123,13 t="SYSTEMS"
        button #dv-org:toggle-des @837,1869,34,18 lb="Collapse Clara Lindqvist (1 reports)" tab
-        image @845.56,1873.5,9,9 deco
-        text @856.56,1872.5,5.87,11 t="1"
+        image @845.1,1873.5,9,9 deco
+        text @856.1,1871.5,6.8,13 t="1"
        button #dv-org:node-tok @763,1910,182,68 lb="Tomasz Nowak, Design Tokens" tab
         generic @774,1930,28,28
-         text @781.51,1938,12.98,12 t="TN"
-        generic @811,1921.5,123,45
-         text @811,1921.5,123,16 t="Tomasz Nowak"
-         text @811,1939.5,123,13 t="Design Tokens"
-         text @811,1954.5,123,12 t="CRAFT"
+         text @781.2,1937.5,13.6,13 t="TN"
+        generic @811,1921,123,46
+         text @811,1921,123,16 t="Tomasz Nowak"
+         text @811,1939,123,13 t="Design Tokens"
+         text @811,1954,123,13 t="CRAFT"
    generic @232,2033,848,418
     generic @249,2050,814,33
      heading @249,2050,814,18 t="GeoMap (Dotted Vector World Map)"

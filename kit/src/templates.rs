@@ -28,6 +28,7 @@ use crate::radio_cards::{RadioCard, RadioCards};
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::snippet::Snippet;
 use crate::status_indicator::{StatusIndicator, StatusState};
+use crate::tabs::{TabItem, Tabs};
 use crate::tag::{Tag, TagSize};
 
 // ---------------------------------------------------------------------------
@@ -747,43 +748,30 @@ impl<S: 'static> SettingsPageBlock<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        // A vertical tab list: neither `Tabs` nor `SegmentTrack` lays out in a column, so each
-        // tab is a button told to tools as a tab.
-        let mut nav = col()
-            .w(144.0)
-            .shrink(0.0)
-            .gap(3.0)
-            .role(Role::TabList)
-            .label("Settings sections");
-        for (tb, lbl, glyph) in [
+        let sections = [
             (SettingsTab::General, "General", Builtin::Settings),
             (SettingsTab::ApiKeys, "API Keys", Builtin::KeyRound),
             (SettingsTab::Billing, "Billing & Usage", Builtin::ChartLine),
-        ] {
-            let active = self.tab == tb;
-            let mut item = Button::new(format!("{}:tab:{tb:?}", self.key), lbl)
-                .variant(if active {
-                    ButtonVariant::Secondary
-                } else {
-                    ButtonVariant::Ghost
-                })
-                .size(ButtonSize::Compact)
-                .icon(glyph);
-            if !active {
-                item = item.tone(Tone::Neutral);
-            }
-            if let Some(cb) = &self.on_tab {
-                let f = Rc::clone(cb);
-                item = item.on_press(move |s, a| f(s, a, tb));
-            }
-            nav = nav.child(
-                item.build(cx)
-                    .role(Role::Tab)
-                    .selected(active)
-                    .w_full()
-                    .justify(Justify::Start),
-            );
+        ];
+        let mut nav = Tabs::new(
+            format!("{}:tab", self.key),
+            "Settings sections",
+            sections
+                .iter()
+                .map(|&(tb, lbl, glyph)| TabItem::new(lbl).icon(glyph).id(format!("{tb:?}"))),
+        )
+        .vertical(true)
+        .selected(
+            sections
+                .iter()
+                .position(|&(tb, ..)| tb == self.tab)
+                .unwrap_or(0),
+        );
+        if let Some(cb) = &self.on_tab {
+            let f = Rc::clone(cb);
+            nav = nav.on_select(move |s, a, i| f(s, a, sections[i].0));
         }
+        let nav = nav.build(cx).w(164.0).shrink(0.0).align_self(Align::Start);
 
         let pane: El<S> = match self.tab {
             SettingsTab::General => {

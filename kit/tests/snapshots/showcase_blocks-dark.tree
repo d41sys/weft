@@ -290,13 +290,13 @@ generic @0,0,1100,900
      heading @232,912,848,18 t="SlideDeckPreview (Storyboard Studio)"
      text @232,932,848,13 t="Global token-synced presentation storyboard with thumbnail rail and previous/next stage."
     region #sc-deck @232,953,848,210 lb="Slide deck preview"
-     tablist @247,968,136,96 lb="Slides"
-      tab #sc-deck:s:0 @247,968,136,28 lb="Weft Design System" tab
-       text @255,966,120,32 t="01  Weft Design System"
-      tab #sc-deck:s:1 @247,1002,136,28 lb="Motion & Micro-Interactions" tab
-       text @256,1000,118,32 t="02  Motion & Micro-Interactions"
-      tab #sc-deck:s:2 @247,1036,136,28 lb="Ship Full Desktop Apps" tab
-       text @255,1034,120,32 t="03  Ship Full Desktop Apps"
+     tablist #sc-deck:s @247,968,136,96 lb="Slides"
+      tab #sc-deck:s:0 @251,972,128,28 lb="01  Weft Design System"
+       text @264,978,102,16 t="01  Weft Design System"
+      tab #sc-deck:s:1 @251,1002,128,28 lb="02  Motion & Micro-Interactions" tab
+       text @264,1008,102,16 t="02  Motion & Micro-Interactions"
+      tab #sc-deck:s:2 @251,1032,128,28 lb="03  Ship Full Desktop Apps"
+       text @264,1038,102,16 t="03  Ship Full Desktop Apps"
      generic @395,968,670,180
       generic @395,968,670,148
        generic @687.13,1007,85.74,20

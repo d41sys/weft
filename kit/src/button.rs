@@ -238,7 +238,22 @@ impl<S: 'static> Parts<S> {
     fn skin(&self, t: &Theme) -> Skin {
         let c = &t.colors;
         let mut sk = skin(t, self.variant, self.danger);
-        if self.variant != ButtonVariant::Primary {
+        if self.variant == ButtonVariant::Primary {
+            // A primary toggle is lit when on; off, it is a wash of its colour with its colour
+            // for ink, so the two states read apart.
+            if self.selected == Some(false) {
+                let base = if self.danger { c.danger } else { c.accent };
+                let dark = t.scheme.is_dark();
+                sk.fill = base.with_alpha(if dark { 0.16 } else { 0.10 });
+                sk.hover = base.with_alpha(if dark { 0.24 } else { 0.16 });
+                sk.pressed = base.with_alpha(if dark { 0.32 } else { 0.22 });
+                sk.ink = if self.danger {
+                    c.danger
+                } else {
+                    tone_ink(t, Tone::Accent)
+                };
+            }
+        } else {
             if let Some(on) = self.selected {
                 let base = match self.variant {
                     ButtonVariant::Secondary => Some(c.sunken),
@@ -528,5 +543,25 @@ impl<S: 'static> CopyButton<S> {
                 }
             })
             .build(cx)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_primary_toggle_reads_apart_on_and_off() {
+        for t in [Theme::light(), Theme::dark()] {
+            let skin = |on: bool| {
+                let mut parts =
+                    Parts::<()>::new(Key::from("b"), "Bold".into(), ButtonVariant::Primary);
+                parts.selected = Some(on);
+                parts.skin(&t)
+            };
+            let (on, off) = (skin(true), skin(false));
+            assert_ne!(on.fill, off.fill);
+            assert_ne!(on.ink, off.ink);
+        }
     }
 }

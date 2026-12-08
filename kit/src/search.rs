@@ -139,7 +139,7 @@ pub(crate) fn fuzzy(query: &str, label: &str) -> Option<(i32, Vec<usize>)> {
 }
 
 /// Interactive search bar with leading magnifier, clear button, optional match count (`3 / 12`),
-/// case-sensitivity toggle (`Aa`), Prev/Next buttons, and shortcut keybind badge.
+/// case-sensitivity toggle (`Aa`), Prev/Next buttons, and shortcut `Kbd`.
 pub struct SearchBar<S> {
     key: Key,
     label: String,

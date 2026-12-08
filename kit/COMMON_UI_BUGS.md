@@ -72,7 +72,7 @@ Examples:
 **Root cause:** Inline `.fill(...)` / `.border(...)` / `.enter(...)` definitions drifting per module.
 
 **Rule:**
-- All cards, panels, dialogs, sheets, popovers, menus, command palettes, and floating surfaces use the canonical `c.raised` fill via `card_surface(t)` / `overlay_surface(t)` (with `c.line_strong` in dark / `c.line` in light for floating overlays, `c.line` for inline cards).
+- All cards, panels, dialogs, sheets, popovers, menus, command palettes, and floating surfaces use the canonical `c.raised` fill via `Card` (or the crate-private `card_frame`) / `overlay_surface(t)` (with `c.line_strong` in dark / `c.line` in light for floating overlays, `c.line` for inline cards).
 - All anchored floating overlays (`Menu`, `ContextMenu`, `Popover`, `HoverCard`, `PopupList`, `Select`, `Combobox`, `DatePicker`, `ColorInput`, `MultiSelect`) share identical anchor gap (`4.0 px`) and `popover_enter(t)` / `popover_exit(t)` motion.
 - Zero drop shadows anywhere in `weft-kit`.
 
@@ -100,7 +100,7 @@ Examples:
 foundations  <  primitives  <  controls & dataviz  <  modules  <  blocks
 ```
 1. **Foundations**: theme tokens, color/surface helpers, spacing, radii, typography, icons, motion, disclosure helpers.
-2. **Primitives & Effects**: `Button`, `IconButton`, `Badge`, `Card`, `Dialog`, `Sheet`, `Popover`, `Tooltip`, `Tabs`, `Collapsible`, `Accordion`, `StatusBar`, `Toolbar`, shaders, tactile/motion primitives.
+2. **Primitives & Effects**: `Button`, `IconButton`, `Tag`, `Card`, `Dialog`, `Sheet`, `Popover`, `Tooltip`, `Tabs`, `Collapsible`, `Accordion`, `StatusBar`, `Toolbar`, shaders, tactile/motion primitives.
 3. **Controls & DataViz**: form inputs, pickers, sliders, switches, charts, tables, trees, diffs, gauges, telemetry.
 4. **Modules**: AI/agent views, chat, code editor, inspector, command palette, media, studio tools, enterprise workflows.
 5. **Blocks**: composed landing heroes, CTA sections, dashboards, pricing/billing, settings, auth, onboarding templates.

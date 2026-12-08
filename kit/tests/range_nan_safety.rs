@@ -20,7 +20,7 @@ use weft_kit::{
 struct Ui {
     slider: SliderModel,
     range: RangeSliderModel,
-    stepper: NumberModel,
+    number: NumberModel,
     split: SplitModel,
     progress: f64,
     views: Cell<u32>,
@@ -31,7 +31,7 @@ impl Ui {
         Self {
             slider: SliderModel::new(50.0),
             range: RangeSliderModel::new(20.0, 80.0),
-            stepper: NumberModel::new(4.0),
+            number: NumberModel::new(4.0),
             split: SplitModel::new(240.0).range(100.0, 500.0),
             progress: 0.62,
             views: Cell::new(0),
@@ -65,7 +65,7 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
                 .steppers("Fewer", "More")
                 .range(0.0, 10.0)
                 .decimals(1)
-                .bind(&s.stepper, |s: &mut Ui| &mut s.stepper)
+                .bind(&s.number, |s: &mut Ui| &mut s.number)
                 .build(cx),
         )
         .child(
@@ -232,12 +232,12 @@ fn range_slider_ignores_non_finite_adjust_and_guards_builder_values() {
 }
 
 #[test]
-fn stepper_ignores_non_finite_adjust_and_guards_builder_values() {
+fn number_input_ignores_non_finite_adjust_and_guards_builder_values() {
     let mut rt = runtime();
     for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
         set_numeric_value(&mut rt, "st", bad);
         assert_eq!(
-            rt.state().stepper.value(),
+            rt.state().number.value(),
             4.0,
             "NumberInput must ignore non-finite Adjust::Set({bad})"
         );
@@ -247,7 +247,7 @@ fn stepper_ignores_non_finite_adjust_and_guards_builder_values() {
 
     // Valid finite SetValue still works.
     set_numeric_value(&mut rt, "st", 6.5);
-    assert_eq!(rt.state().stepper.value(), 6.5);
+    assert_eq!(rt.state().number.value(), 6.5);
 
     // Non-finite builder `.value(...)` must never emit NaN into AccessKit (bounded & default).
     for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
