@@ -2,9 +2,10 @@
 //! over the heading or the button has the focus; pressing it scrolls the heading into view and
 //! copies the link to it (`{base}#{slug}`).
 //!
-//! [`slugify`] makes the anchor from the words, the same way `weft_md::Markdown` keys its
-//! headings, so a document's headings and these agree; [`crate::TocHeading::from_doc`] turns a
-//! Markdown document's headings into an [`crate::AnchorToc`].
+//! [`slugify`] makes the anchor from the words, the same way `weft_md::Markdown::headings`
+//! makes the anchors of a document's headings, so the two agree;
+//! [`crate::TocHeading::from_doc`] turns a Markdown document's headings into an
+//! [`crate::AnchorToc`].
 
 use weft::{Act, Align, Cx, El, Key, row};
 

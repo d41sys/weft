@@ -291,6 +291,8 @@ pub struct RuntimeCore {
     panels: Vec<PanelRequest>,
     /// File panels and links go to the system.
     system_files: bool,
+    /// The view is told the system has a share sheet (`Cx::can_share`).
+    share_sheet: bool,
     /// The links a runtime with no window was asked to open.
     opened: Vec<String>,
     /// The texts a runtime with no window was asked to share.
@@ -638,6 +640,7 @@ impl RuntimeCore {
             choices: Arc::new(Choices::new()),
             panels: Vec::new(),
             system_files: false,
+            share_sheet: false,
             opened: Vec::new(),
             shared: Vec::new(),
             file_actions: Vec::new(),
@@ -2479,22 +2482,23 @@ impl RuntimeCore {
     }
 
     /// Nodes that can take the focus, in tree order. While an overlay is open, those in it: the
-    /// focus does not leave it by Tab. While the focus is in a focus scope (the innermost, in the
-    /// overlay), those in the scope.
+    /// focus does not leave it by Tab. While the focus is in a focus scope that is in the top
+    /// overlay (or anywhere, when none is open), those in the innermost such scope; a scope
+    /// outside the top overlay does not hold the focus.
     fn focus_order(&self) -> Vec<usize> {
-        let mut from = self.top_overlay().unwrap_or(0);
+        let top = self.top_overlay().unwrap_or(0);
+        let mut scope = None;
         let mut at = self.focus.and_then(|id| self.index_of(id));
         while let Some(i) = at {
-            if self.nodes[i].props.focus_scope {
-                from = i;
-                break;
+            if i == top {
+                return self.focus_order_from(scope.unwrap_or(top));
             }
-            if i == from {
-                break;
+            if scope.is_none() && self.nodes[i].props.focus_scope {
+                scope = Some(i);
             }
             at = self.nodes[i].parent;
         }
-        self.focus_order_from(from)
+        self.focus_order_from(top)
     }
 
     /// Nodes in the subtree of `from` that can take the focus, in tree order.
@@ -2875,6 +2879,7 @@ impl RuntimeCore {
                 .with_locale(&self.strings, &self.formats, self.direction)
                 .with_window(self.window_info(), self.titlebar_inset())
                 .with_system(self.sys.settings)
+                .with_share_sheet(self.share_sheet)
                 .with_tuning(self.sys.file.as_ref().map(|f| &f.tune))
                 .with_shortcuts(&self.shortcut_labels);
             let mut root = (self.view)(&*self.state, &cx);

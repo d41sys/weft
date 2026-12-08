@@ -399,7 +399,7 @@ pub static ENTRIES: &[Entry] = &[
         Group::Surfaces,
         "A clean expandable section with a clickable header, chevron indicator, and hidden body.",
         "disclosure expand collapse details",
-        &["Collapsible"],
+        &["Collapsible", "Disclosure"],
     ),
     // Content
     e(

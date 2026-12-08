@@ -166,9 +166,9 @@ generic @0,0,1100,900
      generic @249,177,382,224
       generic #ai-reason @249,177,382,38
        button #ai-reason:toggle @250,178,380,36 lb="Thought for 1.8s · 3 steps" tab
-        image @262,189,14,14 deco
-        text @284,189.5,314,13 t="Thought for 1.8s · 3 steps"
-        image #ai-reason:chev @606,190,12,12 deco
+        image #ai-reason:toggle:chevron @262,189,14,14 deco
+        image @284,189,14,14 deco
+        text @306,188,312,16 t="Thought for 1.8s · 3 steps"
        generic #ai-reason:wrap @250,214,380,0
       region #ai-tool @249,225,382,142 lb="Tool deploy_release"
        generic @250,226,380,34

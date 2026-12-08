@@ -24,9 +24,13 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
         .pad(16.0)
         .gap(16.0)
         .child(
-            InfoTip::new("bitrate", "Higher bitrates keep more detail.")
-                .bind(&s.tip, |s: &mut Ui| &mut s.tip)
-                .build(cx),
+            InfoTip::new(
+                "bitrate",
+                "More information",
+                "Higher bitrates keep more detail.",
+            )
+            .bind(&s.tip, |s: &mut Ui| &mut s.tip)
+            .build(cx),
         )
         .child(
             HoverCard::new(
