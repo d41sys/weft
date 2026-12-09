@@ -164,31 +164,31 @@ generic @0,0,1100,900
         image #popup-list-empty-example:code:header:chevron @313,582,14,14 deco
         text @335,581,712,16 t="Code"
        generic #popup-list-empty-example:code:wrap @301,607,758,0
- generic #popup-list-blocks @301,299,222,184 ovl side="bottom"
-  listbox @302,300,220,182 lb="Blocks" sc=0,0,0,0 end
-   option #popup-list-blocks:heading @306,304,212,42 lb="Heading" foc tab
+ generic #popup-list-blocks @301,299,220,178 ovl side="bottom"
+  listbox @301,299,220,178 lb="Blocks" sc=0,0,0,0 end
+   option #popup-list-blocks:heading @306,304,210,42 lb="Heading" foc tab
     generic @316,317,16,16
      image @317,318,14,14 deco
-    generic @340,310,141.33,30
-     text @340,310,141.33,16 t="Heading"
-     text @340,327,141.33,13 t="A section title"
-    group @489.33,318.5,18.67,13 lb="⌘ 1" t="⌘ 1"
-   option #popup-list-blocks:list @306,348,212,42 lb="List" tab
-    generic @316,361,16,16
-     image @317,362,14,14 deco
-    generic @340,354,168,30
-     text @340,354,168,16 t="List"
-     text @340,371,168,13 t="Bullets or numbers"
-   option #popup-list-blocks:code @306,392,212,42 lb="Code" tab
-    generic @316,405,16,16
-     image @317,406,14,14 deco
-    generic @340,398,139.97,30
-     text @340,398,139.97,16 t="Code"
-     text @340,415,139.97,13 t="A block of code"
-    group @487.97,406.5,20.03,13 lb="⌘ E" t="⌘ E"
-   option #popup-list-blocks:table @306,436,212,42 lb="Table" dis
-    generic @316,449,16,16 dis
-     image @317,450,14,14 deco dis
-    generic @340,442,168,30 dis
-     text @340,442,168,16 t="Table" dis
-     text @340,459,168,13 t="Needs a paid plan" dis
+    generic @340,310,139.33,30
+     text @340,310,139.33,16 t="Heading"
+     text @340,327,139.33,13 t="A section title"
+    group @487.33,318.5,18.67,13 lb="⌘ 1" t="⌘ 1"
+   option #popup-list-blocks:list @306,346,210,42 lb="List" tab
+    generic @316,359,16,16
+     image @317,360,14,14 deco
+    generic @340,352,166,30
+     text @340,352,166,16 t="List"
+     text @340,369,166,13 t="Bullets or numbers"
+   option #popup-list-blocks:code @306,388,210,42 lb="Code" tab
+    generic @316,401,16,16
+     image @317,402,14,14 deco
+    generic @340,394,137.97,30
+     text @340,394,137.97,16 t="Code"
+     text @340,411,137.97,13 t="A block of code"
+    group @485.97,402.5,20.03,13 lb="⌘ E" t="⌘ E"
+   option #popup-list-blocks:table @306,430,210,42 lb="Table" dis
+    generic @316,443,16,16 dis
+     image @317,444,14,14 deco dis
+    generic @340,436,166,30 dis
+     text @340,436,166,16 t="Table" dis
+     text @340,453,166,13 t="Needs a paid plan" dis

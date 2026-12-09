@@ -9,8 +9,8 @@ use weft::{
 };
 
 use crate::input_shell::InputShell;
-use crate::look::{Handler, overlay_surface};
-use crate::option_row::OptionRow;
+use crate::look::{Handler, popover_enter, popover_exit};
+use crate::option_row::{OptionRow, menu_surface};
 
 /// What a combobox tells the app.
 #[derive(Clone, Debug, PartialEq)]
@@ -321,7 +321,8 @@ impl<S: 'static> Combobox<S> {
                 let mut item = OptionRow::new(format!("{key}:opt:{pos}"), label.clone())
                     .matched(matched)
                     .selected(lit)
-                    .highlighted(lit);
+                    .highlighted(lit)
+                    .in_menu(true);
                 if let Some(h) = &h {
                     let (pick, over) = (Rc::clone(h), Rc::clone(h));
                     let label = label.clone();
@@ -336,7 +337,7 @@ impl<S: 'static> Combobox<S> {
                 let item = item.build(cx);
                 rows.push(item);
             }
-            let mut panel = col().pad(t.spacing.s1).gap(1.0).max_h(232.0).scroll_y();
+            let mut panel = col().max_h(232.0).scroll_y();
             panel = if rows.is_empty() {
                 panel.child(
                     text(self.empty)
@@ -349,7 +350,9 @@ impl<S: 'static> Combobox<S> {
             } else {
                 panel.children(rows)
             };
-            let mut list = overlay_surface(t, overlay())
+            let mut list = menu_surface(t, overlay())
+                .enter(popover_enter(t))
+                .exit(popover_exit(t))
                 .key(format!("{key}:list"))
                 .role(Role::ListBox)
                 .label(self.label)
