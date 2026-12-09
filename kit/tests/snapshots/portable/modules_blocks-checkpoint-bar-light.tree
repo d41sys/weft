@@ -221,7 +221,7 @@ generic @0,0,1100,900 hov
      text @31,3163,188,16 t="Blocks"
      image @227,3164,14,14 deco
     generic #nav:group:blocks:wrap @21,3189,230,0
- generic #content @272,12,816,876 hov
+ generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,672,18 t="Modules / CheckpointBar"
    radiogroup #theme @952,14,92,32 lb="Appearance"
@@ -237,10 +237,10 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,463 hov
-    generic #page-checkpoint-bar @280,68,800,447 hov
+   generic @272,60,816,463
+    generic #page-checkpoint-bar @280,68,800,447
      generic @280,68,800,92
       heading @280,68,800,34 t="CheckpointBar"
       text @280,110,800,22 t="The checkpoints of an agent's run, to go back to one."
@@ -248,16 +248,16 @@ generic @0,0,1100,900 hov
        generic @280,140,63.26,20
         text @289,143,45.26,14 t="Modules"
        text @351.26,142,123.42,16 t="weft_kit::CheckpointBar"
-     generic #checkpoint-bar-basic @280,184,800,331 hov
+     generic #checkpoint-bar-basic @280,184,800,331
       generic @301,205,758,42
        heading @301,205,758,22 t="Rewind"
        text @301,229,758,18 t="Revision pills with the files and lines each changed; Restore rewinds the workspace to one."
-      generic @301,259,758,187 hov
-       generic @301,259,758,187 hov
-        generic #checkpoints @301,259,758,157 hov
-         generic @318,276,724,16 hov
+      generic @301,259,758,187
+       generic @301,259,758,187
+        generic #checkpoints @301,259,758,157
+         generic @318,276,724,16
           image @318,277,14,14 deco
-          text @340,276,118.1,16 t="Agent checkpoints" hov
+          text @340,276,118.1,16 t="Agent checkpoints"
           generic @466.1,284,504.59,0
           text @978.69,277,63.31,14 t="3 snapshots"
          generic @318,304,724,28

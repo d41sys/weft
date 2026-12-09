@@ -208,19 +208,17 @@ pub fn reasoning_card(s: &App, cx: &Cx) -> El<App> {
                 stack(
                     cx,
                     [
-                        ReasoningCard::<App>::new(
-                            "reason-live",
-                            if a.reason_step >= LIVE_STEPS.len() {
-                                "Thought for 2.1s · 3 steps"
-                            } else {
-                                "Thinking…"
-                            },
-                            "Reading the layout module.",
-                        )
-                        .steps(live_steps(a.reason_step))
-                        .thinking(a.reason_step < LIVE_STEPS.len())
-                        .open(true)
-                        .build(cx),
+                        {
+                            let thinking = a.reason_step < LIVE_STEPS.len();
+                            let card = ReasoningCard::<App>::new(
+                                "reason-live",
+                                if thinking { "Thinking…" } else { "Thought for 2.1s · 3 steps" },
+                                "Reading the layout module.",
+                            )
+                            .steps(live_steps(a.reason_step))
+                            .open(true);
+                            if thinking { card.thinking("Thinking") } else { card }.build(cx)
+                        },
                         demos(cx).children([
                             Button::new(
                                 "reason-next",
@@ -246,7 +244,7 @@ pub fn reasoning_card(s: &App, cx: &Cx) -> El<App> {
                     ],
                 ),
             )
-            .description("While the model works the header has a live dot and the count done; the active step shimmers, and a step that finishes pops its check and tints the rail.")
+            .description("While the model works the header has a live dot and the count done, a status named by the app's words; the active step shimmers, and a step that finishes pops its check and tints the rail.")
             .code(
                 r#"ReasoningCard::new("reason-live", "Thinking…", "Reading the layout module.")
     .steps([
@@ -254,7 +252,7 @@ pub fn reasoning_card(s: &App, cx: &Cx) -> El<App> {
         ReasoningStep::active("Reading the layout module"),
         ReasoningStep::pending("Write the fix"),
     ])
-    .thinking(true)
+    .thinking("Thinking")
     .open(true)
     .build(cx)"#,
             ),
@@ -432,7 +430,7 @@ pub fn source_citation(s: &App, cx: &Cx) -> El<App> {
     .on_press(|s: &mut App, _| s.active = 1)
     .build(cx)"#,
             )
-            .note("active marks the source whose preview is open.")
+            .note("active marks the source the reader chose, the last one pressed.")
             .note("The preview card is a HoverCard: the state keeps one HoverModel per chip."),
         )
         .build(s, cx)
@@ -788,7 +786,9 @@ pub fn prompt_grid(s: &App, cx: &Cx) -> El<App> {
                     ],
                 ),
             )
-            .description("Tiles an empty chat offers to start from: two equal columns, one on a phone.")
+            .description(
+                "Tiles an empty chat offers to start from: two equal columns, one on a phone.",
+            )
             .code(
                 r#"PromptGrid::new(
     "prompts",

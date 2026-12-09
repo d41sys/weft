@@ -221,7 +221,7 @@ generic @0,0,1100,900 hov
      text @31,3163,188,16 t="Blocks"
      image @227,3164,14,14 deco
     generic #nav:group:blocks:wrap @21,3189,230,0
- generic #content @272,12,816,876 hov
+ generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,672,18 t="Modules / AgentHandoffCard"
    radiogroup #theme @952,14,92,32 lb="Appearance"
@@ -237,10 +237,10 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 hov sc=0,0,0,34
+  generic #content-scroll @272,60,816,828 sc=0,0,0,34
    generic #content-top @272,60,816,0
-   generic @272,60,816,862 hov
-    generic #page-agent-handoff-card @280,68,800,846 hov
+   generic @272,60,816,862
+    generic #page-agent-handoff-card @280,68,800,846
      generic @280,68,800,92
       heading @280,68,800,34 t="AgentHandoffCard"
       text @280,110,800,22 t="Agent-to-human or specialist handoff escalation card with confidence badge and action bar."
@@ -248,19 +248,19 @@ generic @0,0,1100,900 hov
        generic @280,140,63.6,20
         text @289,143.5,45.6,13 t="Modules"
        text @351.6,142,176.79,16 t="weft_kit::AgentHandoffCard"
-     generic #agent-handoff-card-basic @280,184,800,392 hov
+     generic #agent-handoff-card-basic @280,184,800,392
       generic @301,205,758,42
        heading @301,205,758,22 t="Escalation"
        text @301,229,758,18 t="Who hands off to whom, why, the agent's confidence, and Accept, Redirect or Take over."
-      generic @301,259,758,218 hov
-       generic @301,259,758,218 hov
-        generic #handoff @301,259,758,174 hov
-         generic @318,276,724,24 hov
+      generic @301,259,758,218
+       generic @301,259,758,218
+        generic #handoff @301,259,758,174
+         generic @318,276,724,24
           generic @318,276,112.6,24
            image @328,282,12,12 deco
            text @345,281.5,75.6,13 t="Release agent"
           image @436.6,282,12,12 deco
-          generic @454.6,276,130.5,24 hov
+          generic @454.6,276,130.5,24
            image @464.6,282,12,12 deco
            text @481.6,281.5,93.5,13 t="Security reviewer"
           generic @591.09,288,383.25,0
@@ -313,7 +313,7 @@ generic @0,0,1100,900 hov
           text @933.8,740.5,95.2,13 t="64% confidence"
          text @331,761,698,16 t="The refund is 3x the limit; a person must approve it."
         generic #handoff-done:footer @318,800,724,28
-         generic #handoff-done:footer:1 @318,800,724,28
+         status #handoff-done:footer:1 @318,800,724,28 lb="Accepted" tab
           image @318,806.5,15,15 deco
           text @341,806,59.15,16 t="Accepted"
       generic #agent-handoff-card-accepted:code @301,857,758,36

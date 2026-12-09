@@ -33,13 +33,25 @@ type Ship it on Friday
 key Enter
 settle
 expect composer-last text = "Sent: Ship it on Friday"
-# While the answer is written, Send turns into Stop.
-expect composer-main:stop w > 10
+# While the answer is written, Send turns into Stop: the same button, so the focus stays.
+expect composer-main:send label = "Stop answering"
 snapshot modules_blocks-composer-light
-press composer-main:stop
+focus composer-main:send
+key Enter
 settle
-expect-missing composer-main:stop
-expect composer-main:send w > 10
+# Stopped, Send has nothing to send: the focus goes back to the words.
+expect composer-main:send label = "Send"
+expect composer-main:field focused = true
+type Again
+focus composer-main:send
+key Enter
+settle
+# Sent from the button, it turns into Stop under the focus.
+expect composer-main:send label = "Stop answering"
+expect composer-main:send focused = true
+key Enter
+settle
+expect composer-main:field focused = true
 
 press nav:/modules/conversation-item
 settle

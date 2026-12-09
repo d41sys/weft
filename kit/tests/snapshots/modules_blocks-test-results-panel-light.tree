@@ -221,7 +221,7 @@ generic @0,0,1100,900 hov
      text @31,3163,188,16 t="Blocks"
      image @227,3164,14,14 deco
     generic #nav:group:blocks:wrap @21,3189,230,0
- generic #content @272,12,816,876 hov
+ generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,672,18 t="Modules / TestResultsPanel"
    radiogroup #theme @952,14,92,32 lb="Appearance"
@@ -237,10 +237,10 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,673 hov
-    generic #page-test-results-panel @280,68,800,657 hov
+   generic @272,60,816,673
+    generic #page-test-results-panel @280,68,800,657
      generic @280,68,800,92
       heading @280,68,800,34 t="TestResultsPanel"
       text @280,110,800,22 t="Structured test suite results panel with status filters and expandable failure stack traces."
@@ -248,16 +248,16 @@ generic @0,0,1100,900 hov
        generic @280,140,63.6,20
         text @289,143.5,45.6,13 t="Modules"
        text @351.6,142,176.79,16 t="weft_kit::TestResultsPanel"
-     generic #test-results-panel-basic @280,184,800,541 hov
+     generic #test-results-panel-basic @280,184,800,541
       generic @301,205,758,42
        heading @301,205,758,22 t="A suite run"
        text @301,229,758,18 t="Totals by status, filters, and a failed test that opens to its assertion and stack."
-      generic @301,259,758,367 hov
-       generic @301,259,758,367 hov
-        generic #tests @301,259,758,337 hov
-         generic @318,276,724,28 hov
+      generic @301,259,758,367
+       generic @301,259,758,367
+        generic #tests @301,259,758,337
+         generic @318,276,724,28
           image @318,282.5,15,15 deco
-          text @341,282,156.68,16 t="weft-kit integration suite" hov
+          text @341,282,156.68,16 t="weft-kit integration suite"
           text @505.68,283.5,68,13 t="50% passed"
           generic @581.68,290,379.85,0
           button #tests-rerun @969.53,276,72.47,28 lb="Rerun suite" tab

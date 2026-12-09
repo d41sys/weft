@@ -267,18 +267,19 @@ generic @0,0,1100,900
      generic #reasoning-card-thinking @280,408,800,341
       generic @301,429,758,60
        heading @301,429,758,22 t="Still thinking"
-       text @301,453,758,36 t="While the model works the header has a live dot and the count done; the active step shimmers, and a step that finishes pops its check and tints the rail."
+       text @301,453,758,36 t="While the model works the header has a live dot and the count done, a status named by the app's words; the active step shimmers, and a step that finishes pops its check and tints the rail."
       generic @301,501,758,179
        generic @301,501,758,179
         generic #reason-live @301,501,758,135
          button #reason-live:toggle @302,502,756,36 lb="Thinking…" tab
           image #reason-live:toggle:chevron @314,513,14,14 deco
           image @336,513,14,14 deco
-          text @358,512,644.77,16 t="Thinking…"
-          text @1010.77,513,15.23,14 t="1/3"
-          generic #reason-live:live @1034,514,12,12
-           generic #reason-live:live:halo @1034.57,514.57,10.86,10.86
-           generic @1037,517,6,6
+          text @358,512,648.77,16 t="Thinking…"
+          status #reason-live:live @1014.77,513,31.23,14 lb="Thinking"
+           text @1014.77,513,15.23,14 t="1/3"
+           generic #reason-live:live:dot @1034,514,12,12
+            generic #reason-live:live:dot:halo @1034.57,514.57,10.86,10.86
+            generic @1037,517,6,6
          generic #reason-live:wrap @302,538,756,97
           generic #reason-live:body @302,538,756,97
            generic @302,538,756,1

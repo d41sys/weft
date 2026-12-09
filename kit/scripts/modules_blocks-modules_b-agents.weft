@@ -55,6 +55,9 @@ hover cite-2
 tick 1000
 settle
 expect cite-2:preview:card w > 200
+# Park the pointer where nothing is, so no later page is caught hovered.
+move 0 0
+settle
 
 # InlineCitationCard: chips and arrows page through the sources.
 press nav:/modules/inline-citation-card
@@ -74,10 +77,14 @@ settle
 expect page-agent-handoff-card w > 600
 snapshot modules_blocks-agent-handoff-card-light
 expect handoff-readout text = "Decision: Pending"
-press handoff-accept
+# From the keyboard: the button goes, and the focus moves to the decision, a status.
+focus handoff-accept
+key Enter
 settle
 expect handoff-readout text = "Decision: Accepted"
 expect-missing handoff-accept
+expect handoff:footer:1 focused = true
+expect handoff:footer:1 role = "status"
 press handoff-reset
 settle
 expect handoff-accept w > 10

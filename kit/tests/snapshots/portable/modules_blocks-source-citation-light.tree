@@ -274,7 +274,7 @@ generic @0,0,1100,900
       generic @301,343,758,40
        generic @301,343,758,18
         text @301,343,7.31,18 t="•"
-        text @316.31,343,742.69,18 t="active marks the source whose preview is open."
+        text @316.31,343,742.69,18 t="active marks the source the reader chose, the last one pressed."
        generic @301,365,758,18
         text @301,365,7.31,18 t="•"
         text @316.31,365,742.69,18 t="The preview card is a HoverCard: the state keeps one HoverModel per chip."

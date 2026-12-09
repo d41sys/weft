@@ -262,9 +262,8 @@ generic @0,0,1100,900
         group #composer-main @301,280,758,42 lb="Message"
          generic @302,281,756,40
           textbox #composer-main:field @308,290,708,25 lb="Message" v="" ph="Message the team: @ mentions, / commands" multi tab sc=0,0,0,0 end
-          generic #composer-main:action @1024,287,28,28
-           button #composer-main:stop @1024,287,28,28 lb="Stop answering" tab
-            image @1031,294,14,14 deco
+          button #composer-main:send @1024,287,28,28 lb="Stop answering" tab
+           image #composer-main:send:glyph:stop @1031,294,14,14 deco
         generic @301,334,758,32
          button #composer-attach @301,334,117.98,32 lb="Attach a file" tab
           image @313,343,14,14 deco
@@ -290,9 +289,8 @@ generic @0,0,1100,900
        group #composer-off @301,578,758,42 lb="Message"
         generic @302,579,756,40
          textbox #composer-off:field @308,588,708,25 lb="Message" v="" ph="The assistant is answering…" multi dis sc=0,0,0,0 end
-         generic #composer-off:action @1024,585,28,28
-          button #composer-off:send @1024,585,28,28 lb="Send" dis
-           image @1031,592,14,14 deco dis
+         button #composer-off:send @1024,585,28,28 lb="Send" dis
+          image #composer-off:send:glyph:send @1031,592,14,14 deco dis
       generic #composer-disabled:code @301,632,758,36
        button #composer-disabled:code:header @301,632,758,36 lb="Code" tab
         image #composer-disabled:code:header:chevron @313,643,14,14 deco

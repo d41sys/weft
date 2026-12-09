@@ -263,7 +263,7 @@ generic @0,0,1100,900
          image @314,273,30,30 lb="Ada Lovelace"
           generic @314,273,30,30
            text @321.63,281,14.74,14 t="AL"
-         generic @354,273,692,37
+         generic #chat-message-user:content @354,273,692,37
           generic @354,273,692,16
            text @354,273,84.34,16 t="Ada Lovelace"
            generic @444.34,281,569.5,0
@@ -273,7 +273,7 @@ generic @0,0,1100,900
          image @314,344,30,30 lb="Weft Assistant"
           generic @314,344,30,30
            text @319.42,352,19.16,14 t="WA"
-         generic @354,344,692,41
+         generic #chat-message-assistant:content @354,344,692,41
           generic @354,344,692,20
            text @354,346,91.57,16 t="Weft Assistant"
            generic @451.57,344,49.35,20
@@ -285,7 +285,7 @@ generic @0,0,1100,900
          image @314,419,30,30 lb="System"
           generic @314,419,30,30
            text @325.29,427,7.41,14 t="S"
-         generic @354,419,692,41
+         generic #chat-message-system:content @354,419,692,41
           generic @354,419,692,20
            text @354,421,47.1,16 t="System"
            generic @407.1,419,57.23,20
@@ -307,7 +307,7 @@ generic @0,0,1100,900
         image @314,650,30,30 lb="Weft Assistant"
          generic @314,650,30,30
           text @319.42,658,19.16,14 t="WA"
-        generic @354,650,692,37
+        generic #chat-message-actions:content @354,650,692,37
          generic @354,650,692,16
           text @354,650,91.57,16 t="Weft Assistant"
           generic @451.57,658,562.55,0
@@ -349,9 +349,10 @@ generic @0,0,1100,900
             text #chat-message-stream:thinking:glow:words @354,928,65.65,16 t="Thinking…"
            generic #chat-message-stream:thinking:band @416.29,928,39,16
             text #chat-message-stream:thinking:band:words @354,928,65.65,16 t="Thinking…"
-        button #chat-message-replay @301,967,758,32 lb="Replay" dis
-         image @649.07,976,14,14 deco dis
-         text @669.07,975,41.85,16 t="Replay" dis
+        generic @301,967,758,32
+         button #chat-message-replay @301,967,85.85,32 lb="Replay" dis
+          image @313,976,14,14 deco dis
+          text @333,975,41.85,16 t="Replay" dis
         generic #chat-message-stream-clock @301,1011,758,0
       generic #chat-message-streaming:code @301,1023,758,36
        button #chat-message-streaming:code:header @301,1023,758,36 lb="Code" tab

@@ -13,7 +13,7 @@ use weft_kit::{
 
 use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example, readout};
+use crate::doc::{DocPage, Example, demos, readout};
 
 /// The gallery's only `WorkspaceHost`: the trait hands one `WorkspaceModel` per state, so every
 /// `Workspace` in the gallery binds this one.
@@ -143,13 +143,15 @@ ChatMessage::new("m2", "Weft Assistant", MessageRole::Assistant, "10:14", "Verif
                         reply.build(cx)
                     })
                     .child(
-                        Button::new("chat-message-replay", "Replay")
-                            .icon(Builtin::Refresh)
-                            .variant(ButtonVariant::Secondary)
-                            .size(ButtonSize::Small)
-                            .disabled(m.stream < STREAM_END)
-                            .on_press(|s: &mut App, _| st(s).stream = 0)
-                            .build(cx),
+                        demos(cx).child(
+                            Button::new("chat-message-replay", "Replay")
+                                .icon(Builtin::Refresh)
+                                .variant(ButtonVariant::Secondary)
+                                .size(ButtonSize::Small)
+                                .disabled(m.stream < STREAM_END)
+                                .on_press(|s: &mut App, _| st(s).stream = 0)
+                                .build(cx),
+                        ),
                     )
                     .children((m.stream < STREAM_END).then(|| {
                         // The words come in while there are more; the timer is there only then.
@@ -172,7 +174,7 @@ reply.build(cx)"#,
 }
 
 /// The streamed reply of the chat message example.
-const REPLY: &str = "Idle wakeups are down to zero: the typing, working and voice indicators draw no frames while they rest, and under reduced motion they hold still. The one timer left is the caret's, and it stops with the stream.";
+const REPLY: &str = "Idle wakeups are down to zero: the typing, working and voice indicators draw no frames while they rest, and under reduced motion they hold still. The caret blinks on a coarse clock and stops with the stream.";
 
 /// Ticks of thinking before the first word.
 const THINK_TICKS: usize = 10;
@@ -635,23 +637,26 @@ pub fn ai_mascot(s: &App, cx: &Cx) -> El<App> {
                             .state(m.mascot)
                             .level(m.mascot_level)
                             .size(120.0)
+                            .ambient(true)
                             .status(mascot_status(m.mascot))
                             .build(cx),
                     ),
             )
             .description(
-                "Idle it breathes, looks about and blinks; listening its halo beats; thinking it looks up under bobbing bubbles; speaking its mouth moves; in error it shakes once. Each state fades into the next.",
+                "Idle it rests, or with ambient(true) breathes, looks about and blinks; listening its halo beats; thinking it looks up under bobbing bubbles; speaking its mouth moves; in error it shakes once. Each state fades into the next.",
             )
             .code(
                 r#"AiMascot::new("mascot", "Assistant")
     .state(MascotState::Thinking)
     .level(s.level)
     .size(120.0)
+    .ambient(true)
     .status("Thinking")
     .build(cx)"#,
             )
             .note("status is a polite live region: a change of state is told to a screen reader.")
-            .note("The motion runs on the renderer's clock: the view does not run for it, and under reduced motion each state is a still pose."),
+            .note("The motion runs on the renderer's clock from the first frame: the view does not run for it, and under reduced motion each state is a still pose.")
+            .note("Idle is still by default, so a window that shows a resting mascot can sleep; ambient(true) keeps it drawing."),
         )
         .example(
             Example::new(
@@ -781,9 +786,11 @@ pub fn workspace(s: &App, cx: &Cx) -> El<App> {
                     .icon(glyph)
                     .selected(open_id == id)
                     .on_press(move |s: &mut App, _| {
-                        st(s)
-                            .workspace
-                            .open_tab(WorkspaceTab::new(id, name).icon(glyph).closable(id != "plan"))
+                        st(s).workspace.open_tab(
+                            WorkspaceTab::new(id, name)
+                                .icon(glyph)
+                                .closable(id != "plan"),
+                        )
                     }),
             )
         },

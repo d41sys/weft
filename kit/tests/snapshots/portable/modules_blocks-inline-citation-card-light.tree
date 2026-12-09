@@ -221,7 +221,7 @@ generic @0,0,1100,900 hov
      text @31,3163,188,16 t="Blocks"
      image @227,3164,14,14 deco
     generic #nav:group:blocks:wrap @21,3189,230,0
- generic #content @272,12,816,876 hov
+ generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,672,18 t="Modules / InlineCitationCard"
    radiogroup #theme @952,14,92,32 lb="Appearance"
@@ -237,10 +237,10 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,502 hov
-    generic #page-inline-citation-card @280,68,800,486 hov
+   generic @272,60,816,502
+    generic #page-inline-citation-card @280,68,800,486
      generic @280,68,800,92
       heading @280,68,800,34 t="InlineCitationCard"
       text @280,110,800,22 t="Answer card with numbered inline citation chips and a paginated source preview card."
@@ -248,14 +248,14 @@ generic @0,0,1100,900 hov
        generic @280,140,63.26,20
         text @289,143,45.26,14 t="Modules"
        text @351.26,142,139.02,16 t="weft_kit::InlineCitationCard"
-     generic #inline-citation-card-basic @280,184,800,370 hov
+     generic #inline-citation-card-basic @280,184,800,370
       generic @301,205,758,42
        heading @301,205,758,22 t="Answer with sources"
        text @301,229,758,18 t="Numbered chips under the answer and a preview of the chosen source, paged with arrows."
-      generic @301,259,758,226 hov
-       generic @301,259,758,226 hov
-        generic #inline-cite @301,259,758,196 hov
-         text @318,276,724,16 t="Weft compiles declarative UI trees into retained GPU draw lists and stays idle between interactions." hov
+      generic @301,259,758,226
+       generic @301,259,758,226
+        generic #inline-cite @301,259,758,196
+         text @318,276,724,16 t="Weft compiles declarative UI trees into retained GPU draw lists and stays idle between interactions."
          generic @318,304,724,24
           button #inline-cite-cite-0 @318,304,112.33,24 lb="Source 1: docs.weft.dev" ck tab
            generic #inline-cite-cite-0:lead @322,308,18.65,16
