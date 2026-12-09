@@ -3,12 +3,13 @@
 //! that sticks to it, follow it frame by frame.
 //!
 //! The layout is told how big such an element is while it eases (a fixed height or width, which
-//! its content overflows and is clipped to), so what it asks for is read from where its children
-//! end, or from its own width. Once it is at rest it has no size of its own again, and the layout
-//! measures it.
+//! its content overflows and is clipped to). What a held height asks for is read from where its
+//! children end. What a held width asks for is measured by a layout with it let go, made when
+//! anything but the eased sizes changed; its children are laid out in the held width as they
+//! would be in any other, so nothing in it jumps when it is held or let go. Once it is at rest
+//! it has no size of its own again, and the layout measures it.
 
 use super::RuntimeCore;
-use crate::el::Len;
 use crate::keep::Node;
 use crate::motion::{Grow, MAX_STEP};
 
@@ -57,31 +58,35 @@ impl RuntimeCore {
         h.max(n.props.min_h.unwrap_or(0.0))
     }
 
-    /// The width node `i` asks for when it is held to another: its own, or where its children
-    /// end from its start; within its `min_w` and `max_w`, as the layout would give it.
-    fn content_width(&self, i: usize) -> f32 {
-        let n = &self.nodes[i];
-        let w = match n.props.width {
-            Len::Px(w) => w,
-            _ if n.rtl => {
-                let end = n.rect.right() - n.border[1] - n.padding[1];
-                let start = self
-                    .in_flow(i)
-                    .map(|c| c.rect.x - c.margin.left)
-                    .fold(end, f32::min);
-                n.rect.right() - start + n.padding[3] + n.border[3]
+    /// Lays the nodes out with every held width let go, and eases each to the width it gets
+    /// there. Done before a layout that is not only of eased sizes: what changed may change
+    /// what a held width asks for, and the eased steps after it keep what is measured here.
+    pub(super) fn probe_widths(&mut self) {
+        let held: Vec<usize> = (0..self.nodes.len())
+            .filter(|&i| self.nodes[i].ease_w.as_deref().is_some_and(|e| e.forced))
+            .collect();
+        if held.is_empty() {
+            return;
+        }
+        for &i in &held {
+            if let Some(e) = self.nodes[i].ease_w.as_deref_mut() {
+                e.forced = false;
             }
-            _ => {
-                let start = n.rect.x + n.border[3] + n.padding[3];
-                let end = self
-                    .in_flow(i)
-                    .map(|c| c.rect.right() + c.margin.right)
-                    .fold(start, f32::max);
-                end - n.rect.x + n.padding[1] + n.border[1]
+        }
+        self.layout_once();
+        let reduced = self.reduced;
+        for &i in &held {
+            let n = &mut self.nodes[i];
+            let (w, motion) = (n.rect.w, n.props.ease_width);
+            if let Some(e) = n.ease_w.as_deref_mut() {
+                e.forced = true;
+                if let Some(m) = motion
+                    && (w - e.target()).abs() > SAME
+                {
+                    e.go(w, m, reduced);
+                }
             }
-        };
-        w.min(n.props.max_w.unwrap_or(f32::INFINITY))
-            .max(n.props.min_w.unwrap_or(0.0))
+        }
     }
 
     /// After a layout: notes the size each easing element asks for, and starts it moving to
@@ -114,7 +119,7 @@ impl RuntimeCore {
                 let natural = match (held, axis) {
                     (false, _) => laid,
                     (true, Axis::Height) => self.content_height(i),
-                    (true, Axis::Width) => self.content_width(i),
+                    (true, Axis::Width) => axis.grow(n).map_or(laid, Grow::target),
                 };
                 let n = &mut self.nodes[i];
                 let slot = match axis {

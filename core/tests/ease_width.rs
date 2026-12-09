@@ -242,3 +242,30 @@ fn a_width_of_its_own_that_could_grow_is_kept_and_rests() {
         "the width it asks for, not the room"
     );
 }
+
+/// A column with no width of its own: a stretched bar over content that is `w` wide.
+fn stretched(s: &Ui, _: &Cx) -> El<Ui> {
+    row().child(
+        col()
+            .key("box")
+            .ease_width(Motion::ease(0.3))
+            .child(row().key("bar").h(4.0))
+            .child(el().w(s.w).h(10.0).shrink(0.0)),
+    )
+}
+
+#[test]
+fn what_is_stretched_in_a_width_that_eases_fills_it_on_every_frame() {
+    let mut rt = runtime(stretched);
+    rt.update(|s, _| s.w = 150.0);
+    rt.frame();
+    for _ in 0..10 {
+        rt.advance(FRAME);
+        rt.frame();
+        let w = rect(&mut rt, "box").w;
+        assert!(w > 40.0 && w < 150.0, "{w}");
+        assert_eq!(rect(&mut rt, "bar").w, w, "the bar fills the held width");
+    }
+    assert!(rests(&mut rt));
+    assert_eq!(rect(&mut rt, "bar").w, 150.0);
+}

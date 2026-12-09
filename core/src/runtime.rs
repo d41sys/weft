@@ -2924,6 +2924,8 @@ impl RuntimeCore {
             // is placed and carried first, so the view's own changes are what animates.
             self.layout();
             self.layout_stale = false;
+            relaid = true;
+            self.overlays_stale = true;
             self.retarget();
         }
         if self.view_stale {
@@ -3269,6 +3271,9 @@ impl RuntimeCore {
     /// one it was laid out with (a layout that holds one back is followed by one that reads what
     /// its content asks for).
     fn layout(&mut self) {
+        if !self.eased_only {
+            self.probe_widths();
+        }
         self.layout_once();
         for _ in 0..easing::RELAYOUTS {
             if !self.ease_sizes() {
@@ -3752,9 +3757,10 @@ fn adjust_style(nodes: &[Node], i: usize, st: &mut tf::Style, limits: &[RowLimit
         st.max_size.height = tf::LengthPercentageAuto::auto();
         st.flex_shrink = 0.0;
     }
-    if n.props.ease_width.is_some() {
-        // Its width is the one it asks for, never what flex gives or takes: else a width of its
-        // own under a shrink or a grow is never the one it reads back, and it eases for ever.
+    if n.props.ease_width.is_some() && n.parent.is_some_and(|p| nodes[p].props.dir == Dir::Row) {
+        // In a row its width is the one it asks for, never what flex gives or takes: else a
+        // width of its own under a shrink or a grow is never the one it reads back, and it
+        // eases for ever.
         st.flex_shrink = 0.0;
         st.flex_grow = 0.0;
     }
@@ -3772,18 +3778,6 @@ fn adjust_style(nodes: &[Node], i: usize, st: &mut tf::Style, limits: &[RowLimit
         };
         if parent.props.scroll.any() || along {
             st.flex_shrink = 0.0;
-        }
-        // Nor is it stretched to the held width: it is measured as it asks, so the width the
-        // box asks for is read back.
-        if parent.ease_w.as_deref().is_some_and(|e| e.forced) {
-            match parent.props.dir {
-                Dir::Row => st.flex_grow = 0.0,
-                Dir::Col => {
-                    if st.align_self.is_none() {
-                        st.align_self = Some(tf::AlignSelf::FLEX_START);
-                    }
-                }
-            }
         }
         // The text of a one-line field that is set from the right in a box that is laid out
         // from the left fills the line, so that it sits against the right edge of the field.
