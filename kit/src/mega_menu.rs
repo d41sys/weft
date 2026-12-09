@@ -17,7 +17,7 @@ use weft::{
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::{Axis, Choice, key_move, reach};
-use crate::look::{Handler, collapse_exit, disclosure_chevron, expand_spring, reveal_slip};
+use crate::look::{Handler, disclosure_chevron, expand_body};
 use crate::option_row::OptionRow;
 use crate::typography::{Text, TextInk, TypeSize, TypeWeight};
 
@@ -438,23 +438,9 @@ impl<S: 'static> MegaMenu<S> {
             });
         }
 
-        let mut wrap = col()
-            .key(format!("{k}:panel-wrap"))
-            .w_full()
-            .clip()
-            .ease_height(expand_spring());
-        if let Some(i) = open {
-            wrap = wrap.child(panel(
-                cx,
-                &k,
-                i,
-                &self.sections[i],
-                get,
-                on_open,
-                self.on_select,
-            ));
-        }
-        root.child(wrap)
+        let wrap = col().key(format!("{k}:panel-wrap")).w_full();
+        let shown = open.map(|i| panel(cx, &k, i, &self.sections[i], get, on_open, self.on_select));
+        root.child(expand_body(wrap, shown, t))
     }
 }
 
@@ -592,8 +578,6 @@ fn panel<S: 'static>(
         .role(Role::Group)
         .w_full()
         .pad(t.spacing.s3)
-        .enter(reveal_slip(-4.0))
-        .exit(collapse_exit(t))
         .child(body)
         .on_key_with(move |_, a: &mut Act, ev: &KeyEvent| {
             if held(ev) {

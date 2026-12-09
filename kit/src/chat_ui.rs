@@ -18,8 +18,8 @@ use crate::choice::Tone;
 use crate::dropdown::Dropdown;
 use crate::input_shell::{InputShell, InputSize};
 use crate::look::{
-    Action, Handler, count_words, gentle, held, hover, hover_selected, input_font_size, pressable,
-    quick, selected_fill, tone_color, tone_ink, tone_tint,
+    Action, Handler, Press, Pressing, count_words, gentle, held, hover, hover_selected,
+    input_font_size, pressable, quick, selected_fill, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::{Presence, derive_initials};
 use crate::segment_track::{Segment, SegmentTrack};
@@ -628,7 +628,7 @@ impl<S: 'static> EmojiPicker<S> {
                 let mut btn = el()
                     .key(format!("{k}:recent-{ri}"))
                     .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
+                    .press(t, Press::Standard)
                     .label(format!("Recent emoji {g}"))
                     .selected(is_sel)
                     .size(30.0, 30.0)
@@ -670,7 +670,7 @@ impl<S: 'static> EmojiPicker<S> {
                 let mut cell = el()
                     .key(format!("{k}:em-{}", item.name))
                     .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
+                    .press(t, Press::Standard)
                     .label(item.name.clone())
                     .selected(is_sel)
                     .size(36.0, 34.0)

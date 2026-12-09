@@ -7,14 +7,45 @@ use weft::{Act, Builtin, Color, ColorExt, Cursor, Cx, El, Key, Theme, col, icon}
 
 use crate::choice::Tone;
 
-/// Canonical press-down scale for standard buttons, pills, tabs, and interactive rows.
-pub const PRESS_SCALE: f32 = 0.98;
+/// How far a standalone pressable sinks while it is held ([`Pressing::press`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Press {
+    /// A button, a pill, a tag, a trigger: `0.97`.
+    Standard,
+    /// A small square (an icon button, a switch, a checkbox): `0.95`, the Toolbar's press.
+    Compact,
+    /// A large card or tile: `0.99`.
+    Card,
+}
 
-/// Canonical press-down scale for compact square icon buttons, switches, and checkboxes.
-pub const PRESS_SCALE_COMPACT: f32 = 0.95;
+impl Press {
+    /// The scale a held element is drawn at, about its centre.
+    pub const fn scale(self) -> f32 {
+        match self {
+            Press::Standard => 0.97,
+            Press::Compact => 0.95,
+            Press::Card => 0.99,
+        }
+    }
+}
 
-/// Canonical press-down scale for large clickable cards and tiles.
-pub const PRESS_SCALE_CARD: f32 = 0.99;
+/// The one press feedback of the kit, the Toolbar's: held, the element sinks to the scale of
+/// its [`Press`] over the theme's quick time, and comes back when it is let go. For a thing
+/// pressed on its own (a button, a tag, a card, a cell). Never for a row that opens a section
+/// or sits in a menu, a list or a tree: a [`Disclosure`](crate::Disclosure), an
+/// [`OptionRow`](crate::OptionRow), a tree item. Those only highlight, and an expandable moves
+/// with [`disclosure_body`].
+pub trait Pressing {
+    /// Sinks the element as `kind` says while it is held. It sets the element's `animate` to the
+    /// quick time, so an `animate` that the element needs to be other goes after it.
+    fn press(self, t: &Theme, kind: Press) -> Self;
+}
+
+impl<S> Pressing for El<S> {
+    fn press(self, t: &Theme, kind: Press) -> Self {
+        self.pressed_scale(kind.scale()).animate(quick(t))
+    }
+}
 
 /// Canonical floating overlay border color (`line_strong` in dark, `line` in light).
 pub(crate) fn overlay_border(t: &Theme) -> Color {
@@ -35,8 +66,8 @@ pub(crate) fn overlay_surface<S>(t: &Theme, el: El<S>) -> El<S> {
         .exit(popover_exit(t))
 }
 
-/// Canonical rotating disclosure chevron matching [`Inspector`](crate::Inspector):
-/// `Builtin::ChevronRight` rotating smoothly `0° -> 90°` on [`slip_spring`].
+/// The chevron of everything that opens and closes, the [`Nav`](crate::Nav) group's:
+/// `Builtin::ChevronRight` turning `0° -> 90°` on [`slip_spring`].
 pub(crate) fn disclosure_chevron<S>(open: bool, size: f32, color: Color) -> El<S> {
     icon(Builtin::ChevronRight)
         .size(size)
@@ -47,24 +78,102 @@ pub(crate) fn disclosure_chevron<S>(open: bool, size: f32, color: Color) -> El<S
         .animate(slip_spring())
 }
 
-/// Canonical animated expand/collapse body matching [`Inspector`](crate::Inspector):
-/// clipped `ease_height(expand_spring())` wrapper with `reveal_slip(-4.0)` enter and
-/// `collapse_exit(t)` exit.
+/// The one expand and collapse of the kit, the [`Nav`](crate::Nav) group's: a clipped wrapper
+/// keyed `<key>:wrap` whose height eases on [`expand_spring`] (what is below moves with it),
+/// and while `open` the `body`, keyed `<key>:body`, which slips in from 4 px up as it fades in
+/// and fades back up as it goes. Every section that opens and closes is drawn through it, or
+/// through [`expand_body`] when its parts have keys of their own.
 pub(crate) fn disclosure_body<S>(key: impl Into<Key>, open: bool, t: &Theme, body: El<S>) -> El<S> {
     let key = key.into();
-    let mut wrap = col()
-        .key(format!("{key}:wrap"))
-        .w_full()
-        .clip()
-        .ease_height(expand_spring());
-    if open {
-        wrap = wrap.child(
-            body.key(format!("{key}:body"))
-                .enter(reveal_slip(-4.0))
-                .exit(collapse_exit(t)),
-        );
+    expand_body(
+        col().key(format!("{key}:wrap")).w_full(),
+        open.then(|| body.key(format!("{key}:body"))),
+        t,
+    )
+}
+
+/// [`disclosure_body`] for parts the caller keys: `wrap` (keyed, and laid out from its top)
+/// clips and eases its height, and `body`, shown while it is `Some`, slips in and out.
+pub(crate) fn expand_body<S>(wrap: El<S>, body: Option<El<S>>, t: &Theme) -> El<S> {
+    let wrap = eased_height(wrap.clip());
+    match body {
+        Some(body) => wrap.child(body.enter(reveal_slip(-4.0)).exit(collapse_exit(t))),
+        None => wrap,
     }
-    wrap
+}
+
+/// A box whose height eases to what its content asks for on [`expand_spring`], the motion of
+/// [`disclosure_body`], for content that grows or shrinks in place without a section that
+/// opens (a code block shown whole, a stack of alerts, a form that becomes its result). The
+/// box must be keyed or stay at its place in the tree.
+pub(crate) fn eased_height<S>(e: El<S>) -> El<S> {
+    e.ease_height(expand_spring())
+}
+
+/// A row of a flat list that opens and closes its rows in place (a [`Tree`](crate::Tree)): it
+/// moves to its place on [`expand_spring`], so the rows below an opened item slide down to make
+/// room, and when `revealed` (it is shown because its parent was just opened) it slips in as
+/// [`disclosure_body`]'s body does.
+pub(crate) fn expand_row<S>(row: El<S>, revealed: bool) -> El<S> {
+    let row = row.animate(expand_spring());
+    if revealed {
+        row.enter(reveal_slip(-4.0))
+    } else {
+        row
+    }
+}
+
+/// The mark of what is chosen in a row of items (the pill of a segmented control, the line
+/// under a tab, the bar beside a nav link), drawn inside the chosen item only. It slides and
+/// stretches from the item it left to the one it is in on [`slip_spring`]: every mark given the
+/// same `group` is one mark on the screen (`El::shared`). `group` names the whole strip, as
+/// `<strip key>:mark`; the mark's own key can name the item.
+pub fn selection_mark<S>(group: impl Into<Key>, mark: El<S>) -> El<S> {
+    mark.shared(group).animate(slip_spring())
+}
+
+/// Which way a selection went, for [`switch_in`]: the new content comes in from that side.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Travel {
+    /// No side: it rises 5 px as it fades in (a tab panel).
+    #[default]
+    Fade,
+    /// To a later item: it comes from the end side.
+    Forward,
+    /// To an earlier item: it comes from the start side.
+    Back,
+}
+
+impl Travel {
+    /// The way from item `from` to item `to`; [`Travel::Fade`] when there was none before or it
+    /// is the same.
+    pub fn between(from: Option<usize>, to: usize) -> Travel {
+        match from {
+            Some(f) if to > f => Travel::Forward,
+            Some(f) if to < f => Travel::Back,
+            _ => Travel::Fade,
+        }
+    }
+}
+
+/// The one switch of the kit: content that takes the place of other content when a selection
+/// changes (a tab panel, a slide, a step). Give it a `key` of its own per selection, as
+/// `<panel>:<selected id>`: the new content slips in from the side `travel` says while the
+/// content it replaces fades out where it was.
+pub fn switch_in<S>(key: impl Into<Key>, travel: Travel, t: &Theme, content: El<S>) -> El<S> {
+    let enter = match travel {
+        Travel::Fade => reveal_slip(5.0),
+        Travel::Forward => Transition::fade(expand_spring())
+            .offset(24.0, 0.0)
+            .scale(0.98),
+        Travel::Back => Transition::fade(expand_spring())
+            .offset(-24.0, 0.0)
+            .scale(0.98),
+    };
+    content
+        .key(key)
+        .enter(enter)
+        .exit(Transition::fade(quick(t)).scale(0.98))
 }
 
 /// What a part tells the app: the state, the window, and what happened.
@@ -223,20 +332,6 @@ pub(crate) fn reveal_slip(dy: f32) -> Transition {
 /// Crisp exit transition paired with [`reveal_slip`] for switching & collapsing panels.
 pub(crate) fn collapse_exit(t: &Theme) -> Transition {
     Transition::fade(Motion::ease(t.motion.fast)).offset(0.0, -4.0)
-}
-
-/// Crisp horizontal slip-and-fade entrance for carousel slides.
-pub(crate) fn slide_slip() -> Transition {
-    Transition::fade(Motion::spring_bouncy(0.24, 0.02))
-        .offset(24.0, 0.0)
-        .scale(0.98)
-}
-
-/// Matching horizontal slip-and-fade exit for outgoing carousel slides.
-pub(crate) fn slide_exit(t: &Theme) -> Transition {
-    Transition::fade(Motion::ease(t.motion.fast))
-        .offset(-20.0, 0.0)
-        .scale(0.98)
 }
 
 /// How a colour or a place changes: over the theme's quick time (reduced motion shortens it).

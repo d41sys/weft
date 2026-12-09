@@ -6,7 +6,7 @@
 use weft::{Builtin, Color, Cx, El, Justify, Key, Role, col, el, icon, row, text};
 
 use crate::button::ButtonSize;
-use crate::look::{PRESS_SCALE, held, held_surface, hover, hover_surface, quick, slip_spring};
+use crate::look::{Press, Pressing, held, held_surface, hover, hover_surface, quick, slip_spring};
 
 /// One segment of a [`SegmentTrack`]: its words, a picture before them, and elements of the
 /// app's before and after them (a pinned mark, a close button).
@@ -258,7 +258,7 @@ impl<S: 'static> SegmentTrack<S> {
                         Color::TRANSPARENT
                     },
                 )
-                .pressed_scale(PRESS_SCALE)
+                .press(t, Press::Standard)
                 .animate(if self.equal { quick(t) } else { slip_spring() });
             if vertical {
                 cell = cell.w_full();

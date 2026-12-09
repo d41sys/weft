@@ -18,7 +18,7 @@ use weft::{
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::look::{Action, Handler, hover_surface, pressable, quick, tone_color};
+use crate::look::{Action, Handler, Press, Pressing, hover_surface, pressable, quick, tone_color};
 use crate::tag::{Tag, TagSize};
 use crate::zoom_pan::ZoomPanModel;
 
@@ -794,7 +794,7 @@ impl<S: 'static> TransformHandles<S> {
             let mut rot_btn = el()
                 .key(format!("{k}:rot-knob"))
                 .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
+                .press(t, Press::Standard)
                 .label("Rotate selection +15 degrees")
                 .absolute()
                 .left((stem_cx - 7.0).clamp(2.0, sw - 16.0))
@@ -914,7 +914,7 @@ impl<S: 'static> TransformHandles<S> {
             let mut h_el = el()
                 .key(format!("{k}:h-{}", h.id))
                 .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
+                .press(t, Press::Standard)
                 .label(h.label)
                 .absolute()
                 .left((h.x - 4.5).clamp(1.0, sw - 10.0))

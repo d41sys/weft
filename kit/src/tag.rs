@@ -11,8 +11,8 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, PRESS_SCALE, PRESS_SCALE_COMPACT, count_words, held, hover, hover_surface, pressable,
-    quick, snappy, solid_danger_fill, tone_color, tone_ink, tone_tint,
+    Action, Press, Pressing, count_words, held, hover, hover_surface, pressable, quick, snappy,
+    solid_danger_fill, tone_color, tone_ink, tone_tint,
 };
 
 /// Workflow or repository lifecycle state for [`Tag::workflow`].
@@ -404,7 +404,7 @@ impl<S: 'static> Tag<S> {
                     .label(label)
                     .hover_fill(hover_surface(t, fill))
                     .pressed_fill(held(t))
-                    .pressed_scale(PRESS_SCALE)
+                    .press(t, Press::Standard)
                     .animate(quick(t))
                     .on_press_with(move |s, a| f(s, a)),
                 false,
@@ -441,7 +441,7 @@ impl<S: 'static> Tag<S> {
                     .fill(Color::TRANSPARENT)
                     .hover_fill(hover(t))
                     .pressed_fill(held(t))
-                    .pressed_scale(PRESS_SCALE_COMPACT)
+                    .press(t, Press::Compact)
                     .animate(snappy(t))
                     .child(icon(Builtin::Close).size(side - 6.0).color(ink).el())
                     .on_press_with(move |s, a| remove(s, a)),

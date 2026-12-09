@@ -8,7 +8,7 @@ use weft::{Align, Builtin, Cx, El, Key, KeyEvent, Mods, Role, icon, row, text};
 use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
 use crate::kbd::{Kbd, KbdVariant};
-use crate::look::{Handler, pressable, quick, tone_tint};
+use crate::look::{Handler, Press, Pressing, pressable, quick, tone_tint};
 
 /// A recorded keyboard shortcut chord (`mods` + primary `key`).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -196,7 +196,7 @@ impl<S: 'static> ShortcutRecorder<S> {
         let mut pill = row()
             .key(self.key.clone())
             .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
+            .press(t, Press::Standard)
             .label(self.label)
             .value_text(value_text)
             .grow(1.0)

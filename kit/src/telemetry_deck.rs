@@ -16,7 +16,8 @@ use crate::choice::Tone;
 use crate::dataviz_charts::{StackedBar, StackedBarChart, StackedSeries};
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, expand_spring, hover, pressable, slip_spring, tone_color, tone_tint,
+    Action, Handler, Press, Pressing, expand_spring, hover, pressable, slip_spring, tone_color,
+    tone_tint,
 };
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::{Tag, TagSize};
@@ -223,7 +224,7 @@ impl<S: 'static> PetalChart<S> {
                 row()
                     .key(format!("{}-leg-{i}", self.key))
                     .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
+                    .press(t, Press::Standard)
                     .label(format!("Focus {}", p.label))
                     .w_full()
                     .align(Align::Center)
@@ -1440,12 +1441,13 @@ impl<S: 'static> NotificationStack<S> {
             deck
         };
 
-        let body = col()
-            .key(format!("{}-stack-wrap", self.key))
-            .w_full()
-            .clip()
-            .ease_height(expand_spring())
-            .child(body);
+        let body = crate::look::eased_height(
+            col()
+                .key(format!("{}-stack-wrap", self.key))
+                .w_full()
+                .clip(),
+        )
+        .child(body);
 
         let mut header = row().w_full().align(Align::Center).gap(8.0).child(
             text(if count == 1 {

@@ -13,8 +13,8 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::look::{
-    Handler, PRESS_SCALE_CARD, PRESS_SCALE_COMPACT, held_surface, hover_surface, pressable, quick,
-    tone_color, tone_ink, tone_tint,
+    Handler, Press, Pressing, held_surface, hover_surface, pressable, quick, tone_color, tone_ink,
+    tone_tint,
 };
 use crate::persona::derive_initials;
 
@@ -491,7 +491,7 @@ impl<S: 'static> OrgChart<S> {
                 .role(Role::Button)
                 .label(a11y_label)
                 .selected(is_sel)
-                .pressed_scale(PRESS_SCALE_CARD)
+                .press(t, Press::Card)
                 .absolute()
                 .left(pad_x + item.rect.x)
                 .top(pad_y + item.rect.y)
@@ -567,7 +567,7 @@ impl<S: 'static> OrgChart<S> {
                     .role(Role::Button)
                     .label(toggle_label)
                     .expanded(!item.collapsed)
-                    .pressed_scale(PRESS_SCALE_COMPACT)
+                    .press(t, Press::Compact)
                     .absolute()
                     .left(pill_x)
                     .top(pill_y)

@@ -16,8 +16,8 @@ use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::input_shell::InputShell;
 use crate::look::{
-    Action, Handler, collapse_exit, held, hover, hover_selected, input_font_size, pressable, quick,
-    reveal_slip, selected_fill, slip_spring,
+    Action, Handler, Press, Pressing, collapse_exit, held, hover, hover_selected, input_font_size,
+    pressable, quick, reveal_slip, selected_fill, slip_spring,
 };
 use crate::persona::derive_initials;
 use crate::segment_track::{Segment, SegmentTrack};
@@ -1164,7 +1164,7 @@ impl<S: 'static> NavigationRail<S> {
             let mut btn = col()
                 .key(format!("{}:r:{}", self.key, it.id))
                 .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
+                .press(t, Press::Standard)
                 .label(it.spoken())
                 .selected(on)
                 .w_full()

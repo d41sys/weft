@@ -19,7 +19,7 @@ use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::date_picker::{CalendarLabels, DateValue, days_in_month};
-use crate::look::{Handler, PRESS_SCALE, hover_surface, pressable, tone_color, tone_tint};
+use crate::look::{Handler, Press, Pressing, hover_surface, pressable, tone_color, tone_tint};
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::typography::{Heading, Text, TextInk, TypeSize, TypeWeight};
 
@@ -652,7 +652,7 @@ impl<S: 'static> Calendar<S> {
                 let mut cell = col()
                     .key(format!("{k}:day:{}", day.to_iso()))
                     .role(Role::Button)
-                    .pressed_scale(PRESS_SCALE)
+                    .press(t, Press::Standard)
                     .label(self.date_words(day))
                     .selected(chosen)
                     .w(cell_w)
@@ -699,7 +699,7 @@ impl<S: 'static> Calendar<S> {
                     let mut chip = row()
                         .key(format!("{k}:event:{}:{}", e.id, day.to_iso()))
                         .role(Role::Button)
-                        .pressed_scale(PRESS_SCALE)
+                        .press(t, Press::Standard)
                         .label(e.title.clone())
                         .w_full()
                         .h(18.0)
@@ -835,7 +835,7 @@ impl<S: 'static> Calendar<S> {
                 let mut block = col()
                     .key(format!("{k}:event:{}", e.id))
                     .role(Role::Button)
-                    .pressed_scale(PRESS_SCALE)
+                    .press(t, Press::Standard)
                     .label(e.title.clone())
                     .value_text(format!("{}–{}", e.start.clock(), e.end.clock()))
                     .absolute()
@@ -953,7 +953,7 @@ impl<S: 'static> Calendar<S> {
                 let mut line = row()
                     .key(format!("{k}:event:{}:{}", e.id, day.to_iso()))
                     .role(Role::Button)
-                    .pressed_scale(PRESS_SCALE)
+                    .press(t, Press::Standard)
                     .label(e.title.clone())
                     .w_full()
                     .gap(t.spacing.s3)

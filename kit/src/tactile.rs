@@ -13,8 +13,8 @@ use weft::{
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{
-    Action, Handler, expand_spring, gentle, held, held_surface, hover, hover_surface, pressable,
-    quick, slip_spring, tone_color, tone_ink, tone_tint,
+    Action, Handler, Press, Pressing, expand_spring, gentle, held, held_surface, hover,
+    hover_surface, pressable, quick, slip_spring, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
 
@@ -130,7 +130,7 @@ impl<S: 'static> BloomMenu<S> {
             let mut btn = row()
                 .key(format!("{}:p:{}", self.key, petal.id))
                 .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
+                .press(t, Press::Standard)
                 .label(petal.label)
                 .absolute()
                 .left(px)
@@ -172,7 +172,7 @@ impl<S: 'static> BloomMenu<S> {
             .fill(c.accent)
             .hover_fill(hover_surface(t, c.accent))
             .pressed_fill(held_surface(t, c.accent))
-            .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
+            .press(t, Press::Compact)
             .animate(quick(t))
             .child(
                 row()
@@ -570,7 +570,7 @@ impl<S: 'static> CardFolder<S> {
         let mut root = el()
             .key(self.key)
             .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
+            .press(t, Press::Standard)
             .label(format!("{} folder", self.title))
             .expanded(self.open)
             .size(200.0, 118.0)
@@ -725,7 +725,7 @@ impl<S: 'static> DownloadButton<S> {
             .min_w(168.0)
             .fill(bg)
             .hover_fill(hover_surface(t, bg))
-            .pressed_scale(crate::look::PRESS_SCALE)
+            .press(t, Press::Standard)
             .border(1.0, brd)
             .radius(t.radii.medium)
             .clip()
@@ -838,7 +838,7 @@ impl<S: 'static> HoldToConfirm<S> {
             } else {
                 hover_surface(t, c.sunken)
             })
-            .pressed_scale(crate::look::PRESS_SCALE)
+            .press(t, Press::Standard)
             .border(
                 1.0,
                 if self.progress > 0.01 {
@@ -1190,7 +1190,7 @@ impl<S: 'static> MicroActionBar<S> {
                 })
                 .hover_fill(if active { tone_tint(t, tone) } else { hover(t) })
                 .pressed_fill(held(t))
-                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
+                .press(t, Press::Compact)
                 .animate(quick(t))
                 .child(
                     icon(item.icon)

@@ -7,7 +7,9 @@ use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row};
 
 use crate::choice::Tone;
 use crate::divider::Divider;
-use crate::look::{Action, held_surface, hover_surface, pressable, quick, slip_spring};
+use crate::look::{
+    Action, Press, Pressing, held_surface, hover_surface, pressable, quick, slip_spring,
+};
 use crate::tag::Tag;
 
 /// One icon tile or separator inside a [`Dock`].
@@ -129,7 +131,7 @@ impl<S: 'static> Dock<S> {
                 .pressed_fill(held_surface(t, tile_bg))
                 .border(1.0, if item.active { c.line_strong } else { c.line })
                 .hover_border(c.line_strong)
-                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
+                .press(t, Press::Compact)
                 .animate(slip_spring())
                 .child(
                     icon(glyph)

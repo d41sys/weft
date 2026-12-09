@@ -7,7 +7,9 @@ use weft::{Act, Align, Builtin, Cx, El, Key, Role, icon, row, text, wrap_row};
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::choice::Tone;
 use crate::divider::Divider;
-use crate::look::{Action, Handler, held_surface, hover_surface, pressable, quick};
+use crate::look::{
+    Action, Handler, Press, Pressing, held_surface, hover_surface, pressable, quick,
+};
 use crate::tag::Tag;
 
 /// One interactive filter facet pill inside a [`FilterBar`].
@@ -113,7 +115,7 @@ impl<S: 'static> FilterBar<S> {
                 .fill(c.raised)
                 .hover_fill(hover_surface(t, c.raised))
                 .pressed_fill(held_surface(t, c.raised))
-                .pressed_scale(crate::look::PRESS_SCALE)
+                .press(t, Press::Standard)
                 .border(1.0, if active { c.line_strong } else { c.line })
                 .animate(quick(t));
 

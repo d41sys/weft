@@ -14,7 +14,7 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::look::{
-    Handler, PRESS_SCALE, held, held_surface, hover, hover_selected, hover_surface, pressable,
+    Handler, Press, Pressing, held, held_surface, hover, hover_selected, hover_surface, pressable,
     quick, selected_fill, tone_color, tone_ink,
 };
 
@@ -447,7 +447,7 @@ impl<S: 'static> SlopeChart<S> {
                     delta_str
                 ))
                 .selected(is_sel)
-                .pressed_scale(PRESS_SCALE)
+                .press(t, Press::Standard)
                 .h(24.0)
                 .pad_xy(8.0, 0.0)
                 .gap(5.0)
@@ -911,7 +911,7 @@ impl<S: 'static> BridgeWaterfall<S> {
                 .role(Role::Button)
                 .label(format!("{}: {}", step.label, val_txt))
                 .selected(is_sel)
-                .pressed_scale(PRESS_SCALE)
+                .press(t, Press::Standard)
                 .absolute()
                 .left(bx)
                 .top(top_y)

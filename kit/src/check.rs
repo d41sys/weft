@@ -8,8 +8,8 @@ use weft::{Act, Align, Builtin, Cx, El, Key, KeyEvent, Role, col, el, icon, row,
 
 use crate::choice::{Axis, Choice, key_move, reach};
 use crate::look::{
-    Handler, control_border, held_surface, hover_surface, pop_spring, pressable, quick, snappy,
-    switch_spring,
+    Handler, Press, Pressing, control_border, held_surface, hover_surface, pop_spring, pressable,
+    quick, snappy, switch_spring,
 };
 
 /// What a checkbox shows.
@@ -145,7 +145,7 @@ impl<S: 'static> Checkbox<S> {
             } else {
                 held_surface(t, c.raised)
             })
-            .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
+            .press(t, Press::Compact)
             .animate(snappy(t))
             .center()
             .child(mark);
@@ -288,7 +288,7 @@ impl<S: 'static> Switch<S> {
             .fill(track)
             .border(1.0, track_border)
             .hover_fill(hover_track)
-            .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
+            .press(t, Press::Compact)
             .animate(quick(t))
             .align(Align::Center)
             .child(
@@ -480,7 +480,7 @@ impl<S: 'static> RadioButton<S> {
             )
             .hover_fill(hover_surface(t, c.raised))
             .pressed_fill(held_surface(t, c.raised))
-            .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
+            .press(t, Press::Compact)
             .animate(snappy(t))
             .center()
             .child(if on {

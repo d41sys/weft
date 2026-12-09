@@ -20,7 +20,8 @@ use crate::card::{CardStyle, card_frame};
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, disclosure_chevron, held, hover, pressable, quick, tone_color, tone_tint,
+    Action, Handler, Press, Pressing, disclosure_chevron, held, hover, pressable, quick,
+    tone_color, tone_tint,
 };
 use crate::segment_track::{Segment, SegmentTrack};
 
@@ -226,7 +227,7 @@ impl<S: 'static> LineNumberGutter<S> {
                 cell = pressable(
                     t,
                     cell.role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE)
+                        .press(t, Press::Standard)
                         .label(num.to_string())
                         .selected(selected)
                         .on_press_with(move |s, a| f(s, a, num)),
@@ -597,10 +598,7 @@ impl<S: 'static> CodeBlock<S> {
         let body = match self.max_height {
             Some(h) => {
                 let body = if expanded { body } else { body.max_h(h).clip() };
-                col()
-                    .w_full()
-                    .ease_height(crate::look::expand_spring())
-                    .child(body)
+                crate::look::eased_height(col().w_full()).child(body)
             }
             None => body,
         }

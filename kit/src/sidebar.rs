@@ -13,9 +13,7 @@ use crate::choice::Tone;
 use crate::disclosure::{Disclosure, DisclosureSize};
 use crate::divider::Divider;
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::{
-    collapse_exit, expand_spring, gentle, held, hover, quick, reveal_slip, selected_fill,
-};
+use crate::look::{expand_body, gentle, held, hover, quick, selected_fill};
 use crate::status_indicator::{StatusIndicator, StatusSize};
 use crate::tag::Tag;
 
@@ -297,11 +295,8 @@ impl<S: 'static> Sidebar<S> {
                 body = body.child(Divider::horizontal().build(cx));
             }
             first = false;
-            let mut sec_wrap = col()
-                .key(format!("{key}:sec:{}:wrap", section.id))
-                .w_full()
-                .clip()
-                .ease_height(expand_spring());
+            let sec_wrap = col().key(format!("{key}:sec:{}:wrap", section.id)).w_full();
+            let mut sec_rows = None;
             if !folded {
                 let order = self.on_move.as_ref().map(|m| {
                     let (m, section_id) = (Rc::clone(m), section.id.clone());
@@ -315,9 +310,7 @@ impl<S: 'static> Sidebar<S> {
                     .key(format!("{key}:sec:{}:rows", section.id))
                     .role(Role::List)
                     .label(section.title.clone())
-                    .gap(2.0)
-                    .enter(reveal_slip(-3.0))
-                    .exit(collapse_exit(t));
+                    .gap(2.0);
                 let any_icon = !rail && section.rows.iter().any(|r| r.icon.is_some());
                 for (i, r) in section.rows.iter().enumerate() {
                     let name = row_key(&r.id);
@@ -339,9 +332,9 @@ impl<S: 'static> Sidebar<S> {
                         None => item.key(name).focusable().focus_ring(c.focus_ring),
                     });
                 }
-                sec_wrap = sec_wrap.child(rows);
+                sec_rows = Some(rows);
             }
-            body = body.child(sec_wrap);
+            body = body.child(expand_body(sec_wrap, sec_rows, t));
         }
         body = body.arrow_nav(Nav::Vertical);
         if let (Some(get), Some(_), false) = (get, &self.on_rename, rail) {

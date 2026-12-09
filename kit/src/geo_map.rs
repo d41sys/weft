@@ -13,7 +13,7 @@ use weft::{
 
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::look::{Handler, PRESS_SCALE_COMPACT, pressable, quick, tone_color};
+use crate::look::{Handler, Press, Pressing, pressable, quick, tone_color};
 use crate::tag::Tag;
 
 const MAP_COLS: usize = 72;
@@ -424,7 +424,7 @@ impl<S: 'static> GeoMap<S> {
                 .role(Role::Button)
                 .label(a11y_lbl)
                 .selected(is_sel)
-                .pressed_scale(PRESS_SCALE_COMPACT)
+                .press(t, Press::Compact)
                 .absolute()
                 .left((pt.x - hit * 0.5).round())
                 .top((pt.y - hit * 0.5).round())

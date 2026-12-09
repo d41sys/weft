@@ -56,11 +56,12 @@ Examples:
 
 **Rule:**
 - Use `Button` / `IconButton` whenever possible.
-- Custom interactive buttons MUST use canonical press-scale constants from `kit/src/look.rs`:
-  - `PRESS_SCALE` (`0.98`) for standard buttons, pills, tabs, and rows
-  - `PRESS_SCALE_COMPACT` (`0.95`) for compact square icon buttons and switches
-  - `PRESS_SCALE_CARD` (`0.99`) for full clickable cards
-- Every interactive control pairs `.hover_fill(...)`, `.pressed_fill(...)`, `.pressed_scale(...)`, and `.animate(quick(t))`.
+- Custom interactive buttons MUST press through `look::Pressing::press(t, Press::X)` (the Toolbar's press: scale plus the quick `animate`):
+  - `Press::Standard` (`0.97`) for standard buttons, pills, tags and triggers
+  - `Press::Compact` (`0.95`) for compact square icon buttons, switches and checkboxes
+  - `Press::Card` (`0.99`) for full clickable cards
+- Rows never zoom: a `Disclosure` or other header that opens a section (`.expanded(..)`), an `OptionRow`, a menu, list or tree row only highlight. What opens and closes moves through `look::disclosure_body` / `expand_body` (rows of a flat tree through `look::expand_row`). `kit/tests/design_system.rs` enforces both.
+- Every interactive control pairs `.hover_fill(...)` and `.pressed_fill(...)` with the press.
 - Sibling action triggers (e.g., Menu and Popover openers) share the same `ButtonVariant` and `ButtonSize`.
 
 ---

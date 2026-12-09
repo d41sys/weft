@@ -13,7 +13,7 @@ use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::input_shell::InputShell;
 use crate::look::{
-    Handler, PRESS_SCALE, hover, overlay_surface, pressable, quick, selected_fill, tone_tint,
+    Handler, Press, Pressing, hover, overlay_surface, pressable, quick, selected_fill, tone_tint,
 };
 
 /// A calendar date (`year`, `month` in `1..=12`, `day` in `1..=31`).
@@ -451,7 +451,7 @@ impl<S: 'static> CalendarMonth<S> {
                 let mut cell = el()
                     .key(format!("{}:{}", self.key, date.to_iso()))
                     .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
+                    .press(t, Press::Standard)
                     .label(date.to_iso())
                     .selected(is_edge)
                     .fill(bg)
@@ -663,7 +663,7 @@ impl<S: 'static> DatePicker<S> {
             .build(cx)
             .expanded(self.model.open)
             .min_w(168.0)
-            .pressed_scale(PRESS_SCALE);
+            .press(t, Press::Standard);
 
         if let Some(get) = self.get {
             trig = trig.on_press_with(move |s, _| get(s).toggle());

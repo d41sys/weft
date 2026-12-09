@@ -13,7 +13,7 @@ use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
-use crate::look::{Action, Handler, hover, pressable, quick, tone_ink};
+use crate::look::{Action, Handler, Press, Pressing, hover, pressable, quick, tone_ink};
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::{Tag, TagSize};
 
@@ -272,7 +272,7 @@ impl<S: 'static> DesignSystemGallery<S> {
             row()
                 .key(format!("{}-apply", self.key))
                 .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
+                .press(t, Press::Standard)
                 .label(format!("Apply {} tokens", active_sys.name))
                 .h(32.0)
                 .pad_xy(14.0, 0.0)

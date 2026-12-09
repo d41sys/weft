@@ -8,7 +8,9 @@ use weft::{
 };
 
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
-use crate::look::{Handler, held_surface, hover_surface, pop_spring, pressable, quick, snappy};
+use crate::look::{
+    Handler, Press, Pressing, held_surface, hover_surface, pop_spring, pressable, quick, snappy,
+};
 use crate::tag::Tag;
 
 /// One selectable option inside a [`RadioCards`] group.
@@ -233,7 +235,7 @@ impl<S: 'static> RadioCards<S> {
             }
 
             if !off {
-                item = item.pressed_scale(crate::look::PRESS_SCALE_CARD);
+                item = item.press(t, Press::Card);
                 if let Some(ref f) = self.on_select {
                     let f = Rc::clone(f);
                     item = item.on_press_with(move |s, a| f(s, a, i));

@@ -11,7 +11,7 @@ use weft::{
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
-use crate::look::{Handler, pressable, quick, tone_tint};
+use crate::look::{Handler, Press, Pressing, pressable, quick, tone_tint};
 use crate::status_indicator::{StatusIndicator, StatusSize};
 
 /// One node box inside a [`NodeGraph`].
@@ -312,7 +312,7 @@ impl<S: 'static> NodeGraph<S> {
             let mut card = col()
                 .key(format!("{key_str}:node:{}", node.id))
                 .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
+                .press(t, Press::Standard)
                 .label(node.title.clone())
                 .absolute()
                 .left(node.pos.x)

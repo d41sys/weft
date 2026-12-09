@@ -10,7 +10,7 @@ use weft::{
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
-use crate::look::{Handler, pressable};
+use crate::look::{Handler, Press, Pressing, pressable};
 
 /// One color stop in a [`GradientEditor`].
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -124,7 +124,7 @@ impl<S: 'static> GradientEditor<S> {
             let mut pin = el()
                 .key(format!("{key_str}:stop:{i}"))
                 .role(Role::Slider)
-                .pressed_scale(crate::look::PRESS_SCALE)
+                .press(t, Press::Standard)
                 .label(format!("Stop {} position", i + 1))
                 .range(f64::from(st.pos), 0.0, 1.0, 0.05)
                 .value_text(format!("{:.0}%", st.pos * 100.0))

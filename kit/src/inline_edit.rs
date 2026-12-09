@@ -9,7 +9,7 @@ use weft::{Act, Align, Builtin, Color, Cx, El, Key, KeyEvent, Role, icon, row, t
 use crate::button::IconButton;
 use crate::choice::Tone;
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::{Handler, held, hover, pressable, quick};
+use crate::look::{Handler, Press, Pressing, held, hover, pressable, quick};
 
 /// Persistent editing state for an [`InlineEdit`] control.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -224,7 +224,7 @@ impl<S: 'static> InlineEdit<S> {
         let mut display = row()
             .key(self.key.clone())
             .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
+            .press(t, Press::Standard)
             .label(format!("{}: {}", self.label, shown))
             .w_full()
             .min_h((size + 18.0).max(34.0))

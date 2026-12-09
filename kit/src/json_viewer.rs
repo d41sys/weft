@@ -10,8 +10,7 @@ use weft::{Act, Align, Color, Cx, El, Family, Key, KeyEvent, Role, col, row, tex
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{
-    Handler, collapse_exit, disclosure_chevron, expand_spring, held, hover, pressable, quick,
-    reveal_slip, tone_ink,
+    Handler, disclosure_chevron, expand_body, held, hover, pressable, quick, tone_ink,
 };
 
 /// Typed JSON-like value tree rendered by [`JsonViewer`].
@@ -413,18 +412,13 @@ fn render_node<S: 'static>(
         return header_row;
     }
 
-    let mut wrap = col()
-        .key(format!("{root_key}:{path}:wrap"))
-        .w_full()
-        .clip()
-        .ease_height(expand_spring());
+    let wrap = col().key(format!("{root_key}:{path}:wrap")).w_full();
+    let mut shown = None;
     if is_open {
         let mut kids = col()
             .key(format!("{root_key}:{path}:kids"))
             .w_full()
-            .gap(1.0)
-            .enter(reveal_slip(-3.0))
-            .exit(collapse_exit(t));
+            .gap(1.0);
         match val {
             JsonValue::Object(entries) => {
                 for (k, v) in entries {
@@ -465,9 +459,13 @@ fn render_node<S: 'static>(
             }
             _ => {}
         }
-        wrap = wrap.child(kids);
+        shown = Some(kids);
     }
-    col().w_full().gap(1.0).child(header_row).child(wrap)
+    col()
+        .w_full()
+        .gap(1.0)
+        .child(header_row)
+        .child(expand_body(wrap, shown, t))
 }
 
 #[cfg(test)]

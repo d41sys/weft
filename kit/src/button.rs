@@ -11,8 +11,8 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, PRESS_SCALE, PRESS_SCALE_COMPACT, held, held_surface, hover, hover_selected,
-    hover_surface, pressable, quick, selected_fill, slip_spring, solid_danger_fill, tone_ink,
+    Action, Press, Pressing, held, held_surface, hover, hover_selected, hover_surface, pressable,
+    quick, selected_fill, slip_spring, solid_danger_fill, tone_ink,
 };
 use crate::progress::Spinner;
 
@@ -302,7 +302,7 @@ impl<S: 'static> Parts<S> {
 
     /// The button without its content: its box, its colours, and what a press does. `label` is
     /// the name tools have of it.
-    fn frame(&self, cx: &Cx, press_scale: f32) -> (El<S>, Skin) {
+    fn frame(&self, cx: &Cx, press: Press) -> (El<S>, Skin) {
         let t = cx.theme();
         let skin = self.skin(t);
         let mut b = row()
@@ -338,7 +338,7 @@ impl<S: 'static> Parts<S> {
             b = b
                 .hover_fill(skin.hover)
                 .pressed_fill(skin.pressed)
-                .pressed_scale(press_scale);
+                .press(t, press);
             if let Some(f) = &self.on_press {
                 let f = Rc::clone(f);
                 b = b.on_press_with(move |s, a| f(s, a));
@@ -508,7 +508,7 @@ impl<S: 'static> Button<S> {
     /// Builds the button element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let (b, skin) = self.parts.frame(cx, PRESS_SCALE);
+        let (b, skin) = self.parts.frame(cx, Press::Standard);
         let size = self.parts.size;
         if self.stacked {
             return self.build_stacked(cx, b, skin);
@@ -602,7 +602,7 @@ impl<S: 'static> IconButton<S> {
 
     /// Builds the icon button element.
     pub fn build(self, cx: &Cx) -> El<S> {
-        let (b, skin) = self.parts.frame(cx, PRESS_SCALE_COMPACT);
+        let (b, skin) = self.parts.frame(cx, Press::Compact);
         let side = self.parts.size.height();
         let b = if self.parts.joined.is_some() {
             b.w(side)

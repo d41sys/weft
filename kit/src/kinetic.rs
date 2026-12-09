@@ -14,8 +14,8 @@ use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, expand_spring, held, hover, hover_selected, ink_on_fill, pressable, quick,
-    selected_fill, tone_color, tone_ink, tone_on_surface, tone_tint,
+    Action, Handler, Press, Pressing, expand_spring, held, hover, hover_selected, ink_on_fill,
+    pressable, quick, selected_fill, tone_color, tone_ink, tone_on_surface, tone_tint,
 };
 use crate::progress::ProgressBar;
 use crate::segment_track::{Segment, SegmentTrack};
@@ -161,7 +161,7 @@ impl<S: 'static> DynamicIsland<S> {
             let mut close_btn = row()
                 .key(format!("{}:collapse", self.key))
                 .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
+                .press(t, Press::Standard)
                 .label("Collapse island")
                 .size(20.0, 20.0)
                 .center()
@@ -216,7 +216,7 @@ impl<S: 'static> DynamicIsland<S> {
             let mut act_btn = row()
                 .key(format!("{}:act", self.key))
                 .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
+                .press(t, Press::Standard)
                 .label("Inspect build")
                 .h(26.0)
                 .pad_xy(10.0, 0.0)

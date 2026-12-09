@@ -14,7 +14,8 @@ use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{
-    Handler, held, hover, pressable, quick, slide_exit, slide_slip, slip_spring, tone_color,
+    Handler, Press, Pressing, Travel, held, hover, pressable, quick, slip_spring, switch_in,
+    tone_color,
 };
 use crate::tag::Tag;
 
@@ -212,27 +213,23 @@ impl<S: 'static> Carousel<S> {
                 self.slides.swap_remove(current)
             };
             let fade = self.mode == CarouselMode::Fade;
-            let (enter, exit) = if fade {
-                let motion = Motion::ease(t.motion.slow.max(0.2));
-                (Transition::fade(motion), Transition::fade(motion))
-            } else {
-                (slide_slip(), slide_exit(t))
-            };
-            let mut slide = col()
-                .key(format!("{key}:slide:{current}"))
-                .align(Align::Center)
-                .enter(enter)
-                .exit(exit)
-                .child(active_slide);
+            let slide_key = format!("{key}:slide:{current}");
+            let mut slide = col().align(Align::Center).child(active_slide);
             if fade {
+                let motion = Motion::ease(t.motion.slow.max(0.2));
                 // The slides lie on one another, so the one going and the one coming cross.
                 slide = slide
+                    .key(slide_key)
+                    .enter(Transition::fade(motion))
+                    .exit(Transition::fade(motion))
                     .absolute()
                     .left(0.0)
                     .top(0.0)
                     .right(0.0)
                     .bottom(0.0)
                     .center();
+            } else {
+                slide = switch_in(slide_key, Travel::Forward, t, slide);
             }
             row()
                 .w_full()
@@ -253,7 +250,7 @@ impl<S: 'static> Carousel<S> {
             let mut d = el()
                 .key(format!("{key}:dot{i}"))
                 .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
+                .press(t, Press::Standard)
                 .label(format!("Slide {}", i + 1))
                 .size(if on { 18.0 } else { 6.0 }, 6.0)
                 .radius(t.radii.pill)
@@ -561,7 +558,7 @@ impl<S: 'static> Steps<S> {
                     item_row
                         .key(format!("{}:st{i}", self.key))
                         .role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE)
+                        .press(t, Press::Standard)
                         .label(title_text)
                         .pad_xy(4.0, 2.0)
                         .radius(t.radii.small)
@@ -787,7 +784,7 @@ impl<S: 'static> Rating<S> {
                 .cursor(Cursor::Pointer)
                 .hover_fill(hover(t))
                 .pressed_fill(held(t))
-                .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
+                .press(t, Press::Compact)
                 .animate(quick(t))
                 .child(star_el);
             if let Some(cb) = &self.on_change {

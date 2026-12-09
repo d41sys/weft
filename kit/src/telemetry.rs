@@ -12,8 +12,8 @@ use weft::{
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{
-    Handler, gentle, held, hover, hover_selected, hover_surface, pressable, quick, selected_fill,
-    tone_color,
+    Handler, Press, Pressing, gentle, held, hover, hover_selected, hover_surface, pressable, quick,
+    selected_fill, tone_color,
 };
 use crate::tag::{Tag, TagSize};
 
@@ -144,7 +144,7 @@ impl<S: 'static> Tracker<S> {
                 let mut slot = col()
                     .key(format!("{}:s{i}", self.key))
                     .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
+                    .press(t, Press::Standard)
                     .label(sl.label)
                     .grow(1.0)
                     .h(self.height)
@@ -583,7 +583,7 @@ impl<S: 'static> CategoryBar<S> {
                     row()
                         .key(format!("{}:cat:{i}", self.key))
                         .role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE)
+                        .press(t, Press::Standard)
                         .label(format!("Highlight {}", sl.label))
                         .w_full()
                         .pad_xy(8.0, 6.0)
@@ -778,7 +778,7 @@ impl<S: 'static> CategoryBar<S> {
                     t,
                     chip.key(format!("{}:cat:{i}", self.key))
                         .role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE)
+                        .press(t, Press::Standard)
                         .label(format!("Highlight {}", sl.label))
                         .pad_xy(6.0, 2.0)
                         .radius(t.radii.small)

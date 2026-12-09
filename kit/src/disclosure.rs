@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, icon, row, text};
 
-use crate::look::{Action, PRESS_SCALE, disclosure_chevron, held, hover, pressable, quick};
+use crate::look::{Action, disclosure_chevron, held, hover, pressable, quick};
 
 /// How big a [`Disclosure`] is.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -138,10 +138,7 @@ impl<S: 'static> Disclosure<S> {
         };
         head = head.children(self.trailing);
         if !self.disabled {
-            head = head
-                .hover_fill(hover(t))
-                .pressed_fill(held(t))
-                .pressed_scale(PRESS_SCALE);
+            head = head.hover_fill(hover(t)).pressed_fill(held(t));
             if let Some(f) = self.on_press {
                 head = head.on_press_with(move |s, a| f(s, a));
             }
