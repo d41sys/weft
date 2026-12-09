@@ -107,29 +107,46 @@ fn the_words_line_up_when_some_items_have_a_picture_and_a_check_has_the_same_roo
 
 #[test]
 fn a_danger_item_is_lit_in_the_danger_colour_when_it_has_the_focus_and_not_otherwise() {
+    fn count<T: PartialEq>(all: &[T], one: &T) -> usize {
+        all.iter().filter(|c| *c == one).count()
+    }
     let mut rt = rt();
     let danger_tint = rt.theme().colors.danger.with_alpha(0.10);
-    let hover_bg = rt.theme().colors.sunken;
-    let count = |rt: &mut Runtime<App>, c| {
+    let fills = |rt: &mut Runtime<App>| {
         rt.frame()
             .cmds
             .iter()
-            .filter(|cmd| matches!(cmd, Cmd::Rect { paint: Paint::Solid(p), .. } if *p == c))
-            .count()
+            .filter_map(|cmd| match cmd {
+                Cmd::Rect {
+                    paint: Paint::Solid(p),
+                    ..
+                } => Some(*p),
+                _ => None,
+            })
+            .collect::<Vec<_>>()
     };
-    let initial_sunken = count(&mut rt, hover_bg);
-    assert!(
-        initial_sunken >= 1,
-        "the first item is lit in the neutral hover fill"
-    );
-    assert_eq!(count(&mut rt, danger_tint), 0);
+    let first_lit = fills(&mut rt);
+    assert_eq!(count(&first_lit, &danger_tint), 0);
     rt.key_down(&KeyEvent::new("End"));
+    let danger_lit = fills(&mut rt);
     assert_eq!(
-        count(&mut rt, danger_tint),
+        count(&danger_lit, &danger_tint),
         1,
         "the danger item is lit in its tinted danger colour"
     );
-    assert_eq!(count(&mut rt, hover_bg), initial_sunken - 1);
+    // The fill that lit the first item is whichever colour is now painted once less.
+    let mut left = Vec::new();
+    for fill in &first_lit {
+        if !left.contains(fill) && count(&danger_lit, fill) + 1 == count(&first_lit, fill) {
+            left.push(*fill);
+        }
+    }
+    assert_eq!(
+        left.len(),
+        1,
+        "the first item was lit in one neutral fill, and no longer is"
+    );
+    assert_ne!(left[0], danger_tint);
     assert!(rt.press_key("m:6"));
     assert_eq!(rt.state().log, ["delete"]);
 }

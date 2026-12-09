@@ -86,7 +86,7 @@ mod mac {
         MTLRenderPipelineState, MTLResourceOptions, MTLScissorRect, MTLSize, MTLStorageMode,
         MTLStoreAction, MTLTexture, MTLTextureDescriptor, MTLTextureUsage,
     };
-    use weft_base::{Color, Point, Rect};
+    use weft_base::{Color, Rect};
     use weft_gfx::{Cmd, DisplayList, Paint, RgbaImage};
     use weft_text::{FontSystem, GlyphRasterKey};
 
@@ -1066,11 +1066,5 @@ fragment float4 glyph_frag(
             width: nx1.saturating_sub(nx0),
             height: ny1.saturating_sub(ny0),
         }
-    }
-
-    /// Convenience helper for translating a point by an offset (kept for callers inspecting metal coords).
-    #[allow(dead_code)]
-    fn _offset_point(p: Point, dx: f32, dy: f32) -> Point {
-        Point::new(p.x + dx, p.y + dy)
     }
 }
