@@ -225,15 +225,12 @@ generic @0,0,1100,900
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Modules / NotificationCenter"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,56.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -258,6 +255,7 @@ generic @0,0,1100,900
          generic @302,260,418,36
           tablist #notifs:tabs @308,264,144.07,28 lb="Filter notifications"
            tab #notifs:tab:All @312,268,42.28,20 lb="All" tab
+            generic #notifs:tabs:pill:0 @312,268,42.28,20
             text @325,270,16.28,16 t="All"
            tab #notifs:tab:Unread @355.28,268,92.79,20 lb="Unread (2)" tab
             text @368.28,270,66.79,16 t="Unread (2)"
@@ -311,6 +309,7 @@ generic @0,0,1100,900
           tab #notifs-unread:tab:All @312,675,41.79,20 lb="All" tab
            text @325,677,15.79,16 t="All"
           tab #notifs-unread:tab:Unread @354.79,675,93.96,20 lb="Unread (2)" tab
+           generic #notifs-unread:tabs:pill:1 @354.79,675,93.96,20
            text @367.79,677,67.96,16 t="Unread (2)"
          generic @456.75,685,167.92,0
          button #notifs-unread:mark-all @628.67,673,85.33,24 lb="Mark all read" tab

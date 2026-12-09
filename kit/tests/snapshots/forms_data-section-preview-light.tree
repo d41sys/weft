@@ -165,15 +165,12 @@ generic @0,0,1100,900
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Data / SectionPreview"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,56.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -200,6 +197,7 @@ generic @0,0,1100,900
            tab #section-preview-demo-sec-PortfolioOpener @322,280,125.97,20 lb="Portfolio opener" tab
             text @335,282,99.97,16 t="Portfolio opener"
            tab #section-preview-demo-sec-EditorialSplit @448.97,280,108.85,20 lb="Editorial split" tab
+            generic #section-preview-demo-sections:pill:1 @448.97,280,108.85,20
             text @461.97,282,82.85,16 t="Editorial split"
            tab #section-preview-demo-sec-Interactive404 @558.82,280,120.89,20 lb="Interactive 404" tab
             text @571.82,282,94.89,16 t="Interactive 404"
@@ -209,6 +207,7 @@ generic @0,0,1100,900
            button #section-preview-demo-vp-Desktop @811.27,280,77.69,20 lb="Desktop" ck=false tab
             text @824.27,282,51.69,16 t="Desktop"
            button #section-preview-demo-vp-Tablet @889.95,280,64.95,20 lb="Tablet" ck tab
+            generic #section-preview-demo-viewports:pill:1 @889.95,280,64.95,20
             text @902.95,282,38.95,16 t="Tablet"
            button #section-preview-demo-vp-Mobile @955.91,280,67.5,20 lb="Mobile" ck=false tab
             text @968.91,282,41.5,16 t="Mobile"

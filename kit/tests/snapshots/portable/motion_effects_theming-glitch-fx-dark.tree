@@ -123,15 +123,12 @@ generic @0,0,1100,900
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Effects / GlitchFx"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,56.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -172,15 +169,12 @@ generic @0,0,1100,900
           image @313,498,14,14 deco
           text @333,497,26.27,16 t="Play"
          radiogroup #glitch-fx-intensity @387.27,489,234.4,32 lb="Intensity"
-          generic #glitch-fx-intensity:glide @391.27,493,226.4,24
-           generic #glitch-fx-intensity:pre @391.27,493,150.27,24
-           generic #glitch-fx-intensity:pill @541.54,493,76.13,24
-           generic #glitch-fx-intensity:post @617.67,493,0,24
           radio #glitch-fx-intensity:0 @391.27,493,74.8,24 lb="Soft" ck=false tab
            text @416.1,497,25.14,16 t="Soft"
           radio #glitch-fx-intensity:1 @467.07,493,74.8,24 lb="Normal" ck=false tab
            text @481.93,497,45.08,16 t="Normal"
           radio #glitch-fx-intensity:2 @542.87,493,74.8,24 lb="Hard" ck tab
+           generic #glitch-fx-intensity:pill:2 @542.87,493,74.8,24
            text @565.2,497,30.15,16 t="Hard"
       generic @301,533,758,18
        generic @301,533,758,18

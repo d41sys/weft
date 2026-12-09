@@ -225,15 +225,12 @@ generic @0,0,1100,900
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Modules / VoiceVisualizer"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,56.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -260,10 +257,6 @@ generic @0,0,1100,900
       generic @301,262,758,240
        generic @301,262,758,240
         radiogroup #voice-visualizer-state @301,262,758,36 lb="Voice state"
-         generic #voice-visualizer-state:glide @305,266,750,28
-          generic #voice-visualizer-state:pre @305,266,561.75,28
-          generic #voice-visualizer-state:pill @866.75,266,188.25,28
-          generic #voice-visualizer-state:post @1055,266,0,28
          radio #voice-visualizer-state:0 @305,266,186.75,28 lb="Idle" ck=false tab
           text @387.13,272,22.49,16 t="Idle"
          radio #voice-visualizer-state:1 @492.75,266,186.75,28 lb="Listening" ck=false tab
@@ -271,6 +264,7 @@ generic @0,0,1100,900
          radio #voice-visualizer-state:2 @680.5,266,186.75,28 lb="Thinking" ck=false tab
           text @746.96,272,53.82,16 t="Thinking"
          radio #voice-visualizer-state:3 @868.25,266,186.75,28 lb="Speaking" ck tab
+          generic #voice-visualizer-state:pill:3 @868.25,266,186.75,28
           text @932.26,272,58.73,16 t="Speaking"
         generic @301,310,758,162
          button #voice-visualizer-orb @301,310,126,162 lb="Voice: Speaking" tab

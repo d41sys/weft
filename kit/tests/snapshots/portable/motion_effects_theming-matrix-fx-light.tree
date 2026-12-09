@@ -123,15 +123,12 @@ generic @0,0,1100,900 hov
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Effects / MatrixFx"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,56.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -171,13 +168,10 @@ generic @0,0,1100,900 hov
           image @313,523,14,14 deco
           text @333,522,41.85,16 t="Replay"
          radiogroup #matrix-fx-from @402.85,514,310.2,32 lb="From"
-          generic #matrix-fx-from:glide @406.85,518,302.2,24
-           generic #matrix-fx-from:pre @406.85,518,75.3,24
-           generic #matrix-fx-from:pill @482.15,518,76.3,24
-           generic #matrix-fx-from:post @558.45,518,150.6,24
           radio #matrix-fx-from:0 @406.85,518,74.8,24 lb="Center" ck=false tab
            text @423.27,522,41.95,16 t="Center"
           radio #matrix-fx-from:1 @482.65,518,74.8,24 lb="Top" ck tab
+           generic #matrix-fx-from:pill:1 @482.65,518,74.8,24
            text @508.25,522,23.59,16 t="Top"
           radio #matrix-fx-from:2 @558.45,518,74.8,24 lb="Left" ck=false tab
            text @583.91,522,23.87,16 t="Left"

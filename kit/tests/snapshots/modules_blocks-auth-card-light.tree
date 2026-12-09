@@ -107,15 +107,12 @@ generic @0,0,1100,900
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Blocks / AuthCard"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,56.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -138,11 +135,8 @@ generic @0,0,1100,900
        generic @301,259,758,305
         region #auth @301,259,400,275 lb="Authentication"
          tablist #auth:mode @318,276,366,32 lb="Authentication mode"
-          generic #auth:mode:glide @322,280,358,24
-           generic #auth:mode:pre @322,280,0,24
-           generic #auth:mode:pill @322,280,179.5,24
-           generic #auth:mode:post @501.5,280,178.5,24
           tab #auth:mode:SignIn @322,280,178.5,24 lb="Sign in" tab
+           generic #auth:mode:pill:0 @322,280,178.5,24
            text @389.89,284,42.72,16 t="Sign in"
           tab #auth:mode:SignUp @501.5,280,178.5,24 lb="Create account" tab
            text @543.33,284,94.83,16 t="Create account"

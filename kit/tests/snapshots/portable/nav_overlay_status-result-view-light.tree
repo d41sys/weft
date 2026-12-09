@@ -103,15 +103,12 @@ generic @0,0,1100,900
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Status & feedback / ResultView"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,56.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -133,10 +130,6 @@ generic @0,0,1100,900
       generic @301,259,758,297
        generic @301,259,758,297
         radiogroup #result-view-kind @301,259,758,32 lb="Result"
-         generic #result-view-kind:glide @305,263,750,24
-          generic #result-view-kind:pre @305,263,561.75,24
-          generic #result-view-kind:pill @866.75,263,188.25,24
-          generic #result-view-kind:post @1055,263,0,24
          radio #result-view-kind:0 @305,263,186.75,24 lb="Success" ck=false tab
           text @371.94,267,52.86,16 t="Success"
          radio #result-view-kind:1 @492.75,263,186.75,24 lb="Info" ck=false tab
@@ -144,6 +137,7 @@ generic @0,0,1100,900
          radio #result-view-kind:2 @680.5,263,186.75,24 lb="Warning" ck=false tab
           text @747.93,267,51.89,16 t="Warning"
          radio #result-view-kind:3 @868.25,263,186.75,24 lb="Error" ck tab
+          generic #result-view-kind:pill:3 @868.25,263,186.75,24
           text @946.07,267,31.11,16 t="Error"
         region #result-view-live @301,307,758,215 lb="Deploy failed"
          generic @656,332,48,48

@@ -225,15 +225,12 @@ generic @0,0,1100,900
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Modules / Annunciator"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,56.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -355,6 +352,7 @@ generic @0,0,1100,900
         generic @302,676,756,44
          group #annunciator-alarms:filters @316,684,575.14,28 lb="Alarm filter"
           button #annunciator-alarms:filter-all @320,688,63.9,20 lb="All (4)" ck tab
+           generic #annunciator-alarms:filters:pill:0 @320,688,63.9,20
            text @333,690,37.9,16 t="All (4)"
           button #annunciator-alarms:filter-waiting @384.9,688,93.64,20 lb="Waiting (2)" ck=false tab
            text @397.9,690,67.64,16 t="Waiting (2)"

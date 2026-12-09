@@ -225,15 +225,12 @@ generic @0,0,1100,900
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Modules / PricingTable"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,56.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -260,6 +257,7 @@ generic @0,0,1100,900
            tab #pricing:cyc:Monthly @305,263,76.64,24 lb="Monthly" tab
             text @318,267,50.64,16 t="Monthly"
            tab #pricing:cyc:Annual @382.64,263,70.19,24 lb="Annual" tab
+            generic #pricing:cycle:pill:1 @382.64,263,70.19,24
             text @395.64,267,44.19,16 t="Annual"
           generic @464.83,265,71.49,20
            text @473.83,268,53.49,14 t="Save 20%"

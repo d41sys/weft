@@ -123,15 +123,12 @@ generic @0,0,1100,900
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Effects / GradientFx"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,56.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -180,15 +177,12 @@ generic @0,0,1100,900
           image @399.06,522,14,14 deco
           text @419.06,521,110.67,16 t="New arrangement"
          radiogroup #gradient-fx-grain @557.74,513,187.6,32 lb="Grain"
-          generic #gradient-fx-grain:glide @561.74,517,179.6,24
-           generic #gradient-fx-grain:pre @561.74,517,119.07,24
-           generic #gradient-fx-grain:pill @680.8,517,60.53,24
-           generic #gradient-fx-grain:post @741.34,517,0,24
           radio #gradient-fx-grain:0 @561.74,517,59.2,24 lb="None" ck=false tab
            text @575.01,521,32.65,16 t="None"
           radio #gradient-fx-grain:1 @621.94,517,59.2,24 lb="Some" ck=false tab
            text @633.96,521,35.15,16 t="Some"
           radio #gradient-fx-grain:2 @682.14,517,59.2,24 lb="Full" ck tab
+           generic #gradient-fx-grain:pill:2 @682.14,517,59.2,24
            text @700.46,521,22.55,16 t="Full"
       generic #gradient-fx-basic:code @301,557,758,36
        button #gradient-fx-basic:code:header @301,557,758,36 lb="Code" tab

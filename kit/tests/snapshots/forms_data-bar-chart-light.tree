@@ -165,15 +165,12 @@ generic @0,0,1100,900
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Data / BarChart"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,56.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -415,11 +412,8 @@ generic @0,0,1100,900
       generic @301,1460,758,299
        generic @301,1460,758,299
         radiogroup #bar-chart-state @301,1460,758,36 lb="State"
-         generic #bar-chart-state:glide @305,1464,750,28
-          generic #bar-chart-state:pre @305,1464,0,28
-          generic #bar-chart-state:pill @305,1464,188.25,28
-          generic #bar-chart-state:post @493.25,1464,561.75,28
          radio #bar-chart-state:0 @305,1464,186.75,28 lb="Data" ck tab
+          generic #bar-chart-state:pill:0 @305,1464,186.75,28
           text @383.69,1470,29.37,16 t="Data"
          radio #bar-chart-state:1 @492.75,1464,186.75,28 lb="Loading" ck=false tab
           text @561.48,1470,49.28,16 t="Loading"

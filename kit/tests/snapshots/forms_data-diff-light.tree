@@ -165,15 +165,12 @@ generic @0,0,1100,900
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Data / Diff"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,56.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -196,13 +193,10 @@ generic @0,0,1100,900
        generic @301,259,758,498
         generic @301,259,758,36
          radiogroup #diff-mode @301,259,236.6,36 lb="Layout"
-          generic #diff-mode:glide @305,263,228.6,28
-           generic #diff-mode:pre @305,263,113.8,28
-           generic #diff-mode:pill @418.8,263,114.8,28
-           generic #diff-mode:post @533.6,263,0,28
           radio #diff-mode:0 @305,263,113.8,28 lb="One column" ck=false tab
            text @324.82,269,74.15,16 t="One column"
           radio #diff-mode:1 @419.8,263,113.8,28 lb="Two columns" ck tab
+           generic #diff-mode:pill:1 @419.8,263,113.8,28
            text @435.32,269,82.75,16 t="Two columns"
          text #diff-counts @549.6,268,48.22,18 t="+10 -2"
         list #diff-demo @301,307,758,420 lb="Changes to cache.rs" tab sc=0,0,0,522 ls=39,0,38

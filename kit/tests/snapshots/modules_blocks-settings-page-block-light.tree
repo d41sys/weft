@@ -107,15 +107,12 @@ generic @0,0,1100,900
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Blocks / SettingsPageBlock"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,56.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -145,12 +142,12 @@ generic @0,0,1100,900
              image @330,282,12,12 deco
              text @342,276,109.45,24 t="General"
            tab #prefs:tab:ApiKeys @316,306,135.45,28 lb="API Keys"
-            generic #prefs:tab:ApiKeys:bar @316.6,315.2,0.8,9.6
+            generic @316,308,2,24
             generic @322,308,129.45,24
              image @330,314,12,12 deco
              text @342,308,109.45,24 t="API Keys"
            tab #prefs:tab:Billing @316,338,135.45,28 lb="Billing & Usage"
-            generic #prefs:tab:Billing:bar @316.6,347.2,0.8,9.6
+            generic @316,340,2,24
             generic @322,340,129.45,24
              image @330,346,12,12 deco
              text @342,340,109.45,24 t="Billing & Usage"

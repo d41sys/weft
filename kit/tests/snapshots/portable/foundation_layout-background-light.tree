@@ -95,15 +95,12 @@ generic @0,0,1100,900
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Surfaces / Background"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,56.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -130,11 +127,8 @@ generic @0,0,1100,900
       generic @301,262,758,416
        generic @301,262,758,416
         radiogroup #background-mask @301,262,758,32 lb="Mask"
-         generic #background-mask:glide @305,266,750,24
-          generic #background-mask:pre @305,266,0,24
-          generic #background-mask:pill @305,266,375.5,24
-          generic #background-mask:post @680.5,266,374.5,24
          radio #background-mask:0 @305,266,374.5,24 lb="Masked" ck tab
+          generic #background-mask:pill:0 @305,266,374.5,24
           text @467.5,270,49.51,16 t="Masked"
          radio #background-mask:1 @680.5,266,374.5,24 lb="Unmasked" ck=false tab
           text @834.74,270,66.02,16 t="Unmasked"

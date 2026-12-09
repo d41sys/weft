@@ -99,15 +99,12 @@ generic @0,0,1100,900 hov
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Layout / Section"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,56.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -134,13 +131,10 @@ generic @0,0,1100,900 hov
       generic @301,261,758,394
        generic @301,261,758,394
         radiogroup #section-layout @301,261,758,32 lb="Layout"
-         generic #section-layout:glide @305,265,750,24
-          generic #section-layout:pre @305,265,149.8,24
-          generic #section-layout:pill @454.8,265,150.8,24
-          generic #section-layout:post @605.6,265,449.4,24
          radio #section-layout:0 @305,265,149.2,24 lb="Stack" ck=false tab
           text @362.03,269,35.14,16 t="Stack"
          radio #section-layout:1 @455.2,265,149.2,24 lb="Split" ck tab
+          generic #section-layout:pill:1 @455.2,265,149.2,24
           text @515.42,269,28.75,16 t="Split"
          radio #section-layout:2 @605.4,265,149.2,24 lb="SplitReverse" ck=false tab
           text @641.2,269,77.6,16 t="SplitReverse"

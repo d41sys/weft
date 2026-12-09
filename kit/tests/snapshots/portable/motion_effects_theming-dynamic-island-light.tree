@@ -101,15 +101,12 @@ generic @0,0,1100,900
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Motion / DynamicIsland"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,56.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -153,6 +150,7 @@ generic @0,0,1100,900
           tab #dynamic-island-demo:st:Activity @644.3,375,65.97,16 lb="Activity" tab
            text @657.3,376,39.97,14 t="Activity"
           tab #dynamic-island-demo:st:Expanded @711.26,375,79.17,16 lb="Expanded" tab
+           generic #dynamic-island-demo:states:pill:2 @711.26,375,79.17,16
            text @724.26,376,53.17,14 t="Expanded"
         generic @301,407,758,32
          button #dynamic-island-next @301,407,87.36,32 lb="Next state" tab
@@ -189,6 +187,7 @@ generic @0,0,1100,900
          tab #dynamic-island-warning:st:Compact @569.37,717,73.73,16 lb="Compact" tab
           text @582.37,718,47.73,14 t="Compact"
          tab #dynamic-island-warning:st:Activity @644.1,717,66.93,16 lb="Activity" tab
+          generic #dynamic-island-warning:states:pill:1 @644.1,717,66.93,16
           text @657.1,718,40.93,14 t="Activity"
          tab #dynamic-island-warning:st:Expanded @712.03,717,78.59,16 lb="Expanded" tab
           text @725.03,718,52.59,14 t="Expanded"

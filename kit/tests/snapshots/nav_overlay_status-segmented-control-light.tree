@@ -153,15 +153,12 @@ generic @0,0,1100,900
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Navigation / SegmentedControl"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,56.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -189,15 +186,12 @@ generic @0,0,1100,900
       generic @301,261,758,66
        generic @301,261,758,66
         radiogroup #segmented-control-range @301,261,360,36 lb="Range"
-         generic #segmented-control-range:glide @305,265,352,28
-          generic #segmented-control-range:pre @305,265,175.5,28
-          generic #segmented-control-range:pill @480.5,265,88.75,28
-          generic #segmented-control-range:post @569.25,265,87.75,28
          radio #segmented-control-range:0 @305,265,87.25,28 lb="Day" ck=false tab
           text @336.76,271,23.73,16 t="Day"
          radio #segmented-control-range:1 @393.25,265,87.25,28 lb="Week" ck=false tab
           text @419.74,271,34.26,16 t="Week"
          radio #segmented-control-range:2 @481.5,265,87.25,28 lb="Month" ck tab
+          generic #segmented-control-range:pill:2 @481.5,265,87.25,28
           text @505,271,40.25,16 t="Month"
          radio #segmented-control-range:3 @569.75,265,87.25,28 lb="Year" ck=false tab
           text @599.65,271,27.46,16 t="Year"
@@ -217,11 +211,8 @@ generic @0,0,1100,900
       generic @301,505,758,36
        generic @301,505,758,36
         radiogroup #segmented-control-layout @301,505,271,36 lb="Layout"
-         generic #segmented-control-layout:glide @305,509,263,28
-          generic #segmented-control-layout:pre @305,509,0,28
-          generic #segmented-control-layout:pill @305,509,88.33,28
-          generic #segmented-control-layout:post @393.33,509,174.67,28
          radio #segmented-control-layout:0 @305,509,87,28 lb="List" ck tab
+          generic #segmented-control-layout:pill:0 @305,509,87,28
           image @326.96,516,14,14 deco
           text @346.96,515,23.08,16 t="List"
          radio #segmented-control-layout:1 @393,509,87,28 lb="Grid" ck=false tab
@@ -231,11 +222,8 @@ generic @0,0,1100,900
           image @496.15,516,14,14 deco
           text @516.15,515,36.7,16 t="Board"
         radiogroup #segmented-control-layout-icons @588,505,106,36 lb="Layout"
-         generic #segmented-control-layout-icons:glide @592,509,98,28
-          generic #segmented-control-layout-icons:pre @592,509,0,28
-          generic #segmented-control-layout-icons:pill @592,509,33.33,28
-          generic #segmented-control-layout-icons:post @625.33,509,64.67,28
          radio #segmented-control-layout-icons:0 @592,509,32,28 lb="List" ck tab
+          generic #segmented-control-layout-icons:pill:0 @592,509,32,28
           image @601,516,14,14 deco
          radio #segmented-control-layout-icons:1 @625,509,32,28 lb="Grid" ck=false tab
           image @634,516,14,14 deco
@@ -256,57 +244,42 @@ generic @0,0,1100,900
       generic @301,719,758,220
        generic @301,719,758,220
         radiogroup #segmented-control-compact @301,719,360,28 lb="Alignment"
-         generic #segmented-control-compact:glide @305,723,352,20
-          generic #segmented-control-compact:pre @305,723,0,20
-          generic #segmented-control-compact:pill @305,723,118,20
-          generic #segmented-control-compact:post @423,723,234,20
          radio #segmented-control-compact:0 @305,723,116.67,20 lb="Left" ck tab
+          generic #segmented-control-compact:pill:0 @305,723,116.67,20
           text @350.88,725,24.9,16 t="Left"
          radio #segmented-control-compact:1 @422.67,723,116.67,20 lb="Center" ck=false tab
           text @460.01,725,41.99,16 t="Center"
          radio #segmented-control-compact:2 @540.33,723,116.67,20 lb="Right" ck=false tab
           text @582.36,725,32.62,16 t="Right"
         radiogroup #segmented-control-small @301,759,360,32 lb="Alignment"
-         generic #segmented-control-small:glide @305,763,352,24
-          generic #segmented-control-small:pre @305,763,0,24
-          generic #segmented-control-small:pill @305,763,118,24
-          generic #segmented-control-small:post @423,763,234,24
          radio #segmented-control-small:0 @305,763,116.67,24 lb="Left" ck tab
+          generic #segmented-control-small:pill:0 @305,763,116.67,24
           text @350.88,767,24.9,16 t="Left"
          radio #segmented-control-small:1 @422.67,763,116.67,24 lb="Center" ck=false tab
           text @460.01,767,41.99,16 t="Center"
          radio #segmented-control-small:2 @540.33,763,116.67,24 lb="Right" ck=false tab
           text @582.36,767,32.62,16 t="Right"
         radiogroup #segmented-control-large @301,803,360,40 lb="Alignment"
-         generic #segmented-control-large:glide @305,807,352,32
-          generic #segmented-control-large:pre @305,807,0,32
-          generic #segmented-control-large:pill @305,807,118,32
-          generic #segmented-control-large:post @423,807,234,32
          radio #segmented-control-large:0 @305,807,116.67,32 lb="Left" ck tab
+          generic #segmented-control-large:pill:0 @305,807,116.67,32
           text @349.26,814,28.15,18 t="Left"
          radio #segmented-control-large:1 @422.67,807,116.67,32 lb="Center" ck=false tab
           text @457.22,814,47.57,18 t="Center"
          radio #segmented-control-large:2 @540.33,807,116.67,32 lb="Right" ck=false tab
           text @580.21,814,36.9,18 t="Right"
         radiogroup #segmented-control-partly @301,855,360,36 lb="Plan"
-         generic #segmented-control-partly:glide @305,859,352,28
-          generic #segmented-control-partly:pre @305,859,0,28
-          generic #segmented-control-partly:pill @305,859,118,28
-          generic #segmented-control-partly:post @423,859,234,28
          radio #segmented-control-partly:0 @305,859,116.67,28 lb="Free" ck tab
+          generic #segmented-control-partly:pill:0 @305,859,116.67,28
           text @349.38,865,27.91,16 t="Free"
          radio #segmented-control-partly:1 @422.67,859,116.67,28 lb="Pro" ck=false tab
           text @470.47,865,21.06,16 t="Pro"
          radio #segmented-control-partly:2 @540.33,859,116.67,28 lb="Team" ck=false dis
           text @582,865,33.34,16 t="Team" dis
         radiogroup #segmented-control-off @301,903,360,36 lb="Plan" dis
-         generic #segmented-control-off:glide @305,907,352,28 dis
-          generic #segmented-control-off:pre @305,907,175.5,28 dis
-          generic #segmented-control-off:pill @480.5,907,176.5,28 dis
-          generic #segmented-control-off:post @657,907,0,28 dis
          radio #segmented-control-off:0 @305,907,175.5,28 lb="Free" ck=false dis
           text @379.04,913,27.42,16 t="Free" dis
          radio #segmented-control-off:1 @481.5,907,175.5,28 lb="Pro" ck dis
+          generic #segmented-control-off:pill:1 @481.5,907,175.5,28 dis
           text @558.5,913,21.49,16 t="Pro" dis
       generic #segmented-control-sizes:code @301,951,758,36
        button #segmented-control-sizes:code:header @301,951,758,36 lb="Code" tab
@@ -324,6 +297,7 @@ generic @0,0,1100,900
           image @318,1147,14,14 deco
           text @338,1146,28.65,16 t="Files"
          tab #segmented-control-panel:1 @380.65,1140,132.6,28 lb="Changes"
+          generic #segmented-control-panel:pill:1 @380.65,1140,132.6,28
           image @393.65,1147,14,14 deco
           text @413.65,1146,55.47,16 t="Changes"
           generic @475.11,1144,25.13,20
@@ -332,11 +306,8 @@ generic @0,0,1100,900
           image @527.24,1147,14,14 deco
           text @547.24,1146,43.22,16 t="Search"
         radiogroup #segmented-control-side @623.47,1107,180,94 lb="Side"
-         generic #segmented-control-side:glide @627.47,1111,172,86
-          generic #segmented-control-side:pre @627.47,1111,172,0
-          generic #segmented-control-side:pill @627.47,1111,172,29.33
-          generic #segmented-control-side:post @627.47,1140.33,172,56.67
          generic #segmented-control-side:0 @627.47,1111,172,28 lb="Inbox"
+          generic #segmented-control-side:pill:0 @627.47,1111,172,28
           image @640.47,1118,14,14 deco
           text @660.47,1117,126,16 t="Inbox"
          generic #segmented-control-side:1 @627.47,1140,172,28 lb="Sent"

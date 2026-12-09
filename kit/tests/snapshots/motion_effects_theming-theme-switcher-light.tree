@@ -91,11 +91,8 @@ generic @0,0,1100,900
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Theming / ThemeSwitcher"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,0,24
-     generic #theme:pill @954,18,29.33,24
-     generic #theme:post @983.33,18,56.67,24
     radio #theme:0 @954,18,28,24 lb="Light" ck tab
+     generic #theme:pill:0 @954,18,28,24
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
@@ -126,11 +123,8 @@ generic @0,0,1100,900
       generic @301,261,758,62
        generic @301,261,758,62
         radiogroup #theme-switcher-demo @301,261,758,32 lb="Appearance"
-         generic #theme-switcher-demo:glide @305,265,750,24
-          generic #theme-switcher-demo:pre @305,265,0,24
-          generic #theme-switcher-demo:pill @305,265,250.67,24
-          generic #theme-switcher-demo:post @555.67,265,499.33,24
          radio #theme-switcher-demo:0 @305,265,249.33,24 lb="Light" ck tab
+          generic #theme-switcher-demo:pill:0 @305,265,249.33,24
           image @423.67,271,12,12 deco
          radio #theme-switcher-demo:1 @555.33,265,249.33,24 lb="Dark" ck=false tab
           image @674,271,12,12 deco
@@ -157,11 +151,8 @@ generic @0,0,1100,900
       generic @301,543,758,84
        generic @301,543,758,84
         radiogroup #theme-switcher-words @301,543,758,32 lb="Appearance"
-         generic #theme-switcher-words:glide @305,547,750,24
-          generic #theme-switcher-words:pre @305,547,0,24
-          generic #theme-switcher-words:pill @305,547,250.67,24
-          generic #theme-switcher-words:post @555.67,547,499.33,24
          radio #theme-switcher-words:0 @305,547,249.33,24 lb="Light" ck tab
+          generic #theme-switcher-words:pill:0 @305,547,249.33,24
           image @404.61,553,12,12 deco
           text @422.61,551,32.12,16 t="Light"
          radio #theme-switcher-words:1 @555.33,547,249.33,24 lb="Dark" ck=false tab
@@ -171,11 +162,8 @@ generic @0,0,1100,900
           image @898.26,553,12,12 deco
           text @916.26,551,46.15,16 t="System"
         radiogroup #theme-switcher-large @301,587,758,40 lb="Appearance"
-         generic #theme-switcher-large:glide @305,591,750,32
-          generic #theme-switcher-large:pre @305,591,0,32
-          generic #theme-switcher-large:pill @305,591,250.67,32
-          generic #theme-switcher-large:post @555.67,591,499.33,32
          radio #theme-switcher-large:0 @305,591,249.33,32 lb="Light" ck tab
+          generic #theme-switcher-large:pill:0 @305,591,249.33,32
           image @421.67,599,16,16 deco
          radio #theme-switcher-large:1 @555.33,591,249.33,32 lb="Dark" ck=false tab
           image @672,599,16,16 deco

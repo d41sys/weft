@@ -153,15 +153,12 @@ generic @0,0,1100,900 hov
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Navigation / Tabs"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,56.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -192,11 +189,11 @@ generic @0,0,1100,900 hov
           tab #tabs-basic:0 @301,261,81.91,34 lb="Overview"
            generic @301,265,81.91,24
             text @301,265,81.91,24 t="Overview"
-           generic #tabs-basic:0:bar @325.57,293.6,32.76,0.8
+           generic @301,293,81.91,2
           tab #tabs-basic:1 @386.91,261,70.84,34 lb="Activity"
            generic @386.91,265,70.84,24
             text @386.91,265,70.84,24 t="Activity"
-           generic #tabs-basic:1:bar @408.16,293.6,28.34,0.8
+           generic @386.91,293,70.84,2
           tab #tabs-basic:2 @461.75,261,76.82,34 lb="Settings" tab
            generic @461.75,265,76.82,24
             text @461.75,265,76.82,24 t="Settings"
@@ -224,6 +221,7 @@ generic @0,0,1100,900 hov
         tab #tabs-pill:0 @305,580,49.73,28 lb="Day"
          text @318,586,23.73,16 t="Day"
         tab #tabs-pill:1 @355.73,580,60.78,28 lb="Week" tab
+         generic #tabs-pill:pill:1 @355.73,580,60.78,28
          text @368.73,586,34.78,16 t="Week"
         tab #tabs-pill:2 @417.51,580,65.56,28 lb="Month"
          text @430.51,586,39.56,16 t="Month"
@@ -250,11 +248,11 @@ generic @0,0,1100,900 hov
            generic @307,792,75.51,24
             text @307,792,75.51,24 t="Profile"
           tab #tabs-side:1 @301,822,81.51,28 lb="Security"
-           generic #tabs-side:1:bar @301.6,831.2,0.8,9.6
+           generic @301,824,2,24
            generic @307,824,75.51,24
             text @307,824,75.51,24 t="Security"
           tab #tabs-side:2 @301,854,81.51,28 lb="Billing"
-           generic #tabs-side:2:bar @301.6,863.2,0.8,9.6
+           generic @301,856,2,24
            generic @307,856,75.51,24
             text @307,856,75.51,24 t="Billing"
          generic @390.51,790,1,92
@@ -287,7 +285,7 @@ generic @0,0,1100,900 hov
                generic @312,1093,6,6
              image @329,1090,12,12 deco
              text @341,1084,61.81,24 t="main.rs"
-            generic #tabs-files:main.rs:bar @331.54,1112.6,40.72,0.8
+            generic @301,1112,101.81,2
            tab #tabs-files:theme.rs @406.81,1080,116.38,34 lb="theme.rs" tab
             generic @406.81,1084,116.38,24
              image @414.81,1090,12,12 deco
@@ -301,7 +299,7 @@ generic @0,0,1100,900 hov
              text @547.18,1084,89.71,24 t="README.md"
              button #tabs-files:README.md:close @636.89,1084,24,24 lb="Close README.md" tab
               image @641.89,1089,14,14 deco
-            generic #tabs-files:README.md:bar @568.5,1112.6,55.08,0.8
+            generic @527.18,1112,137.71,2
          generic @301,1114,420,1
         text #tabs-files-note @301,1127,758,18 t="Closed button.rs"
       generic @301,1157,758,18

@@ -165,15 +165,12 @@ generic @0,0,1100,900
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Data / ChartParts"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,56.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -266,13 +263,10 @@ generic @0,0,1100,900
       generic @301,805,758,188
        generic @301,805,758,188
         radiogroup #chart-parts-state @301,805,758,36 lb="State"
-         generic #chart-parts-state:glide @305,809,750,28
-          generic #chart-parts-state:pre @305,809,249.67,28
-          generic #chart-parts-state:pill @554.67,809,250.67,28
-          generic #chart-parts-state:post @805.33,809,249.67,28
          radio #chart-parts-state:0 @305,809,249.33,28 lb="Empty" ck=false tab
           text @409.93,815,39.48,16 t="Empty"
          radio #chart-parts-state:1 @555.33,809,249.33,28 lb="Error" ck tab
+          generic #chart-parts-state:pill:1 @555.33,809,249.33,28
           text @664.2,815,31.6,16 t="Error"
          radio #chart-parts-state:2 @805.67,809,249.33,28 lb="Loading" ck=false tab
           text @905.69,815,49.28,16 t="Loading"

@@ -91,13 +91,10 @@ generic @0,0,1100,900
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Theming / ThemeSwitcher"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,28.33,24
-     generic #theme:pill @982.33,18,29.33,24
-     generic #theme:post @1011.67,18,28.33,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck tab
+     generic #theme:pill:1 @983,18,28,24
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck=false tab
      image @1020,24,12,12 deco
@@ -126,13 +123,10 @@ generic @0,0,1100,900
       generic @301,262,758,62
        generic @301,262,758,62
         radiogroup #theme-switcher-demo @301,262,758,32 lb="Appearance"
-         generic #theme-switcher-demo:glide @305,266,750,24
-          generic #theme-switcher-demo:pre @305,266,249.67,24
-          generic #theme-switcher-demo:pill @554.67,266,250.67,24
-          generic #theme-switcher-demo:post @805.33,266,249.67,24
          radio #theme-switcher-demo:0 @305,266,249.33,24 lb="Light" ck=false tab
           image @423.67,272,12,12 deco
          radio #theme-switcher-demo:1 @555.33,266,249.33,24 lb="Dark" ck tab
+          generic #theme-switcher-demo:pill:1 @555.33,266,249.33,24
           image @674,272,12,12 deco
          radio #theme-switcher-demo:2 @805.67,266,249.33,24 lb="System" ck=false tab
           image @924.33,272,12,12 deco
@@ -157,27 +151,21 @@ generic @0,0,1100,900
       generic @301,544,758,84
        generic @301,544,758,84
         radiogroup #theme-switcher-words @301,544,758,32 lb="Appearance"
-         generic #theme-switcher-words:glide @305,548,750,24
-          generic #theme-switcher-words:pre @305,548,249.67,24
-          generic #theme-switcher-words:pill @554.67,548,250.67,24
-          generic #theme-switcher-words:post @805.33,548,249.67,24
          radio #theme-switcher-words:0 @305,548,249.33,24 lb="Light" ck=false tab
           image @405.2,554,12,12 deco
           text @423.2,552,30.93,16 t="Light"
          radio #theme-switcher-words:1 @555.33,548,249.33,24 lb="Dark" ck tab
+          generic #theme-switcher-words:pill:1 @555.33,548,249.33,24
           image @656.19,554,12,12 deco
           text @674.19,552,29.62,16 t="Dark"
          radio #theme-switcher-words:2 @805.67,548,249.33,24 lb="System" ck=false tab
           image @898.15,554,12,12 deco
           text @916.15,552,46.36,16 t="System"
         radiogroup #theme-switcher-large @301,588,758,40 lb="Appearance"
-         generic #theme-switcher-large:glide @305,592,750,32
-          generic #theme-switcher-large:pre @305,592,249.67,32
-          generic #theme-switcher-large:pill @554.67,592,250.67,32
-          generic #theme-switcher-large:post @805.33,592,249.67,32
          radio #theme-switcher-large:0 @305,592,249.33,32 lb="Light" ck=false tab
           image @421.67,600,16,16 deco
          radio #theme-switcher-large:1 @555.33,592,249.33,32 lb="Dark" ck tab
+          generic #theme-switcher-large:pill:1 @555.33,592,249.33,32
           image @672,600,16,16 deco
          radio #theme-switcher-large:2 @805.67,592,249.33,32 lb="System" ck=false tab
           image @922.33,600,16,16 deco

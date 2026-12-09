@@ -107,15 +107,12 @@ generic @0,0,1100,900
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Blocks / DashboardBlock"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,56.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -144,11 +141,8 @@ generic @0,0,1100,900
             generic @319,299,8,8
            text @334,295,179.31,16 t="Live telemetry · 120 Hz Metal"
          tablist #dashboard:rng @866,278.5,178,28 lb="Time range"
-          generic #dashboard:rng:glide @870,282.5,170,20
-           generic #dashboard:rng:pre @870,282.5,0,20
-           generic #dashboard:rng:pill @870,282.5,57.33,20
-           generic #dashboard:rng:post @927.33,282.5,112.67,20
           tab #dashboard:rng:0 @870,282.5,56,20 lb="7d" tab
+           generic #dashboard:rng:pill:0 @870,282.5,56,20
            text @890.53,284.5,14.94,16 t="7d"
           tab #dashboard:rng:1 @927,282.5,56,20 lb="30d" tab
            text @942.71,284.5,24.58,16 t="30d"

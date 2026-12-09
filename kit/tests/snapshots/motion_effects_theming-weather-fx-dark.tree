@@ -123,15 +123,12 @@ generic @0,0,1100,900 hov
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Effects / WeatherFx"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,56.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -455,26 +452,20 @@ generic @0,0,1100,900 hov
           image @313,522,14,14 deco
           text @333,521,26.06,16 t="Play"
          radiogroup #weather-fx-kind @387.06,513,310.2,32 lb="Weather"
-          generic #weather-fx-kind:glide @391.06,517,302.2,24
-           generic #weather-fx-kind:pre @391.06,517,75.3,24
-           generic #weather-fx-kind:pill @466.36,517,76.3,24
-           generic #weather-fx-kind:post @542.66,517,150.6,24
           radio #weather-fx-kind:0 @391.06,517,74.8,24 lb="Rain" ck=false tab
            text @415,521,26.92,16 t="Rain"
           radio #weather-fx-kind:1 @466.86,517,74.8,24 lb="Snow" ck tab
+           generic #weather-fx-kind:pill:1 @466.86,517,74.8,24
            text @486.99,521,34.55,16 t="Snow"
           radio #weather-fx-kind:2 @542.66,517,74.8,24 lb="Leaves" ck=false tab
            text @558.58,521,42.98,16 t="Leaves"
           radio #weather-fx-kind:3 @618.46,517,74.8,24 lb="Storm" ck=false tab
            text @637.01,521,37.7,16 t="Storm"
          radiogroup #weather-fx-intensity @713.26,513,234.4,32 lb="Intensity"
-          generic #weather-fx-intensity:glide @717.26,517,226.4,24
-           generic #weather-fx-intensity:pre @717.26,517,75.13,24
-           generic #weather-fx-intensity:pill @792.4,517,76.13,24
-           generic #weather-fx-intensity:post @868.53,517,75.13,24
           radio #weather-fx-intensity:0 @717.26,517,74.8,24 lb="Light" ck=false tab
            text @738.94,521,31.44,16 t="Light"
           radio #weather-fx-intensity:1 @793.06,517,74.8,24 lb="Normal" ck tab
+           generic #weather-fx-intensity:pill:1 @793.06,517,74.8,24
            text @807.59,521,45.75,16 t="Normal"
           radio #weather-fx-intensity:2 @868.86,517,74.8,24 lb="Heavy" ck=false tab
            text @886.91,521,38.71,16 t="Heavy"

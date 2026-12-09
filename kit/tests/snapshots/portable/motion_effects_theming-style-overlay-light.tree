@@ -91,15 +91,12 @@ generic @0,0,1100,900
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Theming / StyleOverlay"
    radiogroup #theme @950,14,94,32 lb="Appearance"
-    generic #theme:glide @954,18,86,24
-     generic #theme:pre @954,18,56.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
     radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
      image @962,24,12,12 deco
     radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
      image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -126,13 +123,10 @@ generic @0,0,1100,900
       generic @301,262,758,84
        generic @301,262,758,84
         radiogroup #style-overlay-edge @301,262,758,36 lb="Edge"
-         generic #style-overlay-edge:glide @305,266,750,28
-          generic #style-overlay-edge:pre @305,266,249.67,28
-          generic #style-overlay-edge:pill @554.67,266,250.67,28
-          generic #style-overlay-edge:post @805.33,266,249.67,28
          radio #style-overlay-edge:0 @305,266,249.33,28 lb="Right" ck=false tab
           text @413.67,272,32,16 t="Right"
          radio #style-overlay-edge:1 @555.33,266,249.33,28 lb="Left" ck tab
+          generic #style-overlay-edge:pill:1 @555.33,266,249.33,28
           text @667.9,272,24.19,16 t="Left"
          radio #style-overlay-edge:2 @805.67,266,249.33,28 lb="Bottom" ck=false tab
           text @908.1,272,44.47,16 t="Bottom"
@@ -165,15 +159,12 @@ generic @0,0,1100,900
       generic @25,65,270,16
        text #style-overlay-panel:scheme:field:label @25,65,43.13,16 t="Theme"
       radiogroup #style-overlay-panel:scheme @25,85,270,32 lb="Theme"
-       generic #style-overlay-panel:scheme:glide @29,89,262,24
-        generic #style-overlay-panel:scheme:pre @29,89,174,24
-        generic #style-overlay-panel:scheme:pill @203,89,88,24
-        generic #style-overlay-panel:scheme:post @291,89,0,24
        radio #style-overlay-panel:scheme:0 @29,89,86.67,24 lb="Light" ck=false tab
         image @66.33,95,12,12 deco
        radio #style-overlay-panel:scheme:1 @116.67,89,86.67,24 lb="Dark" ck=false tab
         image @154,95,12,12 deco
        radio #style-overlay-panel:scheme:2 @204.33,89,86.67,24 lb="System" ck tab
+        generic #style-overlay-panel:scheme:pill:2 @204.33,89,86.67,24
         image @241.67,95,12,12 deco
      group #style-overlay-panel:accent:field @25,133,270,42 lb="Accent"
       generic @25,133,270,16
@@ -221,29 +212,23 @@ generic @0,0,1100,900
       generic @25,249,270,16
        text #style-overlay-panel:radius:field:label @25,249,41.88,16 t="Radius"
       radiogroup #style-overlay-panel:radius @25,269,270,32 lb="Radius"
-       generic #style-overlay-panel:radius:glide @29,273,262,24
-        generic #style-overlay-panel:radius:pre @29,273,174,24
-        generic #style-overlay-panel:radius:pill @203,273,88,24
-        generic #style-overlay-panel:radius:post @291,273,0,24
        radio #style-overlay-panel:radius:0 @29,273,86.67,24 lb="Sharp" ck=false tab
         text @53.92,277,36.83,16 t="Sharp"
        radio #style-overlay-panel:radius:1 @116.67,273,86.67,24 lb="Soft" ck=false tab
         text @147.43,277,25.14,16 t="Soft"
        radio #style-overlay-panel:radius:2 @204.33,273,86.67,24 lb="Round" ck tab
+        generic #style-overlay-panel:radius:pill:2 @204.33,273,86.67,24
         text @227.54,277,40.26,16 t="Round"
      group #style-overlay-panel:scaling:field @25,317,270,52 lb="Scaling"
       generic @25,317,270,16
        text #style-overlay-panel:scaling:field:label @25,317,45.84,16 t="Scaling"
       radiogroup #style-overlay-panel:scaling @25,337,270,32 lb="Scaling"
-       generic #style-overlay-panel:scaling:glide @29,341,262,24
-        generic #style-overlay-panel:scaling:pre @29,341,104.4,24
-        generic #style-overlay-panel:scaling:pill @133.4,341,53.2,24
-        generic #style-overlay-panel:scaling:post @186.6,341,104.4,24
        radio #style-overlay-panel:scaling:0 @29,341,56,24 lb="90" ck=false tab
         text @48.71,345,16.58,16 t="90"
        radio #style-overlay-panel:scaling:1 @86,341,56,24 lb="95" ck=false tab
         text @105.99,345,16.03,16 t="95"
        radio #style-overlay-panel:scaling:2 @143,341,56,24 lb="100" ck tab
+        generic #style-overlay-panel:scaling:pill:2 @143,341,56,24
         text @159.68,345,22.65,16 t="100"
        radio #style-overlay-panel:scaling:3 @200,341,56,24 lb="105" ck=false tab
         text @217.19,345,21.63,16 t="105"
@@ -253,11 +238,8 @@ generic @0,0,1100,900
       generic @25,385,270,16
        text #style-overlay-panel:transitions:field:label @25,385,68.57,16 t="Transitions"
       radiogroup #style-overlay-panel:transitions @25,405,270,32 lb="Transitions"
-       generic #style-overlay-panel:transitions:glide @29,409,262,24
-        generic #style-overlay-panel:transitions:pre @29,409,0,24
-        generic #style-overlay-panel:transitions:pill @29,409,66.25,24
-        generic #style-overlay-panel:transitions:post @95.25,409,195.75,24
        radio #style-overlay-panel:transitions:0 @29,409,67,24 lb="All" ck tab
+        generic #style-overlay-panel:transitions:pill:0 @29,409,67,24
         text @54.37,413,16.26,16 t="All"
        radio #style-overlay-panel:transitions:1 @97,409,67,24 lb="Micro" ck=false tab
         text @112.86,413,35.27,16 t="Micro"
@@ -269,11 +251,8 @@ generic @0,0,1100,900
       generic @25,453,270,16
        text #style-overlay-panel:solid:field:label @25,453,64.44,16 t="Solid style"
       radiogroup #style-overlay-panel:solid @25,473,270,32 lb="Solid style"
-       generic #style-overlay-panel:solid:glide @29,477,262,24
-        generic #style-overlay-panel:solid:pre @29,477,0,24
-        generic #style-overlay-panel:solid:pill @29,477,131.5,24
-        generic #style-overlay-panel:solid:post @160.5,477,130.5,24
        radio #style-overlay-panel:solid:0 @29,477,130.5,24 lb="Color" ck tab
+        generic #style-overlay-panel:solid:pill:0 @29,477,130.5,24
         text @77.26,481,33.97,16 t="Color"
        radio #style-overlay-panel:solid:1 @160.5,477,130.5,24 lb="Contrast" ck=false tab
         text @199.05,481,53.41,16 t="Contrast"
@@ -281,13 +260,10 @@ generic @0,0,1100,900
       generic @25,521,270,16
        text #style-overlay-panel:border:field:label @25,521,75.47,16 t="Border style"
       radiogroup #style-overlay-panel:border @25,541,270,32 lb="Border style"
-       generic #style-overlay-panel:border:glide @29,545,262,24
-        generic #style-overlay-panel:border:pre @29,545,87,24
-        generic #style-overlay-panel:border:pill @116,545,88,24
-        generic #style-overlay-panel:border:post @204,545,87,24
        radio #style-overlay-panel:border:0 @29,545,86.67,24 lb="Subtle" ck=false tab
         text @52.53,549,39.6,16 t="Subtle"
        radio #style-overlay-panel:border:1 @116.67,545,86.67,24 lb="Default" ck tab
+        generic #style-overlay-panel:border:pill:1 @116.67,545,86.67,24
         text @137.25,549,45.5,16 t="Default"
        radio #style-overlay-panel:border:2 @204.33,545,86.67,24 lb="Strong" ck=false tab
         text @227,549,41.33,16 t="Strong"
