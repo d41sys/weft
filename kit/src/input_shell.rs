@@ -217,7 +217,8 @@ impl<S: 'static> InputShell<S> {
     }
 
     /// An element of the app's on a cell of its own at the start edge, set off by a line (a
-    /// scrub handle, a unit picker). It fills the cell's height and brings its own fill.
+    /// scrub handle, a unit picker). The cell is the frame's height and centres it; it brings
+    /// its own fill and padding, and one that says `.h_full()` fills the cell.
     pub fn lead(mut self, el: El<S>) -> Self {
         self.lead = Some(el);
         self
@@ -260,8 +261,17 @@ impl<S: 'static> InputShell<S> {
         let t = cx.theme();
         let c = &t.colors;
         let live = !self.disabled;
-        // The ring is for the keyboard only; a press or typing gets the deeper line.
-        let ring = live && self.focused && !self.inner_focus && cx.focus_visible();
+        // The ring is for the keyboard only; a press or typing gets the deeper line. A keyed
+        // shell shows it only while the focus is inside it, so one held focused (a scrub, a
+        // demo) shows no ring for a focus elsewhere.
+        let ring = live
+            && self.focused
+            && !self.inner_focus
+            && cx.focus_visible()
+            && self
+                .key
+                .as_ref()
+                .is_none_or(|k| cx.focus_within(k.as_str()));
         let deep = if t.scheme.is_dark() {
             c.text_muted
         } else {
@@ -342,7 +352,7 @@ impl<S: 'static> InputShell<S> {
             let mut frame = row().align(Align::Center).clip();
             if let Some(lead) = self.lead {
                 frame = frame
-                    .child(row().h_full().shrink(0.0).child(lead.h_full()))
+                    .child(row().h_full().shrink(0.0).align(Align::Center).child(lead))
                     .child(rule());
             }
             if let Some(p) = self.prefix {
@@ -368,11 +378,11 @@ impl<S: 'static> InputShell<S> {
         } else {
             frame = frame.h(h);
         }
-        frame = frame
-            .fill(fill)
-            .border(line_w, line)
-            .radius(t.radii.medium)
-            .animate(quick(t));
+        frame = frame.fill(fill).border(line_w, line).radius(t.radii.medium);
+        // The ring arrives at once; the other lines ease between their colours.
+        if !ring {
+            frame = frame.animate(quick(t));
+        }
         if live && !self.invalid && !ring {
             frame = frame.hover_border(deep);
         }

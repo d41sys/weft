@@ -23,7 +23,10 @@ pub(crate) struct Seg<V> {
     pub now: u32,
     pub min: u32,
     pub max: u32,
-    /// The value with this segment at `n`, which is in `min..=max`.
+    /// The highest number typing takes, at least `max`: a day takes 31 whatever month is shown,
+    /// and `set` pulls it back into the month.
+    pub cap: u32,
+    /// The value with this segment at `n`, which is in `min..=cap`.
     pub set: Rc<dyn Fn(V, u32) -> V>,
     /// The value with this segment stepped by `delta`, wrapping as the segment does.
     pub step: Rc<dyn Fn(V, i32) -> V>,
@@ -134,12 +137,12 @@ fn erase_digit(typing: Option<Typing>, slot: usize, now: u32) -> Typing {
     }
 }
 
-/// The digits typed into `seg` (at `slot`) as a number of its range, if they make one.
+/// The digits typed into `seg` (at `slot`) as a number it takes, if they make one.
 fn typed_number<V>(typing: Option<Typing>, slot: usize, seg: &Seg<V>) -> Option<u32> {
     typing
         .filter(|t| t.slot == slot && t.count > 0)
         .map(|t| t.digits)
-        .filter(|n| (seg.min..=seg.max).contains(n))
+        .filter(|n| (seg.min..=seg.cap).contains(n))
 }
 
 /// The segments of one field: its value, what is typed, and where it goes.
@@ -336,7 +339,7 @@ impl<S: 'static, V: Copy + PartialEq + 'static> Segments<S, V> {
                                 };
                                 if let (true, Some(d)) = (number && get.is_some(), ch.to_digit(10))
                                 {
-                                    match type_digit(typing, slot, seg.width, seg.min, seg.max, d) {
+                                    match type_digit(typing, slot, seg.width, seg.min, seg.cap, d) {
                                         Typed::Refused => {}
                                         Typed::Pending(tp) => key_commit(s, a, v, Some(tp)),
                                         Typed::Done(n) => {
@@ -431,6 +434,23 @@ mod tests {
             count: 1,
         });
         assert_eq!(type_digit(other, 0, 2, 1, 12, 5), Typed::Done(5));
+    }
+
+    #[test]
+    fn a_typed_day_takes_31_and_is_pulled_back_into_the_month() {
+        use crate::{DateOrder, DateValue};
+        let feb = DateValue::new(2027, 2, 28);
+        let keys = ["d", "m", "y"].map(String::from);
+        let segs = crate::date_picker::date_segments(feb, DateOrder::Dmy, keys, |v| v, |_, d| d);
+        let day = &segs[0];
+        assert_eq!((day.name, day.max, day.cap), ("Day", 28, 31));
+        // "31" and "29" are whole days, not a 3 or a 2 that jump on to the month.
+        for (keys, want) in [(&[3, 1], 28), (&[2, 9], 28), (&[1, 5], 15)] {
+            let Typed::Done(n) = typed(day.width, day.min, day.cap, keys) else {
+                panic!("{keys:?} should complete the day");
+            };
+            assert_eq!((day.set)(feb, n), DateValue::new(2027, 2, want));
+        }
     }
 
     #[test]

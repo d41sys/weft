@@ -779,6 +779,12 @@ pub(crate) fn date_segments<V: Copy + 'static>(
                 now,
                 min: 1,
                 max: part.max(v),
+                // A day is typed before its month in some orders: take any day a month has.
+                cap: if part == DateSeg::Day {
+                    31
+                } else {
+                    part.max(v)
+                },
                 set: Rc::new(move |x: V, n| put(x, part.set(get(x), n))),
                 step: Rc::new(move |x: V, d| put(x, step_date_segment(get(x), part, d))),
                 letter: None,

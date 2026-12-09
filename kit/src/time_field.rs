@@ -148,6 +148,7 @@ fn time_segments<V: Copy + 'static>(
         now,
         min,
         max,
+        cap: max,
         set,
         step: Rc::new(move |x: V, d| put(x, step(get(x), d))),
         letter: None,
@@ -210,6 +211,7 @@ fn time_segments<V: Copy + 'static>(
             now: 0,
             min: 0,
             max: 0,
+            cap: 0,
             set: Rc::new(|x: V, _| x),
             step: Rc::new(move |x: V, _| put(x, get(x).toggle_period())),
             // The period's own first letter: `a` for the morning, `p` for the afternoon.
