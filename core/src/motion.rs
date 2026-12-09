@@ -632,13 +632,13 @@ impl Away {
     };
 
     /// The look `t` names. Under reduced motion only the fade is kept: an element that comes
-    /// or goes stays where it is, at its size.
+    /// or goes stays where it is, at its size, with its line drawn whole.
     pub fn of(t: &Transition, reduced: bool) -> Away {
         Away {
             opacity: t.opacity.clamp(0.0, 1.0),
             offset: if reduced { Point::ZERO } else { t.offset },
             scale: if reduced { 1.0 } else { t.scale.max(0.0) },
-            draw: t.draw.clamp(0.0, 1.0),
+            draw: if reduced { 1.0 } else { t.draw.clamp(0.0, 1.0) },
         }
     }
 }

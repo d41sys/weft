@@ -3,8 +3,8 @@
 
 use serde_json::Value;
 use weft_core::motion::Motion;
-use weft_core::{Cap, Color, Cx, El, Path, Point, Rect, Runtime, col, el, path, text};
-use weft_gfx::{Cmd, DisplayList, Paint};
+use weft_core::{Cap, Color, Cx, El, Path, Point, Rect, Runtime, Transition, col, el, path, text};
+use weft_gfx::{Cmd, DisplayList, Paint, Seg};
 
 struct S {
     done: bool,
@@ -173,4 +173,129 @@ fn a_path_with_nothing_to_paint_draws_nothing_and_is_decoration_to_assistive_too
     assert!(paths(&list).is_empty());
     let tree = rt.tree();
     assert_eq!(find(&tree, "dot").unwrap()["decorative"], true);
+}
+
+#[test]
+fn a_stretched_view_box_fills_each_axis_and_keeps_the_line_width_in_px() {
+    fn view(_: &S, _: &Cx) -> El<S> {
+        // A 10 by 10 drawing stretched over a box of 100 by 50: 10 times as wide, 5 as tall.
+        el().pad(20.0).child(
+            path(Path::rect(Rect::new(0.0, 0.0, 10.0, 10.0)))
+                .view_box_stretched(Rect::new(0.0, 0.0, 10.0, 10.0))
+                .size(100.0, 50.0)
+                .path_stroke(Color::BLACK, 2.0),
+        )
+    }
+    let mut rt = rt(view);
+    let list = rt.frame().clone();
+    let Cmd::Path {
+        path,
+        transform,
+        stroke,
+        ..
+    } = paths(&list)[0]
+    else {
+        unreachable!()
+    };
+    assert_eq!(
+        transform.m,
+        [1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
+        "moved point by point"
+    );
+    assert_eq!(path.bounds(), Rect::new(20.0, 20.0, 100.0, 50.0));
+    assert_eq!(stroke.as_ref().unwrap().stroke.width, 2.0, "in px");
+}
+
+#[test]
+fn a_view_box_set_after_a_stretched_one_fits_in_proportion_again() {
+    fn view(_: &S, _: &Cx) -> El<S> {
+        el().child(
+            path(Path::rect(Rect::new(0.0, 0.0, 10.0, 10.0)))
+                .view_box_stretched(Rect::new(0.0, 0.0, 10.0, 10.0))
+                .view_box(Rect::new(0.0, 0.0, 10.0, 10.0))
+                .size(100.0, 50.0)
+                .path_stroke(Color::BLACK, 2.0),
+        )
+    }
+    let mut rt = rt(view);
+    let list = rt.frame().clone();
+    let Cmd::Path { transform, .. } = paths(&list)[0] else {
+        unreachable!()
+    };
+    assert_eq!((transform.m[0], transform.m[3]), (5.0, 5.0));
+}
+
+fn drawn_in(s: &S, _: &Cx) -> El<S> {
+    let mut c = col().pad(10.0);
+    if s.done {
+        c = c.child(
+            path(Path::circle(Point::new(50.0, 50.0), 40.0))
+                .key("ring")
+                .size(100.0, 100.0)
+                .path_stroke(Color::BLACK, 4.0)
+                .enter(Transition::new(Motion::linear(1.0)).draw(0.0)),
+        );
+    }
+    c
+}
+
+#[test]
+fn a_path_that_enters_with_draw_is_drawn_from_its_start() {
+    let mut rt = rt(drawn_in);
+    rt.advance(0.0);
+    rt.update(|s, _| s.done = true);
+    rt.advance(0.0);
+    rt.advance(0.5);
+    let (start, end) = trim_of(&mut rt);
+    assert_eq!(start, 0.0);
+    assert!((end - 0.5).abs() < 0.02, "half drawn: {end}");
+    rt.advance(1.0);
+    assert_eq!(trim_of(&mut rt), (0.0, 1.0));
+}
+
+#[test]
+fn under_reduced_motion_a_path_that_enters_with_draw_is_whole_at_once() {
+    let mut rt = rt(drawn_in);
+    rt.set_reduced_motion(true);
+    rt.advance(0.0);
+    rt.update(|s, _| s.done = true);
+    rt.advance(0.0);
+    assert_eq!(trim_of(&mut rt), (0.0, 1.0));
+}
+
+#[test]
+fn a_stretched_path_rounds_its_corners_by_screen_px_however_far_it_is_stretched() {
+    fn view(_: &S, _: &Cx) -> El<S> {
+        // A step from (0, 0) right to (5, 0), down to (5, 10), right to (10, 10), stretched ten
+        // times across and five times down; the corners are cut 4 px either side on screen.
+        let mut step = Path::new();
+        step.move_to(Point::new(0.0, 0.0))
+            .line_to(Point::new(5.0, 0.0))
+            .line_to(Point::new(5.0, 10.0))
+            .line_to(Point::new(10.0, 10.0));
+        el().child(
+            path(step)
+                .view_box_stretched(Rect::new(0.0, 0.0, 10.0, 10.0))
+                .path_round_corners(4.0)
+                .size(100.0, 50.0)
+                .path_stroke(Color::BLACK, 2.0),
+        )
+    }
+    let mut rt = rt(view);
+    let list = rt.frame().clone();
+    let Cmd::Path { path, .. } = paths(&list)[0] else {
+        unreachable!()
+    };
+    let segs = path.segments();
+    let corners: Vec<(Point, Point)> = segs
+        .windows(2)
+        .filter_map(|w| match (&w[0], &w[1]) {
+            (Seg::Line(a), Seg::Quad(_, b)) => Some((*a, *b)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(corners.len(), 2, "{segs:?}");
+    // The first corner is at (50, 0): the cut starts 4 px before it and ends 4 px below it.
+    assert_eq!(corners[0], (Point::new(46.0, 0.0), Point::new(50.0, 4.0)));
+    assert_eq!(corners[1], (Point::new(50.0, 46.0), Point::new(54.0, 50.0)));
 }
