@@ -204,6 +204,9 @@ fn all_five_components_interact_and_settle_to_zero_hz_idle() {
     assert_eq!(rt.state().org_selected.as_deref(), Some("eng"));
     assert!(rt.press_key("org:toggle-eng"));
     rt.frame();
+    // The folded cards go back into their manager's before they are gone.
+    rt.advance(1.0);
+    rt.frame();
     assert!(rt.state().org_collapsed.contains(&"eng".to_string()));
     assert!(rt.rect_of("org:node-gpu").is_none());
 
