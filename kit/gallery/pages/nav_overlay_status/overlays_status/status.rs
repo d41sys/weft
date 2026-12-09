@@ -46,7 +46,7 @@ fn steppers(cx: &Cx, key: &str) -> El<App> {
 
 /// Every style of the Spinner, with the name its caption shows and its size: a dot's diameter
 /// for Dots, the side of its square for the others.
-const SPINNER_STYLES: [(SpinnerVariant, &str, f32); 8] = [
+const SPINNER_STYLES: [(SpinnerVariant, &str, f32); 14] = [
     (SpinnerVariant::Ring, "Ring", 32.0),
     (SpinnerVariant::Dots, "Dots", 6.0),
     (SpinnerVariant::Arc, "Arc", 32.0),
@@ -55,6 +55,12 @@ const SPINNER_STYLES: [(SpinnerVariant, &str, f32); 8] = [
     (SpinnerVariant::Orbit, "Orbit", 32.0),
     (SpinnerVariant::Thinking, "Thinking", 32.0),
     (SpinnerVariant::Shimmer, "Shimmer", 32.0),
+    (SpinnerVariant::Segments, "Segments", 32.0),
+    (SpinnerVariant::Morph, "Morph", 32.0),
+    (SpinnerVariant::Helix, "Helix", 32.0),
+    (SpinnerVariant::Ripple, "Ripple", 32.0),
+    (SpinnerVariant::Typing, "Typing", 32.0),
+    (SpinnerVariant::Comet, "Comet", 32.0),
 ];
 
 /// The app's own brand colour, which the model-at-work spinners take with `ink`.
@@ -102,7 +108,7 @@ pub fn spinner(s: &App, cx: &Cx) -> El<App> {
                     )
                 })),
             )
-            .description("One Spinner in eight styles: pick the one that suits the wait.")
+            .description("One Spinner in fourteen styles: pick the one that suits the wait.")
             .code(
                 r#"Spinner::new("loading", "Loading")
     .variant(SpinnerVariant::Orbit)
@@ -112,7 +118,8 @@ pub fn spinner(s: &App, cx: &Cx) -> El<App> {
             .note("Arc, Bars and Grid are quiet, modern defaults for a panel or a page.")
             .note("Orbit swings three dots round tilted orbits, nearer and brighter in front.")
             .note("Thinking and Shimmer are for a model at work: the tone and its neighbouring hues, or the theme's chart hues for a grey tone.")
-            .note("Each is a few shapes moved by transform and opacity; reduced motion holds them still and asks for no frames."),
+            .note("Segments, Morph, Helix, Ripple, Typing and Comet take the first of the chart hues when the tone is grey.")
+            .note("Each is a few shapes moved by transform, opacity, corner radius or trim; reduced motion holds them still and asks for no frames."),
         )
         .example(
             Example::new(

@@ -3,10 +3,10 @@
 
 use weft::{Align, Builtin, Cx, El, col, row, wrap_row};
 use weft_kit::{
-    Accordion, AccordionItem, Background, Banner, Book, Button, ButtonSize, ButtonVariant, Card,
-    CardStyle, Collapsible, Disclosure, DisclosureSize, DotsLayer, Fade, FadeEdge, GradientLayer,
-    GridLayer, Heading, LinesLayer, List, ListItem, Segmented, Tag, Text, TextInk, Tone, TypeSize,
-    TypeWeight,
+    Accordion, AccordionItem, Background, BackgroundVariant, Banner, Book, Button, ButtonSize,
+    ButtonVariant, Card, CardStyle, Collapsible, Disclosure, DisclosureSize, DotsLayer, Fade,
+    FadeEdge, GradientLayer, GridLayer, Heading, LinesLayer, List, ListItem, Segmented, Tag, Text,
+    TextInk, Tone, TypeSize, TypeWeight,
 };
 
 use super::st;
@@ -169,6 +169,17 @@ pub fn card(s: &App, cx: &Cx) -> El<App> {
         .build(s, cx)
 }
 
+/// Every look of the Background, with the name its title shows.
+const BACKGROUND_LOOKS: [(BackgroundVariant, &str); 7] = [
+    (BackgroundVariant::DotGrid, "Dot grid"),
+    (BackgroundVariant::FadedGrid, "Faded grid"),
+    (BackgroundVariant::Glow, "Glow"),
+    (BackgroundVariant::Mesh, "Mesh"),
+    (BackgroundVariant::Grain, "Grain"),
+    (BackgroundVariant::Diagonal, "Diagonal"),
+    (BackgroundVariant::Spotlight, "Spotlight"),
+];
+
 pub fn background(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
     let ls = &s.foundation_layout.layout;
@@ -239,6 +250,25 @@ pub fn background(s: &App, cx: &Cx) -> El<App> {
                 .children(layers.map(|b| b.build(cx))),
         );
 
+    let looks = wrap_row()
+        .w_full()
+        .gap(t.spacing.s3)
+        .children(BACKGROUND_LOOKS.map(|(variant, name)| {
+            let key = format!("background-look-{}", name.to_lowercase().replace(' ', "-"));
+            let b = Background::new(key)
+                .size(360.0, 180.0)
+                .radius(t.radii.large)
+                .variant(variant);
+            let b = if variant == BackgroundVariant::Spotlight {
+                b.follow(&ls.background_spot, |s: &mut App| {
+                    &mut st(s).background_spot
+                })
+            } else {
+                b
+            };
+            b.child(title(name)).build(cx)
+        }));
+
     let hero = Background::new("background-hero")
         .size(720.0, 260.0)
         .radius(t.radii.large)
@@ -286,6 +316,20 @@ pub fn background(s: &App, cx: &Cx) -> El<App> {
     .build(cx)"#,
                 )
                 .note("A layer with no colour takes the theme's: the accent's wash for a glow, the line colours for the patterns."),
+        )
+        .example(
+            Example::new("background-looks", "Looks", looks)
+                .description("Ready-made looks from the theme's colours, at a quiet contrast. Move the pointer over Spotlight.")
+                .code(
+                    r#"Background::new("bg")
+    .size(360.0, 180.0)
+    .variant(BackgroundVariant::Mesh)
+    .child(content)
+    .build(cx)"#,
+                )
+                .note("A layer or mask the app sets itself takes the place of the look's of that kind.")
+                .note("Glow and Spotlight take the accent, or the warning tone when the accent is a grey; Mesh takes the family of colours round it, never a pair of far-apart hues.")
+                .note("All of them are still. Spotlight follows an FxPointer bound with follow, to the nearest zone, on the theme's gentle spring."),
         )
         .example(
             Example::new("background-hero-example", "Behind a hero", hero)

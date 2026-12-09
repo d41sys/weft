@@ -57,6 +57,8 @@ pub struct State {
     pub card_plan: usize,
     /// Background: whether the layers are masked.
     pub background_masked: bool,
+    /// Background: where the pointer is over the spotlight look.
+    pub background_spot: FxPointer,
     /// Fade: the edge it sits on.
     pub fade_edge: usize,
     /// Banner: whether the dismissible banner is closed, and what it did last.
@@ -95,6 +97,7 @@ impl Default for State {
             card_presses: 0,
             card_plan: 1,
             background_masked: true,
+            background_spot: FxPointer::new(),
             fade_edge: 1,
             banner_closed: false,
             banner_note: String::new(),

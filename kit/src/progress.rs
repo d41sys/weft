@@ -167,6 +167,18 @@ pub enum SpinnerVariant {
     /// Three dots for a model at work: a wave runs through them as the colour and its
     /// neighbouring hues shimmer across them.
     Shimmer,
+    /// Twelve short ticks round a ring, lit in turn with a fading tail.
+    Segments,
+    /// A square that turns and softens into a circle and back.
+    Morph,
+    /// Two strands of dots twisting round each other, nearer and brighter in front.
+    Helix,
+    /// Rings that spread out from the middle and fade, one after another.
+    Ripple,
+    /// Three dots bobbing in turn inside a soft bubble, as someone typing.
+    Typing,
+    /// An arc turning round, from a faint tail to a bright round head.
+    Comet,
 }
 
 /// A spinner in one of the [`SpinnerVariant`] styles: eight dots round a ring by default, or
@@ -271,6 +283,12 @@ impl Spinner {
             SpinnerVariant::Orbit => orbit_spinner(root, &key, s, color, step),
             SpinnerVariant::Thinking => thinking_spinner(root, &key, s, ai_hues(t, color), step),
             SpinnerVariant::Shimmer => shimmer_spinner(root, s, ai_hues(t, color), step),
+            SpinnerVariant::Segments => segments_spinner(root, s, ai_hues(t, color)[0], step),
+            SpinnerVariant::Morph => morph_spinner(root, &key, s, ai_hues(t, color)[0], step),
+            SpinnerVariant::Helix => helix_spinner(root, s, ai_hues(t, color)[0], step),
+            SpinnerVariant::Ripple => ripple_spinner(root, &key, s, ai_hues(t, color)[0], step),
+            SpinnerVariant::Typing => typing_spinner(root, s, ai_hues(t, color)[0], step),
+            SpinnerVariant::Comet => comet_spinner(root, &key, s, ai_hues(t, color)[0], step),
         }
     }
 }
@@ -619,6 +637,185 @@ fn shimmer_spinner<S>(root: El<S>, s: f32, hues: [Color; 3], step: Option<u64>) 
         );
     }
     out
+}
+
+fn segments_spinner<S>(root: El<S>, s: f32, color: Color, step: Option<u64>) -> El<S> {
+    const TICKS: u64 = 12;
+    let lit = step.map_or(0, |k| k % TICKS);
+    let (tw, tl) = ((s / 12.0).max(1.5), s * 0.26);
+    let (mid, reach) = (s * 0.5, (s - tl) * 0.5);
+    let mut out = root.size(s, s);
+    for i in 0..TICKS {
+        let deg = i as f32 * 360.0 / TICKS as f32;
+        let (sin, cos) = deg.to_radians().sin_cos();
+        // Still, every tick is at the same middle strength.
+        let opacity = match step {
+            None => 0.55,
+            Some(_) => 1.0 - ((lit + TICKS - i) % TICKS) as f32 * 0.07,
+        };
+        out = out.child(
+            at(
+                el(),
+                mid + reach * sin - tw * 0.5,
+                mid - reach * cos - tl * 0.5,
+            )
+            .size(tw, tl)
+            .radius(tw * 0.5)
+            .fill(color)
+            .rotate(deg)
+            .opacity(opacity),
+        );
+    }
+    out
+}
+
+fn morph_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u64>) -> El<S> {
+    let d = s * 0.6;
+    let inset = (s - d) * 0.5;
+    // Round at the top of the wave, square at the bottom (its radius glides between the two);
+    // it turns a quarter every 16 steps.
+    let v = wave(step, 0, 16);
+    let (deg, run) = turn(step, 90.0 / 16.0);
+    root.size(s, s).child(
+        at(el(), inset, inset)
+            .key(format!("{key}:morph:{run}"))
+            .size(d, d)
+            .radius(d * (0.16 + 0.34 * v))
+            .fill(color)
+            .rotate(deg)
+            .scale(0.86 + 0.14 * v)
+            .glide_on(step),
+    )
+}
+
+fn helix_spinner<S>(root: El<S>, s: f32, color: Color, step: Option<u64>) -> El<S> {
+    /// Steps of one twist, and dots on a strand.
+    const TWIST: u64 = 16;
+    const DOTS: u64 = 5;
+    let dot = (s / 7.0).max(2.5);
+    let (gap, amp) = ((s - dot) / (DOTS - 1) as f32, (s - dot) * 0.32);
+    let at_step = step.map_or(0.0, |k| (k % TWIST) as f32 / TWIST as f32);
+    let mut behind = Vec::new();
+    let mut before = Vec::new();
+    for i in 0..DOTS {
+        for strand in 0..2u64 {
+            let a = (at_step + i as f32 / 8.0 + strand as f32 * 0.5) * TAU;
+            let (sin, cos) = a.sin_cos();
+            // Nearer (`cos` up to 1) is bigger and brighter, and drawn over the other strand.
+            let near = 0.5 + 0.5 * cos;
+            let part = at(el(), i as f32 * gap, (s - dot) * 0.5)
+                .size(dot, dot)
+                .radius(dot * 0.5)
+                .fill(color)
+                .translate(0.0, amp * sin)
+                .scale(0.55 + 0.45 * near)
+                .opacity(0.3 + 0.7 * near)
+                .glide_on(step);
+            if cos < 0.0 {
+                behind.push(part);
+            } else {
+                before.push(part);
+            }
+        }
+    }
+    root.size(s, s).children(behind).children(before)
+}
+
+fn ripple_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u64>) -> El<S> {
+    /// Steps a ring takes to spread out, and rings at once.
+    const SPREAD: u64 = 18;
+    const RINGS: u64 = 3;
+    let sw = (s / 16.0).max(1.0);
+    let core = s * 0.2;
+    let mut out = root.size(s, s);
+    for i in 0..RINGS {
+        // Each ring is a new part from where it starts, so it never glides back in.
+        let (p, run) = match step {
+            Some(k) => {
+                let k = k + i * SPREAD / RINGS;
+                ((k % SPREAD) as f32 / SPREAD as f32, k / SPREAD)
+            }
+            None => ((i + 1) as f32 / (RINGS + 1) as f32, 0),
+        };
+        out = out.child(
+            at(el(), 0.0, 0.0)
+                .key(format!("{key}:ring{i}:{run}"))
+                .size(s, s)
+                .radius(s * 0.5)
+                .border(sw, color)
+                .scale(0.2 + 0.8 * p)
+                .opacity(0.85 * (1.0 - p))
+                .glide_on(step),
+        );
+    }
+    out.child(
+        at(el(), (s - core) * 0.5, (s - core) * 0.5)
+            .size(core, core)
+            .radius(core * 0.5)
+            .fill(color),
+    )
+}
+
+fn typing_spinner<S>(root: El<S>, s: f32, color: Color, step: Option<u64>) -> El<S> {
+    let h = s * 0.62;
+    let d = (s / 7.0).max(2.5);
+    let mut bubble = row()
+        .size(s, h)
+        .radius(h * 0.5)
+        .fill(color.with_alpha(0.16))
+        .center()
+        .gap(d * 0.6);
+    for i in 0..3u64 {
+        let v = wave(step, i * 2, 10);
+        bubble = bubble.child(
+            el().size(d, d)
+                .radius(d * 0.5)
+                .fill(color)
+                .translate(0.0, -d * 0.45 * v)
+                .opacity(0.4 + 0.6 * v)
+                .glide_on(step),
+        );
+    }
+    root.size(s, s).child(at(bubble, 0.0, (s - h) * 0.5))
+}
+
+fn comet_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u64>) -> El<S> {
+    /// Pieces of the tail, and how much of the ring the comet covers.
+    const PIECES: usize = 6;
+    const LENGTH: f32 = 0.7;
+    let sw = (s / 9.0).clamp(1.5, 4.0);
+    let r = (s - sw) * 0.5;
+    let view = Rect::new(0.0, 0.0, s, s);
+    let mut circle = Path::new();
+    circle.arc(Point::new(s * 0.5, s * 0.5), r, r, -FRAC_PI_2, TAU);
+    let (deg, run) = turn(step, 36.0);
+    let mut comet = at(el(), 0.0, 0.0)
+        .key(format!("{key}:comet:{run}"))
+        .size(s, s)
+        .rotate(deg)
+        .glide_on(step);
+    // The tail grows from clear to the full colour at the head.
+    for j in 0..PIECES {
+        let f = (j + 1) as f32 / PIECES as f32;
+        let piece = LENGTH / PIECES as f32;
+        comet = comet.child(
+            at(path(circle.clone()), 0.0, 0.0)
+                .view_box(view)
+                .size(s, s)
+                .path_stroke(color.with_alpha(f * f), sw)
+                .trim(j as f32 * piece, (j as f32 + 1.0) * piece),
+        );
+    }
+    let (sin, cos) = (LENGTH * TAU).sin_cos();
+    let mid = s * 0.5;
+    root.size(s, s).child(
+        comet.child(
+            at(el(), mid + r * sin - sw * 0.5, mid - r * cos - sw * 0.5)
+                .size(sw, sw)
+                .radius(sw * 0.5)
+                .fill(color),
+        ),
+    )
 }
 
 /// A circular vector progress ring (`0.0..=1.0` determinate, or `None` for an indeterminate arc).

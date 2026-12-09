@@ -279,7 +279,10 @@ pub use app_patterns::{
 };
 pub use arrow::Arrow;
 pub use avatar::Avatar;
-pub use background::{Background, DotsLayer, GradientLayer, GridLayer, LinesLayer, dot_centres};
+pub use background::{
+    Background, BackgroundVariant, DotsLayer, GradientLayer, GrainLayer, GridLayer, LinesLayer,
+    dot_centres,
+};
 pub use block_quote::{BlockQuote, QuoteAlign};
 pub use board::{
     Board, BoardItem, BoardModel, BoardTool, CanvasBox, ResizeHandle, SnapAxis, SnapGuide,
@@ -622,7 +625,8 @@ pub mod primitives {
     pub use crate::arrow::Arrow;
     pub use crate::avatar::Avatar;
     pub use crate::background::{
-        Background, DotsLayer, GradientLayer, GridLayer, LinesLayer, dot_centres,
+        Background, BackgroundVariant, DotsLayer, GradientLayer, GrainLayer, GridLayer, LinesLayer,
+        dot_centres,
     };
     pub use crate::block_quote::{BlockQuote, QuoteAlign};
     pub use crate::book::{Book, BookModel, leaf_width};

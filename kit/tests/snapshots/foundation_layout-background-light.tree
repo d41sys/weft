@@ -104,10 +104,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,354
+  generic #content-scroll @272,60,816,828 sc=0,0,0,1370
    generic #content-top @272,60,816,0
-   generic @272,60,816,1182
-    generic #page-background @280,68,800,1166
+   generic @272,60,816,2198
+    generic #page-background @280,68,800,2182
      generic @280,68,800,92
       heading @280,68,800,34 t="Background"
       text @280,110,800,22 t="Decorative layers behind content."
@@ -173,34 +173,117 @@ generic @0,0,1100,900
         image #background-layers:code:header:chevron @313,728,14,14 deco
         text @335,727,712,16 t="Code"
        generic #background-layers:code:wrap @301,753,758,0
-     generic #background-hero-example @280,798,800,436
-      generic @301,819,758,22
-       heading @301,819,758,22 t="Behind a hero"
-      generic @301,853,758,260
-       generic #background-hero @301,853,720,260
-        generic @301,853,720,260
-         generic #background-hero:mask @301,853,720,260
-          generic @301,853,720,260
-           generic @301,853,720,260
-           image @301,853,720,260 deco trim_end=1 trim_start=0
-          generic #background-hero:mask:window @216.93,408.93,888.14,888.14
-        generic @301,853,720,260
-         generic @301,853,720,260
-          generic @634.32,911,53.36,20
-           text @643.32,914.5,35.36,13 t="Layers"
-          heading @556.89,943,208.22,34 t="A glow over a grid"
-          text @518.43,989,285.14,18 t="Layers draw in order: gradient, dots, grid, lines."
-          button #background-hero-cta @603.07,1019,115.86,36 lb="Start building" tab
-           text @619.07,1029,83.86,16 t="Start building"
-      generic @301,1125,758,40
-       generic @301,1125,758,18
-        text @301,1125,6.06,18 t="•"
-        text @315.06,1125,743.94,18 t="The layers are decoration and hidden from tools; the children on top are not."
-       generic @301,1147,758,18
-        text @301,1147,6.06,18 t="•"
-        text @315.06,1147,743.94,18 t="ShaderBackdrop is the GPU counterpart, for animated backgrounds."
-      generic #background-hero-example:code @301,1177,758,36
-       button #background-hero-example:code:header @301,1177,758,36 lb="Code" tab
-        image #background-hero-example:code:header:chevron @313,1188,14,14 deco
-        text @335,1187,712,16 t="Code"
-       generic #background-hero-example:code:wrap @301,1213,758,0
+     generic #background-looks @280,798,800,992
+      generic @301,819,758,42
+       heading @301,819,758,22 t="Looks"
+       text @301,843,758,18 t="Ready-made looks from the theme's colours, at a quiet contrast. Move the pointer over Spotlight."
+      generic @301,873,758,756
+       generic @301,873,758,756
+        generic #background-look-dot-grid @301,873,360,180
+         generic @301,873,360,180
+          generic #background-look-dot-grid:mask @301,873,360,180
+           generic @301,873,360,180
+            image @301,873,360,180 deco trim_end=1 trim_start=0
+           generic #background-look-dot-grid:mask:window @279.75,761.75,402.49,402.49
+         generic @301,873,360,180
+          generic @301,873,360,180
+           heading @447.24,950,67.52,26 t="Dot grid"
+        generic #background-look-faded-grid @673,873,360,180
+         generic @673,873,360,180
+          generic #background-look-faded-grid:mask @673,873,360,180
+           generic @673,873,360,180
+            image @673,873,360,180 deco trim_end=1 trim_start=0
+           generic #background-look-faded-grid:mask:window @598.44,618.44,509.12,509.12
+         generic @673,873,360,180
+          generic @673,873,360,180
+           heading @808.4,950,89.21,26 t="Faded grid"
+        generic #background-look-glow @301,1065,360,180
+         generic @301,1065,360,180
+          generic @301,1065,360,180
+           generic @301,1065,360,180
+           generic @301,1065,360,180
+         generic @301,1065,360,180
+          generic @301,1065,360,180
+           heading @459.96,1142,42.07,26 t="Glow"
+        generic #background-look-mesh @673,1065,360,180
+         generic @673,1065,360,180
+          generic @673,1065,360,180
+           generic @673,1065,360,180
+           generic @673,1065,360,180
+           generic @673,1065,360,180
+           generic @673,1065,360,180
+         generic @673,1065,360,180
+          generic @673,1065,360,180
+           heading @830.1,1142,45.8,26 t="Mesh"
+        generic #background-look-grain @301,1257,360,180
+         generic @301,1257,360,180
+          generic @301,1257,360,180
+           image @301,1257,360,180 deco trim_end=1 trim_start=0
+         generic @301,1257,360,180
+          generic @301,1257,360,180
+           heading @458.59,1334,44.82,26 t="Grain"
+        generic #background-look-diagonal @673,1257,360,180
+         generic @673,1257,360,180
+          generic #background-look-diagonal:mask @673,1257,360,180
+           generic @673,1257,360,180
+            image @673,1257,360,180 deco trim_end=1 trim_start=0
+           generic #background-look-diagonal:mask:window @651.75,1145.75,402.49,402.49
+         generic @673,1257,360,180
+          generic @673,1257,360,180
+           heading @816.26,1334,73.48,26 t="Diagonal"
+        generic #background-look-spotlight @301,1449,360,180
+         generic @301,1449,360,180
+          generic #background-look-spotlight:mask @301,1449,360,180
+           generic @301,1449,360,180
+            image @301,1449,360,180 deco trim_end=1 trim_start=0
+           generic #background-look-spotlight:mask:window @261.28,1283.28,439.44,439.44
+          generic #background-look-spotlight:spot @301,1323,360,360
+         generic @301,1449,360,180
+          generic @301,1449,360,180
+           heading @442.73,1526,76.53,26 t="Spotlight"
+      generic @301,1641,758,80
+       generic @301,1641,758,18
+        text @301,1641,6.06,18 t="•"
+        text @315.06,1641,743.94,18 t="A layer or mask the app sets itself takes the place of the look's of that kind."
+       generic @301,1663,758,36
+        text @301,1663,6.06,36 t="•"
+        text @315.06,1663,743.94,36 t="Glow and Spotlight take the accent, or the warning tone when the accent is a grey; Mesh takes the family of colours round it, never a pair of far-apart hues."
+       generic @301,1703,758,18
+        text @301,1703,6.06,18 t="•"
+        text @315.06,1703,743.94,18 t="All of them are still. Spotlight follows an FxPointer bound with follow, to the nearest zone, on the theme's gentle spring."
+      generic #background-looks:code @301,1733,758,36
+       button #background-looks:code:header @301,1733,758,36 lb="Code" tab
+        image #background-looks:code:header:chevron @313,1744,14,14 deco
+        text @335,1743,712,16 t="Code"
+       generic #background-looks:code:wrap @301,1769,758,0
+     generic #background-hero-example @280,1814,800,436
+      generic @301,1835,758,22
+       heading @301,1835,758,22 t="Behind a hero"
+      generic @301,1869,758,260
+       generic #background-hero @301,1869,720,260
+        generic @301,1869,720,260
+         generic #background-hero:mask @301,1869,720,260
+          generic @301,1869,720,260
+           generic @301,1869,720,260
+           image @301,1869,720,260 deco trim_end=1 trim_start=0
+          generic #background-hero:mask:window @216.93,1424.93,888.14,888.14
+        generic @301,1869,720,260
+         generic @301,1869,720,260
+          generic @634.32,1927,53.36,20
+           text @643.32,1930.5,35.36,13 t="Layers"
+          heading @556.89,1959,208.22,34 t="A glow over a grid"
+          text @518.43,2005,285.14,18 t="Layers draw in order: gradient, dots, grid, lines."
+          button #background-hero-cta @603.07,2035,115.86,36 lb="Start building" tab
+           text @619.07,2045,83.86,16 t="Start building"
+      generic @301,2141,758,40
+       generic @301,2141,758,18
+        text @301,2141,6.06,18 t="•"
+        text @315.06,2141,743.94,18 t="The layers are decoration and hidden from tools; the children on top are not."
+       generic @301,2163,758,18
+        text @301,2163,6.06,18 t="•"
+        text @315.06,2163,743.94,18 t="ShaderBackdrop is the GPU counterpart, for animated backgrounds."
+      generic #background-hero-example:code @301,2193,758,36
+       button #background-hero-example:code:header @301,2193,758,36 lb="Code" tab
+        image #background-hero-example:code:header:chevron @313,2204,14,14 deco
+        text @335,2203,712,16 t="Code"
+       generic #background-hero-example:code:wrap @301,2229,758,0

@@ -188,6 +188,12 @@ impl FxPointer {
         self.cell = None;
     }
 
+    /// The pointer is at `(fx, fy)`, fractions of the effect: it is in the zone round there.
+    pub(crate) fn place(&mut self, fx: f32, fy: f32) {
+        let zone = |f: f32| (f.clamp(0.0, 0.999) * f32::from(ZONES)) as u8;
+        self.cell = Some((zone(fx), zone(fy)));
+    }
+
     /// The pointer came into zone `(c, r)` (`true`) or left it (`false`). A zone it left
     /// after another was entered does not clear the newer one.
     pub(crate) fn hover(&mut self, c: u8, r: u8, on: bool) {

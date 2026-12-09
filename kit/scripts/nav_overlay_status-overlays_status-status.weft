@@ -20,7 +20,14 @@ expect spinner-ring-48 w = 48
 expect spinner-style-orbit w = 32
 expect spinner-style-dots h = 6
 expect-a11y spinner-style-thinking states contains busy
+expect spinner-style-comet w = 32
+expect spinner-style-typing h = 32
 snapshot nav_overlay_status-spinner-light
+dark on
+settle
+snapshot nav_overlay_status-spinner-dark
+dark off
+settle
 
 # Skeleton: the switch swaps the placeholders for the content.
 press nav:/status/skeleton

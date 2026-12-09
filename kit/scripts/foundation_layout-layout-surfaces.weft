@@ -41,6 +41,23 @@ settle
 snapshot foundation_layout-background-unmasked-light
 press background-mask:0
 settle
+# The looks; the spotlight goes where the pointer is and back to its rest when it leaves.
+expect background-look-mesh w = 360
+scroll content-scroll 700
+settle
+hover background-look-spotlight
+settle
+expect background-look-spotlight:spot x > 310
+snapshot foundation_layout-background-spotlight-light
+move -1 -1
+settle
+dark on
+settle
+snapshot foundation_layout-background-looks-dark
+dark off
+settle
+scroll content-scroll -700
+settle
 
 # Fade: on each edge of a box that scrolls.
 press nav:/surfaces/fade
