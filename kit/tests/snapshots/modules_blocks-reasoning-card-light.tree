@@ -305,7 +305,7 @@ generic @0,0,1100,900
                  generic #reason-live:step:1:label:glow @353.06,580.5,66,13
                   text #reason-live:step:1:label:glow:words @340,580.5,126.02,13 t="Read the layout module"
                  generic #reason-live:step:1:label:band @369.56,580.5,33,13
-                  text #reason-live:step:1:label:band:words @340,580.5,126.02,13 t="Read the layout module"
+                  text #reason-live:step:1:label:band:words @342.72,580.5,126.02,13 t="Read the layout module"
              generic #reason-live:step:2 @314,607,732,16
               generic @314,607,16,16
                generic #reason-live:step:2:pending @314,607,16,16

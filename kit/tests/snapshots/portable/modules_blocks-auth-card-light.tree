@@ -105,17 +105,14 @@ generic @0,0,1100,900
        text @47,1159,194,16 t="AiWorkspaceBlock"
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Blocks / AuthCard"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Blocks / AuthCard"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -142,14 +139,11 @@ generic @0,0,1100,900
            heading @515,302,330,21 t="Welcome back"
            text @515,327,330,16 t="Sign in to the weft workspace."
           tablist #auth:mode @515,359,330,32 lb="Authentication mode"
-           generic #auth:mode:glide @519,363,322,24
-            generic #auth:mode:pre @519,363,0,24
-            generic #auth:mode:pill @519,363,162,24
-            generic #auth:mode:post @681,363,160,24
-           tab #auth:mode:SignIn @519,363,161,24 lb="Sign in" tab
-            text @578.21,367,42.57,16 t="Sign in"
-           tab #auth:mode:SignUp @680,363,161,24 lb="Create account" tab
-            text @712.92,367,95.16,16 t="Create account"
+           tab #auth:mode:SignIn @519,363,160.5,24 lb="Sign in" tab
+            generic #auth:mode:pill:0 @519,363,160.5,24
+            text @577.96,367,42.57,16 t="Sign in"
+           tab #auth:mode:SignUp @680.5,363,160.5,24 lb="Create account" tab
+            text @713.17,367,95.16,16 t="Create account"
           generic @515,407,330,36
            generic @515,407,330,36
             button #auth:provider:google @515,407,161,36 lb="Continue with Google" tab
@@ -194,14 +188,11 @@ generic @0,0,1100,900
        generic @301,900,758,360
         region #auth-sso @490,900,380,360 lb="Authentication"
          tablist #auth-sso:mode @515,925,330,32 lb="Authentication mode"
-          generic #auth-sso:mode:glide @519,929,322,24
-           generic #auth-sso:mode:pre @519,929,0,24
-           generic #auth-sso:mode:pill @519,929,162,24
-           generic #auth-sso:mode:post @681,929,160,24
-          tab #auth-sso:mode:SignIn @519,929,161,24 lb="Sign in" tab
-           text @578.21,933,42.57,16 t="Sign in"
-          tab #auth-sso:mode:SignUp @680,929,161,24 lb="Create account" tab
-           text @712.92,933,95.16,16 t="Create account"
+          tab #auth-sso:mode:SignIn @519,929,160.5,24 lb="Sign in" tab
+           generic #auth-sso:mode:pill:0 @519,929,160.5,24
+           text @577.96,933,42.57,16 t="Sign in"
+          tab #auth-sso:mode:SignUp @680.5,929,160.5,24 lb="Create account" tab
+           text @713.17,933,95.16,16 t="Create account"
          generic @515,973,330,80
           generic @515,973,330,36
            button #auth-sso:provider:apple @515,973,161,36 lb="Continue with Apple" tab

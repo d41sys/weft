@@ -105,17 +105,14 @@ generic @0,0,1100,900
        text @47,1159,194,16 t="AiWorkspaceBlock"
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Blocks / SlideDeckPreview"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Blocks / SlideDeckPreview"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -136,13 +133,14 @@ generic @0,0,1100,900
        text @301,229,758,18 t="A thumbnail rail and the chosen slide on the stage, with previous and next."
       generic @301,259,758,210
        region #deck @301,259,758,210 lb="Slide deck preview"
-        tablist #deck:s @316,274,184,96 lb="Slides"
+        tablist #deck:s @316,274,184,94 lb="Slides"
          tab #deck:s:0 @320,278,176,28 lb="01  Weft design system" tab
+          generic #deck:s:pill:0 @320,278,176,28
           text @333,284,150,16 t="01  Weft design system"
-         tab #deck:s:1 @320,308,176,28 lb="02  Motion"
-          text @333,314,150,16 t="02  Motion"
-         tab #deck:s:2 @320,338,176,28 lb="03  Ship desktop apps"
-          text @333,344,150,16 t="03  Ship desktop apps"
+         tab #deck:s:1 @320,307,176,28 lb="02  Motion"
+          text @333,313,150,16 t="02  Motion"
+         tab #deck:s:2 @320,336,176,28 lb="03  Ship desktop apps"
+          text @333,342,150,16 t="03  Ship desktop apps"
         generic @512,274,532,180
          generic @512,274,532,148
           generic @735.88,313,84.24,20

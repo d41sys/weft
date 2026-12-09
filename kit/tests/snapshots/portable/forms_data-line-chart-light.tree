@@ -163,17 +163,14 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,2169,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Data / LineChart"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Data / LineChart"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -200,16 +197,13 @@ generic @0,0,1100,900
       generic @301,262,758,384
        generic @301,262,758,384
         radiogroup #line-chart-curve @301,262,758,36 lb="Curve"
-         generic #line-chart-curve:glide @305,266,750,28
-          generic #line-chart-curve:pre @305,266,0,28
-          generic #line-chart-curve:pill @305,266,251.33,28
-          generic #line-chart-curve:post @556.33,266,498.67,28
-         radio #line-chart-curve:0 @305,266,250,28 lb="Smooth" ck tab
-          text @405.72,272,48.57,16 t="Smooth"
-         radio #line-chart-curve:1 @555,266,250,28 lb="Straight" ck=false tab
+         radio #line-chart-curve:0 @305,266,249.33,28 lb="Smooth" ck tab
+          generic #line-chart-curve:pill:0 @305,266,249.33,28
+          text @405.38,272,48.57,16 t="Smooth"
+         radio #line-chart-curve:1 @555.33,266,249.33,28 lb="Straight" ck=false tab
           text @655.63,272,48.75,16 t="Straight"
-         radio #line-chart-curve:2 @805,266,250,28 lb="Stepped" ck=false tab
-          text @903.96,272,52.08,16 t="Stepped"
+         radio #line-chart-curve:2 @805.67,266,249.33,28 lb="Stepped" ck=false tab
+          text @904.3,272,52.08,16 t="Stepped"
         image #line-chart-demo @301,310,758,306 lb="Frame throughput"
          generic @314,323,732,280
           list #line-chart-demo:legend @314,323,732,24
@@ -377,14 +371,14 @@ generic @0,0,1100,900
            generic @351.28,1045,694.72,1
            generic #line-chart-forecast:span:0 @351.28,1039,694.72,240
             generic @351.28,1039,0,240
-            generic @351.28,1039,366.29,240
-             text @513.49,1041,41.87,14 t="Training"
-            generic @717.57,1039,328.43,240
+            generic @351.28,1039,362.46,240
+             text @511.58,1041,41.87,14 t="Training"
+            generic @713.74,1039,332.26,240
            generic #line-chart-forecast:span:1 @351.28,1039,694.72,240
-            generic @351.28,1039,358.29,240
-            generic @709.57,1039,97.57,240
-             text @747.33,1041,22.06,14 t="Test"
-            generic @807.14,1039,238.86,240
+            generic @351.28,1039,362.46,240
+            generic @713.74,1039,90.62,240
+             text @748.02,1041,22.06,14 t="Test"
+            generic @804.36,1039,241.64,240
            image #line-chart-forecast:line:0:Smooth @351.28,1039,694.72,240 deco trim_end=1 trim_start=0
            image #line-chart-forecast:line:1:Smooth @351.28,1039,694.72,240 deco trim_end=1 trim_start=0
            image #line-chart-forecast:band:2:Smooth @351.28,1039,694.72,240 deco trim_end=1 trim_start=0

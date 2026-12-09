@@ -342,9 +342,9 @@ generic @0,0,1100,900
            text @1020.72,908,25.28,14 t="10:17"
           generic #chat-message-stream:thinking @354,928,692,16
            text @354,928,692,16 t="Thinking…"
-           generic #chat-message-stream:thinking:glow @396.79,928,78,16
+           generic #chat-message-stream:thinking:glow @295.5,928,78,16
             text #chat-message-stream:thinking:glow:words @354,928,65.65,16 t="Thinking…"
-           generic #chat-message-stream:thinking:band @416.29,928,39,16
+           generic #chat-message-stream:thinking:band @315,928,39,16
             text #chat-message-stream:thinking:band:words @354,928,65.65,16 t="Thinking…"
         generic @301,967,758,32
          button #chat-message-replay @301,967,85.85,32 lb="Replay" dis

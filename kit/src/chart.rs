@@ -1061,7 +1061,10 @@ impl<S: 'static> LineChart<S> {
                                     .grow((to - sp.from) as f32)
                                     .h_full()
                                     .clip()
-                                    .pad_xy(4.0, 2.0)
+                                    // No padding across: a padded shade grows from its padding,
+                                    // so it would reach past the sample it ends on and overlap
+                                    // the next span. The label is centred and clipped.
+                                    .pad_xy(0.0, 2.0)
                                     .align(Align::Center)
                                     .fill(color.with_alpha(if t.scheme.is_dark() {
                                         0.12

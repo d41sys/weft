@@ -192,14 +192,11 @@ generic @0,0,1100,900
       generic @301,259,758,224
        generic @301,259,758,224
         radiogroup #ranking-chart-period @301,259,758,36 lb="Period"
-         generic #ranking-chart-period:glide @305,263,750,28
-          generic #ranking-chart-period:pre @305,263,374,28
-          generic #ranking-chart-period:pill @679,263,376,28
-          generic #ranking-chart-period:post @1055,263,0,28
-         radio #ranking-chart-period:0 @305,263,375,28 lb="This week" ck=false tab
-          text @461.44,269,62.11,16 t="This week"
-         radio #ranking-chart-period:1 @680,263,375,28 lb="Last week" ck tab
-          text @835.81,269,63.38,16 t="Last week"
+         radio #ranking-chart-period:0 @305,263,374.5,28 lb="This week" ck=false tab
+          text @461.19,269,62.11,16 t="This week"
+         radio #ranking-chart-period:1 @680.5,263,374.5,28 lb="Last week" ck tab
+          generic #ranking-chart-period:pill:1 @680.5,263,374.5,28
+          text @836.06,269,63.38,16 t="Last week"
         list #ranking-chart-demo @301,307,758,176 lb="Frame rate by renderer"
          generic @318,324,724,142
           listitem #"ranking-chart-demo:row:Weft wgpu" @318,324,724,28 lb="1. Weft wgpu: 96 FPS"

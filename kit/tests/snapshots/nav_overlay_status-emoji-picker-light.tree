@@ -105,17 +105,14 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,1183,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Overlays / EmojiPicker"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Overlays / EmojiPicker"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -146,20 +143,17 @@ generic @0,0,1100,900
           image @324,283,14,14 deco
           textbox #emoji-picker-inline:search @344,275,276,30 lb="Search emojis" v="" ph="Search emojis…" tab sc=0,0,0,0 end
          tablist #emoji-picker-inline:cats @314,314,316,28 lb="Emoji categories"
-          generic #emoji-picker-inline:cats:glide @318,318,308,20
-           generic #emoji-picker-inline:cats:pre @318,318,0,20
-           generic #emoji-picker-inline:cats:pill @318,318,63.2,20
-           generic #emoji-picker-inline:cats:post @381.2,318,244.8,20
-          tab #emoji-picker-inline:cat-smileys @318,318,61.6,20 lb="Smileys" tab
-           image @342.8,322,12,12 deco
-          tab #emoji-picker-inline:cat-hands @379.6,318,61.6,20 lb="Hands" tab
-           image @404.4,322,12,12 deco
-          tab #emoji-picker-inline:cat-objects @441.2,318,61.6,20 lb="Objects" tab
+          tab #emoji-picker-inline:cat-smileys @318,318,60.8,20 lb="Smileys" tab
+           generic #emoji-picker-inline:cats:pill:0 @318,318,60.8,20
+           image @342.4,322,12,12 deco
+          tab #emoji-picker-inline:cat-hands @379.8,318,60.8,20 lb="Hands" tab
+           image @404.2,322,12,12 deco
+          tab #emoji-picker-inline:cat-objects @441.6,318,60.8,20 lb="Objects" tab
            image @466,322,12,12 deco
-          tab #emoji-picker-inline:cat-symbols @502.8,318,61.6,20 lb="Symbols" tab
-           image @527.6,322,12,12 deco
-          tab #emoji-picker-inline:cat-nature @564.4,318,61.6,20 lb="Nature" tab
-           image @589.2,322,12,12 deco
+          tab #emoji-picker-inline:cat-symbols @503.4,318,60.8,20 lb="Symbols" tab
+           image @527.8,322,12,12 deco
+          tab #emoji-picker-inline:cat-nature @565.2,318,60.8,20 lb="Nature" tab
+           image @589.6,322,12,12 deco
          generic @314,350,316,30
           text @314,358.5,37.43,13 t="Recent"
           button #emoji-picker-inline:recent-0 @359.43,350,30,30 lb="Recent emoji 🚀" tab

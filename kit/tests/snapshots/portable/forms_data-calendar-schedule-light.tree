@@ -163,17 +163,14 @@ generic @0,0,1100,900 hov
     generic #nav:group:blocks:wrap @21,2169,230,0
  generic #content @272,12,816,876 hov
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Data / CalendarSchedule"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Data / CalendarSchedule"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -200,15 +197,12 @@ generic @0,0,1100,900 hov
       generic @301,262,758,520 hov
        generic @301,262,758,520 hov
         generic @301,262,758,36
-         radiogroup #calendar-schedule-view @301,262,126.4,36 lb="View"
-          generic #calendar-schedule-view:glide @305,266,118.4,28
-           generic #calendar-schedule-view:pre @305,266,0,28
-           generic #calendar-schedule-view:pill @305,266,60.2,28
-           generic #calendar-schedule-view:post @365.2,266,58.2,28
+         radiogroup #calendar-schedule-view @301,262,127.4,36 lb="View"
           radio #calendar-schedule-view:0 @305,266,59.2,28 lb="Week" ck tab
+           generic #calendar-schedule-view:pill:0 @305,266,59.2,28
            text @316.91,272,35.38,16 t="Week"
-          radio #calendar-schedule-view:1 @364.2,266,59.2,28 lb="Day" ck=false tab
-           text @381.78,272,24.04,16 t="Day"
+          radio #calendar-schedule-view:1 @365.2,266,59.2,28 lb="Day" ck=false tab
+           text @382.78,272,24.04,16 t="Day"
         generic #calendar-schedule-panel:0 @301,310,758,442 hov
          region #calendar-schedule-demo @301,310,758,442 lb="Week of 7 December" hov
           generic #calendar-schedule-demo:scroll @302,311,756,440 hov sc=0,0,68,149
@@ -298,7 +292,7 @@ generic @0,0,1100,900 hov
                  generic @429,502,3,74
                  generic @436,502,59,74
                   text @436,505,59,28 t="Metal profiling"
-              generic @502,360,96,540 hov
+              generic @502,360,96,540
                generic @502,360,1,540
                generic @502,370,96,1
                generic @502,396,96,1
@@ -393,7 +387,7 @@ generic @0,0,1100,900 hov
                 generic @673,683,66,102
                generic #calendar-schedule-demo:now @598,694,144,2
                generic @593,690,10,10
-              generic @742,360,96,540
+              generic @742,360,96,540 hov
                generic @742,360,1,540
                generic @742,370,96,1
                generic @742,396,96,1

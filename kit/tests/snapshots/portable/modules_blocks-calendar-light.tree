@@ -516,13 +516,14 @@ generic @0,0,1100,900
            heading @464.02,983,163.98,22 t="December 2026"
          radiogroup #calendar-narrow:views @314,1018,314,32 lb="Team calendar"
           radio #calendar-narrow:view:0 @318,1022,66.43,24 lb="Month" ck tab
+           generic #calendar-narrow:views:pill:0 @318,1022,66.43,24
            text @331,1026,40.43,16 t="Month"
-          radio #calendar-narrow:view:1 @386.43,1022,60.92,24 lb="Week" ck=false tab
-           text @399.43,1026,34.92,16 t="Week"
-          radio #calendar-narrow:view:2 @449.36,1022,50.04,24 lb="Day" ck=false tab
-           text @462.36,1026,24.04,16 t="Day"
-          radio #calendar-narrow:view:3 @501.4,1022,74.05,24 lb="Agenda" ck=false tab
-           text @514.4,1026,48.05,16 t="Agenda"
+          radio #calendar-narrow:view:1 @385.43,1022,60.92,24 lb="Week" ck=false tab
+           text @398.43,1026,34.92,16 t="Week"
+          radio #calendar-narrow:view:2 @447.36,1022,50.04,24 lb="Day" ck=false tab
+           text @460.36,1026,24.04,16 t="Day"
+          radio #calendar-narrow:view:3 @498.4,1022,74.05,24 lb="Agenda" ck=false tab
+           text @511.4,1026,48.05,16 t="Agenda"
         generic #calendar-narrow:period:0:2026-12 @314,1062,314,361
          generic @314,1062,314,361
           generic @314,1062,314,254

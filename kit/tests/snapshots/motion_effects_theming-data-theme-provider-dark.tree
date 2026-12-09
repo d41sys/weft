@@ -89,17 +89,14 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,911,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Theming / DataThemeProvider"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Theming / DataThemeProvider"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -220,39 +217,30 @@ generic @0,0,1100,900
             generic @855.67,672,182.33,13
              text @928.44,672,36.8,13 t="Gallery"
         generic @301,710,758,76
-         radiogroup #data-theme-mode @301,710,349.4,32 lb="Mode"
-          generic #data-theme-mode:glide @305,714,341.4,24
-           generic #data-theme-mode:pre @305,714,226.27,24
-           generic #data-theme-mode:pill @531.27,714,115.13,24
-           generic #data-theme-mode:post @646.4,714,0,24
+         radiogroup #data-theme-mode @301,710,351.4,32 lb="Mode"
           radio #data-theme-mode:0 @305,714,113.8,24 lb="Categorical" ck=false tab
            text @326.32,718,71.16,16 t="Categorical"
-          radio #data-theme-mode:1 @418.8,714,113.8,24 lb="Divergent" ck=false tab
-           text @445.58,718,60.25,16 t="Divergent"
-          radio #data-theme-mode:2 @532.6,714,113.8,24 lb="Sequential" ck tab
-           text @555.96,718,67.09,16 t="Sequential"
-         radiogroup #data-theme-variant @666.4,710,279.2,32 lb="Variant"
-          generic #data-theme-variant:glide @670.4,714,271.2,24
-           generic #data-theme-variant:pre @670.4,714,89.73,24
-           generic #data-theme-variant:pill @760.13,714,91.73,24
-           generic #data-theme-variant:post @851.87,714,89.73,24
-          radio #data-theme-variant:0 @670.4,714,90.4,24 lb="Gradient" ck=false tab
-           text @688.82,718,53.56,16 t="Gradient"
-          radio #data-theme-variant:1 @760.8,714,90.4,24 lb="Flat" ck tab
-           text @794.21,718,23.59,16 t="Flat"
-          radio #data-theme-variant:2 @851.2,714,90.4,24 lb="Outline" ck=false tab
-           text @874.11,718,44.57,16 t="Outline"
-         radiogroup #data-theme-grid @301,754,185.6,32 lb="Grid"
-          generic #data-theme-grid:glide @305,758,177.6,24
-           generic #data-theme-grid:pre @305,758,0,24
-           generic #data-theme-grid:pill @305,758,60.53,24
-           generic #data-theme-grid:post @365.53,758,117.07,24
+          radio #data-theme-mode:1 @419.8,714,113.8,24 lb="Divergent" ck=false tab
+           text @446.58,718,60.25,16 t="Divergent"
+          radio #data-theme-mode:2 @534.6,714,113.8,24 lb="Sequential" ck tab
+           generic #data-theme-mode:pill:2 @534.6,714,113.8,24
+           text @557.96,718,67.09,16 t="Sequential"
+         radiogroup #data-theme-variant @668.4,710,281.2,32 lb="Variant"
+          radio #data-theme-variant:0 @672.4,714,90.4,24 lb="Gradient" ck=false tab
+           text @690.82,718,53.56,16 t="Gradient"
+          radio #data-theme-variant:1 @763.8,714,90.4,24 lb="Flat" ck tab
+           generic #data-theme-variant:pill:1 @763.8,714,90.4,24
+           text @797.21,718,23.59,16 t="Flat"
+          radio #data-theme-variant:2 @855.2,714,90.4,24 lb="Outline" ck=false tab
+           text @878.11,718,44.57,16 t="Outline"
+         radiogroup #data-theme-grid @301,754,187.6,32 lb="Grid"
           radio #data-theme-grid:0 @305,758,59.2,24 lb="Y" ck tab
+           generic #data-theme-grid:pill:0 @305,758,59.2,24
            text @330.16,762,8.88,16 t="Y"
-          radio #data-theme-grid:1 @364.2,758,59.2,24 lb="Both" ck=false tab
-           text @379.28,762,29.04,16 t="Both"
-          radio #data-theme-grid:2 @423.4,758,59.2,24 lb="None" ck=false tab
-           text @436.68,762,32.65,16 t="None"
+          radio #data-theme-grid:1 @365.2,758,59.2,24 lb="Both" ck=false tab
+           text @380.28,762,29.04,16 t="Both"
+          radio #data-theme-grid:2 @425.4,758,59.2,24 lb="None" ck=false tab
+           text @438.68,762,32.65,16 t="None"
       generic @301,798,758,40
        generic @301,798,758,18
         text @301,798,6.06,18 t="•"

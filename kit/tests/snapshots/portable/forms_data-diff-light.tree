@@ -163,17 +163,14 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,2169,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Data / Diff"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Data / Diff"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -206,15 +203,12 @@ generic @0,0,1100,900
             generic @483.4,300,8,8
             generic @493.4,300,8,8
             generic @503.4,300,8,8
-          generic @523.4,304,275,0
-          radiogroup #diff-mode @810.4,286,235.6,36 lb="Layout"
-           generic #diff-mode:glide @814.4,290,227.6,28
-            generic #diff-mode:pre @814.4,290,112.8,28
-            generic #diff-mode:pill @927.2,290,114.8,28
-            generic #diff-mode:post @1042,290,0,28
-           radio #diff-mode:0 @814.4,290,113.8,28 lb="One column" ck=false tab
-            text @833.95,296,74.71,16 t="One column"
+          generic @523.4,304,274,0
+          radiogroup #diff-mode @809.4,286,236.6,36 lb="Layout"
+           radio #diff-mode:0 @813.4,290,113.8,28 lb="One column" ck=false tab
+            text @832.95,296,74.71,16 t="One column"
            radio #diff-mode:1 @928.2,290,113.8,28 lb="Two columns" ck tab
+            generic #diff-mode:pill:1 @928.2,290,113.8,28
             text @943.44,296,83.33,16 t="Two columns"
          generic @302,330,756,1
          list #diff-demo @302,331,756,420 lb="Changes to cache.rs" tab sc=0,0,0,478 ls=40,0,39

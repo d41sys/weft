@@ -105,24 +105,21 @@ generic @0,0,1100,900
        text @47,1159,194,16 t="AiWorkspaceBlock"
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Blocks / DashboardBlock"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Blocks / DashboardBlock"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,678
-    generic #page-dashboard-block @280,68,800,662
+   generic @272,60,816,682
+    generic #page-dashboard-block @280,68,800,666
      generic @280,68,800,92
       heading @280,68,800,34 t="DashboardBlock"
       text @280,110,800,22 t="An analytics dashboard: a header with a time range, four figures, a line chart and a pie chart."
@@ -130,28 +127,25 @@ generic @0,0,1100,900
        generic @280,140,53.51,20
         text @289,143.5,35.51,13 t="Blocks"
        text @341.51,142,163.2,16 t="weft_kit::DashboardBlock"
-     generic #dashboard-block-basic @280,184,800,546
+     generic #dashboard-block-basic @280,184,800,550
       generic @301,205,758,42
        heading @301,205,758,22 t="Analytics"
        text @301,229,758,18 t="A header with a live dot and a 7d / 30d / 90d switch, four KPI cards, a line chart and a pie."
-      generic @301,259,758,372
-       region #dashboard @301,259,758,372 lb="Analytics dashboard"
+      generic @301,259,758,376
+       region #dashboard @301,259,758,376 lb="Analytics dashboard"
         generic @316,274,728,36
-         generic @316,274,542,36
-          text @316,274,542,18 t="Cloud telemetry"
-          status @316,294,542,16 lb="Live telemetry · 120 Hz Metal"
+         generic @316,274,540,36
+          text @316,274,540,18 t="Cloud telemetry"
+          status @316,294,540,16 lb="Live telemetry · 120 Hz Metal"
            generic @316,295,14,14
             generic @319,298,8,8
            text @334,294,179.93,16 t="Live telemetry · 120 Hz Metal"
-         tablist #dashboard:rng @868,278,176,28 lb="Time range"
-          generic #dashboard:rng:glide @872,282,168,20
-           generic #dashboard:rng:pre @872,282,0,20
-           generic #dashboard:rng:pill @872,282,57.33,20
-           generic #dashboard:rng:post @929.33,282,110.67,20
-          tab #dashboard:rng:0 @872,282,56,20 lb="7d" tab
-           text @892.32,284,15.36,16 t="7d"
-          tab #dashboard:rng:1 @928,282,56,20 lb="30d" tab
-           text @943.64,284,24.71,16 t="30d"
+         tablist #dashboard:rng @866,278,178,28 lb="Time range"
+          tab #dashboard:rng:0 @870,282,56,20 lb="7d" tab
+           generic #dashboard:rng:pill:0 @870,282,56,20
+           text @890.32,284,15.36,16 t="7d"
+          tab #dashboard:rng:1 @927,282,56,20 lb="30d" tab
+           text @942.64,284,24.71,16 t="30d"
           tab #dashboard:rng:2 @984,282,56,20 lb="90d" tab
            text @999.56,284,24.88,16 t="90d"
         generic @316,322,728,60
@@ -179,86 +173,96 @@ generic @0,0,1100,900
            text @879,350,70.57,21 t="0.01%"
            generic @955.57,350.5,77.43,20
             text @964.57,354,59.43,13 t="Within SLO"
-        generic @316,394,728,222
-         generic @316,394,397.53,222
-          image #dashboard:line @316,394,397.53,222 lb="Throughput"
-           generic @329,407,371.53,196
-            generic @329,407,371.53,16
-             list #dashboard:line:legend @329,407,173.06,16
-              listitem #dashboard:line:legend:0 @329,407,82.12,16 lb="Requests (k)"
-               generic @329,411,8,8
-               text @343,407,68.12,16 t="Requests (k)"
-              listitem #dashboard:line:legend:1 @423.12,407,78.94,16 lb="GPU hits (k)"
-               generic @423.12,411,8,8
-               text @437.12,407,64.94,16 t="GPU hits (k)"
-            generic @329,431,340,148
-             generic @329,441,340,1
-             generic @329,483.67,340,1
-             generic @329,526.33,340,1
-             generic @329,569,340,1
-             image @329,431,340,148 deco trim_end=1 trim_start=0
-             image @329,431,340,148 deco trim_end=1 trim_start=0
-             generic @344.5,506.07,5,5
-             generic @395.17,491.79,5,5
-             generic @445.83,495.36,5,5
-             generic @496.5,475.71,5,5
-             generic @547.17,463.21,5,5
-             generic @597.83,452.5,5,5
-             generic @648.5,445.36,5,5
-             image @329,431,340,148 deco trim_end=1 trim_start=0
-             image @329,431,340,148 deco trim_end=1 trim_start=0
-             generic @344.5,559.64,5,5
-             generic @395.17,554.29,5,5
-             generic @445.83,548.93,5,5
-             generic @496.5,543.57,5,5
-             generic @547.17,538.21,5,5
-             generic @597.83,529.29,5,5
-             generic @648.5,523.93,5,5
-            generic @329,587,340,16
-             generic @329,587,36,16
-              text @336.8,588.5,20.4,13 t="Mon"
-             generic @379.67,587,36,16
-              text @387.47,588.5,20.4,13 t="Tue"
-             generic @430.33,587,36,16
-              text @438.13,588.5,20.4,13 t="Wed"
-             generic @481,587,36,16
-              text @488.8,588.5,20.4,13 t="Thu"
-             generic @531.67,587,36,16
-              text @539.47,588.5,20.4,13 t="Fri"
-             generic @582.33,587,36,16
-              text @590.13,588.5,20.4,13 t="Sat"
-             generic @633,587,36,16
-              text @640.8,588.5,20.4,13 t="Sun"
-         generic @723.53,394,320.47,222
-          group #dashboard:donut @736.53,446,294.47,118 lb="Runtime share"
-           generic @736.53,446,294.47,118
-            image #dashboard:donut:pie @736.53,446,118,118 lb="Runtime share"
-             image @736.53,446,118,118 deco trim_end=1 trim_start=0
-             image #dashboard:donut:s:0 @736.53,446,118,118 deco trim_end=0.57 trim_start=0
-             image #dashboard:donut:s:1 @736.53,446,118,118 deco trim_end=0.84 trim_start=0.58
-             image #dashboard:donut:s:2 @736.53,446,118,118 deco trim_end=0.99 trim_start=0.85
-             generic @767.71,487.5,55.63,35
-              text @767.71,487.5,55.63,21 t="99.9%"
-              text @777.49,509.5,36.09,13 t="uptime"
-            list #dashboard:donut:legend @872.53,467,158.47,76
-             listitem #dashboard:donut:legend:0 @872.53,467,158.47,24 lb="macOS"
-              generic @878.53,475,8,8
-              text @892.53,470,106.07,18 t="macOS"
-              text @1004.6,471,20.4,16 t="58%"
-             listitem #dashboard:donut:legend:1 @872.53,493,158.47,24 lb="Linux"
-              generic @878.53,501,8,8
-              text @892.53,496,106.07,18 t="Linux"
-              text @1004.6,497,20.4,16 t="27%"
-             listitem #dashboard:donut:legend:2 @872.53,519,158.47,24 lb="Windows"
-              generic @878.53,527,8,8
-              text @892.53,522,106.07,18 t="Windows"
-              text @1004.6,523,20.4,16 t="15%"
-      generic @301,643,758,18
-       generic @301,643,758,18
-        text @301,643,6.06,18 t="•"
-        text @315.06,643,743.94,18 t="The range is an index; the app supplies the series for it."
-      generic #dashboard-block-basic:code @301,673,758,36
-       button #dashboard-block-basic:code:header @301,673,758,36 lb="Code" tab
-        image #dashboard-block-basic:code:header:chevron @313,684,14,14 deco
-        text @335,683,712,16 t="Code"
-       generic #dashboard-block-basic:code:wrap @301,709,758,0
+        generic @316,394,728,226
+         generic @316,394,397.53,226
+          image #dashboard:line @316,394,397.53,226 lb="Throughput"
+           generic @329,407,371.53,200
+            list #dashboard:line:legend @329,407,371.53,16
+             listitem #dashboard:line:legend:0 @329,407,110.58,16 lb="Requests (k)"
+              generic @329,411,8,8
+              text @343,407,68.12,16 t="Requests (k)"
+              generic @417.12,407,22.46,16
+               generic @417.12,407,22.46,16
+                text @425.98,407,13.6,16 t="96"
+             listitem #dashboard:line:legend:1 @451.58,407,107.4,16 lb="GPU hits (k)"
+              generic @451.58,411,8,8
+              text @465.58,407,64.94,16 t="GPU hits (k)"
+              generic @536.52,407,22.46,16
+               generic @536.52,407,22.46,16
+                text @545.38,407,13.6,16 t="52"
+            generic @329,431,371.53,148
+             generic @329,431,22.46,148
+              text @329,565,22.46,13 t="20"
+              text @329,531,22.46,13 t="40"
+              text @329,497,22.46,13 t="60"
+              text @329,463,22.46,13 t="80"
+              text @329,429,22.46,13 t="100"
+             generic #dashboard:line:plot @359.46,431,341.07,148
+              generic @359.46,572,341.07,1
+              generic @359.46,539,341.07,1
+              generic @359.46,505,341.07,1
+              generic @359.46,471,341.07,1
+              generic @359.46,437,341.07,1
+              image #dashboard:line:area:0:Smooth @359.46,431,341.07,148 deco trim_end=1 trim_start=0
+              image #dashboard:line:line:0:Smooth @359.46,431,341.07,148 deco trim_end=1 trim_start=0
+              image #dashboard:line:area:1:Smooth @359.46,431,341.07,148 deco trim_end=1 trim_start=0
+              image #dashboard:line:line:1:Smooth @359.46,431,341.07,148 deco trim_end=1 trim_start=0
+              generic #dashboard:line:end:0 @697.03,440.3,7,7
+              generic #dashboard:line:end:1 @697.03,515.1,7,7
+            generic @329,587,371.53,20
+             generic @329,587,30.46,20
+             generic @359.46,587,341.07,20
+              generic @359.46,587,0,20
+               generic @359.46,587,96,20
+                text @359.46,590.5,20.4,13 t="Mon"
+              generic @416.31,587,0,20
+               generic @368.31,587,96,20
+                text @406.11,590.5,20.4,13 t="Tue"
+              generic @473.15,587,0,20
+               generic @425.15,587,96,20
+                text @462.95,590.5,20.4,13 t="Wed"
+              generic @530,587,0,20
+               generic @482,587,96,20
+                text @519.8,590.5,20.4,13 t="Thu"
+              generic @586.84,587,0,20
+               generic @538.84,587,96,20
+                text @576.64,590.5,20.4,13 t="Fri"
+              generic @643.69,587,0,20
+               generic @595.69,587,96,20
+                text @633.49,590.5,20.4,13 t="Sat"
+              generic @700.53,587,0,20
+               generic @604.53,587,96,20
+                text @680.13,590.5,20.4,13 t="Sun"
+         generic @723.53,394,320.47,226
+          group #dashboard:donut @736.53,448,294.47,118 lb="Runtime share"
+           generic @736.53,448,294.47,118
+            image #dashboard:donut:pie @736.53,448,118,118 lb="Runtime share"
+             image @736.53,448,118,118 deco trim_end=1 trim_start=0
+             image #dashboard:donut:s:0 @736.53,448,118,118 deco trim_end=0.57 trim_start=0
+             image #dashboard:donut:s:1 @736.53,448,118,118 deco trim_end=0.84 trim_start=0.58
+             image #dashboard:donut:s:2 @736.53,448,118,118 deco trim_end=0.99 trim_start=0.85
+             generic @767.71,489.5,55.63,35
+              text @767.71,489.5,55.63,21 t="99.9%"
+              text @777.49,511.5,36.09,13 t="uptime"
+            list #dashboard:donut:legend @872.53,469,158.47,76
+             listitem #dashboard:donut:legend:0 @872.53,469,158.47,24 lb="macOS"
+              generic @878.53,477,8,8
+              text @892.53,472,106.07,18 t="macOS"
+              text @1004.6,473,20.4,16 t="58%"
+             listitem #dashboard:donut:legend:1 @872.53,495,158.47,24 lb="Linux"
+              generic @878.53,503,8,8
+              text @892.53,498,106.07,18 t="Linux"
+              text @1004.6,499,20.4,16 t="27%"
+             listitem #dashboard:donut:legend:2 @872.53,521,158.47,24 lb="Windows"
+              generic @878.53,529,8,8
+              text @892.53,524,106.07,18 t="Windows"
+              text @1004.6,525,20.4,16 t="15%"
+      generic @301,647,758,18
+       generic @301,647,758,18
+        text @301,647,6.06,18 t="•"
+        text @315.06,647,743.94,18 t="The range is an index; the app supplies the series for it."
+      generic #dashboard-block-basic:code @301,677,758,36
+       button #dashboard-block-basic:code:header @301,677,758,36 lb="Code" tab
+        image #dashboard-block-basic:code:header:chevron @313,688,14,14 deco
+        text @335,687,712,16 t="Code"
+       generic #dashboard-block-basic:code:wrap @301,713,758,0

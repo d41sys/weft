@@ -347,7 +347,7 @@ generic @0,0,1100,900
             generic #tool-running:out:glow @539.7,861,66,13
              text #tool-running:out:glow:words @358,861,190.39,13 t="Uploading the signed bundle…"
             generic #tool-running:out:band @556.2,861,33,13
-             text #tool-running:out:band:words @358,861,190.39,13 t="Uploading the signed bundle…"
+             text #tool-running:out:band:words @360.72,861,190.39,13 t="Uploading the signed bundle…"
         region #tool-done @301,899,758,95 lb="Tool deploy_release"
          generic @302,900,756,36
           image @314,911.5,13,13 deco
