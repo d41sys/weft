@@ -162,14 +162,15 @@ impl<S: 'static> TabGroups<S> {
             let mut block = row()
                 .shrink(0.0)
                 .align(Align::End)
+                // The group's line is a hairline under the whole group, lighter and thinner
+                // than the active tab's mark, which stands out on it.
                 .child(
                     el().absolute()
                         .left(0.0)
                         .right(0.0)
                         .bottom(0.0)
-                        .h(2.0)
-                        .radius(t.radii.pill)
-                        .fill(gcolor.with_alpha(0.55)),
+                        .h(1.0)
+                        .fill(gcolor.with_alpha(0.45)),
                 )
                 .child(self.group_header(cx, spec, members.clone().count()));
             if !spec.collapsed {
@@ -198,19 +199,12 @@ impl<S: 'static> TabGroups<S> {
         } else {
             spec.label.clone()
         };
-        let mut head = row()
+        let head = row()
             .key(format!("{}:grp:{}", self.key, spec.id))
-            .role(Role::Button)
-            .label(format!("Toggle group {}", spec.label))
-            .expanded(!spec.collapsed)
             .h(28.0)
             .align(Align::Center)
             .gap(4.0)
             .pad_xy(8.0, 0.0)
-            .radius(t.radii.small)
-            .hover_fill(hover(t))
-            .pressed_fill(held(t))
-            .animate(quick(t))
             .child(
                 icon(if spec.collapsed {
                     Builtin::ChevronRight
@@ -227,15 +221,25 @@ impl<S: 'static> TabGroups<S> {
                     .weight(t.text.weight.semibold)
                     .color(ink),
             );
-        if let Some(on_tg) = &self.on_toggle_group {
-            let f = Rc::clone(on_tg);
-            let id = spec.id.clone();
-            head = head.on_press_with(move |s, a| f(s, a, id.clone()));
-        }
-        col()
-            .shrink(0.0)
-            .child(pressable(t, head, false))
-            .child(el().h(6.0))
+        // It folds the group only when the app takes the press; otherwise it is a label.
+        let head = match &self.on_toggle_group {
+            Some(on_tg) => {
+                let f = Rc::clone(on_tg);
+                let id = spec.id.clone();
+                let head = head
+                    .role(Role::Button)
+                    .label(format!("Toggle group {}", spec.label))
+                    .expanded(!spec.collapsed)
+                    .radius(t.radii.small)
+                    .hover_fill(hover(t))
+                    .pressed_fill(held(t))
+                    .animate(quick(t))
+                    .on_press_with(move |s, a| f(s, a, id.clone()));
+                pressable(t, head, false)
+            }
+            None => head,
+        };
+        col().shrink(0.0).child(head).child(el().h(6.0))
     }
 
     /// One tab: an underline-style head over the room of the strip's one mark, which is drawn

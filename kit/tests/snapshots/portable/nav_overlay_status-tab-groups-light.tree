@@ -182,14 +182,14 @@ generic @0,0,1100,900 hov
         tablist #tab-groups-editor @301,277,758,35
          generic @301,277,758,34 sc=0,0,0,0 end
           generic @301,277,83.13,34
-           generic @301,309,83.13,2
+           generic @301,310,83.13,1
            generic @301,277,83.13,34
             button #tab-groups-editor:grp:core @301,277,83.13,28 lb="Toggle group Core" tab
              image @309,285,12,12 deco
              text @325,283,51.13,16 t="Core (2)"
             generic @301,305,83.13,6
           generic @388.13,277,273.72,34
-           generic @388.13,309,273.72,2
+           generic @388.13,310,273.72,1
            generic @388.13,277,49.26,34
             button #tab-groups-editor:grp:kit @388.13,277,49.26,28 lb="Toggle group Kit" tab
              image @396.13,285,12,12 deco

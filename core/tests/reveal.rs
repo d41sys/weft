@@ -1,8 +1,8 @@
 //! `show_on_hover`: a revealed element is drawn while the pointer is over its parent or over the
-//! nearest pressable element it is in, or while the focus is on that pressable element, and not
-//! for a pressable element further out.
+//! nearest pressable element it is in, or while that pressable element has the focus from the
+//! keyboard, and not for a pressable element further out or after a click has left.
 
-use weft_core::{Color, Cx, El, Runtime, col, el, row};
+use weft_core::{Color, Cx, El, KeyEvent, Runtime, col, el, row};
 use weft_gfx::{Cmd, Paint};
 
 const MARK: Color = Color::new(0.1, 0.2, 0.9, 1.0);
@@ -76,12 +76,42 @@ fn a_revealed_mark_shows_while_its_card_is_hovered_not_only_its_parent() {
 }
 
 #[test]
-fn a_revealed_mark_shows_while_its_card_has_the_focus() {
+fn a_revealed_mark_shows_while_its_card_has_the_keyboard_focus() {
     let mut rt = cards();
-    assert!(rt.focus("card"));
+    for _ in 0..4 {
+        if rt.focused().is_some_and(|k| k.as_str() == "card") {
+            break;
+        }
+        rt.key_down(&KeyEvent::new("Tab"));
+        rt.frame();
+    }
+    assert!(
+        rt.focused().is_some_and(|k| k.as_str() == "card"),
+        "Tab reaches the card"
+    );
     assert!(mark_shows(&mut rt), "shown while the card has the focus");
     rt.blur();
     assert!(!mark_shows(&mut rt));
+}
+
+#[test]
+fn a_click_that_focuses_the_card_does_not_keep_the_mark_once_the_pointer_leaves() {
+    let mut rt = cards();
+    let card = rt.rect_of("card").expect("the card");
+    let (x, y) = (card.x + 150.0, card.y + 80.0);
+    rt.pointer_move(x, y);
+    rt.pointer_down(x, y);
+    rt.pointer_up(x, y);
+    assert!(
+        rt.focused().is_some_and(|k| k.as_str() == "card"),
+        "the click focuses the card"
+    );
+    assert!(mark_shows(&mut rt), "shown while hovered");
+    rt.pointer_leave();
+    assert!(
+        !mark_shows(&mut rt),
+        "a focus from the pointer does not keep it"
+    );
 }
 
 #[test]

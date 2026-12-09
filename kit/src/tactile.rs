@@ -778,7 +778,9 @@ impl<S: 'static> DownloadButton<S> {
 /// A button for a destructive action that asks to be held: while the pointer holds it down a
 /// fill sweeps across it for [`HoldToConfirm::duration`], and the action is confirmed when the
 /// sweep ends; let go early and the fill springs back. From the keyboard, Enter or Space starts
-/// the hold and Escape (or leaving it) lets go.
+/// the hold and Escape (or leaving it) lets go. Under reduced motion the fill does not sweep:
+/// the held button shows it is held, and it fills when the action is confirmed. Assistive tools
+/// confirm it through the action [`HoldToConfirm::a11y`] names.
 ///
 /// The app keeps two flags: whether it is held ([`HoldToConfirm::on_hold`] reports the button
 /// going down and up) and whether it is confirmed ([`HoldToConfirm::on_confirm`] runs when a hold
@@ -790,6 +792,7 @@ pub struct HoldToConfirm<S> {
     holding: bool,
     confirmed: bool,
     seconds: f32,
+    a11y: Option<(String, String)>,
     on_hold: Option<Handler<S, bool>>,
     on_confirm: Option<Action<S>>,
 }
@@ -808,6 +811,7 @@ impl<S: 'static> HoldToConfirm<S> {
             holding: false,
             confirmed: false,
             seconds: 1.2,
+            a11y: None,
             on_hold: None,
             on_confirm: None,
         }
@@ -832,6 +836,14 @@ impl<S: 'static> HoldToConfirm<S> {
         self
     }
 
+    /// What assistive tools say of it, which cannot hold a button down: `action` names the
+    /// action they offer that confirms at once ("Purge"), and `hint` is told after its name, to
+    /// say it is held to confirm ("Hold to confirm").
+    pub fn a11y(mut self, action: impl Into<String>, hint: impl Into<String>) -> Self {
+        self.a11y = Some((action.into(), hint.into()));
+        self
+    }
+
     /// Runs with `true` when the hold starts and `false` when it is let go.
     pub fn on_hold(mut self, f: impl Fn(&mut S, &mut Act, bool) + 'static) -> Self {
         self.on_hold = Some(Rc::new(f));
@@ -850,8 +862,15 @@ impl<S: 'static> HoldToConfirm<S> {
         let c = &t.colors;
         let key = self.key.as_str().to_string();
         let done = self.confirmed;
+        let held = self.holding && !done;
         let lit = done || self.holding;
-        let full: f32 = if lit { 1.0 } else { 0.0 };
+        // Reduced motion finishes a sweep at once, which would show the hold done before it
+        // is: the fill then stays empty while held and is full only once confirmed.
+        let full: f32 = if done || (held && !cx.reduced_motion()) {
+            1.0
+        } else {
+            0.0
+        };
         let ink = if lit {
             tone_ink(t, Tone::Danger)
         } else {
@@ -864,7 +883,7 @@ impl<S: 'static> HoldToConfirm<S> {
         };
         // While held the fill runs across at an even pace for the whole duration; let go, it
         // springs back.
-        let sweep = if self.holding && !done {
+        let sweep = if held {
             weft::motion::Motion::linear(self.seconds)
         } else {
             gentle(t)
@@ -885,7 +904,9 @@ impl<S: 'static> HoldToConfirm<S> {
             } else {
                 hover_surface(t, c.sunken)
             })
-            .press(t, Press::Standard)
+            // The press feedback follows the hold, which the app keeps, so the keyboard's hold
+            // sinks it too.
+            .scale(if held { Press::Standard.scale() } else { 1.0 })
             .border(1.0, if lit { c.danger } else { c.line_strong })
             .radius(t.radii.medium)
             .clip()
@@ -933,10 +954,7 @@ impl<S: 'static> HoldToConfirm<S> {
                             .color(ink),
                     ),
             );
-        if self.holding
-            && !done
-            && let Some(cb) = self.on_confirm
-        {
+        if held && let Some(cb) = self.on_confirm.clone() {
             // The timer of the hold: it is in the view only while the button is held, so it
             // runs once the whole duration has passed.
             btn = btn.child(
@@ -946,28 +964,38 @@ impl<S: 'static> HoldToConfirm<S> {
                     .on_interval_with(self.seconds, move |s, a| cb(s, a)),
             );
         }
+        if let Some((action, hint)) = self.a11y {
+            btn = btn.describe(hint);
+            if !done && let Some(cb) = self.on_confirm {
+                btn = btn.a11y_action_with(action, move |s, a| cb(s, a));
+            }
+        }
         if let Some(hold) = self.on_hold {
             let (down, key_hold, blur) = (Rc::clone(&hold), Rc::clone(&hold), hold);
             let holding = self.holding;
             btn = btn
                 .on_drag_with(move |s, a, ev: DragEvent| match ev.phase {
-                    DragPhase::Start => down(s, a, true),
-                    DragPhase::End => down(s, a, false),
-                    DragPhase::Move => {}
+                    DragPhase::Start if !done => down(s, a, true),
+                    DragPhase::End if held => down(s, a, false),
+                    _ => {}
                 })
+                // Enter and Space are the button's in both states, so a held key's repeats do
+                // not reach the page (Space would scroll it).
                 .on_key_with(move |s, a, ev: &KeyEvent| match ev.key.as_str() {
-                    "Enter" | "Space" | " " if !holding => {
-                        key_hold(s, a, true);
+                    "Enter" | "Space" | " " => {
+                        if !holding && !done {
+                            key_hold(s, a, true);
+                        }
                         true
                     }
-                    "Escape" if holding => {
+                    "Escape" if held => {
                         key_hold(s, a, false);
                         true
                     }
                     _ => false,
                 })
                 .on_focus_change_with(move |s, a, within| {
-                    if !within && holding {
+                    if !within && held {
                         blur(s, a, false);
                     }
                 });

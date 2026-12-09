@@ -140,6 +140,25 @@ key Enter
 tick 1400
 settle
 expect hold-to-confirm-note text = "Purged"
+# Confirmed, Enter is taken and starts nothing.
+key Enter
+settle
+expect hold-to-confirm-note text = "Purged"
+# The pointer: let go early, then hold to the end.
+press hold-to-confirm-reset
+settle
+down 385 277
+tick 400
+expect hold-to-confirm-note text = "Holding"
+up 385 277
+settle
+expect hold-to-confirm-note text = "Let go too soon"
+down 385 277
+tick 1400
+up 385 277
+settle
+expect hold-to-confirm-note text = "Purged"
+move 1 1
 snapshot nav_overlay_status-hold-to-confirm-light
 
 press nav:/navigation/download-button

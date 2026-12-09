@@ -1308,9 +1308,7 @@ fn common_ui_bug_source_invariants() {
                     || frame.is_some_and(|f| expression_from(&code, f).contains(".expanded("));
                 back.rfind("OptionRow::new(") <= frame && !opens
             });
-            if hand_built_button
-                && !code.contains(".press(")
-                && !code.contains(".press_in_place(")
+            if hand_built_button && !code.contains(".press(") && !code.contains(".press_in_place(")
             {
                 missing_scale.push(rel.clone());
             }
@@ -3055,59 +3053,135 @@ fn every_expandable_moves_with_the_one_expand_motion() {
 }
 
 /// The builders that draw a rounded box inside a padded or lined rounded frame, with the
-/// expressions that may round their outer frame. Every other `.radius(` / `.radius_corners(` in
+/// expressions that may round their outer frame and the small marks in them that are not
+/// boxes in the frame (a dot, a caret), each written as its builder chain from `el()` / `row()`
+/// / `col()` to its radius, without white space. Every other `.radius(` / `.radius_corners(` in
 /// them is an inner box: it is `0.0` (square, under the frame's clip, which core keeps
 /// concentric), a `Radii::nested(` call, or a name bound to one.
-const NESTING_BUILDERS: &[(&str, &[&str])] = &[
-    ("src/segment_track.rs", &["track_r"]),
-    ("src/toggle.rs", &["t.radii.medium"]),
-    ("src/button.rs", &["self.size.radius(t)"]),
-    ("src/split_button.rs", &["self.size.radius(t)"]),
-    ("src/action_bar.rs", &["t.radii.pill"]),
-    ("src/dock.rs", &["dock_r", "t.radii.pill"]),
+type Nesting = (
+    &'static str,
+    &'static [&'static str],
+    &'static [&'static str],
+);
+const NESTING_BUILDERS: &[Nesting] = &[
+    ("src/segment_track.rs", &["track_r"], &[]),
+    ("src/toggle.rs", &["t.radii.medium"], &[]),
+    ("src/button.rs", &["self.size.radius(t)"], &[]),
+    ("src/split_button.rs", &["self.size.radius(t)"], &[]),
+    ("src/action_bar.rs", &["t.radii.pill"], &[]),
+    (
+        "src/dock.rs",
+        &["dock_r"],
+        // The dot under an open app.
+        &["el().size(4.0,4.0).radius(t.radii.pill)"],
+    ),
+    (
+        "src/input_otp.rs",
+        // Its group's frame is drawn by the shared field look.
+        &[],
+        // The dash between groups and the caret.
+        &[
+            "el().w(8.0).h(1.5).radius(1.0)",
+            "el().w(1.5).h(16.0).radius(1.0)",
+        ],
+    ),
+    (
+        "src/tabs.rs",
+        // A tab's head, on the strip, which has no frame of its own.
+        &["t.radii.small"],
+        // The underline under the chosen tab.
+        &["el().key(format!(\"{name}:bar\")).radius(t.radii.pill)"],
+    ),
 ];
+
+/// The builder chain in `code` that ends with the radius call at `at` taking `arg`: from the
+/// last `el()`, `row()` or `col()` before it, without white space.
+fn radius_chain(code: &str, at: usize, call: &str, arg: &str) -> String {
+    let from = ["el()", "row()", "col()"]
+        .iter()
+        .filter_map(|opener| code[..at].rfind(opener))
+        .max()
+        .unwrap_or(at);
+    format!("{}{call}{arg})", &code[from..at])
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .collect()
+}
+
+/// The name a `let` binds where `rhs` starts: `let [mut] name = ` just before `rhs_at`.
+fn let_name(code: &str, rhs_at: usize) -> Option<&str> {
+    let before = code[..rhs_at].trim_end().strip_suffix('=')?.trim_end();
+    let name_start = before
+        .rfind(|c: char| !(c.is_alphanumeric() || c == '_'))
+        .map_or(0, |i| i + 1);
+    let name = &before[name_start..];
+    let head = before[..name_start].trim_end();
+    let head = head.strip_suffix("mut").map_or(head, str::trim_end);
+    (!name.is_empty() && head.ends_with("let")).then_some(name)
+}
 
 /// The names bound to a `Radii::nested(` call in `code` (`let cell_r = weft::Radii::nested(`).
 fn nested_names(code: &str) -> Vec<&str> {
     code.match_indices("Radii::nested(")
         .filter_map(|(at, _)| {
-            let before = code[..at]
-                .trim_end()
-                .strip_suffix("weft::")
-                .unwrap_or(&code[..at]);
-            let before = before.trim_end().strip_suffix('=')?.trim_end();
-            let name_start = before
-                .rfind(|c: char| !(c.is_alphanumeric() || c == '_'))
-                .map_or(0, |i| i + 1);
-            let name = &before[name_start..];
-            before[..name_start]
-                .trim_end()
-                .ends_with("let")
-                .then_some(name)
+            let at = code[..at].strip_suffix("weft::").map_or(at, str::len);
+            let_name(code, at)
         })
         .collect()
 }
 
-/// Whether `word` is in `s` as a whole word.
-fn has_word(s: &str, word: &str) -> bool {
-    s.match_indices(word).any(|(i, _)| {
+/// The places `word` is in `s` as a whole word.
+fn word_at<'a>(s: &'a str, word: &'a str) -> impl Iterator<Item = usize> + 'a {
+    s.match_indices(word).map(|(i, _)| i).filter(move |&i| {
         let ok = |c: Option<char>| !c.is_some_and(|c| c.is_alphanumeric() || c == '_');
         ok(s[..i].chars().next_back()) && ok(s[i + word.len()..].chars().next())
     })
 }
 
+/// `s` with every whole-word `word` blanked out.
+fn blank_word(s: &str, word: &str) -> String {
+    let mut out = s.to_string();
+    for i in word_at(s, word).collect::<Vec<_>>() {
+        out.replace_range(i..i + word.len(), &" ".repeat(word.len()));
+    }
+    out
+}
+
+/// Whether `rest`, what follows a radius, takes something off it (`- 1.0`, not `->`).
+fn subtracts(rest: &str) -> bool {
+    let rest = rest.trim_start();
+    rest.starts_with('-') && !rest.starts_with("->")
+}
+
 /// The radius of an inner box worked out by hand from an outer one (`t.radii.medium - 1.0`,
-/// `self.size.radius(t) - line`) instead of through `Radii::nested`.
+/// `self.size.radius(t) - line`, or `let r = t.radii.medium;` and later `r - 1.0`) instead of
+/// through `Radii::nested`.
 fn hand_nested_radius(code: &str) -> Vec<usize> {
     let mut hits = Vec::new();
+    let mut aliases = Vec::new();
     for token in ["radii.", "radius(t)"] {
         for (at, _) in code.match_indices(token) {
             let mut rest = &code[at + token.len()..];
             if token == "radii." {
                 rest = rest.trim_start_matches(|c: char| c.is_alphanumeric() || c == '_');
             }
-            let rest = rest.trim_start();
-            if rest.starts_with('-') && !rest.starts_with("->") {
+            if subtracts(rest) {
+                hits.push(code[..at].lines().count());
+            }
+            // A name bound to the radius alone: `let r = t.radii.medium;`.
+            let start = code[..at]
+                .rfind(|c: char| !(c.is_alphanumeric() || c == '_' || c == '.'))
+                .map_or(0, |i| i + 1);
+            if rest.trim_start().starts_with(';')
+                && let Some(name) = let_name(code, start)
+            {
+                aliases.push(name);
+            }
+        }
+    }
+    for name in aliases {
+        for at in word_at(code, name) {
+            if subtracts(&code[at + name.len()..]) {
                 hits.push(code[..at].lines().count());
             }
         }
@@ -3138,7 +3212,7 @@ fn nested_boxes_take_their_radius_from_radii_nested() {
     );
 
     let mut loose = Vec::new();
-    for &(rel, outer) in NESTING_BUILDERS {
+    for &(rel, outer, marks) in NESTING_BUILDERS {
         let code = strip_comments_and_tests(&std::fs::read_to_string(manifest.join(rel)).unwrap());
         let nested = nested_names(&code);
         for frame in outer {
@@ -3147,6 +3221,7 @@ fn nested_boxes_take_their_radius_from_radii_nested() {
                 "{rel} no longer rounds a frame with {frame}; update NESTING_BUILDERS"
             );
         }
+        let mut seen = Vec::new();
         for call in [".radius(", ".radius_corners("] {
             for (at, _) in code.match_indices(call) {
                 let arg = extract_balanced_call_arg(&code, at + call.len() - 1)
@@ -3155,11 +3230,14 @@ fn nested_boxes_take_their_radius_from_radii_nested() {
                 if arg.contains("Radii::nested(") || outer.contains(&arg) {
                     continue;
                 }
-                let mut rest = arg.replace("0.0", " ");
+                let chain = radius_chain(&code, at, call, arg);
+                if marks.contains(&chain.as_str()) {
+                    seen.push(chain);
+                    continue;
+                }
+                let mut rest = blank_word(arg, "0.0");
                 for name in &nested {
-                    if has_word(&rest, name) {
-                        rest = rest.replace(name, " ");
-                    }
+                    rest = blank_word(&rest, name);
                 }
                 if rest.contains(|c: char| c.is_ascii_digit())
                     || rest.contains("radii")
@@ -3171,6 +3249,12 @@ fn nested_boxes_take_their_radius_from_radii_nested() {
                     ));
                 }
             }
+        }
+        for mark in marks {
+            assert!(
+                seen.iter().any(|s| s == mark),
+                "{rel} no longer draws the mark {mark}; update NESTING_BUILDERS"
+            );
         }
     }
     assert!(
@@ -3196,7 +3280,19 @@ fn the_static_nesting_scan_catches_the_old_mistakes() {
         nested_names("let cell_r = weft::Radii::nested(track_r, pad + 1.0);"),
         ["cell_r"]
     );
-    assert!(has_word("[r, 0.0]", "r") && !has_word("track_r", "r"));
+    assert!(word_at("[r, 0.0]", "r").next().is_some() && word_at("track_r", "r").next().is_none());
+    // A name bound to the radius, taken from later.
+    assert_eq!(
+        hand_nested_radius("let r = t.radii.medium;\nlet inner = (r - 1.0).max(0.0);"),
+        [2]
+    );
+    assert!(hand_nested_radius("let r = t.radii.medium;\nlet x = w - r;").is_empty());
+    // A bound name is blanked only where it is a whole word.
+    assert_eq!(blank_word("[r, cell_r]", "r"), "[ , cell_r]");
+    assert_eq!(
+        nested_names("let mut cell_r = Radii::nested(track_r, 2.0);"),
+        ["cell_r"]
+    );
 }
 
 /// The corner radius drawn for the box at `rect` (its fill, or its line when it has no fill).

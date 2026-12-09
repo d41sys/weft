@@ -2475,7 +2475,8 @@ impl RuntimeCore {
     /// Whether the node is drawn: it is, unless it shows on hover and the pointer is not over
     /// what is around it and the focus is not in it. What is around it is its parent, or the
     /// nearest pressable element it is in: the shaft of an arrow deep in a card shows while
-    /// the card is reached.
+    /// the card is hovered or has the focus from the keyboard (a click focuses the card too,
+    /// but what it reveals goes when the pointer leaves).
     fn shown(&self, i: usize) -> bool {
         let n = &self.nodes[i];
         if !n.props.reveal || n.parent.is_some_and(|p| self.nodes[p].hovered) {
@@ -2485,7 +2486,7 @@ impl RuntimeCore {
         let mut up = n.parent;
         while let Some(p) = up {
             if self.nodes[p].props.on_press.is_some() {
-                if self.nodes[p].hovered || focus == Some(p) {
+                if self.nodes[p].hovered || (focus == Some(p) && self.focus_visible) {
                     return true;
                 }
                 break;

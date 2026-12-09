@@ -911,6 +911,7 @@ pub fn hold_to_confirm(s: &App, cx: &Cx) -> El<App> {
                                 HoldToConfirm::new("hold-to-confirm-purge", "Hold to purge", "Purged")
                                     .holding(m.holding)
                                     .confirmed(m.purged)
+                                    .a11y("Purge", "Hold to confirm")
                                     .on_hold(|s: &mut App, _, on| {
                                         let m = st(s);
                                         m.holding = on;
@@ -946,6 +947,7 @@ pub fn hold_to_confirm(s: &App, cx: &Cx) -> El<App> {
                 r#"HoldToConfirm::new("purge", "Hold to purge", "Purged")
     .holding(s.holding)
     .confirmed(s.purged)
+    .a11y("Purge", "Hold to confirm")
     .on_hold(|s: &mut App, _, on| s.holding = on)
     .on_confirm(|s: &mut App, _| { s.holding = false; s.purged = true })
     .build(cx)"#,

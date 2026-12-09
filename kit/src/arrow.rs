@@ -63,14 +63,16 @@ impl Arrow {
         let ink = self.color.unwrap_or(t.colors.text_body);
         let motion = quick(t);
         // In the chevron's 24 px grid: its tip at x 15, its stroke 1.5 wide. The shaft is drawn
-        // with the same stroke from x 5 to the tip, so the two read as one arrow.
+        // with the same stroke from x 5 to the tip, so the two read as one arrow. Right to left
+        // the chevron is mirrored, so the shaft is placed from the start edge and the head steps
+        // the other way.
         let unit = side / 24.0;
         let stroke = 1.5 * unit;
         let (start, tip) = (5.0 * unit, 15.0 * unit);
         let mut head = icon(Builtin::ChevronRight).size(side).color(ink).el();
         let mut shaft = el()
             .absolute()
-            .left(start)
+            .start(start)
             .top((side - stroke) / 2.0)
             .h(stroke)
             .radius(stroke / 2.0)
@@ -79,9 +81,14 @@ impl Arrow {
         match self.active {
             Some(on) => {
                 // Reached, the head steps forward and the shaft grows in behind it.
+                let ahead = if cx.direction() == Some(weft::Direction::Rtl) {
+                    -1.0
+                } else {
+                    1.0
+                };
                 let nudge = 3.0 * unit;
                 head = head
-                    .translate(if on { nudge } else { 0.0 }, 0.0)
+                    .translate(if on { ahead * nudge } else { 0.0 }, 0.0)
                     .animate(motion);
                 shaft = shaft
                     .w(if on { tip + nudge - start } else { 0.0 })

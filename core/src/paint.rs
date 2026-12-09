@@ -369,6 +369,9 @@ pub(crate) struct PaintFrame<'a> {
 struct PaintResources<'a> {
     icons: &'a mut IconCache,
     stats: &'a mut Stats,
+    /// The focus ring, held back until the siblings of its element are drawn, so that none of
+    /// them is drawn over it (a ring reaches past its element into the gap between them).
+    ring: Vec<Cmd>,
 }
 
 pub(crate) fn display_list(
@@ -403,7 +406,11 @@ pub(crate) fn display_list(
         env_hash: env_hash(theme, scale, backdrop),
     };
     let mut cmds = Vec::new();
-    let mut res = PaintResources { icons, stats };
+    let mut res = PaintResources {
+        icons,
+        stats,
+        ring: Vec::new(),
+    };
     let mut clear = paper(dark);
     if let Some(material) = backdrop.window {
         if backdrop.system {
@@ -415,11 +422,13 @@ pub(crate) fn display_list(
     }
     if !nodes.is_empty() {
         node(nodes, 0, &ctx, false, (0.0, 0.0), &mut res, &mut cmds);
+        cmds.append(&mut res.ring);
         // The overlays are drawn over all of it, where they are in the window and not where they
         // were written, the one later in the tree over the one before it.
         for i in 1..nodes.len() {
             if nodes[i].props.overlay.is_some() {
                 node(nodes, i, &ctx, false, (0.0, 0.0), &mut res, &mut cmds);
+                cmds.append(&mut res.ring);
             }
         }
         // What the pointer holds is over all of it, where the pointer has it.
@@ -427,6 +436,7 @@ pub(crate) fn display_list(
             if nodes[i].lift.is_some() && !nodes[i].leaving {
                 let off = carried_around(nodes, i);
                 node(nodes, i, &ctx, false, off, &mut res, &mut cmds);
+                cmds.append(&mut res.ring);
             }
         }
     }
@@ -1002,6 +1012,8 @@ fn node(
     // z-index puts a child over or under its siblings; what the pointer holds is drawn last
     // of all, elsewhere.
     let order: Vec<usize> = stack(nodes, i).into_owned();
+    // A child's ring, kept from the next child's own children and drawn over all of its siblings.
+    let mut ring = Vec::new();
     for &c in &order {
         if nodes[c].props.overlay.is_some() || nodes[c].lift.is_some() {
             // An overlay or lifted child is skipped here and painted in the top-level pass.
@@ -1009,7 +1021,9 @@ fn node(
             continue;
         }
         dynamic |= node(nodes, c, ctx, child_disabled, inner, res, cmds);
+        ring.append(&mut res.ring);
     }
+    cmds.append(&mut ring);
     if has_scroll && let Some(sc) = &nodes[i].scroll {
         bars(
             rect,
@@ -1043,6 +1057,9 @@ fn node(
                 ring_color()
             }
         });
+        // In a layer of its own (turned, sunk by a press, fading) the ring goes with the
+        // element; otherwise it waits for the element's siblings, and is drawn over them.
+        let out: &mut Vec<Cmd> = if layer { &mut *cmds } else { &mut res.ring };
         let mut draw = |around: Rect, offset: f32, radius: [f32; 4]| {
             let reach = offset + RING_WIDTH;
             let outer = Rect::new(
@@ -1051,7 +1068,7 @@ fn node(
                 around.w + 2.0 * reach,
                 around.h + 2.0 * reach,
             );
-            cmds.push(Cmd::Border {
+            out.push(Cmd::Border {
                 rect: outer,
                 radii: corners(radius.map(|r| r + reach)).clamp_to(outer.size()),
                 widths: Edges::all(RING_WIDTH),
