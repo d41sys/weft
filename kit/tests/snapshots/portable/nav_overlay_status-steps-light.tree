@@ -185,7 +185,7 @@ generic @0,0,1100,900 hov
         group #steps-signup @301,277,758,33 lb="Progress steps"
          button #steps-signup:st0 @301,277,144.08,33 lb="Account" tab
           generic #steps-signup:dot0 @305,281.5,24,24
-           generic @303,279.5,31,31
+           generic @301.5,278,31,31
            image #steps-signup:check0 @310,286.5,14,14 deco trim_end=0 trim_start=0
            text #steps-signup:num0 @314.67,286.5,4.65,14 t="1"
           generic @337,279,104.08,29
@@ -256,7 +256,7 @@ generic @0,0,1100,900 hov
           generic #steps-deploy:line1 @709.95,563,272.32,2
          generic @990.27,552,68.73,24
           generic #steps-deploy:dot2 @990.27,552,24,24
-           generic @988.27,550,31,31
+           generic @986.77,548.5,31,31
            image #steps-deploy:check2 @995.27,557,14,14 deco trim_end=0 trim_start=0
            text #steps-deploy:num2 @998.77,557,7,14 t="3"
           generic @1022.27,557,36.73,14

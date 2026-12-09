@@ -211,7 +211,7 @@ generic @0,0,1100,900 hov
         text @316.31,340,742.69,18 t="Each crumb is keyed <key>:<n>; tools hear the last as the current place."
        generic @301,362,758,18
         text @301,362,7.31,18 t="•"
-        text @316.31,362,742.69,18 t="No underline: a crumb's words strengthen under the pointer instead."
+        text @316.31,362,742.69,18 t="No underline: the crumb under the pointer takes a soft wash instead."
       generic #breadcrumbs-basic:code @301,392,758,36
        button #breadcrumbs-basic:code:header @301,392,758,36 lb="Code" tab
         image #breadcrumbs-basic:code:header:chevron @313,403,14,14 deco

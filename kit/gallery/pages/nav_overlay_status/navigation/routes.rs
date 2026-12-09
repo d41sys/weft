@@ -499,7 +499,7 @@ pub fn breadcrumbs(s: &App, cx: &Cx) -> El<App> {
     .build(cx)"#,
             )
             .note("Each crumb is keyed <key>:<n>; tools hear the last as the current place.")
-            .note("No underline: a crumb's words strengthen under the pointer instead."),
+            .note("No underline: the crumb under the pointer takes a soft wash instead."),
         )
         .build(s, cx)
 }

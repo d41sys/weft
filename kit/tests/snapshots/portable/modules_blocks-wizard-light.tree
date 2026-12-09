@@ -265,7 +265,7 @@ generic @0,0,1100,900
            generic #wizard:steps:line0 @408.59,272,231.01,2
           button #wizard:steps:st1 @647.6,259,88.08,28 lb="Renderer" tab
            generic #wizard:steps:dot1 @651.6,261,24,24
-            generic @649.6,259,31,31
+            generic @648.1,257.5,31,31
             image #wizard:steps:check1 @656.6,266,14,14 deco trim_end=0 trim_start=0
             text #wizard:steps:num1 @660.17,266,6.85,14 t="2"
            generic @683.6,266,48.08,14

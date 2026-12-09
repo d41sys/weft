@@ -1,7 +1,7 @@
 //! Status and feedback: what is loading, how far it has got, what state a thing is in, and what
 //! a place says when it has nothing, or when something is done.
 
-use weft::{Align, Builtin, Color, ColorExt, Cx, El, Path, Point, col, icon, row};
+use weft::{Align, Builtin, Color, ColorExt, Cx, El, Path, Point, col, el, icon, row};
 use weft_kit::{
     Button, ButtonSize, ButtonVariant, ContextualSaveBar, EmptyState, LogoLoader,
     NotificationStack, ProgressBar, ProgressCircle, ResultKind, ResultView, Segmented, Skeleton,
@@ -87,13 +87,16 @@ pub fn spinner(s: &App, cx: &Cx) -> El<App> {
                 "spinner-styles",
                 "Styles",
                 demos(cx).children(SPINNER_STYLES.into_iter().map(|(variant, name, px)| {
+                    // A common 32 px box, so every caption sits on one line.
                     captioned(
                         cx,
                         name,
-                        Spinner::new(format!("spinner-style-{}", name.to_lowercase()), "Loading")
-                            .variant(variant)
-                            .size(px)
-                            .build(cx),
+                        el().size(32.0, 32.0).center().child(
+                            Spinner::new(format!("spinner-style-{}", name.to_lowercase()), "Loading")
+                                .variant(variant)
+                                .size(px)
+                                .build(cx),
+                        ),
                     )
                 })),
             )
@@ -106,8 +109,8 @@ pub fn spinner(s: &App, cx: &Cx) -> El<App> {
             )
             .note("Arc, Bars and Grid are quiet, modern defaults for a panel or a page.")
             .note("Orbit swings three dots round tilted orbits, nearer and brighter in front.")
-            .note("Thinking and Shimmer are for a model at work: the tone and its neighbouring hues.")
-            .note("Each is a few shapes moved by transform and opacity; reduced motion holds them still."),
+            .note("Thinking and Shimmer are for a model at work: the tone and its neighbouring hues, or the theme's chart hues for a grey tone.")
+            .note("Each is a few shapes moved by transform and opacity; reduced motion holds them still and asks for no frames."),
         )
         .example(
             Example::new(
