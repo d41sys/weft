@@ -1,18 +1,19 @@
-//! Interactive mirrored audio [`Waveform`] scrubber: optional play/pause button, normalized
-//! amplitude bars with played/unplayed accent
-//! split, vertical playhead needle, center baseline hairline, drag/keyboard seeking, and
-//! elapsed/duration timecode.
+//! Interactive mirrored audio [`Waveform`] scrubber: optional play/pause button, thin rounded
+//! amplitude bars split into played (accent) and still to play, a playhead that glides,
+//! drag/keyboard seeking, and elapsed/duration timecode. While it plays the bars move with a
+//! live amplitude, on the renderer's clock.
 
 use std::rc::Rc;
 
+use weft::motion::{Motion, Transition};
 use weft::{
-    Act, Adjust, Align, Builtin, Cursor, Cx, DragEvent, El, Family, Key, KeyEvent, Role, col, el,
-    row, text,
+    Act, Adjust, Align, Builtin, Cursor, Cx, Direction, DragEvent, El, Family, Key, KeyEvent,
+    Repeat, Role, col, el, row, text,
 };
 
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
-use crate::look::{Action, Handler, pressable, slip_spring};
+use crate::look::{Action, Handler, pressable, quick, slip_spring};
 
 /// Interactive mirrored audio waveform timeline scrubber.
 pub struct Waveform<S> {
@@ -21,6 +22,7 @@ pub struct Waveform<S> {
     peaks: Vec<f32>,
     progress: f32,
     height: f32,
+    bars: usize,
     duration_secs: Option<f32>,
     playing: bool,
     on_toggle_play: Option<Action<S>>,
@@ -41,7 +43,8 @@ impl<S: 'static> Waveform<S> {
             label: label.into(),
             peaks: peaks.into_iter().map(|p| p.clamp(0.05, 1.0)).collect(),
             progress: progress.clamp(0.0, 1.0),
-            height: 54.0,
+            height: 44.0,
+            bars: 64,
             duration_secs: None,
             playing: false,
             on_toggle_play: None,
@@ -49,9 +52,16 @@ impl<S: 'static> Waveform<S> {
         }
     }
 
-    /// Sets the waveform track height in logical px (default `54.0`).
+    /// Sets the waveform track height in logical px (default `44.0`).
     pub fn height(mut self, px: f32) -> Self {
         self.height = px.clamp(32.0, 120.0);
+        self
+    }
+
+    /// How many bars to draw (64 by default): the peaks are pooled down to it, keeping each
+    /// stretch's loudest, or spread over it.
+    pub fn bars(mut self, n: usize) -> Self {
+        self.bars = n.clamp(8, 256);
         self
     }
 
@@ -85,8 +95,13 @@ impl<S: 'static> Waveform<S> {
         let t = cx.theme();
         let c = &t.colors;
         let key_str = self.key.as_str().to_string();
-        let count = self.peaks.len().max(1);
+        let peaks = resample(&self.peaks, self.bars);
+        let count = peaks.len();
         let h = self.height;
+        let rtl = cx.direction() == Some(Direction::Rtl);
+        // The bars breathe while it plays (on the renderer's clock); they are keyed by the
+        // playing so a new play starts them.
+        let live = self.playing && !cx.reduced_motion();
 
         let mut bars = card_frame(
             t,
@@ -101,7 +116,6 @@ impl<S: 'static> Waveform<S> {
                 .grow(1.0)
                 .h(h)
                 .pad_xy(10.0, 6.0)
-                .gap(2.5)
                 .align(Align::Center)
                 .clip()
                 .cursor(Cursor::Pointer)
@@ -118,22 +132,30 @@ impl<S: 'static> Waveform<S> {
         );
 
         let max_bar_h = (h - 16.0).max(12.0);
-        for (i, amp) in self.peaks.into_iter().enumerate() {
+        let unplayed = c
+            .line_strong
+            .with_alpha(if t.scheme.is_dark() { 0.85 } else { 0.75 });
+        for (i, amp) in peaks.into_iter().enumerate() {
             let frac = (i as f32 + 0.5) / count as f32;
             let played = frac <= self.progress;
-            let bh = (amp * max_bar_h).max(4.0);
-            bars = bars.child(
-                el().w(0.0)
-                    .grow(1.0)
-                    .h(bh)
-                    .radius(t.radii.pill)
-                    .fill(if played {
-                        c.accent
-                    } else {
-                        c.line_strong
-                            .with_alpha(if t.scheme.is_dark() { 0.85 } else { 0.75 })
-                    }),
-            );
+            let bh = (amp * max_bar_h).max(3.0);
+            let mut bar = el()
+                .key(format!("{key_str}:bar:{i}:{}", u8::from(live)))
+                .w(2.5)
+                .h(bh)
+                .radius(t.radii.pill)
+                .fill(if played { c.accent } else { unplayed })
+                .animate(quick(t));
+            if live {
+                // Each bar on its own beat, so together they read as sound and not a pulse.
+                let beat = 0.28 + (i * 7 % 11) as f32 * 0.035;
+                bar = bar.enter(
+                    Transition::new(Motion::ease(beat).repeat(Repeat::Forever, true))
+                        .scale(0.55 + 0.25 * amp),
+                );
+            }
+            // Each bar is centred in an equal share of the track, however wide it is.
+            bars = bars.child(el().w(0.0).grow(1.0).center().child(bar));
         }
 
         // Crisp vertical playhead needle aligned to `self.progress`
@@ -171,10 +193,12 @@ impl<S: 'static> Waveform<S> {
             bars = bars
                 .on_drag_with(move |s, a, ev: DragEvent| {
                     let pos = ((ev.at.x - 10.0) / (ev.size.w - 20.0).max(1.0)).clamp(0.0, 1.0);
-                    cb_d(s, a, pos);
+                    cb_d(s, a, if rtl { 1.0 - pos } else { pos });
                 })
                 .on_key_with(move |s, a, ev: &KeyEvent| {
                     let step = if ev.mods.shift { 0.1 } else { 0.05 };
+                    // The arrow toward the end of the line moves on, in either direction.
+                    let step = if rtl { -step } else { step };
                     let next = match ev.key.as_str() {
                         "ArrowRight" => (cur + step).clamp(0.0, 1.0),
                         "ArrowLeft" => (cur - step).clamp(0.0, 1.0),
@@ -243,6 +267,28 @@ impl<S: 'static> Waveform<S> {
     }
 }
 
+/// `peaks` as `n` bars: each stretch's loudest when there are more peaks than bars, a line
+/// between neighbours when there are fewer.
+fn resample(peaks: &[f32], n: usize) -> Vec<f32> {
+    let len = peaks.len();
+    if len == 0 {
+        return vec![0.05; n];
+    }
+    (0..n)
+        .map(|j| {
+            if len >= n {
+                let (a, b) = (j * len / n, ((j + 1) * len / n).max(j * len / n + 1));
+                peaks[a..b].iter().copied().fold(0.0, f32::max)
+            } else {
+                let x = j as f32 * (len - 1) as f32 / (n - 1).max(1) as f32;
+                let (i, f) = (x.floor() as usize, x.fract());
+                let next = peaks[(i + 1).min(len - 1)];
+                peaks[i] + (next - peaks[i]) * f
+            }
+        })
+        .collect()
+}
+
 /// Formats seconds as `MM:SS`.
 pub fn fmt_mmss(secs: f32) -> String {
     let total = secs.max(0.0).round() as u32;
@@ -258,5 +304,14 @@ mod tests {
         assert_eq!(fmt_mmss(0.0), "00:00");
         assert_eq!(fmt_mmss(75.0), "01:15");
         assert_eq!(fmt_mmss(185.2), "03:05");
+    }
+
+    #[test]
+    fn resample_keeps_the_loudest_and_spreads_few_peaks() {
+        let pooled = resample(&[0.1, 0.9, 0.2, 0.3], 2);
+        assert_eq!(pooled, vec![0.9, 0.3]);
+        let spread = resample(&[0.0, 1.0], 3);
+        assert_eq!(spread, vec![0.0, 0.5, 1.0]);
+        assert_eq!(resample(&[], 4).len(), 4);
     }
 }
