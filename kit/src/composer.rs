@@ -1,18 +1,20 @@
 //! A composer: the box a chat message is written in. A growing text area with a send button at
 //! the end of its last line, a row of attached files above it, and suggestions for `@` and `/`.
 //! Enter sends and Shift+Enter starts a new line, and what is sent is the text, the marks in it
-//! (mentions, files) and the attachments.
+//! (mentions, files) and the attachments. The box eases to its new height as it grows; while
+//! the reply is being written ([`Composer::stop`]) the send button turns into a stop button.
 
 use std::ops::Range;
 use std::rc::Rc;
 
+use weft::motion::Transition;
 use weft::{
-    Act, Align, Builtin, Cx, El, Key, Mark, Role, col, icon, row, text, text_area, wrap_row,
+    Act, Align, Builtin, Cx, El, Key, Mark, Role, col, el, icon, row, text, text_area, wrap_row,
 };
 
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::choice::Tone;
-use crate::look::{Action, Handler};
+use crate::look::{Action, Handler, eased_height, pop_spring, quick};
 use crate::suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
 
 /// A file attached to a message: an id the app knows it by, and the name shown.
@@ -197,6 +199,7 @@ pub struct Composer<S> {
     paste: Option<PasteFilter>,
     before_send: Option<SendGuard>,
     disabled: bool,
+    stop: Option<(String, Action<S>)>,
     on_event: Option<Handler<S, ComposerEvent>>,
     on_send: Option<Handler<S, Outgoing>>,
 }
@@ -231,6 +234,7 @@ impl<S: 'static> Composer<S> {
             paste: None,
             before_send: None,
             disabled: false,
+            stop: None,
             on_event: None,
             on_send: None,
         }
@@ -312,6 +316,18 @@ impl<S: 'static> Composer<S> {
         self
     }
 
+    /// The reply is being written: the send button turns into a stop button named `label`
+    /// that runs `f`, and Enter sends nothing until the app stops passing this. The text area
+    /// stays open, so the next message can be written meanwhile.
+    pub fn stop(
+        mut self,
+        label: impl Into<String>,
+        f: impl Fn(&mut S, &mut Act) + 'static,
+    ) -> Self {
+        self.stop = Some((label.into(), Rc::new(f)));
+        self
+    }
+
     /// Sets the handler called for composer events.
     pub fn on_event(mut self, f: impl Fn(&mut S, &mut Act, ComposerEvent) + 'static) -> Self {
         self.on_event = Some(Rc::new(f));
@@ -349,7 +365,8 @@ impl<S: 'static> Composer<S> {
             attachments: self.attachments.clone(),
         };
         let empty = self.text.trim().is_empty() && self.attachments.is_empty();
-        let can_send = !empty && !self.disabled;
+        let busy = self.stop.is_some();
+        let can_send = !empty && !self.disabled && !busy;
         let send: Action<S> = {
             let (before, on_send, emit, fkey) = (
                 self.before_send.clone(),
@@ -371,24 +388,43 @@ impl<S: 'static> Composer<S> {
             })
         };
 
-        let send_btn = {
-            let send = Rc::clone(&send);
-            IconButton::new(
-                format!("{key}:send"),
-                self.send_label.clone(),
-                Builtin::Send,
-            )
-            .variant(if can_send {
-                ButtonVariant::Primary
-            } else {
-                ButtonVariant::Ghost
-            })
-            .size(ButtonSize::Compact)
-            .disabled(!can_send)
-            .on_press(move |s, a| send(s, a))
-            .build(cx)
-            .radius(t.radii.pill)
+        // One button that morphs: the send and the stop buttons are keyed apart, so the one that
+        // goes shrinks and fades where it was while the other pops in.
+        let morph = Transition::fade(pop_spring()).scale(0.5);
+        let action_btn = match &self.stop {
+            Some((label, stop)) => {
+                let stop = Rc::clone(stop);
+                IconButton::new(format!("{key}:stop"), label.clone(), Builtin::Stop)
+                    .variant(ButtonVariant::Primary)
+                    .size(ButtonSize::Compact)
+                    .disabled(self.disabled)
+                    .on_press(move |s, a| stop(s, a))
+                    .build(cx)
+            }
+            None => {
+                let send = Rc::clone(&send);
+                IconButton::new(
+                    format!("{key}:send"),
+                    self.send_label.clone(),
+                    Builtin::Send,
+                )
+                .variant(if can_send {
+                    ButtonVariant::Primary
+                } else {
+                    ButtonVariant::Ghost
+                })
+                .size(ButtonSize::Compact)
+                .disabled(!can_send)
+                .on_press(move |s, a| send(s, a))
+                .build(cx)
+            }
         };
+        let send_btn = el().key(format!("{key}:action")).shrink(0.0).child(
+            action_btn
+                .radius(t.radii.pill)
+                .enter(morph)
+                .exit(Transition::fade(quick(t)).scale(0.5)),
+        );
 
         let focused = cx.focus_within(&key);
         let mut field = text_area(field_key.as_str())
@@ -478,6 +514,8 @@ impl<S: 'static> Composer<S> {
                 };
                 chips = chips.child(
                     row()
+                        .enter(Transition::fade(pop_spring()).scale(0.8))
+                        .exit(Transition::fade(quick(t)).scale(0.8))
                         .key(format!("{key}:att:{}", att.id))
                         .role(Role::Group)
                         .label(att.name.clone())
@@ -517,14 +555,16 @@ impl<S: 'static> Composer<S> {
             }
             shell = shell.child(chips);
         }
-        shell.child(
-            row()
-                .w_full()
-                .align(Align::End)
-                .gap(t.spacing.s2)
-                .pad(6.0)
-                .child(field)
-                .child(send_btn),
+        eased_height(
+            shell.child(
+                row()
+                    .w_full()
+                    .align(Align::End)
+                    .gap(t.spacing.s2)
+                    .pad(6.0)
+                    .child(field)
+                    .child(send_btn),
+            ),
         )
     }
 }
