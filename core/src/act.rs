@@ -205,16 +205,19 @@ impl Act {
         self.pointer
     }
 
-    /// The handler changed nothing the view is drawn from (a pointer that moved within the
-    /// zone it was already in): the view does not run again for it. What the handler asked of
-    /// the window is still done.
-    pub fn keep_view(&mut self) {
+    /// Says that the handler changed nothing the view reads (a pointer that moved within the
+    /// zone it was already in), so the view does not run again for it. What the handler asked
+    /// of the window is still done. Call it only when that is true: a change the view reads
+    /// that is said to be none is not drawn, and the screen stays stale until something else
+    /// runs the view.
+    pub fn view_unchanged(&mut self) {
         self.kept = true;
     }
 
-    /// Whether the handler said it changed nothing the view is drawn from (`keep_view`).
-    pub(crate) fn kept(&self) -> bool {
-        self.kept
+    /// Whether the handler that just ran said it changed nothing the view reads
+    /// (`view_unchanged`), cleared for the next handler that shares this `Act`.
+    pub(crate) fn take_kept(&mut self) -> bool {
+        std::mem::take(&mut self.kept)
     }
 
     /// Notes where the pointer is in the window, for a pointer move handler.

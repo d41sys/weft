@@ -1794,6 +1794,8 @@ impl RuntimeCore {
         let mut at = focus.or((!self.nodes.is_empty()).then_some(0));
         let mut act = Act::new();
         act.set_context(Mods::default(), self.apple_keys);
+        // Whether a handler that ran changed what the view reads: each says so for itself.
+        let mut changed = false;
         while let Some(i) = at {
             // A disabled element the focus can still reach (`focus_when_disabled`) hears no key.
             let off = self.nodes[i].props.disabled;
@@ -1807,7 +1809,9 @@ impl RuntimeCore {
             if !off && let Some(h) = self.nodes[i].props.on_key.clone().filter(|_| !composing) {
                 ran = true;
                 act.set_rtl(self.nodes[i].rtl);
-                if h(&mut *self.state, &mut act, ev) {
+                let done = h(&mut *self.state, &mut act, ev);
+                changed |= !act.take_kept();
+                if done {
                     handled = true;
                     break;
                 }
@@ -1823,7 +1827,7 @@ impl RuntimeCore {
             at = self.key_parent(i);
         }
         if ran {
-            if !act.kept() {
+            if changed {
                 self.state_changed();
             }
             self.apply(act);
@@ -1924,7 +1928,7 @@ impl RuntimeCore {
         let mut act = Act::clicked(self.click_count);
         act.set_context(self.click_mods, self.apple_keys);
         let r = f(&mut *self.state, &mut act);
-        if !act.kept() {
+        if !act.take_kept() {
             self.note(Why::State);
             self.state_changed();
         }

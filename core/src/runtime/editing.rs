@@ -127,11 +127,18 @@ impl RuntimeCore {
         }
         // The text and the marks are told in one go: the view that follows has both.
         self.act(|s, a| {
+            // The view runs again unless every handler said it changed nothing it reads.
+            let mut unchanged = true;
             if let Some(h) = &handler {
                 h(s, a, &text);
+                unchanged &= a.take_kept();
             }
             if let Some(h) = &marks_handler {
                 h(s, a, &marks);
+                unchanged &= a.take_kept();
+            }
+            if unchanged {
+                a.view_unchanged();
             }
         });
     }

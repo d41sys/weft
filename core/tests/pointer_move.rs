@@ -60,7 +60,7 @@ fn zoned(_: &Zone, _: &Cx) -> El<Zone> {
         .on_pointer_move_with(|s: &mut Zone, a, at| {
             let zone = Some((at.x / 30.0) as u8);
             if s.zone == zone {
-                a.keep_view();
+                a.view_unchanged();
             } else {
                 s.zone = zone;
             }

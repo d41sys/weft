@@ -203,7 +203,8 @@ pub(crate) fn grain_path(w: f32, h: f32, size: f32, density: f32) -> Path {
     let mut p = Path::new();
     for j in 0..ny {
         for i in 0..nx {
-            let n = j * nx + i;
+            // Keyed by its cell alone, so the grain stays put when the box changes size.
+            let n = (j << 32) | i;
             if rand01(SEED, n, 0) >= density {
                 continue;
             }
@@ -401,7 +402,8 @@ impl<S: 'static> Background<S> {
         let c = &t.colors;
         let dark = t.scheme.is_dark();
         let reach = w.max(h);
-        // Glows from a side are on the side the text starts from.
+        // A glow toward a side is mirrored in right-to-left text, so a glow on the end side
+        // stays on the end side.
         let glow = |at: (f32, f32), start: Color, reach| GradientLayer {
             at: (if rtl { 1.0 - at.0 } else { at.0 }, at.1),
             start: Some(start),
@@ -574,7 +576,7 @@ impl<S: 'static> Background<S> {
             out = out
                 .on_pointer_move_with(move |s, a, p| {
                     if !get(s).place(p.x / w, p.y / h) {
-                        a.keep_view();
+                        a.view_unchanged();
                     }
                 })
                 .on_hover_with(move |s, _, on| {

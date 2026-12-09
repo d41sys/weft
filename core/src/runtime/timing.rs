@@ -187,7 +187,7 @@ impl RuntimeCore {
         for (h, elapsed) in due {
             let mut act = Act::timed(elapsed);
             h(&mut *self.state, &mut act);
-            if !act.kept() {
+            if !act.take_kept() {
                 self.state_changed();
             }
             self.apply(act);
