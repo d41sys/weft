@@ -414,8 +414,12 @@ fn every_design_system_component_mounts_and_interacts_cleanly() {
     assert!(rt.press_key("demo-list:r2"));
     assert_eq!(rt.state().selected_row, 2);
 
-    // Step time field hour
+    // A press focuses a time segment; the arrow steps its hour.
     assert!(rt.press_key("tf:hh"));
+    rt.key_down(&KeyEvent {
+        key: "ArrowUp".into(),
+        mods: Mods::default(),
+    });
     assert_eq!(rt.state().time.hour, 15);
 
     // Move sortable item 0 down
@@ -2375,6 +2379,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "range_slider",
                 "search",
                 "segmented",
+                "segments",
                 "theme_switcher",
                 "select",
                 "shortcut_recorder",

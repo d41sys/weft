@@ -190,6 +190,7 @@ mod search;
 mod section;
 mod segment_track;
 mod segmented;
+mod segments;
 mod select;
 mod selection;
 mod settings;
@@ -343,8 +344,8 @@ pub use dataviz_ext::{
     diverging_max_abs, line_bar_bounds, squarify_tiles,
 };
 pub use date_picker::{
-    CalendarLabels, CalendarMonth, DateField, DateFieldModel, DateOrder, DatePicker,
-    DatePickerModel, DateValue, days_in_month, is_leap_year,
+    CalendarLabels, CalendarMonth, DateField, DateOrder, DatePicker, DatePickerModel, DateValue,
+    days_in_month, is_leap_year,
 };
 pub use date_range::{DateRange, DateRangeModel, DateRangePicker};
 pub use description_list::{DescriptionList, DescriptionRow};
@@ -484,6 +485,7 @@ pub use search::{SearchBar, SearchMatch, fuzzy_match};
 pub use section::{Section, SectionLayout};
 pub use segment_track::{Segment, SegmentTrack};
 pub use segmented::Segmented;
+pub use segments::SegmentedModel;
 pub use select::Select;
 pub use selection::Selection;
 pub use settings::SettingsBlocks;
@@ -731,8 +733,8 @@ pub mod controls {
     pub use crate::combo::{ComboEvent, ComboModel, Combobox};
     pub use crate::curve_editor::{CubicBezier, CurveEditor};
     pub use crate::date_picker::{
-        CalendarLabels, CalendarMonth, DateField, DateFieldModel, DateOrder, DatePicker,
-        DatePickerModel, DateValue, days_in_month, is_leap_year,
+        CalendarLabels, CalendarMonth, DateField, DateOrder, DatePicker, DatePickerModel,
+        DateValue, days_in_month, is_leap_year,
     };
     pub use crate::date_range::{DateRange, DateRangeModel, DateRangePicker};
     pub use crate::dropzone::{FileDropzone, FileDropzoneLabels, UploadFile};
@@ -751,6 +753,7 @@ pub mod controls {
     pub use crate::range_slider::{RangeHandle, RangeSlider, RangeSliderEvent, RangeSliderModel};
     pub use crate::search::{SearchBar, SearchMatch, fuzzy_match};
     pub use crate::segmented::Segmented;
+    pub use crate::segments::SegmentedModel;
     pub use crate::select::Select;
     pub use crate::shortcut_recorder::{ShortcutChord, ShortcutRecorder, ShortcutRecorderModel};
     pub use crate::signature_pad::{SignatureModel, SignaturePad};
