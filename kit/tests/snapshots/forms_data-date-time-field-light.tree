@@ -209,27 +209,27 @@ generic @0,0,1100,900
      generic #date-time-field-basic @280,184,800,210
       generic @301,205,758,42
        heading @301,205,758,22 t="Date and time"
-       text @301,229,758,18 t="A date's segments then a time's, one value for both."
+       text @301,229,758,18 t="A date's segments then a time's, one value for both. Typing runs on from the day into the hour."
       generic @301,259,758,66
        generic @301,259,758,66
         group #date-time-field-meeting @301,259,758,36 lb="Meeting"
-         generic #date-time-field-meeting:date @301,259,150.49,36
+         generic #date-time-field-meeting:date @301,259,152.18,36
           image @312,269.5,15,15 deco
-          slider #date-time-field-meeting:yyyy @329,265,42.48,24 lb="Year" tab
-           text @335,269.5,30.48,15 t="2026"
-          text @373.48,269.5,5.66,15 t="-"
-          slider #date-time-field-meeting:mo @381.14,265,27.48,24 lb="Month" tab
-           text @387.14,269.5,15.48,15 t="03"
-          text @410.61,269.5,5.66,15 t="-"
-          slider #date-time-field-meeting:dd @418.27,265,27.22,24 lb="Day" tab
-           text @424.27,269.5,15.22,15 t="20"
-         group #date-time-field-meeting:time @459.49,259,94.55,36 lb="Time"
-          image @470.49,269.5,15,15 deco
-          slider #date-time-field-meeting:time:hh @487.49,265,25.39,24 lb="Hour" foc tab
-           text @493.49,269.5,13.39,15 t="15"
-          text @514.88,269.5,3.56,15 t=":"
-          slider #date-time-field-meeting:time:mm @520.45,265,27.6,24 lb="Minute" tab
-           text @526.45,269.5,15.6,15 t="00"
+          slider #date-time-field-meeting:yyyy @329,265,41.67,24 lb="Year" tab
+           text @335,269.5,29.67,15 t="2026"
+          text @372.67,269.5,7.42,15 t="-"
+          slider #date-time-field-meeting:mo @382.09,265,26.84,24 lb="Month" tab
+           text @388.09,269.5,14.84,15 t="03"
+          text @410.93,269.5,7.42,15 t="-"
+          slider #date-time-field-meeting:dd @420.34,265,26.84,24 lb="Day" tab
+           text @426.34,269.5,14.84,15 t="20"
+         group #date-time-field-meeting:time @461.18,259,99.09,36 lb="Time"
+          image @472.18,269.5,15,15 deco
+          slider #date-time-field-meeting:time:hh @489.18,265,26.84,24 lb="Hour" foc tab
+           text @495.18,269.5,14.84,15 t="15"
+          text @518.02,269.5,7.42,15 t=":"
+          slider #date-time-field-meeting:time:mm @527.43,265,26.84,24 lb="Minute" tab
+           text @533.43,269.5,14.84,15 t="00"
         text #date-time-field-readout @301,307,758,18 t="Meeting: 2026-03-20 15:00"
       generic #date-time-field-basic:code @301,337,758,36
        button #date-time-field-basic:code:header @301,337,758,36 lb="Code" tab
@@ -241,25 +241,25 @@ generic @0,0,1100,900
        heading @301,439,758,22 t="12-hour clock"
       generic @301,473,758,36
        group #date-time-field-12 @301,473,758,36 lb="Meeting"
-        generic #date-time-field-12:date @301,473,150.49,36
+        generic #date-time-field-12:date @301,473,152.18,36
          image @312,483.5,15,15 deco
-         slider #date-time-field-12:yyyy @329,479,42.48,24 lb="Year" tab
-          text @335,483.5,30.48,15 t="2026"
-         text @373.48,483.5,5.66,15 t="-"
-         slider #date-time-field-12:mo @381.14,479,27.48,24 lb="Month" tab
-          text @387.14,483.5,15.48,15 t="03"
-         text @410.61,483.5,5.66,15 t="-"
-         slider #date-time-field-12:dd @418.27,479,27.22,24 lb="Day" tab
-          text @424.27,483.5,15.22,15 t="20"
-        group #date-time-field-12:time @459.49,473,129.06,36 lb="Time"
-         image @470.49,483.5,15,15 deco
-         slider #date-time-field-12:time:hh @487.49,479,27.48,24 lb="Hour" tab
-          text @493.49,483.5,15.48,15 t="03"
-         text @516.96,483.5,3.56,15 t=":"
-         slider #date-time-field-12:time:mm @522.53,479,27.6,24 lb="Minute" tab
-          text @528.53,483.5,15.6,15 t="00"
-         button #date-time-field-12:time:ampm @552.13,479,30.42,24 lb="Period" tab
-          text @558.13,483.5,18.42,15 t="PM"
+         slider #date-time-field-12:yyyy @329,479,41.67,24 lb="Year" tab
+          text @335,483.5,29.67,15 t="2026"
+         text @372.67,483.5,7.42,15 t="-"
+         slider #date-time-field-12:mo @382.09,479,26.84,24 lb="Month" tab
+          text @388.09,483.5,14.84,15 t="03"
+         text @410.93,483.5,7.42,15 t="-"
+         slider #date-time-field-12:dd @420.34,479,26.84,24 lb="Day" tab
+          text @426.34,483.5,14.84,15 t="20"
+        group #date-time-field-12:time @461.18,473,127.93,36 lb="Time"
+         image @472.18,483.5,15,15 deco
+         slider #date-time-field-12:time:hh @489.18,479,26.84,24 lb="Hour" tab
+          text @495.18,483.5,14.84,15 t="03"
+         text @518.02,483.5,7.42,15 t=":"
+         slider #date-time-field-12:time:mm @527.43,479,26.84,24 lb="Minute" tab
+          text @533.43,483.5,14.84,15 t="00"
+         button #date-time-field-12:time:ampm @556.27,479,26.84,24 lb="Period" tab
+          text @562.27,483.5,14.84,15 t="PM"
       generic #date-time-field-12h:code @301,521,758,36
        button #date-time-field-12h:code:header @301,521,758,36 lb="Code" tab
         image #date-time-field-12h:code:header:chevron @313,532,14,14 deco

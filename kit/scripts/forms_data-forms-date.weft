@@ -86,7 +86,7 @@ press date-range-picker-trip:preset:0
 settle
 expect date-range-picker-readout text = "2026-03-12 → 2026-03-18 (7 days)"
 
-# TimeField: the arrows step and wrap.
+# TimeField: the arrows step and wrap; digits fill a segment and move on.
 press nav:/form-controls/time-field
 settle
 expect page-time-field w > 600
@@ -95,6 +95,20 @@ key ArrowDown
 settle
 expect time-field-readout text = "Starts at 08:30:00"
 snapshot forms_data-time-field-light
+type 7
+type 45
+settle
+expect time-field-readout text = "Starts at 07:45:00"
+focus time-field-alarm:hh
+type 1
+settle
+snapshot forms_data-time-field-typing-light
+type 0
+focus time-field-alarm:ampm
+type a
+settle
+expect-a11y time-field-alarm:hh value = "10"
+expect-a11y time-field-alarm:ampm value = "AM"
 
 press nav:/form-controls/date-time-field
 settle
@@ -104,3 +118,8 @@ key ArrowUp
 settle
 expect date-time-field-readout text = "Meeting: 2026-03-20 15:00"
 snapshot forms_data-date-time-field-light
+focus date-time-field-meeting:dd
+type 25
+type 9
+settle
+expect date-time-field-readout text = "Meeting: 2026-03-25 09:00"

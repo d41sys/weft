@@ -3,9 +3,9 @@
 
 use weft::{Cx, El};
 use weft_kit::{
-    CalendarLabels, CalendarMonth, DateField, DateFieldModel, DateOrder, DatePicker,
-    DatePickerModel, DateRange, DateRangeModel, DateRangePicker, DateTimeField, DateTimeValue,
-    DateValue, HourCycle, TimeField, TimeValue,
+    CalendarLabels, CalendarMonth, DateField, DateOrder, DatePicker, DatePickerModel, DateRange,
+    DateRangeModel, DateRangePicker, DateTimeField, DateTimeValue, DateValue, HourCycle,
+    SegmentedModel, TimeField, TimeValue,
 };
 
 use crate::App;
@@ -17,31 +17,34 @@ fn today() -> DateValue {
 
 /// What the date and time pages keep.
 pub struct DateState {
-    pub release: DateFieldModel,
-    pub due: DateFieldModel,
+    pub release: SegmentedModel<DateValue>,
+    pub due: SegmentedModel<DateValue>,
     pub picker: DatePickerModel,
     pub month: (i32, u8),
     pub day: Option<DateValue>,
     pub range: DateRange,
     pub range_model: DateRangeModel,
-    pub time: TimeValue,
-    pub alarm: TimeValue,
-    pub meeting: DateTimeValue,
+    pub time: SegmentedModel<TimeValue>,
+    pub alarm: SegmentedModel<TimeValue>,
+    pub meeting: SegmentedModel<DateTimeValue>,
 }
 
 impl Default for DateState {
     fn default() -> DateState {
         DateState {
-            release: DateFieldModel::new(DateValue::new(2026, 4, 1)),
-            due: DateFieldModel::new(DateValue::new(2026, 3, 2)),
+            release: SegmentedModel::new(DateValue::new(2026, 4, 1)),
+            due: SegmentedModel::new(DateValue::new(2026, 3, 2)),
             picker: DatePickerModel::new(DateValue::new(2026, 3, 24)),
             month: (2026, 3),
             day: Some(DateValue::new(2026, 3, 9)),
             range: DateRange::new(DateValue::new(2026, 3, 9), DateValue::new(2026, 3, 15)),
             range_model: DateRangeModel::new(2026, 3),
-            time: TimeValue::new(9, 30, 0),
-            alarm: TimeValue::new(18, 45, 15),
-            meeting: DateTimeValue::new(DateValue::new(2026, 3, 20), TimeValue::new(14, 0, 0)),
+            time: SegmentedModel::new(TimeValue::new(9, 30, 0)),
+            alarm: SegmentedModel::new(TimeValue::new(18, 45, 15)),
+            meeting: SegmentedModel::new(DateTimeValue::new(
+                DateValue::new(2026, 3, 20),
+                TimeValue::new(14, 0, 0),
+            )),
         }
     }
 }
@@ -79,7 +82,7 @@ pub fn date_input(s: &App, cx: &Cx) -> El<App> {
             )
             .description("Year, month and day are separate segments: type the digits and the focus moves on by itself, or step a segment with the up and down arrows.")
             .code(
-                r#"// s.release: DateFieldModel
+                r#"// s.release: SegmentedModel<DateValue>
 DateField::new("release", "Release date", s.release.value())
     .bind(&s.release, |s: &mut App| &mut s.release)
     .build(cx)"#,
@@ -318,17 +321,22 @@ pub fn time_field(s: &App, cx: &Cx) -> El<App> {
                 stack(
                     cx,
                     [
-                        TimeField::new("time-field-start", "Start", st.time)
-                            .on_change(|s: &mut App, _, v| ds(s).time = v)
+                        TimeField::new("time-field-start", "Start", st.time.value())
+                            .bind(&st.time, |s: &mut App| &mut ds(s).time)
                             .build(cx),
-                        readout(cx, "time-field-readout", format!("Starts at {}", st.time)),
+                        readout(
+                            cx,
+                            "time-field-readout",
+                            format!("Starts at {}", st.time.value()),
+                        ),
                     ],
                 ),
             )
-            .description("Hours and minutes as segments; the arrows step them and wrap round.")
+            .description("Hours and minutes as segments. Type the digits, or step with the arrows; they wrap round.")
             .code(
-                r#"TimeField::new("start", "Start", s.time)
-    .on_change(|s: &mut App, _, v| s.time = v)
+                r#"// s.time: SegmentedModel<TimeValue>
+TimeField::new("start", "Start", s.time.value())
+    .bind(&s.time, |s: &mut App| &mut s.time)
     .build(cx)"#,
             ),
         )
@@ -336,14 +344,15 @@ pub fn time_field(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "time-field-12h",
                 "12-hour clock with seconds",
-                TimeField::new("time-field-alarm", "Alarm", st.alarm)
+                TimeField::new("time-field-alarm", "Alarm", st.alarm.value())
                     .hour_cycle(HourCycle::H12)
                     .show_seconds(true)
-                    .on_change(|s: &mut App, _, v| ds(s).alarm = v)
+                    .bind(&st.alarm, |s: &mut App| &mut ds(s).alarm)
                     .build(cx),
             )
             .code(
-                r#"TimeField::new("alarm", "Alarm", s.alarm)
+                r#"TimeField::new("alarm", "Alarm", s.alarm.value())
+    .bind(&s.alarm, |s: &mut App| &mut s.alarm)
     .hour_cycle(HourCycle::H12)
     .show_seconds(true)
     .build(cx)"#,
@@ -363,17 +372,22 @@ pub fn date_time_field(s: &App, cx: &Cx) -> El<App> {
                 stack(
                     cx,
                     [
-                        DateTimeField::new("date-time-field-meeting", "Meeting", st.meeting)
-                            .on_change(|s: &mut App, _, v| ds(s).meeting = v)
+                        DateTimeField::new("date-time-field-meeting", "Meeting", st.meeting.value())
+                            .bind(&st.meeting, |s: &mut App| &mut ds(s).meeting)
                             .build(cx),
-                        readout(cx, "date-time-field-readout", format!("Meeting: {}", st.meeting)),
+                        readout(
+                            cx,
+                            "date-time-field-readout",
+                            format!("Meeting: {}", st.meeting.value()),
+                        ),
                     ],
                 ),
             )
-            .description("A date's segments then a time's, one value for both.")
+            .description("A date's segments then a time's, one value for both. Typing runs on from the day into the hour.")
             .code(
-                r#"DateTimeField::new("meeting", "Meeting", s.meeting)
-    .on_change(|s: &mut App, _, v| s.meeting = v)
+                r#"// s.meeting: SegmentedModel<DateTimeValue>
+DateTimeField::new("meeting", "Meeting", s.meeting.value())
+    .bind(&s.meeting, |s: &mut App| &mut s.meeting)
     .build(cx)"#,
             ),
         )
@@ -381,12 +395,15 @@ pub fn date_time_field(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "date-time-field-12h",
                 "12-hour clock",
-                DateTimeField::new("date-time-field-12", "Meeting", st.meeting)
+                DateTimeField::new("date-time-field-12", "Meeting", st.meeting.value())
                     .hour_cycle(HourCycle::H12)
-                    .on_change(|s: &mut App, _, v| ds(s).meeting = v)
+                    .bind(&st.meeting, |s: &mut App| &mut ds(s).meeting)
                     .build(cx),
             )
-            .code(r#"DateTimeField::new("meeting", "Meeting", s.meeting).hour_cycle(HourCycle::H12).build(cx)"#),
+            .code(r#"DateTimeField::new("meeting", "Meeting", s.meeting.value())
+    .bind(&s.meeting, |s: &mut App| &mut s.meeting)
+    .hour_cycle(HourCycle::H12)
+    .build(cx)"#),
         )
         .build(s, cx)
 }
