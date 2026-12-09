@@ -9,8 +9,8 @@ use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
 use weft::{
-    Act, Align, Builtin, Cap, ColorExt, Cursor, Cx, DragEvent, El, Family, Join, Justify, Key,
-    DragPhase, KeyEvent, Path, Placement, Point, Rect, Role, col, el, icon, overlay, path, row,
+    Act, Align, Builtin, Cap, ColorExt, Cursor, Cx, DragEvent, DragPhase, El, Family, Join,
+    Justify, Key, KeyEvent, Path, Placement, Point, Rect, Role, col, el, icon, overlay, path, row,
     text,
 };
 
@@ -19,6 +19,7 @@ use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
+use crate::effects::FRAME;
 use crate::look::{
     Action, Handler, Press, Pressing, control_border, dialog_enter, dialog_exit, pressable, quick,
     scrim_for, slip_spring, tone_color, tone_ink, tone_tint,
@@ -298,18 +299,23 @@ impl ScrubberTrack {
 }
 
 /// What a [`Scrubber`] keeps between frames: where the pointer hovers over the ruler, and how
-/// fast the last drag was going, for its throw. Keep one in the state and bind the scrubber to
-/// it ([`Scrubber::bind`]).
+/// fast a drag is going, for its throw. Keep one in the state and bind the scrubber to it
+/// ([`Scrubber::bind`]).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct ScrubberModel {
     /// The share of the ruler's window under the pointer.
     hover: Option<f32>,
-    /// Where the drag was at its last move, px.
+    /// Whether a drag is under way: a timer runs the clock only then.
+    dragging: bool,
+    /// Seconds since the drag began.
+    clock: f32,
+    /// Where the drag was at the last move that came on a later frame than the one before,
+    /// px, and when.
     last_x: f32,
-    /// How far the last move went, px.
+    last_at: f32,
+    /// How fast the drag went over its last moves, px a second.
     speed: f32,
 }
-
 impl ScrubberModel {
     /// A scrubber with nothing under the pointer.
     pub fn new() -> ScrubberModel {
@@ -322,14 +328,21 @@ impl ScrubberModel {
     }
 }
 
+/// A [`ScrubberModel`] and how to find it in the state.
+type ScrubberBind<S> = (ScrubberModel, fn(&mut S) -> &mut ScrubberModel);
+
+/// The height of the ruler, px.
+const RULER_H: f32 = 26.0;
 /// Zones the ruler is cut into to tell where the pointer hovers.
 const HOVER_ZONES: usize = 96;
 /// Px within which a seek is pulled onto a tick or the edge of a clip.
 const SNAP_PX: f32 = 6.0;
-/// How many moves' worth further a thrown drag carries on when let go.
-const THROW: f32 = 6.0;
-/// A last move shorter than this, px, is a drag let go at rest: it does not carry on.
+/// Seconds' worth of its speed a thrown drag carries on when let go.
+const THROW: f32 = 0.12;
+/// A throw shorter than this, px, is a drag let go at rest: it does not carry on.
 const THROW_MIN: f32 = 2.0;
+/// Seconds over which the speed of a drag fades once the pointer stops before it is let go.
+const THROW_FADE: f32 = 0.05;
 /// Ms one arrow key moves the playhead (Shift moves a tick, Alt to the next clip edge).
 const FINE_STEP_MS: f64 = 100.0;
 
@@ -380,7 +393,7 @@ pub struct Scrubber<S> {
     on_select_block: Option<Handler<S, String>>,
     on_zoom: Option<Handler<S, f32>>,
     on_toggle_play: Option<Action<S>>,
-    bind: Option<(ScrubberModel, fn(&mut S) -> &mut ScrubberModel)>,
+    bind: Option<ScrubberBind<S>>,
 }
 
 impl<S: 'static> Scrubber<S> {
@@ -619,7 +632,7 @@ impl<S: 'static> Scrubber<S> {
             .label(format!("{} timeline scrubber", self.label))
             .value_text(fmt_timecode(ph))
             .w_full()
-            .h(26.0)
+            .h(RULER_H)
             .fill(c.sunken)
             .border(1.0, c.line)
             .radius(t.radii.small)
@@ -654,17 +667,31 @@ impl<S: 'static> Scrubber<S> {
                         let m = get(s);
                         match ev.phase {
                             DragPhase::Start => {
-                                m.speed = 0.0;
-                                m.hover = None;
+                                *m = ScrubberModel {
+                                    dragging: true,
+                                    last_x: x,
+                                    ..ScrubberModel::default()
+                                };
                             }
-                            DragPhase::Move => m.speed = x - m.last_x,
-                            // Thrown, it carries on; let go at rest, it stays.
-                            DragPhase::End if m.speed.abs() >= THROW_MIN => {
-                                x += m.speed * THROW;
+                            // The speed is taken across frames: moves that come in one frame
+                            // count together with the next.
+                            DragPhase::Move if m.clock > m.last_at => {
+                                let now = (x - m.last_x) / (m.clock - m.last_at);
+                                m.speed = now * 0.7 + m.speed * 0.3;
+                                m.last_x = x;
+                                m.last_at = m.clock;
                             }
-                            DragPhase::End => {}
+                            DragPhase::Move => {}
+                            DragPhase::End => {
+                                // Held still before it was let go, the throw has faded.
+                                let still = m.clock - m.last_at;
+                                let throw = m.speed * THROW * (-still / THROW_FADE).exp();
+                                if throw.abs() >= THROW_MIN {
+                                    x += throw;
+                                }
+                                m.dragging = false;
+                            }
                         }
-                        m.last_x = ev.at.x;
                     }
                     let frac = f64::from(((x - gutter_w - 1.0) / lane_w).clamp(0.0, 1.0));
                     let reach = f64::from(SNAP_PX / lane_w) * eff_span;
@@ -682,7 +709,11 @@ impl<S: 'static> Scrubber<S> {
                         _ => return false,
                     };
                     let next = if ev.mods.alt {
-                        next_mark(ph, &key_marks, forward).unwrap_or(if forward { dur } else { 0.0 })
+                        next_mark(ph, &key_marks, forward).unwrap_or(if forward {
+                            dur
+                        } else {
+                            0.0
+                        })
                     } else if ev.mods.shift {
                         // To the next tick, not a tick's length from here.
                         let at = (ph - win_start) / tick_ms;
@@ -697,6 +728,12 @@ impl<S: 'static> Scrubber<S> {
                     };
                     seek(&cb_k, s, a, next, dur)
                 });
+        }
+        // While a drag is under way, a clock tells how far apart its moves are.
+        if let Some((model, get)) = self.bind
+            && model.dragging
+        {
+            ruler_bar = ruler_bar.on_interval_with(FRAME, move |s, a| get(s).clock += a.elapsed());
         }
         // The time under the pointer: a zone of the ruler for each share of its window.
         if let Some(get) = bound {
@@ -914,8 +951,9 @@ impl<S: 'static> Scrubber<S> {
             .child(ruler_bar)
             .child(tracks_col)
             .child(playhead_overlay);
-        // Where a press would land: a faint needle and the time, pulled onto a mark as the
-        // seek would be.
+        // Where a press would land: a faint needle down the tracks and the time, pulled onto a
+        // mark as the seek would be. It starts below the ruler: over it, it would take the
+        // pointer from the zones that tell where the pointer is.
         if let Some(f) = self.bind.and_then(|(m, _)| m.hover) {
             let reach = eff_span * 1.5 / HOVER_ZONES as f64;
             let at = scrub_snap(win_start + f64::from(f) * eff_span, &marks, reach);
@@ -937,7 +975,7 @@ impl<S: 'static> Scrubber<S> {
                     .absolute()
                     .left(gutter_w + 6.0)
                     .right(2.0)
-                    .top(0.0)
+                    .top(RULER_H + 6.0)
                     .bottom(0.0)
                     .a11y_hidden(true)
                     .child(el().w(0.0).grow(frac))

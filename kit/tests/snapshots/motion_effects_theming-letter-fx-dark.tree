@@ -158,7 +158,35 @@ generic @0,0,1100,900 hov
       generic @301,261,758,77 hov
        generic @301,261,758,77 hov
         text #letter-fx-demo @301,261,758,33 lb="SIGNAL VERIFIED"
-         text @301,261,758,33 t="SIGNAL VERIFIED"
+         generic #letter-fx-demo:set-0 @301,261,17.31,33
+          text @301,261,17.31,33 t="S"
+         generic #letter-fx-demo:set-1 @318.31,261,17.31,33
+          text @318.31,261,17.31,33 t="I"
+         generic #letter-fx-demo:set-2 @335.62,261,17.31,33
+          text @335.62,261,17.31,33 t="G"
+         generic #letter-fx-demo:set-3 @352.93,261,17.31,33
+          text @352.93,261,17.31,33 t="N"
+         generic #letter-fx-demo:set-4 @370.23,261,17.31,33
+          text @370.23,261,17.31,33 t="A"
+         generic #letter-fx-demo:set-5 @387.54,261,17.31,33
+          text @387.54,261,17.31,33 t="L"
+         generic @404.85,261,17,33
+         generic #letter-fx-demo:set-7 @421.85,261,17.31,33
+          text @421.85,261,17.31,33 t="V"
+         generic #letter-fx-demo:set-8 @439.16,261,17.31,33
+          text @439.16,261,17.31,33 t="E"
+         generic #letter-fx-demo:set-9 @456.47,261,17.31,33
+          text @456.47,261,17.31,33 t="R"
+         generic #letter-fx-demo:set-10 @473.78,261,17.31,33
+          text @473.78,261,17.31,33 t="I"
+         generic #letter-fx-demo:set-11 @491.09,261,17.31,33
+          text @491.09,261,17.31,33 t="F"
+         generic #letter-fx-demo:set-12 @508.39,261,17.31,33
+          text @508.39,261,17.31,33 t="I"
+         generic #letter-fx-demo:set-13 @525.7,261,17.31,33
+          text @525.7,261,17.31,33 t="E"
+         generic #letter-fx-demo:set-14 @543.01,261,17.31,33
+          text @543.01,261,17.31,33 t="D"
         generic @301,306,758,32 hov
          button #letter-fx-replay @301,306,85.63,32 lb="Replay" tab
           image @313,315,14,14 deco
@@ -190,9 +218,50 @@ generic @0,0,1100,900 hov
        generic @301,516,758,98
         generic @301,516,758,54
          text #letter-fx-hover @301,516,758,21 lb="Hover over this line"
-          text @301,516,758,21 t="Hover over this line"
+          text @301,516,160.12,21 t="Hover over this line"
          text #letter-fx-custom @301,549,758,21 lb="Decrypting the payload"
-          text @301,549,758,21 t="Decrypting the payload"
+          generic #letter-fx-custom:set-0 @301,549,11.13,21
+           text @301,549,11.13,21 t="D"
+          generic #letter-fx-custom:set-1 @312.13,549,11.13,21
+           text @312.13,549,11.13,21 t="e"
+          generic #letter-fx-custom:set-2 @323.25,549,11.13,21
+           text @323.25,549,11.13,21 t="c"
+          generic #letter-fx-custom:set-3 @334.38,549,11.13,21
+           text @334.38,549,11.13,21 t="r"
+          generic #letter-fx-custom:set-4 @345.51,549,11.13,21
+           text @345.51,549,11.13,21 t="y"
+          generic #letter-fx-custom:set-5 @356.63,549,11.13,21
+           text @356.63,549,11.13,21 t="p"
+          generic #letter-fx-custom:set-6 @367.76,549,11.13,21
+           text @367.76,549,11.13,21 t="t"
+          generic #letter-fx-custom:set-7 @378.89,549,11.13,21
+           text @378.89,549,11.13,21 t="i"
+          generic #letter-fx-custom:set-8 @390.02,549,11.13,21
+           text @390.02,549,11.13,21 t="n"
+          generic #letter-fx-custom:set-9 @401.14,549,11.13,21
+           text @401.14,549,11.13,21 t="g"
+          generic @412.27,549,11,21
+          generic #letter-fx-custom:set-11 @423.27,549,11.13,21
+           text @423.27,549,11.13,21 t="t"
+          generic #letter-fx-custom:set-12 @434.4,549,11.13,21
+           text @434.4,549,11.13,21 t="h"
+          generic #letter-fx-custom:set-13 @445.52,549,11.13,21
+           text @445.52,549,11.13,21 t="e"
+          generic @456.65,549,11,21
+          generic #letter-fx-custom:set-15 @467.65,549,11.13,21
+           text @467.65,549,11.13,21 t="p"
+          generic #letter-fx-custom:set-16 @478.78,549,11.13,21
+           text @478.78,549,11.13,21 t="a"
+          generic #letter-fx-custom:set-17 @489.9,549,11.13,21
+           text @489.9,549,11.13,21 t="y"
+          generic #letter-fx-custom:set-18 @501.03,549,11.13,21
+           text @501.03,549,11.13,21 t="l"
+          generic #letter-fx-custom:set-19 @512.16,549,11.13,21
+           text @512.16,549,11.13,21 t="o"
+          generic #letter-fx-custom:set-20 @523.29,549,11.13,21
+           text @523.29,549,11.13,21 t="a"
+          generic #letter-fx-custom:set-21 @534.41,549,11.13,21
+           text @534.41,549,11.13,21 t="d"
         generic @301,582,758,32
          button #letter-fx-decrypt @301,582,73.67,32 lb="Decrypt" tab
           text @313,590,49.67,16 t="Decrypt"

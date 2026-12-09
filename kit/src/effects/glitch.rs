@@ -27,16 +27,17 @@ pub(crate) struct GlitchFrame {
 /// The frame of a burst for noise `seed`, `intensity` 1 for the default strength.
 pub(crate) fn glitch_frame(seed: u64, intensity: f32) -> GlitchFrame {
     let k = intensity.clamp(0.0, 3.0);
-    let n = 1 + (rand01(seed, 0, 1) * 3.0) as u64;
+    // Some frames of a burst only split, so it stutters rather than shakes.
+    let n = (rand01(seed, 0, 1) * 4.0) as u64;
     GlitchFrame {
-        shift: rand_in(seed, 0, 2, -4.0, 4.0) * k,
-        split: rand_in(seed, 0, 3, 1.0, 4.0) * k,
+        shift: rand_in(seed, 0, 2, -2.5, 2.5) * k,
+        split: rand_in(seed, 0, 3, 1.0, 2.5) * k,
         bands: (0..n)
             .map(|i| {
                 (
-                    rand01(seed, i, 4),
-                    rand_in(seed, i, 5, 0.03, 0.14),
-                    rand_in(seed, i, 6, -14.0, 14.0) * k,
+                    rand_in(seed, i, 4, 0.1, 0.85),
+                    rand_in(seed, i, 5, 0.08, 0.2),
+                    rand_in(seed, i, 6, -10.0, 10.0) * k,
                 )
             })
             .collect(),
@@ -54,9 +55,9 @@ enum Body<S> {
 }
 
 /// Content that breaks up now and again (Once UI's `GlitchFx`): for a moment it jumps sideways,
-/// bands of it tear and shift, and [`GlitchFx::text`] splits into red and cyan ghosts. Between
-/// bursts it is still: the view runs a few times a second to find the next burst, and every frame
-/// only during one. Set `playing(false)` when it is out of view and the window sleeps.
+/// bands of it tear and shift, and [`GlitchFx::text`] splits into red and cyan ghosts at its
+/// edges while slices of its letters slip sideways. Between bursts it is still: the view runs a
+/// few times a second to find the next burst, and every frame only during one. Set `playing(false)` when it is out of view and the window sleeps.
 ///
 /// Under reduced motion it never glitches.
 pub struct GlitchFx<S> {
@@ -140,6 +141,7 @@ impl<S: 'static> GlitchFx<S> {
     /// Builds the content.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
+        let dark = t.scheme.is_dark();
         let k = self.key.as_str().to_owned();
         let frame = if self.playing && !cx.reduced_motion() {
             let every = (self.every / self.burst).round().max(2.0) as u64;
@@ -149,61 +151,99 @@ impl<S: 'static> GlitchFx<S> {
         } else {
             None
         };
-        let shift = frame.as_ref().map_or(0.0, |f| f.shift);
-
         let mut out = el().key(self.key);
-        match self.body {
+        let (line, size, tone) = match self.body {
             Body::Content(content) => {
-                out = out.child(el().translate(shift, 0.0).child(*content));
-            }
-            Body::Text { line, size, tone } => {
-                let sz = size.unwrap_or(t.text.xl.size);
-                let color = tone.map_or(t.colors.text_strong, |tone| tone_ink(t, tone));
-                let glyphs = |c: Color| {
-                    text(line.clone())
-                        .font_size(sz)
-                        .weight(t.text.weight.bold)
-                        .color(c)
+                let Some(f) = frame else {
+                    return out.child(*content);
                 };
-                out = out.role(Role::Text).label(line.clone());
-                if let Some(f) = &frame {
-                    for (dx, ghost) in [
-                        (-f.split, Color::rgba8(255, 48, 96, 200)),
-                        (f.split, Color::rgba8(48, 220, 255, 200)),
-                    ] {
-                        out = out.child(
-                            el().absolute()
-                                .left(0.0)
-                                .top(0.0)
-                                .translate(shift + dx, 0.0)
-                                .blend(BlendMode::Screen)
-                                .child(glyphs(ghost)),
-                        );
-                    }
+                out = out.child(el().translate(f.shift, 0.0).child(*content));
+                // Content cannot be drawn twice: thin bands of the accent tear across it.
+                let noise = t.colors.accent.with_alpha(if dark { 0.24 } else { 0.16 });
+                for (i, (top, h, dx)) in f.bands.into_iter().enumerate() {
+                    out = out.child(fill_parent().key(format!("{k}:band-{i}")).clip().child(
+                        fill_parent().translate(dx, 0.0).linear_gradient(
+                            180.0,
+                            [
+                                (top, Color::TRANSPARENT),
+                                (top, noise),
+                                ((top + h).min(1.0), noise),
+                                ((top + h).min(1.0), Color::TRANSPARENT),
+                            ],
+                        ),
+                    ));
                 }
-                out = out.child(el().translate(shift, 0.0).child(glyphs(color)));
+                return out;
             }
+            Body::Text { line, size, tone } => (line, size, tone),
+        };
+        let sz = size.unwrap_or(t.text.xl.size);
+        let color = tone.map_or(t.colors.text_strong, |tone| tone_ink(t, tone));
+        let glyphs = |c: Color| {
+            text(line.clone())
+                .font_size(sz)
+                .weight(t.text.weight.bold)
+                .color(c)
+        };
+        out = out.role(Role::Text).label(line.clone());
+        let Some(f) = frame else {
+            return out.child(glyphs(color));
+        };
+        // The colour ghosts sit under the line and show only at its edges: lit over a dark
+        // page, inked over a light one.
+        let mode = if dark {
+            BlendMode::Screen
+        } else {
+            BlendMode::Multiply
+        };
+        for (dx, ghost) in [
+            (-f.split, Color::rgba8(255, 56, 100, 255)),
+            (f.split, Color::rgba8(40, 210, 255, 255)),
+        ] {
+            out = out.child(
+                el().absolute()
+                    .left(0.0)
+                    .top(0.0)
+                    .translate(f.shift + dx, 0.0)
+                    .opacity(0.6)
+                    .blend(mode)
+                    .child(glyphs(ghost)),
+            );
         }
-        if let Some(f) = frame {
-            let noise = t.colors.accent;
-            for (i, (top, h, dx)) in f.bands.into_iter().enumerate() {
-                out = out.child(
-                    fill_parent().key(format!("{k}:band-{i}")).clip().child(
-                        fill_parent()
-                            .translate(dx, 0.0)
-                            .blend(BlendMode::Screen)
-                            .linear_gradient(
-                                180.0,
-                                [
-                                    (top, Color::TRANSPARENT),
-                                    (top, noise.with_alpha(0.35)),
-                                    ((top + h).min(1.0), noise.with_alpha(0.35)),
-                                    ((top + h).min(1.0), Color::TRANSPARENT),
-                                ],
-                            ),
+        // The torn bands are taken out of the line (in a layer of its own) and drawn again
+        // thrown sideways, so a slice of the letters slips rather than doubles.
+        let lh = (sz * 1.25).round();
+        let reach = 24.0;
+        let mut body = el()
+            .opacity(0.999)
+            .translate(f.shift, 0.0)
+            .child(glyphs(color));
+        for &(top, h, _) in &f.bands {
+            body = body.child(
+                el().absolute()
+                    .left(-reach)
+                    .right(-reach)
+                    .top(top * lh)
+                    .h(h * lh)
+                    .fill(Color::WHITE)
+                    .blend(BlendMode::DestinationOut),
+            );
+        }
+        out = out.child(body);
+        for (i, (top, h, dx)) in f.bands.into_iter().enumerate() {
+            out = out.child(
+                el().key(format!("{k}:tear-{i}"))
+                    .absolute()
+                    .left(-reach)
+                    .right(-reach)
+                    .top(top * lh)
+                    .h(h * lh)
+                    .clip()
+                    .child(
+                        el().translate(f.shift + dx + reach, -top * lh)
+                            .child(glyphs(color)),
                     ),
-                );
-            }
+            );
         }
         out
     }
@@ -224,10 +264,10 @@ mod tests {
     fn a_frame_is_the_same_for_its_seed_and_bounded_by_its_intensity() {
         let a = glitch_frame(11, 1.0);
         assert_eq!(a, glitch_frame(11, 1.0));
-        assert!((1..=3).contains(&a.bands.len()));
-        assert!(a.shift.abs() <= 4.0);
+        assert!(a.bands.len() <= 3);
+        assert!(a.shift.abs() <= 2.5 && (1.0..=2.5).contains(&a.split));
         for (top, h, dx) in &a.bands {
-            assert!((0.0..1.0).contains(top) && *h > 0.0 && dx.abs() <= 14.0);
+            assert!((0.0..1.0).contains(top) && *h > 0.0 && dx.abs() <= 10.0);
         }
         let still = glitch_frame(11, 0.0);
         assert_eq!(still.shift, 0.0);

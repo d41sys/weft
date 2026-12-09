@@ -3,7 +3,8 @@
 use std::rc::Rc;
 use std::time::SystemTime;
 
-use weft::{Act, Align, Cx, El, Family, Key, Role, col, el, row, text};
+use weft::motion::Motion;
+use weft::{Act, Align, Color, Cx, El, Family, Key, Role, col, el, row, text};
 
 use crate::RollingText;
 use crate::choice::Tone;
@@ -88,9 +89,11 @@ pub struct CountdownLabels {
 type Done<S> = Rc<dyn Fn(&mut S, &mut Act)>;
 
 /// Days, hours, minutes and seconds to a moment (Once UI's `CountdownFx`), each pair of figures
-/// on wheels that roll to the next. Bound to a [`CountdownModel`] it ticks once a second until
-/// the time is up, then runs `on_complete` and stops; unbound it shows the time it was given.
-/// The days show while there is a day or more left, or when `days(true)` asks for them.
+/// on wheels that roll to the next, in tiles with a seam across the middle as a split-flap
+/// board has; the colons beat with the seconds. Bound to a [`CountdownModel`] it ticks once a
+/// second until the time is up, then runs `on_complete` and stops; unbound it shows the time it
+/// was given. The days show while there is a day or more left, or when `days(true)` asks for
+/// them.
 ///
 /// Under reduced motion the wheels turn without rolling; the time still counts.
 pub struct CountdownFx<S> {
@@ -180,6 +183,14 @@ impl<S: 'static> CountdownFx<S> {
             .as_ref()
             .map(|l| [&l.days, &l.hours, &l.minutes, &l.seconds]);
         let units = [(d, "d", 0), (h, "h", 1), (m, "m", 2), (s, "s", 3)];
+        let running = self.get.is_some() && !self.model.is_done() && !cx.reduced_motion();
+        let cell = (sz * 1.3).round();
+        let pad_y = t.spacing.s1;
+        let sheen = if t.scheme.is_dark() {
+            Color::WHITE.with_alpha(0.035)
+        } else {
+            Color::WHITE.with_alpha(0.5)
+        };
 
         let mut strip = row()
             .key(self.key.clone())
@@ -193,13 +204,18 @@ impl<S: 'static> CountdownFx<S> {
                 continue;
             }
             if !first {
+                // The colons beat with the seconds while it runs.
                 strip = strip.child(
-                    el().h((sz * 1.3).round()).center().child(
-                        text(":")
-                            .font_size(sz)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_muted),
-                    ),
+                    el().h(cell + pad_y * 2.0)
+                        .center()
+                        .opacity(if running && s % 2 == 1 { 0.3 } else { 1.0 })
+                        .animate(Motion::ease_in_out(0.3))
+                        .child(
+                            text(":")
+                                .font_size(sz)
+                                .weight(t.text.weight.semibold)
+                                .color(c.text_muted),
+                        ),
                 );
             }
             first = false;
@@ -213,17 +229,39 @@ impl<S: 'static> CountdownFx<S> {
                 }
                 roll.build(cx)
             } else {
-                text(figures)
-                    .font_size(sz)
-                    .weight(t.text.weight.semibold)
-                    .color(color)
-                    .family(Family::Mono)
+                el().h(cell).center().child(
+                    text(figures)
+                        .font_size(sz)
+                        .weight(t.text.weight.semibold)
+                        .color(color)
+                        .family(Family::Mono),
+                )
             };
+            // A tile with a lighter upper half and a seam across its middle, as a split-flap
+            // tile has.
+            let half = pad_y + cell / 2.0;
             let mut tile = col().align(Align::Center).gap(2.0).child(
-                el().pad_xy(t.spacing.s2, t.spacing.s1)
+                el().pad_xy(t.spacing.s2, pad_y)
                     .fill(c.sunken)
                     .border(1.0, c.line)
                     .radius(t.radii.small)
+                    .clip()
+                    .child(
+                        el().absolute()
+                            .left(0.0)
+                            .right(0.0)
+                            .top(0.0)
+                            .h(half)
+                            .fill(sheen),
+                    )
+                    .child(
+                        el().absolute()
+                            .left(0.0)
+                            .right(0.0)
+                            .top(half.round())
+                            .h(1.0)
+                            .fill(c.line),
+                    )
                     .child(face),
             );
             if let Some(names) = names {

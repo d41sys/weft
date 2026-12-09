@@ -5,14 +5,8 @@ use weft::{BlendMode, Color, Cx, El, Key, Path, Point, Rect, el, path};
 use super::clock::{FxPointer, PointerGet, fill_parent, pointer_zones};
 use crate::look::gentle;
 
-/// The angle of the rainbow of a holographic sheen, in degrees, with the pointer at `(x, y)`
-/// (`0.0..=1.0` over the box): it turns with the pointer's place, 115° at rest.
-pub fn holo_angle(at: Option<(f32, f32)>) -> f32 {
-    match at {
-        None => 115.0,
-        Some((x, y)) => 115.0 + (x - 0.5) * 70.0 - (y - 0.5) * 40.0,
-    }
-}
+/// How far the foil reaches past the box, px, and so how far it can sweep.
+const HOLO_REACH: f32 = 140.0;
 
 /// The colours of the foil, from red round to violet and back.
 fn foil() -> [(f32, Color); 7] {
@@ -27,11 +21,12 @@ fn foil() -> [(f32, Color); 7] {
     ]
 }
 
-/// A holographic sheen (Once UI's `HoloFx`): a foil rainbow and a fine diagonal grain over the
-/// content, screen-blended so it lights what is under it, and a hot spot where the pointer is.
-/// Bound to an [`FxPointer`], the rainbow turns and the spot follows as the pointer moves over
-/// it (the view runs again only when the pointer crosses into another zone); unbound it is a
-/// still sheen. Nothing moves by itself, so it never keeps the window awake.
+/// A holographic sheen (Once UI's `HoloFx`): bands of foil rainbow and a fine diagonal grain
+/// over the content (lighting it on a dark page, tinting it on a light one), a streak of light
+/// across the foil, and a hot spot where the pointer is. Bound to an [`FxPointer`], the foil
+/// sweeps after the pointer and the streak further, on the theme's gentle spring, so the layers
+/// part as on a real foil (the view runs again only when the pointer crosses into another
+/// zone); unbound it is a still sheen. Nothing moves by itself, so it never keeps the window awake.
 ///
 /// The zones lie over the content, so bind it only over content that takes no pointer of its
 /// own (an image, a card face).
@@ -79,12 +74,36 @@ impl<S: 'static> HoloFx<S> {
     /// Builds the content under its sheen.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
+        let dark = t.scheme.is_dark();
         let radius = self.radius.unwrap_or(t.radii.large);
         let at = self.pointer.at();
         let k = self.key.as_str().to_owned();
-        let a = self.intensity;
-        let hover = if at.is_some() { 1.0 } else { 0.6 };
-        let foil_stops = foil().map(|(o, c)| (o, c.with_alpha(0.32 * a * hover)));
+        let a = self.intensity * if at.is_some() { 1.0 } else { 0.55 };
+        let (px, py) = at.unwrap_or((0.3, 0.2));
+        let (nx, ny) = ((px - 0.5) * 2.0, (py - 0.5) * 2.0);
+        // The foil runs twice across a layer wider than the box, so it can sweep either way.
+        let tint = if dark { 0.3 } else { 0.15 } * a;
+        let bands = foil();
+        let foil_stops: Vec<(f32, Color)> = bands
+            .iter()
+            .map(|&(o, c)| (o / 2.0, c.with_alpha(tint)))
+            .chain(
+                bands
+                    .iter()
+                    .skip(1)
+                    .map(|&(o, c)| (0.5 + o / 2.0, c.with_alpha(tint))),
+            )
+            .collect();
+        let layer = |name: &str, dx: f32, dy: f32| {
+            el().key(format!("{k}:{name}"))
+                .absolute()
+                .left(-HOLO_REACH)
+                .right(-HOLO_REACH)
+                .top(-HOLO_REACH / 2.0)
+                .bottom(-HOLO_REACH / 2.0)
+                .translate(dx, dy)
+                .animate(gentle(t))
+        };
 
         // Fine diagonal lines in a 100 x 100 space fitted into the box; they run well past it
         // so a box of any shape is covered, and what is outside is cut away.
@@ -96,33 +115,51 @@ impl<S: 'static> HoloFx<S> {
                 .line_to(Point::new(d + 400.0, 250.0));
             d += 2.5;
         }
-        let (sx, sy) = at.unwrap_or((0.3, 0.2));
-
+        let (ink, mode) = if dark {
+            (Color::WHITE, BlendMode::Screen)
+        } else {
+            (Color::BLACK, BlendMode::Multiply)
+        };
+        let streak = Color::WHITE.with_alpha(if dark { 0.22 } else { 0.5 } * a);
         let sheen = fill_parent()
             .key(format!("{k}:sheen"))
             .radius(radius)
             .clip()
-            .blend(BlendMode::Screen)
             .child(
-                fill_parent()
-                    .linear_gradient(holo_angle(at), foil_stops)
-                    .animate(gentle(t)),
+                layer("foil", nx * HOLO_REACH * 0.6, ny * HOLO_REACH * 0.2)
+                    .blend(mode)
+                    .linear_gradient(115.0, foil_stops),
             )
             .child(
                 path(grain)
                     .view_box(Rect::new(0.0, 0.0, 100.0, 100.0))
-                    .path_stroke(Color::WHITE.with_alpha(0.05 * a), 0.4)
+                    .path_stroke(ink.with_alpha(if dark { 0.05 } else { 0.035 } * a), 0.4)
                     .absolute()
                     .left(0.0)
                     .top(0.0)
                     .w_full()
                     .h_full(),
             )
+            .child(
+                layer("streak", nx * HOLO_REACH * 0.95, ny * HOLO_REACH * 0.3).linear_gradient(
+                    115.0,
+                    [
+                        (0.0, Color::TRANSPARENT),
+                        (0.42, Color::TRANSPARENT),
+                        (0.5, streak),
+                        (0.58, Color::TRANSPARENT),
+                        (1.0, Color::TRANSPARENT),
+                    ],
+                ),
+            )
             .child(fill_parent().radial_gradient_at(
-                sx,
-                sy,
+                px,
+                py,
                 [
-                    (0.0, Color::WHITE.with_alpha(0.30 * a * hover)),
+                    (
+                        0.0,
+                        Color::WHITE.with_alpha(if dark { 0.3 } else { 0.45 } * a),
+                    ),
                     (0.35, Color::WHITE.with_alpha(0.06 * a)),
                     (1.0, Color::TRANSPARENT),
                 ],
@@ -138,18 +175,5 @@ impl<S: 'static> HoloFx<S> {
             out = out.child(pointer_zones(&k, get, None));
         }
         out
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_rainbow_turns_with_the_pointer() {
-        assert_eq!(holo_angle(None), 115.0);
-        assert_eq!(holo_angle(Some((0.5, 0.5))), 115.0);
-        assert!(holo_angle(Some((1.0, 0.5))) > holo_angle(Some((0.0, 0.5))));
-        assert!(holo_angle(Some((0.5, 1.0))) < holo_angle(Some((0.5, 0.0))));
     }
 }

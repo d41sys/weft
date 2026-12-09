@@ -3,7 +3,8 @@
 use weft::{Color, ColorExt, Cx, El, Key, el};
 
 use super::clock::{
-    ClockGet, FxClock, centred, compose_width, drive, over, palette_or, rand_in, rand01, stage,
+    ClockGet, FRAME, FxClock, centred, compose_width, drive, over, palette_or, rand_in, rand01,
+    stage,
 };
 
 /// What a [`CelebrationFx`] celebrates with.
@@ -411,7 +412,7 @@ impl<S: 'static> CelebrationFx<S> {
             out = out.child(centred(layer));
         }
         let end = (!self.looping).then_some(total);
-        drive(out, cx, &self.clock, self.get, end, false)
+        drive(out, cx, &self.clock, self.get, end, false, FRAME)
     }
 }
 

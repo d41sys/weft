@@ -1,34 +1,45 @@
 //! [`ShineFx`]: a band of light that sweeps across a line of text.
 
-use weft::{Color, Cx, El, Key, Role, col, rich, span};
+use weft::motion::{Motion, Transition};
+use weft::{BlendMode, Color, Cx, El, Key, Repeat, Role, el, row};
 
-use super::clock::{ambient_phase, ease_in_out};
+use super::clock::fill_parent;
 use crate::choice::Tone;
 use crate::look::tone_ink;
 
-/// How lit the letter at `index` of `count` is, `0.0..=1.0`, when the sweep is at `phase`
-/// (`0.0..1.0` of a pass) and the band is `band` letters wide. The band starts before the first
-/// letter and ends past the last, so every pass begins and ends dark; the share of a pass after
-/// `sweep` is a rest.
-pub fn shine_light(index: usize, count: usize, phase: f32, band: f32, sweep: f32) -> f32 {
-    if count == 0 || !phase.is_finite() {
-        return 0.0;
+/// Where the band runs for a line `wide` px across with a band `band` px wide: the mask is
+/// `layer` px wide and starts `travel` px toward the start of where it rests. A pass begins
+/// with the band well before the first letter and ends with it well past the last, so it
+/// crosses the line in the middle of the pass, where it is fastest, and the slow ends are the
+/// rest; the mask covers the line all the way.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct ShineRun {
+    pub layer: f32,
+    pub travel: f32,
+    /// Where the middle of the band is in the mask, a share of its width.
+    pub centre: f32,
+    /// Half the band, a share of the mask's width.
+    pub half: f32,
+}
+
+pub(crate) fn shine_run(wide: f32, band: f32) -> ShineRun {
+    let wide = wide.max(1.0);
+    let band = band.max(1.0);
+    let rest = wide * 0.9;
+    let layer = 2.0 * wide + band + rest;
+    ShineRun {
+        layer,
+        travel: wide + band + rest,
+        centre: (wide + band / 2.0 + rest / 2.0) / layer,
+        half: band / 2.0 / layer,
     }
-    let sweep = sweep.clamp(0.05, 1.0);
-    let p = phase.rem_euclid(1.0) / sweep;
-    if p >= 1.0 {
-        return 0.0;
-    }
-    let band = band.max(0.5);
-    let center = -band + ease_in_out(p) * (count as f32 + 2.0 * band);
-    let d = ((index as f32 + 0.5) - center).abs() / band;
-    (1.0 - d).clamp(0.0, 1.0).powf(1.5)
 }
 
 /// A line of text with a band of light that sweeps across it now and again (Once UI's
-/// `ShineFx`): the letters rest in a muted colour and light up to the full one as it passes.
-/// It plays on the ambient clock while `playing` (the default); set it `false` while the line is
-/// out of view and the window can sleep.
+/// `ShineFx`): the letters rest in a muted colour, and a soft slanted band lights them to the
+/// full one as it passes, with a brighter core. The band runs on the renderer's clock: the view
+/// does not run for it. Set `playing(false)` while the line is out of view and the window can
+/// sleep.
 ///
 /// Under reduced motion it is still, in the full colour.
 pub struct ShineFx {
@@ -110,33 +121,62 @@ impl ShineFx {
             .tone
             .map_or(t.colors.text_strong, |tone| tone_ink(t, tone));
         let base = self.base.unwrap_or(t.colors.text_muted);
-        let out = col()
-            .key(self.key)
-            .role(Role::Text)
-            .label(self.text.clone());
-        let plain = |color: Color| {
+        let k = self.key.as_str().to_owned();
+        let glyphs = |color: Color| {
             weft::text(self.text.clone())
                 .font_size(sz)
                 .weight(weight)
                 .color(color)
         };
+        let out = row()
+            .key(self.key.clone())
+            .role(Role::Text)
+            .label(self.text.clone());
         if !self.playing || cx.reduced_motion() {
-            return out.child(plain(light));
+            return out.child(glyphs(light));
         }
-        // A pass is five steps: the sweep takes the first three, the rest two. While it rests
-        // only the coarse step is asked, so the view runs five times a pass and not each frame.
-        if cx.phase(self.period / 5.0) % 5 >= 3 {
-            return out.child(plain(base));
+        // The line is measured by its letters: a little wider than it is, so the band always
+        // leaves it before it rests.
+        let wide = self.text.chars().count() as f32 * sz * 0.5 + sz * 0.5;
+        let run = shine_run(wide, self.band * sz * 0.8);
+        let rtl = cx.direction() == Some(weft::Direction::Rtl);
+        let at = |f: f32| if rtl { 1.0 - f } else { f };
+        let (c, h) = (run.centre, run.half);
+        let mut stops = [
+            (0.0, 0.0),
+            (c - h, 0.0),
+            (c - h * 0.5, 0.4),
+            (c, 1.0),
+            (c + h * 0.5, 0.4),
+            (c + h, 0.0),
+            (1.0, 0.0),
+        ]
+        .map(|(f, a)| (at(f), Color::WHITE.with_alpha(a)));
+        if rtl {
+            stops.reverse();
         }
-        let phase = ambient_phase(cx, self.period);
-        let count = self.text.chars().count();
-        let spans = self.text.chars().enumerate().map(|(i, ch)| {
-            let lit = shine_light(i, count, phase, self.band, 0.6);
-            span(ch.to_string())
-                .weight(weight)
-                .color(base.lerp(light, lit))
-        });
-        out.child(rich(spans.collect::<Vec<_>>()).font_size(sz))
+        let mask = el()
+            .key(format!("{k}:band"))
+            .absolute()
+            .top(0.0)
+            .bottom(0.0)
+            .w(run.layer)
+            .linear_gradient(if rtl { 80.0 } else { 100.0 }, stops)
+            .blend(BlendMode::DestinationIn)
+            .enter(
+                Transition::new(Motion::ease_in_out(self.period).repeat(Repeat::Forever, false))
+                    .offset(if rtl { run.travel } else { -run.travel }, 0.0),
+            );
+        let mask = if rtl { mask.right(0.0) } else { mask.left(0.0) };
+        // The lit line in a layer of its own (an opacity a hair under one makes it), so that
+        // the band takes away from it alone and not from what is behind the line.
+        let lit = fill_parent()
+            .key(format!("{k}:lit"))
+            .clip()
+            .opacity(0.999)
+            .child(glyphs(light))
+            .child(mask);
+        out.child(el().child(glyphs(base)).child(lit))
     }
 }
 
@@ -145,38 +185,19 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_band_sweeps_left_to_right_then_rests() {
-        let n = 20;
-        let peak = |phase: f32| {
-            (0..n)
-                .max_by(|&a, &b| {
-                    shine_light(a, n, phase, 3.0, 0.6)
-                        .total_cmp(&shine_light(b, n, phase, 3.0, 0.6))
-                })
-                .unwrap()
-        };
-        assert!(
-            peak(0.2) < peak(0.3) && peak(0.3) < peak(0.4),
-            "it moves right"
-        );
-        assert_eq!(shine_light(0, n, 0.0, 3.0, 0.6), 0.0, "a pass begins dark");
-        for i in 0..n {
-            assert_eq!(shine_light(i, n, 0.8, 3.0, 0.6), 0.0, "the rest is dark");
+    fn the_mask_covers_the_line_all_the_way_and_the_band_starts_and_ends_off_it() {
+        let (wide, band) = (300.0, 40.0);
+        let r = shine_run(wide, band);
+        // At rest the mask starts at the line's start; at the start of a pass, `travel` before.
+        for shift in [0.0, -r.travel] {
+            assert!(shift <= 0.0 && shift + r.layer >= wide, "covers the line");
+            let middle = shift + r.centre * r.layer;
+            let half = r.half * r.layer;
+            assert!(
+                middle + half <= 0.0 + 1e-3 || middle - half >= wide - 1e-3,
+                "the band is off the line"
+            );
         }
-        assert_eq!(
-            shine_light(3, n, 1.3, 3.0, 0.6),
-            shine_light(3, n, 0.3, 3.0, 0.6)
-        );
-    }
-
-    #[test]
-    fn light_stays_in_range() {
-        for i in 0..10 {
-            for k in 0..50 {
-                let v = shine_light(i, 10, k as f32 / 50.0, 2.0, 0.7);
-                assert!((0.0..=1.0).contains(&v));
-            }
-        }
-        assert_eq!(shine_light(0, 0, 0.3, 2.0, 0.7), 0.0);
+        assert!(r.centre > r.half && r.centre + r.half < 1.0);
     }
 }

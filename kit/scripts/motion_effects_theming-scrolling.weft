@@ -21,6 +21,21 @@ settle
 expect scroller-marquee-play label = Play
 snapshot motion_effects_theming-scroller-light
 
+# The ticker holds still under the pointer, steps on Next, and goes on once the pointer leaves
+# the window.
+scroll content-scroll 600
+hover scroller-tick
+expect scroller-tick:item:1 w > 0
+tick 3000
+expect scroller-tick:item:1 w > 0
+press scroller-ticker-next
+settle
+expect scroller-tick:item:2 w > 0
+move -1 -1
+tick 2500
+expect scroller-tick:item:3 w > 0
+scroll content-scroll -600
+
 # Carousel: next, a dot, and the code.
 press nav:/scrolling/carousel
 settle
@@ -61,6 +76,8 @@ expect infinite-scroll-count text = "18 of 30 posts"
 press infinite-scroll-reset
 settle
 expect infinite-scroll-count text = "12 of 30 posts"
+# The scroll bars fade on a timer settle does not wait for: the picture waits for them.
+tick 2000
 snapshot motion_effects_theming-infinite-scroll-light
 
 # ScrollLock: the wheel moves the view until it is locked.

@@ -114,9 +114,10 @@ impl FxClock {
 /// How an effect reaches its clock in the app's state.
 pub(crate) type ClockGet<S> = fn(&mut S) -> &mut FxClock;
 
-/// Gives `el` the per-frame timer of a bound clock while it runs (or, with `autostart`, until
-/// it starts it), and stops the clock at `end`. Nothing under reduced motion: the effect then
-/// shows its end and the window does not wake for it.
+/// Gives `el` the timer of a bound clock while it runs (or, with `autostart`, until it starts
+/// it), due every `period` seconds ([`FRAME`] for what changes every frame, longer for what
+/// holds still between changes), and stops the clock at `end`. Nothing under reduced motion:
+/// the effect then shows its end and the window does not wake for it.
 pub(crate) fn drive<S: 'static>(
     el: El<S>,
     cx: &Cx,
@@ -124,15 +125,18 @@ pub(crate) fn drive<S: 'static>(
     get: Option<ClockGet<S>>,
     end: Option<f32>,
     autostart: bool,
+    period: f32,
 ) -> El<S> {
     let Some(get) = get else { return el };
-    let wanted = clock.is_running() || (autostart && clock.is_idle());
-    frames(el, cx, wanted, move |s, dt| {
+    if !(clock.is_running() || (autostart && clock.is_idle())) || cx.reduced_motion() {
+        return el;
+    }
+    el.on_interval_with(period.max(FRAME), move |s, a| {
         let c = get(s);
         if c.is_idle() {
             c.start();
         } else {
-            c.advance(dt, end);
+            c.advance(a.elapsed(), end);
         }
     })
 }
@@ -150,13 +154,6 @@ pub(crate) fn frames<S: 'static>(
     } else {
         el
     }
-}
-
-/// How far through a loop of `period` seconds the ambient clock is, `0.0..1.0`, asked a frame
-/// at a time (the caller has checked that it plays). Exact however long the window has run.
-pub(crate) fn ambient_phase(cx: &Cx, period: f32) -> f32 {
-    let frames = cx.phase(FRAME) as f64;
-    (frames * f64::from(FRAME) / f64::from(period.max(FRAME))).fract() as f32
 }
 
 /// How many zones a side of an effect that follows the pointer is cut into.
@@ -390,12 +387,6 @@ pub(crate) fn rand_in(seed: u64, i: u64, salt: u64, lo: f32, hi: f32) -> f32 {
 pub(crate) fn ease_out_cubic(t: f32) -> f32 {
     let t = t.clamp(0.0, 1.0);
     1.0 - (1.0 - t).powi(3)
-}
-
-/// Slow at both ends.
-pub(crate) fn ease_in_out(t: f32) -> f32 {
-    let t = t.clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
 }
 
 #[cfg(test)]

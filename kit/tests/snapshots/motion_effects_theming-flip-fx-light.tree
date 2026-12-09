@@ -157,18 +157,18 @@ generic @0,0,1100,900
        text @301,231,758,18 t="The front narrows to an edge and the back opens out from it."
       generic @301,261,758,194
        generic @301,261,758,194
-        button #flip-fx-card @301,261,758,150 lb="Release card" tab
-         generic #flip-fx-card:face @301,261,758,150
-          generic #flip-fx-card:front @301,261,758,150
-           generic @301,261,260,150
-            generic @318,278,226,52
-             heading @318,278,226,26 t="weft 1.0"
-             text @318,312,226,18 t="Press to turn it over."
-          generic #flip-fx-card:back @301,261,758,150
-           generic @301,261,260,150
-            generic @318,278,226,52
-             heading @318,278,226,26 t="What's new"
-             text @318,312,226,18 t="Tags, sheets and a docs gallery."
+        button #flip-fx-card @550,261,260,150 lb="Release card" tab
+         generic #flip-fx-card:face @550,261,260,150
+          generic #flip-fx-card:front @550,261,260,150
+           generic @550,261,260,150
+            generic @567,278,226,52
+             heading @567,278,226,26 t="weft 1.0"
+             text @567,312,226,18 t="Press to turn it over."
+          generic #flip-fx-card:back @550,261,260,150
+           generic @550,261,260,150
+            generic @567,278,226,52
+             heading @567,278,226,26 t="What's new"
+             text @567,312,226,18 t="Tags, sheets and a docs gallery."
         generic @301,423,758,32
          button #flip-fx-turn @301,423,63.79,32 lb="Turn it" tab
           text @313,431,39.79,16 t="Turn it"

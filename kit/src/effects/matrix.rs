@@ -3,7 +3,8 @@
 use weft::{Color, ColorExt, Cx, El, Key, Path, Point, Rect, el, path};
 
 use super::clock::{
-    ClockGet, FxClock, area_width, centred, drive, fill_parent, over, palette_or, rand01, stage,
+    ClockGet, FRAME, FxClock, area_width, centred, drive, fill_parent, over, palette_or, rand01,
+    stage,
 };
 
 /// Where the light of a [`MatrixFx`] starts from.
@@ -328,7 +329,15 @@ impl<S: 'static> MatrixFx<S> {
         if let Some(content) = self.content {
             out = out.child(over(content));
         }
-        drive(out, cx, &self.clock, self.get, Some(self.duration), instant)
+        drive(
+            out,
+            cx,
+            &self.clock,
+            self.get,
+            Some(self.duration),
+            instant,
+            FRAME,
+        )
     }
 }
 

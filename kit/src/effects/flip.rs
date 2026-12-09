@@ -1,8 +1,8 @@
 //! [`FlipFx`]: a card that turns over on a press to show its back.
 
-use weft::{Color, Cursor, Cx, El, Key, Role, el};
+use weft::{Align, Color, Cursor, Cx, El, Key, Role, el};
 
-use super::clock::{FxClock, ease_in_out, fill_parent, frames};
+use super::clock::{FxClock, fill_parent, frames};
 use crate::look::{Press, Pressing};
 
 /// Whether a [`FlipFx`] shows its back, and the turn under way. Keep one in the state and bind
@@ -49,12 +49,13 @@ impl FlipModel {
             return to;
         }
         let from = 180.0 - to;
-        from + (to - from) * ease_in_out(self.turn.progress(duration))
+        from + (to - from) * turn_ease(self.turn.progress(duration))
     }
 }
 
-/// A card that turns over on a press (Once UI's `FlipFx`): its front narrows to an edge, the
-/// back opens out from it, and a shade crosses the face as it turns. Enter and Space turn it as
+/// A card that turns over on a press (Once UI's `FlipFx`): it leans back a touch, its front
+/// narrows to an edge, the back opens out from it and swings a touch past before it settles.
+/// The side turning away darkens and a band of light crosses the face as it turns. Enter and Space turn it as
 /// a press does; `auto_flip` turns it every so many seconds. The card is as big as its front;
 /// the back is laid over the same box.
 ///
@@ -114,6 +115,7 @@ impl<S: 'static> FlipFx<S> {
 
     /// Builds the card.
     pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
         let reduced = cx.reduced_motion();
         let angle = if reduced {
             if self.model.is_flipped() { 180.0 } else { 0.0 }
@@ -123,8 +125,9 @@ impl<S: 'static> FlipFx<S> {
         let back_up = angle > 90.0;
         let turn = angle.to_radians();
         let narrow = turn.cos().abs().max(0.02);
-        let rise = 1.0 + 0.04 * turn.sin();
-        let shade = 0.35 * turn.sin();
+        // How far it is from lying flat: 0 face on, 1 edge on.
+        let lift = turn.sin().abs();
+        let radius = t.radii.large;
         let k = self.key.as_str().to_owned();
 
         let front = el()
@@ -137,14 +140,50 @@ impl<S: 'static> FlipFx<S> {
             .child(self.back);
         let mut face = el()
             .key(format!("{k}:face"))
-            .scale_xy(narrow, rise)
+            .align_self(Align::Center)
+            .scale_xy(narrow, 1.0 + 0.05 * lift)
             .child(front)
             .child(back);
-        if shade > 0.01 {
-            face = face.child(fill_parent().fill(Color::BLACK.with_alpha(shade)));
+        if lift > 0.01 {
+            // The side turning away darkens: the end of the front as it goes, the start of the
+            // back as it comes.
+            let deep = Color::BLACK.with_alpha(0.34 * lift);
+            let near = Color::BLACK.with_alpha(0.04 * lift);
+            let (start, end) = if back_up { (deep, near) } else { (near, deep) };
+            face = face.child(
+                fill_parent()
+                    .radius(radius)
+                    .linear_gradient(90.0, [(0.0, start), (1.0, end)]),
+            );
+            // A band of light crosses the face with the turn.
+            let mid = -0.15 + (angle / 180.0).clamp(0.0, 1.0) * 1.3;
+            let at = |f: f32| f.clamp(0.0, 1.0);
+            face = face.child(fill_parent().radius(radius).linear_gradient(
+                105.0,
+                [
+                    (0.0, Color::TRANSPARENT),
+                    (at(mid - 0.22), Color::TRANSPARENT),
+                    (at(mid), Color::WHITE.with_alpha(0.3 * lift)),
+                    (at(mid + 0.22), Color::TRANSPARENT),
+                    (1.0, Color::TRANSPARENT),
+                ],
+            ));
+            // Edge on, what shows is the card's edge.
+            if narrow < 0.2 {
+                face = face.child(
+                    fill_parent()
+                        .radius(radius)
+                        .fill(t.colors.line_strong)
+                        .opacity(1.0 - narrow / 0.2),
+                );
+            }
         }
 
-        let mut card = el().key(self.key).label(self.label).child(face);
+        let mut card = el()
+            .key(self.key)
+            .label(self.label)
+            .align_self(Align::Center)
+            .child(face);
         let Some(get) = self.get else { return card };
         if self.pressable {
             card = card
@@ -163,6 +202,19 @@ impl<S: 'static> FlipFx<S> {
         frames(card, cx, self.model.is_turning(), move |s, dt| {
             get(s).turn.advance(dt, Some(duration));
         })
+    }
+}
+
+/// How far through a turn it is at `p` (`0.0..=1.0` of its time): it leans back a touch before
+/// it goes, and swings a touch past the face before it settles, as a card turned by hand does.
+fn turn_ease(p: f32) -> f32 {
+    const BACK: f32 = 1.2;
+    let p = p.clamp(0.0, 1.0) * 2.0;
+    if p < 1.0 {
+        p * p * ((BACK + 1.0) * p - BACK) / 2.0
+    } else {
+        let q = p - 2.0;
+        (q * q * ((BACK + 1.0) * q + BACK) + 2.0) / 2.0
     }
 }
 
@@ -194,7 +246,10 @@ mod tests {
         m.flip();
         m.turn.advance(0.25, Some(1.0));
         let a = m.angle(1.0);
-        assert!(a < 180.0 && a > 90.0, "on its way back: {a}");
+        assert!(
+            a > 90.0 && a < 195.0,
+            "on its way back, a lean past the face at most: {a}"
+        );
     }
 
     #[test]

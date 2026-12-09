@@ -164,7 +164,8 @@ generic @0,0,1100,900 hov
             generic @315.28,276.34,218.94,51.02
              heading @315.28,276.34,218.94,25.51 t="Move over me"
              text @315.28,309.7,218.94,17.66 t="It leans, and a glare follows."
-           generic #tilt-fx-card:glare @298.81,259.66,251.88,147.19
+           generic #tilt-fx-card:shade @298.81,259.66,251.88,147.19
+           generic #tilt-fx-card:rim @298.81,259.66,251.88,147.19
           generic #tilt-fx-card:zones @301,262,260,150 hov
            generic @301,262,260,18.75
             generic #tilt-fx-card:zone-0-0 @301,262,32.5,18.75

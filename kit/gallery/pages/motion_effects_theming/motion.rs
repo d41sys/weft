@@ -795,6 +795,15 @@ fn drill_view(id: &str) -> (DrilldownView, usize) {
 pub fn drilldown_panel(s: &App, cx: &Cx) -> El<App> {
     let st = &s.motion_effects_theming.motion;
     let (view, depth) = drill_view(&st.drill);
+    let mut panel = DrilldownPanel::new("drilldown-panel-demo", view, depth)
+        // Two levels: a view at depth 1 came from 0, the root from 1.
+        .travel(weft_kit::foundations::Travel::between(
+            Some(1 - depth),
+            depth,
+        ));
+    if depth > 0 {
+        panel = panel.behind(drill_view("root").0);
+    }
     DocPage::of("drilldown-panel")
         .example(
             Example::new(
@@ -802,12 +811,7 @@ pub fn drilldown_panel(s: &App, cx: &Cx) -> El<App> {
                 "Nested views",
                 staged(
                     cx,
-                    DrilldownPanel::new("drilldown-panel-demo", view, depth)
-                        // Two levels: a view at depth 1 came from 0, the root from 1.
-                        .travel(weft_kit::foundations::Travel::between(
-                            Some(1 - depth),
-                            depth,
-                        ))
+                    panel
                         .on_back(|s: &mut App, _| {
                             let m = &mut s.motion_effects_theming.motion;
                             m.drill = "root".into();
@@ -834,11 +838,15 @@ pub fn drilldown_panel(s: &App, cx: &Cx) -> El<App> {
                 r#"let (view, depth) = view_for(&s.view);
 DrilldownPanel::new("settings", view, depth)
     .travel(Travel::between(Some(s.previous_depth), depth))
+    .behind(view_for(&s.parent).0)
     .on_back(|s: &mut App, _| s.view = "root".into())
     .on_select(|s: &mut App, _, id| s.open(id))
     .build(cx)"#,
             )
-            .note("The app keeps which view shows and how deep it is; Back shows from depth 1."),
+            .note(
+                "The app keeps which view shows, how deep it is and the view behind it; Back \
+                 shows from depth 1.",
+            ),
         )
         .build(s, cx)
 }

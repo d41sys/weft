@@ -335,7 +335,7 @@ impl<S: 'static> ParticleFx<S> {
                     ),
                 );
             }
-            let mut motion = Motion::from(gentle(t));
+            let mut motion = gentle(t);
             if wave {
                 let from_middle = ((home.x - w / 2.0).abs() / cw.max(1.0)).min(0.5);
                 motion = motion.delay(from_middle * 0.5 + rand_in(self.seed, i, 10, 0.0, 0.08));
