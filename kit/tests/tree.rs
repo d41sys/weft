@@ -7,7 +7,7 @@ use accesskit::{Action, ActionRequest, NodeId, TreeId};
 use common::{key, node, rect};
 use serde_json::Value;
 use weft::{Cx, Direction, El, KeyEvent, Runtime, col};
-use weft_kit::{FileKind, FileTree, Load, TreeModel, TreeMove, TreeNode};
+use weft_kit::{CheckTree, CheckTreeNode, FileKind, FileTree, Load, TreeModel, TreeMove, TreeNode};
 
 struct Ui {
     tree: TreeModel,
@@ -509,4 +509,61 @@ fn files_are_drawn_by_their_kind_and_listed_folders_first_with_numbers_in_order(
     let ids: Vec<&str> = nodes.iter().map(TreeNode::id).collect();
     assert_eq!(ids, ["a", "z", "f1", "f2", "f10"]);
     assert_eq!(nodes[0].file_kind(), Some(FileKind::Folder));
+}
+
+// ---- CheckTree ----
+
+struct ReadOnly {
+    open: Vec<String>,
+}
+
+fn read_only(s: &ReadOnly, cx: &Cx) -> El<ReadOnly> {
+    let roots = [CheckTreeNode::new("ui", "UI").children([CheckTreeNode::new("a", "Buttons")])];
+    col().child(
+        CheckTree::new("ct", roots, s.open.clone(), &Default::default())
+            .on_toggle_expand(|s: &mut ReadOnly, _, id| {
+                if let Some(at) = s.open.iter().position(|o| *o == id) {
+                    s.open.remove(at);
+                } else {
+                    s.open.push(id);
+                }
+            })
+            .build(cx),
+    )
+}
+
+#[test]
+fn a_read_only_check_tree_box_does_nothing_and_its_branch_stays_open() {
+    let mut rt = Runtime::new(
+        ReadOnly {
+            open: vec!["ui".into()],
+        },
+        read_only,
+        (400.0, 400.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+    let target_node = NodeId(node(&mut rt, "ct:cb:ui")["id"].as_u64().unwrap());
+    assert!(
+        !rt.a11y_action(ActionRequest {
+            action: Action::Click,
+            target_tree: TreeId::ROOT,
+            target_node,
+            data: None,
+        }),
+        "a tool can't click a box that can't change"
+    );
+    let at = rect(&mut rt, "ct:cb:ui");
+    let (x, y) = (at.x + at.w / 2.0, at.y + at.h / 2.0);
+    rt.pointer_move(x, y);
+    rt.pointer_down(x, y);
+    rt.pointer_up(x, y);
+    assert_eq!(
+        rt.state().open,
+        ["ui"],
+        "a press on the box doesn't fold the branch"
+    );
+    assert!(rt.press_key("ct:row:ui"));
+    assert!(rt.state().open.is_empty(), "a press on the row does");
 }

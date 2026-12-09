@@ -13,7 +13,7 @@ use crate::choice::Tone;
 use crate::disclosure::{Disclosure, DisclosureSize};
 use crate::divider::Divider;
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::{expand_body, gentle, held, hover, quick, selected_fill};
+use crate::look::{eased_width, expand_body, held, hover, quick, selected_fill};
 use crate::status_indicator::{StatusIndicator, StatusSize};
 use crate::tag::Tag;
 
@@ -384,19 +384,23 @@ impl<S: 'static> Sidebar<S> {
             );
         }
 
-        col()
-            .key(self.key)
-            .role(Role::Navigation)
-            .label(self.label)
-            .w(if rail { RAIL } else { OPEN })
-            .h_full()
-            .shrink(0.0)
-            .fill(c.sunken)
-            .radius(t.radii.medium)
-            .animate(gentle(t))
-            .clip()
-            .child(top)
-            .child(body)
+        // The pane eases to its new width and what is beside it moves with it; what is in it is
+        // laid out at that width from the start, so nothing in it reflows on the way: opening, it
+        // is uncovered from the start side, and closing, the rail is there as the pane narrows.
+        let width = if rail { RAIL } else { OPEN };
+        eased_width(
+            col()
+                .key(self.key)
+                .role(Role::Navigation)
+                .label(self.label)
+                .w(width)
+                .h_full()
+                .shrink(0.0)
+                .fill(c.sunken)
+                .radius(t.radii.medium)
+                .clip(),
+        )
+        .child(col().w(width).h_full().shrink(0.0).child(top).child(body))
     }
 
     #[allow(clippy::too_many_arguments)]

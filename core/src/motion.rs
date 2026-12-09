@@ -386,6 +386,20 @@ impl Chan {
         self.lp = None;
     }
 
+    /// Moves the value, and the way it is going, by as much as its target moved to `to`: what
+    /// it was doing it goes on doing from there. A repeating motion is left to `go`.
+    fn carry(&mut self, to: f32) {
+        let by = to - self.target;
+        if by == 0.0 || !by.is_finite() || self.lp.is_some() {
+            return;
+        }
+        self.value += by;
+        self.target = to;
+        if let Some(Run::Ease { from, .. }) = &mut self.run {
+            *from += by;
+        }
+    }
+
     /// Aims at `to`, from the value and speed it has now. `motion` `None` jumps.
     fn go(&mut self, to: f32, motion: Option<Motion>, class: Class, reduced: bool) {
         if !to.is_finite() {
@@ -791,6 +805,15 @@ impl Anim {
             away_scale: Chan::new(away.scale, EPS_UNIT),
             away_draw: Chan::new(away.draw, EPS_UNIT),
         }
+    }
+
+    /// The place and size the layout gives moved because sizes that ease moved on: they are
+    /// taken as they are, and what was moving goes on from there, instead of chasing them.
+    pub fn carry(&mut self, t: &Targets) {
+        self.x.carry(t.pos.x);
+        self.y.carry(t.pos.y);
+        self.w.carry(t.size.w);
+        self.h.carry(t.size.h);
     }
 
     /// Moves every value toward its target; `None` jumps to it.

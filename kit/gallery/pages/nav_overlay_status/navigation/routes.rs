@@ -239,7 +239,8 @@ pub fn sidebar(s: &App, cx: &Cx) -> El<App> {
 .build(cx)"#,
             )
             .note("Rows are keyed <key>:row:<id>, section titles <key>:section:<id> and the collapse button <key>:toggle.")
-            .note("Collapsed, the pane is a rail of pictures that keeps the names for tools."),
+            .note("Collapsed, the pane is a rail of pictures that keeps the names for tools.")
+            .note("The pane eases to its new width and what is beside it moves with it; a section unfolds with the one expand motion and its chevron turns."),
         )
         .build(s, cx)
 }
@@ -291,7 +292,8 @@ pub fn navigation_rail(s: &App, cx: &Cx) -> El<App> {
 .on_select(|s: &mut App, _, id| s.rail = id)
 .build(cx)"#,
             )
-            .note("Each destination is keyed <key>:r:<id>."),
+            .note("Each destination is keyed <key>:r:<id>.")
+            .note("A destination is a link: it highlights when pressed and never sinks."),
         )
         .example(
             Example::new(
@@ -970,7 +972,8 @@ pub fn tab_groups(s: &App, cx: &Cx) -> El<App> {
 .on_close(|s: &mut App, _, id| s.close(&id))
 .build(cx)"#,
             )
-            .note("Tabs are keyed <key>:t:<id>, their close buttons <key>:x:<id> and group headers <key>:grp:<id>."),
+            .note("Tabs are keyed <key>:t:<id>, their close buttons <key>:x:<id> and group headers <key>:grp:<id>.")
+            .note("A group folds along the strip: it eases to its header's width, its tabs fade under it, and what follows slides with it."),
         )
         .build(s, cx)
 }

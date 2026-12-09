@@ -130,7 +130,7 @@ generic @0,0,1100,900
         text #rolling-text-demo @301,259,758,47 lb="$13,479"
          generic @301,259,23.41,47
           text @301,260.5,23.41,44 t="$"
-         generic @324.41,259,23.29,47
+         generic #rolling-text-demo:p4:slot @324.41,259,23.29,47
           generic #rolling-text-demo:p4 @324.41,212,23.29,517
            generic @324.41,212,23.29,47
             text @324.41,213.5,23.29,44 t="0"
@@ -156,7 +156,7 @@ generic @0,0,1100,900
             text @324.41,683.5,23.29,44 t="0"
           generic @324.41,259,23.29,8
           generic @324.41,298,23.29,8
-         generic @347.71,259,23.29,47
+         generic #rolling-text-demo:p3:slot @347.71,259,23.29,47
           generic #rolling-text-demo:p3 @347.71,118,23.29,517
            generic @347.71,118,23.29,47
             text @347.71,119.5,23.29,44 t="0"
@@ -184,7 +184,7 @@ generic @0,0,1100,900
           generic @347.71,298,23.29,8
          generic @371,259,9.67,47
           text @371,260.5,9.67,44 t=","
-         generic @380.66,259,23.29,47
+         generic #rolling-text-demo:p2:slot @380.66,259,23.29,47
           generic #rolling-text-demo:p2 @380.66,71,23.29,517
            generic @380.66,71,23.29,47
             text @380.66,72.5,23.29,44 t="0"
@@ -210,7 +210,7 @@ generic @0,0,1100,900
             text @380.66,542.5,23.29,44 t="0"
           generic @380.66,259,23.29,8
           generic @380.66,298,23.29,8
-         generic @403.96,259,23.29,47
+         generic #rolling-text-demo:p1:slot @403.96,259,23.29,47
           generic #rolling-text-demo:p1 @403.96,-70,23.29,517
            generic @403.96,-70,23.29,47
             text @403.96,-68.5,23.29,44 t="0"
@@ -236,7 +236,7 @@ generic @0,0,1100,900
             text @403.96,401.5,23.29,44 t="0"
           generic @403.96,259,23.29,8
           generic @403.96,298,23.29,8
-         generic @427.25,259,23.29,47
+         generic #rolling-text-demo:p0:slot @427.25,259,23.29,47
           generic #rolling-text-demo:p0 @427.25,-164,23.29,517
            generic @427.25,-164,23.29,47
             text @427.25,-162.5,23.29,44 t="0"
@@ -287,7 +287,7 @@ generic @0,0,1100,900
         text #rolling-text-sm @301,536,74.78,23 lb="$13,479"
          generic @301,536,11.63,23
           text @301,537,11.63,21 t="$"
-         generic @312.63,536,11.66,23
+         generic #rolling-text-sm:p4:slot @312.63,536,11.66,23
           generic #rolling-text-sm:p4 @312.63,513,11.66,253
            generic @312.63,513,11.66,23
             text @312.63,514,11.66,21 t="0"
@@ -313,7 +313,7 @@ generic @0,0,1100,900
             text @312.63,744,11.66,21 t="0"
           generic @312.63,536,11.66,4
           generic @312.63,555,11.66,4
-         generic @324.29,536,11.66,23
+         generic #rolling-text-sm:p3:slot @324.29,536,11.66,23
           generic #rolling-text-sm:p3 @324.29,467,11.66,253
            generic @324.29,467,11.66,23
             text @324.29,468,11.66,21 t="0"
@@ -341,7 +341,7 @@ generic @0,0,1100,900
           generic @324.29,555,11.66,4
          generic @335.95,536,4.83,23
           text @335.95,537,4.83,21 t=","
-         generic @340.79,536,11.66,23
+         generic #rolling-text-sm:p2:slot @340.79,536,11.66,23
           generic #rolling-text-sm:p2 @340.79,444,11.66,253
            generic @340.79,444,11.66,23
             text @340.79,445,11.66,21 t="0"
@@ -367,7 +367,7 @@ generic @0,0,1100,900
             text @340.79,675,11.66,21 t="0"
           generic @340.79,536,11.66,4
           generic @340.79,555,11.66,4
-         generic @352.45,536,11.66,23
+         generic #rolling-text-sm:p1:slot @352.45,536,11.66,23
           generic #rolling-text-sm:p1 @352.45,375,11.66,253
            generic @352.45,375,11.66,23
             text @352.45,376,11.66,21 t="0"
@@ -393,7 +393,7 @@ generic @0,0,1100,900
             text @352.45,606,11.66,21 t="0"
           generic @352.45,536,11.66,4
           generic @352.45,555,11.66,4
-         generic @364.11,536,11.66,23
+         generic #rolling-text-sm:p0:slot @364.11,536,11.66,23
           generic #rolling-text-sm:p0 @364.11,329,11.66,253
            generic @364.11,329,11.66,23
             text @364.11,330,11.66,21 t="0"
@@ -422,7 +422,7 @@ generic @0,0,1100,900
         text #rolling-text-ok @399.78,528,70.49,31 lb="+93%"
          generic @399.78,528,15.55,31
           text @399.78,529,15.55,29 t="+"
-         generic @415.33,528,15.55,31
+         generic #rolling-text-ok:p1:slot @415.33,528,15.55,31
           generic #rolling-text-ok:p1 @415.33,249,15.55,341
            generic @415.33,249,15.55,31
             text @415.33,250,15.55,29 t="0"
@@ -448,7 +448,7 @@ generic @0,0,1100,900
             text @415.33,560,15.55,29 t="0"
           generic @415.33,528,15.55,5
           generic @415.33,554,15.55,5
-         generic @430.88,528,15.55,31
+         generic #rolling-text-ok:p0:slot @430.88,528,15.55,31
           generic #rolling-text-ok:p0 @430.88,435,15.55,341
            generic @430.88,435,15.55,31
             text @430.88,436,15.55,29 t="0"
@@ -479,7 +479,7 @@ generic @0,0,1100,900
         text #rolling-text-bad @494.27,528,70.69,31 lb="-11%"
          generic @494.27,528,15.53,31
           text @494.27,529,15.53,29 t="-"
-         generic @509.79,528,15.53,31
+         generic #rolling-text-bad:p1:slot @509.79,528,15.53,31
           generic #rolling-text-bad:p1 @509.79,497,15.53,341
            generic @509.79,497,15.53,31
             text @509.79,498,15.53,29 t="0"
@@ -505,7 +505,7 @@ generic @0,0,1100,900
             text @509.79,808,15.53,29 t="0"
           generic @509.79,528,15.53,5
           generic @509.79,554,15.53,5
-         generic @525.32,528,15.53,31
+         generic #rolling-text-bad:p0:slot @525.32,528,15.53,31
           generic #rolling-text-bad:p0 @525.32,497,15.53,341
            generic @525.32,497,15.53,31
             text @525.32,498,15.53,29 t="0"

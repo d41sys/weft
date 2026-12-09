@@ -152,7 +152,7 @@ generic @0,0,1100,900
         generic @301,259,758,42
          text #count-fx-users @301,267,154.04,34 lb="48210 users"
           generic @301,267,16.69,34
-           generic @301,267,16.69,34
+           generic #count-fx-users:p4:slot @301,267,16.69,34
             generic #count-fx-users:p4 @301,131,16.69,374
              generic @301,131,16.69,34
               text @301,133,16.69,30 t="0"
@@ -179,7 +179,7 @@ generic @0,0,1100,900
             generic @301,267,16.69,5
             generic @301,296,16.69,5
           generic @317.69,267,16.69,34
-           generic @317.69,267,16.69,34
+           generic #count-fx-users:p3:slot @317.69,267,16.69,34
             generic #count-fx-users:p3 @317.69,-5,16.69,374
              generic @317.69,-5,16.69,34
               text @317.69,-3,16.69,30 t="0"
@@ -206,7 +206,7 @@ generic @0,0,1100,900
             generic @317.69,267,16.69,5
             generic @317.69,296,16.69,5
           generic @334.38,267,16.69,34
-           generic @334.38,267,16.69,34
+           generic #count-fx-users:p2:slot @334.38,267,16.69,34
             generic #count-fx-users:p2 @334.38,199,16.69,374
              generic @334.38,199,16.69,34
               text @334.38,201,16.69,30 t="0"
@@ -233,7 +233,7 @@ generic @0,0,1100,900
             generic @334.38,267,16.69,5
             generic @334.38,296,16.69,5
           generic @351.07,267,16.69,34
-           generic @351.07,267,16.69,34
+           generic #count-fx-users:p1:slot @351.07,267,16.69,34
             generic #count-fx-users:p1 @351.07,233,16.69,374
              generic @351.07,233,16.69,34
               text @351.07,235,16.69,30 t="0"
@@ -260,7 +260,7 @@ generic @0,0,1100,900
             generic @351.07,267,16.69,5
             generic @351.07,296,16.69,5
           generic @367.76,267,16.69,34
-           generic @367.76,267,16.69,34
+           generic #count-fx-users:p0:slot @367.76,267,16.69,34
             generic #count-fx-users:p0 @367.76,267,16.69,374
              generic @367.76,267,16.69,34
               text @367.76,269,16.69,30 t="0"
@@ -290,7 +290,7 @@ generic @0,0,1100,900
          text #count-fx-money @487.04,259,152.08,42 lb="$1284.50"
           text @487.04,261,20.61,38 t="$"
           generic @507.65,259,20.61,42
-           generic @507.65,259,20.61,42
+           generic #count-fx-money:p5:slot @507.65,259,20.61,42
             generic #count-fx-money:p5 @507.65,217,20.61,462
              generic @507.65,217,20.61,42
               text @507.65,219,20.61,38 t="0"
@@ -317,7 +317,7 @@ generic @0,0,1100,900
             generic @507.65,259,20.61,7
             generic @507.65,294,20.61,7
           generic @528.26,259,20.61,42
-           generic @528.26,259,20.61,42
+           generic #count-fx-money:p4:slot @528.26,259,20.61,42
             generic #count-fx-money:p4 @528.26,175,20.61,462
              generic @528.26,175,20.61,42
               text @528.26,177,20.61,38 t="0"
@@ -344,7 +344,7 @@ generic @0,0,1100,900
             generic @528.26,259,20.61,7
             generic @528.26,294,20.61,7
           generic @548.87,259,20.61,42
-           generic @548.87,259,20.61,42
+           generic #count-fx-money:p3:slot @548.87,259,20.61,42
             generic #count-fx-money:p3 @548.87,-77,20.61,462
              generic @548.87,-77,20.61,42
               text @548.87,-75,20.61,38 t="0"
@@ -371,7 +371,7 @@ generic @0,0,1100,900
             generic @548.87,259,20.61,7
             generic @548.87,294,20.61,7
           generic @569.48,259,20.61,42
-           generic @569.48,259,20.61,42
+           generic #count-fx-money:p2:slot @569.48,259,20.61,42
             generic #count-fx-money:p2 @569.48,91,20.61,462
              generic @569.48,91,20.61,42
               text @569.48,93,20.61,38 t="0"
@@ -400,7 +400,7 @@ generic @0,0,1100,900
           generic @590.09,259,7.81,42
            text @590.09,261,7.81,38 t="."
           generic @597.9,259,20.61,42
-           generic @597.9,259,20.61,42
+           generic #count-fx-money:p1:slot @597.9,259,20.61,42
             generic #count-fx-money:p1 @597.9,49,20.61,462
              generic @597.9,49,20.61,42
               text @597.9,51,20.61,38 t="0"
@@ -427,7 +427,7 @@ generic @0,0,1100,900
             generic @597.9,259,20.61,7
             generic @597.9,294,20.61,7
           generic @618.51,259,20.61,42
-           generic @618.51,259,20.61,42
+           generic #count-fx-money:p0:slot @618.51,259,20.61,42
             generic #count-fx-money:p0 @618.51,259,20.61,462
              generic @618.51,259,20.61,42
               text @618.51,261,20.61,38 t="0"
@@ -473,7 +473,7 @@ generic @0,0,1100,900
       generic @301,543,758,91
        generic @301,543,758,91
         text #count-fx-wheel-demo @301,543,758,47 lb="1341"
-         generic @301,543,23.1,47
+         generic #count-fx-wheel-demo:p3:slot @301,543,23.1,47
           generic #count-fx-wheel-demo:p3 @301,496,23.1,517
            generic @301,496,23.1,47
             text @301,498,23.1,43 t="0"
@@ -499,7 +499,7 @@ generic @0,0,1100,900
             text @301,968,23.1,43 t="0"
           generic @301,543,23.1,8
           generic @301,582,23.1,8
-         generic @324.1,543,23.1,47
+         generic #count-fx-wheel-demo:p2:slot @324.1,543,23.1,47
           generic #count-fx-wheel-demo:p2 @324.1,402,23.1,517
            generic @324.1,402,23.1,47
             text @324.1,404,23.1,43 t="0"
@@ -525,7 +525,7 @@ generic @0,0,1100,900
             text @324.1,874,23.1,43 t="0"
           generic @324.1,543,23.1,8
           generic @324.1,582,23.1,8
-         generic @347.2,543,23.1,47
+         generic #count-fx-wheel-demo:p1:slot @347.2,543,23.1,47
           generic #count-fx-wheel-demo:p1 @347.2,355,23.1,517
            generic @347.2,355,23.1,47
             text @347.2,357,23.1,43 t="0"
@@ -551,7 +551,7 @@ generic @0,0,1100,900
             text @347.2,827,23.1,43 t="0"
           generic @347.2,543,23.1,8
           generic @347.2,582,23.1,8
-         generic @370.3,543,23.1,47
+         generic #count-fx-wheel-demo:p0:slot @370.3,543,23.1,47
           generic #count-fx-wheel-demo:p0 @370.3,496,23.1,517
            generic @370.3,496,23.1,47
             text @370.3,498,23.1,43 t="0"

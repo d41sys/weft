@@ -82,9 +82,13 @@ press nav:/modules/cron-builder
 settle
 expect page-cron-builder w > 600
 snapshot modules_blocks-cron-builder-light
+# The minutes roll from 0 to 5.
 press cron:p0
+tick 120
+snapshot modules_blocks-cron-builder-rolling-light
 settle
 expect cron-note text contains "Expression:"
+expect-a11y cron:f0 name = "*/5"
 
 # Equalizer: a preset sets every band.
 press nav:/modules/equalizer

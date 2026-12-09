@@ -705,7 +705,8 @@ pub fn cron_builder(s: &App, cx: &Cx) -> El<App> {
     .on_change(|s: &mut App, _, expr| s.cron = expr)
     .build(cx)"#,
             )
-            .note("The value is the cron expression string; a preset replaces it whole."),
+            .note("The value is the cron expression string; a preset replaces it whole.")
+            .note("A field that changes rolls its figures to the new ones, in figures of one width, so the tiles never shift."),
         )
         .example(
             Example::new(

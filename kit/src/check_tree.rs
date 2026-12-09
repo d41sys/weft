@@ -193,7 +193,12 @@ impl<S: 'static> CheckTree<S> {
             let next_set = toggle_check_node(&self.roots, &self.checked, &node.id);
             checkbox = checkbox.on_change(move |s, a, _| f(s, a, next_set.clone()));
         }
-        let box_el = checkbox.build(cx);
+        let mut box_el = checkbox.build(cx);
+        if self.on_change.is_none() {
+            // A tree that can't be changed: its box does nothing and says so, and a press on
+            // it stops around it rather than reaching the row and opening or closing the branch.
+            box_el = el().child(box_el).on_press_with(|_, _| {});
+        }
 
         let mut row_el = row()
             .key(format!("{}:row:{}", self.key, node.id))
@@ -213,6 +218,17 @@ impl<S: 'static> CheckTree<S> {
             .hover_fill(hover(t))
             .animate(quick(t));
 
+        // The row is the one fill under the pointer: the chevron and the words take no fill of
+        // their own, and a press anywhere on a branch's row (but its checkbox) opens or closes
+        // it. The chevron stays the branch's button for the keyboard and for tools.
+        if is_branch && let Some(on_exp) = &self.on_toggle_expand {
+            let f = Rc::clone(on_exp);
+            let id = node.id.clone();
+            row_el = row_el
+                .cursor(weft::Cursor::Pointer)
+                .pressed_fill(held(t))
+                .on_press_with(move |s, a| f(s, a, id.clone()));
+        }
         if is_branch {
             let mut chev = el()
                 .key(format!("{}:toggle:{}", self.key, node.id))
@@ -220,16 +236,13 @@ impl<S: 'static> CheckTree<S> {
                 .shrink(0.0)
                 .center()
                 .child(disclosure_chevron(is_open, 12.0, c.text_muted));
-            if let Some(ref on_exp) = self.on_toggle_expand {
+            if let Some(on_exp) = &self.on_toggle_expand {
                 let f = Rc::clone(on_exp);
                 let id = node.id.clone();
                 chev = pressable(
                     t,
                     chev.role(Role::Button)
-                        .hover_fill(hover(t))
-                        .pressed_fill(held(t))
                         .radius(t.radii.small)
-                        .animate(quick(t))
                         .label(node.label.clone())
                         .expanded(is_open)
                         .on_press_with(move |s, a| f(s, a, id.clone())),
@@ -245,30 +258,23 @@ impl<S: 'static> CheckTree<S> {
         if let Some(g) = node.icon {
             row_el = row_el.child(icon(g).size(14.0).color(c.text_muted).el().shrink(0.0));
         }
-        let mut lbl = row()
-            .key(format!("{}:label:{}", self.key, node.id))
-            .grow(1.0)
-            .h_full()
-            .align(Align::Center)
-            .child(
-                text(node.label.clone())
-                    .font_size(t.text.sm.size)
-                    .weight(if is_branch {
-                        t.text.weight.medium
-                    } else {
-                        t.text.weight.regular
-                    })
-                    .color(c.text_strong),
-            );
-        if is_branch && let Some(ref on_exp) = self.on_toggle_expand {
-            let f = Rc::clone(on_exp);
-            let id = node.id.clone();
-            lbl = lbl
-                .cursor(weft::Cursor::Pointer)
-                .pressed_fill(held(t))
-                .on_press_with(move |s, a| f(s, a, id.clone()));
-        }
-        row_el = row_el.child(lbl);
+        row_el = row_el.child(
+            row()
+                .key(format!("{}:label:{}", self.key, node.id))
+                .grow(1.0)
+                .h_full()
+                .align(Align::Center)
+                .child(
+                    text(node.label.clone())
+                        .font_size(t.text.sm.size)
+                        .weight(if is_branch {
+                            t.text.weight.medium
+                        } else {
+                            t.text.weight.regular
+                        })
+                        .color(c.text_strong),
+                ),
+        );
 
         if !is_branch {
             return row_el;

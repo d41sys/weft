@@ -20,8 +20,8 @@ use crate::data_theme::{DataMode, series_color};
 use crate::divider::Divider;
 use crate::input_shell::InputShell;
 use crate::look::{
-    Action, Handler, Press, Pressing, held, hover, input_font_size, pressable, quick, reveal_slip,
-    selected_fill, selection_mark, slip_spring, tone_color, tone_ink, tone_tint,
+    Action, Handler, held, hover, input_font_size, pressable, quick, reveal_slip, selected_fill,
+    selection_mark, slip_spring, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
 use crate::segment_track::{Segment, SegmentTrack};
@@ -1210,21 +1210,52 @@ impl<S: 'static> NavigationRail<S> {
 
         let mark_group = format!("{}:mark", self.key);
         if self.compact {
+            // Each destination is a square tile of its picture, rounded as the icon buttons of
+            // its size; like a link of a nav it only highlights when pressed, never sinks. The
+            // chosen one carries a fill and an accent bar, which slide to the next one chosen.
+            let tile_radius = ButtonSize::Small.radius(t);
+            let side = ButtonSize::Small.height();
             let build_compact_item = |it: RailItem| {
                 let on = it.id == self.active;
-                let mut btn =
-                    IconButton::new(format!("{}:r:{}", self.key, it.id), it.spoken(), it.icon)
-                        .size(ButtonSize::Small)
-                        .selected(on);
+                let mut tile = col()
+                    .key(format!("{}:r:{}", self.key, it.id))
+                    .role(Role::Link)
+                    .label(it.spoken())
+                    .selected(on)
+                    .size(side, side)
+                    .shrink(0.0)
+                    .center()
+                    .radius(tile_radius)
+                    .hover_fill(hover(t))
+                    .pressed_fill(held(t))
+                    .animate(quick(t));
+                if on {
+                    tile = tile.current().child(selection_mark(
+                        mark_group.clone(),
+                        el().absolute()
+                            .left(0.0)
+                            .top(0.0)
+                            .right(0.0)
+                            .bottom(0.0)
+                            .radius(tile_radius)
+                            .fill(selected_fill(t)),
+                    ));
+                }
+                let ink = if on { c.text_strong } else { c.text_muted };
+                tile = tile.child(
+                    icon(it.icon)
+                        .size(ButtonSize::Small.glyph())
+                        .color(ink)
+                        .el(),
+                );
+                if let Some(cnt) = it.badge.filter(|&n| n > 0) {
+                    let count = corner_count(cx, cnt, TagSize::XSmall, c.raised);
+                    tile = tile.child(count.end(-5.0).top(-6.0));
+                }
                 if let Some(cb) = &self.on_select {
                     let f = Rc::clone(cb);
                     let id = it.id;
-                    btn = btn.on_press(move |s, a| f(s, a, id.clone()));
-                }
-                let mut btn = btn.build(cx);
-                if let Some(cnt) = it.badge.filter(|&n| n > 0) {
-                    let count = corner_count(cx, cnt, TagSize::XSmall, c.raised);
-                    btn = btn.child(count.right(-5.0).top(-6.0));
+                    tile = tile.on_press_with(move |s, a| f(s, a, id.clone()));
                 }
 
                 let mut item = row()
@@ -1235,9 +1266,9 @@ impl<S: 'static> NavigationRail<S> {
                 if on {
                     // The accent bar slides to the chosen item.
                     item = item.child(selection_mark(
-                        mark_group.clone(),
+                        format!("{}:bar", self.key),
                         el().absolute()
-                            .left(0.0)
+                            .start(0.0)
                             .top(7.0)
                             .w(2.5)
                             .h(20.0)
@@ -1245,7 +1276,7 @@ impl<S: 'static> NavigationRail<S> {
                             .fill(c.accent),
                     ));
                 }
-                item.child(btn)
+                item.child(pressable(t, tile, false))
             };
 
             let mut top_col = col().w_full().align(Align::Center).gap(4.0);
@@ -1291,8 +1322,7 @@ impl<S: 'static> NavigationRail<S> {
             }
             let mut tile = col()
                 .key(format!("{}:r:{}", self.key, it.id))
-                .role(Role::Button)
-                .press(t, Press::Standard)
+                .role(Role::Link)
                 .label(it.spoken())
                 .selected(on)
                 .w_full()
@@ -1301,9 +1331,10 @@ impl<S: 'static> NavigationRail<S> {
                 .align(Align::Center)
                 .radius(tile_radius)
                 .hover_fill(hover(t))
-                .pressed_fill(held(t));
+                .pressed_fill(held(t))
+                .animate(quick(t));
             if on {
-                tile = tile.child(selection_mark(
+                tile = tile.current().child(selection_mark(
                     mark_group.clone(),
                     el().absolute()
                         .left(0.0)

@@ -49,7 +49,10 @@ press sidebar-demo:section:pinned
 settle
 expect-missing sidebar-demo:row:inbox
 snapshot nav_overlay_status-sidebar-light
+# The pane eases to the rail, and the pane beside it follows.
 press sidebar-demo:toggle
+tick 80
+snapshot nav_overlay_status-sidebar-collapsing-light
 settle
 expect sidebar-demo w < 100
 snapshot nav_overlay_status-sidebar-rail-light
@@ -176,7 +179,10 @@ expect page-tab-groups w > 600
 press tab-groups-editor:t:knob.rs
 settle
 expect tab-groups-note text = "Open: knob.rs"
+# The group folds along the strip: mid-way, what follows has slid part of the way.
 press tab-groups-editor:grp:core
+tick 80
+snapshot nav_overlay_status-tab-groups-folding-light
 settle
 expect tab-groups-note text = "core folded"
 press tab-groups-editor:x:README.md

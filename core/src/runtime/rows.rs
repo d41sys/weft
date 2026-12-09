@@ -558,6 +558,7 @@ impl RuntimeCore {
                 return false;
             }
             self.layout_stale = true;
+            self.probe_stale = true;
         }
         relayout
     }

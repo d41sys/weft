@@ -8,7 +8,8 @@ use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
-    Handler, held, hover, pressable, quick, reveal_slip, selection_mark, tone_color, tone_ink,
+    Handler, disclosure_chevron, expand_along, held, hover, pressable, quick, reveal_slip,
+    selection_mark, tone_color, tone_ink,
 };
 
 /// One tab inside a [`TabGroups`] strip.
@@ -159,7 +160,11 @@ impl<S: 'static> TabGroups<S> {
                 .iter()
                 .filter(|t| t.group.as_deref() == Some(spec.id.as_str()));
             let gcolor = tone_color(t, spec.tone);
-            let mut block = row()
+            // The group folds along the strip: its block eases to its new width (what follows
+            // moves with it, the line under it stretches with it) and its tabs fade out where
+            // they were as it closes over them, or are uncovered as it opens.
+            let block = row()
+                .key(format!("{}:g:{}", self.key, spec.id))
                 .shrink(0.0)
                 .align(Align::End)
                 // The group's line is a hairline under the whole group, lighter and thinner
@@ -173,12 +178,16 @@ impl<S: 'static> TabGroups<S> {
                         .fill(gcolor.with_alpha(0.45)),
                 )
                 .child(self.group_header(cx, spec, members.clone().count()));
-            if !spec.collapsed {
-                for m in members {
-                    block = block.child(self.tab_item(cx, m, Some(gcolor)));
-                }
-            }
-            strip = strip.child(block);
+            let tabs = (!spec.collapsed).then(|| {
+                members.fold(
+                    row()
+                        .key(format!("{}:g:{}:tabs", self.key, spec.id))
+                        .shrink(0.0)
+                        .align(Align::End),
+                    |tabs, m| tabs.child(self.tab_item(cx, m, Some(gcolor))),
+                )
+            });
+            strip = strip.child(expand_along(block, tabs, t));
         }
 
         col()
@@ -205,16 +214,7 @@ impl<S: 'static> TabGroups<S> {
             .align(Align::Center)
             .gap(4.0)
             .pad_xy(8.0, 0.0)
-            .child(
-                icon(if spec.collapsed {
-                    Builtin::ChevronRight
-                } else {
-                    Builtin::ChevronDown
-                })
-                .size(12.0)
-                .color(ink)
-                .el(),
-            )
+            .child(disclosure_chevron(!spec.collapsed, 12.0, ink))
             .child(
                 text(label_txt)
                     .font_size(t.text.sm.size)
@@ -313,7 +313,12 @@ impl<S: 'static> TabGroups<S> {
             .label(tab.label.clone())
             .selected(is_active)
             .shrink(0.0)
-            .enter(reveal_slip(-3.0))
+            // A tab of a group comes in with the group's fold; one on its own slips in.
+            .enter(if group_color.is_some() {
+                weft::motion::Transition::fade(quick(t))
+            } else {
+                reveal_slip(-3.0)
+            })
             .child(head)
             .child(if is_active {
                 selection_mark(

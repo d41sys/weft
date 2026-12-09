@@ -246,6 +246,7 @@ impl RuntimeCore {
         }
         state.height = Some(h);
         self.layout_stale = true;
+        self.probe_stale = true;
         self.list = None;
         if let Some(handler) = self.nodes[i]
             .props

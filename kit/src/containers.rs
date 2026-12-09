@@ -688,6 +688,8 @@ impl RollingText {
 /// One wheel of the figures `0` to `9`, and `0` again after them for a wheel that rolls over,
 /// in a slot `cell` px tall that shows the one at `at` (`0.0..=10.0`; a fraction is part way to
 /// the next). [`RollingText`] eases it to a figure on `motion`; a counter sets it each frame.
+/// The slot is keyed `<key>:slot`, so a wheel that moves among its neighbours (a sign or a
+/// prefix that comes before it) is the same wheel and rolls.
 pub(crate) fn digit_wheel<S>(
     key: String,
     at: f32,
@@ -695,6 +697,7 @@ pub(crate) fn digit_wheel<S>(
     motion: Option<Motion>,
     glyph: &dyn Fn(u32) -> El<S>,
 ) -> El<S> {
+    let slot = format!("{key}:slot");
     let mut strip = col().key(key).translate(0.0, -at * cell);
     if let Some(m) = motion {
         strip = strip.animate(m);
@@ -719,7 +722,8 @@ pub(crate) fn digit_wheel<S>(
         let e = e.linear_gradient(180.0, [(0.0, from), (1.0, to)]);
         if top { e.top(0.0) } else { e.bottom(0.0) }
     };
-    el().h(cell)
+    el().key(slot)
+        .h(cell)
         .clip()
         .opacity(0.999)
         .child(strip)

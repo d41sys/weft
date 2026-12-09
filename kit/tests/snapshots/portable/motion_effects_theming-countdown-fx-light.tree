@@ -155,7 +155,7 @@ generic @0,0,1100,900
            generic @302,260,49.64,21
            generic @302,281,49.64,1
            text #countdown-fx-launch:d @310,264,33.64,34 lb="02"
-            generic @310,264,16.82,34
+            generic #countdown-fx-launch:d:p1:slot @310,264,16.82,34
              generic #countdown-fx-launch:d:p1 @310,264,16.82,374
               generic @310,264,16.82,34
                text @310,265.5,16.82,31 t="0"
@@ -181,7 +181,7 @@ generic @0,0,1100,900
                text @310,605.5,16.82,31 t="0"
              generic @310,264,16.82,5
              generic @310,293,16.82,5
-            generic @326.82,264,16.82,34
+            generic #countdown-fx-launch:d:p0:slot @326.82,264,16.82,34
              generic #countdown-fx-launch:d:p0 @326.82,196,16.82,374
               generic @326.82,196,16.82,34
                text @326.82,197.5,16.82,31 t="0"
@@ -215,7 +215,7 @@ generic @0,0,1100,900
            generic @377.93,260,49.64,21
            generic @377.93,281,49.64,1
            text #countdown-fx-launch:h @385.93,264,33.64,34 lb="03"
-            generic @385.93,264,16.82,34
+            generic #countdown-fx-launch:h:p1:slot @385.93,264,16.82,34
              generic #countdown-fx-launch:h:p1 @385.93,264,16.82,374
               generic @385.93,264,16.82,34
                text @385.93,265.5,16.82,31 t="0"
@@ -241,7 +241,7 @@ generic @0,0,1100,900
                text @385.93,605.5,16.82,31 t="0"
              generic @385.93,264,16.82,5
              generic @385.93,293,16.82,5
-            generic @402.75,264,16.82,34
+            generic #countdown-fx-launch:h:p0:slot @402.75,264,16.82,34
              generic #countdown-fx-launch:h:p0 @402.75,162,16.82,374
               generic @402.75,162,16.82,34
                text @402.75,163.5,16.82,31 t="0"
@@ -275,7 +275,7 @@ generic @0,0,1100,900
            generic @453.87,260,49.64,21
            generic @453.87,281,49.64,1
            text #countdown-fx-launch:m @461.87,264,33.64,34 lb="04"
-            generic @461.87,264,16.82,34
+            generic #countdown-fx-launch:m:p1:slot @461.87,264,16.82,34
              generic #countdown-fx-launch:m:p1 @461.87,264,16.82,374
               generic @461.87,264,16.82,34
                text @461.87,265.5,16.82,31 t="0"
@@ -301,7 +301,7 @@ generic @0,0,1100,900
                text @461.87,605.5,16.82,31 t="0"
              generic @461.87,264,16.82,5
              generic @461.87,293,16.82,5
-            generic @478.69,264,16.82,34
+            generic #countdown-fx-launch:m:p0:slot @478.69,264,16.82,34
              generic #countdown-fx-launch:m:p0 @478.69,128,16.82,374
               generic @478.69,128,16.82,34
                text @478.69,129.5,16.82,31 t="0"
@@ -335,7 +335,7 @@ generic @0,0,1100,900
            generic @529.8,260,49.64,21
            generic @529.8,281,49.64,1
            text #countdown-fx-launch:s @537.8,264,33.64,34 lb="05"
-            generic @537.8,264,16.82,34
+            generic #countdown-fx-launch:s:p1:slot @537.8,264,16.82,34
              generic #countdown-fx-launch:s:p1 @537.8,264,16.82,374
               generic @537.8,264,16.82,34
                text @537.8,265.5,16.82,31 t="0"
@@ -361,7 +361,7 @@ generic @0,0,1100,900
                text @537.8,605.5,16.82,31 t="0"
              generic @537.8,264,16.82,5
              generic @537.8,293,16.82,5
-            generic @554.62,264,16.82,34
+            generic #countdown-fx-launch:s:p0:slot @554.62,264,16.82,34
              generic #countdown-fx-launch:s:p0 @554.62,94,16.82,374
               generic @554.62,94,16.82,34
                text @554.62,95.5,16.82,31 t="0"
