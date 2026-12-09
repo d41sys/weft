@@ -117,8 +117,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,747
-    generic #page-notification-stack @280,68,800,731
+   generic @272,60,816,744
+    generic #page-notification-stack @280,68,800,728
      generic @280,68,800,92
       heading @280,68,800,34 t="NotificationStack"
       text @280,110,800,22 t="Depth-layered notification deck that stacks pending alerts into stepped peek layers when collapsed."
@@ -126,13 +126,13 @@ generic @0,0,1100,900
        generic @280,140,113.74,20
         text @289,143,95.74,14 t="Status & feedback"
        text @401.74,142,135.55,16 t="weft_kit::NotificationStack"
-     generic #notification-stack-live @280,184,800,343
+     generic #notification-stack-live @280,184,800,340
       generic @301,205,758,42
        heading @301,205,758,22 t="A deck of alerts"
        text @301,229,758,18 t="Collapsed, the alerts lie on one another in stepped layers; the header spreads them out."
-      generic @301,259,758,169
-       generic @301,259,758,169
-        region #notification-stack-demo @301,259,420,139 lb="Notification stack"
+      generic @301,259,758,166
+       generic @301,259,758,166
+        region #notification-stack-demo @301,259,420,136 lb="Notification stack"
          generic @318,276,386,28
           text @318,282,216.53,16 t="3 active alerts"
           button #notification-stack-demo-action @542.53,276,68.98,28 lb="Push" tab
@@ -141,9 +141,9 @@ generic @0,0,1100,900
           button #notification-stack-demo-tog @619.52,276,84.48,28 lb="Expand notifications" tab
            text @628.52,282,46.48,16 t="Expand"
            image @681,283,14,14 deco
-         generic #notification-stack-demo-stack-wrap @318,314,386,67
-          generic @318,314,386,67
-           generic @318,314,386,52
+         generic #notification-stack-demo-stack-wrap @318,314,386,64
+          generic @318,314,386,64
+           generic #notification-stack-demo-card-deploy @318,314,386,52
             image @331,332,16,16 deco
             generic @357,325,300,30
              generic @357,325,300,14
@@ -152,35 +152,45 @@ generic @0,0,1100,900
              text @357,341,300,14 t="web-7 is live on 3 regions."
             button #notification-stack-demo-x-deploy @667,328,24,24 lb="Dismiss Deploy finished" tab
              image @672,333,14,14 deco
-           generic @318,366,386,8
-            generic @328,366,366,8
-           generic @318,374,386,7
-            generic @340,374,342,7
-        text #notification-stack-note @301,410,758,18 t="Nothing done yet"
-      generic @301,440,758,18
-       generic @301,440,758,18
-        text @301,440,7.31,18 t="•"
-        text @316.31,440,742.69,18 t="Each alert is a StackAlert: an id, a title, a line, a time and a tone."
-      generic #notification-stack-live:code @301,470,758,36
-       button #notification-stack-live:code:header @301,470,758,36 lb="Code" tab
-        image #notification-stack-live:code:header:chevron @313,481,14,14 deco
-        text @335,480,712,16 t="Code"
-       generic #notification-stack-live:code:wrap @301,506,758,0
-     generic #notification-stack-empty @280,551,800,248
-      generic @301,572,758,22
-       heading @301,572,758,22 t="Empty"
-      generic @301,606,758,124
-       region #notification-stack-none @301,606,420,124 lb="Notification stack"
-        generic @318,623,386,28
-         text @318,629,293.52,16 t="0 active alerts"
-         button #notification-stack-none-tog @619.52,623,84.48,28 lb="Expand notifications" tab
-          text @628.52,629,46.48,16 t="Expand"
-          image @681,630,14,14 deco
-        generic #notification-stack-none-stack-wrap @318,661,386,52
-         generic @318,661,386,52
-          text @468.9,680,84.21,14 t="No active alerts."
-      generic #notification-stack-empty:code @301,742,758,36
-       button #notification-stack-empty:code:header @301,742,758,36 lb="Code" tab
-        image #notification-stack-empty:code:header:chevron @313,753,14,14 deco
-        text @335,752,712,16 t="Code"
-       generic #notification-stack-empty:code:wrap @301,778,758,0
+           generic #notification-stack-demo-card-latency @325.72,321.04,370.56,49.92
+            image @338.2,338.32,15.36,15.36 deco
+            generic @363.16,331.6,320.64,28.8
+             generic @363.16,331.6,320.64,13.44
+              text @363.16,331.6,275.48,13.44 t="Latency up"
+              text @646.32,331.6,37.48,13.44 t="3m ago"
+             text @363.16,346.96,320.64,13.44 t="p95 is 420 ms in eu-west."
+           generic #notification-stack-demo-card-invoice @333.44,328.08,355.12,47.84
+            image @345.4,344.64,14.72,14.72 deco
+            generic @369.32,338.2,307.28,27.6
+             generic @369.32,338.2,307.28,12.88
+              text @369.32,338.2,269.02,12.88 t="Invoice ready"
+              text @645.7,338.2,30.9,12.88 t="1h ago"
+             text @369.32,352.92,307.28,12.88 t="November's invoice is in Billing."
+        text #notification-stack-note @301,407,758,18 t="Nothing done yet"
+      generic @301,437,758,18
+       generic @301,437,758,18
+        text @301,437,7.31,18 t="•"
+        text @316.31,437,742.69,18 t="Each alert is a StackAlert: an id, a title, a line, a time and a tone."
+      generic #notification-stack-live:code @301,467,758,36
+       button #notification-stack-live:code:header @301,467,758,36 lb="Code" tab
+        image #notification-stack-live:code:header:chevron @313,478,14,14 deco
+        text @335,477,712,16 t="Code"
+       generic #notification-stack-live:code:wrap @301,503,758,0
+     generic #notification-stack-empty @280,548,800,248
+      generic @301,569,758,22
+       heading @301,569,758,22 t="Empty"
+      generic @301,603,758,124
+       region #notification-stack-none @301,603,420,124 lb="Notification stack"
+        generic @318,620,386,28
+         text @318,626,293.52,16 t="0 active alerts"
+         button #notification-stack-none-tog @619.52,620,84.48,28 lb="Expand notifications" tab
+          text @628.52,626,46.48,16 t="Expand"
+          image @681,627,14,14 deco
+        generic #notification-stack-none-stack-wrap @318,658,386,52
+         generic @318,658,386,52
+          text @468.9,677,84.21,14 t="No active alerts."
+      generic #notification-stack-empty:code @301,739,758,36
+       button #notification-stack-empty:code:header @301,739,758,36 lb="Code" tab
+        image #notification-stack-empty:code:header:chevron @313,750,14,14 deco
+        text @335,749,712,16 t="Code"
+       generic #notification-stack-empty:code:wrap @301,775,758,0

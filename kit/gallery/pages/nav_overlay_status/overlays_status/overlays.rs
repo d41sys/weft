@@ -1207,22 +1207,16 @@ pub fn toast_stack(s: &App, cx: &Cx) -> El<App> {
 pub fn emoji_picker(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
     let d = st(s);
-    let inline = EmojiPicker::new(
-        "emoji-picker-inline",
-        d.emoji_category,
-        d.emoji_query.clone(),
-    )
-    .recent(["🚀", "✨", "👍", "⚡"])
-    .selected(d.emoji_picked.clone())
-    .on_query(|s: &mut App, _, q| st_mut(s).emoji_query = q)
-    .on_category(|s: &mut App, _, c| st_mut(s).emoji_category = c)
-    .on_select(|s: &mut App, _, g| st_mut(s).emoji_picked = Some(g))
-    .build(cx);
+    let inline = EmojiPicker::new("emoji-picker-inline", Default::default(), "")
+        .bind(&d.emoji_inline, |s: &mut App| &mut st_mut(s).emoji_inline)
+        .recent(["🚀", "✨", "👍", "⚡"])
+        .selected(d.emoji_picked.clone())
+        .on_select(|s: &mut App, _, g| st_mut(s).emoji_picked = Some(g))
+        .build(cx);
     let reaction = d.emoji_reaction.clone().unwrap_or_default();
     let trigger = EmojiPicker::new("emoji-picker-react", Default::default(), "")
+        .bind(&d.emoji_react, |s: &mut App| &mut st_mut(s).emoji_react)
         .trigger_button("Add reaction")
-        .open(d.emoji_open)
-        .on_open(|s: &mut App, open| st_mut(s).emoji_open = open)
         .on_select(|s: &mut App, _, g| st_mut(s).emoji_reaction = Some(g))
         .build(cx);
     DocPage::of("emoji-picker")
@@ -1242,14 +1236,14 @@ pub fn emoji_picker(s: &App, cx: &Cx) -> El<App> {
             )
             .description("A search field, the recent ones, category tabs and the grid.")
             .code(
-                r#"EmojiPicker::new("emoji", s.category, s.query.clone())
+                r#"EmojiPicker::new("emoji", EmojiCategory::Smileys, "")
+    .bind(&s.emoji, |s: &mut App| &mut s.emoji)
     .recent(["🚀", "✨", "👍", "⚡"])
     .selected(s.picked.clone())
-    .on_query(|s: &mut App, _, q| s.query = q)
-    .on_category(|s: &mut App, _, c| s.category = c)
     .on_select(|s: &mut App, _, g| s.picked = Some(g))
     .build(cx)"#,
-            ),
+            )
+            .note("bind keeps the search, the category and the open state in an EmojiPickerModel; on_select tells the app the pick."),
         )
         .example(
             Example::new(
@@ -1271,9 +1265,8 @@ pub fn emoji_picker(s: &App, cx: &Cx) -> El<App> {
             .description("trigger_button opens it in a dropdown; a pick closes it.")
             .code(
                 r#"EmojiPicker::new("react", EmojiCategory::Smileys, "")
+    .bind(&s.react, |s: &mut App| &mut s.react)
     .trigger_button("Add reaction")
-    .open(s.open)
-    .on_open(|s: &mut App, open| s.open = open)
     .on_select(|s: &mut App, _, g| s.reaction = Some(g))
     .build(cx)"#,
             )

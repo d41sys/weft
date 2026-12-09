@@ -7,7 +7,7 @@ mod status;
 
 use weft::{Cx, El};
 use weft_kit::{
-    Edge, EmojiCategory, HoverModel, PopoverFormState, StackAlert, Toasts, Tone, TooltipModel,
+    Edge, EmojiPickerModel, HoverModel, PopoverFormState, StackAlert, Toasts, Tone, TooltipModel,
 };
 
 use crate::App;
@@ -45,10 +45,9 @@ pub struct State {
     pub toast_stacked: bool,
     pub toast_count: usize,
     /// EmojiPicker: the inline picker and the one behind a button.
-    pub emoji_category: EmojiCategory,
-    pub emoji_query: String,
+    pub emoji_inline: EmojiPickerModel,
     pub emoji_picked: Option<String>,
-    pub emoji_open: bool,
+    pub emoji_react: EmojiPickerModel,
     pub emoji_reaction: Option<String>,
     /// TeachingBubble: the step of the tour.
     pub tour_step: usize,
@@ -101,10 +100,9 @@ impl Default for State {
             toast_place: 5,
             toast_stacked: false,
             toast_count: 0,
-            emoji_category: EmojiCategory::Smileys,
-            emoji_query: String::new(),
+            emoji_inline: EmojiPickerModel::new(),
             emoji_picked: None,
-            emoji_open: false,
+            emoji_react: EmojiPickerModel::new(),
             emoji_reaction: None,
             tour_step: 0,
             progress: 0.4,

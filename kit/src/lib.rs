@@ -301,9 +301,9 @@ pub use chart_parts::{
     toggle_hidden,
 };
 pub use chat_ui::{
-    ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, FormErrorItem,
-    FormErrorSummary, MessageRole, TypingIndicator, VoiceState, VoiceVariant, VoiceVisualizer,
-    WorkingIndicator, default_emojis, filter_emojis, voice_bar_levels,
+    ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, EmojiPickerModel,
+    FormErrorItem, FormErrorSummary, MessageRole, TypingIndicator, VoiceState, VoiceVariant,
+    VoiceVisualizer, WorkingIndicator, default_emojis, filter_emojis, voice_bar_levels,
 };
 pub use check::{Check, Checkbox, RadioGroup, Switch, SwitchSize};
 pub use check::{RadioButton, RadioSize};
@@ -860,9 +860,9 @@ pub mod modules {
         days_between, interval_columns, snap_minutes,
     };
     pub use crate::chat_ui::{
-        ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, FormErrorItem,
-        FormErrorSummary, MessageRole, TypingIndicator, VoiceState, VoiceVariant, VoiceVisualizer,
-        WorkingIndicator, default_emojis, filter_emojis, voice_bar_levels,
+        ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, EmojiPickerModel,
+        FormErrorItem, FormErrorSummary, MessageRole, TypingIndicator, VoiceState, VoiceVariant,
+        VoiceVisualizer, WorkingIndicator, default_emojis, filter_emojis, voice_bar_levels,
     };
     pub use crate::code_editor::{CodeEditor, IndentStyle, matching_bracket};
     pub use crate::command::{Command, CommandGroup, CommandItem, CommandModel, CommandPalette};

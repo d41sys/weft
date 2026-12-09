@@ -16,7 +16,8 @@ use crate::choice::Tone;
 use crate::dataviz_charts::{StackedBar, StackedBarChart, StackedSeries};
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, expand_spring, hover, pressable, slip_spring, tone_color, tone_tint,
+    Action, Handler, expand_spring, gentle, hover, notice_enter, notice_exit, pressable,
+    slip_spring, tone_color, tone_tint,
 };
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::{Tag, TagSize};
@@ -1355,7 +1356,6 @@ impl<S: 'static> NotificationStack<S> {
                 .radius(t.radii.medium)
                 .fill(c.sunken)
                 .border(1.0, c.line)
-                .animate(expand_spring())
                 .child(icon(glyph).size(16.0).color(tone_color(t, item.tone)).el())
                 .child(
                     col()
@@ -1404,40 +1404,46 @@ impl<S: 'static> NotificationStack<S> {
                         .font_size(t.text.xs.size)
                         .color(c.text_muted),
                 )
-        } else if self.expanded {
-            let mut list = col().w_full().gap(6.0);
-            for item in &self.alerts {
-                list = list.child(render_alert(item, true));
+        } else {
+            // The same keyed cards in both states, so expanding fans them out of the deck and
+            // collapsing gathers them back, each gliding from where it is drawn. Collapsed, the
+            // newest is in front and the next two show an edge below it, each a step smaller.
+            const STEP: f32 = 6.0;
+            let peeks = if self.expanded {
+                0.0
+            } else {
+                (count - 1).min(2) as f32 * STEP
+            };
+            let mut list = col()
+                .w_full()
+                .gap(if self.expanded { 6.0 } else { 0.0 })
+                .pad_edges(weft::Edges {
+                    bottom: peeks,
+                    ..Default::default()
+                });
+            for (i, item) in self.alerts.iter().enumerate() {
+                let card = render_alert(item, self.expanded || i == 0)
+                    .key(format!("{}-card-{}", self.key, item.id))
+                    .z_index((count - i) as i32)
+                    .enter(notice_enter(t, -STEP))
+                    .exit(notice_exit(t, -STEP))
+                    .animate(gentle(t));
+                list = list.child(if self.expanded || i == 0 {
+                    card
+                } else {
+                    let depth = i.min(3) as f32;
+                    let dy = STEP * depth.min(2.0);
+                    card.absolute()
+                        .left(0.0)
+                        .right(0.0)
+                        .top(dy)
+                        .bottom(peeks - dy)
+                        .clip()
+                        .scale(1.0 - 0.04 * depth)
+                        .opacity(if i > 2 { 0.0 } else { 1.0 })
+                });
             }
             list
-        } else {
-            let mut deck = col().w_full().align(Align::Center).gap(0.0);
-            if let Some(front) = self.alerts.first() {
-                deck = deck.child(render_alert(front, true));
-            }
-            if count >= 2 {
-                deck = deck.child(
-                    el().w_full().pad_xy(10.0, 0.0).child(
-                        el().w_full()
-                            .h(8.0)
-                            .radius(t.radii.small)
-                            .fill(c.sunken.with_alpha(0.72))
-                            .border(1.0, c.line),
-                    ),
-                );
-            }
-            if count >= 3 {
-                deck = deck.child(
-                    el().w_full().pad_xy(22.0, 0.0).child(
-                        el().w_full()
-                            .h(7.0)
-                            .radius(t.radii.small)
-                            .fill(c.sunken.with_alpha(0.45))
-                            .border(1.0, c.line),
-                    ),
-                );
-            }
-            deck
         };
 
         let body = col()

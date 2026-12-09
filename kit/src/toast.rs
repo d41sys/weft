@@ -3,12 +3,11 @@
 
 use std::rc::Rc;
 
-use weft::motion::{Motion, Transition};
 use weft::{Act, Align, Builtin, ColorExt, Cx, El, Key, KeyEvent, Live, Role, col, row, text};
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::choice::Tone;
-use crate::look::{Action, gentle, tone_ink};
+use crate::look::{Action, gentle, notice_enter, notice_exit, tone_ink};
 use crate::surface::{tone_glyph, tone_mark};
 
 /// How often a stack with a toast to time looks at the clock, in seconds.
@@ -16,6 +15,9 @@ const TICK: f32 = 0.1;
 
 /// How long a notice stays when it is not told otherwise, in seconds.
 const STAY: f32 = 5.0;
+
+/// How wide a notice is.
+const TOAST_W: f32 = 360.0;
 
 /// Where the stack is in the window.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -303,7 +305,14 @@ impl<S: 'static> ToastStack<S> {
             .label(self.label)
             .live(Live::Polite)
             .absolute()
+            // A notice's place animates within the stack, and the stack's own edge moves when
+            // one comes or goes; both glide on the same spring, so a notice that stays where it
+            // is drawn does not jump with the edge and the others glide into the room.
+            .animate(gentle(t))
             .gap(t.spacing.s2)
+            // As wide as a notice even while empty, so the first one rises from its corner
+            // rather than growing out of a point.
+            .min_w(TOAST_W)
             .align(match self.place {
                 ToastPlace::TopLeft | ToastPlace::BottomLeft => Align::Start,
                 ToastPlace::TopCenter | ToastPlace::BottomCenter => Align::Center,
@@ -385,23 +394,17 @@ impl<S: 'static> ToastStack<S> {
                     _ => Role::Status,
                 })
                 .label(a11y_label)
-                .w(360.0)
+                .w(TOAST_W)
                 .align(Align::Center)
                 .gap(t.spacing.s3)
                 .pad_xy(t.spacing.s4, t.spacing.s3 + 2.0)
                 .fill(card_fill)
                 .border(1.0, card_border)
                 .radius(t.radii.medium)
-                .enter(
-                    Transition::fade(Motion::spring_bouncy(0.24, 0.04))
-                        .scale(0.96)
-                        .offset(0.0, slide),
-                )
-                .exit(
-                    Transition::fade(Motion::ease(t.motion.fast))
-                        .scale(0.96)
-                        .offset(0.0, slide * 0.5),
-                )
+                .enter(notice_enter(t, slide))
+                .exit(notice_exit(t, slide))
+                // A notice that comes or goes makes the others glide to their new places.
+                .animate(gentle(t))
                 .on_key_with(move |s, _, ev: &KeyEvent| {
                     let m = ev.mods;
                     if ev.key == "Escape" && !(m.ctrl || m.alt || m.cmd || m.shift) {
@@ -447,9 +450,6 @@ impl<S: 'static> ToastStack<S> {
                 .on_press(move |s, a| close(s, a))
                 .build(cx),
             );
-            if self.stacked {
-                item = item.animate(gentle(t));
-            }
             items.push(item);
         }
         if deck {
@@ -458,7 +458,7 @@ impl<S: 'static> ToastStack<S> {
             let front = items.pop().expect("more than one notice");
             let toward = if top { 1.0 } else { -1.0 };
             let behind = items.len();
-            let mut pile = col().key(format!("{key}:deck")).w(360.0);
+            let mut pile = col().key(format!("{key}:deck")).w(TOAST_W);
             for (i, item) in items.into_iter().enumerate() {
                 let depth = (behind - i) as f32;
                 let dy = toward * 8.0 * depth.min(2.0);
