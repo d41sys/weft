@@ -141,15 +141,15 @@ fn diff_view_gutter_comment_fallback_and_fold_disclosure_aria() {
     let mut rt = Runtime::new(ui, view, (700.0, 600.0), 1.0, false);
     settle_rows(&mut rt);
 
-    // Default DiffLabels has empty `comment`: fallback names every gutter comment button.
+    // Default DiffLabels has empty `comment`: every gutter comment button is named by its number.
     let c1_old = node(&mut rt, "d:0.-:o");
     assert_eq!(c1_old["role"], "button");
-    assert_eq!(c1_old["name"], "Comment on line 1");
+    assert_eq!(c1_old["name"], "1");
     let c1_new = node(&mut rt, "d:-.0:n");
     assert_eq!(c1_new["role"], "button");
-    assert_eq!(c1_new["name"], "Comment on line 1");
+    assert_eq!(c1_new["name"], "1");
     let c2_old = node(&mut rt, "d:1.1:o");
-    assert_eq!(c2_old["name"], "Comment on line 2");
+    assert_eq!(c2_old["name"], "2");
 
     // Fold button exposes collapsed disclosure state and Action::Expand.
     let fold_json = node(&mut rt, "d:fold5");
