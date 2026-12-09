@@ -47,6 +47,10 @@ pub struct ModulesAState {
     // Chat
     pub composer: ComposerModel,
     pub sent: Vec<String>,
+    /// The assistant is answering what was sent: the composer offers Stop.
+    pub replying: bool,
+    /// How many words of the streamed reply are written.
+    pub stream: usize,
     pub conversation: String,
     pub typing: bool,
     pub working: bool,
@@ -176,6 +180,8 @@ impl Default for ModulesAState {
             heading_copied: "No link copied".into(),
             composer: ComposerModel::new(),
             sent: Vec::new(),
+            replying: false,
+            stream: chat::STREAM_START,
             conversation: "design".into(),
             typing: true,
             working: true,

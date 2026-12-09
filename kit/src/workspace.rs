@@ -13,10 +13,11 @@
 use std::marker::PhantomData;
 use std::rc::Rc;
 
-use weft::{Act, Builtin, Cx, El, Key, Role, col};
+use weft::motion::Transition;
+use weft::{Act, Builtin, Cx, El, Key, Role, col, el, row};
 
 use crate::button::{ButtonSize, IconButton};
-use crate::look::Action;
+use crate::look::{Action, expand_spring, quick};
 use crate::split::{Split, SplitModel};
 use crate::status_bar::StatusBar;
 use crate::tabs::{TabItem, Tabs, TabsModel};
@@ -407,37 +408,95 @@ impl<S: WorkspaceHost<W> + 'static, W: 'static> Workspace<S, W> {
                 .child(Tabs::panel(tabs_key, label, content.grow(1.0)).grow(1.0));
         }
 
-        let mut middle = main;
-        if m.inspector_open
-            && let Some(inspector) = self.inspector
-        {
-            middle = Split::new(
-                format!("{k}:inspector"),
-                self.labels.resize_inspector.clone(),
-                middle,
-                col().h_full().fill(c.raised).child(inspector),
-            )
-            .size_second(true)
-            .min_second(240.0)
-            .bind(&m.inspector, |s: &mut S| {
-                &mut <S as WorkspaceHost<W>>::workspace(s).inspector
-            })
-            .build(cx);
+        // A pane that opens and closes by easing its width, the rest of the workspace giving
+        // way as it does; a resize by drag follows the pointer at once. Its content keeps the
+        // pane's open width, so it never reflows, and fades in and out; a closed pane holds
+        // nothing, so nothing in it can take the focus.
+        let pane = |name: &str, open: bool, model: &SplitModel, fill, body: El<S>| {
+            let mut pane = col().key(format!("{k}:{name}:pane")).h_full().fill(fill);
+            if !model.is_dragging() {
+                pane = pane.animate(expand_spring());
+            }
+            if open {
+                pane = pane.child(
+                    col()
+                        .key(format!("{k}:{name}:body"))
+                        .w(model.size())
+                        .h_full()
+                        .shrink(0.0)
+                        .enter(Transition::fade(quick(t)))
+                        .exit(Transition::fade(quick(t)))
+                        .child(body),
+                );
+            }
+            pane
+        };
+        // A closed pane: the split's own row, its pane and divider at no width.
+        let folded = |name: &str, first: El<S>, second: El<S>| {
+            row()
+                .key(format!("{k}:{name}"))
+                .h_full()
+                .child(first)
+                .child(
+                    el().key(format!("{k}:{name}:divider"))
+                        .w(0.0)
+                        .h_full()
+                        .animate(expand_spring()),
+                )
+                .child(second)
+        };
+        let shut = |pane: El<S>| pane.w(0.0).min_w(0.0).shrink(0.0).clip();
+        let rest = |middle: El<S>| middle.w(0.0).grow(1.0).shrink(1.0).min_w(240.0).clip();
+
+        // The middle glides with the panes beside it, so it gives way instead of jumping.
+        let dragging = m.sidebar.is_dragging() || m.inspector.is_dragging();
+        let glide = |e: El<S>| {
+            if dragging {
+                e
+            } else {
+                e.animate(expand_spring())
+            }
+        };
+        let mut middle = glide(main.key(format!("{k}:main")));
+        if let Some(inspector) = self.inspector {
+            let open = m.inspector_open;
+            let body = pane("inspector", open, &m.inspector, c.raised, inspector);
+            middle = if open {
+                Split::new(
+                    format!("{k}:inspector"),
+                    self.labels.resize_inspector.clone(),
+                    middle,
+                    body,
+                )
+                .size_second(true)
+                .min_second(240.0)
+                .bind(&m.inspector, |s: &mut S| {
+                    &mut <S as WorkspaceHost<W>>::workspace(s).inspector
+                })
+                .build(cx)
+            } else {
+                folded("inspector", rest(middle), shut(body))
+            };
         }
-        if m.sidebar_open
-            && let Some(sidebar) = self.sidebar
-        {
-            middle = Split::new(
-                format!("{k}:sidebar"),
-                self.labels.resize_sidebar.clone(),
-                col().h_full().fill(c.sunken).child(sidebar),
-                middle,
-            )
-            .min_second(240.0)
-            .bind(&m.sidebar, |s: &mut S| {
-                &mut <S as WorkspaceHost<W>>::workspace(s).sidebar
-            })
-            .build(cx);
+        middle = glide(middle);
+        if let Some(sidebar) = self.sidebar {
+            let open = m.sidebar_open;
+            let body = pane("sidebar", open, &m.sidebar, c.sunken, sidebar);
+            middle = if open {
+                Split::new(
+                    format!("{k}:sidebar"),
+                    self.labels.resize_sidebar.clone(),
+                    body,
+                    middle,
+                )
+                .min_second(240.0)
+                .bind(&m.sidebar, |s: &mut S| {
+                    &mut <S as WorkspaceHost<W>>::workspace(s).sidebar
+                })
+                .build(cx)
+            } else {
+                folded("sidebar", shut(body), rest(middle))
+            };
         }
         root = root.child(middle.w_full().grow(1.0).min_h(0.0));
 

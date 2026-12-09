@@ -258,17 +258,21 @@ generic @0,0,1100,900
        generic @301,261,758,54
         generic #reaction-bar-post @301,261,758,24
          button #reaction-bar-post:like @301,261,47.72,24 lb="Like (11)" ck=false tab
-          image @311,267,12,12 deco
-          text @328,266.5,10.72,13 t="11"
+          image #reaction-bar-post:like:icon:0 @311,267,12,12 deco
+          generic @328,265.5,10.72,15
+           text #reaction-bar-post:like:words:11 @328,266.5,10.72,13 t="11"
          button #reaction-bar-post:love @354.72,261,44.05,24 lb="Love (5)" ck tab
-          image @364.72,267,12,12 deco
-          text @381.72,266.5,7.05,13 t="5"
+          image #reaction-bar-post:love:icon:1 @364.72,267,12,12 deco
+          generic @381.72,265.5,7.05,15
+           text #reaction-bar-post:love:words:5 @381.72,266.5,7.05,13 t="5"
          button #reaction-bar-post:party @404.77,261,43.86,24 lb="Celebrate (2)" ck=false tab
-          image @414.77,267,12,12 deco
-          text @431.77,266.5,6.86,13 t="2"
+          image #reaction-bar-post:party:icon:0 @414.77,267,12,12 deco
+          generic @431.77,265.5,6.86,15
+           text #reaction-bar-post:party:words:2 @431.77,266.5,6.86,13 t="2"
          button #reaction-bar-post:idea @454.63,261,44.21,24 lb="Insightful (0)" ck=false tab
-          image @464.63,267,12,12 deco
-          text @481.63,266.5,7.21,13 t="0"
+          image #reaction-bar-post:idea:icon:0 @464.63,267,12,12 deco
+          generic @481.63,265.5,7.21,15
+           text #reaction-bar-post:idea:words:0 @481.63,266.5,7.21,13 t="0"
         text #reaction-bar-total @301,297,758,18 t="18 reactions"
       generic @301,327,758,18
        generic @301,327,758,18

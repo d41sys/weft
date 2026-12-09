@@ -4,6 +4,7 @@
 
 use std::rc::Rc;
 
+use weft::motion::Transition;
 use weft::{
     Act, Builtin, Color, ColorExt, Cursor, Cx, El, Family, Icon, Key, Role, Theme, el, icon, row,
     text,
@@ -11,8 +12,8 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, Press, Pressing, held, held_surface, hover, hover_selected, hover_surface, pressable,
-    quick, selected_fill, slip_spring, solid_danger_fill, tone_ink,
+    Action, Press, Pressing, held, held_surface, hover, hover_selected, hover_surface, pop_spring,
+    pressable, quick, selected_fill, slip_spring, solid_danger_fill, tone_ink,
 };
 use crate::progress::Spinner;
 
@@ -234,6 +235,7 @@ struct Parts<S> {
     on_press: Option<Action<S>>,
     joined: Option<Joined>,
     turn: Option<f32>,
+    swap: Option<String>,
 }
 
 impl<S: 'static> Parts<S> {
@@ -252,6 +254,7 @@ impl<S: 'static> Parts<S> {
             on_press: None,
             joined: None,
             turn: None,
+            swap: None,
         }
     }
 
@@ -369,6 +372,13 @@ impl<S: 'static> Parts<S> {
     /// The picture of the button, turned by `turn` if it has one.
     fn glyph(&self, glyph: Icon, ink: Color) -> El<S> {
         let g = icon(glyph).size(self.size.glyph()).color(ink).el();
+        if let Some(tag) = &self.swap {
+            let swap = Transition::fade(pop_spring()).scale(0.5);
+            return g
+                .key(format!("{}:glyph:{tag}", self.key.as_str()))
+                .enter(swap)
+                .exit(swap);
+        }
         match self.turn {
             Some(deg) => g
                 .key(format!("{}:glyph", self.key.as_str()))
@@ -611,6 +621,13 @@ impl<S: 'static> IconButton<S> {
     /// row, a plus that becomes a cross.
     pub(crate) fn turn(mut self, degrees: f32) -> Self {
         self.parts.turn = Some(degrees);
+        self
+    }
+
+    /// Keys the picture by `tag`, so a new picture (send that becomes stop) pops in while the
+    /// old one shrinks away, and the button itself, with the focus on it, stays.
+    pub(crate) fn swap(mut self, tag: impl Into<String>) -> Self {
+        self.parts.swap = Some(tag.into());
         self
     }
 

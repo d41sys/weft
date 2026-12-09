@@ -86,7 +86,8 @@ pub(crate) struct Node {
     pub anim: Option<Anim>,
     /// The height the element has in the layout while it eases (`ease_height`).
     pub ease: Option<Box<Grow>>,
-    /// The node came in new (not in the first frame) and has an `enter` to play.
+    /// The node came in new (not in the first frame, unless its `enter` loops for ever) and
+    /// has an `enter` to play.
     pub entering: bool,
     /// The view no longer has this node; it stays, drawn and out of reach, while its `exit`
     /// plays. It is out of the layout, and keeps the place it had.
@@ -568,7 +569,10 @@ impl Recon<'_> {
                 self.changed = true;
                 let id = *self.next_id;
                 *self.next_id += 1;
-                let entering = !self.first && props.enter.is_some();
+                // A loop is not an entrance: it plays for what is there from the start too.
+                let entering = props
+                    .enter
+                    .is_some_and(|e| !self.first || e.motion.forever());
                 (Node::fresh(id, props, entering), Vec::new(), true)
             }
         };

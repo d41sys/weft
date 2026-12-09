@@ -260,10 +260,19 @@ generic @0,0,1100,900
          generic #mascot-panel-welcome:mascot @318,278,64,64
           generic @318,278,64,64
            image #mascot-panel-welcome-mascot @318,278,64,64 lb="Assistant"
-            image @318,278,64,64 deco trim_end=1 trim_start=0
-            image @318,278,64,64 deco trim_end=1 trim_start=0
-            image @318,278,64,64 deco trim_end=1 trim_start=0
-            image @318,278,64,64 deco trim_end=1 trim_start=0
+            generic #mascot-panel-welcome-mascot:Speaking:scene @318,278,64,64
+             generic #mascot-panel-welcome-mascot:Speaking:halo @320.87,280.87,58.26,58.26
+              image @320.87,280.87,58.26,58.26 deco trim_end=1 trim_start=0
+             generic #mascot-panel-welcome-mascot:Speaking:body @318.38,278.38,63.23,63.23
+              image @318.38,278.38,63.23,63.23 deco trim_end=1 trim_start=0
+              generic #mascot-panel-welcome-mascot:Speaking:eyes @318.38,278.38,63.23,63.23
+               image @318.38,278.38,63.23,63.23 deco trim_end=1 trim_start=0
+               generic #mascot-panel-welcome-mascot:Speaking:lid-0 @338.62,302.41,7.59,8.85
+                generic #mascot-panel-welcome-mascot:Speaking:lid-0:lid @338.62,162.76,7.59,8.85
+               generic #mascot-panel-welcome-mascot:Speaking:lid-1 @353.79,302.41,7.59,8.85
+                generic #mascot-panel-welcome-mascot:Speaking:lid-1:lid @353.79,162.76,7.59,8.85
+              generic #mascot-panel-welcome-mascot:Speaking:mouth @346.7,316.38,6.59,4.95
+               image @346.7,316.38,6.59,4.95 deco trim_end=1 trim_start=0
          generic @398,278,644,82
           text @398,278,150.27,18 t="Hi, I'm your assistant"
           text #mascot-panel-welcome:message @398,300,416.69,16 t="I can summarize this thread, draft a reply or find the files it mentions."
@@ -292,10 +301,15 @@ generic @0,0,1100,900
          generic #mascot-panel-error:mascot @429,572,64,64
           generic @429,572,64,64
            image #mascot-panel-error-mascot @429,572,64,64 lb="Assistant"
-            image @429,572,64,64 deco trim_end=1 trim_start=0
-            image @429,572,64,64 deco trim_end=1 trim_start=0
-            image @429,572,64,64 deco trim_end=1 trim_start=0
-            image @429,572,64,64 deco trim_end=1 trim_start=0
+            generic #mascot-panel-error-mascot:Error:scene @429,572,64,64
+             generic #mascot-panel-error-mascot:Error:halo @429,572,64,64
+              image @429,572,64,64 deco trim_end=1 trim_start=0
+             generic #mascot-panel-error-mascot:Error:body @429,572,64,64
+              image @429,572,64,64 deco trim_end=1 trim_start=0
+              generic #mascot-panel-error-mascot:Error:eyes @429,572,64,64
+               image @429,572,64,64 deco trim_end=1 trim_start=0
+              generic #mascot-panel-error-mascot:Error:mouth @455.88,609.12,10.24,7.68
+               image @455.88,609.12,10.24,7.68 deco trim_end=1 trim_start=0
          generic @347.73,648,226.55,98
           text @378.6,648,164.79,18 t="Something went wrong"
           text #mascot-panel-error:message @347.73,670,226.55,32 t="I couldn't reach the server. Check the connection and try again."

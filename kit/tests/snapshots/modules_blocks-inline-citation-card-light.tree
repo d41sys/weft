@@ -1,4 +1,4 @@
-generic @0,0,1100,900
+generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft kit"
@@ -254,12 +254,18 @@ generic @0,0,1100,900
         generic #inline-cite @301,259,758,196
          text @318,276,724,16 t="Weft compiles declarative UI trees into retained GPU draw lists and stays idle between interactions."
          generic @318,304,724,24
-          button #inline-cite-cite-0 @318,304,112.51,24 lb="Source 1: docs.weft.dev" ck tab
-           text @328,309.5,92.51,13 t="[1] docs.weft.dev"
-          button #inline-cite-cite-1 @436.51,304,75.68,24 lb="Source 2: w3.org" ck=false tab
-           text @446.51,309.5,55.68,13 t="[2] w3.org"
-          button #inline-cite-cite-2 @518.19,304,151,24 lb="Source 3: developer.apple.com" ck=false tab
-           text @528.19,309.5,131,13 t="[3] developer.apple.com"
+          button #inline-cite-cite-0 @318,304,113.68,24 lb="Source 1: docs.weft.dev" ck tab
+           generic #inline-cite-cite-0:lead @322,308,19.5,16
+            text @329,309.5,5.5,13 t="1"
+           text @346.5,309.5,75.18,13 t="docs.weft.dev"
+          button #inline-cite-cite-1 @437.68,304,76.82,24 lb="Source 2: w3.org" ck=false tab
+           generic #inline-cite-cite-1:lead @441.68,308,20.98,16
+            text @448.68,309.5,6.98,13 t="2"
+           text @467.66,309.5,36.84,13 t="w3.org"
+          button #inline-cite-cite-2 @520.5,304,152.15,24 lb="Source 3: developer.apple.com" ck=false tab
+           generic #inline-cite-cite-2:lead @524.5,308,21.25,16
+            text @531.5,309.5,7.25,13 t="3"
+           text @550.76,309.5,111.9,13 t="developer.apple.com"
          generic #inline-cite-src-0 @318,340,724,98
           generic @331,351,698,16
            image @331,352.5,13,13 deco

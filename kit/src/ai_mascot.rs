@@ -1,41 +1,43 @@
 //! [`AiMascot`]: a small character drawn from paths that shows what an assistant is doing:
 //! idle, listening, thinking, speaking or in error.
 //!
-//! It moves on [`Cx::phase`] only while it is not idle, so an idle mascot costs no frames (0 Hz),
-//! and it holds a still pose of its state under reduced motion. The app's words for the state
-//! are a polite live region, so a change of state is told to a screen reader.
+//! Its life is motion the renderer plays on its own clock, so the view never runs for it: idle,
+//! it rests (with `ambient`, it breathes, looks about and blinks now and then); listening, its
+//! halo pulses and its eyes open wide; thinking, it looks up while thought bubbles bob above
+//! it; speaking, its mouth moves; in error it shakes once and frowns. A new state comes in as
+//! the old one fades out, so a change is never a jump. Under reduced motion it holds a still
+//! pose of its state. The app's words for the state are a polite live region, so a change of
+//! state is told to a screen reader.
 
 use std::f32::consts::TAU;
 
-use weft::{Cap, Color, Cx, El, Key, Live, Path, Point, Rect, Role, el, path, text};
+use weft::motion::{Motion, Transition};
+use weft::{Cap, Color, Cx, El, Key, Live, Path, Point, Rect, Repeat, Role, el, path, text};
+
+use crate::look::{gentle, quick};
 
 /// What the assistant is doing.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum MascotState {
-    /// Waiting; the mascot does not move.
+    /// Waiting: it breathes, looks about and blinks.
     #[default]
     Idle,
-    /// Hearing the person: the body swells with the input level.
+    /// Hearing the person: the halo pulses and the body swells with the input level.
     Listening,
-    /// Working out a reply: the eyes wander and the body turns slowly.
+    /// Working out a reply: it looks up while thought bubbles bob above it.
     Thinking,
-    /// Talking: the mouth opens with the output level.
+    /// Talking: the mouth moves, opened as far as the output level.
     Speaking,
-    /// Something went wrong: the danger colour and a frown.
+    /// Something went wrong: the danger colour, a shake and a frown.
     Error,
 }
 
-/// Steps per second of the mascot's motion while it moves.
-const RATE: f32 = 24.0;
-
-/// The pose of a mascot at a moment: everything the drawing depends on, in unit space (a box
-/// of side 1).
+/// The shape of a mascot in a state: everything its drawing depends on, in unit space (a box
+/// of side 1). What moves is played over it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MascotPose {
     /// How far the outline ripples, as a part of the radius.
     pub wobble: f32,
-    /// The ripple's turn, radians.
-    pub spin: f32,
     /// The body's scale (1 at rest).
     pub swell: f32,
     /// Where the eyes look, from their place at rest.
@@ -48,9 +50,8 @@ pub struct MascotPose {
     pub smile: f32,
 }
 
-/// The pose for `state` with input or output `level` (0 to 1) at `t` seconds of motion; `t` is
-/// 0 for the still pose.
-pub fn mascot_pose(state: MascotState, level: f32, t: f32) -> MascotPose {
+/// The shape for `state` with input or output `level` (0 to 1).
+pub fn mascot_pose(state: MascotState, level: f32) -> MascotPose {
     let level = if level.is_finite() {
         level.clamp(0.0, 1.0)
     } else {
@@ -58,7 +59,6 @@ pub fn mascot_pose(state: MascotState, level: f32, t: f32) -> MascotPose {
     };
     let rest = MascotPose {
         wobble: 0.02,
-        spin: 0.0,
         swell: 1.0,
         gaze: (0.0, 0.0),
         eyes_open: 1.0,
@@ -68,27 +68,24 @@ pub fn mascot_pose(state: MascotState, level: f32, t: f32) -> MascotPose {
     match state {
         MascotState::Idle => rest,
         MascotState::Listening => MascotPose {
-            wobble: 0.03 + 0.06 * level,
-            spin: t * 1.5,
+            wobble: 0.03 + 0.05 * level,
             swell: 1.0 + 0.06 * level,
             eyes_open: 1.15,
-            mouth_open: 0.25,
+            mouth_open: 0.2,
             smile: 0.2,
             ..rest
         },
         MascotState::Thinking => MascotPose {
-            wobble: 0.04,
-            spin: t * 0.8,
-            gaze: (0.035 * (t * 1.3).cos(), -0.03 + 0.015 * (t * 2.1).sin()),
+            wobble: 0.035,
+            gaze: (0.03, -0.04),
             eyes_open: 0.8,
-            smile: 0.0,
+            smile: 0.05,
             ..rest
         },
         MascotState::Speaking => MascotPose {
             wobble: 0.025 + 0.03 * level,
-            spin: t * 2.0,
             swell: 1.0 + 0.02 * level,
-            mouth_open: 0.15 + 0.85 * level,
+            mouth_open: 0.35 + 0.65 * level,
             smile: 0.3,
             ..rest
         },
@@ -101,17 +98,23 @@ pub fn mascot_pose(state: MascotState, level: f32, t: f32) -> MascotPose {
     }
 }
 
+/// Where the body's centre is, as a part of the side.
+const BODY: (f32, f32) = (0.5, 0.52);
+
+/// The eyes' centres, as parts of the side.
+const EYES: [(f32, f32); 2] = [(0.38, 0.45), (0.62, 0.45)];
+
 /// The body's outline in a box of side `side`.
-fn body(pose: &MascotPose, side: f32) -> Path {
-    let (cx, cy) = (side * 0.5, side * 0.52);
+fn body(pose: &MascotPose, side: f32, turn: f32) -> Path {
+    let (cx, cy) = (side * BODY.0, side * BODY.1);
     let r = side * 0.4 * pose.swell.min(1.2);
     let n = 64;
     let mut p = Path::new();
     for i in 0..=n {
         let a = i as f32 / n as f32 * TAU;
         let ripple = 1.0
-            + pose.wobble * (3.0 * a + pose.spin).sin()
-            + pose.wobble * 0.5 * (5.0 * a - pose.spin * 1.3).sin();
+            + pose.wobble * (3.0 * a + turn).sin()
+            + pose.wobble * 0.5 * (5.0 * a - turn * 1.3).sin();
         let pt = Point::new(cx + r * ripple * a.cos(), cy + r * ripple * a.sin());
         if i == 0 {
             p.move_to(pt);
@@ -123,38 +126,45 @@ fn body(pose: &MascotPose, side: f32) -> Path {
     p
 }
 
+/// An eye's half width and half height, px.
+fn eye_size(pose: &MascotPose, side: f32) -> (f32, f32) {
+    (
+        side * 0.0375,
+        (side * 0.05 * pose.eyes_open).max(side * 0.01),
+    )
+}
+
 /// The eyes: two ovals, or two crosses in error.
 fn eyes(pose: &MascotPose, side: f32, error: bool) -> Path {
     let (gx, gy) = (pose.gaze.0 * side, pose.gaze.1 * side);
-    let y = side * 0.45 + gy;
-    let w = side * 0.075;
-    let h = (side * 0.1 * pose.eyes_open).max(side * 0.02);
+    let (w, h) = eye_size(pose, side);
     let mut p = Path::new();
-    for x in [side * 0.38 + gx, side * 0.62 + gx] {
+    for (ex, ey) in EYES {
+        let (x, y) = (side * ex + gx, side * ey + gy);
         if error {
-            let d = w * 0.6;
+            let d = w * 1.2;
             p.move_to(Point::new(x - d, y - d));
             p.line_to(Point::new(x + d, y + d));
             p.move_to(Point::new(x + d, y - d));
             p.line_to(Point::new(x - d, y + d));
         } else {
-            p.move_to(Point::new(x + w * 0.5, y));
-            p.arc(Point::new(x, y), w * 0.5, h * 0.5, 0.0, TAU);
+            p.move_to(Point::new(x + w, y));
+            p.arc(Point::new(x, y), w, h, 0.0, TAU);
             p.close();
         }
     }
     p
 }
 
-/// The mouth: a curve, opened into an oval as `mouth_open` grows.
-fn mouth(pose: &MascotPose, side: f32) -> Path {
-    let (cx, y) = (side * 0.5, side * 0.64);
-    let w = side * 0.16;
+/// The mouth in the box `area`: a curve, opened into an oval as `mouth_open` grows.
+fn mouth(pose: &MascotPose, area: Rect) -> Path {
+    let (cx, y) = (area.x + area.w * 0.5, area.y + area.h * 0.5);
+    let w = area.w;
     if pose.mouth_open > 0.05 {
-        let h = side * 0.12 * pose.mouth_open;
+        let h = area.h * pose.mouth_open;
         return Path::ellipse(Rect::new(cx - w * 0.5, y - h * 0.5, w, h));
     }
-    let bend = side * 0.06 * pose.smile;
+    let bend = area.h * 0.5 * pose.smile;
     let mut p = Path::new();
     p.move_to(Point::new(cx - w * 0.5, y - bend * 0.5));
     p.quad_to(
@@ -164,8 +174,17 @@ fn mouth(pose: &MascotPose, side: f32) -> Path {
     p
 }
 
+/// A motion that plays over and over, there and back.
+fn sway(seconds: f32) -> Motion {
+    Motion::ease(seconds).repeat(Repeat::Forever, true)
+}
+
 /// A mascot that shows an assistant's state. It is an image named by the app's `label`; the
 /// app's `status` words are a polite live region, told when they change.
+///
+/// What moves is played by the renderer from the moment the mascot (or its new state) is in
+/// the view, the first frame too, so a mascot costs no view runs however long it moves. Idle,
+/// it is still and the window can sleep, unless [`AiMascot::ambient`] lets it breathe.
 pub struct AiMascot {
     key: Key,
     label: String,
@@ -173,6 +192,7 @@ pub struct AiMascot {
     state: MascotState,
     level: f32,
     size: f32,
+    ambient: bool,
 }
 
 impl AiMascot {
@@ -185,6 +205,7 @@ impl AiMascot {
             state: MascotState::Idle,
             level: 0.0,
             size: 64.0,
+            ambient: false,
         }
     }
 
@@ -212,53 +233,206 @@ impl AiMascot {
         self
     }
 
+    /// Idle, it breathes, looks about and blinks (`false` by default: idle is still, so a
+    /// window that shows only a resting mascot draws nothing). The window keeps drawing while
+    /// it does.
+    pub fn ambient(mut self, on: bool) -> Self {
+        self.ambient = on;
+        self
+    }
+
     /// Builds the mascot.
     pub fn build<S: 'static>(self, cx: &Cx) -> El<S> {
-        let c = &cx.theme().colors;
-        let still = self.state == MascotState::Idle || cx.reduced_motion();
-        let phase = (!still).then(|| cx.phased(1.0 / RATE));
-        let t = phase.map_or(0.0, |p| p.step as f32 / RATE);
+        let t = cx.theme();
+        let c = &t.colors;
+        let state = self.state;
         let level = if cx.reduced_motion() { 0.0 } else { self.level };
-        let pose = mascot_pose(self.state, level, t);
+        let pose = mascot_pose(state, level);
         let side = self.size;
-        let view = Rect::new(0.0, 0.0, side, side);
-        let error = self.state == MascotState::Error;
+        let k = format!("{}:{state:?}", self.key.as_str());
+        let error = state == MascotState::Error;
+        // Idle with no ambient life: nothing loops.
+        let still = state == MascotState::Idle && !self.ambient;
         let tint = if error { c.danger } else { c.accent };
         let face = c.on_accent;
-        let layer = |e: El<S>| {
-            e.view_box(view)
-                .size(side, side)
+        let full = Rect::new(0.0, 0.0, side, side);
+        // A drawing of the whole box, or of the part `area` of it laid over that part.
+        let layer = |e: El<S>, area: Rect| {
+            e.view_box(area)
+                .size(area.w, area.h)
                 .absolute()
-                .left(0.0)
-                .top(0.0)
-                .a11y_hidden(true)
+                .left(area.x)
+                .top(area.y)
+        };
+        // An element over the part `area` of the box that what moves is played on.
+        let part = |name: &str, area: Rect| {
+            el().key(format!("{k}:{name}"))
+                .absolute()
+                .left(area.x)
+                .top(area.y)
+                .size(area.w, area.h)
         };
 
-        let glow = Path::circle(Point::new(side * 0.5, side * 0.52), side * 0.46);
-        let figure = el()
-            .key(self.key)
-            .role(Role::Image)
-            .label(self.label)
-            .size(side, side)
-            .shrink(0.0)
-            .child(layer(path(glow).path_fill(tint.with_alpha(0.14))))
-            .child(layer(path(body(&pose, side)).path_fill(tint)))
-            .child(layer({
+        // The halo: breathes at rest, beats with the voice, pulses while it thinks.
+        let (halo_secs, halo_scale) = match state {
+            MascotState::Idle => (3.2, 0.92),
+            MascotState::Listening => (0.7 - 0.3 * level, 0.82),
+            MascotState::Thinking => (1.1, 0.88),
+            MascotState::Speaking => (0.45, 0.9),
+            MascotState::Error => (0.0, 1.0),
+        };
+        let mut halo = part("halo", full).child(layer(
+            path(Path::circle(
+                Point::new(side * BODY.0, side * BODY.1),
+                side * (0.46 + 0.04 * level),
+            ))
+            .path_fill(tint.with_alpha(0.16)),
+            full,
+        ));
+        if halo_secs > 0.0 && !still {
+            halo = halo.enter(
+                Transition::new(sway(halo_secs))
+                    .scale(halo_scale)
+                    .opacity(0.45),
+            );
+        }
+
+        // The eyes, and a lid in the body's colour over each that sweeps down through it now
+        // and then: a blink. Each lid runs in a window over its eye, so it shows nowhere else.
+        let (ew, eh) = eye_size(&pose, side);
+        let mut look = part("eyes", full).child(layer(
+            {
                 let e = path(eyes(&pose, side, error));
                 if error {
                     e.path_stroke(face, side * 0.03).stroke_cap(Cap::Round)
                 } else {
                     e.path_fill(face)
                 }
-            }))
-            .child(layer({
-                let m = path(mouth(&pose, side));
-                if pose.mouth_open > 0.05 {
-                    m.path_fill(face)
-                } else {
-                    m.path_stroke(face, side * 0.03).stroke_cap(Cap::Round)
-                }
-            }));
+            },
+            full,
+        ));
+        if !error && !still {
+            let (gx, gy) = (pose.gaze.0 * side, pose.gaze.1 * side);
+            for (i, (ex, ey)) in EYES.into_iter().enumerate() {
+                let win = Rect::new(
+                    side * ex + gx - ew * 1.6,
+                    side * ey + gy - eh * 1.4,
+                    ew * 3.2,
+                    eh * 2.8,
+                );
+                let sweep = win.h * 26.0;
+                look = look.child(
+                    part(&format!("lid-{i}"), win).clip().child(
+                        el().key(format!("{k}:lid-{i}:lid"))
+                            .absolute()
+                            .left(0.0)
+                            .top(0.0)
+                            .size(win.w, win.h)
+                            .fill(tint)
+                            .translate(0.0, win.h)
+                            .enter(
+                                Transition::new(Motion::linear(4.6).repeat(Repeat::Forever, false))
+                                    .offset(0.0, -sweep),
+                            ),
+                    ),
+                );
+            }
+        }
+        // Where the eyes wander: about, slowly, at rest; side to side as it thinks.
+        let wander = match state {
+            MascotState::Idle => Some((5.0, side * 0.03, side * 0.01)),
+            MascotState::Thinking => Some((1.6, -side * 0.05, side * 0.012)),
+            MascotState::Listening => Some((2.4, side * 0.015, 0.0)),
+            _ => None,
+        };
+        if let Some((secs, dx, dy)) = wander.filter(|_| !still) {
+            look = look.enter(Transition::new(sway(secs)).offset(dx, dy));
+        }
+
+        // The mouth, in its own box so that it opens and closes about its own middle.
+        let mouth_area = Rect::new(side * 0.42, side * 0.58, side * 0.16, side * 0.12);
+        let mut lips = part("mouth", mouth_area).child(
+            layer(
+                {
+                    let m = path(mouth(&pose, mouth_area));
+                    if pose.mouth_open > 0.05 {
+                        m.path_fill(face)
+                    } else {
+                        m.path_stroke(face, side * 0.03).stroke_cap(Cap::Round)
+                    }
+                },
+                mouth_area,
+            )
+            .left(0.0)
+            .top(0.0),
+        );
+        if state == MascotState::Speaking {
+            lips = lips.enter(Transition::new(sway(0.2)).scale(0.35 + 0.3 * (1.0 - level)));
+        }
+
+        // The body, with the face on it: it breathes, and shakes once in error.
+        let body_motion = match state {
+            MascotState::Idle => Some(Transition::new(sway(3.2)).scale(0.975)),
+            MascotState::Listening => Some(Transition::new(sway(0.8)).scale(0.96)),
+            MascotState::Thinking => Some(Transition::new(sway(1.6)).scale(0.98)),
+            MascotState::Speaking => Some(Transition::new(sway(0.5)).scale(0.975)),
+            MascotState::Error => {
+                Some(Transition::new(Motion::spring_bouncy(0.5, 0.7)).offset(side * 0.07, 0.0))
+            }
+        };
+        let turn = match state {
+            MascotState::Thinking => 1.4,
+            MascotState::Speaking => 2.6,
+            _ => 0.0,
+        };
+        let mut figure_body = part("body", full)
+            .child(layer(path(body(&pose, side, turn)).path_fill(tint), full))
+            .child(look)
+            .child(lips);
+        if let Some(m) = body_motion.filter(|_| !still) {
+            figure_body = figure_body.enter(m);
+        }
+
+        // The state: it comes in as the last one fades out where it was.
+        let mut scene = part("scene", full)
+            .enter(Transition::fade(gentle(t)).scale(0.9))
+            .exit(Transition::fade(quick(t)).scale(1.06))
+            .child(halo)
+            .child(figure_body);
+        if state == MascotState::Thinking {
+            for (i, (x, y, r, secs)) in [
+                (0.8, 0.2, 0.03, 0.7),
+                (0.88, 0.11, 0.042, 0.85),
+                (0.95, 0.02, 0.054, 1.0),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let d = side * r * 2.0;
+                scene = scene.child(
+                    el().key(format!("{k}:bubble-{i}"))
+                        .absolute()
+                        .left(side * x - d / 2.0)
+                        .top(side * y)
+                        .size(d, d)
+                        .radius(d / 2.0)
+                        .fill(tint.with_alpha(0.7))
+                        .enter(
+                            Transition::new(sway(secs))
+                                .offset(0.0, side * 0.03)
+                                .opacity(0.35),
+                        ),
+                );
+            }
+        }
+
+        let figure = el()
+            .key(self.key)
+            .role(Role::Image)
+            .label(self.label)
+            .size(side, side)
+            .shrink(0.0)
+            .child(scene.a11y_hidden(true));
         let mut root = el().size(side, side).shrink(0.0).child(figure);
         if let Some(words) = self.status {
             // The words are for assistive tools only: a clear, one-pixel live text beside the
@@ -275,7 +449,7 @@ impl AiMascot {
                     .clip(),
             );
         }
-        root.phased(phase)
+        root
     }
 }
 
@@ -284,24 +458,24 @@ mod tests {
     use super::*;
 
     #[test]
-    fn idle_does_not_move_with_time_or_level() {
+    fn idle_does_not_follow_the_level() {
         assert_eq!(
-            mascot_pose(MascotState::Idle, 1.0, 3.0),
-            mascot_pose(MascotState::Idle, 0.0, 0.0)
+            mascot_pose(MascotState::Idle, 1.0),
+            mascot_pose(MascotState::Idle, 0.0)
         );
         assert_ne!(
-            mascot_pose(MascotState::Thinking, 0.0, 1.0),
-            mascot_pose(MascotState::Thinking, 0.0, 0.0)
+            mascot_pose(MascotState::Thinking, 0.0),
+            mascot_pose(MascotState::Idle, 0.0)
         );
     }
 
     #[test]
     fn the_level_opens_the_mouth_and_bad_levels_are_zero() {
-        let quiet = mascot_pose(MascotState::Speaking, 0.0, 0.0);
-        let loud = mascot_pose(MascotState::Speaking, 1.0, 0.0);
+        let quiet = mascot_pose(MascotState::Speaking, 0.0);
+        let loud = mascot_pose(MascotState::Speaking, 1.0);
         assert!(loud.mouth_open > quiet.mouth_open);
-        assert_eq!(mascot_pose(MascotState::Speaking, f32::NAN, 0.0), quiet);
-        assert_eq!(mascot_pose(MascotState::Speaking, 9.0, 0.0), loud);
-        assert!(mascot_pose(MascotState::Error, 0.0, 0.0).smile < 0.0);
+        assert_eq!(mascot_pose(MascotState::Speaking, f32::NAN), quiet);
+        assert_eq!(mascot_pose(MascotState::Speaking, 9.0), loud);
+        assert!(mascot_pose(MascotState::Error, 0.0).smile < 0.0);
     }
 }

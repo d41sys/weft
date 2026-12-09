@@ -1,4 +1,4 @@
-generic @0,0,1100,900
+generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft kit"
@@ -234,10 +234,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,24
+  generic #content-scroll @272,60,816,828 sc=0,0,0,34
    generic #content-top @272,60,816,0
-   generic @272,60,816,852
-    generic #page-agent-handoff-card @280,68,800,836
+   generic @272,60,816,862
+    generic #page-agent-handoff-card @280,68,800,846
      generic @280,68,800,92
       heading @280,68,800,34 t="AgentHandoffCard"
       text @280,110,800,22 t="Agent-to-human or specialist handoff escalation card with confidence badge and action bar."
@@ -245,12 +245,12 @@ generic @0,0,1100,900
        generic @280,140,63.6,20
         text @289,143.5,45.6,13 t="Modules"
        text @351.6,142,176.79,16 t="weft_kit::AgentHandoffCard"
-     generic #agent-handoff-card-basic @280,184,800,378
+     generic #agent-handoff-card-basic @280,184,800,392
       generic @301,205,758,42
        heading @301,205,758,22 t="Escalation"
        text @301,229,758,18 t="Who hands off to whom, why, the agent's confidence, and Accept, Redirect or Take over."
-      generic @301,259,758,204
-       generic @301,259,758,204
+      generic @301,259,758,218
+       generic @301,259,758,218
         generic #handoff @301,259,758,174
          generic @318,276,724,24
           generic @318,276,112.6,24
@@ -268,54 +268,53 @@ generic @0,0,1100,900
            text @331,323,594.8,16 t="The migration touches the billing schema"
            text @933.8,324.5,95.2,13 t="91% confidence"
           text @331,345,698,16 t="Two destructive column changes in migrations/042_billing.sql. Asking for sign-off before apply."
-         generic @318,384,724,32
-          button #handoff-accept @318,384,119.44,32 lb="Accept handoff" tab
-           text @330,392,95.44,16 t="Accept handoff"
-          button #handoff-redirect @445.44,384,76.08,32 lb="Redirect" tab
-           text @457.44,392,52.08,16 t="Redirect"
-          button #handoff-takeover @529.52,384,83.15,32 lb="Take over" tab
-           text @541.52,392,59.15,16 t="Take over"
-        text #handoff-readout @301,445,758,18 t="Decision: Pending"
-      generic @301,475,758,18
-       generic @301,475,758,18
-        text @301,475,6.06,18 t="•"
-        text @315.06,475,743.94,18 t="Once decided the card shows the HandoffStatus instead of the actions."
-      generic #agent-handoff-card-basic:code @301,505,758,36
-       button #agent-handoff-card-basic:code:header @301,505,758,36 lb="Code" tab
-        image #agent-handoff-card-basic:code:header:chevron @313,516,14,14 deco
-        text @335,515,712,16 t="Code"
-       generic #agent-handoff-card-basic:code:wrap @301,541,758,0
-     generic #agent-handoff-card-accepted @280,586,800,318
-      generic @301,607,758,42
-       heading @301,607,758,22 t="Accepted"
-       text @301,631,758,18 t="A lower confidence, after the handoff was accepted."
-      generic @301,661,758,174
-       generic #handoff-done @301,661,758,174
-        generic @318,678,724,24
-         generic @318,678,113.92,24
-          image @328,684,12,12 deco
-          text @345,683.5,76.92,13 t="Support agent"
-         image @437.92,684,12,12 deco
-         generic @455.92,678,99.83,24
-          image @465.92,684,12,12 deco
-          text @482.92,683.5,62.83,13 t="Billing team"
-         generic @561.74,690,405.18,0
-         generic @972.92,680,69.08,20
-          text @981.92,683.5,51.08,13 t="Accepted"
-        generic @318,714,724,60
-         generic @331,725,698,16
-          text @331,725,594.8,16 t="Refund over the automatic limit"
-          text @933.8,726.5,95.2,13 t="64% confidence"
-         text @331,747,698,16 t="The refund is 3x the limit; a person must approve it."
-        generic @318,786,724,32
-         button #handoff-done-accept @318,786,119.44,32 lb="Accept handoff" tab
-          text @330,794,95.44,16 t="Accept handoff"
-         button #handoff-done-redirect @445.44,786,76.08,32 lb="Redirect" tab
-          text @457.44,794,52.08,16 t="Redirect"
-         button #handoff-done-takeover @529.52,786,83.15,32 lb="Take over" tab
-          text @541.52,794,59.15,16 t="Take over"
-      generic #agent-handoff-card-accepted:code @301,847,758,36
-       button #agent-handoff-card-accepted:code:header @301,847,758,36 lb="Code" tab
-        image #agent-handoff-card-accepted:code:header:chevron @313,858,14,14 deco
-        text @335,857,712,16 t="Code"
-       generic #agent-handoff-card-accepted:code:wrap @301,883,758,0
+         generic #handoff:footer @318,384,724,32
+          generic #handoff:footer:0 @318,384,724,32
+           button #handoff-accept @318,384,119.44,32 lb="Accept handoff" tab
+            text @330,392,95.44,16 t="Accept handoff"
+           button #handoff-redirect @445.44,384,76.08,32 lb="Redirect" tab
+            text @457.44,392,52.08,16 t="Redirect"
+           button #handoff-takeover @529.52,384,83.15,32 lb="Take over" tab
+            text @541.52,392,59.15,16 t="Take over"
+        generic @301,445,758,32
+         button #handoff-reset @301,445,84.09,32 lb="Ask again" dis
+          text @313,453,60.09,16 t="Ask again" dis
+         text #handoff-readout @401.09,452,108.65,18 t="Decision: Pending"
+      generic @301,489,758,18
+       generic @301,489,758,18
+        text @301,489,6.06,18 t="•"
+        text @315.06,489,743.94,18 t="Once decided the card shows the decision in place of the actions."
+      generic #agent-handoff-card-basic:code @301,519,758,36
+       button #agent-handoff-card-basic:code:header @301,519,758,36 lb="Code" tab
+        image #agent-handoff-card-basic:code:header:chevron @313,530,14,14 deco
+        text @335,529,712,16 t="Code"
+       generic #agent-handoff-card-basic:code:wrap @301,555,758,0
+     generic #agent-handoff-card-accepted @280,600,800,314
+      generic @301,621,758,42
+       heading @301,621,758,22 t="Accepted"
+       text @301,645,758,18 t="A lower confidence, after the handoff was accepted."
+      generic @301,675,758,170
+       generic #handoff-done @301,675,758,170
+        generic @318,692,724,24
+         generic @318,692,113.92,24
+          image @328,698,12,12 deco
+          text @345,697.5,76.92,13 t="Support agent"
+         image @437.92,698,12,12 deco
+         generic @455.92,692,99.83,24
+          image @465.92,698,12,12 deco
+          text @482.92,697.5,62.83,13 t="Billing team"
+         generic @561.74,704,480.26,0
+        generic @318,728,724,60
+         generic @331,739,698,16
+          text @331,739,594.8,16 t="Refund over the automatic limit"
+          text @933.8,740.5,95.2,13 t="64% confidence"
+         text @331,761,698,16 t="The refund is 3x the limit; a person must approve it."
+        generic #handoff-done:footer @318,800,724,28
+         status #handoff-done:footer:1 @318,800,724,28 lb="Accepted" tab
+          image @318,806.5,15,15 deco
+          text @341,806,59.15,16 t="Accepted"
+      generic #agent-handoff-card-accepted:code @301,857,758,36
+       button #agent-handoff-card-accepted:code:header @301,857,758,36 lb="Code" tab
+        image #agent-handoff-card-accepted:code:header:chevron @313,868,14,14 deco
+        text @335,867,712,16 t="Code"
+       generic #agent-handoff-card-accepted:code:wrap @301,893,758,0

@@ -374,9 +374,14 @@ fn attachments_are_a_row_above_the_text_and_go_with_the_message() {
     );
     rt.press_key("chat:att:f1:remove");
     rt.frame();
+    // The chip fades out where it was, then is gone.
+    rt.advance(1.0);
+    rt.frame();
     assert!(rt.rect_of("chat:att:f1").is_none());
     // A message of files alone is a message.
     rt.press_key("chat:send");
+    rt.frame();
+    rt.advance(1.0);
     rt.frame();
     assert_eq!(rt.state().sent.len(), 1);
     assert_eq!(

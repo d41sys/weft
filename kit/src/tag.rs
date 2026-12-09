@@ -4,6 +4,7 @@
 
 use std::rc::Rc;
 
+use weft::motion::Transition;
 use weft::{
     Act, Align, Builtin, Color, ColorExt, Cx, Edges, El, Family, Key, Live, Role, el, icon, row,
     text,
@@ -11,8 +12,8 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, Press, Pressing, count_words, held, hover, hover_surface, pressable, quick, snappy,
-    solid_danger_fill, tone_color, tone_ink, tone_tint,
+    Action, Press, Pressing, count_words, held, hover, hover_surface, pop_spring, pressable, quick,
+    snappy, solid_danger_fill, tone_color, tone_ink, tone_tint,
 };
 
 /// Workflow or repository lifecycle state for [`Tag::workflow`].
@@ -117,6 +118,8 @@ impl TagSize {
 /// ([`Tag::icon`]), quiet monospace words after them ([`Tag::detail`]), a remove button
 /// ([`Tag::on_remove`]), or be a toggle the person presses ([`Tag::selected`] with
 /// [`Tag::on_press`]). A tag with no handler is text for tools; a workflow tag is a status.
+/// [`Tag::hue`] colours it from data in place of a tone, and [`Tag::roll`] moves its words
+/// when they change.
 pub struct Tag<S> {
     key: Option<Key>,
     label: String,
@@ -134,6 +137,8 @@ pub struct Tag<S> {
     press_to_remove: bool,
     announce: bool,
     lead: Option<String>,
+    hue: Option<Color>,
+    roll: Option<bool>,
 }
 
 impl<S: 'static> Tag<S> {
@@ -155,6 +160,8 @@ impl<S: 'static> Tag<S> {
             press_to_remove: false,
             announce: false,
             lead: None,
+            hue: None,
+            roll: None,
         }
     }
 
@@ -236,8 +243,8 @@ impl<S: 'static> Tag<S> {
         self
     }
 
-    /// Makes the tag a toggle that is on (`true`) or off: an `on` tag is lit in the accent, and
-    /// tools hear it as pressed. Give it [`Tag::on_press`].
+    /// Makes the tag a toggle that is on (`true`) or off: an `on` tag is lit in the accent (in
+    /// its [`Tag::hue`] if it has one), and tools hear it as pressed. Give it [`Tag::on_press`].
     pub fn selected(mut self, on: bool) -> Self {
         self.selected = Some(on);
         self
@@ -248,6 +255,22 @@ impl<S: 'static> Tag<S> {
     /// opens moves.
     pub fn expanded(mut self, open: bool) -> Self {
         self.expanded = Some(open);
+        self
+    }
+
+    /// Colours the tag from data (a category, a reaction) in place of its tone: the picture is
+    /// in `color`, and the tag is washed and edged in it; a toggle that is off sits in the
+    /// neutral well with only its picture in `color`.
+    pub fn hue(mut self, color: Color) -> Self {
+        self.hue = Some(color);
+        self
+    }
+
+    /// The words move when they change: the new words come in from below when `up` (a count
+    /// that grew) or from above, while the old ones leave the other way, and the picture of a
+    /// toggle pops when it flips. Needs [`Tag::key`].
+    pub fn roll(mut self, up: bool) -> Self {
+        self.roll = Some(up);
         self
     }
 
@@ -289,20 +312,27 @@ impl<S: 'static> Tag<S> {
             return d;
         }
         let on = self.selected == Some(true);
-        let tone = if on { Tone::Accent } else { self.tone };
-        let ink = tone_ink(t, tone);
+        let tone = if on && self.hue.is_none() {
+            Tone::Accent
+        } else {
+            self.tone
+        };
+        // A hue washes the tag unless it is a toggle that is off.
+        let wash = self.hue.filter(|_| self.selected != Some(false));
+        let dark = t.scheme.is_dark();
+        let ink = wash.map_or_else(|| tone_ink(t, tone), |h| h.mix(c.text_strong, 0.55));
         // A neutral tag a person can act on sits in a well; one that only says something has the
         // neutral wash.
         let acts = self.on_press.is_some() || self.on_remove.is_some();
-        let fill = if tone == Tone::Neutral && acts {
-            c.sunken
-        } else {
-            tone_tint(t, tone)
+        let fill = match wash {
+            Some(h) => h.with_alpha(if dark { 0.18 } else { 0.10 }),
+            None if tone == Tone::Neutral && acts => c.sunken,
+            None => tone_tint(t, tone),
         };
-        let border = if tone == Tone::Neutral {
-            c.line
-        } else {
-            tone_color(t, tone).with_alpha(if t.scheme.is_dark() { 0.32 } else { 0.22 })
+        let border = match wash {
+            Some(h) => h.with_alpha(if dark { 0.45 } else { 0.35 }),
+            None if tone == Tone::Neutral => c.line,
+            None => tone_color(t, tone).with_alpha(if dark { 0.32 } else { 0.22 }),
         };
         let inner_remove = self.on_remove.is_some() && !self.press_to_remove;
         let pad = self.size.pad();
@@ -364,31 +394,46 @@ impl<S: 'static> Tag<S> {
             pill = pill.child(badge);
         }
         if let Some(g) = self.glyph {
-            let glyph_ink = if tone == Tone::Neutral {
-                c.text_muted
-            } else {
-                tone_color(t, tone)
+            let glyph_ink = match self.hue {
+                Some(h) => h,
+                None if tone == Tone::Neutral => c.text_muted,
+                None => tone_color(t, tone),
             };
-            pill = pill.child(
-                icon(g)
-                    .size(self.size.glyph())
-                    .color(glyph_ink)
-                    .el()
-                    .a11y_hidden(true)
-                    .shrink(0.0),
-            );
+            let mut glyph = icon(g)
+                .size(self.size.glyph())
+                .color(glyph_ink)
+                .el()
+                .a11y_hidden(true)
+                .shrink(0.0);
+            if let (Some(k), Some(_)) = (&self.key, self.roll) {
+                glyph = glyph
+                    .key(format!("{k}:icon:{}", u8::from(on)))
+                    .enter(Transition::fade(pop_spring()).scale(0.6));
+            }
+            pill = pill.child(glyph);
         }
-        pill = pill.child(
-            text(self.label.clone())
-                .font_size(t.text.xs.size)
-                .weight(if self.weight_strong {
-                    t.text.weight.semibold
-                } else {
-                    t.text.weight.medium
-                })
-                .color(ink)
-                .wrap(false),
-        );
+        let words = text(self.label.clone())
+            .font_size(t.text.xs.size)
+            .weight(if self.weight_strong {
+                t.text.weight.semibold
+            } else {
+                t.text.weight.medium
+            })
+            .color(ink)
+            .wrap(false);
+        pill = pill.child(match (&self.key, self.roll) {
+            // The words in a window one line tall, keyed by what they say.
+            (Some(k), Some(up)) => {
+                let dy = if up { 8.0 } else { -8.0 };
+                el().h(t.text.xs.size + 4.0).clip().center().child(
+                    words
+                        .key(format!("{k}:words:{}", self.label))
+                        .enter(Transition::fade(pop_spring()).offset(0.0, dy))
+                        .exit(Transition::fade(quick(t)).offset(0.0, -dy)),
+                )
+            }
+            _ => words,
+        });
         if let Some(det) = self.detail {
             pill = pill.child(
                 text(det)

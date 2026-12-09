@@ -4,7 +4,7 @@
 use serde_json::Value;
 use weft_core::motion::Motion;
 use weft_core::{
-    Align, Color, Cx, El, Justify, Runtime, Scheme, Theme, Transition, col, el, row, text,
+    Align, Color, Cx, El, Justify, Repeat, Runtime, Scheme, Theme, Transition, col, el, row, text,
 };
 use weft_gfx::{Cmd, Paint};
 
@@ -545,6 +545,38 @@ fn a_new_element_fades_in_but_the_first_frame_does_not() {
     );
     let end = rt.rect_of("4").unwrap();
     assert_eq!(end.y, 3.0 * 24.0);
+}
+
+struct Breath;
+
+fn breath_view(_: &Breath, _: &Cx) -> El<Breath> {
+    el().child(
+        el().key("dot")
+            .w(20.0)
+            .h(20.0)
+            .fill(RED)
+            .enter(Transition::fade(
+                Motion::linear(1.0).repeat(Repeat::Forever, true),
+            )),
+    )
+}
+
+#[test]
+fn a_looping_enter_plays_from_the_first_frame() {
+    let mut rt = Runtime::new(Breath, breath_view, (100.0, 100.0), 1.0, false);
+    rt.advance(0.0);
+    assert!(rt.is_animating(), "a loop is not an entrance");
+    rt.advance(0.5);
+    let a = leaf_opacity(&mut rt);
+    rt.advance(0.3);
+    let b = leaf_opacity(&mut rt);
+    assert!(
+        a > 0.0 && a < 1.0 && (a - b).abs() > 0.05,
+        "it breathes: {a} then {b}"
+    );
+    rt.set_reduced_motion(true);
+    rt.advance(FRAME);
+    assert!(!rt.is_animating(), "reduced motion holds the loop still");
 }
 
 // ---- reduced motion ----

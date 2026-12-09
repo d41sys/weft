@@ -236,8 +236,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,501
-    generic #page-conversation-item @280,68,800,485
+   generic @272,60,816,537
+    generic #page-conversation-item @280,68,800,521
      generic @280,68,800,95
       heading @280,68,800,34 t="ConversationItem"
       text @280,110,800,22 t="An inbox row: avatar and presence, title, preview, time, unread count and pin."
@@ -250,13 +250,13 @@ generic @0,0,1100,900
          text @499.28,141,96.25,19 t="Once UI docs"
          image @598.04,142.01,16.97,16.97 deco
         generic @499.28,161,113.25,1
-     generic #conversation-item-inbox @280,187,800,366
+     generic #conversation-item-inbox @280,187,800,402
       generic @301,208,758,42
        heading @301,208,758,22 t="Inbox"
-       text @301,232,758,18 t="Presence, an unread count, a pin and the selected row."
-      generic @301,262,758,222
-       generic @301,262,758,222
-        generic @301,262,360,192
+       text @301,232,758,18 t="Presence, an unread count, a pin and the selected row; the selection slides to the row chosen."
+      generic @301,262,758,206
+       generic @301,262,758,206
+        generic @301,262,360,176
          listitem #conversation-item-design @306,267,350,54 lb="Design review, 3 unread, 2m" tab
           image @316,277,34,34 lb="Design review, Available"
            generic @316,277,34,34
@@ -272,36 +272,44 @@ generic @0,0,1100,900
             text @360,295,255.1,16 t="Updated the treemap contrast for light mode."
             generic @621.1,293,24.9,20
              text @630.1,296,6.9,14 t="3"
-         listitem #conversation-item-shaders @306,333,350,54 lb="Shader pipeline, 1 unread, 18m" tab
-          image @316,343,34,34 lb="Shader pipeline, Away"
-           generic @316,343,34,34
-            text @324.63,352,16.74,16 t="SP"
-           generic @339.5,366.5,12.5,12.5
-            generic @341.5,368.5,8.5,8.5
-          generic @360,341,286,38
-           generic @360,341,286,16
-            text @360,341,259.08,16 t="Shader pipeline"
-            text @625.08,342,20.92,14 t="18m"
-           generic @360,359,286,20
-            text @360,361,257.43,16 t="The pre-pass builds with no warnings."
-            generic @623.43,359,22.57,20
-             text @632.43,362,4.57,14 t="1"
-         listitem #conversation-item-release @306,399,350,50 lb="Release 2.4, 1h" tab
-          image @316,407,34,34 lb="Release 2.4, Do not disturb"
-           generic @316,407,34,34
-            text @324.76,416,16.48,16 t="R2"
-           generic @339.5,430.5,12.5,12.5
-            generic @341.5,432.5,8.5,8.5
-             generic @343.63,436,4.25,1.5
-          generic @360,407,286,34
-           generic @360,407,286,16
-            text @360,407,269.02,16 t="Release 2.4"
-            text @635.02,408,10.98,14 t="1h"
-           generic @360,425,286,16
-            text @360,425,286,16 t="Every snapshot script passed."
-        text #conversation-item-open @301,466,758,18 t="Open: release"
-      generic #conversation-item-inbox:code @301,496,758,36
-       button #conversation-item-inbox:code:header @301,496,758,36 lb="Code" tab
-        image #conversation-item-inbox:code:header:chevron @313,507,14,14 deco
-        text @335,506,712,16 t="Code"
-       generic #conversation-item-inbox:code:wrap @301,532,758,0
+         listitem #conversation-item-shaders @306,325,350,54 lb="Shader pipeline, 1 unread, 18m" tab
+          image @316,335,34,34 lb="Shader pipeline, Away"
+           generic @316,335,34,34
+            text @324.63,344,16.74,16 t="SP"
+           generic @339.5,358.5,12.5,12.5
+            generic @341.5,360.5,8.5,8.5
+          generic @360,333,286,38
+           generic @360,333,286,16
+            text @360,333,259.08,16 t="Shader pipeline"
+            text @625.08,334,20.92,14 t="18m"
+           generic @360,351,286,20
+            text @360,353,257.43,16 t="The pre-pass builds with no warnings."
+            generic @623.43,351,22.57,20
+             text @632.43,354,4.57,14 t="1"
+         listitem #conversation-item-release @306,383,350,50 lb="Release 2.4, 1h" tab
+          generic #conversation-item-release:mark @306,383,350,50
+          image @316,391,34,34 lb="Release 2.4, Do not disturb"
+           generic @316,391,34,34
+            text @324.76,400,16.48,16 t="R2"
+           generic @339.5,414.5,12.5,12.5
+            generic @341.5,416.5,8.5,8.5
+             generic @343.63,420,4.25,1.5
+          generic @360,391,286,34
+           generic @360,391,286,16
+            text @360,391,269.02,16 t="Release 2.4"
+            text @635.02,392,10.98,14 t="1h"
+           generic @360,409,286,16
+            text @360,409,286,16 t="Every snapshot script passed."
+        text #conversation-item-open @301,450,758,18 t="Open: release"
+      generic @301,480,758,40
+       generic @301,480,758,18
+        text @301,480,7.31,18 t="•"
+        text @316.31,480,742.69,18 t="Items of one group share one selection mark that slides between them."
+       generic @301,502,758,18
+        text @301,502,7.31,18 t="•"
+        text @316.31,502,742.69,18 t="Put the rows t.spacing.s1 apart, never more than their own side padding."
+      generic #conversation-item-inbox:code @301,532,758,36
+       button #conversation-item-inbox:code:header @301,532,758,36 lb="Code" tab
+        image #conversation-item-inbox:code:header:chevron @313,543,14,14 deco
+        text @335,542,712,16 t="Code"
+       generic #conversation-item-inbox:code:wrap @301,568,758,0

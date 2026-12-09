@@ -4,15 +4,16 @@
 use weft::{Align, Builtin, Cx, El, col, row, wrap_row};
 use weft_kit::{
     AiMascot, Attachment, Button, ButtonSize, ButtonVariant, Card, CardStyle, ChatMessage,
-    Composer, ConversationItem, IconButton, MascotPanel, MascotState, MessageRole, Presence,
-    Segmented, StatusBar, StatusBarItem, Suggestion, Switch, Text, TextInk, Tone, Trigger,
-    TypingIndicator, VoiceState, VoiceVariant, VoiceVisualizer, WindowTitlebar, WorkingIndicator,
-    Workspace, WorkspaceHost, WorkspaceLabels, WorkspaceModel,
+    Composer, ConversationItem, DescriptionList, DescriptionRow, IconButton, List, ListItem,
+    MascotPanel, MascotState, MessageRole, Presence, Segmented, StatusBar, StatusBarItem,
+    Suggestion, Switch, Text, TextInk, Tone, Trigger, TypingIndicator, VoiceState, VoiceVariant,
+    VoiceVisualizer, WindowTitlebar, WorkingIndicator, Workspace, WorkspaceHost, WorkspaceLabels,
+    WorkspaceModel, WorkspaceTab,
 };
 
 use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example, readout};
+use crate::doc::{DocPage, Example, demos, readout};
 
 /// The gallery's only `WorkspaceHost`: the trait hands one `WorkspaceModel` per state, so every
 /// `Workspace` in the gallery binds this one.
@@ -38,6 +39,7 @@ fn message_actions(key: &str, cx: &Cx) -> El<App> {
 }
 
 pub fn chat_message(s: &App, cx: &Cx) -> El<App> {
+    let m = &s.modules_blocks.modules_a;
     let t = cx.theme();
     DocPage::of("chat-message")
         .once_ui("modules/chat")
@@ -94,7 +96,7 @@ ChatMessage::new("m2", "Weft Assistant", MessageRole::Assistant, "10:14", "Verif
         .example(
             Example::new(
                 "chat-message-footer",
-                "With a footer",
+                "Actions on hover",
                 ChatMessage::new(
                     "chat-message-actions",
                     "Weft Assistant",
@@ -104,18 +106,96 @@ ChatMessage::new("m2", "Weft Assistant", MessageRole::Assistant, "10:14", "Verif
                 )
                 .initials("WA")
                 .show_badge(false)
-                .footer(message_actions("chat-message-actions", cx))
+                .actions(message_actions("chat-message-actions", cx))
                 .build(cx),
             )
-            .description("The footer slot takes the app's actions: copy, rate, retry.")
+            .description("The app's actions (copy, rate, retry) float at the top end while the pointer is on the message or the focus is in it.")
             .code(
                 r#"ChatMessage::new("m3", "Weft Assistant", MessageRole::Assistant, "10:16", BODY)
     .show_badge(false)
-    .footer(row().child(IconButton::new("copy", "Copy message", Builtin::Copy).build(cx)))
+    .actions(row().child(IconButton::new("copy", "Copy message", Builtin::Copy).build(cx)))
     .build(cx)"#,
+            )
+            .note("footer still takes content that always shows under the body."),
+        )
+        .example(
+            Example::new(
+                "chat-message-streaming",
+                "Streaming",
+                col()
+                    .w_full()
+                    .gap(t.spacing.s3)
+                    .child({
+                        let words = streamed(m.stream);
+                        let mut reply = ChatMessage::new(
+                            "chat-message-stream",
+                            "Weft Assistant",
+                            MessageRole::Assistant,
+                            "10:17",
+                            words,
+                        )
+                        .initials("WA")
+                        .show_badge(false)
+                        .streaming(m.stream < STREAM_END);
+                        if words.is_empty() {
+                            reply = reply.thinking("Thinking…");
+                        }
+                        reply.build(cx)
+                    })
+                    .child(
+                        demos(cx).child(
+                            Button::new("chat-message-replay", "Replay")
+                                .icon(Builtin::Refresh)
+                                .variant(ButtonVariant::Secondary)
+                                .size(ButtonSize::Small)
+                                .disabled(m.stream < STREAM_END)
+                                .on_press(|s: &mut App, _| st(s).stream = 0)
+                                .build(cx),
+                        ),
+                    )
+                    .children((m.stream < STREAM_END).then(|| {
+                        // The words come in while there are more; the timer is there only then.
+                        weft::el()
+                            .key("chat-message-stream-clock")
+                            .on_interval(0.09, |s: &mut App| st(s).stream += 1)
+                    })),
+            )
+            .description("Before the first word the app's words shimmer; then a caret follows the last word and the bubble eases to each new height.")
+            .code(
+                r#"let mut reply = ChatMessage::new("m4", "Weft Assistant", MessageRole::Assistant, "10:17", &s.so_far)
+    .streaming(!s.done);
+if s.so_far.is_empty() {
+    reply = reply.thinking("Thinking…");
+}
+reply.build(cx)"#,
             ),
         )
         .build(s, cx)
+}
+
+/// The streamed reply of the chat message example.
+const REPLY: &str = "Idle wakeups are down to zero: the typing, working and voice indicators draw no frames while they rest, and under reduced motion they hold still. The caret blinks on a coarse clock and stops with the stream.";
+
+/// Ticks of thinking before the first word.
+const THINK_TICKS: usize = 10;
+
+/// Where the stream starts when the page opens: thinking.
+pub const STREAM_START: usize = 0;
+
+/// The tick the stream ends on.
+const STREAM_END: usize = THINK_TICKS + 40;
+
+/// The reply as written after `tick` ticks: nothing while thinking, then a word a tick.
+fn streamed(tick: usize) -> &'static str {
+    let words = tick.saturating_sub(THINK_TICKS);
+    if tick >= STREAM_END {
+        return REPLY;
+    }
+    REPLY
+        .match_indices(' ')
+        .nth(words.saturating_sub(1))
+        .filter(|_| words > 0)
+        .map_or("", |(i, _)| &REPLY[..i])
 }
 
 fn people() -> Vec<Suggestion> {
@@ -160,8 +240,8 @@ pub fn composer(s: &App, cx: &Cx) -> El<App> {
                 col()
                     .w_full()
                     .gap(t.spacing.s3)
-                    .child(
-                        Composer::new("composer-main", "Message", "Send")
+                    .child({
+                        let mut composer = Composer::new("composer-main", "Message", "Send")
                             .placeholder("Message the team: @ mentions, / commands")
                             .rows(1, 4)
                             .suggestions(
@@ -172,10 +252,16 @@ pub fn composer(s: &App, cx: &Cx) -> El<App> {
                             )
                             .bind(&m.composer, |s: &mut App| &mut st(s).composer)
                             .on_send(|s: &mut App, _, out| {
-                                st(s).sent.push(out.text.trim().to_string())
-                            })
-                            .build(cx),
-                    )
+                                let m = st(s);
+                                m.sent.push(out.text.trim().to_string());
+                                m.replying = true;
+                            });
+                        if m.replying {
+                            composer = composer
+                                .stop("Stop answering", |s: &mut App, _| st(s).replying = false);
+                        }
+                        composer.build(cx)
+                    })
                     .child(
                         row()
                             .align(Align::Center)
@@ -196,19 +282,28 @@ pub fn composer(s: &App, cx: &Cx) -> El<App> {
                                     .build(cx),
                             )
                             .child(readout(cx, "composer-last", last)),
-                    ),
+                    )
+                    .children(m.replying.then(|| {
+                        // The "answer" ends by itself after 3 s; the timer is there only then.
+                        weft::el()
+                            .key("composer-reply-clock")
+                            .on_interval(3.0, |s: &mut App| st(s).replying = false)
+                    })),
             )
-            .description("Enter sends, Shift+Enter breaks the line; @ and / open suggestions.")
+            .description("Enter sends, Shift+Enter breaks the line; @ and / open suggestions. While the answer is written the send button turns into Stop; the box eases to its height as it grows.")
             .code(
-                r#"Composer::new("composer", "Message", "Send")
+                r#"let mut composer = Composer::new("composer", "Message", "Send")
     .placeholder("Message the team: @ mentions, / commands")
     .rows(1, 4)
     .suggestions("Suggestions", "No one matches",
         [Trigger::new('@'), Trigger::new('/').at_line_start()],
         |ch| if ch == '@' { people() } else { commands() })
     .bind(&s.composer, |s: &mut App| &mut s.composer)
-    .on_send(|s: &mut App, _, out| s.sent.push(out.text))
-    .build(cx)"#,
+    .on_send(|s: &mut App, _, out| { s.sent.push(out.text); s.replying = true; });
+if s.replying {
+    composer = composer.stop("Stop answering", |s: &mut App, _| s.replying = false);
+}
+composer.build(cx)"#,
             )
             .note("ComposerModel::attach adds a file chip; each chip has a remove button.")
             .note("before_send can refuse a message; paste_transform rewrites pasted text."),
@@ -248,6 +343,7 @@ pub fn conversation_item(s: &App, cx: &Cx) -> El<App> {
             .tone(tone)
             .unread(unread)
             .pinned(pinned)
+            .group("conversation-inbox")
             .selected(m.conversation == id)
             .on_press(move |s: &mut App, _| st(s).conversation = id.into())
             .build(cx)
@@ -296,7 +392,9 @@ pub fn conversation_item(s: &App, cx: &Cx) -> El<App> {
                                 false,
                             ))
                             .build(cx)
-                            .w(360.0),
+                            .gap(t.spacing.s1)
+                            .w_full()
+                            .max_w(360.0),
                     )
                     .child(readout(
                         cx,
@@ -304,17 +402,20 @@ pub fn conversation_item(s: &App, cx: &Cx) -> El<App> {
                         format!("Open: {}", m.conversation),
                     )),
             )
-            .description("Presence, an unread count, a pin and the selected row.")
+            .description("Presence, an unread count, a pin and the selected row; the selection slides to the row chosen.")
             .code(
                 r#"ConversationItem::new("c-design", "Design review", "Updated the treemap…", "2m")
     .presence(Presence::Available)
     .tone(Tone::Accent)
     .unread(3)
     .pinned(true)
+    .group("inbox")
     .selected(s.open == "design")
     .on_press(|s: &mut App, _| s.open = "design".into())
     .build(cx)"#,
-            ),
+            )
+            .note("Items of one group share one selection mark that slides between them.")
+            .note("Put the rows t.spacing.s1 apart, never more than their own side padding."),
         )
         .build(s, cx)
 }
@@ -536,22 +637,26 @@ pub fn ai_mascot(s: &App, cx: &Cx) -> El<App> {
                             .state(m.mascot)
                             .level(m.mascot_level)
                             .size(120.0)
+                            .ambient(true)
                             .status(mascot_status(m.mascot))
                             .build(cx),
                     ),
             )
             .description(
-                "Idle, listening, thinking, speaking or in error; it moves only while not idle.",
+                "Idle it rests, or with ambient(true) breathes, looks about and blinks; listening its halo beats; thinking it looks up under bobbing bubbles; speaking its mouth moves; in error it shakes once. Each state fades into the next.",
             )
             .code(
                 r#"AiMascot::new("mascot", "Assistant")
     .state(MascotState::Thinking)
     .level(s.level)
     .size(120.0)
+    .ambient(true)
     .status("Thinking")
     .build(cx)"#,
             )
-            .note("status is a polite live region: a change of state is told to a screen reader."),
+            .note("status is a polite live region: a change of state is told to a screen reader.")
+            .note("The motion runs on the renderer's clock from the first frame: the view does not run for it, and under reduced motion each state is a still pose.")
+            .note("Idle is still by default, so a window that shows a resting mascot can sleep; ambient(true) keeps it drawing."),
         )
         .example(
             Example::new(
@@ -672,16 +777,28 @@ pub fn workspace(s: &App, cx: &Cx) -> El<App> {
         .workspace
         .active_tab()
         .map_or("No tab open".to_string(), |tab| tab.label.clone());
-    let pane = |key: &str, title: &str, body: &str| {
-        col()
-            .key(key)
-            .w_full()
-            .h_full()
-            .gap(t.spacing.s2)
-            .pad(t.spacing.s3)
-            .child(Text::new(title).ink(TextInk::Strong).build(cx))
-            .child(Text::new(body).ink(TextInk::Muted).wrap(true).build(cx))
-    };
+    let open_id = m.workspace.active.clone().unwrap_or_default();
+    let files = FILES.iter().fold(
+        List::new("workspace-files", "Files"),
+        |list, &(id, name, glyph, _, _)| {
+            list.item(
+                ListItem::new(id, name)
+                    .icon(glyph)
+                    .selected(open_id == id)
+                    .on_press(move |s: &mut App, _| {
+                        st(s).workspace.open_tab(
+                            WorkspaceTab::new(id, name)
+                                .icon(glyph)
+                                .closable(id != "plan"),
+                        )
+                    }),
+            )
+        },
+    );
+    let (size, owner) = FILES
+        .iter()
+        .find(|f| f.0 == open_id)
+        .map_or(("–", "–"), |f| (f.3, f.4));
     let tabs = m.workspace.tabs.len();
     DocPage::of("workspace")
         .once_ui("modules/workspace")
@@ -699,17 +816,34 @@ pub fn workspace(s: &App, cx: &Cx) -> El<App> {
                             .child(
                                 Workspace::new("workspace-main", labels, &m.workspace)
                                     .titlebar(WindowTitlebar::new("workspace-main:title", "Notes"))
-                                    .sidebar(pane("workspace-side", "Files", "plan.md\nmain.rs\nnotes.txt"))
-                                    .content(pane(
-                                        "workspace-body",
-                                        &active,
-                                        "The open tab's editor or preview goes here.",
-                                    ))
-                                    .inspector(pane(
-                                        "workspace-inspector",
-                                        "Properties",
-                                        "Size, owner and history of the open file.",
-                                    ))
+                                    .sidebar(col().w_full().pad(t.spacing.s1).child(files.build(cx)))
+                                    .content(
+                                        col()
+                                            .key("workspace-body")
+                                            .w_full()
+                                            .h_full()
+                                            .gap(t.spacing.s2)
+                                            .pad(t.spacing.s4)
+                                            .child(Text::new(active.clone()).ink(TextInk::Strong).build(cx))
+                                            .child(
+                                                Text::new("The open tab's editor or preview goes here.")
+                                                    .ink(TextInk::Muted)
+                                                    .wrap(true)
+                                                    .build(cx),
+                                            ),
+                                    )
+                                    .inspector(
+                                        col().w_full().gap(t.spacing.s2).pad(t.spacing.s3).child(
+                                            DescriptionList::new([
+                                                DescriptionRow::new("File", active.clone()).mono(true),
+                                                DescriptionRow::new("Size", size),
+                                                DescriptionRow::new("Owner", owner),
+                                            ])
+                                            .key("workspace-props")
+                                            .label_width(56.0)
+                                            .build(cx),
+                                        ),
+                                    )
                                     .status_bar(
                                         StatusBar::new()
                                             .leading(StatusBarItem::new("Ready").dot(Tone::Success))
@@ -720,12 +854,13 @@ pub fn workspace(s: &App, cx: &Cx) -> El<App> {
                                     .build(cx),
                             )
                             .build(cx)
-                            .h(420.0),
+                            .h(420.0)
+                            .clip(),
                     )
                     .child(readout(cx, "workspace-active", format!("Open: {active}"))),
             )
             .description(
-                "A titlebar with the panel toggles, a sidebar, tabbed content, an inspector and a status bar.",
+                "A titlebar with the panel toggles, a file list that opens tabs, tabbed content, an inspector and a status bar. The panels ease open and shut; the content gives way.",
             )
             .code(
                 r#"impl WorkspaceHost for App {
@@ -744,7 +879,16 @@ Workspace::new("ws", labels, &s.ws)
     .build(cx)"#,
             )
             .note("The state keeps the WorkspaceModel and hands it out through WorkspaceHost.")
+            .note("A file in the sidebar opens its tab with WorkspaceModel::open_tab.")
             .note("Drag a divider, or focus it and use the arrows, to resize a panel."),
         )
         .build(s, cx)
 }
+
+/// The files of the workspace example: id, name, icon, size and owner.
+const FILES: [(&str, &str, Builtin, &str, &str); 4] = [
+    ("plan", "plan.md", Builtin::File, "4.2 KB", "Ada"),
+    ("main", "main.rs", Builtin::CodeXml, "11.8 KB", "Linus"),
+    ("notes", "notes.txt", Builtin::File, "900 B", "Grace"),
+    ("readme", "README.md", Builtin::BookOpen, "2.6 KB", "Ada"),
+];

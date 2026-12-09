@@ -1,4 +1,4 @@
-generic @0,0,1100,900
+generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft kit"
@@ -236,8 +236,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,456
-    generic #page-prompt-grid @280,68,800,440
+   generic @272,60,816,458
+    generic #page-prompt-grid @280,68,800,442
      generic @280,68,800,92
       heading @280,68,800,34 t="PromptGrid"
       text @280,110,800,22 t="Grid of clickable starter prompt tiles."
@@ -245,40 +245,48 @@ generic @0,0,1100,900
        generic @280,140,63.26,20
         text @289,143,45.26,14 t="Modules"
        text @351.26,142,105.94,16 t="weft_kit::PromptGrid"
-     generic #prompt-grid-basic @280,184,800,324
+     generic #prompt-grid-basic @280,184,800,326
       generic @301,205,758,42
        heading @301,205,758,22 t="Starter prompts"
-       text @301,229,758,18 t="Tiles an empty chat offers to start from; they wrap to the width."
-      generic @301,259,758,180
-       generic @301,259,758,180
-        group #prompts @301,259,758,150 lb="Starter prompts"
-         button #prompts:audit @301,259,200,70 lb="Audit the UI" tab
-          generic @314,272,174,22
+       text @301,229,758,18 t="Tiles an empty chat offers to start from: two equal columns, one on a phone."
+      generic @301,259,758,182
+       generic @301,259,758,182
+        group #prompts @301,259,758,152 lb="Starter prompts"
+         button #prompts:audit @301,259,373,70 lb="Audit the UI" tab
+          generic @314,272,347,22
            generic @314,272,22,22
             image @319,277,12,12 deco
-           text @342,275,62.19,16 t="Audit the UI"
-          text @314,300,174,16 t="Spacing, borders and contrast"
-         button #prompts:bench @511,259,200,70 lb="Profile the GPU" tab
-          generic @524,272,174,22
-           generic @524,272,22,22
-            image @529,277,12,12 deco
-           text @552,275,80.64,16 t="Profile the GPU"
-          text @524,300,174,16 t="Capture a frame trace"
-         button #prompts:docs @721,259,200,70 lb="Write the docs" tab
-          generic @734,272,174,22
-           generic @734,272,22,22
-            image @739,277,12,12 deco
-           text @762,275,77.14,16 t="Write the docs"
-          text @734,300,174,16 t="A page per component"
-         button #prompts:ship @301,339,200,70 lb="Prepare a release" tab
-          generic @314,352,174,22
-           generic @314,352,22,22
-            image @319,357,12,12 deco
-           text @342,355,92.48,16 t="Prepare a release"
-          text @314,380,174,16 t="Changelog and tags"
-        text #prompts-note @301,421,758,18 t="Pick a prompt"
-      generic #prompt-grid-basic:code @301,451,758,36
-       button #prompt-grid-basic:code:header @301,451,758,36 lb="Code" tab
-        image #prompt-grid-basic:code:header:chevron @313,462,14,14 deco
-        text @335,461,712,16 t="Code"
-       generic #prompt-grid-basic:code:wrap @301,487,758,0
+           text @344,275,62.19,16 t="Audit the UI"
+          text @314,300,347,16 t="Spacing, borders and contrast"
+          generic @647,275,14,14
+           image @647,275,14,14 deco
+         button #prompts:bench @686,259,373,70 lb="Profile the GPU" tab
+          generic @699,272,347,22
+           generic @699,272,22,22
+            image @704,277,12,12 deco
+           text @729,275,80.64,16 t="Profile the GPU"
+          text @699,300,347,16 t="Capture a frame trace"
+          generic @1032,275,14,14
+           image @1032,275,14,14 deco
+         button #prompts:docs @301,341,373,70 lb="Write the docs" tab
+          generic @314,354,347,22
+           generic @314,354,22,22
+            image @319,359,12,12 deco
+           text @344,357,77.14,16 t="Write the docs"
+          text @314,382,347,16 t="A page per component"
+          generic @647,357,14,14
+           image @647,357,14,14 deco
+         button #prompts:ship @686,341,373,70 lb="Prepare a release" tab
+          generic @699,354,347,22
+           generic @699,354,22,22
+            image @704,359,12,12 deco
+           text @729,357,92.48,16 t="Prepare a release"
+          text @699,382,347,16 t="Changelog and tags"
+          generic @1032,357,14,14
+           image @1032,357,14,14 deco
+        text #prompts-note @301,423,758,18 t="Pick a prompt"
+      generic #prompt-grid-basic:code @301,453,758,36
+       button #prompt-grid-basic:code:header @301,453,758,36 lb="Code" tab
+        image #prompt-grid-basic:code:header:chevron @313,464,14,14 deco
+        text @335,463,712,16 t="Code"
+       generic #prompt-grid-basic:code:wrap @301,489,758,0

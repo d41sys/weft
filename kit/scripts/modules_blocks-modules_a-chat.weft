@@ -14,6 +14,12 @@ settle
 expect page-chat-message w > 600
 expect chat-message-actions:copy w > 10
 snapshot modules_blocks-chat-message-light
+# The streamed reply can be played again once it has ended.
+tick 6000
+settle
+press chat-message-replay
+settle
+expect chat-message-stream:thinking w > 10
 
 # A message is sent, and a file is attached.
 press nav:/modules/composer
@@ -27,7 +33,25 @@ type Ship it on Friday
 key Enter
 settle
 expect composer-last text = "Sent: Ship it on Friday"
+# While the answer is written, Send turns into Stop: the same button, so the focus stays.
+expect composer-main:send label = "Stop answering"
 snapshot modules_blocks-composer-light
+focus composer-main:send
+key Enter
+settle
+# Stopped, Send has nothing to send: the focus goes back to the words.
+expect composer-main:send label = "Send"
+expect composer-main:field focused = true
+type Again
+focus composer-main:send
+key Enter
+settle
+# Sent from the button, it turns into Stop under the focus.
+expect composer-main:send label = "Stop answering"
+expect composer-main:send focused = true
+key Enter
+settle
+expect composer-main:field focused = true
 
 press nav:/modules/conversation-item
 settle
@@ -54,7 +78,11 @@ settle
 expect workspace-active text = "Open: main.rs"
 press workspace-main:toggle-inspector
 settle
-expect-missing workspace-inspector
+expect-missing workspace-props
+# A file in the sidebar opens its tab.
+press workspace-files:readme
+settle
+expect workspace-active text = "Open: README.md"
 
 press nav:/modules/ai-mascot
 settle

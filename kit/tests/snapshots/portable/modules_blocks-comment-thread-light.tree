@@ -278,14 +278,17 @@ generic @0,0,1100,900
            text @348,365,460,14 t="Checked the insets on every card: they are even on all four sides."
          generic #thread:rx @314,389,494,24
           button #thread:rx:rocket @314,389,43.63,24 lb="Ship (5)" ck tab
-           image @324,395,12,12 deco
-           text @341,394,6.63,14 t="5"
+           image #thread:rx:rocket:icon:1 @324,395,12,12 deco
+           generic @341,393.5,6.63,15
+            text #thread:rx:rocket:words:5 @341,394,6.63,14 t="5"
           button #thread:rx:zap @363.63,389,43.9,24 lb="Fast (3)" ck=false tab
-           image @373.63,395,12,12 deco
-           text @390.63,394,6.9,14 t="3"
+           image #thread:rx:zap:icon:0 @373.63,395,12,12 deco
+           generic @390.63,393.5,6.9,15
+            text #thread:rx:zap:words:3 @390.63,394,6.9,14 t="3"
           button #thread:rx:check @413.53,389,44.22,24 lb="LGTM (4)" ck tab
-           image @423.53,395,12,12 deco
-           text @440.53,394,7.22,14 t="4"
+           image #thread:rx:check:icon:1 @423.53,395,12,12 deco
+           generic @440.53,393.5,7.22,15
+            text #thread:rx:check:words:4 @440.53,394,7.22,14 t="4"
          generic @314,423,494,36
           textbox #thread:reply @325,424,447,34 lb="Reply" v="" ph="Write a reply…" tab sc=0,0,0,0 end
           button #thread:send @778,429,24,24 lb="Send" dis

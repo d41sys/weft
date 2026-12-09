@@ -6,9 +6,10 @@
 use std::f32::consts::{FRAC_PI_2, TAU};
 use std::rc::Rc;
 
+use weft::motion::Transition;
 use weft::{
     Act, Align, Builtin, Cap, Color, Cx, El, Family, Justify, Key, Path, Point, Rect, Role, col,
-    el, icon, path, row, text, text_field, wrap_row,
+    el, icon, inline_box, path, rich, row, span, text, text_field, wrap_row,
 };
 
 use crate::avatar::Avatar;
@@ -18,8 +19,9 @@ use crate::choice::Tone;
 use crate::dropdown::Dropdown;
 use crate::input_shell::{InputShell, InputSize};
 use crate::look::{
-    Action, Handler, Press, Pressing, count_words, gentle, held, hover, hover_selected,
-    input_font_size, pressable, quick, reveal_slip, selected_fill, tone_color, tone_ink, tone_tint,
+    Action, Handler, Press, Pressing, count_words, eased_height, gentle, held, hover,
+    hover_selected, input_font_size, pressable, quick, reveal_slip, selected_fill, selection_mark,
+    tone_color, tone_ink, tone_tint,
 };
 use crate::persona::{Presence, derive_initials};
 use crate::segment_track::{Segment, SegmentTrack};
@@ -907,6 +909,11 @@ impl MessageRole {
 
 /// Reusable chat message row/bubble composing canonical [`Avatar`], sender name, optional role
 /// badge, timestamp, wrapping message body, and optional footer/actions slot.
+///
+/// For a reply as it is written: [`ChatMessage::thinking`] shows the app's words ("Thinking…")
+/// under a band of light until the first words come, and [`ChatMessage::streaming`] puts a caret
+/// after the last word and eases the bubble's height as lines arrive. [`ChatMessage::actions`]
+/// float at the top end of the bubble while the pointer is on it or the focus is in it.
 pub struct ChatMessage<S> {
     key: Key,
     sender: String,
@@ -917,6 +924,9 @@ pub struct ChatMessage<S> {
     badge_label: Option<String>,
     show_badge: bool,
     footer: Option<El<S>>,
+    actions: Option<El<S>>,
+    thinking: Option<String>,
+    streaming: bool,
 }
 
 impl<S: 'static> ChatMessage<S> {
@@ -938,6 +948,9 @@ impl<S: 'static> ChatMessage<S> {
             badge_label: None,
             show_badge: role != MessageRole::User,
             footer: None,
+            actions: None,
+            thinking: None,
+            streaming: false,
         }
     }
 
@@ -963,6 +976,28 @@ impl<S: 'static> ChatMessage<S> {
     /// Attaches an optional footer slot (e.g. reaction bar, copy button, token count).
     pub fn footer(mut self, footer: El<S>) -> Self {
         self.footer = Some(footer);
+        self
+    }
+
+    /// Actions on the message (copy, rate, retry) that float at the top end of the bubble
+    /// while the pointer is on it or the focus is in it; the keyboard reaches them as it does
+    /// any button.
+    pub fn actions(mut self, actions: El<S>) -> Self {
+        self.actions = Some(actions);
+        self
+    }
+
+    /// The app's words while the reply is worked out (`"Thinking…"`), crossed by a band of
+    /// light. They stand above the body, or in its place while it is empty.
+    pub fn thinking(mut self, words: impl Into<String>) -> Self {
+        self.thinking = Some(words.into());
+        self
+    }
+
+    /// The body is still being written: a caret follows the last word, and the bubble eases
+    /// to each new height instead of jumping.
+    pub fn streaming(mut self, on: bool) -> Self {
+        self.streaming = on;
         self
     }
 
@@ -1007,17 +1042,58 @@ impl<S: 'static> ChatMessage<S> {
                 .color(c.text_muted),
         );
 
-        let mut content = col().grow(1.0).min_w(0.0).gap(5.0).child(head).child(
-            text(self.body)
-                .w_full()
-                .font_size(t.text.sm.size)
-                .color(c.text_body),
-        );
+        let key = self.key.as_str().to_string();
+        let size = t.text.sm.size;
+        let mut content = col().grow(1.0).min_w(0.0).gap(5.0).child(head);
+        if let Some(words) = &self.thinking {
+            content = content.child(
+                crate::agent_ui::shimmer_text(
+                    cx,
+                    Key::from(format!("{key}:thinking")),
+                    words,
+                    Family::Text,
+                    size,
+                    t.text.weight.medium,
+                    c.text_muted,
+                    c.text_strong,
+                )
+                .enter(Transition::fade(quick(t))),
+            );
+        }
+        if !self.body.is_empty() || self.thinking.is_none() {
+            let body = if self.streaming {
+                // The caret is a box in the line after the last word, so it wraps with them. It
+                // blinks on a coarse clock (the view runs twice a second while it streams, and
+                // not while the words are off screen), and holds still under reduced motion.
+                let ask = (!cx.reduced_motion()).then(|| cx.phased(0.53));
+                let lit = ask.is_none_or(|p| p.step.is_multiple_of(2));
+                rich([
+                    span(self.body).color(c.text_body),
+                    inline_box(2.0, (size * 1.05).round()).background(if lit {
+                        c.accent
+                    } else {
+                        Color::TRANSPARENT
+                    }),
+                ])
+                .font_size(size)
+                .phased(ask)
+            } else {
+                text(self.body).font_size(size).color(c.text_body)
+            };
+            // The thinking line is gone at once (it would fade over the first words), and the
+            // words fade in where it was.
+            content = content.child(
+                body.key(format!("{key}:body"))
+                    .w_full()
+                    .enter(Transition::fade(quick(t))),
+            );
+        }
         if let Some(foot) = self.footer {
             content = content.child(foot);
         }
+        let content = eased_height(content.key(format!("{key}:content")));
 
-        card_frame(t, style, row())
+        let mut bubble = card_frame(t, style, row())
             .key(self.key)
             .role(Role::ListItem)
             .label(format!("{}, {}", self.sender, self.timestamp))
@@ -1026,7 +1102,26 @@ impl<S: 'static> ChatMessage<S> {
             .gap(10.0)
             .pad_xy(12.0, 10.0)
             .child(avatar)
-            .child(content)
+            .child(content);
+        if let Some(actions) = self.actions {
+            bubble = bubble.child(
+                row()
+                    .key(format!("{key}:actions"))
+                    .absolute()
+                    .top(t.spacing.s1)
+                    .end(t.spacing.s1)
+                    .align(Align::Center)
+                    .gap(2.0)
+                    .pad(2.0)
+                    .radius(t.radii.medium)
+                    .fill(c.raised)
+                    .border(1.0, c.line)
+                    .show_on_hover()
+                    .animate(quick(t))
+                    .child(actions),
+            );
+        }
+        bubble
     }
 }
 
@@ -1036,6 +1131,10 @@ impl<S: 'static> ChatMessage<S> {
 
 /// Reusable sidebar conversation thread item composing canonical [`Avatar`] + presence dot,
 /// thread title, 1-line preview, timestamp, unread count pill, pinned indicator, and active state.
+///
+/// Items given the same [`ConversationItem::group`] share one selection mark that slides to
+/// the item chosen. Put items of a list `t.spacing.s1` apart at most: never more than the item's
+/// own side padding, so the list reads as one column of rows.
 pub struct ConversationItem<S> {
     key: Key,
     title: String,
@@ -1047,6 +1146,7 @@ pub struct ConversationItem<S> {
     unread: u32,
     pinned: bool,
     selected: bool,
+    group: Option<Key>,
     on_press: Option<Action<S>>,
 }
 
@@ -1069,6 +1169,7 @@ impl<S: 'static> ConversationItem<S> {
             unread: 0,
             pinned: false,
             selected: false,
+            group: None,
             on_press: None,
         }
     }
@@ -1106,6 +1207,13 @@ impl<S: 'static> ConversationItem<S> {
     /// Marks this thread as currently active/selected.
     pub fn selected(mut self, selected: bool) -> Self {
         self.selected = selected;
+        self
+    }
+
+    /// Names the list the item is in (`"inbox"`): the selected item of a group is marked by
+    /// one fill that slides from the item chosen before.
+    pub fn group(mut self, list: impl Into<Key>) -> Self {
+        self.group = Some(list.into());
         self
     }
 
@@ -1190,8 +1298,9 @@ impl<S: 'static> ConversationItem<S> {
             format!("{}, {}", self.title, self.timestamp)
         };
 
+        let sliding = self.group.is_some();
         let mut item = row()
-            .key(self.key)
+            .key(self.key.clone())
             .role(Role::ListItem)
             .label(a11y_label)
             .selected(self.selected)
@@ -1200,7 +1309,7 @@ impl<S: 'static> ConversationItem<S> {
             .gap(10.0)
             .pad_xy(10.0, 8.0)
             .radius(t.radii.medium)
-            .fill(if self.selected {
+            .fill(if self.selected && !sliding {
                 selected_fill(t)
             } else {
                 Color::TRANSPARENT
@@ -1211,16 +1320,28 @@ impl<S: 'static> ConversationItem<S> {
                 hover(t)
             })
             .pressed_fill(held(t))
-            .animate(quick(t))
-            .child(avatar.build(cx))
-            .child(
-                col()
-                    .grow(1.0)
-                    .min_w(0.0)
-                    .gap(2.0)
-                    .child(top_row)
-                    .child(bot_row),
-            );
+            .animate(quick(t));
+        if let (Some(group), true) = (&self.group, self.selected) {
+            item = item.child(selection_mark(
+                format!("{}:mark", group.as_str()),
+                el().key(format!("{}:mark", self.key.as_str()))
+                    .absolute()
+                    .start(0.0)
+                    .end(0.0)
+                    .top(0.0)
+                    .bottom(0.0)
+                    .radius(t.radii.medium)
+                    .fill(selected_fill(t)),
+            ));
+        }
+        item = item.child(avatar.build(cx)).child(
+            col()
+                .grow(1.0)
+                .min_w(0.0)
+                .gap(2.0)
+                .child(top_row)
+                .child(bot_row),
+        );
 
         if let Some(on_p) = self.on_press {
             item = item.on_press_with(move |s, a| on_p(s, a));

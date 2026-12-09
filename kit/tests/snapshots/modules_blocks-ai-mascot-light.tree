@@ -223,21 +223,24 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,3189,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,670,18 t="Modules / AiMascot"
-   radiogroup #theme @950,14,94,32 lb="Appearance"
-    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
-     image @962,24,12,12 deco
-    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
-     image @991,24,12,12 deco
+   text #top-bar-title @272,21,672,18 t="Modules / AiMascot"
+   radiogroup #theme @952,14,92,32 lb="Appearance"
+    generic #theme:glide @956,18,84,24
+     generic #theme:pre @956,18,54.67,24
+     generic #theme:pill @1010.67,18,29.33,24
+     generic #theme:post @1040,18,0,24
+    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
+     image @964,24,12,12 deco
+    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
+     image @992,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
-     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,712
-    generic #page-ai-mascot @280,68,800,696
+   generic @272,60,816,792
+    generic #page-ai-mascot @280,68,800,776
      generic @280,68,800,94
       heading @280,68,800,34 t="AiMascot"
       text @280,110,800,22 t="A mascot that shows an assistant's state."
@@ -250,65 +253,94 @@ generic @0,0,1100,900
          text @484,141,93.84,18 t="Once UI docs"
          image @580.35,141.51,16.97,16.97 deco
         generic @484,160,110.84,1
-     generic #ai-mascot-states @280,186,800,342
-      generic @301,207,758,42
+     generic #ai-mascot-states @280,186,800,422
+      generic @301,207,758,60
        heading @301,207,758,22 t="States"
-       text @301,231,758,18 t="Idle, listening, thinking, speaking or in error; it moves only while not idle."
-      generic @301,261,758,168
-       generic @301,261,758,168
-        radiogroup #ai-mascot-state @301,261,758,36 lb="Mascot state"
-         radio #ai-mascot-state:0 @305,265,149.2,28 lb="Idle" ck=false tab
-          text @368.28,271,22.63,16 t="Idle"
-         radio #ai-mascot-state:1 @455.2,265,149.2,28 lb="Listening" ck=false tab
-          text @501.44,271,56.72,16 t="Listening"
-         radio #ai-mascot-state:2 @605.4,265,149.2,28 lb="Thinking" ck=false tab
-          text @653.28,271,53.44,16 t="Thinking"
-         radio #ai-mascot-state:3 @755.6,265,149.2,28 lb="Speaking" ck=false tab
-          text @801.44,271,57.51,16 t="Speaking"
-         radio #ai-mascot-state:4 @905.8,265,149.2,28 lb="Error" ck tab
-          generic #ai-mascot-state:pill:4 @905.8,265,149.2,28
-          text @964.6,271,31.6,16 t="Error"
-        generic @301,309,120,120
-         image #ai-mascot-main @301,309,120,120 lb="Assistant"
-          image @301,309,120,120 deco trim_end=1 trim_start=0
-          image @301,309,120,120 deco trim_end=1 trim_start=0
-          image @301,309,120,120 deco trim_end=1 trim_start=0
-          image @301,309,120,120 deco trim_end=1 trim_start=0
-         text @301,309,1,1 t="Error"
-      generic @301,441,758,18
-       generic @301,441,758,18
-        text @301,441,6.06,18 t="•"
-        text @315.06,441,743.94,18 t="status is a polite live region: a change of state is told to a screen reader."
-      generic #ai-mascot-states:code @301,471,758,36
-       button #ai-mascot-states:code:header @301,471,758,36 lb="Code" tab
-        image #ai-mascot-states:code:header:chevron @313,482,14,14 deco
-        text @335,481,712,16 t="Code"
-       generic #ai-mascot-states:code:wrap @301,507,758,0
-     generic #ai-mascot-sizes @280,552,800,212
-      generic @301,573,758,22
-       heading @301,573,758,22 t="Sizes"
-      generic @301,607,758,88
-       generic @301,607,758,88
-        generic @301,663,32,32
-         image #ai-mascot-32 @301,663,32,32 lb="Assistant"
-          image @301,663,32,32 deco trim_end=1 trim_start=0
-          image @301,663,32,32 deco trim_end=1 trim_start=0
-          image @301,663,32,32 deco trim_end=1 trim_start=0
-          image @301,663,32,32 deco trim_end=1 trim_start=0
-        generic @357,639,56,56
-         image #ai-mascot-56 @357,639,56,56 lb="Assistant"
-          image @357,639,56,56 deco trim_end=1 trim_start=0
-          image @357,639,56,56 deco trim_end=1 trim_start=0
-          image @357,639,56,56 deco trim_end=1 trim_start=0
-          image @357,639,56,56 deco trim_end=1 trim_start=0
-        generic @437,607,88,88
-         image #ai-mascot-88 @437,607,88,88 lb="Assistant"
-          image @437,607,88,88 deco trim_end=1 trim_start=0
-          image @437,607,88,88 deco trim_end=1 trim_start=0
-          image @437,607,88,88 deco trim_end=1 trim_start=0
-          image @437,607,88,88 deco trim_end=1 trim_start=0
-      generic #ai-mascot-sizes:code @301,707,758,36
-       button #ai-mascot-sizes:code:header @301,707,758,36 lb="Code" tab
-        image #ai-mascot-sizes:code:header:chevron @313,718,14,14 deco
-        text @335,717,712,16 t="Code"
-       generic #ai-mascot-sizes:code:wrap @301,743,758,0
+       text @301,231,758,36 t="Idle it rests, or with ambient(true) breathes, looks about and blinks; listening its halo beats; thinking it looks up under bobbing bubbles; speaking its mouth moves; in error it shakes once. Each state fades into the next."
+      generic @301,279,758,168
+       generic @301,279,758,168
+        radiogroup #ai-mascot-state @301,279,758,36 lb="Mascot state"
+         generic #ai-mascot-state:glide @305,283,750,28
+          generic #ai-mascot-state:pre @305,283,598.4,28
+          generic #ai-mascot-state:pill @903.4,283,151.6,28
+          generic #ai-mascot-state:post @1055,283,0,28
+         radio #ai-mascot-state:0 @305,283,150,28 lb="Idle" ck=false tab
+          text @368.68,289,22.63,16 t="Idle"
+         radio #ai-mascot-state:1 @455,283,150,28 lb="Listening" ck=false tab
+          text @501.64,289,56.72,16 t="Listening"
+         radio #ai-mascot-state:2 @605,283,150,28 lb="Thinking" ck=false tab
+          text @653.28,289,53.44,16 t="Thinking"
+         radio #ai-mascot-state:3 @755,283,150,28 lb="Speaking" ck=false tab
+          text @801.24,289,57.51,16 t="Speaking"
+         radio #ai-mascot-state:4 @905,283,150,28 lb="Error" ck tab
+          text @964.2,289,31.6,16 t="Error"
+        generic @301,327,120,120
+         image #ai-mascot-main @301,327,120,120 lb="Assistant"
+          generic #ai-mascot-main:Error:scene @301,327,120,120
+           generic #ai-mascot-main:Error:halo @301,327,120,120
+            image @301,327,120,120 deco trim_end=1 trim_start=0
+           generic #ai-mascot-main:Error:body @301,327,120,120
+            image @301,327,120,120 deco trim_end=1 trim_start=0
+            generic #ai-mascot-main:Error:eyes @301,327,120,120
+             image @301,327,120,120 deco trim_end=1 trim_start=0
+            generic #ai-mascot-main:Error:mouth @351.4,396.6,19.2,14.4
+             image @351.4,396.6,19.2,14.4 deco trim_end=1 trim_start=0
+         text @301,327,1,1 t="Error"
+      generic @301,459,758,80
+       generic @301,459,758,18
+        text @301,459,6.06,18 t="•"
+        text @315.06,459,743.94,18 t="status is a polite live region: a change of state is told to a screen reader."
+       generic @301,481,758,36
+        text @301,481,6.06,36 t="•"
+        text @315.06,481,743.94,36 t="The motion runs on the renderer's clock from the first frame: the view does not run for it, and under reduced motion each state is a still pose."
+       generic @301,521,758,18
+        text @301,521,6.06,18 t="•"
+        text @315.06,521,743.94,18 t="Idle is still by default, so a window that shows a resting mascot can sleep; ambient(true) keeps it drawing."
+      generic #ai-mascot-states:code @301,551,758,36
+       button #ai-mascot-states:code:header @301,551,758,36 lb="Code" tab
+        image #ai-mascot-states:code:header:chevron @313,562,14,14 deco
+        text @335,561,712,16 t="Code"
+       generic #ai-mascot-states:code:wrap @301,587,758,0
+     generic #ai-mascot-sizes @280,632,800,212
+      generic @301,653,758,22
+       heading @301,653,758,22 t="Sizes"
+      generic @301,687,758,88
+       generic @301,687,758,88
+        generic @301,743,32,32
+         image #ai-mascot-32 @301,743,32,32 lb="Assistant"
+          generic #ai-mascot-32:Idle:scene @301,743,32,32
+           generic #ai-mascot-32:Idle:halo @301,743,32,32
+            image @301,743,32,32 deco trim_end=1 trim_start=0
+           generic #ai-mascot-32:Idle:body @301,743,32,32
+            image @301,743,32,32 deco trim_end=1 trim_start=0
+            generic #ai-mascot-32:Idle:eyes @301,743,32,32
+             image @301,743,32,32 deco trim_end=1 trim_start=0
+            generic #ai-mascot-32:Idle:mouth @314.44,761.56,5.12,3.84
+             image @314.44,761.56,5.12,3.84 deco trim_end=1 trim_start=0
+        generic @357,719,56,56
+         image #ai-mascot-56 @357,719,56,56 lb="Assistant"
+          generic #ai-mascot-56:Idle:scene @357,719,56,56
+           generic #ai-mascot-56:Idle:halo @357,719,56,56
+            image @357,719,56,56 deco trim_end=1 trim_start=0
+           generic #ai-mascot-56:Idle:body @357,719,56,56
+            image @357,719,56,56 deco trim_end=1 trim_start=0
+            generic #ai-mascot-56:Idle:eyes @357,719,56,56
+             image @357,719,56,56 deco trim_end=1 trim_start=0
+            generic #ai-mascot-56:Idle:mouth @380.52,751.48,8.96,6.72
+             image @380.52,751.48,8.96,6.72 deco trim_end=1 trim_start=0
+        generic @437,687,88,88
+         image #ai-mascot-88 @437,687,88,88 lb="Assistant"
+          generic #ai-mascot-88:Idle:scene @437,687,88,88
+           generic #ai-mascot-88:Idle:halo @437,687,88,88
+            image @437,687,88,88 deco trim_end=1 trim_start=0
+           generic #ai-mascot-88:Idle:body @437,687,88,88
+            image @437,687,88,88 deco trim_end=1 trim_start=0
+            generic #ai-mascot-88:Idle:eyes @437,687,88,88
+             image @437,687,88,88 deco trim_end=1 trim_start=0
+            generic #ai-mascot-88:Idle:mouth @473.96,738.04,14.08,10.56
+             image @473.96,738.04,14.08,10.56 deco trim_end=1 trim_start=0
+      generic #ai-mascot-sizes:code @301,787,758,36
+       button #ai-mascot-sizes:code:header @301,787,758,36 lb="Code" tab
+        image #ai-mascot-sizes:code:header:chevron @313,798,14,14 deco
+        text @335,797,712,16 t="Code"
+       generic #ai-mascot-sizes:code:wrap @301,823,758,0

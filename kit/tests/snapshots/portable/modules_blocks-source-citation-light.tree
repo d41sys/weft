@@ -236,8 +236,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,360
-    generic #page-source-citation @280,68,800,344
+   generic @272,60,816,400
+    generic #page-source-citation @280,68,800,384
      generic @280,68,800,92
       heading @280,68,800,34 t="SourceCitation"
       text @280,110,800,22 t="Compact numbered source citation pill ([1] weft-core) for grounded AI answers."
@@ -245,26 +245,38 @@ generic @0,0,1100,900
        generic @280,140,63.26,20
         text @289,143,45.26,14 t="Modules"
        text @351.26,142,123.23,16 t="weft_kit::SourceCitation"
-     generic #source-citation-basic @280,184,800,228
-      generic @301,205,758,42
+     generic #source-citation-basic @280,184,800,268
+      generic @301,205,758,60
        heading @301,205,758,22 t="Numbered sources"
-       text @301,229,758,18 t="A small pill with the source's number and name, to put after a sentence it grounds."
-      generic @301,259,758,54
-       generic @301,259,758,54
-        generic @301,259,758,24
-         button #cite-1 @301,259,86.97,24 lb="Source 1: weft-core" ck tab
-          text @311,264,66.97,14 t="[1] weft-core"
-         button #cite-2 @403.97,259,95.6,24 lb="Source 2: Metal spec" ck=false tab
-          text @413.97,264,75.6,14 t="[2] Metal spec"
-         button #cite-3 @515.58,259,92.15,24 lb="Source 3: WCAG 2.2" ck=false tab
-          text @525.58,264,72.15,14 t="[3] WCAG 2.2"
-        text #cite-note @301,295,758,18 t="Source [1]"
-      generic @301,325,758,18
-       generic @301,325,758,18
-        text @301,325,7.31,18 t="•"
-        text @316.31,325,742.69,18 t="active marks the source whose preview is open."
-      generic #source-citation-basic:code @301,355,758,36
-       button #source-citation-basic:code:header @301,355,758,36 lb="Code" tab
-        image #source-citation-basic:code:header:chevron @313,366,14,14 deco
-        text @335,365,712,16 t="Code"
-       generic #source-citation-basic:code:wrap @301,391,758,0
+       text @301,229,758,36 t="A small pill with the source's number and name, to put after a sentence it grounds. Rest the pointer on one, or reach it with Tab, to preview the source."
+      generic @301,277,758,54
+       generic @301,277,758,54
+        generic @301,277,758,24
+         generic #cite-1:preview @301,277,88.95,24
+          button #cite-1 @301,277,88.95,24 lb="Source 1: weft-core" ck tab
+           generic #cite-1:lead @305,281,18.65,16
+            text @312,282,4.65,14 t="1"
+           text @328.65,282,51.3,14 t="weft-core"
+         generic #cite-2:preview @405.95,277,97.64,24
+          button #cite-2 @405.95,277,97.64,24 lb="Source 2: Metal spec" ck=false tab
+           generic #cite-2:lead @409.95,281,20.85,16
+            text @416.95,282,6.85,14 t="2"
+           text @435.8,282,57.78,14 t="Metal spec"
+         generic #cite-3:preview @519.59,277,94.21,24
+          button #cite-3 @519.59,277,94.21,24 lb="Source 3: WCAG 2.2" ck=false tab
+           generic #cite-3:lead @523.59,281,21,16
+            text @530.59,282,7,14 t="3"
+           text @549.58,282,54.21,14 t="WCAG 2.2"
+        text #cite-note @301,313,758,18 t="Source [1]"
+      generic @301,343,758,40
+       generic @301,343,758,18
+        text @301,343,7.31,18 t="•"
+        text @316.31,343,742.69,18 t="active marks the source the reader chose, the last one pressed."
+       generic @301,365,758,18
+        text @301,365,7.31,18 t="•"
+        text @316.31,365,742.69,18 t="The preview card is a HoverCard: the state keeps one HoverModel per chip."
+      generic #source-citation-basic:code @301,395,758,36
+       button #source-citation-basic:code:header @301,395,758,36 lb="Code" tab
+        image #source-citation-basic:code:header:chevron @313,406,14,14 deco
+        text @335,405,712,16 t="Code"
+       generic #source-citation-basic:code:wrap @301,431,758,0

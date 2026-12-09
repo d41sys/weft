@@ -118,8 +118,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,571
-    generic #page-ai-workspace-block @280,68,800,555
+   generic @272,60,816,573
+    generic #page-ai-workspace-block @280,68,800,557
      generic @280,68,800,92
       heading @280,68,800,34 t="AiWorkspaceBlock"
       text @280,110,800,22 t="An AI chat app: a rail, the conversations, the model, the agent's steps and a composer."
@@ -127,13 +127,13 @@ generic @0,0,1100,900
        generic @280,140,53.06,20
         text @289,143,35.06,14 t="Blocks"
        text @341.06,142,144.38,16 t="weft_kit::AiWorkspaceBlock"
-     generic #ai-workspace-block-basic @280,184,800,439
+     generic #ai-workspace-block-basic @280,184,800,441
       generic @301,205,758,42
        heading @301,205,758,22 t="AI desktop client"
        text @301,229,758,18 t="A navigation rail, the thread list, a conversation with reasoning and a tool call, and the composer."
-      generic @301,259,758,265
-       generic @301,259,758,265
-        region #ai-ws @301,259,758,235 lb="AI desktop workspace"
+      generic @301,259,758,267
+       generic @301,259,758,267
+        region #ai-ws @301,259,758,237 lb="AI desktop workspace"
          navigation #ai-ws:rail @312,270,44,186 lb="Navigation rail"
           generic @313,277,42,110
            generic @313,277,42,34
@@ -165,8 +165,8 @@ generic @0,0,1100,900
           listitem #ai-ws:th:2 @366,379,156,41 lb="Release v0.2 notes" tab
            text @374,385,140,14 t="Release v0.2 notes"
            text @374,400,140,14 t="Yesterday"
-         generic @532,270,1,213
-         generic @543,270,505,213
+         generic @532,270,1,215
+         generic @543,270,505,215
           generic @543,270,505,20
            text @543,272,396.47,16 t="Metal 120Hz shader"
            generic @947.47,270,100.53,20
@@ -178,32 +178,34 @@ generic @0,0,1100,900
             image @578,310,14,14 deco
             text @600,309,435,16 t="Thought for 1.1s · 2 steps"
            generic #ai-ws:reason:wrap @544,335,503,0
-          region #ai-ws:tool @543,344,505,95 lb="Tool cargo_bench"
-           generic @544,345,503,34
-            image @556,355.5,13,13 deco
-            text @577,355,359.61,14 t="cargo_bench"
-            text @944.61,355,41.73,14 t="2.39 ms"
-            generic @994.34,352,45.66,20
-             text @1003.34,355,27.66,14 t="Done"
-           generic @544,379,503,1
-           generic @544,380,503,58
-            generic @556,392,479,14
-             text @556,392,36,14 t="Args"
-             text @600,392,435,14 t="crate = \"weft-kit\", target = \"metal\""
-            generic @556,412,479,14
-             text @556,412,36,14 t="Out"
-             text @600,412,435,14 t="120.0 FPS, 2.39 ms p99, 0 drops"
-          generic @543,447,505,36
-           textbox #ai-ws:draft @555,457.5,455,15 v="" ph="Ask Weft Agent anything…" tab sc=0,0,0,0 end
-           button #ai-ws:send @1016,451,28,28 lb="Send prompt" tab
-            image @1023,458,14,14 deco
-        text #ai-ws-note @301,506,758,18 t="Thread 1"
-      generic @301,536,758,18
-       generic @301,536,758,18
-        text @301,536,7.31,18 t="•"
-        text @316.31,536,742.69,18 t="The block is a layout of kit modules; it does not use the Workspace panel."
-      generic #ai-workspace-block-basic:code @301,566,758,36
-       button #ai-workspace-block-basic:code:header @301,566,758,36 lb="Code" tab
-        image #ai-workspace-block-basic:code:header:chevron @313,577,14,14 deco
-        text @335,576,712,16 t="Code"
-       generic #ai-workspace-block-basic:code:wrap @301,602,758,0
+          region #ai-ws:tool @543,344,505,97 lb="Tool cargo_bench"
+           generic @544,345,503,36
+            image @556,356.5,13,13 deco
+            text @577,356,334.61,14 t="cargo_bench"
+            text @919.61,356,41.73,14 t="2.39 ms"
+            generic #ai-ws:tool:mark:Done @969.34,355,16,16
+             image @969.84,355.5,15,15 deco
+            generic #ai-ws:tool:status @993.34,353,45.66,20
+             text @1002.34,356,27.66,14 t="Done"
+           generic @544,381,503,1
+           generic #ai-ws:tool:body @544,382,503,58
+            generic @556,394,479,14
+             text @556,394,36,14 t="Args"
+             text @600,394,435,14 t="crate = \"weft-kit\", target = \"metal\""
+            generic @556,414,479,14
+             text @556,414,36,14 t="Out"
+             text #ai-ws:tool:out:Done @600,414,435,14 t="120.0 FPS, 2.39 ms p99, 0 drops"
+          generic @543,449,505,36
+           textbox #ai-ws:draft @555,459.5,455,15 v="" ph="Ask Weft Agent anything…" tab sc=0,0,0,0 end
+           button #ai-ws:send @1016,453,28,28 lb="Send prompt" tab
+            image @1023,460,14,14 deco
+        text #ai-ws-note @301,508,758,18 t="Thread 1"
+      generic @301,538,758,18
+       generic @301,538,758,18
+        text @301,538,7.31,18 t="•"
+        text @316.31,538,742.69,18 t="The block is a layout of kit modules; it does not use the Workspace panel."
+      generic #ai-workspace-block-basic:code @301,568,758,36
+       button #ai-workspace-block-basic:code:header @301,568,758,36 lb="Code" tab
+        image #ai-workspace-block-basic:code:header:chevron @313,579,14,14 deco
+        text @335,578,712,16 t="Code"
+       generic #ai-workspace-block-basic:code:wrap @301,604,758,0

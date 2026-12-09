@@ -14,7 +14,10 @@ use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::divider::Divider;
-use crate::look::{Action, Handler, control_border, reveal_slip, tone_color, tone_ink};
+use crate::look::{
+    Action, Handler, Travel, control_border, eased_height, reveal_slip, switch_in, tone_color,
+    tone_ink,
+};
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::{Tag, TagSize};
 use crate::telemetry::{CategoryBar, CategorySlice};
@@ -735,6 +738,8 @@ impl HandoffStatus {
 }
 
 /// Agent-to-human or specialist handoff escalation card with confidence badge and action bar.
+/// The decisions show while the handoff is pending; once it is decided they give way to the
+/// decision, which slips in where they were.
 pub struct AgentHandoffCard<S> {
     key: Key,
     from_agent: String,
@@ -785,7 +790,7 @@ impl<S: 'static> AgentHandoffCard<S> {
         let k = self.key.as_str().to_owned();
         let st_tone = self.status.tone();
 
-        let route_bar = wrap_row()
+        let mut route_bar = wrap_row()
             .w_full()
             .align(Align::Center)
             .gap(6.0)
@@ -807,8 +812,11 @@ impl<S: 'static> AgentHandoffCard<S> {
                     .icon(Builtin::Shield)
                     .build(cx),
             )
-            .child(el().grow(1.0))
-            .child(Tag::new(self.status.label()).tone(st_tone).build(cx));
+            .child(el().grow(1.0));
+        // Pending, the state is a tag up here; decided, it is the line the decisions give way to.
+        if self.status == HandoffStatus::Pending {
+            route_bar = route_bar.child(Tag::new(self.status.label()).tone(st_tone).build(cx));
+        }
 
         let excerpt_box = card_frame(t, CardStyle::Sunken, col())
             .w_full()
@@ -842,42 +850,75 @@ impl<S: 'static> AgentHandoffCard<S> {
                     .color(c.text_body),
             );
 
+        // The decision line (keyed by `switch_in` below) takes the focus from the button that
+        // made it, which goes.
+        let decision_key = format!("{k}:footer:1");
         let make_btn = |suffix: &str, label: &str, primary: bool, target: HandoffStatus| {
             let mut b = Button::new(format!("{k}-{suffix}"), label)
                 .size(ButtonSize::Small)
-                .variant(if primary || self.status == target {
+                .variant(if primary {
                     ButtonVariant::Primary
                 } else {
                     ButtonVariant::Secondary
                 });
             if let Some(cb) = self.on_decision.clone() {
-                b = b.on_press(move |s, a| cb(s, a, target));
+                let to = decision_key.clone();
+                b = b.on_press(move |s, a| {
+                    cb(s, a, target);
+                    a.focus(to.as_str());
+                });
             }
             b.build(cx)
         };
 
-        let actions = wrap_row()
-            .w_full()
-            .align(Align::Center)
-            .gap(8.0)
-            .child(make_btn(
-                "accept",
-                "Accept handoff",
-                self.status == HandoffStatus::Pending,
-                HandoffStatus::Accepted,
-            ))
-            .child(make_btn(
-                "redirect",
-                "Redirect",
-                false,
-                HandoffStatus::Redirected,
-            ))
-            .child(make_btn(
-                "takeover",
-                "Take over",
-                false,
-                HandoffStatus::TakenOver,
-            ));
+        let footer = if self.status == HandoffStatus::Pending {
+            wrap_row()
+                .w_full()
+                .align(Align::Center)
+                .gap(8.0)
+                .child(make_btn(
+                    "accept",
+                    "Accept handoff",
+                    true,
+                    HandoffStatus::Accepted,
+                ))
+                .child(make_btn(
+                    "redirect",
+                    "Redirect",
+                    false,
+                    HandoffStatus::Redirected,
+                ))
+                .child(make_btn(
+                    "takeover",
+                    "Take over",
+                    false,
+                    HandoffStatus::TakenOver,
+                ))
+        } else {
+            let hue = tone_color(t, st_tone);
+            let glyph = match self.status {
+                HandoffStatus::Accepted => Builtin::CircleCheck,
+                HandoffStatus::Redirected => Builtin::ArrowRight,
+                _ => Builtin::User,
+            };
+            row()
+                .role(Role::Status)
+                .label(self.status.label())
+                .focusable()
+                .w_full()
+                .h(28.0)
+                .align(Align::Center)
+                .gap(t.spacing.s2)
+                .child(icon(glyph).size(15.0).color(hue).el().a11y_hidden(true))
+                .child(
+                    text(self.status.label())
+                        .font_size(t.text.sm.size)
+                        .weight(t.text.weight.medium)
+                        .color(c.text_strong)
+                        .a11y_hidden(true),
+                )
+        };
+        let decided = u8::from(self.status != HandoffStatus::Pending);
 
         card_frame(t, CardStyle::Raised, col())
             .key(self.key)
@@ -886,7 +927,14 @@ impl<S: 'static> AgentHandoffCard<S> {
             .gap(12.0)
             .child(route_bar)
             .child(excerpt_box)
-            .child(actions)
+            .child(eased_height(
+                col().key(format!("{k}:footer")).w_full().child(switch_in(
+                    format!("{k}:footer:{decided}"),
+                    Travel::between(Some(0), usize::from(decided)),
+                    t,
+                    footer,
+                )),
+            ))
     }
 }
 

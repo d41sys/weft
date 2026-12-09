@@ -14,11 +14,12 @@ use crate::avatar::Avatar;
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::data_theme::{DataMode, series_color};
 use crate::divider::Divider;
 use crate::input_shell::InputShell;
 use crate::look::{
     Action, Handler, Press, Pressing, held, hover, input_font_size, pressable, quick, reveal_slip,
-    selected_fill, selection_mark, slip_spring,
+    selected_fill, selection_mark, slip_spring, tone_color,
 };
 use crate::persona::derive_initials;
 use crate::segment_track::{Segment, SegmentTrack};
@@ -327,6 +328,8 @@ pub struct ReactionItem {
     pub count: u32,
     /// Whether the current user has toggled this reaction on.
     pub reacted: bool,
+    /// The reaction's hue; `None` takes the next colour of the theme's categorical palette.
+    pub tone: Option<Tone>,
 }
 
 impl ReactionItem {
@@ -344,11 +347,22 @@ impl ReactionItem {
             icon,
             count,
             reacted,
+            tone: None,
         }
+    }
+
+    /// Gives the reaction the hue of `tone` instead of its place in the palette.
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = Some(tone);
+        self
     }
 }
 
-/// Interactive reaction chip bar with live toggle counts. Each chip is keyed `{key}:{id}`.
+/// Interactive reaction chip bar with live toggle counts. Each chip is a toggle [`Tag`] keyed
+/// `{key}:{id}`, in the reaction's own hue (its [`ReactionItem::tone`], or the theme's
+/// categorical palette in turn): the icon is always in it, and a reaction the user made is
+/// washed in it. A toggled count rolls to its new number (up when added, down when taken back)
+/// and the icon pops.
 pub struct ReactionBar<S> {
     key: Key,
     items: Vec<ReactionItem>,
@@ -376,16 +390,24 @@ impl<S: 'static> ReactionBar<S> {
 
     /// Builds the reaction bar element.
     pub fn build(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let n = self.items.len();
         let mut bar = wrap_row()
             .key(self.key.clone())
             .gap(6.0)
             .align(Align::Center);
-        for item in self.items {
+        for (i, item) in self.items.into_iter().enumerate() {
+            let hue = item.tone.map_or_else(
+                || series_color(t, DataMode::Categorical, i, n),
+                |tone| tone_color(t, tone),
+            );
             let mut chip = Tag::new(item.count.to_string())
                 .key(format!("{}:{}", self.key, item.id))
                 .size(TagSize::Medium)
                 .icon(item.icon)
-                .selected(item.reacted);
+                .hue(hue)
+                .selected(item.reacted)
+                .roll(item.reacted);
             if let Some(cb) = &self.on_toggle {
                 let f = Rc::clone(cb);
                 let id = item.id;

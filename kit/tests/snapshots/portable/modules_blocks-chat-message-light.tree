@@ -234,10 +234,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 sc=0,0,0,200
    generic #content-top @272,60,816,0
-   generic @272,60,816,744
-    generic #page-chat-message @280,68,800,728
+   generic @272,60,816,1028
+    generic #page-chat-message @280,68,800,1012
      generic @280,68,800,95
       heading @280,68,800,34 t="ChatMessage"
       text @280,110,800,22 t="A chat message: avatar, sender, role badge, time, body and a footer for actions."
@@ -260,63 +260,99 @@ generic @0,0,1100,900
          image @314,273,30,30 lb="Ada Lovelace"
           generic @314,273,30,30
            text @321.63,281,14.74,14 t="AL"
-         generic @354,273,692,37
+         generic #chat-message-user:content @354,273,692,37
           generic @354,273,692,16
            text @354,273,84.34,16 t="Ada Lovelace"
            generic @444.34,281,569.5,0
            text @1019.84,274,26.16,14 t="10:14"
-          text @354,294,692,16 t="Can you check idle wakeups across the new indicators?"
+          text #chat-message-user:body @354,294,692,16 t="Can you check idle wakeups across the new indicators?"
         listitem #chat-message-assistant @301,333,758,63 lb="Weft Assistant, 10:14"
          image @314,344,30,30 lb="Weft Assistant"
           generic @314,344,30,30
            text @319.42,352,19.16,14 t="WA"
-         generic @354,344,692,41
+         generic #chat-message-assistant:content @354,344,692,41
           generic @354,344,692,20
            text @354,346,91.57,16 t="Weft Assistant"
            generic @451.57,344,49.35,20
             text @460.57,347,31.35,14 t="Agent"
            generic @506.92,354,506.92,0
            text @1019.84,347,26.16,14 t="10:14"
-          text @354,369,692,16 t="Verified: the typing, working and voice indicators draw no frames while idle or under reduced motion."
+          text #chat-message-assistant:body @354,369,692,16 t="Verified: the typing, working and voice indicators draw no frames while idle or under reduced motion."
         listitem #chat-message-system @301,408,758,63 lb="System, 10:15"
          image @314,419,30,30 lb="System"
           generic @314,419,30,30
            text @325.29,427,7.41,14 t="S"
-         generic @354,419,692,41
+         generic #chat-message-system:content @354,419,692,41
           generic @354,419,692,20
            text @354,421,47.1,16 t="System"
            generic @407.1,419,57.23,20
             text @416.1,422,39.23,14 t="System"
            generic @470.32,429,544.09,0
            text @1020.42,422,25.58,14 t="10:15"
-          text @354,444,692,16 t="Ana joined the conversation."
+          text #chat-message-system:body @354,444,692,16 t="Ana joined the conversation."
       generic #chat-message-roles:code @301,483,758,36
        button #chat-message-roles:code:header @301,483,758,36 lb="Code" tab
         image #chat-message-roles:code:header:chevron @313,494,14,14 deco
         text @335,493,712,16 t="Code"
        generic #chat-message-roles:code:wrap @301,519,758,0
-     generic #chat-message-footer @280,564,800,232
+     generic #chat-message-footer @280,564,800,233
       generic @301,585,758,42
-       heading @301,585,758,22 t="With a footer"
-       text @301,609,758,18 t="The footer slot takes the app's actions: copy, rate, retry."
-      generic @301,639,758,88
-       listitem #chat-message-actions @301,639,758,88 lb="Weft Assistant, 10:16"
+       heading @301,585,758,22 t="Actions on hover"
+       text @301,609,758,18 t="The app's actions (copy, rate, retry) float at the top end while the pointer is on the message or the focus is in it."
+      generic @301,639,758,59
+       listitem #chat-message-actions @301,639,758,59 lb="Weft Assistant, 10:16"
         image @314,650,30,30 lb="Weft Assistant"
          generic @314,650,30,30
           text @319.42,658,19.16,14 t="WA"
-        generic @354,650,692,66
+        generic #chat-message-actions:content @354,650,692,37
          generic @354,650,692,16
           text @354,650,91.57,16 t="Weft Assistant"
           generic @451.57,658,562.55,0
           text @1020.12,651,25.88,14 t="10:16"
-         text @354,671,692,16 t="Here is the summary of the thread, with the three open questions at the end."
-         generic @354,692,692,24
-          button #chat-message-actions:copy @354,692,24,24 lb="Copy message" tab
-           image @359,697,14,14 deco
-          button #chat-message-actions:like @380,692,24,24 lb="Good answer" tab
-           image @385,697,14,14 deco
-      generic #chat-message-footer:code @301,739,758,36
-       button #chat-message-footer:code:header @301,739,758,36 lb="Code" tab
-        image #chat-message-footer:code:header:chevron @313,750,14,14 deco
-        text @335,749,712,16 t="Code"
-       generic #chat-message-footer:code:wrap @301,775,758,0
+         text #chat-message-actions:body @354,671,692,16 t="Here is the summary of the thread, with the three open questions at the end."
+        generic #chat-message-actions:actions @998,644,56,30
+         generic @1001,647,50,24
+          button #chat-message-actions:copy @1001,647,24,24 lb="Copy message" tab
+           image @1006,652,14,14 deco
+          button #chat-message-actions:like @1027,647,24,24 lb="Good answer" tab
+           image @1032,652,14,14 deco
+      generic @301,710,758,18
+       generic @301,710,758,18
+        text @301,710,7.31,18 t="•"
+        text @316.31,710,742.69,18 t="footer still takes content that always shows under the body."
+      generic #chat-message-footer:code @301,740,758,36
+       button #chat-message-footer:code:header @301,740,758,36 lb="Code" tab
+        image #chat-message-footer:code:header:chevron @313,751,14,14 deco
+        text @335,750,712,16 t="Code"
+       generic #chat-message-footer:code:wrap @301,776,758,0
+     generic #chat-message-streaming @280,821,800,259
+      generic @301,842,758,42
+       heading @301,842,758,22 t="Streaming"
+       text @301,866,758,18 t="Before the first word the app's words shimmer; then a caret follows the last word and the bubble eases to each new height."
+      generic @301,896,758,115
+       generic @301,896,758,115
+        listitem #chat-message-stream @301,896,758,59 lb="Weft Assistant, 10:17"
+         image @314,907,30,30 lb="Weft Assistant"
+          generic @314,907,30,30
+           text @319.42,915,19.16,14 t="WA"
+         generic #chat-message-stream:content @354,907,692,37
+          generic @354,907,692,16
+           text @354,907,91.57,16 t="Weft Assistant"
+           generic @451.57,915,563.15,0
+           text @1020.72,908,25.28,14 t="10:17"
+          generic #chat-message-stream:thinking @354,928,692,16
+           text @354,928,692,16 t="Thinking…"
+           generic #chat-message-stream:thinking:glow @396.79,928,78,16
+            text #chat-message-stream:thinking:glow:words @354,928,65.65,16 t="Thinking…"
+           generic #chat-message-stream:thinking:band @416.29,928,39,16
+            text #chat-message-stream:thinking:band:words @354,928,65.65,16 t="Thinking…"
+        generic @301,967,758,32
+         button #chat-message-replay @301,967,85.85,32 lb="Replay" dis
+          image @313,976,14,14 deco dis
+          text @333,975,41.85,16 t="Replay" dis
+        generic #chat-message-stream-clock @301,1011,758,0
+      generic #chat-message-streaming:code @301,1023,758,36
+       button #chat-message-streaming:code:header @301,1023,758,36 lb="Code" tab
+        image #chat-message-streaming:code:header:chevron @313,1034,14,14 deco
+        text @335,1033,712,16 t="Code"
+       generic #chat-message-streaming:code:wrap @301,1059,758,0

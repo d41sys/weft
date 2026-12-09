@@ -97,6 +97,11 @@ impl Motion {
         self.repeat.is_some()
     }
 
+    /// Whether it plays until the target changes (`Repeat::Forever`).
+    pub(crate) fn forever(self) -> bool {
+        matches!(self.repeat, Some((Repeat::Forever, _)))
+    }
+
     /// The motion at its start, `None` when there is nothing to move over (no time, or a
     /// spring that cannot be made sense of).
     fn start(self, from: f32, fade_cap: bool) -> Option<Run> {
