@@ -5,8 +5,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cursor, Cx, El, Family, Justify, Key, Role, col, el, icon, row,
-    text, text_field, wrap_row,
+    Act, Align, Builtin, Color, Cursor, Cx, El, Family, Justify, Key, Role, Track, col, el, icon,
+    row, text, text_field, wrap_row,
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
@@ -978,15 +978,16 @@ impl<S: 'static> PinPad<S> {
             );
         }
 
-        // A key of the pad: as wide as its share of the row, named for tools.
+        // Every key is a cell of a three-column grid, so the keys are all one width whatever
+        // is on them, and the rows line up.
         let key_btn = |id: &str, words: &str, lbl: &str, f: Option<Action<S>>| {
             let mut b = Button::new(format!("{}:{id}", self.key), words)
                 .variant(ButtonVariant::Secondary)
-                .size(ButtonSize::Small);
+                .size(ButtonSize::Large);
             if let Some(f) = f {
                 b = b.on_press(move |s, a| f(s, a));
             }
-            b.build(cx).label(lbl).w(0.0).grow(1.0)
+            b.build(cx).label(lbl).w_full()
         };
         let digit = |ch: char| -> Option<Action<S>> {
             self.on_digit.as_ref().map(|cb| {
@@ -995,35 +996,23 @@ impl<S: 'static> PinPad<S> {
             })
         };
 
-        let mut grid = col().w_full().gap(6.0);
-        for row_digits in [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9']] {
-            let mut r = row().w_full().gap(6.0);
-            for ch in row_digits {
-                r = r.child(key_btn(
-                    &ch.to_string(),
-                    &ch.to_string(),
-                    &format!("Digit {ch}"),
-                    digit(ch),
-                ));
-            }
-            grid = grid.child(r);
+        let mut grid = col().w_full().grid([Track::Fr(1.0); 3]).gap(t.spacing.s2);
+        for ch in ['1', '2', '3', '4', '5', '6', '7', '8', '9'] {
+            let words = ch.to_string();
+            grid = grid.child(key_btn(&words, &words, &format!("Digit {ch}"), digit(ch)));
         }
 
         let mut bs_b = IconButton::new(format!("{}:bs", self.key), "Backspace", Builtin::ArrowLeft)
             .variant(ButtonVariant::Secondary)
-            .size(ButtonSize::Small);
+            .size(ButtonSize::Large);
         if let Some(cb) = self.on_backspace {
             bs_b = bs_b.on_press(move |s, a| cb(s, a));
         }
 
-        grid = grid.child(
-            row()
-                .w_full()
-                .gap(6.0)
-                .child(key_btn("clear", "C", "Clear PIN", self.on_clear.clone()))
-                .child(key_btn("0", "0", "Digit 0", digit('0')))
-                .child(bs_b.build(cx).w(0.0).grow(1.0)),
-        );
+        grid = grid
+            .child(key_btn("clear", "C", "Clear PIN", self.on_clear.clone()))
+            .child(key_btn("0", "0", "Digit 0", digit('0')))
+            .child(bs_b.build(cx).w_full());
 
         col()
             .key(self.key)

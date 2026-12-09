@@ -2,11 +2,11 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Cx, El, Family, Key, KeyEvent, Role, col, el, row, text};
+use weft::{Act, Align, Cx, Edges, El, Family, Key, KeyEvent, Role, col, el, row, text};
 
 use crate::divider::Divider;
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::{Handler, hover, hover_selected, pressable, quick, selected_fill};
+use crate::look::{Handler, hover, hover_selected, pressable, quick, selected_fill, slip_spring};
 
 /// State for an [`InputOtp`] verification code field.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -210,6 +210,7 @@ impl<S: 'static> InputOtp<S> {
             let mut strip = InputShell::new()
                 .size(InputSize::Large)
                 .focused(group_focused)
+                .inner_focus(true)
                 .gap(0.0)
                 .pad_x(0.0, 0.0);
 
@@ -276,17 +277,24 @@ impl<S: 'static> InputOtp<S> {
                 } else if focused {
                     body = body.child(el().w(1.5).h(16.0).radius(1.0).fill(c.accent));
                 }
-                if focused {
-                    let r_inner = (t.radii.medium - 1.0).max(0.0);
-                    let left_r = if i == start { r_inner } else { 0.0 };
-                    let right_r = if i + 1 == end { r_inner } else { 0.0 };
-                    cell = cell
-                        .border(2.0, c.accent)
-                        .radius_corners([left_r, right_r, right_r, left_r]);
-                }
+                // The active cell is lifted by its fill and marked by an accent bar along its
+                // foot that grows in from the middle as the focus arrives; no outline.
+                let bar = el()
+                    .key(format!("{}:s{i}:bar", self.key))
+                    .h(2.0)
+                    .w(if focused { 20.0 } else { 0.0 })
+                    .radius(1.0)
+                    .fill(c.accent)
+                    .animate(slip_spring());
                 cell = cell
+                    .pad_edges(Edges {
+                        top: 0.0,
+                        right: 0.0,
+                        bottom: 5.0,
+                        left: 0.0,
+                    })
                     .child(body)
-                    .child(el().w_full().h(2.0).fill(weft::Color::TRANSPARENT));
+                    .child(row().w_full().h(2.0).center().child(bar));
                 strip = strip.child(pressable(t, cell, false).focus_ring(weft::Color::TRANSPARENT));
             }
             root = root.child(strip.build(cx).clip());
