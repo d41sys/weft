@@ -15,6 +15,8 @@ use crate::doc::{DocPage, Example, readout};
 pub struct Scrolling {
     pub marquee: ScrollerModel,
     pub carousel: [usize; 3],
+    /// The slide each carousel showed before, so a slide comes in from the way it went.
+    pub carousel_from: [Option<usize>; 3],
     pub strip_offset: usize,
     pub strip_picked: Option<usize>,
     pub feed_len: usize,
@@ -27,6 +29,7 @@ impl Default for Scrolling {
         Scrolling {
             marquee: ScrollerModel::new(),
             carousel: [0; 3],
+            carousel_from: [None; 3],
             strip_offset: 0,
             strip_picked: None,
             feed_len: 6,
@@ -207,15 +210,24 @@ pub fn carousel(s: &App, cx: &Cx) -> El<App> {
             (0..4).map(|n| slide(cx, n)).collect(),
             st.carousel[i],
         )
+        .previous(st.carousel_from[i])
         .height(160.0)
         .mode(mode)
-        .on_change(move |s: &mut App, _, n| s.motion_effects_theming.scrolling.carousel[i] = n)
+        .on_change(move |s: &mut App, _, n| {
+            let st = &mut s.motion_effects_theming.scrolling;
+            st.carousel_from[i] = Some(st.carousel[i]);
+            st.carousel[i] = n;
+        })
         .build(cx);
         let mut ex = Example::new(key, title, demo).code(format!(
             r#"Carousel::new("tour", "Tour", slides, s.slide)
+    .previous(s.slide_before)
     .height(160.0)
     .mode(CarouselMode::{title})
-    .on_change(|s: &mut App, _, i| s.slide = i)
+    .on_change(|s: &mut App, _, i| {{
+        s.slide_before = Some(s.slide);
+        s.slide = i;
+    }})
     .build(cx)"#
         ));
         ex = match mode {

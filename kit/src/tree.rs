@@ -176,10 +176,12 @@ pub struct TreeModel {
     index: HashMap<Rc<str>, usize>,
     roots: Vec<usize>,
     expanded: HashSet<usize>,
-    /// The branch opened last, whose rows unfold from it as they are shown
-    /// (`look::expand_row`), and its row.
+    /// The branch opened last whose rows are not shown yet (they may still be loading).
     opened: Option<usize>,
-    opened_row: Option<usize>,
+    /// The branch whose rows the last change of the rows showed, and its row: those rows
+    /// unfold from it (`look::expand_row`). Only that change: a row added under it later
+    /// just comes in.
+    opened_row: Option<(usize, usize)>,
     selection: Selection<String>,
     active: Option<String>,
     rows: Vec<Row>,
@@ -589,7 +591,11 @@ impl TreeModel {
         }
         self.opened_row = self
             .opened
-            .and_then(|o| rows.iter().position(|r| r.ix == o));
+            .filter(|&o| matches!(self.entries[o].children, Children::Loaded(_)))
+            .and_then(|o| Some((o, rows.iter().position(|r| r.ix == o)?)));
+        if self.opened_row.is_some() {
+            self.opened = None;
+        }
         self.row_ids = Rc::new(
             rows.iter()
                 .map(|r| Rc::clone(&self.entries[r.ix].node.id))
@@ -1195,8 +1201,7 @@ impl<S: 'static> Shared<S> {
         let again = node.id.to_string();
         let is_branch = node.branch;
         let unfold = m
-            .opened
-            .zip(m.opened_row)
+            .opened_row
             .filter(|&(o, at)| pos > at && m.is_under(r.ix, o))
             .map(|(_, at)| (pos - at - 1) as f32 * self.row_h);
         let line = expand_row(line, unfold);
