@@ -3691,7 +3691,9 @@ const BANNED_NAMES_REVERSED: &[&str] = &[
     "senilediugecafretninamuh",
 ];
 
-/// The `(line, name)` of each banned name in `text`, read with its separators removed.
+/// The `(line, name)` of each banned name in `text`, read with its separators removed. A name
+/// counts only where a word starts, so the end of one word and the start of the next ("over
+/// cell") are not read as a name.
 fn banned_names(text: &str) -> Vec<(usize, String)> {
     let names: Vec<String> = BANNED_NAMES_REVERSED
         .iter()
@@ -3699,15 +3701,26 @@ fn banned_names(text: &str) -> Vec<(usize, String)> {
         .collect();
     let mut hits = Vec::new();
     for (i, line) in text.lines().enumerate() {
-        let compact: String = line
-            .chars()
-            .filter(|c| !matches!(c, ' ' | '-' | '_' | '.'))
-            .flat_map(char::to_lowercase)
-            .collect();
+        let mut compact = String::new();
+        let mut word_starts = Vec::new();
+        let mut after_word = false;
+        for c in line.chars() {
+            if !matches!(c, ' ' | '-' | '_' | '.') {
+                if !after_word {
+                    word_starts.push(compact.len());
+                }
+                compact.extend(c.to_lowercase());
+            }
+            after_word = c.is_alphanumeric();
+        }
         hits.extend(
             names
                 .iter()
-                .filter(|n| compact.contains(n.as_str()))
+                .filter(|n| {
+                    compact
+                        .match_indices(n.as_str())
+                        .any(|(at, _)| word_starts.contains(&at))
+                })
                 .map(|n| (i + 1, n.clone())),
         );
     }
