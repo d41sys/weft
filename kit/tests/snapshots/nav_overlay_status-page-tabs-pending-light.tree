@@ -151,16 +151,16 @@ generic @0,0,1100,900 hov
     generic #nav:group:blocks:wrap @21,1965,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Navigation / PageTabs"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
+   text #top-bar-title @272,21,670,18 t="Navigation / PageTabs"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    generic #theme:glide @954,18,86,24
+     generic #theme:pre @954,18,56.67,24
      generic #theme:pill @1010.67,18,29.33,24
      generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
@@ -219,13 +219,13 @@ generic @0,0,1100,900 hov
       generic @301,525,758,76
        generic @301,525,758,76
         navigation #page-tabs-range @301,525,758,32 lb="Report range" sc=0,0,0,0 end
-         group #page-tabs-range:track @301,525,188.25,32 lb="Report range"
+         group #page-tabs-range:track @301,525,186.25,32 lb="Report range"
           link #page-tabs-range:0 @305,529,49.73,24 lb="Day"
            text @318,533,23.73,16 t="Day"
-          link #page-tabs-range:1 @356.73,529,60.26,24 lb="Week"
-           text @369.73,533,34.26,16 t="Week"
-          link #page-tabs-range:2 @419,529,66.25,24 lb="Month"
-           text @432,533,40.25,16 t="Month"
+          link #page-tabs-range:1 @355.73,529,60.26,24 lb="Week"
+           text @368.73,533,34.26,16 t="Week"
+          link #page-tabs-range:2 @417,529,66.25,24 lb="Month"
+           text @430,533,40.25,16 t="Month"
         generic @301,569,758,32
          button #page-tabs-arrive @301,569,101.81,32 lb="Page arrived" tab
           text @313,577,77.81,16 t="Page arrived"

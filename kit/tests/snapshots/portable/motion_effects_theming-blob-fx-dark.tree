@@ -121,16 +121,16 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,1455,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Effects / BlobFx"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
+   text #top-bar-title @272,21,670,18 t="Effects / BlobFx"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    generic #theme:glide @954,18,86,24
+     generic #theme:pre @954,18,56.67,24
      generic #theme:pill @1010.67,18,29.33,24
      generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
@@ -194,17 +194,17 @@ generic @0,0,1100,900
          button #blob-fx-shuffle @387.27,514,109.7,32 lb="New blobs" tab
           image @399.27,523,14,14 deco
           text @419.27,522,65.7,16 t="New blobs"
-         radiogroup #blob-fx-count @512.97,514,176,32 lb="Blobs"
-          generic #blob-fx-count:glide @516.97,518,168,24
-           generic #blob-fx-count:pre @516.97,518,110.67,24
-           generic #blob-fx-count:pill @627.64,518,57.33,24
-           generic #blob-fx-count:post @684.97,518,0,24
+         radiogroup #blob-fx-count @512.97,514,178,32 lb="Blobs"
+          generic #blob-fx-count:glide @516.97,518,170,24
+           generic #blob-fx-count:pre @516.97,518,112.67,24
+           generic #blob-fx-count:pill @629.64,518,57.33,24
+           generic #blob-fx-count:post @686.97,518,0,24
           radio #blob-fx-count:0 @516.97,518,56,24 lb="3" ck=false tab
            text @540.9,522,8.15,16 t="3"
-          radio #blob-fx-count:1 @572.97,518,56,24 lb="5" ck=false tab
-           text @597.05,522,7.84,16 t="5"
-          radio #blob-fx-count:2 @628.97,518,56,24 lb="8" ck tab
-           text @652.81,522,8.32,16 t="8"
+          radio #blob-fx-count:1 @573.97,518,56,24 lb="5" ck=false tab
+           text @598.05,522,7.84,16 t="5"
+          radio #blob-fx-count:2 @630.97,518,56,24 lb="8" ck tab
+           text @654.81,522,8.32,16 t="8"
       generic @301,558,758,18
        generic @301,558,758,18
         text @301,558,7.31,18 t="•"

@@ -99,16 +99,16 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,1081,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Motion / ExpandableToolbar"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
+   text #top-bar-title @272,21,670,18 t="Motion / ExpandableToolbar"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    generic #theme:glide @954,18,86,24
+     generic #theme:pre @954,18,56.67,24
      generic #theme:pill @1010.67,18,29.33,24
      generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
@@ -150,12 +150,12 @@ generic @0,0,1100,900
           button #expandable-toolbar-demo-tool-0 @318,392,87.22,24 lb="Search" tab
            image @331,398,12,12 deco
            text @349,396,43.22,16 t="Search"
-          button #expandable-toolbar-demo-tool-1 @407.22,392,86.64,24 lb="Layout" tab
-           image @420.22,398,12,12 deco
-           text @438.22,396,42.64,16 t="Layout"
-          button #expandable-toolbar-demo-tool-2 @495.86,392,79.89,24 lb="Share" tab
-           image @508.86,398,12,12 deco
-           text @526.86,396,35.89,16 t="Share"
+          button #expandable-toolbar-demo-tool-1 @406.22,392,86.64,24 lb="Layout" tab
+           image @419.22,398,12,12 deco
+           text @437.22,396,42.64,16 t="Layout"
+          button #expandable-toolbar-demo-tool-2 @493.86,392,79.89,24 lb="Share" tab
+           image @506.86,398,12,12 deco
+           text @524.86,396,35.89,16 t="Share"
         generic @301,445,758,18
          text #expandable-toolbar-note @301,445,85.32,18 t="Ran Split right"
       generic @301,475,758,18

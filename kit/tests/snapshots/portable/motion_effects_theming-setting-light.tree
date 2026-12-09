@@ -89,16 +89,16 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,911,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Theming / Setting"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
+   text #top-bar-title @272,21,670,18 t="Theming / Setting"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    generic #theme:glide @954,18,86,24
+     generic #theme:pre @954,18,56.67,24
      generic #theme:pill @1010.67,18,29.33,24
      generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
@@ -140,18 +140,18 @@ generic @0,0,1100,900
             generic #setting-notify:post @1039,334,0,0
          generic @302,362,756,1
          generic @302,363,756,60
-          generic @318,377,475.6,32
-           text @318,377,475.6,16 t="Digest"
-           text @318,395,475.6,14 t="A summary of what you missed."
-          radiogroup #setting-digest @809.6,375,232.4,36 lb="Digest"
-           generic #setting-digest:glide @813.6,379,224.4,28
-            generic #setting-digest:pre @813.6,379,74.13,28
-            generic #setting-digest:pill @887.73,379,76.13,28
-            generic #setting-digest:post @963.87,379,74.13,28
-           radio #setting-digest:0 @813.6,379,74.8,28 lb="Daily" ck=false tab
-            text @835.56,385,30.88,16 t="Daily"
-           radio #setting-digest:1 @888.4,379,74.8,28 lb="Weekly" ck tab
-            text @902.53,385,46.54,16 t="Weekly"
+          generic @318,377,473.6,32
+           text @318,377,473.6,16 t="Digest"
+           text @318,395,473.6,14 t="A summary of what you missed."
+          radiogroup #setting-digest @807.6,375,234.4,36 lb="Digest"
+           generic #setting-digest:glide @811.6,379,226.4,28
+            generic #setting-digest:pre @811.6,379,75.13,28
+            generic #setting-digest:pill @886.73,379,76.13,28
+            generic #setting-digest:post @962.87,379,75.13,28
+           radio #setting-digest:0 @811.6,379,74.8,28 lb="Daily" ck=false tab
+            text @833.56,385,30.88,16 t="Daily"
+           radio #setting-digest:1 @887.4,379,74.8,28 lb="Weekly" ck tab
+            text @901.53,385,46.54,16 t="Weekly"
            radio #setting-digest:2 @963.2,379,74.8,28 lb="Never" ck=false tab
             text @982.05,385,37.11,16 t="Never"
          generic @302,423,756,1

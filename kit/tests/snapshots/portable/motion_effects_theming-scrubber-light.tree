@@ -99,16 +99,16 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,1081,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Motion / Scrubber"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
+   text #top-bar-title @272,21,670,18 t="Motion / Scrubber"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    generic #theme:glide @954,18,86,24
+     generic #theme:pre @954,18,56.67,24
      generic #theme:pill @1010.67,18,29.33,24
      generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
@@ -137,14 +137,14 @@ generic @0,0,1100,900
           text @350,278,77.08,16 t="Edit timeline"
           generic @435.08,275,119.4,22
            text #scrubber-demo:timecode @444.08,279,101.4,14 t="00:04.16 / 00:12.00"
-          generic @562.48,286,318.59,0
-          button #scrubber-demo:seek-back @889.07,274,24,24 lb="Step backward" tab
-           image @894.07,279,14,14 deco
-          button #scrubber-demo:seek-fwd @921.07,274,24,24 lb="Step forward" tab
-           image @926.07,279,14,14 deco
-          group #scrubber-demo:zoom @953.07,272,92.93,28 lb="Zoom"
-           button #scrubber-demo:zoom-1 @957.07,276,40.24,20 lb="Zoom 1×" ck tab
-            text @970.07,278,14.24,16 t="1×"
+          generic @562.48,286,319.59,0
+          button #scrubber-demo:seek-back @890.07,274,24,24 lb="Step backward" tab
+           image @895.07,279,14,14 deco
+          button #scrubber-demo:seek-fwd @922.07,274,24,24 lb="Step forward" tab
+           image @927.07,279,14,14 deco
+          group #scrubber-demo:zoom @954.07,272,91.93,28 lb="Zoom"
+           button #scrubber-demo:zoom-1 @958.07,276,40.24,20 lb="Zoom 1×" ck tab
+            text @971.07,278,14.24,16 t="1×"
            button #scrubber-demo:zoom-2 @999.31,276,42.69,20 lb="Zoom 2×" ck=false tab
             text @1012.31,278,16.69,16 t="2×"
          generic @314,310,732,146

@@ -151,16 +151,16 @@ generic @0,0,1100,900 hov
     generic #nav:group:blocks:wrap @21,1965,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Navigation / Tabs"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
+   text #top-bar-title @272,21,670,18 t="Navigation / Tabs"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    generic #theme:glide @954,18,86,24
+     generic #theme:pre @954,18,56.67,24
      generic #theme:pill @1010.67,18,29.33,24
      generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
@@ -223,12 +223,12 @@ generic @0,0,1100,900 hov
        tablist #tabs-pill @301,577,758,36 lb="Period"
         tab #tabs-pill:0 @305,581,50.04,28 lb="Day"
          text @318,587,24.04,16 t="Day"
-        tab #tabs-pill:1 @357.04,581,61.38,28 lb="Week" tab
-         text @370.04,587,35.38,16 t="Week"
-        tab #tabs-pill:2 @420.42,581,65.79,28 lb="Month"
-         text @433.42,587,39.79,16 t="Month"
-        tab #tabs-pill:3 @488.21,581,73.4,28 lb="Quarter" dis
-         text @501.21,587,47.4,16 t="Quarter" dis
+        tab #tabs-pill:1 @356.04,581,61.38,28 lb="Week" tab
+         text @369.04,587,35.38,16 t="Week"
+        tab #tabs-pill:2 @418.42,581,65.79,28 lb="Month"
+         text @431.42,587,39.79,16 t="Month"
+        tab #tabs-pill:3 @485.21,581,73.4,28 lb="Quarter" dis
+         text @498.21,587,47.4,16 t="Quarter" dis
       generic @301,625,758,18
        generic @301,625,758,18
         text @301,625,7.31,18 t="•"

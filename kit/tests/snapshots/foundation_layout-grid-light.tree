@@ -97,16 +97,16 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,1047,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Layout / Grid"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
+   text #top-bar-title @272,21,670,18 t="Layout / Grid"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    generic #theme:glide @954,18,86,24
+     generic #theme:pre @954,18,56.67,24
      generic #theme:pill @1010.67,18,29.33,24
      generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
@@ -166,14 +166,14 @@ generic @0,0,1100,900
         radiogroup #grid-width @301,535,758,32 lb="Width of the grid"
          generic #grid-width:glide @305,539,750,24
           generic #grid-width:pre @305,539,0,24
-          generic #grid-width:pill @305,539,251.33,24
-          generic #grid-width:post @556.33,539,498.67,24
-         radio #grid-width:0 @305,539,250,24 lb="640 px" ck tab
-          text @407.9,543,44.19,16 t="640 px"
-         radio #grid-width:1 @555,539,250,24 lb="420 px" ck=false tab
+          generic #grid-width:pill @305,539,250.67,24
+          generic #grid-width:post @555.67,539,499.33,24
+         radio #grid-width:0 @305,539,249.33,24 lb="640 px" ck tab
+          text @407.57,543,44.19,16 t="640 px"
+         radio #grid-width:1 @555.33,539,249.33,24 lb="420 px" ck=false tab
           text @658.5,543,43,16 t="420 px"
-         radio #grid-width:2 @805,539,250,24 lb="260 px" ck=false tab
-          text @908.54,543,42.93,16 t="260 px"
+         radio #grid-width:2 @805.67,539,249.33,24 lb="260 px" ck=false tab
+          text @908.87,543,42.93,16 t="260 px"
         generic @301,579,640,100
          generic #grid-fit @301,579,640,100
           generic @301,579,151,44

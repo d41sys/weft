@@ -97,16 +97,16 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,1047,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Layout / Flex"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
+   text #top-bar-title @272,21,670,18 t="Layout / Flex"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    generic #theme:glide @954,18,86,24
+     generic #theme:pre @954,18,56.67,24
      generic #theme:pill @1010.67,18,29.33,24
      generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
@@ -134,41 +134,41 @@ generic @0,0,1100,900
       generic @301,261,758,318
        generic @301,261,758,318
         generic @301,261,758,76
-         radiogroup #flex-axis @301,261,157.6,32 lb="Axis"
-          generic #flex-axis:glide @305,265,149.6,24
+         radiogroup #flex-axis @301,261,158.6,32 lb="Axis"
+          generic #flex-axis:glide @305,265,150.6,24
            generic #flex-axis:pre @305,265,0,24
            generic #flex-axis:pill @305,265,75.8,24
-           generic #flex-axis:post @380.8,265,73.8,24
+           generic #flex-axis:post @380.8,265,74.8,24
           radio #flex-axis:0 @305,265,74.8,24 lb="Row" ck tab
            text @329.05,269,26.7,16 t="Row"
-          radio #flex-axis:1 @379.8,265,74.8,24 lb="Column" ck=false tab
-           text @393.46,269,47.47,16 t="Column"
-         radiogroup #flex-horizontal @470.6,261,338.4,32 lb="Horizontal"
-          generic #flex-horizontal:glide @474.6,265,330.4,24
-           generic #flex-horizontal:pre @474.6,265,246.3,24
-           generic #flex-horizontal:pill @720.9,265,84.1,24
-           generic #flex-horizontal:post @805,265,0,24
-          radio #flex-horizontal:0 @474.6,265,82.6,24 lb="Start" ck=false tab
-           text @500.55,269,30.7,16 t="Start"
-          radio #flex-horizontal:1 @557.2,265,82.6,24 lb="Center" ck=false tab
-           text @577.51,269,41.99,16 t="Center"
-          radio #flex-horizontal:2 @639.8,265,82.6,24 lb="End" ck=false tab
-           text @669.3,269,23.6,16 t="End"
-          radio #flex-horizontal:3 @722.4,265,82.6,24 lb="Between" ck tab
-           text @736.31,269,54.78,16 t="Between"
-         radiogroup #flex-vertical @301,305,338.4,32 lb="Vertical"
-          generic #flex-vertical:glide @305,309,330.4,24
-           generic #flex-vertical:pre @305,309,82.1,24
-           generic #flex-vertical:pill @387.1,309,84.1,24
-           generic #flex-vertical:post @471.2,309,164.2,24
+          radio #flex-axis:1 @380.8,265,74.8,24 lb="Column" ck=false tab
+           text @394.46,269,47.47,16 t="Column"
+         radiogroup #flex-horizontal @471.6,261,341.4,32 lb="Horizontal"
+          generic #flex-horizontal:glide @475.6,265,333.4,24
+           generic #flex-horizontal:pre @475.6,265,249.3,24
+           generic #flex-horizontal:pill @724.9,265,84.1,24
+           generic #flex-horizontal:post @809,265,0,24
+          radio #flex-horizontal:0 @475.6,265,82.6,24 lb="Start" ck=false tab
+           text @501.55,269,30.7,16 t="Start"
+          radio #flex-horizontal:1 @559.2,265,82.6,24 lb="Center" ck=false tab
+           text @579.51,269,41.99,16 t="Center"
+          radio #flex-horizontal:2 @642.8,265,82.6,24 lb="End" ck=false tab
+           text @672.3,269,23.6,16 t="End"
+          radio #flex-horizontal:3 @726.4,265,82.6,24 lb="Between" ck tab
+           text @740.31,269,54.78,16 t="Between"
+         radiogroup #flex-vertical @301,305,341.4,32 lb="Vertical"
+          generic #flex-vertical:glide @305,309,333.4,24
+           generic #flex-vertical:pre @305,309,83.1,24
+           generic #flex-vertical:pill @388.1,309,84.1,24
+           generic #flex-vertical:post @472.2,309,166.2,24
           radio #flex-vertical:0 @305,309,82.6,24 lb="Start" ck=false tab
            text @330.95,313,30.7,16 t="Start"
-          radio #flex-vertical:1 @387.6,309,82.6,24 lb="Center" ck tab
-           text @407.5,313,42.8,16 t="Center"
-          radio #flex-vertical:2 @470.2,309,82.6,24 lb="End" ck=false tab
-           text @499.7,313,23.6,16 t="End"
-          radio #flex-vertical:3 @552.8,309,82.6,24 lb="Stretch" ck=false tab
-           text @571.28,313,45.63,16 t="Stretch"
+          radio #flex-vertical:1 @388.6,309,82.6,24 lb="Center" ck tab
+           text @408.5,313,42.8,16 t="Center"
+          radio #flex-vertical:2 @472.2,309,82.6,24 lb="End" ck=false tab
+           text @501.7,313,23.6,16 t="End"
+          radio #flex-vertical:3 @555.8,309,82.6,24 lb="Stretch" ck=false tab
+           text @574.28,313,45.63,16 t="Stretch"
         generic #flex-box @301,349,758,200
          generic @314,439,39.74,20
           text @323,442.5,21.74,13 t="One"
@@ -235,12 +235,12 @@ generic @0,0,1100,900
         radiogroup #flex-width @301,1071,758,32 lb="Width of the box"
          generic #flex-width:glide @305,1075,750,24
           generic #flex-width:pre @305,1075,0,24
-          generic #flex-width:pill @305,1075,376,24
-          generic #flex-width:post @681,1075,374,24
-         radio #flex-width:0 @305,1075,375,24 lb="600 px" ck tab
-          text @470.45,1079,44.11,16 t="600 px"
-         radio #flex-width:1 @680,1075,375,24 lb="360 px" ck=false tab
-          text @845.89,1079,43.22,16 t="360 px"
+          generic #flex-width:pill @305,1075,375.5,24
+          generic #flex-width:post @680.5,1075,374.5,24
+         radio #flex-width:0 @305,1075,374.5,24 lb="600 px" ck tab
+          text @470.2,1079,44.11,16 t="600 px"
+         radio #flex-width:1 @680.5,1075,374.5,24 lb="360 px" ck=false tab
+          text @846.14,1079,43.22,16 t="360 px"
         generic @301,1115,600,44
          generic #flex-responsive @301,1115,600,44
           generic @301,1115,194.67,44

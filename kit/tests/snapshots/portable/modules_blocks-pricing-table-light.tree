@@ -223,16 +223,16 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,3189,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Modules / PricingTable"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
+   text #top-bar-title @272,21,670,18 t="Modules / PricingTable"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    generic #theme:glide @954,18,86,24
+     generic #theme:pre @954,18,56.67,24
      generic #theme:pill @1010.67,18,29.33,24
      generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
@@ -256,13 +256,13 @@ generic @0,0,1100,900
        generic @301,259,758,252
         group #pricing @301,259,758,222 lb="Pricing plans"
          generic @301,259,758,32
-          tablist #pricing:cycle @301,259,156.83,32 lb="Billing cycle"
+          tablist #pricing:cycle @301,259,155.83,32 lb="Billing cycle"
            tab #pricing:cyc:Monthly @305,263,76.64,24 lb="Monthly" tab
             text @318,267,50.64,16 t="Monthly"
-           tab #pricing:cyc:Annual @383.64,263,70.19,24 lb="Annual" tab
-            text @396.64,267,44.19,16 t="Annual"
-          generic @465.83,265,71.49,20
-           text @474.83,268,53.49,14 t="Save 20%"
+           tab #pricing:cyc:Annual @382.64,263,70.19,24 lb="Annual" tab
+            text @395.64,267,44.19,16 t="Annual"
+          generic @464.83,265,71.49,20
+           text @473.83,268,53.49,14 t="Save 20%"
          generic @301,303,758,178
           generic @301,303,245.67,178
            generic @314,316,219.67,16

@@ -99,16 +99,16 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,1081,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Motion / DynamicIsland"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
+   text #top-bar-title @272,21,670,18 t="Motion / DynamicIsland"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    generic #theme:glide @954,18,86,24
+     generic #theme:pre @954,18,56.67,24
      generic #theme:pill @1010.67,18,29.33,24
      generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
@@ -147,13 +147,13 @@ generic @0,0,1100,900
            text @515,326.5,261.25,13 t="Production · eu-west"
            button #dynamic-island-demo:act @784.25,320,60.75,26 lb="Inspect build" tab
             text @794.25,326.5,40.75,13 t="Inspect"
-         tablist #dynamic-island-demo:states @563.44,371,233.12,24 lb="Island state"
-          tab #dynamic-island-demo:st:Compact @567.44,375,74.5,16 lb="Compact" tab
-           text @580.44,376.5,48.5,13 t="Compact"
+         tablist #dynamic-island-demo:states @564.44,371,231.12,24 lb="Island state"
+          tab #dynamic-island-demo:st:Compact @568.44,375,74.5,16 lb="Compact" tab
+           text @581.44,376.5,48.5,13 t="Compact"
           tab #dynamic-island-demo:st:Activity @643.94,375,66.66,16 lb="Activity" tab
            text @656.94,376.5,40.66,13 t="Activity"
-          tab #dynamic-island-demo:st:Expanded @712.6,375,79.96,16 lb="Expanded" tab
-           text @725.6,376.5,53.96,13 t="Expanded"
+          tab #dynamic-island-demo:st:Expanded @711.6,375,79.96,16 lb="Expanded" tab
+           text @724.6,376.5,53.96,13 t="Expanded"
         generic @301,407,758,32
          button #dynamic-island-next @301,407,87.62,32 lb="Next state" tab
           text @313,415,63.62,16 t="Next state"
@@ -185,13 +185,13 @@ generic @0,0,1100,900
          progressbar #dynamic-island-warning:progress @540,680,280,8 lb="Recording"
           generic #dynamic-island-warning:progress:fill @540,680,84,8
           generic @624,680,196,8
-        tablist #dynamic-island-warning:states @563.37,713,233.27,24 lb="Island state"
-         tab #dynamic-island-warning:st:Compact @567.37,717,74.5,16 lb="Compact" tab
-          text @580.37,718.5,48.5,13 t="Compact"
+        tablist #dynamic-island-warning:states @564.37,713,231.27,24 lb="Island state"
+         tab #dynamic-island-warning:st:Compact @568.37,717,74.5,16 lb="Compact" tab
+          text @581.37,718.5,48.5,13 t="Compact"
          tab #dynamic-island-warning:st:Activity @643.86,717,67.71,16 lb="Activity" tab
           text @656.86,718.5,41.71,13 t="Activity"
-         tab #dynamic-island-warning:st:Expanded @713.57,717,79.06,16 lb="Expanded" tab
-          text @726.57,718.5,53.06,13 t="Expanded"
+         tab #dynamic-island-warning:st:Expanded @712.57,717,79.06,16 lb="Expanded" tab
+          text @725.57,718.5,53.06,13 t="Expanded"
       generic #dynamic-island-tones:code @301,749,758,36
        button #dynamic-island-tones:code:header @301,749,758,36 lb="Code" tab
         image #dynamic-island-tones:code:header:chevron @313,760,14,14 deco

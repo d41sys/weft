@@ -163,16 +163,16 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,2169,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Data / BarChart"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
+   text #top-bar-title @272,21,670,18 t="Data / BarChart"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    generic #theme:glide @954,18,86,24
+     generic #theme:pre @954,18,56.67,24
      generic #theme:pill @1010.67,18,29.33,24
      generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
@@ -417,16 +417,16 @@ generic @0,0,1100,900
         radiogroup #bar-chart-state @301,1464,758,36 lb="State"
          generic #bar-chart-state:glide @305,1468,750,28
           generic #bar-chart-state:pre @305,1468,0,28
-          generic #bar-chart-state:pill @305,1468,189,28
-          generic #bar-chart-state:post @494,1468,561,28
-         radio #bar-chart-state:0 @305,1468,187.5,28 lb="Data" ck tab
-          text @384.26,1474,28.97,16 t="Data"
-         radio #bar-chart-state:1 @492.5,1468,187.5,28 lb="Loading" ck=false tab
-          text @561.3,1474,49.9,16 t="Loading"
-         radio #bar-chart-state:2 @680,1468,187.5,28 lb="Error" ck=false tab
-          text @758.4,1474,30.69,16 t="Error"
-         radio #bar-chart-state:3 @867.5,1468,187.5,28 lb="Empty" ck=false tab
-          text @941.45,1474,39.59,16 t="Empty"
+          generic #bar-chart-state:pill @305,1468,188.25,28
+          generic #bar-chart-state:post @493.25,1468,561.75,28
+         radio #bar-chart-state:0 @305,1468,186.75,28 lb="Data" ck tab
+          text @383.89,1474,28.97,16 t="Data"
+         radio #bar-chart-state:1 @492.75,1468,186.75,28 lb="Loading" ck=false tab
+          text @561.18,1474,49.9,16 t="Loading"
+         radio #bar-chart-state:2 @680.5,1468,186.75,28 lb="Error" ck=false tab
+          text @758.53,1474,30.69,16 t="Error"
+         radio #bar-chart-state:3 @868.25,1468,186.75,28 lb="Empty" ck=false tab
+          text @941.83,1474,39.59,16 t="Empty"
         image #bar-chart-framed @301,1512,758,252 lb="Deploys"
          generic #bar-chart-framed:header @314,1525,732,36
           generic @314,1525,645.95,36

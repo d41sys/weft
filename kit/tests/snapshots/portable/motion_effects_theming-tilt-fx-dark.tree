@@ -121,16 +121,16 @@ generic @0,0,1100,900 hov
     generic #nav:group:blocks:wrap @21,1455,230,0
  generic #content @272,12,816,876 hov
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Effects / TiltFx"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
+   text #top-bar-title @272,21,670,18 t="Effects / TiltFx"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    generic #theme:glide @954,18,86,24
+     generic #theme:pre @954,18,56.67,24
      generic #theme:pill @1010.67,18,29.33,24
      generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
@@ -239,18 +239,18 @@ generic @0,0,1100,900 hov
             generic #tilt-fx-card:zone-6-7 @496,393.25,32.5,18.75
             generic #tilt-fx-card:zone-7-7 @528.5,393.25,32.5,18.75
         generic @301,424,758,32
-         radiogroup #tilt-fx-strength @301,424,232.4,32 lb="Strength"
-          generic #tilt-fx-strength:glide @305,428,224.4,24
-           generic #tilt-fx-strength:pre @305,428,148.27,24
-           generic #tilt-fx-strength:pill @453.27,428,76.13,24
-           generic #tilt-fx-strength:post @529.4,428,0,24
+         radiogroup #tilt-fx-strength @301,424,234.4,32 lb="Strength"
+          generic #tilt-fx-strength:glide @305,428,226.4,24
+           generic #tilt-fx-strength:pre @305,428,150.27,24
+           generic #tilt-fx-strength:pill @455.27,428,76.13,24
+           generic #tilt-fx-strength:post @531.4,428,0,24
           radio #tilt-fx-strength:0 @305,428,74.8,24 lb="Gentle" ck=false tab
            text @322.14,432,40.52,16 t="Gentle"
-          radio #tilt-fx-strength:1 @379.8,428,74.8,24 lb="Normal" ck=false tab
-           text @394.66,432,45.08,16 t="Normal"
-          radio #tilt-fx-strength:2 @454.6,428,74.8,24 lb="Strong" ck tab
-           text @471.04,432,41.92,16 t="Strong"
-         text #tilt-fx-note @549.4,431,95.65,18 t="Pressed 1 times"
+          radio #tilt-fx-strength:1 @380.8,428,74.8,24 lb="Normal" ck=false tab
+           text @395.66,432,45.08,16 t="Normal"
+          radio #tilt-fx-strength:2 @456.6,428,74.8,24 lb="Strong" ck tab
+           text @473.04,432,41.92,16 t="Strong"
+         text #tilt-fx-note @551.4,431,95.65,18 t="Pressed 1 times"
       generic @301,468,758,18
        generic @301,468,758,18
         text @301,468,7.31,18 t="•"

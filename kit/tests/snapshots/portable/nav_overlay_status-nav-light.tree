@@ -151,16 +151,16 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,1965,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Navigation / Nav"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
+   text #top-bar-title @272,21,670,18 t="Navigation / Nav"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    generic #theme:glide @954,18,86,24
+     generic #theme:pre @954,18,56.67,24
      generic #theme:pill @1010.67,18,29.33,24
      generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
@@ -188,21 +188,21 @@ generic @0,0,1100,900
       generic @301,262,758,474
        generic @301,262,758,474
         generic @301,262,758,32
-         radiogroup #nav-density @301,262,279.2,32 lb="Density"
-          generic #nav-density:glide @305,266,271.2,24
-           generic #nav-density:pre @305,266,89.73,24
-           generic #nav-density:pill @394.73,266,91.73,24
-           generic #nav-density:post @486.47,266,89.73,24
+         radiogroup #nav-density @301,262,281.2,32 lb="Density"
+          generic #nav-density:glide @305,266,273.2,24
+           generic #nav-density:pre @305,266,90.73,24
+           generic #nav-density:pill @395.73,266,91.73,24
+           generic #nav-density:post @487.47,266,90.73,24
           radio #nav-density:0 @305,266,90.4,24 lb="Compact" ck=false tab
            text @322,270,56.41,16 t="Compact"
-          radio #nav-density:1 @395.4,266,90.4,24 lb="Normal" ck tab
-           text @417.78,270,45.65,16 t="Normal"
-          radio #nav-density:2 @485.8,266,90.4,24 lb="Spacious" ck=false tab
-           text @502.3,270,57.4,16 t="Spacious"
-         button #nav-subtle @596.2,262,63.6,32 lb="Subtle" ck=false tab
-          text @608.2,270,39.6,16 t="Subtle"
-         button #nav-collapsed @675.8,262,86.03,32 lb="Collapsed" ck=false tab
-          text @687.8,270,62.03,16 t="Collapsed"
+          radio #nav-density:1 @396.4,266,90.4,24 lb="Normal" ck tab
+           text @418.78,270,45.65,16 t="Normal"
+          radio #nav-density:2 @487.8,266,90.4,24 lb="Spacious" ck=false tab
+           text @504.3,270,57.4,16 t="Spacious"
+         button #nav-subtle @598.2,262,63.6,32 lb="Subtle" ck=false tab
+          text @610.2,270,39.6,16 t="Subtle"
+         button #nav-collapsed @677.8,262,86.03,32 lb="Collapsed" ck=false tab
+          text @689.8,270,62.03,16 t="Collapsed"
         generic @301,306,758,400
          generic @301,306,240,400
           navigation #nav-demo @310,315,222,382 lb="Workspace"

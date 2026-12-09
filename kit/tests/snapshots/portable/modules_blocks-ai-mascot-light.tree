@@ -223,16 +223,16 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,3189,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Modules / AiMascot"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
+   text #top-bar-title @272,21,670,18 t="Modules / AiMascot"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    generic #theme:glide @954,18,86,24
+     generic #theme:pre @954,18,56.67,24
      generic #theme:pill @1010.67,18,29.33,24
      generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
@@ -261,19 +261,19 @@ generic @0,0,1100,900
        generic @301,262,758,168
         radiogroup #ai-mascot-state @301,262,758,36 lb="Mascot state"
          generic #ai-mascot-state:glide @305,266,750,28
-          generic #ai-mascot-state:pre @305,266,598.4,28
-          generic #ai-mascot-state:pill @903.4,266,151.6,28
+          generic #ai-mascot-state:pre @305,266,599.2,28
+          generic #ai-mascot-state:pill @904.2,266,150.8,28
           generic #ai-mascot-state:post @1055,266,0,28
-         radio #ai-mascot-state:0 @305,266,150,28 lb="Idle" ck=false tab
-          text @368.76,272,22.49,16 t="Idle"
-         radio #ai-mascot-state:1 @455,266,150,28 lb="Listening" ck=false tab
-          text @501.73,272,56.53,16 t="Listening"
-         radio #ai-mascot-state:2 @605,266,150,28 lb="Thinking" ck=false tab
+         radio #ai-mascot-state:0 @305,266,149.2,28 lb="Idle" ck=false tab
+          text @368.36,272,22.49,16 t="Idle"
+         radio #ai-mascot-state:1 @455.2,266,149.2,28 lb="Listening" ck=false tab
+          text @501.53,272,56.53,16 t="Listening"
+         radio #ai-mascot-state:2 @605.4,266,149.2,28 lb="Thinking" ck=false tab
           text @653.09,272,53.82,16 t="Thinking"
-         radio #ai-mascot-state:3 @755,266,150,28 lb="Speaking" ck=false tab
-          text @801,272,58,16 t="Speaking"
-         radio #ai-mascot-state:4 @905,266,150,28 lb="Error" ck tab
-          text @964.45,272,31.11,16 t="Error"
+         radio #ai-mascot-state:3 @755.6,266,149.2,28 lb="Speaking" ck=false tab
+          text @801.2,272,58,16 t="Speaking"
+         radio #ai-mascot-state:4 @905.8,266,149.2,28 lb="Error" ck tab
+          text @964.85,272,31.11,16 t="Error"
         generic @301,310,120,120
          image #ai-mascot-main @301,310,120,120 lb="Assistant"
           image @301,310,120,120 deco trim_end=1 trim_start=0
