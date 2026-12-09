@@ -235,6 +235,8 @@ fn a_centred_stack_is_in_the_middle_of_the_window() {
     let mut rt = runtime(Some(0.5));
     rt.update(|s, _| s.place = ToastPlace::TopCenter);
     let id = push(&mut rt, Toast::new(Tone::Neutral, "Hello"));
+    // The stack glides to its new place and the notice slides in: measure once both are over.
+    rt.advance(1.0);
     let t = rect(&mut rt, &format!("toasts:{id}"));
     assert!((t.x + t.w / 2.0 - 300.0).abs() < 1.0, "{t:?}");
 }

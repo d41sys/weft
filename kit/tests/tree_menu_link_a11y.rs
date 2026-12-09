@@ -414,6 +414,8 @@ fn context_menu_submenu_opens_after_the_pointer_rests_and_its_items_run_and_clos
     assert!(key(&mut rt, "ArrowLeft"));
     rt.frame();
     assert_eq!(focused(&rt), "ctx:menu:1");
+    // The submenu fades out on the menu surface's exit, then is gone.
+    settle(&mut rt);
     assert!(rt.rect_of("ctx:menu:1:sub").is_none());
 
     // A press on an item of the submenu runs it and closes the whole menu.

@@ -315,6 +315,8 @@ fn combobox_home_end_only_navigate_when_open_and_bar_shows_accent_focus_border()
     let mut rt = combo_runtime();
     let accent = rt.theme().colors.accent;
 
+    // The ring is for the keyboard (`Cx::focus_visible`): the focus comes by a key.
+    key(&mut rt, "Tab");
     assert!(rt.focus("cb:field"));
     rt.advance(1.0);
     rt.frame();

@@ -418,6 +418,8 @@ fn hotkey_sheet_search_bar_highlights_accent_border_on_focus() {
         "resting search bar should use a neutral control border, got {resting:?}"
     );
 
+    // The ring is for the keyboard (`Cx::focus_visible`): the focus comes by a key.
+    key(&mut rt, "Tab");
     assert!(rt.focus("hk:search"));
     rt.advance(0.5);
     assert_eq!(

@@ -27,9 +27,9 @@ pub(crate) fn menu_inset(t: &Theme) -> f32 {
 }
 
 /// The corner of a row in a menu panel: the panel's corner less its border and the inset, so
-/// the light of a row is concentric with the panel round it.
+/// the light of a row is concentric with the panel round it, and never quite square.
 fn menu_row_radius(t: &Theme) -> f32 {
-    (t.radii.medium - 1.0 - menu_inset(t)).max(2.0)
+    weft::Radii::nested(t.radii.medium, 1.0 + menu_inset(t)).max(2.0)
 }
 
 /// The room before the words of a row: its own padding, then the check or picture column and

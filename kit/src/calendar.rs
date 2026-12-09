@@ -786,6 +786,7 @@ impl<S: 'static> Calendar<S> {
                 let mut cell = col()
                     .key(format!("{k}:day:{}", day.to_iso()))
                     .role(Role::Button)
+                    .press(t, Press::Standard)
                     .label(self.date_words(day))
                     .selected(chosen)
                     .w(cell_w)
@@ -868,6 +869,8 @@ impl<S: 'static> Calendar<S> {
         let t = cx.theme();
         let mut chip = row()
             .role(Role::Button)
+            // An event drags: held, it sinks where it is and follows the pointer at once.
+            .press_in_place(Press::Standard)
             .label(e.title.clone())
             .h(18.0)
             .pad_edges(Edges {
@@ -905,9 +908,7 @@ impl<S: 'static> Calendar<S> {
 
     /// A month event that drags by days and weeks and opens when pressed.
     fn month_event(&self, chip: El<S>, id: &str, step: (f32, f32, i32)) -> El<S> {
-        let mut chip = self
-            .tell_after_drag(chip, id, Grip::Move, step)
-            .press_in_place(Press::Standard);
+        let mut chip = self.tell_after_drag(chip, id, Grip::Move, step);
         if let Some(f) = self.event_press(id) {
             chip = chip.on_press_with(f);
         }
@@ -1023,6 +1024,7 @@ impl<S: 'static> Calendar<S> {
                     col()
                         .key(format!("{k}:day:{}", day.to_iso()))
                         .role(Role::Button)
+                        .press(t, Press::Standard)
                         .label(self.date_words(day))
                         .selected(chosen)
                         .w(0.0)

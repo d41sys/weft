@@ -341,15 +341,38 @@ fn transfer_search_inputs_and_controls_emit_visible_focus() {
     }
 }
 
+/// The active OTP cell is marked by an accent bar along its foot that grows in as the focus
+/// arrives, and by no outline (the strip draws no ring for a focus in one of its cells).
 #[test]
-fn input_otp_cells_emit_two_px_accent_focus_border() {
+fn input_otp_marks_the_focused_cell_with_an_accent_bar_and_no_outline() {
     for dark in [true, false] {
         let mut rt = app(dark);
+        let accent = rt.theme().colors.accent;
         for slot in ["otp:s0", "otp:s1", "otp:s3", "otp:s5"] {
-            assert_wrapped_input_focus_border(&mut rt, slot, 2.0);
-            assert!(rt.focus(slot));
-            rt.frame();
+            let bar = format!("{slot}:bar");
+            rt.blur();
+            assert_settled_zero_hz(&mut rt, &format!("{slot} rest"));
+            assert!(
+                rt.rect_of(&bar).map_or(0.0, |r| r.w) < 0.5,
+                "{slot}: no bar at rest"
+            );
+
+            rt.key_down(&KeyEvent::new("Tab"));
+            assert!(rt.focus(slot), "{slot}: cell must accept focus");
             assert_settled_zero_hz(&mut rt, &format!("{slot} focused"));
+            let bar_w = rt.rect_of(&bar).map_or(0.0, |r| r.w);
+            assert!(
+                bar_w > 10.0,
+                "{slot}: the focused cell shows its bar ({bar_w})"
+            );
+            let target = rt
+                .rect_of(slot)
+                .unwrap_or_else(|| panic!("{slot}: missing layout rect"));
+            assert_eq!(
+                count_enclosing_borders(&mut rt, target, accent, 2.0),
+                0,
+                "{slot}: the active cell has no accent outline"
+            );
         }
     }
 }

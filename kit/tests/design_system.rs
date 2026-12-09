@@ -1248,6 +1248,15 @@ fn chain_receiver(code: &str, from: usize, pos: usize) -> Option<&str> {
     (end > 0).then(|| &stmt[..end])
 }
 
+/// Rows of a list that are pressed and never zoom (`Pressing::press` is for what is pressed on
+/// its own), named by the key their builder gives them.
+const LIST_ROWS: &[&str] = &[
+    // A CategoryBar row, which highlights its slice.
+    r#".key(format!("{}:cat:{i}", self.key))"#,
+    // A Calendar agenda row: an event of the day.
+    r#".key(format!("{k}:event:{}:{}", e.id, day.to_iso()))"#,
+];
+
 /// Whether the `Role::Button` at `pos` makes a hand-built button that has no press on its own
 /// chain. The role counts when it is given to a `row()`, `col()` or `el()` whose expression it
 /// is in; the press (`.press(` or `.press_in_place(`) may sit on that chain, or on a later
@@ -1256,7 +1265,10 @@ fn chain_receiver(code: &str, from: usize, pos: usize) -> Option<&str> {
 /// - a header that opens a section (`.expanded(..)`);
 /// - an item the pointer drags (`.on_drag..`), which moves with the pointer instead;
 /// - a cell a track hands to the closure of `build_with(cx, |i, cell| ..)` when the role goes on
-///   that `cell` parameter: the track gives it the press.
+///   that `cell` parameter: the track gives it the press;
+/// - a button drawn at a `Press` scale by a state the app keeps (`.scale(..Press::..)`, the
+///   HoldToConfirm), whose press follows that state;
+/// - a row of a list (`LIST_ROWS`), which only highlights.
 fn button_lacks_press(code: &str, pos: usize) -> bool {
     let back = &code[..pos];
     if let Some(bw) = back.rfind("build_with(") {
@@ -1297,6 +1309,12 @@ fn button_lacks_press(code: &str, pos: usize) -> bool {
     }
     let pressed = |chain: &str| chain.contains(".press(") || chain.contains(".press_in_place(");
     if pressed(chain) || chain.contains(".on_drag") {
+        return false;
+    }
+    if chain.contains(".scale(") && chain.contains("Press::") {
+        return false;
+    }
+    if LIST_ROWS.iter().any(|key| chain.contains(key)) {
         return false;
     }
     let bound = code[..frame].trim_end();
@@ -3312,10 +3330,11 @@ const NESTING_BUILDERS: &[Nesting] = &[
         "src/input_otp.rs",
         // Its group's frame is drawn by the shared field look.
         &[],
-        // The dash between groups and the caret.
+        // The dash between groups, the caret, and the bar under the active cell.
         &[
             "el().w(8.0).h(1.5).radius(1.0)",
             "el().w(1.5).h(16.0).radius(1.0)",
+            "el().key(format!(\"{}:s{i}:bar\",self.key)).h(2.0).w(iffocused{20.0}else{0.0}).radius(1.0)",
         ],
     ),
     (

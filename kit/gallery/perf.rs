@@ -373,6 +373,8 @@ fn perf_report() {
 /// The pages whose first screen shows something that moves for as long as it is shown: a
 /// spinner, a loop of an effect, a pulse. Every other page goes to sleep once it is at rest.
 const MOVING: &[&str] = &[
+    // An ambient mascot breathes and blinks.
+    "ai-mascot",
     "animated-beam",
     "blob-fx",
     "contextual-save-bar",
@@ -387,6 +389,8 @@ const MOVING: &[&str] = &[
     "particle-fx",
     "progress-bar",
     "progress-circle",
+    // A step that is thinking shimmers.
+    "reasoning-card",
     "scene",
     "shader-backdrop",
     "shine-fx",
@@ -394,6 +398,8 @@ const MOVING: &[&str] = &[
     "spinner",
     "status-indicator",
     "submit-button",
+    // A running tool call shimmers.
+    "tool-call-card",
     "typing-indicator",
     "voice-visualizer",
     "weather-fx",
