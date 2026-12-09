@@ -163,7 +163,7 @@ impl<S: 'static> Dock<S> {
 
             let dot = el()
                 .size(4.0, 4.0)
-                .radius(2.0)
+                .radius(t.radii.pill)
                 .fill(if item.active {
                     c.accent
                 } else {
