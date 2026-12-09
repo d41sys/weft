@@ -127,7 +127,7 @@ generic @0,0,1100,900
      generic #drilldown-panel-basic @280,184,800,417
       generic @301,205,758,42
        heading @301,205,758,22 t="Nested views"
-       text @301,229,758,18 t="A row with a chevron opens the next view; Back returns."
+       text @301,229,758,18 t="A row with a chevron opens the next view, its label rising into the heading; Back returns the other way."
       generic @301,259,758,243
        generic @301,259,758,243
         generic #drilldown-panel-demo @301,259,758,213
@@ -135,10 +135,13 @@ generic @0,0,1100,900
           button #drilldown-panel-demo-back @318,280,63.97,24 lb="Back" tab
            image @327,285,14,14 deco
            text @347,285,25.97,14 t="Back"
-          generic @389.97,276,606.77,32
-           text @389.97,276,606.77,16 t="Device sync"
-           text @389.97,294,606.77,14 t="Encrypted preferences across machines."
-          text @1004.74,285,37.26,14 t="Level 2"
+          generic @389.97,276,621.03,32
+           text #drilldown-panel-demo-title-sync @389.97,276,621.03,16 t="Device sync"
+           text @389.97,294,621.03,14 t="Encrypted preferences across machines."
+          generic #drilldown-panel-demo-depth @1019,289.5,23,5
+           generic #drilldown-panel-demo-pip-0 @1019,289.5,5,5
+           generic #drilldown-panel-demo-pip-1 @1028,289.5,14,5
+            generic #drilldown-panel-demo-pip-mark-1 @1028,289.5,14,5
          generic @318,320,724,1
          generic #drilldown-panel-demo-view-sync @318,333,724,122
           button #drilldown-panel-demo-item-sync-now @318,333,724,58 lb="Sync now" tab

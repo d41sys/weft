@@ -138,7 +138,7 @@ generic @0,0,1100,900
            image @985,285,14,14 deco
           button #marquee-demo-right @1014,278,28,28 lb="Shift right" tab
            image @1021,285,14,14 deco
-         generic #marquee-demo-window-1 @318,318,724,84
+         generic #marquee-demo-strip @318,318,724,84
           button #marquee-demo-card-1 @318,318,247.94,84 lb="One-pass flex" tab
            generic @331,331,221.94,14
             image @331,331,14,14 deco
@@ -182,7 +182,7 @@ generic @0,0,1100,900
           image @985,671,14,14 deco
          button #marquee-narrow-right @1014,664,28,28 lb="Shift right" tab
           image @1021,671,14,14 deco
-        generic #marquee-narrow-window-1 @318,704,724,84
+        generic #marquee-narrow-strip @318,704,724,84
          generic #marquee-narrow-card-1 @318,704,365.16,84
           generic @331,717,339.16,14
            image @331,717,14,14 deco
