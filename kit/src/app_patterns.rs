@@ -20,8 +20,8 @@ use crate::data_theme::{DataMode, series_color};
 use crate::divider::Divider;
 use crate::input_shell::{InputShell, InputSize};
 use crate::look::{
-    Action, Handler, Inset, Press, Pressing, held, hover, input_font_size, pressable, quick,
-    reveal_slip, selected_fill, selection_mark, slip_spring, tone_color, tone_ink, tone_tint,
+    Action, Handler, Inset, held, hover, input_font_size, pressable, quick, reveal_slip,
+    selected_fill, selection_mark, slip_spring, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
 use crate::segment_track::{Segment, SegmentTrack};
