@@ -239,6 +239,10 @@ pub struct RuntimeCore {
     /// The layout changed because sizes that ease moved on, and nothing else changed the view:
     /// what that moves is carried to its new place and size, not animated to it.
     eased_only: bool,
+    /// Something other than the view changed what the layout gives (the window's size, the
+    /// fonts, a picture, a row, a sheet): the widths that are held are measured again at the
+    /// next layout, even one in a frame of eased sizes.
+    probe_stale: bool,
     clipboard: Clipboard,
     clipboard_changes: u64,
     /// Seconds `advance` has been given: what groups typing for undo.
@@ -626,6 +630,7 @@ impl RuntimeCore {
             bars_fading: false,
             growing: false,
             eased_only: false,
+            probe_stale: false,
             clipboard: Clipboard::Memory(None),
             clipboard_changes: 0,
             clock: 0.0,
@@ -1010,6 +1015,7 @@ impl RuntimeCore {
             self.direction = Some(direction);
             self.view_stale = true;
             self.layout_stale = true;
+            self.probe_stale = true;
             self.list = None;
         }
     }
@@ -1132,6 +1138,7 @@ impl RuntimeCore {
         if self.size != size {
             self.size = size;
             self.layout_stale = true;
+            self.probe_stale = true;
             self.view_stale |= self.view_reads & READ_SIZE != 0;
         }
         if self.scale != scale {
@@ -1210,6 +1217,7 @@ impl RuntimeCore {
         let families = self.fonts.register_font(data)?;
         self.view_stale = true;
         self.layout_stale = true;
+        self.probe_stale = true;
         self.targets_stale = true;
         self.list = None;
         Ok(families)
@@ -3271,7 +3279,8 @@ impl RuntimeCore {
     /// one it was laid out with (a layout that holds one back is followed by one that reads what
     /// its content asks for).
     fn layout(&mut self) {
-        if !self.eased_only {
+        if !self.eased_only || self.probe_stale {
+            self.probe_stale = false;
             self.probe_widths();
         }
         self.layout_once();

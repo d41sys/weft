@@ -269,3 +269,41 @@ fn what_is_stretched_in_a_width_that_eases_fills_it_on_every_frame() {
     assert!(rests(&mut rt));
     assert_eq!(rect(&mut rt, "bar").w, 150.0);
 }
+
+/// A box as wide as the window, at most `w`.
+fn windowed(s: &Ui, _: &Cx) -> El<Ui> {
+    col().child(
+        col()
+            .key("box")
+            .w_full()
+            .max_w(s.w)
+            .h(10.0)
+            .ease_width(Motion::ease(0.3)),
+    )
+}
+
+#[test]
+fn a_window_made_narrower_while_a_width_eases_is_the_new_end() {
+    let mut rt = runtime(windowed);
+    rt.update(|s, _| s.w = 300.0);
+    rt.frame();
+    for _ in 0..3 {
+        rt.advance(FRAME);
+        rt.frame();
+    }
+    assert!(rect(&mut rt, "box").w < 200.0, "it is still on its way");
+    rt.advance(FRAME);
+    rt.resize((200.0, 400.0), 1.0);
+    rt.frame();
+    for _ in 0..120 {
+        rt.advance(FRAME);
+        rt.frame();
+        let w = rect(&mut rt, "box").w;
+        assert!(
+            w <= 200.0 + 0.01,
+            "it eases to the window's width, not past it: {w}"
+        );
+    }
+    assert!(!rt.is_animating());
+    assert_eq!(rect(&mut rt, "box").w, 200.0);
+}

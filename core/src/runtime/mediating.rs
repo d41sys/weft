@@ -436,6 +436,7 @@ impl RuntimeCore {
         }
         if sized {
             self.layout_stale = true;
+            self.probe_stale = true;
         }
         self.media_changed();
     }

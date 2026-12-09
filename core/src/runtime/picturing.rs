@@ -204,6 +204,7 @@ impl RuntimeCore {
             return false;
         }
         self.layout_stale = true;
+        self.probe_stale = true;
         self.list = None;
         if self
             .picture_asks

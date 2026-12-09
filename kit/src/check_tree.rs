@@ -192,12 +192,13 @@ impl<S: 'static> CheckTree<S> {
             let f = Rc::clone(on_change);
             let next_set = toggle_check_node(&self.roots, &self.checked, &node.id);
             checkbox = checkbox.on_change(move |s, a, _| f(s, a, next_set.clone()));
-        } else {
-            // A tree that can't be changed: the box still takes its press, so a press on it
-            // never reaches the row and opens or closes the branch.
-            checkbox = checkbox.on_change(|_, _, _| {});
         }
-        let box_el = checkbox.build(cx);
+        let mut box_el = checkbox.build(cx);
+        if self.on_change.is_none() {
+            // A tree that can't be changed: its box does nothing and says so, and a press on
+            // it stops around it rather than reaching the row and opening or closing the branch.
+            box_el = el().child(box_el).on_press_with(|_, _| {});
+        }
 
         let mut row_el = row()
             .key(format!("{}:row:{}", self.key, node.id))
