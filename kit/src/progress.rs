@@ -1,11 +1,12 @@
 //! How things are going: progress bars, circular progress rings, spinners, and skeletons.
 
 use std::f32::consts::{FRAC_PI_2, TAU};
+use std::sync::Arc;
 
 use weft::motion::{Motion, Repeat, Transition};
 use weft::{
-    Align, Cap, Color, ColorExt, Cx, El, Justify, Key, Path, Point, Rect, Role, Theme, col, el,
-    path, row, text,
+    Align, Cap, Color, ColorExt, Cx, El, Gradient, GradientStop, Justify, Key, Path, Point, Rect,
+    Role, Theme, col, el, path, row, text,
 };
 
 use crate::choice::Tone;
@@ -175,8 +176,6 @@ pub enum SpinnerVariant {
     Helix,
     /// Rings that spread out from the middle and fade, one after another.
     Ripple,
-    /// Three dots bobbing in turn inside a soft bubble, as someone typing.
-    Typing,
     /// An arc turning round, from a faint tail to a bright round head.
     Comet,
 }
@@ -283,12 +282,11 @@ impl Spinner {
             SpinnerVariant::Orbit => orbit_spinner(root, &key, s, color, step),
             SpinnerVariant::Thinking => thinking_spinner(root, &key, s, ai_hues(t, color), step),
             SpinnerVariant::Shimmer => shimmer_spinner(root, s, ai_hues(t, color), step),
-            SpinnerVariant::Segments => segments_spinner(root, s, ai_hues(t, color)[0], step),
-            SpinnerVariant::Morph => morph_spinner(root, &key, s, ai_hues(t, color)[0], step),
-            SpinnerVariant::Helix => helix_spinner(root, s, ai_hues(t, color)[0], step),
-            SpinnerVariant::Ripple => ripple_spinner(root, &key, s, ai_hues(t, color)[0], step),
-            SpinnerVariant::Typing => typing_spinner(root, s, ai_hues(t, color)[0], step),
-            SpinnerVariant::Comet => comet_spinner(root, &key, s, ai_hues(t, color)[0], step),
+            SpinnerVariant::Segments => segments_spinner(root, s, color, step),
+            SpinnerVariant::Morph => morph_spinner(root, &key, s, color, step),
+            SpinnerVariant::Helix => helix_spinner(root, &key, s, color, step),
+            SpinnerVariant::Ripple => ripple_spinner(root, &key, s, color, step),
+            SpinnerVariant::Comet => comet_spinner(root, &key, s, color, step),
         }
     }
 }
@@ -672,10 +670,10 @@ fn segments_spinner<S>(root: El<S>, s: f32, color: Color, step: Option<u64>) -> 
 fn morph_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u64>) -> El<S> {
     let d = s * 0.6;
     let inset = (s - d) * 0.5;
-    // Round at the top of the wave, square at the bottom (its radius glides between the two);
-    // it turns a quarter every 16 steps.
-    let v = wave(step, 0, 16);
-    let (deg, run) = turn(step, 90.0 / 16.0);
+    // Round at the top of the wave, square at the bottom (its radius glides between the two),
+    // once every 20 steps; it turns a quarter in that time, a whole number of quarters a run.
+    let v = wave(step, 0, 20);
+    let (deg, run) = turn(step, 4.5);
     root.size(s, s).child(
         at(el(), inset, inset)
             .key(format!("{key}:morph:{run}"))
@@ -688,7 +686,7 @@ fn morph_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u
     )
 }
 
-fn helix_spinner<S>(root: El<S>, s: f32, color: Color, step: Option<u64>) -> El<S> {
+fn helix_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u64>) -> El<S> {
     /// Steps of one twist, and dots on a strand.
     const TWIST: u64 = 16;
     const DOTS: u64 = 5;
@@ -703,7 +701,9 @@ fn helix_spinner<S>(root: El<S>, s: f32, color: Color, step: Option<u64>) -> El<
             let (sin, cos) = a.sin_cos();
             // Nearer (`cos` up to 1) is bigger and brighter, and drawn over the other strand.
             let near = 0.5 + 0.5 * cos;
+            // Keyed, so a dot that moves between the front and the back stays itself.
             let part = at(el(), i as f32 * gap, (s - dot) * 0.5)
+                .key(format!("{key}:helix:{i}:{strand}"))
                 .size(dot, dot)
                 .radius(dot * 0.5)
                 .fill(color)
@@ -756,65 +756,54 @@ fn ripple_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<
     )
 }
 
-fn typing_spinner<S>(root: El<S>, s: f32, color: Color, step: Option<u64>) -> El<S> {
-    let h = s * 0.62;
-    let d = (s / 7.0).max(2.5);
-    let mut bubble = row()
-        .size(s, h)
-        .radius(h * 0.5)
-        .fill(color.with_alpha(0.16))
-        .center()
-        .gap(d * 0.6);
-    for i in 0..3u64 {
-        let v = wave(step, i * 2, 10);
-        bubble = bubble.child(
-            el().size(d, d)
-                .radius(d * 0.5)
-                .fill(color)
-                .translate(0.0, -d * 0.45 * v)
-                .opacity(0.4 + 0.6 * v)
-                .glide_on(step),
-        );
-    }
-    root.size(s, s).child(at(bubble, 0.0, (s - h) * 0.5))
-}
-
 fn comet_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u64>) -> El<S> {
-    /// Pieces of the tail, and how much of the ring the comet covers.
-    const PIECES: usize = 6;
+    /// How much of the ring the comet covers.
     const LENGTH: f32 = 0.7;
     let sw = (s / 9.0).clamp(1.5, 4.0);
     let r = (s - sw) * 0.5;
-    let view = Rect::new(0.0, 0.0, s, s);
-    let mut circle = Path::new();
-    circle.arc(Point::new(s * 0.5, s * 0.5), r, r, -FRAC_PI_2, TAU);
-    let (deg, run) = turn(step, 36.0);
-    let mut comet = at(el(), 0.0, 0.0)
-        .key(format!("{key}:comet:{run}"))
-        .size(s, s)
-        .rotate(deg)
-        .glide_on(step);
-    // The tail grows from clear to the full colour at the head.
-    for j in 0..PIECES {
-        let f = (j + 1) as f32 / PIECES as f32;
-        let piece = LENGTH / PIECES as f32;
-        comet = comet.child(
-            at(path(circle.clone()), 0.0, 0.0)
-                .view_box(view)
-                .size(s, s)
-                .path_stroke(color.with_alpha(f * f), sw)
-                .trim(j as f32 * piece, (j as f32 + 1.0) * piece),
-        );
-    }
-    let (sin, cos) = (LENGTH * TAU).sin_cos();
     let mid = s * 0.5;
+    let mut circle = Path::new();
+    circle.arc(Point::new(mid, mid), r, r, -FRAC_PI_2, TAU);
+    let (deg, run) = turn(step, 36.0);
+    // The tail grows from clear at the top to the full colour at the head, clockwise.
+    let tail = Gradient::Conic {
+        center: Point::new(0.5, 0.5),
+        angle: 0.0,
+        stops: Arc::from([
+            GradientStop {
+                offset: 0.0,
+                color: color.with_alpha(0.0),
+            },
+            GradientStop {
+                offset: LENGTH * 0.5,
+                color: color.with_alpha(0.25),
+            },
+            GradientStop {
+                offset: LENGTH,
+                color,
+            },
+        ]),
+    };
+    let (sin, cos) = (LENGTH * TAU).sin_cos();
     root.size(s, s).child(
-        comet.child(
-            at(el(), mid + r * sin - sw * 0.5, mid - r * cos - sw * 0.5)
-                .size(sw, sw)
-                .radius(sw * 0.5)
-                .fill(color),
-        ),
+        at(el(), 0.0, 0.0)
+            .key(format!("{key}:comet:{run}"))
+            .size(s, s)
+            .rotate(deg)
+            .glide_on(step)
+            .child(
+                at(path(circle), 0.0, 0.0)
+                    .view_box(Rect::new(0.0, 0.0, s, s))
+                    .size(s, s)
+                    .path_stroke_gradient(tail, sw)
+                    .trim(0.0, LENGTH),
+            )
+            .child(
+                at(el(), mid + r * sin - sw * 0.5, mid - r * cos - sw * 0.5)
+                    .size(sw, sw)
+                    .radius(sw * 0.5)
+                    .fill(color),
+            ),
     )
 }
 

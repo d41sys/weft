@@ -189,9 +189,13 @@ impl FxPointer {
     }
 
     /// The pointer is at `(fx, fy)`, fractions of the effect: it is in the zone round there.
-    pub(crate) fn place(&mut self, fx: f32, fy: f32) {
+    /// Whether that is another zone than it was in.
+    pub(crate) fn place(&mut self, fx: f32, fy: f32) -> bool {
         let zone = |f: f32| (f.clamp(0.0, 0.999) * f32::from(ZONES)) as u8;
-        self.cell = Some((zone(fx), zone(fy)));
+        let cell = Some((zone(fx), zone(fy)));
+        let moved = self.cell != cell;
+        self.cell = cell;
+        moved
     }
 
     /// The pointer came into zone `(c, r)` (`true`) or left it (`false`). A zone it left

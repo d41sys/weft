@@ -1823,7 +1823,9 @@ impl RuntimeCore {
             at = self.key_parent(i);
         }
         if ran {
-            self.state_changed();
+            if !act.kept() {
+                self.state_changed();
+            }
             self.apply(act);
         }
         if !handled && let Some(h) = self.shortcut_action(ev) {
@@ -1919,11 +1921,13 @@ impl RuntimeCore {
     /// Runs `f` with the state and an `Act` for it to write its requests in; marks the state
     /// changed, then does what was asked.
     fn act<R>(&mut self, f: impl FnOnce(&mut AnyState, &mut Act) -> R) -> R {
-        self.note(Why::State);
         let mut act = Act::clicked(self.click_count);
         act.set_context(self.click_mods, self.apple_keys);
         let r = f(&mut *self.state, &mut act);
-        self.state_changed();
+        if !act.kept() {
+            self.note(Why::State);
+            self.state_changed();
+        }
         self.apply(act);
         r
     }

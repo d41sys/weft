@@ -48,3 +48,40 @@ fn the_point_is_in_the_elements_own_box_and_only_while_over_it() {
     assert_eq!(rt.state().seen.len(), 2);
     assert_eq!(rt.state().outer, 3);
 }
+
+#[derive(Default)]
+struct Zone {
+    zone: Option<u8>,
+}
+
+/// Hears which tenth of the box the pointer is in, and keeps the view while that is the same.
+fn zoned(_: &Zone, _: &Cx) -> El<Zone> {
+    el().size(300.0, 200.0)
+        .on_pointer_move_with(|s: &mut Zone, a, at| {
+            let zone = Some((at.x / 30.0) as u8);
+            if s.zone == zone {
+                a.keep_view();
+            } else {
+                s.zone = zone;
+            }
+        })
+}
+
+#[test]
+fn a_move_that_keeps_the_view_does_not_run_it_again() {
+    let mut rt = Runtime::new(Zone::default(), zoned, (300.0, 200.0), 1.0, false);
+    rt.frame();
+    rt.pointer_move(10.0, 10.0);
+    rt.frame();
+    let runs = rt.stats().views_run;
+    // Within the same zone: the handler runs, the view does not.
+    rt.pointer_move(14.0, 40.0);
+    rt.pointer_move(20.0, 90.0);
+    rt.frame();
+    assert_eq!(rt.stats().views_run, runs);
+    // Into the next zone: the view runs again.
+    rt.pointer_move(45.0, 90.0);
+    rt.frame();
+    assert_eq!(rt.state().zone, Some(1));
+    assert!(rt.stats().views_run > runs);
+}

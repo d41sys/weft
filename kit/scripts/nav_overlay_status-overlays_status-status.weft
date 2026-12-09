@@ -21,7 +21,7 @@ expect spinner-style-orbit w = 32
 expect spinner-style-dots h = 6
 expect-a11y spinner-style-thinking states contains busy
 expect spinner-style-comet w = 32
-expect spinner-style-typing h = 32
+expect spinner-style-helix h = 32
 snapshot nav_overlay_status-spinner-light
 dark on
 settle

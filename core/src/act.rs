@@ -126,6 +126,7 @@ pub struct Act {
     mods: Mods,
     apple: bool,
     pointer: Option<Point>,
+    kept: bool,
 }
 
 impl Default for Act {
@@ -144,6 +145,7 @@ impl Act {
             mods: Mods::default(),
             apple: false,
             pointer: None,
+            kept: false,
         }
     }
 
@@ -201,6 +203,18 @@ impl Act {
     /// handler.
     pub fn pointer(&self) -> Option<Point> {
         self.pointer
+    }
+
+    /// The handler changed nothing the view is drawn from (a pointer that moved within the
+    /// zone it was already in): the view does not run again for it. What the handler asked of
+    /// the window is still done.
+    pub fn keep_view(&mut self) {
+        self.kept = true;
+    }
+
+    /// Whether the handler said it changed nothing the view is drawn from (`keep_view`).
+    pub(crate) fn kept(&self) -> bool {
+        self.kept
     }
 
     /// Notes where the pointer is in the window, for a pointer move handler.

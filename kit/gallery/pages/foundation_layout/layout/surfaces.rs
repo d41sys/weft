@@ -329,7 +329,7 @@ pub fn background(s: &App, cx: &Cx) -> El<App> {
                 )
                 .note("A layer or mask the app sets itself takes the place of the look's of that kind.")
                 .note("Glow and Spotlight take the accent, or the warning tone when the accent is a grey; Mesh takes the family of colours round it, never a pair of far-apart hues.")
-                .note("All of them are still. Spotlight follows an FxPointer bound with follow, to the nearest zone, on the theme's gentle spring."),
+                .note("All of them are still. Spotlight follows an FxPointer bound with follow, to the nearest zone, and the view runs again only when the zone changes."),
         )
         .example(
             Example::new("background-hero-example", "Behind a hero", hero)

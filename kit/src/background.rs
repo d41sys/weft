@@ -5,8 +5,8 @@
 
 use weft::{Color, Cx, El, Key, Path, Point, Rect, Theme, col, el, path};
 
-use crate::effects::{FxPointer, PointerGet, theme_palette};
-use crate::look::gentle;
+use crate::effects::{FxPointer, PointerGet, rand01, theme_palette};
+use crate::look::snappy;
 use crate::mask::Mask;
 
 /// A glow: a radial gradient from `start` at a point to `end` at the edge.
@@ -151,7 +151,7 @@ pub enum BackgroundVariant {
     /// Ruled square cells that fade out from the middle of the top edge.
     FadedGrid,
     /// Soft glows of the accent (of the warning tone when the accent is a grey), from the top
-    /// and from the bottom corner.
+    /// and from the bottom corner on the end side.
     Glow,
     /// Soft glows of the theme's colour family from each corner, blending into one another.
     Mesh,
@@ -191,27 +191,28 @@ pub(crate) fn dots_path(w: f32, h: f32, spacing: f32, radius: f32) -> Path {
 }
 
 /// The specks of a grain over `w` × `h` px, `size` px each, as one path: one spot every
-/// `size * 3` px holds a speck when its hash falls under `density`, nudged within its spot so
-/// no rows show.
+/// `size * 3` px holds a speck with a chance of `density`, nudged within its spot so no rows
+/// show and set on whole px so it stays sharp. The same pattern every time.
 pub(crate) fn grain_path(w: f32, h: f32, size: f32, density: f32) -> Path {
+    /// Any fixed seed: the grain is decoration, the same on every run.
+    const SEED: u64 = 0x0067_7261_696E;
     let s = size.max(0.5);
     let cell = s * 3.0;
-    let (nx, ny) = ((w / cell).ceil() as u32, (h / cell).ceil() as u32);
-    let keep = (density.clamp(0.0, 1.0) * 65536.0) as u32;
+    let (nx, ny) = ((w / cell).ceil() as u64, (h / cell).ceil() as u64);
+    let density = density.clamp(0.0, 1.0);
     let mut p = Path::new();
     for j in 0..ny {
         for i in 0..nx {
-            let mut z = (j << 16 | i).wrapping_mul(0x9E37_79B9);
-            z ^= z >> 15;
-            z = z.wrapping_mul(0x85EB_CA6B);
-            z ^= z >> 13;
-            if z & 0xFFFF >= keep {
+            let n = j * nx + i;
+            if rand01(SEED, n, 0) >= density {
                 continue;
             }
-            let (jx, jy) = ((z >> 16 & 0xFF) as f32 / 255.0, (z >> 24) as f32 / 255.0);
+            let spot = |at: u64, nudge: f32, end: f32| {
+                (at as f32 * cell + nudge * (cell - s)).round().min(end - s)
+            };
             let (x, y) = (
-                (i as f32 * cell + jx * (cell - s)).min(w - s),
-                (j as f32 * cell + jy * (cell - s)).min(h - s),
+                spot(i, rand01(SEED, n, 1), w),
+                spot(j, rand01(SEED, n, 2), h),
             );
             p.move_to(Point::new(x, y))
                 .line_to(Point::new(x + s, y))
@@ -372,8 +373,9 @@ impl<S: 'static> Background<S> {
     }
 
     /// For [`BackgroundVariant::Spotlight`]: the spotlight follows the pointer that `get`
-    /// finds in the state, to the nearest of the [`FxPointer`]'s zones, on the theme's gentle
-    /// spring. The pointer is read over the whole background, children included.
+    /// finds in the state, to the nearest of the [`FxPointer`]'s zones, on the theme's snappy
+    /// spring; the view runs again only when the pointer comes into another zone. The pointer
+    /// is read over the whole background, children included. Other looks ignore it.
     pub fn follow(mut self, pointer: &FxPointer, get: PointerGet<S>) -> Self {
         self.pointer = Some((*pointer, get));
         self
@@ -392,20 +394,21 @@ impl<S: 'static> Background<S> {
     }
 
     /// The layers of the look that the app has not set itself.
-    fn with_look(mut self, t: &Theme, w: f32, h: f32) -> Self {
+    fn with_look(mut self, t: &Theme, rtl: bool, w: f32, h: f32) -> Self {
         let Some(v) = self.variant else {
             return self;
         };
         let c = &t.colors;
         let dark = t.scheme.is_dark();
         let reach = w.max(h);
-        let glow = |at, start: Color, reach| GradientLayer {
-            at,
+        // Glows from a side are on the side the text starts from.
+        let glow = |at: (f32, f32), start: Color, reach| GradientLayer {
+            at: (if rtl { 1.0 - at.0 } else { at.0 }, at.1),
             start: Some(start),
             reach,
             ..GradientLayer::default()
         };
-        let family = theme_palette(t);
+        let family = theme_palette(t).map(|col| glow_hue(t, col));
         match v {
             BackgroundVariant::DotGrid => {
                 self.dots.get_or_insert(DotsLayer {
@@ -424,7 +427,7 @@ impl<S: 'static> Background<S> {
             }
             BackgroundVariant::Glow => {
                 if self.gradients.is_empty() {
-                    let a = if dark { 0.2 } else { 0.22 };
+                    let a = if dark { 0.14 } else { 0.22 };
                     let hue = family[0];
                     self.gradients
                         .push(glow((0.5, 0.0), hue.with_alpha(a), 0.65));
@@ -434,7 +437,7 @@ impl<S: 'static> Background<S> {
             }
             BackgroundVariant::Mesh => {
                 if self.gradients.is_empty() {
-                    let a = if dark { 0.2 } else { 0.26 };
+                    let a = if dark { 0.14 } else { 0.26 };
                     let spots = [(0.1, 0.15), (0.9, 0.05), (0.85, 0.95), (0.2, 0.9)];
                     for (at, col) in spots.into_iter().zip(family) {
                         self.gradients.push(glow(at, col.with_alpha(a), 0.6));
@@ -473,7 +476,8 @@ impl<S: 'static> Background<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let (w, h) = (self.width.unwrap_or(cx.size().0), self.height);
-        let me = self.with_look(t, w, h);
+        let rtl = cx.direction() == Some(weft::Direction::Rtl);
+        let me = self.with_look(t, rtl, w, h);
         let c = &t.colors;
         let k = me.key.as_str().to_owned();
         let mut layers = el().size(w, h);
@@ -542,7 +546,7 @@ impl<S: 'static> Background<S> {
             let (fx, fy) = at.unwrap_or(SPOT_REST);
             let r = SPOT_RADIUS * 1.2;
             let a =
-                if t.scheme.is_dark() { 0.22 } else { 0.16 } * if at.is_some() { 1.0 } else { 0.7 };
+                if t.scheme.is_dark() { 0.14 } else { 0.16 } * if at.is_some() { 1.0 } else { 0.7 };
             back = back.child(
                 el().key(format!("{k}:spot"))
                     .absolute()
@@ -550,10 +554,11 @@ impl<S: 'static> Background<S> {
                     .top(fy * h - r)
                     .size(r * 2.0, r * 2.0)
                     .radial_gradient([
-                        (0.0, theme_palette(t)[0].with_alpha(a)),
+                        (0.0, glow_hue(t, theme_palette(t)[0]).with_alpha(a)),
                         (0.7, Color::TRANSPARENT),
                     ])
-                    .animate(gentle(t)),
+                    // The spring the mask's window moves on, so the two move as one.
+                    .animate(snappy(t)),
             );
         }
         let mut out = el()
@@ -562,9 +567,16 @@ impl<S: 'static> Background<S> {
             .clip()
             .child(back)
             .child(col().w_full().h_full().children(me.children));
-        if let Some((_, get)) = me.pointer {
+        if let Some((_, get)) = me.pointer
+            && me.variant == Some(BackgroundVariant::Spotlight)
+        {
+            // The view runs again only when the pointer comes into another zone.
             out = out
-                .on_pointer_move_with(move |s, _, p| get(s).place(p.x / w, p.y / h))
+                .on_pointer_move_with(move |s, a, p| {
+                    if !get(s).place(p.x / w, p.y / h) {
+                        a.keep_view();
+                    }
+                })
                 .on_hover_with(move |s, _, on| {
                     if !on {
                         get(s).clear();
@@ -579,6 +591,16 @@ impl<S: 'static> Background<S> {
             out = out.radius(me.radius);
         }
         out
+    }
+}
+
+/// A glow's hue for the scheme: on a dark one, mixed with white so it lights the surface
+/// instead of muddying it.
+fn glow_hue(t: &Theme, hue: Color) -> Color {
+    if t.scheme.is_dark() {
+        hue.lerp(Color::WHITE, 0.35)
+    } else {
+        hue
     }
 }
 
