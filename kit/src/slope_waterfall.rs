@@ -12,11 +12,10 @@ use weft::{
     TextAlign, col, el, path, row, text,
 };
 
-use crate::look::{draw_in, mark_in};
 use crate::choice::Tone;
 use crate::look::{
-    Handler, Press, Pressing, held, held_surface, hover, hover_selected, hover_surface, pressable,
-    quick, selected_fill, tone_color, tone_ink,
+    Handler, Press, Pressing, draw_in, held, held_surface, hover, hover_selected, hover_surface,
+    mark_in, pressable, quick, selected_fill, tone_color, tone_ink,
 };
 
 /// The width of the view a slope is drawn in; it is stretched over the plot.
@@ -503,6 +502,7 @@ impl<S: 'static> SlopeChart<S> {
                 })
                 .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
                 .pressed_fill(held(t))
+                .press(t, Press::Standard)
                 .border(1.0, if is_sel { c.line_strong } else { c.line })
                 .child(
                     el().size(7.0, 7.0)

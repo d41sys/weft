@@ -8,10 +8,9 @@ use std::rc::Rc;
 use weft::{Act, Align, Color, Cx, El, Family, Justify, Key, KeyEvent, Role, col, row, text};
 
 use crate::chart_parts::{ChartBase, chart_builders};
-use crate::look::mark_in;
 use crate::choice::Tone;
 use crate::heatmap::{heat_cell, heat_level, heat_scale};
-use crate::look::{Handler, quick, scaled, tone_color};
+use crate::look::{Handler, mark_in, quick, scaled, tone_color};
 
 /// One row of a [`Heatmap`]: its name and a value per column (`None` for no value).
 #[derive(Clone, Debug, PartialEq)]
@@ -243,11 +242,14 @@ impl<S: 'static> Heatmap<S> {
                     .child(head);
                 let mut readout = None;
                 for (ri, r) in rows.iter().enumerate() {
+                    // Rows sweep in one after another: one fade per row, not one per cell.
                     let mut line = row()
+                        .key(format!("{key}:row:{ri}"))
                         .role(Role::Row)
                         .w_full()
                         .gap(3.0)
                         .align(Align::Center)
+                        .enter(mark_in(t, ri, 0.0, 6.0))
                         .child(
                             row()
                                 .role(Role::RowHeader)
@@ -272,8 +274,10 @@ impl<S: 'static> Heatmap<S> {
                         if lit {
                             readout = Some((r.label.clone(), column.clone(), written, lvl));
                         }
-                        let crossed = lit_row == Some(ri) || lit_col == Some(ci);
-                        let mut cell_el = heat_cell::<S>(t, base_color, lvl)
+                        // Cells outside the lit row and column step back by their fill, a
+                        // colour change that needs no layer of its own.
+                        let back = active.is_some() && lit_row != Some(ri) && lit_col != Some(ci);
+                        let mut cell_el = heat_cell::<S>(t, base_color, lvl, back)
                             .key(cell_key(&key, ri, ci))
                             .role(Role::Cell)
                             .label(name.clone())
@@ -282,17 +286,13 @@ impl<S: 'static> Heatmap<S> {
                             .grow(1.0)
                             .h(cell)
                             .radius(t.radii.small)
-                            .hover_border(c.text_muted)
-                            .opacity(if active.is_none() || crossed {
-                                1.0
-                            } else {
-                                0.45
-                            })
-                            .animate(quick(t))
-                            .enter(mark_in(t, ri + ci, 0.0, 6.0).scale(0.92));
-                        if lit {
-                            cell_el = cell_el.border(2.0, c.text_strong);
-                        }
+                            .animate(quick(t));
+                        // The lit cell is the hovered one: its strong ring, not the hover one.
+                        cell_el = if lit {
+                            cell_el.border(2.0, c.text_strong)
+                        } else {
+                            cell_el.hover_border(c.text_muted)
+                        };
                         if !hovers {
                             cell_el = cell_el.tooltip(name);
                         }
@@ -340,7 +340,7 @@ impl<S: 'static> Heatmap<S> {
                 if let Some((row_name, column, written, lvl)) = readout {
                     said = said
                         .child(
-                            heat_cell::<S>(t, base_color, lvl)
+                            heat_cell::<S>(t, base_color, lvl, false)
                                 .size(10.0, 10.0)
                                 .radius(2.0),
                         )

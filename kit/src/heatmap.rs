@@ -1,6 +1,6 @@
 //! Activity [`ContributionCalendar`] grid with 5 intensity levels and a Less/More legend.
 
-use weft::{Align, Color, Cx, El, Key, Role, Theme, col, el, row, text};
+use weft::{Align, Color, ColorExt, Cx, El, Key, Role, Theme, col, el, row, text};
 
 use crate::choice::Tone;
 use crate::look::tone_color;
@@ -80,7 +80,7 @@ impl ContributionCalendar {
                 let v = self.values.get(idx).copied().unwrap_or(0);
                 let lvl = bucket_level(v, max_v);
                 week = week.child(
-                    heat_cell(t, base, lvl)
+                    heat_cell(t, base, lvl, false)
                         .size(self.cell, self.cell)
                         .radius(2.5),
                 );
@@ -107,9 +107,10 @@ impl ContributionCalendar {
 }
 
 /// One cell of a heat grid at intensity `lvl` (`0..=4`) of `base`: empty cells sunken, the rest
-/// `base` at growing strength. Shared by [`ContributionCalendar`] and
-/// [`Heatmap`](crate::Heatmap), so the two read alike.
-pub(crate) fn heat_cell<S>(t: &Theme, base: Color, lvl: u8) -> El<S> {
+/// `base` at growing strength. A cell that steps `back` (out of the lit row and column) is
+/// blended most of the way to the sunken floor: a colour change, which animates without a layer.
+/// Shared by [`ContributionCalendar`] and [`Heatmap`](crate::Heatmap), so the two read alike.
+pub(crate) fn heat_cell<S>(t: &Theme, base: Color, lvl: u8, back: bool) -> El<S> {
     let c = &t.colors;
     let dark = t.scheme.is_dark();
     let fill = match lvl {
@@ -119,6 +120,7 @@ pub(crate) fn heat_cell<S>(t: &Theme, base: Color, lvl: u8) -> El<S> {
         3 => base.with_alpha(if dark { 0.74 } else { 0.72 }),
         _ => base,
     };
+    let fill = if back { fill.mix(c.sunken, 0.6) } else { fill };
     let edge = if lvl == 0 {
         c.line
     } else {
@@ -138,7 +140,7 @@ pub(crate) fn heat_scale<S>(cx: &Cx, base: Color, less: &str, more: &str) -> El<
         .child(el().grow(1.0))
         .child(text(less).font_size(t.text.xs.size).color(c.text_muted));
     for lvl in 0..=4u8 {
-        legend = legend.child(heat_cell(t, base, lvl).size(10.0, 10.0).radius(2.0));
+        legend = legend.child(heat_cell(t, base, lvl, false).size(10.0, 10.0).radius(2.0));
     }
     legend.child(text(more).font_size(t.text.xs.size).color(c.text_muted))
 }

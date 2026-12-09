@@ -1141,6 +1141,126 @@ fn expression_from(s: &str, start: usize) -> &str {
     &s[start..]
 }
 
+/// The rest of the block `start` is in, up to the bracket that closes it.
+fn block_from(s: &str, start: usize) -> &str {
+    let mut depth = 0i32;
+    let mut in_str = false;
+    let mut escaped = false;
+    for (i, ch) in s[start..].char_indices() {
+        if in_str {
+            match ch {
+                _ if escaped => escaped = false,
+                '\\' => escaped = true,
+                '"' => in_str = false,
+                _ => {}
+            }
+            continue;
+        }
+        match ch {
+            '"' => in_str = true,
+            '(' | '[' | '{' => depth += 1,
+            ')' | ']' | '}' => {
+                depth -= 1;
+                if depth < 0 {
+                    return &s[start..start + i];
+                }
+            }
+            _ => {}
+        }
+    }
+    &s[start..]
+}
+
+/// The identifier `s` ends with, if any.
+fn trailing_ident(s: &str) -> Option<&str> {
+    let s = s.trim_end();
+    let from = s
+        .rfind(|c: char| !(c.is_alphanumeric() || c == '_'))
+        .map_or(0, |i| i + 1);
+    (from < s.len()).then(|| &s[from..])
+}
+
+/// What the statement that holds `pos` starts its chain from: `cell` in
+/// `let mut cell = cell.key(..).role(..)`.
+fn chain_receiver(code: &str, from: usize, pos: usize) -> Option<&str> {
+    let start = code[from..pos].rfind(';').map_or(from, |i| from + i + 1);
+    let mut stmt = code[start..pos].trim_start();
+    if let Some(rest) = stmt.strip_prefix("let ") {
+        stmt = rest.trim_start_matches("mut ");
+    }
+    if let Some(eq) = stmt.find(" = ")
+        && stmt[..eq].chars().all(|c| c.is_alphanumeric() || c == '_')
+    {
+        stmt = stmt[eq + 3..].trim_start();
+    }
+    let end = stmt
+        .find(|c: char| !(c.is_alphanumeric() || c == '_'))
+        .unwrap_or(stmt.len());
+    (end > 0).then(|| &stmt[..end])
+}
+
+/// Whether the `Role::Button` at `pos` makes a hand-built button that has no press on its own
+/// chain. The role counts when it is given to a `row()`, `col()` or `el()` whose expression it
+/// is in; the press may sit on that chain, or on a later `name = name…` of the `let` it is bound
+/// to. These never zoom, so need none:
+/// - an `OptionRow` given the role, which is a row;
+/// - a header that opens a section (`.expanded(..)`);
+/// - an item the pointer drags (`.on_drag..`), which moves with the pointer instead;
+/// - a cell a track hands to the closure of `build_with(cx, |i, cell| ..)` when the role goes on
+///   that `cell` parameter: the track gives it the press.
+fn button_lacks_press(code: &str, pos: usize) -> bool {
+    let back = &code[..pos];
+    if let Some(bw) = back.rfind("build_with(") {
+        let args_at = bw + "build_with(".len();
+        let args = expression_from(code, args_at);
+        let cell = args.split('|').nth(1).and_then(|params| {
+            let last = params.rsplit(',').next()?.trim();
+            let last = last.split(':').next()?.trim();
+            Some(last.trim_start_matches("mut ").trim())
+        });
+        let body_at = args.find('{').map_or(args_at, |i| args_at + i + 1);
+        if args_at + args.len() > pos
+            && cell.is_some_and(|cell| chain_receiver(code, body_at, pos) == Some(cell))
+        {
+            return false;
+        }
+    }
+    let is_ident = |c: char| c.is_alphanumeric() || c == '_';
+    let mut frames: Vec<usize> = ["row()", "col()", "el()"]
+        .iter()
+        .flat_map(|p| back.match_indices(p).map(|(i, _)| i))
+        .filter(|&f| !back[..f].ends_with(is_ident))
+        .collect();
+    frames.sort_unstable_by(|a, b| b.cmp(a));
+    let Some(frame) = frames
+        .into_iter()
+        .find(|&f| f + expression_from(code, f).len() > pos)
+    else {
+        return false;
+    };
+    if back[frame..].contains("OptionRow::new(") {
+        return false;
+    }
+    let chain = expression_from(code, frame);
+    let after_role = pos + "Role::Button)".len();
+    if chain.contains(".expanded(") || expression_from(code, after_role).contains(".expanded(") {
+        return false;
+    }
+    if chain.contains(".press(") || chain.contains(".on_drag") {
+        return false;
+    }
+    let bound = code[..frame].trim_end();
+    let Some(name) = bound.strip_suffix('=').and_then(trailing_ident) else {
+        return true;
+    };
+    let rest_at = frame + chain.len();
+    let rest = block_from(code, rest_at);
+    let again = format!("{name} = {name}");
+    !rest
+        .match_indices(&again)
+        .any(|(i, _)| expression_from(rest, i).contains(".press("))
+}
+
 #[test]
 fn common_ui_bug_source_invariants() {
     use std::fs;
@@ -1294,25 +1414,13 @@ fn common_ui_bug_source_invariants() {
         }
 
         if is_src {
-            // A hand-built button (a `row()`, `col()` or `el()` given the role) needs the press;
-            // an `OptionRow` given the role is a row, and so is a header that opens a section
-            // (`.expanded(..)`): those never zoom. A cell a track hands to `build_with` already
-            // carries the track's press.
-            let hand_built_button = code.match_indices("Role::Button").any(|(pos, _)| {
-                let back = &code[..pos];
-                let frame = ["row()", "col()", "el()"]
-                    .iter()
-                    .filter_map(|p| back.rfind(p))
-                    .max();
-                let after_role = pos + "Role::Button)".len();
-                let opens = expression_from(&code, after_role).contains(".expanded(")
-                    || frame.is_some_and(|f| expression_from(&code, f).contains(".expanded("));
-                back.rfind("OptionRow::new(") <= frame
-                    && back.rfind("build_with(") <= frame
-                    && !opens
-            });
-            if hand_built_button && !code.contains(".press(") {
-                missing_scale.push(rel.clone());
+            // A hand-built button (a `row()`, `col()` or `el()` given the role) needs the press
+            // on its own chain (see `button_lacks_press`).
+            for (pos, _) in code.match_indices("Role::Button") {
+                if button_lacks_press(&code, pos) {
+                    let line_no = code[..pos].lines().count();
+                    missing_scale.push(format!("{rel}:{line_no}"));
+                }
             }
 
             // 6. An anchored overlay fades in and out as a whole: the `overlay()` itself

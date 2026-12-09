@@ -11,11 +11,10 @@ use weft::{
 use crate::card::{CardStyle, card_frame};
 use crate::chart::smooth_rounded_path;
 use crate::chart_parts::{ChartBase, LegendEntry, chart_builders};
-use crate::look::mark_in;
-use crate::choice::Tone;
+use crate::choice::{Tone, roving_keys, roving_stop};
 use crate::look::{
     Handler, Press, Pressing, gentle, held, held_surface, hover, hover_selected, hover_surface,
-    pressable, quick, selected_fill, slip_spring, tone_color, tone_ink,
+    mark_in, pressable, quick, selected_fill, slip_spring, tone_color, tone_ink,
 };
 use crate::tag::Tag;
 
@@ -1143,7 +1142,18 @@ impl<S: 'static> DivergingBars<S> {
             .build(cx)
         });
 
-        let mut rows = col().w_full().gap(2.0);
+        // The rows are a list of options, not buttons: they never zoom on press. The list is one
+        // Tab stop, and the arrows walk its rows and select the one they reach.
+        let ids: Vec<String> = self.items.iter().map(|it| it.id.clone()).collect();
+        let row_key = {
+            let (k, ids) = (k.clone(), ids.clone());
+            move |i: usize| format!("{k}:row-{}", ids[i])
+        };
+        let current = ids
+            .iter()
+            .position(|id| self.selected.as_deref() == Some(id.as_str()));
+        let stop = roving_stop(cx, ids.len(), &row_key, current);
+        let mut rows = col().w_full().gap(2.0).role(Role::ListBox);
         for (i, item) in self.items.into_iter().enumerate() {
             let is_sel = self.selected.as_deref() == Some(item.id.as_str());
             let frac = (item.value.abs() / max_abs).clamp(0.0, 1.0) as f32;
@@ -1195,8 +1205,8 @@ impl<S: 'static> DivergingBars<S> {
             let item_id = item.id.clone();
 
             let mut r = row()
-                .key(format!("{k}:row-{}", item.id))
-                .role(Role::Button)
+                .key(row_key(i))
+                .role(Role::Option)
                 .label(a11y_lbl)
                 .selected(is_sel)
                 .w_full()
@@ -1246,9 +1256,24 @@ impl<S: 'static> DivergingBars<S> {
                 let f = Rc::clone(on_sel);
                 r = r
                     .cursor(Cursor::Pointer)
-                    .on_press_with(move |s, a| f(s, a, item_id.clone()));
+                    .focus_ring(c.focus_ring)
+                    .on_press_with({
+                        let me = row_key(i);
+                        move |s, a| {
+                            f(s, a, item_id.clone());
+                            a.focus(me.clone());
+                        }
+                    });
+                if i == stop {
+                    r = r.focusable();
+                }
             }
-            rows = rows.child(pressable(t, r, false));
+            rows = rows.child(r);
+        }
+        if let Some(on_sel) = self.on_select.clone() {
+            rows = roving_keys(rows, ids.len(), stop, row_key, move |s, a, to| {
+                on_sel(s, a, ids[to].clone());
+            });
         }
 
         // One zero line from the first row to the last, under the rows' hover fills.

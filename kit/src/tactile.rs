@@ -11,11 +11,10 @@ use weft::{
 };
 
 use crate::card::{CardStyle, card_frame};
-use crate::look::mark_in;
 use crate::choice::Tone;
 use crate::look::{
     Action, Handler, Press, Pressing, expand_spring, gentle, held, held_surface, hover,
-    hover_surface, pressable, quick, slip_spring, tone_color, tone_ink, tone_tint,
+    hover_surface, mark_in, pressable, quick, slip_spring, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
 

@@ -295,7 +295,7 @@ pub use calendar::{
     interval_columns, snap_minutes,
 };
 pub use card::{Card, CardStyle};
-pub use chart::{BarChart, BarPoint, LineChart, LineSeries};
+pub use chart::{BarChart, BarPoint, LineChart, LineReference, LineSeries, LineSpan};
 pub use chart_parts::{
     ChartHeader, ChartLegend, ChartStatus, ChartStatusKind, ChartSwatch, LegendEntry, SwatchSize,
     toggle_hidden,
@@ -770,7 +770,7 @@ pub mod dataviz {
     pub use crate::breakdown_list::{
         BreakdownItem, BreakdownLine, BreakdownList, BreakdownScale, breakdown_lines,
     };
-    pub use crate::chart::{BarChart, BarPoint, LineChart, LineSeries};
+    pub use crate::chart::{BarChart, BarPoint, LineChart, LineReference, LineSeries, LineSpan};
     pub use crate::chart_parts::{
         ChartHeader, ChartLegend, ChartStatus, ChartStatusKind, ChartSwatch, LegendEntry,
         SwatchSize, toggle_hidden,

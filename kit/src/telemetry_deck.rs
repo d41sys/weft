@@ -12,12 +12,11 @@ use weft::{
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
-use crate::choice::Tone;
+use crate::choice::{Tone, roving_keys, roving_stop};
 use crate::dataviz_charts::{StackedBar, StackedBarChart, StackedSeries};
 use crate::divider::Divider;
-use crate::look::draw_in;
 use crate::look::{
-    Action, Handler, expand_spring, held, hover, hover_selected, pressable, quick, reveal_slip,
+    Action, Handler, draw_in, expand_spring, held, hover, hover_selected, quick, reveal_slip,
     selected_fill, slip_spring, tone_color, tone_tint,
 };
 use crate::segment_track::{Segment, SegmentTrack};
@@ -284,70 +283,73 @@ impl<S: 'static> PetalChart<S> {
                 .child(hub_words),
         );
 
-        // The legend is a list of options, not buttons: its rows never zoom on press.
+        // The legend is a list of options, not buttons: its rows never zoom on press. It is one
+        // Tab stop, and the arrows walk its options and select the one they reach.
+        let leg_key = {
+            let key = key.clone();
+            move |i: usize| format!("{key}-leg-{i}")
+        };
+        let n_petals = self.petals.len();
+        let stop = roving_stop(cx, n_petals, &leg_key, self.focused);
         let mut legend = col().role(Role::ListBox).grow(1.0).gap(2.0);
         for (i, p) in self.petals.iter().enumerate() {
             let is_sel = self.focused == Some(i);
             let strong = lit == Some(i);
             let next_sel = if is_sel { None } else { Some(i) };
-            let mut item = pressable(
-                t,
-                row()
-                    .key(format!("{}-leg-{i}", self.key))
-                    .role(Role::Option)
-                    .label(format!("{}: {}", p.label, p.readout))
-                    .selected(is_sel)
-                    .w_full()
-                    .align(Align::Center)
-                    .pad_xy(10.0, 7.0)
-                    .gap(10.0)
-                    .radius(t.radii.medium)
-                    .fill(if is_sel {
-                        selected_fill(t)
-                    } else {
-                        Color::TRANSPARENT
-                    })
-                    .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
-                    .pressed_fill(held(t))
-                    .animate(quick(t))
-                    .child(
-                        el().size(8.0, 8.0)
-                            .radius(t.radii.pill)
-                            .fill(tone_color(t, p.tone))
-                            .shrink(0.0),
-                    )
-                    .child(
-                        text(p.label.clone())
-                            .font_size(t.text.sm.size)
-                            .weight(if strong {
-                                t.text.weight.semibold
-                            } else {
-                                t.text.weight.medium
-                            })
-                            .color(if strong || lit.is_none() {
-                                c.text_strong
-                            } else {
-                                c.text_body
-                            })
-                            .grow(1.0)
-                            .wrap(false),
-                    )
-                    .child(
-                        text(p.readout.clone())
-                            .family(Family::Mono)
-                            .font_size(t.text.xs.size)
-                            .weight(if strong {
-                                t.text.weight.semibold
-                            } else {
-                                t.text.weight.medium
-                            })
-                            .color(if strong { c.text_strong } else { c.text_muted })
-                            .text_align(TextAlign::Right)
-                            .shrink(0.0)
-                            .wrap(false),
-                    ),
-                false,
-            );
+            let mut item = row()
+                .key(leg_key(i))
+                .role(Role::Option)
+                .label(format!("{}: {}", p.label, p.readout))
+                .selected(is_sel)
+                .w_full()
+                .align(Align::Center)
+                .pad_xy(10.0, 7.0)
+                .gap(10.0)
+                .radius(t.radii.medium)
+                .fill(if is_sel {
+                    selected_fill(t)
+                } else {
+                    Color::TRANSPARENT
+                })
+                .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
+                .pressed_fill(held(t))
+                .animate(quick(t))
+                .child(
+                    el().size(8.0, 8.0)
+                        .radius(t.radii.pill)
+                        .fill(tone_color(t, p.tone))
+                        .shrink(0.0),
+                )
+                .child(
+                    text(p.label.clone())
+                        .font_size(t.text.sm.size)
+                        .weight(if strong {
+                            t.text.weight.semibold
+                        } else {
+                            t.text.weight.medium
+                        })
+                        .color(if strong || lit.is_none() {
+                            c.text_strong
+                        } else {
+                            c.text_body
+                        })
+                        .grow(1.0)
+                        .wrap(false),
+                )
+                .child(
+                    text(p.readout.clone())
+                        .family(Family::Mono)
+                        .font_size(t.text.xs.size)
+                        .weight(if strong {
+                            t.text.weight.semibold
+                        } else {
+                            t.text.weight.medium
+                        })
+                        .color(if strong { c.text_strong } else { c.text_muted })
+                        .text_align(TextAlign::Right)
+                        .shrink(0.0)
+                        .wrap(false),
+                );
             if let Some(cb) = self.on_hover.clone() {
                 item = item.on_hover_with(move |s, a, over| {
                     if over {
@@ -356,9 +358,26 @@ impl<S: 'static> PetalChart<S> {
                 });
             }
             if let Some(cb) = self.on_focus.clone() {
-                item = item.on_press_with(move |s, a| cb(s, a, next_sel));
+                item = item
+                    .cursor(Cursor::Pointer)
+                    .focus_ring(c.focus_ring)
+                    .on_press_with({
+                        let me = leg_key(i);
+                        move |s, a| {
+                            cb(s, a, next_sel);
+                            a.focus(me.clone());
+                        }
+                    });
+                if i == stop {
+                    item = item.focusable();
+                }
             }
             legend = legend.child(item);
+        }
+        if let Some(cb) = self.on_focus.clone() {
+            legend = roving_keys(legend, n_petals, stop, leg_key, move |s, a, to| {
+                cb(s, a, Some(to));
+            });
         }
 
         let mut body = row()
