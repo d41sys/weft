@@ -176,8 +176,10 @@ pub struct TreeModel {
     index: HashMap<Rc<str>, usize>,
     roots: Vec<usize>,
     expanded: HashSet<usize>,
-    /// The branch opened last, whose rows slip in as they are shown (`look::expand_row`).
+    /// The branch opened last, whose rows unfold from it as they are shown
+    /// (`look::expand_row`), and its row.
     opened: Option<usize>,
+    opened_row: Option<usize>,
     selection: Selection<String>,
     active: Option<String>,
     rows: Vec<Row>,
@@ -195,6 +197,7 @@ impl TreeModel {
             roots: Vec::new(),
             expanded: HashSet::new(),
             opened: None,
+            opened_row: None,
             selection: Selection::new(multi),
             active: None,
             rows: Vec::new(),
@@ -584,6 +587,9 @@ impl TreeModel {
                 stack.push((Some(ix), 0));
             }
         }
+        self.opened_row = self
+            .opened
+            .and_then(|o| rows.iter().position(|r| r.ix == o));
         self.row_ids = Rc::new(
             rows.iter()
                 .map(|r| Rc::clone(&self.entries[r.ix].node.id))
@@ -1188,8 +1194,12 @@ impl<S: 'static> Shared<S> {
         let at = node.id.to_string();
         let again = node.id.to_string();
         let is_branch = node.branch;
-        let revealed = m.opened.is_some_and(|o| m.is_under(r.ix, o));
-        let line = expand_row(line, revealed);
+        let unfold = m
+            .opened
+            .zip(m.opened_row)
+            .filter(|&(o, at)| pos > at && m.is_under(r.ix, o))
+            .map(|(_, at)| (pos - at - 1) as f32 * self.row_h);
+        let line = expand_row(line, unfold);
         line.on_press_with(move |s, a| {
             let before = (press.get)(s).revision;
             let mods: Mods = a.mods();

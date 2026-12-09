@@ -112,14 +112,15 @@ pub(crate) fn eased_height<S>(e: El<S>) -> El<S> {
 
 /// A row of a flat list that opens and closes its rows in place (a [`Tree`](crate::Tree)): it
 /// moves to its place on [`expand_spring`], so the rows below an opened item slide down to make
-/// room, and when `revealed` (it is shown because its parent was just opened) it slips in as
-/// [`disclosure_body`]'s body does.
-pub(crate) fn expand_row<S>(row: El<S>, revealed: bool) -> El<S> {
+/// room as [`disclosure_body`] pushes what is below it. A row shown because an item above it
+/// was just opened starts `unfold` px up, in the place of the item's first row (never over the
+/// item, so a press on the item still reaches it), and fades in on the same spring: the rows
+/// unfold in order and never cross the ones sliding down.
+pub(crate) fn expand_row<S>(row: El<S>, unfold: Option<f32>) -> El<S> {
     let row = row.animate(expand_spring());
-    if revealed {
-        row.enter(reveal_slip(-4.0))
-    } else {
-        row
+    match unfold {
+        Some(dy) => row.enter(Transition::fade(expand_spring()).offset(0.0, -dy)),
+        None => row,
     }
 }
 
