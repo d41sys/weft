@@ -48,7 +48,6 @@ pub fn kbar(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
     let [nav, actions] = command_groups();
     DocPage::of("kbar")
-        .once_ui("modules/kbar")
         .example(
             Example::new(
                 "kbar-palette",
@@ -157,7 +156,6 @@ pub fn mega_menu(s: &App, cx: &Cx) -> El<App> {
     let m = &s.modules_blocks.modules_a;
     let t = cx.theme();
     DocPage::of("mega-menu")
-        .once_ui("modules/megaMenu")
         .example(
             Example::new(
                 "mega-menu-bar",
@@ -293,7 +291,6 @@ pub fn heading_nav(s: &App, cx: &Cx) -> El<App> {
                 )
         }));
     DocPage::of("heading-nav")
-        .once_ui("modules/headingNav")
         .example(
             Example::new(
                 "heading-nav-toc-example",
@@ -349,7 +346,6 @@ pub fn heading_link(s: &App, cx: &Cx) -> El<App> {
             .build(cx)
     };
     DocPage::of("heading-link")
-        .once_ui("modules/headingLink")
         .example(
             Example::new(
                 "heading-link-sizes",

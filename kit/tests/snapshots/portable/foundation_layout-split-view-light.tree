@@ -108,22 +108,17 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,66,0,663
-   generic #content-top @272,-6,816,0
-   generic @272,-6,816,1491
-    generic #page-split-view @280,2,800,1475
-     generic @280,2,800,95
-      heading @280,2,800,34 t="SplitView"
-      text @280,44,800,22 t="Two panes and a divider."
-      generic @280,74,800,23
-       generic @280,75.5,53.42,20
-        text @289,78.5,35.42,14 t="Layout"
-       text @341.42,77.5,69.25,16 t="weft_kit::Split"
-       link #page-split-view:once-ui @418.67,74,117.25,23 lb="Once UI docs" tab
-        generic @420.67,75,113.25,19
-         text @420.67,75,96.25,19 t="Once UI docs"
-         image @519.43,76.01,16.97,16.97 deco
-        generic @420.67,95,113.25,1
+  generic #content-scroll @272,60,816,828 sc=0,63,0,660
+   generic #content-top @272,-3,816,0
+   generic @272,-3,816,1488
+    generic #page-split-view @280,5,800,1472
+     generic @280,5,800,92
+      heading @280,5,800,34 t="SplitView"
+      text @280,47,800,22 t="Two panes and a divider."
+      generic @280,77,800,20
+       generic @280,77,53.42,20
+        text @289,80,35.42,14 t="Layout"
+       text @341.42,79,69.25,16 t="weft_kit::Split"
      generic #split-view-pixels @280,121,800,420
       generic @301,142,758,60
        heading @301,142,758,22 t="Pixel sizes"

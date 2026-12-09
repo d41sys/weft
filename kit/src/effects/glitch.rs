@@ -54,7 +54,7 @@ enum Body<S> {
     },
 }
 
-/// Content that breaks up now and again (Once UI's `GlitchFx`): for a moment it jumps sideways,
+/// Content that breaks up now and again: for a moment it jumps sideways,
 /// bands of it tear and shift, and [`GlitchFx::text`] splits into red and cyan ghosts at its
 /// edges while slices of its letters slip sideways. Between bursts it is still: the view runs a
 /// few times a second to find the next burst, and every frame only during one. Set `playing(false)` when it is out of view and the window sleeps.

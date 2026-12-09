@@ -42,7 +42,6 @@ pub fn chat_message(s: &App, cx: &Cx) -> El<App> {
     let m = &s.modules_blocks.modules_a;
     let t = cx.theme();
     DocPage::of("chat-message")
-        .once_ui("modules/chat")
         .example(
             Example::new(
                 "chat-message-roles",
@@ -232,7 +231,6 @@ pub fn composer(s: &App, cx: &Cx) -> El<App> {
         .last()
         .map_or_else(|| "Nothing sent yet".to_string(), |w| format!("Sent: {w}"));
     DocPage::of("composer")
-        .once_ui("modules/chat")
         .example(
             Example::new(
                 "composer-basic",
@@ -349,7 +347,6 @@ pub fn conversation_item(s: &App, cx: &Cx) -> El<App> {
             .build(cx)
     };
     DocPage::of("conversation-item")
-        .once_ui("modules/chat")
         .example(
             Example::new(
                 "conversation-item-inbox",
@@ -424,7 +421,6 @@ pub fn typing_indicator(s: &App, cx: &Cx) -> El<App> {
     let m = &s.modules_blocks.modules_a;
     let t = cx.theme();
     DocPage::of("typing-indicator")
-        .once_ui("modules/chat")
         .example(
             Example::new(
                 "typing-indicator-states",
@@ -467,7 +463,6 @@ pub fn working_indicator(s: &App, cx: &Cx) -> El<App> {
     let m = &s.modules_blocks.modules_a;
     let t = cx.theme();
     DocPage::of("working-indicator")
-        .once_ui("modules/ai")
         .example(
             Example::new(
                 "working-indicator-verbs",
@@ -532,7 +527,6 @@ pub fn voice_visualizer(s: &App, cx: &Cx) -> El<App> {
         VoiceState::Speaking,
     ];
     DocPage::of("voice-visualizer")
-        .once_ui("modules/ai")
         .example(
             Example::new(
                 "voice-visualizer-variants",
@@ -614,7 +608,6 @@ pub fn ai_mascot(s: &App, cx: &Cx) -> El<App> {
     let m = &s.modules_blocks.modules_a;
     let t = cx.theme();
     DocPage::of("ai-mascot")
-        .once_ui("modules/ai")
         .example(
             Example::new(
                 "ai-mascot-states",
@@ -721,7 +714,6 @@ pub fn mascot_panel(s: &App, cx: &Cx) -> El<App> {
         .build(cx)
     };
     DocPage::of("mascot-panel")
-        .once_ui("components/mascotPanel")
         .example(
             Example::new("mascot-panel-beside", "Beside the message", panel)
                 .description("The mascot beside a title, the message and the app's actions.")
@@ -801,7 +793,6 @@ pub fn workspace(s: &App, cx: &Cx) -> El<App> {
         .map_or(("–", "–"), |f| (f.3, f.4));
     let tabs = m.workspace.tabs.len();
     DocPage::of("workspace")
-        .once_ui("modules/workspace")
         .example(
             Example::new(
                 "workspace-shell",

@@ -1,5 +1,5 @@
-//! The kit's gallery: a doc page for each component of the kit, grouped in a sidebar as the
-//! Once UI docs are, with a search over the catalog and the theme in the top bar. In a narrow
+//! The kit's gallery: a doc page for each component of the kit, grouped in a sidebar, with
+//! a search over the catalog and the theme in the top bar. In a narrow
 //! window the sidebar is a drawer that a menu button in the top bar opens.
 //!
 //! ```text

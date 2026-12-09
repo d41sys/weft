@@ -1,5 +1,5 @@
 //! [`MegaMenu`]: a site's top navigation bar whose sections open wide panels of link columns
-//! and media cards (Once UI's `MegaMenu`).
+//! and media cards.
 //!
 //! A section opens on a press, on ArrowDown from its trigger, or when the pointer rests on its
 //! trigger for a moment (hover intent); once one is open, moving to another trigger switches at

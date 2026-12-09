@@ -183,7 +183,7 @@ pub(crate) fn pattern<S>(p: Path, w: f32, h: f32) -> El<S> {
         .top(0.0)
 }
 
-/// Decorative layers behind content (Once UI's `Background`): a glow ([`GradientLayer`]), dots
+/// Decorative layers behind content: a glow ([`GradientLayer`]), dots
 /// ([`DotsLayer`]), a grid ([`GridLayer`]) and lines ([`LinesLayer`]), drawn in that order,
 /// all of them seen through an optional radial mask ([`Background::mask`]) that fades them out
 /// toward the edges. Children are laid out on top.

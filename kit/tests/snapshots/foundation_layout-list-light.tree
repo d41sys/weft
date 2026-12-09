@@ -134,127 +134,122 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,202
+  generic #content-scroll @272,60,816,828 sc=0,0,0,200
    generic #content-top @272,60,816,0
-   generic @272,60,816,1030
-    generic #page-list @280,68,800,1014
-     generic @280,68,800,94
+   generic @272,60,816,1028
+    generic #page-list @280,68,800,1012
+     generic @280,68,800,92
       heading @280,68,800,34 t="List"
       text @280,110,800,22 t="Rows of items with icons, badges and shortcuts, picked by press or keys."
-      generic @280,140,800,22
-       generic @280,141,60.96,20
-        text @289,144.5,42.96,13 t="Content"
-       text @348.96,143,95.2,16 t="weft_kit::List"
-       link #page-list:once-ui @452.16,140,114.84,22 lb="Once UI docs" tab
-        generic @454.16,141,110.84,18
-         text @454.16,141,93.84,18 t="Once UI docs"
-         image @550.52,141.51,16.97,16.97 deco
-        generic @454.16,160,110.84,1
-     generic #list-basic @280,186,800,236
-      generic @301,207,758,22
-       heading @301,207,758,22 t="Basic"
-      generic @301,241,758,112
-       list #list-basic-list @301,241,360,112 lb="Fruit"
-        listitem #list-basic-list:apple @302,242,358,36 lb="Apples" tab
-         generic @314,252,334,16
-          text @314,252,334,16 t="Apples"
-        generic @302,278,358,1
-        listitem #list-basic-list:pear @302,279,358,36 lb="Pears" tab
-         generic @314,289,334,16
-          text @314,289,334,16 t="Pears"
-        generic @302,315,358,1
-        listitem #list-basic-list:plum @302,316,358,36 lb="Plums" tab
-         generic @314,326,334,16
-          text @314,326,334,16 t="Plums"
-      generic #list-basic:code @301,365,758,36
-       button #list-basic:code:header @301,365,758,36 lb="Code" tab
-        image #list-basic:code:header:chevron @313,376,14,14 deco
-        text @335,375,712,16 t="Code"
-       generic #list-basic:code:wrap @301,401,758,0
-     generic #list-pick @280,446,800,361
-      generic @301,467,758,42
-       heading @301,467,758,22 t="Rich and selectable rows"
-       text @301,491,758,18 t="Icons, subtitles, badges, shortcuts and a chevron; a press picks a row."
-      generic @301,521,758,187
-       generic @301,521,758,187
-        list #list-pick-list @301,521,380,157 lb="Quick actions"
-         listitem #list-pick-list:p0 @302,522,378,51 lb="Assistant" tab
-          image @314,539.5,16,16 deco
-          generic @342,532,180.55,31
-           text @342,532,180.55,16 t="Assistant"
-           text @342,550,180.55,13 t="Cloud and local models"
-          generic @534.55,537.5,51.45,20
-           text @543.55,541,33.45,13 t="Active"
-          generic @598,537.5,44,20
-           group @598.75,537.5,43.25,20 lb="⌘ 1"
-            generic @598.75,537.5,20.25,20
-             text @603.75,541,10.25,13 t="⌘"
-            generic @622,537.5,20,20
-             text @629.32,541,5.36,13 t="1"
-          generic @654,540.5,14,14
-           image @654,540.5,14,14 deco
-         generic @302,573,378,1
-         listitem #list-pick-list:p1 @302,574,378,51 lb="Terminal" tab
-          image @314,591.5,16,16 deco
-          generic @342,584,244,31
-           text @342,584,244,16 t="Terminal"
-           text @342,602,244,13 t="Zero-latency shell"
-          generic @598,589.5,44,20
-           group @596.75,589.5,45.25,20 lb="⌘ 2"
-            generic @596.75,589.5,22.25,20
-             text @602.75,593,10.25,13 t="⌘"
-            generic @622,589.5,20,20
-             text @628.57,593,6.86,13 t="2"
-          generic @654,592.5,14,14
-           image @654,592.5,14,14 deco
-         generic @302,625,378,1
-         listitem #list-pick-list:p2 @302,626,378,51 lb="Branches" tab
-          image @314,643.5,16,16 deco
-          generic @342,636,183.53,31
-           text @342,636,183.53,16 t="Branches"
-           text @342,654,183.53,13 t="feat/kit-gallery"
-          generic @537.53,641.5,48.47,20
-           text @546.53,645,30.47,13 t="Clean"
-          generic @598,651.5,44,0
-          generic @654,644.5,14,14
-           image @654,644.5,14,14 deco
-        text #list-pick-note @301,690,758,18 t="Picked: Terminal"
-      generic @301,720,758,18
-       generic @301,720,758,18
-        text @301,720,6.06,18 t="•"
-        text @315.06,720,743.94,18 t="Up and Down move between rows; Enter presses the one in focus."
-      generic #list-pick:code @301,750,758,36
-       button #list-pick:code:header @301,750,758,36 lb="Code" tab
-        image #list-pick:code:header:chevron @313,761,14,14 deco
-        text @335,760,712,16 t="Code"
-       generic #list-pick:code:wrap @301,786,758,0
-     generic #list-divided @280,831,800,251
-      generic @301,852,758,22
-       heading @301,852,758,22 t="Divided, with a disabled row"
-      generic @301,886,758,127
-       list #list-divided-list @301,886,380,127 lb="Settings"
-        listitem #list-divided-list:account @302,887,378,36 lb="Account" tab
-         image @314,897,16,16 deco
-         generic @342,897,300,16
-          text @342,897,300,16 t="Account"
-         generic @654,898,14,14
-          image @654,898,14,14 deco
-        generic @302,923,378,1
-        listitem #list-divided-list:alerts @302,924,378,36 lb="Notifications" tab
-         image @314,934,16,16 deco
-         generic @342,934,300,16
-          text @342,934,300,16 t="Notifications"
-         generic @654,935,14,14
-          image @654,935,14,14 deco
-        generic @302,960,378,1
-        listitem #list-divided-list:billing @302,961,378,51 lb="Billing" dis
-         image @314,978.5,16,16 deco dis
-         generic @342,971,300,31 dis
-          text @342,971,300,16 t="Billing" dis
-          text @342,989,300,13 t="Ask an owner for access" dis
-         generic @654,986.5,14,0 dis
-      generic #list-divided:code @301,1025,758,36
-       button #list-divided:code:header @301,1025,758,36 lb="Code" tab
-        image #list-divided:code:header:chevron @313,1036,14,14 deco
-        text @335,1035,712,16 t="Code"
-       generic #list-divided:code:wrap @301,1061,758,0
+      generic @280,140,800,20
+       generic @280,140,60.96,20
+        text @289,143.5,42.96,13 t="Content"
+       text @348.96,142,95.2,16 t="weft_kit::List"
+     generic #list-basic @280,184,800,236
+      generic @301,205,758,22
+       heading @301,205,758,22 t="Basic"
+      generic @301,239,758,112
+       list #list-basic-list @301,239,360,112 lb="Fruit"
+        listitem #list-basic-list:apple @302,240,358,36 lb="Apples" tab
+         generic @314,250,334,16
+          text @314,250,334,16 t="Apples"
+        generic @302,276,358,1
+        listitem #list-basic-list:pear @302,277,358,36 lb="Pears" tab
+         generic @314,287,334,16
+          text @314,287,334,16 t="Pears"
+        generic @302,313,358,1
+        listitem #list-basic-list:plum @302,314,358,36 lb="Plums" tab
+         generic @314,324,334,16
+          text @314,324,334,16 t="Plums"
+      generic #list-basic:code @301,363,758,36
+       button #list-basic:code:header @301,363,758,36 lb="Code" tab
+        image #list-basic:code:header:chevron @313,374,14,14 deco
+        text @335,373,712,16 t="Code"
+       generic #list-basic:code:wrap @301,399,758,0
+     generic #list-pick @280,444,800,361
+      generic @301,465,758,42
+       heading @301,465,758,22 t="Rich and selectable rows"
+       text @301,489,758,18 t="Icons, subtitles, badges, shortcuts and a chevron; a press picks a row."
+      generic @301,519,758,187
+       generic @301,519,758,187
+        list #list-pick-list @301,519,380,157 lb="Quick actions"
+         listitem #list-pick-list:p0 @302,520,378,51 lb="Assistant" tab
+          image @314,537.5,16,16 deco
+          generic @342,530,180.55,31
+           text @342,530,180.55,16 t="Assistant"
+           text @342,548,180.55,13 t="Cloud and local models"
+          generic @534.55,535.5,51.45,20
+           text @543.55,539,33.45,13 t="Active"
+          generic @598,535.5,44,20
+           group @598.75,535.5,43.25,20 lb="⌘ 1"
+            generic @598.75,535.5,20.25,20
+             text @603.75,539,10.25,13 t="⌘"
+            generic @622,535.5,20,20
+             text @629.32,539,5.36,13 t="1"
+          generic @654,538.5,14,14
+           image @654,538.5,14,14 deco
+         generic @302,571,378,1
+         listitem #list-pick-list:p1 @302,572,378,51 lb="Terminal" tab
+          image @314,589.5,16,16 deco
+          generic @342,582,244,31
+           text @342,582,244,16 t="Terminal"
+           text @342,600,244,13 t="Zero-latency shell"
+          generic @598,587.5,44,20
+           group @596.75,587.5,45.25,20 lb="⌘ 2"
+            generic @596.75,587.5,22.25,20
+             text @602.75,591,10.25,13 t="⌘"
+            generic @622,587.5,20,20
+             text @628.57,591,6.86,13 t="2"
+          generic @654,590.5,14,14
+           image @654,590.5,14,14 deco
+         generic @302,623,378,1
+         listitem #list-pick-list:p2 @302,624,378,51 lb="Branches" tab
+          image @314,641.5,16,16 deco
+          generic @342,634,183.53,31
+           text @342,634,183.53,16 t="Branches"
+           text @342,652,183.53,13 t="feat/kit-gallery"
+          generic @537.53,639.5,48.47,20
+           text @546.53,643,30.47,13 t="Clean"
+          generic @598,649.5,44,0
+          generic @654,642.5,14,14
+           image @654,642.5,14,14 deco
+        text #list-pick-note @301,688,758,18 t="Picked: Terminal"
+      generic @301,718,758,18
+       generic @301,718,758,18
+        text @301,718,6.06,18 t="•"
+        text @315.06,718,743.94,18 t="Up and Down move between rows; Enter presses the one in focus."
+      generic #list-pick:code @301,748,758,36
+       button #list-pick:code:header @301,748,758,36 lb="Code" tab
+        image #list-pick:code:header:chevron @313,759,14,14 deco
+        text @335,758,712,16 t="Code"
+       generic #list-pick:code:wrap @301,784,758,0
+     generic #list-divided @280,829,800,251
+      generic @301,850,758,22
+       heading @301,850,758,22 t="Divided, with a disabled row"
+      generic @301,884,758,127
+       list #list-divided-list @301,884,380,127 lb="Settings"
+        listitem #list-divided-list:account @302,885,378,36 lb="Account" tab
+         image @314,895,16,16 deco
+         generic @342,895,300,16
+          text @342,895,300,16 t="Account"
+         generic @654,896,14,14
+          image @654,896,14,14 deco
+        generic @302,921,378,1
+        listitem #list-divided-list:alerts @302,922,378,36 lb="Notifications" tab
+         image @314,932,16,16 deco
+         generic @342,932,300,16
+          text @342,932,300,16 t="Notifications"
+         generic @654,933,14,14
+          image @654,933,14,14 deco
+        generic @302,958,378,1
+        listitem #list-divided-list:billing @302,959,378,51 lb="Billing" dis
+         image @314,976.5,16,16 deco dis
+         generic @342,969,300,31 dis
+          text @342,969,300,16 t="Billing" dis
+          text @342,987,300,13 t="Ask an owner for access" dis
+         generic @654,984.5,14,0 dis
+      generic #list-divided:code @301,1023,758,36
+       button #list-divided:code:header @301,1023,758,36 lb="Code" tab
+        image #list-divided:code:header:chevron @313,1034,14,14 deco
+        text @335,1033,712,16 t="Code"
+       generic #list-divided:code:wrap @301,1059,758,0

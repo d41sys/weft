@@ -110,69 +110,64 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,725 hov
-    generic #page-section @280,68,800,709 hov
-     generic @280,68,800,95
+   generic @272,60,816,722 hov
+    generic #page-section @280,68,800,706 hov
+     generic @280,68,800,92
       heading @280,68,800,34 t="Section"
       text @280,110,800,22 t="One band of a landing page, laid out by its layout."
-      generic @280,140,800,23
-       generic @280,141.5,53.42,20
-        text @289,144.5,35.42,14 t="Layout"
-       text @341.42,143.5,85.65,16 t="weft_kit::Section"
-       link #page-section:once-ui @435.06,140,117.25,23 lb="Once UI docs" tab
-        generic @437.06,141,113.25,19
-         text @437.06,141,96.25,19 t="Once UI docs"
-         image @535.83,142.01,16.97,16.97 deco
-        generic @437.06,161,113.25,1
-     generic #section-layouts @280,187,800,590 hov
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Layouts"
-       text @301,232,758,18 t="A heading, words, actions, media and content, arranged by one SectionLayout."
-      generic @301,262,758,394
-       generic @301,262,758,394
-        radiogroup #section-layout @301,262,758,32 lb="Layout"
-         radio #section-layout:0 @305,266,149.2,24 lb="Stack" ck=false tab
-          text @362.08,270,35.04,16 t="Stack"
-         radio #section-layout:1 @455.2,266,149.2,24 lb="Split" ck tab
-          generic #section-layout:pill:1 @455.2,266,149.2,24
-          text @515.82,270,27.96,16 t="Split"
-         radio #section-layout:2 @605.4,266,149.2,24 lb="SplitReverse" ck=false tab
-          text @641.21,270,77.58,16 t="SplitReverse"
-         radio #section-layout:3 @755.6,266,149.2,24 lb="Grid(3)" ck=false tab
-          text @808.25,270,43.89,16 t="Grid(3)"
-         radio #section-layout:4 @905.8,266,149.2,24 lb="Banner" ck=false tab
-          text @958.29,270,44.22,16 t="Banner"
-        region #section-demo @301,310,758,312 lb="Ship the interface, not the plumbing"
-         generic @325,358,710,216
-          generic @325,358,339,216
-           generic #section-demo:words @325,358,339,216
-            generic @325,358,41.72,20
-             generic @325,358,41.72,20
-              text @334,361,23.72,14 t="New"
-            heading @325,394,325.2,68 t="Ship the interface, not the plumbing"
-            text @325,478,314.79,44 t="One band of a landing page: the same parts, laid out five ways."
-            generic #section-demo:actions @325,538,229.98,36
-             button #section-start @325,538,101.34,36 lb="Get started" tab
-              text @341,548,69.34,16 t="Get started"
-             button #section-docs @434.34,538,120.65,36 lb="Read the docs" tab
-              text @450.34,548,88.65,16 t="Read the docs"
-          generic @696,386,339,160
-           generic #section-media @696,386,260,160
-            generic @696,386,260,160
-             generic @696,386,260,160
-              generic @696,386,260,160
-              image @696,386,260,160 deco trim_end=1 trim_start=0
-            generic @696,386,260,160
-        text #section-layout-readout @301,638,758,18 t="SectionLayout::Split"
-      generic @301,668,758,40 hov
-       generic @301,668,758,18
-        text @301,668,7.31,18 t="•"
-        text @316.31,668,742.69,18 t="Split and SplitReverse stack from the M breakpoint down; Grid(n) drops to two columns at M and one at S."
-       generic @301,690,758,18 hov
-        text @301,690,7.31,18 t="•"
-        text @316.31,690,742.69,18 t="A section is a region for tools, named by its heading." hov
-      generic #section-layouts:code @301,720,758,36
-       button #section-layouts:code:header @301,720,758,36 lb="Code" tab
-        image #section-layouts:code:header:chevron @313,731,14,14 deco
-        text @335,730,712,16 t="Code"
-       generic #section-layouts:code:wrap @301,756,758,0
+      generic @280,140,800,20
+       generic @280,140,53.42,20
+        text @289,143,35.42,14 t="Layout"
+       text @341.42,142,85.65,16 t="weft_kit::Section"
+     generic #section-layouts @280,184,800,590 hov
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Layouts"
+       text @301,229,758,18 t="A heading, words, actions, media and content, arranged by one SectionLayout."
+      generic @301,259,758,394
+       generic @301,259,758,394
+        radiogroup #section-layout @301,259,758,32 lb="Layout"
+         radio #section-layout:0 @305,263,149.2,24 lb="Stack" ck=false tab
+          text @362.08,267,35.04,16 t="Stack"
+         radio #section-layout:1 @455.2,263,149.2,24 lb="Split" ck tab
+          generic #section-layout:pill:1 @455.2,263,149.2,24
+          text @515.82,267,27.96,16 t="Split"
+         radio #section-layout:2 @605.4,263,149.2,24 lb="SplitReverse" ck=false tab
+          text @641.21,267,77.58,16 t="SplitReverse"
+         radio #section-layout:3 @755.6,263,149.2,24 lb="Grid(3)" ck=false tab
+          text @808.25,267,43.89,16 t="Grid(3)"
+         radio #section-layout:4 @905.8,263,149.2,24 lb="Banner" ck=false tab
+          text @958.29,267,44.22,16 t="Banner"
+        region #section-demo @301,307,758,312 lb="Ship the interface, not the plumbing"
+         generic @325,355,710,216
+          generic @325,355,339,216
+           generic #section-demo:words @325,355,339,216
+            generic @325,355,41.72,20
+             generic @325,355,41.72,20
+              text @334,358,23.72,14 t="New"
+            heading @325,391,325.2,68 t="Ship the interface, not the plumbing"
+            text @325,475,314.79,44 t="One band of a landing page: the same parts, laid out five ways."
+            generic #section-demo:actions @325,535,229.98,36
+             button #section-start @325,535,101.34,36 lb="Get started" tab
+              text @341,545,69.34,16 t="Get started"
+             button #section-docs @434.34,535,120.65,36 lb="Read the docs" tab
+              text @450.34,545,88.65,16 t="Read the docs"
+          generic @696,383,339,160
+           generic #section-media @696,383,260,160
+            generic @696,383,260,160
+             generic @696,383,260,160
+              generic @696,383,260,160
+              image @696,383,260,160 deco trim_end=1 trim_start=0
+            generic @696,383,260,160
+        text #section-layout-readout @301,635,758,18 t="SectionLayout::Split"
+      generic @301,665,758,40 hov
+       generic @301,665,758,18
+        text @301,665,7.31,18 t="•"
+        text @316.31,665,742.69,18 t="Split and SplitReverse stack from the M breakpoint down; Grid(n) drops to two columns at M and one at S."
+       generic @301,687,758,18 hov
+        text @301,687,7.31,18 t="•"
+        text @316.31,687,742.69,18 t="A section is a region for tools, named by its heading." hov
+      generic #section-layouts:code @301,717,758,36
+       button #section-layouts:code:header @301,717,758,36 lb="Code" tab
+        image #section-layouts:code:header:chevron @313,728,14,14 deco
+        text @335,727,712,16 t="Code"
+       generic #section-layouts:code:wrap @301,753,758,0

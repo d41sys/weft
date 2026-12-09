@@ -45,7 +45,6 @@ pub fn calendar(s: &App, cx: &Cx) -> El<App> {
         CalendarView::Agenda => "Agenda",
     };
     DocPage::of("calendar")
-        .once_ui("modules/calendar")
         .example(
             Example::new(
                 "calendar-views",
@@ -136,7 +135,6 @@ pub fn rich_text_editor(s: &App, cx: &Cx) -> El<App> {
     let words = m.rich.text().split_whitespace().count();
     let t = cx.theme();
     DocPage::of("rich-text-editor")
-        .once_ui("modules/richTextEditor")
         .example(
             Example::new(
                 "rich-text-editor-switch",
@@ -234,7 +232,6 @@ pub fn media_library(s: &App, cx: &Cx) -> El<App> {
     let m = &s.modules_blocks.modules_a;
     let t = cx.theme();
     DocPage::of("media-library")
-        .once_ui("modules/mediaLibrary")
         .example(
             Example::new(
                 "media-library-browse",
@@ -294,7 +291,6 @@ pub fn media_upload(s: &App, cx: &Cx) -> El<App> {
     let m = &s.modules_blocks.modules_a;
     let t = cx.theme();
     DocPage::of("media-upload")
-        .once_ui("modules/mediaUpload")
         .example(
             Example::new(
                 "media-upload-grid",
@@ -561,7 +557,6 @@ pub fn annunciator(s: &App, cx: &Cx) -> El<App> {
         .filter(|a| matches!(a.state, AlarmState::ActiveUnack | AlarmState::ClearedUnseen))
         .count();
     DocPage::of("annunciator")
-        .once_ui("components/annunciator")
         .example(
             Example::new(
                 "annunciator-panel",

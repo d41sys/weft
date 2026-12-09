@@ -85,7 +85,6 @@ pub fn scroller(s: &App, cx: &Cx) -> El<App> {
     let st = &s.motion_effects_theming.scrolling;
     let paused = st.marquee.is_paused();
     DocPage::of("scroller")
-        .once_ui("components/scroller")
         .example(
             Example::new(
                 "scroller-arrows",
@@ -238,7 +237,7 @@ pub fn carousel(s: &App, cx: &Cx) -> El<App> {
         ("carousel-fade", "Fade", CarouselMode::Fade),
         ("carousel-snap", "Snap", CarouselMode::Snap),
     ];
-    let mut page = DocPage::of("carousel").once_ui("components/carousel");
+    let mut page = DocPage::of("carousel");
     for (i, (key, title, mode)) in modes.into_iter().enumerate() {
         let demo = Carousel::new(
             format!("{key}-demo"),
@@ -299,7 +298,6 @@ pub fn marquee(s: &App, cx: &Cx) -> El<App> {
         None => format!("From card {}", st.strip_offset + 1),
     };
     DocPage::of("marquee")
-        .once_ui("components/scroller")
         .example(
             Example::new(
                 "marquee-strip",
@@ -372,7 +370,6 @@ pub fn infinite_scroll(s: &App, cx: &Cx) -> El<App> {
     let st = &s.motion_effects_theming.scrolling;
     let n = st.feed_len;
     DocPage::of("infinite-scroll")
-        .once_ui("components/infiniteScroll")
         .example(
             Example::new(
                 "infinite-scroll-feed",
@@ -460,7 +457,6 @@ pub fn scroll_lock(s: &App, cx: &Cx) -> El<App> {
             .build(),
         );
     DocPage::of("scroll-lock")
-        .once_ui("components/scrollLock")
         .example(
             Example::new(
                 "scroll-lock-basic",

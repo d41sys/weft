@@ -318,7 +318,7 @@ fn clamp_at(at: (f32, f32), size: (f32, f32), cells: (u32, u32)) -> (f32, f32) {
 /// Where a [`Schematic`] finds its model in the state.
 type ModelAt<S> = fn(&mut S) -> &mut SchematicModel;
 
-/// A technical drawing in a blueprint frame (Once UI's `Schematic`): a grid of `cell` px
+/// A technical drawing in a blueprint frame: a grid of `cell` px
 /// cells, parts placed on it in cells, square lines between them with rounded elbows and arrows
 /// for the way things flow, a port where each line meets a part, callouts at points, and a
 /// title block of label and value pairs in the corner.

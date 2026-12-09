@@ -1,4 +1,4 @@
-//! What a document is, in structured form: [`Schema`], Once UI's `Schema`.
+//! What a document is, in structured form: [`Schema`].
 //!
 //! On the web this is JSON-LD in the page's head, which search engines read. A native window
 //! has no head and nothing indexes it, so here it does two things:

@@ -3667,3 +3667,96 @@ fn a_track_a_split_button_and_an_action_bar_round_their_inner_boxes_concentrical
     let bar = rt.rect_of("bar").unwrap();
     check("ActionBar", bar, clear, drawn("ActionBar", clear));
 }
+
+/// Names of other design systems, docs sites and design guides, compacted (lower case, without
+/// spaces, `-`, `_` and `.`) and reversed, so that this file does not spell them either.
+const BANNED_NAMES_REVERSED: &[&str] = &[
+    "iuecno",
+    "kramllah",
+    "ncdahs",
+    "iuxidar",
+    "dniwliat",
+    "iuarkahc",
+    "iulairetam",
+    "ngisedlairetam",
+    "ngisedtna",
+    "lecrev",
+    "enitnam",
+    "iuysiad",
+    "iusseldaeh",
+    "iutneulf",
+    "ngisednobrac",
+    "iugnirotcafer",
+    "llikseltsat",
+    "senilediugecafretninamuh",
+];
+
+/// The `(line, name)` of each banned name in `text`, read with its separators removed.
+fn banned_names(text: &str) -> Vec<(usize, String)> {
+    let names: Vec<String> = BANNED_NAMES_REVERSED
+        .iter()
+        .map(|n| n.chars().rev().collect())
+        .collect();
+    let mut hits = Vec::new();
+    for (i, line) in text.lines().enumerate() {
+        let compact: String = line
+            .chars()
+            .filter(|c| !matches!(c, ' ' | '-' | '_' | '.'))
+            .flat_map(char::to_lowercase)
+            .collect();
+        hits.extend(
+            names
+                .iter()
+                .filter(|n| compact.contains(n.as_str()))
+                .map(|n| (i + 1, n.clone())),
+        );
+    }
+    hits
+}
+
+fn collect_text_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+    for entry in std::fs::read_dir(dir).expect("read dir") {
+        let path = entry.expect("entry").path();
+        if path.is_dir() {
+            if path.file_name().is_some_and(|n| n != "target") {
+                collect_text_files(&path, out);
+            }
+        } else if matches!(
+            path.extension().and_then(|s| s.to_str()),
+            Some("rs" | "md" | "weft" | "toml" | "tree" | "txt")
+        ) {
+            out.push(path);
+        }
+    }
+}
+
+/// No other design system, docs site or design guide is named in the kit, the core, the
+/// markdown crate, the gallery (its pages, scripts and goldens) or the top-level docs. The
+/// payment and login brand marks and their NOTICE are the one exception.
+#[test]
+fn no_third_party_brand_names() {
+    let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let root = manifest.parent().expect("workspace root");
+    let mut files = Vec::new();
+    for dir in ["kit", "core", "md"] {
+        collect_text_files(&root.join(dir), &mut files);
+    }
+    files.push(root.join("README.md"));
+    let exempt = manifest.join("src").join("brand_marks");
+    let mut found = Vec::new();
+    for file in files {
+        if file.starts_with(&exempt) || file == exempt.with_extension("rs") {
+            continue;
+        }
+        let text = std::fs::read_to_string(&file).expect("read source");
+        for (line, name) in banned_names(&text) {
+            let rel = file.strip_prefix(root).unwrap_or(&file).display();
+            found.push(format!("{rel}:{line}: {name}"));
+        }
+    }
+    assert!(
+        found.is_empty(),
+        "third-party names in the sources; describe the component plainly:\n{}",
+        found.join("\n")
+    );
+}

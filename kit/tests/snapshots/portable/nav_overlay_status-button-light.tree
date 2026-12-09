@@ -162,156 +162,151 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,539
+  generic #content-scroll @272,60,816,828 sc=0,0,0,536
    generic #content-top @272,60,816,0
-   generic @272,60,816,1367
-    generic #page-button @280,68,800,1351
-     generic @280,68,800,95
+   generic @272,60,816,1364
+    generic #page-button @280,68,800,1348
+     generic @280,68,800,92
       heading @280,68,800,34 t="Button"
       text @280,110,800,22 t="A button with words, and, if it has one, a picture before them."
-      generic @280,140,800,23
-       generic @280,141.5,74.33,20
-        text @289,144.5,56.33,14 t="Navigation"
-       text @362.33,143.5,80.42,16 t="weft_kit::Button"
-       link #page-button:once-ui @450.75,140,117.25,23 lb="Once UI docs" tab
-        generic @452.75,141,113.25,19
-         text @452.75,141,96.25,19 t="Once UI docs"
-         image @551.51,142.01,16.97,16.97 deco
-        generic @452.75,161,113.25,1
-     generic #button-variants @280,187,800,370
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Variants"
-       text @301,232,758,18 t="From the one that asks most to the one that asks least: one primary per view."
-      generic @301,262,758,66
-       generic @301,262,758,66
-        generic @301,262,758,36
-         button #button-primary @301,262,80.38,36 lb="Primary" tab
-          text @317,272,48.38,16 t="Primary"
-         button #button-secondary @397.38,262,99.34,36 lb="Secondary" tab
-          text @413.38,272,67.34,16 t="Secondary"
-         button #button-outline @512.72,262,78.23,36 lb="Outline" tab
-          text @529.72,272,44.23,16 t="Outline"
-         button #button-ghost @606.95,262,68.82,36 lb="Ghost" tab
-          text @622.95,272,36.82,16 t="Ghost"
-        text #button-note @301,310,758,18 t="Saved"
-      generic #button-variants:code @301,340,758,196
-       button #button-variants:code:header @301,340,758,36 lb="Code" tab
-        image #button-variants:code:header:chevron @313,351,14,14 deco
-        text @335,350,712,16 t="Code"
-       generic #button-variants:code:wrap @301,376,758,160
-        generic #button-variants:code:body @301,376,758,160
-         generic @301,376,758,1
-         generic @301,377,758,159
-          group #button-variants:code:block @313,389,734,135
-           generic @314,390,732,36
-            image @324,401,14,14 deco
-            generic @346,408,629.01,0
-            text @983.01,401,22.99,14 t="Rust"
-            button #button-variants:code:block:copy @1014,394,28,28 lb="Copy code" tab
-             image @1021,401,14,14 deco
-           generic @314,426,732,1
-           generic #button-variants:code:block:body @314,427,732,96
-            generic @314,427,732,96 sc=0,0,0,0 end
-             generic @314,427,732,96
-              generic #button-variants:code:block:line:1 @314,435,732,20
-               text @326,437,172.61,16 t="Button::new(\"save\", \"Save\")"
-              generic #button-variants:code:block:line:2 @314,455,732,20
-               text @326,457,226.17,16 t="    .variant(ButtonVariant::Secondary)"
-              generic #button-variants:code:block:line:3 @314,475,732,20
-               text @326,477,232.47,16 t="    .on_press(|s: &mut App, _| s.save())"
-              generic #button-variants:code:block:line:4 @314,495,732,20
-               text @326,497,71.99,16 t="    .build(cx)"
-     generic #button-sizes @280,581,800,194
-      generic @301,602,758,22
-       heading @301,602,758,22 t="Sizes"
-      generic @301,636,758,40
-       generic @301,636,758,40
-        button #button-size-xsmall @301,644,52.25,24 lb="XSmall" tab
-         text @309,649,36.25,14 t="XSmall"
-        button #button-size-compact @369.25,642,72.41,28 lb="Compact" tab
-         text @377.25,648,56.41,16 t="Compact"
-        button #button-size-small @457.66,640,57.88,32 lb="Small" tab
-         text @469.66,648,33.88,16 t="Small"
-        button #button-size-medium @531.54,638,82.18,36 lb="Medium" tab
-         text @547.54,648,50.18,16 t="Medium"
-        button #button-size-large @629.72,636,88.62,40 lb="Large" tab
-         text @653.72,646.5,40.62,19 t="Large"
-      generic @301,688,758,18
-       generic @301,688,758,18
-        text @301,688,7.31,18 t="•"
-        text @316.31,688,742.69,18 t="24 to 40 px high; Medium (36 px) matches a field."
-      generic #button-sizes:code @301,718,758,36
-       button #button-sizes:code:header @301,718,758,36 lb="Code" tab
-        image #button-sizes:code:header:chevron @313,729,14,14 deco
-        text @335,728,712,16 t="Code"
-       generic #button-sizes:code:wrap @301,754,758,0
-     generic #button-icons @280,799,800,172
-      generic @301,820,758,22
-       heading @301,820,758,22 t="Icons"
-      generic @301,854,758,48
-       generic @301,854,758,48
-        button #button-new @301,860,106.65,36 lb="New file" tab
-         image @317,870,16,16 deco
-         text @341,870,50.65,16 t="New file"
-        button #button-next @423.65,860,112.18,36 lb="Continue" tab
-         text @439.65,870,56.18,16 t="Continue"
-         image @503.84,870,16,16 deco
-        button #button-upload @551.84,854,53.51,48 lb="Upload" tab
-         generic @559.84,860,37.51,36
-          image @568.59,860,20,20 deco
-          text @559.84,882,37.51,14 t="Upload"
-      generic #button-icons:code @301,914,758,36
-       button #button-icons:code:header @301,914,758,36 lb="Code" tab
-        image #button-icons:code:header:chevron @313,925,14,14 deco
-        text @335,924,712,16 t="Code"
-       generic #button-icons:code:wrap @301,950,758,0
-     generic #button-states @280,995,800,210
-      generic @301,1016,758,42
-       heading @301,1016,758,22 t="States"
-       text @301,1040,758,18 t="Loading, danger, a toggle that stays lit, and disabled."
-      generic @301,1070,758,36
-       generic @301,1070,758,36
-        button #button-save @301,1070,86.44,36 lb="Save" tab
-         image @317,1080,16,16 deco
-         text @341,1080,30.44,16 t="Save"
-        button #button-done @403.44,1070,115.12,36 lb="Finish saving" dis
-         text @420.44,1080,81.12,16 t="Finish saving" dis
-        button #button-delete @534.56,1070,95.86,36 lb="Delete" tab
-         image @550.56,1080,16,16 deco
-         text @574.56,1080,39.86,16 t="Delete"
-        button #button-star @646.42,1070,101.91,36 lb="Starred" ck=false tab
-         image @662.42,1080,16,16 deco
-         text @686.42,1080,45.91,16 t="Starred"
-        button #button-off @764.34,1070,86.02,36 lb="Disabled" dis
-         text @780.34,1080,54.02,16 t="Disabled" dis
-      generic @301,1118,758,18
-       generic @301,1118,758,18
-        text @301,1118,7.31,18 t="•"
-        text @316.31,1118,742.69,18 t="A loading button shows a spinner keyed <key>:busy, says it is busy and takes no press."
-      generic #button-states:code @301,1148,758,36
-       button #button-states:code:header @301,1148,758,36 lb="Code" tab
-        image #button-states:code:header:chevron @313,1159,14,14 deco
-        text @335,1158,712,16 t="Code"
-       generic #button-states:code:wrap @301,1184,758,0
-     generic #button-tones @280,1229,800,190
-      generic @301,1250,758,22
-       heading @301,1250,758,22 t="Tones"
-      generic @301,1284,758,36
-       generic @301,1284,758,36
-        button #button-tone-neutral @301,1284,77.34,36 lb="Neutral" tab
-         text @317,1294,45.34,16 t="Neutral"
-        button #button-tone-success @394.34,1284,84.86,36 lb="Success" tab
-         text @410.34,1294,52.86,16 t="Success"
-        button #button-tone-warning @495.2,1284,83.89,36 lb="Warning" tab
-         text @511.2,1294,51.89,16 t="Warning"
-        button #button-tone-danger @595.1,1284,77.3,36 lb="Danger" tab
-         text @611.1,1294,45.3,16 t="Danger"
-      generic @301,1332,758,18
-       generic @301,1332,758,18
-        text @301,1332,7.31,18 t="•"
-        text @316.31,1332,742.69,18 t="A tone colours the words and the icon; it has no effect on a primary button."
-      generic #button-tones:code @301,1362,758,36
-       button #button-tones:code:header @301,1362,758,36 lb="Code" tab
-        image #button-tones:code:header:chevron @313,1373,14,14 deco
-        text @335,1372,712,16 t="Code"
-       generic #button-tones:code:wrap @301,1398,758,0
+      generic @280,140,800,20
+       generic @280,140,74.33,20
+        text @289,143,56.33,14 t="Navigation"
+       text @362.33,142,80.42,16 t="weft_kit::Button"
+     generic #button-variants @280,184,800,370
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Variants"
+       text @301,229,758,18 t="From the one that asks most to the one that asks least: one primary per view."
+      generic @301,259,758,66
+       generic @301,259,758,66
+        generic @301,259,758,36
+         button #button-primary @301,259,80.38,36 lb="Primary" tab
+          text @317,269,48.38,16 t="Primary"
+         button #button-secondary @397.38,259,99.34,36 lb="Secondary" tab
+          text @413.38,269,67.34,16 t="Secondary"
+         button #button-outline @512.72,259,78.23,36 lb="Outline" tab
+          text @529.72,269,44.23,16 t="Outline"
+         button #button-ghost @606.95,259,68.82,36 lb="Ghost" tab
+          text @622.95,269,36.82,16 t="Ghost"
+        text #button-note @301,307,758,18 t="Saved"
+      generic #button-variants:code @301,337,758,196
+       button #button-variants:code:header @301,337,758,36 lb="Code" tab
+        image #button-variants:code:header:chevron @313,348,14,14 deco
+        text @335,347,712,16 t="Code"
+       generic #button-variants:code:wrap @301,373,758,160
+        generic #button-variants:code:body @301,373,758,160
+         generic @301,373,758,1
+         generic @301,374,758,159
+          group #button-variants:code:block @313,386,734,135
+           generic @314,387,732,36
+            image @324,398,14,14 deco
+            generic @346,405,629.01,0
+            text @983.01,398,22.99,14 t="Rust"
+            button #button-variants:code:block:copy @1014,391,28,28 lb="Copy code" tab
+             image @1021,398,14,14 deco
+           generic @314,423,732,1
+           generic #button-variants:code:block:body @314,424,732,96
+            generic @314,424,732,96 sc=0,0,0,0 end
+             generic @314,424,732,96
+              generic #button-variants:code:block:line:1 @314,432,732,20
+               text @326,434,172.61,16 t="Button::new(\"save\", \"Save\")"
+              generic #button-variants:code:block:line:2 @314,452,732,20
+               text @326,454,226.17,16 t="    .variant(ButtonVariant::Secondary)"
+              generic #button-variants:code:block:line:3 @314,472,732,20
+               text @326,474,232.47,16 t="    .on_press(|s: &mut App, _| s.save())"
+              generic #button-variants:code:block:line:4 @314,492,732,20
+               text @326,494,71.99,16 t="    .build(cx)"
+     generic #button-sizes @280,578,800,194
+      generic @301,599,758,22
+       heading @301,599,758,22 t="Sizes"
+      generic @301,633,758,40
+       generic @301,633,758,40
+        button #button-size-xsmall @301,641,52.25,24 lb="XSmall" tab
+         text @309,646,36.25,14 t="XSmall"
+        button #button-size-compact @369.25,639,72.41,28 lb="Compact" tab
+         text @377.25,645,56.41,16 t="Compact"
+        button #button-size-small @457.66,637,57.88,32 lb="Small" tab
+         text @469.66,645,33.88,16 t="Small"
+        button #button-size-medium @531.54,635,82.18,36 lb="Medium" tab
+         text @547.54,645,50.18,16 t="Medium"
+        button #button-size-large @629.72,633,88.62,40 lb="Large" tab
+         text @653.72,643.5,40.62,19 t="Large"
+      generic @301,685,758,18
+       generic @301,685,758,18
+        text @301,685,7.31,18 t="•"
+        text @316.31,685,742.69,18 t="24 to 40 px high; Medium (36 px) matches a field."
+      generic #button-sizes:code @301,715,758,36
+       button #button-sizes:code:header @301,715,758,36 lb="Code" tab
+        image #button-sizes:code:header:chevron @313,726,14,14 deco
+        text @335,725,712,16 t="Code"
+       generic #button-sizes:code:wrap @301,751,758,0
+     generic #button-icons @280,796,800,172
+      generic @301,817,758,22
+       heading @301,817,758,22 t="Icons"
+      generic @301,851,758,48
+       generic @301,851,758,48
+        button #button-new @301,857,106.65,36 lb="New file" tab
+         image @317,867,16,16 deco
+         text @341,867,50.65,16 t="New file"
+        button #button-next @423.65,857,112.18,36 lb="Continue" tab
+         text @439.65,867,56.18,16 t="Continue"
+         image @503.84,867,16,16 deco
+        button #button-upload @551.84,851,53.51,48 lb="Upload" tab
+         generic @559.84,857,37.51,36
+          image @568.59,857,20,20 deco
+          text @559.84,879,37.51,14 t="Upload"
+      generic #button-icons:code @301,911,758,36
+       button #button-icons:code:header @301,911,758,36 lb="Code" tab
+        image #button-icons:code:header:chevron @313,922,14,14 deco
+        text @335,921,712,16 t="Code"
+       generic #button-icons:code:wrap @301,947,758,0
+     generic #button-states @280,992,800,210
+      generic @301,1013,758,42
+       heading @301,1013,758,22 t="States"
+       text @301,1037,758,18 t="Loading, danger, a toggle that stays lit, and disabled."
+      generic @301,1067,758,36
+       generic @301,1067,758,36
+        button #button-save @301,1067,86.44,36 lb="Save" tab
+         image @317,1077,16,16 deco
+         text @341,1077,30.44,16 t="Save"
+        button #button-done @403.44,1067,115.12,36 lb="Finish saving" dis
+         text @420.44,1077,81.12,16 t="Finish saving" dis
+        button #button-delete @534.56,1067,95.86,36 lb="Delete" tab
+         image @550.56,1077,16,16 deco
+         text @574.56,1077,39.86,16 t="Delete"
+        button #button-star @646.42,1067,101.91,36 lb="Starred" ck=false tab
+         image @662.42,1077,16,16 deco
+         text @686.42,1077,45.91,16 t="Starred"
+        button #button-off @764.34,1067,86.02,36 lb="Disabled" dis
+         text @780.34,1077,54.02,16 t="Disabled" dis
+      generic @301,1115,758,18
+       generic @301,1115,758,18
+        text @301,1115,7.31,18 t="•"
+        text @316.31,1115,742.69,18 t="A loading button shows a spinner keyed <key>:busy, says it is busy and takes no press."
+      generic #button-states:code @301,1145,758,36
+       button #button-states:code:header @301,1145,758,36 lb="Code" tab
+        image #button-states:code:header:chevron @313,1156,14,14 deco
+        text @335,1155,712,16 t="Code"
+       generic #button-states:code:wrap @301,1181,758,0
+     generic #button-tones @280,1226,800,190
+      generic @301,1247,758,22
+       heading @301,1247,758,22 t="Tones"
+      generic @301,1281,758,36
+       generic @301,1281,758,36
+        button #button-tone-neutral @301,1281,77.34,36 lb="Neutral" tab
+         text @317,1291,45.34,16 t="Neutral"
+        button #button-tone-success @394.34,1281,84.86,36 lb="Success" tab
+         text @410.34,1291,52.86,16 t="Success"
+        button #button-tone-warning @495.2,1281,83.89,36 lb="Warning" tab
+         text @511.2,1291,51.89,16 t="Warning"
+        button #button-tone-danger @595.1,1281,77.3,36 lb="Danger" tab
+         text @611.1,1291,45.3,16 t="Danger"
+      generic @301,1329,758,18
+       generic @301,1329,758,18
+        text @301,1329,7.31,18 t="•"
+        text @316.31,1329,742.69,18 t="A tone colours the words and the icon; it has no effect on a primary button."
+      generic #button-tones:code @301,1359,758,36
+       button #button-tones:code:header @301,1359,758,36 lb="Code" tab
+        image #button-tones:code:header:chevron @313,1370,14,14 deco
+        text @335,1369,712,16 t="Code"
+       generic #button-tones:code:wrap @301,1395,758,0

@@ -116,99 +116,94 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,34
+  generic #content-scroll @272,60,816,828 sc=0,0,0,32
    generic #content-top @272,60,816,0
-   generic @272,60,816,862
-    generic #page-toast @280,68,800,846
-     generic @280,68,800,94
+   generic @272,60,816,860
+    generic #page-toast @280,68,800,844
+     generic @280,68,800,92
       heading @280,68,800,34 t="Toast"
       text @280,110,800,22 t="Transient confirmations in a stack at the edge of the window."
-      generic @280,140,800,22
-       generic @280,141,64.71,20
-        text @289,144.5,46.71,13 t="Overlays"
-       text @352.71,143,136,16 t="weft_kit::ToastStack"
-       link #page-toast:once-ui @496.71,140,114.84,22 lb="Once UI docs" tab
-        generic @498.71,141,110.84,18
-         text @498.71,141,93.84,18 t="Once UI docs"
-         image @595.07,141.51,16.97,16.97 deco
-        generic @498.71,160,110.84,1
-     generic #toast-tones @280,186,800,262
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Tones"
-       text @301,231,758,18 t="A notice stays five seconds unless told otherwise; danger stays until it is closed."
-      generic @301,261,758,66
-       generic @301,261,758,66
-        generic @301,261,758,36
-         button #toast-neutral @301,261,77.56,36 lb="Neutral" tab
-          text @317,271,45.56,16 t="Neutral"
-         button #toast-accent @394.56,261,75.33,36 lb="Accent" tab
-          text @410.56,271,43.33,16 t="Accent"
-         button #toast-success @485.9,261,84,36 lb="Success" tab
-          text @501.9,271,52,16 t="Success"
-         button #toast-warning @585.9,261,83.3,36 lb="Warning" tab
-          text @601.9,271,51.3,16 t="Warning"
-         button #toast-danger @685.2,261,77.08,36 lb="Danger" tab
-          text @701.2,271,45.08,16 t="Danger"
-        text #toast-readout @301,309,758,18 t="2 pushed, 1 showing, 0 waiting"
-      generic @301,339,758,40
-       generic @301,339,758,18
-        text @301,339,6.06,18 t="•"
-        text @315.06,339,743.94,18 t="At most three show; the others wait their turn, and their time starts when they show."
-       generic @301,361,758,18
-        text @301,361,6.06,18 t="•"
-        text @315.06,361,743.94,18 t="Time stands still while the pointer or the keyboard is in the stack."
-      generic #toast-tones:code @301,391,758,36
-       button #toast-tones:code:header @301,391,758,36 lb="Code" tab
-        image #toast-tones:code:header:chevron @313,402,14,14 deco
-        text @335,401,712,16 t="Code"
-       generic #toast-tones:code:wrap @301,427,758,0
-     generic #toast-action @280,472,800,210
-      generic @301,493,758,42
-       heading @301,493,758,22 t="An action"
-       text @301,517,758,18 t="A toast may offer one action; pressing it closes the toast and tells the app."
-      generic @301,547,758,66
-       generic @301,547,758,66
-        generic @301,547,758,36
-         button #toast-undo @301,547,167.27,36 lb="Archive with undo" tab
-          image @317,557,16,16 deco
-          text @341,557,111.27,16 t="Archive with undo"
-        text #toast-note @301,595,758,18 t="Nothing undone yet"
-      generic #toast-action:code @301,625,758,36
-       button #toast-action:code:header @301,625,758,36 lb="Code" tab
-        image #toast-action:code:header:chevron @313,636,14,14 deco
-        text @335,635,712,16 t="Code"
-       generic #toast-action:code:wrap @301,661,758,0
-     generic #toast-place-example @280,706,800,208
-      generic @301,727,758,42
-       heading @301,727,758,22 t="Place and stacking"
-       text @301,751,758,18 t="place picks the corner or edge; stacked lays them on one another until the pointer comes."
-      generic @301,781,758,64
-       generic @301,781,758,64
-        radiogroup #toast-place @301,781,758,32 lb="Where toasts show"
-         radio #toast-place:0 @305,785,124.17,24 lb="Top left" ck=false tab
-          text @343.61,789,46.94,16 t="Top left"
-         radio #toast-place:1 @430.17,785,124.17,24 lb="Top" ck=false tab
-          text @480.84,789,22.82,16 t="Top"
-         radio #toast-place:2 @555.33,785,124.17,24 lb="Top right" ck=false tab
-          text @589.7,789,55.43,16 t="Top right"
-         radio #toast-place:3 @680.5,785,124.17,24 lb="Bottom left" ck=false tab
-          text @707.84,789,69.49,16 t="Bottom left"
-         radio #toast-place:4 @805.67,785,124.17,24 lb="Bottom" ck=false tab
-          text @845.07,789,45.36,16 t="Bottom"
-         radio #toast-place:5 @930.83,785,124.17,24 lb="Bottom right" ck tab
-          generic #toast-place:pill:5 @930.83,785,124.17,24
-          text @953.13,789,79.57,16 t="Bottom right"
-        switch #toast-stacked @301,825,758,20 lb="Stack them on one another" ck=false tab
-         generic @301,825,36,20
-          generic #toast-stacked:pre @304,835,0,0
-          generic #toast-stacked:knob @304,828,14,14
-          generic #toast-stacked:post @318,835,16,0
-         text @345,826,189.18,18 t="Stack them on one another"
-      generic #toast-place-example:code @301,857,758,36
-       button #toast-place-example:code:header @301,857,758,36 lb="Code" tab
-        image #toast-place-example:code:header:chevron @313,868,14,14 deco
-        text @335,867,712,16 t="Code"
-       generic #toast-place-example:code:wrap @301,893,758,0
+      generic @280,140,800,20
+       generic @280,140,64.71,20
+        text @289,143.5,46.71,13 t="Overlays"
+       text @352.71,142,136,16 t="weft_kit::ToastStack"
+     generic #toast-tones @280,184,800,262
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Tones"
+       text @301,229,758,18 t="A notice stays five seconds unless told otherwise; danger stays until it is closed."
+      generic @301,259,758,66
+       generic @301,259,758,66
+        generic @301,259,758,36
+         button #toast-neutral @301,259,77.56,36 lb="Neutral" tab
+          text @317,269,45.56,16 t="Neutral"
+         button #toast-accent @394.56,259,75.33,36 lb="Accent" tab
+          text @410.56,269,43.33,16 t="Accent"
+         button #toast-success @485.9,259,84,36 lb="Success" tab
+          text @501.9,269,52,16 t="Success"
+         button #toast-warning @585.9,259,83.3,36 lb="Warning" tab
+          text @601.9,269,51.3,16 t="Warning"
+         button #toast-danger @685.2,259,77.08,36 lb="Danger" tab
+          text @701.2,269,45.08,16 t="Danger"
+        text #toast-readout @301,307,758,18 t="2 pushed, 1 showing, 0 waiting"
+      generic @301,337,758,40
+       generic @301,337,758,18
+        text @301,337,6.06,18 t="•"
+        text @315.06,337,743.94,18 t="At most three show; the others wait their turn, and their time starts when they show."
+       generic @301,359,758,18
+        text @301,359,6.06,18 t="•"
+        text @315.06,359,743.94,18 t="Time stands still while the pointer or the keyboard is in the stack."
+      generic #toast-tones:code @301,389,758,36
+       button #toast-tones:code:header @301,389,758,36 lb="Code" tab
+        image #toast-tones:code:header:chevron @313,400,14,14 deco
+        text @335,399,712,16 t="Code"
+       generic #toast-tones:code:wrap @301,425,758,0
+     generic #toast-action @280,470,800,210
+      generic @301,491,758,42
+       heading @301,491,758,22 t="An action"
+       text @301,515,758,18 t="A toast may offer one action; pressing it closes the toast and tells the app."
+      generic @301,545,758,66
+       generic @301,545,758,66
+        generic @301,545,758,36
+         button #toast-undo @301,545,167.27,36 lb="Archive with undo" tab
+          image @317,555,16,16 deco
+          text @341,555,111.27,16 t="Archive with undo"
+        text #toast-note @301,593,758,18 t="Nothing undone yet"
+      generic #toast-action:code @301,623,758,36
+       button #toast-action:code:header @301,623,758,36 lb="Code" tab
+        image #toast-action:code:header:chevron @313,634,14,14 deco
+        text @335,633,712,16 t="Code"
+       generic #toast-action:code:wrap @301,659,758,0
+     generic #toast-place-example @280,704,800,208
+      generic @301,725,758,42
+       heading @301,725,758,22 t="Place and stacking"
+       text @301,749,758,18 t="place picks the corner or edge; stacked lays them on one another until the pointer comes."
+      generic @301,779,758,64
+       generic @301,779,758,64
+        radiogroup #toast-place @301,779,758,32 lb="Where toasts show"
+         radio #toast-place:0 @305,783,124.17,24 lb="Top left" ck=false tab
+          text @343.61,787,46.94,16 t="Top left"
+         radio #toast-place:1 @430.17,783,124.17,24 lb="Top" ck=false tab
+          text @480.84,787,22.82,16 t="Top"
+         radio #toast-place:2 @555.33,783,124.17,24 lb="Top right" ck=false tab
+          text @589.7,787,55.43,16 t="Top right"
+         radio #toast-place:3 @680.5,783,124.17,24 lb="Bottom left" ck=false tab
+          text @707.84,787,69.49,16 t="Bottom left"
+         radio #toast-place:4 @805.67,783,124.17,24 lb="Bottom" ck=false tab
+          text @845.07,787,45.36,16 t="Bottom"
+         radio #toast-place:5 @930.83,783,124.17,24 lb="Bottom right" ck tab
+          generic #toast-place:pill:5 @930.83,783,124.17,24
+          text @953.13,787,79.57,16 t="Bottom right"
+        switch #toast-stacked @301,823,758,20 lb="Stack them on one another" ck=false tab
+         generic @301,823,36,20
+          generic #toast-stacked:pre @304,833,0,0
+          generic #toast-stacked:knob @304,826,14,14
+          generic #toast-stacked:post @318,833,16,0
+         text @345,824,189.18,18 t="Stack them on one another"
+      generic #toast-place-example:code @301,855,758,36
+       button #toast-place-example:code:header @301,855,758,36 lb="Code" tab
+        image #toast-place-example:code:header:chevron @313,866,14,14 deco
+        text @335,865,712,16 t="Code"
+       generic #toast-place-example:code:wrap @301,891,758,0
  generic @16,884,1068,0
   generic @1084,884,0,0
    group #toasts-demo @724,820,360,64 lb="Notifications"

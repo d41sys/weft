@@ -194,105 +194,100 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,522 hov
-    generic #page-sortable-list @280,68,800,506 hov
-     generic @280,68,800,95
+   generic @272,60,816,519 hov
+    generic #page-sortable-list @280,68,800,503 hov
+     generic @280,68,800,92
       heading @280,68,800,34 t="SortableList"
       text @280,110,800,22 t="A list put in order by drag or keys."
-      generic @280,140,800,23
-       generic @280,141.5,90.56,20
-        text @289,144.5,72.56,14 t="Form controls"
-       text @378.56,143.5,108.43,16 t="weft_kit::SortableList"
-       link #page-sortable-list:once-ui @495,140,117.25,23 lb="Once UI docs" tab
-        generic @497,141,113.25,19
-         text @497,141,96.25,19 t="Once UI docs"
-         image @595.76,142.01,16.97,16.97 deco
-        generic @497,161,113.25,1
-     generic #sortable-list-basic @280,187,800,387 hov
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Reorder"
-       text @301,232,758,18 t="Drag a row by its grip, or move it with its up and down buttons."
-      generic @301,262,758,243 hov
-       generic @301,262,758,243 hov
-        list #sortable-list-steps @301,262,758,213 lb="Release steps" hov
-         listitem #sortable-list-steps:review @302,263,756,52 lb="Review" hov tab
-          generic @314,282.75,7.5,12.5
-           generic @314,282.75,2.5,12.5
-            generic @314,282.75,2.5,2.5
-            generic @314,287.75,2.5,2.5
-            generic @314,292.75,2.5,2.5
-           generic @319,282.75,2.5,12.5
-            generic @319,282.75,2.5,2.5
-            generic @319,287.75,2.5,2.5
-            generic @319,292.75,2.5,2.5
-          generic @333.5,273,650.5,32 hov
-           text @333.5,273,650.5,16 t="Review" hov
-           text @333.5,291,650.5,14 t="Step 1"
-          generic @996,277,50,24
-           button #sortable-list-steps:review:up @996,277,24,24 lb="Move up" dis
-            image @1001,282,14,14 deco dis
-           button #sortable-list-steps:review:down @1022,277,24,24 lb="Move down" tab
-            image @1027,282,14,14 deco
-         generic @302,315,756,1
-         listitem #sortable-list-steps:draft @302,316,756,52 lb="Draft" tab
-          generic @314,335.75,7.5,12.5
-           generic @314,335.75,2.5,12.5
-            generic @314,335.75,2.5,2.5
-            generic @314,340.75,2.5,2.5
-            generic @314,345.75,2.5,2.5
-           generic @319,335.75,2.5,12.5
-            generic @319,335.75,2.5,2.5
-            generic @319,340.75,2.5,2.5
-            generic @319,345.75,2.5,2.5
-          generic @333.5,326,650.5,32
-           text @333.5,326,650.5,16 t="Draft"
-           text @333.5,344,650.5,14 t="Step 2"
-          generic @996,330,50,24
-           button #sortable-list-steps:draft:up @996,330,24,24 lb="Move up" tab
-            image @1001,335,14,14 deco
-           button #sortable-list-steps:draft:down @1022,330,24,24 lb="Move down" tab
-            image @1027,335,14,14 deco
-         generic @302,368,756,1
-         listitem #sortable-list-steps:approve @302,369,756,52 lb="Approve" tab
-          generic @314,388.75,7.5,12.5
-           generic @314,388.75,2.5,12.5
-            generic @314,388.75,2.5,2.5
-            generic @314,393.75,2.5,2.5
-            generic @314,398.75,2.5,2.5
-           generic @319,388.75,2.5,12.5
-            generic @319,388.75,2.5,2.5
-            generic @319,393.75,2.5,2.5
-            generic @319,398.75,2.5,2.5
-          generic @333.5,379,650.5,32
-           text @333.5,379,650.5,16 t="Approve"
-           text @333.5,397,650.5,14 t="Step 3"
-          generic @996,383,50,24
-           button #sortable-list-steps:approve:up @996,383,24,24 lb="Move up" tab
-            image @1001,388,14,14 deco
-           button #sortable-list-steps:approve:down @1022,383,24,24 lb="Move down" tab
-            image @1027,388,14,14 deco
-         generic @302,421,756,1
-         listitem #sortable-list-steps:publish @302,422,756,52 lb="Publish" tab
-          generic @314,441.75,7.5,12.5
-           generic @314,441.75,2.5,12.5
-            generic @314,441.75,2.5,2.5
-            generic @314,446.75,2.5,2.5
-            generic @314,451.75,2.5,2.5
-           generic @319,441.75,2.5,12.5
-            generic @319,441.75,2.5,2.5
-            generic @319,446.75,2.5,2.5
-            generic @319,451.75,2.5,2.5
-          generic @333.5,432,650.5,32
-           text @333.5,432,650.5,16 t="Publish"
-           text @333.5,450,650.5,14 t="Step 4"
-          generic @996,436,50,24
-           button #sortable-list-steps:publish:up @996,436,24,24 lb="Move up" tab
-            image @1001,441,14,14 deco
-           button #sortable-list-steps:publish:down @1022,436,24,24 lb="Move down" dis
-            image @1027,441,14,14 deco dis
-        text #sortable-list-readout @301,487,758,18 t="Review → Draft → Approve → Publish"
-      generic #sortable-list-basic:code @301,517,758,36
-       button #sortable-list-basic:code:header @301,517,758,36 lb="Code" tab
-        image #sortable-list-basic:code:header:chevron @313,528,14,14 deco
-        text @335,527,712,16 t="Code"
-       generic #sortable-list-basic:code:wrap @301,553,758,0
+      generic @280,140,800,20
+       generic @280,140,90.56,20
+        text @289,143,72.56,14 t="Form controls"
+       text @378.56,142,108.43,16 t="weft_kit::SortableList"
+     generic #sortable-list-basic @280,184,800,387 hov
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Reorder"
+       text @301,229,758,18 t="Drag a row by its grip, or move it with its up and down buttons."
+      generic @301,259,758,243 hov
+       generic @301,259,758,243 hov
+        list #sortable-list-steps @301,259,758,213 lb="Release steps" hov
+         listitem #sortable-list-steps:review @302,260,756,52 lb="Review" hov tab
+          generic @314,279.75,7.5,12.5
+           generic @314,279.75,2.5,12.5
+            generic @314,279.75,2.5,2.5
+            generic @314,284.75,2.5,2.5
+            generic @314,289.75,2.5,2.5
+           generic @319,279.75,2.5,12.5
+            generic @319,279.75,2.5,2.5
+            generic @319,284.75,2.5,2.5
+            generic @319,289.75,2.5,2.5
+          generic @333.5,270,650.5,32 hov
+           text @333.5,270,650.5,16 t="Review" hov
+           text @333.5,288,650.5,14 t="Step 1"
+          generic @996,274,50,24
+           button #sortable-list-steps:review:up @996,274,24,24 lb="Move up" dis
+            image @1001,279,14,14 deco dis
+           button #sortable-list-steps:review:down @1022,274,24,24 lb="Move down" tab
+            image @1027,279,14,14 deco
+         generic @302,312,756,1
+         listitem #sortable-list-steps:draft @302,313,756,52 lb="Draft" tab
+          generic @314,332.75,7.5,12.5
+           generic @314,332.75,2.5,12.5
+            generic @314,332.75,2.5,2.5
+            generic @314,337.75,2.5,2.5
+            generic @314,342.75,2.5,2.5
+           generic @319,332.75,2.5,12.5
+            generic @319,332.75,2.5,2.5
+            generic @319,337.75,2.5,2.5
+            generic @319,342.75,2.5,2.5
+          generic @333.5,323,650.5,32
+           text @333.5,323,650.5,16 t="Draft"
+           text @333.5,341,650.5,14 t="Step 2"
+          generic @996,327,50,24
+           button #sortable-list-steps:draft:up @996,327,24,24 lb="Move up" tab
+            image @1001,332,14,14 deco
+           button #sortable-list-steps:draft:down @1022,327,24,24 lb="Move down" tab
+            image @1027,332,14,14 deco
+         generic @302,365,756,1
+         listitem #sortable-list-steps:approve @302,366,756,52 lb="Approve" tab
+          generic @314,385.75,7.5,12.5
+           generic @314,385.75,2.5,12.5
+            generic @314,385.75,2.5,2.5
+            generic @314,390.75,2.5,2.5
+            generic @314,395.75,2.5,2.5
+           generic @319,385.75,2.5,12.5
+            generic @319,385.75,2.5,2.5
+            generic @319,390.75,2.5,2.5
+            generic @319,395.75,2.5,2.5
+          generic @333.5,376,650.5,32
+           text @333.5,376,650.5,16 t="Approve"
+           text @333.5,394,650.5,14 t="Step 3"
+          generic @996,380,50,24
+           button #sortable-list-steps:approve:up @996,380,24,24 lb="Move up" tab
+            image @1001,385,14,14 deco
+           button #sortable-list-steps:approve:down @1022,380,24,24 lb="Move down" tab
+            image @1027,385,14,14 deco
+         generic @302,418,756,1
+         listitem #sortable-list-steps:publish @302,419,756,52 lb="Publish" tab
+          generic @314,438.75,7.5,12.5
+           generic @314,438.75,2.5,12.5
+            generic @314,438.75,2.5,2.5
+            generic @314,443.75,2.5,2.5
+            generic @314,448.75,2.5,2.5
+           generic @319,438.75,2.5,12.5
+            generic @319,438.75,2.5,2.5
+            generic @319,443.75,2.5,2.5
+            generic @319,448.75,2.5,2.5
+          generic @333.5,429,650.5,32
+           text @333.5,429,650.5,16 t="Publish"
+           text @333.5,447,650.5,14 t="Step 4"
+          generic @996,433,50,24
+           button #sortable-list-steps:publish:up @996,433,24,24 lb="Move up" tab
+            image @1001,438,14,14 deco
+           button #sortable-list-steps:publish:down @1022,433,24,24 lb="Move down" dis
+            image @1027,438,14,14 deco dis
+        text #sortable-list-readout @301,484,758,18 t="Review → Draft → Approve → Publish"
+      generic #sortable-list-basic:code @301,514,758,36
+       button #sortable-list-basic:code:header @301,514,758,36 lb="Code" tab
+        image #sortable-list-basic:code:header:chevron @313,525,14,14 deco
+        text @335,524,712,16 t="Code"
+       generic #sortable-list-basic:code:wrap @301,550,758,0

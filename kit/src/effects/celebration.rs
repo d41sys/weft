@@ -244,7 +244,7 @@ pub(crate) fn fireworks(w: f32, h: f32, t: f32, seed: u64, hues: usize) -> Vec<P
     out
 }
 
-/// A burst of confetti or a show of fireworks over an area (Once UI's `CelebrationFx`). It plays
+/// A burst of confetti or a show of fireworks over an area. It plays
 /// once each time the app starts its bound [`FxClock`] (a press: `s.party.start()`), or round
 /// and round with `looping(true)`, drawn by weft frame by frame. Lay it over what it celebrates
 /// with `child`; the pieces fly over it.

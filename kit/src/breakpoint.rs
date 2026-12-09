@@ -1,5 +1,5 @@
 //! [`Breakpoint`] and [`Responsive`]: the widths a layout changes at, and a value that changes
-//! with them (Once UI's `xs`, `s`, `m`, `l` and `xl` props).
+//! with them.
 
 use weft::Cx;
 
@@ -113,7 +113,7 @@ impl<T: Copy> From<T> for Responsive<T> {
     }
 }
 
-/// The layout a view is built for (Once UI's `LayoutProvider` and `useLayout`): the width it
+/// The layout a view is built for: the width it
 /// measures against and the [`Breakpoint`] that width falls in. The kit's one source for
 /// responsive decisions: a part that changes with the width asks a `Layout`, built from the
 /// window ([`Layout::of`]) or from the width of the pane it is in ([`Layout::at_width`]), and

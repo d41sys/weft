@@ -143,7 +143,7 @@ generic @0,0,1100,900 hov
       generic @301,548,758,18
        generic @301,548,758,18
         text @301,548,6.06,18 t="•"
-        text @315.06,548,743.94,18 t="Once UI sets a ratio on Media; for a picture, Media::aspect does the same with a placeholder while it loads."
+        text @315.06,548,743.94,18 t="For a picture, Media::aspect sets the ratio with a placeholder while it loads."
       generic #aspect-ratio-ratios:code @301,578,758,36
        button #aspect-ratio-ratios:code:header @301,578,758,36 lb="Code" tab
         image #aspect-ratio-ratios:code:header:chevron @313,589,14,14 deco

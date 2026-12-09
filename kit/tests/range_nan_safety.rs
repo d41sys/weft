@@ -1,6 +1,6 @@
 //! Regression suite for Issue #258: non-finite (`NaN` / `Infinity`) safety across `Slider`,
 //! `RangeSlider`, `NumberInput`, `Split`, and `ProgressCircle`, plus `ProgressCircle` `value_text`,
-//! `11.0px` Hallmark Floor text minimum, and `0 Hz` idle settle.
+//! `11.0px` text floor, and `0 Hz` idle settle.
 
 #![forbid(unsafe_code)]
 
@@ -332,7 +332,7 @@ fn progress_circle_guards_nan_emits_value_text_and_respects_11px_floor() {
     assert_eq!(pc["now"].as_f64(), Some(62.0));
     assert_eq!(pc["value"].as_str(), Some("62%"));
 
-    // 11.0px Hallmark Floor: 32px ring (32 * 0.25 = 8.0 -> clamped to 11.0) must have the same
+    // 11.0px text floor: 32px ring (32 * 0.25 = 8.0 -> clamped to 11.0) must have the same
     // text height as the 44px ring (44 * 0.25 = 11.0).
     let pc_small = node(&mut rt, "pc_small");
     assert_eq!(pc_small["value"].as_str(), Some("62%"));
@@ -340,7 +340,7 @@ fn progress_circle_guards_nan_emits_value_text_and_respects_11px_floor() {
     let h_32 = first_text_height(&pc_small).expect("32px ring should render percentage text");
     assert!(
         (h_32 - h_44).abs() < 0.5,
-        "32px ProgressCircle text height ({h_32}) dropped below 11.0px Hallmark Floor (44px height: {h_44})"
+        "32px ProgressCircle text height ({h_32}) dropped below the 11.0px text floor (44px height: {h_44})"
     );
 
     // Non-finite inputs must never emit NaN into AccessKit or render "NaN%".

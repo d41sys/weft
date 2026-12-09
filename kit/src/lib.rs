@@ -30,7 +30,7 @@
 //! 2. [`primitives`] — the canonical core (buttons, cards, tags, dividers, status indicators,
 //!    option rows, segment tracks, input shells, keycaps), then overlays, dialogs, popovers,
 //!    tabs, and chrome; and
-//!    [`effects`] — Once UI's `*Fx` set: text, content and ambient effects drawn by weft
+//!    [`effects`] — the `*Fx` set: text, content and ambient effects drawn by weft
 //! 3. [`controls`] & [`dataviz`] — form inputs, pickers, sliders, charts, tables, trees, and diffs
 //! 4. [`modules`] — AI/agent workflows, chat, code editor, inspector, studio, media, and enterprise
 //! 5. [`blocks`] — composed landing heroes, CTA sections, dashboards, settings, and page templates

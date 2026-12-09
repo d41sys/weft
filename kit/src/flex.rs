@@ -1,4 +1,4 @@
-//! [`Flex`]: the one-axis layout box with Once UI's props: a direction that may change per
+//! [`Flex`]: the one-axis layout box with these props: a direction that may change per
 //! [`Breakpoint`], alignment by side rather than by axis, and spacing, surface, border, radius
 //! from the theme's tokens ([`Space`], [`Surface`], [`Corner`]).
 
@@ -164,7 +164,7 @@ impl Place {
     }
 }
 
-/// A box that lays its children out along one axis (Once UI's `Flex`), with every value from the
+/// A box that lays its children out along one axis, with every value from the
 /// theme's tokens. Its direction, spacing and whether it shows may change at a [`Breakpoint`] of
 /// the window (or of the width given to [`Flex::width_hint`]); its alignment is said by side
 /// (`horizontal`, `vertical`), so a box that turns from a row into a column keeps its children
@@ -217,12 +217,12 @@ impl<S: 'static> Flex<S> {
         }
     }
 
-    /// A box whose children run side by side (Once UI's `Row`).
+    /// A box whose children run side by side.
     pub fn row() -> Flex<S> {
         Flex::new(FlexAxis::Row)
     }
 
-    /// A box whose children run one under another (Once UI's `Column`).
+    /// A box whose children run one under another.
     pub fn column() -> Flex<S> {
         Flex::new(FlexAxis::Column)
     }

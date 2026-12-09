@@ -88,7 +88,7 @@ pub struct CountdownLabels {
 /// How a countdown ends.
 type Done<S> = Rc<dyn Fn(&mut S, &mut Act)>;
 
-/// Days, hours, minutes and seconds to a moment (Once UI's `CountdownFx`), each pair of figures
+/// Days, hours, minutes and seconds to a moment, each pair of figures
 /// on wheels that roll to the next, in tiles with a seam across the middle as a split-flap
 /// board has; the colons beat with the seconds. Bound to a [`CountdownModel`] it ticks once a
 /// second until the time is up, then runs `on_complete` and stops; unbound it shows the time it

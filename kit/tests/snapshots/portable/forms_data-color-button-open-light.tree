@@ -194,76 +194,71 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,569
-    generic #page-color-button @280,68,800,553
-     generic @280,68,800,95
+   generic @272,60,816,566
+    generic #page-color-button @280,68,800,550
+     generic @280,68,800,92
       heading @280,68,800,34 t="ColorButton"
       text @280,110,800,22 t="A button showing a colour."
-      generic @280,140,800,23
-       generic @280,141.5,90.56,20
-        text @289,144.5,72.56,14 t="Form controls"
-       text @378.56,143.5,108.63,16 t="weft_kit::ColorButton"
-       link #page-color-button:once-ui @495.19,140,117.25,23 lb="Once UI docs" tab
-        generic @497.19,141,113.25,19
-         text @497.19,141,96.25,19 t="Once UI docs"
-         image @595.95,142.01,16.97,16.97 deco
-        generic @497.19,161,113.25,1
-     generic #color-button-basic @280,187,800,254
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Opens a picker"
-       text @301,232,758,18 t="A swatch and the hex; before a colour is picked, its words and a swatch of every hue."
-      generic @301,262,758,62
-       generic @301,262,758,62
-        generic @301,262,758,32
-         generic @301,262,130.8,32
-          button #color-button-accent @301,262,130.8,32 lb="Accent colour" tab
-           generic @313,271,14,14
-           text @333,270,86.8,16 t="Accent colour"
-        text #color-button-readout @301,306,758,18 t="Live none · committed none"
-      generic @301,336,758,36
-       generic @301,336,758,36
-        text @301,336,7.31,36 t="•"
-        text @316.31,336,742.69,36 t="on_change hears every colour while the picker is open, for a live preview; on_commit hears it once, when the picker closes on a new one."
-      generic #color-button-basic:code @301,384,758,36
-       button #color-button-basic:code:header @301,384,758,36 lb="Code" tab
-        image #color-button-basic:code:header:chevron @313,395,14,14 deco
-        text @335,394,712,16 t="Code"
-       generic #color-button-basic:code:wrap @301,420,758,0
-     generic #color-button-sizes @280,465,800,156
-      generic @301,486,758,22
-       heading @301,486,758,22 t="Sizes and states"
-      generic @301,520,758,32
-       generic @301,520,758,32
-        button #color-button-small @301,522,93.62,28 lb="Small" tab
-         generic @309,529,14,14
-         text @329,528,57.62,16 t="#0EA5E9"
-        button #color-button-swatch @410.62,520,120.15,32 lb="Swatch only" tab
-         generic @422.62,529,14,14
-         text @442.62,528,76.15,16 t="Swatch only"
-        button #color-button-disabled @546.76,520,100.89,32 lb="Disabled" dis
-         generic @558.76,529,14,14 dis
-         text @578.76,528,56.89,16 t="#4F46E5" dis
-      generic #color-button-sizes:code @301,564,758,36
-       button #color-button-sizes:code:header @301,564,758,36 lb="Code" tab
-        image #color-button-sizes:code:header:chevron @313,575,14,14 deco
-        text @335,574,712,16 t="Code"
-       generic #color-button-sizes:code:wrap @301,600,758,0
- generic #color-button-accent:ov @301,298,246,270 ovl side="bottom"
-  generic @302,299,244,268
-   group #color-button-accent:picker @312,309,224,248 lb="Accent colour"
-    slider #color-button-accent:picker:sv @325,322,200,130 lb="Saturation and value" foc tab
-     generic @325,322,200,130
-     generic @456.86,328.25,14,14
-    slider #color-button-accent:picker:hue @325,462,200,14 lb="Hue" tab
-     generic @453.22,462,14,14
-    generic @325,486,198,28
-     generic @325,486,28,28
-     generic @361,486,162,28
-      text @370,493,48.14,14 t="#4F46E5"
-    generic @325,524,198,20
-     button #color-button-accent:picker:sw0 @325,524,20,20 lb="#4F46E5" tab
-     button #color-button-accent:picker:sw1 @351,524,20,20 lb="#0EA5E9" tab
-     button #color-button-accent:picker:sw2 @377,524,20,20 lb="#14B8A6" tab
-     button #color-button-accent:picker:sw3 @403,524,20,20 lb="#84CC16" tab
-     button #color-button-accent:picker:sw4 @429,524,20,20 lb="#F59E0B" tab
-     button #color-button-accent:picker:sw5 @455,524,20,20 lb="#F43F5E" tab
+      generic @280,140,800,20
+       generic @280,140,90.56,20
+        text @289,143,72.56,14 t="Form controls"
+       text @378.56,142,108.63,16 t="weft_kit::ColorButton"
+     generic #color-button-basic @280,184,800,254
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Opens a picker"
+       text @301,229,758,18 t="A swatch and the hex; before a colour is picked, its words and a swatch of every hue."
+      generic @301,259,758,62
+       generic @301,259,758,62
+        generic @301,259,758,32
+         generic @301,259,130.8,32
+          button #color-button-accent @301,259,130.8,32 lb="Accent colour" tab
+           generic @313,268,14,14
+           text @333,267,86.8,16 t="Accent colour"
+        text #color-button-readout @301,303,758,18 t="Live none · committed none"
+      generic @301,333,758,36
+       generic @301,333,758,36
+        text @301,333,7.31,36 t="•"
+        text @316.31,333,742.69,36 t="on_change hears every colour while the picker is open, for a live preview; on_commit hears it once, when the picker closes on a new one."
+      generic #color-button-basic:code @301,381,758,36
+       button #color-button-basic:code:header @301,381,758,36 lb="Code" tab
+        image #color-button-basic:code:header:chevron @313,392,14,14 deco
+        text @335,391,712,16 t="Code"
+       generic #color-button-basic:code:wrap @301,417,758,0
+     generic #color-button-sizes @280,462,800,156
+      generic @301,483,758,22
+       heading @301,483,758,22 t="Sizes and states"
+      generic @301,517,758,32
+       generic @301,517,758,32
+        button #color-button-small @301,519,93.62,28 lb="Small" tab
+         generic @309,526,14,14
+         text @329,525,57.62,16 t="#0EA5E9"
+        button #color-button-swatch @410.62,517,120.15,32 lb="Swatch only" tab
+         generic @422.62,526,14,14
+         text @442.62,525,76.15,16 t="Swatch only"
+        button #color-button-disabled @546.76,517,100.89,32 lb="Disabled" dis
+         generic @558.76,526,14,14 dis
+         text @578.76,525,56.89,16 t="#4F46E5" dis
+      generic #color-button-sizes:code @301,561,758,36
+       button #color-button-sizes:code:header @301,561,758,36 lb="Code" tab
+        image #color-button-sizes:code:header:chevron @313,572,14,14 deco
+        text @335,571,712,16 t="Code"
+       generic #color-button-sizes:code:wrap @301,597,758,0
+ generic #color-button-accent:ov @301,295,246,270 ovl side="bottom"
+  generic @302,296,244,268
+   group #color-button-accent:picker @312,306,224,248 lb="Accent colour"
+    slider #color-button-accent:picker:sv @325,319,200,130 lb="Saturation and value" foc tab
+     generic @325,319,200,130
+     generic @456.86,325.25,14,14
+    slider #color-button-accent:picker:hue @325,459,200,14 lb="Hue" tab
+     generic @453.22,459,14,14
+    generic @325,483,198,28
+     generic @325,483,28,28
+     generic @361,483,162,28
+      text @370,490,48.14,14 t="#4F46E5"
+    generic @325,521,198,20
+     button #color-button-accent:picker:sw0 @325,521,20,20 lb="#4F46E5" tab
+     button #color-button-accent:picker:sw1 @351,521,20,20 lb="#0EA5E9" tab
+     button #color-button-accent:picker:sw2 @377,521,20,20 lb="#14B8A6" tab
+     button #color-button-accent:picker:sw3 @403,521,20,20 lb="#84CC16" tab
+     button #color-button-accent:picker:sw4 @429,521,20,20 lb="#F59E0B" tab
+     button #color-button-accent:picker:sw5 @455,521,20,20 lb="#F43F5E" tab

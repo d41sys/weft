@@ -134,41 +134,36 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,423 hov
-    generic #page-shine-fx @280,68,800,407 hov
-     generic @280,68,800,94
+   generic @272,60,816,421 hov
+    generic #page-shine-fx @280,68,800,405 hov
+     generic @280,68,800,92
       heading @280,68,800,34 t="ShineFx"
-      text @280,110,800,22 t="A line of text with a band of light that sweeps across it now and again (Once UI's ShineFx)."
-      generic @280,140,800,22
-       generic @280,141,56.03,20
-        text @289,144.5,38.03,13 t="Effects"
-       text @344.03,143,115.6,16 t="weft_kit::ShineFx"
-       link #page-shine-fx:once-ui @467.63,140,114.84,22 lb="Once UI docs" tab
-        generic @469.63,141,110.84,18
-         text @469.63,141,93.84,18 t="Once UI docs"
-         image @565.99,141.51,16.97,16.97 deco
-        generic @469.63,160,110.84,1
-     generic #shine-fx-basic @280,186,800,289 hov
-      generic @301,207,758,42
-       heading @301,207,758,22 t="A sweep of light"
-       text @301,231,758,18 t="The letters rest muted and light up as the band passes."
-      generic @301,261,758,115 hov
-       generic @301,261,758,115 hov
-        generic @301,261,758,71
-         text #shine-fx-headline @301,261,758,38 lb="Built for the speed of thought"
-          text @301,261,419.93,38 t="Built for the speed of thought"
-         text #shine-fx-accent @301,311,758,21 lb="New: the docs gallery"
-          text @301,311,181.02,21 t="New: the docs gallery"
-        generic @301,344,758,32
-         button #shine-fx-play @301,344,70.06,32 lb="Play" tab
-          image @313,353,14,14 deco
-          text @333,352,26.06,16 t="Play"
-      generic @301,388,758,18
-       generic @301,388,758,18
-        text @301,388,6.06,18 t="•"
-        text @315.06,388,743.94,18 t="speed is the seconds from one pass to the next, the rest included."
-      generic #shine-fx-basic:code @301,418,758,36
-       button #shine-fx-basic:code:header @301,418,758,36 lb="Code" tab
-        image #shine-fx-basic:code:header:chevron @313,429,14,14 deco
-        text @335,428,712,16 t="Code"
-       generic #shine-fx-basic:code:wrap @301,454,758,0
+      text @280,110,800,22 t="A line of text with a band of light that sweeps across it now and again."
+      generic @280,140,800,20
+       generic @280,140,56.03,20
+        text @289,143.5,38.03,13 t="Effects"
+       text @344.03,142,115.6,16 t="weft_kit::ShineFx"
+     generic #shine-fx-basic @280,184,800,289 hov
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A sweep of light"
+       text @301,229,758,18 t="The letters rest muted and light up as the band passes."
+      generic @301,259,758,115 hov
+       generic @301,259,758,115 hov
+        generic @301,259,758,71
+         text #shine-fx-headline @301,259,758,38 lb="Built for the speed of thought"
+          text @301,259,419.93,38 t="Built for the speed of thought"
+         text #shine-fx-accent @301,309,758,21 lb="New: the docs gallery"
+          text @301,309,181.02,21 t="New: the docs gallery"
+        generic @301,342,758,32
+         button #shine-fx-play @301,342,70.06,32 lb="Play" tab
+          image @313,351,14,14 deco
+          text @333,350,26.06,16 t="Play"
+      generic @301,386,758,18
+       generic @301,386,758,18
+        text @301,386,6.06,18 t="•"
+        text @315.06,386,743.94,18 t="speed is the seconds from one pass to the next, the rest included."
+      generic #shine-fx-basic:code @301,416,758,36
+       button #shine-fx-basic:code:header @301,416,758,36 lb="Code" tab
+        image #shine-fx-basic:code:header:chevron @313,427,14,14 deco
+        text @335,426,712,16 t="Code"
+       generic #shine-fx-basic:code:wrap @301,452,758,0

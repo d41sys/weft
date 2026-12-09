@@ -164,112 +164,107 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,663
-    generic #page-header-menu @280,68,800,647
-     generic @280,68,800,95
+   generic @272,60,816,660
+    generic #page-header-menu @280,68,800,644
+     generic @280,68,800,92
       heading @280,68,800,34 t="HeaderMenu"
       text @280,110,800,22 t="The links of a site's header, as NavItems and NavGroups."
-      generic @280,140,800,23
-       generic @280,141.5,74.33,20
-        text @289,144.5,56.33,14 t="Navigation"
-       text @362.33,143.5,114.22,16 t="weft_kit::HeaderMenu"
-       link #page-header-menu:once-ui @484.55,140,117.25,23 lb="Once UI docs" tab
-        generic @486.55,141,113.25,19
-         text @486.55,141,96.25,19 t="Once UI docs"
-         image @585.31,142.01,16.97,16.97 deco
-        generic @486.55,161,113.25,1
-     generic #header-menu-wide-example @280,187,800,254
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Inline"
-       text @301,232,758,18 t="On a wide window each link is a ghost button and each group a dropdown of its links."
-      generic @301,262,758,80
-       generic @301,262,758,80
-        generic #header-menu-wide-bar @301,262,758,50
-         generic @310,271,740,32
-          text @310,276,32.71,22 t="Weft"
-          generic @354.71,271,617.18,32
-           navigation #header-menu-wide @354.71,271,342.35,32 lb="Main"
-            link #header-menu-wide:/ @354.71,271,60.71,32 lb="Home" ck=false tab
-             text @366.71,279,36.71,16 t="Home"
-            generic @419.42,271,92.76,32
-             button #header-menu-wide:group:product @419.42,271,92.76,32 lb="Product" tab
-              text @431.42,279,48.76,16 t="Product"
-              image @486.18,280,14,14 deco
-            generic @516.18,271,109.48,32
-             button #header-menu-wide:group:resources @516.18,271,109.48,32 lb="Resources" tab
-              text @528.18,279,65.48,16 t="Resources"
-              image @599.66,280,14,14 deco
-            link #header-menu-wide:/pricing @629.66,271,67.4,32 lb="Pricing" ck tab
-             text @641.66,279,43.4,16 t="Pricing"
-          button #header-menu-sign-in @983.89,271,66.11,32 lb="Sign in" tab
-           text @995.89,279,42.11,16 t="Sign in"
-        text #header-menu-note @301,324,758,18 t="Route: /pricing"
-      generic @301,354,758,18
-       generic @301,354,758,18
-        text @301,354,7.31,18 t="•"
-        text @316.31,354,742.69,18 t="Links are keyed <key>:<href> and a group's trigger <key>:group:<id>."
-      generic #header-menu-wide-example:code @301,384,758,36
-       button #header-menu-wide-example:code:header @301,384,758,36 lb="Code" tab
-        image #header-menu-wide-example:code:header:chevron @313,395,14,14 deco
-        text @335,394,712,16 t="Code"
-       generic #header-menu-wide-example:code:wrap @301,420,758,0
-     generic #header-menu-narrow-example @280,465,800,250
-      generic @301,486,758,42
-       heading @301,486,758,22 t="Behind the menu button"
-       text @301,510,758,18 t="Below collapse_below (1024 px by default) a NavIcon opens the links in a panel under the header."
-      generic @301,540,758,54
-       generic #header-menu-narrow-bar @301,540,758,54
-        generic @310,549,740,36
-         text @310,556,32.71,22 t="Weft"
-         generic @354.71,549,683.29,36
-          generic #header-menu-narrow @354.71,549,36,36
-           button #header-menu-narrow:toggle @354.71,549,36,36 lb="Main" tab
-            image @364.71,559,16,16 deco
-         generic @1050,567,0,0
-      generic @301,606,758,40
-       generic @301,606,758,18
-        text @301,606,7.31,18 t="•"
-        text @316.31,606,742.69,18 t="The button is keyed <key>:toggle and the panel <key>:panel; a link, Escape or a press outside closes it."
-       generic @301,628,758,18
-        text @301,628,7.31,18 t="•"
-        text @316.31,628,742.69,18 t="This demo sets a very wide collapse_below so it shows the narrow form on any window."
-      generic #header-menu-narrow-example:code @301,658,758,36
-       button #header-menu-narrow-example:code:header @301,658,758,36 lb="Code" tab
-        image #header-menu-narrow-example:code:header:chevron @313,669,14,14 deco
-        text @335,668,712,16 t="Code"
-       generic #header-menu-narrow-example:code:wrap @301,694,758,0
- dialog #header-menu-narrow:panel @301,132,758,408 lb="Main" ovl side="top" sc=0,0,0,0 end
-  generic @314,145,106.64,382
-   navigation #header-menu-narrow:nav @314,145,106.64,334 lb="Main"
-    link #header-menu-narrow:nav:/ @314,145,106.64,40 lb="Home" foc tab
-     text @324,157,86.64,16 t="Home"
-    button #header-menu-narrow:nav:group:product @314,187,106.64,40 lb="Product" tab
-     text @324,199,64.64,16 t="Product"
-     image @396.64,200,14,14 deco
-    generic #header-menu-narrow:nav:group:product:wrap @314,229,106.64,82
-     generic #header-menu-narrow:nav:group:product:body @314,229,106.64,82
-      link #header-menu-narrow:nav:/product/editor @330,229,90.64,40 lb="Editor" tab
-       generic @340,241,16,16
-        image @341,242,14,14 deco
-       text @364,241,46.64,16 t="Editor"
-      link #header-menu-narrow:nav:/product/sync @330,271,90.64,40 lb="Sync" tab
-       generic @340,283,16,16
-        image @341,284,14,14 deco
-       text @364,283,46.64,16 t="Sync"
-    button #header-menu-narrow:nav:group:resources @314,313,106.64,40 lb="Resources" tab
-     text @324,325,64.64,16 t="Resources"
-     image @396.64,326,14,14 deco
-    generic #header-menu-narrow:nav:group:resources:wrap @314,355,106.64,82
-     generic #header-menu-narrow:nav:group:resources:body @314,355,106.64,82
-      link #header-menu-narrow:nav:/docs @330,355,90.64,40 lb="Docs" tab
-       generic @340,367,16,16
-        image @341,368,14,14 deco
-       text @364,367,46.64,16 t="Docs"
-      link #header-menu-narrow:nav:/blog @330,397,90.64,40 lb="Blog" tab
-       generic @340,409,16,16
-        image @341,410,14,14 deco
-       text @364,409,46.64,16 t="Blog"
-    link #header-menu-narrow:nav:/pricing @314,439,106.64,40 lb="Pricing" tab
-     text @324,451,86.64,16 t="Pricing"
-   button #header-menu-cta @314,491,106.64,36 lb="Get started" tab
-    text @332.65,501,69.34,16 t="Get started"
+      generic @280,140,800,20
+       generic @280,140,74.33,20
+        text @289,143,56.33,14 t="Navigation"
+       text @362.33,142,114.22,16 t="weft_kit::HeaderMenu"
+     generic #header-menu-wide-example @280,184,800,254
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Inline"
+       text @301,229,758,18 t="On a wide window each link is a ghost button and each group a dropdown of its links."
+      generic @301,259,758,80
+       generic @301,259,758,80
+        generic #header-menu-wide-bar @301,259,758,50
+         generic @310,268,740,32
+          text @310,273,32.71,22 t="Weft"
+          generic @354.71,268,617.18,32
+           navigation #header-menu-wide @354.71,268,342.35,32 lb="Main"
+            link #header-menu-wide:/ @354.71,268,60.71,32 lb="Home" ck=false tab
+             text @366.71,276,36.71,16 t="Home"
+            generic @419.42,268,92.76,32
+             button #header-menu-wide:group:product @419.42,268,92.76,32 lb="Product" tab
+              text @431.42,276,48.76,16 t="Product"
+              image @486.18,277,14,14 deco
+            generic @516.18,268,109.48,32
+             button #header-menu-wide:group:resources @516.18,268,109.48,32 lb="Resources" tab
+              text @528.18,276,65.48,16 t="Resources"
+              image @599.66,277,14,14 deco
+            link #header-menu-wide:/pricing @629.66,268,67.4,32 lb="Pricing" ck tab
+             text @641.66,276,43.4,16 t="Pricing"
+          button #header-menu-sign-in @983.89,268,66.11,32 lb="Sign in" tab
+           text @995.89,276,42.11,16 t="Sign in"
+        text #header-menu-note @301,321,758,18 t="Route: /pricing"
+      generic @301,351,758,18
+       generic @301,351,758,18
+        text @301,351,7.31,18 t="•"
+        text @316.31,351,742.69,18 t="Links are keyed <key>:<href> and a group's trigger <key>:group:<id>."
+      generic #header-menu-wide-example:code @301,381,758,36
+       button #header-menu-wide-example:code:header @301,381,758,36 lb="Code" tab
+        image #header-menu-wide-example:code:header:chevron @313,392,14,14 deco
+        text @335,391,712,16 t="Code"
+       generic #header-menu-wide-example:code:wrap @301,417,758,0
+     generic #header-menu-narrow-example @280,462,800,250
+      generic @301,483,758,42
+       heading @301,483,758,22 t="Behind the menu button"
+       text @301,507,758,18 t="Below collapse_below (1024 px by default) a NavIcon opens the links in a panel under the header."
+      generic @301,537,758,54
+       generic #header-menu-narrow-bar @301,537,758,54
+        generic @310,546,740,36
+         text @310,553,32.71,22 t="Weft"
+         generic @354.71,546,683.29,36
+          generic #header-menu-narrow @354.71,546,36,36
+           button #header-menu-narrow:toggle @354.71,546,36,36 lb="Main" tab
+            image @364.71,556,16,16 deco
+         generic @1050,564,0,0
+      generic @301,603,758,40
+       generic @301,603,758,18
+        text @301,603,7.31,18 t="•"
+        text @316.31,603,742.69,18 t="The button is keyed <key>:toggle and the panel <key>:panel; a link, Escape or a press outside closes it."
+       generic @301,625,758,18
+        text @301,625,7.31,18 t="•"
+        text @316.31,625,742.69,18 t="This demo sets a very wide collapse_below so it shows the narrow form on any window."
+      generic #header-menu-narrow-example:code @301,655,758,36
+       button #header-menu-narrow-example:code:header @301,655,758,36 lb="Code" tab
+        image #header-menu-narrow-example:code:header:chevron @313,666,14,14 deco
+        text @335,665,712,16 t="Code"
+       generic #header-menu-narrow-example:code:wrap @301,691,758,0
+ dialog #header-menu-narrow:panel @301,129,758,408 lb="Main" ovl side="top" sc=0,0,0,0 end
+  generic @314,142,106.64,382
+   navigation #header-menu-narrow:nav @314,142,106.64,334 lb="Main"
+    link #header-menu-narrow:nav:/ @314,142,106.64,40 lb="Home" foc tab
+     text @324,154,86.64,16 t="Home"
+    button #header-menu-narrow:nav:group:product @314,184,106.64,40 lb="Product" tab
+     text @324,196,64.64,16 t="Product"
+     image @396.64,197,14,14 deco
+    generic #header-menu-narrow:nav:group:product:wrap @314,226,106.64,82
+     generic #header-menu-narrow:nav:group:product:body @314,226,106.64,82
+      link #header-menu-narrow:nav:/product/editor @330,226,90.64,40 lb="Editor" tab
+       generic @340,238,16,16
+        image @341,239,14,14 deco
+       text @364,238,46.64,16 t="Editor"
+      link #header-menu-narrow:nav:/product/sync @330,268,90.64,40 lb="Sync" tab
+       generic @340,280,16,16
+        image @341,281,14,14 deco
+       text @364,280,46.64,16 t="Sync"
+    button #header-menu-narrow:nav:group:resources @314,310,106.64,40 lb="Resources" tab
+     text @324,322,64.64,16 t="Resources"
+     image @396.64,323,14,14 deco
+    generic #header-menu-narrow:nav:group:resources:wrap @314,352,106.64,82
+     generic #header-menu-narrow:nav:group:resources:body @314,352,106.64,82
+      link #header-menu-narrow:nav:/docs @330,352,90.64,40 lb="Docs" tab
+       generic @340,364,16,16
+        image @341,365,14,14 deco
+       text @364,364,46.64,16 t="Docs"
+      link #header-menu-narrow:nav:/blog @330,394,90.64,40 lb="Blog" tab
+       generic @340,406,16,16
+        image @341,407,14,14 deco
+       text @364,406,46.64,16 t="Blog"
+    link #header-menu-narrow:nav:/pricing @314,436,106.64,40 lb="Pricing" tab
+     text @324,448,86.64,16 t="Pricing"
+   button #header-menu-cta @314,488,106.64,36 lb="Get started" tab
+    text @332.65,498,69.34,16 t="Get started"

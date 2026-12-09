@@ -116,87 +116,82 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,177
+  generic #content-scroll @272,60,816,828 sc=0,0,0,174
    generic #content-top @272,60,816,0
-   generic @272,60,816,1005
-    generic #page-hero-section @280,68,800,989
-     generic @280,68,800,95
+   generic @272,60,816,1002
+    generic #page-hero-section @280,68,800,986
+     generic @280,68,800,92
       heading @280,68,800,34 t="HeroSection"
       text @280,110,800,22 t="The top of a landing page: a pill, a large title, two actions, a command to copy and figures."
-      generic @280,140,800,23
-       generic @280,141.5,53.06,20
-        text @289,144.5,35.06,14 t="Blocks"
-       text @341.06,143.5,110.79,16 t="weft_kit::HeroSection"
-       link #page-hero-section:once-ui @459.85,140,117.25,23 lb="Once UI docs" tab
-        generic @461.85,141,113.25,19
-         text @461.85,141,96.25,19 t="Once UI docs"
-         image @560.61,142.01,16.97,16.97 deco
-        generic @461.85,161,113.25,1
-     generic #hero-section-launch @280,187,800,509
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Product launch"
-       text @301,232,758,18 t="An announcement pill, display type, two calls to action, a command to copy and a strip of figures."
-      generic @301,262,758,335
-       generic @301,262,758,335
-        region #hero @301,262,758,305 lb="Hero section"
-         generic @302,263,756,243
-          generic @615.21,287,129.57,24
-           text @625.21,292,109.57,14 t="v0.2 release · 120 Hz"
-          text @476.25,323,407.49,31 t="Build desktop apps in pure Rust."
-          text @450.55,366,458.89,16 t="One token system, accessible components, GPU charts and spring motion."
-          generic @558.18,394,243.65,36
-           button #hero:pri @558.18,394,115,36 lb="Start building" tab
-            text @574.18,404,83,16 t="Start building"
-           button #hero:sec @681.18,394,120.65,36 lb="Read the docs" tab
-            text @697.18,404,88.65,16 t="Read the docs"
-          generic @500,442,360,40
-           group #hero:snip @500,442,360,40
-            generic @513,454,305,16 sc=0,0,0,0 end
-             generic @513,454,305,16
-              text @513,454,8.34,16 t="$"
-              text @529.34,454,142.96,16 t="cargo add weft weft-kit"
-            button #hero:snip:copy @826,448,28,28 lb="Copy command" tab
-             image @833,455,14,14 deco
-         generic @302,506,756,1
-         generic @302,507,756,59
-          generic @318,519,172,35
-           text @377.54,519,52.92,19 t="120 Hz"
-           text @368.58,540,70.84,14 t="Frame pacing"
-          generic @502,519,172,35
-           text @568.61,519,38.79,19 t="330+"
-           text @554.85,540,66.31,14 t="Components"
-          generic @686,519,172,35
-           text @767.15,519,9.7,19 t="0"
-           text @734.98,540,74.05,14 t="Unsafe blocks"
-          generic @870,519,172,35
-           text @944.69,519,22.62,19 t="AA"
-           text @933.77,540,44.45,14 t="Contrast"
-        text #hero-note @301,579,758,18 t="Press a call to action"
-      generic @301,609,758,18
-       generic @301,609,758,18
-        text @301,609,7.31,18 t="•"
-        text @316.31,609,742.69,18 t="Every part after the headline and the primary action is optional."
-      generic #hero-section-launch:code @301,639,758,36
-       button #hero-section-launch:code:header @301,639,758,36 lb="Code" tab
-        image #hero-section-launch:code:header:chevron @313,650,14,14 deco
-        text @335,649,712,16 t="Code"
-       generic #hero-section-launch:code:wrap @301,675,758,0
-     generic #hero-section-minimal @280,720,800,337
-      generic @301,741,758,42
-       heading @301,741,758,22 t="Headline and one action"
-       text @301,765,758,18 t="A welcome hero inside an app needs no more than this."
-      generic @301,795,758,193
-       region #hero-min @301,795,758,193 lb="Hero section"
-        generic @302,796,756,191
-         generic @658.14,820,43.72,24
-          text @668.14,825,23.72,14 t="New"
-         text @582.18,856,195.63,31 t="Welcome back."
-         text @600.05,899,159.9,16 t="Pick up where you left off."
-         generic @599.33,927,161.34,36
-          button #hero-min:pri @599.33,927,161.34,36 lb="Open the last project" tab
-           text @615.33,937,129.34,16 t="Open the last project"
-      generic #hero-section-minimal:code @301,1000,758,36
-       button #hero-section-minimal:code:header @301,1000,758,36 lb="Code" tab
-        image #hero-section-minimal:code:header:chevron @313,1011,14,14 deco
-        text @335,1010,712,16 t="Code"
-       generic #hero-section-minimal:code:wrap @301,1036,758,0
+      generic @280,140,800,20
+       generic @280,140,53.06,20
+        text @289,143,35.06,14 t="Blocks"
+       text @341.06,142,110.79,16 t="weft_kit::HeroSection"
+     generic #hero-section-launch @280,184,800,509
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Product launch"
+       text @301,229,758,18 t="An announcement pill, display type, two calls to action, a command to copy and a strip of figures."
+      generic @301,259,758,335
+       generic @301,259,758,335
+        region #hero @301,259,758,305 lb="Hero section"
+         generic @302,260,756,243
+          generic @615.21,284,129.57,24
+           text @625.21,289,109.57,14 t="v0.2 release · 120 Hz"
+          text @476.25,320,407.49,31 t="Build desktop apps in pure Rust."
+          text @450.55,363,458.89,16 t="One token system, accessible components, GPU charts and spring motion."
+          generic @558.18,391,243.65,36
+           button #hero:pri @558.18,391,115,36 lb="Start building" tab
+            text @574.18,401,83,16 t="Start building"
+           button #hero:sec @681.18,391,120.65,36 lb="Read the docs" tab
+            text @697.18,401,88.65,16 t="Read the docs"
+          generic @500,439,360,40
+           group #hero:snip @500,439,360,40
+            generic @513,451,305,16 sc=0,0,0,0 end
+             generic @513,451,305,16
+              text @513,451,8.34,16 t="$"
+              text @529.34,451,142.96,16 t="cargo add weft weft-kit"
+            button #hero:snip:copy @826,445,28,28 lb="Copy command" tab
+             image @833,452,14,14 deco
+         generic @302,503,756,1
+         generic @302,504,756,59
+          generic @318,516,172,35
+           text @377.54,516,52.92,19 t="120 Hz"
+           text @368.58,537,70.84,14 t="Frame pacing"
+          generic @502,516,172,35
+           text @568.61,516,38.79,19 t="330+"
+           text @554.85,537,66.31,14 t="Components"
+          generic @686,516,172,35
+           text @767.15,516,9.7,19 t="0"
+           text @734.98,537,74.05,14 t="Unsafe blocks"
+          generic @870,516,172,35
+           text @944.69,516,22.62,19 t="AA"
+           text @933.77,537,44.45,14 t="Contrast"
+        text #hero-note @301,576,758,18 t="Press a call to action"
+      generic @301,606,758,18
+       generic @301,606,758,18
+        text @301,606,7.31,18 t="•"
+        text @316.31,606,742.69,18 t="Every part after the headline and the primary action is optional."
+      generic #hero-section-launch:code @301,636,758,36
+       button #hero-section-launch:code:header @301,636,758,36 lb="Code" tab
+        image #hero-section-launch:code:header:chevron @313,647,14,14 deco
+        text @335,646,712,16 t="Code"
+       generic #hero-section-launch:code:wrap @301,672,758,0
+     generic #hero-section-minimal @280,717,800,337
+      generic @301,738,758,42
+       heading @301,738,758,22 t="Headline and one action"
+       text @301,762,758,18 t="A welcome hero inside an app needs no more than this."
+      generic @301,792,758,193
+       region #hero-min @301,792,758,193 lb="Hero section"
+        generic @302,793,756,191
+         generic @658.14,817,43.72,24
+          text @668.14,822,23.72,14 t="New"
+         text @582.18,853,195.63,31 t="Welcome back."
+         text @600.05,896,159.9,16 t="Pick up where you left off."
+         generic @599.33,924,161.34,36
+          button #hero-min:pri @599.33,924,161.34,36 lb="Open the last project" tab
+           text @615.33,934,129.34,16 t="Open the last project"
+      generic #hero-section-minimal:code @301,997,758,36
+       button #hero-section-minimal:code:header @301,997,758,36 lb="Code" tab
+        image #hero-section-minimal:code:header:chevron @313,1008,14,14 deco
+        text @335,1007,712,16 t="Code"
+       generic #hero-section-minimal:code:wrap @301,1033,758,0

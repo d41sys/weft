@@ -13,7 +13,6 @@ settle
 press nav:/navigation/smart-link
 settle
 expect page-smart-link w > 600
-expect page-smart-link:once-ui w > 20
 press smart-link-danger
 settle
 expect smart-link-note text = "Followed the Danger link"

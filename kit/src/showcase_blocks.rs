@@ -1,7 +1,7 @@
 //! Curated editorial, conversion, directory, and studio showcase blocks:
 //! [`CtaBanner`], [`LogoCloud`], [`TestimonialGrid`],
 //! [`ResourceDirectory`], [`SplitShowcase`], [`SlideDeckPreview`], and [`FooterBlock`] (with the
-//! family row of sibling products and the co-brand bar of Once UI's `FamilyFooter`).
+//! family row of sibling products and a co-brand bar).
 
 use std::rc::Rc;
 
@@ -1320,7 +1320,7 @@ struct CoBrand<S> {
 /// Complete multi-column product footer
 /// with brand column, structured link groups, copyright notice, and live [`StatusIndicator`].
 ///
-/// As Once UI's `FamilyFooter`, it adds the family row ([`FooterBlock::family`]): a tile for each
+/// For a family of products it adds the family row ([`FooterBlock::family`]): a tile for each
 /// sibling product (the product the footer is on is left out, [`FooterBlock::current`]), and
 /// the co-brand bar ([`FooterBlock::co_brand`]) in place of the status line. Both sit on neutral
 /// surfaces so the products read as one family.

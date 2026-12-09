@@ -109,53 +109,48 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,541
-    generic #page-visually-hidden @280,68,800,525
-     generic @280,68,800,95
+   generic @272,60,816,538
+    generic #page-visually-hidden @280,68,800,522
+     generic @280,68,800,92
       heading @280,68,800,34 t="VisuallyHidden"
-      text @280,110,800,22 t="Content that assistive tools read and the eye does not see (Once UI's VisuallyHidden)."
-      generic @280,140,800,23
-       generic @280,141.5,70.99,20
-        text @289,144.5,52.99,14 t="Behaviour"
-       text @358.99,143.5,123.43,16 t="weft_kit::VisuallyHidden"
-       link #page-visually-hidden:once-ui @490.41,140,117.25,23 lb="Once UI docs" tab
-        generic @492.41,141,113.25,19
-         text @492.41,141,96.25,19 t="Once UI docs"
-         image @591.18,142.01,16.97,16.97 deco
-        generic @492.41,161,113.25,1
-     generic #visually-hidden-text @280,187,800,194
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Words for tools only"
-       text @301,232,758,18 t="The eye sees an icon and a 3; a screen reader hears \"3 unread messages\"."
-      generic @301,262,758,20
-       generic #visually-hidden-inbox @301,262,758,20
-        image @301,263,18,18 deco
-        generic @327,262,24.9,20
-         text @336,265,6.9,14 t="3"
-        generic #visually-hidden-words @301,262,1,1
-         text #visually-hidden-words-text @301,262,1,306 t="3 unread messages"
-      generic @301,294,758,18
-       generic @301,294,758,18
-        text @301,294,7.31,18 t="•"
-        text @316.31,294,742.69,18 t="It takes no room and is not drawn, but is in the tree tools read."
-      generic #visually-hidden-text:code @301,324,758,36
-       button #visually-hidden-text:code:header @301,324,758,36 lb="Code" tab
-        image #visually-hidden-text:code:header:chevron @313,335,14,14 deco
-        text @335,334,712,16 t="Code"
-       generic #visually-hidden-text:code:wrap @301,360,758,0
-     generic #visually-hidden-skip-link-example @280,405,800,188
-      generic @301,426,758,42
-       heading @301,426,758,22 t="A skip link"
-       text @301,450,758,18 t="show_on_focus draws it while the focus is in it."
-      generic @301,480,758,44
-       generic @301,480,758,44
-        generic @301,480,758,44
-         text @314,493,732,18 t="Focus the hidden link with Tab and it appears at the top left."
-        generic #visually-hidden-skip @301,480,117.41,32
-         button #visually-hidden-skip-link @301,480,117.41,32 lb="Skip to content" foc tab
-          text @313,488,93.41,16 t="Skip to content"
-      generic #visually-hidden-skip-link-example:code @301,536,758,36
-       button #visually-hidden-skip-link-example:code:header @301,536,758,36 lb="Code" tab
-        image #visually-hidden-skip-link-example:code:header:chevron @313,547,14,14 deco
-        text @335,546,712,16 t="Code"
-       generic #visually-hidden-skip-link-example:code:wrap @301,572,758,0
+      text @280,110,800,22 t="Content that assistive tools read and the eye does not see."
+      generic @280,140,800,20
+       generic @280,140,70.99,20
+        text @289,143,52.99,14 t="Behaviour"
+       text @358.99,142,123.43,16 t="weft_kit::VisuallyHidden"
+     generic #visually-hidden-text @280,184,800,194
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Words for tools only"
+       text @301,229,758,18 t="The eye sees an icon and a 3; a screen reader hears \"3 unread messages\"."
+      generic @301,259,758,20
+       generic #visually-hidden-inbox @301,259,758,20
+        image @301,260,18,18 deco
+        generic @327,259,24.9,20
+         text @336,262,6.9,14 t="3"
+        generic #visually-hidden-words @301,259,1,1
+         text #visually-hidden-words-text @301,259,1,306 t="3 unread messages"
+      generic @301,291,758,18
+       generic @301,291,758,18
+        text @301,291,7.31,18 t="•"
+        text @316.31,291,742.69,18 t="It takes no room and is not drawn, but is in the tree tools read."
+      generic #visually-hidden-text:code @301,321,758,36
+       button #visually-hidden-text:code:header @301,321,758,36 lb="Code" tab
+        image #visually-hidden-text:code:header:chevron @313,332,14,14 deco
+        text @335,331,712,16 t="Code"
+       generic #visually-hidden-text:code:wrap @301,357,758,0
+     generic #visually-hidden-skip-link-example @280,402,800,188
+      generic @301,423,758,42
+       heading @301,423,758,22 t="A skip link"
+       text @301,447,758,18 t="show_on_focus draws it while the focus is in it."
+      generic @301,477,758,44
+       generic @301,477,758,44
+        generic @301,477,758,44
+         text @314,490,732,18 t="Focus the hidden link with Tab and it appears at the top left."
+        generic #visually-hidden-skip @301,477,117.41,32
+         button #visually-hidden-skip-link @301,477,117.41,32 lb="Skip to content" foc tab
+          text @313,485,93.41,16 t="Skip to content"
+      generic #visually-hidden-skip-link-example:code @301,533,758,36
+       button #visually-hidden-skip-link-example:code:header @301,533,758,36 lb="Code" tab
+        image #visually-hidden-skip-link-example:code:header:chevron @313,544,14,14 deco
+        text @335,543,712,16 t="Code"
+       generic #visually-hidden-skip-link-example:code:wrap @301,569,758,0

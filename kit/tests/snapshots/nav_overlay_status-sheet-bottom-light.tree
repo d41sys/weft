@@ -118,58 +118,53 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,578
-    generic #page-sheet @280,68,800,562
-     generic @280,68,800,94
+   generic @272,60,816,576
+    generic #page-sheet @280,68,800,560
+     generic @280,68,800,92
       heading @280,68,800,34 t="Sheet"
       text @280,110,800,22 t="A panel that slides in from an edge of the window."
-      generic @280,140,800,22
-       generic @280,141,64.71,20
-        text @289,144.5,46.71,13 t="Overlays"
-       text @352.71,143,102,16 t="weft_kit::Sheet"
-       link #page-sheet:once-ui @462.71,140,114.84,22 lb="Once UI docs" tab
-        generic @464.71,141,110.84,18
-         text @464.71,141,93.84,18 t="Once UI docs"
-         image @561.07,141.51,16.97,16.97 deco
-        generic @464.71,160,110.84,1
-     generic #sheet-edges @280,186,800,240
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Edges"
-       text @301,231,758,18 t="A sheet comes from an edge and is as tall, or as wide, as the window."
-      generic @301,261,758,66
-       generic @301,261,758,66
-        generic @301,261,758,36
-         button #sheet-left @301,261,56.36,36 lb="Left" tab
-          text @317,271,24.36,16 t="Left"
-         button #sheet-right @373.36,261,64.62,36 lb="Right" tab
-          text @389.36,271,32.62,16 t="Right"
-         button #sheet-top @453.98,261,54.82,36 lb="Top" tab
-          text @469.98,271,22.82,16 t="Top"
-         button #sheet-bottom @524.8,261,77.36,36 lb="Bottom" tab
-          text @540.8,271,45.36,16 t="Bottom"
-        text #sheet-note @301,309,758,18 t="Done"
-      generic @301,339,758,18
-       generic @301,339,758,18
-        text @301,339,6.06,18 t="•"
-        text @315.06,339,743.94,18 t="size is its width from the left or the right, and its height from the top or the bottom."
-      generic #sheet-edges:code @301,369,758,36
-       button #sheet-edges:code:header @301,369,758,36 lb="Code" tab
-        image #sheet-edges:code:header:chevron @313,380,14,14 deco
-        text @335,379,712,16 t="Code"
-       generic #sheet-edges:code:wrap @301,405,758,0
-     generic #sheet-footer @280,450,800,180
-      generic @301,471,758,42
-       heading @301,471,758,22 t="Handle, scrolling body and footer"
-       text @301,495,758,18 t="A bottom sheet as a phone draws it: a grab handle, a body that scrolls and a pinned footer."
-      generic @301,525,758,36
-       generic @301,525,758,36
-        button #sheet-mobile @301,525,175.21,36 lb="Open the bottom sheet" tab
-         text @317,535,143.21,16 t="Open the bottom sheet"
-      generic #sheet-footer:code @301,573,758,36
-       button #sheet-footer:code:header @301,573,758,36 lb="Code" tab
-        image #sheet-footer:code:header:chevron @313,584,14,14 deco
-        text @335,583,712,16 t="Code"
-       generic #sheet-footer:code:wrap @301,609,758,0
+      generic @280,140,800,20
+       generic @280,140,64.71,20
+        text @289,143.5,46.71,13 t="Overlays"
+       text @352.71,142,102,16 t="weft_kit::Sheet"
+     generic #sheet-edges @280,184,800,240
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Edges"
+       text @301,229,758,18 t="A sheet comes from an edge and is as tall, or as wide, as the window."
+      generic @301,259,758,66
+       generic @301,259,758,66
+        generic @301,259,758,36
+         button #sheet-left @301,259,56.36,36 lb="Left" tab
+          text @317,269,24.36,16 t="Left"
+         button #sheet-right @373.36,259,64.62,36 lb="Right" tab
+          text @389.36,269,32.62,16 t="Right"
+         button #sheet-top @453.98,259,54.82,36 lb="Top" tab
+          text @469.98,269,22.82,16 t="Top"
+         button #sheet-bottom @524.8,259,77.36,36 lb="Bottom" tab
+          text @540.8,269,45.36,16 t="Bottom"
+        text #sheet-note @301,307,758,18 t="Done"
+      generic @301,337,758,18
+       generic @301,337,758,18
+        text @301,337,6.06,18 t="•"
+        text @315.06,337,743.94,18 t="size is its width from the left or the right, and its height from the top or the bottom."
+      generic #sheet-edges:code @301,367,758,36
+       button #sheet-edges:code:header @301,367,758,36 lb="Code" tab
+        image #sheet-edges:code:header:chevron @313,378,14,14 deco
+        text @335,377,712,16 t="Code"
+       generic #sheet-edges:code:wrap @301,403,758,0
+     generic #sheet-footer @280,448,800,180
+      generic @301,469,758,42
+       heading @301,469,758,22 t="Handle, scrolling body and footer"
+       text @301,493,758,18 t="A bottom sheet as a phone draws it: a grab handle, a body that scrolls and a pinned footer."
+      generic @301,523,758,36
+       generic @301,523,758,36
+        button #sheet-mobile @301,523,175.21,36 lb="Open the bottom sheet" tab
+         text @317,533,143.21,16 t="Open the bottom sheet"
+      generic #sheet-footer:code @301,571,758,36
+       button #sheet-footer:code:header @301,571,758,36 lb="Code" tab
+        image #sheet-footer:code:header:chevron @313,582,14,14 deco
+        text @335,581,712,16 t="Code"
+       generic #sheet-footer:code:wrap @301,607,758,0
  generic #sheet-demo:scrim @0,0,1100,900 ovl
  dialog #sheet-demo @0,580,1100,320 lb="Share" ovl side="top"
   generic @25,605,1050,270

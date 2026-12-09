@@ -1,5 +1,5 @@
 //! The app's screens as addresses, with a history: [`Router`], [`Route`] and [`RouteTarget`], and
-//! [`Link::to`] — Once UI's `AdapterProvider`, for a window.
+//! [`Link::to`].
 //!
 //! A [`Route`] is the app's enum of screens, read from and written as a path (`/docs/intro`).
 //! The [`Router`] keeps the screens the person went through, back and forward, and tells the

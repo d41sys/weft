@@ -1,4 +1,4 @@
-//! Layer 2b — effects: Once UI's `*Fx` set, drawn by weft.
+//! Layer 2b — effects: the `*Fx` set, drawn by weft.
 //!
 //! Text: [`TypeFx`] (typewriter, fading letters), [`LetterFx`] (random characters before the
 //! reveal), [`ShineFx`] (a band of light), [`GlitchFx`], [`CountFx`] (numbers that count),

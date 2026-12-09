@@ -33,7 +33,6 @@ pub fn dialog(s: &App, cx: &Cx) -> El<App> {
     let d = st(s);
     let open = |w: f32| d.dialog == Some(w);
     DocPage::of("dialog")
-        .once_ui("components/dialog")
         .example(
             Example::new(
                 "dialog-basic",
@@ -131,7 +130,6 @@ fn save_name(s: &mut App) {
 pub fn alert_dialog(s: &App, cx: &Cx) -> El<App> {
     let d = st(s);
     DocPage::of("alert-dialog")
-        .once_ui("components/dialog")
         .example(
             Example::new(
                 "alert-dialog-confirm",
@@ -235,7 +233,6 @@ pub fn sheet(s: &App, cx: &Cx) -> El<App> {
         ("sheet-bottom", "Bottom", Edge::Bottom),
     ];
     DocPage::of("sheet")
-        .once_ui("components/dialog#sheet")
         .example(
             Example::new(
                 "sheet-edges",
@@ -372,7 +369,6 @@ pub fn tooltip(s: &App, cx: &Cx) -> El<App> {
         ("tooltip-left", "Left", Side::Left),
     ];
     DocPage::of("tooltip")
-        .once_ui("components/tooltip")
         .example(
             Example::new(
                 "tooltip-hover",
@@ -463,7 +459,6 @@ pub fn info_tip(s: &App, cx: &Cx) -> El<App> {
             .build(cx)
     };
     DocPage::of("info-tip")
-        .once_ui("components/tooltip#info-icon")
         .example(
             Example::new(
                 "info-tip-field",
@@ -577,7 +572,6 @@ pub fn hover_card(s: &App, cx: &Cx) -> El<App> {
             .focus_ring(t.colors.focus_ring)
     };
     DocPage::of("hover-card")
-        .once_ui("components/hoverCard")
         .example(
             Example::new(
                 "hover-card-side",
@@ -1120,7 +1114,6 @@ pub fn toast(s: &App, cx: &Cx) -> El<App> {
     .on_select(|s: &mut App, _, i| st_mut(s).toast_place = i)
     .build(cx);
     DocPage::of("toast")
-        .once_ui("components/toast")
         .example(
             Example::new(
                 "toast-tones",
@@ -1220,7 +1213,6 @@ pub fn emoji_picker(s: &App, cx: &Cx) -> El<App> {
         .on_select(|s: &mut App, _, g| st_mut(s).emoji_reaction = Some(g))
         .build(cx);
     DocPage::of("emoji-picker")
-        .once_ui("components/emojiPicker")
         .example(
             Example::new(
                 "emoji-picker-inline-example",

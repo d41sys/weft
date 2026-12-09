@@ -96,141 +96,136 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,165
+  generic #content-scroll @272,60,816,828 sc=0,0,0,162
    generic #content-top @272,60,816,0
-   generic @272,60,816,993
-    generic #page-avatar @280,68,800,977
-     generic @280,68,800,95
+   generic @272,60,816,990
+    generic #page-avatar @280,68,800,974
+     generic @280,68,800,92
       heading @280,68,800,34 t="Avatar"
       text @280,110,800,22 t="A person or a thing."
-      generic @280,140,800,23
-       generic @280,141.5,57.69,20
-        text @289,144.5,39.69,14 t="Identity"
-       text @345.69,143.5,79.65,16 t="weft_kit::Avatar"
-       link #page-avatar:once-ui @433.34,140,117.25,23 lb="Once UI docs" tab
-        generic @435.34,141,113.25,19
-         text @435.34,141,96.25,19 t="Once UI docs"
-         image @534.1,142.01,16.97,16.97 deco
-        generic @435.34,161,113.25,1
-     generic #avatar-sizes @280,187,800,246
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Sizes"
-       text @301,232,758,18 t="Initials on a tint the name picks: the same name has the same colour in light and dark."
-      generic @301,262,758,72
-       generic @301,262,758,72
-        image #avatar-size-24 @301,286,24,24 lb="Ada Lovelace"
-         generic @301,286,24,24
-          text @305.89,291,14.22,14 t="AL"
-        image #avatar-size-32 @341,282,32,32 lb="Ada Lovelace"
-         generic @341,282,32,32
-          text @349.14,290.5,15.72,15 t="AL"
-        image #avatar-size-40 @389,278,40,40 lb="Ada Lovelace"
-         generic @389,278,40,40
-          text @399.17,288.5,19.65,19 t="AL"
-        image #avatar-size-56 @445,270,56,56 lb="Ada Lovelace"
-         generic @445,270,56,56
-          text @459.24,285,27.51,26 t="AL"
-        image #avatar-size-72 @517,262,72,72 lb="Ada Lovelace"
-         generic @517,262,72,72
-          text @535.31,281,35.38,34 t="AL"
-      generic @301,346,758,18
-       generic @301,346,758,18
-        text @301,346,7.31,18 t="•"
-        text @316.31,346,742.69,18 t="The name is what tools hear; the initials are only drawn."
-      generic #avatar-sizes:code @301,376,758,36
-       button #avatar-sizes:code:header @301,376,758,36 lb="Code" tab
-        image #avatar-sizes:code:header:chevron @313,387,14,14 deco
-        text @335,386,712,16 t="Code"
-       generic #avatar-sizes:code:wrap @301,412,758,0
-     generic #avatar-names @280,457,800,164
-      generic @301,478,758,22
-       heading @301,478,758,22 t="Tints from names"
-      generic @301,512,758,40
-       generic @301,512,758,40
-        image @301,512,40,40 lb="Ada Lovelace"
-         generic @301,512,40,40
-          text @311.17,522.5,19.65,19 t="AL"
-        image @357,512,40,40 lb="Grace Hopper"
-         generic @357,512,40,40
-          text @365.64,522.5,22.72,19 t="GH"
-        image @413,512,40,40 lb="Alan Turing"
-         generic @413,512,40,40
-          text @423.12,522.5,19.76,19 t="AT"
-        image @469,512,40,40 lb="Katherine Johnson"
-         generic @469,512,40,40
-          text @479.25,522.5,19.5,19 t="KJ"
-        image @525,512,40,40 lb="Edsger Dijkstra"
-         generic @525,512,40,40
-          text @534.91,522.5,20.18,19 t="ED"
-        image @581,512,40,40 lb="Barbara Liskov"
-         generic @581,512,40,40
-          text @591.69,522.5,18.61,19 t="BL"
-        image @637,512,40,40 lb="Donald Knuth"
-         generic @637,512,40,40
-          text @646.17,522.5,21.66,19 t="DK"
-        image @693,512,40,40 lb="Frances Allen"
-         generic @693,512,40,40
-          text @703.69,522.5,18.61,19 t="FA"
-      generic #avatar-names:code @301,564,758,36
-       button #avatar-names:code:header @301,564,758,36 lb="Code" tab
-        image #avatar-names:code:header:chevron @313,575,14,14 deco
-        text @335,574,712,16 t="Code"
-       generic #avatar-names:code:wrap @301,600,758,0
-     generic #avatar-tones @280,645,800,184
-      generic @301,666,758,42
-       heading @301,666,758,22 t="Tones"
-       text @301,690,758,18 t="tone sets the tint instead of the name."
-      generic @301,720,758,40
-       generic @301,720,758,40
-        image @301,720,40,40 lb="Neutral"
-         generic @301,720,40,40
-          text @315.23,730.5,11.54,19 t="N"
-        image @357,720,40,40 lb="Accent"
-         generic @357,720,40,40
-          text @371.47,730.5,11.06,19 t="A"
-        image @413,720,40,40 lb="Success"
-         generic @413,720,40,40
-          text @428.06,730.5,9.89,19 t="S"
-        image @469,720,40,40 lb="Warning"
-         generic @469,720,40,40
-          text @481.25,730.5,15.5,19 t="W"
-        image @525,720,40,40 lb="Danger"
-         generic @525,720,40,40
-          text @539.51,730.5,10.98,19 t="D"
-      generic #avatar-tones:code @301,772,758,36
-       button #avatar-tones:code:header @301,772,758,36 lb="Code" tab
-        image #avatar-tones:code:header:chevron @313,783,14,14 deco
-        text @335,782,712,16 t="Code"
-       generic #avatar-tones:code:wrap @301,808,758,0
-     generic #avatar-status @280,853,800,192
-      generic @301,874,758,42
-       heading @301,874,758,22 t="Status"
-       text @301,898,758,18 t="A dot at the corner; its name is said after the person's."
-      generic @301,928,758,48
-       generic @301,928,758,48
-        image @301,928,48,48 lb="Ada Lovelace, Online"
-         generic @301,928,48,48
-          text @313.21,941,23.58,22 t="AL"
-         generic @335,962,16,16
-          generic @337,964,12,12
-        image @365,928,48,48 lb="Grace Hopper, Away"
-         generic @365,928,48,48
-          text @375.37,941,27.26,22 t="GH"
-         generic @399,962,16,16
-          generic @401,964,12,12
-        image @429,928,48,48 lb="Alan Turing, Do not disturb"
-         generic @429,928,48,48
-          text @441.14,941,23.72,22 t="AT"
-         generic @463,962,16,16
-          generic @465,964,12,12
-           generic @468,969.25,6,1.5
-        image @493,928,48,48 lb="Katherine Johnson, Offline"
-         generic @493,928,48,48
-          text @505.3,941,23.4,22 t="KJ"
-         generic @527,962,16,16
-          generic @529,964,12,12
-      generic #avatar-status:code @301,988,758,36
-       button #avatar-status:code:header @301,988,758,36 lb="Code" tab
-        image #avatar-status:code:header:chevron @313,999,14,14 deco
-        text @335,998,712,16 t="Code"
-       generic #avatar-status:code:wrap @301,1024,758,0
+      generic @280,140,800,20
+       generic @280,140,57.69,20
+        text @289,143,39.69,14 t="Identity"
+       text @345.69,142,79.65,16 t="weft_kit::Avatar"
+     generic #avatar-sizes @280,184,800,246
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Sizes"
+       text @301,229,758,18 t="Initials on a tint the name picks: the same name has the same colour in light and dark."
+      generic @301,259,758,72
+       generic @301,259,758,72
+        image #avatar-size-24 @301,283,24,24 lb="Ada Lovelace"
+         generic @301,283,24,24
+          text @305.89,288,14.22,14 t="AL"
+        image #avatar-size-32 @341,279,32,32 lb="Ada Lovelace"
+         generic @341,279,32,32
+          text @349.14,287.5,15.72,15 t="AL"
+        image #avatar-size-40 @389,275,40,40 lb="Ada Lovelace"
+         generic @389,275,40,40
+          text @399.17,285.5,19.65,19 t="AL"
+        image #avatar-size-56 @445,267,56,56 lb="Ada Lovelace"
+         generic @445,267,56,56
+          text @459.24,282,27.51,26 t="AL"
+        image #avatar-size-72 @517,259,72,72 lb="Ada Lovelace"
+         generic @517,259,72,72
+          text @535.31,278,35.38,34 t="AL"
+      generic @301,343,758,18
+       generic @301,343,758,18
+        text @301,343,7.31,18 t="•"
+        text @316.31,343,742.69,18 t="The name is what tools hear; the initials are only drawn."
+      generic #avatar-sizes:code @301,373,758,36
+       button #avatar-sizes:code:header @301,373,758,36 lb="Code" tab
+        image #avatar-sizes:code:header:chevron @313,384,14,14 deco
+        text @335,383,712,16 t="Code"
+       generic #avatar-sizes:code:wrap @301,409,758,0
+     generic #avatar-names @280,454,800,164
+      generic @301,475,758,22
+       heading @301,475,758,22 t="Tints from names"
+      generic @301,509,758,40
+       generic @301,509,758,40
+        image @301,509,40,40 lb="Ada Lovelace"
+         generic @301,509,40,40
+          text @311.17,519.5,19.65,19 t="AL"
+        image @357,509,40,40 lb="Grace Hopper"
+         generic @357,509,40,40
+          text @365.64,519.5,22.72,19 t="GH"
+        image @413,509,40,40 lb="Alan Turing"
+         generic @413,509,40,40
+          text @423.12,519.5,19.76,19 t="AT"
+        image @469,509,40,40 lb="Katherine Johnson"
+         generic @469,509,40,40
+          text @479.25,519.5,19.5,19 t="KJ"
+        image @525,509,40,40 lb="Edsger Dijkstra"
+         generic @525,509,40,40
+          text @534.91,519.5,20.18,19 t="ED"
+        image @581,509,40,40 lb="Barbara Liskov"
+         generic @581,509,40,40
+          text @591.69,519.5,18.61,19 t="BL"
+        image @637,509,40,40 lb="Donald Knuth"
+         generic @637,509,40,40
+          text @646.17,519.5,21.66,19 t="DK"
+        image @693,509,40,40 lb="Frances Allen"
+         generic @693,509,40,40
+          text @703.69,519.5,18.61,19 t="FA"
+      generic #avatar-names:code @301,561,758,36
+       button #avatar-names:code:header @301,561,758,36 lb="Code" tab
+        image #avatar-names:code:header:chevron @313,572,14,14 deco
+        text @335,571,712,16 t="Code"
+       generic #avatar-names:code:wrap @301,597,758,0
+     generic #avatar-tones @280,642,800,184
+      generic @301,663,758,42
+       heading @301,663,758,22 t="Tones"
+       text @301,687,758,18 t="tone sets the tint instead of the name."
+      generic @301,717,758,40
+       generic @301,717,758,40
+        image @301,717,40,40 lb="Neutral"
+         generic @301,717,40,40
+          text @315.23,727.5,11.54,19 t="N"
+        image @357,717,40,40 lb="Accent"
+         generic @357,717,40,40
+          text @371.47,727.5,11.06,19 t="A"
+        image @413,717,40,40 lb="Success"
+         generic @413,717,40,40
+          text @428.06,727.5,9.89,19 t="S"
+        image @469,717,40,40 lb="Warning"
+         generic @469,717,40,40
+          text @481.25,727.5,15.5,19 t="W"
+        image @525,717,40,40 lb="Danger"
+         generic @525,717,40,40
+          text @539.51,727.5,10.98,19 t="D"
+      generic #avatar-tones:code @301,769,758,36
+       button #avatar-tones:code:header @301,769,758,36 lb="Code" tab
+        image #avatar-tones:code:header:chevron @313,780,14,14 deco
+        text @335,779,712,16 t="Code"
+       generic #avatar-tones:code:wrap @301,805,758,0
+     generic #avatar-status @280,850,800,192
+      generic @301,871,758,42
+       heading @301,871,758,22 t="Status"
+       text @301,895,758,18 t="A dot at the corner; its name is said after the person's."
+      generic @301,925,758,48
+       generic @301,925,758,48
+        image @301,925,48,48 lb="Ada Lovelace, Online"
+         generic @301,925,48,48
+          text @313.21,938,23.58,22 t="AL"
+         generic @335,959,16,16
+          generic @337,961,12,12
+        image @365,925,48,48 lb="Grace Hopper, Away"
+         generic @365,925,48,48
+          text @375.37,938,27.26,22 t="GH"
+         generic @399,959,16,16
+          generic @401,961,12,12
+        image @429,925,48,48 lb="Alan Turing, Do not disturb"
+         generic @429,925,48,48
+          text @441.14,938,23.72,22 t="AT"
+         generic @463,959,16,16
+          generic @465,961,12,12
+           generic @468,966.25,6,1.5
+        image @493,925,48,48 lb="Katherine Johnson, Offline"
+         generic @493,925,48,48
+          text @505.3,938,23.4,22 t="KJ"
+         generic @527,959,16,16
+          generic @529,961,12,12
+      generic #avatar-status:code @301,985,758,36
+       button #avatar-status:code:header @301,985,758,36 lb="Code" tab
+        image #avatar-status:code:header:chevron @313,996,14,14 deco
+        text @335,995,712,16 t="Code"
+       generic #avatar-status:code:wrap @301,1021,758,0

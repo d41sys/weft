@@ -2,7 +2,7 @@
 
 use weft::{Cx, El, Key, el, text};
 
-/// Content that assistive tools read and the eye does not see (Once UI's `VisuallyHidden`): it
+/// Content that assistive tools read and the eye does not see: it
 /// is out of the flow, takes no room and is not drawn. With [`VisuallyHidden::show_on_focus`] it
 /// is drawn, at the top left of what it sits in, while the focus is in it: a "skip to content"
 /// link a keyboard user tabs to.

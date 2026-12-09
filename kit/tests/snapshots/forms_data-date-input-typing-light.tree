@@ -192,118 +192,113 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,26
+  generic #content-scroll @272,60,816,828 sc=0,0,0,24
    generic #content-top @272,60,816,0
-   generic @272,60,816,854
-    generic #page-date-input @280,68,800,838
-     generic @280,68,800,94
+   generic @272,60,816,852
+    generic #page-date-input @280,68,800,836
+     generic @280,68,800,92
       heading @280,68,800,34 t="DateInput"
       text @280,110,800,22 t="A date typed in segments."
-      generic @280,140,800,22
-       generic @280,141,92.59,20
-        text @289,144.5,74.59,13 t="Form controls"
-       text @380.59,143,129.2,16 t="weft_kit::DateField"
-       link #page-date-input:once-ui @517.79,140,114.84,22 lb="Once UI docs" tab
-        generic @519.79,141,110.84,18
-         text @519.79,141,93.84,18 t="Once UI docs"
-         image @616.15,141.51,16.97,16.97 deco
-        generic @519.79,160,110.84,1
-     generic #date-input-basic @280,186,800,302
-      generic @301,207,758,60
-       heading @301,207,758,22 t="Typed in segments"
-       text @301,231,758,36 t="Year, month and day are separate segments: type the digits and the focus moves on by itself, or step a segment with the up and down arrows."
-      generic @301,279,758,66
-       generic @301,279,758,66
-        group #date-input-release @301,279,758,36 lb="Release date"
-         image @312,289.5,15,15 deco
-         generic @329,297,4,0
-         slider #date-input-release:seg:0 @335,285,41.67,24 lb="Year" tab
-          text @341,289.5,29.67,15 t="2027"
-         text @378.67,289.5,7.42,15 t="/"
-         slider #date-input-release:seg:1 @388.09,285,26.84,24 lb="Month" tab
-          text @394.09,289.5,14.84,15 t="02"
-         text @416.93,289.5,7.42,15 t="/"
-         slider #date-input-release:seg:2 @426.34,285,26.84,24 lb="Day" foc tab
-          text @432.34,289.5,14.84,15 t=" 2"
-        text #date-input-readout @301,327,758,18 t="Release: 2027-02-28"
-      generic @301,357,758,62
-       generic @301,357,758,18
-        text @301,357,6.06,18 t="•"
-        text @315.06,357,743.94,18 t="A month of 4 is complete at once; 1 waits for a second digit."
-       generic @301,379,758,18
-        text @301,379,6.06,18 t="•"
-        text @315.06,379,743.94,18 t="A digit that makes no date (00) is refused; a day past the end of the month is pulled back."
-       generic @301,401,758,18
-        text @301,401,6.06,18 t="•"
-        text @315.06,401,743.94,18 t="Backspace drops a digit; leaving a segment keeps what its digits make."
-      generic #date-input-basic:code @301,431,758,36
-       button #date-input-basic:code:header @301,431,758,36 lb="Code" tab
-        image #date-input-basic:code:header:chevron @313,442,14,14 deco
-        text @335,441,712,16 t="Code"
-       generic #date-input-basic:code:wrap @301,467,758,0
-     generic #date-input-validation @280,512,800,210
-      generic @301,533,758,42
-       heading @301,533,758,22 t="Validation"
-       text @301,557,758,18 t="The app checks the date it is given and marks the field invalid."
-      generic @301,587,758,66
-       generic @301,587,758,66
-        group #date-input-due @301,587,758,36 lb="Due date"
-         image @312,597.5,15,15 deco
-         generic @329,605,4,0
-         slider #date-input-due:seg:0 @335,593,41.67,24 lb="Year" tab
-          text @341,597.5,29.67,15 t="2026"
-         text @378.67,597.5,7.42,15 t="/"
-         slider #date-input-due:seg:1 @388.09,593,26.84,24 lb="Month" tab
-          text @394.09,597.5,14.84,15 t="03"
-         text @416.93,597.5,7.42,15 t="/"
-         slider #date-input-due:seg:2 @426.34,593,26.84,24 lb="Day" tab
-          text @432.34,597.5,14.84,15 t="02"
-        text #date-input-due-readout @301,635,758,18 t="2026-03-02 is before today, 2026-03-18"
-      generic #date-input-validation:code @301,665,758,36
-       button #date-input-validation:code:header @301,665,758,36 lb="Code" tab
-        image #date-input-validation:code:header:chevron @313,676,14,14 deco
-        text @335,675,712,16 t="Code"
-       generic #date-input-validation:code:wrap @301,701,758,0
-     generic #date-input-orders @280,746,800,160
-      generic @301,767,758,22
-       heading @301,767,758,22 t="Orders"
-      generic @301,801,758,36
-       generic @301,801,758,36
-        group #date-input-mdy @301,801,158.18,36 lb="US order"
-         image @312,811.5,15,15 deco
-         generic @329,819,4,0
-         slider #date-input-mdy:seg:0 @335,807,26.84,24 lb="Month" tab
-          text @341,811.5,14.84,15 t="02"
-         text @363.84,811.5,7.42,15 t="/"
-         slider #date-input-mdy:seg:1 @373.25,807,26.84,24 lb="Day" tab
-          text @379.25,811.5,14.84,15 t="28"
-         text @402.09,811.5,7.42,15 t="/"
-         slider #date-input-mdy:seg:2 @411.51,807,41.67,24 lb="Year" tab
-          text @417.51,811.5,29.67,15 t="2027"
-        group #date-input-dmy @475.18,801,158.18,36 lb="European order"
-         image @486.18,811.5,15,15 deco
-         generic @503.18,819,4,0
-         slider #date-input-dmy:seg:0 @509.18,807,26.84,24 lb="Day" tab
-          text @515.18,811.5,14.84,15 t="28"
-         text @538.02,811.5,7.42,15 t="/"
-         slider #date-input-dmy:seg:1 @547.43,807,26.84,24 lb="Month" tab
-          text @553.43,811.5,14.84,15 t="02"
-         text @576.27,811.5,7.42,15 t="/"
-         slider #date-input-dmy:seg:2 @585.69,807,41.67,24 lb="Year" tab
-          text @591.69,811.5,29.67,15 t="2027"
-        group #date-input-disabled @649.36,801,158.18,36 lb="Disabled" dis
-         image @660.36,811.5,15,15 deco dis
-         generic @677.36,819,4,0 dis
-         slider #date-input-disabled:seg:0 @683.36,807,41.67,24 lb="Year" dis
-          text @689.36,811.5,29.67,15 t="2027" dis
-         text @727.03,811.5,7.42,15 t="/" dis
-         slider #date-input-disabled:seg:1 @736.45,807,26.84,24 lb="Month" dis
-          text @742.45,811.5,14.84,15 t="02" dis
-         text @765.29,811.5,7.42,15 t="/" dis
-         slider #date-input-disabled:seg:2 @774.7,807,26.84,24 lb="Day" dis
-          text @780.7,811.5,14.84,15 t="28" dis
-      generic #date-input-orders:code @301,849,758,36
-       button #date-input-orders:code:header @301,849,758,36 lb="Code" tab
-        image #date-input-orders:code:header:chevron @313,860,14,14 deco
-        text @335,859,712,16 t="Code"
-       generic #date-input-orders:code:wrap @301,885,758,0
+      generic @280,140,800,20
+       generic @280,140,92.59,20
+        text @289,143.5,74.59,13 t="Form controls"
+       text @380.59,142,129.2,16 t="weft_kit::DateField"
+     generic #date-input-basic @280,184,800,302
+      generic @301,205,758,60
+       heading @301,205,758,22 t="Typed in segments"
+       text @301,229,758,36 t="Year, month and day are separate segments: type the digits and the focus moves on by itself, or step a segment with the up and down arrows."
+      generic @301,277,758,66
+       generic @301,277,758,66
+        group #date-input-release @301,277,758,36 lb="Release date"
+         image @312,287.5,15,15 deco
+         generic @329,295,4,0
+         slider #date-input-release:seg:0 @335,283,41.67,24 lb="Year" tab
+          text @341,287.5,29.67,15 t="2027"
+         text @378.67,287.5,7.42,15 t="/"
+         slider #date-input-release:seg:1 @388.09,283,26.84,24 lb="Month" tab
+          text @394.09,287.5,14.84,15 t="02"
+         text @416.93,287.5,7.42,15 t="/"
+         slider #date-input-release:seg:2 @426.34,283,26.84,24 lb="Day" foc tab
+          text @432.34,287.5,14.84,15 t=" 2"
+        text #date-input-readout @301,325,758,18 t="Release: 2027-02-28"
+      generic @301,355,758,62
+       generic @301,355,758,18
+        text @301,355,6.06,18 t="•"
+        text @315.06,355,743.94,18 t="A month of 4 is complete at once; 1 waits for a second digit."
+       generic @301,377,758,18
+        text @301,377,6.06,18 t="•"
+        text @315.06,377,743.94,18 t="A digit that makes no date (00) is refused; a day past the end of the month is pulled back."
+       generic @301,399,758,18
+        text @301,399,6.06,18 t="•"
+        text @315.06,399,743.94,18 t="Backspace drops a digit; leaving a segment keeps what its digits make."
+      generic #date-input-basic:code @301,429,758,36
+       button #date-input-basic:code:header @301,429,758,36 lb="Code" tab
+        image #date-input-basic:code:header:chevron @313,440,14,14 deco
+        text @335,439,712,16 t="Code"
+       generic #date-input-basic:code:wrap @301,465,758,0
+     generic #date-input-validation @280,510,800,210
+      generic @301,531,758,42
+       heading @301,531,758,22 t="Validation"
+       text @301,555,758,18 t="The app checks the date it is given and marks the field invalid."
+      generic @301,585,758,66
+       generic @301,585,758,66
+        group #date-input-due @301,585,758,36 lb="Due date"
+         image @312,595.5,15,15 deco
+         generic @329,603,4,0
+         slider #date-input-due:seg:0 @335,591,41.67,24 lb="Year" tab
+          text @341,595.5,29.67,15 t="2026"
+         text @378.67,595.5,7.42,15 t="/"
+         slider #date-input-due:seg:1 @388.09,591,26.84,24 lb="Month" tab
+          text @394.09,595.5,14.84,15 t="03"
+         text @416.93,595.5,7.42,15 t="/"
+         slider #date-input-due:seg:2 @426.34,591,26.84,24 lb="Day" tab
+          text @432.34,595.5,14.84,15 t="02"
+        text #date-input-due-readout @301,633,758,18 t="2026-03-02 is before today, 2026-03-18"
+      generic #date-input-validation:code @301,663,758,36
+       button #date-input-validation:code:header @301,663,758,36 lb="Code" tab
+        image #date-input-validation:code:header:chevron @313,674,14,14 deco
+        text @335,673,712,16 t="Code"
+       generic #date-input-validation:code:wrap @301,699,758,0
+     generic #date-input-orders @280,744,800,160
+      generic @301,765,758,22
+       heading @301,765,758,22 t="Orders"
+      generic @301,799,758,36
+       generic @301,799,758,36
+        group #date-input-mdy @301,799,158.18,36 lb="US order"
+         image @312,809.5,15,15 deco
+         generic @329,817,4,0
+         slider #date-input-mdy:seg:0 @335,805,26.84,24 lb="Month" tab
+          text @341,809.5,14.84,15 t="02"
+         text @363.84,809.5,7.42,15 t="/"
+         slider #date-input-mdy:seg:1 @373.25,805,26.84,24 lb="Day" tab
+          text @379.25,809.5,14.84,15 t="28"
+         text @402.09,809.5,7.42,15 t="/"
+         slider #date-input-mdy:seg:2 @411.51,805,41.67,24 lb="Year" tab
+          text @417.51,809.5,29.67,15 t="2027"
+        group #date-input-dmy @475.18,799,158.18,36 lb="European order"
+         image @486.18,809.5,15,15 deco
+         generic @503.18,817,4,0
+         slider #date-input-dmy:seg:0 @509.18,805,26.84,24 lb="Day" tab
+          text @515.18,809.5,14.84,15 t="28"
+         text @538.02,809.5,7.42,15 t="/"
+         slider #date-input-dmy:seg:1 @547.43,805,26.84,24 lb="Month" tab
+          text @553.43,809.5,14.84,15 t="02"
+         text @576.27,809.5,7.42,15 t="/"
+         slider #date-input-dmy:seg:2 @585.69,805,41.67,24 lb="Year" tab
+          text @591.69,809.5,29.67,15 t="2027"
+        group #date-input-disabled @649.36,799,158.18,36 lb="Disabled" dis
+         image @660.36,809.5,15,15 deco dis
+         generic @677.36,817,4,0 dis
+         slider #date-input-disabled:seg:0 @683.36,805,41.67,24 lb="Year" dis
+          text @689.36,809.5,29.67,15 t="2027" dis
+         text @727.03,809.5,7.42,15 t="/" dis
+         slider #date-input-disabled:seg:1 @736.45,805,26.84,24 lb="Month" dis
+          text @742.45,809.5,14.84,15 t="02" dis
+         text @765.29,809.5,7.42,15 t="/" dis
+         slider #date-input-disabled:seg:2 @774.7,805,26.84,24 lb="Day" dis
+          text @780.7,809.5,14.84,15 t="28" dis
+      generic #date-input-orders:code @301,847,758,36
+       button #date-input-orders:code:header @301,847,758,36 lb="Code" tab
+        image #date-input-orders:code:header:chevron @313,858,14,14 deco
+        text @335,857,712,16 t="Code"
+       generic #date-input-orders:code:wrap @301,883,758,0

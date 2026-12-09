@@ -94,7 +94,6 @@ pub fn nav(s: &App, cx: &Cx) -> El<App> {
         );
     let nav_width = if m.nav_collapsed { 64.0 } else { 240.0 };
     DocPage::of("nav")
-        .once_ui("components/nav")
         .example(
             Example::new(
                 "nav-basic",
@@ -180,7 +179,6 @@ pub fn sidebar(s: &App, cx: &Cx) -> El<App> {
         .find(|(id, _)| *id == m.sidebar_selected)
         .map_or(m.sidebar_selected.as_str(), |(_, l)| l.as_str());
     DocPage::of("sidebar")
-        .once_ui("components/sidebar")
         .example(
             Example::new(
                 "sidebar-basic",
@@ -390,7 +388,6 @@ pub fn header_menu(s: &App, cx: &Cx) -> El<App> {
         .bind(&m.header_narrow, |s: &mut App| &mut st(s).header_narrow)
         .build(cx);
     DocPage::of("header-menu")
-        .once_ui("components/headerMenu")
         .example(
             Example::new(
                 "header-menu-wide-example",
@@ -452,7 +449,6 @@ pub fn breadcrumbs(s: &App, cx: &Cx) -> El<App> {
     let m = model(s);
     let t = cx.theme();
     DocPage::of("breadcrumbs")
-        .once_ui("components/breadcrumbs")
         .example(
             Example::new(
                 "breadcrumbs-basic",
@@ -508,7 +504,6 @@ pub fn pagination(s: &App, cx: &Cx) -> El<App> {
     let m = model(s);
     let t = cx.theme();
     DocPage::of("pagination")
-        .once_ui("components/pagination")
         .example(
             Example::new(
                 "pagination-basic",
@@ -579,7 +574,6 @@ pub fn tabs(s: &App, cx: &Cx) -> El<App> {
             .closable(i != 0)
     });
     DocPage::of("tabs")
-        .once_ui("components/tabs")
         .example(
             Example::new(
                 "tabs-underline",
@@ -713,7 +707,6 @@ pub fn page_tabs(s: &App, cx: &Cx) -> El<App> {
     let ranges = ["day", "week", "month"];
     let pending = m.slow_tabs.pending().map(str::to_string);
     DocPage::of("page-tabs")
-        .once_ui("components/pageTabs")
         .example(
             Example::new(
                 "page-tabs-basic",
@@ -862,7 +855,6 @@ pub fn tab_bar(s: &App, cx: &Cx) -> El<App> {
         )
         .build(cx);
     DocPage::of("tab-bar")
-        .once_ui("components/tabBar")
         .example(
             Example::new(
                 "tab-bar-basic",

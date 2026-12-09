@@ -194,91 +194,86 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,688
-    generic #page-switch @280,68,800,672
-     generic @280,68,800,94
+   generic @272,60,816,686
+    generic #page-switch @280,68,800,670
+     generic @280,68,800,92
       heading @280,68,800,34 t="Switch"
       text @280,110,800,22 t="An on/off switch."
-      generic @280,140,800,22
-       generic @280,141,92.59,20
-        text @289,144.5,74.59,13 t="Form controls"
-       text @380.59,143,108.8,16 t="weft_kit::Switch"
-       link #page-switch:once-ui @497.39,140,114.84,22 lb="Once UI docs" tab
-        generic @499.39,141,110.84,18
-         text @499.39,141,93.84,18 t="Once UI docs"
-         image @595.75,141.51,16.97,16.97 deco
-        generic @499.39,160,110.84,1
-     generic #switch-basic @280,186,800,194
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Basic"
-       text @301,231,758,18 t="A setting that takes effect at once; the knob slides on a spring."
-      generic @301,261,758,50
-       generic @301,261,758,50
-        switch #switch-notify @301,261,758,20 lb="Notifications" ck=false tab
-         generic @301,261,36,20
-          generic #switch-notify:pre @304,271,0,0
-          generic #switch-notify:knob @304,264,14,14
-          generic #switch-notify:post @318,271,16,0
-         text @345,262,89.28,18 t="Notifications"
-        text #switch-readout @301,293,758,18 t="Notifications are off"
-      generic #switch-basic:code @301,323,758,36
-       button #switch-basic:code:header @301,323,758,36 lb="Code" tab
-        image #switch-basic:code:header:chevron @313,334,14,14 deco
-        text @335,333,712,16 t="Code"
-       generic #switch-basic:code:wrap @301,359,758,0
-     generic #switch-sizes @280,404,800,168
-      generic @301,425,758,42
-       heading @301,425,758,22 t="Sizes"
-       text @301,449,758,18 t="28, 36 and 44 px wide."
-      generic @301,479,758,24
-       generic @301,479,758,24
-        switch #switch-small @301,482,74.52,18 lb="Small" ck tab
-         generic @301,483,28,16
-          generic #switch-small:pre @304,491,12,0
-          generic #switch-small:knob @316,486,10,10
-          generic #switch-small:post @326,491,0,0
-         text @337,482,38.52,18 t="Small"
-        switch #switch-medium @391.52,481,100.34,20 lb="Medium" ck tab
-         generic @391.52,481,36,20
-          generic #switch-medium:pre @394.52,491,16,0
-          generic #switch-medium:knob @410.52,484,14,14
-          generic #switch-medium:post @424.52,491,0,0
-         text @435.52,482,56.34,18 t="Medium"
-        switch #switch-large @507.87,479,91.85,24 lb="Large" ck tab
-         generic @507.87,479,44,24
-          generic #switch-large:pre @510.87,491,20,0
-          generic #switch-large:knob @530.87,482,18,18
-          generic #switch-large:post @548.87,491,0,0
-         text @559.87,482,39.85,18 t="Large"
-      generic #switch-sizes:code @301,515,758,36
-       button #switch-sizes:code:header @301,515,758,36 lb="Code" tab
-        image #switch-sizes:code:header:chevron @313,526,14,14 deco
-        text @335,525,712,16 t="Code"
-       generic #switch-sizes:code:wrap @301,551,758,0
-     generic #switch-states @280,596,800,144
-      generic @301,617,758,22
-       heading @301,617,758,22 t="States"
-      generic @301,651,758,20
-       generic @301,651,758,20
-        switch #switch-disabled @301,651,105.23,20 lb="Disabled" ck=false dis
-         generic @301,651,36,20 dis
-          generic #switch-disabled:pre @304,661,0,0 dis
-          generic #switch-disabled:knob @304,654,14,14 dis
-          generic #switch-disabled:post @318,661,16,0 dis
-         text @345,652,61.23,18 t="Disabled" dis
-        switch #switch-disabled-on @422.23,651,126.63,20 lb="Disabled on" ck dis
-         generic @422.23,651,36,20 dis
-          generic #switch-disabled-on:pre @425.23,661,16,0 dis
-          generic #switch-disabled-on:knob @441.23,654,14,14 dis
-          generic #switch-disabled-on:post @455.23,661,0,0 dis
-         text @466.23,652,82.63,18 t="Disabled on" dis
-        switch #switch-bare @564.86,651,36,20 lb="Wi-Fi" ck tab
-         generic @564.86,651,36,20
-          generic #switch-bare:pre @567.86,661,16,0
-          generic #switch-bare:knob @583.86,654,14,14
-          generic #switch-bare:post @597.86,661,0,0
-      generic #switch-states:code @301,683,758,36
-       button #switch-states:code:header @301,683,758,36 lb="Code" tab
-        image #switch-states:code:header:chevron @313,694,14,14 deco
-        text @335,693,712,16 t="Code"
-       generic #switch-states:code:wrap @301,719,758,0
+      generic @280,140,800,20
+       generic @280,140,92.59,20
+        text @289,143.5,74.59,13 t="Form controls"
+       text @380.59,142,108.8,16 t="weft_kit::Switch"
+     generic #switch-basic @280,184,800,194
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Basic"
+       text @301,229,758,18 t="A setting that takes effect at once; the knob slides on a spring."
+      generic @301,259,758,50
+       generic @301,259,758,50
+        switch #switch-notify @301,259,758,20 lb="Notifications" ck=false tab
+         generic @301,259,36,20
+          generic #switch-notify:pre @304,269,0,0
+          generic #switch-notify:knob @304,262,14,14
+          generic #switch-notify:post @318,269,16,0
+         text @345,260,89.28,18 t="Notifications"
+        text #switch-readout @301,291,758,18 t="Notifications are off"
+      generic #switch-basic:code @301,321,758,36
+       button #switch-basic:code:header @301,321,758,36 lb="Code" tab
+        image #switch-basic:code:header:chevron @313,332,14,14 deco
+        text @335,331,712,16 t="Code"
+       generic #switch-basic:code:wrap @301,357,758,0
+     generic #switch-sizes @280,402,800,168
+      generic @301,423,758,42
+       heading @301,423,758,22 t="Sizes"
+       text @301,447,758,18 t="28, 36 and 44 px wide."
+      generic @301,477,758,24
+       generic @301,477,758,24
+        switch #switch-small @301,480,74.52,18 lb="Small" ck tab
+         generic @301,481,28,16
+          generic #switch-small:pre @304,489,12,0
+          generic #switch-small:knob @316,484,10,10
+          generic #switch-small:post @326,489,0,0
+         text @337,480,38.52,18 t="Small"
+        switch #switch-medium @391.52,479,100.34,20 lb="Medium" ck tab
+         generic @391.52,479,36,20
+          generic #switch-medium:pre @394.52,489,16,0
+          generic #switch-medium:knob @410.52,482,14,14
+          generic #switch-medium:post @424.52,489,0,0
+         text @435.52,480,56.34,18 t="Medium"
+        switch #switch-large @507.87,477,91.85,24 lb="Large" ck tab
+         generic @507.87,477,44,24
+          generic #switch-large:pre @510.87,489,20,0
+          generic #switch-large:knob @530.87,480,18,18
+          generic #switch-large:post @548.87,489,0,0
+         text @559.87,480,39.85,18 t="Large"
+      generic #switch-sizes:code @301,513,758,36
+       button #switch-sizes:code:header @301,513,758,36 lb="Code" tab
+        image #switch-sizes:code:header:chevron @313,524,14,14 deco
+        text @335,523,712,16 t="Code"
+       generic #switch-sizes:code:wrap @301,549,758,0
+     generic #switch-states @280,594,800,144
+      generic @301,615,758,22
+       heading @301,615,758,22 t="States"
+      generic @301,649,758,20
+       generic @301,649,758,20
+        switch #switch-disabled @301,649,105.23,20 lb="Disabled" ck=false dis
+         generic @301,649,36,20 dis
+          generic #switch-disabled:pre @304,659,0,0 dis
+          generic #switch-disabled:knob @304,652,14,14 dis
+          generic #switch-disabled:post @318,659,16,0 dis
+         text @345,650,61.23,18 t="Disabled" dis
+        switch #switch-disabled-on @422.23,649,126.63,20 lb="Disabled on" ck dis
+         generic @422.23,649,36,20 dis
+          generic #switch-disabled-on:pre @425.23,659,16,0 dis
+          generic #switch-disabled-on:knob @441.23,652,14,14 dis
+          generic #switch-disabled-on:post @455.23,659,0,0 dis
+         text @466.23,650,82.63,18 t="Disabled on" dis
+        switch #switch-bare @564.86,649,36,20 lb="Wi-Fi" ck tab
+         generic @564.86,649,36,20
+          generic #switch-bare:pre @567.86,659,16,0
+          generic #switch-bare:knob @583.86,652,14,14
+          generic #switch-bare:post @597.86,659,0,0
+      generic #switch-states:code @301,681,758,36
+       button #switch-states:code:header @301,681,758,36 lb="Code" tab
+        image #switch-states:code:header:chevron @313,692,14,14 deco
+        text @335,691,712,16 t="Code"
+       generic #switch-states:code:wrap @301,717,758,0

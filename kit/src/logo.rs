@@ -54,7 +54,7 @@ pub fn monogram(name: &str) -> String {
         .collect()
 }
 
-/// A brand's mark and its name (Once UI's `Logo`): an icon, a picture or a drawn mark, a
+/// A brand's mark and its name: an icon, a picture or a drawn mark, a
 /// monogram for a brand with no mark yet, and the name set as a wordmark beside it in the
 /// heading weight, both at a [`LogoSize`]. With [`Logo::href`] or [`Logo::on_press`] the whole
 /// logo is a link, named by the brand's name.

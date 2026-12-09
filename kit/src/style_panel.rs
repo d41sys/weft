@@ -1,4 +1,4 @@
-//! [`StylePanel`]: the live theme settings (Once UI's `StylePanel`), and [`StyleSettings`], what
+//! [`StylePanel`]: the live theme settings, and [`StyleSettings`], what
 //! they are and the themes they make.
 
 use weft::{
@@ -13,7 +13,7 @@ use crate::segmented::Segmented;
 use crate::settings::{Swatch, SwatchPicker};
 use crate::theme_switcher::ThemeSwitcher;
 
-/// The accent: the theme's own, or one of Once UI's palette.
+/// The accent: the theme's own, or one of a fixed palette.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum AccentColor {
     /// The accent of the base theme.
@@ -456,7 +456,7 @@ impl Default for StyleWords {
     }
 }
 
-/// The live theme settings (Once UI's `StylePanel`): the scheme, the accent and the greys, the
+/// The live theme settings: the scheme, the accent and the greys, the
 /// corners, the scaling, the transitions, the solid style and the lines, each in a labelled
 /// [`Field`] made of a [`ThemeSwitcher`], a [`SwatchPicker`] or a [`Segmented`]. A change is
 /// written to the app's [`StyleSettings`] and the window is given the themes they make at once

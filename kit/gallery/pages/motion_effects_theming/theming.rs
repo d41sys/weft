@@ -40,7 +40,6 @@ pub fn theme_switcher(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
     let choice = s.style.scheme;
     DocPage::of("theme-switcher")
-        .once_ui("components/themeSwitcher")
         .example(
             Example::new(
                 "theme-switcher-basic",
@@ -98,7 +97,6 @@ pub fn theme_switcher(s: &App, cx: &Cx) -> El<App> {
 
 pub fn style_panel(s: &App, cx: &Cx) -> El<App> {
     DocPage::of("style-panel")
-        .once_ui("components/stylePanel")
         .example(
             Example::new(
                 "style-panel-basic",
@@ -130,7 +128,6 @@ const EDGES: [(&str, Edge); 3] = [
 pub fn style_overlay(s: &App, cx: &Cx) -> El<App> {
     let st = &s.motion_effects_theming.theming;
     DocPage::of("style-overlay")
-        .once_ui("components/stylePanel")
         .example(
             Example::new(
                 "style-overlay-basic",
@@ -274,7 +271,6 @@ pub fn setting(s: &App, cx: &Cx) -> El<App> {
         ))
         .build(cx);
     DocPage::of("setting")
-        .once_ui("components/setting")
         .example(
             Example::new("setting-rows", "A card of settings", card)
                 .description("Each row is a label, a hint and its control; stacked puts the control under.")
@@ -370,7 +366,6 @@ pub fn data_theme_provider(s: &App, cx: &Cx) -> El<App> {
             .build(cx)
     };
     DocPage::of("data-theme-provider")
-        .once_ui("contexts/dataThemeProvider")
         .example(
             Example::new(
                 "data-theme-provider-basic",

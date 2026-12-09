@@ -108,181 +108,176 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 hov sc=0,0,0,740
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,738
    generic #content-top @272,60,816,0
-   generic @272,60,816,1568 hov
-    generic #page-mask @280,68,800,1552 hov
-     generic @280,68,800,94
+   generic @272,60,816,1566 hov
+    generic #page-mask @280,68,800,1550 hov
+     generic @280,68,800,92
       heading @280,68,800,34 t="Mask"
-      text @280,110,800,22 t="Content seen through a soft window (Once UI's Mask)."
-      generic @280,140,800,22
-       generic @280,141,54.14,20
-        text @289,144.5,36.14,13 t="Layout"
-       text @342.14,143,95.2,16 t="weft_kit::Mask"
-       link #page-mask:once-ui @445.34,140,114.84,22 lb="Once UI docs" tab
-        generic @447.34,141,110.84,18
-         text @447.34,141,93.84,18 t="Once UI docs"
-         image @543.7,141.51,16.97,16.97 deco
-        generic @447.34,160,110.84,1
-     generic #mask-radial @280,186,800,324
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Radial"
-       text @301,231,758,18 t="A circle, solid in the middle and fading at its edge; outside it the surface behind shows."
-      generic @301,261,758,180
-       generic #mask-soft @301,261,300,180
-        generic #mask-soft-bg @301,261,300,180
-         generic @301,261,300,180
-          generic @301,261,300,180
-           generic @301,261,300,180
-           image @301,261,300,180 deco trim_end=1 trim_start=0
-         generic @301,261,300,180
-          generic @301,261,300,180
-           heading @424.72,334,52.56,34 t="weft"
-        generic #mask-soft:window @276.07,176.07,349.86,349.86
-      generic #mask-radial:code @301,453,758,36
-       button #mask-radial:code:header @301,453,758,36 lb="Code" tab
-        image #mask-radial:code:header:chevron @313,464,14,14 deco
-        text @335,463,712,16 t="Code"
-       generic #mask-radial:code:wrap @301,489,758,0
-     generic #mask-sharp-example @280,534,800,334 hov
-      generic @301,555,758,22
-       heading @301,555,758,22 t="A sharp window"
-      generic @301,589,758,180 hov
-       generic #mask-sharp @301,589,300,180 hov
-        generic #mask-sharp-bg @301,589,300,180
-         generic @301,589,300,180
-          generic @301,589,300,180
-           generic @301,589,300,180
-           image @301,589,300,180 deco trim_end=1 trim_start=0
-         generic @301,589,300,180
-          generic @301,589,300,180
-           heading @424.72,662,52.56,34 t="weft"
-        generic #mask-sharp:window @191.23,464.23,429.53,429.53 hov
-      generic @301,781,758,18
-       generic @301,781,758,18
-        text @301,781,6.06,18 t="•"
-        text @315.06,781,743.94,18 t="feather is how much of the radius the edge fades over: 0 is a sharp circle, 100 a fade from the middle."
-      generic #mask-sharp-example:code @301,811,758,36
-       button #mask-sharp-example:code:header @301,811,758,36 lb="Code" tab
-        image #mask-sharp-example:code:header:chevron @313,822,14,14 deco
-        text @335,821,712,16 t="Code"
-       generic #mask-sharp-example:code:wrap @301,847,758,0
-     generic #mask-linear-example @280,892,800,324
-      generic @301,913,758,42
-       heading @301,913,758,22 t="Linear"
-       text @301,937,758,18 t="A fade along a line: here toward the bottom, solid for the first 30 %."
-      generic @301,967,758,180
-       generic #mask-linear @301,967,300,180
-        generic #mask-linear-bg @301,967,300,180
-         generic @301,967,300,180
-          generic @301,967,300,180
-           generic @301,967,300,180
-           image @301,967,300,180 deco trim_end=1 trim_start=0
-         generic @301,967,300,180
-          generic @301,967,300,180
-           heading @424.72,1040,52.56,34 t="weft"
-        generic #mask-linear:window @301,967,300,180
-      generic #mask-linear-example:code @301,1159,758,36
-       button #mask-linear-example:code:header @301,1159,758,36 lb="Code" tab
-        image #mask-linear-example:code:header:chevron @313,1170,14,14 deco
-        text @335,1169,712,16 t="Code"
-       generic #mask-linear-example:code:wrap @301,1195,758,0
-     generic #mask-follow-example @280,1240,800,380
-      generic @301,1261,758,42
-       heading @301,1261,758,22 t="Following the pointer"
-       text @301,1285,758,18 t="Move the pointer over the picture: the window follows it on a spring."
-      generic @301,1315,758,206
-       generic @301,1315,758,206
-        generic #mask-follow @301,1315,300,180
-         generic #mask-follow-bg @301,1315,300,180
-          generic @301,1315,300,180
-           generic @301,1315,300,180
-            generic @301,1315,300,180
-            image @301,1315,300,180 deco trim_end=1 trim_start=0
-          generic @301,1315,300,180
-           generic @301,1315,300,180
-            heading @424.72,1388,52.56,34 t="weft"
-         generic #mask-follow:window @276.07,1230.07,349.86,349.86
-         generic #mask-follow:zones @301,1315,300,180
-          generic @301,1315,300,22.5
-           generic #mask-follow:zone-0-0 @301,1315,37.5,22.5
-           generic #mask-follow:zone-1-0 @338.5,1315,37.5,22.5
-           generic #mask-follow:zone-2-0 @376,1315,37.5,22.5
-           generic #mask-follow:zone-3-0 @413.5,1315,37.5,22.5
-           generic #mask-follow:zone-4-0 @451,1315,37.5,22.5
-           generic #mask-follow:zone-5-0 @488.5,1315,37.5,22.5
-           generic #mask-follow:zone-6-0 @526,1315,37.5,22.5
-           generic #mask-follow:zone-7-0 @563.5,1315,37.5,22.5
-          generic @301,1337.5,300,22.5
-           generic #mask-follow:zone-0-1 @301,1337.5,37.5,22.5
-           generic #mask-follow:zone-1-1 @338.5,1337.5,37.5,22.5
-           generic #mask-follow:zone-2-1 @376,1337.5,37.5,22.5
-           generic #mask-follow:zone-3-1 @413.5,1337.5,37.5,22.5
-           generic #mask-follow:zone-4-1 @451,1337.5,37.5,22.5
-           generic #mask-follow:zone-5-1 @488.5,1337.5,37.5,22.5
-           generic #mask-follow:zone-6-1 @526,1337.5,37.5,22.5
-           generic #mask-follow:zone-7-1 @563.5,1337.5,37.5,22.5
-          generic @301,1360,300,22.5
-           generic #mask-follow:zone-0-2 @301,1360,37.5,22.5
-           generic #mask-follow:zone-1-2 @338.5,1360,37.5,22.5
-           generic #mask-follow:zone-2-2 @376,1360,37.5,22.5
-           generic #mask-follow:zone-3-2 @413.5,1360,37.5,22.5
-           generic #mask-follow:zone-4-2 @451,1360,37.5,22.5
-           generic #mask-follow:zone-5-2 @488.5,1360,37.5,22.5
-           generic #mask-follow:zone-6-2 @526,1360,37.5,22.5
-           generic #mask-follow:zone-7-2 @563.5,1360,37.5,22.5
-          generic @301,1382.5,300,22.5
-           generic #mask-follow:zone-0-3 @301,1382.5,37.5,22.5
-           generic #mask-follow:zone-1-3 @338.5,1382.5,37.5,22.5
-           generic #mask-follow:zone-2-3 @376,1382.5,37.5,22.5
-           generic #mask-follow:zone-3-3 @413.5,1382.5,37.5,22.5
-           generic #mask-follow:zone-4-3 @451,1382.5,37.5,22.5
-           generic #mask-follow:zone-5-3 @488.5,1382.5,37.5,22.5
-           generic #mask-follow:zone-6-3 @526,1382.5,37.5,22.5
-           generic #mask-follow:zone-7-3 @563.5,1382.5,37.5,22.5
-          generic @301,1405,300,22.5
-           generic #mask-follow:zone-0-4 @301,1405,37.5,22.5
-           generic #mask-follow:zone-1-4 @338.5,1405,37.5,22.5
-           generic #mask-follow:zone-2-4 @376,1405,37.5,22.5
-           generic #mask-follow:zone-3-4 @413.5,1405,37.5,22.5
-           generic #mask-follow:zone-4-4 @451,1405,37.5,22.5
-           generic #mask-follow:zone-5-4 @488.5,1405,37.5,22.5
-           generic #mask-follow:zone-6-4 @526,1405,37.5,22.5
-           generic #mask-follow:zone-7-4 @563.5,1405,37.5,22.5
-          generic @301,1427.5,300,22.5
-           generic #mask-follow:zone-0-5 @301,1427.5,37.5,22.5
-           generic #mask-follow:zone-1-5 @338.5,1427.5,37.5,22.5
-           generic #mask-follow:zone-2-5 @376,1427.5,37.5,22.5
-           generic #mask-follow:zone-3-5 @413.5,1427.5,37.5,22.5
-           generic #mask-follow:zone-4-5 @451,1427.5,37.5,22.5
-           generic #mask-follow:zone-5-5 @488.5,1427.5,37.5,22.5
-           generic #mask-follow:zone-6-5 @526,1427.5,37.5,22.5
-           generic #mask-follow:zone-7-5 @563.5,1427.5,37.5,22.5
-          generic @301,1450,300,22.5
-           generic #mask-follow:zone-0-6 @301,1450,37.5,22.5
-           generic #mask-follow:zone-1-6 @338.5,1450,37.5,22.5
-           generic #mask-follow:zone-2-6 @376,1450,37.5,22.5
-           generic #mask-follow:zone-3-6 @413.5,1450,37.5,22.5
-           generic #mask-follow:zone-4-6 @451,1450,37.5,22.5
-           generic #mask-follow:zone-5-6 @488.5,1450,37.5,22.5
-           generic #mask-follow:zone-6-6 @526,1450,37.5,22.5
-           generic #mask-follow:zone-7-6 @563.5,1450,37.5,22.5
-          generic @301,1472.5,300,22.5
-           generic #mask-follow:zone-0-7 @301,1472.5,37.5,22.5
-           generic #mask-follow:zone-1-7 @338.5,1472.5,37.5,22.5
-           generic #mask-follow:zone-2-7 @376,1472.5,37.5,22.5
-           generic #mask-follow:zone-3-7 @413.5,1472.5,37.5,22.5
-           generic #mask-follow:zone-4-7 @451,1472.5,37.5,22.5
-           generic #mask-follow:zone-5-7 @488.5,1472.5,37.5,22.5
-           generic #mask-follow:zone-6-7 @526,1472.5,37.5,22.5
-           generic #mask-follow:zone-7-7 @563.5,1472.5,37.5,22.5
-        text #mask-follow-readout @301,1503,758,18 t="Pointer away: the window rests in the middle"
-      generic @301,1533,758,18
-       generic @301,1533,758,18
-        text @301,1533,6.06,18 t="•"
-        text @315.06,1533,743.94,18 t="The pointer is kept to the nearest of 8 × 8 zones, so the view runs again only when it crosses one."
-      generic #mask-follow-example:code @301,1563,758,36
-       button #mask-follow-example:code:header @301,1563,758,36 lb="Code" tab
-        image #mask-follow-example:code:header:chevron @313,1574,14,14 deco
-        text @335,1573,712,16 t="Code"
-       generic #mask-follow-example:code:wrap @301,1599,758,0
+      text @280,110,800,22 t="Content seen through a soft window."
+      generic @280,140,800,20
+       generic @280,140,54.14,20
+        text @289,143.5,36.14,13 t="Layout"
+       text @342.14,142,95.2,16 t="weft_kit::Mask"
+     generic #mask-radial @280,184,800,324
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Radial"
+       text @301,229,758,18 t="A circle, solid in the middle and fading at its edge; outside it the surface behind shows."
+      generic @301,259,758,180
+       generic #mask-soft @301,259,300,180
+        generic #mask-soft-bg @301,259,300,180
+         generic @301,259,300,180
+          generic @301,259,300,180
+           generic @301,259,300,180
+           image @301,259,300,180 deco trim_end=1 trim_start=0
+         generic @301,259,300,180
+          generic @301,259,300,180
+           heading @424.72,332,52.56,34 t="weft"
+        generic #mask-soft:window @276.07,174.07,349.86,349.86
+      generic #mask-radial:code @301,451,758,36
+       button #mask-radial:code:header @301,451,758,36 lb="Code" tab
+        image #mask-radial:code:header:chevron @313,462,14,14 deco
+        text @335,461,712,16 t="Code"
+       generic #mask-radial:code:wrap @301,487,758,0
+     generic #mask-sharp-example @280,532,800,334 hov
+      generic @301,553,758,22
+       heading @301,553,758,22 t="A sharp window"
+      generic @301,587,758,180 hov
+       generic #mask-sharp @301,587,300,180 hov
+        generic #mask-sharp-bg @301,587,300,180
+         generic @301,587,300,180
+          generic @301,587,300,180
+           generic @301,587,300,180
+           image @301,587,300,180 deco trim_end=1 trim_start=0
+         generic @301,587,300,180
+          generic @301,587,300,180
+           heading @424.72,660,52.56,34 t="weft"
+        generic #mask-sharp:window @191.23,462.23,429.53,429.53 hov
+      generic @301,779,758,18
+       generic @301,779,758,18
+        text @301,779,6.06,18 t="•"
+        text @315.06,779,743.94,18 t="feather is how much of the radius the edge fades over: 0 is a sharp circle, 100 a fade from the middle."
+      generic #mask-sharp-example:code @301,809,758,36
+       button #mask-sharp-example:code:header @301,809,758,36 lb="Code" tab
+        image #mask-sharp-example:code:header:chevron @313,820,14,14 deco
+        text @335,819,712,16 t="Code"
+       generic #mask-sharp-example:code:wrap @301,845,758,0
+     generic #mask-linear-example @280,890,800,324
+      generic @301,911,758,42
+       heading @301,911,758,22 t="Linear"
+       text @301,935,758,18 t="A fade along a line: here toward the bottom, solid for the first 30 %."
+      generic @301,965,758,180
+       generic #mask-linear @301,965,300,180
+        generic #mask-linear-bg @301,965,300,180
+         generic @301,965,300,180
+          generic @301,965,300,180
+           generic @301,965,300,180
+           image @301,965,300,180 deco trim_end=1 trim_start=0
+         generic @301,965,300,180
+          generic @301,965,300,180
+           heading @424.72,1038,52.56,34 t="weft"
+        generic #mask-linear:window @301,965,300,180
+      generic #mask-linear-example:code @301,1157,758,36
+       button #mask-linear-example:code:header @301,1157,758,36 lb="Code" tab
+        image #mask-linear-example:code:header:chevron @313,1168,14,14 deco
+        text @335,1167,712,16 t="Code"
+       generic #mask-linear-example:code:wrap @301,1193,758,0
+     generic #mask-follow-example @280,1238,800,380
+      generic @301,1259,758,42
+       heading @301,1259,758,22 t="Following the pointer"
+       text @301,1283,758,18 t="Move the pointer over the picture: the window follows it on a spring."
+      generic @301,1313,758,206
+       generic @301,1313,758,206
+        generic #mask-follow @301,1313,300,180
+         generic #mask-follow-bg @301,1313,300,180
+          generic @301,1313,300,180
+           generic @301,1313,300,180
+            generic @301,1313,300,180
+            image @301,1313,300,180 deco trim_end=1 trim_start=0
+          generic @301,1313,300,180
+           generic @301,1313,300,180
+            heading @424.72,1386,52.56,34 t="weft"
+         generic #mask-follow:window @276.07,1228.07,349.86,349.86
+         generic #mask-follow:zones @301,1313,300,180
+          generic @301,1313,300,22.5
+           generic #mask-follow:zone-0-0 @301,1313,37.5,22.5
+           generic #mask-follow:zone-1-0 @338.5,1313,37.5,22.5
+           generic #mask-follow:zone-2-0 @376,1313,37.5,22.5
+           generic #mask-follow:zone-3-0 @413.5,1313,37.5,22.5
+           generic #mask-follow:zone-4-0 @451,1313,37.5,22.5
+           generic #mask-follow:zone-5-0 @488.5,1313,37.5,22.5
+           generic #mask-follow:zone-6-0 @526,1313,37.5,22.5
+           generic #mask-follow:zone-7-0 @563.5,1313,37.5,22.5
+          generic @301,1335.5,300,22.5
+           generic #mask-follow:zone-0-1 @301,1335.5,37.5,22.5
+           generic #mask-follow:zone-1-1 @338.5,1335.5,37.5,22.5
+           generic #mask-follow:zone-2-1 @376,1335.5,37.5,22.5
+           generic #mask-follow:zone-3-1 @413.5,1335.5,37.5,22.5
+           generic #mask-follow:zone-4-1 @451,1335.5,37.5,22.5
+           generic #mask-follow:zone-5-1 @488.5,1335.5,37.5,22.5
+           generic #mask-follow:zone-6-1 @526,1335.5,37.5,22.5
+           generic #mask-follow:zone-7-1 @563.5,1335.5,37.5,22.5
+          generic @301,1358,300,22.5
+           generic #mask-follow:zone-0-2 @301,1358,37.5,22.5
+           generic #mask-follow:zone-1-2 @338.5,1358,37.5,22.5
+           generic #mask-follow:zone-2-2 @376,1358,37.5,22.5
+           generic #mask-follow:zone-3-2 @413.5,1358,37.5,22.5
+           generic #mask-follow:zone-4-2 @451,1358,37.5,22.5
+           generic #mask-follow:zone-5-2 @488.5,1358,37.5,22.5
+           generic #mask-follow:zone-6-2 @526,1358,37.5,22.5
+           generic #mask-follow:zone-7-2 @563.5,1358,37.5,22.5
+          generic @301,1380.5,300,22.5
+           generic #mask-follow:zone-0-3 @301,1380.5,37.5,22.5
+           generic #mask-follow:zone-1-3 @338.5,1380.5,37.5,22.5
+           generic #mask-follow:zone-2-3 @376,1380.5,37.5,22.5
+           generic #mask-follow:zone-3-3 @413.5,1380.5,37.5,22.5
+           generic #mask-follow:zone-4-3 @451,1380.5,37.5,22.5
+           generic #mask-follow:zone-5-3 @488.5,1380.5,37.5,22.5
+           generic #mask-follow:zone-6-3 @526,1380.5,37.5,22.5
+           generic #mask-follow:zone-7-3 @563.5,1380.5,37.5,22.5
+          generic @301,1403,300,22.5
+           generic #mask-follow:zone-0-4 @301,1403,37.5,22.5
+           generic #mask-follow:zone-1-4 @338.5,1403,37.5,22.5
+           generic #mask-follow:zone-2-4 @376,1403,37.5,22.5
+           generic #mask-follow:zone-3-4 @413.5,1403,37.5,22.5
+           generic #mask-follow:zone-4-4 @451,1403,37.5,22.5
+           generic #mask-follow:zone-5-4 @488.5,1403,37.5,22.5
+           generic #mask-follow:zone-6-4 @526,1403,37.5,22.5
+           generic #mask-follow:zone-7-4 @563.5,1403,37.5,22.5
+          generic @301,1425.5,300,22.5
+           generic #mask-follow:zone-0-5 @301,1425.5,37.5,22.5
+           generic #mask-follow:zone-1-5 @338.5,1425.5,37.5,22.5
+           generic #mask-follow:zone-2-5 @376,1425.5,37.5,22.5
+           generic #mask-follow:zone-3-5 @413.5,1425.5,37.5,22.5
+           generic #mask-follow:zone-4-5 @451,1425.5,37.5,22.5
+           generic #mask-follow:zone-5-5 @488.5,1425.5,37.5,22.5
+           generic #mask-follow:zone-6-5 @526,1425.5,37.5,22.5
+           generic #mask-follow:zone-7-5 @563.5,1425.5,37.5,22.5
+          generic @301,1448,300,22.5
+           generic #mask-follow:zone-0-6 @301,1448,37.5,22.5
+           generic #mask-follow:zone-1-6 @338.5,1448,37.5,22.5
+           generic #mask-follow:zone-2-6 @376,1448,37.5,22.5
+           generic #mask-follow:zone-3-6 @413.5,1448,37.5,22.5
+           generic #mask-follow:zone-4-6 @451,1448,37.5,22.5
+           generic #mask-follow:zone-5-6 @488.5,1448,37.5,22.5
+           generic #mask-follow:zone-6-6 @526,1448,37.5,22.5
+           generic #mask-follow:zone-7-6 @563.5,1448,37.5,22.5
+          generic @301,1470.5,300,22.5
+           generic #mask-follow:zone-0-7 @301,1470.5,37.5,22.5
+           generic #mask-follow:zone-1-7 @338.5,1470.5,37.5,22.5
+           generic #mask-follow:zone-2-7 @376,1470.5,37.5,22.5
+           generic #mask-follow:zone-3-7 @413.5,1470.5,37.5,22.5
+           generic #mask-follow:zone-4-7 @451,1470.5,37.5,22.5
+           generic #mask-follow:zone-5-7 @488.5,1470.5,37.5,22.5
+           generic #mask-follow:zone-6-7 @526,1470.5,37.5,22.5
+           generic #mask-follow:zone-7-7 @563.5,1470.5,37.5,22.5
+        text #mask-follow-readout @301,1501,758,18 t="Pointer away: the window rests in the middle"
+      generic @301,1531,758,18
+       generic @301,1531,758,18
+        text @301,1531,6.06,18 t="•"
+        text @315.06,1531,743.94,18 t="The pointer is kept to the nearest of 8 × 8 zones, so the view runs again only when it crosses one."
+      generic #mask-follow-example:code @301,1561,758,36
+       button #mask-follow-example:code:header @301,1561,758,36 lb="Code" tab
+        image #mask-follow-example:code:header:chevron @313,1572,14,14 deco
+        text @335,1571,712,16 t="Code"
+       generic #mask-follow-example:code:wrap @301,1597,758,0

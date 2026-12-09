@@ -292,7 +292,6 @@ pub fn table(s: &App, cx: &Cx) -> El<App> {
     .build(cx);
 
     DocPage::of("table")
-        .once_ui("components/table")
         .example(
             Example::new(
                 "table-crates",
@@ -397,7 +396,6 @@ pub fn tree(s: &App, cx: &Cx) -> El<App> {
     })
     .build(cx);
     DocPage::of("tree")
-        .once_ui("components/fileTree")
         .example(
             Example::new(
                 "tree-outline",

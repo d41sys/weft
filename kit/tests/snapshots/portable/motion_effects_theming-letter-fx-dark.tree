@@ -134,64 +134,59 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,633 hov
-    generic #page-letter-fx @280,68,800,617 hov
-     generic @280,68,800,95
+   generic @272,60,816,630 hov
+    generic #page-letter-fx @280,68,800,614 hov
+     generic @280,68,800,92
       heading @280,68,800,34 t="LetterFx"
       text @280,110,800,22 t="Text that cycles through random characters before each letter settles into place."
-      generic @280,140,800,23
-       generic @280,141.5,54.63,20
-        text @289,144.5,36.63,14 t="Effects"
-       text @342.63,143.5,89.48,16 t="weft_kit::LetterFx"
-       link #page-letter-fx:once-ui @440.11,140,117.25,23 lb="Once UI docs" tab
-        generic @442.11,141,113.25,19
-         text @442.11,141,96.25,19 t="Once UI docs"
-         image @540.87,142.01,16.97,16.97 deco
-        generic @442.11,161,113.25,1
-     generic #letter-fx-instant @280,187,800,252 hov
-      generic @301,208,758,42
-       heading @301,208,758,22 t="On its first frame"
-       text @301,232,758,18 t="Random characters settle into each letter, left to right."
-      generic @301,262,758,78 hov
-       generic @301,262,758,78 hov
-        text #letter-fx-demo @301,262,758,34 lb="SIGNAL VERIFIED"
-         text @301,262,758,34 t="SIGNAL VERIFIED"
-        generic @301,308,758,32 hov
-         button #letter-fx-replay @301,308,85.85,32 lb="Replay" tab
-          image @313,317,14,14 deco
-          text @333,316,41.85,16 t="Replay"
-         radiogroup #letter-fx-speed @402.85,308,234.4,32 lb="Speed" hov
-          radio #letter-fx-speed:0 @406.85,312,74.8,24 lb="Fast" ck=false tab
-           text @431.16,316,26.18,16 t="Fast"
-          radio #letter-fx-speed:1 @482.65,312,74.8,24 lb="Medium" ck=false tab
-           text @494.96,316,50.18,16 t="Medium"
-          radio #letter-fx-speed:2 @558.45,312,74.8,24 lb="Slow" ck tab
-           generic #letter-fx-speed:pill:2 @558.45,312,74.8,24
-           text @580.61,316,30.49,16 t="Slow"
-      generic @301,352,758,18
-       generic @301,352,758,18
-        text @301,352,7.31,18 t="•"
-        text @316.31,352,742.69,18 t="The monospace face keeps the line's width while it cycles."
-      generic #letter-fx-instant:code @301,382,758,36
-       button #letter-fx-instant:code:header @301,382,758,36 lb="Code" tab
-        image #letter-fx-instant:code:header:chevron @313,393,14,14 deco
-        text @335,392,712,16 t="Code"
-       generic #letter-fx-instant:code:wrap @301,418,758,0
-     generic #letter-fx-triggers @280,463,800,222
-      generic @301,484,758,22
-       heading @301,484,758,22 t="On hover, or when the app says"
-      generic @301,518,758,98
-       generic @301,518,758,98
-        generic @301,518,758,54
-         text #letter-fx-hover @301,518,758,21 lb="Hover over this line"
-          text @301,518,758,21 t="Hover over this line"
-         text #letter-fx-custom @301,551,758,21 lb="Decrypting the payload"
-          text @301,551,758,21 t="Decrypting the payload"
-        generic @301,584,758,32
-         button #letter-fx-decrypt @301,584,73.69,32 lb="Decrypt" tab
-          text @313,592,49.69,16 t="Decrypt"
-      generic #letter-fx-triggers:code @301,628,758,36
-       button #letter-fx-triggers:code:header @301,628,758,36 lb="Code" tab
-        image #letter-fx-triggers:code:header:chevron @313,639,14,14 deco
-        text @335,638,712,16 t="Code"
-       generic #letter-fx-triggers:code:wrap @301,664,758,0
+      generic @280,140,800,20
+       generic @280,140,54.63,20
+        text @289,143,36.63,14 t="Effects"
+       text @342.63,142,89.48,16 t="weft_kit::LetterFx"
+     generic #letter-fx-instant @280,184,800,252 hov
+      generic @301,205,758,42
+       heading @301,205,758,22 t="On its first frame"
+       text @301,229,758,18 t="Random characters settle into each letter, left to right."
+      generic @301,259,758,78 hov
+       generic @301,259,758,78 hov
+        text #letter-fx-demo @301,259,758,34 lb="SIGNAL VERIFIED"
+         text @301,259,758,34 t="SIGNAL VERIFIED"
+        generic @301,305,758,32 hov
+         button #letter-fx-replay @301,305,85.85,32 lb="Replay" tab
+          image @313,314,14,14 deco
+          text @333,313,41.85,16 t="Replay"
+         radiogroup #letter-fx-speed @402.85,305,234.4,32 lb="Speed" hov
+          radio #letter-fx-speed:0 @406.85,309,74.8,24 lb="Fast" ck=false tab
+           text @431.16,313,26.18,16 t="Fast"
+          radio #letter-fx-speed:1 @482.65,309,74.8,24 lb="Medium" ck=false tab
+           text @494.96,313,50.18,16 t="Medium"
+          radio #letter-fx-speed:2 @558.45,309,74.8,24 lb="Slow" ck tab
+           generic #letter-fx-speed:pill:2 @558.45,309,74.8,24
+           text @580.61,313,30.49,16 t="Slow"
+      generic @301,349,758,18
+       generic @301,349,758,18
+        text @301,349,7.31,18 t="•"
+        text @316.31,349,742.69,18 t="The monospace face keeps the line's width while it cycles."
+      generic #letter-fx-instant:code @301,379,758,36
+       button #letter-fx-instant:code:header @301,379,758,36 lb="Code" tab
+        image #letter-fx-instant:code:header:chevron @313,390,14,14 deco
+        text @335,389,712,16 t="Code"
+       generic #letter-fx-instant:code:wrap @301,415,758,0
+     generic #letter-fx-triggers @280,460,800,222
+      generic @301,481,758,22
+       heading @301,481,758,22 t="On hover, or when the app says"
+      generic @301,515,758,98
+       generic @301,515,758,98
+        generic @301,515,758,54
+         text #letter-fx-hover @301,515,758,21 lb="Hover over this line"
+          text @301,515,758,21 t="Hover over this line"
+         text #letter-fx-custom @301,548,758,21 lb="Decrypting the payload"
+          text @301,548,758,21 t="Decrypting the payload"
+        generic @301,581,758,32
+         button #letter-fx-decrypt @301,581,73.69,32 lb="Decrypt" tab
+          text @313,589,49.69,16 t="Decrypt"
+      generic #letter-fx-triggers:code @301,625,758,36
+       button #letter-fx-triggers:code:header @301,625,758,36 lb="Code" tab
+        image #letter-fx-triggers:code:header:chevron @313,636,14,14 deco
+        text @335,635,712,16 t="Code"
+       generic #letter-fx-triggers:code:wrap @301,661,758,0

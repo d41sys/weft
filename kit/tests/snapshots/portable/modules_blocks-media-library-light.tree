@@ -236,82 +236,77 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,631
-    generic #page-media-library @280,68,800,615
-     generic @280,68,800,95
+   generic @272,60,816,628
+    generic #page-media-library @280,68,800,612
+     generic @280,68,800,92
       heading @280,68,800,34 t="MediaLibrary"
       text @280,110,800,22 t="An asset browser: search, kind filters, a grid or a list, a selection and uploads."
-      generic @280,140,800,23
-       generic @280,141.5,63.26,20
-        text @289,144.5,45.26,14 t="Modules"
-       text @351.26,143.5,114.89,16 t="weft_kit::MediaLibrary"
-       link #page-media-library:once-ui @474.15,140,117.25,23 lb="Once UI docs" tab
-        generic @476.15,141,113.25,19
-         text @476.15,141,96.25,19 t="Once UI docs"
-         image @574.91,142.01,16.97,16.97 deco
-        generic @476.15,161,113.25,1
-     generic #media-library-browse @280,187,800,496
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Browse, filter and select"
-       text @301,232,758,18 t="Search, kind pills, a grid or a list, multi-select and an upload in progress."
-      generic @301,262,758,352
-       generic @301,262,758,352
-        generic #media-library-main @301,262,758,326
-         generic @314,275,732,36
-          generic @314,275,658,36
-           search #media-library-main:search @314,275,658,36 lb="Assets"
-            image @326,285.5,15,15 deco
-            textbox #media-library-main:search:input @345,276,615,34 lb="Assets" v="" ph="Filter assets by name or size…" tab sc=0,0,0,0 end
-          generic @980,277,66,32
-           button #media-library-main:view-grid @980,277,32,32 lb="Grid view" ck tab
-            image @989,286,14,14 deco
-           button #media-library-main:view-list @1014,277,32,32 lb="List view" ck=false tab
-            image @1023,286,14,14 deco
-         generic @314,321,732,28
-          button #media-library-main:kind-all @314,321,55.31,28 lb="Filter All (6)" ck=false tab
-           text @326,328,31.31,14 t="All (6)"
-          button #media-library-main:kind-image @375.31,321,80.15,28 lb="Filter Images (3)" ck=false tab
-           text @387.31,328,56.15,14 t="Images (3)"
-          button #media-library-main:kind-video @461.47,321,70.08,28 lb="Filter Video (1)" ck tab
-           text @473.47,328,46.08,14 t="Video (1)"
-          button #media-library-main:kind-audio @537.55,321,70.24,28 lb="Filter Audio (1)" ck=false tab
-           text @549.55,328,46.24,14 t="Audio (1)"
-          button #media-library-main:kind-document @613.79,321,66.46,28 lb="Filter Docs (1)" ck=false tab
-           text @625.79,328,42.46,14 t="Docs (1)"
-         generic #media-library-main:upload @314,359,732,48
-          generic @325,368,710,16
-           image @325,369.5,13,13 deco
-           text @344,368,660.06,16 t="Uploading launch-video.mov"
-           text @1010.06,369,24.94,14 t="62%"
-          progressbar #media-library-main:upload-bar @325,390,710,8 lb="Upload progress for launch-video.mov"
-           generic #media-library-main:upload-bar:fill @325,390,440.2,8
-           generic @765.2,390,269.8,8
-         generic @314,417,732,124
-          generic @314,417,732,124
-           button #media-library-main:asset-intro @314,417,249.33,124 lb="intro.mp4 (48 MB)" tab
-            generic @323,426,231.33,64
-             generic @323,426,231.33,64
-              image @323,426,231.33,64 deco trim_end=1 trim_start=0
-              image @323,426,231.33,64 deco trim_end=1 trim_start=0
-              generic @323,489,231.33,1
-              generic @323,426,231.33,64
-               generic @421.67,441,34,34
-                image @430.67,450,16,16 deco
-             generic @530.33,432,18,18
-              generic @539.33,441,0,0
-            text @323,496,231.33,16 t="intro.mp4"
-            generic @323,518,231.33,14
-             text @323,518,191.19,14 t="1920 × 1080"
-             text @520.19,518,34.14,14 t="48 MB"
-           generic @573.33,417,231.33,124
-           generic @814.67,417,231.33,124
-         generic @314,551,732,24
-          text #media-library-main:summary @314,556,680.09,14 t="2 selected · 1 of 6 assets"
-          button #media-library-main:clear-sel @1002.09,551,43.91,24 lb="Clear selection" tab
-           text @1010.09,556,27.91,14 t="Clear"
-        text #media-library-selected @301,596,758,18 t="2 selected"
-      generic #media-library-browse:code @301,626,758,36
-       button #media-library-browse:code:header @301,626,758,36 lb="Code" tab
-        image #media-library-browse:code:header:chevron @313,637,14,14 deco
-        text @335,636,712,16 t="Code"
-       generic #media-library-browse:code:wrap @301,662,758,0
+      generic @280,140,800,20
+       generic @280,140,63.26,20
+        text @289,143,45.26,14 t="Modules"
+       text @351.26,142,114.89,16 t="weft_kit::MediaLibrary"
+     generic #media-library-browse @280,184,800,496
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Browse, filter and select"
+       text @301,229,758,18 t="Search, kind pills, a grid or a list, multi-select and an upload in progress."
+      generic @301,259,758,352
+       generic @301,259,758,352
+        generic #media-library-main @301,259,758,326
+         generic @314,272,732,36
+          generic @314,272,658,36
+           search #media-library-main:search @314,272,658,36 lb="Assets"
+            image @326,282.5,15,15 deco
+            textbox #media-library-main:search:input @345,273,615,34 lb="Assets" v="" ph="Filter assets by name or size…" tab sc=0,0,0,0 end
+          generic @980,274,66,32
+           button #media-library-main:view-grid @980,274,32,32 lb="Grid view" ck tab
+            image @989,283,14,14 deco
+           button #media-library-main:view-list @1014,274,32,32 lb="List view" ck=false tab
+            image @1023,283,14,14 deco
+         generic @314,318,732,28
+          button #media-library-main:kind-all @314,318,55.31,28 lb="Filter All (6)" ck=false tab
+           text @326,325,31.31,14 t="All (6)"
+          button #media-library-main:kind-image @375.31,318,80.15,28 lb="Filter Images (3)" ck=false tab
+           text @387.31,325,56.15,14 t="Images (3)"
+          button #media-library-main:kind-video @461.47,318,70.08,28 lb="Filter Video (1)" ck tab
+           text @473.47,325,46.08,14 t="Video (1)"
+          button #media-library-main:kind-audio @537.55,318,70.24,28 lb="Filter Audio (1)" ck=false tab
+           text @549.55,325,46.24,14 t="Audio (1)"
+          button #media-library-main:kind-document @613.79,318,66.46,28 lb="Filter Docs (1)" ck=false tab
+           text @625.79,325,42.46,14 t="Docs (1)"
+         generic #media-library-main:upload @314,356,732,48
+          generic @325,365,710,16
+           image @325,366.5,13,13 deco
+           text @344,365,660.06,16 t="Uploading launch-video.mov"
+           text @1010.06,366,24.94,14 t="62%"
+          progressbar #media-library-main:upload-bar @325,387,710,8 lb="Upload progress for launch-video.mov"
+           generic #media-library-main:upload-bar:fill @325,387,440.2,8
+           generic @765.2,387,269.8,8
+         generic @314,414,732,124
+          generic @314,414,732,124
+           button #media-library-main:asset-intro @314,414,249.33,124 lb="intro.mp4 (48 MB)" tab
+            generic @323,423,231.33,64
+             generic @323,423,231.33,64
+              image @323,423,231.33,64 deco trim_end=1 trim_start=0
+              image @323,423,231.33,64 deco trim_end=1 trim_start=0
+              generic @323,486,231.33,1
+              generic @323,423,231.33,64
+               generic @421.67,438,34,34
+                image @430.67,447,16,16 deco
+             generic @530.33,429,18,18
+              generic @539.33,438,0,0
+            text @323,493,231.33,16 t="intro.mp4"
+            generic @323,515,231.33,14
+             text @323,515,191.19,14 t="1920 × 1080"
+             text @520.19,515,34.14,14 t="48 MB"
+           generic @573.33,414,231.33,124
+           generic @814.67,414,231.33,124
+         generic @314,548,732,24
+          text #media-library-main:summary @314,553,680.09,14 t="2 selected · 1 of 6 assets"
+          button #media-library-main:clear-sel @1002.09,548,43.91,24 lb="Clear selection" tab
+           text @1010.09,553,27.91,14 t="Clear"
+        text #media-library-selected @301,593,758,18 t="2 selected"
+      generic #media-library-browse:code @301,623,758,36
+       button #media-library-browse:code:header @301,623,758,36 lb="Code" tab
+        image #media-library-browse:code:header:chevron @313,634,14,14 deco
+        text @335,633,712,16 t="Code"
+       generic #media-library-browse:code:wrap @301,659,758,0

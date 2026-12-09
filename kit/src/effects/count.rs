@@ -32,7 +32,7 @@ pub fn count_value(from: f64, to: f64, progress: f32) -> f64 {
     from + (to - from) * f64::from(ease_out_cubic(p))
 }
 
-/// A number that counts to its value (Once UI's `CountFx`). [`CountEffect::Smooth`] runs the
+/// A number that counts to its value. [`CountEffect::Smooth`] runs the
 /// figure from `from` over `duration` seconds of a bound [`FxClock`], and starts by itself on
 /// its first frame; [`CountEffect::Wheel`] rolls each digit to its new figure when the value
 /// changes. To count again from the old value to a new one, set `from` to the old one and

@@ -127,86 +127,81 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,823
-    generic #page-structure @280,68,800,807
-     generic @280,68,800,94
+   generic @272,60,816,821
+    generic #page-structure @280,68,800,805
+     generic @280,68,800,92
       heading @280,68,800,34 t="Structure"
       text @280,110,800,22 t="How a page is put together: rows and columns, spacing from gaps, and the layers of the kit."
-      generic @280,140,800,22
-       generic @280,141,52.99,20
-        text @289,144.5,34.99,13 t="Basics"
-       link #page-structure:once-ui @340.99,140,114.84,22 lb="Once UI docs" tab
-        generic @342.99,141,110.84,18
-         text @342.99,141,93.84,18 t="Once UI docs"
-         image @439.35,141.51,16.97,16.97 deco
-        generic @342.99,160,110.84,1
-     generic #structure-rows @280,186,800,274
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Rows and columns"
-       text @301,231,758,18 t="A page is columns of rows; the room between things is the gap of what holds them."
-      generic @301,261,758,78
-       generic @301,261,758,78
-        heading @301,261,758,22 t="A title"
-        generic @301,295,758,44
-         generic @301,295,190,44
-          text @314,308,164,18 t="One"
-         generic @503,295,190,44
-          text @516,308,164,18 t="Two"
-         generic @705,295,354,44
-          text @718,308,328,18 t="Three"
-      generic @301,351,758,40
-       generic @301,351,758,18
-        text @301,351,6.06,18 t="•"
-        text @315.06,351,743.94,18 t="Space comes from gap and pad on the container, never from margins on the children."
-       generic @301,373,758,18
-        text @301,373,6.06,18 t="•"
-        text @315.06,373,743.94,18 t="grow shares the free width; w(0.0) first makes the shares exact."
-      generic #structure-rows:code @301,403,758,36
-       button #structure-rows:code:header @301,403,758,36 lb="Code" tab
-        image #structure-rows:code:header:chevron @313,414,14,14 deco
-        text @335,413,712,16 t="Code"
-       generic #structure-rows:code:wrap @301,439,758,0
-     generic #structure-layers @280,484,800,194
-      generic @301,505,758,42
-       heading @301,505,758,22 t="The layers of the kit"
-       text @301,529,758,18 t="Each layer is built from the ones before it, never the reverse."
-      generic @301,559,758,20
-       generic @301,559,758,20
-        generic @301,559,92.68,20
-         text @310,562.5,74.68,13 t="1 Foundations"
-        generic @401.68,559,128.71,20
-         text @410.68,562.5,110.71,13 t="2 Primitives · Effects"
-        generic @538.38,559,108.46,20
-         text @547.38,562.5,90.46,13 t="3 Controls · Data"
-        generic @654.84,559,73.98,20
-         text @663.84,562.5,55.98,13 t="4 Modules"
-        generic @736.83,559,63.62,20
-         text @745.83,562.5,45.62,13 t="5 Blocks"
-      generic @301,591,758,18
-       generic @301,591,758,18
-        text @301,591,6.06,18 t="•"
-        text @315.06,591,743.94,18 t="A control calls Button, InputShell and OptionRow; it never draws its own."
-      generic #structure-layers:code @301,621,758,36
-       button #structure-layers:code:header @301,621,758,36 lb="Code" tab
-        image #structure-layers:code:header:chevron @313,632,14,14 deco
-        text @335,631,712,16 t="Code"
-       generic #structure-layers:code:wrap @301,657,758,0
-     generic #structure-disclosure @280,702,800,173
-      generic @301,723,758,22
-       heading @301,723,758,22 t="Disclosure"
-      generic @301,757,758,49
-       generic #foundations-disclosure @301,757,758,49
-        button #foundations-disclosure:header @302,758,756,47 lb="Shared disclosure motion" tab
-         image #foundations-disclosure:header:chevron @314,774.5,14,14 deco
-         generic @336,766,710,31
-          text @336,766,710,16 t="Shared disclosure motion"
-          text @336,784,710,13 t="Chevron, height and reveal on one spring"
-        generic #foundations-disclosure:wrap @302,805,756,0
-      generic #structure-disclosure:code @301,818,758,36
-       button #structure-disclosure:code:header @301,818,758,36 lb="Code" tab
-        image #structure-disclosure:code:header:chevron @313,829,14,14 deco
-        text @335,828,712,16 t="Code"
-       generic #structure-disclosure:code:wrap @301,854,758,0
+      generic @280,140,800,20
+       generic @280,140,52.99,20
+        text @289,143.5,34.99,13 t="Basics"
+     generic #structure-rows @280,184,800,274
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Rows and columns"
+       text @301,229,758,18 t="A page is columns of rows; the room between things is the gap of what holds them."
+      generic @301,259,758,78
+       generic @301,259,758,78
+        heading @301,259,758,22 t="A title"
+        generic @301,293,758,44
+         generic @301,293,190,44
+          text @314,306,164,18 t="One"
+         generic @503,293,190,44
+          text @516,306,164,18 t="Two"
+         generic @705,293,354,44
+          text @718,306,328,18 t="Three"
+      generic @301,349,758,40
+       generic @301,349,758,18
+        text @301,349,6.06,18 t="•"
+        text @315.06,349,743.94,18 t="Space comes from gap and pad on the container, never from margins on the children."
+       generic @301,371,758,18
+        text @301,371,6.06,18 t="•"
+        text @315.06,371,743.94,18 t="grow shares the free width; w(0.0) first makes the shares exact."
+      generic #structure-rows:code @301,401,758,36
+       button #structure-rows:code:header @301,401,758,36 lb="Code" tab
+        image #structure-rows:code:header:chevron @313,412,14,14 deco
+        text @335,411,712,16 t="Code"
+       generic #structure-rows:code:wrap @301,437,758,0
+     generic #structure-layers @280,482,800,194
+      generic @301,503,758,42
+       heading @301,503,758,22 t="The layers of the kit"
+       text @301,527,758,18 t="Each layer is built from the ones before it, never the reverse."
+      generic @301,557,758,20
+       generic @301,557,758,20
+        generic @301,557,92.68,20
+         text @310,560.5,74.68,13 t="1 Foundations"
+        generic @401.68,557,128.71,20
+         text @410.68,560.5,110.71,13 t="2 Primitives · Effects"
+        generic @538.38,557,108.46,20
+         text @547.38,560.5,90.46,13 t="3 Controls · Data"
+        generic @654.84,557,73.98,20
+         text @663.84,560.5,55.98,13 t="4 Modules"
+        generic @736.83,557,63.62,20
+         text @745.83,560.5,45.62,13 t="5 Blocks"
+      generic @301,589,758,18
+       generic @301,589,758,18
+        text @301,589,6.06,18 t="•"
+        text @315.06,589,743.94,18 t="A control calls Button, InputShell and OptionRow; it never draws its own."
+      generic #structure-layers:code @301,619,758,36
+       button #structure-layers:code:header @301,619,758,36 lb="Code" tab
+        image #structure-layers:code:header:chevron @313,630,14,14 deco
+        text @335,629,712,16 t="Code"
+       generic #structure-layers:code:wrap @301,655,758,0
+     generic #structure-disclosure @280,700,800,173
+      generic @301,721,758,22
+       heading @301,721,758,22 t="Disclosure"
+      generic @301,755,758,49
+       generic #foundations-disclosure @301,755,758,49
+        button #foundations-disclosure:header @302,756,756,47 lb="Shared disclosure motion" tab
+         image #foundations-disclosure:header:chevron @314,772.5,14,14 deco
+         generic @336,764,710,31
+          text @336,764,710,16 t="Shared disclosure motion"
+          text @336,782,710,13 t="Chevron, height and reveal on one spring"
+        generic #foundations-disclosure:wrap @302,803,756,0
+      generic #structure-disclosure:code @301,816,758,36
+       button #structure-disclosure:code:header @301,816,758,36 lb="Code" tab
+        image #structure-disclosure:code:header:chevron @313,827,14,14 deco
+        text @335,826,712,16 t="Code"
+       generic #structure-disclosure:code:wrap @301,852,758,0
  generic #style:scrim @0,0,1100,900 ovl
  dialog #style @780,0,320,900 lb="Style" ovl side="left"
   generic @805,25,270,850

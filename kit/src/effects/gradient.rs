@@ -69,8 +69,8 @@ pub(crate) fn grain_paths(w: f32, h: f32, spacing: f32, seed: u64) -> (Path, Pat
     (light, dark)
 }
 
-/// Soft bands of colour that drift through each other under film grain (Once UI's
-/// `GradientFx`): the blurred-mesh hero look, from the theme's colours or any palette. Each
+/// Soft bands of colour that drift through each other under film grain:
+/// the blurred-mesh hero look, from the theme's colours or any palette. Each
 /// colour is a wide glow that drifts back and forth on the renderer's own clock, so the view
 /// does not run while it plays. Set `playing(false)` when it is out of view and the window
 /// sleeps.

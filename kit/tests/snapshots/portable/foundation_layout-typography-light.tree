@@ -108,67 +108,62 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,691
-    generic #page-typography @280,68,800,675
-     generic @280,68,800,95
+   generic @272,60,816,688
+    generic #page-typography @280,68,800,672
+     generic @280,68,800,92
       heading @280,68,800,34 t="Typography"
       text @280,110,800,22 t="The type scale: five sizes, four weights and the inks, through Heading and Text."
-      generic @280,140,800,23
-       generic @280,141.5,52.44,20
-        text @289,144.5,34.44,14 t="Basics"
-       link #page-typography:once-ui @340.44,140,117.25,23 lb="Once UI docs" tab
-        generic @342.44,141,113.25,19
-         text @342.44,141,96.25,19 t="Once UI docs"
-         image @441.2,142.01,16.97,16.97 deco
-        generic @342.44,161,113.25,1
-     generic #typography-scale @280,187,800,322
-      generic @301,208,758,42
-       heading @301,208,758,22 t="The scale"
-       text @301,232,758,18 t="Heading and Text take a step of the scale, never a size of their own."
-      generic @301,262,758,148
-       generic @301,262,758,148
-        generic @301,262,758,34
-         text @301,271,96,16 t="Xl · 26 px"
-         heading @409,262,224.52,34 t="The title of a page"
-        generic @301,304,758,26
-         text @301,309,96,16 t="Lg · 18 px"
-         heading @409,304,256.18,26 t="The title of a section or a card"
-        generic @301,338,758,22
-         text @301,341,96,16 t="Md · 15 px"
-         heading @409,338,89.53,22 t="Reading text"
-        generic @301,368,758,18
-         text @301,369,96,16 t="Sm · 13 px"
-         heading @409,368,184.16,18 t="The body of controls and lists"
-        generic @301,394,758,16
-         text @301,394,96,16 t="Xs · 11 px"
-         heading @409,394,139.99,16 t="Captions, counts and hints"
-      generic @301,422,758,18
-       generic @301,422,758,18
-        text @301,422,7.31,18 t="•"
-        text @316.31,422,742.69,18 t="11 px is the floor: nothing in the kit is set smaller."
-      generic #typography-scale:code @301,452,758,36
-       button #typography-scale:code:header @301,452,758,36 lb="Code" tab
-        image #typography-scale:code:header:chevron @313,463,14,14 deco
-        text @335,462,712,16 t="Code"
-       generic #typography-scale:code:wrap @301,488,758,0
-     generic #typography-weights @280,533,800,210
-      generic @301,554,758,22
-       heading @301,554,758,22 t="Weights and inks"
-      generic @301,588,758,86
-       generic @301,588,758,86
-        generic @301,588,758,22
-         text @301,588,53.95,22 t="Regular"
-         text @370.95,588,57.9,22 t="Medium"
-         text @444.85,588,67.84,22 t="Semibold"
-         text @528.69,588,32.64,22 t="Bold"
-        generic @301,622,758,22
-         text @301,622,46.98,22 t="Strong"
-         text @363.98,622,36.5,22 t="Body"
-         text @416.48,622,45.11,22 t="Muted"
-         text @477.59,622,34.31,22 t="Faint"
-        text @301,656,758,18 t="inset = ((h - 2 * b) - child_h) / 2"
-      generic #typography-weights:code @301,686,758,36
-       button #typography-weights:code:header @301,686,758,36 lb="Code" tab
-        image #typography-weights:code:header:chevron @313,697,14,14 deco
-        text @335,696,712,16 t="Code"
-       generic #typography-weights:code:wrap @301,722,758,0
+      generic @280,140,800,20
+       generic @280,140,52.44,20
+        text @289,143,34.44,14 t="Basics"
+     generic #typography-scale @280,184,800,322
+      generic @301,205,758,42
+       heading @301,205,758,22 t="The scale"
+       text @301,229,758,18 t="Heading and Text take a step of the scale, never a size of their own."
+      generic @301,259,758,148
+       generic @301,259,758,148
+        generic @301,259,758,34
+         text @301,268,96,16 t="Xl · 26 px"
+         heading @409,259,224.52,34 t="The title of a page"
+        generic @301,301,758,26
+         text @301,306,96,16 t="Lg · 18 px"
+         heading @409,301,256.18,26 t="The title of a section or a card"
+        generic @301,335,758,22
+         text @301,338,96,16 t="Md · 15 px"
+         heading @409,335,89.53,22 t="Reading text"
+        generic @301,365,758,18
+         text @301,366,96,16 t="Sm · 13 px"
+         heading @409,365,184.16,18 t="The body of controls and lists"
+        generic @301,391,758,16
+         text @301,391,96,16 t="Xs · 11 px"
+         heading @409,391,139.99,16 t="Captions, counts and hints"
+      generic @301,419,758,18
+       generic @301,419,758,18
+        text @301,419,7.31,18 t="•"
+        text @316.31,419,742.69,18 t="11 px is the floor: nothing in the kit is set smaller."
+      generic #typography-scale:code @301,449,758,36
+       button #typography-scale:code:header @301,449,758,36 lb="Code" tab
+        image #typography-scale:code:header:chevron @313,460,14,14 deco
+        text @335,459,712,16 t="Code"
+       generic #typography-scale:code:wrap @301,485,758,0
+     generic #typography-weights @280,530,800,210
+      generic @301,551,758,22
+       heading @301,551,758,22 t="Weights and inks"
+      generic @301,585,758,86
+       generic @301,585,758,86
+        generic @301,585,758,22
+         text @301,585,53.95,22 t="Regular"
+         text @370.95,585,57.9,22 t="Medium"
+         text @444.85,585,67.84,22 t="Semibold"
+         text @528.69,585,32.64,22 t="Bold"
+        generic @301,619,758,22
+         text @301,619,46.98,22 t="Strong"
+         text @363.98,619,36.5,22 t="Body"
+         text @416.48,619,45.11,22 t="Muted"
+         text @477.59,619,34.31,22 t="Faint"
+        text @301,653,758,18 t="inset = ((h - 2 * b) - child_h) / 2"
+      generic #typography-weights:code @301,683,758,36
+       button #typography-weights:code:header @301,683,758,36 lb="Code" tab
+        image #typography-weights:code:header:chevron @313,694,14,14 deco
+        text @335,693,712,16 t="Code"
+       generic #typography-weights:code:wrap @301,719,758,0

@@ -21,7 +21,7 @@ pub enum QuoteAlign {
     Center,
 }
 
-/// A pulled quotation (Once UI's `BlockQuote`): the quote in the theme's quote colour beside a
+/// A pulled quotation: the quote in the theme's quote colour beside a
 /// bar, a line before it (`preline`) and after it (`subline`), the author with an avatar, and the
 /// source as a link. Tools hear it as a group named by the quote, so the author and the source
 /// read with it.
@@ -73,7 +73,7 @@ impl<S: 'static> BlockQuote<S> {
         self
     }
 
-    /// Where it is from, named `label` ("once-ui.com").
+    /// Where it is from, named `label` ("weft.dev").
     pub fn source(mut self, label: impl Into<String>) -> Self {
         self.source = Some((label.into(), None));
         self

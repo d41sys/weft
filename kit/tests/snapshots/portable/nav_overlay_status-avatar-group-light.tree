@@ -98,119 +98,114 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,623
-    generic #page-avatar-group @280,68,800,607
-     generic @280,68,800,95
+   generic @272,60,816,620
+    generic #page-avatar-group @280,68,800,604
+     generic @280,68,800,92
       heading @280,68,800,34 t="AvatarGroup"
       text @280,110,800,22 t="Overlapping stacked avatar group with crisp 2px cutout rings and optional +N overflow count."
-      generic @280,140,800,23
-       generic @280,141.5,57.69,20
-        text @289,144.5,39.69,14 t="Identity"
-       text @345.69,143.5,111.65,16 t="weft_kit::AvatarGroup"
-       link #page-avatar-group:once-ui @465.34,140,117.25,23 lb="Once UI docs" tab
-        generic @467.34,141,113.25,19
-         text @467.34,141,96.25,19 t="Once UI docs"
-         image @566.1,142.01,16.97,16.97 deco
-        generic @467.34,161,113.25,1
-     generic #avatar-group-basic @280,187,800,180
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Basic"
-       text @301,232,758,18 t="Overlapping avatars, each cut out of the one under it by a ring of the surface."
-      generic @301,262,758,36
-       group @301,262,758,36 lb="Team"
-        generic @301,262,36,36
-         image @303,264,32,32 lb="Ada Lovelace"
-          generic @303,264,32,32
-           text @311.14,272.5,15.72,15 t="AL"
-        generic @328,262,36,36
-         image @330,264,32,32 lb="Grace Hopper"
-          generic @330,264,32,32
-           text @336.91,272.5,18.17,15 t="GH"
-        generic @355,262,36,36
-         image @357,264,32,32 lb="Alan Turing"
-          generic @357,264,32,32
-           text @365.09,272.5,15.81,15 t="AT"
-        generic @382,262,36,36
-         image @384,264,32,32 lb="Katherine Johnson"
-          generic @384,264,32,32
-           text @392.2,272.5,15.6,15 t="KJ"
-      generic #avatar-group-basic:code @301,310,758,36
-       button #avatar-group-basic:code:header @301,310,758,36 lb="Code" tab
-        image #avatar-group-basic:code:header:chevron @313,321,14,14 deco
-        text @335,320,712,16 t="Code"
-       generic #avatar-group-basic:code:wrap @301,346,758,0
-     generic #avatar-group-overflow @280,391,800,284
-      generic @301,412,758,42
-       heading @301,412,758,22 t="Overflow and sizes"
-       text @301,436,758,18 t="max_visible shows that many, then a +N for the rest."
-      generic @301,466,758,140
-       generic @301,466,758,140
-        group @301,466,758,28 lb="Team"
-         generic @301,466,28,28
-          image @303,468,24,24 lb="Ada Lovelace"
-           generic @303,468,24,24
-            text @307.89,473,14.22,14 t="AL"
-         generic @322,466,28,28
-          image @324,468,24,24 lb="Grace Hopper"
-           generic @324,468,24,24
-            text @327.78,473,16.44,14 t="GH"
-         generic @343,466,28,28
-          image @345,468,24,24 lb="Alan Turing"
-           generic @345,468,24,24
-            text @349.85,473,14.3,14 t="AT"
-         generic @364,466,28,28
-          image @366,468,24,24 lb="Katherine Johnson"
-           generic @366,468,24,24
-            text @370.95,473,14.11,14 t="KJ"
-         generic @385,466,28,28
-          generic @387,468,24,24
-           text @391.64,473,14.73,14 t="+4"
-        group @301,506,758,36 lb="Team"
-         generic @301,506,36,36
-          image @303,508,32,32 lb="Ada Lovelace"
-           generic @303,508,32,32
-            text @311.14,516.5,15.72,15 t="AL"
-         generic @328,506,36,36
-          image @330,508,32,32 lb="Grace Hopper"
-           generic @330,508,32,32
-            text @336.91,516.5,18.17,15 t="GH"
-         generic @355,506,36,36
-          image @357,508,32,32 lb="Alan Turing"
-           generic @357,508,32,32
-            text @365.09,516.5,15.81,15 t="AT"
-         generic @382,506,36,36
-          image @384,508,32,32 lb="Katherine Johnson"
-           generic @384,508,32,32
-            text @392.2,516.5,15.6,15 t="KJ"
-         generic @409,506,36,36
-          generic @411,508,32,32
-           text @419.64,517,14.73,14 t="+4"
-        group @301,554,758,52 lb="Team"
-         generic @301,554,52,52
-          image @303,556,48,48 lb="Ada Lovelace"
-           generic @303,556,48,48
-            text @315.21,569,23.58,22 t="AL"
-         generic @340,554,52,52
-          image @342,556,48,48 lb="Grace Hopper"
-           generic @342,556,48,48
-            text @352.37,569,27.26,22 t="GH"
-         generic @379,554,52,52
-          image @381,556,48,48 lb="Alan Turing"
-           generic @381,556,48,48
-            text @393.14,569,23.72,22 t="AT"
-         generic @418,554,52,52
-          image @420,556,48,48 lb="Katherine Johnson"
-           generic @420,556,48,48
-            text @432.3,569,23.4,22 t="KJ"
-         generic @457,554,52,52
-          image @459,556,48,48 lb="Edsger Dijkstra"
-           generic @459,556,48,48
-            text @470.89,569,24.22,22 t="ED"
-         generic @496,554,52,52
-          generic @498,556,48,48
-           text @511.38,570,21.24,20 t="+3"
-      generic #avatar-group-overflow:code @301,618,758,36
-       button #avatar-group-overflow:code:header @301,618,758,36 lb="Code" tab
-        image #avatar-group-overflow:code:header:chevron @313,629,14,14 deco
-        text @335,628,712,16 t="Code"
-       generic #avatar-group-overflow:code:wrap @301,654,758,0
+      generic @280,140,800,20
+       generic @280,140,57.69,20
+        text @289,143,39.69,14 t="Identity"
+       text @345.69,142,111.65,16 t="weft_kit::AvatarGroup"
+     generic #avatar-group-basic @280,184,800,180
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Basic"
+       text @301,229,758,18 t="Overlapping avatars, each cut out of the one under it by a ring of the surface."
+      generic @301,259,758,36
+       group @301,259,758,36 lb="Team"
+        generic @301,259,36,36
+         image @303,261,32,32 lb="Ada Lovelace"
+          generic @303,261,32,32
+           text @311.14,269.5,15.72,15 t="AL"
+        generic @328,259,36,36
+         image @330,261,32,32 lb="Grace Hopper"
+          generic @330,261,32,32
+           text @336.91,269.5,18.17,15 t="GH"
+        generic @355,259,36,36
+         image @357,261,32,32 lb="Alan Turing"
+          generic @357,261,32,32
+           text @365.09,269.5,15.81,15 t="AT"
+        generic @382,259,36,36
+         image @384,261,32,32 lb="Katherine Johnson"
+          generic @384,261,32,32
+           text @392.2,269.5,15.6,15 t="KJ"
+      generic #avatar-group-basic:code @301,307,758,36
+       button #avatar-group-basic:code:header @301,307,758,36 lb="Code" tab
+        image #avatar-group-basic:code:header:chevron @313,318,14,14 deco
+        text @335,317,712,16 t="Code"
+       generic #avatar-group-basic:code:wrap @301,343,758,0
+     generic #avatar-group-overflow @280,388,800,284
+      generic @301,409,758,42
+       heading @301,409,758,22 t="Overflow and sizes"
+       text @301,433,758,18 t="max_visible shows that many, then a +N for the rest."
+      generic @301,463,758,140
+       generic @301,463,758,140
+        group @301,463,758,28 lb="Team"
+         generic @301,463,28,28
+          image @303,465,24,24 lb="Ada Lovelace"
+           generic @303,465,24,24
+            text @307.89,470,14.22,14 t="AL"
+         generic @322,463,28,28
+          image @324,465,24,24 lb="Grace Hopper"
+           generic @324,465,24,24
+            text @327.78,470,16.44,14 t="GH"
+         generic @343,463,28,28
+          image @345,465,24,24 lb="Alan Turing"
+           generic @345,465,24,24
+            text @349.85,470,14.3,14 t="AT"
+         generic @364,463,28,28
+          image @366,465,24,24 lb="Katherine Johnson"
+           generic @366,465,24,24
+            text @370.95,470,14.11,14 t="KJ"
+         generic @385,463,28,28
+          generic @387,465,24,24
+           text @391.64,470,14.73,14 t="+4"
+        group @301,503,758,36 lb="Team"
+         generic @301,503,36,36
+          image @303,505,32,32 lb="Ada Lovelace"
+           generic @303,505,32,32
+            text @311.14,513.5,15.72,15 t="AL"
+         generic @328,503,36,36
+          image @330,505,32,32 lb="Grace Hopper"
+           generic @330,505,32,32
+            text @336.91,513.5,18.17,15 t="GH"
+         generic @355,503,36,36
+          image @357,505,32,32 lb="Alan Turing"
+           generic @357,505,32,32
+            text @365.09,513.5,15.81,15 t="AT"
+         generic @382,503,36,36
+          image @384,505,32,32 lb="Katherine Johnson"
+           generic @384,505,32,32
+            text @392.2,513.5,15.6,15 t="KJ"
+         generic @409,503,36,36
+          generic @411,505,32,32
+           text @419.64,514,14.73,14 t="+4"
+        group @301,551,758,52 lb="Team"
+         generic @301,551,52,52
+          image @303,553,48,48 lb="Ada Lovelace"
+           generic @303,553,48,48
+            text @315.21,566,23.58,22 t="AL"
+         generic @340,551,52,52
+          image @342,553,48,48 lb="Grace Hopper"
+           generic @342,553,48,48
+            text @352.37,566,27.26,22 t="GH"
+         generic @379,551,52,52
+          image @381,553,48,48 lb="Alan Turing"
+           generic @381,553,48,48
+            text @393.14,566,23.72,22 t="AT"
+         generic @418,551,52,52
+          image @420,553,48,48 lb="Katherine Johnson"
+           generic @420,553,48,48
+            text @432.3,566,23.4,22 t="KJ"
+         generic @457,551,52,52
+          image @459,553,48,48 lb="Edsger Dijkstra"
+           generic @459,553,48,48
+            text @470.89,566,24.22,22 t="ED"
+         generic @496,551,52,52
+          generic @498,553,48,48
+           text @511.38,567,21.24,20 t="+3"
+      generic #avatar-group-overflow:code @301,615,758,36
+       button #avatar-group-overflow:code:header @301,615,758,36 lb="Code" tab
+        image #avatar-group-overflow:code:header:chevron @313,626,14,14 deco
+        text @335,625,712,16 t="Code"
+       generic #avatar-group-overflow:code:wrap @301,651,758,0

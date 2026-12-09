@@ -2,7 +2,7 @@
 
 use weft::El;
 
-/// Freezes the scrolling of the view around it while `locked` (Once UI's `ScrollLock`): the
+/// Freezes the scrolling of the view around it while `locked`: the
 /// wheel and the trackpad over the page stop moving it, and the page stays where it was.
 ///
 /// Wrap the content of the scroll view, not the view: the lock takes the wheel that nothing

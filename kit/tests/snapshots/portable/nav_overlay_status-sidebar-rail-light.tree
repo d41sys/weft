@@ -164,62 +164,57 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,741
-    generic #page-sidebar @280,68,800,725
-     generic @280,68,800,95
+   generic @272,60,816,738
+    generic #page-sidebar @280,68,800,722
+     generic @280,68,800,92
       heading @280,68,800,34 t="Sidebar"
       text @280,110,800,22 t="A sidebar of sections and rows that collapses to a rail."
-      generic @280,140,800,23
-       generic @280,141.5,74.33,20
-        text @289,144.5,56.33,14 t="Navigation"
-       text @362.33,143.5,86.57,16 t="weft_kit::Sidebar"
-       link #page-sidebar:once-ui @456.89,140,117.25,23 lb="Once UI docs" tab
-        generic @458.89,141,113.25,19
-         text @458.89,141,96.25,19 t="Once UI docs"
-         image @557.65,142.01,16.97,16.97 deco
-        generic @458.89,161,113.25,1
-     generic #sidebar-basic @280,187,800,606
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Sections, rows and the rail"
-       text @301,232,758,18 t="Sections fold, rows are renamed in place (F2 or a double press) and dragged to a new place."
-      generic @301,262,758,410
-       generic @301,262,758,410
-        generic @301,262,758,380
-         navigation #sidebar-demo @301,262,52,380 lb="Projects"
-          generic @301,262,52,40
-           button #sidebar-demo:toggle @309,270,24,24 lb="Collapse sidebar" tab
-            image @314,275,14,14 deco
-          generic @301,302,52,340 sc=0,0,0,0 end
-           generic #sidebar-demo:sec:pinned:wrap @309,310,36,58
-            list #sidebar-demo:sec:pinned:rows @309,310,36,58 lb="Pinned"
-             listitem #sidebar-demo:row:inbox @309,310,36,28 lb="Inbox" tab
-              image @317,316,16,16 deco
-             listitem #sidebar-demo:row:deploys @309,340,36,28 lb="Deploys" tab
-              image @317,346,16,16 deco
-              status @330,343,12,12 lb="Live"
-               generic @330,343,12,12
-                generic @333,346,6,6
-           generic @309,372,36,1
-           generic #sidebar-demo:sec:projects:wrap @309,377,36,88
-            list #sidebar-demo:sec:projects:rows @309,377,36,88 lb="Projects"
-             listitem #sidebar-demo:row:atlas @309,377,36,28 lb="Atlas" tab
-              image @317,383,16,16 deco
-             listitem #sidebar-demo:row:beacon @309,407,36,28 lb="Beacon" tab
-              image @317,413,16,16 deco
-             listitem #sidebar-demo:row:cinder @309,437,36,28 lb="Cinder" tab
-              image @317,443,16,16 deco
-         generic @365,262,694,380
-          text @386,283,652,18 t="The project Cinder"
-        text #sidebar-note @301,654,758,18 t="Opened cinder"
-      generic @301,684,758,40
-       generic @301,684,758,18
-        text @301,684,7.31,18 t="•"
-        text @316.31,684,742.69,18 t="Rows are keyed <key>:row:<id>, section titles <key>:section:<id> and the collapse button <key>:toggle."
-       generic @301,706,758,18
-        text @301,706,7.31,18 t="•"
-        text @316.31,706,742.69,18 t="Collapsed, the pane is a rail of pictures that keeps the names for tools."
-      generic #sidebar-basic:code @301,736,758,36
-       button #sidebar-basic:code:header @301,736,758,36 lb="Code" tab
-        image #sidebar-basic:code:header:chevron @313,747,14,14 deco
-        text @335,746,712,16 t="Code"
-       generic #sidebar-basic:code:wrap @301,772,758,0
+      generic @280,140,800,20
+       generic @280,140,74.33,20
+        text @289,143,56.33,14 t="Navigation"
+       text @362.33,142,86.57,16 t="weft_kit::Sidebar"
+     generic #sidebar-basic @280,184,800,606
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Sections, rows and the rail"
+       text @301,229,758,18 t="Sections fold, rows are renamed in place (F2 or a double press) and dragged to a new place."
+      generic @301,259,758,410
+       generic @301,259,758,410
+        generic @301,259,758,380
+         navigation #sidebar-demo @301,259,52,380 lb="Projects"
+          generic @301,259,52,40
+           button #sidebar-demo:toggle @309,267,24,24 lb="Collapse sidebar" tab
+            image @314,272,14,14 deco
+          generic @301,299,52,340 sc=0,0,0,0 end
+           generic #sidebar-demo:sec:pinned:wrap @309,307,36,58
+            list #sidebar-demo:sec:pinned:rows @309,307,36,58 lb="Pinned"
+             listitem #sidebar-demo:row:inbox @309,307,36,28 lb="Inbox" tab
+              image @317,313,16,16 deco
+             listitem #sidebar-demo:row:deploys @309,337,36,28 lb="Deploys" tab
+              image @317,343,16,16 deco
+              status @330,340,12,12 lb="Live"
+               generic @330,340,12,12
+                generic @333,343,6,6
+           generic @309,369,36,1
+           generic #sidebar-demo:sec:projects:wrap @309,374,36,88
+            list #sidebar-demo:sec:projects:rows @309,374,36,88 lb="Projects"
+             listitem #sidebar-demo:row:atlas @309,374,36,28 lb="Atlas" tab
+              image @317,380,16,16 deco
+             listitem #sidebar-demo:row:beacon @309,404,36,28 lb="Beacon" tab
+              image @317,410,16,16 deco
+             listitem #sidebar-demo:row:cinder @309,434,36,28 lb="Cinder" tab
+              image @317,440,16,16 deco
+         generic @365,259,694,380
+          text @386,280,652,18 t="The project Cinder"
+        text #sidebar-note @301,651,758,18 t="Opened cinder"
+      generic @301,681,758,40
+       generic @301,681,758,18
+        text @301,681,7.31,18 t="•"
+        text @316.31,681,742.69,18 t="Rows are keyed <key>:row:<id>, section titles <key>:section:<id> and the collapse button <key>:toggle."
+       generic @301,703,758,18
+        text @301,703,7.31,18 t="•"
+        text @316.31,703,742.69,18 t="Collapsed, the pane is a rail of pictures that keeps the names for tools."
+      generic #sidebar-basic:code @301,733,758,36
+       button #sidebar-basic:code:header @301,733,758,36 lb="Code" tab
+        image #sidebar-basic:code:header:chevron @313,744,14,14 deco
+        text @335,743,712,16 t="Code"
+       generic #sidebar-basic:code:wrap @301,769,758,0

@@ -77,7 +77,6 @@ fn hex(c: Option<Hsv>) -> String {
 pub fn color_button(s: &App, cx: &Cx) -> El<App> {
     let st = &s.forms_data.forms.color;
     DocPage::of("color-button")
-        .once_ui("form-controls/colorButton")
         .example(
             Example::new(
                 "color-button-basic",
@@ -137,7 +136,6 @@ ColorButton::new("k", "Swatch only", Some(c)).show_value(false).build(cx)"#,
 pub fn color_input(s: &App, cx: &Cx) -> El<App> {
     let st = &s.forms_data.forms.color;
     DocPage::of("color-input")
-        .once_ui("form-controls/colorInput")
         .example(
             Example::new(
                 "color-input-basic",
@@ -173,7 +171,6 @@ pub fn color_input(s: &App, cx: &Cx) -> El<App> {
 pub fn color_picker(s: &App, cx: &Cx) -> El<App> {
     let st = &s.forms_data.forms.color;
     DocPage::of("color-picker")
-        .once_ui("form-controls/colorPicker")
         .example(
             Example::new(
                 "color-picker-basic",

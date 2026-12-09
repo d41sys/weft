@@ -419,7 +419,6 @@ pub fn sortable_list(s: &App, cx: &Cx) -> El<App> {
         },
     );
     DocPage::of("sortable-list")
-        .once_ui("components/sortable")
         .example(
             Example::new(
                 "sortable-list-basic",

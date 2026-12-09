@@ -164,100 +164,95 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,734
-    generic #page-smart-link @280,68,800,718
-     generic @280,68,800,95
+   generic @272,60,816,731
+    generic #page-smart-link @280,68,800,715
+     generic @280,68,800,92
       heading @280,68,800,34 t="SmartLink"
       text @280,110,800,22 t="A link with an optional icon before it, a mark when it leaves the app, and a choice of underline."
-      generic @280,140,800,23
-       generic @280,141.5,74.33,20
-        text @289,144.5,56.33,14 t="Navigation"
-       text @362.33,143.5,67.96,16 t="weft_kit::Link"
-       link #page-smart-link:once-ui @438.28,140,117.25,23 lb="Once UI docs" tab
-        generic @440.28,141,113.25,19
-         text @440.28,141,96.25,19 t="Once UI docs"
-         image @539.04,142.01,16.97,16.97 deco
-        generic @440.28,161,113.25,1
-     generic #smart-link-variants @280,187,800,197
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Variants"
-       text @301,232,758,18 t="The accent for a link in running text; the others for quieter or riskier places."
-      generic @301,262,758,53
-       generic @301,262,758,53
-        generic @301,262,758,23
-         link #smart-link-accent @301,262,54.77,23 lb="Accent" tab
-          generic @303,263,50.77,19
-           text @303,263,50.77,19 t="Accent"
-          generic @303,283,50.77,1
-         link #smart-link-default @371.77,262,55.72,23 lb="Default" tab
-          generic @373.77,263,51.72,19
-           text @373.77,263,51.72,19 t="Default"
-          generic @373.77,283,51.72,1
-         link #smart-link-muted @443.49,262,49.75,23 lb="Muted" tab
-          generic @445.49,263,45.75,19
-           text @445.49,263,45.75,19 t="Muted"
-          generic @445.49,283,45.75,1
-         link #smart-link-danger @509.24,262,56.27,23 lb="Danger" tab
-          generic @511.24,263,52.27,19
-           text @511.24,263,52.27,19 t="Danger"
-          generic @511.24,283,52.27,1
-        text #smart-link-note @301,297,758,18 t="Followed the Danger link"
-      generic #smart-link-variants:code @301,327,758,36
-       button #smart-link-variants:code:header @301,327,758,36 lb="Code" tab
-        image #smart-link-variants:code:header:chevron @313,338,14,14 deco
-        text @335,337,712,16 t="Code"
-       generic #smart-link-variants:code:wrap @301,363,758,0
-     generic #smart-link-underline @280,408,800,177
-      generic @301,429,758,22
-       heading @301,429,758,22 t="Underline"
-      generic @301,463,758,23
-       generic @301,463,758,23
-        link #smart-link-u-always @301,463,136.66,23 lb="Always underlined" tab
-         generic @303,464,132.66,19
-          text @303,464,132.66,19 t="Always underlined"
-         generic @303,484,132.66,1
-        link #smart-link-u-hover @453.66,463,149.74,23 lb="Underlined on hover" tab
-         generic @455.66,464,145.74,19
-          text @455.66,464,145.74,19 t="Underlined on hover"
-         generic @455.66,484,145.74,1
-        link #smart-link-u-none @619.39,463,127.65,23 lb="Never underlined" tab
-         generic @621.39,464,123.65,19
-          text @621.39,464,123.65,19 t="Never underlined"
-         generic @621.39,484,123.65,1
-      generic @301,498,758,18
-       generic @301,498,758,18
-        text @301,498,7.31,18 t="•"
-        text @316.31,498,742.69,18 t="Hover is the default: the line comes in under the pointer and the focus ring."
-      generic #smart-link-underline:code @301,528,758,36
-       button #smart-link-underline:code:header @301,528,758,36 lb="Code" tab
-        image #smart-link-underline:code:header:chevron @313,539,14,14 deco
-        text @335,538,712,16 t="Code"
-       generic #smart-link-underline:code:wrap @301,564,758,0
-     generic #smart-link-icons @280,609,800,177
-      generic @301,630,758,22
-       heading @301,630,758,22 t="Icon, external and disabled"
-      generic @301,664,758,23
-       generic @301,664,758,23
-        link #smart-link-guide @301,664,130.15,23 lb="Getting started" tab
-         generic @303,665,126.15,19
-          image @303,667.5,14,14 deco
-          text @322,665,107.15,19 t="Getting started"
-         generic @303,685,126.15,1
-        link #smart-link-external @447.15,664,147.42,23 lb="Source on GitHub" tab
-         generic @449.15,665,143.42,19
-          text @449.15,665,126.42,19 t="Source on GitHub"
-          image @578.08,666.01,16.97,16.97 deco
-         generic @449.15,685,143.42,1
-        link #smart-link-disabled @610.57,664,108.07,23 lb="Archived page" dis
-         generic @612.57,665,104.07,19 dis
-          text @612.57,665,104.07,19 t="Archived page" dis
-         generic @612.57,685,104.07,1 dis
-      generic @301,699,758,18
-       generic @301,699,758,18
-        text @301,699,7.31,18 t="•"
-        text @316.31,699,742.69,18 t="An external link draws an arrow after its words and tells tools it leaves the app."
-      generic #smart-link-icons:code @301,729,758,36
-       button #smart-link-icons:code:header @301,729,758,36 lb="Code" tab
-        image #smart-link-icons:code:header:chevron @313,740,14,14 deco
-        text @335,739,712,16 t="Code"
-       generic #smart-link-icons:code:wrap @301,765,758,0
+      generic @280,140,800,20
+       generic @280,140,74.33,20
+        text @289,143,56.33,14 t="Navigation"
+       text @362.33,142,67.96,16 t="weft_kit::Link"
+     generic #smart-link-variants @280,184,800,197
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Variants"
+       text @301,229,758,18 t="The accent for a link in running text; the others for quieter or riskier places."
+      generic @301,259,758,53
+       generic @301,259,758,53
+        generic @301,259,758,23
+         link #smart-link-accent @301,259,54.77,23 lb="Accent" tab
+          generic @303,260,50.77,19
+           text @303,260,50.77,19 t="Accent"
+          generic @303,280,50.77,1
+         link #smart-link-default @371.77,259,55.72,23 lb="Default" tab
+          generic @373.77,260,51.72,19
+           text @373.77,260,51.72,19 t="Default"
+          generic @373.77,280,51.72,1
+         link #smart-link-muted @443.49,259,49.75,23 lb="Muted" tab
+          generic @445.49,260,45.75,19
+           text @445.49,260,45.75,19 t="Muted"
+          generic @445.49,280,45.75,1
+         link #smart-link-danger @509.24,259,56.27,23 lb="Danger" tab
+          generic @511.24,260,52.27,19
+           text @511.24,260,52.27,19 t="Danger"
+          generic @511.24,280,52.27,1
+        text #smart-link-note @301,294,758,18 t="Followed the Danger link"
+      generic #smart-link-variants:code @301,324,758,36
+       button #smart-link-variants:code:header @301,324,758,36 lb="Code" tab
+        image #smart-link-variants:code:header:chevron @313,335,14,14 deco
+        text @335,334,712,16 t="Code"
+       generic #smart-link-variants:code:wrap @301,360,758,0
+     generic #smart-link-underline @280,405,800,177
+      generic @301,426,758,22
+       heading @301,426,758,22 t="Underline"
+      generic @301,460,758,23
+       generic @301,460,758,23
+        link #smart-link-u-always @301,460,136.66,23 lb="Always underlined" tab
+         generic @303,461,132.66,19
+          text @303,461,132.66,19 t="Always underlined"
+         generic @303,481,132.66,1
+        link #smart-link-u-hover @453.66,460,149.74,23 lb="Underlined on hover" tab
+         generic @455.66,461,145.74,19
+          text @455.66,461,145.74,19 t="Underlined on hover"
+         generic @455.66,481,145.74,1
+        link #smart-link-u-none @619.39,460,127.65,23 lb="Never underlined" tab
+         generic @621.39,461,123.65,19
+          text @621.39,461,123.65,19 t="Never underlined"
+         generic @621.39,481,123.65,1
+      generic @301,495,758,18
+       generic @301,495,758,18
+        text @301,495,7.31,18 t="•"
+        text @316.31,495,742.69,18 t="Hover is the default: the line comes in under the pointer and the focus ring."
+      generic #smart-link-underline:code @301,525,758,36
+       button #smart-link-underline:code:header @301,525,758,36 lb="Code" tab
+        image #smart-link-underline:code:header:chevron @313,536,14,14 deco
+        text @335,535,712,16 t="Code"
+       generic #smart-link-underline:code:wrap @301,561,758,0
+     generic #smart-link-icons @280,606,800,177
+      generic @301,627,758,22
+       heading @301,627,758,22 t="Icon, external and disabled"
+      generic @301,661,758,23
+       generic @301,661,758,23
+        link #smart-link-guide @301,661,130.15,23 lb="Getting started" tab
+         generic @303,662,126.15,19
+          image @303,664.5,14,14 deco
+          text @322,662,107.15,19 t="Getting started"
+         generic @303,682,126.15,1
+        link #smart-link-external @447.15,661,147.42,23 lb="Source on GitHub" tab
+         generic @449.15,662,143.42,19
+          text @449.15,662,126.42,19 t="Source on GitHub"
+          image @578.08,663.01,16.97,16.97 deco
+         generic @449.15,682,143.42,1
+        link #smart-link-disabled @610.57,661,108.07,23 lb="Archived page" dis
+         generic @612.57,662,104.07,19 dis
+          text @612.57,662,104.07,19 t="Archived page" dis
+         generic @612.57,682,104.07,1 dis
+      generic @301,696,758,18
+       generic @301,696,758,18
+        text @301,696,7.31,18 t="•"
+        text @316.31,696,742.69,18 t="An external link draws an arrow after its words and tells tools it leaves the app."
+      generic #smart-link-icons:code @301,726,758,36
+       button #smart-link-icons:code:header @301,726,758,36 lb="Code" tab
+        image #smart-link-icons:code:header:chevron @313,737,14,14 deco
+        text @335,736,712,16 t="Code"
+       generic #smart-link-icons:code:wrap @301,762,758,0

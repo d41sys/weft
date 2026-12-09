@@ -234,110 +234,105 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,179
+  generic #content-scroll @272,60,816,828 sc=0,0,0,177
    generic #content-top @272,60,816,0
-   generic @272,60,816,1007
-    generic #page-schema @280,68,800,991
-     generic @280,68,800,94
+   generic @272,60,816,1005
+    generic #page-schema @280,68,800,989
+     generic @280,68,800,92
       heading @280,68,800,34 t="Schema"
       text @280,110,800,22 t="Structured metadata of a document."
-      generic @280,140,800,22
-       generic @280,141,63.6,20
-        text @289,144.5,45.6,13 t="Modules"
-       text @351.6,143,108.8,16 t="weft_kit::Schema"
-       link #page-schema:once-ui @468.4,140,114.84,22 lb="Once UI docs" tab
-        generic @470.4,141,110.84,18
-         text @470.4,141,93.84,18 t="Once UI docs"
-         image @566.76,141.51,16.97,16.97 deco
-        generic @470.4,160,110.84,1
-     generic #schema-apply @280,186,800,350
-      generic @301,207,758,42
-       heading @301,207,758,22 t="On the document's root"
-       text @301,231,758,18 t="apply puts a role, the name, the description and the kind's words on an element."
-      generic @301,261,758,176
-       main #schema-doc @301,261,758,176 lb="Building a desktop app with weft"
-        list @301,261,758,176
-         listitem @302,262,756,34
-          text @314,272.5,120,13 t="Kind"
-          generic @446,271,600,16
-           text @446,271,70.32,16 t="TechArticle"
-         generic @302,296,756,1
-         listitem @302,297,756,34
-          text @314,307.5,120,13 t="Name"
-          generic @446,306,600,16
-           text @446,306,202.15,16 t="Building a desktop app with weft"
-         generic @302,331,756,1
-         listitem @302,332,756,34
-          text @314,342.5,120,13 t="Author"
-          generic @446,341,600,16
-           text @446,341,56.99,16 t="Ana Lima"
-         generic @302,366,756,1
-         listitem @302,367,756,34
-          text @314,377.5,120,13 t="Published"
-          generic @446,376,600,16
-           text @446,376,80.36,16 t="2026-11-30"
-         generic @302,401,756,1
-         listitem @302,402,756,34
-          text @314,412.5,120,13 t="Modified"
-          generic @446,411,600,16
-           text @446,411,80.36,16 t="2026-12-08"
-      generic @301,449,758,18
-       generic @301,449,758,18
-        text @301,449,6.06,18 t="•"
-        text @315.06,449,743.94,18 t="An accessibility tree has no place for an author or a date; show those in the document."
-      generic #schema-apply:code @301,479,758,36
-       button #schema-apply:code:header @301,479,758,36 lb="Code" tab
-        image #schema-apply:code:header:chevron @313,490,14,14 deco
-        text @335,489,712,16 t="Code"
-       generic #schema-apply:code:wrap @301,515,758,0
-     generic #schema-json @280,560,800,499
-      generic @301,581,758,42
-       heading @301,581,758,22 t="JSON-LD"
-       text @301,605,758,18 t="to_json_ld writes all of it, for a page the app publishes or an export."
-      generic @301,635,758,355
-       group #schema-json-block @301,635,758,355
-        generic @302,636,756,36
-         image @312,647,14,14 deco
-         generic @334,654,648.8,0
-         text @990.8,647.5,27.2,13 t="JSON"
-         button #schema-json-block:copy @1026,640,28,28 lb="Copy JSON-LD" tab
-          image @1033,647,14,14 deco
-        generic @302,672,756,1
-        generic #schema-json-block:body @302,673,756,316
-         generic @302,673,756,316 sc=0,0,0,0 end
-          generic @302,673,756,316
-           generic #schema-json-block:line:1 @302,681,756,20
-            text @314,683,8.04,16 t="{"
-           generic #schema-json-block:line:2 @302,701,756,20
-            text @314,703,281.26,16 t="  \"@context\": \"https://schema.org\","
-           generic #schema-json-block:line:3 @302,721,756,20
-            text @314,723,200.9,16 t="  \"@type\": \"TechArticle\","
-           generic #schema-json-block:line:4 @302,741,756,20
-            text @314,743,361.63,16 t="  \"name\": \"Building a desktop app with weft\","
-           generic #schema-json-block:line:5 @302,761,756,20
-            text @314,763,393.77,16 t="  \"headline\": \"Building a desktop app with weft\","
-           generic #schema-json-block:line:6 @302,781,756,20
-            text @314,783,691.11,16 t="  \"description\": \"A walk through the kit's modules, from the shell to the inspector.\","
-           generic #schema-json-block:line:7 @302,801,756,20
-            text @314,803,104.47,16 t="  \"author\": {"
-           generic #schema-json-block:line:8 @302,821,756,20
-            text @314,823,176.79,16 t="    \"@type\": \"Person\","
-           generic #schema-json-block:line:9 @302,841,756,20
-            text @314,843,184.83,16 t="    \"name\": \"Ana Lima\","
-           generic #schema-json-block:line:10 @302,861,756,20
-            text @314,863,289.3,16 t="    \"url\": \"https://example.com/ana\""
-           generic #schema-json-block:line:11 @302,881,756,20
-            text @314,883,32.14,16 t="  },"
-           generic #schema-json-block:line:12 @302,901,756,20
-            text @314,903,257.16,16 t="  \"datePublished\": \"2026-11-30\","
-           generic #schema-json-block:line:13 @302,921,756,20
-            text @314,923,249.12,16 t="  \"dateModified\": \"2026-12-08\","
-           generic #schema-json-block:line:14 @302,941,756,20
-            text @314,943,361.63,16 t="  \"url\": \"https://example.com/guides/desktop\""
-           generic #schema-json-block:line:15 @302,961,756,20
-            text @314,963,8.04,16 t="}"
-      generic #schema-json:code @301,1002,758,36
-       button #schema-json:code:header @301,1002,758,36 lb="Code" tab
-        image #schema-json:code:header:chevron @313,1013,14,14 deco
-        text @335,1012,712,16 t="Code"
-       generic #schema-json:code:wrap @301,1038,758,0
+      generic @280,140,800,20
+       generic @280,140,63.6,20
+        text @289,143.5,45.6,13 t="Modules"
+       text @351.6,142,108.8,16 t="weft_kit::Schema"
+     generic #schema-apply @280,184,800,350
+      generic @301,205,758,42
+       heading @301,205,758,22 t="On the document's root"
+       text @301,229,758,18 t="apply puts a role, the name, the description and the kind's words on an element."
+      generic @301,259,758,176
+       main #schema-doc @301,259,758,176 lb="Building a desktop app with weft"
+        list @301,259,758,176
+         listitem @302,260,756,34
+          text @314,270.5,120,13 t="Kind"
+          generic @446,269,600,16
+           text @446,269,70.32,16 t="TechArticle"
+         generic @302,294,756,1
+         listitem @302,295,756,34
+          text @314,305.5,120,13 t="Name"
+          generic @446,304,600,16
+           text @446,304,202.15,16 t="Building a desktop app with weft"
+         generic @302,329,756,1
+         listitem @302,330,756,34
+          text @314,340.5,120,13 t="Author"
+          generic @446,339,600,16
+           text @446,339,56.99,16 t="Ana Lima"
+         generic @302,364,756,1
+         listitem @302,365,756,34
+          text @314,375.5,120,13 t="Published"
+          generic @446,374,600,16
+           text @446,374,80.36,16 t="2026-11-30"
+         generic @302,399,756,1
+         listitem @302,400,756,34
+          text @314,410.5,120,13 t="Modified"
+          generic @446,409,600,16
+           text @446,409,80.36,16 t="2026-12-08"
+      generic @301,447,758,18
+       generic @301,447,758,18
+        text @301,447,6.06,18 t="•"
+        text @315.06,447,743.94,18 t="An accessibility tree has no place for an author or a date; show those in the document."
+      generic #schema-apply:code @301,477,758,36
+       button #schema-apply:code:header @301,477,758,36 lb="Code" tab
+        image #schema-apply:code:header:chevron @313,488,14,14 deco
+        text @335,487,712,16 t="Code"
+       generic #schema-apply:code:wrap @301,513,758,0
+     generic #schema-json @280,558,800,499
+      generic @301,579,758,42
+       heading @301,579,758,22 t="JSON-LD"
+       text @301,603,758,18 t="to_json_ld writes all of it, for a page the app publishes or an export."
+      generic @301,633,758,355
+       group #schema-json-block @301,633,758,355
+        generic @302,634,756,36
+         image @312,645,14,14 deco
+         generic @334,652,648.8,0
+         text @990.8,645.5,27.2,13 t="JSON"
+         button #schema-json-block:copy @1026,638,28,28 lb="Copy JSON-LD" tab
+          image @1033,645,14,14 deco
+        generic @302,670,756,1
+        generic #schema-json-block:body @302,671,756,316
+         generic @302,671,756,316 sc=0,0,0,0 end
+          generic @302,671,756,316
+           generic #schema-json-block:line:1 @302,679,756,20
+            text @314,681,8.04,16 t="{"
+           generic #schema-json-block:line:2 @302,699,756,20
+            text @314,701,281.26,16 t="  \"@context\": \"https://schema.org\","
+           generic #schema-json-block:line:3 @302,719,756,20
+            text @314,721,200.9,16 t="  \"@type\": \"TechArticle\","
+           generic #schema-json-block:line:4 @302,739,756,20
+            text @314,741,361.63,16 t="  \"name\": \"Building a desktop app with weft\","
+           generic #schema-json-block:line:5 @302,759,756,20
+            text @314,761,393.77,16 t="  \"headline\": \"Building a desktop app with weft\","
+           generic #schema-json-block:line:6 @302,779,756,20
+            text @314,781,691.11,16 t="  \"description\": \"A walk through the kit's modules, from the shell to the inspector.\","
+           generic #schema-json-block:line:7 @302,799,756,20
+            text @314,801,104.47,16 t="  \"author\": {"
+           generic #schema-json-block:line:8 @302,819,756,20
+            text @314,821,176.79,16 t="    \"@type\": \"Person\","
+           generic #schema-json-block:line:9 @302,839,756,20
+            text @314,841,184.83,16 t="    \"name\": \"Ana Lima\","
+           generic #schema-json-block:line:10 @302,859,756,20
+            text @314,861,289.3,16 t="    \"url\": \"https://example.com/ana\""
+           generic #schema-json-block:line:11 @302,879,756,20
+            text @314,881,32.14,16 t="  },"
+           generic #schema-json-block:line:12 @302,899,756,20
+            text @314,901,257.16,16 t="  \"datePublished\": \"2026-11-30\","
+           generic #schema-json-block:line:13 @302,919,756,20
+            text @314,921,249.12,16 t="  \"dateModified\": \"2026-12-08\","
+           generic #schema-json-block:line:14 @302,939,756,20
+            text @314,941,361.63,16 t="  \"url\": \"https://example.com/guides/desktop\""
+           generic #schema-json-block:line:15 @302,959,756,20
+            text @314,961,8.04,16 t="}"
+      generic #schema-json:code @301,1000,758,36
+       button #schema-json:code:header @301,1000,758,36 lb="Code" tab
+        image #schema-json:code:header:chevron @313,1011,14,14 deco
+        text @335,1010,712,16 t="Code"
+       generic #schema-json:code:wrap @301,1036,758,0

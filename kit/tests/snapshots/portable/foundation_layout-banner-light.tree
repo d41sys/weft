@@ -104,128 +104,123 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,531
+  generic #content-scroll @272,60,816,828 sc=0,0,0,528
    generic #content-top @272,60,816,0
-   generic @272,60,816,1359
-    generic #page-banner @280,68,800,1343
-     generic @280,68,800,95
+   generic @272,60,816,1356
+    generic #page-banner @280,68,800,1340
+     generic @280,68,800,92
       heading @280,68,800,34 t="Banner"
-      text @280,110,800,22 t="A banner, also Once UI's Feedback."
-      generic @280,140,800,23
-       generic @280,141.5,65.13,20
-        text @289,144.5,47.13,14 t="Surfaces"
-       text @353.13,143.5,83.46,16 t="weft_kit::Banner"
-       link #page-banner:once-ui @444.59,140,117.25,23 lb="Once UI docs" tab
-        generic @446.59,141,113.25,19
-         text @446.59,141,96.25,19 t="Once UI docs"
-         image @545.36,142.01,16.97,16.97 deco
-        generic @446.59,161,113.25,1
-     generic #banner-tones @280,187,800,406
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Severities"
-       text @301,232,758,18 t="The tone is the severity: accent or neutral is information, then success, warning and danger."
-      generic @301,262,758,232
-       generic @301,262,758,232
-        status #banner-info @301,262,758,44
-         generic @318,275,16,18
-          image @318,276,16,16 deco
-         generic @346,276,696,16
-          text @346,276,696,16 t="Builds now run on the new runners."
-        status #banner-success @301,314,758,44
-         generic @318,327,16,18
-          image @318,328,16,16 deco
-         generic @346,328,696,16
-          text @346,328,696,16 t="Your changes were published."
-        alert #banner-warning @301,366,758,60
-         generic @318,387,16,18
-          image @318,388,16,16 deco
-         generic @346,379,696,34
-          text @346,379,696,16 t="Trial ending"
-          text @346,397,696,16 t="Your trial ends in 3 days."
-        alert #banner-danger @301,434,758,60
-         generic @318,455,16,18
-          image @318,456,16,16 deco
-         generic @346,447,696,34
-          text @346,447,696,16 t="Deploy failed"
-          text @346,465,696,16 t="The last deploy failed at the build step."
-      generic @301,506,758,18
-       generic @301,506,758,18
-        text @301,506,7.31,18 t="•"
-        text @316.31,506,742.69,18 t="Warning and danger are alerts for tools, which read them out at once; the others are a status."
-      generic #banner-tones:code @301,536,758,36
-       button #banner-tones:code:header @301,536,758,36 lb="Code" tab
-        image #banner-tones:code:header:chevron @313,547,14,14 deco
-        text @335,546,712,16 t="Code"
-       generic #banner-tones:code:wrap @301,572,758,0
-     generic #banner-callout @280,617,800,272
-      generic @301,638,758,42
-       heading @301,638,758,22 t="Callout"
-       text @301,662,758,18 t="A raised card with a rule of its tone at the start: a note in a page of text."
-      generic @301,692,758,128
-       generic @301,692,758,128
-        status #banner-callout-tip @301,692,758,60
-         generic @314,705,2,34
-         generic @328,705,718,34
-          generic @328,705,718,16
-           generic @328,705,718,16
-            image @328,705.5,15,15 deco
-            text @351,705,20.1,16 t="Tip"
-          text @328,725,718,14 t="A Flex with fill_width takes the whole row."
-        alert #banner-callout-warn @301,760,758,60
-         generic @314,773,2,34
-         generic @328,773,718,34
-          generic @328,773,718,16
-           generic @328,773,718,16
-            image @328,773.5,15,15 deco
-            text @351,773,73.18,16 t="Deprecated"
-          text @328,793,718,14 t="This API is going away in the next release."
-      generic #banner-callout:code @301,832,758,36
-       button #banner-callout:code:header @301,832,758,36 lb="Code" tab
-        image #banner-callout:code:header:chevron @313,843,14,14 deco
-        text @335,842,712,16 t="Code"
-       generic #banner-callout:code:wrap @301,868,758,0
-     generic #banner-actions @280,913,800,240
-      generic @301,934,758,22
-       heading @301,934,758,22 t="Action and dismiss"
-      generic @301,968,758,86
-       generic @301,968,758,86
-        status #banner-update @301,968,758,60
-         generic @318,989,16,18
-          image @318,990,16,16 deco
-         generic @346,981,595.57,34
-          text @346,981,595.57,16 t="An update is ready"
-          text @346,999,595.57,16 t="Restart to use version 0.4."
-         generic @953.57,984,88.43,28
-          button #banner-update:action @953.57,984,60.43,28 lb="Restart" tab
-           text @961.57,990,44.43,16 t="Restart"
-          button #banner-update:dismiss @1018,986,24,24 lb="Dismiss" tab
-           image @1023,991,14,14 deco
-        text #banner-note @301,1036,758,18 t="Shown again"
-      generic @301,1066,758,18
-       generic @301,1066,758,18
-        text @301,1066,7.31,18 t="•"
-        text @316.31,1066,742.69,18 t="The app keeps whether the banner is closed: dismiss only asks."
-      generic #banner-actions:code @301,1096,758,36
-       button #banner-actions:code:header @301,1096,758,36 lb="Code" tab
-        image #banner-actions:code:header:chevron @313,1107,14,14 deco
-        text @335,1106,712,16 t="Code"
-       generic #banner-actions:code:wrap @301,1132,758,0
-     generic #banner-icons @280,1177,800,234
-      generic @301,1198,758,22
-       heading @301,1198,758,22 t="Icon and extra lines"
-      generic @301,1232,758,110
-       generic @301,1232,758,110
-        status #banner-rocket @301,1232,758,60
-         generic @318,1253,16,18
-          image @318,1254,16,16 deco
-         generic @346,1245,696,34
-          text @346,1245,696,16 t="Version 0.4 is out."
-          text @346,1263,696,16 t="Read the release notes for what changed."
-        status #banner-plain @301,1300,758,42
-         generic @318,1313,724,16
-          text @318,1313,724,16 t="Maintenance is planned for Sunday at 02:00 UTC."
-      generic #banner-icons:code @301,1354,758,36
-       button #banner-icons:code:header @301,1354,758,36 lb="Code" tab
-        image #banner-icons:code:header:chevron @313,1365,14,14 deco
-        text @335,1364,712,16 t="Code"
-       generic #banner-icons:code:wrap @301,1390,758,0
+      text @280,110,800,22 t="An inline message of a severity: info, success, warning or danger."
+      generic @280,140,800,20
+       generic @280,140,65.13,20
+        text @289,143,47.13,14 t="Surfaces"
+       text @353.13,142,83.46,16 t="weft_kit::Banner"
+     generic #banner-tones @280,184,800,406
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Severities"
+       text @301,229,758,18 t="The tone is the severity: accent or neutral is information, then success, warning and danger."
+      generic @301,259,758,232
+       generic @301,259,758,232
+        status #banner-info @301,259,758,44
+         generic @318,272,16,18
+          image @318,273,16,16 deco
+         generic @346,273,696,16
+          text @346,273,696,16 t="Builds now run on the new runners."
+        status #banner-success @301,311,758,44
+         generic @318,324,16,18
+          image @318,325,16,16 deco
+         generic @346,325,696,16
+          text @346,325,696,16 t="Your changes were published."
+        alert #banner-warning @301,363,758,60
+         generic @318,384,16,18
+          image @318,385,16,16 deco
+         generic @346,376,696,34
+          text @346,376,696,16 t="Trial ending"
+          text @346,394,696,16 t="Your trial ends in 3 days."
+        alert #banner-danger @301,431,758,60
+         generic @318,452,16,18
+          image @318,453,16,16 deco
+         generic @346,444,696,34
+          text @346,444,696,16 t="Deploy failed"
+          text @346,462,696,16 t="The last deploy failed at the build step."
+      generic @301,503,758,18
+       generic @301,503,758,18
+        text @301,503,7.31,18 t="•"
+        text @316.31,503,742.69,18 t="Warning and danger are alerts for tools, which read them out at once; the others are a status."
+      generic #banner-tones:code @301,533,758,36
+       button #banner-tones:code:header @301,533,758,36 lb="Code" tab
+        image #banner-tones:code:header:chevron @313,544,14,14 deco
+        text @335,543,712,16 t="Code"
+       generic #banner-tones:code:wrap @301,569,758,0
+     generic #banner-callout @280,614,800,272
+      generic @301,635,758,42
+       heading @301,635,758,22 t="Callout"
+       text @301,659,758,18 t="A raised card with a rule of its tone at the start: a note in a page of text."
+      generic @301,689,758,128
+       generic @301,689,758,128
+        status #banner-callout-tip @301,689,758,60
+         generic @314,702,2,34
+         generic @328,702,718,34
+          generic @328,702,718,16
+           generic @328,702,718,16
+            image @328,702.5,15,15 deco
+            text @351,702,20.1,16 t="Tip"
+          text @328,722,718,14 t="A Flex with fill_width takes the whole row."
+        alert #banner-callout-warn @301,757,758,60
+         generic @314,770,2,34
+         generic @328,770,718,34
+          generic @328,770,718,16
+           generic @328,770,718,16
+            image @328,770.5,15,15 deco
+            text @351,770,73.18,16 t="Deprecated"
+          text @328,790,718,14 t="This API is going away in the next release."
+      generic #banner-callout:code @301,829,758,36
+       button #banner-callout:code:header @301,829,758,36 lb="Code" tab
+        image #banner-callout:code:header:chevron @313,840,14,14 deco
+        text @335,839,712,16 t="Code"
+       generic #banner-callout:code:wrap @301,865,758,0
+     generic #banner-actions @280,910,800,240
+      generic @301,931,758,22
+       heading @301,931,758,22 t="Action and dismiss"
+      generic @301,965,758,86
+       generic @301,965,758,86
+        status #banner-update @301,965,758,60
+         generic @318,986,16,18
+          image @318,987,16,16 deco
+         generic @346,978,595.57,34
+          text @346,978,595.57,16 t="An update is ready"
+          text @346,996,595.57,16 t="Restart to use version 0.4."
+         generic @953.57,981,88.43,28
+          button #banner-update:action @953.57,981,60.43,28 lb="Restart" tab
+           text @961.57,987,44.43,16 t="Restart"
+          button #banner-update:dismiss @1018,983,24,24 lb="Dismiss" tab
+           image @1023,988,14,14 deco
+        text #banner-note @301,1033,758,18 t="Shown again"
+      generic @301,1063,758,18
+       generic @301,1063,758,18
+        text @301,1063,7.31,18 t="•"
+        text @316.31,1063,742.69,18 t="The app keeps whether the banner is closed: dismiss only asks."
+      generic #banner-actions:code @301,1093,758,36
+       button #banner-actions:code:header @301,1093,758,36 lb="Code" tab
+        image #banner-actions:code:header:chevron @313,1104,14,14 deco
+        text @335,1103,712,16 t="Code"
+       generic #banner-actions:code:wrap @301,1129,758,0
+     generic #banner-icons @280,1174,800,234
+      generic @301,1195,758,22
+       heading @301,1195,758,22 t="Icon and extra lines"
+      generic @301,1229,758,110
+       generic @301,1229,758,110
+        status #banner-rocket @301,1229,758,60
+         generic @318,1250,16,18
+          image @318,1251,16,16 deco
+         generic @346,1242,696,34
+          text @346,1242,696,16 t="Version 0.4 is out."
+          text @346,1260,696,16 t="Read the release notes for what changed."
+        status #banner-plain @301,1297,758,42
+         generic @318,1310,724,16
+          text @318,1310,724,16 t="Maintenance is planned for Sunday at 02:00 UTC."
+      generic #banner-icons:code @301,1351,758,36
+       button #banner-icons:code:header @301,1351,758,36 lb="Code" tab
+        image #banner-icons:code:header:chevron @313,1362,14,14 deco
+        text @335,1361,712,16 t="Code"
+       generic #banner-icons:code:wrap @301,1387,758,0

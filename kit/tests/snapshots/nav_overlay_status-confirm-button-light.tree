@@ -164,53 +164,48 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,558
-    generic #page-confirm-button @280,68,800,542
-     generic @280,68,800,94
+   generic @272,60,816,556
+    generic #page-confirm-button @280,68,800,540
+     generic @280,68,800,92
       heading @280,68,800,34 t="ConfirmButton"
       text @280,110,800,22 t="A compact button for what cannot be undone: the first press arms it, the second confirms."
-      generic @280,140,800,22
-       generic @280,141,75.3,20
-        text @289,144.5,57.3,13 t="Navigation"
-       text @363.3,143,156.4,16 t="weft_kit::ConfirmButton"
-       link #page-confirm-button:once-ui @527.7,140,114.84,22 lb="Once UI docs" tab
-        generic @529.7,141,110.84,18
-         text @529.7,141,93.84,18 t="Once UI docs"
-         image @626.05,141.51,16.97,16.97 deco
-        generic @529.7,160,110.84,1
-     generic #confirm-button-basic @280,186,800,240
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Press twice"
-       text @301,231,758,18 t="The first press arms it; it then asks, with a confirm and a cancel beside it."
-      generic @301,261,758,66
-       generic @301,261,758,66
-        button #confirm-button-branch @301,261,142.91,36 lb="Delete branch" tab
-         image @318,271,16,16 deco
-         text @340,271,86.91,16 t="Delete branch"
-        text #confirm-button-note @301,309,63.6,18 t="Confirmed"
-      generic @301,339,758,18
-       generic @301,339,758,18
-        text @301,339,6.06,18 t="•"
-        text @315.06,339,743.94,18 t="Armed, it shows <key>:confirm and <key>:cancel."
-      generic #confirm-button-basic:code @301,369,758,36
-       button #confirm-button-basic:code:header @301,369,758,36 lb="Code" tab
-        image #confirm-button-basic:code:header:chevron @313,380,14,14 deco
-        text @335,379,712,16 t="Code"
-       generic #confirm-button-basic:code:wrap @301,405,758,0
-     generic #confirm-button-tones @280,450,800,160
-      generic @301,471,758,22
-       heading @301,471,758,22 t="Tones and sizes"
-      generic @301,505,758,36
-       generic @301,505,758,36
-        button #confirm-button-cache @301,507,99.34,32 lb="Clear cache" tab
-         text @314,515,73.34,16 t="Clear cache"
-        button #confirm-button-reset @416.34,505,91.21,36 lb="Reset" tab
-         image @433.34,515,16,16 deco
-         text @455.34,515,35.21,16 t="Reset"
-        button #confirm-button-off @523.55,505,78.79,36 lb="Revoke" dis
-         text @540.55,515,44.79,16 t="Revoke" dis
-      generic #confirm-button-tones:code @301,553,758,36
-       button #confirm-button-tones:code:header @301,553,758,36 lb="Code" tab
-        image #confirm-button-tones:code:header:chevron @313,564,14,14 deco
-        text @335,563,712,16 t="Code"
-       generic #confirm-button-tones:code:wrap @301,589,758,0
+      generic @280,140,800,20
+       generic @280,140,75.3,20
+        text @289,143.5,57.3,13 t="Navigation"
+       text @363.3,142,156.4,16 t="weft_kit::ConfirmButton"
+     generic #confirm-button-basic @280,184,800,240
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Press twice"
+       text @301,229,758,18 t="The first press arms it; it then asks, with a confirm and a cancel beside it."
+      generic @301,259,758,66
+       generic @301,259,758,66
+        button #confirm-button-branch @301,259,142.91,36 lb="Delete branch" tab
+         image @318,269,16,16 deco
+         text @340,269,86.91,16 t="Delete branch"
+        text #confirm-button-note @301,307,63.6,18 t="Confirmed"
+      generic @301,337,758,18
+       generic @301,337,758,18
+        text @301,337,6.06,18 t="•"
+        text @315.06,337,743.94,18 t="Armed, it shows <key>:confirm and <key>:cancel."
+      generic #confirm-button-basic:code @301,367,758,36
+       button #confirm-button-basic:code:header @301,367,758,36 lb="Code" tab
+        image #confirm-button-basic:code:header:chevron @313,378,14,14 deco
+        text @335,377,712,16 t="Code"
+       generic #confirm-button-basic:code:wrap @301,403,758,0
+     generic #confirm-button-tones @280,448,800,160
+      generic @301,469,758,22
+       heading @301,469,758,22 t="Tones and sizes"
+      generic @301,503,758,36
+       generic @301,503,758,36
+        button #confirm-button-cache @301,505,99.34,32 lb="Clear cache" tab
+         text @314,513,73.34,16 t="Clear cache"
+        button #confirm-button-reset @416.34,503,91.21,36 lb="Reset" tab
+         image @433.34,513,16,16 deco
+         text @455.34,513,35.21,16 t="Reset"
+        button #confirm-button-off @523.55,503,78.79,36 lb="Revoke" dis
+         text @540.55,513,44.79,16 t="Revoke" dis
+      generic #confirm-button-tones:code @301,551,758,36
+       button #confirm-button-tones:code:header @301,551,758,36 lb="Code" tab
+        image #confirm-button-tones:code:header:chevron @313,562,14,14 deco
+        text @335,561,712,16 t="Code"
+       generic #confirm-button-tones:code:wrap @301,587,758,0

@@ -174,134 +174,129 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,397
+  generic #content-scroll @272,60,816,828 sc=0,0,0,394
    generic #content-top @272,60,816,0
-   generic @272,60,816,1225
-    generic #page-chart-parts @280,68,800,1209
-     generic @280,68,800,95
+   generic @272,60,816,1222
+    generic #page-chart-parts @280,68,800,1206
+     generic @280,68,800,92
       heading @280,68,800,34 t="ChartParts"
       text @280,110,800,22 t="The header, legend, status and swatches charts are built from."
-      generic @280,140,800,23
-       generic @280,141.5,42.23,20
-        text @289,144.5,24.23,14 t="Data"
-       text @330.23,143.5,113.32,16 t="weft_kit::ChartHeader"
-       text @451.55,143.5,114.19,16 t="weft_kit::ChartLegend"
-       text @573.74,143.5,107.96,16 t="weft_kit::ChartStatus"
-       text @689.7,143.5,113.68,16 t="weft_kit::ChartSwatch"
-       link #page-chart-parts:once-ui @811.38,140,117.25,23 lb="Once UI docs" tab
-        generic @813.38,141,113.25,19
-         text @813.38,141,96.25,19 t="Once UI docs"
-         image @912.14,142.01,16.97,16.97 deco
-        generic @813.38,161,113.25,1
-     generic #chart-parts-header-example @280,187,800,210
-      generic @301,208,758,42
-       heading @301,208,758,22 t="ChartHeader"
-       text @301,232,758,18 t="A title, a line under it and an action on the right, as every chart in the kit has."
-      generic @301,262,758,66
-       generic @301,262,758,66
-        generic #chart-parts-header @301,262,758,36
-         generic @301,262,679.36,36
-          heading #chart-parts-header:title @301,262,679.36,18 t="Traffic"
-          text #chart-parts-header:description @301,282,679.36,16 t="Requests per minute, last 24 hours"
-         button #chart-parts-export @992.36,262,66.64,32 lb="Export" tab
-          text @1005.36,270,40.64,16 t="Export"
-        text #chart-parts-note @301,310,758,18 t="State: Error"
-      generic #chart-parts-header-example:code @301,340,758,36
-       button #chart-parts-header-example:code:header @301,340,758,36 lb="Code" tab
-        image #chart-parts-header-example:code:header:chevron @313,351,14,14 deco
-        text @335,350,712,16 t="Code"
-       generic #chart-parts-header-example:code:wrap @301,376,758,0
-     generic #chart-parts-legend-example @280,421,800,286
-      generic @301,442,758,42
-       heading @301,442,758,22 t="ChartLegend"
-       text @301,466,758,18 t="With on_toggle each entry hides and shows its series; column with values reads as a key."
-      generic @301,496,758,142
-       generic @301,496,758,142
-        list #chart-parts-legend @301,496,758,24
-         listitem @301,496,78.81,24
-          button #chart-parts-legend:0 @301,496,78.81,24 lb="Requests" ck tab
-           generic @309,504,8,8
-           text @323,501,48.81,14 t="Requests"
-         listitem @391.81,496,61.89,24
-          button #chart-parts-legend:1 @391.81,496,61.89,24 lb="Errors" ck=false tab
-           generic @399.81,504,8,8
-           text @413.81,501,31.89,14 t="Errors"
-         listitem @465.71,496,85.63,24
-          button #chart-parts-legend:2 @465.71,496,85.63,24 lb="Cache hits" ck tab
-           generic @473.71,504,8,8
-           text @487.71,501,55.63,14 t="Cache hits"
-         listitem @563.34,496,66.68,24
-          button #chart-parts-legend:3 @563.34,496,66.68,24 lb="Retries" ck tab
-           generic @571.34,504,8,8
-           text @585.34,501,36.68,14 t="Retries"
-        list #chart-parts-values @301,536,758,102
-         listitem #chart-parts-values:0 @301,536,758,24 lb="Requests"
-          generic @307,544,8,8
-          text @321,539,697.4,18 t="Requests"
-          text @1024.4,540,28.6,16 t="1 204"
-         listitem #chart-parts-values:1 @301,562,758,24 lb="Errors"
-          generic @307,570,8,8
-          text @321,565,714.51,18 t="Errors"
-          text @1041.51,566,11.49,16 t="18"
-         listitem #chart-parts-values:2 @301,588,758,24 lb="Cache hits"
-          generic @307,596,8,8
-          text @321,591,705.4,18 t="Cache hits"
-          text @1032.4,592,20.6,16 t="932"
-         listitem #chart-parts-values:3 @301,614,758,24 lb="Retries"
-          generic @307,622,8,8
-          text @321,617,714.5,18 t="Retries"
-          text @1041.5,618,11.5,16 t="41"
-      generic #chart-parts-legend-example:code @301,650,758,36
-       button #chart-parts-legend-example:code:header @301,650,758,36 lb="Code" tab
-        image #chart-parts-legend-example:code:header:chevron @313,661,14,14 deco
-        text @335,660,712,16 t="Code"
-       generic #chart-parts-legend-example:code:wrap @301,686,758,0
-     generic #chart-parts-status-example @280,731,800,362
-      generic @301,752,758,42
-       heading @301,752,758,22 t="ChartStatus"
-       text @301,776,758,18 t="Loading, error and empty, centred at the height the plot will take."
-      generic @301,806,758,188
-       generic @301,806,758,188
-        radiogroup #chart-parts-state @301,806,758,36 lb="State"
-         radio #chart-parts-state:0 @305,810,249.33,28 lb="Empty" ck=false tab
-          text @409.87,816,39.59,16 t="Empty"
-         radio #chart-parts-state:1 @555.33,810,249.33,28 lb="Error" ck tab
-          generic #chart-parts-state:pill:1 @555.33,810,249.33,28
-          text @664.45,816,31.11,16 t="Error"
-         radio #chart-parts-state:2 @805.67,810,249.33,28 lb="Loading" ck=false tab
-          text @905.38,816,49.9,16 t="Loading"
-        alert #chart-parts-status @301,854,758,140 lb="The metrics service did not answer. Try again in a minute."
-         image @672,903,16,16 deco
-         text @502.86,927,354.29,18 t="The metrics service did not answer. Try again in a minute."
-      generic @301,1006,758,18
-       generic @301,1006,758,18
-        text @301,1006,7.31,18 t="•"
-        text @316.31,1006,742.69,18 t="Loading wins over an error, and an error over empty."
-      generic #chart-parts-status-example:code @301,1036,758,36
-       button #chart-parts-status-example:code:header @301,1036,758,36 lb="Code" tab
-        image #chart-parts-status-example:code:header:chevron @313,1047,14,14 deco
-        text @335,1046,712,16 t="Code"
-       generic #chart-parts-status-example:code:wrap @301,1072,758,0
-     generic #chart-parts-swatch-example @280,1117,800,160
-      generic @301,1138,758,42
-       heading @301,1138,758,22 t="ChartSwatch"
-       text @301,1162,758,18 t="The colour sample of a legend or a tooltip, in the data theme's variant."
-      generic @301,1192,758,16
-       generic @301,1192,758,16
-        generic @301,1192,60.44,16
-         generic @301,1196,8,8
-         text @317,1192,44.44,16 t="Gradient"
-        generic @377.44,1192,38.93,16
-         generic @377.44,1194,12,12
-         text @397.44,1192,18.93,16 t="Flat"
-        generic @432.37,1192,56.75,16
-         generic @432.37,1194,12,12
-         text @452.37,1192,36.75,16 t="Outline"
-        generic @505.12,1192,61.82,16
-         generic @505.12,1194,12,12
-         text @525.12,1192,41.82,16 t="dimmed"
-      generic #chart-parts-swatch-example:code @301,1220,758,36
-       button #chart-parts-swatch-example:code:header @301,1220,758,36 lb="Code" tab
-        image #chart-parts-swatch-example:code:header:chevron @313,1231,14,14 deco
-        text @335,1230,712,16 t="Code"
-       generic #chart-parts-swatch-example:code:wrap @301,1256,758,0
+      generic @280,140,800,20
+       generic @280,140,42.23,20
+        text @289,143,24.23,14 t="Data"
+       text @330.23,142,113.32,16 t="weft_kit::ChartHeader"
+       text @451.55,142,114.19,16 t="weft_kit::ChartLegend"
+       text @573.74,142,107.96,16 t="weft_kit::ChartStatus"
+       text @689.7,142,113.68,16 t="weft_kit::ChartSwatch"
+     generic #chart-parts-header-example @280,184,800,210
+      generic @301,205,758,42
+       heading @301,205,758,22 t="ChartHeader"
+       text @301,229,758,18 t="A title, a line under it and an action on the right, as every chart in the kit has."
+      generic @301,259,758,66
+       generic @301,259,758,66
+        generic #chart-parts-header @301,259,758,36
+         generic @301,259,679.36,36
+          heading #chart-parts-header:title @301,259,679.36,18 t="Traffic"
+          text #chart-parts-header:description @301,279,679.36,16 t="Requests per minute, last 24 hours"
+         button #chart-parts-export @992.36,259,66.64,32 lb="Export" tab
+          text @1005.36,267,40.64,16 t="Export"
+        text #chart-parts-note @301,307,758,18 t="State: Error"
+      generic #chart-parts-header-example:code @301,337,758,36
+       button #chart-parts-header-example:code:header @301,337,758,36 lb="Code" tab
+        image #chart-parts-header-example:code:header:chevron @313,348,14,14 deco
+        text @335,347,712,16 t="Code"
+       generic #chart-parts-header-example:code:wrap @301,373,758,0
+     generic #chart-parts-legend-example @280,418,800,286
+      generic @301,439,758,42
+       heading @301,439,758,22 t="ChartLegend"
+       text @301,463,758,18 t="With on_toggle each entry hides and shows its series; column with values reads as a key."
+      generic @301,493,758,142
+       generic @301,493,758,142
+        list #chart-parts-legend @301,493,758,24
+         listitem @301,493,78.81,24
+          button #chart-parts-legend:0 @301,493,78.81,24 lb="Requests" ck tab
+           generic @309,501,8,8
+           text @323,498,48.81,14 t="Requests"
+         listitem @391.81,493,61.89,24
+          button #chart-parts-legend:1 @391.81,493,61.89,24 lb="Errors" ck=false tab
+           generic @399.81,501,8,8
+           text @413.81,498,31.89,14 t="Errors"
+         listitem @465.71,493,85.63,24
+          button #chart-parts-legend:2 @465.71,493,85.63,24 lb="Cache hits" ck tab
+           generic @473.71,501,8,8
+           text @487.71,498,55.63,14 t="Cache hits"
+         listitem @563.34,493,66.68,24
+          button #chart-parts-legend:3 @563.34,493,66.68,24 lb="Retries" ck tab
+           generic @571.34,501,8,8
+           text @585.34,498,36.68,14 t="Retries"
+        list #chart-parts-values @301,533,758,102
+         listitem #chart-parts-values:0 @301,533,758,24 lb="Requests"
+          generic @307,541,8,8
+          text @321,536,697.4,18 t="Requests"
+          text @1024.4,537,28.6,16 t="1 204"
+         listitem #chart-parts-values:1 @301,559,758,24 lb="Errors"
+          generic @307,567,8,8
+          text @321,562,714.51,18 t="Errors"
+          text @1041.51,563,11.49,16 t="18"
+         listitem #chart-parts-values:2 @301,585,758,24 lb="Cache hits"
+          generic @307,593,8,8
+          text @321,588,705.4,18 t="Cache hits"
+          text @1032.4,589,20.6,16 t="932"
+         listitem #chart-parts-values:3 @301,611,758,24 lb="Retries"
+          generic @307,619,8,8
+          text @321,614,714.5,18 t="Retries"
+          text @1041.5,615,11.5,16 t="41"
+      generic #chart-parts-legend-example:code @301,647,758,36
+       button #chart-parts-legend-example:code:header @301,647,758,36 lb="Code" tab
+        image #chart-parts-legend-example:code:header:chevron @313,658,14,14 deco
+        text @335,657,712,16 t="Code"
+       generic #chart-parts-legend-example:code:wrap @301,683,758,0
+     generic #chart-parts-status-example @280,728,800,362
+      generic @301,749,758,42
+       heading @301,749,758,22 t="ChartStatus"
+       text @301,773,758,18 t="Loading, error and empty, centred at the height the plot will take."
+      generic @301,803,758,188
+       generic @301,803,758,188
+        radiogroup #chart-parts-state @301,803,758,36 lb="State"
+         radio #chart-parts-state:0 @305,807,249.33,28 lb="Empty" ck=false tab
+          text @409.87,813,39.59,16 t="Empty"
+         radio #chart-parts-state:1 @555.33,807,249.33,28 lb="Error" ck tab
+          generic #chart-parts-state:pill:1 @555.33,807,249.33,28
+          text @664.45,813,31.11,16 t="Error"
+         radio #chart-parts-state:2 @805.67,807,249.33,28 lb="Loading" ck=false tab
+          text @905.38,813,49.9,16 t="Loading"
+        alert #chart-parts-status @301,851,758,140 lb="The metrics service did not answer. Try again in a minute."
+         image @672,900,16,16 deco
+         text @502.86,924,354.29,18 t="The metrics service did not answer. Try again in a minute."
+      generic @301,1003,758,18
+       generic @301,1003,758,18
+        text @301,1003,7.31,18 t="•"
+        text @316.31,1003,742.69,18 t="Loading wins over an error, and an error over empty."
+      generic #chart-parts-status-example:code @301,1033,758,36
+       button #chart-parts-status-example:code:header @301,1033,758,36 lb="Code" tab
+        image #chart-parts-status-example:code:header:chevron @313,1044,14,14 deco
+        text @335,1043,712,16 t="Code"
+       generic #chart-parts-status-example:code:wrap @301,1069,758,0
+     generic #chart-parts-swatch-example @280,1114,800,160
+      generic @301,1135,758,42
+       heading @301,1135,758,22 t="ChartSwatch"
+       text @301,1159,758,18 t="The colour sample of a legend or a tooltip, in the data theme's variant."
+      generic @301,1189,758,16
+       generic @301,1189,758,16
+        generic @301,1189,60.44,16
+         generic @301,1193,8,8
+         text @317,1189,44.44,16 t="Gradient"
+        generic @377.44,1189,38.93,16
+         generic @377.44,1191,12,12
+         text @397.44,1189,18.93,16 t="Flat"
+        generic @432.37,1189,56.75,16
+         generic @432.37,1191,12,12
+         text @452.37,1189,36.75,16 t="Outline"
+        generic @505.12,1189,61.82,16
+         generic @505.12,1191,12,12
+         text @525.12,1189,41.82,16 t="dimmed"
+      generic #chart-parts-swatch-example:code @301,1217,758,36
+       button #chart-parts-swatch-example:code:header @301,1217,758,36 lb="Code" tab
+        image #chart-parts-swatch-example:code:header:chevron @313,1228,14,14 deco
+        text @335,1227,712,16 t="Code"
+       generic #chart-parts-swatch-example:code:wrap @301,1253,758,0

@@ -134,89 +134,84 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,113
+  generic #content-scroll @272,60,816,828 sc=0,0,0,111
    generic #content-top @272,60,816,0
-   generic @272,60,816,941
-    generic #page-media-players @280,68,800,925
-     generic @280,68,800,94
+   generic @272,60,816,939
+    generic #page-media-players @280,68,800,923
+     generic @280,68,800,92
       heading @280,68,800,34 t="MediaPlayers"
       text @280,110,800,22 t="Audio and video players with real controls."
-      generic @280,140,800,22
-       generic @280,141,60.96,20
-        text @289,144.5,42.96,13 t="Content"
-       text @348.96,143,142.8,16 t="weft_kit::MediaPlayer"
-       text @499.76,143,156.4,16 t="weft_kit::MediaControls"
-       link #page-media-players:once-ui @664.15,140,114.84,22 lb="Once UI docs" tab
-        generic @666.15,141,110.84,18
-         text @666.15,141,93.84,18 t="Once UI docs"
-         image @762.51,141.51,16.97,16.97 deco
-        generic @666.15,160,110.84,1
-     generic #media-players-player @280,186,800,599
-      generic @301,207,758,60
-       heading @301,207,758,22 t="MediaPlayer"
-       text @301,231,758,36 t="A stage and its controls: play, a scrubber, volume and full window. With the stage in focus, Space or K plays, the arrows seek and M mutes."
-      generic @301,279,758,385
-       generic @301,279,758,385
-        generic #media-players-video:player @301,279,560,355
-         video #media-players-video:stage @301,279,560,315 lb="Sample clip" tab
-         toolbar #media-players-video:bar @301,594,560,40 lb="Playback controls"
-          button #media-players-video:play @307,600,28,28 lb="Play" tab
-           image @314,607,14,14 deco
-          text #media-players-video:time @343,606,36,16 t="0:00"
-          generic @387,600,248,28
-           generic @387,612,248,4
-           generic #media-players-video:seek:fill @387,612,0,4
-           slider #media-players-video:seek @387,604,20,20 lb="Position" tab
-           generic @407,614,228,0
-          text #media-players-video:length @643,606,36,16 t="0:08"
-          button #media-players-video:mute @687,600,28,28 lb="Mute" tab
-           image @694,607,14,14 deco
-          generic @723,600,96,28
-           generic @723,612,96,4
-           generic #media-players-video:volume:fill @723,612,76,4
-           slider #media-players-video:volume @799,604,20,20 lb="Volume" tab
-           generic @819,614,0,0
-          button #media-players-video:full @827,600,28,28 lb="Fill the window" tab
-           image @834,607,14,14 deco
-        text #media-players-note @301,646,758,18 t="Nothing pressed yet"
-      generic @301,676,758,40
-       generic @301,676,758,18
-        text @301,676,6.06,18 t="•"
-        text @315.06,676,743.94,18 t="The kit has no words of its own: the app names every control in MediaLabels."
-       generic @301,698,758,18
-        text @301,698,6.06,18 t="•"
-        text @315.06,698,743.94,18 t="Full window lays the player over the whole window; Escape leaves it."
-      generic #media-players-player:code @301,728,758,36
-       button #media-players-player:code:header @301,728,758,36 lb="Code" tab
-        image #media-players-player:code:header:chevron @313,739,14,14 deco
-        text @335,738,712,16 t="Code"
-       generic #media-players-player:code:wrap @301,764,758,0
-     generic #media-players-bar @280,809,800,184
-      generic @301,830,758,42
-       heading @301,830,758,22 t="MediaControls"
-       text @301,854,758,18 t="The bar on its own, for a stage the app draws, or audio with none."
-      generic @301,884,758,40
-       toolbar #media-players-controls:bar @301,884,560,40 lb="Playback controls"
-        button #media-players-controls:play @307,890,28,28 lb="Play" tab
-         image @314,897,14,14 deco
-        text #media-players-controls:time @343,896,36,16 t="0:00"
-        generic @387,890,248,28
-         generic @387,902,248,4
-         generic #media-players-controls:seek:fill @387,902,0,4
-         slider #media-players-controls:seek @387,894,20,20 lb="Position" tab
-         generic @407,904,228,0
-        text #media-players-controls:length @643,896,36,16 t="0:08"
-        button #media-players-controls:mute @687,890,28,28 lb="Mute" tab
-         image @694,897,14,14 deco
-        generic @723,890,96,28
-         generic @723,902,96,4
-         generic #media-players-controls:volume:fill @723,902,76,4
-         slider #media-players-controls:volume @799,894,20,20 lb="Volume" tab
-         generic @819,904,0,0
-        button #media-players-controls:full @827,890,28,28 lb="Fill the window" tab
-         image @834,897,14,14 deco
-      generic #media-players-bar:code @301,936,758,36
-       button #media-players-bar:code:header @301,936,758,36 lb="Code" tab
-        image #media-players-bar:code:header:chevron @313,947,14,14 deco
-        text @335,946,712,16 t="Code"
-       generic #media-players-bar:code:wrap @301,972,758,0
+      generic @280,140,800,20
+       generic @280,140,60.96,20
+        text @289,143.5,42.96,13 t="Content"
+       text @348.96,142,142.8,16 t="weft_kit::MediaPlayer"
+       text @499.76,142,156.4,16 t="weft_kit::MediaControls"
+     generic #media-players-player @280,184,800,599
+      generic @301,205,758,60
+       heading @301,205,758,22 t="MediaPlayer"
+       text @301,229,758,36 t="A stage and its controls: play, a scrubber, volume and full window. With the stage in focus, Space or K plays, the arrows seek and M mutes."
+      generic @301,277,758,385
+       generic @301,277,758,385
+        generic #media-players-video:player @301,277,560,355
+         video #media-players-video:stage @301,277,560,315 lb="Sample clip" tab
+         toolbar #media-players-video:bar @301,592,560,40 lb="Playback controls"
+          button #media-players-video:play @307,598,28,28 lb="Play" tab
+           image @314,605,14,14 deco
+          text #media-players-video:time @343,604,36,16 t="0:00"
+          generic @387,598,248,28
+           generic @387,610,248,4
+           generic #media-players-video:seek:fill @387,610,0,4
+           slider #media-players-video:seek @387,602,20,20 lb="Position" tab
+           generic @407,612,228,0
+          text #media-players-video:length @643,604,36,16 t="0:08"
+          button #media-players-video:mute @687,598,28,28 lb="Mute" tab
+           image @694,605,14,14 deco
+          generic @723,598,96,28
+           generic @723,610,96,4
+           generic #media-players-video:volume:fill @723,610,76,4
+           slider #media-players-video:volume @799,602,20,20 lb="Volume" tab
+           generic @819,612,0,0
+          button #media-players-video:full @827,598,28,28 lb="Fill the window" tab
+           image @834,605,14,14 deco
+        text #media-players-note @301,644,758,18 t="Nothing pressed yet"
+      generic @301,674,758,40
+       generic @301,674,758,18
+        text @301,674,6.06,18 t="•"
+        text @315.06,674,743.94,18 t="The kit has no words of its own: the app names every control in MediaLabels."
+       generic @301,696,758,18
+        text @301,696,6.06,18 t="•"
+        text @315.06,696,743.94,18 t="Full window lays the player over the whole window; Escape leaves it."
+      generic #media-players-player:code @301,726,758,36
+       button #media-players-player:code:header @301,726,758,36 lb="Code" tab
+        image #media-players-player:code:header:chevron @313,737,14,14 deco
+        text @335,736,712,16 t="Code"
+       generic #media-players-player:code:wrap @301,762,758,0
+     generic #media-players-bar @280,807,800,184
+      generic @301,828,758,42
+       heading @301,828,758,22 t="MediaControls"
+       text @301,852,758,18 t="The bar on its own, for a stage the app draws, or audio with none."
+      generic @301,882,758,40
+       toolbar #media-players-controls:bar @301,882,560,40 lb="Playback controls"
+        button #media-players-controls:play @307,888,28,28 lb="Play" tab
+         image @314,895,14,14 deco
+        text #media-players-controls:time @343,894,36,16 t="0:00"
+        generic @387,888,248,28
+         generic @387,900,248,4
+         generic #media-players-controls:seek:fill @387,900,0,4
+         slider #media-players-controls:seek @387,892,20,20 lb="Position" tab
+         generic @407,902,228,0
+        text #media-players-controls:length @643,894,36,16 t="0:08"
+        button #media-players-controls:mute @687,888,28,28 lb="Mute" tab
+         image @694,895,14,14 deco
+        generic @723,888,96,28
+         generic @723,900,96,4
+         generic #media-players-controls:volume:fill @723,900,76,4
+         slider #media-players-controls:volume @799,892,20,20 lb="Volume" tab
+         generic @819,902,0,0
+        button #media-players-controls:full @827,888,28,28 lb="Fill the window" tab
+         image @834,895,14,14 deco
+      generic #media-players-bar:code @301,934,758,36
+       button #media-players-bar:code:header @301,934,758,36 lb="Code" tab
+        image #media-players-bar:code:header:chevron @313,945,14,14 deco
+        text @335,944,712,16 t="Code"
+       generic #media-players-bar:code:wrap @301,970,758,0

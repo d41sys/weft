@@ -108,67 +108,62 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,616
-    generic #page-border @280,68,800,600
-     generic @280,68,800,95
+   generic @272,60,816,613
+    generic #page-border @280,68,800,597
+     generic @280,68,800,92
       heading @280,68,800,34 t="Border"
       text @280,110,800,22 t="Corner radii and hairlines: the shape language the corner style sets."
-      generic @280,140,800,23
-       generic @280,141.5,52.44,20
-        text @289,144.5,34.44,14 t="Basics"
-       link #page-border:once-ui @340.44,140,117.25,23 lb="Once UI docs" tab
-        generic @342.44,141,113.25,19
-         text @342.44,141,96.25,19 t="Once UI docs"
-         image @441.2,142.01,16.97,16.97 deco
-        generic @342.44,161,113.25,1
-     generic #border-radii @280,187,800,242
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Radii"
-       text @301,232,758,18 t="Four radii; Sharp, Soft and Round in the Style panel set them all."
-      generic @301,262,758,98
-       generic @301,262,758,98
-        generic @301,262,183.5,98
-         generic @314,275,157.5,72
-          generic @364.75,275,56,32
-          text @379.28,311,26.95,16 t="small"
-          text @381.55,331,22.41,16 t="6 px"
-        generic @492.5,262,183.5,98
-         generic @505.5,275,157.5,72
-          generic @556.25,275,56,32
-          text @563.46,311,41.59,16 t="medium"
-          text @573.05,331,22.39,16 t="8 px"
-        generic @684,262,183.5,98
-         generic @697,275,157.5,72
-          generic @747.75,275,56,32
-          text @762.77,311,25.96,16 t="large"
-          text @762.37,331,26.77,16 t="12 px"
-        generic @875.5,262,183.5,98
-         generic @888.5,275,157.5,72
-          generic @939.25,275,56,32
-          text @959.89,311,14.73,16 t="pill"
-          text @949.22,331,36.05,16 t="999 px"
-      generic #border-radii:code @301,372,758,36
-       button #border-radii:code:header @301,372,758,36 lb="Code" tab
-        image #border-radii:code:header:chevron @313,383,14,14 deco
-        text @335,382,712,16 t="Code"
-       generic #border-radii:code:wrap @301,408,758,0
-     generic #border-lines @280,453,800,215
-      generic @301,474,758,42
-       heading @301,474,758,22 t="Lines"
-       text @301,498,758,18 t="One hairline in the line colour; overlays use line_strong."
-      generic @301,528,758,71
-       generic @301,528,758,71
-        generic @301,528,758,1
-        generic @301,541,758,14
-         generic @301,547.5,361.55,1
-         text @674.55,541,10.9,14 t="or"
-         generic @697.45,547.5,361.55,1
-        generic @301,567,758,32
-         text @301,574,23.55,18 t="Left"
-         generic @336.55,567,1,32
-         text @349.55,574,31.43,18 t="Right"
-      generic #border-lines:code @301,611,758,36
-       button #border-lines:code:header @301,611,758,36 lb="Code" tab
-        image #border-lines:code:header:chevron @313,622,14,14 deco
-        text @335,621,712,16 t="Code"
-       generic #border-lines:code:wrap @301,647,758,0
+      generic @280,140,800,20
+       generic @280,140,52.44,20
+        text @289,143,34.44,14 t="Basics"
+     generic #border-radii @280,184,800,242
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Radii"
+       text @301,229,758,18 t="Four radii; Sharp, Soft and Round in the Style panel set them all."
+      generic @301,259,758,98
+       generic @301,259,758,98
+        generic @301,259,183.5,98
+         generic @314,272,157.5,72
+          generic @364.75,272,56,32
+          text @379.28,308,26.95,16 t="small"
+          text @381.55,328,22.41,16 t="6 px"
+        generic @492.5,259,183.5,98
+         generic @505.5,272,157.5,72
+          generic @556.25,272,56,32
+          text @563.46,308,41.59,16 t="medium"
+          text @573.05,328,22.39,16 t="8 px"
+        generic @684,259,183.5,98
+         generic @697,272,157.5,72
+          generic @747.75,272,56,32
+          text @762.77,308,25.96,16 t="large"
+          text @762.37,328,26.77,16 t="12 px"
+        generic @875.5,259,183.5,98
+         generic @888.5,272,157.5,72
+          generic @939.25,272,56,32
+          text @959.89,308,14.73,16 t="pill"
+          text @949.22,328,36.05,16 t="999 px"
+      generic #border-radii:code @301,369,758,36
+       button #border-radii:code:header @301,369,758,36 lb="Code" tab
+        image #border-radii:code:header:chevron @313,380,14,14 deco
+        text @335,379,712,16 t="Code"
+       generic #border-radii:code:wrap @301,405,758,0
+     generic #border-lines @280,450,800,215
+      generic @301,471,758,42
+       heading @301,471,758,22 t="Lines"
+       text @301,495,758,18 t="One hairline in the line colour; overlays use line_strong."
+      generic @301,525,758,71
+       generic @301,525,758,71
+        generic @301,525,758,1
+        generic @301,538,758,14
+         generic @301,544.5,361.55,1
+         text @674.55,538,10.9,14 t="or"
+         generic @697.45,544.5,361.55,1
+        generic @301,564,758,32
+         text @301,571,23.55,18 t="Left"
+         generic @336.55,564,1,32
+         text @349.55,571,31.43,18 t="Right"
+      generic #border-lines:code @301,608,758,36
+       button #border-lines:code:header @301,608,758,36 lb="Code" tab
+        image #border-lines:code:header:chevron @313,619,14,14 deco
+        text @335,618,712,16 t="Code"
+       generic #border-lines:code:wrap @301,644,758,0

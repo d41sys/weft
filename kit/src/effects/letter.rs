@@ -87,7 +87,7 @@ fn settled_count(total: usize, progress: f32) -> usize {
 }
 
 /// Text that cycles through random characters before each letter settles into place, in the
-/// order the text reads (Once UI's `LetterFx`): each letter eases into place lit in the accent
+/// order the text reads: each letter eases into place lit in the accent
 /// and cools to the colour of the text, and the next to settle is the brightest of the noise.
 /// It starts on its first frame, when the pointer comes onto it, or when the app starts its
 /// bound [`FxClock`] ([`LetterTrigger`]).

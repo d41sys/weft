@@ -132,84 +132,79 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,43
+  generic #content-scroll @272,60,816,828 sc=0,0,0,40
    generic #content-top @272,60,816,0
-   generic @272,60,816,871
-    generic #page-gradient-fx @280,68,800,855
-     generic @280,68,800,95
+   generic @272,60,816,868
+    generic #page-gradient-fx @280,68,800,852
+     generic @280,68,800,92
       heading @280,68,800,34 t="GradientFx"
-      text @280,110,800,22 t="Soft bands of colour that drift through each other under film grain (Once UI's GradientFx)."
-      generic @280,140,800,23
-       generic @280,141.5,54.63,20
-        text @289,144.5,36.63,14 t="Effects"
-       text @342.63,143.5,103.47,16 t="weft_kit::GradientFx"
-       link #page-gradient-fx:once-ui @454.09,140,117.25,23 lb="Once UI docs" tab
-        generic @456.09,141,113.25,19
-         text @456.09,141,96.25,19 t="Once UI docs"
-         image @554.86,142.01,16.97,16.97 deco
-        generic @456.09,161,113.25,1
-     generic #gradient-fx-basic @280,187,800,428
-      generic @301,208,758,42
-       heading @301,208,758,22 t="A drifting mesh"
-       text @301,232,758,18 t="Wide glows of the theme's colours under film grain, on the renderer's clock."
-      generic @301,262,758,284
-       generic @301,262,758,284
-        generic #gradient-fx-demo @301,262,758,240
-         generic @301,262,758,240
-          generic @680,262,0,0
-           generic #gradient-fx-demo:spot-0-0 @459.13,-129.48,989.93,989.93
-            generic @459.13,-129.48,989.93,989.93
-           generic #gradient-fx-demo:spot-1-0 @125.05,32.4,823.12,823.12
-            generic @125.05,32.4,823.12,823.12
-           generic #gradient-fx-demo:spot-2-0 @55.97,-139.59,925.19,925.19
-            generic @55.97,-139.59,925.19,925.19
-         generic @301,262,758,240
-         generic @301,262,758,240
-         image @301,262,1100,240 deco trim_end=1 trim_start=0
-         image @301,262,1100,240 deco trim_end=1 trim_start=0
-         generic @301,262,758,240
-          generic @579.96,354,200.07,56
-           heading @579.96,354,200.07,34 t="Soft bands"
-           text @579.96,392,200.07,18 t="Colours drift through each other."
-        generic @301,514,758,32
-         button #gradient-fx-play @301,514,70.27,32 lb="Play" tab
-          image @313,523,14,14 deco
-          text @333,522,26.27,16 t="Play"
-         button #gradient-fx-shuffle @387.27,514,155.36,32 lb="New arrangement" tab
-          image @399.27,523,14,14 deco
-          text @419.27,522,111.36,16 t="New arrangement"
-         radiogroup #gradient-fx-grain @558.64,514,187.6,32 lb="Grain"
-          radio #gradient-fx-grain:0 @562.64,518,59.2,24 lb="None" ck=false tab
-           text @575.67,522,33.14,16 t="None"
-          radio #gradient-fx-grain:1 @622.84,518,59.2,24 lb="Some" ck=false tab
-           text @634.72,522,35.43,16 t="Some"
-          radio #gradient-fx-grain:2 @683.04,518,59.2,24 lb="Full" ck tab
-           generic #gradient-fx-grain:pill:2 @683.04,518,59.2,24
-           text @701.65,522,21.97,16 t="Full"
-      generic #gradient-fx-basic:code @301,558,758,36
-       button #gradient-fx-basic:code:header @301,558,758,36 lb="Code" tab
-        image #gradient-fx-basic:code:header:chevron @313,569,14,14 deco
-        text @335,568,712,16 t="Code"
-       generic #gradient-fx-basic:code:wrap @301,594,758,0
-     generic #gradient-fx-palette @280,639,800,284
-      generic @301,660,758,22
-       heading @301,660,758,22 t="Your palette and base"
-      generic @301,694,758,160
-       generic #gradient-fx-ember @301,694,758,160
-        generic @301,694,758,160
-         generic @680,694,0,0
-          generic #gradient-fx-ember:spot-0-0 @553.48,362.89,814.35,814.35
-           generic @553.48,362.89,814.35,814.35
-          generic #gradient-fx-ember:spot-1-0 @166.29,442.25,746.74,746.74
-           generic @166.29,442.25,746.74,746.74
-          generic #gradient-fx-ember:spot-2-0 @156.36,292.37,872.02,872.02
-           generic @156.36,292.37,872.02,872.02
-        generic @301,694,758,160
-        generic @301,694,758,160
-        image @301,694,1100,160 deco trim_end=1 trim_start=0
-        image @301,694,1100,160 deco trim_end=1 trim_start=0
-      generic #gradient-fx-palette:code @301,866,758,36
-       button #gradient-fx-palette:code:header @301,866,758,36 lb="Code" tab
-        image #gradient-fx-palette:code:header:chevron @313,877,14,14 deco
-        text @335,876,712,16 t="Code"
-       generic #gradient-fx-palette:code:wrap @301,902,758,0
+      text @280,110,800,22 t="Soft bands of colour that drift through each other under film grain."
+      generic @280,140,800,20
+       generic @280,140,54.63,20
+        text @289,143,36.63,14 t="Effects"
+       text @342.63,142,103.47,16 t="weft_kit::GradientFx"
+     generic #gradient-fx-basic @280,184,800,428
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A drifting mesh"
+       text @301,229,758,18 t="Wide glows of the theme's colours under film grain, on the renderer's clock."
+      generic @301,259,758,284
+       generic @301,259,758,284
+        generic #gradient-fx-demo @301,259,758,240
+         generic @301,259,758,240
+          generic @680,259,0,0
+           generic #gradient-fx-demo:spot-0-0 @459.13,-132.48,989.93,989.93
+            generic @459.13,-132.48,989.93,989.93
+           generic #gradient-fx-demo:spot-1-0 @125.05,29.4,823.12,823.12
+            generic @125.05,29.4,823.12,823.12
+           generic #gradient-fx-demo:spot-2-0 @55.97,-142.59,925.19,925.19
+            generic @55.97,-142.59,925.19,925.19
+         generic @301,259,758,240
+         generic @301,259,758,240
+         image @301,259,1100,240 deco trim_end=1 trim_start=0
+         image @301,259,1100,240 deco trim_end=1 trim_start=0
+         generic @301,259,758,240
+          generic @579.96,351,200.07,56
+           heading @579.96,351,200.07,34 t="Soft bands"
+           text @579.96,389,200.07,18 t="Colours drift through each other."
+        generic @301,511,758,32
+         button #gradient-fx-play @301,511,70.27,32 lb="Play" tab
+          image @313,520,14,14 deco
+          text @333,519,26.27,16 t="Play"
+         button #gradient-fx-shuffle @387.27,511,155.36,32 lb="New arrangement" tab
+          image @399.27,520,14,14 deco
+          text @419.27,519,111.36,16 t="New arrangement"
+         radiogroup #gradient-fx-grain @558.64,511,187.6,32 lb="Grain"
+          radio #gradient-fx-grain:0 @562.64,515,59.2,24 lb="None" ck=false tab
+           text @575.67,519,33.14,16 t="None"
+          radio #gradient-fx-grain:1 @622.84,515,59.2,24 lb="Some" ck=false tab
+           text @634.72,519,35.43,16 t="Some"
+          radio #gradient-fx-grain:2 @683.04,515,59.2,24 lb="Full" ck tab
+           generic #gradient-fx-grain:pill:2 @683.04,515,59.2,24
+           text @701.65,519,21.97,16 t="Full"
+      generic #gradient-fx-basic:code @301,555,758,36
+       button #gradient-fx-basic:code:header @301,555,758,36 lb="Code" tab
+        image #gradient-fx-basic:code:header:chevron @313,566,14,14 deco
+        text @335,565,712,16 t="Code"
+       generic #gradient-fx-basic:code:wrap @301,591,758,0
+     generic #gradient-fx-palette @280,636,800,284
+      generic @301,657,758,22
+       heading @301,657,758,22 t="Your palette and base"
+      generic @301,691,758,160
+       generic #gradient-fx-ember @301,691,758,160
+        generic @301,691,758,160
+         generic @680,691,0,0
+          generic #gradient-fx-ember:spot-0-0 @553.48,359.89,814.35,814.35
+           generic @553.48,359.89,814.35,814.35
+          generic #gradient-fx-ember:spot-1-0 @166.29,439.25,746.74,746.74
+           generic @166.29,439.25,746.74,746.74
+          generic #gradient-fx-ember:spot-2-0 @156.36,289.37,872.02,872.02
+           generic @156.36,289.37,872.02,872.02
+        generic @301,691,758,160
+        generic @301,691,758,160
+        image @301,691,1100,160 deco trim_end=1 trim_start=0
+        image @301,691,1100,160 deco trim_end=1 trim_start=0
+      generic #gradient-fx-palette:code @301,863,758,36
+       button #gradient-fx-palette:code:header @301,863,758,36 lb="Code" tab
+        image #gradient-fx-palette:code:header:chevron @313,874,14,14 deco
+        text @335,873,712,16 t="Code"
+       generic #gradient-fx-palette:code:wrap @301,899,758,0

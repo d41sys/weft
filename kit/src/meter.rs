@@ -78,7 +78,7 @@ impl LinearGauge {
         }
     }
 
-    /// Draws the track as `count` tick marks, the reached ones filled (Once UI's tick gauge).
+    /// Draws the track as `count` tick marks, the reached ones filled.
     pub fn ticks(mut self, count: usize) -> Self {
         self.ticks = Some(count.clamp(2, 200));
         self

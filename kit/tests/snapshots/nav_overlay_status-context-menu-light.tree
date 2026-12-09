@@ -164,42 +164,37 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,438
-    generic #page-context-menu @280,68,800,422
-     generic @280,68,800,94
+   generic @272,60,816,436
+    generic #page-context-menu @280,68,800,420
+     generic @280,68,800,92
       heading @280,68,800,34 t="ContextMenu"
       text @280,110,800,22 t="A menu that opens on a secondary click, or Shift+F10, over the element it wraps."
-      generic @280,140,800,22
-       generic @280,141,75.3,20
-        text @289,144.5,57.3,13 t="Navigation"
-       text @363.3,143,142.8,16 t="weft_kit::ContextMenu"
-       link #page-context-menu:once-ui @514.1,140,114.84,22 lb="Once UI docs" tab
-        generic @516.1,141,110.84,18
-         text @516.1,141,93.84,18 t="Once UI docs"
-         image @612.45,141.51,16.97,16.97 deco
-        generic @516.1,160,110.84,1
-     generic #context-menu-basic @280,186,800,304
-      generic @301,207,758,42
-       heading @301,207,758,22 t="On a secondary click"
-       text @301,231,758,18 t="The menu opens where the pointer is, or under the element for the keyboard."
-      generic @301,261,758,108
-       generic @301,261,758,108
-        generic #context-menu-target @301,261,360,78 foc tab
-         generic @322,282,318,36
-          image @322,290,20,20 deco
-          generic @350,282,223.36,36
-           text @350,282,223.36,18 t="report.pdf"
-           text @350,302,223.36,16 t="Right-click, or focus it and press Shift+F10"
-        text #context-menu-note @301,351,758,18 t="Opened report.pdf"
-      generic @301,381,758,40
-       generic @301,381,758,18
-        text @301,381,6.06,18 t="•"
-        text @315.06,381,743.94,18 t="The menu is keyed <key>:menu, its rows <key>:menu:<n> and a submenu <row>:sub."
-       generic @301,403,758,18
-        text @301,403,6.06,18 t="•"
-        text @315.06,403,743.94,18 t="The same MenuOption lines build Dropdown, SplitButton and Menubar menus."
-      generic #context-menu-basic:code @301,433,758,36
-       button #context-menu-basic:code:header @301,433,758,36 lb="Code" tab
-        image #context-menu-basic:code:header:chevron @313,444,14,14 deco
-        text @335,443,712,16 t="Code"
-       generic #context-menu-basic:code:wrap @301,469,758,0
+      generic @280,140,800,20
+       generic @280,140,75.3,20
+        text @289,143.5,57.3,13 t="Navigation"
+       text @363.3,142,142.8,16 t="weft_kit::ContextMenu"
+     generic #context-menu-basic @280,184,800,304
+      generic @301,205,758,42
+       heading @301,205,758,22 t="On a secondary click"
+       text @301,229,758,18 t="The menu opens where the pointer is, or under the element for the keyboard."
+      generic @301,259,758,108
+       generic @301,259,758,108
+        generic #context-menu-target @301,259,360,78 foc tab
+         generic @322,280,318,36
+          image @322,288,20,20 deco
+          generic @350,280,223.36,36
+           text @350,280,223.36,18 t="report.pdf"
+           text @350,300,223.36,16 t="Right-click, or focus it and press Shift+F10"
+        text #context-menu-note @301,349,758,18 t="Opened report.pdf"
+      generic @301,379,758,40
+       generic @301,379,758,18
+        text @301,379,6.06,18 t="•"
+        text @315.06,379,743.94,18 t="The menu is keyed <key>:menu, its rows <key>:menu:<n> and a submenu <row>:sub."
+       generic @301,401,758,18
+        text @301,401,6.06,18 t="•"
+        text @315.06,401,743.94,18 t="The same MenuOption lines build Dropdown, SplitButton and Menubar menus."
+      generic #context-menu-basic:code @301,431,758,36
+       button #context-menu-basic:code:header @301,431,758,36 lb="Code" tab
+        image #context-menu-basic:code:header:chevron @313,442,14,14 deco
+        text @335,441,712,16 t="Code"
+       generic #context-menu-basic:code:wrap @301,467,758,0

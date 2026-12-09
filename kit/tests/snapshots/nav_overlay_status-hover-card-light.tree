@@ -118,77 +118,72 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,660
-    generic #page-hover-card @280,68,800,644
-     generic @280,68,800,94
+   generic @272,60,816,658
+    generic #page-hover-card @280,68,800,642
+     generic @280,68,800,92
       heading @280,68,800,34 t="HoverCard"
       text @280,110,800,22 t="A trigger and the card it opens."
-      generic @280,140,800,22
-       generic @280,141,64.71,20
-        text @289,144.5,46.71,13 t="Overlays"
-       text @352.71,143,129.2,16 t="weft_kit::HoverCard"
-       link #page-hover-card:once-ui @489.91,140,114.84,22 lb="Once UI docs" tab
-        generic @491.91,141,110.84,18
-         text @491.91,141,93.84,18 t="Once UI docs"
-         image @588.27,141.51,16.97,16.97 deco
-        generic @491.91,160,110.84,1
-     generic #hover-card-side @280,186,800,196
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Beside the trigger"
-       text @301,231,758,18 t="The card opens after the pointer rests on the trigger, or at once for the keyboard, and stays while the pointer is on either."
-      generic @301,261,758,22
-       generic @301,261,758,22
-        generic #hover-card-ada @301,261,43.27,22
-         link #hover-card-ada-link @301,261,43.27,22 lb="@ada" foc tab
-          generic @303,262,39.27,18
-           text @303,262,39.27,18 t="@ada"
-          generic @303,281,39.27,1
-      generic @301,295,758,18
-       generic @301,295,758,18
-        text @301,295,6.06,18 t="•"
-        text @315.06,295,743.94,18 t="The card does not take the focus; Escape or a press elsewhere closes it."
-      generic #hover-card-side:code @301,325,758,36
-       button #hover-card-side:code:header @301,325,758,36 lb="Code" tab
-        image #hover-card-side:code:header:chevron @313,336,14,14 deco
-        text @335,335,712,16 t="Code"
-       generic #hover-card-side:code:wrap @301,361,758,0
-     generic #hover-card-cover @280,406,800,306
-      generic @301,427,758,42
-       heading @301,427,758,22 t="Cover and cursor"
-       text @301,451,758,18 t="Cover lays the card over the trigger, for actions on a tile; Cursor follows the pointer."
-      generic @301,481,758,162
-       generic @301,481,758,162
-        generic #hover-card-tile @301,481,262,162
-         generic #hover-card-tile-trigger @301,481,262,162 tab
-          generic @322,502,220,120
-           image @418,537,28,28 deco
-           text @383.11,569,97.79,18 t="Hover the photo"
-        generic #hover-card-cursor @579,481,262,162
-         generic #hover-card-cursor-trigger @579,481,262,162 tab
-          generic @600,502,220,120
-           image @696,537,28,28 deco
-           text @667.63,569,84.74,18 t="Move over me"
-        text #hover-card-note @857,553,119.35,18 t="Nothing opened yet"
-      generic #hover-card-cover:code @301,655,758,36
-       button #hover-card-cover:code:header @301,655,758,36 lb="Code" tab
-        image #hover-card-cover:code:header:chevron @313,666,14,14 deco
-        text @335,665,712,16 t="Code"
-       generic #hover-card-cover:code:wrap @301,691,758,0
- group #hover-card-ada:card @301,287,274,142 lb="About Ada" ovl side="bottom"
-  generic @318,304,240,108
-   group @318,304,240,36 lb="Ada Lovelace, Available"
-    image @318,304,36,36 lb="Ada Lovelace, Available"
-     generic @318,304,36,36
-      text @327.26,314,17.49,16 t="AL"
-     generic @343,329,13,13
-      generic @345,331,9,9
-    generic @364,307,194,30
-     generic @364,307,194,16
-      text @364,307,81.91,16 t="Ada Lovelace"
-     text @364,324,194,13 t="@ada · Analyst"
-   text @318,348,240,36 t="Wrote the first program, for an engine that was never built."
-   generic @318,392,240,20
-    generic @318,392,51.06,20
-     text @327,395.5,33.06,13 t="Maths"
-    generic @373.06,392,60.36,20
-     text @382.06,395.5,42.36,13 t="Engines"
+      generic @280,140,800,20
+       generic @280,140,64.71,20
+        text @289,143.5,46.71,13 t="Overlays"
+       text @352.71,142,129.2,16 t="weft_kit::HoverCard"
+     generic #hover-card-side @280,184,800,196
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Beside the trigger"
+       text @301,229,758,18 t="The card opens after the pointer rests on the trigger, or at once for the keyboard, and stays while the pointer is on either."
+      generic @301,259,758,22
+       generic @301,259,758,22
+        generic #hover-card-ada @301,259,43.27,22
+         link #hover-card-ada-link @301,259,43.27,22 lb="@ada" foc tab
+          generic @303,260,39.27,18
+           text @303,260,39.27,18 t="@ada"
+          generic @303,279,39.27,1
+      generic @301,293,758,18
+       generic @301,293,758,18
+        text @301,293,6.06,18 t="•"
+        text @315.06,293,743.94,18 t="The card does not take the focus; Escape or a press elsewhere closes it."
+      generic #hover-card-side:code @301,323,758,36
+       button #hover-card-side:code:header @301,323,758,36 lb="Code" tab
+        image #hover-card-side:code:header:chevron @313,334,14,14 deco
+        text @335,333,712,16 t="Code"
+       generic #hover-card-side:code:wrap @301,359,758,0
+     generic #hover-card-cover @280,404,800,306
+      generic @301,425,758,42
+       heading @301,425,758,22 t="Cover and cursor"
+       text @301,449,758,18 t="Cover lays the card over the trigger, for actions on a tile; Cursor follows the pointer."
+      generic @301,479,758,162
+       generic @301,479,758,162
+        generic #hover-card-tile @301,479,262,162
+         generic #hover-card-tile-trigger @301,479,262,162 tab
+          generic @322,500,220,120
+           image @418,535,28,28 deco
+           text @383.11,567,97.79,18 t="Hover the photo"
+        generic #hover-card-cursor @579,479,262,162
+         generic #hover-card-cursor-trigger @579,479,262,162 tab
+          generic @600,500,220,120
+           image @696,535,28,28 deco
+           text @667.63,567,84.74,18 t="Move over me"
+        text #hover-card-note @857,551,119.35,18 t="Nothing opened yet"
+      generic #hover-card-cover:code @301,653,758,36
+       button #hover-card-cover:code:header @301,653,758,36 lb="Code" tab
+        image #hover-card-cover:code:header:chevron @313,664,14,14 deco
+        text @335,663,712,16 t="Code"
+       generic #hover-card-cover:code:wrap @301,689,758,0
+ group #hover-card-ada:card @301,285,274,142 lb="About Ada" ovl side="bottom"
+  generic @318,302,240,108
+   group @318,302,240,36 lb="Ada Lovelace, Available"
+    image @318,302,36,36 lb="Ada Lovelace, Available"
+     generic @318,302,36,36
+      text @327.26,312,17.49,16 t="AL"
+     generic @343,327,13,13
+      generic @345,329,9,9
+    generic @364,305,194,30
+     generic @364,305,194,16
+      text @364,305,81.91,16 t="Ada Lovelace"
+     text @364,322,194,13 t="@ada · Analyst"
+   text @318,346,240,36 t="Wrote the first program, for an engine that was never built."
+   generic @318,390,240,20
+    generic @318,390,51.06,20
+     text @327,393.5,33.06,13 t="Maths"
+    generic @373.06,390,60.36,20
+     text @382.06,393.5,42.36,13 t="Engines"

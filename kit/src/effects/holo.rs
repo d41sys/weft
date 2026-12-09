@@ -21,7 +21,7 @@ fn foil() -> [(f32, Color); 7] {
     ]
 }
 
-/// A holographic sheen (Once UI's `HoloFx`): bands of foil rainbow and a fine diagonal grain
+/// A holographic sheen: bands of foil rainbow and a fine diagonal grain
 /// over the content (lighting it on a dark page, tinting it on a light one), a streak of light
 /// across the foil, and a hot spot where the pointer is. Bound to an [`FxPointer`], the foil
 /// sweeps after the pointer and the streak further, on the theme's gentle spring, so the layers

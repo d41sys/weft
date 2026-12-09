@@ -234,129 +234,124 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 hov sc=0,0,0,257
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,254
    generic #content-top @272,60,816,0
-   generic @272,60,816,1085 hov
-    generic #page-scene @280,68,800,1069 hov
-     generic @280,68,800,95
+   generic @272,60,816,1082 hov
+    generic #page-scene @280,68,800,1066 hov
+     generic @280,68,800,92
       heading @280,68,800,34 t="Scene"
       text @280,110,800,22 t="A 3D viewport of one mesh, drawn on the CPU."
-      generic @280,140,800,23
-       generic @280,141.5,63.26,20
-        text @289,144.5,45.26,14 t="Modules"
-       text @351.26,143.5,93.94,16 t="weft_kit::Scene3D"
-       link #page-scene:once-ui @453.19,140,117.25,23 lb="Once UI docs" tab
-        generic @455.19,141,113.25,19
-         text @455.19,141,96.25,19 t="Once UI docs"
-         image @553.95,142.01,16.97,16.97 deco
-        generic @455.19,161,113.25,1
-     generic #scene-orbit @280,187,800,572 hov
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Orbit camera"
-       text @301,232,758,18 t="Drag orbits, the wheel or a pinch zooms; the arrows and + / - work with the focus."
-      generic @301,262,758,398 hov
-       generic @301,262,758,398 hov
-        generic @301,262,758,36
-         radiogroup #scene-mesh @301,262,234.4,36 lb="Mesh"
-          radio #scene-mesh:0 @305,266,74.8,28 lb="Torus" ck=false tab
-           text @324.81,272,35.17,16 t="Torus"
-          radio #scene-mesh:1 @380.8,266,74.8,28 lb="Sphere" ck tab
-           generic #scene-mesh:pill:1 @380.8,266,74.8,28
-           text @395.81,272,44.78,16 t="Sphere"
-          radio #scene-mesh:2 @456.6,266,74.8,28 lb="Cube" ck=false tab
-           text @477.49,272,33.03,16 t="Cube"
-         button #scene-reset @547.4,264,108.96,32 lb="Reset camera" tab
-          text @559.4,272,84.96,16 t="Reset camera"
-        image #scene-view @301,310,660,320 lb="3D preview" foc hov tab
-         generic #scene-view:drawing @302,311,660,320 hov
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco trim_end=1 trim_start=0
-          image @302,311,660,320 deco hov trim_end=1 trim_start=0
-        text #scene-info @301,642,758,18 t="Sphere · 320 triangles · yaw 45° pitch 25°"
-      generic @301,672,758,18
-       generic @301,672,758,18
-        text @301,672,7.31,18 t="•"
-        text @316.31,672,742.69,18 t="It is drawn on the CPU with flat light; mesh_version tells it when the mesh changed."
-      generic #scene-orbit:code @301,702,758,36
-       button #scene-orbit:code:header @301,702,758,36 lb="Code" tab
-        image #scene-orbit:code:header:chevron @313,713,14,14 deco
-        text @335,712,712,16 t="Code"
-       generic #scene-orbit:code:wrap @301,738,758,0
-     generic #scene-spin @280,783,800,354
-      generic @301,804,758,22
-       heading @301,804,758,22 t="Spin and colour"
-      generic @301,838,758,200
-       image #scene-spinner @301,838,240,200 lb="Spinning cube" tab
-        generic #scene-spinner:drawing @302,839,240,200
-         image @302,839,240,200 deco trim_end=1 trim_start=0
-         image @302,839,240,200 deco trim_end=1 trim_start=0
-         image @302,839,240,200 deco trim_end=1 trim_start=0
-         image @302,839,240,200 deco trim_end=1 trim_start=0
-         image @302,839,240,200 deco trim_end=1 trim_start=0
-      generic @301,1050,758,18
-       generic @301,1050,758,18
-        text @301,1050,7.31,18 t="•"
-        text @316.31,1050,742.69,18 t="spin turns the model by itself; under reduced motion it stays still."
-      generic #scene-spin:code @301,1080,758,36
-       button #scene-spin:code:header @301,1080,758,36 lb="Code" tab
-        image #scene-spin:code:header:chevron @313,1091,14,14 deco
-        text @335,1090,712,16 t="Code"
-       generic #scene-spin:code:wrap @301,1116,758,0
+      generic @280,140,800,20
+       generic @280,140,63.26,20
+        text @289,143,45.26,14 t="Modules"
+       text @351.26,142,93.94,16 t="weft_kit::Scene3D"
+     generic #scene-orbit @280,184,800,572 hov
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Orbit camera"
+       text @301,229,758,18 t="Drag orbits, the wheel or a pinch zooms; the arrows and + / - work with the focus."
+      generic @301,259,758,398 hov
+       generic @301,259,758,398 hov
+        generic @301,259,758,36
+         radiogroup #scene-mesh @301,259,234.4,36 lb="Mesh"
+          radio #scene-mesh:0 @305,263,74.8,28 lb="Torus" ck=false tab
+           text @324.81,269,35.17,16 t="Torus"
+          radio #scene-mesh:1 @380.8,263,74.8,28 lb="Sphere" ck tab
+           generic #scene-mesh:pill:1 @380.8,263,74.8,28
+           text @395.81,269,44.78,16 t="Sphere"
+          radio #scene-mesh:2 @456.6,263,74.8,28 lb="Cube" ck=false tab
+           text @477.49,269,33.03,16 t="Cube"
+         button #scene-reset @547.4,261,108.96,32 lb="Reset camera" tab
+          text @559.4,269,84.96,16 t="Reset camera"
+        image #scene-view @301,307,660,320 lb="3D preview" foc hov tab
+         generic #scene-view:drawing @302,308,660,320 hov
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco trim_end=1 trim_start=0
+          image @302,308,660,320 deco hov trim_end=1 trim_start=0
+        text #scene-info @301,639,758,18 t="Sphere · 320 triangles · yaw 45° pitch 25°"
+      generic @301,669,758,18
+       generic @301,669,758,18
+        text @301,669,7.31,18 t="•"
+        text @316.31,669,742.69,18 t="It is drawn on the CPU with flat light; mesh_version tells it when the mesh changed."
+      generic #scene-orbit:code @301,699,758,36
+       button #scene-orbit:code:header @301,699,758,36 lb="Code" tab
+        image #scene-orbit:code:header:chevron @313,710,14,14 deco
+        text @335,709,712,16 t="Code"
+       generic #scene-orbit:code:wrap @301,735,758,0
+     generic #scene-spin @280,780,800,354
+      generic @301,801,758,22
+       heading @301,801,758,22 t="Spin and colour"
+      generic @301,835,758,200
+       image #scene-spinner @301,835,240,200 lb="Spinning cube" tab
+        generic #scene-spinner:drawing @302,836,240,200
+         image @302,836,240,200 deco trim_end=1 trim_start=0
+         image @302,836,240,200 deco trim_end=1 trim_start=0
+         image @302,836,240,200 deco trim_end=1 trim_start=0
+         image @302,836,240,200 deco trim_end=1 trim_start=0
+         image @302,836,240,200 deco trim_end=1 trim_start=0
+      generic @301,1047,758,18
+       generic @301,1047,758,18
+        text @301,1047,7.31,18 t="•"
+        text @316.31,1047,742.69,18 t="spin turns the model by itself; under reduced motion it stays still."
+      generic #scene-spin:code @301,1077,758,36
+       button #scene-spin:code:header @301,1077,758,36 lb="Code" tab
+        image #scene-spin:code:header:chevron @313,1088,14,14 deco
+        text @335,1087,712,16 t="Code"
+       generic #scene-spin:code:wrap @301,1113,758,0

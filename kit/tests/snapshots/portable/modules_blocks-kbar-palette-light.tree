@@ -236,67 +236,62 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,664
-    generic #page-kbar @280,68,800,648
-     generic @280,68,800,95
+   generic @272,60,816,661
+    generic #page-kbar @280,68,800,645
+     generic @280,68,800,92
       heading @280,68,800,34 t="Kbar"
       text @280,110,800,22 t="A command palette opened with Cmd+K."
-      generic @280,140,800,23
-       generic @280,141.5,63.26,20
-        text @289,144.5,45.26,14 t="Modules"
-       text @351.26,143.5,135.63,16 t="weft_kit::CommandPalette"
-       text @494.89,143.5,99.85,16 t="weft_kit::Command"
-       link #page-kbar:once-ui @602.74,140,117.25,23 lb="Once UI docs" tab
-        generic @604.74,141,113.25,19
-         text @604.74,141,96.25,19 t="Once UI docs"
-         image @703.5,142.01,16.97,16.97 deco
-        generic @604.74,161,113.25,1
-     generic #kbar-palette @280,187,800,210
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Palette"
-       text @301,232,758,18 t="A modal Command box over a dimmed scrim; Escape or a press outside closes it."
-      generic @301,262,758,36
-       generic @301,262,758,36
-        button #kbar-open @301,262,159.05,36 lb="Open the palette" tab
-         image @317,272,16,16 deco
-         text @341,272,103.05,16 t="Open the palette"
-        text #kbar-last @472.05,271,75.55,18 t="Ran settings"
-      generic @301,310,758,18
-       generic @301,310,758,18
-        text @301,310,7.31,18 t="•"
-        text @316.31,310,742.69,18 t="CommandPalette::build returns the scrim and the dialog; lay both over the window."
-      generic #kbar-palette:code @301,340,758,36
-       button #kbar-palette:code:header @301,340,758,36 lb="Code" tab
-        image #kbar-palette:code:header:chevron @313,351,14,14 deco
-        text @335,350,712,16 t="Code"
-       generic #kbar-palette:code:wrap @301,376,758,0
-     generic #kbar-inline @280,421,800,295
-      generic @301,442,758,42
-       heading @301,442,758,22 t="Inline command box"
-       text @301,466,758,18 t="The same list, in the page: type to filter, arrows to move, Enter to run."
-      generic @301,496,758,121
-       generic @301,496,758,121
-        group #kbar-command @310,505,740,103 lb="Command menu"
-         generic @311,506,738,40
-          image @323,518.5,15,15 deco
-          combobox #kbar-command:search @346,506,691,40 lb="Command search" v="preferences" ph="Search commands…" sel=[11,11] caret=11 tab sc=0,0,0,0 end
-         generic @311,546,738,1
-         listbox #kbar-command:list @311,547,738,60 sc=0,0,0,0 end
-          heading @315,551,730,24 t="Navigation"
-          option #kbar-command:item:settings @315,575,730,28 lb="Open settings" tab
-           generic @325,581,16,16
-            image @326,582,14,14 deco
-           text @349,581,648.51,16 t="Open settings"
-           group @1021.51,582,13.49,14 lb="⌘ ," t="⌘ ,"
-      generic @301,629,758,18
-       generic @301,629,758,18
-        text @301,629,7.31,18 t="•"
-        text @316.31,629,742.69,18 t="Keywords match as well as the label; a disabled item is shown but cannot run."
-      generic #kbar-inline:code @301,659,758,36
-       button #kbar-inline:code:header @301,659,758,36 lb="Code" tab
-        image #kbar-inline:code:header:chevron @313,670,14,14 deco
-        text @335,669,712,16 t="Code"
-       generic #kbar-inline:code:wrap @301,695,758,0
+      generic @280,140,800,20
+       generic @280,140,63.26,20
+        text @289,143,45.26,14 t="Modules"
+       text @351.26,142,135.63,16 t="weft_kit::CommandPalette"
+       text @494.89,142,99.85,16 t="weft_kit::Command"
+     generic #kbar-palette @280,184,800,210
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Palette"
+       text @301,229,758,18 t="A modal Command box over a dimmed scrim; Escape or a press outside closes it."
+      generic @301,259,758,36
+       generic @301,259,758,36
+        button #kbar-open @301,259,159.05,36 lb="Open the palette" tab
+         image @317,269,16,16 deco
+         text @341,269,103.05,16 t="Open the palette"
+        text #kbar-last @472.05,268,75.55,18 t="Ran settings"
+      generic @301,307,758,18
+       generic @301,307,758,18
+        text @301,307,7.31,18 t="•"
+        text @316.31,307,742.69,18 t="CommandPalette::build returns the scrim and the dialog; lay both over the window."
+      generic #kbar-palette:code @301,337,758,36
+       button #kbar-palette:code:header @301,337,758,36 lb="Code" tab
+        image #kbar-palette:code:header:chevron @313,348,14,14 deco
+        text @335,347,712,16 t="Code"
+       generic #kbar-palette:code:wrap @301,373,758,0
+     generic #kbar-inline @280,418,800,295
+      generic @301,439,758,42
+       heading @301,439,758,22 t="Inline command box"
+       text @301,463,758,18 t="The same list, in the page: type to filter, arrows to move, Enter to run."
+      generic @301,493,758,121
+       generic @301,493,758,121
+        group #kbar-command @310,502,740,103 lb="Command menu"
+         generic @311,503,738,40
+          image @323,515.5,15,15 deco
+          combobox #kbar-command:search @346,503,691,40 lb="Command search" v="preferences" ph="Search commands…" sel=[11,11] caret=11 tab sc=0,0,0,0 end
+         generic @311,543,738,1
+         listbox #kbar-command:list @311,544,738,60 sc=0,0,0,0 end
+          heading @315,548,730,24 t="Navigation"
+          option #kbar-command:item:settings @315,572,730,28 lb="Open settings" tab
+           generic @325,578,16,16
+            image @326,579,14,14 deco
+           text @349,578,648.51,16 t="Open settings"
+           group @1021.51,579,13.49,14 lb="⌘ ," t="⌘ ,"
+      generic @301,626,758,18
+       generic @301,626,758,18
+        text @301,626,7.31,18 t="•"
+        text @316.31,626,742.69,18 t="Keywords match as well as the label; a disabled item is shown but cannot run."
+      generic #kbar-inline:code @301,656,758,36
+       button #kbar-inline:code:header @301,656,758,36 lb="Code" tab
+        image #kbar-inline:code:header:chevron @313,667,14,14 deco
+        text @335,666,712,16 t="Code"
+       generic #kbar-inline:code:wrap @301,692,758,0
  generic #kbar-dialog:scrim @0,0,1100,900 ovl
  dialog #kbar-dialog @294,314,512,272 lb="Command palette" ovl
   group #kbar-dialog:cmd @294,314,512,272 lb="Command menu"

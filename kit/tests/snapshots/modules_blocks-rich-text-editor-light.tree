@@ -234,95 +234,90 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,10
+  generic #content-scroll @272,60,816,828 sc=0,0,0,8
    generic #content-top @272,60,816,0
-   generic @272,60,816,838
-    generic #page-rich-text-editor @280,68,800,822
-     generic @280,68,800,94
+   generic @272,60,816,836
+    generic #page-rich-text-editor @280,68,800,820
+     generic @280,68,800,92
       heading @280,68,800,34 t="RichTextEditor"
       text @280,110,800,22 t="A Markdown editor."
-      generic @280,140,800,22
-       generic @280,141,63.6,20
-        text @289,144.5,45.6,13 t="Modules"
-       text @351.6,143,163.2,16 t="weft_kit::RichTextEditor"
-       text @522.79,143,170,16 t="weft_kit::RichTextToolbar"
-       link #page-rich-text-editor:once-ui @700.79,140,114.84,22 lb="Once UI docs" tab
-        generic @702.79,141,110.84,18
-         text @702.79,141,93.84,18 t="Once UI docs"
-         image @799.15,141.51,16.97,16.97 deco
-        generic @702.79,160,110.84,1
-     generic #rich-text-editor-switch @280,186,800,371
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Source and preview"
-       text @301,231,758,18 t="A toolbar over the Markdown source, with a switch to its preview."
-      generic @301,261,758,197
-       generic @301,261,758,197
-        generic #rich-editor @301,261,758,171
-         generic @301,261,758,34
-          toolbar #rich-editor:toolbar @301,261,247,34 lb="Formatting"
-           button #rich-editor:toolbar:bold @304,264,28,28 lb="Bold" ck=false tab
-            image @311,271,14,14 deco
-           button #rich-editor:toolbar:italic @334,264,28,28 lb="Italic" ck=false tab
-            image @341,271,14,14 deco
-           button #rich-editor:toolbar:strike @364,264,28,28 lb="Strikethrough" ck=false tab
-            image @371,271,14,14 deco
-           button #rich-editor:toolbar:code @394,264,28,28 lb="Code" ck=false tab
-            image @401,271,14,14 deco
-           button #rich-editor:toolbar:link @424,264,28,28 lb="Link" ck=false tab
-            image @431,271,14,14 deco
-           generic @454,264,1,28
-           button #rich-editor:toolbar:heading @457,264,28,28 lb="Heading" ck=false tab
-            image @464,271,14,14 deco
-           button #rich-editor:toolbar:quote @487,264,28,28 lb="Quote" ck=false tab
-            image @494,271,14,14 deco
-           button #rich-editor:toolbar:list @517,264,28,28 lb="List" ck=false tab
-            image @524,271,14,14 deco
-          generic @556,278,320.8,0
-          radiogroup #rich-editor:mode @884.8,264,174.2,28 lb="View"
-           radio #rich-editor:mode:0 @888.8,268,82.6,20 lb="Write" ck tab
-            generic #rich-editor:mode:pill:0 @888.8,268,82.6,20
-            text @913.2,270,33.79,16 t="Write"
-           radio #rich-editor:mode:1 @972.4,268,82.6,20 lb="Preview" ck=false tab
-            text @989.23,270,48.93,16 t="Preview"
-         generic @301,303,758,129
-          textbox #rich-editor:source @301,303,758,129 lb="Release notes" v="# Release notes\n\nThe **canvas** snaps to edges, and the *map* draws bundled tiles.\n\n- Faster startup\n- Smaller binary\n" ph="Write in Markdown…" sel=[118,118] caret=118 multi tab sc=0,0,0,0 end
-        text #rich-text-editor-words @301,440,758,18 t="20 words"
-      generic @301,470,758,18
-       generic @301,470,758,18
-        text @301,470,6.06,18 t="•"
-        text @315.06,470,743.94,18 t="The button of a format that holds around the caret is lit."
-      generic #rich-text-editor-switch:code @301,500,758,36
-       button #rich-text-editor-switch:code:header @301,500,758,36 lb="Code" tab
-        image #rich-text-editor-switch:code:header:chevron @313,511,14,14 deco
-        text @335,510,712,16 t="Code"
-       generic #rich-text-editor-switch:code:wrap @301,536,758,0
-     generic #rich-text-editor-split @280,581,800,309
-      generic @301,602,758,42
-       heading @301,602,758,22 t="Split"
-       text @301,626,758,18 t="The source and the live preview side by side."
-      generic @301,656,758,165
-       generic #rich-editor-split @301,656,758,165
-        generic @301,656,758,34
-         toolbar #rich-editor-split:toolbar @301,656,85,34 lb="Formatting"
-          button #rich-editor-split:toolbar:bold @304,661,24,24 lb="Bold" ck=false tab
-           image @309,666,14,14 deco
-          button #rich-editor-split:toolbar:italic @330,661,24,24 lb="Italic" ck=false tab
-           image @335,666,14,14 deco
-          generic @356,659,1,28
-          button #rich-editor-split:toolbar:quote @359,661,24,24 lb="Quote" ck=false tab
-           image @364,666,14,14 deco
-        generic @301,698,758,123
-         textbox #rich-editor-split:source @301,698,372,123 lb="Meeting notes" v="## Meeting\n\nShip on **Friday**; see `CHANGELOG.md`.\n\n> Keep the scope small.\n" sel=[77,77] caret=77 multi tab sc=0,0,0,0 end
-         generic #rich-editor-split:preview-frame @685,698,374,123
-          generic #rich-editor-split:preview @698,711,348,97
-           heading #rich-editor-split:preview/b1 @698,711,348,28 t="Meeting"
-           text #rich-editor-split:preview/b2 @698,751,348,23 t="Ship on Friday; see CHANGELOG.md."
-           generic #rich-editor-split:preview/b3 @698,786,348,22
-            generic #rich-editor-split:preview/b3/bar @698,786,3,22
-            generic #rich-editor-split:preview/b3/body @713,786,333,22
-             text #rich-editor-split:preview/b3/0 @713,786,333,22 t="Keep the scope small."
-      generic #rich-text-editor-split:code @301,833,758,36
-       button #rich-text-editor-split:code:header @301,833,758,36 lb="Code" tab
-        image #rich-text-editor-split:code:header:chevron @313,844,14,14 deco
-        text @335,843,712,16 t="Code"
-       generic #rich-text-editor-split:code:wrap @301,869,758,0
+      generic @280,140,800,20
+       generic @280,140,63.6,20
+        text @289,143.5,45.6,13 t="Modules"
+       text @351.6,142,163.2,16 t="weft_kit::RichTextEditor"
+       text @522.79,142,170,16 t="weft_kit::RichTextToolbar"
+     generic #rich-text-editor-switch @280,184,800,371
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Source and preview"
+       text @301,229,758,18 t="A toolbar over the Markdown source, with a switch to its preview."
+      generic @301,259,758,197
+       generic @301,259,758,197
+        generic #rich-editor @301,259,758,171
+         generic @301,259,758,34
+          toolbar #rich-editor:toolbar @301,259,247,34 lb="Formatting"
+           button #rich-editor:toolbar:bold @304,262,28,28 lb="Bold" ck=false tab
+            image @311,269,14,14 deco
+           button #rich-editor:toolbar:italic @334,262,28,28 lb="Italic" ck=false tab
+            image @341,269,14,14 deco
+           button #rich-editor:toolbar:strike @364,262,28,28 lb="Strikethrough" ck=false tab
+            image @371,269,14,14 deco
+           button #rich-editor:toolbar:code @394,262,28,28 lb="Code" ck=false tab
+            image @401,269,14,14 deco
+           button #rich-editor:toolbar:link @424,262,28,28 lb="Link" ck=false tab
+            image @431,269,14,14 deco
+           generic @454,262,1,28
+           button #rich-editor:toolbar:heading @457,262,28,28 lb="Heading" ck=false tab
+            image @464,269,14,14 deco
+           button #rich-editor:toolbar:quote @487,262,28,28 lb="Quote" ck=false tab
+            image @494,269,14,14 deco
+           button #rich-editor:toolbar:list @517,262,28,28 lb="List" ck=false tab
+            image @524,269,14,14 deco
+          generic @556,276,320.8,0
+          radiogroup #rich-editor:mode @884.8,262,174.2,28 lb="View"
+           radio #rich-editor:mode:0 @888.8,266,82.6,20 lb="Write" ck tab
+            generic #rich-editor:mode:pill:0 @888.8,266,82.6,20
+            text @913.2,268,33.79,16 t="Write"
+           radio #rich-editor:mode:1 @972.4,266,82.6,20 lb="Preview" ck=false tab
+            text @989.23,268,48.93,16 t="Preview"
+         generic @301,301,758,129
+          textbox #rich-editor:source @301,301,758,129 lb="Release notes" v="# Release notes\n\nThe **canvas** snaps to edges, and the *map* draws bundled tiles.\n\n- Faster startup\n- Smaller binary\n" ph="Write in Markdown…" sel=[118,118] caret=118 multi tab sc=0,0,0,0 end
+        text #rich-text-editor-words @301,438,758,18 t="20 words"
+      generic @301,468,758,18
+       generic @301,468,758,18
+        text @301,468,6.06,18 t="•"
+        text @315.06,468,743.94,18 t="The button of a format that holds around the caret is lit."
+      generic #rich-text-editor-switch:code @301,498,758,36
+       button #rich-text-editor-switch:code:header @301,498,758,36 lb="Code" tab
+        image #rich-text-editor-switch:code:header:chevron @313,509,14,14 deco
+        text @335,508,712,16 t="Code"
+       generic #rich-text-editor-switch:code:wrap @301,534,758,0
+     generic #rich-text-editor-split @280,579,800,309
+      generic @301,600,758,42
+       heading @301,600,758,22 t="Split"
+       text @301,624,758,18 t="The source and the live preview side by side."
+      generic @301,654,758,165
+       generic #rich-editor-split @301,654,758,165
+        generic @301,654,758,34
+         toolbar #rich-editor-split:toolbar @301,654,85,34 lb="Formatting"
+          button #rich-editor-split:toolbar:bold @304,659,24,24 lb="Bold" ck=false tab
+           image @309,664,14,14 deco
+          button #rich-editor-split:toolbar:italic @330,659,24,24 lb="Italic" ck=false tab
+           image @335,664,14,14 deco
+          generic @356,657,1,28
+          button #rich-editor-split:toolbar:quote @359,659,24,24 lb="Quote" ck=false tab
+           image @364,664,14,14 deco
+        generic @301,696,758,123
+         textbox #rich-editor-split:source @301,696,372,123 lb="Meeting notes" v="## Meeting\n\nShip on **Friday**; see `CHANGELOG.md`.\n\n> Keep the scope small.\n" sel=[77,77] caret=77 multi tab sc=0,0,0,0 end
+         generic #rich-editor-split:preview-frame @685,696,374,123
+          generic #rich-editor-split:preview @698,709,348,97
+           heading #rich-editor-split:preview/b1 @698,709,348,28 t="Meeting"
+           text #rich-editor-split:preview/b2 @698,749,348,23 t="Ship on Friday; see CHANGELOG.md."
+           generic #rich-editor-split:preview/b3 @698,784,348,22
+            generic #rich-editor-split:preview/b3/bar @698,784,3,22
+            generic #rich-editor-split:preview/b3/body @713,784,333,22
+             text #rich-editor-split:preview/b3/0 @713,784,333,22 t="Keep the scope small."
+      generic #rich-text-editor-split:code @301,831,758,36
+       button #rich-text-editor-split:code:header @301,831,758,36 lb="Code" tab
+        image #rich-text-editor-split:code:header:chevron @313,842,14,14 deco
+        text @335,841,712,16 t="Code"
+       generic #rich-text-editor-split:code:wrap @301,867,758,0

@@ -106,94 +106,89 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,823
-    generic #page-marquee @280,68,800,807
-     generic @280,68,800,95
+   generic @272,60,816,820
+    generic #page-marquee @280,68,800,804
+     generic @280,68,800,92
       heading @280,68,800,34 t="Marquee"
       text @280,110,800,22 t="A strip of items that scrolls along by itself, with buttons to step it."
-      generic @280,140,800,23
-       generic @280,141.5,63.89,20
-        text @289,144.5,45.89,14 t="Scrolling"
-       text @351.89,143.5,116.98,16 t="weft_kit::MarqueeStrip"
-       link #page-marquee:once-ui @476.87,140,117.25,23 lb="Once UI docs" tab
-        generic @478.87,141,113.25,19
-         text @478.87,141,96.25,19 t="Once UI docs"
-         image @577.63,142.01,16.97,16.97 deco
-        generic @478.87,161,113.25,1
-     generic #marquee-strip @280,187,800,362
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Showcase strip"
-       text @301,232,758,18 t="Steps a card at a time on a spring, and draws nothing while it rests."
-      generic @301,262,758,188
-       generic @301,262,758,188
-        generic #marquee-demo @301,262,758,158
-         generic @318,279,724,28
-          text @318,285,107.47,16 t="Live benchmarks"
-          text @433.47,286,68.91,14 t="Window 2 / 6"
-          generic @510.38,293,459.62,0
-          button #marquee-demo-left @978,279,28,28 lb="Shift left" tab
-           image @985,286,14,14 deco
-          button #marquee-demo-right @1014,279,28,28 lb="Shift right" tab
-           image @1021,286,14,14 deco
-         generic #marquee-demo-strip @318,319,724,84
-          button #marquee-demo-card-1 @318,319,250.92,84 lb="One-pass flex" tab
-           generic @331,332,224.92,14
-            image @331,332,14,14 deco
-            text @351,332,34.9,14 t="Layout"
-           text @331,352,224.92,16 t="One-pass flex"
-           text @331,374,224.92,16 t="0.4 ms"
-          button #marquee-demo-card-2 @578.92,319,234.08,84 lb="Live tokens" tab
-           generic @591.92,332,208.08,14
-            image @591.92,332,14,14 deco
-            text @611.92,332,41.87,14 t="Themes"
-           text @591.92,352,208.08,16 t="Live tokens"
-           text @591.92,374,208.08,16 t="3 sets"
-          button #marquee-demo-card-3 @823,319,219,84 lb="Goldens" tab
-           generic @836,332,193,14
-            image @836,332,14,14 deco
-            text @856,332,36.29,14 t="Scripts"
-           text @836,352,193,16 t="Goldens"
-           text @836,374,193,16 t="340 runs"
-        generic @301,432,758,18
-         text #marquee-note @301,432,162.61,18 t="Picked card 3, from card 2"
-      generic @301,462,758,18
-       generic @301,462,758,18
-        text @301,462,7.31,18 t="•"
-        text @316.31,462,742.69,18 t="The step buttons are keyed <key>-left and <key>-right; it wraps round."
-      generic #marquee-strip:code @301,492,758,36
-       button #marquee-strip:code:header @301,492,758,36 lb="Code" tab
-        image #marquee-strip:code:header:chevron @313,503,14,14 deco
-        text @335,502,712,16 t="Code"
-       generic #marquee-strip:code:wrap @301,528,758,0
-     generic #marquee-two @280,573,800,302
-      generic @301,594,758,42
-       heading @301,594,758,22 t="Two at a time"
-       text @301,618,758,18 t="visible_count sets how many cards show at once (3 by default)."
-      generic @301,648,758,158
-       generic #marquee-narrow @301,648,758,158
-        generic @318,665,724,28
-         text @318,671,107.47,16 t="Live benchmarks"
-         text @433.47,672,68.91,14 t="Window 2 / 6"
-         generic @510.38,679,459.62,0
-         button #marquee-narrow-left @978,665,28,28 lb="Shift left" tab
-          image @985,672,14,14 deco
-         button #marquee-narrow-right @1014,665,28,28 lb="Shift right" tab
-          image @1021,672,14,14 deco
-        generic #marquee-narrow-strip @318,705,724,84
-         generic #marquee-narrow-card-1 @318,705,365.42,84
-          generic @331,718,339.42,14
-           image @331,718,14,14 deco
-           text @351,718,34.9,14 t="Layout"
-          text @331,738,339.42,16 t="One-pass flex"
-          text @331,760,339.42,16 t="0.4 ms"
-         generic #marquee-narrow-card-2 @693.42,705,348.58,84
-          generic @706.42,718,322.58,14
-           image @706.42,718,14,14 deco
-           text @726.42,718,41.87,14 t="Themes"
-          text @706.42,738,322.58,16 t="Live tokens"
-          text @706.42,760,322.58,16 t="3 sets"
-      generic #marquee-two:code @301,818,758,36
-       button #marquee-two:code:header @301,818,758,36 lb="Code" tab
-        image #marquee-two:code:header:chevron @313,829,14,14 deco
-        text @335,828,712,16 t="Code"
-       generic #marquee-two:code:wrap @301,854,758,0
+      generic @280,140,800,20
+       generic @280,140,63.89,20
+        text @289,143,45.89,14 t="Scrolling"
+       text @351.89,142,116.98,16 t="weft_kit::MarqueeStrip"
+     generic #marquee-strip @280,184,800,362
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Showcase strip"
+       text @301,229,758,18 t="Steps a card at a time on a spring, and draws nothing while it rests."
+      generic @301,259,758,188
+       generic @301,259,758,188
+        generic #marquee-demo @301,259,758,158
+         generic @318,276,724,28
+          text @318,282,107.47,16 t="Live benchmarks"
+          text @433.47,283,68.91,14 t="Window 2 / 6"
+          generic @510.38,290,459.62,0
+          button #marquee-demo-left @978,276,28,28 lb="Shift left" tab
+           image @985,283,14,14 deco
+          button #marquee-demo-right @1014,276,28,28 lb="Shift right" tab
+           image @1021,283,14,14 deco
+         generic #marquee-demo-strip @318,316,724,84
+          button #marquee-demo-card-1 @318,316,250.92,84 lb="One-pass flex" tab
+           generic @331,329,224.92,14
+            image @331,329,14,14 deco
+            text @351,329,34.9,14 t="Layout"
+           text @331,349,224.92,16 t="One-pass flex"
+           text @331,371,224.92,16 t="0.4 ms"
+          button #marquee-demo-card-2 @578.92,316,234.08,84 lb="Live tokens" tab
+           generic @591.92,329,208.08,14
+            image @591.92,329,14,14 deco
+            text @611.92,329,41.87,14 t="Themes"
+           text @591.92,349,208.08,16 t="Live tokens"
+           text @591.92,371,208.08,16 t="3 sets"
+          button #marquee-demo-card-3 @823,316,219,84 lb="Goldens" tab
+           generic @836,329,193,14
+            image @836,329,14,14 deco
+            text @856,329,36.29,14 t="Scripts"
+           text @836,349,193,16 t="Goldens"
+           text @836,371,193,16 t="340 runs"
+        generic @301,429,758,18
+         text #marquee-note @301,429,162.61,18 t="Picked card 3, from card 2"
+      generic @301,459,758,18
+       generic @301,459,758,18
+        text @301,459,7.31,18 t="•"
+        text @316.31,459,742.69,18 t="The step buttons are keyed <key>-left and <key>-right; it wraps round."
+      generic #marquee-strip:code @301,489,758,36
+       button #marquee-strip:code:header @301,489,758,36 lb="Code" tab
+        image #marquee-strip:code:header:chevron @313,500,14,14 deco
+        text @335,499,712,16 t="Code"
+       generic #marquee-strip:code:wrap @301,525,758,0
+     generic #marquee-two @280,570,800,302
+      generic @301,591,758,42
+       heading @301,591,758,22 t="Two at a time"
+       text @301,615,758,18 t="visible_count sets how many cards show at once (3 by default)."
+      generic @301,645,758,158
+       generic #marquee-narrow @301,645,758,158
+        generic @318,662,724,28
+         text @318,668,107.47,16 t="Live benchmarks"
+         text @433.47,669,68.91,14 t="Window 2 / 6"
+         generic @510.38,676,459.62,0
+         button #marquee-narrow-left @978,662,28,28 lb="Shift left" tab
+          image @985,669,14,14 deco
+         button #marquee-narrow-right @1014,662,28,28 lb="Shift right" tab
+          image @1021,669,14,14 deco
+        generic #marquee-narrow-strip @318,702,724,84
+         generic #marquee-narrow-card-1 @318,702,365.42,84
+          generic @331,715,339.42,14
+           image @331,715,14,14 deco
+           text @351,715,34.9,14 t="Layout"
+          text @331,735,339.42,16 t="One-pass flex"
+          text @331,757,339.42,16 t="0.4 ms"
+         generic #marquee-narrow-card-2 @693.42,702,348.58,84
+          generic @706.42,715,322.58,14
+           image @706.42,715,14,14 deco
+           text @726.42,715,41.87,14 t="Themes"
+          text @706.42,735,322.58,16 t="Live tokens"
+          text @706.42,757,322.58,16 t="3 sets"
+      generic #marquee-two:code @301,815,758,36
+       button #marquee-two:code:header @301,815,758,36 lb="Code" tab
+        image #marquee-two:code:header:chevron @313,826,14,14 deco
+        text @335,825,712,16 t="Code"
+       generic #marquee-two:code:wrap @301,851,758,0

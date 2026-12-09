@@ -194,62 +194,57 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,558
-    generic #page-select @280,68,800,542
-     generic @280,68,800,94
+   generic @272,60,816,556
+    generic #page-select @280,68,800,540
+     generic @280,68,800,92
       heading @280,68,800,34 t="Select"
       text @280,110,800,22 t="One choice from a list in a dropdown."
-      generic @280,140,800,22
-       generic @280,141,92.59,20
-        text @289,144.5,74.59,13 t="Form controls"
-       text @380.59,143,108.8,16 t="weft_kit::Select"
-       link #page-select:once-ui @497.39,140,114.84,22 lb="Once UI docs" tab
-        generic @499.39,141,110.84,18
-         text @499.39,141,93.84,18 t="Once UI docs"
-         image @595.75,141.51,16.97,16.97 deco
-        generic @499.39,160,110.84,1
-     generic #select-basic @280,186,800,210
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Basic"
-       text @301,231,758,18 t="A button that opens a list of options; the arrow keys walk it and Enter chooses."
-      generic @301,261,758,66
-       generic @301,261,758,66
-        combobox #select-region @301,261,280,36 lb="Choose a region" tab
-         text @314,271.5,232,15 t="Choose a region"
-         image @554,272,14,14 deco
-        text #select-readout @301,309,758,18 t="Region: none"
-      generic #select-basic:code @301,339,758,36
-       button #select-basic:code:header @301,339,758,36 lb="Code" tab
-        image #select-basic:code:header:chevron @313,350,14,14 deco
-        text @335,349,712,16 t="Code"
-       generic #select-basic:code:wrap @301,375,758,0
-     generic #select-groups @280,420,800,190
-      generic @301,441,758,22
-       heading @301,441,758,22 t="Groups, separators and disabled options"
-      generic @301,475,758,36
-       combobox #select-theme @301,475,280,36 lb="System" tab
-        text @314,485.5,232,15 t="System"
-        image @554,486,14,14 deco
-      generic @301,523,758,18
-       generic @301,523,758,18
-        text @301,523,6.06,18 t="•"
-        text @315.06,523,743.94,18 t="Options are counted from 0 in the order they are added, headings and separators left out."
-      generic #select-groups:code @301,553,758,36
-       button #select-groups:code:header @301,553,758,36 lb="Code" tab
-        image #select-groups:code:header:chevron @313,564,14,14 deco
-        text @335,563,712,16 t="Code"
-       generic #select-groups:code:wrap @301,589,758,0
- listbox #select-region:list @301,301,280,122 ovl side="bottom"
-  generic @306,306,270,112
-   option #select-region:list:0 @306,306,270,28 lb="Europe" foc tab
-    generic @316,312,16,16
-    text @340,312,226,16 t="Europe"
-   option #select-region:list:1 @306,334,270,28 lb="North America" tab
-    generic @316,340,16,16
-    text @340,340,226,16 t="North America"
-   option #select-region:list:2 @306,362,270,28 lb="South America" tab
-    generic @316,368,16,16
-    text @340,368,226,16 t="South America"
-   option #select-region:list:3 @306,390,270,28 lb="Asia Pacific" tab
-    generic @316,396,16,16
-    text @340,396,226,16 t="Asia Pacific"
+      generic @280,140,800,20
+       generic @280,140,92.59,20
+        text @289,143.5,74.59,13 t="Form controls"
+       text @380.59,142,108.8,16 t="weft_kit::Select"
+     generic #select-basic @280,184,800,210
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Basic"
+       text @301,229,758,18 t="A button that opens a list of options; the arrow keys walk it and Enter chooses."
+      generic @301,259,758,66
+       generic @301,259,758,66
+        combobox #select-region @301,259,280,36 lb="Choose a region" tab
+         text @314,269.5,232,15 t="Choose a region"
+         image @554,270,14,14 deco
+        text #select-readout @301,307,758,18 t="Region: none"
+      generic #select-basic:code @301,337,758,36
+       button #select-basic:code:header @301,337,758,36 lb="Code" tab
+        image #select-basic:code:header:chevron @313,348,14,14 deco
+        text @335,347,712,16 t="Code"
+       generic #select-basic:code:wrap @301,373,758,0
+     generic #select-groups @280,418,800,190
+      generic @301,439,758,22
+       heading @301,439,758,22 t="Groups, separators and disabled options"
+      generic @301,473,758,36
+       combobox #select-theme @301,473,280,36 lb="System" tab
+        text @314,483.5,232,15 t="System"
+        image @554,484,14,14 deco
+      generic @301,521,758,18
+       generic @301,521,758,18
+        text @301,521,6.06,18 t="•"
+        text @315.06,521,743.94,18 t="Options are counted from 0 in the order they are added, headings and separators left out."
+      generic #select-groups:code @301,551,758,36
+       button #select-groups:code:header @301,551,758,36 lb="Code" tab
+        image #select-groups:code:header:chevron @313,562,14,14 deco
+        text @335,561,712,16 t="Code"
+       generic #select-groups:code:wrap @301,587,758,0
+ listbox #select-region:list @301,299,280,122 ovl side="bottom"
+  generic @306,304,270,112
+   option #select-region:list:0 @306,304,270,28 lb="Europe" foc tab
+    generic @316,310,16,16
+    text @340,310,226,16 t="Europe"
+   option #select-region:list:1 @306,332,270,28 lb="North America" tab
+    generic @316,338,16,16
+    text @340,338,226,16 t="North America"
+   option #select-region:list:2 @306,360,270,28 lb="South America" tab
+    generic @316,366,16,16
+    text @340,366,226,16 t="South America"
+   option #select-region:list:3 @306,388,270,28 lb="Asia Pacific" tab
+    generic @316,394,16,16
+    text @340,394,226,16 t="Asia Pacific"

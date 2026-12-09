@@ -234,92 +234,87 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,92
+  generic #content-scroll @272,60,816,828 sc=0,0,0,90
    generic #content-top @272,60,816,0
-   generic @272,60,816,920
-    generic #page-settings-blocks @280,68,800,904
-     generic @280,68,800,94
+   generic @272,60,816,918
+    generic #page-settings-blocks @280,68,800,902
+     generic @280,68,800,92
       heading @280,68,800,34 t="SettingsBlocks"
-      text @280,110,800,22 t="A settings page (Once UI's settings blocks)."
-      generic @280,140,800,22
-       generic @280,141,63.6,20
-        text @289,144.5,45.6,13 t="Modules"
-       text @351.6,143,163.2,16 t="weft_kit::SettingsBlocks"
-       link #page-settings-blocks:once-ui @522.79,140,114.84,22 lb="Once UI docs" tab
-        generic @524.79,141,110.84,18
-         text @524.79,141,93.84,18 t="Once UI docs"
-         image @621.15,141.51,16.97,16.97 deco
-        generic @524.79,160,110.84,1
-     generic #settings-blocks-basic @280,186,800,786
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Profile, security and a danger zone"
-       text @301,231,758,18 t="Sections of label-and-control rows, the danger zone last, and a save bar that shows once something changed."
-      generic @301,261,758,590
-       generic @301,261,758,590
-        group #settings @301,261,758,560
-         generic #settings:sections @301,261,758,498 sc=0,0,0,0 end
-          generic @301,261,758,159
-           generic @301,261,758,33
-            heading @301,261,758,18 t="Profile"
-            text @301,281,758,13 t="How others see you."
-           generic #settings-profile @301,302,758,118
-            generic @302,303,756,60
-             generic @318,325,468,16
-              text @318,325,468,16 t="Name"
-             generic #settings-name @802,315,240,36
-              textbox #settings-name:input @814,316,216,34 lb="Name" v="Ada Lovelace" ph="" sel=[12,12] caret=12 tab sc=0,0,0,0 end
-            generic @302,363,756,1
-            generic @302,364,756,55
-             generic @318,376,672,31
-              text @318,376,672,16 t="Email alerts"
-              text @318,394,672,13 t="A message when someone mentions you."
-             switch #settings-alerts @1006,381.5,36,20 lb="Email alerts" ck tab
-              generic @1006,381.5,36,20
-               generic #settings-alerts:pre @1009,391.5,16,0
-               generic #settings-alerts:knob @1025,384.5,14,14
-               generic #settings-alerts:post @1039,391.5,0,0
-          generic @301,452,758,83
-           generic @301,452,758,18
-            heading @301,452,758,18 t="Sign-in and security"
-           generic #settings-security @301,478,758,57
-            generic @302,479,756,55
-             generic @318,491,672,31
-              text @318,491,672,16 t="Two-factor authentication"
-              text @318,509,672,13 t="Ask for a code from your phone at sign-in."
-             switch #settings-2fa @1006,496.5,36,20 lb="Two-factor authentication" ck tab
-              generic @1006,496.5,36,20
-               generic #settings-2fa:pre @1009,506.5,16,0
-               generic #settings-2fa:knob @1025,499.5,14,14
-               generic #settings-2fa:post @1039,506.5,0,0
-          generic @301,567,758,88
-           generic @301,567,758,18
-            heading @301,567,758,18 t="Danger zone"
-           generic #settings-danger @301,593,758,62
-            generic @302,594,756,60
-             generic @318,608.5,635.84,31
-              text @318,608.5,635.84,16 t="Delete account"
-              text @318,626.5,635.84,13 t="This cannot be undone."
-             button #settings-delete @969.84,606,72.16,36 lb="Delete" tab
-              text @985.84,616,40.16,16 t="Delete"
-         status #settings-save @301,775,758,46 lb="Unsaved changes"
-          status @314,791,14,14 lb="Warning"
-           generic @314,791,14,14
-            generic @317,794,8,8
-          text @336,790,518.82,16 t="Unsaved changes"
-          button #settings-save:discard @862.82,782,71.38,32 lb="Discard" tab
-           text @874.82,790,47.38,16 t="Discard"
-          button #settings-save:save @942.19,782,109.81,32 lb="Save changes" tab
-           text @954.19,790,85.81,16 t="Save changes"
-        text #settings-note @301,833,758,18 t="Unsaved changes"
-      generic @301,863,758,40
-       generic @301,863,758,18
-        text @301,863,6.06,18 t="•"
-        text @315.06,863,743.94,18 t="With a height, the sections scroll and the save bar stays in view under them."
-       generic @301,885,758,18
-        text @301,885,6.06,18 t="•"
-        text @315.06,885,743.94,18 t="Each control marks the page dirty; Save and Discard clear it."
-      generic #settings-blocks-basic:code @301,915,758,36
-       button #settings-blocks-basic:code:header @301,915,758,36 lb="Code" tab
-        image #settings-blocks-basic:code:header:chevron @313,926,14,14 deco
-        text @335,925,712,16 t="Code"
-       generic #settings-blocks-basic:code:wrap @301,951,758,0
+      text @280,110,800,22 t="A settings page."
+      generic @280,140,800,20
+       generic @280,140,63.6,20
+        text @289,143.5,45.6,13 t="Modules"
+       text @351.6,142,163.2,16 t="weft_kit::SettingsBlocks"
+     generic #settings-blocks-basic @280,184,800,786
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Profile, security and a danger zone"
+       text @301,229,758,18 t="Sections of label-and-control rows, the danger zone last, and a save bar that shows once something changed."
+      generic @301,259,758,590
+       generic @301,259,758,590
+        group #settings @301,259,758,560
+         generic #settings:sections @301,259,758,498 sc=0,0,0,0 end
+          generic @301,259,758,159
+           generic @301,259,758,33
+            heading @301,259,758,18 t="Profile"
+            text @301,279,758,13 t="How others see you."
+           generic #settings-profile @301,300,758,118
+            generic @302,301,756,60
+             generic @318,323,468,16
+              text @318,323,468,16 t="Name"
+             generic #settings-name @802,313,240,36
+              textbox #settings-name:input @814,314,216,34 lb="Name" v="Ada Lovelace" ph="" sel=[12,12] caret=12 tab sc=0,0,0,0 end
+            generic @302,361,756,1
+            generic @302,362,756,55
+             generic @318,374,672,31
+              text @318,374,672,16 t="Email alerts"
+              text @318,392,672,13 t="A message when someone mentions you."
+             switch #settings-alerts @1006,379.5,36,20 lb="Email alerts" ck tab
+              generic @1006,379.5,36,20
+               generic #settings-alerts:pre @1009,389.5,16,0
+               generic #settings-alerts:knob @1025,382.5,14,14
+               generic #settings-alerts:post @1039,389.5,0,0
+          generic @301,450,758,83
+           generic @301,450,758,18
+            heading @301,450,758,18 t="Sign-in and security"
+           generic #settings-security @301,476,758,57
+            generic @302,477,756,55
+             generic @318,489,672,31
+              text @318,489,672,16 t="Two-factor authentication"
+              text @318,507,672,13 t="Ask for a code from your phone at sign-in."
+             switch #settings-2fa @1006,494.5,36,20 lb="Two-factor authentication" ck tab
+              generic @1006,494.5,36,20
+               generic #settings-2fa:pre @1009,504.5,16,0
+               generic #settings-2fa:knob @1025,497.5,14,14
+               generic #settings-2fa:post @1039,504.5,0,0
+          generic @301,565,758,88
+           generic @301,565,758,18
+            heading @301,565,758,18 t="Danger zone"
+           generic #settings-danger @301,591,758,62
+            generic @302,592,756,60
+             generic @318,606.5,635.84,31
+              text @318,606.5,635.84,16 t="Delete account"
+              text @318,624.5,635.84,13 t="This cannot be undone."
+             button #settings-delete @969.84,604,72.16,36 lb="Delete" tab
+              text @985.84,614,40.16,16 t="Delete"
+         status #settings-save @301,773,758,46 lb="Unsaved changes"
+          status @314,789,14,14 lb="Warning"
+           generic @314,789,14,14
+            generic @317,792,8,8
+          text @336,788,518.82,16 t="Unsaved changes"
+          button #settings-save:discard @862.82,780,71.38,32 lb="Discard" tab
+           text @874.82,788,47.38,16 t="Discard"
+          button #settings-save:save @942.19,780,109.81,32 lb="Save changes" tab
+           text @954.19,788,85.81,16 t="Save changes"
+        text #settings-note @301,831,758,18 t="Unsaved changes"
+      generic @301,861,758,40
+       generic @301,861,758,18
+        text @301,861,6.06,18 t="•"
+        text @315.06,861,743.94,18 t="With a height, the sections scroll and the save bar stays in view under them."
+       generic @301,883,758,18
+        text @301,883,6.06,18 t="•"
+        text @315.06,883,743.94,18 t="Each control marks the page dirty; Save and Discard clear it."
+      generic #settings-blocks-basic:code @301,913,758,36
+       button #settings-blocks-basic:code:header @301,913,758,36 lb="Code" tab
+        image #settings-blocks-basic:code:header:chevron @313,924,14,14 deco
+        text @335,923,712,16 t="Code"
+       generic #settings-blocks-basic:code:wrap @301,949,758,0

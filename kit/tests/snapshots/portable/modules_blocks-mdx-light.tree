@@ -234,135 +234,130 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,317
+  generic #content-scroll @272,60,816,828 sc=0,0,0,314
    generic #content-top @272,60,816,0
-   generic @272,60,816,1145
-    generic #page-mdx @280,68,800,1129
-     generic @280,68,800,95
+   generic @272,60,816,1142
+    generic #page-mdx @280,68,800,1126
+     generic @280,68,800,92
       heading @280,68,800,34 t="MDX"
       text @280,110,800,22 t="A registry of component builders by name, put on a Markdown with Mdx::apply."
-      generic @280,140,800,23
-       generic @280,141.5,63.26,20
-        text @289,144.5,45.26,14 t="Modules"
-       text @351.26,143.5,69.21,16 t="weft_kit::Mdx"
-       link #page-mdx:once-ui @428.47,140,117.25,23 lb="Once UI docs" tab
-        generic @430.47,141,113.25,19
-         text @430.47,141,96.25,19 t="Once UI docs"
-         image @529.23,142.01,16.97,16.97 deco
-        generic @430.47,161,113.25,1
-     generic #mdx-render @280,187,800,631
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Components in Markdown"
-       text @301,232,758,18 t="Mdx::kit() draws Tag, Button, Card, Banner, CodeBlock, HeadingLink and Media; the app registers its own."
-      generic @301,262,758,435
-       generic @301,262,758,435
-        generic #mdx-doc @301,262,758,405
-         heading #mdx-doc/b1 @301,262,758,28 t="Getting started"
-         text #mdx-doc/b2 @301,302,758,22 t="Install the kit, then read the guide."
-          link #mdx-doc/b2/link-0 @434.35,303,102.49,19 ~434.35,303,102.49,19 lb="read the guide" url="https://docs.example.com/guide" tab
-         generic #mdx-doc/b3 @301,336,758,20
-          generic #mdx-doc/b3:tag @654.41,336,51.18,20
-           text @663.41,339,33.18,14 t="Stable"
-         generic #mdx-doc/b4 @301,368,758,62
-          generic #mdx-doc/b4:card @301,368,758,62
-           generic #mdx-doc/b4:body @322,389,716,20
-            generic #mdx-doc/b4:body/b1 @322,389,716,20
-             generic #mdx-doc/b4:body/b1:tag @637.39,389,85.23,20
-              text @646.39,392,67.23,14 t="Inside a card"
-         generic #mdx-doc/b5 @301,442,758,75
-          group #mdx-doc/b5:code @301,442,758,75
-           generic @302,443,756,36
-            image @312,454,14,14 deco
-            generic @334,461,650.7,0
-            text @992.7,454,25.3,14 t="Shell"
-            button #mdx-doc/b5:code:copy @1026,447,28,28 lb="Copy command" tab
-             image @1033,454,14,14 deco
-           generic @302,479,756,1
-           generic #mdx-doc/b5:code:body @302,480,756,36
-            generic @302,480,756,36 sc=0,0,0,0 end
-             generic @302,480,756,36
-              generic #mdx-doc/b5:code:line:1 @302,488,756,20
-               text @314,490,112.95,16 t="cargo add weft-kit"
-         generic #mdx-doc/b6 @301,529,758,36
-          button #mdx-doc/b6:button @301,529,758,36 lb="Open the guide" tab
-           text @632.45,539,95.11,16 t="Open the guide"
-         generic #mdx-doc/b7 @301,577,758,60
-          status #mdx-doc/b7:callout @301,577,758,60
-           generic @314,590,2,34
-           generic @328,590,718,34
-            generic @328,590,718,16
-             generic @328,590,718,16
-              image @328,590.5,15,15 deco
-              text @351,590,100.36,16 t="App component"
-            text @328,610,718,14 t="Registered by the app with Mdx::register."
-         text #mdx-doc/b8 @301,649,758,18 t="<Chart kind=\"pie\" />"
-        text #mdx-last @301,679,758,18 t="No link followed"
-      generic @301,709,758,40
-       generic @301,709,758,18
-        text @301,709,7.31,18 t="•"
-        text @316.31,709,742.69,18 t="A component's opening tag stands alone on its line; its body has no blank line."
-       generic @301,731,758,18
-        text @301,731,7.31,18 t="•"
-        text @316.31,731,742.69,18 t="A tag with no builder (here <Chart>) is drawn as written."
-      generic #mdx-render:code @301,761,758,36
-       button #mdx-render:code:header @301,761,758,36 lb="Code" tab
-        image #mdx-render:code:header:chevron @313,772,14,14 deco
-        text @335,771,712,16 t="Code"
-       generic #mdx-render:code:wrap @301,797,758,0
-     generic #mdx-source @280,842,800,355
-      generic @301,863,758,42
-       heading @301,863,758,22 t="The source"
-       text @301,887,758,18 t="What the example above is written as."
-      generic @301,917,758,259
-       group #mdx-source-block @301,917,758,259
-        generic @302,918,756,36
-         image @312,929,14,14 deco
-         generic @334,936,657.15,0
-         text @999.15,929,54.85,14 t="Markdown"
-        generic @302,954,756,1
-        generic #mdx-source-block:body @302,955,756,220
-         generic @302,955,756,220
-          generic @302,955,756,220 sc=0,0,0,0 end
-           generic @302,955,756,220
-            generic #mdx-source-block:line:1 @302,963,756,16
-             text @314,963,111.6,16 t="## Getting started"
-            generic #mdx-source-block:line:2 @302,979,756,16
-             text @314,979,0,16 t=""
-            generic #mdx-source-block:line:3 @302,995,756,16
-             text @314,995,425.88,16 t="Install the kit, then [read the guide](https://docs.example.com/guide)."
-            generic #mdx-source-block:line:4 @302,1011,756,16
-             text @314,1011,0,16 t=""
-            generic #mdx-source-block:line:5 @302,1027,756,16
-             text @314,1027,242.47,16 t="<Tag tone=\"success\" label=\"Stable\" />"
-            generic #mdx-source-block:line:6 @302,1043,756,16
-             text @314,1043,0,16 t=""
-            generic #mdx-source-block:line:7 @302,1059,756,16
-             text @314,1059,134.27,16 t="<Card style=\"panel\">"
-            generic #mdx-source-block:line:8 @302,1075,756,16
-             text @314,1075,180.58,16 t="<Tag label=\"Inside a card\" />"
-            generic #mdx-source-block:line:9 @302,1091,756,16
-             text @314,1091,51.32,16 t="</Card>"
-            generic #mdx-source-block:line:10 @302,1107,756,16
-             text @314,1107,0,16 t=""
-            generic #mdx-source-block:line:11 @302,1123,756,16
-             text @314,1123,300.05,16 t="<CodeBlock lang=\"sh\" copy=\"Copy command\">"
-            generic #mdx-source-block:line:12 @302,1139,756,16
-             text @314,1139,112.7,16 t="cargo add weft-kit"
-            generic #mdx-source-block:line:13 @302,1155,756,16
-             text @314,1155,88.73,16 t="</CodeBlock>"
-            generic #mdx-source-block:line:14 @302,1171,756,16
-             text @314,1171,0,16 t=""
-            generic #mdx-source-block:line:15 @302,1187,756,16
-             text @314,1187,568.46,16 t="<Button label=\"Open the guide\" variant=\"outline\" href=\"https://docs.example.com/guide\" />"
-            generic #mdx-source-block:line:16 @302,1203,756,16
-             text @314,1203,0,16 t=""
-            generic #mdx-source-block:line:17 @302,1219,756,16
-             text @314,1219,203.85,16 t="<Callout title=\"App component\">"
-            generic #mdx-source-block:line:18 @302,1235,756,16
-             text @314,1235,251.48,16 t="Registered by the app with Mdx::register."
-            generic #mdx-source-block:line:19 @302,1251,756,16
-             text @314,1251,64.71,16 t="</Callout>"
-            generic #mdx-source-block:line:20 @302,1267,756,16
-             text @314,1267,0,16 t=""
-            generic #mdx-source-block:line:21 @302,1283,756,16
-             text @314,1283,128.17,16 t="<Chart kind=\"pie\" />"
+      generic @280,140,800,20
+       generic @280,140,63.26,20
+        text @289,143,45.26,14 t="Modules"
+       text @351.26,142,69.21,16 t="weft_kit::Mdx"
+     generic #mdx-render @280,184,800,631
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Components in Markdown"
+       text @301,229,758,18 t="Mdx::kit() draws Tag, Button, Card, Banner, CodeBlock, HeadingLink and Media; the app registers its own."
+      generic @301,259,758,435
+       generic @301,259,758,435
+        generic #mdx-doc @301,259,758,405
+         heading #mdx-doc/b1 @301,259,758,28 t="Getting started"
+         text #mdx-doc/b2 @301,299,758,22 t="Install the kit, then read the guide."
+          link #mdx-doc/b2/link-0 @434.35,300,102.49,19 ~434.35,300,102.49,19 lb="read the guide" url="https://docs.example.com/guide" tab
+         generic #mdx-doc/b3 @301,333,758,20
+          generic #mdx-doc/b3:tag @654.41,333,51.18,20
+           text @663.41,336,33.18,14 t="Stable"
+         generic #mdx-doc/b4 @301,365,758,62
+          generic #mdx-doc/b4:card @301,365,758,62
+           generic #mdx-doc/b4:body @322,386,716,20
+            generic #mdx-doc/b4:body/b1 @322,386,716,20
+             generic #mdx-doc/b4:body/b1:tag @637.39,386,85.23,20
+              text @646.39,389,67.23,14 t="Inside a card"
+         generic #mdx-doc/b5 @301,439,758,75
+          group #mdx-doc/b5:code @301,439,758,75
+           generic @302,440,756,36
+            image @312,451,14,14 deco
+            generic @334,458,650.7,0
+            text @992.7,451,25.3,14 t="Shell"
+            button #mdx-doc/b5:code:copy @1026,444,28,28 lb="Copy command" tab
+             image @1033,451,14,14 deco
+           generic @302,476,756,1
+           generic #mdx-doc/b5:code:body @302,477,756,36
+            generic @302,477,756,36 sc=0,0,0,0 end
+             generic @302,477,756,36
+              generic #mdx-doc/b5:code:line:1 @302,485,756,20
+               text @314,487,112.95,16 t="cargo add weft-kit"
+         generic #mdx-doc/b6 @301,526,758,36
+          button #mdx-doc/b6:button @301,526,758,36 lb="Open the guide" tab
+           text @632.45,536,95.11,16 t="Open the guide"
+         generic #mdx-doc/b7 @301,574,758,60
+          status #mdx-doc/b7:callout @301,574,758,60
+           generic @314,587,2,34
+           generic @328,587,718,34
+            generic @328,587,718,16
+             generic @328,587,718,16
+              image @328,587.5,15,15 deco
+              text @351,587,100.36,16 t="App component"
+            text @328,607,718,14 t="Registered by the app with Mdx::register."
+         text #mdx-doc/b8 @301,646,758,18 t="<Chart kind=\"pie\" />"
+        text #mdx-last @301,676,758,18 t="No link followed"
+      generic @301,706,758,40
+       generic @301,706,758,18
+        text @301,706,7.31,18 t="•"
+        text @316.31,706,742.69,18 t="A component's opening tag stands alone on its line; its body has no blank line."
+       generic @301,728,758,18
+        text @301,728,7.31,18 t="•"
+        text @316.31,728,742.69,18 t="A tag with no builder (here <Chart>) is drawn as written."
+      generic #mdx-render:code @301,758,758,36
+       button #mdx-render:code:header @301,758,758,36 lb="Code" tab
+        image #mdx-render:code:header:chevron @313,769,14,14 deco
+        text @335,768,712,16 t="Code"
+       generic #mdx-render:code:wrap @301,794,758,0
+     generic #mdx-source @280,839,800,355
+      generic @301,860,758,42
+       heading @301,860,758,22 t="The source"
+       text @301,884,758,18 t="What the example above is written as."
+      generic @301,914,758,259
+       group #mdx-source-block @301,914,758,259
+        generic @302,915,756,36
+         image @312,926,14,14 deco
+         generic @334,933,657.15,0
+         text @999.15,926,54.85,14 t="Markdown"
+        generic @302,951,756,1
+        generic #mdx-source-block:body @302,952,756,220
+         generic @302,952,756,220
+          generic @302,952,756,220 sc=0,0,0,0 end
+           generic @302,952,756,220
+            generic #mdx-source-block:line:1 @302,960,756,16
+             text @314,960,111.6,16 t="## Getting started"
+            generic #mdx-source-block:line:2 @302,976,756,16
+             text @314,976,0,16 t=""
+            generic #mdx-source-block:line:3 @302,992,756,16
+             text @314,992,425.88,16 t="Install the kit, then [read the guide](https://docs.example.com/guide)."
+            generic #mdx-source-block:line:4 @302,1008,756,16
+             text @314,1008,0,16 t=""
+            generic #mdx-source-block:line:5 @302,1024,756,16
+             text @314,1024,242.47,16 t="<Tag tone=\"success\" label=\"Stable\" />"
+            generic #mdx-source-block:line:6 @302,1040,756,16
+             text @314,1040,0,16 t=""
+            generic #mdx-source-block:line:7 @302,1056,756,16
+             text @314,1056,134.27,16 t="<Card style=\"panel\">"
+            generic #mdx-source-block:line:8 @302,1072,756,16
+             text @314,1072,180.58,16 t="<Tag label=\"Inside a card\" />"
+            generic #mdx-source-block:line:9 @302,1088,756,16
+             text @314,1088,51.32,16 t="</Card>"
+            generic #mdx-source-block:line:10 @302,1104,756,16
+             text @314,1104,0,16 t=""
+            generic #mdx-source-block:line:11 @302,1120,756,16
+             text @314,1120,300.05,16 t="<CodeBlock lang=\"sh\" copy=\"Copy command\">"
+            generic #mdx-source-block:line:12 @302,1136,756,16
+             text @314,1136,112.7,16 t="cargo add weft-kit"
+            generic #mdx-source-block:line:13 @302,1152,756,16
+             text @314,1152,88.73,16 t="</CodeBlock>"
+            generic #mdx-source-block:line:14 @302,1168,756,16
+             text @314,1168,0,16 t=""
+            generic #mdx-source-block:line:15 @302,1184,756,16
+             text @314,1184,568.46,16 t="<Button label=\"Open the guide\" variant=\"outline\" href=\"https://docs.example.com/guide\" />"
+            generic #mdx-source-block:line:16 @302,1200,756,16
+             text @314,1200,0,16 t=""
+            generic #mdx-source-block:line:17 @302,1216,756,16
+             text @314,1216,203.85,16 t="<Callout title=\"App component\">"
+            generic #mdx-source-block:line:18 @302,1232,756,16
+             text @314,1232,251.48,16 t="Registered by the app with Mdx::register."
+            generic #mdx-source-block:line:19 @302,1248,756,16
+             text @314,1248,64.71,16 t="</Callout>"
+            generic #mdx-source-block:line:20 @302,1264,756,16
+             text @314,1264,0,16 t=""
+            generic #mdx-source-block:line:21 @302,1280,756,16
+             text @314,1280,128.17,16 t="<Chart kind=\"pie\" />"

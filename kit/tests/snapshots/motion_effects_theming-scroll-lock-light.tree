@@ -106,92 +106,87 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,562
-    generic #page-scroll-lock @280,68,800,546
-     generic @280,68,800,94
+   generic @272,60,816,560
+    generic #page-scroll-lock @280,68,800,544
+     generic @280,68,800,92
       heading @280,68,800,34 t="ScrollLock"
-      text @280,110,800,22 t="Freezes the scrolling of the view around it while locked (Once UI's ScrollLock)."
-      generic @280,140,800,22
-       generic @280,141,65.11,20
-        text @289,144.5,47.11,13 t="Scrolling"
-       text @353.11,143,136,16 t="weft_kit::ScrollLock"
-       link #page-scroll-lock:once-ui @497.1,140,114.84,22 lb="Once UI docs" tab
-        generic @499.1,141,110.84,18
-         text @499.1,141,93.84,18 t="Once UI docs"
-         image @595.46,141.51,16.97,16.97 deco
-        generic @499.1,160,110.84,1
-     generic #scroll-lock-basic @280,186,800,428
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Lock a view"
-       text @301,231,758,18 t="While locked the wheel and the trackpad leave the view where it is."
-      generic @301,261,758,232
-       generic @301,261,758,232
-        generic #scroll-lock-view @301,261,758,200 sc=0,60,0,416
-         generic @301,201,758,616
-          generic @301,201,758,44
-           generic @314,214,732,18
-            text @314,214,670.62,18 t="Post 1"
-            text @992.62,215,53.38,16 t="Rendering"
-          generic @301,253,758,44
-           generic @314,266,732,18
-            text @314,266,688.84,18 t="Post 2"
-            text @1010.84,267,35.16,16 t="Layout"
-          generic @301,305,758,44
-           generic @314,318,732,18
-            text @314,318,702.01,18 t="Post 3"
-            text @1024.01,319,21.99,16 t="Text"
-          generic @301,357,758,44
-           generic @314,370,732,18
-            text @314,370,687.87,18 t="Post 4"
-            text @1009.87,371,36.13,16 t="Motion"
-          generic @301,409,758,44
-           generic @314,422,732,18
-            text @314,422,682.27,18 t="Post 5"
-            text @1004.27,423,41.73,16 t="Themes"
-          generic @301,461,758,44
-           generic @314,474,732,18
-            text @314,474,695.9,18 t="Post 6"
-            text @1017.9,475,28.1,16 t="Icons"
-          generic @301,513,758,44
-           generic @314,526,732,18
-            text @314,526,697.19,18 t="Post 7"
-            text @1019.19,527,26.81,16 t="Input"
-          generic @301,565,758,44
-           generic @314,578,732,18
-            text @314,578,687.12,18 t="Post 8"
-            text @1009.12,579,36.88,16 t="Scripts"
-          generic @301,617,758,44
-           generic @314,630,732,18
-            text @314,630,689.25,18 t="Post 9"
-            text @1011.25,631,34.75,16 t="Charts"
-          generic @301,669,758,44
-           generic @314,682,732,18
-            text @314,682,692.24,18 t="Post 10"
-            text @1014.24,683,31.76,16 t="Media"
-          generic @301,721,758,44
-           generic @314,734,732,18
-            text @314,734,686.52,18 t="Post 11"
-            text @1008.52,735,37.48,16 t="Access"
-          generic @301,773,758,44
-           generic @314,786,732,18
-            text @314,786,681.12,18 t="Post 12"
-            text @1003.12,787,42.88,16 t="Shaders"
-        generic @301,473,758,20
-         switch #scroll-lock-switch @301,473,167.58,20 lb="Lock the scrolling" ck tab
-          generic @301,473,36,20
-           generic #scroll-lock-switch:pre @304,483,16,0
-           generic #scroll-lock-switch:knob @320,476,14,14
-           generic #scroll-lock-switch:post @334,483,0,0
-          text @345,474,123.58,18 t="Lock the scrolling"
-      generic @301,505,758,40
-       generic @301,505,758,18
-        text @301,505,6.06,18 t="•"
-        text @315.06,505,743.94,18 t="Wrap the content of the scroll view, not the view."
-       generic @301,527,758,18
-        text @301,527,6.06,18 t="•"
-        text @315.06,527,743.94,18 t="Lock the page while an overlay is open; the overlay itself still scrolls."
-      generic #scroll-lock-basic:code @301,557,758,36
-       button #scroll-lock-basic:code:header @301,557,758,36 lb="Code" tab
-        image #scroll-lock-basic:code:header:chevron @313,568,14,14 deco
-        text @335,567,712,16 t="Code"
-       generic #scroll-lock-basic:code:wrap @301,593,758,0
+      text @280,110,800,22 t="Freezes the scrolling of the view around it while locked."
+      generic @280,140,800,20
+       generic @280,140,65.11,20
+        text @289,143.5,47.11,13 t="Scrolling"
+       text @353.11,142,136,16 t="weft_kit::ScrollLock"
+     generic #scroll-lock-basic @280,184,800,428
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Lock a view"
+       text @301,229,758,18 t="While locked the wheel and the trackpad leave the view where it is."
+      generic @301,259,758,232
+       generic @301,259,758,232
+        generic #scroll-lock-view @301,259,758,200 sc=0,60,0,416
+         generic @301,199,758,616
+          generic @301,199,758,44
+           generic @314,212,732,18
+            text @314,212,670.62,18 t="Post 1"
+            text @992.62,213,53.38,16 t="Rendering"
+          generic @301,251,758,44
+           generic @314,264,732,18
+            text @314,264,688.84,18 t="Post 2"
+            text @1010.84,265,35.16,16 t="Layout"
+          generic @301,303,758,44
+           generic @314,316,732,18
+            text @314,316,702.01,18 t="Post 3"
+            text @1024.01,317,21.99,16 t="Text"
+          generic @301,355,758,44
+           generic @314,368,732,18
+            text @314,368,687.87,18 t="Post 4"
+            text @1009.87,369,36.13,16 t="Motion"
+          generic @301,407,758,44
+           generic @314,420,732,18
+            text @314,420,682.27,18 t="Post 5"
+            text @1004.27,421,41.73,16 t="Themes"
+          generic @301,459,758,44
+           generic @314,472,732,18
+            text @314,472,695.9,18 t="Post 6"
+            text @1017.9,473,28.1,16 t="Icons"
+          generic @301,511,758,44
+           generic @314,524,732,18
+            text @314,524,697.19,18 t="Post 7"
+            text @1019.19,525,26.81,16 t="Input"
+          generic @301,563,758,44
+           generic @314,576,732,18
+            text @314,576,687.12,18 t="Post 8"
+            text @1009.12,577,36.88,16 t="Scripts"
+          generic @301,615,758,44
+           generic @314,628,732,18
+            text @314,628,689.25,18 t="Post 9"
+            text @1011.25,629,34.75,16 t="Charts"
+          generic @301,667,758,44
+           generic @314,680,732,18
+            text @314,680,692.24,18 t="Post 10"
+            text @1014.24,681,31.76,16 t="Media"
+          generic @301,719,758,44
+           generic @314,732,732,18
+            text @314,732,686.52,18 t="Post 11"
+            text @1008.52,733,37.48,16 t="Access"
+          generic @301,771,758,44
+           generic @314,784,732,18
+            text @314,784,681.12,18 t="Post 12"
+            text @1003.12,785,42.88,16 t="Shaders"
+        generic @301,471,758,20
+         switch #scroll-lock-switch @301,471,167.58,20 lb="Lock the scrolling" ck tab
+          generic @301,471,36,20
+           generic #scroll-lock-switch:pre @304,481,16,0
+           generic #scroll-lock-switch:knob @320,474,14,14
+           generic #scroll-lock-switch:post @334,481,0,0
+          text @345,472,123.58,18 t="Lock the scrolling"
+      generic @301,503,758,40
+       generic @301,503,758,18
+        text @301,503,6.06,18 t="•"
+        text @315.06,503,743.94,18 t="Wrap the content of the scroll view, not the view."
+       generic @301,525,758,18
+        text @301,525,6.06,18 t="•"
+        text @315.06,525,743.94,18 t="Lock the page while an overlay is open; the overlay itself still scrolls."
+      generic #scroll-lock-basic:code @301,555,758,36
+       button #scroll-lock-basic:code:header @301,555,758,36 lb="Code" tab
+        image #scroll-lock-basic:code:header:chevron @313,566,14,14 deco
+        text @335,565,712,16 t="Code"
+       generic #scroll-lock-basic:code:wrap @301,591,758,0

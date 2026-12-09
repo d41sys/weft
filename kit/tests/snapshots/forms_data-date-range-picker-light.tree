@@ -194,131 +194,126 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,644
-    generic #page-date-range-picker @280,68,800,628
-     generic @280,68,800,94
+   generic @272,60,816,642
+    generic #page-date-range-picker @280,68,800,626
+     generic @280,68,800,92
       heading @280,68,800,34 t="DateRangePicker"
       text @280,110,800,22 t="A range of dates picked from a month."
-      generic @280,140,800,22
-       generic @280,141,92.59,20
-        text @289,144.5,74.59,13 t="Form controls"
-       text @380.59,143,170,16 t="weft_kit::DateRangePicker"
-       link #page-date-range-picker:once-ui @558.59,140,114.84,22 lb="Once UI docs" tab
-        generic @560.59,141,110.84,18
-         text @560.59,141,93.84,18 t="Once UI docs"
-         image @656.95,141.51,16.97,16.97 deco
-        generic @560.59,160,110.84,1
-     generic #date-range-picker-basic @280,186,800,510
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Two months and presets"
-       text @301,231,758,18 t="The first press starts the range and the second ends it; a preset jumps to one."
-      generic @301,261,758,336
-       generic @301,261,758,336
-        group #date-range-picker-trip @301,261,758,306 lb="Date range picker"
-         generic @314,274,732,34
-          image @325,284.5,13,13 deco
-          text @344,284.5,663.4,13 t="2026-03-02  →  2026-03-05"
-          generic @1013.4,281,25.6,20
-           text @1019.4,284.5,13.6,13 t="4d"
-         group #date-range-picker-trip:cal @314,316,732,202 lb=""
-          generic @314,316,732,28
-           button #date-range-picker-trip:cal:prev @314,316,28,28 lb="" tab
-            image @321,323,14,14 deco
-           generic @342,322,676,16
-            text @653.18,322,53.65,16 t="03 2026"
-           button #date-range-picker-trip:cal:next @1018,316,28,28 lb="" tab
-            image @1025,323,14,14 deco
-          generic @314,352,732,0
-          generic @314,360,732,158
-           generic @314,360,732,30
-            button #date-range-picker-trip:cal:2026-03-01 @314,360,104.57,30 lb="2026-03-01" tab
-             text @363.7,368.5,5.17,13 t="1"
-            button #date-range-picker-trip:cal:2026-03-02 @418.57,360,104.57,30 lb="2026-03-02" tab
-             text @467.37,368.5,6.98,13 t="2"
-            button #date-range-picker-trip:cal:2026-03-03 @523.14,360,104.57,30 lb="2026-03-03" tab
-             text @571.95,368.5,6.96,13 t="3"
-            button #date-range-picker-trip:cal:2026-03-04 @627.71,360,104.57,30 lb="2026-03-04" tab
-             text @676.43,368.5,7.14,13 t="4"
-            button #date-range-picker-trip:cal:2026-03-05 @732.29,360,104.57,30 lb="2026-03-05" tab
-             text @780.98,368.5,7.18,13 t="5"
-            button #date-range-picker-trip:cal:2026-03-06 @836.86,360,104.57,30 lb="2026-03-06" tab
-             text @885.61,368.5,7.07,13 t="6"
-            button #date-range-picker-trip:cal:2026-03-07 @941.43,360,104.57,30 lb="2026-03-07" tab
-             text @990.55,368.5,6.33,13 t="7"
-           generic @314,392,732,30
-            button #date-range-picker-trip:cal:2026-03-08 @314,392,104.57,30 lb="2026-03-08" tab
-             text @362.74,400.5,7.09,13 t="8"
-            button #date-range-picker-trip:cal:2026-03-09 @418.57,392,104.57,30 lb="2026-03-09" tab
-             text @467.32,400.5,7.07,13 t="9"
-            button #date-range-picker-trip:cal:2026-03-10 @523.14,392,104.57,30 lb="2026-03-10" tab
-             text @569.35,400.5,12.16,13 t="10"
-            button #date-range-picker-trip:cal:2026-03-11 @627.71,392,104.57,30 lb="2026-03-11" tab
-             text @674.83,400.5,10.33,13 t="11"
-            button #date-range-picker-trip:cal:2026-03-12 @732.29,392,104.57,30 lb="2026-03-12" tab
-             text @778.64,400.5,11.87,13 t="12"
-            button #date-range-picker-trip:cal:2026-03-13 @836.86,392,104.57,30 lb="2026-03-13" tab
-             text @883.08,400.5,12.13,13 t="13"
-            button #date-range-picker-trip:cal:2026-03-14 @941.43,392,104.57,30 lb="2026-03-14" tab
-             text @987.56,400.5,12.31,13 t="14"
-           generic @314,424,732,30
-            button #date-range-picker-trip:cal:2026-03-15 @314,424,104.29,30 lb="2026-03-15" tab
-             text @360.13,432.5,12.03,13 t="15"
-            button #date-range-picker-trip:cal:2026-03-16 @418.29,424,104.29,30 lb="2026-03-16" tab
-             text @464.31,432.5,12.24,13 t="16"
-            button #date-range-picker-trip:cal:2026-03-17 @522.57,424,104.29,30 lb="2026-03-17" tab
-             text @568.97,432.5,11.49,13 t="17"
-            button #date-range-picker-trip:cal:2026-03-18 @626.86,424,106.29,30 lb="2026-03-18" tab
-             text @673.51,432.5,12.97,13 t="18"
-            button #date-range-picker-trip:cal:2026-03-19 @733.14,424,104.29,30 lb="2026-03-19" tab
-             text @779.17,432.5,12.24,13 t="19"
-            button #date-range-picker-trip:cal:2026-03-20 @837.43,424,104.29,30 lb="2026-03-20" tab
-             text @882.72,432.5,13.7,13 t="20"
-            button #date-range-picker-trip:cal:2026-03-21 @941.71,424,104.29,30 lb="2026-03-21" tab
-             text @987.92,432.5,11.87,13 t="21"
-           generic @314,456,732,30
-            button #date-range-picker-trip:cal:2026-03-22 @314,456,104.57,30 lb="2026-03-22" tab
-             text @359.58,464.5,13.41,13 t="22"
-            button #date-range-picker-trip:cal:2026-03-23 @418.57,456,104.57,30 lb="2026-03-23" tab
-             text @464.03,464.5,13.66,13 t="23"
-            button #date-range-picker-trip:cal:2026-03-24 @523.14,456,104.57,30 lb="2026-03-24" tab
-             text @568.59,464.5,13.69,13 t="24"
-            button #date-range-picker-trip:cal:2026-03-25 @627.71,456,104.57,30 lb="2026-03-25" tab
-             text @673.22,464.5,13.57,13 t="25"
-            button #date-range-picker-trip:cal:2026-03-26 @732.29,456,104.57,30 lb="2026-03-26" tab
-             text @777.69,464.5,13.77,13 t="26"
-            button #date-range-picker-trip:cal:2026-03-27 @836.86,456,104.57,30 lb="2026-03-27" tab
-             text @882.63,464.5,13.03,13 t="27"
-            button #date-range-picker-trip:cal:2026-03-28 @941.43,456,104.57,30 lb="2026-03-28" tab
-             text @986.82,464.5,13.79,13 t="28"
-           generic @314,488,732,30
-            button #date-range-picker-trip:cal:2026-03-29 @314,488,104.57,30 lb="2026-03-29" tab
-             text @359.4,496.5,13.77,13 t="29"
-            button #date-range-picker-trip:cal:2026-03-30 @418.57,488,104.57,30 lb="2026-03-30" tab
-             text @463.88,496.5,13.95,13 t="30"
-            button #date-range-picker-trip:cal:2026-03-31 @523.14,488,104.57,30 lb="2026-03-31" tab
-             text @569.36,496.5,12.13,13 t="31"
-            button #date-range-picker-trip:cal:2026-04-01 @627.71,488,104.57,30 lb="2026-04-01" tab
-             text @677.42,496.5,5.17,13 t="1"
-            button #date-range-picker-trip:cal:2026-04-02 @732.29,488,104.57,30 lb="2026-04-02" tab
-             text @781.22,496.5,6.7,13 t="2"
-            button #date-range-picker-trip:cal:2026-04-03 @836.86,488,104.57,30 lb="2026-04-03" tab
-             text @885.66,496.5,6.96,13 t="3"
-            button #date-range-picker-trip:cal:2026-04-04 @941.43,488,104.57,30 lb="2026-04-04" tab
-             text @990.14,496.5,7.14,13 t="4"
-         generic @314,528,732,24
-          button #date-range-picker-trip:preset:0 @314,528,80.67,24 lb="Last 7 days" ck=false tab
-           text @324,533.5,60.67,13 t="Last 7 days"
-          button #date-range-picker-trip:preset:1 @400.67,528,88.52,24 lb="Last 30 days" ck=false tab
-           text @410.67,533.5,68.52,13 t="Last 30 days"
-          button #date-range-picker-trip:preset:2 @495.19,528,82.64,24 lb="Next 7 days" ck=false tab
-           text @505.19,533.5,62.64,13 t="Next 7 days"
-        text #date-range-picker-readout @301,579,758,18 t="2026-03-02 → 2026-03-05 (4 days)"
-      generic @301,609,758,18
-       generic @301,609,758,18
-        text @301,609,6.06,18 t="•"
-        text @315.06,609,743.94,18 t="Once UI 3.0 folds this into DatePicker; here it is its own part."
-      generic #date-range-picker-basic:code @301,639,758,36
-       button #date-range-picker-basic:code:header @301,639,758,36 lb="Code" tab
-        image #date-range-picker-basic:code:header:chevron @313,650,14,14 deco
-        text @335,649,712,16 t="Code"
-       generic #date-range-picker-basic:code:wrap @301,675,758,0
+      generic @280,140,800,20
+       generic @280,140,92.59,20
+        text @289,143.5,74.59,13 t="Form controls"
+       text @380.59,142,170,16 t="weft_kit::DateRangePicker"
+     generic #date-range-picker-basic @280,184,800,510
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Two months and presets"
+       text @301,229,758,18 t="The first press starts the range and the second ends it; a preset jumps to one."
+      generic @301,259,758,336
+       generic @301,259,758,336
+        group #date-range-picker-trip @301,259,758,306 lb="Date range picker"
+         generic @314,272,732,34
+          image @325,282.5,13,13 deco
+          text @344,282.5,663.4,13 t="2026-03-02  →  2026-03-05"
+          generic @1013.4,279,25.6,20
+           text @1019.4,282.5,13.6,13 t="4d"
+         group #date-range-picker-trip:cal @314,314,732,202 lb=""
+          generic @314,314,732,28
+           button #date-range-picker-trip:cal:prev @314,314,28,28 lb="" tab
+            image @321,321,14,14 deco
+           generic @342,320,676,16
+            text @653.18,320,53.65,16 t="03 2026"
+           button #date-range-picker-trip:cal:next @1018,314,28,28 lb="" tab
+            image @1025,321,14,14 deco
+          generic @314,350,732,0
+          generic @314,358,732,158
+           generic @314,358,732,30
+            button #date-range-picker-trip:cal:2026-03-01 @314,358,104.57,30 lb="2026-03-01" tab
+             text @363.7,366.5,5.17,13 t="1"
+            button #date-range-picker-trip:cal:2026-03-02 @418.57,358,104.57,30 lb="2026-03-02" tab
+             text @467.37,366.5,6.98,13 t="2"
+            button #date-range-picker-trip:cal:2026-03-03 @523.14,358,104.57,30 lb="2026-03-03" tab
+             text @571.95,366.5,6.96,13 t="3"
+            button #date-range-picker-trip:cal:2026-03-04 @627.71,358,104.57,30 lb="2026-03-04" tab
+             text @676.43,366.5,7.14,13 t="4"
+            button #date-range-picker-trip:cal:2026-03-05 @732.29,358,104.57,30 lb="2026-03-05" tab
+             text @780.98,366.5,7.18,13 t="5"
+            button #date-range-picker-trip:cal:2026-03-06 @836.86,358,104.57,30 lb="2026-03-06" tab
+             text @885.61,366.5,7.07,13 t="6"
+            button #date-range-picker-trip:cal:2026-03-07 @941.43,358,104.57,30 lb="2026-03-07" tab
+             text @990.55,366.5,6.33,13 t="7"
+           generic @314,390,732,30
+            button #date-range-picker-trip:cal:2026-03-08 @314,390,104.57,30 lb="2026-03-08" tab
+             text @362.74,398.5,7.09,13 t="8"
+            button #date-range-picker-trip:cal:2026-03-09 @418.57,390,104.57,30 lb="2026-03-09" tab
+             text @467.32,398.5,7.07,13 t="9"
+            button #date-range-picker-trip:cal:2026-03-10 @523.14,390,104.57,30 lb="2026-03-10" tab
+             text @569.35,398.5,12.16,13 t="10"
+            button #date-range-picker-trip:cal:2026-03-11 @627.71,390,104.57,30 lb="2026-03-11" tab
+             text @674.83,398.5,10.33,13 t="11"
+            button #date-range-picker-trip:cal:2026-03-12 @732.29,390,104.57,30 lb="2026-03-12" tab
+             text @778.64,398.5,11.87,13 t="12"
+            button #date-range-picker-trip:cal:2026-03-13 @836.86,390,104.57,30 lb="2026-03-13" tab
+             text @883.08,398.5,12.13,13 t="13"
+            button #date-range-picker-trip:cal:2026-03-14 @941.43,390,104.57,30 lb="2026-03-14" tab
+             text @987.56,398.5,12.31,13 t="14"
+           generic @314,422,732,30
+            button #date-range-picker-trip:cal:2026-03-15 @314,422,104.29,30 lb="2026-03-15" tab
+             text @360.13,430.5,12.03,13 t="15"
+            button #date-range-picker-trip:cal:2026-03-16 @418.29,422,104.29,30 lb="2026-03-16" tab
+             text @464.31,430.5,12.24,13 t="16"
+            button #date-range-picker-trip:cal:2026-03-17 @522.57,422,104.29,30 lb="2026-03-17" tab
+             text @568.97,430.5,11.49,13 t="17"
+            button #date-range-picker-trip:cal:2026-03-18 @626.86,422,106.29,30 lb="2026-03-18" tab
+             text @673.51,430.5,12.97,13 t="18"
+            button #date-range-picker-trip:cal:2026-03-19 @733.14,422,104.29,30 lb="2026-03-19" tab
+             text @779.17,430.5,12.24,13 t="19"
+            button #date-range-picker-trip:cal:2026-03-20 @837.43,422,104.29,30 lb="2026-03-20" tab
+             text @882.72,430.5,13.7,13 t="20"
+            button #date-range-picker-trip:cal:2026-03-21 @941.71,422,104.29,30 lb="2026-03-21" tab
+             text @987.92,430.5,11.87,13 t="21"
+           generic @314,454,732,30
+            button #date-range-picker-trip:cal:2026-03-22 @314,454,104.57,30 lb="2026-03-22" tab
+             text @359.58,462.5,13.41,13 t="22"
+            button #date-range-picker-trip:cal:2026-03-23 @418.57,454,104.57,30 lb="2026-03-23" tab
+             text @464.03,462.5,13.66,13 t="23"
+            button #date-range-picker-trip:cal:2026-03-24 @523.14,454,104.57,30 lb="2026-03-24" tab
+             text @568.59,462.5,13.69,13 t="24"
+            button #date-range-picker-trip:cal:2026-03-25 @627.71,454,104.57,30 lb="2026-03-25" tab
+             text @673.22,462.5,13.57,13 t="25"
+            button #date-range-picker-trip:cal:2026-03-26 @732.29,454,104.57,30 lb="2026-03-26" tab
+             text @777.69,462.5,13.77,13 t="26"
+            button #date-range-picker-trip:cal:2026-03-27 @836.86,454,104.57,30 lb="2026-03-27" tab
+             text @882.63,462.5,13.03,13 t="27"
+            button #date-range-picker-trip:cal:2026-03-28 @941.43,454,104.57,30 lb="2026-03-28" tab
+             text @986.82,462.5,13.79,13 t="28"
+           generic @314,486,732,30
+            button #date-range-picker-trip:cal:2026-03-29 @314,486,104.57,30 lb="2026-03-29" tab
+             text @359.4,494.5,13.77,13 t="29"
+            button #date-range-picker-trip:cal:2026-03-30 @418.57,486,104.57,30 lb="2026-03-30" tab
+             text @463.88,494.5,13.95,13 t="30"
+            button #date-range-picker-trip:cal:2026-03-31 @523.14,486,104.57,30 lb="2026-03-31" tab
+             text @569.36,494.5,12.13,13 t="31"
+            button #date-range-picker-trip:cal:2026-04-01 @627.71,486,104.57,30 lb="2026-04-01" tab
+             text @677.42,494.5,5.17,13 t="1"
+            button #date-range-picker-trip:cal:2026-04-02 @732.29,486,104.57,30 lb="2026-04-02" tab
+             text @781.22,494.5,6.7,13 t="2"
+            button #date-range-picker-trip:cal:2026-04-03 @836.86,486,104.57,30 lb="2026-04-03" tab
+             text @885.66,494.5,6.96,13 t="3"
+            button #date-range-picker-trip:cal:2026-04-04 @941.43,486,104.57,30 lb="2026-04-04" tab
+             text @990.14,494.5,7.14,13 t="4"
+         generic @314,526,732,24
+          button #date-range-picker-trip:preset:0 @314,526,80.67,24 lb="Last 7 days" ck=false tab
+           text @324,531.5,60.67,13 t="Last 7 days"
+          button #date-range-picker-trip:preset:1 @400.67,526,88.52,24 lb="Last 30 days" ck=false tab
+           text @410.67,531.5,68.52,13 t="Last 30 days"
+          button #date-range-picker-trip:preset:2 @495.19,526,82.64,24 lb="Next 7 days" ck=false tab
+           text @505.19,531.5,62.64,13 t="Next 7 days"
+        text #date-range-picker-readout @301,577,758,18 t="2026-03-02 → 2026-03-05 (4 days)"
+      generic @301,607,758,18
+       generic @301,607,758,18
+        text @301,607,6.06,18 t="•"
+        text @315.06,607,743.94,18 t="Also a part of DatePicker; here it is on its own."
+      generic #date-range-picker-basic:code @301,637,758,36
+       button #date-range-picker-basic:code:header @301,637,758,36 lb="Code" tab
+        image #date-range-picker-basic:code:header:chevron @313,648,14,14 deco
+        text @335,647,712,16 t="Code"
+       generic #date-range-picker-basic:code:wrap @301,673,758,0

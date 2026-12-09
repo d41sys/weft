@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use weft::Act;
 
 /// The window's title, the file it shows and whether that has unsaved changes, and the badge on
-/// the application's icon: Once UI's `Meta`, for a window. [`DocumentMeta::apply`] tells the
+/// the application's icon. [`DocumentMeta::apply`] tells the
 /// window what changed since it was last applied, and nothing when nothing did.
 ///
 /// Where it shows: the title in the title bar, the window list and the switcher (the page's

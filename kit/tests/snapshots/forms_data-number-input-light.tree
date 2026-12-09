@@ -194,81 +194,76 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,792
-    generic #page-number-input @280,68,800,776
-     generic @280,68,800,94
+   generic @272,60,816,790
+    generic #page-number-input @280,68,800,774
+     generic @280,68,800,92
       heading @280,68,800,34 t="NumberInput"
       text @280,110,800,22 t="A number field on an InputShell."
-      generic @280,140,800,22
-       generic @280,141,92.59,20
-        text @289,144.5,74.59,13 t="Form controls"
-       text @380.59,143,142.8,16 t="weft_kit::NumberInput"
-       link #page-number-input:once-ui @531.39,140,114.84,22 lb="Once UI docs" tab
-        generic @533.39,141,110.84,18
-         text @533.39,141,93.84,18 t="Once UI docs"
-         image @629.75,141.51,16.97,16.97 deco
-        generic @533.39,160,110.84,1
-     generic #number-input-basic @280,186,800,240
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Steppers"
-       text @301,231,758,18 t="Type and press Enter, use the arrow keys, or the buttons; the value stays inside the range and on the step."
-      generic @301,261,758,66
-       generic @301,261,758,66
-        group #number-input-qty @301,261,200,36 lb="Quantity"
-         textbox #number-input-qty:field @313,262,120,34 lb="Quantity" v="10.0" sel=[4,4] caret=4 foc tab sc=0,0,0,0 end
-         button #number-input-qty:dec @437,265,28,28 lb="Fewer" tab
-          image @444,272,14,14 deco
-         button #number-input-qty:inc @469,265,28,28 lb="More" dis
-          image @476,272,14,14 deco dis
-        text #number-input-readout @301,309,758,18 t="Quantity 10.0"
-      generic @301,339,758,18
-       generic @301,339,758,18
-        text @301,339,6.06,18 t="•"
-        text @315.06,339,743.94,18 t="Escape puts back the value from before the typing."
-      generic #number-input-basic:code @301,369,758,36
-       button #number-input-basic:code:header @301,369,758,36 lb="Code" tab
-        image #number-input-basic:code:header:chevron @313,380,14,14 deco
-        text @335,379,712,16 t="Code"
-       generic #number-input-basic:code:wrap @301,405,758,0
-     generic #number-input-scrub @280,450,800,210
-      generic @301,471,758,42
-       heading @301,471,758,22 t="Scrub label and unit"
-       text @301,495,758,18 t="Drag the label sideways to change the value, as in a design tool."
-      generic @301,525,758,36
-       group #number-input-width @301,525,200,36 lb="Width"
-        generic @302,526,30.88,34
-         generic #number-input-width:scrub @302,526,30.88,34
-          text @312,536.5,10.88,13 t="W"
-        generic @332.88,526,1,34
-        generic @333.88,526,166.12,34
-         textbox #number-input-width:field @344.88,526,127.78,34 lb="Width" v="240" sel=[3,3] caret=3 tab sc=0,0,0,0 end
-         text @476.66,536.5,12.34,13 t="px"
-      generic @301,573,758,18
-       generic @301,573,758,18
-        text @301,573,6.06,18 t="•"
-        text @315.06,573,743.94,18 t="The handle is the shell's lead cell: flush with the edge and clipped to the frame's corners."
-      generic #number-input-scrub:code @301,603,758,36
-       button #number-input-scrub:code:header @301,603,758,36 lb="Code" tab
-        image #number-input-scrub:code:header:chevron @313,614,14,14 deco
-        text @335,613,712,16 t="Code"
-       generic #number-input-scrub:code:wrap @301,639,758,0
-     generic #number-input-states @280,684,800,160
-      generic @301,705,758,22
-       heading @301,705,758,22 t="Sizes and states"
-      generic @301,739,758,36
-       generic @301,739,758,36
-        group #number-input-small @301,741,160,32 lb="Small"
-         textbox #number-input-small:field @311,742,90,30 lb="Small" v="4" sel=[1,1] caret=1 tab sc=0,0,0,0 end
-         button #number-input-small:dec @405,745,24,24 lb="Less" tab
-          image @410,750,14,14 deco
-         button #number-input-small:inc @433,745,24,24 lb="More" tab
-          image @438,750,14,14 deco
-        group #number-input-invalid @477,739,160,36 lb="Invalid"
-         textbox #number-input-invalid:field @489,740,136,34 lb="Invalid" v="42" sel=[2,2] caret=2 tab sc=0,0,0,0 end
-        group #number-input-disabled @653,739,160,36 lb="Disabled" dis
-         textbox #number-input-disabled:field @665,740,136,34 lb="Disabled" v="7" sel=[1,1] caret=1 dis sc=0,0,0,0 end
-      generic #number-input-states:code @301,787,758,36
-       button #number-input-states:code:header @301,787,758,36 lb="Code" tab
-        image #number-input-states:code:header:chevron @313,798,14,14 deco
-        text @335,797,712,16 t="Code"
-       generic #number-input-states:code:wrap @301,823,758,0
+      generic @280,140,800,20
+       generic @280,140,92.59,20
+        text @289,143.5,74.59,13 t="Form controls"
+       text @380.59,142,142.8,16 t="weft_kit::NumberInput"
+     generic #number-input-basic @280,184,800,240
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Steppers"
+       text @301,229,758,18 t="Type and press Enter, use the arrow keys, or the buttons; the value stays inside the range and on the step."
+      generic @301,259,758,66
+       generic @301,259,758,66
+        group #number-input-qty @301,259,200,36 lb="Quantity"
+         textbox #number-input-qty:field @313,260,120,34 lb="Quantity" v="10.0" sel=[4,4] caret=4 foc tab sc=0,0,0,0 end
+         button #number-input-qty:dec @437,263,28,28 lb="Fewer" tab
+          image @444,270,14,14 deco
+         button #number-input-qty:inc @469,263,28,28 lb="More" dis
+          image @476,270,14,14 deco dis
+        text #number-input-readout @301,307,758,18 t="Quantity 10.0"
+      generic @301,337,758,18
+       generic @301,337,758,18
+        text @301,337,6.06,18 t="•"
+        text @315.06,337,743.94,18 t="Escape puts back the value from before the typing."
+      generic #number-input-basic:code @301,367,758,36
+       button #number-input-basic:code:header @301,367,758,36 lb="Code" tab
+        image #number-input-basic:code:header:chevron @313,378,14,14 deco
+        text @335,377,712,16 t="Code"
+       generic #number-input-basic:code:wrap @301,403,758,0
+     generic #number-input-scrub @280,448,800,210
+      generic @301,469,758,42
+       heading @301,469,758,22 t="Scrub label and unit"
+       text @301,493,758,18 t="Drag the label sideways to change the value, as in a design tool."
+      generic @301,523,758,36
+       group #number-input-width @301,523,200,36 lb="Width"
+        generic @302,524,30.88,34
+         generic #number-input-width:scrub @302,524,30.88,34
+          text @312,534.5,10.88,13 t="W"
+        generic @332.88,524,1,34
+        generic @333.88,524,166.12,34
+         textbox #number-input-width:field @344.88,524,127.78,34 lb="Width" v="240" sel=[3,3] caret=3 tab sc=0,0,0,0 end
+         text @476.66,534.5,12.34,13 t="px"
+      generic @301,571,758,18
+       generic @301,571,758,18
+        text @301,571,6.06,18 t="•"
+        text @315.06,571,743.94,18 t="The handle is the shell's lead cell: flush with the edge and clipped to the frame's corners."
+      generic #number-input-scrub:code @301,601,758,36
+       button #number-input-scrub:code:header @301,601,758,36 lb="Code" tab
+        image #number-input-scrub:code:header:chevron @313,612,14,14 deco
+        text @335,611,712,16 t="Code"
+       generic #number-input-scrub:code:wrap @301,637,758,0
+     generic #number-input-states @280,682,800,160
+      generic @301,703,758,22
+       heading @301,703,758,22 t="Sizes and states"
+      generic @301,737,758,36
+       generic @301,737,758,36
+        group #number-input-small @301,739,160,32 lb="Small"
+         textbox #number-input-small:field @311,740,90,30 lb="Small" v="4" sel=[1,1] caret=1 tab sc=0,0,0,0 end
+         button #number-input-small:dec @405,743,24,24 lb="Less" tab
+          image @410,748,14,14 deco
+         button #number-input-small:inc @433,743,24,24 lb="More" tab
+          image @438,748,14,14 deco
+        group #number-input-invalid @477,737,160,36 lb="Invalid"
+         textbox #number-input-invalid:field @489,738,136,34 lb="Invalid" v="42" sel=[2,2] caret=2 tab sc=0,0,0,0 end
+        group #number-input-disabled @653,737,160,36 lb="Disabled" dis
+         textbox #number-input-disabled:field @665,738,136,34 lb="Disabled" v="7" sel=[1,1] caret=1 dis sc=0,0,0,0 end
+      generic #number-input-states:code @301,785,758,36
+       button #number-input-states:code:header @301,785,758,36 lb="Code" tab
+        image #number-input-states:code:header:chevron @313,796,14,14 deco
+        text @335,795,712,16 t="Code"
+       generic #number-input-states:code:wrap @301,821,758,0

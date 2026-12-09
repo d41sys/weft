@@ -132,77 +132,72 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,16
+  generic #content-scroll @272,60,816,828 sc=0,0,0,14
    generic #content-top @272,60,816,0
-   generic @272,60,816,844
-    generic #page-flip-fx @280,68,800,828
-     generic @280,68,800,94
+   generic @272,60,816,842
+    generic #page-flip-fx @280,68,800,826
+     generic @280,68,800,92
       heading @280,68,800,34 t="FlipFx"
-      text @280,110,800,22 t="A card that turns over on a press (Once UI's FlipFx)."
-      generic @280,140,800,22
-       generic @280,141,56.03,20
-        text @289,144.5,38.03,13 t="Effects"
-       text @344.03,143,108.8,16 t="weft_kit::FlipFx"
-       link #page-flip-fx:once-ui @460.83,140,114.84,22 lb="Once UI docs" tab
-        generic @462.83,141,110.84,18
-         text @462.83,141,93.84,18 t="Once UI docs"
-         image @559.19,141.51,16.97,16.97 deco
-        generic @462.83,160,110.84,1
-     generic #flip-fx-press @280,186,800,368
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Turn on a press"
-       text @301,231,758,18 t="The front narrows to an edge and the back opens out from it."
-      generic @301,261,758,194
-       generic @301,261,758,194
-        button #flip-fx-card @550,261,260,150 lb="Release card" tab
-         generic #flip-fx-card:face @550,261,260,150
-          generic #flip-fx-card:front @550,261,260,150
-           generic @550,261,260,150
-            generic @567,278,226,52
-             heading @567,278,226,26 t="weft 1.0"
-             text @567,312,226,18 t="Press to turn it over."
-          generic #flip-fx-card:back @550,261,260,150
-           generic @550,261,260,150
-            generic @567,278,226,52
-             heading @567,278,226,26 t="What's new"
-             text @567,312,226,18 t="Tags, sheets and a docs gallery."
-        generic @301,423,758,32
-         button #flip-fx-turn @301,423,63.79,32 lb="Turn it" tab
-          text @313,431,39.79,16 t="Turn it"
-         text #flip-fx-note @380.79,430,29.75,18 t="Back"
-      generic @301,467,758,18
-       generic @301,467,758,18
-        text @301,467,6.06,18 t="•"
-        text @315.06,467,743.94,18 t="Enter and Space turn it as a press does; pressable(false) leaves it to the app."
-      generic #flip-fx-press:code @301,497,758,36
-       button #flip-fx-press:code:header @301,497,758,36 lb="Code" tab
-        image #flip-fx-press:code:header:chevron @313,508,14,14 deco
-        text @335,507,712,16 t="Code"
-       generic #flip-fx-press:code:wrap @301,533,758,0
-     generic #flip-fx-auto-turn @280,578,800,318
-      generic @301,599,758,22
-       heading @301,599,758,22 t="Turns by itself"
-      generic @301,633,758,194
-       generic @301,633,758,194
-        generic @301,633,758,150
-         button #flip-fx-auto @301,633,260,150 lb="Turning card" tab
-          generic #flip-fx-auto:face @301,633,260,150
-           generic #flip-fx-auto:front @301,633,260,150
-            generic @301,633,260,150
-             generic @318,650,226,52
-              heading @318,650,226,26 t="Front"
-              text @318,684,226,18 t="Turns every two seconds."
-           generic #flip-fx-auto:back @301,633,260,150
-            generic @301,633,260,150
-             generic @318,650,226,52
-              heading @318,650,226,26 t="Back"
-              text @318,684,226,18 t="And back again."
-        generic @301,795,758,32
-         button #flip-fx-auto-play @301,795,70.06,32 lb="Play" tab
-          image @313,804,14,14 deco
-          text @333,803,26.06,16 t="Play"
-      generic #flip-fx-auto-turn:code @301,839,758,36
-       button #flip-fx-auto-turn:code:header @301,839,758,36 lb="Code" tab
-        image #flip-fx-auto-turn:code:header:chevron @313,850,14,14 deco
-        text @335,849,712,16 t="Code"
-       generic #flip-fx-auto-turn:code:wrap @301,875,758,0
+      text @280,110,800,22 t="A card that turns over on a press."
+      generic @280,140,800,20
+       generic @280,140,56.03,20
+        text @289,143.5,38.03,13 t="Effects"
+       text @344.03,142,108.8,16 t="weft_kit::FlipFx"
+     generic #flip-fx-press @280,184,800,368
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Turn on a press"
+       text @301,229,758,18 t="The front narrows to an edge and the back opens out from it."
+      generic @301,259,758,194
+       generic @301,259,758,194
+        button #flip-fx-card @550,259,260,150 lb="Release card" tab
+         generic #flip-fx-card:face @550,259,260,150
+          generic #flip-fx-card:front @550,259,260,150
+           generic @550,259,260,150
+            generic @567,276,226,52
+             heading @567,276,226,26 t="weft 1.0"
+             text @567,310,226,18 t="Press to turn it over."
+          generic #flip-fx-card:back @550,259,260,150
+           generic @550,259,260,150
+            generic @567,276,226,52
+             heading @567,276,226,26 t="What's new"
+             text @567,310,226,18 t="Tags, sheets and a docs gallery."
+        generic @301,421,758,32
+         button #flip-fx-turn @301,421,63.79,32 lb="Turn it" tab
+          text @313,429,39.79,16 t="Turn it"
+         text #flip-fx-note @380.79,428,29.75,18 t="Back"
+      generic @301,465,758,18
+       generic @301,465,758,18
+        text @301,465,6.06,18 t="•"
+        text @315.06,465,743.94,18 t="Enter and Space turn it as a press does; pressable(false) leaves it to the app."
+      generic #flip-fx-press:code @301,495,758,36
+       button #flip-fx-press:code:header @301,495,758,36 lb="Code" tab
+        image #flip-fx-press:code:header:chevron @313,506,14,14 deco
+        text @335,505,712,16 t="Code"
+       generic #flip-fx-press:code:wrap @301,531,758,0
+     generic #flip-fx-auto-turn @280,576,800,318
+      generic @301,597,758,22
+       heading @301,597,758,22 t="Turns by itself"
+      generic @301,631,758,194
+       generic @301,631,758,194
+        generic @301,631,758,150
+         button #flip-fx-auto @301,631,260,150 lb="Turning card" tab
+          generic #flip-fx-auto:face @301,631,260,150
+           generic #flip-fx-auto:front @301,631,260,150
+            generic @301,631,260,150
+             generic @318,648,226,52
+              heading @318,648,226,26 t="Front"
+              text @318,682,226,18 t="Turns every two seconds."
+           generic #flip-fx-auto:back @301,631,260,150
+            generic @301,631,260,150
+             generic @318,648,226,52
+              heading @318,648,226,26 t="Back"
+              text @318,682,226,18 t="And back again."
+        generic @301,793,758,32
+         button #flip-fx-auto-play @301,793,70.06,32 lb="Play" tab
+          image @313,802,14,14 deco
+          text @333,801,26.06,16 t="Play"
+      generic #flip-fx-auto-turn:code @301,837,758,36
+       button #flip-fx-auto-turn:code:header @301,837,758,36 lb="Code" tab
+        image #flip-fx-auto-turn:code:header:chevron @313,848,14,14 deco
+        text @335,847,712,16 t="Code"
+       generic #flip-fx-auto-turn:code:wrap @301,873,758,0

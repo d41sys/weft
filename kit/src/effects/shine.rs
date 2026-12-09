@@ -35,8 +35,8 @@ pub(crate) fn shine_run(wide: f32, band: f32) -> ShineRun {
     }
 }
 
-/// A line of text with a band of light that sweeps across it now and again (Once UI's
-/// `ShineFx`): the letters rest in a muted colour, and a soft slanted band lights them to the
+/// A line of text with a band of light that sweeps across it now and again:
+/// the letters rest in a muted colour, and a soft slanted band lights them to the
 /// full one as it passes, with a brighter core. The band runs on the renderer's clock: the view
 /// does not run for it. Set `playing(false)` while the line is out of view and the window can
 /// sleep.

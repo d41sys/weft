@@ -104,128 +104,123 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,270
+  generic #content-scroll @272,60,816,828 sc=0,0,0,268
    generic #content-top @272,60,816,0
-   generic @272,60,816,1098
-    generic #page-accordion @280,68,800,1082
-     generic @280,68,800,94
+   generic @272,60,816,1096
+    generic #page-accordion @280,68,800,1080
+     generic @280,68,800,92
       heading @280,68,800,34 t="Accordion"
       text @280,110,800,22 t="A stacked group of collapsible sections with hairline dividers and arrow-key header navigation."
-      generic @280,140,800,22
-       generic @280,141,65.79,20
-        text @289,144.5,47.79,13 t="Surfaces"
-       text @353.79,143,129.2,16 t="weft_kit::Accordion"
-       link #page-accordion:once-ui @490.99,140,114.84,22 lb="Once UI docs" tab
-        generic @492.99,141,110.84,18
-         text @492.99,141,93.84,18 t="Once UI docs"
-         image @589.35,141.51,16.97,16.97 deco
-        generic @492.99,160,110.84,1
-     generic #accordion-free @280,186,800,327
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Several open"
-       text @301,231,758,18 t="Any number of items open at once; the arrow keys move between the headers."
-      generic @301,261,758,153
-       generic #accordion-faq @301,261,758,153
-        generic #accordion-faq:install @302,262,756,36
-         button #accordion-faq:install:header @302,262,756,36 lb="How do I add weft to a project?" tab
-          image #accordion-faq:install:header:chevron @314,273,14,14 deco
-          text @336,272,710,16 t="How do I add weft to a project?"
-         generic #accordion-faq:install:wrap @302,298,756,0
-        generic @302,298,756,1
-        generic #accordion-faq:platforms @302,299,756,36
-         button #accordion-faq:platforms:header @302,299,756,36 lb="Which platforms does it run on?" tab
-          image #accordion-faq:platforms:header:chevron @314,310,14,14 deco
-          text @336,309,710,16 t="Which platforms does it run on?"
-         generic #accordion-faq:platforms:wrap @302,335,756,0
-        generic @302,335,756,1
-        generic #accordion-faq:themes @302,336,756,77
-         button #accordion-faq:themes:header @302,336,756,36 lb="Can I bring my own theme?" tab
-          image #accordion-faq:themes:header:chevron @314,347,14,14 deco
-          text @336,346,710,16 t="Can I bring my own theme?"
-         generic #accordion-faq:themes:wrap @302,372,756,41
-          generic #accordion-faq:themes:body @302,372,756,41
-           generic @302,372,756,1
-           generic @302,373,756,40
-            text @314,385,732,16 t="Every colour, radius and size is a token of the theme; the Style panel edits them live."
-      generic @301,426,758,18
-       generic @301,426,758,18
-        text @301,426,6.06,18 t="•"
-        text @315.06,426,743.94,18 t="The app keeps which items are open; on_toggle hears the id of the header pressed."
-      generic #accordion-free:code @301,456,758,36
-       button #accordion-free:code:header @301,456,758,36 lb="Code" tab
-        image #accordion-free:code:header:chevron @313,467,14,14 deco
-        text @335,466,712,16 t="Code"
-       generic #accordion-free:code:wrap @301,492,758,0
-     generic #accordion-one @280,537,800,297
-      generic @301,558,758,42
-       heading @301,558,758,22 t="One at a time"
-       text @301,582,758,18 t="Opening an item closes the others: the app keeps one id at most."
-      generic @301,612,758,153
-       generic #accordion-single @301,612,758,153
-        generic #accordion-single:monthly @302,613,756,36
-         button #accordion-single:monthly:header @302,613,756,36 lb="Monthly" tab
-          image #accordion-single:monthly:header:chevron @314,624,14,14 deco
-          text @336,623,710,16 t="Monthly"
-         generic #accordion-single:monthly:wrap @302,649,756,0
-        generic @302,649,756,1
-        generic #accordion-single:yearly @302,650,756,77
-         button #accordion-single:yearly:header @302,650,756,36 lb="Yearly" tab
-          image #accordion-single:yearly:header:chevron @314,661,14,14 deco
-          text @336,660,710,16 t="Yearly"
-         generic #accordion-single:yearly:wrap @302,686,756,41
-          generic #accordion-single:yearly:body @302,686,756,41
-           generic @302,686,756,1
-           generic @302,687,756,40
-            text @314,699,732,16 t="Two months free, billed once a year."
-        generic @302,727,756,1
-        generic #accordion-single:lifetime @302,728,756,36
-         button #accordion-single:lifetime:header @302,728,756,36 lb="Lifetime" tab
-          image #accordion-single:lifetime:header:chevron @314,739,14,14 deco
-          text @336,738,710,16 t="Lifetime"
-         generic #accordion-single:lifetime:wrap @302,764,756,0
-      generic #accordion-one:code @301,777,758,36
-       button #accordion-one:code:header @301,777,758,36 lb="Code" tab
-        image #accordion-one:code:header:chevron @313,788,14,14 deco
-        text @335,787,712,16 t="Code"
-       generic #accordion-one:code:wrap @301,813,758,0
-     generic #accordion-rich-example @280,858,800,292
-      generic @301,879,758,22
-       heading @301,879,758,22 t="Subtitles, badges and any body"
-      generic @301,913,758,168
-       generic #accordion-rich @301,913,758,168
-        generic #accordion-rich:checks @302,914,756,118
-         button #accordion-rich:checks:header @302,914,756,47 lb="Checks" tab
-          image #accordion-rich:checks:header:chevron @314,930.5,14,14 deco
-          generic @336,922,645.4,31
-           text @336,922,645.4,16 t="Checks"
-           text @336,940,645.4,13 t="3 of 3"
-          generic @989.4,927.5,56.6,20
-           text @998.4,931,38.6,13 t="Passed"
-         generic #accordion-rich:checks:wrap @302,961,756,71
-          generic #accordion-rich:checks:body @302,961,756,71
-           generic @302,961,756,1
-           generic @302,962,756,70
-            generic @314,974,732,46
-             text @314,974,732,18 t="fmt, clippy and the script suite passed."
-             generic @314,1000,732,20
-              generic @314,1000,36.38,20
-               text @323,1003.5,18.38,13 t="fmt"
-              generic @358.38,1000,50.17,20
-               text @367.38,1003.5,32.17,13 t="clippy"
-              generic @416.55,1000,54.84,20
-               text @425.55,1003.5,36.84,13 t="scripts"
-        generic @302,1032,756,1
-        generic #accordion-rich:review @302,1033,756,47
-         button #accordion-rich:review:header @302,1033,756,47 lb="Review" tab
-          image #accordion-rich:review:header:chevron @314,1049.5,14,14 deco
-          generic @336,1041,640.34,31
-           text @336,1041,640.34,16 t="Review"
-           text @336,1059,640.34,13 t="1 of 2"
-          generic @984.34,1046.5,61.66,20
-           text @993.34,1050,43.66,13 t="Pending"
-         generic #accordion-rich:review:wrap @302,1080,756,0
-      generic #accordion-rich-example:code @301,1093,758,36
-       button #accordion-rich-example:code:header @301,1093,758,36 lb="Code" tab
-        image #accordion-rich-example:code:header:chevron @313,1104,14,14 deco
-        text @335,1103,712,16 t="Code"
-       generic #accordion-rich-example:code:wrap @301,1129,758,0
+      generic @280,140,800,20
+       generic @280,140,65.79,20
+        text @289,143.5,47.79,13 t="Surfaces"
+       text @353.79,142,129.2,16 t="weft_kit::Accordion"
+     generic #accordion-free @280,184,800,327
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Several open"
+       text @301,229,758,18 t="Any number of items open at once; the arrow keys move between the headers."
+      generic @301,259,758,153
+       generic #accordion-faq @301,259,758,153
+        generic #accordion-faq:install @302,260,756,36
+         button #accordion-faq:install:header @302,260,756,36 lb="How do I add weft to a project?" tab
+          image #accordion-faq:install:header:chevron @314,271,14,14 deco
+          text @336,270,710,16 t="How do I add weft to a project?"
+         generic #accordion-faq:install:wrap @302,296,756,0
+        generic @302,296,756,1
+        generic #accordion-faq:platforms @302,297,756,36
+         button #accordion-faq:platforms:header @302,297,756,36 lb="Which platforms does it run on?" tab
+          image #accordion-faq:platforms:header:chevron @314,308,14,14 deco
+          text @336,307,710,16 t="Which platforms does it run on?"
+         generic #accordion-faq:platforms:wrap @302,333,756,0
+        generic @302,333,756,1
+        generic #accordion-faq:themes @302,334,756,77
+         button #accordion-faq:themes:header @302,334,756,36 lb="Can I bring my own theme?" tab
+          image #accordion-faq:themes:header:chevron @314,345,14,14 deco
+          text @336,344,710,16 t="Can I bring my own theme?"
+         generic #accordion-faq:themes:wrap @302,370,756,41
+          generic #accordion-faq:themes:body @302,370,756,41
+           generic @302,370,756,1
+           generic @302,371,756,40
+            text @314,383,732,16 t="Every colour, radius and size is a token of the theme; the Style panel edits them live."
+      generic @301,424,758,18
+       generic @301,424,758,18
+        text @301,424,6.06,18 t="•"
+        text @315.06,424,743.94,18 t="The app keeps which items are open; on_toggle hears the id of the header pressed."
+      generic #accordion-free:code @301,454,758,36
+       button #accordion-free:code:header @301,454,758,36 lb="Code" tab
+        image #accordion-free:code:header:chevron @313,465,14,14 deco
+        text @335,464,712,16 t="Code"
+       generic #accordion-free:code:wrap @301,490,758,0
+     generic #accordion-one @280,535,800,297
+      generic @301,556,758,42
+       heading @301,556,758,22 t="One at a time"
+       text @301,580,758,18 t="Opening an item closes the others: the app keeps one id at most."
+      generic @301,610,758,153
+       generic #accordion-single @301,610,758,153
+        generic #accordion-single:monthly @302,611,756,36
+         button #accordion-single:monthly:header @302,611,756,36 lb="Monthly" tab
+          image #accordion-single:monthly:header:chevron @314,622,14,14 deco
+          text @336,621,710,16 t="Monthly"
+         generic #accordion-single:monthly:wrap @302,647,756,0
+        generic @302,647,756,1
+        generic #accordion-single:yearly @302,648,756,77
+         button #accordion-single:yearly:header @302,648,756,36 lb="Yearly" tab
+          image #accordion-single:yearly:header:chevron @314,659,14,14 deco
+          text @336,658,710,16 t="Yearly"
+         generic #accordion-single:yearly:wrap @302,684,756,41
+          generic #accordion-single:yearly:body @302,684,756,41
+           generic @302,684,756,1
+           generic @302,685,756,40
+            text @314,697,732,16 t="Two months free, billed once a year."
+        generic @302,725,756,1
+        generic #accordion-single:lifetime @302,726,756,36
+         button #accordion-single:lifetime:header @302,726,756,36 lb="Lifetime" tab
+          image #accordion-single:lifetime:header:chevron @314,737,14,14 deco
+          text @336,736,710,16 t="Lifetime"
+         generic #accordion-single:lifetime:wrap @302,762,756,0
+      generic #accordion-one:code @301,775,758,36
+       button #accordion-one:code:header @301,775,758,36 lb="Code" tab
+        image #accordion-one:code:header:chevron @313,786,14,14 deco
+        text @335,785,712,16 t="Code"
+       generic #accordion-one:code:wrap @301,811,758,0
+     generic #accordion-rich-example @280,856,800,292
+      generic @301,877,758,22
+       heading @301,877,758,22 t="Subtitles, badges and any body"
+      generic @301,911,758,168
+       generic #accordion-rich @301,911,758,168
+        generic #accordion-rich:checks @302,912,756,118
+         button #accordion-rich:checks:header @302,912,756,47 lb="Checks" tab
+          image #accordion-rich:checks:header:chevron @314,928.5,14,14 deco
+          generic @336,920,645.4,31
+           text @336,920,645.4,16 t="Checks"
+           text @336,938,645.4,13 t="3 of 3"
+          generic @989.4,925.5,56.6,20
+           text @998.4,929,38.6,13 t="Passed"
+         generic #accordion-rich:checks:wrap @302,959,756,71
+          generic #accordion-rich:checks:body @302,959,756,71
+           generic @302,959,756,1
+           generic @302,960,756,70
+            generic @314,972,732,46
+             text @314,972,732,18 t="fmt, clippy and the script suite passed."
+             generic @314,998,732,20
+              generic @314,998,36.38,20
+               text @323,1001.5,18.38,13 t="fmt"
+              generic @358.38,998,50.17,20
+               text @367.38,1001.5,32.17,13 t="clippy"
+              generic @416.55,998,54.84,20
+               text @425.55,1001.5,36.84,13 t="scripts"
+        generic @302,1030,756,1
+        generic #accordion-rich:review @302,1031,756,47
+         button #accordion-rich:review:header @302,1031,756,47 lb="Review" tab
+          image #accordion-rich:review:header:chevron @314,1047.5,14,14 deco
+          generic @336,1039,640.34,31
+           text @336,1039,640.34,16 t="Review"
+           text @336,1057,640.34,13 t="1 of 2"
+          generic @984.34,1044.5,61.66,20
+           text @993.34,1048,43.66,13 t="Pending"
+         generic #accordion-rich:review:wrap @302,1078,756,0
+      generic #accordion-rich-example:code @301,1091,758,36
+       button #accordion-rich-example:code:header @301,1091,758,36 lb="Code" tab
+        image #accordion-rich-example:code:header:chevron @313,1102,14,14 deco
+        text @335,1101,712,16 t="Code"
+       generic #accordion-rich-example:code:wrap @301,1127,758,0

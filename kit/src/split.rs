@@ -156,7 +156,7 @@ enum SplitSizing<S> {
 ///
 /// With [`Split::collapse_below`], a split narrower than a width (the window's, or the one given
 /// to [`Split::width_hint`]) shows one pane at a time under a strip of two tabs named after the
-/// panes (Once UI's `SplitView` on a phone). The pane shown is the bound model's
+/// panes. The pane shown is the bound model's
 /// ([`SplitModel::pane`]), or the one given to [`Split::pane`].
 pub struct Split<S> {
     key: Key,

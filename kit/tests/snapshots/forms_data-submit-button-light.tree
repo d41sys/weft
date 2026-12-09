@@ -194,66 +194,61 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,558
-    generic #page-submit-button @280,68,800,542
-     generic @280,68,800,94
+   generic @272,60,816,556
+    generic #page-submit-button @280,68,800,540
+     generic @280,68,800,92
       heading @280,68,800,34 t="SubmitButton"
       text @280,110,800,22 t="The button that sends a form."
-      generic @280,140,800,22
-       generic @280,141,92.59,20
-        text @289,144.5,74.59,13 t="Form controls"
-       text @380.59,143,149.6,16 t="weft_kit::SubmitButton"
-       link #page-submit-button:once-ui @538.19,140,114.84,22 lb="Once UI docs" tab
-        generic @540.19,141,110.84,18
-         text @540.19,141,93.84,18 t="Once UI docs"
-         image @636.55,141.51,16.97,16.97 deco
-        generic @540.19,160,110.84,1
-     generic #submit-button-basic @280,186,800,240
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Pending while it sends"
-       text @301,231,758,18 t="Press it: it shows a spinner and ignores presses until the app says the work is done."
-      generic @301,261,758,66
-       generic @301,261,758,66
-        generic @301,261,758,36
-         button #submit-save @301,261,117.81,36 lb="Save changes" tab
-          text @317,271,85.81,16 t="Save changes"
-         button #submit-done @434.81,261,68.57,36 lb="Finish" dis
-          text @450.81,271,36.57,16 t="Finish" dis
-        text #submit-readout @301,309,758,18 t="Saved once"
-      generic @301,339,758,18
-       generic @301,339,758,18
-        text @301,339,6.06,18 t="•"
-        text @315.06,339,743.94,18 t="Inside a Form the button follows the form's model: Form::submit takes it and wires the send."
-      generic #submit-button-basic:code @301,369,758,36
-       button #submit-button-basic:code:header @301,369,758,36 lb="Code" tab
-        image #submit-button-basic:code:header:chevron @313,380,14,14 deco
-        text @335,379,712,16 t="Code"
-       generic #submit-button-basic:code:wrap @301,405,758,0
-     generic #submit-button-variants @280,450,800,160
-      generic @301,471,758,22
-       heading @301,471,758,22 t="Variants and states"
-      generic @301,505,758,36
-       generic @301,505,758,36
-        button #submit-primary @301,505,87.68,36 lb="Send" tab
-         image @317,515,16,16 deco
-         text @341,515,31.68,16 t="Send"
-        button #submit-secondary @404.68,505,95.46,36 lb="Save draft" tab
-         text @420.68,515,63.46,16 t="Save draft"
-        button #submit-pending @516.14,505,117.84,36 lb="Sending…" tab
-         progressbar #submit-pending:busy @532.14,515,16,16 lb=""
-          generic @538.54,515,3.2,3.2
-          generic @543.07,516.87,3.2,3.2
-          generic @544.94,521.4,3.2,3.2
-          generic @543.07,525.93,3.2,3.2
-          generic @538.54,527.8,3.2,3.2
-          generic @534.02,525.93,3.2,3.2
-          generic @532.14,521.4,3.2,3.2
-          generic @534.02,516.87,3.2,3.2
-         text @556.14,515,61.84,16 t="Sending…"
-        button #submit-disabled @649.98,505,63.68,36 lb="Send" dis
-         text @665.98,515,31.68,16 t="Send" dis
-      generic #submit-button-variants:code @301,553,758,36
-       button #submit-button-variants:code:header @301,553,758,36 lb="Code" tab
-        image #submit-button-variants:code:header:chevron @313,564,14,14 deco
-        text @335,563,712,16 t="Code"
-       generic #submit-button-variants:code:wrap @301,589,758,0
+      generic @280,140,800,20
+       generic @280,140,92.59,20
+        text @289,143.5,74.59,13 t="Form controls"
+       text @380.59,142,149.6,16 t="weft_kit::SubmitButton"
+     generic #submit-button-basic @280,184,800,240
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Pending while it sends"
+       text @301,229,758,18 t="Press it: it shows a spinner and ignores presses until the app says the work is done."
+      generic @301,259,758,66
+       generic @301,259,758,66
+        generic @301,259,758,36
+         button #submit-save @301,259,117.81,36 lb="Save changes" tab
+          text @317,269,85.81,16 t="Save changes"
+         button #submit-done @434.81,259,68.57,36 lb="Finish" dis
+          text @450.81,269,36.57,16 t="Finish" dis
+        text #submit-readout @301,307,758,18 t="Saved once"
+      generic @301,337,758,18
+       generic @301,337,758,18
+        text @301,337,6.06,18 t="•"
+        text @315.06,337,743.94,18 t="Inside a Form the button follows the form's model: Form::submit takes it and wires the send."
+      generic #submit-button-basic:code @301,367,758,36
+       button #submit-button-basic:code:header @301,367,758,36 lb="Code" tab
+        image #submit-button-basic:code:header:chevron @313,378,14,14 deco
+        text @335,377,712,16 t="Code"
+       generic #submit-button-basic:code:wrap @301,403,758,0
+     generic #submit-button-variants @280,448,800,160
+      generic @301,469,758,22
+       heading @301,469,758,22 t="Variants and states"
+      generic @301,503,758,36
+       generic @301,503,758,36
+        button #submit-primary @301,503,87.68,36 lb="Send" tab
+         image @317,513,16,16 deco
+         text @341,513,31.68,16 t="Send"
+        button #submit-secondary @404.68,503,95.46,36 lb="Save draft" tab
+         text @420.68,513,63.46,16 t="Save draft"
+        button #submit-pending @516.14,503,117.84,36 lb="Sending…" tab
+         progressbar #submit-pending:busy @532.14,513,16,16 lb=""
+          generic @538.54,513,3.2,3.2
+          generic @543.07,514.87,3.2,3.2
+          generic @544.94,519.4,3.2,3.2
+          generic @543.07,523.93,3.2,3.2
+          generic @538.54,525.8,3.2,3.2
+          generic @534.02,523.93,3.2,3.2
+          generic @532.14,519.4,3.2,3.2
+          generic @534.02,514.87,3.2,3.2
+         text @556.14,513,61.84,16 t="Sending…"
+        button #submit-disabled @649.98,503,63.68,36 lb="Send" dis
+         text @665.98,513,31.68,16 t="Send" dis
+      generic #submit-button-variants:code @301,551,758,36
+       button #submit-button-variants:code:header @301,551,758,36 lb="Code" tab
+        image #submit-button-variants:code:header:chevron @313,562,14,14 deco
+        text @335,561,712,16 t="Code"
+       generic #submit-button-variants:code:wrap @301,587,758,0

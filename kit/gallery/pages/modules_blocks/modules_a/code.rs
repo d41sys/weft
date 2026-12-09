@@ -21,7 +21,6 @@ pub fn code_block(s: &App, cx: &Cx) -> El<App> {
     let copied = |id: &str| m.code_copied.as_deref() == Some(id);
     let t = cx.theme();
     DocPage::of("code-block")
-        .once_ui("modules/codeBlock")
         .example(
             Example::new(
                 "code-block-basic",
@@ -221,7 +220,6 @@ pub fn mdx(s: &App, cx: &Cx) -> El<App> {
     let m = &s.modules_blocks.modules_a;
     let t = cx.theme();
     DocPage::of("mdx")
-        .once_ui("modules/mdx")
         .example(
             Example::new(
                 "mdx-render",
@@ -283,7 +281,6 @@ pub fn meta(s: &App, cx: &Cx) -> El<App> {
         )
     };
     DocPage::of("meta")
-        .once_ui("modules/meta")
         .example(
             Example::new(
                 "meta-window",
@@ -399,7 +396,6 @@ pub fn schema(s: &App, cx: &Cx) -> El<App> {
     let schema = article();
     let t = cx.theme();
     DocPage::of("schema")
-        .once_ui("modules/schema")
         .example(
             Example::new(
                 "schema-apply",

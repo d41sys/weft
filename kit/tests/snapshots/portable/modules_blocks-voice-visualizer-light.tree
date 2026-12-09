@@ -236,67 +236,62 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,549
-    generic #page-voice-visualizer @280,68,800,533
-     generic @280,68,800,95
+   generic @272,60,816,546
+    generic #page-voice-visualizer @280,68,800,530
+     generic @280,68,800,92
       heading @280,68,800,34 t="VoiceVisualizer"
       text @280,110,800,22 t="A voice state as an orb or bars that follow the audio."
-      generic @280,140,800,23
-       generic @280,141.5,63.26,20
-        text @289,144.5,45.26,14 t="Modules"
-       text @351.26,143.5,124.81,16 t="weft_kit::VoiceVisualizer"
-       link #page-voice-visualizer:once-ui @484.07,140,117.25,23 lb="Once UI docs" tab
-        generic @486.07,141,113.25,19
-         text @486.07,141,96.25,19 t="Once UI docs"
-         image @584.83,142.01,16.97,16.97 deco
-        generic @486.07,161,113.25,1
-     generic #voice-visualizer-variants @280,187,800,414
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Orb and bars"
-       text @301,232,758,18 t="Each state has its tone and motion; pressing the orb steps to the next."
-      generic @301,262,758,240
-       generic @301,262,758,240
-        radiogroup #voice-visualizer-state @301,262,758,36 lb="Voice state"
-         radio #voice-visualizer-state:0 @305,266,186.75,28 lb="Idle" ck=false tab
-          text @387.13,272,22.49,16 t="Idle"
-         radio #voice-visualizer-state:1 @492.75,266,186.75,28 lb="Listening" ck=false tab
-          text @557.86,272,56.53,16 t="Listening"
-         radio #voice-visualizer-state:2 @680.5,266,186.75,28 lb="Thinking" ck=false tab
-          text @746.96,272,53.82,16 t="Thinking"
-         radio #voice-visualizer-state:3 @868.25,266,186.75,28 lb="Speaking" ck tab
-          generic #voice-visualizer-state:pill:3 @868.25,266,186.75,28
-          text @932.26,272,58.73,16 t="Speaking"
-        generic @301,310,758,162
-         button #voice-visualizer-orb @301,310,126,162 lb="Voice: Speaking" tab
-          generic @316,325,96,96
-           image @316,325,96,96 deco trim_end=1 trim_start=0
-           image @316,325,96,96 deco trim_end=1 trim_start=0
-           image @316,325,96,96 deco trim_end=1 trim_start=0
-           generic @316,325,96,96
-            image @353.44,362.44,21.12,21.12 deco
-          generic @329.46,433,69.08,24
-           text @339.46,438,49.08,14 t="Speaking"
-         status #voice-visualizer-bars @451,310,124,162 lb="Voice: Speaking"
-          generic @466,325,94,96
-           generic @466,338.44,94,69.12
-            generic #voice-visualizer-bars:bar0 @466,358.43,6,29.14
-            generic #voice-visualizer-bars:bar1 @477,358.12,6,29.77
-            generic #voice-visualizer-bars:bar2 @488,354.53,6,36.94
-            generic #voice-visualizer-bars:bar3 @499,346.53,6,52.93
-            generic #voice-visualizer-bars:bar4 @510,339.55,6,66.91
-            generic #voice-visualizer-bars:bar5 @521,346.53,6,52.93
-            generic #voice-visualizer-bars:bar6 @532,354.53,6,36.94
-            generic #voice-visualizer-bars:bar7 @543,358.12,6,29.77
-            generic #voice-visualizer-bars:bar8 @554,358.43,6,29.14
-          generic @478.46,433,69.08,24
-           text @488.46,438,49.08,14 t="Speaking"
-        text #voice-visualizer-now @301,484,758,18 t="State: Speaking"
-      generic @301,514,758,18
-       generic @301,514,758,18
-        text @301,514,7.31,18 t="•"
-        text @316.31,514,742.69,18 t="loudness (0 to 1) is the audio level the app reads; Idle draws no frames."
-      generic #voice-visualizer-variants:code @301,544,758,36
-       button #voice-visualizer-variants:code:header @301,544,758,36 lb="Code" tab
-        image #voice-visualizer-variants:code:header:chevron @313,555,14,14 deco
-        text @335,554,712,16 t="Code"
-       generic #voice-visualizer-variants:code:wrap @301,580,758,0
+      generic @280,140,800,20
+       generic @280,140,63.26,20
+        text @289,143,45.26,14 t="Modules"
+       text @351.26,142,124.81,16 t="weft_kit::VoiceVisualizer"
+     generic #voice-visualizer-variants @280,184,800,414
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Orb and bars"
+       text @301,229,758,18 t="Each state has its tone and motion; pressing the orb steps to the next."
+      generic @301,259,758,240
+       generic @301,259,758,240
+        radiogroup #voice-visualizer-state @301,259,758,36 lb="Voice state"
+         radio #voice-visualizer-state:0 @305,263,186.75,28 lb="Idle" ck=false tab
+          text @387.13,269,22.49,16 t="Idle"
+         radio #voice-visualizer-state:1 @492.75,263,186.75,28 lb="Listening" ck=false tab
+          text @557.86,269,56.53,16 t="Listening"
+         radio #voice-visualizer-state:2 @680.5,263,186.75,28 lb="Thinking" ck=false tab
+          text @746.96,269,53.82,16 t="Thinking"
+         radio #voice-visualizer-state:3 @868.25,263,186.75,28 lb="Speaking" ck tab
+          generic #voice-visualizer-state:pill:3 @868.25,263,186.75,28
+          text @932.26,269,58.73,16 t="Speaking"
+        generic @301,307,758,162
+         button #voice-visualizer-orb @301,307,126,162 lb="Voice: Speaking" tab
+          generic @316,322,96,96
+           image @316,322,96,96 deco trim_end=1 trim_start=0
+           image @316,322,96,96 deco trim_end=1 trim_start=0
+           image @316,322,96,96 deco trim_end=1 trim_start=0
+           generic @316,322,96,96
+            image @353.44,359.44,21.12,21.12 deco
+          generic @329.46,430,69.08,24
+           text @339.46,435,49.08,14 t="Speaking"
+         status #voice-visualizer-bars @451,307,124,162 lb="Voice: Speaking"
+          generic @466,322,94,96
+           generic @466,335.44,94,69.12
+            generic #voice-visualizer-bars:bar0 @466,355.43,6,29.14
+            generic #voice-visualizer-bars:bar1 @477,355.12,6,29.77
+            generic #voice-visualizer-bars:bar2 @488,351.53,6,36.94
+            generic #voice-visualizer-bars:bar3 @499,343.53,6,52.93
+            generic #voice-visualizer-bars:bar4 @510,336.55,6,66.91
+            generic #voice-visualizer-bars:bar5 @521,343.53,6,52.93
+            generic #voice-visualizer-bars:bar6 @532,351.53,6,36.94
+            generic #voice-visualizer-bars:bar7 @543,355.12,6,29.77
+            generic #voice-visualizer-bars:bar8 @554,355.43,6,29.14
+          generic @478.46,430,69.08,24
+           text @488.46,435,49.08,14 t="Speaking"
+        text #voice-visualizer-now @301,481,758,18 t="State: Speaking"
+      generic @301,511,758,18
+       generic @301,511,758,18
+        text @301,511,7.31,18 t="•"
+        text @316.31,511,742.69,18 t="loudness (0 to 1) is the audio level the app reads; Idle draws no frames."
+      generic #voice-visualizer-variants:code @301,541,758,36
+       button #voice-visualizer-variants:code:header @301,541,758,36 lb="Code" tab
+        image #voice-visualizer-variants:code:header:chevron @313,552,14,14 deco
+        text @335,551,712,16 t="Code"
+       generic #voice-visualizer-variants:code:wrap @301,577,758,0

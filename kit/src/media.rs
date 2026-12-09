@@ -431,7 +431,7 @@ pub fn stage_aspect(state: &VideoState, fallback: f32) -> f32 {
     }
 }
 
-/// A video player (Once UI's `Media` for video): the video on a black stage at its own
+/// A video player: the video on a black stage at its own
 /// proportions, its poster until the first frame arrives, the chosen captions, a spinner while
 /// it opens and the reason when it cannot play, and [`MediaControls`] under it with all their
 /// keys. While the model says so ([`MediaModel::is_full_window`], the `F` key or the button) it

@@ -134,113 +134,108 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,601 hov
-    generic #page-type-fx @280,68,800,585 hov
-     generic @280,68,800,94
+   generic @272,60,816,599 hov
+    generic #page-type-fx @280,68,800,583 hov
+     generic @280,68,800,92
       heading @280,68,800,34 t="TypeFx"
-      text @280,110,800,22 t="A typewriter (Once UI's TypeFx)."
-      generic @280,140,800,22
-       generic @280,141,56.03,20
-        text @289,144.5,38.03,13 t="Effects"
-       text @344.03,143,108.8,16 t="weft_kit::TypeFx"
-       link #page-type-fx:once-ui @460.83,140,114.84,22 lb="Once UI docs" tab
-        generic @462.83,141,110.84,18
-         text @462.83,141,93.84,18 t="Once UI docs"
-         image @559.19,141.51,16.97,16.97 deco
-        generic @462.83,160,110.84,1
-     generic #type-fx-type @280,186,800,252 hov
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Typewriter"
-       text @301,231,758,18 t="Types each word, holds it, deletes it and types the next."
-      generic @301,261,758,78 hov
-       generic @301,261,758,78 hov
-        generic @301,261,758,34
-         heading @301,261,59.44,34 t="Build"
-         text #type-fx-demo @368.44,262.5,73.17,31 lb="games"
-          text @368.44,264,73.17,28 t="games"
-        generic @301,307,758,32
-         button #type-fx-replay @301,307,85.63,32 lb="Replay" tab
-          image @313,316,14,14 deco
-          text @333,315,41.63,16 t="Replay"
-      generic @301,351,758,18
-       generic @301,351,758,18
-        text @301,351,6.06,18 t="•"
-        text @315.06,351,743.94,18 t="looping(false) types the words once and leaves the last; by default it goes round."
-      generic #type-fx-type:code @301,381,758,36
-       button #type-fx-type:code:header @301,381,758,36 lb="Code" tab
-        image #type-fx-type:code:header:chevron @313,392,14,14 deco
-        text @335,391,712,16 t="Code"
-       generic #type-fx-type:code:wrap @301,417,758,0
-     generic #type-fx-fade @280,462,800,191
-      generic @301,483,758,22
-       heading @301,483,758,22 t="Fading letters"
-      generic @301,517,758,67
-       generic @301,517,758,67
-        text #type-fx-fade-demo @301,517,758,23 lb="cargo test -p weft-kit --locked"
-         generic #type-fx-fade-demo:0:0 @301,518,11.13,21
-          text @301,518,11.13,21 t="c"
-         generic #type-fx-fade-demo:0:1 @312.13,518,11.13,21
-          text @312.13,518,11.13,21 t="a"
-         generic #type-fx-fade-demo:0:2 @323.25,518,11.13,21
-          text @323.25,518,11.13,21 t="r"
-         generic #type-fx-fade-demo:0:3 @334.38,518,11.13,21
-          text @334.38,518,11.13,21 t="g"
-         generic #type-fx-fade-demo:0:4 @345.51,518,11.13,21
-          text @345.51,518,11.13,21 t="o"
-         generic #type-fx-fade-demo:0:5 @356.63,528.5,11,0
-         generic #type-fx-fade-demo:0:6 @367.63,518,11.13,21
-          text @367.63,518,11.13,21 t="t"
-         generic #type-fx-fade-demo:0:7 @378.76,518,11.13,21
-          text @378.76,518,11.13,21 t="e"
-         generic #type-fx-fade-demo:0:8 @389.89,518,11.13,21
-          text @389.89,518,11.13,21 t="s"
-         generic #type-fx-fade-demo:0:9 @401.02,518,11.13,21
-          text @401.02,518,11.13,21 t="t"
-         generic #type-fx-fade-demo:0:10 @412.14,528.5,11,0
-         generic #type-fx-fade-demo:0:11 @423.14,518,11.13,21
-          text @423.14,518,11.13,21 t="-"
-         generic #type-fx-fade-demo:0:12 @434.27,518,11.13,21
-          text @434.27,518,11.13,21 t="p"
-         generic #type-fx-fade-demo:0:13 @445.4,528.5,11,0
-         generic #type-fx-fade-demo:0:14 @456.4,518,11.13,21
-          text @456.4,518,11.13,21 t="w"
-         generic #type-fx-fade-demo:0:15 @467.52,518,11.13,21
-          text @467.52,518,11.13,21 t="e"
-         generic #type-fx-fade-demo:0:16 @478.65,518,11.13,21
-          text @478.65,518,11.13,21 t="f"
-         generic #type-fx-fade-demo:0:17 @489.78,518,11.13,21
-          text @489.78,518,11.13,21 t="t"
-         generic #type-fx-fade-demo:0:18 @500.9,518,11.13,21
-          text @500.9,518,11.13,21 t="-"
-         generic #type-fx-fade-demo:0:19 @512.03,518,11.13,21
-          text @512.03,518,11.13,21 t="k"
-         generic #type-fx-fade-demo:0:20 @523.16,518,11.13,21
-          text @523.16,518,11.13,21 t="i"
-         generic #type-fx-fade-demo:0:21 @534.29,518,11.13,21
-          text @534.29,518,11.13,21 t="t"
-         generic #type-fx-fade-demo:0:22 @545.41,528.5,11,0
-         generic #type-fx-fade-demo:0:23 @556.41,518,11.13,21
-          text @556.41,518,11.13,21 t="-"
-         generic #type-fx-fade-demo:0:24 @567.54,518,11.13,21
-          text @567.54,518,11.13,21 t="-"
-         generic #type-fx-fade-demo:0:25 @578.67,518,11.13,21
-          text @578.67,518,11.13,21 t="l"
-         generic #type-fx-fade-demo:0:26 @589.79,518,11.13,21
-          text @589.79,518,11.13,21 t="o"
-         generic #type-fx-fade-demo:0:27 @600.92,518,11.13,21
-          text @600.92,518,11.13,21 t="c"
-         generic #type-fx-fade-demo:0:28 @612.05,518,11.13,21
-          text @612.05,518,11.13,21 t="k"
-         generic #type-fx-fade-demo:0:29 @623.17,518,11.13,21
-          text @623.17,518,11.13,21 t="e"
-         generic #type-fx-fade-demo:0:30 @634.3,518,11.13,21
-          text @634.3,518,11.13,21 t="d"
-        generic @301,552,758,32
-         button #type-fx-fade-replay @301,552,85.63,32 lb="Replay" tab
-          image @313,561,14,14 deco
-          text @333,560,41.63,16 t="Replay"
-      generic #type-fx-fade:code @301,596,758,36
-       button #type-fx-fade:code:header @301,596,758,36 lb="Code" tab
-        image #type-fx-fade:code:header:chevron @313,607,14,14 deco
-        text @335,606,712,16 t="Code"
-       generic #type-fx-fade:code:wrap @301,632,758,0
+      text @280,110,800,22 t="A typewriter."
+      generic @280,140,800,20
+       generic @280,140,56.03,20
+        text @289,143.5,38.03,13 t="Effects"
+       text @344.03,142,108.8,16 t="weft_kit::TypeFx"
+     generic #type-fx-type @280,184,800,252 hov
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Typewriter"
+       text @301,229,758,18 t="Types each word, holds it, deletes it and types the next."
+      generic @301,259,758,78 hov
+       generic @301,259,758,78 hov
+        generic @301,259,758,34
+         heading @301,259,59.44,34 t="Build"
+         text #type-fx-demo @368.44,260.5,73.17,31 lb="games"
+          text @368.44,262,73.17,28 t="games"
+        generic @301,305,758,32
+         button #type-fx-replay @301,305,85.63,32 lb="Replay" tab
+          image @313,314,14,14 deco
+          text @333,313,41.63,16 t="Replay"
+      generic @301,349,758,18
+       generic @301,349,758,18
+        text @301,349,6.06,18 t="•"
+        text @315.06,349,743.94,18 t="looping(false) types the words once and leaves the last; by default it goes round."
+      generic #type-fx-type:code @301,379,758,36
+       button #type-fx-type:code:header @301,379,758,36 lb="Code" tab
+        image #type-fx-type:code:header:chevron @313,390,14,14 deco
+        text @335,389,712,16 t="Code"
+       generic #type-fx-type:code:wrap @301,415,758,0
+     generic #type-fx-fade @280,460,800,191
+      generic @301,481,758,22
+       heading @301,481,758,22 t="Fading letters"
+      generic @301,515,758,67
+       generic @301,515,758,67
+        text #type-fx-fade-demo @301,515,758,23 lb="cargo test -p weft-kit --locked"
+         generic #type-fx-fade-demo:0:0 @301,516,11.13,21
+          text @301,516,11.13,21 t="c"
+         generic #type-fx-fade-demo:0:1 @312.13,516,11.13,21
+          text @312.13,516,11.13,21 t="a"
+         generic #type-fx-fade-demo:0:2 @323.25,516,11.13,21
+          text @323.25,516,11.13,21 t="r"
+         generic #type-fx-fade-demo:0:3 @334.38,516,11.13,21
+          text @334.38,516,11.13,21 t="g"
+         generic #type-fx-fade-demo:0:4 @345.51,516,11.13,21
+          text @345.51,516,11.13,21 t="o"
+         generic #type-fx-fade-demo:0:5 @356.63,526.5,11,0
+         generic #type-fx-fade-demo:0:6 @367.63,516,11.13,21
+          text @367.63,516,11.13,21 t="t"
+         generic #type-fx-fade-demo:0:7 @378.76,516,11.13,21
+          text @378.76,516,11.13,21 t="e"
+         generic #type-fx-fade-demo:0:8 @389.89,516,11.13,21
+          text @389.89,516,11.13,21 t="s"
+         generic #type-fx-fade-demo:0:9 @401.02,516,11.13,21
+          text @401.02,516,11.13,21 t="t"
+         generic #type-fx-fade-demo:0:10 @412.14,526.5,11,0
+         generic #type-fx-fade-demo:0:11 @423.14,516,11.13,21
+          text @423.14,516,11.13,21 t="-"
+         generic #type-fx-fade-demo:0:12 @434.27,516,11.13,21
+          text @434.27,516,11.13,21 t="p"
+         generic #type-fx-fade-demo:0:13 @445.4,526.5,11,0
+         generic #type-fx-fade-demo:0:14 @456.4,516,11.13,21
+          text @456.4,516,11.13,21 t="w"
+         generic #type-fx-fade-demo:0:15 @467.52,516,11.13,21
+          text @467.52,516,11.13,21 t="e"
+         generic #type-fx-fade-demo:0:16 @478.65,516,11.13,21
+          text @478.65,516,11.13,21 t="f"
+         generic #type-fx-fade-demo:0:17 @489.78,516,11.13,21
+          text @489.78,516,11.13,21 t="t"
+         generic #type-fx-fade-demo:0:18 @500.9,516,11.13,21
+          text @500.9,516,11.13,21 t="-"
+         generic #type-fx-fade-demo:0:19 @512.03,516,11.13,21
+          text @512.03,516,11.13,21 t="k"
+         generic #type-fx-fade-demo:0:20 @523.16,516,11.13,21
+          text @523.16,516,11.13,21 t="i"
+         generic #type-fx-fade-demo:0:21 @534.29,516,11.13,21
+          text @534.29,516,11.13,21 t="t"
+         generic #type-fx-fade-demo:0:22 @545.41,526.5,11,0
+         generic #type-fx-fade-demo:0:23 @556.41,516,11.13,21
+          text @556.41,516,11.13,21 t="-"
+         generic #type-fx-fade-demo:0:24 @567.54,516,11.13,21
+          text @567.54,516,11.13,21 t="-"
+         generic #type-fx-fade-demo:0:25 @578.67,516,11.13,21
+          text @578.67,516,11.13,21 t="l"
+         generic #type-fx-fade-demo:0:26 @589.79,516,11.13,21
+          text @589.79,516,11.13,21 t="o"
+         generic #type-fx-fade-demo:0:27 @600.92,516,11.13,21
+          text @600.92,516,11.13,21 t="c"
+         generic #type-fx-fade-demo:0:28 @612.05,516,11.13,21
+          text @612.05,516,11.13,21 t="k"
+         generic #type-fx-fade-demo:0:29 @623.17,516,11.13,21
+          text @623.17,516,11.13,21 t="e"
+         generic #type-fx-fade-demo:0:30 @634.3,516,11.13,21
+          text @634.3,516,11.13,21 t="d"
+        generic @301,550,758,32
+         button #type-fx-fade-replay @301,550,85.63,32 lb="Replay" tab
+          image @313,559,14,14 deco
+          text @333,558,41.63,16 t="Replay"
+      generic #type-fx-fade:code @301,594,758,36
+       button #type-fx-fade:code:header @301,594,758,36 lb="Code" tab
+        image #type-fx-fade:code:header:chevron @313,605,14,14 deco
+        text @335,604,712,16 t="Code"
+       generic #type-fx-fade:code:wrap @301,630,758,0

@@ -194,56 +194,51 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,558
-    generic #page-combobox @280,68,800,542
-     generic @280,68,800,94
+   generic @272,60,816,556
+    generic #page-combobox @280,68,800,540
+     generic @280,68,800,92
       heading @280,68,800,34 t="Combobox"
       text @280,110,800,22 t="A text field with suggestions."
-      generic @280,140,800,22
-       generic @280,141,92.59,20
-        text @289,144.5,74.59,13 t="Form controls"
-       text @380.59,143,122.4,16 t="weft_kit::Combobox"
-       link #page-combobox:once-ui @510.99,140,114.84,22 lb="Once UI docs" tab
-        generic @512.99,141,110.84,18
-         text @512.99,141,93.84,18 t="Once UI docs"
-         image @609.35,141.51,16.97,16.97 deco
-        generic @512.99,160,110.84,1
-     generic #combobox-basic @280,186,800,240
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Basic"
-       text @301,231,758,18 t="A text field with suggestions: any text is a value, and a suggestion only fills it in."
-      generic @301,261,758,66
-       generic @301,261,758,66
-        combobox #combobox-fruit @301,261,320,36 lb="Fruit"
-         textbox #combobox-fruit:field @302,262,288,34 lb="Fruit" v="ap" ph="Type a fruit" sel=[2,2] caret=2 foc tab sc=0,0,0,0 end
-         image @594,272,14,14 deco
-        text #combobox-readout @301,309,758,18 t="Text: ap"
-      generic @301,339,758,18
-       generic @301,339,758,18
-        text @301,339,6.06,18 t="•"
-        text @315.06,339,743.94,18 t="The list matches what is typed anywhere in an option; the arrow keys walk it and Enter takes one."
-      generic #combobox-basic:code @301,369,758,36
-       button #combobox-basic:code:header @301,369,758,36 lb="Code" tab
-        image #combobox-basic:code:header:chevron @313,380,14,14 deco
-        text @335,379,712,16 t="Code"
-       generic #combobox-basic:code:wrap @301,405,758,0
-     generic #combobox-disabled @280,450,800,160
-      generic @301,471,758,22
-       heading @301,471,758,22 t="Disabled"
-      generic @301,505,758,36
-       combobox #combobox-off @301,505,320,36 lb="Fruit" dis
-        textbox #combobox-off:field @302,506,288,34 lb="Fruit" v="Mango" sel=[5,5] caret=5 dis sc=0,0,0,0 end
-        image @594,516,14,14 deco dis
-      generic #combobox-disabled:code @301,553,758,36
-       button #combobox-disabled:code:header @301,553,758,36 lb="Code" tab
-        image #combobox-disabled:code:header:chevron @313,564,14,14 deco
-        text @335,563,712,16 t="Code"
-       generic #combobox-disabled:code:wrap @301,589,758,0
- listbox #combobox-fruit:list @301,301,320,94 lb="Fruit" ovl side="bottom"
-  generic @306,306,310,84 sc=0,0,0,0 end
-   option #combobox-fruit:opt:0 @306,306,310,28 lb="Apple"
-    text @316,312,290,16 lb="Apple" t="Apple"
-   option #combobox-fruit:opt:1 @306,334,310,28 lb="Apricot"
-    text @316,340,290,16 lb="Apricot" t="Apricot"
-   option #combobox-fruit:opt:2 @306,362,310,28 lb="Grape"
-    text @316,368,290,16 lb="Grape" t="Grape"
+      generic @280,140,800,20
+       generic @280,140,92.59,20
+        text @289,143.5,74.59,13 t="Form controls"
+       text @380.59,142,122.4,16 t="weft_kit::Combobox"
+     generic #combobox-basic @280,184,800,240
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Basic"
+       text @301,229,758,18 t="A text field with suggestions: any text is a value, and a suggestion only fills it in."
+      generic @301,259,758,66
+       generic @301,259,758,66
+        combobox #combobox-fruit @301,259,320,36 lb="Fruit"
+         textbox #combobox-fruit:field @302,260,288,34 lb="Fruit" v="ap" ph="Type a fruit" sel=[2,2] caret=2 foc tab sc=0,0,0,0 end
+         image @594,270,14,14 deco
+        text #combobox-readout @301,307,758,18 t="Text: ap"
+      generic @301,337,758,18
+       generic @301,337,758,18
+        text @301,337,6.06,18 t="•"
+        text @315.06,337,743.94,18 t="The list matches what is typed anywhere in an option; the arrow keys walk it and Enter takes one."
+      generic #combobox-basic:code @301,367,758,36
+       button #combobox-basic:code:header @301,367,758,36 lb="Code" tab
+        image #combobox-basic:code:header:chevron @313,378,14,14 deco
+        text @335,377,712,16 t="Code"
+       generic #combobox-basic:code:wrap @301,403,758,0
+     generic #combobox-disabled @280,448,800,160
+      generic @301,469,758,22
+       heading @301,469,758,22 t="Disabled"
+      generic @301,503,758,36
+       combobox #combobox-off @301,503,320,36 lb="Fruit" dis
+        textbox #combobox-off:field @302,504,288,34 lb="Fruit" v="Mango" sel=[5,5] caret=5 dis sc=0,0,0,0 end
+        image @594,514,14,14 deco dis
+      generic #combobox-disabled:code @301,551,758,36
+       button #combobox-disabled:code:header @301,551,758,36 lb="Code" tab
+        image #combobox-disabled:code:header:chevron @313,562,14,14 deco
+        text @335,561,712,16 t="Code"
+       generic #combobox-disabled:code:wrap @301,587,758,0
+ listbox #combobox-fruit:list @301,299,320,94 lb="Fruit" ovl side="bottom"
+  generic @306,304,310,84 sc=0,0,0,0 end
+   option #combobox-fruit:opt:0 @306,304,310,28 lb="Apple"
+    text @316,310,290,16 lb="Apple" t="Apple"
+   option #combobox-fruit:opt:1 @306,332,310,28 lb="Apricot"
+    text @316,338,290,16 lb="Apricot" t="Apricot"
+   option #combobox-fruit:opt:2 @306,360,310,28 lb="Grape"
+    text @316,366,290,16 lb="Grape" t="Grape"

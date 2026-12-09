@@ -162,152 +162,147 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,364
+  generic #content-scroll @272,60,816,828 sc=0,0,0,362
    generic #content-top @272,60,816,0
-   generic @272,60,816,1192
-    generic #page-tabs @280,68,800,1176
-     generic @280,68,800,94
+   generic @272,60,816,1190
+    generic #page-tabs @280,68,800,1174
+     generic @280,68,800,92
       heading @280,68,800,34 t="Tabs"
       text @280,110,800,22 t="A strip of tabs over the panel each one opens, underlined or on a pill track, side by side or stacked."
-      generic @280,140,800,22
-       generic @280,141,75.3,20
-        text @289,144.5,57.3,13 t="Navigation"
-       text @363.3,143,95.2,16 t="weft_kit::Tabs"
-       link #page-tabs:once-ui @466.5,140,114.84,22 lb="Once UI docs" tab
-        generic @468.5,141,110.84,18
-         text @468.5,141,93.84,18 t="Once UI docs"
-         image @564.86,141.51,16.97,16.97 deco
-        generic @468.5,160,110.84,1
-     generic #tabs-underline @280,186,800,311
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Underline"
-       text @301,231,758,18 t="Left and Right walk the tabs and open the one they reach."
-      generic @301,261,758,137
-       generic @301,261,758,137
-        generic @301,261,758,35
-         tablist #tabs-basic @301,261,758,34 lb="Project"
-          tab #tabs-basic:0 @301,261,81.91,34 lb="Overview"
-           generic @301,265,81.91,24
-            text @301,265,81.91,24 t="Overview"
-           generic @301,293,81.91,2
-          tab #tabs-basic:1 @386.91,261,70.84,34 lb="Activity"
-           generic @386.91,265,70.84,24
-            text @386.91,265,70.84,24 t="Activity"
-           generic @386.91,293,70.84,2
-          tab #tabs-basic:2 @461.75,261,76.82,34 lb="Settings" tab
-           generic @461.75,265,76.82,24
-            text @461.75,265,76.82,24 t="Settings"
-           generic #tabs-basic:2:bar @461.75,293,76.82,2
-         generic @301,295,758,1
-        tabpanel #tabs-basic:panel @301,308,758,60 lb="2"
-         generic #tabs-basic:panel:2 @301,308,758,60
-          generic @301,308,758,60
-           text @322,329,716,18 t="What Settings shows."
-        text #tabs-note @301,380,758,18 t="Open: Settings"
-      generic @301,410,758,18
-       generic @301,410,758,18
-        text @301,410,6.06,18 t="•"
-        text @315.06,410,743.94,18 t="A tab is keyed <key>:<id> (its place without an id); Tabs::panel ties the content to it for tools."
-      generic #tabs-underline:code @301,440,758,36
-       button #tabs-underline:code:header @301,440,758,36 lb="Code" tab
-        image #tabs-underline:code:header:chevron @313,451,14,14 deco
-        text @335,450,712,16 t="Code"
-       generic #tabs-underline:code:wrap @301,476,758,0
-     generic #tabs-pill-example @280,521,800,190
-      generic @301,542,758,22
-       heading @301,542,758,22 t="Pill"
-      generic @301,576,758,36
-       tablist #tabs-pill @301,576,758,36 lb="Period"
-        tab #tabs-pill:0 @305,580,49.73,28 lb="Day"
-         text @318,586,23.73,16 t="Day"
-        tab #tabs-pill:1 @355.73,580,60.78,28 lb="Week" tab
-         generic #tabs-pill:pill:1 @355.73,580,60.78,28
-         text @368.73,586,34.78,16 t="Week"
-        tab #tabs-pill:2 @417.51,580,65.56,28 lb="Month"
-         text @430.51,586,39.56,16 t="Month"
-        tab #tabs-pill:3 @484.08,580,73.72,28 lb="Quarter" dis
-         text @497.08,586,47.72,16 t="Quarter" dis
-      generic @301,624,758,18
-       generic @301,624,758,18
-        text @301,624,6.06,18 t="•"
-        text @315.06,624,743.94,18 t="Disabled tabs are skipped by the keys."
-      generic #tabs-pill-example:code @301,654,758,36
-       button #tabs-pill-example:code:header @301,654,758,36 lb="Code" tab
-        image #tabs-pill-example:code:header:chevron @313,665,14,14 deco
-        text @335,664,712,16 t="Code"
-       generic #tabs-pill-example:code:wrap @301,690,758,0
-     generic #tabs-vertical @280,735,800,246
-      generic @301,756,758,22
-       heading @301,756,758,22 t="Vertical"
-      generic @301,790,758,92
-       generic @301,790,758,92
-        generic @301,790,90.51,92
-         tablist #tabs-side @301,790,81.51,92 lb="Settings"
-          tab #tabs-side:0 @301,790,81.51,28 lb="Profile" tab
-           generic #tabs-side:0:bar @301,792,2,24
-           generic @307,792,75.51,24
-            text @307,792,75.51,24 t="Profile"
-          tab #tabs-side:1 @301,822,81.51,28 lb="Security"
-           generic @301,824,2,24
-           generic @307,824,75.51,24
-            text @307,824,75.51,24 t="Security"
-          tab #tabs-side:2 @301,854,81.51,28 lb="Billing"
-           generic @301,856,2,24
-           generic @307,856,75.51,24
-            text @307,856,75.51,24 t="Billing"
-         generic @390.51,790,1,92
-        tabpanel #tabs-side:panel @403.51,790,655.49,60 lb="0"
-         generic #tabs-side:panel:0 @403.51,790,655.49,60
-          generic @403.51,790,655.49,60
-           text @424.51,811,613.49,18 t="The profile settings."
-      generic @301,894,758,18
-       generic @301,894,758,18
-        text @301,894,6.06,18 t="•"
-        text @315.06,894,743.94,18 t="Stacked, Up and Down walk them."
-      generic #tabs-vertical:code @301,924,758,36
-       button #tabs-vertical:code:header @301,924,758,36 lb="Code" tab
-        image #tabs-vertical:code:header:chevron @313,935,14,14 deco
-        text @335,934,712,16 t="Code"
-       generic #tabs-vertical:code:wrap @301,960,758,0
-     generic #tabs-files-example @280,1005,800,239
-      generic @301,1026,758,42
-       heading @301,1026,758,22 t="Closable, pinned and reordered"
-       text @301,1050,758,18 t="Tabs with icons that close, a pinned one, drag or Alt and the arrows to reorder, and a menu when they overflow."
-      generic @301,1080,758,65
-       generic @301,1080,758,65
-        generic @301,1080,420,35
-         generic @301,1080,420,34
-          tablist #tabs-files @301,1080,420,34 lb="Open files" sc=0,0,0,0 end
-           tab #tabs-files:main.rs @301,1080,101.81,34 lb="main.rs" tab
-            generic @301,1084,101.81,24
-             status @309,1090,12,12 lb="Status"
-              generic @309,1090,12,12
-               generic @312,1093,6,6
-             image @329,1090,12,12 deco
-             text @341,1084,61.81,24 t="main.rs"
-            generic @301,1112,101.81,2
-           tab #tabs-files:theme.rs @406.81,1080,116.38,34 lb="theme.rs" tab
-            generic @406.81,1084,116.38,24
-             image @414.81,1090,12,12 deco
-             text @426.81,1084,68.38,24 t="theme.rs"
-             button #tabs-files:theme.rs:close @495.18,1084,24,24 lb="Close theme.rs" tab
-              image @500.18,1089,14,14 deco
-            generic #tabs-files:theme.rs:bar @406.81,1112,116.38,2
-           tab #tabs-files:README.md @527.18,1080,137.71,34 lb="README.md" tab
-            generic @527.18,1084,137.71,24
-             image @535.18,1090,12,12 deco
-             text @547.18,1084,89.71,24 t="README.md"
-             button #tabs-files:README.md:close @636.89,1084,24,24 lb="Close README.md" tab
-              image @641.89,1089,14,14 deco
-            generic @527.18,1112,137.71,2
-         generic @301,1114,420,1
-        text #tabs-files-note @301,1127,758,18 t="Closed button.rs"
-      generic @301,1157,758,18
-       generic @301,1157,758,18
-        text @301,1157,6.06,18 t="•"
-        text @315.06,1157,743.94,18 t="A close button is keyed <tab>:close."
-      generic #tabs-files-example:code @301,1187,758,36
-       button #tabs-files-example:code:header @301,1187,758,36 lb="Code" tab
-        image #tabs-files-example:code:header:chevron @313,1198,14,14 deco
-        text @335,1197,712,16 t="Code"
-       generic #tabs-files-example:code:wrap @301,1223,758,0
+      generic @280,140,800,20
+       generic @280,140,75.3,20
+        text @289,143.5,57.3,13 t="Navigation"
+       text @363.3,142,95.2,16 t="weft_kit::Tabs"
+     generic #tabs-underline @280,184,800,311
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Underline"
+       text @301,229,758,18 t="Left and Right walk the tabs and open the one they reach."
+      generic @301,259,758,137
+       generic @301,259,758,137
+        generic @301,259,758,35
+         tablist #tabs-basic @301,259,758,34 lb="Project"
+          tab #tabs-basic:0 @301,259,81.91,34 lb="Overview"
+           generic @301,263,81.91,24
+            text @301,263,81.91,24 t="Overview"
+           generic @301,291,81.91,2
+          tab #tabs-basic:1 @386.91,259,70.84,34 lb="Activity"
+           generic @386.91,263,70.84,24
+            text @386.91,263,70.84,24 t="Activity"
+           generic @386.91,291,70.84,2
+          tab #tabs-basic:2 @461.75,259,76.82,34 lb="Settings" tab
+           generic @461.75,263,76.82,24
+            text @461.75,263,76.82,24 t="Settings"
+           generic #tabs-basic:2:bar @461.75,291,76.82,2
+         generic @301,293,758,1
+        tabpanel #tabs-basic:panel @301,306,758,60 lb="2"
+         generic #tabs-basic:panel:2 @301,306,758,60
+          generic @301,306,758,60
+           text @322,327,716,18 t="What Settings shows."
+        text #tabs-note @301,378,758,18 t="Open: Settings"
+      generic @301,408,758,18
+       generic @301,408,758,18
+        text @301,408,6.06,18 t="•"
+        text @315.06,408,743.94,18 t="A tab is keyed <key>:<id> (its place without an id); Tabs::panel ties the content to it for tools."
+      generic #tabs-underline:code @301,438,758,36
+       button #tabs-underline:code:header @301,438,758,36 lb="Code" tab
+        image #tabs-underline:code:header:chevron @313,449,14,14 deco
+        text @335,448,712,16 t="Code"
+       generic #tabs-underline:code:wrap @301,474,758,0
+     generic #tabs-pill-example @280,519,800,190
+      generic @301,540,758,22
+       heading @301,540,758,22 t="Pill"
+      generic @301,574,758,36
+       tablist #tabs-pill @301,574,758,36 lb="Period"
+        tab #tabs-pill:0 @305,578,49.73,28 lb="Day"
+         text @318,584,23.73,16 t="Day"
+        tab #tabs-pill:1 @355.73,578,60.78,28 lb="Week" tab
+         generic #tabs-pill:pill:1 @355.73,578,60.78,28
+         text @368.73,584,34.78,16 t="Week"
+        tab #tabs-pill:2 @417.51,578,65.56,28 lb="Month"
+         text @430.51,584,39.56,16 t="Month"
+        tab #tabs-pill:3 @484.08,578,73.72,28 lb="Quarter" dis
+         text @497.08,584,47.72,16 t="Quarter" dis
+      generic @301,622,758,18
+       generic @301,622,758,18
+        text @301,622,6.06,18 t="•"
+        text @315.06,622,743.94,18 t="Disabled tabs are skipped by the keys."
+      generic #tabs-pill-example:code @301,652,758,36
+       button #tabs-pill-example:code:header @301,652,758,36 lb="Code" tab
+        image #tabs-pill-example:code:header:chevron @313,663,14,14 deco
+        text @335,662,712,16 t="Code"
+       generic #tabs-pill-example:code:wrap @301,688,758,0
+     generic #tabs-vertical @280,733,800,246
+      generic @301,754,758,22
+       heading @301,754,758,22 t="Vertical"
+      generic @301,788,758,92
+       generic @301,788,758,92
+        generic @301,788,90.51,92
+         tablist #tabs-side @301,788,81.51,92 lb="Settings"
+          tab #tabs-side:0 @301,788,81.51,28 lb="Profile" tab
+           generic #tabs-side:0:bar @301,790,2,24
+           generic @307,790,75.51,24
+            text @307,790,75.51,24 t="Profile"
+          tab #tabs-side:1 @301,820,81.51,28 lb="Security"
+           generic @301,822,2,24
+           generic @307,822,75.51,24
+            text @307,822,75.51,24 t="Security"
+          tab #tabs-side:2 @301,852,81.51,28 lb="Billing"
+           generic @301,854,2,24
+           generic @307,854,75.51,24
+            text @307,854,75.51,24 t="Billing"
+         generic @390.51,788,1,92
+        tabpanel #tabs-side:panel @403.51,788,655.49,60 lb="0"
+         generic #tabs-side:panel:0 @403.51,788,655.49,60
+          generic @403.51,788,655.49,60
+           text @424.51,809,613.49,18 t="The profile settings."
+      generic @301,892,758,18
+       generic @301,892,758,18
+        text @301,892,6.06,18 t="•"
+        text @315.06,892,743.94,18 t="Stacked, Up and Down walk them."
+      generic #tabs-vertical:code @301,922,758,36
+       button #tabs-vertical:code:header @301,922,758,36 lb="Code" tab
+        image #tabs-vertical:code:header:chevron @313,933,14,14 deco
+        text @335,932,712,16 t="Code"
+       generic #tabs-vertical:code:wrap @301,958,758,0
+     generic #tabs-files-example @280,1003,800,239
+      generic @301,1024,758,42
+       heading @301,1024,758,22 t="Closable, pinned and reordered"
+       text @301,1048,758,18 t="Tabs with icons that close, a pinned one, drag or Alt and the arrows to reorder, and a menu when they overflow."
+      generic @301,1078,758,65
+       generic @301,1078,758,65
+        generic @301,1078,420,35
+         generic @301,1078,420,34
+          tablist #tabs-files @301,1078,420,34 lb="Open files" sc=0,0,0,0 end
+           tab #tabs-files:main.rs @301,1078,101.81,34 lb="main.rs" tab
+            generic @301,1082,101.81,24
+             status @309,1088,12,12 lb="Status"
+              generic @309,1088,12,12
+               generic @312,1091,6,6
+             image @329,1088,12,12 deco
+             text @341,1082,61.81,24 t="main.rs"
+            generic @301,1110,101.81,2
+           tab #tabs-files:theme.rs @406.81,1078,116.38,34 lb="theme.rs" tab
+            generic @406.81,1082,116.38,24
+             image @414.81,1088,12,12 deco
+             text @426.81,1082,68.38,24 t="theme.rs"
+             button #tabs-files:theme.rs:close @495.18,1082,24,24 lb="Close theme.rs" tab
+              image @500.18,1087,14,14 deco
+            generic #tabs-files:theme.rs:bar @406.81,1110,116.38,2
+           tab #tabs-files:README.md @527.18,1078,137.71,34 lb="README.md" tab
+            generic @527.18,1082,137.71,24
+             image @535.18,1088,12,12 deco
+             text @547.18,1082,89.71,24 t="README.md"
+             button #tabs-files:README.md:close @636.89,1082,24,24 lb="Close README.md" tab
+              image @641.89,1087,14,14 deco
+            generic @527.18,1110,137.71,2
+         generic @301,1112,420,1
+        text #tabs-files-note @301,1125,758,18 t="Closed button.rs"
+      generic @301,1155,758,18
+       generic @301,1155,758,18
+        text @301,1155,6.06,18 t="•"
+        text @315.06,1155,743.94,18 t="A close button is keyed <tab>:close."
+      generic #tabs-files-example:code @301,1185,758,36
+       button #tabs-files-example:code:header @301,1185,758,36 lb="Code" tab
+        image #tabs-files-example:code:header:chevron @313,1196,14,14 deco
+        text @335,1195,712,16 t="Code"
+       generic #tabs-files-example:code:wrap @301,1221,758,0

@@ -234,326 +234,321 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,1599
+  generic #content-scroll @272,60,816,828 sc=0,0,0,1596
    generic #content-top @272,60,816,0
-   generic @272,60,816,2427
-    generic #page-code-block @280,68,800,2411
-     generic @280,68,800,95
+   generic @272,60,816,2424
+    generic #page-code-block @280,68,800,2408
+     generic @280,68,800,92
       heading @280,68,800,34 t="CodeBlock"
       text @280,110,800,22 t="Code with a header, copy button, line numbers, highlights and tabs."
-      generic @280,140,800,23
-       generic @280,141.5,63.26,20
-        text @289,144.5,45.26,14 t="Modules"
-       text @351.26,143.5,103.09,16 t="weft_kit::CodeBlock"
-       text @462.35,143.5,142.4,16 t="weft_kit::LineNumberGutter"
-       link #page-code-block:once-ui @612.75,140,117.25,23 lb="Once UI docs" tab
-        generic @614.75,141,113.25,19
-         text @614.75,141,96.25,19 t="Once UI docs"
-         image @713.52,142.01,16.97,16.97 deco
-        generic @614.75,161,113.25,1
-     generic #code-block-basic @280,187,800,369
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Basic"
-       text @301,232,758,18 t="A file name, the language and a copy button over highlighted code."
-      generic @301,262,758,195
-       group #code-block-rust @301,262,758,195 lb="save.rs"
-        generic @302,263,756,36
-         image @312,274,14,14 deco
-         text @334,274,38.09,14 t="save.rs"
-         generic @380.09,281,606.93,0
-         text @995.01,274,22.99,14 t="Rust"
-         button #code-block-rust:copy @1026,267,28,28 lb="Copy code" tab
-          image @1033,274,14,14 deco
-        generic @302,299,756,1
-        generic #code-block-rust:body @302,300,756,156
-         generic @302,300,756,156 sc=0,0,0,0 end
-          generic @302,300,756,156
-           generic #code-block-rust:line:1 @302,308,756,20
-            text @314,310,124.75,16 t="use weft_kit::Button;"
-           generic #code-block-rust:line:2 @302,328,756,20
-            text @314,330,0,16 t=""
-           generic #code-block-rust:line:3 @302,348,756,20
-            text @314,350,182.8,16 t="fn save(cx: &Cx) -> El<App> {"
-           generic #code-block-rust:line:4 @302,368,756,20
-            text @314,370,187.24,16 t="    Button::new(\"save\", \"Save\")"
-           generic #code-block-rust:line:5 @302,388,756,20
-            text @314,390,285.9,16 t="        .on_press(|s: &mut App, _| s.saved = true)"
-           generic #code-block-rust:line:6 @302,408,756,20
-            text @314,410,86.61,16 t="        .build(cx)"
-           generic #code-block-rust:line:7 @302,428,756,20
-            text @314,430,5.54,16 t="}"
-      generic @301,469,758,18
-       generic @301,469,758,18
-        text @301,469,7.31,18 t="•"
-        text @316.31,469,742.69,18 t="The copy button turns into a check once it is pressed; the app says when it reverts."
-      generic #code-block-basic:code @301,499,758,36
-       button #code-block-basic:code:header @301,499,758,36 lb="Code" tab
-        image #code-block-basic:code:header:chevron @313,510,14,14 deco
-        text @335,509,712,16 t="Code"
-       generic #code-block-basic:code:wrap @301,535,758,0
-     generic #code-block-tabs @280,580,800,219
-      generic @301,601,758,42
-       heading @301,601,758,22 t="Tabs"
-       text @301,625,758,18 t="Several sources share one frame; the tab strip picks the one shown."
-      generic @301,655,758,75
-       group #code-block-install @301,655,758,75
-        generic @302,656,756,36
-         image @312,667,14,14 deco
-         tablist #code-block-install:tabs @334,660,220.6,28 lb="Install"
-          tab #code-block-install:tab:0 @338,664,63.97,20 lb="Cargo" tab
-           generic #code-block-install:tabs:pill:0 @338,664,63.97,20
-           text @351,666,37.97,16 t="Cargo"
-          tab #code-block-install:tab:1 @402.97,664,79.99,20 lb="Manifest" tab
-           text @415.97,666,53.99,16 t="Manifest"
-          tab #code-block-install:tab:2 @483.95,664,66.65,20 lb="Import" tab
-           text @496.95,666,40.65,16 t="Import"
-         generic @562.6,674,422.09,0
-         text @992.7,667,25.3,14 t="Shell"
-         button #code-block-install:copy @1026,660,28,28 lb="Copy code" tab
-          image @1033,667,14,14 deco
-        generic @302,692,756,1
-        tabpanel #code-block-install:body @302,693,756,36 lb="Cargo"
-         generic @302,693,756,36 sc=0,0,0,0 end
-          generic @302,693,756,36
-           generic #code-block-install:line:1 @302,701,756,20
-            text @314,703,112.95,16 t="cargo add weft-kit"
-      generic #code-block-tabs:code @301,742,758,36
-       button #code-block-tabs:code:header @301,742,758,36 lb="Code" tab
-        image #code-block-tabs:code:header:chevron @313,753,14,14 deco
-        text @335,752,712,16 t="Code"
-       generic #code-block-tabs:code:wrap @301,778,758,0
-     generic #code-block-lines @280,823,800,365
-      generic @301,844,758,42
-       heading @301,844,758,22 t="Line numbers and selection"
-       text @301,868,758,18 t="Pressing a line number selects that line."
-      generic @301,898,758,221
-       generic @301,898,758,221
-        group #code-block-select @301,898,758,195
-         generic @302,899,756,36
-          image @312,910,14,14 deco
-          generic @334,908,43.44,18
-           text @340,910,31.44,14 t="L2–L3"
-          generic @385.44,917,637.57,0
-          text @1031.01,910,22.99,14 t="Rust"
-         generic @302,935,756,1
-         generic #code-block-select:body @302,936,756,156
-          generic #code-block-select:gutter @302,936,36,156
-           button #code-block-select:gutter:l:1 @302,944,36,20 lb="1" tab
-            generic @310,954,15.53,0
-            text @325.53,947,4.47,14 t="1"
-           button #code-block-select:gutter:l:2 @302,964,36,20 lb="2" tab
-            generic @310,974,13.29,0
-            text @323.29,967,6.71,14 t="2"
-           button #code-block-select:gutter:l:3 @302,984,36,20 lb="3" tab
-            generic @310,994,13.21,0
-            text @323.21,987,6.79,14 t="3"
-           button #code-block-select:gutter:l:4 @302,1004,36,20 lb="4" tab
-            generic @310,1014,12.89,0
-            text @322.89,1007,7.11,14 t="4"
-           button #code-block-select:gutter:l:5 @302,1024,36,20 lb="5" tab
-            generic @310,1034,13.47,0
-            text @323.47,1027,6.53,14 t="5"
-           button #code-block-select:gutter:l:6 @302,1044,36,20 lb="6" tab
-            generic @310,1054,13.18,0
-            text @323.18,1047,6.82,14 t="6"
-           button #code-block-select:gutter:l:7 @302,1064,36,20 lb="7" tab
-            generic @310,1074,13.77,0
-            text @323.77,1067,6.23,14 t="7"
-          generic @338,936,1,156
-          generic @339,936,719,156 sc=0,0,0,0 end
-           generic @339,936,719,156
-            generic #code-block-select:line:1 @339,944,719,20
-             text @351,946,124.75,16 t="use weft_kit::Button;"
-            generic #code-block-select:line:2 @339,964,719,20
-             text @351,966,0,16 t=""
-            generic #code-block-select:line:3 @339,984,719,20
-             text @351,986,182.8,16 t="fn save(cx: &Cx) -> El<App> {"
-            generic #code-block-select:line:4 @339,1004,719,20
-             text @351,1006,187.24,16 t="    Button::new(\"save\", \"Save\")"
-            generic #code-block-select:line:5 @339,1024,719,20
-             text @351,1026,285.9,16 t="        .on_press(|s: &mut App, _| s.saved = true)"
-            generic #code-block-select:line:6 @339,1044,719,20
-             text @351,1046,86.61,16 t="        .build(cx)"
-            generic #code-block-select:line:7 @339,1064,719,20
-             text @351,1066,5.54,16 t="}"
-        text #code-block-selected @301,1101,758,18 t="L2–L3"
-      generic #code-block-lines:code @301,1131,758,36
-       button #code-block-lines:code:header @301,1131,758,36 lb="Code" tab
-        image #code-block-lines:code:header:chevron @313,1142,14,14 deco
-        text @335,1141,712,16 t="Code"
-       generic #code-block-lines:code:wrap @301,1167,758,0
-     generic #code-block-marks @280,1212,800,349
-      generic @301,1233,758,22
-       heading @301,1233,758,22 t="Highlights and diff marks"
-      generic @301,1267,758,195
-       group #code-block-diff @301,1267,758,195
-        generic @302,1268,756,36
-         image @312,1279,14,14 deco
-         generic @334,1286,689.01,0
-         text @1031.01,1279,22.99,14 t="Rust"
-        generic @302,1304,756,1
-        generic #code-block-diff:body @302,1305,756,156
-         generic #code-block-diff:gutter @302,1305,36,156
-          generic #code-block-diff:gutter:l:1 @302,1313,36,20
-           generic @310,1323,15.53,0
-           text @325.53,1316,4.47,14 t="1"
-          generic #code-block-diff:gutter:l:2 @302,1333,36,20
-           generic @310,1343,13.29,0
-           text @323.29,1336,6.71,14 t="2"
-          generic #code-block-diff:gutter:l:3 @302,1353,36,20
-           generic @310,1363,13.21,0
-           text @323.21,1356,6.79,14 t="3"
-          generic #code-block-diff:gutter:l:4 @302,1373,36,20
-           generic @310,1383,12.89,0
-           text @322.89,1376,7.11,14 t="4"
-          generic #code-block-diff:gutter:l:5 @302,1393,36,20
-           generic @310,1403,13.47,0
-           text @323.47,1396,6.53,14 t="5"
-          generic #code-block-diff:gutter:l:6 @302,1413,36,20
-           generic @310,1423,13.18,0
-           text @323.18,1416,6.82,14 t="6"
-          generic #code-block-diff:gutter:l:7 @302,1433,36,20
-           generic @310,1443,13.77,0
-           text @323.77,1436,6.23,14 t="7"
-         generic @338,1305,1,156
-         generic @339,1305,719,156 sc=0,0,0,0 end
-          generic @339,1305,719,156
-           generic #code-block-diff:line:1 @339,1313,719,20
-            text @347,1315,10,16 t=" "
-            text @363,1315,124.75,16 t="use weft_kit::Button;"
-           generic #code-block-diff:line:2 @339,1333,719,20
-            text @347,1335,10,16 t=" "
-            text @363,1335,0,16 t=""
-           generic #code-block-diff:line:3 @339,1353,719,20
-            text @347,1355,10,16 t=" "
-            text @363,1355,182.8,16 t="fn save(cx: &Cx) -> El<App> {"
-           generic #code-block-diff:line:4 @339,1373,719,20
-            text @347,1375,10,16 t=" "
-            text @363,1375,187.24,16 t="    Button::new(\"save\", \"Save\")"
-           generic #code-block-diff:line:5 @339,1393,719,20
-            text @347,1395,10,16 t="-"
-            text @363,1395,285.9,16 t="        .on_press(|s: &mut App, _| s.saved = true)"
-           generic #code-block-diff:line:6 @339,1413,719,20
-            text @347,1415,10,16 t="+"
-            text @363,1415,86.61,16 t="        .build(cx)"
-           generic #code-block-diff:line:7 @339,1433,719,20
-            text @347,1435,10,16 t=" "
-            text @363,1435,5.54,16 t="}"
-      generic @301,1474,758,18
-       generic @301,1474,758,18
-        text @301,1474,7.31,18 t="•"
-        text @316.31,1474,742.69,18 t="diff(true) adds the + and - signs in front of the marked lines."
-      generic #code-block-marks:code @301,1504,758,36
-       button #code-block-marks:code:header @301,1504,758,36 lb="Code" tab
-        image #code-block-marks:code:header:chevron @313,1515,14,14 deco
-        text @335,1514,712,16 t="Code"
-       generic #code-block-marks:code:wrap @301,1540,758,0
-     generic #code-block-expand @280,1585,800,356
-      generic @301,1606,758,42
-       heading @301,1606,758,22 t="Held height"
-       text @301,1630,758,18 t="A long file is held to a height, with a button that shows the rest."
-      generic @301,1660,758,212
-       group #code-block-long @301,1660,758,212 lb="Cargo.toml"
-        generic @302,1661,756,36
-         image @312,1672,14,14 deco
-         text @334,1672,57.98,14 t="Cargo.toml"
-         generic @399.98,1679,614.68,0
-         text @1022.66,1672,31.34,14 t="TOML"
-        generic @302,1697,756,1
-        generic #code-block-long:body @302,1698,756,140
-         generic @302,1698,756,140
-          generic @302,1698,756,140 sc=0,0,0,0 end
-           generic @302,1698,756,140
-            generic #code-block-long:line:1 @302,1706,756,16
-             text @314,1706,62.14,16 t="[package]"
-            generic #code-block-long:line:2 @302,1722,756,16
-             text @314,1722,96.01,16 t="name = \"notes\""
-            generic #code-block-long:line:3 @302,1738,756,16
-             text @314,1738,100.43,16 t="version = \"0.1.0\""
-            generic #code-block-long:line:4 @302,1754,756,16
-             text @314,1754,101.84,16 t="edition = \"2024\""
-            generic #code-block-long:line:5 @302,1770,756,16
-             text @314,1770,0,16 t=""
-            generic #code-block-long:line:6 @302,1786,756,16
-             text @314,1786,96.33,16 t="[dependencies]"
-            generic #code-block-long:line:7 @302,1802,756,16
-             text @314,1802,70.41,16 t="weft = \"0.1\""
-            generic #code-block-long:line:8 @302,1818,756,16
-             text @314,1818,90.67,16 t="weft-kit = \"0.1\""
-            generic #code-block-long:line:9 @302,1834,756,16
-             text @314,1834,95.48,16 t="weft-md = \"0.1\""
-            generic #code-block-long:line:10 @302,1850,756,16
-             text @314,1850,280.66,16 t="serde = { version = \"1\", features = [\"derive\"] }"
-            generic #code-block-long:line:11 @302,1866,756,16
-             text @314,1866,100.64,16 t="serde_json = \"1\""
-            generic #code-block-long:line:12 @302,1882,756,16
-             text @314,1882,0,16 t=""
-            generic #code-block-long:line:13 @302,1898,756,16
-             text @314,1898,97.06,16 t="[profile.release]"
-            generic #code-block-long:line:14 @302,1914,756,16
-             text @314,1914,55.59,16 t="lto = true"
-            generic #code-block-long:line:15 @302,1930,756,16
-             text @314,1930,110.68,16 t="codegen-units = 1"
-        generic @302,1838,756,1
-        generic @302,1839,756,32
-         button #code-block-long:expand @633.42,1843,93.16,24 lb="Show more" tab
-          text @641.42,1848,59.16,14 t="Show more"
-          image @706.58,1849,12,12 deco
-      generic #code-block-expand:code @301,1884,758,36
-       button #code-block-expand:code:header @301,1884,758,36 lb="Code" tab
-        image #code-block-expand:code:header:chevron @313,1895,14,14 deco
-        text @335,1894,712,16 t="Code"
-       generic #code-block-expand:code:wrap @301,1920,758,0
-     generic #code-block-command @280,1965,800,210
-      generic @301,1986,758,22
-       heading @301,1986,758,22 t="Command and tone"
-      generic @301,2020,758,86
-       generic @301,2020,758,86
-        group #code-block-cmd @301,2020,758,40
-         generic @314,2032,703,16 sc=0,0,0,0 end
-          generic @314,2032,703,16
-           text @314,2032,8.34,16 t="$"
-           text @330.34,2032,227.21,16 t="cargo run -p weft-kit --bin kit-gallery"
-         button #code-block-cmd:copy @1025,2026,28,28 lb="Copy command" tab
-          image @1032,2033,14,14 deco
-        group #code-block-warn @301,2068,758,38
-         generic #code-block-warn:body @302,2069,756,36
-          generic @302,2069,756,36 sc=0,0,0,0 end
-           generic @302,2069,756,36
-            generic #code-block-warn:line:1 @302,2077,756,20
-             text @314,2079,173.88,16 t="warning: unused variable `x`"
-      generic #code-block-command:code @301,2118,758,36
-       button #code-block-command:code:header @301,2118,758,36 lb="Code" tab
-        image #code-block-command:code:header:chevron @313,2129,14,14 deco
-        text @335,2128,712,16 t="Code"
-       generic #code-block-command:code:wrap @301,2154,758,0
-     generic #code-block-gutter @280,2199,800,280
-      generic @301,2220,758,42
-       heading @301,2220,758,22 t="LineNumberGutter"
-       text @301,2244,758,18 t="The gutter alone, for an editor that draws its own lines."
-      generic @301,2274,758,136
-       generic @301,2274,758,136
-        generic #code-block-gutter-only @301,2274,36,136
-         button #code-block-gutter-only:l:10 @301,2282,36,20 lb="10" tab
-          generic @309,2292,8.59,0
-          text @317.59,2285,11.41,14 t="10"
-         button #code-block-gutter-only:l:11 @301,2302,36,20 lb="11" tab
-          generic @309,2312,11.05,0
-          text @320.05,2305,8.95,14 t="11"
-         button #code-block-gutter-only:l:12 @301,2322,36,20 lb="12" tab
-          generic @309,2332,8.82,0
-          text @317.82,2325,11.18,14 t="12"
-         button #code-block-gutter-only:l:13 @301,2342,36,20 lb="13" tab
-          generic @309,2352,8.73,0
-          text @317.73,2345,11.27,14 t="13"
-         button #code-block-gutter-only:l:14 @301,2362,36,20 lb="14" tab
-          generic @309,2372,8.42,0
-          text @317.42,2365,11.58,14 t="14"
-         button #code-block-gutter-only:l:15 @301,2382,36,20 lb="15" tab
-          generic @309,2392,9,0
-          text @318,2385,11,14 t="15"
-      generic #code-block-gutter:code @301,2422,758,36
-       button #code-block-gutter:code:header @301,2422,758,36 lb="Code" tab
-        image #code-block-gutter:code:header:chevron @313,2433,14,14 deco
-        text @335,2432,712,16 t="Code"
-       generic #code-block-gutter:code:wrap @301,2458,758,0
+      generic @280,140,800,20
+       generic @280,140,63.26,20
+        text @289,143,45.26,14 t="Modules"
+       text @351.26,142,103.09,16 t="weft_kit::CodeBlock"
+       text @462.35,142,142.4,16 t="weft_kit::LineNumberGutter"
+     generic #code-block-basic @280,184,800,369
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Basic"
+       text @301,229,758,18 t="A file name, the language and a copy button over highlighted code."
+      generic @301,259,758,195
+       group #code-block-rust @301,259,758,195 lb="save.rs"
+        generic @302,260,756,36
+         image @312,271,14,14 deco
+         text @334,271,38.09,14 t="save.rs"
+         generic @380.09,278,606.93,0
+         text @995.01,271,22.99,14 t="Rust"
+         button #code-block-rust:copy @1026,264,28,28 lb="Copy code" tab
+          image @1033,271,14,14 deco
+        generic @302,296,756,1
+        generic #code-block-rust:body @302,297,756,156
+         generic @302,297,756,156 sc=0,0,0,0 end
+          generic @302,297,756,156
+           generic #code-block-rust:line:1 @302,305,756,20
+            text @314,307,124.75,16 t="use weft_kit::Button;"
+           generic #code-block-rust:line:2 @302,325,756,20
+            text @314,327,0,16 t=""
+           generic #code-block-rust:line:3 @302,345,756,20
+            text @314,347,182.8,16 t="fn save(cx: &Cx) -> El<App> {"
+           generic #code-block-rust:line:4 @302,365,756,20
+            text @314,367,187.24,16 t="    Button::new(\"save\", \"Save\")"
+           generic #code-block-rust:line:5 @302,385,756,20
+            text @314,387,285.9,16 t="        .on_press(|s: &mut App, _| s.saved = true)"
+           generic #code-block-rust:line:6 @302,405,756,20
+            text @314,407,86.61,16 t="        .build(cx)"
+           generic #code-block-rust:line:7 @302,425,756,20
+            text @314,427,5.54,16 t="}"
+      generic @301,466,758,18
+       generic @301,466,758,18
+        text @301,466,7.31,18 t="•"
+        text @316.31,466,742.69,18 t="The copy button turns into a check once it is pressed; the app says when it reverts."
+      generic #code-block-basic:code @301,496,758,36
+       button #code-block-basic:code:header @301,496,758,36 lb="Code" tab
+        image #code-block-basic:code:header:chevron @313,507,14,14 deco
+        text @335,506,712,16 t="Code"
+       generic #code-block-basic:code:wrap @301,532,758,0
+     generic #code-block-tabs @280,577,800,219
+      generic @301,598,758,42
+       heading @301,598,758,22 t="Tabs"
+       text @301,622,758,18 t="Several sources share one frame; the tab strip picks the one shown."
+      generic @301,652,758,75
+       group #code-block-install @301,652,758,75
+        generic @302,653,756,36
+         image @312,664,14,14 deco
+         tablist #code-block-install:tabs @334,657,220.6,28 lb="Install"
+          tab #code-block-install:tab:0 @338,661,63.97,20 lb="Cargo" tab
+           generic #code-block-install:tabs:pill:0 @338,661,63.97,20
+           text @351,663,37.97,16 t="Cargo"
+          tab #code-block-install:tab:1 @402.97,661,79.99,20 lb="Manifest" tab
+           text @415.97,663,53.99,16 t="Manifest"
+          tab #code-block-install:tab:2 @483.95,661,66.65,20 lb="Import" tab
+           text @496.95,663,40.65,16 t="Import"
+         generic @562.6,671,422.09,0
+         text @992.7,664,25.3,14 t="Shell"
+         button #code-block-install:copy @1026,657,28,28 lb="Copy code" tab
+          image @1033,664,14,14 deco
+        generic @302,689,756,1
+        tabpanel #code-block-install:body @302,690,756,36 lb="Cargo"
+         generic @302,690,756,36 sc=0,0,0,0 end
+          generic @302,690,756,36
+           generic #code-block-install:line:1 @302,698,756,20
+            text @314,700,112.95,16 t="cargo add weft-kit"
+      generic #code-block-tabs:code @301,739,758,36
+       button #code-block-tabs:code:header @301,739,758,36 lb="Code" tab
+        image #code-block-tabs:code:header:chevron @313,750,14,14 deco
+        text @335,749,712,16 t="Code"
+       generic #code-block-tabs:code:wrap @301,775,758,0
+     generic #code-block-lines @280,820,800,365
+      generic @301,841,758,42
+       heading @301,841,758,22 t="Line numbers and selection"
+       text @301,865,758,18 t="Pressing a line number selects that line."
+      generic @301,895,758,221
+       generic @301,895,758,221
+        group #code-block-select @301,895,758,195
+         generic @302,896,756,36
+          image @312,907,14,14 deco
+          generic @334,905,43.44,18
+           text @340,907,31.44,14 t="L2–L3"
+          generic @385.44,914,637.57,0
+          text @1031.01,907,22.99,14 t="Rust"
+         generic @302,932,756,1
+         generic #code-block-select:body @302,933,756,156
+          generic #code-block-select:gutter @302,933,36,156
+           button #code-block-select:gutter:l:1 @302,941,36,20 lb="1" tab
+            generic @310,951,15.53,0
+            text @325.53,944,4.47,14 t="1"
+           button #code-block-select:gutter:l:2 @302,961,36,20 lb="2" tab
+            generic @310,971,13.29,0
+            text @323.29,964,6.71,14 t="2"
+           button #code-block-select:gutter:l:3 @302,981,36,20 lb="3" tab
+            generic @310,991,13.21,0
+            text @323.21,984,6.79,14 t="3"
+           button #code-block-select:gutter:l:4 @302,1001,36,20 lb="4" tab
+            generic @310,1011,12.89,0
+            text @322.89,1004,7.11,14 t="4"
+           button #code-block-select:gutter:l:5 @302,1021,36,20 lb="5" tab
+            generic @310,1031,13.47,0
+            text @323.47,1024,6.53,14 t="5"
+           button #code-block-select:gutter:l:6 @302,1041,36,20 lb="6" tab
+            generic @310,1051,13.18,0
+            text @323.18,1044,6.82,14 t="6"
+           button #code-block-select:gutter:l:7 @302,1061,36,20 lb="7" tab
+            generic @310,1071,13.77,0
+            text @323.77,1064,6.23,14 t="7"
+          generic @338,933,1,156
+          generic @339,933,719,156 sc=0,0,0,0 end
+           generic @339,933,719,156
+            generic #code-block-select:line:1 @339,941,719,20
+             text @351,943,124.75,16 t="use weft_kit::Button;"
+            generic #code-block-select:line:2 @339,961,719,20
+             text @351,963,0,16 t=""
+            generic #code-block-select:line:3 @339,981,719,20
+             text @351,983,182.8,16 t="fn save(cx: &Cx) -> El<App> {"
+            generic #code-block-select:line:4 @339,1001,719,20
+             text @351,1003,187.24,16 t="    Button::new(\"save\", \"Save\")"
+            generic #code-block-select:line:5 @339,1021,719,20
+             text @351,1023,285.9,16 t="        .on_press(|s: &mut App, _| s.saved = true)"
+            generic #code-block-select:line:6 @339,1041,719,20
+             text @351,1043,86.61,16 t="        .build(cx)"
+            generic #code-block-select:line:7 @339,1061,719,20
+             text @351,1063,5.54,16 t="}"
+        text #code-block-selected @301,1098,758,18 t="L2–L3"
+      generic #code-block-lines:code @301,1128,758,36
+       button #code-block-lines:code:header @301,1128,758,36 lb="Code" tab
+        image #code-block-lines:code:header:chevron @313,1139,14,14 deco
+        text @335,1138,712,16 t="Code"
+       generic #code-block-lines:code:wrap @301,1164,758,0
+     generic #code-block-marks @280,1209,800,349
+      generic @301,1230,758,22
+       heading @301,1230,758,22 t="Highlights and diff marks"
+      generic @301,1264,758,195
+       group #code-block-diff @301,1264,758,195
+        generic @302,1265,756,36
+         image @312,1276,14,14 deco
+         generic @334,1283,689.01,0
+         text @1031.01,1276,22.99,14 t="Rust"
+        generic @302,1301,756,1
+        generic #code-block-diff:body @302,1302,756,156
+         generic #code-block-diff:gutter @302,1302,36,156
+          generic #code-block-diff:gutter:l:1 @302,1310,36,20
+           generic @310,1320,15.53,0
+           text @325.53,1313,4.47,14 t="1"
+          generic #code-block-diff:gutter:l:2 @302,1330,36,20
+           generic @310,1340,13.29,0
+           text @323.29,1333,6.71,14 t="2"
+          generic #code-block-diff:gutter:l:3 @302,1350,36,20
+           generic @310,1360,13.21,0
+           text @323.21,1353,6.79,14 t="3"
+          generic #code-block-diff:gutter:l:4 @302,1370,36,20
+           generic @310,1380,12.89,0
+           text @322.89,1373,7.11,14 t="4"
+          generic #code-block-diff:gutter:l:5 @302,1390,36,20
+           generic @310,1400,13.47,0
+           text @323.47,1393,6.53,14 t="5"
+          generic #code-block-diff:gutter:l:6 @302,1410,36,20
+           generic @310,1420,13.18,0
+           text @323.18,1413,6.82,14 t="6"
+          generic #code-block-diff:gutter:l:7 @302,1430,36,20
+           generic @310,1440,13.77,0
+           text @323.77,1433,6.23,14 t="7"
+         generic @338,1302,1,156
+         generic @339,1302,719,156 sc=0,0,0,0 end
+          generic @339,1302,719,156
+           generic #code-block-diff:line:1 @339,1310,719,20
+            text @347,1312,10,16 t=" "
+            text @363,1312,124.75,16 t="use weft_kit::Button;"
+           generic #code-block-diff:line:2 @339,1330,719,20
+            text @347,1332,10,16 t=" "
+            text @363,1332,0,16 t=""
+           generic #code-block-diff:line:3 @339,1350,719,20
+            text @347,1352,10,16 t=" "
+            text @363,1352,182.8,16 t="fn save(cx: &Cx) -> El<App> {"
+           generic #code-block-diff:line:4 @339,1370,719,20
+            text @347,1372,10,16 t=" "
+            text @363,1372,187.24,16 t="    Button::new(\"save\", \"Save\")"
+           generic #code-block-diff:line:5 @339,1390,719,20
+            text @347,1392,10,16 t="-"
+            text @363,1392,285.9,16 t="        .on_press(|s: &mut App, _| s.saved = true)"
+           generic #code-block-diff:line:6 @339,1410,719,20
+            text @347,1412,10,16 t="+"
+            text @363,1412,86.61,16 t="        .build(cx)"
+           generic #code-block-diff:line:7 @339,1430,719,20
+            text @347,1432,10,16 t=" "
+            text @363,1432,5.54,16 t="}"
+      generic @301,1471,758,18
+       generic @301,1471,758,18
+        text @301,1471,7.31,18 t="•"
+        text @316.31,1471,742.69,18 t="diff(true) adds the + and - signs in front of the marked lines."
+      generic #code-block-marks:code @301,1501,758,36
+       button #code-block-marks:code:header @301,1501,758,36 lb="Code" tab
+        image #code-block-marks:code:header:chevron @313,1512,14,14 deco
+        text @335,1511,712,16 t="Code"
+       generic #code-block-marks:code:wrap @301,1537,758,0
+     generic #code-block-expand @280,1582,800,356
+      generic @301,1603,758,42
+       heading @301,1603,758,22 t="Held height"
+       text @301,1627,758,18 t="A long file is held to a height, with a button that shows the rest."
+      generic @301,1657,758,212
+       group #code-block-long @301,1657,758,212 lb="Cargo.toml"
+        generic @302,1658,756,36
+         image @312,1669,14,14 deco
+         text @334,1669,57.98,14 t="Cargo.toml"
+         generic @399.98,1676,614.68,0
+         text @1022.66,1669,31.34,14 t="TOML"
+        generic @302,1694,756,1
+        generic #code-block-long:body @302,1695,756,140
+         generic @302,1695,756,140
+          generic @302,1695,756,140 sc=0,0,0,0 end
+           generic @302,1695,756,140
+            generic #code-block-long:line:1 @302,1703,756,16
+             text @314,1703,62.14,16 t="[package]"
+            generic #code-block-long:line:2 @302,1719,756,16
+             text @314,1719,96.01,16 t="name = \"notes\""
+            generic #code-block-long:line:3 @302,1735,756,16
+             text @314,1735,100.43,16 t="version = \"0.1.0\""
+            generic #code-block-long:line:4 @302,1751,756,16
+             text @314,1751,101.84,16 t="edition = \"2024\""
+            generic #code-block-long:line:5 @302,1767,756,16
+             text @314,1767,0,16 t=""
+            generic #code-block-long:line:6 @302,1783,756,16
+             text @314,1783,96.33,16 t="[dependencies]"
+            generic #code-block-long:line:7 @302,1799,756,16
+             text @314,1799,70.41,16 t="weft = \"0.1\""
+            generic #code-block-long:line:8 @302,1815,756,16
+             text @314,1815,90.67,16 t="weft-kit = \"0.1\""
+            generic #code-block-long:line:9 @302,1831,756,16
+             text @314,1831,95.48,16 t="weft-md = \"0.1\""
+            generic #code-block-long:line:10 @302,1847,756,16
+             text @314,1847,280.66,16 t="serde = { version = \"1\", features = [\"derive\"] }"
+            generic #code-block-long:line:11 @302,1863,756,16
+             text @314,1863,100.64,16 t="serde_json = \"1\""
+            generic #code-block-long:line:12 @302,1879,756,16
+             text @314,1879,0,16 t=""
+            generic #code-block-long:line:13 @302,1895,756,16
+             text @314,1895,97.06,16 t="[profile.release]"
+            generic #code-block-long:line:14 @302,1911,756,16
+             text @314,1911,55.59,16 t="lto = true"
+            generic #code-block-long:line:15 @302,1927,756,16
+             text @314,1927,110.68,16 t="codegen-units = 1"
+        generic @302,1835,756,1
+        generic @302,1836,756,32
+         button #code-block-long:expand @633.42,1840,93.16,24 lb="Show more" tab
+          text @641.42,1845,59.16,14 t="Show more"
+          image @706.58,1846,12,12 deco
+      generic #code-block-expand:code @301,1881,758,36
+       button #code-block-expand:code:header @301,1881,758,36 lb="Code" tab
+        image #code-block-expand:code:header:chevron @313,1892,14,14 deco
+        text @335,1891,712,16 t="Code"
+       generic #code-block-expand:code:wrap @301,1917,758,0
+     generic #code-block-command @280,1962,800,210
+      generic @301,1983,758,22
+       heading @301,1983,758,22 t="Command and tone"
+      generic @301,2017,758,86
+       generic @301,2017,758,86
+        group #code-block-cmd @301,2017,758,40
+         generic @314,2029,703,16 sc=0,0,0,0 end
+          generic @314,2029,703,16
+           text @314,2029,8.34,16 t="$"
+           text @330.34,2029,227.21,16 t="cargo run -p weft-kit --bin kit-gallery"
+         button #code-block-cmd:copy @1025,2023,28,28 lb="Copy command" tab
+          image @1032,2030,14,14 deco
+        group #code-block-warn @301,2065,758,38
+         generic #code-block-warn:body @302,2066,756,36
+          generic @302,2066,756,36 sc=0,0,0,0 end
+           generic @302,2066,756,36
+            generic #code-block-warn:line:1 @302,2074,756,20
+             text @314,2076,173.88,16 t="warning: unused variable `x`"
+      generic #code-block-command:code @301,2115,758,36
+       button #code-block-command:code:header @301,2115,758,36 lb="Code" tab
+        image #code-block-command:code:header:chevron @313,2126,14,14 deco
+        text @335,2125,712,16 t="Code"
+       generic #code-block-command:code:wrap @301,2151,758,0
+     generic #code-block-gutter @280,2196,800,280
+      generic @301,2217,758,42
+       heading @301,2217,758,22 t="LineNumberGutter"
+       text @301,2241,758,18 t="The gutter alone, for an editor that draws its own lines."
+      generic @301,2271,758,136
+       generic @301,2271,758,136
+        generic #code-block-gutter-only @301,2271,36,136
+         button #code-block-gutter-only:l:10 @301,2279,36,20 lb="10" tab
+          generic @309,2289,8.59,0
+          text @317.59,2282,11.41,14 t="10"
+         button #code-block-gutter-only:l:11 @301,2299,36,20 lb="11" tab
+          generic @309,2309,11.05,0
+          text @320.05,2302,8.95,14 t="11"
+         button #code-block-gutter-only:l:12 @301,2319,36,20 lb="12" tab
+          generic @309,2329,8.82,0
+          text @317.82,2322,11.18,14 t="12"
+         button #code-block-gutter-only:l:13 @301,2339,36,20 lb="13" tab
+          generic @309,2349,8.73,0
+          text @317.73,2342,11.27,14 t="13"
+         button #code-block-gutter-only:l:14 @301,2359,36,20 lb="14" tab
+          generic @309,2369,8.42,0
+          text @317.42,2362,11.58,14 t="14"
+         button #code-block-gutter-only:l:15 @301,2379,36,20 lb="15" tab
+          generic @309,2389,9,0
+          text @318,2382,11,14 t="15"
+      generic #code-block-gutter:code @301,2419,758,36
+       button #code-block-gutter:code:header @301,2419,758,36 lb="Code" tab
+        image #code-block-gutter:code:header:chevron @313,2430,14,14 deco
+        text @335,2429,712,16 t="Code"
+       generic #code-block-gutter:code:wrap @301,2455,758,0

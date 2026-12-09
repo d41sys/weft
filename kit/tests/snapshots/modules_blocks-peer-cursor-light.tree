@@ -236,108 +236,103 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,818
-    generic #page-peer-cursor @280,68,800,802
-     generic @280,68,800,94
+   generic @272,60,816,816
+    generic #page-peer-cursor @280,68,800,800
+     generic @280,68,800,92
       heading @280,68,800,34 t="PeerCursor"
       text @280,110,800,22 t="Collaborators' pointers in a multiplayer view."
-      generic @280,140,800,22
-       generic @280,141,63.6,20
-        text @289,144.5,45.6,13 t="Modules"
-       text @351.6,143,136,16 t="weft_kit::PeerCursor"
-       text @495.6,143,170,16 t="weft_kit::PeerCursorStage"
-       link #page-peer-cursor:once-ui @673.59,140,114.84,22 lb="Once UI docs" tab
-        generic @675.59,141,110.84,18
-         text @675.59,141,93.84,18 t="Once UI docs"
-         image @771.95,141.51,16.97,16.97 deco
-        generic @675.59,160,110.84,1
-     generic #peer-cursor-stage @280,186,800,484
-      generic @301,207,758,42
-       heading @301,207,758,22 t="On a stage"
-       text @301,231,758,18 t="Each collaborator's pointer at its place on the canvas, with presence chips to show or hide them."
-      generic @301,261,758,310
-       generic @301,261,758,310
-        generic #peers @301,261,758,280
-         generic @314,274,732,24
-          text @314,278,91.13,16 t="Design canvas"
-          generic @411.13,276,46.59,20
-           text @420.13,279.5,28.59,13 t="3 live"
-          generic @463.72,286,441.91,0
-          button #peers:peer-ada @911.63,274,40.65,24 lb="Toggle Ada presence" ck tab
-           text @921.63,279.5,20.65,13 t="Ada"
-          button #peers:peer-lin @958.28,274,36.02,24 lb="Toggle Lin presence" ck tab
-           text @968.28,279.5,16.02,13 t="Lin"
-          button #peers:peer-mina @1000.3,274,45.7,24 lb="Toggle Mina presence" ck tab
-           text @1010.3,279.5,25.7,13 t="Mina"
-         generic @314,308,732,220
-          generic @315,309,730,218
-           generic @329,323,702,68
-            generic @329,323,400,68
-             generic @340,334,96,8
-             generic @340,348,378,6
-             generic @340,360,120,6
-            generic @739,323,292,68
-             generic @750,334,68,8
-             generic @750,348,270,20
-           generic @329,401,702,112
-            generic @329,401,346,112
-            generic @685,401,346,112
-          generic @323,337.16,714,32
-           generic @323,337.16,80.05,0
-           button #peers:cursor-ada @403.05,337.16,142.25,32 lb="Collaborator Ada" tab
-            image @403.05,337.16,15,17 deco trim_end=1 trim_start=0
-            generic @420.05,337.16,125.25,32
-             generic @420.05,343.16,125.25,20
-              text @429.05,346.66,20.65,13 t="Ada"
-              text @454.69,346.66,81.6,13 t="Editing hero"
-           generic @545.29,337.16,491.71,0
-          generic @323,400.52,714,32
-           generic @323,400.52,318.96,0
-           button #peers:cursor-lin @641.96,400.52,144.42,32 lb="Collaborator Lin" tab
-            image @641.96,400.52,15,17 deco trim_end=1 trim_start=0
-            generic @658.96,400.52,127.42,32
-             generic @658.96,406.52,127.42,20
-              text @667.96,410.02,16.02,13 t="Lin"
-              text @688.99,410.02,88.4,13 t="Checking grid"
-           generic @786.38,400.52,250.62,0
-          generic @323,435.72,714,32
-           generic @323,435.72,132.74,0
-           button #peers:cursor-mina @455.74,435.72,160.9,32 lb="Collaborator Mina" tab
-            image @455.74,435.72,15,17 deco trim_end=1 trim_start=0
-            generic @472.74,435.72,143.9,32
-             generic @472.74,441.72,143.9,20
-              text @481.74,445.22,25.7,13 t="Mina"
-              text @512.44,445.22,95.2,13 t="Reviewing copy"
-           generic @616.64,435.72,420.36,0
-        text #peers-note @301,553,758,18 t="Following Ada"
-      generic @301,583,758,18
-       generic @301,583,758,18
-        text @301,583,6.06,18 t="•"
-        text @315.06,583,743.94,18 t="Positions are fractions of the stage, so they hold at any size."
-      generic #peer-cursor-stage:code @301,613,758,36
-       button #peer-cursor-stage:code:header @301,613,758,36 lb="Code" tab
-        image #peer-cursor-stage:code:header:chevron @313,624,14,14 deco
-        text @335,623,712,16 t="Code"
-       generic #peer-cursor-stage:code:wrap @301,649,758,0
-     generic #peer-cursor-single @280,694,800,176
-      generic @301,715,758,42
-       heading @301,715,758,22 t="One cursor"
-       text @301,739,758,18 t="PeerCursor alone is the arrow and the name pill, for an app that places pointers itself."
-      generic @301,769,758,32
-       generic @301,769,758,32
-        button #peer-one @301,769,124.59,32 lb="Collaborator Kai" tab
-         image @301,769,15,17 deco trim_end=1 trim_start=0
-         generic @318,769,107.59,32
-          generic @318,775,107.59,20
-           text @327,778.5,16.59,13 t="Kai"
-           text @348.59,778.5,68,13 t="Presenting"
-        button #peer-two @441.59,769,50.66,32 lb="Collaborator Ivy" tab
-         image @441.59,769,15,17 deco trim_end=1 trim_start=0
-         generic @458.59,769,33.66,32
-          generic @458.59,775,33.66,20
-           text @467.59,778.5,15.66,13 t="Ivy"
-      generic #peer-cursor-single:code @301,813,758,36
-       button #peer-cursor-single:code:header @301,813,758,36 lb="Code" tab
-        image #peer-cursor-single:code:header:chevron @313,824,14,14 deco
-        text @335,823,712,16 t="Code"
-       generic #peer-cursor-single:code:wrap @301,849,758,0
+      generic @280,140,800,20
+       generic @280,140,63.6,20
+        text @289,143.5,45.6,13 t="Modules"
+       text @351.6,142,136,16 t="weft_kit::PeerCursor"
+       text @495.6,142,170,16 t="weft_kit::PeerCursorStage"
+     generic #peer-cursor-stage @280,184,800,484
+      generic @301,205,758,42
+       heading @301,205,758,22 t="On a stage"
+       text @301,229,758,18 t="Each collaborator's pointer at its place on the canvas, with presence chips to show or hide them."
+      generic @301,259,758,310
+       generic @301,259,758,310
+        generic #peers @301,259,758,280
+         generic @314,272,732,24
+          text @314,276,91.13,16 t="Design canvas"
+          generic @411.13,274,46.59,20
+           text @420.13,277.5,28.59,13 t="3 live"
+          generic @463.72,284,441.91,0
+          button #peers:peer-ada @911.63,272,40.65,24 lb="Toggle Ada presence" ck tab
+           text @921.63,277.5,20.65,13 t="Ada"
+          button #peers:peer-lin @958.28,272,36.02,24 lb="Toggle Lin presence" ck tab
+           text @968.28,277.5,16.02,13 t="Lin"
+          button #peers:peer-mina @1000.3,272,45.7,24 lb="Toggle Mina presence" ck tab
+           text @1010.3,277.5,25.7,13 t="Mina"
+         generic @314,306,732,220
+          generic @315,307,730,218
+           generic @329,321,702,68
+            generic @329,321,400,68
+             generic @340,332,96,8
+             generic @340,346,378,6
+             generic @340,358,120,6
+            generic @739,321,292,68
+             generic @750,332,68,8
+             generic @750,346,270,20
+           generic @329,399,702,112
+            generic @329,399,346,112
+            generic @685,399,346,112
+          generic @323,335.16,714,32
+           generic @323,335.16,80.05,0
+           button #peers:cursor-ada @403.05,335.16,142.25,32 lb="Collaborator Ada" tab
+            image @403.05,335.16,15,17 deco trim_end=1 trim_start=0
+            generic @420.05,335.16,125.25,32
+             generic @420.05,341.16,125.25,20
+              text @429.05,344.66,20.65,13 t="Ada"
+              text @454.69,344.66,81.6,13 t="Editing hero"
+           generic @545.29,335.16,491.71,0
+          generic @323,398.52,714,32
+           generic @323,398.52,318.96,0
+           button #peers:cursor-lin @641.96,398.52,144.42,32 lb="Collaborator Lin" tab
+            image @641.96,398.52,15,17 deco trim_end=1 trim_start=0
+            generic @658.96,398.52,127.42,32
+             generic @658.96,404.52,127.42,20
+              text @667.96,408.02,16.02,13 t="Lin"
+              text @688.99,408.02,88.4,13 t="Checking grid"
+           generic @786.38,398.52,250.62,0
+          generic @323,433.72,714,32
+           generic @323,433.72,132.74,0
+           button #peers:cursor-mina @455.74,433.72,160.9,32 lb="Collaborator Mina" tab
+            image @455.74,433.72,15,17 deco trim_end=1 trim_start=0
+            generic @472.74,433.72,143.9,32
+             generic @472.74,439.72,143.9,20
+              text @481.74,443.22,25.7,13 t="Mina"
+              text @512.44,443.22,95.2,13 t="Reviewing copy"
+           generic @616.64,433.72,420.36,0
+        text #peers-note @301,551,758,18 t="Following Ada"
+      generic @301,581,758,18
+       generic @301,581,758,18
+        text @301,581,6.06,18 t="•"
+        text @315.06,581,743.94,18 t="Positions are fractions of the stage, so they hold at any size."
+      generic #peer-cursor-stage:code @301,611,758,36
+       button #peer-cursor-stage:code:header @301,611,758,36 lb="Code" tab
+        image #peer-cursor-stage:code:header:chevron @313,622,14,14 deco
+        text @335,621,712,16 t="Code"
+       generic #peer-cursor-stage:code:wrap @301,647,758,0
+     generic #peer-cursor-single @280,692,800,176
+      generic @301,713,758,42
+       heading @301,713,758,22 t="One cursor"
+       text @301,737,758,18 t="PeerCursor alone is the arrow and the name pill, for an app that places pointers itself."
+      generic @301,767,758,32
+       generic @301,767,758,32
+        button #peer-one @301,767,124.59,32 lb="Collaborator Kai" tab
+         image @301,767,15,17 deco trim_end=1 trim_start=0
+         generic @318,767,107.59,32
+          generic @318,773,107.59,20
+           text @327,776.5,16.59,13 t="Kai"
+           text @348.59,776.5,68,13 t="Presenting"
+        button #peer-two @441.59,767,50.66,32 lb="Collaborator Ivy" tab
+         image @441.59,767,15,17 deco trim_end=1 trim_start=0
+         generic @458.59,767,33.66,32
+          generic @458.59,773,33.66,20
+           text @467.59,776.5,15.66,13 t="Ivy"
+      generic #peer-cursor-single:code @301,811,758,36
+       button #peer-cursor-single:code:header @301,811,758,36 lb="Code" tab
+        image #peer-cursor-single:code:header:chevron @313,822,14,14 deco
+        text @335,821,712,16 t="Code"
+       generic #peer-cursor-single:code:wrap @301,847,758,0

@@ -136,47 +136,42 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,578
-    generic #page-compare-image @280,68,800,562
-     generic @280,68,800,94
+   generic @272,60,816,576
+    generic #page-compare-image @280,68,800,560
+     generic @280,68,800,92
       heading @280,68,800,34 t="CompareImage"
       text @280,110,800,22 t="Two images under a divider you drag."
-      generic @280,140,800,22
-       generic @280,141,60.96,20
-        text @289,144.5,42.96,13 t="Content"
-       text @348.96,143,156.4,16 t="weft_kit::CompareSlider"
-       link #page-compare-image:once-ui @513.36,140,114.84,22 lb="Once UI docs" tab
-        generic @515.36,141,110.84,18
-         text @515.36,141,93.84,18 t="Once UI docs"
-         image @611.71,141.51,16.97,16.97 deco
-        generic @515.36,160,110.84,1
-     generic #compare-image-basic @280,186,800,444
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Before and after"
-       text @301,231,758,18 t="Drag the divider, or focus it and use the arrows; Shift moves further."
-      generic @301,261,758,270
-       generic @301,261,758,270
-        slider #compare-image-slider @301,261,480,240 lb="Grading comparison" foc tab
-         generic @302,262,480,240
-          image @302,262,480,240
-         generic @302,262,264,240
-          generic @302,262,480,240
-           image @302,262,480,240
-         generic @565,262,2,240
-         generic @552,368,28,28
-          image @556,377,10,10 deco
-          image @566,377,10,10 deco
-         generic @312,272,36.48,20
-          text @320,275.5,20.48,13 t="Flat"
-         generic @713.95,272,56.05,20
-          text @721.95,275.5,40.05,13 t="Graded"
-        text #compare-image-note @301,513,758,18 t="Divider at 55%"
-      generic @301,543,758,18
-       generic @301,543,758,18
-        text @301,543,6.06,18 t="•"
-        text @315.06,543,743.94,18 t="Both sides are any element: two pictures, two renders, two charts."
-      generic #compare-image-basic:code @301,573,758,36
-       button #compare-image-basic:code:header @301,573,758,36 lb="Code" tab
-        image #compare-image-basic:code:header:chevron @313,584,14,14 deco
-        text @335,583,712,16 t="Code"
-       generic #compare-image-basic:code:wrap @301,609,758,0
+      generic @280,140,800,20
+       generic @280,140,60.96,20
+        text @289,143.5,42.96,13 t="Content"
+       text @348.96,142,156.4,16 t="weft_kit::CompareSlider"
+     generic #compare-image-basic @280,184,800,444
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Before and after"
+       text @301,229,758,18 t="Drag the divider, or focus it and use the arrows; Shift moves further."
+      generic @301,259,758,270
+       generic @301,259,758,270
+        slider #compare-image-slider @301,259,480,240 lb="Grading comparison" foc tab
+         generic @302,260,480,240
+          image @302,260,480,240
+         generic @302,260,264,240
+          generic @302,260,480,240
+           image @302,260,480,240
+         generic @565,260,2,240
+         generic @552,366,28,28
+          image @556,375,10,10 deco
+          image @566,375,10,10 deco
+         generic @312,270,36.48,20
+          text @320,273.5,20.48,13 t="Flat"
+         generic @713.95,270,56.05,20
+          text @721.95,273.5,40.05,13 t="Graded"
+        text #compare-image-note @301,511,758,18 t="Divider at 55%"
+      generic @301,541,758,18
+       generic @301,541,758,18
+        text @301,541,6.06,18 t="•"
+        text @315.06,541,743.94,18 t="Both sides are any element: two pictures, two renders, two charts."
+      generic #compare-image-basic:code @301,571,758,36
+       button #compare-image-basic:code:header @301,571,758,36 lb="Code" tab
+        image #compare-image-basic:code:header:chevron @313,582,14,14 deco
+        text @335,581,712,16 t="Code"
+       generic #compare-image-basic:code:wrap @301,607,758,0

@@ -176,150 +176,145 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,826 hov
-    generic #page-diverging-bars @280,68,800,810 hov
-     generic @280,68,800,94
+   generic @272,60,816,824 hov
+    generic #page-diverging-bars @280,68,800,808 hov
+     generic @280,68,800,92
       heading @280,68,800,34 t="DivergingBars"
       text @280,110,800,22 t="Gains and losses as bars to either side of a zero line, one row each."
-      generic @280,140,800,22
-       generic @280,141,42.95,20
-        text @289,144.5,24.95,13 t="Data"
-       text @330.95,143,156.4,16 t="weft_kit::DivergingBars"
-       link #page-diverging-bars:once-ui @495.35,140,114.84,22 lb="Once UI docs" tab
-        generic @497.35,141,110.84,18
-         text @497.35,141,93.84,18 t="Once UI docs"
-         image @593.71,141.51,16.97,16.97 deco
-        generic @497.35,160,110.84,1
-     generic #diverging-bars-basic @280,186,800,403 hov
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Gains and losses"
-       text @301,231,758,18 t="Gains grow right of one shared zero, losses left, each value beside its bar."
-      generic @301,261,758,259 hov
-       generic @301,261,758,259 hov
-        group #diverging-bars-demo @301,261,758,229 lb="Frame time against the baseline" hov
-         generic @314,274,732,203 hov
-          generic @314,274,732,16
-           list #diverging-bars-demo:legend @322,274,170.09,16
-            listitem #diverging-bars-demo:legend:0 @322,274,73.58,16 lb="Regression"
-             generic @322,278,8,8
-             text @336,274,59.58,16 t="Regression"
-            listitem #diverging-bars-demo:legend:1 @407.58,274,84.51,16 lb="Improvement"
-             generic @407.58,278,8,8
-             text @421.58,274,70.51,16 t="Improvement"
-          generic @314,298,732,158 hov
-           generic @314,298,732,158
-            generic @322,298,112,158
-            generic @444,298,520,158
-             generic @703.5,298,1,158
-            generic @974,298,64,158
-           listbox @314,298,732,158 hov
-            option #diverging-bars-demo:row-atlas @314,298,732,30 lb="Glyph atlas (Cache hit gain): +18.4%"
-             text @322,305,112,16 t="Glyph atlas"
-             generic @444,302,520,22
-              generic @444,304,258.5,18
-               generic @444,313,258.5,0
-              generic @705.5,304,258.5,18
-               generic @705.5,306,258.5,14
-               generic @964,313,0,0
-             text @974,306.5,64,13 t="+18.4%"
-            option #diverging-bars-demo:row-batch @314,330,732,30 lb="Draw batching (Fewer submits): +11.2%"
-             text @322,337,112,16 t="Draw batching"
-             generic @444,334,520,22
-              generic @444,336,258.5,18
-               generic @444,345,258.5,0
-              generic @705.5,336,258.5,18
-               generic @705.5,338,157.35,14
-               generic @862.85,345,101.15,0
-             text @974,338.5,64,13 t="+11.2%"
-            option #diverging-bars-demo:row-blur @314,362,732,30 lb="Backdrop blur (Extra pass): -8.6%" foc hov tab
-             text @322,369,112,16 t="Backdrop blur"
-             generic @444,366,520,22 hov
-              generic @444,368,258.5,18 hov
-               generic @444,377,137.68,0
-               generic @581.68,370,120.82,14 hov
-              generic @705.5,368,258.5,18
-               generic @705.5,377,258.5,0
-             text @974,370.5,64,13 t="-8.6%"
-            option #diverging-bars-demo:row-clip @314,394,732,30 lb="Clip stack (Tighter scissor): +5.4%"
-             text @322,401,112,16 t="Clip stack"
-             generic @444,398,520,22
-              generic @444,400,258.5,18
-               generic @444,409,258.5,0
-              generic @705.5,400,258.5,18
-               generic @705.5,402,75.86,14
-               generic @781.36,409,182.64,0
-             text @974,402.5,64,13 t="+5.4%"
-            option #diverging-bars-demo:row-video @314,426,732,30 lb="Video decode (4K frame copy): -14.2%"
-             text @322,433,112,16 t="Video decode"
-             generic @444,430,520,22
-              generic @444,432,258.5,18
-               generic @444,441,59.01,0
-               generic @503.01,434,199.49,14
-              generic @705.5,432,258.5,18
-               generic @705.5,441,258.5,0
-             text @974,434.5,64,13 t="-14.2%"
-          generic @314,464,732,13
-           generic @322,464,112,13
-           generic @444,464,520,13
-            text @444,464,40.8,13 t="-18.4%"
-            text @700.6,464,6.8,13 t="0"
-            text @923.2,464,40.8,13 t="+18.4%"
-           generic @974,464,64,13
-        text #diverging-bars-note @301,502,758,18 t="Selected row blur"
-      generic #diverging-bars-basic:code @301,532,758,36
-       button #diverging-bars-basic:code:header @301,532,758,36 lb="Code" tab
-        image #diverging-bars-basic:code:header:chevron @313,543,14,14 deco
-        text @335,542,712,16 t="Code"
-       generic #diverging-bars-basic:code:wrap @301,568,758,0
-     generic #diverging-bars-plain @280,613,800,265
-      generic @301,634,758,22
-       heading @301,634,758,22 t="Without side labels"
-      generic @301,668,758,141
-       group #diverging-bars-ms @301,668,758,141 lb="Latency change"
-        generic @314,681,732,115
-         generic @314,681,732,94
-          generic @314,681,732,94
-           generic @322,681,112,94
-           generic @444,681,520,94
-            generic @703.5,681,1,94
-           generic @974,681,64,94
-          listbox @314,681,732,94
-           option #diverging-bars-ms:row-eu @314,681,732,30 lb="Frankfurt: -3 ms"
-            text @322,688,112,16 t="Frankfurt"
-            generic @444,685,520,22
-             generic @444,687,258.5,18
-              generic @444,696,129.25,0
-              generic @573.25,689,129.25,14
-             generic @705.5,687,258.5,18
-              generic @705.5,696,258.5,0
-            text @974,689.5,64,13 t="-3 ms"
-           option #diverging-bars-ms:row-us @314,713,732,30 lb="Virginia: +1.5 ms"
-            text @322,720,112,16 t="Virginia"
-            generic @444,717,520,22
-             generic @444,719,258.5,18
-              generic @444,728,258.5,0
-             generic @705.5,719,258.5,18
-              generic @705.5,721,64.63,14
-              generic @770.13,728,193.88,0
-            text @974,721.5,64,13 t="+1.5 ms"
-           option #diverging-bars-ms:row-ap @314,745,732,30 lb="Singapore: +6 ms"
-            text @322,752,112,16 t="Singapore"
-            generic @444,749,520,22
-             generic @444,751,258.5,18
-              generic @444,760,258.5,0
-             generic @705.5,751,258.5,18
-              generic @705.5,753,258.5,14
-              generic @964,760,0,0
-            text @974,753.5,64,13 t="+6 ms"
-         generic @314,783,732,13
-          generic @322,783,112,13
-          generic @444,783,520,13
-           text @444,783,34,13 t="-6 ms"
-           text @700.6,783,6.8,13 t="0"
-           text @930,783,34,13 t="+6 ms"
-          generic @974,783,64,13
-      generic #diverging-bars-plain:code @301,821,758,36
-       button #diverging-bars-plain:code:header @301,821,758,36 lb="Code" tab
-        image #diverging-bars-plain:code:header:chevron @313,832,14,14 deco
-        text @335,831,712,16 t="Code"
-       generic #diverging-bars-plain:code:wrap @301,857,758,0
+      generic @280,140,800,20
+       generic @280,140,42.95,20
+        text @289,143.5,24.95,13 t="Data"
+       text @330.95,142,156.4,16 t="weft_kit::DivergingBars"
+     generic #diverging-bars-basic @280,184,800,403 hov
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Gains and losses"
+       text @301,229,758,18 t="Gains grow right of one shared zero, losses left, each value beside its bar."
+      generic @301,259,758,259 hov
+       generic @301,259,758,259 hov
+        group #diverging-bars-demo @301,259,758,229 lb="Frame time against the baseline" hov
+         generic @314,272,732,203 hov
+          generic @314,272,732,16
+           list #diverging-bars-demo:legend @322,272,170.09,16
+            listitem #diverging-bars-demo:legend:0 @322,272,73.58,16 lb="Regression"
+             generic @322,276,8,8
+             text @336,272,59.58,16 t="Regression"
+            listitem #diverging-bars-demo:legend:1 @407.58,272,84.51,16 lb="Improvement"
+             generic @407.58,276,8,8
+             text @421.58,272,70.51,16 t="Improvement"
+          generic @314,296,732,158 hov
+           generic @314,296,732,158
+            generic @322,296,112,158
+            generic @444,296,520,158
+             generic @703.5,296,1,158
+            generic @974,296,64,158
+           listbox @314,296,732,158 hov
+            option #diverging-bars-demo:row-atlas @314,296,732,30 lb="Glyph atlas (Cache hit gain): +18.4%"
+             text @322,303,112,16 t="Glyph atlas"
+             generic @444,300,520,22
+              generic @444,302,258.5,18
+               generic @444,311,258.5,0
+              generic @705.5,302,258.5,18
+               generic @705.5,304,258.5,14
+               generic @964,311,0,0
+             text @974,304.5,64,13 t="+18.4%"
+            option #diverging-bars-demo:row-batch @314,328,732,30 lb="Draw batching (Fewer submits): +11.2%"
+             text @322,335,112,16 t="Draw batching"
+             generic @444,332,520,22
+              generic @444,334,258.5,18
+               generic @444,343,258.5,0
+              generic @705.5,334,258.5,18
+               generic @705.5,336,157.35,14
+               generic @862.85,343,101.15,0
+             text @974,336.5,64,13 t="+11.2%"
+            option #diverging-bars-demo:row-blur @314,360,732,30 lb="Backdrop blur (Extra pass): -8.6%" foc hov tab
+             text @322,367,112,16 t="Backdrop blur"
+             generic @444,364,520,22 hov
+              generic @444,366,258.5,18 hov
+               generic @444,375,137.68,0
+               generic @581.68,368,120.82,14 hov
+              generic @705.5,366,258.5,18
+               generic @705.5,375,258.5,0
+             text @974,368.5,64,13 t="-8.6%"
+            option #diverging-bars-demo:row-clip @314,392,732,30 lb="Clip stack (Tighter scissor): +5.4%"
+             text @322,399,112,16 t="Clip stack"
+             generic @444,396,520,22
+              generic @444,398,258.5,18
+               generic @444,407,258.5,0
+              generic @705.5,398,258.5,18
+               generic @705.5,400,75.86,14
+               generic @781.36,407,182.64,0
+             text @974,400.5,64,13 t="+5.4%"
+            option #diverging-bars-demo:row-video @314,424,732,30 lb="Video decode (4K frame copy): -14.2%"
+             text @322,431,112,16 t="Video decode"
+             generic @444,428,520,22
+              generic @444,430,258.5,18
+               generic @444,439,59.01,0
+               generic @503.01,432,199.49,14
+              generic @705.5,430,258.5,18
+               generic @705.5,439,258.5,0
+             text @974,432.5,64,13 t="-14.2%"
+          generic @314,462,732,13
+           generic @322,462,112,13
+           generic @444,462,520,13
+            text @444,462,40.8,13 t="-18.4%"
+            text @700.6,462,6.8,13 t="0"
+            text @923.2,462,40.8,13 t="+18.4%"
+           generic @974,462,64,13
+        text #diverging-bars-note @301,500,758,18 t="Selected row blur"
+      generic #diverging-bars-basic:code @301,530,758,36
+       button #diverging-bars-basic:code:header @301,530,758,36 lb="Code" tab
+        image #diverging-bars-basic:code:header:chevron @313,541,14,14 deco
+        text @335,540,712,16 t="Code"
+       generic #diverging-bars-basic:code:wrap @301,566,758,0
+     generic #diverging-bars-plain @280,611,800,265
+      generic @301,632,758,22
+       heading @301,632,758,22 t="Without side labels"
+      generic @301,666,758,141
+       group #diverging-bars-ms @301,666,758,141 lb="Latency change"
+        generic @314,679,732,115
+         generic @314,679,732,94
+          generic @314,679,732,94
+           generic @322,679,112,94
+           generic @444,679,520,94
+            generic @703.5,679,1,94
+           generic @974,679,64,94
+          listbox @314,679,732,94
+           option #diverging-bars-ms:row-eu @314,679,732,30 lb="Frankfurt: -3 ms"
+            text @322,686,112,16 t="Frankfurt"
+            generic @444,683,520,22
+             generic @444,685,258.5,18
+              generic @444,694,129.25,0
+              generic @573.25,687,129.25,14
+             generic @705.5,685,258.5,18
+              generic @705.5,694,258.5,0
+            text @974,687.5,64,13 t="-3 ms"
+           option #diverging-bars-ms:row-us @314,711,732,30 lb="Virginia: +1.5 ms"
+            text @322,718,112,16 t="Virginia"
+            generic @444,715,520,22
+             generic @444,717,258.5,18
+              generic @444,726,258.5,0
+             generic @705.5,717,258.5,18
+              generic @705.5,719,64.63,14
+              generic @770.13,726,193.88,0
+            text @974,719.5,64,13 t="+1.5 ms"
+           option #diverging-bars-ms:row-ap @314,743,732,30 lb="Singapore: +6 ms"
+            text @322,750,112,16 t="Singapore"
+            generic @444,747,520,22
+             generic @444,749,258.5,18
+              generic @444,758,258.5,0
+             generic @705.5,749,258.5,18
+              generic @705.5,751,258.5,14
+              generic @964,758,0,0
+            text @974,751.5,64,13 t="+6 ms"
+         generic @314,781,732,13
+          generic @322,781,112,13
+          generic @444,781,520,13
+           text @444,781,34,13 t="-6 ms"
+           text @700.6,781,6.8,13 t="0"
+           text @930,781,34,13 t="+6 ms"
+          generic @974,781,64,13
+      generic #diverging-bars-plain:code @301,819,758,36
+       button #diverging-bars-plain:code:header @301,819,758,36 lb="Code" tab
+        image #diverging-bars-plain:code:header:chevron @313,830,14,14 deco
+        text @335,829,712,16 t="Code"
+       generic #diverging-bars-plain:code:wrap @301,855,758,0

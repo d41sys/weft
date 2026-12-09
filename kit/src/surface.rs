@@ -19,7 +19,7 @@ pub enum BannerVariant {
     Callout,
 }
 
-/// A banner, also Once UI's `Feedback`: an inline message of a severity (the tone: accent or
+/// A banner: an inline message of a severity (the tone: accent or
 /// neutral is info, then success, warning and danger) in a tint of its tone (or a raised
 /// [`BannerVariant::Callout`] card with a 2 px vertical accent rule) across the width of what it
 /// sits in, with the severity's icon, a title, optional body children, an action, and a way to

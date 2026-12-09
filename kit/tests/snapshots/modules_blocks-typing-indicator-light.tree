@@ -236,50 +236,45 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,400
-    generic #page-typing-indicator @280,68,800,384
-     generic @280,68,800,94
+   generic @272,60,816,398
+    generic #page-typing-indicator @280,68,800,382
+     generic @280,68,800,92
       heading @280,68,800,34 t="TypingIndicator"
       text @280,110,800,22 t="Three dots that say someone is typing, inline or in a bubble."
-      generic @280,140,800,22
-       generic @280,141,63.6,20
-        text @289,144.5,45.6,13 t="Modules"
-       text @351.6,143,170,16 t="weft_kit::TypingIndicator"
-       link #page-typing-indicator:once-ui @529.59,140,114.84,22 lb="Once UI docs" tab
-        generic @531.59,141,110.84,18
-         text @531.59,141,93.84,18 t="Once UI docs"
-         image @627.95,141.51,16.97,16.97 deco
-        generic @531.59,160,110.84,1
-     generic #typing-indicator-states @280,186,800,266
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Bubble and inline"
-       text @301,231,758,18 t="Three dots that pulse while active; a status region names who is typing."
-      generic @301,261,758,92
-       generic @301,261,758,92
-        switch #typing-indicator-active @301,261,758,20 lb="Someone is typing" ck tab
-         generic @301,261,36,20
-          generic #typing-indicator-active:pre @304,271,16,0
-          generic #typing-indicator-active:knob @320,264,14,14
-          generic #typing-indicator-active:post @334,271,0,0
-         text @345,262,129.64,18 t="Someone is typing"
-        status #typing-indicator-bubble @301,293,758,32 lb="Ana is typing"
-         generic @314,306,26,6
-          generic @314,306,6,6
-          generic @324,306,6,6
-          generic @334,306,6,6
-         text @348,301,80.37,16 t="Ana is typing"
-        status #typing-indicator-inline @301,337,758,16 lb="Two people are typing"
-         generic @301,342,26,6
-          generic @301,342,6,6
-          generic @311,342,6,6
-          generic @321,342,6,6
-         text @335,337,136.98,16 t="Two people are typing"
-      generic @301,365,758,18
-       generic @301,365,758,18
-        text @301,365,6.06,18 t="•"
-        text @315.06,365,743.94,18 t="Inactive or under reduced motion it draws no frames."
-      generic #typing-indicator-states:code @301,395,758,36
-       button #typing-indicator-states:code:header @301,395,758,36 lb="Code" tab
-        image #typing-indicator-states:code:header:chevron @313,406,14,14 deco
-        text @335,405,712,16 t="Code"
-       generic #typing-indicator-states:code:wrap @301,431,758,0
+      generic @280,140,800,20
+       generic @280,140,63.6,20
+        text @289,143.5,45.6,13 t="Modules"
+       text @351.6,142,170,16 t="weft_kit::TypingIndicator"
+     generic #typing-indicator-states @280,184,800,266
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Bubble and inline"
+       text @301,229,758,18 t="Three dots that pulse while active; a status region names who is typing."
+      generic @301,259,758,92
+       generic @301,259,758,92
+        switch #typing-indicator-active @301,259,758,20 lb="Someone is typing" ck tab
+         generic @301,259,36,20
+          generic #typing-indicator-active:pre @304,269,16,0
+          generic #typing-indicator-active:knob @320,262,14,14
+          generic #typing-indicator-active:post @334,269,0,0
+         text @345,260,129.64,18 t="Someone is typing"
+        status #typing-indicator-bubble @301,291,758,32 lb="Ana is typing"
+         generic @314,304,26,6
+          generic @314,304,6,6
+          generic @324,304,6,6
+          generic @334,304,6,6
+         text @348,299,80.37,16 t="Ana is typing"
+        status #typing-indicator-inline @301,335,758,16 lb="Two people are typing"
+         generic @301,340,26,6
+          generic @301,340,6,6
+          generic @311,340,6,6
+          generic @321,340,6,6
+         text @335,335,136.98,16 t="Two people are typing"
+      generic @301,363,758,18
+       generic @301,363,758,18
+        text @301,363,6.06,18 t="•"
+        text @315.06,363,743.94,18 t="Inactive or under reduced motion it draws no frames."
+      generic #typing-indicator-states:code @301,393,758,36
+       button #typing-indicator-states:code:header @301,393,758,36 lb="Code" tab
+        image #typing-indicator-states:code:header:chevron @313,404,14,14 deco
+        text @335,403,712,16 t="Code"
+       generic #typing-indicator-states:code:wrap @301,429,758,0

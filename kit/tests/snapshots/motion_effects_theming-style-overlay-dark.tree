@@ -102,46 +102,41 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,414
-    generic #page-style-overlay @280,68,800,398
-     generic @280,68,800,94
+   generic @272,60,816,412
+    generic #page-style-overlay @280,68,800,396
+     generic @280,68,800,92
       heading @280,68,800,34 t="StyleOverlay"
       text @280,110,800,22 t="The live theme settings in a sheet from an edge of the window."
-      generic @280,140,800,22
-       generic @280,141,64.72,20
-        text @289,144.5,46.72,13 t="Theming"
-       text @352.72,143,149.6,16 t="weft_kit::StyleOverlay"
-       link #page-style-overlay:once-ui @510.32,140,114.84,22 lb="Once UI docs" tab
-        generic @512.32,141,110.84,18
-         text @512.32,141,93.84,18 t="Once UI docs"
-         image @608.68,141.51,16.97,16.97 deco
-        generic @512.32,160,110.84,1
-     generic #style-overlay-basic @280,186,800,280
-      generic @301,207,758,42
-       heading @301,207,758,22 t="From an edge"
-       text @301,231,758,18 t="A sheet that holds a StylePanel, from the edge you pick."
-      generic @301,261,758,84
-       generic @301,261,758,84
-        radiogroup #style-overlay-edge @301,261,758,36 lb="Edge"
-         radio #style-overlay-edge:0 @305,265,249.33,28 lb="Right" ck=false tab
-          text @413.36,271,32.62,16 t="Right"
-         radio #style-overlay-edge:1 @555.33,265,249.33,28 lb="Left" ck tab
-          generic #style-overlay-edge:pill:1 @555.33,265,249.33,28
-          text @667.55,271,24.9,16 t="Left"
-         radio #style-overlay-edge:2 @805.67,265,249.33,28 lb="Bottom" ck=false tab
-          text @907.65,271,45.36,16 t="Bottom"
-        generic @301,309,758,36
-         button #style-overlay-open @301,309,170.43,36 lb="Open the style overlay" tab
-          text @317,319,138.43,16 t="Open the style overlay"
-      generic @301,357,758,40
-       generic @301,357,758,18
-        text @301,357,6.06,18 t="•"
-        text @315.06,357,743.94,18 t="It holds the focus while open and closes by its button, Escape or a press on the dimmed window."
-       generic @301,379,758,18
-        text @301,379,6.06,18 t="•"
-        text @315.06,379,743.94,18 t="build gives the scrim and the sheet; lay both over the window."
-      generic #style-overlay-basic:code @301,409,758,36
-       button #style-overlay-basic:code:header @301,409,758,36 lb="Code" tab
-        image #style-overlay-basic:code:header:chevron @313,420,14,14 deco
-        text @335,419,712,16 t="Code"
-       generic #style-overlay-basic:code:wrap @301,445,758,0
+      generic @280,140,800,20
+       generic @280,140,64.72,20
+        text @289,143.5,46.72,13 t="Theming"
+       text @352.72,142,149.6,16 t="weft_kit::StyleOverlay"
+     generic #style-overlay-basic @280,184,800,280
+      generic @301,205,758,42
+       heading @301,205,758,22 t="From an edge"
+       text @301,229,758,18 t="A sheet that holds a StylePanel, from the edge you pick."
+      generic @301,259,758,84
+       generic @301,259,758,84
+        radiogroup #style-overlay-edge @301,259,758,36 lb="Edge"
+         radio #style-overlay-edge:0 @305,263,249.33,28 lb="Right" ck=false tab
+          text @413.36,269,32.62,16 t="Right"
+         radio #style-overlay-edge:1 @555.33,263,249.33,28 lb="Left" ck tab
+          generic #style-overlay-edge:pill:1 @555.33,263,249.33,28
+          text @667.55,269,24.9,16 t="Left"
+         radio #style-overlay-edge:2 @805.67,263,249.33,28 lb="Bottom" ck=false tab
+          text @907.65,269,45.36,16 t="Bottom"
+        generic @301,307,758,36
+         button #style-overlay-open @301,307,170.43,36 lb="Open the style overlay" tab
+          text @317,317,138.43,16 t="Open the style overlay"
+      generic @301,355,758,40
+       generic @301,355,758,18
+        text @301,355,6.06,18 t="•"
+        text @315.06,355,743.94,18 t="It holds the focus while open and closes by its button, Escape or a press on the dimmed window."
+       generic @301,377,758,18
+        text @301,377,6.06,18 t="•"
+        text @315.06,377,743.94,18 t="build gives the scrim and the sheet; lay both over the window."
+      generic #style-overlay-basic:code @301,407,758,36
+       button #style-overlay-basic:code:header @301,407,758,36 lb="Code" tab
+        image #style-overlay-basic:code:header:chevron @313,418,14,14 deco
+        text @335,417,712,16 t="Code"
+       generic #style-overlay-basic:code:wrap @301,443,758,0

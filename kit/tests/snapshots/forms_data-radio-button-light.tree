@@ -194,88 +194,83 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,675
-    generic #page-radio-button @280,68,800,659
-     generic @280,68,800,94
+   generic @272,60,816,673
+    generic #page-radio-button @280,68,800,657
+     generic @280,68,800,92
       heading @280,68,800,34 t="RadioButton"
       text @280,110,800,22 t="One radio button."
-      generic @280,140,800,22
-       generic @280,141,92.59,20
-        text @289,144.5,74.59,13 t="Form controls"
-       text @380.59,143,142.8,16 t="weft_kit::RadioButton"
-       link #page-radio-button:once-ui @531.39,140,114.84,22 lb="Once UI docs" tab
-        generic @533.39,141,110.84,18
-         text @533.39,141,93.84,18 t="Once UI docs"
-         image @629.75,141.51,16.97,16.97 deco
-        generic @533.39,160,110.84,1
-     generic #radio-button-basic @280,186,800,274
-      generic @301,207,758,42
-       heading @301,207,758,22 t="A set of your own"
-       text @301,231,758,18 t="One dot of a set; the app keeps which one is checked."
-      generic @301,261,758,100
-       generic @301,261,758,100
-        generic @301,261,758,70
-         generic @301,261,758,18
-          radio #radio-button-0 @301,261,758,18 lb="Small" ck=false tab
-           generic @301,262,16,16
-            generic @309,270,0,0
-           text @325,261,38.52,18 t="Small"
-         generic @301,287,758,18
-          radio #radio-button-1 @301,287,758,18 lb="Medium" ck=false tab
-           generic @301,288,16,16
-            generic @309,296,0,0
-           text @325,287,56.34,18 t="Medium"
-         generic @301,313,758,18
-          radio #radio-button-2 @301,313,758,18 lb="Large" ck tab
-           generic @301,314,16,16
-            generic #radio-button-2:dot @305,318,8,8
-           text @325,313,39.85,18 t="Large"
-        text #radio-button-readout @301,343,758,18 t="Size: Large"
-      generic @301,373,758,18
-       generic @301,373,758,18
-        text @301,373,6.06,18 t="•"
-        text @315.06,373,743.94,18 t="position tells assistive tools the place of the button in its set; RadioGroup does it for you."
-      generic #radio-button-basic:code @301,403,758,36
-       button #radio-button-basic:code:header @301,403,758,36 lb="Code" tab
-        image #radio-button-basic:code:header:chevron @313,414,14,14 deco
-        text @335,413,712,16 t="Code"
-       generic #radio-button-basic:code:wrap @301,439,758,0
-     generic #radio-button-details @280,484,800,243
-      generic @301,505,758,22
-       heading @301,505,758,22 t="Descriptions, sizes and states"
-      generic @301,539,758,119
-       generic @301,539,758,119
-        generic @301,539,758,36
-         radio #radio-button-desc @301,539,758,36 lb="Express" ck tab
-          generic @301,539,16,16
-           generic #radio-button-desc:dot @305,543,8,8
-          generic @325,539,199.09,36
-           text @325,539,199.09,18 t="Express"
-           text @325,559,199.09,16 t="Delivered tomorrow before noon."
-        generic @301,587,758,21
-         generic @301,589.5,56.02,16
-          radio #radio-button-small @301,589.5,56.02,16 lb="Small" ck tab
-           generic @301,590.5,14,14
-            generic #radio-button-small:dot @304.5,594,7,7
-           text @323,589.5,34.02,16 t="Small"
-         generic @373.02,587,74.8,21
-          radio #radio-button-large @373.02,587,74.8,21 lb="Large" ck tab
-           generic @373.02,587.5,20,20
-            generic #radio-button-large:dot @378.02,592.5,10,10
-           text @401.02,587,46.8,21 t="Large"
-         generic @463.82,588.5,85.23,18
-          radio #radio-button-disabled @463.82,588.5,85.23,18 lb="Disabled" ck=false dis
-           generic @463.82,589.5,16,16 dis
-            generic @471.82,597.5,0,0 dis
-           text @487.82,588.5,61.23,18 t="Disabled" dis
-        generic @301,620,758,38
-         radio #radio-button-invalid @301,620,758,18 lb="Standard" ck=false tab
-          generic @301,621,16,16
-           generic @309,629,0,0
-          text @325,620,64.21,18 t="Standard"
-         text #radio-button-invalid:error @301,642,758,16 t="Choose a delivery option."
-      generic #radio-button-details:code @301,670,758,36
-       button #radio-button-details:code:header @301,670,758,36 lb="Code" tab
-        image #radio-button-details:code:header:chevron @313,681,14,14 deco
-        text @335,680,712,16 t="Code"
-       generic #radio-button-details:code:wrap @301,706,758,0
+      generic @280,140,800,20
+       generic @280,140,92.59,20
+        text @289,143.5,74.59,13 t="Form controls"
+       text @380.59,142,142.8,16 t="weft_kit::RadioButton"
+     generic #radio-button-basic @280,184,800,274
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A set of your own"
+       text @301,229,758,18 t="One dot of a set; the app keeps which one is checked."
+      generic @301,259,758,100
+       generic @301,259,758,100
+        generic @301,259,758,70
+         generic @301,259,758,18
+          radio #radio-button-0 @301,259,758,18 lb="Small" ck=false tab
+           generic @301,260,16,16
+            generic @309,268,0,0
+           text @325,259,38.52,18 t="Small"
+         generic @301,285,758,18
+          radio #radio-button-1 @301,285,758,18 lb="Medium" ck=false tab
+           generic @301,286,16,16
+            generic @309,294,0,0
+           text @325,285,56.34,18 t="Medium"
+         generic @301,311,758,18
+          radio #radio-button-2 @301,311,758,18 lb="Large" ck tab
+           generic @301,312,16,16
+            generic #radio-button-2:dot @305,316,8,8
+           text @325,311,39.85,18 t="Large"
+        text #radio-button-readout @301,341,758,18 t="Size: Large"
+      generic @301,371,758,18
+       generic @301,371,758,18
+        text @301,371,6.06,18 t="•"
+        text @315.06,371,743.94,18 t="position tells assistive tools the place of the button in its set; RadioGroup does it for you."
+      generic #radio-button-basic:code @301,401,758,36
+       button #radio-button-basic:code:header @301,401,758,36 lb="Code" tab
+        image #radio-button-basic:code:header:chevron @313,412,14,14 deco
+        text @335,411,712,16 t="Code"
+       generic #radio-button-basic:code:wrap @301,437,758,0
+     generic #radio-button-details @280,482,800,243
+      generic @301,503,758,22
+       heading @301,503,758,22 t="Descriptions, sizes and states"
+      generic @301,537,758,119
+       generic @301,537,758,119
+        generic @301,537,758,36
+         radio #radio-button-desc @301,537,758,36 lb="Express" ck tab
+          generic @301,537,16,16
+           generic #radio-button-desc:dot @305,541,8,8
+          generic @325,537,199.09,36
+           text @325,537,199.09,18 t="Express"
+           text @325,557,199.09,16 t="Delivered tomorrow before noon."
+        generic @301,585,758,21
+         generic @301,587.5,56.02,16
+          radio #radio-button-small @301,587.5,56.02,16 lb="Small" ck tab
+           generic @301,588.5,14,14
+            generic #radio-button-small:dot @304.5,592,7,7
+           text @323,587.5,34.02,16 t="Small"
+         generic @373.02,585,74.8,21
+          radio #radio-button-large @373.02,585,74.8,21 lb="Large" ck tab
+           generic @373.02,585.5,20,20
+            generic #radio-button-large:dot @378.02,590.5,10,10
+           text @401.02,585,46.8,21 t="Large"
+         generic @463.82,586.5,85.23,18
+          radio #radio-button-disabled @463.82,586.5,85.23,18 lb="Disabled" ck=false dis
+           generic @463.82,587.5,16,16 dis
+            generic @471.82,595.5,0,0 dis
+           text @487.82,586.5,61.23,18 t="Disabled" dis
+        generic @301,618,758,38
+         radio #radio-button-invalid @301,618,758,18 lb="Standard" ck=false tab
+          generic @301,619,16,16
+           generic @309,627,0,0
+          text @325,618,64.21,18 t="Standard"
+         text #radio-button-invalid:error @301,640,758,16 t="Choose a delivery option."
+      generic #radio-button-details:code @301,668,758,36
+       button #radio-button-details:code:header @301,668,758,36 lb="Code" tab
+        image #radio-button-details:code:header:chevron @313,679,14,14 deco
+        text @335,678,712,16 t="Code"
+       generic #radio-button-details:code:wrap @301,704,758,0

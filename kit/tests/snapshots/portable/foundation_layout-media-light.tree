@@ -134,107 +134,102 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,792.33
+  generic #content-scroll @272,60,816,828 sc=0,0,0,789.33
    generic #content-top @272,60,816,0
-   generic @272,60,816,1620.33
-    generic #page-media @280,68,800,1604.33
-     generic @280,68,800,95
+   generic @272,60,816,1617.33
+    generic #page-media @280,68,800,1601.33
+     generic @280,68,800,92
       heading @280,68,800,34 t="Media"
-      text @280,110,800,22 t="A picture in a frame (Once UI's Media)."
-      generic @280,140,800,23
-       generic @280,141.5,59.79,20
-        text @289,144.5,41.79,14 t="Content"
-       text @347.79,143.5,78.46,16 t="weft_kit::Media"
-       link #page-media:once-ui @434.25,140,117.25,23 lb="Once UI docs" tab
-        generic @436.25,141,113.25,19
-         text @436.25,141,96.25,19 t="Once UI docs"
-         image @535.01,142.01,16.97,16.97 deco
-        generic @436.25,161,113.25,1
-     generic #media-basic @280,187,800,410
-      generic @301,208,758,42
-       heading @301,208,758,22 t="A picture with a caption"
-       text @301,232,758,18 t="A frame that holds its shape while the picture loads."
-      generic @301,262,758,236
-       generic #media-basic-frame @301,262,758,236
-        image #media-basic-frame:frame @301,262,420,210 lb="A colour chart"
-         image @301,262,420,210 lb="A colour chart"
-        text @301,480,758,18 t="The colour chart the visual tests draw."
-      generic @301,510,758,18
-       generic @301,510,758,18
-        text @301,510,7.31,18 t="•"
-        text @316.31,510,742.69,18 t="alt is what a screen reader says, and what a failed picture shows."
-      generic #media-basic:code @301,540,758,36
-       button #media-basic:code:header @301,540,758,36 lb="Code" tab
-        image #media-basic:code:header:chevron @313,551,14,14 deco
-        text @335,550,712,16 t="Code"
-       generic #media-basic:code:wrap @301,576,758,0
-     generic #media-fit @280,621,800,348
-      generic @301,642,758,22
-       heading @301,642,758,22 t="Fit, radius and border"
-      generic @301,676,758,224
-       generic @301,676,758,224
-        generic @301,676,200,224
-         generic #media-fit-cover @301,676,200,200
-          image #media-fit-cover:frame @301,676,200,200 lb="Covered"
-           image @301,676,200,200 lb="Covered"
-         text @385.53,884,30.94,16 t="Cover"
-        generic @517,676,200,224
-         generic #media-fit-contain @517,676,200,200
-          image #media-fit-contain:frame @517,676,200,200 lb="Contained"
-           image @518,677,198,198 lb="Contained"
-         text @574.97,884,84.06,16 t="Contain · border"
-        generic @733,676,200,224
-         generic #media-fit-fill @733,676,200,200
-          image #media-fit-fill:frame @733,676,200,200 lb="Stretched"
-           image @733,676,200,200 lb="Stretched"
-         text @796.7,884,72.61,16 t="Fill · radius 24"
-      generic #media-fit:code @301,912,758,36
-       button #media-fit:code:header @301,912,758,36 lb="Code" tab
-        image #media-fit:code:header:chevron @313,923,14,14 deco
-        text @335,922,712,16 t="Code"
-       generic #media-fit:code:wrap @301,948,758,0
-     generic #media-states @280,993,800,301.33
-      generic @301,1014,758,42
-       heading @301,1014,758,22 t="Loading and failed"
-       text @301,1038,758,18 t="A skeleton until there is a picture; the alt words when there is none."
-      generic @301,1068,758,157.33
-       generic @301,1068,758,157.33
-        generic @301,1068,200,157.33
-         generic #media-states-pending @301,1068,200,133.33
-          image #media-states-pending:frame @301,1068,200,133.33 lb="Not fetched yet"
-           generic @301,1068,200,133.33
-         text @379.85,1209.33,42.29,16 t="pending"
-        generic @517,1068,200,157.33
-         generic #media-states-loading @517,1068,200,133.33
-          image #media-states-loading:frame @517,1068,200,133.33 lb="Still fetching"
-           generic @517,1068,200,133.33
-         text @583.63,1209.33,66.75,16 t="loading(true)"
-        generic @733,1068,200,157.33
-         generic #media-states-failed @733,1068,200,133.33
-          image #media-states-failed:frame @733,1068,200,133.33 lb="The picture did not load"
-           generic @733,1068,200,133.33
-            image @823,1112.67,20,20 deco
-            text @771.17,1140.67,123.66,16 t="The picture did not load"
-         text @818.72,1209.33,28.55,16 t="failed"
-      generic #media-states:code @301,1237.33,758,36
-       button #media-states:code:header @301,1237.33,758,36 lb="Code" tab
-        image #media-states:code:header:chevron @313,1248.33,14,14 deco
-        text @335,1247.33,712,16 t="Code"
-       generic #media-states:code:wrap @301,1273.33,758,0
-     generic #media-lightbox @280,1318.33,800,354
-      generic @301,1339.33,758,42
-       heading @301,1339.33,758,22 t="Lightbox"
-       text @301,1363.33,758,18 t="Press the picture to open it in a dialog where it zooms and pans."
-      generic @301,1393.33,758,180
-       generic #media-lightbox-frame @301,1393.33,758,180
-        button #media-lightbox-frame:frame @301,1393.33,180,180 lb="Enlarge the weft mark" tab
-         image @301,1393.33,180,180 lb="The weft mark"
-      generic @301,1585.33,758,18
-       generic @301,1585.33,758,18
-        text @301,1585.33,7.31,18 t="•"
-        text @316.31,1585.33,742.69,18 t="Escape, the close button or a press outside closes it."
-      generic #media-lightbox:code @301,1615.33,758,36
-       button #media-lightbox:code:header @301,1615.33,758,36 lb="Code" tab
-        image #media-lightbox:code:header:chevron @313,1626.33,14,14 deco
-        text @335,1625.33,712,16 t="Code"
-       generic #media-lightbox:code:wrap @301,1651.33,758,0
+      text @280,110,800,22 t="A picture in a frame."
+      generic @280,140,800,20
+       generic @280,140,59.79,20
+        text @289,143,41.79,14 t="Content"
+       text @347.79,142,78.46,16 t="weft_kit::Media"
+     generic #media-basic @280,184,800,410
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A picture with a caption"
+       text @301,229,758,18 t="A frame that holds its shape while the picture loads."
+      generic @301,259,758,236
+       generic #media-basic-frame @301,259,758,236
+        image #media-basic-frame:frame @301,259,420,210 lb="A colour chart"
+         image @301,259,420,210 lb="A colour chart"
+        text @301,477,758,18 t="The colour chart the visual tests draw."
+      generic @301,507,758,18
+       generic @301,507,758,18
+        text @301,507,7.31,18 t="•"
+        text @316.31,507,742.69,18 t="alt is what a screen reader says, and what a failed picture shows."
+      generic #media-basic:code @301,537,758,36
+       button #media-basic:code:header @301,537,758,36 lb="Code" tab
+        image #media-basic:code:header:chevron @313,548,14,14 deco
+        text @335,547,712,16 t="Code"
+       generic #media-basic:code:wrap @301,573,758,0
+     generic #media-fit @280,618,800,348
+      generic @301,639,758,22
+       heading @301,639,758,22 t="Fit, radius and border"
+      generic @301,673,758,224
+       generic @301,673,758,224
+        generic @301,673,200,224
+         generic #media-fit-cover @301,673,200,200
+          image #media-fit-cover:frame @301,673,200,200 lb="Covered"
+           image @301,673,200,200 lb="Covered"
+         text @385.53,881,30.94,16 t="Cover"
+        generic @517,673,200,224
+         generic #media-fit-contain @517,673,200,200
+          image #media-fit-contain:frame @517,673,200,200 lb="Contained"
+           image @518,674,198,198 lb="Contained"
+         text @574.97,881,84.06,16 t="Contain · border"
+        generic @733,673,200,224
+         generic #media-fit-fill @733,673,200,200
+          image #media-fit-fill:frame @733,673,200,200 lb="Stretched"
+           image @733,673,200,200 lb="Stretched"
+         text @796.7,881,72.61,16 t="Fill · radius 24"
+      generic #media-fit:code @301,909,758,36
+       button #media-fit:code:header @301,909,758,36 lb="Code" tab
+        image #media-fit:code:header:chevron @313,920,14,14 deco
+        text @335,919,712,16 t="Code"
+       generic #media-fit:code:wrap @301,945,758,0
+     generic #media-states @280,990,800,301.33
+      generic @301,1011,758,42
+       heading @301,1011,758,22 t="Loading and failed"
+       text @301,1035,758,18 t="A skeleton until there is a picture; the alt words when there is none."
+      generic @301,1065,758,157.33
+       generic @301,1065,758,157.33
+        generic @301,1065,200,157.33
+         generic #media-states-pending @301,1065,200,133.33
+          image #media-states-pending:frame @301,1065,200,133.33 lb="Not fetched yet"
+           generic @301,1065,200,133.33
+         text @379.85,1206.33,42.29,16 t="pending"
+        generic @517,1065,200,157.33
+         generic #media-states-loading @517,1065,200,133.33
+          image #media-states-loading:frame @517,1065,200,133.33 lb="Still fetching"
+           generic @517,1065,200,133.33
+         text @583.63,1206.33,66.75,16 t="loading(true)"
+        generic @733,1065,200,157.33
+         generic #media-states-failed @733,1065,200,133.33
+          image #media-states-failed:frame @733,1065,200,133.33 lb="The picture did not load"
+           generic @733,1065,200,133.33
+            image @823,1109.67,20,20 deco
+            text @771.17,1137.67,123.66,16 t="The picture did not load"
+         text @818.72,1206.33,28.55,16 t="failed"
+      generic #media-states:code @301,1234.33,758,36
+       button #media-states:code:header @301,1234.33,758,36 lb="Code" tab
+        image #media-states:code:header:chevron @313,1245.33,14,14 deco
+        text @335,1244.33,712,16 t="Code"
+       generic #media-states:code:wrap @301,1270.33,758,0
+     generic #media-lightbox @280,1315.33,800,354
+      generic @301,1336.33,758,42
+       heading @301,1336.33,758,22 t="Lightbox"
+       text @301,1360.33,758,18 t="Press the picture to open it in a dialog where it zooms and pans."
+      generic @301,1390.33,758,180
+       generic #media-lightbox-frame @301,1390.33,758,180
+        button #media-lightbox-frame:frame @301,1390.33,180,180 lb="Enlarge the weft mark" tab
+         image @301,1390.33,180,180 lb="The weft mark"
+      generic @301,1582.33,758,18
+       generic @301,1582.33,758,18
+        text @301,1582.33,7.31,18 t="•"
+        text @316.31,1582.33,742.69,18 t="Escape, the close button or a press outside closes it."
+      generic #media-lightbox:code @301,1612.33,758,36
+       button #media-lightbox:code:header @301,1612.33,758,36 lb="Code" tab
+        image #media-lightbox:code:header:chevron @313,1623.33,14,14 deco
+        text @335,1622.33,712,16 t="Code"
+       generic #media-lightbox:code:wrap @301,1648.33,758,0

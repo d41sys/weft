@@ -194,58 +194,53 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,562
-    generic #page-tag-input @280,68,800,546
-     generic @280,68,800,94
+   generic @272,60,816,560
+    generic #page-tag-input @280,68,800,544
+     generic @280,68,800,92
       heading @280,68,800,34 t="TagInput"
       text @280,110,800,22 t="A field that turns words into tags."
-      generic @280,140,800,22
-       generic @280,141,92.59,20
-        text @289,144.5,74.59,13 t="Form controls"
-       text @380.59,143,122.4,16 t="weft_kit::TagInput"
-       link #page-tag-input:once-ui @510.99,140,114.84,22 lb="Once UI docs" tab
-        generic @512.99,141,110.84,18
-         text @512.99,141,93.84,18 t="Once UI docs"
-         image @609.35,141.51,16.97,16.97 deco
-        generic @512.99,160,110.84,1
-     generic #tag-input-basic @280,186,800,242
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Basic"
-       text @301,231,758,18 t="Enter or a comma turns the draft into a tag; Backspace in an empty draft removes the last one."
-      generic @301,261,758,68
-       generic @301,261,758,68
-        generic #tag-input-topics @301,261,420,38
-         generic @308,268,406,24
-          generic #tag-input-topics:tag:0 @308,268,56.34,24
-           text @318,273.5,21.34,13 t="rust"
-           button #tag-input-topics:tag:0:remove @344.34,272,16,16 lb="Remove rust" tab
-            image @347.34,275,10,10 deco
-          generic #tag-input-topics:tag:1 @370.34,268,44.6,24
-           text @380.34,273.5,9.6,13 t="ui"
-           button #tag-input-topics:tag:1:remove @394.95,272,16,16 lb="Remove ui" tab
-            image @397.95,275,10,10 deco
-          textbox #tag-input-topics:input @420.95,268,293.05,24 lb="Topics" v="" ph="Add a topic…" foc tab sc=0,0,0,0 end
-        text #tag-input-readout @301,311,758,18 t="2 topics: rust, ui"
-      generic @301,341,758,18
-       generic @301,341,758,18
-        text @301,341,6.06,18 t="•"
-        text @315.06,341,743.94,18 t="The app decides what a tag may be: here a repeat is dropped."
-      generic #tag-input-basic:code @301,371,758,36
-       button #tag-input-basic:code:header @301,371,758,36 lb="Code" tab
-        image #tag-input-basic:code:header:chevron @313,382,14,14 deco
-        text @335,381,712,16 t="Code"
-       generic #tag-input-basic:code:wrap @301,407,758,0
-     generic #tag-input-disabled @280,452,800,162
-      generic @301,473,758,22
-       heading @301,473,758,22 t="Disabled"
-      generic @301,507,758,38
-       generic #tag-input-off @301,507,420,38 dis
-        generic @308,514,406,24 dis
-         generic #tag-input-off:tag:0 @308,514,66,24 dis
-          text @318,519.5,46,13 t="archived" dis
-         textbox #tag-input-off:input @380,514,334,24 lb="Topics" v="" ph="Add tag…" dis sc=0,0,0,0 end
-      generic #tag-input-disabled:code @301,557,758,36
-       button #tag-input-disabled:code:header @301,557,758,36 lb="Code" tab
-        image #tag-input-disabled:code:header:chevron @313,568,14,14 deco
-        text @335,567,712,16 t="Code"
-       generic #tag-input-disabled:code:wrap @301,593,758,0
+      generic @280,140,800,20
+       generic @280,140,92.59,20
+        text @289,143.5,74.59,13 t="Form controls"
+       text @380.59,142,122.4,16 t="weft_kit::TagInput"
+     generic #tag-input-basic @280,184,800,242
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Basic"
+       text @301,229,758,18 t="Enter or a comma turns the draft into a tag; Backspace in an empty draft removes the last one."
+      generic @301,259,758,68
+       generic @301,259,758,68
+        generic #tag-input-topics @301,259,420,38
+         generic @308,266,406,24
+          generic #tag-input-topics:tag:0 @308,266,56.34,24
+           text @318,271.5,21.34,13 t="rust"
+           button #tag-input-topics:tag:0:remove @344.34,270,16,16 lb="Remove rust" tab
+            image @347.34,273,10,10 deco
+          generic #tag-input-topics:tag:1 @370.34,266,44.6,24
+           text @380.34,271.5,9.6,13 t="ui"
+           button #tag-input-topics:tag:1:remove @394.95,270,16,16 lb="Remove ui" tab
+            image @397.95,273,10,10 deco
+          textbox #tag-input-topics:input @420.95,266,293.05,24 lb="Topics" v="" ph="Add a topic…" foc tab sc=0,0,0,0 end
+        text #tag-input-readout @301,309,758,18 t="2 topics: rust, ui"
+      generic @301,339,758,18
+       generic @301,339,758,18
+        text @301,339,6.06,18 t="•"
+        text @315.06,339,743.94,18 t="The app decides what a tag may be: here a repeat is dropped."
+      generic #tag-input-basic:code @301,369,758,36
+       button #tag-input-basic:code:header @301,369,758,36 lb="Code" tab
+        image #tag-input-basic:code:header:chevron @313,380,14,14 deco
+        text @335,379,712,16 t="Code"
+       generic #tag-input-basic:code:wrap @301,405,758,0
+     generic #tag-input-disabled @280,450,800,162
+      generic @301,471,758,22
+       heading @301,471,758,22 t="Disabled"
+      generic @301,505,758,38
+       generic #tag-input-off @301,505,420,38 dis
+        generic @308,512,406,24 dis
+         generic #tag-input-off:tag:0 @308,512,66,24 dis
+          text @318,517.5,46,13 t="archived" dis
+         textbox #tag-input-off:input @380,512,334,24 lb="Topics" v="" ph="Add tag…" dis sc=0,0,0,0 end
+      generic #tag-input-disabled:code @301,555,758,36
+       button #tag-input-disabled:code:header @301,555,758,36 lb="Code" tab
+        image #tag-input-disabled:code:header:chevron @313,566,14,14 deco
+        text @335,565,712,16 t="Code"
+       generic #tag-input-disabled:code:wrap @301,591,758,0

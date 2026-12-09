@@ -13,8 +13,7 @@ pub enum TypeMode {
     /// A letter at a time behind a caret, deleted the same way.
     #[default]
     Type,
-    /// Each letter fades in where it lands and fades out as it goes (Once UI's former
-    /// `FadingLettersFx`).
+    /// Each letter fades in where it lands and fades out as it goes.
     Fade,
 }
 
@@ -118,7 +117,7 @@ impl TypeTiming {
     }
 }
 
-/// A typewriter (Once UI's `TypeFx`): it types each word a letter at a time, holds it, deletes
+/// A typewriter: it types each word a letter at a time, holds it, deletes
 /// it and types the next, round and round unless `looping(false)` leaves the last word typed.
 /// What is typed is one text, and the caret glides after it, lit while it types and blinking
 /// while the word is held. [`TypeMode::Fade`] fades each letter in where it lands instead of

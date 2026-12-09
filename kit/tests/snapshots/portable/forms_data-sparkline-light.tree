@@ -176,96 +176,91 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,575
-    generic #page-sparkline @280,68,800,559
-     generic @280,68,800,95
+   generic @272,60,816,572
+    generic #page-sparkline @280,68,800,556
+     generic @280,68,800,92
       heading @280,68,800,34 t="Sparkline"
       text @280,110,800,22 t="A small line of a value over time, for tables, figure cards and status rows."
-      generic @280,140,800,23
-       generic @280,141.5,42.23,20
-        text @289,144.5,24.23,14 t="Data"
-       text @330.23,143.5,95.2,16 t="weft_kit::Sparkline"
-       link #page-sparkline:once-ui @433.43,140,117.25,23 lb="Once UI docs" tab
-        generic @435.43,141,113.25,19
-         text @435.43,141,96.25,19 t="Once UI docs"
-         image @534.19,142.01,16.97,16.97 deco
-        generic @435.43,161,113.25,1
-     generic #sparkline-rows @280,187,800,252
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Line, area and steps"
-       text @301,232,758,18 t="A trend without axes, for tables and tiles; hovering reads one point."
-      generic @301,262,758,108
-       generic @301,262,758,108
-        generic @301,262,758,28
-         text @301,267,160,18 t="Frames per second"
-         image #sparkline-0 @473,262,222,28 lb="Frames per second"
-          generic @473,262,160,28
-           image @473,262,160,28 deco trim_end=1 trim_start=0
-           image @473,262,160,28 deco trim_end=1 trim_start=0
-           generic @626,263,6,6
-           generic @473,262,160,28
-            generic #sparkline-0:h:0 @473,262,17.78,28
-            generic #sparkline-0:h:1 @490.78,262,17.78,28
-            generic #sparkline-0:h:2 @508.56,262,17.78,28
-            generic #sparkline-0:h:3 @526.33,262,17.78,28
-            generic #sparkline-0:h:4 @544.11,262,17.78,28
-            generic #sparkline-0:h:5 @561.89,262,17.78,28
-            generic #sparkline-0:h:6 @579.67,262,17.78,28
-            generic #sparkline-0:h:7 @597.44,262,17.78,28
-            generic #sparkline-0:h:8 @615.22,262,17.78,28
-          text @641,269,54,14 t="+2.1%"
-        generic @301,302,758,28
-         text @301,307,160,18 t="p99 latency"
-         image #sparkline-1 @473,302,222,28 lb="p99 latency"
-          generic @473,302,160,28
-           image @473,302,160,28 deco trim_end=1 trim_start=0
-           image @473,302,160,28 deco trim_end=1 trim_start=0
-           generic @626,323,6,6
-           generic @473,302,160,28
-            generic #sparkline-1:h:0 @473,302,17.78,28
-            generic #sparkline-1:h:1 @490.78,302,17.78,28
-            generic #sparkline-1:h:2 @508.56,302,17.78,28
-            generic #sparkline-1:h:3 @526.33,302,17.78,28
-            generic #sparkline-1:h:4 @544.11,302,17.78,28
-            generic #sparkline-1:h:5 @561.89,302,17.78,28
-            generic #sparkline-1:h:6 @579.67,302,17.78,28
-            generic #sparkline-1:h:7 @597.44,302,17.78,28
-            generic #sparkline-1:h:8 @615.22,302,17.78,28
-          text @641,309,54,14 t="-46%"
-        generic @301,342,758,28
-         text @301,347,160,18 t="Open incidents"
-         image #sparkline-2 @473,342,222,28 lb="Open incidents"
-          generic @473,342,160,28
-           image @473,342,160,28 deco trim_end=1 trim_start=0
-           image @473,342,160,28 deco trim_end=1 trim_start=0
-           generic @626,363,6,6
-           generic @473,342,160,28
-            generic #sparkline-2:h:0 @473,342,17.78,28
-            generic #sparkline-2:h:1 @490.78,342,17.78,28
-            generic #sparkline-2:h:2 @508.56,342,17.78,28
-            generic #sparkline-2:h:3 @526.33,342,17.78,28
-            generic #sparkline-2:h:4 @544.11,342,17.78,28
-            generic #sparkline-2:h:5 @561.89,342,17.78,28
-            generic #sparkline-2:h:6 @579.67,342,17.78,28
-            generic #sparkline-2:h:7 @597.44,342,17.78,28
-            generic #sparkline-2:h:8 @615.22,342,17.78,28
-          text @641,349,54,14 t="0 now"
-      generic #sparkline-rows:code @301,382,758,36
-       button #sparkline-rows:code:header @301,382,758,36 lb="Code" tab
-        image #sparkline-rows:code:header:chevron @313,393,14,14 deco
-        text @335,392,712,16 t="Code"
-       generic #sparkline-rows:code:wrap @301,418,758,0
-     generic #sparkline-color @280,463,800,164
-      generic @301,484,758,22
-       heading @301,484,758,22 t="A colour of its own"
-      generic @301,518,758,40
-       image #sparkline-custom @301,518,758,40 lb="Revenue"
-        generic @301,518,240,40
-         image @301,518,240,40 deco trim_end=1 trim_start=0
-         image @301,518,240,40 deco trim_end=1 trim_start=0
-         generic @534,519,6,6
-      generic #sparkline-color:code @301,570,758,36
-       button #sparkline-color:code:header @301,570,758,36 lb="Code" tab
-        image #sparkline-color:code:header:chevron @313,581,14,14 deco
-        text @335,580,712,16 t="Code"
-       generic #sparkline-color:code:wrap @301,606,758,0
+      generic @280,140,800,20
+       generic @280,140,42.23,20
+        text @289,143,24.23,14 t="Data"
+       text @330.23,142,95.2,16 t="weft_kit::Sparkline"
+     generic #sparkline-rows @280,184,800,252
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Line, area and steps"
+       text @301,229,758,18 t="A trend without axes, for tables and tiles; hovering reads one point."
+      generic @301,259,758,108
+       generic @301,259,758,108
+        generic @301,259,758,28
+         text @301,264,160,18 t="Frames per second"
+         image #sparkline-0 @473,259,222,28 lb="Frames per second"
+          generic @473,259,160,28
+           image @473,259,160,28 deco trim_end=1 trim_start=0
+           image @473,259,160,28 deco trim_end=1 trim_start=0
+           generic @626,260,6,6
+           generic @473,259,160,28
+            generic #sparkline-0:h:0 @473,259,17.78,28
+            generic #sparkline-0:h:1 @490.78,259,17.78,28
+            generic #sparkline-0:h:2 @508.56,259,17.78,28
+            generic #sparkline-0:h:3 @526.33,259,17.78,28
+            generic #sparkline-0:h:4 @544.11,259,17.78,28
+            generic #sparkline-0:h:5 @561.89,259,17.78,28
+            generic #sparkline-0:h:6 @579.67,259,17.78,28
+            generic #sparkline-0:h:7 @597.44,259,17.78,28
+            generic #sparkline-0:h:8 @615.22,259,17.78,28
+          text @641,266,54,14 t="+2.1%"
+        generic @301,299,758,28
+         text @301,304,160,18 t="p99 latency"
+         image #sparkline-1 @473,299,222,28 lb="p99 latency"
+          generic @473,299,160,28
+           image @473,299,160,28 deco trim_end=1 trim_start=0
+           image @473,299,160,28 deco trim_end=1 trim_start=0
+           generic @626,320,6,6
+           generic @473,299,160,28
+            generic #sparkline-1:h:0 @473,299,17.78,28
+            generic #sparkline-1:h:1 @490.78,299,17.78,28
+            generic #sparkline-1:h:2 @508.56,299,17.78,28
+            generic #sparkline-1:h:3 @526.33,299,17.78,28
+            generic #sparkline-1:h:4 @544.11,299,17.78,28
+            generic #sparkline-1:h:5 @561.89,299,17.78,28
+            generic #sparkline-1:h:6 @579.67,299,17.78,28
+            generic #sparkline-1:h:7 @597.44,299,17.78,28
+            generic #sparkline-1:h:8 @615.22,299,17.78,28
+          text @641,306,54,14 t="-46%"
+        generic @301,339,758,28
+         text @301,344,160,18 t="Open incidents"
+         image #sparkline-2 @473,339,222,28 lb="Open incidents"
+          generic @473,339,160,28
+           image @473,339,160,28 deco trim_end=1 trim_start=0
+           image @473,339,160,28 deco trim_end=1 trim_start=0
+           generic @626,360,6,6
+           generic @473,339,160,28
+            generic #sparkline-2:h:0 @473,339,17.78,28
+            generic #sparkline-2:h:1 @490.78,339,17.78,28
+            generic #sparkline-2:h:2 @508.56,339,17.78,28
+            generic #sparkline-2:h:3 @526.33,339,17.78,28
+            generic #sparkline-2:h:4 @544.11,339,17.78,28
+            generic #sparkline-2:h:5 @561.89,339,17.78,28
+            generic #sparkline-2:h:6 @579.67,339,17.78,28
+            generic #sparkline-2:h:7 @597.44,339,17.78,28
+            generic #sparkline-2:h:8 @615.22,339,17.78,28
+          text @641,346,54,14 t="0 now"
+      generic #sparkline-rows:code @301,379,758,36
+       button #sparkline-rows:code:header @301,379,758,36 lb="Code" tab
+        image #sparkline-rows:code:header:chevron @313,390,14,14 deco
+        text @335,389,712,16 t="Code"
+       generic #sparkline-rows:code:wrap @301,415,758,0
+     generic #sparkline-color @280,460,800,164
+      generic @301,481,758,22
+       heading @301,481,758,22 t="A colour of its own"
+      generic @301,515,758,40
+       image #sparkline-custom @301,515,758,40 lb="Revenue"
+        generic @301,515,240,40
+         image @301,515,240,40 deco trim_end=1 trim_start=0
+         image @301,515,240,40 deco trim_end=1 trim_start=0
+         generic @534,516,6,6
+      generic #sparkline-color:code @301,567,758,36
+       button #sparkline-color:code:header @301,567,758,36 lb="Code" tab
+        image #sparkline-color:code:header:chevron @313,578,14,14 deco
+        text @335,577,712,16 t="Code"
+       generic #sparkline-color:code:wrap @301,603,758,0

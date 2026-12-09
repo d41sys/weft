@@ -116,102 +116,97 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,9
+  generic #content-scroll @272,60,816,828 sc=0,0,0,6
    generic #content-top @272,60,816,0
-   generic @272,60,816,837
-    generic #page-emoji-picker @280,68,800,821
-     generic @280,68,800,95
+   generic @272,60,816,834
+    generic #page-emoji-picker @280,68,800,818
+     generic @280,68,800,92
       heading @280,68,800,34 t="EmojiPicker"
       text @280,110,800,22 t="Emoji to search and pick, with the recent ones, category tabs and a grid."
-      generic @280,140,800,23
-       generic @280,141.5,64.53,20
-        text @289,144.5,46.53,14 t="Overlays"
-       text @352.53,143.5,107.02,16 t="weft_kit::EmojiPicker"
-       link #page-emoji-picker:once-ui @467.55,140,117.25,23 lb="Once UI docs" tab
-        generic @469.55,141,113.25,19
-         text @469.55,141,96.25,19 t="Once UI docs"
-         image @568.32,142.01,16.97,16.97 deco
-        generic @469.55,161,113.25,1
-     generic #emoji-picker-inline-example @280,187,800,438
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Inline"
-       text @301,232,758,18 t="A search field, the recent ones, category tabs and the grid."
-      generic @301,262,758,264
-       generic @301,262,758,264
-        group #emoji-picker-inline @301,262,342,234 lb="Emoji picker"
-         generic @314,275,316,32
-          image @324,284,14,14 deco
-          textbox #emoji-picker-inline:search @344,276,276,30 lb="Search emojis" v="" ph="Search emojis…" tab sc=0,0,0,0 end
-         tablist #emoji-picker-inline:cats @314,315,316,28 lb="Emoji categories"
-          tab #emoji-picker-inline:cat-smileys @318,319,60.8,20 lb="Smileys" tab
-           generic #emoji-picker-inline:cats:pill:0 @318,319,60.8,20
-           image @342.4,323,12,12 deco
-          tab #emoji-picker-inline:cat-hands @379.8,319,60.8,20 lb="Hands" tab
-           image @404.2,323,12,12 deco
-          tab #emoji-picker-inline:cat-objects @441.6,319,60.8,20 lb="Objects" tab
-           image @466,323,12,12 deco
-          tab #emoji-picker-inline:cat-symbols @503.4,319,60.8,20 lb="Symbols" tab
-           image @527.8,323,12,12 deco
-          tab #emoji-picker-inline:cat-nature @565.2,319,60.8,20 lb="Nature" tab
-           image @589.6,323,12,12 deco
-         generic @314,351,316,30
-          text @314,359,36.61,14 t="Recent"
-          button #emoji-picker-inline:recent-0 @358.61,351,30,30 lb="Recent emoji 🚀" tab
-           text @368.69,356.5,9.84,19 t="🚀"
-          button #emoji-picker-inline:recent-1 @392.61,351,30,30 lb="Recent emoji ✨" tab
-           text @402.69,356.5,9.84,19 t="✨"
-          button #emoji-picker-inline:recent-2 @426.61,351,30,30 lb="Recent emoji 👍" tab
-           text @436.69,356.5,9.84,19 t="👍"
-          button #emoji-picker-inline:recent-3 @460.61,351,30,30 lb="Recent emoji ⚡" tab
-           text @470.69,356.5,9.84,19 t="⚡"
-         text @314,389,316,16 t="Smileys"
-         generic #emoji-picker-inline:grid:smileys @314,413,316,34
-          button #emoji-picker-inline:em-grinning @314,413,36,34 lb="grinning" tab
-           text @326.09,419.5,11.81,21 t="😀"
-          button #emoji-picker-inline:em-smile @354,413,36,34 lb="smile" tab
-           text @366.09,419.5,11.81,21 t="😄"
-          button #emoji-picker-inline:em-blush @394,413,36,34 lb="blush" tab
-           text @406.09,419.5,11.81,21 t="😊"
-          button #emoji-picker-inline:em-party @434,413,36,34 lb="party" tab
-           text @446.09,419.5,11.81,21 t="🥳"
-          button #emoji-picker-inline:em-thinking @474,413,36,34 lb="thinking" tab
-           text @486.09,419.5,11.81,21 t="🤔"
-          button #emoji-picker-inline:em-cool @514,413,36,34 lb="cool" tab
-           text @526.09,419.5,11.81,21 t="😎"
-          button #emoji-picker-inline:em-star-struck @554,413,36,34 lb="star-struck" tab
-           text @566.09,419.5,11.81,21 t="🤩"
-          button #emoji-picker-inline:em-sweat-smile @594,413,36,34 lb="sweat-smile" tab
-           text @606.09,419.5,11.81,21 t="😅"
-         generic @314,455,316,28
-          text @323,462,124.83,14 t="Select an emoji to insert"
-        text #emoji-picker-note @301,508,758,18 t="Nothing picked yet"
-      generic @301,538,758,18
-       generic @301,538,758,18
-        text @301,538,7.31,18 t="•"
-        text @316.31,538,742.69,18 t="bind keeps the search, the category and the open state in an EmojiPickerModel; on_select tells the app the pick."
-      generic #emoji-picker-inline-example:code @301,568,758,36
-       button #emoji-picker-inline-example:code:header @301,568,758,36 lb="Code" tab
-        image #emoji-picker-inline-example:code:header:chevron @313,579,14,14 deco
-        text @335,578,712,16 t="Code"
-       generic #emoji-picker-inline-example:code:wrap @301,604,758,0
-     generic #emoji-picker-trigger @280,649,800,240
-      generic @301,670,758,42
-       heading @301,670,758,22 t="From a button"
-       text @301,694,758,18 t="trigger_button opens it in a dropdown; a pick closes it."
-      generic @301,724,758,66
-       generic @301,724,758,66
-        generic @301,724,758,36
-         generic @301,724,135.45,36
-          button #emoji-picker-react:trigger @301,724,135.45,36 lb="Add reaction" tab
-           text @317,734,79.45,16 t="Add reaction"
-           image @404.45,734,16,16 deco
-        text #emoji-picker-reaction @301,772,758,18 t="No reaction yet"
-      generic @301,802,758,18
-       generic @301,802,758,18
-        text @301,802,7.31,18 t="•"
-        text @316.31,802,742.69,18 t="trigger_icon uses a smiley icon button, and trigger the app's own element."
-      generic #emoji-picker-trigger:code @301,832,758,36
-       button #emoji-picker-trigger:code:header @301,832,758,36 lb="Code" tab
-        image #emoji-picker-trigger:code:header:chevron @313,843,14,14 deco
-        text @335,842,712,16 t="Code"
-       generic #emoji-picker-trigger:code:wrap @301,868,758,0
+      generic @280,140,800,20
+       generic @280,140,64.53,20
+        text @289,143,46.53,14 t="Overlays"
+       text @352.53,142,107.02,16 t="weft_kit::EmojiPicker"
+     generic #emoji-picker-inline-example @280,184,800,438
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Inline"
+       text @301,229,758,18 t="A search field, the recent ones, category tabs and the grid."
+      generic @301,259,758,264
+       generic @301,259,758,264
+        group #emoji-picker-inline @301,259,342,234 lb="Emoji picker"
+         generic @314,272,316,32
+          image @324,281,14,14 deco
+          textbox #emoji-picker-inline:search @344,273,276,30 lb="Search emojis" v="" ph="Search emojis…" tab sc=0,0,0,0 end
+         tablist #emoji-picker-inline:cats @314,312,316,28 lb="Emoji categories"
+          tab #emoji-picker-inline:cat-smileys @318,316,60.8,20 lb="Smileys" tab
+           generic #emoji-picker-inline:cats:pill:0 @318,316,60.8,20
+           image @342.4,320,12,12 deco
+          tab #emoji-picker-inline:cat-hands @379.8,316,60.8,20 lb="Hands" tab
+           image @404.2,320,12,12 deco
+          tab #emoji-picker-inline:cat-objects @441.6,316,60.8,20 lb="Objects" tab
+           image @466,320,12,12 deco
+          tab #emoji-picker-inline:cat-symbols @503.4,316,60.8,20 lb="Symbols" tab
+           image @527.8,320,12,12 deco
+          tab #emoji-picker-inline:cat-nature @565.2,316,60.8,20 lb="Nature" tab
+           image @589.6,320,12,12 deco
+         generic @314,348,316,30
+          text @314,356,36.61,14 t="Recent"
+          button #emoji-picker-inline:recent-0 @358.61,348,30,30 lb="Recent emoji 🚀" tab
+           text @368.69,353.5,9.84,19 t="🚀"
+          button #emoji-picker-inline:recent-1 @392.61,348,30,30 lb="Recent emoji ✨" tab
+           text @402.69,353.5,9.84,19 t="✨"
+          button #emoji-picker-inline:recent-2 @426.61,348,30,30 lb="Recent emoji 👍" tab
+           text @436.69,353.5,9.84,19 t="👍"
+          button #emoji-picker-inline:recent-3 @460.61,348,30,30 lb="Recent emoji ⚡" tab
+           text @470.69,353.5,9.84,19 t="⚡"
+         text @314,386,316,16 t="Smileys"
+         generic #emoji-picker-inline:grid:smileys @314,410,316,34
+          button #emoji-picker-inline:em-grinning @314,410,36,34 lb="grinning" tab
+           text @326.09,416.5,11.81,21 t="😀"
+          button #emoji-picker-inline:em-smile @354,410,36,34 lb="smile" tab
+           text @366.09,416.5,11.81,21 t="😄"
+          button #emoji-picker-inline:em-blush @394,410,36,34 lb="blush" tab
+           text @406.09,416.5,11.81,21 t="😊"
+          button #emoji-picker-inline:em-party @434,410,36,34 lb="party" tab
+           text @446.09,416.5,11.81,21 t="🥳"
+          button #emoji-picker-inline:em-thinking @474,410,36,34 lb="thinking" tab
+           text @486.09,416.5,11.81,21 t="🤔"
+          button #emoji-picker-inline:em-cool @514,410,36,34 lb="cool" tab
+           text @526.09,416.5,11.81,21 t="😎"
+          button #emoji-picker-inline:em-star-struck @554,410,36,34 lb="star-struck" tab
+           text @566.09,416.5,11.81,21 t="🤩"
+          button #emoji-picker-inline:em-sweat-smile @594,410,36,34 lb="sweat-smile" tab
+           text @606.09,416.5,11.81,21 t="😅"
+         generic @314,452,316,28
+          text @323,459,124.83,14 t="Select an emoji to insert"
+        text #emoji-picker-note @301,505,758,18 t="Nothing picked yet"
+      generic @301,535,758,18
+       generic @301,535,758,18
+        text @301,535,7.31,18 t="•"
+        text @316.31,535,742.69,18 t="bind keeps the search, the category and the open state in an EmojiPickerModel; on_select tells the app the pick."
+      generic #emoji-picker-inline-example:code @301,565,758,36
+       button #emoji-picker-inline-example:code:header @301,565,758,36 lb="Code" tab
+        image #emoji-picker-inline-example:code:header:chevron @313,576,14,14 deco
+        text @335,575,712,16 t="Code"
+       generic #emoji-picker-inline-example:code:wrap @301,601,758,0
+     generic #emoji-picker-trigger @280,646,800,240
+      generic @301,667,758,42
+       heading @301,667,758,22 t="From a button"
+       text @301,691,758,18 t="trigger_button opens it in a dropdown; a pick closes it."
+      generic @301,721,758,66
+       generic @301,721,758,66
+        generic @301,721,758,36
+         generic @301,721,135.45,36
+          button #emoji-picker-react:trigger @301,721,135.45,36 lb="Add reaction" tab
+           text @317,731,79.45,16 t="Add reaction"
+           image @404.45,731,16,16 deco
+        text #emoji-picker-reaction @301,769,758,18 t="No reaction yet"
+      generic @301,799,758,18
+       generic @301,799,758,18
+        text @301,799,7.31,18 t="•"
+        text @316.31,799,742.69,18 t="trigger_icon uses a smiley icon button, and trigger the app's own element."
+      generic #emoji-picker-trigger:code @301,829,758,36
+       button #emoji-picker-trigger:code:header @301,829,758,36 lb="Code" tab
+        image #emoji-picker-trigger:code:header:chevron @313,840,14,14 deco
+        text @335,839,712,16 t="Code"
+       generic #emoji-picker-trigger:code:wrap @301,865,758,0

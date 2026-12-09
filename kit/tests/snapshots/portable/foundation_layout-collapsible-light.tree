@@ -104,139 +104,134 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,731
+  generic #content-scroll @272,60,816,828 sc=0,0,0,728
    generic #content-top @272,60,816,0
-   generic @272,60,816,1559
-    generic #page-collapsible @280,68,800,1543
-     generic @280,68,800,95
+   generic @272,60,816,1556
+    generic #page-collapsible @280,68,800,1540
+     generic @280,68,800,92
       heading @280,68,800,34 t="Collapsible"
       text @280,110,800,22 t="A section whose header shows or hides its body, with a chevron that turns."
-      generic @280,140,800,23
-       generic @280,141.5,65.13,20
-        text @289,144.5,47.13,14 t="Surfaces"
-       text @353.13,143.5,103.69,16 t="weft_kit::Collapsible"
-       text @464.82,143.5,101.17,16 t="weft_kit::Disclosure"
-       link #page-collapsible:once-ui @573.99,140,117.25,23 lb="Once UI docs" tab
-        generic @575.99,141,113.25,19
-         text @575.99,141,96.25,19 t="Once UI docs"
-         image @674.75,142.01,16.97,16.97 deco
-        generic @575.99,161,113.25,1
-     generic #collapsible-basic-example @280,187,800,255
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Basic"
-       text @301,232,758,18 t="A header that opens and closes the section under it, on one spring."
-      generic @301,262,758,81
-       generic #collapsible-basic @301,262,758,81
-        button #collapsible-basic:header @302,263,756,36 lb="Shipping details" tab
-         image #collapsible-basic:header:chevron @314,274,14,14 deco
-         text @336,273,710,16 t="Shipping details"
-        generic #collapsible-basic:wrap @302,299,756,43
-         generic #collapsible-basic:body @302,299,756,43
-          generic @302,299,756,1
-          generic @302,300,756,42
-           text @314,312,732,18 t="Ships in 2 to 3 working days from Lisbon. Tracking arrives by email."
-      generic @301,355,758,18
-       generic @301,355,758,18
-        text @301,355,7.31,18 t="•"
-        text @316.31,355,742.69,18 t="Space and Enter press the header; tools hear a button that is expanded or collapsed."
-      generic #collapsible-basic-example:code @301,385,758,36
-       button #collapsible-basic-example:code:header @301,385,758,36 lb="Code" tab
-        image #collapsible-basic-example:code:header:chevron @313,396,14,14 deco
-        text @335,395,712,16 t="Code"
-       generic #collapsible-basic-example:code:wrap @301,421,758,0
-     generic #collapsible-rich-example @280,466,800,217
-      generic @301,487,758,22
-       heading @301,487,758,22 t="Subtitle and badge"
-      generic @301,521,758,93
-       generic #collapsible-rich @301,521,758,93
-        button #collapsible-rich:header @302,522,756,48 lb="Build #1482" tab
-         image #collapsible-rich:header:chevron @314,539,14,14 deco
-         generic @336,530,645.63,32
-          text @336,530,645.63,16 t="Build #1482"
-          text @336,548,645.63,14 t="main · 4 min ago"
-         generic @989.63,536,56.37,20
-          text @998.63,539,38.37,14 t="Passed"
-        generic #collapsible-rich:wrap @302,570,756,43
-         generic #collapsible-rich:body @302,570,756,43
-          generic @302,570,756,1
-          generic @302,571,756,42
-           text @314,583,732,18 t="All 214 tests passed in 3 min 12 s."
-      generic #collapsible-rich-example:code @301,626,758,36
-       button #collapsible-rich-example:code:header @301,626,758,36 lb="Code" tab
-        image #collapsible-rich-example:code:header:chevron @313,637,14,14 deco
-        text @335,636,712,16 t="Code"
-       generic #collapsible-rich-example:code:wrap @301,662,758,0
-     generic #collapsible-states @280,707,800,222
-      generic @301,728,758,22
-       heading @301,728,758,22 t="Borderless and disabled"
-      generic @301,762,758,98
-       generic @301,762,758,98
-        generic #collapsible-bare @301,762,758,36
-         button #collapsible-bare:header @301,762,758,36 lb="Without a frame" tab
-          image #collapsible-bare:header:chevron @313,773,14,14 deco
-          text @335,772,712,16 t="Without a frame"
-         generic #collapsible-bare:wrap @301,798,758,0
-        generic #collapsible-disabled @301,810,758,50
-         button #collapsible-disabled:header @302,811,756,48 lb="Locked settings" dis
-          image #collapsible-disabled:header:chevron @314,828,14,14 deco dis
-          generic @336,819,710,32 dis
-           text @336,819,710,16 t="Locked settings" dis
-           text @336,837,710,14 t="Ask an admin to change these" dis
-         generic #collapsible-disabled:wrap @302,859,756,0
-      generic #collapsible-states:code @301,872,758,36
-       button #collapsible-states:code:header @301,872,758,36 lb="Code" tab
-        image #collapsible-states:code:header:chevron @313,883,14,14 deco
-        text @335,882,712,16 t="Code"
-       generic #collapsible-states:code:wrap @301,908,758,0
-     generic #collapsible-disclosure-example @280,953,800,288
-      generic @301,974,758,42
-       heading @301,974,758,22 t="Disclosure: a header of your own"
-       text @301,998,758,18 t="Disclosure is the header row Collapsible, Accordion and the inspector's sections are built on; the owner draws the section."
-      generic @301,1028,758,144
-       generic @301,1028,758,144
-        button #collapsible-disclosure @301,1028,758,48 lb="Advanced" tab
-         image #collapsible-disclosure:chevron @313,1045,14,14 deco
-         image @335,1045,14,14 deco
-         generic @357,1036,657.1,32
-          text @357,1036,657.1,16 t="Advanced"
-          text @357,1054,657.1,14 t="Proxy, cache and logging"
-         generic @1022.1,1042,24.9,20
-          text @1031.1,1045,6.9,14 t="3"
-        generic #collapsible-disclosure-body @301,1084,758,88
-         generic @314,1097,732,62
-          text @314,1097,732,18 t="Proxy: none"
-          text @314,1119,732,18 t="Cache: 512 MB"
-          text @314,1141,732,18 t="Logging: warnings"
-      generic #collapsible-disclosure-example:code @301,1184,758,36
-       button #collapsible-disclosure-example:code:header @301,1184,758,36 lb="Code" tab
-        image #collapsible-disclosure-example:code:header:chevron @313,1195,14,14 deco
-        text @335,1194,712,16 t="Code"
-       generic #collapsible-disclosure-example:code:wrap @301,1220,758,0
-     generic #collapsible-small @280,1265,800,346
-      generic @301,1286,758,42
-       heading @301,1286,758,22 t="Small disclosures"
-       text @301,1310,758,18 t="DisclosureSize::Small: a quiet title for the sections of a sidebar or an inspector."
-      generic @301,1340,758,202
-       generic @301,1340,758,202
-        generic @310,1349,260,184
-         button #collapsible-small-0 @310,1349,260,22 lb="Layers" tab
-          image #collapsible-small-0:chevron @318,1354,12,12 deco
-          image @336,1353,14,14 deco
-          text @356,1353,206,14 t="Layers"
-         generic #collapsible-small-0-body @310,1375,260,64
-          text @342,1379,196,16 t="Header"
-          text @342,1399,196,16 t="Body"
-          text @342,1419,196,16 t="Footer"
-         button #collapsible-small-1 @310,1443,260,22 lb="Assets" tab
-          image #collapsible-small-1:chevron @318,1448,12,12 deco
-          image @336,1447,14,14 deco
-          text @356,1447,206,14 t="Assets"
-         generic #collapsible-small-1-body @310,1469,260,64
-          text @342,1473,196,16 t="Header"
-          text @342,1493,196,16 t="Body"
-          text @342,1513,196,16 t="Footer"
-      generic #collapsible-small:code @301,1554,758,36
-       button #collapsible-small:code:header @301,1554,758,36 lb="Code" tab
-        image #collapsible-small:code:header:chevron @313,1565,14,14 deco
-        text @335,1564,712,16 t="Code"
-       generic #collapsible-small:code:wrap @301,1590,758,0
+      generic @280,140,800,20
+       generic @280,140,65.13,20
+        text @289,143,47.13,14 t="Surfaces"
+       text @353.13,142,103.69,16 t="weft_kit::Collapsible"
+       text @464.82,142,101.17,16 t="weft_kit::Disclosure"
+     generic #collapsible-basic-example @280,184,800,255
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Basic"
+       text @301,229,758,18 t="A header that opens and closes the section under it, on one spring."
+      generic @301,259,758,81
+       generic #collapsible-basic @301,259,758,81
+        button #collapsible-basic:header @302,260,756,36 lb="Shipping details" tab
+         image #collapsible-basic:header:chevron @314,271,14,14 deco
+         text @336,270,710,16 t="Shipping details"
+        generic #collapsible-basic:wrap @302,296,756,43
+         generic #collapsible-basic:body @302,296,756,43
+          generic @302,296,756,1
+          generic @302,297,756,42
+           text @314,309,732,18 t="Ships in 2 to 3 working days from Lisbon. Tracking arrives by email."
+      generic @301,352,758,18
+       generic @301,352,758,18
+        text @301,352,7.31,18 t="•"
+        text @316.31,352,742.69,18 t="Space and Enter press the header; tools hear a button that is expanded or collapsed."
+      generic #collapsible-basic-example:code @301,382,758,36
+       button #collapsible-basic-example:code:header @301,382,758,36 lb="Code" tab
+        image #collapsible-basic-example:code:header:chevron @313,393,14,14 deco
+        text @335,392,712,16 t="Code"
+       generic #collapsible-basic-example:code:wrap @301,418,758,0
+     generic #collapsible-rich-example @280,463,800,217
+      generic @301,484,758,22
+       heading @301,484,758,22 t="Subtitle and badge"
+      generic @301,518,758,93
+       generic #collapsible-rich @301,518,758,93
+        button #collapsible-rich:header @302,519,756,48 lb="Build #1482" tab
+         image #collapsible-rich:header:chevron @314,536,14,14 deco
+         generic @336,527,645.63,32
+          text @336,527,645.63,16 t="Build #1482"
+          text @336,545,645.63,14 t="main · 4 min ago"
+         generic @989.63,533,56.37,20
+          text @998.63,536,38.37,14 t="Passed"
+        generic #collapsible-rich:wrap @302,567,756,43
+         generic #collapsible-rich:body @302,567,756,43
+          generic @302,567,756,1
+          generic @302,568,756,42
+           text @314,580,732,18 t="All 214 tests passed in 3 min 12 s."
+      generic #collapsible-rich-example:code @301,623,758,36
+       button #collapsible-rich-example:code:header @301,623,758,36 lb="Code" tab
+        image #collapsible-rich-example:code:header:chevron @313,634,14,14 deco
+        text @335,633,712,16 t="Code"
+       generic #collapsible-rich-example:code:wrap @301,659,758,0
+     generic #collapsible-states @280,704,800,222
+      generic @301,725,758,22
+       heading @301,725,758,22 t="Borderless and disabled"
+      generic @301,759,758,98
+       generic @301,759,758,98
+        generic #collapsible-bare @301,759,758,36
+         button #collapsible-bare:header @301,759,758,36 lb="Without a frame" tab
+          image #collapsible-bare:header:chevron @313,770,14,14 deco
+          text @335,769,712,16 t="Without a frame"
+         generic #collapsible-bare:wrap @301,795,758,0
+        generic #collapsible-disabled @301,807,758,50
+         button #collapsible-disabled:header @302,808,756,48 lb="Locked settings" dis
+          image #collapsible-disabled:header:chevron @314,825,14,14 deco dis
+          generic @336,816,710,32 dis
+           text @336,816,710,16 t="Locked settings" dis
+           text @336,834,710,14 t="Ask an admin to change these" dis
+         generic #collapsible-disabled:wrap @302,856,756,0
+      generic #collapsible-states:code @301,869,758,36
+       button #collapsible-states:code:header @301,869,758,36 lb="Code" tab
+        image #collapsible-states:code:header:chevron @313,880,14,14 deco
+        text @335,879,712,16 t="Code"
+       generic #collapsible-states:code:wrap @301,905,758,0
+     generic #collapsible-disclosure-example @280,950,800,288
+      generic @301,971,758,42
+       heading @301,971,758,22 t="Disclosure: a header of your own"
+       text @301,995,758,18 t="Disclosure is the header row Collapsible, Accordion and the inspector's sections are built on; the owner draws the section."
+      generic @301,1025,758,144
+       generic @301,1025,758,144
+        button #collapsible-disclosure @301,1025,758,48 lb="Advanced" tab
+         image #collapsible-disclosure:chevron @313,1042,14,14 deco
+         image @335,1042,14,14 deco
+         generic @357,1033,657.1,32
+          text @357,1033,657.1,16 t="Advanced"
+          text @357,1051,657.1,14 t="Proxy, cache and logging"
+         generic @1022.1,1039,24.9,20
+          text @1031.1,1042,6.9,14 t="3"
+        generic #collapsible-disclosure-body @301,1081,758,88
+         generic @314,1094,732,62
+          text @314,1094,732,18 t="Proxy: none"
+          text @314,1116,732,18 t="Cache: 512 MB"
+          text @314,1138,732,18 t="Logging: warnings"
+      generic #collapsible-disclosure-example:code @301,1181,758,36
+       button #collapsible-disclosure-example:code:header @301,1181,758,36 lb="Code" tab
+        image #collapsible-disclosure-example:code:header:chevron @313,1192,14,14 deco
+        text @335,1191,712,16 t="Code"
+       generic #collapsible-disclosure-example:code:wrap @301,1217,758,0
+     generic #collapsible-small @280,1262,800,346
+      generic @301,1283,758,42
+       heading @301,1283,758,22 t="Small disclosures"
+       text @301,1307,758,18 t="DisclosureSize::Small: a quiet title for the sections of a sidebar or an inspector."
+      generic @301,1337,758,202
+       generic @301,1337,758,202
+        generic @310,1346,260,184
+         button #collapsible-small-0 @310,1346,260,22 lb="Layers" tab
+          image #collapsible-small-0:chevron @318,1351,12,12 deco
+          image @336,1350,14,14 deco
+          text @356,1350,206,14 t="Layers"
+         generic #collapsible-small-0-body @310,1372,260,64
+          text @342,1376,196,16 t="Header"
+          text @342,1396,196,16 t="Body"
+          text @342,1416,196,16 t="Footer"
+         button #collapsible-small-1 @310,1440,260,22 lb="Assets" tab
+          image #collapsible-small-1:chevron @318,1445,12,12 deco
+          image @336,1444,14,14 deco
+          text @356,1444,206,14 t="Assets"
+         generic #collapsible-small-1-body @310,1466,260,64
+          text @342,1470,196,16 t="Header"
+          text @342,1490,196,16 t="Body"
+          text @342,1510,196,16 t="Footer"
+      generic #collapsible-small:code @301,1551,758,36
+       button #collapsible-small:code:header @301,1551,758,36 lb="Code" tab
+        image #collapsible-small:code:header:chevron @313,1562,14,14 deco
+        text @335,1561,712,16 t="Code"
+       generic #collapsible-small:code:wrap @301,1587,758,0

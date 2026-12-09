@@ -26,7 +26,6 @@ const TEAM: [(&str, &str); 8] = [
 
 pub fn avatar(s: &App, cx: &Cx) -> El<App> {
     DocPage::of("avatar")
-        .once_ui("components/avatar")
         .example(
             Example::new(
                 "avatar-sizes",
@@ -112,7 +111,6 @@ pub fn avatar(s: &App, cx: &Cx) -> El<App> {
 pub fn avatar_group(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
     DocPage::of("avatar-group")
-        .once_ui("components/avatarGroup")
         .example(
             Example::new(
                 "avatar-group-basic",
@@ -200,7 +198,6 @@ pub fn user(s: &App, cx: &Cx) -> El<App> {
         .on_open(|s: &mut App, open| st_mut(s).user_menu = open)
         .build(cx);
     DocPage::of("user")
-        .once_ui("components/user")
         .example(
             Example::new(
                 "user-menu",

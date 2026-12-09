@@ -1,4 +1,4 @@
-//! [`Divider`]: the one hairline between things (Once UI's `Line`).
+//! [`Divider`]: the one hairline between things.
 
 use weft::{Align, Cx, El, el, row, text};
 

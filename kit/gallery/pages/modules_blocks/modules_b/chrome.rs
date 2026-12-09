@@ -239,7 +239,6 @@ pub fn window_titlebar(s: &App, cx: &Cx) -> El<App> {
 pub fn settings_blocks(s: &App, cx: &Cx) -> El<App> {
     let c = &s.modules_blocks.modules_b.chrome;
     DocPage::of("settings-blocks")
-        .once_ui("components/settingsBlocks")
         .example(
             Example::new(
                 "settings-blocks-basic",

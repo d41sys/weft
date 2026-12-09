@@ -134,86 +134,81 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,103
+  generic #content-scroll @272,60,816,828 sc=0,0,0,100
    generic #content-top @272,60,816,0
-   generic @272,60,816,931
-    generic #page-block-quote @280,68,800,915
-     generic @280,68,800,95
+   generic @272,60,816,928
+    generic #page-block-quote @280,68,800,912
+     generic @280,68,800,92
       heading @280,68,800,34 t="BlockQuote"
-      text @280,110,800,22 t="A pulled quotation (Once UI's BlockQuote)."
-      generic @280,140,800,23
-       generic @280,141.5,59.79,20
-        text @289,144.5,41.79,14 t="Content"
-       text @347.79,143.5,106.73,16 t="weft_kit::BlockQuote"
-       link #page-block-quote:once-ui @462.52,140,117.25,23 lb="Once UI docs" tab
-        generic @464.52,141,113.25,19
-         text @464.52,141,96.25,19 t="Once UI docs"
-         image @563.28,142.01,16.97,16.97 deco
-        generic @464.52,161,113.25,1
-     generic #block-quote-basic @280,187,800,206
-      generic @301,208,758,22
-       heading @301,208,758,22 t="Basic"
-      generic @301,242,758,82
-       group #block-quote-basic-quote @301,242,758,82 lb="Simplicity is prerequisite for reliability."
-        generic @313,254,3,58
-        generic @328,254,719,58
-         text @328,254,327.24,26 t="Simplicity is prerequisite for reliability."
-         generic @328,288,383.38,24
-          image @328,288,24,24 lb="Edsger W. Dijkstra"
-           generic @328,288,24,24
-            text @331.06,293,17.88,14 t="EW"
-          text @360,291,113.24,18 t="Edsger W. Dijkstra"
-          text @481.24,291,230.14,18 t="How do we tell truths that might hurt?"
-      generic #block-quote-basic:code @301,336,758,36
-       button #block-quote-basic:code:header @301,336,758,36 lb="Code" tab
-        image #block-quote-basic:code:header:chevron @313,347,14,14 deco
-        text @335,346,712,16 t="Code"
-       generic #block-quote-basic:code:wrap @301,372,758,0
-     generic #block-quote-framed @280,417,800,276
-      generic @301,438,758,42
-       heading @301,438,758,22 t="Preline, subline and picture"
-       text @301,462,758,18 t="A line above the quote, a picture beside the author and a line under."
-      generic @301,492,758,132
-       group #block-quote-framed-quote @301,492,758,132 lb="We moved the whole design system over in a week, and the app got faster."
-        generic @313,504,3,108
-        generic @328,504,719,108
-         text @328,504,80.1,16 t="Customer story"
-         text @328,528,642.11,26 t="We moved the whole design system over in a week, and the app got faster."
-         text @328,562,143.85,18 t="Design lead, Northwind"
-         generic @328,588,86.67,24
-          image @328,588,24,24 lb="Ana Ruiz"
-           image @328,588,24,24
-          text @360,591,54.67,18 t="Ana Ruiz"
-      generic #block-quote-framed:code @301,636,758,36
-       button #block-quote-framed:code:header @301,636,758,36 lb="Code" tab
-        image #block-quote-framed:code:header:chevron @313,647,14,14 deco
-        text @335,646,712,16 t="Code"
-       generic #block-quote-framed:code:wrap @301,672,758,0
-     generic #block-quote-centered @280,717,800,266
-      generic @301,738,758,22
-       heading @301,738,758,22 t="Centered, with a source link"
-      generic @301,772,758,112
-       generic @301,772,758,112
-        group #block-quote-centered-quote @301,772,758,82 lb="Make it work, make it right, make it fast."
-         generic @313,784,734,58
-          text @509.19,784,341.62,26 t="Make it work, make it right, make it fast."
-          generic @563.6,818,232.81,24
-           image @563.6,818,24,24 lb="Kent Beck"
-            generic @563.6,818,24,24
-             text @568.1,823,14.99,14 t="KB"
-           text @595.6,821,62.71,18 t="Kent Beck"
-           link #block-quote-centered-quote:source @666.31,818.5,130.09,23 lb="Read the essay" tab
-            generic @668.31,819.5,126.09,19
-             text @668.31,819.5,109.09,19 t="Read the essay"
-             image @779.92,820.51,16.97,16.97 deco
-            generic @668.31,839.5,126.09,1
-        text #block-quote-note @301,866,758,18 t="Opened the essay"
-      generic @301,896,758,18
-       generic @301,896,758,18
-        text @301,896,7.31,18 t="•"
-        text @316.31,896,742.69,18 t="The source link is keyed `<key>:source`."
-      generic #block-quote-centered:code @301,926,758,36
-       button #block-quote-centered:code:header @301,926,758,36 lb="Code" tab
-        image #block-quote-centered:code:header:chevron @313,937,14,14 deco
-        text @335,936,712,16 t="Code"
-       generic #block-quote-centered:code:wrap @301,962,758,0
+      text @280,110,800,22 t="A pulled quotation."
+      generic @280,140,800,20
+       generic @280,140,59.79,20
+        text @289,143,41.79,14 t="Content"
+       text @347.79,142,106.73,16 t="weft_kit::BlockQuote"
+     generic #block-quote-basic @280,184,800,206
+      generic @301,205,758,22
+       heading @301,205,758,22 t="Basic"
+      generic @301,239,758,82
+       group #block-quote-basic-quote @301,239,758,82 lb="Simplicity is prerequisite for reliability."
+        generic @313,251,3,58
+        generic @328,251,719,58
+         text @328,251,327.24,26 t="Simplicity is prerequisite for reliability."
+         generic @328,285,383.38,24
+          image @328,285,24,24 lb="Edsger W. Dijkstra"
+           generic @328,285,24,24
+            text @331.06,290,17.88,14 t="EW"
+          text @360,288,113.24,18 t="Edsger W. Dijkstra"
+          text @481.24,288,230.14,18 t="How do we tell truths that might hurt?"
+      generic #block-quote-basic:code @301,333,758,36
+       button #block-quote-basic:code:header @301,333,758,36 lb="Code" tab
+        image #block-quote-basic:code:header:chevron @313,344,14,14 deco
+        text @335,343,712,16 t="Code"
+       generic #block-quote-basic:code:wrap @301,369,758,0
+     generic #block-quote-framed @280,414,800,276
+      generic @301,435,758,42
+       heading @301,435,758,22 t="Preline, subline and picture"
+       text @301,459,758,18 t="A line above the quote, a picture beside the author and a line under."
+      generic @301,489,758,132
+       group #block-quote-framed-quote @301,489,758,132 lb="We moved the whole design system over in a week, and the app got faster."
+        generic @313,501,3,108
+        generic @328,501,719,108
+         text @328,501,80.1,16 t="Customer story"
+         text @328,525,642.11,26 t="We moved the whole design system over in a week, and the app got faster."
+         text @328,559,143.85,18 t="Design lead, Northwind"
+         generic @328,585,86.67,24
+          image @328,585,24,24 lb="Ana Ruiz"
+           image @328,585,24,24
+          text @360,588,54.67,18 t="Ana Ruiz"
+      generic #block-quote-framed:code @301,633,758,36
+       button #block-quote-framed:code:header @301,633,758,36 lb="Code" tab
+        image #block-quote-framed:code:header:chevron @313,644,14,14 deco
+        text @335,643,712,16 t="Code"
+       generic #block-quote-framed:code:wrap @301,669,758,0
+     generic #block-quote-centered @280,714,800,266
+      generic @301,735,758,22
+       heading @301,735,758,22 t="Centered, with a source link"
+      generic @301,769,758,112
+       generic @301,769,758,112
+        group #block-quote-centered-quote @301,769,758,82 lb="Make it work, make it right, make it fast."
+         generic @313,781,734,58
+          text @509.19,781,341.62,26 t="Make it work, make it right, make it fast."
+          generic @563.6,815,232.81,24
+           image @563.6,815,24,24 lb="Kent Beck"
+            generic @563.6,815,24,24
+             text @568.1,820,14.99,14 t="KB"
+           text @595.6,818,62.71,18 t="Kent Beck"
+           link #block-quote-centered-quote:source @666.31,815.5,130.09,23 lb="Read the essay" tab
+            generic @668.31,816.5,126.09,19
+             text @668.31,816.5,109.09,19 t="Read the essay"
+             image @779.92,817.51,16.97,16.97 deco
+            generic @668.31,836.5,126.09,1
+        text #block-quote-note @301,863,758,18 t="Opened the essay"
+      generic @301,893,758,18
+       generic @301,893,758,18
+        text @301,893,7.31,18 t="•"
+        text @316.31,893,742.69,18 t="The source link is keyed `<key>:source`."
+      generic #block-quote-centered:code @301,923,758,36
+       button #block-quote-centered:code:header @301,923,758,36 lb="Code" tab
+        image #block-quote-centered:code:header:chevron @313,934,14,14 deco
+        text @335,933,712,16 t="Code"
+       generic #block-quote-centered:code:wrap @301,959,758,0

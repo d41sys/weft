@@ -162,128 +162,123 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,350
+  generic #content-scroll @272,60,816,828 sc=0,0,0,348
    generic #content-top @272,60,816,0
-   generic @272,60,816,1178
-    generic #page-option @280,68,800,1162
-     generic @280,68,800,94
+   generic @272,60,816,1176
+    generic #page-option @280,68,800,1160
+     generic @280,68,800,92
       heading @280,68,800,34 t="Option"
       text @280,110,800,22 t="One row of a menu or a list."
-      generic @280,140,800,22
-       generic @280,141,75.3,20
-        text @289,144.5,57.3,13 t="Navigation"
-       text @363.3,143,129.2,16 t="weft_kit::OptionRow"
-       text @500.5,143,156.4,16 t="weft_kit::OptionHeading"
-       link #page-option:once-ui @664.89,140,114.84,22 lb="Once UI docs" tab
-        generic @666.89,141,110.84,18
-         text @666.89,141,93.84,18 t="Once UI docs"
-         image @763.25,141.51,16.97,16.97 deco
-        generic @666.89,160,110.84,1
-     generic #option-parts @280,186,800,440
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Parts of a row"
-       text @301,231,758,18 t="A picture, a description, a tag, a shortcut, a hint, a submenu, danger and disabled."
-      generic @301,261,758,266
-       generic @301,261,340,266
-        generic @306,266,330,226
-         option #option-profile @306,266,330,42 lb="Profile" tab
-          generic @316,279,16,16
-           image @317,280,14,14 deco
-          generic @340,272,286,30
-           text @340,272,286,16 t="Profile"
-           text @340,289,286,13 t="Name, photo and bio"
-         option #option-search @306,310,330,28 lb="Search" tab
-          generic @316,316,16,16
-           image @317,317,14,14 deco
-          text @340,316,241.18,16 t="Search"
-          group @605.18,317.5,20.82,13 lb="⌘ K" t="⌘ K"
-         option #option-themes @306,340,330,32 lb="Themes" tab
-          generic @316,348,16,16
-           image @317,349,14,14 deco
-          text @340,348,236.36,16 t="Themes"
-          generic @584.36,346,41.64,20
-           text @593.36,349.5,23.64,13 t="New"
-         option #option-files @306,374,330,28 lb="Files" tab
-          generic @316,380,16,16
-           image @317,381,14,14 deco
-          text @340,380,243.04,16 t="Files"
-          text @607.04,381.5,18.96,13 t="128"
-         option #option-more @306,404,330,28 lb="Open with" tab
-          generic @316,410,16,16
-           image @317,411,14,14 deco
-          text @340,410,266,16 t="Open with"
-          image @614,412,12,12 deco
-         option #option-leave @306,434,330,28 lb="Leave team" tab
-          generic @316,440,16,16
-           image @317,441,14,14 deco
-          text @340,440,286,16 t="Leave team"
-         option #option-off @306,464,330,28 lb="Billing" dis
-          generic @316,470,16,16 dis
-           image @317,471,14,14 deco dis
-          text @340,470,286,16 t="Billing" dis
-        text #option-note @306,504,330,18 t="Pressed Profile"
-      generic @301,539,758,18
-       generic @301,539,758,18
-        text @301,539,6.06,18 t="•"
-        text @315.06,539,743.94,18 t="standalone gives a row outside a menu its own focus ring; inside a menu the light follows the focus."
-      generic #option-parts:code @301,569,758,36
-       button #option-parts:code:header @301,569,758,36 lb="Code" tab
-        image #option-parts:code:header:chevron @313,580,14,14 deco
-        text @335,579,712,16 t="Code"
-       generic #option-parts:code:wrap @301,605,758,0
-     generic #option-pick @280,650,800,304
-      generic @301,671,758,42
-       heading @301,671,758,22 t="Picking one"
-       text @301,695,758,18 t="A lead of the app's own, a check and the selected state for tools."
-      generic @301,725,758,160
-       generic @301,725,758,160
-        generic @301,725,340,130
-         generic @306,730,330,120
-          option #option-pick-0 @306,730,330,44 lb="Ada Lovelace" tab
-           generic @316,736,32,32
-            image @316,736,32,32 lb="Ada Lovelace"
-             generic @316,736,32,32
-              text @324.13,744.5,15.75,15 t="AL"
-           text @356,744,270,16 t="Ada Lovelace"
-          option #option-pick-1 @306,776,330,44 lb="Grace Hopper" tab
-           generic @316,782,32,32
-            image @316,782,32,32 lb="Grace Hopper"
-             generic @316,782,32,32
-              text @322.74,790.5,18.51,15 t="GH"
-           text @356,790,270,16 t="Grace Hopper"
-          option #option-pick-2 @306,822,330,28 lb="Alan Turing" tab
-           generic @316,828,16,16
-            image @317,829,14,14 deco
-           text @340,828,286,16 t="Alan Turing"
-        text #option-pick-note @301,867,758,18 t="Assigned to Alan Turing"
-      generic #option-pick:code @301,897,758,36
-       button #option-pick:code:header @301,897,758,36 lb="Code" tab
-        image #option-pick:code:header:chevron @313,908,14,14 deco
-        text @335,907,712,16 t="Code"
-       generic #option-pick:code:wrap @301,933,758,0
-     generic #option-matched @280,978,800,252
-      generic @301,999,758,22
-       heading @301,999,758,22 t="Search matches"
-      generic @301,1033,758,98
-       generic @301,1033,340,98
-        generic @306,1038,330,88
-         option #option-match-0 @306,1038,330,28 lb="Settings"
-          generic @316,1044,16,16
-           image @317,1045,14,14 deco
-          text @340,1044,286,16 lb="Settings" t="Settings"
-         option #option-match-1 @306,1068,330,28 lb="Session history"
-          generic @316,1074,16,16
-           image @317,1075,14,14 deco
-          text @340,1074,286,16 lb="Session history" t="Session history"
-         option #option-match-2 @306,1098,330,28 lb="Share settings"
-          generic @316,1104,16,16
-          text @340,1104,286,16 lb="Share settings" t="Share settings"
-      generic @301,1143,758,18
-       generic @301,1143,758,18
-        text @301,1143,6.06,18 t="•"
-        text @315.06,1143,743.94,18 t="The matched letters are bold in the accent; lead_slot keeps the words lined up without an icon."
-      generic #option-matched:code @301,1173,758,36
-       button #option-matched:code:header @301,1173,758,36 lb="Code" tab
-        image #option-matched:code:header:chevron @313,1184,14,14 deco
-        text @335,1183,712,16 t="Code"
-       generic #option-matched:code:wrap @301,1209,758,0
+      generic @280,140,800,20
+       generic @280,140,75.3,20
+        text @289,143.5,57.3,13 t="Navigation"
+       text @363.3,142,129.2,16 t="weft_kit::OptionRow"
+       text @500.5,142,156.4,16 t="weft_kit::OptionHeading"
+     generic #option-parts @280,184,800,440
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Parts of a row"
+       text @301,229,758,18 t="A picture, a description, a tag, a shortcut, a hint, a submenu, danger and disabled."
+      generic @301,259,758,266
+       generic @301,259,340,266
+        generic @306,264,330,226
+         option #option-profile @306,264,330,42 lb="Profile" tab
+          generic @316,277,16,16
+           image @317,278,14,14 deco
+          generic @340,270,286,30
+           text @340,270,286,16 t="Profile"
+           text @340,287,286,13 t="Name, photo and bio"
+         option #option-search @306,308,330,28 lb="Search" tab
+          generic @316,314,16,16
+           image @317,315,14,14 deco
+          text @340,314,241.18,16 t="Search"
+          group @605.18,315.5,20.82,13 lb="⌘ K" t="⌘ K"
+         option #option-themes @306,338,330,32 lb="Themes" tab
+          generic @316,346,16,16
+           image @317,347,14,14 deco
+          text @340,346,236.36,16 t="Themes"
+          generic @584.36,344,41.64,20
+           text @593.36,347.5,23.64,13 t="New"
+         option #option-files @306,372,330,28 lb="Files" tab
+          generic @316,378,16,16
+           image @317,379,14,14 deco
+          text @340,378,243.04,16 t="Files"
+          text @607.04,379.5,18.96,13 t="128"
+         option #option-more @306,402,330,28 lb="Open with" tab
+          generic @316,408,16,16
+           image @317,409,14,14 deco
+          text @340,408,266,16 t="Open with"
+          image @614,410,12,12 deco
+         option #option-leave @306,432,330,28 lb="Leave team" tab
+          generic @316,438,16,16
+           image @317,439,14,14 deco
+          text @340,438,286,16 t="Leave team"
+         option #option-off @306,462,330,28 lb="Billing" dis
+          generic @316,468,16,16 dis
+           image @317,469,14,14 deco dis
+          text @340,468,286,16 t="Billing" dis
+        text #option-note @306,502,330,18 t="Pressed Profile"
+      generic @301,537,758,18
+       generic @301,537,758,18
+        text @301,537,6.06,18 t="•"
+        text @315.06,537,743.94,18 t="standalone gives a row outside a menu its own focus ring; inside a menu the light follows the focus."
+      generic #option-parts:code @301,567,758,36
+       button #option-parts:code:header @301,567,758,36 lb="Code" tab
+        image #option-parts:code:header:chevron @313,578,14,14 deco
+        text @335,577,712,16 t="Code"
+       generic #option-parts:code:wrap @301,603,758,0
+     generic #option-pick @280,648,800,304
+      generic @301,669,758,42
+       heading @301,669,758,22 t="Picking one"
+       text @301,693,758,18 t="A lead of the app's own, a check and the selected state for tools."
+      generic @301,723,758,160
+       generic @301,723,758,160
+        generic @301,723,340,130
+         generic @306,728,330,120
+          option #option-pick-0 @306,728,330,44 lb="Ada Lovelace" tab
+           generic @316,734,32,32
+            image @316,734,32,32 lb="Ada Lovelace"
+             generic @316,734,32,32
+              text @324.13,742.5,15.75,15 t="AL"
+           text @356,742,270,16 t="Ada Lovelace"
+          option #option-pick-1 @306,774,330,44 lb="Grace Hopper" tab
+           generic @316,780,32,32
+            image @316,780,32,32 lb="Grace Hopper"
+             generic @316,780,32,32
+              text @322.74,788.5,18.51,15 t="GH"
+           text @356,788,270,16 t="Grace Hopper"
+          option #option-pick-2 @306,820,330,28 lb="Alan Turing" tab
+           generic @316,826,16,16
+            image @317,827,14,14 deco
+           text @340,826,286,16 t="Alan Turing"
+        text #option-pick-note @301,865,758,18 t="Assigned to Alan Turing"
+      generic #option-pick:code @301,895,758,36
+       button #option-pick:code:header @301,895,758,36 lb="Code" tab
+        image #option-pick:code:header:chevron @313,906,14,14 deco
+        text @335,905,712,16 t="Code"
+       generic #option-pick:code:wrap @301,931,758,0
+     generic #option-matched @280,976,800,252
+      generic @301,997,758,22
+       heading @301,997,758,22 t="Search matches"
+      generic @301,1031,758,98
+       generic @301,1031,340,98
+        generic @306,1036,330,88
+         option #option-match-0 @306,1036,330,28 lb="Settings"
+          generic @316,1042,16,16
+           image @317,1043,14,14 deco
+          text @340,1042,286,16 lb="Settings" t="Settings"
+         option #option-match-1 @306,1066,330,28 lb="Session history"
+          generic @316,1072,16,16
+           image @317,1073,14,14 deco
+          text @340,1072,286,16 lb="Session history" t="Session history"
+         option #option-match-2 @306,1096,330,28 lb="Share settings"
+          generic @316,1102,16,16
+          text @340,1102,286,16 lb="Share settings" t="Share settings"
+      generic @301,1141,758,18
+       generic @301,1141,758,18
+        text @301,1141,6.06,18 t="•"
+        text @315.06,1141,743.94,18 t="The matched letters are bold in the accent; lead_slot keeps the words lined up without an icon."
+      generic #option-matched:code @301,1171,758,36
+       button #option-matched:code:header @301,1171,758,36 lb="Code" tab
+        image #option-matched:code:header:chevron @313,1182,14,14 deco
+        text @335,1181,712,16 t="Code"
+       generic #option-matched:code:wrap @301,1207,758,0

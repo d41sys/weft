@@ -194,91 +194,86 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,812
-    generic #page-fieldset @280,68,800,796
-     generic @280,68,800,94
+   generic @272,60,816,810
+    generic #page-fieldset @280,68,800,794
+     generic @280,68,800,92
       heading @280,68,800,34 t="Fieldset"
       text @280,110,800,22 t="A named section of a form."
-      generic @280,140,800,22
-       generic @280,141,92.59,20
-        text @289,144.5,74.59,13 t="Form controls"
-       text @380.59,143,122.4,16 t="weft_kit::Fieldset"
-       link #page-fieldset:once-ui @510.99,140,114.84,22 lb="Once UI docs" tab
-        generic @512.99,141,110.84,18
-         text @512.99,141,93.84,18 t="Once UI docs"
-         image @609.35,141.51,16.97,16.97 deco
-        generic @512.99,160,110.84,1
-     generic #fieldset-basic @280,186,800,342
-      generic @301,207,758,42
-       heading @301,207,758,22 t="A titled section"
-       text @301,231,758,18 t="A legend and a description over fields laid out in columns."
-      generic @301,261,758,168
-       group #fieldset-ship @301,261,758,168 lb="Shipping address"
-        generic @301,261,758,36
-         heading #fieldset-ship:legend @301,261,758,18 t="Shipping address"
-         text #fieldset-ship:description @301,281,758,16 t="Where the parcel goes."
-        generic @301,305,758,124
-         generic @301,305,758,56
-          generic @301,305,758,56
-           group #fieldset-ship-street:input:field @301,305,758,56 lb="Street"
-            generic @301,305,758,16
-             text #fieldset-ship-street:input:field:label @301,305,38.09,16 t="Street"
-            generic #fieldset-ship-street @301,325,758,36 lb="Street"
-             textbox #fieldset-ship-street:input @313,326,734,34 lb="Street" v="" ph="" tab sc=0,0,0,0 end
-         generic @301,373,758,56
-          generic @301,373,373,56
-           group #fieldset-ship-city:input:field @301,373,373,56 lb="City"
-            generic @301,373,373,16
-             text #fieldset-ship-city:input:field:label @301,373,24.8,16 t="City"
-            generic #fieldset-ship-city @301,393,373,36 lb="City"
-             textbox #fieldset-ship-city:input @313,394,349,34 lb="City" v="" ph="" tab sc=0,0,0,0 end
-          generic @686,373,373,56
-           group #fieldset-ship-zip:input:field @686,373,373,56 lb="Postcode"
-            generic @686,373,373,16
-             text #fieldset-ship-zip:input:field:label @686,373,58.25,16 t="Postcode"
-            generic #fieldset-ship-zip @686,393,373,36 lb="Postcode"
-             textbox #fieldset-ship-zip:input @698,394,349,34 lb="Postcode" v="" ph="" tab sc=0,0,0,0 end
-      generic @301,441,758,18
-       generic @301,441,758,18
-        text @301,441,6.06,18 t="•"
-        text @315.06,441,743.94,18 t="A Fieldset goes into a Form with Form::fieldset, and its fields are checked with the form's."
-      generic #fieldset-basic:code @301,471,758,36
-       button #fieldset-basic:code:header @301,471,758,36 lb="Code" tab
-        image #fieldset-basic:code:header:chevron @313,482,14,14 deco
-        text @335,481,712,16 t="Code"
-       generic #fieldset-basic:code:wrap @301,507,758,0
-     generic #fieldset-disabled @280,552,800,312
-      generic @301,573,758,42
-       heading @301,573,758,22 t="Disabled"
-       text @301,597,758,18 t="Disabling the set tells tools every field in it is unavailable."
-      generic @301,627,758,168
-       group #fieldset-off @301,627,758,168 lb="Shipping address" dis
-        generic @301,627,758,36 dis
-         heading #fieldset-off:legend @301,627,758,18 t="Shipping address" dis
-         text #fieldset-off:description @301,647,758,16 t="Where the parcel goes." dis
-        generic @301,671,758,124 dis
-         generic @301,671,758,56 dis
-          generic @301,671,758,56 dis
-           group #fieldset-off-street:input:field @301,671,758,56 lb="Street" dis
-            generic @301,671,758,16 dis
-             text #fieldset-off-street:input:field:label @301,671,38.09,16 t="Street" dis
-            generic #fieldset-off-street @301,691,758,36 lb="Street" dis
-             textbox #fieldset-off-street:input @313,692,734,34 lb="Street" v="" ph="" dis sc=0,0,0,0 end
-         generic @301,739,758,56 dis
-          generic @301,739,373,56 dis
-           group #fieldset-off-city:input:field @301,739,373,56 lb="City" dis
-            generic @301,739,373,16 dis
-             text #fieldset-off-city:input:field:label @301,739,24.8,16 t="City" dis
-            generic #fieldset-off-city @301,759,373,36 lb="City" dis
-             textbox #fieldset-off-city:input @313,760,349,34 lb="City" v="" ph="" dis sc=0,0,0,0 end
-          generic @686,739,373,56 dis
-           group #fieldset-off-zip:input:field @686,739,373,56 lb="Postcode" dis
-            generic @686,739,373,16 dis
-             text #fieldset-off-zip:input:field:label @686,739,58.25,16 t="Postcode" dis
-            generic #fieldset-off-zip @686,759,373,36 lb="Postcode" dis
-             textbox #fieldset-off-zip:input @698,760,349,34 lb="Postcode" v="" ph="" dis sc=0,0,0,0 end
-      generic #fieldset-disabled:code @301,807,758,36
-       button #fieldset-disabled:code:header @301,807,758,36 lb="Code" tab
-        image #fieldset-disabled:code:header:chevron @313,818,14,14 deco
-        text @335,817,712,16 t="Code"
-       generic #fieldset-disabled:code:wrap @301,843,758,0
+      generic @280,140,800,20
+       generic @280,140,92.59,20
+        text @289,143.5,74.59,13 t="Form controls"
+       text @380.59,142,122.4,16 t="weft_kit::Fieldset"
+     generic #fieldset-basic @280,184,800,342
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A titled section"
+       text @301,229,758,18 t="A legend and a description over fields laid out in columns."
+      generic @301,259,758,168
+       group #fieldset-ship @301,259,758,168 lb="Shipping address"
+        generic @301,259,758,36
+         heading #fieldset-ship:legend @301,259,758,18 t="Shipping address"
+         text #fieldset-ship:description @301,279,758,16 t="Where the parcel goes."
+        generic @301,303,758,124
+         generic @301,303,758,56
+          generic @301,303,758,56
+           group #fieldset-ship-street:input:field @301,303,758,56 lb="Street"
+            generic @301,303,758,16
+             text #fieldset-ship-street:input:field:label @301,303,38.09,16 t="Street"
+            generic #fieldset-ship-street @301,323,758,36 lb="Street"
+             textbox #fieldset-ship-street:input @313,324,734,34 lb="Street" v="" ph="" tab sc=0,0,0,0 end
+         generic @301,371,758,56
+          generic @301,371,373,56
+           group #fieldset-ship-city:input:field @301,371,373,56 lb="City"
+            generic @301,371,373,16
+             text #fieldset-ship-city:input:field:label @301,371,24.8,16 t="City"
+            generic #fieldset-ship-city @301,391,373,36 lb="City"
+             textbox #fieldset-ship-city:input @313,392,349,34 lb="City" v="" ph="" tab sc=0,0,0,0 end
+          generic @686,371,373,56
+           group #fieldset-ship-zip:input:field @686,371,373,56 lb="Postcode"
+            generic @686,371,373,16
+             text #fieldset-ship-zip:input:field:label @686,371,58.25,16 t="Postcode"
+            generic #fieldset-ship-zip @686,391,373,36 lb="Postcode"
+             textbox #fieldset-ship-zip:input @698,392,349,34 lb="Postcode" v="" ph="" tab sc=0,0,0,0 end
+      generic @301,439,758,18
+       generic @301,439,758,18
+        text @301,439,6.06,18 t="•"
+        text @315.06,439,743.94,18 t="A Fieldset goes into a Form with Form::fieldset, and its fields are checked with the form's."
+      generic #fieldset-basic:code @301,469,758,36
+       button #fieldset-basic:code:header @301,469,758,36 lb="Code" tab
+        image #fieldset-basic:code:header:chevron @313,480,14,14 deco
+        text @335,479,712,16 t="Code"
+       generic #fieldset-basic:code:wrap @301,505,758,0
+     generic #fieldset-disabled @280,550,800,312
+      generic @301,571,758,42
+       heading @301,571,758,22 t="Disabled"
+       text @301,595,758,18 t="Disabling the set tells tools every field in it is unavailable."
+      generic @301,625,758,168
+       group #fieldset-off @301,625,758,168 lb="Shipping address" dis
+        generic @301,625,758,36 dis
+         heading #fieldset-off:legend @301,625,758,18 t="Shipping address" dis
+         text #fieldset-off:description @301,645,758,16 t="Where the parcel goes." dis
+        generic @301,669,758,124 dis
+         generic @301,669,758,56 dis
+          generic @301,669,758,56 dis
+           group #fieldset-off-street:input:field @301,669,758,56 lb="Street" dis
+            generic @301,669,758,16 dis
+             text #fieldset-off-street:input:field:label @301,669,38.09,16 t="Street" dis
+            generic #fieldset-off-street @301,689,758,36 lb="Street" dis
+             textbox #fieldset-off-street:input @313,690,734,34 lb="Street" v="" ph="" dis sc=0,0,0,0 end
+         generic @301,737,758,56 dis
+          generic @301,737,373,56 dis
+           group #fieldset-off-city:input:field @301,737,373,56 lb="City" dis
+            generic @301,737,373,16 dis
+             text #fieldset-off-city:input:field:label @301,737,24.8,16 t="City" dis
+            generic #fieldset-off-city @301,757,373,36 lb="City" dis
+             textbox #fieldset-off-city:input @313,758,349,34 lb="City" v="" ph="" dis sc=0,0,0,0 end
+          generic @686,737,373,56 dis
+           group #fieldset-off-zip:input:field @686,737,373,56 lb="Postcode" dis
+            generic @686,737,373,16 dis
+             text #fieldset-off-zip:input:field:label @686,737,58.25,16 t="Postcode" dis
+            generic #fieldset-off-zip @686,757,373,36 lb="Postcode" dis
+             textbox #fieldset-off-zip:input @698,758,349,34 lb="Postcode" v="" ph="" dis sc=0,0,0,0 end
+      generic #fieldset-disabled:code @301,805,758,36
+       button #fieldset-disabled:code:header @301,805,758,36 lb="Code" tab
+        image #fieldset-disabled:code:header:chevron @313,816,14,14 deco
+        text @335,815,712,16 t="Code"
+       generic #fieldset-disabled:code:wrap @301,841,758,0

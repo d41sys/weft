@@ -109,50 +109,45 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,489
-    generic #page-focus-trap @280,68,800,473
-     generic @280,68,800,95
+   generic @272,60,816,486
+    generic #page-focus-trap @280,68,800,470
+     generic @280,68,800,92
       heading @280,68,800,34 t="FocusTrap"
-      text @280,110,800,22 t="Keeps Tab and Shift+Tab inside child while the focus is in it and the trap is active (Once UI's FocusTrap)."
-      generic @280,140,800,23
-       generic @280,141.5,70.99,20
-        text @289,144.5,52.99,14 t="Behaviour"
-       text @358.99,143.5,100.5,16 t="weft_kit::FocusTrap"
-       link #page-focus-trap:once-ui @467.49,140,117.25,23 lb="Once UI docs" tab
-        generic @469.49,141,113.25,19
-         text @469.49,141,96.25,19 t="Once UI docs"
-         image @568.25,142.01,16.97,16.97 deco
-        generic @469.49,161,113.25,1
-     generic #focus-trap-basic @280,187,800,354
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Hold the focus"
-       text @301,232,758,18 t="Turn it on and Tab goes round the three buttons inside."
-      generic @301,262,758,158
-       generic @301,262,758,158
-        generic @301,262,758,128
-         button #focus-trap-start @301,262,758,32 lb="Trap the focus" tab
-          text @635.14,270,89.72,16 t="Trap the focus"
-         generic #focus-trap-demo @301,306,758,84
-          generic @314,319,732,58
-           text @314,319,732,18 t="Tab and Shift+Tab stay in here. Escape lets go."
-           generic @314,345,732,32
-            button #focus-trap-a @314,345,51.39,32 lb="First" tab
-             text @326,353,27.39,16 t="First"
-            button #focus-trap-b @373.39,345,71.25,32 lb="Second" tab
-             text @385.39,353,47.25,16 t="Second"
-            button #focus-trap-release @452.64,345,62.78,32 lb="Let go" foc tab
-             text @464.64,353,38.78,16 t="Let go"
-        generic @301,402,758,18
-         text #focus-trap-note @301,402,51.31,18 t="Trapped"
-      generic @301,432,758,40
-       generic @301,432,758,18
-        text @301,432,7.31,18 t="•"
-        text @316.31,432,742.69,18 t="The trap does not move the focus in; whoever turns it on does."
-       generic @301,454,758,18
-        text @301,454,7.31,18 t="•"
-        text @316.31,454,742.69,18 t="Dialogs, sheets and popovers hold their focus already."
-      generic #focus-trap-basic:code @301,484,758,36
-       button #focus-trap-basic:code:header @301,484,758,36 lb="Code" tab
-        image #focus-trap-basic:code:header:chevron @313,495,14,14 deco
-        text @335,494,712,16 t="Code"
-       generic #focus-trap-basic:code:wrap @301,520,758,0
+      text @280,110,800,22 t="Keeps Tab and Shift+Tab inside child while the focus is in it and the trap is active."
+      generic @280,140,800,20
+       generic @280,140,70.99,20
+        text @289,143,52.99,14 t="Behaviour"
+       text @358.99,142,100.5,16 t="weft_kit::FocusTrap"
+     generic #focus-trap-basic @280,184,800,354
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Hold the focus"
+       text @301,229,758,18 t="Turn it on and Tab goes round the three buttons inside."
+      generic @301,259,758,158
+       generic @301,259,758,158
+        generic @301,259,758,128
+         button #focus-trap-start @301,259,758,32 lb="Trap the focus" tab
+          text @635.14,267,89.72,16 t="Trap the focus"
+         generic #focus-trap-demo @301,303,758,84
+          generic @314,316,732,58
+           text @314,316,732,18 t="Tab and Shift+Tab stay in here. Escape lets go."
+           generic @314,342,732,32
+            button #focus-trap-a @314,342,51.39,32 lb="First" tab
+             text @326,350,27.39,16 t="First"
+            button #focus-trap-b @373.39,342,71.25,32 lb="Second" tab
+             text @385.39,350,47.25,16 t="Second"
+            button #focus-trap-release @452.64,342,62.78,32 lb="Let go" foc tab
+             text @464.64,350,38.78,16 t="Let go"
+        generic @301,399,758,18
+         text #focus-trap-note @301,399,51.31,18 t="Trapped"
+      generic @301,429,758,40
+       generic @301,429,758,18
+        text @301,429,7.31,18 t="•"
+        text @316.31,429,742.69,18 t="The trap does not move the focus in; whoever turns it on does."
+       generic @301,451,758,18
+        text @301,451,7.31,18 t="•"
+        text @316.31,451,742.69,18 t="Dialogs, sheets and popovers hold their focus already."
+      generic #focus-trap-basic:code @301,481,758,36
+       button #focus-trap-basic:code:header @301,481,758,36 lb="Code" tab
+        image #focus-trap-basic:code:header:chevron @313,492,14,14 deco
+        text @335,491,712,16 t="Code"
+       generic #focus-trap-basic:code:wrap @301,517,758,0

@@ -134,116 +134,111 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,484
+  generic #content-scroll @272,60,816,828 sc=0,0,0,482
    generic #content-top @272,60,816,0
-   generic @272,60,816,1312
-    generic #page-heading @280,68,800,1296
-     generic @280,68,800,94
+   generic @272,60,816,1310
+    generic #page-heading @280,68,800,1294
+     generic @280,68,800,92
       heading @280,68,800,34 t="Heading"
       text @280,110,800,22 t="A title on the type scale."
-      generic @280,140,800,22
-       generic @280,141,60.96,20
-        text @289,144.5,42.96,13 t="Content"
-       text @348.96,143,115.6,16 t="weft_kit::Heading"
-       link #page-heading:once-ui @472.56,140,114.84,22 lb="Once UI docs" tab
-        generic @474.56,141,110.84,18
-         text @474.56,141,93.84,18 t="Once UI docs"
-         image @570.92,141.51,16.97,16.97 deco
-        generic @474.56,160,110.84,1
-     generic #heading-sizes @280,186,800,338
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Sizes"
-       text @301,231,758,18 t="Five steps of the theme's type scale; Md is the default."
-      generic @301,261,758,164
-       generic @301,261,758,164
-        generic @301,261,758,34
-         text @301,270,80,16 t="Xl"
-         heading @393,261,259.98,34 t="Ship the release notes"
-        generic @301,307,758,26
-         text @301,312,80,16 t="Lg"
-         heading @393,307,185.75,26 t="Ship the release notes"
-        generic @301,345,758,22
-         text @301,348,80,16 t="Md"
-         heading @393,345,158.51,22 t="Ship the release notes"
-        generic @301,379,758,18
-         text @301,380,80,16 t="Sm"
-         heading @393,379,140.17,18 t="Ship the release notes"
-        generic @301,409,758,16
-         text @301,409,80,16 t="Xs"
-         heading @393,409,121.44,16 t="Ship the release notes"
-      generic @301,437,758,18
-       generic @301,437,758,18
-        text @301,437,6.06,18 t="•"
-        text @315.06,437,743.94,18 t="A page has one Xl or Lg title; sections step down from there."
-      generic #heading-sizes:code @301,467,758,36
-       button #heading-sizes:code:header @301,467,758,36 lb="Code" tab
-        image #heading-sizes:code:header:chevron @313,478,14,14 deco
-        text @335,477,712,16 t="Code"
-       generic #heading-sizes:code:wrap @301,503,758,0
-     generic #heading-weights @280,548,800,284
-      generic @301,569,758,42
-       heading @301,569,758,22 t="Weights"
-       text @301,593,758,18 t="Headings are semibold unless told otherwise."
-      generic @301,623,758,140
-       generic @301,623,758,140
-        generic @301,623,758,26
-         text @301,628,80,16 t="Regular"
-         heading @393,623,131.6,26 t="Quarterly review"
-        generic @301,661,758,26
-         text @301,666,80,16 t="Medium"
-         heading @393,661,135.7,26 t="Quarterly review"
-        generic @301,699,758,26
-         text @301,704,80,16 t="Semibold"
-         heading @393,699,138.68,26 t="Quarterly review"
-        generic @301,737,758,26
-         text @301,742,80,16 t="Bold"
-         heading @393,737,142.78,26 t="Quarterly review"
-      generic #heading-weights:code @301,775,758,36
-       button #heading-weights:code:header @301,775,758,36 lb="Code" tab
-        image #heading-weights:code:header:chevron @313,786,14,14 deco
-        text @335,785,712,16 t="Code"
-       generic #heading-weights:code:wrap @301,811,758,0
-     generic #heading-color @280,856,800,508
-      generic @301,877,758,42
-       heading @301,877,758,22 t="Ink and tone"
-       text @301,901,758,18 t="An ink sets how loud a heading is; a tone says what it is about."
-      generic @301,931,758,334
-       generic @301,931,758,334
-        generic @301,931,758,140
-         generic @301,931,758,26
-          text @301,936,80,16 t="Strong"
-          heading @393,931,86.94,26 t="Inbox zero"
-         generic @301,969,758,26
-          text @301,974,80,16 t="Body"
-          heading @393,969,86.94,26 t="Inbox zero"
-         generic @301,1007,758,26
-          text @301,1012,80,16 t="Muted"
-          heading @393,1007,86.94,26 t="Inbox zero"
-         generic @301,1045,758,26
-          text @301,1050,80,16 t="Faint"
-          heading @393,1045,86.94,26 t="Inbox zero"
-        generic @301,1087,758,178
-         generic @301,1087,758,26
-          text @301,1092,80,16 t="Neutral"
-          heading @393,1087,129.85,26 t="Deploy finished"
-         generic @301,1125,758,26
-          text @301,1130,80,16 t="Accent"
-          heading @393,1125,129.85,26 t="Deploy finished"
-         generic @301,1163,758,26
-          text @301,1168,80,16 t="Success"
-          heading @393,1163,129.85,26 t="Deploy finished"
-         generic @301,1201,758,26
-          text @301,1206,80,16 t="Warning"
-          heading @393,1201,129.85,26 t="Deploy finished"
-         generic @301,1239,758,26
-          text @301,1244,80,16 t="Danger"
-          heading @393,1239,129.85,26 t="Deploy finished"
-      generic @301,1277,758,18
-       generic @301,1277,758,18
-        text @301,1277,6.06,18 t="•"
-        text @315.06,1277,743.94,18 t="A tone wins over an ink when both are set."
-      generic #heading-color:code @301,1307,758,36
-       button #heading-color:code:header @301,1307,758,36 lb="Code" tab
-        image #heading-color:code:header:chevron @313,1318,14,14 deco
-        text @335,1317,712,16 t="Code"
-       generic #heading-color:code:wrap @301,1343,758,0
+      generic @280,140,800,20
+       generic @280,140,60.96,20
+        text @289,143.5,42.96,13 t="Content"
+       text @348.96,142,115.6,16 t="weft_kit::Heading"
+     generic #heading-sizes @280,184,800,338
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Sizes"
+       text @301,229,758,18 t="Five steps of the theme's type scale; Md is the default."
+      generic @301,259,758,164
+       generic @301,259,758,164
+        generic @301,259,758,34
+         text @301,268,80,16 t="Xl"
+         heading @393,259,259.98,34 t="Ship the release notes"
+        generic @301,305,758,26
+         text @301,310,80,16 t="Lg"
+         heading @393,305,185.75,26 t="Ship the release notes"
+        generic @301,343,758,22
+         text @301,346,80,16 t="Md"
+         heading @393,343,158.51,22 t="Ship the release notes"
+        generic @301,377,758,18
+         text @301,378,80,16 t="Sm"
+         heading @393,377,140.17,18 t="Ship the release notes"
+        generic @301,407,758,16
+         text @301,407,80,16 t="Xs"
+         heading @393,407,121.44,16 t="Ship the release notes"
+      generic @301,435,758,18
+       generic @301,435,758,18
+        text @301,435,6.06,18 t="•"
+        text @315.06,435,743.94,18 t="A page has one Xl or Lg title; sections step down from there."
+      generic #heading-sizes:code @301,465,758,36
+       button #heading-sizes:code:header @301,465,758,36 lb="Code" tab
+        image #heading-sizes:code:header:chevron @313,476,14,14 deco
+        text @335,475,712,16 t="Code"
+       generic #heading-sizes:code:wrap @301,501,758,0
+     generic #heading-weights @280,546,800,284
+      generic @301,567,758,42
+       heading @301,567,758,22 t="Weights"
+       text @301,591,758,18 t="Headings are semibold unless told otherwise."
+      generic @301,621,758,140
+       generic @301,621,758,140
+        generic @301,621,758,26
+         text @301,626,80,16 t="Regular"
+         heading @393,621,131.6,26 t="Quarterly review"
+        generic @301,659,758,26
+         text @301,664,80,16 t="Medium"
+         heading @393,659,135.7,26 t="Quarterly review"
+        generic @301,697,758,26
+         text @301,702,80,16 t="Semibold"
+         heading @393,697,138.68,26 t="Quarterly review"
+        generic @301,735,758,26
+         text @301,740,80,16 t="Bold"
+         heading @393,735,142.78,26 t="Quarterly review"
+      generic #heading-weights:code @301,773,758,36
+       button #heading-weights:code:header @301,773,758,36 lb="Code" tab
+        image #heading-weights:code:header:chevron @313,784,14,14 deco
+        text @335,783,712,16 t="Code"
+       generic #heading-weights:code:wrap @301,809,758,0
+     generic #heading-color @280,854,800,508
+      generic @301,875,758,42
+       heading @301,875,758,22 t="Ink and tone"
+       text @301,899,758,18 t="An ink sets how loud a heading is; a tone says what it is about."
+      generic @301,929,758,334
+       generic @301,929,758,334
+        generic @301,929,758,140
+         generic @301,929,758,26
+          text @301,934,80,16 t="Strong"
+          heading @393,929,86.94,26 t="Inbox zero"
+         generic @301,967,758,26
+          text @301,972,80,16 t="Body"
+          heading @393,967,86.94,26 t="Inbox zero"
+         generic @301,1005,758,26
+          text @301,1010,80,16 t="Muted"
+          heading @393,1005,86.94,26 t="Inbox zero"
+         generic @301,1043,758,26
+          text @301,1048,80,16 t="Faint"
+          heading @393,1043,86.94,26 t="Inbox zero"
+        generic @301,1085,758,178
+         generic @301,1085,758,26
+          text @301,1090,80,16 t="Neutral"
+          heading @393,1085,129.85,26 t="Deploy finished"
+         generic @301,1123,758,26
+          text @301,1128,80,16 t="Accent"
+          heading @393,1123,129.85,26 t="Deploy finished"
+         generic @301,1161,758,26
+          text @301,1166,80,16 t="Success"
+          heading @393,1161,129.85,26 t="Deploy finished"
+         generic @301,1199,758,26
+          text @301,1204,80,16 t="Warning"
+          heading @393,1199,129.85,26 t="Deploy finished"
+         generic @301,1237,758,26
+          text @301,1242,80,16 t="Danger"
+          heading @393,1237,129.85,26 t="Deploy finished"
+      generic @301,1275,758,18
+       generic @301,1275,758,18
+        text @301,1275,6.06,18 t="•"
+        text @315.06,1275,743.94,18 t="A tone wins over an ink when both are set."
+      generic #heading-color:code @301,1305,758,36
+       button #heading-color:code:header @301,1305,758,36 lb="Code" tab
+        image #heading-color:code:header:chevron @313,1316,14,14 deco
+        text @335,1315,712,16 t="Code"
+       generic #heading-color:code:wrap @301,1341,758,0

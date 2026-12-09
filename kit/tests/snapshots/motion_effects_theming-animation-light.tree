@@ -110,149 +110,144 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,542
+  generic #content-scroll @272,60,816,828 sc=0,0,0,540
    generic #content-top @272,60,816,0
-   generic @272,60,816,1370
-    generic #page-animation @280,68,800,1354
-     generic @280,68,800,94
+   generic @272,60,816,1368
+    generic #page-animation @280,68,800,1352
+     generic @280,68,800,92
       heading @280,68,800,34 t="Animation"
-      text @280,110,800,22 t="Content that plays in from a preset look (Once UI's Animation)."
-      generic @280,140,800,22
-       generic @280,141,55.03,20
-        text @289,144.5,37.03,13 t="Motion"
-       text @343.03,143,129.2,16 t="weft_kit::Animation"
-       link #page-animation:once-ui @480.23,140,114.84,22 lb="Once UI docs" tab
-        generic @482.23,141,110.84,18
-         text @482.23,141,93.84,18 t="Once UI docs"
-         image @578.59,141.51,16.97,16.97 deco
-        generic @482.23,160,110.84,1
-     generic #animation-presets @280,186,800,286
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Presets"
-       text @301,231,758,18 t="A fade, a scale, a slide and a blur, played each time the key changes."
-      generic @301,261,758,112
-       generic @301,261,758,112
-        generic @301,261,758,68
-         generic #animation-preset-0 @301,261,150,68
-          generic #animation-preset-0:1 @301,261,150,68
-           generic @301,261,150,68
-            generic @314,274,124,42
-             heading @314,274,124,22 t="Fade"
-             text @314,300,124,16 t="Plays in on replay"
-         generic #animation-preset-1 @463,261,150,68
-          generic #animation-preset-1:1 @463,261,150,68
-           generic @463,261,150,68
-            generic @476,274,124,42
-             heading @476,274,124,22 t="Scale"
-             text @476,300,124,16 t="Plays in on replay"
-         generic #animation-preset-2 @625,261,150,68
-          generic #animation-preset-2:1 @625,261,150,68
-           generic @625,261,150,68
-            generic @638,274,124,42
-             heading @638,274,124,22 t="Slide"
-             text @638,300,124,16 t="Plays in on replay"
-         generic #animation-preset-3 @787,261,150,68
-          generic #animation-preset-3:1 @787,261,150,68
-           generic @787,261,150,68
-            generic @800,274,124,42
-             heading @800,274,124,22 t="Blur"
-             text @800,300,124,16 t="Plays in on replay"
-        generic @301,341,758,32
-         button #animation-replay @301,341,85.63,32 lb="Replay" tab
-          image @313,350,14,14 deco
-          text @333,349,41.63,16 t="Replay"
-      generic @301,385,758,18
-       generic @301,385,758,18
-        text @301,385,6.06,18 t="•"
-        text @315.06,385,743.94,18 t="Under reduced motion it rests where it ends."
-      generic #animation-presets:code @301,415,758,36
-       button #animation-presets:code:header @301,415,758,36 lb="Code" tab
-        image #animation-presets:code:header:chevron @313,426,14,14 deco
-        text @335,425,712,16 t="Code"
-       generic #animation-presets:code:wrap @301,451,758,0
-     generic #animation-stagger @280,496,800,272
-      generic @301,517,758,42
-       heading @301,517,758,22 t="Spring, delay and distance"
-       text @301,541,758,18 t="A spring with a little bounce, each card a beat after the one before."
-      generic @301,571,758,128
-       generic @301,571,758,128
-        generic @301,571,758,84
-         generic #animation-stagger-0 @301,571,150,84
-          generic #animation-stagger-0:1 @301,571,150,84
-           generic @301,571,150,84
-            generic @314,584,124,58
-             heading @314,584,124,22 t="First"
-             text @314,610,124,32 t="0.12 s after the one before"
-         generic #animation-stagger-1 @463,571,150,84
-          generic #animation-stagger-1:1 @463,571,150,84
-           generic @463,571,150,84
-            generic @476,584,124,58
-             heading @476,584,124,22 t="Second"
-             text @476,610,124,32 t="0.12 s after the one before"
-         generic #animation-stagger-2 @625,571,150,84
-          generic #animation-stagger-2:1 @625,571,150,84
-           generic @625,571,150,84
-            generic @638,584,124,58
-             heading @638,584,124,22 t="Third"
-             text @638,610,124,32 t="0.12 s after the one before"
-        generic @301,667,758,32
-         button #animation-stagger-replay @301,667,85.63,32 lb="Replay" tab
-          image @313,676,14,14 deco
-          text @333,675,41.63,16 t="Replay"
-      generic #animation-stagger:code @301,711,758,36
-       button #animation-stagger:code:header @301,711,758,36 lb="Code" tab
-        image #animation-stagger:code:header:chevron @313,722,14,14 deco
-        text @335,721,712,16 t="Code"
-       generic #animation-stagger:code:wrap @301,747,758,0
-     generic #animation-hover @280,792,800,278
-      generic @301,813,758,42
-       heading @301,813,758,22 t="On hover"
-       text @301,837,758,18 t="Plays in while the pointer is over it, and back out as it leaves."
-      generic @301,867,758,134
-       generic @301,867,758,134
-        generic @314,880,732,108
-         text @314,880,732,16 t="Point at the space below"
-         generic #animation-hover-demo @314,904,732,84
-          generic #animation-hover-demo:0 @350.6,908.2,658.8,75.6
-           generic @350.6,908.2,135,75.6
-            generic @362.3,919.9,111.6,52.2
-             heading @362.3,919.9,111.6,19.8 t="Hello"
-             text @362.3,943.3,111.6,28.8 t="Scales in while the pointer is over it"
-      generic #animation-hover:code @301,1013,758,36
-       button #animation-hover:code:header @301,1013,758,36 lb="Code" tab
-        image #animation-hover:code:header:chevron @313,1024,14,14 deco
-        text @335,1023,712,16 t="Code"
-       generic #animation-hover:code:wrap @301,1049,758,0
-     generic #animation-switch @280,1094,800,328
-      generic @301,1115,758,42
-       heading @301,1115,758,22 t="Selection change"
-       text @301,1139,758,18 t="The mark slides and stretches to the chosen item, and the content comes in from the side the choice went."
-      generic @301,1169,758,154
-       generic @301,1169,758,154
-        generic @301,1169,758,36
-         generic @301,1169,81.91,36
-          button #animation-switch:0 @301,1169,81.91,32 lb="Overview" ck=false tab
-           text @313,1177,57.91,16 t="Overview"
-          generic @301,1203,81.91,2
-         generic @386.91,1169,70.84,36
-          button #animation-switch:1 @386.91,1169,70.84,32 lb="Activity" ck=false tab
-           text @398.91,1177,46.84,16 t="Activity"
-          generic @386.91,1203,70.84,2
-         generic @461.75,1169,142.98,36
-          button #animation-switch:2 @461.75,1169,142.98,32 lb="Settings and billing" ck tab
-           text @473.75,1177,118.98,16 t="Settings and billing"
-          generic #animation-switch:2:mark @461.75,1203,142.98,2
-        generic @301,1217,758,106
-         generic #animation-switch:panel:2 @301,1217,150,106
-          generic @314,1230,124,80
-           heading @314,1230,124,44 t="Settings and billing"
-           text @314,1278,124,32 t="Plan, seats and invoices"
-      generic @301,1335,758,18
-       generic @301,1335,758,18
-        text @301,1335,6.06,18 t="•"
-        text @315.06,1335,743.94,18 t="Under reduced motion both land at once."
-      generic #animation-switch:code @301,1365,758,36
-       button #animation-switch:code:header @301,1365,758,36 lb="Code" tab
-        image #animation-switch:code:header:chevron @313,1376,14,14 deco
-        text @335,1375,712,16 t="Code"
-       generic #animation-switch:code:wrap @301,1401,758,0
+      text @280,110,800,22 t="Content that plays in from a preset look."
+      generic @280,140,800,20
+       generic @280,140,55.03,20
+        text @289,143.5,37.03,13 t="Motion"
+       text @343.03,142,129.2,16 t="weft_kit::Animation"
+     generic #animation-presets @280,184,800,286
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Presets"
+       text @301,229,758,18 t="A fade, a scale, a slide and a blur, played each time the key changes."
+      generic @301,259,758,112
+       generic @301,259,758,112
+        generic @301,259,758,68
+         generic #animation-preset-0 @301,259,150,68
+          generic #animation-preset-0:1 @301,259,150,68
+           generic @301,259,150,68
+            generic @314,272,124,42
+             heading @314,272,124,22 t="Fade"
+             text @314,298,124,16 t="Plays in on replay"
+         generic #animation-preset-1 @463,259,150,68
+          generic #animation-preset-1:1 @463,259,150,68
+           generic @463,259,150,68
+            generic @476,272,124,42
+             heading @476,272,124,22 t="Scale"
+             text @476,298,124,16 t="Plays in on replay"
+         generic #animation-preset-2 @625,259,150,68
+          generic #animation-preset-2:1 @625,259,150,68
+           generic @625,259,150,68
+            generic @638,272,124,42
+             heading @638,272,124,22 t="Slide"
+             text @638,298,124,16 t="Plays in on replay"
+         generic #animation-preset-3 @787,259,150,68
+          generic #animation-preset-3:1 @787,259,150,68
+           generic @787,259,150,68
+            generic @800,272,124,42
+             heading @800,272,124,22 t="Blur"
+             text @800,298,124,16 t="Plays in on replay"
+        generic @301,339,758,32
+         button #animation-replay @301,339,85.63,32 lb="Replay" tab
+          image @313,348,14,14 deco
+          text @333,347,41.63,16 t="Replay"
+      generic @301,383,758,18
+       generic @301,383,758,18
+        text @301,383,6.06,18 t="•"
+        text @315.06,383,743.94,18 t="Under reduced motion it rests where it ends."
+      generic #animation-presets:code @301,413,758,36
+       button #animation-presets:code:header @301,413,758,36 lb="Code" tab
+        image #animation-presets:code:header:chevron @313,424,14,14 deco
+        text @335,423,712,16 t="Code"
+       generic #animation-presets:code:wrap @301,449,758,0
+     generic #animation-stagger @280,494,800,272
+      generic @301,515,758,42
+       heading @301,515,758,22 t="Spring, delay and distance"
+       text @301,539,758,18 t="A spring with a little bounce, each card a beat after the one before."
+      generic @301,569,758,128
+       generic @301,569,758,128
+        generic @301,569,758,84
+         generic #animation-stagger-0 @301,569,150,84
+          generic #animation-stagger-0:1 @301,569,150,84
+           generic @301,569,150,84
+            generic @314,582,124,58
+             heading @314,582,124,22 t="First"
+             text @314,608,124,32 t="0.12 s after the one before"
+         generic #animation-stagger-1 @463,569,150,84
+          generic #animation-stagger-1:1 @463,569,150,84
+           generic @463,569,150,84
+            generic @476,582,124,58
+             heading @476,582,124,22 t="Second"
+             text @476,608,124,32 t="0.12 s after the one before"
+         generic #animation-stagger-2 @625,569,150,84
+          generic #animation-stagger-2:1 @625,569,150,84
+           generic @625,569,150,84
+            generic @638,582,124,58
+             heading @638,582,124,22 t="Third"
+             text @638,608,124,32 t="0.12 s after the one before"
+        generic @301,665,758,32
+         button #animation-stagger-replay @301,665,85.63,32 lb="Replay" tab
+          image @313,674,14,14 deco
+          text @333,673,41.63,16 t="Replay"
+      generic #animation-stagger:code @301,709,758,36
+       button #animation-stagger:code:header @301,709,758,36 lb="Code" tab
+        image #animation-stagger:code:header:chevron @313,720,14,14 deco
+        text @335,719,712,16 t="Code"
+       generic #animation-stagger:code:wrap @301,745,758,0
+     generic #animation-hover @280,790,800,278
+      generic @301,811,758,42
+       heading @301,811,758,22 t="On hover"
+       text @301,835,758,18 t="Plays in while the pointer is over it, and back out as it leaves."
+      generic @301,865,758,134
+       generic @301,865,758,134
+        generic @314,878,732,108
+         text @314,878,732,16 t="Point at the space below"
+         generic #animation-hover-demo @314,902,732,84
+          generic #animation-hover-demo:0 @350.6,906.2,658.8,75.6
+           generic @350.6,906.2,135,75.6
+            generic @362.3,917.9,111.6,52.2
+             heading @362.3,917.9,111.6,19.8 t="Hello"
+             text @362.3,941.3,111.6,28.8 t="Scales in while the pointer is over it"
+      generic #animation-hover:code @301,1011,758,36
+       button #animation-hover:code:header @301,1011,758,36 lb="Code" tab
+        image #animation-hover:code:header:chevron @313,1022,14,14 deco
+        text @335,1021,712,16 t="Code"
+       generic #animation-hover:code:wrap @301,1047,758,0
+     generic #animation-switch @280,1092,800,328
+      generic @301,1113,758,42
+       heading @301,1113,758,22 t="Selection change"
+       text @301,1137,758,18 t="The mark slides and stretches to the chosen item, and the content comes in from the side the choice went."
+      generic @301,1167,758,154
+       generic @301,1167,758,154
+        generic @301,1167,758,36
+         generic @301,1167,81.91,36
+          button #animation-switch:0 @301,1167,81.91,32 lb="Overview" ck=false tab
+           text @313,1175,57.91,16 t="Overview"
+          generic @301,1201,81.91,2
+         generic @386.91,1167,70.84,36
+          button #animation-switch:1 @386.91,1167,70.84,32 lb="Activity" ck=false tab
+           text @398.91,1175,46.84,16 t="Activity"
+          generic @386.91,1201,70.84,2
+         generic @461.75,1167,142.98,36
+          button #animation-switch:2 @461.75,1167,142.98,32 lb="Settings and billing" ck tab
+           text @473.75,1175,118.98,16 t="Settings and billing"
+          generic #animation-switch:2:mark @461.75,1201,142.98,2
+        generic @301,1215,758,106
+         generic #animation-switch:panel:2 @301,1215,150,106
+          generic @314,1228,124,80
+           heading @314,1228,124,44 t="Settings and billing"
+           text @314,1276,124,32 t="Plan, seats and invoices"
+      generic @301,1333,758,18
+       generic @301,1333,758,18
+        text @301,1333,6.06,18 t="•"
+        text @315.06,1333,743.94,18 t="Under reduced motion both land at once."
+      generic #animation-switch:code @301,1363,758,36
+       button #animation-switch:code:header @301,1363,758,36 lb="Code" tab
+        image #animation-switch:code:header:chevron @313,1374,14,14 deco
+        text @335,1373,712,16 t="Code"
+       generic #animation-switch:code:wrap @301,1399,758,0

@@ -70,7 +70,7 @@ impl EffectKind {
     }
 }
 
-/// One slot for the interchangeable ambient effects (Once UI's `Effect`), so the aesthetic of a
+/// One slot for the interchangeable ambient effects, so the aesthetic of a
 /// template is a single setting: the same area, colours and content under whichever
 /// [`EffectKind`] it is given. Each kind keeps its own behaviour, including sleeping when
 /// `playing(false)` and stilling under reduced motion; for the settings a kind has of its own,

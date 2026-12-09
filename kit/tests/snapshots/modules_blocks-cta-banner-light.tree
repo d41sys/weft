@@ -118,82 +118,77 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,801
-    generic #page-cta-banner @280,68,800,785
-     generic @280,68,800,94
+   generic @272,60,816,799
+    generic #page-cta-banner @280,68,800,783
+     generic @280,68,800,92
       heading @280,68,800,34 t="CtaBanner"
       text @280,110,800,22 t="A call to action, split or centred, with checkmarks, an optional email field and two buttons."
-      generic @280,140,800,22
-       generic @280,141,53.51,20
-        text @289,144.5,35.51,13 t="Blocks"
-       text @341.51,143,129.2,16 t="weft_kit::CtaBanner"
-       link #page-cta-banner:once-ui @478.71,140,114.84,22 lb="Once UI docs" tab
-        generic @480.71,141,110.84,18
-         text @480.71,141,93.84,18 t="Once UI docs"
-         image @577.07,141.51,16.97,16.97 deco
-        generic @480.71,160,110.84,1
-     generic #cta-banner-split @280,186,800,310
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Split, with a waitlist"
-       text @301,231,758,18 t="The pitch and its checkmarks on the left, an email field and the action on the right."
-      generic @301,261,758,166
-       generic @301,261,758,166
-        region #cta-split @301,261,758,136 lb="Call to action"
-         generic @320,280,346.83,98
-          generic @320,280,93.31,20
-           text @329,283.5,75.31,13 t="Release ready"
-          text @320,306,234.93,21 t="Ready to build native apps?"
-          text @320,333,321.77,26 t="Drop accessible components and whole blocks into your Rust workspace."
-          generic @320,365,313.71,13
-           generic @320,365,97.13,13
-            image @320,366,11,11 deco
-            text @335,365,82.13,13 t="No unsafe code"
-           generic @427.13,365,81.55,13
-            image @427.13,366,11,11 deco
-            text @442.13,365,66.55,13 t="MIT licensed"
-           generic @518.69,365,115.02,13
-            image @518.69,366,11,11 deco
-            text @533.69,365,100.02,13 t="macOS, Linux, web"
-         generic @682.83,311,357.17,36
-          generic #cta-split:email @682.83,311,220,36
-           image @694.83,321.5,15,15 deco
-           textbox #cta-split:email:input @715.83,312,175,34 lb="Work email" v="team@weft.dev" ph="work@studio.dev" sel=[13,13] caret=13 tab sc=0,0,0,0 end
-          generic @910.83,311,129.17,36
-           button #cta-split:pri @910.83,311,129.17,36 lb="Join the waitlist" tab
-            text @926.83,321,97.17,16 t="Join the waitlist"
-        text #cta-note @301,409,758,18 t="Not joined yet"
-      generic #cta-banner-split:code @301,439,758,36
-       button #cta-banner-split:code:header @301,439,758,36 lb="Code" tab
-        image #cta-banner-split:code:header:chevron @313,450,14,14 deco
-        text @335,449,712,16 t="Code"
-       generic #cta-banner-split:code:wrap @301,475,758,0
-     generic #cta-banner-centered @280,520,800,333
-      generic @301,541,758,42
-       heading @301,541,758,22 t="Centered, two actions"
-       text @301,565,758,18 t="A centered card with an eyebrow, a primary and a secondary action."
-      generic @301,595,758,189
-       region #cta-center @301,595,758,189 lb="Call to action"
-        generic @636.91,618,86.18,20
-         text @645.91,621.5,68.18,13 t="Open source"
-        text @516.33,648,327.34,21 t="Start shipping native interfaces today."
-        text @515.2,679,329.59,13 t="Browse the gallery, try the themes and compose your own app."
-        generic @559.56,702,240.89,36
-         button #cta-center:pri @559.56,702,125.23,36 lb="Start with Weft" tab
-          text @575.56,712,93.23,16 t="Start with Weft"
-         button #cta-center:sec @692.79,702,107.66,36 lb="View source" tab
-          text @708.79,712,75.66,16 t="View source"
-        generic @529.24,748,301.52,13
-         generic @529.24,748,102.58,13
-          image @529.24,749,11,11 deco
-          text @544.24,748,87.58,13 t="No runtime bloat"
-         generic @641.82,748,110.92,13
-          image @641.82,749,11,11 deco
-          text @656.82,748,95.92,13 t="330+ components"
-         generic @762.74,748,68.02,13
-          image @762.74,749,11,11 deco
-          text @777.74,748,53.02,13 t="No unsafe"
-      generic #cta-banner-centered:code @301,796,758,36
-       button #cta-banner-centered:code:header @301,796,758,36 lb="Code" tab
-        image #cta-banner-centered:code:header:chevron @313,807,14,14 deco
-        text @335,806,712,16 t="Code"
-       generic #cta-banner-centered:code:wrap @301,832,758,0
+      generic @280,140,800,20
+       generic @280,140,53.51,20
+        text @289,143.5,35.51,13 t="Blocks"
+       text @341.51,142,129.2,16 t="weft_kit::CtaBanner"
+     generic #cta-banner-split @280,184,800,310
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Split, with a waitlist"
+       text @301,229,758,18 t="The pitch and its checkmarks on the left, an email field and the action on the right."
+      generic @301,259,758,166
+       generic @301,259,758,166
+        region #cta-split @301,259,758,136 lb="Call to action"
+         generic @320,278,346.83,98
+          generic @320,278,93.31,20
+           text @329,281.5,75.31,13 t="Release ready"
+          text @320,304,234.93,21 t="Ready to build native apps?"
+          text @320,331,321.77,26 t="Drop accessible components and whole blocks into your Rust workspace."
+          generic @320,363,313.71,13
+           generic @320,363,97.13,13
+            image @320,364,11,11 deco
+            text @335,363,82.13,13 t="No unsafe code"
+           generic @427.13,363,81.55,13
+            image @427.13,364,11,11 deco
+            text @442.13,363,66.55,13 t="MIT licensed"
+           generic @518.69,363,115.02,13
+            image @518.69,364,11,11 deco
+            text @533.69,363,100.02,13 t="macOS, Linux, web"
+         generic @682.83,309,357.17,36
+          generic #cta-split:email @682.83,309,220,36
+           image @694.83,319.5,15,15 deco
+           textbox #cta-split:email:input @715.83,310,175,34 lb="Work email" v="team@weft.dev" ph="work@studio.dev" sel=[13,13] caret=13 tab sc=0,0,0,0 end
+          generic @910.83,309,129.17,36
+           button #cta-split:pri @910.83,309,129.17,36 lb="Join the waitlist" tab
+            text @926.83,319,97.17,16 t="Join the waitlist"
+        text #cta-note @301,407,758,18 t="Not joined yet"
+      generic #cta-banner-split:code @301,437,758,36
+       button #cta-banner-split:code:header @301,437,758,36 lb="Code" tab
+        image #cta-banner-split:code:header:chevron @313,448,14,14 deco
+        text @335,447,712,16 t="Code"
+       generic #cta-banner-split:code:wrap @301,473,758,0
+     generic #cta-banner-centered @280,518,800,333
+      generic @301,539,758,42
+       heading @301,539,758,22 t="Centered, two actions"
+       text @301,563,758,18 t="A centered card with an eyebrow, a primary and a secondary action."
+      generic @301,593,758,189
+       region #cta-center @301,593,758,189 lb="Call to action"
+        generic @636.91,616,86.18,20
+         text @645.91,619.5,68.18,13 t="Open source"
+        text @516.33,646,327.34,21 t="Start shipping native interfaces today."
+        text @515.2,677,329.59,13 t="Browse the gallery, try the themes and compose your own app."
+        generic @559.56,700,240.89,36
+         button #cta-center:pri @559.56,700,125.23,36 lb="Start with Weft" tab
+          text @575.56,710,93.23,16 t="Start with Weft"
+         button #cta-center:sec @692.79,700,107.66,36 lb="View source" tab
+          text @708.79,710,75.66,16 t="View source"
+        generic @529.24,746,301.52,13
+         generic @529.24,746,102.58,13
+          image @529.24,747,11,11 deco
+          text @544.24,746,87.58,13 t="No runtime bloat"
+         generic @641.82,746,110.92,13
+          image @641.82,747,11,11 deco
+          text @656.82,746,95.92,13 t="330+ components"
+         generic @762.74,746,68.02,13
+          image @762.74,747,11,11 deco
+          text @777.74,746,53.02,13 t="No unsafe"
+      generic #cta-banner-centered:code @301,794,758,36
+       button #cta-banner-centered:code:header @301,794,758,36 lb="Code" tab
+        image #cta-banner-centered:code:header:chevron @313,805,14,14 deco
+        text @335,804,712,16 t="Code"
+       generic #cta-banner-centered:code:wrap @301,830,758,0

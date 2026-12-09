@@ -234,231 +234,226 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,729
+  generic #content-scroll @272,60,816,828 sc=0,0,0,726
    generic #content-top @272,60,816,0
-   generic @272,60,816,1557
-    generic #page-calendar @280,68,800,1541
-     generic @280,68,800,95
+   generic @272,60,816,1554
+    generic #page-calendar @280,68,800,1538
+     generic @280,68,800,92
       heading @280,68,800,34 t="Calendar"
       text @280,110,800,22 t="A calendar of timed events in a month, week, day or agenda view."
-      generic @280,140,800,23
-       generic @280,141.5,63.26,20
-        text @289,144.5,45.26,14 t="Modules"
-       text @351.26,143.5,93.38,16 t="weft_kit::Calendar"
-       link #page-calendar:once-ui @452.63,140,117.25,23 lb="Once UI docs" tab
-        generic @454.63,141,113.25,19
-         text @454.63,141,96.25,19 t="Once UI docs"
-         image @553.4,142.01,16.97,16.97 deco
-        generic @454.63,161,113.25,1
-     generic #calendar-views @280,187,800,678
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Month, week, day and agenda"
-       text @301,232,758,18 t="Events that overlap sit side by side; drag one to move it, or its end to resize it."
-      generic @301,262,758,482
-       generic @301,262,758,482
-        group #calendar-main @301,262,660,456 lb="Team calendar"
-         generic @314,275,634,32
-          button #calendar-main:prev @314,277,28,28 lb="Previous" tab
-           image @321,284,14,14 deco
-          button #calendar-main:next @350,277,28,28 lb="Next" tab
-           image @357,284,14,14 deco
-          button #calendar-main:today @386,275,62.02,32 lb="Today" tab
-           text @398,283,38.02,16 t="Today"
-          generic @456.02,280,221.93,22
-           heading @464.02,280,213.93,22 t="8 December 2026"
-          radiogroup #calendar-main:views @685.95,275,262.05,32 lb="Team calendar"
-           radio #calendar-main:view:0 @689.95,279,65.79,24 lb="Month" ck=false tab
-            text @702.95,283,39.79,16 t="Month"
-           radio #calendar-main:view:1 @756.74,279,60.92,24 lb="Week" ck=false tab
-            text @769.74,283,34.92,16 t="Week"
-           radio #calendar-main:view:2 @818.67,279,50.29,24 lb="Day" ck tab
-            generic #calendar-main:views:pill:2 @818.67,279,50.29,24
-            text @831.67,283,24.29,16 t="Day"
-           radio #calendar-main:view:3 @869.95,279,74.05,24 lb="Agenda" ck=false tab
-            text @882.95,283,48.05,16 t="Agenda"
-         generic #calendar-main:period:2:2026-12-08 @314,319,634,386
-          generic @314,319,634,386
-           generic @314,319,634,26
-            generic @314,319,48,26
-            generic @362,319,586,26
-             text @639.24,323,19.21,18 t="Tue"
-             text @662.44,323,8.32,18 t="8"
-           generic @314,345,634,0
-           generic @314,345,634,360 sc=0,0,0,216
-            generic @314,345,634,576
-             generic @314,345,48,576
-              generic @327.54,362,28.46,16
-               text @327.54,362,28.46,16 t="01:00"
-              generic @325.3,386,30.7,16
-               text @325.3,386,30.7,16 t="02:00"
-              generic @325.22,410,30.78,16
-               text @325.22,410,30.78,16 t="03:00"
-              generic @324.91,434,31.09,16
-               text @324.91,434,31.09,16 t="04:00"
-              generic @325.49,458,30.51,16
-               text @325.49,458,30.51,16 t="05:00"
-              generic @325.19,482,30.81,16
-               text @325.19,482,30.81,16 t="06:00"
-              generic @326.37,506,29.63,16
-               text @326.37,506,29.63,16 t="07:00"
-              generic @325.21,530,30.79,16
-               text @325.21,530,30.79,16 t="08:00"
-              generic @325.19,554,30.81,16
-               text @325.19,554,30.81,16 t="09:00"
-              generic @327.54,578,28.46,16
-               text @327.54,578,28.46,16 t="10:00"
-              generic @330,602,26,16
-               text @330,602,26,16 t="11:00"
-              generic @327.77,626,28.23,16
-               text @327.77,626,28.23,16 t="12:00"
-              generic @327.68,650,28.32,16
-               text @327.68,650,28.32,16 t="13:00"
-              generic @327.37,674,28.63,16
-               text @327.37,674,28.63,16 t="14:00"
-              generic @327.95,698,28.05,16
-               text @327.95,698,28.05,16 t="15:00"
-              generic @327.66,722,28.34,16
-               text @327.66,722,28.34,16 t="16:00"
-              generic @328.62,746,27.38,16
-               text @328.62,746,27.38,16 t="17:00"
-              generic @327.67,770,28.33,16
-               text @327.67,770,28.33,16 t="18:00"
-              generic @327.66,794,28.34,16
-               text @327.66,794,28.34,16 t="19:00"
-              generic @325.3,818,30.7,16
-               text @325.3,818,30.7,16 t="20:00"
-              generic @327.77,842,28.23,16
-               text @327.77,842,28.23,16 t="21:00"
-              generic @325.54,866,30.46,16
-               text @325.54,866,30.46,16 t="22:00"
-              generic @325.45,890,30.55,16
-               text @325.45,890,30.55,16 t="23:00"
-             generic #calendar-main:grid @362,345,586,576
-              image @362,345,588,576 deco trim_end=1 trim_start=0
-              generic @362,345,588,576
-              button #calendar-main:event:standup @364,574,582,14 lb="Standup"
-               generic @364,574,3,14
-               text @371,576,571,16 t="Standup"
-               generic #calendar-main:event:standup:end @364,582,582,6
-              button #calendar-main:event:review @364,610,582,34 lb="Design review"
-               generic @364,610,3,34
-               text @371,612,571,16 t="Design review"
-               text @371,628,571,16 t="11:00–12:30"
-               generic #calendar-main:event:review:end @364,638,582,6
-              generic #calendar-main:now @362,600,588,2
-               generic @358,597,8,8
-        text #calendar-last @301,726,758,18 t="Day view · Opened review"
-      generic @301,756,758,40
-       generic @301,756,758,18
-        text @301,756,7.31,18 t="•"
-        text @316.31,756,742.69,18 t="CalendarModel keeps the view, the day it is about and the events; every word comes from CalendarLabels."
-       generic @301,778,758,18
-        text @301,778,7.31,18 t="•"
-        text @316.31,778,742.69,18 t="An event over more days is one bar across them; the line in today's hours is the time it is now."
-      generic #calendar-views:code @301,808,758,36
-       button #calendar-views:code:header @301,808,758,36 lb="Code" tab
-        image #calendar-views:code:header:chevron @313,819,14,14 deco
-        text @335,818,712,16 t="Code"
-       generic #calendar-views:code:wrap @301,844,758,0
-     generic #calendar-compact @280,889,800,720
-      generic @301,910,758,42
-       heading @301,910,758,22 t="Narrow"
-       text @301,934,758,18 t="Below 640 px the month is a grid of days with a dot for each event, over the chosen day's list; the week shows three days."
-      generic @301,964,758,576
-       group #calendar-narrow @301,964,340,576 lb="Team calendar"
-        generic @314,977,314,72
-         generic @314,977,314,32
-          button #calendar-narrow:prev @314,979,28,28 lb="Previous" tab
-           image @321,986,14,14 deco
-          button #calendar-narrow:next @350,979,28,28 lb="Next" tab
-           image @357,986,14,14 deco
-          button #calendar-narrow:today @386,977,62.02,32 lb="Today" tab
-           text @398,985,38.02,16 t="Today"
-          generic @456.02,982,171.98,22
-           heading @464.02,982,163.98,22 t="8 December 2026"
-         radiogroup #calendar-narrow:views @314,1017,314,32 lb="Team calendar"
-          radio #calendar-narrow:view:0 @318,1021,65.79,24 lb="Month" ck=false tab
-           text @331,1025,39.79,16 t="Month"
-          radio #calendar-narrow:view:1 @384.79,1021,60.92,24 lb="Week" ck=false tab
-           text @397.79,1025,34.92,16 t="Week"
-          radio #calendar-narrow:view:2 @446.72,1021,50.29,24 lb="Day" ck tab
-           generic #calendar-narrow:views:pill:2 @446.72,1021,50.29,24
-           text @459.72,1025,24.29,16 t="Day"
-          radio #calendar-narrow:view:3 @498,1021,74.05,24 lb="Agenda" ck=false tab
-           text @511,1025,48.05,16 t="Agenda"
-        generic #calendar-narrow:period:2:2026-12-08 @314,1061,314,466
-         generic @314,1061,314,466
-          generic @314,1061,314,26
-           generic @314,1061,48,26
-           generic @362,1061,266,26
-            text @479.24,1065,19.21,18 t="Tue"
-            text @502.44,1065,8.32,18 t="8"
-          generic @314,1087,314,0
-          generic @314,1087,314,440 sc=0,0,0,136
-           generic @314,1087,314,576
-            generic @314,1087,48,576
-             generic @327.54,1104,28.46,16
-              text @327.54,1104,28.46,16 t="01:00"
-             generic @325.3,1128,30.7,16
-              text @325.3,1128,30.7,16 t="02:00"
-             generic @325.22,1152,30.78,16
-              text @325.22,1152,30.78,16 t="03:00"
-             generic @324.91,1176,31.09,16
-              text @324.91,1176,31.09,16 t="04:00"
-             generic @325.49,1200,30.51,16
-              text @325.49,1200,30.51,16 t="05:00"
-             generic @325.19,1224,30.81,16
-              text @325.19,1224,30.81,16 t="06:00"
-             generic @326.37,1248,29.63,16
-              text @326.37,1248,29.63,16 t="07:00"
-             generic @325.21,1272,30.79,16
-              text @325.21,1272,30.79,16 t="08:00"
-             generic @325.19,1296,30.81,16
-              text @325.19,1296,30.81,16 t="09:00"
-             generic @327.54,1320,28.46,16
-              text @327.54,1320,28.46,16 t="10:00"
-             generic @330,1344,26,16
-              text @330,1344,26,16 t="11:00"
-             generic @327.77,1368,28.23,16
-              text @327.77,1368,28.23,16 t="12:00"
-             generic @327.68,1392,28.32,16
-              text @327.68,1392,28.32,16 t="13:00"
-             generic @327.37,1416,28.63,16
-              text @327.37,1416,28.63,16 t="14:00"
-             generic @327.95,1440,28.05,16
-              text @327.95,1440,28.05,16 t="15:00"
-             generic @327.66,1464,28.34,16
-              text @327.66,1464,28.34,16 t="16:00"
-             generic @328.62,1488,27.38,16
-              text @328.62,1488,27.38,16 t="17:00"
-             generic @327.67,1512,28.33,16
-              text @327.67,1512,28.33,16 t="18:00"
-             generic @327.66,1536,28.34,16
-              text @327.66,1536,28.34,16 t="19:00"
-             generic @325.3,1560,30.7,16
-              text @325.3,1560,30.7,16 t="20:00"
-             generic @327.77,1584,28.23,16
-              text @327.77,1584,28.23,16 t="21:00"
-             generic @325.54,1608,30.46,16
-              text @325.54,1608,30.46,16 t="22:00"
-             generic @325.45,1632,30.55,16
-              text @325.45,1632,30.55,16 t="23:00"
-            generic #calendar-narrow:grid @362,1087,266,576
-             image @362,1087,268,576 deco trim_end=1 trim_start=0
-             generic @362,1087,268,576
-             button #calendar-narrow:event:standup @364,1316,262,14 lb="Standup"
-              generic @364,1316,3,14
-              text @371,1318,251,16 t="Standup"
-              generic #calendar-narrow:event:standup:end @364,1324,262,6
-             button #calendar-narrow:event:review @364,1352,262,34 lb="Design review"
-              generic @364,1352,3,34
-              text @371,1354,251,16 t="Design review"
-              text @371,1370,251,16 t="11:00–12:30"
-              generic #calendar-narrow:event:review:end @364,1380,262,6
-             generic #calendar-narrow:now @362,1342,268,2
-              generic @358,1339,8,8
-      generic #calendar-compact:code @301,1552,758,36
-       button #calendar-compact:code:header @301,1552,758,36 lb="Code" tab
-        image #calendar-compact:code:header:chevron @313,1563,14,14 deco
-        text @335,1562,712,16 t="Code"
-       generic #calendar-compact:code:wrap @301,1588,758,0
+      generic @280,140,800,20
+       generic @280,140,63.26,20
+        text @289,143,45.26,14 t="Modules"
+       text @351.26,142,93.38,16 t="weft_kit::Calendar"
+     generic #calendar-views @280,184,800,678
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Month, week, day and agenda"
+       text @301,229,758,18 t="Events that overlap sit side by side; drag one to move it, or its end to resize it."
+      generic @301,259,758,482
+       generic @301,259,758,482
+        group #calendar-main @301,259,660,456 lb="Team calendar"
+         generic @314,272,634,32
+          button #calendar-main:prev @314,274,28,28 lb="Previous" tab
+           image @321,281,14,14 deco
+          button #calendar-main:next @350,274,28,28 lb="Next" tab
+           image @357,281,14,14 deco
+          button #calendar-main:today @386,272,62.02,32 lb="Today" tab
+           text @398,280,38.02,16 t="Today"
+          generic @456.02,277,221.93,22
+           heading @464.02,277,213.93,22 t="8 December 2026"
+          radiogroup #calendar-main:views @685.95,272,262.05,32 lb="Team calendar"
+           radio #calendar-main:view:0 @689.95,276,65.79,24 lb="Month" ck=false tab
+            text @702.95,280,39.79,16 t="Month"
+           radio #calendar-main:view:1 @756.74,276,60.92,24 lb="Week" ck=false tab
+            text @769.74,280,34.92,16 t="Week"
+           radio #calendar-main:view:2 @818.67,276,50.29,24 lb="Day" ck tab
+            generic #calendar-main:views:pill:2 @818.67,276,50.29,24
+            text @831.67,280,24.29,16 t="Day"
+           radio #calendar-main:view:3 @869.95,276,74.05,24 lb="Agenda" ck=false tab
+            text @882.95,280,48.05,16 t="Agenda"
+         generic #calendar-main:period:2:2026-12-08 @314,316,634,386
+          generic @314,316,634,386
+           generic @314,316,634,26
+            generic @314,316,48,26
+            generic @362,316,586,26
+             text @639.24,320,19.21,18 t="Tue"
+             text @662.44,320,8.32,18 t="8"
+           generic @314,342,634,0
+           generic @314,342,634,360 sc=0,0,0,216
+            generic @314,342,634,576
+             generic @314,342,48,576
+              generic @327.54,359,28.46,16
+               text @327.54,359,28.46,16 t="01:00"
+              generic @325.3,383,30.7,16
+               text @325.3,383,30.7,16 t="02:00"
+              generic @325.22,407,30.78,16
+               text @325.22,407,30.78,16 t="03:00"
+              generic @324.91,431,31.09,16
+               text @324.91,431,31.09,16 t="04:00"
+              generic @325.49,455,30.51,16
+               text @325.49,455,30.51,16 t="05:00"
+              generic @325.19,479,30.81,16
+               text @325.19,479,30.81,16 t="06:00"
+              generic @326.37,503,29.63,16
+               text @326.37,503,29.63,16 t="07:00"
+              generic @325.21,527,30.79,16
+               text @325.21,527,30.79,16 t="08:00"
+              generic @325.19,551,30.81,16
+               text @325.19,551,30.81,16 t="09:00"
+              generic @327.54,575,28.46,16
+               text @327.54,575,28.46,16 t="10:00"
+              generic @330,599,26,16
+               text @330,599,26,16 t="11:00"
+              generic @327.77,623,28.23,16
+               text @327.77,623,28.23,16 t="12:00"
+              generic @327.68,647,28.32,16
+               text @327.68,647,28.32,16 t="13:00"
+              generic @327.37,671,28.63,16
+               text @327.37,671,28.63,16 t="14:00"
+              generic @327.95,695,28.05,16
+               text @327.95,695,28.05,16 t="15:00"
+              generic @327.66,719,28.34,16
+               text @327.66,719,28.34,16 t="16:00"
+              generic @328.62,743,27.38,16
+               text @328.62,743,27.38,16 t="17:00"
+              generic @327.67,767,28.33,16
+               text @327.67,767,28.33,16 t="18:00"
+              generic @327.66,791,28.34,16
+               text @327.66,791,28.34,16 t="19:00"
+              generic @325.3,815,30.7,16
+               text @325.3,815,30.7,16 t="20:00"
+              generic @327.77,839,28.23,16
+               text @327.77,839,28.23,16 t="21:00"
+              generic @325.54,863,30.46,16
+               text @325.54,863,30.46,16 t="22:00"
+              generic @325.45,887,30.55,16
+               text @325.45,887,30.55,16 t="23:00"
+             generic #calendar-main:grid @362,342,586,576
+              image @362,342,588,576 deco trim_end=1 trim_start=0
+              generic @362,342,588,576
+              button #calendar-main:event:standup @364,571,582,14 lb="Standup"
+               generic @364,571,3,14
+               text @371,573,571,16 t="Standup"
+               generic #calendar-main:event:standup:end @364,579,582,6
+              button #calendar-main:event:review @364,607,582,34 lb="Design review"
+               generic @364,607,3,34
+               text @371,609,571,16 t="Design review"
+               text @371,625,571,16 t="11:00–12:30"
+               generic #calendar-main:event:review:end @364,635,582,6
+              generic #calendar-main:now @362,597,588,2
+               generic @358,594,8,8
+        text #calendar-last @301,723,758,18 t="Day view · Opened review"
+      generic @301,753,758,40
+       generic @301,753,758,18
+        text @301,753,7.31,18 t="•"
+        text @316.31,753,742.69,18 t="CalendarModel keeps the view, the day it is about and the events; every word comes from CalendarLabels."
+       generic @301,775,758,18
+        text @301,775,7.31,18 t="•"
+        text @316.31,775,742.69,18 t="An event over more days is one bar across them; the line in today's hours is the time it is now."
+      generic #calendar-views:code @301,805,758,36
+       button #calendar-views:code:header @301,805,758,36 lb="Code" tab
+        image #calendar-views:code:header:chevron @313,816,14,14 deco
+        text @335,815,712,16 t="Code"
+       generic #calendar-views:code:wrap @301,841,758,0
+     generic #calendar-compact @280,886,800,720
+      generic @301,907,758,42
+       heading @301,907,758,22 t="Narrow"
+       text @301,931,758,18 t="Below 640 px the month is a grid of days with a dot for each event, over the chosen day's list; the week shows three days."
+      generic @301,961,758,576
+       group #calendar-narrow @301,961,340,576 lb="Team calendar"
+        generic @314,974,314,72
+         generic @314,974,314,32
+          button #calendar-narrow:prev @314,976,28,28 lb="Previous" tab
+           image @321,983,14,14 deco
+          button #calendar-narrow:next @350,976,28,28 lb="Next" tab
+           image @357,983,14,14 deco
+          button #calendar-narrow:today @386,974,62.02,32 lb="Today" tab
+           text @398,982,38.02,16 t="Today"
+          generic @456.02,979,171.98,22
+           heading @464.02,979,163.98,22 t="8 December 2026"
+         radiogroup #calendar-narrow:views @314,1014,314,32 lb="Team calendar"
+          radio #calendar-narrow:view:0 @318,1018,65.79,24 lb="Month" ck=false tab
+           text @331,1022,39.79,16 t="Month"
+          radio #calendar-narrow:view:1 @384.79,1018,60.92,24 lb="Week" ck=false tab
+           text @397.79,1022,34.92,16 t="Week"
+          radio #calendar-narrow:view:2 @446.72,1018,50.29,24 lb="Day" ck tab
+           generic #calendar-narrow:views:pill:2 @446.72,1018,50.29,24
+           text @459.72,1022,24.29,16 t="Day"
+          radio #calendar-narrow:view:3 @498,1018,74.05,24 lb="Agenda" ck=false tab
+           text @511,1022,48.05,16 t="Agenda"
+        generic #calendar-narrow:period:2:2026-12-08 @314,1058,314,466
+         generic @314,1058,314,466
+          generic @314,1058,314,26
+           generic @314,1058,48,26
+           generic @362,1058,266,26
+            text @479.24,1062,19.21,18 t="Tue"
+            text @502.44,1062,8.32,18 t="8"
+          generic @314,1084,314,0
+          generic @314,1084,314,440 sc=0,0,0,136
+           generic @314,1084,314,576
+            generic @314,1084,48,576
+             generic @327.54,1101,28.46,16
+              text @327.54,1101,28.46,16 t="01:00"
+             generic @325.3,1125,30.7,16
+              text @325.3,1125,30.7,16 t="02:00"
+             generic @325.22,1149,30.78,16
+              text @325.22,1149,30.78,16 t="03:00"
+             generic @324.91,1173,31.09,16
+              text @324.91,1173,31.09,16 t="04:00"
+             generic @325.49,1197,30.51,16
+              text @325.49,1197,30.51,16 t="05:00"
+             generic @325.19,1221,30.81,16
+              text @325.19,1221,30.81,16 t="06:00"
+             generic @326.37,1245,29.63,16
+              text @326.37,1245,29.63,16 t="07:00"
+             generic @325.21,1269,30.79,16
+              text @325.21,1269,30.79,16 t="08:00"
+             generic @325.19,1293,30.81,16
+              text @325.19,1293,30.81,16 t="09:00"
+             generic @327.54,1317,28.46,16
+              text @327.54,1317,28.46,16 t="10:00"
+             generic @330,1341,26,16
+              text @330,1341,26,16 t="11:00"
+             generic @327.77,1365,28.23,16
+              text @327.77,1365,28.23,16 t="12:00"
+             generic @327.68,1389,28.32,16
+              text @327.68,1389,28.32,16 t="13:00"
+             generic @327.37,1413,28.63,16
+              text @327.37,1413,28.63,16 t="14:00"
+             generic @327.95,1437,28.05,16
+              text @327.95,1437,28.05,16 t="15:00"
+             generic @327.66,1461,28.34,16
+              text @327.66,1461,28.34,16 t="16:00"
+             generic @328.62,1485,27.38,16
+              text @328.62,1485,27.38,16 t="17:00"
+             generic @327.67,1509,28.33,16
+              text @327.67,1509,28.33,16 t="18:00"
+             generic @327.66,1533,28.34,16
+              text @327.66,1533,28.34,16 t="19:00"
+             generic @325.3,1557,30.7,16
+              text @325.3,1557,30.7,16 t="20:00"
+             generic @327.77,1581,28.23,16
+              text @327.77,1581,28.23,16 t="21:00"
+             generic @325.54,1605,30.46,16
+              text @325.54,1605,30.46,16 t="22:00"
+             generic @325.45,1629,30.55,16
+              text @325.45,1629,30.55,16 t="23:00"
+            generic #calendar-narrow:grid @362,1084,266,576
+             image @362,1084,268,576 deco trim_end=1 trim_start=0
+             generic @362,1084,268,576
+             button #calendar-narrow:event:standup @364,1313,262,14 lb="Standup"
+              generic @364,1313,3,14
+              text @371,1315,251,16 t="Standup"
+              generic #calendar-narrow:event:standup:end @364,1321,262,6
+             button #calendar-narrow:event:review @364,1349,262,34 lb="Design review"
+              generic @364,1349,3,34
+              text @371,1351,251,16 t="Design review"
+              text @371,1367,251,16 t="11:00–12:30"
+              generic #calendar-narrow:event:review:end @364,1377,262,6
+             generic #calendar-narrow:now @362,1339,268,2
+              generic @358,1336,8,8
+      generic #calendar-compact:code @301,1549,758,36
+       button #calendar-compact:code:header @301,1549,758,36 lb="Code" tab
+        image #calendar-compact:code:header:chevron @313,1560,14,14 deco
+        text @335,1559,712,16 t="Code"
+       generic #calendar-compact:code:wrap @301,1585,758,0

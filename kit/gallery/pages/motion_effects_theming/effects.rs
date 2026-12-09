@@ -131,7 +131,6 @@ pub fn count_fx(s: &App, cx: &Cx) -> El<App> {
             .build(cx)
     };
     DocPage::of("count-fx")
-        .once_ui("effects/countFx")
         .example(
             Example::new(
                 "count-fx-smooth",
@@ -228,7 +227,6 @@ pub fn countdown_fx(s: &App, cx: &Cx) -> El<App> {
         });
     }
     DocPage::of("countdown-fx")
-        .once_ui("effects/countdownFx")
         .example(
             Example::new(
                 "countdown-fx-wheels",
@@ -333,7 +331,6 @@ pub fn flip_fx(s: &App, cx: &Cx) -> El<App> {
         auto = auto.auto_flip(2.0);
     }
     DocPage::of("flip-fx")
-        .once_ui("effects/flipFx")
         .example(
             Example::new(
                 "flip-fx-press",
@@ -426,7 +423,6 @@ pub fn glitch_fx(s: &App, cx: &Cx) -> El<App> {
             .build(cx),
         );
     DocPage::of("glitch-fx")
-        .once_ui("effects/glitchFx")
         .example(
             Example::new(
                 "glitch-fx-basic",
@@ -479,7 +475,6 @@ pub fn holo_fx(s: &App, cx: &Cx) -> El<App> {
         None => "Pointer away".to_string(),
     };
     DocPage::of("holo-fx")
-        .once_ui("effects/holoFx")
         .example(
             Example::new(
                 "holo-fx-basic",
@@ -531,7 +526,6 @@ pub fn letter_fx(s: &App, cx: &Cx) -> El<App> {
     let st = &s.motion_effects_theming.effects;
     let speed = [LetterSpeed::Fast, LetterSpeed::Medium, LetterSpeed::Slow][st.letter_speed];
     DocPage::of("letter-fx")
-        .once_ui("effects/letterFx")
         .example(
             Example::new(
                 "letter-fx-instant",
@@ -641,7 +635,6 @@ pub fn shine_fx(s: &App, cx: &Cx) -> El<App> {
                 .build(cx),
         );
     DocPage::of("shine-fx")
-        .once_ui("effects/shineFx")
         .example(
             Example::new(
                 "shine-fx-basic",
@@ -676,7 +669,6 @@ pub fn tilt_fx(s: &App, cx: &Cx) -> El<App> {
     let st = &s.motion_effects_theming.effects;
     let strength = [0.5, 1.0, 2.0][st.tilt_strength];
     DocPage::of("tilt-fx")
-        .once_ui("effects/tiltFx")
         .example(
             Example::new(
                 "tilt-fx-basic",
@@ -739,7 +731,6 @@ pub fn type_fx(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
     let st = &s.motion_effects_theming.effects;
     DocPage::of("type-fx")
-        .once_ui("effects/typeFx")
         .example(
             Example::new(
                 "type-fx-type",

@@ -236,49 +236,44 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,495
-    generic #page-meta @280,68,800,479
-     generic @280,68,800,95
+   generic @272,60,816,492
+    generic #page-meta @280,68,800,476
+     generic @280,68,800,92
       heading @280,68,800,34 t="Meta"
       text @280,110,800,22 t="The window title, the document and its unsaved state, and the dock badge."
-      generic @280,140,800,23
-       generic @280,141.5,63.26,20
-        text @289,144.5,45.26,14 t="Modules"
-       text @351.26,143.5,126.18,16 t="weft_kit::DocumentMeta"
-       link #page-meta:once-ui @485.44,140,117.25,23 lb="Once UI docs" tab
-        generic @487.44,141,113.25,19
-         text @487.44,141,96.25,19 t="Once UI docs"
-         image @586.2,142.01,16.97,16.97 deco
-        generic @487.44,161,113.25,1
-     generic #meta-window @280,187,800,360
-      generic @301,208,758,42
-       heading @301,208,758,22 t="The window's title and badge"
-       text @301,232,758,18 t="DocumentMeta tells the window what changed since it was last applied, and nothing when nothing did."
-      generic @301,262,758,164
-       generic @301,262,758,164
-        generic #meta-title @301,262,758,36
-         textbox #meta-title:input @313,263,734,34 lb="Title" v="Quarterly plan" ph="" sel=[14,14] caret=14 tab sc=0,0,0,0 end
-        generic #meta-badge @301,310,758,36
-         textbox #meta-badge:input @313,311,734,34 lb="Dock badge" v="3" ph="" sel=[1,1] caret=1 tab sc=0,0,0,0 end
-        switch #meta-edited @301,358,758,20 lb="Unsaved changes" ck=false tab
-         generic @301,358,36,20
-          generic #meta-edited:pre @304,368,0,0
-          generic #meta-edited:knob @304,361,14,14
-          generic #meta-edited:post @318,368,16,0
-         text @345,358.5,128.31,19 t="Unsaved changes"
-        generic @301,390,758,36
-         button #meta-apply @301,390,158.9,36 lb="Apply to the window" tab
-          text @317,400,126.9,16 t="Apply to the window"
-         text #meta-applied @471.9,399,205.93,18 t="Window: Quarterly plan · badge 3"
-      generic @301,438,758,40
-       generic @301,438,758,18
-        text @301,438,7.31,18 t="•"
-        text @316.31,438,742.69,18 t="The title shows in the title bar, the window list and the switcher."
-       generic @301,460,758,18
-        text @301,460,7.31,18 t="•"
-        text @316.31,460,742.69,18 t="On a Mac the file's icon and the edited dot sit in the title bar; the badge is on the Dock icon."
-      generic #meta-window:code @301,490,758,36
-       button #meta-window:code:header @301,490,758,36 lb="Code" tab
-        image #meta-window:code:header:chevron @313,501,14,14 deco
-        text @335,500,712,16 t="Code"
-       generic #meta-window:code:wrap @301,526,758,0
+      generic @280,140,800,20
+       generic @280,140,63.26,20
+        text @289,143,45.26,14 t="Modules"
+       text @351.26,142,126.18,16 t="weft_kit::DocumentMeta"
+     generic #meta-window @280,184,800,360
+      generic @301,205,758,42
+       heading @301,205,758,22 t="The window's title and badge"
+       text @301,229,758,18 t="DocumentMeta tells the window what changed since it was last applied, and nothing when nothing did."
+      generic @301,259,758,164
+       generic @301,259,758,164
+        generic #meta-title @301,259,758,36
+         textbox #meta-title:input @313,260,734,34 lb="Title" v="Quarterly plan" ph="" sel=[14,14] caret=14 tab sc=0,0,0,0 end
+        generic #meta-badge @301,307,758,36
+         textbox #meta-badge:input @313,308,734,34 lb="Dock badge" v="3" ph="" sel=[1,1] caret=1 tab sc=0,0,0,0 end
+        switch #meta-edited @301,355,758,20 lb="Unsaved changes" ck=false tab
+         generic @301,355,36,20
+          generic #meta-edited:pre @304,365,0,0
+          generic #meta-edited:knob @304,358,14,14
+          generic #meta-edited:post @318,365,16,0
+         text @345,355.5,128.31,19 t="Unsaved changes"
+        generic @301,387,758,36
+         button #meta-apply @301,387,158.9,36 lb="Apply to the window" tab
+          text @317,397,126.9,16 t="Apply to the window"
+         text #meta-applied @471.9,396,205.93,18 t="Window: Quarterly plan · badge 3"
+      generic @301,435,758,40
+       generic @301,435,758,18
+        text @301,435,7.31,18 t="•"
+        text @316.31,435,742.69,18 t="The title shows in the title bar, the window list and the switcher."
+       generic @301,457,758,18
+        text @301,457,7.31,18 t="•"
+        text @316.31,457,742.69,18 t="On a Mac the file's icon and the edited dot sit in the title bar; the badge is on the Dock icon."
+      generic #meta-window:code @301,487,758,36
+       button #meta-window:code:header @301,487,758,36 lb="Code" tab
+        image #meta-window:code:header:chevron @313,498,14,14 deco
+        text @335,497,712,16 t="Code"
+       generic #meta-window:code:wrap @301,523,758,0

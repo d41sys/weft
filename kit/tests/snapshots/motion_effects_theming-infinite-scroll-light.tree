@@ -104,119 +104,114 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,102
+  generic #content-scroll @272,60,816,828 sc=0,0,0,100
    generic #content-top @272,60,816,0
-   generic @272,60,816,930
-    generic #page-infinite-scroll @280,68,800,914
-     generic @280,68,800,94
+   generic @272,60,816,928
+    generic #page-infinite-scroll @280,68,800,912
+     generic @280,68,800,92
       heading @280,68,800,34 t="InfiniteScroll"
-      text @280,110,800,22 t="A feed that grows as it is read (Once UI's InfiniteScroll)."
-      generic @280,140,800,22
-       generic @280,141,65.11,20
-        text @289,144.5,47.11,13 t="Scrolling"
-       text @353.11,143,163.2,16 t="weft_kit::InfiniteScroll"
-       link #page-infinite-scroll:once-ui @524.3,140,114.84,22 lb="Once UI docs" tab
-        generic @526.3,141,110.84,18
-         text @526.3,141,93.84,18 t="Once UI docs"
-         image @622.66,141.51,16.97,16.97 deco
-        generic @526.3,160,110.84,1
-     generic #infinite-scroll-feed @280,186,800,480
-      generic @301,207,758,42
-       heading @301,207,758,22 t="A feed"
-       text @301,231,758,18 t="Scroll near the end and six more posts come in, up to thirty."
-      generic @301,261,758,284
-       generic @301,261,758,284
-        feed #infinite-scroll-demo @301,261,758,240 lb="Posts" sc=0,64,0,376
-         generic @301,197,758,44
-          generic @314,210,732,18
-           text @314,210,670.62,18 t="Post 1"
-           text @992.62,211,53.38,16 t="Rendering"
-         generic @301,249,758,44
-          generic @314,262,732,18
-           text @314,262,688.84,18 t="Post 2"
-           text @1010.84,263,35.16,16 t="Layout"
-         generic @301,301,758,44
-          generic @314,314,732,18
-           text @314,314,702.01,18 t="Post 3"
-           text @1024.01,315,21.99,16 t="Text"
-         generic @301,353,758,44
-          generic @314,366,732,18
-           text @314,366,687.87,18 t="Post 4"
-           text @1009.87,367,36.13,16 t="Motion"
-         generic @301,405,758,44
-          generic @314,418,732,18
-           text @314,418,682.27,18 t="Post 5"
-           text @1004.27,419,41.73,16 t="Themes"
-         generic @301,457,758,44
-          generic @314,470,732,18
-           text @314,470,695.9,18 t="Post 6"
-           text @1017.9,471,28.1,16 t="Icons"
-         generic @301,509,758,44
-          generic @314,522,732,18
-           text @314,522,697.19,18 t="Post 7"
-           text @1019.19,523,26.81,16 t="Input"
-         generic @301,561,758,44
-          generic @314,574,732,18
-           text @314,574,687.12,18 t="Post 8"
-           text @1009.12,575,36.88,16 t="Scripts"
-         generic @301,613,758,44
-          generic @314,626,732,18
-           text @314,626,689.25,18 t="Post 9"
-           text @1011.25,627,34.75,16 t="Charts"
-         generic @301,665,758,44
-          generic @314,678,732,18
-           text @314,678,692.24,18 t="Post 10"
-           text @1014.24,679,31.76,16 t="Media"
-         generic @301,717,758,44
-          generic @314,730,732,18
-           text @314,730,686.52,18 t="Post 11"
-           text @1008.52,731,37.48,16 t="Access"
-         generic @301,769,758,44
-          generic @314,782,732,18
-           text @314,782,681.12,18 t="Post 12"
-           text @1003.12,783,42.88,16 t="Shaders"
-        generic @301,513,758,32
-         text #infinite-scroll-count @301,520,86.26,18 t="12 of 30 posts"
-         button #infinite-scroll-reset @403.26,513,85.17,32 lb="Start over" tab
-          text @415.26,521,61.17,16 t="Start over"
-      generic @301,557,758,40
-       generic @301,557,758,18
-        text @301,557,6.06,18 t="•"
-        text @315.06,557,743.94,18 t="It asks on its first layout too, so a short feed fills its own view."
-       generic @301,579,758,18
-        text @301,579,6.06,18 t="•"
-        text @315.06,579,743.94,18 t="No more is asked for while it is loading or done."
-      generic #infinite-scroll-feed:code @301,609,758,36
-       button #infinite-scroll-feed:code:header @301,609,758,36 lb="Code" tab
-        image #infinite-scroll-feed:code:header:chevron @313,620,14,14 deco
-        text @335,619,712,16 t="Code"
-       generic #infinite-scroll-feed:code:wrap @301,645,758,0
-     generic #infinite-scroll-loading @280,690,800,292
-      generic @301,711,758,42
-       heading @301,711,758,22 t="While it loads"
-       text @301,735,758,18 t="A spinner shows under the items while more is on its way."
-      generic @301,765,758,148
-       feed #infinite-scroll-busy @301,765,758,148 lb="Posts loading" sc=0,0,0,0 end
-        generic @301,765,758,44
-         generic @314,778,732,18
-          text @314,778,670.62,18 t="Post 1"
-          text @992.62,779,53.38,16 t="Rendering"
-        generic @301,817,758,44
-         generic @314,830,732,18
-          text @314,830,688.84,18 t="Post 2"
-          text @1010.84,831,35.16,16 t="Layout"
-        generic #infinite-scroll-busy:loading @301,869,758,44
-         progressbar #infinite-scroll-busy:spinner @670,881,20,20 lb="Loading more posts"
-          generic @678,881,4,4
-          generic @683.66,883.34,4,4
-          generic @686,889,4,4
-          generic @683.66,894.66,4,4
-          generic @678,897,4,4
-          generic @672.34,894.66,4,4
-          generic @670,889,4,4
-          generic @672.34,883.34,4,4
-      generic #infinite-scroll-loading:code @301,925,758,36
-       button #infinite-scroll-loading:code:header @301,925,758,36 lb="Code" tab
-        image #infinite-scroll-loading:code:header:chevron @313,936,14,14 deco
-        text @335,935,712,16 t="Code"
-       generic #infinite-scroll-loading:code:wrap @301,961,758,0
+      text @280,110,800,22 t="A feed that grows as it is read."
+      generic @280,140,800,20
+       generic @280,140,65.11,20
+        text @289,143.5,47.11,13 t="Scrolling"
+       text @353.11,142,163.2,16 t="weft_kit::InfiniteScroll"
+     generic #infinite-scroll-feed @280,184,800,480
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A feed"
+       text @301,229,758,18 t="Scroll near the end and six more posts come in, up to thirty."
+      generic @301,259,758,284
+       generic @301,259,758,284
+        feed #infinite-scroll-demo @301,259,758,240 lb="Posts" sc=0,64,0,376
+         generic @301,195,758,44
+          generic @314,208,732,18
+           text @314,208,670.62,18 t="Post 1"
+           text @992.62,209,53.38,16 t="Rendering"
+         generic @301,247,758,44
+          generic @314,260,732,18
+           text @314,260,688.84,18 t="Post 2"
+           text @1010.84,261,35.16,16 t="Layout"
+         generic @301,299,758,44
+          generic @314,312,732,18
+           text @314,312,702.01,18 t="Post 3"
+           text @1024.01,313,21.99,16 t="Text"
+         generic @301,351,758,44
+          generic @314,364,732,18
+           text @314,364,687.87,18 t="Post 4"
+           text @1009.87,365,36.13,16 t="Motion"
+         generic @301,403,758,44
+          generic @314,416,732,18
+           text @314,416,682.27,18 t="Post 5"
+           text @1004.27,417,41.73,16 t="Themes"
+         generic @301,455,758,44
+          generic @314,468,732,18
+           text @314,468,695.9,18 t="Post 6"
+           text @1017.9,469,28.1,16 t="Icons"
+         generic @301,507,758,44
+          generic @314,520,732,18
+           text @314,520,697.19,18 t="Post 7"
+           text @1019.19,521,26.81,16 t="Input"
+         generic @301,559,758,44
+          generic @314,572,732,18
+           text @314,572,687.12,18 t="Post 8"
+           text @1009.12,573,36.88,16 t="Scripts"
+         generic @301,611,758,44
+          generic @314,624,732,18
+           text @314,624,689.25,18 t="Post 9"
+           text @1011.25,625,34.75,16 t="Charts"
+         generic @301,663,758,44
+          generic @314,676,732,18
+           text @314,676,692.24,18 t="Post 10"
+           text @1014.24,677,31.76,16 t="Media"
+         generic @301,715,758,44
+          generic @314,728,732,18
+           text @314,728,686.52,18 t="Post 11"
+           text @1008.52,729,37.48,16 t="Access"
+         generic @301,767,758,44
+          generic @314,780,732,18
+           text @314,780,681.12,18 t="Post 12"
+           text @1003.12,781,42.88,16 t="Shaders"
+        generic @301,511,758,32
+         text #infinite-scroll-count @301,518,86.26,18 t="12 of 30 posts"
+         button #infinite-scroll-reset @403.26,511,85.17,32 lb="Start over" tab
+          text @415.26,519,61.17,16 t="Start over"
+      generic @301,555,758,40
+       generic @301,555,758,18
+        text @301,555,6.06,18 t="•"
+        text @315.06,555,743.94,18 t="It asks on its first layout too, so a short feed fills its own view."
+       generic @301,577,758,18
+        text @301,577,6.06,18 t="•"
+        text @315.06,577,743.94,18 t="No more is asked for while it is loading or done."
+      generic #infinite-scroll-feed:code @301,607,758,36
+       button #infinite-scroll-feed:code:header @301,607,758,36 lb="Code" tab
+        image #infinite-scroll-feed:code:header:chevron @313,618,14,14 deco
+        text @335,617,712,16 t="Code"
+       generic #infinite-scroll-feed:code:wrap @301,643,758,0
+     generic #infinite-scroll-loading @280,688,800,292
+      generic @301,709,758,42
+       heading @301,709,758,22 t="While it loads"
+       text @301,733,758,18 t="A spinner shows under the items while more is on its way."
+      generic @301,763,758,148
+       feed #infinite-scroll-busy @301,763,758,148 lb="Posts loading" sc=0,0,0,0 end
+        generic @301,763,758,44
+         generic @314,776,732,18
+          text @314,776,670.62,18 t="Post 1"
+          text @992.62,777,53.38,16 t="Rendering"
+        generic @301,815,758,44
+         generic @314,828,732,18
+          text @314,828,688.84,18 t="Post 2"
+          text @1010.84,829,35.16,16 t="Layout"
+        generic #infinite-scroll-busy:loading @301,867,758,44
+         progressbar #infinite-scroll-busy:spinner @670,879,20,20 lb="Loading more posts"
+          generic @678,879,4,4
+          generic @683.66,881.34,4,4
+          generic @686,887,4,4
+          generic @683.66,892.66,4,4
+          generic @678,895,4,4
+          generic @672.34,892.66,4,4
+          generic @670,887,4,4
+          generic @672.34,881.34,4,4
+      generic #infinite-scroll-loading:code @301,923,758,36
+       button #infinite-scroll-loading:code:header @301,923,758,36 lb="Code" tab
+        image #infinite-scroll-loading:code:header:chevron @313,934,14,14 deco
+        text @335,933,712,16 t="Code"
+       generic #infinite-scroll-loading:code:wrap @301,959,758,0

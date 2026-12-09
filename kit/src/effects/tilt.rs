@@ -29,7 +29,7 @@ pub fn tilt_pose(at: Option<(f32, f32)>, strength: f32) -> (f32, f32, f32, f32) 
     )
 }
 
-/// Content that leans toward the pointer in 3D (Once UI's `TiltFx`): it shifts and foreshortens
+/// Content that leans toward the pointer in 3D: it shifts and foreshortens
 /// toward where the pointer is, a soft glare follows it, the far side falls into shade and the
 /// rim catches the light. Bind it to an [`FxPointer`] in the state; the view runs again only
 /// when the pointer crosses into another of the effect's zones, and the lean and the light move

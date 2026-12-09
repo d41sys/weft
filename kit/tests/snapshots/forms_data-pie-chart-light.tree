@@ -174,185 +174,180 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 hov sc=0,0,0,434
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,432
    generic #content-top @272,60,816,0
-   generic @272,60,816,1262 hov
-    generic #page-pie-chart @280,68,800,1246 hov
-     generic @280,68,800,94
+   generic @272,60,816,1260 hov
+    generic #page-pie-chart @280,68,800,1244 hov
+     generic @280,68,800,92
       heading @280,68,800,34 t="PieChart"
       text @280,110,800,22 t="Parts of a whole as a pie or a donut."
-      generic @280,140,800,22
-       generic @280,141,42.95,20
-        text @289,144.5,24.95,13 t="Data"
-       text @330.95,143,122.4,16 t="weft_kit::PieChart"
-       link #page-pie-chart:once-ui @461.35,140,114.84,22 lb="Once UI docs" tab
-        generic @463.35,141,110.84,18
-         text @463.35,141,93.84,18 t="Once UI docs"
-         image @559.71,141.51,16.97,16.97 deco
-        generic @463.35,160,110.84,1
-     generic #pie-chart-donut-example @280,186,800,332 hov
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Donut with a centre"
-       text @301,231,758,18 t="A ring of slices with a figure in its middle and a legend beside it."
-      generic @301,261,758,188 hov
-       generic @301,261,758,188 hov
-        group #pie-chart-donut @301,261,758,158 lb="Frame time breakdown" hov
-         generic @314,274,732,132 hov
-          image #pie-chart-donut:pie @314,274,132,132 lb="Frame time breakdown" tab
-           image @314,274,132,132 deco trim_end=1 trim_start=0
-           image #pie-chart-donut:s:0 @314,274,132,132 deco trim_end=0.37 trim_start=0
-           image #pie-chart-donut:s:1 @314,274,132,132 deco trim_end=0.64 trim_start=0.38
-           image #pie-chart-donut:s:2 @314,274,132,132 deco trim_end=0.86 trim_start=0.65
-           image #pie-chart-donut:s:3 @314,274,132,132 deco trim_end=0.99 trim_start=0.87
-           generic @344.49,322.5,71.01,35
-            text @359.33,322.5,41.33,21 t="22%"
-            text @344.49,344.5,71.01,13 t="Metal encode"
-           generic #pie-chart-donut:hit:0:0 @377.96,274.14,14,14
-           generic #pie-chart-donut:hit:0:1 @387.74,275.8,14,14
-           generic #pie-chart-donut:hit:0:2 @397.1,279.07,14,14
-           generic #pie-chart-donut:hit:0:3 @405.79,283.87,14,14
-           generic #pie-chart-donut:hit:0:4 @413.55,290.04,14,14
-           generic #pie-chart-donut:hit:0:5 @420.16,297.43,14,14
-           generic #pie-chart-donut:hit:0:6 @425.45,305.83,14,14
-           generic #pie-chart-donut:hit:0:7 @429.26,314.99,14,14
-           generic #pie-chart-donut:hit:0:8 @431.48,324.66,14,14
-           generic #pie-chart-donut:hit:0:9 @432.05,334.56,14,14
-           generic #pie-chart-donut:hit:0:10 @430.96,344.42,14,14
-           generic #pie-chart-donut:hit:0:11 @428.23,353.95,14,14
-           generic #pie-chart-donut:hit:0:12 @423.94,362.9,14,14
-           generic #pie-chart-donut:hit:0:13 @418.22,371,14,14
-           generic #pie-chart-donut:hit:1:0 @409.72,379.27,14,14
-           generic #pie-chart-donut:hit:1:1 @401.56,384.71,14,14
-           generic #pie-chart-donut:hit:1:2 @392.61,388.72,14,14
-           generic #pie-chart-donut:hit:1:3 @383.11,391.2,14,14
-           generic #pie-chart-donut:hit:1:4 @373.34,392.07,14,14
-           generic #pie-chart-donut:hit:1:5 @363.56,391.31,14,14
-           generic #pie-chart-donut:hit:1:6 @354.04,388.95,14,14
-           generic #pie-chart-donut:hit:1:7 @345.05,385.04,14,14
-           generic #pie-chart-donut:hit:1:8 @336.82,379.69,14,14
-           generic #pie-chart-donut:hit:1:9 @329.59,373.06,14,14
-           generic #pie-chart-donut:hit:2:0 @322.46,363.57,14,14
-           generic #pie-chart-donut:hit:2:1 @318.05,354.66,14,14
-           generic #pie-chart-donut:hit:2:2 @315.19,345.14,14,14
-           generic #pie-chart-donut:hit:2:3 @313.97,335.27,14,14
-           generic #pie-chart-donut:hit:2:4 @314.43,325.33,14,14
-           generic #pie-chart-donut:hit:2:5 @316.55,315.61,14,14
-           generic #pie-chart-donut:hit:2:6 @320.26,306.39,14,14
-           generic #pie-chart-donut:hit:2:7 @325.47,297.92,14,14
-           generic #pie-chart-donut:hit:3:0 @333.23,289.32,14,14
-           generic #pie-chart-donut:hit:3:1 @340.53,283.65,14,14
-           generic #pie-chart-donut:hit:3:2 @348.63,279.19,14,14
-           generic #pie-chart-donut:hit:3:3 @357.32,276.05,14,14
-           generic #pie-chart-donut:hit:3:4 @366.39,274.3,14,14
-          list #pie-chart-donut:legend @464,289,582,102 hov
-           listitem #pie-chart-donut:legend:0 @464,289,582,24 lb="Text shaping"
-            generic @470,297,8,8
-            text @484,292,529.6,18 t="Text shaping"
-            text @1019.6,293,20.4,16 t="38%"
-           listitem #pie-chart-donut:legend:1 @464,315,582,24 lb="Layout pass"
-            generic @470,323,8,8
-            text @484,318,529.6,18 t="Layout pass"
-            text @1019.6,319,20.4,16 t="27%"
-           listitem #pie-chart-donut:legend:2 @464,341,582,24 lb="Metal encode" hov
-            generic @470,349,8,8
-            text @484,344,529.6,18 t="Metal encode" hov
-            text @1019.6,345,20.4,16 t="22%"
-           listitem #pie-chart-donut:legend:3 @464,367,582,24 lb="Idle"
-            generic @470,375,8,8
-            text @484,370,529.6,18 t="Idle"
-            text @1019.6,371,20.4,16 t="13%"
-        text #pie-chart-note @301,431,758,18 t="Hovering slice 2"
-      generic #pie-chart-donut-example:code @301,461,758,36
-       button #pie-chart-donut-example:code:header @301,461,758,36 lb="Code" tab
-        image #pie-chart-donut-example:code:header:chevron @313,472,14,14 deco
-        text @335,471,712,16 t="Code"
-       generic #pie-chart-donut-example:code:wrap @301,497,758,0
-     generic #pie-chart-shapes @280,542,800,374
-      generic @301,563,758,42
-       heading @301,563,758,22 t="Pie, ring and gaps"
-       text @301,587,758,18 t="ring sets the hole and the rim as percentages of the radius; gap opens room between slices."
-      generic @301,617,758,200
-       generic @301,617,758,200
-        generic @301,617,176,200
-         group #pie-chart-pie @301,617,176,176 lb="Frame time breakdown"
-          generic @314,630,150,150
-           image #pie-chart-pie:pie @314,630,150,150 lb="Frame time breakdown"
-            image #pie-chart-pie:s:0 @314,630,150,150 deco trim_end=1 trim_start=0
-            image #pie-chart-pie:s:1 @314,630,150,150 deco trim_end=1 trim_start=0
-            image #pie-chart-pie:s:2 @314,630,150,150 deco trim_end=1 trim_start=0
-            image #pie-chart-pie:s:3 @314,630,150,150 deco trim_end=1 trim_start=0
-         text @348.2,801,81.6,16 t="ring(0, 100)"
-        generic @493,617,176,200
-         group #pie-chart-ring @493,617,176,176 lb="Frame time breakdown"
-          generic @506,630,150,150
-           image #pie-chart-ring:pie @506,630,150,150 lb="Frame time breakdown"
-            image @506,630,150,150 deco trim_end=1 trim_start=0
-            image #pie-chart-ring:s:0 @506,630,150,150 deco trim_end=0.37 trim_start=0
-            image #pie-chart-ring:s:1 @506,630,150,150 deco trim_end=0.64 trim_start=0.38
-            image #pie-chart-ring:s:2 @506,630,150,150 deco trim_end=0.86 trim_start=0.65
-            image #pie-chart-ring:s:3 @506,630,150,150 deco trim_end=0.99 trim_start=0.87
-         text @506.2,801,149.6,16 t="ring(55, 100) · gap(2)"
-        generic @685,617,176,200
-         group #pie-chart-thin @685,617,176,176 lb="Frame time breakdown"
-          generic @698,630,150,150
-           image #pie-chart-thin:pie @698,630,150,150 lb="Frame time breakdown"
-            image @698,630,150,150 deco trim_end=1 trim_start=0
-            image #pie-chart-thin:s:0 @698,630,150,150 deco trim_end=0.37 trim_start=0
-            image #pie-chart-thin:s:1 @698,630,150,150 deco trim_end=0.64 trim_start=0.38
-            image #pie-chart-thin:s:2 @698,630,150,150 deco trim_end=0.86 trim_start=0.65
-            image #pie-chart-thin:s:3 @698,630,150,150 deco trim_end=0.99 trim_start=0.87
-         text @698.2,801,149.6,16 t="ring(85, 100) · gap(4)"
-      generic @301,829,758,18
-       generic @301,829,758,18
-        text @301,829,6.06,18 t="•"
-        text @315.06,829,743.94,18 t="A pie of more than five slices is hard to read; a BreakdownList ranks them instead."
-      generic #pie-chart-shapes:code @301,859,758,36
-       button #pie-chart-shapes:code:header @301,859,758,36 lb="Code" tab
-        image #pie-chart-shapes:code:header:chevron @313,870,14,14 deco
-        text @335,869,712,16 t="Code"
-       generic #pie-chart-shapes:code:wrap @301,895,758,0
-     generic #pie-chart-labels @280,940,800,374
-      generic @301,961,758,42
-       heading @301,961,758,22 t="Labels on the slices"
-       text @301,985,758,18 t="labels writes each slice's share, or its value, on the slice itself."
-      generic @301,1015,758,230
-       generic @301,1015,758,230
-        generic @301,1015,206,230
-         group #pie-chart-percent @301,1015,206,206 lb="Frame time breakdown"
-          generic @314,1028,180,180
-           image #pie-chart-percent:pie @314,1028,180,180 lb="Frame time breakdown"
-            image #pie-chart-percent:s:0 @314,1028,180,180 deco trim_end=1 trim_start=0
-            image #pie-chart-percent:s:1 @314,1028,180,180 deco trim_end=1 trim_start=0
-            image #pie-chart-percent:s:2 @314,1028,180,180 deco trim_end=1 trim_start=0
-            image #pie-chart-percent:s:3 @314,1028,180,180 deco trim_end=1 trim_start=0
-            generic #pie-chart-percent:label:0 @435.88,1089.46,40,16
-             text @445.68,1090.96,20.4,13 t="38%"
-            generic #pie-chart-percent:label:1 @378.75,1165.55,40,16
-             text @388.55,1167.05,20.4,13 t="27%"
-            generic #pie-chart-percent:label:2 @328.31,1106.5,40,16
-             text @338.11,1108,20.4,13 t="22%"
-            generic #pie-chart-percent:label:3 @361.84,1058.79,40,16
-             text @371.64,1060.29,20.4,13 t="13%"
-         text @342.8,1229,122.4,16 t="PieLabels::Percent"
-        generic @523,1015,206,230
-         group #pie-chart-value @523,1015,206,206 lb="Frame time breakdown"
-          generic @536,1028,180,180
-           image #pie-chart-value:pie @536,1028,180,180 lb="Frame time breakdown"
-            image #pie-chart-value:s:0 @536,1028,180,180 deco trim_end=1 trim_start=0
-            image #pie-chart-value:s:1 @536,1028,180,180 deco trim_end=1 trim_start=0
-            image #pie-chart-value:s:2 @536,1028,180,180 deco trim_end=1 trim_start=0
-            image #pie-chart-value:s:3 @536,1028,180,180 deco trim_end=1 trim_start=0
-            generic #pie-chart-value:label:0 @657.88,1089.46,40,16
-             text @671.08,1090.96,13.6,13 t="38"
-            generic #pie-chart-value:label:1 @600.75,1165.55,40,16
-             text @613.95,1167.05,13.6,13 t="27"
-            generic #pie-chart-value:label:2 @550.31,1106.5,40,16
-             text @563.51,1108,13.6,13 t="22"
-            generic #pie-chart-value:label:3 @583.84,1058.79,40,16
-             text @597.04,1060.29,13.6,13 t="13"
-         text @571.6,1229,108.8,16 t="PieLabels::Value"
-      generic #pie-chart-labels:code @301,1257,758,36
-       button #pie-chart-labels:code:header @301,1257,758,36 lb="Code" tab
-        image #pie-chart-labels:code:header:chevron @313,1268,14,14 deco
-        text @335,1267,712,16 t="Code"
-       generic #pie-chart-labels:code:wrap @301,1293,758,0
+      generic @280,140,800,20
+       generic @280,140,42.95,20
+        text @289,143.5,24.95,13 t="Data"
+       text @330.95,142,122.4,16 t="weft_kit::PieChart"
+     generic #pie-chart-donut-example @280,184,800,332 hov
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Donut with a centre"
+       text @301,229,758,18 t="A ring of slices with a figure in its middle and a legend beside it."
+      generic @301,259,758,188 hov
+       generic @301,259,758,188 hov
+        group #pie-chart-donut @301,259,758,158 lb="Frame time breakdown" hov
+         generic @314,272,732,132 hov
+          image #pie-chart-donut:pie @314,272,132,132 lb="Frame time breakdown" tab
+           image @314,272,132,132 deco trim_end=1 trim_start=0
+           image #pie-chart-donut:s:0 @314,272,132,132 deco trim_end=0.37 trim_start=0
+           image #pie-chart-donut:s:1 @314,272,132,132 deco trim_end=0.64 trim_start=0.38
+           image #pie-chart-donut:s:2 @314,272,132,132 deco trim_end=0.86 trim_start=0.65
+           image #pie-chart-donut:s:3 @314,272,132,132 deco trim_end=0.99 trim_start=0.87
+           generic @344.49,320.5,71.01,35
+            text @359.33,320.5,41.33,21 t="22%"
+            text @344.49,342.5,71.01,13 t="Metal encode"
+           generic #pie-chart-donut:hit:0:0 @377.96,272.14,14,14
+           generic #pie-chart-donut:hit:0:1 @387.74,273.8,14,14
+           generic #pie-chart-donut:hit:0:2 @397.1,277.07,14,14
+           generic #pie-chart-donut:hit:0:3 @405.79,281.87,14,14
+           generic #pie-chart-donut:hit:0:4 @413.55,288.04,14,14
+           generic #pie-chart-donut:hit:0:5 @420.16,295.43,14,14
+           generic #pie-chart-donut:hit:0:6 @425.45,303.83,14,14
+           generic #pie-chart-donut:hit:0:7 @429.26,312.99,14,14
+           generic #pie-chart-donut:hit:0:8 @431.48,322.66,14,14
+           generic #pie-chart-donut:hit:0:9 @432.05,332.56,14,14
+           generic #pie-chart-donut:hit:0:10 @430.96,342.42,14,14
+           generic #pie-chart-donut:hit:0:11 @428.23,351.95,14,14
+           generic #pie-chart-donut:hit:0:12 @423.94,360.9,14,14
+           generic #pie-chart-donut:hit:0:13 @418.22,369,14,14
+           generic #pie-chart-donut:hit:1:0 @409.72,377.27,14,14
+           generic #pie-chart-donut:hit:1:1 @401.56,382.71,14,14
+           generic #pie-chart-donut:hit:1:2 @392.61,386.72,14,14
+           generic #pie-chart-donut:hit:1:3 @383.11,389.2,14,14
+           generic #pie-chart-donut:hit:1:4 @373.34,390.07,14,14
+           generic #pie-chart-donut:hit:1:5 @363.56,389.31,14,14
+           generic #pie-chart-donut:hit:1:6 @354.04,386.95,14,14
+           generic #pie-chart-donut:hit:1:7 @345.05,383.04,14,14
+           generic #pie-chart-donut:hit:1:8 @336.82,377.69,14,14
+           generic #pie-chart-donut:hit:1:9 @329.59,371.06,14,14
+           generic #pie-chart-donut:hit:2:0 @322.46,361.57,14,14
+           generic #pie-chart-donut:hit:2:1 @318.05,352.66,14,14
+           generic #pie-chart-donut:hit:2:2 @315.19,343.14,14,14
+           generic #pie-chart-donut:hit:2:3 @313.97,333.27,14,14
+           generic #pie-chart-donut:hit:2:4 @314.43,323.33,14,14
+           generic #pie-chart-donut:hit:2:5 @316.55,313.61,14,14
+           generic #pie-chart-donut:hit:2:6 @320.26,304.39,14,14
+           generic #pie-chart-donut:hit:2:7 @325.47,295.92,14,14
+           generic #pie-chart-donut:hit:3:0 @333.23,287.32,14,14
+           generic #pie-chart-donut:hit:3:1 @340.53,281.65,14,14
+           generic #pie-chart-donut:hit:3:2 @348.63,277.19,14,14
+           generic #pie-chart-donut:hit:3:3 @357.32,274.05,14,14
+           generic #pie-chart-donut:hit:3:4 @366.39,272.3,14,14
+          list #pie-chart-donut:legend @464,287,582,102 hov
+           listitem #pie-chart-donut:legend:0 @464,287,582,24 lb="Text shaping"
+            generic @470,295,8,8
+            text @484,290,529.6,18 t="Text shaping"
+            text @1019.6,291,20.4,16 t="38%"
+           listitem #pie-chart-donut:legend:1 @464,313,582,24 lb="Layout pass"
+            generic @470,321,8,8
+            text @484,316,529.6,18 t="Layout pass"
+            text @1019.6,317,20.4,16 t="27%"
+           listitem #pie-chart-donut:legend:2 @464,339,582,24 lb="Metal encode" hov
+            generic @470,347,8,8
+            text @484,342,529.6,18 t="Metal encode" hov
+            text @1019.6,343,20.4,16 t="22%"
+           listitem #pie-chart-donut:legend:3 @464,365,582,24 lb="Idle"
+            generic @470,373,8,8
+            text @484,368,529.6,18 t="Idle"
+            text @1019.6,369,20.4,16 t="13%"
+        text #pie-chart-note @301,429,758,18 t="Hovering slice 2"
+      generic #pie-chart-donut-example:code @301,459,758,36
+       button #pie-chart-donut-example:code:header @301,459,758,36 lb="Code" tab
+        image #pie-chart-donut-example:code:header:chevron @313,470,14,14 deco
+        text @335,469,712,16 t="Code"
+       generic #pie-chart-donut-example:code:wrap @301,495,758,0
+     generic #pie-chart-shapes @280,540,800,374
+      generic @301,561,758,42
+       heading @301,561,758,22 t="Pie, ring and gaps"
+       text @301,585,758,18 t="ring sets the hole and the rim as percentages of the radius; gap opens room between slices."
+      generic @301,615,758,200
+       generic @301,615,758,200
+        generic @301,615,176,200
+         group #pie-chart-pie @301,615,176,176 lb="Frame time breakdown"
+          generic @314,628,150,150
+           image #pie-chart-pie:pie @314,628,150,150 lb="Frame time breakdown"
+            image #pie-chart-pie:s:0 @314,628,150,150 deco trim_end=1 trim_start=0
+            image #pie-chart-pie:s:1 @314,628,150,150 deco trim_end=1 trim_start=0
+            image #pie-chart-pie:s:2 @314,628,150,150 deco trim_end=1 trim_start=0
+            image #pie-chart-pie:s:3 @314,628,150,150 deco trim_end=1 trim_start=0
+         text @348.2,799,81.6,16 t="ring(0, 100)"
+        generic @493,615,176,200
+         group #pie-chart-ring @493,615,176,176 lb="Frame time breakdown"
+          generic @506,628,150,150
+           image #pie-chart-ring:pie @506,628,150,150 lb="Frame time breakdown"
+            image @506,628,150,150 deco trim_end=1 trim_start=0
+            image #pie-chart-ring:s:0 @506,628,150,150 deco trim_end=0.37 trim_start=0
+            image #pie-chart-ring:s:1 @506,628,150,150 deco trim_end=0.64 trim_start=0.38
+            image #pie-chart-ring:s:2 @506,628,150,150 deco trim_end=0.86 trim_start=0.65
+            image #pie-chart-ring:s:3 @506,628,150,150 deco trim_end=0.99 trim_start=0.87
+         text @506.2,799,149.6,16 t="ring(55, 100) · gap(2)"
+        generic @685,615,176,200
+         group #pie-chart-thin @685,615,176,176 lb="Frame time breakdown"
+          generic @698,628,150,150
+           image #pie-chart-thin:pie @698,628,150,150 lb="Frame time breakdown"
+            image @698,628,150,150 deco trim_end=1 trim_start=0
+            image #pie-chart-thin:s:0 @698,628,150,150 deco trim_end=0.37 trim_start=0
+            image #pie-chart-thin:s:1 @698,628,150,150 deco trim_end=0.64 trim_start=0.38
+            image #pie-chart-thin:s:2 @698,628,150,150 deco trim_end=0.86 trim_start=0.65
+            image #pie-chart-thin:s:3 @698,628,150,150 deco trim_end=0.99 trim_start=0.87
+         text @698.2,799,149.6,16 t="ring(85, 100) · gap(4)"
+      generic @301,827,758,18
+       generic @301,827,758,18
+        text @301,827,6.06,18 t="•"
+        text @315.06,827,743.94,18 t="A pie of more than five slices is hard to read; a BreakdownList ranks them instead."
+      generic #pie-chart-shapes:code @301,857,758,36
+       button #pie-chart-shapes:code:header @301,857,758,36 lb="Code" tab
+        image #pie-chart-shapes:code:header:chevron @313,868,14,14 deco
+        text @335,867,712,16 t="Code"
+       generic #pie-chart-shapes:code:wrap @301,893,758,0
+     generic #pie-chart-labels @280,938,800,374
+      generic @301,959,758,42
+       heading @301,959,758,22 t="Labels on the slices"
+       text @301,983,758,18 t="labels writes each slice's share, or its value, on the slice itself."
+      generic @301,1013,758,230
+       generic @301,1013,758,230
+        generic @301,1013,206,230
+         group #pie-chart-percent @301,1013,206,206 lb="Frame time breakdown"
+          generic @314,1026,180,180
+           image #pie-chart-percent:pie @314,1026,180,180 lb="Frame time breakdown"
+            image #pie-chart-percent:s:0 @314,1026,180,180 deco trim_end=1 trim_start=0
+            image #pie-chart-percent:s:1 @314,1026,180,180 deco trim_end=1 trim_start=0
+            image #pie-chart-percent:s:2 @314,1026,180,180 deco trim_end=1 trim_start=0
+            image #pie-chart-percent:s:3 @314,1026,180,180 deco trim_end=1 trim_start=0
+            generic #pie-chart-percent:label:0 @435.88,1087.46,40,16
+             text @445.68,1088.96,20.4,13 t="38%"
+            generic #pie-chart-percent:label:1 @378.75,1163.55,40,16
+             text @388.55,1165.05,20.4,13 t="27%"
+            generic #pie-chart-percent:label:2 @328.31,1104.5,40,16
+             text @338.11,1106,20.4,13 t="22%"
+            generic #pie-chart-percent:label:3 @361.84,1056.79,40,16
+             text @371.64,1058.29,20.4,13 t="13%"
+         text @342.8,1227,122.4,16 t="PieLabels::Percent"
+        generic @523,1013,206,230
+         group #pie-chart-value @523,1013,206,206 lb="Frame time breakdown"
+          generic @536,1026,180,180
+           image #pie-chart-value:pie @536,1026,180,180 lb="Frame time breakdown"
+            image #pie-chart-value:s:0 @536,1026,180,180 deco trim_end=1 trim_start=0
+            image #pie-chart-value:s:1 @536,1026,180,180 deco trim_end=1 trim_start=0
+            image #pie-chart-value:s:2 @536,1026,180,180 deco trim_end=1 trim_start=0
+            image #pie-chart-value:s:3 @536,1026,180,180 deco trim_end=1 trim_start=0
+            generic #pie-chart-value:label:0 @657.88,1087.46,40,16
+             text @671.08,1088.96,13.6,13 t="38"
+            generic #pie-chart-value:label:1 @600.75,1163.55,40,16
+             text @613.95,1165.05,13.6,13 t="27"
+            generic #pie-chart-value:label:2 @550.31,1104.5,40,16
+             text @563.51,1106,13.6,13 t="22"
+            generic #pie-chart-value:label:3 @583.84,1056.79,40,16
+             text @597.04,1058.29,13.6,13 t="13"
+         text @571.6,1227,108.8,16 t="PieLabels::Value"
+      generic #pie-chart-labels:code @301,1255,758,36
+       button #pie-chart-labels:code:header @301,1255,758,36 lb="Code" tab
+        image #pie-chart-labels:code:header:chevron @313,1266,14,14 deco
+        text @335,1265,712,16 t="Code"
+       generic #pie-chart-labels:code:wrap @301,1291,758,0

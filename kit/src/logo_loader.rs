@@ -22,7 +22,7 @@ const SHINE: u64 = 5;
 const FADE_AT: u64 = SHINE_AT + SHINE;
 const FADE: u64 = RUN - 1 - FADE_AT;
 
-/// A mark that loads (Once UI's `LogoLoader` and `LogoSpinner`). Each run its outline draws
+/// A mark that loads. Each run its outline draws
 /// itself on, its shape fills in, a sheen crosses it and it fades away to start again: four
 /// tiles in a square one after another round it, or the app's own drawing
 /// ([`LogoLoader::drawing`]). The app's own mark as an element ([`LogoLoader::mark`]) breathes

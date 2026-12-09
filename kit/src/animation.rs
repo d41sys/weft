@@ -148,7 +148,7 @@ pub fn animation_start(
     }
 }
 
-/// Content that plays in from a preset look (Once UI's `Animation`): it fades, grows, slides or
+/// Content that plays in from a preset look: it fades, grows, slides or
 /// comes into focus, on a spring or over a duration, after a delay, when it is first shown, while
 /// it is hovered, or each time a key changes. Under reduced motion it rests where it ends.
 ///

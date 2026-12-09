@@ -26,7 +26,6 @@ pub fn segmented_control(s: &App, cx: &Cx) -> El<App> {
         ]
     };
     DocPage::of("segmented-control")
-        .once_ui("components/segmentedControl")
         .example(
             Example::new(
                 "segmented-control-basic",
@@ -253,7 +252,6 @@ pub fn dropdown(s: &App, cx: &Cx) -> El<App> {
             .on_press(move |s: &mut App, _| say(s, "dropdown", label))
     };
     DocPage::of("dropdown")
-        .once_ui("components/dropdown")
         .example(
             Example::new(
                 "dropdown-menu",
@@ -419,7 +417,6 @@ pub fn option(s: &App, cx: &Cx) -> El<App> {
     let picks = ["Ada Lovelace", "Grace Hopper", "Alan Turing"];
     let initials = ["AL", "GH", "AT"];
     DocPage::of("option")
-        .once_ui("components/option")
         .example(
             Example::new(
                 "option-parts",
@@ -605,7 +602,6 @@ pub fn context_menu(s: &App, cx: &Cx) -> El<App> {
         .focus_ring(t.colors.focus_ring)
         .w(360.0);
     DocPage::of("context-menu")
-        .once_ui("components/dropdown#context-menu")
         .example(
             Example::new(
                 "context-menu-basic",
@@ -769,7 +765,6 @@ pub fn nav_icon(s: &App, cx: &Cx) -> El<App> {
         );
     }
     DocPage::of("nav-icon")
-        .once_ui("components/navIcon")
         .example(
             Example::new(
                 "nav-icon-basic",
@@ -842,7 +837,6 @@ pub fn scroll_to_top(s: &App, cx: &Cx) -> El<App> {
             .child(button.build(cx).absolute().right(t.spacing.s3).bottom(t.spacing.s3))
     };
     DocPage::of("scroll-to-top")
-        .once_ui("components/scrollToTop")
         .example(
             Example::new(
                 "scroll-to-top-basic",

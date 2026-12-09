@@ -97,7 +97,6 @@ pub fn focus_trap(s: &App, cx: &Cx) -> El<App> {
         st.trap_note.clone()
     };
     DocPage::of("focus-trap")
-        .once_ui("components/focusTrap")
         .example(
             Example::new(
                 "focus-trap-basic",
@@ -215,7 +214,6 @@ pub fn arrow_navigation(s: &App, cx: &Cx) -> El<App> {
         st.picked.map_or("none", |i| ROWS[i])
     );
     DocPage::of("arrow-navigation")
-        .once_ui("hooks/useArrowNavigation")
         .example(
             Example::new(
                 "arrow-nav-roving",
@@ -313,7 +311,6 @@ pub fn visually_hidden(s: &App, cx: &Cx) -> El<App> {
             .build(cx),
         );
     DocPage::of("visually-hidden")
-        .once_ui("components/visuallyHidden")
         .example(
             Example::new("visually-hidden-text", "Words for tools only", inbox)
                 .description("The eye sees an icon and a 3; a screen reader hears \"3 unread messages\".")

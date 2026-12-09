@@ -118,56 +118,51 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,525
-    generic #page-info-tip @280,68,800,509
-     generic @280,68,800,95
+   generic @272,60,816,522
+    generic #page-info-tip @280,68,800,506
+     generic @280,68,800,92
       heading @280,68,800,34 t="InfoTip"
       text @280,110,800,22 t="A small info icon that a Tooltip explains."
-      generic @280,140,800,23
-       generic @280,141.5,64.53,20
-        text @289,144.5,46.53,14 t="Overlays"
-       text @352.53,143.5,81.97,16 t="weft_kit::InfoTip"
-       link #page-info-tip:once-ui @442.5,140,117.25,23 lb="Once UI docs" tab
-        generic @444.5,141,113.25,19
-         text @444.5,141,96.25,19 t="Once UI docs"
-         image @543.27,142.01,16.97,16.97 deco
-        generic @444.5,161,113.25,1
-     generic #info-tip-field @280,187,800,198
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Beside a label"
-       text @301,232,758,18 t="A small icon that explains the word before it, on hover or when the keyboard reaches it."
-      generic @301,262,758,24
-       generic @301,262,758,24
-        text @301,265,56.94,18 t="Rate limit"
-        generic #info-tip-rate @361.94,262,24,24
-         button #info-tip-rate:anchor @361.94,262,24,24 lb="More information" foc tab
-          image @366.94,267,14,14 deco
-      generic @301,298,758,18
-       generic @301,298,758,18
-        text @301,298,7.31,18 t="•"
-        text @316.31,298,742.69,18 t="The sentence is also the icon's description for tools, so it is read without hovering."
-      generic #info-tip-field:code @301,328,758,36
-       button #info-tip-field:code:header @301,328,758,36 lb="Code" tab
-        image #info-tip-field:code:header:chevron @313,339,14,14 deco
-        text @335,338,712,16 t="Code"
-       generic #info-tip-field:code:wrap @301,364,758,0
-     generic #info-tip-open @280,409,800,168
-      generic @301,430,758,22
-       heading @301,430,758,22 t="Side and size"
-      generic @301,464,758,44
-       generic @301,464,758,44
-        text @301,477,59.01,18 t="Retention"
-        generic #info-tip-retention @364.01,472,28,28
-         button #info-tip-retention:anchor @364.01,472,28,28 lb="More information" tab
-          image @371.01,479,14,14 deco
-      generic #info-tip-open:code @301,520,758,36
-       button #info-tip-open:code:header @301,520,758,36 lb="Code" tab
-        image #info-tip-open:code:header:chevron @313,531,14,14 deco
-        text @335,530,712,16 t="Code"
-       generic #info-tip-open:code:wrap @301,556,758,0
- tooltip #info-tip-rate:tip @173.06,231,401.76,26 lb="Requests per minute for each key; the 429 response says when to retry." ovl side="top"
-  generic @185.06,237,377.76,14
-   text @185.06,237,377.76,14 t="Requests per minute for each key; the 429 response says when to retry."
- tooltip #info-tip-retention:tip @397.01,473,215.97,26 lb="Logs older than 30 days are deleted." ovl side="right"
-  generic @409.01,479,191.97,14
-   text @409.01,479,191.97,14 t="Logs older than 30 days are deleted."
+      generic @280,140,800,20
+       generic @280,140,64.53,20
+        text @289,143,46.53,14 t="Overlays"
+       text @352.53,142,81.97,16 t="weft_kit::InfoTip"
+     generic #info-tip-field @280,184,800,198
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Beside a label"
+       text @301,229,758,18 t="A small icon that explains the word before it, on hover or when the keyboard reaches it."
+      generic @301,259,758,24
+       generic @301,259,758,24
+        text @301,262,56.94,18 t="Rate limit"
+        generic #info-tip-rate @361.94,259,24,24
+         button #info-tip-rate:anchor @361.94,259,24,24 lb="More information" foc tab
+          image @366.94,264,14,14 deco
+      generic @301,295,758,18
+       generic @301,295,758,18
+        text @301,295,7.31,18 t="•"
+        text @316.31,295,742.69,18 t="The sentence is also the icon's description for tools, so it is read without hovering."
+      generic #info-tip-field:code @301,325,758,36
+       button #info-tip-field:code:header @301,325,758,36 lb="Code" tab
+        image #info-tip-field:code:header:chevron @313,336,14,14 deco
+        text @335,335,712,16 t="Code"
+       generic #info-tip-field:code:wrap @301,361,758,0
+     generic #info-tip-open @280,406,800,168
+      generic @301,427,758,22
+       heading @301,427,758,22 t="Side and size"
+      generic @301,461,758,44
+       generic @301,461,758,44
+        text @301,474,59.01,18 t="Retention"
+        generic #info-tip-retention @364.01,469,28,28
+         button #info-tip-retention:anchor @364.01,469,28,28 lb="More information" tab
+          image @371.01,476,14,14 deco
+      generic #info-tip-open:code @301,517,758,36
+       button #info-tip-open:code:header @301,517,758,36 lb="Code" tab
+        image #info-tip-open:code:header:chevron @313,528,14,14 deco
+        text @335,527,712,16 t="Code"
+       generic #info-tip-open:code:wrap @301,553,758,0
+ tooltip #info-tip-rate:tip @173.06,228,401.76,26 lb="Requests per minute for each key; the 429 response says when to retry." ovl side="top"
+  generic @185.06,234,377.76,14
+   text @185.06,234,377.76,14 t="Requests per minute for each key; the 429 response says when to retry."
+ tooltip #info-tip-retention:tip @397.01,470,215.97,26 lb="Logs older than 30 days are deleted." ovl side="right"
+  generic @409.01,476,191.97,14
+   text @409.01,476,191.97,14 t="Logs older than 30 days are deleted."

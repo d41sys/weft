@@ -236,96 +236,91 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,650
-    generic #page-heading-nav @280,68,800,634
-     generic @280,68,800,94
+   generic @272,60,816,648
+    generic #page-heading-nav @280,68,800,632
+     generic @280,68,800,92
       heading @280,68,800,34 t="HeadingNav"
       text @280,110,800,22 t="A table of contents with nested headings and a bar on the active one."
-      generic @280,140,800,22
-       generic @280,141,63.6,20
-        text @289,144.5,45.6,13 t="Modules"
-       text @351.6,143,129.2,16 t="weft_kit::AnchorToc"
-       link #page-heading-nav:once-ui @488.8,140,114.84,22 lb="Once UI docs" tab
-        generic @490.8,141,110.84,18
-         text @490.8,141,93.84,18 t="Once UI docs"
-         image @587.15,141.51,16.97,16.97 deco
-        generic @490.8,160,110.84,1
-     generic #heading-nav-toc-example @280,186,800,516
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Table of contents"
-       text @301,231,758,18 t="Nested headings are indented; the bar marks the active one."
-      generic @301,261,758,342
-       generic @301,261,758,342
-        generic @301,261,200,196
-         navigation #heading-nav-toc @301,261,200,166 lb="On this page"
-          link #heading-nav-toc:h:install @301,261,200,26 lb="Install" tab
-           generic @301,265,2,18
-           generic @311,274,0,0
-           text @319,267.5,31.15,13 t="Install"
-          link #heading-nav-toc:h:setup @301,289,200,26 lb="Set up the theme" tab
-           generic @301,293,2,18
-           generic @311,302,0,0
-           text @319,295.5,90.09,13 t="Set up the theme"
-          link #heading-nav-toc:h:tokens @301,317,200,26 lb="Tokens" tab
-           generic @301,321,2,18
-           generic @311,330,12,0
-           text @331,323.5,36.95,13 t="Tokens"
-          link #heading-nav-toc:h:dark @301,345,200,26 lb="Dark mode" tab
-           generic @301,349,2,18
-           generic @311,358,12,0
-           text @331,351.5,59.1,13 t="Dark mode"
-          link #heading-nav-toc:h:usage @301,373,200,26 lb="Usage" tab
-           generic @301,377,2,18
-           generic @311,386,0,0
-           text @319,379.5,33.25,13 t="Usage"
-          link #heading-nav-toc:h:api @301,401,200,26 lb="API" tab
-           generic @301,405,2,18
-           generic @311,414,12,0
-           text @331,407.5,17.54,13 t="API"
-         text #heading-nav-active @301,439,200,18 t="Active: dark"
-        generic @525,261,534,342
-         generic #heading-nav-doc-install @525,261,534,48
-          generic #heading-nav-h-install @525,261,534,26
-           heading @525,261,50.4,26 t="Install"
-           button #heading-nav-h-install:link @581.4,262,24,24 lb="Copy link" tab
-            image @586.4,267,14,14 deco
-          text @525,291,534,18 t="A paragraph of the section, so the headings stand apart."
-         generic #heading-nav-doc-setup @525,321,534,48
-          generic #heading-nav-h-setup @525,321,534,26
-           heading @525,321,143.26,26 t="Set up the theme"
-           button #heading-nav-h-setup:link @674.26,322,24,24 lb="Copy link" tab
-            image @679.26,327,14,14 deco
-          text @525,351,534,18 t="A paragraph of the section, so the headings stand apart."
-         generic #heading-nav-doc-tokens @525,381,534,46
-          generic #heading-nav-h-tokens @525,381,534,24
-           heading @525,382,50.61,22 t="Tokens"
-           button #heading-nav-h-tokens:link @581.61,381,24,24 lb="Copy link" tab
-            image @586.61,386,14,14 deco
-          text @525,409,534,18 t="A paragraph of the section, so the headings stand apart."
-         generic #heading-nav-doc-dark @525,439,534,46
-          generic #heading-nav-h-dark @525,439,534,24
-           heading @525,440,77.69,22 t="Dark mode"
-           button #heading-nav-h-dark:link @608.69,439,24,24 lb="Copy link" tab
-            image @613.69,444,14,14 deco
-          text @525,467,534,18 t="A paragraph of the section, so the headings stand apart."
-         generic #heading-nav-doc-usage @525,497,534,48
-          generic #heading-nav-h-usage @525,497,534,26
-           heading @525,497,53.39,26 t="Usage"
-           button #heading-nav-h-usage:link @584.39,498,24,24 lb="Copy link" tab
-            image @589.39,503,14,14 deco
-          text @525,527,534,18 t="A paragraph of the section, so the headings stand apart."
-         generic #heading-nav-doc-api @525,557,534,46
-          generic #heading-nav-h-api @525,557,534,24
-           heading @525,558,24.35,22 t="API"
-           button #heading-nav-h-api:link @555.35,557,24,24 lb="Copy link" tab
-            image @560.35,562,14,14 deco
-          text @525,585,534,18 t="A paragraph of the section, so the headings stand apart."
-      generic @301,615,758,18
-       generic @301,615,758,18
-        text @301,615,6.06,18 t="•"
-        text @315.06,615,743.94,18 t="TocHeading::from_doc turns a Markdown document's headings into entries."
-      generic #heading-nav-toc-example:code @301,645,758,36
-       button #heading-nav-toc-example:code:header @301,645,758,36 lb="Code" tab
-        image #heading-nav-toc-example:code:header:chevron @313,656,14,14 deco
-        text @335,655,712,16 t="Code"
-       generic #heading-nav-toc-example:code:wrap @301,681,758,0
+      generic @280,140,800,20
+       generic @280,140,63.6,20
+        text @289,143.5,45.6,13 t="Modules"
+       text @351.6,142,129.2,16 t="weft_kit::AnchorToc"
+     generic #heading-nav-toc-example @280,184,800,516
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Table of contents"
+       text @301,229,758,18 t="Nested headings are indented; the bar marks the active one."
+      generic @301,259,758,342
+       generic @301,259,758,342
+        generic @301,259,200,196
+         navigation #heading-nav-toc @301,259,200,166 lb="On this page"
+          link #heading-nav-toc:h:install @301,259,200,26 lb="Install" tab
+           generic @301,263,2,18
+           generic @311,272,0,0
+           text @319,265.5,31.15,13 t="Install"
+          link #heading-nav-toc:h:setup @301,287,200,26 lb="Set up the theme" tab
+           generic @301,291,2,18
+           generic @311,300,0,0
+           text @319,293.5,90.09,13 t="Set up the theme"
+          link #heading-nav-toc:h:tokens @301,315,200,26 lb="Tokens" tab
+           generic @301,319,2,18
+           generic @311,328,12,0
+           text @331,321.5,36.95,13 t="Tokens"
+          link #heading-nav-toc:h:dark @301,343,200,26 lb="Dark mode" tab
+           generic @301,347,2,18
+           generic @311,356,12,0
+           text @331,349.5,59.1,13 t="Dark mode"
+          link #heading-nav-toc:h:usage @301,371,200,26 lb="Usage" tab
+           generic @301,375,2,18
+           generic @311,384,0,0
+           text @319,377.5,33.25,13 t="Usage"
+          link #heading-nav-toc:h:api @301,399,200,26 lb="API" tab
+           generic @301,403,2,18
+           generic @311,412,12,0
+           text @331,405.5,17.54,13 t="API"
+         text #heading-nav-active @301,437,200,18 t="Active: dark"
+        generic @525,259,534,342
+         generic #heading-nav-doc-install @525,259,534,48
+          generic #heading-nav-h-install @525,259,534,26
+           heading @525,259,50.4,26 t="Install"
+           button #heading-nav-h-install:link @581.4,260,24,24 lb="Copy link" tab
+            image @586.4,265,14,14 deco
+          text @525,289,534,18 t="A paragraph of the section, so the headings stand apart."
+         generic #heading-nav-doc-setup @525,319,534,48
+          generic #heading-nav-h-setup @525,319,534,26
+           heading @525,319,143.26,26 t="Set up the theme"
+           button #heading-nav-h-setup:link @674.26,320,24,24 lb="Copy link" tab
+            image @679.26,325,14,14 deco
+          text @525,349,534,18 t="A paragraph of the section, so the headings stand apart."
+         generic #heading-nav-doc-tokens @525,379,534,46
+          generic #heading-nav-h-tokens @525,379,534,24
+           heading @525,380,50.61,22 t="Tokens"
+           button #heading-nav-h-tokens:link @581.61,379,24,24 lb="Copy link" tab
+            image @586.61,384,14,14 deco
+          text @525,407,534,18 t="A paragraph of the section, so the headings stand apart."
+         generic #heading-nav-doc-dark @525,437,534,46
+          generic #heading-nav-h-dark @525,437,534,24
+           heading @525,438,77.69,22 t="Dark mode"
+           button #heading-nav-h-dark:link @608.69,437,24,24 lb="Copy link" tab
+            image @613.69,442,14,14 deco
+          text @525,465,534,18 t="A paragraph of the section, so the headings stand apart."
+         generic #heading-nav-doc-usage @525,495,534,48
+          generic #heading-nav-h-usage @525,495,534,26
+           heading @525,495,53.39,26 t="Usage"
+           button #heading-nav-h-usage:link @584.39,496,24,24 lb="Copy link" tab
+            image @589.39,501,14,14 deco
+          text @525,525,534,18 t="A paragraph of the section, so the headings stand apart."
+         generic #heading-nav-doc-api @525,555,534,46
+          generic #heading-nav-h-api @525,555,534,24
+           heading @525,556,24.35,22 t="API"
+           button #heading-nav-h-api:link @555.35,555,24,24 lb="Copy link" tab
+            image @560.35,560,14,14 deco
+          text @525,583,534,18 t="A paragraph of the section, so the headings stand apart."
+      generic @301,613,758,18
+       generic @301,613,758,18
+        text @301,613,6.06,18 t="•"
+        text @315.06,613,743.94,18 t="TocHeading::from_doc turns a Markdown document's headings into entries."
+      generic #heading-nav-toc-example:code @301,643,758,36
+       button #heading-nav-toc-example:code:header @301,643,758,36 lb="Code" tab
+        image #heading-nav-toc-example:code:header:chevron @313,654,14,14 deco
+        text @335,653,712,16 t="Code"
+       generic #heading-nav-toc-example:code:wrap @301,679,758,0

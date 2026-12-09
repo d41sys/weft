@@ -264,12 +264,12 @@ generic @0,0,1100,900 hov
              generic @637.75,337,20.4,18
               text @637.75,339.5,20.4,13 t="82%"
             generic @932,346,114,0
-          generic @302,364,756,1
-          listitem #gantt-chart-demo:task:audit @302,365,756,36 lb="Visual QA (45%)" hov tab
+          generic @302,364,756,1 hov
+          listitem #gantt-chart-demo:task:audit @302,365,756,36 lb="Visual QA (45%)" tab
            generic @314,369.5,152,27
             text @314,369.5,152,13 t="Visual QA"
             text @314,383.5,152,13 t="Perf"
-           generic @474,365,572,36 hov
+           generic @474,365,572,36
             generic @474,365,572,36
              generic @474,365,143,36
               generic @474,365,1,36
@@ -279,8 +279,8 @@ generic @0,0,1100,900 hov
               generic @760,365,1,36
              generic @903,365,143,36
               generic @903,365,1,36
-            generic @474,365,572,36 hov
-             generic @474,365,377.96,36 hov
+            generic @474,365,572,36
+             generic @474,365,377.96,36
              generic @851.96,365,1.5,36
              generic @853.46,365,192.54,36
             generic @474,383,342,0

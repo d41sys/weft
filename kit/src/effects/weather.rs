@@ -167,7 +167,7 @@ fn bolt(w: f32, h: f32, seed: u64, span: u64) -> Path {
     p
 }
 
-/// Rain, snow, falling leaves or a storm over an area (Once UI's `WeatherFx`). Every piece
+/// Rain, snow, falling leaves or a storm over an area. Every piece
 /// falls on the renderer's own clock, so the view does not run while it plays; a storm's
 /// lightning asks for a view about twelve times a second. Set `playing(false)` when it is out of
 /// view and the window sleeps.

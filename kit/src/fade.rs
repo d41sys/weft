@@ -30,7 +30,7 @@ impl FadeEdge {
 }
 
 /// An overlay along one edge of a box that goes from the colour of the surface behind (the
-/// page by default) to clear (Once UI's `Fade`): content scrolled under it dissolves instead of
+/// page by default) to clear: content scrolled under it dissolves instead of
 /// being cut. Put it in a box that clips; it lies over its edge, `size` px deep, and takes no
 /// presses. A blur ([`Fade::blur`]) also softens what shows through it.
 pub struct Fade {

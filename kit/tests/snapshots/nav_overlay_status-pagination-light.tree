@@ -164,118 +164,113 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,760
-    generic #page-pagination @280,68,800,744
-     generic @280,68,800,94
+   generic @272,60,816,758
+    generic #page-pagination @280,68,800,742
+     generic @280,68,800,92
       heading @280,68,800,34 t="Pagination"
       text @280,110,800,22 t="Previous and next buttons around numbered pages, with an ellipsis where pages are left out."
-      generic @280,140,800,22
-       generic @280,141,75.3,20
-        text @289,144.5,57.3,13 t="Navigation"
-       text @363.3,143,136,16 t="weft_kit::Pagination"
-       link #page-pagination:once-ui @507.3,140,114.84,22 lb="Once UI docs" tab
-        generic @509.3,141,110.84,18
-         text @509.3,141,93.84,18 t="Once UI docs"
-         image @605.66,141.51,16.97,16.97 deco
-        generic @509.3,160,110.84,1
-     generic #pagination-basic @280,186,800,236
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Basic"
-       text @301,231,758,18 t="Previous and next, the pages around the current one, and an ellipsis for the rest."
-      generic @301,261,758,62
-       generic @301,261,758,62
-        navigation #pagination-demo @301,261,758,32 lb="Pagination"
-         button #pagination-demo:prev @301,261,97.54,32 lb="Previous" tab
-          image @313,270,14,14 deco
-          text @333,269,53.54,16 t="Previous"
-         button #pagination-demo:p1 @402.54,261,32,32 lb="Page 1" tab
-          text @415.45,269,6.18,16 t="1"
-         generic @438.54,261,32,32
-          text @449.35,269,10.38,16 t="…"
-         button #pagination-demo:p7 @474.54,261,32,32 lb="Page 7" tab
-          text @486.8,269,7.49,16 t="7"
-         button #pagination-demo:p8 @510.54,261,34.49,32 lb="Page 8" tab
-          text @523.54,269,8.49,16 t="8"
-         button #pagination-demo:p9 @549.03,261,32.42,32 lb="Page 9" tab
-          text @561.03,269,8.42,16 t="9"
-         generic @585.46,261,32,32
-          text @596.27,269,10.38,16 t="…"
-         button #pagination-demo:p20 @621.46,261,40.33,32 lb="Page 20" tab
-          text @633.46,269,16.33,16 t="20"
-         button #pagination-demo:next @665.79,261,72.81,32 lb="Next" tab
-          text @677.79,269,28.81,16 t="Next"
-          image @712.6,270,14,14 deco
-        text #pagination-note @301,305,758,18 t="Page 8 of 20"
-      generic @301,335,758,18
-       generic @301,335,758,18
-        text @301,335,6.06,18 t="•"
-        text @315.06,335,743.94,18 t="Pages count from 1; each is keyed <key>:p<n>."
-      generic #pagination-basic:code @301,365,758,36
-       button #pagination-basic:code:header @301,365,758,36 lb="Code" tab
-        image #pagination-basic:code:header:chevron @313,376,14,14 deco
-        text @335,375,712,16 t="Code"
-       generic #pagination-basic:code:wrap @301,401,758,0
-     generic #pagination-siblings @280,446,800,186
-      generic @301,467,758,22
-       heading @301,467,758,22 t="More siblings"
-      generic @301,501,758,32
-       navigation #pagination-wide @301,501,758,32 lb="Pagination"
-        button #pagination-wide:prev @301,501,97.54,32 lb="Previous" tab
-         image @313,510,14,14 deco
-         text @333,509,53.54,16 t="Previous"
-        button #pagination-wide:p1 @402.54,501,32,32 lb="Page 1" tab
-         text @415.45,509,6.18,16 t="1"
-        generic @438.54,501,32,32
-         text @449.35,509,10.38,16 t="…"
-        button #pagination-wide:p6 @474.54,501,32.42,32 lb="Page 6" tab
-         text @486.54,509,8.42,16 t="6"
-        button #pagination-wide:p7 @510.97,501,32,32 lb="Page 7" tab
-         text @523.22,509,7.49,16 t="7"
-        button #pagination-wide:p8 @546.97,501,34.49,32 lb="Page 8" tab
-         text @559.97,509,8.49,16 t="8"
-        button #pagination-wide:p9 @585.46,501,32.42,32 lb="Page 9" tab
-         text @597.46,509,8.42,16 t="9"
-        button #pagination-wide:p10 @621.88,501,38.56,32 lb="Page 10" tab
-         text @633.88,509,14.56,16 t="10"
-        generic @664.44,501,32,32
-         text @675.25,509,10.38,16 t="…"
-        button #pagination-wide:p20 @700.44,501,40.33,32 lb="Page 20" tab
-         text @712.44,509,16.33,16 t="20"
-        button #pagination-wide:next @744.77,501,72.81,32 lb="Next" tab
-         text @756.77,509,28.81,16 t="Next"
-         image @791.58,510,14,14 deco
-      generic @301,545,758,18
-       generic @301,545,758,18
-        text @301,545,6.06,18 t="•"
-        text @315.06,545,743.94,18 t="siblings is how many pages show on each side of the current one."
-      generic #pagination-siblings:code @301,575,758,36
-       button #pagination-siblings:code:header @301,575,758,36 lb="Code" tab
-        image #pagination-siblings:code:header:chevron @313,586,14,14 deco
-        text @335,585,712,16 t="Code"
-       generic #pagination-siblings:code:wrap @301,611,758,0
-     generic #pagination-short-example @280,656,800,156
-      generic @301,677,758,22
-       heading @301,677,758,22 t="Few pages, own labels"
-      generic @301,711,758,32
-       navigation #pagination-short @301,711,758,32 lb="Pagination"
-        button #pagination-short:prev @301,711,74.51,32 lb="Back" tab
-         image @313,720,14,14 deco
-         text @333,719,30.51,16 t="Back"
-        button #pagination-short:p1 @379.51,711,32,32 lb="Page 1" tab
-         text @392.42,719,6.18,16 t="1"
-        button #pagination-short:p2 @415.51,711,33.96,32 lb="Page 2" tab
-         text @428.51,719,7.96,16 t="2"
-        button #pagination-short:p3 @453.47,711,32.27,32 lb="Page 3" tab
-         text @465.47,719,8.27,16 t="3"
-        generic @489.74,711,32,32
-         text @500.55,719,10.38,16 t="…"
-        button #pagination-short:p5 @525.74,711,32.18,32 lb="Page 5" tab
-         text @537.74,719,8.18,16 t="5"
-        button #pagination-short:next @561.92,711,94.86,32 lb="Forward" tab
-         text @573.92,719,50.86,16 t="Forward"
-         image @630.78,720,14,14 deco
-      generic #pagination-short-example:code @301,755,758,36
-       button #pagination-short-example:code:header @301,755,758,36 lb="Code" tab
-        image #pagination-short-example:code:header:chevron @313,766,14,14 deco
-        text @335,765,712,16 t="Code"
-       generic #pagination-short-example:code:wrap @301,791,758,0
+      generic @280,140,800,20
+       generic @280,140,75.3,20
+        text @289,143.5,57.3,13 t="Navigation"
+       text @363.3,142,136,16 t="weft_kit::Pagination"
+     generic #pagination-basic @280,184,800,236
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Basic"
+       text @301,229,758,18 t="Previous and next, the pages around the current one, and an ellipsis for the rest."
+      generic @301,259,758,62
+       generic @301,259,758,62
+        navigation #pagination-demo @301,259,758,32 lb="Pagination"
+         button #pagination-demo:prev @301,259,97.54,32 lb="Previous" tab
+          image @313,268,14,14 deco
+          text @333,267,53.54,16 t="Previous"
+         button #pagination-demo:p1 @402.54,259,32,32 lb="Page 1" tab
+          text @415.45,267,6.18,16 t="1"
+         generic @438.54,259,32,32
+          text @449.35,267,10.38,16 t="…"
+         button #pagination-demo:p7 @474.54,259,32,32 lb="Page 7" tab
+          text @486.8,267,7.49,16 t="7"
+         button #pagination-demo:p8 @510.54,259,34.49,32 lb="Page 8" tab
+          text @523.54,267,8.49,16 t="8"
+         button #pagination-demo:p9 @549.03,259,32.42,32 lb="Page 9" tab
+          text @561.03,267,8.42,16 t="9"
+         generic @585.46,259,32,32
+          text @596.27,267,10.38,16 t="…"
+         button #pagination-demo:p20 @621.46,259,40.33,32 lb="Page 20" tab
+          text @633.46,267,16.33,16 t="20"
+         button #pagination-demo:next @665.79,259,72.81,32 lb="Next" tab
+          text @677.79,267,28.81,16 t="Next"
+          image @712.6,268,14,14 deco
+        text #pagination-note @301,303,758,18 t="Page 8 of 20"
+      generic @301,333,758,18
+       generic @301,333,758,18
+        text @301,333,6.06,18 t="•"
+        text @315.06,333,743.94,18 t="Pages count from 1; each is keyed <key>:p<n>."
+      generic #pagination-basic:code @301,363,758,36
+       button #pagination-basic:code:header @301,363,758,36 lb="Code" tab
+        image #pagination-basic:code:header:chevron @313,374,14,14 deco
+        text @335,373,712,16 t="Code"
+       generic #pagination-basic:code:wrap @301,399,758,0
+     generic #pagination-siblings @280,444,800,186
+      generic @301,465,758,22
+       heading @301,465,758,22 t="More siblings"
+      generic @301,499,758,32
+       navigation #pagination-wide @301,499,758,32 lb="Pagination"
+        button #pagination-wide:prev @301,499,97.54,32 lb="Previous" tab
+         image @313,508,14,14 deco
+         text @333,507,53.54,16 t="Previous"
+        button #pagination-wide:p1 @402.54,499,32,32 lb="Page 1" tab
+         text @415.45,507,6.18,16 t="1"
+        generic @438.54,499,32,32
+         text @449.35,507,10.38,16 t="…"
+        button #pagination-wide:p6 @474.54,499,32.42,32 lb="Page 6" tab
+         text @486.54,507,8.42,16 t="6"
+        button #pagination-wide:p7 @510.97,499,32,32 lb="Page 7" tab
+         text @523.22,507,7.49,16 t="7"
+        button #pagination-wide:p8 @546.97,499,34.49,32 lb="Page 8" tab
+         text @559.97,507,8.49,16 t="8"
+        button #pagination-wide:p9 @585.46,499,32.42,32 lb="Page 9" tab
+         text @597.46,507,8.42,16 t="9"
+        button #pagination-wide:p10 @621.88,499,38.56,32 lb="Page 10" tab
+         text @633.88,507,14.56,16 t="10"
+        generic @664.44,499,32,32
+         text @675.25,507,10.38,16 t="…"
+        button #pagination-wide:p20 @700.44,499,40.33,32 lb="Page 20" tab
+         text @712.44,507,16.33,16 t="20"
+        button #pagination-wide:next @744.77,499,72.81,32 lb="Next" tab
+         text @756.77,507,28.81,16 t="Next"
+         image @791.58,508,14,14 deco
+      generic @301,543,758,18
+       generic @301,543,758,18
+        text @301,543,6.06,18 t="•"
+        text @315.06,543,743.94,18 t="siblings is how many pages show on each side of the current one."
+      generic #pagination-siblings:code @301,573,758,36
+       button #pagination-siblings:code:header @301,573,758,36 lb="Code" tab
+        image #pagination-siblings:code:header:chevron @313,584,14,14 deco
+        text @335,583,712,16 t="Code"
+       generic #pagination-siblings:code:wrap @301,609,758,0
+     generic #pagination-short-example @280,654,800,156
+      generic @301,675,758,22
+       heading @301,675,758,22 t="Few pages, own labels"
+      generic @301,709,758,32
+       navigation #pagination-short @301,709,758,32 lb="Pagination"
+        button #pagination-short:prev @301,709,74.51,32 lb="Back" tab
+         image @313,718,14,14 deco
+         text @333,717,30.51,16 t="Back"
+        button #pagination-short:p1 @379.51,709,32,32 lb="Page 1" tab
+         text @392.42,717,6.18,16 t="1"
+        button #pagination-short:p2 @415.51,709,33.96,32 lb="Page 2" tab
+         text @428.51,717,7.96,16 t="2"
+        button #pagination-short:p3 @453.47,709,32.27,32 lb="Page 3" tab
+         text @465.47,717,8.27,16 t="3"
+        generic @489.74,709,32,32
+         text @500.55,717,10.38,16 t="…"
+        button #pagination-short:p5 @525.74,709,32.18,32 lb="Page 5" tab
+         text @537.74,717,8.18,16 t="5"
+        button #pagination-short:next @561.92,709,94.86,32 lb="Forward" tab
+         text @573.92,717,50.86,16 t="Forward"
+         image @630.78,718,14,14 deco
+      generic #pagination-short-example:code @301,753,758,36
+       button #pagination-short-example:code:header @301,753,758,36 lb="Code" tab
+        image #pagination-short-example:code:header:chevron @313,764,14,14 deco
+        text @335,763,712,16 t="Code"
+       generic #pagination-short-example:code:wrap @301,789,758,0

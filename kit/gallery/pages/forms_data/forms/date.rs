@@ -63,7 +63,6 @@ pub fn date_input(s: &App, cx: &Cx) -> El<App> {
     };
     let late = st.due.value() < today();
     DocPage::of("date-input")
-        .once_ui("form-controls/dateInput")
         .example(
             Example::new(
                 "date-input-basic",
@@ -164,7 +163,6 @@ pub fn date_picker(s: &App, cx: &Cx) -> El<App> {
     .navigation("Mois précédent", "Mois suivant")
     .today("Aujourd’hui");
     DocPage::of("date-picker")
-        .once_ui("form-controls/datePicker")
         .example(
             Example::new(
                 "date-picker-popover",
@@ -261,7 +259,6 @@ pub fn date_range_picker(s: &App, cx: &Cx) -> El<App> {
     let st = &s.forms_data.forms.date;
     let t = today();
     DocPage::of("date-range-picker")
-        .once_ui("form-controls/datePicker")
         .example(
             Example::new(
                 "date-range-picker-basic",
@@ -306,7 +303,7 @@ pub fn date_range_picker(s: &App, cx: &Cx) -> El<App> {
     .on_change(|s: &mut App, _, r| s.range = r)
     .build(cx)"#,
             )
-            .note("Once UI 3.0 folds this into DatePicker; here it is its own part."),
+            .note("Also a part of DatePicker; here it is on its own."),
         )
         .build(s, cx)
 }

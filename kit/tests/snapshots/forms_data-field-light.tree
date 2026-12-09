@@ -194,67 +194,62 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,708
-    generic #page-field @280,68,800,692
-     generic @280,68,800,94
+   generic @272,60,816,706
+    generic #page-field @280,68,800,690
+     generic @280,68,800,92
       heading @280,68,800,34 t="Field"
       text @280,110,800,22 t="A name, a control, and a line under it."
-      generic @280,140,800,22
-       generic @280,141,92.59,20
-        text @289,144.5,74.59,13 t="Form controls"
-       text @380.59,143,102,16 t="weft_kit::Field"
-       link #page-field:once-ui @490.59,140,114.84,22 lb="Once UI docs" tab
-        generic @492.59,141,110.84,18
-         text @492.59,141,93.84,18 t="Once UI docs"
-         image @588.95,141.51,16.97,16.97 deco
-        generic @492.59,160,110.84,1
-     generic #field-basic @280,186,800,250
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Label, help and error"
-       text @301,231,758,18 t="Type two letters to see the error take the help line's place."
-      generic @301,261,758,76
-       group #field-handle @301,261,360,76 lb="Handle"
-        generic @301,261,360,16
-         text #field-handle:label @301,261,43.75,16 t="Handle"
-         generic @348.75,266.5,5,5
-        group #field-handle-input @301,281,360,36 lb="Handle"
-         generic @302,282,35.02,34
-          text @314,291.5,11.02,15 t="@"
-         generic @337.02,282,1,34
-         generic @338.02,282,321.98,34
-          textbox #field-handle-input:input @349.02,282,299.98,34 lb="Handle" v="ab" ph="ada" sel=[2,2] caret=2 foc tab sc=0,0,0,0 end
-        alert #field-handle:error @301,321,360,16 t="Use at least 3 characters."
-      generic @301,349,758,18
-       generic @301,349,758,18
-        text @301,349,6.06,18 t="•"
-        text @315.06,349,743.94,18 t="The line under the control is its description for assistive tools, and the error marks it invalid."
-      generic #field-basic:code @301,379,758,36
-       button #field-basic:code:header @301,379,758,36 lb="Code" tab
-        image #field-basic:code:header:chevron @313,390,14,14 deco
-        text @335,389,712,16 t="Code"
-       generic #field-basic:code:wrap @301,415,758,0
-     generic #field-controls @280,460,800,300
-      generic @301,481,758,22
-       heading @301,481,758,22 t="Around any control"
-      generic @301,515,758,176
-       generic @301,515,758,176
-        group #field-about @301,515,758,124 lb="About"
-         generic @301,515,758,16
-          text #field-about:label @301,515,37.39,16 t="About"
-         generic @301,535,758,84 lb="About"
-          textbox #field-about-area:area @314,542,732,70 lb="About" v="" multi tab sc=0,0,0,0 end
-         text #field-about:help @301,623,758,16 t="Markdown is fine."
-        group #field-sync @301,651,758,40 lb="Sync"
-         generic @301,651,758,16
-          text #field-sync:label @301,651,30.68,16 t="Sync"
-         switch #field-sync-switch @301,671,758,20 lb="Sync" ck=false tab
-          generic @301,671,36,20
-           generic #field-sync-switch:pre @304,681,0,0
-           generic #field-sync-switch:knob @304,674,14,14
-           generic #field-sync-switch:post @318,681,16,0
-          text @345,672,168.22,18 t="Keep this device in sync"
-      generic #field-controls:code @301,703,758,36
-       button #field-controls:code:header @301,703,758,36 lb="Code" tab
-        image #field-controls:code:header:chevron @313,714,14,14 deco
-        text @335,713,712,16 t="Code"
-       generic #field-controls:code:wrap @301,739,758,0
+      generic @280,140,800,20
+       generic @280,140,92.59,20
+        text @289,143.5,74.59,13 t="Form controls"
+       text @380.59,142,102,16 t="weft_kit::Field"
+     generic #field-basic @280,184,800,250
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Label, help and error"
+       text @301,229,758,18 t="Type two letters to see the error take the help line's place."
+      generic @301,259,758,76
+       group #field-handle @301,259,360,76 lb="Handle"
+        generic @301,259,360,16
+         text #field-handle:label @301,259,43.75,16 t="Handle"
+         generic @348.75,264.5,5,5
+        group #field-handle-input @301,279,360,36 lb="Handle"
+         generic @302,280,35.02,34
+          text @314,289.5,11.02,15 t="@"
+         generic @337.02,280,1,34
+         generic @338.02,280,321.98,34
+          textbox #field-handle-input:input @349.02,280,299.98,34 lb="Handle" v="ab" ph="ada" sel=[2,2] caret=2 foc tab sc=0,0,0,0 end
+        alert #field-handle:error @301,319,360,16 t="Use at least 3 characters."
+      generic @301,347,758,18
+       generic @301,347,758,18
+        text @301,347,6.06,18 t="•"
+        text @315.06,347,743.94,18 t="The line under the control is its description for assistive tools, and the error marks it invalid."
+      generic #field-basic:code @301,377,758,36
+       button #field-basic:code:header @301,377,758,36 lb="Code" tab
+        image #field-basic:code:header:chevron @313,388,14,14 deco
+        text @335,387,712,16 t="Code"
+       generic #field-basic:code:wrap @301,413,758,0
+     generic #field-controls @280,458,800,300
+      generic @301,479,758,22
+       heading @301,479,758,22 t="Around any control"
+      generic @301,513,758,176
+       generic @301,513,758,176
+        group #field-about @301,513,758,124 lb="About"
+         generic @301,513,758,16
+          text #field-about:label @301,513,37.39,16 t="About"
+         generic @301,533,758,84 lb="About"
+          textbox #field-about-area:area @314,540,732,70 lb="About" v="" multi tab sc=0,0,0,0 end
+         text #field-about:help @301,621,758,16 t="Markdown is fine."
+        group #field-sync @301,649,758,40 lb="Sync"
+         generic @301,649,758,16
+          text #field-sync:label @301,649,30.68,16 t="Sync"
+         switch #field-sync-switch @301,669,758,20 lb="Sync" ck=false tab
+          generic @301,669,36,20
+           generic #field-sync-switch:pre @304,679,0,0
+           generic #field-sync-switch:knob @304,672,14,14
+           generic #field-sync-switch:post @318,679,16,0
+          text @345,670,168.22,18 t="Keep this device in sync"
+      generic #field-controls:code @301,701,758,36
+       button #field-controls:code:header @301,701,758,36 lb="Code" tab
+        image #field-controls:code:header:chevron @313,712,14,14 deco
+        text @335,711,712,16 t="Code"
+       generic #field-controls:code:wrap @301,737,758,0

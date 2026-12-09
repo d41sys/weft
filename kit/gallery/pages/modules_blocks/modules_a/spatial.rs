@@ -55,7 +55,6 @@ pub fn map(s: &App, cx: &Cx) -> El<App> {
         .as_deref()
         .map_or("No pin chosen".to_string(), |id| format!("Chose {id}"));
     DocPage::of("map")
-        .once_ui("modules/map")
         .example(
             Example::new(
                 "map-pins",
@@ -142,7 +141,6 @@ pub fn canvas(s: &App, cx: &Cx) -> El<App> {
     };
     let b = m.transform;
     DocPage::of("canvas")
-        .once_ui("modules/canvas")
         .example(
             Example::new(
                 "canvas-board",
@@ -265,7 +263,6 @@ pub fn scene(s: &App, cx: &Cx) -> El<App> {
     let mesh = Rc::clone(&m.meshes[m.mesh]);
     let triangles = mesh.triangle_count();
     DocPage::of("scene")
-        .once_ui("modules/scene")
         .example(
             Example::new(
                 "scene-orbit",
@@ -440,7 +437,6 @@ pub fn schematic(s: &App, cx: &Cx) -> El<App> {
         format!("Selected: {}", m.schematic.selection.join(", "))
     };
     DocPage::of("schematic")
-        .once_ui("components/schematic")
         .example(
             Example::new(
                 "schematic-process",

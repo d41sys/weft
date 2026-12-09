@@ -35,7 +35,7 @@ pub fn masonry_columns(heights: &[f32], columns: usize, gap: f32) -> Vec<Vec<usi
     out
 }
 
-/// Children laid out in two directions (Once UI's `Grid`): equal columns, as many as
+/// Children laid out in two directions: equal columns, as many as
 /// [`Grid::columns`] says at the window's [`Breakpoint`], or as many as fit at
 /// [`Grid::min_column_width`]; a breakpoint's own column count wins over that at its width.
 ///

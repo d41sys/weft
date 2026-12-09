@@ -116,103 +116,98 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,12
+  generic #content-scroll @272,60,816,828 sc=0,0,0,10
    generic #content-top @272,60,816,0
-   generic @272,60,816,840
-    generic #page-tooltip @280,68,800,824
-     generic @280,68,800,94
+   generic @272,60,816,838
+    generic #page-tooltip @280,68,800,822
+     generic @280,68,800,92
       heading @280,68,800,34 t="Tooltip"
       text @280,110,800,22 t="A compact floating tooltip anchored to a trigger element."
-      generic @280,140,800,22
-       generic @280,141,64.71,20
-        text @289,144.5,46.71,13 t="Overlays"
-       text @352.71,143,115.6,16 t="weft_kit::Tooltip"
-       link #page-tooltip:once-ui @476.31,140,114.84,22 lb="Once UI docs" tab
-        generic @478.31,141,110.84,18
-         text @478.31,141,93.84,18 t="Once UI docs"
-         image @574.67,141.51,16.97,16.97 deco
-        generic @478.31,160,110.84,1
-     generic #tooltip-hover @280,186,800,210
-      generic @301,207,758,42
-       heading @301,207,758,22 t="On hover and focus"
-       text @301,231,758,18 t="It opens after the pointer rests a moment, at once for the keyboard, and Escape closes it."
-      generic @301,261,758,36
-       generic @301,261,758,36
-        generic #tooltip-live @301,261,36,36
-         button #tooltip-live:anchor @301,261,36,36 lb="Copy link" foc tab
-          image @311,271,16,16 deco
-      generic @301,309,758,18
-       generic @301,309,758,18
-        text @301,309,6.06,18 t="•"
-        text @315.06,309,743.94,18 t="Keep a TooltipModel in the state; the trigger is rekeyed <key>:anchor and the tip is <key>:tip."
-      generic #tooltip-hover:code @301,339,758,36
-       button #tooltip-hover:code:header @301,339,758,36 lb="Code" tab
-        image #tooltip-hover:code:header:chevron @313,350,14,14 deco
-        text @335,349,712,16 t="Code"
-       generic #tooltip-hover:code:wrap @301,375,758,0
-     generic #tooltip-sides @280,420,800,240
-      generic @301,441,758,42
-       heading @301,441,758,22 t="Sides"
-       text @301,465,758,18 t="side picks where it opens when there is room; open(true) holds it open."
-      generic @301,495,758,96
-       generic @301,495,758,96
-        generic #tooltip-top @392.11,527,46.82,32
-         button #tooltip-top:anchor @392.11,527,46.82,32 lb="Top" tab
-          text @404.11,535,22.82,16 t="Top"
-        generic #tooltip-right @557.13,527,56.62,32
-         button #tooltip-right:anchor @557.13,527,56.62,32 lb="Right" tab
-          text @569.13,535,32.62,16 t="Right"
-        generic #tooltip-bottom @731.96,527,69.36,32
-         button #tooltip-bottom:anchor @731.96,527,69.36,32 lb="Bottom" tab
-          text @743.96,535,45.36,16 t="Bottom"
-        generic #tooltip-left @919.53,527,48.36,32
-         button #tooltip-left:anchor @919.53,527,48.36,32 lb="Left" tab
-          text @931.53,535,24.36,16 t="Left"
-      generic #tooltip-sides:code @301,603,758,36
-       button #tooltip-sides:code:header @301,603,758,36 lb="Code" tab
-        image #tooltip-sides:code:header:chevron @313,614,14,14 deco
-        text @335,613,712,16 t="Code"
-       generic #tooltip-sides:code:wrap @301,639,758,0
-     generic #tooltip-rich @280,684,800,208
-      generic @301,705,758,42
-       heading @301,705,758,22 t="Shortcut and description"
-       text @301,729,758,18 t="A shortcut shows after the words; a description turns it into a small card."
-      generic @301,759,758,64
-       generic @301,759,758,64
-        generic #tooltip-shortcut @317,775,53.79,32
-         button #tooltip-shortcut:anchor @317,775,53.79,32 lb="Save" tab
-          text @329,783,29.79,16 t="Save"
-        generic #tooltip-description @590.79,775,67.12,32
-         button #tooltip-description:anchor @590.79,775,67.12,32 lb="Deploy" tab
-          text @602.79,783,43.12,16 t="Deploy"
-      generic #tooltip-rich:code @301,835,758,36
-       button #tooltip-rich:code:header @301,835,758,36 lb="Code" tab
-        image #tooltip-rich:code:header:chevron @313,846,14,14 deco
-        text @335,845,712,16 t="Code"
-       generic #tooltip-rich:code:wrap @301,871,758,0
- tooltip #tooltip-top:tip @393.67,497,43.69,25 lb="Top" ovl side="top"
-  generic @405.67,503,19.69,13
-   text @405.67,503,19.69,13 t="Top"
- tooltip #tooltip-right:tip @618.75,530.5,52.24,25 lb="Right" ovl side="right"
-  generic @630.75,536.5,28.24,13
-   text @630.75,536.5,28.24,13 t="Right"
- tooltip #tooltip-bottom:tip @735.06,564,63.16,25 lb="Bottom" ovl side="bottom"
-  generic @747.06,570,39.16,13
-   text @747.06,570,39.16,13 t="Bottom"
- tooltip #tooltip-left:tip @869.41,530.5,45.13,25 lb="Left" ovl side="left"
-  generic @881.41,536.5,21.13,13
-   text @881.41,536.5,21.13,13 t="Left"
- tooltip #tooltip-shortcut:tip @375.79,778.5,78.26,25 lb="Save" ovl side="right"
-  generic @387.79,784.5,54.26,13
-   text @387.79,784.5,25.72,13 t="Save"
-   group @421.51,784.5,20.54,13 lb="⌘ S" t="⌘ S"
- tooltip #tooltip-description:tip @662.91,757.5,240,67 lb="Deploy to production" ovl side="right"
-  generic @675.91,766.5,214,49
-   generic @675.91,766.5,214,20
-    text @675.91,770,112.78,13 t="Deploy to production"
-    group @796.69,766.5,45.39,20 lb="⌘ D"
-     generic @796.69,766.5,22.25,20
-      text @802.69,770,10.25,13 t="⌘"
-     generic @821.94,766.5,20.14,20
-      text @827.94,770,8.14,13 t="D"
-   text @675.91,789.5,214,26 t="Builds main and moves the live alias when the checks pass."
+      generic @280,140,800,20
+       generic @280,140,64.71,20
+        text @289,143.5,46.71,13 t="Overlays"
+       text @352.71,142,115.6,16 t="weft_kit::Tooltip"
+     generic #tooltip-hover @280,184,800,210
+      generic @301,205,758,42
+       heading @301,205,758,22 t="On hover and focus"
+       text @301,229,758,18 t="It opens after the pointer rests a moment, at once for the keyboard, and Escape closes it."
+      generic @301,259,758,36
+       generic @301,259,758,36
+        generic #tooltip-live @301,259,36,36
+         button #tooltip-live:anchor @301,259,36,36 lb="Copy link" foc tab
+          image @311,269,16,16 deco
+      generic @301,307,758,18
+       generic @301,307,758,18
+        text @301,307,6.06,18 t="•"
+        text @315.06,307,743.94,18 t="Keep a TooltipModel in the state; the trigger is rekeyed <key>:anchor and the tip is <key>:tip."
+      generic #tooltip-hover:code @301,337,758,36
+       button #tooltip-hover:code:header @301,337,758,36 lb="Code" tab
+        image #tooltip-hover:code:header:chevron @313,348,14,14 deco
+        text @335,347,712,16 t="Code"
+       generic #tooltip-hover:code:wrap @301,373,758,0
+     generic #tooltip-sides @280,418,800,240
+      generic @301,439,758,42
+       heading @301,439,758,22 t="Sides"
+       text @301,463,758,18 t="side picks where it opens when there is room; open(true) holds it open."
+      generic @301,493,758,96
+       generic @301,493,758,96
+        generic #tooltip-top @392.11,525,46.82,32
+         button #tooltip-top:anchor @392.11,525,46.82,32 lb="Top" tab
+          text @404.11,533,22.82,16 t="Top"
+        generic #tooltip-right @557.13,525,56.62,32
+         button #tooltip-right:anchor @557.13,525,56.62,32 lb="Right" tab
+          text @569.13,533,32.62,16 t="Right"
+        generic #tooltip-bottom @731.96,525,69.36,32
+         button #tooltip-bottom:anchor @731.96,525,69.36,32 lb="Bottom" tab
+          text @743.96,533,45.36,16 t="Bottom"
+        generic #tooltip-left @919.53,525,48.36,32
+         button #tooltip-left:anchor @919.53,525,48.36,32 lb="Left" tab
+          text @931.53,533,24.36,16 t="Left"
+      generic #tooltip-sides:code @301,601,758,36
+       button #tooltip-sides:code:header @301,601,758,36 lb="Code" tab
+        image #tooltip-sides:code:header:chevron @313,612,14,14 deco
+        text @335,611,712,16 t="Code"
+       generic #tooltip-sides:code:wrap @301,637,758,0
+     generic #tooltip-rich @280,682,800,208
+      generic @301,703,758,42
+       heading @301,703,758,22 t="Shortcut and description"
+       text @301,727,758,18 t="A shortcut shows after the words; a description turns it into a small card."
+      generic @301,757,758,64
+       generic @301,757,758,64
+        generic #tooltip-shortcut @317,773,53.79,32
+         button #tooltip-shortcut:anchor @317,773,53.79,32 lb="Save" tab
+          text @329,781,29.79,16 t="Save"
+        generic #tooltip-description @590.79,773,67.12,32
+         button #tooltip-description:anchor @590.79,773,67.12,32 lb="Deploy" tab
+          text @602.79,781,43.12,16 t="Deploy"
+      generic #tooltip-rich:code @301,833,758,36
+       button #tooltip-rich:code:header @301,833,758,36 lb="Code" tab
+        image #tooltip-rich:code:header:chevron @313,844,14,14 deco
+        text @335,843,712,16 t="Code"
+       generic #tooltip-rich:code:wrap @301,869,758,0
+ tooltip #tooltip-top:tip @393.67,495,43.69,25 lb="Top" ovl side="top"
+  generic @405.67,501,19.69,13
+   text @405.67,501,19.69,13 t="Top"
+ tooltip #tooltip-right:tip @618.75,528.5,52.24,25 lb="Right" ovl side="right"
+  generic @630.75,534.5,28.24,13
+   text @630.75,534.5,28.24,13 t="Right"
+ tooltip #tooltip-bottom:tip @735.06,562,63.16,25 lb="Bottom" ovl side="bottom"
+  generic @747.06,568,39.16,13
+   text @747.06,568,39.16,13 t="Bottom"
+ tooltip #tooltip-left:tip @869.41,528.5,45.13,25 lb="Left" ovl side="left"
+  generic @881.41,534.5,21.13,13
+   text @881.41,534.5,21.13,13 t="Left"
+ tooltip #tooltip-shortcut:tip @375.79,776.5,78.26,25 lb="Save" ovl side="right"
+  generic @387.79,782.5,54.26,13
+   text @387.79,782.5,25.72,13 t="Save"
+   group @421.51,782.5,20.54,13 lb="⌘ S" t="⌘ S"
+ tooltip #tooltip-description:tip @662.91,755.5,240,67 lb="Deploy to production" ovl side="right"
+  generic @675.91,764.5,214,49
+   generic @675.91,764.5,214,20
+    text @675.91,768,112.78,13 t="Deploy to production"
+    group @796.69,764.5,45.39,20 lb="⌘ D"
+     generic @796.69,764.5,22.25,20
+      text @802.69,768,10.25,13 t="⌘"
+     generic @821.94,764.5,20.14,20
+      text @827.94,768,8.14,13 t="D"
+   text @675.91,787.5,214,26 t="Builds main and moves the live alias when the checks pass."

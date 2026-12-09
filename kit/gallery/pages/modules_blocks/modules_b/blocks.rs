@@ -138,7 +138,6 @@ fn bl(s: &mut App) -> &mut BlocksState {
 pub fn hero_section(s: &App, cx: &Cx) -> El<App> {
     let b = &s.modules_blocks.modules_b.blocks;
     DocPage::of("hero-section")
-        .once_ui("components/pageSections")
         .example(
             Example::new(
                 "hero-section-launch",
@@ -217,7 +216,6 @@ pub fn hero_section(s: &App, cx: &Cx) -> El<App> {
 pub fn cta_banner(s: &App, cx: &Cx) -> El<App> {
     let b = &s.modules_blocks.modules_b.blocks;
     DocPage::of("cta-banner")
-        .once_ui("components/pageSections")
         .example(
             Example::new(
                 "cta-banner-split",
@@ -314,7 +312,6 @@ fn footer_columns() -> [FooterColumn; 3] {
 pub fn family_footer(s: &App, cx: &Cx) -> El<App> {
     let b = &s.modules_blocks.modules_b.blocks;
     DocPage::of("family-footer")
-        .once_ui("components/familyFooter")
         .example(
             Example::new(
                 "family-footer-family",
@@ -387,7 +384,6 @@ pub fn family_footer(s: &App, cx: &Cx) -> El<App> {
 
 pub fn testimonial_grid(s: &App, cx: &Cx) -> El<App> {
     DocPage::of("testimonial-grid")
-        .once_ui("components/pageSections")
         .example(
             Example::new(
                 "testimonial-grid-basic",

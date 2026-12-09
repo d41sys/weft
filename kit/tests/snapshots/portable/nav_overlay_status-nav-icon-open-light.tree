@@ -164,67 +164,62 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,693
-    generic #page-nav-icon @280,68,800,677
-     generic @280,68,800,95
+   generic @272,60,816,690
+    generic #page-nav-icon @280,68,800,674
+     generic @280,68,800,92
       heading @280,68,800,34 t="NavIcon"
       text @280,110,800,22 t="The menu button of a narrow header."
-      generic @280,140,800,23
-       generic @280,141.5,74.33,20
-        text @289,144.5,56.33,14 t="Navigation"
-       text @362.33,143.5,89.41,16 t="weft_kit::NavIcon"
-       link #page-nav-icon:once-ui @459.73,140,117.25,23 lb="Once UI docs" tab
-        generic @461.73,141,113.25,19
-         text @461.73,141,96.25,19 t="Once UI docs"
-         image @560.5,142.01,16.97,16.97 deco
-        generic @461.73,161,113.25,1
-     generic #nav-icon-basic @280,187,800,350
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Basic"
-       text @301,232,758,18 t="Three lines that fold into a cross while the menu is open."
-      generic @301,262,758,176
-       generic @301,262,758,176
-        generic @301,262,758,36
-         button #nav-icon-menu @301,262,36,36 lb="Menu" tab
-          image @311,272,16,16 deco
-         text @345,271,28.35,18 t="Weft"
-        generic #nav-icon-panel @301,310,240,98
-         generic @306,315,230,88
-          option #nav-icon-link-home @306,315,230,28 lb="Home" tab
-           text @316,321,210,16 t="Home"
-          option #nav-icon-link-pricing @306,345,230,28 lb="Pricing" tab
-           text @316,351,210,16 t="Pricing"
-          option #nav-icon-link-docs @306,375,230,28 lb="Docs" tab
-           text @316,381,210,16 t="Docs"
-        text #nav-icon-note @301,420,758,18 t="Menu open"
-      generic @301,450,758,18
-       generic @301,450,758,18
-        text @301,450,7.31,18 t="•"
-        text @316.31,450,742.69,18 t="Tools hear a button that opens a menu and whether it is open; it stays still under reduced motion."
-      generic #nav-icon-basic:code @301,480,758,36
-       button #nav-icon-basic:code:header @301,480,758,36 lb="Code" tab
-        image #nav-icon-basic:code:header:chevron @313,491,14,14 deco
-        text @335,490,712,16 t="Code"
-       generic #nav-icon-basic:code:wrap @301,516,758,0
-     generic #nav-icon-sizes @280,561,800,184
-      generic @301,582,758,22
-       heading @301,582,758,22 t="Sizes"
-      generic @301,616,758,60
-       generic @301,616,758,60
-        generic @301,620,32,52
-         button #nav-icon-small @301,620,32,32 lb="Menu" tab
-          image @310,629,14,14 deco
-         text @303.53,656,26.95,16 t="small"
-        generic @349,618,41.59,56
-         button #nav-icon-medium @351.79,618,36,36 lb="Menu" tab
-          image @361.79,628,16,16 deco
-         text @349,658,41.59,16 t="medium"
-        generic @406.59,616,40,60
-         button #nav-icon-large @406.59,616,40,40 lb="Menu" tab
-          image @417.59,627,18,18 deco
-         text @413.61,660,25.96,16 t="large"
-      generic #nav-icon-sizes:code @301,688,758,36
-       button #nav-icon-sizes:code:header @301,688,758,36 lb="Code" tab
-        image #nav-icon-sizes:code:header:chevron @313,699,14,14 deco
-        text @335,698,712,16 t="Code"
-       generic #nav-icon-sizes:code:wrap @301,724,758,0
+      generic @280,140,800,20
+       generic @280,140,74.33,20
+        text @289,143,56.33,14 t="Navigation"
+       text @362.33,142,89.41,16 t="weft_kit::NavIcon"
+     generic #nav-icon-basic @280,184,800,350
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Basic"
+       text @301,229,758,18 t="Three lines that fold into a cross while the menu is open."
+      generic @301,259,758,176
+       generic @301,259,758,176
+        generic @301,259,758,36
+         button #nav-icon-menu @301,259,36,36 lb="Menu" tab
+          image @311,269,16,16 deco
+         text @345,268,28.35,18 t="Weft"
+        generic #nav-icon-panel @301,307,240,98
+         generic @306,312,230,88
+          option #nav-icon-link-home @306,312,230,28 lb="Home" tab
+           text @316,318,210,16 t="Home"
+          option #nav-icon-link-pricing @306,342,230,28 lb="Pricing" tab
+           text @316,348,210,16 t="Pricing"
+          option #nav-icon-link-docs @306,372,230,28 lb="Docs" tab
+           text @316,378,210,16 t="Docs"
+        text #nav-icon-note @301,417,758,18 t="Menu open"
+      generic @301,447,758,18
+       generic @301,447,758,18
+        text @301,447,7.31,18 t="•"
+        text @316.31,447,742.69,18 t="Tools hear a button that opens a menu and whether it is open; it stays still under reduced motion."
+      generic #nav-icon-basic:code @301,477,758,36
+       button #nav-icon-basic:code:header @301,477,758,36 lb="Code" tab
+        image #nav-icon-basic:code:header:chevron @313,488,14,14 deco
+        text @335,487,712,16 t="Code"
+       generic #nav-icon-basic:code:wrap @301,513,758,0
+     generic #nav-icon-sizes @280,558,800,184
+      generic @301,579,758,22
+       heading @301,579,758,22 t="Sizes"
+      generic @301,613,758,60
+       generic @301,613,758,60
+        generic @301,617,32,52
+         button #nav-icon-small @301,617,32,32 lb="Menu" tab
+          image @310,626,14,14 deco
+         text @303.53,653,26.95,16 t="small"
+        generic @349,615,41.59,56
+         button #nav-icon-medium @351.79,615,36,36 lb="Menu" tab
+          image @361.79,625,16,16 deco
+         text @349,655,41.59,16 t="medium"
+        generic @406.59,613,40,60
+         button #nav-icon-large @406.59,613,40,40 lb="Menu" tab
+          image @417.59,624,18,18 deco
+         text @413.61,657,25.96,16 t="large"
+      generic #nav-icon-sizes:code @301,685,758,36
+       button #nav-icon-sizes:code:header @301,685,758,36 lb="Code" tab
+        image #nav-icon-sizes:code:header:chevron @313,696,14,14 deco
+        text @335,695,712,16 t="Code"
+       generic #nav-icon-sizes:code:wrap @301,721,758,0

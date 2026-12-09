@@ -41,7 +41,6 @@ pub fn smart_link(s: &App, cx: &Cx) -> El<App> {
         ("none", "Never underlined", LinkUnderline::None),
     ];
     DocPage::of("smart-link")
-        .once_ui("components/smartLink")
         .example(
             Example::new(
                 "smart-link-variants",
@@ -120,7 +119,6 @@ Link::new("source", "Source on GitHub")
 pub fn button(s: &App, cx: &Cx) -> El<App> {
     let m = model(s);
     DocPage::of("button")
-        .once_ui("components/button")
         .example(
             Example::new(
                 "button-variants",
@@ -278,7 +276,6 @@ pub fn icon_button(s: &App, cx: &Cx) -> El<App> {
         Builtin::Trash,
     ];
     DocPage::of("icon-button")
-        .once_ui("components/iconButton")
         .example(
             Example::new(
                 "icon-button-variants",
@@ -381,7 +378,6 @@ pub fn toggle_button(s: &App, cx: &Cx) -> El<App> {
         ("underline", "Underline", Builtin::Underline, m.underline),
     ];
     DocPage::of("toggle-button")
-        .once_ui("components/toggleButton")
         .example(
             Example::new(
                 "toggle-button-icons",
@@ -835,7 +831,6 @@ pub fn confirm_button(s: &App, cx: &Cx) -> El<App> {
             })
     };
     DocPage::of("confirm-button")
-        .once_ui("components/confirmButton")
         .example(
             Example::new(
                 "confirm-button-basic",
@@ -1065,7 +1060,6 @@ pub fn arrow(s: &App, cx: &Cx) -> El<App> {
             .w(240.0)
     };
     DocPage::of("arrow")
-        .once_ui("components/arrow")
         .example(
             Example::new(
                 "arrow-hover",

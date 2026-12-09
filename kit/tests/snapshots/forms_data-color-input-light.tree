@@ -194,39 +194,34 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,374
-    generic #page-color-input @280,68,800,358
-     generic @280,68,800,94
+   generic @272,60,816,372
+    generic #page-color-input @280,68,800,356
+     generic @280,68,800,92
       heading @280,68,800,34 t="ColorInput"
       text @280,110,800,22 t="A colour typed as text, with a swatch."
-      generic @280,140,800,22
-       generic @280,141,92.59,20
-        text @289,144.5,74.59,13 t="Form controls"
-       text @380.59,143,136,16 t="weft_kit::ColorInput"
-       link #page-color-input:once-ui @524.59,140,114.84,22 lb="Once UI docs" tab
-        generic @526.59,141,110.84,18
-         text @526.59,141,93.84,18 t="Once UI docs"
-         image @622.95,141.51,16.97,16.97 deco
-        generic @526.59,160,110.84,1
-     generic #color-input-basic @280,186,800,240
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Typed or picked"
-       text @301,231,758,18 t="Type a colour in HEX, RGB or HSL, or press the swatch for a picker."
-      generic @301,261,758,66
-       generic @301,261,758,66
-        generic #color-input-tint @301,261,320,36
-         generic #color-input-tint:shell @301,261,320,36
-          button #color-input-tint:swatch @308,268,22,22 lb="Open color picker" tab
-          textbox #color-input-tint:input @338,262,229.15,34 lb="Accent tint" v="#F43F5E" sel=[7,7] caret=7 foc tab sc=0,0,0,0 end
-          button #color-input-tint:fmt @575.15,267,38.85,24 lb="Switch color format" tab
-           text @583.15,272.5,22.85,13 t="HEX"
-        text #color-input-readout @301,309,758,18 t="Tint #F43F5E"
-      generic @301,339,758,18
-       generic @301,339,758,18
-        text @301,339,6.06,18 t="•"
-        text @315.06,339,743.94,18 t="The pill after the text cycles the format it is written in."
-      generic #color-input-basic:code @301,369,758,36
-       button #color-input-basic:code:header @301,369,758,36 lb="Code" tab
-        image #color-input-basic:code:header:chevron @313,380,14,14 deco
-        text @335,379,712,16 t="Code"
-       generic #color-input-basic:code:wrap @301,405,758,0
+      generic @280,140,800,20
+       generic @280,140,92.59,20
+        text @289,143.5,74.59,13 t="Form controls"
+       text @380.59,142,136,16 t="weft_kit::ColorInput"
+     generic #color-input-basic @280,184,800,240
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Typed or picked"
+       text @301,229,758,18 t="Type a colour in HEX, RGB or HSL, or press the swatch for a picker."
+      generic @301,259,758,66
+       generic @301,259,758,66
+        generic #color-input-tint @301,259,320,36
+         generic #color-input-tint:shell @301,259,320,36
+          button #color-input-tint:swatch @308,266,22,22 lb="Open color picker" tab
+          textbox #color-input-tint:input @338,260,229.15,34 lb="Accent tint" v="#F43F5E" sel=[7,7] caret=7 foc tab sc=0,0,0,0 end
+          button #color-input-tint:fmt @575.15,265,38.85,24 lb="Switch color format" tab
+           text @583.15,270.5,22.85,13 t="HEX"
+        text #color-input-readout @301,307,758,18 t="Tint #F43F5E"
+      generic @301,337,758,18
+       generic @301,337,758,18
+        text @301,337,6.06,18 t="•"
+        text @315.06,337,743.94,18 t="The pill after the text cycles the format it is written in."
+      generic #color-input-basic:code @301,367,758,36
+       button #color-input-basic:code:header @301,367,758,36 lb="Code" tab
+        image #color-input-basic:code:header:chevron @313,378,14,14 deco
+        text @335,377,712,16 t="Code"
+       generic #color-input-basic:code:wrap @301,403,758,0

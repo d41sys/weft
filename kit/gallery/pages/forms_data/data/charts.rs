@@ -86,7 +86,6 @@ pub fn bar_chart(s: &App, cx: &Cx) -> El<App> {
         .height(160.0)
         .build(cx);
     DocPage::of("bar-chart")
-        .once_ui("data/barChart")
         .example(
             Example::new(
                 "bar-chart-basic",
@@ -311,7 +310,6 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
     .on_hover(|s: &mut App, _, idx| st(s).price_hover = idx)
     .build(cx);
     DocPage::of("line-chart")
-        .once_ui("data/lineChart")
         .example(
             Example::new(
                 "line-chart-basic",
@@ -431,7 +429,6 @@ pub fn line_bar_chart(s: &App, cx: &Cx) -> El<App> {
         .on_select(|s: &mut App, _, idx| say(s, "line-bar-chart", format!("Selected month {idx}")))
         .build(cx);
     DocPage::of("line-bar-chart")
-        .once_ui("data/lineBarChart")
         .example(
             Example::new(
                 "line-bar-chart-basic",
@@ -515,7 +512,6 @@ pub fn pie_chart(s: &App, cx: &Cx) -> El<App> {
             .build(cx)
     };
     DocPage::of("pie-chart")
-        .once_ui("data/pieChart")
         .example(
             Example::new(
                 "pie-chart-donut-example",
@@ -855,7 +851,6 @@ pub fn diverging_bars(s: &App, cx: &Cx) -> El<App> {
     })
     .build(cx);
     DocPage::of("diverging-bars")
-        .once_ui("data/divergingBars")
         .example(
             Example::new(
                 "diverging-bars-basic",
@@ -923,7 +918,6 @@ pub fn treemap(s: &App, cx: &Cx) -> El<App> {
         })
         .build(cx);
     DocPage::of("treemap")
-        .once_ui("data/treemap")
         .example(
             Example::new(
                 "treemap-basic",
@@ -988,7 +982,6 @@ pub fn heatmap(s: &App, cx: &Cx) -> El<App> {
     .on_select(|s: &mut App, _, (r, c)| say(s, "heatmap", format!("Selected row {r}, column {c}")))
     .build(cx);
     DocPage::of("heatmap")
-        .once_ui("data/heatmap")
         .example(
             Example::new(
                 "heatmap-basic",

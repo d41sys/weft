@@ -29,7 +29,7 @@ pub fn near_end(state: ScrollState, threshold: f32) -> bool {
     !left.is_finite() || left <= threshold.max(0.0)
 }
 
-/// A feed that grows as it is read (Once UI's `InfiniteScroll`): its items scroll up and down,
+/// A feed that grows as it is read: its items scroll up and down,
 /// and when the end comes within `threshold` px of the view (on its first layout too, so a short
 /// feed fills itself) it runs [`InfiniteScroll::on_load_more`], unless it is loading or done.
 /// While loading a spinner shows under the items; once done, a line that says so.

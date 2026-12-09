@@ -57,7 +57,7 @@ enum Body<S> {
     Words(String),
 }
 
-/// Content that comes in as it comes into view (Once UI's `RevealFx`): it fades in from
+/// Content that comes in as it comes into view: it fades in from
 /// `offset` px below its place ([`RevealStyle::Slide`]), grows into focus
 /// ([`RevealStyle::Focus`]) or settles out of a blur ([`RevealStyle::Blur`]).
 /// [`RevealFx::text`] reveals a line word by word, or letter by letter with
@@ -327,8 +327,8 @@ impl RevealModel {
 
 type RowFn<S> = Rc<dyn Fn(&S, &Cx, usize) -> El<S>>;
 
-/// A scroll of items that reveal themselves as they are scrolled into view (Once UI's `RevealFx`
-/// with its scroll trigger): `item(state, cx, i)` for `i` in `0..count`, keyed `{key}:{i}`. An
+/// A scroll of items that reveal themselves as they are scrolled into view:
+/// `item(state, cx, i)` for `i` in `0..count`, keyed `{key}:{i}`. An
 /// item plays its [`RevealFx`] when the first px of it comes into the view, and once only: one
 /// scrolled out and back shows at once ([`RevealScroll::replay`] plays it each time). Items
 /// that come in together, as the ones in view when the scroll first shows, come in one after

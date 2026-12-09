@@ -33,7 +33,7 @@ pub fn mask_stops(radius: f32, feather: f32, reach: f32) -> [(f32, f32); 2] {
     [(inner, 1.0), (outer.max(inner + 1e-4).min(1.0), 0.0)]
 }
 
-/// Content seen through a soft window (Once UI's `Mask`): a circle round a point that fades at
+/// Content seen through a soft window: a circle round a point that fades at
 /// its edge ([`MaskShape::Radial`]), which may follow the pointer ([`Mask::follow`]), or a fade
 /// along a line ([`MaskShape::Linear`]). What is outside the window is not drawn, so the
 /// surface behind shows through.

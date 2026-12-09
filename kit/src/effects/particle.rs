@@ -102,7 +102,7 @@ pub fn particle_push(p: Point, pointer: Option<Point>, reach: f32) -> (f32, f32)
     (dx / d * force, dy / d * force)
 }
 
-/// Particles that drift and twinkle over an area (Once UI's `ParticleFx`). Given a `mark` and
+/// Particles that drift and twinkle over an area. Given a `mark` and
 /// `gathered(true)`, they fly together into its outline, and back out when it is `false`; bound
 /// to an [`FxPointer`], those near the pointer move out of its way. Drift and twinkle run on the
 /// renderer's own clock and the flights on the theme's spring, so the view runs only when the

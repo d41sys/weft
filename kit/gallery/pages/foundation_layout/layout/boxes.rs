@@ -212,7 +212,6 @@ pub fn flex(s: &App, cx: &Cx) -> El<App> {
         .build(cx);
 
     DocPage::of("flex")
-        .once_ui("components/flex")
         .example(
             Example::new(
                 "flex-align",
@@ -364,7 +363,6 @@ pub fn grid(s: &App, cx: &Cx) -> El<App> {
     }
 
     DocPage::of("grid")
-        .once_ui("components/grid")
         .example(
             Example::new("grid-columns", "Equal columns", fixed)
                 .code(
@@ -540,7 +538,6 @@ pub fn split_view(s: &App, cx: &Cx) -> El<App> {
         ));
 
     DocPage::of("split-view")
-        .once_ui("components/splitView")
         .example(
             Example::new("split-view-pixels", "Pixel sizes", pixels)
                 .description("Drag the divider, step it with the arrow keys (Shift for bigger steps), Home and End for the ends, a double press or Enter to put it back.")
@@ -649,7 +646,6 @@ pub fn line(s: &App, cx: &Cx) -> El<App> {
         .child(Text::new("Saved 2 min ago").ink(TextInk::Muted).build(cx));
 
     DocPage::of("line")
-        .once_ui("components/line")
         .example(
             Example::new("line-horizontal", "Horizontal", horizontal)
                 .code("Divider::horizontal().build(cx)")
@@ -740,7 +736,6 @@ pub fn mask(s: &App, cx: &Cx) -> El<App> {
         ));
 
     DocPage::of("mask")
-        .once_ui("components/mask")
         .example(
             Example::new("mask-radial", "Radial", soft)
                 .description("A circle, solid in the middle and fading at its edge; outside it the surface behind shows.")
@@ -863,7 +858,6 @@ pub fn section(s: &App, cx: &Cx) -> El<App> {
         ));
 
     DocPage::of("section")
-        .once_ui("components/pageSections")
         .example(
             Example::new("section-layouts", "Layouts", layouts)
                 .description("A heading, words, actions, media and content, arranged by one SectionLayout.")
@@ -953,7 +947,7 @@ pub fn aspect_ratio(s: &App, cx: &Cx) -> El<App> {
             Example::new("aspect-ratio-ratios", "Ratios", frame)
                 .description("The frame is as tall as its width over the ratio, and clips what is in it.")
                 .code("AspectRatio::new(360.0, 16.0 / 9.0, picture).build(cx)")
-                .note("Once UI sets a ratio on Media; for a picture, Media::aspect does the same with a placeholder while it loads."),
+                .note("For a picture, Media::aspect sets the ratio with a placeholder while it loads."),
         )
         .example(
             Example::new("aspect-ratio-thumbs", "Thumbnails", thumbs)

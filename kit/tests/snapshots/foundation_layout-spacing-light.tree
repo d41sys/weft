@@ -108,55 +108,50 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,456
-    generic #page-spacing @280,68,800,440
-     generic @280,68,800,94
+   generic @272,60,816,454
+    generic #page-spacing @280,68,800,438
+     generic @280,68,800,92
       heading @280,68,800,34 t="Spacing"
       text @280,110,800,22 t="The spacing scale every gap and padding comes from, and how density rescales it."
-      generic @280,140,800,22
-       generic @280,141,52.99,20
-        text @289,144.5,34.99,13 t="Basics"
-       link #page-spacing:once-ui @340.99,140,114.84,22 lb="Once UI docs" tab
-        generic @342.99,141,110.84,18
-         text @342.99,141,93.84,18 t="Once UI docs"
-         image @439.35,141.51,16.97,16.97 deco
-        generic @342.99,160,110.84,1
-     generic #spacing-scale @280,186,800,322
-      generic @301,207,758,42
-       heading @301,207,758,22 t="The scale"
-       text @301,231,758,18 t="Six steps; every gap and padding of the kit is one of them."
-      generic @301,261,758,148
-       generic @301,261,758,148
-        generic @301,261,758,18
-         text @301,261,36,18 t="s1"
-         generic @349,264,18,12
-         text @379,262,27.2,16 t="4 px"
-        generic @301,287,758,18
-         text @301,287,36,18 t="s2"
-         generic @349,290,36,12
-         text @397,288,27.2,16 t="8 px"
-        generic @301,313,758,18
-         text @301,313,36,18 t="s3"
-         generic @349,316,54,12
-         text @415,314,34,16 t="12 px"
-        generic @301,339,758,18
-         text @301,339,36,18 t="s4"
-         generic @349,342,72,12
-         text @433,340,34,16 t="16 px"
-        generic @301,365,758,18
-         text @301,365,36,18 t="s5"
-         generic @349,368,108,12
-         text @469,366,34,16 t="24 px"
-        generic @301,391,758,18
-         text @301,391,36,18 t="s6"
-         generic @349,394,144,12
-         text @505,392,34,16 t="32 px"
-      generic @301,421,758,18
-       generic @301,421,758,18
-        text @301,421,6.06,18 t="•"
-        text @315.06,421,743.94,18 t="Scaling in the Style panel rescales every step at once."
-      generic #spacing-scale:code @301,451,758,36
-       button #spacing-scale:code:header @301,451,758,36 lb="Code" tab
-        image #spacing-scale:code:header:chevron @313,462,14,14 deco
-        text @335,461,712,16 t="Code"
-       generic #spacing-scale:code:wrap @301,487,758,0
+      generic @280,140,800,20
+       generic @280,140,52.99,20
+        text @289,143.5,34.99,13 t="Basics"
+     generic #spacing-scale @280,184,800,322
+      generic @301,205,758,42
+       heading @301,205,758,22 t="The scale"
+       text @301,229,758,18 t="Six steps; every gap and padding of the kit is one of them."
+      generic @301,259,758,148
+       generic @301,259,758,148
+        generic @301,259,758,18
+         text @301,259,36,18 t="s1"
+         generic @349,262,18,12
+         text @379,260,27.2,16 t="4 px"
+        generic @301,285,758,18
+         text @301,285,36,18 t="s2"
+         generic @349,288,36,12
+         text @397,286,27.2,16 t="8 px"
+        generic @301,311,758,18
+         text @301,311,36,18 t="s3"
+         generic @349,314,54,12
+         text @415,312,34,16 t="12 px"
+        generic @301,337,758,18
+         text @301,337,36,18 t="s4"
+         generic @349,340,72,12
+         text @433,338,34,16 t="16 px"
+        generic @301,363,758,18
+         text @301,363,36,18 t="s5"
+         generic @349,366,108,12
+         text @469,364,34,16 t="24 px"
+        generic @301,389,758,18
+         text @301,389,36,18 t="s6"
+         generic @349,392,144,12
+         text @505,390,34,16 t="32 px"
+      generic @301,419,758,18
+       generic @301,419,758,18
+        text @301,419,6.06,18 t="•"
+        text @315.06,419,743.94,18 t="Scaling in the Style panel rescales every step at once."
+      generic #spacing-scale:code @301,449,758,36
+       button #spacing-scale:code:header @301,449,758,36 lb="Code" tab
+        image #spacing-scale:code:header:chevron @313,460,14,14 deco
+        text @335,459,712,16 t="Code"
+       generic #spacing-scale:code:wrap @301,485,758,0

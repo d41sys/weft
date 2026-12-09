@@ -136,49 +136,44 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,401
-    generic #page-logo-cloud @280,68,800,385
-     generic @280,68,800,95
+   generic @272,60,816,398
+    generic #page-logo-cloud @280,68,800,382
+     generic @280,68,800,92
       heading @280,68,800,34 t="LogoCloud"
       text @280,110,800,22 t="A strip of brands under a caption."
-      generic @280,140,800,23
-       generic @280,141.5,59.79,20
-        text @289,144.5,41.79,14 t="Content"
-       text @347.79,143.5,103.23,16 t="weft_kit::LogoCloud"
-       link #page-logo-cloud:once-ui @459.01,140,117.25,23 lb="Once UI docs" tab
-        generic @461.01,141,113.25,19
-         text @461.01,141,96.25,19 t="Once UI docs"
-         image @559.78,142.01,16.97,16.97 deco
-        generic @461.01,161,113.25,1
-     generic #logo-cloud-basic @280,187,800,266
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Basic"
-       text @301,232,758,18 t="A caption over a strip of brands, each an icon and a name."
-      generic @301,262,758,92
-       region #logo-cloud-strip @301,262,758,92 lb="Trusted by teams who ship every day"
-        text @581.91,277,196.18,14 t="Trusted by teams who ship every day"
-        generic @316,301,728,38
-         generic @316,301,139.2,38
-          image @347.12,313,14,14 deco
-          text @368.12,313,55.96,14 t="Northwind"
-         generic @463.2,301,139.2,38
-          image @504.26,313,14,14 deco
-          text @525.26,313,36.08,14 t="Initech"
-         generic @610.4,301,139.2,38
-          image @650.89,313,14,14 deco
-          text @671.89,313,37.21,14 t="Globex"
-         generic @757.6,301,139.2,38
-          image @801.37,313,14,14 deco
-          text @822.37,313,30.65,14 t="Acme"
-         generic @904.8,301,139.2,38
-          image @950.22,313,14,14 deco
-          text @971.22,313,27.35,14 t="Hooli"
-      generic @301,366,758,18
-       generic @301,366,758,18
-        text @301,366,7.31,18 t="•"
-        text @316.31,366,742.69,18 t="The brands share the width equally; three to six read best."
-      generic #logo-cloud-basic:code @301,396,758,36
-       button #logo-cloud-basic:code:header @301,396,758,36 lb="Code" tab
-        image #logo-cloud-basic:code:header:chevron @313,407,14,14 deco
-        text @335,406,712,16 t="Code"
-       generic #logo-cloud-basic:code:wrap @301,432,758,0
+      generic @280,140,800,20
+       generic @280,140,59.79,20
+        text @289,143,41.79,14 t="Content"
+       text @347.79,142,103.23,16 t="weft_kit::LogoCloud"
+     generic #logo-cloud-basic @280,184,800,266
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Basic"
+       text @301,229,758,18 t="A caption over a strip of brands, each an icon and a name."
+      generic @301,259,758,92
+       region #logo-cloud-strip @301,259,758,92 lb="Trusted by teams who ship every day"
+        text @581.91,274,196.18,14 t="Trusted by teams who ship every day"
+        generic @316,298,728,38
+         generic @316,298,139.2,38
+          image @347.12,310,14,14 deco
+          text @368.12,310,55.96,14 t="Northwind"
+         generic @463.2,298,139.2,38
+          image @504.26,310,14,14 deco
+          text @525.26,310,36.08,14 t="Initech"
+         generic @610.4,298,139.2,38
+          image @650.89,310,14,14 deco
+          text @671.89,310,37.21,14 t="Globex"
+         generic @757.6,298,139.2,38
+          image @801.37,310,14,14 deco
+          text @822.37,310,30.65,14 t="Acme"
+         generic @904.8,298,139.2,38
+          image @950.22,310,14,14 deco
+          text @971.22,310,27.35,14 t="Hooli"
+      generic @301,363,758,18
+       generic @301,363,758,18
+        text @301,363,7.31,18 t="•"
+        text @316.31,363,742.69,18 t="The brands share the width equally; three to six read best."
+      generic #logo-cloud-basic:code @301,393,758,36
+       button #logo-cloud-basic:code:header @301,393,758,36 lb="Code" tab
+        image #logo-cloud-basic:code:header:chevron @313,404,14,14 deco
+        text @335,403,712,16 t="Code"
+       generic #logo-cloud-basic:code:wrap @301,429,758,0

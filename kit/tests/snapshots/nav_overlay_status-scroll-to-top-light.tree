@@ -162,79 +162,74 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,108
+  generic #content-scroll @272,60,816,828 sc=0,0,0,106
    generic #content-top @272,60,816,0
-   generic @272,60,816,936
-    generic #page-scroll-to-top @280,68,800,920
-     generic @280,68,800,94
+   generic @272,60,816,934
+    generic #page-scroll-to-top @280,68,800,918
+     generic @280,68,800,92
       heading @280,68,800,34 t="ScrollToTop"
       text @280,110,800,22 t="A button that comes in once a scroll area is scrolled past an offset, and takes it back to the top."
-      generic @280,140,800,22
-       generic @280,141,75.3,20
-        text @289,144.5,57.3,13 t="Navigation"
-       text @363.3,143,142.8,16 t="weft_kit::ScrollToTop"
-       link #page-scroll-to-top:once-ui @514.1,140,114.84,22 lb="Once UI docs" tab
-        generic @516.1,141,110.84,18
-         text @516.1,141,93.84,18 t="Once UI docs"
-         image @612.45,141.51,16.97,16.97 deco
-        generic @516.1,160,110.84,1
-     generic #scroll-to-top-basic @280,186,800,414
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Basic"
-       text @301,231,758,18 t="Hidden near the top; past the offset it comes in, and a press brings the first element back."
-      generic @301,261,758,240
-       generic @301,261,758,240
-        generic #scroll-to-top-area @301,261,758,240 sc=0,150,0,150 end
-         generic #scroll-to-top-area-top @314,124,732,0
-         text @314,132,732,18 t="Paragraph 1. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,158,732,18 t="Paragraph 2. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,184,732,18 t="Paragraph 3. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,210,732,18 t="Paragraph 4. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,236,732,18 t="Paragraph 5. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,262,732,18 t="Paragraph 6. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,288,732,18 t="Paragraph 7. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,314,732,18 t="Paragraph 8. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,340,732,18 t="Paragraph 9. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,366,732,18 t="Paragraph 10. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,392,732,18 t="Paragraph 11. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,418,732,18 t="Paragraph 12. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,444,732,18 t="Paragraph 13. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,470,732,18 t="Paragraph 14. Scroll this area down past the offset and the button comes in at its corner."
-        button #scroll-to-top-button @1011,453,36,36 lb="Back to top" tab
-         image @1021,463,16,16 deco
-      generic @301,513,758,18
-       generic @301,513,758,18
-        text @301,513,6.06,18 t="•"
-        text @315.06,513,743.94,18 t="While hidden it takes no room and tools do not hear it; the default offset is 300 px."
-      generic #scroll-to-top-basic:code @301,543,758,36
-       button #scroll-to-top-basic:code:header @301,543,758,36 lb="Code" tab
-        image #scroll-to-top-basic:code:header:chevron @313,554,14,14 deco
-        text @335,553,712,16 t="Code"
-       generic #scroll-to-top-basic:code:wrap @301,579,758,0
-     generic #scroll-to-top-label @280,624,800,364
-      generic @301,645,758,22
-       heading @301,645,758,22 t="With its label"
-      generic @301,679,758,240
-       generic @301,679,758,240
-        generic #scroll-to-top-long @301,679,758,240 sc=0,0,0,150
-         generic #scroll-to-top-long-top @314,692,732,0
-         text @314,700,732,18 t="Paragraph 1. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,726,732,18 t="Paragraph 2. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,752,732,18 t="Paragraph 3. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,778,732,18 t="Paragraph 4. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,804,732,18 t="Paragraph 5. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,830,732,18 t="Paragraph 6. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,856,732,18 t="Paragraph 7. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,882,732,18 t="Paragraph 8. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,908,732,18 t="Paragraph 9. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,934,732,18 t="Paragraph 10. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,960,732,18 t="Paragraph 11. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,986,732,18 t="Paragraph 12. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,1012,732,18 t="Paragraph 13. Scroll this area down past the offset and the button comes in at its corner."
-         text @314,1038,732,18 t="Paragraph 14. Scroll this area down past the offset and the button comes in at its corner."
-        generic @1047,907,0,0
-      generic #scroll-to-top-label:code @301,931,758,36
-       button #scroll-to-top-label:code:header @301,931,758,36 lb="Code" tab
-        image #scroll-to-top-label:code:header:chevron @313,942,14,14 deco
-        text @335,941,712,16 t="Code"
-       generic #scroll-to-top-label:code:wrap @301,967,758,0
+      generic @280,140,800,20
+       generic @280,140,75.3,20
+        text @289,143.5,57.3,13 t="Navigation"
+       text @363.3,142,142.8,16 t="weft_kit::ScrollToTop"
+     generic #scroll-to-top-basic @280,184,800,414
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Basic"
+       text @301,229,758,18 t="Hidden near the top; past the offset it comes in, and a press brings the first element back."
+      generic @301,259,758,240
+       generic @301,259,758,240
+        generic #scroll-to-top-area @301,259,758,240 sc=0,150,0,150 end
+         generic #scroll-to-top-area-top @314,122,732,0
+         text @314,130,732,18 t="Paragraph 1. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,156,732,18 t="Paragraph 2. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,182,732,18 t="Paragraph 3. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,208,732,18 t="Paragraph 4. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,234,732,18 t="Paragraph 5. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,260,732,18 t="Paragraph 6. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,286,732,18 t="Paragraph 7. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,312,732,18 t="Paragraph 8. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,338,732,18 t="Paragraph 9. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,364,732,18 t="Paragraph 10. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,390,732,18 t="Paragraph 11. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,416,732,18 t="Paragraph 12. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,442,732,18 t="Paragraph 13. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,468,732,18 t="Paragraph 14. Scroll this area down past the offset and the button comes in at its corner."
+        button #scroll-to-top-button @1011,451,36,36 lb="Back to top" tab
+         image @1021,461,16,16 deco
+      generic @301,511,758,18
+       generic @301,511,758,18
+        text @301,511,6.06,18 t="•"
+        text @315.06,511,743.94,18 t="While hidden it takes no room and tools do not hear it; the default offset is 300 px."
+      generic #scroll-to-top-basic:code @301,541,758,36
+       button #scroll-to-top-basic:code:header @301,541,758,36 lb="Code" tab
+        image #scroll-to-top-basic:code:header:chevron @313,552,14,14 deco
+        text @335,551,712,16 t="Code"
+       generic #scroll-to-top-basic:code:wrap @301,577,758,0
+     generic #scroll-to-top-label @280,622,800,364
+      generic @301,643,758,22
+       heading @301,643,758,22 t="With its label"
+      generic @301,677,758,240
+       generic @301,677,758,240
+        generic #scroll-to-top-long @301,677,758,240 sc=0,0,0,150
+         generic #scroll-to-top-long-top @314,690,732,0
+         text @314,698,732,18 t="Paragraph 1. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,724,732,18 t="Paragraph 2. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,750,732,18 t="Paragraph 3. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,776,732,18 t="Paragraph 4. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,802,732,18 t="Paragraph 5. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,828,732,18 t="Paragraph 6. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,854,732,18 t="Paragraph 7. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,880,732,18 t="Paragraph 8. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,906,732,18 t="Paragraph 9. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,932,732,18 t="Paragraph 10. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,958,732,18 t="Paragraph 11. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,984,732,18 t="Paragraph 12. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,1010,732,18 t="Paragraph 13. Scroll this area down past the offset and the button comes in at its corner."
+         text @314,1036,732,18 t="Paragraph 14. Scroll this area down past the offset and the button comes in at its corner."
+        generic @1047,905,0,0
+      generic #scroll-to-top-label:code @301,929,758,36
+       button #scroll-to-top-label:code:header @301,929,758,36 lb="Code" tab
+        image #scroll-to-top-label:code:header:chevron @313,940,14,14 deco
+        text @335,939,712,16 t="Code"
+       generic #scroll-to-top-label:code:wrap @301,965,758,0

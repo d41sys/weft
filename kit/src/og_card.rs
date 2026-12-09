@@ -328,7 +328,7 @@ mod tests {
 
     #[test]
     fn the_host_is_read_from_any_address() {
-        assert_eq!(og_host("https://www.once-ui.com/about?x#y"), "once-ui.com");
+        assert_eq!(og_host("https://www.example.com/about?x#y"), "example.com");
         assert_eq!(og_host("http://user@weft.dev:8080/a"), "weft.dev:8080");
         assert_eq!(og_host("weft.dev/blog"), "weft.dev");
         assert_eq!(og_host(""), "");

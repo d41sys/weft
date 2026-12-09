@@ -1,11 +1,11 @@
-//! The standard doc page: [`DocPage`] (the title, the summary and a link to the Once UI page of
-//! the component) over [`Example`]s, each a titled card with a live demo, the builder code to
+//! The standard doc page: [`DocPage`] (the title and the summary of the component)
+//! over [`Example`]s, each a titled card with a live demo, the builder code to
 //! show on demand, and notes. Every page of the gallery is one.
 
 use std::collections::{BTreeSet, HashMap};
 
 use weft::{Align, Cx, El, col, row, wrap_row};
-use weft_kit::{Card, CodeBlock, Collapsible, Heading, Link, Tag, Text, TextInk, TypeSize};
+use weft_kit::{Card, CodeBlock, Collapsible, Heading, Tag, Text, TextInk, TypeSize};
 
 use crate::App;
 use crate::catalog::Entry;
@@ -19,11 +19,9 @@ pub struct DocState {
     notes: HashMap<&'static str, String>,
 }
 
-/// A component's page: its entry's title and summary, an optional link to its Once UI page,
-/// then its examples.
+/// A component's page: its entry's title and summary, then its examples.
 pub struct DocPage {
     entry: &'static Entry,
-    once_ui: Option<String>,
     examples: Vec<Example>,
 }
 
@@ -32,7 +30,6 @@ impl DocPage {
     pub fn new(entry: &'static Entry) -> DocPage {
         DocPage {
             entry,
-            once_ui: None,
             examples: Vec::new(),
         }
     }
@@ -41,16 +38,6 @@ impl DocPage {
     /// built for one of its entries.
     pub fn of(id: &str) -> DocPage {
         DocPage::new(crate::catalog::find(id).unwrap_or_else(|| panic!("no catalog entry `{id}`")))
-    }
-
-    /// A link to the component's Once UI page, `path` under `https://docs.once-ui.com`
-    /// (`components/button`, `form-controls/select`, `basics/color`).
-    pub fn once_ui(mut self, path: &str) -> Self {
-        self.once_ui = Some(format!(
-            "https://docs.once-ui.com/{}",
-            path.trim_start_matches('/')
-        ));
-        self
     }
 
     /// Adds an example under the ones before it.
@@ -74,14 +61,6 @@ impl DocPage {
                     .size(TypeSize::Xs)
                     .ink(TextInk::Muted)
                     .mono(true)
-                    .build(cx),
-            );
-        }
-        if let Some(url) = self.once_ui {
-            meta = meta.child(
-                Link::new(format!("page-{}:once-ui", e.id), "Once UI docs")
-                    .external(true)
-                    .on_press(move |_: &mut App, a| a.open_url(url.clone()))
                     .build(cx),
             );
         }

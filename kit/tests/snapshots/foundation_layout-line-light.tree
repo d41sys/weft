@@ -108,97 +108,92 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,264
+  generic #content-scroll @272,60,816,828 sc=0,0,0,262
    generic #content-top @272,60,816,0
-   generic @272,60,816,1092
-    generic #page-line @280,68,800,1076
-     generic @280,68,800,94
+   generic @272,60,816,1090
+    generic #page-line @280,68,800,1074
+     generic @280,68,800,92
       heading @280,68,800,34 t="Line"
       text @280,110,800,22 t="A 1 px hairline in the theme's line colour, horizontal (the default) or vertical, with an inset or words in its middle."
-      generic @280,140,800,22
-       generic @280,141,54.14,20
-        text @289,144.5,36.14,13 t="Layout"
-       text @342.14,143,115.6,16 t="weft_kit::Divider"
-       link #page-line:once-ui @465.74,140,114.84,22 lb="Once UI docs" tab
-        generic @467.74,141,110.84,18
-         text @467.74,141,93.84,18 t="Once UI docs"
-         image @564.1,141.51,16.97,16.97 deco
-        generic @467.74,160,110.84,1
-     generic #line-horizontal @280,186,800,215
-      generic @301,207,758,22
-       heading @301,207,758,22 t="Horizontal"
-      generic @301,241,758,61
-       generic @301,241,758,61
-        text @301,241,758,18 t="Billing address"
-        generic @301,271,758,1
-        text @301,284,758,18 t="Same as the shipping address."
-      generic @301,314,758,18
-       generic @301,314,758,18
-        text @301,314,6.06,18 t="•"
-        text @315.06,314,743.94,18 t="A line is as wide as what holds it, in the theme's line colour, and tools do not hear it."
-      generic #line-horizontal:code @301,344,758,36
-       button #line-horizontal:code:header @301,344,758,36 lb="Code" tab
-        image #line-horizontal:code:header:chevron @313,355,14,14 deco
-        text @335,354,712,16 t="Code"
-       generic #line-horizontal:code:wrap @301,380,758,0
-     generic #line-label @280,425,800,233
-      generic @301,446,758,22
-       heading @301,446,758,22 t="With words"
-      generic @301,480,758,109
-       generic @301,480,320,109
-        button #line-email @301,480,320,36 lb="Continue with email" tab
-         text @399.88,490,122.25,16 t="Continue with email"
-        generic @301,528,320,13
-         generic @301,534,142.42,1
-         text @455.42,528,11.15,13 t="or"
-         generic @478.58,534,142.42,1
-        button #line-passkey @301,553,320,36 lb="Use a passkey" tab
-         image @404.6,563,16,16 deco
-         text @428.6,563,88.8,16 t="Use a passkey"
-      generic #line-label:code @301,601,758,36
-       button #line-label:code:header @301,601,758,36 lb="Code" tab
-        image #line-label:code:header:chevron @313,612,14,14 deco
-        text @335,611,712,16 t="Code"
-       generic #line-label:code:wrap @301,637,758,0
-     generic #line-inset @280,682,800,266
-      generic @301,703,758,42
-       heading @301,703,758,22 t="Inset"
-       text @301,727,758,18 t="Room cut off both ends: a list's rule that starts after the icons."
-      generic @301,757,758,122
-       generic @301,757,758,122
-        generic @310,766,320,104
-         generic @310,766,320,34
-          image @318,775,16,16 deco
-          text @346,774,32.85,18 t="Inbox"
-         generic @346,800,320,1
-         generic @310,801,320,34
-          image @318,810,16,16 deco
-          text @346,809,27.71,18 t="Sent"
-         generic @346,835,320,1
-         generic @310,836,320,34
-          image @318,845,16,16 deco
-          text @346,844,33.48,18 t="Trash"
-      generic #line-inset:code @301,891,758,36
-       button #line-inset:code:header @301,891,758,36 lb="Code" tab
-        image #line-inset:code:header:chevron @313,902,14,14 deco
-        text @335,901,712,16 t="Code"
-       generic #line-inset:code:wrap @301,927,758,0
-     generic #line-vertical @280,972,800,172
-      generic @301,993,758,22
-       heading @301,993,758,22 t="Vertical"
-      generic @301,1027,758,18
-       generic @301,1027,758,18
-        text @301,1027,32.14,18 t="main"
-        generic @345.14,1027,1,18
-        text @358.14,1027,62.96,18 t="3 changes"
-        generic @433.1,1027,1,18
-        text @446.1,1027,99.96,18 t="Saved 2 min ago"
-      generic @301,1057,758,18
-       generic @301,1057,758,18
-        text @301,1057,6.06,18 t="•"
-        text @315.06,1057,743.94,18 t="A vertical line is as tall as its row, and 16 px at least."
-      generic #line-vertical:code @301,1087,758,36
-       button #line-vertical:code:header @301,1087,758,36 lb="Code" tab
-        image #line-vertical:code:header:chevron @313,1098,14,14 deco
-        text @335,1097,712,16 t="Code"
-       generic #line-vertical:code:wrap @301,1123,758,0
+      generic @280,140,800,20
+       generic @280,140,54.14,20
+        text @289,143.5,36.14,13 t="Layout"
+       text @342.14,142,115.6,16 t="weft_kit::Divider"
+     generic #line-horizontal @280,184,800,215
+      generic @301,205,758,22
+       heading @301,205,758,22 t="Horizontal"
+      generic @301,239,758,61
+       generic @301,239,758,61
+        text @301,239,758,18 t="Billing address"
+        generic @301,269,758,1
+        text @301,282,758,18 t="Same as the shipping address."
+      generic @301,312,758,18
+       generic @301,312,758,18
+        text @301,312,6.06,18 t="•"
+        text @315.06,312,743.94,18 t="A line is as wide as what holds it, in the theme's line colour, and tools do not hear it."
+      generic #line-horizontal:code @301,342,758,36
+       button #line-horizontal:code:header @301,342,758,36 lb="Code" tab
+        image #line-horizontal:code:header:chevron @313,353,14,14 deco
+        text @335,352,712,16 t="Code"
+       generic #line-horizontal:code:wrap @301,378,758,0
+     generic #line-label @280,423,800,233
+      generic @301,444,758,22
+       heading @301,444,758,22 t="With words"
+      generic @301,478,758,109
+       generic @301,478,320,109
+        button #line-email @301,478,320,36 lb="Continue with email" tab
+         text @399.88,488,122.25,16 t="Continue with email"
+        generic @301,526,320,13
+         generic @301,532,142.42,1
+         text @455.42,526,11.15,13 t="or"
+         generic @478.58,532,142.42,1
+        button #line-passkey @301,551,320,36 lb="Use a passkey" tab
+         image @404.6,561,16,16 deco
+         text @428.6,561,88.8,16 t="Use a passkey"
+      generic #line-label:code @301,599,758,36
+       button #line-label:code:header @301,599,758,36 lb="Code" tab
+        image #line-label:code:header:chevron @313,610,14,14 deco
+        text @335,609,712,16 t="Code"
+       generic #line-label:code:wrap @301,635,758,0
+     generic #line-inset @280,680,800,266
+      generic @301,701,758,42
+       heading @301,701,758,22 t="Inset"
+       text @301,725,758,18 t="Room cut off both ends: a list's rule that starts after the icons."
+      generic @301,755,758,122
+       generic @301,755,758,122
+        generic @310,764,320,104
+         generic @310,764,320,34
+          image @318,773,16,16 deco
+          text @346,772,32.85,18 t="Inbox"
+         generic @346,798,320,1
+         generic @310,799,320,34
+          image @318,808,16,16 deco
+          text @346,807,27.71,18 t="Sent"
+         generic @346,833,320,1
+         generic @310,834,320,34
+          image @318,843,16,16 deco
+          text @346,842,33.48,18 t="Trash"
+      generic #line-inset:code @301,889,758,36
+       button #line-inset:code:header @301,889,758,36 lb="Code" tab
+        image #line-inset:code:header:chevron @313,900,14,14 deco
+        text @335,899,712,16 t="Code"
+       generic #line-inset:code:wrap @301,925,758,0
+     generic #line-vertical @280,970,800,172
+      generic @301,991,758,22
+       heading @301,991,758,22 t="Vertical"
+      generic @301,1025,758,18
+       generic @301,1025,758,18
+        text @301,1025,32.14,18 t="main"
+        generic @345.14,1025,1,18
+        text @358.14,1025,62.96,18 t="3 changes"
+        generic @433.1,1025,1,18
+        text @446.1,1025,99.96,18 t="Saved 2 min ago"
+      generic @301,1055,758,18
+       generic @301,1055,758,18
+        text @301,1055,6.06,18 t="•"
+        text @315.06,1055,743.94,18 t="A vertical line is as tall as its row, and 16 px at least."
+      generic #line-vertical:code @301,1085,758,36
+       button #line-vertical:code:header @301,1085,758,36 lb="Code" tab
+        image #line-vertical:code:header:chevron @313,1096,14,14 deco
+        text @335,1095,712,16 t="Code"
+       generic #line-vertical:code:wrap @301,1121,758,0

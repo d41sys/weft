@@ -45,7 +45,6 @@ pub fn gauge(s: &App, cx: &Cx) -> El<App> {
                 .w(320.0),
         );
     DocPage::of("gauge")
-        .once_ui("data/radialGauge")
         .example(
             Example::new("gauge-live", "A live value", live)
                 .description(
@@ -147,7 +146,6 @@ pub fn linear_gauge(s: &App, cx: &Cx) -> El<App> {
         ],
     );
     DocPage::of("linear-gauge")
-        .once_ui("data/linearGauge")
         .example(
             Example::new("linear-gauge-live", "Thresholds", live)
                 .description("Past 70 % the ticks turn warning, past 90 % danger.")
@@ -229,7 +227,6 @@ pub fn sparkline(s: &App, cx: &Cx) -> El<App> {
             .child(line.build(cx))
     };
     DocPage::of("sparkline")
-        .once_ui("data/sparkline")
         .example(
             Example::new(
                 "sparkline-rows",
@@ -329,7 +326,6 @@ pub fn breakdown_list(s: &App, cx: &Cx) -> El<App> {
     .color(t.colors.success)
     .build(cx);
     DocPage::of("breakdown-list")
-        .once_ui("data/breakdownList")
         .example(
             Example::new(
                 "breakdown-list-basic",
@@ -728,7 +724,6 @@ pub fn stat_card(s: &App, cx: &Cx) -> El<App> {
             ),
         );
     DocPage::of("stat-card")
-        .once_ui("components/statTile")
         .example(
             Example::new("stat-card-row", "A row of figures", cards)
                 .description("A label, the figure, its change in a tone, a line of context and an optional trend.")

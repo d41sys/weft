@@ -15,7 +15,6 @@ pub fn reaction_bar(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
     let total: u32 = m.reactions.iter().map(|r| r.count).sum();
     DocPage::of("reaction-bar")
-        .once_ui("modules/social")
         .example(
             Example::new(
                 "reaction-bar-toggle",
@@ -70,7 +69,6 @@ pub fn share_button(s: &App, cx: &Cx) -> El<App> {
         .filter_map(|b| ShareTarget::brand(b, format!("Share on {b:?}")))
         .chain([ShareTarget::email("Send by email")]);
     DocPage::of("share-button")
-        .once_ui("modules/social")
         .example(
             Example::new(
                 "share-button-menu",
@@ -168,7 +166,6 @@ pub fn social_links(s: &App, cx: &Cx) -> El<App> {
     let m = &s.modules_blocks.modules_a;
     let t = cx.theme();
     DocPage::of("social-links")
-        .once_ui("modules/social")
         .example(
             Example::new(
                 "social-links-row",

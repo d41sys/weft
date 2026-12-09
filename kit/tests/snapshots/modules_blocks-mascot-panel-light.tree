@@ -236,88 +236,83 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,780
-    generic #page-mascot-panel @280,68,800,764
-     generic @280,68,800,94
+   generic @272,60,816,778
+    generic #page-mascot-panel @280,68,800,762
+     generic @280,68,800,92
       heading @280,68,800,34 t="MascotPanel"
       text @280,110,800,22 t="A card that holds a mascot beside a title, a message and actions."
-      generic @280,140,800,22
-       generic @280,141,63.6,20
-        text @289,144.5,45.6,13 t="Modules"
-       text @351.6,143,142.8,16 t="weft_kit::MascotPanel"
-       link #page-mascot-panel:once-ui @502.39,140,114.84,22 lb="Once UI docs" tab
-        generic @504.39,141,110.84,18
-         text @504.39,141,93.84,18 t="Once UI docs"
-         image @600.75,141.51,16.97,16.97 deco
-        generic @504.39,160,110.84,1
-     generic #mascot-panel-beside @280,186,800,290
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Beside the message"
-       text @301,231,758,18 t="The mascot beside a title, the message and the app's actions."
-      generic @301,261,758,116
-       group #mascot-panel-welcome @301,261,758,116 lb="Hi, I'm your assistant"
-        generic @318,278,724,82
-         generic #mascot-panel-welcome:mascot @318,278,64,64
-          generic @318,278,64,64
-           image #mascot-panel-welcome-mascot @318,278,64,64 lb="Assistant"
-            generic #mascot-panel-welcome-mascot:Speaking:scene @318,278,64,64
-             generic #mascot-panel-welcome-mascot:Speaking:halo @320.87,280.87,58.26,58.26
-              image @320.87,280.87,58.26,58.26 deco trim_end=1 trim_start=0
-             generic #mascot-panel-welcome-mascot:Speaking:body @318.38,278.38,63.23,63.23
-              image @318.38,278.38,63.23,63.23 deco trim_end=1 trim_start=0
-              generic #mascot-panel-welcome-mascot:Speaking:eyes @318.38,278.38,63.23,63.23
-               image @318.38,278.38,63.23,63.23 deco trim_end=1 trim_start=0
-               generic #mascot-panel-welcome-mascot:Speaking:lid-0 @338.62,302.41,7.59,8.85
-                generic #mascot-panel-welcome-mascot:Speaking:lid-0:lid @338.62,162.76,7.59,8.85
-               generic #mascot-panel-welcome-mascot:Speaking:lid-1 @353.79,302.41,7.59,8.85
-                generic #mascot-panel-welcome-mascot:Speaking:lid-1:lid @353.79,162.76,7.59,8.85
-              generic #mascot-panel-welcome-mascot:Speaking:mouth @346.7,316.38,6.59,4.95
-               image @346.7,316.38,6.59,4.95 deco trim_end=1 trim_start=0
-         generic @398,278,644,82
-          text @398,278,150.27,18 t="Hi, I'm your assistant"
-          text #mascot-panel-welcome:message @398,300,416.69,16 t="I can summarize this thread, draft a reply or find the files it mentions."
-          generic #mascot-panel-welcome:actions @398,320,157.42,40
-           button #mascot-panel-summary @398,328,93.28,32 lb="Summarize" tab
-            text @410,336,69.28,16 t="Summarize"
-           button #mascot-panel-later @499.28,328,56.14,32 lb="Later" tab
-            text @511.28,336,32.14,16 t="Later"
-        button #mascot-panel-welcome:dismiss @1026,270,24,24 lb="Dismiss" tab
-         image @1031,275,14,14 deco
-      generic @301,389,758,18
-       generic @301,389,758,18
-        text @301,389,6.06,18 t="•"
-        text @315.06,389,743.94,18 t="The message is a polite live region; the panel is a group named by its title."
-      generic #mascot-panel-beside:code @301,419,758,36
-       button #mascot-panel-beside:code:header @301,419,758,36 lb="Code" tab
-        image #mascot-panel-beside:code:header:chevron @313,430,14,14 deco
-        text @335,429,712,16 t="Code"
-       generic #mascot-panel-beside:code:wrap @301,455,758,0
-     generic #mascot-panel-stacked @280,500,800,332
-      generic @301,521,758,22
-       heading @301,521,758,22 t="Stacked, sunken"
-      generic @301,555,758,208
-       group #mascot-panel-error @301,555,320,208 lb="Something went wrong"
-        generic @318,572,286,174
-         generic #mascot-panel-error:mascot @429,572,64,64
-          generic @429,572,64,64
-           image #mascot-panel-error-mascot @429,572,64,64 lb="Assistant"
-            generic #mascot-panel-error-mascot:Error:scene @429,572,64,64
-             generic #mascot-panel-error-mascot:Error:halo @429,572,64,64
-              image @429,572,64,64 deco trim_end=1 trim_start=0
-             generic #mascot-panel-error-mascot:Error:body @429,572,64,64
-              image @429,572,64,64 deco trim_end=1 trim_start=0
-              generic #mascot-panel-error-mascot:Error:eyes @429,572,64,64
-               image @429,572,64,64 deco trim_end=1 trim_start=0
-              generic #mascot-panel-error-mascot:Error:mouth @455.88,609.12,10.24,7.68
-               image @455.88,609.12,10.24,7.68 deco trim_end=1 trim_start=0
-         generic @347.73,648,226.55,98
-          text @378.6,648,164.79,18 t="Something went wrong"
-          text #mascot-panel-error:message @347.73,670,226.55,32 t="I couldn't reach the server. Check the connection and try again."
-          generic #mascot-panel-error:actions @420.52,706,80.96,40
-           button #mascot-panel-retry @420.52,714,80.96,32 lb="Try again" tab
-            text @432.52,722,56.96,16 t="Try again"
-      generic #mascot-panel-stacked:code @301,775,758,36
-       button #mascot-panel-stacked:code:header @301,775,758,36 lb="Code" tab
-        image #mascot-panel-stacked:code:header:chevron @313,786,14,14 deco
-        text @335,785,712,16 t="Code"
-       generic #mascot-panel-stacked:code:wrap @301,811,758,0
+      generic @280,140,800,20
+       generic @280,140,63.6,20
+        text @289,143.5,45.6,13 t="Modules"
+       text @351.6,142,142.8,16 t="weft_kit::MascotPanel"
+     generic #mascot-panel-beside @280,184,800,290
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Beside the message"
+       text @301,229,758,18 t="The mascot beside a title, the message and the app's actions."
+      generic @301,259,758,116
+       group #mascot-panel-welcome @301,259,758,116 lb="Hi, I'm your assistant"
+        generic @318,276,724,82
+         generic #mascot-panel-welcome:mascot @318,276,64,64
+          generic @318,276,64,64
+           image #mascot-panel-welcome-mascot @318,276,64,64 lb="Assistant"
+            generic #mascot-panel-welcome-mascot:Speaking:scene @318,276,64,64
+             generic #mascot-panel-welcome-mascot:Speaking:halo @320.87,278.87,58.26,58.26
+              image @320.87,278.87,58.26,58.26 deco trim_end=1 trim_start=0
+             generic #mascot-panel-welcome-mascot:Speaking:body @318.38,276.38,63.23,63.23
+              image @318.38,276.38,63.23,63.23 deco trim_end=1 trim_start=0
+              generic #mascot-panel-welcome-mascot:Speaking:eyes @318.38,276.38,63.23,63.23
+               image @318.38,276.38,63.23,63.23 deco trim_end=1 trim_start=0
+               generic #mascot-panel-welcome-mascot:Speaking:lid-0 @338.62,300.41,7.59,8.85
+                generic #mascot-panel-welcome-mascot:Speaking:lid-0:lid @338.62,160.76,7.59,8.85
+               generic #mascot-panel-welcome-mascot:Speaking:lid-1 @353.79,300.41,7.59,8.85
+                generic #mascot-panel-welcome-mascot:Speaking:lid-1:lid @353.79,160.76,7.59,8.85
+              generic #mascot-panel-welcome-mascot:Speaking:mouth @346.7,314.38,6.59,4.95
+               image @346.7,314.38,6.59,4.95 deco trim_end=1 trim_start=0
+         generic @398,276,644,82
+          text @398,276,150.27,18 t="Hi, I'm your assistant"
+          text #mascot-panel-welcome:message @398,298,416.69,16 t="I can summarize this thread, draft a reply or find the files it mentions."
+          generic #mascot-panel-welcome:actions @398,318,157.42,40
+           button #mascot-panel-summary @398,326,93.28,32 lb="Summarize" tab
+            text @410,334,69.28,16 t="Summarize"
+           button #mascot-panel-later @499.28,326,56.14,32 lb="Later" tab
+            text @511.28,334,32.14,16 t="Later"
+        button #mascot-panel-welcome:dismiss @1026,268,24,24 lb="Dismiss" tab
+         image @1031,273,14,14 deco
+      generic @301,387,758,18
+       generic @301,387,758,18
+        text @301,387,6.06,18 t="•"
+        text @315.06,387,743.94,18 t="The message is a polite live region; the panel is a group named by its title."
+      generic #mascot-panel-beside:code @301,417,758,36
+       button #mascot-panel-beside:code:header @301,417,758,36 lb="Code" tab
+        image #mascot-panel-beside:code:header:chevron @313,428,14,14 deco
+        text @335,427,712,16 t="Code"
+       generic #mascot-panel-beside:code:wrap @301,453,758,0
+     generic #mascot-panel-stacked @280,498,800,332
+      generic @301,519,758,22
+       heading @301,519,758,22 t="Stacked, sunken"
+      generic @301,553,758,208
+       group #mascot-panel-error @301,553,320,208 lb="Something went wrong"
+        generic @318,570,286,174
+         generic #mascot-panel-error:mascot @429,570,64,64
+          generic @429,570,64,64
+           image #mascot-panel-error-mascot @429,570,64,64 lb="Assistant"
+            generic #mascot-panel-error-mascot:Error:scene @429,570,64,64
+             generic #mascot-panel-error-mascot:Error:halo @429,570,64,64
+              image @429,570,64,64 deco trim_end=1 trim_start=0
+             generic #mascot-panel-error-mascot:Error:body @429,570,64,64
+              image @429,570,64,64 deco trim_end=1 trim_start=0
+              generic #mascot-panel-error-mascot:Error:eyes @429,570,64,64
+               image @429,570,64,64 deco trim_end=1 trim_start=0
+              generic #mascot-panel-error-mascot:Error:mouth @455.88,607.12,10.24,7.68
+               image @455.88,607.12,10.24,7.68 deco trim_end=1 trim_start=0
+         generic @347.73,646,226.55,98
+          text @378.6,646,164.79,18 t="Something went wrong"
+          text #mascot-panel-error:message @347.73,668,226.55,32 t="I couldn't reach the server. Check the connection and try again."
+          generic #mascot-panel-error:actions @420.52,704,80.96,40
+           button #mascot-panel-retry @420.52,712,80.96,32 lb="Try again" tab
+            text @432.52,720,56.96,16 t="Try again"
+      generic #mascot-panel-stacked:code @301,773,758,36
+       button #mascot-panel-stacked:code:header @301,773,758,36 lb="Code" tab
+        image #mascot-panel-stacked:code:header:chevron @313,784,14,14 deco
+        text @335,783,712,16 t="Code"
+       generic #mascot-panel-stacked:code:wrap @301,809,758,0

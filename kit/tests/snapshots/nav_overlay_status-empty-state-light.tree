@@ -114,49 +114,44 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,738
-    generic #page-empty-state @280,68,800,722
-     generic @280,68,800,94
+   generic @272,60,816,736
+    generic #page-empty-state @280,68,800,720
+     generic @280,68,800,92
       heading @280,68,800,34 t="EmptyState"
       text @280,110,800,22 t="What a place says when it has nothing to show."
-      generic @280,140,800,22
-       generic @280,141,116.61,20
-        text @289,144.5,98.61,13 t="Status & feedback"
-       text @404.61,143,136,16 t="weft_kit::EmptyState"
-       link #page-empty-state:once-ui @548.61,140,114.84,22 lb="Once UI docs" tab
-        generic @550.61,141,110.84,18
-         text @550.61,141,93.84,18 t="Once UI docs"
-         image @646.96,141.51,16.97,16.97 deco
-        generic @550.61,160,110.84,1
-     generic #empty-state-action @280,186,800,314
-      generic @301,207,758,42
-       heading @301,207,758,22 t="With an action"
-       text @301,231,758,18 t="A picture, a title, one line on what to do, and the action that does it."
-      generic @301,261,758,170
-       group #empty-state-projects @301,261,758,170 lb="No projects yet"
-        generic @660,277,40,40
-         image @671,288,18,18 deco
-        text @625.73,325,108.54,18 t="No projects yet"
-        text @533.56,351,292.87,16 t="A project holds your pages, people and settings."
-        button #empty-state-projects:action @622.65,379,114.7,32 lb="Create project" tab
-         text @635.65,387,88.7,16 t="Create project"
-      generic #empty-state-action:code @301,443,758,36
-       button #empty-state-action:code:header @301,443,758,36 lb="Code" tab
-        image #empty-state-action:code:header:chevron @313,454,14,14 deco
-        text @335,453,712,16 t="Code"
-       generic #empty-state-action:code:wrap @301,479,758,0
-     generic #empty-state-search @280,524,800,266
-      generic @301,545,758,42
-       heading @301,545,758,22 t="No results"
-       text @301,569,758,18 t="Without an action it only explains."
-      generic @301,599,758,122
-       group #empty-state-results @301,599,758,122 lb="Nothing matches “ferris”"
-        generic @660,615,40,40
-         image @671,626,18,18 deco
-        text @590.61,663,178.79,18 t="Nothing matches “ferris”"
-        text @545,689,270,16 t="Try fewer words, or search every workspace."
-      generic #empty-state-search:code @301,733,758,36
-       button #empty-state-search:code:header @301,733,758,36 lb="Code" tab
-        image #empty-state-search:code:header:chevron @313,744,14,14 deco
-        text @335,743,712,16 t="Code"
-       generic #empty-state-search:code:wrap @301,769,758,0
+      generic @280,140,800,20
+       generic @280,140,116.61,20
+        text @289,143.5,98.61,13 t="Status & feedback"
+       text @404.61,142,136,16 t="weft_kit::EmptyState"
+     generic #empty-state-action @280,184,800,314
+      generic @301,205,758,42
+       heading @301,205,758,22 t="With an action"
+       text @301,229,758,18 t="A picture, a title, one line on what to do, and the action that does it."
+      generic @301,259,758,170
+       group #empty-state-projects @301,259,758,170 lb="No projects yet"
+        generic @660,275,40,40
+         image @671,286,18,18 deco
+        text @625.73,323,108.54,18 t="No projects yet"
+        text @533.56,349,292.87,16 t="A project holds your pages, people and settings."
+        button #empty-state-projects:action @622.65,377,114.7,32 lb="Create project" tab
+         text @635.65,385,88.7,16 t="Create project"
+      generic #empty-state-action:code @301,441,758,36
+       button #empty-state-action:code:header @301,441,758,36 lb="Code" tab
+        image #empty-state-action:code:header:chevron @313,452,14,14 deco
+        text @335,451,712,16 t="Code"
+       generic #empty-state-action:code:wrap @301,477,758,0
+     generic #empty-state-search @280,522,800,266
+      generic @301,543,758,42
+       heading @301,543,758,22 t="No results"
+       text @301,567,758,18 t="Without an action it only explains."
+      generic @301,597,758,122
+       group #empty-state-results @301,597,758,122 lb="Nothing matches “ferris”"
+        generic @660,613,40,40
+         image @671,624,18,18 deco
+        text @590.61,661,178.79,18 t="Nothing matches “ferris”"
+        text @545,687,270,16 t="Try fewer words, or search every workspace."
+      generic #empty-state-search:code @301,731,758,36
+       button #empty-state-search:code:header @301,731,758,36 lb="Code" tab
+        image #empty-state-search:code:header:chevron @313,742,14,14 deco
+        text @335,741,712,16 t="Code"
+       generic #empty-state-search:code:wrap @301,767,758,0

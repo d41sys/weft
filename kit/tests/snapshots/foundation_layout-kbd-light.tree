@@ -136,100 +136,95 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,742
-    generic #page-kbd @280,68,800,726
-     generic @280,68,800,94
+   generic @272,60,816,740
+    generic #page-kbd @280,68,800,724
+     generic @280,68,800,92
       heading @280,68,800,34 t="Kbd"
       text @280,110,800,22 t="A key or a keyboard shortcut."
-      generic @280,140,800,22
-       generic @280,141,60.96,20
-        text @289,144.5,42.96,13 t="Content"
-       text @348.96,143,88.4,16 t="weft_kit::Kbd"
-       link #page-kbd:once-ui @445.36,140,114.84,22 lb="Once UI docs" tab
-        generic @447.36,141,110.84,18
-         text @447.36,141,93.84,18 t="Once UI docs"
-         image @543.72,141.51,16.97,16.97 deco
-        generic @447.36,160,110.84,1
-     generic #kbd-variants @280,186,800,224
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Variants"
-       text @301,231,758,18 t="Boxed keycaps by default; Subtle for menus, Inline for running text."
-      generic @301,261,758,80
-       generic @301,261,758,80
-        generic @301,261,758,20
-         text @301,263,80,16 t="Boxed"
-         group @393,261,45.25,20 lb="⌘ K"
-          generic @393,261,22.25,20
-           text @399,264.5,10.25,13 t="⌘"
-          generic @418.25,261,20,20
-           text @424.49,264.5,7.51,13 t="K"
-        generic @301,293,758,20
-         text @301,295,80,16 t="Subtle"
-         group @393,293,43.25,20 lb="⌘ K"
-          generic @393,293,20.25,20
-           text @398,296.5,10.25,13 t="⌘"
-          generic @416.25,293,20,20
-           text @422.49,296.5,7.51,13 t="K"
-        generic @301,325,758,16
-         text @301,325,80,16 t="Inline"
-         group @393,326.5,20.82,13 lb="⌘ K" t="⌘ K"
-      generic #kbd-variants:code @301,353,758,36
-       button #kbd-variants:code:header @301,353,758,36 lb="Code" tab
-        image #kbd-variants:code:header:chevron @313,364,14,14 deco
-        text @335,363,712,16 t="Code"
-       generic #kbd-variants:code:wrap @301,389,758,0
-     generic #kbd-chords @280,434,800,164
-      generic @301,455,758,42
-       heading @301,455,758,22 t="Keys and chords"
-       text @301,479,758,18 t="Each key of a chord is its own cap."
-      generic @301,509,758,20
-       generic @301,509,758,20
-        group @301,509,31.05,20 lb="Esc"
-         generic @301,509,31.05,20
-          text @307,512.5,19.05,13 t="Esc"
-        group @344.05,509,40.52,20 lb="Enter"
-         generic @344.05,509,40.52,20
-          text @350.05,512.5,28.52,13 t="Enter"
-        group @396.57,509,71.25,20 lb="⇧ ⌘ P"
-         generic @396.57,509,23,20
-          text @402.57,512.5,11,13 t="⇧"
-         generic @422.57,509,22.25,20
-          text @428.57,512.5,10.25,13 t="⌘"
-         generic @447.81,509,20,20
-          text @454.21,512.5,7.21,13 t="P"
-        group @479.81,509,94.4,20 lb="Ctrl Alt Del"
-         generic @479.81,509,31.79,20
-          text @485.81,512.5,19.79,13 t="Ctrl"
-         generic @514.6,509,26.99,20
-          text @520.6,512.5,14.99,13 t="Alt"
-         generic @544.59,509,29.62,20
-          text @550.59,512.5,17.62,13 t="Del"
-        group @586.22,509,44.59,20 lb="↑ ↓"
-         generic @586.22,509,20.8,20
-          text @592.22,512.5,8.8,13 t="↑"
-         generic @610.01,509,20.8,20
-          text @616.01,512.5,8.8,13 t="↓"
-      generic #kbd-chords:code @301,541,758,36
-       button #kbd-chords:code:header @301,541,758,36 lb="Code" tab
-        image #kbd-chords:code:header:chevron @313,552,14,14 deco
-        text @335,551,712,16 t="Code"
-       generic #kbd-chords:code:wrap @301,577,758,0
-     generic #kbd-sentence @280,622,800,172
-      generic @301,643,758,22
-       heading @301,643,758,22 t="In a sentence"
-      generic @301,677,758,18
-       generic @301,677,758,18
-        text @301,677,33.55,18 t="Press"
-        group @346.55,679.5,30.37,13 lb="Control K" t="Ctrl K"
-        text @388.91,677,76.21,18 t="to search, or"
-        group @477.12,679.5,5.88,13 lb="?" t="?"
-        text @495.01,677,111.79,18 t="for every shortcut."
-      generic @301,707,758,18
-       generic @301,707,758,18
-        text @301,707,6.06,18 t="•"
-        text @315.06,707,743.94,18 t="label is what a screen reader says in place of the symbols."
-      generic #kbd-sentence:code @301,737,758,36
-       button #kbd-sentence:code:header @301,737,758,36 lb="Code" tab
-        image #kbd-sentence:code:header:chevron @313,748,14,14 deco
-        text @335,747,712,16 t="Code"
-       generic #kbd-sentence:code:wrap @301,773,758,0
+      generic @280,140,800,20
+       generic @280,140,60.96,20
+        text @289,143.5,42.96,13 t="Content"
+       text @348.96,142,88.4,16 t="weft_kit::Kbd"
+     generic #kbd-variants @280,184,800,224
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Variants"
+       text @301,229,758,18 t="Boxed keycaps by default; Subtle for menus, Inline for running text."
+      generic @301,259,758,80
+       generic @301,259,758,80
+        generic @301,259,758,20
+         text @301,261,80,16 t="Boxed"
+         group @393,259,45.25,20 lb="⌘ K"
+          generic @393,259,22.25,20
+           text @399,262.5,10.25,13 t="⌘"
+          generic @418.25,259,20,20
+           text @424.49,262.5,7.51,13 t="K"
+        generic @301,291,758,20
+         text @301,293,80,16 t="Subtle"
+         group @393,291,43.25,20 lb="⌘ K"
+          generic @393,291,20.25,20
+           text @398,294.5,10.25,13 t="⌘"
+          generic @416.25,291,20,20
+           text @422.49,294.5,7.51,13 t="K"
+        generic @301,323,758,16
+         text @301,323,80,16 t="Inline"
+         group @393,324.5,20.82,13 lb="⌘ K" t="⌘ K"
+      generic #kbd-variants:code @301,351,758,36
+       button #kbd-variants:code:header @301,351,758,36 lb="Code" tab
+        image #kbd-variants:code:header:chevron @313,362,14,14 deco
+        text @335,361,712,16 t="Code"
+       generic #kbd-variants:code:wrap @301,387,758,0
+     generic #kbd-chords @280,432,800,164
+      generic @301,453,758,42
+       heading @301,453,758,22 t="Keys and chords"
+       text @301,477,758,18 t="Each key of a chord is its own cap."
+      generic @301,507,758,20
+       generic @301,507,758,20
+        group @301,507,31.05,20 lb="Esc"
+         generic @301,507,31.05,20
+          text @307,510.5,19.05,13 t="Esc"
+        group @344.05,507,40.52,20 lb="Enter"
+         generic @344.05,507,40.52,20
+          text @350.05,510.5,28.52,13 t="Enter"
+        group @396.57,507,71.25,20 lb="⇧ ⌘ P"
+         generic @396.57,507,23,20
+          text @402.57,510.5,11,13 t="⇧"
+         generic @422.57,507,22.25,20
+          text @428.57,510.5,10.25,13 t="⌘"
+         generic @447.81,507,20,20
+          text @454.21,510.5,7.21,13 t="P"
+        group @479.81,507,94.4,20 lb="Ctrl Alt Del"
+         generic @479.81,507,31.79,20
+          text @485.81,510.5,19.79,13 t="Ctrl"
+         generic @514.6,507,26.99,20
+          text @520.6,510.5,14.99,13 t="Alt"
+         generic @544.59,507,29.62,20
+          text @550.59,510.5,17.62,13 t="Del"
+        group @586.22,507,44.59,20 lb="↑ ↓"
+         generic @586.22,507,20.8,20
+          text @592.22,510.5,8.8,13 t="↑"
+         generic @610.01,507,20.8,20
+          text @616.01,510.5,8.8,13 t="↓"
+      generic #kbd-chords:code @301,539,758,36
+       button #kbd-chords:code:header @301,539,758,36 lb="Code" tab
+        image #kbd-chords:code:header:chevron @313,550,14,14 deco
+        text @335,549,712,16 t="Code"
+       generic #kbd-chords:code:wrap @301,575,758,0
+     generic #kbd-sentence @280,620,800,172
+      generic @301,641,758,22
+       heading @301,641,758,22 t="In a sentence"
+      generic @301,675,758,18
+       generic @301,675,758,18
+        text @301,675,33.55,18 t="Press"
+        group @346.55,677.5,30.37,13 lb="Control K" t="Ctrl K"
+        text @388.91,675,76.21,18 t="to search, or"
+        group @477.12,677.5,5.88,13 lb="?" t="?"
+        text @495.01,675,111.79,18 t="for every shortcut."
+      generic @301,705,758,18
+       generic @301,705,758,18
+        text @301,705,6.06,18 t="•"
+        text @315.06,705,743.94,18 t="label is what a screen reader says in place of the symbols."
+      generic #kbd-sentence:code @301,735,758,36
+       button #kbd-sentence:code:header @301,735,758,36 lb="Code" tab
+        image #kbd-sentence:code:header:chevron @313,746,14,14 deco
+        text @335,745,712,16 t="Code"
+       generic #kbd-sentence:code:wrap @301,771,758,0

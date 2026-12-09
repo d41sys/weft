@@ -164,71 +164,66 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,621
-    generic #page-tab-bar @280,68,800,605
-     generic @280,68,800,94
+   generic @272,60,816,619
+    generic #page-tab-bar @280,68,800,603
+     generic @280,68,800,92
       heading @280,68,800,34 t="TabBar"
       text @280,110,800,22 t="A phone's bottom navigation."
-      generic @280,140,800,22
-       generic @280,141,75.3,20
-        text @289,144.5,57.3,13 t="Navigation"
-       text @363.3,143,108.8,16 t="weft_kit::TabBar"
-       link #page-tab-bar:once-ui @480.1,140,114.84,22 lb="Once UI docs" tab
-        generic @482.1,141,110.84,18
-         text @482.1,141,93.84,18 t="Once UI docs"
-         image @578.46,141.51,16.97,16.97 deco
-        generic @482.1,160,110.84,1
-     generic #tab-bar-basic @280,186,800,487
-      generic @301,207,758,42
-       heading @301,207,758,22 t="On a phone"
-       text @301,231,758,18 t="The places people go most, in thumb reach; More opens a sheet of the rest."
-      generic @301,261,758,291
-       generic @301,261,758,291
-        generic @301,261,390,261
-         generic @302,262,388,259
-          generic @302,262,388,200
-           text @318,278,356,18 t="The page of /inbox"
-          generic @302,462,388,59
-           navigation #tab-bar-phone @302,462,388,59 lb="Main"
-            link #tab-bar-phone:0 @311,467,69.03,49 lb="Home" ck=false tab
-             generic @329.8,473,31.43,37
-              image @334.51,473,22,22 deco
-              text @329.8,497,31.43,13 t="Home"
-            link #tab-bar-phone:1 @384.03,467,74.94,49 lb="Search" ck=false tab
-             generic @402.82,473,37.35,37
-              image @410.5,473,22,22 deco
-              text @402.82,497,37.35,13 t="Search"
-            link #tab-bar-phone:2 @462.97,467,66.89,49 lb="Inbox, 3 unread" ck tab
-             generic @481.77,473,29.29,37
-              generic @485.42,473,22,22
-               image @485.42,473,22,22 deco
-               generic @497.52,467,20,20
-                generic @499.52,469,16,16
-                 text @504.19,471,6.65,12 t="3"
-              text @481.77,497,29.29,13 t="Inbox"
-            link #tab-bar-phone:3 @533.86,467,78.26,49 lb="Activity, new" ck=false tab
-             generic @552.66,473,40.66,37
-              generic @561.99,473,22,22
-               image @561.99,473,22,22 deco
-               image @574.09,467,8,8 lb=""
-              text @552.66,497,40.66,13 t="Activity"
-            button #tab-bar-phone:more @616.12,467,64.88,49 lb="More" ck tab
-             generic @634.92,473,27.28,37
-              image @637.56,473,22,22 deco
-              text @634.92,497,27.28,13 t="More"
-        text #tab-bar-note @301,534,758,18 t="Route: /inbox"
-      generic @301,564,758,40
-       generic @301,564,758,18
-        text @301,564,6.06,18 t="•"
-        text @315.06,564,743.94,18 t="It shows at and below show_below (768 px by default); this demo passes None so it always shows."
-       generic @301,586,758,18
-        text @301,586,6.06,18 t="•"
-        text @315.06,586,743.94,18 t="Tabs are keyed <key>:<n>, the More tab <key>:more and its sheet <key>:sheet."
-      generic #tab-bar-basic:code @301,616,758,36
-       button #tab-bar-basic:code:header @301,616,758,36 lb="Code" tab
-        image #tab-bar-basic:code:header:chevron @313,627,14,14 deco
-        text @335,626,712,16 t="Code"
-       generic #tab-bar-basic:code:wrap @301,652,758,0
+      generic @280,140,800,20
+       generic @280,140,75.3,20
+        text @289,143.5,57.3,13 t="Navigation"
+       text @363.3,142,108.8,16 t="weft_kit::TabBar"
+     generic #tab-bar-basic @280,184,800,487
+      generic @301,205,758,42
+       heading @301,205,758,22 t="On a phone"
+       text @301,229,758,18 t="The places people go most, in thumb reach; More opens a sheet of the rest."
+      generic @301,259,758,291
+       generic @301,259,758,291
+        generic @301,259,390,261
+         generic @302,260,388,259
+          generic @302,260,388,200
+           text @318,276,356,18 t="The page of /inbox"
+          generic @302,460,388,59
+           navigation #tab-bar-phone @302,460,388,59 lb="Main"
+            link #tab-bar-phone:0 @311,465,69.03,49 lb="Home" ck=false tab
+             generic @329.8,471,31.43,37
+              image @334.51,471,22,22 deco
+              text @329.8,495,31.43,13 t="Home"
+            link #tab-bar-phone:1 @384.03,465,74.94,49 lb="Search" ck=false tab
+             generic @402.82,471,37.35,37
+              image @410.5,471,22,22 deco
+              text @402.82,495,37.35,13 t="Search"
+            link #tab-bar-phone:2 @462.97,465,66.89,49 lb="Inbox, 3 unread" ck tab
+             generic @481.77,471,29.29,37
+              generic @485.42,471,22,22
+               image @485.42,471,22,22 deco
+               generic @497.52,465,20,20
+                generic @499.52,467,16,16
+                 text @504.19,469,6.65,12 t="3"
+              text @481.77,495,29.29,13 t="Inbox"
+            link #tab-bar-phone:3 @533.86,465,78.26,49 lb="Activity, new" ck=false tab
+             generic @552.66,471,40.66,37
+              generic @561.99,471,22,22
+               image @561.99,471,22,22 deco
+               image @574.09,465,8,8 lb=""
+              text @552.66,495,40.66,13 t="Activity"
+            button #tab-bar-phone:more @616.12,465,64.88,49 lb="More" ck tab
+             generic @634.92,471,27.28,37
+              image @637.56,471,22,22 deco
+              text @634.92,495,27.28,13 t="More"
+        text #tab-bar-note @301,532,758,18 t="Route: /inbox"
+      generic @301,562,758,40
+       generic @301,562,758,18
+        text @301,562,6.06,18 t="•"
+        text @315.06,562,743.94,18 t="It shows at and below show_below (768 px by default); this demo passes None so it always shows."
+       generic @301,584,758,18
+        text @301,584,6.06,18 t="•"
+        text @315.06,584,743.94,18 t="Tabs are keyed <key>:<n>, the More tab <key>:more and its sheet <key>:sheet."
+      generic #tab-bar-basic:code @301,614,758,36
+       button #tab-bar-basic:code:header @301,614,758,36 lb="Code" tab
+        image #tab-bar-basic:code:header:chevron @313,625,14,14 deco
+        text @335,624,712,16 t="Code"
+       generic #tab-bar-basic:code:wrap @301,650,758,0
  generic #tab-bar-phone:sheet:scrim @0,0,1100,900 ovl
  dialog #tab-bar-phone:sheet @0,360,1100,540 lb="More" ovl side="top"
   generic @25,385,1050,490

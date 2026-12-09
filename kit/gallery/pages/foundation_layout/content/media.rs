@@ -15,7 +15,6 @@ pub fn media(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
     let st = &s.foundation_layout.content;
     DocPage::of("media")
-        .once_ui("components/media")
         .example(
             Example::new(
                 "media-basic",
@@ -213,7 +212,6 @@ pub fn media_players(s: &App, cx: &Cx) -> El<App> {
     let st = &s.foundation_layout.content;
     let state = cx.video(&st.clip);
     DocPage::of("media-players")
-        .once_ui("components/mediaPlayers")
         .example(
             Example::new(
                 "media-players-player",
@@ -291,7 +289,6 @@ pub fn compare_image(s: &App, cx: &Cx) -> El<App> {
             .opacity(opacity)
     };
     DocPage::of("compare-image")
-        .once_ui("components/compareImage")
         .example(
             Example::new(
                 "compare-image-basic",
@@ -432,7 +429,6 @@ pub fn photo_viewer(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
     let st = &s.foundation_layout.content;
     DocPage::of("photo-viewer")
-        .once_ui("components/photoViewer")
         .example(
             Example::new(
                 "photo-viewer-basic",
@@ -503,7 +499,6 @@ pub fn logo(s: &App, cx: &Cx) -> El<App> {
         (LogoSize::Xl, "Xl"),
     ];
     DocPage::of("logo")
-        .once_ui("components/logo")
         .example(
             Example::new(
                 "logo-marks",
@@ -596,7 +591,6 @@ Logo::new("brand", "Initech").icon(Builtin::Zap).wordmark(false).build(cx)"#,
 
 pub fn logo_cloud(s: &App, cx: &Cx) -> El<App> {
     DocPage::of("logo-cloud")
-        .once_ui("components/logoCloud")
         .example(
             Example::new(
                 "logo-cloud-basic",
@@ -642,7 +636,6 @@ pub fn og_card(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
     let st = &s.foundation_layout.content;
     DocPage::of("og-card")
-        .once_ui("components/ogCard")
         .example(
             Example::new(
                 "og-card-basic",

@@ -100,97 +100,92 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,40
+  generic #content-scroll @272,60,816,828 sc=0,0,0,37
    generic #content-top @272,60,816,0
-   generic @272,60,816,868
-    generic #page-setting @280,68,800,852
-     generic @280,68,800,95
+   generic @272,60,816,865
+    generic #page-setting @280,68,800,849
+     generic @280,68,800,92
       heading @280,68,800,34 t="Setting"
       text @280,110,800,22 t="A card of labelled setting rows, for building your own settings."
-      generic @280,140,800,23
-       generic @280,141.5,64.23,20
-        text @289,144.5,46.23,14 t="Theming"
-       text @352.23,143.5,113.82,16 t="weft_kit::SettingsCard"
-       link #page-setting:once-ui @474.06,140,117.25,23 lb="Once UI docs" tab
-        generic @476.06,141,113.25,19
-         text @476.06,141,96.25,19 t="Once UI docs"
-         image @574.82,142.01,16.97,16.97 deco
-        generic @476.06,161,113.25,1
-     generic #setting-rows @280,187,800,434
-      generic @301,208,758,42
-       heading @301,208,758,22 t="A card of settings"
-       text @301,232,758,18 t="Each row is a label, a hint and its control; stacked puts the control under."
-      generic @301,262,758,290
-       generic @301,262,758,290
-        generic @301,262,758,35
-         heading @301,262,758,19 t="Notifications"
-         text @301,283,758,14 t="How and when we reach you."
-        generic #setting-card @301,305,758,247
-         generic @302,306,756,56
-          generic @318,318,672,32
-           text @318,318,672,16 t="Email me"
-           text @318,336,672,14 t="Mentions, replies and reviews."
-          switch #setting-notify @1006,324,36,20 lb="Email me" ck tab
-           generic @1006,324,36,20
-            generic #setting-notify:pre @1009,334,16,0
-            generic #setting-notify:knob @1025,327,14,14
-            generic #setting-notify:post @1039,334,0,0
-         generic @302,362,756,1
-         generic @302,363,756,60
-          generic @318,377,473.6,32
-           text @318,377,473.6,16 t="Digest"
-           text @318,395,473.6,14 t="A summary of what you missed."
-          radiogroup #setting-digest @807.6,375,234.4,36 lb="Digest"
-           radio #setting-digest:0 @811.6,379,74.8,28 lb="Daily" ck=false tab
-            text @833.56,385,30.88,16 t="Daily"
-           radio #setting-digest:1 @887.4,379,74.8,28 lb="Weekly" ck tab
-            generic #setting-digest:pill:1 @887.4,379,74.8,28
-            text @901.53,385,46.54,16 t="Weekly"
-           radio #setting-digest:2 @963.2,379,74.8,28 lb="Never" ck=false tab
-            text @982.05,385,37.11,16 t="Never"
-         generic @302,423,756,1
-         generic @302,424,756,84
-          generic @318,436,724,32
-           text @318,436,724,16 t="Public profile"
-           text @318,454,724,14 t="Anyone can see your name and avatar."
-          switch #setting-public @318,476,36,20 lb="Public profile" ck=false tab
-           generic @318,476,36,20
-            generic #setting-public:pre @321,486,0,0
-            generic #setting-public:knob @321,479,14,14
-            generic #setting-public:post @335,486,16,0
-         generic @302,508,756,1
-         generic @302,509,756,42
-          text #setting-note @318,521,235.96,18 t="Email on, digest weekly, profile private"
-      generic #setting-rows:code @301,564,758,36
-       button #setting-rows:code:header @301,564,758,36 lb="Code" tab
-        image #setting-rows:code:header:chevron @313,575,14,14 deco
-        text @335,574,712,16 t="Code"
-       generic #setting-rows:code:wrap @301,600,758,0
-     generic #setting-danger-zone @280,645,800,275
-      generic @301,666,758,42
-       heading @301,666,758,22 t="A danger zone beside its heading"
-       text @301,690,758,18 t="danger tints the frame and the heading; aside puts the heading beside the card."
-      generic @301,720,758,101
-       generic @301,720,758,101
-        generic @301,720,174.46,101
-         heading @301,728,174.46,19 t="Danger zone"
-         text @301,749,174.46,14 t="These cannot be undone."
-        generic #setting-danger @507.46,720,551.54,101
-         generic @508.46,721,549.54,56
-          generic @524.46,733,437.68,32
-           text @524.46,733,437.68,16 t="Delete the workspace"
-           text @524.46,751,437.68,14 t="Every page, file and member goes."
-          button #setting-delete @978.14,733,63.86,32 lb="Delete" tab
-           text @990.14,741,39.86,16 t="Delete"
-         generic @508.46,777,549.54,1
-         generic @508.46,778,549.54,42
-          text #setting-danger-note @524.46,790,189.93,18 t="Asked to delete the workspace"
-      generic @301,833,758,18
-       generic @301,833,758,18
-        text @301,833,7.31,18 t="•"
-        text @316.31,833,742.69,18 t="aside falls back to the heading above the card below the S breakpoint."
-      generic #setting-danger-zone:code @301,863,758,36
-       button #setting-danger-zone:code:header @301,863,758,36 lb="Code" tab
-        image #setting-danger-zone:code:header:chevron @313,874,14,14 deco
-        text @335,873,712,16 t="Code"
-       generic #setting-danger-zone:code:wrap @301,899,758,0
+      generic @280,140,800,20
+       generic @280,140,64.23,20
+        text @289,143,46.23,14 t="Theming"
+       text @352.23,142,113.82,16 t="weft_kit::SettingsCard"
+     generic #setting-rows @280,184,800,434
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A card of settings"
+       text @301,229,758,18 t="Each row is a label, a hint and its control; stacked puts the control under."
+      generic @301,259,758,290
+       generic @301,259,758,290
+        generic @301,259,758,35
+         heading @301,259,758,19 t="Notifications"
+         text @301,280,758,14 t="How and when we reach you."
+        generic #setting-card @301,302,758,247
+         generic @302,303,756,56
+          generic @318,315,672,32
+           text @318,315,672,16 t="Email me"
+           text @318,333,672,14 t="Mentions, replies and reviews."
+          switch #setting-notify @1006,321,36,20 lb="Email me" ck tab
+           generic @1006,321,36,20
+            generic #setting-notify:pre @1009,331,16,0
+            generic #setting-notify:knob @1025,324,14,14
+            generic #setting-notify:post @1039,331,0,0
+         generic @302,359,756,1
+         generic @302,360,756,60
+          generic @318,374,473.6,32
+           text @318,374,473.6,16 t="Digest"
+           text @318,392,473.6,14 t="A summary of what you missed."
+          radiogroup #setting-digest @807.6,372,234.4,36 lb="Digest"
+           radio #setting-digest:0 @811.6,376,74.8,28 lb="Daily" ck=false tab
+            text @833.56,382,30.88,16 t="Daily"
+           radio #setting-digest:1 @887.4,376,74.8,28 lb="Weekly" ck tab
+            generic #setting-digest:pill:1 @887.4,376,74.8,28
+            text @901.53,382,46.54,16 t="Weekly"
+           radio #setting-digest:2 @963.2,376,74.8,28 lb="Never" ck=false tab
+            text @982.05,382,37.11,16 t="Never"
+         generic @302,420,756,1
+         generic @302,421,756,84
+          generic @318,433,724,32
+           text @318,433,724,16 t="Public profile"
+           text @318,451,724,14 t="Anyone can see your name and avatar."
+          switch #setting-public @318,473,36,20 lb="Public profile" ck=false tab
+           generic @318,473,36,20
+            generic #setting-public:pre @321,483,0,0
+            generic #setting-public:knob @321,476,14,14
+            generic #setting-public:post @335,483,16,0
+         generic @302,505,756,1
+         generic @302,506,756,42
+          text #setting-note @318,518,235.96,18 t="Email on, digest weekly, profile private"
+      generic #setting-rows:code @301,561,758,36
+       button #setting-rows:code:header @301,561,758,36 lb="Code" tab
+        image #setting-rows:code:header:chevron @313,572,14,14 deco
+        text @335,571,712,16 t="Code"
+       generic #setting-rows:code:wrap @301,597,758,0
+     generic #setting-danger-zone @280,642,800,275
+      generic @301,663,758,42
+       heading @301,663,758,22 t="A danger zone beside its heading"
+       text @301,687,758,18 t="danger tints the frame and the heading; aside puts the heading beside the card."
+      generic @301,717,758,101
+       generic @301,717,758,101
+        generic @301,717,174.46,101
+         heading @301,725,174.46,19 t="Danger zone"
+         text @301,746,174.46,14 t="These cannot be undone."
+        generic #setting-danger @507.46,717,551.54,101
+         generic @508.46,718,549.54,56
+          generic @524.46,730,437.68,32
+           text @524.46,730,437.68,16 t="Delete the workspace"
+           text @524.46,748,437.68,14 t="Every page, file and member goes."
+          button #setting-delete @978.14,730,63.86,32 lb="Delete" tab
+           text @990.14,738,39.86,16 t="Delete"
+         generic @508.46,774,549.54,1
+         generic @508.46,775,549.54,42
+          text #setting-danger-note @524.46,787,189.93,18 t="Asked to delete the workspace"
+      generic @301,830,758,18
+       generic @301,830,758,18
+        text @301,830,7.31,18 t="•"
+        text @316.31,830,742.69,18 t="aside falls back to the heading above the card below the S breakpoint."
+      generic #setting-danger-zone:code @301,860,758,36
+       button #setting-danger-zone:code:header @301,860,758,36 lb="Code" tab
+        image #setting-danger-zone:code:header:chevron @313,871,14,14 deco
+        text @335,870,712,16 t="Code"
+       generic #setting-danger-zone:code:wrap @301,896,758,0

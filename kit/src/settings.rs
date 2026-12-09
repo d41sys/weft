@@ -1,5 +1,5 @@
 //! Penta-inspired settings primitives: [`SettingsCard`], [`SettingsRow`], [`SwatchPicker`],
-//! and [`Swatch`], and the page they make up, [`SettingsBlocks`] (Once UI's settings blocks):
+//! and [`Swatch`], and the page they make up, [`SettingsBlocks`]:
 //! sections of rows, a danger zone and a save bar.
 //!
 //! Modelled after clean flat bordered preference surfaces: hairline-divided rows with left
@@ -244,7 +244,7 @@ impl<S: 'static> SettingsCard<S> {
     }
 }
 
-/// A settings page (Once UI's settings blocks): sections of [`SettingsCard`]s, a danger zone
+/// A settings page: sections of [`SettingsCard`]s, a danger zone
 /// last, and a [`ContextualSaveBar`] under them that shows while there are unsaved changes.
 /// Given a height, the sections scroll and the save bar stays in view below them.
 pub struct SettingsBlocks<S> {

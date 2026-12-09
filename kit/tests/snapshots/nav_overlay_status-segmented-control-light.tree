@@ -162,166 +162,161 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,420
+  generic #content-scroll @272,60,816,828 sc=0,0,0,418
    generic #content-top @272,60,816,0
-   generic @272,60,816,1248
-    generic #page-segmented-control @280,68,800,1232
-     generic @280,68,800,94
+   generic @272,60,816,1246
+    generic #page-segmented-control @280,68,800,1230
+     generic @280,68,800,92
       heading @280,68,800,34 t="SegmentedControl"
       text @280,110,800,22 t="One choice from a small set, on a sunken track whose raised pill slides to the one chosen."
-      generic @280,140,800,22
-       generic @280,141,75.3,20
-        text @289,144.5,57.3,13 t="Navigation"
-       text @363.3,143,129.2,16 t="weft_kit::Segmented"
-       text @500.5,143,149.6,16 t="weft_kit::SegmentTrack"
-       link #page-segmented-control:once-ui @658.09,140,114.84,22 lb="Once UI docs" tab
-        generic @660.09,141,110.84,18
-         text @660.09,141,93.84,18 t="Once UI docs"
-         image @756.45,141.51,16.97,16.97 deco
-        generic @660.09,160,110.84,1
-     generic #segmented-control-basic @280,186,800,240
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Basic"
-       text @301,231,758,18 t="One choice from a small set; the raised pill slides to the one chosen."
-      generic @301,261,758,66
-       generic @301,261,758,66
-        radiogroup #segmented-control-range @301,261,360,36 lb="Range"
-         radio #segmented-control-range:0 @305,265,87.25,28 lb="Day" ck=false tab
-          text @336.76,271,23.73,16 t="Day"
-         radio #segmented-control-range:1 @393.25,265,87.25,28 lb="Week" ck=false tab
-          text @419.74,271,34.26,16 t="Week"
-         radio #segmented-control-range:2 @481.5,265,87.25,28 lb="Month" ck tab
-          generic #segmented-control-range:pill:2 @481.5,265,87.25,28
-          text @505,271,40.25,16 t="Month"
-         radio #segmented-control-range:3 @569.75,265,87.25,28 lb="Year" ck=false tab
-          text @599.65,271,27.46,16 t="Year"
-        text #segmented-control-note @301,309,758,18 t="Range: Month"
-      generic @301,339,758,18
-       generic @301,339,758,18
-        text @301,339,6.06,18 t="•"
-        text @315.06,339,743.94,18 t="Left and Right walk the segments; each is keyed <key>:<n>."
-      generic #segmented-control-basic:code @301,369,758,36
-       button #segmented-control-basic:code:header @301,369,758,36 lb="Code" tab
-        image #segmented-control-basic:code:header:chevron @313,380,14,14 deco
-        text @335,379,712,16 t="Code"
-       generic #segmented-control-basic:code:wrap @301,405,758,0
-     generic #segmented-control-icons @280,450,800,190
-      generic @301,471,758,22
-       heading @301,471,758,22 t="Icons"
-      generic @301,505,758,36
-       generic @301,505,758,36
-        radiogroup #segmented-control-layout @301,505,271,36 lb="Layout"
-         radio #segmented-control-layout:0 @305,509,87,28 lb="List" ck tab
-          generic #segmented-control-layout:pill:0 @305,509,87,28
-          image @326.96,516,14,14 deco
-          text @346.96,515,23.08,16 t="List"
-         radio #segmented-control-layout:1 @393,509,87,28 lb="Grid" ck=false tab
-          image @413.38,516,14,14 deco
-          text @433.38,515,26.24,16 t="Grid"
-         radio #segmented-control-layout:2 @481,509,87,28 lb="Board" ck=false tab
-          image @496.15,516,14,14 deco
-          text @516.15,515,36.7,16 t="Board"
-        radiogroup #segmented-control-layout-icons @588,505,106,36 lb="Layout"
-         radio #segmented-control-layout-icons:0 @592,509,32,28 lb="List" ck tab
-          generic #segmented-control-layout-icons:pill:0 @592,509,32,28
-          image @601,516,14,14 deco
-         radio #segmented-control-layout-icons:1 @625,509,32,28 lb="Grid" ck=false tab
-          image @634,516,14,14 deco
-         radio #segmented-control-layout-icons:2 @658,509,32,28 lb="Board" ck=false tab
-          image @667,516,14,14 deco
-      generic @301,553,758,18
-       generic @301,553,758,18
-        text @301,553,6.06,18 t="•"
-        text @315.06,553,743.94,18 t="With icons_only the words are the segments' names for tools."
-      generic #segmented-control-icons:code @301,583,758,36
-       button #segmented-control-icons:code:header @301,583,758,36 lb="Code" tab
-        image #segmented-control-icons:code:header:chevron @313,594,14,14 deco
-        text @335,593,712,16 t="Code"
-       generic #segmented-control-icons:code:wrap @301,619,758,0
-     generic #segmented-control-sizes @280,664,800,344
-      generic @301,685,758,22
-       heading @301,685,758,22 t="Sizes and disabled"
-      generic @301,719,758,220
-       generic @301,719,758,220
-        radiogroup #segmented-control-compact @301,719,360,28 lb="Alignment"
-         radio #segmented-control-compact:0 @305,723,116.67,20 lb="Left" ck tab
-          generic #segmented-control-compact:pill:0 @305,723,116.67,20
-          text @350.88,725,24.9,16 t="Left"
-         radio #segmented-control-compact:1 @422.67,723,116.67,20 lb="Center" ck=false tab
-          text @460.01,725,41.99,16 t="Center"
-         radio #segmented-control-compact:2 @540.33,723,116.67,20 lb="Right" ck=false tab
-          text @582.36,725,32.62,16 t="Right"
-        radiogroup #segmented-control-small @301,759,360,32 lb="Alignment"
-         radio #segmented-control-small:0 @305,763,116.67,24 lb="Left" ck tab
-          generic #segmented-control-small:pill:0 @305,763,116.67,24
-          text @350.88,767,24.9,16 t="Left"
-         radio #segmented-control-small:1 @422.67,763,116.67,24 lb="Center" ck=false tab
-          text @460.01,767,41.99,16 t="Center"
-         radio #segmented-control-small:2 @540.33,763,116.67,24 lb="Right" ck=false tab
-          text @582.36,767,32.62,16 t="Right"
-        radiogroup #segmented-control-large @301,803,360,40 lb="Alignment"
-         radio #segmented-control-large:0 @305,807,116.67,32 lb="Left" ck tab
-          generic #segmented-control-large:pill:0 @305,807,116.67,32
-          text @349.26,814,28.15,18 t="Left"
-         radio #segmented-control-large:1 @422.67,807,116.67,32 lb="Center" ck=false tab
-          text @457.22,814,47.57,18 t="Center"
-         radio #segmented-control-large:2 @540.33,807,116.67,32 lb="Right" ck=false tab
-          text @580.21,814,36.9,18 t="Right"
-        radiogroup #segmented-control-partly @301,855,360,36 lb="Plan"
-         radio #segmented-control-partly:0 @305,859,116.67,28 lb="Free" ck tab
-          generic #segmented-control-partly:pill:0 @305,859,116.67,28
-          text @349.38,865,27.91,16 t="Free"
-         radio #segmented-control-partly:1 @422.67,859,116.67,28 lb="Pro" ck=false tab
-          text @470.47,865,21.06,16 t="Pro"
-         radio #segmented-control-partly:2 @540.33,859,116.67,28 lb="Team" ck=false dis
-          text @582,865,33.34,16 t="Team" dis
-        radiogroup #segmented-control-off @301,903,360,36 lb="Plan" dis
-         radio #segmented-control-off:0 @305,907,175.5,28 lb="Free" ck=false dis
-          text @379.04,913,27.42,16 t="Free" dis
-         radio #segmented-control-off:1 @481.5,907,175.5,28 lb="Pro" ck dis
-          generic #segmented-control-off:pill:1 @481.5,907,175.5,28 dis
-          text @558.5,913,21.49,16 t="Pro" dis
-      generic #segmented-control-sizes:code @301,951,758,36
-       button #segmented-control-sizes:code:header @301,951,758,36 lb="Code" tab
-        image #segmented-control-sizes:code:header:chevron @313,962,14,14 deco
-        text @335,961,712,16 t="Code"
-       generic #segmented-control-sizes:code:wrap @301,987,758,0
-     generic #segmented-control-track @280,1032,800,268
-      generic @301,1053,758,42
-       heading @301,1053,758,22 t="SegmentTrack"
-       text @301,1077,758,18 t="The track Segmented and pill Tabs are built on, for a strip of your own."
-      generic @301,1107,758,94
-       generic @301,1107,758,94
-        radiogroup #segmented-control-panel @301,1136,306.47,36 lb="Panel"
-         tab #segmented-control-panel:0 @305,1140,74.65,28 lb="Files"
-          image @318,1147,14,14 deco
-          text @338,1146,28.65,16 t="Files"
-         tab #segmented-control-panel:1 @380.65,1140,132.6,28 lb="Changes"
-          generic #segmented-control-panel:pill:1 @380.65,1140,132.6,28
-          image @393.65,1147,14,14 deco
-          text @413.65,1146,55.47,16 t="Changes"
-          generic @475.11,1144,25.13,20
-           text @484.11,1147.5,7.13,13 t="3"
-         tab #segmented-control-panel:2 @514.24,1140,89.22,28 lb="Search"
-          image @527.24,1147,14,14 deco
-          text @547.24,1146,43.22,16 t="Search"
-        radiogroup #segmented-control-side @623.47,1107,180,94 lb="Side"
-         generic #segmented-control-side:0 @627.47,1111,172,28 lb="Inbox"
-          generic #segmented-control-side:pill:0 @627.47,1111,172,28
-          image @640.47,1118,14,14 deco
-          text @660.47,1117,126,16 t="Inbox"
-         generic #segmented-control-side:1 @627.47,1140,172,28 lb="Sent"
-          image @640.47,1147,14,14 deco
-          text @660.47,1146,126,16 t="Sent"
-         generic #segmented-control-side:2 @627.47,1169,172,28 lb="Drafts"
-          image @640.47,1176,14,14 deco
-          text @660.47,1175,126,16 t="Drafts"
-      generic @301,1213,758,18
-       generic @301,1213,758,18
-        text @301,1213,6.06,18 t="•"
-        text @315.06,1213,743.94,18 t="build_with hands each built segment back to give it its key, role and press."
-      generic #segmented-control-track:code @301,1243,758,36
-       button #segmented-control-track:code:header @301,1243,758,36 lb="Code" tab
-        image #segmented-control-track:code:header:chevron @313,1254,14,14 deco
-        text @335,1253,712,16 t="Code"
-       generic #segmented-control-track:code:wrap @301,1279,758,0
+      generic @280,140,800,20
+       generic @280,140,75.3,20
+        text @289,143.5,57.3,13 t="Navigation"
+       text @363.3,142,129.2,16 t="weft_kit::Segmented"
+       text @500.5,142,149.6,16 t="weft_kit::SegmentTrack"
+     generic #segmented-control-basic @280,184,800,240
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Basic"
+       text @301,229,758,18 t="One choice from a small set; the raised pill slides to the one chosen."
+      generic @301,259,758,66
+       generic @301,259,758,66
+        radiogroup #segmented-control-range @301,259,360,36 lb="Range"
+         radio #segmented-control-range:0 @305,263,87.25,28 lb="Day" ck=false tab
+          text @336.76,269,23.73,16 t="Day"
+         radio #segmented-control-range:1 @393.25,263,87.25,28 lb="Week" ck=false tab
+          text @419.74,269,34.26,16 t="Week"
+         radio #segmented-control-range:2 @481.5,263,87.25,28 lb="Month" ck tab
+          generic #segmented-control-range:pill:2 @481.5,263,87.25,28
+          text @505,269,40.25,16 t="Month"
+         radio #segmented-control-range:3 @569.75,263,87.25,28 lb="Year" ck=false tab
+          text @599.65,269,27.46,16 t="Year"
+        text #segmented-control-note @301,307,758,18 t="Range: Month"
+      generic @301,337,758,18
+       generic @301,337,758,18
+        text @301,337,6.06,18 t="•"
+        text @315.06,337,743.94,18 t="Left and Right walk the segments; each is keyed <key>:<n>."
+      generic #segmented-control-basic:code @301,367,758,36
+       button #segmented-control-basic:code:header @301,367,758,36 lb="Code" tab
+        image #segmented-control-basic:code:header:chevron @313,378,14,14 deco
+        text @335,377,712,16 t="Code"
+       generic #segmented-control-basic:code:wrap @301,403,758,0
+     generic #segmented-control-icons @280,448,800,190
+      generic @301,469,758,22
+       heading @301,469,758,22 t="Icons"
+      generic @301,503,758,36
+       generic @301,503,758,36
+        radiogroup #segmented-control-layout @301,503,271,36 lb="Layout"
+         radio #segmented-control-layout:0 @305,507,87,28 lb="List" ck tab
+          generic #segmented-control-layout:pill:0 @305,507,87,28
+          image @326.96,514,14,14 deco
+          text @346.96,513,23.08,16 t="List"
+         radio #segmented-control-layout:1 @393,507,87,28 lb="Grid" ck=false tab
+          image @413.38,514,14,14 deco
+          text @433.38,513,26.24,16 t="Grid"
+         radio #segmented-control-layout:2 @481,507,87,28 lb="Board" ck=false tab
+          image @496.15,514,14,14 deco
+          text @516.15,513,36.7,16 t="Board"
+        radiogroup #segmented-control-layout-icons @588,503,106,36 lb="Layout"
+         radio #segmented-control-layout-icons:0 @592,507,32,28 lb="List" ck tab
+          generic #segmented-control-layout-icons:pill:0 @592,507,32,28
+          image @601,514,14,14 deco
+         radio #segmented-control-layout-icons:1 @625,507,32,28 lb="Grid" ck=false tab
+          image @634,514,14,14 deco
+         radio #segmented-control-layout-icons:2 @658,507,32,28 lb="Board" ck=false tab
+          image @667,514,14,14 deco
+      generic @301,551,758,18
+       generic @301,551,758,18
+        text @301,551,6.06,18 t="•"
+        text @315.06,551,743.94,18 t="With icons_only the words are the segments' names for tools."
+      generic #segmented-control-icons:code @301,581,758,36
+       button #segmented-control-icons:code:header @301,581,758,36 lb="Code" tab
+        image #segmented-control-icons:code:header:chevron @313,592,14,14 deco
+        text @335,591,712,16 t="Code"
+       generic #segmented-control-icons:code:wrap @301,617,758,0
+     generic #segmented-control-sizes @280,662,800,344
+      generic @301,683,758,22
+       heading @301,683,758,22 t="Sizes and disabled"
+      generic @301,717,758,220
+       generic @301,717,758,220
+        radiogroup #segmented-control-compact @301,717,360,28 lb="Alignment"
+         radio #segmented-control-compact:0 @305,721,116.67,20 lb="Left" ck tab
+          generic #segmented-control-compact:pill:0 @305,721,116.67,20
+          text @350.88,723,24.9,16 t="Left"
+         radio #segmented-control-compact:1 @422.67,721,116.67,20 lb="Center" ck=false tab
+          text @460.01,723,41.99,16 t="Center"
+         radio #segmented-control-compact:2 @540.33,721,116.67,20 lb="Right" ck=false tab
+          text @582.36,723,32.62,16 t="Right"
+        radiogroup #segmented-control-small @301,757,360,32 lb="Alignment"
+         radio #segmented-control-small:0 @305,761,116.67,24 lb="Left" ck tab
+          generic #segmented-control-small:pill:0 @305,761,116.67,24
+          text @350.88,765,24.9,16 t="Left"
+         radio #segmented-control-small:1 @422.67,761,116.67,24 lb="Center" ck=false tab
+          text @460.01,765,41.99,16 t="Center"
+         radio #segmented-control-small:2 @540.33,761,116.67,24 lb="Right" ck=false tab
+          text @582.36,765,32.62,16 t="Right"
+        radiogroup #segmented-control-large @301,801,360,40 lb="Alignment"
+         radio #segmented-control-large:0 @305,805,116.67,32 lb="Left" ck tab
+          generic #segmented-control-large:pill:0 @305,805,116.67,32
+          text @349.26,812,28.15,18 t="Left"
+         radio #segmented-control-large:1 @422.67,805,116.67,32 lb="Center" ck=false tab
+          text @457.22,812,47.57,18 t="Center"
+         radio #segmented-control-large:2 @540.33,805,116.67,32 lb="Right" ck=false tab
+          text @580.21,812,36.9,18 t="Right"
+        radiogroup #segmented-control-partly @301,853,360,36 lb="Plan"
+         radio #segmented-control-partly:0 @305,857,116.67,28 lb="Free" ck tab
+          generic #segmented-control-partly:pill:0 @305,857,116.67,28
+          text @349.38,863,27.91,16 t="Free"
+         radio #segmented-control-partly:1 @422.67,857,116.67,28 lb="Pro" ck=false tab
+          text @470.47,863,21.06,16 t="Pro"
+         radio #segmented-control-partly:2 @540.33,857,116.67,28 lb="Team" ck=false dis
+          text @582,863,33.34,16 t="Team" dis
+        radiogroup #segmented-control-off @301,901,360,36 lb="Plan" dis
+         radio #segmented-control-off:0 @305,905,175.5,28 lb="Free" ck=false dis
+          text @379.04,911,27.42,16 t="Free" dis
+         radio #segmented-control-off:1 @481.5,905,175.5,28 lb="Pro" ck dis
+          generic #segmented-control-off:pill:1 @481.5,905,175.5,28 dis
+          text @558.5,911,21.49,16 t="Pro" dis
+      generic #segmented-control-sizes:code @301,949,758,36
+       button #segmented-control-sizes:code:header @301,949,758,36 lb="Code" tab
+        image #segmented-control-sizes:code:header:chevron @313,960,14,14 deco
+        text @335,959,712,16 t="Code"
+       generic #segmented-control-sizes:code:wrap @301,985,758,0
+     generic #segmented-control-track @280,1030,800,268
+      generic @301,1051,758,42
+       heading @301,1051,758,22 t="SegmentTrack"
+       text @301,1075,758,18 t="The track Segmented and pill Tabs are built on, for a strip of your own."
+      generic @301,1105,758,94
+       generic @301,1105,758,94
+        radiogroup #segmented-control-panel @301,1134,306.47,36 lb="Panel"
+         tab #segmented-control-panel:0 @305,1138,74.65,28 lb="Files"
+          image @318,1145,14,14 deco
+          text @338,1144,28.65,16 t="Files"
+         tab #segmented-control-panel:1 @380.65,1138,132.6,28 lb="Changes"
+          generic #segmented-control-panel:pill:1 @380.65,1138,132.6,28
+          image @393.65,1145,14,14 deco
+          text @413.65,1144,55.47,16 t="Changes"
+          generic @475.11,1142,25.13,20
+           text @484.11,1145.5,7.13,13 t="3"
+         tab #segmented-control-panel:2 @514.24,1138,89.22,28 lb="Search"
+          image @527.24,1145,14,14 deco
+          text @547.24,1144,43.22,16 t="Search"
+        radiogroup #segmented-control-side @623.47,1105,180,94 lb="Side"
+         generic #segmented-control-side:0 @627.47,1109,172,28 lb="Inbox"
+          generic #segmented-control-side:pill:0 @627.47,1109,172,28
+          image @640.47,1116,14,14 deco
+          text @660.47,1115,126,16 t="Inbox"
+         generic #segmented-control-side:1 @627.47,1138,172,28 lb="Sent"
+          image @640.47,1145,14,14 deco
+          text @660.47,1144,126,16 t="Sent"
+         generic #segmented-control-side:2 @627.47,1167,172,28 lb="Drafts"
+          image @640.47,1174,14,14 deco
+          text @660.47,1173,126,16 t="Drafts"
+      generic @301,1211,758,18
+       generic @301,1211,758,18
+        text @301,1211,6.06,18 t="•"
+        text @315.06,1211,743.94,18 t="build_with hands each built segment back to give it its key, role and press."
+      generic #segmented-control-track:code @301,1241,758,36
+       button #segmented-control-track:code:header @301,1241,758,36 lb="Code" tab
+        image #segmented-control-track:code:header:chevron @313,1252,14,14 deco
+        text @335,1251,712,16 t="Code"
+       generic #segmented-control-track:code:wrap @301,1277,758,0

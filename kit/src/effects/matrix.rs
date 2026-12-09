@@ -89,7 +89,7 @@ const TWINKLE: f32 = 0.12;
 /// Levels a dot's light is rounded to, so the whole grid is a few paths.
 const LEVELS: usize = 6;
 
-/// A grid of dots that light up in a wave (Once UI's `MatrixFx`), from the middle out, from an
+/// A grid of dots that light up in a wave, from the middle out, from an
 /// edge or at random, each dot flashing as the front passes and settling to a steady glow, in
 /// the colours of a palette. Unlit dots show faintly. It runs on a bound [`FxClock`] for
 /// `duration` seconds and starts on its first frame, on hover or when the app starts it

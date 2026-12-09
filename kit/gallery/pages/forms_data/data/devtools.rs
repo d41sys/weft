@@ -453,7 +453,6 @@ pub fn chart_parts(s: &App, cx: &Cx) -> El<App> {
             }),
         );
     DocPage::of("chart-parts")
-        .once_ui("data/parts")
         .example(
             Example::new(
                 "chart-parts-header-example",

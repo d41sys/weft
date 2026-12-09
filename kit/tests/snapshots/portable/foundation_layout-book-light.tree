@@ -106,55 +106,50 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,677
-    generic #page-book @280,68,800,661
-     generic @280,68,800,95
+   generic @272,60,816,674
+    generic #page-book @280,68,800,658
+     generic @280,68,800,92
       heading @280,68,800,34 t="Book"
       text @280,110,800,22 t="Pages shown two at a time as an open book (a reader, a catalogue, a portfolio)."
-      generic @280,140,800,23
-       generic @280,141.5,65.13,20
-        text @289,144.5,47.13,14 t="Surfaces"
-       text @353.13,143.5,72.96,16 t="weft_kit::Book"
-       link #page-book:once-ui @434.09,140,117.25,23 lb="Once UI docs" tab
-        generic @436.09,141,113.25,19
-         text @436.09,141,96.25,19 t="Once UI docs"
-         image @534.85,142.01,16.97,16.97 deco
-        generic @436.09,161,113.25,1
-     generic #book-reader @280,187,800,542
-      generic @301,208,758,42
-       heading @301,208,758,22 t="A reader"
-       text @301,232,758,18 t="Turn a leaf with the buttons or the arrow keys; Home and End go to the first and last spread."
-      generic @301,262,758,328
-       generic @301,262,758,328
-        group #book-demo @479,262,402,302 lb="Field notes" tab
-         generic @479,262,402,262
-          generic #book-demo:spread @480,263,400,260
-           generic #book-demo:left @480,263,200,260
-            generic @480,263,200,260
-             heading @496,279,168,22 t="April"
-             text @496,309,168,174 t="Willow catkins, then the first swallows over the water meadow."
-             text @496,491,168,16 t="3"
-           generic #book-demo:right @680,263,200,260
-            generic @680,263,200,260
-             heading @696,279,168,22 t="May"
-             text @696,309,168,174 t="Cuckoo at dawn. The meadow is cut for hay in the last week."
-             text @696,491,168,16 t="4"
-           generic @679,263,2,260
-         generic @648,536,64,28
-          button #book-demo:prev @648,536,28,28 lb="Previous spread" tab
-           image @655,543,14,14 deco
-          button #book-demo:next @684,536,28,28 lb="Next spread" tab
-           image @691,543,14,14 deco
-        text #book-readout @638.26,572,83.48,18 t="Spread 2 of 3"
-      generic @301,602,758,58
-       generic @301,602,758,36
-        text @301,602,7.31,36 t="•"
-        text @316.31,602,742.69,36 t="A leaf narrows to the spine and opens on the other side with a shade on it; under reduced motion the spread changes at once."
-       generic @301,642,758,18
-        text @301,642,7.31,18 t="•"
-        text @316.31,642,742.69,18 t="duration(seconds) sets how long a leaf takes to turn (0.6 by default)."
-      generic #book-reader:code @301,672,758,36
-       button #book-reader:code:header @301,672,758,36 lb="Code" tab
-        image #book-reader:code:header:chevron @313,683,14,14 deco
-        text @335,682,712,16 t="Code"
-       generic #book-reader:code:wrap @301,708,758,0
+      generic @280,140,800,20
+       generic @280,140,65.13,20
+        text @289,143,47.13,14 t="Surfaces"
+       text @353.13,142,72.96,16 t="weft_kit::Book"
+     generic #book-reader @280,184,800,542
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A reader"
+       text @301,229,758,18 t="Turn a leaf with the buttons or the arrow keys; Home and End go to the first and last spread."
+      generic @301,259,758,328
+       generic @301,259,758,328
+        group #book-demo @479,259,402,302 lb="Field notes" tab
+         generic @479,259,402,262
+          generic #book-demo:spread @480,260,400,260
+           generic #book-demo:left @480,260,200,260
+            generic @480,260,200,260
+             heading @496,276,168,22 t="April"
+             text @496,306,168,174 t="Willow catkins, then the first swallows over the water meadow."
+             text @496,488,168,16 t="3"
+           generic #book-demo:right @680,260,200,260
+            generic @680,260,200,260
+             heading @696,276,168,22 t="May"
+             text @696,306,168,174 t="Cuckoo at dawn. The meadow is cut for hay in the last week."
+             text @696,488,168,16 t="4"
+           generic @679,260,2,260
+         generic @648,533,64,28
+          button #book-demo:prev @648,533,28,28 lb="Previous spread" tab
+           image @655,540,14,14 deco
+          button #book-demo:next @684,533,28,28 lb="Next spread" tab
+           image @691,540,14,14 deco
+        text #book-readout @638.26,569,83.48,18 t="Spread 2 of 3"
+      generic @301,599,758,58
+       generic @301,599,758,36
+        text @301,599,7.31,36 t="•"
+        text @316.31,599,742.69,36 t="A leaf narrows to the spine and opens on the other side with a shade on it; under reduced motion the spread changes at once."
+       generic @301,639,758,18
+        text @301,639,7.31,18 t="•"
+        text @316.31,639,742.69,18 t="duration(seconds) sets how long a leaf takes to turn (0.6 by default)."
+      generic #book-reader:code @301,669,758,36
+       button #book-reader:code:header @301,669,758,36 lb="Code" tab
+        image #book-reader:code:header:chevron @313,680,14,14 deco
+        text @335,679,712,16 t="Code"
+       generic #book-reader:code:wrap @301,705,758,0

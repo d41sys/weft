@@ -108,61 +108,56 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,553
-    generic #page-breakpoints @280,68,800,537
-     generic @280,68,800,95
+   generic @272,60,816,550
+    generic #page-breakpoints @280,68,800,534
+     generic @280,68,800,92
       heading @280,68,800,34 t="Breakpoints"
       text @280,110,800,22 t="The width bands a layout answers to, and values that change per band."
-      generic @280,140,800,23
-       generic @280,141.5,52.44,20
-        text @289,144.5,34.44,14 t="Basics"
-       text @340.44,143.5,102.52,16 t="weft_kit::Breakpoint"
-       text @450.96,143.5,106.35,16 t="weft_kit::Responsive"
-       text @565.31,143.5,81.44,16 t="weft_kit::Layout"
-       link #page-breakpoints:once-ui @654.75,140,117.25,23 lb="Once UI docs" tab
-        generic @656.75,141,113.25,19
-         text @656.75,141,96.25,19 t="Once UI docs"
-         image @755.51,142.01,16.97,16.97 deco
-        generic @656.75,161,113.25,1
-     generic #breakpoints-bands @280,187,800,252
-      generic @301,208,758,42
-       heading @301,208,758,22 t="The bands"
-       text @301,232,758,18 t="The window is 1100 px wide: the L band."
-      generic @301,262,758,108
-       generic @301,262,758,108
-        generic @301,262,758,18
-         text @301,262,48,18 t="Xs"
-         text @361,262,686,18 t="up to 480 px"
-         generic @1059,271,0,0
-        generic @301,284,758,18
-         text @301,284,48,18 t="S"
-         text @361,284,686,18 t="up to 768 px"
-         generic @1059,293,0,0
-        generic @301,306,758,18
-         text @301,306,48,18 t="M"
-         text @361,306,686,18 t="up to 1024 px"
-         generic @1059,315,0,0
-        generic @301,328,758,20
-         text @301,329,48,18 t="L"
-         text @361,329,644.1,18 t="up to 1440 px"
-         generic @1017.1,328,41.9,20
-          text @1026.1,331,23.9,14 t="Now"
-        generic @301,352,758,18
-         text @301,352,48,18 t="Xl"
-         text @361,352,686,18 t="above 1440 px"
-         generic @1059,361,0,0
-      generic #breakpoints-bands:code @301,382,758,36
-       button #breakpoints-bands:code:header @301,382,758,36 lb="Code" tab
-        image #breakpoints-bands:code:header:chevron @313,393,14,14 deco
-        text @335,392,712,16 t="Code"
-       generic #breakpoints-bands:code:wrap @301,418,758,0
-     generic #breakpoints-responsive @280,463,800,142
-      generic @301,484,758,22
-       heading @301,484,758,22 t="A value per band"
-      generic @301,518,758,18
-       text #breakpoints-columns @301,518,758,18 t="Columns here: 4 (4 wide, 2 from M down, 1 from S down)"
-      generic #breakpoints-responsive:code @301,548,758,36
-       button #breakpoints-responsive:code:header @301,548,758,36 lb="Code" tab
-        image #breakpoints-responsive:code:header:chevron @313,559,14,14 deco
-        text @335,558,712,16 t="Code"
-       generic #breakpoints-responsive:code:wrap @301,584,758,0
+      generic @280,140,800,20
+       generic @280,140,52.44,20
+        text @289,143,34.44,14 t="Basics"
+       text @340.44,142,102.52,16 t="weft_kit::Breakpoint"
+       text @450.96,142,106.35,16 t="weft_kit::Responsive"
+       text @565.31,142,81.44,16 t="weft_kit::Layout"
+     generic #breakpoints-bands @280,184,800,252
+      generic @301,205,758,42
+       heading @301,205,758,22 t="The bands"
+       text @301,229,758,18 t="The window is 1100 px wide: the L band."
+      generic @301,259,758,108
+       generic @301,259,758,108
+        generic @301,259,758,18
+         text @301,259,48,18 t="Xs"
+         text @361,259,686,18 t="up to 480 px"
+         generic @1059,268,0,0
+        generic @301,281,758,18
+         text @301,281,48,18 t="S"
+         text @361,281,686,18 t="up to 768 px"
+         generic @1059,290,0,0
+        generic @301,303,758,18
+         text @301,303,48,18 t="M"
+         text @361,303,686,18 t="up to 1024 px"
+         generic @1059,312,0,0
+        generic @301,325,758,20
+         text @301,326,48,18 t="L"
+         text @361,326,644.1,18 t="up to 1440 px"
+         generic @1017.1,325,41.9,20
+          text @1026.1,328,23.9,14 t="Now"
+        generic @301,349,758,18
+         text @301,349,48,18 t="Xl"
+         text @361,349,686,18 t="above 1440 px"
+         generic @1059,358,0,0
+      generic #breakpoints-bands:code @301,379,758,36
+       button #breakpoints-bands:code:header @301,379,758,36 lb="Code" tab
+        image #breakpoints-bands:code:header:chevron @313,390,14,14 deco
+        text @335,389,712,16 t="Code"
+       generic #breakpoints-bands:code:wrap @301,415,758,0
+     generic #breakpoints-responsive @280,460,800,142
+      generic @301,481,758,22
+       heading @301,481,758,22 t="A value per band"
+      generic @301,515,758,18
+       text #breakpoints-columns @301,515,758,18 t="Columns here: 4 (4 wide, 2 from M down, 1 from S down)"
+      generic #breakpoints-responsive:code @301,545,758,36
+       button #breakpoints-responsive:code:header @301,545,758,36 lb="Code" tab
+        image #breakpoints-responsive:code:header:chevron @313,556,14,14 deco
+        text @335,555,712,16 t="Code"
+       generic #breakpoints-responsive:code:wrap @301,581,758,0

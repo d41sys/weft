@@ -192,120 +192,115 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,520
+  generic #content-scroll @272,60,816,828 sc=0,0,0,518
    generic #content-top @272,60,816,0
-   generic @272,60,816,1348
-    generic #page-input @280,68,800,1332
-     generic @280,68,800,94
+   generic @272,60,816,1346
+    generic #page-input @280,68,800,1330
+     generic @280,68,800,92
       heading @280,68,800,34 t="Input"
       text @280,110,800,22 t="A single-line text field."
-      generic @280,140,800,22
-       generic @280,141,92.59,20
-        text @289,144.5,74.59,13 t="Form controls"
-       text @380.59,143,129.2,16 t="weft_kit::TextInput"
-       link #page-input:once-ui @517.79,140,114.84,22 lb="Once UI docs" tab
-        generic @519.79,141,110.84,18
-         text @519.79,141,93.84,18 t="Once UI docs"
-         image @616.15,141.51,16.97,16.97 deco
-        generic @519.79,160,110.84,1
-     generic #input-basic @280,186,800,240
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Basic"
-       text @301,231,758,18 t="A single line of text the app owns: it gets every change and passes the value back."
-      generic @301,261,758,66
-       generic @301,261,758,66
-        generic #input-name @301,261,360,36
-         textbox #input-name:input @313,262,336,34 lb="Name" v="" ph="Ada Lovelace" tab sc=0,0,0,0 end
-        text #input-name-readout @301,309,758,18 t="Nothing typed yet"
-      generic @301,339,758,18
-       generic @301,339,758,18
-        text @301,339,6.06,18 t="•"
-        text @315.06,339,743.94,18 t="The label names the field for assistive tools; show it on screen with a Field."
-      generic #input-basic:code @301,369,758,36
-       button #input-basic:code:header @301,369,758,36 lb="Code" tab
-        image #input-basic:code:header:chevron @313,380,14,14 deco
-        text @335,379,712,16 t="Code"
-       generic #input-basic:code:wrap @301,405,758,0
-     generic #input-sizes @280,450,800,184
-      generic @301,471,758,42
-       heading @301,471,758,22 t="Sizes"
-       text @301,495,758,18 t="32, 36 and 40 px tall, the heights of the buttons beside them."
-      generic @301,525,758,40
-       generic @301,525,758,40
-        generic #input-small @301,529,220,32
-         textbox #input-small:input @311,530,200,30 lb="Small" v="" ph="Small" tab sc=0,0,0,0 end
-        generic #input-medium @537,527,220,36
-         textbox #input-medium:input @549,528,196,34 lb="Medium" v="" ph="Medium" tab sc=0,0,0,0 end
-        generic #input-large @773,525,220,40
-         textbox #input-large:input @787,526,192,38 lb="Large" v="" ph="Large" tab sc=0,0,0,0 end
-      generic #input-sizes:code @301,577,758,36
-       button #input-sizes:code:header @301,577,758,36 lb="Code" tab
-        image #input-sizes:code:header:chevron @313,588,14,14 deco
-        text @335,587,712,16 t="Code"
-       generic #input-sizes:code:wrap @301,613,758,0
-     generic #input-adornments @280,658,800,276
-      generic @301,679,758,42
-       heading @301,679,758,22 t="Icons, prefix and suffix"
-       text @301,703,758,18 t="A picture or muted words before and after what is typed; a clear button once there is text."
-      generic @301,733,758,132
-       generic @301,733,758,132
-        generic #input-search @301,733,360,36
-         image @313,743.5,15,15 deco
-         textbox #input-search:input @334,734,315,34 lb="Search" v="" ph="Search the docs" tab sc=0,0,0,0 end
-        group #input-site @301,781,360,36 lb="Website"
-         generic @302,782,64.26,34
-          text @314,791.5,40.26,15 t="https://"
-         generic @366.26,782,1,34
-         generic @367.26,782,240.17,34
-          textbox #input-site:input @378.26,782,218.17,34 lb="Website" v="" ph="example" tab sc=0,0,0,0 end
-         generic @607.43,782,1,34
-         generic @608.43,782,51.57,34
-          text @620.43,791.5,27.57,15 t=".com"
-        generic #input-mail @301,829,360,36
-         textbox #input-mail:input @313,830,310,34 lb="Email" v="" ph="you@example.com" tab sc=0,0,0,0 end
-         generic @629,833,28,28
-          image @636,840,14,14 deco
-      generic #input-adornments:code @301,877,758,36
-       button #input-adornments:code:header @301,877,758,36 lb="Code" tab
-        image #input-adornments:code:header:chevron @313,888,14,14 deco
-        text @335,887,712,16 t="Code"
-       generic #input-adornments:code:wrap @301,913,758,0
-     generic #input-password @280,958,800,228
-      generic @301,979,758,42
-       heading @301,979,758,22 t="Password and copy"
-       text @301,1003,758,18 t="Once UI's PasswordInput is an Input that hides what is typed, with a button to show it."
-      generic @301,1033,758,84
-       generic @301,1033,758,84
-        generic #input-password-field @301,1033,360,36
-         password #input-password-field:input @313,1034,310,34 lb="Password" mask len=0 ph="At least 8 characters" tab sc=0,0,0,0 end
-         button #input-password-field:reveal @629,1037,28,28 lb="Show password" tab
-          image @636,1044,14,14 deco
-        generic #input-token @301,1081,360,36
-         text @313,1091.5,310,15 t="sk-live-4f9a2c71"
-         button #input-token:copy @629,1085,28,28 lb="Copy" tab
-          image @636,1092,14,14 deco
-      generic #input-password:code @301,1129,758,36
-       button #input-password:code:header @301,1129,758,36 lb="Code" tab
-        image #input-password:code:header:chevron @313,1140,14,14 deco
-        text @335,1139,712,16 t="Code"
-       generic #input-password:code:wrap @301,1165,758,0
-     generic #input-states @280,1210,800,190
-      generic @301,1231,758,22
-       heading @301,1231,758,22 t="States"
-      generic @301,1265,758,36
-       generic @301,1265,758,36
-        generic #input-read-only @301,1265,220,36
-         text @313,1275.5,196,15 t="Read only"
-        generic #input-invalid @537,1265,220,36
-         textbox #input-invalid:input @549,1266,196,34 lb="Invalid" v="not an email" ph="" sel=[12,12] caret=12 tab sc=0,0,0,0 end
-        generic #input-disabled @773,1265,220,36 dis
-         textbox #input-disabled:input @785,1266,196,34 lb="Disabled" v="Disabled" ph="" sel=[8,8] caret=8 dis sc=0,0,0,0 end
-      generic @301,1313,758,18
-       generic @301,1313,758,18
-        text @301,1313,6.06,18 t="•"
-        text @315.06,1313,743.94,18 t="Read only is sunken and can still be selected and copied; disabled is dimmed and takes no focus."
-      generic #input-states:code @301,1343,758,36
-       button #input-states:code:header @301,1343,758,36 lb="Code" tab
-        image #input-states:code:header:chevron @313,1354,14,14 deco
-        text @335,1353,712,16 t="Code"
-       generic #input-states:code:wrap @301,1379,758,0
+      generic @280,140,800,20
+       generic @280,140,92.59,20
+        text @289,143.5,74.59,13 t="Form controls"
+       text @380.59,142,129.2,16 t="weft_kit::TextInput"
+     generic #input-basic @280,184,800,240
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Basic"
+       text @301,229,758,18 t="A single line of text the app owns: it gets every change and passes the value back."
+      generic @301,259,758,66
+       generic @301,259,758,66
+        generic #input-name @301,259,360,36
+         textbox #input-name:input @313,260,336,34 lb="Name" v="" ph="Ada Lovelace" tab sc=0,0,0,0 end
+        text #input-name-readout @301,307,758,18 t="Nothing typed yet"
+      generic @301,337,758,18
+       generic @301,337,758,18
+        text @301,337,6.06,18 t="•"
+        text @315.06,337,743.94,18 t="The label names the field for assistive tools; show it on screen with a Field."
+      generic #input-basic:code @301,367,758,36
+       button #input-basic:code:header @301,367,758,36 lb="Code" tab
+        image #input-basic:code:header:chevron @313,378,14,14 deco
+        text @335,377,712,16 t="Code"
+       generic #input-basic:code:wrap @301,403,758,0
+     generic #input-sizes @280,448,800,184
+      generic @301,469,758,42
+       heading @301,469,758,22 t="Sizes"
+       text @301,493,758,18 t="32, 36 and 40 px tall, the heights of the buttons beside them."
+      generic @301,523,758,40
+       generic @301,523,758,40
+        generic #input-small @301,527,220,32
+         textbox #input-small:input @311,528,200,30 lb="Small" v="" ph="Small" tab sc=0,0,0,0 end
+        generic #input-medium @537,525,220,36
+         textbox #input-medium:input @549,526,196,34 lb="Medium" v="" ph="Medium" tab sc=0,0,0,0 end
+        generic #input-large @773,523,220,40
+         textbox #input-large:input @787,524,192,38 lb="Large" v="" ph="Large" tab sc=0,0,0,0 end
+      generic #input-sizes:code @301,575,758,36
+       button #input-sizes:code:header @301,575,758,36 lb="Code" tab
+        image #input-sizes:code:header:chevron @313,586,14,14 deco
+        text @335,585,712,16 t="Code"
+       generic #input-sizes:code:wrap @301,611,758,0
+     generic #input-adornments @280,656,800,276
+      generic @301,677,758,42
+       heading @301,677,758,22 t="Icons, prefix and suffix"
+       text @301,701,758,18 t="A picture or muted words before and after what is typed; a clear button once there is text."
+      generic @301,731,758,132
+       generic @301,731,758,132
+        generic #input-search @301,731,360,36
+         image @313,741.5,15,15 deco
+         textbox #input-search:input @334,732,315,34 lb="Search" v="" ph="Search the docs" tab sc=0,0,0,0 end
+        group #input-site @301,779,360,36 lb="Website"
+         generic @302,780,64.26,34
+          text @314,789.5,40.26,15 t="https://"
+         generic @366.26,780,1,34
+         generic @367.26,780,240.17,34
+          textbox #input-site:input @378.26,780,218.17,34 lb="Website" v="" ph="example" tab sc=0,0,0,0 end
+         generic @607.43,780,1,34
+         generic @608.43,780,51.57,34
+          text @620.43,789.5,27.57,15 t=".com"
+        generic #input-mail @301,827,360,36
+         textbox #input-mail:input @313,828,310,34 lb="Email" v="" ph="you@example.com" tab sc=0,0,0,0 end
+         generic @629,831,28,28
+          image @636,838,14,14 deco
+      generic #input-adornments:code @301,875,758,36
+       button #input-adornments:code:header @301,875,758,36 lb="Code" tab
+        image #input-adornments:code:header:chevron @313,886,14,14 deco
+        text @335,885,712,16 t="Code"
+       generic #input-adornments:code:wrap @301,911,758,0
+     generic #input-password @280,956,800,228
+      generic @301,977,758,42
+       heading @301,977,758,22 t="Password and copy"
+       text @301,1001,758,18 t="A password input is an Input that hides what is typed, with a button to show it."
+      generic @301,1031,758,84
+       generic @301,1031,758,84
+        generic #input-password-field @301,1031,360,36
+         password #input-password-field:input @313,1032,310,34 lb="Password" mask len=0 ph="At least 8 characters" tab sc=0,0,0,0 end
+         button #input-password-field:reveal @629,1035,28,28 lb="Show password" tab
+          image @636,1042,14,14 deco
+        generic #input-token @301,1079,360,36
+         text @313,1089.5,310,15 t="sk-live-4f9a2c71"
+         button #input-token:copy @629,1083,28,28 lb="Copy" tab
+          image @636,1090,14,14 deco
+      generic #input-password:code @301,1127,758,36
+       button #input-password:code:header @301,1127,758,36 lb="Code" tab
+        image #input-password:code:header:chevron @313,1138,14,14 deco
+        text @335,1137,712,16 t="Code"
+       generic #input-password:code:wrap @301,1163,758,0
+     generic #input-states @280,1208,800,190
+      generic @301,1229,758,22
+       heading @301,1229,758,22 t="States"
+      generic @301,1263,758,36
+       generic @301,1263,758,36
+        generic #input-read-only @301,1263,220,36
+         text @313,1273.5,196,15 t="Read only"
+        generic #input-invalid @537,1263,220,36
+         textbox #input-invalid:input @549,1264,196,34 lb="Invalid" v="not an email" ph="" sel=[12,12] caret=12 tab sc=0,0,0,0 end
+        generic #input-disabled @773,1263,220,36 dis
+         textbox #input-disabled:input @785,1264,196,34 lb="Disabled" v="Disabled" ph="" sel=[8,8] caret=8 dis sc=0,0,0,0 end
+      generic @301,1311,758,18
+       generic @301,1311,758,18
+        text @301,1311,6.06,18 t="•"
+        text @315.06,1311,743.94,18 t="Read only is sunken and can still be selected and copied; disabled is dimmed and takes no focus."
+      generic #input-states:code @301,1341,758,36
+       button #input-states:code:header @301,1341,758,36 lb="Code" tab
+        image #input-states:code:header:chevron @313,1352,14,14 deco
+        text @335,1351,712,16 t="Code"
+       generic #input-states:code:wrap @301,1377,758,0

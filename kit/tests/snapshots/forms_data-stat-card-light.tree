@@ -176,76 +176,71 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,654
-    generic #page-stat-card @280,68,800,638
-     generic @280,68,800,94
+   generic @272,60,816,652
+    generic #page-stat-card @280,68,800,636
+     generic @280,68,800,92
       heading @280,68,800,34 t="StatCard"
       text @280,110,800,22 t="A key figure with its change, a caption and an optional sparkline."
-      generic @280,140,800,22
-       generic @280,141,42.95,20
-        text @289,144.5,24.95,13 t="Data"
-       text @330.95,143,122.4,16 t="weft_kit::StatCard"
-       link #page-stat-card:once-ui @461.35,140,114.84,22 lb="Once UI docs" tab
-        generic @463.35,141,110.84,18
-         text @463.35,141,93.84,18 t="Once UI docs"
-         image @559.71,141.51,16.97,16.97 deco
-        generic @463.35,160,110.84,1
-     generic #stat-card-row @280,186,800,287
-      generic @301,207,758,42
-       heading @301,207,758,22 t="A row of figures"
-       text @301,231,758,18 t="A label, the figure, its change in a tone, a line of context and an optional trend."
-      generic @301,261,758,113
-       generic @301,261,758,113
-        generic @301,261,244.67,113
-         generic @301,261,244.67,113
-          generic @318,278,210.67,20
-           text @318,281.5,154.1,13 t="Frame p99"
-           generic @480.1,278,48.57,20
-            text @489.1,281.5,30.57,13 t="-46%"
-          generic @318,306,210.67,30
-           text @318,306,122.67,30 t="2.39 ms"
-           image @452.67,310,76,26 deco trim_end=1 trim_start=0
-          text @318,344,210.67,13 t="120 Hz budget: 8.33 ms"
-        generic @557.67,261,244.67,113
-         generic @557.67,261,244.67,113
-          generic @574.67,278,210.67,20
-           text @574.67,281.5,148.03,13 t="Error rate"
-           generic @730.69,278,54.64,20
-            text @739.69,281.5,36.64,13 t="+0.1 pt"
-          generic @574.67,306,210.67,30
-           text @574.67,306,122.67,30 t="0.42%"
-           image @709.33,310,76,26 deco trim_end=1 trim_start=0
-          text @574.67,344,210.67,13 t="Last 24 hours"
-        generic @814.33,261,244.67,113
-         generic @814.33,261,244.67,113
-          generic @831.33,278,210.67,20
-           text @831.33,281.5,147.42,13 t="Components"
-           generic @986.75,278,55.25,20
-            text @995.75,281.5,37.25,13 t="12 new"
-          generic @831.33,306,210.67,30
-           text @831.33,306,210.67,30 t="340"
-          text @831.33,344,210.67,13 t="Across 17 groups"
-      generic @301,386,758,18
-       generic @301,386,758,18
-        text @301,386,6.06,18 t="•"
-        text @315.06,386,743.94,18 t="The tone of the delta says whether the change is good, not which way it went."
-      generic #stat-card-row:code @301,416,758,36
-       button #stat-card-row:code:header @301,416,758,36 lb="Code" tab
-        image #stat-card-row:code:header:chevron @313,427,14,14 deco
-        text @335,426,712,16 t="Code"
-       generic #stat-card-row:code:wrap @301,452,758,0
-     generic #stat-card-plain @280,497,800,209
-      generic @301,518,758,22
-       heading @301,518,758,22 t="Figure only"
-      generic @301,552,758,85
-       generic @301,552,240,85
-        generic @301,552,240,85
-         generic @318,569,206,13
-          text @318,569,206,13 t="Open tickets"
-         generic @318,590,206,30
-          text @318,590,206,30 t="18"
-      generic #stat-card-plain:code @301,649,758,36
-       button #stat-card-plain:code:header @301,649,758,36 lb="Code" tab
-        image #stat-card-plain:code:header:chevron @313,660,14,14 deco
-        text @335,659,712,16 t="Code"
-       generic #stat-card-plain:code:wrap @301,685,758,0
+      generic @280,140,800,20
+       generic @280,140,42.95,20
+        text @289,143.5,24.95,13 t="Data"
+       text @330.95,142,122.4,16 t="weft_kit::StatCard"
+     generic #stat-card-row @280,184,800,287
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A row of figures"
+       text @301,229,758,18 t="A label, the figure, its change in a tone, a line of context and an optional trend."
+      generic @301,259,758,113
+       generic @301,259,758,113
+        generic @301,259,244.67,113
+         generic @301,259,244.67,113
+          generic @318,276,210.67,20
+           text @318,279.5,154.1,13 t="Frame p99"
+           generic @480.1,276,48.57,20
+            text @489.1,279.5,30.57,13 t="-46%"
+          generic @318,304,210.67,30
+           text @318,304,122.67,30 t="2.39 ms"
+           image @452.67,308,76,26 deco trim_end=1 trim_start=0
+          text @318,342,210.67,13 t="120 Hz budget: 8.33 ms"
+        generic @557.67,259,244.67,113
+         generic @557.67,259,244.67,113
+          generic @574.67,276,210.67,20
+           text @574.67,279.5,148.03,13 t="Error rate"
+           generic @730.69,276,54.64,20
+            text @739.69,279.5,36.64,13 t="+0.1 pt"
+          generic @574.67,304,210.67,30
+           text @574.67,304,122.67,30 t="0.42%"
+           image @709.33,308,76,26 deco trim_end=1 trim_start=0
+          text @574.67,342,210.67,13 t="Last 24 hours"
+        generic @814.33,259,244.67,113
+         generic @814.33,259,244.67,113
+          generic @831.33,276,210.67,20
+           text @831.33,279.5,147.42,13 t="Components"
+           generic @986.75,276,55.25,20
+            text @995.75,279.5,37.25,13 t="12 new"
+          generic @831.33,304,210.67,30
+           text @831.33,304,210.67,30 t="340"
+          text @831.33,342,210.67,13 t="Across 17 groups"
+      generic @301,384,758,18
+       generic @301,384,758,18
+        text @301,384,6.06,18 t="•"
+        text @315.06,384,743.94,18 t="The tone of the delta says whether the change is good, not which way it went."
+      generic #stat-card-row:code @301,414,758,36
+       button #stat-card-row:code:header @301,414,758,36 lb="Code" tab
+        image #stat-card-row:code:header:chevron @313,425,14,14 deco
+        text @335,424,712,16 t="Code"
+       generic #stat-card-row:code:wrap @301,450,758,0
+     generic #stat-card-plain @280,495,800,209
+      generic @301,516,758,22
+       heading @301,516,758,22 t="Figure only"
+      generic @301,550,758,85
+       generic @301,550,240,85
+        generic @301,550,240,85
+         generic @318,567,206,13
+          text @318,567,206,13 t="Open tickets"
+         generic @318,588,206,30
+          text @318,588,206,30 t="18"
+      generic #stat-card-plain:code @301,647,758,36
+       button #stat-card-plain:code:header @301,647,758,36 lb="Code" tab
+        image #stat-card-plain:code:header:chevron @313,658,14,14 deco
+        text @335,657,712,16 t="Code"
+       generic #stat-card-plain:code:wrap @301,683,758,0

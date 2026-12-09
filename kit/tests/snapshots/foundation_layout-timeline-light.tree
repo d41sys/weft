@@ -136,114 +136,109 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,724
-    generic #page-timeline @280,68,800,708
-     generic @280,68,800,94
+   generic @272,60,816,722
+    generic #page-timeline @280,68,800,706
+     generic @280,68,800,92
       heading @280,68,800,34 t="Timeline"
       text @280,110,800,22 t="Events in order, each with a time, a detail and a tone."
-      generic @280,140,800,22
-       generic @280,141,60.96,20
-        text @289,144.5,42.96,13 t="Content"
-       text @348.96,143,122.4,16 t="weft_kit::Timeline"
-       link #page-timeline:once-ui @479.36,140,114.84,22 lb="Once UI docs" tab
-        generic @481.36,141,110.84,18
-         text @481.36,141,93.84,18 t="Once UI docs"
-         image @577.72,141.51,16.97,16.97 deco
-        generic @481.36,160,110.84,1
-     generic #timeline-basic @280,186,800,218
-      generic @301,207,758,22
-       heading @301,207,758,22 t="Basic"
-      generic @301,241,758,94
-       list #timeline-basic-list @301,241,758,94
-        listitem @301,241,758,36
-         generic @301,241,22,36
-          generic @301,241,22,22
-           status @305,245,14,14 lb="Status"
-            generic @305,245,14,14
-             generic @308,248,8,8
-          generic @311.5,263,1,14
-         generic @333,241,726,36
-          generic @333,243,726,16
-           text @333,243,726,16 t="Order placed"
-        listitem @301,277,758,36
-         generic @301,277,22,36
-          generic @301,277,22,22
-           status @305,281,14,14 lb="Status"
-            generic @305,281,14,14
-             generic @308,284,8,8
-          generic @311.5,299,1,14
-         generic @333,277,726,36
-          generic @333,279,726,16
-           text @333,279,726,16 t="Packed"
-        listitem @301,313,758,22
-         generic @301,313,22,22
-          generic @301,313,22,22
-           status @305,317,14,14 lb="Status"
-            generic @305,317,14,14
-             generic @308,320,8,8
-         generic @333,313,726,22
-          generic @333,315,726,16
-           text @333,315,726,16 t="Shipped"
-      generic #timeline-basic:code @301,347,758,36
-       button #timeline-basic:code:header @301,347,758,36 lb="Code" tab
-        image #timeline-basic:code:header:chevron @313,358,14,14 deco
-        text @335,357,712,16 t="Code"
-       generic #timeline-basic:code:wrap @301,383,758,0
-     generic #timeline-rich @280,428,800,348
-      generic @301,449,758,42
-       heading @301,449,758,22 t="Details, times, tones and icons"
-       text @301,473,758,18 t="A tone colours the dot; an icon takes its place."
-      generic @301,503,758,174
-       list #timeline-rich-list @301,503,758,174
-        listitem @301,503,758,47
-         generic @301,503,22,47
-          generic @301,503,22,22
-           image @306,508,12,12 deco
-          generic @311.5,525,1,25
-         generic @333,503,726,47
-          generic @333,505,726,16
-           text @333,505,663.6,16 t="Release 0.4 published"
-           text @1004.6,506.5,54.4,13 t="just now"
-          text @333,523,726,13 t="Tagged and uploaded to crates.io"
-        listitem @301,550,758,47
-         generic @301,550,22,47
-          generic @301,550,22,22
-           image @306,555,12,12 deco
-          generic @311.5,572,1,25
-         generic @333,550,726,47
-          generic @333,552,726,16
-           text @333,552,650,16 t="Visual checks passed"
-           text @991,553.5,68,13 t="12 min ago"
-          text @333,570,726,13 t="212 pictures compared on three systems"
-        listitem @301,597,758,47
-         generic @301,597,22,47
-          generic @301,597,22,22
-           status @305,601,14,14 lb="Warning"
-            generic @305,601,14,14
-             generic @308,604,8,8
-          generic @311.5,619,1,25
-         generic @333,597,726,47
-          generic @333,599,726,16
-           text @333,599,650,16 t="A flaky test was retried"
-           text @991,600.5,68,13 t="40 min ago"
-          text @333,617,726,13 t="scripts::gallery_shell, passed the second time"
-        listitem @301,644,758,33
-         generic @301,644,22,33
-          generic @301,644,22,22
-           status @305,648,14,14 lb="Status"
-            generic @305,648,14,14
-             generic @308,651,8,8
-         generic @333,644,726,33
-          generic @333,646,726,16
-           text @333,646,670.4,16 t="Branch opened"
-           text @1011.4,647.5,47.6,13 t="2 h ago"
-          text @333,664,726,13 t="feat/kit-gallery"
-      generic @301,689,758,18
-       generic @301,689,758,18
-        text @301,689,6.06,18 t="•"
-        text @315.06,689,743.94,18 t="Newest first reads best for activity; oldest first for a process."
-      generic #timeline-rich:code @301,719,758,36
-       button #timeline-rich:code:header @301,719,758,36 lb="Code" tab
-        image #timeline-rich:code:header:chevron @313,730,14,14 deco
-        text @335,729,712,16 t="Code"
-       generic #timeline-rich:code:wrap @301,755,758,0
+      generic @280,140,800,20
+       generic @280,140,60.96,20
+        text @289,143.5,42.96,13 t="Content"
+       text @348.96,142,122.4,16 t="weft_kit::Timeline"
+     generic #timeline-basic @280,184,800,218
+      generic @301,205,758,22
+       heading @301,205,758,22 t="Basic"
+      generic @301,239,758,94
+       list #timeline-basic-list @301,239,758,94
+        listitem @301,239,758,36
+         generic @301,239,22,36
+          generic @301,239,22,22
+           status @305,243,14,14 lb="Status"
+            generic @305,243,14,14
+             generic @308,246,8,8
+          generic @311.5,261,1,14
+         generic @333,239,726,36
+          generic @333,241,726,16
+           text @333,241,726,16 t="Order placed"
+        listitem @301,275,758,36
+         generic @301,275,22,36
+          generic @301,275,22,22
+           status @305,279,14,14 lb="Status"
+            generic @305,279,14,14
+             generic @308,282,8,8
+          generic @311.5,297,1,14
+         generic @333,275,726,36
+          generic @333,277,726,16
+           text @333,277,726,16 t="Packed"
+        listitem @301,311,758,22
+         generic @301,311,22,22
+          generic @301,311,22,22
+           status @305,315,14,14 lb="Status"
+            generic @305,315,14,14
+             generic @308,318,8,8
+         generic @333,311,726,22
+          generic @333,313,726,16
+           text @333,313,726,16 t="Shipped"
+      generic #timeline-basic:code @301,345,758,36
+       button #timeline-basic:code:header @301,345,758,36 lb="Code" tab
+        image #timeline-basic:code:header:chevron @313,356,14,14 deco
+        text @335,355,712,16 t="Code"
+       generic #timeline-basic:code:wrap @301,381,758,0
+     generic #timeline-rich @280,426,800,348
+      generic @301,447,758,42
+       heading @301,447,758,22 t="Details, times, tones and icons"
+       text @301,471,758,18 t="A tone colours the dot; an icon takes its place."
+      generic @301,501,758,174
+       list #timeline-rich-list @301,501,758,174
+        listitem @301,501,758,47
+         generic @301,501,22,47
+          generic @301,501,22,22
+           image @306,506,12,12 deco
+          generic @311.5,523,1,25
+         generic @333,501,726,47
+          generic @333,503,726,16
+           text @333,503,663.6,16 t="Release 0.4 published"
+           text @1004.6,504.5,54.4,13 t="just now"
+          text @333,521,726,13 t="Tagged and uploaded to crates.io"
+        listitem @301,548,758,47
+         generic @301,548,22,47
+          generic @301,548,22,22
+           image @306,553,12,12 deco
+          generic @311.5,570,1,25
+         generic @333,548,726,47
+          generic @333,550,726,16
+           text @333,550,650,16 t="Visual checks passed"
+           text @991,551.5,68,13 t="12 min ago"
+          text @333,568,726,13 t="212 pictures compared on three systems"
+        listitem @301,595,758,47
+         generic @301,595,22,47
+          generic @301,595,22,22
+           status @305,599,14,14 lb="Warning"
+            generic @305,599,14,14
+             generic @308,602,8,8
+          generic @311.5,617,1,25
+         generic @333,595,726,47
+          generic @333,597,726,16
+           text @333,597,650,16 t="A flaky test was retried"
+           text @991,598.5,68,13 t="40 min ago"
+          text @333,615,726,13 t="scripts::gallery_shell, passed the second time"
+        listitem @301,642,758,33
+         generic @301,642,22,33
+          generic @301,642,22,22
+           status @305,646,14,14 lb="Status"
+            generic @305,646,14,14
+             generic @308,649,8,8
+         generic @333,642,726,33
+          generic @333,644,726,16
+           text @333,644,670.4,16 t="Branch opened"
+           text @1011.4,645.5,47.6,13 t="2 h ago"
+          text @333,662,726,13 t="feat/kit-gallery"
+      generic @301,687,758,18
+       generic @301,687,758,18
+        text @301,687,6.06,18 t="•"
+        text @315.06,687,743.94,18 t="Newest first reads best for activity; oldest first for a process."
+      generic #timeline-rich:code @301,717,758,36
+       button #timeline-rich:code:header @301,717,758,36 lb="Code" tab
+        image #timeline-rich:code:header:chevron @313,728,14,14 deco
+        text @335,727,712,16 t="Code"
+       generic #timeline-rich:code:wrap @301,753,758,0

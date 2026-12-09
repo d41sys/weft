@@ -104,125 +104,120 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,370
+  generic #content-scroll @272,60,816,828 sc=0,0,0,368
    generic #content-top @272,60,816,0
-   generic @272,60,816,1198
-    generic #page-carousel @280,68,800,1182
-     generic @280,68,800,94
+   generic @272,60,816,1196
+    generic #page-carousel @280,68,800,1180
+     generic @280,68,800,92
       heading @280,68,800,34 t="Carousel"
       text @280,110,800,22 t="Slides one at a time, with previous and next buttons, dots and the arrow keys."
-      generic @280,140,800,22
-       generic @280,141,65.11,20
-        text @289,144.5,47.11,13 t="Scrolling"
-       text @353.11,143,122.4,16 t="weft_kit::Carousel"
-       link #page-carousel:once-ui @483.5,140,114.84,22 lb="Once UI docs" tab
-        generic @485.5,141,110.84,18
-         text @485.5,141,93.84,18 t="Once UI docs"
-         image @581.86,141.51,16.97,16.97 deco
-        generic @485.5,160,110.84,1
-     generic #carousel-slide @280,186,800,348
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Slide"
-       text @301,231,758,18 t="The strip slides to the next slide."
-      generic @301,261,758,174
-       group #carousel-slide-demo @301,261,758,174 lb="Slide carousel"
-        generic @301,261,758,160
-         button #carousel-slide-demo:prev @301,327,28,28 lb="Previous slide" tab
-          image @308,334,14,14 deco
-         generic @337,261,686,160
-          generic #carousel-slide-demo:slide:1 @522.64,298,314.72,86
-           generic @522.64,298,314.72,86
-            generic @539.64,315,280.72,52
-             heading @539.64,315,280.72,26 t="Theme live"
-             text @539.64,349,280.72,18 t="Accent, corners and scale change as you look."
-         button #carousel-slide-demo:next @1031,327,28,28 lb="Next slide" tab
-          image @1038,334,14,14 deco
-        generic @653,429,54,6
-         button #carousel-slide-demo:dot0 @653,429,6,6 lb="Slide 1" tab
-         button #carousel-slide-demo:dot1 @665,429,18,6 lb="Slide 2" tab
-         button #carousel-slide-demo:dot2 @689,429,6,6 lb="Slide 3" tab
-         button #carousel-slide-demo:dot3 @701,429,6,6 lb="Slide 4" tab
-      generic @301,447,758,18
-       generic @301,447,758,18
-        text @301,447,6.06,18 t="•"
-        text @315.06,447,743.94,18 t="Left and Right step it once it has the focus; the dots jump."
-      generic #carousel-slide:code @301,477,758,36
-       button #carousel-slide:code:header @301,477,758,36 lb="Code" tab
-        image #carousel-slide:code:header:chevron @313,488,14,14 deco
-        text @335,487,712,16 t="Code"
-       generic #carousel-slide:code:wrap @301,513,758,0
-     generic #carousel-fade @280,558,800,318
-      generic @301,579,758,42
-       heading @301,579,758,22 t="Fade"
-       text @301,603,758,18 t="The next slide fades in over the one before."
-      generic @301,633,758,174
-       group #carousel-fade-demo @301,633,758,174 lb="Fade carousel"
-        generic @301,633,758,160
-         button #carousel-fade-demo:prev @301,699,28,28 lb="Previous slide" tab
-          image @308,706,14,14 deco
-         generic @337,633,686,160
-          generic #carousel-fade-demo:slide:2 @338,634,684,158
-           generic @338,634,684,158
-            generic @355,651,650,52
-             heading @355,651,650,26 t="Script it"
-             text @355,685,650,18 t="Every page is driven and pictured by a script."
-         button #carousel-fade-demo:next @1031,699,28,28 lb="Next slide" tab
-          image @1038,706,14,14 deco
-        generic @653,801,54,6
-         button #carousel-fade-demo:dot0 @653,801,6,6 lb="Slide 1" tab
-         button #carousel-fade-demo:dot1 @665,801,6,6 lb="Slide 2" tab
-         button #carousel-fade-demo:dot2 @677,801,18,6 lb="Slide 3" tab
-         button #carousel-fade-demo:dot3 @701,801,6,6 lb="Slide 4" tab
-      generic #carousel-fade:code @301,819,758,36
-       button #carousel-fade:code:header @301,819,758,36 lb="Code" tab
-        image #carousel-fade:code:header:chevron @313,830,14,14 deco
-        text @335,829,712,16 t="Code"
-       generic #carousel-fade:code:wrap @301,855,758,0
-     generic #carousel-snap @280,900,800,350
-      generic @301,921,758,42
-       heading @301,921,758,22 t="Snap"
-       text @301,945,758,18 t="A scrolling strip that snaps to the nearest slide."
-      generic @301,975,758,176
-       group #carousel-snap-demo @301,975,758,176 lb="Snap carousel"
-        generic @301,975,758,162
-         button #carousel-snap-demo:prev @301,1042,28,28 lb="Previous slide" dis
-          image @308,1049,14,14 deco dis
-         generic @337,975,686,162
-          generic #carousel-snap-demo:track @338,976,684,160 sc=0,0,2052,0 end
-           generic @338,976,2736,160
-            group #carousel-snap-demo:slide:0 @338,976,684,160 lb="Slide 1 of 4"
-             generic @338,976,684,160
-              generic @355,993,650,52
-               heading @355,993,650,26 t="Design once"
-               text @355,1027,650,18 t="One Button, reused by every part that needs one."
-            group #carousel-snap-demo:slide:1 @1022,976,684,160 lb="Slide 2 of 4"
-             generic @1022,976,684,160
-              generic @1039,993,650,52
-               heading @1039,993,650,26 t="Theme live"
-               text @1039,1027,650,18 t="Accent, corners and scale change as you look."
-            group #carousel-snap-demo:slide:2 @1706,976,684,160 lb="Slide 3 of 4"
-             generic @1706,976,684,160
-              generic @1723,993,650,52
-               heading @1723,993,650,26 t="Script it"
-               text @1723,1027,650,18 t="Every page is driven and pictured by a script."
-            group #carousel-snap-demo:slide:3 @2390,976,684,160 lb="Slide 4 of 4"
-             generic @2390,976,684,160
-              generic @2407,993,650,52
-               heading @2407,993,650,26 t="Ship it"
-               text @2407,1027,650,18 t="Light, dark and portable goldens on every run."
-         button #carousel-snap-demo:next @1031,1042,28,28 lb="Next slide" tab
-          image @1038,1049,14,14 deco
-        generic @653,1145,54,6
-         button #carousel-snap-demo:dot0 @653,1145,18,6 lb="Slide 1" tab
-         button #carousel-snap-demo:dot1 @677,1145,6,6 lb="Slide 2" tab
-         button #carousel-snap-demo:dot2 @689,1145,6,6 lb="Slide 3" tab
-         button #carousel-snap-demo:dot3 @701,1145,6,6 lb="Slide 4" tab
-      generic @301,1163,758,18
-       generic @301,1163,758,18
-        text @301,1163,6.06,18 t="•"
-        text @315.06,1163,743.94,18 t="Scrolling the strip (keyed <key>:track) to another slide runs on_change too."
-      generic #carousel-snap:code @301,1193,758,36
-       button #carousel-snap:code:header @301,1193,758,36 lb="Code" tab
-        image #carousel-snap:code:header:chevron @313,1204,14,14 deco
-        text @335,1203,712,16 t="Code"
-       generic #carousel-snap:code:wrap @301,1229,758,0
+      generic @280,140,800,20
+       generic @280,140,65.11,20
+        text @289,143.5,47.11,13 t="Scrolling"
+       text @353.11,142,122.4,16 t="weft_kit::Carousel"
+     generic #carousel-slide @280,184,800,348
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Slide"
+       text @301,229,758,18 t="The strip slides to the next slide."
+      generic @301,259,758,174
+       group #carousel-slide-demo @301,259,758,174 lb="Slide carousel"
+        generic @301,259,758,160
+         button #carousel-slide-demo:prev @301,325,28,28 lb="Previous slide" tab
+          image @308,332,14,14 deco
+         generic @337,259,686,160
+          generic #carousel-slide-demo:slide:1 @522.64,296,314.72,86
+           generic @522.64,296,314.72,86
+            generic @539.64,313,280.72,52
+             heading @539.64,313,280.72,26 t="Theme live"
+             text @539.64,347,280.72,18 t="Accent, corners and scale change as you look."
+         button #carousel-slide-demo:next @1031,325,28,28 lb="Next slide" tab
+          image @1038,332,14,14 deco
+        generic @653,427,54,6
+         button #carousel-slide-demo:dot0 @653,427,6,6 lb="Slide 1" tab
+         button #carousel-slide-demo:dot1 @665,427,18,6 lb="Slide 2" tab
+         button #carousel-slide-demo:dot2 @689,427,6,6 lb="Slide 3" tab
+         button #carousel-slide-demo:dot3 @701,427,6,6 lb="Slide 4" tab
+      generic @301,445,758,18
+       generic @301,445,758,18
+        text @301,445,6.06,18 t="•"
+        text @315.06,445,743.94,18 t="Left and Right step it once it has the focus; the dots jump."
+      generic #carousel-slide:code @301,475,758,36
+       button #carousel-slide:code:header @301,475,758,36 lb="Code" tab
+        image #carousel-slide:code:header:chevron @313,486,14,14 deco
+        text @335,485,712,16 t="Code"
+       generic #carousel-slide:code:wrap @301,511,758,0
+     generic #carousel-fade @280,556,800,318
+      generic @301,577,758,42
+       heading @301,577,758,22 t="Fade"
+       text @301,601,758,18 t="The next slide fades in over the one before."
+      generic @301,631,758,174
+       group #carousel-fade-demo @301,631,758,174 lb="Fade carousel"
+        generic @301,631,758,160
+         button #carousel-fade-demo:prev @301,697,28,28 lb="Previous slide" tab
+          image @308,704,14,14 deco
+         generic @337,631,686,160
+          generic #carousel-fade-demo:slide:2 @338,632,684,158
+           generic @338,632,684,158
+            generic @355,649,650,52
+             heading @355,649,650,26 t="Script it"
+             text @355,683,650,18 t="Every page is driven and pictured by a script."
+         button #carousel-fade-demo:next @1031,697,28,28 lb="Next slide" tab
+          image @1038,704,14,14 deco
+        generic @653,799,54,6
+         button #carousel-fade-demo:dot0 @653,799,6,6 lb="Slide 1" tab
+         button #carousel-fade-demo:dot1 @665,799,6,6 lb="Slide 2" tab
+         button #carousel-fade-demo:dot2 @677,799,18,6 lb="Slide 3" tab
+         button #carousel-fade-demo:dot3 @701,799,6,6 lb="Slide 4" tab
+      generic #carousel-fade:code @301,817,758,36
+       button #carousel-fade:code:header @301,817,758,36 lb="Code" tab
+        image #carousel-fade:code:header:chevron @313,828,14,14 deco
+        text @335,827,712,16 t="Code"
+       generic #carousel-fade:code:wrap @301,853,758,0
+     generic #carousel-snap @280,898,800,350
+      generic @301,919,758,42
+       heading @301,919,758,22 t="Snap"
+       text @301,943,758,18 t="A scrolling strip that snaps to the nearest slide."
+      generic @301,973,758,176
+       group #carousel-snap-demo @301,973,758,176 lb="Snap carousel"
+        generic @301,973,758,162
+         button #carousel-snap-demo:prev @301,1040,28,28 lb="Previous slide" dis
+          image @308,1047,14,14 deco dis
+         generic @337,973,686,162
+          generic #carousel-snap-demo:track @338,974,684,160 sc=0,0,2052,0 end
+           generic @338,974,2736,160
+            group #carousel-snap-demo:slide:0 @338,974,684,160 lb="Slide 1 of 4"
+             generic @338,974,684,160
+              generic @355,991,650,52
+               heading @355,991,650,26 t="Design once"
+               text @355,1025,650,18 t="One Button, reused by every part that needs one."
+            group #carousel-snap-demo:slide:1 @1022,974,684,160 lb="Slide 2 of 4"
+             generic @1022,974,684,160
+              generic @1039,991,650,52
+               heading @1039,991,650,26 t="Theme live"
+               text @1039,1025,650,18 t="Accent, corners and scale change as you look."
+            group #carousel-snap-demo:slide:2 @1706,974,684,160 lb="Slide 3 of 4"
+             generic @1706,974,684,160
+              generic @1723,991,650,52
+               heading @1723,991,650,26 t="Script it"
+               text @1723,1025,650,18 t="Every page is driven and pictured by a script."
+            group #carousel-snap-demo:slide:3 @2390,974,684,160 lb="Slide 4 of 4"
+             generic @2390,974,684,160
+              generic @2407,991,650,52
+               heading @2407,991,650,26 t="Ship it"
+               text @2407,1025,650,18 t="Light, dark and portable goldens on every run."
+         button #carousel-snap-demo:next @1031,1040,28,28 lb="Next slide" tab
+          image @1038,1047,14,14 deco
+        generic @653,1143,54,6
+         button #carousel-snap-demo:dot0 @653,1143,18,6 lb="Slide 1" tab
+         button #carousel-snap-demo:dot1 @677,1143,6,6 lb="Slide 2" tab
+         button #carousel-snap-demo:dot2 @689,1143,6,6 lb="Slide 3" tab
+         button #carousel-snap-demo:dot3 @701,1143,6,6 lb="Slide 4" tab
+      generic @301,1161,758,18
+       generic @301,1161,758,18
+        text @301,1161,6.06,18 t="•"
+        text @315.06,1161,743.94,18 t="Scrolling the strip (keyed <key>:track) to another slide runs on_change too."
+      generic #carousel-snap:code @301,1191,758,36
+       button #carousel-snap:code:header @301,1191,758,36 lb="Code" tab
+        image #carousel-snap:code:header:chevron @313,1202,14,14 deco
+        text @335,1201,712,16 t="Code"
+       generic #carousel-snap:code:wrap @301,1227,758,0

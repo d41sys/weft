@@ -164,72 +164,67 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,619
-    generic #page-page-tabs @280,68,800,603
-     generic @280,68,800,95
+   generic @272,60,816,616
+    generic #page-page-tabs @280,68,800,600
+     generic @280,68,800,92
       heading @280,68,800,34 t="PageTabs"
       text @280,110,800,22 t="Tabs that are links."
-      generic @280,140,800,23
-       generic @280,141.5,74.33,20
-        text @289,144.5,56.33,14 t="Navigation"
-       text @362.33,143.5,97.05,16 t="weft_kit::PageTabs"
-       link #page-page-tabs:once-ui @467.38,140,117.25,23 lb="Once UI docs" tab
-        generic @469.38,141,113.25,19
-         text @469.38,141,96.25,19 t="Once UI docs"
-         image @568.14,142.01,16.97,16.97 deco
-        generic @469.38,161,113.25,1
-     generic #page-tabs-basic @280,187,800,240
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Links"
-       text @301,232,758,18 t="One page per tab: the selection is read from the route."
-      generic @301,262,758,66
-       generic @301,262,758,66
-        navigation #page-tabs-project @301,262,758,36 lb="Project views" sc=0,0,0,0 end
-         generic @301,262,440.79,36
-          link #page-tabs-project:0 @301,262,115,36 lb="Overview" ck=false tab
-           image @317,272,16,16 deco
-           text @341,272,59,16 t="Overview"
-          link #page-tabs-project:1 @418,262,133.35,36 lb="Issues" ck tab
-           image @434,272,16,16 deco
-           text @458,272,40,16 t="Issues"
-           generic @506,270,29.34,20
-            text @515,273,11.34,14 t="12"
-          link #page-tabs-project:2 @553.35,262,106.99,36 lb="Settings" ck=false tab
-           image @569.35,272,16,16 deco
-           text @593.35,272,50.99,16 t="Settings"
-          link #page-tabs-project:3 @662.34,262,79.46,36 lb="Archive" ck=false dis
-           text @678.34,272,47.46,16 t="Archive" dis
-        text #page-tabs-note @301,310,758,18 t="Route: /project/issues"
-      generic @301,340,758,18
-       generic @301,340,758,18
-        text @301,340,7.31,18 t="•"
-        text @316.31,340,742.69,18 t="Each tab is a link keyed <key>:<n>; tools hear the one showing as the current page."
-      generic #page-tabs-basic:code @301,370,758,36
-       button #page-tabs-basic:code:header @301,370,758,36 lb="Code" tab
-        image #page-tabs-basic:code:header:chevron @313,381,14,14 deco
-        text @335,380,712,16 t="Code"
-       generic #page-tabs-basic:code:wrap @301,406,758,0
-     generic #page-tabs-slow @280,451,800,220
-      generic @301,472,758,42
-       heading @301,472,758,22 t="A slow route"
-       text @301,496,758,18 t="A pressed tab is selected at once, and the row is busy until the route reaches it."
-      generic @301,526,758,76
-       generic @301,526,758,76
-        navigation #page-tabs-range @301,526,758,32 lb="Report range" sc=0,0,0,0 end
-         group #page-tabs-range:track @301,526,187.4,32 lb="Report range"
-          link #page-tabs-range:0 @305,530,50.04,24 lb="Day"
-           text @318,534,24.04,16 t="Day"
-          link #page-tabs-range:1 @356.04,530,60.92,24 lb="Week"
-           text @369.04,534,34.92,16 t="Week"
-          link #page-tabs-range:2 @417.96,530,66.43,24 lb="Month"
-           generic #page-tabs-range:track:pill:2 @417.96,530,66.43,24
-           text @430.96,534,40.43,16 t="Month"
-        generic @301,570,758,32
-         button #page-tabs-arrive @301,570,102.7,32 lb="Page arrived" tab
-          text @313,578,78.7,16 t="Page arrived"
-         text #page-tabs-slow-note @415.7,577,184.51,18 t="Loading /report?range=month"
-      generic #page-tabs-slow:code @301,614,758,36
-       button #page-tabs-slow:code:header @301,614,758,36 lb="Code" tab
-        image #page-tabs-slow:code:header:chevron @313,625,14,14 deco
-        text @335,624,712,16 t="Code"
-       generic #page-tabs-slow:code:wrap @301,650,758,0
+      generic @280,140,800,20
+       generic @280,140,74.33,20
+        text @289,143,56.33,14 t="Navigation"
+       text @362.33,142,97.05,16 t="weft_kit::PageTabs"
+     generic #page-tabs-basic @280,184,800,240
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Links"
+       text @301,229,758,18 t="One page per tab: the selection is read from the route."
+      generic @301,259,758,66
+       generic @301,259,758,66
+        navigation #page-tabs-project @301,259,758,36 lb="Project views" sc=0,0,0,0 end
+         generic @301,259,440.79,36
+          link #page-tabs-project:0 @301,259,115,36 lb="Overview" ck=false tab
+           image @317,269,16,16 deco
+           text @341,269,59,16 t="Overview"
+          link #page-tabs-project:1 @418,259,133.35,36 lb="Issues" ck tab
+           image @434,269,16,16 deco
+           text @458,269,40,16 t="Issues"
+           generic @506,267,29.34,20
+            text @515,270,11.34,14 t="12"
+          link #page-tabs-project:2 @553.35,259,106.99,36 lb="Settings" ck=false tab
+           image @569.35,269,16,16 deco
+           text @593.35,269,50.99,16 t="Settings"
+          link #page-tabs-project:3 @662.34,259,79.46,36 lb="Archive" ck=false dis
+           text @678.34,269,47.46,16 t="Archive" dis
+        text #page-tabs-note @301,307,758,18 t="Route: /project/issues"
+      generic @301,337,758,18
+       generic @301,337,758,18
+        text @301,337,7.31,18 t="•"
+        text @316.31,337,742.69,18 t="Each tab is a link keyed <key>:<n>; tools hear the one showing as the current page."
+      generic #page-tabs-basic:code @301,367,758,36
+       button #page-tabs-basic:code:header @301,367,758,36 lb="Code" tab
+        image #page-tabs-basic:code:header:chevron @313,378,14,14 deco
+        text @335,377,712,16 t="Code"
+       generic #page-tabs-basic:code:wrap @301,403,758,0
+     generic #page-tabs-slow @280,448,800,220
+      generic @301,469,758,42
+       heading @301,469,758,22 t="A slow route"
+       text @301,493,758,18 t="A pressed tab is selected at once, and the row is busy until the route reaches it."
+      generic @301,523,758,76
+       generic @301,523,758,76
+        navigation #page-tabs-range @301,523,758,32 lb="Report range" sc=0,0,0,0 end
+         group #page-tabs-range:track @301,523,187.4,32 lb="Report range"
+          link #page-tabs-range:0 @305,527,50.04,24 lb="Day"
+           text @318,531,24.04,16 t="Day"
+          link #page-tabs-range:1 @356.04,527,60.92,24 lb="Week"
+           text @369.04,531,34.92,16 t="Week"
+          link #page-tabs-range:2 @417.96,527,66.43,24 lb="Month"
+           generic #page-tabs-range:track:pill:2 @417.96,527,66.43,24
+           text @430.96,531,40.43,16 t="Month"
+        generic @301,567,758,32
+         button #page-tabs-arrive @301,567,102.7,32 lb="Page arrived" tab
+          text @313,575,78.7,16 t="Page arrived"
+         text #page-tabs-slow-note @415.7,574,184.51,18 t="Loading /report?range=month"
+      generic #page-tabs-slow:code @301,611,758,36
+       button #page-tabs-slow:code:header @301,611,758,36 lb="Code" tab
+        image #page-tabs-slow:code:header:chevron @313,622,14,14 deco
+        text @335,621,712,16 t="Code"
+       generic #page-tabs-slow:code:wrap @301,647,758,0

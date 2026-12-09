@@ -104,7 +104,6 @@ pub fn checkbox(s: &App, cx: &Cx) -> El<App> {
         );
     }
     DocPage::of("checkbox")
-        .once_ui("form-controls/checkbox")
         .example(
             Example::new(
                 "checkbox-basic",
@@ -189,7 +188,6 @@ pub fn radio_button(s: &App, cx: &Cx) -> El<App> {
         );
     }
     DocPage::of("radio-button")
-        .once_ui("form-controls/radioButton")
         .example(
             Example::new(
                 "radio-button-basic",
@@ -265,7 +263,6 @@ pub fn radio_group(s: &App, cx: &Cx) -> El<App> {
     let st = &s.forms_data.forms.choice;
     let layouts = ["List", "Grid", "Board"];
     DocPage::of("radio-group")
-        .once_ui("form-controls/radioGroup")
         .example(
             Example::new(
                 "radio-group-basic",
@@ -424,7 +421,6 @@ pub fn radio_cards(s: &App, cx: &Cx) -> El<App> {
 pub fn switch(s: &App, cx: &Cx) -> El<App> {
     let st = &s.forms_data.forms.choice;
     DocPage::of("switch")
-        .once_ui("form-controls/switch")
         .example(
             Example::new(
                 "switch-basic",
@@ -505,7 +501,6 @@ pub fn select(s: &App, cx: &Cx) -> El<App> {
     let st = &s.forms_data.forms.choice;
     let themes = ["Light", "Dark", "System"];
     DocPage::of("select")
-        .once_ui("form-controls/select")
         .example(
             Example::new(
                 "select-basic",
@@ -651,7 +646,6 @@ pub fn multi_select(s: &App, cx: &Cx) -> El<App> {
 pub fn combobox(s: &App, cx: &Cx) -> El<App> {
     let st = &s.forms_data.forms.choice;
     DocPage::of("combobox")
-        .once_ui("form-controls/combobox")
         .example(
             Example::new(
                 "combobox-basic",

@@ -194,58 +194,53 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,583
-    generic #page-slider @280,68,800,567
-     generic @280,68,800,95
+   generic @272,60,816,580
+    generic #page-slider @280,68,800,564
+     generic @280,68,800,92
       heading @280,68,800,34 t="Slider"
       text @280,110,800,22 t="A value on a track between a minimum and a maximum."
-      generic @280,140,800,23
-       generic @280,141.5,90.56,20
-        text @289,144.5,72.56,14 t="Form controls"
-       text @378.56,143.5,76.21,16 t="weft_kit::Slider"
-       link #page-slider:once-ui @462.77,140,117.25,23 lb="Once UI docs" tab
-        generic @464.77,141,113.25,19
-         text @464.77,141,96.25,19 t="Once UI docs"
-         image @563.54,142.01,16.97,16.97 deco
-        generic @464.77,161,113.25,1
-     generic #slider-basic @280,187,800,202
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Basic"
-       text @301,232,758,18 t="Drag the thumb or press the track; the arrow keys step, Home and End go to the ends, Escape puts a drag back."
-      generic @301,262,758,58
-       generic @301,262,758,58
-        generic @301,262,360,28
-         generic @301,274,360,4
-         generic #slider-volume:fill @301,274,340,4
-         slider #slider-volume @641,266,20,20 lb="Volume" foc tab
-         generic @661,276,0,0
-        text #slider-readout @301,302,758,18 t="Volume 100%"
-      generic #slider-basic:code @301,332,758,36
-       button #slider-basic:code:header @301,332,758,36 lb="Code" tab
-        image #slider-basic:code:header:chevron @313,343,14,14 deco
-        text @335,342,712,16 t="Code"
-       generic #slider-basic:code:wrap @301,368,758,0
-     generic #slider-fine @280,413,800,222
-      generic @301,434,758,22
-       heading @301,434,758,22 t="Fine steps and disabled"
-      generic @301,468,758,68
-       generic @301,468,758,68
-        generic @301,468,360,28
-         generic @301,480,360,4
-         generic #slider-opacity:fill @301,480,272,4
-         slider #slider-opacity @573,472,20,20 lb="Opacity" tab
-         generic @593,482,68,0
-        generic @301,508,360,28
-         generic @301,520,360,4
-         generic #slider-disabled:fill @301,520,204,4
-         slider #slider-disabled @505,512,20,20 lb="Disabled" dis
-         generic @525,522,136,0
-      generic @301,548,758,18
-       generic @301,548,758,18
-        text @301,548,7.31,18 t="•"
-        text @316.31,548,742.69,18 t="value_text is what a screen reader says for the value: give it the unit."
-      generic #slider-fine:code @301,578,758,36
-       button #slider-fine:code:header @301,578,758,36 lb="Code" tab
-        image #slider-fine:code:header:chevron @313,589,14,14 deco
-        text @335,588,712,16 t="Code"
-       generic #slider-fine:code:wrap @301,614,758,0
+      generic @280,140,800,20
+       generic @280,140,90.56,20
+        text @289,143,72.56,14 t="Form controls"
+       text @378.56,142,76.21,16 t="weft_kit::Slider"
+     generic #slider-basic @280,184,800,202
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Basic"
+       text @301,229,758,18 t="Drag the thumb or press the track; the arrow keys step, Home and End go to the ends, Escape puts a drag back."
+      generic @301,259,758,58
+       generic @301,259,758,58
+        generic @301,259,360,28
+         generic @301,271,360,4
+         generic #slider-volume:fill @301,271,340,4
+         slider #slider-volume @641,263,20,20 lb="Volume" foc tab
+         generic @661,273,0,0
+        text #slider-readout @301,299,758,18 t="Volume 100%"
+      generic #slider-basic:code @301,329,758,36
+       button #slider-basic:code:header @301,329,758,36 lb="Code" tab
+        image #slider-basic:code:header:chevron @313,340,14,14 deco
+        text @335,339,712,16 t="Code"
+       generic #slider-basic:code:wrap @301,365,758,0
+     generic #slider-fine @280,410,800,222
+      generic @301,431,758,22
+       heading @301,431,758,22 t="Fine steps and disabled"
+      generic @301,465,758,68
+       generic @301,465,758,68
+        generic @301,465,360,28
+         generic @301,477,360,4
+         generic #slider-opacity:fill @301,477,272,4
+         slider #slider-opacity @573,469,20,20 lb="Opacity" tab
+         generic @593,479,68,0
+        generic @301,505,360,28
+         generic @301,517,360,4
+         generic #slider-disabled:fill @301,517,204,4
+         slider #slider-disabled @505,509,20,20 lb="Disabled" dis
+         generic @525,519,136,0
+      generic @301,545,758,18
+       generic @301,545,758,18
+        text @301,545,7.31,18 t="•"
+        text @316.31,545,742.69,18 t="value_text is what a screen reader says for the value: give it the unit."
+      generic #slider-fine:code @301,575,758,36
+       button #slider-fine:code:header @301,575,758,36 lb="Code" tab
+        image #slider-fine:code:header:chevron @313,586,14,14 deco
+        text @335,585,712,16 t="Code"
+       generic #slider-fine:code:wrap @301,611,758,0

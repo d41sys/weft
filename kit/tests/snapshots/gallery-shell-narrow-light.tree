@@ -14,180 +14,175 @@ generic @0,0,420,900
      image @340,24,12,12 deco
    button #style-toggle @372,12,36,36 lb="Style" ck=false tab
     image @382,22,16,16 deco
-  generic #content-scroll @12,60,396,828 sc=0,0,0,1026
+  generic #content-scroll @12,60,396,828 sc=0,0,0,1024
    generic #content-top @12,60,396,0
-   generic @12,60,396,1854
-    generic #page-flex @20,68,380,1838
-     generic @20,68,380,116
+   generic @12,60,396,1852
+    generic #page-flex @20,68,380,1836
+     generic @20,68,380,114
       heading @20,68,380,34 t="Flex"
-      text @20,110,380,44 t="A box that lays its children out along one axis (Once UI's Flex), with every value from the theme's tokens."
-      generic @20,162,380,22
-       generic @20,163,54.14,20
-        text @29,166.5,36.14,13 t="Layout"
-       text @82.14,165,95.2,16 t="weft_kit::Flex"
-       link #page-flex:once-ui @185.34,162,114.84,22 lb="Once UI docs" tab
-        generic @187.34,163,110.84,18
-         text @187.34,163,93.84,18 t="Once UI docs"
-         image @283.7,163.51,16.97,16.97 deco
-        generic @187.34,182,110.84,1
-     generic #flex-align @20,208,380,630
-      generic @41,229,338,60
-       heading @41,229,338,22 t="Axis and alignment"
-       text @41,253,338,36 t="Alignment is said by side, so a row that becomes a column keeps its children where they were meant to be."
-      generic @41,301,338,380
-       generic @41,301,338,380
-        generic @41,301,338,120
-         radiogroup #flex-axis @41,301,158.6,32 lb="Axis"
-          radio #flex-axis:0 @45,305,74.8,24 lb="Row" ck tab
-           generic #flex-axis:pill:0 @45,305,74.8,24
-           text @69.05,309,26.7,16 t="Row"
-          radio #flex-axis:1 @120.8,305,74.8,24 lb="Column" ck=false tab
-           text @134.46,309,47.47,16 t="Column"
-         radiogroup #flex-horizontal @41,345,341.4,32 lb="Horizontal"
-          radio #flex-horizontal:0 @45,349,82.6,24 lb="Start" ck tab
-           generic #flex-horizontal:pill:0 @45,349,82.6,24
-           text @70.55,353,31.5,16 t="Start"
-          radio #flex-horizontal:1 @128.6,349,82.6,24 lb="Center" ck=false tab
-           text @148.91,353,41.99,16 t="Center"
-          radio #flex-horizontal:2 @212.2,349,82.6,24 lb="End" ck=false tab
-           text @241.7,353,23.6,16 t="End"
-          radio #flex-horizontal:3 @295.8,349,82.6,24 lb="Between" ck=false tab
-           text @310.21,353,53.79,16 t="Between"
-         radiogroup #flex-vertical @41,389,341.4,32 lb="Vertical"
-          radio #flex-vertical:0 @45,393,82.6,24 lb="Start" ck=false tab
-           text @70.95,397,30.7,16 t="Start"
-          radio #flex-vertical:1 @128.6,393,82.6,24 lb="Center" ck tab
-           generic #flex-vertical:pill:1 @128.6,393,82.6,24
-           text @148.5,397,42.8,16 t="Center"
-          radio #flex-vertical:2 @212.2,393,82.6,24 lb="End" ck=false tab
-           text @241.7,397,23.6,16 t="End"
-          radio #flex-vertical:3 @295.8,393,82.6,24 lb="Stretch" ck=false tab
-           text @314.28,397,45.63,16 t="Stretch"
-        generic #flex-box @41,433,338,200
-         generic @54,523,39.74,20
-          text @63,526.5,21.74,13 t="One"
-         generic @101.74,523,39.9,20
-          text @110.74,526.5,21.9,13 t="Two"
-         generic @149.64,523,49.11,20
-          text @158.64,526.5,31.11,13 t="Three"
-        text #flex-call @41,645,338,36 t="Flex::row().horizontal(Place::Start).vertical(Place::Center)"
-      generic @41,693,338,76
-       generic @41,693,338,36
-        text @41,693,6.06,36 t="•"
-        text @55.06,693,323.94,36 t="Between, Around and Evenly share the room along the run; Stretch works across it."
-       generic @41,733,338,36
-        text @41,733,6.06,36 t="•"
-        text @55.06,733,323.94,36 t="Every value is a theme token: Space for gaps and padding, Corner for radii, Surface for fills."
-      generic #flex-align:code @41,781,338,36
-       button #flex-align:code:header @41,781,338,36 lb="Code" tab
-        image #flex-align:code:header:chevron @53,792,14,14 deco
-        text @75,791,292,16 t="Code"
-       generic #flex-align:code:wrap @41,817,338,0
-     generic #flex-surfaces @20,862,380,380
-      generic @41,883,338,22
-       heading @41,883,338,22 t="Surfaces and corners"
-      generic @41,917,338,256
-       generic @41,917,338,256
-        generic @41,917,338,156
-         generic @41,917,74.72,72
-          text @58,934,40.72,16 t="Surface"
-          text @58,954,31.39,18 t="Page"
-         generic @127.72,917,76.5,72
-          text @144.72,934,40.72,16 t="Surface"
-          text @144.72,954,42.5,18 t="Raised"
-         generic @216.22,917,80.81,72
-          text @233.22,934,40.72,16 t="Surface"
-          text @233.22,954,46.81,18 t="Sunken"
-         generic @41,1001,82.2,72
-          text @58,1018,40.72,16 t="Surface"
-          text @58,1038,48.2,18 t="Overlay"
-         generic @135.2,1001,119.16,72
-          text @152.2,1018,40.72,16 t="Surface"
-          text @152.2,1038,85.16,18 t="Tone(Accent)"
-        generic @41,1089,338,84
-         generic @41,1089,66.04,36
-          text @58,1098,32.04,18 t="None"
-         generic @119.04,1089,66.96,36
-          text @136.04,1098,32.96,18 t="Small"
-         generic @198,1089,82.43,36
-          text @215,1098,48.43,18 t="Medium"
-         generic @292.43,1089,68.28,36
-          text @309.43,1098,34.28,18 t="Large"
-         generic @41,1137,51.74,36
-          text @58,1146,17.74,18 t="Pill"
-      generic #flex-surfaces:code @41,1185,338,36
-       button #flex-surfaces:code:header @41,1185,338,36 lb="Code" tab
-        image #flex-surfaces:code:header:chevron @53,1196,14,14 deco
-        text @75,1195,292,16 t="Code"
-       generic #flex-surfaces:code:wrap @41,1221,338,0
-     generic #flex-breakpoints @20,1266,380,368
-      generic @41,1287,338,60
-       heading @41,1287,338,22 t="A row that stacks"
-       text @41,1311,338,36 t="The axis can change at a breakpoint of the window, or of the width the app gives the box."
-      generic @41,1359,338,118
-       generic @41,1359,338,118
-        radiogroup #flex-width @41,1359,338,32 lb="Width of the box"
-         radio #flex-width:0 @45,1363,164.5,24 lb="600 px" ck tab
-          generic #flex-width:pill:0 @45,1363,164.5,24
-          text @105.2,1367,44.11,16 t="600 px"
-         radio #flex-width:1 @210.5,1363,164.5,24 lb="360 px" ck=false tab
-          text @271.14,1367,43.22,16 t="360 px"
-        generic @41,1403,600,44
-         generic #flex-responsive @41,1403,600,44
-          generic @41,1403,194.67,44
-           text @54,1416,168.67,18 t="Name"
-          generic @243.67,1403,194.67,44
-           text @256.67,1416,168.67,18 t="Email"
-          generic @446.33,1403,194.67,44
-           text @459.33,1416,168.67,18 t="Role"
-        text #flex-responsive-readout @41,1459,338,18 t="At 600 px the box is a row"
-      generic @41,1489,338,76
-       generic @41,1489,338,36
-        text @41,1489,6.06,36 t="•"
-        text @55.06,1489,323.94,36 t="Without width_hint the breakpoints are the window's; give the pane's width when the box sits in a pane."
-       generic @41,1529,338,36
-        text @41,1529,6.06,36 t="•"
-        text @55.06,1529,323.94,36 t="hide_at(band) leaves the box out at that band and narrower."
-      generic #flex-breakpoints:code @41,1577,338,36
-       button #flex-breakpoints:code:header @41,1577,338,36 lb="Code" tab
-        image #flex-breakpoints:code:header:chevron @53,1588,14,14 deco
-        text @75,1587,292,16 t="Code"
-       generic #flex-breakpoints:code:wrap @41,1613,338,0
-     generic #flex-wrap @20,1658,380,248
-      generic @41,1679,338,22
-       heading @41,1679,338,22 t="Wrapping"
-      generic @41,1713,338,76
-       generic @41,1713,338,76
-        generic @41,1713,50.74,20
-         text @50,1716.5,32.74,13 t="layout"
-        generic @99.74,1713,60.06,20
-         text @108.74,1716.5,42.06,13 t="spacing"
-        generic @167.79,1713,58.57,20
-         text @176.79,1716.5,40.57,13 t="surface"
-        generic @234.36,1713,51.29,20
-         text @243.36,1716.5,33.29,13 t="radius"
-        generic @293.65,1713,53.88,20
-         text @302.65,1716.5,35.88,13 t="border"
-        generic @41,1741,81.69,20
-         text @50,1744.5,63.69,13 t="breakpoints"
-        generic @130.69,1741,44.52,20
-         text @139.69,1744.5,26.52,13 t="wrap"
-        generic @183.22,1741,38.12,20
-         text @192.22,1744.5,20.12,13 t="gap"
-        generic @229.34,1741,71.09,20
-         text @238.34,1744.5,53.09,13 t="alignment"
-        generic @308.43,1741,53.97,20
-         text @317.43,1744.5,35.97,13 t="tokens"
-        generic @41,1769,37.65,20
-         text @50,1772.5,19.65,13 t="row"
-        generic @86.65,1769,57.23,20
-         text @95.65,1772.5,39.23,13 t="column"
-      generic @41,1801,338,36
-       generic @41,1801,338,36
-        text @41,1801,6.06,36 t="•"
-        text @55.06,1801,323.94,36 t="max_width holds a box to a measure: the usual way to keep a column of text readable."
-      generic #flex-wrap:code @41,1849,338,36
-       button #flex-wrap:code:header @41,1849,338,36 lb="Code" tab
-        image #flex-wrap:code:header:chevron @53,1860,14,14 deco
-        text @75,1859,292,16 t="Code"
-       generic #flex-wrap:code:wrap @41,1885,338,0
+      text @20,110,380,44 t="A box that lays its children out along one axis, with every value from the theme's tokens."
+      generic @20,162,380,20
+       generic @20,162,54.14,20
+        text @29,165.5,36.14,13 t="Layout"
+       text @82.14,164,95.2,16 t="weft_kit::Flex"
+     generic #flex-align @20,206,380,630
+      generic @41,227,338,60
+       heading @41,227,338,22 t="Axis and alignment"
+       text @41,251,338,36 t="Alignment is said by side, so a row that becomes a column keeps its children where they were meant to be."
+      generic @41,299,338,380
+       generic @41,299,338,380
+        generic @41,299,338,120
+         radiogroup #flex-axis @41,299,158.6,32 lb="Axis"
+          radio #flex-axis:0 @45,303,74.8,24 lb="Row" ck tab
+           generic #flex-axis:pill:0 @45,303,74.8,24
+           text @69.05,307,26.7,16 t="Row"
+          radio #flex-axis:1 @120.8,303,74.8,24 lb="Column" ck=false tab
+           text @134.46,307,47.47,16 t="Column"
+         radiogroup #flex-horizontal @41,343,341.4,32 lb="Horizontal"
+          radio #flex-horizontal:0 @45,347,82.6,24 lb="Start" ck tab
+           generic #flex-horizontal:pill:0 @45,347,82.6,24
+           text @70.55,351,31.5,16 t="Start"
+          radio #flex-horizontal:1 @128.6,347,82.6,24 lb="Center" ck=false tab
+           text @148.91,351,41.99,16 t="Center"
+          radio #flex-horizontal:2 @212.2,347,82.6,24 lb="End" ck=false tab
+           text @241.7,351,23.6,16 t="End"
+          radio #flex-horizontal:3 @295.8,347,82.6,24 lb="Between" ck=false tab
+           text @310.21,351,53.79,16 t="Between"
+         radiogroup #flex-vertical @41,387,341.4,32 lb="Vertical"
+          radio #flex-vertical:0 @45,391,82.6,24 lb="Start" ck=false tab
+           text @70.95,395,30.7,16 t="Start"
+          radio #flex-vertical:1 @128.6,391,82.6,24 lb="Center" ck tab
+           generic #flex-vertical:pill:1 @128.6,391,82.6,24
+           text @148.5,395,42.8,16 t="Center"
+          radio #flex-vertical:2 @212.2,391,82.6,24 lb="End" ck=false tab
+           text @241.7,395,23.6,16 t="End"
+          radio #flex-vertical:3 @295.8,391,82.6,24 lb="Stretch" ck=false tab
+           text @314.28,395,45.63,16 t="Stretch"
+        generic #flex-box @41,431,338,200
+         generic @54,521,39.74,20
+          text @63,524.5,21.74,13 t="One"
+         generic @101.74,521,39.9,20
+          text @110.74,524.5,21.9,13 t="Two"
+         generic @149.64,521,49.11,20
+          text @158.64,524.5,31.11,13 t="Three"
+        text #flex-call @41,643,338,36 t="Flex::row().horizontal(Place::Start).vertical(Place::Center)"
+      generic @41,691,338,76
+       generic @41,691,338,36
+        text @41,691,6.06,36 t="•"
+        text @55.06,691,323.94,36 t="Between, Around and Evenly share the room along the run; Stretch works across it."
+       generic @41,731,338,36
+        text @41,731,6.06,36 t="•"
+        text @55.06,731,323.94,36 t="Every value is a theme token: Space for gaps and padding, Corner for radii, Surface for fills."
+      generic #flex-align:code @41,779,338,36
+       button #flex-align:code:header @41,779,338,36 lb="Code" tab
+        image #flex-align:code:header:chevron @53,790,14,14 deco
+        text @75,789,292,16 t="Code"
+       generic #flex-align:code:wrap @41,815,338,0
+     generic #flex-surfaces @20,860,380,380
+      generic @41,881,338,22
+       heading @41,881,338,22 t="Surfaces and corners"
+      generic @41,915,338,256
+       generic @41,915,338,256
+        generic @41,915,338,156
+         generic @41,915,74.72,72
+          text @58,932,40.72,16 t="Surface"
+          text @58,952,31.39,18 t="Page"
+         generic @127.72,915,76.5,72
+          text @144.72,932,40.72,16 t="Surface"
+          text @144.72,952,42.5,18 t="Raised"
+         generic @216.22,915,80.81,72
+          text @233.22,932,40.72,16 t="Surface"
+          text @233.22,952,46.81,18 t="Sunken"
+         generic @41,999,82.2,72
+          text @58,1016,40.72,16 t="Surface"
+          text @58,1036,48.2,18 t="Overlay"
+         generic @135.2,999,119.16,72
+          text @152.2,1016,40.72,16 t="Surface"
+          text @152.2,1036,85.16,18 t="Tone(Accent)"
+        generic @41,1087,338,84
+         generic @41,1087,66.04,36
+          text @58,1096,32.04,18 t="None"
+         generic @119.04,1087,66.96,36
+          text @136.04,1096,32.96,18 t="Small"
+         generic @198,1087,82.43,36
+          text @215,1096,48.43,18 t="Medium"
+         generic @292.43,1087,68.28,36
+          text @309.43,1096,34.28,18 t="Large"
+         generic @41,1135,51.74,36
+          text @58,1144,17.74,18 t="Pill"
+      generic #flex-surfaces:code @41,1183,338,36
+       button #flex-surfaces:code:header @41,1183,338,36 lb="Code" tab
+        image #flex-surfaces:code:header:chevron @53,1194,14,14 deco
+        text @75,1193,292,16 t="Code"
+       generic #flex-surfaces:code:wrap @41,1219,338,0
+     generic #flex-breakpoints @20,1264,380,368
+      generic @41,1285,338,60
+       heading @41,1285,338,22 t="A row that stacks"
+       text @41,1309,338,36 t="The axis can change at a breakpoint of the window, or of the width the app gives the box."
+      generic @41,1357,338,118
+       generic @41,1357,338,118
+        radiogroup #flex-width @41,1357,338,32 lb="Width of the box"
+         radio #flex-width:0 @45,1361,164.5,24 lb="600 px" ck tab
+          generic #flex-width:pill:0 @45,1361,164.5,24
+          text @105.2,1365,44.11,16 t="600 px"
+         radio #flex-width:1 @210.5,1361,164.5,24 lb="360 px" ck=false tab
+          text @271.14,1365,43.22,16 t="360 px"
+        generic @41,1401,600,44
+         generic #flex-responsive @41,1401,600,44
+          generic @41,1401,194.67,44
+           text @54,1414,168.67,18 t="Name"
+          generic @243.67,1401,194.67,44
+           text @256.67,1414,168.67,18 t="Email"
+          generic @446.33,1401,194.67,44
+           text @459.33,1414,168.67,18 t="Role"
+        text #flex-responsive-readout @41,1457,338,18 t="At 600 px the box is a row"
+      generic @41,1487,338,76
+       generic @41,1487,338,36
+        text @41,1487,6.06,36 t="•"
+        text @55.06,1487,323.94,36 t="Without width_hint the breakpoints are the window's; give the pane's width when the box sits in a pane."
+       generic @41,1527,338,36
+        text @41,1527,6.06,36 t="•"
+        text @55.06,1527,323.94,36 t="hide_at(band) leaves the box out at that band and narrower."
+      generic #flex-breakpoints:code @41,1575,338,36
+       button #flex-breakpoints:code:header @41,1575,338,36 lb="Code" tab
+        image #flex-breakpoints:code:header:chevron @53,1586,14,14 deco
+        text @75,1585,292,16 t="Code"
+       generic #flex-breakpoints:code:wrap @41,1611,338,0
+     generic #flex-wrap @20,1656,380,248
+      generic @41,1677,338,22
+       heading @41,1677,338,22 t="Wrapping"
+      generic @41,1711,338,76
+       generic @41,1711,338,76
+        generic @41,1711,50.74,20
+         text @50,1714.5,32.74,13 t="layout"
+        generic @99.74,1711,60.06,20
+         text @108.74,1714.5,42.06,13 t="spacing"
+        generic @167.79,1711,58.57,20
+         text @176.79,1714.5,40.57,13 t="surface"
+        generic @234.36,1711,51.29,20
+         text @243.36,1714.5,33.29,13 t="radius"
+        generic @293.65,1711,53.88,20
+         text @302.65,1714.5,35.88,13 t="border"
+        generic @41,1739,81.69,20
+         text @50,1742.5,63.69,13 t="breakpoints"
+        generic @130.69,1739,44.52,20
+         text @139.69,1742.5,26.52,13 t="wrap"
+        generic @183.22,1739,38.12,20
+         text @192.22,1742.5,20.12,13 t="gap"
+        generic @229.34,1739,71.09,20
+         text @238.34,1742.5,53.09,13 t="alignment"
+        generic @308.43,1739,53.97,20
+         text @317.43,1742.5,35.97,13 t="tokens"
+        generic @41,1767,37.65,20
+         text @50,1770.5,19.65,13 t="row"
+        generic @86.65,1767,57.23,20
+         text @95.65,1770.5,39.23,13 t="column"
+      generic @41,1799,338,36
+       generic @41,1799,338,36
+        text @41,1799,6.06,36 t="•"
+        text @55.06,1799,323.94,36 t="max_width holds a box to a measure: the usual way to keep a column of text readable."
+      generic #flex-wrap:code @41,1847,338,36
+       button #flex-wrap:code:header @41,1847,338,36 lb="Code" tab
+        image #flex-wrap:code:header:chevron @53,1858,14,14 deco
+        text @75,1857,292,16 t="Code"
+       generic #flex-wrap:code:wrap @41,1883,338,0

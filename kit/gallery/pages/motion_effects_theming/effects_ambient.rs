@@ -153,7 +153,6 @@ pub fn effect(s: &App, cx: &Cx) -> El<App> {
     let kind = kinds[st.effect_kind.min(kinds.len() - 1)];
     let names: Vec<&str> = kinds.iter().map(|k| k.name()).collect();
     DocPage::of("effect")
-        .once_ui("effects/effect")
         .example(
             Example::new(
                 "effect-kinds",
@@ -196,7 +195,6 @@ pub fn blob_fx(s: &App, cx: &Cx) -> El<App> {
     let st = &s.motion_effects_theming.ambient;
     let count = [3, 5, 8][st.blob_count];
     DocPage::of("blob-fx")
-        .once_ui("effects/blobFx")
         .example(
             Example::new(
                 "blob-fx-basic",
@@ -265,7 +263,6 @@ pub fn blob_fx(s: &App, cx: &Cx) -> El<App> {
 pub fn celebration_fx(s: &App, cx: &Cx) -> El<App> {
     let st = &s.motion_effects_theming.ambient;
     DocPage::of("celebration-fx")
-        .once_ui("effects/celebrationFx")
         .example(
             Example::new(
                 "celebration-fx-confetti",
@@ -334,7 +331,6 @@ pub fn gradient_fx(s: &App, cx: &Cx) -> El<App> {
     let st = &s.motion_effects_theming.ambient;
     let grain = [0.0, 0.5, 1.0][st.grain];
     DocPage::of("gradient-fx")
-        .once_ui("effects/gradientFx")
         .example(
             Example::new(
                 "gradient-fx-basic",
@@ -416,7 +412,6 @@ pub fn matrix_fx(s: &App, cx: &Cx) -> El<App> {
         RevealFrom::Random,
     ][st.matrix_from];
     DocPage::of("matrix-fx")
-        .once_ui("effects/matrixFx")
         .example(
             Example::new(
                 "matrix-fx-wave",
@@ -506,7 +501,6 @@ fn ring(n: usize) -> Vec<Point> {
 pub fn particle_fx(s: &App, cx: &Cx) -> El<App> {
     let st = &s.motion_effects_theming.ambient;
     DocPage::of("particle-fx")
-        .once_ui("effects/particleFx")
         .example(
             Example::new(
                 "particle-fx-basic",
@@ -561,7 +555,6 @@ pub fn weather_fx(s: &App, cx: &Cx) -> El<App> {
     ][st.weather_kind];
     let intensity = [0.5, 1.0, 2.5][st.weather_intensity];
     DocPage::of("weather-fx")
-        .once_ui("effects/weatherFx")
         .example(
             Example::new(
                 "weather-fx-kinds",

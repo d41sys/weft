@@ -194,92 +194,87 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,793
-    generic #page-checkbox @280,68,800,777
-     generic @280,68,800,95
+   generic @272,60,816,790
+    generic #page-checkbox @280,68,800,774
+     generic @280,68,800,92
       heading @280,68,800,34 t="Checkbox"
       text @280,110,800,22 t="A box that is on, off or mixed."
-      generic @280,140,800,23
-       generic @280,141.5,90.56,20
-        text @289,144.5,72.56,14 t="Form controls"
-       text @378.56,143.5,98.9,16 t="weft_kit::Checkbox"
-       link #page-checkbox:once-ui @485.46,140,117.25,23 lb="Once UI docs" tab
-        generic @487.46,141,113.25,19
-         text @487.46,141,96.25,19 t="Once UI docs"
-         image @586.22,142.01,16.97,16.97 deco
-        generic @487.46,161,113.25,1
-     generic #checkbox-basic @280,187,800,193
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Basic"
-       text @301,232,758,18 t="On or off; a press or Space flips it."
-      generic @301,262,758,49
-       generic @301,262,758,49
-        checkbox #checkbox-terms @301,262,758,19 lb="I accept the terms" ck=false tab
-         generic @301,263.5,16,16
-          generic @309,271.5,0,0
-         text @325,262,129.22,19 t="I accept the terms"
-        text #checkbox-terms-readout @301,293,758,18 t="Not accepted"
-      generic #checkbox-basic:code @301,323,758,36
-       button #checkbox-basic:code:header @301,323,758,36 lb="Code" tab
-        image #checkbox-basic:code:header:chevron @313,334,14,14 deco
-        text @335,333,712,16 t="Code"
-       generic #checkbox-basic:code:wrap @301,359,758,0
-     generic #checkbox-mixed @280,404,800,244
-      generic @301,425,758,42
-       heading @301,425,758,22 t="Mixed"
-       text @301,449,758,18 t="A parent is mixed while only some of its children are on; a press turns them all on."
-      generic @301,479,758,100
-       generic @301,479,758,100
-        checkbox #checkbox-all @301,479,758,19 lb="All channels" ck=false tab
-         generic @301,480.5,16,16
-          generic #checkbox-all:mixed @305,487.5,8,2
-         text @325,479,87.11,19 t="All channels"
-        generic @301,506,758,19
-         checkbox #checkbox-0 @325,506,710,19 lb="Email" ck tab
-          generic @325,507.5,16,16
-           image #checkbox-0:mark @327,509.5,12,12 deco
-          text @349,506,38.44,19 t="Email"
-        generic @301,533,758,19
-         checkbox #checkbox-1 @325,533,710,19 lb="Push" ck=false tab
-          generic @325,534.5,16,16
-           generic @333,542.5,0,0
-          text @349,533,35.75,19 t="Push"
-        generic @301,560,758,19
-         checkbox #checkbox-2 @325,560,710,19 lb="Text message" ck=false tab
-          generic @325,561.5,16,16
-           generic @333,569.5,0,0
-          text @349,560,99.75,19 t="Text message"
-      generic #checkbox-mixed:code @301,591,758,36
-       button #checkbox-mixed:code:header @301,591,758,36 lb="Code" tab
-        image #checkbox-mixed:code:header:chevron @313,602,14,14 deco
-        text @335,601,712,16 t="Code"
-       generic #checkbox-mixed:code:wrap @301,627,758,0
-     generic #checkbox-states @280,672,800,173
-      generic @301,693,758,22
-       heading @301,693,758,22 t="States"
-      generic @301,727,758,19
-       generic @301,727,758,19
-        checkbox #checkbox-invalid @301,727,88,19 lb="Required" ck=false tab
-         generic @301,728.5,16,16
-          generic @309,736.5,0,0
-         text @325,727,64,19 t="Required"
-        checkbox #checkbox-disabled @405,727,86.34,19 lb="Disabled" ck=false dis
-         generic @405,728.5,16,16 dis
-          generic @413,736.5,0,0 dis
-         text @429,727,62.34,19 t="Disabled" dis
-        checkbox #checkbox-disabled-on @507.34,727,108.42,19 lb="Disabled on" ck dis
-         generic @507.34,728.5,16,16 dis
-          image #checkbox-disabled-on:mark @509.34,730.5,12,12 deco dis
-         text @531.34,727,84.42,19 t="Disabled on" dis
-        checkbox #checkbox-bare @631.75,728.5,16,16 lb="No visible label" ck=false tab
-         generic @631.75,728.5,16,16
-          generic @639.75,736.5,0,0
-      generic @301,758,758,18
-       generic @301,758,758,18
-        text @301,758,7.31,18 t="•"
-        text @316.31,758,742.69,18 t="hide_label keeps the label for assistive tools, for a box in a table row."
-      generic #checkbox-states:code @301,788,758,36
-       button #checkbox-states:code:header @301,788,758,36 lb="Code" tab
-        image #checkbox-states:code:header:chevron @313,799,14,14 deco
-        text @335,798,712,16 t="Code"
-       generic #checkbox-states:code:wrap @301,824,758,0
+      generic @280,140,800,20
+       generic @280,140,90.56,20
+        text @289,143,72.56,14 t="Form controls"
+       text @378.56,142,98.9,16 t="weft_kit::Checkbox"
+     generic #checkbox-basic @280,184,800,193
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Basic"
+       text @301,229,758,18 t="On or off; a press or Space flips it."
+      generic @301,259,758,49
+       generic @301,259,758,49
+        checkbox #checkbox-terms @301,259,758,19 lb="I accept the terms" ck=false tab
+         generic @301,260.5,16,16
+          generic @309,268.5,0,0
+         text @325,259,129.22,19 t="I accept the terms"
+        text #checkbox-terms-readout @301,290,758,18 t="Not accepted"
+      generic #checkbox-basic:code @301,320,758,36
+       button #checkbox-basic:code:header @301,320,758,36 lb="Code" tab
+        image #checkbox-basic:code:header:chevron @313,331,14,14 deco
+        text @335,330,712,16 t="Code"
+       generic #checkbox-basic:code:wrap @301,356,758,0
+     generic #checkbox-mixed @280,401,800,244
+      generic @301,422,758,42
+       heading @301,422,758,22 t="Mixed"
+       text @301,446,758,18 t="A parent is mixed while only some of its children are on; a press turns them all on."
+      generic @301,476,758,100
+       generic @301,476,758,100
+        checkbox #checkbox-all @301,476,758,19 lb="All channels" ck=false tab
+         generic @301,477.5,16,16
+          generic #checkbox-all:mixed @305,484.5,8,2
+         text @325,476,87.11,19 t="All channels"
+        generic @301,503,758,19
+         checkbox #checkbox-0 @325,503,710,19 lb="Email" ck tab
+          generic @325,504.5,16,16
+           image #checkbox-0:mark @327,506.5,12,12 deco
+          text @349,503,38.44,19 t="Email"
+        generic @301,530,758,19
+         checkbox #checkbox-1 @325,530,710,19 lb="Push" ck=false tab
+          generic @325,531.5,16,16
+           generic @333,539.5,0,0
+          text @349,530,35.75,19 t="Push"
+        generic @301,557,758,19
+         checkbox #checkbox-2 @325,557,710,19 lb="Text message" ck=false tab
+          generic @325,558.5,16,16
+           generic @333,566.5,0,0
+          text @349,557,99.75,19 t="Text message"
+      generic #checkbox-mixed:code @301,588,758,36
+       button #checkbox-mixed:code:header @301,588,758,36 lb="Code" tab
+        image #checkbox-mixed:code:header:chevron @313,599,14,14 deco
+        text @335,598,712,16 t="Code"
+       generic #checkbox-mixed:code:wrap @301,624,758,0
+     generic #checkbox-states @280,669,800,173
+      generic @301,690,758,22
+       heading @301,690,758,22 t="States"
+      generic @301,724,758,19
+       generic @301,724,758,19
+        checkbox #checkbox-invalid @301,724,88,19 lb="Required" ck=false tab
+         generic @301,725.5,16,16
+          generic @309,733.5,0,0
+         text @325,724,64,19 t="Required"
+        checkbox #checkbox-disabled @405,724,86.34,19 lb="Disabled" ck=false dis
+         generic @405,725.5,16,16 dis
+          generic @413,733.5,0,0 dis
+         text @429,724,62.34,19 t="Disabled" dis
+        checkbox #checkbox-disabled-on @507.34,724,108.42,19 lb="Disabled on" ck dis
+         generic @507.34,725.5,16,16 dis
+          image #checkbox-disabled-on:mark @509.34,727.5,12,12 deco dis
+         text @531.34,724,84.42,19 t="Disabled on" dis
+        checkbox #checkbox-bare @631.75,725.5,16,16 lb="No visible label" ck=false tab
+         generic @631.75,725.5,16,16
+          generic @639.75,733.5,0,0
+      generic @301,755,758,18
+       generic @301,755,758,18
+        text @301,755,7.31,18 t="•"
+        text @316.31,755,742.69,18 t="hide_label keeps the label for assistive tools, for a box in a table row."
+      generic #checkbox-states:code @301,785,758,36
+       button #checkbox-states:code:header @301,785,758,36 lb="Code" tab
+        image #checkbox-states:code:header:chevron @313,796,14,14 deco
+        text @335,795,712,16 t="Code"
+       generic #checkbox-states:code:wrap @301,821,758,0

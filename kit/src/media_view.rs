@@ -45,7 +45,7 @@ struct Lightbox<S> {
     get: fn(&mut S) -> &mut ZoomPanModel,
 }
 
-/// A picture in a frame (Once UI's `Media`): a set width-to-height ratio the picture covers, a
+/// A picture in a frame: a set width-to-height ratio the picture covers, a
 /// pulsing placeholder in its place until it is decoded, its description (`alt`) in its place
 /// when it cannot be read, and a caption under it. With [`Media::lightbox`] the frame is a
 /// button that opens the picture in a dialog where it can be zoomed and panned. For tools it is

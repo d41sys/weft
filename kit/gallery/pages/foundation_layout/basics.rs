@@ -77,7 +77,6 @@ pub fn structure(s: &App, cx: &Cx) -> El<App> {
         ("5 Blocks", Tone::Neutral),
     ];
     DocPage::of("structure")
-        .once_ui("basics/structure")
         .example(
             Example::new(
                 "structure-rows",
@@ -172,7 +171,6 @@ pub fn color(s: &App, cx: &Cx) -> El<App> {
         Tone::Danger,
     ];
     DocPage::of("color")
-        .once_ui("basics/color")
         .example(
             Example::new(
                 "color-surfaces",
@@ -288,7 +286,6 @@ pub fn spacing(s: &App, cx: &Cx) -> El<App> {
                 )
         }));
     DocPage::of("spacing")
-        .once_ui("basics/spacing")
         .example(
             Example::new("spacing-scale", "The scale", scale)
                 .description("Six steps; every gap and padding of the kit is one of them.")
@@ -353,7 +350,6 @@ pub fn typography(s: &App, cx: &Cx) -> El<App> {
         .map(|(ink, name)| Text::new(*name).size(TypeSize::Md).ink(*ink).build(cx)),
     );
     DocPage::of("typography")
-        .once_ui("basics/typography")
         .example(
             Example::new("typography-scale", "The scale", ramp)
                 .description("Heading and Text take a step of the scale, never a size of their own.")
@@ -421,7 +417,6 @@ pub fn border(s: &App, cx: &Cx) -> El<App> {
                 .grow(1.0)
         }));
     DocPage::of("border")
-        .once_ui("basics/border")
         .example(
             Example::new("border-radii", "Radii", tiles)
                 .description("Four radii; Sharp, Soft and Round in the Style panel set them all.")
@@ -508,7 +503,6 @@ pub fn icons(s: &App, cx: &Cx) -> El<App> {
         )
         .child(grid);
     DocPage::of("icons")
-        .once_ui("basics/icons")
         .example(
             Example::new("icons-set", "The built-in set", set)
                 .description("24 by 24 vector drawings with 1.5 px strokes, drawn crisp at any scale.")
@@ -550,7 +544,6 @@ pub fn breakpoints(s: &App, cx: &Cx) -> El<App> {
         }));
     let columns = Responsive::new(4).at(Breakpoint::M, 2).at(Breakpoint::S, 1);
     DocPage::of("breakpoints")
-        .once_ui("basics/responsive")
         .example(
             Example::new("breakpoints-bands", "The bands", bands)
                 .description(format!(

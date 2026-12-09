@@ -236,64 +236,59 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,664
-    generic #page-media-upload @280,68,800,648
-     generic @280,68,800,94
+   generic @272,60,816,662
+    generic #page-media-upload @280,68,800,646
+     generic @280,68,800,92
       heading @280,68,800,34 t="MediaUpload"
       text @280,110,800,22 t="A drop and browse zone with a grid of the images added under it."
-      generic @280,140,800,22
-       generic @280,141,63.6,20
-        text @289,144.5,45.6,13 t="Modules"
-       text @351.6,143,142.8,16 t="weft_kit::MediaUpload"
-       link #page-media-upload:once-ui @502.39,140,114.84,22 lb="Once UI docs" tab
-        generic @504.39,141,110.84,18
-         text @504.39,141,93.84,18 t="Once UI docs"
-         image @600.75,141.51,16.97,16.97 deco
-        generic @504.39,160,110.84,1
-     generic #media-upload-grid @280,186,800,530
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Drop zone and grid"
-       text @301,231,758,18 t="Files dragged over the zone light it; each thumbnail shows its upload and can be removed."
-      generic @301,261,758,334
-       generic @301,261,758,334
-        generic #media-upload-main @301,261,758,308
-         generic #media-upload-main:drop @301,261,758,150
-          button #media-upload-main:drop:zone @301,261,758,150 lb="Photos" tab
-           generic @662,282,36,36
-            image @672,292,16,16 deco
-           generic @625.03,326,109.93,31
-            text @658.32,326,43.37,16 t="Photos"
-            text @625.03,344,109.93,13 t="Drop images here, or"
-           generic @636.44,365,87.11,25
-            text @647.44,371,65.11,13 t="Browse files"
-         generic @301,423,758,146
-          generic @314,436,732,120
-           image #media-upload-main:item:europe @314,436,120,120 lb="europe.png" tab
-            generic @314,436,120,120
-             image @314,436,120,120
-             generic @406,440,24,24
-              button #media-upload-main:remove:europe @406,440,24,24 lb="Remove europe.png" tab
-               image @411,445,14,14 deco
-           image #media-upload-main:item:tile-2 @442,436,120,120 lb="tile-2.png" tab
-            generic @442,436,120,120
-             image @442,436,120,120
-             generic @448,542,108,8
-              progressbar #media-upload-main:progress:tile-2 @448,542,108,8 lb="tile-2.png"
-               generic #media-upload-main:progress:tile-2:fill @448,542,43.2,8
-               generic @491.2,542,64.8,8
-             generic @534,440,24,24
-              button #media-upload-main:remove:tile-2 @534,440,24,24 lb="Remove tile-2.png" tab
-               image @539,445,14,14 deco
-        text #media-upload-count @301,577,758,18 t="2 images"
-      generic @301,607,758,40
-       generic @301,607,758,18
-        text @301,607,6.06,18 t="•"
-        text @315.06,607,743.94,18 t="Here Browse adds one of the bundled tiles at 40 % so the progress bar shows."
-       generic @301,629,758,18
-        text @301,629,6.06,18 t="•"
-        text @315.06,629,743.94,18 t="With on_move the thumbnails reorder by drag; Delete removes the focused one."
-      generic #media-upload-grid:code @301,659,758,36
-       button #media-upload-grid:code:header @301,659,758,36 lb="Code" tab
-        image #media-upload-grid:code:header:chevron @313,670,14,14 deco
-        text @335,669,712,16 t="Code"
-       generic #media-upload-grid:code:wrap @301,695,758,0
+      generic @280,140,800,20
+       generic @280,140,63.6,20
+        text @289,143.5,45.6,13 t="Modules"
+       text @351.6,142,142.8,16 t="weft_kit::MediaUpload"
+     generic #media-upload-grid @280,184,800,530
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Drop zone and grid"
+       text @301,229,758,18 t="Files dragged over the zone light it; each thumbnail shows its upload and can be removed."
+      generic @301,259,758,334
+       generic @301,259,758,334
+        generic #media-upload-main @301,259,758,308
+         generic #media-upload-main:drop @301,259,758,150
+          button #media-upload-main:drop:zone @301,259,758,150 lb="Photos" tab
+           generic @662,280,36,36
+            image @672,290,16,16 deco
+           generic @625.03,324,109.93,31
+            text @658.32,324,43.37,16 t="Photos"
+            text @625.03,342,109.93,13 t="Drop images here, or"
+           generic @636.44,363,87.11,25
+            text @647.44,369,65.11,13 t="Browse files"
+         generic @301,421,758,146
+          generic @314,434,732,120
+           image #media-upload-main:item:europe @314,434,120,120 lb="europe.png" tab
+            generic @314,434,120,120
+             image @314,434,120,120
+             generic @406,438,24,24
+              button #media-upload-main:remove:europe @406,438,24,24 lb="Remove europe.png" tab
+               image @411,443,14,14 deco
+           image #media-upload-main:item:tile-2 @442,434,120,120 lb="tile-2.png" tab
+            generic @442,434,120,120
+             image @442,434,120,120
+             generic @448,540,108,8
+              progressbar #media-upload-main:progress:tile-2 @448,540,108,8 lb="tile-2.png"
+               generic #media-upload-main:progress:tile-2:fill @448,540,43.2,8
+               generic @491.2,540,64.8,8
+             generic @534,438,24,24
+              button #media-upload-main:remove:tile-2 @534,438,24,24 lb="Remove tile-2.png" tab
+               image @539,443,14,14 deco
+        text #media-upload-count @301,575,758,18 t="2 images"
+      generic @301,605,758,40
+       generic @301,605,758,18
+        text @301,605,6.06,18 t="•"
+        text @315.06,605,743.94,18 t="Here Browse adds one of the bundled tiles at 40 % so the progress bar shows."
+       generic @301,627,758,18
+        text @301,627,6.06,18 t="•"
+        text @315.06,627,743.94,18 t="With on_move the thumbnails reorder by drag; Delete removes the focused one."
+      generic #media-upload-grid:code @301,657,758,36
+       button #media-upload-grid:code:header @301,657,758,36 lb="Code" tab
+        image #media-upload-grid:code:header:chevron @313,668,14,14 deco
+        text @335,667,712,16 t="Code"
+       generic #media-upload-grid:code:wrap @301,693,758,0

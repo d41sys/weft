@@ -136,67 +136,62 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,592
-    generic #page-inline-code @280,68,800,576
-     generic @280,68,800,94
+   generic @272,60,816,590
+    generic #page-inline-code @280,68,800,574
+     generic @280,68,800,92
       heading @280,68,800,34 t="InlineCode"
-      text @280,110,800,22 t="Code inside a sentence (Once UI's InlineCode)."
-      generic @280,140,800,22
-       generic @280,141,60.96,20
-        text @289,144.5,42.96,13 t="Content"
-       text @348.96,143,136,16 t="weft_kit::InlineCode"
-       link #page-inline-code:once-ui @492.96,140,114.84,22 lb="Once UI docs" tab
-        generic @494.96,141,110.84,18
-         text @494.96,141,93.84,18 t="Once UI docs"
-         image @591.32,141.51,16.97,16.97 deco
-        generic @494.96,160,110.84,1
-     generic #inline-code-sentence @280,186,800,206
-      generic @301,207,758,22
-       heading @301,207,758,22 t="In a sentence"
-      generic @301,241,758,52
-       generic @301,241,758,52
-        generic @301,241,758,20
-         text @301,242,23.44,18 t="Run"
-         text @328.44,241,188.79,20 lb="cargo test -p weft-kit"
-          text @334.44,243,176.79,16 t="cargo test -p weft-kit"
-         text @521.23,242,101.7,18 t="before you push."
-        generic @301,273,758,20
-         text @301,274,20.2,18 t="Set"
-         text @325.2,273,116.47,20 lb="WEFT_NO_GPU=1"
-          text @331.2,275,104.47,16 t="WEFT_NO_GPU=1"
-         text @445.67,274,121.1,18 t="to draw on the CPU."
-      generic @301,305,758,18
-       generic @301,305,758,18
-        text @301,305,6.06,18 t="•"
-        text @315.06,305,743.94,18 t="For a short name in a table or a label, Text with mono(true) is lighter."
-      generic #inline-code-sentence:code @301,335,758,36
-       button #inline-code-sentence:code:header @301,335,758,36 lb="Code" tab
-        image #inline-code-sentence:code:header:chevron @313,346,14,14 deco
-        text @335,345,712,16 t="Code"
-       generic #inline-code-sentence:code:wrap @301,371,758,0
-     generic #inline-code-sizes @280,416,800,228
-      generic @301,437,758,42
-       heading @301,437,758,22 t="Sizes"
-       text @301,461,758,18 t="The font size in px; the theme's small text size by default."
-      generic @301,491,758,84
-       generic @301,491,758,84
-        generic @301,491,758,18
-         text @301,491,36.75,18 t="Small:"
-         text @341.75,491.5,127.6,17 lb="theme.radii.small"
-          text @347.75,493.5,115.6,13 t="theme.radii.small"
-         text @473.34,491,0,18 t=""
-        generic @301,521,758,20
-         text @301,522,47.4,18 t="Default:"
-         text @352.4,521,148.61,20 lb="theme.radii.small"
-          text @358.4,523,136.61,16 t="theme.radii.small"
-         text @505.02,522,0,18 t=""
-        generic @301,553,758,22
-         text @301,555,38.07,18 t="Large:"
-         text @343.07,553,180.14,22 lb="theme.radii.small"
-          text @349.07,555,168.14,18 t="theme.radii.small"
-         text @527.21,555,0,18 t=""
-      generic #inline-code-sizes:code @301,587,758,36
-       button #inline-code-sizes:code:header @301,587,758,36 lb="Code" tab
-        image #inline-code-sizes:code:header:chevron @313,598,14,14 deco
-        text @335,597,712,16 t="Code"
-       generic #inline-code-sizes:code:wrap @301,623,758,0
+      text @280,110,800,22 t="Code inside a sentence."
+      generic @280,140,800,20
+       generic @280,140,60.96,20
+        text @289,143.5,42.96,13 t="Content"
+       text @348.96,142,136,16 t="weft_kit::InlineCode"
+     generic #inline-code-sentence @280,184,800,206
+      generic @301,205,758,22
+       heading @301,205,758,22 t="In a sentence"
+      generic @301,239,758,52
+       generic @301,239,758,52
+        generic @301,239,758,20
+         text @301,240,23.44,18 t="Run"
+         text @328.44,239,188.79,20 lb="cargo test -p weft-kit"
+          text @334.44,241,176.79,16 t="cargo test -p weft-kit"
+         text @521.23,240,101.7,18 t="before you push."
+        generic @301,271,758,20
+         text @301,272,20.2,18 t="Set"
+         text @325.2,271,116.47,20 lb="WEFT_NO_GPU=1"
+          text @331.2,273,104.47,16 t="WEFT_NO_GPU=1"
+         text @445.67,272,121.1,18 t="to draw on the CPU."
+      generic @301,303,758,18
+       generic @301,303,758,18
+        text @301,303,6.06,18 t="•"
+        text @315.06,303,743.94,18 t="For a short name in a table or a label, Text with mono(true) is lighter."
+      generic #inline-code-sentence:code @301,333,758,36
+       button #inline-code-sentence:code:header @301,333,758,36 lb="Code" tab
+        image #inline-code-sentence:code:header:chevron @313,344,14,14 deco
+        text @335,343,712,16 t="Code"
+       generic #inline-code-sentence:code:wrap @301,369,758,0
+     generic #inline-code-sizes @280,414,800,228
+      generic @301,435,758,42
+       heading @301,435,758,22 t="Sizes"
+       text @301,459,758,18 t="The font size in px; the theme's small text size by default."
+      generic @301,489,758,84
+       generic @301,489,758,84
+        generic @301,489,758,18
+         text @301,489,36.75,18 t="Small:"
+         text @341.75,489.5,127.6,17 lb="theme.radii.small"
+          text @347.75,491.5,115.6,13 t="theme.radii.small"
+         text @473.34,489,0,18 t=""
+        generic @301,519,758,20
+         text @301,520,47.4,18 t="Default:"
+         text @352.4,519,148.61,20 lb="theme.radii.small"
+          text @358.4,521,136.61,16 t="theme.radii.small"
+         text @505.02,520,0,18 t=""
+        generic @301,551,758,22
+         text @301,553,38.07,18 t="Large:"
+         text @343.07,551,180.14,22 lb="theme.radii.small"
+          text @349.07,553,168.14,18 t="theme.radii.small"
+         text @527.21,553,0,18 t=""
+      generic #inline-code-sizes:code @301,585,758,36
+       button #inline-code-sizes:code:header @301,585,758,36 lb="Code" tab
+        image #inline-code-sizes:code:header:chevron @313,596,14,14 deco
+        text @335,595,712,16 t="Code"
+       generic #inline-code-sizes:code:wrap @301,621,758,0

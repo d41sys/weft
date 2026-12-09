@@ -236,145 +236,140 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,817
-    generic #page-workspace @280,68,800,801
-     generic @280,68,800,95
+   generic @272,60,816,814
+    generic #page-workspace @280,68,800,798
+     generic @280,68,800,92
       heading @280,68,800,34 t="Workspace"
       text @280,110,800,22 t="The shell of a desktop app."
-      generic @280,140,800,23
-       generic @280,141.5,63.26,20
-        text @289,144.5,45.26,14 t="Modules"
-       text @351.26,143.5,105.28,16 t="weft_kit::Workspace"
-       link #page-workspace:once-ui @464.54,140,117.25,23 lb="Once UI docs" tab
-        generic @466.54,141,113.25,19
-         text @466.54,141,96.25,19 t="Once UI docs"
-         image @565.3,142.01,16.97,16.97 deco
-        generic @466.54,161,113.25,1
-     generic #workspace-shell @280,187,800,682
-      generic @301,208,758,60
-       heading @301,208,758,22 t="Desktop shell"
-       text @301,232,758,36 t="A titlebar with the panel toggles, a file list that opens tabs, tabbed content, an inspector and a status bar. The panels ease open and shut; the content gives way."
-      generic @301,280,758,446
-       generic @301,280,758,446
-        generic @301,280,758,420
-         group #workspace-main @302,281,756,418
-          generic @302,281,756,45
-           banner #workspace-main:title @302,281,756,44 lb="Notes"
-            generic @308,287,32,32
-             button #workspace-main:toggle-sidebar @308,287,32,32 lb="Toggle sidebar" ck tab
-              image @317,296,14,14 deco
-            generic @352,295,37.08,16
-             text @352,295,37.08,16 t="Notes"
-            generic @401.08,303,606.92,0
-            generic @1020,287,32,32
-             button #workspace-main:toggle-inspector @1036,287,0,32 lb="Toggle inspector" ck tab
-              image @1036,296,0,14 deco
-           generic @302,325,756,1
-          generic #workspace-main:sidebar @302,326,756,345
-           generic #workspace-main:sidebar:pane @302,326,180,345
-            generic #workspace-main:sidebar:body @302,326,180,345
-             generic @302,326,180,157
-              list #workspace-files @306,330,172,149 lb="Files"
-               listitem #workspace-files:plan @307,331,170,36 lb="plan.md" tab
-                image @319,341,16,16 deco
-                generic @347,341,118,16
-                 text @347,341,118,16 t="plan.md"
-               generic @307,367,170,1
-               listitem #workspace-files:main @307,368,170,36 lb="main.rs" tab
-                image @319,378,16,16 deco
-                generic @347,378,118,16
-                 text @347,378,118,16 t="main.rs"
-               generic @307,404,170,1
-               listitem #workspace-files:notes @307,405,170,36 lb="notes.txt" tab
-                image @319,415,16,16 deco
-                generic @347,415,118,16
-                 text @347,415,118,16 t="notes.txt"
-               generic @307,441,170,1
-               listitem #workspace-files:readme @307,442,170,36 lb="README.md" tab
-                image @319,452,16,16 deco
-                generic @347,452,118,16
-                 text @347,452,118,16 t="README.md"
-           splitter #workspace-main:sidebar:divider @482,326,10,345 lb="Resize sidebar" tab
-            generic @485.5,484.5,3,28
-           generic #workspace-main:inspector @492,326,566,345
-            generic #workspace-main:main @492,326,336,345
-             generic @492,326,336,35
-              generic @492,326,336,34
-               tablist #workspace-main:tabs @492,326,304,34 lb="Open files" sc=0,0,35.76,0 end
-                tab #workspace-main:tabs:plan @492,326,110.9,34 lb="plan.md" tab
-                 generic @492,330,110.9,24
-                  image @500,336,12,12 deco
-                  text @512,330,62.9,24 t="plan.md"
-                  button #workspace-main:tabs:plan:close @574.9,330,24,24 lb="Close plan.md" tab
-                   image @579.9,335,14,14 deco
-                 generic #workspace-main:tabs:plan:bar @492,358,110.9,2
-                tab #workspace-main:tabs:main @606.9,326,106,34 lb="main.rs" tab
-                 generic @606.9,330,106,24
-                  image @614.9,336,12,12 deco
-                  text @626.9,330,58,24 t="main.rs"
-                  button #workspace-main:tabs:main:close @684.89,330,24,24 lb="Close main.rs" tab
-                   image @689.89,335,14,14 deco
-                 generic @606.9,358,106,2
-                tab #workspace-main:tabs:notes @716.89,326,114.87,34 lb="notes.txt" tab
-                 generic @716.89,330,114.87,24
-                  image @724.89,336,12,12 deco
-                  text @736.89,330,66.87,24 t="notes.txt"
-                  button #workspace-main:tabs:notes:close @803.76,330,24,24 lb="Close notes.txt" tab
-                   image @808.76,335,14,14 deco
-                 generic @716.89,358,114.87,2
-               generic @800,327,28,32
-                button #workspace-main:tabs:more @800,327,28,28 lb="" tab
-                 image @807,334,14,14 deco
-              generic @492,360,336,1
-             tabpanel #workspace-main:tabs:panel @492,361,336,310 lb="plan.md"
-              generic #workspace-main:tabs:panel:plan.md @492,361,336,76
-               generic #workspace-body @492,361,336,76
-                text @508,377,304,18 t="plan.md"
-                text @508,403,304,18 t="The open tab's editor or preview goes here."
-            splitter #workspace-main:inspector:divider @828,326,10,345 lb="Resize inspector" tab
-             generic @831.5,484.5,3,28
-            generic #workspace-main:inspector:pane @838,326,220,345
-             generic #workspace-main:inspector:body @838,326,220,345
-              generic @838,326,220,130
-               list #workspace-props @850,338,196,106
-                listitem @851,339,194,34
-                 text @863,349,64,14 t="File"
-                 generic @939,348,94,16
-                  text @939,348,50.04,16 t="plan.md"
-                generic @851,373,194,1
-                listitem @851,374,194,34
-                 text @863,384,64,14 t="Size"
-                 generic @939,383,94,16
-                  text @939,383,40.99,16 t="4.2 KB"
-                generic @851,408,194,1
-                listitem @851,409,194,34
-                 text @863,419,64,14 t="Owner"
-                 generic @939,418,94,16
-                  text @939,418,24.53,16 t="Ada"
-          contentinfo @302,671,756,28
-           generic @305,674,61.59,22
-            generic @305,674,61.59,22
-             status @311,679,12,12 lb="Success"
-              generic @311,679,12,12
-               generic @314,682,6,6
-             text @328,677,32.59,16 t="Ready"
-           generic @366.59,685,644.15,0
-           generic @1010.74,674,44.26,22
-            generic @1010.74,674,44.26,22
-             text @1016.74,677,32.26,16 t="3 tabs"
-        text #workspace-active @301,708,758,18 t="Open: plan.md"
-      generic @301,738,758,62
-       generic @301,738,758,18
-        text @301,738,7.31,18 t="•"
-        text @316.31,738,742.69,18 t="The state keeps the WorkspaceModel and hands it out through WorkspaceHost."
-       generic @301,760,758,18
-        text @301,760,7.31,18 t="•"
-        text @316.31,760,742.69,18 t="A file in the sidebar opens its tab with WorkspaceModel::open_tab."
-       generic @301,782,758,18
-        text @301,782,7.31,18 t="•"
-        text @316.31,782,742.69,18 t="Drag a divider, or focus it and use the arrows, to resize a panel."
-      generic #workspace-shell:code @301,812,758,36
-       button #workspace-shell:code:header @301,812,758,36 lb="Code" tab
-        image #workspace-shell:code:header:chevron @313,823,14,14 deco
-        text @335,822,712,16 t="Code"
-       generic #workspace-shell:code:wrap @301,848,758,0
+      generic @280,140,800,20
+       generic @280,140,63.26,20
+        text @289,143,45.26,14 t="Modules"
+       text @351.26,142,105.28,16 t="weft_kit::Workspace"
+     generic #workspace-shell @280,184,800,682
+      generic @301,205,758,60
+       heading @301,205,758,22 t="Desktop shell"
+       text @301,229,758,36 t="A titlebar with the panel toggles, a file list that opens tabs, tabbed content, an inspector and a status bar. The panels ease open and shut; the content gives way."
+      generic @301,277,758,446
+       generic @301,277,758,446
+        generic @301,277,758,420
+         group #workspace-main @302,278,756,418
+          generic @302,278,756,45
+           banner #workspace-main:title @302,278,756,44 lb="Notes"
+            generic @308,284,32,32
+             button #workspace-main:toggle-sidebar @308,284,32,32 lb="Toggle sidebar" ck tab
+              image @317,293,14,14 deco
+            generic @352,292,37.08,16
+             text @352,292,37.08,16 t="Notes"
+            generic @401.08,300,606.92,0
+            generic @1020,284,32,32
+             button #workspace-main:toggle-inspector @1036,284,0,32 lb="Toggle inspector" ck tab
+              image @1036,293,0,14 deco
+           generic @302,322,756,1
+          generic #workspace-main:sidebar @302,323,756,345
+           generic #workspace-main:sidebar:pane @302,323,180,345
+            generic #workspace-main:sidebar:body @302,323,180,345
+             generic @302,323,180,157
+              list #workspace-files @306,327,172,149 lb="Files"
+               listitem #workspace-files:plan @307,328,170,36 lb="plan.md" tab
+                image @319,338,16,16 deco
+                generic @347,338,118,16
+                 text @347,338,118,16 t="plan.md"
+               generic @307,364,170,1
+               listitem #workspace-files:main @307,365,170,36 lb="main.rs" tab
+                image @319,375,16,16 deco
+                generic @347,375,118,16
+                 text @347,375,118,16 t="main.rs"
+               generic @307,401,170,1
+               listitem #workspace-files:notes @307,402,170,36 lb="notes.txt" tab
+                image @319,412,16,16 deco
+                generic @347,412,118,16
+                 text @347,412,118,16 t="notes.txt"
+               generic @307,438,170,1
+               listitem #workspace-files:readme @307,439,170,36 lb="README.md" tab
+                image @319,449,16,16 deco
+                generic @347,449,118,16
+                 text @347,449,118,16 t="README.md"
+           splitter #workspace-main:sidebar:divider @482,323,10,345 lb="Resize sidebar" tab
+            generic @485.5,481.5,3,28
+           generic #workspace-main:inspector @492,323,566,345
+            generic #workspace-main:main @492,323,336,345
+             generic @492,323,336,35
+              generic @492,323,336,34
+               tablist #workspace-main:tabs @492,323,304,34 lb="Open files" sc=0,0,35.76,0 end
+                tab #workspace-main:tabs:plan @492,323,110.9,34 lb="plan.md" tab
+                 generic @492,327,110.9,24
+                  image @500,333,12,12 deco
+                  text @512,327,62.9,24 t="plan.md"
+                  button #workspace-main:tabs:plan:close @574.9,327,24,24 lb="Close plan.md" tab
+                   image @579.9,332,14,14 deco
+                 generic #workspace-main:tabs:plan:bar @492,355,110.9,2
+                tab #workspace-main:tabs:main @606.9,323,106,34 lb="main.rs" tab
+                 generic @606.9,327,106,24
+                  image @614.9,333,12,12 deco
+                  text @626.9,327,58,24 t="main.rs"
+                  button #workspace-main:tabs:main:close @684.89,327,24,24 lb="Close main.rs" tab
+                   image @689.89,332,14,14 deco
+                 generic @606.9,355,106,2
+                tab #workspace-main:tabs:notes @716.89,323,114.87,34 lb="notes.txt" tab
+                 generic @716.89,327,114.87,24
+                  image @724.89,333,12,12 deco
+                  text @736.89,327,66.87,24 t="notes.txt"
+                  button #workspace-main:tabs:notes:close @803.76,327,24,24 lb="Close notes.txt" tab
+                   image @808.76,332,14,14 deco
+                 generic @716.89,355,114.87,2
+               generic @800,324,28,32
+                button #workspace-main:tabs:more @800,324,28,28 lb="" tab
+                 image @807,331,14,14 deco
+              generic @492,357,336,1
+             tabpanel #workspace-main:tabs:panel @492,358,336,310 lb="plan.md"
+              generic #workspace-main:tabs:panel:plan.md @492,358,336,76
+               generic #workspace-body @492,358,336,76
+                text @508,374,304,18 t="plan.md"
+                text @508,400,304,18 t="The open tab's editor or preview goes here."
+            splitter #workspace-main:inspector:divider @828,323,10,345 lb="Resize inspector" tab
+             generic @831.5,481.5,3,28
+            generic #workspace-main:inspector:pane @838,323,220,345
+             generic #workspace-main:inspector:body @838,323,220,345
+              generic @838,323,220,130
+               list #workspace-props @850,335,196,106
+                listitem @851,336,194,34
+                 text @863,346,64,14 t="File"
+                 generic @939,345,94,16
+                  text @939,345,50.04,16 t="plan.md"
+                generic @851,370,194,1
+                listitem @851,371,194,34
+                 text @863,381,64,14 t="Size"
+                 generic @939,380,94,16
+                  text @939,380,40.99,16 t="4.2 KB"
+                generic @851,405,194,1
+                listitem @851,406,194,34
+                 text @863,416,64,14 t="Owner"
+                 generic @939,415,94,16
+                  text @939,415,24.53,16 t="Ada"
+          contentinfo @302,668,756,28
+           generic @305,671,61.59,22
+            generic @305,671,61.59,22
+             status @311,676,12,12 lb="Success"
+              generic @311,676,12,12
+               generic @314,679,6,6
+             text @328,674,32.59,16 t="Ready"
+           generic @366.59,682,644.15,0
+           generic @1010.74,671,44.26,22
+            generic @1010.74,671,44.26,22
+             text @1016.74,674,32.26,16 t="3 tabs"
+        text #workspace-active @301,705,758,18 t="Open: plan.md"
+      generic @301,735,758,62
+       generic @301,735,758,18
+        text @301,735,7.31,18 t="•"
+        text @316.31,735,742.69,18 t="The state keeps the WorkspaceModel and hands it out through WorkspaceHost."
+       generic @301,757,758,18
+        text @301,757,7.31,18 t="•"
+        text @316.31,757,742.69,18 t="A file in the sidebar opens its tab with WorkspaceModel::open_tab."
+       generic @301,779,758,18
+        text @301,779,7.31,18 t="•"
+        text @316.31,779,742.69,18 t="Drag a divider, or focus it and use the arrows, to resize a panel."
+      generic #workspace-shell:code @301,809,758,36
+       button #workspace-shell:code:header @301,809,758,36 lb="Code" tab
+        image #workspace-shell:code:header:chevron @313,820,14,14 deco
+        text @335,819,712,16 t="Code"
+       generic #workspace-shell:code:wrap @301,845,758,0

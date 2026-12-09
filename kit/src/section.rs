@@ -29,7 +29,7 @@ pub enum SectionLayout {
     Banner,
 }
 
-/// One band of a page (Once UI's page sections): an optional eyebrow tag, a heading, a line of
+/// One band of a page: an optional eyebrow tag, a heading, a line of
 /// words, actions, a piece of media and content, laid out by one [`SectionLayout`]. Tools hear
 /// it as a region named by its heading.
 pub struct Section<S> {

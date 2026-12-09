@@ -136,92 +136,87 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,603
-    generic #page-photo-viewer @280,68,800,587
-     generic @280,68,800,94
+   generic @272,60,816,601
+    generic #page-photo-viewer @280,68,800,585
+     generic @280,68,800,92
       heading @280,68,800,34 t="PhotoViewer"
       text @280,110,800,22 t="A strip of photos that opens into a lightbox."
-      generic @280,140,800,22
-       generic @280,141,60.96,20
-        text @289,144.5,42.96,13 t="Content"
-       text @348.96,143,142.8,16 t="weft_kit::PhotoViewer"
-       link #page-photo-viewer:once-ui @499.76,140,114.84,22 lb="Once UI docs" tab
-        generic @501.76,141,110.84,18
-         text @501.76,141,93.84,18 t="Once UI docs"
-         image @598.12,141.51,16.97,16.97 deco
-        generic @501.76,160,110.84,1
-     generic #photo-viewer-basic @280,186,800,469
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Strip and lightbox"
-       text @301,231,758,18 t="Pick a photo in the strip, then open it: the lightbox steps with the arrows and zooms."
-      generic @301,261,758,295
-       generic @301,261,758,295
-        generic #photo-viewer-gallery @301,261,758,265
-         generic @314,274,732,31
-          generic @314,274,604.62,31
-           text @314,274,604.62,16 t="Night market"
-           text @314,292,604.62,13 t="3840 × 2160 · f/1.8"
-          generic @926.62,279.5,42.11,20
-           text @935.62,283,24.11,13 t="3 / 4"
-          button #photo-viewer-gallery:open @976.73,275.5,69.27,28 lb="Open" tab
-           image @984.73,282.5,14,14 deco
-           text @1004.73,281.5,33.27,16 t="Open"
-         generic @314,315,732,108
-          generic @315,316,730,106
-           image @315,316,730,106 deco trim_end=1 trim_start=0
-           image @315,316,730,106 deco trim_end=1 trim_start=0
-           generic @315,421,730,1
-           generic @315,316,730,106
-            generic @663,352,34,34
-             image @672,361,16,16 deco
-         generic @314,433,732,80
-          button #photo-viewer-gallery:strip-0 @314,433,176.75,80 lb="Harbour at dawn" tab
-           generic @319,438,166.75,52
-            generic @319,438,166.75,52
-             image @319,438,166.75,52 deco trim_end=1 trim_start=0
-             image @319,438,166.75,52 deco trim_end=1 trim_start=0
-             generic @319,489,166.75,1
-             generic @319,438,166.75,52
-              generic @385.38,447,34,34
-               image @394.38,456,16,16 deco
-           text @319,494,166.75,13 t="Harbour at dawn"
-          button #photo-viewer-gallery:strip-1 @498.75,433,176.75,80 lb="Ridge line" tab
-           generic @503.75,438,166.75,52
-            generic @503.75,438,166.75,52
-             image @503.75,438,166.75,52 deco trim_end=1 trim_start=0
-             image @503.75,438,166.75,52 deco trim_end=1 trim_start=0
-             generic @503.75,489,166.75,1
-             generic @503.75,438,166.75,52
-              generic @570.13,447,34,34
-               image @579.13,456,16,16 deco
-           text @503.75,494,166.75,13 t="Ridge line"
-          button #photo-viewer-gallery:strip-2 @683.5,433,177.75,80 lb="Night market" tab
-           generic @689,438.5,166.75,52
-            generic @689,438.5,166.75,52
-             image @689,438.5,166.75,52 deco trim_end=1 trim_start=0
-             image @689,438.5,166.75,52 deco trim_end=1 trim_start=0
-             generic @689,489.5,166.75,1
-             generic @689,438.5,166.75,52
-              generic @755.38,447.5,34,34
-               image @764.38,456.5,16,16 deco
-           text @689,494.5,166.75,13 t="Night market"
-          button #photo-viewer-gallery:strip-3 @869.25,433,176.75,80 lb="Glasshouse" tab
-           generic @874.25,438,166.75,52
-            generic @874.25,438,166.75,52
-             image @874.25,438,166.75,52 deco trim_end=1 trim_start=0
-             image @874.25,438,166.75,52 deco trim_end=1 trim_start=0
-             generic @874.25,489,166.75,1
-             generic @874.25,438,166.75,52
-              generic @940.63,447,34,34
-               image @949.63,456,16,16 deco
-           text @874.25,494,166.75,13 t="Glasshouse"
-        text #photo-viewer-note @301,538,758,18 t="Photo 3 of 4"
-      generic @301,568,758,18
-       generic @301,568,758,18
-        text @301,568,6.06,18 t="•"
-        text @315.06,568,743.94,18 t="The lightbox is an overlay: the app lays it over the window while it is open."
-      generic #photo-viewer-basic:code @301,598,758,36
-       button #photo-viewer-basic:code:header @301,598,758,36 lb="Code" tab
-        image #photo-viewer-basic:code:header:chevron @313,609,14,14 deco
-        text @335,608,712,16 t="Code"
-       generic #photo-viewer-basic:code:wrap @301,634,758,0
+      generic @280,140,800,20
+       generic @280,140,60.96,20
+        text @289,143.5,42.96,13 t="Content"
+       text @348.96,142,142.8,16 t="weft_kit::PhotoViewer"
+     generic #photo-viewer-basic @280,184,800,469
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Strip and lightbox"
+       text @301,229,758,18 t="Pick a photo in the strip, then open it: the lightbox steps with the arrows and zooms."
+      generic @301,259,758,295
+       generic @301,259,758,295
+        generic #photo-viewer-gallery @301,259,758,265
+         generic @314,272,732,31
+          generic @314,272,604.62,31
+           text @314,272,604.62,16 t="Night market"
+           text @314,290,604.62,13 t="3840 × 2160 · f/1.8"
+          generic @926.62,277.5,42.11,20
+           text @935.62,281,24.11,13 t="3 / 4"
+          button #photo-viewer-gallery:open @976.73,273.5,69.27,28 lb="Open" tab
+           image @984.73,280.5,14,14 deco
+           text @1004.73,279.5,33.27,16 t="Open"
+         generic @314,313,732,108
+          generic @315,314,730,106
+           image @315,314,730,106 deco trim_end=1 trim_start=0
+           image @315,314,730,106 deco trim_end=1 trim_start=0
+           generic @315,419,730,1
+           generic @315,314,730,106
+            generic @663,350,34,34
+             image @672,359,16,16 deco
+         generic @314,431,732,80
+          button #photo-viewer-gallery:strip-0 @314,431,176.75,80 lb="Harbour at dawn" tab
+           generic @319,436,166.75,52
+            generic @319,436,166.75,52
+             image @319,436,166.75,52 deco trim_end=1 trim_start=0
+             image @319,436,166.75,52 deco trim_end=1 trim_start=0
+             generic @319,487,166.75,1
+             generic @319,436,166.75,52
+              generic @385.38,445,34,34
+               image @394.38,454,16,16 deco
+           text @319,492,166.75,13 t="Harbour at dawn"
+          button #photo-viewer-gallery:strip-1 @498.75,431,176.75,80 lb="Ridge line" tab
+           generic @503.75,436,166.75,52
+            generic @503.75,436,166.75,52
+             image @503.75,436,166.75,52 deco trim_end=1 trim_start=0
+             image @503.75,436,166.75,52 deco trim_end=1 trim_start=0
+             generic @503.75,487,166.75,1
+             generic @503.75,436,166.75,52
+              generic @570.13,445,34,34
+               image @579.13,454,16,16 deco
+           text @503.75,492,166.75,13 t="Ridge line"
+          button #photo-viewer-gallery:strip-2 @683.5,431,177.75,80 lb="Night market" tab
+           generic @689,436.5,166.75,52
+            generic @689,436.5,166.75,52
+             image @689,436.5,166.75,52 deco trim_end=1 trim_start=0
+             image @689,436.5,166.75,52 deco trim_end=1 trim_start=0
+             generic @689,487.5,166.75,1
+             generic @689,436.5,166.75,52
+              generic @755.38,445.5,34,34
+               image @764.38,454.5,16,16 deco
+           text @689,492.5,166.75,13 t="Night market"
+          button #photo-viewer-gallery:strip-3 @869.25,431,176.75,80 lb="Glasshouse" tab
+           generic @874.25,436,166.75,52
+            generic @874.25,436,166.75,52
+             image @874.25,436,166.75,52 deco trim_end=1 trim_start=0
+             image @874.25,436,166.75,52 deco trim_end=1 trim_start=0
+             generic @874.25,487,166.75,1
+             generic @874.25,436,166.75,52
+              generic @940.63,445,34,34
+               image @949.63,454,16,16 deco
+           text @874.25,492,166.75,13 t="Glasshouse"
+        text #photo-viewer-note @301,536,758,18 t="Photo 3 of 4"
+      generic @301,566,758,18
+       generic @301,566,758,18
+        text @301,566,6.06,18 t="•"
+        text @315.06,566,743.94,18 t="The lightbox is an overlay: the app lays it over the window while it is open."
+      generic #photo-viewer-basic:code @301,596,758,36
+       button #photo-viewer-basic:code:header @301,596,758,36 lb="Code" tab
+        image #photo-viewer-basic:code:header:chevron @313,607,14,14 deco
+        text @335,606,712,16 t="Code"
+       generic #photo-viewer-basic:code:wrap @301,632,758,0

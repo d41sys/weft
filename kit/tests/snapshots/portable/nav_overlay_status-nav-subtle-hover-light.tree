@@ -164,93 +164,88 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,827 hov
-    generic #page-nav @280,68,800,811 hov
-     generic @280,68,800,95
+   generic @272,60,816,824 hov
+    generic #page-nav @280,68,800,808 hov
+     generic @280,68,800,92
       heading @280,68,800,34 t="Nav"
       text @280,110,800,22 t="An app's side navigation."
-      generic @280,140,800,23
-       generic @280,141.5,74.33,20
-        text @289,144.5,56.33,14 t="Navigation"
-       text @362.33,143.5,67.02,16 t="weft_kit::Nav"
-       link #page-nav:once-ui @437.35,140,117.25,23 lb="Once UI docs" tab
-        generic @439.35,141,113.25,19
-         text @439.35,141,96.25,19 t="Once UI docs"
-         image @538.11,142.01,16.97,16.97 deco
-        generic @439.35,161,113.25,1
-     generic #nav-basic @280,187,800,692 hov
-      generic @301,208,758,42
-       heading @301,208,758,22 t="A side navigation"
-       text @301,232,758,18 t="Links, headings and groups that open; the link of the route is lit."
-      generic @301,262,758,474 hov
-       generic @301,262,758,474 hov
-        generic @301,262,758,32
-         radiogroup #nav-density @301,262,281.2,32 lb="Density"
-          radio #nav-density:0 @305,266,90.4,24 lb="Compact" ck=false tab
-           text @322,270,56.41,16 t="Compact"
-          radio #nav-density:1 @396.4,266,90.4,24 lb="Normal" ck tab
-           generic #nav-density:pill:1 @396.4,266,90.4,24
-           text @418.78,270,45.65,16 t="Normal"
-          radio #nav-density:2 @487.8,266,90.4,24 lb="Spacious" ck=false tab
-           text @504.3,270,57.4,16 t="Spacious"
-         button #nav-subtle @598.2,262,63.6,32 lb="Subtle" ck tab
-          text @610.2,270,39.6,16 t="Subtle"
-         button #nav-collapsed @677.8,262,86.03,32 lb="Collapsed" ck=false tab
-          text @689.8,270,62.03,16 t="Collapsed"
-        generic @301,306,758,400 hov
-         generic @301,306,240,400 hov
-          navigation #nav-demo @310,315,222,382 lb="Workspace" hov
-           heading @310,315,222,22 t="Main"
-           link #nav-demo:/home @310,339,222,40 lb="Home" tab
-            generic @320,351,16,16
-             image @321,352,14,14 deco
-            text @344,351,178,16 t="Home"
-           link #nav-demo:/inbox @310,381,222,40 lb="Inbox, 12" tab
-            generic @320,393,16,16
-             image @321,394,14,14 deco
-            text @344,393,140.66,16 t="Inbox"
-            generic @492.66,391,29.34,20
-             text @501.66,394,11.34,14 t="12"
-           link #nav-demo:/updates @310,423,222,40 lb="Updates" tab
-            generic @320,435,16,16
-             image @321,436,14,14 deco
-            text @344,435,162,16 t="Updates"
-            image @514,439,8,8 lb="New"
-           button #nav-demo:group:projects @310,465,222,40 lb="Projects" tab
-            generic @320,477,16,16
-             image @321,478,14,14 deco
-            text @344,477,156,16 t="Projects"
-            image @508,478,14,14 deco
-           generic #nav-demo:group:projects:wrap @310,507,222,82 hov
-            generic #nav-demo:group:projects:body @310,507,222,82 hov
-             link #nav-demo:/projects/atlas @326,507,206,40 lb="Atlas" tab
-              text @336,519,186,16 t="Atlas"
-             link #nav-demo:/projects/beacon @326,549,206,40 lb="Beacon" hov tab
-              text @336,561,186,16 t="Beacon" hov
-           heading @310,591,222,22 t="Account"
-           link #nav-demo:/settings @310,615,222,40 lb="Settings" tab
-            generic @320,627,16,16
-             image @321,628,14,14 deco
-            text @344,627,178,16 t="Settings"
-           link #nav-demo:/billing @310,657,222,40 lb="Billing" dis
-            generic @320,669,16,16 dis
-             image @321,670,14,14 deco dis
-            text @344,669,178,16 t="Billing" dis
-         generic @553,306,506,60
-          text @574,327,464,18 t="The page of /projects/beacon"
-        text #nav-note @301,718,758,18 t="Route: /projects/beacon"
-      generic @301,748,758,62
-       generic @301,748,758,18
-        text @301,748,7.31,18 t="•"
-        text @316.31,748,742.69,18 t="A link is keyed <key>:<href> and a group heading <key>:group:<id>."
-       generic @301,770,758,18
-        text @301,770,7.31,18 t="•"
-        text @316.31,770,742.69,18 t="The longest href that is the route or a leading part of it wins: /settings is lit on /settings/team."
-       generic @301,792,758,18
-        text @301,792,7.31,18 t="•"
-        text @316.31,792,742.69,18 t="Collapsed, only the pictures show, as icon buttons named by their words."
-      generic #nav-basic:code @301,822,758,36
-       button #nav-basic:code:header @301,822,758,36 lb="Code" tab
-        image #nav-basic:code:header:chevron @313,833,14,14 deco
-        text @335,832,712,16 t="Code"
-       generic #nav-basic:code:wrap @301,858,758,0
+      generic @280,140,800,20
+       generic @280,140,74.33,20
+        text @289,143,56.33,14 t="Navigation"
+       text @362.33,142,67.02,16 t="weft_kit::Nav"
+     generic #nav-basic @280,184,800,692 hov
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A side navigation"
+       text @301,229,758,18 t="Links, headings and groups that open; the link of the route is lit."
+      generic @301,259,758,474 hov
+       generic @301,259,758,474 hov
+        generic @301,259,758,32
+         radiogroup #nav-density @301,259,281.2,32 lb="Density"
+          radio #nav-density:0 @305,263,90.4,24 lb="Compact" ck=false tab
+           text @322,267,56.41,16 t="Compact"
+          radio #nav-density:1 @396.4,263,90.4,24 lb="Normal" ck tab
+           generic #nav-density:pill:1 @396.4,263,90.4,24
+           text @418.78,267,45.65,16 t="Normal"
+          radio #nav-density:2 @487.8,263,90.4,24 lb="Spacious" ck=false tab
+           text @504.3,267,57.4,16 t="Spacious"
+         button #nav-subtle @598.2,259,63.6,32 lb="Subtle" ck tab
+          text @610.2,267,39.6,16 t="Subtle"
+         button #nav-collapsed @677.8,259,86.03,32 lb="Collapsed" ck=false tab
+          text @689.8,267,62.03,16 t="Collapsed"
+        generic @301,303,758,400 hov
+         generic @301,303,240,400 hov
+          navigation #nav-demo @310,312,222,382 lb="Workspace" hov
+           heading @310,312,222,22 t="Main"
+           link #nav-demo:/home @310,336,222,40 lb="Home" tab
+            generic @320,348,16,16
+             image @321,349,14,14 deco
+            text @344,348,178,16 t="Home"
+           link #nav-demo:/inbox @310,378,222,40 lb="Inbox, 12" tab
+            generic @320,390,16,16
+             image @321,391,14,14 deco
+            text @344,390,140.66,16 t="Inbox"
+            generic @492.66,388,29.34,20
+             text @501.66,391,11.34,14 t="12"
+           link #nav-demo:/updates @310,420,222,40 lb="Updates" tab
+            generic @320,432,16,16
+             image @321,433,14,14 deco
+            text @344,432,162,16 t="Updates"
+            image @514,436,8,8 lb="New"
+           button #nav-demo:group:projects @310,462,222,40 lb="Projects" tab
+            generic @320,474,16,16
+             image @321,475,14,14 deco
+            text @344,474,156,16 t="Projects"
+            image @508,475,14,14 deco
+           generic #nav-demo:group:projects:wrap @310,504,222,82 hov
+            generic #nav-demo:group:projects:body @310,504,222,82 hov
+             link #nav-demo:/projects/atlas @326,504,206,40 lb="Atlas" tab
+              text @336,516,186,16 t="Atlas"
+             link #nav-demo:/projects/beacon @326,546,206,40 lb="Beacon" hov tab
+              text @336,558,186,16 t="Beacon" hov
+           heading @310,588,222,22 t="Account"
+           link #nav-demo:/settings @310,612,222,40 lb="Settings" tab
+            generic @320,624,16,16
+             image @321,625,14,14 deco
+            text @344,624,178,16 t="Settings"
+           link #nav-demo:/billing @310,654,222,40 lb="Billing" dis
+            generic @320,666,16,16 dis
+             image @321,667,14,14 deco dis
+            text @344,666,178,16 t="Billing" dis
+         generic @553,303,506,60
+          text @574,324,464,18 t="The page of /projects/beacon"
+        text #nav-note @301,715,758,18 t="Route: /projects/beacon"
+      generic @301,745,758,62
+       generic @301,745,758,18
+        text @301,745,7.31,18 t="•"
+        text @316.31,745,742.69,18 t="A link is keyed <key>:<href> and a group heading <key>:group:<id>."
+       generic @301,767,758,18
+        text @301,767,7.31,18 t="•"
+        text @316.31,767,742.69,18 t="The longest href that is the route or a leading part of it wins: /settings is lit on /settings/team."
+       generic @301,789,758,18
+        text @301,789,7.31,18 t="•"
+        text @316.31,789,742.69,18 t="Collapsed, only the pictures show, as icon buttons named by their words."
+      generic #nav-basic:code @301,819,758,36
+       button #nav-basic:code:header @301,819,758,36 lb="Code" tab
+        image #nav-basic:code:header:chevron @313,830,14,14 deco
+        text @335,829,712,16 t="Code"
+       generic #nav-basic:code:wrap @301,855,758,0

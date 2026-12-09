@@ -236,44 +236,39 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,382
-    generic #page-working-indicator @280,68,800,366
-     generic @280,68,800,94
+   generic @272,60,816,380
+    generic #page-working-indicator @280,68,800,364
+     generic @280,68,800,92
       heading @280,68,800,34 t="WorkingIndicator"
       text @280,110,800,22 t="A spinning arc and a fixed or cycling verb while an agent works."
-      generic @280,140,800,22
-       generic @280,141,63.6,20
-        text @289,144.5,45.6,13 t="Modules"
-       text @351.6,143,176.79,16 t="weft_kit::WorkingIndicator"
-       link #page-working-indicator:once-ui @536.39,140,114.84,22 lb="Once UI docs" tab
-        generic @538.39,141,110.84,18
-         text @538.39,141,93.84,18 t="Once UI docs"
-         image @634.75,141.51,16.97,16.97 deco
-        generic @538.39,160,110.84,1
-     generic #working-indicator-verbs @280,186,800,248
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Cycling verbs"
-       text @301,231,758,18 t="A spinning arc and a verb, fixed or cycling; idle_label shows once it stops."
-      generic @301,261,758,104
-       generic @301,261,758,104
-        switch #working-indicator-active @301,261,758,20 lb="Working" ck tab
-         generic @301,261,36,20
-          generic #working-indicator-active:pre @304,271,16,0
-          generic #working-indicator-active:knob @320,264,14,14
-          generic #working-indicator-active:post @334,271,0,0
-         text @345,262,58.07,18 t="Working"
-        status #working-indicator-cycle @301,293,758,30 lb="Running the tests…"
-         generic @313,301,14,14
-          image @313,301,14,14 deco trim_end=1 trim_start=0
-          image @313,301,14,14 deco trim_end=0.76 trim_start=0.44
-         text @335,300,119.9,16 t="Running the tests…"
-        status #working-indicator-fixed @301,335,758,30 lb="Reading the file…"
-         generic @313,343,14,14
-          image @313,343,14,14 deco trim_end=1 trim_start=0
-          image @313,343,14,14 deco trim_end=0.76 trim_start=0.44
-         text @335,342,107.59,16 t="Reading the file…"
-      generic #working-indicator-verbs:code @301,377,758,36
-       button #working-indicator-verbs:code:header @301,377,758,36 lb="Code" tab
-        image #working-indicator-verbs:code:header:chevron @313,388,14,14 deco
-        text @335,387,712,16 t="Code"
-       generic #working-indicator-verbs:code:wrap @301,413,758,0
+      generic @280,140,800,20
+       generic @280,140,63.6,20
+        text @289,143.5,45.6,13 t="Modules"
+       text @351.6,142,176.79,16 t="weft_kit::WorkingIndicator"
+     generic #working-indicator-verbs @280,184,800,248
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Cycling verbs"
+       text @301,229,758,18 t="A spinning arc and a verb, fixed or cycling; idle_label shows once it stops."
+      generic @301,259,758,104
+       generic @301,259,758,104
+        switch #working-indicator-active @301,259,758,20 lb="Working" ck tab
+         generic @301,259,36,20
+          generic #working-indicator-active:pre @304,269,16,0
+          generic #working-indicator-active:knob @320,262,14,14
+          generic #working-indicator-active:post @334,269,0,0
+         text @345,260,58.07,18 t="Working"
+        status #working-indicator-cycle @301,291,758,30 lb="Running the tests…"
+         generic @313,299,14,14
+          image @313,299,14,14 deco trim_end=1 trim_start=0
+          image @313,299,14,14 deco trim_end=0.76 trim_start=0.44
+         text @335,298,119.9,16 t="Running the tests…"
+        status #working-indicator-fixed @301,333,758,30 lb="Reading the file…"
+         generic @313,341,14,14
+          image @313,341,14,14 deco trim_end=1 trim_start=0
+          image @313,341,14,14 deco trim_end=0.76 trim_start=0.44
+         text @335,340,107.59,16 t="Reading the file…"
+      generic #working-indicator-verbs:code @301,375,758,36
+       button #working-indicator-verbs:code:header @301,375,758,36 lb="Code" tab
+        image #working-indicator-verbs:code:header:chevron @313,386,14,14 deco
+        text @335,385,712,16 t="Code"
+       generic #working-indicator-verbs:code:wrap @301,411,758,0

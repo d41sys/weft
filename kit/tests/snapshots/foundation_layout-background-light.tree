@@ -104,108 +104,103 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,356
+  generic #content-scroll @272,60,816,828 sc=0,0,0,354
    generic #content-top @272,60,816,0
-   generic @272,60,816,1184
-    generic #page-background @280,68,800,1168
-     generic @280,68,800,94
+   generic @272,60,816,1182
+    generic #page-background @280,68,800,1166
+     generic @280,68,800,92
       heading @280,68,800,34 t="Background"
-      text @280,110,800,22 t="Decorative layers behind content (Once UI's Background)."
-      generic @280,140,800,22
-       generic @280,141,65.79,20
-        text @289,144.5,47.79,13 t="Surfaces"
-       text @353.79,143,136,16 t="weft_kit::Background"
-       link #page-background:once-ui @497.79,140,114.84,22 lb="Once UI docs" tab
-        generic @499.79,141,110.84,18
-         text @499.79,141,93.84,18 t="Once UI docs"
-         image @596.15,141.51,16.97,16.97 deco
-        generic @499.79,160,110.84,1
-     generic #background-layers @280,186,800,590
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Layers"
-       text @301,231,758,18 t="Each layer on its own, faded out toward the edges by a radial mask (or not)."
-      generic @301,261,758,416
-       generic @301,261,758,416
-        radiogroup #background-mask @301,261,758,32 lb="Mask"
-         radio #background-mask:0 @305,265,374.5,24 lb="Masked" ck tab
-          generic #background-mask:pill:0 @305,265,374.5,24
-          text @467.78,269,48.94,16 t="Masked"
-         radio #background-mask:1 @680.5,265,374.5,24 lb="Unmasked" ck=false tab
-          text @834.97,269,65.56,16 t="Unmasked"
-        generic @301,305,758,372
-         generic #background-gradient @301,305,360,180
-          generic @301,305,360,180
-           generic #background-gradient:mask @301,305,360,180
-            generic @301,305,360,180
-             generic @301,305,360,180
-            generic #background-gradient:mask:window @279.75,193.75,402.49,402.49
-          generic @301,305,360,180
-           generic @301,305,360,180
-            heading @444.72,382,72.56,26 t="Gradient"
-         generic #background-dots @673,305,360,180
-          generic @673,305,360,180
-           generic #background-dots:mask @673,305,360,180
-            generic @673,305,360,180
-             image @673,305,360,180 deco trim_end=1 trim_start=0
-            generic #background-dots:mask:window @651.75,193.75,402.49,402.49
-          generic @673,305,360,180
-           generic @673,305,360,180
-            heading @833.38,382,39.24,26 t="Dots"
-         generic #background-grid @301,497,360,180
-          generic @301,497,360,180
-           generic #background-grid:mask @301,497,360,180
-            generic @301,497,360,180
-             image @301,497,360,180 deco trim_end=1 trim_start=0
-            generic #background-grid:mask:window @279.75,385.75,402.49,402.49
-          generic @301,497,360,180
-           generic @301,497,360,180
-            heading @463.24,574,35.52,26 t="Grid"
-         generic #background-lines @673,497,360,180
-          generic @673,497,360,180
-           generic #background-lines:mask @673,497,360,180
-            generic @673,497,360,180
-             image @673,497,360,180 deco trim_end=1 trim_start=0
-            generic #background-lines:mask:window @651.75,385.75,402.49,402.49
-          generic @673,497,360,180
-           generic @673,497,360,180
-            heading @830.72,574,44.56,26 t="Lines"
-      generic @301,689,758,18
-       generic @301,689,758,18
-        text @301,689,6.06,18 t="•"
-        text @315.06,689,743.94,18 t="A layer with no colour takes the theme's: the accent's wash for a glow, the line colours for the patterns."
-      generic #background-layers:code @301,719,758,36
-       button #background-layers:code:header @301,719,758,36 lb="Code" tab
-        image #background-layers:code:header:chevron @313,730,14,14 deco
-        text @335,729,712,16 t="Code"
-       generic #background-layers:code:wrap @301,755,758,0
-     generic #background-hero-example @280,800,800,436
-      generic @301,821,758,22
-       heading @301,821,758,22 t="Behind a hero"
-      generic @301,855,758,260
-       generic #background-hero @301,855,720,260
-        generic @301,855,720,260
-         generic #background-hero:mask @301,855,720,260
-          generic @301,855,720,260
-           generic @301,855,720,260
-           image @301,855,720,260 deco trim_end=1 trim_start=0
-          generic #background-hero:mask:window @216.93,410.93,888.14,888.14
-        generic @301,855,720,260
-         generic @301,855,720,260
-          generic @634.32,913,53.36,20
-           text @643.32,916.5,35.36,13 t="Layers"
-          heading @556.89,945,208.22,34 t="A glow over a grid"
-          text @518.43,991,285.14,18 t="Layers draw in order: gradient, dots, grid, lines."
-          button #background-hero-cta @603.07,1021,115.86,36 lb="Start building" tab
-           text @619.07,1031,83.86,16 t="Start building"
-      generic @301,1127,758,40
-       generic @301,1127,758,18
-        text @301,1127,6.06,18 t="•"
-        text @315.06,1127,743.94,18 t="The layers are decoration and hidden from tools; the children on top are not."
-       generic @301,1149,758,18
-        text @301,1149,6.06,18 t="•"
-        text @315.06,1149,743.94,18 t="ShaderBackdrop is the GPU counterpart, for animated backgrounds."
-      generic #background-hero-example:code @301,1179,758,36
-       button #background-hero-example:code:header @301,1179,758,36 lb="Code" tab
-        image #background-hero-example:code:header:chevron @313,1190,14,14 deco
-        text @335,1189,712,16 t="Code"
-       generic #background-hero-example:code:wrap @301,1215,758,0
+      text @280,110,800,22 t="Decorative layers behind content."
+      generic @280,140,800,20
+       generic @280,140,65.79,20
+        text @289,143.5,47.79,13 t="Surfaces"
+       text @353.79,142,136,16 t="weft_kit::Background"
+     generic #background-layers @280,184,800,590
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Layers"
+       text @301,229,758,18 t="Each layer on its own, faded out toward the edges by a radial mask (or not)."
+      generic @301,259,758,416
+       generic @301,259,758,416
+        radiogroup #background-mask @301,259,758,32 lb="Mask"
+         radio #background-mask:0 @305,263,374.5,24 lb="Masked" ck tab
+          generic #background-mask:pill:0 @305,263,374.5,24
+          text @467.78,267,48.94,16 t="Masked"
+         radio #background-mask:1 @680.5,263,374.5,24 lb="Unmasked" ck=false tab
+          text @834.97,267,65.56,16 t="Unmasked"
+        generic @301,303,758,372
+         generic #background-gradient @301,303,360,180
+          generic @301,303,360,180
+           generic #background-gradient:mask @301,303,360,180
+            generic @301,303,360,180
+             generic @301,303,360,180
+            generic #background-gradient:mask:window @279.75,191.75,402.49,402.49
+          generic @301,303,360,180
+           generic @301,303,360,180
+            heading @444.72,380,72.56,26 t="Gradient"
+         generic #background-dots @673,303,360,180
+          generic @673,303,360,180
+           generic #background-dots:mask @673,303,360,180
+            generic @673,303,360,180
+             image @673,303,360,180 deco trim_end=1 trim_start=0
+            generic #background-dots:mask:window @651.75,191.75,402.49,402.49
+          generic @673,303,360,180
+           generic @673,303,360,180
+            heading @833.38,380,39.24,26 t="Dots"
+         generic #background-grid @301,495,360,180
+          generic @301,495,360,180
+           generic #background-grid:mask @301,495,360,180
+            generic @301,495,360,180
+             image @301,495,360,180 deco trim_end=1 trim_start=0
+            generic #background-grid:mask:window @279.75,383.75,402.49,402.49
+          generic @301,495,360,180
+           generic @301,495,360,180
+            heading @463.24,572,35.52,26 t="Grid"
+         generic #background-lines @673,495,360,180
+          generic @673,495,360,180
+           generic #background-lines:mask @673,495,360,180
+            generic @673,495,360,180
+             image @673,495,360,180 deco trim_end=1 trim_start=0
+            generic #background-lines:mask:window @651.75,383.75,402.49,402.49
+          generic @673,495,360,180
+           generic @673,495,360,180
+            heading @830.72,572,44.56,26 t="Lines"
+      generic @301,687,758,18
+       generic @301,687,758,18
+        text @301,687,6.06,18 t="•"
+        text @315.06,687,743.94,18 t="A layer with no colour takes the theme's: the accent's wash for a glow, the line colours for the patterns."
+      generic #background-layers:code @301,717,758,36
+       button #background-layers:code:header @301,717,758,36 lb="Code" tab
+        image #background-layers:code:header:chevron @313,728,14,14 deco
+        text @335,727,712,16 t="Code"
+       generic #background-layers:code:wrap @301,753,758,0
+     generic #background-hero-example @280,798,800,436
+      generic @301,819,758,22
+       heading @301,819,758,22 t="Behind a hero"
+      generic @301,853,758,260
+       generic #background-hero @301,853,720,260
+        generic @301,853,720,260
+         generic #background-hero:mask @301,853,720,260
+          generic @301,853,720,260
+           generic @301,853,720,260
+           image @301,853,720,260 deco trim_end=1 trim_start=0
+          generic #background-hero:mask:window @216.93,408.93,888.14,888.14
+        generic @301,853,720,260
+         generic @301,853,720,260
+          generic @634.32,911,53.36,20
+           text @643.32,914.5,35.36,13 t="Layers"
+          heading @556.89,943,208.22,34 t="A glow over a grid"
+          text @518.43,989,285.14,18 t="Layers draw in order: gradient, dots, grid, lines."
+          button #background-hero-cta @603.07,1019,115.86,36 lb="Start building" tab
+           text @619.07,1029,83.86,16 t="Start building"
+      generic @301,1125,758,40
+       generic @301,1125,758,18
+        text @301,1125,6.06,18 t="•"
+        text @315.06,1125,743.94,18 t="The layers are decoration and hidden from tools; the children on top are not."
+       generic @301,1147,758,18
+        text @301,1147,6.06,18 t="•"
+        text @315.06,1147,743.94,18 t="ShaderBackdrop is the GPU counterpart, for animated backgrounds."
+      generic #background-hero-example:code @301,1177,758,36
+       button #background-hero-example:code:header @301,1177,758,36 lb="Code" tab
+        image #background-hero-example:code:header:chevron @313,1188,14,14 deco
+        text @335,1187,712,16 t="Code"
+       generic #background-hero-example:code:wrap @301,1213,758,0

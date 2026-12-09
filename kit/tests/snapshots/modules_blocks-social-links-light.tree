@@ -236,70 +236,65 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,602
-    generic #page-social-links @280,68,800,586
-     generic @280,68,800,94
+   generic @272,60,816,600
+    generic #page-social-links @280,68,800,584
+     generic @280,68,800,92
       heading @280,68,800,34 t="SocialLinks"
       text @280,110,800,22 t="A row of icon buttons, one per profile."
-      generic @280,140,800,22
-       generic @280,141,63.6,20
-        text @289,144.5,45.6,13 t="Modules"
-       text @351.6,143,142.8,16 t="weft_kit::SocialLinks"
-       link #page-social-links:once-ui @502.39,140,114.84,22 lb="Once UI docs" tab
-        generic @504.39,141,110.84,18
-         text @504.39,141,93.84,18 t="Once UI docs"
-         image @600.75,141.51,16.97,16.97 deco
-        generic @504.39,160,110.84,1
-     generic #social-links-row @280,186,800,236
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Profiles"
-       text @301,231,758,18 t="One icon button per profile; a press opens its address."
-      generic @301,261,758,62
-       generic @301,261,758,62
-        group #social-links-main @301,261,758,32 lb="Follow us"
-         link #social-links-main:0 @301,261,32,32 lb="GitHub" tab
-          image @310,270,14,14 deco
-         link #social-links-main:1 @337,261,32,32 lb="X" tab
-          image @346,270,14,14 deco
-         link #social-links-main:2 @373,261,32,32 lb="Bluesky" tab
-          image @382,270,14,14 deco
-         link #social-links-main:3 @409,261,32,32 lb="YouTube" tab
-          image @418,270,14,14 deco
-        text #social-links-last @301,305,758,18 t="Opened https://bsky.app/profile/weft.dev"
-      generic @301,335,758,18
-       generic @301,335,758,18
-        text @301,335,6.06,18 t="•"
-        text @315.06,335,743.94,18 t="Without on_open each link opens with Act::open_url. The marks are simple-icons, CC0."
-      generic #social-links-row:code @301,365,758,36
-       button #social-links-row:code:header @301,365,758,36 lb="Code" tab
-        image #social-links-row:code:header:chevron @313,376,14,14 deco
-        text @335,375,712,16 t="Code"
-       generic #social-links-row:code:wrap @301,401,758,0
-     generic #social-links-variants @280,446,800,208
-      generic @301,467,758,22
-       heading @301,467,758,22 t="Sizes and variants"
-      generic @301,501,758,84
-       generic @301,501,758,84
-        group #social-links-small @301,501,758,32 lb="Follow us"
-         link #social-links-small:0 @301,501,32,32 lb="GitHub" tab
-          image @310,510,14,14 deco
-         link #social-links-small:1 @337,501,32,32 lb="X" tab
-          image @346,510,14,14 deco
-         link #social-links-small:2 @373,501,32,32 lb="Bluesky" tab
-          image @382,510,14,14 deco
-         link #social-links-small:3 @409,501,32,32 lb="YouTube" tab
-          image @418,510,14,14 deco
-        group #social-links-outline @301,545,758,40 lb="Follow us"
-         link #social-links-outline:0 @301,545,40,40 lb="GitHub" tab
-          image @312,556,18,18 deco
-         link #social-links-outline:1 @345,545,40,40 lb="X" tab
-          image @356,556,18,18 deco
-         link #social-links-outline:2 @389,545,40,40 lb="Bluesky" tab
-          image @400,556,18,18 deco
-         link #social-links-outline:3 @433,545,40,40 lb="YouTube" tab
-          image @444,556,18,18 deco
-      generic #social-links-variants:code @301,597,758,36
-       button #social-links-variants:code:header @301,597,758,36 lb="Code" tab
-        image #social-links-variants:code:header:chevron @313,608,14,14 deco
-        text @335,607,712,16 t="Code"
-       generic #social-links-variants:code:wrap @301,633,758,0
+      generic @280,140,800,20
+       generic @280,140,63.6,20
+        text @289,143.5,45.6,13 t="Modules"
+       text @351.6,142,142.8,16 t="weft_kit::SocialLinks"
+     generic #social-links-row @280,184,800,236
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Profiles"
+       text @301,229,758,18 t="One icon button per profile; a press opens its address."
+      generic @301,259,758,62
+       generic @301,259,758,62
+        group #social-links-main @301,259,758,32 lb="Follow us"
+         link #social-links-main:0 @301,259,32,32 lb="GitHub" tab
+          image @310,268,14,14 deco
+         link #social-links-main:1 @337,259,32,32 lb="X" tab
+          image @346,268,14,14 deco
+         link #social-links-main:2 @373,259,32,32 lb="Bluesky" tab
+          image @382,268,14,14 deco
+         link #social-links-main:3 @409,259,32,32 lb="YouTube" tab
+          image @418,268,14,14 deco
+        text #social-links-last @301,303,758,18 t="Opened https://bsky.app/profile/weft.dev"
+      generic @301,333,758,18
+       generic @301,333,758,18
+        text @301,333,6.06,18 t="•"
+        text @315.06,333,743.94,18 t="Without on_open each link opens with Act::open_url. The marks are simple-icons, CC0."
+      generic #social-links-row:code @301,363,758,36
+       button #social-links-row:code:header @301,363,758,36 lb="Code" tab
+        image #social-links-row:code:header:chevron @313,374,14,14 deco
+        text @335,373,712,16 t="Code"
+       generic #social-links-row:code:wrap @301,399,758,0
+     generic #social-links-variants @280,444,800,208
+      generic @301,465,758,22
+       heading @301,465,758,22 t="Sizes and variants"
+      generic @301,499,758,84
+       generic @301,499,758,84
+        group #social-links-small @301,499,758,32 lb="Follow us"
+         link #social-links-small:0 @301,499,32,32 lb="GitHub" tab
+          image @310,508,14,14 deco
+         link #social-links-small:1 @337,499,32,32 lb="X" tab
+          image @346,508,14,14 deco
+         link #social-links-small:2 @373,499,32,32 lb="Bluesky" tab
+          image @382,508,14,14 deco
+         link #social-links-small:3 @409,499,32,32 lb="YouTube" tab
+          image @418,508,14,14 deco
+        group #social-links-outline @301,543,758,40 lb="Follow us"
+         link #social-links-outline:0 @301,543,40,40 lb="GitHub" tab
+          image @312,554,18,18 deco
+         link #social-links-outline:1 @345,543,40,40 lb="X" tab
+          image @356,554,18,18 deco
+         link #social-links-outline:2 @389,543,40,40 lb="Bluesky" tab
+          image @400,554,18,18 deco
+         link #social-links-outline:3 @433,543,40,40 lb="YouTube" tab
+          image @444,554,18,18 deco
+      generic #social-links-variants:code @301,595,758,36
+       button #social-links-variants:code:header @301,595,758,36 lb="Code" tab
+        image #social-links-variants:code:header:chevron @313,606,14,14 deco
+        text @335,605,712,16 t="Code"
+       generic #social-links-variants:code:wrap @301,631,758,0

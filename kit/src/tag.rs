@@ -1,4 +1,4 @@
-//! [`Tag`]: the one small pill of the kit (Once UI's `Tag`), in place of a badge and a chip:
+//! [`Tag`]: the one small pill of the kit, in place of a badge and a chip:
 //! words in a tone, with a picture, a count, a remove button, or a toggle state, in three sizes.
 //! [`Tag::dot`] is the dot alone and [`Tag::workflow`] a lifecycle state.
 
@@ -190,7 +190,7 @@ impl<S: 'static> Tag<S> {
         tag
     }
 
-    /// An announcement pill (Once UI's `<Tag variant="announce">`): the words with an arrow
+    /// An announcement pill: the words with an arrow
     /// after them, and an optional [`Tag::lead`] badge in front ("New"). With [`Tag::on_press`]
     /// it is a link for tools, named by its words.
     pub fn announce(label: impl Into<String>) -> Tag<S> {

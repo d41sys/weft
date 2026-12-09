@@ -174,125 +174,120 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,259.12
+  generic #content-scroll @272,60,816,828 sc=0,0,0,257.12
    generic #content-top @272,60,816,0
-   generic @272,60,816,1087.12
-    generic #page-gauge @280,68,800,1071.12
-     generic @280,68,800,94
+   generic @272,60,816,1085.12
+    generic #page-gauge @280,68,800,1069.12
+     generic @280,68,800,92
       heading @280,68,800,34 t="Gauge"
       text @280,110,800,22 t="A value on a curved scale with ticks, its bounds and a colour for its threshold."
-      generic @280,140,800,22
-       generic @280,141,42.95,20
-        text @289,144.5,24.95,13 t="Data"
-       text @330.95,143,102,16 t="weft_kit::Gauge"
-       link #page-gauge:once-ui @440.95,140,114.84,22 lb="Once UI docs" tab
-        generic @442.95,141,110.84,18
-         text @442.95,141,93.84,18 t="Once UI docs"
-         image @539.31,141.51,16.97,16.97 deco
-        generic @442.95,160,110.84,1
-     generic #gauge-live @280,186,800,353.8
-      generic @301,207,758,42
-       heading @301,207,758,22 t="A live value"
-       text @301,231,758,18 t="The arc fills to the value; the tone here follows thresholds of 75 and 90."
-      generic @301,261,758,179.8
-       generic @301,261,758,179.8
-        progressbar #gauge-demo @301,261,160,139.8 lb="GPU load"
-         generic @301,261,160,124.8
-          image @301,261,160,160 deco trim_end=1 trim_start=0
-          image @301,261,160,160 deco trim_end=1 trim_start=0
-          image @301,261,160,160 deco trim_end=0.1 trim_start=0
-          generic #gauge-demo:tip @310.91,336.01,5.27,5.27
-          generic @301,317,160,43
-           text @358.75,317,44.51,28 t="10%"
-           text @356.09,347,49.82,13 t="GPU load"
-         generic @313.8,387.8,134.4,13
-          text @313.8,387.8,114,13 t="0"
-          text @427.8,387.8,20.4,13 t="100"
-        generic @301,412.8,320,28
-         generic @301,424.8,320,4
-         generic #gauge-value:fill @301,424.8,30,4
-         slider #gauge-value @331,416.8,20,20 lb="GPU load" foc tab
-         generic @351,426.8,270,0
-      generic @301,452.8,758,18
-       generic @301,452.8,758,18
-        text @301,452.8,6.06,18 t="•"
-        text @315.06,452.8,743.94,18 t="Drag the slider or use the arrow keys on it."
-      generic #gauge-live:code @301,482.8,758,36
-       button #gauge-live:code:header @301,482.8,758,36 lb="Code" tab
-        image #gauge-live:code:header:chevron @313,493.8,14,14 deco
-        text @335,492.8,712,16 t="Code"
-       generic #gauge-live:code:wrap @301,518.8,758,0
-     generic #gauge-sizes @280,563.8,800,275.32
-      generic @301,584.8,758,22
-       heading @301,584.8,758,22 t="Sizes and tones"
-      generic @301,618.8,758,151.32
-       generic @301,618.8,758,151.32
-        generic @301,637.52,96,113.88
-         progressbar #gauge-cpu @301,637.52,96,89.88 lb="CPU"
-          generic @301,637.52,96,74.88
-           image @301,637.52,96,96 deco trim_end=1 trim_start=0
-           image @301,637.52,96,96 deco trim_end=1 trim_start=0
-           image @301,637.52,96,96 deco trim_end=0.42 trim_start=0
-           generic #gauge-cpu:tip @335.63,649.05,5.27,5.27
-           generic @301,671.12,96,35
-            text @333.42,671.12,31.16,20 t="42%"
-            text @337.24,693.12,23.52,13 t="CPU"
-          generic @308.68,714.4,80.64,13
-           text @308.68,714.4,60.24,13 t="0"
-           text @368.92,714.4,20.4,13 t="100"
-         text @321.8,735.4,54.4,16 t="size(96)"
-        generic @413,628.16,129.2,132.6
-         progressbar #gauge-mem @417.6,628.16,120,108.6 lb="Memory"
-          generic @417.6,628.16,120,93.6
-           image @417.6,628.16,120,120 deco trim_end=1 trim_start=0
-           image @417.6,628.16,120,120 deco trim_end=1 trim_start=0
-           image @417.6,628.16,120,120 deco trim_end=0.71 trim_start=0
-           generic #gauge-mem:tip @509.25,652.65,5.27,5.27
-           generic @417.6,670.16,120,39
-            text @458.13,670.16,38.94,24 t="71%"
-            text @455.78,696.16,43.64,13 t="Memory"
-          generic @427.2,723.76,100.8,13
-           text @427.2,723.76,80.4,13 t="0"
-           text @507.6,723.76,20.4,13 t="100"
-         text @413,744.76,129.2,16 t="size(120) · Success"
-        generic @558.2,618.8,149.6,151.32
-         progressbar #gauge-vram @560.99,618.8,144,127.32 lb="VRAM"
-          generic @560.99,618.8,144,112.32
-           image @560.99,618.8,144,144 deco trim_end=1 trim_start=0
-           image @560.99,618.8,144,144 deco trim_end=1 trim_start=0
-           image @560.99,618.8,144,144 deco trim_end=0.91 trim_start=0
-           generic #gauge-vram:tip @682.99,686.99,8,8
-           generic @560.99,669.2,144,43
-            text @610.74,669.2,44.51,28 t="91%"
-            text @616.69,699.2,32.61,13 t="VRAM"
-          generic @572.51,733.12,120.96,13
-           text @572.51,733.12,100.56,13 t="0"
-           text @673.07,733.12,20.4,13 t="100"
-         text @558.2,754.12,149.6,16 t="size(144) · stroke(14)"
-      generic #gauge-sizes:code @301,782.12,758,36
-       button #gauge-sizes:code:header @301,782.12,758,36 lb="Code" tab
-        image #gauge-sizes:code:header:chevron @313,793.12,14,14 deco
-        text @335,792.12,712,16 t="Code"
-       generic #gauge-sizes:code:wrap @301,818.12,758,0
-     generic #gauge-range @280,863.12,800,276
-      generic @301,884.12,758,42
-       heading @301,884.12,758,22 t="A range with bounds"
-       text @301,908.12,758,18 t="range maps any scale onto the arc; show_bounds writes its two ends."
-      generic @301,938.12,758,132
-       progressbar #gauge-temp @301,938.12,758,132 lb="Core temperature"
-        generic @605,938.12,150,117
-         image @605,938.12,150,150 deco trim_end=1 trim_start=0
-         image @605,938.12,150,150 deco trim_end=1 trim_start=0
-         image @605,938.12,150,150 deco trim_end=0.56 trim_start=0
-         generic #gauge-temp:tip @692.73,949.9,5.27,5.27
-         generic @605,990.62,150,43
-          text @650.33,990.62,59.34,28 t="68°C"
-          text @632.53,1020.62,94.94,13 t="Core temperature"
-        generic @617,1057.12,126,13
-         text @617,1057.12,105.6,13 t="20"
-         text @722.6,1057.12,20.4,13 t="105"
-      generic #gauge-range:code @301,1082.12,758,36
-       button #gauge-range:code:header @301,1082.12,758,36 lb="Code" tab
-        image #gauge-range:code:header:chevron @313,1093.12,14,14 deco
-        text @335,1092.12,712,16 t="Code"
-       generic #gauge-range:code:wrap @301,1118.12,758,0
+      generic @280,140,800,20
+       generic @280,140,42.95,20
+        text @289,143.5,24.95,13 t="Data"
+       text @330.95,142,102,16 t="weft_kit::Gauge"
+     generic #gauge-live @280,184,800,353.8
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A live value"
+       text @301,229,758,18 t="The arc fills to the value; the tone here follows thresholds of 75 and 90."
+      generic @301,259,758,179.8
+       generic @301,259,758,179.8
+        progressbar #gauge-demo @301,259,160,139.8 lb="GPU load"
+         generic @301,259,160,124.8
+          image @301,259,160,160 deco trim_end=1 trim_start=0
+          image @301,259,160,160 deco trim_end=1 trim_start=0
+          image @301,259,160,160 deco trim_end=0.1 trim_start=0
+          generic #gauge-demo:tip @310.91,334.01,5.27,5.27
+          generic @301,315,160,43
+           text @358.75,315,44.51,28 t="10%"
+           text @356.09,345,49.82,13 t="GPU load"
+         generic @313.8,385.8,134.4,13
+          text @313.8,385.8,114,13 t="0"
+          text @427.8,385.8,20.4,13 t="100"
+        generic @301,410.8,320,28
+         generic @301,422.8,320,4
+         generic #gauge-value:fill @301,422.8,30,4
+         slider #gauge-value @331,414.8,20,20 lb="GPU load" foc tab
+         generic @351,424.8,270,0
+      generic @301,450.8,758,18
+       generic @301,450.8,758,18
+        text @301,450.8,6.06,18 t="•"
+        text @315.06,450.8,743.94,18 t="Drag the slider or use the arrow keys on it."
+      generic #gauge-live:code @301,480.8,758,36
+       button #gauge-live:code:header @301,480.8,758,36 lb="Code" tab
+        image #gauge-live:code:header:chevron @313,491.8,14,14 deco
+        text @335,490.8,712,16 t="Code"
+       generic #gauge-live:code:wrap @301,516.8,758,0
+     generic #gauge-sizes @280,561.8,800,275.32
+      generic @301,582.8,758,22
+       heading @301,582.8,758,22 t="Sizes and tones"
+      generic @301,616.8,758,151.32
+       generic @301,616.8,758,151.32
+        generic @301,635.52,96,113.88
+         progressbar #gauge-cpu @301,635.52,96,89.88 lb="CPU"
+          generic @301,635.52,96,74.88
+           image @301,635.52,96,96 deco trim_end=1 trim_start=0
+           image @301,635.52,96,96 deco trim_end=1 trim_start=0
+           image @301,635.52,96,96 deco trim_end=0.42 trim_start=0
+           generic #gauge-cpu:tip @335.63,647.05,5.27,5.27
+           generic @301,669.12,96,35
+            text @333.42,669.12,31.16,20 t="42%"
+            text @337.24,691.12,23.52,13 t="CPU"
+          generic @308.68,712.4,80.64,13
+           text @308.68,712.4,60.24,13 t="0"
+           text @368.92,712.4,20.4,13 t="100"
+         text @321.8,733.4,54.4,16 t="size(96)"
+        generic @413,626.16,129.2,132.6
+         progressbar #gauge-mem @417.6,626.16,120,108.6 lb="Memory"
+          generic @417.6,626.16,120,93.6
+           image @417.6,626.16,120,120 deco trim_end=1 trim_start=0
+           image @417.6,626.16,120,120 deco trim_end=1 trim_start=0
+           image @417.6,626.16,120,120 deco trim_end=0.71 trim_start=0
+           generic #gauge-mem:tip @509.25,650.65,5.27,5.27
+           generic @417.6,668.16,120,39
+            text @458.13,668.16,38.94,24 t="71%"
+            text @455.78,694.16,43.64,13 t="Memory"
+          generic @427.2,721.76,100.8,13
+           text @427.2,721.76,80.4,13 t="0"
+           text @507.6,721.76,20.4,13 t="100"
+         text @413,742.76,129.2,16 t="size(120) · Success"
+        generic @558.2,616.8,149.6,151.32
+         progressbar #gauge-vram @560.99,616.8,144,127.32 lb="VRAM"
+          generic @560.99,616.8,144,112.32
+           image @560.99,616.8,144,144 deco trim_end=1 trim_start=0
+           image @560.99,616.8,144,144 deco trim_end=1 trim_start=0
+           image @560.99,616.8,144,144 deco trim_end=0.91 trim_start=0
+           generic #gauge-vram:tip @682.99,684.99,8,8
+           generic @560.99,667.2,144,43
+            text @610.74,667.2,44.51,28 t="91%"
+            text @616.69,697.2,32.61,13 t="VRAM"
+          generic @572.51,731.12,120.96,13
+           text @572.51,731.12,100.56,13 t="0"
+           text @673.07,731.12,20.4,13 t="100"
+         text @558.2,752.12,149.6,16 t="size(144) · stroke(14)"
+      generic #gauge-sizes:code @301,780.12,758,36
+       button #gauge-sizes:code:header @301,780.12,758,36 lb="Code" tab
+        image #gauge-sizes:code:header:chevron @313,791.12,14,14 deco
+        text @335,790.12,712,16 t="Code"
+       generic #gauge-sizes:code:wrap @301,816.12,758,0
+     generic #gauge-range @280,861.12,800,276
+      generic @301,882.12,758,42
+       heading @301,882.12,758,22 t="A range with bounds"
+       text @301,906.12,758,18 t="range maps any scale onto the arc; show_bounds writes its two ends."
+      generic @301,936.12,758,132
+       progressbar #gauge-temp @301,936.12,758,132 lb="Core temperature"
+        generic @605,936.12,150,117
+         image @605,936.12,150,150 deco trim_end=1 trim_start=0
+         image @605,936.12,150,150 deco trim_end=1 trim_start=0
+         image @605,936.12,150,150 deco trim_end=0.56 trim_start=0
+         generic #gauge-temp:tip @692.73,947.9,5.27,5.27
+         generic @605,988.62,150,43
+          text @650.33,988.62,59.34,28 t="68°C"
+          text @632.53,1018.62,94.94,13 t="Core temperature"
+        generic @617,1055.12,126,13
+         text @617,1055.12,105.6,13 t="20"
+         text @722.6,1055.12,20.4,13 t="105"
+      generic #gauge-range:code @301,1080.12,758,36
+       button #gauge-range:code:header @301,1080.12,758,36 lb="Code" tab
+        image #gauge-range:code:header:chevron @313,1091.12,14,14 deco
+        text @335,1090.12,712,16 t="Code"
+       generic #gauge-range:code:wrap @301,1116.12,758,0

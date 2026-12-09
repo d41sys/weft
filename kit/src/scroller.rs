@@ -1,4 +1,4 @@
-//! [`Scroller`] (Once UI's `Scroller`, with the `auto` mode that was `AutoScroll`): a strip of
+//! [`Scroller`]: a strip of
 //! items that scrolls, plainly, with arrow buttons that page through it, or on its own as a
 //! marquee that pauses under the pointer, or as a ticker that shows one item at a time.
 
@@ -151,7 +151,7 @@ struct Marquee<S> {
     motion: Auto,
 }
 
-/// A strip of items that scrolls (Once UI's `Scroller`). Plain, it scrolls by the wheel, the
+/// A strip of items that scrolls. Plain, it scrolls by the wheel, the
 /// keys and its bar. With [`Scroller::arrows`] the bar hides and a button at each end pages
 /// through the items, greyed when there is nothing more that way, and [`Scroller::fade`] dissolves
 /// the edge that has more beyond it. With [`Scroller::marquee`] it moves on its own, round and

@@ -114,81 +114,76 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,772
-    generic #page-progress-bar @280,68,800,756
-     generic @280,68,800,94
+   generic @272,60,816,770
+    generic #page-progress-bar @280,68,800,754
+     generic @280,68,800,92
       heading @280,68,800,34 t="ProgressBar"
       text @280,110,800,22 t="Work in progress whose duration is known."
-      generic @280,140,800,22
-       generic @280,141,116.61,20
-        text @289,144.5,98.61,13 t="Status & feedback"
-       text @404.61,143,142.8,16 t="weft_kit::ProgressBar"
-       link #page-progress-bar:once-ui @555.4,140,114.84,22 lb="Once UI docs" tab
-        generic @557.4,141,110.84,18
-         text @557.4,141,93.84,18 t="Once UI docs"
-         image @653.76,141.51,16.97,16.97 deco
-        generic @557.4,160,110.84,1
-     generic #progress-bar-value @280,186,800,226
-      generic @301,207,758,42
-       heading @301,207,758,22 t="A value"
-       text @301,231,758,18 t="From 0 to 1; the fill moves on a spring."
-      generic @301,261,758,52
-       generic @301,261,758,52
-        progressbar #progress-bar-live @301,261,758,8 lb="Uploading"
-         generic #progress-bar-live:fill @301,261,379,8
-         generic @680,261,379,8
-        generic @301,281,758,32
-         generic @301,281,126.69,32
-          button #progress-bar-less @301,281,59.34,32 lb="−10%" tab
-           text @313,289,35.34,16 t="−10%"
-          button #progress-bar-more @368.34,281,59.34,32 lb="+10%" tab
-           text @380.34,289,35.34,16 t="+10%"
-         text #progress-bar-readout @439.69,288,28.02,18 t="50%"
-      generic @301,325,758,18
-       generic @301,325,758,18
-        text @301,325,6.06,18 t="•"
-        text @315.06,325,743.94,18 t="Tools hear it as a range named by its label, with value_text as its value."
-      generic #progress-bar-value:code @301,355,758,36
-       button #progress-bar-value:code:header @301,355,758,36 lb="Code" tab
-        image #progress-bar-value:code:header:chevron @313,366,14,14 deco
-        text @335,365,712,16 t="Code"
-       generic #progress-bar-value:code:wrap @301,391,758,0
-     generic #progress-bar-tones @280,436,800,212
-      generic @301,457,758,22
-       heading @301,457,758,22 t="Tones"
-      generic @301,491,758,88
-       generic @301,491,758,88
-        progressbar #progress-bar-neutral @301,491,758,8 lb="Neutral"
-         generic #progress-bar-neutral:fill @301,491,151.6,8
-         generic @452.6,491,606.4,8
-        progressbar #progress-bar-accent @301,511,758,8 lb="Accent"
-         generic #progress-bar-accent:fill @301,511,265.3,8
-         generic @566.3,511,492.7,8
-        progressbar #progress-bar-success @301,531,758,8 lb="Success"
-         generic #progress-bar-success:fill @301,531,379,8
-         generic @680,531,379,8
-        progressbar #progress-bar-warning @301,551,758,8 lb="Warning"
-         generic #progress-bar-warning:fill @301,551,492.7,8
-         generic @793.7,551,265.3,8
-        progressbar #progress-bar-danger @301,571,758,8 lb="Danger"
-         generic #progress-bar-danger:fill @301,571,606.4,8
-         generic @907.4,571,151.6,8
-      generic #progress-bar-tones:code @301,591,758,36
-       button #progress-bar-tones:code:header @301,591,758,36 lb="Code" tab
-        image #progress-bar-tones:code:header:chevron @313,602,14,14 deco
-        text @335,601,712,16 t="Code"
-       generic #progress-bar-tones:code:wrap @301,627,758,0
-     generic #progress-bar-indeterminate @280,672,800,152
-      generic @301,693,758,42
-       heading @301,693,758,22 t="With no end in sight"
-       text @301,717,758,18 t="With no value a short part runs back and forth; reduced motion rests it in the middle."
-      generic @301,747,758,8
-       progressbar #progress-bar-busy @301,747,758,8 lb="Connecting"
-        generic @301,747,246.35,8
-        generic #progress-bar-busy:run @547.35,747,265.3,8
-        generic @812.65,747,246.35,8
-      generic #progress-bar-indeterminate:code @301,767,758,36
-       button #progress-bar-indeterminate:code:header @301,767,758,36 lb="Code" tab
-        image #progress-bar-indeterminate:code:header:chevron @313,778,14,14 deco
-        text @335,777,712,16 t="Code"
-       generic #progress-bar-indeterminate:code:wrap @301,803,758,0
+      generic @280,140,800,20
+       generic @280,140,116.61,20
+        text @289,143.5,98.61,13 t="Status & feedback"
+       text @404.61,142,142.8,16 t="weft_kit::ProgressBar"
+     generic #progress-bar-value @280,184,800,226
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A value"
+       text @301,229,758,18 t="From 0 to 1; the fill moves on a spring."
+      generic @301,259,758,52
+       generic @301,259,758,52
+        progressbar #progress-bar-live @301,259,758,8 lb="Uploading"
+         generic #progress-bar-live:fill @301,259,379,8
+         generic @680,259,379,8
+        generic @301,279,758,32
+         generic @301,279,126.69,32
+          button #progress-bar-less @301,279,59.34,32 lb="−10%" tab
+           text @313,287,35.34,16 t="−10%"
+          button #progress-bar-more @368.34,279,59.34,32 lb="+10%" tab
+           text @380.34,287,35.34,16 t="+10%"
+         text #progress-bar-readout @439.69,286,28.02,18 t="50%"
+      generic @301,323,758,18
+       generic @301,323,758,18
+        text @301,323,6.06,18 t="•"
+        text @315.06,323,743.94,18 t="Tools hear it as a range named by its label, with value_text as its value."
+      generic #progress-bar-value:code @301,353,758,36
+       button #progress-bar-value:code:header @301,353,758,36 lb="Code" tab
+        image #progress-bar-value:code:header:chevron @313,364,14,14 deco
+        text @335,363,712,16 t="Code"
+       generic #progress-bar-value:code:wrap @301,389,758,0
+     generic #progress-bar-tones @280,434,800,212
+      generic @301,455,758,22
+       heading @301,455,758,22 t="Tones"
+      generic @301,489,758,88
+       generic @301,489,758,88
+        progressbar #progress-bar-neutral @301,489,758,8 lb="Neutral"
+         generic #progress-bar-neutral:fill @301,489,151.6,8
+         generic @452.6,489,606.4,8
+        progressbar #progress-bar-accent @301,509,758,8 lb="Accent"
+         generic #progress-bar-accent:fill @301,509,265.3,8
+         generic @566.3,509,492.7,8
+        progressbar #progress-bar-success @301,529,758,8 lb="Success"
+         generic #progress-bar-success:fill @301,529,379,8
+         generic @680,529,379,8
+        progressbar #progress-bar-warning @301,549,758,8 lb="Warning"
+         generic #progress-bar-warning:fill @301,549,492.7,8
+         generic @793.7,549,265.3,8
+        progressbar #progress-bar-danger @301,569,758,8 lb="Danger"
+         generic #progress-bar-danger:fill @301,569,606.4,8
+         generic @907.4,569,151.6,8
+      generic #progress-bar-tones:code @301,589,758,36
+       button #progress-bar-tones:code:header @301,589,758,36 lb="Code" tab
+        image #progress-bar-tones:code:header:chevron @313,600,14,14 deco
+        text @335,599,712,16 t="Code"
+       generic #progress-bar-tones:code:wrap @301,625,758,0
+     generic #progress-bar-indeterminate @280,670,800,152
+      generic @301,691,758,42
+       heading @301,691,758,22 t="With no end in sight"
+       text @301,715,758,18 t="With no value a short part runs back and forth; reduced motion rests it in the middle."
+      generic @301,745,758,8
+       progressbar #progress-bar-busy @301,745,758,8 lb="Connecting"
+        generic @301,745,246.35,8
+        generic #progress-bar-busy:run @547.35,745,265.3,8
+        generic @812.65,745,246.35,8
+      generic #progress-bar-indeterminate:code @301,765,758,36
+       button #progress-bar-indeterminate:code:header @301,765,758,36 lb="Code" tab
+        image #progress-bar-indeterminate:code:header:chevron @313,776,14,14 deco
+        text @335,775,712,16 t="Code"
+       generic #progress-bar-indeterminate:code:wrap @301,801,758,0

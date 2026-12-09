@@ -9,7 +9,7 @@ use crate::look::Action;
 use crate::style_panel::StylePanel;
 
 /// The live theme settings in a sheet from an edge of the window, the right unless told
-/// otherwise (Once UI's `StyleOverlay`): a [`Sheet`] titled by the app that holds a
+/// otherwise: a [`Sheet`] titled by the app that holds a
 /// [`StylePanel`], holds the focus while it is open and closes by its button, Escape or a press
 /// on the dimmed window. Like a sheet, it is put in the view while it is open; the panel scrolls
 /// when the window is short.

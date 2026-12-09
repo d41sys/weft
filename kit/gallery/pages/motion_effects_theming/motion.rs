@@ -157,7 +157,6 @@ pub fn animation(s: &App, cx: &Cx) -> El<App> {
             .build(cx)
         }));
     DocPage::of("animation")
-        .once_ui("components/animation")
         .example(
             Example::new(
                 "animation-presets",
@@ -324,7 +323,6 @@ pub fn reveal_fx(s: &App, cx: &Cx) -> El<App> {
     .stagger(0.04)
     .build(cx);
     DocPage::of("reveal-fx")
-        .once_ui("effects/revealFx")
         .example(
             Example::new(
                 "reveal-fx-styles",

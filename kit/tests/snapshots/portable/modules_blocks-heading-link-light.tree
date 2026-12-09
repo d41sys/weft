@@ -236,45 +236,40 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,447
-    generic #page-heading-link @280,68,800,431
-     generic @280,68,800,95
+   generic @272,60,816,444
+    generic #page-heading-link @280,68,800,428
+     generic @280,68,800,92
       heading @280,68,800,34 t="HeadingLink"
       text @280,110,800,22 t="A heading with a link button."
-      generic @280,140,800,23
-       generic @280,141.5,63.26,20
-        text @289,144.5,45.26,14 t="Modules"
-       text @351.26,143.5,111.47,16 t="weft_kit::HeadingLink"
-       link #page-heading-link:once-ui @470.73,140,117.25,23 lb="Once UI docs" tab
-        generic @472.73,141,113.25,19
-         text @472.73,141,96.25,19 t="Once UI docs"
-         image @571.49,142.01,16.97,16.97 deco
-        generic @472.73,161,113.25,1
-     generic #heading-link-sizes @280,187,800,312
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Sizes"
-       text @301,232,758,18 t="The link button shows on hover or focus; pressing it copies {base}#{slug}."
-      generic @301,262,758,138
-       generic @301,262,758,138
-        generic #heading-link-xl @301,262,758,34
-         heading @301,262,188.39,34 t="Getting started"
-         button #heading-link-xl:link @495.39,267,24,24 lb="Copy link to this section" tab
-          image @500.39,272,14,14 deco
-        generic #heading-link-lg @301,308,758,26
-         heading @301,308,95.46,26 t="Installation"
-         button #heading-link-lg:link @402.46,309,24,24 lb="Copy link to this section" tab
-          image @407.46,314,14,14 deco
-        generic #heading-link-md @301,346,758,24
-         heading @301,347,100.39,22 t="Requirements"
-         button #heading-link-md:link @407.39,346,24,24 lb="Copy link to this section" tab
-          image @412.39,351,14,14 deco
-        text #heading-link-copied @301,382,758,18 t="No link copied"
-      generic @301,412,758,18
-       generic @301,412,758,18
-        text @301,412,7.31,18 t="•"
-        text @316.31,412,742.69,18 t="The slug comes from the words (slugify), the way Markdown keys its headings; .slug overrides it."
-      generic #heading-link-sizes:code @301,442,758,36
-       button #heading-link-sizes:code:header @301,442,758,36 lb="Code" tab
-        image #heading-link-sizes:code:header:chevron @313,453,14,14 deco
-        text @335,452,712,16 t="Code"
-       generic #heading-link-sizes:code:wrap @301,478,758,0
+      generic @280,140,800,20
+       generic @280,140,63.26,20
+        text @289,143,45.26,14 t="Modules"
+       text @351.26,142,111.47,16 t="weft_kit::HeadingLink"
+     generic #heading-link-sizes @280,184,800,312
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Sizes"
+       text @301,229,758,18 t="The link button shows on hover or focus; pressing it copies {base}#{slug}."
+      generic @301,259,758,138
+       generic @301,259,758,138
+        generic #heading-link-xl @301,259,758,34
+         heading @301,259,188.39,34 t="Getting started"
+         button #heading-link-xl:link @495.39,264,24,24 lb="Copy link to this section" tab
+          image @500.39,269,14,14 deco
+        generic #heading-link-lg @301,305,758,26
+         heading @301,305,95.46,26 t="Installation"
+         button #heading-link-lg:link @402.46,306,24,24 lb="Copy link to this section" tab
+          image @407.46,311,14,14 deco
+        generic #heading-link-md @301,343,758,24
+         heading @301,344,100.39,22 t="Requirements"
+         button #heading-link-md:link @407.39,343,24,24 lb="Copy link to this section" tab
+          image @412.39,348,14,14 deco
+        text #heading-link-copied @301,379,758,18 t="No link copied"
+      generic @301,409,758,18
+       generic @301,409,758,18
+        text @301,409,7.31,18 t="•"
+        text @316.31,409,742.69,18 t="The slug comes from the words (slugify), the way Markdown keys its headings; .slug overrides it."
+      generic #heading-link-sizes:code @301,439,758,36
+       button #heading-link-sizes:code:header @301,439,758,36 lb="Code" tab
+        image #heading-link-sizes:code:header:chevron @313,450,14,14 deco
+        text @335,449,712,16 t="Code"
+       generic #heading-link-sizes:code:wrap @301,475,758,0

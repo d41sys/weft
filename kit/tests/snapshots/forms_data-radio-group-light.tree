@@ -194,106 +194,101 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,764
-    generic #page-radio-group @280,68,800,748
-     generic @280,68,800,94
+   generic @272,60,816,762
+    generic #page-radio-group @280,68,800,746
+     generic @280,68,800,92
       heading @280,68,800,34 t="RadioGroup"
       text @280,110,800,22 t="A group of radio buttons, of which one is taken."
-      generic @280,140,800,22
-       generic @280,141,92.59,20
-        text @289,144.5,74.59,13 t="Form controls"
-       text @380.59,143,136,16 t="weft_kit::RadioGroup"
-       link #page-radio-group:once-ui @524.59,140,114.84,22 lb="Once UI docs" tab
-        generic @526.59,141,110.84,18
-         text @526.59,141,93.84,18 t="Once UI docs"
-         image @622.95,141.51,16.97,16.97 deco
-        generic @526.59,160,110.84,1
-     generic #radio-group-basic @280,186,800,244
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Basic"
-       text @301,231,758,18 t="One choice of a set, one stop for Tab; the arrow keys move and choose, skipping what is disabled."
-      generic @301,261,758,100
-       generic @301,261,758,100
-        radiogroup #radio-group-plan @301,261,758,70 lb="Plan"
-         generic @301,261,758,18
-          radio #radio-group-plan:0 @301,261,758,18 lb="Free" ck foc tab
-           generic @301,262,16,16
-            generic #radio-group-plan:0:dot @305,266,8,8
-           text @325,261,31.05,18 t="Free"
-         generic @301,287,758,18
-          radio #radio-group-plan:1 @301,287,758,18 lb="Team" ck=false tab
-           generic @301,288,16,16
-            generic @309,296,0,0
-           text @325,287,37.89,18 t="Team"
-         generic @301,313,758,18
-          radio #radio-group-plan:2 @301,313,758,18 lb="Enterprise" ck=false dis
-           generic @301,314,16,16 dis
-            generic @309,322,0,0 dis
-           text @325,313,72.34,18 t="Enterprise" dis
-        text #radio-group-readout @301,343,758,18 t="Plan: Free"
-      generic #radio-group-basic:code @301,373,758,36
-       button #radio-group-basic:code:header @301,373,758,36 lb="Code" tab
-        image #radio-group-basic:code:header:chevron @313,384,14,14 deco
-        text @335,383,712,16 t="Code"
-       generic #radio-group-basic:code:wrap @301,409,758,0
-     generic #radio-group-horizontal @280,454,800,170
-      generic @301,475,758,22
-       heading @301,475,758,22 t="Horizontal, with icons"
-      generic @301,509,758,16
-       radiogroup #radio-group-layout @301,509,758,16 lb="Layout"
-        generic @301,509,44.52,16
-         radio #radio-group-layout:0 @301,509,44.52,16 lb="List" ck=false tab
-          generic @301,510,14,14
-           generic @308,517,0,0
-          text @323,509,22.52,16 t="List"
-        generic @361.52,509,48.24,16
-         radio #radio-group-layout:1 @361.52,509,48.24,16 lb="Grid" ck=false tab
-          generic @361.52,510,14,14
-           generic @368.52,517,0,0
-          text @383.52,509,26.24,16 t="Grid"
-        generic @425.76,509,58.7,16
-         radio #radio-group-layout:2 @425.76,509,58.7,16 lb="Board" ck tab
-          generic @425.76,510,14,14
-           generic #radio-group-layout:2:dot @429.26,513.5,7,7
-          text @447.76,509,36.7,16 t="Board"
-      generic @301,537,758,18
-       generic @301,537,758,18
-        text @301,537,6.06,18 t="•"
-        text @315.06,537,743.94,18 t="With nothing selected, Tab lands on the first choice."
-      generic #radio-group-horizontal:code @301,567,758,36
-       button #radio-group-horizontal:code:header @301,567,758,36 lb="Code" tab
-        image #radio-group-horizontal:code:header:chevron @313,578,14,14 deco
-        text @335,577,712,16 t="Code"
-       generic #radio-group-horizontal:code:wrap @301,603,758,0
-     generic #radio-group-states @280,648,800,168
-      generic @301,669,758,22
-       heading @301,669,758,22 t="Invalid and disabled"
-      generic @301,703,758,44
-       generic @301,703,758,44
-        radiogroup #radio-group-invalid @301,703,48.92,44 lb="Invalid"
-         generic @301,703,48.92,18
-          radio #radio-group-invalid:0 @301,703,48.92,18 lb="Yes" ck=false tab
-           generic @301,704,16,16
-            generic @309,712,0,0
-           text @325,703,24.92,18 t="Yes"
-         generic @301,729,48.92,18
-          radio #radio-group-invalid:1 @301,729,48.92,18 lb="No" ck=false tab
-           generic @301,730,16,16
-            generic @309,738,0,0
-           text @325,729,19.83,18 t="No"
-        radiogroup #radio-group-disabled @365.92,703,48.92,44 lb="Disabled" dis
-         generic @365.92,703,48.92,18 dis
-          radio #radio-group-disabled:0 @365.92,703,48.92,18 lb="Yes" ck dis
-           generic @365.92,704,16,16 dis
-            generic #radio-group-disabled:0:dot @369.92,708,8,8 dis
-           text @389.92,703,24.92,18 t="Yes" dis
-         generic @365.92,729,48.92,18 dis
-          radio #radio-group-disabled:1 @365.92,729,48.92,18 lb="No" ck=false dis
-           generic @365.92,730,16,16 dis
-            generic @373.92,738,0,0 dis
-           text @389.92,729,19.83,18 t="No" dis
-      generic #radio-group-states:code @301,759,758,36
-       button #radio-group-states:code:header @301,759,758,36 lb="Code" tab
-        image #radio-group-states:code:header:chevron @313,770,14,14 deco
-        text @335,769,712,16 t="Code"
-       generic #radio-group-states:code:wrap @301,795,758,0
+      generic @280,140,800,20
+       generic @280,140,92.59,20
+        text @289,143.5,74.59,13 t="Form controls"
+       text @380.59,142,136,16 t="weft_kit::RadioGroup"
+     generic #radio-group-basic @280,184,800,244
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Basic"
+       text @301,229,758,18 t="One choice of a set, one stop for Tab; the arrow keys move and choose, skipping what is disabled."
+      generic @301,259,758,100
+       generic @301,259,758,100
+        radiogroup #radio-group-plan @301,259,758,70 lb="Plan"
+         generic @301,259,758,18
+          radio #radio-group-plan:0 @301,259,758,18 lb="Free" ck foc tab
+           generic @301,260,16,16
+            generic #radio-group-plan:0:dot @305,264,8,8
+           text @325,259,31.05,18 t="Free"
+         generic @301,285,758,18
+          radio #radio-group-plan:1 @301,285,758,18 lb="Team" ck=false tab
+           generic @301,286,16,16
+            generic @309,294,0,0
+           text @325,285,37.89,18 t="Team"
+         generic @301,311,758,18
+          radio #radio-group-plan:2 @301,311,758,18 lb="Enterprise" ck=false dis
+           generic @301,312,16,16 dis
+            generic @309,320,0,0 dis
+           text @325,311,72.34,18 t="Enterprise" dis
+        text #radio-group-readout @301,341,758,18 t="Plan: Free"
+      generic #radio-group-basic:code @301,371,758,36
+       button #radio-group-basic:code:header @301,371,758,36 lb="Code" tab
+        image #radio-group-basic:code:header:chevron @313,382,14,14 deco
+        text @335,381,712,16 t="Code"
+       generic #radio-group-basic:code:wrap @301,407,758,0
+     generic #radio-group-horizontal @280,452,800,170
+      generic @301,473,758,22
+       heading @301,473,758,22 t="Horizontal, with icons"
+      generic @301,507,758,16
+       radiogroup #radio-group-layout @301,507,758,16 lb="Layout"
+        generic @301,507,44.52,16
+         radio #radio-group-layout:0 @301,507,44.52,16 lb="List" ck=false tab
+          generic @301,508,14,14
+           generic @308,515,0,0
+          text @323,507,22.52,16 t="List"
+        generic @361.52,507,48.24,16
+         radio #radio-group-layout:1 @361.52,507,48.24,16 lb="Grid" ck=false tab
+          generic @361.52,508,14,14
+           generic @368.52,515,0,0
+          text @383.52,507,26.24,16 t="Grid"
+        generic @425.76,507,58.7,16
+         radio #radio-group-layout:2 @425.76,507,58.7,16 lb="Board" ck tab
+          generic @425.76,508,14,14
+           generic #radio-group-layout:2:dot @429.26,511.5,7,7
+          text @447.76,507,36.7,16 t="Board"
+      generic @301,535,758,18
+       generic @301,535,758,18
+        text @301,535,6.06,18 t="•"
+        text @315.06,535,743.94,18 t="With nothing selected, Tab lands on the first choice."
+      generic #radio-group-horizontal:code @301,565,758,36
+       button #radio-group-horizontal:code:header @301,565,758,36 lb="Code" tab
+        image #radio-group-horizontal:code:header:chevron @313,576,14,14 deco
+        text @335,575,712,16 t="Code"
+       generic #radio-group-horizontal:code:wrap @301,601,758,0
+     generic #radio-group-states @280,646,800,168
+      generic @301,667,758,22
+       heading @301,667,758,22 t="Invalid and disabled"
+      generic @301,701,758,44
+       generic @301,701,758,44
+        radiogroup #radio-group-invalid @301,701,48.92,44 lb="Invalid"
+         generic @301,701,48.92,18
+          radio #radio-group-invalid:0 @301,701,48.92,18 lb="Yes" ck=false tab
+           generic @301,702,16,16
+            generic @309,710,0,0
+           text @325,701,24.92,18 t="Yes"
+         generic @301,727,48.92,18
+          radio #radio-group-invalid:1 @301,727,48.92,18 lb="No" ck=false tab
+           generic @301,728,16,16
+            generic @309,736,0,0
+           text @325,727,19.83,18 t="No"
+        radiogroup #radio-group-disabled @365.92,701,48.92,44 lb="Disabled" dis
+         generic @365.92,701,48.92,18 dis
+          radio #radio-group-disabled:0 @365.92,701,48.92,18 lb="Yes" ck dis
+           generic @365.92,702,16,16 dis
+            generic #radio-group-disabled:0:dot @369.92,706,8,8 dis
+           text @389.92,701,24.92,18 t="Yes" dis
+         generic @365.92,727,48.92,18 dis
+          radio #radio-group-disabled:1 @365.92,727,48.92,18 lb="No" ck=false dis
+           generic @365.92,728,16,16 dis
+            generic @373.92,736,0,0 dis
+           text @389.92,727,19.83,18 t="No" dis
+      generic #radio-group-states:code @301,757,758,36
+       button #radio-group-states:code:header @301,757,758,36 lb="Code" tab
+        image #radio-group-states:code:header:chevron @313,768,14,14 deco
+        text @335,767,712,16 t="Code"
+       generic #radio-group-states:code:wrap @301,793,758,0

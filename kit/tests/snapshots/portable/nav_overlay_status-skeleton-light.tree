@@ -114,74 +114,69 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,644
-    generic #page-skeleton @280,68,800,628
-     generic @280,68,800,95
+   generic @272,60,816,641
+    generic #page-skeleton @280,68,800,625
+     generic @280,68,800,92
       heading @280,68,800,34 t="Skeleton"
       text @280,110,800,22 t="A calm pulsing placeholder shown while content is loading."
-      generic @280,140,800,23
-       generic @280,141.5,113.74,20
-        text @289,144.5,95.74,14 t="Status & feedback"
-       text @401.74,143.5,91.46,16 t="weft_kit::Skeleton"
-       link #page-skeleton:once-ui @501.2,140,117.25,23 lb="Once UI docs" tab
-        generic @503.2,141,113.25,19
-         text @503.2,141,96.25,19 t="Once UI docs"
-         image @601.96,142.01,16.97,16.97 deco
-        generic @503.2,161,113.25,1
-     generic #skeleton-profile @280,187,800,288
-      generic @301,208,758,42
-       heading @301,208,758,22 t="The shape of what is coming"
-       text @301,232,758,18 t="A circle, rectangles and lines in the shape of the content, pulsing calmly."
-      generic @301,262,758,114
-       generic @301,262,758,114
-        switch #skeleton-loaded @301,262,758,20 lb="Loaded" ck=false tab
-         generic @301,262,36,20
-          generic #skeleton-loaded:pre @304,272,0,0
-          generic #skeleton-loaded:knob @304,265,14,14
-          generic #skeleton-loaded:post @318,272,16,0
-         text @345,262.5,53.56,19 t="Loaded"
-        generic #skeleton-content @301,298,320,78
-         generic @301,298,320,36
-          generic @301,298,36,36
-          generic @345,303,140,26
-           generic @345,303,140,12
-           generic @345,319,100,10
-         progressbar @301,346,320,30 lb="Loading the profile"
-          generic @301,346,320,11
-          generic @301,365,320,11
-           generic @301,365,217.6,11
-           generic @518.6,365,102.4,11
-      generic @301,388,758,18
-       generic @301,388,758,18
-        text @301,388,7.31,18 t="•"
-        text @316.31,388,742.69,18 t="A skeleton is decorative unless it has a label; give one label to the whole block."
-      generic #skeleton-profile:code @301,418,758,36
-       button #skeleton-profile:code:header @301,418,758,36 lb="Code" tab
-        image #skeleton-profile:code:header:chevron @313,429,14,14 deco
-        text @335,428,712,16 t="Code"
-       generic #skeleton-profile:code:wrap @301,454,758,0
-     generic #skeleton-shapes @280,499,800,197
-      generic @301,520,758,22
-       heading @301,520,758,22 t="Shapes"
-      generic @301,554,758,73
-       generic @301,554,758,73
-        generic @301,554.5,50.2,72
-         generic @302.1,554.5,48,48
-         text @301,610.5,50.2,16 t="circle(48)"
-        generic @367.2,554.5,160,72
-         generic @367.2,554.5,160,48
-         text @379.69,610.5,135.02,16 t="rect(48).w(160).radius(12)"
-        generic @543.2,554,200,73
-         generic @543.2,554,200,49
-          generic @543.2,554,200,49
-           generic @543.2,554,200,11
-           generic @543.2,573,200,11
-           generic @543.2,592,200,11
-            generic @543.2,592,136,11
-            generic @679.2,592,64,11
-         text @626.06,611,34.29,16 t="text(3)"
-      generic #skeleton-shapes:code @301,639,758,36
-       button #skeleton-shapes:code:header @301,639,758,36 lb="Code" tab
-        image #skeleton-shapes:code:header:chevron @313,650,14,14 deco
-        text @335,649,712,16 t="Code"
-       generic #skeleton-shapes:code:wrap @301,675,758,0
+      generic @280,140,800,20
+       generic @280,140,113.74,20
+        text @289,143,95.74,14 t="Status & feedback"
+       text @401.74,142,91.46,16 t="weft_kit::Skeleton"
+     generic #skeleton-profile @280,184,800,288
+      generic @301,205,758,42
+       heading @301,205,758,22 t="The shape of what is coming"
+       text @301,229,758,18 t="A circle, rectangles and lines in the shape of the content, pulsing calmly."
+      generic @301,259,758,114
+       generic @301,259,758,114
+        switch #skeleton-loaded @301,259,758,20 lb="Loaded" ck=false tab
+         generic @301,259,36,20
+          generic #skeleton-loaded:pre @304,269,0,0
+          generic #skeleton-loaded:knob @304,262,14,14
+          generic #skeleton-loaded:post @318,269,16,0
+         text @345,259.5,53.56,19 t="Loaded"
+        generic #skeleton-content @301,295,320,78
+         generic @301,295,320,36
+          generic @301,295,36,36
+          generic @345,300,140,26
+           generic @345,300,140,12
+           generic @345,316,100,10
+         progressbar @301,343,320,30 lb="Loading the profile"
+          generic @301,343,320,11
+          generic @301,362,320,11
+           generic @301,362,217.6,11
+           generic @518.6,362,102.4,11
+      generic @301,385,758,18
+       generic @301,385,758,18
+        text @301,385,7.31,18 t="•"
+        text @316.31,385,742.69,18 t="A skeleton is decorative unless it has a label; give one label to the whole block."
+      generic #skeleton-profile:code @301,415,758,36
+       button #skeleton-profile:code:header @301,415,758,36 lb="Code" tab
+        image #skeleton-profile:code:header:chevron @313,426,14,14 deco
+        text @335,425,712,16 t="Code"
+       generic #skeleton-profile:code:wrap @301,451,758,0
+     generic #skeleton-shapes @280,496,800,197
+      generic @301,517,758,22
+       heading @301,517,758,22 t="Shapes"
+      generic @301,551,758,73
+       generic @301,551,758,73
+        generic @301,551.5,50.2,72
+         generic @302.1,551.5,48,48
+         text @301,607.5,50.2,16 t="circle(48)"
+        generic @367.2,551.5,160,72
+         generic @367.2,551.5,160,48
+         text @379.69,607.5,135.02,16 t="rect(48).w(160).radius(12)"
+        generic @543.2,551,200,73
+         generic @543.2,551,200,49
+          generic @543.2,551,200,49
+           generic @543.2,551,200,11
+           generic @543.2,570,200,11
+           generic @543.2,589,200,11
+            generic @543.2,589,136,11
+            generic @679.2,589,64,11
+         text @626.06,608,34.29,16 t="text(3)"
+      generic #skeleton-shapes:code @301,636,758,36
+       button #skeleton-shapes:code:header @301,636,758,36 lb="Code" tab
+        image #skeleton-shapes:code:header:chevron @313,647,14,14 deco
+        text @335,646,712,16 t="Code"
+       generic #skeleton-shapes:code:wrap @301,672,758,0

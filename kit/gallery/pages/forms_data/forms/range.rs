@@ -54,7 +54,6 @@ fn rs(s: &mut App) -> &mut RangeState {
 pub fn slider(s: &App, cx: &Cx) -> El<App> {
     let st = &s.forms_data.forms.range;
     DocPage::of("slider")
-        .once_ui("components/slider")
         .example(
             Example::new(
                 "slider-basic",
@@ -118,7 +117,6 @@ Slider::new("k", "Disabled").value(60.0).disabled(true).build(cx)"#,
 pub fn range_slider(s: &App, cx: &Cx) -> El<App> {
     let st = &s.forms_data.forms.range;
     DocPage::of("range-slider")
-        .once_ui("components/rangeSlider")
         .example(
             Example::new(
                 "range-slider-basic",
@@ -148,7 +146,7 @@ pub fn range_slider(s: &App, cx: &Cx) -> El<App> {
     .bind(&s.price, |s: &mut App| &mut s.price)
     .build(cx)"#,
             )
-            .note("Once UI 3.0 folds RangeSlider into Slider."),
+            .note("A Slider with two thumbs."),
         )
         .example(
             Example::new(

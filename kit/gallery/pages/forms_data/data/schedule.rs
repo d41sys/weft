@@ -108,7 +108,6 @@ pub fn calendar_schedule(s: &App, cx: &Cx) -> El<App> {
         col().w_full().child(schedule),
     );
     DocPage::of("calendar-schedule")
-        .once_ui("modules/calendar")
         .example(
             Example::new(
                 "calendar-schedule-basic",

@@ -174,133 +174,128 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,36
+  generic #content-scroll @272,60,816,828 sc=0,0,0,34
    generic #content-top @272,60,816,0
-   generic @272,60,816,864
-    generic #page-breakdown-list @280,68,800,848
-     generic @280,68,800,94
+   generic @272,60,816,862
+    generic #page-breakdown-list @280,68,800,846
+     generic @280,68,800,92
       heading @280,68,800,34 t="BreakdownList"
       text @280,110,800,22 t="A ranked list of the parts of a whole."
-      generic @280,140,800,22
-       generic @280,141,42.95,20
-        text @289,144.5,24.95,13 t="Data"
-       text @330.95,143,156.4,16 t="weft_kit::BreakdownList"
-       link #page-breakdown-list:once-ui @495.35,140,114.84,22 lb="Once UI docs" tab
-        generic @497.35,141,110.84,18
-         text @497.35,141,93.84,18 t="Once UI docs"
-         image @593.71,141.51,16.97,16.97 deco
-        generic @497.35,160,110.84,1
-     generic #breakdown-list-basic @280,186,800,368
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Ranked rows"
-       text @301,231,758,18 t="A bar behind each row against the largest, with a prefix before its name."
-      generic @301,261,758,224
-       generic @301,261,758,224
-        group #breakdown-list-demo @301,261,758,194 lb="Top pages"
-         generic @314,274,732,168
-          generic @314,274,732,16
-           text @324,274,683.36,16 t="Page"
-           text @1007.36,274,28.64,16 t="Visits"
-          list #breakdown-list-demo:list @314,294,732,148 lb="Top pages"
-           generic @314,294,732,28
-            generic @314,294,732,28
-             generic @314,294,732,28
-             generic @1046,294,0,28
-            link #breakdown-list-demo:row:0 @314,294,732,28 lb="/docs" tab
-             generic @324,300,16,16
-              image @325,301,14,14 deco
-             text @348,300,636.07,16 t="/docs"
-             text @1008.07,301.5,27.93,13 t="4820"
-           generic @314,324,732,28
-            generic @314,324,732,28
-             generic @314,324,593.8,28
-             generic @907.8,324,138.2,28
-            link #breakdown-list-demo:row:1 @314,324,732,28 lb="/" tab
-             generic @324,330,16,16
-              image @325,331,14,14 deco
-             text @348,330,637.81,16 t="/"
-             text @1009.81,331.5,26.19,13 t="3910"
-           generic @314,354,732,28
-            generic @314,354,732,28
-             generic @314,354,192.87,28
-             generic @506.87,354,539.13,28
-            link #breakdown-list-demo:row:2 @314,354,732,28 lb="/pricing" tab
-             generic @324,360,16,16
-              image @325,361,14,14 deco
-             text @348,360,638.97,16 t="/pricing"
-             text @1010.97,361.5,25.03,13 t="1270"
-           generic @314,384,732,28
-            generic @314,384,732,28
-             generic @314,384,130.61,28
-             generic @444.61,384,601.39,28
-            link #breakdown-list-demo:row:3 @314,384,732,28 lb="/blog" tab
-             generic @324,390,16,16
-              image @325,391,14,14 deco
-             text @348,390,642.85,16 t="/blog"
-             text @1014.85,391.5,21.15,13 t="860"
-           generic @314,414,732,28
-            generic @314,414,732,28
-             generic @314,414,62.27,28
-             generic @376.27,414,669.73,28
-            link #breakdown-list-demo:row:4 @314,414,732,28 lb="/changelog" tab
-             generic @324,420,16,16
-              image @325,421,14,14 deco
-             text @348,420,644.8,16 t="/changelog"
-             text @1016.8,421.5,19.2,13 t="410"
-        text #breakdown-list-note @301,467,758,18 t="Opened row 2"
-      generic #breakdown-list-basic:code @301,497,758,36
-       button #breakdown-list-basic:code:header @301,497,758,36 lb="Code" tab
-        image #breakdown-list-basic:code:header:chevron @313,508,14,14 deco
-        text @335,507,712,16 t="Code"
-       generic #breakdown-list-basic:code:wrap @301,533,758,0
-     generic #breakdown-list-share @280,578,800,338
-      generic @301,599,758,42
-       heading @301,599,758,22 t="Shares, sorting and a limit"
-       text @301,623,758,18 t="Against the total, sorted, with the rows past four gathered into Other."
-      generic @301,653,758,194
-       group #breakdown-list-spend @301,653,758,194 lb="Spend by category"
-        generic @314,666,732,168
-         generic @314,666,732,16
-          text @324,666,688.69,16 t="Category"
-          text @1012.69,666,23.31,16 t="USD"
-         list #breakdown-list-spend:list @314,686,732,148 lb="Spend by category"
-          generic @314,686,732,28
-           generic @314,686,732,28
-            generic @314,686,392.45,28
-            generic @706.45,686,339.55,28
-           listitem #breakdown-list-spend:row:0 @314,686,732,28 lb="Compute"
-            text @324,692,627.71,16 t="Compute"
-            text @975.71,693.5,60.29,13 t="1840 · 54%"
-          generic @314,716,732,28
-           generic @314,716,732,28
-            generic @314,716,204.76,28
-            generic @518.76,716,527.24,28
-           listitem #breakdown-list-spend:row:2 @314,716,732,28 lb="Egress"
-            text @324,722,633.19,16 t="Egress"
-            text @981.19,723.5,54.81,13 t="960 · 28%"
-          generic @314,746,732,28
-           generic @314,746,732,28
-            generic @314,746,89.58,28
-            generic @403.58,746,642.42,28
-           listitem #breakdown-list-spend:row:1 @314,746,732,28 lb="Storage"
-            text @324,752,635.4,16 t="Storage"
-            text @983.4,753.5,52.6,13 t="420 · 12%"
-          generic @314,776,732,28
-           generic @314,776,732,28
-            generic @314,776,25.59,28
-            generic @339.59,776,706.41,28
-           listitem #breakdown-list-spend:row:3 @314,776,732,28 lb="Support"
-            text @324,782,642.29,16 t="Support"
-            text @990.29,783.5,45.71,13 t="120 · 3%"
-          generic @314,806,732,28
-           generic @314,806,732,28
-            generic @314,806,19.62,28
-            generic @333.62,806,712.38,28
-           listitem #breakdown-list-spend:other @314,806,732,28 lb="Other"
-            text @324,812,647.38,16 t="Other"
-            text @995.38,813.5,40.62,13 t="92 · 3%"
-      generic #breakdown-list-share:code @301,859,758,36
-       button #breakdown-list-share:code:header @301,859,758,36 lb="Code" tab
-        image #breakdown-list-share:code:header:chevron @313,870,14,14 deco
-        text @335,869,712,16 t="Code"
-       generic #breakdown-list-share:code:wrap @301,895,758,0
+      generic @280,140,800,20
+       generic @280,140,42.95,20
+        text @289,143.5,24.95,13 t="Data"
+       text @330.95,142,156.4,16 t="weft_kit::BreakdownList"
+     generic #breakdown-list-basic @280,184,800,368
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Ranked rows"
+       text @301,229,758,18 t="A bar behind each row against the largest, with a prefix before its name."
+      generic @301,259,758,224
+       generic @301,259,758,224
+        group #breakdown-list-demo @301,259,758,194 lb="Top pages"
+         generic @314,272,732,168
+          generic @314,272,732,16
+           text @324,272,683.36,16 t="Page"
+           text @1007.36,272,28.64,16 t="Visits"
+          list #breakdown-list-demo:list @314,292,732,148 lb="Top pages"
+           generic @314,292,732,28
+            generic @314,292,732,28
+             generic @314,292,732,28
+             generic @1046,292,0,28
+            link #breakdown-list-demo:row:0 @314,292,732,28 lb="/docs" tab
+             generic @324,298,16,16
+              image @325,299,14,14 deco
+             text @348,298,636.07,16 t="/docs"
+             text @1008.07,299.5,27.93,13 t="4820"
+           generic @314,322,732,28
+            generic @314,322,732,28
+             generic @314,322,593.8,28
+             generic @907.8,322,138.2,28
+            link #breakdown-list-demo:row:1 @314,322,732,28 lb="/" tab
+             generic @324,328,16,16
+              image @325,329,14,14 deco
+             text @348,328,637.81,16 t="/"
+             text @1009.81,329.5,26.19,13 t="3910"
+           generic @314,352,732,28
+            generic @314,352,732,28
+             generic @314,352,192.87,28
+             generic @506.87,352,539.13,28
+            link #breakdown-list-demo:row:2 @314,352,732,28 lb="/pricing" tab
+             generic @324,358,16,16
+              image @325,359,14,14 deco
+             text @348,358,638.97,16 t="/pricing"
+             text @1010.97,359.5,25.03,13 t="1270"
+           generic @314,382,732,28
+            generic @314,382,732,28
+             generic @314,382,130.61,28
+             generic @444.61,382,601.39,28
+            link #breakdown-list-demo:row:3 @314,382,732,28 lb="/blog" tab
+             generic @324,388,16,16
+              image @325,389,14,14 deco
+             text @348,388,642.85,16 t="/blog"
+             text @1014.85,389.5,21.15,13 t="860"
+           generic @314,412,732,28
+            generic @314,412,732,28
+             generic @314,412,62.27,28
+             generic @376.27,412,669.73,28
+            link #breakdown-list-demo:row:4 @314,412,732,28 lb="/changelog" tab
+             generic @324,418,16,16
+              image @325,419,14,14 deco
+             text @348,418,644.8,16 t="/changelog"
+             text @1016.8,419.5,19.2,13 t="410"
+        text #breakdown-list-note @301,465,758,18 t="Opened row 2"
+      generic #breakdown-list-basic:code @301,495,758,36
+       button #breakdown-list-basic:code:header @301,495,758,36 lb="Code" tab
+        image #breakdown-list-basic:code:header:chevron @313,506,14,14 deco
+        text @335,505,712,16 t="Code"
+       generic #breakdown-list-basic:code:wrap @301,531,758,0
+     generic #breakdown-list-share @280,576,800,338
+      generic @301,597,758,42
+       heading @301,597,758,22 t="Shares, sorting and a limit"
+       text @301,621,758,18 t="Against the total, sorted, with the rows past four gathered into Other."
+      generic @301,651,758,194
+       group #breakdown-list-spend @301,651,758,194 lb="Spend by category"
+        generic @314,664,732,168
+         generic @314,664,732,16
+          text @324,664,688.69,16 t="Category"
+          text @1012.69,664,23.31,16 t="USD"
+         list #breakdown-list-spend:list @314,684,732,148 lb="Spend by category"
+          generic @314,684,732,28
+           generic @314,684,732,28
+            generic @314,684,392.45,28
+            generic @706.45,684,339.55,28
+           listitem #breakdown-list-spend:row:0 @314,684,732,28 lb="Compute"
+            text @324,690,627.71,16 t="Compute"
+            text @975.71,691.5,60.29,13 t="1840 · 54%"
+          generic @314,714,732,28
+           generic @314,714,732,28
+            generic @314,714,204.76,28
+            generic @518.76,714,527.24,28
+           listitem #breakdown-list-spend:row:2 @314,714,732,28 lb="Egress"
+            text @324,720,633.19,16 t="Egress"
+            text @981.19,721.5,54.81,13 t="960 · 28%"
+          generic @314,744,732,28
+           generic @314,744,732,28
+            generic @314,744,89.58,28
+            generic @403.58,744,642.42,28
+           listitem #breakdown-list-spend:row:1 @314,744,732,28 lb="Storage"
+            text @324,750,635.4,16 t="Storage"
+            text @983.4,751.5,52.6,13 t="420 · 12%"
+          generic @314,774,732,28
+           generic @314,774,732,28
+            generic @314,774,25.59,28
+            generic @339.59,774,706.41,28
+           listitem #breakdown-list-spend:row:3 @314,774,732,28 lb="Support"
+            text @324,780,642.29,16 t="Support"
+            text @990.29,781.5,45.71,13 t="120 · 3%"
+          generic @314,804,732,28
+           generic @314,804,732,28
+            generic @314,804,19.62,28
+            generic @333.62,804,712.38,28
+           listitem #breakdown-list-spend:other @314,804,732,28 lb="Other"
+            text @324,810,647.38,16 t="Other"
+            text @995.38,811.5,40.62,13 t="92 · 3%"
+      generic #breakdown-list-share:code @301,857,758,36
+       button #breakdown-list-share:code:header @301,857,758,36 lb="Code" tab
+        image #breakdown-list-share:code:header:chevron @313,868,14,14 deco
+        text @335,867,712,16 t="Code"
+       generic #breakdown-list-share:code:wrap @301,893,758,0

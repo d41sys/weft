@@ -134,145 +134,140 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,210
+  generic #content-scroll @272,60,816,828 sc=0,0,0,208
    generic #content-top @272,60,816,0
-   generic @272,60,816,1038
-    generic #page-tree @280,68,800,1022
-     generic @280,68,800,94
+   generic @272,60,816,1036
+    generic #page-tree @280,68,800,1020
+     generic @280,68,800,92
       heading @280,68,800,34 t="Tree"
       text @280,110,800,22 t="A tree of items with lazy children and moving by dragging; FileTree for files."
-      generic @280,140,800,22
-       generic @280,141,60.96,20
-        text @289,144.5,42.96,13 t="Content"
-       text @348.96,143,95.2,16 t="weft_kit::Tree"
-       text @452.16,143,122.4,16 t="weft_kit::FileTree"
-       link #page-tree:once-ui @582.55,140,114.84,22 lb="Once UI docs" tab
-        generic @584.55,141,110.84,18
-         text @584.55,141,93.84,18 t="Once UI docs"
-         image @680.91,141.51,16.97,16.97 deco
-        generic @584.55,160,110.84,1
-     generic #tree-outline @280,186,800,466
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Tree"
-       text @301,231,758,18 t="Branches open on a press or Right; \"Later chapters\" asks the app for its items the first time."
-      generic @301,261,758,270
-       generic @301,261,758,270
-        tree #tree-outline-tree @301,261,758,240 lb="Outline" tab sc=0,0,0,60 ls=10,0,9
-         treeitem #tree-outline-tree:intro @301,261,758,30 lb="Introduction" i=0
-          image @309,269,14,14 deco
-          text @329,268,73.49,16 t="Introduction"
-          text @416.49,269.5,6.7,13 t="2"
-         treeitem #tree-outline-tree:parts @301,291,758,30 lb="Parts" i=1
-          image @309,299,14,14 deco
-          text @329,298,31.27,16 t="Parts"
-          text @374.27,299.5,6.96,13 t="3"
-         treeitem #tree-outline-tree:parts/one @301,321,758,30 lb="Part one" i=2
-          image @325,329,14,14 deco
-          text @345,328,50.72,16 t="Part one"
-         treeitem #tree-outline-tree:parts/two @301,351,758,30 lb="Part two" i=3
-          generic @325,359,14,14
-          text @345,358,50.24,16 t="Part two"
-         treeitem #tree-outline-tree:parts/three @301,381,758,30 lb="Part three" i=4
-          generic @325,389,14,14
-          text @345,388,59.86,16 t="Part three"
-         treeitem #tree-outline-tree:later @301,411,758,30 lb="Later chapters" i=5
-          image @309,419,14,14 deco
-          text @329,418,90.25,16 t="Later chapters"
-          text @433.25,419.5,28.19,13 t="loads"
-         treeitem #tree-outline-tree:later/a @301,441,758,30 lb="Seven" i=6
-          generic @325,449,14,14
-          text @345,448,37.01,16 t="Seven"
-         treeitem #tree-outline-tree:later/b @301,471,758,30 lb="Eight" i=7
-          generic @325,479,14,14
-          text @345,478,30.87,16 t="Eight"
-         treeitem #tree-outline-tree:later/c @301,501,758,30 lb="Nine" i=8
-          generic @325,509,14,14
-          text @345,508,27.57,16 t="Nine"
-         treeitem #tree-outline-tree:index @301,531,758,30 lb="Index" i=9
-          generic @309,539,14,14
-          text @329,538,32.66,16 t="Index"
-        text #tree-note @301,513,758,18 t="Files chosen: 1"
-      generic @301,543,758,40
-       generic @301,543,758,18
-        text @301,543,6.06,18 t="•"
-        text @315.06,543,743.94,18 t="on_load may answer later: the branch shows a spinner until set_children gives it items."
-       generic @301,565,758,18
-        text @301,565,6.06,18 t="•"
-        text @315.06,565,743.94,18 t="Drag a row, or Alt with Up and Down, to move it."
-      generic #tree-outline:code @301,595,758,36
-       button #tree-outline:code:header @301,595,758,36 lb="Code" tab
-        image #tree-outline:code:header:chevron @313,606,14,14 deco
-        text @335,605,712,16 t="Code"
-       generic #tree-outline:code:wrap @301,631,758,0
-     generic #tree-files @280,676,800,414
-      generic @301,697,758,42
-       heading @301,697,758,22 t="FileTree"
-       text @301,721,758,18 t="A tree that draws its items as files and folders, with several chosen at once."
-      generic @301,751,758,240
-       tree #tree-files-tree @301,751,758,240 lb="Project files" foc tab sc=0,0,0,120 ls=12,0,11
-        treeitem #tree-files-tree:assets @301,751,758,30 lb="assets" i=0
-         image @309,759,14,14 deco
-         image @329,758.5,15,15 deco
-         text @350,758,40.22,16 t="assets"
-        treeitem #tree-files-tree:assets/chime.wav @301,781,758,30 lb="chime.wav" i=1
-         generic @325,789,14,14
-         image @345,788.5,15,15 deco
-         text @366,788,62.94,16 t="chime.wav"
-         text @442.94,789.5,38.16,13 t="220 KB"
-        treeitem #tree-files-tree:assets/intro.mp4 @301,811,758,30 lb="intro.mp4" i=2
-         generic @325,819,14,14
-         image @345,818.5,15,15 deco
-         text @366,818,58.62,16 t="intro.mp4"
-         text @438.62,819.5,36.82,13 t="2.4 MB"
-        treeitem #tree-files-tree:assets/logo.png @301,841,758,30 lb="logo.png" i=3
-         generic @325,849,14,14
-         image @345,848.5,15,15 deco
-         text @366,848,53.14,16 t="logo.png"
-         text @433.14,849.5,30.02,13 t="18 KB"
-        treeitem #tree-files-tree:assets/theme.toml @301,871,758,30 lb="theme.toml" i=4
-         generic @325,879,14,14
-         image @345,878.5,15,15 deco
-         text @366,878,68.29,16 t="theme.toml"
-         text @448.29,879.5,22.93,13 t="1 KB"
-        treeitem #tree-files-tree:src @301,901,758,30 lb="src" i=5
-         image @309,909,14,14 deco
-         image @329,908.5,15,15 deco
-         text @350,908,18.61,16 t="src"
-        treeitem #tree-files-tree:src/ui @301,931,758,30 lb="ui" i=6
-         image @325,939,14,14 deco
-         image @345,938.5,15,15 deco
-         text @366,938,10.65,16 t="ui"
-        treeitem #tree-files-tree:src/data.json @301,961,758,30 lb="data.json" i=7
-         generic @325,969,14,14
-         image @345,968.5,15,15 deco
-         text @366,968,55.5,16 t="data.json"
-         text @435.5,969.5,32,13 t="48 KB"
-        treeitem #tree-files-tree:src/lib.rs @301,991,758,30 lb="lib.rs" i=8
-         generic @325,999,14,14
-         image @345,998.5,15,15 deco
-         text @366,998,29.39,16 t="lib.rs"
-         text @409.39,999.5,29.63,13 t="12 KB"
-        treeitem #tree-files-tree:src/main.rs @301,1021,758,30 lb="main.rs" i=9
-         generic @325,1029,14,14
-         image @345,1028.5,15,15 deco
-         text @366,1028,44.24,16 t="main.rs"
-         text @424.24,1029.5,24.72,13 t="3 KB"
-        treeitem #tree-files-tree:Cargo.toml @301,1051,758,30 lb="Cargo.toml" i=10
-         generic @309,1059,14,14
-         image @329,1058.5,15,15 deco
-         text @350,1058,66.47,16 t="Cargo.toml"
-         text @430.47,1059.5,22.93,13 t="1 KB"
-        treeitem #tree-files-tree:README.md @301,1081,758,30 lb="README.md" i=11
-         generic @309,1089,14,14
-         image @329,1088.5,15,15 deco
-         text @350,1088,76.02,16 t="README.md"
-         text @440.02,1089.5,24.91,13 t="4 KB"
-      generic @301,1003,758,18
-       generic @301,1003,758,18
-        text @301,1003,6.06,18 t="•"
-        text @315.06,1003,743.94,18 t="FileTree::sort puts folders first and orders names as people read them."
-      generic #tree-files:code @301,1033,758,36
-       button #tree-files:code:header @301,1033,758,36 lb="Code" tab
-        image #tree-files:code:header:chevron @313,1044,14,14 deco
-        text @335,1043,712,16 t="Code"
-       generic #tree-files:code:wrap @301,1069,758,0
+      generic @280,140,800,20
+       generic @280,140,60.96,20
+        text @289,143.5,42.96,13 t="Content"
+       text @348.96,142,95.2,16 t="weft_kit::Tree"
+       text @452.16,142,122.4,16 t="weft_kit::FileTree"
+     generic #tree-outline @280,184,800,466
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Tree"
+       text @301,229,758,18 t="Branches open on a press or Right; \"Later chapters\" asks the app for its items the first time."
+      generic @301,259,758,270
+       generic @301,259,758,270
+        tree #tree-outline-tree @301,259,758,240 lb="Outline" tab sc=0,0,0,60 ls=10,0,9
+         treeitem #tree-outline-tree:intro @301,259,758,30 lb="Introduction" i=0
+          image @309,267,14,14 deco
+          text @329,266,73.49,16 t="Introduction"
+          text @416.49,267.5,6.7,13 t="2"
+         treeitem #tree-outline-tree:parts @301,289,758,30 lb="Parts" i=1
+          image @309,297,14,14 deco
+          text @329,296,31.27,16 t="Parts"
+          text @374.27,297.5,6.96,13 t="3"
+         treeitem #tree-outline-tree:parts/one @301,319,758,30 lb="Part one" i=2
+          image @325,327,14,14 deco
+          text @345,326,50.72,16 t="Part one"
+         treeitem #tree-outline-tree:parts/two @301,349,758,30 lb="Part two" i=3
+          generic @325,357,14,14
+          text @345,356,50.24,16 t="Part two"
+         treeitem #tree-outline-tree:parts/three @301,379,758,30 lb="Part three" i=4
+          generic @325,387,14,14
+          text @345,386,59.86,16 t="Part three"
+         treeitem #tree-outline-tree:later @301,409,758,30 lb="Later chapters" i=5
+          image @309,417,14,14 deco
+          text @329,416,90.25,16 t="Later chapters"
+          text @433.25,417.5,28.19,13 t="loads"
+         treeitem #tree-outline-tree:later/a @301,439,758,30 lb="Seven" i=6
+          generic @325,447,14,14
+          text @345,446,37.01,16 t="Seven"
+         treeitem #tree-outline-tree:later/b @301,469,758,30 lb="Eight" i=7
+          generic @325,477,14,14
+          text @345,476,30.87,16 t="Eight"
+         treeitem #tree-outline-tree:later/c @301,499,758,30 lb="Nine" i=8
+          generic @325,507,14,14
+          text @345,506,27.57,16 t="Nine"
+         treeitem #tree-outline-tree:index @301,529,758,30 lb="Index" i=9
+          generic @309,537,14,14
+          text @329,536,32.66,16 t="Index"
+        text #tree-note @301,511,758,18 t="Files chosen: 1"
+      generic @301,541,758,40
+       generic @301,541,758,18
+        text @301,541,6.06,18 t="•"
+        text @315.06,541,743.94,18 t="on_load may answer later: the branch shows a spinner until set_children gives it items."
+       generic @301,563,758,18
+        text @301,563,6.06,18 t="•"
+        text @315.06,563,743.94,18 t="Drag a row, or Alt with Up and Down, to move it."
+      generic #tree-outline:code @301,593,758,36
+       button #tree-outline:code:header @301,593,758,36 lb="Code" tab
+        image #tree-outline:code:header:chevron @313,604,14,14 deco
+        text @335,603,712,16 t="Code"
+       generic #tree-outline:code:wrap @301,629,758,0
+     generic #tree-files @280,674,800,414
+      generic @301,695,758,42
+       heading @301,695,758,22 t="FileTree"
+       text @301,719,758,18 t="A tree that draws its items as files and folders, with several chosen at once."
+      generic @301,749,758,240
+       tree #tree-files-tree @301,749,758,240 lb="Project files" foc tab sc=0,0,0,120 ls=12,0,11
+        treeitem #tree-files-tree:assets @301,749,758,30 lb="assets" i=0
+         image @309,757,14,14 deco
+         image @329,756.5,15,15 deco
+         text @350,756,40.22,16 t="assets"
+        treeitem #tree-files-tree:assets/chime.wav @301,779,758,30 lb="chime.wav" i=1
+         generic @325,787,14,14
+         image @345,786.5,15,15 deco
+         text @366,786,62.94,16 t="chime.wav"
+         text @442.94,787.5,38.16,13 t="220 KB"
+        treeitem #tree-files-tree:assets/intro.mp4 @301,809,758,30 lb="intro.mp4" i=2
+         generic @325,817,14,14
+         image @345,816.5,15,15 deco
+         text @366,816,58.62,16 t="intro.mp4"
+         text @438.62,817.5,36.82,13 t="2.4 MB"
+        treeitem #tree-files-tree:assets/logo.png @301,839,758,30 lb="logo.png" i=3
+         generic @325,847,14,14
+         image @345,846.5,15,15 deco
+         text @366,846,53.14,16 t="logo.png"
+         text @433.14,847.5,30.02,13 t="18 KB"
+        treeitem #tree-files-tree:assets/theme.toml @301,869,758,30 lb="theme.toml" i=4
+         generic @325,877,14,14
+         image @345,876.5,15,15 deco
+         text @366,876,68.29,16 t="theme.toml"
+         text @448.29,877.5,22.93,13 t="1 KB"
+        treeitem #tree-files-tree:src @301,899,758,30 lb="src" i=5
+         image @309,907,14,14 deco
+         image @329,906.5,15,15 deco
+         text @350,906,18.61,16 t="src"
+        treeitem #tree-files-tree:src/ui @301,929,758,30 lb="ui" i=6
+         image @325,937,14,14 deco
+         image @345,936.5,15,15 deco
+         text @366,936,10.65,16 t="ui"
+        treeitem #tree-files-tree:src/data.json @301,959,758,30 lb="data.json" i=7
+         generic @325,967,14,14
+         image @345,966.5,15,15 deco
+         text @366,966,55.5,16 t="data.json"
+         text @435.5,967.5,32,13 t="48 KB"
+        treeitem #tree-files-tree:src/lib.rs @301,989,758,30 lb="lib.rs" i=8
+         generic @325,997,14,14
+         image @345,996.5,15,15 deco
+         text @366,996,29.39,16 t="lib.rs"
+         text @409.39,997.5,29.63,13 t="12 KB"
+        treeitem #tree-files-tree:src/main.rs @301,1019,758,30 lb="main.rs" i=9
+         generic @325,1027,14,14
+         image @345,1026.5,15,15 deco
+         text @366,1026,44.24,16 t="main.rs"
+         text @424.24,1027.5,24.72,13 t="3 KB"
+        treeitem #tree-files-tree:Cargo.toml @301,1049,758,30 lb="Cargo.toml" i=10
+         generic @309,1057,14,14
+         image @329,1056.5,15,15 deco
+         text @350,1056,66.47,16 t="Cargo.toml"
+         text @430.47,1057.5,22.93,13 t="1 KB"
+        treeitem #tree-files-tree:README.md @301,1079,758,30 lb="README.md" i=11
+         generic @309,1087,14,14
+         image @329,1086.5,15,15 deco
+         text @350,1086,76.02,16 t="README.md"
+         text @440.02,1087.5,24.91,13 t="4 KB"
+      generic @301,1001,758,18
+       generic @301,1001,758,18
+        text @301,1001,6.06,18 t="•"
+        text @315.06,1001,743.94,18 t="FileTree::sort puts folders first and orders names as people read them."
+      generic #tree-files:code @301,1031,758,36
+       button #tree-files:code:header @301,1031,758,36 lb="Code" tab
+        image #tree-files:code:header:chevron @313,1042,14,14 deco
+        text @335,1041,712,16 t="Code"
+       generic #tree-files:code:wrap @301,1067,758,0

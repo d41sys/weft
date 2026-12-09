@@ -16,7 +16,7 @@ const CHOICES: [SchemeChoice; 3] = [
     SchemeChoice::System,
 ];
 
-/// Light, dark or the system's appearance (Once UI's `ThemeSwitcher`): a [`Segmented`] of a sun,
+/// Light, dark or the system's appearance: a [`Segmented`] of a sun,
 /// a moon and a screen. A press asks the window for that scheme (`Act::set_scheme`) and then
 /// tells [`ThemeSwitcher::on_change`], where the app keeps the choice it shows. The arrow keys
 /// walk it as a radio group. Segments are keyed `<key>:0` (light), `<key>:1` (dark) and

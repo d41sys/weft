@@ -176,158 +176,153 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,793
-    generic #page-linear-gauge @280,68,800,777
-     generic @280,68,800,94
+   generic @272,60,816,791
+    generic #page-linear-gauge @280,68,800,775
+     generic @280,68,800,92
       heading @280,68,800,34 t="LinearGauge"
       text @280,110,800,22 t="A value on a straight bar with thresholds, for CPU, memory, quota or storage."
-      generic @280,140,800,22
-       generic @280,141,42.95,20
-        text @289,144.5,24.95,13 t="Data"
-       text @330.95,143,142.8,16 t="weft_kit::LinearGauge"
-       link #page-linear-gauge:once-ui @481.75,140,114.84,22 lb="Once UI docs" tab
-        generic @483.75,141,110.84,18
-         text @483.75,141,93.84,18 t="Once UI docs"
-         image @580.11,141.51,16.97,16.97 deco
-        generic @483.75,160,110.84,1
-     generic #linear-gauge-live @280,186,800,213
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Thresholds"
-       text @301,231,758,18 t="Past 70 % the ticks turn warning, past 90 % danger."
-      generic @301,261,758,69
-       generic @301,261,758,69
-        progressbar #linear-gauge-demo @301,261,758,29 lb="Cache quota"
-         generic @301,261,758,16
-          text @301,261,737.6,16 t="Cache quota"
-          text @1038.6,262.5,20.4,13 t="10%"
-         generic @301,283,758,7
-          generic @301,283,75.8,7
-          generic @376.8,283,682.2,7
-        generic @301,302,320,28
-         generic @301,314,320,4
-         generic #linear-gauge-value:fill @301,314,30,4
-         slider #linear-gauge-value @331,306,20,20 lb="Cache quota" foc tab
-         generic @351,316,270,0
-      generic #linear-gauge-live:code @301,342,758,36
-       button #linear-gauge-live:code:header @301,342,758,36 lb="Code" tab
-        image #linear-gauge-live:code:header:chevron @313,353,14,14 deco
-        text @335,352,712,16 t="Code"
-       generic #linear-gauge-live:code:wrap @301,378,758,0
-     generic #linear-gauge-variants @280,423,800,422
-      generic @301,444,758,22
-       heading @301,444,758,22 t="Ticks, segments and labels"
-      generic @301,478,758,268
-       generic @301,478,758,268
-        progressbar @301,478,758,29 lb="CPU budget"
-         generic @301,478,758,16
-          text @301,478,710.4,16 t="CPU budget"
-          text @1011.4,479.5,47.6,13 t="2.39 ms"
-         generic @301,500,758,7
-          generic @301,500,318.36,7
-          generic @619.36,500,439.64,7
-        progressbar @301,519,758,29 lb="Memory pressure"
-         generic @301,519,758,16
-          text @301,519,717.2,16 t="Memory pressure"
-          text @1018.2,520.5,40.8,13 t="56 MiB"
-         generic @301,541,758,7
-          generic @301,541,60.42,7
-          generic @364.42,541,60.42,7
-          generic @427.83,541,60.42,7
-          generic @491.25,541,60.42,7
-          generic @554.67,541,60.42,7
-          generic @618.08,541,60.42,7
-          generic @681.5,541,60.42,7
-          generic @744.92,541,60.42,7
-          generic @808.33,541,60.42,7
-          generic @871.75,541,60.42,7
-          generic @935.17,541,60.42,7
-          generic @998.58,541,60.42,7
-        progressbar @301,560,758,63 lb="Upload"
-         generic @301,560,758,16
-          text @301,560,737.6,16 t="Upload"
-          text @1038.6,561.5,20.4,13 t="55%"
-         generic @301,582,758,41
-          generic @301,582,758,24
-           generic @301,582,2,24
-           generic @333.87,582,2,24
-           generic @366.74,582,2,24
-           generic @399.61,582,2,24
-           generic @432.48,582,2,24
-           generic @465.35,582,2,24
-           generic @498.22,582,2,24
-           generic @531.09,582,2,24
-           generic @563.96,582,2,24
-           generic @596.83,582,2,24
-           generic @629.7,582,2,24
-           generic @662.57,582,2,24
-           generic @695.43,582,2,24
-           generic @728.3,582,2,24
-           generic @761.17,582,2,24
-           generic @794.04,582,2,24
-           generic @826.91,582,2,24
-           generic @859.78,582,2,24
-           generic @892.65,582,2,24
-           generic @925.52,582,2,24
-           generic @958.39,582,2,24
-           generic @991.26,582,2,24
-           generic @1024.13,582,2,24
-           generic @1057,582,2,24
-          generic @301,610,758,13
-           text @301,610,17.24,13 t="0%"
-           text @478.27,610,23.81,13 t="25%"
-           text @662.11,610,24.1,13 t="50%"
-           text @846.24,610,23.33,13 t="75%"
-           text @1029.6,610,29.4,13 t="100%"
-        progressbar @301,635,758,63 lb="Health"
-         generic @301,635,758,16
-          text @301,635,737.6,16 t="Health"
-          text @1038.6,636.5,20.4,13 t="66%"
-         generic @301,657,758,41
-          generic @301,657,758,13
-           text @301,657,24.27,13 t="Poor"
-           text @668.45,657,19.15,13 t="Fair"
-           text @1030.77,657,28.23,13 t="Good"
-          generic @301,674,758,24
-           generic @301,674,2,24
-           generic @327.07,674,2,24
-           generic @353.14,674,2,24
-           generic @379.21,674,2,24
-           generic @405.28,674,2,24
-           generic @431.34,674,2,24
-           generic @457.41,674,2,24
-           generic @483.48,674,2,24
-           generic @509.55,674,2,24
-           generic @535.62,674,2,24
-           generic @561.69,674,2,24
-           generic @587.76,674,2,24
-           generic @613.83,674,2,24
-           generic @639.9,674,2,24
-           generic @665.97,674,2,24
-           generic @692.03,674,2,24
-           generic @718.1,674,2,24
-           generic @744.17,674,2,24
-           generic @770.24,674,2,24
-           generic @796.31,674,2,24
-           generic @822.38,674,2,24
-           generic @848.45,674,2,24
-           generic @874.52,674,2,24
-           generic @900.59,674,2,24
-           generic @926.66,674,2,24
-           generic @952.72,674,2,24
-           generic @978.79,674,2,24
-           generic @1004.86,674,2,24
-           generic @1030.93,674,2,24
-           generic @1057,674,2,24
-        text @301,710,758,16 t="bar_only(true): the track alone"
-        progressbar @301,738,758,8 lb="Disk"
-         generic @301,738,234.98,8
-         generic @535.98,738,523.02,8
-      generic @301,758,758,18
-       generic @301,758,758,18
-        text @301,758,6.06,18 t="•"
-        text @315.06,758,743.94,18 t="Labels are written along ticks, so they need ticks(n)."
-      generic #linear-gauge-variants:code @301,788,758,36
-       button #linear-gauge-variants:code:header @301,788,758,36 lb="Code" tab
-        image #linear-gauge-variants:code:header:chevron @313,799,14,14 deco
-        text @335,798,712,16 t="Code"
-       generic #linear-gauge-variants:code:wrap @301,824,758,0
+      generic @280,140,800,20
+       generic @280,140,42.95,20
+        text @289,143.5,24.95,13 t="Data"
+       text @330.95,142,142.8,16 t="weft_kit::LinearGauge"
+     generic #linear-gauge-live @280,184,800,213
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Thresholds"
+       text @301,229,758,18 t="Past 70 % the ticks turn warning, past 90 % danger."
+      generic @301,259,758,69
+       generic @301,259,758,69
+        progressbar #linear-gauge-demo @301,259,758,29 lb="Cache quota"
+         generic @301,259,758,16
+          text @301,259,737.6,16 t="Cache quota"
+          text @1038.6,260.5,20.4,13 t="10%"
+         generic @301,281,758,7
+          generic @301,281,75.8,7
+          generic @376.8,281,682.2,7
+        generic @301,300,320,28
+         generic @301,312,320,4
+         generic #linear-gauge-value:fill @301,312,30,4
+         slider #linear-gauge-value @331,304,20,20 lb="Cache quota" foc tab
+         generic @351,314,270,0
+      generic #linear-gauge-live:code @301,340,758,36
+       button #linear-gauge-live:code:header @301,340,758,36 lb="Code" tab
+        image #linear-gauge-live:code:header:chevron @313,351,14,14 deco
+        text @335,350,712,16 t="Code"
+       generic #linear-gauge-live:code:wrap @301,376,758,0
+     generic #linear-gauge-variants @280,421,800,422
+      generic @301,442,758,22
+       heading @301,442,758,22 t="Ticks, segments and labels"
+      generic @301,476,758,268
+       generic @301,476,758,268
+        progressbar @301,476,758,29 lb="CPU budget"
+         generic @301,476,758,16
+          text @301,476,710.4,16 t="CPU budget"
+          text @1011.4,477.5,47.6,13 t="2.39 ms"
+         generic @301,498,758,7
+          generic @301,498,318.36,7
+          generic @619.36,498,439.64,7
+        progressbar @301,517,758,29 lb="Memory pressure"
+         generic @301,517,758,16
+          text @301,517,717.2,16 t="Memory pressure"
+          text @1018.2,518.5,40.8,13 t="56 MiB"
+         generic @301,539,758,7
+          generic @301,539,60.42,7
+          generic @364.42,539,60.42,7
+          generic @427.83,539,60.42,7
+          generic @491.25,539,60.42,7
+          generic @554.67,539,60.42,7
+          generic @618.08,539,60.42,7
+          generic @681.5,539,60.42,7
+          generic @744.92,539,60.42,7
+          generic @808.33,539,60.42,7
+          generic @871.75,539,60.42,7
+          generic @935.17,539,60.42,7
+          generic @998.58,539,60.42,7
+        progressbar @301,558,758,63 lb="Upload"
+         generic @301,558,758,16
+          text @301,558,737.6,16 t="Upload"
+          text @1038.6,559.5,20.4,13 t="55%"
+         generic @301,580,758,41
+          generic @301,580,758,24
+           generic @301,580,2,24
+           generic @333.87,580,2,24
+           generic @366.74,580,2,24
+           generic @399.61,580,2,24
+           generic @432.48,580,2,24
+           generic @465.35,580,2,24
+           generic @498.22,580,2,24
+           generic @531.09,580,2,24
+           generic @563.96,580,2,24
+           generic @596.83,580,2,24
+           generic @629.7,580,2,24
+           generic @662.57,580,2,24
+           generic @695.43,580,2,24
+           generic @728.3,580,2,24
+           generic @761.17,580,2,24
+           generic @794.04,580,2,24
+           generic @826.91,580,2,24
+           generic @859.78,580,2,24
+           generic @892.65,580,2,24
+           generic @925.52,580,2,24
+           generic @958.39,580,2,24
+           generic @991.26,580,2,24
+           generic @1024.13,580,2,24
+           generic @1057,580,2,24
+          generic @301,608,758,13
+           text @301,608,17.24,13 t="0%"
+           text @478.27,608,23.81,13 t="25%"
+           text @662.11,608,24.1,13 t="50%"
+           text @846.24,608,23.33,13 t="75%"
+           text @1029.6,608,29.4,13 t="100%"
+        progressbar @301,633,758,63 lb="Health"
+         generic @301,633,758,16
+          text @301,633,737.6,16 t="Health"
+          text @1038.6,634.5,20.4,13 t="66%"
+         generic @301,655,758,41
+          generic @301,655,758,13
+           text @301,655,24.27,13 t="Poor"
+           text @668.45,655,19.15,13 t="Fair"
+           text @1030.77,655,28.23,13 t="Good"
+          generic @301,672,758,24
+           generic @301,672,2,24
+           generic @327.07,672,2,24
+           generic @353.14,672,2,24
+           generic @379.21,672,2,24
+           generic @405.28,672,2,24
+           generic @431.34,672,2,24
+           generic @457.41,672,2,24
+           generic @483.48,672,2,24
+           generic @509.55,672,2,24
+           generic @535.62,672,2,24
+           generic @561.69,672,2,24
+           generic @587.76,672,2,24
+           generic @613.83,672,2,24
+           generic @639.9,672,2,24
+           generic @665.97,672,2,24
+           generic @692.03,672,2,24
+           generic @718.1,672,2,24
+           generic @744.17,672,2,24
+           generic @770.24,672,2,24
+           generic @796.31,672,2,24
+           generic @822.38,672,2,24
+           generic @848.45,672,2,24
+           generic @874.52,672,2,24
+           generic @900.59,672,2,24
+           generic @926.66,672,2,24
+           generic @952.72,672,2,24
+           generic @978.79,672,2,24
+           generic @1004.86,672,2,24
+           generic @1030.93,672,2,24
+           generic @1057,672,2,24
+        text @301,708,758,16 t="bar_only(true): the track alone"
+        progressbar @301,736,758,8 lb="Disk"
+         generic @301,736,234.98,8
+         generic @535.98,736,523.02,8
+      generic @301,756,758,18
+       generic @301,756,758,18
+        text @301,756,6.06,18 t="•"
+        text @315.06,756,743.94,18 t="Labels are written along ticks, so they need ticks(n)."
+      generic #linear-gauge-variants:code @301,786,758,36
+       button #linear-gauge-variants:code:header @301,786,758,36 lb="Code" tab
+        image #linear-gauge-variants:code:header:chevron @313,797,14,14 deco
+        text @335,796,712,16 t="Code"
+       generic #linear-gauge-variants:code:wrap @301,822,758,0

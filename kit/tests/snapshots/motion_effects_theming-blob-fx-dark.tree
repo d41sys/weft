@@ -132,103 +132,98 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,72
+  generic #content-scroll @272,60,816,828 sc=0,0,0,70
    generic #content-top @272,60,816,0
-   generic @272,60,816,900
-    generic #page-blob-fx @280,68,800,884
-     generic @280,68,800,94
+   generic @272,60,816,898
+    generic #page-blob-fx @280,68,800,882
+     generic @280,68,800,92
       heading @280,68,800,34 t="BlobFx"
-      text @280,110,800,22 t="Soft blobs of colour that wander and change shape (Once UI's BlobFx), for a lively background."
-      generic @280,140,800,22
-       generic @280,141,56.03,20
-        text @289,144.5,38.03,13 t="Effects"
-       text @344.03,143,108.8,16 t="weft_kit::BlobFx"
-       link #page-blob-fx:once-ui @460.83,140,114.84,22 lb="Once UI docs" tab
-        generic @462.83,141,110.84,18
-         text @462.83,141,93.84,18 t="Once UI docs"
-         image @559.19,141.51,16.97,16.97 deco
-        generic @462.83,160,110.84,1
-     generic #blob-fx-basic @280,186,800,458
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Wandering blobs"
-       text @301,231,758,18 t="Each blob wanders and swells on the renderer's clock: the view does not run while it plays."
-      generic @301,261,758,284
-       generic @301,261,758,284
-        generic #blob-fx-demo @301,261,758,240
-         generic @301,261,758,240
-          generic @680,261,0,0
-           generic #blob-fx-demo:blob-0-0-0 @286.27,339.48,167,167
-           generic #blob-fx-demo:blob-0-1-0 @273.52,359.78,103.54,103.54
-           generic #blob-fx-demo:blob-0-2-0 @301.24,338.89,83.5,83.5
-           generic #blob-fx-demo:blob-1-0-0 @410.32,298.44,158.1,158.1
-           generic #blob-fx-demo:blob-1-1-0 @402.49,349.83,98.02,98.02
-           generic #blob-fx-demo:blob-1-2-0 @495.73,349.98,79.05,79.05
-           generic #blob-fx-demo:blob-2-0-0 @459.98,316.1,178.44,178.44
-           generic #blob-fx-demo:blob-2-1-0 @445.89,360.24,110.63,110.63
-           generic #blob-fx-demo:blob-2-2-0 @557.86,355.33,89.22,89.22
-           generic #blob-fx-demo:blob-3-0-0 @565.21,317.02,139.47,139.47
-           generic #blob-fx-demo:blob-3-1-0 @553.67,348.45,86.47,86.47
-           generic #blob-fx-demo:blob-3-2-0 @615.19,312.87,69.74,69.74
-           generic #blob-fx-demo:blob-4-0-0 @640.3,270.76,172.16,172.16
-           generic #blob-fx-demo:blob-4-1-0 @677.22,350.62,106.74,106.74
-           generic #blob-fx-demo:blob-4-2-0 @722.89,280.59,86.08,86.08
-           generic #blob-fx-demo:blob-5-0-0 @741.18,278.99,173.53,173.53
-           generic #blob-fx-demo:blob-5-1-0 @729.76,294.47,107.59,107.59
-           generic #blob-fx-demo:blob-5-2-0 @805.53,370.02,86.76,86.76
-           generic #blob-fx-demo:blob-6-0-0 @849.93,320.09,174.18,174.18
-           generic #blob-fx-demo:blob-6-1-0 @929.99,343.77,107.99,107.99
-           generic #blob-fx-demo:blob-6-2-0 @944.5,352.37,87.09,87.09
-           generic #blob-fx-demo:blob-7-0-0 @827.99,309.87,141.73,141.73
-           generic #blob-fx-demo:blob-7-1-0 @815.95,336.16,87.87,87.87
-           generic #blob-fx-demo:blob-7-2-0 @867.64,387.61,70.86,70.86
-         generic @301,261,758,240
-         generic @301,261,758,240
-          generic @564.11,353,231.78,56
-           heading @564.11,353,231.78,34 t="Lively"
-           text @564.11,391,231.78,18 t="Three round parts melt into each blob."
-        generic @301,513,758,32
-         button #blob-fx-play @301,513,70.06,32 lb="Play" tab
-          image @313,522,14,14 deco
-          text @333,521,26.06,16 t="Play"
-         button #blob-fx-shuffle @387.06,513,109.21,32 lb="New blobs" tab
-          image @399.06,522,14,14 deco
-          text @419.06,521,65.21,16 t="New blobs"
-         radiogroup #blob-fx-count @512.27,513,178,32 lb="Blobs"
-          radio #blob-fx-count:0 @516.27,517,56,24 lb="3" ck=false tab
-           text @540.13,521,8.27,16 t="3"
-          radio #blob-fx-count:1 @573.27,517,56,24 lb="5" ck=false tab
-           text @597.18,521,8.18,16 t="5"
-          radio #blob-fx-count:2 @630.27,517,56,24 lb="8" ck tab
-           generic #blob-fx-count:pill:2 @630.27,517,56,24
-           text @653.93,521,8.68,16 t="8"
-      generic @301,557,758,18
-       generic @301,557,758,18
-        text @301,557,6.06,18 t="•"
-        text @315.06,557,743.94,18 t="Set playing(false) when it is out of view and the window sleeps."
-      generic #blob-fx-basic:code @301,587,758,36
-       button #blob-fx-basic:code:header @301,587,758,36 lb="Code" tab
-        image #blob-fx-basic:code:header:chevron @313,598,14,14 deco
-        text @335,597,712,16 t="Code"
-       generic #blob-fx-basic:code:wrap @301,623,758,0
-     generic #blob-fx-palette @280,668,800,284
-      generic @301,689,758,22
-       heading @301,689,758,22 t="Your palette"
-      generic @301,723,758,160
-       generic #blob-fx-warm @301,723,758,160
-        generic @301,723,758,160
-         generic @680,723,0,0
-          generic #blob-fx-warm:blob-0-0-0 @417.33,745.2,95.18,95.18
-          generic #blob-fx-warm:blob-0-1-0 @409.98,769.48,59.01,59.01
-          generic #blob-fx-warm:blob-0-2-0 @430.36,795.44,47.59,47.59
-          generic #blob-fx-warm:blob-1-0-0 @572.36,751.75,95.37,95.37
-          generic #blob-fx-warm:blob-1-1-0 @610.91,753.42,59.13,59.13
-          generic #blob-fx-warm:blob-1-2-0 @593.69,804.09,47.68,47.68
-          generic #blob-fx-warm:blob-2-0-0 @799.15,726.76,101.75,101.75
-          generic #blob-fx-warm:blob-2-1-0 @839.82,764.2,63.09,63.09
-          generic #blob-fx-warm:blob-2-2-0 @842.63,776.82,50.88,50.88
-        generic @301,723,758,160
-      generic #blob-fx-palette:code @301,895,758,36
-       button #blob-fx-palette:code:header @301,895,758,36 lb="Code" tab
-        image #blob-fx-palette:code:header:chevron @313,906,14,14 deco
-        text @335,905,712,16 t="Code"
-       generic #blob-fx-palette:code:wrap @301,931,758,0
+      text @280,110,800,22 t="Soft blobs of colour that wander and change shape, for a lively background."
+      generic @280,140,800,20
+       generic @280,140,56.03,20
+        text @289,143.5,38.03,13 t="Effects"
+       text @344.03,142,108.8,16 t="weft_kit::BlobFx"
+     generic #blob-fx-basic @280,184,800,458
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Wandering blobs"
+       text @301,229,758,18 t="Each blob wanders and swells on the renderer's clock: the view does not run while it plays."
+      generic @301,259,758,284
+       generic @301,259,758,284
+        generic #blob-fx-demo @301,259,758,240
+         generic @301,259,758,240
+          generic @680,259,0,0
+           generic #blob-fx-demo:blob-0-0-0 @286.27,337.48,167,167
+           generic #blob-fx-demo:blob-0-1-0 @273.52,357.78,103.54,103.54
+           generic #blob-fx-demo:blob-0-2-0 @301.24,336.89,83.5,83.5
+           generic #blob-fx-demo:blob-1-0-0 @410.32,296.44,158.1,158.1
+           generic #blob-fx-demo:blob-1-1-0 @402.49,347.83,98.02,98.02
+           generic #blob-fx-demo:blob-1-2-0 @495.73,347.98,79.05,79.05
+           generic #blob-fx-demo:blob-2-0-0 @459.98,314.1,178.44,178.44
+           generic #blob-fx-demo:blob-2-1-0 @445.89,358.24,110.63,110.63
+           generic #blob-fx-demo:blob-2-2-0 @557.86,353.33,89.22,89.22
+           generic #blob-fx-demo:blob-3-0-0 @565.21,315.02,139.47,139.47
+           generic #blob-fx-demo:blob-3-1-0 @553.67,346.45,86.47,86.47
+           generic #blob-fx-demo:blob-3-2-0 @615.19,310.87,69.74,69.74
+           generic #blob-fx-demo:blob-4-0-0 @640.3,268.76,172.16,172.16
+           generic #blob-fx-demo:blob-4-1-0 @677.22,348.62,106.74,106.74
+           generic #blob-fx-demo:blob-4-2-0 @722.89,278.59,86.08,86.08
+           generic #blob-fx-demo:blob-5-0-0 @741.18,276.99,173.53,173.53
+           generic #blob-fx-demo:blob-5-1-0 @729.76,292.47,107.59,107.59
+           generic #blob-fx-demo:blob-5-2-0 @805.53,368.02,86.76,86.76
+           generic #blob-fx-demo:blob-6-0-0 @849.93,318.09,174.18,174.18
+           generic #blob-fx-demo:blob-6-1-0 @929.99,341.77,107.99,107.99
+           generic #blob-fx-demo:blob-6-2-0 @944.5,350.37,87.09,87.09
+           generic #blob-fx-demo:blob-7-0-0 @827.99,307.87,141.73,141.73
+           generic #blob-fx-demo:blob-7-1-0 @815.95,334.16,87.87,87.87
+           generic #blob-fx-demo:blob-7-2-0 @867.64,385.61,70.86,70.86
+         generic @301,259,758,240
+         generic @301,259,758,240
+          generic @564.11,351,231.78,56
+           heading @564.11,351,231.78,34 t="Lively"
+           text @564.11,389,231.78,18 t="Three round parts melt into each blob."
+        generic @301,511,758,32
+         button #blob-fx-play @301,511,70.06,32 lb="Play" tab
+          image @313,520,14,14 deco
+          text @333,519,26.06,16 t="Play"
+         button #blob-fx-shuffle @387.06,511,109.21,32 lb="New blobs" tab
+          image @399.06,520,14,14 deco
+          text @419.06,519,65.21,16 t="New blobs"
+         radiogroup #blob-fx-count @512.27,511,178,32 lb="Blobs"
+          radio #blob-fx-count:0 @516.27,515,56,24 lb="3" ck=false tab
+           text @540.13,519,8.27,16 t="3"
+          radio #blob-fx-count:1 @573.27,515,56,24 lb="5" ck=false tab
+           text @597.18,519,8.18,16 t="5"
+          radio #blob-fx-count:2 @630.27,515,56,24 lb="8" ck tab
+           generic #blob-fx-count:pill:2 @630.27,515,56,24
+           text @653.93,519,8.68,16 t="8"
+      generic @301,555,758,18
+       generic @301,555,758,18
+        text @301,555,6.06,18 t="•"
+        text @315.06,555,743.94,18 t="Set playing(false) when it is out of view and the window sleeps."
+      generic #blob-fx-basic:code @301,585,758,36
+       button #blob-fx-basic:code:header @301,585,758,36 lb="Code" tab
+        image #blob-fx-basic:code:header:chevron @313,596,14,14 deco
+        text @335,595,712,16 t="Code"
+       generic #blob-fx-basic:code:wrap @301,621,758,0
+     generic #blob-fx-palette @280,666,800,284
+      generic @301,687,758,22
+       heading @301,687,758,22 t="Your palette"
+      generic @301,721,758,160
+       generic #blob-fx-warm @301,721,758,160
+        generic @301,721,758,160
+         generic @680,721,0,0
+          generic #blob-fx-warm:blob-0-0-0 @417.33,743.2,95.18,95.18
+          generic #blob-fx-warm:blob-0-1-0 @409.98,767.48,59.01,59.01
+          generic #blob-fx-warm:blob-0-2-0 @430.36,793.44,47.59,47.59
+          generic #blob-fx-warm:blob-1-0-0 @572.36,749.75,95.37,95.37
+          generic #blob-fx-warm:blob-1-1-0 @610.91,751.42,59.13,59.13
+          generic #blob-fx-warm:blob-1-2-0 @593.69,802.09,47.68,47.68
+          generic #blob-fx-warm:blob-2-0-0 @799.15,724.76,101.75,101.75
+          generic #blob-fx-warm:blob-2-1-0 @839.82,762.2,63.09,63.09
+          generic #blob-fx-warm:blob-2-2-0 @842.63,774.82,50.88,50.88
+        generic @301,721,758,160
+      generic #blob-fx-palette:code @301,893,758,36
+       button #blob-fx-palette:code:header @301,893,758,36 lb="Code" tab
+        image #blob-fx-palette:code:header:chevron @313,904,14,14 deco
+        text @335,903,712,16 t="Code"
+       generic #blob-fx-palette:code:wrap @301,929,758,0

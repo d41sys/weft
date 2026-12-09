@@ -1,4 +1,4 @@
-//! [`OptionRow`]: the one row of a menu or a list of options (Once UI's `Option`). A
+//! [`OptionRow`]: the one row of a menu or a list of options. A
 //! [`ContextMenu`](crate::ContextMenu), a [`Select`](crate::Select), a
 //! [`Combobox`](crate::Combobox), a [`Command`](crate::Command) menu and a
 //! [`PopupList`](crate::PopupList) draw their rows with it.

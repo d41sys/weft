@@ -315,7 +315,6 @@ pub fn waveform(s: &App, cx: &Cx) -> El<App> {
 pub fn peer_cursor(s: &App, cx: &Cx) -> El<App> {
     let so = &s.modules_blocks.modules_b.studio;
     DocPage::of("peer-cursor")
-        .once_ui("components/peerCursor")
         .example(
             Example::new(
                 "peer-cursor-stage",

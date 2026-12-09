@@ -104,22 +104,17 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 hov sc=0,596,0,596 end
-   generic #content-top @272,-536,816,0
-   generic @272,-536,816,1424 hov
-    generic #page-scroller @280,-528,800,1408 hov
-     generic @280,-528,800,94
-      heading @280,-528,800,34 t="Scroller"
-      text @280,-486,800,22 t="A strip of items that scrolls (Once UI's Scroller)."
-      generic @280,-456,800,22
-       generic @280,-455,65.11,20
-        text @289,-451.5,47.11,13 t="Scrolling"
-       text @353.11,-453,122.4,16 t="weft_kit::Scroller"
-       link #page-scroller:once-ui @483.5,-456,114.84,22 lb="Once UI docs" tab
-        generic @485.5,-455,110.84,18
-         text @485.5,-455,93.84,18 t="Once UI docs"
-         image @581.86,-454.49,16.97,16.97 deco
-        generic @485.5,-436,110.84,1
+  generic #content-scroll @272,60,816,828 hov sc=0,594,0,594 end
+   generic #content-top @272,-534,816,0
+   generic @272,-534,816,1422 hov
+    generic #page-scroller @280,-526,800,1406 hov
+     generic @280,-526,800,92
+      heading @280,-526,800,34 t="Scroller"
+      text @280,-484,800,22 t="A strip of items that scrolls."
+      generic @280,-454,800,20
+       generic @280,-454,65.11,20
+        text @289,-450.5,47.11,13 t="Scrolling"
+       text @353.11,-452,122.4,16 t="weft_kit::Scroller"
      generic #scroller-arrows @280,-410,800,270
       generic @301,-389,758,42
        heading @301,-389,758,22 t="Arrows and fades"

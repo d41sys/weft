@@ -134,128 +134,123 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,488 hov
-    generic #page-holo-fx @280,68,800,472 hov
-     generic @280,68,800,94
+   generic @272,60,816,486 hov
+    generic #page-holo-fx @280,68,800,470 hov
+     generic @280,68,800,92
       heading @280,68,800,34 t="HoloFx"
-      text @280,110,800,22 t="A holographic sheen (Once UI's HoloFx)."
-      generic @280,140,800,22
-       generic @280,141,56.03,20
-        text @289,144.5,38.03,13 t="Effects"
-       text @344.03,143,108.8,16 t="weft_kit::HoloFx"
-       link #page-holo-fx:once-ui @460.83,140,114.84,22 lb="Once UI docs" tab
-        generic @462.83,141,110.84,18
-         text @462.83,141,93.84,18 t="Once UI docs"
-         image @559.19,141.51,16.97,16.97 deco
-        generic @462.83,160,110.84,1
-     generic #holo-fx-basic @280,186,800,354 hov
-      generic @301,207,758,42
-       heading @301,207,758,22 t="A foil card"
-       text @301,231,758,18 t="A rainbow and a fine grain over the card, turning with the pointer."
-      generic @301,261,758,180 hov
-       generic @301,261,758,180 hov
-        generic @301,261,758,150 hov
-         generic #holo-fx-card @301,261,260,150 hov
-          generic @301,261,260,150
-           generic @318,278,226,52
-            heading @318,278,226,26 t="Founder pass"
-            text @318,312,226,18 t="No. 0001 · weft"
-          generic #holo-fx-card:sheen @301,261,260,150
-           generic #holo-fx-card:foil @171.5,194.5,540,290
-           image @301,261,260,150 deco trim_end=1 trim_start=0
-           generic #holo-fx-card:streak @177.63,196.25,540,290
-           generic @301,261,260,150
-          generic #holo-fx-card:zones @301,261,260,150 hov
-           generic @301,261,260,18.75
-            generic #holo-fx-card:zone-0-0 @301,261,32.5,18.75
-            generic #holo-fx-card:zone-1-0 @333.5,261,32.5,18.75
-            generic #holo-fx-card:zone-2-0 @366,261,32.5,18.75
-            generic #holo-fx-card:zone-3-0 @398.5,261,32.5,18.75
-            generic #holo-fx-card:zone-4-0 @431,261,32.5,18.75
-            generic #holo-fx-card:zone-5-0 @463.5,261,32.5,18.75
-            generic #holo-fx-card:zone-6-0 @496,261,32.5,18.75
-            generic #holo-fx-card:zone-7-0 @528.5,261,32.5,18.75
-           generic @301,279.75,260,18.75
-            generic #holo-fx-card:zone-0-1 @301,279.75,32.5,18.75
-            generic #holo-fx-card:zone-1-1 @333.5,279.75,32.5,18.75
-            generic #holo-fx-card:zone-2-1 @366,279.75,32.5,18.75
-            generic #holo-fx-card:zone-3-1 @398.5,279.75,32.5,18.75
-            generic #holo-fx-card:zone-4-1 @431,279.75,32.5,18.75
-            generic #holo-fx-card:zone-5-1 @463.5,279.75,32.5,18.75
-            generic #holo-fx-card:zone-6-1 @496,279.75,32.5,18.75
-            generic #holo-fx-card:zone-7-1 @528.5,279.75,32.5,18.75
-           generic @301,298.5,260,18.75
-            generic #holo-fx-card:zone-0-2 @301,298.5,32.5,18.75
-            generic #holo-fx-card:zone-1-2 @333.5,298.5,32.5,18.75
-            generic #holo-fx-card:zone-2-2 @366,298.5,32.5,18.75
-            generic #holo-fx-card:zone-3-2 @398.5,298.5,32.5,18.75
-            generic #holo-fx-card:zone-4-2 @431,298.5,32.5,18.75
-            generic #holo-fx-card:zone-5-2 @463.5,298.5,32.5,18.75
-            generic #holo-fx-card:zone-6-2 @496,298.5,32.5,18.75
-            generic #holo-fx-card:zone-7-2 @528.5,298.5,32.5,18.75
-           generic @301,317.25,260,18.75
-            generic #holo-fx-card:zone-0-3 @301,317.25,32.5,18.75
-            generic #holo-fx-card:zone-1-3 @333.5,317.25,32.5,18.75
-            generic #holo-fx-card:zone-2-3 @366,317.25,32.5,18.75
-            generic #holo-fx-card:zone-3-3 @398.5,317.25,32.5,18.75
-            generic #holo-fx-card:zone-4-3 @431,317.25,32.5,18.75
-            generic #holo-fx-card:zone-5-3 @463.5,317.25,32.5,18.75
-            generic #holo-fx-card:zone-6-3 @496,317.25,32.5,18.75
-            generic #holo-fx-card:zone-7-3 @528.5,317.25,32.5,18.75
-           generic @301,336,260,18.75 hov
-            generic #holo-fx-card:zone-0-4 @301,336,32.5,18.75
-            generic #holo-fx-card:zone-1-4 @333.5,336,32.5,18.75
-            generic #holo-fx-card:zone-2-4 @366,336,32.5,18.75
-            generic #holo-fx-card:zone-3-4 @398.5,336,32.5,18.75
-            generic #holo-fx-card:zone-4-4 @431,336,32.5,18.75 hov
-            generic #holo-fx-card:zone-5-4 @463.5,336,32.5,18.75
-            generic #holo-fx-card:zone-6-4 @496,336,32.5,18.75
-            generic #holo-fx-card:zone-7-4 @528.5,336,32.5,18.75
-           generic @301,354.75,260,18.75
-            generic #holo-fx-card:zone-0-5 @301,354.75,32.5,18.75
-            generic #holo-fx-card:zone-1-5 @333.5,354.75,32.5,18.75
-            generic #holo-fx-card:zone-2-5 @366,354.75,32.5,18.75
-            generic #holo-fx-card:zone-3-5 @398.5,354.75,32.5,18.75
-            generic #holo-fx-card:zone-4-5 @431,354.75,32.5,18.75
-            generic #holo-fx-card:zone-5-5 @463.5,354.75,32.5,18.75
-            generic #holo-fx-card:zone-6-5 @496,354.75,32.5,18.75
-            generic #holo-fx-card:zone-7-5 @528.5,354.75,32.5,18.75
-           generic @301,373.5,260,18.75
-            generic #holo-fx-card:zone-0-6 @301,373.5,32.5,18.75
-            generic #holo-fx-card:zone-1-6 @333.5,373.5,32.5,18.75
-            generic #holo-fx-card:zone-2-6 @366,373.5,32.5,18.75
-            generic #holo-fx-card:zone-3-6 @398.5,373.5,32.5,18.75
-            generic #holo-fx-card:zone-4-6 @431,373.5,32.5,18.75
-            generic #holo-fx-card:zone-5-6 @463.5,373.5,32.5,18.75
-            generic #holo-fx-card:zone-6-6 @496,373.5,32.5,18.75
-            generic #holo-fx-card:zone-7-6 @528.5,373.5,32.5,18.75
-           generic @301,392.25,260,18.75
-            generic #holo-fx-card:zone-0-7 @301,392.25,32.5,18.75
-            generic #holo-fx-card:zone-1-7 @333.5,392.25,32.5,18.75
-            generic #holo-fx-card:zone-2-7 @366,392.25,32.5,18.75
-            generic #holo-fx-card:zone-3-7 @398.5,392.25,32.5,18.75
-            generic #holo-fx-card:zone-4-7 @431,392.25,32.5,18.75
-            generic #holo-fx-card:zone-5-7 @463.5,392.25,32.5,18.75
-            generic #holo-fx-card:zone-6-7 @496,392.25,32.5,18.75
-            generic #holo-fx-card:zone-7-7 @528.5,392.25,32.5,18.75
-         generic #holo-fx-still @585,261,260,150
-          generic @585,261,260,150
-           generic @602,278,226,52
-            heading @602,278,226,26 t="At rest"
-            text @602,312,226,18 t="Unbound, the sheen holds still."
-          generic #holo-fx-still:sheen @585,261,260,150
-           generic #holo-fx-still:foil @411.4,174.2,540,290
-           image @585,261,260,150 deco trim_end=1 trim_start=0
-           generic #holo-fx-still:streak @391.8,165.8,540,290
-           generic @585,261,260,150
-        generic @301,423,758,18
-         text #holo-fx-note @301,423,125.51,18 t="Pointer at 56%, 56%"
-      generic @301,453,758,18
-       generic @301,453,758,18
-        text @301,453,6.06,18 t="•"
-        text @315.06,453,743.94,18 t="The view runs again only when the pointer crosses into another zone."
-      generic #holo-fx-basic:code @301,483,758,36
-       button #holo-fx-basic:code:header @301,483,758,36 lb="Code" tab
-        image #holo-fx-basic:code:header:chevron @313,494,14,14 deco
-        text @335,493,712,16 t="Code"
-       generic #holo-fx-basic:code:wrap @301,519,758,0
+      text @280,110,800,22 t="A holographic sheen."
+      generic @280,140,800,20
+       generic @280,140,56.03,20
+        text @289,143.5,38.03,13 t="Effects"
+       text @344.03,142,108.8,16 t="weft_kit::HoloFx"
+     generic #holo-fx-basic @280,184,800,354 hov
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A foil card"
+       text @301,229,758,18 t="A rainbow and a fine grain over the card, turning with the pointer."
+      generic @301,259,758,180 hov
+       generic @301,259,758,180 hov
+        generic @301,259,758,150 hov
+         generic #holo-fx-card @301,259,260,150 hov
+          generic @301,259,260,150
+           generic @318,276,226,52
+            heading @318,276,226,26 t="Founder pass"
+            text @318,310,226,18 t="No. 0001 · weft"
+          generic #holo-fx-card:sheen @301,259,260,150
+           generic #holo-fx-card:foil @171.5,192.5,540,290
+           image @301,259,260,150 deco trim_end=1 trim_start=0
+           generic #holo-fx-card:streak @177.63,194.25,540,290
+           generic @301,259,260,150
+          generic #holo-fx-card:zones @301,259,260,150 hov
+           generic @301,259,260,18.75
+            generic #holo-fx-card:zone-0-0 @301,259,32.5,18.75
+            generic #holo-fx-card:zone-1-0 @333.5,259,32.5,18.75
+            generic #holo-fx-card:zone-2-0 @366,259,32.5,18.75
+            generic #holo-fx-card:zone-3-0 @398.5,259,32.5,18.75
+            generic #holo-fx-card:zone-4-0 @431,259,32.5,18.75
+            generic #holo-fx-card:zone-5-0 @463.5,259,32.5,18.75
+            generic #holo-fx-card:zone-6-0 @496,259,32.5,18.75
+            generic #holo-fx-card:zone-7-0 @528.5,259,32.5,18.75
+           generic @301,277.75,260,18.75
+            generic #holo-fx-card:zone-0-1 @301,277.75,32.5,18.75
+            generic #holo-fx-card:zone-1-1 @333.5,277.75,32.5,18.75
+            generic #holo-fx-card:zone-2-1 @366,277.75,32.5,18.75
+            generic #holo-fx-card:zone-3-1 @398.5,277.75,32.5,18.75
+            generic #holo-fx-card:zone-4-1 @431,277.75,32.5,18.75
+            generic #holo-fx-card:zone-5-1 @463.5,277.75,32.5,18.75
+            generic #holo-fx-card:zone-6-1 @496,277.75,32.5,18.75
+            generic #holo-fx-card:zone-7-1 @528.5,277.75,32.5,18.75
+           generic @301,296.5,260,18.75
+            generic #holo-fx-card:zone-0-2 @301,296.5,32.5,18.75
+            generic #holo-fx-card:zone-1-2 @333.5,296.5,32.5,18.75
+            generic #holo-fx-card:zone-2-2 @366,296.5,32.5,18.75
+            generic #holo-fx-card:zone-3-2 @398.5,296.5,32.5,18.75
+            generic #holo-fx-card:zone-4-2 @431,296.5,32.5,18.75
+            generic #holo-fx-card:zone-5-2 @463.5,296.5,32.5,18.75
+            generic #holo-fx-card:zone-6-2 @496,296.5,32.5,18.75
+            generic #holo-fx-card:zone-7-2 @528.5,296.5,32.5,18.75
+           generic @301,315.25,260,18.75
+            generic #holo-fx-card:zone-0-3 @301,315.25,32.5,18.75
+            generic #holo-fx-card:zone-1-3 @333.5,315.25,32.5,18.75
+            generic #holo-fx-card:zone-2-3 @366,315.25,32.5,18.75
+            generic #holo-fx-card:zone-3-3 @398.5,315.25,32.5,18.75
+            generic #holo-fx-card:zone-4-3 @431,315.25,32.5,18.75
+            generic #holo-fx-card:zone-5-3 @463.5,315.25,32.5,18.75
+            generic #holo-fx-card:zone-6-3 @496,315.25,32.5,18.75
+            generic #holo-fx-card:zone-7-3 @528.5,315.25,32.5,18.75
+           generic @301,334,260,18.75 hov
+            generic #holo-fx-card:zone-0-4 @301,334,32.5,18.75
+            generic #holo-fx-card:zone-1-4 @333.5,334,32.5,18.75
+            generic #holo-fx-card:zone-2-4 @366,334,32.5,18.75
+            generic #holo-fx-card:zone-3-4 @398.5,334,32.5,18.75
+            generic #holo-fx-card:zone-4-4 @431,334,32.5,18.75 hov
+            generic #holo-fx-card:zone-5-4 @463.5,334,32.5,18.75
+            generic #holo-fx-card:zone-6-4 @496,334,32.5,18.75
+            generic #holo-fx-card:zone-7-4 @528.5,334,32.5,18.75
+           generic @301,352.75,260,18.75
+            generic #holo-fx-card:zone-0-5 @301,352.75,32.5,18.75
+            generic #holo-fx-card:zone-1-5 @333.5,352.75,32.5,18.75
+            generic #holo-fx-card:zone-2-5 @366,352.75,32.5,18.75
+            generic #holo-fx-card:zone-3-5 @398.5,352.75,32.5,18.75
+            generic #holo-fx-card:zone-4-5 @431,352.75,32.5,18.75
+            generic #holo-fx-card:zone-5-5 @463.5,352.75,32.5,18.75
+            generic #holo-fx-card:zone-6-5 @496,352.75,32.5,18.75
+            generic #holo-fx-card:zone-7-5 @528.5,352.75,32.5,18.75
+           generic @301,371.5,260,18.75
+            generic #holo-fx-card:zone-0-6 @301,371.5,32.5,18.75
+            generic #holo-fx-card:zone-1-6 @333.5,371.5,32.5,18.75
+            generic #holo-fx-card:zone-2-6 @366,371.5,32.5,18.75
+            generic #holo-fx-card:zone-3-6 @398.5,371.5,32.5,18.75
+            generic #holo-fx-card:zone-4-6 @431,371.5,32.5,18.75
+            generic #holo-fx-card:zone-5-6 @463.5,371.5,32.5,18.75
+            generic #holo-fx-card:zone-6-6 @496,371.5,32.5,18.75
+            generic #holo-fx-card:zone-7-6 @528.5,371.5,32.5,18.75
+           generic @301,390.25,260,18.75
+            generic #holo-fx-card:zone-0-7 @301,390.25,32.5,18.75
+            generic #holo-fx-card:zone-1-7 @333.5,390.25,32.5,18.75
+            generic #holo-fx-card:zone-2-7 @366,390.25,32.5,18.75
+            generic #holo-fx-card:zone-3-7 @398.5,390.25,32.5,18.75
+            generic #holo-fx-card:zone-4-7 @431,390.25,32.5,18.75
+            generic #holo-fx-card:zone-5-7 @463.5,390.25,32.5,18.75
+            generic #holo-fx-card:zone-6-7 @496,390.25,32.5,18.75
+            generic #holo-fx-card:zone-7-7 @528.5,390.25,32.5,18.75
+         generic #holo-fx-still @585,259,260,150
+          generic @585,259,260,150
+           generic @602,276,226,52
+            heading @602,276,226,26 t="At rest"
+            text @602,310,226,18 t="Unbound, the sheen holds still."
+          generic #holo-fx-still:sheen @585,259,260,150
+           generic #holo-fx-still:foil @411.4,172.2,540,290
+           image @585,259,260,150 deco trim_end=1 trim_start=0
+           generic #holo-fx-still:streak @391.8,163.8,540,290
+           generic @585,259,260,150
+        generic @301,421,758,18
+         text #holo-fx-note @301,421,125.51,18 t="Pointer at 56%, 56%"
+      generic @301,451,758,18
+       generic @301,451,758,18
+        text @301,451,6.06,18 t="•"
+        text @315.06,451,743.94,18 t="The view runs again only when the pointer crosses into another zone."
+      generic #holo-fx-basic:code @301,481,758,36
+       button #holo-fx-basic:code:header @301,481,758,36 lb="Code" tab
+        image #holo-fx-basic:code:header:chevron @313,492,14,14 deco
+        text @335,491,712,16 t="Code"
+       generic #holo-fx-basic:code:wrap @301,517,758,0

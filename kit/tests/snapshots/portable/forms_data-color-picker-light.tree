@@ -192,84 +192,79 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,225
+  generic #content-scroll @272,60,816,828 sc=0,0,0,222
    generic #content-top @272,60,816,0
-   generic @272,60,816,1053
-    generic #page-color-picker @280,68,800,1037
-     generic @280,68,800,95
+   generic @272,60,816,1050
+    generic #page-color-picker @280,68,800,1034
+     generic @280,68,800,92
       heading @280,68,800,34 t="ColorPicker"
       text @280,110,800,22 t="A colour picked on a pad and a hue bar."
-      generic @280,140,800,23
-       generic @280,141.5,90.56,20
-        text @289,144.5,72.56,14 t="Form controls"
-       text @378.56,143.5,107.06,16 t="weft_kit::ColorPicker"
-       link #page-color-picker:once-ui @493.62,140,117.25,23 lb="Once UI docs" tab
-        generic @495.62,141,113.25,19
-         text @495.62,141,96.25,19 t="Once UI docs"
-         image @594.38,142.01,16.97,16.97 deco
-        generic @495.62,161,113.25,1
-     generic #color-picker-basic @280,187,800,475
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Area, hue and presets"
-       text @301,232,758,18 t="Saturation and brightness in the area, hue on the track, the theme's colours under them."
-      generic @301,262,758,301
-       generic @301,262,758,301
-        group #color-picker-brand @301,262,260,271 lb="Brand colour"
-         slider #color-picker-brand:sv @314,275,236,153 lb="Saturation and value" tab
-          generic @314,275,236,153
-          generic @482.07,276,14,14
-         slider #color-picker-brand:hue @314,438,236,14 lb="Hue" tab
-          generic @536,438,14,14
-         generic @314,462,234,28
-          generic @314,462,28,28
-          generic @350,462,198,28
-           text @359,469,47.37,14 t="#F43F5E"
-         generic @314,500,234,20
-          button #color-picker-brand:sw0 @314,500,20,20 lb="#4F46E5" tab
-          button #color-picker-brand:sw1 @340,500,20,20 lb="#0EA5E9" tab
-          button #color-picker-brand:sw2 @366,500,20,20 lb="#14B8A6" tab
-          button #color-picker-brand:sw3 @392,500,20,20 lb="#84CC16" tab
-          button #color-picker-brand:sw4 @418,500,20,20 lb="#F59E0B" tab
-          button #color-picker-brand:sw5 @444,500,20,20 lb="#F43F5E" tab
-        text #color-picker-readout @301,545,758,18 t="Hex #F43F5E"
-      generic @301,575,758,18
-       generic @301,575,758,18
-        text @301,575,7.31,18 t="•"
-        text @316.31,575,742.69,18 t="The area and the tracks take the arrow keys as well as the pointer."
-      generic #color-picker-basic:code @301,605,758,36
-       button #color-picker-basic:code:header @301,605,758,36 lb="Code" tab
-        image #color-picker-basic:code:header:chevron @313,616,14,14 deco
-        text @335,615,712,16 t="Code"
-       generic #color-picker-basic:code:wrap @301,641,758,0
-     generic #color-picker-alpha @280,686,800,419
-      generic @301,707,758,22
-       heading @301,707,758,22 t="With opacity"
-      generic @301,741,758,295
-       group #color-picker-overlay @301,741,260,295 lb="Overlay"
-        slider #color-picker-overlay:sv @314,754,236,153 lb="Saturation and value" tab
-         generic @314,754,236,153
-         generic @495.8,785.25,14,14
-        slider #color-picker-overlay:hue @314,917,236,14 lb="Hue" tab
-         generic @411.89,917,14,14
-        slider #color-picker-overlay:alpha @314,941,236,14 lb="Alpha" tab
-         generic @314,941,236,14
-          generic @315,942,236,14
-         generic @448.6,941,14,14
-        generic @314,965,234,28
-         generic @314,965,28,28
-         generic @350,965,198,28
-          text @359,972,63.29,14 t="#26BF8C99"
-        generic @314,1003,234,20
-         button #color-picker-overlay:sw0 @314,1003,20,20 lb="#3B82F6" tab
-         button #color-picker-overlay:sw1 @340,1003,20,20 lb="#10B981" tab
-         button #color-picker-overlay:sw2 @366,1003,20,20 lb="#F59E0B" tab
-         button #color-picker-overlay:sw3 @392,1003,20,20 lb="#EF4444" tab
-         button #color-picker-overlay:sw4 @418,1003,20,20 lb="#8B5CF6" tab
-         button #color-picker-overlay:sw5 @444,1003,20,20 lb="#EC4899" tab
-         button #color-picker-overlay:sw6 @470,1003,20,20 lb="#14B8A6" tab
-         button #color-picker-overlay:sw7 @496,1003,20,20 lb="#64748B" tab
-      generic #color-picker-alpha:code @301,1048,758,36
-       button #color-picker-alpha:code:header @301,1048,758,36 lb="Code" tab
-        image #color-picker-alpha:code:header:chevron @313,1059,14,14 deco
-        text @335,1058,712,16 t="Code"
-       generic #color-picker-alpha:code:wrap @301,1084,758,0
+      generic @280,140,800,20
+       generic @280,140,90.56,20
+        text @289,143,72.56,14 t="Form controls"
+       text @378.56,142,107.06,16 t="weft_kit::ColorPicker"
+     generic #color-picker-basic @280,184,800,475
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Area, hue and presets"
+       text @301,229,758,18 t="Saturation and brightness in the area, hue on the track, the theme's colours under them."
+      generic @301,259,758,301
+       generic @301,259,758,301
+        group #color-picker-brand @301,259,260,271 lb="Brand colour"
+         slider #color-picker-brand:sv @314,272,236,153 lb="Saturation and value" tab
+          generic @314,272,236,153
+          generic @482.07,273,14,14
+         slider #color-picker-brand:hue @314,435,236,14 lb="Hue" tab
+          generic @536,435,14,14
+         generic @314,459,234,28
+          generic @314,459,28,28
+          generic @350,459,198,28
+           text @359,466,47.37,14 t="#F43F5E"
+         generic @314,497,234,20
+          button #color-picker-brand:sw0 @314,497,20,20 lb="#4F46E5" tab
+          button #color-picker-brand:sw1 @340,497,20,20 lb="#0EA5E9" tab
+          button #color-picker-brand:sw2 @366,497,20,20 lb="#14B8A6" tab
+          button #color-picker-brand:sw3 @392,497,20,20 lb="#84CC16" tab
+          button #color-picker-brand:sw4 @418,497,20,20 lb="#F59E0B" tab
+          button #color-picker-brand:sw5 @444,497,20,20 lb="#F43F5E" tab
+        text #color-picker-readout @301,542,758,18 t="Hex #F43F5E"
+      generic @301,572,758,18
+       generic @301,572,758,18
+        text @301,572,7.31,18 t="•"
+        text @316.31,572,742.69,18 t="The area and the tracks take the arrow keys as well as the pointer."
+      generic #color-picker-basic:code @301,602,758,36
+       button #color-picker-basic:code:header @301,602,758,36 lb="Code" tab
+        image #color-picker-basic:code:header:chevron @313,613,14,14 deco
+        text @335,612,712,16 t="Code"
+       generic #color-picker-basic:code:wrap @301,638,758,0
+     generic #color-picker-alpha @280,683,800,419
+      generic @301,704,758,22
+       heading @301,704,758,22 t="With opacity"
+      generic @301,738,758,295
+       group #color-picker-overlay @301,738,260,295 lb="Overlay"
+        slider #color-picker-overlay:sv @314,751,236,153 lb="Saturation and value" tab
+         generic @314,751,236,153
+         generic @495.8,782.25,14,14
+        slider #color-picker-overlay:hue @314,914,236,14 lb="Hue" tab
+         generic @411.89,914,14,14
+        slider #color-picker-overlay:alpha @314,938,236,14 lb="Alpha" tab
+         generic @314,938,236,14
+          generic @315,939,236,14
+         generic @448.6,938,14,14
+        generic @314,962,234,28
+         generic @314,962,28,28
+         generic @350,962,198,28
+          text @359,969,63.29,14 t="#26BF8C99"
+        generic @314,1000,234,20
+         button #color-picker-overlay:sw0 @314,1000,20,20 lb="#3B82F6" tab
+         button #color-picker-overlay:sw1 @340,1000,20,20 lb="#10B981" tab
+         button #color-picker-overlay:sw2 @366,1000,20,20 lb="#F59E0B" tab
+         button #color-picker-overlay:sw3 @392,1000,20,20 lb="#EF4444" tab
+         button #color-picker-overlay:sw4 @418,1000,20,20 lb="#8B5CF6" tab
+         button #color-picker-overlay:sw5 @444,1000,20,20 lb="#EC4899" tab
+         button #color-picker-overlay:sw6 @470,1000,20,20 lb="#14B8A6" tab
+         button #color-picker-overlay:sw7 @496,1000,20,20 lb="#64748B" tab
+      generic #color-picker-alpha:code @301,1045,758,36
+       button #color-picker-alpha:code:header @301,1045,758,36 lb="Code" tab
+        image #color-picker-alpha:code:header:chevron @313,1056,14,14 deco
+        text @335,1055,712,16 t="Code"
+       generic #color-picker-alpha:code:wrap @301,1081,758,0

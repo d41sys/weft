@@ -106,154 +106,149 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,204
+  generic #content-scroll @272,60,816,828 sc=0,0,0,202
    generic #content-top @272,60,816,0
-   generic @272,60,816,1032
-    generic #page-color @280,68,800,1016
-     generic @280,68,800,94
+   generic @272,60,816,1030
+    generic #page-color @280,68,800,1014
+     generic @280,68,800,92
       heading @280,68,800,34 t="Color"
       text @280,110,800,22 t="The colour tokens of the theme: surfaces, ink, lines, the accent and the tones."
-      generic @280,140,800,22
-       generic @280,141,52.99,20
-        text @289,144.5,34.99,13 t="Basics"
-       link #page-color:once-ui @340.99,140,114.84,22 lb="Once UI docs" tab
-        generic @342.99,141,110.84,18
-         text @342.99,141,93.84,18 t="Once UI docs"
-         image @439.35,141.51,16.97,16.97 deco
-        generic @342.99,160,110.84,1
-     generic #color-surfaces @280,186,800,254
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Surfaces"
-       text @301,231,758,18 t="Cards, dialogs, sheets, popovers and menus share raised; there are no shadows."
-      generic @301,261,758,110
-       generic @301,261,758,110
-        generic @301,261,190,51
-         generic @310,270,172,33
-          generic @310,272.5,28,28
-          generic @346,270,62.68,33
-           text @346,270,62.68,16 t="page"
-           text @346,287,62.68,16 t="The window"
-        generic @499,261,190,51
-         generic @508,270,172,33
-          generic @508,272.5,28,28
-          generic @544,270,99.79,33
-           text @544,270,99.79,16 t="raised"
-           text @544,287,99.79,16 t="Cards and overlays"
-        generic @697,261,190,51
-         generic @706,270,172,33
-          generic @706,272.5,28,28
-          generic @742,270,86.1,33
-           text @742,270,86.1,16 t="sunken"
-           text @742,287,86.1,16 t="Wells and tracks"
-        generic @301,320,190,51
-         generic @310,329,172,33
-          generic @310,331.5,28,28
-          generic @346,329,105.86,33
-           text @346,329,105.86,16 t="overlay"
-           text @346,346,105.86,16 t="A tint over a surface"
-      generic #color-surfaces:code @301,383,758,36
-       button #color-surfaces:code:header @301,383,758,36 lb="Code" tab
-        image #color-surfaces:code:header:chevron @313,394,14,14 deco
-        text @335,393,712,16 t="Code"
-       generic #color-surfaces:code:wrap @301,419,758,0
-     generic #color-ink @280,464,800,264
-      generic @301,485,758,22
-       heading @301,485,758,22 t="Ink and lines"
-      generic @301,519,758,110
-       generic @301,519,758,110
-        generic @301,519,190,51
-         generic @310,528,172,33
-          generic @310,530.5,28,28
-          generic @346,528,87.99,33
-           text @346,528,87.99,16 t="text_strong"
-           text @346,545,87.99,16 t="Titles and values"
-        generic @499,519,190,51
-         generic @508,528,172,33
-          generic @508,530.5,28,28
-          generic @544,528,65.59,33
-           text @544,528,65.59,16 t="text_body"
-           text @544,545,65.59,16 t="Reading text"
-        generic @697,519,190,51
-         generic @706,528,172,33
-          generic @706,530.5,28,28
-          generic @742,528,90.81,33
-           text @742,528,90.81,16 t="text_muted"
-           text @742,545,90.81,16 t="Secondary words"
-        generic @301,578,190,51
-         generic @310,587,172,33
-          generic @310,589.5,28,28
-          generic @346,587,67.69,33
-           text @346,587,67.69,16 t="text_faint"
-           text @346,604,67.69,16 t="Placeholders"
-        generic @499,578,190,51
-         generic @508,587,172,33
-          generic @508,589.5,28,28
-          generic @544,587,61.25,33
-           text @544,587,61.25,16 t="line"
-           text @544,604,61.25,16 t="The hairline"
-        generic @697,578,190,51
-         generic @706,587,172,33
-          generic @706,589.5,28,28
-          generic @742,587,101.24,33
-           text @742,587,101.24,16 t="line_strong"
-           text @742,604,101.24,16 t="Borders of overlays"
-      generic @301,641,758,18
-       generic @301,641,758,18
-        text @301,641,6.06,18 t="•"
-        text @315.06,641,743.94,18 t="Pick an ink through Text and Heading rather than a colour of the theme."
-      generic #color-ink:code @301,671,758,36
-       button #color-ink:code:header @301,671,758,36 lb="Code" tab
-        image #color-ink:code:header:chevron @313,682,14,14 deco
-        text @335,681,712,16 t="Code"
-       generic #color-ink:code:wrap @301,707,758,0
-     generic #color-tones @280,752,800,332
-      generic @301,773,758,42
-       heading @301,773,758,22 t="Accent and tones"
-       text @301,797,758,18 t="A Tone names a state; each part turns it into its own ink, tint and line."
-      generic @301,827,758,158
-       generic @301,827,758,158
-        generic @301,827,758,126
-         generic @301,827,190,51
-          generic @310,836,172,33
-           generic @310,838.5,28,28
-           generic @346,836,98.52,33
-            text @346,836,98.52,16 t="accent"
-            text @346,853,98.52,16 t="The primary action"
-         generic @499,827,190,51
-          generic @508,836,172,33
-           generic @508,838.5,28,28
-           generic @544,836,48.35,33
-            text @544,836,48.35,16 t="success"
-            text @544,853,48.35,16 t="It worked"
-         generic @697,827,190,51
-          generic @706,836,172,33
-           generic @706,838.5,28,28
-           generic @742,836,60.92,33
-            text @742,836,60.92,16 t="warning"
-            text @742,853,60.92,16 t="Look at this"
-         generic @301,886,190,67
-          generic @310,895,172,49
-           generic @310,905.5,28,28
-           generic @346,895,136,49
-            text @346,895,136,16 t="danger"
-            text @346,912,136,32 t="It failed, or cannot be undone"
-        generic @301,965,758,20
-         generic @301,965,57.45,20
-          text @310,968.5,39.45,13 t="Neutral"
-         generic @366.45,965,55.44,20
-          text @375.45,968.5,37.44,13 t="Accent"
-         generic @429.9,965,62.9,20
-          text @438.9,968.5,44.9,13 t="Success"
-         generic @500.8,965,62.31,20
-          text @509.8,968.5,44.31,13 t="Warning"
-         generic @571.11,965,56.92,20
-          text @580.11,968.5,38.92,13 t="Danger"
-      generic @301,997,758,18
-       generic @301,997,758,18
-        text @301,997,6.06,18 t="•"
-        text @315.06,997,743.94,18 t="The accent follows the Style panel; the tones keep their meaning in every theme."
-      generic #color-tones:code @301,1027,758,36
-       button #color-tones:code:header @301,1027,758,36 lb="Code" tab
-        image #color-tones:code:header:chevron @313,1038,14,14 deco
-        text @335,1037,712,16 t="Code"
-       generic #color-tones:code:wrap @301,1063,758,0
+      generic @280,140,800,20
+       generic @280,140,52.99,20
+        text @289,143.5,34.99,13 t="Basics"
+     generic #color-surfaces @280,184,800,254
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Surfaces"
+       text @301,229,758,18 t="Cards, dialogs, sheets, popovers and menus share raised; there are no shadows."
+      generic @301,259,758,110
+       generic @301,259,758,110
+        generic @301,259,190,51
+         generic @310,268,172,33
+          generic @310,270.5,28,28
+          generic @346,268,62.68,33
+           text @346,268,62.68,16 t="page"
+           text @346,285,62.68,16 t="The window"
+        generic @499,259,190,51
+         generic @508,268,172,33
+          generic @508,270.5,28,28
+          generic @544,268,99.79,33
+           text @544,268,99.79,16 t="raised"
+           text @544,285,99.79,16 t="Cards and overlays"
+        generic @697,259,190,51
+         generic @706,268,172,33
+          generic @706,270.5,28,28
+          generic @742,268,86.1,33
+           text @742,268,86.1,16 t="sunken"
+           text @742,285,86.1,16 t="Wells and tracks"
+        generic @301,318,190,51
+         generic @310,327,172,33
+          generic @310,329.5,28,28
+          generic @346,327,105.86,33
+           text @346,327,105.86,16 t="overlay"
+           text @346,344,105.86,16 t="A tint over a surface"
+      generic #color-surfaces:code @301,381,758,36
+       button #color-surfaces:code:header @301,381,758,36 lb="Code" tab
+        image #color-surfaces:code:header:chevron @313,392,14,14 deco
+        text @335,391,712,16 t="Code"
+       generic #color-surfaces:code:wrap @301,417,758,0
+     generic #color-ink @280,462,800,264
+      generic @301,483,758,22
+       heading @301,483,758,22 t="Ink and lines"
+      generic @301,517,758,110
+       generic @301,517,758,110
+        generic @301,517,190,51
+         generic @310,526,172,33
+          generic @310,528.5,28,28
+          generic @346,526,87.99,33
+           text @346,526,87.99,16 t="text_strong"
+           text @346,543,87.99,16 t="Titles and values"
+        generic @499,517,190,51
+         generic @508,526,172,33
+          generic @508,528.5,28,28
+          generic @544,526,65.59,33
+           text @544,526,65.59,16 t="text_body"
+           text @544,543,65.59,16 t="Reading text"
+        generic @697,517,190,51
+         generic @706,526,172,33
+          generic @706,528.5,28,28
+          generic @742,526,90.81,33
+           text @742,526,90.81,16 t="text_muted"
+           text @742,543,90.81,16 t="Secondary words"
+        generic @301,576,190,51
+         generic @310,585,172,33
+          generic @310,587.5,28,28
+          generic @346,585,67.69,33
+           text @346,585,67.69,16 t="text_faint"
+           text @346,602,67.69,16 t="Placeholders"
+        generic @499,576,190,51
+         generic @508,585,172,33
+          generic @508,587.5,28,28
+          generic @544,585,61.25,33
+           text @544,585,61.25,16 t="line"
+           text @544,602,61.25,16 t="The hairline"
+        generic @697,576,190,51
+         generic @706,585,172,33
+          generic @706,587.5,28,28
+          generic @742,585,101.24,33
+           text @742,585,101.24,16 t="line_strong"
+           text @742,602,101.24,16 t="Borders of overlays"
+      generic @301,639,758,18
+       generic @301,639,758,18
+        text @301,639,6.06,18 t="•"
+        text @315.06,639,743.94,18 t="Pick an ink through Text and Heading rather than a colour of the theme."
+      generic #color-ink:code @301,669,758,36
+       button #color-ink:code:header @301,669,758,36 lb="Code" tab
+        image #color-ink:code:header:chevron @313,680,14,14 deco
+        text @335,679,712,16 t="Code"
+       generic #color-ink:code:wrap @301,705,758,0
+     generic #color-tones @280,750,800,332
+      generic @301,771,758,42
+       heading @301,771,758,22 t="Accent and tones"
+       text @301,795,758,18 t="A Tone names a state; each part turns it into its own ink, tint and line."
+      generic @301,825,758,158
+       generic @301,825,758,158
+        generic @301,825,758,126
+         generic @301,825,190,51
+          generic @310,834,172,33
+           generic @310,836.5,28,28
+           generic @346,834,98.52,33
+            text @346,834,98.52,16 t="accent"
+            text @346,851,98.52,16 t="The primary action"
+         generic @499,825,190,51
+          generic @508,834,172,33
+           generic @508,836.5,28,28
+           generic @544,834,48.35,33
+            text @544,834,48.35,16 t="success"
+            text @544,851,48.35,16 t="It worked"
+         generic @697,825,190,51
+          generic @706,834,172,33
+           generic @706,836.5,28,28
+           generic @742,834,60.92,33
+            text @742,834,60.92,16 t="warning"
+            text @742,851,60.92,16 t="Look at this"
+         generic @301,884,190,67
+          generic @310,893,172,49
+           generic @310,903.5,28,28
+           generic @346,893,136,49
+            text @346,893,136,16 t="danger"
+            text @346,910,136,32 t="It failed, or cannot be undone"
+        generic @301,963,758,20
+         generic @301,963,57.45,20
+          text @310,966.5,39.45,13 t="Neutral"
+         generic @366.45,963,55.44,20
+          text @375.45,966.5,37.44,13 t="Accent"
+         generic @429.9,963,62.9,20
+          text @438.9,966.5,44.9,13 t="Success"
+         generic @500.8,963,62.31,20
+          text @509.8,966.5,44.31,13 t="Warning"
+         generic @571.11,963,56.92,20
+          text @580.11,966.5,38.92,13 t="Danger"
+      generic @301,995,758,18
+       generic @301,995,758,18
+        text @301,995,6.06,18 t="•"
+        text @315.06,995,743.94,18 t="The accent follows the Style panel; the tones keep their meaning in every theme."
+      generic #color-tones:code @301,1025,758,36
+       button #color-tones:code:header @301,1025,758,36 lb="Code" tab
+        image #color-tones:code:header:chevron @313,1036,14,14 deco
+        text @335,1035,712,16 t="Code"
+       generic #color-tones:code:wrap @301,1061,758,0

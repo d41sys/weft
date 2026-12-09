@@ -236,79 +236,74 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,614
-    generic #page-mega-menu @280,68,800,598
-     generic @280,68,800,94
+   generic @272,60,816,612
+    generic #page-mega-menu @280,68,800,596
+     generic @280,68,800,92
       heading @280,68,800,34 t="MegaMenu"
       text @280,110,800,22 t="A top navigation bar of sections whose panels hold columns of links and media cards."
-      generic @280,140,800,22
-       generic @280,141,63.6,20
-        text @289,144.5,45.6,13 t="Modules"
-       text @351.6,143,122.4,16 t="weft_kit::MegaMenu"
-       link #page-mega-menu:once-ui @482,140,114.84,22 lb="Once UI docs" tab
-        generic @484,141,110.84,18
-         text @484,141,93.84,18 t="Once UI docs"
-         image @580.35,141.51,16.97,16.97 deco
-        generic @484,160,110.84,1
-     generic #mega-menu-bar @280,186,800,480
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Sections, columns and cards"
-       text @301,231,758,18 t="A section opens on a press, on ArrowDown, or when the pointer rests on its trigger."
-      generic @301,261,758,284
-       generic @301,261,758,284
-        text #mega-menu-last @301,261,758,18 t="No link chosen"
-        generic #mega-menu-nav @301,291,758,254
-         navigation #mega-menu-nav:bar @318,308,724,46 lb="Primary navigation"
-          button #mega-menu-nav:trigger:0 @329,317,83.18,28 lb="Product" ck tab
-           text @337,323,49.18,16 t="Product"
-           image @392.18,325,12,12 deco
-          button #mega-menu-nav:trigger:1 @418.18,317,103.81,28 lb="Developers" ck=false tab
-           text @426.18,323,69.81,16 t="Developers"
-           image @501.99,325,12,12 deco
-          button #mega-menu-nav:trigger:2 @527.99,317,92.66,28 lb="Company" ck=false tab
-           text @535.99,323,58.66,16 t="Company"
-           image @600.65,325,12,12 deco
-         generic #mega-menu-nav:panel-wrap @318,364,724,164
-          group #mega-menu-nav:panel:0 @318,364,724,164
-           generic @331,377,698,138
-            list #mega-menu-nav:group:0 @331,377,205,138 lb="Build"
-             text @331,377,205,24 t="Build"
-             link #mega-menu-nav:link:kit @331,403,205,55 lb="Component kit" tab
-              generic @341,422.5,16,16
-               image @342,423.5,14,14 deco
-              generic @365,409,161,43
-               text @365,409,161,16 t="Component kit"
-               text @365,426,161,26 t="Themed controls, charts and modules"
-             link #mega-menu-nav:link:shaders @331,460,205,55 lb="Shader studio" tab
-              generic @341,479.5,16,16
-               image @342,480.5,14,14 deco
-              generic @365,466,161,43
-               text @365,466,161,16 t="Shader studio"
-               text @365,483,161,26 t="Backdrops and procedural gradients"
-            list #mega-menu-nav:group:1 @560,377,205,81 lb="Test"
-             text @560,377,205,24 t="Test"
-             link #mega-menu-nav:link:scripts @560,403,205,55 lb="Script runner" tab
-              generic @570,422.5,16,16
-               image @571,423.5,14,14 deco
-              generic @594,409,161,43
-               text @594,409,161,16 t="Script runner"
-               text @594,426,161,26 t="Headless snapshots and tree checks"
-            generic @789,377,240,80
-             button #mega-menu-nav:card:engine @789,377,240,80 lb="Desktop engine" tab
-              generic @790,378,238,78
-               generic @802,390,214,18
-                image @802,391,16,16 deco
-                text @826,390,98.51,18 t="Desktop engine"
-               text @802,412,214,32 t="Native rendering with declarative Rust layout."
-      generic @301,557,758,40
-       generic @301,557,758,18
-        text @301,557,6.06,18 t="•"
-        text @315.06,557,743.94,18 t="Moving to another trigger while one is open switches at once; leaving closes after a short grace."
-       generic @301,579,758,18
-        text @301,579,6.06,18 t="•"
-        text @315.06,579,743.94,18 t="In a panel the arrows move within and across columns; Escape returns the focus to the trigger."
-      generic #mega-menu-bar:code @301,609,758,36
-       button #mega-menu-bar:code:header @301,609,758,36 lb="Code" tab
-        image #mega-menu-bar:code:header:chevron @313,620,14,14 deco
-        text @335,619,712,16 t="Code"
-       generic #mega-menu-bar:code:wrap @301,645,758,0
+      generic @280,140,800,20
+       generic @280,140,63.6,20
+        text @289,143.5,45.6,13 t="Modules"
+       text @351.6,142,122.4,16 t="weft_kit::MegaMenu"
+     generic #mega-menu-bar @280,184,800,480
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Sections, columns and cards"
+       text @301,229,758,18 t="A section opens on a press, on ArrowDown, or when the pointer rests on its trigger."
+      generic @301,259,758,284
+       generic @301,259,758,284
+        text #mega-menu-last @301,259,758,18 t="No link chosen"
+        generic #mega-menu-nav @301,289,758,254
+         navigation #mega-menu-nav:bar @318,306,724,46 lb="Primary navigation"
+          button #mega-menu-nav:trigger:0 @329,315,83.18,28 lb="Product" ck tab
+           text @337,321,49.18,16 t="Product"
+           image @392.18,323,12,12 deco
+          button #mega-menu-nav:trigger:1 @418.18,315,103.81,28 lb="Developers" ck=false tab
+           text @426.18,321,69.81,16 t="Developers"
+           image @501.99,323,12,12 deco
+          button #mega-menu-nav:trigger:2 @527.99,315,92.66,28 lb="Company" ck=false tab
+           text @535.99,321,58.66,16 t="Company"
+           image @600.65,323,12,12 deco
+         generic #mega-menu-nav:panel-wrap @318,362,724,164
+          group #mega-menu-nav:panel:0 @318,362,724,164
+           generic @331,375,698,138
+            list #mega-menu-nav:group:0 @331,375,205,138 lb="Build"
+             text @331,375,205,24 t="Build"
+             link #mega-menu-nav:link:kit @331,401,205,55 lb="Component kit" tab
+              generic @341,420.5,16,16
+               image @342,421.5,14,14 deco
+              generic @365,407,161,43
+               text @365,407,161,16 t="Component kit"
+               text @365,424,161,26 t="Themed controls, charts and modules"
+             link #mega-menu-nav:link:shaders @331,458,205,55 lb="Shader studio" tab
+              generic @341,477.5,16,16
+               image @342,478.5,14,14 deco
+              generic @365,464,161,43
+               text @365,464,161,16 t="Shader studio"
+               text @365,481,161,26 t="Backdrops and procedural gradients"
+            list #mega-menu-nav:group:1 @560,375,205,81 lb="Test"
+             text @560,375,205,24 t="Test"
+             link #mega-menu-nav:link:scripts @560,401,205,55 lb="Script runner" tab
+              generic @570,420.5,16,16
+               image @571,421.5,14,14 deco
+              generic @594,407,161,43
+               text @594,407,161,16 t="Script runner"
+               text @594,424,161,26 t="Headless snapshots and tree checks"
+            generic @789,375,240,80
+             button #mega-menu-nav:card:engine @789,375,240,80 lb="Desktop engine" tab
+              generic @790,376,238,78
+               generic @802,388,214,18
+                image @802,389,16,16 deco
+                text @826,388,98.51,18 t="Desktop engine"
+               text @802,410,214,32 t="Native rendering with declarative Rust layout."
+      generic @301,555,758,40
+       generic @301,555,758,18
+        text @301,555,6.06,18 t="•"
+        text @315.06,555,743.94,18 t="Moving to another trigger while one is open switches at once; leaving closes after a short grace."
+       generic @301,577,758,18
+        text @301,577,6.06,18 t="•"
+        text @315.06,577,743.94,18 t="In a panel the arrows move within and across columns; Escape returns the focus to the trigger."
+      generic #mega-menu-bar:code @301,607,758,36
+       button #mega-menu-bar:code:header @301,607,758,36 lb="Code" tab
+        image #mega-menu-bar:code:header:chevron @313,618,14,14 deco
+        text @335,617,712,16 t="Code"
+       generic #mega-menu-bar:code:wrap @301,643,758,0

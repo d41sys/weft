@@ -132,82 +132,77 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 hov sc=0,0,0,62
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,60
    generic #content-top @272,60,816,0
-   generic @272,60,816,890 hov
-    generic #page-matrix-fx @280,68,800,874 hov
-     generic @280,68,800,94
+   generic @272,60,816,888 hov
+    generic #page-matrix-fx @280,68,800,872 hov
+     generic @280,68,800,92
       heading @280,68,800,34 t="MatrixFx"
-      text @280,110,800,22 t="A grid of dots that light up in a wave (Once UI's MatrixFx), from the middle out, from an edge or at random."
-      generic @280,140,800,22
-       generic @280,141,56.03,20
-        text @289,144.5,38.03,13 t="Effects"
-       text @344.03,143,122.4,16 t="weft_kit::MatrixFx"
-       link #page-matrix-fx:once-ui @474.43,140,114.84,22 lb="Once UI docs" tab
-        generic @476.43,141,110.84,18
-         text @476.43,141,93.84,18 t="Once UI docs"
-         image @572.79,141.51,16.97,16.97 deco
-        generic @476.43,160,110.84,1
-     generic #matrix-fx-wave @280,186,800,428
-      generic @301,207,758,42
-       heading @301,207,758,22 t="A wave of light"
-       text @301,231,758,18 t="From the middle out, from an edge or at random, then a steady glow."
-      generic @301,261,758,284
-       generic @301,261,758,284
-        generic #matrix-fx-demo @301,261,758,240
-         generic @301,261,758,240
-          generic @301,261,758,240
-           generic @680,261,0,0
-            image @130,261,1100,240 deco trim_end=1 trim_start=0
-            image @130,261,1100,240 deco trim_end=1 trim_start=0
-            image @130,261,1100,240 deco trim_end=1 trim_start=0
-          generic @301,261,758,240
-         generic @301,261,758,240
-          generic @568.45,353,223.11,56
-           heading @568.45,353,223.11,34 t="Lit"
-           text @568.45,391,223.11,18 t="Each dot flashes as the front passes."
-        generic @301,513,758,32
-         button #matrix-fx-replay @301,513,85.63,32 lb="Replay" tab
-          image @313,522,14,14 deco
-          text @333,521,41.63,16 t="Replay"
-         radiogroup #matrix-fx-from @402.63,513,310.2,32 lb="From"
-          radio #matrix-fx-from:0 @406.63,517,74.8,24 lb="Center" ck=false tab
-           text @423.04,521,41.99,16 t="Center"
-          radio #matrix-fx-from:1 @482.43,517,74.8,24 lb="Top" ck tab
-           generic #matrix-fx-from:pill:1 @482.43,517,74.8,24
-           text @508.26,521,23.15,16 t="Top"
-          radio #matrix-fx-from:2 @558.23,517,74.8,24 lb="Left" ck=false tab
-           text @583.45,521,24.36,16 t="Left"
-          radio #matrix-fx-from:3 @634.03,517,74.8,24 lb="Random" ck=false tab
-           text @645.96,521,50.95,16 t="Random"
-      generic #matrix-fx-wave:code @301,557,758,36
-       button #matrix-fx-wave:code:header @301,557,758,36 lb="Code" tab
-        image #matrix-fx-wave:code:header:chevron @313,568,14,14 deco
-        text @335,567,712,16 t="Code"
-       generic #matrix-fx-wave:code:wrap @301,593,758,0
-     generic #matrix-fx-hover @280,638,800,304 hov
-      generic @301,659,758,42
-       heading @301,659,758,22 t="On hover, with flicker"
-       text @301,683,758,18 t="The wave starts when the pointer comes onto it; lit dots twinkle after."
-      generic @301,713,758,160 hov
-       generic #matrix-fx-hover-demo @301,713,758,160 hov
-        generic @301,713,758,160 hov
-         generic @301,713,758,160
-          generic @680,713,0,0
-           image @130,713,1100,160 deco trim_end=1 trim_start=0
-           image @130,713,1100,160 deco trim_end=1 trim_start=0
-           image @130,713,1100,160 deco trim_end=1 trim_start=0
-           image @130,713,1100,160 deco trim_end=1 trim_start=0
-           image @130,713,1100,160 deco trim_end=1 trim_start=0
-           image @130,713,1100,160 deco trim_end=1 trim_start=0
-           image @130,713,1100,160 deco trim_end=1 trim_start=0
-           image @130,713,1100,160 deco trim_end=1 trim_start=0
-           image @130,713,1100,160 deco trim_end=1 trim_start=0
-           image @130,713,1100,160 deco trim_end=1 trim_start=0
-           image @130,713,1100,160 deco trim_end=1 trim_start=0
-         generic @301,713,758,160 hov
-      generic #matrix-fx-hover:code @301,885,758,36
-       button #matrix-fx-hover:code:header @301,885,758,36 lb="Code" tab
-        image #matrix-fx-hover:code:header:chevron @313,896,14,14 deco
-        text @335,895,712,16 t="Code"
-       generic #matrix-fx-hover:code:wrap @301,921,758,0
+      text @280,110,800,22 t="A grid of dots that light up in a wave, from the middle out, from an edge or at random."
+      generic @280,140,800,20
+       generic @280,140,56.03,20
+        text @289,143.5,38.03,13 t="Effects"
+       text @344.03,142,122.4,16 t="weft_kit::MatrixFx"
+     generic #matrix-fx-wave @280,184,800,428
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A wave of light"
+       text @301,229,758,18 t="From the middle out, from an edge or at random, then a steady glow."
+      generic @301,259,758,284
+       generic @301,259,758,284
+        generic #matrix-fx-demo @301,259,758,240
+         generic @301,259,758,240
+          generic @301,259,758,240
+           generic @680,259,0,0
+            image @130,259,1100,240 deco trim_end=1 trim_start=0
+            image @130,259,1100,240 deco trim_end=1 trim_start=0
+            image @130,259,1100,240 deco trim_end=1 trim_start=0
+          generic @301,259,758,240
+         generic @301,259,758,240
+          generic @568.45,351,223.11,56
+           heading @568.45,351,223.11,34 t="Lit"
+           text @568.45,389,223.11,18 t="Each dot flashes as the front passes."
+        generic @301,511,758,32
+         button #matrix-fx-replay @301,511,85.63,32 lb="Replay" tab
+          image @313,520,14,14 deco
+          text @333,519,41.63,16 t="Replay"
+         radiogroup #matrix-fx-from @402.63,511,310.2,32 lb="From"
+          radio #matrix-fx-from:0 @406.63,515,74.8,24 lb="Center" ck=false tab
+           text @423.04,519,41.99,16 t="Center"
+          radio #matrix-fx-from:1 @482.43,515,74.8,24 lb="Top" ck tab
+           generic #matrix-fx-from:pill:1 @482.43,515,74.8,24
+           text @508.26,519,23.15,16 t="Top"
+          radio #matrix-fx-from:2 @558.23,515,74.8,24 lb="Left" ck=false tab
+           text @583.45,519,24.36,16 t="Left"
+          radio #matrix-fx-from:3 @634.03,515,74.8,24 lb="Random" ck=false tab
+           text @645.96,519,50.95,16 t="Random"
+      generic #matrix-fx-wave:code @301,555,758,36
+       button #matrix-fx-wave:code:header @301,555,758,36 lb="Code" tab
+        image #matrix-fx-wave:code:header:chevron @313,566,14,14 deco
+        text @335,565,712,16 t="Code"
+       generic #matrix-fx-wave:code:wrap @301,591,758,0
+     generic #matrix-fx-hover @280,636,800,304 hov
+      generic @301,657,758,42
+       heading @301,657,758,22 t="On hover, with flicker"
+       text @301,681,758,18 t="The wave starts when the pointer comes onto it; lit dots twinkle after."
+      generic @301,711,758,160 hov
+       generic #matrix-fx-hover-demo @301,711,758,160 hov
+        generic @301,711,758,160 hov
+         generic @301,711,758,160
+          generic @680,711,0,0
+           image @130,711,1100,160 deco trim_end=1 trim_start=0
+           image @130,711,1100,160 deco trim_end=1 trim_start=0
+           image @130,711,1100,160 deco trim_end=1 trim_start=0
+           image @130,711,1100,160 deco trim_end=1 trim_start=0
+           image @130,711,1100,160 deco trim_end=1 trim_start=0
+           image @130,711,1100,160 deco trim_end=1 trim_start=0
+           image @130,711,1100,160 deco trim_end=1 trim_start=0
+           image @130,711,1100,160 deco trim_end=1 trim_start=0
+           image @130,711,1100,160 deco trim_end=1 trim_start=0
+           image @130,711,1100,160 deco trim_end=1 trim_start=0
+           image @130,711,1100,160 deco trim_end=1 trim_start=0
+         generic @301,711,758,160 hov
+      generic #matrix-fx-hover:code @301,883,758,36
+       button #matrix-fx-hover:code:header @301,883,758,36 lb="Code" tab
+        image #matrix-fx-hover:code:header:chevron @313,894,14,14 deco
+        text @335,893,712,16 t="Code"
+       generic #matrix-fx-hover:code:wrap @301,919,758,0

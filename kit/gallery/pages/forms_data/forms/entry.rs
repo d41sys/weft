@@ -81,7 +81,6 @@ fn es(s: &mut App) -> &mut EntryState {
 pub fn tag_input(s: &App, cx: &Cx) -> El<App> {
     let st = &s.forms_data.forms.entry;
     DocPage::of("tag-input")
-        .once_ui("form-controls/tagInput")
         .example(
             Example::new(
                 "tag-input-basic",
@@ -143,7 +142,6 @@ pub fn tag_input(s: &App, cx: &Cx) -> El<App> {
 pub fn number_input(s: &App, cx: &Cx) -> El<App> {
     let st = &s.forms_data.forms.entry;
     DocPage::of("number-input")
-        .once_ui("form-controls/numberInput")
         .example(
             Example::new(
                 "number-input-basic",
@@ -283,7 +281,6 @@ pub fn currency_input(s: &App, cx: &Cx) -> El<App> {
 pub fn otp_input(s: &App, cx: &Cx) -> El<App> {
     let st = &s.forms_data.forms.entry;
     DocPage::of("otp-input")
-        .once_ui("form-controls/otpInput")
         .example(
             Example::new(
                 "otp-input-basic",

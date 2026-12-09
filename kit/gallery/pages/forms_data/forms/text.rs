@@ -50,7 +50,6 @@ pub fn input(s: &App, cx: &Cx) -> El<App> {
             .w(220.0)
     };
     DocPage::of("input")
-        .once_ui("form-controls/input")
         .example(
             Example::new(
                 "input-basic",
@@ -167,7 +166,7 @@ TextInput::new("site", "Website", s.site.as_str())
                     ],
                 ),
             )
-            .description("Once UI's PasswordInput is an Input that hides what is typed, with a button to show it.")
+            .description("A password input is an Input that hides what is typed, with a button to show it.")
             .code(
                 r#"TextInput::new("password", "Password", s.password.as_str())
     .password(true)
@@ -214,7 +213,6 @@ TextInput::new("k", "Disabled", v).disabled(true).build(cx)"#,
 pub fn textarea(s: &App, cx: &Cx) -> El<App> {
     let st = &s.forms_data.forms.text;
     DocPage::of("textarea")
-        .once_ui("form-controls/textarea")
         .example(
             Example::new(
                 "textarea-basic",
@@ -408,7 +406,6 @@ pub fn field(s: &App, cx: &Cx) -> El<App> {
     let st = &s.forms_data.forms.text;
     let error = handle_error(&st.handle);
     DocPage::of("field")
-        .once_ui("form-controls/field")
         .example(
             Example::new(
                 "field-basic",
@@ -516,7 +513,6 @@ pub fn fieldset(s: &App, cx: &Cx) -> El<App> {
             .build(cx)
     };
     DocPage::of("fieldset")
-        .once_ui("form-controls/fieldset")
         .example(
             Example::new("fieldset-basic", "A titled section", set("fieldset-ship", false))
                 .description("A legend and a description over fields laid out in columns.")
@@ -590,7 +586,6 @@ pub fn form(s: &App, cx: &Cx) -> El<App> {
         format!("Sent {} times, {} passed", st.form.sends(), st.form_sent)
     };
     DocPage::of("form")
-        .once_ui("form-controls/form")
         .example(
             Example::new(
                 "form-basic",
@@ -645,7 +640,6 @@ pub fn form_error_summary(s: &App, cx: &Cx) -> El<App> {
             .field_label("Password"),
     ];
     DocPage::of("form-error-summary")
-        .once_ui("form-controls/formErrorSummary")
         .example(
             Example::new(
                 "form-error-summary-basic",
@@ -709,7 +703,6 @@ pub fn submit_button(s: &App, cx: &Cx) -> El<App> {
     let st = &s.forms_data.forms.text;
     let pending = st.save.is_pending();
     DocPage::of("submit-button")
-        .once_ui("form-controls/submitButton")
         .example(
             Example::new(
                 "submit-button-basic",

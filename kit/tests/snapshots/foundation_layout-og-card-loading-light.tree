@@ -134,134 +134,129 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,685
+  generic #content-scroll @272,60,816,828 sc=0,0,0,683
    generic #content-top @272,60,816,0
-   generic @272,60,816,1513
-    generic #page-og-card @280,68,800,1497
-     generic @280,68,800,94
+   generic @272,60,816,1511
+    generic #page-og-card @280,68,800,1495
+     generic @280,68,800,92
       heading @280,68,800,34 t="OgCard"
       text @280,110,800,22 t="A link shown as its own preview."
-      generic @280,140,800,22
-       generic @280,141,60.96,20
-        text @289,144.5,42.96,13 t="Content"
-       text @348.96,143,108.8,16 t="weft_kit::OgCard"
-       link #page-og-card:once-ui @465.76,140,114.84,22 lb="Once UI docs" tab
-        generic @467.76,141,110.84,18
-         text @467.76,141,93.84,18 t="Once UI docs"
-         image @564.12,141.51,16.97,16.97 deco
-        generic @467.76,160,110.84,1
-     generic #og-card-basic @280,186,800,479
-      generic @301,207,758,42
-       heading @301,207,758,22 t="A link preview"
-       text @301,231,758,18 t="The cover, site, title, description and address the app fetched; a skeleton while it loads."
-      generic @301,261,758,305
-       generic @301,261,758,305
-        switch #og-card-loading @301,261,758,20 lb="Loading" ck tab
-         generic @301,261,36,20
-          generic #og-card-loading:pre @304,271,16,0
-          generic #og-card-loading:knob @320,264,14,14
-          generic #og-card-loading:post @334,271,0,0
-         text @345,262,55.84,18 t="Loading"
-        progressbar #og-card-basic-card @301,293,360,243 lb="weft"
-         generic @302,294,358,140
-          generic @302,294,358,140
-         generic @302,434,358,101
-          generic @314,446,334,16
-           generic @314,446,16,16
-           generic @336,448.5,92,11
-          generic @314,470,210,15
-          generic @314,493,334,30
-           generic @314,493,334,11
-           generic @314,512,334,11
-            generic @314,512,227.12,11
-            generic @541.12,512,106.88,11
-        text #og-card-note @301,548,758,18 t="Opened weft.dev"
-      generic @301,578,758,18
-       generic @301,578,758,18
-        text @301,578,6.06,18 t="•"
-        text @315.06,578,743.94,18 t="The kit fetches nothing: the app loads the page and hands over what it found."
-      generic #og-card-basic:code @301,608,758,36
-       button #og-card-basic:code:header @301,608,758,36 lb="Code" tab
-        image #og-card-basic:code:header:chevron @313,619,14,14 deco
-        text @335,618,712,16 t="Code"
-       generic #og-card-basic:code:wrap @301,644,758,0
-     generic #og-card-sizes @280,689,800,478
-      generic @301,710,758,22
-       heading @301,710,758,22 t="Sizes"
-      generic @301,744,758,354
-       generic @301,744,758,354
-        generic @301,744,180,235
-         generic #og-card-size-s @301,744,180,211
-          generic @302,745,178,209
-           generic @302,745,178,96
-            image @302,745,178,96
-           generic @302,841,178,113
-            generic @314,853,154,16
-             image @314,853,16,16
-             text @336,854.5,23.63,13 t="weft"
-            text @314,875,154,16 t="One frame at a time"
-            text @314,897,154,26 t="How weft lays out every frame from the state you hand it, and stays fast."
-            text @314,929,154,13 t="https://weft.dev/blog/one-frame-at-a-time"
-         text @387.6,963,6.8,16 t="S"
-        generic @497,744,240,287
-         generic #og-card-size-m @497,744,240,263
-          generic @498,745,238,261
-           generic @498,745,238,140
-            image @498,745,238,140
-           generic @498,885,238,121
-            generic @510,897,214,16
-             image @510,897,16,16
-             text @532,898.5,23.63,13 t="weft"
-            text @510,919,214,18 t="One frame at a time"
-            text @510,943,214,32 t="How weft lays out every frame from the state you hand it, and stays fast."
-            text @510,981,214,13 t="https://weft.dev/blog/one-frame-at-a-time"
-         text @613.6,1015,6.8,16 t="M"
-        generic @753,744,300,354
-         generic #og-card-size-l @753,744,300,330
-          generic @754,745,298,328
-           generic @754,745,298,200
-            image @754,745,298,200
-           generic @754,945,298,128
-            generic @766,957,274,16
-             image @766,957,16,16
-             text @788,958.5,23.63,13 t="weft"
-            text @766,979,274,21 t="One frame at a time"
-            text @766,1006,274,36 t="How weft lays out every frame from the state you hand it, and stays fast."
-            text @766,1048,274,13 t="https://weft.dev/blog/one-frame-at-a-time"
-         text @899.6,1082,6.8,16 t="L"
-      generic #og-card-sizes:code @301,1110,758,36
-       button #og-card-sizes:code:header @301,1110,758,36 lb="Code" tab
-        image #og-card-sizes:code:header:chevron @313,1121,14,14 deco
-        text @335,1120,712,16 t="Code"
-       generic #og-card-sizes:code:wrap @301,1146,758,0
-     generic #og-card-direction @280,1191,800,374
-      generic @301,1212,758,42
-       heading @301,1212,758,22 t="Direction and parts"
-       text @301,1236,758,18 t="The cover beside the words, on either side; hide drops a part."
-      generic @301,1266,758,230
-       generic @301,1266,758,230
-        generic #og-card-row @301,1266,758,107
-         generic @302,1267,756,105
-          generic @302,1267,140,105
-           image @302,1267,140,105
-          generic @442,1267,616,105
-           generic @454,1279,592,16
-            image @454,1279,16,16
-            text @476,1280.5,23.63,13 t="weft"
-           text @454,1301,592,18 t="One frame at a time"
-           text @454,1325,592,16 t="How weft lays out every frame from the state you hand it, and stays fast."
-           text @454,1347,592,13 t="https://weft.dev/blog/one-frame-at-a-time"
-        generic #og-card-row-reverse @301,1389,758,107
-         generic @302,1390,756,105
-          generic @302,1390,616,105
-           generic @314,1402,592,16
-            image @314,1402,16,16
-            text @336,1403.5,23.63,13 t="weft"
-           text @314,1424,592,18 t="One frame at a time"
-          generic @918,1390,140,105
-           image @918,1390,140,105
-      generic #og-card-direction:code @301,1508,758,36
-       button #og-card-direction:code:header @301,1508,758,36 lb="Code" tab
-        image #og-card-direction:code:header:chevron @313,1519,14,14 deco
-        text @335,1518,712,16 t="Code"
-       generic #og-card-direction:code:wrap @301,1544,758,0
+      generic @280,140,800,20
+       generic @280,140,60.96,20
+        text @289,143.5,42.96,13 t="Content"
+       text @348.96,142,108.8,16 t="weft_kit::OgCard"
+     generic #og-card-basic @280,184,800,479
+      generic @301,205,758,42
+       heading @301,205,758,22 t="A link preview"
+       text @301,229,758,18 t="The cover, site, title, description and address the app fetched; a skeleton while it loads."
+      generic @301,259,758,305
+       generic @301,259,758,305
+        switch #og-card-loading @301,259,758,20 lb="Loading" ck tab
+         generic @301,259,36,20
+          generic #og-card-loading:pre @304,269,16,0
+          generic #og-card-loading:knob @320,262,14,14
+          generic #og-card-loading:post @334,269,0,0
+         text @345,260,55.84,18 t="Loading"
+        progressbar #og-card-basic-card @301,291,360,243 lb="weft"
+         generic @302,292,358,140
+          generic @302,292,358,140
+         generic @302,432,358,101
+          generic @314,444,334,16
+           generic @314,444,16,16
+           generic @336,446.5,92,11
+          generic @314,468,210,15
+          generic @314,491,334,30
+           generic @314,491,334,11
+           generic @314,510,334,11
+            generic @314,510,227.12,11
+            generic @541.12,510,106.88,11
+        text #og-card-note @301,546,758,18 t="Opened weft.dev"
+      generic @301,576,758,18
+       generic @301,576,758,18
+        text @301,576,6.06,18 t="•"
+        text @315.06,576,743.94,18 t="The kit fetches nothing: the app loads the page and hands over what it found."
+      generic #og-card-basic:code @301,606,758,36
+       button #og-card-basic:code:header @301,606,758,36 lb="Code" tab
+        image #og-card-basic:code:header:chevron @313,617,14,14 deco
+        text @335,616,712,16 t="Code"
+       generic #og-card-basic:code:wrap @301,642,758,0
+     generic #og-card-sizes @280,687,800,478
+      generic @301,708,758,22
+       heading @301,708,758,22 t="Sizes"
+      generic @301,742,758,354
+       generic @301,742,758,354
+        generic @301,742,180,235
+         generic #og-card-size-s @301,742,180,211
+          generic @302,743,178,209
+           generic @302,743,178,96
+            image @302,743,178,96
+           generic @302,839,178,113
+            generic @314,851,154,16
+             image @314,851,16,16
+             text @336,852.5,23.63,13 t="weft"
+            text @314,873,154,16 t="One frame at a time"
+            text @314,895,154,26 t="How weft lays out every frame from the state you hand it, and stays fast."
+            text @314,927,154,13 t="https://weft.dev/blog/one-frame-at-a-time"
+         text @387.6,961,6.8,16 t="S"
+        generic @497,742,240,287
+         generic #og-card-size-m @497,742,240,263
+          generic @498,743,238,261
+           generic @498,743,238,140
+            image @498,743,238,140
+           generic @498,883,238,121
+            generic @510,895,214,16
+             image @510,895,16,16
+             text @532,896.5,23.63,13 t="weft"
+            text @510,917,214,18 t="One frame at a time"
+            text @510,941,214,32 t="How weft lays out every frame from the state you hand it, and stays fast."
+            text @510,979,214,13 t="https://weft.dev/blog/one-frame-at-a-time"
+         text @613.6,1013,6.8,16 t="M"
+        generic @753,742,300,354
+         generic #og-card-size-l @753,742,300,330
+          generic @754,743,298,328
+           generic @754,743,298,200
+            image @754,743,298,200
+           generic @754,943,298,128
+            generic @766,955,274,16
+             image @766,955,16,16
+             text @788,956.5,23.63,13 t="weft"
+            text @766,977,274,21 t="One frame at a time"
+            text @766,1004,274,36 t="How weft lays out every frame from the state you hand it, and stays fast."
+            text @766,1046,274,13 t="https://weft.dev/blog/one-frame-at-a-time"
+         text @899.6,1080,6.8,16 t="L"
+      generic #og-card-sizes:code @301,1108,758,36
+       button #og-card-sizes:code:header @301,1108,758,36 lb="Code" tab
+        image #og-card-sizes:code:header:chevron @313,1119,14,14 deco
+        text @335,1118,712,16 t="Code"
+       generic #og-card-sizes:code:wrap @301,1144,758,0
+     generic #og-card-direction @280,1189,800,374
+      generic @301,1210,758,42
+       heading @301,1210,758,22 t="Direction and parts"
+       text @301,1234,758,18 t="The cover beside the words, on either side; hide drops a part."
+      generic @301,1264,758,230
+       generic @301,1264,758,230
+        generic #og-card-row @301,1264,758,107
+         generic @302,1265,756,105
+          generic @302,1265,140,105
+           image @302,1265,140,105
+          generic @442,1265,616,105
+           generic @454,1277,592,16
+            image @454,1277,16,16
+            text @476,1278.5,23.63,13 t="weft"
+           text @454,1299,592,18 t="One frame at a time"
+           text @454,1323,592,16 t="How weft lays out every frame from the state you hand it, and stays fast."
+           text @454,1345,592,13 t="https://weft.dev/blog/one-frame-at-a-time"
+        generic #og-card-row-reverse @301,1387,758,107
+         generic @302,1388,756,105
+          generic @302,1388,616,105
+           generic @314,1400,592,16
+            image @314,1400,16,16
+            text @336,1401.5,23.63,13 t="weft"
+           text @314,1422,592,18 t="One frame at a time"
+          generic @918,1388,140,105
+           image @918,1388,140,105
+      generic #og-card-direction:code @301,1506,758,36
+       button #og-card-direction:code:header @301,1506,758,36 lb="Code" tab
+        image #og-card-direction:code:header:chevron @313,1517,14,14 deco
+        text @335,1516,712,16 t="Code"
+       generic #og-card-direction:code:wrap @301,1542,758,0

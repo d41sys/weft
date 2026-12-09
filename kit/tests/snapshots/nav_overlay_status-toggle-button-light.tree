@@ -164,80 +164,75 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,716
-    generic #page-toggle-button @280,68,800,700
-     generic @280,68,800,94
+   generic @272,60,816,714
+    generic #page-toggle-button @280,68,800,698
+     generic @280,68,800,92
       heading @280,68,800,34 t="ToggleButton"
       text @280,110,800,22 t="A two-state Button (Bold, Italic, Mute, Grid view)."
-      generic @280,140,800,22
-       generic @280,141,75.3,20
-        text @289,144.5,57.3,13 t="Navigation"
-       text @363.3,143,108.8,16 t="weft_kit::Toggle"
-       link #page-toggle-button:once-ui @480.1,140,114.84,22 lb="Once UI docs" tab
-        generic @482.1,141,110.84,18
-         text @482.1,141,93.84,18 t="Once UI docs"
-         image @578.46,141.51,16.97,16.97 deco
-        generic @482.1,160,110.84,1
-     generic #toggle-button-icons @280,186,800,210
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Icon toggles"
-       text @301,231,758,18 t="Each stays pressed until pressed again; tools hear it as pressed or not."
-      generic @301,261,758,66
-       generic @301,261,758,66
-        generic @301,261,758,36
-         button #toggle-button-bold @301,261,36,36 lb="Bold" ck tab
-          image @311,271,16,16 deco
-         button #toggle-button-italic @353,261,36,36 lb="Italic" ck tab
-          image @363,271,16,16 deco
-         button #toggle-button-underline @405,261,36,36 lb="Underline" ck=false tab
-          image @415,271,16,16 deco
-        text #toggle-button-note @301,309,758,18 t="Italic on"
-      generic #toggle-button-icons:code @301,339,758,36
-       button #toggle-button-icons:code:header @301,339,758,36 lb="Code" tab
-        image #toggle-button-icons:code:header:chevron @313,350,14,14 deco
-        text @335,349,712,16 t="Code"
-       generic #toggle-button-icons:code:wrap @301,375,758,0
-     generic #toggle-button-label @280,420,800,160
-      generic @301,441,758,22
-       heading @301,441,758,22 t="With a label"
-      generic @301,475,758,36
-       generic @301,475,758,36
-        button #toggle-button-mute @301,475,87.45,36 lb="Mute" ck=false tab
-         image @317,485,16,16 deco
-         text @341,485,31.45,16 t="Mute"
-        button #toggle-button-grid @404.45,475,115.98,36 lb="Grid view" ck tab
-         image @421.45,485,16,16 deco
-         text @445.45,485,57.98,16 t="Grid view"
-        button #toggle-button-off @536.44,475,100.68,36 lb="Locked" ck=false dis
-         image @552.44,485,16,16 deco dis
-         text @576.44,485,44.68,16 t="Locked" dis
-      generic #toggle-button-label:code @301,523,758,36
-       button #toggle-button-label:code:header @301,523,758,36 lb="Code" tab
-        image #toggle-button-label:code:header:chevron @313,534,14,14 deco
-        text @335,533,712,16 t="Code"
-       generic #toggle-button-label:code:wrap @301,559,758,0
-     generic #toggle-button-sizes @280,604,800,164
-      generic @301,625,758,22
-       heading @301,625,758,22 t="Sizes"
-      generic @301,659,758,40
-       generic @301,659,758,40
-        button #toggle-button-size-xsmall @301,667,73.09,24 lb="XSmall" ck tab
-         image @309,672,14,14 deco
-         text @329,672.5,37.09,13 t="XSmall"
-        button #toggle-button-size-compact @390.09,665,92.25,28 lb="Compact" ck tab
-         image @398.09,672,14,14 deco
-         text @418.09,671,56.25,16 t="Compact"
-        button #toggle-button-size-small @498.34,663,78.02,32 lb="Small" ck tab
-         image @510.34,672,14,14 deco
-         text @530.34,671,34.02,16 t="Small"
-        button #toggle-button-size-medium @592.36,661,105.59,36 lb="Medium" ck tab
-         image @608.36,671,16,16 deco
-         text @632.36,671,49.59,16 t="Medium"
-        button #toggle-button-size-large @713.96,659,113.85,40 lb="Large" ck tab
-         image @737.96,670,18,18 deco
-         text @763.96,670,39.85,18 t="Large"
-      generic #toggle-button-sizes:code @301,711,758,36
-       button #toggle-button-sizes:code:header @301,711,758,36 lb="Code" tab
-        image #toggle-button-sizes:code:header:chevron @313,722,14,14 deco
-        text @335,721,712,16 t="Code"
-       generic #toggle-button-sizes:code:wrap @301,747,758,0
+      generic @280,140,800,20
+       generic @280,140,75.3,20
+        text @289,143.5,57.3,13 t="Navigation"
+       text @363.3,142,108.8,16 t="weft_kit::Toggle"
+     generic #toggle-button-icons @280,184,800,210
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Icon toggles"
+       text @301,229,758,18 t="Each stays pressed until pressed again; tools hear it as pressed or not."
+      generic @301,259,758,66
+       generic @301,259,758,66
+        generic @301,259,758,36
+         button #toggle-button-bold @301,259,36,36 lb="Bold" ck tab
+          image @311,269,16,16 deco
+         button #toggle-button-italic @353,259,36,36 lb="Italic" ck tab
+          image @363,269,16,16 deco
+         button #toggle-button-underline @405,259,36,36 lb="Underline" ck=false tab
+          image @415,269,16,16 deco
+        text #toggle-button-note @301,307,758,18 t="Italic on"
+      generic #toggle-button-icons:code @301,337,758,36
+       button #toggle-button-icons:code:header @301,337,758,36 lb="Code" tab
+        image #toggle-button-icons:code:header:chevron @313,348,14,14 deco
+        text @335,347,712,16 t="Code"
+       generic #toggle-button-icons:code:wrap @301,373,758,0
+     generic #toggle-button-label @280,418,800,160
+      generic @301,439,758,22
+       heading @301,439,758,22 t="With a label"
+      generic @301,473,758,36
+       generic @301,473,758,36
+        button #toggle-button-mute @301,473,87.45,36 lb="Mute" ck=false tab
+         image @317,483,16,16 deco
+         text @341,483,31.45,16 t="Mute"
+        button #toggle-button-grid @404.45,473,115.98,36 lb="Grid view" ck tab
+         image @421.45,483,16,16 deco
+         text @445.45,483,57.98,16 t="Grid view"
+        button #toggle-button-off @536.44,473,100.68,36 lb="Locked" ck=false dis
+         image @552.44,483,16,16 deco dis
+         text @576.44,483,44.68,16 t="Locked" dis
+      generic #toggle-button-label:code @301,521,758,36
+       button #toggle-button-label:code:header @301,521,758,36 lb="Code" tab
+        image #toggle-button-label:code:header:chevron @313,532,14,14 deco
+        text @335,531,712,16 t="Code"
+       generic #toggle-button-label:code:wrap @301,557,758,0
+     generic #toggle-button-sizes @280,602,800,164
+      generic @301,623,758,22
+       heading @301,623,758,22 t="Sizes"
+      generic @301,657,758,40
+       generic @301,657,758,40
+        button #toggle-button-size-xsmall @301,665,73.09,24 lb="XSmall" ck tab
+         image @309,670,14,14 deco
+         text @329,670.5,37.09,13 t="XSmall"
+        button #toggle-button-size-compact @390.09,663,92.25,28 lb="Compact" ck tab
+         image @398.09,670,14,14 deco
+         text @418.09,669,56.25,16 t="Compact"
+        button #toggle-button-size-small @498.34,661,78.02,32 lb="Small" ck tab
+         image @510.34,670,14,14 deco
+         text @530.34,669,34.02,16 t="Small"
+        button #toggle-button-size-medium @592.36,659,105.59,36 lb="Medium" ck tab
+         image @608.36,669,16,16 deco
+         text @632.36,669,49.59,16 t="Medium"
+        button #toggle-button-size-large @713.96,657,113.85,40 lb="Large" ck tab
+         image @737.96,668,18,18 deco
+         text @763.96,668,39.85,18 t="Large"
+      generic #toggle-button-sizes:code @301,709,758,36
+       button #toggle-button-sizes:code:header @301,709,758,36 lb="Code" tab
+        image #toggle-button-sizes:code:header:chevron @313,720,14,14 deco
+        text @335,719,712,16 t="Code"
+       generic #toggle-button-sizes:code:wrap @301,745,758,0

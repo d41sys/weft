@@ -2,7 +2,7 @@
 
 use weft::{Cx, El, Family, Role, el, text};
 
-/// Code inside a sentence (Once UI's `InlineCode`): the monospace face on the theme's code
+/// Code inside a sentence: the monospace face on the theme's code
 /// surface, with a padding that keeps it to the height of the line and a small radius, at the
 /// size of the words around it. It never breaks across lines; put it in a `wrap_row` with the words for a sentence that
 /// wraps.

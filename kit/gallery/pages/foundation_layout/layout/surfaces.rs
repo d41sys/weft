@@ -132,7 +132,6 @@ pub fn card(s: &App, cx: &Cx) -> El<App> {
         ));
 
     DocPage::of("card")
-        .once_ui("components/card")
         .example(
             Example::new("card-styles", "Styles", style_row)
                 .code(
@@ -275,7 +274,6 @@ pub fn background(s: &App, cx: &Cx) -> El<App> {
         .build(cx);
 
     DocPage::of("background")
-        .once_ui("components/background")
         .example(
             Example::new("background-layers", "Layers", layer_grid)
                 .description("Each layer on its own, faded out toward the edges by a radial mask (or not).")
@@ -408,7 +406,6 @@ pub fn fade(s: &App, cx: &Cx) -> El<App> {
         .clip();
 
     DocPage::of("fade")
-        .once_ui("components/fade")
         .example(
             Example::new("fade-edges", "Edges", edges)
                 .description("Scroll the list: rows dissolve at the edge instead of being cut.")
@@ -557,7 +554,6 @@ pub fn banner(s: &App, cx: &Cx) -> El<App> {
         );
 
     DocPage::of("banner")
-        .once_ui("components/banner")
         .example(
             Example::new("banner-tones", "Severities", tones)
                 .description("The tone is the severity: accent or neutral is information, then success, warning and danger.")
@@ -665,7 +661,6 @@ pub fn book(s: &App, cx: &Cx) -> El<App> {
         ));
 
     DocPage::of("book")
-        .once_ui("components/book")
         .example(
             Example::new("book-reader", "A reader", demo)
                 .description("Turn a leaf with the buttons or the arrow keys; Home and End go to the first and last spread.")
@@ -767,7 +762,6 @@ pub fn accordion(s: &App, cx: &Cx) -> El<App> {
         .build(cx);
 
     DocPage::of("accordion")
-        .once_ui("components/accordion")
         .example(
             Example::new("accordion-free", "Several open", faq)
                 .description("Any number of items open at once; the arrow keys move between the headers.")
@@ -902,7 +896,6 @@ pub fn collapsible(s: &App, cx: &Cx) -> El<App> {
         .build(cx);
 
     DocPage::of("collapsible")
-        .once_ui("components/accordion")
         .example(
             Example::new("collapsible-basic-example", "Basic", basic)
                 .description("A header that opens and closes the section under it, on one spring.")

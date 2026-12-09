@@ -234,90 +234,85 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 hov sc=0,0,0,32
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,29
    generic #content-top @272,60,816,0
-   generic @272,60,816,860 hov
-    generic #page-schematic @280,68,800,844 hov
-     generic @280,68,800,95
+   generic @272,60,816,857 hov
+    generic #page-schematic @280,68,800,841 hov
+     generic @280,68,800,92
       heading @280,68,800,34 t="Schematic"
       text @280,110,800,22 t="A technical drawing in a blueprint frame: parts, lines, callouts and a title block."
-      generic @280,140,800,23
-       generic @280,141.5,63.26,20
-        text @289,144.5,45.26,14 t="Modules"
-       text @351.26,143.5,101.15,16 t="weft_kit::Schematic"
-       link #page-schematic:once-ui @460.41,140,117.25,23 lb="Once UI docs" tab
-        generic @462.41,141,113.25,19
-         text @462.41,141,96.25,19 t="Once UI docs"
-         image @561.17,142.01,16.97,16.97 deco
-        generic @462.41,161,113.25,1
-     generic #schematic-process @280,187,800,725 hov
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Process"
-       text @301,232,758,18 t="Drag a part: it moves by whole cells and its lines follow. Shift and a press add a part to the choice."
-      generic @301,262,758,467 hov
-       generic @301,262,758,467 hov
-        group #schematic-main @301,262,661,441 lb="Cooling loop" hov
-         generic @310.5,271.5,642,322 hov
-          generic #schematic-main:sheet @311.5,272.5,640,320 hov
-           image @311.5,272.5,640,320 deco trim_end=1 trim_start=0
-           image @311.5,272.5,640,320 deco trim_end=1 trim_start=0
-           image @311.5,272.5,640,320 deco trim_end=1 trim_start=0
-           image @311.5,272.5,640,320 deco trim_end=1 trim_start=0
-           image @311.5,272.5,640,320 deco trim_end=1 trim_start=0
-           image @311.5,272.5,640,320 deco trim_end=1 trim_start=0
-           list #schematic-main:parts @311.5,272.5,640,320 lb="Cooling loop" hov
-            button #schematic-main:part:tank @351.5,352.5,80,160 lb="Feed tank" ck=false tab
-             text @365.72,424.5,51.55,16 t="Feed tank"
-             generic #schematic-main:port:0 @428,429,7,7
-            generic #schematic-main:ring:pump @508.5,389.5,86,86
-            button #schematic-main:part:pump @511.5,392.5,80,80 lb="P-101" ck tab
-             text @537.52,424.5,27.97,16 t="P-101"
-             generic #schematic-main:port:1 @508,429,7,7
-             generic #schematic-main:port:2 @588,429,7,7
-            generic @511.5,474.5,120,16
-             text @511.5,474.5,120,16 t="1450 rpm"
-            generic #schematic-main:ring:hx @668.5,349.5,126,86
-            button #schematic-main:part:hx @671.5,352.5,120,80 lb="Exchanger" ck hov tab
-             text @703.56,384.5,55.89,16 t="Exchanger" hov
-             generic #schematic-main:port:3 @668,389,7,7
-             generic #schematic-main:port:4 @728,429,7,7
-            generic @671.5,434.5,120,16
-             text @671.5,434.5,120,16 t="Outlet 86 °C"
-            button #schematic-main:part:valve @671.5,472.5,80,40 lb="V-12" ck=false tab
-             text @699.68,484.5,23.65,16 t="V-12"
-             generic #schematic-main:port:5 @708,469,7,7
-            generic @671.5,514.5,120,16
-             text @671.5,514.5,120,16 t="Stuck closed"
-            generic @822.5,303.5,18,18
-             text @829.13,304.5,4.74,16 t="1"
-         generic #schematic-main:title @834.71,601.5,117.79,92
-          generic @835.71,602.5,115.79,26
-           text @843.71,606.5,78.92,18 t="Cooling loop"
-          generic @835.71,628.5,115.79,22
-           text @844.71,631.5,56,16 t="Drawing"
-           text @912.71,631.5,29.79,16 t="CL-01"
-          generic @835.71,650.5,115.79,22
-           text @844.71,653.5,56,16 t="Rev"
-           text @912.71,653.5,8.04,16 t="C"
-          generic @835.71,672.5,115.79,20
-           text @843.71,674.5,7.64,16 t="1."
-           text @859.35,674.5,72.89,16 t="Return to tank"
-        text #schematic-selected @301,711,758,18 t="Selected: hx, pump"
-      generic @301,741,758,102
-       generic @301,741,758,18
-        text @301,741,7.31,18 t="•"
-        text @316.31,741,742.69,18 t="A part takes a tone only when something is wrong, and its note says so in words."
-       generic @301,763,758,36
-        text @301,763,7.31,36 t="•"
-        text @316.31,763,742.69,36 t="Lines turn on rounded elbows and meet each part at a port. The part under the pointer and the chosen ones draw their lines in the accent."
-       generic @301,803,758,18
-        text @301,803,7.31,18 t="•"
-        text @316.31,803,742.69,18 t="With the focus on a part, the arrows move the choice a cell and Escape clears it; a press on the empty sheet clears it too."
-       generic @301,825,758,18
-        text @301,825,7.31,18 t="•"
-        text @316.31,825,742.69,18 t="Without a model, Schematic::part draws a drawing that is only looked at."
-      generic #schematic-process:code @301,855,758,36
-       button #schematic-process:code:header @301,855,758,36 lb="Code" tab
-        image #schematic-process:code:header:chevron @313,866,14,14 deco
-        text @335,865,712,16 t="Code"
-       generic #schematic-process:code:wrap @301,891,758,0
+      generic @280,140,800,20
+       generic @280,140,63.26,20
+        text @289,143,45.26,14 t="Modules"
+       text @351.26,142,101.15,16 t="weft_kit::Schematic"
+     generic #schematic-process @280,184,800,725 hov
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Process"
+       text @301,229,758,18 t="Drag a part: it moves by whole cells and its lines follow. Shift and a press add a part to the choice."
+      generic @301,259,758,467 hov
+       generic @301,259,758,467 hov
+        group #schematic-main @301,259,661,441 lb="Cooling loop" hov
+         generic @310.5,268.5,642,322 hov
+          generic #schematic-main:sheet @311.5,269.5,640,320 hov
+           image @311.5,269.5,640,320 deco trim_end=1 trim_start=0
+           image @311.5,269.5,640,320 deco trim_end=1 trim_start=0
+           image @311.5,269.5,640,320 deco trim_end=1 trim_start=0
+           image @311.5,269.5,640,320 deco trim_end=1 trim_start=0
+           image @311.5,269.5,640,320 deco trim_end=1 trim_start=0
+           image @311.5,269.5,640,320 deco trim_end=1 trim_start=0
+           list #schematic-main:parts @311.5,269.5,640,320 lb="Cooling loop" hov
+            button #schematic-main:part:tank @351.5,349.5,80,160 lb="Feed tank" ck=false tab
+             text @365.72,421.5,51.55,16 t="Feed tank"
+             generic #schematic-main:port:0 @428,426,7,7
+            generic #schematic-main:ring:pump @508.5,386.5,86,86
+            button #schematic-main:part:pump @511.5,389.5,80,80 lb="P-101" ck tab
+             text @537.52,421.5,27.97,16 t="P-101"
+             generic #schematic-main:port:1 @508,426,7,7
+             generic #schematic-main:port:2 @588,426,7,7
+            generic @511.5,471.5,120,16
+             text @511.5,471.5,120,16 t="1450 rpm"
+            generic #schematic-main:ring:hx @668.5,346.5,126,86
+            button #schematic-main:part:hx @671.5,349.5,120,80 lb="Exchanger" ck hov tab
+             text @703.56,381.5,55.89,16 t="Exchanger" hov
+             generic #schematic-main:port:3 @668,386,7,7
+             generic #schematic-main:port:4 @728,426,7,7
+            generic @671.5,431.5,120,16
+             text @671.5,431.5,120,16 t="Outlet 86 °C"
+            button #schematic-main:part:valve @671.5,469.5,80,40 lb="V-12" ck=false tab
+             text @699.68,481.5,23.65,16 t="V-12"
+             generic #schematic-main:port:5 @708,466,7,7
+            generic @671.5,511.5,120,16
+             text @671.5,511.5,120,16 t="Stuck closed"
+            generic @822.5,300.5,18,18
+             text @829.13,301.5,4.74,16 t="1"
+         generic #schematic-main:title @834.71,598.5,117.79,92
+          generic @835.71,599.5,115.79,26
+           text @843.71,603.5,78.92,18 t="Cooling loop"
+          generic @835.71,625.5,115.79,22
+           text @844.71,628.5,56,16 t="Drawing"
+           text @912.71,628.5,29.79,16 t="CL-01"
+          generic @835.71,647.5,115.79,22
+           text @844.71,650.5,56,16 t="Rev"
+           text @912.71,650.5,8.04,16 t="C"
+          generic @835.71,669.5,115.79,20
+           text @843.71,671.5,7.64,16 t="1."
+           text @859.35,671.5,72.89,16 t="Return to tank"
+        text #schematic-selected @301,708,758,18 t="Selected: hx, pump"
+      generic @301,738,758,102
+       generic @301,738,758,18
+        text @301,738,7.31,18 t="•"
+        text @316.31,738,742.69,18 t="A part takes a tone only when something is wrong, and its note says so in words."
+       generic @301,760,758,36
+        text @301,760,7.31,36 t="•"
+        text @316.31,760,742.69,36 t="Lines turn on rounded elbows and meet each part at a port. The part under the pointer and the chosen ones draw their lines in the accent."
+       generic @301,800,758,18
+        text @301,800,7.31,18 t="•"
+        text @316.31,800,742.69,18 t="With the focus on a part, the arrows move the choice a cell and Escape clears it; a press on the empty sheet clears it too."
+       generic @301,822,758,18
+        text @301,822,7.31,18 t="•"
+        text @316.31,822,742.69,18 t="Without a model, Schematic::part draws a drawing that is only looked at."
+      generic #schematic-process:code @301,852,758,36
+       button #schematic-process:code:header @301,852,758,36 lb="Code" tab
+        image #schematic-process:code:header:chevron @313,863,14,14 deco
+        text @335,862,712,16 t="Code"
+       generic #schematic-process:code:wrap @301,888,758,0

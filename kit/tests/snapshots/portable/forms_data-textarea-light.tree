@@ -192,61 +192,56 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,169
+  generic #content-scroll @272,60,816,828 sc=0,0,0,166
    generic #content-top @272,60,816,0
-   generic @272,60,816,997
-    generic #page-textarea @280,68,800,981
-     generic @280,68,800,95
+   generic @272,60,816,994
+    generic #page-textarea @280,68,800,978
+     generic @280,68,800,92
       heading @280,68,800,34 t="Textarea"
       text @280,110,800,22 t="A text field of several lines."
-      generic @280,140,800,23
-       generic @280,141.5,90.56,20
-        text @289,144.5,72.56,14 t="Form controls"
-       text @378.56,143.5,91.28,16 t="weft_kit::Textarea"
-       link #page-textarea:once-ui @477.84,140,117.25,23 lb="Once UI docs" tab
-        generic @479.84,141,113.25,19
-         text @479.84,141,96.25,19 t="Once UI docs"
-         image @578.6,142.01,16.97,16.97 deco
-        generic @479.84,161,113.25,1
-     generic #textarea-basic @280,187,800,228
-      generic @301,208,758,42
-       heading @301,208,758,22 t="Basic"
-       text @301,232,758,18 t="Several lines of text; Enter starts a new line."
-      generic @301,262,758,84
-       generic @301,262,758,84
-        textbox #textarea-notes:area @314,269,732,70 lb="Notes" v="" ph="Write a few lines…" multi tab sc=0,0,0,0 end
-      generic #textarea-basic:code @301,358,758,36
-       button #textarea-basic:code:header @301,358,758,36 lb="Code" tab
-        image #textarea-basic:code:header:chevron @313,369,14,14 deco
-        text @335,368,712,16 t="Code"
-       generic #textarea-basic:code:wrap @301,394,758,0
-     generic #textarea-count @280,439,800,282
-      generic @301,460,758,42
-       heading @301,460,758,22 t="Character count"
-       text @301,484,758,18 t="A limit shows a live count under the field."
-      generic @301,514,758,138
-       generic #textarea-bio @301,514,758,138
-        generic @301,514,758,120
-         textbox #textarea-bio:area @314,521,732,106 lb="Bio" v="Hello there" ph="Tell people about yourself" sel=[11,11] caret=11 multi foc tab sc=0,0,0,0 end
-        generic @301,638,758,14
-         generic @301,638,720.67,14
-         text @1021.67,638,37.33,14 t="11 / 160"
-      generic #textarea-count:code @301,664,758,36
-       button #textarea-count:code:header @301,664,758,36 lb="Code" tab
-        image #textarea-count:code:header:chevron @313,675,14,14 deco
-        text @335,674,712,16 t="Code"
-       generic #textarea-count:code:wrap @301,700,758,0
-     generic #textarea-states @280,745,800,304
-      generic @301,766,758,22
-       heading @301,766,758,22 t="States"
-      generic @301,800,758,180
-       generic @301,800,758,180
-        generic @301,800,758,84
-         textbox #textarea-invalid:area @314,807,732,70 lb="Invalid" v="Too short." sel=[10,10] caret=10 multi tab sc=0,0,0,0 end
-        generic @301,896,758,84 dis
-         textbox #textarea-disabled:area @314,903,732,70 lb="Disabled" v="Nothing to change here." sel=[23,23] caret=23 multi dis sc=0,0,0,0 end
-      generic #textarea-states:code @301,992,758,36
-       button #textarea-states:code:header @301,992,758,36 lb="Code" tab
-        image #textarea-states:code:header:chevron @313,1003,14,14 deco
-        text @335,1002,712,16 t="Code"
-       generic #textarea-states:code:wrap @301,1028,758,0
+      generic @280,140,800,20
+       generic @280,140,90.56,20
+        text @289,143,72.56,14 t="Form controls"
+       text @378.56,142,91.28,16 t="weft_kit::Textarea"
+     generic #textarea-basic @280,184,800,228
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Basic"
+       text @301,229,758,18 t="Several lines of text; Enter starts a new line."
+      generic @301,259,758,84
+       generic @301,259,758,84
+        textbox #textarea-notes:area @314,266,732,70 lb="Notes" v="" ph="Write a few lines…" multi tab sc=0,0,0,0 end
+      generic #textarea-basic:code @301,355,758,36
+       button #textarea-basic:code:header @301,355,758,36 lb="Code" tab
+        image #textarea-basic:code:header:chevron @313,366,14,14 deco
+        text @335,365,712,16 t="Code"
+       generic #textarea-basic:code:wrap @301,391,758,0
+     generic #textarea-count @280,436,800,282
+      generic @301,457,758,42
+       heading @301,457,758,22 t="Character count"
+       text @301,481,758,18 t="A limit shows a live count under the field."
+      generic @301,511,758,138
+       generic #textarea-bio @301,511,758,138
+        generic @301,511,758,120
+         textbox #textarea-bio:area @314,518,732,106 lb="Bio" v="Hello there" ph="Tell people about yourself" sel=[11,11] caret=11 multi foc tab sc=0,0,0,0 end
+        generic @301,635,758,14
+         generic @301,635,720.67,14
+         text @1021.67,635,37.33,14 t="11 / 160"
+      generic #textarea-count:code @301,661,758,36
+       button #textarea-count:code:header @301,661,758,36 lb="Code" tab
+        image #textarea-count:code:header:chevron @313,672,14,14 deco
+        text @335,671,712,16 t="Code"
+       generic #textarea-count:code:wrap @301,697,758,0
+     generic #textarea-states @280,742,800,304
+      generic @301,763,758,22
+       heading @301,763,758,22 t="States"
+      generic @301,797,758,180
+       generic @301,797,758,180
+        generic @301,797,758,84
+         textbox #textarea-invalid:area @314,804,732,70 lb="Invalid" v="Too short." sel=[10,10] caret=10 multi tab sc=0,0,0,0 end
+        generic @301,893,758,84 dis
+         textbox #textarea-disabled:area @314,900,732,70 lb="Disabled" v="Nothing to change here." sel=[23,23] caret=23 multi dis sc=0,0,0,0 end
+      generic #textarea-states:code @301,989,758,36
+       button #textarea-states:code:header @301,989,758,36 lb="Code" tab
+        image #textarea-states:code:header:chevron @313,1000,14,14 deco
+        text @335,999,712,16 t="Code"
+       generic #textarea-states:code:wrap @301,1025,758,0

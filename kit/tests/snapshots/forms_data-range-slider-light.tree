@@ -194,56 +194,51 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,542
-    generic #page-range-slider @280,68,800,526
-     generic @280,68,800,94
+   generic @272,60,816,540
+    generic #page-range-slider @280,68,800,524
+     generic @280,68,800,92
       heading @280,68,800,34 t="RangeSlider"
       text @280,110,800,22 t="A range on a track, with two thumbs."
-      generic @280,140,800,22
-       generic @280,141,92.59,20
-        text @289,144.5,74.59,13 t="Form controls"
-       text @380.59,143,142.8,16 t="weft_kit::RangeSlider"
-       link #page-range-slider:once-ui @531.39,140,114.84,22 lb="Once UI docs" tab
-        generic @533.39,141,110.84,18
-         text @533.39,141,93.84,18 t="Once UI docs"
-         image @629.75,141.51,16.97,16.97 deco
-        generic @533.39,160,110.84,1
-     generic #range-slider-basic @280,186,800,232
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Price range"
-       text @301,231,758,18 t="Two thumbs that cannot cross; each takes the keys of a slider."
-      generic @301,261,758,58
-       generic @301,261,758,58
-        generic #range-slider-price @301,261,360,28
-         generic @301,273,360,4
-         generic #range-slider-price:pre @301,275,67.2,0
-         slider #range-slider-price:start @368.2,265,20,20 lb="Price (start)" tab
-         generic #range-slider-price:span @388.2,273,0,4
-         slider #range-slider-price:end @388.2,265,20,20 lb="Price (end)" foc tab
-         generic #range-slider-price:post @408.2,275,252.8,0
-        text #range-slider-readout @301,301,758,18 t="$210 – $210"
-      generic @301,331,758,18
-       generic @301,331,758,18
-        text @301,331,6.06,18 t="•"
-        text @315.06,331,743.94,18 t="Once UI 3.0 folds RangeSlider into Slider."
-      generic #range-slider-basic:code @301,361,758,36
-       button #range-slider-basic:code:header @301,361,758,36 lb="Code" tab
-        image #range-slider-basic:code:header:chevron @313,372,14,14 deco
-        text @335,371,712,16 t="Code"
-       generic #range-slider-basic:code:wrap @301,397,758,0
-     generic #range-slider-disabled @280,442,800,152
-      generic @301,463,758,22
-       heading @301,463,758,22 t="Disabled"
-      generic @301,497,758,28
-       generic #range-slider-off @301,497,360,28
-        generic @301,509,360,4
-        generic #range-slider-off:pre @301,511,120,0
-        slider #range-slider-off:start @421,501,20,20 lb="Hours (start)" dis
-        generic #range-slider-off:span @441,509,106.67,4
-        slider #range-slider-off:end @547.67,501,20,20 lb="Hours (end)" dis
-        generic #range-slider-off:post @567.67,511,93.33,0
-      generic #range-slider-disabled:code @301,537,758,36
-       button #range-slider-disabled:code:header @301,537,758,36 lb="Code" tab
-        image #range-slider-disabled:code:header:chevron @313,548,14,14 deco
-        text @335,547,712,16 t="Code"
-       generic #range-slider-disabled:code:wrap @301,573,758,0
+      generic @280,140,800,20
+       generic @280,140,92.59,20
+        text @289,143.5,74.59,13 t="Form controls"
+       text @380.59,142,142.8,16 t="weft_kit::RangeSlider"
+     generic #range-slider-basic @280,184,800,232
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Price range"
+       text @301,229,758,18 t="Two thumbs that cannot cross; each takes the keys of a slider."
+      generic @301,259,758,58
+       generic @301,259,758,58
+        generic #range-slider-price @301,259,360,28
+         generic @301,271,360,4
+         generic #range-slider-price:pre @301,273,67.2,0
+         slider #range-slider-price:start @368.2,263,20,20 lb="Price (start)" tab
+         generic #range-slider-price:span @388.2,271,0,4
+         slider #range-slider-price:end @388.2,263,20,20 lb="Price (end)" foc tab
+         generic #range-slider-price:post @408.2,273,252.8,0
+        text #range-slider-readout @301,299,758,18 t="$210 – $210"
+      generic @301,329,758,18
+       generic @301,329,758,18
+        text @301,329,6.06,18 t="•"
+        text @315.06,329,743.94,18 t="A Slider with two thumbs."
+      generic #range-slider-basic:code @301,359,758,36
+       button #range-slider-basic:code:header @301,359,758,36 lb="Code" tab
+        image #range-slider-basic:code:header:chevron @313,370,14,14 deco
+        text @335,369,712,16 t="Code"
+       generic #range-slider-basic:code:wrap @301,395,758,0
+     generic #range-slider-disabled @280,440,800,152
+      generic @301,461,758,22
+       heading @301,461,758,22 t="Disabled"
+      generic @301,495,758,28
+       generic #range-slider-off @301,495,360,28
+        generic @301,507,360,4
+        generic #range-slider-off:pre @301,509,120,0
+        slider #range-slider-off:start @421,499,20,20 lb="Hours (start)" dis
+        generic #range-slider-off:span @441,507,106.67,4
+        slider #range-slider-off:end @547.67,499,20,20 lb="Hours (end)" dis
+        generic #range-slider-off:post @567.67,509,93.33,0
+      generic #range-slider-disabled:code @301,535,758,36
+       button #range-slider-disabled:code:header @301,535,758,36 lb="Code" tab
+        image #range-slider-disabled:code:header:chevron @313,546,14,14 deco
+        text @335,545,712,16 t="Code"
+       generic #range-slider-disabled:code:wrap @301,571,758,0

@@ -63,7 +63,6 @@ const BRAND: u32 = 0x7C5CFF;
 pub fn spinner(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
     DocPage::of("spinner")
-        .once_ui("components/spinner")
         .example(
             Example::new(
                 "spinner-ring",
@@ -260,7 +259,6 @@ pub fn skeleton(s: &App, cx: &Cx) -> El<App> {
             .child(Skeleton::text(2).label("Loading the profile").build(cx))
     };
     DocPage::of("skeleton")
-        .once_ui("components/skeleton")
         .example(
             Example::new(
                 "skeleton-profile",
@@ -320,7 +318,6 @@ pub fn progress_bar(s: &App, cx: &Cx) -> El<App> {
     let d = st(s);
     let pct = (d.progress * 100.0).round();
     DocPage::of("progress-bar")
-        .once_ui("components/progressBar")
         .example(
             Example::new(
                 "progress-bar-value",
@@ -482,7 +479,6 @@ pub fn status_indicator(s: &App, cx: &Cx) -> El<App> {
         StatusState::Offline,
     ];
     DocPage::of("status-indicator")
-        .once_ui("components/statusIndicator")
         .example(
             Example::new(
                 "status-indicator-states",
@@ -574,7 +570,6 @@ pub fn tag(s: &App, cx: &Cx) -> El<App> {
         (TagSize::Large, "Large"),
     ];
     DocPage::of("tag")
-        .once_ui("components/tag")
         .example(
             Example::new(
                 "tag-tones",
@@ -707,7 +702,7 @@ Tag::dot("New").build(cx)"#,
                     .gap(t.spacing.s3)
                     .child(
                         row().child(
-                            Tag::announce("Gallery rebuilt on the Once UI docs")
+                            Tag::announce("The gallery has a new look")
                                 .key("tag-announce-link")
                                 .lead("New")
                                 .on_press(|s: &mut App, _| {
@@ -727,7 +722,7 @@ Tag::dot("New").build(cx)"#,
                 r#"Tag::announce("Gallery rebuilt").lead("New").on_press(...).build(cx);
 Tag::workflow(WorkflowState::Merged).build(cx)"#,
             )
-            .note("Badge and Chip of Once UI 2 are both Tag."),
+            .note("A badge and a chip are both a Tag."),
         )
         .build(s, cx)
 }
@@ -766,7 +761,6 @@ pub fn empty_state(s: &App, cx: &Cx) -> El<App> {
             )
     };
     DocPage::of("empty-state")
-        .once_ui("components/emptyState")
         .example(
             Example::new("empty-state-action", "With an action", projects)
                 .description(
@@ -1098,7 +1092,6 @@ pub fn logo_loader(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
     let d = st(s);
     DocPage::of("logo-loader")
-        .once_ui("components/logoLoader")
         .example(
             Example::new(
                 "logo-loader-tiles",

@@ -49,7 +49,7 @@ pub(crate) fn blob_parts(
     [part(0, 1.0, 0.0), part(1, 0.62, 0.55), part(2, 0.5, 0.6)]
 }
 
-/// Soft blobs of colour that wander and change shape (Once UI's `BlobFx`), for a lively
+/// Soft blobs of colour that wander and change shape, for a lively
 /// background. Each blob is three round parts that wander and swell on their own periods under
 /// a blur that melts them into one shape, all on the renderer's own clock: the view does not run
 /// while it plays. Set `playing(false)` when it is out of view and the window sleeps.

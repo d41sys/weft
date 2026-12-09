@@ -71,7 +71,6 @@ fn specimens(cx: &Cx, rows: impl IntoIterator<Item = (&'static str, El<App>)>) -
 pub fn heading(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
     DocPage::of("heading")
-        .once_ui("components/heading")
         .example(
             Example::new(
                 "heading-sizes",
@@ -150,7 +149,6 @@ pub fn text(s: &App, cx: &Cx) -> El<App> {
     let words = "Weft lays out every frame from the state you hand it, so what you see is always \
                  what the app holds. Nothing is cached behind your back, and nothing drifts.";
     DocPage::of("text")
-        .once_ui("components/text")
         .example(
             Example::new(
                 "text-sizes",
@@ -258,7 +256,6 @@ pub fn block_quote(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
     let st = &s.foundation_layout.content;
     DocPage::of("block-quote")
-        .once_ui("components/blockquote")
         .example(
             Example::new(
                 "block-quote-basic",
@@ -349,7 +346,6 @@ pub fn inline_code(s: &App, cx: &Cx) -> El<App> {
             .child(Text::new(after).build(cx))
     };
     DocPage::of("inline-code")
-        .once_ui("components/inlineCode")
         .example(
             Example::new(
                 "inline-code-sentence",
@@ -406,7 +402,6 @@ pub fn kbd(s: &App, cx: &Cx) -> El<App> {
             .children(items)
     };
     DocPage::of("kbd")
-        .once_ui("components/kbd")
         .example(
             Example::new(
                 "kbd-variants",
@@ -516,7 +511,6 @@ pub fn list(s: &App, cx: &Cx) -> El<App> {
         picker = picker.item(item);
     }
     DocPage::of("list")
-        .once_ui("components/List")
         .example(
             Example::new(
                 "list-basic",
@@ -659,7 +653,6 @@ pub fn description_list(s: &App, cx: &Cx) -> El<App> {
 
 pub fn timeline(s: &App, cx: &Cx) -> El<App> {
     DocPage::of("timeline")
-        .once_ui("components/timeline")
         .example(
             Example::new(
                 "timeline-basic",

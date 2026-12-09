@@ -164,91 +164,86 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,766
-    generic #page-icon-button @280,68,800,750
-     generic @280,68,800,94
+   generic @272,60,816,764
+    generic #page-icon-button @280,68,800,748
+     generic @280,68,800,92
       heading @280,68,800,34 t="IconButton"
       text @280,110,800,22 t="A square button with a picture and a name, which is all a tool has of it."
-      generic @280,140,800,22
-       generic @280,141,75.3,20
-        text @289,144.5,57.3,13 t="Navigation"
-       text @363.3,143,136,16 t="weft_kit::IconButton"
-       link #page-icon-button:once-ui @507.3,140,114.84,22 lb="Once UI docs" tab
-        generic @509.3,141,110.84,18
-         text @509.3,141,93.84,18 t="Once UI docs"
-         image @605.66,141.51,16.97,16.97 deco
-        generic @509.3,160,110.84,1
-     generic #icon-button-variants @280,186,800,210
-      generic @301,207,758,42
-       heading @301,207,758,22 t="Variants"
-       text @301,231,758,18 t="Ghost unless told otherwise; the label is its name for tools and tooltips."
-      generic @301,261,758,66
-       generic @301,261,758,66
-        generic @301,261,758,36
-         button #icon-button-primary @301,261,36,36 lb="Primary" tab
-          image @311,271,16,16 deco
-         button #icon-button-secondary @353,261,36,36 lb="Secondary" tab
-          image @363,271,16,16 deco
-         button #icon-button-outline @405,261,36,36 lb="Outline" tab
-          image @415,271,16,16 deco
-         button #icon-button-ghost @457,261,36,36 lb="Ghost" tab
-          image @467,271,16,16 deco
-        text #icon-button-note @301,309,758,18 t="Starred"
-      generic #icon-button-variants:code @301,339,758,36
-       button #icon-button-variants:code:header @301,339,758,36 lb="Code" tab
-        image #icon-button-variants:code:header:chevron @313,350,14,14 deco
-        text @335,349,712,16 t="Code"
-       generic #icon-button-variants:code:wrap @301,375,758,0
-     generic #icon-button-sizes @280,420,800,194
-      generic @301,441,758,22
-       heading @301,441,758,22 t="Sizes"
-      generic @301,475,758,40
-       generic @301,475,758,40
-        button #icon-button-size-xsmall @301,483,24,24 lb="XSmall" tab
-         image @306,488,14,14 deco
-        button #icon-button-size-compact @341,481,28,28 lb="Compact" tab
-         image @348,488,14,14 deco
-        button #icon-button-size-small @385,479,32,32 lb="Small" tab
-         image @394,488,14,14 deco
-        button #icon-button-size-medium @433,477,36,36 lb="Medium" tab
-         image @443,487,16,16 deco
-        button #icon-button-size-large @485,475,40,40 lb="Large" tab
-         image @496,486,18,18 deco
-      generic @301,527,758,18
-       generic @301,527,758,18
-        text @301,527,6.06,18 t="•"
-        text @315.06,527,743.94,18 t="As wide as it is high, from 24 to 40 px."
-      generic #icon-button-sizes:code @301,557,758,36
-       button #icon-button-sizes:code:header @301,557,758,36 lb="Code" tab
-        image #icon-button-sizes:code:header:chevron @313,568,14,14 deco
-        text @335,567,712,16 t="Code"
-       generic #icon-button-sizes:code:wrap @301,593,758,0
-     generic #icon-button-states @280,638,800,180
-      generic @301,659,758,42
-       heading @301,659,758,22 t="States"
-       text @301,683,758,18 t="A toggle, danger, a neutral tone, loading and disabled."
-      generic @301,713,758,36
-       generic @301,713,758,36
-        button #icon-button-star @301,713,36,36 lb="Star" ck tab
-         image @311,723,16,16 deco
-        button #icon-button-delete @353,713,36,36 lb="Delete" tab
-         image @363,723,16,16 deco
-        button #icon-button-close @405,713,36,36 lb="Close" tab
-         image @415,723,16,16 deco
-        button #icon-button-sync @457,713,36,36 lb="Syncing" tab
-         progressbar #icon-button-sync:busy @467,723,16,16 lb=""
-          generic @473.4,723,3.2,3.2
-          generic @477.93,724.87,3.2,3.2
-          generic @479.8,729.4,3.2,3.2
-          generic @477.93,733.93,3.2,3.2
-          generic @473.4,735.8,3.2,3.2
-          generic @468.87,733.93,3.2,3.2
-          generic @467,729.4,3.2,3.2
-          generic @468.87,724.87,3.2,3.2
-        button #icon-button-off @509,713,36,36 lb="Locked" dis
-         image @519,723,16,16 deco dis
-      generic #icon-button-states:code @301,761,758,36
-       button #icon-button-states:code:header @301,761,758,36 lb="Code" tab
-        image #icon-button-states:code:header:chevron @313,772,14,14 deco
-        text @335,771,712,16 t="Code"
-       generic #icon-button-states:code:wrap @301,797,758,0
+      generic @280,140,800,20
+       generic @280,140,75.3,20
+        text @289,143.5,57.3,13 t="Navigation"
+       text @363.3,142,136,16 t="weft_kit::IconButton"
+     generic #icon-button-variants @280,184,800,210
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Variants"
+       text @301,229,758,18 t="Ghost unless told otherwise; the label is its name for tools and tooltips."
+      generic @301,259,758,66
+       generic @301,259,758,66
+        generic @301,259,758,36
+         button #icon-button-primary @301,259,36,36 lb="Primary" tab
+          image @311,269,16,16 deco
+         button #icon-button-secondary @353,259,36,36 lb="Secondary" tab
+          image @363,269,16,16 deco
+         button #icon-button-outline @405,259,36,36 lb="Outline" tab
+          image @415,269,16,16 deco
+         button #icon-button-ghost @457,259,36,36 lb="Ghost" tab
+          image @467,269,16,16 deco
+        text #icon-button-note @301,307,758,18 t="Starred"
+      generic #icon-button-variants:code @301,337,758,36
+       button #icon-button-variants:code:header @301,337,758,36 lb="Code" tab
+        image #icon-button-variants:code:header:chevron @313,348,14,14 deco
+        text @335,347,712,16 t="Code"
+       generic #icon-button-variants:code:wrap @301,373,758,0
+     generic #icon-button-sizes @280,418,800,194
+      generic @301,439,758,22
+       heading @301,439,758,22 t="Sizes"
+      generic @301,473,758,40
+       generic @301,473,758,40
+        button #icon-button-size-xsmall @301,481,24,24 lb="XSmall" tab
+         image @306,486,14,14 deco
+        button #icon-button-size-compact @341,479,28,28 lb="Compact" tab
+         image @348,486,14,14 deco
+        button #icon-button-size-small @385,477,32,32 lb="Small" tab
+         image @394,486,14,14 deco
+        button #icon-button-size-medium @433,475,36,36 lb="Medium" tab
+         image @443,485,16,16 deco
+        button #icon-button-size-large @485,473,40,40 lb="Large" tab
+         image @496,484,18,18 deco
+      generic @301,525,758,18
+       generic @301,525,758,18
+        text @301,525,6.06,18 t="•"
+        text @315.06,525,743.94,18 t="As wide as it is high, from 24 to 40 px."
+      generic #icon-button-sizes:code @301,555,758,36
+       button #icon-button-sizes:code:header @301,555,758,36 lb="Code" tab
+        image #icon-button-sizes:code:header:chevron @313,566,14,14 deco
+        text @335,565,712,16 t="Code"
+       generic #icon-button-sizes:code:wrap @301,591,758,0
+     generic #icon-button-states @280,636,800,180
+      generic @301,657,758,42
+       heading @301,657,758,22 t="States"
+       text @301,681,758,18 t="A toggle, danger, a neutral tone, loading and disabled."
+      generic @301,711,758,36
+       generic @301,711,758,36
+        button #icon-button-star @301,711,36,36 lb="Star" ck tab
+         image @311,721,16,16 deco
+        button #icon-button-delete @353,711,36,36 lb="Delete" tab
+         image @363,721,16,16 deco
+        button #icon-button-close @405,711,36,36 lb="Close" tab
+         image @415,721,16,16 deco
+        button #icon-button-sync @457,711,36,36 lb="Syncing" tab
+         progressbar #icon-button-sync:busy @467,721,16,16 lb=""
+          generic @473.4,721,3.2,3.2
+          generic @477.93,722.87,3.2,3.2
+          generic @479.8,727.4,3.2,3.2
+          generic @477.93,731.93,3.2,3.2
+          generic @473.4,733.8,3.2,3.2
+          generic @468.87,731.93,3.2,3.2
+          generic @467,727.4,3.2,3.2
+          generic @468.87,722.87,3.2,3.2
+        button #icon-button-off @509,711,36,36 lb="Locked" dis
+         image @519,721,16,16 deco dis
+      generic #icon-button-states:code @301,759,758,36
+       button #icon-button-states:code:header @301,759,758,36 lb="Code" tab
+        image #icon-button-states:code:header:chevron @313,770,14,14 deco
+        text @335,769,712,16 t="Code"
+       generic #icon-button-states:code:wrap @301,795,758,0

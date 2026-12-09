@@ -53,7 +53,7 @@ impl FlipModel {
     }
 }
 
-/// A card that turns over on a press (Once UI's `FlipFx`): it leans back a touch, its front
+/// A card that turns over on a press: it leans back a touch, its front
 /// narrows to an edge, the back opens out from it and swings a touch past before it settles.
 /// The side turning away darkens and a band of light crosses the face as it turns. Enter and Space turn it as
 /// a press does; `auto_flip` turns it every so many seconds. The card is as big as its front;
