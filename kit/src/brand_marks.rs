@@ -170,6 +170,21 @@ impl Brand {
     pub fn color(self) -> Color {
         Color::hex(MARKS[self as usize].2)
     }
+
+    /// Whether the brand's mark is several colours (Mastercard's two circles, Google's four),
+    /// which one Simple Icons hex cannot draw as the owner's guidelines allow: it defaults to
+    /// [`MarkInk::Mono`].
+    pub fn many_colours(self) -> bool {
+        matches!(
+            self,
+            Brand::Discover
+                | Brand::Google
+                | Brand::GooglePay
+                | Brand::Instagram
+                | Brand::Mastercard
+                | Brand::PayPal
+        )
+    }
 }
 
 impl From<Brand> for Icon {
@@ -179,13 +194,13 @@ impl From<Brand> for Icon {
 }
 
 /// How a [`BrandMark`] is coloured.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MarkInk {
-    /// The brand's colour; a colour too dark or too light to read on the theme's surface (a
-    /// black mark in a dark theme) takes the text colour.
-    #[default]
+    /// The brand's colour; a colour too dark or too light to read on the surface under the
+    /// mark (a black mark in a dark theme) takes the text colour.
     Brand,
-    /// The theme's strong text colour, for a quiet row of marks.
+    /// The theme's strong text colour, for a quiet row of marks and for a brand of many
+    /// colours.
     Mono,
 }
 
@@ -195,7 +210,8 @@ pub struct BrandMark {
     brand: Brand,
     label: String,
     height: f32,
-    ink: MarkInk,
+    ink: Option<MarkInk>,
+    surface: Option<Color>,
 }
 
 impl BrandMark {
@@ -206,7 +222,8 @@ impl BrandMark {
             brand,
             label: label.into(),
             height: 16.0,
-            ink: MarkInk::Brand,
+            ink: None,
+            surface: None,
         }
     }
 
@@ -216,9 +233,17 @@ impl BrandMark {
         self
     }
 
-    /// How the mark is coloured (default [`MarkInk::Brand`]).
+    /// How the mark is coloured: by default [`MarkInk::Mono`] for a brand of many colours
+    /// ([`Brand::many_colours`]), else [`MarkInk::Brand`].
     pub fn ink(mut self, ink: MarkInk) -> Self {
-        self.ink = ink;
+        self.ink = Some(ink);
+        self
+    }
+
+    /// The fill under the mark, which the brand's colour has to stand out from (default the
+    /// theme's `raised`, a card's).
+    pub fn on(mut self, surface: Color) -> Self {
+        self.surface = Some(surface);
         self
     }
 
@@ -227,8 +252,14 @@ impl BrandMark {
         let t = cx.theme();
         let c = &t.colors;
         let brand = self.brand.color();
-        let color = match self.ink {
-            MarkInk::Brand if brand.contrast(c.raised) >= 3.0 => brand,
+        let surface = self.surface.unwrap_or(c.raised);
+        let ink = self.ink.unwrap_or(if self.brand.many_colours() {
+            MarkInk::Mono
+        } else {
+            MarkInk::Brand
+        });
+        let color = match ink {
+            MarkInk::Brand if brand.contrast(surface) >= 3.0 => brand,
             MarkInk::Brand | MarkInk::Mono => c.text_strong,
         };
         let mark = self.brand.icon();

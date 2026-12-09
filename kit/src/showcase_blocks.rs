@@ -44,11 +44,24 @@ pub enum CtaLayout {
     Centered,
 }
 
+/// The words a [`CtaBanner`] says besides its pitch, which the app gives (the kit has none of
+/// its own).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct CtaBannerLabels {
+    /// The banner's name for tools ("Call to action").
+    pub name: String,
+    /// The waitlist field's name ("Work email").
+    pub email: String,
+    /// The waitlist field's placeholder ("work@studio.dev").
+    pub email_hint: String,
+}
+
 /// High-converting Call-to-Action section
 /// supporting split or centered layouts, trust checkmarks, optional email waitlist input,
 /// and primary/secondary CTAs.
 pub struct CtaBanner<S> {
     key: Key,
+    labels: CtaBannerLabels,
     layout: CtaLayout,
     eyebrow: String,
     title: String,
@@ -63,9 +76,10 @@ pub struct CtaBanner<S> {
 }
 
 impl<S: 'static> CtaBanner<S> {
-    /// Creates a conversion CTA banner.
+    /// Creates a conversion CTA banner saying `labels`.
     pub fn new(
         key: impl Into<Key>,
+        labels: CtaBannerLabels,
         eyebrow: impl Into<String>,
         title: impl Into<String>,
         subtitle: impl Into<String>,
@@ -73,6 +87,7 @@ impl<S: 'static> CtaBanner<S> {
     ) -> CtaBanner<S> {
         CtaBanner {
             key: key.into(),
+            labels,
             layout: CtaLayout::Split,
             eyebrow: eyebrow.into(),
             title: title.into(),
@@ -133,6 +148,7 @@ impl<S: 'static> CtaBanner<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
+        let l = self.labels;
 
         let badge = Tag::new(self.eyebrow).tone(Tone::Accent).build(cx);
 
@@ -156,9 +172,8 @@ impl<S: 'static> CtaBanner<S> {
         }
 
         let action_block: El<S> = if let Some(draft) = self.email_draft {
-            let hint = "work@studio.dev";
-            let mut f = TextInput::new(format!("{}:email", self.key), hint, draft)
-                .placeholder(hint)
+            let mut f = TextInput::new(format!("{}:email", self.key), l.email, draft)
+                .placeholder(l.email_hint)
                 .leading_icon(Builtin::Mail);
             if let Some(cb) = self.on_email {
                 f = f.on_change(move |s, a, v| cb(s, a, v));
@@ -191,7 +206,7 @@ impl<S: 'static> CtaBanner<S> {
                 row()
                     .key(self.key)
                     .role(Role::Region)
-                    .label("Call to action")
+                    .label(l.name)
                     .w_full()
                     .pad(18.0)
                     .gap(16.0)
@@ -225,7 +240,7 @@ impl<S: 'static> CtaBanner<S> {
                 col()
                     .key(self.key)
                     .role(Role::Region)
-                    .label("Call to action")
+                    .label(l.name)
                     .w_full()
                     .pad(22.0)
                     .gap(10.0)

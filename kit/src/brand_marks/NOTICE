@@ -9,3 +9,22 @@ Changes: the viewBox of visa.svg, discover.svg, applepay.svg, googlepay.svg and
 mastercard.svg is trimmed to the drawing, so a wordmark is laid out at its own width.
 
 The marks remain trademarks of their owners; use them as the owners' brand guidelines allow.
+A mark of many colours (Discover, Google, Google Pay, Instagram, Mastercard, PayPal) is drawn
+in the theme's text colour by default, because one Simple Icons hex is not a version the
+owner's guidelines allow; an app that needs the full-colour mark supplies it.
+
+Brand guidelines, as simple-icons 13.21.0 lists them (_data/simple-icons.json, "guidelines"):
+- Discord: https://discord.com/branding
+- Facebook: https://about.meta.com/brand/resources/facebook/logo
+- GitHub: https://github.com/logos
+- Google: https://about.google/brand-resource-center/brand-elements/
+- Instagram: https://about.meta.com/brand/resources/instagram
+- LinkedIn: https://brand.linkedin.com/policies
+- Mastercard: https://brand.mastercard.com/brandcenter/mastercard-brand-mark.html
+- Mastodon: https://joinmastodon.org/branding
+- PayPal: https://newsroom.paypal-corp.com/media-resources
+- Reddit: https://www.redditinc.com/brand
+- Threads: https://about.meta.com/brand/resources/instagram/threads
+- X: https://about.x.com/en/who-we-are/brand-toolkit
+- YouTube: https://www.youtube.com/howyoutubeworks/resources/brand-resources/#logos-icons-and-colors
+The other bundled brands have no guidelines URL in simple-icons 13.21.0.

@@ -322,9 +322,10 @@ pub use color_wheel::{ColorWheel, angle_from_point};
 pub use combo::{ComboEvent, ComboModel, Combobox};
 pub use command::{Command, CommandGroup, CommandItem, CommandModel, CommandPalette};
 pub use commerce_nav::{
-    FeatureMatrix, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow, MatrixTier, PaymentMethodCard,
-    QuestionKind, QuestionStep, Questionnaire, SavedCard, TeamMember, TeamRole, TeamRoster,
-    card_chip, filter_team_members, mask_card_last4, questionnaire_progress_pct,
+    FeatureMatrix, FeatureMatrixLabels, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow,
+    MatrixTier, PaymentMethodCard, QuestionKind, QuestionStep, Questionnaire, SavedCard,
+    TeamMember, TeamRole, TeamRoster, card_chip, filter_team_members, mask_card_last4,
+    questionnaire_progress_pct,
 };
 pub use compare_slider::CompareSlider;
 pub use composer::{Attachment, Composer, ComposerEvent, ComposerModel, Outgoing};
@@ -500,9 +501,9 @@ pub use showcase::{
 };
 pub use showcase::{CarouselMode, snap_index};
 pub use showcase_blocks::{
-    CtaBanner, CtaLayout, DeckSlide, DirectoryItem, FooterBlock, FooterColumn, LogoCloud,
-    ResourceDirectory, ShowcaseStep, SlideDeckPreview, SplitShowcase, Testimonial, TestimonialGrid,
-    filter_directory,
+    CtaBanner, CtaBannerLabels, CtaLayout, DeckSlide, DirectoryItem, FooterBlock, FooterColumn,
+    LogoCloud, ResourceDirectory, ShowcaseStep, SlideDeckPreview, SplitShowcase, Testimonial,
+    TestimonialGrid, filter_directory,
 };
 pub use showcase_blocks::{FamilyProduct, family_siblings};
 pub use sidebar::{Sidebar, SidebarModel, SidebarRow, SidebarSection};
@@ -556,9 +557,9 @@ pub use telemetry_deck::{
     ViewportPreset, clamp_rotation, filtered_token_totals, p95_latency, petal_endpoint, uptime_pct,
 };
 pub use templates::{
-    AiWorkspaceBlock, AuthCard, AuthCardLabels, AuthMode, AuthProvider, DashboardBlock,
-    DashboardKpi, HeroSection, HeroStat, OnboardingBlock, OnboardingRole, SettingsPageBlock,
-    SettingsTab,
+    AiWorkspaceBlock, AiWorkspaceLabels, AuthCard, AuthCardLabels, AuthMode, AuthProvider,
+    DashboardBlock, DashboardKpi, HeroSection, HeroStat, OnboardingBlock, OnboardingLabels,
+    OnboardingRole, SettingsPageBlock, SettingsTab,
 };
 pub use terminal::{Terminal, TerminalLine, TerminalModel};
 pub use text_input::{TextInput, Textarea};
@@ -870,9 +871,9 @@ pub mod modules {
     pub use crate::code_editor::{CodeEditor, IndentStyle, matching_bracket};
     pub use crate::command::{Command, CommandGroup, CommandItem, CommandModel, CommandPalette};
     pub use crate::commerce_nav::{
-        FeatureMatrix, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow, MatrixTier,
-        PaymentMethodCard, QuestionKind, QuestionStep, Questionnaire, SavedCard, TeamMember,
-        TeamRole, TeamRoster, card_chip, filter_team_members, mask_card_last4,
+        FeatureMatrix, FeatureMatrixLabels, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow,
+        MatrixTier, PaymentMethodCard, QuestionKind, QuestionStep, Questionnaire, SavedCard,
+        TeamMember, TeamRole, TeamRoster, card_chip, filter_team_members, mask_card_last4,
         questionnaire_progress_pct,
     };
     pub use crate::compare_slider::CompareSlider;
@@ -960,14 +961,14 @@ pub mod modules {
 /// Layer 5 — Full composed page blocks and application templates built from Layers 1–4.
 pub mod blocks {
     pub use crate::showcase_blocks::{
-        CtaBanner, CtaLayout, DeckSlide, DirectoryItem, FooterBlock, FooterColumn, LogoCloud,
-        ResourceDirectory, ShowcaseStep, SlideDeckPreview, SplitShowcase, Testimonial,
+        CtaBanner, CtaBannerLabels, CtaLayout, DeckSlide, DirectoryItem, FooterBlock, FooterColumn,
+        LogoCloud, ResourceDirectory, ShowcaseStep, SlideDeckPreview, SplitShowcase, Testimonial,
         TestimonialGrid, filter_directory,
     };
     pub use crate::showcase_blocks::{FamilyProduct, family_siblings};
     pub use crate::templates::{
-        AiWorkspaceBlock, AuthCard, AuthCardLabels, AuthMode, AuthProvider, DashboardBlock,
-        DashboardKpi, HeroSection, HeroStat, OnboardingBlock, OnboardingRole, SettingsPageBlock,
-        SettingsTab,
+        AiWorkspaceBlock, AiWorkspaceLabels, AuthCard, AuthCardLabels, AuthMode, AuthProvider,
+        DashboardBlock, DashboardKpi, HeroSection, HeroStat, OnboardingBlock, OnboardingLabels,
+        OnboardingRole, SettingsPageBlock, SettingsTab,
     };
 }

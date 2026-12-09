@@ -239,8 +239,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,604
-    generic #page-feature-matrix @280,68,800,588
+   generic @272,60,816,644
+    generic #page-feature-matrix @280,68,800,628
      generic @280,68,800,92
       heading @280,68,800,34 t="FeatureMatrix"
       text @280,110,800,22 t="Multi-tier plan capability comparison table with highlighted recommended column."
@@ -248,14 +248,14 @@ generic @0,0,1100,900
        generic @280,140,63.26,20
         text @289,143,45.26,14 t="Modules"
        text @351.26,142,118.4,16 t="weft_kit::FeatureMatrix"
-     generic #feature-matrix-basic @280,184,800,472
+     generic #feature-matrix-basic @280,184,800,512
       generic @301,205,758,60
        heading @301,205,758,22 t="Three plans"
        text @301,229,758,36 t="Plans as columns and capabilities as rows. The pointer over any cell tints its whole column; the chosen plan wears a mark that slides to the next one, and the recommended plan a sparkle."
       generic @301,277,758,280
        generic @301,277,758,280
         generic #matrix @301,277,758,250
-         generic @302,278,756,248
+         grid @302,278,756,248 lb="Plan comparison"
           generic @302,286,756,232
            generic @302,286,756,56
            generic @302,342,756,44
@@ -267,64 +267,67 @@ generic @0,0,1100,900
            generic @302,474,756,44
             generic @302,474,756,1
           generic @310,286,257.39,232
-           generic @310,286,257.39,56
+           columnheader @310,286,257.39,56
             text @322,307,53.8,14 t="Capability"
-           generic @310,342,257.39,44
+           rowheader @310,342,257.39,44
             text @322,356,126.03,16 t="Visual QA snapshots"
-           generic @310,386,257.39,44
+           rowheader @310,386,257.39,44
             text @322,400,122.92,16 t="GPU shader presets"
-           generic @310,430,257.39,44
+           rowheader @310,430,257.39,44
             text @322,444,156.72,16 t="SAML SSO and audit logs"
-           generic @310,474,257.39,44
+           rowheader @310,474,257.39,44
             text @322,488,113.52,16 t="Dedicated runners"
-          button #matrix-tier-0 @567.39,286,160.87,232 lb="Select Starter plan" tab
-           generic @567.39,286,160.87,56
+          generic @567.39,286,160.87,232
+           columnheader #matrix-tier-0 @567.39,286,160.87,56 lb="Starter" tab
             generic @626.19,298,43.28,16
              text @626.19,298,43.28,16 t="Starter"
             text @627.68,316,40.29,14 t="$0 / mo"
-           generic @567.39,342,160.87,44
+           cell @567.39,342,160.87,44
             text @623.97,356,47.71,16 t="25 / mo"
-           generic @567.39,386,160.87,44
+           cell @567.39,386,160.87,44 lb="Included"
             image @639.83,400,16,16 deco
-           generic @567.39,430,160.87,44
+           cell @567.39,430,160.87,44 lb="Not included"
             image @640.83,445,14,14 deco
-           generic @567.39,474,160.87,44
+           cell @567.39,474,160.87,44 lb="Not included"
             image @640.83,489,14,14 deco
-          button #matrix-tier-1 @728.26,286,160.87,232 lb="Select Growth plan" tab
+          generic @728.26,286,160.87,232
            generic @728.26,286,160.87,232
-           generic @728.26,286,160.87,56
+           columnheader #matrix-tier-1 @728.26,286,160.87,56 lb="Growth" tab
             generic @777.79,298,61.82,16
              text @777.79,298,45.82,16 t="Growth"
              image @827.6,300,12,12 deco
             text @784.98,316,47.43,14 t="$49 / mo"
-           generic @728.26,342,160.87,44
+           cell @728.26,342,160.87,44
             text @778.85,356,59.69,16 t="Unlimited"
-           generic @728.26,386,160.87,44
+           cell @728.26,386,160.87,44 lb="Included"
             image @800.7,400,16,16 deco
-           generic @728.26,430,160.87,44
+           cell @728.26,430,160.87,44 lb="Included"
             image @800.7,444,16,16 deco
-           generic @728.26,474,160.87,44
+           cell @728.26,474,160.87,44 lb="Not included"
             image @801.7,489,14,14 deco
-          button #matrix-tier-2 @889.13,286,160.87,232 lb="Select Enterprise plan" tab
-           generic @889.13,286,160.87,56
+          generic @889.13,286,160.87,232
+           columnheader #matrix-tier-2 @889.13,286,160.87,56 lb="Enterprise" tab
             generic @937.14,298,64.85,16
              text @937.14,298,64.85,16 t="Enterprise"
             text @949.53,316,40.07,14 t="Custom"
-           generic @889.13,342,160.87,44
+           cell @889.13,342,160.87,44
             text @940.64,356,57.85,16 t="Unlimited"
-           generic @889.13,386,160.87,44
+           cell @889.13,386,160.87,44 lb="Included"
             image @961.57,400,16,16 deco
-           generic @889.13,430,160.87,44
+           cell @889.13,430,160.87,44 lb="Included"
             image @961.57,444,16,16 deco
-           generic @889.13,474,160.87,44
+           cell @889.13,474,160.87,44 lb="Included"
             image @961.57,488,16,16 deco
         text #matrix-note @301,539,758,18 t="Highlighted: Growth"
-      generic @301,569,758,18
-       generic @301,569,758,18
-        text @301,569,7.31,18 t="•"
-        text @316.31,569,742.69,18 t="A cell is Included, Excluded or a short Text."
-      generic #feature-matrix-basic:code @301,599,758,36
-       button #feature-matrix-basic:code:header @301,599,758,36 lb="Code" tab
-        image #feature-matrix-basic:code:header:chevron @313,610,14,14 deco
-        text @335,609,712,16 t="Code"
-       generic #feature-matrix-basic:code:wrap @301,635,758,0
+      generic @301,569,758,58
+       generic @301,569,758,36
+        text @301,569,7.31,36 t="•"
+        text @316.31,569,742.69,36 t="A cell is Included, Excluded or a short Text; the app names the first two for screen readers, which read the table as a grid."
+       generic @301,609,758,18
+        text @301,609,7.31,18 t="•"
+        text @316.31,609,742.69,18 t="The heights follow the text size, so a feature name can take two lines."
+      generic #feature-matrix-basic:code @301,639,758,36
+       button #feature-matrix-basic:code:header @301,639,758,36 lb="Code" tab
+        image #feature-matrix-basic:code:header:chevron @313,650,14,14 deco
+        text @335,649,712,16 t="Code"
+       generic #feature-matrix-basic:code:wrap @301,675,758,0

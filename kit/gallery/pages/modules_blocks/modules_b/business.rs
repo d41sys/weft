@@ -7,12 +7,12 @@ use std::rc::Rc;
 use weft::{Builtin, Cx, El, wrap_row};
 use weft_kit::{
     BillingCycle, Brand, BrandMark, ChangeKind, ChangelogEntry, ChangelogFeed, CommentEntry,
-    CommentThread, CommentThreadLabels, CronBuilder, EqBand, Equalizer, FeatureMatrix, MarkInk,
-    MatrixCell, MatrixRow, MatrixTier, NotifFilter, NotificationCenter, NotificationCenterLabels,
-    NotificationItem, PaymentMethodCard, PricingTable, PricingTableLabels, PricingTier,
-    QueryBuilder, QueryCombinator, QueryRule, QuestionKind, QuestionStep, Questionnaire,
-    ReactionItem, SavedCard, TeamMember, TeamRole, TeamRoster, Tone, Wizard, WizardStep,
-    WorkspaceOption, WorkspaceSwitcher, card_chip,
+    CommentThread, CommentThreadLabels, CronBuilder, EqBand, Equalizer, FeatureMatrix,
+    FeatureMatrixLabels, MarkInk, MatrixCell, MatrixRow, MatrixTier, NotifFilter,
+    NotificationCenter, NotificationCenterLabels, NotificationItem, PaymentMethodCard,
+    PricingTable, PricingTableLabels, PricingTier, QueryBuilder, QueryCombinator, QueryRule,
+    QuestionKind, QuestionStep, Questionnaire, ReactionItem, SavedCard, TeamMember, TeamRole,
+    TeamRoster, Tone, Wizard, WizardStep, WorkspaceOption, WorkspaceSwitcher, card_chip,
 };
 
 use super::{st, words};
@@ -143,6 +143,16 @@ fn pricing_words() -> PricingTableLabels {
             BillingCycle::Monthly => "Billed monthly".into(),
             BillingCycle::Annual => format!("${n} billed yearly"),
         }),
+    }
+}
+
+/// The feature matrix's words.
+fn matrix_words() -> FeatureMatrixLabels {
+    FeatureMatrixLabels {
+        name: "Plan comparison".into(),
+        capability: "Capability".into(),
+        included: "Included".into(),
+        excluded: "Not included".into(),
     }
 }
 
@@ -871,13 +881,13 @@ pub fn payment_method_card(s: &App, cx: &Cx) -> El<App> {
                     ],
                 ),
             )
-            .description("The marks are Simple Icons' drawings (CC0), on a card chip, in the brand's colour and in one ink.")
+            .description("The marks are Simple Icons' drawings (CC0), on a card chip, in the brand's colour and in one ink. A brand of many colours (Mastercard, Discover, Google Pay, PayPal) draws in one ink unless asked otherwise.")
             .code(
                 r#"card_chip(cx, Brand::Visa)
 BrandMark::new(Brand::Visa, "Visa").height(20.0).build(cx)
 BrandMark::new(Brand::Visa, "Visa").height(20.0).ink(MarkInk::Mono).build(cx)"#,
             )
-            .note("A brand colour too dark or too light for the theme takes the text colour, so Apple Pay and Visa read on a dark surface.")
+            .note("A brand colour that reads under 3:1 on the surface under the mark takes the text colour, so Apple Pay and Visa read on a dark surface; .on(surface) names a fill other than a card's.")
             .note("A wordmark is as wide as its drawing: give the height, not the width."),
         )
         .build(s, cx)
@@ -991,6 +1001,7 @@ pub fn feature_matrix(s: &App, cx: &Cx) -> El<App> {
                     [
                         FeatureMatrix::new(
                             "matrix",
+                            matrix_words(),
                             [
                                 MatrixTier::new("Starter", "$0 / mo", false),
                                 MatrixTier::new("Growth", "$49 / mo", true),
@@ -1034,6 +1045,12 @@ pub fn feature_matrix(s: &App, cx: &Cx) -> El<App> {
             .code(
                 r#"FeatureMatrix::new(
     "matrix",
+    FeatureMatrixLabels {
+        name: "Plan comparison".into(),
+        capability: "Capability".into(),
+        included: "Included".into(),
+        excluded: "Not included".into(),
+    },
     [
         MatrixTier::new("Starter", "$0 / mo", false),
         MatrixTier::new("Growth", "$49 / mo", true),
@@ -1053,7 +1070,8 @@ pub fn feature_matrix(s: &App, cx: &Cx) -> El<App> {
 .on_select_tier(|s: &mut App, _, idx| s.tier = idx)
 .build(cx)"#,
             )
-            .note("A cell is Included, Excluded or a short Text."),
+            .note("A cell is Included, Excluded or a short Text; the app names the first two for screen readers, which read the table as a grid.")
+            .note("The heights follow the text size, so a feature name can take two lines."),
         )
         .build(s, cx)
 }
@@ -1090,7 +1108,7 @@ pub fn pricing_table(s: &App, cx: &Cx) -> El<App> {
                     ],
                 ),
             )
-            .description("A Monthly / Annual switch with the saving; the price rolls to the other cycle's figure. The popular plan leads with a tint, and each plan lists its features.")
+            .description("A Monthly / Annual switch with the saving; the price rolls to the other cycle's figure. The popular plan leads with a tint, the chosen plan wears the accent frame, and each plan lists its features.")
             .code(
                 r#"PricingTable::new(
     "pricing",

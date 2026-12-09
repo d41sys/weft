@@ -414,7 +414,7 @@ impl<S: 'static> AuthCard<S> {
         self
     }
 
-    /// Called when submitting the form (the button, or Enter in the password field).
+    /// Called when submitting the form (the button, or Enter in either field).
     pub fn on_submit(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
         self.on_submit = Some(Rc::new(f));
         self
@@ -521,6 +521,10 @@ impl<S: 'static> AuthCard<S> {
             .leading_icon(Builtin::Mail);
         if let Some(cb) = self.on_email {
             email = email.on_change(move |s, a, v| cb(s, a, v));
+        }
+        if let Some(cb) = &submit {
+            let f = Rc::clone(cb);
+            email = email.on_submit(move |s, a| f(s, a));
         }
         let mut password = TextInput::new(format!("{k}:pass"), l.password.clone(), self.password)
             .placeholder(l.password)
@@ -960,11 +964,22 @@ impl<S: 'static> SettingsPageBlock<S> {
 // 5. AiWorkspaceBlock (AI Desktop Shell)
 // ---------------------------------------------------------------------------
 
+/// The words an [`AiWorkspaceBlock`]'s composer says, which the app gives (the kit has none of
+/// its own).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct AiWorkspaceLabels {
+    /// The prompt field's name and placeholder ("Ask Weft Agent anything…").
+    pub prompt: String,
+    /// The send button's name for tools ("Send prompt").
+    pub send: String,
+}
+
 /// Complete 21st-century AI desktop client layout combining [`NavigationRail`], a collapsible
 /// conversation thread list, an active model badge, live [`ReasoningCard`] + [`ToolCallCard`],
 /// and an inline prompt composer.
 pub struct AiWorkspaceBlock<S> {
     key: Key,
+    labels: AiWorkspaceLabels,
     active_rail: String,
     active_thread: usize,
     reasoning_open: bool,
@@ -977,9 +992,10 @@ pub struct AiWorkspaceBlock<S> {
 }
 
 impl<S: 'static> AiWorkspaceBlock<S> {
-    /// Creates an interactive AI desktop workspace shell.
+    /// Creates an interactive AI desktop workspace shell whose composer says `labels`.
     pub fn new(
         key: impl Into<Key>,
+        labels: AiWorkspaceLabels,
         active_rail: impl Into<String>,
         active_thread: usize,
         reasoning_open: bool,
@@ -987,6 +1003,7 @@ impl<S: 'static> AiWorkspaceBlock<S> {
     ) -> AiWorkspaceBlock<S> {
         AiWorkspaceBlock {
             key: key.into(),
+            labels,
             active_rail: active_rail.into(),
             active_thread,
             reasoning_open,
@@ -1125,16 +1142,15 @@ impl<S: 'static> AiWorkspaceBlock<S> {
         .result("120.0 FPS, 2.39 ms p99, 0 drops")
         .build(cx);
 
-        let hint = "Ask Weft Agent anything…";
-        let mut field =
-            TextInput::new(format!("{}:draft", self.key), hint, self.draft).placeholder(hint);
+        let l = self.labels;
+        let mut field = TextInput::new(format!("{}:draft", self.key), l.prompt.clone(), self.draft)
+            .placeholder(l.prompt);
         if let Some(cb) = self.on_draft {
             field = field.on_change(move |s, a, v| cb(s, a, v));
         }
-        let mut send_btn =
-            IconButton::new(format!("{}:send", self.key), "Send prompt", Builtin::Send)
-                .variant(ButtonVariant::Primary)
-                .size(ButtonSize::Medium);
+        let mut send_btn = IconButton::new(format!("{}:send", self.key), l.send, Builtin::Send)
+            .variant(ButtonVariant::Primary)
+            .size(ButtonSize::Medium);
         if let Some(cb) = self.on_send {
             let f = Rc::clone(&cb);
             field = field.on_submit(move |s, a| f(s, a));
@@ -1228,10 +1244,19 @@ impl OnboardingRole {
     }
 }
 
+/// The words an [`OnboardingBlock`]'s workspace field says, which the app gives (the kit has
+/// none of its own).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct OnboardingLabels {
+    /// The workspace field's name and placeholder ("Workspace name").
+    pub workspace: String,
+}
+
 /// Interactive onboarding & workspace setup block combining
 /// step indicators, selectable role cards, a workspace name field, and a primary Launch CTA.
 pub struct OnboardingBlock<S> {
     key: Key,
+    labels: OnboardingLabels,
     workspace_name: String,
     roles: Vec<OnboardingRole>,
     selected_role: String,
@@ -1241,15 +1266,17 @@ pub struct OnboardingBlock<S> {
 }
 
 impl<S: 'static> OnboardingBlock<S> {
-    /// Creates an onboarding setup block.
+    /// Creates an onboarding setup block whose workspace field says `labels`.
     pub fn new(
         key: impl Into<Key>,
+        labels: OnboardingLabels,
         workspace_name: impl Into<String>,
         roles: impl IntoIterator<Item = OnboardingRole>,
         selected_role: impl Into<String>,
     ) -> OnboardingBlock<S> {
         OnboardingBlock {
             key: key.into(),
+            labels,
             workspace_name: workspace_name.into(),
             roles: roles.into_iter().collect(),
             selected_role: selected_role.into(),
@@ -1282,10 +1309,14 @@ impl<S: 'static> OnboardingBlock<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        let hint = "Workspace name";
-        let mut ws_in = TextInput::new(format!("{}:ws", self.key), hint, self.workspace_name)
-            .placeholder(hint)
-            .leading_icon(Builtin::Blocks);
+        let hint = self.labels.workspace;
+        let mut ws_in = TextInput::new(
+            format!("{}:ws", self.key),
+            hint.clone(),
+            self.workspace_name,
+        )
+        .placeholder(hint)
+        .leading_icon(Builtin::Blocks);
         if let Some(cb) = self.on_workspace {
             ws_in = ws_in.on_change(move |s, a, v| cb(s, a, v));
         }

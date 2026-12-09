@@ -237,10 +237,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,85
+  generic #content-scroll @272,60,816,828 sc=0,0,0,121
    generic #content-top @272,60,816,0
-   generic @272,60,816,913
-    generic #page-payment-method-card @280,68,800,897
+   generic @272,60,816,949
+    generic #page-payment-method-card @280,68,800,933
      generic @280,68,800,92
       heading @280,68,800,34 t="PaymentMethodCard"
       text @280,110,800,22 t="Saved payment methods selector with default-card state and inline add-card action."
@@ -268,7 +268,7 @@ generic @0,0,1100,900
            generic @319.5,331.5,721,52
             image @331.5,350,15,15 deco
             generic @356.5,344.5,40,26
-             image @362.5,353,28,9 deco
+             image @359.5,352,34,11 deco
             generic @406.5,341.5,556.07,32
              text @406.5,341.5,556.07,16 t="•••• •••• •••• 4242"
              text @406.5,359.5,556.07,14 t="Platform  Expires 08/28"
@@ -300,56 +300,56 @@ generic @0,0,1100,900
         image #payment-method-card-basic:code:header:chevron @313,609,14,14 deco
         text @335,608,712,16 t="Code"
        generic #payment-method-card-basic:code:wrap @301,634,758,0
-     generic #payment-method-card-brands @280,679,800,286
-      generic @301,700,758,42
+     generic #payment-method-card-brands @280,679,800,322
+      generic @301,700,758,60
        heading @301,700,758,22 t="Brand marks"
-       text @301,724,758,18 t="The marks are Simple Icons' drawings (CC0), on a card chip, in the brand's colour and in one ink."
-      generic @301,754,758,90
-       generic @301,754,758,90
-        generic @301,754,758,26
-         generic @301,754,40,26
-          image @307,762.5,28,9 deco
-         generic @349,754,40,26
-          image @356,759,26,16 deco
-         generic @397,754,40,26
-          image @409,759,16,16 deco
-         generic @445,754,40,26
-          image @450.5,764.5,29,5 deco
-         generic @493,754,40,26
-          image @500.5,759,25,16 deco
-         generic @541,754,40,26
-          image @547,761.5,28,11 deco
-         generic @589,754,40,26
-          image @601,759,16,16 deco
-         generic @637,754,40,26
-          image @649,759,16,16 deco
-        generic @301,792,758,20
-         image @301,792,62,20 lb="Visa"
-         image @383,792,32,20 lb="Mastercard"
-         image @435,792,20,20 lb="American Express"
-         image @475,792,117,20 lb="Discover"
-         image @612,792,31,20 lb="Apple Pay"
-         image @663,792,50,20 lb="Google Pay"
-         image @733,792,20,20 lb="PayPal"
-         image @773,792,20,20 lb="Stripe"
-        generic @301,824,758,20
-         image @301,824,62,20 lb="Visa"
-         image @383,824,32,20 lb="Mastercard"
-         image @435,824,20,20 lb="American Express"
-         image @475,824,117,20 lb="Discover"
-         image @612,824,31,20 lb="Apple Pay"
-         image @663,824,50,20 lb="Google Pay"
-         image @733,824,20,20 lb="PayPal"
-         image @773,824,20,20 lb="Stripe"
-      generic @301,856,758,40
-       generic @301,856,758,18
-        text @301,856,7.31,18 t="•"
-        text @316.31,856,742.69,18 t="A brand colour too dark or too light for the theme takes the text colour, so Apple Pay and Visa read on a dark surface."
-       generic @301,878,758,18
-        text @301,878,7.31,18 t="•"
-        text @316.31,878,742.69,18 t="A wordmark is as wide as its drawing: give the height, not the width."
-      generic #payment-method-card-brands:code @301,908,758,36
-       button #payment-method-card-brands:code:header @301,908,758,36 lb="Code" tab
-        image #payment-method-card-brands:code:header:chevron @313,919,14,14 deco
-        text @335,918,712,16 t="Code"
-       generic #payment-method-card-brands:code:wrap @301,944,758,0
+       text @301,724,758,36 t="The marks are Simple Icons' drawings (CC0), on a card chip, in the brand's colour and in one ink. A brand of many colours (Mastercard, Discover, Google Pay, PayPal) draws in one ink unless asked otherwise."
+      generic @301,772,758,90
+       generic @301,772,758,90
+        generic @301,772,758,26
+         generic @301,772,40,26
+          image @304,779.5,34,11 deco
+         generic @349,772,40,26
+          image @356,777,26,16 deco
+         generic @397,772,40,26
+          image @409,777,16,16 deco
+         generic @445,772,40,26
+          image @447.5,782,35,6 deco
+         generic @493,772,40,26
+          image @500.5,777,25,16 deco
+         generic @541,772,40,26
+          image @543.5,778,35,14 deco
+         generic @589,772,40,26
+          image @601,777,16,16 deco
+         generic @637,772,40,26
+          image @649,777,16,16 deco
+        generic @301,810,758,20
+         image @301,810,62,20 lb="Visa"
+         image @383,810,32,20 lb="Mastercard"
+         image @435,810,20,20 lb="American Express"
+         image @475,810,117,20 lb="Discover"
+         image @612,810,31,20 lb="Apple Pay"
+         image @663,810,50,20 lb="Google Pay"
+         image @733,810,20,20 lb="PayPal"
+         image @773,810,20,20 lb="Stripe"
+        generic @301,842,758,20
+         image @301,842,62,20 lb="Visa"
+         image @383,842,32,20 lb="Mastercard"
+         image @435,842,20,20 lb="American Express"
+         image @475,842,117,20 lb="Discover"
+         image @612,842,31,20 lb="Apple Pay"
+         image @663,842,50,20 lb="Google Pay"
+         image @733,842,20,20 lb="PayPal"
+         image @773,842,20,20 lb="Stripe"
+      generic @301,874,758,58
+       generic @301,874,758,36
+        text @301,874,7.31,36 t="•"
+        text @316.31,874,742.69,36 t="A brand colour that reads under 3:1 on the surface under the mark takes the text colour, so Apple Pay and Visa read on a dark surface; .on(surface) names a fill other than a card's."
+       generic @301,914,758,18
+        text @301,914,7.31,18 t="•"
+        text @316.31,914,742.69,18 t="A wordmark is as wide as its drawing: give the height, not the width."
+      generic #payment-method-card-brands:code @301,944,758,36
+       button #payment-method-card-brands:code:header @301,944,758,36 lb="Code" tab
+        image #payment-method-card-brands:code:header:chevron @313,955,14,14 deco
+        text @335,954,712,16 t="Code"
+       generic #payment-method-card-brands:code:wrap @301,980,758,0

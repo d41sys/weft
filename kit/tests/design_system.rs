@@ -1478,6 +1478,7 @@ fn string_literals(code: &str) -> Vec<Literal<'_>> {
             let unspoken = owner.is_some_and(|(name, _)| UNSPOKEN_CALLS.contains(&name));
             if lit.is_str && !unspoken {
                 let spoken = field_speaks(line)
+                    || binding_speaks(line)
                     || owner.is_some_and(|(name, arg)| match name.strip_suffix("::new") {
                         Some(ty) => WORDS_ARG_OF_NEW.contains(&(ty, arg)),
                         None => speaks(name),
@@ -1599,6 +1600,35 @@ fn field_speaks(before: &str) -> bool {
         .take_while(|&c| c.is_ascii_alphanumeric() || c == b'_')
         .count();
     !head.ends_with(':') && len > 0 && speaks(&head[head.len() - len..])
+}
+
+/// Whether the line before a literal binds it to a name that holds words, `let hint = "…"`, so
+/// a literal handed on through a local is judged as the call it reaches would be.
+fn binding_speaks(before: &str) -> bool {
+    let Some(head) = before.trim_end().strip_suffix('=') else {
+        return false;
+    };
+    if head.ends_with(['=', '!', '<', '>']) {
+        return false;
+    }
+    let Some(at) = head.rfind("let ") else {
+        return false;
+    };
+    if head[..at]
+        .bytes()
+        .next_back()
+        .is_some_and(|c| c.is_ascii_alphanumeric() || c == b'_')
+    {
+        return false;
+    }
+    let binding = head[at + 4..].trim_start();
+    let binding = binding.strip_prefix("mut ").unwrap_or(binding);
+    let len = binding
+        .bytes()
+        .take_while(|&c| c.is_ascii_alphanumeric() || c == b'_')
+        .count();
+    let rest = binding[len..].trim_start();
+    len > 0 && (rest.is_empty() || rest.starts_with(':')) && speaks(&binding[..len])
 }
 
 /// Whether a literal's text reads as English a person would see or hear: a capitalised word,
@@ -1787,6 +1817,7 @@ let n = el().aria_label(
 );
 let o = text("{n}").key("open").icon("search");
 let p = Toggle { title: "on", id: "kind" };
+let hint = "work@studio.dev"; let kind = "plain";
 fn label(self) -> &'static str { match self { A => "alpha", B => "{n}" } }
 fn default_emojis() -> Vec<E> { let raw = [("👍", "thumbs-up", &["yes"])]; to_items(&raw) }
 fn id(self) -> &'static str { "beta" }
@@ -1809,6 +1840,7 @@ fn id(self) -> &'static str { "beta" }
             "{n} left",
             "menu",
             "on",
+            "work@studio.dev",
             "alpha",
             "thumbs-up",
             "yes",

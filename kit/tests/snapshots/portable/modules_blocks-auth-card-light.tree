@@ -180,7 +180,7 @@ generic @0,0,1100,900
         text @316.31,692,742.69,18 t="The card holds no state: the mode, the fields and the reveal are the app's."
        generic @301,714,758,18
         text @301,714,7.31,18 t="•"
-        text @316.31,714,742.69,18 t="The password is masked until the eye reveals it; Enter in it submits."
+        text @316.31,714,742.69,18 t="The password is masked until the eye reveals it; Enter in either field submits."
       generic #auth-card-basic:code @301,744,758,36
        button #auth-card-basic:code:header @301,744,758,36 lb="Code" tab
         image #auth-card-basic:code:header:chevron @313,755,14,14 deco

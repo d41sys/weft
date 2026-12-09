@@ -4,9 +4,10 @@ use std::rc::Rc;
 
 use weft::{Builtin, Cx, El, Justify, row};
 use weft_kit::{
-    AiWorkspaceBlock, ApiKeyEntry, AuthCard, AuthCardLabels, AuthMode, AuthProvider, BentoCell,
-    BentoGrid, Brand, CtaBanner, CtaLayout, DashboardBlock, DashboardKpi, DeckSlide, DirectoryItem,
-    FamilyProduct, FooterBlock, FooterColumn, HeroSection, HeroStat, LineSeries, OnboardingBlock,
+    AiWorkspaceBlock, AiWorkspaceLabels, ApiKeyEntry, AuthCard, AuthCardLabels, AuthMode,
+    AuthProvider, BentoCell, BentoGrid, Brand, CtaBanner, CtaBannerLabels, CtaLayout,
+    DashboardBlock, DashboardKpi, DeckSlide, DirectoryItem, FamilyProduct, FooterBlock,
+    FooterColumn, HeroSection, HeroStat, LineSeries, OnboardingBlock, OnboardingLabels,
     OnboardingRole, PieSlice, ResourceDirectory, SettingsPageBlock, SettingsTab, ShowcaseStep,
     SlideDeckPreview, SplitShowcase, Testimonial, TestimonialGrid, Tone, UsageQuota,
 };
@@ -226,6 +227,7 @@ pub fn cta_banner(s: &App, cx: &Cx) -> El<App> {
                     [
                         CtaBanner::new(
                             "cta-split",
+                            cta_words(),
                             "Release ready",
                             "Ready to build native apps?",
                             "Drop accessible components and whole blocks into your Rust workspace.",
@@ -246,7 +248,7 @@ pub fn cta_banner(s: &App, cx: &Cx) -> El<App> {
             )
             .description("The pitch and its checkmarks on the left, an email field and the action on the right.")
             .code(
-                r#"CtaBanner::new("cta-split", "Release ready", "Ready to build native apps?", "Drop accessible components…", "Join the waitlist")
+                r#"CtaBanner::new("cta-split", labels, "Release ready", "Ready to build native apps?", "Drop accessible components…", "Join the waitlist")
     .layout(CtaLayout::Split)
     .bullets(["No unsafe code", "MIT licensed", "macOS, Linux, web"])
     .email_input(s.email.as_str())
@@ -261,6 +263,7 @@ pub fn cta_banner(s: &App, cx: &Cx) -> El<App> {
                 "Centered, two actions",
                 CtaBanner::new(
                     "cta-center",
+                    cta_words(),
                     "Open source",
                     "Start shipping native interfaces today.",
                     "Browse the gallery, try the themes and compose your own app.",
@@ -275,7 +278,7 @@ pub fn cta_banner(s: &App, cx: &Cx) -> El<App> {
             )
             .description("A centered card with an eyebrow, a primary and a secondary action.")
             .code(
-                r#"CtaBanner::new("cta-center", "Open source", "Start shipping native interfaces today.", "…", "Start with Weft")
+                r#"CtaBanner::new("cta-center", labels, "Open source", "Start shipping native interfaces today.", "…", "Start with Weft")
     .layout(CtaLayout::Centered)
     .secondary_cta("View source")
     .bullets(["No runtime bloat", "330+ components", "No unsafe"])
@@ -283,6 +286,15 @@ pub fn cta_banner(s: &App, cx: &Cx) -> El<App> {
             ),
         )
         .build(s, cx)
+}
+
+/// The call to action's words besides its pitch.
+fn cta_words() -> CtaBannerLabels {
+    CtaBannerLabels {
+        name: "Call to action".into(),
+        email: "Work email".into(),
+        email_hint: "work@studio.dev".into(),
+    }
 }
 
 fn footer_columns() -> [FooterColumn; 3] {
@@ -681,7 +693,7 @@ pub fn auth_card(s: &App, cx: &Cx) -> El<App> {
     .build(cx)"#,
             )
             .note("The card holds no state: the mode, the fields and the reveal are the app's.")
-            .note("The password is masked until the eye reveals it; Enter in it submits."),
+            .note("The password is masked until the eye reveals it; Enter in either field submits."),
         )
         .example(
             Example::new(
@@ -804,6 +816,7 @@ pub fn onboarding_block(s: &App, cx: &Cx) -> El<App> {
                     [
                         OnboardingBlock::new(
                             "onboarding",
+                            OnboardingLabels { workspace: "Workspace name".into() },
                             b.onb_ws.as_str(),
                             [
                                 OnboardingRole::new("eng", "Product engineering", "Fast native apps", Builtin::CodeXml),
@@ -831,6 +844,7 @@ pub fn onboarding_block(s: &App, cx: &Cx) -> El<App> {
             .code(
                 r#"OnboardingBlock::new(
     "onboarding",
+    OnboardingLabels { workspace: "Workspace name".into() },
     s.workspace.as_str(),
     [
         OnboardingRole::new("eng", "Product engineering", "Fast native apps", Builtin::CodeXml),
@@ -939,6 +953,10 @@ pub fn ai_workspace_block(s: &App, cx: &Cx) -> El<App> {
                     [
                         AiWorkspaceBlock::new(
                             "ai-ws",
+                            AiWorkspaceLabels {
+                                prompt: "Ask Weft Agent anything…".into(),
+                                send: "Send prompt".into(),
+                            },
                             b.ai_rail.as_str(),
                             b.ai_thread,
                             b.ai_reason_open,
@@ -967,13 +985,20 @@ pub fn ai_workspace_block(s: &App, cx: &Cx) -> El<App> {
             )
             .description("A navigation rail, the thread list, a conversation with reasoning and a tool call, and the composer.")
             .code(
-                r#"AiWorkspaceBlock::new("ai-ws", s.rail.as_str(), s.thread, s.reasoning_open, s.draft.as_str())
-    .on_rail(|s: &mut App, _, id| s.rail = id)
-    .on_thread(|s: &mut App, _, idx| s.thread = idx)
-    .on_toggle_reasoning(|s: &mut App, _| s.reasoning_open = !s.reasoning_open)
-    .on_draft(|s: &mut App, _, v| s.draft = v)
-    .on_send(|s: &mut App, _| { /* send s.draft */ s.draft.clear(); })
-    .build(cx)"#,
+                r#"AiWorkspaceBlock::new(
+    "ai-ws",
+    AiWorkspaceLabels { prompt: "Ask Weft Agent anything…".into(), send: "Send prompt".into() },
+    s.rail.as_str(),
+    s.thread,
+    s.reasoning_open,
+    s.draft.as_str(),
+)
+.on_rail(|s: &mut App, _, id| s.rail = id)
+.on_thread(|s: &mut App, _, idx| s.thread = idx)
+.on_toggle_reasoning(|s: &mut App, _| s.reasoning_open = !s.reasoning_open)
+.on_draft(|s: &mut App, _, v| s.draft = v)
+.on_send(|s: &mut App, _| { /* send s.draft */ s.draft.clear(); })
+.build(cx)"#,
             )
             .note("The block is a layout of kit modules; it does not use the Workspace panel."),
         )

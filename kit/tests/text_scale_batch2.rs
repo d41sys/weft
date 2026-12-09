@@ -7,10 +7,11 @@
 use weft::{Builtin, Color, Cx, El, KeyEvent, Rect, Runtime, SystemSettings, col};
 use weft_gfx::{Cmd, DisplayList};
 use weft_kit::{
-    CalendarEvent, CalendarSchedule, CtaBanner, DeckSlide, DirectoryItem, FooterBlock,
-    FooterColumn, FunnelChart, FunnelStage, LogEntry, LogLevel, LogViewer, ReasoningCard,
-    ReasoningStep, ResourceDirectory, ShaderPreset, ShaderStudio, ShowcaseStep, SlideDeckPreview,
-    SourceCitation, SplitShowcase, Tone, ToolCallCard, ToolStatus, TraceSpan, TraceWaterfall,
+    CalendarEvent, CalendarSchedule, CtaBanner, CtaBannerLabels, DeckSlide, DirectoryItem,
+    FooterBlock, FooterColumn, FunnelChart, FunnelStage, LogEntry, LogLevel, LogViewer,
+    ReasoningCard, ReasoningStep, ResourceDirectory, ShaderPreset, ShaderStudio, ShowcaseStep,
+    SlideDeckPreview, SourceCitation, SplitShowcase, Tone, ToolCallCard, ToolStatus, TraceSpan,
+    TraceWaterfall,
 };
 
 fn min_text_line_height(list: &DisplayList) -> f32 {
@@ -58,6 +59,11 @@ fn view_showcase_blocks(_: &(), cx: &Cx) -> El<()> {
         .child(
             CtaBanner::new(
                 "sc-cta",
+                CtaBannerLabels {
+                    name: "Call to action".into(),
+                    email: "Work email".into(),
+                    email_hint: "work@studio.dev".into(),
+                },
                 "Release ready",
                 "Build native apps",
                 "Drop components into Rust.",

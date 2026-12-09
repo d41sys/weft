@@ -143,6 +143,8 @@ expect pricing:billed:pro text = "Billed monthly"
 press pricing:pick:scale
 settle
 expect pricing-note text = "Plan: scale, billed Monthly"
+# The chosen plan wears the accent frame; the popular one keeps only its tint.
+snapshot modules_blocks-pricing-table-picked-light
 
 # NotificationCenter: Unread filter, then Mark all read.
 press nav:/modules/notification-center

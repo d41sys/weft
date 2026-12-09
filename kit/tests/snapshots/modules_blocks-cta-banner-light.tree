@@ -160,7 +160,7 @@ generic @0,0,1100,900
          generic @682.83,311,357.17,36
           generic #cta-split:email @682.83,311,220,36
            image @694.83,321.5,15,15 deco
-           textbox #cta-split:email:input @715.83,312,175,34 lb="work@studio.dev" v="team@weft.dev" ph="work@studio.dev" sel=[13,13] caret=13 tab sc=0,0,0,0 end
+           textbox #cta-split:email:input @715.83,312,175,34 lb="Work email" v="team@weft.dev" ph="work@studio.dev" sel=[13,13] caret=13 tab sc=0,0,0,0 end
           generic @910.83,311,129.17,36
            button #cta-split:pri @910.83,311,129.17,36 lb="Join the waitlist" tab
             text @926.83,321,97.17,16 t="Join the waitlist"

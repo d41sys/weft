@@ -645,7 +645,8 @@ impl RollingText {
             .label(self.value.clone())
             .align(Align::Center)
             .shrink(0.0);
-
+        // The row's label carries the value; the strips (ten digits each) and the other glyphs
+        // are only its picture.
         for (i, ch) in self.value.chars().enumerate() {
             if let Some(d) = ch.to_digit(10) {
                 let mut strip = col()
@@ -662,11 +663,16 @@ impl RollingText {
                         ),
                     );
                 }
-                let slot = el().h(cell_h).min_w((sz * 0.62).ceil()).clip().child(strip);
+                let slot = el()
+                    .h(cell_h)
+                    .min_w((sz * 0.62).ceil())
+                    .clip()
+                    .a11y_hidden(true)
+                    .child(strip);
                 out = out.child(slot);
             } else {
                 out = out.child(
-                    el().h(cell_h).center().child(
+                    el().h(cell_h).center().a11y_hidden(true).child(
                         text(ch.to_string())
                             .font_size(sz)
                             .weight(weight)

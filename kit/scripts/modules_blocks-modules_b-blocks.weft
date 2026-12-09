@@ -87,7 +87,7 @@ expect page-bento-grid w > 600
 expect bento w > 600
 snapshot modules_blocks-bento-grid-light
 
-# AuthCard: the mode switch and the password reveal.
+# AuthCard: the mode switch, the password reveal, the providers and submitting.
 press nav:/blocks/auth-card
 settle
 expect page-auth-card w > 600
@@ -103,6 +103,11 @@ expect auth-note text = "Submitted linh@weft.dev"
 press auth:provider:github
 settle
 expect auth-note text = "Provider: github"
+# Enter in the email field submits, as the button does.
+focus auth:email:input
+key Enter
+settle
+expect auth-note text = "Submitted linh@weft.dev"
 
 # DashboardBlock: the range is a tab.
 press nav:/blocks/dashboard-block

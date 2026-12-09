@@ -10,13 +10,13 @@
 use weft::{Builtin, Cx, El, KeyEvent, Rect, Runtime, col, text};
 use weft_gfx::Cmd;
 use weft_kit::{
-    AiModelSpec, AiWorkspaceBlock, AnchorToc, ApiKeyEntry, ApiKeyManager, AuthCard, AuthCardLabels,
-    AuthMode, AuthProvider, BillingCycle, CommentEntry, CommentThread, CommentThreadLabels,
-    CronBuilder, Currency, CurrencyInput, DashboardBlock, DashboardKpi, EqBand, Equalizer,
-    LineSeries, ModelSelector, NavigationRail, NotifFilter, NotificationCenter,
-    NotificationCenterLabels, NotificationItem, OnboardingBlock, OnboardingRole, PieSlice, PinPad,
-    PricingTable, PricingTableLabels, PricingTier, QueryBuilder, QueryCombinator, QueryRule,
-    RailItem, ReactionBar, ReactionItem, RichAction, RichTextToolbar, SettingsPageBlock,
+    AiModelSpec, AiWorkspaceBlock, AiWorkspaceLabels, AnchorToc, ApiKeyEntry, ApiKeyManager,
+    AuthCard, AuthCardLabels, AuthMode, AuthProvider, BillingCycle, CommentEntry, CommentThread,
+    CommentThreadLabels, CronBuilder, Currency, CurrencyInput, DashboardBlock, DashboardKpi,
+    EqBand, Equalizer, LineSeries, ModelSelector, NavigationRail, NotifFilter, NotificationCenter,
+    NotificationCenterLabels, NotificationItem, OnboardingBlock, OnboardingLabels, OnboardingRole,
+    PieSlice, PinPad, PricingTable, PricingTableLabels, PricingTier, QueryBuilder, QueryCombinator,
+    QueryRule, RailItem, ReactionBar, ReactionItem, RichAction, RichTextToolbar, SettingsPageBlock,
     SettingsTab, SpeedDial, SpeedDialAction, TocHeading, Tone, UsageMeter, UsageQuota, Wizard,
     WizardStep, WorkspaceOption, WorkspaceSwitcher,
 };
@@ -166,10 +166,26 @@ fn templates_controls_show_visible_focus_indicators() {
                 )
                 .build(cx),
             )
-            .child(AiWorkspaceBlock::new("ai", "chat", 0, false, "hello").build(cx))
+            .child(
+                AiWorkspaceBlock::new(
+                    "ai",
+                    AiWorkspaceLabels {
+                        prompt: "Prompt".into(),
+                        send: "Send".into(),
+                    },
+                    "chat",
+                    0,
+                    false,
+                    "hello",
+                )
+                .build(cx),
+            )
             .child(
                 OnboardingBlock::new(
                     "onb",
+                    OnboardingLabels {
+                        workspace: "Workspace name".into(),
+                    },
                     "Weft Studio",
                     [OnboardingRole::new(
                         "eng",

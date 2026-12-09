@@ -19,7 +19,7 @@ use crate::divider::Divider;
 use crate::input_shell::InputShell;
 use crate::look::{
     Action, Handler, Press, Pressing, collapse_exit, held, hover, hover_selected, input_font_size,
-    pressable, quick, reveal_slip, selected_fill, slip_spring, tone_ink, tone_tint,
+    pressable, quick, reveal_slip, selected_fill, selection_mark, slip_spring, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
 use crate::segment_track::{Segment, SegmentTrack};
@@ -904,19 +904,25 @@ impl<S: 'static> PricingTable<S> {
                 BillingCycle::Monthly => (tier.monthly_price, tier.monthly_price),
                 BillingCycle::Annual => (tier.annual_price, tier.annual_price * 12),
             };
-            // One height whether or not the tier wears a badge, so the cards line up.
-            let mut head = row().w_full().h(24.0).align(Align::Center).gap(8.0).child(
-                text(tier.name.clone())
-                    .font_size(t.text.md.size)
-                    .weight(t.text.weight.semibold)
-                    .color(if featured {
-                        tone_ink(t, Tone::Accent)
-                    } else {
-                        c.text_strong
-                    })
-                    .grow(1.0)
-                    .min_w(0.0),
-            );
+            // At least one height whether or not the tier wears a badge, so the cards line up;
+            // a larger text size grows it.
+            let mut head = row()
+                .w_full()
+                .min_h(24.0)
+                .align(Align::Center)
+                .gap(8.0)
+                .child(
+                    text(tier.name.clone())
+                        .font_size(t.text.md.size)
+                        .weight(t.text.weight.semibold)
+                        .color(if featured {
+                            tone_ink(t, Tone::Accent)
+                        } else {
+                            c.text_strong
+                        })
+                        .grow(1.0)
+                        .min_w(0.0),
+                );
             if let Some(badge) = &tier.badge {
                 head = head.child(
                     Tag::new(badge.clone())
@@ -1031,16 +1037,35 @@ impl<S: 'static> PricingTable<S> {
             } else {
                 card.w(0.0).grow(1.0).min_w(0.0)
             };
+            // The popular tier leads with a tint; the chosen one wears the accent frame, so the
+            // two never read the same. The frame lies over the card's own border, out of the
+            // flow, so choosing a plan moves nothing, and it slides to the plan chosen next.
             if featured {
-                card = card.fill(tone_tint(t, Tone::Accent)).border(1.0, c.accent);
+                card = card
+                    .fill(tone_tint(t, Tone::Accent))
+                    .border(1.0, c.accent.with_alpha(0.35));
             }
-            cards = cards.child(
-                card.child(intro)
-                    .child(price_block)
-                    .child(Divider::horizontal().build(cx))
-                    .child(feats)
-                    .child(cta),
-            );
+            card = card
+                .child(intro)
+                .child(price_block)
+                .child(Divider::horizontal().build(cx))
+                .child(feats)
+                .child(cta);
+            if is_sel {
+                // Placed from inside the card's 1 px border: out by 1 px to lie over it.
+                card = card.child(selection_mark(
+                    format!("{}:mark", self.key),
+                    el().absolute()
+                        .left(-1.0)
+                        .right(-1.0)
+                        .top(-1.0)
+                        .bottom(-1.0)
+                        .radius(t.radii.medium)
+                        .border(1.5, c.accent)
+                        .a11y_hidden(true),
+                ));
+            }
+            cards = cards.child(card);
         }
 
         col()

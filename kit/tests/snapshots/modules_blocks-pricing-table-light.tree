@@ -251,7 +251,7 @@ generic @0,0,1100,900
      generic #pricing-table-basic @280,184,800,593
       generic @301,205,758,60
        heading @301,205,758,22 t="Monthly or annual"
-       text @301,229,758,36 t="A Monthly / Annual switch with the saving; the price rolls to the other cycle's figure. The popular plan leads with a tint, and each plan lists its features."
+       text @301,229,758,36 t="A Monthly / Annual switch with the saving; the price rolls to the other cycle's figure. The popular plan leads with a tint, the chosen plan wears the accent frame, and each plan lists its features."
       generic @301,277,758,361
        generic @301,277,758,361
         group #pricing @301,277,758,331 lb="Pricing plans"
@@ -389,6 +389,7 @@ generic @0,0,1100,900
            button #pricing:pick:pro @574.67,559,210.67,32 lb="Choose Pro" tab
             image @631.37,568,14,14 deco
             text @651.37,567,77.26,16 t="Current plan"
+           generic @557.67,325,244.67,283
           generic #pricing:tier:scale @814.33,325,244.67,283
            generic @831.33,342,210.67,39
             generic @831.33,342,210.67,24
