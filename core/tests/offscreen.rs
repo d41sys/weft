@@ -416,3 +416,26 @@ fn a_node_the_pointer_holds_out_of_its_clip_is_seen() {
         );
     }
 }
+
+#[test]
+fn a_visible_interval_on_a_box_with_no_area_runs() {
+    // A line before its first letter: no width, in plain sight.
+    fn empty(_: &Ui, _: &Cx) -> El<Ui> {
+        col().size(200.0, 200.0).child(
+            el().key("line")
+                .w(0.0)
+                .h(20.0)
+                .on_visible_interval_with(0.1, |s: &mut Ui, _| s.seen_ticks += 1),
+        )
+    }
+    let mut rt = Runtime::new(Ui::default(), empty, (200.0, 200.0), 1.0, false);
+    rt.frame();
+    for _ in 0..10 {
+        rt.advance(0.1);
+        rt.frame();
+    }
+    assert!(
+        rt.state().seen_ticks >= 9,
+        "it is where it is, and in sight"
+    );
+}

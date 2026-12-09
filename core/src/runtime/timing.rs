@@ -15,6 +15,10 @@ use crate::keep::{Node, NodeId};
 use crate::motion::Held;
 use crate::paint::carried_around;
 
+/// The least width and height a node is judged by when it is found whether it can be seen, in
+/// px: one with no area is where it is all the same.
+const MIN_SIDE: f32 = 1.0;
+
 /// The step a clock that steps every `period` seconds is at.
 fn step_of(clock: f64, period: f32) -> u64 {
     (clock / f64::from(period)).floor().max(0.0) as u64
@@ -106,7 +110,7 @@ impl RuntimeCore {
     /// motion that repeats for ever takes it (`Anim::roamed`), so that a loop that carries it out
     /// of its clip and back (a drop falling through a clipped stage) is not held where it went
     /// out. A node the pointer holds is drawn over everything, where the pointer has it: only
-    /// the window cuts it.
+    /// the window cuts it. A node with no area counts as a point (`MIN_SIDE`).
     fn can_be_seen(&self, i: usize) -> bool {
         let n = &self.nodes[i];
         let (rect, xf) = n.shape();
@@ -118,6 +122,9 @@ impl RuntimeCore {
         if let Some(a) = &n.anim {
             r = a.roamed(r);
         }
+        // A box with no width or height (a line before its first letter, a part scaled from
+        // nothing) is seen where it is, as a point is.
+        r = Rect::new(r.x, r.y, r.w.max(MIN_SIDE), r.h.max(MIN_SIDE));
         let mut at = i;
         loop {
             if self.nodes[at].lift.is_some() {
