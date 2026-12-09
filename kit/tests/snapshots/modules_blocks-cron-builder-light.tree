@@ -236,8 +236,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,724
-    generic #page-cron-builder @280,68,800,708
+   generic @272,60,816,748
+    generic #page-cron-builder @280,68,800,732
      generic @280,68,800,92
       heading @280,68,800,34 t="CronBuilder"
       text @280,110,800,22 t="The five fields of a cron schedule, with presets for the common ones."
@@ -245,91 +245,268 @@ generic @0,0,1100,900
        generic @280,140,63.6,20
         text @289,143.5,45.6,13 t="Modules"
        text @351.6,142,142.8,16 t="weft_kit::CronBuilder"
-     generic #cron-builder-basic @280,184,800,314
+     generic #cron-builder-basic @280,184,800,337
       generic @301,205,758,42
        heading @301,205,758,22 t="Weekday mornings"
        text @301,229,758,18 t="Five field tiles, presets, and the schedule said in words."
-      generic @301,259,758,140
-       generic @301,259,758,140
-        group #cron @301,259,758,110 lb="Cron schedule"
-         generic @301,259,758,49
-          generic @301,259,146.8,49
-           text @370.38,268,8.04,16 t="0"
-           text @364.69,286,19.41,13 t="Min"
-          generic @453.8,259,146.8,49
-           text @523.18,268,8.04,16 t="9"
-           text @514.1,286,26.21,13 t="Hour"
-          generic @606.6,259,146.8,49
-           text @675.98,268,8.04,16 t="*"
-           text @669.77,286,20.47,13 t="Day"
-          generic @759.4,259,146.8,49
-           text @828.78,268,8.04,16 t="*"
-           text @815.74,286,34.12,13 t="Month"
-          generic @912.2,259,146.8,49
-           text @973.55,268,24.11,16 t="1-5"
-           text @961.34,286,48.53,13 t="Weekday"
-         generic @301,318,758,13
-          image @301,318,13,13 deco
-          text @320,318,739,13 t="Weekdays (Mon–Fri) at 09:00"
-         generic @301,341,758,28
-          button #cron:p0 @301,341,73.82,28 lb="Every 5m" ck=false tab
-           text @309,347,57.82,16 t="Every 5m"
-          button #cron:p1 @380.82,341,57.01,28 lb="Hourly" ck=false tab
-           text @388.82,347,41.01,16 t="Hourly"
-          button #cron:p2 @443.83,341,77.4,28 lb="Daily 9am" ck=false tab
-           text @451.83,347,61.4,16 t="Daily 9am"
-          button #cron:p3 @527.23,341,79.03,28 lb="Weekdays" ck tab
-           text @535.23,347,63.03,16 t="Weekdays"
-          button #cron:p4 @612.26,341,60.92,28 lb="Weekly" ck=false tab
-           text @620.26,347,44.92,16 t="Weekly"
-        text #cron-note @301,381,758,18 t="Expression: 0 9 * * 1-5"
-      generic @301,411,758,18
-       generic @301,411,758,18
-        text @301,411,6.06,18 t="•"
-        text @315.06,411,743.94,18 t="The value is the cron expression string; a preset replaces it whole."
-      generic #cron-builder-basic:code @301,441,758,36
-       button #cron-builder-basic:code:header @301,441,758,36 lb="Code" tab
-        image #cron-builder-basic:code:header:chevron @313,452,14,14 deco
-        text @335,451,712,16 t="Code"
-       generic #cron-builder-basic:code:wrap @301,477,758,0
-     generic #cron-builder-interval @280,522,800,254
-      generic @301,543,758,42
-       heading @301,543,758,22 t="Every fifteen minutes"
-       text @301,567,758,18 t="Step values like */15 read back as an interval."
-      generic @301,597,758,110
-       group #cron-fast @301,597,758,110 lb="Cron schedule"
-        generic @301,597,758,49
-         generic @301,597,146.8,49
-          text @358.33,606,32.14,16 t="*/15"
-          text @364.69,624,19.41,13 t="Min"
-         generic @453.8,597,146.8,49
-          text @523.18,606,8.04,16 t="*"
-          text @514.1,624,26.21,13 t="Hour"
-         generic @606.6,597,146.8,49
-          text @675.98,606,8.04,16 t="*"
-          text @669.77,624,20.47,13 t="Day"
-         generic @759.4,597,146.8,49
-          text @828.78,606,8.04,16 t="*"
-          text @815.74,624,34.12,13 t="Month"
-         generic @912.2,597,146.8,49
-          text @981.58,606,8.04,16 t="*"
-          text @961.34,624,48.53,13 t="Weekday"
-        generic @301,656,758,13
-         image @301,656,13,13 deco
-         text @320,656,739,13 t="Custom schedule (*/15 * * * *)"
-        generic @301,679,758,28
-         button #cron-fast:p0 @301,679,73.82,28 lb="Every 5m" ck=false tab
-          text @309,685,57.82,16 t="Every 5m"
-         button #cron-fast:p1 @380.82,679,57.01,28 lb="Hourly" ck=false tab
-          text @388.82,685,41.01,16 t="Hourly"
-         button #cron-fast:p2 @443.83,679,77.4,28 lb="Daily 9am" ck=false tab
-          text @451.83,685,61.4,16 t="Daily 9am"
-         button #cron-fast:p3 @527.23,679,79.03,28 lb="Weekdays" ck=false tab
-          text @535.23,685,63.03,16 t="Weekdays"
-         button #cron-fast:p4 @612.26,679,60.92,28 lb="Weekly" ck=false tab
-          text @620.26,685,44.92,16 t="Weekly"
-      generic #cron-builder-interval:code @301,719,758,36
-       button #cron-builder-interval:code:header @301,719,758,36 lb="Code" tab
-        image #cron-builder-interval:code:header:chevron @313,730,14,14 deco
-        text @335,729,712,16 t="Code"
-       generic #cron-builder-interval:code:wrap @301,755,758,0
+      generic @301,259,758,141
+       generic @301,259,758,141
+        group #cron @301,259,758,111 lb="Cron schedule"
+         generic @301,259,758,50
+          generic @301,259,146.8,50
+           text #cron:f0 @370.17,268,8.45,17 lb="0"
+            generic #cron:f0:p0:slot @370.17,268,8.45,17
+             generic #cron:f0:p0 @370.17,268,8.45,187
+              generic @370.17,268,8.45,17
+               text @370.17,268.5,8.45,16 t="0"
+              generic @370.17,285,8.45,17
+               text @370.17,285.5,8.45,16 t="1"
+              generic @370.17,302,8.45,17
+               text @370.17,302.5,8.45,16 t="2"
+              generic @370.17,319,8.45,17
+               text @370.17,319.5,8.45,16 t="3"
+              generic @370.17,336,8.45,17
+               text @370.17,336.5,8.45,16 t="4"
+              generic @370.17,353,8.45,17
+               text @370.17,353.5,8.45,16 t="5"
+              generic @370.17,370,8.45,17
+               text @370.17,370.5,8.45,16 t="6"
+              generic @370.17,387,8.45,17
+               text @370.17,387.5,8.45,16 t="7"
+              generic @370.17,404,8.45,17
+               text @370.17,404.5,8.45,16 t="8"
+              generic @370.17,421,8.45,17
+               text @370.17,421.5,8.45,16 t="9"
+              generic @370.17,438,8.45,17
+               text @370.17,438.5,8.45,16 t="0"
+             generic @370.17,268,8.45,3
+             generic @370.17,282,8.45,3
+           text @364.69,287,19.41,13 t="Min"
+          generic @453.8,259,146.8,50
+           text #cron:f1 @522.97,268,8.45,17 lb="9"
+            generic #cron:f1:p0:slot @522.97,268,8.45,17
+             generic #cron:f1:p0 @522.97,115,8.45,187
+              generic @522.97,115,8.45,17
+               text @522.97,115.5,8.45,16 t="0"
+              generic @522.97,132,8.45,17
+               text @522.97,132.5,8.45,16 t="1"
+              generic @522.97,149,8.45,17
+               text @522.97,149.5,8.45,16 t="2"
+              generic @522.97,166,8.45,17
+               text @522.97,166.5,8.45,16 t="3"
+              generic @522.97,183,8.45,17
+               text @522.97,183.5,8.45,16 t="4"
+              generic @522.97,200,8.45,17
+               text @522.97,200.5,8.45,16 t="5"
+              generic @522.97,217,8.45,17
+               text @522.97,217.5,8.45,16 t="6"
+              generic @522.97,234,8.45,17
+               text @522.97,234.5,8.45,16 t="7"
+              generic @522.97,251,8.45,17
+               text @522.97,251.5,8.45,16 t="8"
+              generic @522.97,268,8.45,17
+               text @522.97,268.5,8.45,16 t="9"
+              generic @522.97,285,8.45,17
+               text @522.97,285.5,8.45,16 t="0"
+             generic @522.97,268,8.45,3
+             generic @522.97,282,8.45,3
+           text @514.1,287,26.21,13 t="Hour"
+          generic @606.6,259,146.8,50
+           text #cron:f2 @676.92,268,6.16,17 lb="*"
+            generic @676.92,268,6.16,17
+             text @676.92,268.5,6.16,16 t="*"
+           text @669.77,287,20.47,13 t="Day"
+          generic @759.4,259,146.8,50
+           text #cron:f3 @829.72,268,6.16,17 lb="*"
+            generic @829.72,268,6.16,17
+             text @829.72,268.5,6.16,16 t="*"
+           text @815.74,287,34.12,13 t="Month"
+          generic @912.2,259,146.8,50
+           text #cron:f4 @974.07,268,23.07,17 lb="1-5"
+            generic #cron:f4:p1:slot @974.07,268,8.45,17
+             generic #cron:f4:p1 @974.07,251,8.45,187
+              generic @974.07,251,8.45,17
+               text @974.07,251.5,8.45,16 t="0"
+              generic @974.07,268,8.45,17
+               text @974.07,268.5,8.45,16 t="1"
+              generic @974.07,285,8.45,17
+               text @974.07,285.5,8.45,16 t="2"
+              generic @974.07,302,8.45,17
+               text @974.07,302.5,8.45,16 t="3"
+              generic @974.07,319,8.45,17
+               text @974.07,319.5,8.45,16 t="4"
+              generic @974.07,336,8.45,17
+               text @974.07,336.5,8.45,16 t="5"
+              generic @974.07,353,8.45,17
+               text @974.07,353.5,8.45,16 t="6"
+              generic @974.07,370,8.45,17
+               text @974.07,370.5,8.45,16 t="7"
+              generic @974.07,387,8.45,17
+               text @974.07,387.5,8.45,16 t="8"
+              generic @974.07,404,8.45,17
+               text @974.07,404.5,8.45,16 t="9"
+              generic @974.07,421,8.45,17
+               text @974.07,421.5,8.45,16 t="0"
+             generic @974.07,268,8.45,3
+             generic @974.07,282,8.45,3
+            generic @982.52,268,6.16,17
+             text @982.52,268.5,6.16,16 t="-"
+            generic #cron:f4:p0:slot @988.68,268,8.45,17
+             generic #cron:f4:p0 @988.68,183,8.45,187
+              generic @988.68,183,8.45,17
+               text @988.68,183.5,8.45,16 t="0"
+              generic @988.68,200,8.45,17
+               text @988.68,200.5,8.45,16 t="1"
+              generic @988.68,217,8.45,17
+               text @988.68,217.5,8.45,16 t="2"
+              generic @988.68,234,8.45,17
+               text @988.68,234.5,8.45,16 t="3"
+              generic @988.68,251,8.45,17
+               text @988.68,251.5,8.45,16 t="4"
+              generic @988.68,268,8.45,17
+               text @988.68,268.5,8.45,16 t="5"
+              generic @988.68,285,8.45,17
+               text @988.68,285.5,8.45,16 t="6"
+              generic @988.68,302,8.45,17
+               text @988.68,302.5,8.45,16 t="7"
+              generic @988.68,319,8.45,17
+               text @988.68,319.5,8.45,16 t="8"
+              generic @988.68,336,8.45,17
+               text @988.68,336.5,8.45,16 t="9"
+              generic @988.68,353,8.45,17
+               text @988.68,353.5,8.45,16 t="0"
+             generic @988.68,268,8.45,3
+             generic @988.68,282,8.45,3
+           text @961.34,287,48.53,13 t="Weekday"
+         generic @301,319,758,13
+          image @301,319,13,13 deco
+          text @320,319,739,13 t="Weekdays (Mon–Fri) at 09:00"
+         generic @301,342,758,28
+          button #cron:p0 @301,342,73.82,28 lb="Every 5m" ck=false tab
+           text @309,348,57.82,16 t="Every 5m"
+          button #cron:p1 @380.82,342,57.01,28 lb="Hourly" ck=false tab
+           text @388.82,348,41.01,16 t="Hourly"
+          button #cron:p2 @443.83,342,77.4,28 lb="Daily 9am" ck=false tab
+           text @451.83,348,61.4,16 t="Daily 9am"
+          button #cron:p3 @527.23,342,79.03,28 lb="Weekdays" ck tab
+           text @535.23,348,63.03,16 t="Weekdays"
+          button #cron:p4 @612.26,342,60.92,28 lb="Weekly" ck=false tab
+           text @620.26,348,44.92,16 t="Weekly"
+        text #cron-note @301,382,758,18 t="Expression: 0 9 * * 1-5"
+      generic @301,412,758,40
+       generic @301,412,758,18
+        text @301,412,6.06,18 t="•"
+        text @315.06,412,743.94,18 t="The value is the cron expression string; a preset replaces it whole."
+       generic @301,434,758,18
+        text @301,434,6.06,18 t="•"
+        text @315.06,434,743.94,18 t="A field that changes rolls its figures to the new ones, in figures of one width, so the tiles never shift."
+      generic #cron-builder-basic:code @301,464,758,36
+       button #cron-builder-basic:code:header @301,464,758,36 lb="Code" tab
+        image #cron-builder-basic:code:header:chevron @313,475,14,14 deco
+        text @335,474,712,16 t="Code"
+       generic #cron-builder-basic:code:wrap @301,500,758,0
+     generic #cron-builder-interval @280,545,800,255
+      generic @301,566,758,42
+       heading @301,566,758,22 t="Every fifteen minutes"
+       text @301,590,758,18 t="Step values like */15 read back as an interval."
+      generic @301,620,758,111
+       group #cron-fast @301,620,758,111 lb="Cron schedule"
+        generic @301,620,758,50
+         generic @301,620,146.8,50
+          text #cron-fast:f0 @360.8,629,27.2,17 lb="*/15"
+           generic @360.8,629,6.16,17
+            text @360.8,629.5,6.16,16 t="*"
+           generic @366.96,629,4.13,17
+            text @366.96,629.5,4.13,16 t="/"
+           generic #cron-fast:f0:p1:slot @371.09,629,8.45,17
+            generic #cron-fast:f0:p1 @371.09,612,8.45,187
+             generic @371.09,612,8.45,17
+              text @371.09,612.5,8.45,16 t="0"
+             generic @371.09,629,8.45,17
+              text @371.09,629.5,8.45,16 t="1"
+             generic @371.09,646,8.45,17
+              text @371.09,646.5,8.45,16 t="2"
+             generic @371.09,663,8.45,17
+              text @371.09,663.5,8.45,16 t="3"
+             generic @371.09,680,8.45,17
+              text @371.09,680.5,8.45,16 t="4"
+             generic @371.09,697,8.45,17
+              text @371.09,697.5,8.45,16 t="5"
+             generic @371.09,714,8.45,17
+              text @371.09,714.5,8.45,16 t="6"
+             generic @371.09,731,8.45,17
+              text @371.09,731.5,8.45,16 t="7"
+             generic @371.09,748,8.45,17
+              text @371.09,748.5,8.45,16 t="8"
+             generic @371.09,765,8.45,17
+              text @371.09,765.5,8.45,16 t="9"
+             generic @371.09,782,8.45,17
+              text @371.09,782.5,8.45,16 t="0"
+            generic @371.09,629,8.45,3
+            generic @371.09,643,8.45,3
+           generic #cron-fast:f0:p0:slot @379.55,629,8.45,17
+            generic #cron-fast:f0:p0 @379.55,544,8.45,187
+             generic @379.55,544,8.45,17
+              text @379.55,544.5,8.45,16 t="0"
+             generic @379.55,561,8.45,17
+              text @379.55,561.5,8.45,16 t="1"
+             generic @379.55,578,8.45,17
+              text @379.55,578.5,8.45,16 t="2"
+             generic @379.55,595,8.45,17
+              text @379.55,595.5,8.45,16 t="3"
+             generic @379.55,612,8.45,17
+              text @379.55,612.5,8.45,16 t="4"
+             generic @379.55,629,8.45,17
+              text @379.55,629.5,8.45,16 t="5"
+             generic @379.55,646,8.45,17
+              text @379.55,646.5,8.45,16 t="6"
+             generic @379.55,663,8.45,17
+              text @379.55,663.5,8.45,16 t="7"
+             generic @379.55,680,8.45,17
+              text @379.55,680.5,8.45,16 t="8"
+             generic @379.55,697,8.45,17
+              text @379.55,697.5,8.45,16 t="9"
+             generic @379.55,714,8.45,17
+              text @379.55,714.5,8.45,16 t="0"
+            generic @379.55,629,8.45,3
+            generic @379.55,643,8.45,3
+          text @364.69,648,19.41,13 t="Min"
+         generic @453.8,620,146.8,50
+          text #cron-fast:f1 @524.12,629,6.16,17 lb="*"
+           generic @524.12,629,6.16,17
+            text @524.12,629.5,6.16,16 t="*"
+          text @514.1,648,26.21,13 t="Hour"
+         generic @606.6,620,146.8,50
+          text #cron-fast:f2 @676.92,629,6.16,17 lb="*"
+           generic @676.92,629,6.16,17
+            text @676.92,629.5,6.16,16 t="*"
+          text @669.77,648,20.47,13 t="Day"
+         generic @759.4,620,146.8,50
+          text #cron-fast:f3 @829.72,629,6.16,17 lb="*"
+           generic @829.72,629,6.16,17
+            text @829.72,629.5,6.16,16 t="*"
+          text @815.74,648,34.12,13 t="Month"
+         generic @912.2,620,146.8,50
+          text #cron-fast:f4 @982.52,629,6.16,17 lb="*"
+           generic @982.52,629,6.16,17
+            text @982.52,629.5,6.16,16 t="*"
+          text @961.34,648,48.53,13 t="Weekday"
+        generic @301,680,758,13
+         image @301,680,13,13 deco
+         text @320,680,739,13 t="Custom schedule (*/15 * * * *)"
+        generic @301,703,758,28
+         button #cron-fast:p0 @301,703,73.82,28 lb="Every 5m" ck=false tab
+          text @309,709,57.82,16 t="Every 5m"
+         button #cron-fast:p1 @380.82,703,57.01,28 lb="Hourly" ck=false tab
+          text @388.82,709,41.01,16 t="Hourly"
+         button #cron-fast:p2 @443.83,703,77.4,28 lb="Daily 9am" ck=false tab
+          text @451.83,709,61.4,16 t="Daily 9am"
+         button #cron-fast:p3 @527.23,703,79.03,28 lb="Weekdays" ck=false tab
+          text @535.23,709,63.03,16 t="Weekdays"
+         button #cron-fast:p4 @612.26,703,60.92,28 lb="Weekly" ck=false tab
+          text @620.26,709,44.92,16 t="Weekly"
+      generic #cron-builder-interval:code @301,743,758,36
+       button #cron-builder-interval:code:header @301,743,758,36 lb="Code" tab
+        image #cron-builder-interval:code:header:chevron @313,754,14,14 deco
+        text @335,753,712,16 t="Code"
+       generic #cron-builder-interval:code:wrap @301,779,758,0

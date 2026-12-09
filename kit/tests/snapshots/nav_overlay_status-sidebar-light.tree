@@ -164,8 +164,8 @@ generic @0,0,1100,900 hov
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,738
-    generic #page-sidebar @280,68,800,722
+   generic @272,60,816,778
+    generic #page-sidebar @280,68,800,762
      generic @280,68,800,92
       heading @280,68,800,34 t="Sidebar"
       text @280,110,800,22 t="A sidebar of sections and rows that collapses to a rail."
@@ -173,7 +173,7 @@ generic @0,0,1100,900 hov
        generic @280,140,75.3,20
         text @289,143.5,57.3,13 t="Navigation"
        text @363.3,142,115.6,16 t="weft_kit::Sidebar"
-     generic #sidebar-basic @280,184,800,606
+     generic #sidebar-basic @280,184,800,646
       generic @301,205,758,42
        heading @301,205,758,22 t="Sections, rows and the rail"
        text @301,229,758,18 t="Sections fold, rows are renamed in place (F2 or a double press) and dragged to a new place."
@@ -181,46 +181,50 @@ generic @0,0,1100,900 hov
        generic @301,259,758,410
         generic @301,259,758,380
          navigation #sidebar-demo @301,259,232,380 lb="Projects"
-          generic @301,259,232,40
-           button #sidebar-demo:toggle @309,267,24,24 lb="Collapse sidebar" tab
-            image @314,272,14,14 deco
-          generic @301,299,232,340 sc=0,0,0,0 end
-           button #sidebar-demo:section:pinned @309,307,216,21 lb="Pinned" tab
-            image #sidebar-demo:section:pinned:chevron @317,311.5,12,12 deco
-            text @335,311,182,13 t="Pinned"
-           generic #sidebar-demo:sec:pinned:wrap @309,332,216,0
-           button #sidebar-demo:section:projects @309,336,216,21 lb="Projects" tab
-            image #sidebar-demo:section:projects:chevron @317,340.5,12,12 deco
-            text @335,340,182,13 t="Projects"
-           generic #sidebar-demo:sec:projects:wrap @309,361,216,133
-            list #sidebar-demo:sec:projects:rows @309,361,216,133 lb="Projects"
-             listitem #sidebar-demo:row:atlas @309,361,216,43 lb="Atlas" tab
-              image @317,374.5,16,16 deco
-              generic @341,367,176,31
-               text @341,367,176,18 t="Atlas"
-               text @341,385,176,13 t="atlas.weft.dev"
-             listitem #sidebar-demo:row:beacon @309,406,216,43 lb="Beacon" tab
-              image @317,419.5,16,16 deco
-              generic @341,412,176,31
-               text @341,412,176,18 t="Beacon"
-               text @341,430,176,13 t="beacon.weft.dev"
-             listitem #sidebar-demo:row:cinder @309,451,216,43 lb="Cinder" tab
-              image @317,464.5,16,16 deco
-              generic @341,457,176,31
-               text @341,457,176,18 t="Cinder"
-               text @341,475,176,13 t="cinder.weft.dev"
+          generic @301,259,232,380
+           generic @301,259,232,40
+            button #sidebar-demo:toggle @309,267,24,24 lb="Collapse sidebar" tab
+             image @314,272,14,14 deco
+           generic @301,299,232,340 sc=0,0,0,0 end
+            button #sidebar-demo:section:pinned @309,307,216,21 lb="Pinned" tab
+             image #sidebar-demo:section:pinned:chevron @317,311.5,12,12 deco
+             text @335,311,182,13 t="Pinned"
+            generic #sidebar-demo:sec:pinned:wrap @309,332,216,0
+            button #sidebar-demo:section:projects @309,336,216,21 lb="Projects" tab
+             image #sidebar-demo:section:projects:chevron @317,340.5,12,12 deco
+             text @335,340,182,13 t="Projects"
+            generic #sidebar-demo:sec:projects:wrap @309,361,216,133
+             list #sidebar-demo:sec:projects:rows @309,361,216,133 lb="Projects"
+              listitem #sidebar-demo:row:atlas @309,361,216,43 lb="Atlas" tab
+               image @317,374.5,16,16 deco
+               generic @341,367,176,31
+                text @341,367,176,18 t="Atlas"
+                text @341,385,176,13 t="atlas.weft.dev"
+              listitem #sidebar-demo:row:beacon @309,406,216,43 lb="Beacon" tab
+               image @317,419.5,16,16 deco
+               generic @341,412,176,31
+                text @341,412,176,18 t="Beacon"
+                text @341,430,176,13 t="beacon.weft.dev"
+              listitem #sidebar-demo:row:cinder @309,451,216,43 lb="Cinder" tab
+               image @317,464.5,16,16 deco
+               generic @341,457,176,31
+                text @341,457,176,18 t="Cinder"
+                text @341,475,176,13 t="cinder.weft.dev"
          generic @545,259,514,380
           text @566,280,472,18 t="The project Cinder"
         text #sidebar-note @301,651,758,18 t="Opened cinder"
-      generic @301,681,758,40
+      generic @301,681,758,80
        generic @301,681,758,18
         text @301,681,6.06,18 t="•"
         text @315.06,681,743.94,18 t="Rows are keyed <key>:row:<id>, section titles <key>:section:<id> and the collapse button <key>:toggle."
        generic @301,703,758,18
         text @301,703,6.06,18 t="•"
         text @315.06,703,743.94,18 t="Collapsed, the pane is a rail of pictures that keeps the names for tools."
-      generic #sidebar-basic:code @301,733,758,36
-       button #sidebar-basic:code:header @301,733,758,36 lb="Code" tab
-        image #sidebar-basic:code:header:chevron @313,744,14,14 deco
-        text @335,743,712,16 t="Code"
-       generic #sidebar-basic:code:wrap @301,769,758,0
+       generic @301,725,758,36
+        text @301,725,6.06,36 t="•"
+        text @315.06,725,743.94,36 t="The pane eases to its new width and what is beside it moves with it; a section unfolds with the one expand motion and its chevron turns."
+      generic #sidebar-basic:code @301,773,758,36
+       button #sidebar-basic:code:header @301,773,758,36 lb="Code" tab
+        image #sidebar-basic:code:header:chevron @313,784,14,14 deco
+        text @335,783,712,16 t="Code"
+       generic #sidebar-basic:code:wrap @301,809,758,0

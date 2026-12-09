@@ -136,8 +136,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,604
-    generic #page-check-tree @280,68,800,588
+   generic @272,60,816,626
+    generic #page-check-tree @280,68,800,610
      generic @280,68,800,92
       heading @280,68,800,34 t="CheckTree"
       text @280,110,800,22 t="A tree of checkboxes; a branch is on, off or mixed from its leaves."
@@ -145,7 +145,7 @@ generic @0,0,1100,900
        generic @280,140,60.96,20
         text @289,143.5,42.96,13 t="Content"
        text @348.96,142,129.2,16 t="weft_kit::CheckTree"
-     generic #check-tree-basic @280,184,800,472
+     generic #check-tree-basic @280,184,800,494
       generic @301,205,758,42
        heading @301,205,758,22 t="Tri-state checks"
        text @301,229,758,18 t="A branch is on, off or mixed from its leaves; checking it checks them all."
@@ -226,12 +226,15 @@ generic @0,0,1100,900
               text @401,497,27.13,16 t="Web"
         generic @301,539,758,18
          text #check-tree-note @301,539,168.47,18 t="Checked: core, kit, md, web"
-      generic @301,569,758,18
+      generic @301,569,758,40
        generic @301,569,758,18
         text @301,569,6.06,18 t="•"
         text @315.06,569,743.94,18 t="The app keeps the checked leaves; toggle_check_node works out the next set without a tree."
-      generic #check-tree-basic:code @301,599,758,36
-       button #check-tree-basic:code:header @301,599,758,36 lb="Code" tab
-        image #check-tree-basic:code:header:chevron @313,610,14,14 deco
-        text @335,609,712,16 t="Code"
-       generic #check-tree-basic:code:wrap @301,635,758,0
+       generic @301,591,758,18
+        text @301,591,6.06,18 t="•"
+        text @315.06,591,743.94,18 t="A row is one rounded fill under the pointer; a press anywhere on a branch's row but its checkbox opens or closes it."
+      generic #check-tree-basic:code @301,621,758,36
+       button #check-tree-basic:code:header @301,621,758,36 lb="Code" tab
+        image #check-tree-basic:code:header:chevron @313,632,14,14 deco
+        text @335,631,712,16 t="Code"
+       generic #check-tree-basic:code:wrap @301,657,758,0

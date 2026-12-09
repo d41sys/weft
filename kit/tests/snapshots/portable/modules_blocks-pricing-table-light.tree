@@ -272,7 +272,7 @@ generic @0,0,1100,900
              text #pricing:price:starter @318,398,33.73,34 lb="$0"
               generic @318,398,16.91,34
                text @318,399.5,16.91,31 t="$"
-              generic @334.91,398,16.82,34
+              generic #pricing:price:starter:p0:slot @334.91,398,16.82,34
                generic #pricing:price:starter:p0 @334.91,398,16.82,374
                 generic @334.91,398,16.82,34
                  text @334.91,399.5,16.82,31 t="0"
@@ -328,7 +328,7 @@ generic @0,0,1100,900
              text #pricing:price:pro @574.67,398,50.55,34 lb="$23"
               generic @574.67,398,16.91,34
                text @574.67,399.5,16.91,31 t="$"
-              generic @591.58,398,16.82,34
+              generic #pricing:price:pro:p1:slot @591.58,398,16.82,34
                generic #pricing:price:pro:p1 @591.58,330,16.82,374
                 generic @591.58,330,16.82,34
                  text @591.58,331.5,16.82,31 t="0"
@@ -354,7 +354,7 @@ generic @0,0,1100,900
                  text @591.58,671.5,16.82,31 t="0"
                generic @591.58,398,16.82,5
                generic @591.58,427,16.82,5
-              generic @608.4,398,16.82,34
+              generic #pricing:price:pro:p0:slot @608.4,398,16.82,34
                generic #pricing:price:pro:p0 @608.4,296,16.82,374
                 generic @608.4,296,16.82,34
                  text @608.4,297.5,16.82,31 t="0"
@@ -410,7 +410,7 @@ generic @0,0,1100,900
              text #pricing:price:scale @831.33,398,50.55,34 lb="$79"
               generic @831.33,398,16.91,34
                text @831.33,399.5,16.91,31 t="$"
-              generic @848.24,398,16.82,34
+              generic #pricing:price:scale:p1:slot @848.24,398,16.82,34
                generic #pricing:price:scale:p1 @848.24,160,16.82,374
                 generic @848.24,160,16.82,34
                  text @848.24,161.5,16.82,31 t="0"
@@ -436,7 +436,7 @@ generic @0,0,1100,900
                  text @848.24,501.5,16.82,31 t="0"
                generic @848.24,398,16.82,5
                generic @848.24,427,16.82,5
-              generic @865.06,398,16.82,34
+              generic #pricing:price:scale:p0:slot @865.06,398,16.82,34
                generic #pricing:price:scale:p0 @865.06,92,16.82,374
                 generic @865.06,92,16.82,34
                  text @865.06,93.5,16.82,31 t="0"
