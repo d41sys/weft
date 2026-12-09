@@ -216,3 +216,29 @@ fn a_body_that_scrolls_in_a_pane_that_eases_its_width_keeps_to_the_pane() {
     rt.frame();
     assert_eq!(rect(&mut rt, "body").h, 100.0, "and while the pane eases");
 }
+
+/// A box of its own width that would also grow, in a row with room to spare.
+fn roomy(s: &Ui, _: &Cx) -> El<Ui> {
+    row()
+        .w(200.0)
+        .child(
+            el().key("box")
+                .w(s.w)
+                .h(10.0)
+                .grow(1.0)
+                .ease_width(Motion::ease(0.3)),
+        )
+        .child(el().w(50.0).h(10.0))
+}
+
+#[test]
+fn a_width_of_its_own_that_could_grow_is_kept_and_rests() {
+    let mut rt = runtime(roomy);
+    rt.update(|s, _| s.w = 100.0);
+    assert!(rests(&mut rt), "it comes to rest");
+    assert_eq!(
+        rect(&mut rt, "box").w,
+        100.0,
+        "the width it asks for, not the room"
+    );
+}
