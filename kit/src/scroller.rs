@@ -1,6 +1,6 @@
 //! [`Scroller`] (Once UI's `Scroller`, with the `auto` mode that was `AutoScroll`): a strip of
 //! items that scrolls, plainly, with arrow buttons that page through it, or on its own as a
-//! marquee that pauses under the pointer.
+//! marquee that pauses under the pointer, or as a ticker that shows one item at a time.
 
 use std::rc::Rc;
 
@@ -9,6 +9,7 @@ use weft::{Align, Builtin, Cx, El, Key, Role, col, el, row};
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::effects::frames;
 use crate::fade::{Fade, FadeEdge};
+use crate::look::{Travel, switch_in};
 
 /// The way a [`Scroller`] runs.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -20,11 +21,13 @@ pub enum ScrollAxis {
     Column,
 }
 
-/// What a marquee [`Scroller`] keeps: how far it has moved, and whether the pointer is over it.
-/// Keep one in the state and bind the scroller to it ([`Scroller::marquee`]).
+/// What a marquee or ticker [`Scroller`] keeps: how far it has moved, the item a ticker shows,
+/// and whether the pointer is over it. Keep one in the state and bind the scroller to it
+/// ([`Scroller::marquee`], [`Scroller::ticker`]).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct ScrollerModel {
     offset: f32,
+    shown: usize,
     hovered: bool,
     paused: bool,
 }
@@ -38,6 +41,17 @@ impl ScrollerModel {
     /// How far the strip has moved, px, within one copy of the items.
     pub fn offset(&self) -> f32 {
         self.offset
+    }
+
+    /// How many items a ticker has gone through; it shows the item at this count modulo the
+    /// number of items.
+    pub fn shown(&self) -> usize {
+        self.shown
+    }
+
+    /// Takes a ticker on to its next item now.
+    pub fn next(&mut self) {
+        self.shown = self.shown.wrapping_add(1);
     }
 
     /// Whether the pointer is over it (it holds still then).
@@ -121,11 +135,20 @@ pub fn scroll_page_target(
 
 type ItemFn<S> = Rc<dyn Fn(&Cx, usize) -> El<S>>;
 
-/// A marquee's binding.
+/// How a bound [`Scroller`] moves on its own.
+#[derive(Clone, Copy)]
+enum Auto {
+    /// The strip runs at this many px a second.
+    Marquee(f32),
+    /// One item at a time, each held this many seconds.
+    Ticker(f32),
+}
+
+/// A marquee's or a ticker's binding.
 struct Marquee<S> {
     model: ScrollerModel,
     get: fn(&mut S) -> &mut ScrollerModel,
-    speed: f32,
+    motion: Auto,
 }
 
 /// A strip of items that scrolls (Once UI's `Scroller`). Plain, it scrolls by the wheel, the
@@ -133,7 +156,10 @@ struct Marquee<S> {
 /// through the items, greyed when there is nothing more that way, and [`Scroller::fade`] dissolves
 /// the edge that has more beyond it. With [`Scroller::marquee`] it moves on its own, round and
 /// round, and holds still while the pointer is over it, while something in it has the focus,
-/// and under reduced motion (it is then a plain scroller).
+/// and under reduced motion (it is then a plain scroller). With [`Scroller::ticker`] it shows
+/// one item at a time and swaps to the next after a hold: the next slips in from the end side
+/// (a row) or rises into place (a column) while the one before fades where it was; it holds
+/// still under the pointer and while something in it has the focus.
 ///
 /// The items are `item(cx, i)` for `i` in `0..count`, keyed `{key}:item:{i}`; the strip that
 /// scrolls is `{key}:track`.
@@ -214,7 +240,23 @@ impl<S: 'static> Scroller<S> {
         self.marquee = Some(Marquee {
             model: *model,
             get,
-            speed: speed.max(0.0),
+            motion: Auto::Marquee(speed.max(0.0)),
+        });
+        self
+    }
+
+    /// Shows one item at a time, kept in `model`, which `get` finds in the state, and swaps to
+    /// the next every `hold` seconds.
+    pub fn ticker(
+        mut self,
+        model: &ScrollerModel,
+        get: fn(&mut S) -> &mut ScrollerModel,
+        hold: f32,
+    ) -> Self {
+        self.marquee = Some(Marquee {
+            model: *model,
+            get,
+            motion: Auto::Ticker(hold.max(0.5)),
         });
         self
     }
@@ -256,12 +298,56 @@ impl<S: 'static> Scroller<S> {
             (false, None) => track.grow(1.0).min_h(0.0).w_full(),
         };
 
-        if let Some(m) = self.marquee
+        if let Some(Marquee {
+            model,
+            get,
+            motion: Auto::Ticker(hold),
+        }) = self.marquee
+        {
+            let still = model.hovered || model.paused || cx.focus_within(&key);
+            let mut root = el()
+                .key(self.key)
+                .role(Role::Group)
+                .label(self.label)
+                .clip()
+                .on_hover(move |s, over| get(s).hovered = over);
+            if self.count == 0 {
+                return root;
+            }
+            let i = model.shown % self.count;
+            let travel = if across {
+                Travel::Forward
+            } else {
+                Travel::Fade
+            };
+            let shown = switch_in(
+                format!("{key}:item:{i}"),
+                travel,
+                t,
+                el().child((self.item)(cx, i)),
+            );
+            root = match self.length {
+                Some(px) if across => root.w(px),
+                Some(px) => root.h(px).w_full(),
+                None => root.w_full(),
+            }
+            .child(shown);
+            if !still && self.count > 1 {
+                root = root.on_interval(hold, move |s| get(s).shown += 1);
+            }
+            return root;
+        }
+
+        if let Some(Marquee {
+            model,
+            get,
+            motion: Auto::Marquee(speed),
+        }) = self.marquee
             && !cx.reduced_motion()
         {
             let rtl = cx.direction() == Some(weft::Direction::Rtl);
             let period = state.map(|s| (along(s).2 + gap) / 2.0).unwrap_or(0.0);
-            let shift = -m.model.offset;
+            let shift = -model.offset;
             let moved = match (across, rtl) {
                 (true, false) => strip("item").translate(shift, 0.0),
                 (true, true) => strip("item").translate(-shift, 0.0),
@@ -283,8 +369,7 @@ impl<S: 'static> Scroller<S> {
                 track.hide_bar_y()
             }
             .child(both);
-            let get = m.get;
-            let still = m.model.hovered || m.model.paused || cx.focus_within(&key);
+            let still = model.hovered || model.paused || cx.focus_within(&key);
             let root = el()
                 .key(self.key)
                 .role(Role::Group)
@@ -292,7 +377,6 @@ impl<S: 'static> Scroller<S> {
                 .clip()
                 .on_hover(move |s, over| get(s).hovered = over)
                 .child(track);
-            let speed = m.speed;
             return frames(root, cx, !still && period > 0.0, move |s, dt| {
                 let model = get(s);
                 model.offset = marquee_step(model.offset, dt, speed, period);

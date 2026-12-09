@@ -14,8 +14,8 @@ use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, Press, Pressing, collapse_exit, control_border, hover, pressable, quick,
-    reveal_slip, selected_fill, slip_spring, tone_ink, tone_tint,
+    Action, Handler, Press, Pressing, Travel, collapse_exit, control_border, hover, pressable,
+    quick, reveal_slip, selected_fill, slip_spring, switch_in, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
 use crate::progress::ProgressBar;
@@ -1273,11 +1273,9 @@ impl<S: 'static> MarqueeStrip<S> {
                 "Shift right",
             ));
 
-        let mut strip = row()
-            .key(format!("{k}-window-{start}"))
-            .w_full()
-            .gap(10.0)
-            .enter(reveal_slip(3.0));
+        // One strip for every window: the cards that stay slide to their new slots, the one
+        // that leaves fades where it was, and the one that comes in slips in from its side.
+        let mut strip = row().key(format!("{k}-strip")).w_full().gap(10.0);
 
         for slot in 0..count {
             let idx = (start + slot) % total;
@@ -1325,7 +1323,15 @@ impl<S: 'static> MarqueeStrip<S> {
             if let Some(cb) = on_sel {
                 card = card.on_press(item.title.clone(), move |s, a| cb(s, a, idx));
             }
-            strip = strip.child(card.build(cx).grow(1.0).min_w(0.0).gap(6.0));
+            let travel = match slot {
+                0 if count > 1 => Travel::Back,
+                s if s + 1 == count && count > 1 => Travel::Forward,
+                _ => Travel::Fade,
+            };
+            let card = card.build(cx).grow(1.0).min_w(0.0).gap(6.0);
+            strip = strip.child(
+                switch_in(format!("{k}-card-{idx}"), travel, t, card).animate(slip_spring()),
+            );
         }
 
         card_frame(t, CardStyle::Raised, col())
