@@ -10,9 +10,8 @@ use weft_kit::{
     CalendarEvent, CalendarSchedule, CtaBanner, CtaBannerLabels, DeckSlide, DirectoryItem,
     FooterBlock, FooterColumn, FunnelChart, FunnelStage, LogEntry, LogLevel, LogViewer,
     ReasoningCard, ReasoningStep, ResourceDirectory, ScheduleDay, ShaderPreset, ShaderStudio,
-    ShowcaseStep,
-    SlideDeckPreview, SourceCitation, SplitShowcase, Tone, ToolCallCard, ToolStatus, TraceSpan,
-    TraceWaterfall,
+    ShowcaseStep, SlideDeckPreview, SourceCitation, SplitShowcase, Tone, ToolCallCard, ToolStatus,
+    TraceSpan, TraceWaterfall,
 };
 
 fn min_text_line_height(list: &DisplayList) -> f32 {

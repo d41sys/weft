@@ -156,11 +156,7 @@ impl<S: 'static> GlitchFx<S> {
                 let Some(f) = frame else {
                     return out.child(*content);
                 };
-                out = out.child(
-                    el().translate(f.shift, 0.0)
-                        .phased(shake)
-                        .child(*content),
-                );
+                out = out.child(el().translate(f.shift, 0.0).phased(shake).child(*content));
                 // Content cannot be drawn twice: thin bands of the accent tear across it.
                 let noise = t.colors.accent.with_alpha(if dark { 0.24 } else { 0.16 });
                 for (i, (top, h, dx)) in f.bands.into_iter().enumerate() {

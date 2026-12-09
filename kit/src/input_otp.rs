@@ -6,7 +6,9 @@ use weft::{Act, Align, Cx, Edges, El, Family, Key, KeyEvent, Role, col, el, row,
 
 use crate::divider::Divider;
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::{Handler, Press, Pressing, hover, hover_selected, pressable, quick, selected_fill, slip_spring};
+use crate::look::{
+    Handler, Press, Pressing, hover, hover_selected, pressable, quick, selected_fill, slip_spring,
+};
 
 /// State for an [`InputOtp`] verification code field.
 #[derive(Clone, Debug, PartialEq, Eq)]

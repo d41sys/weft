@@ -1296,7 +1296,7 @@ fn button_lacks_press(code: &str, pos: usize) -> bool {
         return false;
     }
     let pressed = |chain: &str| chain.contains(".press(") || chain.contains(".press_in_place(");
-    if pressed(&chain) || chain.contains(".on_drag") {
+    if pressed(chain) || chain.contains(".on_drag") {
         return false;
     }
     let bound = code[..frame].trim_end();
@@ -1308,7 +1308,7 @@ fn button_lacks_press(code: &str, pos: usize) -> bool {
     let again = format!("{name} = {name}");
     !rest
         .match_indices(&again)
-        .any(|(i, _)| pressed(&expression_from(rest, i)))
+        .any(|(i, _)| pressed(expression_from(rest, i)))
 }
 
 #[test]
