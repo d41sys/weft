@@ -12,7 +12,7 @@ use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::context_menu::{MenuOption, dropdown_menu};
 use crate::divider::Divider;
-use crate::look::{Action, Handler, held, hover, quick, reveal_slip, slip_spring};
+use crate::look::{Action, Handler, held, hover, quick, reveal_slip, selection_mark};
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::status_indicator::{StatusIndicator, StatusSize};
 
@@ -449,13 +449,18 @@ impl<S: 'static> Tabs<S> {
                             .margin_end(t.spacing.s1),
                     );
                 }
-                let bar = el()
-                    .key(format!("{name}:bar"))
-                    .radius(t.radii.pill)
-                    .fill(if on { c.accent } else { Color::TRANSPARENT })
-                    .scale(if on { 1.0 } else { 0.4 })
-                    .opacity(if on { 1.0 } else { 0.0 })
-                    .animate(slip_spring());
+                // One accent bar for the whole strip, under the open tab: it slides here from
+                // the tab it was under. The other tabs keep its room empty.
+                let bar = if on {
+                    selection_mark(
+                        format!("{}:mark", self.key.as_str()),
+                        el().key(format!("{name}:bar"))
+                            .radius(t.radii.pill)
+                            .fill(c.accent),
+                    )
+                } else {
+                    el()
+                };
                 // Side by side the bar is under the tab; stacked it is at its start.
                 let (item, head, bar) = if vertical {
                     (

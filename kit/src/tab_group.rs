@@ -8,7 +8,7 @@ use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
-    Handler, held, hover, pressable, quick, reveal_slip, slip_spring, tone_color, tone_ink,
+    Handler, held, hover, pressable, quick, reveal_slip, selection_mark, tone_color, tone_ink,
 };
 
 /// One tab inside a [`TabGroups`] strip.
@@ -238,7 +238,8 @@ impl<S: 'static> TabGroups<S> {
             .child(el().h(6.0))
     }
 
-    /// One tab: an underline-style head over its 2 px mark (opaque only when active).
+    /// One tab: an underline-style head over the room of the strip's one mark, which is drawn
+    /// on the group's line under the active tab and slides there from the tab it left.
     fn tab_item(&self, cx: &Cx, tab: &GroupedTab, group_color: Option<Color>) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
@@ -310,18 +311,18 @@ impl<S: 'static> TabGroups<S> {
             .shrink(0.0)
             .enter(reveal_slip(-3.0))
             .child(head)
-            .child(
-                el().key(format!("{}:bar:{}", self.key, tab.id))
-                    .w_full()
-                    .h(2.0)
-                    .radius(t.radii.pill)
-                    .fill(if is_active {
-                        group_color.unwrap_or(c.accent)
-                    } else {
-                        Color::TRANSPARENT
-                    })
-                    .animate(slip_spring()),
-            );
+            .child(if is_active {
+                selection_mark(
+                    format!("{}:mark", self.key),
+                    el().key(format!("{}:bar:{}", self.key, tab.id))
+                        .w_full()
+                        .h(2.0)
+                        .radius(t.radii.pill)
+                        .fill(group_color.unwrap_or(c.accent)),
+                )
+            } else {
+                el().h(2.0)
+            });
         if let Some(on_sel) = &self.on_select {
             let f = Rc::clone(on_sel);
             let id = tab.id.clone();
