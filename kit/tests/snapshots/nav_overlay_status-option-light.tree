@@ -198,7 +198,7 @@ generic @0,0,1100,900
          option #option-search @306,310,330,28 lb="Search" tab
           generic @316,316,16,16
            image @317,317,14,14 deco
-          text @340,316,257.18,16 t="Search"
+          text @340,316,241.18,16 t="Search"
           group @605.18,317.5,20.82,13 lb="⌘ K" t="⌘ K"
          option #option-themes @306,340,330,32 lb="Themes" tab
           generic @316,348,16,16
@@ -209,7 +209,7 @@ generic @0,0,1100,900
          option #option-files @306,374,330,28 lb="Files" tab
           generic @316,380,16,16
            image @317,381,14,14 deco
-          text @340,380,259.04,16 t="Files"
+          text @340,380,243.04,16 t="Files"
           text @607.04,381.5,18.96,13 t="128"
          option #option-more @306,404,330,28 lb="Open with" tab
           generic @316,410,16,16

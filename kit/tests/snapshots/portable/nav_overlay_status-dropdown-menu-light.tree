@@ -259,17 +259,17 @@ generic @0,0,1100,900
         text @335,846,712,16 t="Code"
        generic #dropdown-triggers:code:wrap @301,872,758,0
  menu #dropdown-more:menu @509.34,302,160,187 ovl side="bottom"
-  generic @509.34,302,160,187
+  generic @514.34,307,150,177
    heading @514.34,307,150,24 t="Document"
    menuitem #dropdown-more:menu:1 @514.34,331,150,28 lb="Rename" foc tab
     generic @524.34,337,16,16
      image @525.34,338,14,14 deco
-    text @548.34,337,84.8,16 t="Rename"
+    text @548.34,337,68.8,16 t="Rename"
     text @641.14,338,13.2,14 t="F2"
    menuitem #dropdown-more:menu:2 @514.34,359,150,28 lb="Duplicate" tab
     generic @524.34,365,16,16
      image @525.34,366,14,14 deco
-    text @548.34,365,82.84,16 t="Duplicate"
+    text @548.34,365,66.84,16 t="Duplicate"
     text @639.18,366,15.16,14 t="⌘D"
    menuitem #dropdown-more:menu:3 @514.34,387,150,28 lb="Move to" tab
     generic @524.34,393,16,16

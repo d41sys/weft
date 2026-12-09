@@ -10,7 +10,7 @@ use weft::{
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::divider::Divider;
 use crate::input_shell::InputShell;
-use crate::look::{Handler, popover_enter, popover_exit, pressable, quick};
+use crate::look::{Handler, pressable, quick};
 use crate::option_row::{OptionRow, menu_surface};
 use crate::search::fuzzy_match;
 use crate::tag::{Tag, TagSize};
@@ -416,8 +416,6 @@ impl<S: 'static> MultiSelect<S> {
         // The overlay carries the surface and its enter and exit, so the panel stays while it
         // fades out.
         let mut ov = menu_surface(t, overlay())
-            .enter(popover_enter(t))
-            .exit(popover_exit(t))
             .key(format!("{}:ov", self.key))
             .clip()
             .anchor(anchor_key)

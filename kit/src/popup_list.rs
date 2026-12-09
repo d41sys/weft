@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use weft::{Builtin, Cross, Cx, El, Key, Nav, Placement, Role, Side, col, overlay, row, text};
 
-use crate::look::{Handler, popover_enter, popover_exit};
+use crate::look::Handler;
 use crate::option_row::{OptionRow, menu_surface};
 
 /// One selectable option inside a [`PopupList`].
@@ -141,16 +141,12 @@ impl<S: 'static> PopupList<S> {
             .filter(|item| !item.disabled)
             .or_else(|| self.items.iter().find(|item| !item.disabled))
             .map(|item| format!("{}:{}", self.key, item.id));
-        let mut body = menu_surface(
-            t,
-            col()
-                .role(Role::ListBox)
-                .label(self.label)
-                .arrow_nav(Nav::Vertical)
-                .max_h(self.max_height)
-                .scroll_y(),
-        )
-        .min_w(220.0);
+        let mut body = col()
+            .role(Role::ListBox)
+            .label(self.label)
+            .arrow_nav(Nav::Vertical)
+            .max_h(self.max_height)
+            .scroll_y();
 
         if self.items.is_empty() {
             body = body.child(
@@ -190,7 +186,8 @@ impl<S: 'static> PopupList<S> {
             }
         }
 
-        let mut ov = overlay()
+        let mut ov = menu_surface(t, overlay())
+            .min_w(220.0)
             .key(self.key)
             .anchor(self.anchor)
             .placement(
@@ -199,8 +196,6 @@ impl<S: 'static> PopupList<S> {
                     .cross(Cross::Start)
                     .gap(4.0),
             )
-            .enter(popover_enter(t))
-            .exit(popover_exit(t))
             .child(body);
         if let Some(focus_key) = initial_focus {
             ov = ov.initial_focus(focus_key);

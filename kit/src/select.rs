@@ -8,7 +8,7 @@ use weft::{
 
 use crate::divider::Divider;
 use crate::input_shell::InputShell;
-use crate::look::{PRESS_SCALE, input_font_size, popover_enter, popover_exit, pressable};
+use crate::look::{PRESS_SCALE, input_font_size, pressable};
 use crate::option_row::{OptionHeading, OptionRow, menu_surface};
 
 type OpenHandler<S> = Rc<dyn Fn(&mut S, bool)>;
@@ -176,7 +176,7 @@ impl<S: 'static> Select<S> {
         if open {
             let list_key = format!("{}:list", self.key.as_str());
             let dismiss = Rc::clone(&on_open);
-            let mut list = overlay()
+            let mut list = menu_surface(t, overlay())
                 .key(list_key.as_str())
                 .role(Role::ListBox)
                 .anchor(self.key.clone())
@@ -188,8 +188,6 @@ impl<S: 'static> Select<S> {
                 )
                 .arrow_nav(Nav::Vertical)
                 .match_anchor_width()
-                .enter(popover_enter(t))
-                .exit(popover_exit(t))
                 .on_dismiss(move |s| dismiss(s, false));
             if let Some(entry_idx) = selected_entry {
                 list = list.initial_focus(format!("{list_key}:{entry_idx}"));
@@ -243,7 +241,7 @@ impl<S: 'static> Select<S> {
                     }
                 }
             }
-            let panel = menu_surface(t, col()).children(rows);
+            let panel = col().children(rows);
             trigger = trigger.controls(list_key).child(list.child(panel));
         }
         trigger

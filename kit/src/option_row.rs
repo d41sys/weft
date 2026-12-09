@@ -11,7 +11,7 @@ use weft::{
 };
 
 use crate::kbd::{Kbd, KbdVariant};
-use crate::look::overlay_border;
+use crate::look::overlay_surface;
 use crate::look::{Action, PRESS_SCALE, held, hover, hover_selected, quick, selected_fill};
 use crate::tag::Tag;
 
@@ -27,10 +27,10 @@ pub(crate) fn menu_inset(t: &Theme) -> f32 {
     t.spacing.s1
 }
 
-/// The corner of a row in a menu panel: the panel's corner less the inset, so the light of a
-/// row is concentric with the panel round it.
+/// The corner of a row in a menu panel: the panel's corner less its border and the inset, so
+/// the light of a row is concentric with the panel round it.
 fn menu_row_radius(t: &Theme) -> f32 {
-    (t.radii.medium - menu_inset(t)).max(2.0)
+    (t.radii.medium - 1.0 - menu_inset(t)).max(2.0)
 }
 
 /// The room before the words of a row: its own padding, then the check or picture column and
@@ -44,14 +44,11 @@ fn words_start(t: &Theme, lead_slot: bool) -> f32 {
     }
 }
 
-/// The raised panel of a menu round `el`: the inset on every side, the overlay border, the
-/// medium corner, and as wide as its widest row but never narrower than [`MENU_MIN_W`].
+/// The popup panel of a menu round `el`, the overlay itself: the raised popover surface with
+/// its enter and exit, the inset on every side, and as wide as its widest row but never
+/// narrower than [`MENU_MIN_W`].
 pub(crate) fn menu_surface<S>(t: &Theme, el: El<S>) -> El<S> {
-    el.pad(menu_inset(t))
-        .fill(t.colors.raised)
-        .border(1.0, overlay_border(t))
-        .radius(t.radii.medium)
-        .min_w(MENU_MIN_W)
+    overlay_surface(t, el).pad(menu_inset(t)).min_w(MENU_MIN_W)
 }
 
 type HoverHandler<S> = Rc<dyn Fn(&mut S, &mut Act, bool)>;
@@ -370,19 +367,28 @@ impl<S: 'static> OptionRow<S> {
         if let Some(tag) = self.tag {
             r = r.child(Tag::new(tag).build(cx).shrink(0.0));
         }
-        // A shortcut and a hint are the same quiet words at the end of the row.
+        // A shortcut and a hint are the same quiet words at the end of the row, held well
+        // clear of the label so the two never read as one.
         let quiet = if lit { c.text_body } else { c.text_muted };
+        let clear = t.spacing.s4;
         if let Some(keys) = self.shortcut {
             r = r.child(
                 Kbd::new(keys)
                     .variant(KbdVariant::Inline)
                     .build(cx)
                     .color(quiet)
-                    .shrink(0.0),
+                    .shrink(0.0)
+                    .margin_start(clear),
             );
         }
         if let Some(h) = self.hint {
-            r = r.child(text(h).font_size(t.text.xs.size).color(quiet).shrink(0.0));
+            r = r.child(
+                text(h)
+                    .font_size(t.text.xs.size)
+                    .color(quiet)
+                    .shrink(0.0)
+                    .margin_start(clear),
+            );
         }
         if self.submenu {
             r = r.child(
@@ -435,10 +441,11 @@ impl OptionHeading {
             .role(Role::Heading)
             .pad_edges(Edges {
                 top: t.spacing.s1 + 2.0,
-                right: t.spacing.s2 + 2.0,
                 bottom: t.spacing.s1,
-                left: words_start(t, self.lead_slot),
+                ..Edges::default()
             })
+            .pad_start(words_start(t, self.lead_slot))
+            .pad_end(t.spacing.s2 + 2.0)
             .font_size(t.text.xs.size)
             .weight(t.text.weight.semibold)
             .color(t.colors.text_muted)

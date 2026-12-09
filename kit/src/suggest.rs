@@ -11,7 +11,7 @@ use weft::{
     Role, Side, col, list, overlay, text,
 };
 
-use crate::look::{Handler, popover_enter, popover_exit};
+use crate::look::Handler;
 use crate::option_row::{OptionRow, menu_inset, menu_surface};
 
 /// How tall a row of the list is, in px.
@@ -457,9 +457,10 @@ impl<S: 'static> Suggest<S> {
             )
             .estimate(|_| ROW_H)
         };
-        let panel = menu_surface(&t, col())
-            .w(self.width)
-            .h(rows_h + 2.0 * menu_inset(&t) + 2.0)
+        // The rows are `width` wide less the panel's inset.
+        let panel = col()
+            .w(self.width - 2.0 * menu_inset(&t))
+            .h(rows_h)
             .scroll_y()
             .child(body);
         let popup_key = format!("{list_key}:popup");
@@ -470,9 +471,7 @@ impl<S: 'static> Suggest<S> {
         if n > 0 {
             field = field.active_descendant(format!("{list_key}:{active}"));
         }
-        let mut pop = overlay()
-            .enter(popover_enter(&t))
-            .exit(popover_exit(&t))
+        let mut pop = menu_surface(&t, overlay())
             .key(popup_key)
             .role(Role::ListBox)
             .label(self.label.clone())

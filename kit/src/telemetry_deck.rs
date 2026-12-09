@@ -1407,7 +1407,8 @@ impl<S: 'static> NotificationStack<S> {
         } else {
             // The same keyed cards in both states, so expanding fans them out of the deck and
             // collapsing gathers them back, each gliding from where it is drawn. Collapsed, the
-            // newest is in front and the next two show an edge below it, each a step smaller.
+            // newest is in front and the next two show an edge below it, each a step smaller;
+            // the rest are not built until the deck opens.
             const STEP: f32 = 6.0;
             let peeks = if self.expanded {
                 0.0
@@ -1421,7 +1422,8 @@ impl<S: 'static> NotificationStack<S> {
                     bottom: peeks,
                     ..Default::default()
                 });
-            for (i, item) in self.alerts.iter().enumerate() {
+            let shown = if self.expanded { count } else { count.min(3) };
+            for (i, item) in self.alerts.iter().take(shown).enumerate() {
                 let card = render_alert(item, self.expanded || i == 0)
                     .key(format!("{}-card-{}", self.key, item.id))
                     .z_index((count - i) as i32)
@@ -1431,16 +1433,15 @@ impl<S: 'static> NotificationStack<S> {
                 list = list.child(if self.expanded || i == 0 {
                     card
                 } else {
-                    let depth = i.min(3) as f32;
-                    let dy = STEP * depth.min(2.0);
+                    let depth = i as f32;
+                    let dy = STEP * depth;
                     card.absolute()
-                        .left(0.0)
-                        .right(0.0)
+                        .start(0.0)
+                        .end(0.0)
                         .top(dy)
                         .bottom(peeks - dy)
                         .clip()
                         .scale(1.0 - 0.04 * depth)
-                        .opacity(if i > 2 { 0.0 } else { 1.0 })
                 });
             }
             list
@@ -1450,7 +1451,7 @@ impl<S: 'static> NotificationStack<S> {
             .key(format!("{}-stack-wrap", self.key))
             .w_full()
             .clip()
-            .ease_height(expand_spring())
+            .ease_height(gentle(t))
             .child(body);
 
         let mut header = row().w_full().align(Align::Center).gap(8.0).child(

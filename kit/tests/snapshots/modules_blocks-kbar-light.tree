@@ -289,12 +289,12 @@ generic @0,0,1100,900
           option #kbar-command:item:home @315,573,730,28 lb="Go home" tab
            generic @325,579,16,16
             image @326,580,14,14 deco
-           text @349,579,658.21,16 t="Go home"
+           text @349,579,642.21,16 t="Go home"
            group @1015.21,580.5,19.79,13 lb="G H" t="G H"
           option #kbar-command:item:settings @315,601,730,28 lb="Open settings" tab
            generic @325,607,16,16
             image @326,608,14,14 deco
-           text @349,607,661.16,16 t="Open settings"
+           text @349,607,645.16,16 t="Open settings"
            group @1018.16,608.5,16.84,13 lb="⌘ ," t="⌘ ,"
           option #kbar-command:item:profile @315,629,730,28 lb="View profile" tab
            generic @325,635,16,16
@@ -305,7 +305,7 @@ generic @0,0,1100,900
           option #kbar-command:item:new @315,685,730,28 lb="New document" tab
            generic @325,691,16,16
             image @326,692,14,14 deco
-           text @349,691,656.36,16 t="New document"
+           text @349,691,640.36,16 t="New document"
            group @1013.36,692.5,21.64,13 lb="⌘ N" t="⌘ N"
           option #kbar-command:item:theme @315,713,730,28 lb="Toggle theme" tab
            generic @325,719,16,16

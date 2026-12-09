@@ -25,6 +25,7 @@ use crate::persona::{Presence, derive_initials};
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::Tag;
 use crate::tag::TagSize;
+use crate::typography::{Text, TextInk, TypeSize, TypeWeight};
 
 fn presence_tone(p: Presence) -> Tone {
     match p {
@@ -400,6 +401,27 @@ impl EmojiPickerModel {
     pub fn is_open(&self) -> bool {
         self.open
     }
+
+    /// Searches for these words; empty words show the category again.
+    pub fn set_query(&mut self, query: impl Into<String>) {
+        self.query = query.into();
+    }
+
+    /// Shows the category, ending any search so its emojis are what the grid holds.
+    pub fn set_category(&mut self, category: EmojiCategory) {
+        self.category = category;
+        self.query.clear();
+    }
+
+    /// Shows the picker behind its trigger.
+    pub fn open(&mut self) {
+        self.open = true;
+    }
+
+    /// Hides the picker behind its trigger.
+    pub fn close(&mut self) {
+        self.open = false;
+    }
 }
 
 /// How many cells a row of an [`EmojiPicker`]'s grid holds: the picker is as wide as they are.
@@ -547,10 +569,13 @@ impl<S: 'static> EmojiPicker<S> {
         self.open = model.open;
         let get = Rc::new(get);
         let g = Rc::clone(&get);
-        self.on_query = Some(Rc::new(move |s, _, q| g(s).query = q));
+        self.on_query = Some(Rc::new(move |s, _, q| g(s).set_query(q)));
         let g = Rc::clone(&get);
-        self.on_category = Some(Rc::new(move |s, _, c| g(s).category = c));
-        self.on_open = Some(Rc::new(move |s, open| get(s).open = open));
+        self.on_category = Some(Rc::new(move |s, _, c| g(s).set_category(c)));
+        self.on_open = Some(Rc::new(move |s, open| {
+            let m = get(s);
+            if open { m.open() } else { m.close() }
+        }));
         self
     }
 
@@ -738,10 +763,11 @@ impl<S: 'static> EmojiPicker<S> {
         } else {
             if !searching {
                 root = root.child(
-                    text(self.category.label())
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.medium)
-                        .color(c.text_muted),
+                    Text::new(self.category.label())
+                        .size(TypeSize::Xs)
+                        .weight(TypeWeight::Medium)
+                        .ink(TextInk::Muted)
+                        .build(cx),
                 );
             }
             // A new category or search slips its grid in, so a switch reads as one.
@@ -1791,6 +1817,15 @@ impl<S: 'static> VoiceVisualizer<S> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn choosing_a_category_ends_the_search_so_the_tab_shows_its_emojis() {
+        let mut m = EmojiPickerModel::new();
+        m.set_query("rock");
+        m.set_category(EmojiCategory::Nature);
+        assert_eq!(m.query(), "");
+        assert_eq!(m.category(), EmojiCategory::Nature);
+    }
 
     #[test]
     fn filter_emojis_searches_across_all_categories_and_by_category() {

@@ -234,7 +234,7 @@ generic @0,0,1100,900
         text @335,561,712,16 t="Code"
        generic #split-button-variants:code:wrap @301,587,758,0
  menu #split-button-merge:menu @301,299,167.1,103 ovl side="bottom"
-  generic @301,299,167.1,103
+  generic @306,304,157.1,93
    menuitem #split-button-merge:menu:0 @306,304,157.1,28 lb="Squash and merge" foc tab
     generic @316,310,16,16
      image @317,311,14,14 deco

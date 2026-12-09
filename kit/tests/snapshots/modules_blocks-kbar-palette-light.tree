@@ -289,7 +289,7 @@ generic @0,0,1100,900
           option #kbar-command:item:settings @315,573,730,28 lb="Open settings" tab
            generic @325,579,16,16
             image @326,580,14,14 deco
-           text @349,579,661.16,16 t="Open settings"
+           text @349,579,645.16,16 t="Open settings"
            group @1018.16,580.5,16.84,13 lb="⌘ ," t="⌘ ,"
       generic @301,627,758,18
        generic @301,627,758,18
@@ -312,12 +312,12 @@ generic @0,0,1100,900
     option #kbar-dialog:cmd:item:home @299,384,502,28 lb="Go home" tab
      generic @309,390,16,16
       image @310,391,14,14 deco
-     text @333,390,430.21,16 t="Go home"
+     text @333,390,414.21,16 t="Go home"
      group @771.21,391.5,19.79,13 lb="G H" t="G H"
     option #kbar-dialog:cmd:item:settings @299,412,502,28 lb="Open settings" tab
      generic @309,418,16,16
       image @310,419,14,14 deco
-     text @333,418,433.16,16 t="Open settings"
+     text @333,418,417.16,16 t="Open settings"
      group @774.16,419.5,16.84,13 lb="⌘ ," t="⌘ ,"
     option #kbar-dialog:cmd:item:profile @299,440,502,28 lb="View profile" tab
      generic @309,446,16,16
@@ -328,7 +328,7 @@ generic @0,0,1100,900
     option #kbar-dialog:cmd:item:new @299,496,502,28 lb="New document" tab
      generic @309,502,16,16
       image @310,503,14,14 deco
-     text @333,502,428.36,16 t="New document"
+     text @333,502,412.36,16 t="New document"
      group @769.36,503.5,21.64,13 lb="⌘ N" t="⌘ N"
     option #kbar-dialog:cmd:item:theme @299,524,502,28 lb="Toggle theme" tab
      generic @309,530,16,16

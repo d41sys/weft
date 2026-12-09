@@ -207,7 +207,7 @@ generic @0,0,1100,900
         text @335,443,712,16 t="Code"
        generic #context-menu-basic:code:wrap @301,469,758,0
  menu #context-menu-file:menu @301,339,160,159 ovl side="bottom"
-  generic @301,339,160,159
+  generic @306,344,150,149
    menuitem #context-menu-file:menu:0 @306,344,150,28 lb="Open" foc tab
     generic @316,350,16,16
      image @317,351,14,14 deco
@@ -215,7 +215,7 @@ generic @0,0,1100,900
    menuitem #context-menu-file:menu:1 @306,372,150,28 lb="Rename" tab
     generic @316,378,16,16
      image @317,379,14,14 deco
-    text @340,378,85.04,16 t="Rename"
+    text @340,378,69.04,16 t="Rename"
     text @433.04,379.5,12.96,13 t="F2"
    menuitem #context-menu-file:menu:2 @306,400,150,28 lb="Pin to top" ck=false tab
     generic @316,406,16,16

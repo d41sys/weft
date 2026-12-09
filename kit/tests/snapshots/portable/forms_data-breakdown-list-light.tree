@@ -212,7 +212,7 @@ generic @0,0,1100,900
             link #breakdown-list-demo:row:0 @314,295,732,28 lb="/docs" tab
              generic @324,301,16,16
               image @325,302,14,14 deco
-             text @348,301,652.44,16 t="/docs"
+             text @348,301,636.44,16 t="/docs"
              text @1008.44,302,27.56,14 t="4820"
            generic @314,325,732,28
             generic @314,325,732,28
@@ -221,7 +221,7 @@ generic @0,0,1100,900
             link #breakdown-list-demo:row:1 @314,325,732,28 lb="/" tab
              generic @324,331,16,16
               image @325,332,14,14 deco
-             text @348,331,654.97,16 t="/"
+             text @348,331,638.97,16 t="/"
              text @1010.97,332,25.03,14 t="3910"
            generic @314,355,732,28
             generic @314,355,732,28
@@ -230,7 +230,7 @@ generic @0,0,1100,900
             link #breakdown-list-demo:row:2 @314,355,732,28 lb="/pricing" tab
              generic @324,361,16,16
               image @325,362,14,14 deco
-             text @348,361,655.82,16 t="/pricing"
+             text @348,361,639.82,16 t="/pricing"
              text @1011.82,362,24.18,14 t="1270"
            generic @314,385,732,28
             generic @314,385,732,28
@@ -239,7 +239,7 @@ generic @0,0,1100,900
             link #breakdown-list-demo:row:3 @314,385,732,28 lb="/blog" tab
              generic @324,391,16,16
               image @325,392,14,14 deco
-             text @348,391,659.43,16 t="/blog"
+             text @348,391,643.43,16 t="/blog"
              text @1015.43,392,20.57,14 t="860"
            generic @314,415,732,28
             generic @314,415,732,28
@@ -248,7 +248,7 @@ generic @0,0,1100,900
             link #breakdown-list-demo:row:4 @314,415,732,28 lb="/changelog" tab
              generic @324,421,16,16
               image @325,422,14,14 deco
-             text @348,421,661.7,16 t="/changelog"
+             text @348,421,645.7,16 t="/changelog"
              text @1017.7,422,18.3,14 t="410"
         text #breakdown-list-note @301,468,758,18 t="Opened row 2"
       generic #breakdown-list-basic:code @301,498,758,36
@@ -272,35 +272,35 @@ generic @0,0,1100,900
             generic @314,687,392.45,28
             generic @706.45,687,339.55,28
            listitem #breakdown-list-spend:row:0 @314,687,732,28 lb="Compute"
-            text @324,693,644.89,16 t="Compute"
+            text @324,693,628.89,16 t="Compute"
             text @976.89,694,59.11,14 t="1840 · 54%"
           generic @314,717,732,28
            generic @314,717,732,28
             generic @314,717,204.76,28
             generic @518.76,717,527.24,28
            listitem #breakdown-list-spend:row:2 @314,717,732,28 lb="Egress"
-            text @324,723,649.75,16 t="Egress"
+            text @324,723,633.75,16 t="Egress"
             text @981.75,724,54.25,14 t="960 · 28%"
           generic @314,747,732,28
            generic @314,747,732,28
             generic @314,747,89.58,28
             generic @403.58,747,642.42,28
            listitem #breakdown-list-spend:row:1 @314,747,732,28 lb="Storage"
-            text @324,753,651.91,16 t="Storage"
+            text @324,753,635.91,16 t="Storage"
             text @983.91,754,52.09,14 t="420 · 12%"
           generic @314,777,732,28
            generic @314,777,732,28
             generic @314,777,25.59,28
             generic @339.59,777,706.41,28
            listitem #breakdown-list-spend:row:3 @314,777,732,28 lb="Support"
-            text @324,783,658.93,16 t="Support"
+            text @324,783,642.93,16 t="Support"
             text @990.93,784,45.07,14 t="120 · 3%"
           generic @314,807,732,28
            generic @314,807,732,28
             generic @314,807,19.62,28
             generic @333.62,807,712.38,28
            listitem #breakdown-list-spend:other @314,807,732,28 lb="Other"
-            text @324,813,663.52,16 t="Other"
+            text @324,813,647.52,16 t="Other"
             text @995.52,814,40.48,14 t="92 · 3%"
       generic #breakdown-list-share:code @301,860,758,36
        button #breakdown-list-share:code:header @301,860,758,36 lb="Code" tab

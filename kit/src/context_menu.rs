@@ -9,7 +9,7 @@ use weft::{
 };
 
 use crate::divider::Divider;
-use crate::look::{Action, popover_enter, popover_exit};
+use crate::look::Action;
 use crate::option_row::{OptionHeading, OptionRow, menu_surface};
 
 /// Open-position state for a [`ContextMenu`] stored in application state `S`.
@@ -225,7 +225,7 @@ fn menu_panel<S: 'static>(
             } | MenuKind::Item { icon: Some(_), .. }
         )
     });
-    let mut panel = menu_surface(t, col());
+    let mut panel = col();
     for (i, item) in items.into_iter().enumerate() {
         let (icon, hint, tag, checked, danger, disabled, submenu, on_press) = match item.kind {
             MenuKind::Separator => {
@@ -322,7 +322,7 @@ fn menu_panel<S: 'static>(
                     true
                 })
                 .on_press_with(move |_, a| a.menu_open(press_key.as_str(), press_go.clone()));
-            let sub = overlay()
+            let sub = menu_surface(t, overlay())
                 .key(sub_key.as_str())
                 .role(Role::Menu)
                 .label(item.label)
@@ -365,7 +365,7 @@ pub(crate) fn dropdown_menu<S: 'static>(
 ) -> El<S> {
     let t = cx.theme();
     let dismiss = Rc::clone(&close);
-    overlay()
+    menu_surface(t, overlay())
         .key(key)
         .role(Role::Menu)
         .arrow_nav(Nav::Vertical)
@@ -378,8 +378,6 @@ pub(crate) fn dropdown_menu<S: 'static>(
                 .gap(4.0),
         )
         .on_dismiss_with(move |s, a| dismiss(s, a))
-        .enter(popover_enter(t))
-        .exit(popover_exit(t))
         .child(menu_panel(cx, key, items, &close))
 }
 
@@ -446,7 +444,7 @@ impl<S: 'static> ContextMenu<S> {
         });
         let menu_key = format!("{}:menu", self.key.as_str());
         let dismiss = Rc::clone(&close);
-        let menu = overlay()
+        let menu = menu_surface(t, overlay())
             .key(menu_key.as_str())
             .role(Role::Menu)
             .arrow_nav(Nav::Vertical)
@@ -459,8 +457,6 @@ impl<S: 'static> ContextMenu<S> {
                     .gap(0.0),
             )
             .on_dismiss_with(move |s, a| dismiss(s, a))
-            .enter(popover_enter(t))
-            .exit(popover_exit(t))
             .child(menu_panel(cx, &menu_key, self.items, &close));
 
         target.child(menu)

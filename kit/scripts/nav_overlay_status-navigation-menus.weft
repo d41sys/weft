@@ -45,6 +45,7 @@ expect dropdown-filter:panel w > 150
 press dropdown-filter-1
 settle
 expect-a11y dropdown-filter-1 states contains checked
+snapshot nav_overlay_status-dropdown-panel-open-light
 key Escape
 settle
 expect-missing dropdown-filter:panel
@@ -103,6 +104,7 @@ press menubar-app:m:0
 settle
 expect menubar-app:list:0 w > 100
 snapshot nav_overlay_status-menubar-open-light
+expect menubar-app:list:0 w > 170
 press menubar-app:list:0:3
 settle
 expect-missing menubar-app:list:0

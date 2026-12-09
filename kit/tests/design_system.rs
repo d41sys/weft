@@ -1342,20 +1342,35 @@ fn common_ui_bug_source_invariants() {
                     .into_iter()
                     .rev()
                     .collect();
-                let surfaced = before.ends_with("overlay_surface(t,")
-                    || before.ends_with("overlay_surface(&t,");
+                let surfaced = [
+                    "overlay_surface(t,",
+                    "overlay_surface(&t,",
+                    "menu_surface(t,",
+                    "menu_surface(&t,",
+                ]
+                .iter()
+                .any(|s| before.ends_with(s));
                 if !surfaced && !chain.contains(".exit(popover_exit(") {
                     let line_no = code[..start].lines().count();
                     overlay_transition_missing.push(format!("{rel}:{line_no}"));
                 }
             }
 
-            // 7. A popup that lists OptionRows is a menu: its panel is `menu_surface` (one inset,
-            //    the minimum width, the raised fill and border) and its section labels are
-            //    `OptionHeading`, so every menu shares one anatomy. A modal (a scrim) is a dialog.
+            // 7. A popup that lists OptionRows, or opens a menu or a menu-like panel, is a menu:
+            //    the overlay is `menu_surface` (the popover surface and its transitions, one
+            //    inset, the minimum width) and its section labels are `OptionHeading`, so every
+            //    menu shares one anatomy. A modal (a scrim) is a dialog.
+            let menu_like = [
+                "OptionRow::new(",
+                "dropdown_menu(",
+                "menu_inset(",
+                "MENU_MIN_W",
+            ]
+            .iter()
+            .any(|p| code.contains(p));
             if is_src
                 && !rel.ends_with("option_row.rs")
-                && code.contains("OptionRow::new(")
+                && menu_like
                 && code.contains("overlay()")
                 && !code.contains("scrim_for(")
             {
@@ -1371,16 +1386,22 @@ fn common_ui_bug_source_invariants() {
             }
             // The surface goes on the overlay, never on a panel inside it.
             let mut s_off = 0usize;
-            while let Some(pos) = code[s_off..].find("overlay_surface(") {
-                let open = s_off + pos + "overlay_surface".len();
-                s_off = open;
+            while let Some(pos) = ["overlay_surface(", "menu_surface("]
+                .iter()
+                .filter_map(|f| code[s_off..].find(f).map(|p| p + f.len() - 1))
+                .min()
+            {
+                let open = s_off + pos;
+                s_off = open + 1;
+
                 let Some(args) = extract_balanced_call_arg(&code, open) else {
                     continue;
                 };
                 let target = args
                     .split_once(',')
                     .map_or("", |(_, rest)| rest.trim_start());
-                if !target.starts_with("overlay()") {
+                // `el` is the overlay a surface helper is handed by its caller.
+                if !target.starts_with("overlay()") && target != "el" {
                     let line_no = code[..open].lines().count();
                     overlay_transition_missing.push(format!("{rel}:{line_no} (surface)"));
                 }

@@ -3,7 +3,9 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, ColorExt, Cx, El, Key, KeyEvent, Live, Role, col, row, text};
+use weft::{
+    Act, Align, Builtin, ColorExt, Cx, El, Justify, Key, KeyEvent, Live, Role, col, el, row, text,
+};
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::choice::Tone;
@@ -304,10 +306,11 @@ impl<S: 'static> ToastStack<S> {
             .role(Role::Group)
             .label(self.label)
             .live(Live::Polite)
-            .absolute()
             // A notice's place animates within the stack, and the stack's own edge moves when
             // one comes or goes; both glide on the same spring, so a notice that stays where it
-            // is drawn does not jump with the edge and the others glide into the room.
+            // is drawn does not jump with the edge and the others glide into the room. The
+            // stack hangs from a point that has no size (see `hang` below), so a window that
+            // changes size moves that point at once and the stack with it, without a glide.
             .animate(gentle(t))
             .gap(t.spacing.s2)
             // As wide as a notice even while empty, so the first one rises from its corner
@@ -319,18 +322,39 @@ impl<S: 'static> ToastStack<S> {
                 ToastPlace::TopRight | ToastPlace::BottomRight => Align::End,
             });
         let edge = t.spacing.s4;
-        stack = if top {
-            stack.top(edge)
-        } else {
-            stack.bottom(edge)
-        };
-        stack = match self.place {
-            ToastPlace::TopLeft | ToastPlace::BottomLeft => stack.left(edge),
-            ToastPlace::TopRight | ToastPlace::BottomRight => stack.right(edge),
-            ToastPlace::TopCenter | ToastPlace::BottomCenter => stack.left(0.0).right(0.0),
+        let place = self.place;
+        // The point the stack hangs from: a box of no size at the window's corner or the middle
+        // of its edge, which moves at once with the window. The stack's place is counted from
+        // it and does not change when the window does.
+        let hang = move |stack: El<S>| -> El<S> {
+            let stack = stack.absolute();
+            let stack = if top {
+                stack.top(0.0)
+            } else {
+                stack.bottom(0.0)
+            };
+            let (stack, justify) = match place {
+                ToastPlace::TopLeft | ToastPlace::BottomLeft => (stack.left(0.0), Justify::Start),
+                ToastPlace::TopRight | ToastPlace::BottomRight => (stack.right(0.0), Justify::End),
+                ToastPlace::TopCenter | ToastPlace::BottomCenter => {
+                    (stack.left(-TOAST_W / 2.0), Justify::Center)
+                }
+            };
+            let point = row()
+                .absolute()
+                .left(edge)
+                .right(edge)
+                .h(0.0)
+                .justify(justify)
+                .child(el().size(0.0, 0.0).child(stack));
+            if top {
+                point.top(edge)
+            } else {
+                point.bottom(edge)
+            }
         };
         if self.shown.is_empty() {
-            return stack;
+            return hang(stack);
         }
         let deck = self.stacked && !self.expanded && self.shown.len() > 1;
         let mut items = Vec::with_capacity(self.shown.len());
@@ -485,7 +509,7 @@ impl<S: 'static> ToastStack<S> {
         if self.running {
             stack = stack.on_interval_with(TICK, move |s, a| get(s).tick(a.elapsed()));
         }
-        stack
+        hang(stack)
     }
 }
 

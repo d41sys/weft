@@ -9,7 +9,7 @@ use weft::{
 };
 
 use crate::input_shell::InputShell;
-use crate::look::{Handler, popover_enter, popover_exit};
+use crate::look::Handler;
 use crate::option_row::{OptionRow, menu_surface};
 
 /// What a combobox tells the app.
@@ -351,8 +351,6 @@ impl<S: 'static> Combobox<S> {
                 panel.children(rows)
             };
             let mut list = menu_surface(t, overlay())
-                .enter(popover_enter(t))
-                .exit(popover_exit(t))
                 .key(format!("{key}:list"))
                 .role(Role::ListBox)
                 .label(self.label)
