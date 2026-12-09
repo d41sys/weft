@@ -3093,6 +3093,7 @@ impl RuntimeCore {
         };
         if !self.nodes.iter().any(moves) {
             self.animating = false;
+            self.shared_from.clear();
             return;
         }
         let reduced = self.reduced;
@@ -3112,13 +3113,14 @@ impl RuntimeCore {
             if n.leaving {
                 let Some(exit) = n.props.exit else { continue };
                 let a = n.anim.get_or_insert_with(|| Anim::at(&t, &Away::PRESENT));
-                a.go_away(&Away::of(&exit, reduced), Some(exit.motion), reduced);
+                let away = Away::of(&exit, reduced, n.rtl);
+                a.go_away(&away, Some(exit.motion), reduced);
                 continue;
             }
             let came = self.came_from(i, disabled[i]);
             let n = &mut self.nodes[i];
             let from = match (std::mem::take(&mut n.entering), n.props.enter) {
-                (true, Some(enter)) => Away::of(&enter, reduced),
+                (true, Some(enter)) => Away::of(&enter, reduced, n.rtl),
                 _ => Away::PRESENT,
             };
             let a = n

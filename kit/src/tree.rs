@@ -176,8 +176,12 @@ pub struct TreeModel {
     index: HashMap<Rc<str>, usize>,
     roots: Vec<usize>,
     expanded: HashSet<usize>,
-    /// The branch opened last, whose rows slip in as they are shown (`look::expand_row`).
+    /// The branch opened last whose rows are not shown yet (they may still be loading).
     opened: Option<usize>,
+    /// The branch whose rows the last change of the rows showed, and its row: those rows
+    /// unfold from it (`look::expand_row`). Only that change: a row added under it later
+    /// just comes in.
+    opened_row: Option<(usize, usize)>,
     selection: Selection<String>,
     active: Option<String>,
     rows: Vec<Row>,
@@ -195,6 +199,7 @@ impl TreeModel {
             roots: Vec::new(),
             expanded: HashSet::new(),
             opened: None,
+            opened_row: None,
             selection: Selection::new(multi),
             active: None,
             rows: Vec::new(),
@@ -583,6 +588,13 @@ impl TreeModel {
             {
                 stack.push((Some(ix), 0));
             }
+        }
+        self.opened_row = self
+            .opened
+            .filter(|&o| matches!(self.entries[o].children, Children::Loaded(_)))
+            .and_then(|o| Some((o, rows.iter().position(|r| r.ix == o)?)));
+        if self.opened_row.is_some() {
+            self.opened = None;
         }
         self.row_ids = Rc::new(
             rows.iter()
@@ -1188,8 +1200,11 @@ impl<S: 'static> Shared<S> {
         let at = node.id.to_string();
         let again = node.id.to_string();
         let is_branch = node.branch;
-        let revealed = m.opened.is_some_and(|o| m.is_under(r.ix, o));
-        let line = expand_row(line, revealed);
+        let unfold = m
+            .opened_row
+            .filter(|&(o, at)| pos > at && m.is_under(r.ix, o))
+            .map(|(_, at)| (pos - at - 1) as f32 * self.row_h);
+        let line = expand_row(line, unfold);
         line.on_press_with(move |s, a| {
             let before = (press.get)(s).revision;
             let mods: Mods = a.mods();

@@ -916,3 +916,107 @@ fn a_mark_that_is_not_shared_and_reduced_motion_land_at_once() {
         "reduced motion puts the shared mark in its place: {mark:?}"
     );
 }
+
+// ---- rows of a virtual list that come with the state, and rows that come into view ----
+
+struct Rows {
+    count: usize,
+}
+
+fn rows_view(s: &Rows, _: &Cx) -> El<Rows> {
+    col()
+        .child(
+            col()
+                .key("view")
+                .size(200.0, 100.0)
+                .scroll_y()
+                .child(weft_core::list(
+                    "rows",
+                    s.count,
+                    |i| format!("row{i}"),
+                    |_: &Rows, _: &Cx, i| {
+                        text(format!("row {i}"))
+                            .h(20.0)
+                            .enter(Transition::fade(Motion::ease(0.2)))
+                    },
+                )),
+        )
+        .child(control("more", |s: &mut Rows| s.count += 1).left(0.0))
+}
+
+/// Whether a drawn layer is part transparent: a row playing its fade.
+fn row_fading(rt: &mut Runtime<Rows>) -> bool {
+    rt.frame()
+        .cmds
+        .iter()
+        .any(|c| matches!(c, Cmd::PushLayer(l) if l.opacity < 1.0))
+}
+
+#[test]
+fn a_row_the_state_adds_plays_its_enter_but_a_row_scrolled_into_view_does_not() {
+    let mut rt = Runtime::new(Rows { count: 3 }, rows_view, (300.0, 300.0), 1.0, false);
+    rt.frame();
+    assert!(!row_fading(&mut rt), "the first rows are just there");
+    act(&mut rt, "more");
+    rt.frame();
+    rt.advance(0.05);
+    assert!(row_fading(&mut rt), "the row the state added fades in");
+    settle(&mut rt, 1.0);
+
+    let mut rt = Runtime::new(Rows { count: 40 }, rows_view, (300.0, 300.0), 1.0, false);
+    rt.frame();
+    rt.wheel(50.0, 50.0, 0.0, -400.0);
+    rt.frame();
+    rt.advance(0.05);
+    assert!(
+        !row_fading(&mut rt),
+        "rows that scroll into view do not play their enter"
+    );
+}
+
+// ---- an offset along the line ----
+
+struct Shown {
+    on: bool,
+}
+
+fn along_view(s: &Shown, _: &Cx) -> El<Shown> {
+    let mut root = el().child(control("show", |s: &mut Shown| s.on = true));
+    if s.on {
+        root = root.child(
+            el().key("panel")
+                .size(40.0, 20.0)
+                .top(40.0)
+                .absolute()
+                .enter(
+                    Transition::fade(Motion::ease(0.2))
+                        .offset(24.0, 0.0)
+                        .along_line(),
+                ),
+        );
+    }
+    root
+}
+
+/// How far the drawn panel is from its place along x, a little after it starts to come in.
+fn along_shift(rtl: bool) -> f32 {
+    let mut rt = Runtime::new(Shown { on: false }, along_view, (200.0, 200.0), 1.0, false);
+    if rtl {
+        rt.set_direction(weft_core::Direction::Rtl);
+    }
+    rt.frame();
+    act(&mut rt, "show");
+    rt.frame();
+    rt.advance(0.02);
+    let drawn = rt.rect_of("panel").expect("the panel").x;
+    settle(&mut rt, 1.0);
+    drawn - rt.rect_of("panel").expect("the panel").x
+}
+
+#[test]
+fn an_offset_along_the_line_comes_from_the_end_side_in_either_direction() {
+    let ltr = along_shift(false);
+    let rtl = along_shift(true);
+    assert!(ltr > 1.0, "left to right it starts to the right: {ltr}");
+    assert!(rtl < -1.0, "right to left it starts to the left: {rtl}");
+}

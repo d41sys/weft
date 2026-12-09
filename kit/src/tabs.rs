@@ -610,7 +610,7 @@ impl<S: 'static> Tabs<S> {
                             let to = names[i].clone();
                             item = item.on_press(move |s, a| {
                                 h(s, a, i);
-                                a.scroll_into_view(to.clone());
+                                a.glide_into_view(to.clone());
                             });
                         }
                         item

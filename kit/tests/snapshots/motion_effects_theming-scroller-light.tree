@@ -291,128 +291,128 @@ generic @0,0,1100,900
         group #scroller-auto @301,943,758,74 lb="Moving topics"
          generic #scroller-auto:track @301,943,758,74 sc=0,0,2782,0 end
           generic @301,943,3540,74
-           generic @229,943,1764,74
-            generic #scroller-auto:item:0 @229,943,136,74
-             generic @229,943,136,74
-              generic @242,956,110,48
-               heading @242,956,110,26 t="01"
-               text @242,986,110,18 t="Rendering"
-            generic #scroller-auto:item:1 @377,943,136,74
-             generic @377,943,136,74
-              generic @390,956,110,48
-               heading @390,956,110,26 t="02"
-               text @390,986,110,18 t="Layout"
-            generic #scroller-auto:item:2 @525,943,136,74
-             generic @525,943,136,74
-              generic @538,956,110,48
-               heading @538,956,110,26 t="03"
-               text @538,986,110,18 t="Text"
-            generic #scroller-auto:item:3 @673,943,136,74
-             generic @673,943,136,74
-              generic @686,956,110,48
-               heading @686,956,110,26 t="04"
-               text @686,986,110,18 t="Motion"
-            generic #scroller-auto:item:4 @821,943,136,74
-             generic @821,943,136,74
-              generic @834,956,110,48
-               heading @834,956,110,26 t="05"
-               text @834,986,110,18 t="Themes"
-            generic #scroller-auto:item:5 @969,943,136,74
-             generic @969,943,136,74
-              generic @982,956,110,48
-               heading @982,956,110,26 t="06"
-               text @982,986,110,18 t="Icons"
-            generic #scroller-auto:item:6 @1117,943,136,74
-             generic @1117,943,136,74
-              generic @1130,956,110,48
-               heading @1130,956,110,26 t="07"
-               text @1130,986,110,18 t="Input"
-            generic #scroller-auto:item:7 @1265,943,136,74
-             generic @1265,943,136,74
-              generic @1278,956,110,48
-               heading @1278,956,110,26 t="08"
-               text @1278,986,110,18 t="Scripts"
-            generic #scroller-auto:item:8 @1413,943,136,74
-             generic @1413,943,136,74
-              generic @1426,956,110,48
-               heading @1426,956,110,26 t="09"
-               text @1426,986,110,18 t="Charts"
-            generic #scroller-auto:item:9 @1561,943,136,74
-             generic @1561,943,136,74
-              generic @1574,956,110,48
-               heading @1574,956,110,26 t="10"
-               text @1574,986,110,18 t="Media"
-            generic #scroller-auto:item:10 @1709,943,136,74
-             generic @1709,943,136,74
-              generic @1722,956,110,48
-               heading @1722,956,110,26 t="11"
-               text @1722,986,110,18 t="Access"
-            generic #scroller-auto:item:11 @1857,943,136,74
-             generic @1857,943,136,74
-              generic @1870,956,110,48
-               heading @1870,956,110,26 t="12"
-               text @1870,986,110,18 t="Shaders"
-           generic @2005,943,1764,74
-            generic #scroller-auto:copy:0 @2005,943,136,74
-             generic @2005,943,136,74
-              generic @2018,956,110,48
-               heading @2018,956,110,26 t="01"
-               text @2018,986,110,18 t="Rendering"
-            generic #scroller-auto:copy:1 @2153,943,136,74
-             generic @2153,943,136,74
-              generic @2166,956,110,48
-               heading @2166,956,110,26 t="02"
-               text @2166,986,110,18 t="Layout"
-            generic #scroller-auto:copy:2 @2301,943,136,74
-             generic @2301,943,136,74
-              generic @2314,956,110,48
-               heading @2314,956,110,26 t="03"
-               text @2314,986,110,18 t="Text"
-            generic #scroller-auto:copy:3 @2449,943,136,74
-             generic @2449,943,136,74
-              generic @2462,956,110,48
-               heading @2462,956,110,26 t="04"
-               text @2462,986,110,18 t="Motion"
-            generic #scroller-auto:copy:4 @2597,943,136,74
-             generic @2597,943,136,74
-              generic @2610,956,110,48
-               heading @2610,956,110,26 t="05"
-               text @2610,986,110,18 t="Themes"
-            generic #scroller-auto:copy:5 @2745,943,136,74
-             generic @2745,943,136,74
-              generic @2758,956,110,48
-               heading @2758,956,110,26 t="06"
-               text @2758,986,110,18 t="Icons"
-            generic #scroller-auto:copy:6 @2893,943,136,74
-             generic @2893,943,136,74
-              generic @2906,956,110,48
-               heading @2906,956,110,26 t="07"
-               text @2906,986,110,18 t="Input"
-            generic #scroller-auto:copy:7 @3041,943,136,74
-             generic @3041,943,136,74
-              generic @3054,956,110,48
-               heading @3054,956,110,26 t="08"
-               text @3054,986,110,18 t="Scripts"
-            generic #scroller-auto:copy:8 @3189,943,136,74
-             generic @3189,943,136,74
-              generic @3202,956,110,48
-               heading @3202,956,110,26 t="09"
-               text @3202,986,110,18 t="Charts"
-            generic #scroller-auto:copy:9 @3337,943,136,74
-             generic @3337,943,136,74
-              generic @3350,956,110,48
-               heading @3350,956,110,26 t="10"
-               text @3350,986,110,18 t="Media"
-            generic #scroller-auto:copy:10 @3485,943,136,74
-             generic @3485,943,136,74
-              generic @3498,956,110,48
-               heading @3498,956,110,26 t="11"
-               text @3498,986,110,18 t="Access"
-            generic #scroller-auto:copy:11 @3633,943,136,74
-             generic @3633,943,136,74
-              generic @3646,956,110,48
-               heading @3646,956,110,26 t="12"
-               text @3646,986,110,18 t="Shaders"
+           generic @192.33,943,1764,74
+            generic #scroller-auto:item:0 @192.33,943,136,74
+             generic @192.33,943,136,74
+              generic @205.33,956,110,48
+               heading @205.33,956,110,26 t="01"
+               text @205.33,986,110,18 t="Rendering"
+            generic #scroller-auto:item:1 @340.33,943,136,74
+             generic @340.33,943,136,74
+              generic @353.33,956,110,48
+               heading @353.33,956,110,26 t="02"
+               text @353.33,986,110,18 t="Layout"
+            generic #scroller-auto:item:2 @488.33,943,136,74
+             generic @488.33,943,136,74
+              generic @501.33,956,110,48
+               heading @501.33,956,110,26 t="03"
+               text @501.33,986,110,18 t="Text"
+            generic #scroller-auto:item:3 @636.33,943,136,74
+             generic @636.33,943,136,74
+              generic @649.33,956,110,48
+               heading @649.33,956,110,26 t="04"
+               text @649.33,986,110,18 t="Motion"
+            generic #scroller-auto:item:4 @784.33,943,136,74
+             generic @784.33,943,136,74
+              generic @797.33,956,110,48
+               heading @797.33,956,110,26 t="05"
+               text @797.33,986,110,18 t="Themes"
+            generic #scroller-auto:item:5 @932.33,943,136,74
+             generic @932.33,943,136,74
+              generic @945.33,956,110,48
+               heading @945.33,956,110,26 t="06"
+               text @945.33,986,110,18 t="Icons"
+            generic #scroller-auto:item:6 @1080.33,943,136,74
+             generic @1080.33,943,136,74
+              generic @1093.33,956,110,48
+               heading @1093.33,956,110,26 t="07"
+               text @1093.33,986,110,18 t="Input"
+            generic #scroller-auto:item:7 @1228.33,943,136,74
+             generic @1228.33,943,136,74
+              generic @1241.33,956,110,48
+               heading @1241.33,956,110,26 t="08"
+               text @1241.33,986,110,18 t="Scripts"
+            generic #scroller-auto:item:8 @1376.33,943,136,74
+             generic @1376.33,943,136,74
+              generic @1389.33,956,110,48
+               heading @1389.33,956,110,26 t="09"
+               text @1389.33,986,110,18 t="Charts"
+            generic #scroller-auto:item:9 @1524.33,943,136,74
+             generic @1524.33,943,136,74
+              generic @1537.33,956,110,48
+               heading @1537.33,956,110,26 t="10"
+               text @1537.33,986,110,18 t="Media"
+            generic #scroller-auto:item:10 @1672.33,943,136,74
+             generic @1672.33,943,136,74
+              generic @1685.33,956,110,48
+               heading @1685.33,956,110,26 t="11"
+               text @1685.33,986,110,18 t="Access"
+            generic #scroller-auto:item:11 @1820.33,943,136,74
+             generic @1820.33,943,136,74
+              generic @1833.33,956,110,48
+               heading @1833.33,956,110,26 t="12"
+               text @1833.33,986,110,18 t="Shaders"
+           generic @1968.33,943,1764,74
+            generic #scroller-auto:copy:0 @1968.33,943,136,74
+             generic @1968.33,943,136,74
+              generic @1981.33,956,110,48
+               heading @1981.33,956,110,26 t="01"
+               text @1981.33,986,110,18 t="Rendering"
+            generic #scroller-auto:copy:1 @2116.33,943,136,74
+             generic @2116.33,943,136,74
+              generic @2129.33,956,110,48
+               heading @2129.33,956,110,26 t="02"
+               text @2129.33,986,110,18 t="Layout"
+            generic #scroller-auto:copy:2 @2264.33,943,136,74
+             generic @2264.33,943,136,74
+              generic @2277.33,956,110,48
+               heading @2277.33,956,110,26 t="03"
+               text @2277.33,986,110,18 t="Text"
+            generic #scroller-auto:copy:3 @2412.33,943,136,74
+             generic @2412.33,943,136,74
+              generic @2425.33,956,110,48
+               heading @2425.33,956,110,26 t="04"
+               text @2425.33,986,110,18 t="Motion"
+            generic #scroller-auto:copy:4 @2560.33,943,136,74
+             generic @2560.33,943,136,74
+              generic @2573.33,956,110,48
+               heading @2573.33,956,110,26 t="05"
+               text @2573.33,986,110,18 t="Themes"
+            generic #scroller-auto:copy:5 @2708.33,943,136,74
+             generic @2708.33,943,136,74
+              generic @2721.33,956,110,48
+               heading @2721.33,956,110,26 t="06"
+               text @2721.33,986,110,18 t="Icons"
+            generic #scroller-auto:copy:6 @2856.33,943,136,74
+             generic @2856.33,943,136,74
+              generic @2869.33,956,110,48
+               heading @2869.33,956,110,26 t="07"
+               text @2869.33,986,110,18 t="Input"
+            generic #scroller-auto:copy:7 @3004.33,943,136,74
+             generic @3004.33,943,136,74
+              generic @3017.33,956,110,48
+               heading @3017.33,956,110,26 t="08"
+               text @3017.33,986,110,18 t="Scripts"
+            generic #scroller-auto:copy:8 @3152.33,943,136,74
+             generic @3152.33,943,136,74
+              generic @3165.33,956,110,48
+               heading @3165.33,956,110,26 t="09"
+               text @3165.33,986,110,18 t="Charts"
+            generic #scroller-auto:copy:9 @3300.33,943,136,74
+             generic @3300.33,943,136,74
+              generic @3313.33,956,110,48
+               heading @3313.33,956,110,26 t="10"
+               text @3313.33,986,110,18 t="Media"
+            generic #scroller-auto:copy:10 @3448.33,943,136,74
+             generic @3448.33,943,136,74
+              generic @3461.33,956,110,48
+               heading @3461.33,956,110,26 t="11"
+               text @3461.33,986,110,18 t="Access"
+            generic #scroller-auto:copy:11 @3596.33,943,136,74
+             generic @3596.33,943,136,74
+              generic @3609.33,956,110,48
+               heading @3609.33,956,110,26 t="12"
+               text @3609.33,986,110,18 t="Shaders"
         generic @301,1029,758,32
          button #scroller-marquee-play @301,1029,70.06,32 lb="Play" tab
           image @313,1038,14,14 deco

@@ -1,12 +1,13 @@
 //! Motion: content that plays in, and the parts that move between their states.
 
-use weft::{Align, Builtin, Cx, El, col, row, wrap_row};
+use weft::{Align, Builtin, Cx, El, col, el, row, wrap_row};
+use weft_kit::foundations::{Travel, selection_mark, switch_in};
 use weft_kit::{
-    Animation, AnimationModel, AnimationPreset, AnimationTrigger, Card, CardFolder, CardStack,
-    CardStyle, DrilldownAction, DrilldownPanel, DrilldownView, DynamicIsland, ExpandableToolbar,
-    Heading, IslandState, OrbitDiagram, OrbitNode, RevealFx, RevealModel, RevealScroll,
-    RevealStyle, RollingText, Scrubber, ScrubberBlock, ScrubberTrack, SlideFrom, StackCardItem,
-    Text, TextInk, Tone, ToolbarSection, TypeSize,
+    Animation, AnimationModel, AnimationPreset, AnimationTrigger, Button, ButtonSize,
+    ButtonVariant, Card, CardFolder, CardStack, CardStyle, DrilldownAction, DrilldownPanel,
+    DrilldownView, DynamicIsland, ExpandableToolbar, Heading, IslandState, OrbitDiagram, OrbitNode,
+    RevealFx, RevealModel, RevealScroll, RevealStyle, RollingText, Scrubber, ScrubberBlock,
+    ScrubberTrack, SlideFrom, StackCardItem, Text, TextInk, Tone, ToolbarSection, TypeSize,
 };
 
 use super::{action, replay, staged};
@@ -36,6 +37,9 @@ pub struct Motion {
     pub toolbar: Option<usize>,
     pub toolbar_note: String,
     pub rolling: u64,
+    /// The chosen item of the switch demo, and the one chosen before it.
+    pub switch_at: usize,
+    pub switch_from: Option<usize>,
 }
 
 impl Default for Motion {
@@ -62,6 +66,8 @@ impl Default for Motion {
             toolbar: None,
             toolbar_note: "Collapsed".into(),
             rolling: 12_480,
+            switch_at: 0,
+            switch_from: None,
         }
     }
 }
@@ -231,6 +237,21 @@ s.run += 1;"#,
     .trigger(AnimationTrigger::Hover)
     .build(cx)"#,
             ),
+        )
+        .example(
+            Example::new("animation-switch", "Selection change", switch_demo(s, cx))
+                .description(
+                    "The mark slides and stretches to the chosen item, and the content comes in \
+                     from the side the choice went.",
+                )
+                .code(
+                    r#"// In the chosen item only: one mark on the screen, whatever the widths.
+selection_mark("strip:mark", el().key(format!("strip:{i}:mark")).h(2.0).w_full().fill(c.accent))
+
+// The content, keyed per choice:
+switch_in(format!("panel:{i}"), Travel::between(s.from, i), t, content)"#,
+                )
+                .note("Under reduced motion both land at once."),
         )
         .build(s, cx)
 }
@@ -911,4 +932,62 @@ pub fn rolling_text(s: &App, cx: &Cx) -> El<App> {
             ),
         )
         .build(s, cx)
+}
+
+/// Items of different widths with a sliding mark, and content that switches with the choice.
+fn switch_demo(s: &App, cx: &Cx) -> El<App> {
+    let t = cx.theme();
+    let st = &s.motion_effects_theming.motion;
+    let items = ["Overview", "Activity", "Settings and billing"];
+    let strip = row()
+        .gap(t.spacing.s1)
+        .children(items.iter().enumerate().map(|(i, name)| {
+            let on = st.switch_at == i;
+            let mut item = col().gap(2.0).child(
+                Button::new(format!("animation-switch:{i}"), *name)
+                    .variant(ButtonVariant::Ghost)
+                    .size(ButtonSize::Small)
+                    .selected(on)
+                    .on_press(move |s: &mut App, _| {
+                        let m = &mut s.motion_effects_theming.motion;
+                        if m.switch_at != i {
+                            m.switch_from = Some(m.switch_at);
+                            m.switch_at = i;
+                        }
+                    })
+                    .build(cx),
+            );
+            item = item.child(if on {
+                selection_mark(
+                    "animation-switch:mark",
+                    el().key(format!("animation-switch:{i}:mark"))
+                        .h(2.0)
+                        .w_full()
+                        .radius(t.radii.pill)
+                        .fill(t.colors.accent),
+                )
+            } else {
+                el().h(2.0)
+            });
+            item
+        }));
+    let i = st.switch_at;
+    let content = chip(
+        cx,
+        items[i],
+        [
+            "The week at a glance",
+            "What changed today",
+            "Plan, seats and invoices",
+        ][i],
+    );
+    col()
+        .gap(t.spacing.s3)
+        .child(strip)
+        .child(col().child(switch_in(
+            format!("animation-switch:panel:{i}"),
+            Travel::between(st.switch_from, i),
+            t,
+            content,
+        )))
 }

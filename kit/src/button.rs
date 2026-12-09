@@ -228,6 +228,7 @@ struct Parts<S> {
     danger: bool,
     tone: Option<Tone>,
     selected: Option<bool>,
+    expanded: Option<bool>,
     loading: bool,
     disabled: bool,
     on_press: Option<Action<S>>,
@@ -245,6 +246,7 @@ impl<S: 'static> Parts<S> {
             danger: false,
             tone: None,
             selected: None,
+            expanded: None,
             loading: false,
             disabled: false,
             on_press: None,
@@ -329,6 +331,9 @@ impl<S: 'static> Parts<S> {
         if let Some(on) = self.selected {
             b = b.checked(on);
         }
+        if let Some(open) = self.expanded {
+            b = b.expanded(open);
+        }
         if let Some(line) = skin.border.filter(|_| self.joined.is_none()) {
             b = b.border(1.0, line);
             if !self.disabled && !self.loading && !self.danger {
@@ -336,10 +341,10 @@ impl<S: 'static> Parts<S> {
             }
         }
         if !self.disabled && !self.loading {
-            b = b
-                .hover_fill(skin.hover)
-                .pressed_fill(skin.pressed)
-                .press(t, press);
+            b = b.hover_fill(skin.hover).pressed_fill(skin.pressed);
+            if self.expanded.is_none() {
+                b = b.press(t, press);
+            }
             if let Some(f) = &self.on_press {
                 let f = Rc::clone(f);
                 b = b.on_press_with(move |s, a| f(s, a));
@@ -406,6 +411,14 @@ macro_rules! shared_builders {
         /// pressed or not, and an `on` button is lit while an `off` one is quiet.
         pub fn selected(mut self, on: bool) -> Self {
             self.parts.selected = Some(on);
+            self
+        }
+
+        /// Makes the button the header of something it opens and closes (a section, more
+        /// lines): tools hear whether it is `open`, and it does not sink when pressed, as only
+        /// what it opens moves.
+        pub fn expanded(mut self, open: bool) -> Self {
+            self.parts.expanded = Some(open);
             self
         }
 

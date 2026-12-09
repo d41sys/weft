@@ -1308,7 +1308,10 @@ fn common_ui_bug_source_invariants() {
                     || frame.is_some_and(|f| expression_from(&code, f).contains(".expanded("));
                 back.rfind("OptionRow::new(") <= frame && !opens
             });
-            if hand_built_button && !code.contains(".press(") {
+            if hand_built_button
+                && !code.contains(".press(")
+                && !code.contains(".press_in_place(")
+            {
                 missing_scale.push(rel.clone());
             }
 
@@ -3012,6 +3015,23 @@ fn every_expandable_moves_with_the_one_expand_motion() {
             continue;
         }
         let code = strip_comments_and_tests(&std::fs::read_to_string(&path).unwrap());
+        // A header that opens something (`.expanded(..)`) never zooms: only what it opens
+        // moves. Kit parts that can be such a header take `.expanded(open)`, which drops the
+        // press.
+        for (pos, _) in code.match_indices(".press(") {
+            let back = &code[..pos];
+            let Some(frame) = ["row()", "col()", "el()"]
+                .iter()
+                .filter_map(|p| back.rfind(p))
+                .max()
+            else {
+                continue;
+            };
+            if expression_from(&code, frame).contains(".expanded(") {
+                let line = code[..pos].lines().count();
+                hits.push(format!("{rel}:{line} .press( on an .expanded( header"));
+            }
+        }
         for (idx, line) in code.lines().enumerate() {
             // The height of what opens eases through `look::disclosure_body` (or
             // `look::eased_height` for content that grows in place); a chevron turns through

@@ -68,6 +68,7 @@ pub struct Card<S> {
     pad: f32,
     children: Vec<El<S>>,
     selected: Option<bool>,
+    expanded: Option<bool>,
     on_press: Option<Action<S>>,
 }
 
@@ -87,6 +88,7 @@ impl<S: 'static> Card<S> {
             pad: 20.0,
             children: Vec::new(),
             selected: None,
+            expanded: None,
             on_press: None,
         }
     }
@@ -126,6 +128,14 @@ impl<S: 'static> Card<S> {
     /// a card that stands for a radio or a check adds that role and `checked` itself.
     pub fn selected(mut self, on: bool) -> Self {
         self.selected = Some(on);
+        self
+    }
+
+    /// Makes the pressable card the header of something it opens and closes (a row with its
+    /// details): tools hear whether it is `open`, and it does not sink when pressed, as only
+    /// what it opens moves.
+    pub fn expanded(mut self, open: bool) -> Self {
+        self.expanded = Some(open);
         self
     }
 
@@ -169,30 +179,31 @@ impl<S: 'static> Card<S> {
         }
         if let Some(f) = self.on_press {
             let ghost = self.style == CardStyle::Ghost && !on;
-            card = pressable(
-                t,
-                card.role(Role::Button)
-                    .label(self.label.unwrap_or_default())
-                    .hover_fill(if ghost {
-                        hover(t)
-                    } else {
-                        hover_surface(t, fill)
-                    })
-                    .hover_border(match (on, ghost) {
-                        (true, _) => c.accent,
-                        (false, true) => Color::TRANSPARENT,
-                        (false, false) => c.line_strong,
-                    })
-                    .pressed_fill(if ghost {
-                        held(t)
-                    } else {
-                        held_surface(t, fill)
-                    })
-                    .press(t, Press::Card)
-                    .animate(quick(t))
-                    .on_press_with(move |s, a| f(s, a)),
-                false,
-            );
+            let head = card
+                .role(Role::Button)
+                .label(self.label.unwrap_or_default())
+                .hover_fill(if ghost {
+                    hover(t)
+                } else {
+                    hover_surface(t, fill)
+                })
+                .hover_border(match (on, ghost) {
+                    (true, _) => c.accent,
+                    (false, true) => Color::TRANSPARENT,
+                    (false, false) => c.line_strong,
+                })
+                .pressed_fill(if ghost {
+                    held(t)
+                } else {
+                    held_surface(t, fill)
+                });
+            let head = match self.expanded {
+                Some(open) => head.expanded(open).animate(quick(t)),
+                None => head.press(t, Press::Card),
+            };
+            card = pressable(t, head.on_press_with(move |s, a| f(s, a)), false);
+        } else if let Some(open) = self.expanded {
+            card = card.expanded(open);
         }
         card
     }

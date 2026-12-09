@@ -131,7 +131,7 @@ generic @0,0,1100,900
          generic @318,276,724,158
           generic #card-stack-demo-card-0-d2 @342,276,676,136
           generic #card-stack-demo-card-2-d1 @330,286,700,136
-          button #card-stack-demo-front @318,296,724,136 lb="Cycle card Interruptible springs" tab
+          button #card-stack-demo-card-1-d0 @318,296,724,136 lb="Cycle card Interruptible springs" tab
            generic @333,311,694,20
             generic @333,311,54.46,20
              text @342,314,36.46,14 t="Motion"

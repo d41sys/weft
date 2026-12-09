@@ -103,7 +103,7 @@ impl<S: 'static> HeadingLink<S> {
             .variant(ButtonVariant::Ghost)
             .size(ButtonSize::XSmall)
             .on_press(move |s, a| {
-                a.scroll_into_view(key.clone());
+                a.glide_into_view(key.clone());
                 a.copy(href.clone());
                 if let Some(f) = &on_copy {
                     f(s, a);

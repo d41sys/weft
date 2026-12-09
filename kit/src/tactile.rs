@@ -173,7 +173,6 @@ impl<S: 'static> BloomMenu<S> {
             .fill(c.accent)
             .hover_fill(hover_surface(t, c.accent))
             .pressed_fill(held_surface(t, c.accent))
-            .press(t, Press::Compact)
             .animate(quick(t))
             .child(
                 row()
@@ -571,7 +570,6 @@ impl<S: 'static> CardFolder<S> {
         let mut root = el()
             .key(self.key)
             .role(Role::Button)
-            .press(t, Press::Standard)
             .label(format!("{} folder", self.title))
             .expanded(self.open)
             .size(200.0, 118.0)
@@ -1268,7 +1266,6 @@ impl<S: 'static> MicroActionBar<S> {
                 .hover_fill(if active { tone_tint(t, tone) } else { hover(t) })
                 .pressed_fill(held(t))
                 .press(t, Press::Compact)
-                .animate(quick(t))
                 .child(
                     icon(item.icon)
                         .size(13.0)

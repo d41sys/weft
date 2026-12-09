@@ -57,6 +57,7 @@ pub struct Carousel<S> {
     label: String,
     slides: Vec<El<S>>,
     index: usize,
+    previous: Option<usize>,
     height: f32,
     mode: CarouselMode,
     on_change: Option<Handler<S, usize>>,
@@ -75,10 +76,19 @@ impl<S: 'static> Carousel<S> {
             label: label.into(),
             slides,
             index,
+            previous: None,
             height: 140.0,
             mode: CarouselMode::Slide,
             on_change: None,
         }
+    }
+
+    /// The slide shown before `index` (the app keeps it when it changes the index): in
+    /// [`CarouselMode::Slide`] the new slide comes in from the side of the way it went, from
+    /// the start side when going back. Without it, every slide comes in from the end side.
+    pub fn previous(mut self, previous: Option<usize>) -> Self {
+        self.previous = previous;
+        self
     }
 
     /// Sets slide viewport height in logical px (default `140.0`).
@@ -229,7 +239,11 @@ impl<S: 'static> Carousel<S> {
                     .bottom(0.0)
                     .center();
             } else {
-                slide = switch_in(slide_key, Travel::Forward, t, slide);
+                let travel = match self.previous {
+                    Some(_) => Travel::between(self.previous, current),
+                    None => Travel::Forward,
+                };
+                slide = switch_in(slide_key, travel, t, slide);
             }
             row()
                 .w_full()
@@ -785,7 +799,6 @@ impl<S: 'static> Rating<S> {
                 .hover_fill(hover(t))
                 .pressed_fill(held(t))
                 .press(t, Press::Compact)
-                .animate(quick(t))
                 .child(star_el);
             if let Some(cb) = &self.on_change {
                 let cb = Rc::clone(cb);

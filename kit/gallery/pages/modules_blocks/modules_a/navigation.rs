@@ -263,7 +263,7 @@ pub fn heading_nav(s: &App, cx: &Cx) -> El<App> {
     )
     .label("On this page")
     .on_select(|s: &mut App, a, id| {
-        a.scroll_into_view(format!("heading-nav-doc-{id}"));
+        a.glide_into_view(format!("heading-nav-doc-{id}"));
         st(s).toc_active = id;
     })
     .build(cx);
@@ -325,7 +325,7 @@ pub fn heading_nav(s: &App, cx: &Cx) -> El<App> {
 ], s.active.clone())
 .label("On this page")
 .on_select(|s: &mut App, a, id| {
-    a.scroll_into_view(format!("doc-{id}"));
+    a.glide_into_view(format!("doc-{id}"));
     s.active = id;
 })
 .build(cx)"#,

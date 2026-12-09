@@ -264,7 +264,8 @@ impl<S: 'static> Dropdown<S> {
                     .key(self.key.clone())
                     .role(Role::Button)
                     .label(self.label.clone());
-                let el = el.press(t, Press::Standard);
+                // The app's element keeps the motion it was given.
+                let el = el.press_in_place(Press::Standard);
                 let el = pressable(t, el, self.disabled);
                 if self.disabled {
                     el

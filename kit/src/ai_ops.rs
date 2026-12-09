@@ -1215,6 +1215,9 @@ impl<S: 'static> TestResultsPanel<S> {
                 .style(CardStyle::Sunken)
                 .pad(0.0)
                 .child(line);
+            if has_detail {
+                head = head.expanded(expanded);
+            }
             if let Some(on_tog) = self.on_toggle.clone() {
                 let id_c = tc.id.clone();
                 head = head.on_press(format!("Inspect test {}", tc.name), move |s, a| {
@@ -1222,13 +1225,10 @@ impl<S: 'static> TestResultsPanel<S> {
                 });
             }
             let mut head = head.build(cx).w_full();
-            if has_detail {
-                head = head.expanded(expanded);
-                if expanded {
-                    head = head
-                        .controls(format!("{k}-trace-{}:body", tc.id))
-                        .border(1.0, control_border(t));
-                }
+            if has_detail && expanded {
+                head = head
+                    .controls(format!("{k}-trace-{}:body", tc.id))
+                    .border(1.0, control_border(t));
             }
 
             let mut trace_box = card_frame(t, CardStyle::Tone(Tone::Danger), col())

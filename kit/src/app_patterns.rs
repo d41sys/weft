@@ -1304,12 +1304,13 @@ impl<S: 'static> SpeedDial<S> {
         let mut fab = IconButton::new(format!("{}:fab", self.key), "Quick actions", Builtin::Plus)
             .variant(ButtonVariant::Primary)
             .size(ButtonSize::Large)
+            .expanded(self.open)
             .turn(if self.open { 45.0 } else { 0.0 });
         if let Some(cb) = self.on_toggle {
             fab = fab.on_press(move |s, a| cb(s, a));
         }
 
-        stack.child(fab.build(cx).expanded(self.open).radius(t.radii.pill))
+        stack.child(fab.build(cx).radius(t.radii.pill))
     }
 }
 
@@ -1339,7 +1340,7 @@ impl TocHeading {
     }
 
     /// The entry for a heading of a Markdown document ([`weft_md::Markdown::headings`]): its
-    /// id is the heading's key, so `on_select` can hand it to `Act::scroll_into_view`, and its
+    /// id is the heading's key, so `on_select` can hand it to `Act::glide_into_view`, and its
     /// depth counts from `top` (the level of the document's highest headings, often 2).
     pub fn from_doc(heading: &weft_md::DocHeading, top: u8) -> TocHeading {
         TocHeading::new(

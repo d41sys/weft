@@ -348,6 +348,8 @@ fn an_item_dropped_on_the_edge_of_a_row_goes_beside_it_and_on_a_branch_goes_in()
         s.tree.expand("src/util");
     });
     rt.frame();
+    // The opened rows unfold; drops land on the rows where they rest.
+    rt.advance(1.0);
     // Onto the middle of a branch: into it, at the end.
     drag(&mut rt, "tr:src/lib.rs", "tr:src/util", 0.5);
     assert_eq!(
@@ -389,6 +391,8 @@ fn an_item_cannot_be_dropped_into_itself_or_where_it_already_is() {
         s.tree.expand("src/util");
     });
     rt.frame();
+    // The opened rows unfold; drops land on the rows where they rest.
+    rt.advance(1.0);
     drag(&mut rt, "tr:src", "tr:src/util", 0.5);
     assert!(
         rt.state().moves.is_empty(),

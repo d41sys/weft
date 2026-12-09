@@ -128,6 +128,7 @@ pub struct Tag<S> {
     status_role: bool,
     weight_strong: bool,
     selected: Option<bool>,
+    expanded: Option<bool>,
     on_press: Option<Action<S>>,
     on_remove: Option<Action<S>>,
     press_to_remove: bool,
@@ -148,6 +149,7 @@ impl<S: 'static> Tag<S> {
             status_role: false,
             weight_strong: false,
             selected: None,
+            expanded: None,
             on_press: None,
             on_remove: None,
             press_to_remove: false,
@@ -238,6 +240,14 @@ impl<S: 'static> Tag<S> {
     /// tools hear it as pressed. Give it [`Tag::on_press`].
     pub fn selected(mut self, on: bool) -> Self {
         self.selected = Some(on);
+        self
+    }
+
+    /// Makes the pressable tag the header of something it opens and closes (a group of tabs):
+    /// tools hear whether it is `open`, and it does not sink when pressed, as only what it
+    /// opens moves.
+    pub fn expanded(mut self, open: bool) -> Self {
+        self.expanded = Some(open);
         self
     }
 
@@ -397,18 +407,19 @@ impl<S: 'static> Tag<S> {
                     .shrink(0.0),
             );
         }
-        let press = |pill: El<S>, label: String, f: Action<S>| {
-            pressable(
-                t,
-                pill.role(Role::Button)
-                    .label(label)
-                    .hover_fill(hover_surface(t, fill))
-                    .pressed_fill(held(t))
-                    .press(t, Press::Standard)
-                    .animate(quick(t))
-                    .on_press_with(move |s, a| f(s, a)),
-                false,
-            )
+        let still = self.expanded.is_some();
+        let press = move |pill: El<S>, label: String, f: Action<S>| {
+            let pill = pill
+                .role(Role::Button)
+                .label(label)
+                .hover_fill(hover_surface(t, fill))
+                .pressed_fill(held(t));
+            let pill = if still {
+                pill.animate(quick(t))
+            } else {
+                pill.press(t, Press::Standard)
+            };
+            pressable(t, pill.on_press_with(move |s, a| f(s, a)), false)
         };
         if let Some(remove) = self.on_remove {
             let name = format!("Remove {}", self.label);
@@ -456,6 +467,9 @@ impl<S: 'static> Tag<S> {
             }
             if let Some(on) = self.selected {
                 b = b.checked(on);
+            }
+            if let Some(open) = self.expanded {
+                b = b.expanded(open);
             }
             return b;
         }

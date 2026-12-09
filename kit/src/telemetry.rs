@@ -583,7 +583,6 @@ impl<S: 'static> CategoryBar<S> {
                     row()
                         .key(format!("{}:cat:{i}", self.key))
                         .role(Role::Button)
-                        .press(t, Press::Standard)
                         .label(format!("Highlight {}", sl.label))
                         .w_full()
                         .pad_xy(8.0, 6.0)

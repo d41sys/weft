@@ -291,7 +291,6 @@ impl<S: 'static> Switch<S> {
             .fill(track)
             .hover_fill(hover_track)
             .press(t, Press::Compact)
-            .animate(quick(t))
             .align(Align::Center)
             .child(
                 el().key(format!("{key}:pre"))

@@ -39,11 +39,21 @@ pub trait Pressing {
     /// Sinks the element as `kind` says while it is held. It sets the element's `animate` to the
     /// quick time, so an `animate` that the element needs to be other goes after it.
     fn press(self, t: &Theme, kind: Press) -> Self;
+
+    /// Sinks the element as `kind` says while it is held, and sets no `animate`: for a handle
+    /// the pointer drags (a gradient stop, an event on a calendar), whose place has to follow
+    /// the pointer at once rather than ease after it, and for an element whose motion is the
+    /// app's (a custom trigger).
+    fn press_in_place(self, kind: Press) -> Self;
 }
 
 impl<S> Pressing for El<S> {
     fn press(self, t: &Theme, kind: Press) -> Self {
         self.pressed_scale(kind.scale()).animate(quick(t))
+    }
+
+    fn press_in_place(self, kind: Press) -> Self {
+        self.pressed_scale(kind.scale())
     }
 }
 
@@ -112,14 +122,15 @@ pub(crate) fn eased_height<S>(e: El<S>) -> El<S> {
 
 /// A row of a flat list that opens and closes its rows in place (a [`Tree`](crate::Tree)): it
 /// moves to its place on [`expand_spring`], so the rows below an opened item slide down to make
-/// room, and when `revealed` (it is shown because its parent was just opened) it slips in as
-/// [`disclosure_body`]'s body does.
-pub(crate) fn expand_row<S>(row: El<S>, revealed: bool) -> El<S> {
+/// room as [`disclosure_body`] pushes what is below it. A row shown because an item above it
+/// was just opened starts `unfold` px up, in the place of the item's first row (never over the
+/// item, so a press on the item still reaches it), and fades in on the same spring: the rows
+/// unfold in order and never cross the ones sliding down.
+pub(crate) fn expand_row<S>(row: El<S>, unfold: Option<f32>) -> El<S> {
     let row = row.animate(expand_spring());
-    if revealed {
-        row.enter(reveal_slip(-4.0))
-    } else {
-        row
+    match unfold {
+        Some(dy) => row.enter(Transition::fade(expand_spring()).offset(0.0, -dy)),
+        None => row,
     }
 }
 
@@ -158,16 +169,18 @@ impl Travel {
 
 /// The one switch of the kit: content that takes the place of other content when a selection
 /// changes (a tab panel, a slide, a step). Give it a `key` of its own per selection, as
-/// `<panel>:<selected id>`: the new content slips in from the side `travel` says while the
-/// content it replaces fades out where it was.
+/// `<panel>:<selected id>`: the new content slips in from the side `travel` says (mirrored where
+/// the layout runs right to left) while the content it replaces fades out where it was.
 pub fn switch_in<S>(key: impl Into<Key>, travel: Travel, t: &Theme, content: El<S>) -> El<S> {
     let enter = match travel {
         Travel::Fade => reveal_slip(5.0),
         Travel::Forward => Transition::fade(expand_spring())
             .offset(24.0, 0.0)
+            .along_line()
             .scale(0.98),
         Travel::Back => Transition::fade(expand_spring())
             .offset(-24.0, 0.0)
+            .along_line()
             .scale(0.98),
     };
     content
