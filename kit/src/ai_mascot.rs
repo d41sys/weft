@@ -2,12 +2,12 @@
 //! idle, listening, thinking, speaking or in error.
 //!
 //! Its life is motion the renderer plays on its own clock, so the view never runs for it: idle,
-//! it breathes, looks about and blinks now and then; listening, its halo pulses and its eyes
-//! open wide; thinking, it looks up while thought bubbles bob above it; speaking, its mouth
-//! moves; in error it shakes once and frowns. A new state comes in as the old one fades out,
-//! so a change is never a jump. Under reduced motion it holds a still pose of its state. The
-//! app's words for the state are a polite live region, so a change of state is told to a
-//! screen reader.
+//! it rests (with `ambient`, it breathes, looks about and blinks now and then); listening, its
+//! halo pulses and its eyes open wide; thinking, it looks up while thought bubbles bob above
+//! it; speaking, its mouth moves; in error it shakes once and frowns. A new state comes in as
+//! the old one fades out, so a change is never a jump. Under reduced motion it holds a still
+//! pose of its state. The app's words for the state are a polite live region, so a change of
+//! state is told to a screen reader.
 
 use std::f32::consts::TAU;
 
@@ -182,8 +182,9 @@ fn sway(seconds: f32) -> Motion {
 /// A mascot that shows an assistant's state. It is an image named by the app's `label`; the
 /// app's `status` words are a polite live region, told when they change.
 ///
-/// What moves is played by the renderer from the moment the mascot (or its new state) comes
-/// into the view, so a mascot costs no view runs however long it moves.
+/// What moves is played by the renderer from the moment the mascot (or its new state) is in
+/// the view, the first frame too, so a mascot costs no view runs however long it moves. Idle,
+/// it is still and the window can sleep, unless [`AiMascot::ambient`] lets it breathe.
 pub struct AiMascot {
     key: Key,
     label: String,
@@ -191,6 +192,7 @@ pub struct AiMascot {
     state: MascotState,
     level: f32,
     size: f32,
+    ambient: bool,
 }
 
 impl AiMascot {
@@ -203,6 +205,7 @@ impl AiMascot {
             state: MascotState::Idle,
             level: 0.0,
             size: 64.0,
+            ambient: false,
         }
     }
 
@@ -230,6 +233,14 @@ impl AiMascot {
         self
     }
 
+    /// Idle, it breathes, looks about and blinks (`false` by default: idle is still, so a
+    /// window that shows only a resting mascot draws nothing). The window keeps drawing while
+    /// it does.
+    pub fn ambient(mut self, on: bool) -> Self {
+        self.ambient = on;
+        self
+    }
+
     /// Builds the mascot.
     pub fn build<S: 'static>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
@@ -240,6 +251,8 @@ impl AiMascot {
         let side = self.size;
         let k = format!("{}:{state:?}", self.key.as_str());
         let error = state == MascotState::Error;
+        // Idle with no ambient life: nothing loops.
+        let still = state == MascotState::Idle && !self.ambient;
         let tint = if error { c.danger } else { c.accent };
         let face = c.on_accent;
         let full = Rect::new(0.0, 0.0, side, side);
@@ -276,7 +289,7 @@ impl AiMascot {
             .path_fill(tint.with_alpha(0.16)),
             full,
         ));
-        if halo_secs > 0.0 {
+        if halo_secs > 0.0 && !still {
             halo = halo.enter(
                 Transition::new(sway(halo_secs))
                     .scale(halo_scale)
@@ -298,7 +311,7 @@ impl AiMascot {
             },
             full,
         ));
-        if !error {
+        if !error && !still {
             let (gx, gy) = (pose.gaze.0 * side, pose.gaze.1 * side);
             for (i, (ex, ey)) in EYES.into_iter().enumerate() {
                 let win = Rect::new(
@@ -332,7 +345,7 @@ impl AiMascot {
             MascotState::Listening => Some((2.4, side * 0.015, 0.0)),
             _ => None,
         };
-        if let Some((secs, dx, dy)) = wander {
+        if let Some((secs, dx, dy)) = wander.filter(|_| !still) {
             look = look.enter(Transition::new(sway(secs)).offset(dx, dy));
         }
 
@@ -376,7 +389,7 @@ impl AiMascot {
             .child(layer(path(body(&pose, side, turn)).path_fill(tint), full))
             .child(look)
             .child(lips);
-        if let Some(m) = body_motion {
+        if let Some(m) = body_motion.filter(|_| !still) {
             figure_body = figure_body.enter(m);
         }
 

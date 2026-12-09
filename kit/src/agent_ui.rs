@@ -34,12 +34,15 @@ use crate::tag::{Tag, TagSize};
 /// thought through, the output of a tool while it runs, a reply that has not begun). The band is
 /// the words again in `light`, inside a window that slides across them while the copy inside it
 /// slides back the same way, so only the letters light up. Both move on the renderer's clock
-/// from the moment they come into the view, so the view does not run for it. The words read in
-/// `base`; under reduced motion they are still, in `light`.
+/// from the moment they are in the view (the first frame too), so the view does not run for it.
+/// The words read in `base` on one line, cut with an ellipsis where the box ends; under reduced
+/// motion they are still, in `light`.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn shimmer_text<S>(
     cx: &Cx,
     key: Key,
     words: &str,
+    family: Family,
     size: f32,
     weight: u16,
     base: Color,
@@ -48,13 +51,13 @@ pub(crate) fn shimmer_text<S>(
     let key = key.as_str();
     let line = |color: Color| {
         text(words.to_string())
+            .family(family)
             .font_size(size)
             .weight(weight)
             .color(color)
-            .wrap(false)
     };
     if cx.reduced_motion() || words.is_empty() {
-        return col().key(key).child(line(light));
+        return col().key(key).child(line(light).max_lines(1));
     }
     // A pass is the band crossing the words plus a rest after them; the words' width is a
     // guess from their length, so a long rest hides how good the guess is.
@@ -86,6 +89,7 @@ pub(crate) fn shimmer_text<S>(
             .enter(sweep(-travel))
             .child(
                 line(color)
+                    .wrap(false)
                     .key(format!("{key}:{name}:words"))
                     .absolute()
                     .start(0.0)
@@ -94,9 +98,11 @@ pub(crate) fn shimmer_text<S>(
                     .enter(sweep(travel)),
             )
     };
+    // The lit copies are not cut where the words are: the box clips them instead.
     col()
         .key(key)
-        .child(line(base))
+        .clip()
+        .child(line(base).max_lines(1))
         .child(window("glow", band * 2.0, base.mix(light, 0.5)))
         .child(window("band", band, light))
 }
@@ -191,13 +197,13 @@ impl ReasoningStep {
 /// one continuous rail: a check on each step done, a breathing dot and a shimmer on the active
 /// one, a hollow ring on each to come; a step that arrives slips in, and a step that finishes
 /// pops its check. Without steps it shows the plain `content`. While [`ReasoningCard::thinking`]
-/// the header has a live dot and the count of steps done.
+/// the header has a live dot and the count of steps done, a status named by the app's words.
 pub struct ReasoningCard<S> {
     key: Key,
     summary: String,
     content: String,
     steps: Vec<ReasoningStep>,
-    thinking: bool,
+    thinking: Option<String>,
     open: bool,
     on_toggle: Option<Action<S>>,
 }
@@ -214,7 +220,7 @@ impl<S: 'static> ReasoningCard<S> {
             summary: summary.into(),
             content: content.into(),
             steps: Vec::new(),
-            thinking: false,
+            thinking: None,
             open: false,
             on_toggle: None,
         }
@@ -226,9 +232,10 @@ impl<S: 'static> ReasoningCard<S> {
         self
     }
 
-    /// The model is still working: the header shows a live dot and how many steps are done.
-    pub fn thinking(mut self, on: bool) -> Self {
-        self.thinking = on;
+    /// The model is still working, said in `words` ("Thinking"): the header shows a live dot
+    /// and how many steps are done, and tools hear `words` and the count as a status.
+    pub fn thinking(mut self, words: impl Into<String>) -> Self {
+        self.thinking = Some(words.into());
         self
     }
 
@@ -252,22 +259,34 @@ impl<S: 'static> ReasoningCard<S> {
 
         let mut trigger = Disclosure::new(format!("{key_str}:toggle"), self.summary, self.open)
             .icon(Builtin::Brain);
-        if self.thinking {
+        if let Some(words) = self.thinking {
+            let mut live = row()
+                .key(format!("{key_str}:live"))
+                .role(Role::Status)
+                .label(words)
+                .align(Align::Center)
+                .gap(t.spacing.s1);
             if !self.steps.is_empty() {
                 let done = self
                     .steps
                     .iter()
                     .filter(|s| s.status == ReasoningStepStatus::Done)
                     .count();
-                trigger = trigger.trailing(
-                    text(format!("{done}/{}", self.steps.len()))
+                let count = format!("{done}/{}", self.steps.len());
+                live = live.value_text(count.clone()).child(
+                    text(count)
                         .family(Family::Mono)
                         .font_size(t.text.xs.size)
                         .color(c.text_muted)
-                        .wrap(false),
+                        .wrap(false)
+                        .a11y_hidden(true),
                 );
             }
-            trigger = trigger.trailing(pulse_dot(&format!("{key_str}:live"), c.accent, 6.0));
+            trigger = trigger.trailing(live.child(pulse_dot(
+                &format!("{key_str}:live:dot"),
+                c.accent,
+                6.0,
+            )));
         }
         if let Some(cb) = self.on_toggle {
             trigger = trigger.on_press(move |s, a| cb(s, a));
@@ -367,6 +386,7 @@ fn timeline<S: 'static>(cx: &Cx, key: &str, steps: Vec<ReasoningStep>) -> El<S> 
                     cx,
                     Key::from(format!("{sk}:label")),
                     &st.label,
+                    Family::Text,
                     size,
                     t.text.weight.medium,
                     c.text_muted,
@@ -650,6 +670,7 @@ impl<S: 'static> ToolCallCard<S> {
                         cx,
                         Key::from(format!("{key_str}:out")),
                         &res,
+                        Family::Mono,
                         t.text.xs.size,
                         t.text.weight.regular,
                         c.text_muted,

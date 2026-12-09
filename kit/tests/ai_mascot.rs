@@ -1,5 +1,6 @@
-//! AiMascot: it moves on the renderer's clock, so the view never runs for its motion; under
-//! reduced motion it settles still; and its status words are told when the state changes.
+//! AiMascot: it moves on the renderer's clock from the first frame, so the view never runs
+//! for its motion; idle and under reduced motion it is still; and its status words are told
+//! when the state changes.
 
 use weft::{Cx, El, Runtime, col};
 use weft_kit::{AiMascot, MascotState};
@@ -35,13 +36,34 @@ fn runtime(state: MascotState, reduced: bool) -> Runtime<Ui> {
 }
 
 #[test]
-fn it_moves_without_running_the_view() {
+fn idle_is_still() {
     let mut rt = runtime(MascotState::Idle, false);
-    rt.update(|s, _| s.state = MascotState::Thinking);
+    rt.advance(0.5);
     rt.frame();
-    assert!(rt.is_animating(), "a thinking mascot moves");
+    assert!(!rt.is_animating(), "a resting mascot draws no frames");
+    assert_eq!(rt.timer_delay(), None);
+}
+
+#[test]
+fn thinking_from_the_first_frame_moves_without_running_the_view() {
+    let mut rt = runtime(MascotState::Thinking, false);
+    assert!(
+        rt.is_animating(),
+        "a mascot that thinks from the start moves"
+    );
     assert_eq!(rt.timer_delay(), None, "no timer runs the view for it");
     let runs = rt.stats().views_run;
+    let bubble = "mascot:Thinking:bubble-0";
+    let at = rt.rect_of(bubble).expect("a thought bubble");
+    rt.advance(0.35);
+    rt.frame();
+    let moved = rt.rect_of(bubble).expect("a thought bubble");
+    assert!(
+        (moved.y - at.y).abs() > 0.5,
+        "the bubble bobs: {} then {}",
+        at.y,
+        moved.y
+    );
     for _ in 0..5 {
         rt.advance(0.4);
         rt.frame();

@@ -7,13 +7,17 @@ use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
 use weft::{
-    Act, Adjust, Align, Builtin, Cursor, Cx, Direction, DragEvent, El, Family, Key, KeyEvent,
-    Repeat, Role, col, el, row, text,
+    Act, Adjust, Align, Builtin, Cursor, Cx, DragEvent, El, Family, Key, KeyEvent, Repeat, Role,
+    col, el, row, text,
 };
 
+use crate::breakpoint::Layout;
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::look::{Action, Handler, pressable, quick, slip_spring};
+
+/// Px of track per bar when the bar count follows the width: a 2.5 px bar and its gap.
+const PITCH: f32 = 6.0;
 
 /// Interactive mirrored audio waveform timeline scrubber.
 pub struct Waveform<S> {
@@ -22,7 +26,8 @@ pub struct Waveform<S> {
     peaks: Vec<f32>,
     progress: f32,
     height: f32,
-    bars: usize,
+    bars: Option<usize>,
+    width_hint: Option<f32>,
     duration_secs: Option<f32>,
     playing: bool,
     on_toggle_play: Option<Action<S>>,
@@ -44,7 +49,8 @@ impl<S: 'static> Waveform<S> {
             peaks: peaks.into_iter().map(|p| p.clamp(0.05, 1.0)).collect(),
             progress: progress.clamp(0.0, 1.0),
             height: 44.0,
-            bars: 64,
+            bars: None,
+            width_hint: None,
             duration_secs: None,
             playing: false,
             on_toggle_play: None,
@@ -58,10 +64,19 @@ impl<S: 'static> Waveform<S> {
         self
     }
 
-    /// How many bars to draw (64 by default): the peaks are pooled down to it, keeping each
-    /// stretch's loudest, or spread over it.
+    /// How many bars to draw. By default one bar every 6 px of the width the waveform has
+    /// (see [`Waveform::width_hint`]); the peaks are pooled down to it, keeping each stretch's
+    /// loudest. Fewer peaks than bars draw one bar each.
     pub fn bars(mut self, n: usize) -> Self {
-        self.bars = n.clamp(8, 256);
+        self.bars = Some(n.clamp(8, 256));
+        self
+    }
+
+    /// The width the waveform has, in logical px, for its bar count: the window's by default,
+    /// which is right for one that spans the page. Give the width of the pane it is in when it
+    /// is narrower.
+    pub fn width_hint(mut self, px: f32) -> Self {
+        self.width_hint = Some(px.max(0.0));
         self
     }
 
@@ -95,10 +110,18 @@ impl<S: 'static> Waveform<S> {
         let t = cx.theme();
         let c = &t.colors;
         let key_str = self.key.as_str().to_string();
-        let peaks = resample(&self.peaks, self.bars);
+        let wanted = self.bars.unwrap_or_else(|| {
+            let button = if self.on_toggle_play.is_some() {
+                50.0
+            } else {
+                0.0
+            };
+            let track = Layout::of_hint(cx, self.width_hint).width() - 20.0 - button;
+            ((track / PITCH) as usize).clamp(8, 256)
+        });
+        let peaks = resample(&self.peaks, wanted);
         let count = peaks.len();
         let h = self.height;
-        let rtl = cx.direction() == Some(Direction::Rtl);
         // The bars breathe while it plays (on the renderer's clock); they are keyed by the
         // playing so a new play starts them.
         let live = self.playing && !cx.reduced_motion();
@@ -193,12 +216,12 @@ impl<S: 'static> Waveform<S> {
             bars = bars
                 .on_drag_with(move |s, a, ev: DragEvent| {
                     let pos = ((ev.at.x - 10.0) / (ev.size.w - 20.0).max(1.0)).clamp(0.0, 1.0);
-                    cb_d(s, a, if rtl { 1.0 - pos } else { pos });
+                    cb_d(s, a, if ev.rtl { 1.0 - pos } else { pos });
                 })
                 .on_key_with(move |s, a, ev: &KeyEvent| {
                     let step = if ev.mods.shift { 0.1 } else { 0.05 };
                     // The arrow toward the end of the line moves on, in either direction.
-                    let step = if rtl { -step } else { step };
+                    let step = if a.rtl() { -step } else { step };
                     let next = match ev.key.as_str() {
                         "ArrowRight" => (cur + step).clamp(0.0, 1.0),
                         "ArrowLeft" => (cur - step).clamp(0.0, 1.0),
@@ -267,24 +290,20 @@ impl<S: 'static> Waveform<S> {
     }
 }
 
-/// `peaks` as `n` bars: each stretch's loudest when there are more peaks than bars, a line
-/// between neighbours when there are fewer.
+/// `peaks` as at most `n` bars: each stretch's loudest when there are more peaks than bars, one
+/// bar each when there are fewer (nothing is made up between them).
 fn resample(peaks: &[f32], n: usize) -> Vec<f32> {
     let len = peaks.len();
     if len == 0 {
         return vec![0.05; n];
     }
+    if len <= n {
+        return peaks.to_vec();
+    }
     (0..n)
         .map(|j| {
-            if len >= n {
-                let (a, b) = (j * len / n, ((j + 1) * len / n).max(j * len / n + 1));
-                peaks[a..b].iter().copied().fold(0.0, f32::max)
-            } else {
-                let x = j as f32 * (len - 1) as f32 / (n - 1).max(1) as f32;
-                let (i, f) = (x.floor() as usize, x.fract());
-                let next = peaks[(i + 1).min(len - 1)];
-                peaks[i] + (next - peaks[i]) * f
-            }
+            let (a, b) = (j * len / n, ((j + 1) * len / n).max(j * len / n + 1));
+            peaks[a..b].iter().copied().fold(0.0, f32::max)
         })
         .collect()
 }
@@ -307,11 +326,10 @@ mod tests {
     }
 
     #[test]
-    fn resample_keeps_the_loudest_and_spreads_few_peaks() {
+    fn resample_keeps_the_loudest_and_never_makes_up_peaks() {
         let pooled = resample(&[0.1, 0.9, 0.2, 0.3], 2);
         assert_eq!(pooled, vec![0.9, 0.3]);
-        let spread = resample(&[0.0, 1.0], 3);
-        assert_eq!(spread, vec![0.0, 0.5, 1.0]);
+        assert_eq!(resample(&[0.0, 1.0], 3), vec![0.0, 1.0]);
         assert_eq!(resample(&[], 4).len(), 4);
     }
 }

@@ -924,34 +924,45 @@ impl<S: 'static> ChatMessage<S> {
                     cx,
                     Key::from(format!("{key}:thinking")),
                     words,
+                    Family::Text,
                     size,
                     t.text.weight.medium,
                     c.text_muted,
                     c.text_strong,
                 )
-                .enter(Transition::fade(quick(t)))
-                .exit(Transition::fade(quick(t))),
+                .enter(Transition::fade(quick(t))),
             );
         }
         if !self.body.is_empty() || self.thinking.is_none() {
             let body = if self.streaming {
-                // The caret is a box in the line after the last word, so it wraps with them.
+                // The caret is a box in the line after the last word, so it wraps with them. It
+                // blinks on a coarse clock (the view runs twice a second while it streams), and
+                // holds still under reduced motion.
+                let lit = cx.reduced_motion() || cx.phase(0.53).is_multiple_of(2);
                 rich([
                     span(self.body).color(c.text_body),
-                    inline_box(2.0, (size * 1.05).round()).background(c.accent),
+                    inline_box(2.0, (size * 1.05).round()).background(if lit {
+                        c.accent
+                    } else {
+                        Color::TRANSPARENT
+                    }),
                 ])
                 .font_size(size)
             } else {
                 text(self.body).font_size(size).color(c.text_body)
             };
-            content = content.child(body.key(format!("{key}:body")).w_full());
+            // The thinking line is gone at once (it would fade over the first words), and the
+            // words fade in where it was.
+            content = content.child(
+                body.key(format!("{key}:body"))
+                    .w_full()
+                    .enter(Transition::fade(quick(t))),
+            );
         }
         if let Some(foot) = self.footer {
             content = content.child(foot);
         }
-        if self.streaming {
-            content = eased_height(content.key(format!("{key}:content")));
-        }
+        let content = eased_height(content.key(format!("{key}:content")));
 
         let mut bubble = card_frame(t, style, row())
             .key(self.key)

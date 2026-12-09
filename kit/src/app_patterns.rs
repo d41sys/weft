@@ -4,7 +4,6 @@
 
 use std::rc::Rc;
 
-use weft::motion::Transition;
 use weft::{
     Act, Align, Builtin, Color, Cx, El, Family, Justify, Key, Role, TextAlign, col, el, icon, row,
     text, text_field, wrap_row,
@@ -19,7 +18,7 @@ use crate::divider::Divider;
 use crate::input_shell::InputShell;
 use crate::look::{
     Action, Handler, Press, Pressing, collapse_exit, held, hover, hover_selected, input_font_size,
-    pop_spring, pressable, quick, reveal_slip, selected_fill, slip_spring, tone_color,
+    pressable, quick, reveal_slip, selected_fill, slip_spring, tone_color,
 };
 use crate::persona::derive_initials;
 use crate::segment_track::{Segment, SegmentTrack};
@@ -358,11 +357,11 @@ impl ReactionItem {
     }
 }
 
-/// Interactive reaction chip bar with live toggle counts. Each chip is keyed `{key}:{id}`.
-/// Each reaction has its own hue (its [`ReactionItem::tone`], or the theme's categorical
-/// palette in turn): the icon is always in it, and a reaction the user made is washed in it.
-/// A toggled count rolls to its new number (up when added, down when taken back) and the
-/// icon pops.
+/// Interactive reaction chip bar with live toggle counts. Each chip is a toggle [`Tag`] keyed
+/// `{key}:{id}`, in the reaction's own hue (its [`ReactionItem::tone`], or the theme's
+/// categorical palette in turn): the icon is always in it, and a reaction the user made is
+/// washed in it. A toggled count rolls to its new number (up when added, down when taken back)
+/// and the icon pops.
 pub struct ReactionBar<S> {
     key: Key,
     items: Vec<ReactionItem>,
@@ -391,7 +390,6 @@ impl<S: 'static> ReactionBar<S> {
     /// Builds the reaction bar element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
         let n = self.items.len();
         let mut bar = wrap_row()
             .key(self.key.clone())
@@ -402,71 +400,22 @@ impl<S: 'static> ReactionBar<S> {
                 || series_color(t, DataMode::Categorical, i, n),
                 |tone| tone_color(t, tone),
             );
-            let ck = format!("{}:{}", self.key, item.id);
-            let up = if item.reacted { 1.0 } else { -1.0 };
-            // The count in a window one line tall: the new number comes in from below (or
-            // above) while the old one leaves the other way.
-            let count = el().h(t.text.xs.size + 4.0).clip().center().child(
-                text(item.count.to_string())
-                    .key(format!("{ck}:n:{}", item.count))
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.semibold)
-                    .color(if item.reacted {
-                        c.text_strong
-                    } else {
-                        c.text_body
-                    })
-                    .wrap(false)
-                    .enter(Transition::fade(pop_spring()).offset(0.0, 8.0 * up))
-                    .exit(Transition::fade(quick(t)).offset(0.0, -8.0 * up)),
-            );
-            let mut chip = row()
-                .key(ck.clone())
-                .role(Role::Button)
-                .label(format!("{} ({})", item.label, item.count))
+            let mut chip = Tag::new(item.count.to_string())
+                .key(format!("{}:{}", self.key, item.id))
+                .size(TagSize::Medium)
+                .icon(item.icon)
+                .hue(hue)
                 .selected(item.reacted)
-                .h(26.0)
-                .pad_xy(9.0, 0.0)
-                .gap(5.0)
-                .align(Align::Center)
-                .radius(t.radii.pill)
-                .fill(if item.reacted {
-                    hue.with_alpha(if t.scheme.is_dark() { 0.2 } else { 0.12 })
-                } else {
-                    Color::TRANSPARENT
-                })
-                .border(
-                    1.0,
-                    if item.reacted {
-                        hue.with_alpha(0.6)
-                    } else {
-                        c.line
-                    },
-                )
-                .hover_fill(if item.reacted {
-                    hue.with_alpha(if t.scheme.is_dark() { 0.28 } else { 0.18 })
-                } else {
-                    hover(t)
-                })
-                .pressed_fill(held(t))
-                .press(t, Press::Standard)
-                .animate(quick(t))
-                .child(
-                    icon(item.icon)
-                        .size(14.0)
-                        .color(hue)
-                        .el()
-                        .key(format!("{ck}:icon:{}", u8::from(item.reacted)))
-                        .a11y_hidden(true)
-                        .enter(Transition::fade(pop_spring()).scale(0.6)),
-                )
-                .child(count);
+                .roll(item.reacted);
             if let Some(cb) = &self.on_toggle {
                 let f = Rc::clone(cb);
                 let id = item.id;
-                chip = chip.on_press_with(move |s, a| f(s, a, id.clone()));
+                chip = chip.on_press(move |s, a| f(s, a, id.clone()));
             }
-            bar = bar.child(pressable(t, chip, false));
+            bar = bar.child(
+                chip.build(cx)
+                    .label(format!("{} ({})", item.label, item.count)),
+            );
         }
         bar
     }

@@ -9,7 +9,7 @@ use std::rc::Rc;
 
 use weft::motion::Transition;
 use weft::{
-    Act, Align, Builtin, Cx, El, Key, Mark, Role, col, el, icon, row, text, text_area, wrap_row,
+    Act, Align, Builtin, Cx, El, Key, Mark, Role, col, icon, row, text, text_area, wrap_row,
 };
 
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
@@ -317,8 +317,9 @@ impl<S: 'static> Composer<S> {
     }
 
     /// The reply is being written: the send button turns into a stop button named `label`
-    /// that runs `f`, and Enter sends nothing until the app stops passing this. The text area
-    /// stays open, so the next message can be written meanwhile.
+    /// that runs `f` (the same button, keyed `{key}:send`, so the focus stays on it; a press
+    /// on Stop gives the focus back to the text), and Enter sends nothing until the app stops
+    /// passing this. The text area stays open, so the next message can be written meanwhile.
     pub fn stop(
         mut self,
         label: impl Into<String>,
@@ -388,18 +389,21 @@ impl<S: 'static> Composer<S> {
             })
         };
 
-        // One button that morphs: the send and the stop buttons are keyed apart, so the one that
-        // goes shrinks and fades where it was while the other pops in.
-        let morph = Transition::fade(pop_spring()).scale(0.5);
+        // One button that morphs: it keeps its key (and the focus a key press left on it) while
+        // its picture, name and handler swap between send and stop.
         let action_btn = match &self.stop {
             Some((label, stop)) => {
-                let stop = Rc::clone(stop);
-                IconButton::new(format!("{key}:stop"), label.clone(), Builtin::Stop)
+                let (stop, fkey) = (Rc::clone(stop), field_key.clone());
+                IconButton::new(format!("{key}:send"), label.clone(), Builtin::Stop)
+                    .swap("stop")
                     .variant(ButtonVariant::Primary)
-                    .size(ButtonSize::Compact)
                     .disabled(self.disabled)
-                    .on_press(move |s, a| stop(s, a))
-                    .build(cx)
+                    .on_press(move |s, a| {
+                        stop(s, a);
+                        // Send has nothing to send now and cannot hold the focus: it goes
+                        // back to the words.
+                        a.focus(fkey.as_str());
+                    })
             }
             None => {
                 let send = Rc::clone(&send);
@@ -408,23 +412,21 @@ impl<S: 'static> Composer<S> {
                     self.send_label.clone(),
                     Builtin::Send,
                 )
+                .swap("send")
                 .variant(if can_send {
                     ButtonVariant::Primary
                 } else {
                     ButtonVariant::Ghost
                 })
-                .size(ButtonSize::Compact)
                 .disabled(!can_send)
                 .on_press(move |s, a| send(s, a))
-                .build(cx)
             }
         };
-        let send_btn = el().key(format!("{key}:action")).shrink(0.0).child(
-            action_btn
-                .radius(t.radii.pill)
-                .enter(morph)
-                .exit(Transition::fade(quick(t)).scale(0.5)),
-        );
+        let send_btn = action_btn
+            .size(ButtonSize::Compact)
+            .build(cx)
+            .radius(t.radii.pill)
+            .shrink(0.0);
 
         let focused = cx.focus_within(&key);
         let mut field = text_area(field_key.as_str())

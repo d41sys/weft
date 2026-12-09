@@ -850,6 +850,9 @@ impl<S: 'static> AgentHandoffCard<S> {
                     .color(c.text_body),
             );
 
+        // The decision line (keyed by `switch_in` below) takes the focus from the button that
+        // made it, which goes.
+        let decision_key = format!("{k}:footer:1");
         let make_btn = |suffix: &str, label: &str, primary: bool, target: HandoffStatus| {
             let mut b = Button::new(format!("{k}-{suffix}"), label)
                 .size(ButtonSize::Small)
@@ -859,7 +862,11 @@ impl<S: 'static> AgentHandoffCard<S> {
                     ButtonVariant::Secondary
                 });
             if let Some(cb) = self.on_decision.clone() {
-                b = b.on_press(move |s, a| cb(s, a, target));
+                let to = decision_key.clone();
+                b = b.on_press(move |s, a| {
+                    cb(s, a, target);
+                    a.focus(to.as_str());
+                });
             }
             b.build(cx)
         };
@@ -895,16 +902,20 @@ impl<S: 'static> AgentHandoffCard<S> {
                 _ => Builtin::User,
             };
             row()
+                .role(Role::Status)
+                .label(self.status.label())
+                .focusable()
                 .w_full()
                 .h(28.0)
                 .align(Align::Center)
                 .gap(t.spacing.s2)
-                .child(icon(glyph).size(15.0).color(hue).el())
+                .child(icon(glyph).size(15.0).color(hue).el().a11y_hidden(true))
                 .child(
                     text(self.status.label())
                         .font_size(t.text.sm.size)
                         .weight(t.text.weight.medium)
-                        .color(c.text_strong),
+                        .color(c.text_strong)
+                        .a11y_hidden(true),
                 )
         };
         let decided = u8::from(self.status != HandoffStatus::Pending);

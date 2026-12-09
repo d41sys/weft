@@ -171,7 +171,7 @@ fn view_agent_ui(_: &(), cx: &Cx) -> El<()> {
         .gap(10.0)
         .child(
             ReasoningCard::new("ag-reason", "Thought for 1.2s", "Plan details")
-                .thinking(true)
+                .thinking("Thinking")
                 .open(true)
                 .steps([ReasoningStep::done("Read files").duration("0.4s")])
                 .build(cx),
