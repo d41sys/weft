@@ -4,7 +4,7 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Family, Key, KeyEvent, Role, col, el, row, text, text_field,
+    Act, Align, Builtin, Color, Cx, El, Family, Key, KeyEvent, Role, col, row, text, text_field,
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
@@ -317,7 +317,7 @@ impl<S: 'static> FindBar<S> {
             );
         }
 
-        let rep_body = if self.model.show_replace {
+        let rep_body = self.model.show_replace.then(|| {
             let rep_key = format!("{}:replace", self.key);
             let rep_focused = cx.is_focused(&rep_key);
             let mut rep_input = text_field(rep_key)
@@ -366,9 +366,7 @@ impl<S: 'static> FindBar<S> {
                 .child(rep_box)
                 .child(action_btn("rep-one", "Replace", self.on_replace))
                 .child(action_btn("rep-all", "All", self.on_replace_all))
-        } else {
-            el()
-        };
+        });
 
         let rows = col()
             .grow(1.0)
@@ -376,7 +374,6 @@ impl<S: 'static> FindBar<S> {
             .child(find_row)
             .child(disclosure_body(
                 format!("{}:rep-row", self.key),
-                self.model.show_replace,
                 t,
                 rep_body,
             ));

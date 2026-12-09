@@ -223,7 +223,7 @@ impl<S: 'static> WorkspaceSwitcher<S> {
             .w_full()
             .gap(if self.open { 6.0 } else { 0.0 })
             .child(trigger)
-            .child(disclosure_body(drawer_key, self.open, t, drawer))
+            .child(disclosure_body(drawer_key, t, self.open.then_some(drawer)))
     }
 }
 

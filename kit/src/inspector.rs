@@ -279,7 +279,7 @@ impl<S: 'static> Inspector<S> {
                     rows_col = rows_col.child(prop_row);
                 }
             }
-            body = body.child(disclosure_body(sec_key, open, t, rows_col));
+            body = body.child(disclosure_body(sec_key, t, open.then_some(rows_col)));
         }
 
         card_frame(

@@ -216,12 +216,8 @@ impl AiMascot {
     pub fn build<S: 'static>(self, cx: &Cx) -> El<S> {
         let c = &cx.theme().colors;
         let still = self.state == MascotState::Idle || cx.reduced_motion();
-        let t = if still {
-            0.0
-        } else {
-            let period = 1.0 / RATE;
-            cx.phase(period) as f32 * period
-        };
+        let phase = (!still).then(|| cx.phased(1.0 / RATE));
+        let t = phase.map_or(0.0, |p| p.step as f32 / RATE);
         let level = if cx.reduced_motion() { 0.0 } else { self.level };
         let pose = mascot_pose(self.state, level, t);
         let side = self.size;
@@ -279,7 +275,7 @@ impl AiMascot {
                     .clip(),
             );
         }
-        root
+        root.phased(phase)
     }
 }
 

@@ -455,16 +455,28 @@ fn an_element_that_goes_stays_leaving_until_its_exit_ends() {
     assert!(!rt.is_animating());
 }
 
-/// The opacity of the one layer that is not the whole.
+/// How faint a command is drawn, where it is under 1: a layer's opacity, or the colour of a
+/// shape drawn fainter in place of a layer that would hold only it.
+fn faint(c: &Cmd) -> Option<f32> {
+    let a = match c {
+        Cmd::PushLayer(l) => l.opacity,
+        Cmd::Rect {
+            paint: Paint::Solid(c),
+            ..
+        } => c.a,
+        Cmd::Text { colors, .. } => colors.iter().map(|c| c.a).fold(1.0, f32::min),
+        _ => 1.0,
+    };
+    (a < 1.0).then_some(a)
+}
+
+/// The opacity of the one thing drawn part transparent.
 fn leaf_opacity<S: 'static>(rt: &mut Runtime<S>) -> f32 {
     rt.frame()
         .cmds
         .iter()
-        .find_map(|c| match c {
-            Cmd::PushLayer(l) if l.opacity < 1.0 => Some(l.opacity),
-            _ => None,
-        })
-        .expect("a layer with an opacity under 1")
+        .find_map(faint)
+        .expect("something drawn with an opacity under 1")
 }
 
 #[test]
@@ -944,12 +956,13 @@ fn rows_view(s: &Rows, _: &Cx) -> El<Rows> {
         .child(control("more", |s: &mut Rows| s.count += 1).left(0.0))
 }
 
-/// Whether a drawn layer is part transparent: a row playing its fade.
+/// Whether a row is drawn part transparent, as a layer or as its text drawn fainter: a row
+/// playing its fade. (The bars of the scroll view are drawn see-through at any time.)
 fn row_fading(rt: &mut Runtime<Rows>) -> bool {
     rt.frame()
         .cmds
         .iter()
-        .any(|c| matches!(c, Cmd::PushLayer(l) if l.opacity < 1.0))
+        .any(|c| matches!(c, Cmd::PushLayer(_) | Cmd::Text { .. }) && faint(c).is_some())
 }
 
 #[test]

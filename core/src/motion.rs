@@ -645,6 +645,27 @@ impl Away {
     }
 }
 
+/// The repeating motions of a node that are held where they are instead of played.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Held {
+    /// Every motion plays.
+    None,
+    /// The motions that repeat for ever, which never end: the node cannot be seen.
+    Forever,
+    /// Every repeating motion: the window is hidden.
+    Loops,
+}
+
+impl Held {
+    fn holds(self, c: &Chan) -> bool {
+        match self {
+            Held::None => false,
+            Held::Forever => c.looping() && c.forever(),
+            Held::Loops => c.looping(),
+        }
+    }
+}
+
 /// The values of one node that move: where the view put them is the target, what is drawn is
 /// the value.
 #[derive(Clone, Debug)]
@@ -775,11 +796,11 @@ impl Anim {
     }
 
     /// Moves every value `dt` seconds on; true while any is still moving. A repeating motion
-    /// that is `paused` does not move, and does not count.
-    pub fn step(&mut self, dt: f32, paused: bool) -> bool {
+    /// that `held` holds does not move, and does not count.
+    pub fn step(&mut self, dt: f32, held: Held) -> bool {
         let mut any = false;
         self.each_mut(|c, _| {
-            if paused && c.looping() {
+            if held.holds(c) {
                 return;
             }
             any |= c.step(dt);
@@ -787,15 +808,21 @@ impl Anim {
         any
     }
 
-    /// Whether anything moves that is not a repeating motion held by `paused`.
-    pub fn moving(&self, paused: bool) -> bool {
-        self.running_where(|c| !(paused && c.looping()))
+    /// Whether anything moves that is not a repeating motion `held` holds.
+    pub fn moving(&self, held: Held) -> bool {
+        self.running_where(|c| !held.holds(c))
     }
 
     /// Whether anything moves that comes to an end: `moving` without the motions that repeat
     /// for ever, which never do.
     pub fn settling(&self) -> bool {
         self.running_where(|c| !c.forever())
+    }
+
+    /// Whether a motion that repeats for ever is playing: what is held while the node cannot
+    /// be seen.
+    pub fn plays_forever(&self) -> bool {
+        self.running_where(|c| c.looping() && c.forever())
     }
 
     /// Whether any value that is moving is one `f` says yes to.
@@ -852,6 +879,30 @@ impl Anim {
         let s = self.away_scale.value;
         let scale = Point::new((self.sx.value * s).max(0.0), (self.sy.value * s).max(0.0));
         (r, transform(r, t, scale, self.rot.value))
+    }
+
+    /// `drawn`, the box as it is drawn now, grown to every place a motion that repeats for ever
+    /// moves it to: a loop that takes it out of where it can be seen brings it back.
+    pub fn roamed(&self, drawn: weft_base::Rect) -> weft_base::Rect {
+        let span = |chans: [&Chan; 3]| {
+            chans
+                .iter()
+                .fold((0.0f32, 0.0f32), |(lo, hi), c| match c.lp.as_deref() {
+                    Some(l) if l.plays.is_none() => (
+                        lo + (l.home.min(c.target) - c.value).min(0.0),
+                        hi + (l.home.max(c.target) - c.value).max(0.0),
+                    ),
+                    _ => (lo, hi),
+                })
+        };
+        let (left, right) = span([&self.x, &self.tx, &self.away_dx]);
+        let (up, down) = span([&self.y, &self.ty, &self.away_dy]);
+        weft_base::Rect::new(
+            drawn.x + left,
+            drawn.y + up,
+            drawn.w + right - left,
+            drawn.h + down - up,
+        )
     }
 
     /// The box as it is drawn now, for a node laid out at `rect`, in the same space as `rect`.

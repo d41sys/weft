@@ -90,14 +90,15 @@ pub(crate) fn disclosure_chevron<S>(open: bool, size: f32, color: Color) -> El<S
 
 /// The one expand and collapse of the kit, the [`Nav`](crate::Nav) group's: a clipped wrapper
 /// keyed `<key>:wrap` whose height eases on [`expand_spring`] (what is below moves with it),
-/// and while `open` the `body`, keyed `<key>:body`, which slips in from 4 px up as it fades in
-/// and fades back up as it goes. Every section that opens and closes is drawn through it, or
-/// through [`expand_body`] when its parts have keys of their own.
-pub(crate) fn disclosure_body<S>(key: impl Into<Key>, open: bool, t: &Theme, body: El<S>) -> El<S> {
+/// and while open (`Some`) the `body`, keyed `<key>:body`, which slips in from 4 px up as it
+/// fades in and fades back up as it goes. Every section that opens and closes is drawn through
+/// it, or through [`expand_body`] when its parts have keys of their own. A closed section's body
+/// is `None`, so a caller does not build what it would not show.
+pub(crate) fn disclosure_body<S>(key: impl Into<Key>, t: &Theme, body: Option<El<S>>) -> El<S> {
     let key = key.into();
     expand_body(
         col().key(format!("{key}:wrap")).w_full(),
-        open.then(|| body.key(format!("{key}:body"))),
+        body.map(|body| body.key(format!("{key}:body"))),
         t,
     )
 }

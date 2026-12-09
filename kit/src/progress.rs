@@ -16,6 +16,8 @@ use crate::look::{gentle, tone_color};
 /// steps a spinner's parts [`glide`] on the renderer alone.
 const BAR_STEP: f32 = 0.05;
 pub(crate) const SPIN_STEP: f32 = 0.1;
+const ARC_STEP: f32 = 0.08;
+const PULSE_STEP: f32 = 0.12;
 
 /// Steps in one pass of the bar, and the share of the bar's width that moves.
 const BAR_PASS: u64 = 36;
@@ -113,19 +115,19 @@ impl ProgressBar {
             }
             None => {
                 // Where the moving part is: a pass there and a pass back.
-                let at = if cx.reduced_motion() {
-                    0.5
-                } else {
-                    let step = cx.phase(BAR_STEP) % (2 * BAR_PASS);
+                let ask = (!cx.reduced_motion()).then(|| cx.phased(BAR_STEP));
+                let at = ask.map_or(0.5, |p| {
+                    let step = p.step % (2 * BAR_PASS);
                     let along = if step < BAR_PASS {
                         step
                     } else {
                         2 * BAR_PASS - step
                     };
                     along as f32 / BAR_PASS as f32
-                };
+                });
                 let left = at * (1.0 - BAR_PART);
                 bar.busy(true)
+                    .phased(ask)
                     .child(el().grow(left))
                     .child(
                         el().key(format!("{}:run", self.key))
@@ -233,8 +235,15 @@ impl Spinner {
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let color = self.ink.unwrap_or_else(|| tone_color(t, self.tone));
-        // The step of the spinner's clock; none when nothing moves, so no frame is asked for.
-        let clock = |period| (!cx.reduced_motion()).then(|| cx.phase(period));
+        // The step of the spinner's clock, asked for by the spinner it draws, so a spinner off
+        // screen asks for no frame; none when nothing moves, so no frame is asked for.
+        let period = if self.variant == SpinnerVariant::Dots {
+            DOTS_STEP
+        } else {
+            SPIN_STEP
+        };
+        let ask = (!cx.reduced_motion()).then(|| cx.phased(period));
+        let step = ask.map(|p| p.step);
         let key = self.key.as_str().to_string();
         let s = if self.variant == SpinnerVariant::Dots {
             self.size.max(3.0)
@@ -251,20 +260,17 @@ impl Spinner {
             .role(Role::ProgressBar)
             .label(self.label)
             .busy(true)
-            .shrink(0.0);
+            .shrink(0.0)
+            .phased(ask);
         match self.variant {
-            SpinnerVariant::Ring => ring_spinner(root, s, color, clock(SPIN_STEP)),
-            SpinnerVariant::Dots => dots_spinner(root, s, color, clock(DOTS_STEP)),
-            SpinnerVariant::Arc => arc_spinner(root, &key, s, color, clock(SPIN_STEP)),
-            SpinnerVariant::Bars => bars_spinner(root, s, color, clock(SPIN_STEP)),
-            SpinnerVariant::Grid => grid_spinner(root, t, s, color, clock(SPIN_STEP)),
-            SpinnerVariant::Orbit => orbit_spinner(root, &key, s, color, clock(SPIN_STEP)),
-            SpinnerVariant::Thinking => {
-                thinking_spinner(root, &key, s, ai_hues(t, color), clock(SPIN_STEP))
-            }
-            SpinnerVariant::Shimmer => {
-                shimmer_spinner(root, s, ai_hues(t, color), clock(SPIN_STEP))
-            }
+            SpinnerVariant::Ring => ring_spinner(root, s, color, step),
+            SpinnerVariant::Dots => dots_spinner(root, s, color, step),
+            SpinnerVariant::Arc => arc_spinner(root, &key, s, color, step),
+            SpinnerVariant::Bars => bars_spinner(root, s, color, step),
+            SpinnerVariant::Grid => grid_spinner(root, t, s, color, step),
+            SpinnerVariant::Orbit => orbit_spinner(root, &key, s, color, step),
+            SpinnerVariant::Thinking => thinking_spinner(root, &key, s, ai_hues(t, color), step),
+            SpinnerVariant::Shimmer => shimmer_spinner(root, s, ai_hues(t, color), step),
         }
     }
 }
@@ -696,6 +702,7 @@ impl ProgressCircle {
             .size(s, s)
             .path_stroke(t.colors.line, sw);
 
+        let arc_ask = (self.value.is_none() && !cx.reduced_motion()).then(|| cx.phased(ARC_STEP));
         let (start, end, busy) = match self.value {
             Some(v) => {
                 let v = if v.is_finite() {
@@ -706,11 +713,7 @@ impl ProgressCircle {
                 (0.0, v, false)
             }
             None => {
-                let step = if cx.reduced_motion() {
-                    0.0
-                } else {
-                    (cx.phase(0.08) % 24) as f32 / 24.0
-                };
+                let step = arc_ask.map_or(0.0, |p| (p.step % 24) as f32 / 24.0);
                 (step, (step + 0.30) % 1.0, true)
             }
         };
@@ -739,7 +742,7 @@ impl ProgressCircle {
             .child(arc);
 
         if busy {
-            root = root.busy(true);
+            root = root.busy(true).phased(arc_ask);
         } else if let Some(v) = self.value {
             let clean = if v.is_finite() {
                 v.clamp(0.0, 1.0)
@@ -851,12 +854,11 @@ impl Skeleton {
     /// Builds the skeleton element.
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let pulse = if cx.reduced_motion() {
-            0.5
-        } else {
-            let p = (cx.phase(0.12) % 16) as f32 / 16.0;
+        let ask = (!cx.reduced_motion()).then(|| cx.phased(PULSE_STEP));
+        let pulse = ask.map_or(0.5, |a| {
+            let p = (a.step % 16) as f32 / 16.0;
             0.5 - 0.5 * (p * std::f32::consts::TAU).cos()
-        };
+        });
         let fill = t.colors.sunken.mix(t.colors.line, 0.35 + pulse * 0.45);
         let mut out = match self.kind {
             SkeletonKind::Rect { w, h, radius } => {
@@ -890,6 +892,6 @@ impl Skeleton {
         if let Some(label) = self.label {
             out = out.role(Role::ProgressBar).label(label).busy(true);
         }
-        out
+        out.phased(ask)
     }
 }

@@ -165,15 +165,16 @@ impl<S: 'static> Collapsible<S> {
             root = card_frame(t, CardStyle::Panel, root).clip();
         }
         root = root.child(header);
-        let has_body = self.open && self.body.is_some();
         let body_el = match self.body {
-            Some(body) if self.open => col()
-                .w_full()
-                .child(Divider::horizontal().build(cx))
-                .child(col().w_full().pad(t.spacing.s3).child(body)),
-            _ => col().w_full(),
+            Some(body) if self.open => Some(
+                col()
+                    .w_full()
+                    .child(Divider::horizontal().build(cx))
+                    .child(col().w_full().pad(t.spacing.s3).child(body)),
+            ),
+            _ => None,
         };
-        root.child(disclosure_body(key_str, has_body, t, body_el))
+        root.child(disclosure_body(key_str, t, body_el))
     }
 }
 

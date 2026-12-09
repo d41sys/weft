@@ -702,7 +702,7 @@ pub fn animated_beam(s: &App, cx: &Cx) -> El<App> {
     .pulse_phase(st.beam_phase)
     .build(cx);
     if st.beam_playing && !cx.reduced_motion() {
-        beam = beam.on_interval_with(1.0 / 60.0, |s: &mut App, a| {
+        beam = beam.on_visible_interval_with(1.0 / 60.0, |s: &mut App, a| {
             let b = &mut s.motion_effects_theming.ambient;
             b.beam_phase = (b.beam_phase + a.elapsed() / 2.4).fract();
         });
@@ -740,12 +740,14 @@ pub fn animated_beam(s: &App, cx: &Cx) -> El<App> {
     [(Builtin::Zap, "Metal"), (Builtin::Globe, "WebGPU")])
     .pulse_phase(s.phase)
     .build(cx)
-    // The app moves the pulse: here 1/2.4 of the way each second.
-    .on_interval_with(1.0 / 60.0, |s: &mut App, a| {
+    // The app moves the pulse: here 1/2.4 of the way each second, while it can be seen.
+    .on_visible_interval_with(1.0 / 60.0, |s: &mut App, a| {
         s.phase = (s.phase + a.elapsed() / 2.4).fract();
     })"#,
             )
-            .note("The pulse is the app's to move; stop the timer when it is out of view."),
+            .note(
+                "The pulse is the app's to move; a visible interval stops while it is out of view.",
+            ),
         )
         .build(s, cx)
 }

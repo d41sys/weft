@@ -130,6 +130,11 @@ pub(crate) struct Node {
     pub relayout: bool,
     /// The clock when the node's `on_interval` last ran, or began to wait.
     pub timer: std::cell::Cell<Option<f64>>,
+    /// The node is out of the window or cut off by what clips around it, as of the last
+    /// layout or scroll: what moves for ever on it is held, and its `Cx::phased` steps and
+    /// `on_visible_interval` timers do not wake the window. Only known for nodes with one of
+    /// those; false for every other.
+    pub unseen: bool,
     /// Cached display commands for this subtree when static and unchanged.
     pub paint: Option<Box<PaintCache>>,
 }
@@ -182,6 +187,7 @@ impl Node {
             placed: None,
             relayout: true,
             timer: std::cell::Cell::new(None),
+            unseen: false,
             paint: None,
         }
     }

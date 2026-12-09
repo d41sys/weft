@@ -110,25 +110,28 @@ impl ShineFx {
             .tone
             .map_or(t.colors.text_strong, |tone| tone_ink(t, tone));
         let base = self.base.unwrap_or(t.colors.text_muted);
+        let playing = self.playing && !cx.reduced_motion();
+        // A pass is five steps: the sweep takes the first three, the rest two. While it rests
+        // only the coarse step is asked, so the view runs five times a pass and not each frame.
+        let rest = playing.then(|| cx.phased(self.period / 5.0));
         let out = col()
             .key(self.key)
             .role(Role::Text)
-            .label(self.text.clone());
+            .label(self.text.clone())
+            .phased(rest);
         let plain = |color: Color| {
             weft::text(self.text.clone())
                 .font_size(sz)
                 .weight(weight)
                 .color(color)
         };
-        if !self.playing || cx.reduced_motion() {
+        let Some(rest) = rest else {
             return out.child(plain(light));
-        }
-        // A pass is five steps: the sweep takes the first three, the rest two. While it rests
-        // only the coarse step is asked, so the view runs five times a pass and not each frame.
-        if cx.phase(self.period / 5.0) % 5 >= 3 {
+        };
+        if rest.step % 5 >= 3 {
             return out.child(plain(base));
         }
-        let phase = ambient_phase(cx, self.period);
+        let (phase, frame) = ambient_phase(cx, self.period);
         let count = self.text.chars().count();
         let spans = self.text.chars().enumerate().map(|(i, ch)| {
             let lit = shine_light(i, count, phase, self.band, 0.6);
@@ -136,7 +139,7 @@ impl ShineFx {
                 .weight(weight)
                 .color(base.lerp(light, lit))
         });
-        out.child(rich(spans.collect::<Vec<_>>()).font_size(sz))
+        out.child(rich(spans.collect::<Vec<_>>()).font_size(sz).phased(frame))
     }
 }
 

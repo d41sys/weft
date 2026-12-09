@@ -157,7 +157,7 @@ impl<S: 'static> FlipFx<S> {
         if let Some(every) = self.auto
             && !self.model.is_turning()
         {
-            card = card.on_interval_with(every, move |s, _| turn_over(get(s), reduced));
+            card = card.on_visible_interval_with(every, move |s, _| turn_over(get(s), reduced));
         }
         let duration = self.duration;
         frames(card, cx, self.model.is_turning(), move |s, dt| {

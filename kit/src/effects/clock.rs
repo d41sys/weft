@@ -9,7 +9,7 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Color, Cx, El, Theme, col, el, row};
+use weft::{Act, Color, Cx, El, Phased, Theme, col, el, row};
 
 /// One display frame, the step every effect moves in.
 pub(crate) const FRAME: f32 = 1.0 / 60.0;
@@ -146,17 +146,20 @@ pub(crate) fn frames<S: 'static>(
     tick: impl Fn(&mut S, f32) + 'static,
 ) -> El<S> {
     if active && !cx.reduced_motion() {
-        el.on_interval_with(FRAME, move |s, a| tick(s, a.elapsed()))
+        el.on_visible_interval_with(FRAME, move |s, a| tick(s, a.elapsed()))
     } else {
         el
     }
 }
 
 /// How far through a loop of `period` seconds the ambient clock is, `0.0..1.0`, asked a frame
-/// at a time (the caller has checked that it plays). Exact however long the window has run.
-pub(crate) fn ambient_phase(cx: &Cx, period: f32) -> f32 {
-    let frames = cx.phase(FRAME) as f64;
-    (frames * f64::from(FRAME) / f64::from(period.max(FRAME))).fract() as f32
+/// at a time (the caller has checked that it plays) with `Cx::phased`, and the ask: what is
+/// drawn from it is `El::phased` with it. Exact however long the window has run.
+pub(crate) fn ambient_phase(cx: &Cx, period: f32) -> (f32, Phased) {
+    let ask = cx.phased(FRAME);
+    let frames = ask.step as f64;
+    let at = (frames * f64::from(FRAME) / f64::from(period.max(FRAME))).fract() as f32;
+    (at, ask)
 }
 
 /// How many zones a side of an effect that follows the pointer is cut into.

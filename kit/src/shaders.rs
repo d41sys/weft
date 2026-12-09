@@ -18,6 +18,9 @@ use crate::code_block::CodeBlock;
 use crate::look::{Action, Handler, Press, Pressing, hover_surface, pressable, quick, tone_ink};
 use crate::segment_track::{Segment, SegmentTrack};
 
+/// Seconds between the steps of a playing backdrop.
+const SHADER_STEP: f32 = 0.05;
+
 // ---------------------------------------------------------------------------
 // ShaderPreset & ShaderCategory
 // ---------------------------------------------------------------------------
@@ -760,12 +763,11 @@ impl<S: 'static> ShaderBackdrop<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let effective_phase = if self.playing && !cx.reduced_motion() {
-            let step = (cx.phase(0.05) % 240) as f32 / 240.0;
+        let ask = (self.playing && !cx.reduced_motion()).then(|| cx.phased(SHADER_STEP));
+        let effective_phase = ask.map_or(self.phase, |p| {
+            let step = (p.step % 240) as f32 / 240.0;
             (self.phase + step).rem_euclid(1.0)
-        } else {
-            self.phase
-        };
+        });
 
         let mut frame = el()
             .key(self.key)
@@ -776,6 +778,7 @@ impl<S: 'static> ShaderBackdrop<S> {
             .border(1.0, c.line_strong)
             .radius(t.radii.large)
             .clip()
+            .phased(ask)
             .child(render_shader_layers(
                 self.preset,
                 effective_phase,

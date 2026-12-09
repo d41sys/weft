@@ -274,7 +274,7 @@ impl<S: 'static> CheckTree<S> {
             return row_el;
         }
 
-        let children_col = if is_open {
+        let children_col = is_open.then(|| {
             let mut kids = col().w_full().gap(2.0).pad_edges(weft::Edges {
                 top: 2.0,
                 right: 0.0,
@@ -285,13 +285,10 @@ impl<S: 'static> CheckTree<S> {
                 kids = kids.child(self.build_node(cx, child, depth + 1));
             }
             kids
-        } else {
-            el()
-        };
+        });
 
         col().w_full().gap(0.0).child(row_el).child(disclosure_body(
             format!("{}:branch:{}", self.key, node.id),
-            is_open,
             t,
             children_col,
         ))

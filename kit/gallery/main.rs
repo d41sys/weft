@@ -23,6 +23,8 @@
 mod catalog;
 mod doc;
 mod pages;
+#[cfg(test)]
+mod perf;
 
 use weft::{Act, Align, Args, Builtin, Cx, El, Runtime, Shortcuts, col, el, row};
 use weft_kit::{

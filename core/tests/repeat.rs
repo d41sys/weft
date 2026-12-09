@@ -3,7 +3,7 @@
 
 use weft_core::motion::Motion;
 use weft_core::{Color, Cx, El, Repeat, Runtime, col, el};
-use weft_gfx::Cmd;
+use weft_gfx::{Cmd, Paint};
 
 struct Dot {
     /// The dot is dim (the target is 0.2), or at rest (1).
@@ -39,12 +39,18 @@ fn dot(motion: Motion) -> Runtime<Dot> {
     rt
 }
 
+/// The dot's opacity as drawn: of its layer, or of its black fill, drawn fainter in place of a
+/// layer that would hold only it.
 fn opacity(rt: &mut Runtime<Dot>) -> f32 {
     rt.frame()
         .cmds
         .iter()
         .find_map(|c| match c {
             Cmd::PushLayer(l) => Some(l.opacity),
+            Cmd::Rect {
+                paint: Paint::Solid(c),
+                ..
+            } => Some(c.a),
             _ => None,
         })
         .unwrap_or(1.0)

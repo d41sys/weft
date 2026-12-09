@@ -147,14 +147,13 @@ impl<S: 'static> LogoLoader<S> {
         };
         // The outline's width in px, in the units of the view.
         let line = (s / 16.0).clamp(1.25, 2.5) * view.w / s;
-        out = out.size(s, s);
+        // The step of the run, asked for by the loader it draws, so a loader off screen asks
+        // for no frame; none when nothing moves.
+        let ask = moving.then(|| cx.phased(SPIN_STEP));
+        out = out.size(s, s).phased(ask);
 
         // Where the run is; a still loader is drawn whole, as it is before it fades.
-        let at = if moving {
-            cx.phase(SPIN_STEP) % RUN
-        } else {
-            FADE_AT
-        };
+        let at = ask.map_or(FADE_AT, |p| p.step % RUN);
         let n = shapes.len() as u64;
         // One shape after another round the square; one shape takes the whole of the time.
         let lag = if n > 1 { 1 } else { 0 };

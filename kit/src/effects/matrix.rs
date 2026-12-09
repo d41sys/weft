@@ -228,7 +228,7 @@ impl<S: 'static> MatrixFx<S> {
         } else {
             self.clock.progress(self.duration)
         };
-        let twinkle = (self.flicker && progress >= 1.0 && !reduced).then(|| cx.phase(TWINKLE));
+        let twinkle = (self.flicker && progress >= 1.0 && !reduced).then(|| cx.phased(TWINKLE));
 
         let cols = (w / self.spacing).floor().max(1.0) as usize;
         let rows = (h / self.spacing).floor().max(1.0) as usize;
@@ -247,7 +247,7 @@ impl<S: 'static> MatrixFx<S> {
                     matrix_delay(c, r, cols, rows, self.from, self.seed),
                     progress,
                 );
-                if let Some(tick) = twinkle
+                if let Some(tick) = twinkle.map(|p| p.step)
                     && rand01(self.seed ^ tick, i, 12) < 0.04
                 {
                     light = 1.0;
@@ -307,7 +307,14 @@ impl<S: 'static> MatrixFx<S> {
         if let Some(content) = self.content {
             out = out.child(over(content));
         }
-        drive(out, cx, &self.clock, self.get, Some(self.duration), instant)
+        drive(
+            out.phased(twinkle),
+            cx,
+            &self.clock,
+            self.get,
+            Some(self.duration),
+            instant,
+        )
     }
 }
 

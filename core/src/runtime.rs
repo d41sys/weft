@@ -17,7 +17,9 @@ use weft_platform::{ClipboardItem, EditCommand};
 use weft_text::FontSystem;
 
 use crate::act::{Act, Request};
-use crate::cx::{Ask, Cx, FocusPath, READ_REDUCED, READ_SCALE, READ_SIZE, ScrollAsk, SelectionAsk};
+use crate::cx::{
+    Ask, Cx, FocusPath, PhaseAsk, READ_REDUCED, READ_SCALE, READ_SIZE, ScrollAsk, SelectionAsk,
+};
 use crate::dnd::DragView;
 use crate::el::{
     Align, AnyState, Cursor, Dir, DragEvent, DragPhase, El, Handler, Justify, Key, KeyEvent,
@@ -77,6 +79,7 @@ pub use finding::{FindStatus, FoundMatch};
 pub use memory::Memory;
 use scrolling::{Grab, ReqKind, ScrollReq};
 use selecting::SelPress;
+use timing::held;
 pub use windowing::HotKeyId;
 use windowing::HotKeys;
 
@@ -263,8 +266,11 @@ pub struct RuntimeCore {
     focus_asks: Vec<Ask>,
     /// The questions the last run of the view asked about scroll views, and the answers it got.
     scroll_asks: Vec<ScrollAsk>,
-    /// The periods the last run of the view asked `Cx::phase` about, and the steps it was told.
-    phase_asks: Vec<(f32, u64)>,
+    /// The periods the last run of the view asked `Cx::phase` and `Cx::phased` about, the
+    /// steps it was told, and whether each is held.
+    phase_asks: Vec<PhaseAsk>,
+    /// The id the next ask of `Cx::phase` or `Cx::phased` takes.
+    next_ask: u64,
     /// The window is not shown (covered, minimised): a repeating motion is not played.
     hidden: bool,
     /// The overlays that hold the focus, in the order they opened.
@@ -630,6 +636,7 @@ impl RuntimeCore {
             focus_asks: Vec::new(),
             scroll_asks: Vec::new(),
             phase_asks: Vec::new(),
+            next_ask: 0,
             hidden: false,
             layers: Vec::new(),
             top_layer: None,
@@ -918,6 +925,7 @@ impl RuntimeCore {
         if seconds.is_nan() || seconds <= 0.0 {
             return;
         }
+        self.see();
         if self.trace.is_some() && self.is_animating() {
             self.note(Why::Motion);
         }
@@ -939,10 +947,13 @@ impl RuntimeCore {
         let mut stepped = false;
         let mut any = false;
         let hidden = self.hidden;
-        for a in self.nodes.iter_mut().filter_map(|n| n.anim.as_mut()) {
-            if a.moving(hidden) {
+        for n in &mut self.nodes {
+            let held = held(hidden, n.unseen);
+            if let Some(a) = n.anim.as_mut()
+                && a.moving(held)
+            {
                 stepped = true;
-                any |= a.step(dt, hidden);
+                any |= a.step(dt, held);
             }
         }
         if stepped {
@@ -969,13 +980,10 @@ impl RuntimeCore {
         self.targets_stale = true;
         self.view_stale |= self.view_reads & READ_REDUCED != 0;
         if reduced {
-            let hidden = self.hidden;
-            let mut any = false;
             for a in self.nodes.iter_mut().filter_map(|n| n.anim.as_mut()) {
                 a.reduce();
-                any |= a.moving(hidden);
             }
-            self.animating = any;
+            self.animating = self.any_moving();
             self.finish_eases();
             for f in self.nodes.iter_mut().filter_map(|n| n.field.as_mut()) {
                 f.caret_on = true;
@@ -1248,11 +1256,7 @@ impl RuntimeCore {
         }
         self.hidden = hidden;
         self.media_context();
-        self.animating = self
-            .nodes
-            .iter()
-            .filter_map(|n| n.anim.as_ref())
-            .any(|a| a.moving(hidden));
+        self.animating = self.any_moving();
         self.list = None;
     }
 
@@ -1338,6 +1342,11 @@ impl RuntimeCore {
     fn frame_parts(&mut self, windowed: bool) -> (&DisplayList, &mut FontSystem) {
         self.run_proxied();
         self.ensure_layout();
+        // What came into sight with this layout or scroll moves again; what left it waits.
+        self.see();
+        if self.view_stale {
+            self.ensure_layout();
+        }
         // The next frame has the whole budget again.
         self.row_budget.begin(self.stats.texts_shaped);
         if self.list.is_none() {
@@ -2904,7 +2913,7 @@ impl RuntimeCore {
                 .with_pictures(&pictures)
                 .with_media(&media)
                 .with_drag(drag.clone())
-                .with_clock(self.clock)
+                .with_clock(self.clock, self.next_ask)
                 .with_locale(&self.strings, &self.formats, self.direction)
                 .with_window(self.window_info(), self.titlebar_inset())
                 .with_system(self.sys.settings)
@@ -2916,6 +2925,7 @@ impl RuntimeCore {
             self.focus_asks = cx.take_asked();
             self.scroll_asks = cx.take_scroll_asked();
             self.phase_asks = cx.take_phased();
+            self.next_ask += self.phase_asks.len() as u64;
             self.selection_asks = cx.take_selection_asked();
             self.picture_asks = cx.take_picture_asked();
             // A picture asked about that the cache does not hold yet is sent to be decoded.
@@ -3144,12 +3154,7 @@ impl RuntimeCore {
                 n.anim = None;
             }
         }
-        let hidden = self.hidden;
-        self.animating = self
-            .nodes
-            .iter()
-            .filter_map(|n| n.anim.as_ref())
-            .any(|a| a.moving(hidden));
+        self.animating = self.any_moving();
         self.drop_finished();
     }
 

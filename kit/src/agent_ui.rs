@@ -219,7 +219,7 @@ impl<S: 'static> ReasoningCard<S> {
                 .child(Divider::horizontal().build(cx))
                 .child(col().w_full().pad(t.spacing.s3).child(inner));
         }
-        let wrap = disclosure_body(key_str, self.open, t, body);
+        let wrap = disclosure_body(key_str, t, self.open.then_some(body));
 
         card_frame(t, CardStyle::Sunken, col())
             .key(self.key)
