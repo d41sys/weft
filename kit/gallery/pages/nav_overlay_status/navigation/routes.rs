@@ -284,7 +284,7 @@ pub fn navigation_rail(s: &App, cx: &Cx) -> El<App> {
                     )
                     .child(note(s, cx, "navigation-rail", "Destination: inbox")),
             )
-            .description("A vertical rail of destinations, the active one on a pill.")
+            .description("A vertical rail of destinations, each a rounded tile; the mark of the active one slides to the next.")
             .code(
                 r#"NavigationRail::new("rail", "Sections", [
     RailItem::new("inbox", "Inbox", Builtin::Inbox).badge(3),
@@ -498,7 +498,8 @@ pub fn breadcrumbs(s: &App, cx: &Cx) -> El<App> {
     .on_select(|s: &mut App, _, i| s.depth = i + 1)
     .build(cx)"#,
             )
-            .note("Each crumb is keyed <key>:<n>; tools hear the last as the current place."),
+            .note("Each crumb is keyed <key>:<n>; tools hear the last as the current place.")
+            .note("No underline: a crumb's words strengthen under the pointer instead."),
         )
         .build(s, cx)
 }
@@ -1051,7 +1052,7 @@ pub fn steps(s: &App, cx: &Cx) -> El<App> {
                             .child(note(s, cx, "steps", "Step 2 of 4: Team")),
                     ),
             )
-            .description("Done, current and upcoming steps joined by a hairline; done steps can be revisited.")
+            .description("Press Next: the track fills to the next step, the done step's ring fills as its check draws in, and the halo slides on. Done steps can be revisited.")
             .code(
                 r#"Steps::new("signup", [
     StepItem::new("Account", StepState::Done).caption("Email and password"),
@@ -1061,7 +1062,7 @@ pub fn steps(s: &App, cx: &Cx) -> El<App> {
 .on_select(|s: &mut App, _, i| if i <= s.step { s.step = i })
 .build(cx)"#,
             )
-            .note("Each step is keyed <key>:s<n>; without on_select the steps only show progress."),
+            .note("Each step is keyed <key>:st<n>; without on_select the steps only show progress."),
         )
         .example(
             Example::new(

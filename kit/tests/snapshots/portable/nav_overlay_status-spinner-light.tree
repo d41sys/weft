@@ -115,10 +115,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,129
+  generic #content-scroll @272,60,816,828 sc=0,0,0,697
    generic #content-top @272,60,816,0
-   generic @272,60,816,957
-    generic #page-spinner @280,68,800,941
+   generic @272,60,816,1525
+    generic #page-spinner @280,68,800,1509
      generic @280,68,800,95
       heading @280,68,800,34 t="Spinner"
       text @280,110,800,22 t="Work in progress whose duration is unknown."
@@ -190,124 +190,251 @@ generic @0,0,1100,900
         image #spinner-ring:code:header:chevron @313,387,14,14 deco
         text @335,386,712,16 t="Code"
        generic #spinner-ring:code:wrap @301,412,758,0
-     generic #spinner-dots @280,457,800,152
+     generic #spinner-styles @280,457,800,296
       generic @301,478,758,42
-       heading @301,478,758,22 t="Dots"
-       text @301,502,758,18 t="Three pulsing dots, for a line of text or a compact control."
-      generic @301,532,758,8
-       generic @301,532,758,8
-        progressbar #spinner-dots-small @301,534,18,4 lb="Typing"
-         generic @301,534,4,4
-         generic @308,534,4,4
-         generic @315,534,4,4
-        progressbar #spinner-dots-medium @335,533,26.4,6 lb="Typing"
-         generic @335,533,6,6
-         generic @345.2,533,6,6
-         generic @355.4,533,6,6
-        progressbar #spinner-dots-large @377.4,532,35.2,8 lb="Typing"
-         generic @377.4,532,8,8
-         generic @391,532,8,8
-         generic @404.6,532,8,8
-      generic #spinner-dots:code @301,552,758,36
-       button #spinner-dots:code:header @301,552,758,36 lb="Code" tab
-        image #spinner-dots:code:header:chevron @313,563,14,14 deco
-        text @335,562,712,16 t="Code"
-       generic #spinner-dots:code:wrap @301,588,758,0
-     generic #spinner-tones @280,633,800,172
-      generic @301,654,758,22
-       heading @301,654,758,22 t="Tones"
-      generic @301,688,758,48
-       generic @301,688,758,48
-        generic @301,688,37.79,48
-         progressbar #spinner-neutral @307.89,688,24,24 lb="Neutral"
-          generic @317.49,688,4.8,4.8
-          generic @324.28,690.81,4.8,4.8
-          generic @327.09,697.6,4.8,4.8
-          generic @324.28,704.39,4.8,4.8
-          generic @317.49,707.2,4.8,4.8
-          generic @310.7,704.39,4.8,4.8
-          generic @307.89,697.6,4.8,4.8
-          generic @310.7,690.81,4.8,4.8
-         text @301,720,37.79,16 t="Neutral"
-        generic @354.79,688,36.67,48
-         progressbar #spinner-accent @361.12,688,24,24 lb="Accent"
-          generic @370.72,688,4.8,4.8
-          generic @377.51,690.81,4.8,4.8
-          generic @380.32,697.6,4.8,4.8
-          generic @377.51,704.39,4.8,4.8
-          generic @370.72,707.2,4.8,4.8
-          generic @363.93,704.39,4.8,4.8
-          generic @361.12,697.6,4.8,4.8
-          generic @363.93,690.81,4.8,4.8
-         text @354.79,720,36.67,16 t="Accent"
-        generic @407.45,688,44.16,48
-         progressbar #spinner-success @417.53,688,24,24 lb="Success"
-          generic @427.13,688,4.8,4.8
-          generic @433.92,690.81,4.8,4.8
-          generic @436.73,697.6,4.8,4.8
-          generic @433.92,704.39,4.8,4.8
-          generic @427.13,707.2,4.8,4.8
-          generic @420.34,704.39,4.8,4.8
-          generic @417.53,697.6,4.8,4.8
-          generic @420.34,690.81,4.8,4.8
-         text @407.45,720,44.16,16 t="Success"
-        generic @467.61,688,43.18,48
-         progressbar #spinner-warning @477.2,688,24,24 lb="Warning"
-          generic @486.8,688,4.8,4.8
-          generic @493.59,690.81,4.8,4.8
-          generic @496.4,697.6,4.8,4.8
-          generic @493.59,704.39,4.8,4.8
-          generic @486.8,707.2,4.8,4.8
-          generic @480.01,704.39,4.8,4.8
-          generic @477.2,697.6,4.8,4.8
-          generic @480.01,690.81,4.8,4.8
-         text @467.61,720,43.18,16 t="Warning"
-        generic @526.79,688,37.91,48
-         progressbar #spinner-danger @533.75,688,24,24 lb="Danger"
-          generic @543.35,688,4.8,4.8
-          generic @550.13,690.81,4.8,4.8
-          generic @552.95,697.6,4.8,4.8
-          generic @550.13,704.39,4.8,4.8
-          generic @543.35,707.2,4.8,4.8
-          generic @536.56,704.39,4.8,4.8
-          generic @533.75,697.6,4.8,4.8
-          generic @536.56,690.81,4.8,4.8
-         text @526.79,720,37.91,16 t="Danger"
-      generic #spinner-tones:code @301,748,758,36
-       button #spinner-tones:code:header @301,748,758,36 lb="Code" tab
-        image #spinner-tones:code:header:chevron @313,759,14,14 deco
-        text @335,758,712,16 t="Code"
-       generic #spinner-tones:code:wrap @301,784,758,0
-     generic #spinner-button @280,829,800,180
-      generic @301,850,758,42
-       heading @301,850,758,22 t="In a button"
-       text @301,874,758,18 t="A button that is busy draws its own spinner and ignores presses."
-      generic @301,904,758,36
-       generic @301,904,758,36
-        button #spinner-button-save @301,904,98.2,36 lb="Saving" tab
-         progressbar #spinner-button-save:busy @317,914,16,16 lb=""
-          generic @323.4,914,3.2,3.2
-          generic @327.93,915.87,3.2,3.2
-          generic @329.8,920.4,3.2,3.2
-          generic @327.93,924.93,3.2,3.2
-          generic @323.4,926.8,3.2,3.2
-          generic @318.87,924.93,3.2,3.2
-          generic @317,920.4,3.2,3.2
-          generic @318.87,915.87,3.2,3.2
-         text @341,914,42.2,16 t="Saving"
-        button #spinner-button-sync @407.2,904,106.35,36 lb="Syncing" tab
-         progressbar #spinner-button-sync:busy @423.2,914,16,16 lb=""
-          generic @429.6,914,3.2,3.2
-          generic @434.12,915.87,3.2,3.2
-          generic @436,920.4,3.2,3.2
-          generic @434.12,924.93,3.2,3.2
-          generic @429.6,926.8,3.2,3.2
-          generic @425.07,924.93,3.2,3.2
-          generic @423.2,920.4,3.2,3.2
-          generic @425.07,915.87,3.2,3.2
-         text @447.2,914,50.35,16 t="Syncing"
-      generic #spinner-button:code @301,952,758,36
-       button #spinner-button:code:header @301,952,758,36 lb="Code" tab
-        image #spinner-button:code:header:chevron @313,963,14,14 deco
-        text @335,962,712,16 t="Code"
-       generic #spinner-button:code:wrap @301,988,758,0
+       heading @301,478,758,22 t="Styles"
+       text @301,502,758,18 t="One Spinner in eight styles: pick the one that suits the wait."
+      generic @301,532,758,56
+       generic @301,532,758,56
+        generic @301,532,32,56
+         progressbar #spinner-style-ring @301,532,32,32 lb="Loading"
+          generic @313.8,532,6.4,6.4
+          generic @322.85,535.75,6.4,6.4
+          generic @326.6,544.8,6.4,6.4
+          generic @322.85,553.85,6.4,6.4
+          generic @313.8,557.6,6.4,6.4
+          generic @304.75,553.85,6.4,6.4
+          generic @301,544.8,6.4,6.4
+          generic @304.75,535.75,6.4,6.4
+         text @305.51,572,22.99,16 t="Ring"
+        generic @349,545,26.4,30
+         progressbar #spinner-style-dots @349,545,26.4,6 lb="Loading"
+          generic @349.3,545.3,5.4,5.4
+          generic @359.5,545.3,5.4,5.4
+          generic @369.7,545.3,5.4,5.4
+         text @350.28,559,23.83,16 t="Dots"
+        generic @391.4,532,32,56
+         progressbar #spinner-style-arc @391.4,532,32,32 lb="Loading"
+          image @391.4,532,32,32 deco trim_end=1 trim_start=0
+          image #spinner-style-arc:arc:0 @391.4,532,32,32 deco trim_end=0.42 trim_start=0
+         text @398.48,572,17.83,16 t="Arc"
+        generic @439.4,532,32,56
+         progressbar #spinner-style-bars @439.4,532,32,32 lb="Loading"
+          generic @439.4,538.28,4,19.44
+          generic @446.4,538.28,4,19.44
+          generic @453.4,538.28,4,19.44
+          generic @460.4,538.28,4,19.44
+          generic @467.4,538.28,4,19.44
+         text @443.74,572,23.32,16 t="Bars"
+        generic @487.4,532,32,56
+         progressbar #spinner-style-grid @487.4,532,32,32 lb="Loading"
+          generic @488.4,533,6.89,6.89
+          generic @499.96,533,6.89,6.89
+          generic @511.51,533,6.89,6.89
+          generic @488.4,544.56,6.89,6.89
+          generic @499.96,544.56,6.89,6.89
+          generic @511.51,544.56,6.89,6.89
+          generic @488.4,556.11,6.89,6.89
+          generic @499.96,556.11,6.89,6.89
+          generic @511.51,556.11,6.89,6.89
+         text @492.47,572,21.85,16 t="Grid"
+        generic @535.4,532,32,56
+         progressbar #spinner-style-orbit @535.4,532,32,32 lb="Loading"
+          image @529.54,526.14,43.71,43.71 deco trim_end=1 trim_start=0
+          image @529.54,526.14,43.71,43.71 deco trim_end=1 trim_start=0
+          image @535.4,532,32,32 deco trim_end=1 trim_start=0
+          generic #spinner-style-orbit:e2 @553.99,539.69,2.9,2.9
+          generic @548.31,544.91,6.17,6.17
+          generic #spinner-style-orbit:e0 @561.33,539.2,3.89,3.89
+          generic #spinner-style-orbit:e1 @541,545.63,4.88,4.88
+         text @538.54,572,25.72,16 t="Orbit"
+        generic @583.4,532,44.71,56
+         progressbar #spinner-style-thinking @589.76,532,32,32 lb="Loading"
+          generic #spinner-style-thinking:halo @589.76,532,32,32
+          generic #spinner-style-thinking:orb @594.56,536.8,22.4,22.4
+           generic #spinner-style-thinking:orb:0 @594.56,536.8,22.4,22.4
+           generic @594.56,536.8,22.4,22.4
+         text @583.4,572,44.71,16 t="Thinking"
+        generic @644.11,532,46.05,56
+         progressbar #spinner-style-shimmer @650.34,532,33.6,32 lb="Loading"
+          generic @650.94,543.2,6.8,6.8
+          generic @663.74,543.2,6.8,6.8
+          generic @676.54,543.2,6.8,6.8
+         text @644.11,572,46.05,16 t="Shimmer"
+      generic @301,600,758,84
+       generic @301,600,758,18
+        text @301,600,7.31,18 t="•"
+        text @316.31,600,742.69,18 t="Arc, Bars and Grid are quiet, modern defaults for a panel or a page."
+       generic @301,622,758,18
+        text @301,622,7.31,18 t="•"
+        text @316.31,622,742.69,18 t="Orbit swings three dots round tilted orbits, nearer and brighter in front."
+       generic @301,644,758,18
+        text @301,644,7.31,18 t="•"
+        text @316.31,644,742.69,18 t="Thinking and Shimmer are for a model at work: the tone and its neighbouring hues."
+       generic @301,666,758,18
+        text @301,666,7.31,18 t="•"
+        text @316.31,666,742.69,18 t="Each is a few shapes moved by transform and opacity; reduced motion holds them still."
+      generic #spinner-styles:code @301,696,758,36
+       button #spinner-styles:code:header @301,696,758,36 lb="Code" tab
+        image #spinner-styles:code:header:chevron @313,707,14,14 deco
+        text @335,706,712,16 t="Code"
+       generic #spinner-styles:code:wrap @301,732,758,0
+     generic #spinner-model @280,777,800,224
+      generic @301,798,758,42
+       heading @301,798,758,22 t="A model at work"
+       text @301,822,758,18 t="Given the app's own colour, the orb and the dots take it and its neighbouring hues."
+      generic @301,852,758,80
+       generic @301,852,758,80
+        generic @301,868,83.3,48
+         progressbar #spinner-thinking-24 @330.65,868,24,24 lb="Thinking"
+          generic #spinner-thinking-24:halo @330.65,868,24,24
+          generic #spinner-thinking-24:orb @334.25,871.6,16.8,16.8
+           generic #spinner-thinking-24:orb:0 @334.25,871.6,16.8,16.8
+           generic @334.25,871.6,16.8,16.8
+         text @301,900,83.3,16 t="Thinking · 24 px"
+        generic @400.3,860,83.7,64
+         progressbar #spinner-thinking-40 @422.15,860,40,40 lb="Thinking"
+          generic #spinner-thinking-40:halo @422.15,860,40,40
+          generic #spinner-thinking-40:orb @428.15,866,28,28
+           generic #spinner-thinking-40:orb:0 @428.15,866,28,28
+           generic @428.15,866,28,28
+         text @400.3,908,83.7,16 t="Thinking · 40 px"
+        generic @500,852,83,80
+         progressbar #spinner-thinking-56 @513.51,852,56,56 lb="Thinking"
+          generic #spinner-thinking-56:halo @513.51,852,56,56
+          generic #spinner-thinking-56:orb @521.91,860.4,39.2,39.2
+           generic #spinner-thinking-56:orb:0 @521.91,860.4,39.2,39.2
+           generic @521.91,860.4,39.2,39.2
+         text @500,916,83,16 t="Thinking · 56 px"
+        generic @599.01,864,84.5,56
+         progressbar #spinner-shimmer-brand @624.46,864,33.6,32 lb="Thinking"
+          generic @625.06,875.2,6.8,6.8
+          generic @637.86,875.2,6.8,6.8
+          generic @650.66,875.2,6.8,6.8
+         text @599.01,904,84.5,16 t="Shimmer · 32 px"
+      generic #spinner-model:code @301,944,758,36
+       button #spinner-model:code:header @301,944,758,36 lb="Code" tab
+        image #spinner-model:code:header:chevron @313,955,14,14 deco
+        text @335,954,712,16 t="Code"
+       generic #spinner-model:code:wrap @301,980,758,0
+     generic #spinner-dots @280,1025,800,152
+      generic @301,1046,758,42
+       heading @301,1046,758,22 t="Dots"
+       text @301,1070,758,18 t="Three pulsing dots, for a line of text or a compact control."
+      generic @301,1100,758,8
+       generic @301,1100,758,8
+        progressbar #spinner-dots-small @301,1102,18,4 lb="Typing"
+         generic @301.2,1102.2,3.6,3.6
+         generic @308.2,1102.2,3.6,3.6
+         generic @315.2,1102.2,3.6,3.6
+        progressbar #spinner-dots-medium @335,1101,26.4,6 lb="Typing"
+         generic @335.3,1101.3,5.4,5.4
+         generic @345.5,1101.3,5.4,5.4
+         generic @355.7,1101.3,5.4,5.4
+        progressbar #spinner-dots-large @377.4,1100,35.2,8 lb="Typing"
+         generic @377.8,1100.4,7.2,7.2
+         generic @391.4,1100.4,7.2,7.2
+         generic @405,1100.4,7.2,7.2
+      generic #spinner-dots:code @301,1120,758,36
+       button #spinner-dots:code:header @301,1120,758,36 lb="Code" tab
+        image #spinner-dots:code:header:chevron @313,1131,14,14 deco
+        text @335,1130,712,16 t="Code"
+       generic #spinner-dots:code:wrap @301,1156,758,0
+     generic #spinner-tones @280,1201,800,172
+      generic @301,1222,758,22
+       heading @301,1222,758,22 t="Tones"
+      generic @301,1256,758,48
+       generic @301,1256,758,48
+        generic @301,1256,37.79,48
+         progressbar #spinner-neutral @307.89,1256,24,24 lb="Neutral"
+          generic @317.49,1256,4.8,4.8
+          generic @324.28,1258.81,4.8,4.8
+          generic @327.09,1265.6,4.8,4.8
+          generic @324.28,1272.39,4.8,4.8
+          generic @317.49,1275.2,4.8,4.8
+          generic @310.7,1272.39,4.8,4.8
+          generic @307.89,1265.6,4.8,4.8
+          generic @310.7,1258.81,4.8,4.8
+         text @301,1288,37.79,16 t="Neutral"
+        generic @354.79,1256,36.67,48
+         progressbar #spinner-accent @361.12,1256,24,24 lb="Accent"
+          generic @370.72,1256,4.8,4.8
+          generic @377.51,1258.81,4.8,4.8
+          generic @380.32,1265.6,4.8,4.8
+          generic @377.51,1272.39,4.8,4.8
+          generic @370.72,1275.2,4.8,4.8
+          generic @363.93,1272.39,4.8,4.8
+          generic @361.12,1265.6,4.8,4.8
+          generic @363.93,1258.81,4.8,4.8
+         text @354.79,1288,36.67,16 t="Accent"
+        generic @407.45,1256,44.16,48
+         progressbar #spinner-success @417.53,1256,24,24 lb="Success"
+          generic @427.13,1256,4.8,4.8
+          generic @433.92,1258.81,4.8,4.8
+          generic @436.73,1265.6,4.8,4.8
+          generic @433.92,1272.39,4.8,4.8
+          generic @427.13,1275.2,4.8,4.8
+          generic @420.34,1272.39,4.8,4.8
+          generic @417.53,1265.6,4.8,4.8
+          generic @420.34,1258.81,4.8,4.8
+         text @407.45,1288,44.16,16 t="Success"
+        generic @467.61,1256,43.18,48
+         progressbar #spinner-warning @477.2,1256,24,24 lb="Warning"
+          generic @486.8,1256,4.8,4.8
+          generic @493.59,1258.81,4.8,4.8
+          generic @496.4,1265.6,4.8,4.8
+          generic @493.59,1272.39,4.8,4.8
+          generic @486.8,1275.2,4.8,4.8
+          generic @480.01,1272.39,4.8,4.8
+          generic @477.2,1265.6,4.8,4.8
+          generic @480.01,1258.81,4.8,4.8
+         text @467.61,1288,43.18,16 t="Warning"
+        generic @526.79,1256,37.91,48
+         progressbar #spinner-danger @533.75,1256,24,24 lb="Danger"
+          generic @543.35,1256,4.8,4.8
+          generic @550.13,1258.81,4.8,4.8
+          generic @552.95,1265.6,4.8,4.8
+          generic @550.13,1272.39,4.8,4.8
+          generic @543.35,1275.2,4.8,4.8
+          generic @536.56,1272.39,4.8,4.8
+          generic @533.75,1265.6,4.8,4.8
+          generic @536.56,1258.81,4.8,4.8
+         text @526.79,1288,37.91,16 t="Danger"
+      generic #spinner-tones:code @301,1316,758,36
+       button #spinner-tones:code:header @301,1316,758,36 lb="Code" tab
+        image #spinner-tones:code:header:chevron @313,1327,14,14 deco
+        text @335,1326,712,16 t="Code"
+       generic #spinner-tones:code:wrap @301,1352,758,0
+     generic #spinner-button @280,1397,800,180
+      generic @301,1418,758,42
+       heading @301,1418,758,22 t="In a button"
+       text @301,1442,758,18 t="A button that is busy draws its own spinner and ignores presses."
+      generic @301,1472,758,36
+       generic @301,1472,758,36
+        button #spinner-button-save @301,1472,98.2,36 lb="Saving" tab
+         progressbar #spinner-button-save:busy @317,1482,16,16 lb=""
+          generic @323.4,1482,3.2,3.2
+          generic @327.93,1483.87,3.2,3.2
+          generic @329.8,1488.4,3.2,3.2
+          generic @327.93,1492.93,3.2,3.2
+          generic @323.4,1494.8,3.2,3.2
+          generic @318.87,1492.93,3.2,3.2
+          generic @317,1488.4,3.2,3.2
+          generic @318.87,1483.87,3.2,3.2
+         text @341,1482,42.2,16 t="Saving"
+        button #spinner-button-sync @407.2,1472,106.35,36 lb="Syncing" tab
+         progressbar #spinner-button-sync:busy @423.2,1482,16,16 lb=""
+          generic @429.6,1482,3.2,3.2
+          generic @434.12,1483.87,3.2,3.2
+          generic @436,1488.4,3.2,3.2
+          generic @434.12,1492.93,3.2,3.2
+          generic @429.6,1494.8,3.2,3.2
+          generic @425.07,1492.93,3.2,3.2
+          generic @423.2,1488.4,3.2,3.2
+          generic @425.07,1483.87,3.2,3.2
+         text @447.2,1482,50.35,16 t="Syncing"
+      generic #spinner-button:code @301,1520,758,36
+       button #spinner-button:code:header @301,1520,758,36 lb="Code" tab
+        image #spinner-button:code:header:chevron @313,1531,14,14 deco
+        text @335,1530,712,16 t="Code"
+       generic #spinner-button:code:wrap @301,1556,758,0

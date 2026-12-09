@@ -1,12 +1,12 @@
 //! Status and feedback: what is loading, how far it has got, what state a thing is in, and what
 //! a place says when it has nothing, or when something is done.
 
-use weft::{Align, Builtin, Cx, El, col, icon, row};
+use weft::{Align, Builtin, Color, ColorExt, Cx, El, Path, Point, col, icon, row};
 use weft_kit::{
     Button, ButtonSize, ButtonVariant, ContextualSaveBar, EmptyState, LogoLoader,
     NotificationStack, ProgressBar, ProgressCircle, ResultKind, ResultView, Segmented, Skeleton,
-    Spinner, StackAlert, StatusIndicator, StatusSize, StatusState, Switch, Tag, TagSize, Text,
-    TextInk, TextInput, Tone, User, WorkflowState,
+    Spinner, SpinnerVariant, StackAlert, StatusIndicator, StatusSize, StatusState, Switch, Tag,
+    TagSize, Text, TextInk, TextInput, Tone, User, WorkflowState,
 };
 
 use super::{TONES, st, st_mut};
@@ -44,6 +44,22 @@ fn steppers(cx: &Cx, key: &str) -> El<App> {
 // ---------------------------------------------------------------------------------------------
 // Spinner
 
+/// Every style of the Spinner, with the name its caption shows and its size: a dot's diameter
+/// for Dots, the side of its square for the others.
+const SPINNER_STYLES: [(SpinnerVariant, &str, f32); 8] = [
+    (SpinnerVariant::Ring, "Ring", 32.0),
+    (SpinnerVariant::Dots, "Dots", 6.0),
+    (SpinnerVariant::Arc, "Arc", 32.0),
+    (SpinnerVariant::Bars, "Bars", 32.0),
+    (SpinnerVariant::Grid, "Grid", 32.0),
+    (SpinnerVariant::Orbit, "Orbit", 32.0),
+    (SpinnerVariant::Thinking, "Thinking", 32.0),
+    (SpinnerVariant::Shimmer, "Shimmer", 32.0),
+];
+
+/// The app's own brand colour, which the model-at-work spinners take with `ink`.
+const BRAND: u32 = 0x7C5CFF;
+
 pub fn spinner(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
     DocPage::of("spinner")
@@ -65,6 +81,68 @@ pub fn spinner(s: &App, cx: &Cx) -> El<App> {
             .description("Eight dots round a ring, lit in turn. size is the diameter.")
             .code(r#"Spinner::new("loading", "Loading").size(24.0).build(cx)"#)
             .note("Tools hear it as busy, named by its label. Reduced motion draws it still."),
+        )
+        .example(
+            Example::new(
+                "spinner-styles",
+                "Styles",
+                demos(cx).children(SPINNER_STYLES.into_iter().map(|(variant, name, px)| {
+                    captioned(
+                        cx,
+                        name,
+                        Spinner::new(format!("spinner-style-{}", name.to_lowercase()), "Loading")
+                            .variant(variant)
+                            .size(px)
+                            .build(cx),
+                    )
+                })),
+            )
+            .description("One Spinner in eight styles: pick the one that suits the wait.")
+            .code(
+                r#"Spinner::new("loading", "Loading")
+    .variant(SpinnerVariant::Orbit)
+    .size(32.0)
+    .build(cx)"#,
+            )
+            .note("Arc, Bars and Grid are quiet, modern defaults for a panel or a page.")
+            .note("Orbit swings three dots round tilted orbits, nearer and brighter in front.")
+            .note("Thinking and Shimmer are for a model at work: the tone and its neighbouring hues.")
+            .note("Each is a few shapes moved by transform and opacity; reduced motion holds them still."),
+        )
+        .example(
+            Example::new(
+                "spinner-model",
+                "A model at work",
+                demos(cx)
+                    .children([24.0, 40.0, 56.0].into_iter().map(|px| {
+                        captioned(
+                            cx,
+                            &format!("Thinking · {px} px"),
+                            Spinner::new(format!("spinner-thinking-{px}"), "Thinking")
+                                .variant(SpinnerVariant::Thinking)
+                                .size(px)
+                                .ink(Color::hex(BRAND))
+                                .build(cx),
+                        )
+                    }))
+                    .child(captioned(
+                        cx,
+                        "Shimmer · 32 px",
+                        Spinner::new("spinner-shimmer-brand", "Thinking")
+                            .variant(SpinnerVariant::Shimmer)
+                            .size(32.0)
+                            .ink(Color::hex(BRAND))
+                            .build(cx),
+                    )),
+            )
+            .description("Given the app's own colour, the orb and the dots take it and its neighbouring hues.")
+            .code(
+                r#"Spinner::new("thinking", "Thinking")
+    .variant(SpinnerVariant::Thinking)
+    .size(40.0)
+    .ink(brand)
+    .build(cx)"#,
+            ),
         )
         .example(
             Example::new(
@@ -987,6 +1065,24 @@ pub fn notification_stack(s: &App, cx: &Cx) -> El<App> {
 // ---------------------------------------------------------------------------------------------
 // LogoLoader
 
+/// The app's own drawing for the loader: a four-pointed spark with a small one at its shoulder,
+/// drawn here for the gallery, in a 24 px box.
+fn spark() -> Path {
+    let mut p = Path::new();
+    let star = |p: &mut Path, (cx, cy): (f32, f32), r: f32| {
+        let k = r * 0.16;
+        p.move_to(Point::new(cx, cy - r))
+            .quad_to(Point::new(cx + k, cy - k), Point::new(cx + r, cy))
+            .quad_to(Point::new(cx + k, cy + k), Point::new(cx, cy + r))
+            .quad_to(Point::new(cx - k, cy + k), Point::new(cx - r, cy))
+            .quad_to(Point::new(cx - k, cy - k), Point::new(cx, cy - r))
+            .close();
+    };
+    star(&mut p, (10.0, 13.0), 10.0);
+    star(&mut p, (19.5, 4.5), 4.0);
+    p
+}
+
 pub fn logo_loader(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
     let d = st(s);
@@ -1008,21 +1104,22 @@ pub fn logo_loader(s: &App, cx: &Cx) -> El<App> {
                             .build(cx),
                     )),
             )
-            .description("Four tiles in a square light one after another round it, then go out in the same order.")
+            .description("Each run the tiles' outlines draw on round the square, the tiles fill in, a sheen crosses them, and they fade to start again.")
             .code(r#"LogoLoader::new("splash", "Loading").size(48.0).tone(Tone::Success).build(cx)"#)
+            .note("A run lasts 2.4 s: draw 0.5 s a tile, fill 0.4 s, sheen 0.5 s, fade 0.4 s.")
             .note("While loading, tools hear a busy progress bar named by its label."),
         )
         .example(
             Example::new(
-                "logo-loader-mark",
-                "Your own mark",
+                "logo-loader-drawing",
+                "Your own drawing",
                 row()
                     .align(Align::Center)
                     .gap(t.spacing.s4)
                     .child(
                         LogoLoader::new("logo-loader-own", "Loading Weft")
-                            .mark(icon(Builtin::Sparkle).size(40.0).color(t.colors.accent).el())
-                            .size(40.0)
+                            .drawing(spark())
+                            .size(48.0)
                             .loading(d.logo_loading)
                             .build(cx),
                     )
@@ -1033,11 +1130,30 @@ pub fn logo_loader(s: &App, cx: &Cx) -> El<App> {
                             .build(cx),
                     ),
             )
-            .description("mark breathes the app's own drawing; loading(false) holds it still, as a picture.")
+            .description("drawing takes the app's own path: its outline draws on, it fills, the sheen crosses it. loading(false) holds it whole and still, as a picture.")
+            .code(
+                r#"LogoLoader::new("splash", "Loading Weft")
+    .drawing(logo_path())
+    .size(48.0)
+    .loading(s.loading)
+    .build(cx)"#,
+            ),
+        )
+        .example(
+            Example::new(
+                "logo-loader-mark",
+                "Your own mark",
+                demos(cx).child(
+                    LogoLoader::new("logo-loader-breath", "Loading Weft")
+                        .mark(icon(Builtin::Sparkle).size(40.0).color(t.colors.accent).el())
+                        .size(40.0)
+                        .build(cx),
+                ),
+            )
+            .description("mark breathes any element the app gives, a picture or an icon, in and out.")
             .code(
                 r#"LogoLoader::new("splash", "Loading Weft")
     .mark(icon(Builtin::Sparkle).size(40.0).el())
-    .loading(s.loading)
     .build(cx)"#,
             ),
         )

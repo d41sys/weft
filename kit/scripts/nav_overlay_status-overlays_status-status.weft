@@ -16,6 +16,10 @@ settle
 expect page-spinner w > 600
 expect-a11y spinner-ring-24 name = Loading
 expect spinner-ring-48 w = 48
+# Every style of the one Spinner: a square of 32 px, or a row of dots, and busy for tools.
+expect spinner-style-orbit w = 32
+expect spinner-style-dots h = 6
+expect-a11y spinner-style-thinking states contains busy
 snapshot nav_overlay_status-spinner-light
 
 # Skeleton: the switch swaps the placeholders for the content.
@@ -157,3 +161,4 @@ snapshot nav_overlay_status-logo-loader-light
 press logo-loader-loading
 settle
 expect-a11y logo-loader-own role = image
+expect logo-loader-own w = 48

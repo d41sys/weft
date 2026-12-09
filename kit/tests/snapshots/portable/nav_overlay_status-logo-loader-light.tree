@@ -115,10 +115,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 sc=0,0,0,17
    generic #content-top @272,60,816,0
-   generic @272,60,816,589
-    generic #page-logo-loader @280,68,800,573
+   generic @272,60,816,845
+    generic #page-logo-loader @280,68,800,829
      generic @280,68,800,95
       heading @280,68,800,34 t="LogoLoader"
       text @280,110,800,22 t="A mark that loads (Once UI's LogoLoader and LogoSpinner)."
@@ -131,58 +131,92 @@ generic @0,0,1100,900
          text @520.82,141,96.25,19 t="Once UI docs"
          image @619.58,142.01,16.97,16.97 deco
         generic @520.82,161,113.25,1
-     generic #logo-loader-tiles @280,187,800,246
+     generic #logo-loader-tiles @280,187,800,268
       generic @301,208,758,42
        heading @301,208,758,22 t="Tiles"
-       text @301,232,758,18 t="Four tiles in a square light one after another round it, then go out in the same order."
+       text @301,232,758,18 t="Each run the tiles' outlines draw on round the square, the tiles fill in, a sheen crosses them, and they fade to start again."
       generic @301,262,758,72
        generic @301,262,758,72
         generic @301,274,29.23,48
          progressbar #logo-loader-24 @303.61,274,24,24 lb="Loading"
-          generic #logo-loader-24:tile:0 @303.61,274,11,11
-          generic #logo-loader-24:tile:1 @316.61,274,11,11
-          generic #logo-loader-24:tile:2 @316.61,287,11,11
-          generic #logo-loader-24:tile:3 @303.61,287,11,11
+          generic @303.61,274,24,24
+           image #logo-loader-24:fill0:after @303.61,274,24,24 deco trim_end=1 trim_start=0
+           image #logo-loader-24:line0:after @303.61,274,24,24 deco trim_end=1 trim_start=0
+           image #logo-loader-24:fill1:after @303.61,274,24,24 deco trim_end=1 trim_start=0
+           image #logo-loader-24:line1:after @303.61,274,24,24 deco trim_end=1 trim_start=0
+           image #logo-loader-24:fill2:after @303.61,274,24,24 deco trim_end=1 trim_start=0
+           image #logo-loader-24:line2:after @303.61,274,24,24 deco trim_end=1 trim_start=0
+           image #logo-loader-24:fill3:after @303.61,274,24,24 deco trim_end=1 trim_start=0
+           image #logo-loader-24:line3:after @303.61,274,24,24 deco trim_end=1 trim_start=0
          text @301,306,29.23,16 t="24 px"
         generic @346.23,270,32,56
          progressbar #logo-loader-32 @346.23,270,32,32 lb="Loading"
-          generic #logo-loader-32:tile:0 @346.23,270,14.5,14.5
-          generic #logo-loader-32:tile:1 @363.73,270,14.5,14.5
-          generic #logo-loader-32:tile:2 @363.73,287.5,14.5,14.5
-          generic #logo-loader-32:tile:3 @346.23,287.5,14.5,14.5
+          generic @346.23,270,32,32
+           image #logo-loader-32:fill0:after @346.23,270,32,32 deco trim_end=1 trim_start=0
+           image #logo-loader-32:line0:after @346.23,270,32,32 deco trim_end=1 trim_start=0
+           image #logo-loader-32:fill1:after @346.23,270,32,32 deco trim_end=1 trim_start=0
+           image #logo-loader-32:line1:after @346.23,270,32,32 deco trim_end=1 trim_start=0
+           image #logo-loader-32:fill2:after @346.23,270,32,32 deco trim_end=1 trim_start=0
+           image #logo-loader-32:line2:after @346.23,270,32,32 deco trim_end=1 trim_start=0
+           image #logo-loader-32:fill3:after @346.23,270,32,32 deco trim_end=1 trim_start=0
+           image #logo-loader-32:line3:after @346.23,270,32,32 deco trim_end=1 trim_start=0
          text @347.68,310,29.09,16 t="32 px"
         generic @394.23,262,81.76,72
          progressbar #logo-loader-48 @411.11,262,48,48 lb="Loading"
-          generic #logo-loader-48:tile:0 @411.11,262,21.5,21.5
-          generic #logo-loader-48:tile:1 @437.61,262,21.5,21.5
-          generic #logo-loader-48:tile:2 @437.61,288.5,21.5,21.5
-          generic #logo-loader-48:tile:3 @411.11,288.5,21.5,21.5
+          generic @411.11,262,48,48
+           image #logo-loader-48:fill0:after @411.11,262,48,48 deco trim_end=1 trim_start=0
+           image #logo-loader-48:line0:after @411.11,262,48,48 deco trim_end=1 trim_start=0
+           image #logo-loader-48:fill1:after @411.11,262,48,48 deco trim_end=1 trim_start=0
+           image #logo-loader-48:line1:after @411.11,262,48,48 deco trim_end=1 trim_start=0
+           image #logo-loader-48:fill2:after @411.11,262,48,48 deco trim_end=1 trim_start=0
+           image #logo-loader-48:line2:after @411.11,262,48,48 deco trim_end=1 trim_start=0
+           image #logo-loader-48:fill3:after @411.11,262,48,48 deco trim_end=1 trim_start=0
+           image #logo-loader-48:line3:after @411.11,262,48,48 deco trim_end=1 trim_start=0
          text @394.23,318,81.76,16 t="48 px · success"
-      generic @301,346,758,18
+      generic @301,346,758,40
        generic @301,346,758,18
         text @301,346,7.31,18 t="•"
-        text @316.31,346,742.69,18 t="While loading, tools hear a busy progress bar named by its label."
-      generic #logo-loader-tiles:code @301,376,758,36
-       button #logo-loader-tiles:code:header @301,376,758,36 lb="Code" tab
-        image #logo-loader-tiles:code:header:chevron @313,387,14,14 deco
-        text @335,386,712,16 t="Code"
-       generic #logo-loader-tiles:code:wrap @301,412,758,0
-     generic #logo-loader-mark @280,457,800,184
-      generic @301,478,758,42
-       heading @301,478,758,22 t="Your own mark"
-       text @301,502,758,18 t="mark breathes the app's own drawing; loading(false) holds it still, as a picture."
-      generic @301,532,758,40
-       generic @301,532,758,40
-        progressbar #logo-loader-own @301,532,40,40 lb="Loading Weft"
-         image @301,532,40,40 deco
-        switch #logo-loader-loading @357,542,101.58,20 lb="Loading" ck tab
-         generic @357,542,36,20
-          generic #logo-loader-loading:pre @360,552,16,0
-          generic #logo-loader-loading:knob @376,545,14,14
-          generic #logo-loader-loading:post @390,552,0,0
-         text @401,542.5,57.58,19 t="Loading"
-      generic #logo-loader-mark:code @301,584,758,36
-       button #logo-loader-mark:code:header @301,584,758,36 lb="Code" tab
-        image #logo-loader-mark:code:header:chevron @313,595,14,14 deco
-        text @335,594,712,16 t="Code"
-       generic #logo-loader-mark:code:wrap @301,620,758,0
+        text @316.31,346,742.69,18 t="A run lasts 2.4 s: draw 0.5 s a tile, fill 0.4 s, sheen 0.5 s, fade 0.4 s."
+       generic @301,368,758,18
+        text @301,368,7.31,18 t="•"
+        text @316.31,368,742.69,18 t="While loading, tools hear a busy progress bar named by its label."
+      generic #logo-loader-tiles:code @301,398,758,36
+       button #logo-loader-tiles:code:header @301,398,758,36 lb="Code" tab
+        image #logo-loader-tiles:code:header:chevron @313,409,14,14 deco
+        text @335,408,712,16 t="Code"
+       generic #logo-loader-tiles:code:wrap @301,434,758,0
+     generic #logo-loader-drawing @280,479,800,210
+      generic @301,500,758,60
+       heading @301,500,758,22 t="Your own drawing"
+       text @301,524,758,36 t="drawing takes the app's own path: its outline draws on, it fills, the sheen crosses it. loading(false) holds it whole and still, as a picture."
+      generic @301,572,758,48
+       generic @301,572,758,48
+        progressbar #logo-loader-own @301,572,48,48 lb="Loading Weft"
+         generic @301,572,48,48
+          image #logo-loader-own:fill0:after @301,572,48,48 deco trim_end=1 trim_start=0
+          image #logo-loader-own:line0:after @301,572,48,48 deco trim_end=1 trim_start=0
+        switch #logo-loader-loading @365,586,101.58,20 lb="Loading" ck tab
+         generic @365,586,36,20
+          generic #logo-loader-loading:pre @368,596,16,0
+          generic #logo-loader-loading:knob @384,589,14,14
+          generic #logo-loader-loading:post @398,596,0,0
+         text @409,586.5,57.58,19 t="Loading"
+      generic #logo-loader-drawing:code @301,632,758,36
+       button #logo-loader-drawing:code:header @301,632,758,36 lb="Code" tab
+        image #logo-loader-drawing:code:header:chevron @313,643,14,14 deco
+        text @335,642,712,16 t="Code"
+       generic #logo-loader-drawing:code:wrap @301,668,758,0
+     generic #logo-loader-mark @280,713,800,184
+      generic @301,734,758,42
+       heading @301,734,758,22 t="Your own mark"
+       text @301,758,758,18 t="mark breathes any element the app gives, a picture or an icon, in and out."
+      generic @301,788,758,40
+       generic @301,788,758,40
+        progressbar #logo-loader-breath @301,788,40,40 lb="Loading Weft"
+         generic #logo-loader-breath:still @301,788,40,40
+          image @301,788,40,40 deco
+      generic #logo-loader-mark:code @301,840,758,36
+       button #logo-loader-mark:code:header @301,840,758,36 lb="Code" tab
+        image #logo-loader-mark:code:header:chevron @313,851,14,14 deco
+        text @335,850,712,16 t="Code"
+       generic #logo-loader-mark:code:wrap @301,876,758,0

@@ -171,7 +171,7 @@ generic @0,0,1100,900 hov
     generic #page-navigation-rail @280,68,800,1138
      generic @280,68,800,92
       heading @280,68,800,34 t="NavigationRail"
-      text @280,110,800,22 t="A vertical rail of destinations with an active pill, or a compact 44 px strip of icons."
+      text @280,110,800,22 t="A vertical rail of destinations as rounded tiles with a sliding mark, or a compact 44 px strip of icons."
       generic @280,140,800,20
        generic @280,140,74.33,20
         text @289,143,56.33,14 t="Navigation"
@@ -179,30 +179,31 @@ generic @0,0,1100,900 hov
      generic #navigation-rail-basic @280,184,800,524
       generic @301,205,758,42
        heading @301,205,758,22 t="Labelled"
-       text @301,229,758,18 t="A vertical rail of destinations, the active one on a pill."
+       text @301,229,758,18 t="A vertical rail of destinations, each a rounded tile; the mark of the active one slides to the next."
       generic @301,259,758,350
        generic @301,259,758,350
         generic @301,259,758,320
          navigation #navigation-rail-app @301,259,68,320 lb="Sections"
-          button #navigation-rail-app:r:inbox @308,266,54,53 lb="Inbox, 3" tab
-           generic @313,270,44,28
-            image @327,276,16,16 deco
-            generic @335,263,24,24
-             generic @337,265,20,20
-              text @343.5,268,7,14 t="3"
-           text @320.52,301,28.95,14 t="Inbox"
-          button #navigation-rail-app:r:code @308,323,54,53 lb="Code" tab
-           generic @313,327,44,28
-            image @327,333,16,16 deco
-           text @321.01,358,27.97,14 t="Code"
-          button #navigation-rail-app:r:ship @308,380,54,53 lb="Ship" tab
-           generic @313,384,44,28
-            image @327,390,16,16 deco
-           text @323.18,415,23.63,14 t="Ship"
-          button #navigation-rail-app:r:prefs @308,437,54,53 lb="Prefs" tab
-           generic @313,441,44,28
-            image @327,447,16,16 deco
-           text @321.28,472,27.43,14 t="Prefs"
+          button #navigation-rail-app:r:inbox @308,266,54,50 lb="Inbox, 3" tab
+           generic @327,274,16,16
+            image @327,274,16,16 deco
+            generic @337,266,24,24
+             generic @339,268,20,20
+              text @345.5,271,7,14 t="3"
+           text @320.52,294,28.95,14 t="Inbox"
+          button #navigation-rail-app:r:code @308,318,54,50 lb="Code" tab
+           generic @327,326,16,16
+            image @327,326,16,16 deco
+           text @321.01,346,27.97,14 t="Code"
+          button #navigation-rail-app:r:ship @308,370,54,50 lb="Ship" tab
+           generic @308,370,54,50
+           generic @327,378,16,16
+            image @327,378,16,16 deco
+           text @323.18,398,23.63,14 t="Ship"
+          button #navigation-rail-app:r:prefs @308,422,54,50 lb="Prefs" tab
+           generic @327,430,16,16
+            image @327,430,16,16 deco
+           text @321.28,450,27.43,14 t="Prefs"
          generic @381,259,678,320
           text @402,280,636,18 t="The ship view"
         text #navigation-rail-note @301,591,758,18 t="Destination: ship"
@@ -227,24 +228,20 @@ generic @0,0,1100,900 hov
            button #navigation-rail-ide:r:files @307,795,32,32 lb="Explorer" ck tab
             image @316,804,14,14 deco
           generic @302,832,42,34
-           generic @302,839,2.5,20
            button #navigation-rail-ide:r:git @307,833,32,32 lb="Source control, 4" ck=false tab
             image @316,842,14,14 deco
             generic @324,827,20,20
              generic @326,829,16,16
               text @330.67,831,6.66,12 t="4"
           generic @302,870,42,34
-           generic @302,877,2.5,20
            button #navigation-rail-ide:r:search @307,871,32,32 lb="Search" ck=false tab
             image @316,880,14,14 deco
           generic @302,908,42,34
-           generic @302,915,2.5,20
            button #navigation-rail-ide:r:run @307,909,32,32 lb="Run and debug" ck=false tab
             image @316,918,14,14 deco
          generic @302,948,42,112
          generic @302,1066,42,34
           generic @302,1066,42,34
-           generic @302,1073,2.5,20
            button #navigation-rail-ide:r:prefs @307,1067,32,32 lb="Settings" ck=false tab
             image @316,1076,14,14 deco
         generic @357,787,702,320

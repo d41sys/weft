@@ -149,7 +149,7 @@ generic @0,0,1100,900 hov
      text @31,1939,188,16 t="Blocks"
      image @227,1940,14,14 deco
     generic #nav:group:blocks:wrap @21,1965,230,0
- generic #content @272,12,816,876
+ generic #content @272,12,816,876 hov
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,672,18 t="Navigation / Breadcrumbs"
    radiogroup #theme @952,14,92,32 lb="Appearance"
@@ -165,10 +165,10 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,374
-    generic #page-breadcrumbs @280,68,800,358
+   generic @272,60,816,396 hov
+    generic #page-breadcrumbs @280,68,800,380 hov
      generic @280,68,800,94
       heading @280,68,800,34 t="Breadcrumbs"
       text @280,110,800,22 t="A path of links with a chevron between them."
@@ -181,16 +181,16 @@ generic @0,0,1100,900 hov
          text @509.3,141,93.84,18 t="Once UI docs"
          image @605.66,141.51,16.97,16.97 deco
         generic @509.3,160,110.84,1
-     generic #breadcrumbs-basic @280,186,800,240
+     generic #breadcrumbs-basic @280,186,800,262 hov
       generic @301,207,758,42
        heading @301,207,758,22 t="Basic"
        text @301,231,758,18 t="A path of links; the last is where the person is, not a link."
-      generic @301,261,758,66
-       generic @301,261,758,66
-        navigation #breadcrumbs-path @301,261,758,22 lb="Breadcrumb"
-         link #breadcrumbs-path:0 @301,262,40.53,20 lb="Home" tab
-          generic @303,263,36.53,16
-           text @303,263,36.53,16 t="Home"
+      generic @301,261,758,66 hov
+       generic @301,261,758,66 hov
+        navigation #breadcrumbs-path @301,261,758,22 lb="Breadcrumb" hov
+         link #breadcrumbs-path:0 @301,262,40.53,20 lb="Home" hov tab
+          generic @303,263,36.53,16 hov
+           text @303,263,36.53,16 t="Home" hov
           generic @303,280,36.53,1
          image @347.53,266,12,12 deco
          link #breadcrumbs-path:1 @365.53,262,55.02,20 lb="Projects" tab
@@ -205,12 +205,15 @@ generic @0,0,1100,900 hov
           image @313,304,14,14 deco
           text @333,303,64.63,16 t="Go deeper"
          text #breadcrumbs-note @421.63,302,56.63,18 t="Into Atlas"
-      generic @301,339,758,18
+      generic @301,339,758,40
        generic @301,339,758,18
         text @301,339,6.06,18 t="•"
         text @315.06,339,743.94,18 t="Each crumb is keyed <key>:<n>; tools hear the last as the current place."
-      generic #breadcrumbs-basic:code @301,369,758,36
-       button #breadcrumbs-basic:code:header @301,369,758,36 lb="Code" tab
-        image #breadcrumbs-basic:code:header:chevron @313,380,14,14 deco
-        text @335,379,712,16 t="Code"
-       generic #breadcrumbs-basic:code:wrap @301,405,758,0
+       generic @301,361,758,18
+        text @301,361,6.06,18 t="•"
+        text @315.06,361,743.94,18 t="No underline: a crumb's words strengthen under the pointer instead."
+      generic #breadcrumbs-basic:code @301,391,758,36
+       button #breadcrumbs-basic:code:header @301,391,758,36 lb="Code" tab
+        image #breadcrumbs-basic:code:header:chevron @313,402,14,14 deco
+        text @335,401,712,16 t="Code"
+       generic #breadcrumbs-basic:code:wrap @301,427,758,0

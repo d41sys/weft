@@ -63,6 +63,7 @@ expect page-navigation-rail w > 600
 press navigation-rail-app:r:ship
 settle
 expect navigation-rail-note text = "Destination: ship"
+expect-a11y navigation-rail-app:r:ship states contains selected
 snapshot nav_overlay_status-navigation-rail-light
 
 # HeaderMenu: a group's dropdown on the wide bar, then the panel of the narrow one.
@@ -101,7 +102,13 @@ expect-missing breadcrumbs-path:2
 press breadcrumbs-deeper
 settle
 expect breadcrumbs-note text = "Into Atlas"
+# No underline: a crumb under the pointer only strengthens its words.
+hover breadcrumbs-path:0
+settle
+expect breadcrumbs-path:0 hovered = true
 snapshot nav_overlay_status-breadcrumbs-light
+move 1 1
+settle
 
 press nav:/navigation/pagination
 settle
@@ -184,7 +191,10 @@ expect page-steps w > 600
 press steps-next
 settle
 expect steps-note text = "Step 3 of 4: Plan"
+# The track behind each done step has filled to the next one.
+expect steps-signup:line1 w > 50
 press steps-signup:st0
 settle
 expect steps-note text = "Step 1 of 4: Account"
+expect steps-signup:line0 w = 0
 snapshot nav_overlay_status-steps-light
