@@ -1,5 +1,5 @@
-//! AiMascot: no frames while idle or under reduced motion, frames while it works, and its
-//! status words told when the state changes.
+//! AiMascot: it moves on the renderer's clock, so the view never runs for its motion; under
+//! reduced motion it settles still; and its status words are told when the state changes.
 
 use weft::{Cx, El, Runtime, col};
 use weft_kit::{AiMascot, MascotState};
@@ -35,26 +35,33 @@ fn runtime(state: MascotState, reduced: bool) -> Runtime<Ui> {
 }
 
 #[test]
-fn idle_asks_for_no_frames_and_working_does() {
-    let rt = runtime(MascotState::Idle, false);
-    assert_eq!(rt.timer_delay(), None);
-    assert!(!rt.is_animating());
-
-    let mut rt = runtime(MascotState::Thinking, false);
-    let delay = rt.timer_delay().expect("a thinking mascot moves");
-    assert!(delay <= 1.0 / 24.0 + 1e-4);
-    let runs = rt.stats().views_run;
-    rt.advance(0.1);
+fn it_moves_without_running_the_view() {
+    let mut rt = runtime(MascotState::Idle, false);
+    rt.update(|s, _| s.state = MascotState::Thinking);
     rt.frame();
-    assert!(
-        rt.stats().views_run > runs,
-        "the view runs again as it moves"
+    assert!(rt.is_animating(), "a thinking mascot moves");
+    assert_eq!(rt.timer_delay(), None, "no timer runs the view for it");
+    let runs = rt.stats().views_run;
+    for _ in 0..5 {
+        rt.advance(0.4);
+        rt.frame();
+    }
+    assert!(rt.is_animating(), "it keeps moving while it thinks");
+    assert_eq!(
+        rt.stats().views_run,
+        runs,
+        "the view does not run for the motion"
     );
 }
 
 #[test]
-fn reduced_motion_holds_a_still_pose() {
-    let rt = runtime(MascotState::Speaking, true);
+fn reduced_motion_settles_still() {
+    let mut rt = runtime(MascotState::Idle, true);
+    rt.update(|s, _| s.state = MascotState::Speaking);
+    rt.frame();
+    rt.advance(2.0);
+    rt.frame();
+    assert!(!rt.is_animating());
     assert_eq!(rt.timer_delay(), None);
 }
 
