@@ -5,12 +5,12 @@ use std::rc::Rc;
 
 use weft::{
     Act, Cross, Cx, El, Icon, Key, KeyEvent, Nav, Placement, Point, Popup, Rect, Role, Side, col,
-    overlay, text,
+    overlay,
 };
 
 use crate::divider::Divider;
-use crate::look::{Action, overlay_border, popover_enter, popover_exit};
-use crate::option_row::OptionRow;
+use crate::look::{Action, popover_enter, popover_exit};
+use crate::option_row::{OptionHeading, OptionRow, menu_surface};
 
 /// Open-position state for a [`ContextMenu`] stored in application state `S`.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -214,22 +214,18 @@ fn menu_panel<S: 'static>(
     close: &Action<S>,
 ) -> El<S> {
     let t = cx.theme();
-    let c = &t.colors;
+    // Every row keeps the column for a check or a picture when any row has one, so the words of
+    // the whole menu, and its headings, start at one place.
     let lead = items.iter().any(|i| {
         matches!(
             i.kind,
             MenuKind::Item {
-                checked: Some(true),
+                checked: Some(_),
                 ..
             } | MenuKind::Item { icon: Some(_), .. }
         )
     });
-    let mut panel = col()
-        .pad(t.spacing.s1)
-        .fill(c.raised)
-        .border(1.0, overlay_border(t))
-        .radius(t.radii.medium)
-        .min_w(160.0);
+    let mut panel = menu_surface(t, col());
     for (i, item) in items.into_iter().enumerate() {
         let (icon, hint, tag, checked, danger, disabled, submenu, on_press) = match item.kind {
             MenuKind::Separator => {
@@ -241,14 +237,7 @@ fn menu_panel<S: 'static>(
                 continue;
             }
             MenuKind::Heading => {
-                panel = panel.child(
-                    text(item.label)
-                        .role(Role::Heading)
-                        .pad_xy(t.spacing.s2 + 2.0, t.spacing.s1)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.semibold)
-                        .color(c.text_muted),
-                );
+                panel = panel.child(OptionHeading::new(item.label).lead_slot(lead).build(cx));
                 continue;
             }
             MenuKind::Item {
@@ -277,6 +266,7 @@ fn menu_panel<S: 'static>(
         };
         let mut opt = OptionRow::new(ikey.as_str(), item.label.clone())
             .role(Role::MenuItem)
+            .in_menu(true)
             .focusable(!disabled)
             .highlighted(lit)
             .lead_slot(lead)

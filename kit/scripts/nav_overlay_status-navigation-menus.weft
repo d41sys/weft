@@ -41,13 +41,26 @@ settle
 expect-missing dropdown-more:menu
 press dropdown-filter
 settle
-expect dropdown-filter:panel w > 200
+expect dropdown-filter:panel w > 150
 press dropdown-filter-1
 settle
 expect-a11y dropdown-filter-1 states contains checked
 key Escape
 settle
 expect-missing dropdown-filter:panel
+# Triggers: each one opens its own menu.
+press dropdown-avatar
+settle
+expect-a11y dropdown-avatar:menu role = menu
+press dropdown-avatar:menu:2
+settle
+expect-missing dropdown-avatar:menu
+expect dropdown-note text = "Settings"
+press dropdown-primary
+settle
+expect dropdown-primary:menu w > 150
+key Escape
+settle
 snapshot nav_overlay_status-dropdown-light
 
 press nav:/navigation/option

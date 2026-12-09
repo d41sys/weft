@@ -452,7 +452,7 @@ pub use ops_alarms::{
     Alarm, AlarmCounts, AlarmFilter, AlarmList, AlarmMark, AlarmPriority, AlarmState, Annunciator,
     ConfirmButton, acknowledge_alarm, count_alarms, filter_alarms, needs_acknowledge, sort_alarms,
 };
-pub use option_row::OptionRow;
+pub use option_row::{OptionHeading, OptionRow};
 pub use org_chart::{OrgChart, OrgNode, OrgNodeLayout, layout_org_tree};
 pub use page::Page;
 pub use page_tabs::{PageTab, PageTabs, PageTabsLook, PageTabsModel};
@@ -668,7 +668,7 @@ pub mod primitives {
         Annunciator, ConfirmButton, acknowledge_alarm, count_alarms, filter_alarms,
         needs_acknowledge, sort_alarms,
     };
-    pub use crate::option_row::OptionRow;
+    pub use crate::option_row::{OptionHeading, OptionRow};
     pub use crate::page_tabs::{PageTab, PageTabs, PageTabsLook, PageTabsModel};
     pub use crate::pagination::Pagination;
     pub use crate::persona::{Presence, User, UserSize, derive_initials};

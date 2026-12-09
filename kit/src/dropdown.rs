@@ -8,6 +8,7 @@ use weft::{Align, Builtin, Cross, Cx, El, Key, Placement, Popup, Role, Side, ove
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::context_menu::{MenuOption, dropdown_menu};
 use crate::look::{Action, PRESS_SCALE, overlay_surface, pressable};
+use crate::option_row::{MENU_MIN_W, menu_inset};
 
 /// Whether a [`Dropdown`] is open, for an app that keeps it in its state.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -302,7 +303,8 @@ impl<S: 'static> Dropdown<S> {
                             .gap(4.0),
                     )
                     .press_through(true)
-                    .pad(t.spacing.s1)
+                    .pad(menu_inset(t))
+                    .min_w(MENU_MIN_W)
                     .on_dismiss_with(move |s, a| close(s, a))
                     .child(*content),
             ),

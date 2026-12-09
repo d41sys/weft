@@ -176,11 +176,12 @@ generic @0,0,1100,900
        generic @280,141,75.3,20
         text @289,144.5,57.3,13 t="Navigation"
        text @363.3,143,129.2,16 t="weft_kit::OptionRow"
-       link #page-option:once-ui @500.5,140,114.84,22 lb="Once UI docs" tab
-        generic @502.5,141,110.84,18
-         text @502.5,141,93.84,18 t="Once UI docs"
-         image @598.86,141.51,16.97,16.97 deco
-        generic @502.5,160,110.84,1
+       text @500.5,143,156.4,16 t="weft_kit::OptionHeading"
+       link #page-option:once-ui @664.89,140,114.84,22 lb="Once UI docs" tab
+        generic @666.89,141,110.84,18
+         text @666.89,141,93.84,18 t="Once UI docs"
+         image @763.25,141.51,16.97,16.97 deco
+        generic @666.89,160,110.84,1
      generic #option-parts @280,186,800,440
       generic @301,207,758,42
        heading @301,207,758,22 t="Parts of a row"
