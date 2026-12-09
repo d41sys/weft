@@ -893,50 +893,79 @@ pub fn confirm_button(s: &App, cx: &Cx) -> El<App> {
 
 pub fn hold_to_confirm(s: &App, cx: &Cx) -> El<App> {
     let m = model(s);
+    let t = cx.theme();
     DocPage::of("hold-to-confirm")
         .example(
             Example::new(
                 "hold-to-confirm-basic",
-                "Basic",
+                "Hold to confirm",
                 col()
                     .w_full()
-                    .gap(cx.theme().spacing.s3)
+                    .gap(t.spacing.s3)
                     .align(Align::Start)
                     .child(
-                        HoldToConfirm::new("hold-to-confirm-purge", "Press to purge", "Purged", m.hold)
-                            .on_step(|s: &mut App, _| {
-                                let m = st(s);
-                                m.hold = if m.hold >= 0.99 { 0.0 } else { (m.hold + 0.34).min(1.0) };
-                                let pct = (m.hold * 100.0).round() as u32;
-                                say(s, "hold-to-confirm", format!("Progress: {pct}%"));
-                            })
-                            .build(cx),
+                        row()
+                            .gap(t.spacing.s2)
+                            .align(Align::Center)
+                            .child(
+                                HoldToConfirm::new("hold-to-confirm-purge", "Hold to purge", "Purged")
+                                    .holding(m.holding)
+                                    .confirmed(m.purged)
+                                    .on_hold(|s: &mut App, _, on| {
+                                        let m = st(s);
+                                        m.holding = on;
+                                        if !on && !m.purged {
+                                            say(s, "hold-to-confirm", "Let go too soon");
+                                        } else if on {
+                                            say(s, "hold-to-confirm", "Holding");
+                                        }
+                                    })
+                                    .on_confirm(|s: &mut App, _| {
+                                        let m = st(s);
+                                        m.holding = false;
+                                        m.purged = true;
+                                        say(s, "hold-to-confirm", "Purged");
+                                    })
+                                    .build(cx),
+                            )
+                            .child(
+                                Button::new("hold-to-confirm-reset", "Reset")
+                                    .variant(ButtonVariant::Ghost)
+                                    .disabled(!m.purged)
+                                    .on_press(|s: &mut App, _| {
+                                        st(s).purged = false;
+                                        say(s, "hold-to-confirm", "Hold the button for 1.2 s.");
+                                    })
+                                    .build(cx),
+                            ),
                     )
-                    .child(note(s, cx, "hold-to-confirm", "Progress: 0%")),
+                    .child(note(s, cx, "hold-to-confirm", "Hold the button for 1.2 s.")),
             )
-            .description("Each press fills it further; full, it locks in the confirmation.")
+            .description("Hold it down: the fill sweeps across, and the action is confirmed when it reaches the end. Let go early and it springs back.")
             .code(
-                r#"HoldToConfirm::new("purge", "Press to purge", "Purged", s.progress)
-    .on_step(|s: &mut App, _| s.progress = (s.progress + 0.34).min(1.0))
+                r#"HoldToConfirm::new("purge", "Hold to purge", "Purged")
+    .holding(s.holding)
+    .confirmed(s.purged)
+    .on_hold(|s: &mut App, _, on| s.holding = on)
+    .on_confirm(|s: &mut App, _| { s.holding = false; s.purged = true })
     .build(cx)"#,
             )
-            .note("The app owns the progress: step it per press, or from a timer while the button is held."),
+            .note("From the keyboard, Enter or Space starts the hold and Escape lets go."),
         )
         .example(
             Example::new(
                 "hold-to-confirm-states",
-                "Progress",
-                demos(cx).children([0.0, 0.5, 1.0].iter().enumerate().map(|(i, p)| {
-                    HoldToConfirm::new(
-                        format!("hold-to-confirm-at-{i}"),
-                        "Wipe disk",
-                        "Wiped",
-                        *p,
-                    )
-                    .build(cx)
-                })),
+                "States",
+                demos(cx)
+                    .child(HoldToConfirm::new("hold-to-confirm-idle", "Wipe disk", "Wiped").build(cx))
+                    .child(
+                        HoldToConfirm::new("hold-to-confirm-done", "Wipe disk", "Wiped")
+                            .confirmed(true)
+                            .build(cx),
+                    ),
             )
-            .code(r#"HoldToConfirm::new("wipe", "Wipe disk", "Wiped", 0.5).build(cx)"#),
+            .code(r#"HoldToConfirm::new("wipe", "Wipe disk", "Wiped").duration(2.0).confirmed(s.wiped).build(cx)"#)
+            .note("duration sets how long it must be held; 1.2 s unless told otherwise."),
         )
         .build(s, cx)
 }

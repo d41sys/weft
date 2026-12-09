@@ -19,7 +19,7 @@ use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, held_surface, hover_surface, pressable, quick, tone_color, tone_ink, tone_tint,
+    Action, Handler, held_surface, hover_surface, pressable, quick, tone_color, tone_ink,
 };
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::{Tag, TagSize};
@@ -1706,25 +1706,17 @@ impl<S: 'static> ConfirmButton<S> {
             }
         }
 
-        let armed_tint = tone_tint(t, self.tone);
+        // Armed, the pair stands where the trigger stood, at the trigger's height: no frame
+        // round it to make the row grow. It pops in, and leaves at once when disarmed.
         row()
             .key(format!("{k}:armed"))
             .role(Role::Group)
             .label(format!("Confirm {}", self.label))
             .shrink(0.0)
-            .pad(3.0)
+            .h(h)
             .gap(6.0)
             .align(Align::Center)
-            .radius(radius + 3.0)
-            .fill(c.raised.mix(armed_tint.with_alpha(1.0), armed_tint.a * 0.7))
-            .border(
-                1.0,
-                if self.tone == Tone::Neutral || self.tone == Tone::Accent {
-                    c.line_strong
-                } else {
-                    tone_color(t, self.tone).with_alpha(if dark { 0.45 } else { 0.35 })
-                },
-            )
+            .enter(crate::look::popover_enter(t))
             .child(pressable(t, confirm_btn, self.disabled))
             .child(pressable(t, cancel_btn, self.disabled))
     }

@@ -295,9 +295,11 @@ impl<S: 'static> ToggleGroup<S> {
     }
 }
 
-/// The frame of an attached strip of buttons: raised, a line round it, its corners clipped.
+/// The frame of an attached strip of buttons: raised, a line round it, its corners clipped. It
+/// is as wide as its buttons: in a column it sits at the start instead of stretching across.
 fn attach<S>(t: &weft::Theme, strip: El<S>) -> El<S> {
     strip
+        .align_self(Align::Start)
         .fill(t.colors.raised)
         .border(1.0, t.colors.line)
         .radius(t.radii.medium)

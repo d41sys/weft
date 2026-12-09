@@ -6,10 +6,11 @@ use std::f32::consts::{FRAC_PI_2, PI, TAU};
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Family, Key, Path, Point, Rect, Role, TextAlign, col, el,
-    icon, path, row, text,
+    Act, Align, Builtin, Color, Cx, DragEvent, DragPhase, El, Family, Key, KeyEvent, Path, Point,
+    Rect, Role, TextAlign, col, el, icon, path, row, text,
 };
 
+use crate::button::ButtonSize;
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{
@@ -773,39 +774,75 @@ impl<S: 'static> DownloadButton<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 6. HoldToConfirm (Progressive Destructive Confirmation Button)
+// 6. HoldToConfirm (press and hold to confirm)
 // ---------------------------------------------------------------------------
 
-/// Tactile multi-step / hold confirmation button for destructive or high-stakes
-/// actions, filling progressively across clicks/holds before locking in confirmation.
+/// A button for a destructive action that asks to be held: while the pointer holds it down a
+/// fill sweeps across it for [`HoldToConfirm::duration`], and the action is confirmed when the
+/// sweep ends; let go early and the fill springs back. From the keyboard, Enter or Space starts
+/// the hold and Escape (or leaving it) lets go.
+///
+/// The app keeps two flags: whether it is held ([`HoldToConfirm::on_hold`] reports the button
+/// going down and up) and whether it is confirmed ([`HoldToConfirm::on_confirm`] runs when a hold
+/// lasts the whole time; set `confirmed` there).
 pub struct HoldToConfirm<S> {
     key: Key,
     label: String,
     confirmed_label: String,
-    progress: f32,
-    on_step: Option<Action<S>>,
+    holding: bool,
+    confirmed: bool,
+    seconds: f32,
+    on_hold: Option<Handler<S, bool>>,
+    on_confirm: Option<Action<S>>,
 }
 
 impl<S: 'static> HoldToConfirm<S> {
-    /// Creates a progressive confirmation button with `progress` (`0.0..=1.0`).
+    /// A button named `label` that reads `confirmed_label` once it is confirmed.
     pub fn new(
         key: impl Into<Key>,
         label: impl Into<String>,
         confirmed_label: impl Into<String>,
-        progress: f32,
     ) -> HoldToConfirm<S> {
         HoldToConfirm {
             key: key.into(),
             label: label.into(),
             confirmed_label: confirmed_label.into(),
-            progress: progress.clamp(0.0, 1.0),
-            on_step: None,
+            holding: false,
+            confirmed: false,
+            seconds: 1.2,
+            on_hold: None,
+            on_confirm: None,
         }
     }
 
-    /// Called when pressing to advance confirmation progress (or reset once complete).
-    pub fn on_step(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
-        self.on_step = Some(Rc::new(f));
+    /// Whether the button is held now.
+    pub fn holding(mut self, on: bool) -> Self {
+        self.holding = on;
+        self
+    }
+
+    /// Whether the action has been confirmed: the button stays full and shows the confirmed
+    /// words.
+    pub fn confirmed(mut self, on: bool) -> Self {
+        self.confirmed = on;
+        self
+    }
+
+    /// How long it must be held, in seconds (1.2 unless told otherwise).
+    pub fn duration(mut self, seconds: f32) -> Self {
+        self.seconds = seconds.max(0.1);
+        self
+    }
+
+    /// Runs with `true` when the hold starts and `false` when it is let go.
+    pub fn on_hold(mut self, f: impl Fn(&mut S, &mut Act, bool) + 'static) -> Self {
+        self.on_hold = Some(Rc::new(f));
+        self
+    }
+
+    /// Runs when a hold has lasted the whole duration.
+    pub fn on_confirm(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
+        self.on_confirm = Some(Rc::new(f));
         self
     }
 
@@ -813,20 +850,32 @@ impl<S: 'static> HoldToConfirm<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let done = self.progress >= 0.99;
+        let key = self.key.as_str().to_string();
+        let done = self.confirmed;
+        let lit = done || self.holding;
+        let full: f32 = if lit { 1.0 } else { 0.0 };
+        let ink = if lit {
+            tone_ink(t, Tone::Danger)
+        } else {
+            c.text_strong
+        };
         let display = if done {
             self.confirmed_label
-        } else if self.progress > 0.01 {
-            format!("Confirming… {}%", (self.progress * 100.0).round() as u32)
         } else {
             self.label
         };
-
+        // While held the fill runs across at an even pace for the whole duration; let go, it
+        // springs back.
+        let sweep = if self.holding && !done {
+            weft::motion::Motion::linear(self.seconds)
+        } else {
+            gentle(t)
+        };
         let mut btn = el()
             .key(self.key)
             .role(Role::Button)
             .label(display.clone())
-            .h(34.0)
+            .h(ButtonSize::Medium.height())
             .min_w(168.0)
             .fill(if done {
                 tone_tint(t, Tone::Danger)
@@ -839,14 +888,7 @@ impl<S: 'static> HoldToConfirm<S> {
                 hover_surface(t, c.sunken)
             })
             .pressed_scale(crate::look::PRESS_SCALE)
-            .border(
-                1.0,
-                if self.progress > 0.01 {
-                    c.danger
-                } else {
-                    c.line_strong
-                },
-            )
+            .border(1.0, if lit { c.danger } else { c.line_strong })
             .radius(t.radii.medium)
             .clip()
             .animate(quick(t))
@@ -857,45 +899,80 @@ impl<S: 'static> HoldToConfirm<S> {
                     .top(0.0)
                     .right(0.0)
                     .bottom(0.0)
+                    .a11y_hidden(true)
                     .child(
-                        el().w(0.0)
-                            .grow(self.progress.max(0.0001))
+                        el().key(format!("{key}:fill"))
+                            .w(0.0)
+                            .grow(full.max(0.0001))
                             .h_full()
                             .fill(c.danger.with_alpha(if done { 0.25 } else { 0.18 }))
-                            .animate(gentle(t)),
+                            .animate(sweep),
                     )
-                    .child(el().w(0.0).grow((1.0 - self.progress).max(0.0001))),
+                    .child(
+                        el().key(format!("{key}:rest"))
+                            .w(0.0)
+                            .grow((1.0 - full).max(0.0001))
+                            .animate(sweep),
+                    ),
             )
             .child(
                 row()
                     .w_full()
                     .h_full()
-                    .pad_xy(12.0, 0.0)
-                    .gap(7.0)
+                    .pad_xy(t.spacing.s3, 0.0)
+                    .gap(t.spacing.s2)
                     .center()
                     .child(
                         icon(if done { Builtin::Check } else { Builtin::Trash })
-                            .size(13.0)
-                            .color(if self.progress > 0.01 {
-                                tone_ink(t, Tone::Danger)
-                            } else {
-                                c.text_strong
-                            })
+                            .size(ButtonSize::Medium.glyph())
+                            .color(ink)
                             .into(),
                     )
                     .child(
                         text(display)
                             .font_size(t.text.sm.size)
                             .weight(t.text.weight.semibold)
-                            .color(if self.progress > 0.01 {
-                                tone_ink(t, Tone::Danger)
-                            } else {
-                                c.text_strong
-                            }),
+                            .color(ink),
                     ),
             );
-        if let Some(cb) = self.on_step {
-            btn = btn.on_press_with(move |s, a| cb(s, a));
+        if self.holding
+            && !done
+            && let Some(cb) = self.on_confirm
+        {
+            // The timer of the hold: it is in the view only while the button is held, so it
+            // runs once the whole duration has passed.
+            btn = btn.child(
+                el().key(format!("{key}:timer"))
+                    .absolute()
+                    .a11y_hidden(true)
+                    .on_interval_with(self.seconds, move |s, a| cb(s, a)),
+            );
+        }
+        if let Some(hold) = self.on_hold {
+            let (down, key_hold, blur) = (Rc::clone(&hold), Rc::clone(&hold), hold);
+            let holding = self.holding;
+            btn = btn
+                .on_drag_with(move |s, a, ev: DragEvent| match ev.phase {
+                    DragPhase::Start => down(s, a, true),
+                    DragPhase::End => down(s, a, false),
+                    DragPhase::Move => {}
+                })
+                .on_key_with(move |s, a, ev: &KeyEvent| match ev.key.as_str() {
+                    "Enter" | "Space" | " " if !holding => {
+                        key_hold(s, a, true);
+                        true
+                    }
+                    "Escape" if holding => {
+                        key_hold(s, a, false);
+                        true
+                    }
+                    _ => false,
+                })
+                .on_focus_change_with(move |s, a, within| {
+                    if !within && holding {
+                        blur(s, a, false);
+                    }
+                });
         }
         pressable(t, btn, false).focus_ring(c.focus_ring)
     }

@@ -655,7 +655,7 @@ pub static ENTRIES: &[Entry] = &[
         "hold-to-confirm",
         "HoldToConfirm",
         Group::Navigation,
-        "A confirmation that fills up press by press, or while held, before a destructive action goes through.",
+        "A button that confirms a destructive action only once it has been held down to the end.",
         "hold press confirm",
         &["HoldToConfirm"],
     ),

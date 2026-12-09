@@ -141,21 +141,20 @@ impl<S: 'static> SplitButton<S> {
             trigger = trigger.on_press(move |s, _| cb(s, !is_open));
         }
 
-        // One line round the group and one between the halves; the halves draw none of their
-        // own and are round only on the group's outer side.
+        // The variant's line (if it has one) round the group and a seam between the halves; the
+        // halves draw none of their own and are round only on the group's outer side. Each half
+        // shows its own focus ring from the keyboard; the group draws no outline of its own.
         let sk = skin(t, self.variant, self.danger);
         let seam = match self.variant {
             ButtonVariant::Primary => sk.ink.with_alpha(0.22),
             _ => c.line,
         };
-        let focused = cx.focus_within(&format!("{key_str}:group"));
         let mut group = row()
             .key(format!("{key_str}:group"))
             .role(Role::Group)
             .h(self.size.height())
             .shrink(0.0)
             .radius(self.size.radius(t))
-            .clip()
             .align(Align::Center)
             .child(primary.build(cx))
             .child(
@@ -167,9 +166,7 @@ impl<S: 'static> SplitButton<S> {
             )
             .child(trigger.build(cx).has_popup(Popup::Menu).expanded(is_open));
         if let Some(line) = sk.border {
-            group = group.border(1.0, if focused { c.focus_ring } else { line });
-        } else if focused {
-            group = group.border(1.0, c.focus_ring);
+            group = group.border(1.0, line);
         }
 
         let mut wrap = row().align(Align::Center).child(group);

@@ -17,9 +17,9 @@ use crate::look::{
 use crate::progress::Spinner;
 
 /// Where a button sits in a strip of buttons drawn as one, such as the halves of a split button.
-/// The strip draws the line round them and clips its own corners; a joined button draws no line
-/// of its own, fills the height inside the strip's line, and is round only on the strip's outer
-/// side.
+/// The strip draws the line of the variant round them, if it has one; a joined button draws no
+/// line of its own, fills the height inside the strip's line, and is round only on the strip's
+/// outer side, concentric with the strip.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Joined {
     /// The first button: round at the start.
@@ -317,8 +317,9 @@ impl<S: 'static> Parts<S> {
         b = match self.joined {
             None => b.radius(self.size.radius(t)),
             Some(at) => {
-                // Inside the strip's 1 px line, so one less than its radius.
-                let r = (self.size.radius(t) - 1.0).max(0.0);
+                // Inside the strip's line, when the variant has one.
+                let line = if skin.border.is_some() { 1.0 } else { 0.0 };
+                let r = weft::Radii::nested(self.size.radius(t), line);
                 b.h_full().radius_corners(match at {
                     Joined::First => [r, 0.0, 0.0, r],
                     Joined::Last => [0.0, r, r, 0.0],
