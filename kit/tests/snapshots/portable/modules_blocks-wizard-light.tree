@@ -253,23 +253,28 @@ generic @0,0,1100,900
        generic @301,259,758,168
         group #wizard @301,259,758,138 lb="Guided wizard"
          group #wizard:steps @301,259,758,28 lb="Progress steps"
-          button #wizard:steps:st0 @301,259,97.59,28 lb="Workspace" tab
-           generic @305,261,24,24
-            image @311,267,12,12 deco
-           generic @335,266,59.59,14
-            text @335,266,59.59,14 t="Workspace"
-          generic @406.59,272.25,234.01,1.5
-          button #wizard:steps:st1 @648.6,259,86.08,28 lb="Renderer" tab
-           generic @652.6,261,24,24
-            text @661.17,266,6.85,14 t="2"
-           generic @682.6,266,48.08,14
-            text @682.6,266,48.08,14 t="Renderer"
-          generic @742.67,272.25,234.01,1.5
-          button #wizard:steps:st2 @984.69,259,74.31,28 lb="Deploy" tab
-           generic @988.69,261,24,24
-            text @997.24,266,6.9,14 t="3"
+          button #wizard:steps:st0 @301,259,99.59,28 lb="Workspace" tab
+           generic #wizard:steps:dot0 @305,261,24,24
+            image #wizard:steps:check0 @310,266,14,14 deco trim_end=1 trim_start=0
+           generic @337,266,59.59,14
+            text #wizard:steps:title0 @337,266,59.59,14 t="Workspace"
+          generic @408.59,272,231.01,2
+           generic #wizard:steps:line0 @408.59,272,231.01,2
+          button #wizard:steps:st1 @647.6,259,88.08,28 lb="Renderer" tab
+           generic #wizard:steps:dot1 @651.6,261,24,24
+            generic @648.1,257.5,31,31
+            image #wizard:steps:check1 @656.6,266,14,14 deco trim_end=0 trim_start=0
+            text #wizard:steps:num1 @660.17,266,6.85,14 t="2"
+           generic @683.6,266,48.08,14
+            text #wizard:steps:title1 @683.6,266,48.08,14 t="Renderer"
+          generic @743.67,272,231.01,2
+           generic #wizard:steps:line1 @743.67,272,0,2
+          button #wizard:steps:st2 @982.69,259,76.31,28 lb="Deploy" tab
+           generic #wizard:steps:dot2 @986.69,261,24,24
+            image #wizard:steps:check2 @991.69,266,14,14 deco trim_end=0 trim_start=0
+            text #wizard:steps:num2 @995.24,266,6.9,14 t="3"
            generic @1018.69,266,36.31,14
-            text @1018.69,266,36.31,14 t="Deploy"
+            text #wizard:steps:title2 @1018.69,266,36.31,14 t="Deploy"
          progressbar #wizard:progress @301,297,758,8 lb="Wizard progress"
           generic #wizard:progress:fill @301,297,505.33,8
           generic @806.33,297,252.67,8

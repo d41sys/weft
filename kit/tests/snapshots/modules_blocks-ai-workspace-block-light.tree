@@ -144,17 +144,14 @@ generic @0,0,1100,900
               generic @337,274,16,16
                text @341.8,276,6.4,12 t="2"
            generic @313,315,42,34
-            generic @313,322,2.5,20
             button #ai-ws:rail:r:files @318,316,32,32 lb="Files" ck=false tab
              image @327,325,14,14 deco
            generic @313,353,42,34
-            generic @313,360,2.5,20
             button #ai-ws:rail:r:search @318,354,32,32 lb="Search" ck=false tab
              image @327,363,14,14 deco
           generic @313,393,42,16
           generic @313,415,42,34
            generic @313,415,42,34
-            generic @313,422,2.5,20
             button #ai-ws:rail:r:cfg @318,416,32,32 lb="Settings" ck=false tab
              image @327,425,14,14 deco
          generic @366,270,156,143

@@ -17,8 +17,8 @@ use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::input_shell::InputShell;
 use crate::look::{
-    Action, Handler, Press, Pressing, held, hover, hover_selected, input_font_size, pressable,
-    quick, reveal_slip, selected_fill, slip_spring,
+    Action, Handler, Press, Pressing, held, hover, input_font_size, pressable, quick, reveal_slip,
+    selected_fill, selection_mark, slip_spring,
 };
 use crate::persona::derive_initials;
 use crate::segment_track::{Segment, SegmentTrack};
@@ -1021,9 +1021,13 @@ impl RailItem {
     }
 }
 
-/// Compact vertical icon rail with active pill (or compact
-/// 44 px icon-only strip with left accent bar), badge dots, and optional bottom-pinned utility
-/// items.
+/// How far in from a [`NavigationRail`]'s edge its destinations sit, in px.
+const RAIL_PAD: f32 = 6.0;
+
+/// Compact vertical icon rail: each destination a rounded tile of its icon over its label,
+/// concentric with the rail, and a mark that slides to the chosen one (or a compact 44 px
+/// icon-only strip with a left accent bar that slides), badge dots, and optional bottom-pinned
+/// utility items.
 pub struct NavigationRail<S> {
     key: Key,
     label: String,
@@ -1078,6 +1082,7 @@ impl<S: 'static> NavigationRail<S> {
         let t = cx.theme();
         let c = &t.colors;
 
+        let mark_group = format!("{}:mark", self.key);
         if self.compact {
             let build_compact_item = |it: RailItem| {
                 let on = it.id == self.active;
@@ -1096,22 +1101,25 @@ impl<S: 'static> NavigationRail<S> {
                     btn = btn.child(count.right(-5.0).top(-6.0));
                 }
 
-                row()
+                let mut item = row()
                     .w_full()
                     .h(34.0)
                     .align(Align::Center)
-                    .justify(Justify::Center)
-                    .child(
+                    .justify(Justify::Center);
+                if on {
+                    // The accent bar slides to the chosen item.
+                    item = item.child(selection_mark(
+                        mark_group.clone(),
                         el().absolute()
                             .left(0.0)
                             .top(7.0)
                             .w(2.5)
                             .h(20.0)
                             .radius(2.0)
-                            .fill(if on { c.accent } else { Color::TRANSPARENT })
-                            .animate(quick(t)),
-                    )
-                    .child(btn)
+                            .fill(c.accent),
+                    ));
+                }
+                item.child(btn)
             };
 
             let mut top_col = col().w_full().align(Align::Center).gap(4.0);
@@ -1123,83 +1131,90 @@ impl<S: 'static> NavigationRail<S> {
                 bot_col = bot_col.child(build_compact_item(it));
             }
 
+            // Concentric with the icon buttons, which sit 6 px in from its sides.
             return card_frame(t, CardStyle::Panel, col())
+                .radius(ButtonSize::Small.radius(t) + RAIL_PAD)
                 .key(self.key)
                 .role(Role::Navigation)
                 .label(self.label)
                 .w(44.0)
                 .shrink(0.0)
-                .pad_xy(0.0, 6.0)
+                .pad_xy(0.0, RAIL_PAD)
                 .gap(6.0)
                 .child(top_col)
                 .child(el().grow(1.0).min_h(16.0))
                 .child(bot_col);
         }
 
+        // Each destination is a tile, its icon over its label, rounded concentric with the rail
+        // that holds it `RAIL_PAD` in past its 1 px border; the tile of the chosen one carries a
+        // mark that slides to the next one chosen.
+        let rail_radius = t.radii.large;
+        let tile_radius = weft::Radii::nested(rail_radius, RAIL_PAD + 1.0);
         let build_item = |it: RailItem| {
             let on = it.id == self.active;
-            let mut pill = el()
-                .w(44.0)
-                .h(28.0)
-                .radius(14.0)
-                .center()
-                .fill(if on {
-                    selected_fill(t)
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if on { hover_selected(t) } else { hover(t) })
-                .animate(quick(t))
-                .child(
-                    icon(it.icon)
-                        .size(16.0)
-                        .color(if on { c.text_strong } else { c.text_muted })
-                        .el(),
-                );
+            let ink = if on { c.text_strong } else { c.text_muted };
+            let mut glyph = el()
+                .size(16.0, 16.0)
+                .child(icon(it.icon).size(16.0).color(ink).el());
             if let Some(n) = it.badge.filter(|&n| n > 0) {
                 // A corner badge: it starts at the middle of the icon and rides over its top
                 // right corner.
                 let count = corner_count(cx, n, TagSize::Small, c.sunken);
-                pill = pill.child(count.left(22.0).top(-7.0));
+                glyph = glyph.child(count.left(10.0).top(-8.0));
             }
-            let mut btn = col()
+            let mut tile = col()
                 .key(format!("{}:r:{}", self.key, it.id))
                 .role(Role::Button)
                 .press(t, Press::Standard)
                 .label(it.spoken())
                 .selected(on)
                 .w_full()
-                .pad_xy(0.0, 4.0)
-                .gap(3.0)
+                .pad_xy(0.0, 8.0)
+                .gap(4.0)
                 .align(Align::Center)
-                .radius(t.radii.small)
-                .child(pill)
-                .child(
-                    text(it.label)
-                        .font_size(t.text.xs.size)
-                        .weight(if on {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.medium
-                        })
-                        .color(if on { c.text_strong } else { c.text_muted }),
-                );
+                .radius(tile_radius)
+                .hover_fill(hover(t))
+                .pressed_fill(held(t));
+            if on {
+                tile = tile.child(selection_mark(
+                    mark_group.clone(),
+                    el().absolute()
+                        .left(0.0)
+                        .top(0.0)
+                        .right(0.0)
+                        .bottom(0.0)
+                        .radius(tile_radius)
+                        .fill(selected_fill(t)),
+                ));
+            }
+            tile = tile.child(glyph).child(
+                text(it.label)
+                    .font_size(t.text.xs.size)
+                    .weight(if on {
+                        t.text.weight.semibold
+                    } else {
+                        t.text.weight.medium
+                    })
+                    .color(ink),
+            );
             if let Some(cb) = &self.on_select {
                 let f = Rc::clone(cb);
                 let id = it.id;
-                btn = btn.on_press_with(move |s, a| f(s, a, id.clone()));
+                tile = tile.on_press_with(move |s, a| f(s, a, id.clone()));
             }
-            pressable(t, btn, false)
+            pressable(t, tile, false)
         };
 
         let mut rail = card_frame(t, CardStyle::Sunken, col())
+            .radius(rail_radius)
             .key(self.key.clone())
             .role(Role::Navigation)
             .label(self.label)
             .w(68.0)
             .shrink(0.0)
-            .pad(6.0)
-            .gap(4.0)
+            .pad(RAIL_PAD)
+            .gap(2.0)
             .align(Align::Center);
 
         for it in self.items {
