@@ -149,6 +149,7 @@ fn an_idle_loader_asks_for_no_frame_and_a_loading_one_steps() {
     rt.set_reduced_motion(true);
     rt.advance(0.0);
     assert_eq!(frames(&mut rt, 1.0), 0, "reduced motion is still");
+    assert!(!rt.is_animating(), "and asks for no frame");
     assert!(has(&node(&mut rt, "loader"), "busy"));
 }
 
@@ -169,6 +170,37 @@ fn a_loader_breathes_the_apps_own_mark() {
     // The breath is the renderer's: it moves without the view being built again.
     assert!(rt.is_animating());
     assert_eq!(frames(&mut rt, 1.0), 0, "the view is not built again");
+}
+
+#[test]
+fn a_spinner_under_reduced_motion_asks_for_no_frame_in_any_style() {
+    use weft_kit::{Spinner, SpinnerVariant};
+    fn spinners(_: &(), cx: &Cx) -> El<()> {
+        use SpinnerVariant::*;
+        col().children(
+            [Ring, Dots, Arc, Bars, Grid, Orbit, Thinking, Shimmer]
+                .into_iter()
+                .enumerate()
+                .map(|(i, v)| {
+                    Spinner::new(format!("s{i}"), "Loading")
+                        .variant(v)
+                        .size(24.0)
+                        .build(cx)
+                }),
+        )
+    }
+    let mut rt = Runtime::new((), spinners, (300.0, 600.0), 1.0, false);
+    rt.advance(0.0);
+    rt.advance(0.5);
+    assert!(rt.is_animating(), "a spinner turns");
+    rt.set_reduced_motion(true);
+    for _ in 0..30 {
+        rt.advance(1.0 / 60.0);
+    }
+    assert!(
+        !rt.is_animating(),
+        "held still, nothing moves and no frame is asked for"
+    );
 }
 
 #[test]

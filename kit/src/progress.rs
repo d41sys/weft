@@ -234,7 +234,7 @@ impl Spinner {
         let t = cx.theme();
         let color = self.ink.unwrap_or_else(|| tone_color(t, self.tone));
         // The step of the spinner's clock; none when nothing moves, so no frame is asked for.
-        let step = (!cx.reduced_motion()).then(|| cx.phase(SPIN_STEP));
+        let clock = |period| (!cx.reduced_motion()).then(|| cx.phase(period));
         let key = self.key.as_str().to_string();
         let s = if self.variant == SpinnerVariant::Dots {
             self.size.max(3.0)
@@ -253,14 +253,18 @@ impl Spinner {
             .busy(true)
             .shrink(0.0);
         match self.variant {
-            SpinnerVariant::Ring => ring_spinner(root, s, color, step),
-            SpinnerVariant::Dots => dots_spinner(root, s, color, step),
-            SpinnerVariant::Arc => arc_spinner(root, &key, s, color, step),
-            SpinnerVariant::Bars => bars_spinner(root, s, color, step),
-            SpinnerVariant::Grid => grid_spinner(root, t, s, color, step),
-            SpinnerVariant::Orbit => orbit_spinner(root, &key, s, color, step),
-            SpinnerVariant::Thinking => thinking_spinner(root, &key, s, color, step),
-            SpinnerVariant::Shimmer => shimmer_spinner(root, s, color, step),
+            SpinnerVariant::Ring => ring_spinner(root, s, color, clock(SPIN_STEP)),
+            SpinnerVariant::Dots => dots_spinner(root, s, color, clock(DOTS_STEP)),
+            SpinnerVariant::Arc => arc_spinner(root, &key, s, color, clock(SPIN_STEP)),
+            SpinnerVariant::Bars => bars_spinner(root, s, color, clock(SPIN_STEP)),
+            SpinnerVariant::Grid => grid_spinner(root, t, s, color, clock(SPIN_STEP)),
+            SpinnerVariant::Orbit => orbit_spinner(root, &key, s, color, clock(SPIN_STEP)),
+            SpinnerVariant::Thinking => {
+                thinking_spinner(root, &key, s, ai_hues(t, color), clock(SPIN_STEP))
+            }
+            SpinnerVariant::Shimmer => {
+                shimmer_spinner(root, s, ai_hues(t, color), clock(SPIN_STEP))
+            }
         }
     }
 }
@@ -274,6 +278,24 @@ impl Spinner {
 pub(crate) fn glide() -> Motion {
     Motion::linear(SPIN_STEP * 2.0).repeat(Repeat::Forever, false)
 }
+
+/// A part of a spinner that [`glide`]s while the spinner's clock runs, and holds still, with no
+/// motion at all, when it does not (reduced motion), so nothing is left half way.
+trait Glides {
+    fn glide_on(self, step: Option<u64>) -> Self;
+}
+
+impl<S> Glides for El<S> {
+    fn glide_on(self, step: Option<u64>) -> Self {
+        match step {
+            Some(_) => self.animate(glide()),
+            None => self,
+        }
+    }
+}
+
+/// How long one step of the three dots of [`SpinnerVariant::Dots`] lasts, in seconds.
+const DOTS_STEP: f32 = 0.18;
 
 /// Where a wave of `steps` steps a turn is at `step`, `lag` steps behind its start: 0 at its
 /// lowest, 1 at its highest, eased in and out. Still (`None`), it is half way.
@@ -293,13 +315,33 @@ fn turn(step: Option<u64>, per_step: f32) -> (f32, u64) {
     })
 }
 
-/// Steps of the clock before a part that turns starts again from nought.
-const TURN_RUN: u64 = 1024;
+/// Steps of the clock before a part that turns starts again from nought: a whole number of
+/// turns of every style (10 steps a turn for Arc, 40 for Thinking).
+const TURN_RUN: u64 = 1000;
 
-/// Three hues for the model-at-work styles: `color`, and its neighbours on the colour wheel
-/// either side. A grey stays the grey it is.
-fn ai_hues(color: Color) -> [Color; 3] {
-    [color, hue_turn(color, 48.0), hue_turn(color, -42.0)]
+/// Three hues for the model-at-work styles: `color` and its neighbours on the colour wheel
+/// either side. A colour with little colour in it (a grey accent) takes the chart's later hues
+/// instead (the first of the accent, success, warning and danger with colour in it, turned by
+/// the golden angle as `data_theme::series_color` turns it), so the styles are never grey.
+fn ai_hues(t: &Theme, color: Color) -> [Color; 3] {
+    if saturation(color) >= 0.2 {
+        return [color, hue_turn(color, 48.0), hue_turn(color, -42.0)];
+    }
+    let c = &t.colors;
+    let Some(seed) = [c.accent, c.success, c.warning, c.danger]
+        .into_iter()
+        .find(|b| saturation(*b) >= 0.2)
+    else {
+        return [color; 3];
+    };
+    std::array::from_fn(|i| hue_turn(seed, 137.508 * (i + 1) as f32 + 22.0))
+}
+
+/// How much colour `color` has: 0 for a grey, 1 for a pure hue (HSV saturation).
+fn saturation(color: Color) -> f32 {
+    let hi = color.r.max(color.g).max(color.b);
+    let lo = color.r.min(color.g).min(color.b);
+    if hi > 0.0 { (hi - lo) / hi } else { 0.0 }
 }
 
 /// `color` turned `degrees` round the colour wheel, at the same brightness (in YIQ).
@@ -337,8 +379,7 @@ fn ring_spinner<S>(root: El<S>, s: f32, color: Color, step: Option<u64>) -> El<S
                 .size(dot, dot)
                 .radius(dot / 2.0)
                 .fill(color)
-                .opacity(1.0 - age as f32 * 0.11)
-                .animate(glide()),
+                .opacity(1.0 - age as f32 * 0.11),
         );
     }
     out
@@ -347,15 +388,13 @@ fn ring_spinner<S>(root: El<S>, s: f32, color: Color, step: Option<u64>) -> El<S
 fn dots_spinner<S>(root: El<S>, d: f32, color: Color, step: Option<u64>) -> El<S> {
     let mut out = root.align(Align::Center).gap((d * 0.7).max(3.0));
     for i in 0..3u64 {
-        let v = wave(step, i * 2, 12);
-        out = out.child(
-            el().size(d, d)
-                .radius(d * 0.5)
-                .fill(color)
-                .opacity(0.28 + 0.72 * v)
-                .scale(0.8 + 0.2 * v)
-                .animate(glide()),
-        );
+        // Each dot is lit for two of six steps, one after another; still, they are all half lit.
+        let opacity = match step {
+            None => 0.6,
+            Some(k) if (k % 6) / 2 == i => 1.0,
+            Some(_) => 0.28,
+        };
+        out = out.child(el().size(d, d).radius(d * 0.5).fill(color).opacity(opacity));
     }
     out
 }
@@ -386,7 +425,7 @@ fn arc_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u64
                 .stroke_cap(Cap::Round)
                 .trim(0.0, len)
                 .rotate(deg)
-                .animate(glide()),
+                .glide_on(step),
         )
 }
 
@@ -405,7 +444,7 @@ fn bars_spinner<S>(root: El<S>, s: f32, color: Color, step: Option<u64>) -> El<S
                 .fill(color)
                 .scale_xy(1.0, 0.35 + 0.65 * v)
                 .opacity(0.45 + 0.55 * v)
-                .animate(glide()),
+                .glide_on(step),
         );
     }
     out
@@ -430,7 +469,7 @@ fn grid_spinner<S>(root: El<S>, t: &Theme, s: f32, color: Color, step: Option<u6
                 .fill(color)
                 .scale(0.55 + 0.45 * v)
                 .opacity(0.25 + 0.75 * v)
-                .animate(glide()),
+                .glide_on(step),
             );
         }
     }
@@ -483,7 +522,7 @@ fn orbit_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u
             .translate(x * tc - y * ts, x * ts + y * tc)
             .scale(0.6 + 0.5 * near)
             .opacity(0.3 + 0.7 * near)
-            .animate(glide());
+            .glide_on(step);
         if sin < 0.0 {
             behind.push(electron);
         } else {
@@ -501,8 +540,14 @@ fn orbit_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u
         .children(before)
 }
 
-fn thinking_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Option<u64>) -> El<S> {
-    let [a, b, c] = ai_hues(color);
+fn thinking_spinner<S>(
+    root: El<S>,
+    key: &str,
+    s: f32,
+    hues: [Color; 3],
+    step: Option<u64>,
+) -> El<S> {
+    let [a, b, c] = hues;
     let breath = || Motion::ease(1.1).repeat(Repeat::Forever, true);
     let d = s * 0.7;
     let inset = (s - d) * 0.5;
@@ -528,7 +573,7 @@ fn thinking_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Optio
                         .radius(d * 0.5)
                         .conic_gradient([(0.0, a), (0.35, b.with_alpha(0.6)), (0.7, c), (1.0, a)])
                         .rotate(deg)
-                        .animate(glide()),
+                        .glide_on(step),
                 )
                 // A still sheen on the turning colours, lit from the top left.
                 .child(
@@ -547,14 +592,16 @@ fn thinking_spinner<S>(root: El<S>, key: &str, s: f32, color: Color, step: Optio
         )
 }
 
-fn shimmer_spinner<S>(root: El<S>, s: f32, color: Color, step: Option<u64>) -> El<S> {
-    let hues = ai_hues(color);
+fn shimmer_spinner<S>(root: El<S>, s: f32, hues: [Color; 3], step: Option<u64>) -> El<S> {
     let d = (s / 4.0).max(3.0);
     let mut out = root.h(s).align(Align::Center).gap(d * 0.6);
     for i in 0..3u64 {
         let v = wave(step, i * 2, 10);
-        // The hues walk across the dots, one dot every three steps.
-        let hue = hues[((step.unwrap_or(0) / 3 + 3 - i) % 3) as usize];
+        // The hues walk across the dots, one hue every three steps, blended step by step so the
+        // colour changes on every step (a held colour would replay its glide).
+        let p = (step.unwrap_or(0) + 9 - 3 * i) % 9;
+        let (from, f) = ((p / 3) as usize, (p % 3) as f32 / 3.0);
+        let hue = hues[from].lerp(hues[(from + 1) % 3], f);
         out = out.child(
             el().size(d, d)
                 .radius(d * 0.5)
@@ -562,7 +609,7 @@ fn shimmer_spinner<S>(root: El<S>, s: f32, color: Color, step: Option<u64>) -> E
                 .opacity(0.35 + 0.65 * v)
                 .scale(0.7 + 0.3 * v)
                 .translate(0.0, -d * 0.35 * v)
-                .animate(glide()),
+                .glide_on(step),
         );
     }
     out

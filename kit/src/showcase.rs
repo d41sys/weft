@@ -526,8 +526,9 @@ impl<S: 'static> Steps<S> {
                 dot = dot.child(selection_mark(
                     format!("{key}:mark"),
                     el().absolute()
-                        .left(-3.5)
-                        .top(-3.5)
+                        // Centred on the dot: (31 - 24) / 2 out, past the dot's 1.5 border.
+                        .left(-5.0)
+                        .top(-5.0)
                         .size(31.0, 31.0)
                         .radius(t.radii.pill)
                         .border(1.5, c.accent.with_alpha(0.3)),

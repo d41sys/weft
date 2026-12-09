@@ -1146,10 +1146,11 @@ impl<S: 'static> NavigationRail<S> {
         }
 
         // Each destination is a tile, its icon over its label, rounded concentric with the rail
-        // that holds it `RAIL_PAD` in; the tile of the chosen one carries a mark that slides to
-        // the next one chosen.
+        // that holds it `RAIL_PAD` in past its 1 px border; the tile of the chosen one carries a
+        // mark that slides to the next one chosen.
         let rail_radius = t.radii.large;
-        let tile_radius = (rail_radius - RAIL_PAD).max(0.0);
+        // Radii::nested at merge
+        let tile_radius = (rail_radius - (RAIL_PAD + 1.0)).max(0.0);
         let build_item = |it: RailItem| {
             let on = it.id == self.active;
             let ink = if on { c.text_strong } else { c.text_muted };

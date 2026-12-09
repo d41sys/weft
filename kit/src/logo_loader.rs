@@ -189,6 +189,13 @@ impl<S: 'static> LogoLoader<S> {
             // A sheen crossing the shapes from the left, held inside them.
             let p = ease((at - SHINE_AT) as f32 / SHINE as f32);
             let band = s * 0.5;
+            // Light on a dark mark, dark on a light one, so it shows on either.
+            let light = 0.299 * color.r + 0.587 * color.g + 0.114 * color.b;
+            let sheen = if light > 0.6 {
+                Color::BLACK.with_alpha(0.3)
+            } else {
+                Color::WHITE.with_alpha(0.55)
+            };
             let mut inside = Path::new();
             for shape in &shapes {
                 append(&mut inside, shape);
@@ -201,9 +208,9 @@ impl<S: 'static> LogoLoader<S> {
                         .linear_gradient(
                             90.0,
                             [
-                                (0.0, Color::WHITE.with_alpha(0.0)),
-                                (0.5, Color::WHITE.with_alpha(0.55)),
-                                (1.0, Color::WHITE.with_alpha(0.0)),
+                                (0.0, sheen.with_alpha(0.0)),
+                                (0.5, sheen),
+                                (1.0, sheen.with_alpha(0.0)),
                             ],
                         )
                         .translate(-band + (s + band) * p, 0.0)

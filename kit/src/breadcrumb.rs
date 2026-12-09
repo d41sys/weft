@@ -5,7 +5,7 @@ use std::rc::Rc;
 use weft::{Act, Align, Builtin, Cx, El, Key, Role, icon, row, text};
 
 use crate::link::{Link, LinkUnderline, LinkVariant};
-use crate::look::Handler;
+use crate::look::{Handler, hover};
 use crate::typography::TypeSize;
 
 /// One step of the path: its words, the app's.
@@ -114,7 +114,8 @@ impl<S: 'static> Breadcrumb<S> {
                 let h = Rc::clone(h);
                 link = link.on_press(move |s, a| h(s, a, i));
             }
-            path = path.child(link.build(cx));
+            // No underline: the crumb under the pointer takes the hover wash instead.
+            path = path.child(link.build(cx).hover_fill(hover(cx.theme())));
         }
         path
     }
