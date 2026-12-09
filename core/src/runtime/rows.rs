@@ -373,6 +373,9 @@ impl RuntimeCore {
             .with_focus(self.focus_path())
             .with_scrolls(&scrolls);
         let mut jobs: HashMap<NodeId, Vec<RawEl>> = HashMap::new();
+        // The view ran: rows that are new beside rows already built came with the state, and
+        // play their `enter`.
+        let mut entering = HashSet::new();
         let mut keys: Vec<Vec<Key>> = Vec::new();
         let mut holders: Vec<HashSet<usize>> = Vec::new();
         for (spec, plan, all) in &plans {
@@ -395,6 +398,9 @@ impl RuntimeCore {
                 .copied()
                 .filter(|r| !real.contains(r) && plan.pinned != Some(*r) && plan.header != Some(*r))
                 .collect();
+            if force && !real.is_empty() {
+                entering.insert(plan.id);
+            }
             let chosen = match li {
                 Some(li) => self.pick_rows(li, &fresh, allow),
                 None => HashSet::new(),
@@ -445,7 +451,8 @@ impl RuntimeCore {
         }
 
         let old = std::mem::take(&mut self.nodes);
-        let (nodes, changed) = keep::reconcile_rows(old, jobs, &mut self.next_id, &mut self.stats);
+        let (nodes, changed) =
+            keep::reconcile_rows(old, jobs, &entering, &mut self.next_id, &mut self.stats);
         self.nodes = nodes;
         self.sel_stale = true;
         self.layout_stale |= changed;

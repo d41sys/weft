@@ -3,7 +3,7 @@
 //! text, hover, pressed), and a frame can tell whether anything that affects layout changed.
 
 use std::borrow::Cow;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use weft_base::{Direction, Rect, Transform};
@@ -454,10 +454,12 @@ pub(crate) fn kept(key: Key) -> RawEl {
 pub(crate) fn reconcile_rows(
     old: Vec<Node>,
     mut rows: HashMap<NodeId, Vec<RawEl>>,
+    entering: &HashSet<NodeId>,
     next_id: &mut NodeId,
     stats: &mut Stats,
 ) -> (Vec<Node>, bool) {
-    // Rows built because they came into view do not play an `enter`.
+    // Rows built because they came into view do not play an `enter`; new rows of a list in
+    // `entering` (the state changed under rows that were built) do.
     let mut r = Recon {
         first: true,
         old: old.into_iter().map(Some).collect(),
@@ -467,7 +469,7 @@ pub(crate) fn reconcile_rows(
         changed: false,
     };
     if !r.old.is_empty() {
-        r.rows(None, 0, &mut rows);
+        r.rows(None, 0, &mut rows, entering);
     }
     (r.out, r.changed)
 }
@@ -687,6 +689,7 @@ impl Recon<'_> {
         parent: Option<usize>,
         old_i: usize,
         rows: &mut HashMap<NodeId, Vec<RawEl>>,
+        entering: &HashSet<NodeId>,
     ) -> (usize, bool) {
         let mut node = self.old[old_i].take().expect("a kept node is taken once");
         let old_children = std::mem::take(&mut node.children);
@@ -695,13 +698,16 @@ impl Recon<'_> {
         let id = node.id;
         self.out.push(node);
         let dirty = if let Some(els) = rows.remove(&id) {
-            self.reconcile_children(at, old_children, els, false)
+            self.first = !entering.contains(&id);
+            let dirty = self.reconcile_children(at, old_children, els, false);
+            self.first = true;
+            dirty
         } else {
             let mut any = false;
             let kids = old_children
                 .into_iter()
                 .map(|c| {
-                    let (ci, d) = self.rows(Some(at), c, rows);
+                    let (ci, d) = self.rows(Some(at), c, rows, entering);
                     any |= d;
                     ci
                 })

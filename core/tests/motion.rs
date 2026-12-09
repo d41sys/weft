@@ -916,3 +916,60 @@ fn a_mark_that_is_not_shared_and_reduced_motion_land_at_once() {
         "reduced motion puts the shared mark in its place: {mark:?}"
     );
 }
+
+// ---- rows of a virtual list that come with the state, and rows that come into view ----
+
+struct Rows {
+    count: usize,
+}
+
+fn rows_view(s: &Rows, _: &Cx) -> El<Rows> {
+    col()
+        .child(
+            col()
+                .key("view")
+                .size(200.0, 100.0)
+                .scroll_y()
+                .child(weft_core::list(
+                    "rows",
+                    s.count,
+                    |i| format!("row{i}"),
+                    |_: &Rows, _: &Cx, i| {
+                        text(format!("row {i}"))
+                            .h(20.0)
+                            .enter(Transition::fade(Motion::ease(0.2)))
+                    },
+                )),
+        )
+        .child(control("more", |s: &mut Rows| s.count += 1).left(0.0))
+}
+
+/// Whether a drawn layer is part transparent: a row playing its fade.
+fn row_fading(rt: &mut Runtime<Rows>) -> bool {
+    rt.frame()
+        .cmds
+        .iter()
+        .any(|c| matches!(c, Cmd::PushLayer(l) if l.opacity < 1.0))
+}
+
+#[test]
+fn a_row_the_state_adds_plays_its_enter_but_a_row_scrolled_into_view_does_not() {
+    let mut rt = Runtime::new(Rows { count: 3 }, rows_view, (300.0, 300.0), 1.0, false);
+    rt.frame();
+    assert!(!row_fading(&mut rt), "the first rows are just there");
+    act(&mut rt, "more");
+    rt.frame();
+    rt.advance(0.05);
+    assert!(row_fading(&mut rt), "the row the state added fades in");
+    settle(&mut rt, 1.0);
+
+    let mut rt = Runtime::new(Rows { count: 40 }, rows_view, (300.0, 300.0), 1.0, false);
+    rt.frame();
+    rt.wheel(50.0, 50.0, 0.0, -400.0);
+    rt.frame();
+    rt.advance(0.05);
+    assert!(
+        !row_fading(&mut rt),
+        "rows that scroll into view do not play their enter"
+    );
+}
