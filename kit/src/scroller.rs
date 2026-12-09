@@ -354,7 +354,7 @@ impl<S: 'static> Scroller<S> {
                 .on_press(move |_, a| {
                     if let Some(i) = scroll_page_target(offset, view, content, count, gap, forward)
                     {
-                        a.scroll_into_view(format!("{prefix}:item:{i}"));
+                        a.glide_into_view(format!("{prefix}:item:{i}"));
                     }
                 })
                 .build(cx)

@@ -1339,7 +1339,7 @@ impl TocHeading {
     }
 
     /// The entry for a heading of a Markdown document ([`weft_md::Markdown::headings`]): its
-    /// id is the heading's key, so `on_select` can hand it to `Act::scroll_into_view`, and its
+    /// id is the heading's key, so `on_select` can hand it to `Act::glide_into_view`, and its
     /// depth counts from `top` (the level of the document's highest headings, often 2).
     pub fn from_doc(heading: &weft_md::DocHeading, top: u8) -> TocHeading {
         TocHeading::new(

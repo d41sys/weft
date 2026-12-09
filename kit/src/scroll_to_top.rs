@@ -7,7 +7,7 @@ use crate::look::{popover_enter, popover_exit};
 
 /// A button that appears once the scroll area keyed `scroll` is further down than
 /// [`ScrollToTop::offset`], and brings the element keyed `top` (the first thing on the page)
-/// back into view when pressed. It is an icon button named by its label, or the label with
+/// back into view on a glide when pressed. It is an icon button named by its label, or the label with
 /// the icon given [`ScrollToTop::show_label`]. Place it where it floats (at the end of a
 /// stack, `absolute` at a corner); while hidden it takes no room and tools do not hear it.
 pub struct ScrollToTop {
@@ -71,7 +71,7 @@ impl ScrollToTop {
         }
         let t = cx.theme();
         let top = self.top;
-        let go = move |_: &mut S, a: &mut weft::Act| a.scroll_into_view(top.clone());
+        let go = move |_: &mut S, a: &mut weft::Act| a.glide_into_view(top.clone());
         let b = if self.show_label {
             Button::new(self.key, self.label)
                 .variant(ButtonVariant::Outline)
