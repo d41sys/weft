@@ -56,6 +56,16 @@ type weft.dev/abc
 settle
 expect shell-custom:field value = "weft.dev/abc"
 snapshot forms_data-input-shell-light
+# Reached with Tab, the shell shows its ring; typing hands over to the caret.
+key Tab
+key Tab shift
+settle
+expect-a11y shell-custom:field states contains focused
+snapshot forms_data-input-shell-ring-light
+type x
+settle
+expect shell-custom:field value = "weft.dev/abcx"
+snapshot forms_data-input-shell-typing-light
 
 # Field: two letters are too short, three are fine.
 press nav:/form-controls/field

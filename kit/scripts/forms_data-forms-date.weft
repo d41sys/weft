@@ -24,6 +24,36 @@ key ArrowDown
 settle
 expect date-input-readout text = "Release: 2026-05-31"
 
+# DateInput typing: a complete segment moves on; 00 is refused; leaving keeps the digits.
+focus date-input-release:seg:0
+type 2027
+type 1
+settle
+expect date-input-readout text = "Release: 2027-05-31"
+type 2
+type 31
+settle
+expect date-input-readout text = "Release: 2027-12-31"
+focus date-input-release:seg:1
+type 00
+type 2
+settle
+expect date-input-readout text = "Release: 2027-02-28"
+focus date-input-release:seg:2
+key Backspace
+settle
+snapshot forms_data-date-input-typing-light
+focus date-input-release:seg:0
+settle
+expect date-input-readout text = "Release: 2027-02-02"
+
+# DateInput validation: the app marks a date before today.
+expect date-input-due-readout text = "2026-03-02 is before today, 2026-03-18"
+focus date-input-due:seg:1
+type 4
+settle
+expect date-input-due-readout text = "Due 2026-04-02"
+
 # DatePicker: the trigger opens a month; picking a day closes it.
 press nav:/form-controls/date-picker
 settle

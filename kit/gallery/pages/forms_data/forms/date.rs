@@ -3,9 +3,9 @@
 
 use weft::{Cx, El};
 use weft_kit::{
-    CalendarLabels, CalendarMonth, DateField, DateOrder, DatePicker, DatePickerModel, DateRange,
-    DateRangeModel, DateRangePicker, DateTimeField, DateTimeValue, DateValue, HourCycle, TimeField,
-    TimeValue,
+    CalendarLabels, CalendarMonth, DateField, DateFieldModel, DateOrder, DatePicker,
+    DatePickerModel, DateRange, DateRangeModel, DateRangePicker, DateTimeField, DateTimeValue,
+    DateValue, HourCycle, TimeField, TimeValue,
 };
 
 use crate::App;
@@ -17,7 +17,8 @@ fn today() -> DateValue {
 
 /// What the date and time pages keep.
 pub struct DateState {
-    pub release: DateValue,
+    pub release: DateFieldModel,
+    pub due: DateFieldModel,
     pub picker: DatePickerModel,
     pub month: (i32, u8),
     pub day: Option<DateValue>,
@@ -31,7 +32,8 @@ pub struct DateState {
 impl Default for DateState {
     fn default() -> DateState {
         DateState {
-            release: DateValue::new(2026, 4, 1),
+            release: DateFieldModel::new(DateValue::new(2026, 4, 1)),
+            due: DateFieldModel::new(DateValue::new(2026, 3, 2)),
             picker: DatePickerModel::new(DateValue::new(2026, 3, 24)),
             month: (2026, 3),
             day: Some(DateValue::new(2026, 3, 9)),
@@ -51,11 +53,12 @@ fn ds(s: &mut App) -> &mut DateState {
 pub fn date_input(s: &App, cx: &Cx) -> El<App> {
     let st = &s.forms_data.forms.date;
     let order = |key: &str, words: &str, order: DateOrder| {
-        DateField::new(key, words, st.release)
+        DateField::new(key, words, st.release.value())
+            .bind(&st.release, |s: &mut App| &mut ds(s).release)
             .order(order)
-            .on_change(|s: &mut App, _, d| ds(s).release = d)
             .build(cx)
     };
+    let late = st.due.value() < today();
     DocPage::of("date-input")
         .once_ui("form-controls/dateInput")
         .example(
@@ -66,17 +69,55 @@ pub fn date_input(s: &App, cx: &Cx) -> El<App> {
                     cx,
                     [
                         order("date-input-release", "Release date", DateOrder::Ymd),
-                        readout(cx, "date-input-readout", format!("Release: {}", st.release.to_iso())),
+                        readout(
+                            cx,
+                            "date-input-readout",
+                            format!("Release: {}", st.release.value().to_iso()),
+                        ),
                     ],
                 ),
             )
-            .description("Year, month and day are separate segments: type digits, or step one with the up and down arrows.")
+            .description("Year, month and day are separate segments: type the digits and the focus moves on by itself, or step a segment with the up and down arrows.")
             .code(
-                r#"DateField::new("release", "Release date", s.release)
-    .on_change(|s: &mut App, _, d| s.release = d)
+                r#"// s.release: DateFieldModel
+DateField::new("release", "Release date", s.release.value())
+    .bind(&s.release, |s: &mut App| &mut s.release)
     .build(cx)"#,
             )
-            .note("Left and right move between the segments; a day past the end of the month is pulled back."),
+            .note("A month of 4 is complete at once; 1 waits for a second digit.")
+            .note("A digit that makes no date (00) is refused; a day past the end of the month is pulled back.")
+            .note("Backspace drops a digit; leaving a segment keeps what its digits make."),
+        )
+        .example(
+            Example::new(
+                "date-input-validation",
+                "Validation",
+                stack(
+                    cx,
+                    [
+                        DateField::new("date-input-due", "Due date", st.due.value())
+                            .bind(&st.due, |s: &mut App| &mut ds(s).due)
+                            .invalid(late)
+                            .build(cx),
+                        readout(
+                            cx,
+                            "date-input-due-readout",
+                            if late {
+                                format!("{} is before today, {}", st.due.value().to_iso(), today().to_iso())
+                            } else {
+                                format!("Due {}", st.due.value().to_iso())
+                            },
+                        ),
+                    ],
+                ),
+            )
+            .description("The app checks the date it is given and marks the field invalid.")
+            .code(
+                r#"DateField::new("due", "Due date", s.due.value())
+    .bind(&s.due, |s: &mut App| &mut s.due)
+    .invalid(s.due.value() < today)
+    .build(cx)"#,
+            ),
         )
         .example(
             Example::new(
@@ -85,7 +126,7 @@ pub fn date_input(s: &App, cx: &Cx) -> El<App> {
                 demos(cx).children([
                     order("date-input-mdy", "US order", DateOrder::Mdy),
                     order("date-input-dmy", "European order", DateOrder::Dmy),
-                    DateField::new("date-input-disabled", "Disabled", st.release)
+                    DateField::new("date-input-disabled", "Disabled", st.release.value())
                         .disabled(true)
                         .build(cx),
                 ]),

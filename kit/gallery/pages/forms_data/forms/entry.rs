@@ -193,6 +193,7 @@ pub fn number_input(s: &App, cx: &Cx) -> El<App> {
                     .w(200.0),
             )
             .description("Drag the label sideways to change the value, as in a design tool.")
+            .note("The handle is the shell's lead cell: flush with the edge and clipped to the frame's corners.")
             .code(
                 r#"NumberInput::new("width", "Width")
     .scrub("W")
@@ -313,7 +314,8 @@ pub fn otp_input(s: &App, cx: &Cx) -> El<App> {
     .on_complete(|s: &mut App, _, code| verify(s, code))
     .build(cx)"#,
             )
-            .note("InputOtpModel::new(6) takes digits only; .alphanumeric() takes letters too."),
+            .note("InputOtpModel::new(6) takes digits only; .alphanumeric() takes letters too.")
+            .note("The active cell is lifted by its fill and an accent bar along its foot that grows in as the focus arrives; there is no outline."),
         )
         .example(
             Example::new(
@@ -367,7 +369,8 @@ pub fn pin_pad(s: &App, cx: &Cx) -> El<App> {
     .on_clear(|s: &mut App, _| s.pin.clear())
     .build(cx)"#,
             )
-            .note("The length is kept between 4 and 8."),
+            .note("The length is kept between 4 and 8.")
+            .note("The keys are cells of a three-column grid, so every key, C and Backspace included, is the same width."),
         )
         .build(s, cx)
 }
@@ -491,7 +494,8 @@ pub fn search_bar(s: &App, cx: &Cx) -> El<App> {
     .on_clear(|s: &mut App, _| s.query.clear())
     .build(cx)"#,
             )
-            .note("fuzzy_match is the matcher the sidebar of this gallery uses."),
+            .note("fuzzy_match is the matcher the sidebar of this gallery uses.")
+            .note("Typing shows no outline: the line deepens and the caret shows the place. Tab in to see the keyboard ring."),
         )
         .example(
             Example::new(

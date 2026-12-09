@@ -221,11 +221,11 @@ generic @0,0,1100,900
          text #field-handle:label @301,262,43.83,16 t="Handle"
          generic @348.83,267.5,5,5
         group #field-handle-input @301,282,360,36 lb="Handle"
-         generic @303,284,35.59,32
-          text @315,292.5,11.59,15 t="@"
-         generic @338.59,284,1,32
-         generic @339.59,284,319.41,32
-          textbox #field-handle-input:input @350.59,284,297.41,32 lb="Handle" v="ab" ph="ada" sel=[2,2] caret=2 foc tab sc=0,0,0,0 end
+         generic @302,283,35.59,34
+          text @314,292.5,11.59,15 t="@"
+         generic @337.59,283,1,34
+         generic @338.59,283,321.41,34
+          textbox #field-handle-input:input @349.59,283,299.41,34 lb="Handle" v="ab" ph="ada" sel=[2,2] caret=2 foc tab sc=0,0,0,0 end
         alert #field-handle:error @301,322,360,16 t="Use at least 3 characters."
       generic @301,350,758,18
        generic @301,350,758,18

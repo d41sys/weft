@@ -197,8 +197,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,576
-    generic #page-search-bar @280,68,800,560
+   generic @272,60,816,598
+    generic #page-search-bar @280,68,800,582
      generic @280,68,800,92
       heading @280,68,800,34 t="SearchBar"
       text @280,110,800,22 t="A field for a search."
@@ -206,7 +206,7 @@ generic @0,0,1100,900
        generic @280,140,90.56,20
         text @289,143,72.56,14 t="Form controls"
        text @378.56,142,100.55,16 t="weft_kit::SearchBar"
-     generic #search-bar-basic @280,184,800,240
+     generic #search-bar-basic @280,184,800,262
       generic @301,205,758,42
        heading @301,205,758,22 t="Search with matches"
        text @301,229,758,18 t="A search field with a shortcut hint, a case toggle, the match count and previous and next."
@@ -225,25 +225,28 @@ generic @0,0,1100,900
          button #search-bar-cities:next @689,263,28,28 lb="Next match" tab
           image @696,270,14,14 deco
         text #search-bar-readout @301,307,758,18 t="Berlin · Dublin · Lisbon"
-      generic @301,337,758,18
+      generic @301,337,758,40
        generic @301,337,758,18
         text @301,337,7.31,18 t="•"
         text @316.31,337,742.69,18 t="fuzzy_match is the matcher the sidebar of this gallery uses."
-      generic #search-bar-basic:code @301,367,758,36
-       button #search-bar-basic:code:header @301,367,758,36 lb="Code" tab
-        image #search-bar-basic:code:header:chevron @313,378,14,14 deco
-        text @335,377,712,16 t="Code"
-       generic #search-bar-basic:code:wrap @301,403,758,0
-     generic #search-bar-plain @280,448,800,180
-      generic @301,469,758,42
-       heading @301,469,758,22 t="Plain"
-       text @301,493,758,18 t="Without handlers for the extras, only the field and its clear button show."
-      generic @301,523,758,36
-       search #search-bar-plain-field @301,523,320,36 lb="Search"
-        image @313,533.5,15,15 deco
-        textbox #search-bar-plain-field:input @332,524,277,34 lb="Search" v="" ph="Search…" tab sc=0,0,0,0 end
-      generic #search-bar-plain:code @301,571,758,36
-       button #search-bar-plain:code:header @301,571,758,36 lb="Code" tab
-        image #search-bar-plain:code:header:chevron @313,582,14,14 deco
-        text @335,581,712,16 t="Code"
-       generic #search-bar-plain:code:wrap @301,607,758,0
+       generic @301,359,758,18
+        text @301,359,7.31,18 t="•"
+        text @316.31,359,742.69,18 t="Typing shows no outline: the line deepens and the caret shows the place. Tab in to see the keyboard ring."
+      generic #search-bar-basic:code @301,389,758,36
+       button #search-bar-basic:code:header @301,389,758,36 lb="Code" tab
+        image #search-bar-basic:code:header:chevron @313,400,14,14 deco
+        text @335,399,712,16 t="Code"
+       generic #search-bar-basic:code:wrap @301,425,758,0
+     generic #search-bar-plain @280,470,800,180
+      generic @301,491,758,42
+       heading @301,491,758,22 t="Plain"
+       text @301,515,758,18 t="Without handlers for the extras, only the field and its clear button show."
+      generic @301,545,758,36
+       search #search-bar-plain-field @301,545,320,36 lb="Search"
+        image @313,555.5,15,15 deco
+        textbox #search-bar-plain-field:input @332,546,277,34 lb="Search" v="" ph="Search…" tab sc=0,0,0,0 end
+      generic #search-bar-plain:code @301,593,758,36
+       button #search-bar-plain:code:header @301,593,758,36 lb="Code" tab
+        image #search-bar-plain:code:header:chevron @313,604,14,14 deco
+        text @335,603,712,16 t="Code"
+       generic #search-bar-plain:code:wrap @301,629,758,0

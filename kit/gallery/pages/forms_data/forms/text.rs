@@ -337,14 +337,15 @@ pub fn input_shell(s: &App, cx: &Cx) -> El<App> {
                 "States",
                 demos(cx).children([
                     frame("shell-rest", "At rest", InputShell::new()),
-                    frame("shell-focused", "Focused", InputShell::new().focused(true)),
+                    frame("shell-focused", "Typing", InputShell::new().focused(true)),
                     frame("shell-invalid", "Invalid", InputShell::new().invalid(true)),
                     frame("shell-read-only", "Read only", InputShell::new().read_only(true)),
                     frame("shell-disabled", "Disabled", InputShell::new().disabled(true)),
                 ]),
             )
-            .description("The line is the accent with the focus and the danger colour when invalid.")
-            .code(r#"InputShell::new().focused(true).child(Text::new("Focused").build(cx)).build(cx)"#),
+            .description("Pressed into, or typed in, the line only deepens: the caret shows where the text goes. Reached with Tab, the line is a 2 px accent ring until typing starts. Invalid keeps the danger line.")
+            .code(r#"InputShell::new().focused(true).child(Text::new("Typing").build(cx)).build(cx)"#)
+            .note("Press Tab into the field above to see the ring; type, and it gives way to the caret."),
         )
         .example(
             Example::new(
@@ -355,6 +356,16 @@ pub fn input_shell(s: &App, cx: &Cx) -> El<App> {
                         "shell-small",
                         "Small",
                         InputShell::new().size(InputSize::Small).prefix("€"),
+                    ),
+                    frame(
+                        "shell-lead",
+                        "Lead cell",
+                        InputShell::new().lead(
+                            weft_kit::Text::new("W")
+                                .build(cx)
+                                .pad_xy(10.0, 0.0)
+                                .fill(cx.theme().colors.sunken),
+                        ),
                     ),
                     frame(
                         "shell-medium",
@@ -368,8 +379,10 @@ pub fn input_shell(s: &App, cx: &Cx) -> El<App> {
                     ),
                 ]),
             )
+            .note("Cells sit flush with the edges and are clipped to the frame's inner corners, so their corners follow the frame's.")
             .code(
                 r#"InputShell::new().size(InputSize::Small).prefix("€");
+InputShell::new().lead(handle); // a cell of your own: a scrub handle, a unit picker
 InputShell::new().leading_icon(Builtin::Globe).suffix("ms");
 InputShell::new().size(InputSize::Large).leading_icon(Builtin::Mail)"#,
             ),
