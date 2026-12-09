@@ -124,7 +124,7 @@ impl<S: 'static> GradientEditor<S> {
             let mut pin = el()
                 .key(format!("{key_str}:stop:{i}"))
                 .role(Role::Slider)
-                .press(t, Press::Standard)
+                .press_in_place(Press::Standard)
                 .label(format!("Stop {} position", i + 1))
                 .range(f64::from(st.pos), 0.0, 1.0, 0.05)
                 .value_text(format!("{:.0}%", st.pos * 100.0))

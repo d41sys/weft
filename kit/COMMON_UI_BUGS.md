@@ -61,6 +61,8 @@ Examples:
   - `Press::Compact` (`0.95`) for compact square icon buttons, switches and checkboxes
   - `Press::Card` (`0.99`) for full clickable cards
 - Rows never zoom: a `Disclosure` or other header that opens a section (`.expanded(..)`), an `OptionRow`, a menu, list or tree row only highlight. What opens and closes moves through `look::disclosure_body` / `expand_body` (rows of a flat tree through `look::expand_row`). `kit/tests/design_system.rs` enforces both.
+- A `Button`, `IconButton`, `Card` or `Tag` that opens a section takes `.expanded(open)` on the builder: it tells tools and drops the press. Never `.press(..)` and `.expanded(..)` on one element.
+- A handle the pointer drags (a gradient stop, a calendar event), or an app's own element, presses with `press_in_place(Press::X)`: the scale without the `animate`, so its place follows the pointer at once.
 - Every interactive control pairs `.hover_fill(...)` and `.pressed_fill(...)` with the press.
 - Sibling action triggers (e.g., Menu and Popover openers) share the same `ButtonVariant` and `ButtonSize`.
 

@@ -731,7 +731,6 @@ impl<S: 'static> TileMap<S> {
                     .border(2.0, c.raised)
                     .hover_fill(c.accent_hover)
                     .press(t, Press::Compact)
-                    .animate(quick(t))
                     .on_press_with(move |s, _| {
                         let m = get(s);
                         let z = m.zoom;
@@ -853,7 +852,6 @@ impl<S: 'static> TileMap<S> {
             .radius(hit * 0.5)
             .center()
             .hover_fill(ink.with_alpha(0.18))
-            .press(t, Press::Compact)
             .animate(quick(t))
             .child(
                 el().size(dot, dot)

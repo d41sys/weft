@@ -1217,7 +1217,6 @@ impl<S: 'static> AlarmList<S> {
                         .pressed_fill(held_surface(t, btn_bg))
                         .hover_border(pri)
                         .press(t, Press::Standard)
-                        .animate(quick(t))
                         .align(Align::Center)
                         .justify(Justify::Center)
                         .child(

@@ -632,8 +632,8 @@ impl<S: 'static> CodeBlock<S> {
             .variant(ButtonVariant::Ghost)
             .size(ButtonSize::XSmall)
             .on_press(move |s, a| f(s, a, next))
-            .build(cx)
             .expanded(e.expanded)
+            .build(cx)
             .controls(format!("{k}:body"))
             .child(disclosure_chevron(e.expanded, 12.0, c.text_muted));
             frame = frame.child(Divider::horizontal().build(cx)).child(

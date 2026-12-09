@@ -175,11 +175,12 @@ impl<S: 'static> WorkspaceSwitcher<S> {
             .key(format!("{}:trigger", self.key))
             .style(CardStyle::Panel)
             .pad(6.0)
+            .expanded(self.open)
             .child(face);
         if let Some(cb) = self.on_toggle {
             trigger = trigger.on_press(name.clone(), move |s, a| cb(s, a));
         }
-        let mut trigger = trigger.build(cx).label(name).expanded(self.open).w_full();
+        let mut trigger = trigger.build(cx).label(name).w_full();
         if self.open {
             trigger = trigger.border(1.0, c.line_strong);
         }

@@ -9,7 +9,7 @@ use weft::{
 
 use crate::dialog::Dialog;
 use crate::image_zoom::ImageZoom;
-use crate::look::{Handler, Press, Pressing, pressable, quick};
+use crate::look::{Handler, Press, Pressing, pressable};
 use crate::progress::Skeleton;
 use crate::typography::{Text, TextInk, TypeSize};
 use crate::zoom_pan::ZoomPanModel;
@@ -253,7 +253,6 @@ impl<S: 'static> Media<S> {
                     .focusable()
                     .focus_ring(c.focus_ring)
                     .press(t, Press::Card)
-                    .animate(quick(t))
                     .on_press_with(move |s, a| f(s, a, true)),
                 false,
             );

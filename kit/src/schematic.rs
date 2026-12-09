@@ -7,7 +7,7 @@ use weft::{Align, Cap, ColorExt, Cx, El, Join, Key, Path, Point, Rect, Role, col
 
 use crate::background::{grid_path, pattern};
 use crate::choice::Tone;
-use crate::look::{Handler, Press, Pressing, hover_surface, pressable, quick, tone_color};
+use crate::look::{Handler, Press, Pressing, hover_surface, pressable, tone_color};
 use crate::typography::{Text, TextInk, TypeSize, TypeWeight};
 
 /// The outline of a [`SchematicPart`].
@@ -370,7 +370,6 @@ impl<S: 'static> Schematic<S> {
                         .focusable()
                         .focus_ring(c.focus_ring)
                         .press(t, Press::Standard)
-                        .animate(quick(t))
                         .on_press_with(move |s, a| f(s, a, id.clone())),
                     false,
                 );

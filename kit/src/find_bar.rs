@@ -177,11 +177,12 @@ impl<S: 'static> FindBar<S> {
         .size(ButtonSize::Compact)
         .tone(Tone::Neutral)
         .selected(shown)
+        .expanded(shown)
         .turn(if shown { 90.0 } else { 0.0 });
         if let Some(get) = get {
             toggle_rep = toggle_rep.on_press(move |s, _| get(s).toggle_replace());
         }
-        let toggle_rep = toggle_rep.build(cx).expanded(shown);
+        let toggle_rep = toggle_rep.build(cx);
 
         let find_key = format!("{}:find", self.key);
         let find_focused = cx.is_focused(&find_key);
