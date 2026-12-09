@@ -15,7 +15,7 @@ use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, Press, Pressing, Travel, collapse_exit, hover, pressable, reveal_slip,
+    Action, Handler, Inset, Press, Pressing, Travel, collapse_exit, hover, pressable, reveal_slip,
     selection_mark, slip_spring, switch_in, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
@@ -480,7 +480,7 @@ impl<S: 'static> FeatureMatrix<S> {
         let head_h = (t.text.sm.line + t.text.xs.line + 2.0 + 2.0 * pad).max(56.0);
         let row_h = (2.0 * t.text.sm.line + 2.0 * t.spacing.s1).max(44.0);
         // Concentric with the card: its radius less the inset.
-        let col_radius = weft::Radii::nested(t.radii.large, pad);
+        let col_radius = Inset::at(t.radii.large, pad).radius;
 
         let mut rules = col()
             .absolute()

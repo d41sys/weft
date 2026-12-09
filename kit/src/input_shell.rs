@@ -7,7 +7,7 @@
 use weft::{Align, Builtin, Cx, Edges, El, Key, Role, Theme, el, icon, row, text};
 
 use crate::button::ButtonSize;
-use crate::look::{Inset, control_border, input_font_size, quick};
+use crate::look::{Inset, control_border, control_border_hover, input_font_size, quick};
 
 /// How high a field is: `32` / `36` / `40` px, the heights of the buttons of the same names.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -287,11 +287,7 @@ impl<S: 'static> InputShell<S> {
                 .key
                 .as_ref()
                 .is_none_or(|k| cx.focus_within(k.as_str()));
-        let deep = if t.scheme.is_dark() {
-            c.text_muted
-        } else {
-            c.text_faint
-        };
+        let deep = control_border_hover(t);
         let (line, line_w) = if self.invalid {
             (c.danger, if ring { 2.0 } else { 1.0 })
         } else if ring {

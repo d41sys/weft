@@ -194,8 +194,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,374
-    generic #page-multi-select @280,68,800,358
+   generic @272,60,816,372
+    generic #page-multi-select @280,68,800,356
      generic @280,68,800,92
       heading @280,68,800,34 t="MultiSelect"
       text @280,110,800,22 t="Several choices from a list, shown as chips."
@@ -203,67 +203,67 @@ generic @0,0,1100,900
        generic @280,140,92.59,20
         text @289,143.5,74.59,13 t="Form controls"
        text @380.59,142,142.8,16 t="weft_kit::MultiSelect"
-     generic #multi-select-basic @280,184,800,242
+     generic #multi-select-basic @280,184,800,240
       generic @301,205,758,42
        heading @301,205,758,22 t="Chips and a searchable list"
        text @301,229,758,18 t="Several choices shown as chips; the list filters as you type and stays open while you pick."
-      generic @301,259,758,68
-       generic @301,259,758,68
-        generic #multi-select-labels @301,259,420,38
-         combobox #multi-select-labels:trigger @301,259,420,38 lb="Labels" tab
-          generic @308,266,382,24
-           generic #multi-select-labels:chip:bug @308,266,56.01,24
-            text @318,271.5,21.01,13 t="Bug"
-            button #multi-select-labels:chip:bug:remove @344.01,270,16,16 lb="Remove Bug" tab
-             image @347.01,273,10,10 deco
-           generic #multi-select-labels:chip:perf @369.01,266,104.15,24
-            text @379.01,271.5,69.15,13 t="Performance"
-            button #multi-select-labels:chip:perf:remove @453.16,270,16,16 lb="Remove Performance" tab
-             image @456.16,273,10,10 deco
-           generic #multi-select-labels:chip:docs @478.16,266,62.15,24
-            text @488.16,271.5,27.15,13 t="Docs"
-            button #multi-select-labels:chip:docs:remove @520.31,270,16,16 lb="Remove Docs" tab
-             image @523.31,273,10,10 deco
-          image @696,266,14,14 deco
-        text #multi-select-readout @301,309,758,18 t="Selected: bug, perf, docs"
-      generic @301,339,758,18
-       generic @301,339,758,18
-        text @301,339,6.06,18 t="•"
-        text @315.06,339,743.94,18 t="Past max_chips the rest are counted in one chip."
-      generic #multi-select-basic:code @301,369,758,36
-       button #multi-select-basic:code:header @301,369,758,36 lb="Code" tab
-        image #multi-select-basic:code:header:chevron @313,380,14,14 deco
-        text @335,379,712,16 t="Code"
-       generic #multi-select-basic:code:wrap @301,405,758,0
- generic #multi-select-labels:ov @301,301,420,228 ovl side="bottom"
-  generic @306,306,410,218
-   generic @306,306,410,40
-    image @315,319.5,13,13 deco
-    textbox #multi-select-labels:search @334,311,373,30 lb="Filter labels" v="" ph="Search labels" foc tab sc=0,0,0,0 end
-   generic @306,346,410,1
-   generic @306,347,410,140 sc=0,0,0,0 end
-    option #multi-select-labels:opt:bug @306,347,410,28 lb="Bug" tab
-     generic @316,353,16,16
-      image @317,354,14,14 deco
-     text @340,353,366,16 t="Bug"
-    option #multi-select-labels:opt:docs @306,375,410,28 lb="Docs" tab
-     generic @316,381,16,16
-      image @317,382,14,14 deco
-     text @340,381,366,16 t="Docs"
-    option #multi-select-labels:opt:design @306,403,410,28 lb="Design" tab
-     generic @316,409,16,16
-      image @317,410,14,14 deco
-     text @340,409,366,16 t="Design"
-    option #multi-select-labels:opt:perf @306,431,410,28 lb="Performance" tab
-     generic @316,437,16,16
-      image @317,438,14,14 deco
-     text @340,437,366,16 t="Performance"
-    option #multi-select-labels:opt:security @306,459,410,28 lb="Security" tab
-     generic @316,465,16,16
-      image @317,466,14,14 deco
-     text @340,465,366,16 t="Security"
-   generic @306,487,410,1
-   generic @306,488,410,36
-    text @314,498,341.72,16 t="3 selected"
-    button #multi-select-labels:clear @663.72,494,44.28,24 lb="Clear all labels" tab
-     text @671.72,499.5,28.28,13 t="Clear"
+      generic @301,259,758,66
+       generic @301,259,758,66
+        generic #multi-select-labels @301,259,420,36
+         combobox #multi-select-labels:trigger @301,259,420,36 lb="Labels" tab
+          generic @305,263,385,28
+           generic #multi-select-labels:chip:bug @305,263,62.01,28
+            text @317,270.5,21.01,13 t="Bug"
+            button #multi-select-labels:chip:bug:remove @343.01,267,20,20 lb="Remove Bug" tab
+             image @346.01,270,14,14 deco
+           generic #multi-select-labels:chip:perf @371.01,263,110.15,28
+            text @383.01,270.5,69.15,13 t="Performance"
+            button #multi-select-labels:chip:perf:remove @457.16,267,20,20 lb="Remove Performance" tab
+             image @460.16,270,14,14 deco
+           generic #multi-select-labels:chip:docs @485.16,263,68.15,28
+            text @497.16,270.5,27.15,13 t="Docs"
+            button #multi-select-labels:chip:docs:remove @529.31,267,20,20 lb="Remove Docs" tab
+             image @532.31,270,14,14 deco
+          image @696,263,14,14 deco
+        text #multi-select-readout @301,307,758,18 t="Selected: bug, perf, docs"
+      generic @301,337,758,18
+       generic @301,337,758,18
+        text @301,337,6.06,18 t="•"
+        text @315.06,337,743.94,18 t="Past max_chips the rest are counted in one chip."
+      generic #multi-select-basic:code @301,367,758,36
+       button #multi-select-basic:code:header @301,367,758,36 lb="Code" tab
+        image #multi-select-basic:code:header:chevron @313,378,14,14 deco
+        text @335,377,712,16 t="Code"
+       generic #multi-select-basic:code:wrap @301,403,758,0
+ generic #multi-select-labels:ov @301,299,420,228 ovl side="bottom"
+  generic @306,304,410,218
+   generic @306,304,410,40
+    image @315,317.5,13,13 deco
+    textbox #multi-select-labels:search @334,309,373,30 lb="Filter labels" v="" ph="Search labels" foc tab sc=0,0,0,0 end
+   generic @306,344,410,1
+   generic @306,345,410,140 sc=0,0,0,0 end
+    option #multi-select-labels:opt:bug @306,345,410,28 lb="Bug" tab
+     generic @316,351,16,16
+      image @317,352,14,14 deco
+     text @340,351,366,16 t="Bug"
+    option #multi-select-labels:opt:docs @306,373,410,28 lb="Docs" tab
+     generic @316,379,16,16
+      image @317,380,14,14 deco
+     text @340,379,366,16 t="Docs"
+    option #multi-select-labels:opt:design @306,401,410,28 lb="Design" tab
+     generic @316,407,16,16
+      image @317,408,14,14 deco
+     text @340,407,366,16 t="Design"
+    option #multi-select-labels:opt:perf @306,429,410,28 lb="Performance" tab
+     generic @316,435,16,16
+      image @317,436,14,14 deco
+     text @340,435,366,16 t="Performance"
+    option #multi-select-labels:opt:security @306,457,410,28 lb="Security" tab
+     generic @316,463,16,16
+      image @317,464,14,14 deco
+     text @340,463,366,16 t="Security"
+   generic @306,485,410,1
+   generic @306,486,410,36
+    text @314,496,341.72,16 t="3 selected"
+    button #multi-select-labels:clear @663.72,492,44.28,24 lb="Clear all labels" tab
+     text @671.72,497.5,28.28,13 t="Clear"

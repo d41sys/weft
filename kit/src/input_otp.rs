@@ -4,7 +4,9 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Cx, El, Family, Key, KeyEvent, Role, col, el, row, text};
 
-use crate::look::{Handler, Press, Pressing, control_border, pressable, quick};
+use crate::look::{
+    Handler, Press, Pressing, control_border, control_border_hover, mask_dots, pressable, quick,
+};
 
 /// The size of one cell of the code.
 const CELL_W: f32 = 40.0;
@@ -196,11 +198,7 @@ impl<S: 'static> InputOtp<S> {
             .gap(t.spacing.s3)
             .shrink(0.0);
         // The line under a cell deepens under the pointer, as a field's does.
-        let deep = if t.scheme.is_dark() {
-            c.text_muted
-        } else {
-            c.text_faint
-        };
+        let deep = control_border_hover(t);
 
         let mut start = 0;
         while start < len {
@@ -254,9 +252,7 @@ impl<S: 'static> InputOtp<S> {
 
                 // A hidden digit is a drawn dot, on the middle of the cell like a digit.
                 cell = match (ch, self.masked) {
-                    (Some(_), true) => {
-                        cell.child(el().size(8.0, 8.0).radius(4.0).fill(c.text_strong))
-                    }
+                    (Some(_), true) => cell.child(mask_dots(t, 1, 8.0, c.text_strong)),
                     (Some(ch), false) => cell.child(
                         text(ch.to_string())
                             .family(Family::Mono)
@@ -271,7 +267,7 @@ impl<S: 'static> InputOtp<S> {
                 };
                 // Each cell stands on its own line, with no box round it. The active cell's line
                 // turns the accent and thickens; the others deepen under the pointer.
-                let foot = |line: El<S>| line.absolute().left(0.0).right(0.0).bottom(0.0);
+                let foot = |line: El<S>| line.absolute().start(0.0).end(0.0).bottom(0.0);
                 cell = cell.child(
                     foot(el())
                         .key(format!("{}:s{i}:line", self.key))

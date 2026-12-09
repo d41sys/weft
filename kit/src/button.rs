@@ -12,8 +12,8 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, Press, Pressing, held, held_surface, hover, hover_selected, hover_surface, pop_spring,
-    pressable, quick, selected_fill, slip_spring, solid_danger_fill, tone_ink,
+    Action, Inset, Press, Pressing, held, held_surface, hover, hover_selected, hover_surface,
+    pop_spring, pressable, quick, selected_fill, slip_spring, solid_danger_fill, tone_ink,
 };
 use crate::progress::Spinner;
 
@@ -324,7 +324,7 @@ impl<S: 'static> Parts<S> {
             Some(at) => {
                 // Inside the strip's line, when the variant has one.
                 let line = if skin.border.is_some() { 1.0 } else { 0.0 };
-                let r = weft::Radii::nested(self.size.radius(t), line);
+                let r = Inset::at(self.size.radius(t), line).radius;
                 b.h_full().radius_corners(match at {
                     Joined::First => [r, 0.0, 0.0, r],
                     Joined::Last => [0.0, r, r, 0.0],

@@ -11,7 +11,7 @@ use weft::{
 use crate::button::{CopyButton, IconButton};
 use crate::choice::Tone;
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::{Action, Handler};
+use crate::look::{Action, Handler, mask_dots};
 
 /// A full kit-styled single-line text input with optional leading/trailing icons, clear button,
 /// password reveal toggle, copy button, read-only and invalid states.
@@ -221,10 +221,12 @@ impl<S: 'static> TextInput<S> {
             shell = shell.addon(tr);
         }
 
-        if self.read_only {
-            let shown = if self.password && !self.revealed {
-                "•".repeat(self.value.chars().count())
-            } else if self.value.is_empty() {
+        if self.read_only && self.password && !self.revealed {
+            // Drawn dots, on the middle of the line where a font's bullet would sit low.
+            let dots = mask_dots(t, self.value.chars().count(), 5.0, c.text_strong);
+            shell = shell.child(row().grow(1.0).min_w(0.0).clip().child(dots));
+        } else if self.read_only {
+            let shown = if self.value.is_empty() {
                 self.placeholder.clone()
             } else {
                 self.value.clone()

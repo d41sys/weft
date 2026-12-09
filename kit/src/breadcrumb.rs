@@ -83,6 +83,9 @@ impl<S: 'static> Breadcrumb<S> {
             .role(Role::Navigation)
             .label(self.label)
             .align(Align::Center);
+        // The first crumb's padding spills into the gutter, so its words line up with the
+        // text above the path.
+        let lead = |i: usize| if i == 0 { -CRUMB_PAD.0 } else { 0.0 };
         for (i, crumb) in self.crumbs.into_iter().enumerate() {
             if i > 0 {
                 path = path.child(
@@ -106,6 +109,7 @@ impl<S: 'static> Breadcrumb<S> {
                         .current()
                         .align(Align::Center)
                         .pad_xy(CRUMB_PAD.0, CRUMB_PAD.1)
+                        .margin_start(lead(i))
                         .child(words),
                 );
                 continue;
@@ -130,6 +134,7 @@ impl<S: 'static> Breadcrumb<S> {
                         bottom: CRUMB_PAD.1 - LINK_FOOT,
                         left: CRUMB_PAD.0,
                     })
+                    .margin_start(lead(i))
                     .hover_fill(hover(cx.theme())),
             );
         }

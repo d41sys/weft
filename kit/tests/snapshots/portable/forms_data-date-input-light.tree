@@ -212,13 +212,13 @@ generic @0,0,1100,900
         group #date-input-release @301,277,758,36 lb="Release date"
          image @312,287.5,15,15 deco
          generic @329,295,4,0
-         slider #date-input-release:seg:0 @335,283,41.65,24 lb="Year" tab
+         slider #date-input-release:seg:0 @335,281,41.65,28 lb="Year" tab
           text @341,287.5,29.65,15 t="2026"
          text @378.65,287.5,4.32,15 t="/"
-         slider #date-input-release:seg:1 @384.97,283,27.32,24 lb="Month" tab
+         slider #date-input-release:seg:1 @384.97,281,27.32,28 lb="Month" tab
           text @390.97,287.5,15.32,15 t="04"
          text @414.29,287.5,4.32,15 t="/"
-         slider #date-input-release:seg:2 @420.62,283,24.45,24 lb="Day" tab
+         slider #date-input-release:seg:2 @420.62,281,24.45,28 lb="Day" tab
           text @426.62,287.5,12.45,15 t="01"
         text #date-input-readout @301,325,758,18 t="Release: 2026-04-01"
       generic @301,355,758,62
@@ -245,13 +245,13 @@ generic @0,0,1100,900
         group #date-input-due @301,585,758,36 lb="Due date"
          image @312,595.5,15,15 deco
          generic @329,603,4,0
-         slider #date-input-due:seg:0 @335,591,41.65,24 lb="Year" tab
+         slider #date-input-due:seg:0 @335,589,41.65,28 lb="Year" tab
           text @341,595.5,29.65,15 t="2026"
          text @378.65,595.5,4.32,15 t="/"
-         slider #date-input-due:seg:1 @384.97,591,26.98,24 lb="Month" tab
+         slider #date-input-due:seg:1 @384.97,589,26.98,28 lb="Month" tab
           text @390.97,595.5,14.98,15 t="03"
          text @413.96,595.5,4.32,15 t="/"
-         slider #date-input-due:seg:2 @420.28,591,26.89,24 lb="Day" tab
+         slider #date-input-due:seg:2 @420.28,589,26.89,28 lb="Day" tab
           text @426.28,595.5,14.89,15 t="02"
         text #date-input-due-readout @301,633,758,18 t="2026-03-02 is before today, 2026-03-18"
       generic #date-input-validation:code @301,663,758,36
@@ -264,39 +264,39 @@ generic @0,0,1100,900
        heading @301,765,758,22 t="Orders"
       generic @301,799,758,36
        generic @301,799,758,36
-        group #date-input-mdy @301,799,150.07,36 lb="US order"
+        group #date-input-mdy @301,799,148.07,36 lb="US order"
          image @312,809.5,15,15 deco
          generic @329,817,4,0
-         slider #date-input-mdy:seg:0 @335,805,27.32,24 lb="Month" tab
+         slider #date-input-mdy:seg:0 @335,803,27.32,28 lb="Month" tab
           text @341,809.5,15.32,15 t="04"
          text @364.32,809.5,4.32,15 t="/"
-         slider #date-input-mdy:seg:1 @370.65,805,24.45,24 lb="Day" tab
+         slider #date-input-mdy:seg:1 @370.65,803,24.45,28 lb="Day" tab
           text @376.65,809.5,12.45,15 t="01"
          text @397.1,809.5,4.32,15 t="/"
-         slider #date-input-mdy:seg:2 @403.42,805,41.65,24 lb="Year" tab
+         slider #date-input-mdy:seg:2 @403.42,803,41.65,28 lb="Year" tab
           text @409.42,809.5,29.65,15 t="2026"
-        group #date-input-dmy @467.07,799,150.07,36 lb="European order"
-         image @478.07,809.5,15,15 deco
-         generic @495.07,817,4,0
-         slider #date-input-dmy:seg:0 @501.07,805,24.45,24 lb="Day" tab
-          text @507.07,809.5,12.45,15 t="01"
-         text @527.52,809.5,4.32,15 t="/"
-         slider #date-input-dmy:seg:1 @533.85,805,27.32,24 lb="Month" tab
-          text @539.85,809.5,15.32,15 t="04"
-         text @563.17,809.5,4.32,15 t="/"
-         slider #date-input-dmy:seg:2 @569.49,805,41.65,24 lb="Year" tab
-          text @575.49,809.5,29.65,15 t="2026"
-        group #date-input-disabled @633.14,799,150.07,36 lb="Disabled" dis
-         image @644.14,809.5,15,15 deco dis
-         generic @661.14,817,4,0 dis
-         slider #date-input-disabled:seg:0 @667.14,805,41.65,24 lb="Year" dis
-          text @673.14,809.5,29.65,15 t="2026" dis
-         text @710.79,809.5,4.32,15 t="/" dis
-         slider #date-input-disabled:seg:1 @717.11,805,27.32,24 lb="Month" dis
-          text @723.11,809.5,15.32,15 t="04" dis
-         text @746.44,809.5,4.32,15 t="/" dis
-         slider #date-input-disabled:seg:2 @752.76,805,24.45,24 lb="Day" dis
-          text @758.76,809.5,12.45,15 t="01" dis
+        group #date-input-dmy @465.07,799,148.07,36 lb="European order"
+         image @476.07,809.5,15,15 deco
+         generic @493.07,817,4,0
+         slider #date-input-dmy:seg:0 @499.07,803,24.45,28 lb="Day" tab
+          text @505.07,809.5,12.45,15 t="01"
+         text @525.52,809.5,4.32,15 t="/"
+         slider #date-input-dmy:seg:1 @531.85,803,27.32,28 lb="Month" tab
+          text @537.85,809.5,15.32,15 t="04"
+         text @561.17,809.5,4.32,15 t="/"
+         slider #date-input-dmy:seg:2 @567.49,803,41.65,28 lb="Year" tab
+          text @573.49,809.5,29.65,15 t="2026"
+        group #date-input-disabled @629.14,799,148.07,36 lb="Disabled" dis
+         image @640.14,809.5,15,15 deco dis
+         generic @657.14,817,4,0 dis
+         slider #date-input-disabled:seg:0 @663.14,803,41.65,28 lb="Year" dis
+          text @669.14,809.5,29.65,15 t="2026" dis
+         text @706.79,809.5,4.32,15 t="/" dis
+         slider #date-input-disabled:seg:1 @713.11,803,27.32,28 lb="Month" dis
+          text @719.11,809.5,15.32,15 t="04" dis
+         text @742.44,809.5,4.32,15 t="/" dis
+         slider #date-input-disabled:seg:2 @748.76,803,24.45,28 lb="Day" dis
+          text @754.76,809.5,12.45,15 t="01" dis
       generic #date-input-orders:code @301,847,758,36
        button #date-input-orders:code:header @301,847,758,36 lb="Code" tab
         image #date-input-orders:code:header:chevron @313,858,14,14 deco

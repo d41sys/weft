@@ -333,6 +333,36 @@ pub(crate) fn control_border(t: &Theme) -> Color {
     }
 }
 
+/// The border of a form control under the pointer (or pressed into): one step deeper than
+/// [`control_border`], at the same width.
+pub(crate) fn control_border_hover(t: &Theme) -> Color {
+    if t.scheme.is_dark() {
+        t.colors.text_muted
+    } else {
+        t.colors.text_faint
+    }
+}
+
+/// Hidden characters as `count` drawn dots `size` px across in `ink`. A font's bullet sits on its
+/// baseline, below the middle of the line; these sit on the middle, level with an icon or a
+/// caret beside them.
+pub fn mask_dots<S>(t: &Theme, count: usize, size: f32, ink: Color) -> El<S> {
+    let dot = || {
+        weft::el()
+            .size(size, size)
+            .shrink(0.0)
+            .radius(t.radii.pill)
+            .fill(ink)
+    };
+    (0..count).fold(
+        weft::row()
+            .gap((size * 0.6).round())
+            .align(weft::Align::Center)
+            .shrink(0.0),
+        |dots, _| dots.child(dot()),
+    )
+}
+
 /// Subtle fade-and-zoom entrance animation for popovers and menus.
 pub fn popover_enter(t: &Theme) -> Transition {
     Transition::fade(snappy(t)).scale(0.95).offset(0.0, 4.0)

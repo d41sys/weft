@@ -16,7 +16,7 @@ use weft_md::highlight::{Kind, Token};
 use crate::card::{CardStyle, card_frame};
 use crate::diff::{Aligned, Comment, DiffData, DiffMode, DiffModel, Hunk, Side, VRow};
 use crate::divider::Divider;
-use crate::look::{Handler, Press, Pressing, expand_row, hover, hover_surface};
+use crate::look::{Handler, Inset, Press, Pressing, expand_row, hover, hover_surface};
 
 /// The words the diff says, which the app gives (the kit has none of its own): what tools are told
 /// about a row, and what a fold says.
@@ -203,7 +203,7 @@ impl<S: 'static> Diff<S> {
         let c = &t.colors;
         // The frame does not clip, so the list's focus ring, drawn outside the list, shows: the
         // head and the list round their own corners inside the frame's border.
-        let inner = weft::Radii::nested(t.radii.medium, 1.0);
+        let inner = Inset::at(t.radii.medium, 1.0).radius;
         let view = view.radius_corners([0.0, 0.0, inner, inner]);
         let (added, removed) = self.counts;
         let count = |part: &str, words: String, color: Color| {

@@ -3387,10 +3387,13 @@ fn let_name(code: &str, rhs_at: usize) -> Option<&str> {
     (!name.is_empty() && head.ends_with("let")).then_some(name)
 }
 
-/// The names bound to a `Radii::nested(` call in `code` (`let cell_r = weft::Radii::nested(`).
+/// The names bound to a `Radii::nested(` call or an `Inset`'s radius in `code`
+/// (`let cell_r = weft::Radii::nested(`, `let r = Inset::at(outer, gap).radius;`).
 fn nested_names(code: &str) -> Vec<&str> {
-    code.match_indices("Radii::nested(")
-        .filter_map(|(at, _)| {
+    ["Radii::nested(", "Inset::at(", "Inset::fit("]
+        .iter()
+        .flat_map(|call| code.match_indices(call).map(|(at, _)| at))
+        .filter_map(|at| {
             let at = code[..at].strip_suffix("weft::").map_or(at, str::len);
             let_name(code, at)
         })
@@ -3457,7 +3460,7 @@ fn hand_nested_radius(code: &str) -> Vec<usize> {
 }
 
 #[test]
-fn nested_boxes_take_their_radius_from_radii_nested() {
+fn nested_boxes_take_their_radius_from_the_inset_rule() {
     use std::path::Path;
 
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -3474,8 +3477,8 @@ fn nested_boxes_take_their_radius_from_radii_nested() {
     }
     assert!(
         by_hand.is_empty(),
-        "an inner radius worked out from an outer one by hand; use weft::Radii::nested(outer, \
-         inset): {by_hand:?}"
+        "an inner radius worked out from an outer one by hand; use foundations::Inset \
+         (Inset::at(outer_r, gap).radius): {by_hand:?}"
     );
 
     let mut loose = Vec::new();
@@ -3496,7 +3499,11 @@ fn nested_boxes_take_their_radius_from_radii_nested() {
                     .unwrap_or_default()
                     .trim();
                 let by_rule = insets.iter().any(|n| arg == format!("{n}.radius"));
-                if by_rule || arg.contains("Radii::nested(") || outer.contains(&arg) {
+                if by_rule
+                    || arg.contains("Radii::nested(")
+                    || arg.contains("Inset::")
+                    || outer.contains(&arg)
+                {
                     continue;
                 }
                 let chain = radius_chain(&code, at, call, arg);
@@ -3528,8 +3535,9 @@ fn nested_boxes_take_their_radius_from_radii_nested() {
     }
     assert!(
         loose.is_empty(),
-        "a box inside a rounded frame must be concentric with it: weft::Radii::nested(outer, \
-         inset), or square under the frame's clip: {loose:?}"
+        "a box inside a rounded frame must be concentric with it: take the radius of \
+         foundations::Inset (Inset::at(frame_r, gap).radius), or stay square under the frame's \
+         clip: {loose:?}"
     );
 }
 
@@ -3601,9 +3609,11 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
     use Side::{Bottom, End, Start, Top};
     use weft::row;
     use weft_kit::{
-        ActionBar, ActionBarItem, Button, ButtonVariant, ColorInput, Composer, Dock, DockItem,
-        InputShell, InputSize, MenuOption, Menubar, MenubarMenu, NumberInput, SearchBar, Segment,
-        SegmentTrack, SplitButton, StatusBar, StatusBarItem, TagInput, Toolbar, ToolbarItem,
+        ActionBar, ActionBarItem, Breadcrumb, Button, ButtonVariant, ColorInput, Composer,
+        DateField, DateValue, Dock, DockItem, InputShell, InputSize, MenuOption, Menubar,
+        MenubarMenu, MultiSelect, MultiSelectLabels, MultiSelectOption, NumberInput, SearchBar,
+        Segment, SegmentTrack, SplitButton, Spoiler, StatusBar, StatusBarItem, TagInput, TimeField,
+        TimeValue, Toolbar, ToolbarItem,
     };
 
     fn view(_: &(), cx: &Cx) -> El<()> {
@@ -3654,6 +3664,7 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
             ))
             .child(line(
                 TagInput::new("tags", "Tags", ["rust"], "")
+                    .on_remove(|_, _, _| {})
                     .build(cx)
                     .w(260.0),
             ))
@@ -3733,8 +3744,34 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
                     .button(cx, "joined:2", "Two", None, |_, _| {})
                     .build(cx),
             )
+            .child(line(
+                MultiSelect::new(
+                    "ms",
+                    MultiSelectLabels {
+                        name: "Tags".into(),
+                        ..MultiSelectLabels::default()
+                    },
+                    [MultiSelectOption::new("rust", "Rust")],
+                    ["rust"],
+                )
+                .on_change(|_, _, _| {})
+                .build(cx)
+                .w(260.0),
+            ))
+            .child(line(
+                DateField::new("df", "Date", DateValue::new(2026, 3, 14)).build(cx),
+            ))
+            .child(line(
+                TimeField::new("tf", "Time", TimeValue::new(9, 30, 0)).build(cx),
+            ))
+            .child(line(
+                Spoiler::new("spoil", "API key", "sk-123", false).build(cx),
+            ))
+            .child(line(
+                Breadcrumb::new("crumbs", "Path", ["Home", "Docs", "Inset"]).build(cx),
+            ))
     }
-    let mut rt = Runtime::new((), view, (640.0, 1200.0), 1.0, false);
+    let mut rt = Runtime::new((), view, (640.0, 1600.0), 1.0, false);
     rt.frame();
 
     // (name, frame, nested element, the sides of the frame it is near)
@@ -3787,6 +3824,27 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
             "split:menu:0",
             &[Top, Start, End],
         ),
+        (
+            "TagInput tag remove",
+            "tags:tag:0",
+            "tags:tag:0:remove",
+            &[Top, Bottom, End],
+        ),
+        (
+            "MultiSelect chip",
+            "ms:trigger",
+            "ms:chip:rust",
+            &[Top, Bottom, Start],
+        ),
+        (
+            "MultiSelect chip remove",
+            "ms:chip:rust",
+            "ms:chip:rust:remove",
+            &[Top, Bottom, End],
+        ),
+        ("DateField day", "df", "df:seg:2", &[Top, Bottom, End]),
+        ("DateField year", "df", "df:seg:0", &[Top, Bottom]),
+        ("TimeField minute", "tf", "tf:mm", &[Top, Bottom, End]),
     ];
     for &(name, outer_key, inner_key, sides) in cases {
         let outer = rt
@@ -3852,6 +3910,35 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
     assert!(
         (clip_r - weft::Radii::nested(outer_r, 1.0)).abs() < 0.5,
         "ButtonGroup: clip radius {clip_r} is not the frame's {outer_r} less 1"
+    );
+
+    // The masked Spoiler's dots sit on the middle of the line, level with its eye.
+    let eye = rt.rect_of("spoil:eye").expect("the eye is laid out");
+    let mask = rt.rect_of("spoil:mask").expect("the mask is laid out");
+    let mid = |r: weft::Rect| r.y + r.h / 2.0;
+    assert!(
+        (mid(eye) - mid(mask)).abs() < 0.5,
+        "Spoiler: the dots' middle {} is not the eye's {}",
+        mid(mask),
+        mid(eye)
+    );
+
+    // A crumb carries its padding at rest; the first one's spills into the gutter, so its
+    // words start where the path does, and every crumb is as high as the current one.
+    let path = rt.rect_of("crumbs").expect("the path is laid out");
+    let first = rt.rect_of("crumbs:0").expect("the first crumb is laid out");
+    let last = rt
+        .rect_of("crumbs:2")
+        .expect("the current crumb is laid out");
+    assert!(
+        (first.x + 8.0 - path.x).abs() < 0.5,
+        "Breadcrumb: the first crumb's words start at {}, not at the path's start {}",
+        first.x + 8.0,
+        path.x
+    );
+    assert!(
+        (first.h - last.h).abs() < 0.5 && (mid(first) - mid(last)).abs() < 0.5,
+        "Breadcrumb: a link crumb {first:?} is not level with the current one {last:?}"
     );
 }
 

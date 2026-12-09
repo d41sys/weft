@@ -12,8 +12,8 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, Press, Pressing, count_words, held, hover, hover_surface, pop_spring, pressable, quick,
-    snappy, solid_danger_fill, tone_color, tone_ink, tone_tint,
+    Action, Inset, Press, Pressing, count_words, held, hover, hover_surface, pop_spring, pressable,
+    quick, snappy, solid_danger_fill, tone_color, tone_ink, tone_tint,
 };
 
 /// Workflow or repository lifecycle state for [`Tag::workflow`].
@@ -139,6 +139,7 @@ pub struct Tag<S> {
     lead: Option<String>,
     hue: Option<Color>,
     roll: Option<bool>,
+    radius: Option<f32>,
 }
 
 impl<S: 'static> Tag<S> {
@@ -162,6 +163,7 @@ impl<S: 'static> Tag<S> {
             lead: None,
             hue: None,
             roll: None,
+            radius: None,
         }
     }
 
@@ -286,6 +288,13 @@ impl<S: 'static> Tag<S> {
         self
     }
 
+    /// Rounds the tag by `r` px in place of a pill: a tag nested in a frame takes the frame's
+    /// [`Inset::radius`](crate::foundations::Inset), and its remove button stays concentric.
+    pub fn radius(mut self, r: f32) -> Self {
+        self.radius = Some(r);
+        self
+    }
+
     /// With [`Tag::on_remove`], the whole tag is the remove button (keyed as the tag) in place
     /// of a `×` inside it.
     pub fn press_to_remove(mut self, whole: bool) -> Self {
@@ -336,6 +345,9 @@ impl<S: 'static> Tag<S> {
         };
         let inner_remove = self.on_remove.is_some() && !self.press_to_remove;
         let pad = self.size.pad();
+        // A pill unless the frame it sits in says otherwise; the remove button is concentric
+        // with it either way.
+        let pill_r = self.radius.unwrap_or(self.size.height() / 2.0);
         let mut pill = row()
             .h(self.size.height())
             .shrink(0.0)
@@ -348,7 +360,7 @@ impl<S: 'static> Tag<S> {
                 bottom: 0.0,
                 left: if self.lead.is_some() { 3.0 } else { pad },
             })
-            .radius(t.radii.pill)
+            .radius(pill_r)
             .fill(fill)
             .border(1.0, border);
         if let Some(k) = self.key.clone() {
@@ -493,7 +505,7 @@ impl<S: 'static> Tag<S> {
                     .size(side, side)
                     .shrink(0.0)
                     .center()
-                    .radius(side / 2.0)
+                    .radius(Inset::fit(self.size.height(), pill_r, side).radius)
                     .fill(Color::TRANSPARENT)
                     .hover_fill(hover(t))
                     .pressed_fill(held(t))

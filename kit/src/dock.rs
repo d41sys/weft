@@ -95,8 +95,8 @@ impl<S: 'static> Dock<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        // The tiles sit as far in from the dock's edge as from each other's ends, their corners
-        // concentric with the dock's.
+        // The tiles sit as far in from the dock's top and bottom as from its ends, their corners
+        // concentric with the dock's; between tiles the gap is tighter.
         let dock_r = t.radii.large + 4.0;
         let nest = Inset::at(dock_r, t.spacing.s2 + 1.0);
         let mut bar = row()
@@ -165,8 +165,8 @@ impl<S: 'static> Dock<S> {
             tile = tile.child(
                 row()
                     .absolute()
-                    .left(0.0)
-                    .right(0.0)
+                    .start(0.0)
+                    .end(0.0)
                     .bottom(-(nest.pad(1.0) + dot) / 2.0)
                     .h(dot)
                     .center()

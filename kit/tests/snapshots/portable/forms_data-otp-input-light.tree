@@ -257,18 +257,22 @@ generic @0,0,1100,900
         generic @301,551,184,44
          button #otp-input-pin:s0 @301,551,40,44 lb="Digit 1" tab
           generic @317,569,8,8
+           generic @317,569,8,8
           generic #otp-input-pin:s0:line @301,594,40,1
           generic @301,594,40,1
          button #otp-input-pin:s1 @349,551,40,44 lb="Digit 2" tab
           generic @365,569,8,8
+           generic @365,569,8,8
           generic #otp-input-pin:s1:line @349,594,40,1
           generic @349,594,40,1
          button #otp-input-pin:s2 @397,551,40,44 lb="Digit 3" tab
           generic @413,569,8,8
+           generic @413,569,8,8
           generic #otp-input-pin:s2:line @397,594,40,1
           generic @397,594,40,1
          button #otp-input-pin:s3 @445,551,40,44 lb="Digit 4" tab
           generic @461,569,8,8
+           generic @461,569,8,8
           generic #otp-input-pin:s3:line @445,594,40,1
           generic @445,594,40,1
       generic #otp-input-masked:code @301,607,758,36

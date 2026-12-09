@@ -180,18 +180,18 @@ generic @0,0,1100,900 hov
       generic @301,259,758,68 hov
        generic @301,259,758,68 hov
         navigation #breadcrumbs-path @301,259,758,24 lb="Breadcrumb" hov
-         link #breadcrumbs-path:0 @301,259,52.53,24 lb="Home" hov tab
-          generic @309,263,36.53,16 hov
-           text @309,263,36.53,16 t="Home" hov
-          generic @309,280,36.53,1
-         image @353.53,265,12,12 deco
-         link #breadcrumbs-path:1 @365.53,259,67.02,24 lb="Projects" tab
-          generic @373.53,263,51.02,16
-           text @373.53,263,51.02,16 t="Projects"
-          generic @373.53,280,51.02,1
-         image @432.55,265,12,12 deco
-         text #breadcrumbs-path:2 @444.55,259,47.09,24 lb="Atlas"
-          text @452.55,263,31.09,16 t="Atlas"
+         link #breadcrumbs-path:0 @293,259,52.53,24 lb="Home" hov tab
+          generic @301,263,36.53,16 hov
+           text @301,263,36.53,16 t="Home" hov
+          generic @301,280,36.53,1
+         image @345.53,265,12,12 deco
+         link #breadcrumbs-path:1 @357.53,259,67.02,24 lb="Projects" tab
+          generic @365.53,263,51.02,16
+           text @365.53,263,51.02,16 t="Projects"
+          generic @365.53,280,51.02,1
+         image @424.55,265,12,12 deco
+         text #breadcrumbs-path:2 @436.55,259,47.09,24 lb="Atlas"
+          text @444.55,263,31.09,16 t="Atlas"
         generic @301,295,758,32
          button #breadcrumbs-deeper @301,295,108.63,32 lb="Go deeper" tab
           image @313,304,14,14 deco

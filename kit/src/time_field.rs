@@ -6,7 +6,7 @@ use std::rc::Rc;
 use weft::{Align, Builtin, Cx, El, Key, Role, row};
 
 use crate::date_picker::{DateOrder, DateValue, date_segments, separator};
-use crate::input_shell::InputShell;
+use crate::input_shell::{InputShell, InputSize};
 use crate::segments::{Seg, SegmentedModel, Segments};
 
 /// 12-hour or 24-hour clock display.
@@ -323,7 +323,7 @@ impl<S: 'static> TimeField<S> {
             .focused(cx.focus_within(self.key.as_str()))
             .inner_focus(true)
             .gap(2.0)
-            .pad_x(10.0, 5.0)
+            .pad_x(10.0, InputSize::Medium.inset(cx.theme()).pad(1.0))
             .leading_icon(Builtin::Clock);
         time_shell(cx, shell, self.segments.pills(cx, segs), self.hour_cycle)
             .build(cx)
@@ -410,7 +410,7 @@ impl<S: 'static> DateTimeField<S> {
             .focused(cx.focus_within(&date_key))
             .inner_focus(true)
             .gap(2.0)
-            .pad_x(10.0, 5.0)
+            .pad_x(10.0, InputSize::Medium.inset(cx.theme()).pad(1.0))
             .leading_icon(Builtin::CalendarClock);
         for (i, pill) in pills.into_iter().enumerate() {
             if i > 0 {
@@ -425,7 +425,7 @@ impl<S: 'static> DateTimeField<S> {
             .focused(cx.focus_within(&time_key))
             .inner_focus(true)
             .gap(2.0)
-            .pad_x(10.0, 5.0)
+            .pad_x(10.0, InputSize::Medium.inset(cx.theme()).pad(1.0))
             .leading_icon(Builtin::Clock);
 
         row()

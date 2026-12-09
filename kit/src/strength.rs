@@ -7,7 +7,7 @@ use weft::{Act, Align, Builtin, Cx, El, Key, col, el, icon, row, text};
 
 use crate::button::{Button, ButtonSize, ButtonVariant, skin};
 use crate::choice::Tone;
-use crate::look::{Action, gentle, tone_color};
+use crate::look::{Action, gentle, mask_dots, tone_color};
 
 /// Evaluated password strength summary.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -249,18 +249,21 @@ impl<S: 'static> Spoiler<S> {
                 .icon(Builtin::EyeOff)
                 .mono(self.mono)
         } else {
-            // The mask is drawn, not typed: dots of a text font sit on its baseline, below the
-            // middle of the line, while these sit on the middle, level with the eye.
+            // The mask is drawn, not typed, so it sits on the middle of the line, level with
+            // the eye.
             let variant = ButtonVariant::Secondary;
             let ink = skin(t, variant, false).ink;
-            let dots = (0..MASK_DOTS).fold(row().gap(3.0).align(Align::Center), |dots, _| {
-                dots.child(el().size(5.0, 5.0).radius(2.5).fill(ink))
-            });
+            let dots = mask_dots(t, MASK_DOTS, 5.0, ink).key(format!("{}:mask", self.key));
+            let eye = icon(Builtin::Eye)
+                .size(size.glyph())
+                .color(ink)
+                .el()
+                .key(format!("{}:eye", self.key));
             Button::new(self.key, "").variant(variant).lead(
                 row()
                     .align(Align::Center)
                     .gap(size.gap(t))
-                    .child(icon(Builtin::Eye).size(size.glyph()).color(ink).el())
+                    .child(eye)
                     .child(dots),
             )
         }

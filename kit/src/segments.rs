@@ -8,6 +8,7 @@ use std::rc::Rc;
 
 use weft::{Act, Adjust, Color, Cx, El, Family, KeyEvent, Role, row, text};
 
+use crate::input_shell::InputSize;
 use crate::look::{
     Handler, Press, Pressing, hover, hover_selected, pressable, quick, selected_fill,
 };
@@ -181,6 +182,9 @@ impl<S: 'static, V: Copy + PartialEq + 'static> Segments<S, V> {
         let t = cx.theme();
         let c = &t.colors;
         let font = crate::look::input_font_size(t);
+        // A pill sits in its field as the field's own buttons do: at its inset, concentric.
+        let nest = InputSize::Medium.inset(t);
+        let pill_h = InputSize::Medium.action().height();
         let keys: Rc<[String]> = segs.iter().map(|s| s.key.clone()).collect();
         let segs: Vec<Rc<Seg<V>>> = segs.into_iter().map(Rc::new).collect();
         let (value, typing, get, disabled) = (self.value, self.typing, self.get, self.disabled);
@@ -224,10 +228,10 @@ impl<S: 'static, V: Copy + PartialEq + 'static> Segments<S, V> {
                     .role(if number { Role::Slider } else { Role::Button })
                     .label(seg.name)
                     .value_text(seg.shown.clone())
-                    .h(24.0)
+                    .h(pill_h)
                     .pad_xy(6.0, 0.0)
                     .center()
-                    .radius(t.radii.small)
+                    .radius(nest.radius)
                     .fill(if focused {
                         selected_fill(t)
                     } else {

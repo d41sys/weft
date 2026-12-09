@@ -9,7 +9,7 @@ use weft::{
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::divider::Divider;
-use crate::input_shell::InputShell;
+use crate::input_shell::{InputShell, InputSize};
 use crate::look::{Handler, pressable, quick};
 use crate::option_row::{OptionRow, menu_surface};
 use crate::search::fuzzy_match;
@@ -201,7 +201,10 @@ impl<S: 'static> MultiSelect<S> {
         let anchor_key = format!("{}:trigger", self.key);
         let focused = self.model.open || cx.focus_within(self.key.as_str());
 
-        let mut chips = wrap_row().grow(1.0).align(Align::Center).gap(5.0);
+        // The chips sit in the field as a TagInput's tags do: at the field's inset on every
+        // side, concentric with it.
+        let nest = InputSize::Medium.inset(t);
+        let mut chips = wrap_row().grow(1.0).align(Align::Center).gap(nest.gap);
         if self.selected.is_empty() {
             chips = chips.child(
                 text(self.labels.placeholder.clone())
@@ -218,9 +221,10 @@ impl<S: 'static> MultiSelect<S> {
                     .map(|o| o.label.clone())
                     .unwrap_or_else(|| val.clone());
                 let mut chip = Tag::new(display)
-                    .size(TagSize::Medium)
+                    .size(TagSize::Large)
+                    .radius(nest.radius)
                     .key(format!("{}:chip:{val}", self.key));
-                if let Some(ref on_change) = self.on_change {
+                if let Some(on_change) = &self.on_change {
                     let f = Rc::clone(on_change);
                     let next_list: Vec<String> = self
                         .selected
@@ -248,8 +252,13 @@ impl<S: 'static> MultiSelect<S> {
             .role(Role::ComboBox)
             .label(self.labels.name.clone())
             .focused(focused)
-            .multiline(true)
-            .pad_x(if self.selected.is_empty() { 10.0 } else { 6.0 }, 10.0)
+            .multiline(true);
+        trig = if self.selected.is_empty() {
+            trig.pad_x(10.0, 10.0)
+        } else {
+            trig.pad_x(nest.pad(1.0), 10.0).pad_y(nest.pad(1.0))
+        };
+        let mut trig = trig
             .child(chips)
             .trailing(
                 icon(Builtin::ChevronDown)

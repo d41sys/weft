@@ -91,6 +91,7 @@ impl<S: 'static> TagInput<S> {
         for (i, tag) in self.tags.into_iter().enumerate() {
             let mut chip = Tag::new(tag)
                 .size(TagSize::Large)
+                .radius(nest.radius)
                 .key(format!("{}:tag:{i}", self.key));
             if !self.disabled
                 && let Some(on_remove) = &self.on_remove
@@ -98,7 +99,7 @@ impl<S: 'static> TagInput<S> {
                 let f = Rc::clone(on_remove);
                 chip = chip.on_remove(move |s, a| f(s, a, i));
             }
-            inner = inner.child(chip.build(cx).radius(nest.radius));
+            inner = inner.child(chip.build(cx));
         }
 
         let mut field = text_field(format!("{}:input", self.key))

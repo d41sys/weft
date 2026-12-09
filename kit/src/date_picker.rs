@@ -11,7 +11,7 @@ use weft::{
 use crate::button::{ButtonSize, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::input_shell::InputShell;
+use crate::input_shell::{InputShell, InputSize};
 use crate::look::{Handler, Press, Pressing, hover, overlay_surface, pressable, quick, tone_tint};
 use crate::segments::{Seg, SegmentedModel, Segments};
 
@@ -870,7 +870,7 @@ impl<S: 'static> DateField<S> {
             .invalid(self.invalid)
             .disabled(disabled)
             .gap(2.0)
-            .pad_x(10.0, 5.0)
+            .pad_x(10.0, InputSize::Medium.inset(cx.theme()).pad(1.0))
             .leading_icon(Builtin::Calendar)
             .child(el().w(4.0).shrink(0.0));
         for (i, pill) in self.segments.pills(cx, segs).into_iter().enumerate() {

@@ -211,10 +211,10 @@ generic @0,0,1100,900
        generic @301,259,758,66
         group #time-field-start @301,259,758,36 lb="Start"
          image @312,269.5,15,15 deco
-         slider #time-field-start:hh @329,265,26.13,24 lb="Hour" tab
+         slider #time-field-start:hh @329,263,26.13,28 lb="Hour" tab
           text @335,269.5,14.13,15 t="07"
          text @357.13,269.5,3.46,15 t=":"
-         slider #time-field-start:mm @362.58,265,26.87,24 lb="Minute" tab
+         slider #time-field-start:mm @362.58,263,26.87,28 lb="Minute" tab
           text @368.58,269.5,14.87,15 t="45"
         text #time-field-readout @301,307,758,18 t="Starts at 07:45:00"
       generic #time-field-basic:code @301,337,758,36
@@ -228,15 +228,15 @@ generic @0,0,1100,900
       generic @301,473,758,36
        group #time-field-alarm @301,473,758,36 lb="Alarm"
         image @312,483.5,15,15 deco
-        slider #time-field-alarm:hh @329,479,20.18,24 lb="Hour" foc tab
+        slider #time-field-alarm:hh @329,477,20.18,28 lb="Hour" foc tab
          text @335,483.5,8.18,15 t=" 1"
         text @351.18,483.5,3.46,15 t=":"
-        slider #time-field-alarm:mm @356.64,479,26.87,24 lb="Minute" tab
+        slider #time-field-alarm:mm @356.64,477,26.87,28 lb="Minute" tab
          text @362.64,483.5,14.87,15 t="45"
         text @385.51,483.5,3.46,15 t=":"
-        slider #time-field-alarm:ss @390.96,479,24,24 lb="Second" tab
+        slider #time-field-alarm:ss @390.96,477,24,28 lb="Second" tab
          text @396.96,483.5,12,15 t="15"
-        button #time-field-alarm:ampm @416.96,479,30.5,24 lb="Period" tab
+        button #time-field-alarm:ampm @416.96,477,30.5,28 lb="Period" tab
          text @422.96,483.5,18.5,15 t="PM"
       generic @301,521,758,18
        generic @301,521,758,18
