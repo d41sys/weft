@@ -926,12 +926,16 @@ fn node(
             None => Arc::from([ink]),
         };
         let editing = field.filter(|&(f, _)| ctx.focus == Some(f)).map(|(f, st)| {
+            let props = nodes[f].props.field.as_deref();
             (
                 st,
-                nodes[f].props.field.as_deref().is_some_and(|f| f.read_only),
+                props.is_some_and(|f| f.read_only),
+                props
+                    .and_then(|f| f.caret)
+                    .unwrap_or(ctx.theme.colors.text_strong),
             )
         });
-        if let Some((st, _)) = editing {
+        if let Some((st, _, _)) = editing {
             selection(st, layout, origin, ctx.theme.colors.selection, cmds);
         }
         if let Some(range) = &n.selected
@@ -976,18 +980,11 @@ fn node(
                 cmds,
             );
         }
-        if let Some((st, read_only)) = editing {
+        if let Some((st, read_only, caret_ink)) = editing {
             composition(st, layout, origin, ink, cmds);
             if !read_only {
                 let empty = p.part == Part::Placeholder;
-                caret(
-                    st,
-                    layout,
-                    origin,
-                    empty,
-                    ctx.theme.colors.text_strong,
-                    cmds,
-                );
+                caret(st, layout, origin, empty, caret_ink, cmds);
             }
         }
         rich::paint_over(nodes, i, look.text, (dx, dy), cmds);

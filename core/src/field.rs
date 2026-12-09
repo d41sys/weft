@@ -20,7 +20,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use unicode_segmentation::UnicodeSegmentation;
-use weft_base::Point;
+use weft_base::{Color, Point};
 use weft_edit::{
     EditBuffer, LineNav, Mark, Motion, Unit, grapheme_after, grapheme_before, grapheme_start,
 };
@@ -199,6 +199,8 @@ pub(crate) struct FieldProps {
     pub on_blur: Option<Handler>,
     /// The box is drawn by whatever holds the field: no ring of its own.
     pub plain: bool,
+    /// The colour of the caret; the theme's strongest text when not set.
+    pub caret: Option<Color>,
 }
 
 impl Drop for FieldProps {
@@ -273,6 +275,7 @@ fn make<S>(key: Key, multiline: bool) -> El<S> {
         on_history: None,
         on_blur: None,
         plain: false,
+        caret: None,
     }));
     e
 }
@@ -489,6 +492,14 @@ impl<S> El<S> {
     #[track_caller]
     pub fn plain(mut self) -> Self {
         self.field_props("plain").plain = true;
+        self
+    }
+
+    /// The colour of the caret (the theme's strongest text unless set). A field that draws
+    /// its own caret over the text, one that glides from place to place, makes this one clear.
+    #[track_caller]
+    pub fn caret_color(mut self, color: Color) -> Self {
+        self.field_props("caret_color").caret = Some(color);
         self
     }
 
