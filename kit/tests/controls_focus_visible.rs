@@ -341,35 +341,50 @@ fn transfer_search_inputs_and_controls_emit_visible_focus() {
     }
 }
 
-/// The active OTP cell is marked by an accent bar along its foot that grows in as the focus
-/// arrives, and by no outline (the strip draws no ring for a focus in one of its cells).
+/// Each OTP cell stands on a line of its own, with no box round it and no fill: the active
+/// cell's line thickens (in the accent), and no outline rings it.
 #[test]
-fn input_otp_marks_the_focused_cell_with_an_accent_bar_and_no_outline() {
+fn input_otp_marks_the_focused_cell_with_a_thicker_line_and_no_box() {
     for dark in [true, false] {
         let mut rt = app(dark);
         let accent = rt.theme().colors.accent;
         for slot in ["otp:s0", "otp:s1", "otp:s3", "otp:s5"] {
-            let bar = format!("{slot}:bar");
+            let line = format!("{slot}:line");
             rt.blur();
             assert_settled_zero_hz(&mut rt, &format!("{slot} rest"));
+            let cell = rt
+                .rect_of(slot)
+                .unwrap_or_else(|| panic!("{slot}: missing layout rect"));
+            let rest = rt.rect_of(&line).expect("every cell has its line");
             assert!(
-                rt.rect_of(&bar).map_or(0.0, |r| r.w) < 0.5,
-                "{slot}: no bar at rest"
+                (rest.h - 1.0).abs() < 0.1 && (rest.w - cell.w).abs() < 0.5,
+                "{slot}: a 1 px line as wide as the cell at rest ({rest:?})"
+            );
+            assert!(
+                (rest.y + rest.h - cell.y - cell.h).abs() < 0.5,
+                "{slot}: the line is at the foot of the cell"
             );
 
             rt.key_down(&KeyEvent::new("Tab"));
             assert!(rt.focus(slot), "{slot}: cell must accept focus");
             assert_settled_zero_hz(&mut rt, &format!("{slot} focused"));
-            let bar_w = rt.rect_of(&bar).map_or(0.0, |r| r.w);
+            let active = rt.rect_of(&line).expect("the active cell has its line");
             assert!(
-                bar_w > 10.0,
-                "{slot}: the focused cell shows its bar ({bar_w})"
+                (active.h - 2.0).abs() < 0.1,
+                "{slot}: the focused cell's line thickens ({active:?})"
             );
-            let target = rt
-                .rect_of(slot)
-                .unwrap_or_else(|| panic!("{slot}: missing layout rect"));
+            let cmds = rt.frame().cmds.clone();
+            assert!(
+                !cmds
+                    .iter()
+                    .any(|c| matches!(c, weft_gfx::Cmd::Rect { rect, .. }
+                    if (rect.x - cell.x).abs() < 0.5
+                        && (rect.y - cell.y).abs() < 0.5
+                        && (rect.h - cell.h).abs() < 0.5)),
+                "{slot}: the active cell draws no fill box"
+            );
             assert_eq!(
-                count_enclosing_borders(&mut rt, target, accent, 2.0),
+                count_enclosing_borders(&mut rt, cell, accent, 2.0),
                 0,
                 "{slot}: the active cell has no accent outline"
             );

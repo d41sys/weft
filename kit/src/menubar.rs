@@ -8,7 +8,7 @@ use weft::{Align, Cx, El, Key, KeyEvent, Popup, Role, row};
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{CardStyle, card_frame};
 use crate::context_menu::{MenuOption, dropdown_menu};
-use crate::look::{Action, selected_fill};
+use crate::look::{Action, Inset, selected_fill};
 
 /// Open-menu index state for a [`Menubar`] stored in application state `S`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -118,6 +118,10 @@ impl<S: 'static> Menubar<S> {
         let count = self.menus.len();
         let base = self.key.as_str().to_string();
 
+        // The menus sit as far in from the bar's ends as from its top and bottom, their corners
+        // concentric with the bar's.
+        let bar_h = 34.0;
+        let nest = Inset::fit(bar_h, t.radii.medium, ButtonSize::Compact.height());
         let mut bar = card_frame(
             t,
             CardStyle::Panel,
@@ -125,11 +129,11 @@ impl<S: 'static> Menubar<S> {
                 .key(self.key.clone())
                 .role(Role::Toolbar)
                 .label("Menu bar")
-                .h(34.0)
+                .h(bar_h)
                 .shrink(0.0)
                 .align(Align::Center)
                 .gap(2.0)
-                .pad_xy(3.0, 0.0),
+                .pad_xy(nest.pad(1.0), 0.0),
         );
 
         for (i, entry) in self.menus.into_iter().enumerate() {
@@ -143,7 +147,11 @@ impl<S: 'static> Menubar<S> {
             if let Some(get) = self.get {
                 button = button.on_press(move |s, _| get(s).toggle(i));
             }
-            let mut trig = button.build(cx).has_popup(Popup::Menu).expanded(is_open);
+            let mut trig = button
+                .build(cx)
+                .radius(nest.radius)
+                .has_popup(Popup::Menu)
+                .expanded(is_open);
             if is_open {
                 trig = trig.fill(selected_fill(t));
             }

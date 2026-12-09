@@ -548,14 +548,18 @@ impl<S: 'static> Button<S> {
         } else if let Some(g) = self.glyph {
             b = b.child(self.parts.glyph(g, skin.ink));
         }
-        let mut words = text(self.parts.label.clone())
-            .font_size(size.text(t))
-            .weight(t.text.weight.medium)
-            .color(skin.ink);
-        if self.mono {
-            words = words.family(Family::Mono);
+        // A button whose words are empty (its lead says it all) draws none, so no gap is left
+        // for them.
+        if !self.parts.label.is_empty() {
+            let mut words = text(self.parts.label.clone())
+                .font_size(size.text(t))
+                .weight(t.text.weight.medium)
+                .color(skin.ink);
+            if self.mono {
+                words = words.family(Family::Mono);
+            }
+            b = b.child(words);
         }
-        b = b.child(words);
         match self.trailing {
             Some(g) => b.child(icon(g).size(size.glyph()).color(skin.ink).el()),
             None => b,

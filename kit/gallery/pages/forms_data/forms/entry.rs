@@ -312,7 +312,7 @@ pub fn otp_input(s: &App, cx: &Cx) -> El<App> {
     .build(cx)"#,
             )
             .note("InputOtpModel::new(6) takes digits only; .alphanumeric() takes letters too.")
-            .note("The active cell is lifted by its fill and an accent bar along its foot that grows in as the focus arrives; there is no outline."),
+            .note("Each cell stands on a line of its own, with no box round it. The active cell's line turns the accent colour and thickens; the others deepen under the pointer."),
         )
         .example(
             Example::new(

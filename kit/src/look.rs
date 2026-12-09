@@ -135,6 +135,41 @@ pub(crate) fn expand_row<S>(row: El<S>, unfold: Option<f32>) -> El<S> {
     }
 }
 
+/// The one rule for a button, pill or cell nested in a framed container (a field's trailing
+/// button, a segment in its track, a menu in its bar, a send button in its composer): it sits
+/// [`Inset::gap`] px in from the frame's outer edge on every side it is near (top, bottom,
+/// start and end), and its corners are [`Inset::radius`], `Radii::nested(frame radius, gap)`,
+/// so the two curves share a centre.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Inset {
+    /// From the frame's outer edge, its line included, to the nested element, on every side.
+    pub gap: f32,
+    /// The corner radius of the nested element.
+    pub radius: f32,
+}
+
+impl Inset {
+    /// An element `inner` px high, centred in a frame `frame` px high whose corners are
+    /// `frame_r`: the gap is the room left above (and below) it.
+    pub fn fit(frame: f32, frame_r: f32, inner: f32) -> Inset {
+        Inset::at(frame_r, ((frame - inner) / 2.0).max(0.0))
+    }
+
+    /// An element `gap` px in from the edge of a frame whose corners are `frame_r`.
+    pub fn at(frame_r: f32, gap: f32) -> Inset {
+        Inset {
+            gap,
+            radius: weft::Radii::nested(frame_r, gap),
+        }
+    }
+
+    /// The padding a frame with a `line` px line puts inside it, so what it holds sits at the
+    /// gap.
+    pub fn pad(self, line: f32) -> f32 {
+        (self.gap - line).max(0.0)
+    }
+}
+
 /// The mark of what is chosen in a row of items (the pill of a segmented control, the line
 /// under a tab, the bar beside a nav link), drawn inside the chosen item only. It slides and
 /// stretches from the item it left to the one it is in on [`slip_spring`]: every mark given the

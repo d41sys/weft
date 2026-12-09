@@ -6,7 +6,7 @@ use weft::{Act, Align, Builtin, Cx, El, Key, Nav, Role, el, row};
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::divider::Divider;
-use crate::look::Action;
+use crate::look::{Action, Inset};
 
 enum Kind<S> {
     Button {
@@ -167,8 +167,12 @@ impl<S: 'static> Toolbar<S> {
             .fill(c.raised)
             .radius(t.radii.medium)
             .arrow_nav(Nav::Horizontal);
+        // The buttons sit as far in from the bar's edge as its padding and line, every side,
+        // their corners concentric with it.
+        let line = if self.bordered { 1.0 } else { 0.0 };
+        let nest = Inset::at(t.radii.medium, t.spacing.s1 + line);
         if self.bordered {
-            bar = bar.border(1.0, c.line);
+            bar = bar.border(line, c.line);
         }
         for item in self.items {
             bar = bar.child(match item.0 {
@@ -205,7 +209,7 @@ impl<S: 'static> Toolbar<S> {
                             if let Some(f) = on_press {
                                 b = b.on_press(move |s, a| f(s, a));
                             }
-                            b.build(cx)
+                            b.build(cx).radius(nest.radius)
                         }
                         None => {
                             let mut b = Button::new(key, label)
@@ -221,7 +225,7 @@ impl<S: 'static> Toolbar<S> {
                             if let Some(f) = on_press {
                                 b = b.on_press(move |s, a| f(s, a));
                             }
-                            b.build(cx)
+                            b.build(cx).radius(nest.radius)
                         }
                     }
                 }

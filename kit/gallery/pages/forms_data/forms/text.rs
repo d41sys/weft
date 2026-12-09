@@ -327,7 +327,8 @@ pub fn input_shell(s: &App, cx: &Cx) -> El<App> {
     .build(cx)"#,
                 )
                 .note("The shell draws the line, the fill and the slots; the keys and handlers stay with the field inside it.")
-                .note("InputSize::action() is the button size that fits inside a shell of that size."),
+                .note("InputSize::action() is the button size that fits inside a shell of that size.")
+                .note("The shell nests its buttons by InputSize::inset(): as far from the end as from the top and the bottom, their corners concentric with the frame's."),
         )
         .example(
             Example::new(

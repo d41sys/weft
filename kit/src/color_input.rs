@@ -8,9 +8,9 @@ use weft::{
     text_field,
 };
 
-use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::button::{Button, ButtonVariant};
 use crate::color_picker::{ColorPicker, Hsv};
-use crate::input_shell::InputShell;
+use crate::input_shell::{InputShell, InputSize};
 use crate::look::{Handler, Press, Pressing, overlay_surface, pressable, quick};
 
 /// Display & parse format for [`ColorInput`].
@@ -181,13 +181,17 @@ impl<S: 'static> ColorInput<S> {
             .clone()
             .unwrap_or_else(|| self.model.format.format(self.value));
 
+        // The swatch and the format button are the field's action size, nested in it.
+        let size = InputSize::Medium;
+        let nest = size.inset(t);
+        let side = size.action().height();
         let mut swatch = el()
             .key(format!("{}:swatch", self.key))
             .role(Role::Button)
             .label("Open color picker")
-            .size(22.0, 22.0)
+            .size(side, side)
             .shrink(0.0)
-            .radius(t.radii.small)
+            .radius(nest.radius)
             .fill(self.value.to_color())
             .border(1.0, c.line_strong)
             .press(t, Press::Compact)
@@ -223,7 +227,7 @@ impl<S: 'static> ColorInput<S> {
 
         let mut fmt_pill = Button::new(format!("{}:fmt", self.key), self.model.format.tag())
             .variant(ButtonVariant::Secondary)
-            .size(ButtonSize::XSmall);
+            .size(size.action());
         if let Some(get) = self.get {
             fmt_pill = fmt_pill.on_press(move |s, _| get(s).cycle_format());
         }
@@ -231,9 +235,10 @@ impl<S: 'static> ColorInput<S> {
 
         let shell = InputShell::new()
             .key(anchor_key.clone())
+            .size(size)
             .focused(focused)
             .gap(8.0)
-            .pad_x(6.0, 6.0)
+            .pad_x(nest.pad(1.0), nest.pad(1.0))
             .child(swatch)
             .child(field)
             .trailing(fmt_pill)

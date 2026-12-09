@@ -6,9 +6,13 @@ use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, el, icon, row};
 
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::look::{Action, Press, Pressing, held, hover, pressable};
+use crate::look::{Action, Inset, Press, Pressing, held, hover, pressable};
 use crate::status_indicator::{StatusIndicator, StatusSize};
 use crate::typography::{Text, TextInk, TypeSize};
+
+/// The height of the bar, and of an item in it.
+const BAR_H: f32 = 28.0;
+const ITEM_H: f32 = 22.0;
 
 /// One item displayed on the leading or trailing side of a [`StatusBar`].
 pub struct StatusBarItem<S> {
@@ -67,13 +71,15 @@ impl<S: 'static> StatusBarItem<S> {
         let t = cx.theme();
         let c = &t.colors;
 
+        // As far in from the bar's ends as from its top and bottom, concentric with it.
+        let nest = Inset::fit(BAR_H, t.radii.medium, ITEM_H);
         let mut item = row()
-            .min_h(22.0)
+            .min_h(ITEM_H)
             .shrink(0.0)
             .align(Align::Center)
             .gap(5.0)
             .pad_xy(6.0, 0.0)
-            .radius(t.radii.small);
+            .radius(nest.radius);
 
         if let Some(k) = self.key {
             item = item.key(k);
@@ -178,10 +184,10 @@ impl<S: 'static> StatusBar<S> {
             CardStyle::Sunken,
             row()
                 .w_full()
-                .min_h(28.0)
+                .min_h(BAR_H)
                 .shrink(0.0)
                 .align(Align::Center)
-                .pad_xy(2.0, 0.0)
+                .pad_xy(Inset::fit(BAR_H, t.radii.medium, ITEM_H).pad(1.0), 0.0)
                 .role(Role::ContentInfo)
                 .child(left)
                 .child(el().grow(1.0))

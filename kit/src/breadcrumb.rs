@@ -2,11 +2,16 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Role, icon, row, text};
+use weft::{Act, Align, Builtin, Cx, Edges, El, Key, Role, icon, row, text};
 
 use crate::link::{Link, LinkUnderline, LinkVariant};
 use crate::look::{Handler, hover};
 use crate::typography::TypeSize;
+
+/// The room round a crumb's words, at rest and under the pointer alike.
+const CRUMB_PAD: (f32, f32) = (8.0, 4.0);
+/// The room a [`Link`] keeps under its words for its underline: a 1 px gap and a 1 px rule.
+const LINK_FOOT: f32 = 2.0;
 
 /// One step of the path: its words, the app's.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -72,12 +77,12 @@ impl<S: 'static> Breadcrumb<S> {
         let c = &t.colors;
         let key = self.key.as_str().to_string();
         let last = self.crumbs.len().saturating_sub(1);
+        // The crumbs carry their own room, so the path needs no gap of its own.
         let mut path = row()
             .key(self.key)
             .role(Role::Navigation)
             .label(self.label)
-            .align(Align::Center)
-            .gap(6.0);
+            .align(Align::Center);
         for (i, crumb) in self.crumbs.into_iter().enumerate() {
             if i > 0 {
                 path = path.child(
@@ -99,9 +104,8 @@ impl<S: 'static> Breadcrumb<S> {
                         .role(Role::Text)
                         .label(crumb.label)
                         .current()
-                        .h(22.0)
                         .align(Align::Center)
-                        .pad_xy(2.0, 0.0)
+                        .pad_xy(CRUMB_PAD.0, CRUMB_PAD.1)
                         .child(words),
                 );
                 continue;
@@ -114,8 +118,20 @@ impl<S: 'static> Breadcrumb<S> {
                 let h = Rc::clone(h);
                 link = link.on_press(move |s, a| h(s, a, i));
             }
-            // No underline: the crumb under the pointer takes the hover wash instead.
-            path = path.child(link.build(cx).hover_fill(hover(cx.theme())));
+            // No underline: the crumb under the pointer takes the hover wash instead, with
+            // room round its words that it has at rest too, so nothing moves. A link keeps the
+            // room of its (clear) underline under its words, which the padding under it gives
+            // back, so the words sit in the middle of the wash and level with the last crumb.
+            path = path.child(
+                link.build(cx)
+                    .pad_edges(Edges {
+                        top: CRUMB_PAD.1,
+                        right: CRUMB_PAD.0,
+                        bottom: CRUMB_PAD.1 - LINK_FOOT,
+                        left: CRUMB_PAD.0,
+                    })
+                    .hover_fill(hover(cx.theme())),
+            );
         }
         path
     }

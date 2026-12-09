@@ -192,10 +192,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,102
+  generic #content-scroll @272,60,816,828 sc=0,0,0,142
    generic #content-top @272,60,816,0
-   generic @272,60,816,930
-    generic #page-input-shell @280,68,800,914
+   generic @272,60,816,970
+    generic #page-input-shell @280,68,800,954
      generic @280,68,800,92
       heading @280,68,800,34 t="InputShell"
       text @280,110,800,22 t="The frame of a field."
@@ -203,7 +203,7 @@ generic @0,0,1100,900
        generic @280,140,92.59,20
         text @289,143.5,74.59,13 t="Form controls"
        text @380.59,142,136,16 t="weft_kit::InputShell"
-     generic #input-shell-custom @280,184,800,232
+     generic #input-shell-custom @280,184,800,272
       generic @301,205,758,42
        heading @301,205,758,22 t="A field of your own"
        text @301,229,758,18 t="The frame every kit field is drawn in. Put your own text field in it, and buttons after it."
@@ -213,77 +213,80 @@ generic @0,0,1100,900
         textbox #shell-custom:field @334,268.5,251.8,17 lb="Short link" v="weft.dev/abc" ph="weft.dev/" sel=[12,12] caret=12 foc tab sc=0,0,0,0 end
         button #shell-custom:go @591.8,263,65.2,28 lb="Shorten" tab
          text @599.8,269,49.2,16 t="Shorten"
-      generic @301,307,758,40
+      generic @301,307,758,80
        generic @301,307,758,18
         text @301,307,6.06,18 t="•"
         text @315.06,307,743.94,18 t="The shell draws the line, the fill and the slots; the keys and handlers stay with the field inside it."
        generic @301,329,758,18
         text @301,329,6.06,18 t="•"
         text @315.06,329,743.94,18 t="InputSize::action() is the button size that fits inside a shell of that size."
-      generic #input-shell-custom:code @301,359,758,36
-       button #input-shell-custom:code:header @301,359,758,36 lb="Code" tab
-        image #input-shell-custom:code:header:chevron @313,370,14,14 deco
-        text @335,369,712,16 t="Code"
-       generic #input-shell-custom:code:wrap @301,395,758,0
-     generic #input-shell-states @280,440,800,276
-      generic @301,461,758,60
-       heading @301,461,758,22 t="States"
-       text @301,485,758,36 t="Pressed into, or typed in, the line only deepens: the caret shows where the text goes. Reached with Tab, the line is a 2 px accent ring until typing starts. Invalid keeps the danger line."
-      generic @301,533,758,84
-       generic @301,533,758,84
-        group #shell-rest @301,533,220,36 lb="At rest"
-         text @313,542,39.88,18 t="At rest"
-        group #shell-focused @537,533,220,36 lb="Typing"
-         text @549,542,40.67,18 t="Typing"
-        group #shell-invalid @773,533,220,36 lb="Invalid"
-         text @785,542,38.73,18 t="Invalid"
-        group #shell-read-only @301,581,220,36 lb="Read only"
-         text @313,590,59.47,18 t="Read only"
-        group #shell-disabled @537,581,220,36 lb="Disabled" dis
-         text @549,590,52.71,18 t="Disabled" dis
-      generic @301,629,758,18
-       generic @301,629,758,18
-        text @301,629,6.06,18 t="•"
-        text @315.06,629,743.94,18 t="Press Tab into the field above to see the ring; type, and it gives way to the caret."
-      generic #input-shell-states:code @301,659,758,36
-       button #input-shell-states:code:header @301,659,758,36 lb="Code" tab
-        image #input-shell-states:code:header:chevron @313,670,14,14 deco
-        text @335,669,712,16 t="Code"
-       generic #input-shell-states:code:wrap @301,695,758,0
-     generic #input-shell-slots @280,740,800,242
-      generic @301,761,758,22
-       heading @301,761,758,22 t="Slots and sizes"
-      generic @301,795,758,88
-       generic @301,795,758,88
-        group #shell-small @301,797,220,32 lb="Small"
-         generic @302,798,31.28,30
-          text @314,806.5,7.28,13 t="€"
-         generic @333.28,798,1,30
-         generic @334.28,798,185.72,30
-          text @343.28,804,32.96,18 t="Small"
-        group #shell-lead @537,795,220,36 lb="Lead cell"
-         generic @538,796,32.5,34
-          generic @538,796,32.5,34
-           text @548,804,12.5,18 t="W"
-         generic @570.5,796,1,34
-         generic @571.5,796,184.5,34
-          text @582.5,804,53.9,18 t="Lead cell"
-        group #shell-medium @773,795,220,36 lb="Medium"
-         generic @774,796,176.28,34
-          image @785,805.5,15,15 deco
-          text @806,804,48.43,18 t="Medium"
-         generic @950.28,796,1,34
-         generic @951.28,796,40.72,34
-          text @963.28,805.5,16.72,15 t="ms"
-        group #shell-large @301,843,220,40 lb="Large"
-         image @315,855,16,16 deco
-         text @337,854,34.28,18 t="Large"
-      generic @301,895,758,18
-       generic @301,895,758,18
-        text @301,895,6.06,18 t="•"
-        text @315.06,895,743.94,18 t="Cells sit flush with the edges and are clipped to the frame's inner corners, so their corners follow the frame's."
-      generic #input-shell-slots:code @301,925,758,36
-       button #input-shell-slots:code:header @301,925,758,36 lb="Code" tab
-        image #input-shell-slots:code:header:chevron @313,936,14,14 deco
-        text @335,935,712,16 t="Code"
-       generic #input-shell-slots:code:wrap @301,961,758,0
+       generic @301,351,758,36
+        text @301,351,6.06,36 t="•"
+        text @315.06,351,743.94,36 t="The shell nests its buttons by InputSize::inset(): as far from the end as from the top and the bottom, their corners concentric with the frame's."
+      generic #input-shell-custom:code @301,399,758,36
+       button #input-shell-custom:code:header @301,399,758,36 lb="Code" tab
+        image #input-shell-custom:code:header:chevron @313,410,14,14 deco
+        text @335,409,712,16 t="Code"
+       generic #input-shell-custom:code:wrap @301,435,758,0
+     generic #input-shell-states @280,480,800,276
+      generic @301,501,758,60
+       heading @301,501,758,22 t="States"
+       text @301,525,758,36 t="Pressed into, or typed in, the line only deepens: the caret shows where the text goes. Reached with Tab, the line is a 2 px accent ring until typing starts. Invalid keeps the danger line."
+      generic @301,573,758,84
+       generic @301,573,758,84
+        group #shell-rest @301,573,220,36 lb="At rest"
+         text @313,582,39.88,18 t="At rest"
+        group #shell-focused @537,573,220,36 lb="Typing"
+         text @549,582,40.67,18 t="Typing"
+        group #shell-invalid @773,573,220,36 lb="Invalid"
+         text @785,582,38.73,18 t="Invalid"
+        group #shell-read-only @301,621,220,36 lb="Read only"
+         text @313,630,59.47,18 t="Read only"
+        group #shell-disabled @537,621,220,36 lb="Disabled" dis
+         text @549,630,52.71,18 t="Disabled" dis
+      generic @301,669,758,18
+       generic @301,669,758,18
+        text @301,669,6.06,18 t="•"
+        text @315.06,669,743.94,18 t="Press Tab into the field above to see the ring; type, and it gives way to the caret."
+      generic #input-shell-states:code @301,699,758,36
+       button #input-shell-states:code:header @301,699,758,36 lb="Code" tab
+        image #input-shell-states:code:header:chevron @313,710,14,14 deco
+        text @335,709,712,16 t="Code"
+       generic #input-shell-states:code:wrap @301,735,758,0
+     generic #input-shell-slots @280,780,800,242
+      generic @301,801,758,22
+       heading @301,801,758,22 t="Slots and sizes"
+      generic @301,835,758,88
+       generic @301,835,758,88
+        group #shell-small @301,837,220,32 lb="Small"
+         generic @302,838,31.28,30
+          text @314,846.5,7.28,13 t="€"
+         generic @333.28,838,1,30
+         generic @334.28,838,185.72,30
+          text @343.28,844,32.96,18 t="Small"
+        group #shell-lead @537,835,220,36 lb="Lead cell"
+         generic @538,836,32.5,34
+          generic @538,836,32.5,34
+           text @548,844,12.5,18 t="W"
+         generic @570.5,836,1,34
+         generic @571.5,836,184.5,34
+          text @582.5,844,53.9,18 t="Lead cell"
+        group #shell-medium @773,835,220,36 lb="Medium"
+         generic @774,836,176.28,34
+          image @785,845.5,15,15 deco
+          text @806,844,48.43,18 t="Medium"
+         generic @950.28,836,1,34
+         generic @951.28,836,40.72,34
+          text @963.28,845.5,16.72,15 t="ms"
+        group #shell-large @301,883,220,40 lb="Large"
+         image @315,895,16,16 deco
+         text @337,894,34.28,18 t="Large"
+      generic @301,935,758,18
+       generic @301,935,758,18
+        text @301,935,6.06,18 t="•"
+        text @315.06,935,743.94,18 t="Cells sit flush with the edges and are clipped to the frame's inner corners, so their corners follow the frame's."
+      generic #input-shell-slots:code @301,965,758,36
+       button #input-shell-slots:code:header @301,965,758,36 lb="Code" tab
+        image #input-shell-slots:code:header:chevron @313,976,14,14 deco
+        text @335,975,712,16 t="Code"
+       generic #input-shell-slots:code:wrap @301,1001,758,0

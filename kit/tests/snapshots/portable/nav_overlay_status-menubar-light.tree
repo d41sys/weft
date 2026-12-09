@@ -180,14 +180,14 @@ generic @0,0,1100,900
       generic @301,259,758,64
        generic @301,259,758,64
         toolbar #menubar-app @301,259,758,34 lb="Menu bar"
-         button #menubar-app:m:0 @305,262,37.85,28 lb="File" tab
-          text @313,268,21.85,16 t="File"
-         button #menubar-app:m:1 @344.85,262,39.58,28 lb="Edit" tab
-          text @352.85,268,23.58,16 t="Edit"
-         button #menubar-app:m:2 @386.42,262,46.69,28 lb="View" tab
-          text @394.42,268,30.69,16 t="View"
-         button #menubar-app:m:3 @435.11,262,44.63,28 lb="Help" tab
-          text @443.11,268,28.63,16 t="Help"
+         button #menubar-app:m:0 @304,262,37.85,28 lb="File" tab
+          text @312,268,21.85,16 t="File"
+         button #menubar-app:m:1 @343.85,262,39.58,28 lb="Edit" tab
+          text @351.85,268,23.58,16 t="Edit"
+         button #menubar-app:m:2 @385.42,262,46.69,28 lb="View" tab
+          text @393.42,268,30.69,16 t="View"
+         button #menubar-app:m:3 @434.11,262,44.63,28 lb="Help" tab
+          text @442.11,268,28.63,16 t="Help"
         text #menubar-note @301,305,758,18 t="Ran Save"
       generic @301,335,758,18
        generic @301,335,758,18

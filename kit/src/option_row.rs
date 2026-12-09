@@ -11,7 +11,9 @@ use weft::{
 };
 
 use crate::kbd::{Kbd, KbdVariant};
-use crate::look::{Action, held, hover, hover_selected, overlay_surface, quick, selected_fill};
+use crate::look::{
+    Action, Inset, held, hover, hover_selected, overlay_surface, quick, selected_fill,
+};
 use crate::tag::Tag;
 
 /// The width of the column before the words that holds a check or a picture, so the words of
@@ -26,10 +28,10 @@ pub(crate) fn menu_inset(t: &Theme) -> f32 {
     t.spacing.s1
 }
 
-/// The corner of a row in a menu panel: the panel's corner less its border and the inset, so
-/// the light of a row is concentric with the panel round it, and never quite square.
+/// The corner of a row in a menu panel by the one inset rule: the panel's corner less its
+/// border and the inset, so the light of a row is concentric with the panel round it.
 fn menu_row_radius(t: &Theme) -> f32 {
-    weft::Radii::nested(t.radii.medium, 1.0 + menu_inset(t)).max(2.0)
+    Inset::at(t.radii.medium, 1.0 + menu_inset(t)).radius
 }
 
 /// The room before the words of a row: its own padding, then the check or picture column and

@@ -18,7 +18,7 @@ use crate::choice::Tone;
 use crate::containers::RollingText;
 use crate::data_theme::{DataMode, series_color};
 use crate::divider::Divider;
-use crate::input_shell::InputShell;
+use crate::input_shell::{InputShell, InputSize};
 use crate::look::{
     Action, Handler, Press, Pressing, held, hover, input_font_size, pressable, quick, reveal_slip,
     selected_fill, selection_mark, slip_spring, tone_color, tone_ink, tone_tint,
@@ -691,7 +691,7 @@ impl<S: 'static> CommentThread<S> {
         } else {
             ButtonVariant::Outline
         })
-        .size(ButtonSize::XSmall)
+        .size(InputSize::Medium.action())
         .disabled(!can_send);
         if can_send && let Some(cb) = self.on_submit {
             send_btn = send_btn.on_press(move |s, a| cb(s, a));
@@ -699,7 +699,6 @@ impl<S: 'static> CommentThread<S> {
 
         let composer = InputShell::new()
             .focused(reply_focused)
-            .pad_x(10.0, 5.0)
             .gap(6.0)
             .child(reply_field)
             .trailing(send_btn.build(cx))

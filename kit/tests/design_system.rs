@@ -3312,7 +3312,7 @@ fn every_expandable_moves_with_the_one_expand_motion() {
 /// boxes in the frame (a dot, a caret), each written as its builder chain from `el()` / `row()`
 /// / `col()` to its radius, without white space. Every other `.radius(` / `.radius_corners(` in
 /// them is an inner box: it is `0.0` (square, under the frame's clip, which core keeps
-/// concentric), a `Radii::nested(` call, or a name bound to one.
+/// concentric), a `Radii::nested(` call, a name bound to one, or the `.radius` of an `Inset`.
 type Nesting = (
     &'static str,
     &'static [&'static str],
@@ -3324,22 +3324,17 @@ const NESTING_BUILDERS: &[Nesting] = &[
     ("src/button.rs", &["self.size.radius(t)"], &[]),
     ("src/split_button.rs", &["self.size.radius(t)"], &[]),
     ("src/action_bar.rs", &["t.radii.pill"], &[]),
+    ("src/menubar.rs", &[], &[]),
+    ("src/toolbar.rs", &["t.radii.medium"], &[]),
+    ("src/status_bar.rs", &[], &[]),
+    ("src/input_shell.rs", &["t.radii.medium"], &[]),
+    ("src/tag_input.rs", &[], &[]),
+    ("src/composer.rs", &["t.radii.large"], &[]),
     (
         "src/dock.rs",
         &["dock_r"],
         // The dot under an open app.
-        &["el().size(4.0,4.0).radius(t.radii.pill)"],
-    ),
-    (
-        "src/input_otp.rs",
-        // Its group's frame is drawn by the shared field look.
-        &[],
-        // The dash between groups, the caret, and the bar under the active cell.
-        &[
-            "el().w(8.0).h(1.5).radius(1.0)",
-            "el().w(1.5).h(16.0).radius(1.0)",
-            "el().key(format!(\"{}:s{i}:bar\",self.key)).h(2.0).w(iffocused{20.0}else{0.0}).radius(1.0)",
-        ],
+        &["el().size(dot,dot).radius(t.radii.pill)"],
     ),
     (
         "src/tabs.rs",
@@ -3349,6 +3344,22 @@ const NESTING_BUILDERS: &[Nesting] = &[
         &["el().key(format!(\"{name}:bar\")).radius(t.radii.pill)"],
     ),
 ];
+
+/// The names bound to an [`Inset`](weft_kit::foundations::Inset) in `code`
+/// (`let nest = Inset::fit(`, `let nest = size.inset(t);`), whose `.radius` is the radius of
+/// what the frame holds.
+fn inset_names(code: &str) -> Vec<&str> {
+    [
+        "Inset::fit(",
+        "Inset::at(",
+        "self.size.inset(t)",
+        "size.inset(t)",
+    ]
+    .iter()
+    .flat_map(|call| code.match_indices(call).map(|(at, _)| at))
+    .filter_map(|at| let_name(code, at))
+    .collect()
+}
 
 /// The builder chain in `code` that ends with the radius call at `at` taking `arg`: from the
 /// last `el()`, `row()` or `col()` before it, without white space.
@@ -3471,6 +3482,7 @@ fn nested_boxes_take_their_radius_from_radii_nested() {
     for &(rel, outer, marks) in NESTING_BUILDERS {
         let code = strip_comments_and_tests(&std::fs::read_to_string(manifest.join(rel)).unwrap());
         let nested = nested_names(&code);
+        let insets = inset_names(&code);
         for frame in outer {
             assert!(
                 code.contains(&format!(".radius({frame})")),
@@ -3483,7 +3495,8 @@ fn nested_boxes_take_their_radius_from_radii_nested() {
                 let arg = extract_balanced_call_arg(&code, at + call.len() - 1)
                     .unwrap_or_default()
                     .trim();
-                if arg.contains("Radii::nested(") || outer.contains(&arg) {
+                let by_rule = insets.iter().any(|n| arg == format!("{n}.radius"));
+                if by_rule || arg.contains("Radii::nested(") || outer.contains(&arg) {
                     continue;
                 }
                 let chain = radius_chain(&code, at, call, arg);
@@ -3570,88 +3583,258 @@ fn drawn_radius(cmds: &[weft_gfx::Cmd], rect: weft::Rect) -> Option<f32> {
     })
 }
 
+/// A side of a frame that a nested element is near.
+#[derive(Clone, Copy, Debug)]
+enum Side {
+    Top,
+    Bottom,
+    Start,
+    End,
+}
+
+/// Every button, pill or cell nested in a framed container sits as far in from the frame on
+/// each side it is near (top, bottom, start, end), and its corners are the frame's less that
+/// gap (`Radii::nested`), so the two curves share a centre: the one inset rule
+/// (`weft_kit::foundations::Inset`), measured on what is drawn.
 #[test]
-fn a_track_a_split_button_and_an_action_bar_round_their_inner_boxes_concentrically() {
-    use weft::{Rect, row};
-    use weft_kit::{ActionBar, ActionBarItem, ButtonVariant, Segment, SegmentTrack, SplitButton};
+fn nested_controls_sit_at_one_inset_with_concentric_corners() {
+    use Side::{Bottom, End, Start, Top};
+    use weft::row;
+    use weft_kit::{
+        ActionBar, ActionBarItem, Button, ButtonVariant, ColorInput, Composer, Dock, DockItem,
+        InputShell, InputSize, MenuOption, Menubar, MenubarMenu, NumberInput, SearchBar, Segment,
+        SegmentTrack, SplitButton, StatusBar, StatusBarItem, TagInput, Toolbar, ToolbarItem,
+    };
 
     fn view(_: &(), cx: &Cx) -> El<()> {
+        let line = |child: El<()>| row().child(child);
         col()
             .gap(16.0)
             .pad(16.0)
+            .w(560.0)
+            .child(line(
+                InputShell::new()
+                    .key("shell")
+                    .child(text("weft.dev/").grow(1.0))
+                    .trailing(
+                        Button::new("shell:go", "Shorten")
+                            .variant(ButtonVariant::Secondary)
+                            .size(InputSize::Medium.action())
+                            .build(cx),
+                    )
+                    .build(cx)
+                    .w(320.0),
+            ))
             .child(
-                row().child(
-                    SegmentTrack::new("track", "View")
-                        .selected(Some(1))
-                        .segment(Segment::new("List"))
-                        .segment(Segment::new("Grid"))
-                        .build(cx),
-                ),
+                TextInput::new("ti", "Name", "weft")
+                    .clearable(true)
+                    .on_change(|_, _, _| {})
+                    .build(cx),
             )
             .child(
-                row().child(
-                    SplitButton::new("split", "Merge")
-                        .variant(ButtonVariant::Outline)
-                        .build(cx),
-                ),
+                SearchBar::new("srch", "Find", "weft")
+                    .on_change(|_, _, _| {})
+                    .on_next(|_, _| {})
+                    .build(cx),
             )
+            .child(line(
+                NumberInput::new("num", "Count")
+                    .steppers("Less", "More")
+                    .build(cx)
+                    .w(200.0),
+            ))
+            .child(line(
+                ColorInput::new(
+                    "col",
+                    "Colour",
+                    Hsv::from_color(Color::rgba8(59, 130, 246, 255)),
+                )
+                .build(cx)
+                .w(260.0),
+            ))
+            .child(line(
+                TagInput::new("tags", "Tags", ["rust"], "")
+                    .build(cx)
+                    .w(260.0),
+            ))
+            .child(line(
+                SegmentTrack::new("track", "View")
+                    .selected(Some(0))
+                    .segment(Segment::new("List"))
+                    .segment(Segment::new("Grid"))
+                    .build(cx),
+            ))
+            .child(line(
+                Menubar::new(
+                    "mb",
+                    [
+                        MenubarMenu::new("File", vec![MenuOption::new("New")]),
+                        MenubarMenu::new("Edit", vec![MenuOption::new("Undo")]),
+                    ],
+                )
+                .build(cx),
+            ))
+            .child(line(
+                Toolbar::new(
+                    "tb",
+                    "Format",
+                    [
+                        ToolbarItem::button("tb:bold", "Bold").on_press(|_, _| {}),
+                        ToolbarItem::button("tb:italic", "Italic").on_press(|_, _| {}),
+                    ],
+                )
+                .bordered(true)
+                .build(cx),
+            ))
+            .child(
+                StatusBar::new()
+                    .key("sb")
+                    .leading(
+                        StatusBarItem::new("main")
+                            .key("sb-branch")
+                            .icon(Builtin::Zap)
+                            .on_press(|_, _| {}),
+                    )
+                    .build(cx),
+            )
+            .child(line(
+                Dock::new(
+                    "dock",
+                    [
+                        DockItem::app("a", "Files", Builtin::Folder),
+                        DockItem::app("b", "Mail", Builtin::Mail),
+                    ],
+                )
+                .build(cx),
+            ))
+            .child(line(
+                ActionBar::new("bar", 3)
+                    .action(ActionBarItem::new("archive", "Archive"))
+                    .on_clear(|_, _| {})
+                    .build(cx),
+            ))
+            .child(
+                Composer::new("comp", "Message", "Send")
+                    .text("hi")
+                    .on_send(|_, _, _| {})
+                    .build(cx),
+            )
+            .child(line(
+                SplitButton::new("split", "Merge")
+                    .variant(ButtonVariant::Outline)
+                    .open(true)
+                    .on_open(|_, _| {})
+                    .items(vec![MenuOption::new("Squash"), MenuOption::new("Rebase")])
+                    .build(cx),
+            ))
             .child(
                 ButtonGroup::new("joined", "Actions")
                     .button(cx, "joined:1", "One", None, |_, _| {})
                     .button(cx, "joined:2", "Two", None, |_, _| {})
                     .build(cx),
             )
-            .child(
-                row().child(
-                    ActionBar::new("bar", 3)
-                        .action(ActionBarItem::new("archive", "Archive"))
-                        .on_clear(|_, _| {})
-                        .build(cx),
-                ),
-            )
     }
-    let mut rt = Runtime::new((), view, (600.0, 400.0), 1.0, false);
+    let mut rt = Runtime::new((), view, (640.0, 1200.0), 1.0, false);
     rt.frame();
-    // The clear button of the bar draws its fill while hovered.
-    let clear = rt.rect_of("bar:clear").unwrap();
-    rt.pointer_move(clear.x + clear.w / 2.0, clear.y + clear.h / 2.0);
-    for _ in 0..240 {
-        if !rt.is_animating() {
-            break;
+
+    // (name, frame, nested element, the sides of the frame it is near)
+    let cases: &[(&str, &str, &str, &[Side])] = &[
+        (
+            "InputShell button",
+            "shell",
+            "shell:go",
+            &[Top, Bottom, End],
+        ),
+        ("TextInput clear", "ti", "ti:clear", &[Top, Bottom, End]),
+        ("SearchBar next", "srch", "srch:next", &[Top, Bottom, End]),
+        ("NumberInput step", "num", "num:inc", &[Top, Bottom, End]),
+        ("NumberInput step", "num", "num:dec", &[Top, Bottom]),
+        (
+            "ColorInput format",
+            "col:shell",
+            "col:fmt",
+            &[Top, Bottom, End],
+        ),
+        (
+            "ColorInput swatch",
+            "col:shell",
+            "col:swatch",
+            &[Top, Bottom, Start],
+        ),
+        ("TagInput tag", "tags", "tags:tag:0", &[Top, Bottom, Start]),
+        (
+            "SegmentTrack pill",
+            "track",
+            "track:pill:0",
+            &[Top, Bottom, Start],
+        ),
+        ("Menubar menu", "mb", "mb:m:0", &[Top, Bottom, Start]),
+        ("Toolbar button", "tb", "tb:bold", &[Top, Bottom, Start]),
+        ("StatusBar item", "sb", "sb-branch", &[Top, Bottom, Start]),
+        ("Dock tile", "dock", "dock:a", &[Top, Bottom, Start]),
+        ("ActionBar clear", "bar", "bar:clear", &[Top, Bottom, End]),
+        ("ActionBar action", "bar", "bar:act:archive", &[Top, Bottom]),
+        ("Composer send", "comp", "comp:send", &[Bottom, End]),
+        (
+            "SplitButton half",
+            "split:group",
+            "split",
+            &[Top, Bottom, Start],
+        ),
+        (
+            "SplitButton menu row",
+            "split:menu",
+            "split:menu:0",
+            &[Top, Start, End],
+        ),
+    ];
+    for &(name, outer_key, inner_key, sides) in cases {
+        let outer = rt
+            .rect_of(outer_key)
+            .unwrap_or_else(|| panic!("{name}: {outer_key} laid out"));
+        let inner = rt
+            .rect_of(inner_key)
+            .unwrap_or_else(|| panic!("{name}: {inner_key} laid out"));
+        // Under the pointer, a quiet element draws its box too.
+        rt.pointer_move(inner.x + inner.w / 2.0, inner.y + inner.h / 2.0);
+        for _ in 0..240 {
+            if !rt.is_animating() {
+                break;
+            }
+            rt.advance(1.0 / 60.0);
         }
-        rt.advance(1.0 / 60.0);
+        let cmds = rt.frame().cmds.clone();
+        let gap_of = |side: Side| match side {
+            Top => inner.y - outer.y,
+            Bottom => outer.y + outer.h - inner.y - inner.h,
+            Start => inner.x - outer.x,
+            End => outer.x + outer.w - inner.x - inner.w,
+        };
+        let gap = gap_of(sides[0]);
+        for &side in sides {
+            assert!(
+                (gap_of(side) - gap).abs() < 0.5,
+                "{name}: {side:?} gap {} is not the {:?} gap {gap} ({inner_key} in {outer_key})",
+                gap_of(side),
+                sides[0]
+            );
+        }
+        let outer_r = drawn_radius(&cmds, outer)
+            .unwrap_or_else(|| panic!("{name}: the frame {outer_key} is drawn"));
+        let inner_r = drawn_radius(&cmds, inner)
+            .unwrap_or_else(|| panic!("{name}: the box of {inner_key} is drawn"));
+        assert!(
+            (inner_r - weft::Radii::nested(outer_r, gap)).abs() < 0.5,
+            "{name}: radius {inner_r} is not the frame's {outer_r} less the gap {gap}"
+        );
     }
-    let cmds = rt.frame().cmds.clone();
-    // The inner box against the frame on the side it is nearest: as far in from the side as
-    // from the top, and rounded by the frame's radius less that.
-    let check = |name: &str, outer: Rect, inner: Rect, inner_r: f32| {
-        let outer_r = drawn_radius(&cmds, outer).unwrap_or_else(|| panic!("{name}: frame drawn"));
-        let inset = (inner.x - outer.x).min(outer.x + outer.w - inner.x - inner.w);
-        assert!(
-            (inner.y - outer.y - inset).abs() < 0.5,
-            "{name}: the inner box sits {inset} in from the side but {} from the top",
-            inner.y - outer.y
-        );
-        assert!(
-            (inner_r - weft::Radii::nested(outer_r, inset)).abs() < 0.5,
-            "{name}: inner radius {inner_r} is not outer {outer_r} − inset {inset}"
-        );
-    };
-    let drawn = |name: &str, inner: Rect| {
-        drawn_radius(&cmds, inner).unwrap_or_else(|| panic!("{name}: inner box drawn"))
-    };
 
-    let track = rt.rect_of("track").unwrap();
-    let pill = rt.rect_of("track:pill:1").unwrap();
-    check("SegmentTrack", track, pill, drawn("SegmentTrack", pill));
-
-    let group = rt.rect_of("split:group").unwrap();
-    let half = rt.rect_of("split").unwrap();
-    check("SplitButton", group, half, drawn("SplitButton", half));
-
-    // Joined buttons are square under their frame's clip, which is the frame's inside.
+    // Joined buttons sit flush, square under their frame's clip, which is the frame's inside:
+    // 1 px in, rounded by the frame's radius less 1.
     let frame = rt.rect_of("joined").unwrap();
-    let clip = cmds
+    let cmds = rt.frame().cmds.clone();
+    let outer_r = drawn_radius(&cmds, frame).expect("the joined frame is drawn");
+    let (clip, clip_r) = cmds
         .iter()
         .find_map(|c| match c {
             weft_gfx::Cmd::PushClip { rect, radii }
@@ -3662,10 +3845,14 @@ fn a_track_a_split_button_and_an_action_bar_round_their_inner_boxes_concentrical
             _ => None,
         })
         .expect("the joined frame clips its buttons");
-    check("ButtonGroup", frame, clip.0, clip.1);
-
-    let bar = rt.rect_of("bar").unwrap();
-    check("ActionBar", bar, clear, drawn("ActionBar", clear));
+    assert!(
+        (clip.y - frame.y - 1.0).abs() < 0.5,
+        "ButtonGroup: clip 1 px in"
+    );
+    assert!(
+        (clip_r - weft::Radii::nested(outer_r, 1.0)).abs() < 0.5,
+        "ButtonGroup: clip radius {clip_r} is not the frame's {outer_r} less 1"
+    );
 }
 
 /// Names of other design systems, docs sites and design guides, compacted (see

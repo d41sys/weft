@@ -14,8 +14,12 @@ use weft::{
 
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::choice::Tone;
-use crate::look::{Action, Handler, eased_height, pop_spring, quick};
+use crate::look::{Action, Handler, Inset, eased_height, pop_spring, quick};
 use crate::suggest::{Suggest, SuggestEvent, SuggestModel, Suggestion, Trigger};
+
+/// The height of an attachment's chip, and of the remove button in it.
+const CHIP_H: f32 = 26.0;
+const CHIP_BUTTON: f32 = 20.0;
 
 /// A file attached to a message: an id the app knows it by, and the name shown.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -422,11 +426,7 @@ impl<S: 'static> Composer<S> {
                 .on_press(move |s, a| send(s, a))
             }
         };
-        let send_btn = action_btn
-            .size(ButtonSize::Compact)
-            .build(cx)
-            .radius(t.radii.pill)
-            .shrink(0.0);
+        let send_btn = action_btn.size(ButtonSize::Compact).build(cx).shrink(0.0);
 
         let focused = cx.focus_within(&key);
         let mut field = text_area(field_key.as_str())
@@ -482,6 +482,10 @@ impl<S: 'static> Composer<S> {
             field = sg.wrap(field, cx);
         }
 
+        // The send button and the attachments sit 7 px in from the frame on every side they are
+        // near, their corners concentric with it; a chip's remove button likewise in its chip.
+        let nest = Inset::at(t.radii.large, 7.0);
+        let chip_nest = Inset::fit(CHIP_H, nest.radius, CHIP_BUTTON);
         let mut shell = col()
             .key(key.clone())
             .role(Role::Group)
@@ -496,10 +500,10 @@ impl<S: 'static> Composer<S> {
                 .key(format!("{key}:attachments"))
                 .gap(t.spacing.s1 + 2.0)
                 .pad_edges(weft::Edges {
-                    top: 6.0,
-                    right: 6.0,
+                    top: nest.pad(1.0),
+                    right: nest.pad(1.0),
                     bottom: 0.0,
-                    left: 6.0,
+                    left: nest.pad(1.0),
                 });
             for att in &self.attachments {
                 let disabled = self.disabled;
@@ -521,18 +525,18 @@ impl<S: 'static> Composer<S> {
                         .key(format!("{key}:att:{}", att.id))
                         .role(Role::Group)
                         .label(att.name.clone())
-                        .h(26.0)
+                        .h(CHIP_H)
                         .align(Align::Center)
                         .gap(5.0)
                         .pad_edges(weft::Edges {
                             top: 0.0,
-                            right: 2.0,
+                            right: chip_nest.pad(1.0),
                             bottom: 0.0,
                             left: 9.0,
                         })
                         .fill(c.sunken)
                         .border(1.0, c.line)
-                        .radius(t.radii.pill)
+                        .radius(nest.radius)
                         .child(icon(Builtin::File).size(13.0).color(c.text_muted).el())
                         .child(
                             text(att.name.clone())
@@ -550,8 +554,8 @@ impl<S: 'static> Composer<S> {
                             .disabled(self.disabled)
                             .on_press(move |s, a| remove(s, a))
                             .build(cx)
-                            .size(20.0, 20.0)
-                            .radius(t.radii.pill),
+                            .size(CHIP_BUTTON, CHIP_BUTTON)
+                            .radius(chip_nest.radius),
                         ),
                 );
             }
@@ -563,9 +567,9 @@ impl<S: 'static> Composer<S> {
                     .w_full()
                     .align(Align::End)
                     .gap(t.spacing.s2)
-                    .pad(6.0)
+                    .pad(nest.pad(1.0))
                     .child(field)
-                    .child(send_btn),
+                    .child(send_btn.radius(nest.radius)),
             ),
         )
     }
