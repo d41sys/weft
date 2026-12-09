@@ -179,8 +179,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,528
-    generic #page-petal-chart @280,68,800,512
+   generic @272,60,816,608
+    generic #page-petal-chart @280,68,800,592
      generic @280,68,800,92
       heading @280,68,800,34 t="PetalChart"
       text @280,110,800,22 t="A radial bar chart: one rounded petal per value, over rings that mark the scale."
@@ -188,53 +188,67 @@ generic @0,0,1100,900
        generic @280,140,42.23,20
         text @289,143,24.23,14 t="Data"
        text @330.23,142,101.04,16 t="weft_kit::PetalChart"
-     generic #petal-chart-basic @280,184,800,396
+     generic #petal-chart-basic @280,184,800,476
       generic @301,205,758,42
        heading @301,205,758,22 t="Budgets as petals"
        text @301,229,758,18 t="Each petal's length is its value out of 100, over rings that measure it."
-      generic @301,259,758,252
-       generic @301,259,758,252
-        region #petal-chart-demo @301,259,758,222 lb="Runtime budgets"
-         generic @318,277,186,186
-          image @318,277,186,186 deco trim_end=1 trim_start=0
-          image @318,277,186,186 deco trim_end=1 trim_start=0
-          image @318,277,186,186 deco trim_end=1 trim_start=0
-          image @318,277,186,186 deco trim_end=1 trim_start=0
-          image @318,277,186,186 deco trim_end=1 trim_start=0
-          image @318,277,186,186 deco trim_end=1 trim_start=0
-          image @318,277,186,186 deco trim_end=1 trim_start=0
-          image @318,277,186,186 deco trim_end=1 trim_start=0
-          generic @378,337,66,66
-           text @387.03,354.5,47.93,16 t="0.61 ms"
-           text @389.58,371.5,42.83,14 t="Shaders"
-         generic @520,276,522,188
-          button #petal-chart-demo-leg-0 @520,276,522,28 lb="Focus Layout" tab
-           generic @529,286,8,8
-           text @545,283,432,14 t="Layout"
-           text @985,283,48,14 t="0.34 ms"
-          button #petal-chart-demo-leg-1 @520,308,522,28 lb="Focus Text" tab
-           generic @529,318,8,8
-           text @545,315,432,14 t="Text"
-           text @985,315,48,14 t="0.52 ms"
-          button #petal-chart-demo-leg-2 @520,340,522,28 lb="Focus Shaders" tab
-           generic @529,350,8,8
-           text @545,347,432,14 t="Shaders"
-           text @985,347,48,14 t="0.61 ms"
-          button #petal-chart-demo-leg-3 @520,372,522,28 lb="Focus Input" tab
-           generic @529,382,8,8
-           text @545,379,432,14 t="Input"
-           text @985,379,48,14 t="0.14 ms"
-          button #petal-chart-demo-leg-4 @520,404,522,28 lb="Focus Audio" tab
-           generic @529,414,8,8
-           text @545,411,432,14 t="Audio"
-           text @985,411,48,14 t="0.88 ms"
-          button #petal-chart-demo-leg-5 @520,436,522,28 lb="Focus Idle" tab
-           generic @529,446,8,8
-           text @545,443,432,14 t="Idle"
-           text @985,443,48,14 t="0.00 ms"
-        text #petal-chart-note @301,493,758,18 t="Focused petal 2"
-      generic #petal-chart-basic:code @301,523,758,36
-       button #petal-chart-basic:code:header @301,523,758,36 lb="Code" tab
-        image #petal-chart-basic:code:header:chevron @313,534,14,14 deco
-        text @335,533,712,16 t="Code"
-       generic #petal-chart-basic:code:wrap @301,559,758,0
+      generic @301,259,758,280
+       generic @301,259,758,280
+        region #petal-chart-demo @301,259,758,250 lb="Runtime budgets"
+         generic #petal-chart-demo:dial @318,276,216,216
+          image @318,276,216,216 deco trim_end=1 trim_start=0
+          image @318,276,216,216 deco trim_end=1 trim_start=0
+          image #petal-chart-demo:petal:0 @318,276,216,216 deco trim_end=1 trim_start=0
+          image #petal-chart-demo:petal:1 @318,276,216,216 deco trim_end=1 trim_start=0
+          image #petal-chart-demo:petal:2 @318,276,216,216 deco trim_end=1 trim_start=0
+          image #petal-chart-demo:petal:3 @318,276,216,216 deco trim_end=1 trim_start=0
+          image #petal-chart-demo:petal:4 @318,276,216,216 deco trim_end=1 trim_start=0
+          image #petal-chart-demo:petal:5 @318,276,216,216 deco trim_end=1 trim_start=0
+          generic #petal-chart-demo:hit:0 @411,294,30,30
+          generic #petal-chart-demo:hit:1 @475.95,331.5,30,30
+          generic #petal-chart-demo:hit:2 @475.95,406.5,30,30
+          generic #petal-chart-demo:hit:3 @411,444,30,30
+          generic #petal-chart-demo:hit:4 @346.05,406.5,30,30
+          generic #petal-chart-demo:hit:5 @346.05,331.5,30,30
+          generic @382,340,88,88
+           generic #petal-chart-demo:hub:2 @392.82,365.5,66.37,37
+            text @392.82,365.5,66.37,21 t="0.61 ms"
+            text @404.58,388.5,42.83,14 t="Shaders"
+         listbox @558,289,484,190
+          option #petal-chart-demo-leg-0 @558,289,484,30 lb="Layout: 0.34 ms" tab
+           generic @568,300,8,8
+           text @586,296,393.4,16 t="Layout"
+           text @989.4,297,42.6,14 t="0.34 ms"
+          option #petal-chart-demo-leg-1 @558,321,484,30 lb="Text: 0.52 ms" tab
+           generic @568,332,8,8
+           text @586,328,393.98,16 t="Text"
+           text @989.98,329,42.02,14 t="0.52 ms"
+          option #petal-chart-demo-leg-2 @558,353,484,30 lb="Shaders: 0.61 ms" tab
+           generic @568,364,8,8
+           text @586,360,395.44,16 t="Shaders"
+           text @991.44,361,40.56,14 t="0.61 ms"
+          option #petal-chart-demo-leg-3 @558,385,484,30 lb="Input: 0.14 ms" tab
+           generic @568,396,8,8
+           text @586,392,396.42,16 t="Input"
+           text @992.42,393,39.58,14 t="0.14 ms"
+          option #petal-chart-demo-leg-4 @558,417,484,30 lb="Audio: 0.88 ms" tab
+           generic @568,428,8,8
+           text @586,424,393.65,16 t="Audio"
+           text @989.65,425,42.35,14 t="0.88 ms"
+          option #petal-chart-demo-leg-5 @558,449,484,30 lb="Idle: 0.00 ms" tab
+           generic @568,460,8,8
+           text @586,456,393.33,16 t="Idle"
+           text @989.33,457,42.67,14 t="0.00 ms"
+        text #petal-chart-note @301,521,758,18 t="Focused petal 2"
+      generic @301,551,758,40
+       generic @301,551,758,18
+        text @301,551,7.31,18 t="•"
+        text @316.31,551,742.69,18 t="The petals grow out of the hub one after another; the hub writes the petal under the pointer."
+       generic @301,573,758,18
+        text @301,573,7.31,18 t="•"
+        text @316.31,573,742.69,18 t="Without center the hub writes the mean of the values as a percentage."
+      generic #petal-chart-basic:code @301,603,758,36
+       button #petal-chart-basic:code:header @301,603,758,36 lb="Code" tab
+        image #petal-chart-basic:code:header:chevron @313,614,14,14 deco
+        text @335,613,712,16 t="Code"
+       generic #petal-chart-basic:code:wrap @301,639,758,0
