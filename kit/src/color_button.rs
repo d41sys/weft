@@ -5,7 +5,7 @@ use std::rc::Rc;
 use weft::{Act, Color, Cross, Cx, El, Key, Placement, Popup, Side, el, overlay};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
-use crate::color_picker::{ColorPicker, Hsv, default_presets, in_popover};
+use crate::color_picker::{ColorPicker, Hsv, default_presets};
 use crate::look::{Handler, overlay_surface};
 
 /// What a [`ColorButton`] knows between frames: whether its picker is open, the colour it had
@@ -225,7 +225,7 @@ impl<S: 'static> ColorButton<S> {
                         .cross(Cross::Start)
                         .gap(4.0),
                 )
-                .child(in_popover(cx.theme(), picker.build(cx))),
+                .child(picker.framed(false).build(cx)),
         );
         if let Some(get) = self.get {
             let commit = self.on_commit;

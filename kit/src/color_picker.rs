@@ -96,6 +96,7 @@ pub struct ColorPicker<S> {
     presets: Vec<Color>,
     width: f32,
     on_change: Option<Handler<S, Hsv>>,
+    framed: bool,
 }
 
 /// The swatches a picker offers when the app gives none.
@@ -112,14 +113,6 @@ pub(crate) fn default_presets() -> Vec<Color> {
     ]
 }
 
-/// A built picker inside a floating surface: `PAD` in from the surface's edge, its frame's
-/// corners concentric with the surface's by [`Inset`].
-pub(crate) fn in_popover<S: 'static>(t: &weft::Theme, picker: El<S>) -> El<S> {
-    const PAD: f32 = 10.0;
-    let nest = Inset::at(overlay_radius(t), PAD + 1.0);
-    weft::col().pad(PAD).child(picker.radius(nest.radius))
-}
-
 impl<S: 'static> ColorPicker<S> {
     /// Creates a color picker initialized to `value`.
     pub fn new(key: impl Into<Key>, label: impl Into<String>, value: Hsv) -> ColorPicker<S> {
@@ -131,7 +124,16 @@ impl<S: 'static> ColorPicker<S> {
             presets: default_presets(),
             width: 224.0,
             on_change: None,
+            framed: true,
         }
+    }
+
+    /// `false` for a picker that is itself the body of a floating surface: no frame of its own
+    /// (no border, no fill), only the surface's room round it, and the parts in its corners
+    /// concentric with the surface's by [`Inset`].
+    pub(crate) fn framed(mut self, on: bool) -> Self {
+        self.framed = on;
+        self
     }
 
     /// Shows or hides the opacity slider (hidden by default).
@@ -165,7 +167,15 @@ impl<S: 'static> ColorPicker<S> {
         let hsv = self.value;
         let pure_hue = Hsv::new(hsv.h, 1.0, 1.0, 1.0).to_color();
         let current = hsv.to_color();
-        let pad_w = self.width - t.spacing.s3 * 2.0;
+        // Framed, the picker is a card of its own; in a floating surface the surface is its
+        // frame, and the parts in its corners are concentric with it.
+        let (pad, inner_r) = if self.framed {
+            (t.spacing.s3, t.radii.small)
+        } else {
+            let pad = t.spacing.s2;
+            (pad, Inset::at(overlay_radius(t), pad + 1.0).radius)
+        };
+        let pad_w = self.width - pad * 2.0;
         let pad_h = (pad_w * 0.65).round();
 
         // 2D Saturation-Value pad: white->hue horizontally, transparent->black vertically.
@@ -177,7 +187,7 @@ impl<S: 'static> ColorPicker<S> {
             .focusable()
             .focus_ring(t.colors.focus_ring)
             .size(pad_w, pad_h)
-            .radius(t.radii.small)
+            .radius(inner_r)
             .clip()
             .cursor(Cursor::Crosshair)
             .linear_gradient(90.0, [(0.0, Color::WHITE), (1.0, pure_hue)])
@@ -293,13 +303,19 @@ impl<S: 'static> ColorPicker<S> {
                 });
         }
 
-        let mut card = card_frame(t, CardStyle::Panel, col())
+        let body = col();
+        let body = if self.framed {
+            card_frame(t, CardStyle::Panel, body)
+        } else {
+            body
+        };
+        let mut card = body
             .key(self.key.clone())
             .role(Role::Group)
             .label(self.label)
             .w(self.width)
             .shrink(0.0)
-            .pad(t.spacing.s3)
+            .pad(pad)
             .gap(t.spacing.s2 + 2.0)
             .child(sv_pad)
             .child(hue_bar);
@@ -392,12 +408,12 @@ impl<S: 'static> ColorPicker<S> {
             .child(
                 el().size(28.0, 28.0)
                     .shrink(0.0)
-                    .radius(t.radii.small)
+                    .radius(inner_r)
                     .fill(current)
                     .border(1.0, c.line),
             )
-            .child(
-                card_frame(t, CardStyle::Panel, row())
+            .child({
+                let field = card_frame(t, CardStyle::Panel, row())
                     .grow(1.0)
                     .h(28.0)
                     .pad_xy(t.spacing.s2, 0.0)
@@ -407,8 +423,13 @@ impl<S: 'static> ColorPicker<S> {
                             .font_size(t.text.xs.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_strong),
-                    ),
-            );
+                    );
+                if self.framed {
+                    field
+                } else {
+                    field.radius(inner_r)
+                }
+            });
         card = card.child(readout);
 
         if !self.presets.is_empty() {
@@ -421,7 +442,7 @@ impl<S: 'static> ColorPicker<S> {
                     .label(Hsv::from_color(sw).to_hex())
                     .size(20.0, 20.0)
                     .shrink(0.0)
-                    .radius(t.radii.small)
+                    .radius(inner_r)
                     .fill(sw)
                     .border(1.0, c.line);
                 if let Some(cb) = &self.on_change {
