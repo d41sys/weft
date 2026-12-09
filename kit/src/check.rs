@@ -265,15 +265,18 @@ impl<S: 'static> Switch<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let (track, hover_track, track_border) = if self.on {
-            (c.accent, c.accent_hover, c.accent)
+        // The track is one fill with no line round it, on and off, so the knob sits the same
+        // 3 px from the track's edge either way.
+        let (track, hover_track) = if self.on {
+            (c.accent, c.accent_hover)
         } else {
-            (c.sunken, hover_surface(t, c.sunken), control_border(t))
+            let off = control_border(t);
+            (off, hover_surface(t, off))
         };
         let knob_fill = if self.on {
             c.on_accent
         } else if t.scheme.is_dark() {
-            c.text_muted
+            c.text_strong
         } else {
             c.raised
         };
@@ -282,11 +285,10 @@ impl<S: 'static> Switch<S> {
         let switch = row()
             .size(track_w, track_h)
             .shrink(0.0)
-            .pad(2.0)
+            .pad(3.0)
             .radius(t.radii.pill)
             .clip()
             .fill(track)
-            .border(1.0, track_border)
             .hover_fill(hover_track)
             .press(t, Press::Compact)
             .align(Align::Center)

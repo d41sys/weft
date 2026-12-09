@@ -223,17 +223,14 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,3189,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Modules / Workspace"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Modules / Workspace"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -298,14 +295,14 @@ generic @0,0,1100,900
                   text @627.16,311,57.81,24 t="main.rs"
                   button #workspace-main:tabs:main:close @684.96,311,24,24 lb="Close main.rs" tab
                    image @689.96,316,14,14 deco
-                 generic #workspace-main:tabs:main:bar @638.9,339.6,42.32,0.8
+                 generic @607.16,339,105.81,2
                 tab #workspace-main:tabs:notes @716.96,307,115.28,34 lb="notes.txt" tab
                  generic @716.96,311,115.28,24
                   image @724.96,317,12,12 deco
                   text @736.96,311,67.28,24 t="notes.txt"
                   button #workspace-main:tabs:notes:close @804.24,311,24,24 lb="Close notes.txt" tab
                    image @809.24,316,14,14 deco
-                 generic #workspace-main:tabs:notes:bar @751.55,339.6,46.11,0.8
+                 generic @716.96,339,115.28,2
                generic @800,308,28,32
                 button #workspace-main:tabs:more @800,308,28,28 lb="" tab
                  image @807,315,14,14 deco

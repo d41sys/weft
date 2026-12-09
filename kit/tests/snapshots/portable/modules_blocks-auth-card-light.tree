@@ -105,17 +105,14 @@ generic @0,0,1100,900
        text @47,1159,194,16 t="AiWorkspaceBlock"
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Blocks / AuthCard"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Blocks / AuthCard"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -138,14 +135,11 @@ generic @0,0,1100,900
        generic @301,259,758,306
         region #auth @301,259,400,276 lb="Authentication"
          tablist #auth:mode @318,276,366,32 lb="Authentication mode"
-          generic #auth:mode:glide @322,280,358,24
-           generic #auth:mode:pre @322,280,0,24
-           generic #auth:mode:pill @322,280,180,24
-           generic #auth:mode:post @502,280,178,24
-          tab #auth:mode:SignIn @322,280,179,24 lb="Sign in" tab
-           text @390.21,284,42.57,16 t="Sign in"
-          tab #auth:mode:SignUp @501,280,179,24 lb="Create account" tab
-           text @542.92,284,95.16,16 t="Create account"
+          tab #auth:mode:SignIn @322,280,178.5,24 lb="Sign in" tab
+           generic #auth:mode:pill:0 @322,280,178.5,24
+           text @389.96,284,42.57,16 t="Sign in"
+          tab #auth:mode:SignUp @501.5,280,178.5,24 lb="Create account" tab
+           text @543.17,284,95.16,16 t="Create account"
          generic @318,320,366,32
           button #auth:oauth:passkey @318,320,179,32 lb="Continue with Passkey" tab
            image @371.74,329,14,14 deco

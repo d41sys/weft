@@ -223,17 +223,14 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,3189,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Modules / TransactionLedger"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Modules / TransactionLedger"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -256,16 +253,17 @@ generic @0,0,1100,900
        generic @301,259,758,321
         region #ledger @301,259,758,291 lb="Transaction ledger"
          generic @318,276,724,28
-          tablist #ledger-status @318,276,279.07,28 lb="Ledger status"
+          tablist #ledger-status @318,276,276.07,28 lb="Ledger status"
            tab #ledger-st-0 @322,280,42.26,20 lb="Filter All" tab
+            generic #ledger-status:pill:0 @322,280,42.26,20
             text @335,282,16.26,16 t="All"
-           tab #ledger-st-1 @366.26,280,69.8,20 lb="Filter Settled" tab
-            text @379.26,282,43.8,16 t="Settled"
-           tab #ledger-st-2 @438.06,280,76.9,20 lb="Filter Pending" tab
-            text @451.06,282,50.9,16 t="Pending"
-           tab #ledger-st-3 @516.96,280,76.1,20 lb="Filter Flagged" tab
-            text @529.96,282,50.1,16 t="Flagged"
-          generic @607.07,290,301.09,0
+           tab #ledger-st-1 @365.26,280,69.8,20 lb="Filter Settled" tab
+            text @378.26,282,43.8,16 t="Settled"
+           tab #ledger-st-2 @436.06,280,76.9,20 lb="Filter Pending" tab
+            text @449.06,282,50.9,16 t="Pending"
+           tab #ledger-st-3 @513.96,280,76.1,20 lb="Filter Flagged" tab
+            text @526.96,282,50.1,16 t="Flagged"
+          generic @604.07,290,304.09,0
           text @918.16,283,45.84,14 t="4 entries"
           text @974,282,68,16 t="+$3051.50"
          generic @318,314,724,1

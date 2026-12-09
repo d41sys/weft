@@ -121,17 +121,14 @@ generic @0,0,1100,900 hov
     generic #nav:group:blocks:wrap @21,1455,230,0
  generic #content @272,12,816,876 hov
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Effects / ShaderStudio"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Effects / ShaderStudio"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -176,16 +173,13 @@ generic @0,0,1100,900 hov
            text @424.17,487,70.79,16 t="Phase 50%"
           button #shader-studio-demo:frost @510.96,481,74.1,28 lb="Toggle glass frost" ck=false tab
            text @518.96,487,58.1,16 t="Frost: Off"
-          generic @593.06,495,225.54,0
-          tablist #shader-studio-demo:int @826.6,481,232.4,28 lb="Intensity"
-           generic #shader-studio-demo:int:glide @830.6,485,224.4,20
-            generic #shader-studio-demo:int:pre @830.6,485,74.13,20
-            generic #shader-studio-demo:int:pill @904.73,485,76.13,20
-            generic #shader-studio-demo:int:post @980.87,485,74.13,20
-           tab #shader-studio-demo:int:Subtle @830.6,485,74.8,20 lb="Subtle" tab
-            text @848.2,487,39.6,16 t="Subtle"
-           tab #shader-studio-demo:int:Vivid @905.4,485,74.8,20 lb="Vivid" tab
-            text @926.8,487,32,16 t="Vivid"
+          generic @593.06,495,223.54,0
+          tablist #shader-studio-demo:int @824.6,481,234.4,28 lb="Intensity"
+           tab #shader-studio-demo:int:Subtle @828.6,485,74.8,20 lb="Subtle" tab
+            text @846.2,487,39.6,16 t="Subtle"
+           tab #shader-studio-demo:int:Vivid @904.4,485,74.8,20 lb="Vivid" tab
+            generic #shader-studio-demo:int:pill:1 @904.4,485,74.8,20
+            text @925.8,487,32,16 t="Vivid"
            tab #shader-studio-demo:int:Neon @980.2,485,74.8,20 lb="Neon" tab
             text @1001.03,487,33.14,16 t="Neon"
          generic @301,521,758,251

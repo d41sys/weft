@@ -8,9 +8,8 @@ use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
-    Handler, held, hover, pressable, quick, reveal_slip, selected_fill, slip_spring, tone_color,
+    Handler, held, hover, pressable, quick, reveal_slip, selection_mark, tone_color, tone_ink,
 };
-use crate::tag::{Tag, TagSize};
 
 /// One tab inside a [`TabGroups`] strip.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -115,7 +114,7 @@ impl<S: 'static> TabGroups<S> {
         self
     }
 
-    /// Called with a group's `id` when its colored header pill is clicked to collapse or expand.
+    /// Called with a group's `id` when its header is clicked to collapse or expand.
     pub fn on_toggle_group(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
         self.on_toggle_group = Some(Rc::new(f));
         self
@@ -128,9 +127,11 @@ impl<S: 'static> TabGroups<S> {
     }
 
     /// Builds the grouped tab strip element.
+    ///
+    /// A group is its header followed by all its tabs, gap-free, over one continuous line in
+    /// the group's tone; the active tab's mark sits on that line.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
         let mut strip = row()
             .w_full()
             .align(Align::End)
@@ -138,175 +139,46 @@ impl<S: 'static> TabGroups<S> {
             .scroll_x()
             .hide_bar_x();
 
-        let mut emitted_groups: Vec<String> = Vec::new();
+        let mut emitted_groups: Vec<&str> = Vec::new();
 
         for tab in &self.tabs {
-            if let Some(ref gid) = tab.group
-                && let Some(spec) = self.groups.iter().find(|g| &g.id == gid)
-            {
-                if !emitted_groups.contains(gid) {
-                    emitted_groups.push(gid.clone());
-                    let count = self
-                        .tabs
-                        .iter()
-                        .filter(|t| t.group.as_deref() == Some(gid.as_str()))
-                        .count();
-                    let gcolor = tone_color(t, spec.tone);
-                    let label_txt = if spec.collapsed {
-                        format!("{} ({count})", spec.label)
-                    } else {
-                        spec.label.clone()
-                    };
-                    let mut gpill = Tag::new(label_txt)
-                        .key(format!("{}:grp:{}", self.key, spec.id))
-                        .tone(spec.tone)
-                        .size(TagSize::Large)
-                        .expanded(!spec.collapsed)
-                        .icon(if spec.collapsed {
-                            Builtin::ChevronRight
-                        } else {
-                            Builtin::ChevronDown
-                        });
-                    if let Some(on_tg) = &self.on_toggle_group {
-                        let f = Rc::clone(on_tg);
-                        let id = spec.id.clone();
-                        gpill = gpill.on_press(move |s, a| f(s, a, id.clone()));
-                    }
-                    let gpill = gpill
-                        .build(cx)
-                        .label(format!("Toggle group {}", spec.label))
-                        .margin_edges(weft::Edges {
-                            top: 0.0,
-                            right: 0.0,
-                            bottom: 4.0,
-                            left: 0.0,
-                        });
-                    let gpill_wrap = col().shrink(0.0).child(gpill).child(
-                        el().w_full()
-                            .h(2.0)
-                            .radius(t.radii.pill)
-                            .fill(if spec.collapsed {
-                                Color::TRANSPARENT
-                            } else {
-                                gcolor.with_alpha(0.55)
-                            })
-                            .animate(slip_spring()),
-                    );
-                    strip = strip.child(gpill_wrap);
-                }
-                if spec.collapsed {
-                    continue;
-                }
-            }
-
-            let is_active = tab.id == self.active;
-            let group_color = tab
+            let Some(spec) = tab
                 .group
                 .as_ref()
                 .and_then(|gid| self.groups.iter().find(|g| &g.id == gid))
-                .map(|g| tone_color(t, g.tone));
-            let indicator = if is_active {
-                group_color.unwrap_or(c.accent)
-            } else if let Some(gc) = group_color {
-                gc.with_alpha(0.4)
-            } else {
-                Color::TRANSPARENT
+            else {
+                strip = strip.child(self.tab_item(cx, tab, None));
+                continue;
             };
-
-            let mut head = row()
-                .h(28.0)
-                .align(Align::Center)
-                .gap(6.0)
-                .pad_edges(weft::Edges {
-                    top: 0.0,
-                    right: if self.on_close.is_some() { 6.0 } else { 10.0 },
-                    bottom: 0.0,
-                    left: 10.0,
-                })
-                .margin_edges(weft::Edges {
-                    top: 0.0,
-                    right: 0.0,
-                    bottom: 4.0,
-                    left: 0.0,
-                })
-                .radius(t.radii.small)
-                .fill(if is_active {
-                    selected_fill(t)
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if is_active {
-                    crate::look::hover_selected(t)
-                } else {
-                    hover(t)
-                })
-                .pressed_fill(held(t))
-                .animate(quick(t));
-            if let Some(g) = tab.icon {
-                head = head.child(
-                    icon(g)
-                        .size(13.0)
-                        .color(if is_active {
-                            c.text_strong
-                        } else {
-                            c.text_muted
-                        })
-                        .el(),
-                );
+            if emitted_groups.contains(&spec.id.as_str()) {
+                continue;
             }
-            head = head.child(
-                text(tab.label.clone())
-                    .font_size(t.text.sm.size)
-                    .weight(if is_active {
-                        t.text.weight.semibold
-                    } else {
-                        t.text.weight.medium
-                    })
-                    .color(if is_active {
-                        c.text_strong
-                    } else {
-                        c.text_muted
-                    }),
-            );
-
-            if let Some(on_close) = &self.on_close {
-                let f = Rc::clone(on_close);
-                let id = tab.id.clone();
-                head = head.child(
-                    IconButton::new(
-                        format!("{}:x:{}", self.key, tab.id),
-                        format!("Close {}", tab.label),
-                        Builtin::Close,
-                    )
-                    .size(ButtonSize::XSmall)
-                    .tone(Tone::Neutral)
-                    .on_press(move |s, a| f(s, a, id.clone()))
-                    .build(cx),
-                );
-            }
-
-            let mut item = col()
-                .key(format!("{}:t:{}", self.key, tab.id))
-                .role(Role::Tab)
-                .label(tab.label.clone())
-                .selected(is_active)
+            emitted_groups.push(&spec.id);
+            let members = self
+                .tabs
+                .iter()
+                .filter(|t| t.group.as_deref() == Some(spec.id.as_str()));
+            let gcolor = tone_color(t, spec.tone);
+            let mut block = row()
                 .shrink(0.0)
-                .enter(reveal_slip(-3.0))
-                .child(head)
+                .align(Align::End)
+                // The group's line is a hairline under the whole group, lighter and thinner
+                // than the active tab's mark, which stands out on it.
                 .child(
-                    el().key(format!("{}:bar:{}", self.key, tab.id))
-                        .w_full()
-                        .h(2.0)
-                        .radius(t.radii.pill)
-                        .fill(indicator)
-                        .animate(slip_spring()),
-                );
-            if let Some(ref on_sel) = self.on_select {
-                let f = Rc::clone(on_sel);
-                let id = tab.id.clone();
-                item = item.on_press_with(move |s, a| f(s, a, id.clone()));
+                    el().absolute()
+                        .left(0.0)
+                        .right(0.0)
+                        .bottom(0.0)
+                        .h(1.0)
+                        .fill(gcolor.with_alpha(0.45)),
+                )
+                .child(self.group_header(cx, spec, members.clone().count()));
+            if !spec.collapsed {
+                for m in members {
+                    block = block.child(self.tab_item(cx, m, Some(gcolor)));
+                }
             }
-            strip = strip.child(pressable(t, item, false));
+            strip = strip.child(block);
         }
 
         col()
@@ -316,5 +188,150 @@ impl<S: 'static> TabGroups<S> {
             .gap(0.0)
             .child(strip)
             .child(Divider::horizontal().build(cx))
+    }
+
+    /// The ghost header of a group: chevron and label in the group's ink.
+    fn group_header(&self, cx: &Cx, spec: &TabGroupSpec, count: usize) -> El<S> {
+        let t = cx.theme();
+        let ink = tone_ink(t, spec.tone);
+        let label_txt = if spec.collapsed {
+            format!("{} ({count})", spec.label)
+        } else {
+            spec.label.clone()
+        };
+        let head = row()
+            .key(format!("{}:grp:{}", self.key, spec.id))
+            .h(28.0)
+            .align(Align::Center)
+            .gap(4.0)
+            .pad_xy(8.0, 0.0)
+            .child(
+                icon(if spec.collapsed {
+                    Builtin::ChevronRight
+                } else {
+                    Builtin::ChevronDown
+                })
+                .size(12.0)
+                .color(ink)
+                .el(),
+            )
+            .child(
+                text(label_txt)
+                    .font_size(t.text.sm.size)
+                    .weight(t.text.weight.semibold)
+                    .color(ink),
+            );
+        // It folds the group only when the app takes the press; otherwise it is a label.
+        let head = match &self.on_toggle_group {
+            Some(on_tg) => {
+                let f = Rc::clone(on_tg);
+                let id = spec.id.clone();
+                let head = head
+                    .role(Role::Button)
+                    .label(format!("Toggle group {}", spec.label))
+                    .expanded(!spec.collapsed)
+                    .radius(t.radii.small)
+                    .hover_fill(hover(t))
+                    .pressed_fill(held(t))
+                    .animate(quick(t))
+                    .on_press_with(move |s, a| f(s, a, id.clone()));
+                pressable(t, head, false)
+            }
+            None => head,
+        };
+        col().shrink(0.0).child(head).child(el().h(6.0))
+    }
+
+    /// One tab: an underline-style head over the room of the strip's one mark, which is drawn
+    /// on the group's line under the active tab and slides there from the tab it left.
+    fn tab_item(&self, cx: &Cx, tab: &GroupedTab, group_color: Option<Color>) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let is_active = tab.id == self.active;
+        let ink = if is_active {
+            c.text_strong
+        } else {
+            c.text_muted
+        };
+        let mut head = row()
+            .h(28.0)
+            .align(Align::Center)
+            .gap(6.0)
+            .pad_edges(weft::Edges {
+                top: 0.0,
+                right: if self.on_close.is_some() { 6.0 } else { 10.0 },
+                bottom: 0.0,
+                left: 10.0,
+            })
+            .margin_edges(weft::Edges {
+                top: 0.0,
+                right: 0.0,
+                bottom: 4.0,
+                left: 0.0,
+            })
+            .radius(t.radii.small)
+            .hover_fill(if is_active {
+                Color::TRANSPARENT
+            } else {
+                hover(t)
+            })
+            .pressed_fill(held(t))
+            .animate(quick(t));
+        if let Some(g) = tab.icon {
+            head = head.child(icon(g).size(13.0).color(ink).el());
+        }
+        head = head.child(
+            text(tab.label.clone())
+                .font_size(t.text.sm.size)
+                .weight(if is_active {
+                    t.text.weight.semibold
+                } else {
+                    t.text.weight.medium
+                })
+                .color(ink),
+        );
+
+        if let Some(on_close) = &self.on_close {
+            let f = Rc::clone(on_close);
+            let id = tab.id.clone();
+            head = head.child(
+                IconButton::new(
+                    format!("{}:x:{}", self.key, tab.id),
+                    format!("Close {}", tab.label),
+                    Builtin::Close,
+                )
+                .size(ButtonSize::XSmall)
+                .tone(Tone::Neutral)
+                .on_press(move |s, a| f(s, a, id.clone()))
+                .build(cx),
+            );
+        }
+
+        let mut item = col()
+            .key(format!("{}:t:{}", self.key, tab.id))
+            .role(Role::Tab)
+            .label(tab.label.clone())
+            .selected(is_active)
+            .shrink(0.0)
+            .enter(reveal_slip(-3.0))
+            .child(head)
+            .child(if is_active {
+                selection_mark(
+                    format!("{}:mark", self.key),
+                    el().key(format!("{}:bar:{}", self.key, tab.id))
+                        .w_full()
+                        .h(2.0)
+                        .radius(t.radii.pill)
+                        .fill(group_color.unwrap_or(c.accent)),
+                )
+            } else {
+                el().h(2.0)
+            });
+        if let Some(on_sel) = &self.on_select {
+            let f = Rc::clone(on_sel);
+            let id = tab.id.clone();
+            item = item.on_press_with(move |s, a| f(s, a, id.clone()));
+        }
+        pressable(t, item, false)
     }
 }

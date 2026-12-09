@@ -121,17 +121,14 @@ generic @0,0,1100,900 hov
     generic #nav:group:blocks:wrap @21,1455,230,0
  generic #content @272,12,816,876 hov
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Effects / MatrixFx"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Effects / MatrixFx"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -170,19 +167,16 @@ generic @0,0,1100,900 hov
          button #matrix-fx-replay @301,513,85.63,32 lb="Replay" tab
           image @313,522,14,14 deco
           text @333,521,41.63,16 t="Replay"
-         radiogroup #matrix-fx-from @402.63,513,307.2,32 lb="From"
-          generic #matrix-fx-from:glide @406.63,517,299.2,24
-           generic #matrix-fx-from:pre @406.63,517,74.3,24
-           generic #matrix-fx-from:pill @480.93,517,76.3,24
-           generic #matrix-fx-from:post @557.23,517,148.6,24
+         radiogroup #matrix-fx-from @402.63,513,310.2,32 lb="From"
           radio #matrix-fx-from:0 @406.63,517,74.8,24 lb="Center" ck=false tab
            text @423.04,521,41.99,16 t="Center"
-          radio #matrix-fx-from:1 @481.43,517,74.8,24 lb="Top" ck tab
-           text @507.26,521,23.15,16 t="Top"
-          radio #matrix-fx-from:2 @556.23,517,74.8,24 lb="Left" ck=false tab
-           text @581.45,521,24.36,16 t="Left"
-          radio #matrix-fx-from:3 @631.03,517,74.8,24 lb="Random" ck=false tab
-           text @642.96,521,50.95,16 t="Random"
+          radio #matrix-fx-from:1 @482.43,517,74.8,24 lb="Top" ck tab
+           generic #matrix-fx-from:pill:1 @482.43,517,74.8,24
+           text @508.26,521,23.15,16 t="Top"
+          radio #matrix-fx-from:2 @558.23,517,74.8,24 lb="Left" ck=false tab
+           text @583.45,521,24.36,16 t="Left"
+          radio #matrix-fx-from:3 @634.03,517,74.8,24 lb="Random" ck=false tab
+           text @645.96,521,50.95,16 t="Random"
       generic #matrix-fx-wave:code @301,557,758,36
        button #matrix-fx-wave:code:header @301,557,758,36 lb="Code" tab
         image #matrix-fx-wave:code:header:chevron @313,568,14,14 deco

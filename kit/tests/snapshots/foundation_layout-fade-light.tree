@@ -93,17 +93,14 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,979,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Surfaces / Fade"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Surfaces / Fade"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -130,18 +127,15 @@ generic @0,0,1100,900
       generic @301,261,758,296
        generic @301,261,758,296
         radiogroup #fade-edge @301,261,758,32 lb="Edge"
-         generic #fade-edge:glide @305,265,750,24
-          generic #fade-edge:pre @305,265,187,24
-          generic #fade-edge:pill @492,265,189,24
-          generic #fade-edge:post @681,265,374,24
-         radio #fade-edge:0 @305,265,187.5,24 lb="Top" ck=false tab
-          text @387.34,269,22.82,16 t="Top"
-         radio #fade-edge:1 @492.5,265,187.5,24 lb="Bottom" ck tab
-          text @563.11,269,46.27,16 t="Bottom"
-         radio #fade-edge:2 @680,265,187.5,24 lb="Start" ck=false tab
-          text @758.4,269,30.7,16 t="Start"
-         radio #fade-edge:3 @867.5,265,187.5,24 lb="End" ck=false tab
-          text @949.45,269,23.6,16 t="End"
+         radio #fade-edge:0 @305,265,186.75,24 lb="Top" ck=false tab
+          text @386.97,269,22.82,16 t="Top"
+         radio #fade-edge:1 @492.75,265,186.75,24 lb="Bottom" ck tab
+          generic #fade-edge:pill:1 @492.75,265,186.75,24
+          text @562.99,269,46.27,16 t="Bottom"
+         radio #fade-edge:2 @680.5,265,186.75,24 lb="Start" ck=false tab
+          text @758.52,269,30.7,16 t="Start"
+         radio #fade-edge:3 @868.25,265,186.75,24 lb="End" ck=false tab
+          text @949.83,269,23.6,16 t="End"
         generic #fade-box @301,305,420,222
          generic @302,306,418,220 sc=0,0,0,405
           list #fade-list @302,306,418,625 lb="Releases"

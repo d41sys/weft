@@ -6,7 +6,7 @@
 use weft::{Builtin, Color, Cx, El, Justify, Key, Role, col, el, icon, row, text};
 
 use crate::button::ButtonSize;
-use crate::look::{Press, Pressing, held, held_surface, hover, hover_surface, quick, slip_spring};
+use crate::look::{Press, Pressing, held, hover, quick, selection_mark};
 
 /// One segment of a [`SegmentTrack`]: its words, a picture before them, and elements of the
 /// app's before and after them (a pinned mark, a close button).
@@ -55,9 +55,9 @@ impl<S: 'static> Segment<S> {
     }
 }
 
-/// A sunken track of [`Segment`]s, the chosen one on a raised pill. With [`SegmentTrack::equal`]
-/// (the default) the segments share the width and the pill slides on a spring from one to the
-/// next; without it each segment is as wide as its words and is raised in place. A
+/// A sunken track of [`Segment`]s, the chosen one on a raised pill that slides on a spring from
+/// the segment it left to the one chosen ([`selection_mark`]). With [`SegmentTrack::equal`] (the
+/// default) the segments share the width; without it each segment is as wide as its words. A
 /// [`SegmentTrack::vertical`] track stacks its segments, each as wide as the track.
 pub struct SegmentTrack<S> {
     key: Key,
@@ -100,8 +100,7 @@ impl<S: 'static> SegmentTrack<S> {
         self
     }
 
-    /// Segments that share the width, with a sliding pill (`true`, the default), or as wide as
-    /// their words, raised in place (`false`).
+    /// Segments that share the width (`true`, the default), or as wide as their words (`false`).
     pub fn equal(mut self, equal: bool) -> Self {
         self.equal = equal;
         self
@@ -146,7 +145,12 @@ impl<S: 'static> SegmentTrack<S> {
         let c = &t.colors;
         let key = self.key.as_str().to_string();
         let count = self.segments.len();
+        // One look for every strip of segments: a 3 px rim inside a 1 px line, a 1 px gap
+        // between the segments, and segments whose corners are concentric with the track's.
         let pad = 3.0;
+        let gap = 1.0;
+        let track_r = t.radii.medium;
+        let cell_r = weft::Radii::nested(track_r, pad + 1.0);
         let cell_h = self.size.height() - 2.0 * pad - 2.0;
         let pill_fill = if t.scheme.is_dark() {
             c.overlay
@@ -166,47 +170,13 @@ impl<S: 'static> SegmentTrack<S> {
             .vertical(vertical)
             .shrink(0.0)
             .pad(pad)
-            .gap(if self.equal { 0.0 } else { 2.0 })
+            .gap(gap)
             .fill(c.sunken)
             .border(1.0, c.line)
-            .radius(t.radii.medium)
+            .radius(track_r)
             .clip()
             .disabled(self.disabled);
         let selected = self.selected.filter(|&s| s < count);
-        if self.equal
-            && let Some(sel) = selected
-        {
-            // The pill and the room before and after it share the track's length by the number
-            // of segments in each, so the pill sits over the chosen one.
-            let share = |e: El<S>, n: f32| {
-                if vertical {
-                    e.h(0.0).grow(n).w_full()
-                } else {
-                    e.w(0.0).grow(n).h_full()
-                }
-            };
-            let pill = share(el().key(format!("{key}:pill")), 1.0)
-                .radius(t.radii.small)
-                .fill(pill_fill)
-                .border(1.0, pill_line)
-                .animate(slip_spring());
-            track = track.child(
-                if vertical { col() } else { row() }
-                    .key(format!("{key}:glide"))
-                    .absolute()
-                    .left(pad)
-                    .right(pad)
-                    .top(pad)
-                    .bottom(pad)
-                    .a11y_hidden(true)
-                    .child(share(el().key(format!("{key}:pre")), sel as f32))
-                    .child(pill)
-                    .child(share(
-                        el().key(format!("{key}:post")),
-                        (count - 1 - sel) as f32,
-                    )),
-            );
-        }
         let text_size = self.size.text(t);
         let glyph_size = self.size.glyph() - 2.0;
         // Segments with no words are icons in square cells.
@@ -227,18 +197,15 @@ impl<S: 'static> SegmentTrack<S> {
         for (i, seg) in self.segments.into_iter().enumerate() {
             let on = selected == Some(i);
             let ink = if on { c.text_strong } else { c.text_muted };
-            let (rest, over, down) = match (on, self.equal) {
-                (true, true) => (Color::TRANSPARENT, Color::TRANSPARENT, Color::TRANSPARENT),
-                (true, false) => (
-                    pill_fill,
-                    hover_surface(t, pill_fill),
-                    held_surface(t, pill_fill),
-                ),
-                (false, _) => (Color::TRANSPARENT, hover(t), held(t)),
+            let (over, down) = if on {
+                (Color::TRANSPARENT, Color::TRANSPARENT)
+            } else {
+                (hover(t), held(t))
             };
             let mut cell = row()
                 .h(cell_h)
-                .pad_xy(if icons_only { 0.0 } else { t.spacing.s3 }, 0.0)
+                // 1 px all round is the room of the pill's line.
+                .pad_xy(if icons_only { 0.0 } else { t.spacing.s3 } + 1.0, 1.0)
                 .gap(6.0)
                 .center()
                 .justify(if vertical {
@@ -246,20 +213,29 @@ impl<S: 'static> SegmentTrack<S> {
                 } else {
                     Justify::Center
                 })
-                .radius(t.radii.small)
-                .fill(rest)
+                .radius(cell_r)
                 .hover_fill(over)
                 .pressed_fill(down)
-                .border(
-                    1.0,
-                    if on && !self.equal {
-                        pill_line
-                    } else {
-                        Color::TRANSPARENT
-                    },
-                )
                 .press(t, Press::Standard)
-                .animate(if self.equal { quick(t) } else { slip_spring() });
+                .animate(quick(t));
+            if on {
+                // The pill is drawn under the chosen segment's content; it is one pill for the
+                // whole track, so it slides here from the segment it was under. The chosen
+                // segment is drawn before the others, so the pill passes under their words.
+                cell = cell.z_index(-1).child(selection_mark(
+                    format!("{key}:mark"),
+                    el().key(format!("{key}:pill:{i}"))
+                        .absolute()
+                        .left(0.0)
+                        .right(0.0)
+                        .top(0.0)
+                        .bottom(0.0)
+                        .radius(cell_r)
+                        .fill(pill_fill)
+                        .border(1.0, pill_line)
+                        .a11y_hidden(true),
+                ));
+            }
             if vertical {
                 cell = cell.w_full();
             } else if let Some(w) = min_w {

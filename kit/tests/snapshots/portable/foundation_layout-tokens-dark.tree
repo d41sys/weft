@@ -95,17 +95,14 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,1013,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Basics / Tokens"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Basics / Tokens"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -131,18 +128,19 @@ generic @0,0,1100,900
          tab #tokens-system-sys-0 @322,280,110.42,20 lb="Select Workspace design system" tab
           generic @335,286,8,8
           text @349,282,70.42,16 t="Workspace"
-         tab #tokens-system-sys-1 @434.42,280,83.74,20 lb="Select Ledger design system" tab
-          generic @447.42,286,8,8
-          text @461.42,282,43.74,16 t="Ledger"
-         tab #tokens-system-sys-2 @520.16,280,91.59,20 lb="Select Console design system" tab
-          generic @533.16,286,8,8
-          text @547.16,282,51.59,16 t="Console"
-         tab #tokens-system-sys-3 @613.76,280,90.36,20 lb="Select Editorial design system" tab
-          generic @626.76,286,8,8
-          text @640.76,282,50.36,16 t="Editorial"
-         tab #tokens-system-sys-4 @706.12,280,122.53,20 lb="Select Monochrome design system" tab
-          generic @719.12,286,8,8
-          text @733.12,282,82.53,16 t="Monochrome"
+         tab #tokens-system-sys-1 @433.42,280,83.74,20 lb="Select Ledger design system" tab
+          generic @446.42,286,8,8
+          text @460.42,282,43.74,16 t="Ledger"
+         tab #tokens-system-sys-2 @518.16,280,91.59,20 lb="Select Console design system" tab
+          generic #tokens-system-systems:pill:2 @518.16,280,91.59,20
+          generic @531.16,286,8,8
+          text @545.16,282,51.59,16 t="Console"
+         tab #tokens-system-sys-3 @610.76,280,90.36,20 lb="Select Editorial design system" tab
+          generic @623.76,286,8,8
+          text @637.76,282,50.36,16 t="Editorial"
+         tab #tokens-system-sys-4 @702.12,280,122.53,20 lb="Select Monochrome design system" tab
+          generic @715.12,286,8,8
+          text @729.12,282,82.53,16 t="Monochrome"
         generic @318,316,724,47
          generic @318,316,217.77,47
           generic @329,330.5,18,18

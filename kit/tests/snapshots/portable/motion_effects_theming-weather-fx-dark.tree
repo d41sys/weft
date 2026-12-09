@@ -121,17 +121,14 @@ generic @0,0,1100,900 hov
     generic #nav:group:blocks:wrap @21,1455,230,0
  generic #content @272,12,816,876 hov
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Effects / WeatherFx"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Effects / WeatherFx"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -454,30 +451,24 @@ generic @0,0,1100,900 hov
          button #weather-fx-play @301,514,70.27,32 lb="Play" tab
           image @313,523,14,14 deco
           text @333,522,26.27,16 t="Play"
-         radiogroup #weather-fx-kind @387.27,514,307.2,32 lb="Weather"
-          generic #weather-fx-kind:glide @391.27,518,299.2,24
-           generic #weather-fx-kind:pre @391.27,518,74.3,24
-           generic #weather-fx-kind:pill @465.57,518,76.3,24
-           generic #weather-fx-kind:post @541.87,518,148.6,24
+         radiogroup #weather-fx-kind @387.27,514,310.2,32 lb="Weather"
           radio #weather-fx-kind:0 @391.27,518,74.8,24 lb="Rain" ck=false tab
            text @415.25,522,26.84,16 t="Rain"
-          radio #weather-fx-kind:1 @466.07,518,74.8,24 lb="Snow" ck tab
-           text @485.95,522,35.04,16 t="Snow"
-          radio #weather-fx-kind:2 @540.87,518,74.8,24 lb="Leaves" ck=false tab
-           text @556.2,522,44.15,16 t="Leaves"
-          radio #weather-fx-kind:3 @615.67,518,74.8,24 lb="Storm" ck=false tab
-           text @634.43,522,37.29,16 t="Storm"
-         radiogroup #weather-fx-intensity @710.47,514,232.4,32 lb="Intensity"
-          generic #weather-fx-intensity:glide @714.47,518,224.4,24
-           generic #weather-fx-intensity:pre @714.47,518,74.13,24
-           generic #weather-fx-intensity:pill @788.61,518,76.13,24
-           generic #weather-fx-intensity:post @864.74,518,74.13,24
-          radio #weather-fx-intensity:0 @714.47,518,74.8,24 lb="Light" ck=false tab
-           text @736.41,522,30.93,16 t="Light"
-          radio #weather-fx-intensity:1 @789.27,518,74.8,24 lb="Normal" ck tab
-           text @803.85,522,45.65,16 t="Normal"
-          radio #weather-fx-intensity:2 @864.07,518,74.8,24 lb="Heavy" ck=false tab
-           text @881.69,522,39.57,16 t="Heavy"
+          radio #weather-fx-kind:1 @467.07,518,74.8,24 lb="Snow" ck tab
+           generic #weather-fx-kind:pill:1 @467.07,518,74.8,24
+           text @486.95,522,35.04,16 t="Snow"
+          radio #weather-fx-kind:2 @542.87,518,74.8,24 lb="Leaves" ck=false tab
+           text @558.2,522,44.15,16 t="Leaves"
+          radio #weather-fx-kind:3 @618.67,518,74.8,24 lb="Storm" ck=false tab
+           text @637.43,522,37.29,16 t="Storm"
+         radiogroup #weather-fx-intensity @713.47,514,234.4,32 lb="Intensity"
+          radio #weather-fx-intensity:0 @717.47,518,74.8,24 lb="Light" ck=false tab
+           text @739.41,522,30.93,16 t="Light"
+          radio #weather-fx-intensity:1 @793.27,518,74.8,24 lb="Normal" ck tab
+           generic #weather-fx-intensity:pill:1 @793.27,518,74.8,24
+           text @807.85,522,45.65,16 t="Normal"
+          radio #weather-fx-intensity:2 @869.07,518,74.8,24 lb="Heavy" ck=false tab
+           text @886.69,522,39.57,16 t="Heavy"
       generic @301,558,758,18
        generic @301,558,758,18
         text @301,558,7.31,18 t="•"

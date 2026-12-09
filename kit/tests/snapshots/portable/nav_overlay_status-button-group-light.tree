@@ -151,17 +151,14 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,1965,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Navigation / ButtonGroup"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Navigation / ButtonGroup"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -182,17 +179,18 @@ generic @0,0,1100,900
        text @301,229,758,18 t="Related actions in one framed strip, with a hairline between them."
       generic @301,259,758,66
        generic @301,259,758,66
-        group #button-group-history @301,259,257.92,36 lb="History"
-         button #button-group-history-undo @302,260,89.33,34 lb="Undo" tab
-          image @318,269,16,16 deco
-          text @342,269,33.33,16 t="Undo"
-         generic @391.33,260,1,34
-         button #button-group-history-redo @392.33,260,87.77,34 lb="Redo" tab
-          image @408.33,269,16,16 deco
-          text @432.33,269,31.77,16 t="Redo"
-         generic @480.1,260,1,34
-         button #button-group-history-history @481.1,260,76.81,34 lb="History" tab
-          text @497.1,269,44.81,16 t="History"
+        generic @301,259,257.92,36
+         group #button-group-history @301,259,257.92,36 lb="History"
+          button #button-group-history-undo @302,260,89.33,34 lb="Undo" tab
+           image @318,269,16,16 deco
+           text @342,269,33.33,16 t="Undo"
+          generic @391.33,260,1,34
+          button #button-group-history-redo @392.33,260,87.77,34 lb="Redo" tab
+           image @408.33,269,16,16 deco
+           text @432.33,269,31.77,16 t="Redo"
+          generic @480.1,260,1,34
+          button #button-group-history-history @481.1,260,76.81,34 lb="History" tab
+           text @497.1,269,44.81,16 t="History"
         text #button-group-note @301,307,31.51,18 t="Redo"
       generic #button-group-basic:code @301,337,758,36
        button #button-group-basic:code:header @301,337,758,36 lb="Code" tab
@@ -204,28 +202,30 @@ generic @0,0,1100,900
        heading @301,439,758,22 t="Sizes"
       generic @301,473,758,72
        generic @301,473,758,72
-        group #button-group-small @301,473,758,32 lb="History"
-         button #button-group-small-undo @302,474,77.33,30 lb="Undo" tab
-          image @314,482,14,14 deco
-          text @334,481,33.33,16 t="Undo"
-         generic @379.33,474,1,30
-         button #button-group-small-redo @380.33,474,75.77,30 lb="Redo" tab
-          image @392.33,482,14,14 deco
-          text @412.33,481,31.77,16 t="Redo"
-         generic @456.1,474,1,30
-         button #button-group-small-history @457.1,474,68.81,30 lb="History" tab
-          text @469.1,481,44.81,16 t="History"
-        group #button-group-compact @301,517,758,28 lb="History"
-         button #button-group-compact-undo @302,518,69.33,26 lb="Undo" tab
-          image @310,524,14,14 deco
-          text @330,523,33.33,16 t="Undo"
-         generic @371.33,518,1,26
-         button #button-group-compact-redo @372.33,518,67.77,26 lb="Redo" tab
-          image @380.33,524,14,14 deco
-          text @400.33,523,31.77,16 t="Redo"
-         generic @440.1,518,1,26
-         button #button-group-compact-history @441.1,518,60.81,26 lb="History" tab
-          text @449.1,523,44.81,16 t="History"
+        generic @301,473,758,32
+         group #button-group-small @301,473,225.92,32 lb="History"
+          button #button-group-small-undo @302,474,77.33,30 lb="Undo" tab
+           image @314,482,14,14 deco
+           text @334,481,33.33,16 t="Undo"
+          generic @379.33,474,1,30
+          button #button-group-small-redo @380.33,474,75.77,30 lb="Redo" tab
+           image @392.33,482,14,14 deco
+           text @412.33,481,31.77,16 t="Redo"
+          generic @456.1,474,1,30
+          button #button-group-small-history @457.1,474,68.81,30 lb="History" tab
+           text @469.1,481,44.81,16 t="History"
+        generic @301,517,758,28
+         group #button-group-compact @301,517,201.92,28 lb="History"
+          button #button-group-compact-undo @302,518,69.33,26 lb="Undo" tab
+           image @310,524,14,14 deco
+           text @330,523,33.33,16 t="Undo"
+          generic @371.33,518,1,26
+          button #button-group-compact-redo @372.33,518,67.77,26 lb="Redo" tab
+           image @380.33,524,14,14 deco
+           text @400.33,523,31.77,16 t="Redo"
+          generic @440.1,518,1,26
+          button #button-group-compact-history @441.1,518,60.81,26 lb="History" tab
+           text @449.1,523,44.81,16 t="History"
       generic #button-group-sizes:code @301,557,758,36
        button #button-group-sizes:code:header @301,557,758,36 lb="Code" tab
         image #button-group-sizes:code:header:chevron @313,568,14,14 deco
@@ -235,15 +235,16 @@ generic @0,0,1100,900
       generic @301,659,758,22
        heading @301,659,758,22 t="Icon buttons"
       generic @301,693,758,38
-       group #button-group-zoom @301,693,758,38 lb="Zoom"
-        button #button-group-zoom-out @302,694,36,36 lb="Zoom out" tab
-         image @312,704,16,16 deco
-        generic @338,695,1,34
-        button #button-group-zoom-fit @339,694,36,36 lb="Fit" tab
-         image @349,704,16,16 deco
-        generic @375,695,1,34
-        button #button-group-zoom-in @376,694,36,36 lb="Zoom in" tab
-         image @386,704,16,16 deco
+       generic @301,693,758,38
+        group #button-group-zoom @301,693,112,38 lb="Zoom"
+         button #button-group-zoom-out @302,694,36,36 lb="Zoom out" tab
+          image @312,704,16,16 deco
+         generic @338,695,1,34
+         button #button-group-zoom-fit @339,694,36,36 lb="Fit" tab
+          image @349,704,16,16 deco
+         generic @375,695,1,34
+         button #button-group-zoom-in @376,694,36,36 lb="Zoom in" tab
+          image @386,704,16,16 deco
       generic @301,743,758,18
        generic @301,743,758,18
         text @301,743,7.31,18 t="•"

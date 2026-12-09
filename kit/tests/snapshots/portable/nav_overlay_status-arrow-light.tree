@@ -1,4 +1,4 @@
-generic @0,0,1100,900
+generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft kit"
@@ -151,17 +151,14 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,1965,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Navigation / Arrow"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Navigation / Arrow"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -193,13 +190,13 @@ generic @0,0,1100,900
            text @322,283,174,18 t="Read the docs"
            generic @504,284,16,16
             image @504,284,16,16 deco
-            generic @507.2,291.25,8,1.5
+            generic @507.33,291.5,6.67,1
          button #arrow-card-blog @557,262,240,60 lb="Latest post" tab
           generic @578,283,198,18
            text @578,283,174,18 t="Latest post"
            generic @760,284,16,16
             image @760,284,16,16 deco
-            generic @763.2,291.25,8,1.5
+            generic @763.33,291.5,6.67,1
         text #arrow-note @301,334,758,18 t="Opened Latest post"
       generic #arrow-hover:code @301,364,758,36
        button #arrow-hover:code:header @301,364,758,36 lb="Code" tab
@@ -214,17 +211,17 @@ generic @0,0,1100,900
         button #arrow-toggle @301,500,86.39,36 lb="Reached" ck tab
          text @317,510,54.39,16 t="Reached"
         generic @403.39,510,16,16
-         image @405.31,510,16,16 deco
-         generic @406.59,517.25,8,1.5
+         image @405.39,510,16,16 deco
+         generic @406.72,517.5,8.67,1
         generic @435.39,506,24,24
-         image @438.27,506,24,24 deco
-         generic @440.19,516.88,12,2.25
+         image @438.39,506,24,24 deco
+         generic @440.39,517.25,13,1.5
         generic @475.39,502,32,32
-         image @479.23,502,32,32 deco
-         generic @481.79,516.5,16,3
+         image @479.39,502,32,32 deco
+         generic @482.05,517,17.33,2
         generic @523.39,506,24,24
-         image @526.27,506,24,24 deco
-         generic @528.19,516.88,12,2.25
+         image @526.39,506,24,24 deco
+         generic @528.39,517.25,13,1.5
       generic @301,548,758,18
        generic @301,548,758,18
         text @301,548,7.31,18 t="•"
@@ -241,8 +238,8 @@ generic @0,0,1100,900
        generic @301,714,758,18
         text @301,714,110.02,18 t="See every release"
         generic @415.02,715,16,16
-         image @416.94,715,16,16 deco
-         generic @418.22,722.25,8,1.5
+         image @417.02,715,16,16 deco
+         generic @418.36,722.5,8.67,1
       generic #arrow-text:code @301,744,758,36
        button #arrow-text:code:header @301,744,758,36 lb="Code" tab
         image #arrow-text:code:header:chevron @313,755,14,14 deco

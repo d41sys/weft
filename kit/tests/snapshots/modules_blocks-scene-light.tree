@@ -223,17 +223,14 @@ generic @0,0,1100,900 hov
     generic #nav:group:blocks:wrap @21,3189,230,0
  generic #content @272,12,816,876 hov
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Modules / Scene"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Modules / Scene"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -260,19 +257,16 @@ generic @0,0,1100,900 hov
       generic @301,261,758,398 hov
        generic @301,261,758,398 hov
         generic @301,261,758,36
-         radiogroup #scene-mesh @301,261,232.4,36 lb="Mesh"
-          generic #scene-mesh:glide @305,265,224.4,28
-           generic #scene-mesh:pre @305,265,74.13,28
-           generic #scene-mesh:pill @379.13,265,76.13,28
-           generic #scene-mesh:post @455.27,265,74.13,28
+         radiogroup #scene-mesh @301,261,234.4,36 lb="Mesh"
           radio #scene-mesh:0 @305,265,74.8,28 lb="Torus" ck=false tab
            text @325.12,271,34.57,16 t="Torus"
-          radio #scene-mesh:1 @379.8,265,74.8,28 lb="Sphere" ck tab
-           text @394.73,271,44.95,16 t="Sphere"
-          radio #scene-mesh:2 @454.6,265,74.8,28 lb="Cube" ck=false tab
-           text @475.68,271,32.65,16 t="Cube"
-         button #scene-reset @545.4,263,108.67,32 lb="Reset camera" tab
-          text @557.4,271,84.67,16 t="Reset camera"
+          radio #scene-mesh:1 @380.8,265,74.8,28 lb="Sphere" ck tab
+           generic #scene-mesh:pill:1 @380.8,265,74.8,28
+           text @395.73,271,44.95,16 t="Sphere"
+          radio #scene-mesh:2 @456.6,265,74.8,28 lb="Cube" ck=false tab
+           text @477.68,271,32.65,16 t="Cube"
+         button #scene-reset @547.4,263,108.67,32 lb="Reset camera" tab
+          text @559.4,271,84.67,16 t="Reset camera"
         image #scene-view @301,309,660,320 lb="3D preview" foc hov tab
          generic #scene-view:drawing @302,310,660,320 hov
           image @302,310,660,320 deco trim_end=1 trim_start=0

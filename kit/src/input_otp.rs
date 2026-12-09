@@ -279,7 +279,7 @@ impl<S: 'static> InputOtp<S> {
                     body = body.child(el().w(1.5).h(16.0).radius(1.0).fill(c.accent));
                 }
                 if focused {
-                    let r_inner = (t.radii.medium - 1.0).max(0.0);
+                    let r_inner = weft::Radii::nested(t.radii.medium, 1.0);
                     let left_r = if i == start { r_inner } else { 0.0 };
                     let right_r = if i + 1 == end { r_inner } else { 0.0 };
                     cell = cell

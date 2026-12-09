@@ -223,17 +223,14 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,3189,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Modules / Inspector"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Modules / Inspector"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -293,17 +290,14 @@ generic @0,0,1100,900
                generic @315,415,6,6
              text @329,411.5,29.79,13 t="Blend"
             generic @428,406,270,24
-             radiogroup #inspector-blend @428,406,250.4,24 lb="Blend"
-              generic #inspector-blend:glide @432,410,242.4,16
-               generic #inspector-blend:pre @432,410,160.27,16
-               generic #inspector-blend:pill @592.27,410,82.13,16
-               generic #inspector-blend:post @674.4,410,0,16
+             radiogroup #inspector-blend @428,406,252.4,24 lb="Blend"
               radio #inspector-blend:0 @432,410,80.8,16 lb="Normal" ck=false tab
                text @453.02,411.5,38.76,13 t="Normal"
-              radio #inspector-blend:1 @512.8,410,80.8,16 lb="Multiply" ck=false tab
-               text @531.76,411.5,42.89,13 t="Multiply"
-              radio #inspector-blend:2 @593.6,410,80.8,16 lb="Screen" ck tab
-               text @614.93,411.5,38.13,13 t="Screen"
+              radio #inspector-blend:1 @513.8,410,80.8,16 lb="Multiply" ck=false tab
+               text @532.76,411.5,42.89,13 t="Multiply"
+              radio #inspector-blend:2 @595.6,410,80.8,16 lb="Screen" ck tab
+               generic #inspector-blend:pill:2 @595.6,410,80.8,16
+               text @616.93,411.5,38.13,13 t="Screen"
             button #inspector-main:rst:appearance:1 @706,406,24,24 lb="Reset Blend" tab
              image @711,411,14,14 deco
          generic @302,443,438,1

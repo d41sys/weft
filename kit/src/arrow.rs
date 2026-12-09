@@ -62,24 +62,39 @@ impl Arrow {
         let side = self.side();
         let ink = self.color.unwrap_or(t.colors.text_body);
         let motion = quick(t);
+        // In the chevron's 24 px grid: its tip at x 15, its stroke 1.5 wide. The shaft is drawn
+        // with the same stroke from x 5 to the tip, so the two read as one arrow. Right to left
+        // the chevron is mirrored, so the shaft is placed from the start edge and the head steps
+        // the other way.
+        let unit = side / 24.0;
+        let stroke = 1.5 * unit;
+        let (start, tip) = (5.0 * unit, 15.0 * unit);
         let mut head = icon(Builtin::ChevronRight).size(side).color(ink).el();
         let mut shaft = el()
             .absolute()
-            .left(side * 0.2)
-            .top(side * 0.5 - 0.75 * self.scale)
-            .w(side * 0.5)
-            .h(1.5 * self.scale)
-            .radius(0.75 * self.scale)
+            .start(start)
+            .top((side - stroke) / 2.0)
+            .h(stroke)
+            .radius(stroke / 2.0)
             .fill(ink)
             .animate(motion);
         match self.active {
             Some(on) => {
+                // Reached, the head steps forward and the shaft grows in behind it.
+                let ahead = if cx.direction() == Some(weft::Direction::Rtl) {
+                    -1.0
+                } else {
+                    1.0
+                };
+                let nudge = 3.0 * unit;
                 head = head
-                    .translate(if on { side * 0.12 } else { 0.0 }, 0.0)
+                    .translate(if on { ahead * nudge } else { 0.0 }, 0.0)
                     .animate(motion);
-                shaft = shaft.opacity(if on { 1.0 } else { 0.0 });
+                shaft = shaft
+                    .w(if on { tip + nudge - start } else { 0.0 })
+                    .opacity(if on { 1.0 } else { 0.0 });
             }
-            None => shaft = shaft.show_on_hover(),
+            None => shaft = shaft.w(tip - start).show_on_hover(),
         }
         el().size(side, side)
             .shrink(0.0)

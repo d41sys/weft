@@ -163,17 +163,14 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,2169,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Data / Diff"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Data / Diff"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -195,16 +192,13 @@ generic @0,0,1100,900
       generic @301,259,758,498
        generic @301,259,758,498
         generic @301,259,758,36
-         radiogroup #diff-mode @301,259,235.6,36 lb="Layout"
-          generic #diff-mode:glide @305,263,227.6,28
-           generic #diff-mode:pre @305,263,112.8,28
-           generic #diff-mode:pill @417.8,263,114.8,28
-           generic #diff-mode:post @532.6,263,0,28
+         radiogroup #diff-mode @301,259,236.6,36 lb="Layout"
           radio #diff-mode:0 @305,263,113.8,28 lb="One column" ck=false tab
            text @324.55,269,74.71,16 t="One column"
-          radio #diff-mode:1 @418.8,263,113.8,28 lb="Two columns" ck tab
-           text @434.04,269,83.33,16 t="Two columns"
-         text #diff-counts @548.6,268,39.22,18 t="+10 -2"
+          radio #diff-mode:1 @419.8,263,113.8,28 lb="Two columns" ck tab
+           generic #diff-mode:pill:1 @419.8,263,113.8,28
+           text @435.04,269,83.33,16 t="Two columns"
+         text #diff-counts @549.6,268,39.22,18 t="+10 -2"
         list #diff-demo @301,307,758,420 lb="Changes to cache.rs" tab sc=0,0,0,452 ls=39,0,38
          listitem #diff-demo:0.0 @301,307,758,20 lb="1: use std::collections::HashMap;" i=0
           generic @301,307,378.5,20

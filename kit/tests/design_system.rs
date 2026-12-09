@@ -1308,9 +1308,7 @@ fn common_ui_bug_source_invariants() {
                     || frame.is_some_and(|f| expression_from(&code, f).contains(".expanded("));
                 back.rfind("OptionRow::new(") <= frame && !opens
             });
-            if hand_built_button
-                && !code.contains(".press(")
-                && !code.contains(".press_in_place(")
+            if hand_built_button && !code.contains(".press(") && !code.contains(".press_in_place(")
             {
                 missing_scale.push(rel.clone());
             }
@@ -3052,4 +3050,364 @@ fn every_expandable_moves_with_the_one_expand_motion() {
         hits.is_empty(),
         "use look::disclosure_body / eased_height / disclosure_chevron / Pressing::press: {hits:?}"
     );
+}
+
+/// The builders that draw a rounded box inside a padded or lined rounded frame, with the
+/// expressions that may round their outer frame and the small marks in them that are not
+/// boxes in the frame (a dot, a caret), each written as its builder chain from `el()` / `row()`
+/// / `col()` to its radius, without white space. Every other `.radius(` / `.radius_corners(` in
+/// them is an inner box: it is `0.0` (square, under the frame's clip, which core keeps
+/// concentric), a `Radii::nested(` call, or a name bound to one.
+type Nesting = (
+    &'static str,
+    &'static [&'static str],
+    &'static [&'static str],
+);
+const NESTING_BUILDERS: &[Nesting] = &[
+    ("src/segment_track.rs", &["track_r"], &[]),
+    ("src/toggle.rs", &["t.radii.medium"], &[]),
+    ("src/button.rs", &["self.size.radius(t)"], &[]),
+    ("src/split_button.rs", &["self.size.radius(t)"], &[]),
+    ("src/action_bar.rs", &["t.radii.pill"], &[]),
+    (
+        "src/dock.rs",
+        &["dock_r"],
+        // The dot under an open app.
+        &["el().size(4.0,4.0).radius(t.radii.pill)"],
+    ),
+    (
+        "src/input_otp.rs",
+        // Its group's frame is drawn by the shared field look.
+        &[],
+        // The dash between groups and the caret.
+        &[
+            "el().w(8.0).h(1.5).radius(1.0)",
+            "el().w(1.5).h(16.0).radius(1.0)",
+        ],
+    ),
+    (
+        "src/tabs.rs",
+        // A tab's head, on the strip, which has no frame of its own.
+        &["t.radii.small"],
+        // The underline under the chosen tab.
+        &["el().key(format!(\"{name}:bar\")).radius(t.radii.pill)"],
+    ),
+];
+
+/// The builder chain in `code` that ends with the radius call at `at` taking `arg`: from the
+/// last `el()`, `row()` or `col()` before it, without white space.
+fn radius_chain(code: &str, at: usize, call: &str, arg: &str) -> String {
+    let from = ["el()", "row()", "col()"]
+        .iter()
+        .filter_map(|opener| code[..at].rfind(opener))
+        .max()
+        .unwrap_or(at);
+    format!("{}{call}{arg})", &code[from..at])
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .collect()
+}
+
+/// The name a `let` binds where `rhs` starts: `let [mut] name = ` just before `rhs_at`.
+fn let_name(code: &str, rhs_at: usize) -> Option<&str> {
+    let before = code[..rhs_at].trim_end().strip_suffix('=')?.trim_end();
+    let name_start = before
+        .rfind(|c: char| !(c.is_alphanumeric() || c == '_'))
+        .map_or(0, |i| i + 1);
+    let name = &before[name_start..];
+    let head = before[..name_start].trim_end();
+    let head = head.strip_suffix("mut").map_or(head, str::trim_end);
+    (!name.is_empty() && head.ends_with("let")).then_some(name)
+}
+
+/// The names bound to a `Radii::nested(` call in `code` (`let cell_r = weft::Radii::nested(`).
+fn nested_names(code: &str) -> Vec<&str> {
+    code.match_indices("Radii::nested(")
+        .filter_map(|(at, _)| {
+            let at = code[..at].strip_suffix("weft::").map_or(at, str::len);
+            let_name(code, at)
+        })
+        .collect()
+}
+
+/// The places `word` is in `s` as a whole word.
+fn word_at<'a>(s: &'a str, word: &'a str) -> impl Iterator<Item = usize> + 'a {
+    s.match_indices(word).map(|(i, _)| i).filter(move |&i| {
+        let ok = |c: Option<char>| !c.is_some_and(|c| c.is_alphanumeric() || c == '_');
+        ok(s[..i].chars().next_back()) && ok(s[i + word.len()..].chars().next())
+    })
+}
+
+/// `s` with every whole-word `word` blanked out.
+fn blank_word(s: &str, word: &str) -> String {
+    let mut out = s.to_string();
+    for i in word_at(s, word).collect::<Vec<_>>() {
+        out.replace_range(i..i + word.len(), &" ".repeat(word.len()));
+    }
+    out
+}
+
+/// Whether `rest`, what follows a radius, takes something off it (`- 1.0`, not `->`).
+fn subtracts(rest: &str) -> bool {
+    let rest = rest.trim_start();
+    rest.starts_with('-') && !rest.starts_with("->")
+}
+
+/// The radius of an inner box worked out by hand from an outer one (`t.radii.medium - 1.0`,
+/// `self.size.radius(t) - line`, or `let r = t.radii.medium;` and later `r - 1.0`) instead of
+/// through `Radii::nested`.
+fn hand_nested_radius(code: &str) -> Vec<usize> {
+    let mut hits = Vec::new();
+    let mut aliases = Vec::new();
+    for token in ["radii.", "radius(t)"] {
+        for (at, _) in code.match_indices(token) {
+            let mut rest = &code[at + token.len()..];
+            if token == "radii." {
+                rest = rest.trim_start_matches(|c: char| c.is_alphanumeric() || c == '_');
+            }
+            if subtracts(rest) {
+                hits.push(code[..at].lines().count());
+            }
+            // A name bound to the radius alone: `let r = t.radii.medium;`.
+            let start = code[..at]
+                .rfind(|c: char| !(c.is_alphanumeric() || c == '_' || c == '.'))
+                .map_or(0, |i| i + 1);
+            if rest.trim_start().starts_with(';')
+                && let Some(name) = let_name(code, start)
+            {
+                aliases.push(name);
+            }
+        }
+    }
+    for name in aliases {
+        for at in word_at(code, name) {
+            if subtracts(&code[at + name.len()..]) {
+                hits.push(code[..at].lines().count());
+            }
+        }
+    }
+    hits
+}
+
+#[test]
+fn nested_boxes_take_their_radius_from_radii_nested() {
+    use std::path::Path;
+
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut files = Vec::new();
+    collect_rs_files(&manifest.join("src"), &mut files);
+    collect_rs_files(&manifest.join("gallery"), &mut files);
+    let mut by_hand = Vec::new();
+    for path in &files {
+        let rel = path.strip_prefix(manifest).unwrap().to_string_lossy();
+        let code = strip_comments_and_tests(&std::fs::read_to_string(path).unwrap());
+        for line in hand_nested_radius(&code) {
+            by_hand.push(format!("{rel}:{line}"));
+        }
+    }
+    assert!(
+        by_hand.is_empty(),
+        "an inner radius worked out from an outer one by hand; use weft::Radii::nested(outer, \
+         inset): {by_hand:?}"
+    );
+
+    let mut loose = Vec::new();
+    for &(rel, outer, marks) in NESTING_BUILDERS {
+        let code = strip_comments_and_tests(&std::fs::read_to_string(manifest.join(rel)).unwrap());
+        let nested = nested_names(&code);
+        for frame in outer {
+            assert!(
+                code.contains(&format!(".radius({frame})")),
+                "{rel} no longer rounds a frame with {frame}; update NESTING_BUILDERS"
+            );
+        }
+        let mut seen = Vec::new();
+        for call in [".radius(", ".radius_corners("] {
+            for (at, _) in code.match_indices(call) {
+                let arg = extract_balanced_call_arg(&code, at + call.len() - 1)
+                    .unwrap_or_default()
+                    .trim();
+                if arg.contains("Radii::nested(") || outer.contains(&arg) {
+                    continue;
+                }
+                let chain = radius_chain(&code, at, call, arg);
+                if marks.contains(&chain.as_str()) {
+                    seen.push(chain);
+                    continue;
+                }
+                let mut rest = blank_word(arg, "0.0");
+                for name in &nested {
+                    rest = blank_word(&rest, name);
+                }
+                if rest.contains(|c: char| c.is_ascii_digit())
+                    || rest.contains("radii")
+                    || rest.contains("radius")
+                {
+                    loose.push(format!(
+                        "{rel}:{} .radius({arg})",
+                        code[..at].lines().count()
+                    ));
+                }
+            }
+        }
+        for mark in marks {
+            assert!(
+                seen.iter().any(|s| s == mark),
+                "{rel} no longer draws the mark {mark}; update NESTING_BUILDERS"
+            );
+        }
+    }
+    assert!(
+        loose.is_empty(),
+        "a box inside a rounded frame must be concentric with it: weft::Radii::nested(outer, \
+         inset), or square under the frame's clip: {loose:?}"
+    );
+}
+
+#[test]
+fn the_static_nesting_scan_catches_the_old_mistakes() {
+    // Group B's starting point: the joined button and the OTP cell, worked out by hand.
+    assert_eq!(
+        hand_nested_radius("let r = (self.size.radius(t) - 1.0).max(0.0);").len(),
+        1
+    );
+    assert_eq!(
+        hand_nested_radius("let r_inner = (t.radii.medium - 1.0).max(0.0);").len(),
+        1
+    );
+    assert!(hand_nested_radius("fn radius(t: &Theme) -> f32 { t.radii.small }").is_empty());
+    assert_eq!(
+        nested_names("let cell_r = weft::Radii::nested(track_r, pad + 1.0);"),
+        ["cell_r"]
+    );
+    assert!(word_at("[r, 0.0]", "r").next().is_some() && word_at("track_r", "r").next().is_none());
+    // A name bound to the radius, taken from later.
+    assert_eq!(
+        hand_nested_radius("let r = t.radii.medium;\nlet inner = (r - 1.0).max(0.0);"),
+        [2]
+    );
+    assert!(hand_nested_radius("let r = t.radii.medium;\nlet x = w - r;").is_empty());
+    // A bound name is blanked only where it is a whole word.
+    assert_eq!(blank_word("[r, cell_r]", "r"), "[ , cell_r]");
+    assert_eq!(
+        nested_names("let mut cell_r = Radii::nested(track_r, 2.0);"),
+        ["cell_r"]
+    );
+}
+
+/// The corner radius drawn for the box at `rect` (its fill, or its line when it has no fill).
+fn drawn_radius(cmds: &[weft_gfx::Cmd], rect: weft::Rect) -> Option<f32> {
+    let near = |r: &weft::Rect| {
+        (r.x - rect.x).abs() < 0.5
+            && (r.y - rect.y).abs() < 0.5
+            && (r.w - rect.w).abs() < 0.5
+            && (r.h - rect.h).abs() < 0.5
+    };
+    cmds.iter().find_map(|c| match c {
+        weft_gfx::Cmd::Rect { rect: r, radii, .. }
+        | weft_gfx::Cmd::Border { rect: r, radii, .. }
+            if near(r) =>
+        {
+            Some(radii.tl)
+        }
+        _ => None,
+    })
+}
+
+#[test]
+fn a_track_a_split_button_and_an_action_bar_round_their_inner_boxes_concentrically() {
+    use weft::{Rect, row};
+    use weft_kit::{ActionBar, ActionBarItem, ButtonVariant, Segment, SegmentTrack, SplitButton};
+
+    fn view(_: &(), cx: &Cx) -> El<()> {
+        col()
+            .gap(16.0)
+            .pad(16.0)
+            .child(
+                row().child(
+                    SegmentTrack::new("track", "View")
+                        .selected(Some(1))
+                        .segment(Segment::new("List"))
+                        .segment(Segment::new("Grid"))
+                        .build(cx),
+                ),
+            )
+            .child(
+                row().child(
+                    SplitButton::new("split", "Merge")
+                        .variant(ButtonVariant::Outline)
+                        .build(cx),
+                ),
+            )
+            .child(
+                ButtonGroup::new("joined", "Actions")
+                    .button(cx, "joined:1", "One", None, |_, _| {})
+                    .button(cx, "joined:2", "Two", None, |_, _| {})
+                    .build(cx),
+            )
+            .child(
+                row().child(
+                    ActionBar::new("bar", 3)
+                        .action(ActionBarItem::new("archive", "Archive"))
+                        .on_clear(|_, _| {})
+                        .build(cx),
+                ),
+            )
+    }
+    let mut rt = Runtime::new((), view, (600.0, 400.0), 1.0, false);
+    rt.frame();
+    // The clear button of the bar draws its fill while hovered.
+    let clear = rt.rect_of("bar:clear").unwrap();
+    rt.pointer_move(clear.x + clear.w / 2.0, clear.y + clear.h / 2.0);
+    for _ in 0..240 {
+        if !rt.is_animating() {
+            break;
+        }
+        rt.advance(1.0 / 60.0);
+    }
+    let cmds = rt.frame().cmds.clone();
+    // The inner box against the frame on the side it is nearest: as far in from the side as
+    // from the top, and rounded by the frame's radius less that.
+    let check = |name: &str, outer: Rect, inner: Rect, inner_r: f32| {
+        let outer_r = drawn_radius(&cmds, outer).unwrap_or_else(|| panic!("{name}: frame drawn"));
+        let inset = (inner.x - outer.x).min(outer.x + outer.w - inner.x - inner.w);
+        assert!(
+            (inner.y - outer.y - inset).abs() < 0.5,
+            "{name}: the inner box sits {inset} in from the side but {} from the top",
+            inner.y - outer.y
+        );
+        assert!(
+            (inner_r - weft::Radii::nested(outer_r, inset)).abs() < 0.5,
+            "{name}: inner radius {inner_r} is not outer {outer_r} − inset {inset}"
+        );
+    };
+    let drawn = |name: &str, inner: Rect| {
+        drawn_radius(&cmds, inner).unwrap_or_else(|| panic!("{name}: inner box drawn"))
+    };
+
+    let track = rt.rect_of("track").unwrap();
+    let pill = rt.rect_of("track:pill:1").unwrap();
+    check("SegmentTrack", track, pill, drawn("SegmentTrack", pill));
+
+    let group = rt.rect_of("split:group").unwrap();
+    let half = rt.rect_of("split").unwrap();
+    check("SplitButton", group, half, drawn("SplitButton", half));
+
+    // Joined buttons are square under their frame's clip, which is the frame's inside.
+    let frame = rt.rect_of("joined").unwrap();
+    let clip = cmds
+        .iter()
+        .find_map(|c| match c {
+            weft_gfx::Cmd::PushClip { rect, radii }
+                if (rect.x - frame.x - 1.0).abs() < 0.5 && (rect.w - frame.w + 2.0).abs() < 0.5 =>
+            {
+                Some((*rect, radii.tl))
+            }
+            _ => None,
+        })
+        .expect("the joined frame clips its buttons");
+    check("ButtonGroup", frame, clip.0, clip.1);
+
+    let bar = rt.rect_of("bar").unwrap();
+    check("ActionBar", bar, clear, drawn("ActionBar", clear));
 }

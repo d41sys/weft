@@ -121,17 +121,14 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,1455,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Effects / GradientFx"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Effects / GradientFx"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -179,17 +176,14 @@ generic @0,0,1100,900
          button #gradient-fx-shuffle @387.27,514,155.36,32 lb="New arrangement" tab
           image @399.27,523,14,14 deco
           text @419.27,522,111.36,16 t="New arrangement"
-         radiogroup #gradient-fx-grain @558.64,514,185.6,32 lb="Grain"
-          generic #gradient-fx-grain:glide @562.64,518,177.6,24
-           generic #gradient-fx-grain:pre @562.64,518,117.07,24
-           generic #gradient-fx-grain:pill @679.7,518,60.53,24
-           generic #gradient-fx-grain:post @740.24,518,0,24
+         radiogroup #gradient-fx-grain @558.64,514,187.6,32 lb="Grain"
           radio #gradient-fx-grain:0 @562.64,518,59.2,24 lb="None" ck=false tab
            text @575.67,522,33.14,16 t="None"
-          radio #gradient-fx-grain:1 @621.84,518,59.2,24 lb="Some" ck=false tab
-           text @633.72,522,35.43,16 t="Some"
-          radio #gradient-fx-grain:2 @681.04,518,59.2,24 lb="Full" ck tab
-           text @699.65,522,21.97,16 t="Full"
+          radio #gradient-fx-grain:1 @622.84,518,59.2,24 lb="Some" ck=false tab
+           text @634.72,522,35.43,16 t="Some"
+          radio #gradient-fx-grain:2 @683.04,518,59.2,24 lb="Full" ck tab
+           generic #gradient-fx-grain:pill:2 @683.04,518,59.2,24
+           text @701.65,522,21.97,16 t="Full"
       generic #gradient-fx-basic:code @301,558,758,36
        button #gradient-fx-basic:code:header @301,558,758,36 lb="Code" tab
         image #gradient-fx-basic:code:header:chevron @313,569,14,14 deco

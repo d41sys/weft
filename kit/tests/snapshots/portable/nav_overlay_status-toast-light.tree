@@ -105,17 +105,14 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,1183,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Overlays / Toast"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Overlays / Toast"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -188,22 +185,19 @@ generic @0,0,1100,900
       generic @301,782,758,64
        generic @301,782,758,64
         radiogroup #toast-place @301,782,758,32 lb="Where toasts show"
-         generic #toast-place:glide @305,786,750,24
-          generic #toast-place:pre @305,786,623.33,24
-          generic #toast-place:pill @928.33,786,126.67,24
-          generic #toast-place:post @1055,786,0,24
-         radio #toast-place:0 @305,786,125,24 lb="Top left" ck=false tab
-          text @344.19,790,46.62,16 t="Top left"
-         radio #toast-place:1 @430,786,125,24 lb="Top" ck=false tab
-          text @480.82,790,23.36,16 t="Top"
-         radio #toast-place:2 @555,786,125,24 lb="Top right" ck=false tab
-          text @589.74,790,55.53,16 t="Top right"
-         radio #toast-place:3 @680,786,125,24 lb="Bottom left" ck=false tab
-          text @708.64,790,67.73,16 t="Bottom left"
-         radio #toast-place:4 @805,786,125,24 lb="Bottom" ck=false tab
-          text @845.27,790,44.47,16 t="Bottom"
-         radio #toast-place:5 @930,786,125,24 lb="Bottom right" ck tab
-          text @953.67,790,77.67,16 t="Bottom right"
+         radio #toast-place:0 @305,786,124.17,24 lb="Top left" ck=false tab
+          text @343.77,790,46.62,16 t="Top left"
+         radio #toast-place:1 @430.17,786,124.17,24 lb="Top" ck=false tab
+          text @480.57,790,23.36,16 t="Top"
+         radio #toast-place:2 @555.33,786,124.17,24 lb="Top right" ck=false tab
+          text @589.65,790,55.53,16 t="Top right"
+         radio #toast-place:3 @680.5,786,124.17,24 lb="Bottom left" ck=false tab
+          text @708.72,790,67.73,16 t="Bottom left"
+         radio #toast-place:4 @805.67,786,124.17,24 lb="Bottom" ck=false tab
+          text @845.52,790,44.47,16 t="Bottom"
+         radio #toast-place:5 @930.83,786,124.17,24 lb="Bottom right" ck tab
+          generic #toast-place:pill:5 @930.83,786,124.17,24
+          text @954.08,790,77.67,16 t="Bottom right"
         switch #toast-stacked @301,826,758,20 lb="Stack them on one another" ck=false tab
          generic @301,826,36,20
           generic #toast-stacked:pre @304,836,0,0

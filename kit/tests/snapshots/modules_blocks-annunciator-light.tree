@@ -223,17 +223,14 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,3189,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Modules / Annunciator"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Modules / Annunciator"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -353,23 +350,24 @@ generic @0,0,1100,900
           text @931.23,639,100.77,16 t="Acknowledge all"
         generic @302,674,756,1
         generic @302,675,756,44
-         group #annunciator-alarms:filters @316,683,585.54,28 lb="Alarm filter"
+         group #annunciator-alarms:filters @316,683,580.54,28 lb="Alarm filter"
           button #annunciator-alarms:filter-all @320,687,64.86,20 lb="All (4)" ck tab
+           generic #annunciator-alarms:filters:pill:0 @320,687,64.86,20
            text @333,689,38.86,16 t="All (4)"
-          button #annunciator-alarms:filter-waiting @386.86,687,94.2,20 lb="Waiting (2)" ck=false tab
-           text @399.86,689,68.2,16 t="Waiting (2)"
-          button #annunciator-alarms:filter-emergency @483.07,687,128.44,20 lb="Emergency (1)" ck=false tab
-           generic @496.07,693.5,7,7
-           text @509.07,689,89.44,16 t="Emergency (1)"
-          button #annunciator-alarms:filter-high @613.51,687,87.77,20 lb="High (1)" ck=false tab
-           generic @626.51,693.5,7,7
-           text @639.51,689,48.77,16 t="High (1)"
-          button #annunciator-alarms:filter-medium @703.27,687,108.47,20 lb="Medium (1)" ck=false tab
-           generic @716.27,693.5,7,7
-           text @729.27,689,69.47,16 t="Medium (1)"
-          button #annunciator-alarms:filter-low @813.74,687,83.8,20 lb="Low (1)" ck=false tab
-           generic @826.74,693.5,7,7
-           text @839.74,689,44.8,16 t="Low (1)"
+          button #annunciator-alarms:filter-waiting @385.86,687,94.2,20 lb="Waiting (2)" ck=false tab
+           text @398.86,689,68.2,16 t="Waiting (2)"
+          button #annunciator-alarms:filter-emergency @481.07,687,128.44,20 lb="Emergency (1)" ck=false tab
+           generic @494.07,693.5,7,7
+           text @507.07,689,89.44,16 t="Emergency (1)"
+          button #annunciator-alarms:filter-high @610.51,687,87.77,20 lb="High (1)" ck=false tab
+           generic @623.51,693.5,7,7
+           text @636.51,689,48.77,16 t="High (1)"
+          button #annunciator-alarms:filter-medium @699.27,687,108.47,20 lb="Medium (1)" ck=false tab
+           generic @712.27,693.5,7,7
+           text @725.27,689,69.47,16 t="Medium (1)"
+          button #annunciator-alarms:filter-low @808.74,687,83.8,20 lb="Low (1)" ck=false tab
+           generic @821.74,693.5,7,7
+           text @834.74,689,44.8,16 t="Low (1)"
         generic @302,719,756,1
         generic @302,720,756,27
          generic @316,727,94,13

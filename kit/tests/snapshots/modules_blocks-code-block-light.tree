@@ -223,17 +223,14 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,3189,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Modules / CodeBlock"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Modules / CodeBlock"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -302,14 +299,15 @@ generic @0,0,1100,900
        group #code-block-install @301,654,758,75
         generic @302,655,756,36
          image @312,666,14,14 deco
-         tablist #code-block-install:tabs @334,659,222.68,28 lb="Install"
+         tablist #code-block-install:tabs @334,659,220.68,28 lb="Install"
           tab #code-block-install:tab:0 @338,663,63.98,20 lb="Cargo" tab
+           generic #code-block-install:tabs:pill:0 @338,663,63.98,20
            text @351,665,37.98,16 t="Cargo"
-          tab #code-block-install:tab:1 @403.98,663,79.6,20 lb="Manifest" tab
-           text @416.98,665,53.6,16 t="Manifest"
-          tab #code-block-install:tab:2 @485.58,663,67.1,20 lb="Import" tab
-           text @498.58,665,41.1,16 t="Import"
-         generic @564.68,673,411.32,0
+          tab #code-block-install:tab:1 @402.98,663,79.6,20 lb="Manifest" tab
+           text @415.98,665,53.6,16 t="Manifest"
+          tab #code-block-install:tab:2 @483.58,663,67.1,20 lb="Import" tab
+           text @496.58,665,41.1,16 t="Import"
+         generic @562.68,673,413.32,0
          text @984,666.5,34,13 t="Shell"
          button #code-block-install:copy @1026,659,28,28 lb="Copy code" tab
           image @1033,666,14,14 deco

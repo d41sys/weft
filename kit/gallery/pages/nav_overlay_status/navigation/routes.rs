@@ -964,7 +964,7 @@ pub fn tab_groups(s: &App, cx: &Cx) -> El<App> {
                     )
                     .child(note(s, cx, "tab-groups", "Open: layout.rs")),
             )
-            .description("Colour-coded groups that fold to their pill, beside tabs of no group.")
+            .description("Colour-coded groups, each one header and its tabs over one continuous line, beside tabs of no group. A group folds into its header.")
             .code(
                 r#"TabGroups::new(
     "editor",
@@ -977,7 +977,7 @@ pub fn tab_groups(s: &App, cx: &Cx) -> El<App> {
 .on_close(|s: &mut App, _, id| s.close(&id))
 .build(cx)"#,
             )
-            .note("Tabs are keyed <key>:t:<id>, their close buttons <key>:x:<id> and group pills <key>:grp:<id>."),
+            .note("Tabs are keyed <key>:t:<id>, their close buttons <key>:x:<id> and group headers <key>:grp:<id>."),
         )
         .build(s, cx)
 }

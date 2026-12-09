@@ -252,9 +252,7 @@ impl<S: 'static> ToggleGroup<S> {
             .align(Align::Center)
             .shrink(0.0)
             .arrow_nav(Nav::Horizontal);
-        if attached {
-            strip = attach(t, strip);
-        } else {
+        if !attached {
             strip = strip.gap(t.spacing.s1);
         }
         let inner_h = self.size.height() - 2.0;
@@ -291,17 +289,22 @@ impl<S: 'static> ToggleGroup<S> {
                 b
             });
         }
-        strip
+        if attached { attach(t, strip) } else { strip }
     }
 }
 
-/// The frame of an attached strip of buttons: raised, a line round it, its corners clipped.
+/// The frame of an attached strip of buttons: raised, a line round it, its corners clipped. It
+/// is as wide as its buttons: it sits at the start of a row of its own, which a column stretches
+/// across instead of the frame, while a row places the frame on its cross axis as it would any
+/// child (`align_self` would hug too, but top-aligns it in a row that centres its children).
 fn attach<S>(t: &weft::Theme, strip: El<S>) -> El<S> {
-    strip
-        .fill(t.colors.raised)
-        .border(1.0, t.colors.line)
-        .radius(t.radii.medium)
-        .clip()
+    row().shrink(0.0).child(
+        strip
+            .fill(t.colors.raised)
+            .border(1.0, t.colors.line)
+            .radius(t.radii.medium)
+            .clip(),
+    )
 }
 
 /// Related action buttons joined in one framed strip, with lines between them. Each is a ghost
@@ -361,21 +364,18 @@ impl<S: 'static> ButtonGroup<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let inner_h = self.size.height() - 2.0;
-        let mut out = attach(
-            t,
-            row()
-                .key(self.key)
-                .role(Role::Group)
-                .label(self.label)
-                .align(Align::Center)
-                .shrink(0.0),
-        );
+        let mut out = row()
+            .key(self.key)
+            .role(Role::Group)
+            .label(self.label)
+            .align(Align::Center)
+            .shrink(0.0);
         for (i, item) in self.items.into_iter().enumerate() {
             if i > 0 {
                 out = out.child(Divider::vertical().build(cx).h(inner_h));
             }
             out = out.child(item);
         }
-        out
+        attach(t, out)
     }
 }

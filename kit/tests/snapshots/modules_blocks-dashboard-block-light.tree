@@ -105,17 +105,14 @@ generic @0,0,1100,900
        text @47,1159,194,16 t="AiWorkspaceBlock"
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Blocks / DashboardBlock"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Blocks / DashboardBlock"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -137,21 +134,18 @@ generic @0,0,1100,900
       generic @301,259,758,372
        region #dashboard @301,259,758,372 lb="Analytics dashboard"
         generic @316,274,728,36
-         generic @316,274,542,36
-          text @316,274,542,18 t="Cloud telemetry"
-          status @316,294,542,16 lb="Live telemetry · 120 Hz Metal"
+         generic @316,274,540,36
+          text @316,274,540,18 t="Cloud telemetry"
+          status @316,294,540,16 lb="Live telemetry · 120 Hz Metal"
            generic @316,295,14,14
             generic @319,298,8,8
            text @334,294,179.93,16 t="Live telemetry · 120 Hz Metal"
-         tablist #dashboard:rng @868,278,176,28 lb="Time range"
-          generic #dashboard:rng:glide @872,282,168,20
-           generic #dashboard:rng:pre @872,282,0,20
-           generic #dashboard:rng:pill @872,282,57.33,20
-           generic #dashboard:rng:post @929.33,282,110.67,20
-          tab #dashboard:rng:0 @872,282,56,20 lb="7d" tab
-           text @892.32,284,15.36,16 t="7d"
-          tab #dashboard:rng:1 @928,282,56,20 lb="30d" tab
-           text @943.64,284,24.71,16 t="30d"
+         tablist #dashboard:rng @866,278,178,28 lb="Time range"
+          tab #dashboard:rng:0 @870,282,56,20 lb="7d" tab
+           generic #dashboard:rng:pill:0 @870,282,56,20
+           text @890.32,284,15.36,16 t="7d"
+          tab #dashboard:rng:1 @927,282,56,20 lb="30d" tab
+           text @942.64,284,24.71,16 t="30d"
           tab #dashboard:rng:2 @984,282,56,20 lb="90d" tab
            text @999.56,284,24.88,16 t="90d"
         generic @316,322,728,60

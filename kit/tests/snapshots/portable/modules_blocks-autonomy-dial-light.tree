@@ -223,17 +223,14 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,3189,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Modules / AutonomyDial"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Modules / AutonomyDial"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -262,18 +259,15 @@ generic @0,0,1100,900
           generic @978.81,276,63.19,20
            text @987.81,279,45.19,14 t="Guarded"
          radiogroup #autonomy-group @318,308,724,36 lb="Agent autonomy"
-          generic #autonomy-group:glide @322,312,716,28
-           generic #autonomy-group:pre @322,312,178.5,28
-           generic #autonomy-group:pill @500.5,312,180.5,28
-           generic #autonomy-group:post @681,312,357,28
-          radio #autonomy-lvl-0 @322,312,179,28 lb="Ask always" ck=false tab
-           text @376.51,318,69.98,16 t="Ask always"
-          radio #autonomy-lvl-1 @501,312,179,28 lb="Safe edits" ck tab
-           text @559.28,318,62.45,16 t="Safe edits"
-          radio #autonomy-lvl-2 @680,312,179,28 lb="Supervised" ck=false tab
-           text @734.23,318,70.54,16 t="Supervised"
-          radio #autonomy-lvl-3 @859,312,179,28 lb="Autonomous" ck=false tab
-           text @908.96,318,79.08,16 t="Autonomous"
+          radio #autonomy-lvl-0 @322,312,178.25,28 lb="Ask always" ck=false tab
+           text @376.13,318,69.98,16 t="Ask always"
+          radio #autonomy-lvl-1 @501.25,312,178.25,28 lb="Safe edits" ck tab
+           generic #autonomy-group:pill:1 @501.25,312,178.25,28
+           text @559.15,318,62.45,16 t="Safe edits"
+          radio #autonomy-lvl-2 @680.5,312,178.25,28 lb="Supervised" ck=false tab
+           text @734.35,318,70.54,16 t="Supervised"
+          radio #autonomy-lvl-3 @859.75,312,178.25,28 lb="Autonomous" ck=false tab
+           text @909.34,318,79.08,16 t="Autonomous"
          text @318,356,724,16 t="Apply scoped source edits automatically; confirm before executing terminal commands."
          generic @318,384,724,28
           generic @318,384,129.57,28

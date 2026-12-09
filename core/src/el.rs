@@ -1326,9 +1326,10 @@ impl<S> El<S> {
     }
 
     /// The element, and what is in it, is drawn only while the pointer is over the element
-    /// around it (or something in it has the focus): a button that shows when its row is
-    /// reached. It keeps its place in the layout and can be found by the keyboard; with
-    /// `animate` it fades.
+    /// around it (its parent, or the nearest pressable element it is in) or the focus is in
+    /// it or on that pressable element: a button that shows when its row is reached, the shaft
+    /// of an arrow in a card. It keeps its place in the layout and can be found by the
+    /// keyboard; with `animate` it fades.
     #[track_caller]
     pub fn show_on_hover(mut self) -> Self {
         self.p().reveal = true;

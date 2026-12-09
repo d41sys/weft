@@ -151,24 +151,21 @@ generic @0,0,1100,900 hov
     generic #nav:group:blocks:wrap @21,1965,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,672,18 t="Navigation / TabGroups"
-   radiogroup #theme @952,14,92,32 lb="Appearance"
-    generic #theme:glide @956,18,84,24
-     generic #theme:pre @956,18,54.67,24
-     generic #theme:pill @1010.67,18,29.33,24
-     generic #theme:post @1040,18,0,24
-    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
-     image @964,24,12,12 deco
-    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
-     image @992,24,12,12 deco
+   text #top-bar-title @272,21,670,18 t="Navigation / TabGroups"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,371
-    generic #page-tab-groups @280,68,800,355
+   generic @272,60,816,389
+    generic #page-tab-groups @280,68,800,373
      generic @280,68,800,92
       heading @280,68,800,34 t="TabGroups"
       text @280,110,800,22 t="A horizontal tab strip supporting color-coded collapsible tab groups alongside ungrouped tabs."
@@ -176,46 +173,50 @@ generic @0,0,1100,900 hov
        generic @280,140,75.3,20
         text @289,143.5,57.3,13 t="Navigation"
        text @363.3,142,129.2,16 t="weft_kit::TabGroups"
-     generic #tab-groups-basic @280,184,800,239
-      generic @301,205,758,42
+     generic #tab-groups-basic @280,184,800,257
+      generic @301,205,758,60
        heading @301,205,758,22 t="Basic"
-       text @301,229,758,18 t="Colour-coded groups that fold to their pill, beside tabs of no group."
-      generic @301,259,758,65
-       generic @301,259,758,65
-        tablist #tab-groups-editor @301,259,758,35
-         generic @301,259,758,34 sc=0,0,0,0 end
-          generic @301,259,86.34,34
-           button #tab-groups-editor:grp:core @301,259,86.34,28 lb="Toggle group Core" tab
-            image @313,266.5,13,13 deco
-            text @331,266.5,44.34,13 t="Core (2)"
-           generic @301,291,86.34,2
-          generic @391.34,259,56.72,34
-           button #tab-groups-editor:grp:kit @391.34,259,56.72,28 lb="Toggle group Kit" tab
-            image @403.34,266.5,13,13 deco
-            text @421.34,266.5,14.72,13 t="Kit"
-           generic @391.34,291,56.72,2
-          tab #tab-groups-editor:t:knob.rs @452.06,259,112.68,34 lb="knob.rs" tab
-           generic @452.06,259,112.68,28
-            image @462.06,266.5,13,13 deco
-            text @481.06,265,47.68,16 t="knob.rs"
-            button #tab-groups-editor:x:knob.rs @534.74,261,24,24 lb="Close knob.rs" tab
-             image @539.74,266,14,14 deco
-           generic #tab-groups-editor:bar:knob.rs @452.06,291,112.68,2
-          tab #tab-groups-editor:t:dock.rs @568.74,259,111.37,34 lb="dock.rs" tab
-           generic @568.74,259,111.37,28
-            image @578.74,266.5,13,13 deco
-            text @597.74,265,46.37,16 t="dock.rs"
-            button #tab-groups-editor:x:dock.rs @650.11,261,24,24 lb="Close dock.rs" tab
-             image @655.11,266,14,14 deco
-           generic #tab-groups-editor:bar:dock.rs @568.74,291,111.37,2
-         generic @301,293,758,1
-        text #tab-groups-note @301,306,758,18 t="Closed README.md"
-      generic @301,336,758,18
-       generic @301,336,758,18
-        text @301,336,6.06,18 t="•"
-        text @315.06,336,743.94,18 t="Tabs are keyed <key>:t:<id>, their close buttons <key>:x:<id> and group pills <key>:grp:<id>."
-      generic #tab-groups-basic:code @301,366,758,36
-       button #tab-groups-basic:code:header @301,366,758,36 lb="Code" tab
-        image #tab-groups-basic:code:header:chevron @313,377,14,14 deco
-        text @335,376,712,16 t="Code"
-       generic #tab-groups-basic:code:wrap @301,402,758,0
+       text @301,229,758,36 t="Colour-coded groups, each one header and its tabs over one continuous line, beside tabs of no group. A group folds into its header."
+      generic @301,277,758,65
+       generic @301,277,758,65
+        tablist #tab-groups-editor @301,277,758,35
+         generic @301,277,758,34 sc=0,0,0,0 end
+          generic @301,277,84.05,34
+           generic @301,310,84.05,1
+           generic @301,277,84.05,34
+            button #tab-groups-editor:grp:core @301,277,84.05,28 lb="Toggle group Core" tab
+             image @309,285,12,12 deco
+             text @325,283,52.05,16 t="Core (2)"
+            generic @301,305,84.05,6
+          generic @389.05,277,273.47,34
+           generic @389.05,310,273.47,1
+           generic @389.05,277,49.42,34
+            button #tab-groups-editor:grp:kit @389.05,277,49.42,28 lb="Toggle group Kit" tab
+             image @397.05,285,12,12 deco
+             text @413.05,283,17.42,16 t="Kit"
+            generic @389.05,305,49.42,6
+           tab #tab-groups-editor:t:knob.rs @438.48,277,112.68,34 lb="knob.rs" tab
+            generic @438.48,277,112.68,28
+             image @448.48,284.5,13,13 deco
+             text @467.48,283,47.68,16 t="knob.rs"
+             button #tab-groups-editor:x:knob.rs @521.15,279,24,24 lb="Close knob.rs" tab
+              image @526.15,284,14,14 deco
+            generic #tab-groups-editor:bar:knob.rs @438.48,309,112.68,2
+           tab #tab-groups-editor:t:dock.rs @551.15,277,111.37,34 lb="dock.rs" tab
+            generic @551.15,277,111.37,28
+             image @561.15,284.5,13,13 deco
+             text @580.15,283,46.37,16 t="dock.rs"
+             button #tab-groups-editor:x:dock.rs @632.53,279,24,24 lb="Close dock.rs" tab
+              image @637.53,284,14,14 deco
+            generic @551.15,309,111.37,2
+         generic @301,311,758,1
+        text #tab-groups-note @301,324,758,18 t="Closed README.md"
+      generic @301,354,758,18
+       generic @301,354,758,18
+        text @301,354,6.06,18 t="•"
+        text @315.06,354,743.94,18 t="Tabs are keyed <key>:t:<id>, their close buttons <key>:x:<id> and group headers <key>:grp:<id>."
+      generic #tab-groups-basic:code @301,384,758,36
+       button #tab-groups-basic:code:header @301,384,758,36 lb="Code" tab
+        image #tab-groups-basic:code:header:chevron @313,395,14,14 deco
+        text @335,394,712,16 t="Code"
+       generic #tab-groups-basic:code:wrap @301,420,758,0
