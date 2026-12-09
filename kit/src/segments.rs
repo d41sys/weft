@@ -176,15 +176,15 @@ impl<S: 'static, V: Copy + PartialEq + 'static> Segments<S, V> {
         self.get = Some(get);
     }
 
-    /// Draws `segs`, in order, with their keys. Left and Right, and a complete segment, move
-    /// the focus along this order.
-    pub fn pills(self, cx: &Cx, segs: Vec<Seg<V>>) -> Vec<El<S>> {
+    /// Draws `segs`, in order, with their keys, as pills in a field of `size`. Left and Right,
+    /// and a complete segment, move the focus along this order.
+    pub fn pills(self, cx: &Cx, segs: Vec<Seg<V>>, size: InputSize) -> Vec<El<S>> {
         let t = cx.theme();
         let c = &t.colors;
         let font = crate::look::input_font_size(t);
         // A pill sits in its field as the field's own buttons do: at its inset, concentric.
-        let nest = InputSize::Medium.inset(t);
-        let pill_h = InputSize::Medium.action().height();
+        let nest = size.inset(t);
+        let pill_h = size.action().height();
         let keys: Rc<[String]> = segs.iter().map(|s| s.key.clone()).collect();
         let segs: Vec<Rc<Seg<V>>> = segs.into_iter().map(Rc::new).collect();
         let (value, typing, get, disabled) = (self.value, self.typing, self.get, self.disabled);

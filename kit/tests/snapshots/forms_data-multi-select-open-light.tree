@@ -216,14 +216,20 @@ generic @0,0,1100,900
             text @317,270.5,21.01,13 t="Bug"
             button #multi-select-labels:chip:bug:remove @343.01,267,20,20 lb="Remove Bug" tab
              image @346.01,270,14,14 deco
+             generic @343.01,267,20,20
+              image @346.01,270,14,14 deco
            generic #multi-select-labels:chip:perf @371.01,263,110.15,28
             text @383.01,270.5,69.15,13 t="Performance"
             button #multi-select-labels:chip:perf:remove @457.16,267,20,20 lb="Remove Performance" tab
              image @460.16,270,14,14 deco
+             generic @457.16,267,20,20
+              image @460.16,270,14,14 deco
            generic #multi-select-labels:chip:docs @485.16,263,68.15,28
             text @497.16,270.5,27.15,13 t="Docs"
             button #multi-select-labels:chip:docs:remove @529.31,267,20,20 lb="Remove Docs" tab
              image @532.31,270,14,14 deco
+             generic @529.31,267,20,20
+              image @532.31,270,14,14 deco
           image @696,263,14,14 deco
         text #multi-select-readout @301,307,758,18 t="Selected: bug, perf, docs"
       generic @301,337,758,18
@@ -237,7 +243,7 @@ generic @0,0,1100,900
        generic #multi-select-basic:code:wrap @301,403,758,0
  generic #multi-select-labels:ov @301,299,420,228 ovl side="bottom"
   generic @306,304,410,218
-   generic @306,304,410,40
+   generic #multi-select-labels:search-box @306,304,410,40
     image @315,317.5,13,13 deco
     textbox #multi-select-labels:search @334,309,373,30 lb="Filter labels" v="" ph="Search labels" foc tab sc=0,0,0,0 end
    generic @306,344,410,1

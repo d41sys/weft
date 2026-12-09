@@ -859,6 +859,7 @@ impl<S: 'static> DateField<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let disabled = self.segments.disabled;
+        let size = InputSize::Medium;
         let keys = [0, 1, 2].map(|i| format!("{}:seg:{i}", self.key));
         let segs = date_segments(self.segments.value, self.order, keys, |v| v, |_, d| d);
         let mut shell = InputShell::new()
@@ -870,10 +871,11 @@ impl<S: 'static> DateField<S> {
             .invalid(self.invalid)
             .disabled(disabled)
             .gap(2.0)
-            .pad_x(10.0, InputSize::Medium.inset(cx.theme()).pad(1.0))
+            .size(size)
+            .pad_x(10.0, size.inset(t).pad(1.0))
             .leading_icon(Builtin::Calendar)
             .child(el().w(4.0).shrink(0.0));
-        for (i, pill) in self.segments.pills(cx, segs).into_iter().enumerate() {
+        for (i, pill) in self.segments.pills(cx, segs, size).into_iter().enumerate() {
             if i > 0 {
                 shell = shell.child(separator(t, "/"));
             }

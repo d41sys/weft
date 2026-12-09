@@ -66,12 +66,19 @@ pub(crate) fn overlay_border(t: &Theme) -> Color {
     }
 }
 
-/// Applies the canonical floating overlay surface (`c.raised`, theme overlay border, `radii.medium`,
-/// and standard popover enter/exit transitions).
+/// The corner of every floating surface: rounder than the controls under it, so what sits
+/// inside at a small inset still has room to curve with it.
+pub(crate) fn overlay_radius(t: &Theme) -> f32 {
+    t.radii.large
+}
+
+/// Applies the canonical floating overlay surface (`c.raised`, theme overlay border,
+/// `radii.large`, and standard popover enter/exit transitions). What sits inside takes its
+/// corners from the surface's by [`Inset`].
 pub(crate) fn overlay_surface<S>(t: &Theme, el: El<S>) -> El<S> {
     el.fill(t.colors.raised)
         .border(1.0, overlay_border(t))
-        .radius(t.radii.medium)
+        .radius(overlay_radius(t))
         .enter(popover_enter(t))
         .exit(popover_exit(t))
 }

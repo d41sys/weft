@@ -3825,22 +3825,10 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
             &[Top, Start, End],
         ),
         (
-            "TagInput tag remove",
-            "tags:tag:0",
-            "tags:tag:0:remove",
-            &[Top, Bottom, End],
-        ),
-        (
             "MultiSelect chip",
             "ms:trigger",
             "ms:chip:rust",
             &[Top, Bottom, Start],
-        ),
-        (
-            "MultiSelect chip remove",
-            "ms:chip:rust",
-            "ms:chip:rust:remove",
-            &[Top, Bottom, End],
         ),
         ("DateField day", "df", "df:seg:2", &[Top, Bottom, End]),
         ("DateField year", "df", "df:seg:0", &[Top, Bottom]),
@@ -3884,6 +3872,38 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
         assert!(
             (inner_r - weft::Radii::nested(outer_r, gap)).abs() < 0.5,
             "{name}: radius {inner_r} is not the frame's {outer_r} less the gap {gap}"
+        );
+    }
+
+    // In a tag too square for a concentric box (TagInput's, MultiSelect's), the remove button
+    // sits at the tag's inset and draws no box, even under the pointer: its × darkens instead.
+    for (name, tag, remove) in [
+        ("TagInput", "tags:tag:0", "tags:tag:0:remove"),
+        ("MultiSelect", "ms:chip:rust", "ms:chip:rust:remove"),
+    ] {
+        let outer = rt
+            .rect_of(tag)
+            .unwrap_or_else(|| panic!("{name}: {tag} laid out"));
+        let inner = rt
+            .rect_of(remove)
+            .unwrap_or_else(|| panic!("{name}: {remove} laid out"));
+        rt.pointer_move(inner.x + inner.w / 2.0, inner.y + inner.h / 2.0);
+        for _ in 0..240 {
+            if !rt.is_animating() {
+                break;
+            }
+            rt.advance(1.0 / 60.0);
+        }
+        let cmds = rt.frame().cmds.clone();
+        let (top, bottom) = (inner.y - outer.y, outer.y + outer.h - inner.y - inner.h);
+        let end = outer.x + outer.w - inner.x - inner.w;
+        assert!(
+            (top - bottom).abs() < 0.5 && (top - end).abs() < 0.5,
+            "{name} remove: gaps top {top}, bottom {bottom}, end {end} are not one inset"
+        );
+        assert!(
+            drawn_radius(&cmds, inner).is_none(),
+            "{name} remove: draws a box in a tag too square to hold one concentrically"
         );
     }
 

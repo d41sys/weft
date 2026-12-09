@@ -12,7 +12,8 @@ use weft::{
 
 use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{
-    Action, Inset, held, hover, hover_selected, overlay_surface, quick, selected_fill,
+    Action, Inset, held, hover, hover_selected, overlay_radius, overlay_surface, quick,
+    selected_fill,
 };
 use crate::tag::Tag;
 
@@ -28,15 +29,10 @@ pub(crate) fn menu_inset(t: &Theme) -> f32 {
     t.spacing.s1
 }
 
-/// The corner of a menu panel.
-fn menu_radius(t: &Theme) -> f32 {
-    t.radii.large
-}
-
-/// The corner of a row in a menu panel by the one inset rule: the panel's corner less its
-/// border and the inset, so the light of a row is concentric with the panel round it.
-fn menu_row_radius(t: &Theme) -> f32 {
-    Inset::at(menu_radius(t), 1.0 + menu_inset(t)).radius
+/// The corner of a row (or a search box) in a menu panel by the one inset rule: the panel's
+/// corner less its border and the inset, so its light is concentric with the panel round it.
+pub(crate) fn menu_row_radius(t: &Theme) -> f32 {
+    Inset::at(overlay_radius(t), 1.0 + menu_inset(t)).radius
 }
 
 /// The room before the words of a row: its own padding, then the check or picture column and
@@ -50,15 +46,11 @@ fn words_start(t: &Theme, lead_slot: bool) -> f32 {
     }
 }
 
-/// The popup panel of a menu round `el`, the overlay itself: the raised popover surface, rounder
-/// than other popovers so the light of a row has room to curve with it, with its enter and
-/// exit, the inset on every side, and as wide as its widest row but never narrower than
-/// [`MENU_MIN_W`].
+/// The popup panel of a menu round `el`, the overlay itself: the raised popover surface with
+/// its enter and exit, the inset on every side, and as wide as its widest row but never
+/// narrower than [`MENU_MIN_W`].
 pub(crate) fn menu_surface<S>(t: &Theme, el: El<S>) -> El<S> {
-    overlay_surface(t, el)
-        .radius(menu_radius(t))
-        .pad(menu_inset(t))
-        .min_w(MENU_MIN_W)
+    overlay_surface(t, el).pad(menu_inset(t)).min_w(MENU_MIN_W)
 }
 
 type HoverHandler<S> = Rc<dyn Fn(&mut S, &mut Act, bool)>;

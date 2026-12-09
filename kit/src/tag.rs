@@ -391,7 +391,7 @@ impl<S: 'static> Tag<S> {
                 .shrink(0.0)
                 .align(Align::Center)
                 .pad_xy(7.0, 0.0)
-                .radius(t.radii.pill)
+                .radius(Inset::fit(self.size.height(), pill_r, self.size.height() - 8.0).radius)
                 .fill(lead_fill)
                 .child(
                     text(lead)
@@ -497,24 +497,48 @@ impl<S: 'static> Tag<S> {
                 .map(|k| format!("{k}:remove"))
                 .unwrap_or_else(|| format!("tag-rm:{}", self.label));
             let side = self.size.height() - 8.0;
-            pill = pill.child(pressable(
-                t,
-                el().key(rm_key)
-                    .role(Role::Button)
-                    .label(name)
-                    .size(side, side)
-                    .shrink(0.0)
-                    .center()
-                    .radius(Inset::fit(self.size.height(), pill_r, side).radius)
+            let rm_r = Inset::fit(self.size.height(), pill_r, side).radius;
+            let mut rm = el()
+                .key(rm_key.clone())
+                .role(Role::Button)
+                .label(name)
+                .size(side, side)
+                .shrink(0.0)
+                .center()
+                .press(t, Press::Compact)
+                .animate(snappy(t));
+            rm = if rm_r >= 2.0 {
+                // Room for a box concentric with the tag: it lights under the pointer.
+                rm.radius(rm_r)
                     .fill(Color::TRANSPARENT)
                     .hover_fill(hover(t))
                     .pressed_fill(held(t))
-                    .press(t, Press::Compact)
-                    .animate(snappy(t))
                     .child(icon(Builtin::Close).size(side - 6.0).color(ink).el())
-                    .on_press_with(move |s, a| remove(s, a)),
-                false,
-            ));
+            } else {
+                // A box this square in a tag this square would read as a second tag: the ×
+                // darkens instead, and the keyboard's ring goes round the whole tag.
+                if cx.focus_visible() && cx.is_focused(&rm_key) {
+                    pill = pill.border(2.0, c.focus_ring);
+                }
+                let x = |color: Color| icon(Builtin::Close).size(side - 6.0).color(color).el();
+                rm.child(x(c.text_muted)).child(
+                    row()
+                        .absolute()
+                        .start(0.0)
+                        .end(0.0)
+                        .top(0.0)
+                        .bottom(0.0)
+                        .center()
+                        .show_on_hover()
+                        .animate(quick(t))
+                        .child(x(c.text_strong)),
+                )
+            };
+            let mut rm = pressable(t, rm.on_press_with(move |s, a| remove(s, a)), false);
+            if rm_r < 2.0 {
+                rm = rm.focus_ring(Color::TRANSPARENT);
+            }
+            pill = pill.child(rm);
             return pill;
         }
         if let Some(f) = self.on_press {

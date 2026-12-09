@@ -215,10 +215,14 @@ generic @0,0,1100,900
            text @317,270.5,21.34,13 t="rust"
            button #tag-input-topics:tag:0:remove @343.34,267,20,20 lb="Remove rust" tab
             image @346.34,270,14,14 deco
+            generic @343.34,267,20,20
+             image @346.34,270,14,14 deco
           generic #tag-input-topics:tag:1 @371.34,263,50.6,28
            text @383.34,270.5,9.6,13 t="ui"
            button #tag-input-topics:tag:1:remove @397.95,267,20,20 lb="Remove ui" tab
             image @400.95,270,14,14 deco
+            generic @397.95,267,20,20
+             image @400.95,270,14,14 deco
           textbox #tag-input-topics:input @425.95,263,291.05,28 lb="Topics" v="" ph="Add a topic…" foc tab sc=0,0,0,0 end
         text #tag-input-readout @301,307,758,18 t="2 topics: rust, ui"
       generic @301,337,758,18

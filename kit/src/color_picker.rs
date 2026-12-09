@@ -9,7 +9,7 @@ use weft::{
 };
 
 use crate::card::{CardStyle, card_frame};
-use crate::look::{Handler, Press, Pressing, pressable};
+use crate::look::{Handler, Inset, Press, Pressing, overlay_radius, pressable};
 
 /// Color represented in Hue (`0..360`), Saturation (`0..=1`), Value (`0..=1`), and Alpha (`0..=1`).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -110,6 +110,14 @@ pub(crate) fn default_presets() -> Vec<Color> {
         Color::rgba8(20, 184, 166, 255),
         Color::rgba8(100, 116, 139, 255),
     ]
+}
+
+/// A built picker inside a floating surface: `PAD` in from the surface's edge, its frame's
+/// corners concentric with the surface's by [`Inset`].
+pub(crate) fn in_popover<S: 'static>(t: &weft::Theme, picker: El<S>) -> El<S> {
+    const PAD: f32 = 10.0;
+    let nest = Inset::at(overlay_radius(t), PAD + 1.0);
+    weft::col().pad(PAD).child(picker.radius(nest.radius))
 }
 
 impl<S: 'static> ColorPicker<S> {

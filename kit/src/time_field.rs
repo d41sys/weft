@@ -316,6 +316,7 @@ impl<S: 'static> TimeField<S> {
             |v| v,
             |_, t| t,
         );
+        let size = InputSize::Medium;
         let shell = InputShell::new()
             .key(self.key.clone())
             .role(Role::Group)
@@ -323,11 +324,17 @@ impl<S: 'static> TimeField<S> {
             .focused(cx.focus_within(self.key.as_str()))
             .inner_focus(true)
             .gap(2.0)
-            .pad_x(10.0, InputSize::Medium.inset(cx.theme()).pad(1.0))
+            .size(size)
+            .pad_x(10.0, size.inset(cx.theme()).pad(1.0))
             .leading_icon(Builtin::Clock);
-        time_shell(cx, shell, self.segments.pills(cx, segs), self.hour_cycle)
-            .build(cx)
-            .shrink(0.0)
+        time_shell(
+            cx,
+            shell,
+            self.segments.pills(cx, segs, size),
+            self.hour_cycle,
+        )
+        .build(cx)
+        .shrink(0.0)
     }
 }
 
@@ -403,14 +410,16 @@ impl<S: 'static> DateTimeField<S> {
             |x: DateTimeValue| x.time,
             |x, time| DateTimeValue { time, ..x },
         ));
-        let mut pills = self.segments.pills(cx, segs);
+        let size = InputSize::Medium;
+        let mut pills = self.segments.pills(cx, segs, size);
         let time_pills = pills.split_off(3);
 
         let mut date = InputShell::new()
             .focused(cx.focus_within(&date_key))
             .inner_focus(true)
             .gap(2.0)
-            .pad_x(10.0, InputSize::Medium.inset(cx.theme()).pad(1.0))
+            .size(size)
+            .pad_x(10.0, size.inset(cx.theme()).pad(1.0))
             .leading_icon(Builtin::CalendarClock);
         for (i, pill) in pills.into_iter().enumerate() {
             if i > 0 {
@@ -425,7 +434,8 @@ impl<S: 'static> DateTimeField<S> {
             .focused(cx.focus_within(&time_key))
             .inner_focus(true)
             .gap(2.0)
-            .pad_x(10.0, InputSize::Medium.inset(cx.theme()).pad(1.0))
+            .size(size)
+            .pad_x(10.0, size.inset(cx.theme()).pad(1.0))
             .leading_icon(Builtin::Clock);
 
         row()

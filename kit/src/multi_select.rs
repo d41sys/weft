@@ -11,7 +11,7 @@ use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::divider::Divider;
 use crate::input_shell::{InputShell, InputSize};
 use crate::look::{Handler, pressable, quick};
-use crate::option_row::{OptionRow, menu_surface};
+use crate::option_row::{OptionRow, menu_row_radius, menu_surface};
 use crate::search::fuzzy_match;
 use crate::tag::{Tag, TagSize};
 use crate::typography::{Text, TextInk, TypeSize, TypeWeight};
@@ -400,11 +400,13 @@ impl<S: 'static> MultiSelect<S> {
             .min_w(260.0)
             .child(
                 row()
+                    .key(format!("{}:search-box", self.key))
                     .w_full()
                     .align(Align::Center)
                     .gap(6.0)
                     .pad_xy(8.0, 4.0)
-                    .radius(t.radii.small)
+                    // At the panel's inset, like its rows, so concentric with it.
+                    .radius(menu_row_radius(t))
                     .border(
                         1.0,
                         if search_focused {
