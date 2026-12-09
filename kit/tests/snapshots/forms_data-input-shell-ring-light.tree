@@ -266,7 +266,8 @@ generic @0,0,1100,900
           text @343.28,804,32.96,18 t="Small"
         group #shell-lead @537,795,220,36 lb="Lead cell"
          generic @538,796,32.5,34
-          text @538,796,32.5,34 t="W"
+          generic @538,796,32.5,34
+           text @548,804,12.5,18 t="W"
          generic @570.5,796,1,34
          generic @571.5,796,184.5,34
           text @582.5,804,53.9,18 t="Lead cell"

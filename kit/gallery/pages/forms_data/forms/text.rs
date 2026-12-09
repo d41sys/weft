@@ -1,7 +1,7 @@
 //! Text fields and the parts a form is made of: Input, Textarea, InputShell, Field, Fieldset,
 //! Form, FormErrorSummary and SubmitButton.
 
-use weft::{Builtin, Cx, El, Role, text_field};
+use weft::{Builtin, Cx, El, Role, row, text_field};
 use weft_kit::{
     Button, ButtonVariant, Field, Fieldset, Form, FormDensity, FormErrorItem, FormErrorSummary,
     FormField, FormModel, InputShell, InputSize, SubmitButton, Switch, TextInput, Textarea,
@@ -361,10 +361,12 @@ pub fn input_shell(s: &App, cx: &Cx) -> El<App> {
                         "shell-lead",
                         "Lead cell",
                         InputShell::new().lead(
-                            weft_kit::Text::new("W")
-                                .build(cx)
+                            row()
+                                .h_full()
+                                .center()
                                 .pad_xy(10.0, 0.0)
-                                .fill(cx.theme().colors.sunken),
+                                .fill(cx.theme().colors.sunken)
+                                .child(weft_kit::Text::new("W").build(cx)),
                         ),
                     ),
                     frame(
