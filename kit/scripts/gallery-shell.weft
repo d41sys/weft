@@ -78,3 +78,36 @@ settle
 snapshot gallery-shell-dark
 press theme:2
 settle
+
+# A narrow window keeps the page's room: the sidebar is a drawer behind the menu button. It
+# opens over a scrim, and a link, Escape or a press outside closes it.
+size 420 900
+settle
+expect-missing nav-scroll
+expect-missing nav:/basics/color
+press nav-toggle
+settle
+expect nav-drawer w > 200
+expect nav:/basics/structure label = Structure
+snapshot gallery-shell-narrow-drawer-light
+expect nav:/layout/flex label = Flex
+press nav:/layout/flex
+settle
+expect-missing nav-drawer
+expect page-flex w > 300
+expect top-bar-title text contains Flex
+snapshot gallery-shell-narrow-light
+press nav-toggle
+settle
+expect nav-drawer w > 200
+key Escape
+settle
+expect-missing nav-drawer
+press nav-toggle
+settle
+press-at 400 450
+settle
+expect-missing nav-drawer
+size 1100 900
+settle
+expect nav-scroll w > 100

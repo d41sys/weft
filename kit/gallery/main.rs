@@ -1,5 +1,6 @@
 //! The kit's gallery: a doc page for each component of the kit, grouped in a sidebar as the
-//! Once UI docs are, with a search over the catalog and the theme in the top bar.
+//! Once UI docs are, with a search over the catalog and the theme in the top bar. In a narrow
+//! window the sidebar is a drawer that a menu button in the top bar opens.
 //!
 //! ```text
 //! cargo run -p weft-kit --bin kit-gallery                                     # a window
@@ -28,9 +29,9 @@ mod perf;
 
 use weft::{Act, Align, Args, Builtin, Cx, El, Runtime, Shortcuts, col, el, row};
 use weft_kit::{
-    Card, CardStyle, Heading, IconButton, Nav, NavDensity, NavGroup, NavItem, NavModel, Route,
-    Router, SearchBar, StyleOverlay, StylePanel, StyleSettings, Text, TextInk, ThemeSwitcher,
-    TypeSize,
+    Card, CardStyle, Edge, Heading, IconButton, Nav, NavDensity, NavGroup, NavIcon, NavItem,
+    NavModel, Route, Router, SearchBar, Sheet, StyleOverlay, StylePanel, StyleSettings, Text,
+    TextInk, ThemeSwitcher, TypeSize,
 };
 
 use catalog::{ENTRIES, Entry, Group};
@@ -43,6 +44,8 @@ pub(crate) struct App {
     pub nav: NavModel,
     pub style: StyleSettings,
     pub style_open: bool,
+    /// Whether the sidebar's drawer is open, in a narrow window.
+    pub nav_open: bool,
     pub docs: doc::DocState,
     pub foundation_layout: pages::foundation_layout::State,
     pub nav_overlay_status: pages::nav_overlay_status::State,
@@ -59,6 +62,7 @@ impl App {
             nav: NavModel::new(),
             style: StyleSettings::default(),
             style_open: false,
+            nav_open: false,
             docs: doc::DocState::default(),
             foundation_layout: Default::default(),
             nav_overlay_status: Default::default(),
@@ -95,15 +99,23 @@ impl App {
 }
 
 const SIDEBAR_W: f32 = 248.0;
+/// Below this window width the sidebar is a drawer, so the pages keep their room.
+const NARROW_W: f32 = 760.0;
 
-fn sidebar(s: &App, cx: &Cx) -> El<App> {
-    let t = cx.theme();
+/// Whether the window is too narrow for the sidebar beside the page.
+fn narrow(cx: &Cx) -> bool {
+    cx.size().0 < NARROW_W
+}
+
+/// The catalog's links, filtered by the search; a link closes the drawer it is in.
+fn nav_list(s: &App, cx: &Cx) -> El<App> {
     let query = s.search.trim();
     let current = *s.router.current();
     let mut nav = Nav::new("nav", "Components")
         .density(NavDensity::Compact)
         .path(current.path())
         .on_navigate(|s: &mut App, a, href| {
+            s.nav_open = false;
             if let Some(entry) = <&Entry as Route>::parse(href) {
                 s.go(entry, a);
             }
@@ -126,14 +138,31 @@ fn sidebar(s: &App, cx: &Cx) -> El<App> {
             nav = nav.group(group);
         }
     }
-    let list = if found == 0 {
+    if found == 0 {
         Text::new("No component matches.")
             .ink(TextInk::Muted)
             .build(cx)
             .key("nav-empty")
     } else {
         nav.build(cx)
-    };
+    }
+}
+
+fn search(s: &App, cx: &Cx) -> El<App> {
+    SearchBar::new("search", "Search components", s.search.clone())
+        .placeholder("Search components")
+        .on_change(|s: &mut App, _, q| s.search = q)
+        .on_clear(|s: &mut App, _| s.search.clear())
+        .build(cx)
+        .shrink(0.0)
+}
+
+fn count_label() -> String {
+    format!("{} components", ENTRIES.len())
+}
+
+fn sidebar(s: &App, cx: &Cx) -> El<App> {
+    let t = cx.theme();
     Card::new()
         .style(CardStyle::Panel)
         .pad(t.spacing.s2)
@@ -144,20 +173,13 @@ fn sidebar(s: &App, cx: &Cx) -> El<App> {
                 .gap(2.0)
                 .child(Heading::new("weft kit").size(TypeSize::Lg).build(cx))
                 .child(
-                    Text::new(format!("{} components", ENTRIES.len()))
+                    Text::new(count_label())
                         .size(TypeSize::Xs)
                         .ink(TextInk::Muted)
                         .build(cx),
                 ),
         )
-        .child(
-            SearchBar::new("search", "Search components", s.search.clone())
-                .placeholder("Search components")
-                .on_change(|s: &mut App, _, q| s.search = q)
-                .on_clear(|s: &mut App, _| s.search.clear())
-                .build(cx)
-                .shrink(0.0),
-        )
+        .child(search(s, cx))
         .child(
             col()
                 .key("nav-scroll")
@@ -166,7 +188,7 @@ fn sidebar(s: &App, cx: &Cx) -> El<App> {
                 .min_h(0.0)
                 .scroll_y()
                 .hide_bar_y()
-                .child(list),
+                .child(nav_list(s, cx)),
         )
         .build(cx)
         .w(SIDEBAR_W)
@@ -174,36 +196,61 @@ fn sidebar(s: &App, cx: &Cx) -> El<App> {
         .h_full()
 }
 
+/// The sidebar of a narrow window: a sheet from the leading edge over a scrim, closed by a
+/// link, Escape, its close button or a press outside it.
+fn nav_drawer(s: &App, cx: &Cx) -> [El<App>; 2] {
+    let w = cx.size().0;
+    Sheet::new("nav-drawer", "weft kit", Edge::Left)
+        .description(count_label())
+        .close_label("Close")
+        .size((w - 48.0).min(SIDEBAR_W + 32.0))
+        .scroll_body(true)
+        .initial_focus("search:input")
+        .child(search(s, cx))
+        .child(nav_list(s, cx))
+        .on_dismiss(|s: &mut App, _| s.nav_open = false)
+        .build(cx)
+}
+
 fn top_bar(s: &App, entry: &'static Entry, cx: &Cx) -> El<App> {
     let t = cx.theme();
-    row()
+    let mut bar = row()
         .key("top-bar")
         .w_full()
         .align(Align::Center)
-        .gap(t.spacing.s2)
-        .child(
-            Text::new(format!("{} / {}", entry.group.title(), entry.title))
-                .ink(TextInk::Muted)
-                .build(cx)
-                .key("top-bar-title")
-                .grow(1.0),
-        )
-        .child(
-            ThemeSwitcher::new(
-                "theme",
-                "Appearance",
-                ["Light", "Dark", "System"],
-                s.style.scheme,
-            )
-            .on_change(|s: &mut App, _, choice| s.style.scheme = choice)
-            .build(cx),
-        )
-        .child(
-            IconButton::new("style-toggle", "Style", Builtin::Settings)
-                .selected(s.style_open)
-                .on_press(|s: &mut App, _| s.style_open = !s.style_open)
+        .gap(t.spacing.s2);
+    if narrow(cx) {
+        bar = bar.child(
+            NavIcon::new("nav-toggle", "Components")
+                .active(s.nav_open)
+                .on_press(|s: &mut App, open| s.nav_open = open)
                 .build(cx),
+        );
+    }
+    bar.child(
+        Text::new(format!("{} / {}", entry.group.title(), entry.title))
+            .ink(TextInk::Muted)
+            .build(cx)
+            .key("top-bar-title")
+            .min_w(0.0)
+            .grow(1.0),
+    )
+    .child(
+        ThemeSwitcher::new(
+            "theme",
+            "Appearance",
+            ["Light", "Dark", "System"],
+            s.style.scheme,
         )
+        .on_change(|s: &mut App, _, choice| s.style.scheme = choice)
+        .build(cx),
+    )
+    .child(
+        IconButton::new("style-toggle", "Style", Builtin::Settings)
+            .selected(s.style_open)
+            .on_press(|s: &mut App, _| s.style_open = !s.style_open)
+            .build(cx),
+    )
 }
 
 fn view(s: &App, cx: &Cx) -> El<App> {
@@ -232,13 +279,17 @@ fn view(s: &App, cx: &Cx) -> El<App> {
                         .child(pages::page(entry, s, cx)),
                 ),
         );
+    let narrow = narrow(cx);
     let mut root = row()
         .fill(t.colors.page)
         .pad(12.0)
         .gap(12.0)
-        .child(sidebar(s, cx))
+        .children((!narrow).then(|| sidebar(s, cx)))
         .child(content)
         .children(pages::overlays(entry, s, cx));
+    if narrow && s.nav_open {
+        root = root.children(nav_drawer(s, cx));
+    }
     if s.style_open {
         let panel = StylePanel::new("style-panel", "Style", &s.style, |s: &mut App| &mut s.style);
         root = root.children(
