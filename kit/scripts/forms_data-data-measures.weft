@@ -150,6 +150,8 @@ press nav:/data/ranking-chart
 settle
 expect page-ranking-chart w > 600
 expect ranking-chart-demo w > 300
+press ranking-chart-period:1
+settle
 snapshot forms_data-ranking-chart-light
 
 press nav:/data/cost-waterfall

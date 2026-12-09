@@ -44,7 +44,11 @@ settle
 expect line-chart-note text = "Curve: Stepped"
 press line-chart-curve:1
 settle
+expect line-chart-note text = "Curve: Straight"
+press line-chart-curve:0
+settle
 expect line-chart-note text = "Curve: Smooth"
+expect line-chart-demo:plot w > 600
 press line-chart-demo:legend:1
 settle
 expect line-chart-note text = "Toggled series 1"
@@ -54,6 +58,20 @@ press line-chart-demo:hit:3
 settle
 expect line-chart-note text = "Selected point 3"
 snapshot forms_data-line-chart-light
+
+# The energy example: hovering 12:00 rings the measured value, the forecast and both bounds of
+# its band, and the error bar's value goes in the legend.
+scroll content-scroll 640
+settle
+hover line-chart-forecast:hit:12
+settle
+expect line-chart-forecast:dot:0:0 w > 0
+expect line-chart-forecast:dot:2:1 w > 0
+snapshot forms_data-line-chart-forecast-light
+scroll content-scroll -640
+settle
+move -10 -10
+settle
 
 press nav:/data/line-bar-chart
 settle
@@ -116,6 +134,11 @@ press diverging-bars-demo:row-blur
 settle
 expect diverging-bars-note text = "Selected row blur"
 snapshot forms_data-diverging-bars-light
+# The rows are one Tab stop: the arrows walk them and select the row they reach.
+key ArrowDown
+settle
+expect diverging-bars-note text = "Selected row clip"
+expect diverging-bars-demo:row-clip focused = true
 
 press nav:/data/treemap
 settle
@@ -128,6 +151,10 @@ snapshot forms_data-treemap-light
 press nav:/data/heatmap
 settle
 expect page-heatmap w > 600
+# The pointer rests on the cell it presses, so the lit cell is that one whatever came before.
+hover heatmap-demo:cell:2:5
+settle
+expect heatmap-demo:cell:2:5 hovered = true
 press heatmap-demo:cell:2:5
 settle
 expect heatmap-note text = "Selected row 2, column 5"

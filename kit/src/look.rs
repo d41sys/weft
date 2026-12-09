@@ -343,6 +343,23 @@ pub(crate) fn reveal_slip(dy: f32) -> Transition {
     Transition::fade(Motion::spring_bouncy(0.22, 0.0)).offset(0.0, dy)
 }
 
+/// How a chart's line comes in: drawn from its start, `order` lines a little later each.
+pub(crate) fn draw_in(t: &Theme, order: usize) -> Transition {
+    Transition::new(Motion::ease(
+        t.motion.slow * 2.0 + t.motion.fast * order.min(6) as f32,
+    ))
+    .draw(0.0)
+}
+
+/// How a chart's mark comes in: it fades in from `(dx, dy)` away, where it grows from, and the
+/// `order`-th mark settles a little after the one before, so a row of bars sweeps in.
+pub(crate) fn mark_in(t: &Theme, order: usize, dx: f32, dy: f32) -> Transition {
+    Transition::fade(Motion::ease(
+        t.motion.normal * 1.5 + t.motion.fast * 0.5 * order.min(16) as f32,
+    ))
+    .offset(dx, dy)
+}
+
 /// Crisp exit transition paired with [`reveal_slip`] for switching & collapsing panels.
 pub(crate) fn collapse_exit(t: &Theme) -> Transition {
     Transition::fade(Motion::ease(t.motion.fast)).offset(0.0, -4.0)

@@ -5,8 +5,8 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, ColorExt, Cx, El, Family, Justify, Key, Path, Point, Rect, Role,
-    TextAlign, col, el, icon, path, row, text,
+    Act, Align, Builtin, Color, ColorExt, Cx, El, Family, Key, Path, Point, Rect, Role, TextAlign,
+    col, el, icon, path, row, text,
 };
 
 use crate::button::ButtonSize;
@@ -15,7 +15,7 @@ use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
     Action, Handler, Press, Pressing, expand_spring, held, hover, hover_selected, ink_on_fill,
-    pressable, quick, selected_fill, tone_color, tone_ink, tone_on_surface, tone_tint,
+    mark_in, pressable, quick, selected_fill, tone_color, tone_ink, tone_on_surface, tone_tint,
 };
 use crate::progress::ProgressBar;
 use crate::segment_track::{Segment, SegmentTrack};
@@ -885,92 +885,170 @@ impl GuardrailGate {
     }
 }
 
-/// AI safety & evaluation guardrail pipeline showing sequential policy gates
-/// with pass/block telemetry pills.
+/// AI safety & evaluation guardrail pipeline: the policy gates in order, each with a bar of
+/// what reached it (against what entered the first gate) and aligned passed and blocked counts.
 pub struct GuardrailFunnel {
     key: Key,
+    label: String,
+    headings: Option<(String, String)>,
     gates: Vec<GuardrailGate>,
 }
 
 impl GuardrailFunnel {
-    /// Creates a guardrail pipeline from ordered `gates`.
+    /// Creates a guardrail pipeline named `label` from ordered `gates`.
     pub fn new(
         key: impl Into<Key>,
+        label: impl Into<String>,
         gates: impl IntoIterator<Item = GuardrailGate>,
     ) -> GuardrailFunnel {
         GuardrailFunnel {
             key: key.into(),
+            label: label.into(),
+            headings: None,
             gates: gates.into_iter().collect(),
         }
+    }
+
+    /// Names the passed and blocked columns in a header row above the gates.
+    pub fn headings(mut self, passed: impl Into<String>, blocked: impl Into<String>) -> Self {
+        self.headings = Some((passed.into(), blocked.into()));
+        self
     }
 
     /// Builds the guardrail pipeline element.
     pub fn build<S: 'static>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
+        let k = self.key.as_str().to_owned();
+        let entered = self
+            .gates
+            .first()
+            .map_or(1, |g| g.passed.saturating_add(g.blocked))
+            .max(1) as f32;
+        let (index_w, num_w, flow_w) = (22.0, 56.0, 120.0);
+        let number = |n: u32, color: Color, weight| {
+            text(n.to_string())
+                .w(num_w)
+                .shrink(0.0)
+                .text_align(TextAlign::End)
+                .family(Family::Mono)
+                .font_size(t.text.sm.size)
+                .weight(weight)
+                .color(color)
+                .wrap(false)
+        };
 
-        let mut list = col().w_full().gap(6.0);
-        for (i, g) in self.gates.into_iter().enumerate() {
-            let tone = if g.blocked == 0 {
-                Tone::Success
-            } else {
-                Tone::Warning
+        let mut list = col().w_full();
+        if let Some((passed, blocked)) = &self.headings {
+            let heading = |words: &str| {
+                text(words.to_owned())
+                    .w(num_w)
+                    .shrink(0.0)
+                    .text_align(TextAlign::End)
+                    .font_size(t.text.xs.size)
+                    .weight(t.text.weight.medium)
+                    .color(c.text_muted)
+                    .wrap(false)
             };
             list = list.child(
-                card_frame(t, CardStyle::Sunken, row())
+                row()
                     .w_full()
-                    .pad_xy(10.0, 7.0)
-                    .gap(t.spacing.s2)
+                    .a11y_hidden(true)
+                    .pad_xy(0.0, 6.0)
+                    .gap(t.spacing.s3)
+                    .child(el().grow(1.0))
+                    .child(heading(passed))
+                    .child(heading(blocked)),
+            );
+        }
+        for (i, g) in self.gates.into_iter().enumerate() {
+            let clean = g.blocked == 0;
+            let share = (g.passed as f32 / entered).clamp(0.0, 1.0);
+            let lost = (g.blocked as f32 / entered).clamp(0.0, 1.0 - share);
+            let name = match &self.headings {
+                Some((passed, blocked)) => {
+                    format!("{}: {} {passed}, {} {blocked}", g.name, g.passed, g.blocked)
+                }
+                None => format!("{}: {} / {}", g.name, g.passed, g.blocked),
+            };
+            // What passed this gate, then what it blocked, against what entered the first.
+            let flow = row()
+                .w(flow_w)
+                .shrink(0.0)
+                .h(6.0)
+                .radius(t.radii.pill)
+                .fill(c.sunken)
+                .clip()
+                .child(
+                    el().w(0.0)
+                        .grow(share)
+                        .h_full()
+                        .fill(tone_color(t, Tone::Success))
+                        .enter(mark_in(t, i, -10.0, 0.0)),
+                )
+                .child(
+                    el().w(0.0)
+                        .grow(lost)
+                        .h_full()
+                        .fill(tone_color(t, Tone::Danger)),
+                )
+                .child(el().w(0.0).grow((1.0 - share - lost).max(0.0001)));
+            list = list.child(el().w_full().h(1.0).fill(c.line)).child(
+                row()
+                    .key(format!("{k}:gate:{i}"))
+                    .role(Role::ListItem)
+                    .label(name)
+                    .w_full()
+                    .pad_xy(0.0, 10.0)
+                    .gap(t.spacing.s3)
                     .align(Align::Center)
                     .child(
-                        text(format!("0{}", i + 1))
+                        text(format!("{:02}", i + 1))
+                            .w(index_w)
+                            .shrink(0.0)
                             .family(Family::Mono)
                             .font_size(t.text.xs.size)
                             .color(c.text_muted),
                     )
                     .child(
                         icon(Builtin::Shield)
-                            .size(13.0)
-                            .color(tone_color(t, tone))
+                            .size(14.0)
+                            .color(if clean { c.success } else { c.warning })
                             .into(),
                     )
                     .child(
                         text(g.name)
-                            .font_size(t.text.xs.size)
+                            .w(0.0)
+                            .grow(1.0)
+                            .font_size(t.text.sm.size)
                             .weight(t.text.weight.medium)
                             .color(c.text_strong)
-                            .grow(1.0),
+                            .wrap(false),
                     )
-                    .child(
-                        text(format!("{} pass", g.passed))
-                            .w(54.0)
-                            .shrink(0.0)
-                            .text_align(TextAlign::End)
-                            .family(Family::Mono)
-                            .font_size(t.text.xs.size)
-                            .color(tone_ink(t, Tone::Success)),
-                    )
-                    .child(
-                        Tag::new(format!("{} blocked", g.blocked))
-                            .tone(if g.blocked == 0 {
-                                Tone::Success
-                            } else {
-                                Tone::Danger
-                            })
-                            .build(cx)
-                            .min_w(70.0)
-                            .justify(Justify::Center),
-                    ),
+                    .child(flow)
+                    .child(number(g.passed, c.text_strong, t.text.weight.semibold))
+                    .child(number(
+                        g.blocked,
+                        if clean {
+                            c.text_muted
+                        } else {
+                            tone_ink(t, Tone::Danger)
+                        },
+                        if clean {
+                            t.text.weight.regular
+                        } else {
+                            t.text.weight.semibold
+                        },
+                    )),
             );
         }
 
         card_frame(t, CardStyle::Panel, col())
             .key(self.key)
-            .role(Role::Region)
-            .label("Guardrail pipeline")
+            .role(Role::List)
+            .label(self.label)
             .w_full()
-            .pad(t.spacing.s3)
-            .gap(t.spacing.s2)
+            .pad_xy(t.spacing.s4, t.spacing.s2)
             .child(list)
     }
 }

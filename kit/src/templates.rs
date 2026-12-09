@@ -647,7 +647,7 @@ impl<S: 'static> DashboardBlock<S> {
                 col().w(0.0).grow(1.35).child(
                     LineChart::new(format!("{}:line", self.key), "Throughput", self.series)
                         .x_labels(self.x_labels)
-                        .size(340.0, 148.0)
+                        .height(148.0)
                         .build(cx),
                 ),
             )

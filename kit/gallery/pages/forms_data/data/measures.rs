@@ -7,8 +7,8 @@ use weft_kit::{
     BreakdownItem, BreakdownList, BreakdownScale, BridgeWaterfall, Button, ButtonVariant,
     CategoryBar, CategorySlice, ContextMeter, ContextSegment, CostStage, CostWaterfall, DeltaBar,
     Gauge, GaugeLabels, GuardrailFunnel, GuardrailGate, LevelMeter, LinearGauge, RankingChart,
-    RankingEntry, Slider, SlopeChart, SlopeItem, Sparkline, StatCard, Text, TextInk, Tone, Tracker,
-    TrackerSlice, TypeSize, UsageMeter, UsageQuota, WaterfallBar,
+    RankingEntry, Segmented, Slider, SlopeChart, SlopeItem, Sparkline, StatCard, Text, TextInk,
+    Tone, Tracker, TrackerSlice, TypeSize, UsageMeter, UsageQuota, WaterfallBar,
 };
 
 use super::{st, telemetry, variants};
@@ -429,9 +429,11 @@ pub fn slope_chart(s: &App, cx: &Cx) -> El<App> {
             SlopeItem::new("free", "Starter", 33.0, 26.0),
         ],
     )
-    .size(520.0, 240.0)
+    .height(240.0)
     .value_suffix("%")
     .selected(d.slope.clone())
+    .hovered(d.slope_hover.clone())
+    .on_hover(|s: &mut App, _, id| st(s).slope_hover = id)
     .on_select(|s: &mut App, _, id| {
         say(s, "slope-chart", format!("Selected series {id}"));
         st(s).slope = Some(id);
@@ -442,7 +444,7 @@ pub fn slope_chart(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "slope-chart-basic",
                 "Before and after",
-                with_note(cx, chart, note(s, cx, "slope-chart", "Click a line.")),
+                with_note(cx, chart, note(s, cx, "slope-chart", "Hover or click a series.")),
             )
             .description("One line per item between two rails; rises are success, falls danger.")
             .code(
@@ -450,11 +452,15 @@ pub fn slope_chart(s: &App, cx: &Cx) -> El<App> {
     SlopeItem::new("ent", "Enterprise", 64.0, 86.0),
     SlopeItem::new("free", "Starter", 33.0, 26.0),
 ])
-.size(520.0, 240.0)
+.height(240.0)
 .value_suffix("%")
+.hovered(s.hover.clone())
+.on_hover(|s: &mut App, _, id| s.hover = id)
 .on_select(|s: &mut App, _, id| s.series = Some(id))
 .build(cx)"#,
             )
+            .note("The chart fills its width; the rails sit beside the longest words.")
+            .note("Lines draw in from the first rail; the series under the pointer lights up and the others step back.")
             .note("Labels that would collide are pushed apart along each rail."),
         )
         .example(
@@ -471,7 +477,7 @@ pub fn slope_chart(s: &App, cx: &Cx) -> El<App> {
                         SlopeItem::new("plus", "Plus", 18.0, 20.0).tone(Tone::Accent),
                     ],
                 )
-                .size(360.0, 180.0)
+                .height(180.0)
                 .value_prefix("$")
                 .build(cx),
             )
@@ -911,32 +917,54 @@ pub fn context_meter(s: &App, cx: &Cx) -> El<App> {
 }
 
 pub fn ranking_chart(s: &App, cx: &Cx) -> El<App> {
+    const PERIODS: [&str; 2] = ["This week", "Last week"];
+    let period = s.forms_data.data.ranking_period;
+    let entries = if period == 0 {
+        [
+            RankingEntry::new("Weft Metal", 120.0, "120 FPS", Tone::Success),
+            RankingEntry::new("Weft wgpu", 108.0, "108 FPS", Tone::Accent),
+            RankingEntry::new("WebGL canvas", 74.0, "74 FPS", Tone::Warning),
+            RankingEntry::new("Browser DOM", 48.0, "48 FPS", Tone::Neutral),
+        ]
+    } else {
+        [
+            RankingEntry::new("Weft wgpu", 96.0, "96 FPS", Tone::Accent),
+            RankingEntry::new("WebGL canvas", 81.0, "81 FPS", Tone::Warning),
+            RankingEntry::new("Weft Metal", 78.0, "78 FPS", Tone::Success),
+            RankingEntry::new("Browser DOM", 52.0, "52 FPS", Tone::Neutral),
+        ]
+    };
+    let t = cx.theme();
     DocPage::of("ranking-chart")
         .example(
             Example::new(
                 "ranking-chart-basic",
                 "A leaderboard",
-                RankingChart::new(
-                    "ranking-chart-demo",
-                    [
-                        RankingEntry::new("Weft Metal", 120.0, "120 FPS", Tone::Success),
-                        RankingEntry::new("Weft wgpu", 108.0, "108 FPS", Tone::Accent),
-                        RankingEntry::new("WebGL canvas", 74.0, "74 FPS", Tone::Warning),
-                        RankingEntry::new("Browser DOM", 48.0, "48 FPS", Tone::Neutral),
-                    ],
-                )
-                .build(cx),
+                col()
+                    .w_full()
+                    .gap(t.spacing.s3)
+                    .child(
+                        Segmented::new("ranking-chart-period", "Period", PERIODS)
+                            .selected(Some(period))
+                            .on_select(|s: &mut App, _, i| st(s).ranking_period = i)
+                            .build(cx),
+                    )
+                    .child(
+                        RankingChart::new("ranking-chart-demo", "Frame rate by renderer", entries)
+                            .build(cx),
+                    ),
             )
-            .description("Rows in rank order, the first three with medals, each bar against the leader.")
+            .description("Rows in rank order, each bar against the leader.")
             .code(
-                r#"RankingChart::new("bench", [
+                r#"RankingChart::new("bench", "Frame rate by renderer", [
     RankingEntry::new("Weft Metal", 120.0, "120 FPS", Tone::Success),
     RankingEntry::new("Weft wgpu", 108.0, "108 FPS", Tone::Accent),
     RankingEntry::new("WebGL canvas", 74.0, "74 FPS", Tone::Warning),
 ])
 .build(cx)"#,
             )
-            .note("Give the entries in rank order: the chart numbers them as they come and does not sort."),
+            .note("Give the entries in rank order: the chart numbers them as they come and does not sort.")
+            .note("Rows are keyed by name: switch the period and each one slides to its new rank."),
         )
         .build(s, cx)
 }
@@ -981,6 +1009,7 @@ pub fn guardrail_funnel(s: &App, cx: &Cx) -> El<App> {
                 "Policy gates",
                 GuardrailFunnel::new(
                     "guardrail-funnel-demo",
+                    "Guardrail pipeline",
                     [
                         GuardrailGate::new("PII redaction", 412, 0),
                         GuardrailGate::new("Schema validator", 410, 2),
@@ -988,17 +1017,20 @@ pub fn guardrail_funnel(s: &App, cx: &Cx) -> El<App> {
                         GuardrailGate::new("Output policy", 401, 8),
                     ],
                 )
+                .headings("Passed", "Blocked")
                 .build(cx),
             )
             .description("Requests pass through each gate in order; each shows what passed and what it blocked.")
             .code(
-                r#"GuardrailFunnel::new("gates", [
+                r#"GuardrailFunnel::new("gates", "Guardrail pipeline", [
     GuardrailGate::new("PII redaction", 412, 0), // name, passed, blocked
     GuardrailGate::new("Schema validator", 410, 2),
     GuardrailGate::new("Tool sandbox", 409, 1),
 ])
+.headings("Passed", "Blocked")
 .build(cx)"#,
-            ),
+            )
+            .note("Each bar is what passed the gate, then what it blocked, against what entered the first gate."),
         )
         .build(s, cx)
 }

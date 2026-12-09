@@ -243,15 +243,15 @@ generic @0,0,1100,900 hov
            button #calendar-schedule-demo:d7 @409.86,354,104.86,44 lb="December 7" tab
             text @415.86,360,92.86,13 t="7"
             generic @415.86,377,92.86,0
-           button #calendar-schedule-demo:d8 @518.71,354,104.86,44 lb="December 8" hov tab
+           button #calendar-schedule-demo:d8 @518.71,354,104.86,44 lb="December 8" tab
             text @524.71,360,92.86,13 t="8"
             generic @524.71,377,92.86,0
            button #calendar-schedule-demo:d9 @627.57,354,104.86,44 lb="December 9" tab
             text @633.57,360,92.86,13 t="9"
             generic @633.57,377,92.86,5
              generic @633.57,377,5,5
-           button #calendar-schedule-demo:d10 @736.43,354,104.86,44 lb="December 10" tab
-            text @742.43,360,92.86,13 t="10"
+           button #calendar-schedule-demo:d10 @736.43,354,104.86,44 lb="December 10" hov tab
+            text @742.43,360,92.86,13 t="10" hov
             generic @742.43,377,92.86,0
            button #calendar-schedule-demo:d11 @845.29,354,104.86,44 lb="December 11" tab
             text @851.29,360,92.86,13 t="11"

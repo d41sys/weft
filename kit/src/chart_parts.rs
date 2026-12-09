@@ -8,7 +8,7 @@
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, wrap_row};
+use weft::{Act, Align, Builtin, Color, Cx, El, Justify, Key, Role, col, el, icon, row, wrap_row};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{CardStyle, card_frame};
@@ -341,6 +341,11 @@ pub struct LegendEntry {
     pub color: Color,
     /// A value written after the name (a share, the value under the cursor).
     pub value: Option<String>,
+    /// The unit written after the value, quieter (`kW`, `EUR/kWh`).
+    pub unit: Option<String>,
+    /// The width of the value, in figures: the value is written at the end of a slot this
+    /// wide, so a value that changes never moves what follows it. `0` fits the value.
+    pub slot: usize,
 }
 
 impl LegendEntry {
@@ -350,12 +355,26 @@ impl LegendEntry {
             label: label.into(),
             color,
             value: None,
+            unit: None,
+            slot: 0,
         }
     }
 
     /// Writes `value` after the name.
     pub fn value(mut self, value: impl Into<String>) -> Self {
         self.value = Some(value.into());
+        self
+    }
+
+    /// Writes `unit` after the value.
+    pub fn unit(mut self, unit: impl Into<String>) -> Self {
+        self.unit = Some(unit.into());
+        self
+    }
+
+    /// Writes the value at the end of a slot `figures` wide, the widest the value can be.
+    pub fn slot(mut self, figures: usize) -> Self {
+        self.slot = figures;
         self
     }
 }
@@ -434,18 +453,7 @@ impl<S: 'static> ChartLegend<S> {
             let hidden = self.hidden.contains(&i);
             let lit = self.active == Some(i);
             let swatch = ChartSwatch::new(entry.color).dimmed(hidden).build(cx);
-            let value = entry.value.map(|v| {
-                Text::new(v)
-                    .size(TypeSize::Xs)
-                    .mono(true)
-                    .weight(if lit {
-                        TypeWeight::Semibold
-                    } else {
-                        TypeWeight::Medium
-                    })
-                    .ink(if lit { TextInk::Strong } else { TextInk::Muted })
-                    .build(cx)
-            });
+            let value = legend_value(cx, &entry, lit);
             let mut item = if let Some(toggle) = &self.on_toggle {
                 let f = Rc::clone(toggle);
                 let mut b = row().align(Align::Center).gap(t.spacing.s1).child(
@@ -517,6 +525,52 @@ impl<S: 'static> ChartLegend<S> {
         }
         list
     }
+}
+
+/// What a legend entry writes after its name: its value, at the end of a slot as wide as the
+/// widest it can be when the entry has one (a dash while it has none), then its unit.
+fn legend_value<S: 'static>(cx: &Cx, entry: &LegendEntry, lit: bool) -> Option<El<S>> {
+    if entry.value.is_none() && entry.slot == 0 && entry.unit.is_none() {
+        return None;
+    }
+    let t = cx.theme();
+    let (words, ink) = match &entry.value {
+        Some(v) => (
+            v.clone(),
+            if lit { TextInk::Strong } else { TextInk::Muted },
+        ),
+        None => ("—".to_string(), TextInk::Muted),
+    };
+    let value = Text::new(words)
+        .size(TypeSize::Xs)
+        .mono(true)
+        .weight(if lit {
+            TypeWeight::Semibold
+        } else {
+            TypeWeight::Medium
+        })
+        .ink(ink)
+        .build(cx);
+    if entry.slot == 0 && entry.unit.is_none() {
+        return Some(value);
+    }
+    let mut out = row().align(Align::Center).gap(3.0).shrink(0.0);
+    out = if entry.slot > 0 {
+        // The figures of a mono face are all one width, so the slot holds the widest value.
+        let w = entry.slot as f32 * t.text.xs.size * 0.62 + 2.0;
+        out.child(row().w(w).shrink(0.0).justify(Justify::End).child(value))
+    } else {
+        out.child(value)
+    };
+    if let Some(unit) = &entry.unit {
+        out = out.child(
+            Text::new(unit.clone())
+                .size(TypeSize::Xs)
+                .ink(TextInk::Muted)
+                .build(cx),
+        );
+    }
+    Some(out)
 }
 
 /// What every chart takes besides its data: its header, its states, the series hidden from the

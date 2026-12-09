@@ -11,10 +11,10 @@ use weft::{
 use crate::card::{CardStyle, card_frame};
 use crate::chart::smooth_rounded_path;
 use crate::chart_parts::{ChartBase, LegendEntry, chart_builders};
-use crate::choice::Tone;
+use crate::choice::{Tone, roving_keys, roving_stop};
 use crate::look::{
-    Handler, Press, Pressing, gentle, held_surface, hover, hover_selected, hover_surface,
-    pressable, quick, selected_fill, slip_spring, tone_color, tone_ink,
+    Handler, Press, Pressing, gentle, held, held_surface, hover, hover_selected, hover_surface,
+    mark_in, pressable, quick, selected_fill, slip_spring, tone_color, tone_ink,
 };
 use crate::tag::Tag;
 
@@ -1055,8 +1055,7 @@ pub struct DivergingBars<S> {
     label: String,
     items: Vec<DivergingItem>,
     unit: String,
-    positive_label: String,
-    negative_label: String,
+    sides: Option<(String, String)>,
     selected: Option<String>,
     on_select: Option<Handler<S, String>>,
     base: ChartBase<S>,
@@ -1074,8 +1073,7 @@ impl<S: 'static> DivergingBars<S> {
             label: label.into(),
             items: items.into_iter().collect(),
             unit: "%".to_string(),
-            positive_label: "Gain".to_string(),
-            negative_label: "Loss".to_string(),
+            sides: None,
             selected: None,
             on_select: None,
             base: ChartBase::default(),
@@ -1090,14 +1088,13 @@ impl<S: 'static> DivergingBars<S> {
         self
     }
 
-    /// Overrides the legend labels for negative (left) and positive (right) bars.
+    /// Names the negative (left) and positive (right) sides in a legend above the rows.
     pub fn side_labels(
         mut self,
         negative_label: impl Into<String>,
         positive_label: impl Into<String>,
     ) -> Self {
-        self.negative_label = negative_label.into();
-        self.positive_label = positive_label.into();
+        self.sides = Some((negative_label.into(), positive_label.into()));
         self
     }
 
@@ -1117,125 +1114,88 @@ impl<S: 'static> DivergingBars<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let dark = t.scheme.is_dark();
         let k = self.key.as_str().to_owned();
         let max_abs = diverging_max_abs(&self.items);
         let no_data = self.items.is_empty();
-        let height = self.items.len().max(3) as f32 * 28.0;
+        let height = self.items.len().max(3) as f32 * 30.0;
+        // The label, the track and the value line up in every row, and the axis and the scale
+        // are laid out in the same three columns, so the zero is one line down the middle.
+        let (label_w, value_w, gap, pad_x) = (112.0, 64.0, 10.0, 8.0);
+        let columns = |middle: El<S>| {
+            row()
+                .w_full()
+                .pad_xy(pad_x, 0.0)
+                .gap(gap)
+                .child(el().w(label_w).shrink(0.0))
+                .child(middle.w(0.0).grow(1.0).min_w(100.0))
+                .child(el().w(value_w).shrink(0.0))
+        };
 
-        let legend = crate::chart_parts::ChartLegend::new(
-            format!("{k}:legend"),
-            [
-                LegendEntry::new(self.negative_label.clone(), c.danger),
-                LegendEntry::new(self.positive_label.clone(), c.success),
-            ],
-        )
-        .build(cx);
-        let header = row()
-            .w_full()
-            .align(Align::Center)
-            .gap(12.0)
-            .child(legend)
-            .child(el().grow(1.0))
-            .child(
-                text(format!(
-                    "-{}{} · 0 · +{}{}",
-                    fmt_compact(max_abs),
-                    self.unit,
-                    fmt_compact(max_abs),
-                    self.unit
-                ))
-                .family(Family::Mono)
-                .font_size(t.text.xs.size)
-                .color(c.text_muted),
-            );
+        let legend = self.sides.map(|(negative, positive)| {
+            crate::chart_parts::ChartLegend::new(
+                format!("{k}:legend"),
+                [
+                    LegendEntry::new(negative, c.danger),
+                    LegendEntry::new(positive, c.success),
+                ],
+            )
+            .build(cx)
+        });
 
-        let mut rows = col().w_full().gap(4.0);
-        for item in self.items {
+        // The rows are a list of options, not buttons: they never zoom on press. The list is one
+        // Tab stop, and the arrows walk its rows and select the one they reach.
+        let ids: Vec<String> = self.items.iter().map(|it| it.id.clone()).collect();
+        let row_key = {
+            let (k, ids) = (k.clone(), ids.clone());
+            move |i: usize| format!("{k}:row-{}", ids[i])
+        };
+        let current = ids
+            .iter()
+            .position(|id| self.selected.as_deref() == Some(id.as_str()));
+        let stop = roving_stop(cx, ids.len(), &row_key, current);
+        let mut rows = col().w_full().gap(2.0).role(Role::ListBox);
+        for (i, item) in self.items.into_iter().enumerate() {
             let is_sel = self.selected.as_deref() == Some(item.id.as_str());
             let frac = (item.value.abs() / max_abs).clamp(0.0, 1.0) as f32;
-            let tone = if item.value > 1e-6 {
-                Tone::Success
-            } else if item.value < -1e-6 {
-                Tone::Danger
-            } else {
-                Tone::Neutral
-            };
+            let (neg, pos) = (item.value < -1e-6, item.value > 1e-6);
             let val_txt = fmt_signed_unit(item.value, &self.unit);
+            let bar = |color: Color, from: f32| {
+                el().w(0.0)
+                    .min_w(3.0)
+                    .grow(frac)
+                    .h(14.0)
+                    .radius(t.radii.small.min(3.0))
+                    .fill(color.with_alpha(if is_sel { 1.0 } else { 0.82 }))
+                    .animate(gentle(t))
+                    .enter(mark_in(t, i, from, 0.0))
+            };
+            let rest = |on: bool| {
+                el().w(0.0)
+                    .grow(if on { (1.0 - frac).max(0.0) } else { 1.0 })
+            };
 
-            let neg_half = row()
+            let mut neg_half = row()
                 .w(0.0)
                 .grow(1.0)
                 .h(18.0)
                 .align(Align::Center)
-                .justify(Justify::End)
-                .child(el().w(0.0).grow(if item.value < -1e-6 {
-                    (1.0 - frac).max(0.0)
-                } else {
-                    1.0
-                }))
-                .child(if item.value < -1e-6 {
-                    el().w(0.0)
-                        .min_w(4.0)
-                        .grow(frac)
-                        .h(14.0)
-                        .radius(t.radii.small)
-                        .fill(c.danger.with_alpha(if is_sel {
-                            0.92
-                        } else if dark {
-                            0.72
-                        } else {
-                            0.68
-                        }))
-                        .animate(gentle(t))
-                } else {
-                    el().w(0.0)
-                });
-
-            let pos_half = row()
-                .w(0.0)
-                .grow(1.0)
-                .h(18.0)
-                .align(Align::Center)
-                .justify(Justify::Start)
-                .child(if item.value > 1e-6 {
-                    el().w(0.0)
-                        .min_w(4.0)
-                        .grow(frac)
-                        .h(14.0)
-                        .radius(t.radii.small)
-                        .fill(c.success.with_alpha(if is_sel {
-                            0.92
-                        } else if dark {
-                            0.72
-                        } else {
-                            0.68
-                        }))
-                        .animate(gentle(t))
-                } else {
-                    el().w(0.0)
-                })
-                .child(el().w(0.0).grow(if item.value > 1e-6 {
-                    (1.0 - frac).max(0.0)
-                } else {
-                    1.0
-                }));
-
+                .child(rest(neg));
+            if neg {
+                neg_half = neg_half.child(bar(c.danger, 10.0));
+            }
+            let mut pos_half = row().w(0.0).grow(1.0).h(18.0).align(Align::Center);
+            if pos {
+                pos_half = pos_half.child(bar(c.success, -10.0));
+            }
+            pos_half = pos_half.child(rest(pos));
             let track = row()
                 .w(0.0)
                 .grow(1.0)
                 .min_w(100.0)
                 .h(22.0)
                 .align(Align::Center)
-                .gap(2.0)
+                .gap(3.0)
                 .child(neg_half)
-                .child(
-                    el().w(1.5)
-                        .h(22.0)
-                        .shrink(0.0)
-                        .fill(c.line_strong)
-                        .a11y_hidden(true),
-                )
                 .child(pos_half);
 
             let a11y_lbl = match &item.detail {
@@ -1245,15 +1205,14 @@ impl<S: 'static> DivergingBars<S> {
             let item_id = item.id.clone();
 
             let mut r = row()
-                .key(format!("{k}:row-{}", item.id))
-                .role(Role::Button)
-                .press(t, Press::Standard)
+                .key(row_key(i))
+                .role(Role::Option)
                 .label(a11y_lbl)
                 .selected(is_sel)
                 .w_full()
                 .align(Align::Center)
-                .gap(10.0)
-                .pad_xy(8.0, 4.0)
+                .gap(gap)
+                .pad_xy(pad_x, 4.0)
                 .radius(t.radii.small)
                 .fill(if is_sel {
                     selected_fill(t)
@@ -1261,10 +1220,11 @@ impl<S: 'static> DivergingBars<S> {
                     Color::TRANSPARENT
                 })
                 .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
+                .pressed_fill(held(t))
                 .animate(quick(t))
                 .child(
                     text(item.label)
-                        .w(112.0)
+                        .w(label_w)
                         .shrink(0.0)
                         .font_size(t.text.sm.size)
                         .weight(if is_sel {
@@ -1278,24 +1238,72 @@ impl<S: 'static> DivergingBars<S> {
                 .child(track)
                 .child(
                     text(val_txt)
-                        .w(62.0)
+                        .w(value_w)
                         .shrink(0.0)
                         .text_align(TextAlign::End)
                         .family(Family::Mono)
                         .font_size(t.text.xs.size)
-                        .weight(t.text.weight.semibold)
-                        .color(tone_ink(t, tone))
+                        .weight(if is_sel {
+                            t.text.weight.semibold
+                        } else {
+                            t.text.weight.medium
+                        })
+                        .color(if is_sel { c.text_strong } else { c.text_body })
                         .wrap(false),
                 );
 
-            if let Some(ref on_sel) = self.on_select {
+            if let Some(on_sel) = &self.on_select {
                 let f = Rc::clone(on_sel);
                 r = r
                     .cursor(Cursor::Pointer)
-                    .on_press_with(move |s, a| f(s, a, item_id.clone()));
+                    .focus_ring(c.focus_ring)
+                    .on_press_with({
+                        let me = row_key(i);
+                        move |s, a| {
+                            f(s, a, item_id.clone());
+                            a.focus(me.clone());
+                        }
+                    });
+                if i == stop {
+                    r = r.focusable();
+                }
             }
-            rows = rows.child(pressable(t, r, false));
+            rows = rows.child(r);
         }
+        if let Some(on_sel) = self.on_select.clone() {
+            rows = roving_keys(rows, ids.len(), stop, row_key, move |s, a, to| {
+                on_sel(s, a, ids[to].clone());
+            });
+        }
+
+        // One zero line from the first row to the last, under the rows' hover fills.
+        let axis = columns(
+            row()
+                .h_full()
+                .justify(Justify::Center)
+                .child(el().w(1.0).h_full().fill(c.line_strong)),
+        )
+        .absolute()
+        .left(0.0)
+        .right(0.0)
+        .top(0.0)
+        .bottom(0.0)
+        .a11y_hidden(true);
+        let tick = |words: String| {
+            text(words)
+                .family(Family::Mono)
+                .font_size(t.text.xs.size)
+                .color(c.text_muted)
+                .wrap(false)
+        };
+        let scale = columns(
+            row()
+                .justify(Justify::SpaceBetween)
+                .child(tick(format!("-{}{}", fmt_compact(max_abs), self.unit)))
+                .child(tick("0".to_string()))
+                .child(tick(format!("+{}{}", fmt_compact(max_abs), self.unit))),
+        )
+        .a11y_hidden(true);
 
         self.base.frame(
             cx,
@@ -1304,7 +1312,14 @@ impl<S: 'static> DivergingBars<S> {
             Role::Group,
             no_data,
             height,
-            move || col().w_full().gap(t.spacing.s2).child(header).child(rows),
+            move || {
+                let mut body = col().w_full().gap(t.spacing.s2);
+                if let Some(legend) = legend {
+                    body = body.child(row().w_full().pad_xy(pad_x, 0.0).child(legend));
+                }
+                body.child(el().w_full().child(axis).child(rows))
+                    .child(scale)
+            },
         )
     }
 }

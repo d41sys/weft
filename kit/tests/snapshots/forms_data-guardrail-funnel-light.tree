@@ -176,52 +176,76 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,488
-    generic #page-guardrail-funnel @280,68,800,472
+   generic @272,60,816,497
+    generic #page-guardrail-funnel @280,68,800,481
      generic @280,68,800,92
       heading @280,68,800,34 t="GuardrailFunnel"
-      text @280,110,800,22 t="AI safety & evaluation guardrail pipeline showing sequential policy gates with pass/block telemetry pills."
+      text @280,110,800,22 t="Policy gates in order, each with what reached it and what it passed and blocked."
       generic @280,140,800,20
        generic @280,140,42.95,20
         text @289,143.5,24.95,13 t="Data"
        text @330.95,142,170,16 t="weft_kit::GuardrailFunnel"
-     generic #guardrail-funnel-basic @280,184,800,356
+     generic #guardrail-funnel-basic @280,184,800,365
       generic @301,205,758,42
        heading @301,205,758,22 t="Policy gates"
        text @301,229,758,18 t="Requests pass through each gate in order; each shows what passed and what it blocked."
-      generic @301,259,758,212
-       region #guardrail-funnel-demo @301,259,758,212 lb="Guardrail pipeline"
-        generic @314,272,732,186
-         generic @314,272,732,42
-          text @325,286.5,13.6,13 t="01"
-          image @346.6,286.5,13,13 deco
-          text @367.6,286.5,526.71,13 t="PII redaction"
-          text @902.31,280,54,26 t="412 pass"
-          generic @964.31,283,70.69,20
-           text @973.31,286.5,52.69,13 t="0 blocked"
-         generic @314,320,732,42
-          text @325,334.5,13.6,13 t="02"
-          image @346.6,334.5,13,13 deco
-          text @367.6,334.5,527.06,13 t="Schema validator"
-          text @902.66,328,54,26 t="410 pass"
-          generic @964.66,331,70.34,20
-           text @973.66,334.5,52.34,13 t="2 blocked"
-         generic @314,368,732,42
-          text @325,382.5,13.6,13 t="03"
-          image @346.6,382.5,13,13 deco
-          text @367.6,382.5,527.4,13 t="Tool sandbox"
-          text @903,376,54,26 t="409 pass"
-          generic @965,379,70,20
-           text @974.58,382.5,50.84,13 t="1 blocked"
-         generic @314,416,732,42
-          text @325,430.5,13.6,13 t="04"
-          image @346.6,430.5,13,13 deco
-          text @367.6,430.5,526.61,13 t="Output policy"
-          text @902.21,424,54,26 t="401 pass"
-          generic @964.21,427,70.79,20
-           text @973.21,430.5,52.79,13 t="8 blocked"
-      generic #guardrail-funnel-basic:code @301,483,758,36
-       button #guardrail-funnel-basic:code:header @301,483,758,36 lb="Code" tab
-        image #guardrail-funnel-basic:code:header:chevron @313,494,14,14 deco
-        text @335,493,712,16 t="Code"
-       generic #guardrail-funnel-basic:code:wrap @301,519,758,0
+      generic @301,259,758,191
+       list #guardrail-funnel-demo @301,259,758,191 lb="Guardrail pipeline"
+        generic @318,268,724,173
+         generic @318,268,724,25
+          generic @318,274,588,13
+          text @918,274,56,13 t="Passed"
+          text @986,274,56,13 t="Blocked"
+         generic @318,293,724,1
+         listitem #guardrail-funnel-demo:gate:0 @318,294,724,36 lb="PII redaction: 412 Passed, 0 Blocked"
+          text @318,305.5,22,13 t="01"
+          image @352,305,14,14 deco
+          text @378,304,396,16 t="PII redaction"
+          generic @786,309,120,6
+           generic @786,309,119.99,6
+           generic @905.99,309,0,6
+           generic @905.99,309,0.01,6
+          text @918,304,56,16 t="412"
+          text @986,304,56,16 t="0"
+         generic @318,330,724,1
+         listitem #guardrail-funnel-demo:gate:1 @318,331,724,36 lb="Schema validator: 410 Passed, 2 Blocked"
+          text @318,342.5,22,13 t="02"
+          image @352,342,14,14 deco
+          text @378,341,396,16 t="Schema validator"
+          generic @786,346,120,6
+           generic @786,346,119.41,6
+           generic @905.41,346,0.58,6
+           generic @905.99,346,0.01,6
+          text @918,341,56,16 t="410"
+          text @986,341,56,16 t="2"
+         generic @318,367,724,1
+         listitem #guardrail-funnel-demo:gate:2 @318,368,724,36 lb="Tool sandbox: 409 Passed, 1 Blocked"
+          text @318,379.5,22,13 t="03"
+          image @352,379,14,14 deco
+          text @378,378,396,16 t="Tool sandbox"
+          generic @786,383,120,6
+           generic @786,383,119.13,6
+           generic @905.13,383,0.29,6
+           generic @905.42,383,0.58,6
+          text @918,378,56,16 t="409"
+          text @986,378,56,16 t="1"
+         generic @318,404,724,1
+         listitem #guardrail-funnel-demo:gate:3 @318,405,724,36 lb="Output policy: 401 Passed, 8 Blocked"
+          text @318,416.5,22,13 t="04"
+          image @352,416,14,14 deco
+          text @378,415,396,16 t="Output policy"
+          generic @786,420,120,6
+           generic @786,420,116.8,6
+           generic @902.8,420,2.33,6
+           generic @905.13,420,0.87,6
+          text @918,415,56,16 t="401"
+          text @986,415,56,16 t="8"
+      generic @301,462,758,18
+       generic @301,462,758,18
+        text @301,462,6.06,18 t="•"
+        text @315.06,462,743.94,18 t="Each bar is what passed the gate, then what it blocked, against what entered the first gate."
+      generic #guardrail-funnel-basic:code @301,492,758,36
+       button #guardrail-funnel-basic:code:header @301,492,758,36 lb="Code" tab
+        image #guardrail-funnel-basic:code:header:chevron @313,503,14,14 deco
+        text @335,502,712,16 t="Code"
+       generic #guardrail-funnel-basic:code:wrap @301,528,758,0

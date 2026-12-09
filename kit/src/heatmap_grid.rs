@@ -5,12 +5,12 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Color, Cx, El, Key, KeyEvent, Role, col, row, text};
+use weft::{Act, Align, Color, Cx, El, Family, Justify, Key, KeyEvent, Role, col, row, text};
 
 use crate::chart_parts::{ChartBase, chart_builders};
 use crate::choice::Tone;
 use crate::heatmap::{heat_cell, heat_level, heat_scale};
-use crate::look::{Handler, tone_color};
+use crate::look::{Handler, mark_in, quick, scaled, tone_color};
 
 /// One row of a [`Heatmap`]: its name and a value per column (`None` for no value).
 #[derive(Clone, Debug, PartialEq)]
@@ -185,6 +185,10 @@ impl<S: 'static> Heatmap<S> {
             height,
             move || {
                 let c = &t.colors;
+                // A chart that follows the pointer writes the lit cell under the grid, so its
+                // cells need no tooltip.
+                let hovers = on_hover.is_some();
+                let scale_shown = scale.is_some();
                 let label_w = rows
                     .iter()
                     .map(|r| r.label.chars().count())
@@ -192,26 +196,41 @@ impl<S: 'static> Heatmap<S> {
                     .unwrap_or(0)
                     .clamp(2, 14) as f32
                     * t.text.xs.size
-                    * 0.62;
+                    * 0.62
+                    + 6.0;
+                // The hovered cell lights its row and its column: their headings turn strong
+                // and the cells outside both step back.
+                let (lit_row, lit_col) = (active.map(|a| a.0), active.map(|a| a.1));
+                let heading = |words: String, lit: bool| {
+                    text(words)
+                        .font_size(theme.tick_size(t))
+                        .weight(if lit {
+                            t.text.weight.semibold
+                        } else {
+                            t.text.weight.regular
+                        })
+                        .color(if lit {
+                            c.text_strong
+                        } else {
+                            theme.tick_color(t)
+                        })
+                        .animate(quick(t))
+                        .wrap(false)
+                };
                 let mut head = row()
                     .role(Role::Row)
                     .w_full()
                     .gap(3.0)
                     .child(row().w(label_w).shrink(0.0));
-                for heading in &columns {
+                for (ci, column) in columns.iter().enumerate() {
                     head = head.child(
                         row()
                             .role(Role::ColumnHeader)
-                            .label(heading.clone())
+                            .label(column.clone())
                             .w(0.0)
                             .grow(1.0)
                             .center()
-                            .child(
-                                text(heading.clone())
-                                    .font_size(theme.tick_size(t))
-                                    .color(theme.tick_color(t))
-                                    .wrap(false),
-                            ),
+                            .child(heading(column.clone(), lit_col == Some(ci))),
                     );
                 }
                 let mut grid = col()
@@ -221,20 +240,24 @@ impl<S: 'static> Heatmap<S> {
                     .w_full()
                     .gap(3.0)
                     .child(head);
+                let mut readout = None;
                 for (ri, r) in rows.iter().enumerate() {
+                    // Rows sweep in one after another: one fade per row, not one per cell.
                     let mut line = row()
+                        .key(format!("{key}:row:{ri}"))
                         .role(Role::Row)
                         .w_full()
                         .gap(3.0)
                         .align(Align::Center)
+                        .enter(mark_in(t, ri, 0.0, 6.0))
                         .child(
-                            text(r.label.clone())
+                            row()
                                 .role(Role::RowHeader)
                                 .w(label_w)
                                 .shrink(0.0)
-                                .font_size(theme.tick_size(t))
-                                .color(theme.tick_color(t))
-                                .wrap(false),
+                                .justify(Justify::End)
+                                .pad_xy(4.0, 0.0)
+                                .child(heading(r.label.clone(), lit_row == Some(ri))),
                         );
                     for (ci, column) in columns.iter().enumerate() {
                         let v = r.values.get(ci).copied().flatten();
@@ -248,18 +271,30 @@ impl<S: 'static> Heatmap<S> {
                             }
                         }
                         let lit = active == Some((ri, ci));
-                        let mut cell_el = heat_cell::<S>(t, base_color, lvl)
+                        if lit {
+                            readout = Some((r.label.clone(), column.clone(), written, lvl));
+                        }
+                        // Cells outside the lit row and column step back by their fill, a
+                        // colour change that needs no layer of its own.
+                        let back = active.is_some() && lit_row != Some(ri) && lit_col != Some(ci);
+                        let mut cell_el = heat_cell::<S>(t, base_color, lvl, back)
                             .key(cell_key(&key, ri, ci))
                             .role(Role::Cell)
                             .label(name.clone())
-                            .tooltip(name)
                             .focusable()
                             .w(0.0)
                             .grow(1.0)
                             .h(cell)
-                            .radius(t.radii.small);
-                        if lit {
-                            cell_el = cell_el.border(1.5, c.text_strong);
+                            .radius(t.radii.small)
+                            .animate(quick(t));
+                        // The lit cell is the hovered one: its strong ring, not the hover one.
+                        cell_el = if lit {
+                            cell_el.border(2.0, c.text_strong)
+                        } else {
+                            cell_el.hover_border(c.text_muted)
+                        };
+                        if !hovers {
+                            cell_el = cell_el.tooltip(name);
                         }
                         if let Some(h) = &on_hover {
                             let f = Rc::clone(h);
@@ -292,11 +327,51 @@ impl<S: 'static> Heatmap<S> {
                         }
                     });
                 }
-                let mut body = col().w_full().gap(8.0).child(grid);
-                if let Some((less, more)) = scale {
-                    body = body.child(heat_scale(cx, base_color, &less, &more));
+                // Under the grid: the lit cell's row, column and value, then the scale. The
+                // line keeps its height when nothing is lit, so the card does not jump.
+                let mut said = row()
+                    .key(format!("{key}:readout"))
+                    .w(0.0)
+                    .grow(1.0)
+                    .h(scaled(t, 20.0))
+                    .gap(6.0)
+                    .align(Align::Center)
+                    .a11y_hidden(true);
+                if let Some((row_name, column, written, lvl)) = readout {
+                    said = said
+                        .child(
+                            heat_cell::<S>(t, base_color, lvl, false)
+                                .size(10.0, 10.0)
+                                .radius(2.0),
+                        )
+                        .child(
+                            text(format!("{row_name} · {column}"))
+                                .font_size(t.text.xs.size)
+                                .color(c.text_muted)
+                                .wrap(false),
+                        )
+                        .child(
+                            text(written)
+                                .family(Family::Mono)
+                                .font_size(t.text.xs.size)
+                                .weight(t.text.weight.semibold)
+                                .color(c.text_strong)
+                                .wrap(false),
+                        );
                 }
-                body
+                let mut foot = row().w_full().align(Align::Center).gap(8.0);
+                if hovers {
+                    foot = foot.child(said);
+                }
+                if let Some((less, more)) = scale {
+                    foot = foot.child(heat_scale(cx, base_color, &less, &more).w(0.0).grow(1.0));
+                }
+                let body = col().w_full().gap(8.0).child(grid);
+                if hovers || scale_shown {
+                    body.child(foot)
+                } else {
+                    body
+                }
             },
         )
     }

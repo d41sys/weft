@@ -1,6 +1,6 @@
 //! What a group of choices shares: a choice, a tone, and the keys that walk a group.
 
-use weft::{Builtin, KeyEvent};
+use weft::{Act, Builtin, Cx, El, KeyEvent};
 
 /// How serious a notice, a badge or a status is.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -130,6 +130,50 @@ pub(crate) fn reach(choices: &[Choice], from: Option<usize>, mv: Move) -> Option
             (1..=n).map(|k| (start + n - k % n) % n).find(open)
         }
     }
+}
+
+/// The Tab stop of a single-select list of `count` options keyed by `key_of`: `current`, else
+/// the option in focus, else the first. Only the stop takes the focus by Tab; the arrows walk
+/// the rest ([`roving_keys`]), and the option they pick becomes `current`, so the focus they
+/// ask for lands once the view runs again.
+pub(crate) fn roving_stop(
+    cx: &Cx,
+    count: usize,
+    key_of: impl Fn(usize) -> String,
+    current: Option<usize>,
+) -> usize {
+    current
+        .filter(|&i| i < count)
+        .or_else(|| (0..count).find(|&i| cx.is_focused(&key_of(i))))
+        .unwrap_or(0)
+}
+
+/// Up and Down, Home and End on `list` walk its `count` options from the Tab stop `from`, the
+/// ends joined: `pick` gets the option reached, and that option takes the focus.
+pub(crate) fn roving_keys<S: 'static>(
+    list: El<S>,
+    count: usize,
+    from: usize,
+    key_of: impl Fn(usize) -> String + 'static,
+    pick: impl Fn(&mut S, &mut Act, usize) + 'static,
+) -> El<S> {
+    if count == 0 {
+        return list;
+    }
+    list.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
+        let Some(mv) = key_move(ev, Axis::Vertical, a.rtl()) else {
+            return false;
+        };
+        let to = match mv {
+            Move::First => 0,
+            Move::Last => count - 1,
+            Move::Next => (from + 1) % count,
+            Move::Previous => (from + count - 1) % count,
+        };
+        pick(s, a, to);
+        a.focus(key_of(to));
+        true
+    })
 }
 
 #[cfg(test)]

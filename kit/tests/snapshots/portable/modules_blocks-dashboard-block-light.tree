@@ -118,8 +118,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,680
-    generic #page-dashboard-block @280,68,800,664
+   generic @272,60,816,684
+    generic #page-dashboard-block @280,68,800,668
      generic @280,68,800,92
       heading @280,68,800,34 t="DashboardBlock"
       text @280,110,800,22 t="An analytics dashboard: a header with a time range, four figures, a line chart and a pie chart."
@@ -127,12 +127,12 @@ generic @0,0,1100,900
        generic @280,140,53.06,20
         text @289,143,35.06,14 t="Blocks"
        text @341.06,142,132.05,16 t="weft_kit::DashboardBlock"
-     generic #dashboard-block-basic @280,184,800,548
+     generic #dashboard-block-basic @280,184,800,552
       generic @301,205,758,42
        heading @301,205,758,22 t="Analytics"
        text @301,229,758,18 t="A header with a live dot and a 7d / 30d / 90d switch, four KPI cards, a line chart and a pie."
-      generic @301,259,758,374
-       region #dashboard @301,259,758,374 lb="Analytics dashboard"
+      generic @301,259,758,378
+       region #dashboard @301,259,758,378 lb="Analytics dashboard"
         generic @316,274,728,37
          generic @316,274,540,37
           text @316,274,540,19 t="Cloud telemetry"
@@ -173,56 +173,66 @@ generic @0,0,1100,900
            text @879,352,72.06,21 t="0.01%"
            generic @957.06,352.5,75.94,20
             text @966.06,355.5,57.94,14 t="Within SLO"
-        generic @316,396,728,222
-         generic @316,396,397.53,222
-          image #dashboard:line @316,396,397.53,222 lb="Throughput"
-           generic @329,409,371.53,196
-            generic @329,409,371.53,16
-             list #dashboard:line:legend @329,409,168.64,16
-              listitem #dashboard:line:legend:0 @329,409,80.07,16 lb="Requests (k)"
-               generic @329,413,8,8
-               text @343,409,66.07,16 t="Requests (k)"
-              listitem #dashboard:line:legend:1 @421.07,409,76.57,16 lb="GPU hits (k)"
-               generic @421.07,413,8,8
-               text @435.07,409,62.57,16 t="GPU hits (k)"
-            generic @329,433,340,148
-             generic @329,443,340,1
-             generic @329,485.67,340,1
-             generic @329,528.33,340,1
-             generic @329,571,340,1
-             image @329,433,340,148 deco trim_end=1 trim_start=0
-             image @329,433,340,148 deco trim_end=1 trim_start=0
-             generic @344.5,508.07,5,5
-             generic @395.17,493.79,5,5
-             generic @445.83,497.36,5,5
-             generic @496.5,477.71,5,5
-             generic @547.17,465.21,5,5
-             generic @597.83,454.5,5,5
-             generic @648.5,447.36,5,5
-             image @329,433,340,148 deco trim_end=1 trim_start=0
-             image @329,433,340,148 deco trim_end=1 trim_start=0
-             generic @344.5,561.64,5,5
-             generic @395.17,556.29,5,5
-             generic @445.83,550.93,5,5
-             generic @496.5,545.57,5,5
-             generic @547.17,540.21,5,5
-             generic @597.83,531.29,5,5
-             generic @648.5,525.93,5,5
-            generic @329,589,340,16
-             generic @329,589,36,16
-              text @335.48,590,23.03,14 t="Mon"
-             generic @379.67,589,36,16
-              text @388.06,590,19.21,14 t="Tue"
-             generic @430.33,589,36,16
-              text @436.62,590,23.43,14 t="Wed"
-             generic @481,589,36,16
-              text @488.95,590,20.11,14 t="Thu"
-             generic @531.67,589,36,16
-              text @543.12,590,13.08,14 t="Fri"
-             generic @582.33,589,36,16
-              text @591.92,590,16.83,14 t="Sat"
-             generic @633,589,36,16
-              text @640.97,590,20.06,14 t="Sun"
+        generic @316,396,728,226
+         generic @316,396,397.53,226
+          image #dashboard:line @316,396,397.53,226 lb="Throughput"
+           generic @329,409,371.53,200
+            list #dashboard:line:legend @329,409,371.53,16
+             listitem #dashboard:line:legend:0 @329,409,108.53,16 lb="Requests (k)"
+              generic @329,413,8,8
+              text @343,409,66.07,16 t="Requests (k)"
+              generic @415.07,409,22.46,16
+               generic @415.07,409,22.46,16
+                text @423.67,409,13.86,16 t="96"
+             listitem #dashboard:line:legend:1 @449.53,409,105.03,16 lb="GPU hits (k)"
+              generic @449.53,413,8,8
+              text @463.53,409,62.57,16 t="GPU hits (k)"
+              generic @532.1,409,22.46,16
+               generic @532.1,409,22.46,16
+                text @541.15,409,13.41,16 t="52"
+            generic @329,433,371.53,148
+             generic @329,433,22.46,148
+              text @329,567,22.46,14 t="20"
+              text @329,533,22.46,14 t="40"
+              text @329,499,22.46,14 t="60"
+              text @329,465,22.46,14 t="80"
+              text @329,431,22.46,14 t="100"
+             generic #dashboard:line:plot @359.46,433,341.07,148
+              generic @359.46,574,341.07,1
+              generic @359.46,541,341.07,1
+              generic @359.46,507,341.07,1
+              generic @359.46,473,341.07,1
+              generic @359.46,439,341.07,1
+              image #dashboard:line:area:0:Smooth @359.46,433,341.07,148 deco trim_end=1 trim_start=0
+              image #dashboard:line:line:0:Smooth @359.46,433,341.07,148 deco trim_end=1 trim_start=0
+              image #dashboard:line:area:1:Smooth @359.46,433,341.07,148 deco trim_end=1 trim_start=0
+              image #dashboard:line:line:1:Smooth @359.46,433,341.07,148 deco trim_end=1 trim_start=0
+              generic #dashboard:line:end:0 @697.03,442.3,7,7
+              generic #dashboard:line:end:1 @697.03,517.1,7,7
+            generic @329,589,371.53,20
+             generic @329,589,30.46,20
+             generic @359.46,589,341.07,20
+              generic @359.46,589,0,20
+               generic @359.46,589,96,20
+                text @359.46,592,23.03,14 t="Mon"
+              generic @416.31,589,0,20
+               generic @368.31,589,96,20
+                text @406.7,592,19.21,14 t="Tue"
+              generic @473.15,589,0,20
+               generic @425.15,589,96,20
+                text @461.44,592,23.43,14 t="Wed"
+              generic @530,589,0,20
+               generic @482,589,96,20
+                text @519.94,592,20.11,14 t="Thu"
+              generic @586.84,589,0,20
+               generic @538.84,589,96,20
+                text @580.3,592,13.08,14 t="Fri"
+              generic @643.69,589,0,20
+               generic @595.69,589,96,20
+                text @635.27,592,16.83,14 t="Sat"
+              generic @700.53,589,0,20
+               generic @604.53,589,96,20
+                text @680.47,592,20.06,14 t="Sun"
          generic @723.53,396,320.47,144
           group #dashboard:donut @736.53,409,294.47,118 lb="Runtime share"
            generic @736.53,409,294.47,118
@@ -247,12 +257,12 @@ generic @0,0,1100,900
               generic @878.53,490,8,8
               text @892.53,485,104.34,18 t="Windows"
               text @1002.88,486,22.12,16 t="15%"
-      generic @301,645,758,18
-       generic @301,645,758,18
-        text @301,645,7.31,18 t="•"
-        text @316.31,645,742.69,18 t="The range is an index; the app supplies the series for it."
-      generic #dashboard-block-basic:code @301,675,758,36
-       button #dashboard-block-basic:code:header @301,675,758,36 lb="Code" tab
-        image #dashboard-block-basic:code:header:chevron @313,686,14,14 deco
-        text @335,685,712,16 t="Code"
-       generic #dashboard-block-basic:code:wrap @301,711,758,0
+      generic @301,649,758,18
+       generic @301,649,758,18
+        text @301,649,7.31,18 t="•"
+        text @316.31,649,742.69,18 t="The range is an index; the app supplies the series for it."
+      generic #dashboard-block-basic:code @301,679,758,36
+       button #dashboard-block-basic:code:header @301,679,758,36 lb="Code" tab
+        image #dashboard-block-basic:code:header:chevron @313,690,14,14 deco
+        text @335,689,712,16 t="Code"
+       generic #dashboard-block-basic:code:wrap @301,715,758,0

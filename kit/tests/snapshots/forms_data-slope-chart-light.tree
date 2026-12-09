@@ -174,10 +174,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,182
+  generic #content-scroll @272,60,816,828 sc=0,0,0,196
    generic #content-top @272,60,816,0
-   generic @272,60,816,1010
-    generic #page-slope-chart @280,68,800,994
+   generic @272,60,816,1024
+    generic #page-slope-chart @280,68,800,1008
      generic @280,68,800,92
       heading @280,68,800,34 t="SlopeChart"
       text @280,110,800,22 t="Values before and after, joined by lines between two vertical rails."
@@ -185,98 +185,132 @@ generic @0,0,1100,900
        generic @280,140,42.95,20
         text @289,143.5,24.95,13 t="Data"
        text @330.95,142,136,16 t="weft_kit::SlopeChart"
-     generic #slope-chart-basic @280,184,800,497
+     generic #slope-chart-basic @280,184,800,526
       generic @301,205,758,42
        heading @301,205,758,22 t="Before and after"
        text @301,229,758,18 t="One line per item between two rails; rises are success, falls danger."
-      generic @301,259,758,323
-       generic @301,259,758,323
-        group #slope-chart-demo @301,259,758,293 lb="Retention shift"
-         text @301,259,758,13 t="Starter: 33% → 26% (-7%)"
-         generic @301,280,758,240 sc=0,0,0,0 end
-          generic @420,280,520,240
-           image @420,280,520,240 deco trim_end=1 trim_start=0
-           text @516,284,72,13 t="Q1"
-           text @772,284,72,13 t="Q4"
-           image @420,280,520,240 deco trim_end=1 trim_start=0
-           generic @548.75,380.22,6.5,6.5
-           generic @804.75,318.27,6.5,6.5
-           text @420,376.47,122,13 t="Enterprise  64%"
-           text @818,314.52,122,13 t="86% (+22%)"
-           image @420,280,520,240 deco trim_end=1 trim_start=0
-           generic @548.75,422.46,6.5,6.5
-           generic @804.75,388.67,6.5,6.5
-           text @420,418.71,122,13 t="Teams  49%"
-           text @818,384.92,122,13 t="61% (+12%)"
-           image @420,280,520,240 deco trim_end=1 trim_start=0
-           generic @548.75,444.99,6.5,6.5
-           generic @804.75,436.54,6.5,6.5
-           text @420,441.24,122,13 t="Pro  41%"
-           text @818,432.79,122,13 t="44% (+3%)"
-           image @420,280,520,240 deco trim_end=1 trim_start=0
-           generic @548,466.77,8,8
-           generic @804,486.48,8,8
-           text @420,463.77,122,13 t="Starter  33%"
-           text @818,483.48,122,13 t="26% (-7%)"
-         generic @301,528,758,24
-          button #slope-chart-demo:item-ent @301,528,116.61,24 lb="Enterprise: 64% to 86% (+22%)" tab
-           generic @310,537,6,6
-           text @321,533.5,55.41,13 t="Enterprise"
-           text @381.41,533.5,27.2,13 t="+22%"
-          button #slope-chart-demo:item-team @423.61,528,95.92,24 lb="Teams: 49% to 61% (+12%)" tab
-           generic @432.61,537,6,6
-           text @443.61,533.5,34.72,13 t="Teams"
-           text @483.33,533.5,27.2,13 t="+12%"
-          button #slope-chart-demo:item-pro @525.53,528,72.61,24 lb="Pro: 41% to 44% (+3%)" tab
-           generic @534.53,537,6,6
-           text @545.53,533.5,18.21,13 t="Pro"
-           text @568.74,533.5,20.4,13 t="+3%"
-          button #slope-chart-demo:item-free @604.14,528,92.83,24 lb="Starter: 33% to 26% (-7%)" tab
-           generic @613.14,537,6,6
-           text @624.14,533.5,38.43,13 t="Starter"
-           text @667.57,533.5,20.4,13 t="-7%"
-        text #slope-chart-note @301,564,758,18 t="Selected series free"
-      generic @301,594,758,18
-       generic @301,594,758,18
-        text @301,594,6.06,18 t="•"
-        text @315.06,594,743.94,18 t="Labels that would collide are pushed apart along each rail."
-      generic #slope-chart-basic:code @301,624,758,36
-       button #slope-chart-basic:code:header @301,624,758,36 lb="Code" tab
-        image #slope-chart-basic:code:header:chevron @313,635,14,14 deco
-        text @335,634,712,16 t="Code"
-       generic #slope-chart-basic:code:wrap @301,660,758,0
-     generic #slope-chart-tones @280,705,800,357
-      generic @301,726,758,22
-       heading @301,726,758,22 t="Tones of their own"
-      generic @301,760,758,233
-       group #slope-chart-price @301,760,758,233 lb="Price per seat"
-        text @301,760,758,13 t="2025 → 2026"
-        generic @301,781,758,180 sc=0,0,0,0 end
-         generic @500,781,360,180
-          image @500,781,360,180 deco trim_end=1 trim_start=0
-          text @564.8,785,72,13 t="2025"
-          text @723.2,785,72,13 t="2026"
-          image @500,781,360,180 deco trim_end=1 trim_start=0
-          generic @597.55,932.37,6.5,6.5
-          generic @755.95,912.83,6.5,6.5
-          text @500,928.62,90.8,13 t="Basic  $8"
-          text @769.2,909.08,90.8,13 t="$10 (+$2)"
-          image @500,781,360,180 deco trim_end=1 trim_start=0
-          generic @597.55,834.67,6.5,6.5
-          generic @755.95,815.13,6.5,6.5
-          text @500,830.92,90.8,13 t="Plus  $18"
-          text @769.2,811.38,90.8,13 t="$20 (+$2)"
-        generic @301,969,758,24
-         button #slope-chart-price:item-basic @301,969,83.4,24 lb="Basic: $8 to $10 (+$2)" tab
-          generic @310,978,6,6
-          text @321,974.5,29,13 t="Basic"
-          text @355,974.5,20.4,13 t="+$2"
-         button #slope-chart-price:item-plus @390.4,969,77.28,24 lb="Plus: $18 to $20 (+$2)" tab
-          generic @399.4,978,6,6
-          text @410.4,974.5,22.88,13 t="Plus"
-          text @438.27,974.5,20.4,13 t="+$2"
-      generic #slope-chart-tones:code @301,1005,758,36
-       button #slope-chart-tones:code:header @301,1005,758,36 lb="Code" tab
-        image #slope-chart-tones:code:header:chevron @313,1016,14,14 deco
-        text @335,1015,712,16 t="Code"
-       generic #slope-chart-tones:code:wrap @301,1041,758,0
+      generic @301,259,758,308
+       generic @301,259,758,308
+        group #slope-chart-demo @301,259,758,278 lb="Retention shift"
+         generic @301,259,758,240
+          generic @301,259,124.3,240
+           generic #slope-chart-demo:start:ent @301,357.24,112.3,16
+            text @331.49,358.74,55.41,13 t="Enterprise"
+            text @392.9,358.74,20.4,13 t="64%"
+           generic #slope-chart-demo:start:team @301,399.91,112.3,16
+            text @352.18,401.41,34.72,13 t="Teams"
+            text @392.9,401.41,20.4,13 t="49%"
+           generic #slope-chart-demo:start:pro @301,422.67,112.3,16
+            text @368.69,424.17,18.21,13 t="Pro"
+            text @392.9,424.17,20.4,13 t="41%"
+           generic #slope-chart-demo:start:free @301,445.43,112.3,16
+            text @348.47,446.93,38.43,13 t="Starter"
+            text @392.9,446.93,20.4,13 t="33%"
+          generic @425.3,259,550.32,240
+           generic @425.3,283,1,210
+           generic @974.62,283,1,210
+           text @377.3,259,96,13 t="Q1"
+           text @927.62,259,96,13 t="Q4"
+           image #slope-chart-demo:line:ent @425.3,259,550.32,240 deco trim_end=1 trim_start=0
+           generic #slope-chart-demo:from:ent @421.8,361.74,7,7
+           generic #slope-chart-demo:to:ent @972.12,299.16,7,7
+           image #slope-chart-demo:line:team @425.3,259,550.32,240 deco trim_end=1 trim_start=0
+           generic #slope-chart-demo:from:team @421.8,404.41,7,7
+           generic #slope-chart-demo:to:team @972.12,370.28,7,7
+           image #slope-chart-demo:line:pro @425.3,259,550.32,240 deco trim_end=1 trim_start=0
+           generic #slope-chart-demo:from:pro @421.8,427.17,7,7
+           generic #slope-chart-demo:to:pro @972.12,418.64,7,7
+           image #slope-chart-demo:line:free @425.3,259,550.32,240 deco trim_end=1 trim_start=0
+           generic #slope-chart-demo:from:free @420.8,448.93,9,9
+           generic #slope-chart-demo:to:free @971.12,468.84,9,9
+          generic @975.62,259,83.38,240
+           generic #slope-chart-demo:end:ent @987.62,294.66,71.38,16
+            text @987.62,296.16,20.4,13 t="86%"
+            text @1014.02,296.16,27.2,13 t="+22%"
+           generic #slope-chart-demo:end:team @987.62,365.78,71.38,16
+            text @987.62,367.28,20.4,13 t="61%"
+            text @1014.02,367.28,27.2,13 t="+12%"
+           generic #slope-chart-demo:end:pro @987.62,414.14,71.38,16
+            text @987.62,415.64,20.4,13 t="44%"
+            text @1014.02,415.64,20.4,13 t="+3%"
+           generic #slope-chart-demo:end:free @987.62,465.34,71.38,16
+            text @987.62,466.84,20.4,13 t="26%"
+            text @1014.02,466.84,20.4,13 t="-7%"
+         generic @301,511,758,26
+          button #slope-chart-demo:item-ent @301,511,123.61,26 lb="Enterprise: 64% → 86% (+22%)" tab
+           generic @312,520.5,7,7
+           text @325,517.5,55.41,13 t="Enterprise"
+           text @386.41,517.5,27.2,13 t="+22%"
+          button #slope-chart-demo:item-team @430.61,511,102.92,26 lb="Teams: 49% → 61% (+12%)" tab
+           generic @441.61,520.5,7,7
+           text @454.61,517.5,34.72,13 t="Teams"
+           text @495.33,517.5,27.2,13 t="+12%"
+          button #slope-chart-demo:item-pro @539.53,511,79.61,26 lb="Pro: 41% → 44% (+3%)" tab
+           generic @550.53,520.5,7,7
+           text @563.53,517.5,18.21,13 t="Pro"
+           text @587.74,517.5,20.4,13 t="+3%"
+          button #slope-chart-demo:item-free @625.14,511,99.83,26 lb="Starter: 33% → 26% (-7%)" tab
+           generic @636.14,520.5,7,7
+           text @649.14,517.5,38.43,13 t="Starter"
+           text @693.57,517.5,20.4,13 t="-7%"
+        text #slope-chart-note @301,549,758,18 t="Selected series free"
+      generic @301,579,758,62
+       generic @301,579,758,18
+        text @301,579,6.06,18 t="•"
+        text @315.06,579,743.94,18 t="The chart fills its width; the rails sit beside the longest words."
+       generic @301,601,758,18
+        text @301,601,6.06,18 t="•"
+        text @315.06,601,743.94,18 t="Lines draw in from the first rail; the series under the pointer lights up and the others step back."
+       generic @301,623,758,18
+        text @301,623,6.06,18 t="•"
+        text @315.06,623,743.94,18 t="Labels that would collide are pushed apart along each rail."
+      generic #slope-chart-basic:code @301,653,758,36
+       button #slope-chart-basic:code:header @301,653,758,36 lb="Code" tab
+        image #slope-chart-basic:code:header:chevron @313,664,14,14 deco
+        text @335,663,712,16 t="Code"
+       generic #slope-chart-basic:code:wrap @301,689,758,0
+     generic #slope-chart-tones @280,734,800,342
+      generic @301,755,758,22
+       heading @301,755,758,22 t="Tones of their own"
+      generic @301,789,758,218
+       group #slope-chart-price @301,789,758,218 lb="Price per seat"
+        generic @301,789,758,180
+         generic @301,789,83.38,180
+          generic #slope-chart-price:start:basic @301,939.48,71.38,16
+           text @323.78,940.98,29,13 t="Basic"
+           text @358.78,940.98,13.6,13 t="$8"
+          generic #slope-chart-price:start:plus @301,840.34,71.38,16
+           text @323.1,841.84,22.88,13 t="Plus"
+           text @351.98,841.84,20.4,13 t="$18"
+         generic @384.38,789,598.06,180
+          generic @384.38,813,1,150
+          generic @981.44,813,1,150
+          text @336.38,789,96,13 t="2025"
+          text @934.44,789,96,13 t="2026"
+          image #slope-chart-price:line:basic @384.38,789,598.06,180 deco trim_end=1 trim_start=0
+          generic #slope-chart-price:from:basic @380.88,943.98,7,7
+          generic #slope-chart-price:to:basic @978.94,924.16,7,7
+          image #slope-chart-price:line:plus @384.38,789,598.06,180 deco trim_end=1 trim_start=0
+          generic #slope-chart-price:from:plus @380.88,844.84,7,7
+          generic #slope-chart-price:to:plus @978.94,825.02,7,7
+         generic @982.44,789,76.56,180
+          generic #slope-chart-price:end:basic @994.44,919.66,64.56,16
+           text @994.44,921.16,20.4,13 t="$10"
+           text @1020.84,921.16,20.4,13 t="+$2"
+          generic #slope-chart-price:end:plus @994.44,820.52,64.56,16
+           text @994.44,822.02,20.4,13 t="$20"
+           text @1020.84,822.02,20.4,13 t="+$2"
+        generic @301,981,758,26
+         button #slope-chart-price:item-basic @301,981,90.4,26 lb="Basic: $8 → $10 (+$2)" tab
+          generic @312,990.5,7,7
+          text @325,987.5,29,13 t="Basic"
+          text @360,987.5,20.4,13 t="+$2"
+         button #slope-chart-price:item-plus @397.4,981,84.28,26 lb="Plus: $18 → $20 (+$2)" tab
+          generic @408.4,990.5,7,7
+          text @421.4,987.5,22.88,13 t="Plus"
+          text @450.27,987.5,20.4,13 t="+$2"
+      generic #slope-chart-tones:code @301,1019,758,36
+       button #slope-chart-tones:code:header @301,1019,758,36 lb="Code" tab
+        image #slope-chart-tones:code:header:chevron @313,1030,14,14 deco
+        text @335,1029,712,16 t="Code"
+       generic #slope-chart-tones:code:wrap @301,1055,758,0

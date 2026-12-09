@@ -18,6 +18,14 @@ press petal-chart-demo-leg-2
 settle
 expect petal-chart-note text = "Focused petal 2"
 snapshot forms_data-petal-chart-light
+# The legend is one Tab stop: the arrows walk it and focus the petal they reach.
+key ArrowDown
+settle
+expect petal-chart-note text = "Focused petal 3"
+expect petal-chart-demo-leg-3 focused = true
+key End
+settle
+expect petal-chart-note text = "Focused petal 5"
 
 press nav:/data/token-usage-chart
 settle
