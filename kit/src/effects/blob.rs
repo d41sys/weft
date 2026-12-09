@@ -150,7 +150,7 @@ impl<S: 'static> BlobFx<S> {
     /// Builds the blobs.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let colors = palette_or(t, &self.colors);
+        let colors = palette_or(t, &self.colors, 4);
         let w = compose_width(cx, self.width);
         let h = self.height;
         let k = self.key.as_str().to_owned();

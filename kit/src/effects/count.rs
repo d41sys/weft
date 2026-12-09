@@ -187,9 +187,10 @@ impl<S: 'static> CountFx<S> {
             self.value.abs()
         };
         let figures = cx.number(widest, self.decimals);
-        // The sign is that of the value on screen; a count that crosses zero keeps a blank slot
-        // for it so the figures hold still.
-        let signed = self.value < 0.0 || (counting && self.from < 0.0);
+        // The sign is that of the value on screen; a count from below zero keeps a slot for it,
+        // blank once the figures are not negative, so they hold still through the count and
+        // at its end.
+        let signed = self.value < 0.0 || self.from < 0.0;
         let scale = 10f64.powi(self.decimals as i32);
         let scaled = shown.abs() * scale;
         let k = self.key.as_str().to_owned();

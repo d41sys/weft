@@ -162,12 +162,10 @@ generic @0,0,1100,900
           generic @680,262,0,0
            generic #gradient-fx-demo:spot-0-0 @459.13,-129.48,989.93,989.93
             generic @459.13,-129.48,989.93,989.93
-           generic #gradient-fx-demo:spot-1-0 @265.44,42.43,823.12,823.12
-            generic @265.44,42.43,823.12,823.12
-           generic #gradient-fx-demo:spot-2-0 @-63.13,-74.35,925.19,925.19
-            generic @-63.13,-74.35,925.19,925.19
-           generic #gradient-fx-demo:spot-3-0 @240.96,-118.5,857.11,857.11
-            generic @240.96,-118.5,857.11,857.11
+           generic #gradient-fx-demo:spot-1-0 @125.05,32.4,823.12,823.12
+            generic @125.05,32.4,823.12,823.12
+           generic #gradient-fx-demo:spot-2-0 @55.97,-139.59,925.19,925.19
+            generic @55.97,-139.59,925.19,925.19
          generic @301,262,758,240
          generic @301,262,758,240
          image @301,262,1100,240 deco trim_end=1 trim_start=0

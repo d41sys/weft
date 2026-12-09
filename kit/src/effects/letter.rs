@@ -3,7 +3,7 @@
 use weft::motion::{Motion, Transition};
 use weft::{Cx, El, Family, Key, Role, col, el, text};
 
-use super::clock::{ClockGet, FRAME, FxClock, drive, letter_row, mix};
+use super::clock::{ClockGet, FRAME, FxClock, drive, letter_row, mix, word_flow};
 use crate::choice::Tone;
 use crate::look::{quick, tone_color, tone_ink};
 
@@ -12,6 +12,9 @@ pub const LETTER_CHARSET: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#@%&*+=-/"
 
 /// Seconds a cycling letter shows one character before the next.
 const CYCLE: f32 = 0.05;
+
+/// Seconds a freshly settled letter takes to cool from the accent to the colour of the text.
+const SETTLE: f32 = 0.35;
 
 /// What starts a [`LetterFx`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -196,6 +199,9 @@ impl<S: 'static> LetterFx<S> {
         let lit = self.tone.map_or(c.accent, |tone| tone_color(t, tone));
         let noise = self.tone.map_or(c.text_muted, |_| lit.with_alpha(0.75));
         let duration = self.duration();
+        // The clock runs on past the last letter for as long as it takes to ease in and cool,
+        // so the settled row is drawn whole before the line becomes one text.
+        let end = duration + t.motion.fast + SETTLE;
         let instant = self.trigger == LetterTrigger::Instant;
         let mono = self.mono;
         let face = |e: El<S>| if mono { e.family(Family::Mono) } else { e };
@@ -208,8 +214,9 @@ impl<S: 'static> LetterFx<S> {
         let mut out = if rest {
             col()
         } else {
-            // A letter to an element while it cycles, in the order the text reads.
-            letter_row(&self.text)
+            // A letter to an element while it cycles, the words wrapping in the order the
+            // text reads.
+            word_flow(&self.text).gap((sz * if mono { 0.6 } else { 0.28 }).round())
         }
         .key(self.key.clone())
         .role(Role::Text)
@@ -235,14 +242,16 @@ impl<S: 'static> LetterFx<S> {
             // The letters that settled in about the last tenth of a second are still lit.
             let fresh = (0.12 / self.speed.per_letter()).ceil() as usize;
             let k = self.key.as_str().to_owned();
-            let space = (sz * if mono { 0.6 } else { 0.28 }).round();
-            for (i, ch) in shown.chars().enumerate() {
-                if ch.is_whitespace() {
-                    out = out.child(el().w(space));
+            let mut word: Option<El<S>> = None;
+            for (i, ((at, src), ch)) in self.text.char_indices().zip(shown.chars()).enumerate() {
+                if src.is_whitespace() {
+                    if let Some(w) = word.take() {
+                        out = out.child(w);
+                    }
                     continue;
                 }
                 let glyph = text(ch.to_string()).font_size(sz).weight(weight);
-                out = out.child(if i < settled {
+                let piece = if i < settled {
                     // A settled letter eases down into its place, lit, and cools to the
                     // colour of the text: no overshoot.
                     let ink = if i + fresh >= settled && progress < 1.0 {
@@ -252,7 +261,7 @@ impl<S: 'static> LetterFx<S> {
                     };
                     el().key(format!("{k}:set-{i}"))
                         .enter(Transition::fade(quick(t)).offset(0.0, -sz * 0.18))
-                        .child(face(glyph.color(ink).animate(Motion::ease(0.35))))
+                        .child(face(glyph.color(ink).animate(Motion::ease(SETTLE))))
                 } else {
                     // The letter about to settle is the brightest of the noise.
                     let ink = if i == settled {
@@ -263,7 +272,16 @@ impl<S: 'static> LetterFx<S> {
                     el().key(format!("{k}:noise-{i}"))
                         .opacity(if i == settled { 1.0 } else { 0.7 })
                         .child(face(glyph.color(ink)))
+                };
+                // The letters of a word run the way the word reads.
+                let run = word.take().unwrap_or_else(|| {
+                    let tail = &self.text[at..];
+                    letter_row(&tail[..tail.find(char::is_whitespace).unwrap_or(tail.len())])
                 });
+                word = Some(run.child(piece));
+            }
+            if let Some(w) = word {
+                out = out.child(w);
             }
         }
         if self.trigger == LetterTrigger::Hover
@@ -276,15 +294,7 @@ impl<S: 'static> LetterFx<S> {
                 }
             });
         }
-        drive(
-            out,
-            cx,
-            &self.clock,
-            self.get,
-            Some(duration),
-            instant,
-            FRAME,
-        )
+        drive(out, cx, &self.clock, self.get, Some(end), instant, FRAME)
     }
 }
 

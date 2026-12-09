@@ -9,7 +9,7 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Color, ColorExt, Cx, El, Theme, col, el, first_strong, row};
+use weft::{Act, Color, Cx, Direction, El, Theme, col, el, first_strong, row, wrap_row};
 
 /// One display frame, the step every effect moves in.
 pub(crate) const FRAME: f32 = 1.0 / 60.0;
@@ -239,11 +239,12 @@ pub(crate) fn pointer_zones<S: 'static>(
 
 /// The theme's colours an effect paints with when the app names none: one family grown from
 /// the accent (from the warning tone when the accent is a grey, as a monochrome theme's is),
-/// its shade, its tint and a close analogous neighbour (the one a step down the wheel, or up
-/// when down leads toward violet), and two neutrals, at one lightness and chroma for the
-/// scheme. No complementary pair, so no purple against blue or pink; an accent that is a
-/// violet keeps to its own hue.
-pub(crate) fn theme_palette(t: &Theme) -> Vec<Color> {
+/// in this order: the accent, a close analogous neighbour (the one a step down the wheel, or up
+/// when down leads toward violet), the accent's shade and the neighbour's tint, at one
+/// lightness and chroma for the scheme. No complementary pair, so no purple against blue or
+/// pink; an accent that is a violet keeps to its own hue. No neutrals: a grey or near-black
+/// piece reads as dirt in a family of light and hides text laid over it.
+pub(crate) fn theme_palette(t: &Theme) -> [Color; 4] {
     const STEP: f32 = 16.0;
     let c = &t.colors;
     let (h, s, _) = hsl(c.accent);
@@ -260,20 +261,20 @@ pub(crate) fn theme_palette(t: &Theme) -> Vec<Color> {
         STEP
     };
     let hue = |turn: f32, s: f32, l: f32| from_hsl(seed + turn, s, l);
-    vec![
+    [
         hue(0.0, sat, light),
         hue(step, sat * 0.9, light + 0.04),
         hue(0.0, sat * 0.8, light - 0.12),
         hue(step, sat * 0.55, light + 0.14),
-        c.text_strong.mix(hue(0.0, sat, light), 0.12),
-        c.text_muted.mix(hue(0.0, sat, light), 0.2),
     ]
 }
 
-/// The app's palette, or the theme's when it named none.
-pub(crate) fn palette_or(t: &Theme, colors: &[Color]) -> Vec<Color> {
+/// The app's palette, or the first `n` colours of the theme's ([`theme_palette`]) when it
+/// named none.
+pub(crate) fn palette_or(t: &Theme, colors: &[Color], n: usize) -> Vec<Color> {
     if colors.is_empty() {
-        theme_palette(t)
+        let family = theme_palette(t);
+        family[..n.clamp(1, family.len())].to_vec()
     } else {
         colors.to_vec()
     }
@@ -346,15 +347,23 @@ pub(crate) fn centred<S>(pieces: El<S>) -> El<S> {
         .child(pieces.w(0.0).h(0.0).shrink(0.0))
 }
 
-/// A row for text set one letter to an element: it runs the way `source` reads (its first
-/// strong letter), so a word of a right-to-left script is not set back to front in a
-/// left-to-right window, nor a Latin word in a right-to-left one.
+/// The way `source` reads: that of its first strong letter, or left to right for what has none
+/// (figures and symbols, as "2026" or "v1.2", read left to right in any window).
+fn reading_dir(source: &str) -> Direction {
+    first_strong(source).unwrap_or(Direction::Ltr)
+}
+
+/// A row for text set one letter to an element: it runs the way `source` reads
+/// ([`reading_dir`]), so a word of a right-to-left script is not set back to front in a
+/// left-to-right window, nor a Latin word or a number in a right-to-left one.
 pub(crate) fn letter_row<S>(source: &str) -> El<S> {
-    let r = row();
-    match first_strong(source) {
-        Some(d) => r.dir(d),
-        None => r,
-    }
+    row().dir(reading_dir(source))
+}
+
+/// A wrapping row for the words of `source`, one element to a word, in the order the text
+/// reads ([`reading_dir`]) whatever the window's direction.
+pub(crate) fn word_flow<S>(source: &str) -> El<S> {
+    wrap_row().dir(reading_dir(source))
 }
 
 /// The box of an ambient effect: `width` (the parent's when `None`) by `height`, its corners
