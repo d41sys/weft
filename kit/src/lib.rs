@@ -474,7 +474,9 @@ pub use router::{Route, RouteTarget, Router};
 pub use save_bar::ContextualSaveBar;
 pub use scene3d::{Face, Mesh, OrbitCamera, Scene3D, Vec3, project_mesh};
 pub use schema::{Schema, SchemaKind};
-pub use schematic::{PartShape, PartState, Schematic, SchematicLine, SchematicPart, route_line};
+pub use schematic::{
+    PartShape, PartState, Schematic, SchematicLine, SchematicModel, SchematicPart, route_line,
+};
 pub use scroll_bar::ScrollBar;
 pub use scroll_lock::ScrollLock;
 pub use scroll_progress::{ScrollProgress, ScrollProgressEdge, scroll_progress_ratio};
@@ -916,7 +918,7 @@ pub mod modules {
     pub use crate::scene3d::{Face, Mesh, OrbitCamera, Scene3D, Vec3, project_mesh};
     pub use crate::schema::{Schema, SchemaKind};
     pub use crate::schematic::{
-        PartShape, PartState, Schematic, SchematicLine, SchematicPart, route_line,
+        PartShape, PartState, Schematic, SchematicLine, SchematicModel, SchematicPart, route_line,
     };
     pub use crate::settings::SettingsBlocks;
     pub use crate::settings::{SettingsCard, SettingsRow, Swatch, SwatchPicker};

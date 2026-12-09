@@ -1313,7 +1313,20 @@ pub struct BoardModel {
     /// that ends a drag that did not move is a click.
     before: Vec<String>,
     moved: bool,
+    /// A zoom on its way: to `zoom` about a screen point, or to a whole view.
+    glide: Option<BoardGlide>,
 }
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum BoardGlide {
+    /// Zooms to `zoom` keeping what is under `at` on a board of `size` there.
+    About { zoom: f32, at: Point, size: Size },
+    /// Goes to this zoom and pan.
+    To { zoom: f32, pan_x: f32, pan_y: f32 },
+}
+
+/// How fast a glide closes on its zoom, a second (exponential).
+const GLIDE_RATE: f32 = 16.0;
 
 impl Default for BoardModel {
     fn default() -> Self {
@@ -1337,7 +1350,60 @@ impl BoardModel {
             guides: Vec::new(),
             before: Vec::new(),
             moved: false,
+            glide: None,
         }
+    }
+
+    /// Zooms by `factor` about `at` on a board of `size` as [`ZoomPanModel::zoom_at`] does,
+    /// over a few frames ([`BoardModel::step`] moves it). Zooms that come before it ends add up.
+    pub fn glide_zoom(&mut self, factor: f32, at: Point, size: Size) {
+        let from = match self.glide {
+            Some(BoardGlide::About { zoom, .. }) => zoom,
+            _ => self.view.zoom,
+        };
+        let zoom = (from * finite_f32(factor, 1.0)).clamp(self.view.min_zoom, self.view.max_zoom);
+        self.glide = (zoom != self.view.zoom).then_some(BoardGlide::About { zoom, at, size });
+    }
+
+    /// Glides back to zoom 1, unpanned.
+    pub fn glide_home(&mut self) {
+        self.glide = Some(BoardGlide::To {
+            zoom: 1.0,
+            pan_x: 0.0,
+            pan_y: 0.0,
+        });
+    }
+
+    /// Whether a zoom glides: [`BoardModel::step`] is due.
+    pub fn moving(&self) -> bool {
+        self.glide.is_some()
+    }
+
+    /// Moves a glide on by `dt` seconds.
+    pub fn step(&mut self, dt: f32) {
+        let k = 1.0 - (-dt * GLIDE_RATE).exp();
+        self.glide = match self.glide {
+            None => None,
+            Some(BoardGlide::About { zoom, at, size }) => {
+                // Steps in the ratio, so equal times zoom by equal factors.
+                let left = (zoom / self.view.zoom).ln();
+                let last = left.abs() < 0.002;
+                self.view
+                    .zoom_at((if last { left } else { left * k }).exp(), at, size);
+                (!last).then_some(BoardGlide::About { zoom, at, size })
+            }
+            Some(g @ BoardGlide::To { zoom, pan_x, pan_y }) => {
+                let v = &mut self.view;
+                let last = (zoom / v.zoom).ln().abs() < 0.002
+                    && (pan_x - v.pan_x).abs() < 0.5
+                    && (pan_y - v.pan_y).abs() < 0.5;
+                let k = if last { 1.0 } else { k };
+                v.zoom *= ((zoom / v.zoom).ln() * k).exp();
+                v.pan_x += (pan_x - v.pan_x) * k;
+                v.pan_y += (pan_y - v.pan_y) * k;
+                (!last).then_some(g)
+            }
+        };
     }
 
     /// Where world point `p` is on a board of `size`.
@@ -1416,6 +1482,7 @@ impl BoardModel {
     /// A drag on the empty board of `size`: a marquee, or a pan with the hand tool. Returns
     /// true when it ended.
     pub fn drag_board(&mut self, ev: DragEvent) -> bool {
+        self.glide = None;
         if self.tool == BoardTool::Hand {
             self.view.handle_drag(ev);
             return ev.phase == DragPhase::End;
@@ -1562,6 +1629,7 @@ pub struct Board<S> {
     item_view: Option<ItemView<S>>,
     on_change: Option<Action<S>>,
     tool_labels: Option<(String, String)>,
+    minimap: Option<String>,
 }
 
 impl<S: 'static> Board<S> {
@@ -1581,7 +1649,15 @@ impl<S: 'static> Board<S> {
             item_view: None,
             on_change: None,
             tool_labels: None,
+            minimap: None,
         }
+    }
+
+    /// Shows an overview named `label` in the lower end corner: every item, and the part of
+    /// the board in view; pressing or dragging in it brings that place to the middle.
+    pub fn minimap(mut self, label: impl Into<String>) -> Self {
+        self.minimap = Some(label.into());
+        self
     }
 
     /// The size of the board in px (`640 x 400` unless set).
@@ -1629,30 +1705,45 @@ impl<S: 'static> Board<S> {
         };
         let tell = Rc::new(tell);
 
-        // The dot grid: one path, its spacing kept within a band as the zoom changes.
+        // The dot grid: its spacing kept within a band as the zoom changes. Within a band the
+        // dots between the coarse ones fade in as the zoom grows, until they are the coarse
+        // ones of the next band, so no zoom makes the grid jump; the dots grow a little too.
         let step = grid_step(GRID, z);
+        let coarse = if step < GRID { step * 2.0 } else { step };
+        let fine = coarse * 0.5;
+        let between = (coarse / GRID - 1.0).clamp(0.0, 1.0);
         let origin = m.to_screen(Point::new(0.0, 0.0), size);
-        let (ox, oy) = (origin.x.rem_euclid(step), origin.y.rem_euclid(step));
-        let mut dots = Path::new();
-        let r = 0.75f32;
-        let mut y = oy;
-        while y < size.h {
-            let mut x = ox;
-            while x < size.w {
-                dots.move_to(Point::new(x - r, y - r));
-                dots.line_to(Point::new(x + r, y - r));
-                dots.line_to(Point::new(x + r, y + r));
-                dots.line_to(Point::new(x - r, y + r));
-                dots.close();
-                x += step;
+        let (ox, oy) = (origin.x.rem_euclid(coarse), origin.y.rem_euclid(coarse));
+        let r = (0.75 * z.max(1e-3).powf(0.2)).clamp(0.55, 1.1);
+        let (mut dots, mut halves) = (Path::new(), Path::new());
+        let dot = |p: &mut Path, x: f32, y: f32| {
+            p.move_to(Point::new(x - r, y - r));
+            p.line_to(Point::new(x + r, y - r));
+            p.line_to(Point::new(x + r, y + r));
+            p.line_to(Point::new(x - r, y + r));
+            p.close();
+        };
+        let (mut j, mut y) = (0u32, oy - fine);
+        while y < size.h + fine {
+            let (mut i, mut x) = (0u32, ox - fine);
+            while x < size.w + fine {
+                if i % 2 == 1 && j % 2 == 1 {
+                    dot(&mut dots, x, y);
+                } else if between > 0.02 {
+                    dot(&mut halves, x, y);
+                }
+                x += fine;
+                i += 1;
             }
-            y += step;
+            y += fine;
+            j += 1;
         }
         let dot_ink = if t.scheme.is_dark() {
             c.text_faint.with_alpha(0.5)
         } else {
             c.text_faint.with_alpha(0.45)
         };
+        let still = cx.reduced_motion();
 
         let tell_bg = Rc::clone(&tell);
         let tell_key = Rc::clone(&tell);
@@ -1678,7 +1769,15 @@ impl<S: 'static> Board<S> {
                         tell_bg(s, a);
                     }
                 })
-                .on_wheel_with(move |s, _, ev| get(s).view.handle_wheel(&ev))
+                .on_wheel_with(move |s, _, ev| {
+                    let m = get(s);
+                    if (ev.mods.cmd || ev.mods.ctrl) && !still {
+                        let factor = (1.0 - ev.dy * 0.002).clamp(0.8, 1.25);
+                        m.glide_zoom(factor, ev.at, ev.size);
+                    } else {
+                        m.view.handle_wheel(&ev);
+                    }
+                })
                 .on_key_with(move |s, a, ev: &KeyEvent| {
                     if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
                         return false;
@@ -1708,16 +1807,21 @@ impl<S: 'static> Board<S> {
                             m.selection.clear();
                             true
                         }
-                        "+" | "=" => {
-                            m.view.zoom_at(1.25, centre, size);
-                            false
-                        }
-                        "-" => {
-                            m.view.zoom_at(0.8, centre, size);
+                        "+" | "=" | "-" => {
+                            let by = if ev.key == "-" { 0.8 } else { 1.25 };
+                            if still {
+                                m.view.zoom_at(by, centre, size);
+                            } else {
+                                m.glide_zoom(by, centre, size);
+                            }
                             false
                         }
                         "0" => {
-                            m.view.reset();
+                            if still {
+                                m.view.reset();
+                            } else {
+                                m.glide_home();
+                            }
                             false
                         }
                         "h" => {
@@ -1736,6 +1840,16 @@ impl<S: 'static> Board<S> {
                     true
                 })
                 .child(
+                    path(halves)
+                        .view_box(Rect::new(0.0, 0.0, size.w, size.h))
+                        .absolute()
+                        .left(0.0)
+                        .top(0.0)
+                        .size(size.w, size.h)
+                        .path_fill(dot_ink.with_alpha(dot_ink.a * between))
+                        .a11y_hidden(true),
+                )
+                .child(
                     path(dots)
                         .view_box(Rect::new(0.0, 0.0, size.w, size.h))
                         .absolute()
@@ -1746,6 +1860,15 @@ impl<S: 'static> Board<S> {
                         .a11y_hidden(true),
                 ),
         );
+        // While a zoom glides, a frame clock moves it; it is gone when the board is still.
+        if m.moving() {
+            stage = stage.child(
+                el().key(format!("{k}:tick"))
+                    .absolute()
+                    .size(0.0, 0.0)
+                    .on_interval_with(1.0 / 60.0, move |s, _| get(s).step(1.0 / 60.0)),
+            );
+        }
 
         // Items, scaled about their centres to the board's zoom.
         for it in &m.items {
@@ -1881,6 +2004,10 @@ impl<S: 'static> Board<S> {
             }
         }
 
+        if let Some(label) = self.minimap {
+            stage = stage.child(minimap(cx, &k, label, m, size, get));
+        }
+
         if let Some((select, hand)) = self.tool_labels {
             let tool = |suffix: &str, words: String, which: BoardTool| {
                 Button::new(format!("{k}:tool:{suffix}"), words)
@@ -1907,6 +2034,95 @@ impl<S: 'static> Board<S> {
 
         stage
     }
+}
+
+/// The overview of a board of `size`: the items and the part in view, fitted into a small
+/// box in the lower end corner. A press or a drag in it brings the point under it to the middle.
+fn minimap<S: 'static>(
+    cx: &Cx,
+    k: &str,
+    label: String,
+    m: &BoardModel,
+    size: Size,
+    get: fn(&mut S) -> &mut BoardModel,
+) -> El<S> {
+    let t = cx.theme();
+    let c = &t.colors;
+    let (w, h) = (152.0f32, 96.0f32);
+    let pad = 8.0;
+    let tl = m.to_world(Point::new(0.0, 0.0), size);
+    let br = m.to_world(Point::new(size.w, size.h), size);
+    let seen = CanvasBox::new(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
+    // Fitted to the items and the board unmoved, not to the part in view, so the overview
+    // holds still while it pans the board.
+    let home = CanvasBox::new(0.0, 0.0, size.w, size.h);
+    let all = bounds_of(m.items.iter().map(|i| i.frame).chain([home])).unwrap_or(home);
+    let scale = ((w - pad * 2.0) / all.w.max(1.0)).min((h - pad * 2.0) / all.h.max(1.0));
+    // The world box drawn centred in the minimap.
+    let (ox, oy) = (
+        (w - all.w * scale) * 0.5 - all.x * scale,
+        (h - all.h * scale) * 0.5 - all.y * scale,
+    );
+    let mut items = Path::new();
+    let mut chosen = Path::new();
+    for it in &m.items {
+        let f = it.frame;
+        let p = if m.is_selected(&it.id) {
+            &mut chosen
+        } else {
+            &mut items
+        };
+        let (x, y) = (ox + f.x * scale, oy + f.y * scale);
+        let (fw, fh) = ((f.w * scale).max(2.0), (f.h * scale).max(2.0));
+        p.move_to(Point::new(x, y));
+        p.line_to(Point::new(x + fw, y));
+        p.line_to(Point::new(x + fw, y + fh));
+        p.line_to(Point::new(x, y + fh));
+        p.close();
+    }
+    let layer = |p: Path, ink: Color| {
+        path(p)
+            .view_box(Rect::new(0.0, 0.0, w, h))
+            .absolute()
+            .left(0.0)
+            .top(0.0)
+            .size(w, h)
+            .path_fill(ink)
+    };
+    let (vx, vy) = (ox + seen.x * scale, oy + seen.y * scale);
+    el().key(format!("{k}:minimap"))
+        .role(Role::Group)
+        .label(label)
+        .absolute()
+        .end(8.0)
+        .bottom(8.0)
+        .size(w, h)
+        .clip()
+        .fill(c.raised.with_alpha(0.92))
+        .border(1.0, c.line)
+        .radius(t.radii.medium)
+        .cursor(Cursor::Default)
+        .child(layer(items, c.text_faint.with_alpha(0.55)))
+        .child(layer(chosen, c.accent))
+        .child(
+            el().absolute()
+                .left(vx)
+                .top(vy)
+                .size(seen.w * scale, seen.h * scale)
+                .fill(c.accent.with_alpha(0.08))
+                .border(1.0, c.accent)
+                .radius(2.0)
+                .a11y_hidden(true),
+        )
+        .on_drag_with(move |s, _, ev| {
+            // The point under the pointer comes to the middle of the board.
+            let m = get(s);
+            m.glide = None;
+            let world = Point::new((ev.at.x - ox) / scale, (ev.at.y - oy) / scale);
+            let z = m.view.zoom;
+            m.view.pan_x = -z * (world.x - size.w * 0.5);
+            m.view.pan_y = -z * (world.y - size.h * 0.5);
+        })
 }
 
 #[cfg(test)]
@@ -2017,6 +2233,31 @@ mod tests {
             let s = grid_step(24.0, z);
             assert!((12.0..=48.0).contains(&s), "{z}: {s}");
         }
+    }
+
+    #[test]
+    fn a_gliding_zoom_keeps_the_point_under_the_pointer_and_comes_home() {
+        let size = Size::new(600.0, 400.0);
+        let mut m = BoardModel::new(Vec::new());
+        let at = Point::new(450.0, 120.0);
+        let under = m.to_world(at, size);
+        m.glide_zoom(1.25, at, size);
+        m.glide_zoom(1.25, at, size);
+        let mut frames = 0;
+        while m.moving() {
+            m.step(1.0 / 60.0);
+            let back = m.to_screen(under, size);
+            assert!((back.x - at.x).abs() < 0.01 && (back.y - at.y).abs() < 0.01);
+            frames += 1;
+            assert!(frames < 120);
+        }
+        assert!(frames > 3 && (m.view.zoom - 1.5625).abs() < 1e-4);
+        m.glide_home();
+        for _ in 0..120 {
+            m.step(1.0 / 60.0);
+        }
+        assert!(!m.moving());
+        assert_eq!((m.view.zoom, m.view.pan_x, m.view.pan_y), (1.0, 0.0, 0.0));
     }
 
     #[test]

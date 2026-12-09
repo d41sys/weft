@@ -14,7 +14,7 @@ expect page-map w > 600
 snapshot modules_blocks-map-light
 # The bubble zooms onto its pins; a pin opens its popup, which closes again.
 press map-world:cluster:paris
-settle
+tick 600
 expect map-world:pin:london w > 4
 press map-world:pin:london
 settle
@@ -32,6 +32,7 @@ press-at 712 387
 settle
 expect canvas-chosen text = "Chosen: photo"
 expect canvas-board-main:handle:se w > 2
+expect canvas-board-main:minimap w = 152
 snapshot modules_blocks-canvas-light
 press canvas-transform-stage:rot-knob
 settle
@@ -66,4 +67,7 @@ expect page-schematic w > 600
 press schematic-main:part:hx
 settle
 expect schematic-selected text = "Selected: hx"
+press-with schematic-main:part:pump shift
+settle
+expect schematic-selected text = "Selected: hx, pump"
 snapshot modules_blocks-schematic-light
