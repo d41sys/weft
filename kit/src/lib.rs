@@ -523,7 +523,7 @@ pub use strength::{PasswordStrength, Spoiler, StrengthScore};
 pub use studio_collab::{
     MediaAsset, MediaKind, MediaLibrary, MediaViewMode, PeerCursor, PeerCursorData,
     PeerCursorStage, PhotoViewer, PhotoViewerItem, PhotoViewerLabels, Scrubber, ScrubberBlock,
-    ScrubberTrack, filter_media_assets, fmt_timecode,
+    ScrubberModel, ScrubberTrack, filter_media_assets, fmt_timecode, scrub_snap,
 };
 pub use style_overlay::StyleOverlay;
 pub use style_panel::{
@@ -927,7 +927,7 @@ pub mod modules {
     pub use crate::studio_collab::{
         MediaAsset, MediaKind, MediaLibrary, MediaViewMode, PeerCursor, PeerCursorData,
         PeerCursorStage, PhotoViewer, PhotoViewerItem, PhotoViewerLabels, Scrubber, ScrubberBlock,
-        ScrubberTrack, filter_media_assets, fmt_timecode,
+        ScrubberModel, ScrubberTrack, filter_media_assets, fmt_timecode, scrub_snap,
     };
     pub use crate::style_overlay::StyleOverlay;
     pub use crate::style_panel::{

@@ -16,7 +16,8 @@ use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::divider::Divider;
 use crate::look::{
     Action, Handler, Press, Pressing, Travel, collapse_exit, control_border, gentle, hover_surface,
-    pressable, quick, reveal_slip, slip_spring, switch_in, tone_color, tone_ink, tone_tint,
+    pressable, quick, reveal_slip, selection_mark, slip_spring, switch_in, tone_color, tone_ink,
+    tone_tint,
 };
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::{Tag, TagSize};
@@ -1032,6 +1033,42 @@ impl<S: 'static> OrbitDiagram<S> {
     }
 }
 
+/// A pip for each level down to `depth`, the current one a longer bar in the accent that
+/// slides along as the depth changes.
+fn depth_pips<S: 'static>(t: &weft::Theme, k: &str, depth: usize) -> El<S> {
+    let c = &t.colors;
+    let mut pips = row()
+        .key(format!("{k}-depth"))
+        .shrink(0.0)
+        .gap(4.0)
+        .align(Align::Center)
+        .a11y_hidden(true);
+    for level in 0..=depth {
+        let here = level == depth;
+        let mut pip = el()
+            .key(format!("{k}-pip-{level}"))
+            .size(if here { 14.0 } else { 5.0 }, 5.0)
+            .radius(t.radii.pill)
+            .fill(c.line_strong)
+            .animate(slip_spring());
+        if here {
+            pip = pip.child(selection_mark(
+                format!("{k}:depth-mark"),
+                el().key(format!("{k}-pip-mark-{level}"))
+                    .absolute()
+                    .left(0.0)
+                    .top(0.0)
+                    .right(0.0)
+                    .bottom(0.0)
+                    .radius(t.radii.pill)
+                    .fill(c.accent),
+            ));
+        }
+        pips = pips.child(pip);
+    }
+    pips
+}
+
 // ---------------------------------------------------------------------------
 // 6. DrilldownPanel (Nested Multi-View Inline Panel Switcher)
 // ---------------------------------------------------------------------------
@@ -1101,10 +1138,17 @@ impl DrilldownView {
 }
 
 /// Nested multi-view inline panel switcher with animated back navigation.
+///
+/// Drilling in, the next level slips in from the end side while the level it leaves fades and
+/// recedes where it was; Back plays it the other way ([`DrilldownPanel::travel`]). The label of
+/// the row picked rises into the heading of the level it opens (and sinks back into its row on
+/// the way back) when the view's id is the row's. A pip for each level shows how deep it is, the
+/// mark on the current one sliding as it changes.
 pub struct DrilldownPanel<S> {
     key: Key,
     view: DrilldownView,
     depth: usize,
+    travel: Travel,
     on_back: Option<Action<S>>,
     on_select: Option<Handler<S, String>>,
 }
@@ -1116,9 +1160,18 @@ impl<S: 'static> DrilldownPanel<S> {
             key: key.into(),
             view,
             depth,
+            travel: Travel::Fade,
             on_back: None,
             on_select: None,
         }
+    }
+
+    /// Which way the panel went to this view: [`Travel::Forward`] drilling in, [`Travel::Back`]
+    /// coming out, as `Travel::between(Some(previous_depth), depth)` gives (default
+    /// [`Travel::Fade`]).
+    pub fn travel(mut self, travel: Travel) -> Self {
+        self.travel = travel;
+        self
     }
 
     /// Called when the Back button is pressed (visible when `depth > 0`).
@@ -1159,6 +1212,9 @@ impl<S: 'static> DrilldownPanel<S> {
                     .gap(2.0)
                     .child(
                         text(self.view.title)
+                            .key(format!("{k}-title-{}", self.view.id))
+                            .shared(format!("{k}:label-{}", self.view.id))
+                            .animate(slip_spring())
                             .font_size(t.text.sm.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
@@ -1169,20 +1225,9 @@ impl<S: 'static> DrilldownPanel<S> {
                             .color(c.text_muted),
                     ),
             )
-            .child(
-                text(format!("Level {}", self.depth + 1))
-                    .shrink(0.0)
-                    .wrap(false)
-                    .family(Family::Mono)
-                    .font_size(t.text.xs.size)
-                    .color(c.text_muted),
-            );
+            .child(depth_pips(t, &k, self.depth));
 
-        let mut list = col()
-            .key(format!("{k}-view-{}", self.view.id))
-            .w_full()
-            .gap(6.0)
-            .enter(reveal_slip(5.0));
+        let mut list = col().w_full().gap(6.0);
 
         for act in self.view.actions {
             let mut line = row()
@@ -1197,6 +1242,8 @@ impl<S: 'static> DrilldownPanel<S> {
                         .gap(2.0)
                         .child(
                             text(act.label.clone())
+                                .shared(format!("{k}:label-{}", act.id))
+                                .animate(slip_spring())
                                 .font_size(t.text.sm.size)
                                 .weight(t.text.weight.medium)
                                 .color(c.text_strong),
@@ -1241,7 +1288,12 @@ impl<S: 'static> DrilldownPanel<S> {
                 .gap(12.0)
                 .child(header)
                 .child(Divider::horizontal().build(cx))
-                .child(list),
+                .child(switch_in(
+                    format!("{k}-view-{}", self.view.id),
+                    self.travel,
+                    t,
+                    list,
+                )),
         );
 
         if self.depth > 0
