@@ -290,9 +290,11 @@ generic @0,0,1100,900
              text @343,361,647,18 t="        if name.len() > 3 {"
              generic @345,361,1,18
               generic @345,361,1,18
-             generic @345,361,15.63,18
-              text @345,361,14.63,18 t="    ​"
-              generic @359.63,361,1,18
+             generic @345,361,18.37,18
+              text @345,361,18.37,18 t="    ."
+              generic @359.63,361,3.75,18
+               text @359.63,361,3.75,18 t="."
+               generic @359.63,361,1,18
            generic #code-editor-main:line:4 @302,379,756,18
             generic #code-editor-main:active @302,379,756,18
             generic @302,379,29,18
@@ -301,12 +303,16 @@ generic @0,0,1100,900
              text @343,379,647,18 t="            println!(\"Hello, {name}!\");"
              generic @345,379,1,18
               generic @345,379,1,18
-             generic @345,379,15.63,18
-              text @345,379,14.63,18 t="    ​"
-              generic @359.63,379,1,18
-             generic @345,379,30.25,18
-              text @345,379,29.25,18 t="        ​"
-              generic @374.25,379,1,18
+             generic @345,379,18.37,18
+              text @345,379,18.37,18 t="    ."
+              generic @359.63,379,3.75,18
+               text @359.63,379,3.75,18 t="."
+               generic @359.63,379,1,18
+             generic @345,379,33,18
+              text @345,379,33,18 t="        ."
+              generic @374.25,379,3.75,18
+               text @374.25,379,3.75,18 t="."
+               generic @374.25,379,1,18
            generic #code-editor-main:line:5 @302,397,756,18
             generic @302,397,29,18
              text @315.87,399,7.13,14 t="6"
@@ -314,9 +320,11 @@ generic @0,0,1100,900
              text @343,397,647,18 t="        }"
              generic @345,397,1,18
               generic @345,397,1,18
-             generic @345,397,15.63,18
-              text @345,397,14.63,18 t="    ​"
-              generic @359.63,397,1,18
+             generic @345,397,18.37,18
+              text @345,397,18.37,18 t="    ."
+              generic @359.63,397,3.75,18
+               text @359.63,397,3.75,18 t="."
+               generic @359.63,397,1,18
            generic #code-editor-main:line:6 @302,415,756,18
             generic @302,415,29,18
              text @315.87,417,7.13,14 t="7"
@@ -362,9 +370,9 @@ generic @0,0,1100,900
          generic @302,745,756,36
           image @314,756.5,13,13 deco
           text @335,756,23.84,14 t="Rust"
-          text @366.84,756,33.95,14 t="8 lines"
-          text @408.78,756,47.53,14 t="4 spaces"
-          generic @464.31,763,555.69,0
+          text @366.84,756,33.37,14 t="7 lines"
+          text @408.2,756,47.53,14 t="4 spaces"
+          generic @463.73,763,556.27,0
           button #code-editor-preview:copy @1028,751,24,24 lb="Copy code" tab
            image @1033,756,14,14 deco
          generic @302,781,756,1
@@ -406,17 +414,21 @@ generic @0,0,1100,900
               text @343,864,289.9,18 t="        .on_press(|s: &mut App, _| s.saved = true)"
               generic @345,864,1,18
                generic @345,864,1,18
-              generic @345,864,15.63,18
-               text @345,864,14.63,18 t="    ​"
-               generic @359.63,864,1,18
+              generic @345,864,18.37,18
+               text @345,864,18.37,18 t="    ."
+               generic @359.63,864,3.75,18
+                text @359.63,864,3.75,18 t="."
+                generic @359.63,864,1,18
             generic #code-editor-preview:line:5 @331,882,727,18
              generic #code-editor-preview:line:5:code @331,882,114.61,18
               text @343,882,90.61,18 t="        .build(cx)"
               generic @345,882,1,18
                generic @345,882,1,18
-              generic @345,882,15.63,18
-               text @345,882,14.63,18 t="    ​"
-               generic @359.63,882,1,18
+              generic @345,882,18.37,18
+               text @345,882,18.37,18 t="    ."
+               generic @359.63,882,3.75,18
+                text @359.63,882,3.75,18 t="."
+                generic @359.63,882,1,18
             generic #code-editor-preview:line:6 @331,900,727,18
              generic #code-editor-preview:line:6:code @331,900,33.54,18
               text @343,900,9.54,18 t="}"
