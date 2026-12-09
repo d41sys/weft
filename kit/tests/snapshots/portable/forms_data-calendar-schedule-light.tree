@@ -1,4 +1,4 @@
-generic @0,0,1100,900 hov
+generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft kit"
@@ -161,7 +161,7 @@ generic @0,0,1100,900 hov
      text @31,2143,188,16 t="Blocks"
      image @227,2144,14,14 deco
     generic #nav:group:blocks:wrap @21,2169,230,0
- generic #content @272,12,816,876 hov
+ generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Data / CalendarSchedule"
    radiogroup #theme @950,14,94,32 lb="Appearance"
@@ -174,10 +174,10 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 hov sc=0,0,0,20
+  generic #content-scroll @272,60,816,828 sc=0,0,0,20
    generic #content-top @272,60,816,0
-   generic @272,60,816,848 hov
-    generic #page-calendar-schedule @280,68,800,832 hov
+   generic @272,60,816,848
+    generic #page-calendar-schedule @280,68,800,832
      generic @280,68,800,92
       heading @280,68,800,34 t="CalendarSchedule"
       text @280,110,800,22 t="A day or a week of timed events on an hour grid, side by side where they overlap."
@@ -185,12 +185,12 @@ generic @0,0,1100,900 hov
        generic @280,140,42.23,20
         text @289,143,24.23,14 t="Data"
        text @330.23,142,141.95,16 t="weft_kit::CalendarSchedule"
-     generic #calendar-schedule-basic @280,184,800,716 hov
+     generic #calendar-schedule-basic @280,184,800,716
       generic @301,205,758,42
        heading @301,205,758,22 t="A week of meetings"
        text @301,229,758,18 t="Events from their start to their end on an hour grid, side by side where they overlap, with the time now marked."
-      generic @301,259,758,520 hov
-       generic @301,259,758,520 hov
+      generic @301,259,758,520
+       generic @301,259,758,520
         generic @301,259,758,36
          radiogroup #calendar-schedule-view @301,259,127.4,36 lb="View"
           radio #calendar-schedule-view:0 @305,263,59.2,28 lb="Week" ck tab
@@ -198,10 +198,10 @@ generic @0,0,1100,900 hov
            text @316.91,269,35.38,16 t="Week"
           radio #calendar-schedule-view:1 @365.2,263,59.2,28 lb="Day" ck=false tab
            text @382.78,269,24.04,16 t="Day"
-        generic #calendar-schedule-panel:0 @301,307,758,442 hov
-         region #calendar-schedule-demo @301,307,758,442 lb="Week of 7 December" hov
-          generic #calendar-schedule-demo:scroll @302,308,756,440 hov sc=0,0,68,149
-           generic @302,308,824,589 hov
+        generic #calendar-schedule-panel:0 @301,307,758,442
+         region #calendar-schedule-demo @301,307,758,442 lb="Week of 7 December"
+          generic #calendar-schedule-demo:scroll @302,308,756,440 sc=0,0,68,149
+           generic @302,308,824,589
             generic @302,308,824,49
              generic #calendar-schedule-demo:head @302,308,824,48
               generic @302,308,56,48
@@ -234,7 +234,7 @@ generic @0,0,1100,900 hov
                generic @1082.76,320,16.82,24
                 text @1082.76,324,16.82,16 t="13"
              generic @302,356,824,1
-            generic @302,357,824,540 hov
+            generic @302,357,824,540
              generic @302,357,56,540
               text @302,359,46,14 t="08:00"
               text @302,411,46,14 t="09:00"
@@ -246,7 +246,7 @@ generic @0,0,1100,900 hov
               text @302,775,46,14 t="16:00"
               text @302,827,46,14 t="17:00"
               text @302,879,46,14 t="18:00"
-             generic @358,357,768,540 hov
+             generic @358,357,768,540
               generic @358,357,144,540
                generic @358,357,1,540
                generic @358,367,144,1
@@ -382,7 +382,7 @@ generic @0,0,1100,900 hov
                 generic @673,680,66,102
                generic #calendar-schedule-demo:now @598,691,144,2
                generic @593,687,10,10
-              generic @742,357,96,540 hov
+              generic @742,357,96,540
                generic @742,357,1,540
                generic @742,367,96,1
                generic @742,393,96,1

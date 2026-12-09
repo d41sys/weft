@@ -172,6 +172,8 @@ expect page-gantt-chart w > 600
 press gantt-chart-demo:task:kit
 settle
 expect gantt-chart-note text = "Selected task kit"
+move -10 -10
+settle
 snapshot forms_data-gantt-chart-light
 
 press nav:/data/calendar-schedule
