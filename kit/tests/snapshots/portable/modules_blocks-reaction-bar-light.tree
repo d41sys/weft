@@ -239,8 +239,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,363
-    generic #page-reaction-bar @280,68,800,347
+   generic @272,60,816,365
+    generic #page-reaction-bar @280,68,800,349
      generic @280,68,800,95
       heading @280,68,800,34 t="ReactionBar"
       text @280,110,800,22 t="Reaction chips whose counts toggle."
@@ -253,32 +253,36 @@ generic @0,0,1100,900
          text @470.56,141,96.25,19 t="Once UI docs"
          image @569.33,142.01,16.97,16.97 deco
         generic @470.56,161,113.25,1
-     generic #reaction-bar-toggle @280,187,800,228
+     generic #reaction-bar-toggle @280,187,800,230
       generic @301,208,758,42
        heading @301,208,758,22 t="Toggle counts"
        text @301,232,758,18 t="Each chip shows its count; the ones you reacted with are lit."
-      generic @301,262,758,54
-       generic @301,262,758,54
-        generic #reaction-bar-post @301,262,758,24
-         button #reaction-bar-post:like @301,262,46.13,24 lb="Like (11)" ck=false tab
-          image @311,268,12,12 deco
-          text @328,267,9.13,14 t="11"
-         button #reaction-bar-post:love @353.13,262,43.63,24 lb="Love (5)" ck tab
-          image @363.13,268,12,12 deco
-          text @380.13,267,6.63,14 t="5"
-         button #reaction-bar-post:party @402.76,262,43.78,24 lb="Celebrate (2)" ck=false tab
-          image @412.76,268,12,12 deco
-          text @429.76,267,6.78,14 t="2"
-         button #reaction-bar-post:idea @452.54,262,44.1,24 lb="Insightful (0)" ck=false tab
-          image @462.54,268,12,12 deco
-          text @479.54,267,7.1,14 t="0"
-        text #reaction-bar-total @301,298,758,18 t="18 reactions"
-      generic @301,328,758,18
-       generic @301,328,758,18
-        text @301,328,7.31,18 t="•"
-        text @316.31,328,742.69,18 t="The app keeps the counts: on_toggle hands it the id of the chip pressed."
-      generic #reaction-bar-toggle:code @301,358,758,36
-       button #reaction-bar-toggle:code:header @301,358,758,36 lb="Code" tab
-        image #reaction-bar-toggle:code:header:chevron @313,369,14,14 deco
-        text @335,368,712,16 t="Code"
-       generic #reaction-bar-toggle:code:wrap @301,394,758,0
+      generic @301,262,758,56
+       generic @301,262,758,56
+        generic #reaction-bar-post @301,262,758,26
+         button #reaction-bar-post:like @301,262,48.3,26 lb="Like (11)" tab
+          image #reaction-bar-post:like:icon:0 @311,268,14,14 deco
+          generic @330,267.5,9.3,15
+           text #reaction-bar-post:like:n:11 @330,268,9.3,14 t="11"
+         button #reaction-bar-post:love @355.3,262,45.74,26 lb="Love (5)" tab
+          image #reaction-bar-post:love:icon:1 @365.3,268,14,14 deco
+          generic @384.3,267.5,6.74,15
+           text #reaction-bar-post:love:n:5 @384.3,268,6.74,14 t="5"
+         button #reaction-bar-post:party @407.04,262,45.85,26 lb="Celebrate (2)" tab
+          image #reaction-bar-post:party:icon:0 @417.04,268,14,14 deco
+          generic @436.04,267.5,6.85,15
+           text #reaction-bar-post:party:n:2 @436.04,268,6.85,14 t="2"
+         button #reaction-bar-post:idea @458.89,262,46.26,26 lb="Insightful (0)" tab
+          image #reaction-bar-post:idea:icon:0 @468.89,268,14,14 deco
+          generic @487.89,267.5,7.26,15
+           text #reaction-bar-post:idea:n:0 @487.89,268,7.26,14 t="0"
+        text #reaction-bar-total @301,300,758,18 t="18 reactions"
+      generic @301,330,758,18
+       generic @301,330,758,18
+        text @301,330,7.31,18 t="•"
+        text @316.31,330,742.69,18 t="The app keeps the counts: on_toggle hands it the id of the chip pressed."
+      generic #reaction-bar-toggle:code @301,360,758,36
+       button #reaction-bar-toggle:code:header @301,360,758,36 lb="Code" tab
+        image #reaction-bar-toggle:code:header:chevron @313,371,14,14 deco
+        text @335,370,712,16 t="Code"
+       generic #reaction-bar-toggle:code:wrap @301,396,758,0

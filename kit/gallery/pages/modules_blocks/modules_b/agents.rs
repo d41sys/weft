@@ -4,11 +4,11 @@
 
 use weft::{Builtin, Cx, El};
 use weft_kit::{
-    AgentFleet, AgentHandoffCard, AutonomyDial, AutonomyLevel, CheckpointBar, CheckpointEntry,
-    CitationSource, CoworkerQueue, CoworkerTask, FleetAgent, FleetStatus, HandoffStatus,
-    InlineCitationCard, McpCatalogCard, McpToolSpec, PromptCard, PromptGrid, ReasoningCard,
-    ReasoningStep, SourceCitation, StackFrame, TestCaseEntry, TestCaseStatus, TestResultsPanel,
-    ToolCallCard, ToolStatus,
+    AgentFleet, AgentHandoffCard, AutonomyDial, AutonomyLevel, Button, ButtonSize, ButtonVariant,
+    CheckpointBar, CheckpointEntry, CitationSource, CoworkerQueue, CoworkerTask, FleetAgent,
+    FleetStatus, HandoffStatus, HoverModel, InlineCitationCard, McpCatalogCard, McpToolSpec,
+    PromptCard, PromptGrid, ReasoningCard, ReasoningStep, SourceCitation, StackFrame,
+    TestCaseEntry, TestCaseStatus, TestResultsPanel, ToolCallCard, ToolStatus,
 };
 
 use super::st;
@@ -23,6 +23,9 @@ pub struct AgentsState {
     pub tool: ToolStatus,
     pub cite_active: usize,
     pub cite_note: String,
+    pub cite_hover: [HoverModel; 3],
+    /// How many steps of the live reasoning example are done.
+    pub reason_step: usize,
     pub inline_cite: usize,
     pub inline_note: String,
     pub handoff: HandoffStatus,
@@ -62,6 +65,8 @@ impl Default for AgentsState {
             tool: ToolStatus::Pending,
             cite_active: 1,
             cite_note: "Source [1]".into(),
+            cite_hover: [HoverModel::new(); 3],
+            reason_step: 1,
             inline_cite: 0,
             inline_note: "Source 1 of 3".into(),
             handoff: HandoffStatus::Pending,
@@ -183,7 +188,7 @@ pub fn reasoning_card(s: &App, cx: &Cx) -> El<App> {
                 })
                 .build(cx),
             )
-            .description("Closed it is one line and a summary; open it lists the steps with their times.")
+            .description("Closed it is one line and a summary; open it lists the steps on one rail, with their times. It opens and closes with the kit's expand motion.")
             .code(
                 r#"ReasoningCard::new("reason", "Thought for 1.8s · 3 steps", "Audited the layout, …")
     .steps([
@@ -200,17 +205,48 @@ pub fn reasoning_card(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "reasoning-card-thinking",
                 "Still thinking",
-                ReasoningCard::<App>::new("reason-live", "Thinking…", "Reading the layout module.")
-                    .steps([
-                        ReasoningStep::done("Listed the pages").duration("0.2s"),
-                        ReasoningStep::active("Reading the layout module"),
-                        ReasoningStep::pending("Write the fix"),
-                    ])
-                    .thinking(true)
-                    .open(true)
-                    .build(cx),
+                stack(
+                    cx,
+                    [
+                        ReasoningCard::<App>::new(
+                            "reason-live",
+                            if a.reason_step >= LIVE_STEPS.len() {
+                                "Thought for 2.1s · 3 steps"
+                            } else {
+                                "Thinking…"
+                            },
+                            "Reading the layout module.",
+                        )
+                        .steps(live_steps(a.reason_step))
+                        .thinking(a.reason_step < LIVE_STEPS.len())
+                        .open(true)
+                        .build(cx),
+                        demos(cx).children([
+                            Button::new(
+                                "reason-next",
+                                if a.reason_step >= LIVE_STEPS.len() { "Think again" } else { "Next step" },
+                            )
+                            .variant(ButtonVariant::Secondary)
+                            .size(ButtonSize::Small)
+                            .on_press(|s: &mut App, _| {
+                                let a = ag(s);
+                                a.reason_step = if a.reason_step >= LIVE_STEPS.len() {
+                                    0
+                                } else {
+                                    a.reason_step + 1
+                                };
+                            })
+                            .build(cx),
+                            readout(
+                                cx,
+                                "reason-readout",
+                                format!("{} of {} done", a.reason_step.min(LIVE_STEPS.len()), LIVE_STEPS.len()),
+                            ),
+                        ]),
+                    ],
+                ),
             )
-            .description("While the model works, the title shimmers and the current step is marked active.")
+            .description("While the model works the header has a live dot and the count done; the active step shimmers, and a step that finishes pops its check and tints the rail.")
             .code(
                 r#"ReasoningCard::new("reason-live", "Thinking…", "Reading the layout module.")
     .steps([
@@ -226,6 +262,50 @@ pub fn reasoning_card(s: &App, cx: &Cx) -> El<App> {
         .build(s, cx)
 }
 
+/// The live example's steps, with what each took once done.
+const LIVE_STEPS: [(&str, &str); 3] = [
+    ("Listed the pages", "0.2s"),
+    ("Read the layout module", "1.1s"),
+    ("Wrote the fix", "0.8s"),
+];
+
+/// The live steps with `done` of them done, the next one active and the rest to come.
+fn live_steps(done: usize) -> Vec<ReasoningStep> {
+    LIVE_STEPS
+        .iter()
+        .enumerate()
+        .map(|(i, (label, took))| match i.cmp(&done) {
+            std::cmp::Ordering::Less => ReasoningStep::done(*label).duration(*took),
+            std::cmp::Ordering::Equal => ReasoningStep::active(*label),
+            std::cmp::Ordering::Greater => ReasoningStep::pending(*label),
+        })
+        .collect()
+}
+
+/// What the three citation chips preview.
+fn citation_sources() -> [CitationSource; 3] {
+    [
+        CitationSource::new(
+            "weft-core layout engine",
+            "docs.rs",
+            "Layout runs once per change; between changes the tree is retained and nothing is measured again.",
+            "2026",
+        ),
+        CitationSource::new(
+            "Metal Shading Language Specification",
+            "developer.apple.com",
+            "Precompiled pipeline states remove hitches during transitions.",
+            "2025",
+        ),
+        CitationSource::new(
+            "WCAG 2.2 contrast",
+            "w3.org",
+            "Normal text needs a 4.5:1 contrast ratio; graphical boundaries need 3:1.",
+            "2023",
+        ),
+    ]
+}
+
 pub fn tool_call_card(s: &App, cx: &Cx) -> El<App> {
     let a = &s.modules_blocks.modules_b.agents;
     let card = |key: &str, status: ToolStatus| {
@@ -235,35 +315,55 @@ pub fn tool_call_card(s: &App, cx: &Cx) -> El<App> {
             .result(match status {
                 ToolStatus::Done => "Signed and verified the bundle.",
                 ToolStatus::Error => "Denied by the reviewer.",
-                ToolStatus::Running => "Uploading…",
+                ToolStatus::Running => "Uploading the signed bundle…",
                 ToolStatus::Pending => "Ready to publish the signed bundle.",
             })
     };
+    let mut live = stack(
+        cx,
+        [
+            card("tool", a.tool)
+                .on_decision(
+                    |s: &mut App, _| ag(s).tool = ToolStatus::Running,
+                    |s: &mut App, _| ag(s).tool = ToolStatus::Error,
+                )
+                .build(cx),
+            demos(cx).children([
+                Button::new("tool-reset", "Run again")
+                    .variant(ButtonVariant::Secondary)
+                    .size(ButtonSize::Small)
+                    .disabled(matches!(a.tool, ToolStatus::Pending | ToolStatus::Running))
+                    .on_press(|s: &mut App, _| ag(s).tool = ToolStatus::Pending)
+                    .build(cx),
+                readout(cx, "tool-readout", format!("Status: {:?}", a.tool)),
+            ]),
+        ],
+    );
+    if a.tool == ToolStatus::Running {
+        // The call "finishes" 1.6 s after it was approved; the timer exists only while it runs.
+        live = live.child(
+            weft::el()
+                .key("tool-clock")
+                .on_interval(1.6, |s: &mut App| ag(s).tool = ToolStatus::Done),
+        );
+    }
     DocPage::of("tool-call-card")
         .example(
-            Example::new(
-                "tool-call-card-approval",
-                "Waiting for approval",
-                card("tool", a.tool)
-                    .on_decision(
-                        |s: &mut App, _| ag(s).tool = ToolStatus::Done,
-                        |s: &mut App, _| ag(s).tool = ToolStatus::Error,
-                    )
-                    .build(cx),
-            )
-            .description("A pending call shows Approve and Deny; the badge follows the status.")
-            .code(
-                r#"ToolCallCard::new("tool", "deploy_release", s.status)
+            Example::new("tool-call-card-approval", "Waiting for approval", live)
+                .description("A pending call shows Approve and Deny. Approve runs it: a spinner, the output shimmering, then a check that pops. Deny fails it with a shake.")
+                .code(
+                    r#"ToolCallCard::new("tool", "deploy_release", s.status)
     .latency("42 ms")
     .args("target = \"macos-arm64\", strip = true")
     .result("Ready to publish the signed bundle.")
     .on_decision(
-        |s: &mut App, _| s.status = ToolStatus::Done,
+        |s: &mut App, _| s.status = ToolStatus::Running,
         |s: &mut App, _| s.status = ToolStatus::Error,
     )
     .build(cx)"#,
-            )
-            .note("The decision buttons only show while the status is Pending."),
+                )
+                .note("The decision buttons only show while the status is Pending.")
+                .note("The edge of the card takes the status's tone; the card eases to its new height."),
         )
         .example(
             Example::new(
@@ -272,13 +372,14 @@ pub fn tool_call_card(s: &App, cx: &Cx) -> El<App> {
                 stack(
                     cx,
                     [
+                        card("tool-pending", ToolStatus::Pending).build(cx),
                         card("tool-running", ToolStatus::Running).build(cx),
                         card("tool-done", ToolStatus::Done).build(cx),
                         card("tool-error", ToolStatus::Error).build(cx),
                     ],
                 ),
             )
-            .description("Running, Done and Error, each in its tone.")
+            .description("Pending, Running, Done and Error, each with its mark and its tone.")
             .code(r#"ToolCallCard::new("tool-done", "deploy_release", ToolStatus::Done).result("…").build(cx)"#),
         )
         .build(s, cx)
@@ -286,9 +387,19 @@ pub fn tool_call_card(s: &App, cx: &Cx) -> El<App> {
 
 pub fn source_citation(s: &App, cx: &Cx) -> El<App> {
     let a = &s.modules_blocks.modules_b.agents;
+    let hovers: [fn(&mut App) -> &mut HoverModel; 3] = [
+        |s| &mut ag(s).cite_hover[0],
+        |s| &mut ag(s).cite_hover[1],
+        |s| &mut ag(s).cite_hover[2],
+    ];
     let pill = |idx: usize, title: &str| {
         SourceCitation::new(format!("cite-{idx}"), idx, title)
             .active(a.cite_active == idx)
+            .preview(
+                citation_sources()[idx - 1].clone(),
+                &a.cite_hover[idx - 1],
+                hovers[idx - 1],
+            )
             .on_press(move |s: &mut App, _| {
                 let a = ag(s);
                 a.cite_active = idx;
@@ -309,14 +420,20 @@ pub fn source_citation(s: &App, cx: &Cx) -> El<App> {
                     ],
                 ),
             )
-            .description("A small pill with the source's number and name, to put after a sentence it grounds.")
+            .description("A small pill with the source's number and name, to put after a sentence it grounds. Rest the pointer on one, or reach it with Tab, to preview the source.")
             .code(
                 r#"SourceCitation::new("cite-1", 1, "weft-core")
     .active(s.active == 1)
+    .preview(
+        CitationSource::new("weft-core layout engine", "docs.rs", "Layout runs once…", "2026"),
+        &s.hover,
+        |s: &mut App| &mut s.hover,
+    )
     .on_press(|s: &mut App, _| s.active = 1)
     .build(cx)"#,
             )
-            .note("active marks the source whose preview is open."),
+            .note("active marks the source whose preview is open.")
+            .note("The preview card is a HoverCard: the state keeps one HoverModel per chip."),
         )
         .build(s, cx)
 }
@@ -405,7 +522,15 @@ pub fn agent_handoff_card(s: &App, cx: &Cx) -> El<App> {
                 )
                 .on_decision(|s: &mut App, _, status| ag(s).handoff = status)
                 .build(cx),
-                readout(cx, "handoff-readout", format!("Decision: {:?}", a.handoff))]),
+                demos(cx).children([
+                    Button::new("handoff-reset", "Ask again")
+                        .variant(ButtonVariant::Secondary)
+                        .size(ButtonSize::Small)
+                        .disabled(a.handoff == HandoffStatus::Pending)
+                        .on_press(|s: &mut App, _| ag(s).handoff = HandoffStatus::Pending)
+                        .build(cx),
+                    readout(cx, "handoff-readout", format!("Decision: {:?}", a.handoff)),
+                ])]),
             )
             .description("Who hands off to whom, why, the agent's confidence, and Accept, Redirect or Take over.")
             .code(
@@ -421,7 +546,7 @@ pub fn agent_handoff_card(s: &App, cx: &Cx) -> El<App> {
 .on_decision(|s: &mut App, _, status| s.status = status)
 .build(cx)"#,
             )
-            .note("Once decided the card shows the HandoffStatus instead of the actions."),
+            .note("Once decided the card shows the decision in place of the actions."),
         )
         .example(
             Example::new(
@@ -656,14 +781,14 @@ pub fn prompt_grid(s: &App, cx: &Cx) -> El<App> {
                                 ),
                             ],
                         )
-                        .card_width(200.0)
+                        .columns(2)
                         .on_select(|s: &mut App, _, id| ag(s).prompt_note = format!("Prompt: {id}"))
                         .build(cx),
                         readout(cx, "prompts-note", a.prompt_note.as_str()),
                     ],
                 ),
             )
-            .description("Tiles an empty chat offers to start from; they wrap to the width.")
+            .description("Tiles an empty chat offers to start from: two equal columns, one on a phone.")
             .code(
                 r#"PromptGrid::new(
     "prompts",
@@ -674,7 +799,7 @@ pub fn prompt_grid(s: &App, cx: &Cx) -> El<App> {
         PromptCard::new("ship", "Prepare a release", "Changelog and tags", Builtin::Rocket),
     ],
 )
-.card_width(200.0)
+.columns(2)
 .on_select(|s: &mut App, _, id| s.prompt = id)
 .build(cx)"#,
             ),

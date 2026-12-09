@@ -239,8 +239,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,657
-    generic #page-waveform @280,68,800,641
+   generic @272,60,816,661
+    generic #page-waveform @280,68,800,645
      generic @280,68,800,92
       heading @280,68,800,34 t="Waveform"
       text @280,110,800,22 t="The waveform of a recording, to scrub through it."
@@ -248,138 +248,265 @@ generic @0,0,1100,900
        generic @280,140,63.26,20
         text @289,143,45.26,14 t="Modules"
        text @351.26,142,99.5,16 t="weft_kit::Waveform"
-     generic #waveform-basic @280,184,800,277
+     generic #waveform-basic @280,184,800,289
       generic @301,205,758,42
        heading @301,205,758,22 t="Voice memo"
-       text @301,229,758,18 t="Mirrored peaks with the played part in the accent; press or drag to seek."
-      generic @301,259,758,103
-       generic @301,259,758,103
-        generic @301,259,758,73
-         generic @301,259,758,54
-          button #wave:play @301,268,36,36 lb="Play" tab
-           image @311,278,16,16 deco
-          slider #wave @347,259,712,54 lb="Voice memo" tab
-           generic @358,286.5,690,1
-           generic @358,282.58,13.99,6.84
-           generic @374.49,279.54,13.99,12.92
-           generic @390.98,275.36,13.99,21.28
-           generic @407.46,278.02,13.99,15.96
-           generic @423.95,271.18,13.99,29.64
-           generic @440.44,268.52,13.99,34.96
-           generic @456.93,273.65,13.99,24.7
-           generic @473.42,276.88,13.99,18.24
-           generic @489.9,280.3,13.99,11.4
-           generic @506.39,274.22,13.99,23.56
-           generic @522.88,269.66,13.99,32.68
-           generic @539.37,267.38,13.99,37.24
-           generic @555.86,271.94,13.99,28.12
-           generic @572.35,276.12,13.99,19.76
-           generic @588.83,278.78,13.99,14.44
-           generic @605.32,277.45,13.99,17.1
-           generic @621.81,272.32,13.99,27.36
-           generic @638.3,269.28,13.99,33.44
-           generic @654.79,273.84,13.99,24.32
-           generic @671.27,278.4,13.99,15.2
-           generic @687.76,281.25,13.99,9.5
-           generic @704.25,276.5,13.99,19
-           generic @720.74,270.42,13.99,31.16
-           generic @737.23,267.95,13.99,36.1
-           generic @753.71,271.56,13.99,28.88
-           generic @770.2,274.6,13.99,22.8
-           generic @786.69,277.64,13.99,16.72
-           generic @803.18,273.08,13.99,25.84
-           generic @819.67,268.9,13.99,34.2
-           generic @836.15,271.18,13.99,29.64
-           generic @852.64,275.74,13.99,20.52
-           generic @869.13,279.16,13.99,13.68
-           generic @885.62,276.88,13.99,18.24
-           generic @902.11,272.7,13.99,26.6
-           generic @918.6,270.04,13.99,31.92
-           generic @935.08,274.22,13.99,23.56
-           generic @951.57,278.02,13.99,15.96
-           generic @968.06,279.92,13.99,12.16
-           generic @984.55,275.55,13.99,20.9
-           generic @1001.04,278.4,13.99,15.2
-           generic @1017.52,281.06,13.99,9.88
-           generic @1034.01,282.96,13.99,6.08
-           generic @358,264,690,44
-            generic #wave:ph-pre @358,264,288.96,44
-            generic #wave:ph @646.96,264,2,44
+       text @301,229,758,18 t="Thin rounded bars, the played part in the accent; while it plays the bars move with the sound. Press or drag to seek."
+      generic @301,259,758,93
+       generic @301,259,758,93
+        generic @301,259,758,63
+         generic @301,259,758,44
+          button #wave:play @301,263,36,36 lb="Play" tab
+           image @311,273,16,16 deco
+          slider #wave @347,259,712,44 lb="Voice memo" tab
+           generic @358,281.5,690,1
+           generic @358,278.48,10.78,5.04
+            generic #wave:bar:0:0 @362.14,278.48,2.5,5.04
+           generic @368.78,277.02,10.78,7.96
+            generic #wave:bar:1:0 @372.92,277.02,2.5,7.96
+           generic @379.56,275.31,10.78,11.38
+            generic #wave:bar:2:0 @383.7,275.31,2.5,11.38
+           generic @390.34,273.31,10.78,15.39
+            generic #wave:bar:3:0 @394.48,273.31,2.5,15.39
+           generic @401.13,274.34,10.78,13.32
+            generic #wave:bar:4:0 @405.27,274.34,2.5,13.32
+           generic @411.91,273.84,10.78,14.32
+            generic #wave:bar:5:0 @416.05,273.84,2.5,14.32
+           generic @422.69,270.56,10.78,20.88
+            generic #wave:bar:6:0 @426.83,270.56,2.5,20.88
+           generic @433.47,268.99,10.78,24.02
+            generic #wave:bar:7:0 @437.61,268.99,2.5,24.02
+           generic @444.25,268.9,10.78,24.2
+            generic #wave:bar:8:0 @448.39,268.9,2.5,24.2
+           generic @455.03,271.36,10.78,19.28
+            generic #wave:bar:9:0 @459.17,271.36,2.5,19.28
+           generic @465.81,273.11,10.78,15.78
+            generic #wave:bar:10:0 @469.95,273.11,2.5,15.78
+           generic @476.59,274.68,10.78,12.64
+            generic #wave:bar:11:0 @480.73,274.68,2.5,12.64
+           generic @487.38,276.32,10.78,9.36
+            generic #wave:bar:12:0 @491.52,276.32,2.5,9.36
+           generic @498.16,274.74,10.78,12.52
+            generic #wave:bar:13:0 @502.3,274.74,2.5,12.52
+           generic @508.94,271.95,10.78,18.11
+            generic #wave:bar:14:0 @513.08,271.95,2.5,18.11
+           generic @519.72,269.76,10.78,22.48
+            generic #wave:bar:15:0 @523.86,269.76,2.5,22.48
+           generic @530.5,268.27,10.78,25.47
+            generic #wave:bar:16:0 @534.64,268.27,2.5,25.47
+           generic @541.28,267.49,10.78,27.01
+            generic #wave:bar:17:0 @545.42,267.49,2.5,27.01
+           generic @552.06,269.68,10.78,22.64
+            generic #wave:bar:18:0 @556.2,269.68,2.5,22.64
+           generic @562.84,271.76,10.78,18.47
+            generic #wave:bar:19:0 @566.98,271.76,2.5,18.47
+           generic @573.63,273.75,10.78,14.5
+            generic #wave:bar:20:0 @577.77,273.75,2.5,14.5
+           generic @584.41,275.03,10.78,11.95
+            generic #wave:bar:21:0 @588.55,275.03,2.5,11.95
+           generic @595.19,275.37,10.78,11.26
+            generic #wave:bar:22:0 @599.33,275.37,2.5,11.26
+           generic @605.97,274.73,10.78,12.54
+            generic #wave:bar:23:0 @610.11,274.73,2.5,12.54
+           generic @616.75,272.36,10.78,17.28
+            generic #wave:bar:24:0 @620.89,272.36,2.5,17.28
+           generic @627.53,270.32,10.78,21.37
+            generic #wave:bar:25:0 @631.67,270.32,2.5,21.37
+           generic @638.31,268.86,10.78,24.28
+            generic #wave:bar:26:0 @642.45,268.86,2.5,24.28
+           generic @649.09,270.6,10.78,20.8
+            generic #wave:bar:27:0 @653.23,270.6,2.5,20.8
+           generic @659.88,272.79,10.78,16.43
+            generic #wave:bar:28:0 @664.02,272.79,2.5,16.43
+           generic @670.66,274.97,10.78,12.05
+            generic #wave:bar:29:0 @674.8,274.97,2.5,12.05
+           generic @681.44,276.5,10.78,9
+            generic #wave:bar:30:0 @685.58,276.5,2.5,9
+           generic @692.22,276.89,10.78,8.22
+            generic #wave:bar:31:0 @696.36,276.89,2.5,8.22
+           generic @703,274.61,10.78,12.78
+            generic #wave:bar:32:0 @707.14,274.61,2.5,12.78
+           generic @713.78,271.87,10.78,18.27
+            generic #wave:bar:33:0 @717.92,271.87,2.5,18.27
+           generic @724.56,269.29,10.78,23.42
+            generic #wave:bar:34:0 @728.7,269.29,2.5,23.42
+           generic @735.34,268.1,10.78,25.79
+            generic #wave:bar:35:0 @739.48,268.1,2.5,25.79
+           generic @746.13,268.84,10.78,24.32
+            generic #wave:bar:36:0 @750.27,268.84,2.5,24.32
+           generic @756.91,270.54,10.78,20.92
+            generic #wave:bar:37:0 @761.05,270.54,2.5,20.92
+           generic @767.69,272,10.78,18.01
+            generic #wave:bar:38:0 @771.83,272,2.5,18.01
+           generic @778.47,273.45,10.78,15.09
+            generic #wave:bar:39:0 @782.61,273.45,2.5,15.09
+           generic @789.25,274.73,10.78,12.53
+            generic #wave:bar:40:0 @793.39,274.73,2.5,12.53
+           generic @800.03,272.55,10.78,16.91
+            generic #wave:bar:41:0 @804.17,272.55,2.5,16.91
+           generic @810.81,270.45,10.78,21.09
+            generic #wave:bar:42:0 @814.95,270.45,2.5,21.09
+           generic @821.59,268.45,10.78,25.1
+            generic #wave:bar:43:0 @825.73,268.45,2.5,25.1
+           generic @832.38,269.47,10.78,23.07
+            generic #wave:bar:44:0 @836.52,269.47,2.5,23.07
+           generic @843.16,271.04,10.78,19.92
+            generic #wave:bar:45:0 @847.3,271.04,2.5,19.92
+           generic @853.94,273.23,10.78,15.55
+            generic #wave:bar:46:0 @858.08,273.23,2.5,15.55
+           generic @864.72,274.92,10.78,12.16
+            generic #wave:bar:47:0 @868.86,274.92,2.5,12.16
+           generic @875.5,275.56,10.78,10.88
+            generic #wave:bar:48:0 @879.64,275.56,2.5,10.88
+           generic @886.28,274.47,10.78,13.07
+            generic #wave:bar:49:0 @890.42,274.47,2.5,13.07
+           generic @897.06,272.62,10.78,16.76
+            generic #wave:bar:50:0 @901.2,272.62,2.5,16.76
+           generic @907.84,270.83,10.78,20.35
+            generic #wave:bar:51:0 @911.98,270.83,2.5,20.35
+           generic @918.63,269.55,10.78,22.9
+            generic #wave:bar:52:0 @922.77,269.55,2.5,22.9
+           generic @929.41,270.76,10.78,20.49
+            generic #wave:bar:53:0 @933.55,270.76,2.5,20.49
+           generic @940.19,272.72,10.78,16.56
+            generic #wave:bar:54:0 @944.33,272.72,2.5,16.56
+           generic @950.97,274.54,10.78,12.92
+            generic #wave:bar:55:0 @955.11,274.54,2.5,12.92
+           generic @961.75,275.74,10.78,10.52
+            generic #wave:bar:56:0 @965.89,275.74,2.5,10.52
+           generic @972.53,276.21,10.78,9.57
+            generic #wave:bar:57:0 @976.67,276.21,2.5,9.57
+           generic @983.31,274.12,10.78,13.76
+            generic #wave:bar:58:0 @987.45,274.12,2.5,13.76
+           generic @994.09,274.13,10.78,13.73
+            generic #wave:bar:59:0 @998.23,274.13,2.5,13.73
+           generic @1004.88,275.49,10.78,11.01
+            generic #wave:bar:60:0 @1009.02,275.49,2.5,11.01
+           generic @1015.66,276.77,10.78,8.46
+            generic #wave:bar:61:0 @1019.8,276.77,2.5,8.46
+           generic @1026.44,277.85,10.78,6.3
+            generic #wave:bar:62:0 @1030.58,277.85,2.5,6.3
+           generic @1037.22,278.76,10.78,4.48
+            generic #wave:bar:63:0 @1041.36,278.76,2.5,4.48
+           generic @358,264,690,34
+            generic #wave:ph-pre @358,264,288.96,34
+            generic #wave:ph @646.96,264,2,34
              generic @644.96,264,6,4
-             generic @647.21,268,1.5,40
-            generic #wave:ph-post @648.96,264,399.04,44
-         generic @301,318,758,14
-          text @301,318,684.56,14 t="01:00"
-          text @985.56,318,73.44,14 t="-01:22 / 02:22"
-        text #wave-note @301,344,758,18 t="Paused at 42%"
-      generic @301,374,758,18
-       generic @301,374,758,18
-        text @301,374,7.31,18 t="•"
-        text @316.31,374,742.69,18 t="Peaks are 0 to 1; values under 0.05 are raised so every bar shows."
-      generic #waveform-basic:code @301,404,758,36
-       button #waveform-basic:code:header @301,404,758,36 lb="Code" tab
-        image #waveform-basic:code:header:chevron @313,415,14,14 deco
-        text @335,414,712,16 t="Code"
-       generic #waveform-basic:code:wrap @301,440,758,0
-     generic #waveform-tall @280,485,800,224
-      generic @301,506,758,42
-       heading @301,506,758,22 t="Taller, without a duration"
-       text @301,530,758,18 t="Without duration_secs the time labels are left out."
-      generic @301,560,758,80
-       generic @301,560,758,80
-        generic @301,560,758,80
-         slider #wave-tall @301,560,758,80 lb="Clip" tab
-          generic @312,600.5,736,1
-          generic @312,594.88,15.08,10.24
-          generic @329.58,591.68,15.08,16.64
-          generic @347.17,587.2,15.08,25.6
-          generic @364.75,582.4,15.08,35.2
-          generic @382.33,589.76,15.08,20.48
-          generic @399.92,586.56,15.08,26.88
-          generic @417.5,580.16,15.08,39.68
-          generic @435.08,573.12,15.08,53.76
-          generic @452.67,577.6,15.08,44.8
-          generic @470.25,584.64,15.08,30.72
-          generic @487.83,588.48,15.08,23.04
-          generic @505.42,582.72,15.08,34.56
-          generic @523,575.04,15.08,49.92
-          generic @540.58,571.2,15.08,57.6
-          generic @558.17,578.24,15.08,43.52
-          generic @575.75,585.92,15.08,28.16
-          generic @593.33,580.8,15.08,38.4
-          generic @610.92,575.68,15.08,48.64
-          generic @628.5,569.6,15.08,60.8
-          generic @646.08,573.76,15.08,52.48
-          generic @663.67,584,15.08,32
-          generic @681.25,592,15.08,16
-          generic @698.83,587.2,15.08,25.6
-          generic @716.42,579.52,15.08,40.96
-          generic @734,571.84,15.08,56.32
-          generic @751.58,576.96,15.08,46.08
-          generic @769.17,585.6,15.08,28.8
-          generic @786.75,587.84,15.08,24.32
-          generic @804.33,583.36,15.08,33.28
-          generic @821.92,576.32,15.08,47.36
-          generic @839.5,568.64,15.08,62.72
-          generic @857.08,572.48,15.08,55.04
-          generic @874.67,580.16,15.08,39.68
-          generic @892.25,590.4,15.08,19.2
-          generic @909.83,584.64,15.08,30.72
-          generic @927.42,579.2,15.08,41.6
-          generic @945,570.56,15.08,58.88
-          generic @962.58,575.04,15.08,49.92
-          generic @980.17,586.56,15.08,26.88
-          generic @997.75,582.08,15.08,35.84
-          generic @1015.33,589.12,15.08,21.76
-          generic @1032.92,594.24,15.08,11.52
-          generic @312,565,736,70
-           generic #wave-tall:ph-pre @312,565,587.2,70
-           generic #wave-tall:ph @899.2,565,2,70
-            generic @897.2,565,6,4
-            generic @899.45,569,1.5,66
-           generic #wave-tall:ph-post @901.2,565,146.8,70
-      generic #waveform-tall:code @301,652,758,36
-       button #waveform-tall:code:header @301,652,758,36 lb="Code" tab
-        image #waveform-tall:code:header:chevron @313,663,14,14 deco
-        text @335,662,712,16 t="Code"
-       generic #waveform-tall:code:wrap @301,688,758,0
+             generic @647.21,268,1.5,30
+            generic #wave:ph-post @648.96,264,399.04,34
+         generic @301,308,758,14
+          text @301,308,684.56,14 t="01:00"
+          text @985.56,308,73.44,14 t="-01:22 / 02:22"
+        text #wave-note @301,334,758,18 t="Paused at 42%"
+      generic @301,364,758,40
+       generic @301,364,758,18
+        text @301,364,7.31,18 t="•"
+        text @316.31,364,742.69,18 t="Peaks are 0 to 1; values under 0.05 are raised so every bar shows."
+       generic @301,386,758,18
+        text @301,386,7.31,18 t="•"
+        text @316.31,386,742.69,18 t="The peaks are pooled to 64 bars (bars(n) sets another count), keeping each stretch's loudest."
+      generic #waveform-basic:code @301,416,758,36
+       button #waveform-basic:code:header @301,416,758,36 lb="Code" tab
+        image #waveform-basic:code:header:chevron @313,427,14,14 deco
+        text @335,426,712,16 t="Code"
+       generic #waveform-basic:code:wrap @301,452,758,0
+     generic #waveform-tall @280,497,800,216
+      generic @301,518,758,42
+       heading @301,518,758,22 t="Taller, fewer bars, without a duration"
+       text @301,542,758,18 t="Without duration_secs the time labels are left out."
+      generic @301,572,758,72
+       generic @301,572,758,72
+        generic @301,572,758,72
+         slider #wave-tall @301,572,758,72 lb="Clip" tab
+          generic @312,608.5,736,1
+          generic @312,603.52,18.4,8.96
+           generic #wave-tall:bar:0:0 @319.95,603.52,2.5,8.96
+          generic @330.4,600.72,18.4,14.56
+           generic #wave-tall:bar:1:0 @338.35,600.72,2.5,14.56
+          generic @348.8,596.8,18.4,22.4
+           generic #wave-tall:bar:2:0 @356.75,596.8,2.5,22.4
+          generic @367.2,592.6,18.4,30.8
+           generic #wave-tall:bar:3:0 @375.15,592.6,2.5,30.8
+          generic @385.6,599.04,18.4,17.92
+           generic #wave-tall:bar:4:0 @393.55,599.04,2.5,17.92
+          generic @404,596.24,18.4,23.52
+           generic #wave-tall:bar:5:0 @411.95,596.24,2.5,23.52
+          generic @422.4,590.64,18.4,34.72
+           generic #wave-tall:bar:6:0 @430.35,590.64,2.5,34.72
+          generic @440.8,584.48,18.4,47.04
+           generic #wave-tall:bar:7:0 @448.75,584.48,2.5,47.04
+          generic @459.2,588.4,18.4,39.2
+           generic #wave-tall:bar:8:0 @467.15,588.4,2.5,39.2
+          generic @477.6,594.56,18.4,26.88
+           generic #wave-tall:bar:9:0 @485.55,594.56,2.5,26.88
+          generic @496,597.92,18.4,20.16
+           generic #wave-tall:bar:10:0 @503.95,597.92,2.5,20.16
+          generic @514.4,592.88,18.4,30.24
+           generic #wave-tall:bar:11:0 @522.35,592.88,2.5,30.24
+          generic @532.8,586.16,18.4,43.68
+           generic #wave-tall:bar:12:0 @540.75,586.16,2.5,43.68
+          generic @551.2,582.8,18.4,50.4
+           generic #wave-tall:bar:13:0 @559.15,582.8,2.5,50.4
+          generic @569.6,588.96,18.4,38.08
+           generic #wave-tall:bar:14:0 @577.55,588.96,2.5,38.08
+          generic @588,595.68,18.4,24.64
+           generic #wave-tall:bar:15:0 @595.95,595.68,2.5,24.64
+          generic @606.4,591.2,18.4,33.6
+           generic #wave-tall:bar:16:0 @614.35,591.2,2.5,33.6
+          generic @624.8,586.72,18.4,42.56
+           generic #wave-tall:bar:17:0 @632.75,586.72,2.5,42.56
+          generic @643.2,581.4,18.4,53.2
+           generic #wave-tall:bar:18:0 @651.15,581.4,2.5,53.2
+          generic @661.6,585.04,18.4,45.92
+           generic #wave-tall:bar:19:0 @669.55,585.04,2.5,45.92
+          generic @680,601,18.4,14
+           generic #wave-tall:bar:20:0 @687.95,601,2.5,14
+          generic @698.4,596.8,18.4,22.4
+           generic #wave-tall:bar:21:0 @706.35,596.8,2.5,22.4
+          generic @716.8,590.08,18.4,35.84
+           generic #wave-tall:bar:22:0 @724.75,590.08,2.5,35.84
+          generic @735.2,583.36,18.4,49.28
+           generic #wave-tall:bar:23:0 @743.15,583.36,2.5,49.28
+          generic @753.6,587.84,18.4,40.32
+           generic #wave-tall:bar:24:0 @761.55,587.84,2.5,40.32
+          generic @772,595.4,18.4,25.2
+           generic #wave-tall:bar:25:0 @779.95,595.4,2.5,25.2
+          generic @790.4,597.36,18.4,21.28
+           generic #wave-tall:bar:26:0 @798.35,597.36,2.5,21.28
+          generic @808.8,593.44,18.4,29.12
+           generic #wave-tall:bar:27:0 @816.75,593.44,2.5,29.12
+          generic @827.2,587.28,18.4,41.44
+           generic #wave-tall:bar:28:0 @835.15,587.28,2.5,41.44
+          generic @845.6,580.56,18.4,54.88
+           generic #wave-tall:bar:29:0 @853.55,580.56,2.5,54.88
+          generic @864,583.92,18.4,48.16
+           generic #wave-tall:bar:30:0 @871.95,583.92,2.5,48.16
+          generic @882.4,590.64,18.4,34.72
+           generic #wave-tall:bar:31:0 @890.35,590.64,2.5,34.72
+          generic @900.8,599.6,18.4,16.8
+           generic #wave-tall:bar:32:0 @908.75,599.6,2.5,16.8
+          generic @919.2,594.56,18.4,26.88
+           generic #wave-tall:bar:33:0 @927.15,594.56,2.5,26.88
+          generic @937.6,589.8,18.4,36.4
+           generic #wave-tall:bar:34:0 @945.55,589.8,2.5,36.4
+          generic @956,582.24,18.4,51.52
+           generic #wave-tall:bar:35:0 @963.95,582.24,2.5,51.52
+          generic @974.4,586.16,18.4,43.68
+           generic #wave-tall:bar:36:0 @982.35,586.16,2.5,43.68
+          generic @992.8,596.24,18.4,23.52
+           generic #wave-tall:bar:37:0 @1000.75,596.24,2.5,23.52
+          generic @1011.2,592.32,18.4,31.36
+           generic #wave-tall:bar:38:0 @1019.15,592.32,2.5,31.36
+          generic @1029.6,598.48,18.4,19.04
+           generic #wave-tall:bar:39:0 @1037.55,598.48,2.5,19.04
+          generic @312,577,736,62
+           generic #wave-tall:ph-pre @312,577,587.2,62
+           generic #wave-tall:ph @899.2,577,2,62
+            generic @897.2,577,6,4
+            generic @899.45,581,1.5,58
+           generic #wave-tall:ph-post @901.2,577,146.8,62
+      generic #waveform-tall:code @301,656,758,36
+       button #waveform-tall:code:header @301,656,758,36 lb="Code" tab
+        image #waveform-tall:code:header:chevron @313,667,14,14 deco
+        text @335,666,712,16 t="Code"
+       generic #waveform-tall:code:wrap @301,692,758,0

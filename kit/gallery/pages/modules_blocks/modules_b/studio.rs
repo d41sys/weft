@@ -227,59 +227,70 @@ pub fn zoom_pan(s: &App, cx: &Cx) -> El<App> {
 
 pub fn waveform(s: &App, cx: &Cx) -> El<App> {
     let so = &s.modules_blocks.modules_b.studio;
+    let mut player = stack(
+        cx,
+        [
+            Waveform::new("wave", "Voice memo", PEAKS, so.wave_pos)
+                .duration_secs(142.0)
+                .playing(so.wave_playing)
+                .on_toggle_play(|s: &mut App, _| {
+                    let so = sd(s);
+                    so.wave_playing = !so.wave_playing;
+                    so.wave_note = if so.wave_playing {
+                        "Playing".into()
+                    } else {
+                        format!("Paused at {:.0}%", so.wave_pos * 100.0)
+                    };
+                })
+                .on_seek(|s: &mut App, _, p| {
+                    let so = sd(s);
+                    so.wave_pos = p;
+                    so.wave_note = format!("Seek to {:.0}%", p * 100.0);
+                })
+                .build(cx),
+            readout(cx, "wave-note", so.wave_note.as_str()),
+        ],
+    );
+    if so.wave_playing {
+        // Playback: the clip moves on a quarter second at a time, and stops at its end. The
+        // timer is in the view only while it plays.
+        player = player.child(weft::el().key("wave-clock").on_interval(0.25, |s: &mut App| {
+            let so = sd(s);
+            so.wave_pos = (so.wave_pos + 0.25 / 142.0).min(1.0);
+            if so.wave_pos >= 1.0 {
+                so.wave_playing = false;
+                so.wave_note = "Ended".into();
+            }
+        }));
+    }
     DocPage::of("waveform")
         .example(
-            Example::new(
-                "waveform-basic",
-                "Voice memo",
-                stack(
-                    cx,
-                    [
-                        Waveform::new("wave", "Voice memo", PEAKS, so.wave_pos)
-                            .duration_secs(142.0)
-                            .playing(so.wave_playing)
-                            .on_toggle_play(|s: &mut App, _| {
-                                let so = sd(s);
-                                so.wave_playing = !so.wave_playing;
-                                so.wave_note = if so.wave_playing {
-                                    "Playing".into()
-                                } else {
-                                    format!("Paused at {:.0}%", so.wave_pos * 100.0)
-                                };
-                            })
-                            .on_seek(|s: &mut App, _, p| {
-                                let so = sd(s);
-                                so.wave_pos = p;
-                                so.wave_note = format!("Seek to {:.0}%", p * 100.0);
-                            })
-                            .build(cx),
-                        readout(cx, "wave-note", so.wave_note.as_str()),
-                    ],
-                ),
-            )
-            .description(
-                "Mirrored peaks with the played part in the accent; press or drag to seek.",
-            )
-            .code(
-                r#"Waveform::new("wave", "Voice memo", peaks, s.pos)
+            Example::new("waveform-basic", "Voice memo", player)
+                .description(
+                    "Thin rounded bars, the played part in the accent; while it plays the bars move with the sound. Press or drag to seek.",
+                )
+                .code(
+                    r#"Waveform::new("wave", "Voice memo", peaks, s.pos)
     .duration_secs(142.0)
     .playing(s.playing)
     .on_toggle_play(|s: &mut App, _| s.playing = !s.playing)
     .on_seek(|s: &mut App, _, p| s.pos = p)
     .build(cx)"#,
-            )
-            .note("Peaks are 0 to 1; values under 0.05 are raised so every bar shows."),
+                )
+                .note("Peaks are 0 to 1; values under 0.05 are raised so every bar shows.")
+                .note("The peaks are pooled to 64 bars (bars(n) sets another count), keeping each stretch's loudest."),
         )
         .example(
             Example::new(
                 "waveform-tall",
-                "Taller, without a duration",
+                "Taller, fewer bars, without a duration",
                 Waveform::<App>::new("wave-tall", "Clip", PEAKS.iter().rev().copied(), 0.8)
-                    .height(80.0)
+                    .height(72.0)
+                    .bars(40)
                     .build(cx),
             )
             .description("Without duration_secs the time labels are left out.")
-            .code(r#"Waveform::new("wave-tall", "Clip", peaks, 0.8).height(80.0).build(cx)"#),
+            .code(r#"Waveform::new("wave-tall", "Clip", peaks, 0.8).height(72.0).bars(40).build(cx)"#),
         )
         .build(s, cx)
 }

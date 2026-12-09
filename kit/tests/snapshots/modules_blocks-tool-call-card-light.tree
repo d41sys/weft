@@ -237,10 +237,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,91
+  generic #content-scroll @272,60,816,828 sc=0,0,0,290
    generic #content-top @272,60,816,0
-   generic @272,60,816,919
-    generic #page-tool-call-card @280,68,800,903
+   generic @272,60,816,1118
+    generic #page-tool-call-card @280,68,800,1102
      generic @280,68,800,92
       heading @280,68,800,34 t="ToolCallCard"
       text @280,110,800,22 t="One call of an AI tool: its status, its arguments and its output."
@@ -248,95 +248,145 @@ generic @0,0,1100,900
        generic @280,140,63.6,20
         text @289,143.5,45.6,13 t="Modules"
        text @351.6,142,149.6,16 t="weft_kit::ToolCallCard"
-     generic #tool-call-card-approval @280,184,800,316
-      generic @301,205,758,42
+     generic #tool-call-card-approval @280,184,800,402
+      generic @301,205,758,60
        heading @301,205,758,22 t="Waiting for approval"
-       text @301,229,758,18 t="A pending call shows Approve and Deny; the badge follows the status."
-      generic @301,259,758,142
-       region #tool @301,259,758,142 lb="Tool deploy_release"
-        generic @302,260,756,34
-         image @314,270.5,13,13 deco
-         text @335,270.5,557.3,13 t="deploy_release"
-         text @900.3,270.5,34,13 t="42 ms"
-         generic @942.3,267,108.7,20
-          text @951.3,270.5,90.7,13 t="Approval needed"
-        generic @302,294,756,1
-        generic @302,295,756,56
-         generic @314,307,732,13
-          text @314,307,36,13 t="Args"
-          text @358,307,688,13 t="target = \"macos-arm64\", strip = true"
-         generic @314,326,732,13
-          text @314,326,36,13 t="Out"
-          text @358,326,688,13 t="Ready to publish the signed bundle."
-        generic @302,351,756,1
-        generic @302,352,756,48
-         text @314,369.5,586.46,13 t="Allow this tool call?"
-         button #tool:deny @908.46,360,57.69,32 lb="Deny" tab
-          text @921.46,368,31.69,16 t="Deny"
-         button #tool:approve @974.15,360,75.85,32 lb="Approve" tab
-          text @986.15,368,51.85,16 t="Approve"
-      generic @301,413,758,18
-       generic @301,413,758,18
-        text @301,413,6.06,18 t="•"
-        text @315.06,413,743.94,18 t="The decision buttons only show while the status is Pending."
-      generic #tool-call-card-approval:code @301,443,758,36
-       button #tool-call-card-approval:code:header @301,443,758,36 lb="Code" tab
-        image #tool-call-card-approval:code:header:chevron @313,454,14,14 deco
-        text @335,453,712,16 t="Code"
-       generic #tool-call-card-approval:code:wrap @301,479,758,0
-     generic #tool-call-card-states @280,524,800,447
-      generic @301,545,758,42
-       heading @301,545,758,22 t="Every status"
-       text @301,569,758,18 t="Running, Done and Error, each in its tone."
-      generic @301,599,758,303
-       generic @301,599,758,303
-        region #tool-running @301,599,758,93 lb="Tool deploy_release"
-         generic @302,600,756,34
-          image @314,610.5,13,13 deco
-          text @335,610.5,604.09,13 t="deploy_release"
-          text @947.09,610.5,34,13 t="42 ms"
-          generic @989.09,607,61.91,20
-           text @998.09,610.5,43.91,13 t="Running"
-         generic @302,634,756,1
-         generic @302,635,756,56
-          generic @314,647,732,13
-           text @314,647,36,13 t="Args"
-           text @358,647,688,13 t="target = \"macos-arm64\", strip = true"
-          generic @314,666,732,13
-           text @314,666,36,13 t="Out"
-           text @358,666,688,13 t="Uploading…"
-        region #tool-done @301,704,758,93 lb="Tool deploy_release"
-         generic @302,705,756,34
-          image @314,715.5,13,13 deco
-          text @335,715.5,620.05,13 t="deploy_release"
-          text @963.05,715.5,34,13 t="42 ms"
-          generic @1005.05,712,45.95,20
-           text @1014.05,715.5,27.95,13 t="Done"
-         generic @302,739,756,1
-         generic @302,740,756,56
-          generic @314,752,732,13
-           text @314,752,36,13 t="Args"
-           text @358,752,688,13 t="target = \"macos-arm64\", strip = true"
-          generic @314,771,732,13
-           text @314,771,36,13 t="Out"
-           text @358,771,688,13 t="Signed and verified the bundle."
-        region #tool-error @301,809,758,93 lb="Tool deploy_release"
-         generic @302,810,756,34
-          image @314,820.5,13,13 deco
-          text @335,820.5,616.19,13 t="deploy_release"
-          text @959.19,820.5,34,13 t="42 ms"
-          generic @1001.19,817,49.81,20
-           text @1010.19,820.5,31.81,13 t="Failed"
-         generic @302,844,756,1
-         generic @302,845,756,56
-          generic @314,857,732,13
-           text @314,857,36,13 t="Args"
-           text @358,857,688,13 t="target = \"macos-arm64\", strip = true"
-          generic @314,876,732,13
-           text @314,876,36,13 t="Out"
-           text @358,876,688,13 t="Denied by the reviewer."
-      generic #tool-call-card-states:code @301,914,758,36
-       button #tool-call-card-states:code:header @301,914,758,36 lb="Code" tab
-        image #tool-call-card-states:code:header:chevron @313,925,14,14 deco
-        text @335,924,712,16 t="Code"
-       generic #tool-call-card-states:code:wrap @301,950,758,0
+       text @301,229,758,36 t="A pending call shows Approve and Deny. Approve runs it: a spinner, the output shimmering, then a check that pops. Deny fails it with a shake."
+      generic @301,277,758,188
+       generic @301,277,758,188
+        region #tool @301,277,758,144 lb="Tool deploy_release"
+         generic @302,278,756,36
+          image @314,289.5,13,13 deco
+          text @335,289.5,532.3,13 t="deploy_release"
+          text @875.3,289.5,34,13 t="42 ms"
+          generic #tool:mark:Pending @917.3,288,16,16
+           generic #tool:mark:Pending:dot @919.3,290,12,12
+            generic #tool:mark:Pending:dot:halo @921.93,292.63,6.74,6.74
+            generic @922.3,293,6,6
+          generic #tool:status @941.3,286,108.7,20
+           text @950.3,289.5,90.7,13 t="Approval needed"
+         generic @302,314,756,1
+         generic #tool:body @302,315,756,56
+          generic @314,327,732,13
+           text @314,327,36,13 t="Args"
+           text @358,327,688,13 t="target = \"macos-arm64\", strip = true"
+          generic @314,346,732,13
+           text @314,346,36,13 t="Out"
+           text #tool:out:Pending @358,346,688,13 t="Ready to publish the signed bundle."
+         generic @302,371,756,1
+         generic #tool:decide @302,372,756,48
+          text @314,389.5,586.46,13 t="Allow this tool call?"
+          button #tool:deny @908.46,380,57.69,32 lb="Deny" tab
+           text @921.46,388,31.69,16 t="Deny"
+          button #tool:approve @974.15,380,75.85,32 lb="Approve" tab
+           text @986.15,388,51.85,16 t="Approve"
+        generic @301,433,758,32
+         button #tool-reset @301,433,85.13,32 lb="Run again" dis
+          text @313,441,61.13,16 t="Run again" dis
+         text #tool-readout @402.13,440,95.45,18 t="Status: Pending"
+      generic @301,477,758,40
+       generic @301,477,758,18
+        text @301,477,6.06,18 t="•"
+        text @315.06,477,743.94,18 t="The decision buttons only show while the status is Pending."
+       generic @301,499,758,18
+        text @301,499,6.06,18 t="•"
+        text @315.06,499,743.94,18 t="The edge of the card takes the status's tone; the card eases to its new height."
+      generic #tool-call-card-approval:code @301,529,758,36
+       button #tool-call-card-approval:code:header @301,529,758,36 lb="Code" tab
+        image #tool-call-card-approval:code:header:chevron @313,540,14,14 deco
+        text @335,539,712,16 t="Code"
+       generic #tool-call-card-approval:code:wrap @301,565,758,0
+     generic #tool-call-card-states @280,610,800,560
+      generic @301,631,758,42
+       heading @301,631,758,22 t="Every status"
+       text @301,655,758,18 t="Pending, Running, Done and Error, each with its mark and its tone."
+      generic @301,685,758,416
+       generic @301,685,758,416
+        region #tool-pending @301,685,758,95 lb="Tool deploy_release"
+         generic @302,686,756,36
+          image @314,697.5,13,13 deco
+          text @335,697.5,532.3,13 t="deploy_release"
+          text @875.3,697.5,34,13 t="42 ms"
+          generic #tool-pending:mark:Pending @917.3,696,16,16
+           generic #tool-pending:mark:Pending:dot @919.3,698,12,12
+            generic #tool-pending:mark:Pending:dot:halo @921.93,700.63,6.74,6.74
+            generic @922.3,701,6,6
+          generic #tool-pending:status @941.3,694,108.7,20
+           text @950.3,697.5,90.7,13 t="Approval needed"
+         generic @302,722,756,1
+         generic #tool-pending:body @302,723,756,56
+          generic @314,735,732,13
+           text @314,735,36,13 t="Args"
+           text @358,735,688,13 t="target = \"macos-arm64\", strip = true"
+          generic @314,754,732,13
+           text @314,754,36,13 t="Out"
+           text #tool-pending:out:Pending @358,754,688,13 t="Ready to publish the signed bundle."
+        region #tool-running @301,792,758,95 lb="Tool deploy_release"
+         generic @302,793,756,36
+          image @314,804.5,13,13 deco
+          text @335,804.5,579.09,13 t="deploy_release"
+          text @922.09,804.5,34,13 t="42 ms"
+          generic #tool-running:mark:Running @964.09,803,16,16
+           progressbar #tool-running:mark:Running:spin @965.09,804,14,14 lb="Running"
+            generic @970.69,804,2.8,2.8
+            generic @974.65,805.64,2.8,2.8
+            generic @976.29,809.6,2.8,2.8
+            generic @974.65,813.56,2.8,2.8
+            generic @970.69,815.2,2.8,2.8
+            generic @966.73,813.56,2.8,2.8
+            generic @965.09,809.6,2.8,2.8
+            generic @966.73,805.64,2.8,2.8
+          generic #tool-running:status @988.09,801,61.91,20
+           text @997.09,804.5,43.91,13 t="Running"
+         generic @302,829,756,1
+         generic #tool-running:body @302,830,756,56
+          generic @314,842,732,13
+           text @314,842,36,13 t="Args"
+           text @358,842,688,13 t="target = \"macos-arm64\", strip = true"
+          generic @314,861,732,13
+           text @314,861,36,13 t="Out"
+           generic #tool-running:out @358,861,688,13
+            text @358,861,688,13 t="Uploading the signed bundle…"
+            generic #tool-running:out:glow @539.7,861,66,13
+             text #tool-running:out:glow:words @358,861,159.52,13 t="Uploading the signed bundle…"
+            generic #tool-running:out:band @556.2,861,33,13
+             text #tool-running:out:band:words @358,861,159.52,13 t="Uploading the signed bundle…"
+        region #tool-done @301,899,758,95 lb="Tool deploy_release"
+         generic @302,900,756,36
+          image @314,911.5,13,13 deco
+          text @335,911.5,595.05,13 t="deploy_release"
+          text @938.05,911.5,34,13 t="42 ms"
+          generic #tool-done:mark:Done @980.05,910,16,16
+           image @980.55,910.5,15,15 deco
+          generic #tool-done:status @1004.05,908,45.95,20
+           text @1013.05,911.5,27.95,13 t="Done"
+         generic @302,936,756,1
+         generic #tool-done:body @302,937,756,56
+          generic @314,949,732,13
+           text @314,949,36,13 t="Args"
+           text @358,949,688,13 t="target = \"macos-arm64\", strip = true"
+          generic @314,968,732,13
+           text @314,968,36,13 t="Out"
+           text #tool-done:out:Done @358,968,688,13 t="Signed and verified the bundle."
+        region #tool-error @301,1006,758,95 lb="Tool deploy_release"
+         generic @302,1007,756,36
+          image @314,1018.5,13,13 deco
+          text @335,1018.5,591.19,13 t="deploy_release"
+          text @934.19,1018.5,34,13 t="42 ms"
+          generic #tool-error:mark:Error @976.19,1017,16,16
+           image @976.69,1017.5,15,15 deco
+          generic #tool-error:status @1000.19,1015,49.81,20
+           text @1009.19,1018.5,31.81,13 t="Failed"
+         generic @302,1043,756,1
+         generic #tool-error:body @302,1044,756,56
+          generic @314,1056,732,13
+           text @314,1056,36,13 t="Args"
+           text @358,1056,688,13 t="target = \"macos-arm64\", strip = true"
+          generic @314,1075,732,13
+           text @314,1075,36,13 t="Out"
+           text #tool-error:out:Error @358,1075,688,13 t="Denied by the reviewer."
+      generic #tool-call-card-states:code @301,1113,758,36
+       button #tool-call-card-states:code:header @301,1113,758,36 lb="Code" tab
+        image #tool-call-card-states:code:header:chevron @313,1124,14,14 deco
+        text @335,1123,712,16 t="Code"
+       generic #tool-call-card-states:code:wrap @301,1149,758,0

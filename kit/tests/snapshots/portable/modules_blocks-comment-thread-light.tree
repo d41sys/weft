@@ -239,8 +239,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,826
-    generic #page-comment-thread @280,68,800,810
+   generic @272,60,816,828
+    generic #page-comment-thread @280,68,800,812
      generic @280,68,800,92
       heading @280,68,800,34 t="CommentThread"
       text @280,110,800,22 t="Comments in a thread, with avatars, a resolved mark and reactions."
@@ -248,19 +248,19 @@ generic @0,0,1100,900
        generic @280,140,63.26,20
         text @289,143,45.26,14 t="Modules"
        text @351.26,142,133.57,16 t="weft_kit::CommentThread"
-     generic #comment-thread-basic @280,184,800,387
+     generic #comment-thread-basic @280,184,800,389
       generic @301,205,758,42
        heading @301,205,758,22 t="Thread with reactions"
        text @301,229,758,18 t="Comments with initials avatars, a reaction bar, Resolve, and a reply field."
-      generic @301,259,758,213
-       group #thread @301,259,520,213 lb="Comments"
+      generic @301,259,758,215
+       group #thread @301,259,520,215 lb="Comments"
         generic @302,260,518,36
          text @314,271,422.57,14 t="2 comments"
          button #thread:resolve @736.57,266,77.43,24 lb="Resolve" ck=false tab
           image @744.57,271,14,14 deco
           text @764.57,271,41.43,14 t="Resolve"
         generic @302,296,518,1
-        generic @302,297,518,174
+        generic @302,297,518,176
          generic @314,309,494,30
           image @314,309,26,26 lb="Linh Tran"
            generic @314,309,26,26
@@ -279,57 +279,60 @@ generic @0,0,1100,900
             text @348,349,43.65,14 t="Kai Sato"
             text @397.65,349,39.07,14 t="6m ago"
            text @348,365,460,14 t="Checked the insets on every card: they are even on all four sides."
-         generic #thread:rx @314,389,494,24
-          button #thread:rx:rocket @314,389,43.63,24 lb="Ship (5)" ck tab
-           image @324,395,12,12 deco
-           text @341,394,6.63,14 t="5"
-          button #thread:rx:zap @363.63,389,43.9,24 lb="Fast (3)" ck=false tab
-           image @373.63,395,12,12 deco
-           text @390.63,394,6.9,14 t="3"
-          button #thread:rx:check @413.53,389,44.22,24 lb="LGTM (4)" ck tab
-           image @423.53,395,12,12 deco
-           text @440.53,394,7.22,14 t="4"
-         generic @314,423,494,36
-          textbox #thread:reply @325,424,447,34 lb="Reply" v="" ph="Write a reply…" tab sc=0,0,0,0 end
-          button #thread:send @778,429,24,24 lb="Send" dis
-           image @783,434,14,14 deco dis
-      generic @301,484,758,18
-       generic @301,484,758,18
-        text @301,484,7.31,18 t="•"
-        text @316.31,484,742.69,18 t="Leave out reactions and the bar is not drawn."
-      generic #comment-thread-basic:code @301,514,758,36
-       button #comment-thread-basic:code:header @301,514,758,36 lb="Code" tab
-        image #comment-thread-basic:code:header:chevron @313,525,14,14 deco
-        text @335,524,712,16 t="Code"
-       generic #comment-thread-basic:code:wrap @301,550,758,0
-     generic #comment-thread-resolved @280,595,800,283
-      generic @301,616,758,42
-       heading @301,616,758,22 t="Resolved"
-       text @301,640,758,18 t="A resolved thread wears its badge; there are no reactions here."
-      generic @301,670,758,139
-       group #thread-resolved @301,670,520,139 lb="Comments"
-        generic @302,671,518,36
-         text @314,682,415.77,14 t="1 comment"
-         button #thread-resolved:resolve @729.77,677,84.23,24 lb="Resolve" ck tab
-          image @737.77,682,14,14 deco
-          text @757.77,682,48.23,14 t="Resolved"
-        generic @302,707,518,1
-        generic @302,708,518,100
-         generic @314,720,494,30
-          image @314,720,26,26 lb="Ada"
-           generic @314,720,26,26
-            text @323,726,8,14 t="A"
-          generic @348,720,460,30
-           generic @348,720,460,14
-            text @348,720,21.02,14 t="Ada"
-            text @375.02,720,36.06,14 t="2d ago"
-           text @348,736,460,14 t="Fixed in #212."
-         generic @314,760,494,36
-          textbox #thread-resolved:reply @325,761,447,34 lb="Reply" v="" ph="Write a reply…" tab sc=0,0,0,0 end
-          button #thread-resolved:send @778,766,24,24 lb="Send" dis
-           image @783,771,14,14 deco dis
-      generic #comment-thread-resolved:code @301,821,758,36
-       button #comment-thread-resolved:code:header @301,821,758,36 lb="Code" tab
-        image #comment-thread-resolved:code:header:chevron @313,832,14,14 deco
-        text @335,831,712,16 t="Code"
-       generic #comment-thread-resolved:code:wrap @301,857,758,0
+         generic #thread:rx @314,389,494,26
+          button #thread:rx:rocket @314,389,45.74,26 lb="Ship (5)" tab
+           image #thread:rx:rocket:icon:1 @324,395,14,14 deco
+           generic @343,394.5,6.74,15
+            text #thread:rx:rocket:n:5 @343,395,6.74,14 t="5"
+          button #thread:rx:zap @365.74,389,46,26 lb="Fast (3)" tab
+           image #thread:rx:zap:icon:0 @375.74,395,14,14 deco
+           generic @394.74,394.5,7,15
+            text #thread:rx:zap:n:3 @394.74,395,7,14 t="3"
+          button #thread:rx:check @417.73,389,46.33,26 lb="LGTM (4)" tab
+           image #thread:rx:check:icon:1 @427.73,395,14,14 deco
+           generic @446.73,394.5,7.33,15
+            text #thread:rx:check:n:4 @446.73,395,7.33,14 t="4"
+         generic @314,425,494,36
+          textbox #thread:reply @325,426,447,34 lb="Reply" v="" ph="Write a reply…" tab sc=0,0,0,0 end
+          button #thread:send @778,431,24,24 lb="Send" dis
+           image @783,436,14,14 deco dis
+      generic @301,486,758,18
+       generic @301,486,758,18
+        text @301,486,7.31,18 t="•"
+        text @316.31,486,742.69,18 t="Leave out reactions and the bar is not drawn."
+      generic #comment-thread-basic:code @301,516,758,36
+       button #comment-thread-basic:code:header @301,516,758,36 lb="Code" tab
+        image #comment-thread-basic:code:header:chevron @313,527,14,14 deco
+        text @335,526,712,16 t="Code"
+       generic #comment-thread-basic:code:wrap @301,552,758,0
+     generic #comment-thread-resolved @280,597,800,283
+      generic @301,618,758,42
+       heading @301,618,758,22 t="Resolved"
+       text @301,642,758,18 t="A resolved thread wears its badge; there are no reactions here."
+      generic @301,672,758,139
+       group #thread-resolved @301,672,520,139 lb="Comments"
+        generic @302,673,518,36
+         text @314,684,415.77,14 t="1 comment"
+         button #thread-resolved:resolve @729.77,679,84.23,24 lb="Resolve" ck tab
+          image @737.77,684,14,14 deco
+          text @757.77,684,48.23,14 t="Resolved"
+        generic @302,709,518,1
+        generic @302,710,518,100
+         generic @314,722,494,30
+          image @314,722,26,26 lb="Ada"
+           generic @314,722,26,26
+            text @323,728,8,14 t="A"
+          generic @348,722,460,30
+           generic @348,722,460,14
+            text @348,722,21.02,14 t="Ada"
+            text @375.02,722,36.06,14 t="2d ago"
+           text @348,738,460,14 t="Fixed in #212."
+         generic @314,762,494,36
+          textbox #thread-resolved:reply @325,763,447,34 lb="Reply" v="" ph="Write a reply…" tab sc=0,0,0,0 end
+          button #thread-resolved:send @778,768,24,24 lb="Send" dis
+           image @783,773,14,14 deco dis
+      generic #comment-thread-resolved:code @301,823,758,36
+       button #comment-thread-resolved:code:header @301,823,758,36 lb="Code" tab
+        image #comment-thread-resolved:code:header:chevron @313,834,14,14 deco
+        text @335,833,712,16 t="Code"
+       generic #comment-thread-resolved:code:wrap @301,859,758,0

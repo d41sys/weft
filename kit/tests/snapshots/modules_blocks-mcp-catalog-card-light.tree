@@ -1,4 +1,4 @@
-generic @0,0,1100,900
+generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft kit"
@@ -221,7 +221,7 @@ generic @0,0,1100,900
      text @31,3163,188,16 t="Blocks"
      image @227,3164,14,14 deco
     generic #nav:group:blocks:wrap @21,3189,230,0
- generic #content @272,12,816,876
+ generic #content @272,12,816,876 hov
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,672,18 t="Modules / McpCatalogCard"
    radiogroup #theme @952,14,92,32 lb="Appearance"
@@ -237,10 +237,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,485
-    generic #page-mcp-catalog-card @280,68,800,469
+   generic @272,60,816,485 hov
+    generic #page-mcp-catalog-card @280,68,800,469 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="McpCatalogCard"
       text @280,110,800,22 t="The MCP tools an agent may call, each with its call and a check to run."
@@ -248,17 +248,17 @@ generic @0,0,1100,900
        generic @280,140,63.6,20
         text @289,143.5,45.6,13 t="Modules"
        text @351.6,142,163.2,16 t="weft_kit::McpCatalogCard"
-     generic #mcp-catalog-card-basic @280,184,800,353
+     generic #mcp-catalog-card-basic @280,184,800,353 hov
       generic @301,205,758,42
        heading @301,205,758,22 t="Tool registry"
        text @301,229,758,18 t="The tools an agent may call: pick one to see its call, and verify it to show its QA result."
-      generic @301,259,758,209
-       generic @301,259,758,209
-        region #mcp @301,259,758,179 lb="MCP design system catalog"
-         generic @318,276,205,104
-          button #mcp-tool-0 @318,276,205,32 lb="Inspect MCP tool get_design_tokens" ck tab
+      generic @301,259,758,209 hov
+       generic @301,259,758,209 hov
+        region #mcp @301,259,758,179 lb="MCP design system catalog" hov
+         generic @318,276,205,104 hov
+          button #mcp-tool-0 @318,276,205,32 lb="Inspect MCP tool get_design_tokens" ck hov tab
            image @330,285,14,14 deco
-           text @350,284,118.55,16 t="get_design_tokens"
+           text @350,284,118.55,16 t="get_design_tokens" hov
           button #mcp-tool-1 @318,312,205,32 lb="Inspect MCP tool scaffold_screen" ck=false tab
            image @330,321,14,14 deco
            text @350,320,99.74,16 t="scaffold_screen"

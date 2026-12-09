@@ -28,6 +28,10 @@ snapshot modules_blocks-reasoning-card-light
 press reason:toggle
 settle
 expect-a11y reason:toggle states contains expanded
+# The live card moves on a step at a time.
+press reason-next
+settle
+expect reason-readout text = "2 of 3 done"
 
 # ToolCallCard: Approve settles the call; the buttons go.
 press nav:/modules/tool-call-card
@@ -46,6 +50,11 @@ snapshot modules_blocks-source-citation-light
 press cite-3
 settle
 expect cite-note text = "Source [3]"
+# Resting on a chip previews its source.
+hover cite-2
+tick 1000
+settle
+expect cite-2:preview:card w > 200
 
 # InlineCitationCard: chips and arrows page through the sources.
 press nav:/modules/inline-citation-card
@@ -68,6 +77,10 @@ expect handoff-readout text = "Decision: Pending"
 press handoff-accept
 settle
 expect handoff-readout text = "Decision: Accepted"
+expect-missing handoff-accept
+press handoff-reset
+settle
+expect handoff-accept w > 10
 
 # AgentFleet: a row is watched on press.
 press nav:/modules/agent-fleet
