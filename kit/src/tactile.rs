@@ -2,7 +2,7 @@
 //! [`BloomMenu`], [`WheelPicker`], [`WaveSlider`], [`CardFolder`], [`DownloadButton`],
 //! [`HoldToConfirm`], [`RankingChart`], and [`MicroActionBar`].
 
-use std::f32::consts::{FRAC_PI_2, PI, TAU};
+use std::f32::consts::PI;
 use std::rc::Rc;
 
 use weft::{
@@ -11,6 +11,7 @@ use weft::{
 };
 
 use crate::card::{CardStyle, card_frame};
+use crate::look::mark_in;
 use crate::choice::Tone;
 use crate::look::{
     Action, Handler, Press, Pressing, expand_spring, gentle, held, held_surface, hover,
@@ -935,21 +936,25 @@ impl RankingEntry {
     }
 }
 
-/// Medal-ranked horizontal leaderboard chart with `#1/#2/#3` rank badges,
-/// initials avatars, proportional bars, and fixed-width right-aligned readouts.
+/// Ranked horizontal leaderboard: a rank numeral, an initials avatar, the name over a bar
+/// measured against the leader, and a right-aligned readout. Rows are keyed by name, so when
+/// the order changes between frames each row slides to its new place.
 pub struct RankingChart {
     key: Key,
+    label: String,
     entries: Vec<RankingEntry>,
 }
 
 impl RankingChart {
-    /// Creates a ranking chart from ordered `entries`.
+    /// Creates a ranking chart named `label` from ordered `entries`.
     pub fn new(
         key: impl Into<Key>,
+        label: impl Into<String>,
         entries: impl IntoIterator<Item = RankingEntry>,
     ) -> RankingChart {
         RankingChart {
             key: key.into(),
+            label: label.into(),
             entries: entries.into_iter().collect(),
         }
     }
@@ -958,6 +963,7 @@ impl RankingChart {
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
+        let k = self.key.as_str().to_owned();
         let max_s = self
             .entries
             .iter()
@@ -965,58 +971,58 @@ impl RankingChart {
             .fold(0.0_f64, f64::max)
             .max(1e-6);
 
-        let mut list = col().w_full().gap(8.0);
+        let mut list = col().w_full().gap(10.0);
         for (i, entry) in self.entries.into_iter().enumerate() {
-            let ratio = (entry.score / max_s).clamp(0.06, 1.0) as f32;
-            let colr = tone_color(t, entry.tone);
-            let rank_tone = match i {
-                0 => Tone::Warning,
-                1 => Tone::Accent,
-                _ => Tone::Neutral,
-            };
+            let ratio = (entry.score / max_s).clamp(0.02, 1.0) as f32;
+            let lead = i == 0;
             list = list.child(
                 row()
+                    .key(format!("{k}:row:{}", entry.name))
+                    .role(Role::ListItem)
+                    .label(format!("{}. {}: {}", i + 1, entry.name, entry.readout))
                     .w_full()
                     .align(Align::Center)
-                    .gap(8.0)
+                    .gap(10.0)
+                    .animate(gentle(t))
                     .child(
-                        row()
-                            .size(22.0, 22.0)
+                        text(format!("{:02}", i + 1))
+                            .w(20.0)
                             .shrink(0.0)
-                            .center()
-                            .radius(t.radii.small)
-                            .fill(tone_tint(t, rank_tone))
-                            .child(
-                                text(format!("#{}", i + 1))
-                                    .family(Family::Mono)
-                                    .font_size(t.text.xs.size)
-                                    .weight(t.text.weight.bold)
-                                    .color(tone_ink(t, rank_tone)),
-                            ),
+                            .family(Family::Mono)
+                            .font_size(t.text.xs.size)
+                            .weight(if lead {
+                                t.text.weight.semibold
+                            } else {
+                                t.text.weight.medium
+                            })
+                            .color(if lead { c.text_strong } else { c.text_muted }),
                     )
                     .child(
                         row()
-                            .size(24.0, 24.0)
+                            .size(28.0, 28.0)
                             .shrink(0.0)
                             .center()
                             .radius(t.radii.pill)
-                            .fill(tone_tint(t, entry.tone))
+                            .fill(c.sunken)
+                            .border(1.0, c.line)
                             .child(
                                 text(derive_initials(&entry.name))
                                     .font_size(t.text.xs.size)
-                                    .weight(t.text.weight.bold)
-                                    .color(tone_ink(t, entry.tone)),
+                                    .weight(t.text.weight.semibold)
+                                    .color(c.text_body),
                             ),
                     )
                     .child(
                         col()
+                            .w(0.0)
                             .grow(1.0)
-                            .gap(4.0)
+                            .gap(6.0)
                             .child(
                                 text(entry.name)
-                                    .font_size(t.text.xs.size)
-                                    .weight(t.text.weight.semibold)
-                                    .color(c.text_strong),
+                                    .font_size(t.text.sm.size)
+                                    .weight(t.text.weight.medium)
+                                    .color(c.text_strong)
+                                    .wrap(false),
                             )
                             .child(
                                 row()
@@ -1030,37 +1036,36 @@ impl RankingChart {
                                             .grow(ratio)
                                             .h_full()
                                             .radius(t.radii.pill)
-                                            .fill(colr)
-                                            .animate(gentle(t)),
+                                            .fill(tone_color(t, entry.tone))
+                                            .animate(gentle(t))
+                                            .enter(mark_in(t, i, -12.0, 0.0)),
                                     )
                                     .child(el().w(0.0).grow((1.0 - ratio).max(0.0001))),
                             ),
                     )
                     .child(
                         text(entry.readout)
-                            .w(62.0)
+                            .w(72.0)
                             .shrink(0.0)
                             .text_align(TextAlign::End)
                             .family(Family::Mono)
-                            .font_size(t.text.xs.size)
+                            .font_size(t.text.sm.size)
                             .weight(t.text.weight.semibold)
-                            .color(c.text_strong),
+                            .color(c.text_strong)
+                            .wrap(false),
                     ),
             );
         }
-
-        // Keep FRAC_PI_2 & TAU cleanly referenced
-        let _ = (FRAC_PI_2, TAU);
 
         card_frame(
             t,
             CardStyle::Panel,
             col()
                 .key(self.key)
-                .role(Role::Image)
-                .label("Ranking chart")
+                .role(Role::List)
+                .label(self.label)
                 .w_full()
-                .pad(12.0)
+                .pad(t.spacing.s4)
                 .child(list),
         )
     }

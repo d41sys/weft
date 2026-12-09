@@ -186,36 +186,39 @@ pub fn bar_chart(s: &App, cx: &Cx) -> El<App> {
 
 pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
     let d = &s.forms_data.data;
-    let curve = Segmented::new(
-        "line-chart-curve",
-        "Curve",
-        ["Straight", "Smooth", "Stepped"],
-    )
-    .selected(Some(d.line_curve))
-    .on_select(|s: &mut App, _, i| {
-        st(s).line_curve = i;
-        say(
-            s,
-            "line-chart",
-            format!("Curve: {}", ["Straight", "Smooth", "Stepped"][i]),
-        );
-    })
-    .build(cx);
+    const CURVES: [&str; 3] = ["Smooth", "Straight", "Stepped"];
+    let curve = Segmented::new("line-chart-curve", "Curve", CURVES)
+        .selected(Some(d.line_curve))
+        .on_select(|s: &mut App, _, i| {
+            st(s).line_curve = i;
+            say(s, "line-chart", format!("Curve: {}", CURVES[i]));
+        })
+        .build(cx);
     let chart = LineChart::new(
         "line-chart-demo",
         "Frame throughput",
         [
             LineSeries::new(
                 "Metal FPS",
-                [112.0, 118.0, 120.0, 116.0, 119.8, 120.0, 117.0],
+                [
+                    104.0, 112.0, 118.0, 120.0, 116.0, 119.8, 120.0, 117.0, 109.0, 114.0, 119.0,
+                    120.0,
+                ],
             )
             .area(true),
-            LineSeries::new("CPU headroom", [84.0, 90.0, 96.0, 88.0, 97.0, 98.0, 92.0]),
+            LineSeries::new(
+                "CPU headroom",
+                [
+                    72.0, 84.0, 90.0, 96.0, 88.0, 97.0, 98.0, 92.0, 80.0, 86.0, 94.0, 99.0,
+                ],
+            ),
         ],
     )
-    .x_labels(["0s", "1s", "2s", "3s", "4s", "5s", "6s"])
-    .size(640.0, 200.0)
-    .smooth(d.line_curve == 1)
+    .x_labels([
+        "0s", "5s", "10s", "15s", "20s", "25s", "30s", "35s", "40s", "45s", "50s", "55s",
+    ])
+    .height(220.0)
+    .smooth(d.line_curve == 0)
     .stepped(d.line_curve == 2)
     .hidden(d.line_hidden.iter().copied())
     .on_toggle(|s: &mut App, _, i| {
@@ -238,45 +241,50 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
                     .gap(t.spacing.s3)
                     .child(curve)
                     .child(chart)
-                    .child(note(s, cx, "line-chart", "Pick a curve, or click a point.")),
+                    .child(note(s, cx, "line-chart", "Pick a curve, or hover and click the plot.")),
             )
             .description("One line per series over shared x labels; a series can fill the area under it.")
             .code(
                 r#"LineChart::new("fps", "Frame throughput", [
-    LineSeries::new("Metal FPS", [112.0, 118.0, 120.0, 116.0]).area(true),
-    LineSeries::new("CPU headroom", [84.0, 90.0, 96.0, 88.0]),
+    LineSeries::new("Metal FPS", [104.0, 112.0, 118.0, 120.0]).area(true),
+    LineSeries::new("CPU headroom", [72.0, 84.0, 90.0, 96.0]),
 ])
-.x_labels(["0s", "1s", "2s", "3s"])
-.size(640.0, 200.0)
-.smooth(true) // or .stepped(true)
+.x_labels(["0s", "5s", "10s", "15s"])
+.height(220.0)
+.smooth(true) // the default; .smooth(false) is straight, .stepped(true) steps
 .active(s.hover)
 .on_hover(|s: &mut App, _, idx| s.hover = idx)
 .build(cx)"#,
             )
-            .note("The hovered x shows every series' value at once.")
+            .note("The chart fills the width it is given; the height is the data theme's unless set.")
+            .note("The crosshair glides between samples and the legend writes every series' value under it; idle, it writes the latest.")
+            .note("Smooth curves never overshoot their values, so a peak stays a peak.")
             .note("With on_toggle each legend entry hides and shows its series; toggle_hidden flips one in a set."),
         )
         .example(
             Example::new(
                 "line-chart-single",
-                "One series, thick stroke",
+                "One series in a card",
                 LineChart::new(
                     "line-chart-stroke",
                     "Active users",
                     [LineSeries::new("Users", [12.0, 18.0, 15.0, 24.0, 31.0, 29.0, 38.0])
-                        .color(t.colors.success)],
+                        .area(true)],
                 )
+                .title("Active users")
+                .description("Last seven days")
                 .x_labels(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
-                .size(640.0, 160.0)
-                .stroke_width(3.0)
-                .smooth(true)
+                .height(160.0)
+                .stroke_width(2.5)
                 .build(cx),
             )
             .code(r#"LineChart::new("users", "Active users", [
-    LineSeries::new("Users", values).color(c.success),
+    LineSeries::new("Users", values).area(true),
 ])
-.stroke_width(3.0)
-.smooth(true)
+.title("Active users")
+.description("Last seven days")
+.height(160.0)
+.stroke_width(2.5)
 .build(cx)"#),
         )
         .build(s, cx)

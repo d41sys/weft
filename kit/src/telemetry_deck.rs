@@ -15,9 +15,10 @@ use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::dataviz_charts::{StackedBar, StackedBarChart, StackedSeries};
 use crate::divider::Divider;
+use crate::look::draw_in;
 use crate::look::{
-    Action, Handler, Press, Pressing, expand_spring, hover, pressable, slip_spring, tone_color,
-    tone_tint,
+    Action, Handler, expand_spring, held, hover, hover_selected, pressable, quick, reveal_slip,
+    selected_fill, slip_spring, tone_color, tone_tint,
 };
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::{Tag, TagSize};
@@ -70,7 +71,10 @@ pub struct PetalChart<S> {
     label: String,
     petals: Vec<PetalSlice>,
     focused: Option<usize>,
+    hovered: Option<usize>,
+    center: Option<(String, String)>,
     on_focus: Option<Handler<S, Option<usize>>>,
+    on_hover: Option<Handler<S, Option<usize>>>,
 }
 
 impl<S: 'static> PetalChart<S> {
@@ -85,7 +89,10 @@ impl<S: 'static> PetalChart<S> {
             label: label.into(),
             petals: petals.into_iter().collect(),
             focused: None,
+            hovered: None,
+            center: None,
             on_focus: None,
+            on_hover: None,
         }
     }
 
@@ -95,9 +102,29 @@ impl<S: 'static> PetalChart<S> {
         self
     }
 
+    /// The petal the pointer is on: the hub writes it, over the focused one.
+    pub fn hovered(mut self, index: Option<usize>) -> Self {
+        self.hovered = index;
+        self
+    }
+
+    /// What the hub writes when no petal is focused or hovered: a value and a caption under
+    /// it. Unset, the hub writes the petals' mean value as a percentage.
+    pub fn center(mut self, value: impl Into<String>, caption: impl Into<String>) -> Self {
+        self.center = Some((value.into(), caption.into()));
+        self
+    }
+
     /// Called when the user selects or clears a focused petal.
     pub fn on_focus(mut self, f: impl Fn(&mut S, &mut Act, Option<usize>) + 'static) -> Self {
         self.on_focus = Some(Rc::new(f));
+        self
+    }
+
+    /// Called with the petal the pointer comes onto, on the dial or in the legend, and with
+    /// `None` when it leaves the chart.
+    pub fn on_hover(mut self, f: impl Fn(&mut S, &mut Act, Option<usize>) + 'static) -> Self {
+        self.on_hover = Some(Rc::new(f));
         self
     }
 
@@ -105,191 +132,253 @@ impl<S: 'static> PetalChart<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let size = 186.0_f32;
+        let key = self.key.as_str().to_owned();
+        let size = 216.0_f32;
         let center = size * 0.5;
-        let r_inner = 38.0_f32;
-        let r_outer = 78.0_f32;
+        let r_inner = 46.0_f32;
+        let r_outer = 96.0_f32;
+        let r_start = r_inner + 8.0;
+        let width = 12.0_f32;
         let view = Rect::new(0.0, 0.0, size, size);
+        // The pointer's petal, else the focused one, is lit; the others step back.
+        let lit = self.hovered.or(self.focused);
 
+        // Hairline rings at a quarter, a half, three quarters and the whole of the scale.
         let mut rings = Path::new();
         for step in [0.25_f32, 0.50, 0.75, 1.0] {
-            let r = r_inner + (r_outer - r_inner) * step;
+            let r = r_start + (r_outer - r_start) * step;
             rings.arc(Point::new(center, center), r, r, -FRAC_PI_2, TAU - 0.001);
         }
 
         let n = self.petals.len().max(1);
+        let angle_of = |i: usize| -FRAC_PI_2 + (i as f32 / n as f32) * TAU;
         let mut tracks = Path::new();
         for i in 0..n {
-            let angle = -FRAC_PI_2 + (i as f32 / n as f32) * TAU;
-            let p0 = petal_endpoint(center, center, r_inner + 4.0, angle);
-            let p1 = petal_endpoint(center, center, r_outer, angle);
-            tracks.move_to(p0);
-            tracks.line_to(p1);
+            tracks.move_to(petal_endpoint(center, center, r_start, angle_of(i)));
+            tracks.line_to(petal_endpoint(center, center, r_outer, angle_of(i)));
         }
 
+        let layer = |p: Path| {
+            path(p)
+                .view_box(view)
+                .size(size, size)
+                .absolute()
+                .left(0.0)
+                .top(0.0)
+        };
         let mut dial = el()
+            .key(format!("{key}:dial"))
             .size(size, size)
             .shrink(0.0)
+            .child(layer(rings).path_stroke(c.line, 1.0))
             .child(
-                path(rings)
-                    .view_box(view)
-                    .path_stroke(c.line, 1.0)
-                    .size(size, size)
-                    .absolute()
-                    .left(0.0)
-                    .top(0.0),
-            )
-            .child(
-                path(tracks)
-                    .view_box(view)
-                    .path_stroke(c.line_strong.with_alpha(0.35), 14.0)
-                    .stroke_cap(Cap::Round)
-                    .size(size, size)
-                    .absolute()
-                    .left(0.0)
-                    .top(0.0),
+                layer(tracks)
+                    .path_stroke(c.line_strong.with_alpha(0.16), width)
+                    .stroke_cap(Cap::Round),
             );
 
         for (i, p) in self.petals.iter().enumerate() {
-            let angle = -FRAC_PI_2 + (i as f32 / n as f32) * TAU;
-            let frac = (p.value / 100.0).clamp(0.08, 1.0);
-            let p0 = petal_endpoint(center, center, r_inner + 4.0, angle);
-            let p1 = petal_endpoint(
-                center,
-                center,
-                r_inner + 4.0 + (r_outer - r_inner - 4.0) * frac,
-                angle,
-            );
-            let active = self.focused.is_none() || self.focused == Some(i);
-            let stroke_col = if active {
-                tone_color(t, p.tone)
-            } else {
-                tone_color(t, p.tone).with_alpha(0.28)
-            };
-            let stroke_w = if self.focused == Some(i) { 16.5 } else { 14.0 };
+            let angle = angle_of(i);
+            let frac = (p.value / 100.0).clamp(0.04, 1.0);
+            let reach = r_start + (r_outer - r_start) * frac;
             let mut seg = Path::new();
-            seg.move_to(p0);
-            seg.line_to(p1);
+            seg.move_to(petal_endpoint(center, center, r_start, angle));
+            seg.line_to(petal_endpoint(center, center, reach, angle));
+            let on = lit.is_none_or(|l| l == i);
+            // Each petal grows out of the hub, one after another round the dial.
             dial = dial.child(
-                path(seg)
-                    .view_box(view)
-                    .path_stroke(stroke_col, stroke_w)
+                layer(seg)
+                    .key(format!("{key}:petal:{i}"))
+                    .path_stroke(
+                        tone_color(t, p.tone),
+                        if lit == Some(i) { width + 2.0 } else { width },
+                    )
                     .stroke_cap(Cap::Round)
-                    .size(size, size)
-                    .absolute()
-                    .left(0.0)
-                    .top(0.0),
+                    .opacity(if on { 1.0 } else { 0.28 })
+                    .animate(quick(t))
+                    .enter(draw_in(t, i)),
             );
         }
+        // A target over each petal's track, for the pointer.
+        for i in 0..self.petals.len() {
+            let mid = petal_endpoint(center, center, (r_start + r_outer) * 0.5, angle_of(i));
+            let hit = 30.0;
+            let mut target = el()
+                .key(format!("{key}:hit:{i}"))
+                .absolute()
+                .left(mid.x - hit * 0.5)
+                .top(mid.y - hit * 0.5)
+                .size(hit, hit)
+                .radius(hit * 0.5);
+            if let Some(cb) = self.on_hover.clone() {
+                target = target.on_hover_with(move |s, a, over| {
+                    if over {
+                        cb(s, a, Some(i));
+                    }
+                });
+            }
+            if let Some(cb) = self.on_focus.clone() {
+                let next = if self.focused == Some(i) {
+                    None
+                } else {
+                    Some(i)
+                };
+                target = target
+                    .cursor(Cursor::Pointer)
+                    .on_press_with(move |s, a| cb(s, a, next));
+            }
+            dial = dial.child(target);
+        }
 
-        let avg = if self.petals.is_empty() {
-            0.0
-        } else {
-            self.petals.iter().map(|p| p.value).sum::<f32>() / self.petals.len() as f32
+        let (hub_key, hub_val, hub_cap) = match lit.and_then(|i| self.petals.get(i)) {
+            Some(p) => (
+                format!("{key}:hub:{}", lit.unwrap_or(0)),
+                p.readout.clone(),
+                p.label.clone(),
+            ),
+            None => {
+                let (value, caption) = self.center.clone().unwrap_or_else(|| {
+                    let avg = if self.petals.is_empty() {
+                        0.0
+                    } else {
+                        self.petals.iter().map(|p| p.value).sum::<f32>() / self.petals.len() as f32
+                    };
+                    (format!("{avg:.0}%"), String::new())
+                });
+                (format!("{key}:hub"), value, caption)
+            }
         };
-        let (hub_val, hub_cap) = match self.focused.and_then(|i| self.petals.get(i)) {
-            Some(p) => (p.readout.clone(), p.label.clone()),
-            None => (format!("{avg:.0}%"), "Average".to_string()),
-        };
-
+        let hub_d = (r_inner * 2.0) - 4.0;
+        let mut hub_words = col()
+            .key(hub_key)
+            .center()
+            .gap(2.0)
+            .enter(reveal_slip(4.0))
+            .child(
+                text(hub_val)
+                    .family(Family::Mono)
+                    .font_size(t.text.lg.size)
+                    .weight(t.text.weight.semibold)
+                    .color(c.text_strong)
+                    .wrap(false),
+            );
+        if !hub_cap.is_empty() {
+            hub_words = hub_words.child(
+                text(hub_cap)
+                    .font_size(t.text.xs.size)
+                    .color(c.text_muted)
+                    .wrap(false),
+            );
+        }
         dial = dial.child(
             col()
                 .absolute()
-                .left(center - 33.0)
-                .top(center - 33.0)
-                .size(66.0, 66.0)
+                .left(center - hub_d * 0.5)
+                .top(center - hub_d * 0.5)
+                .size(hub_d, hub_d)
                 .radius(t.radii.pill)
                 .fill(c.raised)
                 .border(1.0, c.line)
                 .center()
-                .gap(1.0)
-                .child(
-                    text(hub_val)
-                        .family(Family::Mono)
-                        .font_size(t.text.sm.size)
-                        .weight(t.text.weight.semibold)
-                        .color(c.text_strong),
-                )
-                .child(text(hub_cap).font_size(t.text.xs.size).color(c.text_muted)),
+                .clip()
+                .child(hub_words),
         );
 
-        let mut legend = col().grow(1.0).gap(4.0);
+        // The legend is a list of options, not buttons: its rows never zoom on press.
+        let mut legend = col().role(Role::ListBox).grow(1.0).gap(2.0);
         for (i, p) in self.petals.iter().enumerate() {
             let is_sel = self.focused == Some(i);
-            let row_bg = if is_sel { hover(t) } else { Color::TRANSPARENT };
-            let swatch_col = tone_color(t, p.tone);
+            let strong = lit == Some(i);
             let next_sel = if is_sel { None } else { Some(i) };
             let mut item = pressable(
                 t,
                 row()
                     .key(format!("{}-leg-{i}", self.key))
-                    .role(Role::Button)
-                    .press(t, Press::Standard)
-                    .label(format!("Focus {}", p.label))
+                    .role(Role::Option)
+                    .label(format!("{}: {}", p.label, p.readout))
+                    .selected(is_sel)
                     .w_full()
                     .align(Align::Center)
-                    .pad_xy(8.0, 6.0)
-                    .gap(8.0)
+                    .pad_xy(10.0, 7.0)
+                    .gap(10.0)
                     .radius(t.radii.medium)
-                    .fill(row_bg)
-                    .hover_fill(hover(t))
-                    .border(
-                        1.0,
-                        if is_sel {
-                            c.line_strong
-                        } else {
-                            Color::TRANSPARENT
-                        },
-                    )
+                    .fill(if is_sel {
+                        selected_fill(t)
+                    } else {
+                        Color::TRANSPARENT
+                    })
+                    .hover_fill(if is_sel { hover_selected(t) } else { hover(t) })
+                    .pressed_fill(held(t))
+                    .animate(quick(t))
                     .child(
                         el().size(8.0, 8.0)
                             .radius(t.radii.pill)
-                            .fill(swatch_col)
+                            .fill(tone_color(t, p.tone))
                             .shrink(0.0),
                     )
                     .child(
                         text(p.label.clone())
-                            .font_size(t.text.xs.size)
-                            .weight(if is_sel {
+                            .font_size(t.text.sm.size)
+                            .weight(if strong {
                                 t.text.weight.semibold
                             } else {
-                                t.text.weight.regular
+                                t.text.weight.medium
                             })
-                            .color(if is_sel { c.text_strong } else { c.text_body })
-                            .grow(1.0),
+                            .color(if strong || lit.is_none() {
+                                c.text_strong
+                            } else {
+                                c.text_body
+                            })
+                            .grow(1.0)
+                            .wrap(false),
                     )
                     .child(
                         text(p.readout.clone())
                             .family(Family::Mono)
                             .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_strong)
-                            .w(48.0)
+                            .weight(if strong {
+                                t.text.weight.semibold
+                            } else {
+                                t.text.weight.medium
+                            })
+                            .color(if strong { c.text_strong } else { c.text_muted })
                             .text_align(TextAlign::Right)
-                            .shrink(0.0),
+                            .shrink(0.0)
+                            .wrap(false),
                     ),
                 false,
             );
+            if let Some(cb) = self.on_hover.clone() {
+                item = item.on_hover_with(move |s, a, over| {
+                    if over {
+                        cb(s, a, Some(i));
+                    }
+                });
+            }
             if let Some(cb) = self.on_focus.clone() {
                 item = item.on_press_with(move |s, a| cb(s, a, next_sel));
             }
             legend = legend.child(item);
         }
 
-        card_frame(
-            t,
-            CardStyle::Raised,
-            row()
-                .key(self.key)
-                .role(Role::Region)
-                .label(self.label)
-                .w_full()
-                .pad(t.spacing.s4)
-                .gap(16.0)
-                .align(Align::Center)
-                .child(dial)
-                .child(legend),
-        )
+        let mut body = row()
+            .key(self.key)
+            .role(Role::Region)
+            .label(self.label)
+            .w_full()
+            .pad(t.spacing.s4)
+            .gap(t.spacing.s5)
+            .align(Align::Center)
+            .child(dial)
+            .child(legend);
+        if let Some(cb) = self.on_hover {
+            body = body.on_hover_with(move |s, a, over| {
+                if !over {
+                    cb(s, a, None);
+                }
+            });
+        }
+        card_frame(t, CardStyle::Raised, body)
     }
 }
 

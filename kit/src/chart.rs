@@ -3,16 +3,18 @@
 //! interactive hover crosshairs, hollow ring markers, and live readouts.
 
 use std::rc::Rc;
+use std::sync::Arc;
 
 use weft::{
-    Act, Align, Cap, Color, Cursor, Cx, El, Family, Join, Key, Path, Point, Rect, Role, col, el,
-    path, row, text,
+    Act, Align, Cap, Color, Cursor, Cx, El, Family, Gradient, GradientStop, Join, Justify, Key,
+    Path, Point, Rect, Role, TextAlign, col, el, path, row, text,
 };
 
 use crate::chart_parts::{ChartBase, LegendEntry, chart_builders};
+use crate::look::{draw_in, mark_in};
 use crate::choice::Tone;
+use crate::data_theme::DataTheme;
 use crate::look::{Handler, gentle, quick, scaled, slip_spring, tone_color};
-use crate::tag::Tag;
 
 /// Replaces every interior vertex of `pts` with a quadratic-Bézier rounded corner
 /// (`corner_px` logical px either side, clamped to 48% of the adjacent segment lengths),
@@ -459,17 +461,110 @@ pub(crate) fn shown_bounds<'a>(values: impl Iterator<Item = &'a [f64]>) -> (f64,
     (min_v, max_v)
 }
 
-/// Interactive multi-series vector line chart with smooth rounded-corner curves,
-/// optional smooth-step mode, hover vertical crosshair, hollow ring markers, and live readouts.
-/// The legend names each series in its palette colour and writes its value under the cursor;
-/// with [`LineChart::on_toggle`] each entry hides and shows its series and the value axis
-/// rescales to what is left.
+/// Round values, `count` or a few more steps apart, that cover `lo..=hi`: the value axis of a
+/// chart. The first is at or under `lo` and the last at or over `hi`.
+pub(crate) fn nice_ticks(lo: f64, hi: f64, count: usize) -> Vec<f64> {
+    let span = (hi - lo).abs().max(1e-9);
+    let raw = span / count.max(1) as f64;
+    let mag = 10f64.powf(raw.log10().floor());
+    let step = [1.0, 2.0, 2.5, 5.0, 10.0]
+        .into_iter()
+        .map(|m| m * mag)
+        .find(|s| *s >= raw * 0.999)
+        .unwrap_or(10.0 * mag);
+    let first = (lo / step).floor();
+    let last = (hi / step).ceil().max(first + 1.0);
+    (0..=(last - first) as usize)
+        .map(|i| (first + i as f64) * step)
+        .collect()
+}
+
+/// A smooth curve through `pts` (left to right) that never overshoots them: a monotone cubic
+/// (Fritsch and Carlson), so a peak stays the peak and a flat run stays flat.
+pub(crate) fn monotone_path(pts: &[Point]) -> Path {
+    let mut p = Path::new();
+    if let Some(&first) = pts.first() {
+        p.move_to(first);
+        append_monotone(&mut p, pts);
+    }
+    p
+}
+
+/// The area under [`monotone_path`] down to `baseline_y`.
+pub(crate) fn monotone_area(pts: &[Point], baseline_y: f32) -> Path {
+    let mut p = Path::new();
+    if pts.len() < 2 {
+        return p;
+    }
+    p.move_to(Point::new(pts[0].x, baseline_y));
+    p.line_to(pts[0]);
+    append_monotone(&mut p, pts);
+    p.line_to(Point::new(pts[pts.len() - 1].x, baseline_y));
+    p.close();
+    p
+}
+
+fn append_monotone(p: &mut Path, pts: &[Point]) {
+    let n = pts.len();
+    if n < 3 {
+        for &pt in &pts[1..] {
+            p.line_to(pt);
+        }
+        return;
+    }
+    let slope = |i: usize| {
+        let dx = pts[i + 1].x - pts[i].x;
+        if dx.abs() < 1e-6 {
+            0.0
+        } else {
+            (pts[i + 1].y - pts[i].y) / dx
+        }
+    };
+    let tangent = |i: usize| -> f32 {
+        if i == 0 {
+            return slope(0);
+        }
+        if i == n - 1 {
+            return slope(n - 2);
+        }
+        let (m0, m1) = (slope(i - 1), slope(i));
+        if m0 * m1 <= 0.0 {
+            return 0.0;
+        }
+        let (h0, h1) = (pts[i].x - pts[i - 1].x, pts[i + 1].x - pts[i].x);
+        3.0 * (h0 + h1) / ((2.0 * h1 + h0) / m0 + (h1 + 2.0 * h0) / m1)
+    };
+    let mut t0 = tangent(0);
+    for i in 0..n - 1 {
+        let t1 = tangent(i + 1);
+        let (a, b) = (pts[i], pts[i + 1]);
+        let third = (b.x - a.x) / 3.0;
+        p.cubic_to(
+            Point::new(a.x + third, a.y + t0 * third),
+            Point::new(b.x - third, b.y - t1 * third),
+            b,
+        );
+        t0 = t1;
+    }
+}
+
+/// The width of the view a [`LineChart`] draws in: x runs from 0 to this, stretched over the
+/// plot's width however wide it is laid out.
+const VIEW_W: f32 = 1000.0;
+
+/// Interactive multi-series line chart that fills the width it is given. Its value axis has
+/// round ticks in tabular figures on hairline gridlines; each series is a 2 px line (straight,
+/// a smooth monotone curve, or smooth steps) with an optional area that fades to the baseline,
+/// and draws itself in when it comes into view. The pointer moves a crosshair that glides from
+/// sample to sample, rings every series' value on it and writes the values in the legend, with
+/// the sample's x label as a badge under the plot. Idle, the legend shows each series' latest
+/// value, marked by a dot at the end of its line. With [`LineChart::on_toggle`] each legend
+/// entry hides and shows its series and the value axis rescales to what is left.
 pub struct LineChart<S = ()> {
     key: Key,
     label: String,
     series: Vec<LineSeries>,
     x_labels: Vec<String>,
-    width: f32,
     height: Option<f32>,
     stroke_width: f32,
     smooth: bool,
@@ -492,9 +587,8 @@ impl<S: 'static> LineChart<S> {
             label: label.into(),
             series: series.into_iter().collect(),
             x_labels: Vec::new(),
-            width: 360.0,
             height: None,
-            stroke_width: 1.8,
+            stroke_width: 2.0,
             smooth: true,
             stepped: false,
             active: None,
@@ -512,20 +606,21 @@ impl<S: 'static> LineChart<S> {
         self
     }
 
-    /// Sets the plot canvas size in logical px; the height is the data theme's otherwise.
-    pub fn size(mut self, width: f32, height: f32) -> Self {
-        self.width = width.max(120.0);
-        self.height = Some(height.max(80.0));
+    /// Sets the plot's height in logical px (the data theme's otherwise); the chart takes the
+    /// width it is given.
+    pub fn height(mut self, px: f32) -> Self {
+        self.height = Some(px.max(80.0));
         self
     }
 
-    /// Sets the line stroke thickness (default `1.8`).
+    /// Sets the line stroke thickness (default `2`).
     pub fn stroke_width(mut self, px: f32) -> Self {
         self.stroke_width = px.clamp(1.0, 6.0);
         self
     }
 
-    /// Enables or disables quadratic-Bézier corner rounding (default `true`).
+    /// Draws each line as a smooth curve that never overshoots its values (default `true`), or
+    /// straight from value to value.
     pub fn smooth(mut self, on: bool) -> Self {
         self.smooth = on;
         self
@@ -537,8 +632,7 @@ impl<S: 'static> LineChart<S> {
         self
     }
 
-    /// Sets the currently hovered/active sample index (renders crosshair, hollow ring markers &
-    /// live legend values).
+    /// Sets the hovered sample: the crosshair, the rings and the legend's values follow it.
     pub fn active(mut self, idx: Option<usize>) -> Self {
         self.active = idx;
         self
@@ -560,7 +654,7 @@ impl<S: 'static> LineChart<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let theme = self.base.theme();
-        let (w, h) = (self.width, self.height.unwrap_or(theme.height));
+        let h = self.height.unwrap_or(theme.height);
         let no_data = self.series.iter().all(|s| s.values.is_empty());
         let key = self.key.as_str().to_string();
         let n_series = self.series.len();
@@ -581,10 +675,15 @@ impl<S: 'static> LineChart<S> {
             .unwrap_or(0);
         let active_idx = self.active.filter(|&i| i < max_len);
 
+        // The legend writes each series' value at the hovered sample, or its latest one.
         let mut entries = Vec::with_capacity(n_series);
         for (si, ser) in self.series.iter().enumerate() {
             let mut entry = LegendEntry::new(ser.name.clone(), colors[si]);
-            if let Some(v) = active_idx.and_then(|idx| ser.values.get(idx).copied())
+            let shown = match active_idx {
+                Some(idx) => ser.values.get(idx),
+                None => ser.values.last(),
+            };
+            if let Some(&v) = shown.filter(|v| v.is_finite())
                 && !self.base.is_hidden(si)
             {
                 entry = entry.value(theme.format_value(cx, v));
@@ -610,11 +709,10 @@ impl<S: 'static> LineChart<S> {
 
         base.frame(cx, el_key, label, Role::Image, no_data, h, move || {
             let c = &t.colors;
-            let pad_x = 18.0f32;
-            let pad_y = 10.0f32;
-            let inner_w = (w - pad_x * 2.0).max(1.0);
+            let tick = theme.tick_size(t);
+            let pad_y = 6.0f32;
             let inner_h = (h - pad_y * 2.0).max(1.0);
-            let view = Rect::new(0.0, 0.0, w, h);
+            let view = Rect::new(0.0, 0.0, VIEW_W, h);
 
             let (min_v, max_v) = shown_bounds(
                 series
@@ -623,151 +721,242 @@ impl<S: 'static> LineChart<S> {
                     .filter(|(_, on)| **on)
                     .map(|(s, _)| s.values.as_slice()),
             );
-            // Subtle 6% vertical headroom so peaks never clip against the top gridline.
-            let span_v = max_v - min_v;
-            let plot_min = min_v - span_v * 0.06;
-            let plot_max = max_v + span_v * 0.06;
-            let corner_px = if smooth { 10.0 } else { 0.0 };
+            let ticks = nice_ticks(min_v, max_v, 4);
+            let (lo, hi) = (ticks[0], ticks[ticks.len() - 1]);
+            let y_of = |v: f64| -> f32 {
+                let norm = ((v - lo) / (hi - lo)).clamp(0.0, 1.0) as f32;
+                pad_y + (1.0 - norm) * inner_h
+            };
+            let x_of = |i: usize| -> f32 {
+                if max_len <= 1 {
+                    VIEW_W * 0.5
+                } else {
+                    i as f32 / (max_len - 1) as f32 * VIEW_W
+                }
+            };
 
-            let mut plot = el().size(w, h).shrink(0.0);
+            // The value axis: round ticks in tabular figures, right-aligned against the plot.
+            let tick_words: Vec<String> =
+                ticks.iter().map(|&v| theme.format_value(cx, v)).collect();
+            let axis_w = tick_words
+                .iter()
+                .map(|w| w.chars().count())
+                .max()
+                .unwrap_or(1) as f32
+                * tick
+                * 0.62
+                + 2.0;
+            let tick_h = (tick * 1.4).ceil();
+            let mut axis = el().w(axis_w).h(h).shrink(0.0).a11y_hidden(true);
+            for (v, words) in ticks.iter().zip(tick_words) {
+                axis = axis.child(
+                    text(words)
+                        .absolute()
+                        .left(0.0)
+                        .top(y_of(*v) - tick_h * 0.5)
+                        .w(axis_w)
+                        .text_align(TextAlign::End)
+                        .family(Family::Mono)
+                        .font_size(tick)
+                        .color(theme.tick_color(t))
+                        .wrap(false),
+                );
+            }
+
+            let mut plot = el().key(format!("{key}:plot")).w(0.0).grow(1.0).h(h);
             if theme.grid.horizontal() {
-                for i in 0..4 {
-                    let y = pad_y + (i as f32 / 3.0) * inner_h;
+                for (i, v) in ticks.iter().enumerate() {
+                    // The baseline is the grid's first line, a shade firmer than the rest.
+                    let base_line = i == 0;
                     plot = plot.child(
                         el().absolute()
                             .left(0.0)
                             .right(0.0)
-                            .top(y)
+                            .top(y_of(*v).round() - if base_line { 1.0 } else { 0.0 })
                             .h(1.0)
-                            .fill(theme.grid_color(t)),
+                            .fill(if base_line {
+                                theme.axis_color(t)
+                            } else {
+                                theme.grid_color(t)
+                            }),
                     );
                 }
             }
             if theme.grid.vertical() && max_len >= 2 {
-                for i in 0..max_len {
-                    let x = pad_x + (i as f32 / (max_len - 1) as f32) * inner_w;
-                    plot = plot.child(
-                        el().absolute()
-                            .left(x)
-                            .top(pad_y)
-                            .size(1.0, inner_h)
-                            .fill(theme.grid_color(t)),
-                    );
+                let mut lines = row()
+                    .absolute()
+                    .left(0.0)
+                    .right(0.0)
+                    .top(pad_y)
+                    .h(inner_h)
+                    .justify(Justify::SpaceBetween);
+                for _ in 0..max_len {
+                    lines = lines.child(el().w(1.0).h_full().fill(theme.grid_color(t)));
                 }
+                plot = plot.child(lines);
             }
 
-            let mut active_markers: Vec<(Point, Color)> = Vec::new();
-            let mut crosshair_x: Option<f32> = None;
-
+            let curve = if stepped {
+                2
+            } else if smooth {
+                1
+            } else {
+                0
+            };
+            let mut ends = Vec::new();
+            let mut rings = Vec::new();
             for (si, ser) in series.iter().enumerate() {
                 if !shown[si] || ser.values.len() < 2 {
                     continue;
                 }
                 let color = colors[si];
-                let n = ser.values.len();
-                let raw_pts: Vec<Point> = ser
+                let pts: Vec<Point> = ser
                     .values
                     .iter()
                     .enumerate()
-                    .map(|(i, &v)| {
-                        let x = pad_x + (i as f32 / (n - 1) as f32) * inner_w;
-                        let norm = ((v - plot_min) / (plot_max - plot_min)).clamp(0.0, 1.0) as f32;
-                        let y = pad_y + (1.0 - norm) * inner_h;
-                        Point::new(x, y)
-                    })
+                    .map(|(i, &v)| Point::new(x_of(i), y_of(if v.is_finite() { v } else { lo })))
                     .collect();
-
-                if let Some(idx) = active_idx.filter(|&idx| idx < raw_pts.len()) {
-                    crosshair_x = Some(raw_pts[idx].x);
-                    active_markers.push((raw_pts[idx], color));
+                if let Some(idx) = active_idx.filter(|&idx| idx < pts.len()) {
+                    rings.push((si, pts[idx].y, color));
                 }
+                ends.push((si, pts[pts.len() - 1].y, color, pts.len() == max_len));
 
-                let curve_pts = if stepped {
-                    smooth_step_vertices(&raw_pts, inner_h)
-                } else {
-                    raw_pts.clone()
+                let baseline = pad_y + inner_h;
+                let (line, area) = match curve {
+                    2 => {
+                        let steps = smooth_step_vertices(&pts, inner_h);
+                        (
+                            smooth_rounded_path(&steps, 10.0),
+                            smooth_rounded_area(&steps, baseline, 10.0),
+                        )
+                    }
+                    1 => (monotone_path(&pts), monotone_area(&pts, baseline)),
+                    _ => (
+                        smooth_rounded_path(&pts, 0.0),
+                        smooth_rounded_area(&pts, baseline, 0.0),
+                    ),
                 };
-
-                let (area_fill, _) = theme.area_of(t, color);
-                if ser.area && !area_fill.is_transparent() {
-                    let area = smooth_rounded_area(&curve_pts, pad_y + inner_h, corner_px);
-                    plot = plot.child(
-                        path(area)
-                            .view_box(view)
-                            .size(w, h)
-                            .absolute()
-                            .left(0.0)
-                            .top(0.0)
-                            .path_fill(area_fill),
-                    );
-                }
-
-                let line = smooth_rounded_path(&curve_pts, corner_px);
-                plot = plot.child(
-                    path(line)
-                        .view_box(view)
-                        .size(w, h)
+                // Keyed by the curve, so a new curve draws itself in again.
+                let layer = |p: Path, part: &str| {
+                    path(p)
+                        .key(format!("{key}:{part}:{si}:{curve}"))
+                        .view_box_stretched(view)
                         .absolute()
                         .left(0.0)
                         .top(0.0)
+                        .w_full()
+                        .h(h)
+                };
+                let (top, bottom) = theme.area_of(t, color);
+                if ser.area && !top.is_transparent() {
+                    plot = plot.child(
+                        layer(area, "area")
+                            .path_fill_gradient(Gradient::Linear {
+                                angle: 180.0,
+                                stops: Arc::from([
+                                    GradientStop {
+                                        offset: 0.0,
+                                        color: top,
+                                    },
+                                    GradientStop {
+                                        offset: 1.0,
+                                        color: bottom,
+                                    },
+                                ]),
+                            })
+                            .enter(mark_in(t, 4, 0.0, 0.0)),
+                    );
+                }
+                plot = plot.child(
+                    layer(line, "line")
                         .path_stroke(color, stroke_width)
                         .stroke_cap(Cap::Round)
-                        .stroke_join(Join::Round),
+                        .stroke_join(Join::Round)
+                        .enter(draw_in(t, si)),
                 );
+            }
 
-                // Subtle data dots when idle; active sample uses crisp hollow rings below.
-                if active_idx.is_none() {
-                    for &pt in &raw_pts {
-                        plot = plot.child(
+            match active_idx {
+                // The crosshair: an anchor at the sample's x, which glides to the next one.
+                Some(idx) if max_len >= 2 => {
+                    let r = 4.5f32;
+                    let mut anchor = el()
+                        .key(format!("{key}:xhair"))
+                        .w(0.0)
+                        .h(h)
+                        .shrink(0.0)
+                        .animate(slip_spring())
+                        .child(
                             el().absolute()
-                                .left(pt.x - 2.5)
-                                .top(pt.y - 2.5)
-                                .size(5.0, 5.0)
-                                .radius(2.5)
+                                .left(-0.5)
+                                .top(pad_y)
+                                .size(1.0, inner_h)
+                                .fill(c.text_muted.with_alpha(0.6)),
+                        );
+                    for (si, y, color) in rings {
+                        anchor = anchor.child(
+                            el().key(format!("{key}:dot:{si}"))
+                                .absolute()
+                                .left(-r)
+                                .top(y - r)
+                                .size(r * 2.0, r * 2.0)
+                                .radius(r)
                                 .fill(c.raised)
-                                .border(1.5, color),
+                                .border(2.0, color)
+                                .animate(slip_spring()),
+                        );
+                    }
+                    plot = plot.child(
+                        row()
+                            .absolute()
+                            .left(0.0)
+                            .right(0.0)
+                            .top(0.0)
+                            .h(h)
+                            .child(el().w(0.0).grow(idx as f32))
+                            .child(anchor)
+                            .child(el().w(0.0).grow((max_len - 1 - idx) as f32)),
+                    );
+                }
+                // Idle: a dot marks where each line ends, the value the legend writes.
+                _ => {
+                    let r = 3.5f32;
+                    for (si, y, color, at_end) in ends {
+                        if !at_end {
+                            continue;
+                        }
+                        plot = plot.child(
+                            el().key(format!("{key}:end:{si}"))
+                                .absolute()
+                                .right(-r)
+                                .top(y - r)
+                                .size(r * 2.0, r * 2.0)
+                                .radius(r)
+                                .fill(color)
+                                .border(1.5, c.raised)
+                                .enter(mark_in(t, 16, 0.0, 0.0).scale(0.3)),
                         );
                     }
                 }
             }
 
-            // Active crosshair line & hollow-ring markers
-            if let Some(cx_x) = crosshair_x {
-                plot = plot.child(
-                    el().key(format!("{key}:xhair"))
-                        .absolute()
-                        .left(cx_x - 0.5)
-                        .top(pad_y)
-                        .size(1.0, inner_h)
-                        .fill(c.text_muted.with_alpha(0.65))
-                        .animate(slip_spring()),
-                );
-                for (mi, (pt, color)) in active_markers.into_iter().enumerate() {
-                    plot = plot.child(
-                        el().key(format!("{key}:dot:{mi}"))
-                            .absolute()
-                            .left(pt.x - 4.5)
-                            .top(pt.y - 4.5)
-                            .size(9.0, 9.0)
-                            .radius(4.5)
-                            .fill(c.raised)
-                            .border(2.0, color)
-                            .animate(slip_spring()),
-                    );
-                }
-            }
-
-            // Interactive pointer hit columns across all samples
+            // Pointer columns, each centred on its sample.
             if (on_hover.is_some() || on_select.is_some()) && max_len >= 2 {
                 let mut hit_strip = row()
                     .absolute()
                     .left(0.0)
+                    .right(0.0)
                     .top(0.0)
-                    .size(w, h)
+                    .h(h)
                     .cursor(Cursor::Pointer);
                 for i in 0..max_len {
-                    let mut col_hit = el().key(format!("{key}:hit:{i}")).w(0.0).grow(1.0).h_full();
-                    if let Some(ref on_h) = on_hover {
+                    let share = if i == 0 || i + 1 == max_len { 0.5 } else { 1.0 };
+                    let mut col_hit = el()
+                        .key(format!("{key}:hit:{i}"))
+                        .w(0.0)
+                        .grow(share)
+                        .h_full();
+                    if let Some(on_h) = &on_hover {
                         let f = Rc::clone(on_h);
                         col_hit = col_hit.on_hover_with(move |s, a, over| {
                             if over {
@@ -775,7 +964,7 @@ impl<S: 'static> LineChart<S> {
                             }
                         });
                     }
-                    if let Some(ref on_sel) = on_select {
+                    if let Some(on_sel) = &on_select {
                         let f = Rc::clone(on_sel);
                         col_hit = col_hit.on_press_with(move |s, a| f(s, a, i));
                     }
@@ -791,64 +980,103 @@ impl<S: 'static> LineChart<S> {
                 plot = plot.child(hit_strip);
             }
 
-            let mut top = row()
+            let gap = t.spacing.s2;
+            let mut body = col()
                 .w_full()
-                .gap(t.spacing.s3)
-                .align(Align::Center)
-                .child(legend);
-            // Active X-label pill in legend corner when hovering
-            if let Some(idx) = active_idx
-                && let Some(lbl) = x_labels.get(idx)
-            {
-                top = top
-                    .child(el().grow(1.0))
-                    .child(Tag::new(lbl.clone()).build(cx));
-            }
-
-            let mut body = col().gap(t.spacing.s2).child(top).child(plot);
+                .gap(gap)
+                .child(legend)
+                .child(row().w_full().gap(gap).child(axis).child(plot));
             if !x_labels.is_empty() {
-                let count = x_labels.len();
-                let slot_w = (pad_x * 2.0).max(36.0);
-                let x_h = scaled(t, 16.0);
-                let mut x_row = el().w(w).h(x_h).shrink(0.0);
-                for (i, lbl) in x_labels.into_iter().enumerate() {
-                    let is_act = active_idx == Some(i);
-                    let x_center = if count <= 1 {
-                        w * 0.5
-                    } else {
-                        pad_x + (i as f32 / (count - 1) as f32) * inner_w
-                    };
-                    x_row = x_row.child(
-                        row()
-                            .absolute()
-                            .left((x_center - slot_w * 0.5).clamp(0.0, (w - slot_w).max(0.0)))
-                            .top(0.0)
-                            .w(slot_w)
-                            .h(x_h)
-                            .center()
-                            .child(
-                                text(lbl)
-                                    .family(Family::Mono)
-                                    .font_size(theme.tick_size(t))
-                                    .weight(if is_act {
-                                        t.text.weight.semibold
-                                    } else {
-                                        t.text.weight.regular
-                                    })
-                                    .color(if is_act {
-                                        c.text_strong
-                                    } else {
-                                        theme.tick_color(t)
-                                    })
-                                    .wrap(false),
-                            ),
-                    );
-                }
-                body = body.child(x_row);
+                body = body.child(x_axis(
+                    cx,
+                    &theme,
+                    x_labels,
+                    max_len,
+                    active_idx,
+                    axis_w + gap,
+                ));
             }
             body
         })
     }
+}
+
+/// The x labels under a [`LineChart`]'s plot, each centred on its sample (the first and the
+/// last held inside the plot's edges), thinned to about a dozen; the hovered one is a badge.
+fn x_axis<S: 'static>(
+    cx: &Cx,
+    theme: &DataTheme,
+    labels: Vec<String>,
+    samples: usize,
+    active: Option<usize>,
+    inset: f32,
+) -> El<S> {
+    let t = cx.theme();
+    let c = &t.colors;
+    let count = labels.len().min(samples.max(1));
+    let every = count.div_ceil(12).max(1);
+    let x_h = scaled(t, 20.0);
+    let slot = 96.0f32;
+    let mut track = row().w(0.0).grow(1.0).h(x_h).justify(if count <= 1 {
+        Justify::Center
+    } else {
+        Justify::SpaceBetween
+    });
+    for (i, words) in labels.into_iter().take(count).enumerate() {
+        let lit = active == Some(i);
+        let show = lit || (i % every == 0 && active.is_none_or(|a| a.abs_diff(i) * 2 >= every));
+        let (left, justify) = if count <= 1 {
+            (-slot * 0.5, Justify::Center)
+        } else if i == 0 {
+            (0.0, Justify::Start)
+        } else if i + 1 == count {
+            (-slot, Justify::End)
+        } else {
+            (-slot * 0.5, Justify::Center)
+        };
+        let mut words_el = text(words)
+            .family(Family::Mono)
+            .font_size(theme.tick_size(t))
+            .color(if lit {
+                c.text_strong
+            } else {
+                theme.tick_color(t)
+            })
+            .weight(if lit {
+                t.text.weight.semibold
+            } else {
+                t.text.weight.regular
+            })
+            .wrap(false);
+        if lit {
+            words_el = row()
+                .pad_xy(6.0, 1.0)
+                .radius(t.radii.small)
+                .fill(c.raised)
+                .border(1.0, c.line)
+                .child(words_el);
+        }
+        let mut anchor = el().w(0.0).h(x_h);
+        if show {
+            anchor = anchor.child(
+                row()
+                    .absolute()
+                    .left(left)
+                    .top(0.0)
+                    .w(slot)
+                    .h(x_h)
+                    .align(Align::Center)
+                    .justify(justify)
+                    .child(words_el),
+            );
+        }
+        track = track.child(anchor);
+    }
+    row()
+        .w_full()
+        .a11y_hidden(true)
+        .child(el().w(inset).shrink(0.0))
+        .child(track)
 }
 
 #[cfg(test)]

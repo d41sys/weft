@@ -344,7 +344,7 @@ pub fn data_theme_provider(s: &App, cx: &Cx) -> El<App> {
                     ],
                 )
                 .x_labels(["Jan", "Feb", "Mar", "Apr", "May", "Jun"])
-                .size(560.0, 160.0)
+                .height(160.0)
                 .build(cx),
             )
             .child(

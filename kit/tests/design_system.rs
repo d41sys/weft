@@ -1296,7 +1296,8 @@ fn common_ui_bug_source_invariants() {
         if is_src {
             // A hand-built button (a `row()`, `col()` or `el()` given the role) needs the press;
             // an `OptionRow` given the role is a row, and so is a header that opens a section
-            // (`.expanded(..)`): those never zoom.
+            // (`.expanded(..)`): those never zoom. A cell a track hands to `build_with` already
+            // carries the track's press.
             let hand_built_button = code.match_indices("Role::Button").any(|(pos, _)| {
                 let back = &code[..pos];
                 let frame = ["row()", "col()", "el()"]
@@ -1306,7 +1307,9 @@ fn common_ui_bug_source_invariants() {
                 let after_role = pos + "Role::Button)".len();
                 let opens = expression_from(&code, after_role).contains(".expanded(")
                     || frame.is_some_and(|f| expression_from(&code, f).contains(".expanded("));
-                back.rfind("OptionRow::new(") <= frame && !opens
+                back.rfind("OptionRow::new(") <= frame
+                    && back.rfind("build_with(") <= frame
+                    && !opens
             });
             if hand_built_button && !code.contains(".press(") {
                 missing_scale.push(rel.clone());

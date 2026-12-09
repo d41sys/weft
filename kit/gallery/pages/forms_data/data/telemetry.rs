@@ -35,7 +35,10 @@ pub fn petal_chart(s: &App, cx: &Cx) -> El<App> {
             PetalSlice::new("Idle", 100.0, "0.00 ms", Tone::Success),
         ],
     )
+    .center("0.42 ms", "Mean")
     .focused(d.petal)
+    .hovered(d.petal_hover)
+    .on_hover(|s: &mut App, _, idx| st(s).petal_hover = idx)
     .on_focus(|s: &mut App, _, idx| {
         st(s).petal = idx;
         say(
@@ -53,7 +56,7 @@ pub fn petal_chart(s: &App, cx: &Cx) -> El<App> {
                 with_note(
                     cx,
                     chart,
-                    note(s, cx, "petal-chart", "Click a petal or a legend row."),
+                    note(s, cx, "petal-chart", "Hover or click a petal or a legend row."),
                 ),
             )
             .description("Each petal's length is its value out of 100, over rings that measure it.")
@@ -62,10 +65,15 @@ pub fn petal_chart(s: &App, cx: &Cx) -> El<App> {
     PetalSlice::new("Layout", 92.0, "0.34 ms", Tone::Accent),
     PetalSlice::new("Text", 78.0, "0.52 ms", Tone::Success),
 ])
+.center("0.42 ms", "Mean")
 .focused(s.petal)
+.hovered(s.hover)
+.on_hover(|s: &mut App, _, idx| s.hover = idx)
 .on_focus(|s: &mut App, _, idx| s.petal = idx)
 .build(cx)"#,
-            ),
+            )
+            .note("The petals grow out of the hub one after another; the hub writes the petal under the pointer.")
+            .note("Without center the hub writes the mean of the values as a percentage."),
         )
         .build(s, cx)
 }
