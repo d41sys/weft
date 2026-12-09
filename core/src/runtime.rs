@@ -266,12 +266,11 @@ pub struct RuntimeCore {
     focus_asks: Vec<Ask>,
     /// The questions the last run of the view asked about scroll views, and the answers it got.
     scroll_asks: Vec<ScrollAsk>,
-    /// The periods the last run of the view asked `Cx::phase` and `Cx::phased` about, and the
-    /// steps it was told.
+    /// The periods the last run of the view asked `Cx::phase` and `Cx::phased` about, the
+    /// steps it was told, and whether each is held.
     phase_asks: Vec<PhaseAsk>,
-    /// The periods of `Cx::phased` whose every element (`El::phased`) is out of sight: their
-    /// steps do not wake the window.
-    held_phases: Vec<f32>,
+    /// The id the next ask of `Cx::phase` or `Cx::phased` takes.
+    next_ask: u64,
     /// The window is not shown (covered, minimised): a repeating motion is not played.
     hidden: bool,
     /// The overlays that hold the focus, in the order they opened.
@@ -637,7 +636,7 @@ impl RuntimeCore {
             focus_asks: Vec::new(),
             scroll_asks: Vec::new(),
             phase_asks: Vec::new(),
-            held_phases: Vec::new(),
+            next_ask: 0,
             hidden: false,
             layers: Vec::new(),
             top_layer: None,
@@ -2893,7 +2892,7 @@ impl RuntimeCore {
                 .with_pictures(&pictures)
                 .with_media(&media)
                 .with_drag(drag.clone())
-                .with_clock(self.clock)
+                .with_clock(self.clock, self.next_ask)
                 .with_locale(&self.strings, &self.formats, self.direction)
                 .with_window(self.window_info(), self.titlebar_inset())
                 .with_system(self.sys.settings)
@@ -2905,6 +2904,7 @@ impl RuntimeCore {
             self.focus_asks = cx.take_asked();
             self.scroll_asks = cx.take_scroll_asked();
             self.phase_asks = cx.take_phased();
+            self.next_ask += self.phase_asks.len() as u64;
             self.selection_asks = cx.take_selection_asked();
             self.picture_asks = cx.take_picture_asked();
             // A picture asked about that the cache does not hold yet is sent to be decoded.

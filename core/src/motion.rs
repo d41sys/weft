@@ -881,6 +881,30 @@ impl Anim {
         (r, transform(r, t, scale, self.rot.value))
     }
 
+    /// `drawn`, the box as it is drawn now, grown to every place a motion that repeats for ever
+    /// moves it to: a loop that takes it out of where it can be seen brings it back.
+    pub fn roamed(&self, drawn: weft_base::Rect) -> weft_base::Rect {
+        let span = |chans: [&Chan; 3]| {
+            chans
+                .iter()
+                .fold((0.0f32, 0.0f32), |(lo, hi), c| match c.lp.as_deref() {
+                    Some(l) if l.plays.is_none() => (
+                        lo + (l.home.min(c.target) - c.value).min(0.0),
+                        hi + (l.home.max(c.target) - c.value).max(0.0),
+                    ),
+                    _ => (lo, hi),
+                })
+        };
+        let (left, right) = span([&self.x, &self.tx, &self.away_dx]);
+        let (up, down) = span([&self.y, &self.ty, &self.away_dy]);
+        weft_base::Rect::new(
+            drawn.x + left,
+            drawn.y + up,
+            drawn.w + right - left,
+            drawn.h + down - up,
+        )
+    }
+
     /// The box as it is drawn now, for a node laid out at `rect`, in the same space as `rect`.
     pub fn drawn(&self, rect: weft_base::Rect) -> weft_base::Rect {
         weft_base::Rect::new(

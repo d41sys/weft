@@ -154,7 +154,7 @@ mod zoom;
 pub use a11y::{Adjust, Autocomplete, Live, Popup, SortOrder, announced};
 pub use act::Act;
 pub use cli::Args;
-pub use cx::Cx;
+pub use cx::{Cx, Phased};
 pub use decoration::{Line, LineStyle};
 pub use disclosure::{disclosure, disclosure_with};
 pub use dnd::{DragOver, DragView, ItemDrop, Reorder, move_item};

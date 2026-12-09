@@ -340,8 +340,9 @@ impl<S: 'static> WeatherFx<S> {
         }
 
         if self.kind == WeatherKind::Storm && moving {
-            let step = cx.phased(FLASH_STEP);
-            out = out.phased(FLASH_STEP);
+            let ask = cx.phased(FLASH_STEP);
+            let step = ask.step;
+            out = out.phased(ask);
             let every = (4.5 / FLASH_STEP) as u64;
             let flash = lightning_flash(step, every, self.seed);
             if flash > 0.0 {

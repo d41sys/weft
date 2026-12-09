@@ -9,15 +9,21 @@
 
 use std::cell::RefCell;
 use std::io::Write;
+use std::process::Command;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use weft::Runtime;
+use weft::{Cx, El, Runtime, Theme, el, wrap_row};
 
-use crate::catalog::{ENTRIES, Entry};
-use crate::{App, setup, view};
+use crate::catalog::{ENTRIES, Entry, find};
+use crate::{App, setup, sidebar, view};
 
 const STEP: f32 = 1.0 / 60.0;
+
+/// The page a page under test is gone to from, as a reader goes to it: a page shown in the
+/// first frame of a runtime does not play what it has to play when it comes in (`enter`).
+/// Nothing on it moves.
+const START: [&str; 2] = ["spacing", "border"];
 
 /// The lines of the frame trace, kept to be read back.
 #[derive(Clone, Default)]
@@ -43,10 +49,45 @@ impl Lines {
     }
 }
 
-fn page(entry: &'static Entry) -> Runtime<App> {
+/// `entry`'s page in the first frame of a new runtime.
+fn first(entry: &'static Entry) -> Runtime<App> {
     let mut rt = Runtime::new(App::new(entry), view, (1100.0, 900.0), 1.0, false);
     setup(&mut rt, false);
     rt
+}
+
+/// `entry`'s page gone to from the `START` page, as a reader comes to it, and settled.
+fn page(entry: &'static Entry) -> Runtime<App> {
+    let start = START.iter().find(|id| **id != entry.id).expect("two pages");
+    let mut rt = first(find(start).expect("the start page is a page"));
+    rt.frame();
+    rt.update(|s, a| s.go(entry, a));
+    settle(&mut rt);
+    rt
+}
+
+/// The CPU time the process has used so far, every thread, user and system, to 10 ms. Read
+/// from `ps`, since the gallery runs no unsafe code to ask the kernel itself.
+fn cpu() -> Duration {
+    let out = Command::new("ps")
+        .args(["-o", "cputime=", "-p", &std::process::id().to_string()])
+        .output()
+        .expect("ps runs");
+    let text = String::from_utf8_lossy(&out.stdout);
+    let secs = text
+        .trim()
+        .split(':')
+        .try_fold(0.0, |acc, part| part.parse::<f64>().map(|v| acc * 60.0 + v))
+        .unwrap_or_else(|_| panic!("ps said {text:?}"));
+    Duration::from_secs_f64(secs)
+}
+
+/// Milliseconds of CPU and of the wall clock `work` takes.
+fn timed(work: impl FnOnce()) -> (f64, f64) {
+    let (cpu0, wall) = (cpu(), Instant::now());
+    work();
+    let wall = wall.elapsed().as_secs_f64() * 1e3;
+    ((cpu() - cpu0).as_secs_f64() * 1e3, wall)
 }
 
 /// Steps the page at 60 Hz until nothing but what moves for ever is moving, for at most three
@@ -158,77 +199,112 @@ fn median(mut v: Vec<f64>) -> f64 {
     v[v.len() / 2]
 }
 
-/// The report: for each page, the median of five cold frames (view, layout and paint of the
-/// whole page in a new runtime) and its phases, then what it does in ten seconds at rest.
+/// 300 cells at half opacity, each one shape: drawn fainter with no layer each.
+fn faded_cells(_: &(), _: &Cx) -> El<()> {
+    let mut out = wrap_row().w(1100.0);
+    for i in 0..300 {
+        let shade = (i % 10) as f32 / 10.0;
+        out = out.child(
+            el().size(40.0, 24.0)
+                .radius(4.0)
+                .fill(weft::Color::new(shade, 0.4, 1.0 - shade, 1.0))
+                .opacity(0.5),
+        );
+    }
+    out
+}
+
+/// One page's row of the report.
+struct Row {
+    id: &'static str,
+    layers: usize,
+    /// Of the first frame of a new runtime, the median of five: the whole frame, then its view,
+    /// layout and paint, in milliseconds of the wall clock.
+    cold: [f64; 4],
+    rest: Idle,
+    /// Milliseconds of CPU the page took in its ten seconds at rest.
+    rest_cpu: f64,
+}
+
+/// The report: for each page, the median of five first frames (view, layout and paint of the
+/// whole page in a new runtime) and its phases, then what it does in ten seconds at rest once
+/// it is gone to from another page; then the sidebar, a spinner and 300 faded cells alone. CPU
+/// is the process's, all threads; the rest is the wall clock.
 #[test]
 #[ignore = "a report, run in release by hand"]
 fn perf_report() {
     // The fonts and the icons are loaded once for the process: not counted in any page.
-    settle(&mut page(&ENTRIES[0]));
+    settle(&mut first(&ENTRIES[0]));
+    let (cold_cpu, cold_wall) = timed(|| {
+        for entry in ENTRIES.iter() {
+            first(entry).frame();
+        }
+    });
     let mut rows = Vec::new();
     for entry in ENTRIES.iter() {
-        let mut cold = Vec::new();
-        let mut phases = (Vec::new(), Vec::new(), Vec::new());
+        let mut cold = [Vec::new(), Vec::new(), Vec::new(), Vec::new()];
         for _ in 0..5 {
-            let mut rt = page(entry);
+            let mut rt = first(entry);
             let lines = Lines::default();
             rt.trace_frames(Some(Box::new(lines.clone())));
             let at = Instant::now();
             rt.frame();
-            cold.push(at.elapsed().as_secs_f64() * 1e3);
+            cold[0].push(at.elapsed().as_secs_f64() * 1e3);
             rt.trace_frames(None);
             let l = &lines.take()[0];
-            phases.0.push(ms(l, "view"));
-            phases.1.push(layout_ms(l));
-            phases.2.push(ms(l, "paint"));
+            cold[1].push(ms(l, "view"));
+            cold[2].push(layout_ms(l));
+            cold[3].push(ms(l, "paint"));
         }
         let mut rt = page(entry);
-        settle(&mut rt);
         let layers = layers(&mut rt);
+        // A page that asks for nothing at rest does no work in it: `ps` is asked only of the
+        // others, so that its 10 ms steps add up over few pages.
+        let awake = rt.is_animating() || rt.timer_delay().is_some();
+        let before = awake.then(cpu);
         let rest = idle(&mut rt, 10.0);
-        rows.push((
-            entry.id,
+        let rest_cpu = before.map_or(0.0, |b| (cpu() - b).as_secs_f64() * 1e3);
+        rows.push(Row {
+            id: entry.id,
             layers,
-            median(cold),
-            median(phases.0),
-            median(phases.1),
-            median(phases.2),
+            cold: cold.map(median),
             rest,
-        ));
+            rest_cpu,
+        });
     }
-    rows.sort_by(|a, b| b.2.total_cmp(&a.2));
+    rows.sort_by(|a, b| b.cold[0].total_cmp(&a.cold[0]));
     println!("| page | frame ms | view | layout | paint | layers |");
     println!("|---|---:|---:|---:|---:|---:|");
     for r in rows.iter().take(25) {
+        let [f, v, l, p] = r.cold;
         println!(
-            "| {} | {:.2} | {:.2} | {:.2} | {:.2} | {} |",
-            r.0, r.2, r.3, r.4, r.5, r.1
+            "| {} | {f:.2} | {v:.2} | {l:.2} | {p:.2} | {} |",
+            r.id, r.layers
         );
     }
-    let total: f64 = rows.iter().map(|r| r.2).sum();
-    let layers: usize = rows.iter().map(|r| r.1).sum();
-    println!(
-        "all {} pages: {total:.1} ms of cold frames, {layers} layers",
-        rows.len()
-    );
-    rows.sort_by(|a, b| b.1.cmp(&a.1));
+    let layers: usize = rows.iter().map(|r| r.layers).sum();
+    rows.sort_by(|a, b| b.layers.cmp(&a.layers));
     println!(
         "most layers: {:?}",
-        rows.iter().take(8).map(|r| (r.0, r.1)).collect::<Vec<_>>()
+        rows.iter()
+            .take(8)
+            .map(|r| (r.id, r.layers))
+            .collect::<Vec<_>>()
     );
-    rows.sort_by(|a, b| b.6.frames.cmp(&a.6.frames));
+    rows.sort_by(|a, b| b.rest.frames.cmp(&a.rest.frames));
     println!(
-        "\n| page | idle frames /10 s | views | layouts | busy ms | view | layout | paint | awake |"
+        "\n| page | idle frames /10 s | views | layouts | CPU ms | busy ms | view | layout | paint | awake |"
     );
-    println!("|---|---:|---:|---:|---:|---:|---:|---:|---|");
-    for r in rows.iter().filter(|r| r.6.frames > 0) {
-        let i = &r.6;
+    println!("|---|---:|---:|---:|---:|---:|---:|---:|---:|---|");
+    for r in rows.iter().filter(|r| r.rest.frames > 0) {
+        let i = &r.rest;
         println!(
-            "| {} | {} | {} | {} | {:.1} | {:.1} | {:.1} | {:.1} | {} |",
-            r.0,
+            "| {} | {} | {} | {} | {:.0} | {:.1} | {:.1} | {:.1} | {:.1} | {} |",
+            r.id,
             i.frames,
             i.views,
             i.layouts,
+            r.rest_cpu,
             i.busy.as_secs_f64() * 1e3,
             i.view_ms,
             i.layout_ms,
@@ -236,27 +312,79 @@ fn perf_report() {
             i.awake.join(",")
         );
     }
-    let frames: u32 = rows.iter().map(|r| r.6.frames).sum();
-    let busy: f64 = rows.iter().map(|r| r.6.busy.as_secs_f64() * 1e3).sum();
+
+    let spinner = rows
+        .iter()
+        .find(|r| r.id == "spinner")
+        .expect("a spinner page");
+    let spinner_view = spinner.rest.view_ms / spinner.rest.views.max(1) as f64;
+
+    let app = App::new(&ENTRIES[0]);
+    let theme = Theme::light();
+    let cx = Cx::new(&theme, (1100.0, 900.0), 1.0, false);
+    const BUILDS: u32 = 2000;
+    let (sidebar_cpu, sidebar_wall) = timed(|| {
+        for _ in 0..BUILDS {
+            std::hint::black_box(sidebar(&app, &cx));
+        }
+    });
+
+    let mut faded = Runtime::new((), faded_cells, (1100.0, 900.0), 1.0, false);
+    let faded_layers = faded
+        .frame()
+        .cmds
+        .iter()
+        .filter(|c| matches!(c, weft_gfx::Cmd::PushLayer(_)))
+        .count();
+    let faded_paint = median(
+        (0..5)
+            .map(|_| {
+                let mut rt = Runtime::new((), faded_cells, (1100.0, 900.0), 1.0, false);
+                let lines = Lines::default();
+                rt.trace_frames(Some(Box::new(lines.clone())));
+                rt.frame();
+                ms(&lines.take()[0], "paint")
+            })
+            .collect(),
+    );
+
+    let awake = rows.iter().filter(|r| r.rest.frames > 0).count();
+    let frames: u32 = rows.iter().map(|r| r.rest.frames).sum();
+    let busy: f64 = rows.iter().map(|r| r.rest.busy.as_secs_f64() * 1e3).sum();
+    let rest_cpu: f64 = rows.iter().map(|r| r.rest_cpu).sum();
     println!(
-        "{} of {} pages ask for frames at rest: {frames} frames, {busy:.0} ms in 10 s each",
-        rows.iter().filter(|r| r.6.frames > 0).count(),
+        "\n{awake} of {} pages ask for frames at rest: {frames} frames, {rest_cpu:.0} ms CPU, \
+         {busy:.0} ms busy in 10 s each",
         rows.len()
     );
+    println!(
+        "first frames of all pages: {cold_cpu:.0} ms CPU, {cold_wall:.0} ms wall; {layers} layers \
+         once settled"
+    );
+    println!("spinner page: {spinner_view:.3} ms of view per step at rest");
+    println!(
+        "sidebar: {:.4} ms CPU, {:.4} ms wall a build",
+        sidebar_cpu / f64::from(BUILDS),
+        sidebar_wall / f64::from(BUILDS)
+    );
+    println!("300 faded cells: {faded_layers} layers, {faded_paint:.2} ms paint (CPU side)");
 }
 
 /// The pages whose first screen shows something that moves for as long as it is shown: a
 /// spinner, a loop of an effect, a pulse. Every other page goes to sleep once it is at rest.
 const MOVING: &[&str] = &[
     "animated-beam",
-    "animation",
+    "blob-fx",
     "contextual-save-bar",
+    "effect",
     "flip-fx",
     "glitch-fx",
+    "gradient-fx",
     "icon-button",
     "infinite-scroll",
     "logo-loader",
     "mascot-panel",
+    "particle-fx",
     "progress-bar",
     "progress-circle",
     "scene",
@@ -266,15 +394,16 @@ const MOVING: &[&str] = &[
     "spinner",
     "status-indicator",
     "submit-button",
-    "type-fx",
     "typing-indicator",
     "voice-visualizer",
+    "weather-fx",
     "working-indicator",
 ];
 
 /// The gallery at rest asks for no frame: no page keeps the window drawing for what nobody can
 /// see (a loop below the fold, a closed group's links), and no page but those of `MOVING`
-/// for anything at all once its effects have played.
+/// for anything at all once its effects have played. Each of those does ask, so the list
+/// holds no page that has stopped moving.
 #[test]
 fn every_page_at_rest_sleeps() {
     for id in MOVING {
@@ -283,17 +412,27 @@ fn every_page_at_rest_sleeps() {
             "{id} is not a page of the gallery"
         );
     }
-    let mut awake = Vec::new();
-    for entry in ENTRIES.iter().filter(|e| !MOVING.contains(&e.id)) {
+    let asks = |rt: &Runtime<App>| rt.is_animating() || rt.timer_delay().is_some();
+    let (mut awake, mut still) = (Vec::new(), Vec::new());
+    for entry in ENTRIES.iter() {
         let mut rt = page(entry);
-        settle(&mut rt);
+        if MOVING.contains(&entry.id) {
+            if !asks(&rt) {
+                still.push(entry.id);
+            }
+            continue;
+        }
         idle(&mut rt, 10.0);
-        if rt.is_animating() || rt.timer_delay().is_some() {
+        if asks(&rt) {
             awake.push(entry.id);
         }
     }
     assert!(
         awake.is_empty(),
         "pages that still ask for frames after ten seconds at rest: {awake:?}"
+    );
+    assert!(
+        still.is_empty(),
+        "pages of `MOVING` with nothing moving once settled: {still:?}"
     );
 }

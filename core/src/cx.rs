@@ -63,9 +63,25 @@ pub(crate) struct Ask {
 pub(crate) struct PhaseAsk {
     pub period: f32,
     pub step: u64,
+    /// What the ask is known by, unique for the runtime's life: the token of a `phased` ask
+    /// (`Phased`) that the elements drawn from it carry (`El::phased`).
+    pub id: u64,
     /// Asked by `phased`: it does not wake the window while every element drawn from it is
     /// out of sight.
     pub local: bool,
+    /// The ask is `local`, some element is drawn from it, and every one is out of sight, as of
+    /// the last layout or scroll: its next step does not wake the window.
+    pub held: bool,
+}
+
+/// The step `Cx::phased` told the view, and the ask it answers: the element drawn from the step
+/// says so with `El::phased(token)`, so that whether that ask wakes the window depends on
+/// where that element is and on no other.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Phased {
+    /// Which step of the clock the window is in, as `Cx::phase` tells it.
+    pub step: u64,
+    pub(crate) ask: u64,
 }
 
 /// A question a view asked about the selection of a field, and what it was told.
@@ -162,6 +178,8 @@ pub struct Cx<'a> {
     media: Option<&'a MediaView>,
     media_asked: RefCell<Vec<MediaAsk>>,
     clock: f64,
+    /// The id of the first ask of `phase` or `phased` in this run of the view.
+    first_ask: u64,
     phased: RefCell<Vec<PhaseAsk>>,
     strings: &'a Strings,
     formats: &'a Formats,
@@ -196,6 +214,7 @@ impl<'a> Cx<'a> {
             media: None,
             media_asked: RefCell::new(Vec::new()),
             clock: 0.0,
+            first_ask: 0,
             phased: RefCell::new(Vec::new()),
             strings: &ENGLISH.0,
             formats: &ENGLISH.1,
@@ -428,9 +447,10 @@ impl<'a> Cx<'a> {
         self
     }
 
-    /// The runtime's clock, for `phase`.
-    pub(crate) fn with_clock(mut self, clock: f64) -> Cx<'a> {
+    /// The runtime's clock, for `phase`, and the id the first ask of this run of the view takes.
+    pub(crate) fn with_clock(mut self, clock: f64, first_ask: u64) -> Cx<'a> {
         self.clock = clock;
+        self.first_ask = first_ask;
         self
     }
 
@@ -443,30 +463,38 @@ impl<'a> Cx<'a> {
     /// This wakes the window wherever what is drawn from it is; what draws one element from the
     /// step (a spinner of eight spokes that is lit in turn) asks `phased` instead.
     pub fn phase(&self, period: f32) -> u64 {
-        self.ask_phase(period, false)
-    }
-
-    /// `phase` for what one element draws: the element says so with `El::phased(period)`, and
-    /// the window wakes for the next step only while an element that says so is in the window
-    /// and not cut off by what clips around it (a scroll view it is scrolled out of). When one
-    /// comes back into sight, the view runs again with the step of that moment. A step that no
-    /// element says it is drawn from wakes the window as `phase` does.
-    pub fn phased(&self, period: f32) -> u64 {
-        self.ask_phase(period, true)
-    }
-
-    fn ask_phase(&self, period: f32, local: bool) -> u64 {
         let period = period.max(0.001);
-        let step = (self.clock / f64::from(period)).floor().max(0.0) as u64;
         let mut asked = self.phased.borrow_mut();
-        if !asked.iter().any(|a| a.period == period && a.local == local) {
-            asked.push(PhaseAsk {
-                period,
-                step,
-                local,
-            });
+        match asked.iter().find(|a| a.period == period && !a.local) {
+            Some(a) => a.step,
+            None => self.ask_phase(&mut asked, period, false).step,
         }
-        step
+    }
+
+    /// `phase` for what one element draws: the element says so with `El::phased(token)`, given
+    /// the token this returns, and the window wakes for the next step only while an element
+    /// drawn from this ask is in the window and not cut off by what clips around it (a scroll
+    /// view it is scrolled out of). When one comes back into sight, the view runs again with
+    /// the step of that moment. An ask that no element says it is drawn from wakes the window
+    /// as `phase` does, whatever other asks of the same period do.
+    pub fn phased(&self, period: f32) -> Phased {
+        let a = self.ask_phase(&mut self.phased.borrow_mut(), period.max(0.001), true);
+        Phased {
+            step: a.step,
+            ask: a.id,
+        }
+    }
+
+    fn ask_phase(&self, asked: &mut Vec<PhaseAsk>, period: f32, local: bool) -> PhaseAsk {
+        let a = PhaseAsk {
+            period,
+            step: (self.clock / f64::from(period)).floor().max(0.0) as u64,
+            id: self.first_ask + asked.len() as u64,
+            local,
+            held: false,
+        };
+        asked.push(a);
+        a
     }
 
     /// What the view asked of `phase` and `phased`.

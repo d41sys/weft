@@ -714,8 +714,8 @@ pub(crate) struct Props {
     pub video: Option<Box<crate::media::VideoSpec>>,
     /// Runs every this many seconds of the runtime's clock while the element is in the view.
     pub interval: Option<Interval>,
-    /// The period of the `Cx::phased` step the element is drawn from (`El::phased`).
-    pub phased: Option<f32>,
+    /// The ask of `Cx::phased` the element is drawn from (`El::phased`), by its id.
+    pub phased: Option<u64>,
     /// Runs when the focus comes into the element or something in it, and when it leaves.
     pub on_focus: Option<HoverHandler>,
     /// What an assistive tool's increment, decrement and set-value do.
@@ -747,11 +747,13 @@ pub struct El<S = ()> {
 }
 
 impl<S> El<S> {
-    /// The element is drawn from the step of `Cx::phased(period)`: the window does not wake
-    /// for that step while every element that says so is out of the window or cut off by what
-    /// clips around it.
-    pub fn phased(mut self, period: f32) -> Self {
-        self.p().phased = Some(period.max(0.001));
+    /// The element is drawn from the step `Cx::phased` answered with `phase`: the window does
+    /// not wake for that ask's next step while every element drawn from it is out of the window
+    /// or cut off by what clips around it. `None` (nothing was asked) marks nothing.
+    pub fn phased(mut self, phase: impl Into<Option<crate::cx::Phased>>) -> Self {
+        if let Some(phase) = phase.into() {
+            self.p().phased = Some(phase.ask);
+        }
         self
     }
 

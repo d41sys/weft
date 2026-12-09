@@ -4,9 +4,11 @@
 //! it comes back. A timer of `on_interval` does work, and runs wherever its element is.
 
 use std::cell::Cell;
+use std::collections::HashMap;
 
 use weft_core::motion::Motion;
-use weft_core::{Cx, El, Repeat, Runtime, col, el};
+use weft_core::{Cx, El, Repeat, Runtime, Transition, col, el};
+use weft_gfx::Cmd;
 
 #[derive(Default)]
 struct Ui {
@@ -30,8 +32,9 @@ fn thing(s: &Ui, cx: &Cx) -> El<Ui> {
             .opacity(if s.dim { 0.2 } else { 1.0 })
             .animate(Motion::linear(1.0).repeat(Repeat::Forever, true)),
         1 => {
-            s.step.set(cx.phased(0.1));
-            el().key("spinner").size(20.0, 20.0).phased(0.1)
+            let phase = cx.phased(0.1);
+            s.step.set(phase.step);
+            el().key("spinner").size(20.0, 20.0).phased(phase)
         }
         _ => col()
             .child(
@@ -209,7 +212,7 @@ fn a_phased_step_out_of_view_does_not_wake_the_window_and_runs_again_in_view() {
 #[test]
 fn a_phase_no_element_says_it_draws_wakes_as_ever() {
     fn bare(s: &Ui, cx: &Cx) -> El<Ui> {
-        s.step.set(cx.phased(0.1));
+        s.step.set(cx.phased(0.1).step);
         col().size(10.0, 10.0)
     }
     let mut rt = Runtime::new(Ui::default(), bare, (200.0, 200.0), 1.0, false);
@@ -242,4 +245,174 @@ fn a_visible_interval_out_of_view_waits_and_a_working_one_runs() {
         rt.frame();
     }
     assert!(rt.state().seen_ticks >= 9, "in sight, it runs");
+}
+
+/// The layers of the frame, by id, and the transform each is drawn with.
+fn layer_transforms(rt: &mut Runtime<Ui>) -> HashMap<u64, weft_base::Transform> {
+    rt.frame()
+        .cmds
+        .iter()
+        .filter_map(|c| match c {
+            Cmd::PushLayer(l) => Some((l.id, l.transform)),
+            _ => None,
+        })
+        .collect()
+}
+
+/// How many layers move in `seconds` stepped at 20 Hz: drawn with a transform that is not the
+/// one of the step before at least once.
+fn layers_that_move(rt: &mut Runtime<Ui>, seconds: f32) -> usize {
+    let mut last = layer_transforms(rt);
+    let mut moved = std::collections::HashSet::new();
+    for _ in 0..(seconds * 20.0) as u32 {
+        rt.advance(0.05);
+        let now = layer_transforms(rt);
+        for (id, xf) in &now {
+            if last.get(id).is_some_and(|l| l != xf) {
+                moved.insert(*id);
+            }
+        }
+        last = now;
+    }
+    moved.len()
+}
+
+/// A box 100 x 40 that clips, at the top of the window, with what `s.show` puts in it: 0
+/// nothing, 1 one node whose loop brings it in from above the box, 2 six drops that each rest
+/// below the box and fall through it from above, as rain does.
+fn stage(s: &Ui, _: &Cx) -> El<Ui> {
+    let mut stage = col().key("stage").size(100.0, 40.0).clip();
+    let fall = |key: String, x: f32, top: f32, from: f32, seconds: f32| {
+        el().key(key)
+            .absolute()
+            .left(x)
+            .top(top)
+            .size(4.0, 10.0)
+            .fill(weft_core::Color::BLACK)
+            .enter(
+                Transition::new(Motion::linear(seconds).repeat(Repeat::Forever, false))
+                    .offset(0.0, from),
+            )
+    };
+    match s.show {
+        1 => stage = stage.child(fall("in".into(), 10.0, 10.0, -100.0, 1.0)),
+        2 => {
+            for i in 0..6 {
+                let rest = 40.0 + 12.0;
+                let start = -12.0 - i as f32 * 9.0;
+                stage = stage.child(fall(
+                    format!("drop-{i}"),
+                    i as f32 * 15.0,
+                    rest,
+                    start - rest,
+                    0.7 + i as f32 * 0.13,
+                ));
+            }
+        }
+        _ => {}
+    }
+    col().size(200.0, 200.0).child(stage)
+}
+
+/// The stage, then what `show` puts in it a frame later: a node there from the first frame
+/// does not play its `enter`.
+fn staged(show: u8) -> Runtime<Ui> {
+    let mut rt = Runtime::new(Ui::default(), stage, (200.0, 200.0), 1.0, false);
+    rt.frame();
+    rt.update(|s, _| s.show = show);
+    rt.frame();
+    rt
+}
+
+#[test]
+fn a_loop_that_brings_its_node_in_from_outside_the_clip_keeps_playing() {
+    let mut rt = staged(1);
+    for _ in 0..40 {
+        rt.advance(STEP * 4.0);
+        rt.frame();
+        assert!(
+            rt.is_animating(),
+            "its loop crosses the box, so it is not held above it"
+        );
+    }
+    assert_eq!(layers_that_move(&mut rt, 2.0), 1);
+}
+
+#[test]
+fn drops_that_fall_through_a_clipped_box_keep_falling() {
+    let mut rt = staged(2);
+    for _ in 0..40 {
+        rt.advance(STEP * 4.0);
+        rt.frame();
+        assert!(rt.is_animating(), "the rain goes on");
+    }
+    assert_eq!(
+        layers_that_move(&mut rt, 3.0),
+        6,
+        "every drop falls, wherever it is in its fall"
+    );
+}
+
+#[test]
+fn a_phase_asked_by_what_can_be_seen_wakes_the_window_beside_one_out_of_sight() {
+    // The spinner below the fold says it is drawn from its step; the counter at the top asks
+    // a step of the same period and says nothing.
+    fn two(s: &Ui, cx: &Cx) -> El<Ui> {
+        s.step.set(cx.phased(0.1).step);
+        view(s, cx)
+    }
+    let mut rt = Runtime::new(
+        Ui {
+            show: 1,
+            below: 1000.0,
+            ..Ui::default()
+        },
+        two,
+        (200.0, 200.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+    assert!(
+        rt.timer_delay().is_some(),
+        "the step of what can be seen wakes the window"
+    );
+    rt.advance(1.05);
+    rt.frame();
+    assert_eq!(rt.state().step.get(), 10, "and its view runs on it");
+}
+
+#[test]
+fn a_node_the_pointer_holds_out_of_its_clip_is_seen() {
+    fn held(s: &Ui, _: &Cx) -> El<Ui> {
+        col().size(200.0, 200.0).child(
+            col().key("box").size(100.0, 40.0).clip().child(
+                el().key("card").size(60.0, 30.0).draggable("card").child(
+                    el().key("dot")
+                        .size(20.0, 20.0)
+                        .opacity(if s.dim { 0.2 } else { 1.0 })
+                        .animate(Motion::linear(1.0).repeat(Repeat::Forever, true)),
+                ),
+            ),
+        )
+    }
+    let mut rt = Runtime::new(Ui::default(), held, (200.0, 200.0), 1.0, false);
+    rt.frame();
+    rt.update(|s, _| s.dim = true);
+    rt.frame();
+    rt.pointer_down(30.0, 15.0);
+    for k in 1..=5 {
+        rt.pointer_move(30.0, 15.0 + 25.0 * k as f32);
+    }
+    rt.frame();
+    let card = rt.rect_of("card").unwrap();
+    assert!(card.y >= 40.0, "taken out of its box: {card:?}");
+    for _ in 0..10 {
+        rt.advance(STEP);
+        rt.frame();
+        assert!(
+            rt.is_animating(),
+            "drawn over everything where the pointer has it, it breathes on"
+        );
+    }
 }

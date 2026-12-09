@@ -29,6 +29,8 @@ use crate::tag::TagSize;
 /// Seconds between the steps of the typing dots, the working ring and the voice orb.
 const TYPING_STEP: f32 = 0.22;
 const WORKING_STEP: f32 = 0.14;
+/// Steps of the working indicator's spinner a verb is shown for.
+const VERB_STEPS: f32 = 14.0;
 const VOICE_STEP: f32 = 0.08;
 
 fn presence_tone(p: Presence) -> Tone {
@@ -1164,11 +1166,8 @@ impl TypingIndicator {
         let c = &t.colors;
         let dot_col = tone_color(t, self.tone);
         let reduced = cx.reduced_motion();
-        let phase = if reduced {
-            1u64
-        } else {
-            cx.phased(TYPING_STEP) % 6
-        };
+        let ask = (!reduced).then(|| cx.phased(TYPING_STEP));
+        let phase = ask.map_or(1, |p| p.step % 6);
 
         let mut dots = row().align(Align::Center).gap(4.0).a11y_hidden(true);
         for i in 0..3u64 {
@@ -1205,7 +1204,7 @@ impl TypingIndicator {
                 .fill(c.sunken)
                 .border(1.0, c.line);
         }
-        out.phased(TYPING_STEP)
+        out.phased(ask)
     }
 }
 
@@ -1280,13 +1279,12 @@ impl WorkingIndicator {
         }
 
         let reduced = cx.reduced_motion();
-        let tick = if reduced {
-            0u64
-        } else {
-            cx.phased(WORKING_STEP)
-        };
+        let ask = (!reduced).then(|| cx.phased(WORKING_STEP));
+        let tick = ask.map_or(0, |p| p.step);
+        // The verbs are the status an assistive tool reads: they turn on the plain clock, which
+        // is not held while the indicator is out of sight.
         let verb_idx = if self.verbs.len() > 1 && !reduced {
-            ((tick / 14) as usize) % self.verbs.len()
+            (cx.phase(WORKING_STEP * VERB_STEPS) as usize) % self.verbs.len()
         } else {
             0
         };
@@ -1353,7 +1351,7 @@ impl WorkingIndicator {
                     .weight(t.text.weight.medium)
                     .color(tone_ink(t, self.tone)),
             )
-            .phased(WORKING_STEP)
+            .phased(ask)
     }
 }
 
@@ -1534,11 +1532,9 @@ impl<S: 'static> VoiceVisualizer<S> {
         let caption = self.label.unwrap_or_else(|| self.state.label().to_string());
 
         // Strict 0 Hz idle guarantee: NEVER invoke cx.phase when Idle or reduced_motion.
-        let phase_rad = if self.state == VoiceState::Idle || cx.reduced_motion() {
-            0.0
-        } else {
-            (cx.phased(VOICE_STEP) % 32) as f32 / 32.0 * TAU
-        };
+        let ask =
+            (self.state != VoiceState::Idle && !cx.reduced_motion()).then(|| cx.phased(VOICE_STEP));
+        let phase_rad = ask.map_or(0.0, |p| (p.step % 32) as f32 / 32.0 * TAU);
 
         let visual = match self.variant {
             VoiceVariant::Orb => {
@@ -1704,7 +1700,7 @@ impl<S: 'static> VoiceVisualizer<S> {
         if !pressable_card {
             card = card.role(Role::Status).label(format!("Voice: {caption}"));
         }
-        card.phased(VOICE_STEP)
+        card.phased(ask)
     }
 }
 

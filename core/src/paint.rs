@@ -550,7 +550,7 @@ pub(crate) fn moved(r: Rect, dx: f32, dy: f32) -> Rect {
 
 /// Where the space of node `i`'s parent is in the window: the shifts and the carrying of what
 /// the node is in.
-fn carried_around(nodes: &[Node], i: usize) -> (f64, f64) {
+pub(crate) fn carried_around(nodes: &[Node], i: usize) -> (f64, f64) {
     let mut off = (0.0, 0.0);
     let mut at = nodes[i].parent;
     while let Some(a) = at {
