@@ -9,8 +9,9 @@ use weft_gfx::{Cmd, DisplayList};
 use weft_kit::{
     CalendarEvent, CalendarSchedule, CtaBanner, DeckSlide, DirectoryItem, FooterBlock,
     FooterColumn, FunnelChart, FunnelStage, LogEntry, LogLevel, LogViewer, ReasoningCard,
-    ReasoningStep, ResourceDirectory, ShaderPreset, ShaderStudio, ShowcaseStep, SlideDeckPreview,
-    SourceCitation, SplitShowcase, Tone, ToolCallCard, ToolStatus, TraceSpan, TraceWaterfall,
+    ReasoningStep, ResourceDirectory, ScheduleDay, ShaderPreset, ShaderStudio, ShowcaseStep,
+    SlideDeckPreview, SourceCitation, SplitShowcase, Tone, ToolCallCard, ToolStatus, TraceSpan,
+    TraceWaterfall,
 };
 
 fn min_text_line_height(list: &DisplayList) -> f32 {
@@ -151,15 +152,9 @@ fn view_dataviz(_: &(), cx: &Cx) -> El<()> {
         .child(
             CalendarSchedule::new(
                 "dv-cal",
-                2026,
-                12,
-                12,
-                [CalendarEvent {
-                    day: 12,
-                    title: "Release review".into(),
-                    time: "10:00".into(),
-                    tone: Tone::Accent,
-                }],
+                "Week",
+                [ScheduleDay::new("Mon", "12")],
+                [CalendarEvent::new("r", 0, 10.0, 11.0, "Release review").tone(Tone::Accent)],
             )
             .build(cx),
         )
@@ -205,6 +200,7 @@ fn view_trace_waterfall(_: &(), cx: &Cx) -> El<()> {
     col().w_full().child(
         TraceWaterfall::new(
             "dev-trace",
+            "Frame",
             [TraceSpan::new("root", "frame", 0, 0.0, 12.5).service("render")],
         )
         .build(cx),
@@ -253,12 +249,14 @@ fn assert_focus_ring_paints(rt: &mut Runtime<()>, key: &str, expected_color: Col
     // Enter keyboard navigation mode so focus rings are visible.
     rt.key_down(&KeyEvent::new("Tab"));
     assert!(rt.focus(key), "control `{key}` must be focusable");
+    // Field frames ease their border into the focus colour, and a view sized by its viewport
+    // (a schedule's day columns) takes its width on the next frame; judge the settled frame.
+    rt.frame();
+    rt.advance(1.0);
+    rt.frame();
     let target = rt
         .rect_of(key)
         .unwrap_or_else(|| panic!("control `{key}` must have a layout rect"));
-    // Field frames ease their border into the focus colour; judge the settled frame.
-    rt.frame();
-    rt.advance(1.0);
     let list = rt.frame();
     assert!(
         has_visible_focus_border(list, target, expected_color),
@@ -305,5 +303,5 @@ fn shaders_and_dataviz_controls_paint_focus_indicators() {
     let mut dv = Runtime::new((), view_dataviz, (1100.0, 1400.0), 2.0, false);
     dv.frame();
     let dv_ring = dv.theme().colors.focus_ring;
-    assert_focus_ring_paints(&mut dv, "dv-cal:d12", dv_ring);
+    assert_focus_ring_paints(&mut dv, "dv-cal:ev:r", dv_ring);
 }

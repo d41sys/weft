@@ -2431,6 +2431,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "app_patterns",
                 "board",
                 "calendar",
+                "calendar_schedule",
                 "chat_ui",
                 "form",
                 "fieldset",
