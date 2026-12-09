@@ -202,7 +202,6 @@ impl<S: 'static> CodeEditor<S> {
         let pad_y = t.spacing.s2 + 2.0;
         let src = self.source.as_str();
         let editable = !self.read_only && self.on_change.is_some();
-        let line_count = line_ranges(src).len();
         let lang = self.language.as_deref().and_then(Lang::from_name);
         let lang_label = lang
             .map(Lang::label)
@@ -213,6 +212,30 @@ impl<S: 'static> CodeEditor<S> {
             IndentStyle::Spaces(n) => format!("{n} spaces"),
             IndentStyle::Tabs => "Tabs".to_string(),
         };
+
+        // The text as the area shows it: what an input method composes in the place of what
+        // it stands for.
+        let composing = editable
+            .then(|| cx.composing(&input))
+            .flatten()
+            .filter(|comp| src.get(comp.over.clone()).is_some());
+        let shown: std::borrow::Cow<str> = match &composing {
+            Some(comp) => {
+                let mut s = String::with_capacity(src.len() + comp.text.len());
+                s.push_str(&src[..comp.over.start]);
+                s.push_str(&comp.text);
+                s.push_str(&src[comp.over.end..]);
+                s.into()
+            }
+            _ => src.into(),
+        };
+        let shown = shown.as_ref();
+        let mut lines = line_ranges(shown);
+        // Only a field has a line after the last `\n`, where the caret can go.
+        if !editable && lines.len() > 1 && lines.last().is_some_and(|r| r.is_empty()) {
+            lines.pop();
+        }
+        let line_count = lines.len();
 
         let header = col()
             .w_full()
@@ -250,29 +273,6 @@ impl<S: 'static> CodeEditor<S> {
                     ),
             )
             .child(Divider::horizontal().build(cx));
-
-        // The text as the area shows it: what an input method composes in the place of what
-        // it stands for.
-        let composing = editable
-            .then(|| cx.composing(&input))
-            .flatten()
-            .filter(|comp| src.get(comp.over.clone()).is_some());
-        let shown: std::borrow::Cow<str> = match &composing {
-            Some(comp) => {
-                let mut s = String::with_capacity(src.len() + comp.text.len());
-                s.push_str(&src[..comp.over.start]);
-                s.push_str(&comp.text);
-                s.push_str(&src[comp.over.end..]);
-                s.into()
-            }
-            _ => src.into(),
-        };
-        let shown = shown.as_ref();
-        let mut lines = line_ranges(shown);
-        // Only a field has a line after the last `\n`, where the caret can go.
-        if !editable && lines.len() > 1 && lines.last().is_some_and(|r| r.is_empty()) {
-            lines.pop();
-        }
 
         // The line the caret is on, while the editor has the focus; the brackets it is next to
         // when nothing is selected or composed.
@@ -379,7 +379,7 @@ impl<S: 'static> CodeEditor<S> {
                 levels += 1;
             }
             let mut h = DefaultHasher::new();
-            (&text, here, levels, &marked, &unit).hash(&mut h);
+            (&text, levels, &marked, &unit).hash(&mut h);
             for (col, p) in &runs {
                 (color_bits(*col), p).hash(&mut h);
             }
@@ -462,15 +462,9 @@ impl<S: 'static> CodeEditor<S> {
             );
         }
         if self.minimap {
-            stage = stage.child(minimap(
-                shown,
-                &lines,
-                &highlighted,
-                active,
-                map_w,
-                self.min_height,
-                t,
-            ));
+            // As tall as the stage: the rows, which wrap no shorter than a line each.
+            let tall = self.min_height.max(lines.len() as f32 * lh + pad_y * 2.0);
+            stage = stage.child(minimap(shown, &lines, &highlighted, active, map_w, tall, t));
         }
         if editable {
             let cb = self.on_change.expect("editable has a handler");
@@ -538,23 +532,29 @@ fn code_line<S>(
     }
     out = out.child(para);
     for l in 0..levels {
-        // The guide is just past a clear copy of the indents before it: as far in as they
-        // are set, tabs included. The zero-width space keeps the copy's spaces from being
-        // left out of its width as trailing ones are.
+        // The guide is at the start of a clear copy of the indents before it and a glyph
+        // after them: as far in as they are set, tabs included. The glyph keeps the copy's
+        // white space from being left out of its width as trailing white space is.
         let mark = el().w(1.0).h(set.lh).fill(set.guide);
-        let at = row().absolute().start(set.before).top(0.0).bottom(0.0);
+        let at = el().absolute().start(set.before).top(0.0).bottom(0.0);
+        let clear = |s: String| {
+            weft::text(s)
+                .family(Family::Mono)
+                .font_size(set.fs)
+                .line_height(set.lh)
+                .wrap(false)
+                .color(weft::Color::TRANSPARENT)
+        };
         out = out.child(if l == 0 {
             at.child(mark)
         } else {
-            at.child(
-                weft::text(format!("{}\u{200B}", unit.repeat(l)))
-                    .family(Family::Mono)
-                    .font_size(set.fs)
-                    .line_height(set.lh)
-                    .wrap(false)
-                    .color(weft::Color::TRANSPARENT),
+            at.child(clear(format!("{}.", unit.repeat(l)))).child(
+                el().absolute()
+                    .end(0.0)
+                    .top(0.0)
+                    .child(clear(".".into()))
+                    .child(mark.absolute().start(0.0).top(0.0)),
             )
-            .child(mark)
         });
     }
     out
@@ -622,12 +622,12 @@ fn minimap<S>(
     runs: &[highlight::Run],
     active: Option<usize>,
     w: f32,
-    max_h: f32,
+    tall: f32,
     t: &weft::Theme,
 ) -> El<S> {
     let mut p = Path::new();
     let mut lit = Path::new();
-    let step = 4.0f32.min((max_h - 20.0) / lines.len() as f32);
+    let step = 4.0f32.min((tall - 20.0) / lines.len() as f32);
     let bar = step * 0.5;
     let room = w - 16.0;
     let scale = room / 80.0;

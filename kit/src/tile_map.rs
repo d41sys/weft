@@ -215,6 +215,9 @@ impl MapView {
                 self.pace = (0.6 * v.0 + 0.4 * self.pace.0, 0.6 * v.1 + 0.4 * self.pace.1);
                 self.went = (0.0, 0.0);
                 self.still = 0.0;
+            } else if self.still >= FLING_PAUSE {
+                // Held still: the speed it went before is gone, whatever it does next.
+                self.pace = (0.0, 0.0);
             }
         }
         let k = 1.0 - (-dt * GLIDE_RATE).exp();
@@ -257,8 +260,10 @@ impl MapView {
         }
         let (vx, vy) = self.fling;
         if (vx, vy) != (0.0, 0.0) {
-            self.pan_by(vx * dt, vy * dt);
+            // As far as the speed, slowing all the while, carries it over `dt`.
             let slow = (-dt * FLING_DRAG).exp();
+            let carry = (1.0 - slow) / FLING_DRAG;
+            self.pan_by(vx * carry, vy * carry);
             self.fling = (vx * slow, vy * slow);
             if vx.hypot(vy) * slow < FLING_REST {
                 self.fling = (0.0, 0.0);
@@ -1258,8 +1263,9 @@ mod tests {
     }
 
     /// A drag east at `speed` px a second for a fifth of a second, the pointer reporting
-    /// `rate` times a second and the clock running at 60 Hz, then still for `pause` seconds.
-    fn dragged(speed: f32, rate: u32, pause: f32) -> MapView {
+    /// `rate` times a second and the clock running at 60 Hz, then still for `pause` seconds;
+    /// then, for each of `jitter`, the pointer a px further and the clock run that many seconds.
+    fn dragged(speed: f32, rate: u32, pause: f32, jitter: &[f32]) -> MapView {
         let mut v = MapView::new(GeoPoint::new(0.0, 0.0), 3.0);
         v.handle_drag(drag(DragPhase::Start, 0.0));
         let (mut t, mut tick, mut x) = (0.0f32, 0.0f32, 0.0f32);
@@ -1277,13 +1283,18 @@ mod tests {
             held += 1.0 / 60.0;
             v.step(1.0 / 60.0);
         }
+        for &dt in jitter {
+            x += 1.0;
+            v.handle_drag(drag(DragPhase::Move, x));
+            v.step(dt);
+        }
         v.handle_drag(drag(DragPhase::End, x));
         v
     }
 
     #[test]
     fn a_drag_let_go_while_moving_carries_on_and_slows_to_a_stop() {
-        let mut v = dragged(720.0, 60, 0.0);
+        let mut v = dragged(720.0, 60, 0.0, &[]);
         assert!(v.moving());
         let mut last = v.center.lon;
         let mut frames = 0;
@@ -1301,7 +1312,7 @@ mod tests {
     #[test]
     fn a_fling_goes_as_fast_as_the_drag_whatever_rate_the_pointer_reports_at() {
         for rate in [60, 120, 240] {
-            let v = dragged(720.0, rate, 0.0);
+            let v = dragged(720.0, rate, 0.0, &[]);
             assert!(
                 (v.fling.0 - 720.0).abs() < 72.0 && v.fling.1 == 0.0,
                 "{rate} Hz: {:?}",
@@ -1312,9 +1323,15 @@ mod tests {
 
     #[test]
     fn a_drag_held_still_before_it_is_let_go_does_not_fling() {
-        assert!(dragged(720.0, 60, 0.02).moving(), "a moment is not a pause");
-        assert!(!dragged(720.0, 60, 0.1).moving());
-        assert!(!dragged(720.0, 120, 0.1).moving());
+        assert!(
+            dragged(720.0, 60, 0.02, &[]).moving(),
+            "a moment is not a pause"
+        );
+        assert!(!dragged(720.0, 60, 0.1, &[]).moving());
+        assert!(!dragged(720.0, 120, 0.1, &[]).moving());
+        // A px of jitter after the pause, let go before the clock runs or after it does.
+        assert!(!dragged(720.0, 60, 0.1, &[0.0]).moving());
+        assert!(!dragged(720.0, 60, 0.1, &[1.0 / 60.0]).moving());
     }
 
     #[test]
