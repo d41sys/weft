@@ -2432,13 +2432,20 @@ impl RuntimeCore {
                 self.focus_moved();
                 self.subs_focus_moved();
                 self.focus_handlers(old, id);
+            } else {
+                // The focus stayed but now shows or hides: a view that asked whether it shows
+                // runs again.
+                self.focus_moved();
             }
         }
     }
 
     /// Where the focus is, as keys: what a view asks about it.
     fn focus_path(&self) -> FocusPath {
-        let mut path = FocusPath::default();
+        let mut path = FocusPath {
+            visible: self.focus.is_some() && self.focus_visible,
+            ..FocusPath::default()
+        };
         let mut at = self.focus.and_then(|id| self.index_of(id));
         if let Some(i) = at {
             path.focused = self.nodes[i].props.key.clone();
