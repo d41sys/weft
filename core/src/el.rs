@@ -1613,7 +1613,8 @@ impl<S> El<S> {
     }
 
     /// How the element comes in when it is new to the view (not in the first frame): it
-    /// moves from the look `transition` names to its own.
+    /// moves from the look `transition` names to its own. A transition that repeats for ever
+    /// (`Repeat::Forever`) is a loop, not an entrance, and plays from the first frame too.
     #[track_caller]
     pub fn enter(mut self, transition: Transition) -> Self {
         self.p().enter = Some(transition);
