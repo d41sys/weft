@@ -51,6 +51,9 @@ fn the_toggles_hide_and_show_the_side_panels() {
     assert!(rt.press_key("w:toggle-sidebar"));
     assert!(rt.press_key("w:toggle-inspector"));
     let _ = rt.frame();
+    // The panes ease shut, their content fading out, then they are gone.
+    rt.advance(1.0);
+    let _ = rt.frame();
     assert!(rt.rect_of("side").is_none() && rt.rect_of("insp").is_none());
     let body = rect(&mut rt, "body");
     assert!(
@@ -73,6 +76,9 @@ fn the_inspector_is_sized_from_its_side() {
     assert!(rt.focus("w:inspector:divider"));
     key(&mut rt, "ArrowRight");
     assert_eq!(rt.state().ws.inspector.size(), 304.0);
+    // A resize from the keyboard eases to the new width.
+    rt.advance(1.0);
+    let _ = rt.frame();
     let insp = rect(&mut rt, "insp");
     assert!(
         (insp.x + insp.w - 1200.0).abs() < 1.0,
@@ -140,6 +146,9 @@ fn one_state_hosts_two_workspaces_that_change_apart() {
     };
     let mut rt = Runtime::new(two, view, (1200.0, 700.0), 1.0, false);
     assert!(rt.press_key("r:toggle-sidebar"));
+    let _ = rt.frame();
+    // The pane eases shut, its content fading out, then it is gone.
+    rt.advance(1.0);
     let _ = rt.frame();
     assert!(rt.rect_of("l-side").is_some(), "the left keeps its sidebar");
     assert!(rt.rect_of("r-side").is_none(), "the right hid its own");
