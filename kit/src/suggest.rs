@@ -11,8 +11,8 @@ use weft::{
     Role, Side, col, list, overlay, text,
 };
 
-use crate::look::{Handler, overlay_surface};
-use crate::option_row::OptionRow;
+use crate::look::Handler;
+use crate::option_row::{OptionRow, menu_inset, menu_surface};
 
 /// How tall a row of the list is, in px.
 const ROW_H: f32 = 32.0;
@@ -457,10 +457,10 @@ impl<S: 'static> Suggest<S> {
             )
             .estimate(|_| ROW_H)
         };
+        // The rows are `width` wide less the panel's inset.
         let panel = col()
-            .w(self.width)
-            .h(rows_h + 2.0 * t.spacing.s1)
-            .pad(t.spacing.s1)
+            .w(self.width - 2.0 * menu_inset(&t))
+            .h(rows_h)
             .scroll_y()
             .child(body);
         let popup_key = format!("{list_key}:popup");
@@ -471,9 +471,7 @@ impl<S: 'static> Suggest<S> {
         if n > 0 {
             field = field.active_descendant(format!("{list_key}:{active}"));
         }
-        // The overlay carries the surface and its enter and exit, so the list stays while it
-        // fades out.
-        let mut pop = overlay_surface(&t, overlay())
+        let mut pop = menu_surface(&t, overlay())
             .key(popup_key)
             .role(Role::ListBox)
             .label(self.label.clone())
@@ -508,6 +506,7 @@ fn suggestion_row<S: 'static>(
     let mut item = OptionRow::new(format!("{list_key}:{i}"), hit.item.label.clone())
         .selected(lit)
         .highlighted(lit)
+        .in_menu(true)
         .matched(hit.at.clone());
     if let Some(ic) = hit.item.icon {
         item = item.icon(ic);

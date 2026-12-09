@@ -8,10 +8,8 @@ use weft::{
 
 use crate::divider::Divider;
 use crate::input_shell::InputShell;
-use crate::look::{
-    Press, Pressing, input_font_size, overlay_border, popover_enter, popover_exit, pressable,
-};
-use crate::option_row::OptionRow;
+use crate::look::{Press, Pressing, input_font_size, pressable};
+use crate::option_row::{OptionHeading, OptionRow, menu_surface};
 
 type OpenHandler<S> = Rc<dyn Fn(&mut S, bool)>;
 type ChooseHandler<S> = Rc<dyn Fn(&mut S, usize)>;
@@ -178,7 +176,7 @@ impl<S: 'static> Select<S> {
         if open {
             let list_key = format!("{}:list", self.key.as_str());
             let dismiss = Rc::clone(&on_open);
-            let mut list = overlay()
+            let mut list = menu_surface(t, overlay())
                 .key(list_key.as_str())
                 .role(Role::ListBox)
                 .anchor(self.key.clone())
@@ -190,8 +188,6 @@ impl<S: 'static> Select<S> {
                 )
                 .arrow_nav(Nav::Vertical)
                 .match_anchor_width()
-                .enter(popover_enter(t))
-                .exit(popover_exit(t))
                 .on_dismiss(move |s| dismiss(s, false));
             if let Some(entry_idx) = selected_entry {
                 list = list.initial_focus(format!("{list_key}:{entry_idx}"));
@@ -208,14 +204,7 @@ impl<S: 'static> Select<S> {
                         );
                     }
                     Entry::Heading(label) => {
-                        rows.push(
-                            text(label.clone())
-                                .role(Role::Heading)
-                                .pad_xy(t.spacing.s3, t.spacing.s1)
-                                .font_size(t.text.xs.size)
-                                .weight(t.text.weight.semibold)
-                                .color(c.text_muted),
-                        );
+                        rows.push(OptionHeading::new(label.clone()).lead_slot(true).build(cx));
                     }
                     Entry::Option { label, disabled } => {
                         let okey = format!("{list_key}:{i}");
@@ -225,6 +214,7 @@ impl<S: 'static> Select<S> {
                             .selected(is_selected)
                             .check(is_selected)
                             .lead_slot(true)
+                            .in_menu(true)
                             .highlighted(is_focused)
                             .focusable(true)
                             .disabled(*disabled);
@@ -251,13 +241,7 @@ impl<S: 'static> Select<S> {
                     }
                 }
             }
-            let panel = col()
-                .pad(t.spacing.s1)
-                .fill(c.raised)
-                .border(1.0, overlay_border(t))
-                .radius(t.radii.medium)
-                .min_w(160.0)
-                .children(rows);
+            let panel = col().children(rows);
             trigger = trigger.controls(list_key).child(list.child(panel));
         }
         trigger

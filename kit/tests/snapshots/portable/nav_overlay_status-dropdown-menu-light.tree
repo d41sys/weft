@@ -162,10 +162,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 sc=0,0,0,13
    generic #content-top @272,60,816,0
-   generic @272,60,816,793
-    generic #page-dropdown @280,68,800,777
+   generic @272,60,816,841
+    generic #page-dropdown @280,68,800,825
      generic @280,68,800,95
       heading @280,68,800,34 t="Dropdown"
       text @280,110,800,22 t="A trigger and the panel it opens."
@@ -203,7 +203,7 @@ generic @0,0,1100,900
         image #dropdown-menu:code:header:chevron @313,381,14,14 deco
         text @335,380,712,16 t="Code"
        generic #dropdown-menu:code:wrap @301,406,758,0
-     generic #dropdown-panel @280,451,800,180
+     generic #dropdown-panel @280,451,800,228
       generic @301,472,758,42
        heading @301,472,758,22 t="Your own panel"
        text @301,496,758,18 t="Any content on the raised surface of a popover; it closes on Escape or a press outside."
@@ -213,71 +213,75 @@ generic @0,0,1100,900
          image @317,536,16,16 deco
          text @341,536,38.37,16 t="Filters"
          image @387.37,536,16,16 deco
-      generic #dropdown-panel:code @301,574,758,36
-       button #dropdown-panel:code:header @301,574,758,36 lb="Code" tab
-        image #dropdown-panel:code:header:chevron @313,585,14,14 deco
-        text @335,584,712,16 t="Code"
-       generic #dropdown-panel:code:wrap @301,610,758,0
-     generic #dropdown-triggers @280,655,800,190
-      generic @301,676,758,22
-       heading @301,676,758,22 t="Triggers"
-      generic @301,710,758,36
-       generic @301,710,758,36
-        generic @301,710,121.39,36
-         button #dropdown-primary @301,710,121.39,36 lb="Create" tab
-          image @317,720,16,16 deco
-          text @341,720,41.39,16 t="Create"
-          image @390.39,720,16,16 deco
-        generic @438.39,712,74.69,32
-         button #dropdown-ghost @438.39,712,74.69,32 lb="View" tab
-          text @450.39,720,30.69,16 t="View"
-          image @487.08,721,14,14 deco
-        generic @529.08,712,64.23,32
-         button #dropdown-avatar @529.08,712,64.23,32 lb="Account" tab
-          image @529.08,712,32,32 lb="Ada Lovelace"
-           generic @529.08,712,32,32
-            text @537.22,720.5,15.72,15 t="AL"
-          text @569.08,719,24.23,18 t="Ada"
-        generic @609.31,710,101.35,36
-         button #dropdown-off @609.31,710,101.35,36 lb="Locked" dis
-          text @625.31,720,45.35,16 t="Locked" dis
-          image @678.67,720,16,16 deco dis
-      generic @301,758,758,18
-       generic @301,758,758,18
-        text @301,758,7.31,18 t="•"
-        text @316.31,758,742.69,18 t="custom makes the app's element the trigger: pressable, focusable and keyed with the dropdown."
-      generic #dropdown-triggers:code @301,788,758,36
-       button #dropdown-triggers:code:header @301,788,758,36 lb="Code" tab
-        image #dropdown-triggers:code:header:chevron @313,799,14,14 deco
-        text @335,798,712,16 t="Code"
-       generic #dropdown-triggers:code:wrap @301,824,758,0
- menu #dropdown-more:menu @509.34,302,160,185 ovl side="bottom"
-  generic @509.34,302,160,185
-   heading @514.34,307,150,22 t="Document"
-   menuitem #dropdown-more:menu:1 @514.34,329,150,28 lb="Rename" foc tab
-    generic @524.34,335,16,16
-     image @525.34,336,14,14 deco
-    text @548.34,335,84.8,16 t="Rename"
-    text @641.14,336,13.2,14 t="F2"
-   menuitem #dropdown-more:menu:2 @514.34,357,150,28 lb="Duplicate" tab
-    generic @524.34,363,16,16
-     image @525.34,364,14,14 deco
-    text @548.34,363,82.84,16 t="Duplicate"
-    text @639.18,364,15.16,14 t="⌘D"
-   menuitem #dropdown-more:menu:3 @514.34,385,150,28 lb="Move to" tab
-    generic @524.34,391,16,16
-     image @525.34,392,14,14 deco
-    text @548.34,391,86,16 t="Move to"
-    image @642.34,393,12,12 deco
-   menuitem #dropdown-more:menu:4 @514.34,413,150,32 lb="Share, New" tab
-    generic @524.34,421,16,16
-     image @525.34,422,14,14 deco
-    text @548.34,421,56.28,16 t="Share"
-    generic @612.62,419,41.72,20
-     text @621.62,422,23.72,14 t="New"
-   generic @514.34,445,150,9
-    separator @514.34,449,150,1
-   menuitem #dropdown-more:menu:6 @514.34,454,150,28 lb="Delete" tab
-    generic @524.34,460,16,16
-     image @525.34,461,14,14 deco
-    text @548.34,460,106,16 t="Delete"
+      generic @301,574,758,36
+       generic @301,574,758,36
+        text @301,574,7.31,36 t="•"
+        text @316.31,574,742.69,36 t="The panel is as wide as its content. in_menu makes a row's corners concentric with the panel, and a check keeps its column when it is off."
+      generic #dropdown-panel:code @301,622,758,36
+       button #dropdown-panel:code:header @301,622,758,36 lb="Code" tab
+        image #dropdown-panel:code:header:chevron @313,633,14,14 deco
+        text @335,632,712,16 t="Code"
+       generic #dropdown-panel:code:wrap @301,658,758,0
+     generic #dropdown-triggers @280,703,800,190
+      generic @301,724,758,22
+       heading @301,724,758,22 t="Triggers"
+      generic @301,758,758,36
+       generic @301,758,758,36
+        generic @301,758,121.39,36
+         button #dropdown-primary @301,758,121.39,36 lb="Create" tab
+          image @317,768,16,16 deco
+          text @341,768,41.39,16 t="Create"
+          image @390.39,768,16,16 deco
+        generic @438.39,760,74.69,32
+         button #dropdown-ghost @438.39,760,74.69,32 lb="View" tab
+          text @450.39,768,30.69,16 t="View"
+          image @487.08,769,14,14 deco
+        generic @529.08,760,64.23,32
+         button #dropdown-avatar @529.08,760,64.23,32 lb="Account" tab
+          image @529.08,760,32,32 lb="Ada Lovelace"
+           generic @529.08,760,32,32
+            text @537.22,768.5,15.72,15 t="AL"
+          text @569.08,767,24.23,18 t="Ada"
+        generic @609.31,758,101.35,36
+         button #dropdown-off @609.31,758,101.35,36 lb="Locked" dis
+          text @625.31,768,45.35,16 t="Locked" dis
+          image @678.67,768,16,16 deco dis
+      generic @301,806,758,18
+       generic @301,806,758,18
+        text @301,806,7.31,18 t="•"
+        text @316.31,806,742.69,18 t="custom makes the app's element the trigger: pressable, focusable and keyed with the dropdown."
+      generic #dropdown-triggers:code @301,836,758,36
+       button #dropdown-triggers:code:header @301,836,758,36 lb="Code" tab
+        image #dropdown-triggers:code:header:chevron @313,847,14,14 deco
+        text @335,846,712,16 t="Code"
+       generic #dropdown-triggers:code:wrap @301,872,758,0
+ menu #dropdown-more:menu @509.34,302,160,187 ovl side="bottom"
+  generic @514.34,307,150,177
+   heading @514.34,307,150,24 t="Document"
+   menuitem #dropdown-more:menu:1 @514.34,331,150,28 lb="Rename" foc tab
+    generic @524.34,337,16,16
+     image @525.34,338,14,14 deco
+    text @548.34,337,68.8,16 t="Rename"
+    text @641.14,338,13.2,14 t="F2"
+   menuitem #dropdown-more:menu:2 @514.34,359,150,28 lb="Duplicate" tab
+    generic @524.34,365,16,16
+     image @525.34,366,14,14 deco
+    text @548.34,365,66.84,16 t="Duplicate"
+    text @639.18,366,15.16,14 t="⌘D"
+   menuitem #dropdown-more:menu:3 @514.34,387,150,28 lb="Move to" tab
+    generic @524.34,393,16,16
+     image @525.34,394,14,14 deco
+    text @548.34,393,86,16 t="Move to"
+    image @642.34,395,12,12 deco
+   menuitem #dropdown-more:menu:4 @514.34,415,150,32 lb="Share, New" tab
+    generic @524.34,423,16,16
+     image @525.34,424,14,14 deco
+    text @548.34,423,56.28,16 t="Share"
+    generic @612.62,421,41.72,20
+     text @621.62,424,23.72,14 t="New"
+   generic @514.34,447,150,9
+    separator @514.34,451,150,1
+   menuitem #dropdown-more:menu:6 @514.34,456,150,28 lb="Delete" tab
+    generic @524.34,462,16,16
+     image @525.34,463,14,14 deco
+    text @548.34,462,106,16 t="Delete"

@@ -239,7 +239,7 @@ generic @0,0,1100,900 hov
         text @335,667,712,16 t="Code"
        generic #header-menu-narrow-example:code:wrap @301,693,758,0
  menu #header-menu-wide:group:product:menu @418.82,306,160,66 ovl side="bottom"
-  generic @418.82,306,160,66
+  generic @423.82,311,150,56
    menuitem #header-menu-wide:group:product:menu:0 @423.82,311,150,28 lb="Editor" foc tab
     generic @433.82,317,16,16
      image @434.82,318,14,14 deco

@@ -180,7 +180,7 @@ generic @0,0,1100,900
       generic @301,259,758,290
        generic @301,259,758,290
         generic @301,259,758,260
-         generic #speed-dial-create @932.78,346,109.22,156
+         generic #speed-dial-create @1002,462,40,40
           generic #speed-dial-create:items @932.78,346,109.22,108
            button #speed-dial-create:a:doc @941.89,346,100.11,32 lb="New doc" tab
             image @954.89,355,14,14 deco

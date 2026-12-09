@@ -19,12 +19,13 @@ use crate::dropdown::Dropdown;
 use crate::input_shell::{InputShell, InputSize};
 use crate::look::{
     Action, Handler, Press, Pressing, count_words, gentle, held, hover, hover_selected,
-    input_font_size, pressable, quick, selected_fill, tone_color, tone_ink, tone_tint,
+    input_font_size, pressable, quick, reveal_slip, selected_fill, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::{Presence, derive_initials};
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::Tag;
 use crate::tag::TagSize;
+use crate::typography::{Text, TextInk, TypeSize, TypeWeight};
 
 fn presence_tone(p: Presence) -> Tone {
     match p {
@@ -234,10 +235,10 @@ impl EmojiCategory {
     /// Leading vector icon for the category tab.
     pub fn icon(self) -> Builtin {
         match self {
-            EmojiCategory::Smileys => Builtin::Sun,
-            EmojiCategory::Hands => Builtin::CircleCheck,
-            EmojiCategory::Objects => Builtin::Rocket,
-            EmojiCategory::Symbols => Builtin::Zap,
+            EmojiCategory::Smileys => Builtin::Smile,
+            EmojiCategory::Hands => Builtin::ThumbsUp,
+            EmojiCategory::Objects => Builtin::Wrench,
+            EmojiCategory::Symbols => Builtin::Sparkle,
             EmojiCategory::Nature => Builtin::Leaf,
         }
     }
@@ -370,6 +371,68 @@ pub fn filter_emojis<'a>(
     }
 }
 
+/// What an [`EmojiPicker`] keeps between frames: the search, the category shown and, behind a
+/// trigger, whether it is open. Keep one in the state and [`EmojiPicker::bind`] it, so the
+/// search field, the tabs and the trigger work with no handler of the app's.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct EmojiPickerModel {
+    query: String,
+    category: EmojiCategory,
+    open: bool,
+}
+
+impl EmojiPickerModel {
+    /// An empty search on the first category, closed.
+    pub fn new() -> EmojiPickerModel {
+        EmojiPickerModel::default()
+    }
+
+    /// The words searched for.
+    pub fn query(&self) -> &str {
+        &self.query
+    }
+
+    /// The category shown while nothing is searched for.
+    pub fn category(&self) -> EmojiCategory {
+        self.category
+    }
+
+    /// Whether the picker behind a trigger is showing.
+    pub fn is_open(&self) -> bool {
+        self.open
+    }
+
+    /// Searches for these words; empty words show the category again.
+    pub fn set_query(&mut self, query: impl Into<String>) {
+        self.query = query.into();
+    }
+
+    /// Shows the category, ending any search so its emojis are what the grid holds.
+    pub fn set_category(&mut self, category: EmojiCategory) {
+        self.category = category;
+        self.query.clear();
+    }
+
+    /// Shows the picker behind its trigger.
+    pub fn open(&mut self) {
+        self.open = true;
+    }
+
+    /// Hides the picker behind its trigger.
+    pub fn close(&mut self) {
+        self.open = false;
+    }
+}
+
+/// How many cells a row of an [`EmojiPicker`]'s grid holds: the picker is as wide as they are.
+const EMOJI_COLUMNS: usize = 8;
+
+/// The width of a cell of the grid.
+const EMOJI_CELL: f32 = 36.0;
+
+/// The room between the cells of the grid.
+const EMOJI_GAP: f32 = 4.0;
+
 /// Searchable categorized emoji picker with a recent strip, category tabs, crisp hover grid,
 /// and selected emoji preview footer.
 pub struct EmojiPicker<S> {
@@ -493,10 +556,33 @@ impl<S: 'static> EmojiPicker<S> {
         self
     }
 
+    /// Reads the search, the category and, behind a trigger, the open state from `model`, and
+    /// keeps them there through `get`, so typing, the tabs and the trigger work by themselves.
+    /// [`EmojiPicker::on_select`] still tells the app what was picked.
+    pub fn bind(
+        mut self,
+        model: &EmojiPickerModel,
+        get: impl Fn(&mut S) -> &mut EmojiPickerModel + 'static,
+    ) -> Self {
+        self.query = model.query.clone();
+        self.category = model.category;
+        self.open = model.open;
+        let get = Rc::new(get);
+        let g = Rc::clone(&get);
+        self.on_query = Some(Rc::new(move |s, _, q| g(s).set_query(q)));
+        let g = Rc::clone(&get);
+        self.on_category = Some(Rc::new(move |s, _, c| g(s).set_category(c)));
+        self.on_open = Some(Rc::new(move |s, open| {
+            let m = get(s);
+            if open { m.open() } else { m.close() }
+        }));
+        self
+    }
+
     /// Builds the emoji picker, or its trigger and, while open, the picker under it.
     pub fn build(mut self, cx: &Cx) -> El<S> {
         let Some(trigger) = self.trigger.take() else {
-            return self.build_picker(cx);
+            return self.build_picker(cx, true);
         };
         let key = format!("{}:trigger", self.key.as_str());
         let open = self.open;
@@ -512,7 +598,8 @@ impl<S: 'static> EmojiPicker<S> {
                 }
             }));
         }
-        let picker = self.build_picker(cx).w(340.0);
+        // The dropdown's panel is the surface: the picker brings no frame of its own there.
+        let picker = self.build_picker(cx, false);
         let d = match trigger {
             EmojiTrigger::Button(label) => Dropdown::new(key, label),
             EmojiTrigger::Icon(label) => {
@@ -527,7 +614,9 @@ impl<S: 'static> EmojiPicker<S> {
         d.build(cx)
     }
 
-    fn build_picker(self, cx: &Cx) -> El<S> {
+    /// The picker itself: in a card of its own when `framed` (inline), bare inside a dropdown's
+    /// panel. It is as wide as [`EMOJI_COLUMNS`] cells of the grid, whatever it is put in.
+    fn build_picker(self, cx: &Cx, framed: bool) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
         let k = self.key.as_str().to_owned();
@@ -579,12 +668,15 @@ impl<S: 'static> EmojiPicker<S> {
                     .position(|&cat| cat == self.category)
             })
             .flatten();
+        // Icons alone, so the five fit any width; tools hear each tab by its category's name,
+        // and the name of the one shown heads the grid.
         let mut tabs = SegmentTrack::new(format!("{k}:cats"), "Emoji categories")
             .role(Role::TabList)
             .size(ButtonSize::Compact)
+            .equal(true)
             .selected(active_cat);
         for cat in EmojiCategory::ALL {
-            tabs = tabs.segment(Segment::new(cat.label()).icon(cat.icon()));
+            tabs = tabs.segment(Segment::new("").icon(cat.icon()));
         }
         let tabs = tabs
             .build_with(cx, |i, cell| {
@@ -602,15 +694,22 @@ impl<S: 'static> EmojiPicker<S> {
             })
             .w_full();
 
-        let mut root = card_frame(t, CardStyle::Raised, col())
+        let pad = if framed { t.spacing.s3 } else { t.spacing.s2 };
+        let grid_w = EMOJI_COLUMNS as f32 * (EMOJI_CELL + EMOJI_GAP) - EMOJI_GAP;
+        let body = col()
             .key(self.key)
             .role(Role::Group)
             .label("Emoji picker")
-            .w_full()
-            .pad(t.spacing.s3)
+            .w(grid_w + 2.0 * pad + if framed { 2.0 } else { 0.0 })
+            .pad(pad)
             .gap(8.0)
             .child(search_bar)
             .child(tabs);
+        let mut root = if framed {
+            card_frame(t, CardStyle::Raised, body)
+        } else {
+            body
+        };
 
         // Recent strip when not searching
         if !searching && !self.recent.is_empty() {
@@ -662,7 +761,28 @@ impl<S: 'static> EmojiPicker<S> {
                 ),
             );
         } else {
-            let mut grid = wrap_row().w_full().gap(4.0);
+            if !searching {
+                root = root.child(
+                    Text::new(self.category.label())
+                        .size(TypeSize::Xs)
+                        .weight(TypeWeight::Medium)
+                        .ink(TextInk::Muted)
+                        .build(cx),
+                );
+            }
+            // A new category or search slips its grid in, so a switch reads as one.
+            let mut grid = wrap_row()
+                .key(format!(
+                    "{k}:grid:{}",
+                    if searching {
+                        "search"
+                    } else {
+                        self.category.id()
+                    }
+                ))
+                .w_full()
+                .gap(EMOJI_GAP)
+                .enter(reveal_slip(4.0));
             for item in &matches {
                 let is_sel = self.selected.as_deref() == Some(item.glyph.as_str());
                 let glyph_click = item.glyph.clone();
@@ -673,7 +793,7 @@ impl<S: 'static> EmojiPicker<S> {
                     .press(t, Press::Standard)
                     .label(item.name.clone())
                     .selected(is_sel)
-                    .size(36.0, 34.0)
+                    .size(EMOJI_CELL, 34.0)
                     .shrink(0.0)
                     .center()
                     .radius(t.radii.small)
@@ -1697,6 +1817,15 @@ impl<S: 'static> VoiceVisualizer<S> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn choosing_a_category_ends_the_search_so_the_tab_shows_its_emojis() {
+        let mut m = EmojiPickerModel::new();
+        m.set_query("rock");
+        m.set_category(EmojiCategory::Nature);
+        assert_eq!(m.query(), "");
+        assert_eq!(m.category(), EmojiCategory::Nature);
+    }
 
     #[test]
     fn filter_emojis_searches_across_all_categories_and_by_category() {

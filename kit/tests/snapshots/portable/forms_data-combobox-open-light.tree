@@ -239,11 +239,11 @@ generic @0,0,1100,900
         image #combobox-disabled:code:header:chevron @313,565,14,14 deco
         text @335,564,712,16 t="Code"
        generic #combobox-disabled:code:wrap @301,590,758,0
- listbox #combobox-fruit:list @301,302,320,96 lb="Fruit" ovl side="bottom"
-  generic @302,303,318,94 sc=0,0,0,0 end
+ listbox #combobox-fruit:list @301,302,320,94 lb="Fruit" ovl side="bottom"
+  generic @306,307,310,84 sc=0,0,0,0 end
    option #combobox-fruit:opt:0 @306,307,310,28 lb="Apple"
     text @316,313,290,16 lb="Apple" t="Apple"
-   option #combobox-fruit:opt:1 @306,336,310,28 lb="Apricot"
-    text @316,342,290,16 lb="Apricot" t="Apricot"
-   option #combobox-fruit:opt:2 @306,365,310,28 lb="Grape"
-    text @316,371,290,16 lb="Grape" t="Grape"
+   option #combobox-fruit:opt:1 @306,335,310,28 lb="Apricot"
+    text @316,341,290,16 lb="Apricot" t="Apricot"
+   option #combobox-fruit:opt:2 @306,363,310,28 lb="Grape"
+    text @316,369,290,16 lb="Grape" t="Grape"

@@ -287,7 +287,7 @@ generic @0,0,1100,900
         text @335,534,712,16 t="Code"
        generic #share-button-icon:code:wrap @301,560,758,0
  menu #share-button-main:menu @301,302,164.11,159 ovl side="bottom"
-  generic @301,302,164.11,159
+  generic @306,307,154.11,149
    menuitem #share-button-main:menu:0 @306,307,154.11,28 lb="Copy link" foc tab
     generic @316,313,16,16
      image @317,314,14,14 deco

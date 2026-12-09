@@ -261,7 +261,7 @@ generic @0,0,1100,900
         text @335,1307,712,16 t="Code"
        generic #user-tag:code:wrap @301,1333,758,0
  menu #user-account:menu @301,310,160,103 ovl side="bottom"
-  generic @301,310,160,103
+  generic @306,315,150,93
    menuitem #user-account:menu:0 @306,315,150,28 lb="Profile" foc tab
     generic @316,321,16,16
      image @317,322,14,14 deco

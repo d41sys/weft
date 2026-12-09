@@ -1,11 +1,11 @@
 //! Choices and menus: SegmentedControl, Dropdown, Option, ContextMenu, Menubar, NavIcon and
 //! ScrollToTop.
 
-use weft::{Align, Builtin, Cross, Cx, El, Role, Side, col, el, row};
+use weft::{Align, Builtin, Cross, Cx, El, Nav, Role, Side, col, el, row};
 use weft_kit::{
     Avatar, ButtonSize, ButtonVariant, Card, CardStyle, Choice, ContextMenu, Dropdown, MenuOption,
-    Menubar, MenubarMenu, NavIcon, OptionRow, ScrollToTop, Segment, SegmentTrack, Segmented, Tag,
-    Text, TextInk, TypeSize,
+    Menubar, MenubarMenu, NavIcon, OptionHeading, OptionRow, ScrollToTop, Segment, SegmentTrack,
+    Segmented, Tag, Text, TextInk, TypeSize,
 };
 
 use super::{model, st};
@@ -228,22 +228,30 @@ pub fn dropdown(s: &App, cx: &Cx) -> El<App> {
     ];
     let filters = ["Open", "Assigned to me", "Has a review"];
     let panel = col()
-        .w_full()
-        .gap(2.0)
-        .child(
-            Text::new("Show")
-                .size(TypeSize::Xs)
-                .ink(TextInk::Muted)
-                .build(cx),
-        )
+        .arrow_nav(Nav::Vertical)
+        .child(OptionHeading::new("Show").lead_slot(true).build(cx))
         .children(filters.iter().enumerate().map(|(i, name)| {
-            OptionRow::new(format!("dropdown-filter-{i}"), *name)
+            let key = format!("dropdown-filter-{i}");
+            let hover_key = key.clone();
+            OptionRow::new(key.as_str(), *name)
                 .role(Role::MenuItem)
                 .check(m.checks[i])
-                .standalone(true)
+                .in_menu(true)
+                .focusable(true)
+                .highlighted(cx.is_focused(&key))
+                .on_hover(move |_, a, over| {
+                    if over {
+                        a.focus(hover_key.as_str());
+                    }
+                })
                 .on_press(move |s: &mut App, _| st(s).checks[i] = !st(s).checks[i])
                 .build(cx)
         }));
+    let say_item = |label: &'static str, glyph: Builtin| {
+        MenuOption::new(label)
+            .icon(glyph)
+            .on_press(move |s: &mut App, _| say(s, "dropdown", label))
+    };
     DocPage::of("dropdown")
         .once_ui("components/dropdown")
         .example(
@@ -301,18 +309,29 @@ Dropdown::icon("more", "More actions", Builtin::Dots)
                     .leading_icon(Builtin::Filter)
                     .panel(panel)
                     .placement(Side::Bottom, Cross::Start)
-                    .min_width(240.0)
                     .bind(&m.panel_menu, |s: &mut App| &mut st(s).panel_menu)
                     .build(cx),
             )
             .description("Any content on the raised surface of a popover; it closes on Escape or a press outside.")
             .code(
                 r#"Dropdown::new("filter", "Filters")
-    .panel(col().child(OptionRow::new("open", "Open").check(s.open).build(cx)))
-    .min_width(240.0)
+    .panel(
+        col()
+            .arrow_nav(Nav::Vertical)
+            .child(OptionHeading::new("Show").lead_slot(true).build(cx))
+            .child(
+                OptionRow::new("open", "Open")
+                    .check(s.open)
+                    .in_menu(true)
+                    .focusable(true)
+                    .highlighted(cx.is_focused("open"))
+                    .build(cx),
+            ),
+    )
     .bind(&s.filter_menu, |s: &mut App| &mut s.filter_menu)
     .build(cx)"#,
-            ),
+            )
+            .note("The panel is as wide as its content. in_menu makes a row's corners concentric with the panel, and a check keeps its column when it is off."),
         )
         .example(
             Example::new(
@@ -323,12 +342,24 @@ Dropdown::icon("more", "More actions", Builtin::Dots)
                         Dropdown::new("dropdown-primary", "Create")
                             .variant(ButtonVariant::Primary)
                             .leading_icon(Builtin::Plus)
+                            .items(vec![
+                                say_item("Document", Builtin::File),
+                                say_item("Folder", Builtin::Folder),
+                                say_item("Upload", Builtin::Upload),
+                            ])
+                            .bind(&m.trigger_menus[0], |s: &mut App| &mut st(s).trigger_menus[0])
                             .build(cx),
                     )
                     .child(
                         Dropdown::new("dropdown-ghost", "View")
                             .variant(ButtonVariant::Ghost)
                             .size(ButtonSize::Small)
+                            .items(vec![
+                                say_item("List", Builtin::List),
+                                say_item("Grid", Builtin::Grid),
+                                say_item("Calendar", Builtin::Calendar),
+                            ])
+                            .bind(&m.trigger_menus[1], |s: &mut App| &mut st(s).trigger_menus[1])
                             .build(cx),
                     )
                     .child(
@@ -341,6 +372,14 @@ Dropdown::icon("more", "More actions", Builtin::Dots)
                                 .child(Avatar::new("Ada Lovelace", "AL").build(cx))
                                 .child(Text::new("Ada").build(cx)),
                         )
+                        .items(vec![
+                            MenuOption::heading("ada@example.com"),
+                            say_item("Profile", Builtin::User),
+                            say_item("Settings", Builtin::Settings),
+                            MenuOption::separator(),
+                            say_item("Sign out", Builtin::LogOut),
+                        ])
+                        .bind(&m.trigger_menus[2], |s: &mut App| &mut st(s).trigger_menus[2])
                         .build(cx),
                     )
                     .child(
@@ -350,8 +389,16 @@ Dropdown::icon("more", "More actions", Builtin::Dots)
                     ),
             )
             .code(
-                r#"Dropdown::new("create", "Create").variant(ButtonVariant::Primary)
-Dropdown::custom("account", "Account", row().child(Avatar::new("Ada Lovelace", "AL").build(cx)))"#,
+                r#"Dropdown::new("create", "Create")
+    .variant(ButtonVariant::Primary)
+    .items(vec![MenuOption::new("Document").icon(Builtin::File)])
+    .bind(&s.create_menu, |s: &mut App| &mut s.create_menu)
+    .build(cx)
+
+Dropdown::custom("account", "Account", row().child(Avatar::new("Ada Lovelace", "AL").build(cx)))
+    .items(vec![MenuOption::new("Profile"), MenuOption::new("Sign out")])
+    .bind(&s.account_menu, |s: &mut App| &mut s.account_menu)
+    .build(cx)"#,
             )
             .note("custom makes the app's element the trigger: pressable, focusable and keyed with the dropdown."),
         )

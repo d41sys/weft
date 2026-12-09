@@ -257,25 +257,25 @@ generic @0,0,1100,900
            generic @316,273.5,24,24
             generic @316,273.5,24,24
              image @321.5,279,13,13 deco
-           generic @348,270,618.07,31
-            text @348,270,618.07,16 t="Opus"
-            text @348,287,618.07,14 t="Anthropic · Reasoning · Vision"
+           generic @348,270,602.07,31
+            text @348,270,602.07,16 t="Opus"
+            text @348,287,602.07,14 t="Anthropic · Reasoning · Vision"
            text @974.07,278.5,69.93,14 t="200K context"
           option #model-selector-main:m:sonnet @306,310,748,43 lb="Sonnet" tab
            generic @316,319.5,24,24
             generic @316,319.5,24,24
              image @321.5,325,13,13 deco
-           generic @348,316,618.07,31
-            text @348,316,618.07,16 t="Sonnet"
-            text @348,333,618.07,14 t="Anthropic · Fast · Tools"
+           generic @348,316,602.07,31
+            text @348,316,602.07,16 t="Sonnet"
+            text @348,333,602.07,14 t="Anthropic · Fast · Tools"
            text @974.07,324.5,69.93,14 t="200K context"
           option #model-selector-main:m:local @306,356,748,43 lb="Llama 8B" tab
            generic @316,365.5,24,24
             generic @316,365.5,24,24
              image @321.5,371,13,13 deco
-           generic @348,362,631.86,31
-            text @348,362,631.86,16 t="Llama 8B"
-            text @348,379,631.86,14 t="Local · Offline"
+           generic @348,362,615.86,31
+            text @348,362,615.86,16 t="Llama 8B"
+            text @348,379,615.86,14 t="Local · Offline"
            text @987.86,370.5,56.14,14 t="8K context"
         text #model-selector-chosen @301,412,758,18 t="Model: opus"
       generic #model-selector-pick:code @301,442,758,36

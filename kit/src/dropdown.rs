@@ -7,7 +7,8 @@ use weft::{Align, Builtin, Cross, Cx, El, Key, Placement, Popup, Role, Side, ove
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::context_menu::{MenuOption, dropdown_menu};
-use crate::look::{Action, Press, Pressing, overlay_surface, pressable};
+use crate::look::{Action, Press, Pressing, pressable};
+use crate::option_row::menu_surface;
 
 /// Whether a [`Dropdown`] is open, for an app that keeps it in its state.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -289,24 +290,20 @@ impl<S: 'static> Dropdown<S> {
             Content::Items(items) => dropdown_menu(cx, &format!("{key}:menu"), &key, items, close)
                 .side(self.side)
                 .cross(self.cross),
-            Content::Panel(content) => overlay_surface(
-                t,
-                overlay()
-                    .key(format!("{key}:panel"))
-                    .role(Role::Dialog)
-                    .label(self.label)
-                    .anchor(key.as_str())
-                    .placement(
-                        Placement::default()
-                            .side(self.side)
-                            .cross(self.cross)
-                            .gap(4.0),
-                    )
-                    .press_through(true)
-                    .pad(t.spacing.s1)
-                    .on_dismiss_with(move |s, a| close(s, a))
-                    .child(*content),
-            ),
+            Content::Panel(content) => menu_surface(t, overlay())
+                .key(format!("{key}:panel"))
+                .role(Role::Dialog)
+                .label(self.label)
+                .anchor(key.as_str())
+                .placement(
+                    Placement::default()
+                        .side(self.side)
+                        .cross(self.cross)
+                        .gap(4.0),
+                )
+                .press_through(true)
+                .on_dismiss_with(move |s, a| close(s, a))
+                .child(*content),
         };
         if let Some(w) = self.min_width {
             panel = panel.min_w(w);

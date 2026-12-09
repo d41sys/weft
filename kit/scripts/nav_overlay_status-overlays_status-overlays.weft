@@ -266,9 +266,14 @@ expect emoji-picker-note text = "Picked 🚀"
 press emoji-picker-react:trigger
 settle
 expect-a11y emoji-picker-react:trigger states contains expanded
-press emoji-picker-react:em-grinning
+press emoji-picker-react:cat-nature
 settle
-expect emoji-picker-reaction text = "Reacted 😀"
+expect emoji-picker-react:em-sun w > 0
+expect-a11y emoji-picker-react:cat-nature states contains selected
+press emoji-picker-react:em-sun
+settle
+expect-missing emoji-picker-react:em-sun
+expect emoji-picker-reaction text = "Reacted ☀️"
 
 # TeachingBubble: Next walks the steps; Done on the last one finishes the tour.
 press nav:/overlays/teaching-bubble

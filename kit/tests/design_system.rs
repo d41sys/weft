@@ -1168,6 +1168,7 @@ fn common_ui_bug_source_invariants() {
     let mut raw_semantic_text = Vec::new();
     let mut faint_info_text = Vec::new();
     let mut overlay_transition_missing = Vec::new();
+    let mut hand_built_menu_panels = Vec::new();
 
     for path in files {
         let rel = path
@@ -1350,25 +1351,66 @@ fn common_ui_bug_source_invariants() {
                     .into_iter()
                     .rev()
                     .collect();
-                let surfaced = before.ends_with("overlay_surface(t,")
-                    || before.ends_with("overlay_surface(&t,");
+                let surfaced = [
+                    "overlay_surface(t,",
+                    "overlay_surface(&t,",
+                    "menu_surface(t,",
+                    "menu_surface(&t,",
+                ]
+                .iter()
+                .any(|s| before.ends_with(s));
                 if !surfaced && !chain.contains(".exit(popover_exit(") {
                     let line_no = code[..start].lines().count();
                     overlay_transition_missing.push(format!("{rel}:{line_no}"));
                 }
             }
+
+            // 7. A popup that lists OptionRows, or opens a menu or a menu-like panel, is a menu:
+            //    the overlay is `menu_surface` (the popover surface and its transitions, one
+            //    inset, the minimum width) and its section labels are `OptionHeading`, so every
+            //    menu shares one anatomy. A modal (a scrim) is a dialog.
+            let menu_like = [
+                "OptionRow::new(",
+                "dropdown_menu(",
+                "menu_inset(",
+                "MENU_MIN_W",
+            ]
+            .iter()
+            .any(|p| code.contains(p));
+            if is_src
+                && !rel.ends_with("option_row.rs")
+                && menu_like
+                && code.contains("overlay()")
+                && !code.contains("scrim_for(")
+            {
+                let hand_built = ["overlay_surface(", "overlay_border(", "Role::Heading"]
+                    .iter()
+                    .find(|p| code.contains(**p));
+                if !code.contains("menu_surface(") || hand_built.is_some() {
+                    hand_built_menu_panels.push(format!(
+                        "{rel} ({})",
+                        hand_built.unwrap_or(&"no menu_surface")
+                    ));
+                }
+            }
             // The surface goes on the overlay, never on a panel inside it.
             let mut s_off = 0usize;
-            while let Some(pos) = code[s_off..].find("overlay_surface(") {
-                let open = s_off + pos + "overlay_surface".len();
-                s_off = open;
+            while let Some(pos) = ["overlay_surface(", "menu_surface("]
+                .iter()
+                .filter_map(|f| code[s_off..].find(f).map(|p| p + f.len() - 1))
+                .min()
+            {
+                let open = s_off + pos;
+                s_off = open + 1;
+
                 let Some(args) = extract_balanced_call_arg(&code, open) else {
                     continue;
                 };
                 let target = args
                     .split_once(',')
                     .map_or("", |(_, rest)| rest.trim_start());
-                if !target.starts_with("overlay()") {
+                // `el` is the overlay a surface helper is handed by its caller.
+                if !target.starts_with("overlay()") && target != "el" {
                     let line_no = code[..open].lines().count();
                     overlay_transition_missing.push(format!("{rel}:{line_no} (surface)"));
                 }
@@ -1425,6 +1467,10 @@ fn common_ui_bug_source_invariants() {
     assert!(
         overlay_transition_missing.is_empty(),
         "Anchored overlays must carry the popover enter and exit themselves (overlay_surface(t, overlay()) or .exit(popover_exit(..)) on the overlay) (Rule 6): {overlay_transition_missing:?}"
+    );
+    assert!(
+        hand_built_menu_panels.is_empty(),
+        "A popup of OptionRows builds its panel with option_row::menu_surface and its section labels with OptionHeading (Rule 7): {hand_built_menu_panels:?}"
     );
 }
 

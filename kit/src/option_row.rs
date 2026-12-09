@@ -6,16 +6,49 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Icon, Key, Role, Span, col, el, icon, rich, row, span, text,
+    Act, Align, Builtin, Color, Cx, Edges, El, Icon, Key, Role, Span, Theme, col, el, icon, rich,
+    row, span, text,
 };
 
 use crate::kbd::{Kbd, KbdVariant};
-use crate::look::{Action, held, hover, hover_selected, quick, selected_fill};
+use crate::look::{Action, held, hover, hover_selected, overlay_surface, quick, selected_fill};
 use crate::tag::Tag;
 
 /// The width of the column before the words that holds a check or a picture, so the words of
 /// every row line up.
 const LEAD_SLOT: f32 = 16.0;
+
+/// The narrowest a menu panel is; past it, it is as wide as its widest row.
+pub(crate) const MENU_MIN_W: f32 = 160.0;
+
+/// The room between the edge of a menu panel and its rows, on every side.
+pub(crate) fn menu_inset(t: &Theme) -> f32 {
+    t.spacing.s1
+}
+
+/// The corner of a row in a menu panel: the panel's corner less its border and the inset, so
+/// the light of a row is concentric with the panel round it.
+fn menu_row_radius(t: &Theme) -> f32 {
+    (t.radii.medium - 1.0 - menu_inset(t)).max(2.0)
+}
+
+/// The room before the words of a row: its own padding, then the check or picture column and
+/// the gap after it when the menu has one.
+fn words_start(t: &Theme, lead_slot: bool) -> f32 {
+    let pad = t.spacing.s2 + 2.0;
+    if lead_slot {
+        pad + LEAD_SLOT + t.spacing.s2
+    } else {
+        pad
+    }
+}
+
+/// The popup panel of a menu round `el`, the overlay itself: the raised popover surface with
+/// its enter and exit, the inset on every side, and as wide as its widest row but never
+/// narrower than [`MENU_MIN_W`].
+pub(crate) fn menu_surface<S>(t: &Theme, el: El<S>) -> El<S> {
+    overlay_surface(t, el).pad(menu_inset(t)).min_w(MENU_MIN_W)
+}
 
 type HoverHandler<S> = Rc<dyn Fn(&mut S, &mut Act, bool)>;
 
@@ -44,6 +77,7 @@ pub struct OptionRow<S> {
     selected: bool,
     focusable: bool,
     standalone: bool,
+    in_menu: bool,
     on_press: Option<Action<S>>,
     on_hover: Option<HoverHandler<S>>,
 }
@@ -71,6 +105,7 @@ impl<S: 'static> OptionRow<S> {
             selected: false,
             focusable: false,
             standalone: false,
+            in_menu: false,
             on_press: None,
             on_hover: None,
         }
@@ -103,10 +138,18 @@ impl<S: 'static> OptionRow<S> {
         self
     }
 
-    /// The row is a choice that is on (`true`, a check shows before the words) or off. Tools hear
-    /// an `Option` as selected or not, a row of any other role as checked or not.
+    /// The row is a choice that is on (`true`, a check shows before the words) or off. Either
+    /// way it keeps the check column, so its words stay where they are when it turns on. Tools
+    /// hear an `Option` as selected or not, a row of any other role as checked or not.
     pub fn check(mut self, on: bool) -> Self {
         self.check = Some(on);
+        self
+    }
+
+    /// The row sits in a menu panel (a dropdown's own panel, a popup list): its corners are
+    /// concentric with the panel's, the panel's medium corner less its inset.
+    pub fn in_menu(mut self, on: bool) -> Self {
+        self.in_menu = on;
         self
     }
 
@@ -244,7 +287,11 @@ impl<S: 'static> OptionRow<S> {
             .align(Align::Center)
             .gap(t.spacing.s2)
             .pad_xy(t.spacing.s2 + 2.0, t.spacing.s1 + 2.0)
-            .radius(t.radii.small)
+            .radius(if self.in_menu {
+                menu_row_radius(t)
+            } else {
+                t.radii.small
+            })
             .fill(rest)
             .animate(quick(t))
             .disabled(self.disabled);
@@ -268,8 +315,7 @@ impl<S: 'static> OptionRow<S> {
                 .pressed_fill(down)
                 .cursor(weft::Cursor::Pointer);
         }
-        if self.check == Some(true) || self.glyph.is_some() || self.lead.is_some() || self.lead_slot
-        {
+        if self.check.is_some() || self.glyph.is_some() || self.lead.is_some() || self.lead_slot {
             let slot = el().min_w(LEAD_SLOT).min_h(LEAD_SLOT).shrink(0.0).center();
             r = r.child(if self.check == Some(true) {
                 slot.child(icon(Builtin::Check).size(LEAD_SLOT - 2.0).color(ink).el())
@@ -317,17 +363,30 @@ impl<S: 'static> OptionRow<S> {
             None => r.child(words.grow(1.0).min_w(0.0)),
         };
         if let Some(tag) = self.tag {
-            r = r.child(Tag::new(tag).build(cx));
+            r = r.child(Tag::new(tag).build(cx).shrink(0.0));
         }
+        // A shortcut and a hint are the same quiet words at the end of the row, held well
+        // clear of the label so the two never read as one.
+        let quiet = if lit { c.text_body } else { c.text_muted };
+        let clear = t.spacing.s4;
         if let Some(keys) = self.shortcut {
-            r = r.child(Kbd::new(keys).variant(KbdVariant::Inline).build(cx));
+            r = r.child(
+                Kbd::new(keys)
+                    .variant(KbdVariant::Inline)
+                    .build(cx)
+                    .color(quiet)
+                    .shrink(0.0)
+                    .margin_start(clear),
+            );
         }
         if let Some(h) = self.hint {
-            r = r.child(text(h).font_size(t.text.xs.size).color(if lit {
-                c.text_body
-            } else {
-                c.text_muted
-            }));
+            r = r.child(
+                text(h)
+                    .font_size(t.text.xs.size)
+                    .color(quiet)
+                    .shrink(0.0)
+                    .margin_start(clear),
+            );
         }
         if self.submenu {
             r = r.child(
@@ -346,6 +405,49 @@ impl<S: 'static> OptionRow<S> {
             }
         }
         r
+    }
+}
+
+/// The name of a group of [`OptionRow`]s in a menu or a list: quiet small words that take no
+/// focus, starting where the words of the rows start, so a heading and its rows read as one
+/// column.
+pub struct OptionHeading {
+    label: String,
+    lead_slot: bool,
+}
+
+impl OptionHeading {
+    /// A heading with these words.
+    pub fn new(label: impl Into<String>) -> OptionHeading {
+        OptionHeading {
+            label: label.into(),
+            lead_slot: false,
+        }
+    }
+
+    /// The rows under it keep the column for a check or a picture before their words: the
+    /// heading starts after that column too.
+    pub fn lead_slot(mut self, on: bool) -> Self {
+        self.lead_slot = on;
+        self
+    }
+
+    /// Builds the heading element.
+    pub fn build<S: 'static>(self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        text(self.label)
+            .role(Role::Heading)
+            .pad_edges(Edges {
+                top: t.spacing.s1 + 2.0,
+                bottom: t.spacing.s1,
+                ..Edges::default()
+            })
+            .pad_start(words_start(t, self.lead_slot))
+            .pad_end(t.spacing.s2 + 2.0)
+            .font_size(t.text.xs.size)
+            .weight(t.text.weight.semibold)
+            .color(t.colors.text_muted)
+            .wrap(false)
     }
 }
 

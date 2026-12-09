@@ -142,6 +142,7 @@ expect notification-stack-note text = "Pushed pushed-1"
 expect notification-stack-demo-x-pushed-1 w > 0
 press notification-stack-demo-tog
 settle
+expect notification-stack-demo-card-latency y > 0
 expect notification-stack-demo-x-latency w > 0
 press notification-stack-demo-x-latency
 settle

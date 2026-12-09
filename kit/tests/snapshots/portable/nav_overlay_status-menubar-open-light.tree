@@ -198,26 +198,26 @@ generic @0,0,1100,900
         image #menubar-basic:code:header:chevron @313,376,14,14 deco
         text @335,375,712,16 t="Code"
        generic #menubar-basic:code:wrap @301,401,758,0
- menu #menubar-app:list:0 @305,294,160.68,131 ovl side="bottom"
-  generic @305,294,160.68,131
-   menuitem #menubar-app:list:0:0 @310,299,150.68,28 lb="New window" foc tab
+ menu #menubar-app:list:0 @305,294,176.68,131 ovl side="bottom"
+  generic @310,299,166.68,121
+   menuitem #menubar-app:list:0:0 @310,299,166.68,28 lb="New window" foc tab
     generic @320,305,16,16
      image @321,306,14,14 deco
     text @344,305,83.17,16 t="New window"
-    text @435.17,306,15.51,14 t="⌘N"
-   menuitem #menubar-app:list:0:1 @310,327,150.68,28 lb="Open folder…" tab
+    text @451.17,306,15.51,14 t="⌘N"
+   menuitem #menubar-app:list:0:1 @310,327,166.68,28 lb="Open folder…" tab
     generic @320,333,16,16
      image @321,334,14,14 deco
     text @344,333,83.05,16 t="Open folder…"
-    text @435.05,334,15.63,14 t="⌘O"
-   generic @310,355,150.68,9
-    separator @310,359,150.68,1
-   menuitem #menubar-app:list:0:3 @310,364,150.68,28 lb="Save" tab
+    text @451.05,334,15.63,14 t="⌘O"
+   generic @310,355,166.68,9
+    separator @310,359,166.68,1
+   menuitem #menubar-app:list:0:3 @310,364,166.68,28 lb="Save" tab
     generic @320,370,16,16
      image @321,371,14,14 deco
     text @344,370,84.4,16 t="Save"
-    text @436.4,371,14.28,14 t="⌘S"
-   menuitem #menubar-app:list:0:4 @310,392,150.68,28 lb="Export" tab
+    text @452.4,371,14.28,14 t="⌘S"
+   menuitem #menubar-app:list:0:4 @310,392,166.68,28 lb="Export" tab
     generic @320,398,16,16
-    text @344,398,86.68,16 t="Export"
-    image @438.68,400,12,12 deco
+    text @344,398,102.68,16 t="Export"
+    image @454.68,400,12,12 deco

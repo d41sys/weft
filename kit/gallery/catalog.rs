@@ -696,8 +696,8 @@ pub static ENTRIES: &[Entry] = &[
         "Option",
         Group::Navigation,
         "One row of a menu or a list.",
-        "option row menu item",
-        &["OptionRow"],
+        "option row menu item heading",
+        &["OptionRow", "OptionHeading"],
     ),
     e(
         "context-menu",

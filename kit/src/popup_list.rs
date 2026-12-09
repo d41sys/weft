@@ -5,8 +5,8 @@ use std::rc::Rc;
 
 use weft::{Builtin, Cross, Cx, El, Key, Nav, Placement, Role, Side, col, overlay, row, text};
 
-use crate::look::{Handler, overlay_surface};
-use crate::option_row::OptionRow;
+use crate::look::Handler;
+use crate::option_row::{OptionRow, menu_surface};
 
 /// One selectable option inside a [`PopupList`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -145,11 +145,8 @@ impl<S: 'static> PopupList<S> {
             .role(Role::ListBox)
             .label(self.label)
             .arrow_nav(Nav::Vertical)
-            .min_w(220.0)
             .max_h(self.max_height)
-            .scroll_y()
-            .pad(t.spacing.s1)
-            .gap(2.0);
+            .scroll_y();
 
         if self.items.is_empty() {
             body = body.child(
@@ -168,6 +165,7 @@ impl<S: 'static> PopupList<S> {
                     .selected(self.active == Some(idx))
                     .highlighted(lit)
                     .lead_slot(any_icon)
+                    .in_menu(true)
                     .focusable(true)
                     .disabled(item.disabled);
                 if let Some(g) = item.icon {
@@ -188,19 +186,17 @@ impl<S: 'static> PopupList<S> {
             }
         }
 
-        let mut ov = overlay_surface(
-            t,
-            overlay()
-                .key(self.key)
-                .anchor(self.anchor)
-                .placement(
-                    Placement::default()
-                        .side(self.side)
-                        .cross(Cross::Start)
-                        .gap(4.0),
-                )
-                .child(body),
-        );
+        let mut ov = menu_surface(t, overlay())
+            .min_w(220.0)
+            .key(self.key)
+            .anchor(self.anchor)
+            .placement(
+                Placement::default()
+                    .side(self.side)
+                    .cross(Cross::Start)
+                    .gap(4.0),
+            )
+            .child(body);
         if let Some(focus_key) = initial_focus {
             ov = ov.initial_focus(focus_key);
         }

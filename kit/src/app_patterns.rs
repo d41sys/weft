@@ -4,6 +4,7 @@
 
 use std::rc::Rc;
 
+use weft::motion::Transition;
 use weft::{
     Act, Align, Builtin, Color, Cx, El, Family, Justify, Key, Role, TextAlign, col, el, icon, row,
     text, text_field, wrap_row,
@@ -16,8 +17,8 @@ use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::input_shell::InputShell;
 use crate::look::{
-    Action, Handler, Press, Pressing, collapse_exit, held, hover, hover_selected, input_font_size,
-    pressable, quick, reveal_slip, selected_fill, slip_spring,
+    Action, Handler, Press, Pressing, held, hover, hover_selected, input_font_size, pressable,
+    quick, reveal_slip, selected_fill, slip_spring,
 };
 use crate::persona::derive_initials;
 use crate::segment_track::{Segment, SegmentTrack};
@@ -1275,18 +1276,29 @@ impl<S: 'static> SpeedDial<S> {
     }
 
     /// Builds the speed-dial element.
+    ///
+    /// The element is the size of the floating button alone: the actions hang above it, out of
+    /// the layout, so opening them never moves the button. Each action rises out of the button,
+    /// the farther ones from farther down, and they sink back into it together.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let mut stack = col().key(self.key.clone()).align(Align::End).gap(8.0);
+        let fab_size = ButtonSize::Large;
+        let gap = t.spacing.s2;
+        let mut stack = col().key(self.key.clone()).align(Align::End);
 
         if self.open {
             let mut items = col()
                 .key(format!("{}:items", self.key))
+                .absolute()
+                .right(0.0)
+                .bottom(fab_size.height() + gap)
                 .align(Align::End)
                 .gap(6.0)
-                .enter(reveal_slip(8.0))
-                .exit(collapse_exit(t));
-            for act in self.actions {
+                .exit(Transition::fade(quick(t)).offset(0.0, gap).scale(0.92));
+            let count = self.actions.len();
+            for (i, act) in self.actions.into_iter().enumerate() {
+                // The nearest action to the button rises the least.
+                let rise = 8.0 * (count - i) as f32;
                 let mut item_btn = Button::new(format!("{}:a:{}", self.key, act.id), act.label)
                     .variant(ButtonVariant::Outline)
                     .size(ButtonSize::Small)
@@ -1296,14 +1308,14 @@ impl<S: 'static> SpeedDial<S> {
                     let id = act.id;
                     item_btn = item_btn.on_press(move |s, a| f(s, a, id.clone()));
                 }
-                items = items.child(item_btn.build(cx));
+                items = items.child(item_btn.build(cx).enter(reveal_slip(rise).scale(0.92)));
             }
             stack = stack.child(items);
         }
 
         let mut fab = IconButton::new(format!("{}:fab", self.key), "Quick actions", Builtin::Plus)
             .variant(ButtonVariant::Primary)
-            .size(ButtonSize::Large)
+            .size(fab_size)
             .expanded(self.open)
             .turn(if self.open { 45.0 } else { 0.0 });
         if let Some(cb) = self.on_toggle {

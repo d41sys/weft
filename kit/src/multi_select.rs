@@ -10,8 +10,8 @@ use weft::{
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::divider::Divider;
 use crate::input_shell::InputShell;
-use crate::look::{Handler, overlay_surface, pressable, quick};
-use crate::option_row::OptionRow;
+use crate::look::{Handler, pressable, quick};
+use crate::option_row::{OptionRow, menu_surface};
 use crate::search::fuzzy_match;
 use crate::tag::{Tag, TagSize};
 use crate::typography::{Text, TextInk, TypeSize, TypeWeight};
@@ -329,7 +329,7 @@ impl<S: 'static> MultiSelect<S> {
             });
         }
 
-        let mut list = col().w_full().max_h(210.0).scroll_y().gap(2.0).pad(4.0);
+        let mut list = col().w_full().max_h(210.0).scroll_y();
         if filtered.is_empty() {
             list = list.child(
                 row().w_full().pad(10.0).center().child(
@@ -347,7 +347,8 @@ impl<S: 'static> MultiSelect<S> {
                         .selected(checked)
                         .check(checked)
                         .highlighted(idx == active)
-                        .lead_slot(true);
+                        .lead_slot(true)
+                        .in_menu(true);
                 if let Some(g) = opt.icon {
                     item = item.icon(g);
                 }
@@ -414,7 +415,7 @@ impl<S: 'static> MultiSelect<S> {
 
         // The overlay carries the surface and its enter and exit, so the panel stays while it
         // fades out.
-        let mut ov = overlay_surface(t, overlay())
+        let mut ov = menu_surface(t, overlay())
             .key(format!("{}:ov", self.key))
             .clip()
             .anchor(anchor_key)

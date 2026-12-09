@@ -271,25 +271,25 @@ generic @0,0,1100,900
              generic @316,328.5,24,24
               generic @316,328.5,24,24
                text @319.57,334.5,16.87,12 t="WS"
-             generic @348,325,232.42,31
-              text @348,325,232.42,16 t="Weft Studio"
-              text @348,342,232.42,14 t="14 members"
+             generic @348,325,216.42,31
+              text @348,325,216.42,16 t="Weft Studio"
+              text @348,342,216.42,14 t="14 members"
              text @588.42,333.5,17.58,14 t="Pro"
             option #ws-switch:ws:core @306,364,310,43 lb="Core Systems" tab
              generic @316,373.5,24,24
               generic @316,373.5,24,24
                text @321.03,379.5,13.95,12 t="CS"
-             generic @348,370,221.43,31
-              text @348,370,221.43,16 t="Core Systems"
-              text @348,387,221.43,14 t="6 members"
+             generic @348,370,205.43,31
+              text @348,370,205.43,16 t="Core Systems"
+              text @348,387,205.43,14 t="6 members"
              text @577.43,378.5,28.57,14 t="Team"
             option #ws-switch:ws:lab @306,409,310,43 lb="Metal Lab" tab
              generic @316,418.5,24,24
               generic @316,418.5,24,24
                text @320.51,424.5,14.97,12 t="ML"
-             generic @348,415,227.04,31
-              text @348,415,227.04,16 t="Metal Lab"
-              text @348,432,227.04,14 t="2 members"
+             generic @348,415,211.04,31
+              text @348,415,211.04,16 t="Metal Lab"
+              text @348,432,211.04,14 t="2 members"
              text @583.04,423.5,22.96,14 t="Free"
             generic @306,456,310,1
             button #ws-switch:create @306,461,310,28 lb="Create workspace" tab

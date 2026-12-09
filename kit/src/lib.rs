@@ -302,9 +302,9 @@ pub use chart_parts::{
     toggle_hidden,
 };
 pub use chat_ui::{
-    ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, FormErrorItem,
-    FormErrorSummary, MessageRole, TypingIndicator, VoiceState, VoiceVariant, VoiceVisualizer,
-    WorkingIndicator, default_emojis, filter_emojis, voice_bar_levels,
+    ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, EmojiPickerModel,
+    FormErrorItem, FormErrorSummary, MessageRole, TypingIndicator, VoiceState, VoiceVariant,
+    VoiceVisualizer, WorkingIndicator, default_emojis, filter_emojis, voice_bar_levels,
 };
 pub use check::{Check, Checkbox, RadioGroup, Switch, SwitchSize};
 pub use check::{RadioButton, RadioSize};
@@ -453,7 +453,7 @@ pub use ops_alarms::{
     Alarm, AlarmCounts, AlarmFilter, AlarmList, AlarmMark, AlarmPriority, AlarmState, Annunciator,
     ConfirmButton, acknowledge_alarm, count_alarms, filter_alarms, needs_acknowledge, sort_alarms,
 };
-pub use option_row::OptionRow;
+pub use option_row::{OptionHeading, OptionRow};
 pub use org_chart::{OrgChart, OrgNode, OrgNodeLayout, layout_org_tree};
 pub use page::Page;
 pub use page_tabs::{PageTab, PageTabs, PageTabsLook, PageTabsModel};
@@ -670,7 +670,7 @@ pub mod primitives {
         Annunciator, ConfirmButton, acknowledge_alarm, count_alarms, filter_alarms,
         needs_acknowledge, sort_alarms,
     };
-    pub use crate::option_row::OptionRow;
+    pub use crate::option_row::{OptionHeading, OptionRow};
     pub use crate::page_tabs::{PageTab, PageTabs, PageTabsLook, PageTabsModel};
     pub use crate::pagination::Pagination;
     pub use crate::persona::{Presence, User, UserSize, derive_initials};
@@ -863,9 +863,9 @@ pub mod modules {
         days_between, interval_columns, snap_minutes,
     };
     pub use crate::chat_ui::{
-        ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, FormErrorItem,
-        FormErrorSummary, MessageRole, TypingIndicator, VoiceState, VoiceVariant, VoiceVisualizer,
-        WorkingIndicator, default_emojis, filter_emojis, voice_bar_levels,
+        ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, EmojiPickerModel,
+        FormErrorItem, FormErrorSummary, MessageRole, TypingIndicator, VoiceState, VoiceVariant,
+        VoiceVisualizer, WorkingIndicator, default_emojis, filter_emojis, voice_bar_levels,
     };
     pub use crate::code_editor::{CodeEditor, IndentStyle, matching_bracket};
     pub use crate::command::{Command, CommandGroup, CommandItem, CommandModel, CommandPalette};

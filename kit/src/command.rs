@@ -10,7 +10,7 @@ use weft::{
 use crate::card::{CardStyle, card_frame};
 use crate::divider::Divider;
 use crate::look::{Action, Handler, dialog_enter, dialog_exit, overlay_border, scrim_for};
-use crate::option_row::OptionRow;
+use crate::option_row::{OptionHeading, OptionRow, menu_inset};
 
 /// State for a [`Command`] box or [`CommandPalette`].
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -340,8 +340,7 @@ impl<S: 'static> Command<S> {
             .w_full()
             .max_h(self.max_height)
             .scroll_y()
-            .pad(t.spacing.s1)
-            .gap(t.spacing.s1);
+            .pad(menu_inset(t));
 
         if filtered.is_empty() {
             list = list.child(
@@ -360,14 +359,7 @@ impl<S: 'static> Command<S> {
                     list = list.child(Divider::horizontal().build(cx).margin_xy(0.0, 2.0));
                 }
                 if !heading.is_empty() {
-                    list = list.child(
-                        row().pad_xy(t.spacing.s2, t.spacing.s1).child(
-                            text(heading)
-                                .font_size(t.text.xs.size)
-                                .weight(t.text.weight.medium)
-                                .color(c.text_muted),
-                        ),
-                    );
+                    list = list.child(OptionHeading::new(heading).lead_slot(any_icon).build(cx));
                 }
                 for (idx, item) in items {
                     let is_active = idx == active && !item.disabled;

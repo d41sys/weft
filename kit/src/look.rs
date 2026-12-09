@@ -347,6 +347,18 @@ pub(crate) fn collapse_exit(t: &Theme) -> Transition {
     Transition::fade(Motion::ease(t.motion.fast)).offset(0.0, -4.0)
 }
 
+/// How a notice (a toast, an alert of a stack) comes in: it fades in a little small, `dy` away
+/// from its place on the side it comes from, and settles on the gentle spring. Pair it with
+/// [`notice_exit`] and `animate(gentle(t))`, so the others glide into the room it makes or leaves.
+pub(crate) fn notice_enter(t: &Theme, dy: f32) -> Transition {
+    Transition::fade(gentle(t)).scale(0.96).offset(0.0, dy)
+}
+
+/// How a notice goes: quickly, a little small, half of `dy` toward the side it came from.
+pub(crate) fn notice_exit(t: &Theme, dy: f32) -> Transition {
+    Transition::fade(quick(t)).scale(0.96).offset(0.0, dy * 0.5)
+}
+
 /// How a colour or a place changes: over the theme's quick time (reduced motion shortens it).
 pub(crate) fn quick(t: &Theme) -> Motion {
     Motion::ease(t.motion.fast)

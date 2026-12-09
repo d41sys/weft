@@ -222,19 +222,19 @@ generic @0,0,1100,900 hov
           generic @302,339,355,240 sc=0,0,0,0 end
            checkbox #transfer-team:left:alan @306,343,347,28 lb="Alan Turing" ck=false tab
             generic @316,349,16,16
-            text @340,349,246.42,16 t="Alan Turing"
+            text @340,349,230.42,16 t="Alan Turing"
             text @594.42,350,48.58,14 t="Research"
            checkbox #transfer-team:left:katherine @306,373,347,28 lb="Katherine Johnson" ck=false tab
             generic @316,379,16,16
-            text @340,379,246.42,16 t="Katherine Johnson"
+            text @340,379,230.42,16 t="Katherine Johnson"
             text @594.42,380,48.58,14 t="Research"
            checkbox #transfer-team:left:margaret @306,403,347,28 lb="Margaret Hamilton" ck=false tab
             generic @316,409,16,16
-            text @340,409,217.83,16 t="Margaret Hamilton"
+            text @340,409,201.83,16 t="Margaret Hamilton"
             text @565.83,410,77.17,14 t="Flight software"
            checkbox #transfer-team:left:linus @306,433,347,28 lb="Linus Torvalds" ck=false dis
             generic @316,439,16,16 dis
-            text @340,439,261.74,16 t="Linus Torvalds" dis
+            text @340,439,245.74,16 t="Linus Torvalds" dis
             text @609.74,440,33.26,14 t="Kernel" dis
          generic @666,388.5,28,62
           button #transfer-team:to-right @666,388.5,28,28 lb="Move selected to right" dis
@@ -253,11 +253,11 @@ generic @0,0,1100,900 hov
           generic @703,339,355,240 sc=0,0,0,0 end
            checkbox #transfer-team:right:ada @707,343,347,28 lb="Ada Lovelace" ck=false tab
             generic @717,349,16,16
-            text @741,349,233,16 t="Ada Lovelace"
+            text @741,349,217,16 t="Ada Lovelace"
             text @982,350,62,14 t="Engineering"
            checkbox #transfer-team:right:grace @707,373,347,28 lb="Grace Hopper" ck=false tab
             generic @717,379,16,16
-            text @741,379,233,16 t="Grace Hopper"
+            text @741,379,217,16 t="Grace Hopper"
             text @982,380,62,14 t="Engineering"
         text #transfer-readout @301,592,758,18 t="2 on the team"
       generic #transfer-basic:code @301,622,758,36
