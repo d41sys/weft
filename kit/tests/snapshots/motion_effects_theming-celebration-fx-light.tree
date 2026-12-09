@@ -156,9 +156,9 @@ generic @0,0,1100,900
        generic @301,261,758,284
         generic #celebration-fx-demo @301,261,758,240
          generic @301,261,758,240
-          generic @597.01,353,165.97,56
-           heading @597.01,353,165.97,34 t="You shipped it"
-           text @597.01,391,165.97,18 t="Press Celebrate for a burst."
+          generic @597.13,353,165.74,56
+           heading @597.13,353,165.74,34 t="You shipped it"
+           text @597.13,391,165.74,18 t="Press Replay for a burst."
          generic @301,261,758,240
           generic @680,261,0,0
            generic @346.99,381.93,6.91,6.01
@@ -320,6 +320,10 @@ generic @0,0,1100,900
       generic @301,723,758,284
        generic @301,723,758,284
         generic #celebration-fx-show @301,723,758,240
+         generic @301,723,758,240
+          generic @603.28,815,153.44,56
+           heading @603.28,815,153.44,34 t="Launch night"
+           text @603.28,853,153.44,18 t="Press Replay for a show."
          generic @301,723,758,240
           generic @680,723,0,0
            generic @487.68,821.11,4,4

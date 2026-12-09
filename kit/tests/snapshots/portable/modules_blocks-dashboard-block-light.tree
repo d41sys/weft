@@ -241,8 +241,8 @@ generic @0,0,1100,900
              image #dashboard:donut:s:0 @736.53,450,118,118 deco trim_end=0.57 trim_start=0
              image #dashboard:donut:s:1 @736.53,450,118,118 deco trim_end=0.84 trim_start=0.58
              image #dashboard:donut:s:2 @736.53,450,118,118 deco trim_end=0.99 trim_start=0.85
-             generic @766.18,491,58.71,36
-              text @766.18,491,58.71,21 t="99.9%"
+             generic @766.52,491,58.03,36
+              text @766.52,491,58.03,21 t="99.9%"
               text @777.76,513,35.55,14 t="uptime"
             list #dashboard:donut:legend @872.53,471,158.47,76
              listitem #dashboard:donut:legend:0 @872.53,471,158.47,24 lb="macOS"

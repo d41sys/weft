@@ -776,7 +776,15 @@ impl<S: 'static> Calendar<S> {
             let week = start.add_days((w * 7) as i32);
             let row_days: Vec<DateValue> = (0..7).map(|d| week.add_days(d)).collect();
             let bars = span_bars(m, &row_days);
-            let lanes = bars.iter().map(|b| b.lane + 1).max().unwrap_or(0);
+            // The lanes the bars over a day take; a day no bar crosses keeps its top lines for
+            // its own events.
+            let lanes_on = |d: usize| {
+                bars.iter()
+                    .filter(|b| b.first <= d && d <= b.last)
+                    .map(|b| b.lane + 1)
+                    .max()
+                    .unwrap_or(0)
+            };
             let room = (((cell_h - head) / line_h).floor() as usize).max(1);
             let mut line = row().w_full().gap(1.0);
             for d in 0..7 {
@@ -811,6 +819,7 @@ impl<S: 'static> Calendar<S> {
                             .a11y_hidden(true),
                     ));
                 }
+                let lanes = lanes_on(d as usize);
                 if lanes > 0 {
                     cell = cell.child(el().h(lanes as f32 * line_h - 2.0).shrink(0.0));
                 }

@@ -205,7 +205,7 @@ generic @0,0,1100,900 hov
            image #pie-chart-donut:s:2 @314,274,132,132 deco trim_end=0.86 trim_start=0.65
            image #pie-chart-donut:s:3 @314,274,132,132 deco trim_end=0.99 trim_start=0.87
            generic @344.49,322.5,71.01,35
-            text @363.31,322.5,33.38,21 t="22%"
+            text @359.33,322.5,41.33,21 t="22%"
             text @344.49,344.5,71.01,13 t="Metal encode"
            generic #pie-chart-donut:hit:0:0 @377.96,274.14,14,14
            generic #pie-chart-donut:hit:0:1 @387.74,275.8,14,14

@@ -1036,10 +1036,12 @@ impl<S: 'static> PricingTable<S> {
                 },
             )
             .size(ButtonSize::Small)
-            .variant(if featured && !is_sel {
-                ButtonVariant::Primary
-            } else {
-                ButtonVariant::Secondary
+            // The popular tier's tint is as dark as a secondary button's fill (the accent is
+            // ink in the light theme), so its chosen button is outlined to stay a button.
+            .variant(match (featured, is_sel) {
+                (true, false) => ButtonVariant::Primary,
+                (true, true) => ButtonVariant::Outline,
+                (false, _) => ButtonVariant::Secondary,
             });
             if is_sel {
                 cta = cta.icon(Builtin::Check);

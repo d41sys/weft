@@ -376,20 +376,17 @@ generic @0,0,1100,900
               generic @319,493.4,81.43,20
                generic @319,493.4,20,20
                 text @323.37,495.4,11.27,16 t="13"
-              generic @319,515.4,81.43,18
              button #calendar-main:day:2026-12-14 @405.43,489.4,89.43,71.2 lb="14 December"
               generic @409.43,493.4,81.43,20
                generic @409.43,493.4,20,20
                 text @413.64,495.4,11.58,16 t="14"
-              generic @409.43,515.4,81.43,18
              button #calendar-main:day:2026-12-15 @495.86,489.4,89.43,71.2 lb="15 December"
               generic @499.86,493.4,81.43,20
                generic @499.86,493.4,20,20
                 text @504.36,495.4,11,16 t="15"
-              generic @499.86,515.4,81.43,18
-              button #calendar-main:event:oncall:2026-12-15 @499.86,535.4,81.43,18 lb="On-call handover"
-               generic @499.86,535.4,3,18
-               text @506.86,536.4,70.43,16 t="On-call handover"
+              button #calendar-main:event:oncall:2026-12-15 @499.86,515.4,81.43,18 lb="On-call handover"
+               generic @499.86,515.4,3,18
+               text @506.86,516.4,70.43,16 t="On-call handover"
              button #calendar-main:day:2026-12-16 @586.29,489.4,89.43,71.2 lb="16 December"
               generic @590.29,493.4,81.43,20
                generic @590.29,493.4,20,20
@@ -437,22 +434,18 @@ generic @0,0,1100,900
               generic @590.29,565.6,81.43,20
                generic @590.29,565.6,21.5,20
                 text @594.29,567.6,13.5,16 t="23"
-              generic @590.29,587.6,81.43,18
              button #calendar-main:day:2026-12-24 @676.71,561.6,89.43,71.2 lb="24 December"
               generic @680.71,565.6,81.43,20
                generic @680.71,565.6,21.64,20
                 text @684.71,567.6,13.64,16 t="24"
-              generic @680.71,587.6,81.43,18
              button #calendar-main:day:2026-12-25 @767.14,561.6,89.43,71.2 lb="25 December"
               generic @771.14,565.6,81.43,20
                generic @771.14,565.6,21.23,20
                 text @775.14,567.6,13.23,16 t="25"
-              generic @771.14,587.6,81.43,18
              button #calendar-main:day:2026-12-26 @857.57,561.6,89.43,71.2 lb="26 December"
               generic @861.57,565.6,81.43,20
                generic @861.57,565.6,21.53,20
                 text @865.57,567.6,13.53,16 t="26"
-              generic @861.57,587.6,81.43,18
             button #calendar-main:event:conf:2026-12-20 @319,587.6,263.14,18 lb="RustConf"
              text @326,588.6,252.14,16 t="RustConf"
            generic @315,633.8,632,71.2

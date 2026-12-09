@@ -69,12 +69,15 @@ pub fn spinner(s: &App, cx: &Cx) -> El<App> {
                 "spinner-ring",
                 "Ring",
                 demos(cx).children([16.0, 24.0, 32.0, 48.0].into_iter().map(|px| {
+                    // A common box as tall as the largest, so every caption sits on one line.
                     captioned(
                         cx,
                         &format!("{px} px"),
-                        Spinner::new(format!("spinner-ring-{px}"), "Loading")
-                            .size(px)
-                            .build(cx),
+                        el().size(48.0, 48.0).center().child(
+                            Spinner::new(format!("spinner-ring-{px}"), "Loading")
+                                .size(px)
+                                .build(cx),
+                        ),
                     )
                 })),
             )
@@ -118,24 +121,29 @@ pub fn spinner(s: &App, cx: &Cx) -> El<App> {
                 "A model at work",
                 demos(cx)
                     .children([24.0, 40.0, 56.0].into_iter().map(|px| {
+                        // A common box as tall as the largest, so the captions line up.
                         captioned(
                             cx,
                             &format!("Thinking · {px} px"),
-                            Spinner::new(format!("spinner-thinking-{px}"), "Thinking")
-                                .variant(SpinnerVariant::Thinking)
-                                .size(px)
-                                .ink(Color::hex(BRAND))
-                                .build(cx),
+                            el().size(56.0, 56.0).center().child(
+                                Spinner::new(format!("spinner-thinking-{px}"), "Thinking")
+                                    .variant(SpinnerVariant::Thinking)
+                                    .size(px)
+                                    .ink(Color::hex(BRAND))
+                                    .build(cx),
+                            ),
                         )
                     }))
                     .child(captioned(
                         cx,
                         "Shimmer · 32 px",
-                        Spinner::new("spinner-shimmer-brand", "Thinking")
-                            .variant(SpinnerVariant::Shimmer)
-                            .size(32.0)
-                            .ink(Color::hex(BRAND))
-                            .build(cx),
+                        el().size(56.0, 56.0).center().child(
+                            Spinner::new("spinner-shimmer-brand", "Thinking")
+                                .variant(SpinnerVariant::Shimmer)
+                                .size(32.0)
+                                .ink(Color::hex(BRAND))
+                                .build(cx),
+                        ),
                     )),
             )
             .description("Given the app's own colour, the orb and the dots take it and its neighbouring hues.")

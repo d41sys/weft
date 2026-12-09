@@ -349,9 +349,11 @@ impl<S: 'static> PieChart<S> {
 
                 if let Some((val, cap)) = center_display {
                     let mut middle = col().align(Align::Center).gap(1.0).child(
+                        // Tabular figures keep a changing share still; a mono face would give
+                        // the point and the percent sign a digit's width ("99 . 9%").
                         text(val)
                             .font_size(t.text.lg.size)
-                            .family(Family::Mono)
+                            .tabular_nums()
                             .weight(t.text.weight.bold)
                             .color(c.text_strong),
                     );

@@ -277,7 +277,7 @@ pub fn celebration_fx(s: &App, cx: &Cx) -> El<App> {
                         .bind(&st.confetti, |s: &mut App| {
                             &mut s.motion_effects_theming.ambient.confetti
                         })
-                        .child(hero(cx, "You shipped it", "Press Celebrate for a burst."))
+                        .child(hero(cx, "You shipped it", "Press Replay for a burst."))
                         .build(cx),
                     [replay("celebration-fx-replay")
                         .on_press(|s: &mut App, _| {
@@ -310,6 +310,7 @@ s.party.start();"#,
                         .bind(&st.fireworks, |s: &mut App| {
                             &mut s.motion_effects_theming.ambient.fireworks
                         })
+                        .child(hero(cx, "Launch night", "Press Replay for a show."))
                         .build(cx),
                     [replay("celebration-fx-fireworks-replay")
                         .on_press(|s: &mut App, _| {

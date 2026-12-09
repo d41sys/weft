@@ -134,50 +134,54 @@ generic @0,0,1100,900
        text @301,232,758,18 t="Eight dots round a ring, lit in turn. size is the diameter."
       generic @301,262,758,72
        generic @301,262,758,72
-        generic @301,278,26.88,40
-         progressbar #spinner-ring-16 @306.44,278,16,16 lb="Loading"
-          generic @312.84,278,3.2,3.2
-          generic @317.37,279.87,3.2,3.2
-          generic @319.24,284.4,3.2,3.2
-          generic @317.37,288.93,3.2,3.2
-          generic @312.84,290.8,3.2,3.2
-          generic @308.32,288.93,3.2,3.2
-          generic @306.44,284.4,3.2,3.2
-          generic @308.32,279.87,3.2,3.2
-         text @301,302,26.88,16 t="16 px"
-        generic @343.88,274,29.23,48
-         progressbar #spinner-ring-24 @346.5,274,24,24 lb="Loading"
-          generic @356.1,274,4.8,4.8
-          generic @362.89,276.81,4.8,4.8
-          generic @365.7,283.6,4.8,4.8
-          generic @362.89,290.39,4.8,4.8
-          generic @356.1,293.2,4.8,4.8
-          generic @349.31,290.39,4.8,4.8
-          generic @346.5,283.6,4.8,4.8
-          generic @349.31,276.81,4.8,4.8
-         text @343.88,306,29.23,16 t="24 px"
-        generic @389.11,270,32,56
-         progressbar #spinner-ring-32 @389.11,270,32,32 lb="Loading"
-          generic @401.91,270,6.4,6.4
-          generic @410.96,273.75,6.4,6.4
-          generic @414.71,282.8,6.4,6.4
-          generic @410.96,291.85,6.4,6.4
-          generic @401.91,295.6,6.4,6.4
-          generic @392.86,291.85,6.4,6.4
-          generic @389.11,282.8,6.4,6.4
-          generic @392.86,273.75,6.4,6.4
-         text @390.57,310,29.09,16 t="32 px"
-        generic @437.11,262,48,72
-         progressbar #spinner-ring-48 @437.11,262,48,48 lb="Loading"
-          generic @456.31,262,9.6,9.6
-          generic @469.89,267.62,9.6,9.6
-          generic @475.51,281.2,9.6,9.6
-          generic @469.89,294.78,9.6,9.6
-          generic @456.31,300.4,9.6,9.6
-          generic @442.74,294.78,9.6,9.6
-          generic @437.11,281.2,9.6,9.6
-          generic @442.74,267.62,9.6,9.6
-         text @446.36,318,29.5,16 t="48 px"
+        generic @301,262,48,72
+         generic @301,262,48,48
+          progressbar #spinner-ring-16 @317,278,16,16 lb="Loading"
+           generic @323.4,278,3.2,3.2
+           generic @327.93,279.87,3.2,3.2
+           generic @329.8,284.4,3.2,3.2
+           generic @327.93,288.93,3.2,3.2
+           generic @323.4,290.8,3.2,3.2
+           generic @318.87,288.93,3.2,3.2
+           generic @317,284.4,3.2,3.2
+           generic @318.87,279.87,3.2,3.2
+         text @311.56,318,26.88,16 t="16 px"
+        generic @365,262,48,72
+         generic @365,262,48,48
+          progressbar #spinner-ring-24 @377,274,24,24 lb="Loading"
+           generic @386.6,274,4.8,4.8
+           generic @393.39,276.81,4.8,4.8
+           generic @396.2,283.6,4.8,4.8
+           generic @393.39,290.39,4.8,4.8
+           generic @386.6,293.2,4.8,4.8
+           generic @379.81,290.39,4.8,4.8
+           generic @377,283.6,4.8,4.8
+           generic @379.81,276.81,4.8,4.8
+         text @374.39,318,29.23,16 t="24 px"
+        generic @429,262,48,72
+         generic @429,262,48,48
+          progressbar #spinner-ring-32 @437,270,32,32 lb="Loading"
+           generic @449.8,270,6.4,6.4
+           generic @458.85,273.75,6.4,6.4
+           generic @462.6,282.8,6.4,6.4
+           generic @458.85,291.85,6.4,6.4
+           generic @449.8,295.6,6.4,6.4
+           generic @440.75,291.85,6.4,6.4
+           generic @437,282.8,6.4,6.4
+           generic @440.75,273.75,6.4,6.4
+         text @438.46,318,29.09,16 t="32 px"
+        generic @493,262,48,72
+         generic @493,262,48,48
+          progressbar #spinner-ring-48 @493,262,48,48 lb="Loading"
+           generic @512.2,262,9.6,9.6
+           generic @525.78,267.62,9.6,9.6
+           generic @531.4,281.2,9.6,9.6
+           generic @525.78,294.78,9.6,9.6
+           generic @512.2,300.4,9.6,9.6
+           generic @498.62,294.78,9.6,9.6
+           generic @493,281.2,9.6,9.6
+           generic @498.62,267.62,9.6,9.6
+         text @502.25,318,29.5,16 t="48 px"
       generic @301,346,758,18
        generic @301,346,758,18
         text @301,346,7.31,18 t="•"
@@ -290,33 +294,37 @@ generic @0,0,1100,900
        text @301,840,758,18 t="Given the app's own colour, the orb and the dots take it and its neighbouring hues."
       generic @301,870,758,80
        generic @301,870,758,80
-        generic @301,886,83.3,48
-         progressbar #spinner-thinking-24 @330.65,886,24,24 lb="Thinking"
-          generic #spinner-thinking-24:halo @330.65,886,24,24
-          generic #spinner-thinking-24:orb @334.25,889.6,16.8,16.8
-           generic #spinner-thinking-24:orb:0 @334.25,889.6,16.8,16.8
-           generic @334.25,889.6,16.8,16.8
-         text @301,918,83.3,16 t="Thinking · 24 px"
-        generic @400.3,878,83.7,64
-         progressbar #spinner-thinking-40 @422.15,878,40,40 lb="Thinking"
-          generic #spinner-thinking-40:halo @422.15,878,40,40
-          generic #spinner-thinking-40:orb @428.15,884,28,28
-           generic #spinner-thinking-40:orb:0 @428.15,884,28,28
-           generic @428.15,884,28,28
-         text @400.3,926,83.7,16 t="Thinking · 40 px"
+        generic @301,870,83.3,80
+         generic @314.65,870,56,56
+          progressbar #spinner-thinking-24 @330.65,886,24,24 lb="Thinking"
+           generic #spinner-thinking-24:halo @330.65,886,24,24
+           generic #spinner-thinking-24:orb @334.25,889.6,16.8,16.8
+            generic #spinner-thinking-24:orb:0 @334.25,889.6,16.8,16.8
+            generic @334.25,889.6,16.8,16.8
+         text @301,934,83.3,16 t="Thinking · 24 px"
+        generic @400.3,870,83.7,80
+         generic @414.15,870,56,56
+          progressbar #spinner-thinking-40 @422.15,878,40,40 lb="Thinking"
+           generic #spinner-thinking-40:halo @422.15,878,40,40
+           generic #spinner-thinking-40:orb @428.15,884,28,28
+            generic #spinner-thinking-40:orb:0 @428.15,884,28,28
+            generic @428.15,884,28,28
+         text @400.3,934,83.7,16 t="Thinking · 40 px"
         generic @500,870,83,80
-         progressbar #spinner-thinking-56 @513.51,870,56,56 lb="Thinking"
-          generic #spinner-thinking-56:halo @513.51,870,56,56
-          generic #spinner-thinking-56:orb @521.91,878.4,39.2,39.2
-           generic #spinner-thinking-56:orb:0 @521.91,878.4,39.2,39.2
-           generic @521.91,878.4,39.2,39.2
+         generic @513.51,870,56,56
+          progressbar #spinner-thinking-56 @513.51,870,56,56 lb="Thinking"
+           generic #spinner-thinking-56:halo @513.51,870,56,56
+           generic #spinner-thinking-56:orb @521.91,878.4,39.2,39.2
+            generic #spinner-thinking-56:orb:0 @521.91,878.4,39.2,39.2
+            generic @521.91,878.4,39.2,39.2
          text @500,934,83,16 t="Thinking · 56 px"
-        generic @599.01,882,84.5,56
-         progressbar #spinner-shimmer-brand @624.46,882,33.6,32 lb="Thinking"
-          generic @625.06,893.2,6.8,6.8
-          generic @637.86,893.2,6.8,6.8
-          generic @650.66,893.2,6.8,6.8
-         text @599.01,922,84.5,16 t="Shimmer · 32 px"
+        generic @599.01,870,84.5,80
+         generic @613.26,870,56,56
+          progressbar #spinner-shimmer-brand @624.46,882,33.6,32 lb="Thinking"
+           generic @625.06,893.2,6.8,6.8
+           generic @637.86,893.2,6.8,6.8
+           generic @650.66,893.2,6.8,6.8
+         text @599.01,934,84.5,16 t="Shimmer · 32 px"
       generic #spinner-model:code @301,962,758,36
        button #spinner-model:code:header @301,962,758,36 lb="Code" tab
         image #spinner-model:code:header:chevron @313,973,14,14 deco

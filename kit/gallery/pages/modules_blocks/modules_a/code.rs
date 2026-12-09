@@ -458,7 +458,8 @@ pub const EDITOR_SOURCE: &str = r#"fn main() {
 
 pub fn code_editor(s: &App, cx: &Cx) -> El<App> {
     let m = &s.modules_blocks.modules_a;
-    let lines = m.editor.lines().count();
+    // As the editor counts them: the line after a last `\n` is one the caret can go to.
+    let lines = m.editor.split('\n').count();
     DocPage::of("code-editor")
         .example(
             Example::new(
