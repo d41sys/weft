@@ -5,6 +5,9 @@
 use weft::{Align, Color, Cx, El, Key, Role, el, row, text};
 
 use crate::choice::Tone;
+
+/// Seconds between the steps of the pulse around the dot.
+const PULSE_STEP: f32 = 0.10;
 use crate::look::tone_color;
 
 /// A state with its tone and its words, for [`StatusIndicator::state`].
@@ -176,7 +179,8 @@ impl StatusIndicator {
         let box_sz = dot + 6.0;
         let mut indicator = el().size(box_sz, box_sz).shrink(0.0).center();
         if self.pulse && !cx.reduced_motion() {
-            let phase = (cx.phase(0.10) % 16) as f32 / 15.0;
+            let phase = (cx.phased(PULSE_STEP) % 16) as f32 / 15.0;
+            indicator = indicator.phased(PULSE_STEP);
             let ring_sz = dot + phase * 6.0;
             let alpha = ((1.0 - phase) * 0.45).clamp(0.0, 0.45);
             let offset = (box_sz - ring_sz) * 0.5;

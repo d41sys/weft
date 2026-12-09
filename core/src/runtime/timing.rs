@@ -1,16 +1,137 @@
 //! What runs by itself: the timers of `El::on_interval`, the steps of `Cx::phase`, and the
 //! handlers of `El::on_focus_change`. Time is the runtime's clock, which only `advance` moves.
+//!
+//! What only moves what is drawn (a motion that repeats for ever, the steps of `Cx::phased`, the
+//! timers of `El::on_visible_interval_with`) is held while its node cannot be seen: out of the
+//! window, or cut off by what clips around it. Whether it can is found again after every layout
+//! and scroll (`see`).
+
+use weft_base::Rect;
 
 use super::RuntimeCore;
 use crate::act::Act;
-use crate::keep::NodeId;
+use crate::cx::PhaseAsk;
+use crate::el::Interval;
+use crate::keep::{Node, NodeId};
+use crate::motion::Held;
 
 /// The step a clock that steps every `period` seconds is at.
 fn step_of(clock: f64, period: f32) -> u64 {
     (clock / f64::from(period)).floor().max(0.0) as u64
 }
 
+/// The repeating motions of a node that are not played: all of them in a hidden window, those
+/// that repeat for ever on a node that cannot be seen.
+pub(super) fn held(hidden: bool, unseen: bool) -> Held {
+    if hidden {
+        Held::Loops
+    } else if unseen {
+        Held::Forever
+    } else {
+        Held::None
+    }
+}
+
+/// Whether what is on the node only moves what is drawn, and so waits while it cannot be seen.
+fn only_drawn(n: &Node) -> bool {
+    n.props.phased.is_some()
+        || n.props.interval.as_ref().is_some_and(|t| t.seen_only)
+        || n.anim.as_ref().is_some_and(|a| a.plays_forever())
+}
+
+/// The timer of the node that runs: none while it leaves, nor while it is out of sight and only
+/// moves what is drawn.
+fn ticking(n: &Node) -> Option<&Interval> {
+    n.props
+        .interval
+        .as_ref()
+        .filter(|t| !(n.leaving || t.seen_only && n.unseen))
+}
+
 impl RuntimeCore {
+    /// Whether a motion is still to be played, with what is held held.
+    pub(super) fn any_moving(&self) -> bool {
+        let hidden = self.hidden;
+        self.nodes.iter().any(|n| {
+            n.anim
+                .as_ref()
+                .is_some_and(|a| a.moving(held(hidden, n.unseen)))
+        })
+    }
+
+    /// Finds again which nodes with something that only moves what is drawn can be seen, after
+    /// a layout or a scroll. A motion that repeats for ever on a node that came into sight plays
+    /// on from where it was held, and a `Cx::phased` step that went by while its element was
+    /// out of sight makes the view run again.
+    pub(super) fn see(&mut self) {
+        let mut came = false;
+        let (mut seen, mut carried) = (Vec::new(), Vec::new());
+        for i in 0..self.nodes.len() {
+            let n = &self.nodes[i];
+            let unseen = only_drawn(n) && !n.leaving && !self.can_be_seen(i);
+            let n = &mut self.nodes[i];
+            came |= n.unseen && !unseen;
+            n.unseen = unseen;
+            if let Some(period) = n.props.phased {
+                carried.push(period);
+                if !unseen {
+                    seen.push(period);
+                }
+            }
+        }
+        if came && !self.animating {
+            self.animating = self.any_moving();
+        }
+        carried.retain(|p| !seen.contains(p));
+        carried.sort_by(f32::total_cmp);
+        carried.dedup();
+        self.held_phases = carried;
+        let clock = self.clock;
+        if self
+            .phase_asks
+            .iter()
+            .any(|a| self.wakes(a) && step_of(clock, a.period) != a.step)
+        {
+            self.view_asked();
+        }
+    }
+
+    /// Whether any of node `i` is in the window and not cut off by what clips around it: its
+    /// box carried by its own transform and those around it, cut by the box of every node
+    /// around it that clips, as the pointer finds it (`descend`).
+    fn can_be_seen(&self, i: usize) -> bool {
+        let mut r = self.nodes[i].shape().0;
+        let mut at = i;
+        loop {
+            let n = &self.nodes[at];
+            let (rect, xf) = n.shape();
+            if at != i && n.clips() {
+                r = r.intersect(&rect);
+                if r.w <= 0.0 || r.h <= 0.0 {
+                    return false;
+                }
+            }
+            if !xf.is_identity() {
+                r = xf.map_rect(&r);
+            }
+            let Some(p) = self.frame_parent(at) else {
+                break;
+            };
+            let (dx, dy) = self.nodes[p].shift;
+            r = Rect::new(r.x + dx as f32, r.y + dy as f32, r.w, r.h);
+            at = p;
+        }
+        let window = Rect::new(0.0, 0.0, self.size.0, self.size.1);
+        let r = r.intersect(&window);
+        r.w > 0.0 && r.h > 0.0
+    }
+
+    /// Whether the asked step wakes the window: a `Cx::phase` always does, a `Cx::phased` one
+    /// unless every element drawn from it is out of sight.
+    fn wakes(&self, a: &PhaseAsk) -> bool {
+        !(a.local && self.held_phases.contains(&a.period))
+    }
+
     /// The clock moved from `before` to `self.clock`: the view runs again if a step that it
     /// read (`Cx::phase`) is over, and every timer that is due runs once (a timer that fell
     /// several periods behind runs once, not once for each).
@@ -19,22 +140,23 @@ impl RuntimeCore {
         if self
             .phase_asks
             .iter()
-            .any(|&(period, step)| step_of(clock, period) != step)
+            .any(|a| self.wakes(a) && step_of(clock, a.period) != a.step)
         {
             self.state_changed();
         }
         let mut due = Vec::new();
         for n in &self.nodes {
-            let Some((period, handler)) = n.props.interval.as_ref().filter(|_| !n.leaving) else {
+            let Some(t) = ticking(n) else {
+                // A timer out of sight starts its wait again when it comes back.
                 n.timer.set(None);
                 continue;
             };
-            let period = f64::from(*period);
+            let period = f64::from(t.seconds);
             let last = n.timer.get().unwrap_or(before);
             if clock - last >= period {
                 let periods = ((clock - last) / period).floor();
                 n.timer.set(Some(last + periods * period));
-                due.push((handler.clone(), (periods * period) as f32));
+                due.push((t.handler.clone(), (periods * period) as f32));
             } else {
                 n.timer.set(Some(last));
             }
@@ -54,17 +176,17 @@ impl RuntimeCore {
         let mut least: Option<f64> = None;
         let mut note = |left: f64| least = Some(least.map_or(left, |l| l.min(left)));
         for n in &self.nodes {
-            let Some((period, _)) = n.props.interval.as_ref().filter(|_| !n.leaving) else {
+            let Some(t) = ticking(n) else {
                 continue;
             };
             let last = n.timer.get().unwrap_or_else(|| {
                 n.timer.set(Some(clock));
                 clock
             });
-            note((last + f64::from(*period) - clock).max(0.0));
+            note((last + f64::from(t.seconds) - clock).max(0.0));
         }
-        for &(period, _) in &self.phase_asks {
-            let next = (step_of(clock, period) + 1) as f64 * f64::from(period);
+        for a in self.phase_asks.iter().filter(|a| self.wakes(a)) {
+            let next = (step_of(clock, a.period) + 1) as f64 * f64::from(a.period);
             note((next - clock).max(0.0));
         }
         least.map(|l| l as f32)

@@ -143,18 +143,22 @@ impl<S: 'static> GlitchFx<S> {
         let k = self.key.as_str().to_owned();
         let frame = if self.playing && !cx.reduced_motion() {
             let every = (self.every / self.burst).round().max(2.0) as u64;
-            let step = cx.phase(self.burst);
+            let step = cx.phased(self.burst);
             // The frame inside a burst is asked only during one.
-            glitch_burst(step, every).then(|| glitch_frame(cx.phase(GLITCH_FRAME), self.intensity))
+            glitch_burst(step, every).then(|| glitch_frame(cx.phased(GLITCH_FRAME), self.intensity))
         } else {
             None
         };
         let shift = frame.as_ref().map_or(0.0, |f| f.shift);
 
-        let mut out = el().key(self.key);
+        let mut out = el().key(self.key).phased(self.burst);
         match self.body {
             Body::Content(content) => {
-                out = out.child(el().translate(shift, 0.0).child(*content));
+                out = out.child(
+                    el().translate(shift, 0.0)
+                        .phased(GLITCH_FRAME)
+                        .child(*content),
+                );
             }
             Body::Text { line, size, tone } => {
                 let sz = size.unwrap_or(t.text.xl.size);
@@ -181,7 +185,11 @@ impl<S: 'static> GlitchFx<S> {
                         );
                     }
                 }
-                out = out.child(el().translate(shift, 0.0).child(glyphs(color)));
+                out = out.child(
+                    el().translate(shift, 0.0)
+                        .phased(GLITCH_FRAME)
+                        .child(glyphs(color)),
+                );
             }
         }
         if let Some(f) = frame {

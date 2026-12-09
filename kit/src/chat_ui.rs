@@ -26,6 +26,11 @@ use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::Tag;
 use crate::tag::TagSize;
 
+/// Seconds between the steps of the typing dots, the working ring and the voice orb.
+const TYPING_STEP: f32 = 0.22;
+const WORKING_STEP: f32 = 0.14;
+const VOICE_STEP: f32 = 0.08;
+
 fn presence_tone(p: Presence) -> Tone {
     match p {
         Presence::Available => Tone::Success,
@@ -1159,7 +1164,11 @@ impl TypingIndicator {
         let c = &t.colors;
         let dot_col = tone_color(t, self.tone);
         let reduced = cx.reduced_motion();
-        let phase = if reduced { 1u64 } else { cx.phase(0.22) % 6 };
+        let phase = if reduced {
+            1u64
+        } else {
+            cx.phased(TYPING_STEP) % 6
+        };
 
         let mut dots = row().align(Align::Center).gap(4.0).a11y_hidden(true);
         for i in 0..3u64 {
@@ -1196,7 +1205,7 @@ impl TypingIndicator {
                 .fill(c.sunken)
                 .border(1.0, c.line);
         }
-        out
+        out.phased(TYPING_STEP)
     }
 }
 
@@ -1271,7 +1280,11 @@ impl WorkingIndicator {
         }
 
         let reduced = cx.reduced_motion();
-        let tick = if reduced { 0u64 } else { cx.phase(0.14) };
+        let tick = if reduced {
+            0u64
+        } else {
+            cx.phased(WORKING_STEP)
+        };
         let verb_idx = if self.verbs.len() > 1 && !reduced {
             ((tick / 14) as usize) % self.verbs.len()
         } else {
@@ -1340,6 +1353,7 @@ impl WorkingIndicator {
                     .weight(t.text.weight.medium)
                     .color(tone_ink(t, self.tone)),
             )
+            .phased(WORKING_STEP)
     }
 }
 
@@ -1523,7 +1537,7 @@ impl<S: 'static> VoiceVisualizer<S> {
         let phase_rad = if self.state == VoiceState::Idle || cx.reduced_motion() {
             0.0
         } else {
-            (cx.phase(0.08) % 32) as f32 / 32.0 * TAU
+            (cx.phased(VOICE_STEP) % 32) as f32 / 32.0 * TAU
         };
 
         let visual = match self.variant {
@@ -1690,7 +1704,7 @@ impl<S: 'static> VoiceVisualizer<S> {
         if !pressable_card {
             card = card.role(Role::Status).label(format!("Voice: {caption}"));
         }
-        card
+        card.phased(VOICE_STEP)
     }
 }
 

@@ -219,8 +219,7 @@ impl AiMascot {
         let t = if still {
             0.0
         } else {
-            let period = 1.0 / RATE;
-            cx.phase(period) as f32 * period
+            cx.phased(1.0 / RATE) as f32 / RATE
         };
         let level = if cx.reduced_motion() { 0.0 } else { self.level };
         let pose = mascot_pose(self.state, level, t);
@@ -279,7 +278,7 @@ impl AiMascot {
                     .clip(),
             );
         }
-        root
+        root.phased(1.0 / RATE)
     }
 }
 

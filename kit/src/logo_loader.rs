@@ -75,8 +75,12 @@ impl<S: 'static> LogoLoader<S> {
         let t = cx.theme();
         let key = self.key.as_str().to_string();
         // The step of the run; none when nothing moves, so no frame is asked for.
-        let step = (self.loading && !cx.reduced_motion()).then(|| (cx.phase(STEP) % 8) as usize);
-        let mut out = el().key(self.key).label(self.label).shrink(0.0);
+        let step = (self.loading && !cx.reduced_motion()).then(|| (cx.phased(STEP) % 8) as usize);
+        let mut out = el()
+            .key(self.key)
+            .label(self.label)
+            .shrink(0.0)
+            .phased(STEP);
         out = if self.loading {
             out.role(Role::ProgressBar).busy(true)
         } else {

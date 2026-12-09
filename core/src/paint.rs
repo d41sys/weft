@@ -230,6 +230,63 @@ fn translate_paint(paint: &Paint, dx: f32, dy: f32) -> Paint {
     }
 }
 
+/// `cmd` drawn with its colours at `alpha` of their opacity: what a layer of that opacity with
+/// only `cmd` in it draws, without the offscreen texture the layer costs. `None` for a command
+/// that is not one flat shape of its own colours (a gradient, a path that is filled and
+/// stroked, where the stroke over the fill would show through), which keeps its layer.
+fn faded(cmd: &Cmd, alpha: f32) -> Option<Cmd> {
+    let fade = |c: Color| c.with_alpha(c.a * alpha);
+    Some(match cmd {
+        Cmd::Rect {
+            rect,
+            radii,
+            paint: Paint::Solid(c),
+        } => Cmd::Rect {
+            rect: *rect,
+            radii: *radii,
+            paint: Paint::Solid(fade(*c)),
+        },
+        Cmd::Border {
+            rect,
+            radii,
+            widths,
+            colors,
+            kind,
+        } => Cmd::Border {
+            rect: *rect,
+            radii: *radii,
+            widths: *widths,
+            colors: colors.map(fade),
+            kind: *kind,
+        },
+        Cmd::Text {
+            origin,
+            layout,
+            colors,
+        } => Cmd::Text {
+            origin: *origin,
+            layout: Arc::clone(layout),
+            colors: colors.iter().map(|c| fade(*c)).collect(),
+        },
+        Cmd::Image {
+            rect,
+            radii,
+            image,
+            opacity,
+            tint,
+            exact,
+        } => Cmd::Image {
+            rect: *rect,
+            radii: *radii,
+            image: Arc::clone(image),
+            opacity: opacity * alpha,
+            tint: *tint,
+            exact: *exact,
+        },
+        _ => return None,
+    })
+}
+
 fn push_translated(src: &[Cmd], dx: f32, dy: f32, out: &mut Vec<Cmd>) {
     out.reserve(src.len());
     let shift = Transform::translate(dx, dy);
@@ -713,6 +770,8 @@ fn node(
     let (cx, cy) = n.carried();
     let eff_off = (off.0 + f64::from(cx), off.1 + f64::from(cy));
     let layer = look.opacity < 1.0 || !look.xf.is_identity() || p.blend != BlendMode::Normal;
+    // A layer for opacity alone that holds one shape is that shape drawn fainter (`faded`).
+    let fades = look.xf.is_identity() && p.blend == BlendMode::Normal;
     let here = if layer { (0.0, 0.0) } else { eff_off };
     let (dx, dy) = (here.0 as f32, here.1 as f32);
     let rect = moved(look.rect, dx, dy);
@@ -767,6 +826,7 @@ fn node(
         }));
         cmds.push(Cmd::PopLayer);
     }
+    let layer_at = cmds.len();
     if layer {
         cmds.push(Cmd::PushLayer(Layer {
             id: i as u64 + 1,
@@ -1069,7 +1129,22 @@ fn node(
         }
     }
     if layer {
-        cmds.push(Cmd::PopLayer);
+        let one = (fades && cmds.len() == layer_at + 2)
+            .then(|| faded(&cmds[layer_at + 1], look.opacity.clamp(0.0, 1.0)))
+            .flatten();
+        match one {
+            Some(one) => {
+                // Drawn where the layer would have put it.
+                cmds.truncate(layer_at);
+                push_translated(
+                    std::slice::from_ref(&one),
+                    eff_off.0 as f32,
+                    eff_off.1 as f32,
+                    cmds,
+                );
+            }
+            None => cmds.push(Cmd::PopLayer),
+        }
     }
     if !dynamic && cmds.len() > start {
         let has_layer = cmds[start..].iter().any(|c| matches!(c, Cmd::PushLayer(_)));

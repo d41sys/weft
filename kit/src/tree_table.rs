@@ -225,18 +225,15 @@ impl<S: 'static> TreeTable<S> {
         node_col = node_col.child(tr);
 
         if is_branch {
-            let children_col = if is_open {
+            let children_col = is_open.then(|| {
                 let mut kids = col().w_full();
                 for child in &r.children {
                     kids = kids.child(self.build_row(cx, child, depth + 1, true));
                 }
                 kids
-            } else {
-                el()
-            };
+            });
             node_col = node_col.child(disclosure_body(
                 format!("{}:branch:{}", self.key, r.id),
-                is_open,
                 t,
                 children_col,
             ));

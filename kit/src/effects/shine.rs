@@ -2,7 +2,7 @@
 
 use weft::{Color, Cx, El, Key, Role, col, rich, span};
 
-use super::clock::{ambient_phase, ease_in_out};
+use super::clock::{FRAME, ambient_phase, ease_in_out};
 use crate::choice::Tone;
 use crate::look::tone_ink;
 
@@ -110,10 +110,12 @@ impl ShineFx {
             .tone
             .map_or(t.colors.text_strong, |tone| tone_ink(t, tone));
         let base = self.base.unwrap_or(t.colors.text_muted);
+        let rest = self.period / 5.0;
         let out = col()
             .key(self.key)
             .role(Role::Text)
-            .label(self.text.clone());
+            .label(self.text.clone())
+            .phased(rest);
         let plain = |color: Color| {
             weft::text(self.text.clone())
                 .font_size(sz)
@@ -125,7 +127,7 @@ impl ShineFx {
         }
         // A pass is five steps: the sweep takes the first three, the rest two. While it rests
         // only the coarse step is asked, so the view runs five times a pass and not each frame.
-        if cx.phase(self.period / 5.0) % 5 >= 3 {
+        if cx.phased(rest) % 5 >= 3 {
             return out.child(plain(base));
         }
         let phase = ambient_phase(cx, self.period);
@@ -136,7 +138,7 @@ impl ShineFx {
                 .weight(weight)
                 .color(base.lerp(light, lit))
         });
-        out.child(rich(spans.collect::<Vec<_>>()).font_size(sz))
+        out.child(rich(spans.collect::<Vec<_>>()).font_size(sz).phased(FRAME))
     }
 }
 

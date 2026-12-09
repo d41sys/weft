@@ -57,6 +57,29 @@ pub(crate) type ContextHandler = Rc<dyn Fn(&mut AnyState, &mut Act, ContextEvent
 pub(crate) type AdjustHandler = Rc<dyn Fn(&mut AnyState, &mut Act, Adjust)>;
 pub(crate) type ExpandHandler = Rc<dyn Fn(&mut AnyState, &mut Act, bool)>;
 
+/// The timer of `on_interval`.
+#[derive(Clone)]
+pub(crate) struct Interval {
+    pub seconds: f32,
+    pub handler: Handler,
+    /// Only while the element can be seen (`on_visible_interval_with`).
+    pub seen_only: bool,
+}
+
+impl Interval {
+    fn new<S: 'static>(
+        seconds: f32,
+        seen_only: bool,
+        handler: impl Fn(&mut S, &mut Act) + 'static,
+    ) -> Interval {
+        Interval {
+            seconds: seconds.max(0.001),
+            handler: Rc::new(move |s, a| handler(downcast_mut::<S>(s), a)),
+            seen_only,
+        }
+    }
+}
+
 /// Which part of a drag an event is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DragPhase {
@@ -690,7 +713,9 @@ pub(crate) struct Props {
     /// `Some` for an element made by `video`.
     pub video: Option<Box<crate::media::VideoSpec>>,
     /// Runs every this many seconds of the runtime's clock while the element is in the view.
-    pub interval: Option<(f32, Handler)>,
+    pub interval: Option<Interval>,
+    /// The period of the `Cx::phased` step the element is drawn from (`El::phased`).
+    pub phased: Option<f32>,
     /// Runs when the focus comes into the element or something in it, and when it leaves.
     pub on_focus: Option<HoverHandler>,
     /// What an assistive tool's increment, decrement and set-value do.
@@ -722,6 +747,14 @@ pub struct El<S = ()> {
 }
 
 impl<S> El<S> {
+    /// The element is drawn from the step of `Cx::phased(period)`: the window does not wake
+    /// for that step while every element that says so is out of the window or cut off by what
+    /// clips around it.
+    pub fn phased(mut self, period: f32) -> Self {
+        self.p().phased = Some(period.max(0.001));
+        self
+    }
+
     #[inline]
     pub(crate) fn from_raw(raw: RawEl) -> Self {
         El {
@@ -852,6 +885,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             image: None,
             video: None,
             interval: None,
+            phased: None,
             on_focus: None,
             on_adjust: None,
             on_expand: None,
@@ -1784,10 +1818,23 @@ impl<S: 'static> El<S> {
         seconds: f32,
         handler: impl Fn(&mut S, &mut Act) + 'static,
     ) -> Self {
-        self.p().interval = Some((
-            seconds.max(0.001),
-            Rc::new(move |s, a| handler(downcast_mut::<S>(s), a)),
-        ));
+        self.p().interval = Some(Interval::new(seconds, false, handler));
+        self
+    }
+
+    /// `on_interval_with` for a timer that only moves what is drawn (the frames of an effect,
+    /// a marquee): it neither runs nor wakes the window while the element is out of the window
+    /// or cut off by what clips around it (a scroll view it is scrolled out of), and starts
+    /// again, `seconds` after, when it can be seen. A timer that does work the person waits
+    /// for (a toast that goes, a hold that confirms) is an `on_interval`, which runs wherever
+    /// the element is.
+    #[track_caller]
+    pub fn on_visible_interval_with(
+        mut self,
+        seconds: f32,
+        handler: impl Fn(&mut S, &mut Act) + 'static,
+    ) -> Self {
+        self.p().interval = Some(Interval::new(seconds, true, handler));
         self
     }
 

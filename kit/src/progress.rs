@@ -12,6 +12,9 @@ use crate::look::{gentle, tone_color};
 /// rate.
 const BAR_STEP: f32 = 0.05;
 const SPIN_STEP: f32 = 0.1;
+const DOTS_STEP: f32 = 0.18;
+const ARC_STEP: f32 = 0.08;
+const PULSE_STEP: f32 = 0.12;
 
 /// Steps in one pass of the bar, and the share of the bar's width that moves.
 const BAR_PASS: u64 = 36;
@@ -112,7 +115,7 @@ impl ProgressBar {
                 let at = if cx.reduced_motion() {
                     0.5
                 } else {
-                    let step = cx.phase(BAR_STEP) % (2 * BAR_PASS);
+                    let step = cx.phased(BAR_STEP) % (2 * BAR_PASS);
                     let along = if step < BAR_PASS {
                         step
                     } else {
@@ -122,6 +125,7 @@ impl ProgressBar {
                 };
                 let left = at * (1.0 - BAR_PART);
                 bar.busy(true)
+                    .phased(BAR_STEP)
                     .child(el().grow(left))
                     .child(
                         el().key(format!("{}:run", self.key))
@@ -214,7 +218,7 @@ impl Spinner {
             let phase = if cx.reduced_motion() {
                 1u64
             } else {
-                cx.phase(0.18) % 6
+                cx.phased(DOTS_STEP) % 6
             };
             let d = self.size.max(3.0);
             let mut out = row()
@@ -224,7 +228,8 @@ impl Spinner {
                 .busy(true)
                 .align(Align::Center)
                 .gap((d * 0.7).max(3.0))
-                .shrink(0.0);
+                .shrink(0.0)
+                .phased(DOTS_STEP);
             for i in 0..3u64 {
                 let active = (phase == i * 2) || (phase == i * 2 + 1);
                 let opacity = if cx.reduced_motion() {
@@ -243,7 +248,7 @@ impl Spinner {
         let lit = if cx.reduced_motion() {
             0
         } else {
-            (cx.phase(SPIN_STEP) % 8) as usize
+            (cx.phased(SPIN_STEP) % 8) as usize
         };
         let dot = (size / 5.0).max(2.0);
         let ring = (size - dot) / 2.0;
@@ -253,7 +258,8 @@ impl Spinner {
             .label(self.label)
             .busy(true)
             .size(size, size)
-            .shrink(0.0);
+            .shrink(0.0)
+            .phased(SPIN_STEP);
         for i in 0..8usize {
             let angle = i as f32 * std::f32::consts::FRAC_PI_4;
             // Eight steps of fading behind the lit one.
@@ -366,7 +372,7 @@ impl ProgressCircle {
                 let step = if cx.reduced_motion() {
                     0.0
                 } else {
-                    (cx.phase(0.08) % 24) as f32 / 24.0
+                    (cx.phased(ARC_STEP) % 24) as f32 / 24.0
                 };
                 (step, (step + 0.30) % 1.0, true)
             }
@@ -396,7 +402,7 @@ impl ProgressCircle {
             .child(arc);
 
         if busy {
-            root = root.busy(true);
+            root = root.busy(true).phased(ARC_STEP);
         } else if let Some(v) = self.value {
             let clean = if v.is_finite() {
                 v.clamp(0.0, 1.0)
@@ -511,7 +517,7 @@ impl Skeleton {
         let pulse = if cx.reduced_motion() {
             0.5
         } else {
-            let p = (cx.phase(0.12) % 16) as f32 / 16.0;
+            let p = (cx.phased(PULSE_STEP) % 16) as f32 / 16.0;
             0.5 - 0.5 * (p * std::f32::consts::TAU).cos()
         };
         let fill = t.colors.sunken.mix(t.colors.line, 0.35 + pulse * 0.45);
@@ -547,6 +553,6 @@ impl Skeleton {
         if let Some(label) = self.label {
             out = out.role(Role::ProgressBar).label(label).busy(true);
         }
-        out
+        out.phased(PULSE_STEP)
     }
 }

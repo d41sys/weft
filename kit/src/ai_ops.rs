@@ -1287,9 +1287,8 @@ impl<S: 'static> TestResultsPanel<S> {
             if has_detail {
                 item = item.child(crate::look::disclosure_body(
                     format!("{k}-trace-{}", tc.id),
-                    expanded,
                     t,
-                    trace_box,
+                    expanded.then_some(trace_box),
                 ));
             }
             rows = rows.child(item);

@@ -375,13 +375,15 @@ impl<S: 'static> Nav<S> {
                         .focus_ring(t.colors.focus_ring)
                         .expanded(open)
                         .child(disclosure_chevron(open, 14.0, t.colors.text_muted));
-                    let mut body = col().w_full().gap(2.0).pad_start(t.spacing.s4);
-                    for item in &g.items {
-                        body = body.child(ctx.link(cx, item, false));
-                    }
-                    list = list
-                        .child(head)
-                        .child(disclosure_body(head_key, open, t, body));
+                    // A closed group's links are not made: a sidebar of many groups costs what
+                    // its open ones show.
+                    let body = open.then(|| {
+                        g.items.iter().fold(
+                            col().w_full().gap(2.0).pad_start(t.spacing.s4),
+                            |body, item| body.child(ctx.link(cx, item, false)),
+                        )
+                    });
+                    list = list.child(head).child(disclosure_body(head_key, t, body));
                 }
             }
         }

@@ -645,6 +645,27 @@ impl Away {
     }
 }
 
+/// The repeating motions of a node that are held where they are instead of played.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Held {
+    /// Every motion plays.
+    None,
+    /// The motions that repeat for ever, which never end: the node cannot be seen.
+    Forever,
+    /// Every repeating motion: the window is hidden.
+    Loops,
+}
+
+impl Held {
+    fn holds(self, c: &Chan) -> bool {
+        match self {
+            Held::None => false,
+            Held::Forever => c.looping() && c.forever(),
+            Held::Loops => c.looping(),
+        }
+    }
+}
+
 /// The values of one node that move: where the view put them is the target, what is drawn is
 /// the value.
 #[derive(Clone, Debug)]
@@ -775,11 +796,11 @@ impl Anim {
     }
 
     /// Moves every value `dt` seconds on; true while any is still moving. A repeating motion
-    /// that is `paused` does not move, and does not count.
-    pub fn step(&mut self, dt: f32, paused: bool) -> bool {
+    /// that `held` holds does not move, and does not count.
+    pub fn step(&mut self, dt: f32, held: Held) -> bool {
         let mut any = false;
         self.each_mut(|c, _| {
-            if paused && c.looping() {
+            if held.holds(c) {
                 return;
             }
             any |= c.step(dt);
@@ -787,15 +808,21 @@ impl Anim {
         any
     }
 
-    /// Whether anything moves that is not a repeating motion held by `paused`.
-    pub fn moving(&self, paused: bool) -> bool {
-        self.running_where(|c| !(paused && c.looping()))
+    /// Whether anything moves that is not a repeating motion `held` holds.
+    pub fn moving(&self, held: Held) -> bool {
+        self.running_where(|c| !held.holds(c))
     }
 
     /// Whether anything moves that comes to an end: `moving` without the motions that repeat
     /// for ever, which never do.
     pub fn settling(&self) -> bool {
         self.running_where(|c| !c.forever())
+    }
+
+    /// Whether a motion that repeats for ever is playing: what is held while the node cannot
+    /// be seen.
+    pub fn plays_forever(&self) -> bool {
+        self.running_where(|c| c.looping() && c.forever())
     }
 
     /// Whether any value that is moving is one `f` says yes to.

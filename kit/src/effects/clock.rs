@@ -146,16 +146,17 @@ pub(crate) fn frames<S: 'static>(
     tick: impl Fn(&mut S, f32) + 'static,
 ) -> El<S> {
     if active && !cx.reduced_motion() {
-        el.on_interval_with(FRAME, move |s, a| tick(s, a.elapsed()))
+        el.on_visible_interval_with(FRAME, move |s, a| tick(s, a.elapsed()))
     } else {
         el
     }
 }
 
 /// How far through a loop of `period` seconds the ambient clock is, `0.0..1.0`, asked a frame
-/// at a time (the caller has checked that it plays). Exact however long the window has run.
+/// at a time (the caller has checked that it plays) with `Cx::phased`: what is drawn from it is
+/// `El::phased(FRAME)`. Exact however long the window has run.
 pub(crate) fn ambient_phase(cx: &Cx, period: f32) -> f32 {
-    let frames = cx.phase(FRAME) as f64;
+    let frames = cx.phased(FRAME) as f64;
     (frames * f64::from(FRAME) / f64::from(period.max(FRAME))).fract() as f32
 }
 

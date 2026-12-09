@@ -58,6 +58,16 @@ pub(crate) struct Ask {
     pub answer: bool,
 }
 
+/// A step of a clock a view asked for (`Cx::phase`, `Cx::phased`), and what it was told.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct PhaseAsk {
+    pub period: f32,
+    pub step: u64,
+    /// Asked by `phased`: it does not wake the window while every element drawn from it is
+    /// out of sight.
+    pub local: bool,
+}
+
 /// A question a view asked about the selection of a field, and what it was told.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct SelectionAsk {
@@ -152,7 +162,7 @@ pub struct Cx<'a> {
     media: Option<&'a MediaView>,
     media_asked: RefCell<Vec<MediaAsk>>,
     clock: f64,
-    phased: RefCell<Vec<(f32, u64)>>,
+    phased: RefCell<Vec<PhaseAsk>>,
     strings: &'a Strings,
     formats: &'a Formats,
     direction: Option<Direction>,
@@ -427,20 +437,40 @@ impl<'a> Cx<'a> {
     /// Which step of a clock that steps every `period` seconds the window is in: 0 for the
     /// first `period` seconds the runtime has run, 1 for the next, and so on. The view runs
     /// again when the step changes, and the window wakes at that moment and at no other, so
-    /// what is drawn from it moves `1 / period` times a second and not at the display's rate
-    /// (a spinner of eight spokes that is lit in turn). Under a script, `tick` moves it.
+    /// what is drawn from it moves `1 / period` times a second and not at the display's rate.
+    /// Under a script, `tick` moves it.
+    ///
+    /// This wakes the window wherever what is drawn from it is; what draws one element from the
+    /// step (a spinner of eight spokes that is lit in turn) asks `phased` instead.
     pub fn phase(&self, period: f32) -> u64 {
+        self.ask_phase(period, false)
+    }
+
+    /// `phase` for what one element draws: the element says so with `El::phased(period)`, and
+    /// the window wakes for the next step only while an element that says so is in the window
+    /// and not cut off by what clips around it (a scroll view it is scrolled out of). When one
+    /// comes back into sight, the view runs again with the step of that moment. A step that no
+    /// element says it is drawn from wakes the window as `phase` does.
+    pub fn phased(&self, period: f32) -> u64 {
+        self.ask_phase(period, true)
+    }
+
+    fn ask_phase(&self, period: f32, local: bool) -> u64 {
         let period = period.max(0.001);
         let step = (self.clock / f64::from(period)).floor().max(0.0) as u64;
         let mut asked = self.phased.borrow_mut();
-        if !asked.iter().any(|(p, _)| *p == period) {
-            asked.push((period, step));
+        if !asked.iter().any(|a| a.period == period && a.local == local) {
+            asked.push(PhaseAsk {
+                period,
+                step,
+                local,
+            });
         }
         step
     }
 
-    /// What the view asked of `phase`: the periods and the steps it was told.
-    pub(crate) fn take_phased(&self) -> Vec<(f32, u64)> {
+    /// What the view asked of `phase` and `phased`.
+    pub(crate) fn take_phased(&self) -> Vec<PhaseAsk> {
         std::mem::take(&mut *self.phased.borrow_mut())
     }
 
