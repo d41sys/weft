@@ -75,3 +75,11 @@ press check-tree-tree:cb:web
 settle
 expect check-tree-note text = "Checked: core, kit, md, web"
 snapshot foundation_layout-check-tree-light
+# The hovered row is one rounded fill, and a press on its words folds the branch.
+hover check-tree-tree:label:targets
+settle
+expect check-tree-tree:row:targets hovered = true
+snapshot foundation_layout-check-tree-hover-light
+press check-tree-tree:label:targets
+settle
+expect-missing check-tree-tree:cb:web

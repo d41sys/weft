@@ -12,6 +12,7 @@ use weft::{
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::containers::RollingText;
 use crate::input_shell::{InputShell, InputSize};
 use crate::look::{Action, Handler, input_font_size, quick, reveal_slip, slip_spring};
 use crate::progress::ProgressBar;
@@ -314,12 +315,12 @@ impl<S: 'static> CronBuilder<S> {
                     .pad_xy(6.0, t.spacing.s2)
                     .gap(2.0)
                     .align(Align::Center)
+                    // A field that changes rolls its figures to the new ones.
                     .child(
-                        text(val)
-                            .family(Family::Mono)
+                        RollingText::new(format!("{}:f{i}", self.key), val)
                             .font_size(t.text.sm.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_strong),
+                            .bold()
+                            .build(cx),
                     )
                     .child(
                         text(*label)

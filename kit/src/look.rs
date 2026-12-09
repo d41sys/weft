@@ -121,6 +121,34 @@ pub(crate) fn eased_height<S>(e: El<S>) -> El<S> {
     e.ease_height(expand_spring())
 }
 
+/// [`eased_height`] along the width: a box whose width eases to what it asks for on
+/// [`expand_spring`] (its own `w`, or what its content takes up), and what is after it in its
+/// row moves with it. What is in it is laid out at the width it is held to, so give what must
+/// not reflow a width of its own (a pane that becomes a rail). The box must be keyed or stay
+/// at its place in the tree.
+pub(crate) fn eased_width<S>(e: El<S>) -> El<S> {
+    e.ease_width(expand_spring())
+}
+
+/// [`expand_body`] along a row: `wrap` (keyed) eases its width, clipping what is in it while it
+/// is on its way (at rest it does not, so the focus rings of what is in it show whole), and
+/// `body`, shown while it is `Some`, slips in from 4 px toward the start as it fades in and
+/// slips back as it goes (the tabs of a group in a strip that folds).
+pub(crate) fn expand_along<S>(wrap: El<S>, body: Option<El<S>>, t: &Theme) -> El<S> {
+    let wrap = eased_width(wrap);
+    match body {
+        Some(body) => wrap.child(
+            body.enter(
+                Transition::fade(expand_spring())
+                    .offset(-4.0, 0.0)
+                    .along_line(),
+            )
+            .exit(Transition::fade(quick(t)).offset(-4.0, 0.0).along_line()),
+        ),
+        None => wrap,
+    }
+}
+
 /// A row of a flat list that opens and closes its rows in place (a [`Tree`](crate::Tree)): it
 /// moves to its place on [`expand_spring`], so the rows below an opened item slide down to make
 /// room as [`disclosure_body`] pushes what is below it. A row shown because an item above it

@@ -233,9 +233,12 @@ pub struct RuntimeCore {
     rows_pending: bool,
     /// Some scroll bar is on its way out.
     bars_fading: bool,
-    /// Some element's height is held back while it eases to the height its content asks for
-    /// (`ease_height`).
+    /// Some element's height or width is held back while it eases to the one it asks for
+    /// (`ease_height`, `ease_width`).
     growing: bool,
+    /// The layout changed because sizes that ease moved on, and nothing else changed the view:
+    /// what that moves is carried to its new place and size, not animated to it.
+    eased_only: bool,
     clipboard: Clipboard,
     clipboard_changes: u64,
     /// Seconds `advance` has been given: what groups typing for undo.
@@ -622,6 +625,7 @@ impl RuntimeCore {
             rows_pending: false,
             bars_fading: false,
             growing: false,
+            eased_only: false,
             clipboard: Clipboard::Memory(None),
             clipboard_changes: 0,
             clock: 0.0,
@@ -2961,6 +2965,7 @@ impl RuntimeCore {
             let (nodes, changed) = keep::reconcile(old, root, &mut self.next_id, &mut self.stats);
             self.nodes = nodes;
             self.view_stale = false;
+            self.eased_only = false;
             self.targets_stale = true;
             self.layout_stale |= changed;
             self.list = None;
@@ -3129,6 +3134,7 @@ impl RuntimeCore {
                 || n.props.exit.is_some()
                 || n.props.reveal
         };
+        let carry = std::mem::take(&mut self.eased_only);
         if !self.nodes.iter().any(moves) {
             self.animating = false;
             self.shared_from.clear();
@@ -3164,6 +3170,9 @@ impl RuntimeCore {
             let a = n
                 .anim
                 .get_or_insert_with(|| Anim::at(came.as_ref().unwrap_or(&t), &from));
+            if carry {
+                a.carry(&t);
+            }
             a.go(&t, n.props.animate, reduced);
             let back = n.props.enter.or(n.props.exit).map(|e| e.motion);
             a.go_away(&Away::PRESENT, back, reduced);
@@ -3249,13 +3258,13 @@ impl RuntimeCore {
         self.dnd_prune();
     }
 
-    /// Places the nodes, and again for as long as the height of an element that eases is not the
+    /// Places the nodes, and again for as long as the size of an element that eases is not the
     /// one it was laid out with (a layout that holds one back is followed by one that reads what
     /// its content asks for).
     fn layout(&mut self) {
         self.layout_once();
         for _ in 0..easing::RELAYOUTS {
-            if !self.ease_heights() {
+            if !self.ease_sizes() {
                 break;
             }
             self.layout_once();
@@ -3736,8 +3745,19 @@ fn adjust_style(nodes: &[Node], i: usize, st: &mut tf::Style, limits: &[RowLimit
         st.max_size.height = tf::LengthPercentageAuto::auto();
         st.flex_shrink = 0.0;
     }
+    if let Some(e) = n.ease_w.as_deref().filter(|e| e.forced) {
+        // The same along the width.
+        st.size.width = tf::Dimension::length(e.value());
+        st.min_size.width = tf::LengthPercentageAuto::auto();
+        st.max_size.width = tf::LengthPercentageAuto::auto();
+        st.flex_shrink = 0.0;
+        st.flex_grow = 0.0;
+    }
     if let Some(parent) = n.parent.map(|p| &nodes[p]) {
-        if parent.props.scroll.any() || parent.props.ease_height.is_some() {
+        if parent.props.scroll.any()
+            || parent.props.ease_height.is_some()
+            || parent.props.ease_width.is_some()
+        {
             st.flex_shrink = 0.0;
         }
         // The text of a one-line field that is set from the right in a box that is laid out

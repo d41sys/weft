@@ -650,6 +650,8 @@ pub(crate) struct Props {
     pub shared: Option<Key>,
     /// The height of the element in the layout eases to the height its content asks for.
     pub ease_height: Option<Motion>,
+    /// The width of the element in the layout eases to the width it asks for.
+    pub ease_width: Option<Motion>,
     pub enter: Option<Transition>,
     pub exit: Option<Transition>,
     /// The columns of a grid (see `El::grid`); `None` for a flex box.
@@ -851,6 +853,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             animate: None,
             shared: None,
             ease_height: None,
+            ease_width: None,
             enter: None,
             exit: None,
             grid: None,
@@ -1646,6 +1649,20 @@ impl<S> El<S> {
     #[track_caller]
     pub fn ease_height(mut self, motion: impl Into<Motion>) -> Self {
         self.p().ease_height = Some(motion.into());
+        self
+    }
+
+    /// [`ease_height`](El::ease_height) along the width: when the width the element asks for
+    /// changes (its own `w`, or, without one, what its content takes up from its start), it
+    /// takes the new width over `motion` instead of at once, and what is after it in the
+    /// layout moves with it. What is in it is laid out at the width it is held to; give what
+    /// must not reflow a width of its own. What is past the held width is clipped until it is
+    /// uncovered; the children do not shrink. A change of height is never eased by it, and
+    /// the first width the element has is taken at once. Reduced motion takes the new width
+    /// at once. Needs a `key`, or the same place in the tree.
+    #[track_caller]
+    pub fn ease_width(mut self, motion: impl Into<Motion>) -> Self {
+        self.p().ease_width = Some(motion.into());
         self
     }
 

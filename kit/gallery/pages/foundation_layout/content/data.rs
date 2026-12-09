@@ -572,7 +572,8 @@ pub fn check_tree(s: &App, cx: &Cx) -> El<App> {
 .on_change(|s: &mut App, _, next| s.checked = next)
 .build(cx)"#,
             )
-            .note("The app keeps the checked leaves; toggle_check_node works out the next set without a tree."),
+            .note("The app keeps the checked leaves; toggle_check_node works out the next set without a tree.")
+            .note("A row is one rounded fill under the pointer; a press anywhere on a branch's row but its checkbox opens or closes it."),
         )
         .build(s, cx)
 }

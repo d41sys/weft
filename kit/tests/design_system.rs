@@ -1255,6 +1255,8 @@ const LIST_ROWS: &[&str] = &[
     r#".key(format!("{}:cat:{i}", self.key))"#,
     // A Calendar agenda row: an event of the day.
     r#".key(format!("{k}:event:{}:{}", e.id, day.to_iso()))"#,
+    // A NavigationRail destination, a link of a nav: it highlights and its mark slides.
+    r#".key(format!("{}:r:{}", self.key, it.id))"#,
 ];
 
 /// Whether the `Role::Button` at `pos` makes a hand-built button that has no press on its own
@@ -3124,8 +3126,8 @@ fn rows_that_open_sections_or_sit_in_menus_and_trees_never_zoom_but_toolbar_butt
     use weft_kit::foundations::Press;
     use weft_kit::{
         Disclosure, Inspector, InspectorRow, InspectorSection, Nav, NavGroup, NavItem, NavModel,
-        OptionRow, Sidebar, SidebarModel, SidebarRow, SidebarSection, Toolbar, ToolbarItem, Tree,
-        TreeModel, TreeNode,
+        NavigationRail, OptionRow, RailItem, Sidebar, SidebarModel, SidebarRow, SidebarSection,
+        Toolbar, ToolbarItem, Tree, TreeModel, TreeNode,
     };
 
     struct S {
@@ -3213,6 +3215,27 @@ fn rows_that_open_sections_or_sit_in_menus_and_trees_never_zoom_but_toolbar_butt
                 .height(80.0)
                 .build(cx),
             )
+            .child(
+                NavigationRail::new(
+                    "rail",
+                    "Places",
+                    [RailItem::new("home", "Home", Builtin::Folder)],
+                    "home",
+                )
+                .on_select(|_, _, _| {})
+                .build(cx),
+            )
+            .child(
+                NavigationRail::new(
+                    "crail",
+                    "Places",
+                    [RailItem::new("chat", "Chats", Builtin::Bot)],
+                    "chat",
+                )
+                .compact(true)
+                .on_select(|_, _, _| {})
+                .build(cx),
+            )
     }
 
     let mut tree = TreeModel::new(false);
@@ -3241,6 +3264,8 @@ fn rows_that_open_sections_or_sit_in_menus_and_trees_never_zoom_but_toolbar_butt
         "insp:sec:shade",
         "side:section:mail",
         "tr:root",
+        "rail:r:home",
+        "crail:r:chat",
     ] {
         assert_eq!(
             held_scale(&mut rt, key),
@@ -3291,6 +3316,7 @@ fn every_expandable_moves_with_the_one_expand_motion() {
             // `look::disclosure_chevron`; a press is `Pressing::press`, never a raw scale.
             for raw in [
                 ".ease_height(",
+                ".ease_width(",
                 ".rotate(if open",
                 ".rotate(if is_open",
                 ".pressed_scale(",

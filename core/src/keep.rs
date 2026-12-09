@@ -86,6 +86,8 @@ pub(crate) struct Node {
     pub anim: Option<Anim>,
     /// The height the element has in the layout while it eases (`ease_height`).
     pub ease: Option<Box<Grow>>,
+    /// The width the element has in the layout while it eases (`ease_width`).
+    pub ease_w: Option<Box<Grow>>,
     /// The node came in new (not in the first frame, unless its `enter` loops for ever) and
     /// has an `enter` to play.
     pub entering: bool,
@@ -169,6 +171,7 @@ impl Node {
             memo_version: None,
             anim: None,
             ease: None,
+            ease_w: None,
             entering,
             leaving: false,
             marks: Vec::new(),
@@ -197,6 +200,9 @@ impl Node {
     fn sync_state(&mut self) {
         if self.props.ease_height.is_none() {
             self.ease = None;
+        }
+        if self.props.ease_width.is_none() {
+            self.ease_w = None;
         }
         if self.props.scroll.any() {
             let stick = self.props.scroll.stick;
@@ -262,10 +268,12 @@ impl Node {
         }
     }
 
-    /// What is in the node is cut off at its box: it clips, or its height is held back while it
-    /// eases to the height its content asks for.
+    /// What is in the node is cut off at its box: it clips, or its height or width is held back
+    /// while it eases to the one it asks for.
     pub fn clips(&self) -> bool {
-        self.props.clip || self.ease.as_deref().is_some_and(|e| e.forced)
+        self.props.clip
+            || self.ease.as_deref().is_some_and(|e| e.forced)
+            || self.ease_w.as_deref().is_some_and(|e| e.forced)
     }
 
     /// How far the node is carried from its place: by the pointer holding it, or by the
@@ -333,6 +341,7 @@ fn layout_eq(a: &Props, b: &Props) -> bool {
         && a.para.layout_eq(&b.para)
         && a.scroll == b.scroll
         && a.ease_height.is_some() == b.ease_height.is_some()
+        && a.ease_width.is_some() == b.ease_width.is_some()
         && a.list.is_some() == b.list.is_some()
         && match (&a.field, &b.field) {
             (None, None) => true,
@@ -387,6 +396,7 @@ fn paint_eq(a: &Props, b: &Props) -> bool {
         && a.enter == b.enter
         && a.exit == b.exit
         && a.ease_height == b.ease_height
+        && a.ease_width == b.ease_width
 }
 
 /// Whether the kept node can stand for the new element: same key (or both without) and, as

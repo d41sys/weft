@@ -732,6 +732,7 @@ fn node(
         let p = &n.props;
         let own_dynamic = n.anim.is_some()
             || n.ease.is_some()
+            || n.ease_w.is_some()
             || n.field.is_some()
             || matches!(p.part, Part::Text | Part::Placeholder)
             || n.video.is_some()
@@ -745,6 +746,7 @@ fn node(
             || p.enter.is_some()
             || p.exit.is_some()
             || p.ease_height.is_some()
+            || p.ease_width.is_some()
             || ctx.ring == Some(i)
             || ctx.focus == Some(i)
             || n.selected.is_some()
