@@ -144,7 +144,7 @@ fn an_idle_loader_asks_for_no_frame_and_a_loading_one_steps() {
     assert_eq!(n["role"], "progress-indicator");
     assert!(has(&n, "busy"));
     let ran = frames(&mut rt, 1.0);
-    assert!((5..=9).contains(&ran), "about seven steps a second: {ran}");
+    assert!((9..=11).contains(&ran), "ten steps a second: {ran}");
     assert_eq!(rect(&mut rt, "loader").w, 32.0);
     rt.set_reduced_motion(true);
     rt.advance(0.0);
@@ -160,9 +160,15 @@ fn a_loader_breathes_the_apps_own_mark() {
         s.custom = true;
     });
     rt.advance(0.0);
-    assert_eq!(rect(&mut rt, "mark").w, 24.0);
-    assert!(rt.rect_of("loader:tile:0").is_none());
-    assert!(frames(&mut rt, 1.0) > 0);
+    // The mark alone is drawn, in a holder that breathes (a little smaller as it breathes
+    // out): no outline of the tiles.
+    let mark = rect(&mut rt, "mark").w;
+    assert!((22.0..=24.0).contains(&mark), "{mark}");
+    assert!(rt.rect_of("loader:breath").is_some());
+    assert!(!rt.tree().to_string().contains("loader:line0"));
+    // The breath is the renderer's: it moves without the view being built again.
+    assert!(rt.is_animating());
+    assert_eq!(frames(&mut rt, 1.0), 0, "the view is not built again");
 }
 
 #[test]
