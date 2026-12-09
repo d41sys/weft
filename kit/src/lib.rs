@@ -62,6 +62,7 @@ mod breakdown_list;
 mod breakpoint;
 mod button;
 mod calendar;
+mod calendar_schedule;
 mod card;
 mod chart;
 mod chart_parts;
@@ -295,6 +296,7 @@ pub use calendar::{
     Calendar, CalendarEntry, CalendarModel, CalendarTime, CalendarView, SNAP_MINUTES, days_between,
     interval_columns, snap_minutes,
 };
+pub use calendar_schedule::{CalendarEvent, CalendarSchedule, ScheduleDay};
 pub use card::{Card, CardStyle};
 pub use chart::{BarChart, BarPoint, LineChart, LineReference, LineSeries, LineSpan};
 pub use chart_parts::{
@@ -335,9 +337,8 @@ pub use data_theme::{
     ValueFormat, compact_parts, series_color,
 };
 pub use dataviz_charts::{
-    CalendarEvent, CalendarSchedule, Candle, CandlestickChart, FunnelChart, FunnelStage,
-    RadarChart, RadarSeries, StackedBar, StackedBarChart, StackedSeries, funnel_conversions,
-    radar_polygon,
+    Candle, CandlestickChart, FunnelChart, FunnelStage, RadarChart, RadarSeries, StackedBar,
+    StackedBarChart, StackedSeries, funnel_conversions, radar_polygon,
 };
 pub use dataviz_ext::{
     DivergingBars, DivergingItem, LineBarChart, LineBarPoint, Treemap, TreemapTile,
@@ -454,7 +455,7 @@ pub use ops_alarms::{
     ConfirmButton, acknowledge_alarm, count_alarms, filter_alarms, needs_acknowledge, sort_alarms,
 };
 pub use option_row::{OptionHeading, OptionRow};
-pub use org_chart::{OrgChart, OrgNode, OrgNodeLayout, layout_org_tree};
+pub use org_chart::{OrgChart, OrgLabels, OrgNode, OrgNodeLayout, layout_org_tree};
 pub use page::Page;
 pub use page_tabs::{PageTab, PageTabs, PageTabsLook, PageTabsModel};
 pub use pagination::Pagination;
@@ -579,7 +580,7 @@ pub use tokens_suite::{
 };
 pub use toolbar::{Toolbar, ToolbarItem};
 pub use tooltip::{Tooltip, TooltipModel};
-pub use trace_waterfall::{TraceSpan, TraceWaterfall, trace_total_ms};
+pub use trace_waterfall::{TraceLabels, TraceSpan, TraceWaterfall, trace_ticks, trace_total_ms};
 pub use transfer::{Transfer, TransferItem, TransferModel};
 pub use tree::{Expand, FileTree, Load, Tree, TreeModel, TreeMove, TreeNode};
 pub use tree_table::{TreeTable, TreeTableRow};
@@ -784,9 +785,8 @@ pub mod dataviz {
         ValueFormat, compact_parts, series_color,
     };
     pub use crate::dataviz_charts::{
-        CalendarEvent, CalendarSchedule, Candle, CandlestickChart, FunnelChart, FunnelStage,
-        RadarChart, RadarSeries, StackedBar, StackedBarChart, StackedSeries, funnel_conversions,
-        radar_polygon,
+        Candle, CandlestickChart, FunnelChart, FunnelStage, RadarChart, RadarSeries, StackedBar,
+        StackedBarChart, StackedSeries, funnel_conversions, radar_polygon,
     };
     pub use crate::dataviz_ext::{
         DivergingBars, DivergingItem, LineBarChart, LineBarPoint, Treemap, TreemapTile,
@@ -807,7 +807,7 @@ pub mod dataviz {
     pub use crate::log_viewer::{LogEntry, LogLevel, LogViewer, filter_logs};
     pub use crate::meter::LinearGauge;
     pub use crate::meter::{GaugeLabels, filled_ticks};
-    pub use crate::org_chart::{OrgChart, OrgNode, OrgNodeLayout, layout_org_tree};
+    pub use crate::org_chart::{OrgChart, OrgLabels, OrgNode, OrgNodeLayout, layout_org_tree};
     pub use crate::slope_waterfall::{
         BridgeWaterfall, SlopeChart, SlopeItem, WaterfallBar, WaterfallKind, WaterfallStep,
         compute_bridge_steps, slope_bounds,
@@ -824,7 +824,9 @@ pub mod dataviz {
         petal_endpoint, uptime_pct,
     };
     pub use crate::timeline::{Timeline, TimelineItem};
-    pub use crate::trace_waterfall::{TraceSpan, TraceWaterfall, trace_total_ms};
+    pub use crate::trace_waterfall::{
+        TraceLabels, TraceSpan, TraceWaterfall, trace_ticks, trace_total_ms,
+    };
     pub use crate::tree::{Expand, FileTree, Load, Tree, TreeModel, TreeMove, TreeNode};
     pub use crate::tree_table::{TreeTable, TreeTableRow};
 }
@@ -862,6 +864,7 @@ pub mod modules {
         Calendar, CalendarEntry, CalendarModel, CalendarTime, CalendarView, SNAP_MINUTES,
         days_between, interval_columns, snap_minutes,
     };
+    pub use crate::calendar_schedule::{CalendarEvent, CalendarSchedule, ScheduleDay};
     pub use crate::chat_ui::{
         ChatMessage, ConversationItem, EmojiCategory, EmojiItem, EmojiPicker, EmojiPickerModel,
         FormErrorItem, FormErrorSummary, MessageRole, TypingIndicator, VoiceState, VoiceVariant,

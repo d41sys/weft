@@ -176,8 +176,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,585
-    generic #page-log-viewer @280,68,800,569
+   generic @272,60,816,655
+    generic #page-log-viewer @280,68,800,639
      generic @280,68,800,92
       heading @280,68,800,34 t="LogViewer"
       text @280,110,800,22 t="Filterable structured log stream viewer."
@@ -185,39 +185,48 @@ generic @0,0,1100,900
        generic @280,140,42.95,20
         text @289,143.5,24.95,13 t="Data"
        text @330.95,142,129.2,16 t="weft_kit::LogViewer"
-     generic #log-viewer-basic @280,184,800,453
-      generic @301,205,758,42
+     generic #log-viewer-basic @280,184,800,523
+      generic @301,205,758,60
        heading @301,205,758,22 t="A filtered stream"
-       text @301,229,758,18 t="Lines coloured by level; the chips filter by level and the field keeps the lines that match."
-      generic @301,259,758,309
-       generic @301,259,758,309
-        region #log-viewer-demo @301,259,758,279 lb="Log viewer"
-         generic @302,260,756,36
-          generic @306,266,164.85,24
-           button #log-viewer-demo:lvl:all @306,266,29.75,24 lb="Filter All" ck tab
-            text @314,271.5,13.75,13 t="All"
-           button #log-viewer-demo:lvl:info @339.75,266,36.56,24 lb="Filter Info" ck=false tab
-            text @347.75,271.5,20.56,13 t="Info"
-           button #log-viewer-demo:lvl:warn @380.3,266,43.8,24 lb="Filter Warn" ck=false tab
-            text @388.3,271.5,27.8,13 t="Warn"
-           button #log-viewer-demo:lvl:err @428.1,266,42.76,24 lb="Filter Error" ck=false tab
-            text @436.1,271.5,26.76,13 t="Error"
-          generic @478.85,262,546.75,32
-           image @488.85,271,14,14 deco
-           textbox #log-viewer-demo:search @508.85,263,506.75,30 lb="Filter logs" v="retry" ph="Search logs…" sel=[5,5] caret=5 foc tab sc=0,0,0,0 end
-          text @1033.6,271.5,20.4,13 t="1/7"
-         generic @302,296,756,1
-         generic @302,297,756,240 sc=0,0,0,0 end
-          generic @310,305,740,26
-           text @316,311.5,22,13 t="  7"
-           text @346,311.5,81.6,13 t="15:04:10.311"
-           generic @435.6,308,44,20
-            text @443.7,311.5,27.8,13 t="Warn"
-           text @487.6,311.5,20.4,13 t="net"
-           text @516,311.5,528,13 t="Retrying in 2 s"
-        text #log-viewer-note @301,550,758,18 t="All levels"
-      generic #log-viewer-basic:code @301,580,758,36
-       button #log-viewer-basic:code:header @301,580,758,36 lb="Code" tab
-        image #log-viewer-basic:code:header:chevron @313,591,14,14 deco
-        text @335,590,712,16 t="Code"
-       generic #log-viewer-basic:code:wrap @301,616,758,0
+       text @301,229,758,36 t="Lines coloured by level; the chips filter by level and the field keeps the lines that match. Drag across lines to select them, or copy one line from its button."
+      generic @301,277,758,309
+       generic @301,277,758,309
+        region #log-viewer-demo @301,277,758,279 lb="Log viewer"
+         generic @302,278,756,36
+          generic @306,284,164.85,24
+           button #log-viewer-demo:lvl:all @306,284,29.75,24 lb="Filter All" ck tab
+            text @314,289.5,13.75,13 t="All"
+           button #log-viewer-demo:lvl:info @339.75,284,36.56,24 lb="Filter Info" ck=false tab
+            text @347.75,289.5,20.56,13 t="Info"
+           button #log-viewer-demo:lvl:warn @380.3,284,43.8,24 lb="Filter Warn" ck=false tab
+            text @388.3,289.5,27.8,13 t="Warn"
+           button #log-viewer-demo:lvl:err @428.1,284,42.76,24 lb="Filter Error" ck=false tab
+            text @436.1,289.5,26.76,13 t="Error"
+          generic @478.85,280,546.75,32
+           image @488.85,289,14,14 deco
+           textbox #log-viewer-demo:search @508.85,281,506.75,30 lb="Filter logs" v="retry" ph="Search logs…" sel=[5,5] caret=5 foc tab sc=0,0,0,0 end
+          text @1033.6,289.5,20.4,13 t="1/7"
+         generic @302,314,756,1
+         generic @302,315,756,240 sc=0,0,0,0 end
+          generic #log-viewer-demo:line:6 @310,323,740,28
+           text @316,330.5,22,13 t="  7"
+           text @346,330.5,81.6,13 t="15:04:10.311"
+           generic @435.6,327,44,20
+            text @443.7,330.5,27.8,13 t="Warn"
+           text @487.6,330.5,20.4,13 t="net"
+           text @516,330.5,496,13 t="Retrying in 2 s"
+           button #log-viewer-demo:copy:6 @1020,325,24,24 lb="Copy line" tab
+            image @1025,330,14,14 deco
+        text #log-viewer-note @301,568,758,18 t="All levels"
+      generic @301,598,758,40
+       generic @301,598,758,18
+        text @301,598,6.06,18 t="•"
+        text @315.06,598,743.94,18 t="The text is selectable: a drag selects across lines and Cmd/Ctrl+C copies them, a line to a line."
+       generic @301,620,758,18
+        text @301,620,6.06,18 t="•"
+        text @315.06,620,743.94,18 t="The copy button of a line shows while the pointer is on it, and a check once it has copied."
+      generic #log-viewer-basic:code @301,650,758,36
+       button #log-viewer-basic:code:header @301,650,758,36 lb="Code" tab
+        image #log-viewer-basic:code:header:chevron @313,661,14,14 deco
+        text @335,660,712,16 t="Code"
+       generic #log-viewer-basic:code:wrap @301,686,758,0

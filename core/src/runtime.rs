@@ -3347,11 +3347,14 @@ fn solve(
                             }
                             let narrowest = known.width.is_none()
                                 && matches!(avail.width, AvailableSpace::MinContent);
-                            let max = known.width.or(match avail.width {
+                            // A known width is the whole box; the text wraps in what its padding
+                            // and border leave, which taffy gives as the available width. Wrapping
+                            // at the known width measures one line that paint then breaks in two.
+                            let max = match avail.width {
                                 AvailableSpace::Definite(w) => Some(w),
                                 AvailableSpace::MinContent => Some(0.0),
                                 AvailableSpace::MaxContent => None,
-                            });
+                            };
                             let l = if narrowest {
                                 let spec = spec_of(&nodes[i], mono);
                                 caches[i].narrowest(fonts, stats, &spec)

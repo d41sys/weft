@@ -1,4 +1,4 @@
-generic @0,0,1100,900
+generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft kit"
@@ -161,7 +161,7 @@ generic @0,0,1100,900
      text @31,2143,188,16 t="Blocks"
      image @227,2144,14,14 deco
     generic #nav:group:blocks:wrap @21,2169,230,0
- generic #content @272,12,816,876
+ generic #content @272,12,816,876 hov
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Data / TraceWaterfall"
    radiogroup #theme @950,14,94,32 lb="Appearance"
@@ -174,115 +174,228 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,11
    generic #content-top @272,60,816,0
-   generic @272,60,816,522
-    generic #page-trace-waterfall @280,68,800,506
+   generic @272,60,816,839 hov
+    generic #page-trace-waterfall @280,68,800,823 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="TraceWaterfall"
-      text @280,110,800,22 t="Distributed trace waterfall chart with selectable spans and time-axis ruler."
+      text @280,110,800,22 t="The spans of a trace as a folding tree, each bar placed on a time axis and coloured by its service."
       generic @280,140,800,20
        generic @280,140,42.23,20
         text @289,143,24.23,14 t="Data"
        text @330.23,142,121.18,16 t="weft_kit::TraceWaterfall"
-     generic #trace-waterfall-basic @280,184,800,390
+     generic #trace-waterfall-basic @280,184,800,707 hov
       generic @301,205,758,42
-       heading @301,205,758,22 t="A trace"
-       text @301,229,758,18 t="Spans indented by depth, each bar placed by its start and duration on a ruler."
-      generic @301,259,758,246
-       generic @301,259,758,246
-        region #trace-waterfall-demo @301,259,758,216 lb="Trace waterfall"
-         generic @302,260,756,28
-          text @314,267,200,14 t="Span / Service"
-          generic @522,260,462,28
-           generic @522,260,115.5,28
-            generic @522,268,1,12
-            text @527,267,31.93,14 t="0.0ms"
-           generic @637.5,260,115.5,28
-            generic @637.5,268,1,12
-            text @642.5,267,31.81,14 t="0.6ms"
-           generic @753,260,115.5,28
-            generic @753,268,1,12
-            text @758,267,29.79,14 t="1.2ms"
-           generic @868.5,260,115.5,28
-            generic @868.5,268,1,12
-            text @873.5,267,29.64,14 t="1.8ms"
-          text @992,267,54,14 t="2.39ms"
-         generic @302,288,756,1
-         generic @302,289,756,185
-          listitem #trace-waterfall-demo:span:req @302,289,756,30 lb="frame.render (2.39ms)" tab
-           generic @314,297,200,14
-            generic @314,301,6,6
-            text @326,297,69.87,14 t="frame.render"
-            text @401.87,297,22.51,14 t="weft"
-           generic @522,294,462,20
-            generic @522,304,0,0
-            generic @522,298,462,12
-            generic @984,304,0,0
-           text @992,297,54,14 t="2.39ms"
-          generic @302,319,756,1
-          listitem #trace-waterfall-demo:span:diff @302,320,756,30 lb="tree.reconcile (0.34ms)" tab
-           generic @314,328,200,14
-            generic @314,334.5,12,1
-            generic @332,332,6,6
-            text @344,328,71.33,14 t="tree.reconcile"
-            text @421.33,328,23.25,14 t="core"
-           generic @522,325,462,20
-            generic @522,335,15.46,0
-            generic @537.46,329,65.72,12
-            generic @603.19,335,380.81,0
-           text @992,328,54,14 t="0.34ms"
-          generic @302,350,756,1
-          listitem #trace-waterfall-demo:span:text @302,351,756,30 lb="text.shape (0.62ms)" tab
-           generic @314,359,200,14
-            generic @314,365.5,12,1
-            generic @332,363,6,6
-            text @344,359,54.28,14 t="text.shape"
-            text @404.28,359,42.73,14 t="coretext"
-           generic @522,356,462,20
-            generic @522,366,81.19,0
-            generic @603.19,360,119.85,12
-            generic @723.04,366,260.96,0
-           text @992,359,54,14 t="0.62ms"
-          generic @302,381,756,1
-          listitem #trace-waterfall-demo:span:layout @302,382,756,30 lb="taffy.compute (0.46ms)" tab
-           generic @314,390,200,14
-            generic @314,396.5,12,1
-            generic @332,394,6,6
-            text @344,390,72.07,14 t="taffy.compute"
-            text @422.07,390,31.35,14 t="layout"
-           generic @522,387,462,20
-            generic @522,397,201.04,0
-            generic @723.04,391,88.92,12
-            generic @811.96,397,172.04,0
-           text @992,390,54,14 t="0.46ms"
-          generic @302,412,756,1
-          listitem #trace-waterfall-demo:span:metal @302,413,756,30 lb="metal.encode (0.78ms)" tab
-           generic @314,421,200,14
-            generic @314,427.5,12,1
-            generic @332,425,6,6
-            text @344,421,70.65,14 t="metal.encode"
-            text @420.65,421,19.99,14 t="gpu"
-           generic @522,418,462,20
-            generic @522,428,289.96,0
-            generic @811.96,422,150.78,12
-            generic @962.74,428,21.26,0
-           text @992,421,54,14 t="0.78ms"
-          generic @302,443,756,1
-          listitem #trace-waterfall-demo:span:present @302,444,756,30 lb="drawable.present (0.27ms)" tab
-           generic @314,452,200,14
-            generic @314,458.5,24,1
-            generic @344,456,6,6
-            text @356,452,90.64,14 t="drawable.present"
-            text @452.64,452,36.8,14 t="display"
-           generic @522,449,462,20
-            generic @522,459,409.81,0
-            generic @931.81,453,52.19,12
-            generic @984,459,0,0
-           text @992,452,54,14 t="0.27ms"
-        text #trace-waterfall-note @301,487,758,18 t="Selected span metal"
-      generic #trace-waterfall-basic:code @301,517,758,36
-       button #trace-waterfall-basic:code:header @301,517,758,36 lb="Code" tab
-        image #trace-waterfall-basic:code:header:chevron @313,528,14,14 deco
-        text @335,527,712,16 t="Code"
-       generic #trace-waterfall-basic:code:wrap @301,553,758,0
+       heading @301,205,758,22 t="A frame, span by span"
+       text @301,229,758,18 t="Spans as a tree, each bar placed on the time axis by its start and duration and coloured by its service."
+      generic @301,259,758,511 hov
+       generic @301,259,758,511 hov
+        region #trace-waterfall-demo @301,259,758,481 lb="Frame 4812" hov
+         generic @302,260,756,34
+          text @314,270,220,14 t="Span"
+          generic @542,260,432,34
+           generic @542,260,90.38,34
+            generic @542,288,1,6
+            text @543,270,46.75,14 t="0.00 ms"
+           generic @632.38,260,90.38,34
+            generic @632.38,288,1,6
+            text @633.38,270,46.75,14 t="0.50 ms"
+           generic @722.75,260,90.38,34
+            generic @722.75,288,1,6
+            text @723.75,270,46.75,14 t="1.00 ms"
+           generic @813.13,260,90.38,34
+            generic @813.13,288,1,6
+            text @814.13,270,46.75,14 t="1.50 ms"
+           generic @903.51,260,70.49,34
+            generic @903.51,288,1,6
+            text @904.51,270,46.75,14 t="2.00 ms"
+          text @982,270,64,14 t="Duration"
+         generic @302,294,756,1
+         tree #trace-waterfall-demo:rows @302,295,756,278 lb="Frame 4812" hov
+          generic @542,295,432,278
+           generic @542,295,90.38,278
+            generic @542,295,1,278
+           generic @632.38,295,90.38,278
+            generic @632.38,295,1,278
+           generic @722.75,295,90.38,278
+            generic @722.75,295,1,278
+           generic @813.13,295,90.38,278
+            generic @813.13,295,1,278
+           generic @903.51,295,70.49,278
+            generic @903.51,295,1,278
+          generic @302,299,756,270 hov
+           treeitem #trace-waterfall-demo:span:req @302,299,756,30 lb="frame.render 2.39 ms" tab
+            generic @314,299,220,30
+             button #trace-waterfall-demo:toggle:req @314,306,16,16 lb="Child spans of frame.render" tab
+              image @316,308,12,12 deco
+             generic @336,310,8,8
+             text @350,307,69.87,14 t="frame.render"
+             text @425.87,307,22.51,14 t="weft"
+            generic @542,299,432,30
+             generic @542,299,0,30
+             generic #trace-waterfall-demo:bar:req @542,309,432,10
+             generic @974,299,0,30
+            text @982,307,64,14 t="2.39 ms"
+           generic #trace-waterfall-demo:kids:req @302,329,756,240 hov
+            generic @302,329,756,240 hov
+             generic @302,329,756,90
+              treeitem #trace-waterfall-demo:span:diff @302,329,756,30 lb="tree.reconcile 0.34 ms" tab
+               generic @314,329,220,30
+                button #trace-waterfall-demo:toggle:diff @328,336,16,16 lb="Child spans of tree.reconcile" tab
+                 image @330,338,12,12 deco
+                generic @350,340,8,8
+                text @364,337,71.33,14 t="tree.reconcile"
+                text @441.33,337,23.25,14 t="core"
+               generic @542,329,432,30
+                generic @542,329,14.39,30
+                generic #trace-waterfall-demo:bar:diff @556.39,339,63.17,10
+                generic @619.56,329,354.44,30
+               text @982,337,64,14 t="0.34 ms"
+              generic #trace-waterfall-demo:kids:diff @302,359,756,60
+               generic @302,359,756,60
+                treeitem #trace-waterfall-demo:span:keys @302,359,756,30 lb="keys.match 0.12 ms" tab
+                 generic @314,359,220,30
+                  generic @342,374,16,0
+                  generic @364,370,8,8
+                  text @378,367,59.24,14 t="keys.match"
+                  text @443.24,367,23.25,14 t="core"
+                 generic @542,359,432,30
+                  generic @542,359,17.99,30
+                  generic #trace-waterfall-demo:bar:keys @559.99,369,23.59,10
+                  generic @583.58,359,390.42,30
+                 text @982,367,64,14 t="0.12 ms"
+                treeitem #trace-waterfall-demo:span:events @302,389,756,30 lb="events.route 0.16 ms" tab
+                 generic @314,389,220,30
+                  generic @342,404,16,0
+                  generic @364,400,8,8
+                  text @378,397,64.51,14 t="events.route"
+                  text @448.51,397,23.25,14 t="core"
+                 generic @542,389,432,30
+                  generic @542,389,43.18,30
+                  generic #trace-waterfall-demo:bar:events @585.18,399,30.79,10
+                  generic @615.97,389,358.03,30
+                 text @982,397,64,14 t="0.16 ms"
+                generic @336,359,1,54
+             treeitem #trace-waterfall-demo:span:text @302,419,756,30 lb="text.shape 0.62 ms" hov tab
+              generic @314,419,220,30
+               generic @328,434,16,0
+               generic @350,430,8,8
+               text @364,427,54.28,14 t="text.shape"
+               text @424.28,427,42.73,14 t="coretext"
+              generic @542,419,432,30 hov
+               generic @542,419,75.56,30
+               generic #trace-waterfall-demo:bar:text @617.56,427,113.55,14 hov
+               generic @731.11,419,242.89,30
+                generic #trace-waterfall-demo:readout @737.11,424,113.09,20
+                 text @744.11,427,43.21,14 t="0.62 ms"
+                 text @793.32,427,49.88,14 t="+0.42 ms"
+              text @982,427,64,14 t="0.62 ms"
+             treeitem #trace-waterfall-demo:span:layout @302,449,756,30 lb="taffy.compute 0.46 ms" tab
+              generic @314,449,220,30
+               generic @328,464,16,0
+               generic @350,460,8,8
+               text @364,457,72.07,14 t="taffy.compute"
+               text @442.07,457,31.35,14 t="layout"
+              generic @542,449,432,30
+               generic @542,449,187.11,30
+               generic #trace-waterfall-demo:bar:layout @729.11,459,84.76,10
+               generic @813.87,449,160.13,30
+              text @982,457,64,14 t="0.46 ms"
+             generic @302,479,756,90
+              treeitem #trace-waterfall-demo:span:metal @302,479,756,30 lb="metal.encode 0.78 ms" tab
+               generic @314,479,220,30
+                button #trace-waterfall-demo:toggle:metal @328,486,16,16 lb="Child spans of metal.encode" tab
+                 image @330,488,12,12 deco
+                generic @350,490,8,8
+                text @364,487,70.65,14 t="metal.encode"
+                text @440.65,487,19.99,14 t="gpu"
+               generic @542,479,432,30
+                generic @542,479,269.87,30
+                generic #trace-waterfall-demo:bar:metal @811.87,487,142.33,14
+                generic @954.21,479,19.79,30
+               text @982,487,64,14 t="0.78 ms"
+              generic #trace-waterfall-demo:kids:metal @302,509,756,60
+               generic @302,509,756,60
+                treeitem #trace-waterfall-demo:span:atlas @302,509,756,30 lb="atlas.upload 0.18 ms" tab
+                 generic @314,509,220,30
+                  generic @342,524,16,0
+                  generic @364,520,8,8
+                  text @378,517,63.11,14 t="atlas.upload"
+                  text @447.11,517,19.99,14 t="gpu"
+                 generic @542,509,432,30
+                  generic @542,509,273.47,30
+                  generic #trace-waterfall-demo:bar:atlas @815.47,519,34.38,10
+                  generic @849.86,509,124.14,30
+                 text @982,517,64,14 t="0.18 ms"
+                treeitem #trace-waterfall-demo:span:present @302,539,756,30 lb="drawable.present 0.27 ms" tab
+                 generic @314,539,220,30
+                  generic @342,554,16,0
+                  generic @364,550,8,8
+                  text @378,547,90.64,14 t="drawable.present"
+                  text @474.64,547,36.8,14 t="display"
+                 generic @542,539,432,30
+                  generic @542,539,381.42,30
+                  generic #trace-waterfall-demo:bar:present @923.42,549,50.58,10
+                  generic @974,539,0,30
+                 text @982,547,64,14 t="0.27 ms"
+                generic @336,509,1,54
+             generic @322,329,1,234
+         generic @302,573,756,1
+         generic @302,574,756,32
+          list #trace-waterfall-demo:legend @314,582,732,16
+           listitem #trace-waterfall-demo:legend:0 @314,582,36.92,16 lb="weft"
+            generic @314,586,8,8
+            text @328,582,22.92,16 t="weft"
+           listitem #trace-waterfall-demo:legend:1 @362.92,582,37.5,16 lb="core"
+            generic @362.92,586,8,8
+            text @376.92,582,23.5,16 t="core"
+           listitem #trace-waterfall-demo:legend:2 @412.42,582,58.1,16 lb="coretext"
+            generic @412.42,586,8,8
+            text @426.42,582,44.1,16 t="coretext"
+           listitem #trace-waterfall-demo:legend:3 @482.52,582,45.97,16 lb="layout"
+            generic @482.52,586,8,8
+            text @496.52,582,31.97,16 t="layout"
+           listitem #trace-waterfall-demo:legend:4 @540.49,582,34.23,16 lb="gpu"
+            generic @540.49,586,8,8
+            text @554.49,582,20.23,16 t="gpu"
+           listitem #trace-waterfall-demo:legend:5 @586.72,582,51.47,16 lb="display"
+            generic @586.72,586,8,8
+            text @600.72,582,37.47,16 t="display"
+         generic @302,606,756,1
+         generic #trace-waterfall-demo:detail @302,607,756,132
+          generic #trace-waterfall-demo:detail:metal @302,607,756,132
+           generic @314,619,732,20
+            text @314,621,85.99,16 t="metal.encode"
+            generic @407.99,619,38.23,20
+             text @416.99,622,20.23,14 t="gpu"
+           generic @314,651,732,32
+            generic @314,651,51.06,32
+             text @314,651,51.06,14 t="Duration"
+             text @314,667,51.06,16 t="0.78 ms"
+            generic @397.06,651,59.47,32
+             text @397.06,651,59.47,14 t="Start"
+             text @397.06,667,59.47,16 t="+1.50 ms"
+            generic @488.53,651,61.8,32
+             text @488.53,651,61.8,14 t="Of the trace"
+             text @488.53,667,61.8,16 t="32.6%"
+           generic @314,695,732,32
+            generic @314,695,732,14
+             text @314,695,132,14 t="draws"
+             text @458,695,588,14 t="412"
+            generic @314,713,732,14
+             text @314,713,132,14 t="pipeline"
+             text @458,713,588,14 t="rounded_rect"
+        text #trace-waterfall-note @301,752,758,18 t="Selected span metal"
+      generic @301,782,758,40
+       generic @301,782,758,18
+        text @301,782,7.31,18 t="•"
+        text @316.31,782,742.69,18 t="Spans come in the order of the tree: a span's children follow it, one level deeper."
+       generic @301,804,758,18
+        text @301,804,7.31,18 t="•"
+        text @316.31,804,742.69,18 t="A fold opens and closes as every section of the kit does; the axis steps by round numbers."
+      generic #trace-waterfall-basic:code @301,834,758,36
+       button #trace-waterfall-basic:code:header @301,834,758,36 lb="Code" tab
+        image #trace-waterfall-basic:code:header:chevron @313,845,14,14 deco
+        text @335,844,712,16 t="Code"
+       generic #trace-waterfall-basic:code:wrap @301,870,758,0

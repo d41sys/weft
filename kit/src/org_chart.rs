@@ -1,20 +1,21 @@
-//! Hierarchical top-down organizational chart [`OrgChart`] with automatic tidy tree layout,
-//! `weft::Path` orthogonal elbow connectors, collapsible subtrees, and keyboard navigation.
-//!
-//! Strictly `0 Hz` idle once settled and compliant with `reduced_motion` and `text_scale`.
+//! [`OrgChart`]: people as a top-down tree, laid out tidily, joined by elbow connectors of one
+//! stroke, with branches that fold away into their manager's card and the line of reports up
+//! from the person in hand lit.
 
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
+use weft::motion::Transition;
 use weft::{
-    Act, Align, Builtin, Cap, Cx, El, Family, Join, Justify, Key, KeyEvent, Path, Point, Rect,
-    Role, Size, col, el, icon, path, row, text,
+    Act, Align, Cx, Direction, El, Family, Justify, Key, KeyEvent, Rect, Role, Size, col, el, row,
+    text,
 };
 
+use crate::avatar::Avatar;
 use crate::choice::Tone;
 use crate::look::{
-    Handler, Press, Pressing, held_surface, hover_surface, pressable, quick, tone_color, tone_ink,
-    tone_tint,
+    Handler, disclosure_chevron, expand_spring, held_surface, hover_surface, pressable, quick,
+    tone_ink,
 };
 use crate::persona::derive_initials;
 
@@ -238,8 +239,12 @@ fn collect_nodes<'a>(node: &'a OrgNode, out: &mut HashMap<&'a str, &'a OrgNode>)
     }
 }
 
-/// Interactive top-down organizational chart rendered with `weft::Path` orthogonal elbow
-/// connectors, selectable person cards, and optional collapsible branches.
+/// People as a top-down tree: a card per person with their avatar, name and role, joined to
+/// their manager by an elbow connector. A pill under a manager folds their reports away; the
+/// cards come out of the manager's card and go back into it, and the rest of the tree slides to
+/// its new place. The line of reports from the person the pointer is on (else the one with the
+/// focus, else the selected one) up to the root is lit. The arrows walk the tree: up to the
+/// manager, down to the first report, along the level.
 pub struct OrgChart<S> {
     key: Key,
     label: String,
@@ -249,10 +254,35 @@ pub struct OrgChart<S> {
     h_gap: f32,
     v_gap: f32,
     selected: Option<String>,
+    hovered: Option<String>,
     collapsed: Vec<String>,
+    labels: OrgLabels,
     on_select: Option<Handler<S, String>>,
     on_toggle: Option<Handler<S, String>>,
+    on_hover: Option<Handler<S, Option<String>>>,
 }
+
+/// The words of an [`OrgChart`], which the app gives (the kit has none of its own).
+#[derive(Clone)]
+pub struct OrgLabels {
+    /// What a person's number of direct reports is called, said after their name and role
+    /// (`"3 direct reports"`).
+    pub reports: Rc<dyn Fn(usize) -> String>,
+    /// The name of the pill that folds a person's reports away, said before the person's name.
+    pub toggle: String,
+}
+
+impl Default for OrgLabels {
+    fn default() -> OrgLabels {
+        OrgLabels {
+            reports: Rc::new(|n| n.to_string()),
+            toggle: String::new(),
+        }
+    }
+}
+
+/// The stroke of every connector and card edge.
+const LINE_W: f32 = 1.0;
 
 impl<S: 'static> OrgChart<S> {
     /// Creates an organization chart rooted at `root`.
@@ -266,9 +296,12 @@ impl<S: 'static> OrgChart<S> {
             h_gap: 14.0,
             v_gap: 32.0,
             selected: None,
+            hovered: None,
             collapsed: Vec::new(),
+            labels: OrgLabels::default(),
             on_select: None,
             on_toggle: None,
+            on_hover: None,
         }
     }
 
@@ -300,13 +333,33 @@ impl<S: 'static> OrgChart<S> {
         self
     }
 
+    /// The person the pointer is on: the line of reports from them up to the root is lit.
+    pub fn hovered(mut self, id: Option<impl Into<String>>) -> Self {
+        self.hovered = id.map(Into::into);
+        self
+    }
+
+    /// Sets the words of the chart.
+    pub fn labels(mut self, labels: OrgLabels) -> Self {
+        self.labels = labels;
+        self
+    }
+
+    /// Runs with `Some(id)` when the pointer comes onto a person and `None` when it leaves the
+    /// chart.
+    pub fn on_hover(mut self, f: impl Fn(&mut S, &mut Act, Option<String>) + 'static) -> Self {
+        self.on_hover = Some(Rc::new(f));
+        self
+    }
+
     /// Marks the given node IDs as collapsed (hiding their descendants).
     pub fn collapsed(mut self, ids: impl IntoIterator<Item = impl Into<String>>) -> Self {
         self.collapsed = ids.into_iter().map(Into::into).collect();
         self
     }
 
-    /// Called with the node's `id` when a card is clicked or navigated via keyboard.
+    /// Called with the node's `id` when a card is pressed, or the arrow keys, Home or End move
+    /// to it.
     pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
         self.on_select = Some(Rc::new(f));
         self
@@ -326,129 +379,157 @@ impl<S: 'static> OrgChart<S> {
         let text_scale = (t.text.sm.size / 13.0).max(1.0);
         let node_w = (self.node_w * text_scale.min(1.35)).round();
         let node_h = (self.node_h * text_scale.min(1.45)).round();
-        let h_gap = self.h_gap;
         let v_gap = self.v_gap;
 
-        let (tree_size, layouts) =
-            layout_org_tree(&self.root, &self.collapsed, node_w, node_h, h_gap, v_gap);
+        let (tree_size, layouts) = layout_org_tree(
+            &self.root,
+            &self.collapsed,
+            node_w,
+            node_h,
+            self.h_gap,
+            v_gap,
+        );
         let mut nodes_by_id = HashMap::new();
         collect_nodes(&self.root, &mut nodes_by_id);
+        let layout_by_id: HashMap<&str, &OrgNodeLayout> =
+            layouts.iter().map(|l| (l.id.as_str(), l)).collect();
 
+        // Room around the tree for the fold pills under the last row and the focus rings.
         let pad_x = 12.0f32;
         let pad_y = 10.0f32;
         let canvas_w = tree_size.w + pad_x * 2.0;
         let canvas_h = tree_size.h + pad_y * 2.0 + 12.0;
+        let scroll_key = format!("{k}:scroll");
+        let view_w = cx.horizontal_viewport(&scroll_key).map_or(0.0, |(_, w)| w);
+        let mirror = if matches!(cx.direction(), Some(Direction::Rtl)) {
+            -1.0
+        } else {
+            1.0
+        };
 
-        // Group children by parent to draw crisp orthogonal elbow connectors in one Path.
-        let mut children_by_parent: HashMap<&str, Vec<&OrgNodeLayout>> = HashMap::new();
-        let mut layout_by_id: HashMap<&str, &OrgNodeLayout> = HashMap::new();
-        for item in &layouts {
-            layout_by_id.insert(item.id.as_str(), item);
-            if let Some(ref pid) = item.parent_id {
-                children_by_parent
-                    .entry(pid.as_str())
-                    .or_default()
-                    .push(item);
-            }
+        // The line of reports up from the person the pointer is on, else the one with the
+        // focus, else the selected one, to the root.
+        let focused = layouts
+            .iter()
+            .find(|l| cx.is_focused(&format!("{k}:node-{}", l.id)))
+            .map(|l| l.id.as_str());
+        let lit = self
+            .hovered
+            .as_deref()
+            .filter(|id| layout_by_id.contains_key(id))
+            .or(focused)
+            .or(self.selected.as_deref());
+        let mut path_ids: HashSet<&str> = HashSet::new();
+        let mut at = lit.and_then(|id| layout_by_id.get(id).copied());
+        while let Some(item) = at {
+            path_ids.insert(item.id.as_str());
+            at = item
+                .parent_id
+                .as_deref()
+                .and_then(|p| layout_by_id.get(p).copied());
         }
 
-        let mut conn = Path::new();
-        let mut active_conn = Path::new();
-        let sel_id = self.selected.as_deref();
+        let mut canvas = el()
+            .key(format!("{k}:canvas"))
+            .w(canvas_w)
+            .h(canvas_h)
+            .shrink(0.0)
+            .animate(expand_spring());
 
-        for (pid, kids) in &children_by_parent {
-            let Some(parent) = layout_by_id.get(pid) else {
-                continue;
-            };
-            let px = pad_x + parent.rect.x + parent.rect.w * 0.5;
-            let py_bot = pad_y + parent.rect.y + parent.rect.h;
-            let mid_y = py_bot + v_gap * 0.5;
-
-            let min_cx = kids
-                .iter()
-                .map(|ch| pad_x + ch.rect.x + ch.rect.w * 0.5)
-                .fold(f32::INFINITY, f32::min);
-            let max_cx = kids
-                .iter()
-                .map(|ch| pad_x + ch.rect.x + ch.rect.w * 0.5)
-                .fold(f32::NEG_INFINITY, f32::max);
-
-            conn.move_to(Point::new(px, py_bot));
-            conn.line_to(Point::new(px, mid_y));
-            if (max_cx - min_cx).abs() > 0.5 {
-                conn.move_to(Point::new(min_cx, mid_y));
-                conn.line_to(Point::new(max_cx, mid_y));
-            }
-            for ch in kids {
-                let cx_pt = pad_x + ch.rect.x + ch.rect.w * 0.5;
-                let cy_top = pad_y + ch.rect.y;
-                conn.move_to(Point::new(cx_pt, mid_y));
-                conn.line_to(Point::new(cx_pt, cy_top));
-
-                if sel_id == Some(ch.id.as_str()) || sel_id == Some(*pid) {
-                    active_conn.move_to(Point::new(px, py_bot));
-                    active_conn.line_to(Point::new(px, mid_y));
-                    active_conn.line_to(Point::new(cx_pt, mid_y));
-                    active_conn.line_to(Point::new(cx_pt, cy_top));
+        // The connectors: from a parent down to the middle of the gap, along to above the
+        // child, and down to it, one stroke weight; those on the lit line drawn last, in the
+        // accent.
+        let edges: Vec<&OrgNodeLayout> = layouts.iter().filter(|l| l.parent_id.is_some()).collect();
+        for lit_pass in [false, true] {
+            for item in &edges {
+                let on_path = path_ids.contains(item.id.as_str());
+                if on_path != lit_pass {
+                    continue;
                 }
+                let Some(parent) = item.parent_id.as_deref().and_then(|p| layout_by_id.get(p))
+                else {
+                    continue;
+                };
+                let px = pad_x + parent.rect.x + parent.rect.w * 0.5;
+                let top = pad_y + parent.rect.y + parent.rect.h;
+                let mid = top + v_gap * 0.5;
+                let cx_pt = pad_x + item.rect.x + item.rect.w * 0.5;
+                let bottom = pad_y + item.rect.y;
+                let color = if on_path { c.accent } else { c.line_strong };
+                let (x0, x1) = (px.min(cx_pt), px.max(cx_pt));
+                let enter = Transition::fade(expand_spring());
+                let seg = |name: &str, x: f32, y: f32, w: f32, h: f32| {
+                    el().key(format!("{k}:edge-{}:{name}{}", item.id, u8::from(on_path)))
+                        .absolute()
+                        .start(x)
+                        .top(y)
+                        .w(w)
+                        .h(h)
+                        .fill(color)
+                        .animate(expand_spring())
+                        .enter(enter)
+                        .exit(Transition::fade(quick(t)))
+                };
+                canvas = canvas
+                    .child(seg("up", px - 0.5, top, LINE_W, mid - top + 0.5))
+                    .child(seg("along", x0 - 0.5, mid - 0.5, x1 - x0 + LINE_W, LINE_W))
+                    .child(seg(
+                        "down",
+                        cx_pt - 0.5,
+                        mid - 0.5,
+                        LINE_W,
+                        bottom - mid + 0.5,
+                    ));
             }
         }
 
-        let ordered_ids: Vec<String> = layouts.iter().map(|l| l.id.clone()).collect();
-
-        let mut canvas = el().w(canvas_w).h(canvas_h).shrink(0.0).child(
-            path(conn)
-                .absolute()
-                .left(0.0)
-                .top(0.0)
-                .w(canvas_w)
-                .h(canvas_h)
-                .view_box(Rect::new(0.0, 0.0, canvas_w, canvas_h))
-                .path_stroke(c.line_strong, 1.5)
-                .stroke_join(Join::Round)
-                .stroke_cap(Cap::Round),
-        );
-
-        if !active_conn.is_empty() {
-            canvas = canvas.child(
-                path(active_conn)
-                    .absolute()
-                    .left(0.0)
-                    .top(0.0)
-                    .w(canvas_w)
-                    .h(canvas_h)
-                    .view_box(Rect::new(0.0, 0.0, canvas_w, canvas_h))
-                    .path_stroke(c.accent, 2.0)
-                    .stroke_join(Join::Round)
-                    .stroke_cap(Cap::Round),
-            );
+        // Keyboard: up to the manager, down to the first report, along to the next or the
+        // previous person on the same level; Home to the top, End to the last person on the
+        // deepest level.
+        let parent_of: HashMap<String, String> = layouts
+            .iter()
+            .filter_map(|l| l.parent_id.clone().map(|p| (l.id.clone(), p)))
+            .collect();
+        let mut by_depth: Vec<Vec<String>> = Vec::new();
+        for l in &layouts {
+            if by_depth.len() <= l.depth {
+                by_depth.resize(l.depth + 1, Vec::new());
+            }
+            by_depth[l.depth].push(l.id.clone());
         }
+        let nav = Rc::new((parent_of, by_depth));
 
-        let reduced = cx.reduced_motion();
-        for (idx, item) in layouts.iter().enumerate() {
+        for item in &layouts {
             let Some(node) = nodes_by_id.get(item.id.as_str()) else {
                 continue;
             };
-            let is_sel = sel_id == Some(node.id.as_str());
-            let tone_col = tone_color(t, node.tone);
-            let tint = tone_tint(t, node.tone);
-            let ink = tone_ink(t, node.tone);
-            let initials = derive_initials(&node.name);
-            let card_bg = c.raised;
-            let border_col = if is_sel { c.accent } else { c.line };
+            let is_sel = self.selected.as_deref() == Some(node.id.as_str());
+            let on_path = path_ids.contains(node.id.as_str());
+            let parent = item.parent_id.as_deref().and_then(|p| layout_by_id.get(p));
+            // A card that comes in grows out of its manager's, and goes back into it.
+            let (dx, dy) = parent.map_or((0.0, -8.0), |p| {
+                ((p.rect.x - item.rect.x) * mirror, p.rect.y - item.rect.y)
+            });
+            let border = if is_sel {
+                c.accent
+            } else if on_path {
+                c.accent.with_alpha(0.45)
+            } else {
+                c.line
+            };
 
-            let mut info = col().grow(1.0).min_w(0.0).gap(2.0).child(
+            let mut info = col().grow(1.0).min_w(0.0).gap(1.0).child(
                 text(node.name.clone())
                     .font_size(t.text.sm.size)
                     .weight(t.text.weight.semibold)
                     .color(c.text_strong)
-                    .wrap(false),
+                    .max_lines(1),
             );
             info = info.child(
                 text(node.role.clone())
                     .font_size(t.text.xs.size)
                     .color(c.text_muted)
-                    .wrap(false),
+                    .max_lines(1),
             );
             if let Some(ref dept) = node.department {
                 info = info.child(
@@ -456,31 +537,21 @@ impl<S: 'static> OrgChart<S> {
                         .family(Family::Mono)
                         .font_size(t.text.xs.size)
                         .weight(t.text.weight.medium)
-                        .color(ink)
-                        .wrap(false),
+                        .color(tone_ink(t, node.tone))
+                        .max_lines(1),
                 );
             }
-
-            let avatar = row()
-                .size(28.0, 28.0)
-                .shrink(0.0)
-                .radius(t.radii.pill)
-                .fill(tint)
-                .border(1.0, tone_col.with_alpha(0.35))
-                .center()
-                .child(
-                    text(initials)
-                        .family(Family::Mono)
-                        .font_size(t.text.xs.size)
-                        .weight(t.text.weight.semibold)
-                        .color(ink)
-                        .wrap(false),
-                );
-
+            let avatar = Avatar::new(node.name.clone(), derive_initials(&node.name))
+                .tone(node.tone)
+                .size(32.0)
+                .build(cx)
+                .a11y_hidden(true);
             let a11y_label = if item.child_count > 0 {
                 format!(
-                    "{}, {}, {} direct reports",
-                    node.name, node.role, item.child_count
+                    "{}, {}, {}",
+                    node.name,
+                    node.role,
+                    (self.labels.reports)(item.child_count)
                 )
             } else {
                 format!("{}, {}", node.name, node.role)
@@ -488,140 +559,125 @@ impl<S: 'static> OrgChart<S> {
 
             let mut card = row()
                 .key(format!("{k}:node-{}", node.id))
-                .role(Role::Button)
+                .role(Role::TreeItem)
+                .tree_level(u8::try_from(item.depth + 1).unwrap_or(u8::MAX))
                 .label(a11y_label)
                 .selected(is_sel)
-                .press(t, Press::Card)
                 .absolute()
-                .left(pad_x + item.rect.x)
+                .start(pad_x + item.rect.x)
                 .top(pad_y + item.rect.y)
                 .w(item.rect.w)
                 .h(item.rect.h)
                 .pad_xy(10.0, 8.0)
-                .gap(9.0)
+                .gap(10.0)
                 .align(Align::Center)
-                .fill(card_bg)
-                .hover_fill(hover_surface(t, card_bg))
-                .pressed_fill(held_surface(t, card_bg))
-                .border(if is_sel { 1.5 } else { 1.0 }, border_col)
+                .fill(c.raised)
+                .hover_fill(hover_surface(t, c.raised))
+                .pressed_fill(held_surface(t, c.raised))
+                .border(LINE_W, border)
                 .radius(t.radii.medium)
                 .clip()
                 .child(avatar)
-                .child(info);
-
-            if !reduced {
-                card = card.animate(quick(t));
+                .child(info)
+                .animate(expand_spring())
+                .enter(Transition::fade(expand_spring()).offset(dx, dy).scale(0.92))
+                .exit(
+                    Transition::fade(quick(t))
+                        .offset(dx * 0.5, dy * 0.5)
+                        .scale(0.92),
+                );
+            if item.child_count > 0 {
+                card = card.expanded(!item.collapsed);
             }
-
             if let Some(ref on_sel) = self.on_select {
                 let f = Rc::clone(on_sel);
                 let id_c = node.id.clone();
                 card = card.on_press_with(move |s, a| f(s, a, id_c.clone()));
             }
-
-            let nav_ids = ordered_ids.clone();
-            let k_nav = k.clone();
-            let on_sel_key = self.on_select.clone();
-            card = card.on_key_with(move |s, a, ev: &KeyEvent| {
-                if nav_ids.is_empty() {
-                    return false;
-                }
-                let next = match ev.key.as_str() {
-                    "ArrowRight" | "ArrowDown" => Some((idx + 1) % nav_ids.len()),
-                    "ArrowLeft" | "ArrowUp" => Some((idx + nav_ids.len() - 1) % nav_ids.len()),
-                    "Home" => Some(0),
-                    "End" => Some(nav_ids.len() - 1),
-                    _ => None,
-                };
-                if let Some(ni) = next {
-                    let target_id = nav_ids[ni].clone();
-                    a.focus(Key::from(format!("{k_nav}:node-{target_id}")));
-                    if let Some(ref f) = on_sel_key {
-                        f(s, a, target_id);
+            if let Some(ref f) = self.on_hover {
+                let f = Rc::clone(f);
+                let id_c = node.id.clone();
+                card = card.on_hover_with(move |s, a, over| {
+                    if over {
+                        f(s, a, Some(id_c.clone()));
                     }
-                    true
-                } else {
-                    false
+                });
+            }
+            let nav = Rc::clone(&nav);
+            let k_nav = k.clone();
+            let id_nav = node.id.clone();
+            let depth = item.depth;
+            let select = self.on_select.clone();
+            let first_child = layouts
+                .iter()
+                .find(|l| l.parent_id.as_deref() == Some(node.id.as_str()))
+                .map(|l| l.id.clone());
+            card = card.on_key_with(move |s, a, ev: &KeyEvent| {
+                let (parent_of, by_depth) = &*nav;
+                let row_ids = &by_depth[depth];
+                let at = row_ids.iter().position(|x| *x == id_nav).unwrap_or(0);
+                let target = match ev.key.as_str() {
+                    "ArrowUp" => parent_of.get(&id_nav).cloned(),
+                    "ArrowDown" => first_child.clone(),
+                    "ArrowRight" => row_ids.get(at + 1).cloned(),
+                    "ArrowLeft" => at.checked_sub(1).and_then(|i| row_ids.get(i).cloned()),
+                    "Home" => by_depth.first().and_then(|r| r.first().cloned()),
+                    "End" => by_depth.last().and_then(|r| r.last().cloned()),
+                    _ => return false,
+                };
+                if let Some(id) = target {
+                    a.focus(Key::from(format!("{k_nav}:node-{id}")));
+                    if let Some(f) = &select {
+                        f(s, a, id);
+                    }
                 }
+                true
             });
-
             canvas = canvas.child(pressable(t, card, false));
 
             if item.child_count > 0 && self.on_toggle.is_some() {
-                let pill_w = 34.0f32;
-                let pill_h = 18.0f32;
-                let pill_x = pad_x + item.rect.x + (item.rect.w - pill_w) * 0.5;
-                let pill_y = pad_y + item.rect.y + item.rect.h - pill_h * 0.5;
-                let toggle_label = if item.collapsed {
-                    format!("Expand {} ({} reports)", node.name, item.child_count)
-                } else {
-                    format!("Collapse {} ({} reports)", node.name, item.child_count)
-                };
-                let badge_text = if item.collapsed {
-                    format!("+{}", item.child_count)
-                } else {
-                    format!("{}", item.child_count)
-                };
+                let pill_h = 20.0f32;
+                let open = !item.collapsed;
                 let mut toggle_btn = row()
                     .key(format!("{k}:toggle-{}", node.id))
                     .role(Role::Button)
-                    .label(toggle_label)
-                    .expanded(!item.collapsed)
+                    .label(if self.labels.toggle.is_empty() {
+                        node.name.clone()
+                    } else {
+                        format!("{} {}", self.labels.toggle, node.name)
+                    })
+                    .expanded(open)
                     .absolute()
-                    .left(pill_x)
-                    .top(pill_y)
-                    .w(pill_w)
+                    .start(pad_x + item.rect.x + item.rect.w * 0.5 - 20.0)
+                    .top(pad_y + item.rect.y + item.rect.h - pill_h * 0.5)
+                    .w(40.0)
                     .h(pill_h)
                     .radius(t.radii.pill)
-                    .fill(if item.collapsed { c.accent } else { c.raised })
-                    .hover_fill(hover_surface(
-                        t,
-                        if item.collapsed { c.accent } else { c.raised },
-                    ))
-                    .pressed_fill(held_surface(
-                        t,
-                        if item.collapsed { c.accent } else { c.raised },
-                    ))
+                    .fill(c.raised)
+                    .hover_fill(hover_surface(t, c.raised))
+                    .pressed_fill(held_surface(t, c.raised))
                     .border(
-                        1.0,
-                        if item.collapsed {
-                            c.accent
+                        LINE_W,
+                        if on_path {
+                            c.accent.with_alpha(0.45)
                         } else {
                             c.line_strong
                         },
                     )
                     .align(Align::Center)
                     .justify(Justify::Center)
-                    .gap(2.0)
+                    .gap(3.0)
+                    .animate(expand_spring())
+                    .child(disclosure_chevron(open, 10.0, c.text_muted))
                     .child(
-                        icon(if item.collapsed {
-                            Builtin::ChevronRight
-                        } else {
-                            Builtin::ChevronDown
-                        })
-                        .size(9.0)
-                        .color(if item.collapsed {
-                            c.on_accent
-                        } else {
-                            c.text_muted
-                        })
-                        .el(),
-                    )
-                    .child(
-                        text(badge_text)
+                        text(item.child_count.to_string())
                             .family(Family::Mono)
                             .font_size(t.text.xs.size)
                             .weight(t.text.weight.semibold)
-                            .color(if item.collapsed {
-                                c.on_accent
-                            } else {
-                                c.text_body
-                            })
+                            .color(c.text_body)
+                            .tabular_nums()
                             .wrap(false),
                     );
-                if !reduced {
-                    toggle_btn = toggle_btn.animate(quick(t));
-                }
                 if let Some(ref f) = self.on_toggle {
                     let cb = Rc::clone(f);
                     let nid = node.id.clone();
@@ -631,42 +687,28 @@ impl<S: 'static> OrgChart<S> {
             }
         }
 
-        let summary = sel_id
-            .and_then(|id| nodes_by_id.get(id))
-            .map(|n| format!("{} · {}", n.name, n.role))
-            .unwrap_or_else(|| format!("{} visible nodes", layouts.len()));
-
-        col()
+        let mut chart = col()
             .key(self.key)
             .role(Role::Tree)
             .label(self.label)
             .w_full()
-            .gap(8.0)
             .child(
-                row()
-                    .w_full()
-                    .align(Align::Center)
-                    .justify(Justify::SpaceBetween)
-                    .child(
-                        text(summary)
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_muted),
-                    )
-                    .child(
-                        text(format!("{} people", nodes_by_id.len()))
-                            .family(Family::Mono)
-                            .font_size(t.text.xs.size)
-                            .color(c.text_muted),
-                    ),
-            )
-            .child(
-                row()
-                    .w_full()
-                    .justify(Justify::Center)
-                    .scroll_x()
-                    .child(canvas),
-            )
+                row().key(scroll_key).w_full().scroll_x().child(
+                    // Centred while it fits, from its start when it scrolls.
+                    row()
+                        .w(canvas_w.max(view_w))
+                        .justify(Justify::Center)
+                        .child(canvas),
+                ),
+            );
+        if let Some(f) = self.on_hover {
+            chart = chart.on_hover_with(move |s, a, over| {
+                if !over {
+                    f(s, a, None);
+                }
+            });
+        }
+        chart
     }
 }
 

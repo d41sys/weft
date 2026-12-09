@@ -95,10 +95,11 @@ settle
 expect geo-map-note text = "Selected region sin"
 snapshot forms_data-geo-map-light
 
-# OrgChart: select a person, fold a branch and open it again.
+# OrgChart: select a person, light a line of reports, fold a branch and open it again.
 press nav:/data/org-chart
 settle
 expect page-org-chart w > 600
+expect-a11y org-chart-demo:node-eng name = "Marcus Chen, VP Engineering, 3 direct reports"
 press org-chart-demo:node-des
 settle
 expect org-chart-note text = "Selected des"
@@ -110,15 +111,34 @@ press org-chart-demo:toggle-eng
 settle
 expect org-chart-note text = "Expanded eng"
 expect org-chart-demo:node-gpu w > 50
+hover org-chart-demo:node-a11y
+settle
 snapshot forms_data-org-chart-light
+move 5000 5000
+settle
 
+# TraceWaterfall: fold a span's children and open them again, select a span, read a bar.
 press nav:/data/trace-waterfall
 settle
 expect page-trace-waterfall w > 600
+press trace-waterfall-demo:toggle:diff
+settle
+expect trace-waterfall-note text = "Folded diff"
+expect-missing trace-waterfall-demo:span:keys
+press trace-waterfall-demo:toggle:diff
+settle
+expect trace-waterfall-note text = "Opened diff"
+expect trace-waterfall-demo:span:keys h > 10
 press trace-waterfall-demo:span:metal
 settle
 expect trace-waterfall-note text = "Selected span metal"
+expect trace-waterfall-demo:detail:metal h > 10
+hover trace-waterfall-demo:span:text
+settle
+expect trace-waterfall-demo:readout w > 40
 snapshot forms_data-trace-waterfall-light
+move 5000 5000
+settle
 
 # JsonViewer: open the array, fold the object.
 press nav:/data/json-viewer
@@ -135,10 +155,17 @@ expect json-viewer-note text = "Folded $.metrics"
 expect-missing json-viewer-demo:$.metrics:kids
 snapshot forms_data-json-viewer-light
 
-# LogViewer: a level chip, then a search, then back.
+# LogViewer: copy a line, a level chip, then a search, then back.
 press nav:/data/log-viewer
 settle
 expect page-log-viewer w > 600
+hover log-viewer-demo:line:3
+settle
+press log-viewer-demo:copy:3
+settle
+expect log-viewer-note text = "Copied line 4"
+expect-clipboard 15:04:10.128 Warn layout Flex item clamped to min_w
+move 5000 5000
 press log-viewer-demo:lvl:err
 settle
 expect log-viewer-note text = "Level: Error"
@@ -155,8 +182,10 @@ snapshot forms_data-log-viewer-light
 press nav:/data/diff
 settle
 expect page-diff w > 600
-expect diff-counts text = "+10 -2"
+expect diff-demo:added text = "+10"
+expect diff-demo:removed text = "−2"
 expect-a11y diff-demo role = list
+expect diff-demo:top h > 10
 expect-a11y diff-demo:fold20 name = "6 unchanged lines"
 press diff-demo:fold20
 settle

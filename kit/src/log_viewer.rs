@@ -1,16 +1,19 @@
-//! Structured streaming [`LogViewer`]: severity filter chips (`ALL`, `INFO`, `WARN`, `ERROR`),
-//! live text
-//! search, timestamps, line numbers, and color-coded log lines.
+//! Structured streaming [`LogViewer`]: severity filter chips, live text search, timestamps, line
+//! numbers and colour-coded lines whose text can be selected across lines and copied, with a
+//! button on each line that copies it.
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Family, Key, Role, col, row, text, text_field};
+use weft::{
+    Act, Align, Builtin, Color, ColorExt, CopySep, Cx, El, Family, Key, Role, col, row, text,
+    text_field,
+};
 
-use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::button::{Button, ButtonSize, ButtonVariant, CopyButton};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::{Handler, tone_tint};
+use crate::look::{Handler, hover, quick, tone_tint};
 use crate::tag::Tag;
 
 /// Severity level of a [`LogEntry`].
@@ -113,6 +116,9 @@ pub struct LogViewer<S> {
     height: f32,
     on_level: Option<Handler<S, Option<LogLevel>>>,
     on_query: Option<Handler<S, String>>,
+    copy_label: Option<String>,
+    copied: Option<usize>,
+    on_copy: Option<Handler<S, usize>>,
 }
 
 impl<S: 'static> LogViewer<S> {
@@ -126,6 +132,9 @@ impl<S: 'static> LogViewer<S> {
             height: 200.0,
             on_level: None,
             on_query: None,
+            copy_label: None,
+            copied: None,
+            on_copy: None,
         }
     }
 
@@ -156,6 +165,26 @@ impl<S: 'static> LogViewer<S> {
     /// Called when the search query changes.
     pub fn on_query(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
         self.on_query = Some(Rc::new(f));
+        self
+    }
+
+    /// Gives each line a button, shown while the pointer is on the line, named `words`, that
+    /// copies the line as text.
+    pub fn copy_label(mut self, words: impl Into<String>) -> Self {
+        self.copy_label = Some(words.into());
+        self
+    }
+
+    /// The entry (its place in the entries, from 0) whose line was just copied: its button
+    /// shows a check.
+    pub fn copied(mut self, entry: Option<usize>) -> Self {
+        self.copied = entry;
+        self
+    }
+
+    /// Runs with the entry's place after its line was copied.
+    pub fn on_copy(mut self, f: impl Fn(&mut S, &mut Act, usize) + 'static) -> Self {
+        self.on_copy = Some(Rc::new(f));
         self
     }
 
@@ -228,10 +257,13 @@ impl<S: 'static> LogViewer<S> {
                     .shrink(0.0),
             );
 
+        // The text of the lines can be selected across lines with the pointer and copied
+        // (Cmd/Ctrl+C), a line to a line.
         let mut list_body = col()
             .w_full()
             .h(self.height)
             .scroll_y()
+            .selectable()
             .pad_xy(t.spacing.s2, t.spacing.s2)
             .gap(3.0);
 
@@ -246,55 +278,90 @@ impl<S: 'static> LogViewer<S> {
         } else {
             for (idx, e) in matched {
                 let tone = e.level.tone();
-                list_body = list_body.child(
-                    row()
-                        .w_full()
-                        .pad_xy(6.0, 3.0)
-                        .gap(t.spacing.s2)
-                        .align(Align::Center)
-                        .radius(t.radii.small)
-                        .fill(if e.level == LogLevel::Error {
-                            tone_tint(t, Tone::Danger)
-                        } else {
-                            Color::TRANSPARENT
-                        })
-                        .child(
-                            text(format!("{:>3}", idx + 1))
-                                .family(Family::Mono)
-                                .font_size(t.text.xs.size)
-                                .color(c.text_muted)
-                                .w(22.0)
-                                .shrink(0.0),
-                        )
-                        .child(
-                            text(e.timestamp.clone())
-                                .family(Family::Mono)
-                                .font_size(t.text.xs.size)
-                                .color(c.text_muted)
-                                .shrink(0.0),
-                        )
-                        .child(
-                            Tag::new(e.level.tag())
-                                .tone(tone)
-                                .build(cx)
-                                .w(44.0)
-                                .justify(weft::Justify::Center),
-                        )
-                        .child(
-                            text(e.target.clone())
-                                .family(Family::Mono)
-                                .font_size(t.text.xs.size)
-                                .color(c.text_muted)
-                                .shrink(0.0),
-                        )
-                        .child(
-                            text(e.message.clone())
-                                .family(Family::Mono)
-                                .font_size(t.text.xs.size)
-                                .color(c.text_strong)
-                                .grow(1.0),
-                        ),
-                );
+                let rest = if e.level == LogLevel::Error {
+                    tone_tint(t, Tone::Danger)
+                } else {
+                    Color::TRANSPARENT
+                };
+                let mut line = row()
+                    .key(format!("{key_str}:line:{idx}"))
+                    .w_full()
+                    .min_h(28.0)
+                    .pad_xy(6.0, 2.0)
+                    .gap(t.spacing.s2)
+                    .align(Align::Center)
+                    .radius(t.radii.small)
+                    .fill(rest)
+                    .hover_fill(if e.level == LogLevel::Error {
+                        tone_tint(t, Tone::Danger).mix(c.danger, 0.06)
+                    } else {
+                        hover(t)
+                    })
+                    .copy_after(CopySep::Line)
+                    .child(
+                        text(format!("{:>3}", idx + 1))
+                            .family(Family::Mono)
+                            .font_size(t.text.xs.size)
+                            .color(c.text_muted)
+                            .w(22.0)
+                            .shrink(0.0)
+                            .unselectable(),
+                    )
+                    .child(
+                        text(e.timestamp.clone())
+                            .family(Family::Mono)
+                            .font_size(t.text.xs.size)
+                            .color(c.text_muted)
+                            .shrink(0.0),
+                    )
+                    .child(
+                        Tag::new(e.level.tag())
+                            .tone(tone)
+                            .build(cx)
+                            .w(44.0)
+                            .justify(weft::Justify::Center),
+                    )
+                    .child(
+                        text(e.target.clone())
+                            .family(Family::Mono)
+                            .font_size(t.text.xs.size)
+                            .color(c.text_muted)
+                            .shrink(0.0),
+                    )
+                    .child(
+                        text(e.message.clone())
+                            .family(Family::Mono)
+                            .font_size(t.text.xs.size)
+                            .color(c.text_strong)
+                            .grow(1.0),
+                    );
+                if let Some(words) = &self.copy_label {
+                    let payload = format!(
+                        "{} {} {} {}",
+                        e.timestamp,
+                        e.level.tag(),
+                        e.target,
+                        e.message
+                    );
+                    let mut copy = CopyButton::new(
+                        format!("{key_str}:copy:{idx}"),
+                        words.clone(),
+                        payload,
+                        self.copied == Some(idx),
+                    )
+                    .size(ButtonSize::XSmall);
+                    if let Some(f) = &self.on_copy {
+                        let f = Rc::clone(f);
+                        copy = copy.on_copy(move |s, a| f(s, a, idx));
+                    }
+                    let copy = copy.build(cx).unselectable();
+                    line = line.child(if self.copied == Some(idx) {
+                        copy
+                    } else {
+                        copy.show_on_hover().animate(quick(t))
+                    });
+                }
+                list_body = list_body.child(line);
             }
         }
 

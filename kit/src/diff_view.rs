@@ -8,15 +8,15 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cursor, Cx, El, Key, Role, Span, Theme, col, icon, list, rich, row,
-    span, text,
+    Act, Align, Builtin, Color, ColorExt, CopySep, Cursor, Cx, El, Family, Justify, Key, Role,
+    Span, Theme, col, el, icon, list, rich, row, span, text,
 };
 use weft_md::highlight::{Kind, Token};
 
 use crate::card::{CardStyle, card_frame};
-use crate::diff::{Aligned, Comment, DiffData, DiffMode, DiffModel, Side, VRow};
+use crate::diff::{Aligned, Comment, DiffData, DiffMode, DiffModel, Hunk, Side, VRow};
 use crate::divider::Divider;
-use crate::look::{Handler, Press, Pressing, hover, hover_surface};
+use crate::look::{Handler, Press, Pressing, expand_row, hover, hover_surface};
 
 /// The words the diff says, which the app gives (the kit has none of its own): what tools are told
 /// about a row, and what a fold says.
@@ -28,8 +28,9 @@ pub struct DiffLabels {
     pub removed: String,
     /// What a line that is the same in both is called; may be empty.
     pub unchanged: String,
-    /// The name of the number of a line, which opens a comment on it.
-    pub comment: String,
+    /// The name of the number of a line (from 1), which opens a comment on it ("Comment on line
+    /// 12"); by default the number.
+    pub comment: Rc<dyn Fn(usize) -> String>,
     /// What a fold of this many unchanged lines says ("12 unchanged lines").
     pub folded: Rc<dyn Fn(usize) -> String>,
 }
@@ -40,7 +41,7 @@ impl Default for DiffLabels {
             added: String::new(),
             removed: String::new(),
             unchanged: String::new(),
-            comment: String::new(),
+            comment: Rc::new(|n| n.to_string()),
             folded: Rc::new(|n| n.to_string()),
         }
     }
@@ -54,10 +55,14 @@ const CHAR_W: f32 = 0.62;
 
 /// A diff of the two texts of a [`DiffModel`], shown in the model's mode.
 ///
-/// The rows scroll up and down, and along when a line is wider than the view. A fold is a button:
-/// pressing it shows the lines. With [`on_comment`](Diff::on_comment) the number of a line is a
-/// button that tells the app which line a comment is wanted on; the app adds it to the model
-/// ([`DiffModel::add_comment`]) and it shows under the line.
+/// The rows scroll up and down, and along when a line is wider than the view. Each run of shown
+/// lines is headed by where it is in the two texts (`@@ -18,7 +18,8 @@`). A fold is a button:
+/// pressing it unfolds the lines from its place. The text can be selected across lines and
+/// copied. With [`on_comment`](Diff::on_comment) the number of a line is a button that tells the
+/// app which line a comment is wanted on; the app adds it to the model
+/// ([`DiffModel::add_comment`]) and it shows under the line. With a [`title`](Diff::title) the diff
+/// has a header: the name, the lines added and taken out, and the app's
+/// [`actions`](Diff::actions).
 pub struct Diff<S> {
     key: Key,
     label: String,
@@ -69,6 +74,10 @@ pub struct Diff<S> {
     labels: DiffLabels,
     height: Option<f32>,
     on_comment: Option<CommentFn<S>>,
+    unfolded: Option<std::ops::Range<usize>>,
+    counts: (usize, usize),
+    title: Option<String>,
+    actions: Vec<El<S>>,
 }
 
 impl<S: 'static> Diff<S> {
@@ -91,7 +100,24 @@ impl<S: 'static> Diff<S> {
             labels: DiffLabels::default(),
             height: None,
             on_comment: None,
+            unfolded: model.unfolded.clone(),
+            counts: model.counts(),
+            title: None,
+            actions: Vec::new(),
         }
+    }
+
+    /// Gives the diff a header with this name (the file's), the number of lines added and taken
+    /// out, and the actions.
+    pub fn title(mut self, words: impl Into<String>) -> Self {
+        self.title = Some(words.into());
+        self
+    }
+
+    /// Adds an element (a button, a control) at the end of the header.
+    pub fn actions(mut self, action: El<S>) -> Self {
+        self.actions.push(action);
+        self
     }
 
     /// Sets the localized labels used for rows, comments, and folded stretches.
@@ -145,15 +171,16 @@ impl<S: 'static> Diff<S> {
             row_h,
             gutter_w,
             half_w,
+            unfolded: self.unfolded,
         });
-        let (keys, build) = (Rc::clone(&shared), Rc::clone(&shared));
+        let (keys, build, copy) = (Rc::clone(&shared), Rc::clone(&shared), Rc::clone(&shared));
         let rows = Rc::clone(&self.rows);
         let est = Rc::clone(&self.rows);
         let mut view = list(
             shared.key.clone(),
             rows.len(),
             move |i| keys.row_key(rows[i]),
-            move |_: &S, cx: &Cx, i| build.row(cx, build.rows[i]),
+            move |_: &S, cx: &Cx, i| build.row(cx, i),
         )
         .role(Role::List)
         .label(self.label)
@@ -162,12 +189,92 @@ impl<S: 'static> Diff<S> {
             _ => row_h,
         })
         .scroll()
+        .selectable()
+        // A copy of rows that are not built has their text as built rows give it.
+        .row_text(move |_: &S, i| copy.row_copy(i))
         .focusable()
         .focus_ring(t.colors.focus_ring);
         if let Some(h) = self.height {
             view = view.h(h);
         }
-        view
+        let Some(title) = self.title else {
+            return view;
+        };
+        let c = &t.colors;
+        // The frame does not clip, so the list's focus ring, drawn outside the list, shows: the
+        // head and the list round their own corners inside the frame's border.
+        let inner = (t.radii.medium - 1.0).max(0.0);
+        let view = view.radius_corners([0.0, 0.0, inner, inner]);
+        let (added, removed) = self.counts;
+        let count = |part: &str, words: String, color: Color| {
+            text(words)
+                .key(format!("{}:{part}", shared.key))
+                .family(Family::Mono)
+                .font_size(t.text.sm.size)
+                .weight(t.text.weight.semibold)
+                .color(color)
+                .tabular_nums()
+                .wrap(false)
+        };
+        // Five blocks split as the lines are, as a review tool shows them.
+        let total = (added + removed).max(1) as f32;
+        let green = ((added as f32 / total) * 5.0).round() as usize;
+        let red = (((removed as f32 / total) * 5.0).round() as usize).min(5 - green);
+        let mut blocks = row().gap(2.0).a11y_hidden(true);
+        for i in 0..5 {
+            let fill = if i < green {
+                t.code.added
+            } else if i < green + red {
+                t.code.removed
+            } else {
+                c.line_strong
+            };
+            blocks = blocks.child(el().w(8.0).h(8.0).radius(2.0).fill(fill));
+        }
+        let mut head = row()
+            .key(format!("{}:head", shared.key))
+            .w_full()
+            .min_h(44.0)
+            .pad_xy(t.spacing.s3, t.spacing.s2)
+            .gap(t.spacing.s3)
+            .align(Align::Center)
+            .fill(c.sunken)
+            .radius_corners([inner, inner, 0.0, 0.0])
+            .child(
+                text(title)
+                    .family(Family::Mono)
+                    .font_size(t.text.sm.size)
+                    .weight(t.text.weight.semibold)
+                    .color(c.text_strong)
+                    .max_lines(1)
+                    .min_w(0.0)
+                    .shrink(1.0),
+            )
+            .child(
+                row()
+                    .key(format!("{}:counts", shared.key))
+                    .gap(t.spacing.s2)
+                    .align(Align::Center)
+                    .shrink(0.0)
+                    .child(count("added", format!("+{added}"), t.code.added))
+                    .child(count(
+                        "removed",
+                        format!("\u{2212}{removed}"),
+                        t.code.removed,
+                    ))
+                    .child(blocks),
+            )
+            .child(el().grow(1.0));
+        for a in self.actions {
+            head = head.child(a);
+        }
+        col()
+            .w_full()
+            .border(1.0, c.line)
+            .radius(t.radii.medium)
+            .child(head)
+            .child(Divider::horizontal().build(cx))
+            .child(view)
     }
 }
 
@@ -190,6 +297,8 @@ struct View<S> {
     gutter_w: f32,
     /// The width a column of the code needs for its longest line.
     half_w: f32,
+    /// The rows a fold just opened, which unfold from its place.
+    unfolded: Option<std::ops::Range<usize>>,
 }
 
 /// How a line is tinted.
@@ -275,6 +384,7 @@ impl<S: 'static> View<S> {
         match r {
             VRow::Line(a) => format!("{k}:{}.{}", n(a.old), n(a.new)),
             VRow::Fold { start, .. } => format!("{k}:fold{start}"),
+            VRow::Hunk(_) => format!("{k}:top"),
             VRow::Note(i) => format!("{k}:note{}", self.comments[i].id),
         }
     }
@@ -351,11 +461,7 @@ impl<S: 'static> View<S> {
         match (&self.on_comment, line) {
             (Some(h), Some(l)) => {
                 let h = Rc::clone(h);
-                let comment_label = if self.labels.comment.is_empty() {
-                    format!("Comment on line {}", l + 1)
-                } else {
-                    self.labels.comment.clone()
-                };
+                let comment_label = (self.labels.comment)(l + 1);
                 cell.key(format!(
                     "{row_key}:{}",
                     if side == Side::Old { "o" } else { "n" }
@@ -454,11 +560,40 @@ impl<S: 'static> View<S> {
         words
     }
 
-    fn row(self: &Rc<Self>, cx: &Cx, r: VRow) -> El<S> {
+    /// What row `i` copies, built or not: the code of its line (the two halves of a split row a
+    /// tab apart), a comment's author and words, and nothing for a fold or a header.
+    fn row_copy(&self, i: usize) -> String {
+        // An empty line is built as a space.
+        let code = |side, l| match self.text_of(side, l) {
+            "" => " ".to_string(),
+            s => s.to_string(),
+        };
+        match self.rows[i] {
+            VRow::Fold { .. } | VRow::Hunk(_) => String::new(),
+            VRow::Note(n) => {
+                let c = &self.comments[n];
+                format!("{}\n\n{}", c.author, c.body)
+            }
+            VRow::Line(a) => match (self.mode, a.old, a.new) {
+                (DiffMode::Split, Some(o), Some(n)) => {
+                    format!("{}\t{}", code(Side::Old, o), code(Side::New, n))
+                }
+                (_, _, Some(n)) => code(Side::New, n),
+                (_, Some(o), None) => code(Side::Old, o),
+                (_, None, None) => String::new(),
+            },
+        }
+    }
+
+    fn row(self: &Rc<Self>, cx: &Cx, i: usize) -> El<S> {
         let t = cx.theme();
+        let r = self.rows[i];
         let key = self.row_key(r);
-        match r {
-            VRow::Fold { start, count } => self.fold(t, key, start, count),
+        let built = match r {
+            VRow::Fold {
+                start, count, hunk, ..
+            } => self.fold(t, key, start, count, hunk),
+            VRow::Hunk(h) => self.hunk_row(t, key, h),
             VRow::Note(i) => self.note(cx, key, i),
             VRow::Line(a) => {
                 let label = self.line_label(a);
@@ -466,8 +601,53 @@ impl<S: 'static> View<S> {
                     DiffMode::Unified => self.unified_row(t, &key, a),
                     DiffMode::Split => self.split_row(cx, &key, a),
                 };
-                row.key(key).role(Role::ListItem).label(label)
+                row.key(key)
+                    .role(Role::ListItem)
+                    .label(label)
+                    .copy_after(CopySep::Line)
             }
+        };
+        // The lines a fold opened unfold from its place; every row slides to its new one.
+        let unfold = self
+            .unfolded
+            .as_ref()
+            .filter(|u| u.contains(&i))
+            .map(|u| (i - u.start) as f32 * self.row_h);
+        expand_row(built, unfold)
+    }
+
+    /// Where a run of lines is in the two texts, as a patch heads it.
+    fn hunk_text(t: &Theme, h: Hunk) -> El<S> {
+        text(format!(
+            "@@ -{},{} +{},{} @@",
+            h.old_start, h.old_len, h.new_start, h.new_len
+        ))
+        .family(Family::Mono)
+        .font_size(t.text.xs.size)
+        .color(t.colors.text_muted)
+        .wrap(false)
+    }
+
+    /// The header of the run at the top, which no fold comes before. Like a fold, it stays out of
+    /// a copy.
+    fn hunk_row(&self, t: &Theme, key: String, h: Hunk) -> El<S> {
+        row()
+            .key(key)
+            .h(self.row_h + 6.0)
+            .min_w(self.fold_w())
+            .w_full()
+            .pad_start(self.gutter_w * self.gutters() + MARK_W)
+            .align(Align::Center)
+            .fill(t.colors.sunken)
+            .unselectable()
+            .child(Self::hunk_text(t, h))
+    }
+
+    /// How many columns of numbers a row has before its mark.
+    fn gutters(&self) -> f32 {
+        match self.mode {
+            DiffMode::Unified => 2.0,
+            DiffMode::Split => 1.0,
         }
     }
 
@@ -517,16 +697,29 @@ impl<S: 'static> View<S> {
         row()
             .min_h(self.row_h)
             .w_full()
-            .child(self.half(t, key, Side::Old, a.old, left_tint))
+            .child(
+                self.half(t, key, Side::Old, a.old, left_tint)
+                    .copy_after(CopySep::Tab),
+            )
             .child(Divider::vertical().build(cx))
             .child(self.half(t, key, Side::New, a.new, right_tint))
     }
 
-    fn fold(self: &Rc<Self>, t: &Theme, key: String, start: usize, count: usize) -> El<S> {
+    /// A stretch of unchanged lines folded away: a button that unfolds them, which heads the
+    /// run of lines after it. It does not zoom when pressed: it is a row of the list.
+    fn fold(
+        self: &Rc<Self>,
+        t: &Theme,
+        key: String,
+        start: usize,
+        count: usize,
+        hunk: Option<Hunk>,
+    ) -> El<S> {
         let c = &t.colors;
         let words = (self.labels.folded)(count);
         let this = Rc::clone(self);
-        row()
+        let tint = c.sunken.mix(c.accent, 0.05);
+        let mut fold = row()
             .key(key)
             .role(Role::Button)
             .label(words.clone())
@@ -534,22 +727,39 @@ impl<S: 'static> View<S> {
             .h(self.row_h + 6.0)
             .min_w(self.fold_w())
             .w_full()
-            .gap(t.spacing.s2)
-            .pad_start(self.gutter_w)
+            .gap(t.spacing.s3)
+            .pad_end(t.spacing.s3)
             .align(Align::Center)
-            .fill(c.sunken)
-            .hover_fill(hover_surface(t, c.sunken))
+            .fill(tint)
+            .hover_fill(hover_surface(t, tint))
             .cursor(Cursor::Pointer)
             .focusable()
             .focus_ring(c.focus_ring)
+            .unselectable()
             .on_press_with(move |s, _| (this.get_mut)(s).expand(start))
             .child(
-                icon(Builtin::ChevronDown)
-                    .size(12.0)
-                    .color(c.text_muted)
-                    .el(),
-            )
-            .child(text(words).font_size(t.text.sm.size).color(c.text_muted))
+                row()
+                    .w(self.gutter_w * self.gutters() + MARK_W)
+                    .h_full()
+                    .shrink(0.0)
+                    .justify(Justify::Center)
+                    .align(Align::Center)
+                    .child(
+                        icon(Builtin::ChevronsUpDown)
+                            .size(14.0)
+                            .color(c.text_muted)
+                            .el(),
+                    ),
+            );
+        if let Some(h) = hunk {
+            fold = fold.child(Self::hunk_text(t, h));
+        }
+        fold.child(
+            text(words)
+                .font_size(t.text.xs.size)
+                .color(c.text_muted)
+                .wrap(false),
+        )
     }
 
     /// A comment, under its line: in the column of its side when the diff is split.

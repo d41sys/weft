@@ -1040,6 +1040,51 @@ fn slice_window(s: &str, start: usize, max_bytes: usize) -> &str {
     &s[start..end]
 }
 
+/// The lines of `code` where a raw danger fill has white ink after it in the same statement,
+/// however the colour's path is written (`Color::WHITE`, `weft::Color::WHITE`).
+fn white_on_danger_lines(code: &str) -> Vec<usize> {
+    let white_ink = |chain: &str| {
+        chain.match_indices(".color(").any(|(i, call)| {
+            let arg = chain[i + call.len()..].split(')').next().unwrap_or("");
+            arg.trim().ends_with("Color::WHITE")
+        })
+    };
+    let mut out = Vec::new();
+    for fill in [
+        ".fill(c.danger)",
+        ".fill(colors.danger)",
+        ".fill(t.colors.danger)",
+    ] {
+        let mut from = 0;
+        while let Some(pos) = code[from..].find(fill) {
+            let start = from + pos;
+            let window = slice_window(code, start, 1200);
+            let statement = window.split(';').next().unwrap_or(window);
+            if white_ink(statement) {
+                out.push(code[..start].lines().count());
+            }
+            from = start + fill.len();
+        }
+    }
+    out
+}
+
+#[test]
+fn the_white_on_danger_check_reads_a_qualified_white_far_from_the_fill() {
+    let pill = format!(
+        "row()\n    .fill(c.danger)\n{}    .child(text(x).color(weft::Color::WHITE));\n",
+        "    .center()\n".repeat(40)
+    );
+    assert_eq!(white_on_danger_lines(&pill), [2]);
+    let safe = "row().fill(c.danger);\ntext(x).color(Color::WHITE);\n";
+    assert!(
+        white_on_danger_lines(safe).is_empty(),
+        "another statement's ink is not the fill's"
+    );
+    let fixed = "row().fill(solid_danger_fill(t)).child(text(x).color(Color::WHITE));";
+    assert!(white_on_danger_lines(fixed).is_empty());
+}
+
 #[test]
 fn strip_comments_and_slice_window_preserve_utf8_and_string_literals() {
     let src = r##"
@@ -1365,17 +1410,9 @@ fn common_ui_bug_source_invariants() {
             sel_scan = &code[sel_off..];
         }
 
-        // 4. No Color::WHITE directly inside .fill(c.danger) badges (WCAG 2.1 AA)
-        let mut d_scan = code.as_str();
-        let mut d_off = 0usize;
-        while let Some(pos) = d_scan.find(".fill(c.danger)") {
-            let start = d_off + pos;
-            if slice_window(&code, start, 260).contains(".color(Color::WHITE)") {
-                let line_no = code[..start].lines().count();
-                white_on_raw_danger.push(format!("{rel}:{line_no}"));
-            }
-            d_off = start + ".fill(c.danger)".len();
-            d_scan = &code[d_off..];
+        // 4. No Color::WHITE ink on a raw danger fill (WCAG 2.1 AA)
+        for line_no in white_on_danger_lines(&code) {
+            white_on_raw_danger.push(format!("{rel}:{line_no}"));
         }
 
         // 5. Inspect text(...) builder chains for WCAG AA violations
@@ -2594,6 +2631,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "app_patterns",
                 "board",
                 "calendar",
+                "calendar_schedule",
                 "chat_ui",
                 "form",
                 "fieldset",

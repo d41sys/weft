@@ -1,4 +1,4 @@
-generic @0,0,1100,900
+generic @0,0,1100,900 hov
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft kit"
@@ -161,7 +161,7 @@ generic @0,0,1100,900
      text @31,2143,188,16 t="Blocks"
      image @227,2144,14,14 deco
     generic #nav:group:blocks:wrap @21,2169,230,0
- generic #content @272,12,816,876
+ generic #content @272,12,816,876 hov
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Data / OrgChart"
    radiogroup #theme @950,14,94,32 lb="Appearance"
@@ -174,10 +174,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,612
-    generic #page-org-chart @280,68,800,596
+   generic @272,60,816,654 hov
+    generic #page-org-chart @280,68,800,638 hov
      generic @280,68,800,92
       heading @280,68,800,34 t="OrgChart"
       text @280,110,800,22 t="A top-down organization chart with selectable people and folding branches."
@@ -185,74 +185,109 @@ generic @0,0,1100,900
        generic @280,140,42.23,20
         text @289,143,24.23,14 t="Data"
        text @330.23,142,94.28,16 t="weft_kit::OrgChart"
-     generic #org-chart-basic @280,184,800,480
+     generic #org-chart-basic @280,184,800,522 hov
       generic @301,205,758,42
        heading @301,205,758,22 t="A team tree"
-       text @301,229,758,18 t="A tidy top-down tree; a branch folds under its head."
-      generic @301,259,758,336
-       generic @301,259,758,336
-        tree #org-chart-demo @301,259,758,306 lb="Organization"
-         generic @301,259,758,14
-          text @301,259,141.96,14 t="Clara Lindqvist · VP Design"
-          text @1013.53,259,45.47,14 t="6 people"
-         generic @301,281,758,284 sc=0,0,0,0 end
-          generic @399,281,562,284
-           image @399,281,562,284 deco trim_end=1 trim_start=0
-           image @399,281,562,284 deco trim_end=1 trim_start=0
-           button #org-chart-demo:node-ceo @595,291,170,64 lb="Elena Rostova, Chief Executive, 2 direct reports" tab
-            generic @606,309,28,28
-             text @613.08,316,13.84,14 t="ER"
-            generic @643,299,111,48
-             text @643,299,111,16 t="Elena Rostova"
-             text @643,317,111,14 t="Chief Executive"
-             text @643,333,111,14 t="EXEC"
-           button #org-chart-demo:toggle-ceo @663,346,34,18 lb="Collapse Elena Rostova (2 reports)" tab
-            image @671.07,350.5,9,9 deco
-            text @682.07,348,6.85,14 t="2"
-           button #org-chart-demo:node-eng @503,385,170,64 lb="Marcus Chen, VP Engineering, 2 direct reports" tab
-            generic @514,403,28,28
-             text @518.87,410,18.25,14 t="MC"
-            generic @551,393,111,48
-             text @551,393,111,16 t="Marcus Chen"
-             text @551,411,111,14 t="VP Engineering"
-             text @551,427,111,14 t="CORE"
-           button #org-chart-demo:toggle-eng @571,440,34,18 lb="Collapse Marcus Chen (2 reports)" tab
-            image @579.07,444.5,9,9 deco
-            text @590.07,442,6.85,14 t="2"
-           button #org-chart-demo:node-gpu @411,479,170,64 lb="Sora Sato, Graphics Lead" tab
-            generic @422,497,28,28
-             text @428.85,504,14.31,14 t="SS"
-            generic @459,487,111,48
-             text @459,487,111,16 t="Sora Sato"
-             text @459,505,111,14 t="Graphics Lead"
-             text @459,521,111,14 t="METAL"
-           button #org-chart-demo:node-a11y @595,479,170,64 lb="Nadia Al-Mansoor, A11y Lead" tab
-            generic @606,497,28,28
-             text @611.82,504,16.35,14 t="NA"
-            generic @643,487,111,48
-             text @643,487,111,16 t="Nadia Al-Mansoor"
-             text @643,505,111,14 t="A11y Lead"
-             text @643,521,111,14 t="ACCESS"
-           button #org-chart-demo:node-des @779,385,170,64 lb="Clara Lindqvist, VP Design, 1 direct reports" tab
-            generic @790.5,403,28,28
-             text @797.34,410,14.32,14 t="CL"
-            generic @827.5,393,110,48
-             text @827.5,393,110,16 t="Clara Lindqvist"
-             text @827.5,411,110,14 t="VP Design"
-             text @827.5,427,110,14 t="SYSTEMS"
-           button #org-chart-demo:toggle-des @847,440,34,18 lb="Collapse Clara Lindqvist (1 reports)" tab
-            image @856.17,444.5,9,9 deco
-            text @867.17,442,4.65,14 t="1"
-           button #org-chart-demo:node-tok @779,479,170,64 lb="Tomasz Nowak, Design Tokens" tab
-            generic @790,497,28,28
-             text @796.19,504,15.61,14 t="TN"
-            generic @827,487,111,48
-             text @827,487,111,16 t="Tomasz Nowak"
-             text @827,505,111,14 t="Design Tokens"
-             text @827,521,111,14 t="CRAFT"
-        text #org-chart-note @301,577,758,18 t="Expanded eng"
-      generic #org-chart-basic:code @301,607,758,36
-       button #org-chart-basic:code:header @301,607,758,36 lb="Code" tab
-        image #org-chart-basic:code:header:chevron @313,618,14,14 deco
-        text @335,617,712,16 t="Code"
-       generic #org-chart-basic:code:wrap @301,643,758,0
+       text @301,229,758,18 t="A tidy top-down tree; the line of reports from the person in hand up to the root is lit, and a branch folds into its manager."
+      generic @301,259,758,326 hov
+       generic @301,259,758,326 hov
+        tree #org-chart-demo @301,259,758,296 lb="Organization" hov
+         generic #org-chart-demo:scroll @301,259,758,296 hov sc=0,0,6,0 end
+          generic @301,259,764,296 hov
+           generic #org-chart-demo:canvas @301,259,764,296 hov
+            generic #org-chart-demo:edge-gpu:up0 @588.5,433,1,18.5
+            generic #org-chart-demo:edge-gpu:along0 @400.5,450.5,189,1
+            generic #org-chart-demo:edge-gpu:down0 @400.5,450.5,1,18.5
+            generic #org-chart-demo:edge-text:up0 @588.5,433,1,18.5
+            generic #org-chart-demo:edge-text:along0 @588.5,450.5,189,1
+            generic #org-chart-demo:edge-text:down0 @776.5,450.5,1,18.5
+            generic #org-chart-demo:edge-des:up0 @682.5,333,1,18.5
+            generic #org-chart-demo:edge-des:along0 @682.5,350.5,283,1
+            generic #org-chart-demo:edge-des:down0 @964.5,350.5,1,18.5
+            generic #org-chart-demo:edge-tok:up0 @964.5,433,1,18.5
+            generic #org-chart-demo:edge-tok:along0 @964.5,450.5,1,1
+            generic #org-chart-demo:edge-tok:down0 @964.5,450.5,1,18.5
+            generic #org-chart-demo:edge-eng:up1 @682.5,333,1,18.5
+            generic #org-chart-demo:edge-eng:along1 @588.5,350.5,95,1
+            generic #org-chart-demo:edge-eng:down1 @588.5,350.5,1,18.5
+            generic #org-chart-demo:edge-a11y:up1 @588.5,433,1,18.5
+            generic #org-chart-demo:edge-a11y:along1 @588.5,450.5,1,1
+            generic #org-chart-demo:edge-a11y:down1 @588.5,450.5,1,18.5
+            treeitem #org-chart-demo:node-ceo @595,269,176,64 lb="Elena Rostova, Chief Executive, 2 direct reports" tab
+             image @606,285,32,32 lb="Elena Rostova"
+              generic @606,285,32,32
+               text @614.35,293.5,15.3,15 t="ER"
+             generic @648,278,112,46
+              text @648,278,112,16 t="Elena Rostova"
+              text @648,295,112,14 t="Chief Executive"
+              text @648,310,112,14 t="EXEC"
+            button #org-chart-demo:toggle-ceo @663,323,40,20 lb="Reports of Elena Rostova" tab
+             image @672.94,328,10,10 deco
+             text @685.94,326,7.12,14 t="2"
+            treeitem #org-chart-demo:node-eng @501,369,176,64 lb="Marcus Chen, VP Engineering, 3 direct reports" tab
+             image @512,385,32,32 lb="Marcus Chen"
+              generic @512,385,32,32
+               text @517.91,393.5,20.18,15 t="MC"
+             generic @554,378,112,46
+              text @554,378,112,16 t="Marcus Chen"
+              text @554,395,112,14 t="VP Engineering"
+              text @554,410,112,14 t="CORE"
+            button #org-chart-demo:toggle-eng @569,423,40,20 lb="Reports of Marcus Chen" tab
+             image @578.94,428,10,10 deco
+             text @591.94,426,7.12,14 t="3"
+            treeitem #org-chart-demo:node-gpu @313,469,176,64 lb="Sora Sato, Graphics Lead" tab
+             image @324,485,32,32 lb="Sora Sato"
+              generic @324,485,32,32
+               text @332.09,493.5,15.82,15 t="SS"
+             generic @366,478,112,46
+              text @366,478,112,16 t="Sora Sato"
+              text @366,495,112,14 t="Graphics Lead"
+              text @366,510,112,14 t="METAL"
+            treeitem #org-chart-demo:node-a11y @501,469,176,64 lb="Nadia Al-Mansoor, A11y Lead" hov tab
+             image @512,485,32,32 lb="Nadia Al-Mansoor"
+              generic @512,485,32,32
+               text @518.96,493.5,18.08,15 t="NA"
+             generic @554,478,112,46 hov
+              text @554,478,112,16 t="Nadia Al-Mansoor"
+              text @554,495,112,14 t="A11y Lead" hov
+              text @554,510,112,14 t="ACCESS"
+            treeitem #org-chart-demo:node-text @689,469,176,64 lb="Jonas Berg, Text Lead" tab
+             image @700,485,32,32 lb="Jonas Berg"
+              generic @700,485,32,32
+               text @708.47,493.5,15.06,15 t="JB"
+             generic @742,478,112,46
+              text @742,478,112,16 t="Jonas Berg"
+              text @742,495,112,14 t="Text Lead"
+              text @742,510,112,14 t="TYPE"
+            treeitem #org-chart-demo:node-des @877,369,176,64 lb="Clara Lindqvist, VP Design, 1 direct reports" tab
+             image @888,385,32,32 lb="Clara Lindqvist"
+              generic @888,385,32,32
+               text @896.08,393.5,15.84,15 t="CL"
+             generic @930,378,112,46
+              text @930,378,112,16 t="Clara Lindqvist"
+              text @930,395,112,14 t="VP Design"
+              text @930,410,112,14 t="SYSTEMS"
+            button #org-chart-demo:toggle-des @945,423,40,20 lb="Reports of Clara Lindqvist" tab
+             image @954.94,428,10,10 deco
+             text @967.94,426,7.12,14 t="1"
+            treeitem #org-chart-demo:node-tok @877,469,176,64 lb="Tomasz Nowak, Design Tokens" tab
+             image @888,485,32,32 lb="Tomasz Nowak"
+              generic @888,485,32,32
+               text @895.37,493.5,17.26,15 t="TN"
+             generic @930,478,112,46
+              text @930,478,112,16 t="Tomasz Nowak"
+              text @930,495,112,14 t="Design Tokens"
+              text @930,510,112,14 t="CRAFT"
+        text #org-chart-note @301,567,758,18 t="Expanded eng"
+      generic @301,597,758,40
+       generic @301,597,758,18
+        text @301,597,7.31,18 t="•"
+        text @316.31,597,742.69,18 t="The arrows walk the tree: up to the manager, down to the first report, along the level."
+       generic @301,619,758,18
+        text @301,619,7.31,18 t="•"
+        text @316.31,619,742.69,18 t="Every connector and card edge is one stroke; the lit line is the accent."
+      generic #org-chart-basic:code @301,649,758,36
+       button #org-chart-basic:code:header @301,649,758,36 lb="Code" tab
+        image #org-chart-basic:code:header:chevron @313,660,14,14 deco
+        text @335,659,712,16 t="Code"
+       generic #org-chart-basic:code:wrap @301,685,758,0

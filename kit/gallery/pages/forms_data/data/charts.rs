@@ -1,19 +1,18 @@
 //! Charts: bars, lines, pies, radars, funnels, candles, stacks, diverging bars, treemaps,
-//! heatmaps, contribution calendars, Gantt charts and the month schedule.
+//! heatmaps, contribution calendars and Gantt charts.
 
 use weft::{Cx, El, col};
 use weft_kit::{
-    BarChart, BarPoint, Button, ButtonSize, ButtonVariant, CalendarEvent, CalendarLabels,
-    CalendarSchedule, Candle, CandlestickChart, ContributionCalendar, DivergingBars, DivergingItem,
-    FunnelChart, FunnelStage, GanttChart, GanttTask, Heatmap, HeatmapRow, LineBarChart,
-    LineBarPoint, LineChart, LineSeries, LineSpan, PieChart, PieLabels, PieSlice, RadarChart,
-    RadarSeries, Segmented, StackedBar, StackedBarChart, StackedSeries, Tone, Treemap, TreemapTile,
-    ValueFormat, toggle_hidden,
+    BarChart, BarPoint, Button, ButtonSize, ButtonVariant, Candle, CandlestickChart,
+    ContributionCalendar, DivergingBars, DivergingItem, FunnelChart, FunnelStage, GanttChart,
+    GanttTask, Heatmap, HeatmapRow, LineBarChart, LineBarPoint, LineChart, LineSeries, LineSpan,
+    PieChart, PieLabels, PieSlice, RadarChart, RadarSeries, Segmented, StackedBar, StackedBarChart,
+    StackedSeries, Tone, Treemap, TreemapTile, ValueFormat, toggle_hidden,
 };
 
 use super::{st, variants};
 use crate::App;
-use crate::doc::{DocPage, Example, MONTHS, WEEKDAYS, note, say, with_note};
+use crate::doc::{DocPage, Example, note, say, with_note};
 
 pub fn bar_chart(s: &App, cx: &Cx) -> El<App> {
     let d = &s.forms_data.data;
@@ -1155,56 +1154,6 @@ pub fn gantt_chart(s: &App, cx: &Cx) -> El<App> {
 .on_select(|s: &mut App, _, id| s.task = Some(id))
 .build(cx)"#,
             ),
-        )
-        .build(s, cx)
-}
-
-/// English month and weekday names for the schedule.
-fn calendar_labels() -> CalendarLabels {
-    CalendarLabels::new(MONTHS, WEEKDAYS)
-        .navigation("Previous month", "Next month")
-        .today("Today")
-        .no_events("Nothing planned")
-}
-
-pub fn calendar_schedule(s: &App, cx: &Cx) -> El<App> {
-    let d = &s.forms_data.data;
-    let events = [
-        CalendarEvent::new(4, "Design token review", "10:00", Tone::Accent),
-        CalendarEvent::new(4, "Metal profiling", "14:30", Tone::Success),
-        CalendarEvent::new(9, "Accessibility audit", "11:00", Tone::Warning),
-        CalendarEvent::new(12, "Release candidate cut", "16:00", Tone::Danger),
-        CalendarEvent::new(18, "v0.2 launch", "09:00", Tone::Success),
-        CalendarEvent::new(22, "Office hours", "17:00", Tone::Accent),
-    ];
-    let chart = CalendarSchedule::new("calendar-schedule-demo", 2026, 12, d.calendar_day, events)
-        .labels(&calendar_labels())
-        .summary("6 events")
-        .on_select_day(|s: &mut App, _, day| {
-            st(s).calendar_day = day;
-            say(s, "calendar-schedule", format!("Selected Dec {day}"));
-        })
-        .build(cx);
-    DocPage::of("calendar-schedule")
-        .once_ui("modules/calendar")
-        .example(
-            Example::new(
-                "calendar-schedule-basic",
-                "A month of events",
-                with_note(cx, chart, note(s, cx, "calendar-schedule", "Click a day.")),
-            )
-            .description("A dot per event in its day; the selected day lists its events.")
-            .code(
-                r#"CalendarSchedule::new("schedule", 2026, 12, s.day, [
-    CalendarEvent::new(4, "Design token review", "10:00", Tone::Accent),
-    CalendarEvent::new(12, "Release candidate cut", "16:00", Tone::Danger),
-])
-.labels(&labels) // CalendarLabels::new(months, weekdays)
-.summary("6 events")
-.on_select_day(|s: &mut App, _, day| s.day = day)
-.build(cx)"#,
-            )
-            .note("Without labels the months are written as numbers; give it the app's own words."),
         )
         .build(s, cx)
 }
