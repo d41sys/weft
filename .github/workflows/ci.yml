@@ -9,11 +9,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: Swatinem/rust-cache@v2
-      - run: cargo fmt --all --check
-      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - run: bash scripts/check-security.sh
-      - run: cargo test --workspace --locked
-      - run: cargo run -p weft --example hello --locked -- --script core/scripts/hello.weft
+      # The same gate as `make check` on a Mac.
+      - run: make check
       # The app: a release build in a bundle, signed ad hoc.
       - run: scripts/bundle-macos.sh
       - uses: actions/upload-artifact@v4
