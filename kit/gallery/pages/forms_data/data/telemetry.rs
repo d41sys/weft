@@ -1,11 +1,11 @@
 //! Telemetry and spatial views: petals, token usage, endpoint health, the rotation ruler, the
-//! section preview, the world map, the org chart and the trace waterfall.
+//! section preview and the world map.
 
 use weft::{Cx, El};
 use weft_kit::{
     ApiHealthMonitor, ContextAttachment, GeoArc, GeoMap, GeoPin, GeoPoint, HealthCheck,
-    HealthState, OrgChart, OrgNode, PetalChart, PetalSlice, RotationRuler, SectionPreview,
-    TokenDay, TokenModel, TokenUsageChart, Tone, TraceSpan, TraceWaterfall,
+    HealthState, PetalChart, PetalSlice, RotationRuler, SectionPreview, TokenDay, TokenModel,
+    TokenUsageChart, Tone,
 };
 
 use super::st;
@@ -346,140 +346,6 @@ pub fn geo_map(s: &App, cx: &Cx) -> El<App> {
                     .build(cx),
             )
             .code(r#"GeoMap::new("offices", "Offices").size(480.0, 200.0).graticule(true).pins(pins).build(cx)"#),
-        )
-        .build(s, cx)
-}
-
-pub fn org_chart(s: &App, cx: &Cx) -> El<App> {
-    let d = &s.forms_data.data;
-    let root = OrgNode::new("ceo", "Elena Rostova", "Chief Executive")
-        .department("EXEC")
-        .tone(Tone::Accent)
-        .child(
-            OrgNode::new("eng", "Marcus Chen", "VP Engineering")
-                .department("CORE")
-                .tone(Tone::Success)
-                .child(
-                    OrgNode::new("gpu", "Sora Sato", "Graphics Lead")
-                        .department("METAL")
-                        .tone(Tone::Accent),
-                )
-                .child(
-                    OrgNode::new("a11y", "Nadia Al-Mansoor", "A11y Lead")
-                        .department("ACCESS")
-                        .tone(Tone::Warning),
-                ),
-        )
-        .child(
-            OrgNode::new("des", "Clara Lindqvist", "VP Design")
-                .department("SYSTEMS")
-                .tone(Tone::Warning)
-                .child(
-                    OrgNode::new("tok", "Tomasz Nowak", "Design Tokens")
-                        .department("CRAFT")
-                        .tone(Tone::Success),
-                ),
-        );
-    let chart = OrgChart::new("org-chart-demo", "Organization", root)
-        .node_size(170.0, 64.0)
-        .gaps(14.0, 30.0)
-        .selected(d.org.clone())
-        .collapsed(d.org_collapsed.iter().cloned())
-        .on_select(|s: &mut App, _, id| {
-            say(s, "org-chart", format!("Selected {id}"));
-            st(s).org = Some(id);
-        })
-        .on_toggle(|s: &mut App, _, id| {
-            let d = st(s);
-            let words = if let Some(i) = d.org_collapsed.iter().position(|x| *x == id) {
-                d.org_collapsed.remove(i);
-                format!("Expanded {id}")
-            } else {
-                d.org_collapsed.push(id.clone());
-                format!("Collapsed {id}")
-            };
-            say(s, "org-chart", words);
-        })
-        .build(cx);
-    DocPage::of("org-chart")
-        .example(
-            Example::new(
-                "org-chart-basic",
-                "A team tree",
-                with_note(
-                    cx,
-                    chart,
-                    note(s, cx, "org-chart", "Click a person, or fold a branch."),
-                ),
-            )
-            .description("A tidy top-down tree; a branch folds under its head.")
-            .code(
-                r#"let root = OrgNode::new("ceo", "Elena Rostova", "Chief Executive")
-    .department("EXEC")
-    .child(OrgNode::new("eng", "Marcus Chen", "VP Engineering").tone(Tone::Success));
-OrgChart::new("org", "Organization", root)
-    .node_size(170.0, 64.0)
-    .gaps(14.0, 30.0)
-    .selected(s.person.clone())
-    .collapsed(s.folded.iter().cloned())
-    .on_select(|s: &mut App, _, id| s.person = Some(id))
-    .on_toggle(|s: &mut App, _, id| toggle(&mut s.folded, id))
-    .build(cx)"#,
-            ),
-        )
-        .build(s, cx)
-}
-
-pub fn trace_waterfall(s: &App, cx: &Cx) -> El<App> {
-    let d = &s.forms_data.data;
-    let spans = vec![
-        TraceSpan::new("req", "frame.render", 0, 0.0, 2.39)
-            .service("weft")
-            .tone(Tone::Accent),
-        TraceSpan::new("diff", "tree.reconcile", 1, 0.08, 0.34)
-            .service("core")
-            .tone(Tone::Success),
-        TraceSpan::new("text", "text.shape", 1, 0.42, 0.62)
-            .service("coretext")
-            .tone(Tone::Warning),
-        TraceSpan::new("layout", "taffy.compute", 1, 1.04, 0.46)
-            .service("layout")
-            .tone(Tone::Accent),
-        TraceSpan::new("metal", "metal.encode", 1, 1.50, 0.78)
-            .service("gpu")
-            .tone(Tone::Success),
-        TraceSpan::new("present", "drawable.present", 2, 2.12, 0.27)
-            .service("display")
-            .tone(Tone::Danger),
-    ];
-    let chart = TraceWaterfall::new("trace-waterfall-demo", spans)
-        .label_width(200.0)
-        .selected(d.trace.clone())
-        .on_select(|s: &mut App, _, id| {
-            say(s, "trace-waterfall", format!("Selected span {id}"));
-            st(s).trace = Some(id);
-        })
-        .build(cx);
-    DocPage::of("trace-waterfall")
-        .example(
-            Example::new(
-                "trace-waterfall-basic",
-                "A trace",
-                with_note(cx, chart, note(s, cx, "trace-waterfall", "Click a span.")),
-            )
-            .description(
-                "Spans indented by depth, each bar placed by its start and duration on a ruler.",
-            )
-            .code(
-                r#"TraceWaterfall::new("trace", vec![
-    TraceSpan::new("req", "frame.render", 0, 0.0, 2.39).service("weft"),
-    TraceSpan::new("text", "text.shape", 1, 0.42, 0.62).service("coretext").tone(Tone::Warning),
-])
-.label_width(200.0)
-.selected(s.span.clone())
-.on_select(|s: &mut App, _, id| s.span = Some(id))
-.build(cx)"#,
-            ),
         )
         .build(s, cx)
 }

@@ -231,6 +231,12 @@ pub fn log_viewer(s: &App, cx: &Cx) -> El<App> {
         say(s, "log-viewer", words);
     })
     .on_query(|s: &mut App, _, q| st(s).log_query = q)
+    .copy_label("Copy line")
+    .copied(d.log_copied)
+    .on_copy(|s: &mut App, _, i| {
+        st(s).log_copied = Some(i);
+        say(s, "log-viewer", format!("Copied line {}", i + 1));
+    })
     .build(cx);
     DocPage::of("log-viewer")
         .example(
@@ -243,7 +249,7 @@ pub fn log_viewer(s: &App, cx: &Cx) -> El<App> {
                     .child(viewer)
                     .child(note(s, cx, "log-viewer", "Pick a level or search.")),
             )
-            .description("Lines coloured by level; the chips filter by level and the field keeps the lines that match.")
+            .description("Lines coloured by level; the chips filter by level and the field keeps the lines that match. Drag across lines to select them, or copy one line from its button.")
             .code(
                 r#"LogViewer::new("logs", [
     LogEntry::new("15:04:10.012", LogLevel::Info, "metal", "Command queue ready"),
@@ -254,8 +260,13 @@ pub fn log_viewer(s: &App, cx: &Cx) -> El<App> {
 .height(240.0)
 .on_level(|s: &mut App, _, level| s.level = level)
 .on_query(|s: &mut App, _, q| s.query = q)
+.copy_label("Copy line")
+.copied(s.copied)
+.on_copy(|s: &mut App, _, i| s.copied = Some(i))
 .build(cx)"#,
-            ),
+            )
+            .note("The text is selectable: a drag selects across lines and Cmd/Ctrl+C copies them, a line to a line.")
+            .note("The copy button of a line shows while the pointer is on it, and a check once it has copied."),
         )
         .build(s, cx)
 }
@@ -263,7 +274,6 @@ pub fn log_viewer(s: &App, cx: &Cx) -> El<App> {
 pub fn diff(s: &App, cx: &Cx) -> El<App> {
     let d = &s.forms_data.data;
     let t = cx.theme();
-    let (added, removed) = d.diff.counts();
     let mode = Segmented::new("diff-mode", "Layout", ["One column", "Two columns"])
         .selected(Some(d.diff.mode() as usize))
         .on_select(|s: &mut App, _, i| {
@@ -280,6 +290,8 @@ pub fn diff(s: &App, cx: &Cx) -> El<App> {
         &d.diff,
         |s: &mut App| &mut s.forms_data.data.diff,
     )
+    .title("src/cache.rs")
+    .actions(mode)
     .height(420.0)
     .labels(DiffLabels {
         added: "Added".into(),
@@ -306,18 +318,6 @@ pub fn diff(s: &App, cx: &Cx) -> El<App> {
         );
     })
     .build(cx);
-    let head = row()
-        .w_full()
-        .gap(t.spacing.s3)
-        .align(Align::Center)
-        .child(mode)
-        .child(
-            Text::new(format!("+{added} -{removed}"))
-                .mono(true)
-                .ink(TextInk::Muted)
-                .build(cx)
-                .key("diff-counts"),
-        );
     DocPage::of("diff")
         .example(
             Example::new(
@@ -326,14 +326,15 @@ pub fn diff(s: &App, cx: &Cx) -> El<App> {
                 col()
                     .w_full()
                     .gap(t.spacing.s3)
-                    .child(head)
                     .child(view)
                     .child(note(s, cx, "diff", "Click a line number to comment.")),
             )
-            .description("Added and removed lines with the words that changed, unchanged runs folded, in one column or two.")
+            .description("Added and removed lines with the words that changed, each run headed by where it is, unchanged runs folded, in one column or two.")
             .code(
                 r#"// state: let diff = DiffModel::new(OLD, NEW).language("rs");
 Diff::new("diff", "Changes to cache.rs", &s.diff, |s: &mut App| &mut s.diff)
+    .title("src/cache.rs") // a header with the lines added and taken out
+    .actions(layout_switch)
     .height(420.0)
     .labels(labels)
     .on_comment(|s: &mut App, _, (side, line)| {
@@ -343,7 +344,8 @@ Diff::new("diff", "Changes to cache.rs", &s.diff, |s: &mut App| &mut s.diff)
 // s.diff.set_mode(DiffMode::Split) shows it in two columns"#,
             )
             .note("The model owns the folds and the comments, so the view keeps them as it rebuilds.")
-            .note("A fold opens on a press; the keyboard walks the lines as a list."),
+            .note("A fold unfolds its lines from its place on a press; the keyboard walks the lines as a list.")
+            .note("The text is selectable across lines; the numbers and marks stay out of a copy."),
         )
         .build(s, cx)
 }

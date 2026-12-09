@@ -1,5 +1,5 @@
 # Data, charts: bars, lines, pies, radars, funnels, candles, stacks, diverging bars, treemaps,
-# heatmaps, contribution calendars, Gantt charts and the month schedule.
+# heatmaps, contribution calendars, Gantt charts and the week schedule.
 #
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/forms_data-data-charts.weft
 
@@ -150,7 +150,11 @@ snapshot forms_data-gantt-chart-light
 press nav:/data/calendar-schedule
 settle
 expect page-calendar-schedule w > 600
-press calendar-schedule-demo:d12
+press calendar-schedule-demo:ev:tokens
 settle
-expect calendar-schedule-note text = "Selected Dec 12"
+expect calendar-schedule-note text = "Selected Design token review"
+expect calendar-schedule-demo:now w > 50
 snapshot forms_data-calendar-schedule-light
+press calendar-schedule-view:1
+settle
+expect-a11y calendar-schedule-view:1 states contains checked
