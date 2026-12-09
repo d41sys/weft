@@ -20,6 +20,9 @@ pub(crate) struct PathSpec {
     pub path: Arc<Path>,
     /// The part of the path's space that fills the content box; the path's own box when `None`.
     pub view: Option<Rect>,
+    /// The view is stretched over the whole content box, each axis on its own, and the line
+    /// keeps its width in px (`view_box_stretched`).
+    pub stretch: bool,
     pub fill: Option<PathPaint>,
     pub rule: FillRule,
     pub stroke: Option<StrokeSpec>,
@@ -65,7 +68,11 @@ impl PathSpec {
     /// How far the drawing may reach past the content box, in px at a box that is `inner`.
     pub(crate) fn reach(&self, inner: Rect) -> f32 {
         let Some(st) = &self.stroke else { return 0.0 };
-        let k = fit(self.view(), inner).map_or(1.0, |(s, _)| s);
+        let k = if self.stretch {
+            1.0
+        } else {
+            fit(self.view(), inner).map_or(1.0, |(s, _)| s)
+        };
         let miter = if st.join == Join::Miter {
             st.miter_limit.max(1.5)
         } else {
@@ -112,8 +119,18 @@ fn paint_of(p: &PathPaint, inner: Rect) -> Paint {
 /// The command that draws the path of `spec` in `inner`, the content box of its element, with
 /// `trim` of its line drawn.
 pub(crate) fn command(spec: &PathSpec, inner: Rect, trim: (f32, f32)) -> Option<Cmd> {
-    let (s, at) = fit(spec.view(), inner)?;
-    let transform = Transform::scale(s, s).then(&Transform::translate(at.x, at.y));
+    // A stretched path is moved into the box point by point, so the line is drawn at its own
+    // width in px however far each axis is stretched.
+    let (path, transform) = if spec.stretch {
+        let xf = stretch(spec.view(), inner)?;
+        (Arc::new(spec.path.transformed(&xf)), Transform::IDENTITY)
+    } else {
+        let (s, at) = fit(spec.view(), inner)?;
+        (
+            Arc::clone(&spec.path),
+            Transform::scale(s, s).then(&Transform::translate(at.x, at.y)),
+        )
+    };
     let fill = spec.fill.as_ref().map(|p| PathFill {
         paint: paint_of(p, inner),
         rule: spec.rule,
@@ -138,7 +155,7 @@ pub(crate) fn command(spec: &PathSpec, inner: Rect, trim: (f32, f32)) -> Option<
         return None;
     }
     Some(Cmd::Path {
-        path: Arc::clone(&spec.path),
+        path,
         transform,
         fill,
         stroke,
@@ -190,6 +207,7 @@ pub fn path<S>(path: Path) -> El<S> {
         rule: FillRule::NonZero,
         stroke: None,
         trim: (0.0, 1.0),
+        stretch: false,
     }));
     e
 }
@@ -306,6 +324,17 @@ impl<S> El<S> {
     #[track_caller]
     pub fn view_box(mut self, view: Rect) -> Self {
         self.path_spec().view = Some(view);
+        self
+    }
+
+    /// The part of the path's space stretched over the whole content box, each axis on its
+    /// own, so the element can take any size (`w_full`); the line keeps its width in px. A
+    /// chart that fills the width of its card draws its lines this way.
+    #[track_caller]
+    pub fn view_box_stretched(mut self, view: Rect) -> Self {
+        let spec = self.path_spec();
+        spec.view = Some(view);
+        spec.stretch = true;
         self
     }
 

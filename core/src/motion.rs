@@ -158,6 +158,7 @@ pub struct Transition {
     pub(crate) opacity: f32,
     pub(crate) offset: Point,
     pub(crate) scale: f32,
+    pub(crate) draw: f32,
 }
 
 impl Transition {
@@ -168,6 +169,7 @@ impl Transition {
             opacity: 1.0,
             offset: Point::ZERO,
             scale: 1.0,
+            draw: 1.0,
         }
     }
 
@@ -191,6 +193,14 @@ impl Transition {
     /// The scale, about the centre, while away.
     pub fn scale(mut self, scale: f32) -> Transition {
         self.scale = scale;
+        self
+    }
+
+    /// How much of a path's line is drawn while away, 0 to 1, from its start (see
+    /// `El::trim`): an `enter` of `draw(0.0)` draws the line in as it comes, an `exit` of it
+    /// takes the line back.
+    pub fn draw(mut self, share: f32) -> Transition {
+        self.draw = share;
         self
     }
 }
@@ -609,6 +619,8 @@ pub(crate) struct Away {
     pub opacity: f32,
     pub offset: Point,
     pub scale: f32,
+    /// The share of a path's line that is drawn.
+    pub draw: f32,
 }
 
 impl Away {
@@ -616,6 +628,7 @@ impl Away {
         opacity: 1.0,
         offset: Point::ZERO,
         scale: 1.0,
+        draw: 1.0,
     };
 
     /// The look `t` names. Under reduced motion only the fade is kept: an element that comes
@@ -625,6 +638,7 @@ impl Away {
             opacity: t.opacity.clamp(0.0, 1.0),
             offset: if reduced { Point::ZERO } else { t.offset },
             scale: if reduced { 1.0 } else { t.scale.max(0.0) },
+            draw: t.draw.clamp(0.0, 1.0),
         }
     }
 }
@@ -654,6 +668,7 @@ pub(crate) struct Anim {
     away_dx: Chan,
     away_dy: Chan,
     away_scale: Chan,
+    away_draw: Chan,
 }
 
 impl Anim {
@@ -680,6 +695,7 @@ impl Anim {
             away_dx: Chan::new(away.offset.x, EPS_PX),
             away_dy: Chan::new(away.offset.y, EPS_PX),
             away_scale: Chan::new(away.scale, EPS_UNIT),
+            away_draw: Chan::new(away.draw, EPS_UNIT),
         }
     }
 
@@ -713,6 +729,7 @@ impl Anim {
         self.away_dx.go(away.offset.x, motion, Move, reduced);
         self.away_dy.go(away.offset.y, motion, Move, reduced);
         self.away_scale.go(away.scale, motion, Move, reduced);
+        self.away_draw.go(away.draw, motion, Fade, reduced);
     }
 
     /// Reduced motion was switched on: what moves jumps, what fades is shortened.
@@ -748,6 +765,7 @@ impl Anim {
             &mut self.away_opacity,
             &mut self.trim_start,
             &mut self.trim_end,
+            &mut self.away_draw,
         ] {
             f(c, Class::Fade);
         }
@@ -804,6 +822,7 @@ impl Anim {
             &self.away_dx,
             &self.away_dy,
             &self.away_scale,
+            &self.away_draw,
         ]
         .into_iter()
         .chain(&self.radius)
@@ -818,6 +837,7 @@ impl Anim {
             &self.away_dx,
             &self.away_dy,
             &self.away_scale,
+            &self.away_draw,
         ]
         .iter()
         .any(|c| c.running())
@@ -869,9 +889,11 @@ impl Anim {
         self.text.get()
     }
 
-    /// The part of the length of a path's line that is drawn, as it is moving.
+    /// The part of the length of a path's line that is drawn, as it is moving: the share an
+    /// entering or leaving node has drawn is taken from its start.
     pub fn trim(&self) -> (f32, f32) {
-        (self.trim_start.value, self.trim_end.value)
+        let (start, end) = (self.trim_start.value, self.trim_end.value);
+        (start, start + (end - start) * self.away_draw.value)
     }
 }
 
