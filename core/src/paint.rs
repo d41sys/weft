@@ -991,17 +991,43 @@ fn node(
                 ink = ink.with_alpha(ink.a * 0.5);
             }
         }
-        let colors = match &p.para.spans {
+        let mut colors = match &p.para.spans {
             Some(spans) => rich::run_colors(spans, ink),
             None => Arc::from([ink]),
         };
         let editing = field.filter(|&(f, _)| ctx.focus == Some(f)).map(|(f, st)| {
+            let props = nodes[f].props.field.as_deref();
             (
                 st,
-                nodes[f].props.field.as_deref().is_some_and(|f| f.read_only),
+                props.is_some_and(|f| f.read_only),
+                props
+                    .and_then(|f| f.caret)
+                    .unwrap_or(ctx.theme.colors.text_strong),
             )
         });
-        if let Some((st, _)) = editing {
+        // A field whose text is drawn clear (an editor that draws its text under it) still
+        // shows what an input method composes, and the line under it: in the caret's colour,
+        // or the strongest text when that is clear too.
+        let mut composing_ink = ink;
+        if let Some((st, _, caret_ink)) = editing
+            && p.part == Part::Text
+            && ink.a == 0.0
+            && let Some(range) = st.buf.preedit_range()
+        {
+            composing_ink = if caret_ink.a > 0.0 {
+                caret_ink
+            } else {
+                ctx.theme.colors.text_strong
+            };
+            // `field::part_els` makes the composition a run of its own, after the text before
+            // it.
+            let mut runs = colors.to_vec();
+            if let Some(c) = runs.get_mut(usize::from(range.start > 0)) {
+                *c = composing_ink;
+            }
+            colors = runs.into();
+        }
+        if let Some((st, _, _)) = editing {
             selection(st, layout, origin, ctx.theme.colors.selection, cmds);
         }
         if let Some(range) = &n.selected
@@ -1046,18 +1072,11 @@ fn node(
                 cmds,
             );
         }
-        if let Some((st, read_only)) = editing {
-            composition(st, layout, origin, ink, cmds);
+        if let Some((st, read_only, caret_ink)) = editing {
+            composition(st, layout, origin, composing_ink, cmds);
             if !read_only {
                 let empty = p.part == Part::Placeholder;
-                caret(
-                    st,
-                    layout,
-                    origin,
-                    empty,
-                    ctx.theme.colors.text_strong,
-                    cmds,
-                );
+                caret(st, layout, origin, empty, caret_ink, cmds);
             }
         }
         rich::paint_over(nodes, i, look.text, (dx, dy), cmds);

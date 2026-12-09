@@ -215,6 +215,44 @@ fn marked_text_over_committed_letters_is_one_change_when_it_is_kept() {
 }
 
 #[test]
+fn a_clear_field_shows_its_composition_without_revealing_the_surrounding_text() {
+    let mut rt = Runtime::new(
+        (),
+        |_, cx| {
+            col()
+                .child(
+                    text_field("clear")
+                        .w(240.0)
+                        .value("a--b")
+                        .color(Color::TRANSPARENT)
+                        .caret_color(Color::TRANSPARENT),
+                )
+                .child(
+                    text(
+                        cx.composing("clear")
+                            .map_or_else(String::new, |c| format!("{}:{:?}", c.text, c.over)),
+                    )
+                    .key("composing"),
+                )
+        },
+        (320.0, 100.0),
+        1.0,
+        false,
+    );
+    assert!(rt.focus("clear"));
+    assert!(rt.ime_marked("に", 1..1, Some(1..3)));
+    let strong = rt.theme().colors.text_strong;
+    assert!(rt.frame().cmds.iter().any(|cmd| {
+        matches!(cmd, weft_gfx::Cmd::Text { colors, .. }
+            if colors.as_ref() == [Color::TRANSPARENT, strong, Color::TRANSPARENT])
+    }));
+    assert_eq!(rt.ime_text(0..99).unwrap().0, "aにb");
+    assert!(rt.tree().to_string().contains("に:1..3"));
+    assert!(rt.ime_cancel());
+    assert!(!rt.tree().to_string().contains("に:1..3"));
+}
+
+#[test]
 fn marked_text_that_is_given_up_leaves_the_letters_it_stood_for() {
     let mut rt = rt();
     focus(&mut rt, "line");

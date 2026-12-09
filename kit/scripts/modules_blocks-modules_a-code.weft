@@ -58,7 +58,16 @@ focus code-editor-main:input
 key End cmd
 type // done
 settle
-expect code-editor-count text = "5 lines, 76 characters"
+expect code-editor-count text = "9 lines, 162 characters"
+# The caret beside a bracket marks its pair; the caret's line is tinted.
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key ArrowUp
+key End
+key ArrowLeft
+settle
+expect code-editor-main:active w > 100
 snapshot modules_blocks-code-editor-light
 
 press nav:/modules/terminal

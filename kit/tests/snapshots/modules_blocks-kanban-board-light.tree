@@ -236,8 +236,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,564
-    generic #page-kanban-board @280,68,800,548
+   generic @272,60,816,775
+    generic #page-kanban-board @280,68,800,759
      generic @280,68,800,92
       heading @280,68,800,34 t="KanbanBoard"
       text @280,110,800,22 t="Columns of cards that move along a workflow."
@@ -245,91 +245,110 @@ generic @0,0,1100,900
        generic @280,140,63.6,20
         text @289,143.5,45.6,13 t="Modules"
        text @351.6,142,142.8,16 t="weft_kit::KanbanBoard"
-     generic #kanban-board-flow @280,184,800,432
-      generic @301,205,758,42
+     generic #kanban-board-flow @280,184,800,643
+      generic @301,205,758,60
        heading @301,205,758,22 t="Workflow"
-       text @301,229,758,18 t="Columns with a tone and a count; a card moves to the next or previous column."
-      generic @301,259,758,258
-       generic @301,259,758,258
-        region #kanban-board-main @301,259,758,232 lb="Kanban board"
-         generic @301,259,244.67,232
-          generic @312,270,222.67,20
-           status @312,273,14,14 lb="To do"
-            generic @312,273,14,14
-             generic @315,276,8,8
-           text @332,273.5,173.31,13 t="To do"
-           generic @511.31,270,23.36,20
-            text @520.31,273.5,5.36,13 t="1"
-          generic #kanban-board-main:card:k2 @312,298,222.67,87
-           text @323,309,200.67,13 t="k2"
-           text @323,328,200.67,16 t="Fix the gutter width"
-           generic @323,350,200.67,24
-            generic @323,352,39.01,20
-             text @332,355.5,21.01,13 t="Bug"
-            generic @368.01,362,125.66,0
-            button #kanban-board-main:mv-r:k2 @499.67,350,24,24 lb="Move Fix the gutter width right" tab
-             image @504.67,355,14,14 deco
-         generic @557.67,259,244.67,232
-          generic @568.67,270,222.67,20
-           status @568.67,273,14,14 lb="In progress"
-            generic @568.67,273,14,14
-             generic @571.67,276,8,8
-           text @588.67,273.5,171.8,13 t="In progress"
-           generic @766.47,270,24.86,20
-            text @775.47,273.5,6.86,13 t="2"
-          generic #kanban-board-main:card:k3 @568.67,298,222.67,87
-           text @579.67,309,200.67,13 t="k3"
-           text @579.67,328,200.67,16 t="Portable goldens"
-           generic @579.67,350,200.67,24
-            generic @579.67,352,29.25,20
-             text @588.67,355.5,11.25,13 t="CI"
-            generic @614.92,362,79.41,0
-            image @700.33,352,20,20 lb="ZS"
-             generic @700.33,352,20,20
-              text @702.95,355.5,14.78,13 t="ZS"
-            button #kanban-board-main:mv-l:k3 @726.33,350,24,24 lb="Move Portable goldens left" tab
-             image @731.33,355,14,14 deco
-            button #kanban-board-main:mv-r:k3 @756.33,350,24,24 lb="Move Portable goldens right" tab
-             image @761.33,355,14,14 deco
-          generic #kanban-board-main:card:k1 @568.67,393,222.67,87
-           text @579.67,404,200.67,13 t="k1"
-           text @579.67,423,200.67,16 t="Write the map page"
-           generic @579.67,445,200.67,24
-            generic @579.67,447,45.15,20
-             text @588.67,450.5,27.15,13 t="Docs"
-            generic @630.81,457,63.52,0
-            image @700.33,447,20,20 lb="AL"
-             generic @700.33,447,20,20
-              text @703.14,450.5,14.38,13 t="AL"
-            button #kanban-board-main:mv-l:k1 @726.33,445,24,24 lb="Move Write the map page left" tab
-             image @731.33,450,14,14 deco
-            button #kanban-board-main:mv-r:k1 @756.33,445,24,24 lb="Move Write the map page right" tab
-             image @761.33,450,14,14 deco
-         generic @814.33,259,244.67,232
-          generic @825.33,270,222.67,20
-           status @825.33,273,14,14 lb="Done"
-            generic @825.33,273,14,14
-             generic @828.33,276,8,8
-           text @845.33,273.5,173.31,13 t="Done"
-           generic @1024.64,270,23.36,20
-            text @1033.64,273.5,5.36,13 t="1"
-          generic #kanban-board-main:card:k4 @825.33,298,222.67,87
-           text @836.33,309,200.67,13 t="k4"
-           text @836.33,328,200.67,16 t="Catalog tests"
-           generic @836.33,350,200.67,24
-            generic @836.33,362,144.67,0
-            image @987,352,20,20 lb="AT"
-             generic @987,352,20,20
-              text @989.88,355.5,14.24,13 t="AT"
-            button #kanban-board-main:mv-l:k4 @1013,350,24,24 lb="Move Catalog tests left" tab
-             image @1018,355,14,14 deco
-        text #kanban-board-last @301,499,758,18 t="Moved Write the map page to In progress"
-      generic @301,529,758,18
-       generic @301,529,758,18
-        text @301,529,6.06,18 t="•"
-        text @315.06,529,743.94,18 t="The board only asks; the app moves the card in its own columns."
-      generic #kanban-board-flow:code @301,559,758,36
-       button #kanban-board-flow:code:header @301,559,758,36 lb="Code" tab
-        image #kanban-board-flow:code:header:chevron @313,570,14,14 deco
-        text @335,569,712,16 t="Code"
-       generic #kanban-board-flow:code:wrap @301,595,758,0
+       text @301,229,758,36 t="Drag a card within a column or to another: it lifts, and a gap opens where it would land. Alt with the arrows moves the focused card."
+      generic @301,277,758,389
+       generic @301,277,758,389
+        region #kanban-board-main @301,277,758,363 lb="Release board"
+         list #kanban-board-main:lane:0 @301,277,244.67,363
+          generic @312,288,222.67,20
+           status @314,291,14,14 lb="To do"
+            generic @314,291,14,14
+             generic @317,294,8,8
+           text #kanban-board-main:title:0 @334,291.5,167.8,13 t="To do"
+           generic @507.8,288,24.86,20
+            text @516.8,291.5,6.86,13 t="2"
+          listitem #kanban-board-main:card:k2 @312,316,222.67,83 lb="Fix the gutter width" tab
+           text @323,327,200.67,13 t="k2"
+           text @323,346,200.67,16 t="Fix the gutter width"
+           generic @323,368,200.67,20
+            generic @323,368,39.01,20
+             text @332,371.5,21.01,13 t="Bug"
+            generic @368.01,378,155.66,0
+          listitem #kanban-board-main:card:n6 @312,407,222.67,63 lb="New card" tab
+           text @323,418,200.67,13 t="n6"
+           text @323,437,200.67,16 t="New card"
+           generic @323,459,200.67,0
+            generic @323,459,200.67,0
+          generic @312,478,222.67,111
+          button #kanban-board-main:add:0 @312,597,222.67,32 lb="Add card" tab
+           image @385.4,606,14,14 deco
+           text @405.4,605,55.87,16 t="Add card"
+         list #kanban-board-main:lane:1 @557.67,277,244.67,363
+          generic @568.67,288,222.67,20
+           status @570.67,291,14,14 lb="In progress"
+            generic @570.67,291,14,14
+             generic @573.67,294,8,8
+           text #kanban-board-main:title:1 @590.67,291.5,157.14,13 t="In progress"
+           generic @753.8,288,35.53,20
+            text @762.8,291.5,17.53,13 t="3/2"
+          listitem #kanban-board-main:card:k1 @568.67,316,222.67,83 lb="Write the map page" foc tab
+           text @579.67,327,200.67,13 t="k1"
+           text @579.67,346,200.67,16 t="Write the map page"
+           generic @579.67,368,200.67,20
+            generic @579.67,368,45.15,20
+             text @588.67,371.5,27.15,13 t="Docs"
+            generic @630.81,378,123.52,0
+            image @760.33,368,20,20 lb="AL"
+             generic @760.33,368,20,20
+              text @763.14,371.5,14.38,13 t="AL"
+          listitem #kanban-board-main:card:k3 @568.67,407,222.67,83 lb="Portable goldens" tab
+           text @579.67,418,200.67,13 t="k3"
+           text @579.67,437,200.67,16 t="Portable goldens"
+           generic @579.67,459,200.67,20
+            generic @579.67,459,29.25,20
+             text @588.67,462.5,11.25,13 t="CI"
+            generic @614.92,469,139.41,0
+            image @760.33,459,20,20 lb="ZS"
+             generic @760.33,459,20,20
+              text @762.95,462.5,14.78,13 t="ZS"
+          listitem #kanban-board-main:card:k5 @568.67,498,222.67,83 lb="Tile fade-in" tab
+           text @579.67,509,200.67,13 t="k5"
+           text @579.67,528,200.67,16 t="Tile fade-in"
+           generic @579.67,550,200.67,20
+            generic @579.67,560,174.67,0
+            image @760.33,550,20,20 lb="AL"
+             generic @760.33,550,20,20
+              text @763.14,553.5,14.38,13 t="AL"
+          generic @568.67,589,222.67,0
+          button #kanban-board-main:add:1 @568.67,597,222.67,32 lb="Add card" tab
+           image @642.06,606,14,14 deco
+           text @662.06,605,55.87,16 t="Add card"
+         list #kanban-board-main:lane:2 @814.33,277,244.67,363
+          generic @825.33,288,222.67,20
+           status @827.33,291,14,14 lb="Done"
+            generic @827.33,291,14,14
+             generic @830.33,294,8,8
+           text #kanban-board-main:title:2 @847.33,291.5,169.31,13 t="Done"
+           generic @1022.64,288,23.36,20
+            text @1031.64,291.5,5.36,13 t="1"
+          listitem #kanban-board-main:card:k4 @825.33,316,222.67,83 lb="Catalog tests" tab
+           text @836.33,327,200.67,13 t="k4"
+           text @836.33,346,200.67,16 t="Catalog tests"
+           generic @836.33,368,200.67,20
+            generic @836.33,378,174.67,0
+            image @1017,368,20,20 lb="AT"
+             generic @1017,368,20,20
+              text @1019.88,371.5,14.24,13 t="AT"
+          generic @825.33,407,222.67,182
+          button #kanban-board-main:add:2 @825.33,597,222.67,32 lb="Add card" tab
+           image @898.73,606,14,14 deco
+           text @918.73,605,55.87,16 t="Add card"
+        text #kanban-board-last @301,648,758,18 t="Added n6 to To do"
+      generic @301,678,758,80
+       generic @301,678,758,18
+        text @301,678,6.06,18 t="•"
+        text @315.06,678,743.94,18 t="The board only asks; the app moves the card in its own columns, with apply_kanban_move or its own code."
+       generic @301,700,758,18
+        text @301,700,6.06,18 t="•"
+        text @315.06,700,743.94,18 t="A column with a limit reads cards / limit, in the warning tone when full and the danger tone past it."
+       generic @301,722,758,36
+        text @301,722,6.06,36 t="•"
+        text @315.06,722,743.94,36 t="Alt with Up or Down moves the focused card in its column; Alt with Left or Right takes it to the column beside (mirrored right to left)."
+      generic #kanban-board-flow:code @301,770,758,36
+       button #kanban-board-flow:code:header @301,770,758,36 lb="Code" tab
+        image #kanban-board-flow:code:header:chevron @313,781,14,14 deco
+        text @335,780,712,16 t="Code"
+       generic #kanban-board-flow:code:wrap @301,806,758,0

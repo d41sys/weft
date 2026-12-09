@@ -1,13 +1,18 @@
 //! [`Schematic`]: a technical drawing in a blueprint frame: a ruled grid, parts placed on it,
-//! the lines between them with the way things flow, callouts and a title block.
+//! the lines between them with the way things flow, callouts and a title block; with a
+//! [`SchematicModel`], parts to choose and move on the grid with their lines following.
 
 use std::rc::Rc;
 
-use weft::{Align, Cap, ColorExt, Cx, El, Join, Key, Path, Point, Rect, Role, col, el, row};
+use weft::motion::Transition;
+use weft::{
+    Align, Cap, ColorExt, Cursor, Cx, DragEvent, DragPhase, El, Join, Key, KeyEvent, Path, Point,
+    Rect, Role, col, el, row,
+};
 
 use crate::background::{grid_path, pattern};
 use crate::choice::Tone;
-use crate::look::{Handler, Press, Pressing, hover_surface, pressable, tone_color};
+use crate::look::{Action, Press, Pressing, hover_surface, pressable, quick, tone_color};
 use crate::typography::{Text, TextInk, TypeSize, TypeWeight};
 
 /// The outline of a [`SchematicPart`].
@@ -159,13 +164,171 @@ pub fn route_line(a: Rect, b: Rect) -> Vec<Point> {
     }
 }
 
+/// Draws the square line through `pts` onto `path`, each turn an elbow of up to `radius` px
+/// (less where a leg is too short for it); a leg of no length makes no turn.
+fn elbow_path(path: &mut Path, pts: &[Point], radius: f32) {
+    let Some((&first, rest)) = pts.split_first() else {
+        return;
+    };
+    path.move_to(first);
+    let mut prev = first;
+    for (i, &corner) in rest.iter().enumerate() {
+        let Some(&next) = rest.get(i + 1) else {
+            path.line_to(corner);
+            break;
+        };
+        let into = (corner.x - prev.x).hypot(corner.y - prev.y);
+        let out = (next.x - corner.x).hypot(next.y - corner.y);
+        let r = radius.min(into * 0.5).min(out * 0.5);
+        if r < 0.5 {
+            path.line_to(corner);
+        } else {
+            let a = Point::new(
+                corner.x - (corner.x - prev.x) / into * r,
+                corner.y - (corner.y - prev.y) / into * r,
+            );
+            let b = Point::new(
+                corner.x + (next.x - corner.x) / out * r,
+                corner.y + (next.y - corner.y) / out * r,
+            );
+            path.line_to(a).quad_to(corner, b);
+        }
+        prev = corner;
+    }
+}
+
+/// The parts of an editable [`Schematic`] and what a person does to them: which are chosen,
+/// which the pointer is over, and a move in progress. Keep one in the state and give the
+/// drawing a function to it ([`Schematic::model`]).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct SchematicModel {
+    /// The parts, in the order they are drawn.
+    pub parts: Vec<SchematicPart>,
+    /// The ids of the chosen parts.
+    pub selection: Vec<String>,
+    /// The part the pointer is over: its lines and ports are drawn in the accent.
+    pub hover: Option<String>,
+    /// The parts moving and where each started, in cells.
+    grab: Option<Vec<(usize, (f32, f32))>>,
+    /// Once the held parts have moved, the gesture is no longer a click.
+    moved: bool,
+}
+
+impl SchematicModel {
+    /// A drawing of `parts`, none chosen.
+    pub fn new(parts: impl IntoIterator<Item = SchematicPart>) -> SchematicModel {
+        SchematicModel {
+            parts: parts.into_iter().collect(),
+            ..SchematicModel::default()
+        }
+    }
+
+    /// Whether part `id` is chosen.
+    pub fn is_selected(&self, id: &str) -> bool {
+        self.selection.iter().any(|s| s == id)
+    }
+
+    /// Chooses `id`; with `add`, toggles it in the choice instead of choosing it alone.
+    pub fn select(&mut self, id: &str, add: bool) {
+        if !add {
+            self.selection = vec![id.to_string()];
+        } else if let Some(i) = self.selection.iter().position(|s| s == id) {
+            self.selection.remove(i);
+        } else {
+            self.selection.push(id.to_string());
+        }
+    }
+
+    /// Whether a part is being moved.
+    pub fn moving(&self) -> bool {
+        self.grab.is_some()
+    }
+
+    /// Moves the chosen parts by `(dx, dy)` cells, each kept on a sheet of `cells`.
+    pub fn nudge(&mut self, dx: f32, dy: f32, cells: (u32, u32)) {
+        for p in &mut self.parts {
+            if self.selection.contains(&p.id) {
+                p.at = clamp_at((p.at.0 + dx, p.at.1 + dy), p.size, cells);
+            }
+        }
+    }
+
+    /// A drag on part `id` of a sheet of `cells` cells of `cell` px: the part is chosen (alone,
+    /// unless it already was or `add`, Shift, puts it with the others) and the choice moves with
+    /// the pointer by whole cells, staying on the sheet. Returns true when it ended having moved
+    /// something.
+    pub fn drag_part(
+        &mut self,
+        id: &str,
+        ev: DragEvent,
+        cell: f32,
+        cells: (u32, u32),
+        add: bool,
+    ) -> bool {
+        match ev.phase {
+            DragPhase::Start => {
+                self.moved = false;
+                let keep = add || self.is_selected(id);
+                self.grab = Some(
+                    self.parts
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, p)| p.id == id || (keep && self.is_selected(&p.id)))
+                        .map(|(i, p)| (i, p.at))
+                        .collect(),
+                );
+                false
+            }
+            DragPhase::Move => {
+                let Some(grab) = &self.grab else {
+                    return false;
+                };
+                let cell = cell.max(1.0);
+                let (dx, dy) = ((ev.dx / cell).round(), (ev.dy / cell).round());
+                for &(i, at) in grab {
+                    let p = &mut self.parts[i];
+                    let to = clamp_at((at.0 + dx, at.1 + dy), p.size, cells);
+                    self.moved |= to != at;
+                    p.at = to;
+                }
+                if self.moved && !self.is_selected(id) {
+                    self.select(id, add);
+                }
+                false
+            }
+            DragPhase::End => {
+                self.grab = None;
+                std::mem::take(&mut self.moved)
+            }
+        }
+    }
+}
+
+/// The side of the dot where a line meets a part, px.
+const PORT: f32 = 7.0;
+
+/// `at` held so that a part of `size` stays on a sheet of `cells`.
+fn clamp_at(at: (f32, f32), size: (f32, f32), cells: (u32, u32)) -> (f32, f32) {
+    (
+        at.0.clamp(0.0, (cells.0 as f32 - size.0).max(0.0)),
+        at.1.clamp(0.0, (cells.1 as f32 - size.1).max(0.0)),
+    )
+}
+
+/// Where a [`Schematic`] finds its model in the state.
+type ModelAt<S> = fn(&mut S) -> &mut SchematicModel;
+
 /// A technical drawing in a blueprint frame (Once UI's `Schematic`): a grid of `cell` px
-/// cells, parts placed on it in cells, square lines between them with arrows for the way things
-/// flow, callouts at points, and a title block of label and value pairs in the corner.
+/// cells, parts placed on it in cells, square lines between them with rounded elbows and arrows
+/// for the way things flow, a port where each line meets a part, callouts at points, and a
+/// title block of label and value pairs in the corner.
 ///
-/// Given [`Schematic::on_select`], each part is a button named by its label (Enter or Space
-/// presses it) and the one given to [`Schematic::selected`] is drawn in the accent. Tools hear
-/// the drawing as a group named by its title, the parts as its items.
+/// Given a [`SchematicModel`] ([`Schematic::model`]), the drawing is editable: a press chooses
+/// a part (Shift adds it to the choice or takes it out, a press on the empty sheet clears it),
+/// a drag moves the choice by whole cells with its lines following, and with the focus on a
+/// part the arrows move the choice a cell and Escape clears it. The part under the pointer and
+/// the chosen ones draw their lines and ports in the accent. Tools hear the drawing as a group
+/// named by its title, the parts as its items.
 pub struct Schematic<S> {
     key: Key,
     title: String,
@@ -175,8 +338,8 @@ pub struct Schematic<S> {
     lines: Vec<SchematicLine>,
     callouts: Vec<((f32, f32), String)>,
     title_block: Vec<(String, String)>,
-    selected: Option<String>,
-    on_select: Option<Handler<S, String>>,
+    model: Option<(SchematicModel, ModelAt<S>)>,
+    on_change: Option<Action<S>>,
 }
 
 impl<S: 'static> Schematic<S> {
@@ -196,8 +359,8 @@ impl<S: 'static> Schematic<S> {
             lines: Vec::new(),
             callouts: Vec::new(),
             title_block: Vec::new(),
-            selected: None,
-            on_select: None,
+            model: None,
+            on_change: None,
         }
     }
 
@@ -207,9 +370,23 @@ impl<S: 'static> Schematic<S> {
         self
     }
 
-    /// Adds a part.
+    /// Adds a part to a drawing that is only looked at. A drawing given a model
+    /// ([`Schematic::model`]) draws the model's parts and not these.
     pub fn part(mut self, part: SchematicPart) -> Self {
         self.parts.push(part);
+        self
+    }
+
+    /// Makes the drawing editable: its parts are `model`'s, which `get` finds in the state, and
+    /// none added with [`Schematic::part`].
+    pub fn model(mut self, model: &SchematicModel, get: fn(&mut S) -> &mut SchematicModel) -> Self {
+        self.model = Some((model.clone(), get));
+        self
+    }
+
+    /// Runs when a move ended or the choice changed.
+    pub fn on_change(mut self, f: impl Fn(&mut S, &mut weft::Act) + 'static) -> Self {
+        self.on_change = Some(Rc::new(f));
         self
     }
 
@@ -232,27 +409,27 @@ impl<S: 'static> Schematic<S> {
         self
     }
 
-    /// The part drawn as chosen.
-    pub fn selected(mut self, id: Option<impl Into<String>>) -> Self {
-        self.selected = id.map(Into::into);
-        self
-    }
-
-    /// The parts are buttons; `f` runs with the id of the one pressed.
-    pub fn on_select(mut self, f: impl Fn(&mut S, &mut weft::Act, String) + 'static) -> Self {
-        self.on_select = Some(Rc::new(f));
-        self
-    }
-
     /// Builds the drawing.
-    pub fn build(self, cx: &Cx) -> El<S> {
+    pub fn build(mut self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
         let k = self.key.as_str().to_owned();
         let cell = self.cell;
-        let (w, h) = (self.cells.0 as f32 * cell, self.cells.1 as f32 * cell);
+        let cells = self.cells;
+        let (w, h) = (cells.0 as f32 * cell, cells.1 as f32 * cell);
         let ink = c.line_strong;
         let blue = c.accent;
+        let model = self.model.take();
+        debug_assert!(
+            model.is_none() || self.parts.is_empty(),
+            "a Schematic given a model draws the model's parts: put them there, not in `part`"
+        );
+        let (parts, chosen, hover) = match &model {
+            Some((m, _)) => (m.parts.clone(), m.selection.clone(), m.hover.clone()),
+            None => (std::mem::take(&mut self.parts), Vec::new(), None),
+        };
+        let active = |id: &str| hover.as_deref() == Some(id) || chosen.iter().any(|c| c == id);
+        let tell = self.on_change.clone();
 
         let mut sheet = el()
             .key(format!("{k}:sheet"))
@@ -260,27 +437,47 @@ impl<S: 'static> Schematic<S> {
             .clip()
             .fill(c.raised.mix(blue, 0.04))
             .child(
-                pattern::<S>(grid_path(w, h, cell), w, h).path_stroke(blue.with_alpha(0.12), 1.0),
+                pattern::<S>(grid_path(w, h, cell), w, h).path_stroke(blue.with_alpha(0.10), 1.0),
             )
             .child(
                 pattern::<S>(grid_path(w, h, cell * 5.0), w, h)
-                    .path_stroke(blue.with_alpha(0.22), 1.0),
+                    .path_stroke(blue.with_alpha(0.2), 1.0),
             );
+        if let Some((_, get)) = &model {
+            let (get, tell) = (*get, tell.clone());
+            sheet = sheet.on_press_with(move |s, a| {
+                let m = get(s);
+                if !m.selection.is_empty() {
+                    m.selection.clear();
+                    if let Some(f) = &tell {
+                        f(s, a);
+                    }
+                }
+            });
+        }
 
-        // The lines, under the parts.
-        let mut lines = Path::new();
-        let mut heads = Path::new();
+        // The lines, under the parts: the ones of the part under the pointer and of the chosen
+        // ones in the accent, over the rest. A port where each meets a part.
+        let (mut lines, mut lit) = (Path::new(), Path::new());
+        let (mut heads, mut lit_heads) = (Path::new(), Path::new());
+        // Each port is drawn by its part, so a press on it is a press on the part.
+        let mut ports: Vec<(&str, Point, bool)> = Vec::new();
+        let elbow = (cell * 0.35).clamp(3.0, 12.0);
         for line in &self.lines {
             let (Some(a), Some(b)) = (
-                self.parts.iter().find(|p| p.id == line.from),
-                self.parts.iter().find(|p| p.id == line.to),
+                parts.iter().find(|p| p.id == line.from),
+                parts.iter().find(|p| p.id == line.to),
             ) else {
                 continue;
             };
+            let on = active(&a.id) || active(&b.id);
             let pts = route_line(a.rect(cell), b.rect(cell));
-            lines.move_to(pts[0]);
-            for p in &pts[1..] {
-                lines.line_to(*p);
+            elbow_path(if on { &mut lit } else { &mut lines }, &pts, elbow);
+            for (part, p) in [(a.id.as_str(), pts[0]), (b.id.as_str(), pts[3])] {
+                match ports.iter_mut().find(|(id, q, _)| *id == part && *q == p) {
+                    Some(port) => port.2 |= on,
+                    None => ports.push((part, p, on)),
+                }
             }
             if line.arrow {
                 let (end, before) = (pts[3], pts[2]);
@@ -288,27 +485,32 @@ impl<S: 'static> Schematic<S> {
                 let len = dx.hypot(dy).max(0.001);
                 let (ux, uy) = (dx / len, dy / len);
                 let s = (cell * 0.3).clamp(4.0, 9.0);
-                heads
-                    .move_to(end)
+                // The arrow stops at the port's rim.
+                let tip = Point::new(end.x - ux * 3.0, end.y - uy * 3.0);
+                (if on { &mut lit_heads } else { &mut heads })
+                    .move_to(tip)
                     .line_to(Point::new(
-                        end.x - ux * s - uy * s * 0.6,
-                        end.y - uy * s + ux * s * 0.6,
+                        tip.x - ux * s - uy * s * 0.6,
+                        tip.y - uy * s + ux * s * 0.6,
                     ))
                     .line_to(Point::new(
-                        end.x - ux * s + uy * s * 0.6,
-                        end.y - uy * s - ux * s * 0.6,
+                        tip.x - ux * s + uy * s * 0.6,
+                        tip.y - uy * s - ux * s * 0.6,
                     ))
                     .close();
             }
         }
+        let stroke = |p: Path, color, width| {
+            pattern::<S>(p, w, h)
+                .path_stroke(color, width)
+                .stroke_join(Join::Round)
+                .stroke_cap(Cap::Round)
+        };
         sheet = sheet
-            .child(
-                pattern::<S>(lines, w, h)
-                    .path_stroke(ink, 1.5)
-                    .stroke_join(Join::Round)
-                    .stroke_cap(Cap::Round),
-            )
-            .child(pattern::<S>(heads, w, h).path_fill(ink));
+            .child(stroke(lines, ink, 1.5))
+            .child(pattern::<S>(heads, w, h).path_fill(ink))
+            .child(stroke(lit, blue, 2.0))
+            .child(pattern::<S>(lit_heads, w, h).path_fill(blue));
 
         let mut list = el()
             .key(format!("{k}:parts"))
@@ -318,19 +520,39 @@ impl<S: 'static> Schematic<S> {
             .left(0.0)
             .top(0.0)
             .size(w, h);
-        for part in &self.parts {
+        let moving = model.as_ref().is_some_and(|(m, _)| m.moving());
+        for part in &parts {
             let r = part.rect(cell);
-            let chosen = self.selected.as_deref() == Some(part.id.as_str());
+            let is_chosen = chosen.iter().any(|c| c == &part.id);
             let line = match part.state {
-                PartState::Normal if chosen => blue,
+                PartState::Normal if is_chosen => blue,
                 PartState::Normal => ink,
                 PartState::Warning => tone_color(t, Tone::Warning),
                 PartState::Fault => tone_color(t, Tone::Danger),
             };
             let radius = match part.shape {
                 PartShape::Box => t.radii.small,
-                PartShape::Vessel => r.w.min(r.h) * 0.5,
-                PartShape::Circle => r.w.min(r.h) * 0.5,
+                PartShape::Vessel | PartShape::Circle => r.w.min(r.h) * 0.5,
+            };
+            if is_chosen {
+                // A ring 3 px out, concentric with the part.
+                let out = 3.0;
+                list = list.child(
+                    el().key(format!("{k}:ring:{}", part.id))
+                        .absolute()
+                        .left(r.x - out)
+                        .top(r.y - out)
+                        .size(r.w + out * 2.0, r.h + out * 2.0)
+                        .radius(radius + out)
+                        .border(1.0, blue.with_alpha(0.45))
+                        .a11y_hidden(true)
+                        .enter(Transition::fade(quick(t)).scale(1.04)),
+                );
+            }
+            let border = if part.state == PartState::Fault || is_chosen {
+                2.0
+            } else {
+                1.5
             };
             let mut shape = col()
                 .key(format!("{k}:part:{}", part.id))
@@ -341,15 +563,12 @@ impl<S: 'static> Schematic<S> {
                 .top(r.y)
                 .size(r.w, r.h)
                 .radius(radius)
-                .fill(c.page)
-                .border(
-                    if part.state == PartState::Fault || chosen {
-                        2.0
-                    } else {
-                        1.5
-                    },
-                    line,
-                )
+                .fill(if is_chosen && moving {
+                    c.raised.mix(blue, 0.12)
+                } else {
+                    c.raised
+                })
+                .border(border, line)
                 .center()
                 .child(
                     Text::new(part.label.clone())
@@ -359,20 +578,27 @@ impl<S: 'static> Schematic<S> {
                         .wrap(false)
                         .build(cx),
                 );
-            if let Some(f) = &self.on_select {
-                let (f, id) = (Rc::clone(f), part.id.clone());
-                shape = pressable(
-                    t,
-                    shape
-                        .role(Role::Button)
-                        .checked(chosen)
-                        .hover_fill(hover_surface(t, c.page))
-                        .focusable()
-                        .focus_ring(c.focus_ring)
-                        .press(t, Press::Standard)
-                        .on_press_with(move |s, a| f(s, a, id.clone())),
-                    false,
+            // Its ports, over its outline: dots that light with its lines.
+            for (i, (_, p, on)) in ports
+                .iter()
+                .enumerate()
+                .filter(|(_, (id, ..))| *id == part.id)
+            {
+                shape = shape.child(
+                    el().key(format!("{k}:port:{i}"))
+                        .absolute()
+                        .left(p.x - r.x - border - PORT * 0.5)
+                        .top(p.y - r.y - border - PORT * 0.5)
+                        .size(PORT, PORT)
+                        .radius(PORT * 0.5)
+                        .fill(if *on { blue } else { c.raised })
+                        .border(1.5, if *on { blue } else { ink })
+                        .a11y_hidden(true)
+                        .animate(quick(t)),
                 );
+            }
+            if let Some((_, get)) = &model {
+                shape = self.editable(shape, part, *get, &tell, cx, is_chosen);
             }
             list = list.child(shape);
             if let Some(note) = &part.note {
@@ -489,6 +715,86 @@ impl<S: 'static> Schematic<S> {
             .child(el().border(1.0, ink.with_alpha(0.6)).child(sheet))
             .child(block)
     }
+
+    /// `shape`, a part of an editable drawing: it is chosen by a press, moved by a drag and the
+    /// arrows, and tells the model when the pointer is over it.
+    fn editable(
+        &self,
+        shape: El<S>,
+        part: &SchematicPart,
+        get: fn(&mut S) -> &mut SchematicModel,
+        tell: &Option<Action<S>>,
+        cx: &Cx,
+        chosen: bool,
+    ) -> El<S> {
+        let t = cx.theme();
+        let (cell, cells) = (self.cell, self.cells);
+        let id = part.id.clone();
+        let (id_drag, id_press, id_hover, id_key) = (id.clone(), id.clone(), id.clone(), id);
+        let (tell_drag, tell_press, tell_key) = (tell.clone(), tell.clone(), tell.clone());
+        let told = |f: &Option<Action<S>>, s: &mut S, a: &mut weft::Act| {
+            if let Some(f) = f {
+                f(s, a);
+            }
+        };
+        pressable(
+            t,
+            shape
+                .role(Role::Button)
+                .checked(chosen)
+                .hover_fill(hover_surface(t, t.colors.raised))
+                .press_in_place(Press::Card)
+                .cursor(Cursor::Grab)
+                .on_hover(move |s, on| {
+                    let m = get(s);
+                    if on {
+                        m.hover = Some(id_hover.clone());
+                    } else if m.hover.as_deref() == Some(id_hover.as_str()) {
+                        m.hover = None;
+                    }
+                })
+                .on_drag_with(move |s, a, ev| {
+                    if get(s).drag_part(&id_drag, ev, cell, cells, a.mods().shift) {
+                        a.cancel_press();
+                        told(&tell_drag, s, a);
+                    }
+                })
+                .on_press_with(move |s, a| {
+                    let before = get(s).selection.clone();
+                    get(s).select(&id_press, a.mods().shift);
+                    if get(s).selection != before {
+                        told(&tell_press, s, a);
+                    }
+                })
+                .on_key_with(move |s, a, ev: &KeyEvent| {
+                    if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
+                        return false;
+                    }
+                    let m = get(s);
+                    let (dx, dy) = match ev.key.as_str() {
+                        // The sheet is a drawing, laid out the same either way: the arrows
+                        // move a part the way they point.
+                        "ArrowLeft" => (-1.0, 0.0),
+                        "ArrowRight" => (1.0, 0.0),
+                        "ArrowUp" => (0.0, -1.0),
+                        "ArrowDown" => (0.0, 1.0),
+                        "Escape" if !m.selection.is_empty() => {
+                            m.selection.clear();
+                            told(&tell_key, s, a);
+                            return true;
+                        }
+                        _ => return false,
+                    };
+                    if !m.is_selected(&id_key) {
+                        m.select(&id_key, false);
+                    }
+                    m.nudge(dx, dy, cells);
+                    told(&tell_key, s, a);
+                    true
+                }),
+            false,
+        )
+    }
 }
 
 #[cfg(test)]
@@ -507,5 +813,52 @@ mod tests {
         let down = route_line(a, Rect::new(0.0, 100.0, 20.0, 20.0));
         assert_eq!(down[0], Point::new(10.0, 20.0));
         assert_eq!(down[3], Point::new(10.0, 100.0));
+    }
+
+    fn ev(phase: DragPhase, dx: f32, dy: f32) -> DragEvent {
+        DragEvent {
+            phase,
+            dx,
+            dy,
+            at: Point::new(0.0, 0.0),
+            size: weft::Size::new(10.0, 10.0),
+            rtl: false,
+        }
+    }
+
+    fn model() -> SchematicModel {
+        SchematicModel::new([
+            SchematicPart::new("a", "A", (1.0, 1.0), (2.0, 2.0)),
+            SchematicPart::new("b", "B", (5.0, 1.0), (2.0, 1.0)),
+        ])
+    }
+
+    #[test]
+    fn a_drag_moves_the_choice_by_whole_cells_and_keeps_it_on_the_sheet() {
+        let mut m = model();
+        m.select("a", false);
+        m.select("b", true);
+        assert!(!m.drag_part("a", ev(DragPhase::Start, 0.0, 0.0), 20.0, (8, 4), false));
+        // 29 px is 1.45 cells: one cell. B may go one cell right before the edge.
+        m.drag_part("a", ev(DragPhase::Move, 29.0, 31.0), 20.0, (8, 4), false);
+        assert_eq!(m.parts[0].at, (2.0, 2.0));
+        m.drag_part("a", ev(DragPhase::Move, 200.0, 0.0), 20.0, (8, 4), false);
+        assert_eq!(m.parts[0].at, (6.0, 1.0));
+        assert_eq!(m.parts[1].at, (6.0, 1.0), "held at the right edge");
+        assert!(m.drag_part("a", ev(DragPhase::End, 200.0, 0.0), 20.0, (8, 4), false));
+    }
+
+    #[test]
+    fn a_shift_drag_moves_the_existing_selection_with_the_new_part() {
+        let mut m = model();
+        m.select("a", false);
+        m.drag_part("b", ev(DragPhase::Start, 0.0, 0.0), 20.0, (8, 4), true);
+        m.drag_part("b", ev(DragPhase::Move, 0.0, 20.0), 20.0, (8, 4), true);
+        assert!(m.drag_part("b", ev(DragPhase::End, 0.0, 20.0), 20.0, (8, 4), true));
+        assert_eq!(m.parts[0].at, (1.0, 2.0));
+        assert_eq!(m.parts[1].at, (5.0, 2.0));
+        assert_eq!(m.selection, ["a", "b"]);
+        m.select("b", false);
+        assert_eq!(m.selection, ["b"]);
     }
 }

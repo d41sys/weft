@@ -4,7 +4,7 @@ use std::cell::{Cell, RefCell};
 
 use crate::dnd::DragView;
 use crate::el::Key;
-use crate::field::FieldSelection;
+use crate::field::{FieldComposition, FieldSelection};
 use crate::formats::{Date, Formats};
 use crate::image::{Picture, PictureKey, PictureState};
 use crate::media::{RecorderState, Sound, SoundState, Video, VideoState};
@@ -103,6 +103,14 @@ pub(crate) struct SelectionAsk {
     pub answer: Option<FieldSelection>,
 }
 
+/// A question a view asked about what an input method composes in a field, and what it was
+/// told.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct CompositionAsk {
+    pub key: String,
+    pub answer: Option<FieldComposition>,
+}
+
 /// A question a view asked about a picture, and what it was told.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct PictureAsk {
@@ -185,6 +193,8 @@ pub struct Cx<'a> {
     drag: Option<DragView>,
     selections: &'a [(Key, FieldSelection)],
     selection_asked: RefCell<Vec<SelectionAsk>>,
+    compositions: &'a [(Key, FieldComposition)],
+    composition_asked: RefCell<Vec<CompositionAsk>>,
     pictures: &'a [(PictureKey, PictureState)],
     picture_asked: RefCell<Vec<PictureAsk>>,
     media: Option<&'a MediaView>,
@@ -221,6 +231,8 @@ impl<'a> Cx<'a> {
             drag: None,
             selections: &[],
             selection_asked: RefCell::new(Vec::new()),
+            compositions: &[],
+            composition_asked: RefCell::new(Vec::new()),
             pictures: &[],
             picture_asked: RefCell::new(Vec::new()),
             media: None,
@@ -526,6 +538,16 @@ impl<'a> Cx<'a> {
         self
     }
 
+    /// What input methods were composing in the keyed text fields when the last frame was laid
+    /// out.
+    pub(crate) fn with_compositions(
+        mut self,
+        compositions: &'a [(Key, FieldComposition)],
+    ) -> Cx<'a> {
+        self.compositions = compositions;
+        self
+    }
+
     /// The element being dragged (see `El::draggable`): what it carries, its key and the drop
     /// target under the pointer, with which half of it the pointer is in; `None` when nothing is
     /// held. A view draws an insertion line or a gap from it. The view runs again when the
@@ -556,6 +578,33 @@ impl<'a> Cx<'a> {
             answer,
         });
         answer
+    }
+
+    /// What an input method is composing in the text field or area with this key, as the last
+    /// frame had it: text not in the field's text yet, shown in the place of some of it. `None`
+    /// when nothing is being composed there (or no field has the key, or it is masked). The view
+    /// runs again when the answer changes, so what it draws in the place of the field's text
+    /// (an editor's highlighted rows) makes room for it.
+    pub fn composing(&self, key: &str) -> Option<FieldComposition> {
+        let mut asked = self.composition_asked.borrow_mut();
+        if let Some(a) = asked.iter().find(|a| a.key == key) {
+            return a.answer.clone();
+        }
+        let answer = self
+            .compositions
+            .iter()
+            .find(|(k, _)| k.as_str() == key)
+            .map(|(_, c)| c.clone());
+        asked.push(CompositionAsk {
+            key: key.to_string(),
+            answer: answer.clone(),
+        });
+        answer
+    }
+
+    /// What the view asked about compositions in fields, and was told.
+    pub(crate) fn take_composition_asked(&self) -> Vec<CompositionAsk> {
+        std::mem::take(&mut *self.composition_asked.borrow_mut())
     }
 
     /// What the view asked about the selection of fields, and was told.

@@ -18,7 +18,8 @@ use weft_text::FontSystem;
 
 use crate::act::{Act, Request};
 use crate::cx::{
-    Ask, Cx, FocusPath, PhaseAsk, READ_REDUCED, READ_SCALE, READ_SIZE, ScrollAsk, SelectionAsk,
+    Ask, CompositionAsk, Cx, FocusPath, PhaseAsk, READ_REDUCED, READ_SCALE, READ_SIZE, ScrollAsk,
+    SelectionAsk,
 };
 use crate::dnd::DragView;
 use crate::el::{
@@ -326,6 +327,8 @@ pub struct RuntimeCore {
     apple_keys: bool,
     /// What the view asked about the selection of fields, and was told (`Cx::selection`).
     selection_asks: Vec<SelectionAsk>,
+    /// What the view asked about compositions in fields, and was told (`Cx::composing`).
+    composition_asks: Vec<CompositionAsk>,
     /// What the view asked about pictures, and was told (`Cx::picture`).
     picture_asks: Vec<crate::cx::PictureAsk>,
     /// The pictures the views show, decoded, and the ones being decoded.
@@ -664,6 +667,7 @@ impl RuntimeCore {
             click_mods: Mods::default(),
             apple_keys: false,
             selection_asks: Vec::new(),
+            composition_asks: Vec::new(),
             picture_asks: Vec::new(),
             pictures: crate::image::Pictures::default(),
             media: mediating::Media::new(),
@@ -1930,9 +1934,18 @@ impl RuntimeCore {
         for request in act.into_requests() {
             match request {
                 Request::Focus(key) => {
-                    if !self.try_focus(key.as_str()) {
-                        // The handler's own change of state may be what adds or enables it.
+                    if self.focused().as_ref() == Some(&key) || !self.try_focus(key.as_str()) {
+                        // The handler may add, enable, or reparent the element.
                         self.pending_focus = Some(key);
+                    }
+                }
+                Request::CancelPress => {
+                    if let Some(press) = &mut self.press {
+                        let target = press.target.take();
+                        press.double = None;
+                        if let Some(i) = target.and_then(|id| self.index_of(id)) {
+                            self.set_pressed(i, false);
+                        }
                     }
                 }
                 Request::Blur => {
@@ -2416,6 +2429,7 @@ impl RuntimeCore {
             .and_then(|i| self.nodes[i].props.on_drag.clone());
         let at = self.index_of(d.id).map(|i| self.on_screen(i));
         let rtl = self.index_of(d.id).is_some_and(|i| self.nodes[i].rtl);
+        let mods = self.press.as_ref().map_or(Mods::default(), |p| p.mods);
         let ev = DragEvent {
             rtl,
             phase,
@@ -2430,7 +2444,10 @@ impl RuntimeCore {
             press.drag = None;
         }
         if let Some(h) = handler {
+            // The keys held when the button went down (`Act::mods`): Shift adds to a choice.
+            self.click_mods = mods;
             self.act(|s, a| h(s, a, ev));
+            self.click_mods = Mods::default();
         }
     }
 
@@ -2903,6 +2920,7 @@ impl RuntimeCore {
             self.stats.views_run += 1;
             let scrolls = self.scroll_snapshot();
             let selections = self.selection_snapshot();
+            let compositions = self.composition_snapshot();
             let pictures = self.picture_snapshot();
             let media = self.media_snapshot();
             let drag = self.drag_view();
@@ -2910,6 +2928,7 @@ impl RuntimeCore {
                 .with_focus(self.focus_path())
                 .with_scrolls(&scrolls)
                 .with_selections(&selections)
+                .with_compositions(&compositions)
                 .with_pictures(&pictures)
                 .with_media(&media)
                 .with_drag(drag.clone())
@@ -2927,6 +2946,7 @@ impl RuntimeCore {
             self.phase_asks = cx.take_phased();
             self.next_ask += self.phase_asks.len() as u64;
             self.selection_asks = cx.take_selection_asked();
+            self.composition_asks = cx.take_composition_asked();
             self.picture_asks = cx.take_picture_asked();
             // A picture asked about that the cache does not hold yet is sent to be decoded.
             self.layout_stale |= self

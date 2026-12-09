@@ -234,10 +234,10 @@ generic @0,0,1100,900 hov
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 hov sc=0,0,0,770
+  generic #content-scroll @272,60,816,828 hov sc=0,0,0,832
    generic #content-top @272,60,816,0
-   generic @272,60,816,1598 hov
-    generic #page-canvas @280,68,800,1582 hov
+   generic @272,60,816,1660 hov
+    generic #page-canvas @280,68,800,1644 hov
      generic @280,68,800,94
       heading @280,68,800,34 t="Canvas"
       text @280,110,800,22 t="An infinite canvas: pan and zoom, place, select, resize and snap items."
@@ -252,13 +252,14 @@ generic @0,0,1100,900 hov
          text @792.39,141,93.84,18 t="Once UI docs"
          image @888.75,141.51,16.97,16.97 deco
         generic @792.39,160,110.84,1
-     generic #canvas-board @280,186,800,562 hov
+     generic #canvas-board @280,186,800,624 hov
       generic @301,207,758,42
        heading @301,207,758,22 t="Board"
        text @301,231,758,18 t="Drag on the empty board for a marquee, drag an item to move it; it snaps to the others' edges."
       generic @301,261,758,366 hov
        generic @301,261,758,366 hov
         group #canvas-board-main @301,261,660,340 lb="Artboard" foc hov tab
+         image @302,262,660,340 deco trim_end=1 trim_start=0
          image @302,262,660,340 deco trim_end=1 trim_start=0
          button #canvas-board-main:item:title @362,322,200,64 lb="Title"
           generic @362,322,200,64
@@ -277,98 +278,108 @@ generic @0,0,1100,900 hov
          generic #canvas-board-main:handle:s @707,447,10,10
          generic #canvas-board-main:handle:sw @617,447,10,10
          generic #canvas-board-main:handle:w @617,382,10,10
+         group #canvas-board-main:minimap @800,496,152,96 lb="Overview"
+          image @801,497,152,96 deco trim_end=1 trim_start=0
+          image @801,497,152,96 deco trim_end=1 trim_start=0
+          generic @809,509.97,136,70.06
          generic @310,270,102.17,30
           button #canvas-board-main:tool:select @313,273,49.86,24 lb="Select" ck tab
            text @321,278.5,33.86,13 t="Select"
           button #canvas-board-main:tool:hand @364.86,273,44.31,24 lb="Hand" ck=false tab
            text @372.86,278.5,28.31,13 t="Hand"
         text #canvas-chosen @301,609,758,18 t="Chosen: photo"
-      generic @301,639,758,40
+      generic @301,639,758,102
        generic @301,639,758,18
         text @301,639,6.06,18 t="•"
         text @315.06,639,743.94,18 t="Shift and a press add an item to the choice; the one chosen item has eight resize handles."
        generic @301,661,758,18
         text @301,661,6.06,18 t="•"
         text @315.06,661,743.94,18 t="item_view draws what an item shows; without it an item is a card with its label."
-      generic #canvas-board:code @301,691,758,36
-       button #canvas-board:code:header @301,691,758,36 lb="Code" tab
-        image #canvas-board:code:header:chevron @313,702,14,14 deco
-        text @335,701,712,16 t="Code"
-       generic #canvas-board:code:wrap @301,727,758,0
-     generic #canvas-transform @280,772,800,550
-      generic @301,793,758,42
-       heading @301,793,758,22 t="TransformHandles"
-       text @301,817,758,18 t="Eight handles, a rotation knob, a size readout and snapping to the targets."
-      generic @301,847,758,376
-       generic @301,847,758,376
-        generic #canvas-transform-stage @301,847,758,350
-         generic @314,860,732,16
-          text @314,860,516.2,16 t="Artboard"
-          text @838.2,861.5,207.8,13 t="Arrow keys nudge · Click handles resize"
-         group #canvas-transform-stage:stage @314,886,660,260 lb="Artboard (160x100 at 140,70)" tab
-          image @315,887,660,260 deco trim_end=1 trim_start=0
-          generic #canvas-transform-stage:target-0 @339,927,120,80
-           text @348,936,102,13 t="Nav"
-           text @348,953,102,13 t="120 × 80"
-          generic #canvas-transform-stage:target-1 @795,927,150,120
-           text @804,936,132,13 t="Panel"
-           text @804,953,132,13 t="150 × 120"
-          generic @315,887,660,260
-           image @315,887,660,260 deco trim_end=1 trim_start=0
-           image @315,887,660,260 deco trim_end=1 trim_start=0
-          image @315,887,660,260 deco trim_end=1 trim_start=0
-          generic #canvas-transform-stage:box @455,957,160,100
-           text @519.75,991.5,30.5,16 t="Hero"
-           text @501,1009.5,68,13 t="x:140 y:70"
-          button #canvas-transform-stage:rot-knob @528,935,14,14 lb="Rotate selection +15 degrees" tab
-          button #canvas-transform-stage:h-nw @450.5,952.5,9,9 lb="Resize north-west" tab
-          button #canvas-transform-stage:h-n @530.5,952.5,9,9 lb="Resize north" tab
-          button #canvas-transform-stage:h-ne @610.5,952.5,9,9 lb="Resize north-east" tab
-          button #canvas-transform-stage:h-e @610.5,1002.5,9,9 lb="Resize east" tab
-          button #canvas-transform-stage:h-se @610.5,1052.5,9,9 lb="Resize south-east" tab
-          button #canvas-transform-stage:h-s @530.5,1052.5,9,9 lb="Resize south" tab
-          button #canvas-transform-stage:h-sw @450.5,1052.5,9,9 lb="Resize south-west" tab
-          button #canvas-transform-stage:h-w @450.5,1002.5,9,9 lb="Resize west" tab
-          generic #canvas-transform-stage:hud @478,1065,93,20
-           text @487,1068.5,75,13 t="160 × 100 · 0°"
-         generic @314,1156,732,28
-          button #canvas-transform-stage:nudge-left @314,1156,28,28 lb="Nudge left" tab
-           image @321,1163,14,14 deco
-          button #canvas-transform-stage:nudge-right @348,1156,28,28 lb="Nudge right" tab
-           image @355,1163,14,14 deco
-          button #canvas-transform-stage:nudge-up @382,1156,28,28 lb="Nudge up" tab
-           image @389,1163,14,14 deco
-          button #canvas-transform-stage:nudge-down @416,1156,28,28 lb="Nudge down" tab
-           image @423,1163,14,14 deco
-          button #canvas-transform-stage:rot-ccw @450,1156,28,28 lb="Rotate -15 degrees" tab
-           image @457,1163,14,14 deco
-          generic @484,1170,327.71,0
-          generic @817.71,1160,52.29,20
-           text @826.71,1163.5,34.29,13 t="1 snap"
-          text @876,1163.5,170,13 t="X 140  Y 70  W 160  H 100"
-        text #canvas-transform-box @301,1205,758,18 t="x 140 y 70 · 160 × 100 · 0°"
-      generic @301,1235,758,18
-       generic @301,1235,758,18
-        text @301,1235,6.06,18 t="•"
-        text @315.06,1235,743.94,18 t="The arrow keys nudge the selection while the stage has the focus."
-      generic #canvas-transform:code @301,1265,758,36
-       button #canvas-transform:code:header @301,1265,758,36 lb="Code" tab
-        image #canvas-transform:code:header:chevron @313,1276,14,14 deco
-        text @335,1275,712,16 t="Code"
-       generic #canvas-transform:code:wrap @301,1301,758,0
-     generic #canvas-guides @280,1346,800,304
-      generic @301,1367,758,42
-       heading @301,1367,758,22 t="SnapGuides"
-       text @301,1391,758,18 t="The guides alone, over an editor that does its own layout."
-      generic @301,1421,758,160
-       generic @301,1421,660,160
-        generic @301,1421,660,160
-         generic @589,1479,44,18
-          text @594,1481.5,34,13 t="24 px"
-         image @301,1421,660,160 deco trim_end=1 trim_start=0
-         image @301,1421,660,160 deco trim_end=1 trim_start=0
-      generic #canvas-guides:code @301,1593,758,36
-       button #canvas-guides:code:header @301,1593,758,36 lb="Code" tab
-        image #canvas-guides:code:header:chevron @313,1604,14,14 deco
-        text @335,1603,712,16 t="Code"
-       generic #canvas-guides:code:wrap @301,1629,758,0
+       generic @301,683,758,36
+        text @301,683,6.06,36 t="•"
+        text @315.06,683,743.94,36 t="Cmd or Ctrl with the wheel zooms about the pointer in a glide, as + / - and 0 do; the dots between the grid's dots fade in as it zooms, so the grid never jumps."
+       generic @301,723,758,18
+        text @301,723,6.06,18 t="•"
+        text @315.06,723,743.94,18 t="The overview shows every item and the part in view; drag in it to move about."
+      generic #canvas-board:code @301,753,758,36
+       button #canvas-board:code:header @301,753,758,36 lb="Code" tab
+        image #canvas-board:code:header:chevron @313,764,14,14 deco
+        text @335,763,712,16 t="Code"
+       generic #canvas-board:code:wrap @301,789,758,0
+     generic #canvas-transform @280,834,800,550
+      generic @301,855,758,42
+       heading @301,855,758,22 t="TransformHandles"
+       text @301,879,758,18 t="Eight handles, a rotation knob, a size readout and snapping to the targets."
+      generic @301,909,758,376
+       generic @301,909,758,376
+        generic #canvas-transform-stage @301,909,758,350
+         generic @314,922,732,16
+          text @314,922,516.2,16 t="Artboard"
+          text @838.2,923.5,207.8,13 t="Arrow keys nudge · Click handles resize"
+         group #canvas-transform-stage:stage @314,948,660,260 lb="Artboard (160x100 at 140,70)" tab
+          image @315,949,660,260 deco trim_end=1 trim_start=0
+          generic #canvas-transform-stage:target-0 @339,989,120,80
+           text @348,998,102,13 t="Nav"
+           text @348,1015,102,13 t="120 × 80"
+          generic #canvas-transform-stage:target-1 @795,989,150,120
+           text @804,998,132,13 t="Panel"
+           text @804,1015,132,13 t="150 × 120"
+          generic @315,949,660,260
+           image @315,949,660,260 deco trim_end=1 trim_start=0
+           image @315,949,660,260 deco trim_end=1 trim_start=0
+          image @315,949,660,260 deco trim_end=1 trim_start=0
+          generic #canvas-transform-stage:box @455,1019,160,100
+           text @519.75,1053.5,30.5,16 t="Hero"
+           text @501,1071.5,68,13 t="x:140 y:70"
+          button #canvas-transform-stage:rot-knob @528,997,14,14 lb="Rotate selection +15 degrees" tab
+          button #canvas-transform-stage:h-nw @450.5,1014.5,9,9 lb="Resize north-west" tab
+          button #canvas-transform-stage:h-n @530.5,1014.5,9,9 lb="Resize north" tab
+          button #canvas-transform-stage:h-ne @610.5,1014.5,9,9 lb="Resize north-east" tab
+          button #canvas-transform-stage:h-e @610.5,1064.5,9,9 lb="Resize east" tab
+          button #canvas-transform-stage:h-se @610.5,1114.5,9,9 lb="Resize south-east" tab
+          button #canvas-transform-stage:h-s @530.5,1114.5,9,9 lb="Resize south" tab
+          button #canvas-transform-stage:h-sw @450.5,1114.5,9,9 lb="Resize south-west" tab
+          button #canvas-transform-stage:h-w @450.5,1064.5,9,9 lb="Resize west" tab
+          generic #canvas-transform-stage:hud @478,1127,93,20
+           text @487,1130.5,75,13 t="160 × 100 · 0°"
+         generic @314,1218,732,28
+          button #canvas-transform-stage:nudge-left @314,1218,28,28 lb="Nudge left" tab
+           image @321,1225,14,14 deco
+          button #canvas-transform-stage:nudge-right @348,1218,28,28 lb="Nudge right" tab
+           image @355,1225,14,14 deco
+          button #canvas-transform-stage:nudge-up @382,1218,28,28 lb="Nudge up" tab
+           image @389,1225,14,14 deco
+          button #canvas-transform-stage:nudge-down @416,1218,28,28 lb="Nudge down" tab
+           image @423,1225,14,14 deco
+          button #canvas-transform-stage:rot-ccw @450,1218,28,28 lb="Rotate -15 degrees" tab
+           image @457,1225,14,14 deco
+          generic @484,1232,327.71,0
+          generic @817.71,1222,52.29,20
+           text @826.71,1225.5,34.29,13 t="1 snap"
+          text @876,1225.5,170,13 t="X 140  Y 70  W 160  H 100"
+        text #canvas-transform-box @301,1267,758,18 t="x 140 y 70 · 160 × 100 · 0°"
+      generic @301,1297,758,18
+       generic @301,1297,758,18
+        text @301,1297,6.06,18 t="•"
+        text @315.06,1297,743.94,18 t="The arrow keys nudge the selection while the stage has the focus."
+      generic #canvas-transform:code @301,1327,758,36
+       button #canvas-transform:code:header @301,1327,758,36 lb="Code" tab
+        image #canvas-transform:code:header:chevron @313,1338,14,14 deco
+        text @335,1337,712,16 t="Code"
+       generic #canvas-transform:code:wrap @301,1363,758,0
+     generic #canvas-guides @280,1408,800,304
+      generic @301,1429,758,42
+       heading @301,1429,758,22 t="SnapGuides"
+       text @301,1453,758,18 t="The guides alone, over an editor that does its own layout."
+      generic @301,1483,758,160
+       generic @301,1483,660,160
+        generic @301,1483,660,160
+         generic @589,1541,44,18
+          text @594,1543.5,34,13 t="24 px"
+         image @301,1483,660,160 deco trim_end=1 trim_start=0
+         image @301,1483,660,160 deco trim_end=1 trim_start=0
+      generic #canvas-guides:code @301,1655,758,36
+       button #canvas-guides:code:header @301,1655,758,36 lb="Code" tab
+        image #canvas-guides:code:header:chevron @313,1666,14,14 deco
+        text @335,1665,712,16 t="Code"
+       generic #canvas-guides:code:wrap @301,1691,758,0

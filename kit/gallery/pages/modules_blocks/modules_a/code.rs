@@ -446,8 +446,15 @@ schema.apply(col().child(body))"#,
         .build(s, cx)
 }
 
-pub const EDITOR_SOURCE: &str =
-    "fn main() {\n    let name = \"weft\";\n    println!(\"Hello, {name}!\");\n}\n";
+pub const EDITOR_SOURCE: &str = r#"fn main() {
+    let names = ["weft", "kit"];
+    for name in names {
+        if name.len() > 3 {
+            println!("Hello, {name}!");
+        }
+    }
+}
+"#;
 
 pub fn code_editor(s: &App, cx: &Cx) -> El<App> {
     let m = &s.modules_blocks.modules_a;
@@ -465,6 +472,7 @@ pub fn code_editor(s: &App, cx: &Cx) -> El<App> {
                             .language("rust")
                             .indent(IndentStyle::Spaces(4))
                             .min_height(160.0)
+                            .minimap(true)
                             .on_change(|s: &mut App, _, v| st(s).editor = v)
                             .build(cx),
                     )
@@ -474,15 +482,18 @@ pub fn code_editor(s: &App, cx: &Cx) -> El<App> {
                         format!("{lines} lines, {} characters", m.editor.chars().count()),
                     )),
             )
-            .description("Tab inserts the indent; the gutter follows the lines.")
+            .description("The caret's line is tinted and its number strong; the bracket that pairs with the one beside the caret is marked.")
             .code(
                 r#"CodeEditor::new("editor", "main.rs", &s.source)
     .language("rust")
     .indent(IndentStyle::Spaces(4))
     .min_height(160.0)
+    .minimap(true)
     .on_change(|s: &mut App, _, v| s.source = v)
     .build(cx)"#,
-            ),
+            )
+            .note("Code stays highlighted while you edit. Long lines wrap, indent guides mark each level, and the active-line tint slides as you move the caret.")
+            .note("The selection takes the theme's selection colour; the minimap shows a bar per line, the caret's in the accent."),
         )
         .example(
             Example::new(

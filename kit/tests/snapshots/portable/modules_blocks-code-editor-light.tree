@@ -234,10 +234,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,391
+  generic #content-scroll @272,60,816,828 sc=0,0,0,479
    generic #content-top @272,60,816,0
-   generic @272,60,816,1219
-    generic #page-code-editor @280,68,800,1203
+   generic @272,60,816,1307
+    generic #page-code-editor @280,68,800,1291
      generic @280,68,800,92
       heading @280,68,800,34 t="CodeEditor"
       text @280,110,800,22 t="A monospace code editor with a line-number gutter and a language header."
@@ -245,91 +245,215 @@ generic @0,0,1100,900
        generic @280,140,63.26,20
         text @289,143,45.26,14 t="Modules"
        text @351.26,142,104.55,16 t="weft_kit::CodeEditor"
-     generic #code-editor-edit @280,184,800,369
+     generic #code-editor-edit @280,184,800,461
       generic @301,205,758,42
        heading @301,205,758,22 t="Editable"
-       text @301,229,758,18 t="Tab inserts the indent; the gutter follows the lines."
-      generic @301,259,758,225
-       generic @301,259,758,225
-        group #code-editor-main @301,259,758,199 lb="main.rs"
+       text @301,229,758,18 t="The caret's line is tinted and its number strong; the bracket that pairs with the one beside the caret is marked."
+      generic @301,259,758,247
+       generic @301,259,758,247
+        group #code-editor-main @301,259,758,221 lb="main.rs"
          generic @302,260,756,37
           generic @302,260,756,36
            image @314,271.5,13,13 deco
            text @335,271,23.84,14 t="Rust"
-           text @366.84,271,33.67,14 t="5 lines"
-           text @408.5,271,47.53,14 t="4 spaces"
-           generic @464.03,278,555.97,0
+           text @366.84,271,33.96,14 t="9 lines"
+           text @408.8,271,47.53,14 t="4 spaces"
+           generic @464.33,278,555.67,0
            button #code-editor-main:copy @1028,266,24,24 lb="Copy code" tab
             image @1033,271,14,14 deco
           generic @302,296,756,1
-         generic @302,297,756,160
-          generic @302,297,28.4,160
-           text @315.11,307,5.29,18 t="1"
-           text @312.47,325,7.93,18 t="2"
-           text @312.37,343,8.03,18 t="3"
-           text @312,361,8.4,18 t="4"
-           text @312.69,379,7.71,18 t="5"
-          generic @330.4,297,1,160
-          textbox #code-editor-main:input @331.4,297,726.6,160 lb="main.rs" v="fn main() {\n    let name = \"weft\";\n    println!(\"Hello, {name}!\");\n}\n// done" sel=[76,76] caret=76 multi foc tab sc=0,0,0,0 end
-        text #code-editor-count @301,466,758,18 t="5 lines, 76 characters"
-      generic #code-editor-edit:code @301,496,758,36
-       button #code-editor-edit:code:header @301,496,758,36 lb="Code" tab
-        image #code-editor-edit:code:header:chevron @313,507,14,14 deco
-        text @335,506,712,16 t="Code"
-       generic #code-editor-edit:code:wrap @301,532,758,0
-     generic #code-editor-read-only @280,577,800,347
-      generic @301,598,758,42
-       heading @301,598,758,22 t="Read only"
-       text @301,622,758,18 t="Read-only mode shows the source highlighted."
-      generic @301,652,758,203
-       group #code-editor-preview @301,652,758,203 lb="save.rs"
-        generic @302,653,756,37
-         generic @302,653,756,36
-          image @314,664.5,13,13 deco
-          text @335,664,23.84,14 t="Rust"
-          text @366.84,664,33.37,14 t="7 lines"
-          text @408.2,664,47.53,14 t="4 spaces"
-          generic @463.73,671,556.27,0
-          button #code-editor-preview:copy @1028,659,24,24 lb="Copy code" tab
-           image @1033,664,14,14 deco
-         generic @302,689,756,1
-        generic @302,690,756,164
-         generic @302,690,28.4,164
-          text @315.11,700,5.29,18 t="1"
-          text @312.47,718,7.93,18 t="2"
-          text @312.37,736,8.03,18 t="3"
-          text @312,754,8.4,18 t="4"
-          text @312.69,772,7.71,18 t="5"
-          text @312.34,790,8.06,18 t="6"
-          text @313.04,808,7.36,18 t="7"
-         generic @330.4,690,1,164
-         generic @331.4,690,726.6,164 sc=0,0,0,0 end
-          text @343.4,700,702.6,144 t="use weft_kit::Button;\n\nfn save(cx: &Cx) -> El<App> {\n    Button::new(\"save\", \"Save\")\n        .on_press(|s: &mut App, _| s.saved = true)\n        .build(cx)\n}\n"
-      generic #code-editor-read-only:code @301,867,758,36
-       button #code-editor-read-only:code:header @301,867,758,36 lb="Code" tab
-        image #code-editor-read-only:code:header:chevron @313,878,14,14 deco
-        text @335,877,712,16 t="Code"
-       generic #code-editor-read-only:code:wrap @301,903,758,0
-     generic #code-editor-plain @280,948,800,323
-      generic @301,969,758,22
-       heading @301,969,758,22 t="Without line numbers"
-      generic @301,1003,758,199
-       group #code-editor-notes @301,1003,758,199 lb="notes.txt"
-        generic @302,1004,756,37
-         generic @302,1004,756,36
-          image @314,1015.5,13,13 deco
-          text @335,1015,49.04,14 t="Plain text"
-          text @392.04,1015,31.61,14 t="1 lines"
-          text @431.65,1015,25.01,14 t="Tabs"
-          generic @464.67,1022,555.33,0
-          button #code-editor-notes:copy @1028,1010,24,24 lb="Copy code" tab
-           image @1033,1015,14,14 deco
-         generic @302,1040,756,1
-        generic @302,1041,756,160
-         generic @302,1041,756,160 sc=0,0,0,0 end
-          text @314,1051,732,18 t="Tabs here are real tabs."
-      generic #code-editor-plain:code @301,1214,758,36
-       button #code-editor-plain:code:header @301,1214,758,36 lb="Code" tab
-        image #code-editor-plain:code:header:chevron @313,1225,14,14 deco
-        text @335,1224,712,16 t="Code"
-       generic #code-editor-plain:code:wrap @301,1250,758,0
+         generic @302,297,756,182
+          generic @302,297,756,182
+           generic #code-editor-main:line:0 @302,307,756,18
+            generic @302,307,29,18
+             text @315.87,309,7.13,14 t="1"
+            generic #code-editor-main:line:0:code @331,307,727,18
+             text @343,307,647,18 t="fn main() {"
+           generic #code-editor-main:line:1 @302,325,756,18
+            generic @302,325,29,18
+             text @315.87,327,7.13,14 t="2"
+            generic #code-editor-main:line:1:code @331,325,727,18
+             text @343,325,647,18 t="    let names = [\"weft\", \"kit\"];"
+             generic @345,325,1,18
+              generic @345,325,1,18
+           generic #code-editor-main:line:2 @302,343,756,18
+            generic @302,343,29,18
+             text @315.87,345,7.13,14 t="3"
+            generic #code-editor-main:line:2:code @331,343,727,18
+             text @343,343,647,18 t="    for name in names {"
+             generic @345,343,1,18
+              generic @345,343,1,18
+           generic #code-editor-main:line:3 @302,361,756,18
+            generic @302,361,29,18
+             text @315.87,363,7.13,14 t="4"
+            generic #code-editor-main:line:3:code @331,361,727,18
+             text @343,361,647,18 t="        if name.len() > 3 {"
+             generic @345,361,1,18
+              generic @345,361,1,18
+             generic @345,361,15.63,18
+              text @345,361,14.63,18 t="    ​"
+              generic @359.63,361,1,18
+           generic #code-editor-main:line:4 @302,379,756,18
+            generic #code-editor-main:active @302,379,756,18
+            generic @302,379,29,18
+             text @315.87,381,7.13,14 t="5"
+            generic #code-editor-main:line:4:code @331,379,727,18
+             text @343,379,647,18 t="            println!(\"Hello, {name}!\");"
+             generic @345,379,1,18
+              generic @345,379,1,18
+             generic @345,379,15.63,18
+              text @345,379,14.63,18 t="    ​"
+              generic @359.63,379,1,18
+             generic @345,379,30.25,18
+              text @345,379,29.25,18 t="        ​"
+              generic @374.25,379,1,18
+           generic #code-editor-main:line:5 @302,397,756,18
+            generic @302,397,29,18
+             text @315.87,399,7.13,14 t="6"
+            generic #code-editor-main:line:5:code @331,397,727,18
+             text @343,397,647,18 t="        }"
+             generic @345,397,1,18
+              generic @345,397,1,18
+             generic @345,397,15.63,18
+              text @345,397,14.63,18 t="    ​"
+              generic @359.63,397,1,18
+           generic #code-editor-main:line:6 @302,415,756,18
+            generic @302,415,29,18
+             text @315.87,417,7.13,14 t="7"
+            generic #code-editor-main:line:6:code @331,415,727,18
+             text @343,415,647,18 t="    }"
+             generic @345,415,1,18
+              generic @345,415,1,18
+           generic #code-editor-main:line:7 @302,433,756,18
+            generic @302,433,29,18
+             text @315.87,435,7.13,14 t="8"
+            generic #code-editor-main:line:7:code @331,433,727,18
+             text @343,433,647,18 t="}"
+           generic #code-editor-main:line:8 @302,451,756,18
+            generic @302,451,29,18
+             text @315.87,453,7.13,14 t="9"
+            generic #code-editor-main:line:8:code @331,451,727,18
+             text @343,451,647,18 t="// done"
+          generic @331,297,1,182
+          generic @1002,297,56,182
+           image @1002,297,56,56 deco trim_end=1 trim_start=0
+           image @1002,297,56,56 deco trim_end=1 trim_start=0
+          textbox #code-editor-main:input @343,307,647,162 lb="main.rs" v="fn main() {\n    let names = [\"weft\", \"kit\"];\n    for name in names {\n        if name.len() > 3 {\n            println!(\"Hello, {name}!\");\n        }\n    }\n}\n// done" sel=[135,135] caret=135 multi foc tab sc=0,0,0,0 end
+        text #code-editor-count @301,488,758,18 t="9 lines, 162 characters"
+      generic @301,518,758,58
+       generic @301,518,758,36
+        text @301,518,7.31,36 t="•"
+        text @316.31,518,742.69,36 t="Code stays highlighted while you edit. Long lines wrap, indent guides mark each level, and the active-line tint slides as you move the caret."
+       generic @301,558,758,18
+        text @301,558,7.31,18 t="•"
+        text @316.31,558,742.69,18 t="The selection takes the theme's selection colour; the minimap shows a bar per line, the caret's in the accent."
+      generic #code-editor-edit:code @301,588,758,36
+       button #code-editor-edit:code:header @301,588,758,36 lb="Code" tab
+        image #code-editor-edit:code:header:chevron @313,599,14,14 deco
+        text @335,598,712,16 t="Code"
+       generic #code-editor-edit:code:wrap @301,624,758,0
+     generic #code-editor-read-only @280,669,800,343
+      generic @301,690,758,42
+       heading @301,690,758,22 t="Read only"
+       text @301,714,758,18 t="Read-only mode shows the source highlighted."
+      generic @301,744,758,199
+       group #code-editor-preview @301,744,758,199 lb="save.rs"
+        generic @302,745,756,37
+         generic @302,745,756,36
+          image @314,756.5,13,13 deco
+          text @335,756,23.84,14 t="Rust"
+          text @366.84,756,33.95,14 t="8 lines"
+          text @408.78,756,47.53,14 t="4 spaces"
+          generic @464.31,763,555.69,0
+          button #code-editor-preview:copy @1028,751,24,24 lb="Copy code" tab
+           image @1033,756,14,14 deco
+         generic @302,781,756,1
+        generic @302,782,756,160
+         generic @302,782,756,160
+          generic @302,782,29,160
+           generic @302,792,29,18
+            text @315.87,794,7.13,14 t="1"
+           generic @302,810,29,18
+            text @315.87,812,7.13,14 t="2"
+           generic @302,828,29,18
+            text @315.87,830,7.13,14 t="3"
+           generic @302,846,29,18
+            text @315.87,848,7.13,14 t="4"
+           generic @302,864,29,18
+            text @315.87,866,7.13,14 t="5"
+           generic @302,882,29,18
+            text @315.87,884,7.13,14 t="6"
+           generic @302,900,29,18
+            text @315.87,902,7.13,14 t="7"
+          generic @331,782,727,160 sc=0,0,0,0 end
+           generic @331,782,727,146
+            generic #code-editor-preview:line:0 @331,792,727,18
+             generic #code-editor-preview:line:0:code @331,792,152.75,18
+              text @343,792,128.75,18 t="use weft_kit::Button;"
+            generic #code-editor-preview:line:1 @331,810,727,18
+             generic #code-editor-preview:line:1:code @331,810,28,18
+              text @343,810,4,18 t=""
+            generic #code-editor-preview:line:2 @331,828,727,18
+             generic #code-editor-preview:line:2:code @331,828,210.8,18
+              text @343,828,186.8,18 t="fn save(cx: &Cx) -> El<App> {"
+            generic #code-editor-preview:line:3 @331,846,727,18
+             generic #code-editor-preview:line:3:code @331,846,215.24,18
+              text @343,846,191.24,18 t="    Button::new(\"save\", \"Save\")"
+              generic @345,846,1,18
+               generic @345,846,1,18
+            generic #code-editor-preview:line:4 @331,864,727,18
+             generic #code-editor-preview:line:4:code @331,864,313.9,18
+              text @343,864,289.9,18 t="        .on_press(|s: &mut App, _| s.saved = true)"
+              generic @345,864,1,18
+               generic @345,864,1,18
+              generic @345,864,15.63,18
+               text @345,864,14.63,18 t="    ​"
+               generic @359.63,864,1,18
+            generic #code-editor-preview:line:5 @331,882,727,18
+             generic #code-editor-preview:line:5:code @331,882,114.61,18
+              text @343,882,90.61,18 t="        .build(cx)"
+              generic @345,882,1,18
+               generic @345,882,1,18
+              generic @345,882,15.63,18
+               text @345,882,14.63,18 t="    ​"
+               generic @359.63,882,1,18
+            generic #code-editor-preview:line:6 @331,900,727,18
+             generic #code-editor-preview:line:6:code @331,900,33.54,18
+              text @343,900,9.54,18 t="}"
+         generic #code-editor-preview:source @302,782,1,1
+          text @302,782,1,2278 t="use weft_kit::Button;\n\nfn save(cx: &Cx) -> El<App> {\n    Button::new(\"save\", \"Save\")\n        .on_press(|s: &mut App, _| s.saved = true)\n        .build(cx)\n}\n"
+         generic @331,782,1,160
+      generic #code-editor-read-only:code @301,955,758,36
+       button #code-editor-read-only:code:header @301,955,758,36 lb="Code" tab
+        image #code-editor-read-only:code:header:chevron @313,966,14,14 deco
+        text @335,965,712,16 t="Code"
+       generic #code-editor-read-only:code:wrap @301,991,758,0
+     generic #code-editor-plain @280,1036,800,323
+      generic @301,1057,758,22
+       heading @301,1057,758,22 t="Without line numbers"
+      generic @301,1091,758,199
+       group #code-editor-notes @301,1091,758,199 lb="notes.txt"
+        generic @302,1092,756,37
+         generic @302,1092,756,36
+          image @314,1103.5,13,13 deco
+          text @335,1103,49.04,14 t="Plain text"
+          text @392.04,1103,31.61,14 t="1 lines"
+          text @431.65,1103,25.01,14 t="Tabs"
+          generic @464.67,1110,555.33,0
+          button #code-editor-notes:copy @1028,1098,24,24 lb="Copy code" tab
+           image @1033,1103,14,14 deco
+         generic @302,1128,756,1
+        generic @302,1129,756,160
+         generic @302,1129,756,160
+          generic @302,1129,756,160 sc=0,0,0,0 end
+           generic @302,1129,756,38
+            generic #code-editor-notes:line:0 @302,1139,756,18
+             generic #code-editor-notes:line:0:code @302,1139,172.28,18
+              text @314,1139,148.28,18 t="Tabs here are real tabs."
+         generic #code-editor-notes:source @302,1129,1,1
+          text @302,1129,1,408 t="Tabs here are real tabs."
+      generic #code-editor-plain:code @301,1302,758,36
+       button #code-editor-plain:code:header @301,1302,758,36 lb="Code" tab
+        image #code-editor-plain:code:header:chevron @313,1313,14,14 deco
+        text @335,1312,712,16 t="Code"
+       generic #code-editor-plain:code:wrap @301,1338,758,0

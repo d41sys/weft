@@ -79,7 +79,7 @@ pub struct ModulesAState {
     pub mesh: usize,
     pub meshes: [Rc<Mesh>; 3],
     pub node: Option<String>,
-    pub part: Option<String>,
+    pub schematic: weft_kit::SchematicModel,
     // Apps
     pub calendar: CalendarModel,
     pub calendar_last: String,
@@ -220,7 +220,7 @@ impl Default for ModulesAState {
                 Rc::new(Mesh::cube(1.6)),
             ],
             node: Some("embed".into()),
-            part: None,
+            schematic: weft_kit::SchematicModel::new(spatial::schematic_parts()),
             calendar: CalendarModel::new(
                 day(8),
                 vec![
@@ -234,6 +234,10 @@ impl Default for ModulesAState {
                     CalendarEntry::new("retro", "Retro", at(11, 14, 0), at(11, 15, 0)),
                     CalendarEntry::new("oncall", "On-call handover", at(15, 10, 0), at(15, 11, 0))
                         .tone(Tone::Danger),
+                    CalendarEntry::new("offsite", "Team offsite", at(16, 9, 0), at(18, 17, 0))
+                        .tone(Tone::Success),
+                    CalendarEntry::new("conf", "RustConf", at(19, 9, 0), at(22, 18, 0))
+                        .tone(Tone::Warning),
                 ],
             ),
             calendar_last: "Nothing changed".into(),

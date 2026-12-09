@@ -17,10 +17,10 @@ use std::sync::Arc;
 
 use weft::{
     Act, Builtin, Cursor, Cx, DragEvent, DragPhase, El, ImageFit, Key, KeyEvent, Picture,
-    PictureState, Point, Rect, Role, Size, WheelEvent, col, el, image, row,
+    PictureState, Point, Rect, Role, Size, Transition, WheelEvent, col, el, image, row,
 };
 
-use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
+use crate::button::{ButtonSize, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::geo_map::{GeoPin, GeoPoint};
 use crate::look::{Press, Pressing, pressable, quick, tone_color};
@@ -98,8 +98,46 @@ pub struct MapView {
     pub max_zoom: f32,
     /// The centre in world px and the pointer when a drag took hold.
     grab: Option<(f64, f64, Point)>,
+    /// Where the pointer of a drag was last; how far it went since the frame clock last ran;
+    /// how long ago it last went anywhere (s); and how fast it went then (px a second,
+    /// smoothed). The clock runs while the drag is held ([`MapView::step`]).
+    trail: Option<Point>,
+    went: (f32, f32),
+    still: f32,
+    pace: (f32, f32),
+    /// A zoom on its way, and the pan a released drag carries on with (px a second).
+    glide: Option<Glide>,
+    fling: (f32, f32),
     asked: Vec<TileId>,
 }
+
+/// Where a gliding zoom goes: a zoom about a point that stays put, or onto a centre.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Glide {
+    zoom: f32,
+    to: GlideTo,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum GlideTo {
+    /// Keeps what is under `at` on a map of `size` there.
+    About(Point, Size),
+    /// From the centre and zoom it left, `done` of the way (`0..=1`) to `goal`.
+    Centre {
+        from: GeoPoint,
+        from_zoom: f32,
+        goal: GeoPoint,
+        done: f32,
+    },
+}
+
+/// How fast a glide closes on its zoom and a fling slows, a second (exponential).
+const GLIDE_RATE: f32 = 14.0;
+const FLING_DRAG: f32 = 4.5;
+/// A fling slower than this (px a second) stops.
+const FLING_REST: f32 = 24.0;
+/// A drag held still this long (s) before it is let go does not fling.
+const FLING_PAUSE: f32 = 0.05;
 
 impl MapView {
     /// A view of `center` at `zoom`, zooming from 0 to 19.
@@ -110,7 +148,121 @@ impl MapView {
             min_zoom: 0.0,
             max_zoom: 19.0,
             grab: None,
+            trail: None,
+            went: (0.0, 0.0),
+            still: 0.0,
+            pace: (0.0, 0.0),
+            glide: None,
+            fling: (0.0, 0.0),
             asked: Vec::new(),
+        }
+    }
+
+    /// Zooms by `levels` about `at` on a map of `size` as [`MapView::zoom_at`] does, but over
+    /// a few frames ([`MapView::step`] moves it). Zooms that come before it ends add up.
+    pub fn glide_zoom(&mut self, levels: f32, at: Point, size: Size) {
+        let from = self.glide.map_or(self.zoom, |g| g.zoom);
+        let zoom = (from + levels).clamp(self.min_zoom, self.max_zoom);
+        self.fling = (0.0, 0.0);
+        self.glide = (zoom != self.zoom).then_some(Glide {
+            zoom,
+            to: GlideTo::About(at, size),
+        });
+    }
+
+    /// Glides to show `points` as [`MapView::fit`] would, zooming in at least `least` levels.
+    pub fn glide_fit(&mut self, points: &[GeoPoint], size: Size, pad: f32, least: f32) {
+        let mut goal = self.clone();
+        goal.fit(points, size, pad);
+        if goal.zoom < self.zoom + least {
+            goal.zoom_to(self.zoom + least);
+        }
+        self.fling = (0.0, 0.0);
+        self.glide = Some(Glide {
+            zoom: goal.zoom,
+            to: GlideTo::Centre {
+                from: self.center,
+                from_zoom: self.zoom,
+                goal: goal.center,
+                done: 0.0,
+            },
+        });
+    }
+
+    /// Whether a zoom glides, a fling carries the map on or a drag is held (its speed is
+    /// measured by the clock): [`MapView::step`] is due.
+    pub fn moving(&self) -> bool {
+        self.glide.is_some() || self.fling != (0.0, 0.0) || self.grab.is_some()
+    }
+
+    /// Ends a glide or a fling where it is.
+    pub fn stop(&mut self) {
+        self.glide = None;
+        self.fling = (0.0, 0.0);
+    }
+
+    /// Moves a glide or a fling on by `dt` seconds, and measures a drag's speed over them.
+    pub fn step(&mut self, dt: f32) {
+        if dt <= 0.0 {
+            return;
+        }
+        if self.grab.is_some() {
+            self.still += dt;
+            if self.went != (0.0, 0.0) {
+                // The speed over the time since the pointer last went anywhere, whatever the
+                // rate it reports at.
+                let v = (self.went.0 / self.still, self.went.1 / self.still);
+                self.pace = (0.6 * v.0 + 0.4 * self.pace.0, 0.6 * v.1 + 0.4 * self.pace.1);
+                self.went = (0.0, 0.0);
+                self.still = 0.0;
+            }
+        }
+        let k = 1.0 - (-dt * GLIDE_RATE).exp();
+        if let Some(g) = self.glide {
+            self.glide = match g.to {
+                GlideTo::About(at, size) => {
+                    // The last step lands on the zoom itself.
+                    let left = g.zoom - self.zoom;
+                    let last = (left * (1.0 - k)).abs() < 0.004;
+                    self.zoom_about(if last { g.zoom } else { self.zoom + left * k }, at, size);
+                    (!last).then_some(g)
+                }
+                GlideTo::Centre {
+                    from,
+                    from_zoom,
+                    goal,
+                    done,
+                } => {
+                    let done = if (1.0 - done) * (1.0 - k) < 0.002 {
+                        1.0
+                    } else {
+                        done + (1.0 - done) * k
+                    };
+                    self.zoom_to(from_zoom + (g.zoom - from_zoom) * done);
+                    self.center = GeoPoint::new(
+                        from.lat + (goal.lat - from.lat) * done,
+                        from.lon + (goal.lon - from.lon) * done,
+                    );
+                    (done < 1.0).then_some(Glide {
+                        to: GlideTo::Centre {
+                            from,
+                            from_zoom,
+                            goal,
+                            done,
+                        },
+                        ..g
+                    })
+                }
+            };
+        }
+        let (vx, vy) = self.fling;
+        if (vx, vy) != (0.0, 0.0) {
+            self.pan_by(vx * dt, vy * dt);
+            let slow = (-dt * FLING_DRAG).exp();
+            self.fling = (vx * slow, vy * slow);
+            if vx.hypot(vy) * slow < FLING_REST {
+                self.fling = (0.0, 0.0);
+            }
         }
     }
 
@@ -132,9 +284,14 @@ impl MapView {
     /// Zooms by `levels` (positive in) keeping the point under `at` (from the top left of a map
     /// of `size`) where it is on the screen.
     pub fn zoom_at(&mut self, levels: f32, at: Point, size: Size) {
+        self.zoom_about(self.zoom + levels, at, size);
+    }
+
+    /// Goes to `zoom`, held to the range, keeping the point under `at` where it is.
+    fn zoom_about(&mut self, zoom: f32, at: Point, size: Size) {
         let under = self.unproject(at, size);
         let old = self.zoom;
-        self.zoom_to(self.zoom + levels);
+        self.zoom_to(zoom);
         if self.zoom == old {
             return;
         }
@@ -208,16 +365,38 @@ impl MapView {
     pub fn handle_drag(&mut self, ev: DragEvent) {
         match ev.phase {
             DragPhase::Start => {
+                self.stop();
                 let (x, y) = lonlat_to_px(self.center, self.zoom);
                 self.grab = Some((x, y, ev.at));
+                self.trail = Some(ev.at);
+                self.went = (0.0, 0.0);
+                self.still = 0.0;
+                self.pace = (0.0, 0.0);
             }
             DragPhase::Move => {
                 if let Some((x, y, from)) = self.grab {
                     let (dx, dy) = (f64::from(ev.at.x - from.x), f64::from(ev.at.y - from.y));
                     self.center = px_to_lonlat(x - dx, y - dy, self.zoom);
                 }
+                if let Some(last) = self.trail.replace(ev.at) {
+                    self.went.0 += ev.at.x - last.x;
+                    self.went.1 += ev.at.y - last.y;
+                }
             }
-            DragPhase::End => self.grab = None,
+            DragPhase::End => {
+                // Let go while moving, the map carries on the way it went and slows; held
+                // still a moment first, it stays.
+                let moving = self.went != (0.0, 0.0) || self.still < FLING_PAUSE;
+                let v = self.pace;
+                self.fling = if moving && v.0.hypot(v.1) > FLING_REST * 4.0 {
+                    (v.0.clamp(-4000.0, 4000.0), v.1.clamp(-4000.0, 4000.0))
+                } else {
+                    (0.0, 0.0)
+                };
+                self.grab = None;
+                self.trail = None;
+                self.went = (0.0, 0.0);
+            }
         }
     }
 
@@ -583,39 +762,59 @@ impl<S: 'static> TileMap<S> {
             .size(size.w, size.h)
             .a11y_hidden(true);
         let mut missing: Vec<TileId> = Vec::new();
+        // A tile shows once for each copy of the world in view; the copy is in its key.
+        let mut copies: HashMap<TileId, u32> = HashMap::new();
         for (id, r) in tile_layout(view, size, self.max_tile_zoom) {
+            let copy = copies.entry(id).or_insert(0);
+            *copy += 1;
             let pic = self.tiles.as_ref().and_then(|f| f(id));
             let ready = pic
                 .as_ref()
                 .is_some_and(|p| matches!(cx.picture(p), PictureState::Ready { .. }));
-            let mut cell = el().absolute().left(r.x).top(r.y).size(r.w, r.h).clip();
-            if !ready && let Some((anc, depth)) = self.ancestor(cx, id) {
+            let name = format!("{k}:tile:{}/{}/{}:{copy}", id.z, id.x, id.y);
+            let mut cell = el()
+                .key(format!("{name}:at"))
+                .absolute()
+                .left(r.x)
+                .top(r.y)
+                .size(r.w, r.h)
+                .clip();
+            // Until the tile is ready, the nearest coarser tile that is lies under it, larger.
+            // Once it is, that one stays for as long as the tile takes to fade in over it (a
+            // tile decoded, or one zoom level for another), and goes.
+            if !ready && let Some((anc, depth, picture)) = self.ancestor(cx, id) {
                 let span = (1u32 << depth) as f32;
                 let (ox, oy) = (
                     (id.x - (anc.x << depth)) as f32,
                     (id.y - (anc.y << depth)) as f32,
                 );
-                if let Some(p) = self.tiles.as_ref().and_then(|f| f(anc)) {
-                    cell = cell.child(
-                        image(&p)
-                            .fit(ImageFit::Fill)
-                            .absolute()
-                            .left(-ox * r.w)
-                            .top(-oy * r.h)
-                            .size(r.w * span, r.h * span),
-                    );
-                }
+                cell = cell.child(
+                    image(&picture)
+                        .key(format!("{name}:under"))
+                        .fit(ImageFit::Fill)
+                        .absolute()
+                        .left(-ox * r.w)
+                        .top(-oy * r.h)
+                        .size(r.w * span, r.h * span)
+                        // Keep the layer opaque to the eye until the new tile is in.
+                        .exit(Transition::new(quick(t)).opacity(1.0 - f32::EPSILON)),
+                );
             }
             match pic {
                 Some(p) => {
-                    cell = cell.child(
-                        image(&p)
-                            .fit(ImageFit::Fill)
-                            .absolute()
-                            .left(0.0)
-                            .top(0.0)
-                            .size(r.w, r.h),
-                    );
+                    // Keyed only once it is decoded, so it fades in when it is, not before.
+                    let tile = image(&p)
+                        .fit(ImageFit::Fill)
+                        .absolute()
+                        .z_index(1)
+                        .left(0.0)
+                        .top(0.0)
+                        .size(r.w, r.h);
+                    cell = cell.child(if ready {
+                        tile.key(name).enter(Transition::fade(quick(t)))
+                    } else {
+                        tile.key(format!("{name}:wait"))
+                    });
                 }
                 None => {
                     if !missing.contains(&id) && !view.asked(id) {
@@ -626,6 +825,10 @@ impl<S: 'static> TileMap<S> {
             layer = layer.child(cell);
         }
 
+        // Zooms glide and a let-go drag flings, unless motion is to be kept down.
+        let still = cx.reduced_motion();
+        let sel_open = self.selected.is_some();
+        let dismiss = self.on_select.clone();
         let mut map = card_frame(
             t,
             CardStyle::Sunken,
@@ -639,9 +842,15 @@ impl<S: 'static> TileMap<S> {
                 .focusable()
                 .focus_ring(c.focus_ring)
                 .cursor(Cursor::Grab)
-                .on_drag_with(move |s, _, ev| get(s).handle_drag(ev))
+                .on_drag_with(move |s, _, ev| {
+                    let m = get(s);
+                    m.handle_drag(ev);
+                    if still {
+                        m.stop();
+                    }
+                })
                 .on_wheel_with(move |s, _, ev| get(s).handle_wheel(&ev))
-                .on_key_with(move |s, _, ev: &KeyEvent| {
+                .on_key_with(move |s, a, ev: &KeyEvent| {
                     if ev.mods.cmd || ev.mods.ctrl || ev.mods.alt {
                         return false;
                     }
@@ -652,14 +861,33 @@ impl<S: 'static> TileMap<S> {
                         "ArrowRight" => m.pan_by(-64.0, 0.0),
                         "ArrowUp" => m.pan_by(0.0, 64.0),
                         "ArrowDown" => m.pan_by(0.0, -64.0),
-                        "+" | "=" => m.zoom_at(1.0, centre, size),
-                        "-" => m.zoom_at(-1.0, centre, size),
+                        "Escape" if sel_open => {
+                            if let Some(f) = &dismiss {
+                                f(s, a, None);
+                            }
+                            return true;
+                        }
+                        "+" | "=" if still => m.zoom_at(1.0, centre, size),
+                        "-" if still => m.zoom_at(-1.0, centre, size),
+                        "+" | "=" => m.glide_zoom(1.0, centre, size),
+                        "-" => m.glide_zoom(-1.0, centre, size),
                         _ => return false,
                     }
                     true
                 })
                 .child(layer),
         );
+
+        // While a zoom glides, a fling carries on or a drag is held, a frame clock moves it; it
+        // is gone when the map is still.
+        if view.moving() {
+            map = map.child(
+                el().key(format!("{k}:tick"))
+                    .absolute()
+                    .size(0.0, 0.0)
+                    .on_interval_with(1.0 / 60.0, move |s, a| get(s).step(a.elapsed())),
+            );
+        }
 
         if !missing.is_empty()
             && let Some(f) = &self.on_need
@@ -715,36 +943,48 @@ impl<S: 'static> TileMap<S> {
                     .cluster_label
                     .as_ref()
                     .map_or_else(|| n.to_string(), |f| f(n));
-                let d = (24.0 + (n as f32).log2() * 4.0).min(44.0);
+                let d = (26.0 + (n as f32).log2() * 4.0).min(44.0);
+                let halo = d + 12.0;
                 let pad = self.cluster_px.unwrap_or(48.0);
+                // A solid disc with the count, in a soft ring of the accent.
                 let bubble = el()
                     .key(format!("{k}:cluster:{first}"))
                     .role(Role::Button)
                     .label(words)
                     .absolute()
-                    .left((at.x - d * 0.5).round())
-                    .top((at.y - d * 0.5).round())
-                    .size(d, d)
-                    .radius(d * 0.5)
+                    .left((at.x - halo * 0.5).round())
+                    .top((at.y - halo * 0.5).round())
+                    .size(halo, halo)
+                    .radius(halo * 0.5)
                     .center()
-                    .fill(c.accent)
-                    .border(2.0, c.raised)
-                    .hover_fill(c.accent_hover)
+                    .fill(c.accent.with_alpha(0.2))
+                    .hover_fill(c.accent.with_alpha(0.32))
                     .press(t, Press::Compact)
                     .on_press_with(move |s, _| {
                         let m = get(s);
-                        let z = m.zoom;
-                        m.fit(&members, size, pad);
-                        if m.zoom < z + 1.0 {
-                            m.zoom_to(z + 1.0);
+                        if still {
+                            let z = m.zoom;
+                            m.fit(&members, size, pad);
+                            if m.zoom < z + 1.0 {
+                                m.zoom_to(z + 1.0);
+                            }
+                        } else {
+                            m.glide_fit(&members, size, pad, 1.0);
                         }
                     })
                     .child(
-                        Text::new(n.to_string())
-                            .size(TypeSize::Xs)
-                            .weight(TypeWeight::Semibold)
-                            .build(cx)
-                            .color(c.on_accent),
+                        el().size(d, d)
+                            .radius(d * 0.5)
+                            .center()
+                            .fill(c.accent)
+                            .child(
+                                Text::new(n.to_string())
+                                    .size(TypeSize::Xs)
+                                    .weight(TypeWeight::Semibold)
+                                    .build(cx)
+                                    .tabular_nums()
+                                    .color(c.on_accent),
+                            ),
                     );
                 map = map.child(pressable(t, bubble, false));
             }
@@ -754,44 +994,47 @@ impl<S: 'static> TileMap<S> {
             map = map.child(
                 row()
                     .absolute()
-                    .end(0.0)
-                    .bottom(0.0)
+                    .end(6.0)
+                    .bottom(6.0)
                     .pad_xy(6.0, 2.0)
-                    .fill(c.raised.with_alpha(0.82))
-                    .radius_corners([t.radii.small, 0.0, 0.0, 0.0])
+                    .fill(c.raised.with_alpha(0.86))
+                    .radius(t.radii.small)
                     .child(credit),
             );
         }
 
         if let Some((zin, zout)) = self.zoom_labels {
             let centre = Point::new(size.w * 0.5, size.h * 0.5);
+            let zoom = |key: &str, words: String, glyph: Builtin, by: f32| {
+                IconButton::new(format!("{k}:{key}"), words, glyph)
+                    .size(ButtonSize::Small)
+                    .on_press(move |s, _| {
+                        if still {
+                            get(s).zoom_at(by, centre, size);
+                        } else {
+                            get(s).glide_zoom(by, centre, size);
+                        }
+                    })
+                    .build(cx)
+            };
+            // One stack, in and out a line apart, the way most maps put them.
             map = map.child(
                 col()
                     .absolute()
-                    .end(8.0)
-                    .top(8.0)
-                    .gap(2.0)
+                    .end(10.0)
+                    .top(10.0)
                     .pad(2.0)
                     .fill(c.raised)
                     .border(1.0, c.line)
-                    .radius(t.radii.small)
-                    .child(
-                        IconButton::new(format!("{k}:zoom-in"), zin, Builtin::Plus)
-                            .size(ButtonSize::XSmall)
-                            .on_press(move |s, _| get(s).zoom_at(1.0, centre, size))
-                            .build(cx),
-                    )
-                    .child(
-                        Button::new(format!("{k}:zoom-out"), "−")
-                            .variant(ButtonVariant::Ghost)
-                            .size(ButtonSize::XSmall)
-                            .on_press(move |s, _| get(s).zoom_at(-1.0, centre, size))
-                            .build(cx)
-                            .label(zout),
-                    ),
+                    .radius(t.radii.medium)
+                    .child(zoom("zoom-in", zin, Builtin::Plus, 1.0))
+                    .child(el().h(1.0).w_full().fill(c.line).a11y_hidden(true))
+                    .child(zoom("zoom-out", zout, Builtin::Minus, -1.0)),
             );
         }
 
+        // The chosen pin's popup: an overlay against the pin, which a press anywhere else or
+        // Escape closes, the focus going into it.
         let mut root = col().w(size.w).child(map);
         if let Some(pin) = popup_pin {
             let mut pop = Popover::new(
@@ -820,7 +1063,7 @@ impl<S: 'static> TileMap<S> {
 
     /// The nearest tile above `id` (at most 6 levels up) whose picture is decoded, and how many
     /// levels up it is.
-    fn ancestor(&self, cx: &Cx, id: TileId) -> Option<(TileId, u8)> {
+    fn ancestor(&self, cx: &Cx, id: TileId) -> Option<(TileId, u8, Picture)> {
         let f = self.tiles.as_ref()?;
         let mut cur = id;
         for depth in 1..=6u8 {
@@ -828,7 +1071,7 @@ impl<S: 'static> TileMap<S> {
             if let Some(p) = f(cur)
                 && matches!(cx.picture(&p), PictureState::Ready { .. })
             {
-                return Some((cur, depth));
+                return Some((cur, depth, p));
             }
         }
         None
@@ -956,6 +1199,122 @@ mod tests {
         let mut v = MapView::new(GeoPoint::new(1.0, 2.0), 19.0);
         v.zoom_at(1.0, at, size);
         assert_eq!(v.center, GeoPoint::new(1.0, 2.0));
+    }
+
+    #[test]
+    fn a_gliding_zoom_arrives_and_keeps_what_is_under_the_pointer_all_the_way() {
+        let size = Size::new(400.0, 300.0);
+        let mut v = MapView::new(GeoPoint::new(40.0, -3.0), 4.0);
+        let at = Point::new(310.0, 80.0);
+        let under = v.unproject(at, size);
+        v.glide_zoom(1.0, at, size);
+        // A second press before it ends adds to where it goes.
+        v.glide_zoom(1.0, at, size);
+        let mut frames = 0;
+        while v.moving() {
+            v.step(1.0 / 60.0);
+            let back = v.project(under, size);
+            assert!((back.x - at.x).abs() < 0.05 && (back.y - at.y).abs() < 0.05);
+            assert!(v.zoom > 4.0 && v.zoom <= 6.0);
+            frames += 1;
+            assert!(frames < 120, "a glide ends within two seconds");
+        }
+        assert_eq!(v.zoom, 6.0, "it lands on the zoom itself");
+        assert!(frames > 3, "it took a few frames, not one");
+    }
+
+    #[test]
+    fn a_glide_onto_points_ends_on_the_fit_and_a_drag_stops_it() {
+        let size = Size::new(400.0, 300.0);
+        let pts = [GeoPoint::new(48.0, 2.0), GeoPoint::new(51.0, 0.0)];
+        let mut v = MapView::new(GeoPoint::new(0.0, 0.0), 2.0);
+        let mut goal = v.clone();
+        goal.fit(&pts, size, 40.0);
+        v.glide_fit(&pts, size, 40.0, 1.0);
+        for _ in 0..240 {
+            v.step(1.0 / 60.0);
+        }
+        assert!(!v.moving());
+        assert!(close(v.zoom, goal.zoom));
+        assert!(close(v.center.lat, goal.center.lat) && close(v.center.lon, goal.center.lon));
+        v.glide_zoom(2.0, Point::new(10.0, 10.0), size);
+        v.handle_drag(drag(DragPhase::Start, 0.0));
+        v.handle_drag(drag(DragPhase::End, 0.0));
+        assert!(
+            !v.moving(),
+            "the glide stopped, and a drag that went nowhere flings nothing"
+        );
+    }
+
+    fn drag(phase: DragPhase, x: f32) -> DragEvent {
+        DragEvent {
+            phase,
+            dx: x,
+            dy: 0.0,
+            at: Point::new(100.0 + x, 100.0),
+            size: Size::new(400.0, 300.0),
+            rtl: false,
+        }
+    }
+
+    /// A drag east at `speed` px a second for a fifth of a second, the pointer reporting
+    /// `rate` times a second and the clock running at 60 Hz, then still for `pause` seconds.
+    fn dragged(speed: f32, rate: u32, pause: f32) -> MapView {
+        let mut v = MapView::new(GeoPoint::new(0.0, 0.0), 3.0);
+        v.handle_drag(drag(DragPhase::Start, 0.0));
+        let (mut t, mut tick, mut x) = (0.0f32, 0.0f32, 0.0f32);
+        while t < 0.2 {
+            t += 1.0 / rate as f32;
+            x = speed * t;
+            v.handle_drag(drag(DragPhase::Move, x));
+            while tick + 1.0 / 60.0 <= t + 1e-4 {
+                tick += 1.0 / 60.0;
+                v.step(1.0 / 60.0);
+            }
+        }
+        let mut held = 0.0;
+        while held < pause {
+            held += 1.0 / 60.0;
+            v.step(1.0 / 60.0);
+        }
+        v.handle_drag(drag(DragPhase::End, x));
+        v
+    }
+
+    #[test]
+    fn a_drag_let_go_while_moving_carries_on_and_slows_to_a_stop() {
+        let mut v = dragged(720.0, 60, 0.0);
+        assert!(v.moving());
+        let mut last = v.center.lon;
+        let mut frames = 0;
+        while v.moving() {
+            v.step(1.0 / 60.0);
+            // Dragged east, the map shows what is west: the centre goes west, ever slower.
+            assert!(v.center.lon < last);
+            last = v.center.lon;
+            frames += 1;
+            assert!(frames < 600);
+        }
+        assert!(frames > 10);
+    }
+
+    #[test]
+    fn a_fling_goes_as_fast_as_the_drag_whatever_rate_the_pointer_reports_at() {
+        for rate in [60, 120, 240] {
+            let v = dragged(720.0, rate, 0.0);
+            assert!(
+                (v.fling.0 - 720.0).abs() < 72.0 && v.fling.1 == 0.0,
+                "{rate} Hz: {:?}",
+                v.fling
+            );
+        }
+    }
+
+    #[test]
+    fn a_drag_held_still_before_it_is_let_go_does_not_fling() {
+        assert!(dragged(720.0, 60, 0.02).moving(), "a moment is not a pause");
+        assert!(!dragged(720.0, 60, 0.1).moving());
+        assert!(!dragged(720.0, 120, 0.1).moving());
     }
 
     #[test]

@@ -20,7 +20,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use unicode_segmentation::UnicodeSegmentation;
-use weft_base::Point;
+use weft_base::{Color, Point};
 use weft_edit::{
     EditBuffer, LineNav, Mark, Motion, Unit, grapheme_after, grapheme_before, grapheme_start,
 };
@@ -32,9 +32,10 @@ use crate::el::{Align, Cursor, El, Handler, Key, KeyEvent, Mods, Role, col, row,
 use crate::scroll::ScrollProps;
 use crate::spell::SpellState;
 
-/// Room left of and right of the text inside its viewport, so that a caret at either end of
-/// a line is not cut by the viewport's edge.
-pub(crate) const CARET_ROOM: f32 = 2.0;
+/// Room left of and right of the text inside a field's viewport, in px, so that a caret at
+/// either end of a line is not cut by the viewport's edge. What is drawn under a field's text
+/// to line up with it (an editor's highlighted rows) is set in by as much.
+pub const FIELD_TEXT_INSET: f32 = 2.0;
 
 /// The width of the caret, in px.
 pub(crate) const CARET_WIDTH: f32 = 1.5;
@@ -157,6 +158,17 @@ impl FieldSelection {
     }
 }
 
+/// What an input method is composing in a text field: text that is not in the field's text yet
+/// (`on_change` has not heard of it), shown in the place of the bytes `over` of that text (an
+/// empty range where it goes in at the caret). What `Cx::composing` answers.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct FieldComposition {
+    /// The bytes of the field's text the composition is shown in the place of.
+    pub over: Range<usize>,
+    /// The text being composed.
+    pub text: String,
+}
+
 /// What the app says about a field.
 pub(crate) struct FieldProps {
     pub multiline: bool,
@@ -199,6 +211,8 @@ pub(crate) struct FieldProps {
     pub on_blur: Option<Handler>,
     /// The box is drawn by whatever holds the field: no ring of its own.
     pub plain: bool,
+    /// The colour of the caret; the theme's strongest text when not set.
+    pub caret: Option<Color>,
 }
 
 impl Drop for FieldProps {
@@ -273,6 +287,7 @@ fn make<S>(key: Key, multiline: bool) -> El<S> {
         on_history: None,
         on_blur: None,
         plain: false,
+        caret: None,
     }));
     e
 }
@@ -489,6 +504,14 @@ impl<S> El<S> {
     #[track_caller]
     pub fn plain(mut self) -> Self {
         self.field_props("plain").plain = true;
+        self
+    }
+
+    /// The colour of the caret (the theme's strongest text unless set). A field that draws
+    /// its own caret over the text, one that glides from place to place, makes this one clear.
+    #[track_caller]
+    pub fn caret_color(mut self, color: Color) -> Self {
+        self.field_props("caret_color").caret = Some(color);
         self
     }
 
@@ -797,14 +820,29 @@ pub(crate) fn part_els(p: &crate::el::Props, st: &FieldState) -> Vec<crate::el::
     tp.font_size = p.font_size;
     tp.weight = p.weight;
     tp.color = p.color;
-    tp.pad.left = CARET_ROOM;
-    tp.pad.right = CARET_ROOM;
+    tp.pad.left = FIELD_TEXT_INSET;
+    tp.pad.right = FIELD_TEXT_INSET;
     tp.para.line_height = p.para.line_height;
     tp.para.align = p.para.align;
     tp.para.family = p.para.family;
     tp.para.letter_spacing = p.para.letter_spacing;
     tp.para.features = p.para.features;
     tp.para.no_wrap = !f.multiline;
+    // A composition is a run of its own (the second when there is text before it), so that a
+    // field whose text is drawn clear still shows it (`paint`).
+    if !placeholder && let Some(range) = st.buf.preedit_range() {
+        let shown = st.shown();
+        let all = shown.text();
+        if range.end <= all.len() {
+            let runs: Vec<crate::rich::Span> =
+                [&all[..range.start], &all[range.clone()], &all[range.end..]]
+                    .into_iter()
+                    .filter(|s| !s.is_empty())
+                    .map(crate::rich::span)
+                    .collect();
+            tp.para.spans = Some(runs.into());
+        }
+    }
     if placeholder && !f.multiline {
         tp.para.max_lines = Some(1);
     }

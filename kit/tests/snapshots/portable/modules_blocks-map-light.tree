@@ -234,10 +234,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,87
+  generic #content-scroll @272,60,816,828 sc=0,0,0,127
    generic #content-top @272,60,816,0
-   generic @272,60,816,915
-    generic #page-map @280,68,800,899
+   generic @272,60,816,955
+    generic #page-map @280,68,800,939
      generic @280,68,800,95
       heading @280,68,800,34 t="Map"
       text @280,110,800,22 t="A slippy map of app-supplied tiles with pins, clusters, a popup and an attribution."
@@ -250,7 +250,7 @@ generic @0,0,1100,900
          text @449.11,141,96.25,19 t="Once UI docs"
          image @547.87,142.01,16.97,16.97 deco
         generic @449.11,161,113.25,1
-     generic #map-pins @280,187,800,780
+     generic #map-pins @280,187,800,820
       generic @301,208,758,60
        heading @301,208,758,22 t="OpenStreetMap tiles, fetched on demand"
        text @301,232,758,36 t="Zooms 0 to 2 of the world ship with the gallery. In a window it fetches deeper tiles from tile.openstreetmap.org as the map asks for them, and draws the bundled ones larger until they come."
@@ -259,39 +259,41 @@ generic @0,0,1100,900
         generic @301,280,660,380
          group #map-world @301,280,660,380 lb="World map" tab
           generic @302,281,660,380
-           generic @105,259,256,256
-            image @105,259,256,256
-           generic @361,259,256,256
-            image @361,259,256,256
-           generic @617,259,256,256
-            image @617,259,256,256
-           generic @873,259,256,256
-            image @873,259,256,256
-           generic @105,515,256,256
-            image @105,515,256,256
-           generic @361,515,256,256
-            image @361,515,256,256
-           generic @617,515,256,256
-            image @617,515,256,256
-           generic @873,515,256,256
-            image @873,515,256,256
-          button #map-world:cluster:paris @606,421,30.34,30.34 lb="3 places" tab
-           text @617.67,428.17,7,16 t="3"
+           generic #map-world:tile:1/1/0:1:at @105,259,256,256
+            image #map-world:tile:1/1/0:1 @105,259,256,256
+           generic #map-world:tile:1/0/0:1:at @361,259,256,256
+            image #map-world:tile:1/0/0:1 @361,259,256,256
+           generic #map-world:tile:1/1/0:2:at @617,259,256,256
+            image #map-world:tile:1/1/0:2 @617,259,256,256
+           generic #map-world:tile:1/0/0:2:at @873,259,256,256
+            image #map-world:tile:1/0/0:2 @873,259,256,256
+           generic #map-world:tile:1/1/1:1:at @105,515,256,256
+            image #map-world:tile:1/1/1:1 @105,515,256,256
+           generic #map-world:tile:1/0/1:1:at @361,515,256,256
+            image #map-world:tile:1/0/1:1 @361,515,256,256
+           generic #map-world:tile:1/1/1:2:at @617,515,256,256
+            image #map-world:tile:1/1/1:2 @617,515,256,256
+           generic #map-world:tile:1/0/1:2:at @873,515,256,256
+            image #map-world:tile:1/0/1:2 @873,515,256,256
+          button #map-world:cluster:paris @599,414,44.34,44.34 lb="3 places" tab
+           generic @605,420,32.34,32.34
+            text @617.61,428.17,7.12,16 t="3"
           button #map-world:pin:newyork @501,440,24,24 lb="New York" tab
            generic @508,447,10,10
           button #map-world:pin:tokyo @804,449,24,24 lb="Tokyo" tab
            generic @811,456,10,10
           button #map-world:pin:sydney @821,555,24,24 lb="Sydney" tab
            generic @828,562,10,10
-          generic @786.65,639,173.35,20
-           text @792.65,641,161.35,16 t="© OpenStreetMap contributors"
-          generic @922,289,30,56
-           button #map-world:zoom-in @925,292,24,24 lb="Zoom in" tab
-            image @930,297,14,14 deco
-           button #map-world:zoom-out @925,318,24,24 lb="Zoom out" tab
-            text @933.33,323,7.34,14 t="−"
+          generic @780.65,633,173.35,20
+           text @786.65,635,161.35,16 t="© OpenStreetMap contributors"
+          generic @912,291,38,71
+           button #map-world:zoom-in @915,294,32,32 lb="Zoom in" tab
+            image @924,303,14,14 deco
+           generic @915,326,32,1
+           button #map-world:zoom-out @915,327,32,32 lb="Zoom out" tab
+            image @924,336,14,14 deco
         text #map-chosen @301,668,758,18 t="No pin chosen"
-      generic @301,698,758,200
+      generic @301,698,758,240
        generic @301,698,758,36
         text @301,698,7.31,36 t="•"
         text @316.31,698,742.69,36 t="The kit fetches nothing: the app hands it a picture per tile, and hears on_need for the ones it lacks. While one is on its way, the nearest coarser tile is drawn larger in its place."
@@ -301,17 +303,20 @@ generic @0,0,1100,900
        generic @301,796,758,36
         text @301,796,7.31,36 t="•"
         text @316.31,796,742.69,36 t="Scripts and snapshots stay on the bundled tiles, so their pictures never depend on the network; WEFT_GALLERY_OFFLINE=1 keeps a window offline too."
-       generic @301,836,758,18
-        text @301,836,7.31,18 t="•"
-        text @316.31,836,742.69,18 t="Drag pans, Cmd or Ctrl with the wheel zooms about the pointer; arrows and + / - work while it has the focus."
-       generic @301,858,758,18
-        text @301,858,7.31,18 t="•"
-        text @316.31,858,742.69,18 t="Pins close together gather into a bubble; pressing it zooms onto them."
-       generic @301,880,758,18
-        text @301,880,7.31,18 t="•"
-        text @316.31,880,742.69,18 t="Map data © OpenStreetMap contributors, under the ODbL; the attribution must stay visible."
-      generic #map-pins:code @301,910,758,36
-       button #map-pins:code:header @301,910,758,36 lb="Code" tab
-        image #map-pins:code:header:chevron @313,921,14,14 deco
-        text @335,920,712,16 t="Code"
-       generic #map-pins:code:wrap @301,946,758,0
+       generic @301,836,758,36
+        text @301,836,7.31,36 t="•"
+        text @316.31,836,742.69,36 t="Drag pans, and a drag let go while moving carries on and slows. The buttons, + / - and a bubble zoom in a glide; Cmd or Ctrl with the wheel zooms about the pointer."
+       generic @301,876,758,18
+        text @301,876,7.31,18 t="•"
+        text @316.31,876,742.69,18 t="Coarser tiles stay visible until the new tiles fade in. Press outside a pin's popup or use Escape to close it."
+       generic @301,898,758,18
+        text @301,898,7.31,18 t="•"
+        text @316.31,898,742.69,18 t="Pins close together gather into a bubble; pressing it zooms onto them."
+       generic @301,920,758,18
+        text @301,920,7.31,18 t="•"
+        text @316.31,920,742.69,18 t="Map data © OpenStreetMap contributors, under the ODbL; the attribution must stay visible."
+      generic #map-pins:code @301,950,758,36
+       button #map-pins:code:header @301,950,758,36 lb="Code" tab
+        image #map-pins:code:header:chevron @313,961,14,14 deco
+        text @335,960,712,16 t="Code"
+       generic #map-pins:code:wrap @301,986,758,0

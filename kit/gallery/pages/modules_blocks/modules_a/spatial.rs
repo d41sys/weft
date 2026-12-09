@@ -124,7 +124,8 @@ proxy.send(move |s: &mut App, _| s.live.finished(id, ok));"#,
             .note("The kit fetches nothing: the app hands it a picture per tile, and hears on_need for the ones it lacks. While one is on its way, the nearest coarser tile is drawn larger in its place.")
             .note("The gallery fetches two tiles at a time, as the OSM tile usage policy asks, and keeps them in the person's cache directory (weft-kit-gallery/tiles under ~/Library/Caches, %LOCALAPPDATA%, or $XDG_CACHE_HOME or ~/.cache). A fetch that fails (offline, no curl, an HTTP error) leaves the coarser tile and is tried again after 5 s, then 10 s, up to 5 min.")
             .note("Scripts and snapshots stay on the bundled tiles, so their pictures never depend on the network; WEFT_GALLERY_OFFLINE=1 keeps a window offline too.")
-            .note("Drag pans, Cmd or Ctrl with the wheel zooms about the pointer; arrows and + / - work while it has the focus.")
+            .note("Drag pans, and a drag let go while moving carries on and slows. The buttons, + / - and a bubble zoom in a glide; Cmd or Ctrl with the wheel zooms about the pointer.")
+            .note("Coarser tiles stay visible until the new tiles fade in. Press outside a pin's popup or use Escape to close it.")
             .note("Pins close together gather into a bubble; pressing it zooms onto them.")
             .note("Map data © OpenStreetMap contributors, under the ODbL; the attribution must stay visible."),
         )
@@ -155,6 +156,7 @@ pub fn canvas(s: &App, cx: &Cx) -> El<App> {
                         })
                         .size(660.0, 340.0)
                         .tools("Select", "Hand")
+                        .minimap("Overview")
                         .on_change(|s: &mut App, _| st(s).board_changes += 1)
                         .build(cx),
                     )
@@ -171,11 +173,14 @@ pub fn canvas(s: &App, cx: &Cx) -> El<App> {
 Board::new("board", "Artboard", &s.board, |s: &mut App| &mut s.board)
     .size(660.0, 340.0)
     .tools("Select", "Hand")
+    .minimap("Overview")
     .on_change(|s: &mut App, _| s.dirty = true)
     .build(cx)"#,
             )
             .note("Shift and a press add an item to the choice; the one chosen item has eight resize handles.")
-            .note("item_view draws what an item shows; without it an item is a card with its label."),
+            .note("item_view draws what an item shows; without it an item is a card with its label.")
+            .note("Cmd or Ctrl with the wheel zooms about the pointer in a glide, as + / - and 0 do; the dots between the grid's dots fade in as it zooms, so the grid never jumps.")
+            .note("The overview shows every item and the part in view; drag in it to move about."),
         )
         .example(
             Example::new(
@@ -412,9 +417,28 @@ pub fn node_graph(s: &App, cx: &Cx) -> El<App> {
         .build(s, cx)
 }
 
+/// The parts of the Schematic page's drawing.
+pub fn schematic_parts() -> Vec<SchematicPart> {
+    vec![
+        SchematicPart::new("tank", "Feed tank", (1.0, 2.0), (2.0, 4.0)).shape(PartShape::Vessel),
+        SchematicPart::new("pump", "P-101", (5.0, 3.0), (2.0, 2.0))
+            .shape(PartShape::Circle)
+            .note("1450 rpm"),
+        SchematicPart::new("hx", "Exchanger", (9.0, 2.0), (3.0, 2.0))
+            .state(PartState::Warning, "Outlet 86 °C"),
+        SchematicPart::new("valve", "V-12", (9.0, 5.0), (2.0, 1.0))
+            .state(PartState::Fault, "Stuck closed"),
+    ]
+}
+
 pub fn schematic(s: &App, cx: &Cx) -> El<App> {
     let m = &s.modules_blocks.modules_a;
     let t = cx.theme();
+    let chosen = if m.schematic.selection.is_empty() {
+        "Selected: none".to_string()
+    } else {
+        format!("Selected: {}", m.schematic.selection.join(", "))
+    };
     DocPage::of("schematic")
         .once_ui("components/schematic")
         .example(
@@ -427,60 +451,41 @@ pub fn schematic(s: &App, cx: &Cx) -> El<App> {
                     .child(
                         Schematic::new("schematic-main", "Cooling loop", 16, 8)
                             .cell(40.0)
-                            .part(
-                                SchematicPart::new("tank", "Feed tank", (1.0, 2.0), (2.0, 4.0))
-                                    .shape(PartShape::Vessel),
-                            )
-                            .part(
-                                SchematicPart::new("pump", "P-101", (5.0, 3.0), (2.0, 2.0))
-                                    .shape(PartShape::Circle)
-                                    .note("1450 rpm"),
-                            )
-                            .part(
-                                SchematicPart::new("hx", "Exchanger", (9.0, 2.0), (3.0, 2.0))
-                                    .state(PartState::Warning, "Outlet 86 °C"),
-                            )
-                            .part(
-                                SchematicPart::new("valve", "V-12", (9.0, 5.0), (2.0, 1.0))
-                                    .state(PartState::Fault, "Stuck closed"),
-                            )
+                            .model(&m.schematic, |s: &mut App| &mut st(s).schematic)
                             .line(SchematicLine::new("tank", "pump").arrow(true))
                             .line(SchematicLine::new("pump", "hx").arrow(true))
                             .line(SchematicLine::new("hx", "valve"))
                             .callout((13.0, 1.0), "Return to tank")
                             .title_row("Drawing", "CL-01")
                             .title_row("Rev", "C")
-                            .selected(m.part.clone())
-                            .on_select(|s: &mut App, _, id| st(s).part = Some(id))
                             .build(cx),
                     )
-                    .child(readout(
-                        cx,
-                        "schematic-selected",
-                        format!("Selected: {}", m.part.as_deref().unwrap_or("none")),
-                    )),
+                    .child(readout(cx, "schematic-selected", chosen)),
             )
             .description(
-                "Parts on a grid of cells, square lines with arrows, callouts and a title block.",
+                "Drag a part: it moves by whole cells and its lines follow. Shift and a press add a part to the choice.",
             )
             .code(
-                r#"Schematic::new("schematic", "Cooling loop", 16, 8)
+                r#"let model = SchematicModel::new([
+    SchematicPart::new("tank", "Feed tank", (1.0, 2.0), (2.0, 4.0)).shape(PartShape::Vessel),
+    SchematicPart::new("pump", "P-101", (5.0, 3.0), (2.0, 2.0)).shape(PartShape::Circle),
+    SchematicPart::new("hx", "Exchanger", (9.0, 2.0), (3.0, 2.0))
+        .state(PartState::Warning, "Outlet 86 °C"),
+]);
+Schematic::new("schematic", "Cooling loop", 16, 8)
     .cell(40.0)
-    .part(SchematicPart::new("tank", "Feed tank", (1.0, 2.0), (2.0, 4.0)).shape(PartShape::Vessel))
-    .part(SchematicPart::new("pump", "P-101", (5.0, 3.0), (2.0, 2.0)).shape(PartShape::Circle))
-    .part(SchematicPart::new("hx", "Exchanger", (9.0, 2.0), (3.0, 2.0))
-        .state(PartState::Warning, "Outlet 86 °C"))
+    .model(&s.model, |s: &mut App| &mut s.model)
     .line(SchematicLine::new("tank", "pump").arrow(true))
     .callout((13.0, 1.0), "Return to tank")
     .title_row("Drawing", "CL-01")
-    .selected(s.part.clone())
-    .on_select(|s: &mut App, _, id| s.part = Some(id))
     .build(cx)"#,
             )
             .note(
                 "A part takes a tone only when something is wrong, and its note says so in words.",
             )
-            .note("With on_select each part is a button named by its label."),
+            .note("Lines turn on rounded elbows and meet each part at a port. The part under the pointer and the chosen ones draw their lines in the accent.")
+            .note("With the focus on a part, the arrows move the choice a cell and Escape clears it; a press on the empty sheet clears it too.")
+            .note("Without a model, Schematic::part draws a drawing that is only looked at."),
         )
         .build(s, cx)
 }
