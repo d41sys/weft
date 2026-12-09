@@ -139,19 +139,19 @@ generic @0,0,1100,900
         generic @316,294,304,162
          tab #tour:step:0 @316,294,304,50 lb="Design tokens" tab
           generic @327,305,22,22
-           text @334.6,309.5,6.8,13 t="1"
+           text @334.28,309.5,7.45,13 t="1"
           generic @359,305,250,28
            text @359,305,250,13 t="Design tokens"
            text @359,320,250,13 t="Switch systems, accents and radii in one frame."
          tab #tour:step:1 @316,350,304,50 lb="Spring physics" tab
           generic @327,361,22,22
-           text @334.6,365.5,6.8,13 t="2"
+           text @334.28,365.5,7.45,13 t="2"
           generic @359,361,250,28
            text @359,361,250,13 t="Spring physics"
            text @359,376,250,13 t="Interruptible springs at 120 Hz."
          tab #tour:step:2 @316,406,304,50 lb="Composed blocks" tab
           generic @327,417,22,22
-           text @334.6,421.5,6.8,13 t="3"
+           text @334.28,421.5,7.45,13 t="3"
           generic @359,417,250,28
            text @359,417,250,13 t="Composed blocks"
            text @359,432,250,13 t="Charts, AI, auth and dashboards in one pass."

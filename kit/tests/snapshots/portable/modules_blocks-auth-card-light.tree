@@ -119,10 +119,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 sc=0,0,0,449
    generic #content-top @272,60,816,0
-   generic @272,60,816,612
-    generic #page-auth-card @280,68,800,596
+   generic @272,60,816,1277
+    generic #page-auth-card @280,68,800,1261
      generic @280,68,800,92
       heading @280,68,800,34 t="AuthCard"
       text @280,110,800,22 t="Sign in or create an account, with providers, email and password."
@@ -130,51 +130,108 @@ generic @0,0,1100,900
        generic @280,140,53.06,20
         text @289,143,35.06,14 t="Blocks"
        text @341.06,142,95.64,16 t="weft_kit::AuthCard"
-     generic #auth-card-basic @280,184,800,480
-      generic @301,205,758,42
+     generic #auth-card-basic @280,184,800,617
+      generic @301,205,758,60
        heading @301,205,758,22 t="Sign in or create an account"
-       text @301,229,758,18 t="A segmented switch between the two modes, providers, the email and password fields and the submit button."
-      generic @301,259,758,306
-       generic @301,259,758,306
-        region #auth @301,259,400,276 lb="Authentication"
-         tablist #auth:mode @318,276,366,32 lb="Authentication mode"
-          generic #auth:mode:glide @322,280,358,24
-           generic #auth:mode:pre @322,280,0,24
-           generic #auth:mode:pill @322,280,180,24
-           generic #auth:mode:post @502,280,178,24
-          tab #auth:mode:SignIn @322,280,179,24 lb="Sign in" tab
-           text @390.21,284,42.57,16 t="Sign in"
-          tab #auth:mode:SignUp @501,280,179,24 lb="Create account" tab
-           text @542.92,284,95.16,16 t="Create account"
-         generic @318,320,366,32
-          button #auth:oauth:passkey @318,320,179,32 lb="Continue with Passkey" tab
-           image @371.74,329,14,14 deco
-           text @391.74,328,51.51,16 t="Passkey"
-          button #auth:oauth:sso @505,320,179,32 lb="Continue with SAML SSO" tab
-           image @551,329,14,14 deco
-           text @571,328,66.99,16 t="SAML SSO"
-         generic @318,364,366,14
-          generic @318,370.5,113.1,1
-          text @443.1,364,115.8,14 t="or continue with email"
-          generic @570.9,370.5,113.1,1
-         generic @318,390,366,80
-          generic @318,390,366,36
-           image @330,400.5,15,15 deco
-           textbox #auth:email @351,400.5,321,15 v="" ph="you@company.dev" tab sc=0,0,0,0 end
-          generic @318,434,366,36
-           image @330,444.5,15,15 deco
-           textbox #auth:pass @351,444.5,299,15 v="" ph="Password" tab sc=0,0,0,0 end
-           button #auth:eye @656,440,24,24 lb="Toggle password visibility" tab
-            image @661,445,14,14 deco
-         button #auth:submit @318,482,366,36 lb="Sign in to workspace" tab
-          text @436.1,492,129.79,16 t="Sign in to workspace"
-        text #auth-note @301,547,758,18 t="Signing in"
-      generic @301,577,758,18
-       generic @301,577,758,18
-        text @301,577,7.31,18 t="•"
-        text @316.31,577,742.69,18 t="The card holds no state: the mode, the fields and the reveal are the app's."
-      generic #auth-card-basic:code @301,607,758,36
-       button #auth-card-basic:code:header @301,607,758,36 lb="Code" tab
-        image #auth-card-basic:code:header:chevron @313,618,14,14 deco
-        text @335,617,712,16 t="Code"
-       generic #auth-card-basic:code:wrap @301,643,758,0
+       text @301,229,758,36 t="A heading, the two modes, the app's providers with their brand marks, the email and the masked password, and the submit button."
+      generic @301,277,758,403
+       generic @301,277,758,403
+        generic @301,277,758,373
+         region #auth @490,277,380,373 lb="Authentication"
+          generic @515,302,330,41
+           heading @515,302,330,21 t="Welcome back"
+           text @515,327,330,16 t="Sign in to the weft workspace."
+          tablist #auth:mode @515,359,330,32 lb="Authentication mode"
+           generic #auth:mode:glide @519,363,322,24
+            generic #auth:mode:pre @519,363,0,24
+            generic #auth:mode:pill @519,363,162,24
+            generic #auth:mode:post @681,363,160,24
+           tab #auth:mode:SignIn @519,363,161,24 lb="Sign in" tab
+            text @578.21,367,42.57,16 t="Sign in"
+           tab #auth:mode:SignUp @680,363,161,24 lb="Create account" tab
+            text @712.92,367,95.16,16 t="Create account"
+          generic @515,407,330,36
+           generic @515,407,330,36
+            button #auth:provider:google @515,407,161,36 lb="Continue with Google" tab
+             image @561.31,417,16,16 deco
+             text @585.31,417,44.39,16 t="Google"
+            button #auth:provider:github @684,407,161,36 lb="Continue with GitHub" tab
+             image @731.02,417,16,16 deco
+             text @755.02,417,42.97,16 t="GitHub"
+          generic @515,459,330,14
+           generic @515,465.5,95.1,1
+           text @622.1,459,115.8,14 t="or continue with email"
+           generic @749.9,465.5,95.1,1
+          generic @515,489,330,80
+           generic #auth:email @515,489,330,36
+            image @527,499.5,15,15 deco
+            textbox #auth:email:input @548,490,285,34 lb="Email" v="linh@weft.dev" ph="you@company.dev" sel=[13,13] caret=13 tab sc=0,0,0,0 end
+           generic #auth:pass @515,533,330,36
+            image @527,543.5,15,15 deco
+            password #auth:pass:input @548,534,259,34 lb="Password" mask len=10 ph="Password" sel=[10,10] caret=10 tab sc=0,0,0,0 end
+            button #auth:pass:reveal @813,537,28,28 lb="Show password" tab
+             image @820,544,14,14 deco
+          button #auth:submit @515,585,330,40 lb="Sign in" tab
+           text @655.71,595.5,48.59,19 t="Sign in"
+        text #auth-note @301,662,758,18 t="Signing in"
+      generic @301,692,758,40
+       generic @301,692,758,18
+        text @301,692,7.31,18 t="•"
+        text @316.31,692,742.69,18 t="The card holds no state: the mode, the fields and the reveal are the app's."
+       generic @301,714,758,18
+        text @301,714,7.31,18 t="•"
+        text @316.31,714,742.69,18 t="The password is masked until the eye reveals it; Enter in it submits."
+      generic #auth-card-basic:code @301,744,758,36
+       button #auth-card-basic:code:header @301,744,758,36 lb="Code" tab
+        image #auth-card-basic:code:header:chevron @313,755,14,14 deco
+        text @335,754,712,16 t="Code"
+       generic #auth-card-basic:code:wrap @301,780,758,0
+     generic #auth-card-providers @280,825,800,504
+      generic @301,846,758,42
+       heading @301,846,758,22 t="Passkey, single sign-on and brands"
+       text @301,870,758,18 t="Any number of providers, two to a row; a provider's picture is a brand mark or any icon. No title shows no heading."
+      generic @301,900,758,360
+       generic @301,900,758,360
+        region #auth-sso @490,900,380,360 lb="Authentication"
+         tablist #auth-sso:mode @515,925,330,32 lb="Authentication mode"
+          generic #auth-sso:mode:glide @519,929,322,24
+           generic #auth-sso:mode:pre @519,929,0,24
+           generic #auth-sso:mode:pill @519,929,162,24
+           generic #auth-sso:mode:post @681,929,160,24
+          tab #auth-sso:mode:SignIn @519,929,161,24 lb="Sign in" tab
+           text @578.21,933,42.57,16 t="Sign in"
+          tab #auth-sso:mode:SignUp @680,929,161,24 lb="Create account" tab
+           text @712.92,933,95.16,16 t="Create account"
+         generic @515,973,330,80
+          generic @515,973,330,36
+           button #auth-sso:provider:apple @515,973,161,36 lb="Continue with Apple" tab
+            image @565.4,983,16,16 deco
+            text @589.4,983,36.2,16 t="Apple"
+           button #auth-sso:provider:google @684,973,161,36 lb="Continue with Google" tab
+            image @730.31,983,16,16 deco
+            text @754.31,983,44.39,16 t="Google"
+          generic @515,1017,330,36
+           button #auth-sso:provider:passkey @515,1017,161,36 lb="Continue with Passkey" tab
+            image @557.74,1027,16,16 deco
+            text @581.74,1027,51.51,16 t="Passkey"
+           button #auth-sso:provider:sso @684,1017,161,36 lb="Continue with SAML SSO" tab
+            image @719,1027,16,16 deco
+            text @743,1027,66.99,16 t="SAML SSO"
+         generic @515,1069,330,14
+          generic @515,1075.5,95.1,1
+          text @622.1,1069,115.8,14 t="or continue with email"
+          generic @749.9,1075.5,95.1,1
+         generic @515,1099,330,80
+          generic #auth-sso:email @515,1099,330,36
+           image @527,1109.5,15,15 deco
+           textbox #auth-sso:email:input @548,1100,285,34 lb="Email" v="" ph="you@company.dev" tab sc=0,0,0,0 end
+          generic #auth-sso:pass @515,1143,330,36
+           image @527,1153.5,15,15 deco
+           password #auth-sso:pass:input @548,1144,285,34 lb="Password" mask len=0 ph="Password" tab sc=0,0,0,0 end
+         button #auth-sso:submit @515,1195,330,40 lb="Sign in" tab
+          text @655.71,1205.5,48.59,19 t="Sign in"
+      generic #auth-card-providers:code @301,1272,758,36
+       button #auth-card-providers:code:header @301,1272,758,36 lb="Code" tab
+        image #auth-card-providers:code:header:chevron @313,1283,14,14 deco
+        text @335,1282,712,16 t="Code"
+       generic #auth-card-providers:code:wrap @301,1308,758,0

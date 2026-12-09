@@ -95,11 +95,14 @@ snapshot modules_blocks-auth-card-light
 press auth:mode:SignUp
 settle
 expect auth-note text = "Creating an account"
-press auth:eye
+press auth:pass:reveal
 settle
 press auth:submit
 settle
 expect auth-note text = "Submitted linh@weft.dev"
+press auth:provider:github
+settle
+expect auth-note text = "Provider: github"
 
 # DashboardBlock: the range is a tab.
 press nav:/blocks/dashboard-block

@@ -1,12 +1,14 @@
 //! Blocks: whole sections and screens composed from the kit, one page each.
 
-use weft::{Builtin, Cx, El};
+use std::rc::Rc;
+
+use weft::{Builtin, Cx, El, Justify, row};
 use weft_kit::{
-    AiWorkspaceBlock, ApiKeyEntry, AuthCard, AuthMode, BentoCell, BentoGrid, CtaBanner, CtaLayout,
-    DashboardBlock, DashboardKpi, DeckSlide, DirectoryItem, FamilyProduct, FooterBlock,
-    FooterColumn, HeroSection, HeroStat, LineSeries, OnboardingBlock, OnboardingRole, PieSlice,
-    ResourceDirectory, SettingsPageBlock, SettingsTab, ShowcaseStep, SlideDeckPreview,
-    SplitShowcase, Testimonial, TestimonialGrid, Tone, UsageQuota,
+    AiWorkspaceBlock, ApiKeyEntry, AuthCard, AuthCardLabels, AuthMode, AuthProvider, BentoCell,
+    BentoGrid, Brand, CtaBanner, CtaLayout, DashboardBlock, DashboardKpi, DeckSlide, DirectoryItem,
+    FamilyProduct, FooterBlock, FooterColumn, HeroSection, HeroStat, LineSeries, OnboardingBlock,
+    OnboardingRole, PieSlice, ResourceDirectory, SettingsPageBlock, SettingsTab, ShowcaseStep,
+    SlideDeckPreview, SplitShowcase, Testimonial, TestimonialGrid, Tone, UsageQuota,
 };
 
 use super::st;
@@ -599,8 +601,29 @@ pub fn bento_grid(s: &App, cx: &Cx) -> El<App> {
         .build(s, cx)
 }
 
+/// The sign-in card's words.
+fn auth_words() -> AuthCardLabels {
+    AuthCardLabels {
+        name: "Authentication".into(),
+        title: "Welcome back".into(),
+        subtitle: "Sign in to the weft workspace.".into(),
+        mode: "Authentication mode".into(),
+        sign_in: "Sign in".into(),
+        sign_up: "Create account".into(),
+        divider: "or continue with email".into(),
+        email: "Email".into(),
+        email_hint: "you@company.dev".into(),
+        password: "Password".into(),
+        submit_sign_in: "Sign in".into(),
+        submit_sign_up: "Create account".into(),
+        continue_with: Rc::new(|p| format!("Continue with {p}")),
+    }
+}
+
 pub fn auth_card(s: &App, cx: &Cx) -> El<App> {
     let b = &s.modules_blocks.modules_b.blocks;
+    // A sign-in card stands alone, centred, at the width it is used at.
+    let centred = |card: El<App>| row().w_full().justify(Justify::Center).child(card.w(380.0));
     DocPage::of("auth-card")
         .example(
             Example::new(
@@ -609,46 +632,89 @@ pub fn auth_card(s: &App, cx: &Cx) -> El<App> {
                 stack(
                     cx,
                     [
-                        AuthCard::new("auth", b.auth_mode, b.auth_email.as_str(), b.auth_pass.as_str())
-                            .show_password(b.auth_show)
-                            .on_mode(|s: &mut App, _, m| {
-                                let b = bl(s);
-                                b.auth_mode = m;
-                                b.auth_note = match m {
-                                    AuthMode::SignIn => "Signing in".into(),
-                                    AuthMode::SignUp => "Creating an account".into(),
-                                };
-                            })
-                            .on_email(|s: &mut App, _, v| bl(s).auth_email = v)
-                            .on_password(|s: &mut App, _, v| bl(s).auth_pass = v)
-                            .on_toggle_password(|s: &mut App, _| {
-                                let b = bl(s);
-                                b.auth_show = !b.auth_show;
-                            })
-                            .on_oauth(|s: &mut App, _, p| bl(s).auth_note = format!("Continue with {p}"))
-                            .on_submit(|s: &mut App, _| {
-                                let b = bl(s);
-                                b.auth_note = format!("Submitted {}", b.auth_email);
-                            })
-                            .build(cx)
-                            .w(400.0),
+                        centred(
+                            AuthCard::new("auth", auth_words(), b.auth_mode, b.auth_email.as_str(), b.auth_pass.as_str())
+                                .providers([
+                                    AuthProvider::new("google", "Google", Brand::Google),
+                                    AuthProvider::new("github", "GitHub", Brand::GitHub),
+                                ])
+                                .show_password(b.auth_show)
+                                .on_mode(|s: &mut App, _, m| {
+                                    let b = bl(s);
+                                    b.auth_mode = m;
+                                    b.auth_note = match m {
+                                        AuthMode::SignIn => "Signing in".into(),
+                                        AuthMode::SignUp => "Creating an account".into(),
+                                    };
+                                })
+                                .on_email(|s: &mut App, _, v| bl(s).auth_email = v)
+                                .on_password(|s: &mut App, _, v| bl(s).auth_pass = v)
+                                .on_toggle_password(|s: &mut App, _| {
+                                    let b = bl(s);
+                                    b.auth_show = !b.auth_show;
+                                })
+                                .on_provider(|s: &mut App, _, id| bl(s).auth_note = format!("Provider: {id}"))
+                                .on_submit(|s: &mut App, _| {
+                                    let b = bl(s);
+                                    b.auth_note = format!("Submitted {}", b.auth_email);
+                                })
+                                .build(cx),
+                        ),
                         readout(cx, "auth-note", b.auth_note.as_str()),
                     ],
                 ),
             )
-            .description("A segmented switch between the two modes, providers, the email and password fields and the submit button.")
+            .description("A heading, the two modes, the app's providers with their brand marks, the email and the masked password, and the submit button.")
             .code(
-                r#"AuthCard::new("auth", s.mode, s.email.as_str(), s.password.as_str())
+                r#"AuthCard::new("auth", labels, s.mode, s.email.as_str(), s.password.as_str())
+    .providers([
+        AuthProvider::new("google", "Google", Brand::Google),
+        AuthProvider::new("github", "GitHub", Brand::GitHub),
+    ])
     .show_password(s.show)
     .on_mode(|s: &mut App, _, m| s.mode = m)
     .on_email(|s: &mut App, _, v| s.email = v)
     .on_password(|s: &mut App, _, v| s.password = v)
     .on_toggle_password(|s: &mut App, _| s.show = !s.show)
-    .on_oauth(|s: &mut App, _, provider| { /* start OAuth */ })
+    .on_provider(|s: &mut App, _, id| { /* start OAuth with `id` */ })
     .on_submit(|s: &mut App, _| { /* sign in */ })
     .build(cx)"#,
             )
-            .note("The card holds no state: the mode, the fields and the reveal are the app's."),
+            .note("The card holds no state: the mode, the fields and the reveal are the app's.")
+            .note("The password is masked until the eye reveals it; Enter in it submits."),
+        )
+        .example(
+            Example::new(
+                "auth-card-providers",
+                "Passkey, single sign-on and brands",
+                centred(
+                    AuthCard::new(
+                        "auth-sso",
+                        AuthCardLabels { title: String::new(), subtitle: String::new(), ..auth_words() },
+                        AuthMode::SignIn,
+                        "",
+                        "",
+                    )
+                    .providers([
+                        AuthProvider::new("apple", "Apple", Brand::Apple),
+                        AuthProvider::new("google", "Google", Brand::Google),
+                        AuthProvider::new("passkey", "Passkey", Builtin::KeyRound),
+                        AuthProvider::new("sso", "SAML SSO", Builtin::Shield),
+                    ])
+                    .build(cx),
+                ),
+            )
+            .description("Any number of providers, two to a row; a provider's picture is a brand mark or any icon. No title shows no heading.")
+            .code(
+                r#"AuthCard::new("auth-sso", labels, AuthMode::SignIn, "", "")
+    .providers([
+        AuthProvider::new("apple", "Apple", Brand::Apple),
+        AuthProvider::new("google", "Google", Brand::Google),
+        AuthProvider::new("passkey", "Passkey", Builtin::KeyRound),
+        AuthProvider::new("sso", "SAML SSO", Builtin::Shield),
+    ])
+    .build(cx)"#,
+            ),
         )
         .build(s, cx)
 }

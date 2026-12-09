@@ -147,8 +147,8 @@ generic @0,0,1100,900
             text @438.98,280,43.09,16 t="Motion"
            tab #directory:cat:Templates @497.07,278,90.28,20 lb="Templates" tab
             text @510.07,280,64.28,16 t="Templates"
-          generic @597.35,288,390.99,0
-          text @994.34,281,49.66,14 t="6 curated"
+          generic @597.35,288,390.81,0
+          text @994.17,281,49.83,14 t="6 curated"
          generic @316,314,728,200
           generic @316,314,728,96
            generic @316,314,237.33,96

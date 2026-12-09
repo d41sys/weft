@@ -142,8 +142,8 @@ generic @0,0,1100,900
       generic @301,261,758,187
        region #testimonials @301,261,758,187 lb="Testimonials"
         generic @316,276,728,16
-         text @316,276,578.4,16 t="Loved by product & systems teams"
-         text @894.4,277.5,149.6,13 t="What desktop teams say"
+         text @316,276,599.03,16 t="Loved by product & systems teams"
+         text @915.03,277.5,128.97,13 t="What desktop teams say"
         generic @316,304,728,129
          generic @316,304,236,129
           generic @331,319,206,13

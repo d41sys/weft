@@ -136,21 +136,21 @@ generic @0,0,1100,900
        text @301,229,758,18 t="A thumbnail rail and the chosen slide on the stage, with previous and next."
       generic @301,259,758,210
        region #deck @301,259,758,210 lb="Slide deck preview"
-        tablist #deck:s @316,274,136,96 lb="Slides"
-         tab #deck:s:0 @320,278,128,28 lb="01  Weft design system" tab
-          text @333,284,102,16 t="01  Weft design system"
-         tab #deck:s:1 @320,308,128,28 lb="02  Motion"
-          text @333,314,102,16 t="02  Motion"
-         tab #deck:s:2 @320,338,128,28 lb="03  Ship desktop apps"
-          text @333,344,102,16 t="03  Ship desktop apps"
-        generic @464,274,580,180
-         generic @464,274,580,148
-          generic @712.78,312.5,82.44,20
-           text @721.78,315.5,64.44,14 t="Slide 01 / 03"
-          text @666.88,340.5,174.24,21 t="Weft design system"
-          text @647.15,369.5,213.71,14 t="Native GPU UI with light and dark tokens."
-         generic @464,430,580,24
-          text @464,435,520,14 t="16:9 · Global design tokens synced"
+        tablist #deck:s @316,274,184,96 lb="Slides"
+         tab #deck:s:0 @320,278,176,28 lb="01  Weft design system" tab
+          text @333,284,150,16 t="01  Weft design system"
+         tab #deck:s:1 @320,308,176,28 lb="02  Motion"
+          text @333,314,150,16 t="02  Motion"
+         tab #deck:s:2 @320,338,176,28 lb="03  Ship desktop apps"
+          text @333,344,150,16 t="03  Ship desktop apps"
+        generic @512,274,532,180
+         generic @512,274,532,148
+          generic @736.78,312.5,82.44,20
+           text @745.78,315.5,64.44,14 t="Slide 01 / 03"
+          text @690.88,340.5,174.24,21 t="Weft design system"
+          text @671.15,369.5,213.71,14 t="Native GPU UI with light and dark tokens."
+         generic @512,430,532,24
+          text @512,435,472,14 t="16:9 · Global design tokens synced"
           button #deck:prev @990,430,24,24 lb="Previous slide" tab
            image @995,435,14,14 deco
           button #deck:next @1020,430,24,24 lb="Next slide" tab

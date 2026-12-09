@@ -229,30 +229,30 @@ generic @0,0,1100,900
               text @591.92,590,16.83,14 t="Sat"
              generic @633,589,36,16
               text @640.97,590,20.06,14 t="Sun"
-         generic @723.53,396,320.47,144
-          group #dashboard:donut @736.53,409,294.47,118 lb="Runtime share"
-           generic @736.53,409,294.47,118
-            image #dashboard:donut:pie @736.53,409,118,118 lb="Runtime share"
-             image @736.53,409,118,118 deco trim_end=1 trim_start=0
-             image #dashboard:donut:s:0 @736.53,409,118,118 deco trim_end=0.57 trim_start=0
-             image #dashboard:donut:s:1 @736.53,409,118,118 deco trim_end=0.84 trim_start=0.58
-             image #dashboard:donut:s:2 @736.53,409,118,118 deco trim_end=0.99 trim_start=0.85
-             generic @766.18,450,58.71,36
-              text @766.18,450,58.71,21 t="99.9%"
-              text @777.76,472,35.55,14 t="uptime"
-            list #dashboard:donut:legend @872.53,430,158.47,76
-             listitem #dashboard:donut:legend:0 @872.53,430,158.47,24 lb="macOS"
-              generic @878.53,438,8,8
-              text @892.53,433,101.99,18 t="macOS"
-              text @1000.52,434,24.48,16 t="58%"
-             listitem #dashboard:donut:legend:1 @872.53,456,158.47,24 lb="Linux"
-              generic @878.53,464,8,8
-              text @892.53,459,102.48,18 t="Linux"
-              text @1001.01,460,23.99,16 t="27%"
-             listitem #dashboard:donut:legend:2 @872.53,482,158.47,24 lb="Windows"
-              generic @878.53,490,8,8
-              text @892.53,485,104.34,18 t="Windows"
-              text @1002.88,486,22.12,16 t="15%"
+         generic @723.53,396,320.47,222
+          group #dashboard:donut @736.53,448,294.47,118 lb="Runtime share"
+           generic @736.53,448,294.47,118
+            image #dashboard:donut:pie @736.53,448,118,118 lb="Runtime share"
+             image @736.53,448,118,118 deco trim_end=1 trim_start=0
+             image #dashboard:donut:s:0 @736.53,448,118,118 deco trim_end=0.57 trim_start=0
+             image #dashboard:donut:s:1 @736.53,448,118,118 deco trim_end=0.84 trim_start=0.58
+             image #dashboard:donut:s:2 @736.53,448,118,118 deco trim_end=0.99 trim_start=0.85
+             generic @766.18,489,58.71,36
+              text @766.18,489,58.71,21 t="99.9%"
+              text @777.76,511,35.55,14 t="uptime"
+            list #dashboard:donut:legend @872.53,469,158.47,76
+             listitem #dashboard:donut:legend:0 @872.53,469,158.47,24 lb="macOS"
+              generic @878.53,477,8,8
+              text @892.53,472,101.99,18 t="macOS"
+              text @1000.52,473,24.48,16 t="58%"
+             listitem #dashboard:donut:legend:1 @872.53,495,158.47,24 lb="Linux"
+              generic @878.53,503,8,8
+              text @892.53,498,102.48,18 t="Linux"
+              text @1001.01,499,23.99,16 t="27%"
+             listitem #dashboard:donut:legend:2 @872.53,521,158.47,24 lb="Windows"
+              generic @878.53,529,8,8
+              text @892.53,524,104.34,18 t="Windows"
+              text @1002.88,525,22.12,16 t="15%"
       generic @301,645,758,18
        generic @301,645,758,18
         text @301,645,7.31,18 t="•"

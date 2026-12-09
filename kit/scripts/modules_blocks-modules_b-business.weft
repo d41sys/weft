@@ -122,7 +122,7 @@ press roster-member-m-4
 settle
 expect roster-note text = "Selected m-4"
 
-# FeatureMatrix: a column is highlighted on press.
+# FeatureMatrix: a column is highlighted on press; the mark slides to it.
 press nav:/modules/feature-matrix
 settle
 expect page-feature-matrix w > 600
@@ -139,6 +139,7 @@ snapshot modules_blocks-pricing-table-light
 press pricing:cyc:Monthly
 settle
 expect pricing-note text = "Plan: pro, billed Monthly"
+expect pricing:billed:pro text = "Billed monthly"
 press pricing:pick:scale
 settle
 expect pricing-note text = "Plan: scale, billed Monthly"

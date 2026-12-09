@@ -155,33 +155,32 @@ generic @0,0,1100,900
              image @330,346,12,12 deco
              text @342,340,108.64,24 t="Billing & Usage"
           generic @458.64,274,1,92
-         generic @494,274,1,154
-         generic @509,274,535,154
-          generic @509,274,535,154
-           generic @510,275,533,50
-            generic @522,285,461,30
-             text @522,285,461,14 t="Metal 120 Hz acceleration"
-             text @522,301,461,14 t="Use unified GPU instancing for text, SDF shapes, and springs."
+         generic @494,274,550,154
+          generic @494,274,550,154
+           generic @495,275,548,50
+            generic @507,285,476,30
+             text @507,285,476,14 t="Metal 120 Hz acceleration"
+             text @507,301,476,14 t="Use unified GPU instancing for text, SDF shapes, and springs."
             switch #prefs:sw:gpu @995,290,36,20 lb="Metal 120 Hz acceleration" ck tab
              generic @995,290,36,20
               generic #prefs:sw:gpu:pre @998,300,16,0
               generic #prefs:sw:gpu:knob @1014,293,14,14
               generic #prefs:sw:gpu:post @1028,300,0,0
-           generic @510,325,533,1
-           generic @510,326,533,50
-            generic @522,336,461,30
-             text @522,336,461,14 t="Automatic delta updates"
-             text @522,352,461,14 t="Download verified background updates without interrupting work."
+           generic @495,325,548,1
+           generic @495,326,548,50
+            generic @507,336,476,30
+             text @507,336,476,14 t="Automatic delta updates"
+             text @507,352,476,14 t="Download verified background updates without interrupting work."
             switch #prefs:sw:update @995,341,36,20 lb="Automatic delta updates" ck tab
              generic @995,341,36,20
               generic #prefs:sw:update:pre @998,351,16,0
               generic #prefs:sw:update:knob @1014,344,14,14
               generic #prefs:sw:update:post @1028,351,0,0
-           generic @510,376,533,1
-           generic @510,377,533,50
-            generic @522,387,461,30
-             text @522,387,461,14 t="Anonymous crash diagnostics"
-             text @522,403,461,14 t="Send anonymized panic backtraces to improve stability."
+           generic @495,376,548,1
+           generic @495,377,548,50
+            generic @507,387,476,30
+             text @507,387,476,14 t="Anonymous crash diagnostics"
+             text @507,403,476,14 t="Send anonymized panic backtraces to improve stability."
             switch #prefs:sw:telemetry @995,392,36,20 lb="Anonymous crash diagnostics" ck=false tab
              generic @995,392,36,20
               generic #prefs:sw:telemetry:pre @998,402,0,0

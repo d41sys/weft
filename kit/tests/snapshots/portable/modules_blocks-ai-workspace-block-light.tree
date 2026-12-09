@@ -200,9 +200,10 @@ generic @0,0,1100,900
              text @556,412,36,14 t="Out"
              text @600,412,435,14 t="120.0 FPS, 2.39 ms p99, 0 drops"
           generic @543,447,505,36
-           textbox #ai-ws:draft @555,457.5,455,15 v="" ph="Ask Weft Agent anything…" tab sc=0,0,0,0 end
-           button #ai-ws:send @1016,451,28,28 lb="Send prompt" tab
-            image @1023,458,14,14 deco
+           generic #ai-ws:draft @543,447,461,36
+            textbox #ai-ws:draft:input @555,448,437,34 lb="Ask Weft Agent anything…" v="" ph="Ask Weft Agent anything…" tab sc=0,0,0,0 end
+           button #ai-ws:send @1012,447,36,36 lb="Send prompt" tab
+            image @1022,457,16,16 deco
         text #ai-ws-note @301,506,758,18 t="Thread 1"
       generic @301,536,758,18
        generic @301,536,758,18
