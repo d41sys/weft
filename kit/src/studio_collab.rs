@@ -19,8 +19,8 @@ use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, control_border, dialog_enter, dialog_exit, pressable, quick, scrim_for,
-    slip_spring, tone_color, tone_ink, tone_tint,
+    Action, Handler, Press, Pressing, control_border, dialog_enter, dialog_exit, pressable, quick,
+    scrim_for, slip_spring, tone_color, tone_ink, tone_tint,
 };
 use crate::progress::ProgressBar;
 use crate::search::{SearchBar, fuzzy_match};
@@ -618,7 +618,7 @@ impl<S: 'static> Scrubber<S> {
                 let mut chip = row()
                     .key(format!("{k}:block-{bid}"))
                     .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
+                    .press(t, Press::Standard)
                     .label(format!("Clip {} on {}", block.label, track.label))
                     .selected(is_sel)
                     .w(0.0)
@@ -1454,7 +1454,7 @@ impl<S: 'static> PeerCursor<S> {
         let mut wrap = row()
             .key(self.key)
             .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
+            .press(t, Press::Standard)
             .label(format!("Collaborator {}", self.data.name))
             .selected(self.selected)
             .align(Align::Start)

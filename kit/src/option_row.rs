@@ -10,7 +10,7 @@ use weft::{
 };
 
 use crate::kbd::{Kbd, KbdVariant};
-use crate::look::{Action, PRESS_SCALE, held, hover, hover_selected, quick, selected_fill};
+use crate::look::{Action, held, hover, hover_selected, quick, selected_fill};
 use crate::tag::Tag;
 
 /// The width of the column before the words that holds a check or a picture, so the words of
@@ -266,7 +266,6 @@ impl<S: 'static> OptionRow<S> {
             r = r
                 .hover_fill(over)
                 .pressed_fill(down)
-                .pressed_scale(PRESS_SCALE)
                 .cursor(weft::Cursor::Pointer);
         }
         if self.check == Some(true) || self.glyph.is_some() || self.lead.is_some() || self.lead_slot

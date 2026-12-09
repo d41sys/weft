@@ -623,6 +623,8 @@ pub(crate) struct Props {
     /// Among its siblings, the higher is drawn later (over) and found first by the pointer.
     pub z_index: i32,
     pub animate: Option<Motion>,
+    /// The element is the one with this key that was drawn before (`El::shared`).
+    pub shared: Option<Key>,
     /// The height of the element in the layout eases to the height its content asks for.
     pub ease_height: Option<Motion>,
     pub enter: Option<Transition>,
@@ -812,6 +814,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             rotate: 0.0,
             z_index: 0,
             animate: None,
+            shared: None,
             ease_height: None,
             enter: None,
             exit: None,
@@ -1577,6 +1580,19 @@ impl<S> El<S> {
     #[track_caller]
     pub fn animate(mut self, motion: impl Into<Motion>) -> Self {
         self.p().animate = Some(motion.into());
+        self
+    }
+
+    /// The element stands for the same thing as every element given this `key` here: when it
+    /// is new to the view and one of them was drawn before the view was built (a selection mark
+    /// that went from one tab to another), it starts where and as big as that one was drawn and
+    /// moves to its own place and size with its `animate` motion, which it needs. That is how an
+    /// indicator slides between items laid out apart. Reduced motion puts it in its place at
+    /// once. The key names the thing, not an element: it can be the same in many places, but
+    /// only one element should have it at a time.
+    #[track_caller]
+    pub fn shared(mut self, key: impl Into<Key>) -> Self {
+        self.p().shared = Some(key.into());
         self
     }
 

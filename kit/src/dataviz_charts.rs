@@ -15,8 +15,8 @@ use crate::chart_parts::{ChartBase, LegendEntry, chart_builders};
 use crate::choice::Tone;
 use crate::date_picker::{CalendarLabels, DateValue, days_in_month};
 use crate::look::{
-    Handler, gentle, held, held_surface, hover, hover_selected, hover_surface, pressable, quick,
-    selected_fill, slip_spring, tone_color, tone_ink, tone_tint,
+    Handler, Press, Pressing, gentle, held, held_surface, hover, hover_selected, hover_surface,
+    pressable, quick, selected_fill, slip_spring, tone_color, tone_ink, tone_tint,
 };
 
 // ---------------------------------------------------------------------------
@@ -1019,7 +1019,7 @@ impl<S: 'static> StackedBarChart<S> {
                         .radius(t.radii.medium)
                         .fill(if is_hi { hover(t) } else { Color::TRANSPARENT })
                         .hover_fill(hover(t))
-                        .pressed_scale(crate::look::PRESS_SCALE),
+                        .press(t, Press::Standard),
                     false,
                 )
                 .on_press_with(move |s, a| cb(s, a, ci));
@@ -1220,7 +1220,7 @@ impl<S: 'static> CalendarSchedule<S> {
                 let mut cell = col()
                     .key(format!("{}:d{day}", self.key))
                     .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
+                    .press(t, Press::Standard)
                     .label(format!("{month_name} {day}"))
                     .selected(is_sel)
                     .w(0.0)

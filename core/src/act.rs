@@ -34,6 +34,7 @@ pub(crate) enum Request {
     Formats(Box<Formats>),
     Locales(Option<Vec<String>>),
     ScrollIntoView(Key),
+    GlideIntoView(Key),
     ScrollToEnd(Key),
     ScrollToRow(Key, usize, Align),
     ScrollCentre(Key),
@@ -307,6 +308,15 @@ impl Act {
     /// that is not built has no element: use `scroll_to_row`.
     pub fn scroll_into_view(&mut self, key: impl Into<Key>) {
         self.requests.push(Request::ScrollIntoView(key.into()));
+    }
+
+    /// `scroll_into_view` on a glide: the views ease there on the theme's gentle spring, as
+    /// `scroll_center` does, instead of jumping. For a move the person asked for and watches
+    /// (back to the top, the next item of a scroller); the focus walking a list keeps the jump.
+    /// Under reduced motion the views go there at once. A scroll by the person, or
+    /// `stop_scroll`, ends the glide where it is.
+    pub fn glide_into_view(&mut self, key: impl Into<Key>) {
+        self.requests.push(Request::GlideIntoView(key.into()));
     }
 
     /// Scrolls the scroll view with this key to its end, and, if it sticks to its end

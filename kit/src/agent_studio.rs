@@ -11,7 +11,7 @@ use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
-use crate::look::{Action, Handler, pressable, quick, tone_color, tone_ink};
+use crate::look::{Action, Handler, Press, Pressing, pressable, quick, tone_color, tone_ink};
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::Tag;
 
@@ -874,7 +874,7 @@ impl<S: 'static> PrototypePinStage<S> {
             let mut dot = row()
                 .key(format!("{}:pin:{}", self.key, pin.number))
                 .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
+                .press(t, Press::Standard)
                 .label(format!("Pin {}", pin.number))
                 .selected(active)
                 .absolute()

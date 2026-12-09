@@ -16,7 +16,7 @@ use weft_md::highlight::{Kind, Token};
 use crate::card::{CardStyle, card_frame};
 use crate::diff::{Aligned, Comment, DiffData, DiffMode, DiffModel, Side, VRow};
 use crate::divider::Divider;
-use crate::look::{Handler, hover, hover_surface};
+use crate::look::{Handler, Press, Pressing, hover, hover_surface};
 
 /// The words the diff says, which the app gives (the kit has none of its own): what tools are told
 /// about a row, and what a fold says.
@@ -361,7 +361,7 @@ impl<S: 'static> View<S> {
                     if side == Side::Old { "o" } else { "n" }
                 ))
                 .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
+                .press(t, Press::Standard)
                 .label(comment_label)
                 .hover_fill(hover(t))
                 .cursor(Cursor::Pointer)
@@ -529,7 +529,6 @@ impl<S: 'static> View<S> {
         row()
             .key(key)
             .role(Role::Button)
-            .pressed_scale(crate::look::PRESS_SCALE)
             .label(words.clone())
             .expanded(false)
             .h(self.row_h + 6.0)

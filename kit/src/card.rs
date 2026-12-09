@@ -7,7 +7,7 @@ use weft::{Act, Color, ColorExt, Cx, El, Key, Role, Theme, col};
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, PRESS_SCALE_CARD, held, held_surface, hover, hover_surface, pressable, quick,
+    Action, Press, Pressing, held, held_surface, hover, hover_surface, pressable, quick,
     tone_color, tone_tint,
 };
 
@@ -188,7 +188,7 @@ impl<S: 'static> Card<S> {
                     } else {
                         held_surface(t, fill)
                     })
-                    .pressed_scale(PRESS_SCALE_CARD)
+                    .press(t, Press::Card)
                     .animate(quick(t))
                     .on_press_with(move |s, a| f(s, a)),
                 false,

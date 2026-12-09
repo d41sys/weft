@@ -7,7 +7,7 @@ use weft::{Adjust, Align, Builtin, Cx, El, Key, KeyEvent, Role, row, text};
 
 use crate::date_picker::{DateValue, days_in_month};
 use crate::input_shell::InputShell;
-use crate::look::{Handler, held, hover, pressable, quick};
+use crate::look::{Handler, Press, Pressing, held, hover, pressable, quick};
 
 /// 12-hour or 24-hour clock display.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -144,7 +144,7 @@ fn segment<S: 'static>(
     let mut seg = row()
         .key(key)
         .role(role)
-        .pressed_scale(crate::look::PRESS_SCALE)
+        .press(t, Press::Standard)
         .label(label.to_string())
         .value_text(display.clone())
         .h(24.0)

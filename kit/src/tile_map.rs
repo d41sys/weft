@@ -23,7 +23,7 @@ use weft::{
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::geo_map::{GeoPin, GeoPoint};
-use crate::look::{PRESS_SCALE_COMPACT, pressable, quick, tone_color};
+use crate::look::{Press, Pressing, pressable, quick, tone_color};
 use crate::popover::Popover;
 use crate::typography::{Text, TypeSize, TypeWeight};
 
@@ -730,7 +730,7 @@ impl<S: 'static> TileMap<S> {
                     .fill(c.accent)
                     .border(2.0, c.raised)
                     .hover_fill(c.accent_hover)
-                    .pressed_scale(PRESS_SCALE_COMPACT)
+                    .press(t, Press::Compact)
                     .animate(quick(t))
                     .on_press_with(move |s, _| {
                         let m = get(s);
@@ -853,7 +853,7 @@ impl<S: 'static> TileMap<S> {
             .radius(hit * 0.5)
             .center()
             .hover_fill(ink.with_alpha(0.18))
-            .pressed_scale(PRESS_SCALE_COMPACT)
+            .press(t, Press::Compact)
             .animate(quick(t))
             .child(
                 el().size(dot, dot)

@@ -226,7 +226,6 @@ impl<S: 'static> CheckTree<S> {
                 chev = pressable(
                     t,
                     chev.role(Role::Button)
-                        .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
                         .hover_fill(hover(t))
                         .pressed_fill(held(t))
                         .radius(t.radii.small)

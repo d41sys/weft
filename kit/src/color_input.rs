@@ -11,7 +11,7 @@ use weft::{
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::color_picker::{ColorPicker, Hsv};
 use crate::input_shell::InputShell;
-use crate::look::{Handler, overlay_surface, pressable, quick};
+use crate::look::{Handler, Press, Pressing, overlay_surface, pressable, quick};
 
 /// Display & parse format for [`ColorInput`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -190,7 +190,7 @@ impl<S: 'static> ColorInput<S> {
             .radius(t.radii.small)
             .fill(self.value.to_color())
             .border(1.0, c.line_strong)
-            .pressed_scale(crate::look::PRESS_SCALE_COMPACT)
+            .press(t, Press::Compact)
             .animate(quick(t));
         if let Some(get) = self.get {
             swatch = swatch.on_press_with(move |s, _| get(s).toggle());

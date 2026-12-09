@@ -1180,7 +1180,7 @@ fn common_ui_bug_source_invariants() {
             if line.contains(".shadow(") {
                 shadow_hits.push(format!("{rel}:{}", idx + 1));
             }
-            if rel != "src/look.rs" && line.contains(".pressed_scale(0.") {
+            if rel != "src/look.rs" && line.contains(".pressed_scale(") {
                 raw_scale_literals.push(format!("{rel}:{}", idx + 1));
             }
         }
@@ -1294,17 +1294,21 @@ fn common_ui_bug_source_invariants() {
         }
 
         if is_src {
-            // A hand-built button (a `row()`, `col()` or `el()` given the role) needs the press
-            // scale; an `OptionRow` given the role has it already.
+            // A hand-built button (a `row()`, `col()` or `el()` given the role) needs the press;
+            // an `OptionRow` given the role is a row, and so is a header that opens a section
+            // (`.expanded(..)`): those never zoom.
             let hand_built_button = code.match_indices("Role::Button").any(|(pos, _)| {
                 let back = &code[..pos];
                 let frame = ["row()", "col()", "el()"]
                     .iter()
                     .filter_map(|p| back.rfind(p))
                     .max();
-                back.rfind("OptionRow::new(") <= frame
+                let after_role = pos + "Role::Button)".len();
+                let opens = expression_from(&code, after_role).contains(".expanded(")
+                    || frame.is_some_and(|f| expression_from(&code, f).contains(".expanded("));
+                back.rfind("OptionRow::new(") <= frame && !opens
             });
-            if hand_built_button && !code.contains("pressed_scale") {
+            if hand_built_button && !code.contains(".press(") {
                 missing_scale.push(rel.clone());
             }
 
@@ -1391,11 +1395,11 @@ fn common_ui_bug_source_invariants() {
     );
     assert!(
         missing_scale.is_empty(),
-        "Role::Button modules missing pressed_scale animation: {missing_scale:?}"
+        "Role::Button modules missing the press (Pressing::press): {missing_scale:?}"
     );
     assert!(
         raw_scale_literals.is_empty(),
-        "Raw float pressed_scale literals found (use look::PRESS_SCALE*): {raw_scale_literals:?}"
+        "Raw pressed_scale found (use Pressing::press): {raw_scale_literals:?}"
     );
     assert!(
         white_on_raw_danger.is_empty(),
@@ -1815,7 +1819,7 @@ fn id(self) -> &'static str { "beta" }
 fn button_loading_and_icon_button_press_motion() {
     use weft::{Point, row};
     use weft_gfx::Cmd;
-    use weft_kit::foundations::{PRESS_SCALE, PRESS_SCALE_COMPACT};
+    use weft_kit::foundations::Press;
     use weft_kit::{Button, IconButton};
 
     struct S;
@@ -1862,14 +1866,14 @@ fn button_loading_and_icon_button_press_motion() {
 
     let s_norm = scale_for("b-norm").expect("normal Button must press-scale");
     assert!(
-        (s_norm - PRESS_SCALE).abs() <= 0.01,
-        "Button press scale {s_norm:.3} != PRESS_SCALE ({PRESS_SCALE})"
+        (s_norm - Press::Standard.scale()).abs() <= 0.01,
+        "Button press scale {s_norm:.3} != Press::Standard"
     );
 
     let s_icon = scale_for("b-icon").expect("IconButton must press-scale");
     assert!(
-        (s_icon - PRESS_SCALE_COMPACT).abs() <= 0.01,
-        "IconButton press scale {s_icon:.3} != PRESS_SCALE_COMPACT ({PRESS_SCALE_COMPACT})"
+        (s_icon - Press::Compact.scale()).abs() <= 0.01,
+        "IconButton press scale {s_icon:.3} != Press::Compact"
     );
 
     assert_eq!(
@@ -2829,4 +2833,203 @@ fn generalized_p2_primitives_and_drilldown_panel_behave_cleanly() {
     rt.frame();
     assert!(rt.press_key("dp-back"));
     assert_eq!(rt.state().drill_depth, 0);
+}
+
+/// The scale the layer of the element with this key is drawn at while a press is held on it;
+/// `None` when it is not scaled.
+fn held_scale<S: 'static>(rt: &mut Runtime<S>, key: &str) -> Option<f32> {
+    use weft_gfx::Cmd;
+    let rect = rt.rect_of(key).unwrap_or_else(|| panic!("{key} is there"));
+    let c = rect.center();
+    rt.pointer_move(c.x, c.y);
+    rt.pointer_down(c.x, c.y);
+    rt.advance(0.5);
+    let dl = rt.frame();
+    let scale = dl.cmds.iter().find_map(|cmd| match cmd {
+        Cmd::PushLayer(layer)
+            if (layer.bounds.x - rect.x).abs() <= 1.0
+                && (layer.bounds.y - rect.y).abs() <= 1.0
+                && (layer.bounds.w - rect.w).abs() <= 1.0
+                && (layer.bounds.h - rect.h).abs() <= 1.0
+                && (layer.transform.m[0] - 1.0).abs() > 0.001 =>
+        {
+            Some(layer.transform.m[0])
+        }
+        _ => None,
+    });
+    rt.pointer_up(c.x, c.y);
+    rt.advance(0.5);
+    rt.frame();
+    scale
+}
+
+#[test]
+fn rows_that_open_sections_or_sit_in_menus_and_trees_never_zoom_but_toolbar_buttons_do() {
+    use weft_kit::foundations::Press;
+    use weft_kit::{
+        Disclosure, Inspector, InspectorRow, InspectorSection, Nav, NavGroup, NavItem, NavModel,
+        OptionRow, Sidebar, SidebarModel, SidebarRow, SidebarSection, Toolbar, ToolbarItem, Tree,
+        TreeModel, TreeNode,
+    };
+
+    struct S {
+        tree: TreeModel,
+        nav: NavModel,
+        sidebar: SidebarModel,
+    }
+    fn view(s: &S, cx: &Cx) -> El<S> {
+        col()
+            .w(360.0)
+            .gap(8.0)
+            .pad(8.0)
+            .child(
+                Toolbar::new(
+                    "tb",
+                    "Format",
+                    [ToolbarItem::toggle("tb:bold", "Bold", Builtin::Bold, false)
+                        .on_press(|_, _| {})],
+                )
+                .build(cx),
+            )
+            .child(
+                Disclosure::new("disc", "Details", false)
+                    .on_press(|_, _| {})
+                    .build(cx),
+            )
+            .child(
+                Collapsible::new("coll", "More", false)
+                    .body(text("body"))
+                    .on_toggle(|_, _, _| {})
+                    .build(cx),
+            )
+            .child(
+                Accordion::new("acc", Vec::<String>::new())
+                    .item(AccordionItem::text("a", "First", "one"))
+                    .on_toggle(|_, _, _| {})
+                    .build(cx),
+            )
+            .child(
+                OptionRow::new("opt", "Rename")
+                    .on_press(|_, _| {})
+                    .build(cx),
+            )
+            .child(
+                Nav::new("nav", "Main")
+                    .item(NavItem::new("/home", "Home"))
+                    .group(NavGroup::new("g", "Group").item(NavItem::new("/g/a", "A")))
+                    .bind(&s.nav, |s: &mut S| &mut s.nav)
+                    .on_navigate(|_, _, _| {})
+                    .build(cx),
+            )
+            .child(
+                Inspector::new("insp", "Material", "")
+                    .section(InspectorSection::new(
+                        "shade",
+                        "Shading",
+                        true,
+                        [InspectorRow::new("Roughness", text("0.42"))],
+                    ))
+                    .on_toggle_section(|_, _, _| {})
+                    .build(cx),
+            )
+            .child(
+                Sidebar::new(
+                    "side",
+                    "Navigation",
+                    "Toggle sidebar",
+                    [SidebarSection::new(
+                        "mail",
+                        "Mail",
+                        [SidebarRow::new("inbox", "Inbox")],
+                    )],
+                )
+                .bind(&s.sidebar, |s: &mut S| &mut s.sidebar)
+                .build(cx),
+            )
+            .child(
+                Tree::new(
+                    "tr",
+                    "Nodes",
+                    &s.tree,
+                    |s: &S| &s.tree,
+                    |s: &mut S| &mut s.tree,
+                )
+                .height(80.0)
+                .build(cx),
+            )
+    }
+
+    let mut tree = TreeModel::new(false);
+    tree.set_roots([TreeNode::branch("root", "Root")]);
+    tree.set_children("root", [TreeNode::leaf("leaf", "Leaf")]);
+    let s = S {
+        tree,
+        nav: NavModel::default(),
+        sidebar: SidebarModel::default(),
+    };
+    let mut rt = Runtime::new(s, view, (400.0, 1200.0), 1.0, false);
+    rt.frame();
+
+    let toolbar = held_scale(&mut rt, "tb:bold").expect("a toolbar button sinks when held");
+    assert!(
+        (toolbar - Press::Compact.scale()).abs() <= 0.01,
+        "{toolbar}"
+    );
+    for key in [
+        "disc",
+        "coll:header",
+        "acc:a:header",
+        "opt",
+        "nav:/home",
+        "nav:group:g",
+        "insp:sec:shade",
+        "side:section:mail",
+        "tr:root",
+    ] {
+        assert_eq!(
+            held_scale(&mut rt, key),
+            None,
+            "{key} must not zoom when held"
+        );
+    }
+}
+
+#[test]
+fn every_expandable_moves_with_the_one_expand_motion() {
+    use std::path::Path;
+
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut files = Vec::new();
+    collect_rs_files(&manifest.join("src"), &mut files);
+    let mut hits = Vec::new();
+    for path in files {
+        let rel = path
+            .strip_prefix(manifest)
+            .unwrap()
+            .to_string_lossy()
+            .to_string();
+        if rel == "src/look.rs" {
+            continue;
+        }
+        let code = strip_comments_and_tests(&std::fs::read_to_string(&path).unwrap());
+        for (idx, line) in code.lines().enumerate() {
+            // The height of what opens eases through `look::disclosure_body` (or
+            // `look::eased_height` for content that grows in place); a chevron turns through
+            // `look::disclosure_chevron`; a press is `Pressing::press`, never a raw scale.
+            for raw in [
+                ".ease_height(",
+                ".rotate(if open",
+                ".rotate(if is_open",
+                ".pressed_scale(",
+            ] {
+                if line.contains(raw) {
+                    hits.push(format!("{rel}:{} {raw}", idx + 1));
+                }
+            }
+        }
+    }
+    assert!(
+        hits.is_empty(),
+        "use look::disclosure_body / eased_height / disclosure_chevron / Pressing::press: {hits:?}"
+    );
 }

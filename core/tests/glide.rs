@@ -447,3 +447,97 @@ fn an_element_is_glided_to_the_middle_of_its_view() {
         "{r:?} is in the middle of {v:?}"
     );
 }
+
+// ---- An element brought into view on a glide, through a view in a view ----
+
+struct Nested {
+    glide: bool,
+}
+
+fn nested(s: &Nested, _: &Cx) -> El<Nested> {
+    let inner = col()
+        .key("inner")
+        .size(200.0, 200.0)
+        .scroll_y()
+        .children((0..30).map(|i| el().key(format!("n{i}")).h(50.0)));
+    let glide = s.glide;
+    col()
+        .child(
+            col()
+                .key("outer")
+                .size(300.0, 300.0)
+                .scroll_y()
+                .child(el().h(500.0))
+                .child(inner),
+        )
+        .child(el().key("go").size(10.0, 10.0).on_press_with(move |_, a| {
+            if glide {
+                a.glide_into_view("n25");
+            } else {
+                a.scroll_into_view("n25");
+            }
+        }))
+}
+
+fn offsets(rt: &mut Runtime<Nested>) -> (f32, f32) {
+    (
+        rt.scroll_offset("outer").unwrap().1,
+        rt.scroll_offset("inner").unwrap().1,
+    )
+}
+
+fn nested_runtime(glide: bool, reduced: bool) -> Runtime<Nested> {
+    let mut rt = Runtime::new(Nested { glide }, nested, (300.0, 400.0), 1.0, false);
+    rt.set_reduced_motion(reduced);
+    rt.frame();
+    assert!(rt.press_key("go"));
+    rt.frame();
+    rt
+}
+
+#[test]
+fn glide_into_view_eases_every_view_to_where_scroll_into_view_jumps() {
+    let jumped = offsets(&mut nested_runtime(false, false));
+    assert!(
+        jumped.0 > 0.0 && jumped.1 > 0.0,
+        "both views move: {jumped:?}"
+    );
+
+    let mut rt = nested_runtime(true, false);
+    let first = offsets(&mut rt);
+    assert!(
+        first.0 < jumped.0 && first.1 < jumped.1,
+        "a glide starts on its way, not there: {first:?}"
+    );
+    assert!(rt.is_animating());
+    let mut last = first;
+    for _ in 0..400 {
+        if !rt.is_animating() {
+            break;
+        }
+        rt.advance(FRAME);
+        rt.frame();
+        let now = offsets(&mut rt);
+        assert!(
+            now.0 >= last.0 && now.1 >= last.1,
+            "it only goes on: {now:?}"
+        );
+        last = now;
+    }
+    assert!(
+        (last.0 - jumped.0).abs() < 0.5 && (last.1 - jumped.1).abs() < 0.5,
+        "it ends where the jump lands: {last:?} vs {jumped:?}"
+    );
+    let item = rt.rect_of("n25").unwrap();
+    let outer = rt.rect_of("outer").unwrap();
+    assert!(
+        item.y >= outer.y && item.bottom() <= outer.bottom(),
+        "{item:?} in {outer:?}"
+    );
+
+    let reduced = offsets(&mut nested_runtime(true, true));
+    assert!(
+        (reduced.0 - jumped.0).abs() < 0.5 && (reduced.1 - jumped.1).abs() < 0.5,
+        "under reduced motion it jumps: {reduced:?}"
+    );
+}

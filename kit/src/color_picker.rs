@@ -9,7 +9,7 @@ use weft::{
 };
 
 use crate::card::{CardStyle, card_frame};
-use crate::look::{Handler, pressable};
+use crate::look::{Handler, Press, Pressing, pressable};
 
 /// Color represented in Hue (`0..360`), Saturation (`0..=1`), Value (`0..=1`), and Alpha (`0..=1`).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -409,7 +409,7 @@ impl<S: 'static> ColorPicker<S> {
                 let mut dot = el()
                     .key(format!("{}:sw{i}", self.key))
                     .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
+                    .press(t, Press::Standard)
                     .label(Hsv::from_color(sw).to_hex())
                     .size(20.0, 20.0)
                     .shrink(0.0)

@@ -362,6 +362,9 @@ pub struct RuntimeCore {
     gliding: bool,
     /// What is to be brought to the middle of its view.
     centres: Vec<gliding::Centre>,
+    /// Where each `shared` element was drawn before the view was last built: the one that
+    /// comes in its place starts there (`El::shared`).
+    shared_from: std::collections::HashMap<crate::el::Key, weft_base::Rect>,
     /// What the system says, and what the theme is made of it (`set_system`).
     sys: system::System,
     /// How frames are paced (`set_pacing`).
@@ -677,6 +680,7 @@ impl RuntimeCore {
             glides: false,
             gliding: false,
             centres: Vec::new(),
+            shared_from: std::collections::HashMap::new(),
             sys: system::System::new(Theme::for_scheme(Scheme::from_dark(dark))),
             pacing: weft_platform::Pacing::default(),
             gpu_use: None,
@@ -1945,7 +1949,8 @@ impl RuntimeCore {
                 Request::Strings(t) => self.set_strings(*t),
                 Request::Formats(f) => self.set_formats(*f),
                 Request::Locales(l) => self.set_locale_override(l),
-                Request::ScrollIntoView(key) => self.request_scroll(ReqKind::Into(key)),
+                Request::ScrollIntoView(key) => self.request_scroll(ReqKind::Into(key, false)),
+                Request::GlideIntoView(key) => self.request_scroll(ReqKind::Into(key, true)),
                 Request::ScrollToEnd(key) => self.request_scroll(ReqKind::End(key, 0, f64::NAN)),
                 Request::ScrollToRow(key, row, align) => self.request_row(key, row, align),
                 Request::Find(query, options) => {
@@ -2913,6 +2918,7 @@ impl RuntimeCore {
             self.media.asks = cx.take_media_asked();
             self.drag_seen = drag;
             self.add_overlays(&mut root);
+            self.note_shared();
             let old = std::mem::take(&mut self.nodes);
             let (nodes, changed) = keep::reconcile(old, root, &mut self.next_id, &mut self.stats);
             self.nodes = nodes;
@@ -3042,6 +3048,37 @@ impl RuntimeCore {
         }
     }
 
+    /// Keeps where each `shared` element is drawn, for the one that takes its place when the
+    /// view is built again.
+    fn note_shared(&mut self) {
+        self.shared_from.clear();
+        for n in &self.nodes {
+            if let Some(k) = &n.props.shared
+                && !n.leaving
+            {
+                let drawn = n.anim.as_ref().map_or(n.rect, |a| a.drawn(n.rect));
+                self.shared_from.insert(k.clone(), drawn);
+            }
+        }
+    }
+
+    /// For node `i` that has nothing moving yet and is `shared` with an element drawn before
+    /// the view was built: what it looks like there, at that one's place and size.
+    fn came_from(&self, i: usize, disabled: bool) -> Option<Targets> {
+        let n = &self.nodes[i];
+        if n.anim.is_some() {
+            return None;
+        }
+        let was = *self.shared_from.get(n.props.shared.as_ref()?)?;
+        let origin = self
+            .frame_parent(i)
+            .map_or(Point::ZERO, |pi| self.nodes[pi].rect.origin());
+        let mut t = self.targets(i, disabled);
+        t.pos = Point::new(was.x - origin.x, was.y - origin.y);
+        t.size = was.size();
+        Some(t)
+    }
+
     /// Points what moves on the nodes at what the nodes now ask for. A value that differs
     /// from the target it had starts to move to the new one; a node that is leaving moves to
     /// how its `exit` ends; a node that came in new starts from how its `enter` begins.
@@ -3078,15 +3115,20 @@ impl RuntimeCore {
                 a.go_away(&Away::of(&exit, reduced), Some(exit.motion), reduced);
                 continue;
             }
+            let came = self.came_from(i, disabled[i]);
+            let n = &mut self.nodes[i];
             let from = match (std::mem::take(&mut n.entering), n.props.enter) {
                 (true, Some(enter)) => Away::of(&enter, reduced),
                 _ => Away::PRESENT,
             };
-            let a = n.anim.get_or_insert_with(|| Anim::at(&t, &from));
+            let a = n
+                .anim
+                .get_or_insert_with(|| Anim::at(came.as_ref().unwrap_or(&t), &from));
             a.go(&t, n.props.animate, reduced);
             let back = n.props.enter.or(n.props.exit).map(|e| e.motion);
             a.go_away(&Away::PRESENT, back, reduced);
         }
+        self.shared_from.clear();
         for n in &mut self.nodes {
             if !moves(n) {
                 n.anim = None;

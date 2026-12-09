@@ -14,8 +14,8 @@ use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, collapse_exit, control_border, hover, pressable, quick, reveal_slip,
-    selected_fill, slip_spring, tone_ink, tone_tint,
+    Action, Handler, Press, Pressing, collapse_exit, control_border, hover, pressable, quick,
+    reveal_slip, selected_fill, slip_spring, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
 use crate::progress::ProgressBar;
@@ -474,7 +474,7 @@ impl<S: 'static> FeatureMatrix<S> {
             let mut col_head = col()
                 .key(format!("{k}-tier-{ti}"))
                 .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
+                .press(t, Press::Standard)
                 .label(format!("Select {} plan", tier.name))
                 .selected(active)
                 .w(0.0)

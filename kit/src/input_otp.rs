@@ -6,7 +6,9 @@ use weft::{Act, Align, Cx, El, Family, Key, KeyEvent, Role, col, el, row, text};
 
 use crate::divider::Divider;
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::{Handler, hover, hover_selected, pressable, quick, selected_fill};
+use crate::look::{
+    Handler, Press, Pressing, hover, hover_selected, pressable, quick, selected_fill,
+};
 
 /// State for an [`InputOtp`] verification code field.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -230,7 +232,7 @@ impl<S: 'static> InputOtp<S> {
                 let mut cell = col()
                     .key(slot_key.clone())
                     .role(Role::Button)
-                    .pressed_scale(crate::look::PRESS_SCALE)
+                    .press(t, Press::Standard)
                     .label(format!("Digit {}", i + 1))
                     .size(36.0, 38.0)
                     .align(Align::Center)

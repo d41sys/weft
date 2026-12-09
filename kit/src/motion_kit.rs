@@ -15,8 +15,8 @@ use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, collapse_exit, control_border, gentle, hover_surface, pressable, quick,
-    reveal_slip, slide_exit, slide_slip, slip_spring, tone_color, tone_ink, tone_tint,
+    Action, Handler, Press, Pressing, Travel, collapse_exit, control_border, gentle, hover_surface,
+    pressable, quick, reveal_slip, slip_spring, switch_in, tone_color, tone_ink, tone_tint,
 };
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::{Tag, TagSize};
@@ -512,11 +512,7 @@ impl<S: 'static> PopoverForm<S> {
             t,
             CardStyle::Raised,
             col().key(self.key).w_full().pad(t.spacing.s4).child(
-                col()
-                    .key(format!("{k}-body-wrap"))
-                    .w_full()
-                    .clip()
-                    .ease_height(crate::look::expand_spring())
+                crate::look::eased_height(col().key(format!("{k}-body-wrap")).w_full().clip())
                     .child(body),
             ),
         );
@@ -649,42 +645,45 @@ impl<S: 'static> CardStack<S> {
                 .animate(gentle(t));
 
             if is_front {
-                layer = layer
-                    .enter(slide_slip())
-                    .exit(slide_exit(t))
-                    .hover_fill(hover_surface(t, c.raised))
-                    .animate(quick(t))
-                    .child(
-                        row()
-                            .w_full()
-                            .align(Align::Center)
-                            .gap(8.0)
-                            .child(Tag::new(card.tag.clone()).tone(Tone::Accent).build(cx))
-                            .child(el().grow(1.0))
-                            .child(
-                                text(format!("{} / {}", active + 1, total))
-                                    .family(Family::Mono)
-                                    .font_size(t.text.xs.size)
-                                    .color(c.text_muted),
-                            ),
-                    )
-                    .child(
-                        text(card.title.clone())
-                            .font_size(t.text.md.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_strong),
-                    )
-                    .child(
-                        text(card.body.clone())
-                            .font_size(t.text.sm.size)
-                            .color(c.text_body)
-                            .grow(1.0),
-                    )
-                    .child(
-                        text(card.footer.clone())
-                            .font_size(t.text.xs.size)
-                            .color(c.text_muted),
-                    );
+                layer = switch_in(
+                    format!("{k}-card-{card_idx}-d{rev}"),
+                    Travel::Forward,
+                    t,
+                    layer,
+                )
+                .hover_fill(hover_surface(t, c.raised))
+                .animate(quick(t))
+                .child(
+                    row()
+                        .w_full()
+                        .align(Align::Center)
+                        .gap(8.0)
+                        .child(Tag::new(card.tag.clone()).tone(Tone::Accent).build(cx))
+                        .child(el().grow(1.0))
+                        .child(
+                            text(format!("{} / {}", active + 1, total))
+                                .family(Family::Mono)
+                                .font_size(t.text.xs.size)
+                                .color(c.text_muted),
+                        ),
+                )
+                .child(
+                    text(card.title.clone())
+                        .font_size(t.text.md.size)
+                        .weight(t.text.weight.semibold)
+                        .color(c.text_strong),
+                )
+                .child(
+                    text(card.body.clone())
+                        .font_size(t.text.sm.size)
+                        .color(c.text_body)
+                        .grow(1.0),
+                )
+                .child(
+                    text(card.footer.clone())
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted),
+                );
 
                 if let Some(on_ch) = self.on_change.clone() {
                     layer = pressable(
@@ -692,7 +691,7 @@ impl<S: 'static> CardStack<S> {
                         layer
                             .key(format!("{k}-front"))
                             .role(Role::Button)
-                            .pressed_scale(crate::look::PRESS_SCALE)
+                            .press(t, Press::Standard)
                             .label(format!("Cycle card {}", card.title))
                             .on_press_with(move |s, a| on_ch(s, a, next_idx)),
                         false,
@@ -721,7 +720,7 @@ impl<S: 'static> CardStack<S> {
             let mut dot = el()
                 .key(format!("{k}-dot-{i}"))
                 .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
+                .press(t, Press::Standard)
                 .label(format!("Card {}", i + 1))
                 .w(if is_active { 18.0 } else { 7.0 })
                 .h(7.0)
@@ -947,7 +946,7 @@ impl<S: 'static> OrbitDiagram<S> {
             let mut tile = row()
                 .key(format!("{k}-node-{i}"))
                 .role(Role::Button)
-                .pressed_scale(crate::look::PRESS_SCALE)
+                .press(t, Press::Standard)
                 .label(node.name.clone())
                 .absolute()
                 .left(pt.x - 17.0)

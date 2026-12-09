@@ -3,6 +3,7 @@
 use weft::{Color, Cursor, Cx, El, Key, Role, el};
 
 use super::clock::{FxClock, ease_in_out, fill_parent, frames};
+use crate::look::{Press, Pressing};
 
 /// Whether a [`FlipFx`] shows its back, and the turn under way. Keep one in the state and bind
 /// the card to it.
@@ -149,7 +150,7 @@ impl<S: 'static> FlipFx<S> {
             card = card
                 .role(Role::Button)
                 .focusable()
-                .pressed_scale(crate::look::PRESS_SCALE)
+                .press(cx.theme(), Press::Standard)
                 .cursor(Cursor::Pointer)
                 .on_press_with(move |s, _| turn_over(get(s), reduced));
         }

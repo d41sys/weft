@@ -19,7 +19,8 @@ use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, held_surface, hover_surface, pressable, quick, tone_color, tone_ink,
+    Action, Handler, Press, Pressing, held_surface, hover_surface, pressable, quick, tone_color,
+    tone_ink,
 };
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::{Tag, TagSize};
@@ -944,7 +945,7 @@ fn build_annunciator_tile<S: 'static>(
             .hover_fill(hover_surface(t, base_bg))
             .pressed_fill(held_surface(t, base_bg))
             .hover_border(hover_border_col)
-            .pressed_scale(crate::look::PRESS_SCALE)
+            .press(t, Press::Standard)
             .animate(quick(t));
         if let Some(cb) = on_acknowledge {
             let cb = Rc::clone(cb);
@@ -1215,7 +1216,7 @@ impl<S: 'static> AlarmList<S> {
                         .hover_fill(hover_surface(t, btn_bg))
                         .pressed_fill(held_surface(t, btn_bg))
                         .hover_border(pri)
-                        .pressed_scale(crate::look::PRESS_SCALE)
+                        .press(t, Press::Standard)
                         .animate(quick(t))
                         .align(Align::Center)
                         .justify(Justify::Center)
@@ -1548,7 +1549,7 @@ impl<S: 'static> ConfirmButton<S> {
                     } else {
                         accent
                     })
-                    .pressed_scale(crate::look::PRESS_SCALE);
+                    .press(t, Press::Standard);
                 if let Some(cb) = self.on_arm {
                     btn = btn.on_press_with(move |s, a| cb(s, a));
                 }
@@ -1671,12 +1672,12 @@ impl<S: 'static> ConfirmButton<S> {
             confirm_btn = confirm_btn
                 .hover_fill(solid_hover)
                 .pressed_fill(solid_pressed)
-                .pressed_scale(crate::look::PRESS_SCALE);
+                .press(t, Press::Standard);
             cancel_btn = cancel_btn
                 .hover_fill(hover_surface(t, c.raised))
                 .pressed_fill(held_surface(t, c.raised))
                 .hover_border(c.text_muted)
-                .pressed_scale(crate::look::PRESS_SCALE);
+                .press(t, Press::Standard);
 
             if let Some(cb) = self.on_confirm {
                 confirm_btn = confirm_btn.on_press_with(move |s, a| cb(s, a));

@@ -15,7 +15,7 @@ use weft::{
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::choice::Tone;
 use crate::code_block::CodeBlock;
-use crate::look::{Action, Handler, hover_surface, pressable, quick, tone_ink};
+use crate::look::{Action, Handler, Press, Pressing, hover_surface, pressable, quick, tone_ink};
 use crate::segment_track::{Segment, SegmentTrack};
 
 // ---------------------------------------------------------------------------
@@ -834,7 +834,7 @@ impl<S: 'static> ShaderSwatch<S> {
             .w_full()
             .fill(c.raised)
             .hover_fill(hover_surface(t, c.raised))
-            .pressed_scale(crate::look::PRESS_SCALE)
+            .press(t, Press::Standard)
             .border(
                 if self.selected { 1.5 } else { 1.0 },
                 if self.selected { c.accent } else { c.line },

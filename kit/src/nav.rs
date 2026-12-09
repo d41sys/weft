@@ -8,7 +8,7 @@ use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, text};
 
 use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
-use crate::look::{PRESS_SCALE, count_words, disclosure_body, disclosure_chevron, tone_tint};
+use crate::look::{count_words, disclosure_body, disclosure_chevron, tone_tint};
 use crate::option_row::OptionRow;
 use crate::tag::Tag;
 
@@ -374,7 +374,6 @@ impl<S: 'static> Nav<S> {
                         .h(self.density.height())
                         .focus_ring(t.colors.focus_ring)
                         .expanded(open)
-                        .pressed_scale(PRESS_SCALE)
                         .child(disclosure_chevron(open, 14.0, t.colors.text_muted));
                     let mut body = col().w_full().gap(2.0).pad_start(t.spacing.s4);
                     for item in &g.items {

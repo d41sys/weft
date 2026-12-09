@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row, text};
 
-use crate::look::{Action, pressable, quick};
+use crate::look::{Action, Press, Pressing, pressable, quick};
 use crate::typography::TypeSize;
 
 /// Visual tone of a [`Link`].
@@ -188,7 +188,7 @@ impl<S: 'static> Link<S> {
         }
 
         if !self.disabled {
-            node = node.pressed_scale(crate::look::PRESS_SCALE);
+            node = node.press(t, Press::Standard);
             if let Some(f) = self.on_press {
                 node = node.on_press_with(move |s, a| f(s, a));
             }

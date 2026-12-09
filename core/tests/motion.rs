@@ -817,3 +817,102 @@ fn a_hover_fill_fades_in_and_out() {
     settle(&mut rt, 1.0);
     assert_eq!(tile(&mut rt), RED);
 }
+
+// ---- a mark shared by the items it moves between ----
+
+struct Marked {
+    at: usize,
+    shared: bool,
+}
+
+/// Three tabs of different widths; the chosen one has the mark under it, which is a new
+/// element each time the choice moves.
+fn marked_view(s: &Marked, _: &Cx) -> El<Marked> {
+    let m = Theme::for_scheme(Scheme::Light).motion;
+    let mut tabs = row().key("tabs").gap(10.0);
+    for (i, w) in [40.0, 120.0, 60.0].into_iter().enumerate() {
+        let mut tab = col().key(format!("tab:{i}")).w(w).h(30.0);
+        if i == s.at {
+            let mut mark = el()
+                .key(format!("mark:{i}"))
+                .h(2.0)
+                .w_full()
+                .fill(BLUE)
+                .animate(m.spring_snappy);
+            if s.shared {
+                mark = mark.shared("mark");
+            }
+            tab = tab.child(mark);
+        }
+        tabs = tabs.child(tab);
+    }
+    col()
+        .pad(20.0)
+        .child(tabs)
+        .child(control("last", |s: &mut Marked| s.at = 2))
+}
+
+fn marked(shared: bool) -> Runtime<Marked> {
+    let mut rt = Runtime::new(
+        Marked { at: 0, shared },
+        marked_view,
+        (400.0, 200.0),
+        1.0,
+        false,
+    );
+    rt.frame();
+    rt
+}
+
+#[test]
+fn a_shared_mark_slides_and_stretches_from_the_item_it_left() {
+    let mut rt = marked(true);
+    let first = rt
+        .rect_of("mark:0")
+        .expect("the mark is under the first tab");
+    let last_tab = rt.rect_of("tab:2").expect("the last tab");
+    act(&mut rt, "last");
+    rt.frame();
+    let start = rt
+        .rect_of("mark:2")
+        .expect("the mark moved to the last tab");
+    assert!(
+        (start.x - first.x).abs() < 1.0 && (start.w - first.w).abs() < 1.0,
+        "it starts where the old mark was drawn: {start:?} vs {first:?}"
+    );
+    rt.advance(0.08);
+    let mid = rt.rect_of("mark:2").unwrap();
+    assert!(
+        mid.x > first.x + 5.0 && mid.x < last_tab.x - 5.0,
+        "on its way: {mid:?}"
+    );
+    assert!(settle(&mut rt, 2.0) < 2.0, "it settles");
+    let end = rt.rect_of("mark:2").unwrap();
+    assert!(
+        (end.x - last_tab.x).abs() < 0.5 && (end.w - last_tab.w).abs() < 0.5,
+        "it ends under the last tab, as wide: {end:?} vs {last_tab:?}"
+    );
+}
+
+#[test]
+fn a_mark_that_is_not_shared_and_reduced_motion_land_at_once() {
+    let mut rt = marked(false);
+    act(&mut rt, "last");
+    rt.frame();
+    let tab = rt.rect_of("tab:2").unwrap();
+    let mark = rt.rect_of("mark:2").unwrap();
+    assert!(
+        (mark.x - tab.x).abs() < 0.5,
+        "a new mark is where it is laid out"
+    );
+
+    let mut rt = marked(true);
+    rt.set_reduced_motion(true);
+    act(&mut rt, "last");
+    rt.frame();
+    let mark = rt.rect_of("mark:2").unwrap();
+    assert!(
+        (mark.x - tab.x).abs() < 0.5 && (mark.w - tab.w).abs() < 0.5,
+        "reduced motion puts the shared mark in its place: {mark:?}"
+    );
+}

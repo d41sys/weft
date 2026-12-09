@@ -7,7 +7,7 @@ use weft::{Align, Builtin, Cross, Cx, El, Key, Placement, Popup, Role, Side, ove
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::context_menu::{MenuOption, dropdown_menu};
-use crate::look::{Action, PRESS_SCALE, overlay_surface, pressable};
+use crate::look::{Action, Press, Pressing, overlay_surface, pressable};
 
 /// Whether a [`Dropdown`] is open, for an app that keeps it in its state.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -264,7 +264,7 @@ impl<S: 'static> Dropdown<S> {
                     .key(self.key.clone())
                     .role(Role::Button)
                     .label(self.label.clone());
-                let el = el.pressed_scale(PRESS_SCALE);
+                let el = el.press(t, Press::Standard);
                 let el = pressable(t, el, self.disabled);
                 if self.disabled {
                     el
