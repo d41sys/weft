@@ -118,17 +118,21 @@ impl<S: 'static> ActionBar<S> {
             .count_label
             .unwrap_or_else(|| format!("{} selected", self.count));
 
+        // A pill bar whose count pill and close button sit the same 7 px in from its line on
+        // every side, so their round ends are concentric with the bar's.
+        let bar_h = 42.0;
+        let inset = (bar_h - ButtonSize::Compact.height()) / 2.0;
         let badge = Tag::new(summary.clone()).size(TagSize::Large).build(cx);
 
         let mut bar = row()
             .key(self.key)
             .role(Role::Toolbar)
             .label(format!("Selection actions: {summary}"))
-            .h(42.0)
-            .pad_xy(6.0, 0.0)
+            .h(bar_h)
+            .pad_xy(inset - 1.0, 0.0)
             .gap(t.spacing.s2)
             .align(Align::Center)
-            .radius(t.radii.large)
+            .radius(t.radii.pill)
             .fill(c.raised)
             .border(1.0, overlay_border(t))
             .enter(reveal_slip(8.0))
@@ -161,7 +165,8 @@ impl<S: 'static> ActionBar<S> {
             .size(ButtonSize::Compact)
             .tone(Tone::Neutral)
             .on_press(move |s, a| clear_cb(s, a))
-            .build(cx);
+            .build(cx)
+            .radius(weft::Radii::nested(bar_h / 2.0, inset));
             bar = bar
                 .child(Divider::vertical().inset(12.0).build(cx))
                 .child(clear)

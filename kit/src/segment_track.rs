@@ -146,7 +146,12 @@ impl<S: 'static> SegmentTrack<S> {
         let c = &t.colors;
         let key = self.key.as_str().to_string();
         let count = self.segments.len();
+        // One look for every strip of segments: a 3 px rim inside a 1 px line, a 1 px gap
+        // between the segments, and segments whose corners are concentric with the track's.
         let pad = 3.0;
+        let gap = 1.0;
+        let track_r = t.radii.medium;
+        let cell_r = weft::Radii::nested(track_r, pad + 1.0);
         let cell_h = self.size.height() - 2.0 * pad - 2.0;
         let pill_fill = if t.scheme.is_dark() {
             c.overlay
@@ -166,10 +171,10 @@ impl<S: 'static> SegmentTrack<S> {
             .vertical(vertical)
             .shrink(0.0)
             .pad(pad)
-            .gap(if self.equal { 0.0 } else { 2.0 })
+            .gap(gap)
             .fill(c.sunken)
             .border(1.0, c.line)
-            .radius(t.radii.medium)
+            .radius(track_r)
             .clip()
             .disabled(self.disabled);
         let selected = self.selected.filter(|&s| s < count);
@@ -177,19 +182,20 @@ impl<S: 'static> SegmentTrack<S> {
             && let Some(sel) = selected
         {
             // The pill and the room before and after it share the track's length by the number
-            // of segments in each, so the pill sits over the chosen one.
+            // of segments in each (and the gaps after them), so the pill sits over the chosen one.
             let share = |e: El<S>, n: f32| {
                 if vertical {
-                    e.h(0.0).grow(n).w_full()
+                    e.h(n * gap).grow(n).w_full()
                 } else {
-                    e.w(0.0).grow(n).h_full()
+                    e.w(n * gap).grow(n).h_full()
                 }
             };
             let pill = share(el().key(format!("{key}:pill")), 1.0)
-                .radius(t.radii.small)
+                .radius(cell_r)
                 .fill(pill_fill)
                 .border(1.0, pill_line)
                 .animate(slip_spring());
+            let pill = if vertical { pill.h(0.0) } else { pill.w(0.0) };
             track = track.child(
                 if vertical { col() } else { row() }
                     .key(format!("{key}:glide"))
@@ -246,7 +252,7 @@ impl<S: 'static> SegmentTrack<S> {
                 } else {
                     Justify::Center
                 })
-                .radius(t.radii.small)
+                .radius(cell_r)
                 .fill(rest)
                 .hover_fill(over)
                 .pressed_fill(down)

@@ -93,6 +93,7 @@ impl<S: 'static> Dock<S> {
         let t = cx.theme();
         let c = &t.colors;
 
+        let dock_r = t.radii.large + 4.0;
         let mut bar = row()
             .key(self.key.clone())
             .role(Role::Navigation)
@@ -103,7 +104,7 @@ impl<S: 'static> Dock<S> {
             .pad(t.spacing.s2)
             .fill(c.raised)
             .border(1.0, c.line)
-            .radius(t.radii.large + 4.0);
+            .radius(dock_r);
 
         for item in self.items {
             let Some(glyph) = item.glyph else {
@@ -123,7 +124,7 @@ impl<S: 'static> Dock<S> {
                 .size(self.tile_size, self.tile_size)
                 .shrink(0.0)
                 .center()
-                .radius(t.radii.medium + 2.0)
+                .radius(weft::Radii::nested(dock_r, t.spacing.s2 + 1.0))
                 .fill(tile_bg)
                 .hover_fill(hover_surface(t, tile_bg))
                 .pressed_fill(held_surface(t, tile_bg))
