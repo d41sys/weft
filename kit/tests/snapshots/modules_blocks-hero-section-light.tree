@@ -160,16 +160,16 @@ generic @0,0,1100,900
          generic @302,504,756,1
          generic @302,505,756,57
           generic @318,517,172,33
-           text @376.18,517,55.63,18 t="120 Hz"
+           text @377.54,517,52.92,18 t="120 Hz"
            text @368.47,537,71.05,13 t="Frame pacing"
           generic @502,517,172,33
-           text @569.46,517,37.09,18 t="330+"
+           text @568.33,517,39.35,18 t="330+"
            text @554.72,537,66.57,13 t="Components"
           generic @686,517,172,33
-           text @767.36,517,9.27,18 t="0"
+           text @767.08,517,9.84,18 t="0"
            text @734.99,537,74.02,13 t="Unsafe blocks"
           generic @870,517,172,33
-           text @946.73,517,18.54,18 t="AA"
+           text @945.25,517,21.5,18 t="AA"
            text @933.37,537,45.26,13 t="Contrast"
         text #hero-note @301,575,758,18 t="Press a call to action"
       generic @301,605,758,18

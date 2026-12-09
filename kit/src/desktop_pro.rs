@@ -1006,7 +1006,7 @@ impl<S> BentoCell<S> {
         }
     }
 
-    /// Sets a prominent monospace KPI figure.
+    /// Sets a prominent KPI figure, in tabular numerals.
     pub fn metric(mut self, value: impl Into<String>) -> Self {
         self.metric = Some(value.into());
         self
@@ -1104,7 +1104,7 @@ impl<S: 'static> BentoGrid<S> {
                 if let Some(metric) = cell.metric {
                     card = card.child(
                         text(metric)
-                            .family(Family::Mono)
+                            .tabular_nums()
                             .font_size(t.text.lg.size)
                             .weight(t.text.weight.bold)
                             .color(c.text_strong),

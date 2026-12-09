@@ -3,92 +3,22 @@
 //! has one (`Cx::can_share`), and elsewhere through a menu that copies the link or opens a
 //! site's share page.
 //!
-//! The brand drawings ([`Brand`]) are the `simple-icons` paths, bundled under CC0 1.0 (see the
-//! repository's NOTICE). Each is the brand's mark alone, tinted like any icon.
+//! The brand drawings are [`Brand`]'s, from `brand_marks`.
 
 use std::rc::Rc;
-use std::sync::LazyLock;
 
 use weft::{Act, Align, Builtin, Cx, El, Icon, Key, Live, Popup, Role, row};
 
+use crate::brand_marks::Brand;
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::context_menu::{MenuOption, dropdown_menu};
 use crate::glyphs::Glyph;
 use crate::look::{Action, Handler};
 
-/// A brand whose mark the kit bundles (from `simple-icons`, CC0 1.0).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Brand {
-    /// Bluesky.
-    Bluesky,
-    /// Discord.
-    Discord,
-    /// Facebook.
-    Facebook,
-    /// GitHub.
-    GitHub,
-    /// Instagram.
-    Instagram,
-    /// LinkedIn.
-    LinkedIn,
-    /// Mastodon.
-    Mastodon,
-    /// Reddit.
-    Reddit,
-    /// Telegram.
-    Telegram,
-    /// Threads.
-    Threads,
-    /// X (formerly Twitter).
-    X,
-    /// YouTube.
-    YouTube,
-}
-
 impl Brand {
-    /// Every bundled brand, in the order of the enum.
-    pub const ALL: [Brand; 12] = [
-        Brand::Bluesky,
-        Brand::Discord,
-        Brand::Facebook,
-        Brand::GitHub,
-        Brand::Instagram,
-        Brand::LinkedIn,
-        Brand::Mastodon,
-        Brand::Reddit,
-        Brand::Telegram,
-        Brand::Threads,
-        Brand::X,
-        Brand::YouTube,
-    ];
-
-    /// The brand's mark.
-    pub fn icon(self) -> Icon {
-        static SET: LazyLock<Vec<Icon>> = LazyLock::new(|| {
-            let svg = [
-                ("bluesky", include_str!("social/bluesky.svg")),
-                ("discord", include_str!("social/discord.svg")),
-                ("facebook", include_str!("social/facebook.svg")),
-                ("github", include_str!("social/github.svg")),
-                ("instagram", include_str!("social/instagram.svg")),
-                ("linkedin", include_str!("social/linkedin.svg")),
-                ("mastodon", include_str!("social/mastodon.svg")),
-                ("reddit", include_str!("social/reddit.svg")),
-                ("telegram", include_str!("social/telegram.svg")),
-                ("threads", include_str!("social/threads.svg")),
-                ("x", include_str!("social/x.svg")),
-                ("youtube", include_str!("social/youtube.svg")),
-            ];
-            svg.iter()
-                .map(|(name, src)| Icon::from_svg(name, src).expect("a bundled brand mark parses"))
-                .collect()
-        });
-        SET[self as usize].clone()
-    }
-
     /// The address of the brand's page for sharing a link, with `{url}`, `{title}` and `{text}`
     /// (the title, a space and the url) where they go; `None` for a brand with no such page
-    /// (Discord, GitHub, Instagram, Mastodon and YouTube).
+    /// (Discord, GitHub, Instagram, Mastodon, YouTube and the payment brands).
     pub fn share_template(self) -> Option<&'static str> {
         Some(match self {
             Brand::Bluesky => "https://bsky.app/intent/compose?text={text}",
@@ -98,18 +28,22 @@ impl Brand {
             Brand::Telegram => "https://t.me/share/url?url={url}&text={title}",
             Brand::Threads => "https://www.threads.net/intent/post?text={text}",
             Brand::X => "https://x.com/intent/post?text={title}&url={url}",
-            Brand::Discord
+            Brand::AmericanExpress
+            | Brand::Apple
+            | Brand::ApplePay
+            | Brand::Discord
+            | Brand::Discover
             | Brand::GitHub
+            | Brand::Google
+            | Brand::GooglePay
             | Brand::Instagram
+            | Brand::Mastercard
             | Brand::Mastodon
+            | Brand::PayPal
+            | Brand::Stripe
+            | Brand::Visa
             | Brand::YouTube => return None,
         })
-    }
-}
-
-impl From<Brand> for Icon {
-    fn from(b: Brand) -> Icon {
-        b.icon()
     }
 }
 
@@ -487,13 +421,6 @@ impl<S: 'static> ShareButton<S> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn every_brand_mark_parses() {
-        for b in Brand::ALL {
-            assert_eq!(b.icon().view_size(), (24.0, 24.0), "{b:?}");
-        }
-    }
 
     #[test]
     fn intents_encode_what_they_carry() {

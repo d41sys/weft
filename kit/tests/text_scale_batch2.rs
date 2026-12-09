@@ -7,9 +7,10 @@
 use weft::{Builtin, Color, Cx, El, KeyEvent, Rect, Runtime, SystemSettings, col};
 use weft_gfx::{Cmd, DisplayList};
 use weft_kit::{
-    CalendarEvent, CalendarSchedule, CtaBanner, DeckSlide, DirectoryItem, FooterBlock,
-    FooterColumn, FunnelChart, FunnelStage, LogEntry, LogLevel, LogViewer, ReasoningCard,
-    ReasoningStep, ResourceDirectory, ScheduleDay, ShaderPreset, ShaderStudio, ShowcaseStep,
+    CalendarEvent, CalendarSchedule, CtaBanner, CtaBannerLabels, DeckSlide, DirectoryItem,
+    FooterBlock, FooterColumn, FunnelChart, FunnelStage, LogEntry, LogLevel, LogViewer,
+    ReasoningCard, ReasoningStep, ResourceDirectory, ScheduleDay, ShaderPreset, ShaderStudio,
+    ShowcaseStep,
     SlideDeckPreview, SourceCitation, SplitShowcase, Tone, ToolCallCard, ToolStatus, TraceSpan,
     TraceWaterfall,
 };
@@ -59,6 +60,11 @@ fn view_showcase_blocks(_: &(), cx: &Cx) -> El<()> {
         .child(
             CtaBanner::new(
                 "sc-cta",
+                CtaBannerLabels {
+                    name: "Call to action".into(),
+                    email: "Work email".into(),
+                    email_hint: "work@studio.dev".into(),
+                },
                 "Release ready",
                 "Build native apps",
                 "Drop components into Rust.",
@@ -282,8 +288,8 @@ fn showcase_blocks_controls_paint_focus_indicators() {
         assert_focus_ring_paints(&mut rt, key, focus_ring);
     }
 
-    // CtaBanner's email InputShell turns its border `c.accent` while the field has focus.
-    assert_focus_ring_paints(&mut rt, "sc-cta:email", accent);
+    // CtaBanner's email field turns its border `c.accent` while the field has focus.
+    assert_focus_ring_paints(&mut rt, "sc-cta:email:input", accent);
 }
 
 #[test]

@@ -6,8 +6,7 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Family, Justify, Key, Role, TextAlign, col, el, row, text,
-    text_field,
+    Act, Align, Builtin, Color, Cx, El, Icon, Justify, Key, Role, TextAlign, col, el, row, text,
 };
 
 use crate::agent_ui::{ReasoningCard, ReasoningStep, ToolCallCard, ToolStatus};
@@ -21,15 +20,13 @@ use crate::code_block::CodeBlock;
 use crate::desktop_pro::{ApiKeyEntry, ApiKeyManager, UsageMeter, UsageQuota};
 use crate::divider::Divider;
 use crate::donut_chart::{PieChart, PieSlice};
-use crate::input_shell::InputShell;
-use crate::look::{
-    Action, Handler, held, hover, hover_selected, input_font_size, pressable, quick, selected_fill,
-};
+use crate::look::{Action, Handler, held, hover, hover_selected, pressable, quick, selected_fill};
 use crate::radio_cards::{RadioCard, RadioCards};
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::status_indicator::{StatusIndicator, StatusState};
 use crate::tabs::{TabItem, Tabs};
 use crate::tag::{Tag, TagSize};
+use crate::text_input::TextInput;
 
 // ---------------------------------------------------------------------------
 // 1. HeroSection (21st-Century Product Hero + CLI Command + Trust Bar)
@@ -227,7 +224,7 @@ impl<S: 'static> HeroSection<S> {
                         .gap(2.0)
                         .child(
                             text(st.value)
-                                .family(Family::Mono)
+                                .tabular_nums()
                                 .font_size(t.text.md.size)
                                 .weight(t.text.weight.bold)
                                 .color(c.text_strong),
@@ -255,42 +252,122 @@ pub enum AuthMode {
     SignUp,
 }
 
-/// Complete authentication card block combining
-/// a Sign in / Create account segmented switch, OAuth provider buttons, email & password
-/// inputs with visibility toggle, and primary submit CTA.
+/// One way to sign in other than the email form (a passkey, single sign-on, a brand's account).
+#[derive(Clone, Debug, PartialEq)]
+pub struct AuthProvider {
+    /// What [`AuthCard::on_provider`] is called with (`"github"`).
+    pub id: String,
+    /// The button's words (`"GitHub"`).
+    pub label: String,
+    /// The button's picture: a [`Brand`](crate::Brand) mark or any icon.
+    pub icon: Icon,
+}
+
+impl AuthProvider {
+    /// A provider `id`, shown as `label` with `icon` (`Brand::GitHub`, `Builtin::KeyRound`).
+    pub fn new(id: impl Into<String>, label: impl Into<String>, icon: impl Into<Icon>) -> Self {
+        AuthProvider {
+            id: id.into(),
+            label: label.into(),
+            icon: icon.into(),
+        }
+    }
+}
+
+/// The words an [`AuthCard`] says, which the app gives (the kit has none of its own). An empty
+/// title, subtitle or divider shows none.
+#[derive(Clone)]
+pub struct AuthCardLabels {
+    /// The card's name for tools ("Authentication").
+    pub name: String,
+    /// The heading ("Welcome back").
+    pub title: String,
+    /// The line under the heading ("Sign in to your workspace").
+    pub subtitle: String,
+    /// The mode switch's name for tools ("Authentication mode").
+    pub mode: String,
+    /// The two modes ("Sign in", "Create account").
+    pub sign_in: String,
+    /// See `sign_in`.
+    pub sign_up: String,
+    /// The rule between the providers and the form ("or continue with email").
+    pub divider: String,
+    /// The email field's name ("Email") and its placeholder ("you@company.dev").
+    pub email: String,
+    /// See `email`.
+    pub email_hint: String,
+    /// The password field's name and placeholder ("Password").
+    pub password: String,
+    /// The submit button in each mode ("Sign in", "Create account").
+    pub submit_sign_in: String,
+    /// See `submit_sign_in`.
+    pub submit_sign_up: String,
+    /// A provider button's name for tools, for the provider's words ("Continue with GitHub").
+    pub continue_with: Rc<dyn Fn(&str) -> String>,
+}
+
+impl Default for AuthCardLabels {
+    /// No words; a provider button is named by the provider.
+    fn default() -> AuthCardLabels {
+        AuthCardLabels {
+            name: String::new(),
+            title: String::new(),
+            subtitle: String::new(),
+            mode: String::new(),
+            sign_in: String::new(),
+            sign_up: String::new(),
+            divider: String::new(),
+            email: String::new(),
+            email_hint: String::new(),
+            password: String::new(),
+            submit_sign_in: String::new(),
+            submit_sign_up: String::new(),
+            continue_with: Rc::new(str::to_string),
+        }
+    }
+}
+
+/// A sign-in card: an optional heading, a Sign in / Create account switch, the app's
+/// providers, an email field and a masked password field with a reveal button, and the
+/// submit button. The card holds no state.
 pub struct AuthCard<S> {
     key: Key,
+    labels: AuthCardLabels,
     mode: AuthMode,
     email: String,
     password: String,
     show_password: bool,
+    providers: Vec<AuthProvider>,
     on_mode: Option<Handler<S, AuthMode>>,
     on_email: Option<Handler<S, String>>,
     on_password: Option<Handler<S, String>>,
     on_toggle_password: Option<Action<S>>,
-    on_oauth: Option<Handler<S, String>>,
+    on_provider: Option<Handler<S, String>>,
     on_submit: Option<Action<S>>,
 }
 
 impl<S: 'static> AuthCard<S> {
-    /// Creates an authentication card block.
+    /// An authentication card saying `labels`, in `mode`, with the fields' values.
     pub fn new(
         key: impl Into<Key>,
+        labels: AuthCardLabels,
         mode: AuthMode,
         email: impl Into<String>,
         password: impl Into<String>,
     ) -> AuthCard<S> {
         AuthCard {
             key: key.into(),
+            labels,
             mode,
             email: email.into(),
             password: password.into(),
             show_password: false,
+            providers: Vec::new(),
             on_mode: None,
             on_email: None,
             on_password: None,
             on_toggle_password: None,
-            on_oauth: None,
+            on_provider: None,
             on_submit: None,
         }
     }
@@ -298,6 +375,12 @@ impl<S: 'static> AuthCard<S> {
     /// Sets whether the password input is revealed.
     pub fn show_password(mut self, on: bool) -> Self {
         self.show_password = on;
+        self
+    }
+
+    /// The buttons above the form, two to a row, each keyed `{key}:provider:{id}`.
+    pub fn providers(mut self, providers: impl IntoIterator<Item = AuthProvider>) -> Self {
+        self.providers = providers.into_iter().collect();
         self
     }
 
@@ -325,13 +408,13 @@ impl<S: 'static> AuthCard<S> {
         self
     }
 
-    /// Called when an OAuth provider button is clicked.
-    pub fn on_oauth(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
-        self.on_oauth = Some(Rc::new(f));
+    /// Called with a provider's `id` when its button is pressed.
+    pub fn on_provider(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
+        self.on_provider = Some(Rc::new(f));
         self
     }
 
-    /// Called when submitting the form.
+    /// Called when submitting the form (the button, or Enter in either field).
     pub fn on_submit(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
         self.on_submit = Some(Rc::new(f));
         self
@@ -341,144 +424,146 @@ impl<S: 'static> AuthCard<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
+        let l = self.labels;
+        let k = self.key.as_str().to_owned();
 
-        let modes = [
-            ("Sign in", AuthMode::SignIn),
-            ("Create account", AuthMode::SignUp),
-        ];
-        let mut mode_track = SegmentTrack::new(format!("{}:mode", self.key), "Authentication mode")
+        let mut card = col()
+            .key(self.key)
+            .role(Role::Region)
+            .label(l.name)
+            .w_full()
+            .pad(t.spacing.s5)
+            .gap(t.spacing.s4);
+
+        if !l.title.is_empty() || !l.subtitle.is_empty() {
+            let mut head = col().w_full().gap(4.0);
+            if !l.title.is_empty() {
+                head = head.child(
+                    text(l.title)
+                        .role(Role::Heading)
+                        .font_size(t.text.lg.size)
+                        .weight(t.text.weight.semibold)
+                        .color(c.text_strong),
+                );
+            }
+            if !l.subtitle.is_empty() {
+                head = head.child(
+                    text(l.subtitle)
+                        .font_size(t.text.sm.size)
+                        .color(c.text_muted),
+                );
+            }
+            card = card.child(head);
+        }
+
+        let modes = [(l.sign_in, AuthMode::SignIn), (l.sign_up, AuthMode::SignUp)];
+        let mut mode_track = SegmentTrack::new(format!("{k}:mode"), l.mode)
             .role(Role::TabList)
             .size(ButtonSize::Small)
             .equal(true)
             .selected(modes.iter().position(|(_, m)| *m == self.mode));
-        for (lbl, _) in modes {
-            mode_track = mode_track.segment(Segment::new(lbl));
+        for (lbl, _) in &modes {
+            mode_track = mode_track.segment(Segment::new(lbl.clone()));
         }
-        let mode_switch = mode_track
-            .build_with(cx, |i, cell| {
-                let (lbl, m) = modes[i];
-                let mut cell = cell
-                    .key(format!("{}:mode:{m:?}", self.key))
-                    .role(Role::Tab)
-                    .label(lbl)
-                    .selected(self.mode == m)
-                    .focusable();
-                if let Some(cb) = &self.on_mode {
-                    let f = Rc::clone(cb);
-                    cell = cell.on_press_with(move |s, a| f(s, a, m));
+        card = card.child(
+            mode_track
+                .build_with(cx, |i, cell| {
+                    let (lbl, m) = &modes[i];
+                    let m = *m;
+                    let mut cell = cell
+                        .key(format!("{k}:mode:{m:?}"))
+                        .role(Role::Tab)
+                        .label(lbl.clone())
+                        .selected(self.mode == m)
+                        .focusable();
+                    if let Some(cb) = &self.on_mode {
+                        let f = Rc::clone(cb);
+                        cell = cell.on_press_with(move |s, a| f(s, a, m));
+                    }
+                    cell
+                })
+                .w_full(),
+        );
+
+        if !self.providers.is_empty() {
+            let mut grid = col().w_full().gap(t.spacing.s2);
+            for pair in self.providers.chunks(2) {
+                let mut line = row().w_full().gap(t.spacing.s2);
+                for p in pair {
+                    let mut btn = Button::new(format!("{k}:provider:{}", p.id), p.label.clone())
+                        .variant(ButtonVariant::Secondary)
+                        .size(ButtonSize::Medium)
+                        .icon(p.icon.clone());
+                    if let Some(cb) = &self.on_provider {
+                        let f = Rc::clone(cb);
+                        let id = p.id.clone();
+                        btn = btn.on_press(move |s, a| f(s, a, id.clone()));
+                    }
+                    line = line.child(
+                        btn.build(cx)
+                            .label((l.continue_with)(&p.label))
+                            .w(0.0)
+                            .grow(1.0)
+                            .min_w(0.0),
+                    );
                 }
-                cell
-            })
-            .w_full();
-
-        let mut oauth_row = row().w_full().gap(8.0);
-        for (id, lbl, glyph) in [
-            ("passkey", "Passkey", Builtin::KeyRound),
-            ("sso", "SAML SSO", Builtin::Shield),
-        ] {
-            let mut btn = Button::new(format!("{}:oauth:{id}", self.key), lbl)
-                .variant(ButtonVariant::Secondary)
-                .size(ButtonSize::Small)
-                .icon(glyph);
-            if let Some(cb) = &self.on_oauth {
-                let f = Rc::clone(cb);
-                let provider = lbl.to_string();
-                btn = btn.on_press(move |s, a| f(s, a, provider.clone()));
+                grid = grid.child(line);
             }
-            oauth_row = oauth_row.child(
-                btn.build(cx)
-                    .label(format!("Continue with {lbl}"))
-                    .w(0.0)
-                    .grow(1.0),
-            );
+            card = card.child(grid);
+            if !l.divider.is_empty() {
+                card = card.child(Divider::horizontal().label(l.divider).build(cx));
+            }
         }
 
-        let divider = Divider::horizontal()
-            .label("or continue with email")
-            .build(cx);
-
-        let email_key = format!("{}:email", self.key);
-        let email_focused = cx.is_focused(&email_key);
-        let mut email_in = text_field(email_key)
-            .value(&self.email)
-            .placeholder("you@company.dev")
-            .w(0.0)
-            .grow(1.0)
-            .font_size(input_font_size(t))
-            .color(c.text_strong)
-            .focus_ring(Color::TRANSPARENT);
+        let submit = self.on_submit;
+        let mut email = TextInput::new(format!("{k}:email"), l.email, self.email)
+            .placeholder(l.email_hint)
+            .leading_icon(Builtin::Mail);
         if let Some(cb) = self.on_email {
-            email_in = email_in.on_change(move |s, a, v: &str| cb(s, a, v.to_string()));
+            email = email.on_change(move |s, a, v| cb(s, a, v));
         }
-        let email_box = InputShell::new()
-            .focused(email_focused)
-            .leading_icon(Builtin::Mail)
-            .child(email_in)
-            .build(cx)
-            .w_full();
-
-        let pass_key = format!("{}:pass", self.key);
-        let pass_focused = cx.is_focused(&pass_key);
-        let mut pass_in = text_field(pass_key)
-            .value(&self.password)
-            .masked(!self.show_password)
-            .placeholder("Password")
-            .w(0.0)
-            .grow(1.0)
-            .font_size(input_font_size(t))
-            .color(c.text_strong)
-            .focus_ring(Color::TRANSPARENT);
-        if let Some(cb) = self.on_password {
-            pass_in = pass_in.on_change(move |s, a, v: &str| cb(s, a, v.to_string()));
+        if let Some(cb) = &submit {
+            let f = Rc::clone(cb);
+            email = email.on_submit(move |s, a| f(s, a));
         }
-        let mut eye_btn = IconButton::new(
-            format!("{}:eye", self.key),
-            "Toggle password visibility",
-            if self.show_password {
-                Builtin::EyeOff
-            } else {
-                Builtin::Eye
-            },
-        )
-        .size(ButtonSize::XSmall)
-        .tone(Tone::Neutral);
-        if let Some(cb) = self.on_toggle_password {
-            eye_btn = eye_btn.on_press(move |s, a| cb(s, a));
-        }
-        let pass_box = InputShell::new()
-            .focused(pass_focused)
+        let mut password = TextInput::new(format!("{k}:pass"), l.password.clone(), self.password)
+            .placeholder(l.password)
             .leading_icon(Builtin::KeyRound)
-            .child(pass_in)
-            .trailing(eye_btn.build(cx))
-            .build(cx)
-            .w_full();
+            .password(true)
+            .revealed(self.show_password);
+        if let Some(cb) = self.on_password {
+            password = password.on_change(move |s, a, v| cb(s, a, v));
+        }
+        if let Some(cb) = self.on_toggle_password {
+            password = password.on_toggle_reveal(move |s, a| cb(s, a));
+        }
+        if let Some(cb) = &submit {
+            let f = Rc::clone(cb);
+            password = password.on_submit(move |s, a| f(s, a));
+        }
 
         let submit_lbl = match self.mode {
-            AuthMode::SignIn => "Sign in to workspace",
-            AuthMode::SignUp => "Create workspace account",
+            AuthMode::SignIn => l.submit_sign_in,
+            AuthMode::SignUp => l.submit_sign_up,
         };
-        let mut submit = Button::new(format!("{}:submit", self.key), submit_lbl)
+        let mut submit_btn = Button::new(format!("{k}:submit"), submit_lbl)
             .variant(ButtonVariant::Primary)
-            .size(ButtonSize::Medium);
-        if let Some(cb) = self.on_submit {
-            submit = submit.on_press(move |s, a| cb(s, a));
+            .size(ButtonSize::Large);
+        if let Some(cb) = submit {
+            submit_btn = submit_btn.on_press(move |s, a| cb(s, a));
         }
 
         card_frame(
             t,
             CardStyle::Raised,
-            col()
-                .key(self.key)
-                .role(Role::Region)
-                .label("Authentication")
-                .w_full()
-                .pad(16.0)
-                .gap(12.0)
-                .child(mode_switch)
-                .child(oauth_row)
-                .child(divider)
-                .child(col().w_full().gap(8.0).child(email_box).child(pass_box))
-                .child(submit.build(cx).w_full()),
+            card.child(
+                col()
+                    .w_full()
+                    .gap(t.spacing.s2)
+                    .child(email.build(cx))
+                    .child(password.build(cx)),
+            )
+            .child(submit_btn.build(cx).w_full()),
         )
     }
 }
@@ -628,7 +713,7 @@ impl<S: 'static> DashboardBlock<S> {
                             .gap(6.0)
                             .child(
                                 text(k.value)
-                                    .family(Family::Mono)
+                                    .tabular_nums()
                                     .font_size(t.text.lg.size)
                                     .weight(t.text.weight.bold)
                                     .color(c.text_strong)
@@ -641,7 +726,7 @@ impl<S: 'static> DashboardBlock<S> {
 
         let charts_row = row()
             .w_full()
-            .align(Align::Start)
+            .align(Align::Stretch)
             .gap(10.0)
             .child(
                 col().w(0.0).grow(1.35).child(
@@ -654,13 +739,18 @@ impl<S: 'static> DashboardBlock<S> {
             .child(card_frame(
                 t,
                 CardStyle::Panel,
-                col().w(0.0).grow(1.0).pad(12.0).child(
-                    PieChart::new(format!("{}:donut", self.key), "Runtime share", self.slices)
-                        .size(118.0)
-                        .framed(false)
-                        .center("99.9%", "uptime")
-                        .build(cx),
-                ),
+                col()
+                    .w(0.0)
+                    .grow(1.0)
+                    .pad(12.0)
+                    .justify(Justify::Center)
+                    .child(
+                        PieChart::new(format!("{}:donut", self.key), "Runtime share", self.slices)
+                            .size(118.0)
+                            .framed(false)
+                            .center("99.9%", "uptime")
+                            .build(cx),
+                    ),
             ));
 
         card_frame(
@@ -865,7 +955,6 @@ impl<S: 'static> SettingsPageBlock<S> {
                 .gap(14.0)
                 .align(Align::Start)
                 .child(nav)
-                .child(Divider::vertical().build(cx))
                 .child(col().w(0.0).grow(1.0).child(pane)),
         )
     }
@@ -875,11 +964,22 @@ impl<S: 'static> SettingsPageBlock<S> {
 // 5. AiWorkspaceBlock (AI Desktop Shell)
 // ---------------------------------------------------------------------------
 
+/// The words an [`AiWorkspaceBlock`]'s composer says, which the app gives (the kit has none of
+/// its own).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct AiWorkspaceLabels {
+    /// The prompt field's name and placeholder ("Ask Weft Agent anything…").
+    pub prompt: String,
+    /// The send button's name for tools ("Send prompt").
+    pub send: String,
+}
+
 /// Complete 21st-century AI desktop client layout combining [`NavigationRail`], a collapsible
 /// conversation thread list, an active model badge, live [`ReasoningCard`] + [`ToolCallCard`],
 /// and an inline prompt composer.
 pub struct AiWorkspaceBlock<S> {
     key: Key,
+    labels: AiWorkspaceLabels,
     active_rail: String,
     active_thread: usize,
     reasoning_open: bool,
@@ -892,9 +992,10 @@ pub struct AiWorkspaceBlock<S> {
 }
 
 impl<S: 'static> AiWorkspaceBlock<S> {
-    /// Creates an interactive AI desktop workspace shell.
+    /// Creates an interactive AI desktop workspace shell whose composer says `labels`.
     pub fn new(
         key: impl Into<Key>,
+        labels: AiWorkspaceLabels,
         active_rail: impl Into<String>,
         active_thread: usize,
         reasoning_open: bool,
@@ -902,6 +1003,7 @@ impl<S: 'static> AiWorkspaceBlock<S> {
     ) -> AiWorkspaceBlock<S> {
         AiWorkspaceBlock {
             key: key.into(),
+            labels,
             active_rail: active_rail.into(),
             active_thread,
             reasoning_open,
@@ -1040,33 +1142,27 @@ impl<S: 'static> AiWorkspaceBlock<S> {
         .result("120.0 FPS, 2.39 ms p99, 0 drops")
         .build(cx);
 
-        let input_key = format!("{}:draft", self.key);
-        let draft_focused = cx.is_focused(&input_key);
-        let mut field = text_field(&self.draft)
-            .key(input_key)
-            .placeholder("Ask Weft Agent anything…")
-            .w(0.0)
-            .grow(1.0)
-            .font_size(input_font_size(t))
-            .color(c.text_strong)
-            .focus_ring(Color::TRANSPARENT);
+        let l = self.labels;
+        let mut field = TextInput::new(format!("{}:draft", self.key), l.prompt.clone(), self.draft)
+            .placeholder(l.prompt);
         if let Some(cb) = self.on_draft {
-            field = field.on_change(move |s, a, v: &str| cb(s, a, v.to_string()));
+            field = field.on_change(move |s, a, v| cb(s, a, v));
         }
-        let mut send_btn =
-            IconButton::new(format!("{}:send", self.key), "Send prompt", Builtin::Send)
-                .variant(ButtonVariant::Primary)
-                .size(ButtonSize::Compact);
+        let mut send_btn = IconButton::new(format!("{}:send", self.key), l.send, Builtin::Send)
+            .variant(ButtonVariant::Primary)
+            .size(ButtonSize::Medium);
         if let Some(cb) = self.on_send {
+            let f = Rc::clone(&cb);
+            field = field.on_submit(move |s, a| f(s, a));
             send_btn = send_btn.on_press(move |s, a| cb(s, a));
         }
 
-        let composer = InputShell::new()
-            .focused(draft_focused)
-            .child(field)
-            .trailing(send_btn.build(cx))
-            .build(cx)
-            .w_full();
+        let composer = row()
+            .w_full()
+            .align(Align::Center)
+            .gap(t.spacing.s2)
+            .child(field.build(cx).w(0.0).grow(1.0).min_w(0.0))
+            .child(send_btn.build(cx));
 
         let stage = col()
             .w(0.0)
@@ -1148,10 +1244,19 @@ impl OnboardingRole {
     }
 }
 
+/// The words an [`OnboardingBlock`]'s workspace field says, which the app gives (the kit has
+/// none of its own).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct OnboardingLabels {
+    /// The workspace field's name and placeholder ("Workspace name").
+    pub workspace: String,
+}
+
 /// Interactive onboarding & workspace setup block combining
 /// step indicators, selectable role cards, a workspace name field, and a primary Launch CTA.
 pub struct OnboardingBlock<S> {
     key: Key,
+    labels: OnboardingLabels,
     workspace_name: String,
     roles: Vec<OnboardingRole>,
     selected_role: String,
@@ -1161,15 +1266,17 @@ pub struct OnboardingBlock<S> {
 }
 
 impl<S: 'static> OnboardingBlock<S> {
-    /// Creates an onboarding setup block.
+    /// Creates an onboarding setup block whose workspace field says `labels`.
     pub fn new(
         key: impl Into<Key>,
+        labels: OnboardingLabels,
         workspace_name: impl Into<String>,
         roles: impl IntoIterator<Item = OnboardingRole>,
         selected_role: impl Into<String>,
     ) -> OnboardingBlock<S> {
         OnboardingBlock {
             key: key.into(),
+            labels,
             workspace_name: workspace_name.into(),
             roles: roles.into_iter().collect(),
             selected_role: selected_role.into(),
@@ -1202,19 +1309,18 @@ impl<S: 'static> OnboardingBlock<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        let ws_key = format!("{}:ws", self.key);
-        let ws_focused = cx.is_focused(&ws_key);
-        let mut ws_in = text_field(&self.workspace_name)
-            .key(ws_key)
-            .placeholder("Workspace name")
-            .w(0.0)
-            .grow(1.0)
-            .font_size(input_font_size(t))
-            .color(c.text_strong)
-            .focus_ring(Color::TRANSPARENT);
+        let hint = self.labels.workspace;
+        let mut ws_in = TextInput::new(
+            format!("{}:ws", self.key),
+            hint.clone(),
+            self.workspace_name,
+        )
+        .placeholder(hint)
+        .leading_icon(Builtin::Blocks);
         if let Some(cb) = self.on_workspace {
-            ws_in = ws_in.on_change(move |s, a, v: &str| cb(s, a, v.to_string()));
+            ws_in = ws_in.on_change(move |s, a, v| cb(s, a, v));
         }
+        let ws_in = ws_in.build(cx);
 
         let selected = self.roles.iter().position(|r| r.id == self.selected_role);
         let ids: Vec<String> = self.roles.iter().map(|r| r.id.clone()).collect();
@@ -1271,19 +1377,12 @@ impl<S: 'static> OnboardingBlock<S> {
                     )
                     .child(
                         text("Step 2 of 2")
-                            .family(Family::Mono)
+                            .tabular_nums()
                             .font_size(t.text.xs.size)
                             .color(c.text_muted),
                     ),
             )
-            .child(
-                InputShell::new()
-                    .focused(ws_focused)
-                    .leading_icon(Builtin::Blocks)
-                    .child(ws_in)
-                    .build(cx)
-                    .w_full(),
-            )
+            .child(ws_in)
             .child(cards)
             .child(row().w_full().justify(Justify::End).child(launch.build(cx))))
     }

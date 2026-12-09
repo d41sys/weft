@@ -203,7 +203,7 @@ impl<S: 'static> Diff<S> {
         let c = &t.colors;
         // The frame does not clip, so the list's focus ring, drawn outside the list, shows: the
         // head and the list round their own corners inside the frame's border.
-        let inner = (t.radii.medium - 1.0).max(0.0);
+        let inner = weft::Radii::nested(t.radii.medium, 1.0);
         let view = view.radius_corners([0.0, 0.0, inner, inner]);
         let (added, removed) = self.counts;
         let count = |part: &str, words: String, color: Color| {

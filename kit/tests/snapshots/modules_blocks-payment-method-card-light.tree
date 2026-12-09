@@ -234,10 +234,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 sc=0,0,0,118
    generic #content-top @272,60,816,0
-   generic @272,60,816,582
-    generic #page-payment-method-card @280,68,800,566
+   generic @272,60,816,946
+    generic #page-payment-method-card @280,68,800,930
      generic @280,68,800,92
       heading @280,68,800,34 t="PaymentMethodCard"
       text @280,110,800,22 t="Saved payment methods selector with default-card state and inline add-card action."
@@ -245,54 +245,108 @@ generic @0,0,1100,900
        generic @280,140,63.6,20
         text @289,143.5,45.6,13 t="Modules"
        text @351.6,142,183.59,16 t="weft_kit::PaymentMethodCard"
-     generic #payment-method-card-basic @280,184,800,450
-      generic @301,205,758,42
+       text @543.19,142,129.2,16 t="weft_kit::BrandMark"
+     generic #payment-method-card-basic @280,184,800,468
+      generic @301,205,758,60
        heading @301,205,758,22 t="Saved cards"
-       text @301,229,758,18 t="The cards are a radio group: the checked one is the default. Add opens the new-card form inline."
-      generic @301,259,758,276
-       generic @301,259,758,276
-        generic #pay @301,259,758,246
-         generic @318,276,724,24
-          image @318,280.5,15,15 deco
-          text @341,280,113.98,16 t="Payment methods"
-          generic @462.98,288,486.71,0
-          button #pay-add @957.69,276,84.31,24 lb="Add card" tab
-           image @965.69,281,14,14 deco
-           text @985.69,281.5,48.31,13 t="Add card"
-         radiogroup #pay-group @318,312,724,176 lb="Payment methods"
-          radio #pay-card-pm-visa @318,312,724,54 lb="Visa ending in 4242" ck tab
-           generic @319.5,313.5,721,51
-            image @331.5,331.5,15,15 deco
-            generic @356.5,329,40.89,20
-             text @365.5,332.5,22.89,13 t="Visa"
-            generic @407.39,323.5,554.22,31
-             text @407.39,323.5,554.22,16 t="•••• •••• •••• 4242"
-             text @407.39,341.5,554.22,13 t="Platform  Expires 08/28"
-            generic @971.61,329,56.89,20
-             text @980.61,332.5,38.89,13 t="Default"
-          radio #pay-card-pm-mc @318,374,724,53 lb="Mastercard ending in 8819" ck=false tab
-           generic @319,375,722,51
-            image @331,393,15,15 deco
-            generic @356,390.5,78.94,20
-             text @365,394,60.94,13 t="Mastercard"
-            generic @444.94,385,584.06,31
-             text @444.94,385,584.06,16 t="•••• •••• •••• 8819"
-             text @444.94,403,584.06,13 t="Design  Expires 11/27"
-          radio #pay-card-pm-amex @318,435,724,53 lb="Amex ending in 1004" ck=false tab
-           generic @319,436,722,51
-            image @331,454,15,15 deco
-            generic @356,451.5,47.9,20
-             text @365,455,29.9,13 t="Amex"
-            generic @413.9,446,615.1,31
-             text @413.9,446,615.1,16 t="•••• •••• •••• 1004"
-             text @413.9,464,615.1,13 t="Research  Expires 04/29"
-        text #pay-note @301,517,758,18 t="Default: pm-visa"
-      generic @301,547,758,18
-       generic @301,547,758,18
-        text @301,547,6.06,18 t="•"
-        text @315.06,547,743.94,18 t="Each card is keyed pay-card-<id>; arrows move between them."
-      generic #payment-method-card-basic:code @301,577,758,36
-       button #payment-method-card-basic:code:header @301,577,758,36 lb="Code" tab
-        image #payment-method-card-basic:code:header:chevron @313,588,14,14 deco
-        text @335,587,712,16 t="Code"
-       generic #payment-method-card-basic:code:wrap @301,613,758,0
+       text @301,229,758,36 t="The cards are a radio group: the checked one is the default, and each shows its network's mark. Add opens the new-card form inline."
+      generic @301,277,758,276
+       generic @301,277,758,276
+        generic #pay @301,277,758,246
+         generic @318,294,724,24
+          image @318,298.5,15,15 deco
+          text @341,298,113.98,16 t="Payment methods"
+          generic @462.98,306,486.71,0
+          button #pay-add @957.69,294,84.31,24 lb="Add card" tab
+           image @965.69,299,14,14 deco
+           text @985.69,299.5,48.31,13 t="Add card"
+         radiogroup #pay-group @318,330,724,176 lb="Payment methods"
+          radio #pay-card-pm-visa @318,330,724,54 lb="Visa ending in 4242" ck tab
+           generic @319.5,331.5,721,51
+            image @331.5,349.5,15,15 deco
+            generic @356.5,344,40,26
+             image @359.5,351.5,34,11 deco
+            generic @406.5,341.5,555.11,31
+             text @406.5,341.5,555.11,16 t="•••• •••• •••• 4242"
+             text @406.5,359.5,555.11,13 t="Platform  Expires 08/28"
+            generic @971.61,347,56.89,20
+             text @980.61,350.5,38.89,13 t="Default"
+          radio #pay-card-pm-mc @318,392,724,53 lb="Mastercard ending in 8819" ck=false tab
+           generic @319,393,722,51
+            image @331,411,15,15 deco
+            generic @356,405.5,40,26
+             image @363,410.5,26,16 deco
+            generic @406,403,623,31
+             text @406,403,623,16 t="•••• •••• •••• 8819"
+             text @406,421,623,13 t="Design  Expires 11/27"
+          radio #pay-card-pm-amex @318,453,724,53 lb="American Express ending in 1004" ck=false tab
+           generic @319,454,722,51
+            image @331,472,15,15 deco
+            generic @356,466.5,40,26
+             image @368,471.5,16,16 deco
+            generic @406,464,623,31
+             text @406,464,623,16 t="•••• •••• •••• 1004"
+             text @406,482,623,13 t="Research  Expires 04/29"
+        text #pay-note @301,535,758,18 t="Default: pm-visa"
+      generic @301,565,758,18
+       generic @301,565,758,18
+        text @301,565,6.06,18 t="•"
+        text @315.06,565,743.94,18 t="Each card is keyed pay-card-<id>; arrows move between them."
+      generic #payment-method-card-basic:code @301,595,758,36
+       button #payment-method-card-basic:code:header @301,595,758,36 lb="Code" tab
+        image #payment-method-card-basic:code:header:chevron @313,606,14,14 deco
+        text @335,605,712,16 t="Code"
+       generic #payment-method-card-basic:code:wrap @301,631,758,0
+     generic #payment-method-card-brands @280,676,800,322
+      generic @301,697,758,60
+       heading @301,697,758,22 t="Brand marks"
+       text @301,721,758,36 t="The marks are Simple Icons' drawings (CC0), on a card chip, in the brand's colour and in one ink. A brand of many colours (Mastercard, Discover, Google Pay, PayPal) draws in one ink unless asked otherwise."
+      generic @301,769,758,90
+       generic @301,769,758,90
+        generic @301,769,758,26
+         generic @301,769,40,26
+          image @304,776.5,34,11 deco
+         generic @349,769,40,26
+          image @356,774,26,16 deco
+         generic @397,769,40,26
+          image @409,774,16,16 deco
+         generic @445,769,40,26
+          image @447.5,779,35,6 deco
+         generic @493,769,40,26
+          image @500.5,774,25,16 deco
+         generic @541,769,40,26
+          image @543.5,775,35,14 deco
+         generic @589,769,40,26
+          image @601,774,16,16 deco
+         generic @637,769,40,26
+          image @649,774,16,16 deco
+        generic @301,807,758,20
+         image @301,807,62,20 lb="Visa"
+         image @383,807,32,20 lb="Mastercard"
+         image @435,807,20,20 lb="American Express"
+         image @475,807,117,20 lb="Discover"
+         image @612,807,31,20 lb="Apple Pay"
+         image @663,807,50,20 lb="Google Pay"
+         image @733,807,20,20 lb="PayPal"
+         image @773,807,20,20 lb="Stripe"
+        generic @301,839,758,20
+         image @301,839,62,20 lb="Visa"
+         image @383,839,32,20 lb="Mastercard"
+         image @435,839,20,20 lb="American Express"
+         image @475,839,117,20 lb="Discover"
+         image @612,839,31,20 lb="Apple Pay"
+         image @663,839,50,20 lb="Google Pay"
+         image @733,839,20,20 lb="PayPal"
+         image @773,839,20,20 lb="Stripe"
+      generic @301,871,758,58
+       generic @301,871,758,36
+        text @301,871,6.06,36 t="•"
+        text @315.06,871,743.94,36 t="A brand colour that reads under 3:1 on the surface under the mark takes the text colour, so Apple Pay and Visa read on a dark surface; .on(surface) names a fill other than a card's."
+       generic @301,911,758,18
+        text @301,911,6.06,18 t="•"
+        text @315.06,911,743.94,18 t="A wordmark is as wide as its drawing: give the height, not the width."
+      generic #payment-method-card-brands:code @301,941,758,36
+       button #payment-method-card-brands:code:header @301,941,758,36 lb="Code" tab
+        image #payment-method-card-brands:code:header:chevron @313,952,14,14 deco
+        text @335,951,712,16 t="Code"
+       generic #payment-method-card-brands:code:wrap @301,977,758,0

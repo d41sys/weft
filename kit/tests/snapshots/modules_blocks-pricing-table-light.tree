@@ -223,21 +223,24 @@ generic @0,0,1100,900
     generic #nav:group:blocks:wrap @21,3189,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,670,18 t="Modules / PricingTable"
-   radiogroup #theme @950,14,94,32 lb="Appearance"
-    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
-     image @962,24,12,12 deco
-    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
-     image @991,24,12,12 deco
+   text #top-bar-title @272,21,672,18 t="Modules / PricingTable"
+   radiogroup #theme @952,14,92,32 lb="Appearance"
+    generic #theme:glide @956,18,84,24
+     generic #theme:pre @956,18,54.67,24
+     generic #theme:pill @1010.67,18,29.33,24
+     generic #theme:post @1040,18,0,24
+    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
+     image @964,24,12,12 deco
+    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
+     image @992,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
-     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,555
-    generic #page-pricing-table @280,68,800,539
+   generic @272,60,816,725
+    generic #page-pricing-table @280,68,800,709
      generic @280,68,800,92
       heading @280,68,800,34 t="PricingTable"
       text @280,110,800,22 t="Plans side by side with monthly or yearly prices, the saving and the popular plan marked."
@@ -245,86 +248,230 @@ generic @0,0,1100,900
        generic @280,140,63.6,20
         text @289,143.5,45.6,13 t="Modules"
        text @351.6,142,149.6,16 t="weft_kit::PricingTable"
-     generic #pricing-table-basic @280,184,800,423
-      generic @301,205,758,42
+     generic #pricing-table-basic @280,184,800,593
+      generic @301,205,758,60
        heading @301,205,758,22 t="Monthly or annual"
-       text @301,229,758,18 t="A Monthly / Annual switch with the saving, a badge on the popular plan, and each plan's features."
-      generic @301,259,758,249
-       generic @301,259,758,249
-        group #pricing @301,259,758,219 lb="Pricing plans"
-         generic @301,259,758,32
-          tablist #pricing:cycle @301,259,154.95,32 lb="Billing cycle"
-           tab #pricing:cyc:Monthly @305,263,76.22,24 lb="Monthly" tab
-            text @318,267,50.22,16 t="Monthly"
-           tab #pricing:cyc:Annual @382.22,263,69.74,24 lb="Annual" tab
-            generic #pricing:cycle:pill:1 @382.22,263,69.74,24
-            text @395.22,267,43.74,16 t="Annual"
-          generic @463.95,265,71.55,20
-           text @472.95,268.5,53.55,13 t="Save 20%"
-         generic @301,303,758,175
-          generic @301,303,245.67,175
-           generic @314,316,219.67,16
-            text @314,316,219.67,16 t="Starter"
-           generic @314,342,219.67,21
-            text @314,342,22.25,21 t="$0"
-            text @340.25,346,19.62,17 t="/mo"
-           generic @314,373,219.67,54
-            generic @314,373,219.67,13
-             image @314,373.5,12,12 deco
-             text @332,373,64.64,13 t="1 workspace"
-            generic @314,391,219.67,13
-             image @314,391.5,12,12 deco
-             text @332,391,71.45,13 t="GPU renderer"
-            generic @314,409,219.67,13
-             image @314,409.5,12,12 deco
-             text @332,409,59.73,13 t="MIT license"
-           button #pricing:pick:starter @314,437,219.67,28 lb="Choose Starter" tab
-            text @404.28,443,39.1,16 t="Select"
-          generic @556.67,303,246.67,175
-           generic @570.17,316.5,219.67,20
-            text @570.17,318.5,160.58,16 t="Pro"
-            generic @730.75,316.5,59.09,20
-             text @739.75,320,41.09,13 t="Popular"
-           generic @570.17,346.5,219.67,21
-            text @570.17,346.5,33.38,21 t="$23"
-            text @607.55,350.5,19.62,17 t="/mo"
-           generic @570.17,377.5,219.67,49
-            generic @570.17,377.5,219.67,13
-             image @570.17,378,12,12 deco
-             text @588.17,377.5,115.15,13 t="Unlimited workspaces"
-            generic @570.17,395.5,219.67,13
-             image @570.17,396,12,12 deco
-             text @588.17,395.5,78.49,13 t="Custom tokens"
-            generic @570.17,413.5,219.67,13
-             image @570.17,414,12,12 deco
-             text @588.17,413.5,81.79,13 t="Priority support"
-           button #pricing:pick:pro @570.17,436.5,219.67,28 lb="Choose Pro" tab
-            text @641.37,442.5,77.26,16 t="Current plan"
-          generic @813.33,303,245.67,175
-           generic @826.33,316,219.67,16
-            text @826.33,316,219.67,16 t="Enterprise"
-           generic @826.33,342,219.67,21
-            text @826.33,342,33.38,21 t="$79"
-            text @863.71,346,19.62,17 t="/mo"
-           generic @826.33,373,219.67,54
-            generic @826.33,373,219.67,13
-             image @826.33,373.5,12,12 deco
-             text @844.33,373,99.89,13 t="SSO and audit logs"
-            generic @826.33,391,219.67,13
-             image @826.33,391.5,12,12 deco
-             text @844.33,391,20.86,13 t="SLA"
-            generic @826.33,409,219.67,13
-             image @826.33,409.5,12,12 deco
-             text @844.33,409,85.16,13 t="Custom shaders"
-           button #pricing:pick:scale @826.33,437,219.67,28 lb="Choose Enterprise" tab
-            text @916.62,443,39.1,16 t="Select"
-        text #pricing-note @301,490,758,18 t="Plan: pro, billed Annual"
-      generic @301,520,758,18
-       generic @301,520,758,18
-        text @301,520,6.06,18 t="•"
-        text @315.06,520,743.94,18 t="Each tier takes a monthly and an annual price per month; the switch picks which shows."
-      generic #pricing-table-basic:code @301,550,758,36
-       button #pricing-table-basic:code:header @301,550,758,36 lb="Code" tab
-        image #pricing-table-basic:code:header:chevron @313,561,14,14 deco
-        text @335,560,712,16 t="Code"
-       generic #pricing-table-basic:code:wrap @301,586,758,0
+       text @301,229,758,36 t="A Monthly / Annual switch with the saving; the price rolls to the other cycle's figure. The popular plan leads with a tint, the chosen plan wears the accent frame, and each plan lists its features."
+      generic @301,277,758,361
+       generic @301,277,758,361
+        group #pricing @301,277,758,331 lb="Pricing plans"
+         generic @301,277,758,32
+          tablist #pricing:cycle @301,277,155.95,32 lb="Billing cycle"
+           tab #pricing:cyc:Monthly @305,281,76.22,24 lb="Monthly" tab
+            text @318,285,50.22,16 t="Monthly"
+           tab #pricing:cyc:Annual @383.22,281,69.74,24 lb="Annual" tab
+            text @396.22,285,43.74,16 t="Annual"
+          generic @464.95,283,71.55,20
+           text @473.95,286.5,53.55,13 t="Save 20%"
+         generic @301,325,758,283
+          generic #pricing:tier:starter @301,325,244.67,283
+           generic @318,342,210.67,39
+            generic @318,342,210.67,24
+             text @318,345,210.67,18 t="Starter"
+            text @318,368,210.67,13 t="For one person trying weft"
+           generic @318,397,210.67,49
+            generic @318,397,210.67,34
+             text #pricing:price:starter @318,397,33.69,34 lb="$0"
+              generic @318,397,16.69,34
+               text @318,399,16.69,30 t="$"
+              generic @334.69,397,17,34
+               generic #pricing:price:starter:d1 @334.69,397,17,340
+                generic @334.69,397,17,34
+                 text @334.76,399,16.86,30 t="0"
+                generic @334.69,431,17,34
+                 text @336.98,433,12.41,30 t="1"
+                generic @334.69,465,17,34
+                 text @335.37,467,15.63,30 t="2"
+                generic @334.69,499,17,34
+                 text @335.03,501,16.31,30 t="3"
+                generic @334.69,533,17,34
+                 text @334.82,535,16.73,30 t="4"
+                generic @334.69,567,17,34
+                 text @335.11,569,16.17,30 t="5"
+                generic @334.69,601,17,34
+                 text @334.74,603,16.9,30 t="6"
+                generic @334.69,635,17,34
+                 text @335.73,637,14.92,30 t="7"
+                generic @334.69,669,17,34
+                 text @334.83,671,16.72,30 t="8"
+                generic @334.69,703,17,34
+                 text @334.74,705,16.9,30 t="9"
+             text @355.69,405,22.72,26 t="/mo"
+            text #pricing:billed:starter @318,433,210.67,13 t="$0 billed yearly"
+           generic @318,462,210.67,1
+           generic @318,479,210.67,64
+            generic @318,479,210.67,16
+             generic @318,479,16,16
+              image @320.5,481.5,11,11 deco
+             text @342,479,186.67,16 t="1 workspace"
+            generic @318,503,210.67,16
+             generic @318,503,16,16
+              image @320.5,505.5,11,11 deco
+             text @342,503,186.67,16 t="GPU renderer"
+            generic @318,527,210.67,16
+             generic @318,527,16,16
+              image @320.5,529.5,11,11 deco
+             text @342,527,186.67,16 t="MIT license"
+           button #pricing:pick:starter @318,559,210.67,32 lb="Choose Starter" tab
+            text @403.78,567,39.1,16 t="Select"
+          generic #pricing:tier:pro @557.67,325,244.67,283
+           generic @574.67,342,210.67,39
+            generic @574.67,342,210.67,24
+             text @574.67,345,143.58,18 t="Pro"
+             generic @726.25,344,59.09,20
+              text @735.25,347.5,41.09,13 t="Popular"
+            text @574.67,368,210.67,13 t="For teams shipping every week"
+           generic @574.67,397,210.67,49
+            generic @574.67,397,210.67,34
+             text #pricing:price:pro @574.67,397,50.69,34 lb="$23"
+              generic @574.67,397,16.69,34
+               text @574.67,399,16.69,30 t="$"
+              generic @591.36,397,17,34
+               generic #pricing:price:pro:d1 @591.36,329,17,340
+                generic @591.36,329,17,34
+                 text @591.43,331,16.86,30 t="0"
+                generic @591.36,363,17,34
+                 text @593.65,365,12.41,30 t="1"
+                generic @591.36,397,17,34
+                 text @592.04,399,15.63,30 t="2"
+                generic @591.36,431,17,34
+                 text @591.7,433,16.31,30 t="3"
+                generic @591.36,465,17,34
+                 text @591.49,467,16.73,30 t="4"
+                generic @591.36,499,17,34
+                 text @591.77,501,16.17,30 t="5"
+                generic @591.36,533,17,34
+                 text @591.41,535,16.9,30 t="6"
+                generic @591.36,567,17,34
+                 text @592.4,569,14.92,30 t="7"
+                generic @591.36,601,17,34
+                 text @591.5,603,16.72,30 t="8"
+                generic @591.36,635,17,34
+                 text @591.41,637,16.9,30 t="9"
+              generic @608.36,397,17,34
+               generic #pricing:price:pro:d2 @608.36,295,17,340
+                generic @608.36,295,17,34
+                 text @608.43,297,16.86,30 t="0"
+                generic @608.36,329,17,34
+                 text @610.65,331,12.41,30 t="1"
+                generic @608.36,363,17,34
+                 text @609.04,365,15.63,30 t="2"
+                generic @608.36,397,17,34
+                 text @608.7,399,16.31,30 t="3"
+                generic @608.36,431,17,34
+                 text @608.49,433,16.73,30 t="4"
+                generic @608.36,465,17,34
+                 text @608.77,467,16.17,30 t="5"
+                generic @608.36,499,17,34
+                 text @608.41,501,16.9,30 t="6"
+                generic @608.36,533,17,34
+                 text @609.4,535,14.92,30 t="7"
+                generic @608.36,567,17,34
+                 text @608.5,569,16.72,30 t="8"
+                generic @608.36,601,17,34
+                 text @608.41,603,16.9,30 t="9"
+             text @629.36,405,22.72,26 t="/mo"
+            text #pricing:billed:pro @574.67,433,210.67,13 t="$276 billed yearly"
+           generic @574.67,462,210.67,1
+           generic @574.67,479,210.67,64
+            generic @574.67,479,210.67,16
+             generic @574.67,479,16,16
+              image @577.17,481.5,11,11 deco
+             text @598.67,479,186.67,16 t="Unlimited workspaces"
+            generic @574.67,503,210.67,16
+             generic @574.67,503,16,16
+              image @577.17,505.5,11,11 deco
+             text @598.67,503,186.67,16 t="Custom tokens"
+            generic @574.67,527,210.67,16
+             generic @574.67,527,16,16
+              image @577.17,529.5,11,11 deco
+             text @598.67,527,186.67,16 t="Priority support"
+           button #pricing:pick:pro @574.67,559,210.67,32 lb="Choose Pro" tab
+            image @631.37,568,14,14 deco
+            text @651.37,567,77.26,16 t="Current plan"
+           generic @557.67,325,244.67,283
+          generic #pricing:tier:scale @814.33,325,244.67,283
+           generic @831.33,342,210.67,39
+            generic @831.33,342,210.67,24
+             text @831.33,345,210.67,18 t="Enterprise"
+            text @831.33,368,210.67,13 t="For companies with a review board"
+           generic @831.33,397,210.67,49
+            generic @831.33,397,210.67,34
+             text #pricing:price:scale @831.33,397,50.69,34 lb="$79"
+              generic @831.33,397,16.69,34
+               text @831.33,399,16.69,30 t="$"
+              generic @848.02,397,17,34
+               generic #pricing:price:scale:d1 @848.02,159,17,340
+                generic @848.02,159,17,34
+                 text @848.09,161,16.86,30 t="0"
+                generic @848.02,193,17,34
+                 text @850.32,195,12.41,30 t="1"
+                generic @848.02,227,17,34
+                 text @848.71,229,15.63,30 t="2"
+                generic @848.02,261,17,34
+                 text @848.37,263,16.31,30 t="3"
+                generic @848.02,295,17,34
+                 text @848.16,297,16.73,30 t="4"
+                generic @848.02,329,17,34
+                 text @848.44,331,16.17,30 t="5"
+                generic @848.02,363,17,34
+                 text @848.07,365,16.9,30 t="6"
+                generic @848.02,397,17,34
+                 text @849.07,399,14.92,30 t="7"
+                generic @848.02,431,17,34
+                 text @848.16,433,16.72,30 t="8"
+                generic @848.02,465,17,34
+                 text @848.07,467,16.9,30 t="9"
+              generic @865.02,397,17,34
+               generic #pricing:price:scale:d2 @865.02,91,17,340
+                generic @865.02,91,17,34
+                 text @865.09,93,16.86,30 t="0"
+                generic @865.02,125,17,34
+                 text @867.32,127,12.41,30 t="1"
+                generic @865.02,159,17,34
+                 text @865.71,161,15.63,30 t="2"
+                generic @865.02,193,17,34
+                 text @865.37,195,16.31,30 t="3"
+                generic @865.02,227,17,34
+                 text @865.16,229,16.73,30 t="4"
+                generic @865.02,261,17,34
+                 text @865.44,263,16.17,30 t="5"
+                generic @865.02,295,17,34
+                 text @865.07,297,16.9,30 t="6"
+                generic @865.02,329,17,34
+                 text @866.07,331,14.92,30 t="7"
+                generic @865.02,363,17,34
+                 text @865.16,365,16.72,30 t="8"
+                generic @865.02,397,17,34
+                 text @865.07,399,16.9,30 t="9"
+             text @886.02,405,22.72,26 t="/mo"
+            text #pricing:billed:scale @831.33,433,210.67,13 t="$948 billed yearly"
+           generic @831.33,462,210.67,1
+           generic @831.33,479,210.67,64
+            generic @831.33,479,210.67,16
+             generic @831.33,479,16,16
+              image @833.83,481.5,11,11 deco
+             text @855.33,479,186.67,16 t="SSO and audit logs"
+            generic @831.33,503,210.67,16
+             generic @831.33,503,16,16
+              image @833.83,505.5,11,11 deco
+             text @855.33,503,186.67,16 t="SLA"
+            generic @831.33,527,210.67,16
+             generic @831.33,527,16,16
+              image @833.83,529.5,11,11 deco
+             text @855.33,527,186.67,16 t="Custom shaders"
+           button #pricing:pick:scale @831.33,559,210.67,32 lb="Choose Enterprise" tab
+            text @917.12,567,39.1,16 t="Select"
+        text #pricing-note @301,620,758,18 t="Plan: pro, billed Annual"
+      generic @301,650,758,58
+       generic @301,650,758,36
+        text @301,650,6.06,36 t="•"
+        text @315.06,650,743.94,36 t="Each tier takes a monthly and an annual price per month; the switch picks which shows, and each figure rolls to its new value."
+       generic @301,690,758,18
+        text @301,690,6.06,18 t="•"
+        text @315.06,690,743.94,18 t="Below the small breakpoint the plans stack."
+      generic #pricing-table-basic:code @301,720,758,36
+       button #pricing-table-basic:code:header @301,720,758,36 lb="Code" tab
+        image #pricing-table-basic:code:header:chevron @313,731,14,14 deco
+        text @335,730,712,16 t="Code"
+       generic #pricing-table-basic:code:wrap @301,756,758,0

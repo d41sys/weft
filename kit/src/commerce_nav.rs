@@ -4,18 +4,19 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Family, Key, KeyEvent, Role, TextAlign, col, el, icon, row,
-    text, wrap_row,
+    Act, Align, Builtin, Cursor, Cx, El, Family, Key, KeyEvent, Role, TextAlign, col, el, icon,
+    row, text, wrap_row,
 };
 
 use crate::avatar::Avatar;
+use crate::brand_marks::{Brand, BrandMark};
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, Press, Pressing, collapse_exit, control_border, hover, pressable, quick,
-    reveal_slip, selected_fill, slip_spring, tone_ink, tone_tint,
+    Action, Handler, Press, Pressing, collapse_exit, hover, pressable, reveal_slip, selection_mark,
+    tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
 use crate::progress::ProgressBar;
@@ -414,9 +415,23 @@ impl MatrixRow {
     }
 }
 
+/// The words a [`FeatureMatrix`] says, which the app gives (the kit has none of its own).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct FeatureMatrixLabels {
+    /// The table's name for tools ("Plan comparison").
+    pub name: String,
+    /// The header over the feature names ("Capability"); empty shows none.
+    pub capability: String,
+    /// What a [`MatrixCell::Included`] cell says to tools ("Included").
+    pub included: String,
+    /// What a [`MatrixCell::Excluded`] cell says to tools ("Not included").
+    pub excluded: String,
+}
+
 /// Multi-tier plan capability comparison table with highlighted recommended column.
 pub struct FeatureMatrix<S> {
     key: Key,
+    labels: FeatureMatrixLabels,
     tiers: Vec<MatrixTier>,
     rows: Vec<MatrixRow>,
     selected_tier: usize,
@@ -424,15 +439,17 @@ pub struct FeatureMatrix<S> {
 }
 
 impl<S: 'static> FeatureMatrix<S> {
-    /// Creates a feature matrix table.
+    /// Creates a feature matrix table saying `labels`.
     pub fn new(
         key: impl Into<Key>,
+        labels: FeatureMatrixLabels,
         tiers: impl IntoIterator<Item = MatrixTier>,
         rows: impl IntoIterator<Item = MatrixRow>,
         selected_tier: usize,
     ) -> FeatureMatrix<S> {
         FeatureMatrix {
             key: key.into(),
+            labels,
             tiers: tiers.into_iter().collect(),
             rows: rows.into_iter().collect(),
             selected_tier,
@@ -446,85 +463,184 @@ impl<S: 'static> FeatureMatrix<S> {
         self
     }
 
-    /// Builds the feature comparison matrix.
+    /// Builds the feature comparison matrix. Each plan is one column, header to last row: the
+    /// pointer over any of its cells tints the whole column, and the highlighted plan wears a
+    /// mark that slides to the column chosen next. Tools read it as a grid: the plan headers
+    /// (which take the focus and the press) and the feature names head the columns and rows of
+    /// the value cells.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
         let k = self.key.as_str().to_owned();
+        let l = self.labels;
+        let pad = t.spacing.s2;
+        // Every row has one height, so the columns line up and the rules behind them span the
+        // table. The heights follow the text size: a header holds the plan's name and price, a
+        // row a feature name of up to two lines (44 px at the default size).
+        let head_h = (t.text.sm.line + t.text.xs.line + 2.0 + 2.0 * pad).max(56.0);
+        let row_h = (2.0 * t.text.sm.line + 2.0 * t.spacing.s1).max(44.0);
+        // Concentric with the card: its radius less the inset.
+        let col_radius = weft::Radii::nested(t.radii.large, pad);
 
-        let mut head = row()
-            .w_full()
+        let mut rules = col()
+            .absolute()
+            .left(0.0)
+            .right(0.0)
+            .top(pad)
+            .bottom(pad)
+            .a11y_hidden(true)
+            .child(el().h(head_h));
+        let mut corner = row()
+            .h(head_h)
             .align(Align::Center)
-            .pad_xy(12.0, 10.0)
-            .gap(8.0)
-            .fill(c.sunken)
-            .child(
-                text("Capability")
-                    .font_size(t.text.sm.size)
-                    .weight(t.text.weight.semibold)
-                    .color(c.text_muted)
-                    .w(0.0)
-                    .grow(1.6)
-                    .min_w(0.0),
+            .pad_xy(t.spacing.s3, 0.0);
+        if !l.capability.is_empty() {
+            corner = corner
+                .role(Role::ColumnHeader)
+                .a11y_row_index(0)
+                .a11y_column_index(0)
+                .child(
+                    text(l.capability)
+                        .font_size(t.text.xs.size)
+                        .weight(t.text.weight.semibold)
+                        .color(c.text_muted),
+                );
+        }
+        let mut features = col().w(0.0).grow(1.6).min_w(0.0).child(corner);
+        for (ri, row_item) in self.rows.iter().enumerate() {
+            rules = rules.child(
+                el().h(row_h)
+                    .w_full()
+                    .child(Divider::horizontal().build(cx)),
             );
+            features = features.child(
+                row()
+                    .role(Role::RowHeader)
+                    .a11y_row_index(ri + 1)
+                    .a11y_column_index(0)
+                    .h(row_h)
+                    .align(Align::Center)
+                    .pad_xy(t.spacing.s3, 0.0)
+                    .child(
+                        text(row_item.feature.clone())
+                            .font_size(t.text.sm.size)
+                            .color(c.text_strong)
+                            .max_lines(2),
+                    ),
+            );
+        }
+
+        let mut table = row()
+            .role(Role::Grid)
+            .label(l.name)
+            .a11y_grid(self.rows.len() + 1, self.tiers.len() + 1)
+            .w_full()
+            .pad(pad)
+            .align(Align::Stretch)
+            .child(rules)
+            .child(features);
 
         for (ti, tier) in self.tiers.iter().enumerate() {
             let active = ti == self.selected_tier;
-            let on_sel = self.on_select_tier.clone();
-            let mut col_head = col()
-                .key(format!("{k}-tier-{ti}"))
-                .role(Role::Button)
-                .press(t, Press::Standard)
-                .label(format!("Select {} plan", tier.name))
-                .selected(active)
+            // The whole column is the pointer's target, so hovering any cell tints all of it;
+            // the header alone takes the focus and is what tools press.
+            let mut column = col()
                 .w(0.0)
                 .grow(1.0)
                 .min_w(0.0)
-                .align(Align::Center)
-                .pad_xy(8.0, 6.0)
-                .gap(2.0)
-                .radius(t.radii.medium)
-                .fill(if active {
-                    tone_tint(t, Tone::Accent)
-                } else {
-                    Color::TRANSPARENT
-                })
-                .hover_fill(if active {
-                    tone_tint(t, Tone::Accent)
-                } else {
-                    hover(t)
-                })
-                .border(
-                    1.0,
-                    if active {
-                        c.accent
-                    } else if tier.recommended {
-                        control_border(t)
+                .radius(col_radius)
+                .hover_fill(hover(t))
+                .cursor(Cursor::Pointer)
+                .press(t, Press::Card);
+            if active {
+                column = column.child(selection_mark(
+                    format!("{k}:mark"),
+                    el().absolute()
+                        .left(0.0)
+                        .right(0.0)
+                        .top(0.0)
+                        .bottom(0.0)
+                        .radius(col_radius)
+                        .fill(tone_tint(t, Tone::Accent))
+                        .border(1.0, c.accent.with_alpha(0.45))
+                        .a11y_hidden(true),
+                ));
+            }
+            let mut name = row().align(Align::Center).gap(4.0).child(
+                text(tier.name.clone())
+                    .font_size(t.text.sm.size)
+                    .weight(t.text.weight.semibold)
+                    .color(if active {
+                        tone_ink(t, Tone::Accent)
                     } else {
-                        Color::TRANSPARENT
-                    },
-                )
-                .animate(slip_spring())
-                .child(
-                    text(tier.name.clone())
-                        .font_size(t.text.sm.size)
-                        .weight(t.text.weight.semibold)
-                        .color(if active {
-                            tone_ink(t, Tone::Accent)
-                        } else {
-                            c.text_strong
-                        }),
-                )
+                        c.text_strong
+                    })
+                    .max_lines(1),
+            );
+            if tier.recommended {
+                name = name.child(icon(Builtin::Sparkle).size(12.0).color(c.accent).el());
+            }
+            let mut header = col()
+                .key(format!("{k}-tier-{ti}"))
+                .role(Role::ColumnHeader)
+                .label(tier.name.clone())
+                .describe(tier.price.clone())
+                .selected(active)
+                .a11y_row_index(0)
+                .a11y_column_index(ti + 1)
+                .h(head_h)
+                .w_full()
+                .radius(col_radius)
+                .center()
+                .gap(2.0)
+                .child(name)
                 .child(
                     text(tier.price.clone())
-                        .family(Family::Mono)
                         .font_size(t.text.xs.size)
-                        .color(c.text_muted),
+                        .tabular_nums()
+                        .color(c.text_muted)
+                        .max_lines(1),
                 );
-            if let Some(cb) = on_sel {
-                col_head = col_head.on_press_with(move |s, a| cb(s, a, ti));
+            if let Some(cb) = self.on_select_tier.clone() {
+                header = header.on_press_with(move |s, a| cb(s, a, ti));
             }
-            head = head.child(pressable(t, col_head, false));
+            column = column.child(pressable(t, header, false));
+            for (ri, row_item) in self.rows.iter().enumerate() {
+                let cell = row()
+                    .role(Role::Cell)
+                    .a11y_row_index(ri + 1)
+                    .a11y_column_index(ti + 1)
+                    .h(row_h)
+                    .w_full()
+                    .center();
+                column = column.child(match row_item.cells.get(ti) {
+                    Some(MatrixCell::Included) => cell.label(l.included.clone()).child(
+                        icon(Builtin::Check)
+                            .size(16.0)
+                            .color(if active { c.accent } else { c.success })
+                            .el(),
+                    ),
+                    Some(MatrixCell::Text(val)) => cell.child(
+                        text(val.clone())
+                            .font_size(t.text.sm.size)
+                            .tabular_nums()
+                            .weight(if active {
+                                t.text.weight.semibold
+                            } else {
+                                t.text.weight.regular
+                            })
+                            .color(if active { c.text_strong } else { c.text_body })
+                            .max_lines(1),
+                    ),
+                    Some(MatrixCell::Excluded) | None => cell
+                        .label(l.excluded.clone())
+                        .child(icon(Builtin::Minus).size(14.0).color(c.text_muted).el()),
+                });
+            }
+            if let Some(cb) = self.on_select_tier.clone() {
+                column = column.on_press_with(move |s, a| cb(s, a, ti));
+            }
+            table = table.child(column);
         }
 
         if !self.tiers.is_empty() {
@@ -538,14 +654,14 @@ impl<S: 'static> FeatureMatrix<S> {
                 .unwrap_or(self.selected_tier.min(self.tiers.len() - 1));
             let on_sel = self.on_select_tier;
             let k_nav = k.clone();
-            head = head.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
+            table = table.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
                 let Some(mv) = key_move(ev, Axis::Horizontal, a.rtl()) else {
                     return false;
                 };
                 let Some(to) = reach(&choices, Some(from), mv) else {
                     return false;
                 };
-                if let Some(ref cb) = on_sel {
+                if let Some(cb) = &on_sel {
                     cb(s, a, to);
                 }
                 a.focus(format!("{k_nav}-tier-{to}"));
@@ -553,67 +669,10 @@ impl<S: 'static> FeatureMatrix<S> {
             });
         }
 
-        let mut table = card_frame(t, CardStyle::Raised, col())
+        card_frame(t, CardStyle::Raised, col())
             .key(self.key)
             .w_full()
-            .clip()
-            .child(head);
-
-        for row_item in self.rows {
-            let mut line = row()
-                .w_full()
-                .align(Align::Center)
-                .pad_xy(12.0, 9.0)
-                .gap(8.0)
-                .child(
-                    text(row_item.feature)
-                        .font_size(t.text.sm.size)
-                        .color(c.text_strong)
-                        .w(0.0)
-                        .grow(1.6)
-                        .min_w(0.0),
-                );
-
-            for (ti, cell) in row_item.cells.into_iter().enumerate() {
-                let active = ti == self.selected_tier;
-                let cell_el: El<S> = match cell {
-                    MatrixCell::Included => icon(Builtin::CircleCheck)
-                        .size(14.0)
-                        .color(if active { c.accent } else { c.success })
-                        .el(),
-                    MatrixCell::Excluded => text("-").font_size(t.text.sm.size).color(c.text_muted),
-                    MatrixCell::Text(val) => text(val)
-                        .family(Family::Mono)
-                        .font_size(t.text.xs.size)
-                        .weight(if active {
-                            t.text.weight.semibold
-                        } else {
-                            t.text.weight.regular
-                        })
-                        .color(if active { c.text_strong } else { c.text_body }),
-                };
-                line = line.child(
-                    row()
-                        .w(0.0)
-                        .grow(1.0)
-                        .min_w(0.0)
-                        .center()
-                        .pad_xy(6.0, 4.0)
-                        .radius(t.radii.small)
-                        .fill(if active {
-                            selected_fill(t)
-                        } else {
-                            Color::TRANSPARENT
-                        })
-                        .animate(quick(t))
-                        .child(cell_el),
-                );
-            }
-
-            table = table.child(Divider::horizontal().build(cx)).child(line);
-        }
-
-        table
+            .child(table)
     }
 }
 
@@ -634,6 +693,8 @@ pub struct SavedCard {
     pub expiry: String,
     /// Cardholder or billing department label.
     pub holder: String,
+    /// The network's mark, drawn on a card chip in place of the `brand` words.
+    pub mark: Option<Brand>,
 }
 
 impl SavedCard {
@@ -651,8 +712,34 @@ impl SavedCard {
             last4: last4.into(),
             expiry: expiry.into(),
             holder: holder.into(),
+            mark: None,
         }
     }
+
+    /// Draws `brand`'s mark for the card; `brand` (the words) still names it for assistive
+    /// tools.
+    pub fn mark(mut self, brand: Brand) -> Self {
+        self.mark = Some(brand);
+        self
+    }
+}
+
+/// A payment brand's mark on a small card-shaped chip, sized so a wordmark and a square mark
+/// look the same weight.
+pub fn card_chip<S>(cx: &Cx, brand: Brand) -> El<S> {
+    let t = cx.theme();
+    let (vw, vh) = brand.icon().view_size();
+    // As wide as the chip's 34 px inside allows, no taller than 16 px, and never so thin a
+    // wide wordmark (Discover) cannot be read; 6 px of Discover still fits the 38 px within
+    // the border.
+    let height = (34.0 * vh / vw).clamp(6.0, 16.0).round();
+    el().size(40.0, 26.0)
+        .shrink(0.0)
+        .center()
+        .radius(t.radii.small)
+        .fill(t.colors.raised)
+        .border(1.0, t.colors.line)
+        .child(BrandMark::new(brand, "").height(height).build(cx))
 }
 
 /// Formats a masked card number using the card's last 4 digits.
@@ -767,7 +854,10 @@ impl<S: 'static> PaymentMethodCard<S> {
                     .color(if is_default { c.accent } else { c.text_muted })
                     .el(),
                 )
-                .child(Tag::new(card.brand.clone()).build(cx))
+                .child(match card.mark {
+                    Some(brand) => card_chip(cx, brand),
+                    None => Tag::new(card.brand.clone()).build(cx),
+                })
                 .child(
                     col()
                         .grow(1.0)
@@ -822,7 +912,7 @@ impl<S: 'static> PaymentMethodCard<S> {
                 let Some(to) = reach(&card_choices, from, mv) else {
                     return false;
                 };
-                if let Some(ref cb) = on_sel {
+                if let Some(cb) = &on_sel {
                     cb(s, a, card_ids[to].clone());
                 }
                 a.focus(card_keys[to].clone());

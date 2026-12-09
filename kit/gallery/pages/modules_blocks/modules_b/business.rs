@@ -4,14 +4,15 @@
 
 use std::rc::Rc;
 
-use weft::{Builtin, Cx, El};
+use weft::{Builtin, Cx, El, wrap_row};
 use weft_kit::{
-    BillingCycle, ChangeKind, ChangelogEntry, ChangelogFeed, CommentEntry, CommentThread,
-    CommentThreadLabels, CronBuilder, EqBand, Equalizer, FeatureMatrix, MatrixCell, MatrixRow,
-    MatrixTier, NotifFilter, NotificationCenter, NotificationCenterLabels, NotificationItem,
-    PaymentMethodCard, PricingTable, PricingTableLabels, PricingTier, QueryBuilder,
-    QueryCombinator, QueryRule, QuestionKind, QuestionStep, Questionnaire, ReactionItem, SavedCard,
-    TeamMember, TeamRole, TeamRoster, Tone, Wizard, WizardStep, WorkspaceOption, WorkspaceSwitcher,
+    BillingCycle, Brand, BrandMark, ChangeKind, ChangelogEntry, ChangelogFeed, CommentEntry,
+    CommentThread, CommentThreadLabels, CronBuilder, EqBand, Equalizer, FeatureMatrix,
+    FeatureMatrixLabels, MarkInk, MatrixCell, MatrixRow, MatrixTier, NotifFilter,
+    NotificationCenter, NotificationCenterLabels, NotificationItem, PaymentMethodCard,
+    PricingTable, PricingTableLabels, PricingTier, QueryBuilder, QueryCombinator, QueryRule,
+    QuestionKind, QuestionStep, Questionnaire, ReactionItem, SavedCard, TeamMember, TeamRole,
+    TeamRoster, Tone, Wizard, WizardStep, WorkspaceOption, WorkspaceSwitcher, card_chip,
 };
 
 use super::{st, words};
@@ -138,7 +139,63 @@ fn pricing_words() -> PricingTableLabels {
         choose: Rc::new(|tier| format!("Choose {tier}")),
         price: Rc::new(|n| format!("${n}")),
         per_month: "/mo".into(),
+        billed: Rc::new(|cycle, n| match cycle {
+            BillingCycle::Monthly => "Billed monthly".into(),
+            BillingCycle::Annual => format!("${n} billed yearly"),
+        }),
     }
+}
+
+/// The feature matrix's words.
+fn matrix_words() -> FeatureMatrixLabels {
+    FeatureMatrixLabels {
+        name: "Plan comparison".into(),
+        capability: "Capability".into(),
+        included: "Included".into(),
+        excluded: "Not included".into(),
+    }
+}
+
+/// The payment brands, each with the name assistive tools read.
+const PAYMENT_BRANDS: [(Brand, &str); 8] = [
+    (Brand::Visa, "Visa"),
+    (Brand::Mastercard, "Mastercard"),
+    (Brand::AmericanExpress, "American Express"),
+    (Brand::Discover, "Discover"),
+    (Brand::ApplePay, "Apple Pay"),
+    (Brand::GooglePay, "Google Pay"),
+    (Brand::PayPal, "PayPal"),
+    (Brand::Stripe, "Stripe"),
+];
+
+fn pricing_tiers() -> [PricingTier; 3] {
+    [
+        PricingTier::new(
+            "starter",
+            "Starter",
+            0,
+            0,
+            ["1 workspace", "GPU renderer", "MIT license"],
+        )
+        .description("For one person trying weft"),
+        PricingTier::new(
+            "pro",
+            "Pro",
+            29,
+            23,
+            ["Unlimited workspaces", "Custom tokens", "Priority support"],
+        )
+        .description("For teams shipping every week")
+        .badge("Popular"),
+        PricingTier::new(
+            "scale",
+            "Enterprise",
+            99,
+            79,
+            ["SSO and audit logs", "SLA", "Custom shaders"],
+        )
+        .description("For companies with a review board"),
+    ]
 }
 
 /// The notification center's words.
@@ -748,9 +805,11 @@ pub fn payment_method_card(s: &App, cx: &Cx) -> El<App> {
     let b = &s.modules_blocks.modules_b.business;
     let cards = || {
         [
-            SavedCard::new("pm-visa", "Visa", "4242", "08/28", "Platform"),
-            SavedCard::new("pm-mc", "Mastercard", "8819", "11/27", "Design"),
-            SavedCard::new("pm-amex", "Amex", "1004", "04/29", "Research"),
+            SavedCard::new("pm-visa", "Visa", "4242", "08/28", "Platform").mark(Brand::Visa),
+            SavedCard::new("pm-mc", "Mastercard", "8819", "11/27", "Design")
+                .mark(Brand::Mastercard),
+            SavedCard::new("pm-amex", "American Express", "1004", "04/29", "Research")
+                .mark(Brand::AmericanExpress),
         ]
     };
     DocPage::of("payment-method-card")
@@ -781,14 +840,15 @@ pub fn payment_method_card(s: &App, cx: &Cx) -> El<App> {
                     ],
                 ),
             )
-            .description("The cards are a radio group: the checked one is the default. Add opens the new-card form inline.")
+            .description("The cards are a radio group: the checked one is the default, and each shows its network's mark. Add opens the new-card form inline.")
             .code(
                 r#"PaymentMethodCard::new(
     "pay",
     [
-        SavedCard::new("pm-visa", "Visa", "4242", "08/28", "Platform"),
-        SavedCard::new("pm-mc", "Mastercard", "8819", "11/27", "Design"),
-        SavedCard::new("pm-amex", "Amex", "1004", "04/29", "Research"),
+        SavedCard::new("pm-visa", "Visa", "4242", "08/28", "Platform").mark(Brand::Visa),
+        SavedCard::new("pm-mc", "Mastercard", "8819", "11/27", "Design").mark(Brand::Mastercard),
+        SavedCard::new("pm-amex", "American Express", "1004", "04/29", "Research")
+            .mark(Brand::AmericanExpress),
     ],
     s.default.clone(),
     s.adding,
@@ -798,6 +858,37 @@ pub fn payment_method_card(s: &App, cx: &Cx) -> El<App> {
 .build(cx)"#,
             )
             .note("Each card is keyed pay-card-<id>; arrows move between them."),
+        )
+        .example(
+            Example::new(
+                "payment-method-card-brands",
+                "Brand marks",
+                stack(
+                    cx,
+                    [
+                        wrap_row().gap(8.0).children(
+                            PAYMENT_BRANDS.map(|(brand, _)| card_chip(cx, brand)),
+                        ),
+                        wrap_row().gap(20.0).children(PAYMENT_BRANDS.map(|(brand, name)| {
+                            BrandMark::new(brand, name).height(20.0).build(cx)
+                        })),
+                        wrap_row().gap(20.0).children(PAYMENT_BRANDS.map(|(brand, name)| {
+                            BrandMark::new(brand, name)
+                                .height(20.0)
+                                .ink(MarkInk::Mono)
+                                .build(cx)
+                        })),
+                    ],
+                ),
+            )
+            .description("The marks are Simple Icons' drawings (CC0), on a card chip, in the brand's colour and in one ink. A brand of many colours (Mastercard, Discover, Google Pay, PayPal) draws in one ink unless asked otherwise.")
+            .code(
+                r#"card_chip(cx, Brand::Visa)
+BrandMark::new(Brand::Visa, "Visa").height(20.0).build(cx)
+BrandMark::new(Brand::Visa, "Visa").height(20.0).ink(MarkInk::Mono).build(cx)"#,
+            )
+            .note("A brand colour that reads under 3:1 on the surface under the mark takes the text colour, so Apple Pay and Visa read on a dark surface; .on(surface) names a fill other than a card's.")
+            .note("A wordmark is as wide as its drawing: give the height, not the width."),
         )
         .build(s, cx)
 }
@@ -910,6 +1001,7 @@ pub fn feature_matrix(s: &App, cx: &Cx) -> El<App> {
                     [
                         FeatureMatrix::new(
                             "matrix",
+                            matrix_words(),
                             [
                                 MatrixTier::new("Starter", "$0 / mo", false),
                                 MatrixTier::new("Growth", "$49 / mo", true),
@@ -949,10 +1041,16 @@ pub fn feature_matrix(s: &App, cx: &Cx) -> El<App> {
                     ],
                 ),
             )
-            .description("Plans as columns and capabilities as rows; the recommended plan wears a badge and one column is highlighted.")
+            .description("Plans as columns and capabilities as rows. The pointer over any cell tints its whole column; the chosen plan wears a mark that slides to the next one, and the recommended plan a sparkle.")
             .code(
                 r#"FeatureMatrix::new(
     "matrix",
+    FeatureMatrixLabels {
+        name: "Plan comparison".into(),
+        capability: "Capability".into(),
+        included: "Included".into(),
+        excluded: "Not included".into(),
+    },
     [
         MatrixTier::new("Starter", "$0 / mo", false),
         MatrixTier::new("Growth", "$49 / mo", true),
@@ -972,7 +1070,8 @@ pub fn feature_matrix(s: &App, cx: &Cx) -> El<App> {
 .on_select_tier(|s: &mut App, _, idx| s.tier = idx)
 .build(cx)"#,
             )
-            .note("A cell is Included, Excluded or a short Text."),
+            .note("A cell is Included, Excluded or a short Text; the app names the first two for screen readers, which read the table as a grid.")
+            .note("The heights follow the text size, so a feature name can take two lines."),
         )
         .build(s, cx)
 }
@@ -990,12 +1089,7 @@ pub fn pricing_table(s: &App, cx: &Cx) -> El<App> {
                         PricingTable::new(
                             "pricing",
                             pricing_words(),
-                            [
-                                PricingTier::new("starter", "Starter", 0, 0, ["1 workspace", "GPU renderer", "MIT license"]),
-                                PricingTier::new("pro", "Pro", 29, 23, ["Unlimited workspaces", "Custom tokens", "Priority support"])
-                                    .badge("Popular"),
-                                PricingTier::new("scale", "Enterprise", 99, 79, ["SSO and audit logs", "SLA", "Custom shaders"]),
-                            ],
+                            pricing_tiers(),
                             b.billing,
                             &b.plan,
                         )
@@ -1014,7 +1108,7 @@ pub fn pricing_table(s: &App, cx: &Cx) -> El<App> {
                     ],
                 ),
             )
-            .description("A Monthly / Annual switch with the saving, a badge on the popular plan, and each plan's features.")
+            .description("A Monthly / Annual switch with the saving; the price rolls to the other cycle's figure. The popular plan leads with a tint, the chosen plan wears the accent frame, and each plan lists its features.")
             .code(
                 r#"PricingTable::new(
     "pricing",
@@ -1029,12 +1123,19 @@ pub fn pricing_table(s: &App, cx: &Cx) -> El<App> {
         choose: Rc::new(|tier| format!("Choose {tier}")),
         price: Rc::new(|n| format!("${n}")),
         per_month: "/mo".into(),
+        billed: Rc::new(|cycle, n| match cycle {
+            BillingCycle::Monthly => "Billed monthly".into(),
+            BillingCycle::Annual => format!("${n} billed yearly"),
+        }),
     },
     [
-        PricingTier::new("starter", "Starter", 0, 0, ["1 workspace", "GPU renderer", "MIT license"]),
+        PricingTier::new("starter", "Starter", 0, 0, ["1 workspace", "GPU renderer", "MIT license"])
+            .description("For one person trying weft"),
         PricingTier::new("pro", "Pro", 29, 23, ["Unlimited workspaces", "Custom tokens", "Priority support"])
+            .description("For teams shipping every week")
             .badge("Popular"),
-        PricingTier::new("scale", "Enterprise", 99, 79, ["SSO and audit logs", "SLA", "Custom shaders"]),
+        PricingTier::new("scale", "Enterprise", 99, 79, ["SSO and audit logs", "SLA", "Custom shaders"])
+            .description("For companies with a review board"),
     ],
     s.billing,
     &s.plan,
@@ -1043,7 +1144,8 @@ pub fn pricing_table(s: &App, cx: &Cx) -> El<App> {
 .on_select(|s: &mut App, _, id| s.plan = id)
 .build(cx)"#,
             )
-            .note("Each tier takes a monthly and an annual price per month; the switch picks which shows."),
+            .note("Each tier takes a monthly and an annual price per month; the switch picks which shows, and each figure rolls to its new value.")
+            .note("Below the small breakpoint the plans stack."),
         )
         .build(s, cx)
 }

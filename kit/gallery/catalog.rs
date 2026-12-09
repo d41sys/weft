@@ -2555,8 +2555,8 @@ pub static ENTRIES: &[Entry] = &[
         "PaymentMethodCard",
         Group::Modules,
         "Saved payment methods selector with default-card state and inline add-card action.",
-        "payment card",
-        &["PaymentMethodCard"],
+        "payment card brand logo visa mastercard amex paypal stripe apple google",
+        &["PaymentMethodCard", "BrandMark"],
     ),
     e(
         "team-roster",

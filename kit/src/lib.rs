@@ -57,6 +57,7 @@ mod background;
 mod block_quote;
 mod board;
 mod book;
+mod brand_marks;
 mod breadcrumb;
 mod breakdown_list;
 mod breakpoint;
@@ -285,6 +286,7 @@ pub use board::{
     SnapGuides, TransformHandles, bounds_of, grid_step, items_in_rect, resize_box, snap_canvas_box,
 };
 pub use book::{Book, BookModel, leaf_width};
+pub use brand_marks::{Brand, BrandMark, MarkInk};
 pub use breadcrumb::{Breadcrumb, Crumb};
 pub use breakdown_list::{
     BreakdownItem, BreakdownLine, BreakdownList, BreakdownScale, breakdown_lines,
@@ -323,9 +325,10 @@ pub use color_wheel::{ColorWheel, angle_from_point};
 pub use combo::{ComboEvent, ComboModel, Combobox};
 pub use command::{Command, CommandGroup, CommandItem, CommandModel, CommandPalette};
 pub use commerce_nav::{
-    FeatureMatrix, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow, MatrixTier, PaymentMethodCard,
-    QuestionKind, QuestionStep, Questionnaire, SavedCard, TeamMember, TeamRole, TeamRoster,
-    filter_team_members, mask_card_last4, questionnaire_progress_pct,
+    FeatureMatrix, FeatureMatrixLabels, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow,
+    MatrixTier, PaymentMethodCard, QuestionKind, QuestionStep, Questionnaire, SavedCard,
+    TeamMember, TeamRole, TeamRoster, card_chip, filter_team_members, mask_card_last4,
+    questionnaire_progress_pct,
 };
 pub use compare_slider::CompareSlider;
 pub use composer::{Attachment, Composer, ComposerEvent, ComposerModel, Outgoing};
@@ -503,9 +506,9 @@ pub use showcase::{
 };
 pub use showcase::{CarouselMode, snap_index};
 pub use showcase_blocks::{
-    CtaBanner, CtaLayout, DeckSlide, DirectoryItem, FooterBlock, FooterColumn, LogoCloud,
-    ResourceDirectory, ShowcaseStep, SlideDeckPreview, SplitShowcase, Testimonial, TestimonialGrid,
-    filter_directory,
+    CtaBanner, CtaBannerLabels, CtaLayout, DeckSlide, DirectoryItem, FooterBlock, FooterColumn,
+    LogoCloud, ResourceDirectory, ShowcaseStep, SlideDeckPreview, SplitShowcase, Testimonial,
+    TestimonialGrid, filter_directory,
 };
 pub use showcase_blocks::{FamilyProduct, family_siblings};
 pub use sidebar::{Sidebar, SidebarModel, SidebarRow, SidebarSection};
@@ -516,8 +519,7 @@ pub use slope_waterfall::{
     compute_bridge_steps, slope_bounds,
 };
 pub use social::{
-    Brand, ShareButton, ShareTarget, ShareVia, SocialLink, SocialLinks, encode_uri_component,
-    share_intent,
+    ShareButton, ShareTarget, ShareVia, SocialLink, SocialLinks, encode_uri_component, share_intent,
 };
 pub use sortable::{SortableItem, SortableList, SortableMove};
 pub use split::{Split, SplitAxis, SplitModel};
@@ -560,8 +562,9 @@ pub use telemetry_deck::{
     ViewportPreset, clamp_rotation, filtered_token_totals, p95_latency, petal_endpoint, uptime_pct,
 };
 pub use templates::{
-    AiWorkspaceBlock, AuthCard, AuthMode, DashboardBlock, DashboardKpi, HeroSection, HeroStat,
-    OnboardingBlock, OnboardingRole, SettingsPageBlock, SettingsTab,
+    AiWorkspaceBlock, AiWorkspaceLabels, AuthCard, AuthCardLabels, AuthMode, AuthProvider,
+    DashboardBlock, DashboardKpi, HeroSection, HeroStat, OnboardingBlock, OnboardingLabels,
+    OnboardingRole, SettingsPageBlock, SettingsTab,
 };
 pub use terminal::{Terminal, TerminalLine, TerminalModel};
 pub use text_input::{TextInput, Textarea};
@@ -623,6 +626,7 @@ pub mod primitives {
     };
     pub use crate::block_quote::{BlockQuote, QuoteAlign};
     pub use crate::book::{Book, BookModel, leaf_width};
+    pub use crate::brand_marks::{Brand, BrandMark, MarkInk};
     pub use crate::breadcrumb::{Breadcrumb, Crumb};
     pub use crate::button::{Button, ButtonSize, ButtonVariant, CopyButton, IconButton};
     pub use crate::card::{Card, CardStyle};
@@ -875,9 +879,10 @@ pub mod modules {
     pub use crate::code_editor::{CodeEditor, IndentStyle, matching_bracket};
     pub use crate::command::{Command, CommandGroup, CommandItem, CommandModel, CommandPalette};
     pub use crate::commerce_nav::{
-        FeatureMatrix, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow, MatrixTier,
-        PaymentMethodCard, QuestionKind, QuestionStep, Questionnaire, SavedCard, TeamMember,
-        TeamRole, TeamRoster, filter_team_members, mask_card_last4, questionnaire_progress_pct,
+        FeatureMatrix, FeatureMatrixLabels, MarqueeItem, MarqueeStrip, MatrixCell, MatrixRow,
+        MatrixTier, PaymentMethodCard, QuestionKind, QuestionStep, Questionnaire, SavedCard,
+        TeamMember, TeamRole, TeamRoster, card_chip, filter_team_members, mask_card_last4,
+        questionnaire_progress_pct,
     };
     pub use crate::compare_slider::CompareSlider;
     pub use crate::composer::{Attachment, Composer, ComposerEvent, ComposerModel, Outgoing};
@@ -929,7 +934,7 @@ pub mod modules {
     pub use crate::settings::SettingsBlocks;
     pub use crate::settings::{SettingsCard, SettingsRow, Swatch, SwatchPicker};
     pub use crate::social::{
-        Brand, ShareButton, ShareTarget, ShareVia, SocialLink, SocialLinks, encode_uri_component,
+        ShareButton, ShareTarget, ShareVia, SocialLink, SocialLinks, encode_uri_component,
         share_intent,
     };
     pub use crate::studio_collab::{
@@ -964,13 +969,14 @@ pub mod modules {
 /// Layer 5 — Full composed page blocks and application templates built from Layers 1–4.
 pub mod blocks {
     pub use crate::showcase_blocks::{
-        CtaBanner, CtaLayout, DeckSlide, DirectoryItem, FooterBlock, FooterColumn, LogoCloud,
-        ResourceDirectory, ShowcaseStep, SlideDeckPreview, SplitShowcase, Testimonial,
+        CtaBanner, CtaBannerLabels, CtaLayout, DeckSlide, DirectoryItem, FooterBlock, FooterColumn,
+        LogoCloud, ResourceDirectory, ShowcaseStep, SlideDeckPreview, SplitShowcase, Testimonial,
         TestimonialGrid, filter_directory,
     };
     pub use crate::showcase_blocks::{FamilyProduct, family_siblings};
     pub use crate::templates::{
-        AiWorkspaceBlock, AuthCard, AuthMode, DashboardBlock, DashboardKpi, HeroSection, HeroStat,
-        OnboardingBlock, OnboardingRole, SettingsPageBlock, SettingsTab,
+        AiWorkspaceBlock, AiWorkspaceLabels, AuthCard, AuthCardLabels, AuthMode, AuthProvider,
+        DashboardBlock, DashboardKpi, HeroSection, HeroStat, OnboardingBlock, OnboardingLabels,
+        OnboardingRole, SettingsPageBlock, SettingsTab,
     };
 }

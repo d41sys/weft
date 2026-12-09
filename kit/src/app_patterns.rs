@@ -6,20 +6,22 @@ use std::rc::Rc;
 
 use weft::motion::Transition;
 use weft::{
-    Act, Align, Builtin, Color, Cx, El, Family, Justify, Key, Role, TextAlign, col, el, icon, row,
-    text, text_field, wrap_row,
+    Act, Align, Builtin, Color, Cx, El, Justify, Key, Role, TextAlign, col, el, icon, row, text,
+    text_field, wrap_row,
 };
 
 use crate::avatar::Avatar;
+use crate::breakpoint::{Breakpoint, Layout};
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
+use crate::containers::RollingText;
 use crate::data_theme::{DataMode, series_color};
 use crate::divider::Divider;
 use crate::input_shell::InputShell;
 use crate::look::{
     Action, Handler, Press, Pressing, held, hover, input_font_size, pressable, quick, reveal_slip,
-    selected_fill, selection_mark, slip_spring, tone_color,
+    selected_fill, selection_mark, slip_spring, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
 use crate::segment_track::{Segment, SegmentTrack};
@@ -743,6 +745,8 @@ pub struct PricingTier {
     pub annual_price: u32,
     /// Highlight badge (e.g. `"Popular"`).
     pub badge: Option<String>,
+    /// One line under the name on who the tier is for.
+    pub description: Option<String>,
     /// Bullet checklist of included features.
     pub features: Vec<String>,
 }
@@ -762,13 +766,20 @@ impl PricingTier {
             monthly_price,
             annual_price,
             badge: None,
+            description: None,
             features: features.into_iter().map(Into::into).collect(),
         }
     }
 
-    /// Marks this tier with a highlight badge.
+    /// Marks this tier with a highlight badge: the tier the table leads with.
     pub fn badge(mut self, words: impl Into<String>) -> Self {
         self.badge = Some(words.into());
+        self
+    }
+
+    /// One line under the name on who the tier is for ("For teams shipping weekly").
+    pub fn description(mut self, words: impl Into<String>) -> Self {
+        self.description = Some(words.into());
         self
     }
 }
@@ -796,6 +807,9 @@ pub struct PricingTableLabels {
     pub price: Rc<dyn Fn(u32) -> String>,
     /// What follows the price ("/mo").
     pub per_month: String,
+    /// The line under the price, for the cycle shown and the amount it bills at once (the
+    /// year's total when annual, else the month's): "$276 billed yearly". Empty shows none.
+    pub billed: Rc<dyn Fn(BillingCycle, u32) -> String>,
 }
 
 impl Default for PricingTableLabels {
@@ -812,6 +826,7 @@ impl Default for PricingTableLabels {
             choose: Rc::new(str::to_string),
             price: Rc::new(|n| n.to_string()),
             per_month: String::new(),
+            billed: Rc::new(|_, _| String::new()),
         }
     }
 }
@@ -900,35 +915,114 @@ impl<S: 'static> PricingTable<S> {
             toggle = toggle.child(Tag::new(l.savings.clone()).tone(Tone::Success).build(cx));
         }
 
-        let mut cards = row().w_full().gap(10.0).align(Align::Stretch);
+        let stacked = Layout::of(cx).at_most(Breakpoint::S);
+        let mut cards = if stacked { col() } else { row() }
+            .w_full()
+            .gap(t.spacing.s3)
+            .align(Align::Stretch);
         for tier in &self.tiers {
             let is_sel = tier.id == self.selected;
-            let price = match self.cycle {
-                BillingCycle::Monthly => tier.monthly_price,
-                BillingCycle::Annual => tier.annual_price,
+            let featured = tier.badge.is_some();
+            let (price, billed_at_once) = match self.cycle {
+                BillingCycle::Monthly => (tier.monthly_price, tier.monthly_price),
+                BillingCycle::Annual => (tier.annual_price, tier.annual_price * 12),
             };
-            let mut head = row().w_full().align(Align::Center).child(
-                text(tier.name.clone())
-                    .font_size(t.text.sm.size)
-                    .weight(t.text.weight.semibold)
-                    .color(c.text_strong)
-                    .grow(1.0),
-            );
+            // At least one height whether or not the tier wears a badge, so the cards line up;
+            // a larger text size grows it.
+            let mut head = row()
+                .w_full()
+                .min_h(24.0)
+                .align(Align::Center)
+                .gap(8.0)
+                .child(
+                    text(tier.name.clone())
+                        .font_size(t.text.md.size)
+                        .weight(t.text.weight.semibold)
+                        .color(if featured {
+                            tone_ink(t, Tone::Accent)
+                        } else {
+                            c.text_strong
+                        })
+                        .grow(1.0)
+                        .min_w(0.0),
+                );
             if let Some(badge) = &tier.badge {
-                head = head.child(Tag::new(badge.clone()).tone(Tone::Accent).build(cx));
+                head = head.child(
+                    Tag::new(badge.clone())
+                        .tone(Tone::Accent)
+                        .size(TagSize::Small)
+                        .build(cx),
+                );
+            }
+            let mut intro = col().w_full().gap(2.0).child(head);
+            if let Some(words) = &tier.description {
+                intro = intro.child(
+                    text(words.clone())
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted),
+                );
             }
 
-            let mut feats = col().w_full().gap(5.0).grow(1.0);
+            // The figures roll to the other cycle's price on the theme's spring.
+            let price_size = t.prose.h1.size;
+            let mut price_block = col().w_full().gap(2.0).child(
+                row()
+                    .align(Align::End)
+                    .gap(4.0)
+                    .child(
+                        RollingText::new(
+                            format!("{}:price:{}", self.key, tier.id),
+                            (l.price)(price),
+                        )
+                        .font_size(price_size)
+                        .bold()
+                        .build(cx),
+                    )
+                    .child(
+                        text(l.per_month.clone())
+                            .font_size(t.text.sm.size)
+                            .color(c.text_muted)
+                            .pad_xy(0.0, (price_size * 0.18).round())
+                            .wrap(false),
+                    ),
+            );
+            let billed = (l.billed)(self.cycle, billed_at_once);
+            if !billed.is_empty() {
+                price_block = price_block.child(
+                    text(billed)
+                        .key(format!("{}:billed:{}", self.key, tier.id))
+                        .font_size(t.text.xs.size)
+                        .tabular_nums()
+                        .color(c.text_muted),
+                );
+            }
+
+            let mut feats = col().w_full().gap(8.0).grow(1.0);
             for feat in &tier.features {
                 feats = feats.child(
                     row()
-                        .align(Align::Center)
-                        .gap(6.0)
-                        .child(icon(Builtin::Check).size(12.0).color(c.success).el())
+                        .w_full()
+                        .align(Align::Start)
+                        .gap(8.0)
+                        .child(
+                            el().size(16.0, 16.0)
+                                .shrink(0.0)
+                                .center()
+                                .radius(8.0)
+                                .fill(tone_tint(t, Tone::Success))
+                                .child(
+                                    icon(Builtin::Check)
+                                        .size(11.0)
+                                        .color(tone_ink(t, Tone::Success))
+                                        .el(),
+                                ),
+                        )
                         .child(
                             text(feat.clone())
-                                .font_size(t.text.xs.size)
-                                .color(c.text_body),
+                                .font_size(t.text.sm.size)
+                                .color(c.text_body)
+                                .grow(1.0)
+                                .min_w(0.0),
                         ),
                 );
             }
@@ -941,12 +1035,15 @@ impl<S: 'static> PricingTable<S> {
                     l.select.clone()
                 },
             )
-            .size(ButtonSize::Compact)
-            .variant(if is_sel {
+            .size(ButtonSize::Small)
+            .variant(if featured && !is_sel {
                 ButtonVariant::Primary
             } else {
                 ButtonVariant::Secondary
             });
+            if is_sel {
+                cta = cta.icon(Builtin::Check);
+            }
             if let Some(cb) = &self.on_select {
                 let f = Rc::clone(cb);
                 let id = tier.id.clone();
@@ -955,38 +1052,43 @@ impl<S: 'static> PricingTable<S> {
             let cta = cta.build(cx).w_full().label((l.choose)(&tier.name));
 
             let mut card = card_frame(t, CardStyle::Panel, col())
-                .w(0.0)
-                .grow(1.0)
-                .pad(12.0)
-                .gap(10.0);
-            if is_sel {
-                card = card.border(1.5, c.accent);
+                .key(format!("{}:tier:{}", self.key, tier.id))
+                .pad(t.spacing.s4)
+                .gap(t.spacing.s4);
+            card = if stacked {
+                card.w_full()
+            } else {
+                card.w(0.0).grow(1.0).min_w(0.0)
+            };
+            // The popular tier leads with a tint; the chosen one wears the accent frame, so the
+            // two never read the same. The frame lies over the card's own border, out of the
+            // flow, so choosing a plan moves nothing, and it slides to the plan chosen next.
+            if featured {
+                card = card
+                    .fill(tone_tint(t, Tone::Accent))
+                    .border(1.0, c.accent.with_alpha(0.35));
             }
-            cards = cards.child(
-                card.child(head)
-                    .child(
-                        row()
-                            .align(Align::End)
-                            .gap(4.0)
-                            .child(
-                                text((l.price)(price))
-                                    .family(Family::Mono)
-                                    .font_size(t.text.lg.size)
-                                    .weight(t.text.weight.bold)
-                                    .color(c.text_strong)
-                                    .wrap(false),
-                            )
-                            .child(
-                                text(l.per_month.clone())
-                                    .font_size(t.text.xs.size)
-                                    .color(c.text_muted)
-                                    .pad_xy(0.0, 2.0)
-                                    .wrap(false),
-                            ),
-                    )
-                    .child(feats)
-                    .child(cta),
-            );
+            card = card
+                .child(intro)
+                .child(price_block)
+                .child(Divider::horizontal().build(cx))
+                .child(feats)
+                .child(cta);
+            if is_sel {
+                // Placed from inside the card's 1 px border: out by 1 px to lie over it.
+                card = card.child(selection_mark(
+                    format!("{}:mark", self.key),
+                    el().absolute()
+                        .left(-1.0)
+                        .right(-1.0)
+                        .top(-1.0)
+                        .bottom(-1.0)
+                        .radius(t.radii.medium)
+                        .border(1.5, c.accent)
+                        .a11y_hidden(true),
+                ));
+            }
+            cards = cards.child(card);
         }
 
         col()
@@ -994,7 +1096,7 @@ impl<S: 'static> PricingTable<S> {
             .role(Role::Group)
             .label(self.labels.name)
             .w_full()
-            .gap(12.0)
+            .gap(t.spacing.s4)
             .child(toggle)
             .child(cards)
     }

@@ -105,14 +105,17 @@ generic @0,0,1100,900
        text @47,1159,194,16 t="AiWorkspaceBlock"
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
-   text #top-bar-title @272,21,670,18 t="Blocks / ResourceDirectory"
-   radiogroup #theme @950,14,94,32 lb="Appearance"
-    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
-     image @962,24,12,12 deco
-    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
-     image @991,24,12,12 deco
+   text #top-bar-title @272,21,672,18 t="Blocks / ResourceDirectory"
+   radiogroup #theme @952,14,92,32 lb="Appearance"
+    generic #theme:glide @956,18,84,24
+     generic #theme:pre @956,18,54.67,24
+     generic #theme:pill @1010.67,18,29.33,24
+     generic #theme:post @1040,18,0,24
+    radio #theme:0 @956,18,28,24 lb="Light" ck=false tab
+     image @964,24,12,12 deco
+    radio #theme:1 @984,18,28,24 lb="Dark" ck=false tab
+     image @992,24,12,12 deco
     radio #theme:2 @1012,18,28,24 lb="System" ck tab
-     generic #theme:pill:2 @1012,18,28,24
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
@@ -135,18 +138,17 @@ generic @0,0,1100,900
        generic @301,259,758,300
         region #directory @301,259,758,270 lb="Resource directory"
          generic @316,274,728,28
-          tablist #directory:cats @316,274,272.35,28 lb="Category"
+          tablist #directory:cats @316,274,275.35,28 lb="Category"
            tab #directory:cat:All @320,278,42.26,20 lb="All" tab
-            generic #directory:cats:pill:0 @320,278,42.26,20
             text @333,280,16.26,16 t="All"
-           tab #directory:cat:Icons @363.26,278,59.72,20 lb="Icons" tab
-            text @376.26,280,33.72,16 t="Icons"
-           tab #directory:cat:Motion @423.98,278,69.09,20 lb="Motion" tab
-            text @436.98,280,43.09,16 t="Motion"
-           tab #directory:cat:Templates @494.07,278,90.28,20 lb="Templates" tab
-            text @507.07,280,64.28,16 t="Templates"
-          generic @594.35,288,393.99,0
-          text @994.34,281,49.66,14 t="6 curated"
+           tab #directory:cat:Icons @364.26,278,59.72,20 lb="Icons" tab
+            text @377.26,280,33.72,16 t="Icons"
+           tab #directory:cat:Motion @425.98,278,69.09,20 lb="Motion" tab
+            text @438.98,280,43.09,16 t="Motion"
+           tab #directory:cat:Templates @497.07,278,90.28,20 lb="Templates" tab
+            text @510.07,280,64.28,16 t="Templates"
+          generic @597.35,288,390.81,0
+          text @994.17,281,49.83,14 t="6 curated"
          generic @316,314,728,200
           generic @316,314,728,96
            generic @316,314,237.33,96

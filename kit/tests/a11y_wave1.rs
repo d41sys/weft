@@ -10,9 +10,10 @@ use weft::{Builtin, Cx, El, Runtime, col};
 use weft_kit::{
     AutonomyDial, AutonomyLevel, CheckpointBar, CheckpointEntry, CitationSource, CodeBlock,
     CodeTab, DrilldownAction, DrilldownPanel, DrilldownView, ExpandableToolbar, FeatureMatrix,
-    InlineCitationCard, MatrixCell, MatrixRow, MatrixTier, MegaGroup, MegaLink, MegaMenu,
-    MegaMenuModel, MegaSection, PaymentMethodCard, PopoverForm, PopoverFormState, SavedCard,
-    StackFrame, TestCaseEntry, TestCaseStatus, TestResultsPanel, ToolbarSection,
+    FeatureMatrixLabels, InlineCitationCard, MatrixCell, MatrixRow, MatrixTier, MegaGroup,
+    MegaLink, MegaMenu, MegaMenuModel, MegaSection, PaymentMethodCard, PopoverForm,
+    PopoverFormState, SavedCard, StackFrame, TestCaseEntry, TestCaseStatus, TestResultsPanel,
+    ToolbarSection,
 };
 
 struct Ui {
@@ -205,6 +206,12 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
         .child(
             FeatureMatrix::new(
                 "matrix",
+                FeatureMatrixLabels {
+                    name: "Plans".into(),
+                    capability: "Capability".into(),
+                    included: "Included".into(),
+                    excluded: "Not included".into(),
+                },
                 [
                     MatrixTier::new("Starter", "$0", false),
                     MatrixTier::new("Growth", "$49", true),
@@ -482,6 +489,44 @@ fn payment_method_card_and_feature_matrix_expose_roles_states_and_keyboard_navig
     assert!(key(&mut rt, "Home"));
     assert_eq!(rt.state().default_card, "pm-visa");
     assert_eq!(focused(&rt), "pay-card-pm-visa");
+
+    // The matrix reads as a grid: the plan headers and the feature names head the value
+    // cells, and an icon cell says the app's word.
+    fn all(n: &serde_json::Value, role: &str, out: &mut Vec<serde_json::Value>) {
+        if n["role"] == role {
+            out.push(n.clone());
+        }
+        for c in n["children"].as_array().into_iter().flatten() {
+            all(c, role, out);
+        }
+    }
+    let matrix = node(&mut rt, "matrix");
+    let found = |role: &str| {
+        let mut out = Vec::new();
+        all(&matrix, role, &mut out);
+        out
+    };
+    let grid = found("grid");
+    assert_eq!(grid.len(), 1);
+    assert_eq!(grid[0]["name"], "Plans");
+    assert_eq!(grid[0]["row_count"], 2);
+    assert_eq!(grid[0]["column_count"], 4);
+    let header = node(&mut rt, "matrix-tier-1");
+    assert_eq!(header["role"], "column-header");
+    assert_eq!(header["name"], "Growth");
+    assert_eq!(header["row_index"], 1);
+    assert_eq!(header["column_index"], 3);
+    assert_eq!(found("column-header").len(), 4);
+    let rows = found("row-header");
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0]["row_index"], 2);
+    let cells = found("cell");
+    let named: Vec<(&str, u64)> = cells
+        .iter()
+        .filter_map(|c| Some((c["name"].as_str()?, c["column_index"].as_u64()?)))
+        .collect();
+    assert_eq!(named, [("25", 2), ("Included", 3), ("Included", 4)]);
+    assert!(cells.iter().all(|c| c["row_index"] == 2));
 
     assert!(has(&node(&mut rt, "matrix-tier-1"), "selected"));
     assert!(rt.focus("matrix-tier-1"));

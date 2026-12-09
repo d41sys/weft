@@ -1,12 +1,15 @@
 //! Blocks: whole sections and screens composed from the kit, one page each.
 
-use weft::{Builtin, Cx, El};
+use std::rc::Rc;
+
+use weft::{Builtin, Cx, El, Justify, row};
 use weft_kit::{
-    AiWorkspaceBlock, ApiKeyEntry, AuthCard, AuthMode, BentoCell, BentoGrid, CtaBanner, CtaLayout,
+    AiWorkspaceBlock, AiWorkspaceLabels, ApiKeyEntry, AuthCard, AuthCardLabels, AuthMode,
+    AuthProvider, BentoCell, BentoGrid, Brand, CtaBanner, CtaBannerLabels, CtaLayout,
     DashboardBlock, DashboardKpi, DeckSlide, DirectoryItem, FamilyProduct, FooterBlock,
-    FooterColumn, HeroSection, HeroStat, LineSeries, OnboardingBlock, OnboardingRole, PieSlice,
-    ResourceDirectory, SettingsPageBlock, SettingsTab, ShowcaseStep, SlideDeckPreview,
-    SplitShowcase, Testimonial, TestimonialGrid, Tone, UsageQuota,
+    FooterColumn, HeroSection, HeroStat, LineSeries, OnboardingBlock, OnboardingLabels,
+    OnboardingRole, PieSlice, ResourceDirectory, SettingsPageBlock, SettingsTab, ShowcaseStep,
+    SlideDeckPreview, SplitShowcase, Testimonial, TestimonialGrid, Tone, UsageQuota,
 };
 
 use super::st;
@@ -224,6 +227,7 @@ pub fn cta_banner(s: &App, cx: &Cx) -> El<App> {
                     [
                         CtaBanner::new(
                             "cta-split",
+                            cta_words(),
                             "Release ready",
                             "Ready to build native apps?",
                             "Drop accessible components and whole blocks into your Rust workspace.",
@@ -244,7 +248,7 @@ pub fn cta_banner(s: &App, cx: &Cx) -> El<App> {
             )
             .description("The pitch and its checkmarks on the left, an email field and the action on the right.")
             .code(
-                r#"CtaBanner::new("cta-split", "Release ready", "Ready to build native apps?", "Drop accessible components…", "Join the waitlist")
+                r#"CtaBanner::new("cta-split", labels, "Release ready", "Ready to build native apps?", "Drop accessible components…", "Join the waitlist")
     .layout(CtaLayout::Split)
     .bullets(["No unsafe code", "MIT licensed", "macOS, Linux, web"])
     .email_input(s.email.as_str())
@@ -259,6 +263,7 @@ pub fn cta_banner(s: &App, cx: &Cx) -> El<App> {
                 "Centered, two actions",
                 CtaBanner::new(
                     "cta-center",
+                    cta_words(),
                     "Open source",
                     "Start shipping native interfaces today.",
                     "Browse the gallery, try the themes and compose your own app.",
@@ -273,7 +278,7 @@ pub fn cta_banner(s: &App, cx: &Cx) -> El<App> {
             )
             .description("A centered card with an eyebrow, a primary and a secondary action.")
             .code(
-                r#"CtaBanner::new("cta-center", "Open source", "Start shipping native interfaces today.", "…", "Start with Weft")
+                r#"CtaBanner::new("cta-center", labels, "Open source", "Start shipping native interfaces today.", "…", "Start with Weft")
     .layout(CtaLayout::Centered)
     .secondary_cta("View source")
     .bullets(["No runtime bloat", "330+ components", "No unsafe"])
@@ -281,6 +286,15 @@ pub fn cta_banner(s: &App, cx: &Cx) -> El<App> {
             ),
         )
         .build(s, cx)
+}
+
+/// The call to action's words besides its pitch.
+fn cta_words() -> CtaBannerLabels {
+    CtaBannerLabels {
+        name: "Call to action".into(),
+        email: "Work email".into(),
+        email_hint: "work@studio.dev".into(),
+    }
 }
 
 fn footer_columns() -> [FooterColumn; 3] {
@@ -599,8 +613,29 @@ pub fn bento_grid(s: &App, cx: &Cx) -> El<App> {
         .build(s, cx)
 }
 
+/// The sign-in card's words.
+fn auth_words() -> AuthCardLabels {
+    AuthCardLabels {
+        name: "Authentication".into(),
+        title: "Welcome back".into(),
+        subtitle: "Sign in to the weft workspace.".into(),
+        mode: "Authentication mode".into(),
+        sign_in: "Sign in".into(),
+        sign_up: "Create account".into(),
+        divider: "or continue with email".into(),
+        email: "Email".into(),
+        email_hint: "you@company.dev".into(),
+        password: "Password".into(),
+        submit_sign_in: "Sign in".into(),
+        submit_sign_up: "Create account".into(),
+        continue_with: Rc::new(|p| format!("Continue with {p}")),
+    }
+}
+
 pub fn auth_card(s: &App, cx: &Cx) -> El<App> {
     let b = &s.modules_blocks.modules_b.blocks;
+    // A sign-in card stands alone, centred, at the width it is used at.
+    let centred = |card: El<App>| row().w_full().justify(Justify::Center).child(card.w(380.0));
     DocPage::of("auth-card")
         .example(
             Example::new(
@@ -609,46 +644,89 @@ pub fn auth_card(s: &App, cx: &Cx) -> El<App> {
                 stack(
                     cx,
                     [
-                        AuthCard::new("auth", b.auth_mode, b.auth_email.as_str(), b.auth_pass.as_str())
-                            .show_password(b.auth_show)
-                            .on_mode(|s: &mut App, _, m| {
-                                let b = bl(s);
-                                b.auth_mode = m;
-                                b.auth_note = match m {
-                                    AuthMode::SignIn => "Signing in".into(),
-                                    AuthMode::SignUp => "Creating an account".into(),
-                                };
-                            })
-                            .on_email(|s: &mut App, _, v| bl(s).auth_email = v)
-                            .on_password(|s: &mut App, _, v| bl(s).auth_pass = v)
-                            .on_toggle_password(|s: &mut App, _| {
-                                let b = bl(s);
-                                b.auth_show = !b.auth_show;
-                            })
-                            .on_oauth(|s: &mut App, _, p| bl(s).auth_note = format!("Continue with {p}"))
-                            .on_submit(|s: &mut App, _| {
-                                let b = bl(s);
-                                b.auth_note = format!("Submitted {}", b.auth_email);
-                            })
-                            .build(cx)
-                            .w(400.0),
+                        centred(
+                            AuthCard::new("auth", auth_words(), b.auth_mode, b.auth_email.as_str(), b.auth_pass.as_str())
+                                .providers([
+                                    AuthProvider::new("google", "Google", Brand::Google),
+                                    AuthProvider::new("github", "GitHub", Brand::GitHub),
+                                ])
+                                .show_password(b.auth_show)
+                                .on_mode(|s: &mut App, _, m| {
+                                    let b = bl(s);
+                                    b.auth_mode = m;
+                                    b.auth_note = match m {
+                                        AuthMode::SignIn => "Signing in".into(),
+                                        AuthMode::SignUp => "Creating an account".into(),
+                                    };
+                                })
+                                .on_email(|s: &mut App, _, v| bl(s).auth_email = v)
+                                .on_password(|s: &mut App, _, v| bl(s).auth_pass = v)
+                                .on_toggle_password(|s: &mut App, _| {
+                                    let b = bl(s);
+                                    b.auth_show = !b.auth_show;
+                                })
+                                .on_provider(|s: &mut App, _, id| bl(s).auth_note = format!("Provider: {id}"))
+                                .on_submit(|s: &mut App, _| {
+                                    let b = bl(s);
+                                    b.auth_note = format!("Submitted {}", b.auth_email);
+                                })
+                                .build(cx),
+                        ),
                         readout(cx, "auth-note", b.auth_note.as_str()),
                     ],
                 ),
             )
-            .description("A segmented switch between the two modes, providers, the email and password fields and the submit button.")
+            .description("A heading, the two modes, the app's providers with their brand marks, the email and the masked password, and the submit button.")
             .code(
-                r#"AuthCard::new("auth", s.mode, s.email.as_str(), s.password.as_str())
+                r#"AuthCard::new("auth", labels, s.mode, s.email.as_str(), s.password.as_str())
+    .providers([
+        AuthProvider::new("google", "Google", Brand::Google),
+        AuthProvider::new("github", "GitHub", Brand::GitHub),
+    ])
     .show_password(s.show)
     .on_mode(|s: &mut App, _, m| s.mode = m)
     .on_email(|s: &mut App, _, v| s.email = v)
     .on_password(|s: &mut App, _, v| s.password = v)
     .on_toggle_password(|s: &mut App, _| s.show = !s.show)
-    .on_oauth(|s: &mut App, _, provider| { /* start OAuth */ })
+    .on_provider(|s: &mut App, _, id| { /* start OAuth with `id` */ })
     .on_submit(|s: &mut App, _| { /* sign in */ })
     .build(cx)"#,
             )
-            .note("The card holds no state: the mode, the fields and the reveal are the app's."),
+            .note("The card holds no state: the mode, the fields and the reveal are the app's.")
+            .note("The password is masked until the eye reveals it; Enter in either field submits."),
+        )
+        .example(
+            Example::new(
+                "auth-card-providers",
+                "Passkey, single sign-on and brands",
+                centred(
+                    AuthCard::new(
+                        "auth-sso",
+                        AuthCardLabels { title: String::new(), subtitle: String::new(), ..auth_words() },
+                        AuthMode::SignIn,
+                        "",
+                        "",
+                    )
+                    .providers([
+                        AuthProvider::new("apple", "Apple", Brand::Apple),
+                        AuthProvider::new("google", "Google", Brand::Google),
+                        AuthProvider::new("passkey", "Passkey", Builtin::KeyRound),
+                        AuthProvider::new("sso", "SAML SSO", Builtin::Shield),
+                    ])
+                    .build(cx),
+                ),
+            )
+            .description("Any number of providers, two to a row; a provider's picture is a brand mark or any icon. No title shows no heading.")
+            .code(
+                r#"AuthCard::new("auth-sso", labels, AuthMode::SignIn, "", "")
+    .providers([
+        AuthProvider::new("apple", "Apple", Brand::Apple),
+        AuthProvider::new("google", "Google", Brand::Google),
+        AuthProvider::new("passkey", "Passkey", Builtin::KeyRound),
+        AuthProvider::new("sso", "SAML SSO", Builtin::Shield),
+    ])
+    .build(cx)"#,
+            ),
         )
         .build(s, cx)
 }
@@ -738,6 +816,7 @@ pub fn onboarding_block(s: &App, cx: &Cx) -> El<App> {
                     [
                         OnboardingBlock::new(
                             "onboarding",
+                            OnboardingLabels { workspace: "Workspace name".into() },
                             b.onb_ws.as_str(),
                             [
                                 OnboardingRole::new("eng", "Product engineering", "Fast native apps", Builtin::CodeXml),
@@ -765,6 +844,7 @@ pub fn onboarding_block(s: &App, cx: &Cx) -> El<App> {
             .code(
                 r#"OnboardingBlock::new(
     "onboarding",
+    OnboardingLabels { workspace: "Workspace name".into() },
     s.workspace.as_str(),
     [
         OnboardingRole::new("eng", "Product engineering", "Fast native apps", Builtin::CodeXml),
@@ -873,6 +953,10 @@ pub fn ai_workspace_block(s: &App, cx: &Cx) -> El<App> {
                     [
                         AiWorkspaceBlock::new(
                             "ai-ws",
+                            AiWorkspaceLabels {
+                                prompt: "Ask Weft Agent anything…".into(),
+                                send: "Send prompt".into(),
+                            },
                             b.ai_rail.as_str(),
                             b.ai_thread,
                             b.ai_reason_open,
@@ -901,13 +985,20 @@ pub fn ai_workspace_block(s: &App, cx: &Cx) -> El<App> {
             )
             .description("A navigation rail, the thread list, a conversation with reasoning and a tool call, and the composer.")
             .code(
-                r#"AiWorkspaceBlock::new("ai-ws", s.rail.as_str(), s.thread, s.reasoning_open, s.draft.as_str())
-    .on_rail(|s: &mut App, _, id| s.rail = id)
-    .on_thread(|s: &mut App, _, idx| s.thread = idx)
-    .on_toggle_reasoning(|s: &mut App, _| s.reasoning_open = !s.reasoning_open)
-    .on_draft(|s: &mut App, _, v| s.draft = v)
-    .on_send(|s: &mut App, _| { /* send s.draft */ s.draft.clear(); })
-    .build(cx)"#,
+                r#"AiWorkspaceBlock::new(
+    "ai-ws",
+    AiWorkspaceLabels { prompt: "Ask Weft Agent anything…".into(), send: "Send prompt".into() },
+    s.rail.as_str(),
+    s.thread,
+    s.reasoning_open,
+    s.draft.as_str(),
+)
+.on_rail(|s: &mut App, _, id| s.rail = id)
+.on_thread(|s: &mut App, _, idx| s.thread = idx)
+.on_toggle_reasoning(|s: &mut App, _| s.reasoning_open = !s.reasoning_open)
+.on_draft(|s: &mut App, _, v| s.draft = v)
+.on_send(|s: &mut App, _| { /* send s.draft */ s.draft.clear(); })
+.build(cx)"#,
             )
             .note("The block is a layout of kit modules; it does not use the Workspace panel."),
         )

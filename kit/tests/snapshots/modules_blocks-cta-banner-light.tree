@@ -139,9 +139,9 @@ generic @0,0,1100,900
       generic @301,261,758,166
        generic @301,261,758,166
         region #cta-split @301,261,758,136 lb="Call to action"
-         generic @320,280,362.83,98
-          generic @454.76,280,93.31,20
-           text @463.76,283.5,75.31,13 t="Release ready"
+         generic @320,280,346.83,98
+          generic @320,280,93.31,20
+           text @329,283.5,75.31,13 t="Release ready"
           text @320,306,234.93,21 t="Ready to build native apps?"
           text @320,333,321.77,26 t="Drop accessible components and whole blocks into your Rust workspace."
           generic @320,365,313.71,13
@@ -154,9 +154,10 @@ generic @0,0,1100,900
            generic @518.69,365,115.02,13
             image @518.69,366,11,11 deco
             text @533.69,365,100.02,13 t="macOS, Linux, web"
-         generic @698.83,311,341.17,36
-          generic @698.83,311,204,36
-           textbox #cta-split:email @710.83,321.5,180,15 v="" ph="work@studio.dev" tab sc=0,0,0,0 end
+         generic @682.83,311,357.17,36
+          generic #cta-split:email @682.83,311,220,36
+           image @694.83,321.5,15,15 deco
+           textbox #cta-split:email:input @715.83,312,175,34 lb="Work email" v="team@weft.dev" ph="work@studio.dev" sel=[13,13] caret=13 tab sc=0,0,0,0 end
           generic @910.83,311,129.17,36
            button #cta-split:pri @910.83,311,129.17,36 lb="Join the waitlist" tab
             text @926.83,321,97.17,16 t="Join the waitlist"

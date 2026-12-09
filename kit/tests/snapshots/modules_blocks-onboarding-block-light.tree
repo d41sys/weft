@@ -135,13 +135,13 @@ generic @0,0,1100,900
        generic @301,259,758,272
         region #onboarding @301,259,758,242 lb="Workspace onboarding"
          generic @318,276,724,33
-          generic @318,276,641.2,33
-           text @318,276,641.2,18 t="Set up your workspace"
-           text @318,296,641.2,13 t="Tailor default shortcuts, layout density, and starter panels."
-          text @967.2,286,74.8,13 t="Step 2 of 2"
-         generic @318,321,724,36
+          generic @318,276,657.75,33
+           text @318,276,657.75,18 t="Set up your workspace"
+           text @318,296,657.75,13 t="Tailor default shortcuts, layout density, and starter panels."
+          text @983.75,286,58.25,13 t="Step 2 of 2"
+         generic #onboarding:ws @318,321,724,36
           image @330,331.5,15,15 deco
-          textbox #onboarding:ws @351,331.5,679,15 v="" ph="Workspace name" tab sc=0,0,0,0 end
+          textbox #onboarding:ws:input @351,322,679,34 lb="Workspace name" v="Weft Studio" ph="Workspace name" sel=[11,11] caret=11 tab sc=0,0,0,0 end
          radiogroup #onboarding:r @318,369,724,71 lb="Workspace role"
           radio #onboarding:r:0 @318,369,234,71 lb="Product engineering" ck tab
            generic @333.5,384.5,203,18
