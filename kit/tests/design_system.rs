@@ -3694,61 +3694,146 @@ fn a_track_a_split_button_and_an_action_bar_round_their_inner_boxes_concentrical
     check("ActionBar", bar, clear, drawn("ActionBar", clear));
 }
 
-/// Names of other design systems, docs sites and design guides, compacted (lower case, without
-/// spaces, `-`, `_` and `.`) and reversed, so that this file does not spell them either.
-const BANNED_NAMES_REVERSED: &[&str] = &[
-    "iuecno",
-    "kramllah",
-    "ncdahs",
-    "iuxidar",
-    "dniwliat",
-    "iuarkahc",
-    "iulairetam",
-    "ngisedlairetam",
-    "ngisedtna",
-    "lecrev",
-    "enitnam",
-    "iuysiad",
-    "iusseldaeh",
-    "iutneulf",
-    "ngisednobrac",
-    "iugnirotcafer",
-    "llikseltsat",
-    "senilediugecafretninamuh",
+/// Names of other design systems, docs sites and design guides, compacted (see
+/// [`compact_words`]) and reversed, so that this file does not spell them either. `true` marks a
+/// name that counts only as a whole word; the others count wherever a word starts.
+const BANNED_NAMES_REVERSED: &[(&str, bool)] = &[
+    ("iuecno", false),
+    ("scodecno", false),
+    ("ncdahs", false),
+    ("iuxidar", false),
+    ("semehtxidar", false),
+    ("sevitimirpxidar", false),
+    ("ssctdniwliat", false),
+    ("ssalcdniwliat", false),
+    ("iuarkahc", false),
+    ("iulairetam", false),
+    ("ngisedlairetam", false),
+    ("ngisedtna", false),
+    ("dtna", true),
+    ("ium", true),
+    ("lecrev", false),
+    ("enitnam", false),
+    ("iuysiad", false),
+    ("iusseldaeh", false),
+    ("iutneulf", false),
+    ("ngisednobrac", false),
+    ("iugnirotcafer", false),
+    ("llikseltsat", false),
+    ("senilediugecafretninamuh", false),
+    ("llikskramllah", false),
+    ("vkramllah", false),
+    ("kramllah/slliks", false),
 ];
 
-/// The `(line, name)` of each banned name in `text`, read with its separators removed. A name
-/// counts only where a word starts, so the end of one word and the start of the next ("over
-/// cell") are not read as a name.
-fn banned_names(text: &str) -> Vec<(usize, String)> {
-    let names: Vec<String> = BANNED_NAMES_REVERSED
-        .iter()
-        .map(|n| n.chars().rev().collect())
-        .collect();
-    let mut hits = Vec::new();
-    for (i, line) in text.lines().enumerate() {
-        let mut compact = String::new();
-        let mut word_starts = Vec::new();
-        let mut after_word = false;
-        for c in line.chars() {
-            if !matches!(c, ' ' | '-' | '_' | '.') {
-                if !after_word {
-                    word_starts.push(compact.len());
-                }
-                compact.extend(c.to_lowercase());
+/// Whether `c` only joins the parts of a name: white space (tab and no-break space included),
+/// `-`, `_` and the Unicode hyphens and dashes.
+fn is_name_separator(c: char) -> bool {
+    c.is_whitespace()
+        || matches!(
+            c,
+            '-' | '_' | '\u{2010}'
+                ..='\u{2015}' | '\u{2043}' | '\u{2212}' | '\u{fe58}' | '\u{fe63}' | '\u{ff0d}'
+        )
+}
+
+/// A line read for names: see [`compact_words`].
+struct Words {
+    compact: String,
+    /// Byte offsets in `compact` where a word starts.
+    starts: Vec<usize>,
+    /// Where a whole word starts and ends: as `starts`, but `_` joins words (`ABC_NAME` is one).
+    whole_starts: Vec<usize>,
+    whole_ends: Vec<usize>,
+}
+
+/// `text` in lower case without separators ([`is_name_separator`], and `.` inside a URL-like
+/// token, one holding `://` or `www.`), with the byte offsets where words start and end. A
+/// word starts after a character that is not a letter or digit and at a lower-to-upper case
+/// step (`fooBar`), and ends before one.
+fn compact_words(text: &str) -> Words {
+    let mut w = Words {
+        compact: String::new(),
+        starts: Vec::new(),
+        whole_starts: Vec::new(),
+        whole_ends: Vec::new(),
+    };
+    let ident = |c: char| c.is_alphanumeric() || c == '_';
+    for token in text.split(char::is_whitespace) {
+        let url = token.contains("://") || token.contains("www.");
+        let mut prev: Option<char> = None;
+        for c in token.chars() {
+            let skip = is_name_separator(c) || (url && c == '.');
+            let camel = prev.is_some_and(char::is_lowercase) && c.is_uppercase();
+            let prev_word = prev.is_some_and(char::is_alphanumeric);
+            let prev_ident = prev.is_some_and(ident);
+            if prev_word && (!ident(c) || camel) {
+                w.whole_ends.push(w.compact.len());
             }
-            after_word = c.is_alphanumeric();
+            if !skip {
+                if c.is_alphanumeric() {
+                    if !prev_word || camel {
+                        w.starts.push(w.compact.len());
+                    }
+                    if !prev_ident || camel {
+                        w.whole_starts.push(w.compact.len());
+                    }
+                }
+                w.compact.extend(c.to_lowercase());
+            }
+            prev = Some(c);
         }
-        hits.extend(
-            names
-                .iter()
-                .filter(|n| {
-                    compact
-                        .match_indices(n.as_str())
-                        .any(|(at, _)| word_starts.contains(&at))
-                })
-                .map(|n| (i + 1, n.clone())),
-        );
+        if prev.is_some_and(char::is_alphanumeric) {
+            w.whole_ends.push(w.compact.len());
+        }
+    }
+    w
+}
+
+/// The banned names in `text` ([`BANNED_NAMES_REVERSED`]).
+fn names_in(text: &str) -> Vec<&'static str> {
+    static NAMES: std::sync::LazyLock<Vec<(String, bool)>> = std::sync::LazyLock::new(|| {
+        BANNED_NAMES_REVERSED
+            .iter()
+            .map(|&(reversed, whole)| (reversed.chars().rev().collect(), whole))
+            .collect()
+    });
+    let w = compact_words(text);
+    NAMES
+        .iter()
+        .filter(|(name, whole)| {
+            w.compact.match_indices(name.as_str()).any(|(at, _)| {
+                if *whole {
+                    w.whole_starts.contains(&at) && w.whole_ends.contains(&(at + name.len()))
+                } else {
+                    w.starts.contains(&at)
+                }
+            })
+        })
+        .map(|(name, _)| name.as_str())
+        .collect()
+}
+
+/// The `(line, name)` of each banned name in `text`, on one line or split over two (the second
+/// read without its comment marker).
+fn banned_names(text: &str) -> Vec<(usize, &'static str)> {
+    let lines: Vec<&str> = text.lines().collect();
+    let per_line: Vec<Vec<&str>> = lines.iter().map(|l| names_in(l)).collect();
+    let mut hits = Vec::new();
+    for (i, names) in per_line.iter().enumerate() {
+        hits.extend(names.iter().map(|&n| (i + 1, n)));
+        let Some(next) = lines.get(i + 1) else {
+            continue;
+        };
+        let next = next
+            .trim_start()
+            .trim_start_matches(['/', '#', '*', '!', '>'])
+            .trim_start();
+        for name in names_in(&format!("{} {next}", lines[i])) {
+            if !names.contains(&name) && !per_line[i + 1].contains(&name) {
+                hits.push((i + 1, name));
+            }
+        }
     }
     hits
 }
@@ -3756,31 +3841,41 @@ fn banned_names(text: &str) -> Vec<(usize, String)> {
 fn collect_text_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
     for entry in std::fs::read_dir(dir).expect("read dir") {
         let path = entry.expect("entry").path();
+        let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
         if path.is_dir() {
-            if path.file_name().is_some_and(|n| n != "target") {
+            if !matches!(name, "target" | ".git" | "node_modules") {
                 collect_text_files(&path, out);
             }
         } else if matches!(
             path.extension().and_then(|s| s.to_str()),
-            Some("rs" | "md" | "weft" | "toml" | "tree" | "txt")
+            Some(
+                "rs" | "md"
+                    | "weft"
+                    | "toml"
+                    | "tree"
+                    | "txt"
+                    | "sh"
+                    | "py"
+                    | "yml"
+                    | "yaml"
+                    | "json"
+            )
         ) {
             out.push(path);
         }
     }
 }
 
-/// No other design system, docs site or design guide is named in the kit, the core, the
-/// markdown crate, the gallery (its pages, scripts and goldens) or the top-level docs. The
-/// payment and login brand marks and their NOTICE are the one exception.
+/// No other design system, docs site or design guide is named in any text file of the
+/// workspace (sources, scripts, goldens, docs and CI files; `target`, `.git` and
+/// `node_modules` aside). The payment and login brand marks and their NOTICE are the one
+/// exception.
 #[test]
 fn no_third_party_brand_names() {
     let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let root = manifest.parent().expect("workspace root");
     let mut files = Vec::new();
-    for dir in ["kit", "core", "md"] {
-        collect_text_files(&root.join(dir), &mut files);
-    }
-    files.push(root.join("README.md"));
+    collect_text_files(root, &mut files);
     let exempt = manifest.join("src").join("brand_marks");
     let mut found = Vec::new();
     for file in files {

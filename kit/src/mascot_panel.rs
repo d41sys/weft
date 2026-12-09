@@ -11,8 +11,8 @@ use crate::look::Action;
 
 /// A card that hosts a mascot (any element: an `AiMascot`, a picture, an avatar) beside or above
 /// what it says, a title, the message and a row of actions the app builds (buttons, mostly).
-/// A character designer belongs with the mascot itself; this is the card a product puts its mascot in. The message is a polite live region, so a
-/// new one is told to a person who cannot see it; the panel is a group named by its title (or
+/// This is the card a product puts its mascot in. The message is a polite live region, so a new
+/// one is told to a person who cannot see it; the panel is a group named by its title (or
 /// its message).
 pub struct MascotPanel<S> {
     key: Key,

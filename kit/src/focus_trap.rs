@@ -6,9 +6,9 @@ use weft::{Act, El, Key, KeyEvent};
 
 use crate::look::Action;
 
-/// Keeps Tab and Shift+Tab inside `child` while the focus is in it and the trap is active
-///, on the core's focus scope (`El::focus_scope`). The focus is not
-/// moved in by the trap: the handler that turns it on focuses the first element (`Act::focus`).
+/// Keeps Tab and Shift+Tab inside `child` while the focus is in it and the trap is active,
+/// on the core's focus scope (`El::focus_scope`). The focus is not moved in by the trap: the
+/// handler that turns it on focuses the first element (`Act::focus`).
 /// Escape inside it runs [`FocusTrap::on_escape`]. Overlays (dialogs, sheets, popovers) already
 /// hold their focus; this is for a part of the window that is not one, an inline editor, say.
 pub struct FocusTrap<S> {

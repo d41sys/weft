@@ -303,7 +303,7 @@ pub fn date_range_picker(s: &App, cx: &Cx) -> El<App> {
     .on_change(|s: &mut App, _, r| s.range = r)
     .build(cx)"#,
             )
-            .note("Also a part of DatePicker; here it is on its own."),
+            .note("Picks a start and an end; DatePicker picks one day."),
         )
         .build(s, cx)
 }
