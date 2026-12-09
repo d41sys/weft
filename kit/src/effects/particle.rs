@@ -3,7 +3,9 @@
 use weft::motion::{Motion, Transition};
 use weft::{Color, Cx, El, Key, Path, Point, Repeat, Seg, el};
 
-use super::clock::{FxPointer, PointerGet, area_width, over, pointer_zones, rand_in, stage};
+use super::clock::{
+    FxPointer, PointerGet, area_width, centred, compose_width, over, pointer_zones, rand_in, stage,
+};
 use crate::look::gentle;
 
 /// `count` points along the outline of `shape`, spaced evenly by length and scaled into
@@ -247,12 +249,20 @@ impl<S: 'static> ParticleFx<S> {
         let color = self.color.unwrap_or(t.colors.accent);
         let moving = self.playing && !cx.reduced_motion();
         let run = u8::from(moving);
-        // The mark sits in a centred square of 70 % of the shorter side.
-        let side = w.min(h) * 0.7;
+        // The mark sits in a centred square of 70 % of the shorter side of the composition;
+        // the scatter covers the widest the box can be, laid out from its middle.
+        let cw = compose_width(cx, self.width);
+        let side = cw.min(h) * 0.7;
         let (mx, my) = ((w - side) / 2.0, (h - side) / 2.0);
         let gather = self.gathered && !self.mark.is_empty();
-        let pointer = self.pointer.at().map(|(x, y)| Point::new(x * w, y * h));
-        let reach = w.min(h) * 0.25;
+        let pointer = self
+            .pointer
+            .at()
+            .map(|(x, y)| Point::new(w / 2.0 + (x - 0.5) * cw, y * h));
+        let reach = cw.min(h) * 0.25;
+        // A flight into the mark or out of it runs as a wave from the middle; the pointer is
+        // answered at once.
+        let wave = pointer.is_none() && !self.mark.is_empty();
 
         let mut out = stage(
             self.key,
@@ -263,7 +273,10 @@ impl<S: 'static> ParticleFx<S> {
         if let Some(get) = self.get {
             out = out.child(pointer_zones(&k, get, None));
         }
+        let mut field = el();
         for i in 0..self.count as u64 {
+            // Near particles are bigger, brighter and drift further: a field with depth.
+            let depth = rand_in(self.seed, i, 9, 0.3, 1.0);
             let home = if gather {
                 let m = self.mark[i as usize % self.mark.len()];
                 Point::new(mx + m.x * side, my + m.y * side)
@@ -274,15 +287,30 @@ impl<S: 'static> ParticleFx<S> {
                 )
             };
             let (px, py) = particle_push(home, pointer, reach);
-            let size = rand_in(self.seed, i, 3, self.size.0, self.size.1);
+            let size = rand_in(self.seed, i, 3, self.size.0, self.size.1) * (0.6 + 0.5 * depth);
+            let alpha = rand_in(self.seed, i, 4, 0.5, 1.0) * (0.35 + 0.65 * depth);
             let mut dot = el()
                 .size(size, size)
                 .radius(size / 2.0)
-                .fill(color.with_alpha(rand_in(self.seed, i, 4, 0.45, 1.0)));
+                .fill(color.with_alpha(alpha));
+            if depth > 0.8 {
+                // The nearest glow.
+                let halo = size * 4.0;
+                dot = dot.child(
+                    el().absolute()
+                        .left((size - halo) / 2.0)
+                        .top((size - halo) / 2.0)
+                        .size(halo, halo)
+                        .radial_gradient([
+                            (0.0, color.with_alpha(alpha * 0.35)),
+                            (0.6, color.with_alpha(0.0)),
+                        ]),
+                );
+            }
             if moving && self.twinkle {
                 dot = dot.key(format!("{k}:tw-{i}-{run}")).enter(
                     Transition::new(
-                        Motion::ease(rand_in(self.seed, i, 5, 1.2, 3.2))
+                        Motion::ease_in_out(rand_in(self.seed, i, 5, 1.2, 3.2))
                             .repeat(Repeat::Forever, true),
                     )
                     .opacity(0.15),
@@ -294,11 +322,11 @@ impl<S: 'static> ParticleFx<S> {
                 let d = if gather {
                     self.drift * 0.15
                 } else {
-                    self.drift
+                    self.drift * (0.4 + 0.6 * depth)
                 };
                 wander = wander.key(format!("{k}:dr-{i}-{run}")).enter(
                     Transition::new(
-                        Motion::ease(rand_in(self.seed, i, 6, 3.0, 7.0))
+                        Motion::ease_in_out(rand_in(self.seed, i, 6, 3.0, 7.0))
                             .repeat(Repeat::Forever, true),
                     )
                     .offset(
@@ -307,16 +335,22 @@ impl<S: 'static> ParticleFx<S> {
                     ),
                 );
             }
-            out = out.child(
+            let mut motion = Motion::from(gentle(t));
+            if wave {
+                let from_middle = ((home.x - w / 2.0).abs() / cw.max(1.0)).min(0.5);
+                motion = motion.delay(from_middle * 0.5 + rand_in(self.seed, i, 10, 0.0, 0.08));
+            }
+            field = field.child(
                 el().key(format!("{k}:p-{i}"))
                     .absolute()
                     .left(0.0)
                     .top(0.0)
                     .translate(home.x + px - size / 2.0, home.y + py - size / 2.0)
-                    .animate(gentle(t))
+                    .animate(motion)
                     .child(wander),
             );
         }
+        out = out.child(centred(field.translate(-w / 2.0, 0.0)));
         if let Some(content) = self.content {
             out = out.child(over(content));
         }

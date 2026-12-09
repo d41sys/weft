@@ -3,7 +3,9 @@
 use weft::motion::{Motion, Transition};
 use weft::{Color, Cx, El, Key, Path, Point, Rect, Repeat, el, path};
 
-use super::clock::{area_width, over, palette_or, rand_in, stage};
+use super::clock::{
+    area_width, centred, compose_width, fill_parent, over, palette_or, rand_in, stage,
+};
 
 /// One drifting spot of a mesh gradient: its centre and size as shares of the box, how far it
 /// drifts (shares of the box) and the seconds a drift takes one way.
@@ -169,13 +171,21 @@ impl<S: 'static> GradientFx<S> {
     /// Builds the mesh.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let colors = palette_or(t, &self.colors);
-        let w = area_width(cx, self.width);
+        let mut colors = palette_or(t, &self.colors);
+        if self.colors.is_empty() {
+            // The pearl would wash the mesh out; the hues carry it.
+            colors.truncate(5);
+        }
+        let w = compose_width(cx, self.width);
         let h = self.height;
         let k = self.key.as_str().to_owned();
-        let base = self
-            .base
-            .unwrap_or_else(|| colors[0].lerp(Color::BLACK, if cx.is_dark() { 0.7 } else { 0.35 }));
+        // Under the glows, the page deepened toward the first colour: the mesh reads as light
+        // in a space, not as paint on a card.
+        let base = self.base.unwrap_or_else(|| {
+            t.colors
+                .page
+                .lerp(colors[0], if cx.is_dark() { 0.16 } else { 0.22 })
+        });
         let mut out = stage(
             self.key,
             self.width,
@@ -187,6 +197,7 @@ impl<S: 'static> GradientFx<S> {
         let side = w.max(h);
         // A new key when it starts or stops playing, so the drift starts from its place again.
         let run = u8::from(self.playing);
+        let mut field = el();
         for (i, (spot, color)) in mesh_spots(colors.len(), self.seed, self.speed)
             .into_iter()
             .zip(&colors)
@@ -194,28 +205,46 @@ impl<S: 'static> GradientFx<S> {
         {
             let size = side * spot.size;
             let glow = el().w(size).h(size).radial_gradient([
-                (0.0, color.with_alpha(0.9)),
-                (0.35, color.with_alpha(0.45)),
-                (0.7, Color::TRANSPARENT),
+                (0.0, color.with_alpha(0.72)),
+                (0.3, color.with_alpha(0.4)),
+                (0.55, color.with_alpha(0.12)),
+                (0.72, Color::TRANSPARENT),
             ]);
             let mut drift = el()
                 .key(format!("{k}:spot-{i}-{run}"))
                 .absolute()
-                .left(spot.x * w - size / 2.0)
+                .left(spot.x * w - size / 2.0 - w / 2.0)
                 .top(spot.y * h - size / 2.0)
                 .child(glow);
             if self.playing {
                 drift = drift.enter(
-                    Transition::new(Motion::ease(spot.seconds).repeat(Repeat::Forever, true))
-                        .offset(spot.dx * w, spot.dy * h),
+                    Transition::new(
+                        Motion::ease_in_out(spot.seconds).repeat(Repeat::Forever, true),
+                    )
+                    .offset(spot.dx * w, spot.dy * h),
                 );
             }
-            out = out.child(drift);
+            field = field.child(drift);
         }
+        out = out.child(centred(field));
+        // A sheen from above and a falloff to the edges give the plane its depth.
+        out = out
+            .child(fill_parent().linear_gradient(
+                180.0,
+                [
+                    (0.0, Color::WHITE.with_alpha(0.08)),
+                    (0.45, Color::WHITE.with_alpha(0.0)),
+                ],
+            ))
+            .child(
+                fill_parent()
+                    .radial_gradient([(0.55, Color::TRANSPARENT), (1.0, base.with_alpha(0.55))]),
+            );
 
         if self.grain > 0.0 {
-            let (light, dark) = grain_paths(w, h, GRAIN_SPACING, self.seed);
-            let view = Rect::new(0.0, 0.0, w, h);
+            let gw = area_width(cx, self.width);
+            let (light, dark) = grain_paths(gw, h, GRAIN_SPACING, self.seed);
+            let view = Rect::new(0.0, 0.0, gw, h);
             for (p, c) in [
                 (light, Color::WHITE.with_alpha(0.10 * self.grain)),
                 (dark, Color::BLACK.with_alpha(0.14 * self.grain)),
@@ -227,7 +256,7 @@ impl<S: 'static> GradientFx<S> {
                         .absolute()
                         .left(0.0)
                         .top(0.0)
-                        .size(w, h),
+                        .size(gw, h),
                 );
             }
         }

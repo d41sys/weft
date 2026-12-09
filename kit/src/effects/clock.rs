@@ -9,7 +9,7 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Color, Cx, El, Theme, col, el, row};
+use weft::{Act, Color, ColorExt, Cx, El, Theme, col, el, row};
 
 /// One display frame, the step every effect moves in.
 pub(crate) const FRAME: f32 = 1.0 / 60.0;
@@ -240,10 +240,25 @@ pub(crate) fn pointer_zones<S: 'static>(
     grid
 }
 
-/// The theme's colours an effect paints with when the app names none.
+/// The theme's colours an effect paints with when the app names none: one family of hues
+/// grown from the accent (from the warning tone when the accent is a grey, as a monochrome
+/// theme's is), neighbours on either side, one cool counterpoint and a pearl, all at one
+/// lightness and chroma for the scheme, so no two fight as the raw status tones do.
 pub(crate) fn theme_palette(t: &Theme) -> Vec<Color> {
     let c = &t.colors;
-    vec![c.accent, c.success, c.warning, c.danger]
+    let (h, s, _) = hsl(c.accent);
+    let seed = if s > 0.25 { h } else { hsl(c.warning).0 };
+    let dark = t.scheme.is_dark();
+    let (sat, light) = if dark { (0.78, 0.66) } else { (0.72, 0.54) };
+    let hue = |turn: f32, s: f32, l: f32| from_hsl(seed + turn, s, l);
+    vec![
+        hue(0.0, sat, light),
+        hue(-26.0, sat, light - 0.04),
+        hue(-52.0, sat * 0.9, light + 0.02),
+        hue(168.0, sat * 0.8, light),
+        hue(200.0, sat * 0.7, light + 0.06),
+        c.text_strong.mix(hue(0.0, sat, light), 0.12),
+    ]
 }
 
 /// The app's palette, or the theme's when it named none.
@@ -255,10 +270,71 @@ pub(crate) fn palette_or(t: &Theme, colors: &[Color]) -> Vec<Color> {
     }
 }
 
-/// The width an effect scatters its pieces over: the one it was given, or the window's (the
-/// widest it can be; what falls outside its own box is cut away).
+/// Hue (degrees), saturation and lightness of an sRGB colour.
+pub(crate) fn hsl(c: Color) -> (f32, f32, f32) {
+    let (r, g, b) = (c.r, c.g, c.b);
+    let max = r.max(g).max(b);
+    let min = r.min(g).min(b);
+    let l = (max + min) / 2.0;
+    let d = max - min;
+    if d <= f32::EPSILON {
+        return (0.0, 0.0, l);
+    }
+    let s = d / (1.0 - (2.0 * l - 1.0).abs()).max(f32::EPSILON);
+    let h = if max == r {
+        60.0 * ((g - b) / d).rem_euclid(6.0)
+    } else if max == g {
+        60.0 * ((b - r) / d + 2.0)
+    } else {
+        60.0 * ((r - g) / d + 4.0)
+    };
+    (h, s.min(1.0), l)
+}
+
+/// The opaque sRGB colour of hue `h` (degrees, any turn), saturation `s` and lightness `l`.
+pub(crate) fn from_hsl(h: f32, s: f32, l: f32) -> Color {
+    let (s, l) = (s.clamp(0.0, 1.0), l.clamp(0.0, 1.0));
+    let h = h.rem_euclid(360.0) / 60.0;
+    let chroma = (1.0 - (2.0 * l - 1.0).abs()) * s;
+    let x = chroma * (1.0 - (h % 2.0 - 1.0).abs());
+    let (r, g, b) = match h as u32 {
+        0 => (chroma, x, 0.0),
+        1 => (x, chroma, 0.0),
+        2 => (0.0, chroma, x),
+        3 => (0.0, x, chroma),
+        4 => (x, 0.0, chroma),
+        _ => (chroma, 0.0, x),
+    };
+    let m = l - chroma / 2.0;
+    Color::new(r + m, g + m, b + m, 1.0)
+}
+
+/// The width an effect spreads its pieces over when it is not given one: the window's, the
+/// widest its box can be. The pieces are laid out from the middle of the box
+/// ([`centred`]), so whatever width the box has they cover it, and what falls outside is cut.
 pub(crate) fn area_width(cx: &Cx, width: Option<f32>) -> f32 {
     width.unwrap_or_else(|| cx.size().0).max(1.0)
+}
+
+/// The width an effect composes in when it is not given one (blobs in lanes, the spots of a
+/// mesh, a mark): the window's, held to what a hero box usually is, so the composition sits
+/// within the box, centred by [`centred`].
+pub(crate) fn compose_width(cx: &Cx, width: Option<f32>) -> f32 {
+    width.unwrap_or_else(|| cx.size().0.min(880.0)).max(1.0)
+}
+
+/// A layer over the whole of its parent whose `pieces` are laid out from the middle of its
+/// top edge: a piece placed at `x - w / 2` for a composition `w` wide stays centred in a box
+/// of any width, which the view cannot know before it is laid out.
+pub(crate) fn centred<S>(pieces: El<S>) -> El<S> {
+    row()
+        .absolute()
+        .left(0.0)
+        .top(0.0)
+        .right(0.0)
+        .bottom(0.0)
+        .justify(weft::Justify::Center)
+        .child(pieces.w(0.0).h(0.0).shrink(0.0))
 }
 
 /// The box of an ambient effect: `width` (the parent's when `None`) by `height`, its corners
