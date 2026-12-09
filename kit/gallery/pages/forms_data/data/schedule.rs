@@ -83,20 +83,24 @@ pub fn calendar_schedule(s: &App, cx: &Cx) -> El<App> {
             d.schedule_view = i;
         })
         .build(cx);
-    let schedule =
-        CalendarSchedule::new("calendar-schedule-demo", "Week of 7 December", days, shown)
-            .hours(8, 18)
-            .now(if day_view { 0 } else { TODAY }, NOW)
-            .selected(d.schedule_event.clone())
-            .on_select(|s: &mut App, _, id| {
-                let title = events()
-                    .into_iter()
-                    .find(|e| e.id == id)
-                    .map_or(String::new(), |e| e.title);
-                st(s).schedule_event = Some(id);
-                say(s, "calendar-schedule", format!("Selected {title}"));
-            })
-            .build(cx);
+    let label = if day_view {
+        "Wednesday 9 December"
+    } else {
+        "Week of 7 December"
+    };
+    let schedule = CalendarSchedule::new("calendar-schedule-demo", label, days, shown)
+        .hours(8, 18)
+        .now(if day_view { 0 } else { TODAY }, NOW)
+        .selected(d.schedule_event.clone())
+        .on_select(|s: &mut App, _, id| {
+            let title = events()
+                .into_iter()
+                .find(|e| e.id == id)
+                .map_or(String::new(), |e| e.title);
+            st(s).schedule_event = Some(id);
+            say(s, "calendar-schedule", format!("Selected {title}"));
+        })
+        .build(cx);
     let panel = switch_in(
         format!("calendar-schedule-panel:{}", d.schedule_view),
         Travel::between(d.schedule_from, d.schedule_view),

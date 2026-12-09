@@ -7,7 +7,7 @@ use weft::{Act, Align, Color, Cx, El, Family, Justify, Key, Role, TextAlign, col
 
 use crate::card::{CardStyle, card_frame};
 use crate::chart_parts::{ChartLegend, LegendEntry};
-use crate::data_theme::DataTheme;
+use crate::data_theme::{DataTheme, ValueFormat};
 use crate::divider::Divider;
 use crate::look::{
     Handler, Travel, disclosure_chevron, expand_body, hover, hover_selected, quick, selected_fill,
@@ -109,8 +109,9 @@ pub struct TraceLabels {
     pub share: String,
     /// The name of the button that shows and hides a span's children.
     pub children: String,
-    /// How a duration in ms is written.
-    pub ms: Rc<dyn Fn(f64) -> String>,
+    /// How a duration in ms is written; by default a number with two decimals, as the window
+    /// writes numbers.
+    pub ms: ValueFormat,
 }
 
 impl Default for TraceLabels {
@@ -121,7 +122,7 @@ impl Default for TraceLabels {
             start: String::new(),
             share: String::new(),
             children: String::new(),
-            ms: Rc::new(|v| format!("{v:.2}")),
+            ms: ValueFormat::Number(2),
         }
     }
 }
@@ -160,6 +161,25 @@ struct Ctx<'a> {
     total: f64,
     services: &'a [String],
     colors: &'a [Color],
+    /// Where the subtree of each span ends: the place of the first span after it.
+    ends: &'a [usize],
+}
+
+/// Where the subtree of each span ends: the place of the first span after it, which is not
+/// deeper than the span.
+fn subtree_ends(spans: &[TraceSpan]) -> Vec<usize> {
+    let mut ends = vec![spans.len(); spans.len()];
+    let mut open: Vec<usize> = Vec::new();
+    for (j, sp) in spans.iter().enumerate() {
+        while let Some(&i) = open.last()
+            && spans[i].depth >= sp.depth
+        {
+            ends[i] = j;
+            open.pop();
+        }
+        open.push(j);
+    }
+    ends
 }
 
 impl<S: 'static> TraceWaterfall<S> {
@@ -252,11 +272,13 @@ impl<S: 'static> TraceWaterfall<S> {
         let colors: Vec<Color> = (0..services.len().max(1))
             .map(|i| data.series_color(t, i, services.len().max(1)))
             .collect();
+        let ends = subtree_ends(&self.spans);
         let ctx = Ctx {
             key: &key,
             total,
             services: &services,
             colors: &colors,
+            ends: &ends,
         };
         let pad = t.spacing.s3;
         let gap = t.spacing.s2;
@@ -276,7 +298,7 @@ impl<S: 'static> TraceWaterfall<S> {
                 .align(Align::End)
                 .child(el().w(1.0).h(6.0).shrink(0.0).fill(c.line_strong));
             seg = seg.child(
-                text((self.labels.ms)(*ms))
+                text(self.labels.ms.format(cx, *ms))
                     .family(Family::Mono)
                     .font_size(t.text.xs.size)
                     .color(c.text_muted)
@@ -334,7 +356,13 @@ impl<S: 'static> TraceWaterfall<S> {
                 ),
             );
         }
-        let mut rows = col().key(format!("{key}:rows")).w_full().child(grid);
+        // The rows are a tree; the grid behind them is not a row of it.
+        let mut rows = col()
+            .key(format!("{key}:rows"))
+            .role(Role::Tree)
+            .label(self.label.clone())
+            .w_full()
+            .child(grid);
         let mut i = 0;
         while i < self.spans.len() {
             let (el, next) = self.subtree(cx, &ctx, i);
@@ -392,40 +420,39 @@ impl<S: 'static> TraceWaterfall<S> {
         card_frame(t, CardStyle::Panel, frame)
     }
 
-    /// The row of span `i` and, under it, its children (folded away while it is collapsed);
-    /// with the place of the span after them.
+    /// The row of span `i` and, under it, its children (built only while it is open: closing
+    /// lets the ones shown leave); with the place of the span after them.
     fn subtree(&self, cx: &Cx, ctx: &Ctx, i: usize) -> (El<S>, usize) {
         let t = cx.theme();
         let sp = &self.spans[i];
-        let mut end = i + 1;
-        while end < self.spans.len() && self.spans[end].depth > sp.depth {
-            end += 1;
-        }
+        let end = ctx.ends[i];
         let has_kids = end > i + 1;
         let open = has_kids && !self.collapsed.contains(&sp.id);
         let line = self.row(cx, ctx, sp, has_kids.then_some(open));
         if !has_kids {
             return (line, end);
         }
-        let mut kids = col().w_full();
-        let mut j = i + 1;
-        while j < end {
-            let (el, next) = self.subtree(cx, ctx, j);
-            kids = kids.child(el);
-            j = next;
-        }
-        // The line of the tree that runs down from the span's chevron along its children.
-        let guide_x = t.spacing.s3 + sp.depth as f32 * INDENT + CHEVRON_W * 0.5;
-        let kids = kids.child(
-            el().absolute()
-                .start(guide_x)
-                .top(0.0)
-                .bottom(6.0)
-                .w(1.0)
-                .fill(t.colors.line_strong),
-        );
+        let kids = open.then(|| {
+            let mut kids = col().w_full();
+            let mut j = i + 1;
+            while j < end {
+                let (el, next) = self.subtree(cx, ctx, j);
+                kids = kids.child(el);
+                j = next;
+            }
+            // The line of the tree that runs down from the span's chevron along its children.
+            let guide_x = t.spacing.s3 + sp.depth as f32 * INDENT + CHEVRON_W * 0.5;
+            kids.child(
+                el().absolute()
+                    .start(guide_x)
+                    .top(0.0)
+                    .bottom(6.0)
+                    .w(1.0)
+                    .fill(t.colors.line_strong),
+            )
+        });
         let wrap = col().key(format!("{}:kids:{}", ctx.key, sp.id)).w_full();
-        let body = expand_body(wrap, open.then_some(kids), t);
+        let body = expand_body(wrap, kids, t);
         (col().w_full().child(line).child(body), end)
     }
 
@@ -441,7 +468,7 @@ impl<S: 'static> TraceWaterfall<S> {
             .as_ref()
             .and_then(|svc| ctx.services.iter().position(|x| x == svc))
             .map_or(c.text_muted, |i| ctx.colors[i]);
-        let ms = &self.labels.ms;
+        let ms = |v: f64| self.labels.ms.format(cx, v);
 
         let mut name = row()
             .w(self.label_width)
@@ -580,6 +607,7 @@ impl<S: 'static> TraceWaterfall<S> {
             .key(format!("{}:span:{}", ctx.key, sp.id))
             .role(Role::TreeItem)
             .label(format!("{} {}", sp.name, ms(sp.duration_ms)))
+            .tree_level(u8::try_from(sp.depth + 1).unwrap_or(u8::MAX))
             .selected(is_sel)
             .w_full()
             .h(ROW_H)
@@ -634,7 +662,7 @@ impl<S: 'static> TraceWaterfall<S> {
     fn detail(&self, cx: &Cx, ctx: &Ctx, sp: &TraceSpan) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let ms = &self.labels.ms;
+        let ms = |v: f64| self.labels.ms.format(cx, v);
         let fact = |name: &str, value: String| {
             col()
                 .gap(2.0)
@@ -652,7 +680,7 @@ impl<S: 'static> TraceWaterfall<S> {
                         .tabular_nums(),
                 )
         };
-        let share = sp.duration_ms / ctx.total * 100.0;
+        let share = cx.percent(sp.duration_ms / ctx.total, 1);
         let mut head = row().w_full().gap(t.spacing.s2).align(Align::Center).child(
             text(sp.name.clone())
                 .family(Family::Mono)
@@ -668,7 +696,7 @@ impl<S: 'static> TraceWaterfall<S> {
             .gap(t.spacing.s6)
             .child(fact(&self.labels.duration, ms(sp.duration_ms)))
             .child(fact(&self.labels.start, format!("+{}", ms(sp.start_ms))))
-            .child(fact(&self.labels.share, format!("{share:.1}%")));
+            .child(fact(&self.labels.share, share));
         let mut body = col()
             .w_full()
             .pad(t.spacing.s3)
@@ -739,5 +767,15 @@ mod tests {
         let (step, ticks) = trace_ticks(1000.0, 5);
         assert!((step - 200.0).abs() < 1e-9, "{step}");
         assert_eq!(ticks.len(), 6);
+    }
+
+    #[test]
+    fn a_subtree_ends_at_the_first_span_not_deeper_than_it() {
+        let spans: Vec<TraceSpan> = [0, 1, 2, 2, 1, 0, 1]
+            .iter()
+            .enumerate()
+            .map(|(i, &d)| TraceSpan::new(i.to_string(), "s", d, 0.0, 1.0))
+            .collect();
+        assert_eq!(subtree_ends(&spans), [5, 4, 3, 4, 5, 7, 7]);
     }
 }

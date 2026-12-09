@@ -297,7 +297,7 @@ pub fn diff(s: &App, cx: &Cx) -> El<App> {
         added: "Added".into(),
         removed: "Removed".into(),
         unchanged: String::new(),
-        comment: "Comment on this line".into(),
+        comment: std::rc::Rc::new(|n| format!("Comment on line {n}")),
         folded: std::rc::Rc::new(|n| format!("{n} unchanged lines")),
     })
     .on_comment(|s: &mut App, _, (side, line)| {

@@ -14,8 +14,8 @@ use weft::{
 use crate::avatar::Avatar;
 use crate::choice::Tone;
 use crate::look::{
-    Handler, Press, Pressing, disclosure_chevron, expand_spring, held_surface, hover_surface,
-    pressable, quick, tone_ink,
+    Handler, disclosure_chevron, expand_spring, held_surface, hover_surface, pressable, quick,
+    tone_ink,
 };
 use crate::persona::derive_initials;
 
@@ -358,7 +358,8 @@ impl<S: 'static> OrgChart<S> {
         self
     }
 
-    /// Called with the node's `id` when a card is clicked or navigated via keyboard.
+    /// Called with the node's `id` when a card is pressed, or the arrow keys, Home or End move
+    /// to it.
     pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, String) + 'static) -> Self {
         self.on_select = Some(Rc::new(f));
         self
@@ -483,7 +484,8 @@ impl<S: 'static> OrgChart<S> {
         }
 
         // Keyboard: up to the manager, down to the first report, along to the next or the
-        // previous person on the same level.
+        // previous person on the same level; Home to the top, End to the last person on the
+        // deepest level.
         let parent_of: HashMap<String, String> = layouts
             .iter()
             .filter_map(|l| l.parent_id.clone().map(|p| (l.id.clone(), p)))
@@ -558,9 +560,9 @@ impl<S: 'static> OrgChart<S> {
             let mut card = row()
                 .key(format!("{k}:node-{}", node.id))
                 .role(Role::TreeItem)
+                .tree_level(u8::try_from(item.depth + 1).unwrap_or(u8::MAX))
                 .label(a11y_label)
                 .selected(is_sel)
-                .press(t, Press::Card)
                 .absolute()
                 .start(pad_x + item.rect.x)
                 .top(pad_y + item.rect.y)
@@ -605,11 +607,12 @@ impl<S: 'static> OrgChart<S> {
             let k_nav = k.clone();
             let id_nav = node.id.clone();
             let depth = item.depth;
+            let select = self.on_select.clone();
             let first_child = layouts
                 .iter()
                 .find(|l| l.parent_id.as_deref() == Some(node.id.as_str()))
                 .map(|l| l.id.clone());
-            card = card.on_key_with(move |_, a, ev: &KeyEvent| {
+            card = card.on_key_with(move |s, a, ev: &KeyEvent| {
                 let (parent_of, by_depth) = &*nav;
                 let row_ids = &by_depth[depth];
                 let at = row_ids.iter().position(|x| *x == id_nav).unwrap_or(0);
@@ -619,10 +622,14 @@ impl<S: 'static> OrgChart<S> {
                     "ArrowRight" => row_ids.get(at + 1).cloned(),
                     "ArrowLeft" => at.checked_sub(1).and_then(|i| row_ids.get(i).cloned()),
                     "Home" => by_depth.first().and_then(|r| r.first().cloned()),
+                    "End" => by_depth.last().and_then(|r| r.last().cloned()),
                     _ => return false,
                 };
                 if let Some(id) = target {
                     a.focus(Key::from(format!("{k_nav}:node-{id}")));
+                    if let Some(f) = &select {
+                        f(s, a, id);
+                    }
                 }
                 true
             });

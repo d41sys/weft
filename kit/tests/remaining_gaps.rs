@@ -202,6 +202,20 @@ fn all_five_components_interact_and_settle_to_zero_hz_idle() {
     assert!(rt.rect_of("org:node-gpu").is_some());
     assert!(rt.press_key("org:node-eng"));
     assert_eq!(rt.state().org_selected.as_deref(), Some("eng"));
+    // The keys that move between cards select the card they move to; End goes to the last
+    // person on the deepest level.
+    rt.focus("org:node-eng");
+    let key = |rt: &mut Runtime<State>, k: &str| {
+        rt.key_down(&KeyEvent {
+            key: k.into(),
+            mods: Mods::default(),
+        });
+        rt.frame();
+    };
+    key(&mut rt, "End");
+    assert_eq!(rt.state().org_selected.as_deref(), Some("a11y"));
+    key(&mut rt, "ArrowUp");
+    assert_eq!(rt.state().org_selected.as_deref(), Some("eng"));
     assert!(rt.press_key("org:toggle-eng"));
     rt.frame();
     // The folded cards go back into their manager's before they are gone.

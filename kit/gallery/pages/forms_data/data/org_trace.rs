@@ -3,7 +3,9 @@
 use std::rc::Rc;
 
 use weft::{Cx, El};
-use weft_kit::{OrgChart, OrgLabels, OrgNode, Tone, TraceLabels, TraceSpan, TraceWaterfall};
+use weft_kit::{
+    OrgChart, OrgLabels, OrgNode, Tone, TraceLabels, TraceSpan, TraceWaterfall, ValueFormat,
+};
 
 use super::st;
 use crate::App;
@@ -150,7 +152,7 @@ pub fn trace_waterfall(s: &App, cx: &Cx) -> El<App> {
             start: "Start".into(),
             share: "Of the trace".into(),
             children: "Child spans of".into(),
-            ms: Rc::new(|v| format!("{v:.2} ms")),
+            ms: ValueFormat::unit(" ms", 2),
         })
         .label_width(220.0)
         .selected(d.trace.clone())

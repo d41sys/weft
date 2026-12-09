@@ -126,7 +126,7 @@ fn diff_view_gutter_comment_fallback_and_fold_disclosure_aria() {
             .on_comment(|_: &mut Ui, _, _| {});
         if s.custom_labels {
             d = d.labels(DiffLabels {
-                comment: "Add review note".into(),
+                comment: std::rc::Rc::new(|n| format!("Add review note to line {n}")),
                 ..DiffLabels::default()
             });
         }
@@ -170,11 +170,17 @@ fn diff_view_gutter_comment_fallback_and_fold_disclosure_aria() {
     assert_eq!(fold_node.is_expanded(), Some(false));
     assert!(fold_node.supports_action(Action::Expand));
 
-    // Custom `labels.comment` is preserved verbatim.
+    // A custom `labels.comment` names the button with the line.
     rt.update(|s, _| s.custom_labels = true);
     settle_rows(&mut rt);
-    assert_eq!(node(&mut rt, "d:0.-:o")["name"], "Add review note");
-    assert_eq!(node(&mut rt, "d:-.0:n")["name"], "Add review note");
+    assert_eq!(
+        node(&mut rt, "d:0.-:o")["name"],
+        "Add review note to line 1"
+    );
+    assert_eq!(
+        node(&mut rt, "d:-.0:n")["name"],
+        "Add review note to line 1"
+    );
 
     // Triggering AccessKit Action::Expand on the fold opens it.
     let (_, ak_keys) = ak_snapshot(&mut rt);

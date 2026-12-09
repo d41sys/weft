@@ -174,7 +174,8 @@ snapshot forms_data-log-viewer-light
 press nav:/data/diff
 settle
 expect page-diff w > 600
-expect diff-demo:counts w > 40
+expect diff-demo:added text = "+10"
+expect diff-demo:removed text = "−2"
 expect-a11y diff-demo role = list
 expect diff-demo:top h > 10
 expect-a11y diff-demo:fold20 name = "6 unchanged lines"

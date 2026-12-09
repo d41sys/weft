@@ -154,7 +154,10 @@ press calendar-schedule-demo:ev:tokens
 settle
 expect calendar-schedule-note text = "Selected Design token review"
 expect calendar-schedule-demo:now w > 50
+expect-a11y calendar-schedule-demo name = "Week of 7 December"
+expect calendar-schedule-demo:ev:metal w > 60
 snapshot forms_data-calendar-schedule-light
 press calendar-schedule-view:1
 settle
 expect-a11y calendar-schedule-view:1 states contains checked
+expect-a11y calendar-schedule-demo name = "Wednesday 9 December"

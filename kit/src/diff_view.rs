@@ -28,9 +28,9 @@ pub struct DiffLabels {
     pub removed: String,
     /// What a line that is the same in both is called; may be empty.
     pub unchanged: String,
-    /// The name of the number of a line, which opens a comment on it; without one the button is
-    /// named by the number.
-    pub comment: String,
+    /// The name of the number of a line (from 1), which opens a comment on it ("Comment on line
+    /// 12"); by default the number.
+    pub comment: Rc<dyn Fn(usize) -> String>,
     /// What a fold of this many unchanged lines says ("12 unchanged lines").
     pub folded: Rc<dyn Fn(usize) -> String>,
 }
@@ -41,7 +41,7 @@ impl Default for DiffLabels {
             added: String::new(),
             removed: String::new(),
             unchanged: String::new(),
-            comment: String::new(),
+            comment: Rc::new(|n| n.to_string()),
             folded: Rc::new(|n| n.to_string()),
         }
     }
@@ -173,7 +173,7 @@ impl<S: 'static> Diff<S> {
             half_w,
             unfolded: self.unfolded,
         });
-        let (keys, build) = (Rc::clone(&shared), Rc::clone(&shared));
+        let (keys, build, copy) = (Rc::clone(&shared), Rc::clone(&shared), Rc::clone(&shared));
         let rows = Rc::clone(&self.rows);
         let est = Rc::clone(&self.rows);
         let mut view = list(
@@ -190,6 +190,8 @@ impl<S: 'static> Diff<S> {
         })
         .scroll()
         .selectable()
+        // A copy of rows that are not built has their text as built rows give it.
+        .row_text(move |_: &S, i| copy.row_copy(i))
         .focusable()
         .focus_ring(t.colors.focus_ring);
         if let Some(h) = self.height {
@@ -199,9 +201,14 @@ impl<S: 'static> Diff<S> {
             return view;
         };
         let c = &t.colors;
+        // The frame does not clip, so the list's focus ring, drawn outside the list, shows: the
+        // head and the list round their own corners inside the frame's border.
+        let inner = (t.radii.medium - 1.0).max(0.0);
+        let view = view.radius_corners([0.0, 0.0, inner, inner]);
         let (added, removed) = self.counts;
-        let count = |words: String, color: Color| {
+        let count = |part: &str, words: String, color: Color| {
             text(words)
+                .key(format!("{}:{part}", shared.key))
                 .family(Family::Mono)
                 .font_size(t.text.sm.size)
                 .weight(t.text.weight.semibold)
@@ -232,6 +239,7 @@ impl<S: 'static> Diff<S> {
             .gap(t.spacing.s3)
             .align(Align::Center)
             .fill(c.sunken)
+            .radius_corners([inner, inner, 0.0, 0.0])
             .child(
                 text(title)
                     .family(Family::Mono)
@@ -248,8 +256,12 @@ impl<S: 'static> Diff<S> {
                     .gap(t.spacing.s2)
                     .align(Align::Center)
                     .shrink(0.0)
-                    .child(count(format!("+{added}"), t.code.added))
-                    .child(count(format!("\u{2212}{removed}"), t.code.removed))
+                    .child(count("added", format!("+{added}"), t.code.added))
+                    .child(count(
+                        "removed",
+                        format!("\u{2212}{removed}"),
+                        t.code.removed,
+                    ))
                     .child(blocks),
             )
             .child(el().grow(1.0));
@@ -260,7 +272,6 @@ impl<S: 'static> Diff<S> {
             .w_full()
             .border(1.0, c.line)
             .radius(t.radii.medium)
-            .clip()
             .child(head)
             .child(Divider::horizontal().build(cx))
             .child(view)
@@ -450,11 +461,7 @@ impl<S: 'static> View<S> {
         match (&self.on_comment, line) {
             (Some(h), Some(l)) => {
                 let h = Rc::clone(h);
-                let comment_label = if self.labels.comment.is_empty() {
-                    (l + 1).to_string()
-                } else {
-                    self.labels.comment.clone()
-                };
+                let comment_label = (self.labels.comment)(l + 1);
                 cell.key(format!(
                     "{row_key}:{}",
                     if side == Side::Old { "o" } else { "n" }
@@ -553,6 +560,31 @@ impl<S: 'static> View<S> {
         words
     }
 
+    /// What row `i` copies, built or not: the code of its line (the two halves of a split row a
+    /// tab apart), a comment's author and words, and nothing for a fold or a header.
+    fn row_copy(&self, i: usize) -> String {
+        // An empty line is built as a space.
+        let code = |side, l| match self.text_of(side, l) {
+            "" => " ".to_string(),
+            s => s.to_string(),
+        };
+        match self.rows[i] {
+            VRow::Fold { .. } | VRow::Hunk(_) => String::new(),
+            VRow::Note(n) => {
+                let c = &self.comments[n];
+                format!("{}\n\n{}", c.author, c.body)
+            }
+            VRow::Line(a) => match (self.mode, a.old, a.new) {
+                (DiffMode::Split, Some(o), Some(n)) => {
+                    format!("{}\t{}", code(Side::Old, o), code(Side::New, n))
+                }
+                (_, _, Some(n)) => code(Side::New, n),
+                (_, Some(o), None) => code(Side::Old, o),
+                (_, None, None) => String::new(),
+            },
+        }
+    }
+
     fn row(self: &Rc<Self>, cx: &Cx, i: usize) -> El<S> {
         let t = cx.theme();
         let r = self.rows[i];
@@ -596,7 +628,8 @@ impl<S: 'static> View<S> {
         .wrap(false)
     }
 
-    /// The header of the run at the top, which no fold comes before.
+    /// The header of the run at the top, which no fold comes before. Like a fold, it stays out of
+    /// a copy.
     fn hunk_row(&self, t: &Theme, key: String, h: Hunk) -> El<S> {
         row()
             .key(key)
@@ -606,6 +639,7 @@ impl<S: 'static> View<S> {
             .pad_start(self.gutter_w * self.gutters() + MARK_W)
             .align(Align::Center)
             .fill(t.colors.sunken)
+            .unselectable()
             .child(Self::hunk_text(t, h))
     }
 
@@ -663,7 +697,10 @@ impl<S: 'static> View<S> {
         row()
             .min_h(self.row_h)
             .w_full()
-            .child(self.half(t, key, Side::Old, a.old, left_tint))
+            .child(
+                self.half(t, key, Side::Old, a.old, left_tint)
+                    .copy_after(CopySep::Tab),
+            )
             .child(Divider::vertical().build(cx))
             .child(self.half(t, key, Side::New, a.new, right_tint))
     }

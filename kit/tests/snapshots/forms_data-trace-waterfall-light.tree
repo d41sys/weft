@@ -215,7 +215,7 @@ generic @0,0,1100,900 hov
             text @904.51,270.5,51.6,13 t="2.00 ms"
           text @982,270.5,64,13 t="Duration"
          generic @302,294,756,1
-         generic #trace-waterfall-demo:rows @302,295,756,278 hov
+         tree #trace-waterfall-demo:rows @302,295,756,278 lb="Frame 4812" hov
           generic @542,295,432,278
            generic @542,295,90.38,278
             generic @542,295,1,278

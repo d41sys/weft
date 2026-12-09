@@ -505,8 +505,9 @@ pub(crate) enum VRow {
 }
 
 /// The header of the run of shown lines `rows[from..]` up to the next fold: where it starts in
-/// each text and how many lines of each it has.
-fn run_hunk(rows: &[VRow], from: usize) -> Option<Hunk> {
+/// each text and how many lines of each it has. `before` is how many lines of each text come
+/// before the run.
+fn run_hunk(rows: &[VRow], from: usize, before: (usize, usize)) -> Option<Hunk> {
     let (mut old, mut new) = ((None, 0), (None, 0));
     for r in &rows[from..] {
         match r {
@@ -529,9 +530,9 @@ fn run_hunk(rows: &[VRow], from: usize) -> Option<Hunk> {
     }
     // A side with no line in the run starts after the line before it, as a patch says.
     Some(Hunk {
-        old_start: old.0.map_or(0, |o| o + 1),
+        old_start: old.0.map_or(before.0, |o| o + 1),
         old_len: old.1,
-        new_start: new.0.map_or(0, |n| n + 1),
+        new_start: new.0.map_or(before.1, |n| n + 1),
         new_len: new.1,
     })
 }
@@ -767,10 +768,21 @@ impl DiffModel {
         }
         let open = &self.expanded[self.mode as usize];
         let mut rows = Vec::new();
+        // The folds, each with how many lines of each text come before the run after it.
+        let mut folds = Vec::new();
+        let mut seen = (0, 0);
+        let mut count_lines = |rows: &[Aligned]| {
+            for a in rows {
+                seen.0 += usize::from(a.old.is_some());
+                seen.1 += usize::from(a.new.is_some());
+            }
+            seen
+        };
         let mut r = 0;
         while r < src.len() {
             if shown[r] {
                 rows.push(VRow::Line(src[r]));
+                count_lines(&src[r..=r]);
                 let row = src[r];
                 let mut notes = Vec::new();
                 if let Some(o) = row.old {
@@ -788,12 +800,14 @@ impl DiffModel {
                 r += 1;
             }
             let count = r - start;
+            let before = count_lines(&src[start..r]);
             if count < MIN_FOLD || open.contains(&start) {
                 if opened == Some(start) {
                     self.unfolded = Some(rows.len()..rows.len() + count);
                 }
                 rows.extend(src[start..r].iter().copied().map(VRow::Line));
             } else {
+                folds.push((rows.len(), before));
                 rows.push(VRow::Fold {
                     start,
                     count,
@@ -803,17 +817,14 @@ impl DiffModel {
         }
         // Each run of shown lines is headed by where it is in the two texts: on the fold before
         // it, or on a row of its own at the top.
-        let folds: Vec<usize> = (0..rows.len())
-            .filter(|&i| matches!(rows[i], VRow::Fold { .. }))
-            .collect();
-        for i in folds {
-            let next = run_hunk(&rows, i + 1);
+        for (i, before) in folds {
+            let next = run_hunk(&rows, i + 1, before);
             if let VRow::Fold { hunk, .. } = &mut rows[i] {
                 *hunk = next;
             }
         }
         if let Some(VRow::Line(_)) = rows.first()
-            && let Some(h) = run_hunk(&rows, 0)
+            && let Some(h) = run_hunk(&rows, 0, (0, 0))
         {
             rows.insert(0, VRow::Hunk(h));
             if let Some(u) = &mut self.unfolded {
@@ -1118,6 +1129,33 @@ mod tests {
         assert!(
             m.rows[1..].iter().all(|r| matches!(r, VRow::Line(_))),
             "2 rows between the two hunks"
+        );
+    }
+
+    #[test]
+    fn a_run_with_no_line_of_one_text_starts_after_the_line_before_it() {
+        let old: Vec<String> = (0..40).map(|n| format!("line {n}")).collect();
+        let mut new = old.clone();
+        new.insert(17, "put in".into());
+        new.insert(18, "put in too".into());
+        let (o, n): (Vec<&str>, Vec<&str>) = (
+            old.iter().map(String::as_str).collect(),
+            new.iter().map(String::as_str).collect(),
+        );
+        let mut m = DiffModel::new(&text(&o), &text(&n));
+        m.set_context(0);
+        let VRow::Fold { hunk, .. } = m.rows[0] else {
+            panic!("the text starts folded");
+        };
+        // Two lines put in after line 17 of the old text: `@@ -17,0 +18,2 @@`, as a patch says.
+        assert_eq!(
+            hunk,
+            Some(Hunk {
+                old_start: 17,
+                old_len: 0,
+                new_start: 18,
+                new_len: 2
+            })
         );
     }
 }

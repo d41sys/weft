@@ -211,41 +211,41 @@ generic @0,0,1100,900 hov
            text @381.78,272,24.04,16 t="Day"
         generic #calendar-schedule-panel:0 @301,310,758,442 hov
          region #calendar-schedule-demo @301,310,758,442 lb="Week of 7 December" hov
-          generic #calendar-schedule-demo:scroll @302,311,756,440 hov sc=0,0,0,149
-           generic @302,311,756,589 hov
-            generic @302,311,756,49
-             generic #calendar-schedule-demo:head @302,311,756,48
+          generic #calendar-schedule-demo:scroll @302,311,756,440 hov sc=0,0,68,149
+           generic @302,311,824,589 hov
+            generic @302,311,824,49
+             generic #calendar-schedule-demo:head @302,311,824,48
               generic @302,311,56,48
-              generic #calendar-schedule-demo:day0 @358,311,100,48
-               text @389.14,328,23.3,14 t="Mon"
-               generic @418.44,323,8.41,24
-                text @418.44,327,8.41,16 t="7"
-              generic #calendar-schedule-demo:day1 @458,311,100,48
-               text @491.07,328,19.45,14 t="Tue"
-               generic @516.52,323,8.41,24
-                text @516.52,327,8.41,16 t="8"
-              generic #calendar-schedule-demo:day2 @558,311,100,48
-               text @581.13,328,23.74,14 t="Wed"
-               generic @610.87,323,24,24
-                text @618.66,327,8.41,16 t="9"
-              generic #calendar-schedule-demo:day3 @658,311,100,48
-               text @686.38,328,20.42,14 t="Thu"
-               generic @712.8,323,16.82,24
-                text @712.8,327,16.82,16 t="10"
-              generic #calendar-schedule-demo:day4 @758,311,100,48
-               text @789.93,328,13.31,14 t="Fri"
-               generic @809.24,323,16.82,24
-                text @809.24,327,16.82,16 t="11"
-              generic #calendar-schedule-demo:day5 @858,311,100,48
-               text @888.04,328,17.1,14 t="Sat"
-               generic @911.14,323,16.82,24
-                text @911.14,327,16.82,16 t="12"
-              generic #calendar-schedule-demo:day6 @958,311,100,48
-               text @986.42,328,20.34,14 t="Sun"
-               generic @1012.76,323,16.82,24
-                text @1012.76,327,16.82,16 t="13"
-             generic @302,359,756,1
-            generic @302,360,756,540 hov
+              generic #calendar-schedule-demo:day0 @358,311,144,48
+               text @411.14,328,23.3,14 t="Mon"
+               generic @440.44,323,8.41,24
+                text @440.44,327,8.41,16 t="7"
+              generic #calendar-schedule-demo:day1 @502,311,96,48
+               text @533.07,328,19.45,14 t="Tue"
+               generic @558.52,323,8.41,24
+                text @558.52,327,8.41,16 t="8"
+              generic #calendar-schedule-demo:day2 @598,311,144,48
+               text @643.13,328,23.74,14 t="Wed"
+               generic @672.87,323,24,24
+                text @680.66,327,8.41,16 t="9"
+              generic #calendar-schedule-demo:day3 @742,311,96,48
+               text @768.38,328,20.42,14 t="Thu"
+               generic @794.8,323,16.82,24
+                text @794.8,327,16.82,16 t="10"
+              generic #calendar-schedule-demo:day4 @838,311,96,48
+               text @867.93,328,13.31,14 t="Fri"
+               generic @887.24,323,16.82,24
+                text @887.24,327,16.82,16 t="11"
+              generic #calendar-schedule-demo:day5 @934,311,96,48
+               text @962.04,328,17.1,14 t="Sat"
+               generic @985.14,323,16.82,24
+                text @985.14,327,16.82,16 t="12"
+              generic #calendar-schedule-demo:day6 @1030,311,96,48
+               text @1056.42,328,20.34,14 t="Sun"
+               generic @1082.76,323,16.82,24
+                text @1082.76,327,16.82,16 t="13"
+             generic @302,359,824,1
+            generic @302,360,824,540 hov
              generic @302,360,56,540
               text @302,362,46,14 t="08:00"
               text @302,414,46,14 t="09:00"
@@ -257,257 +257,257 @@ generic @0,0,1100,900 hov
               text @302,778,46,14 t="16:00"
               text @302,830,46,14 t="17:00"
               text @302,882,46,14 t="18:00"
-             generic @358,360,700,540 hov
-              generic @358,360,100,540
+             generic @358,360,768,540 hov
+              generic @358,360,144,540
                generic @358,360,1,540
-               generic @358,370,100,1
-               generic @358,396,100,1
-               generic @358,422,100,1
-               generic @358,448,100,1
-               generic @358,474,100,1
-               generic @358,500,100,1
-               generic @358,526,100,1
-               generic @358,552,100,1
-               generic @358,578,100,1
-               generic @358,604,100,1
-               generic @358,630,100,1
-               generic @358,656,100,1
-               generic @358,682,100,1
-               generic @358,708,100,1
-               generic @358,734,100,1
-               generic @358,760,100,1
-               generic @358,786,100,1
-               generic @358,812,100,1
-               generic @358,838,100,1
-               generic @358,864,100,1
-               generic @358,890,100,1
-               generic @360,423,95,24
-                button #calendar-schedule-demo:ev:standup-mon @360,423,95,24 lb="Standup, 09:00–09:30" tab
+               generic @358,370,144,1
+               generic @358,396,144,1
+               generic @358,422,144,1
+               generic @358,448,144,1
+               generic @358,474,144,1
+               generic @358,500,144,1
+               generic @358,526,144,1
+               generic @358,552,144,1
+               generic @358,578,144,1
+               generic @358,604,144,1
+               generic @358,630,144,1
+               generic @358,656,144,1
+               generic @358,682,144,1
+               generic @358,708,144,1
+               generic @358,734,144,1
+               generic @358,760,144,1
+               generic @358,786,144,1
+               generic @358,812,144,1
+               generic @358,838,144,1
+               generic @358,864,144,1
+               generic @358,890,144,1
+               generic @360,423,139,24
+                button #calendar-schedule-demo:ev:standup-mon @360,423,139,24 lb="Standup, 09:00–09:30" tab
                  generic @361,424,3,22
-                 generic @370,424,78,22
-                  text @370,427,78,14 t="Standup"
-               generic @360,475,95,76
-                button #calendar-schedule-demo:ev:tokens @360,475,49,76 lb="Design token review, 10:00–11:30" tab tip="Design token review · 10:00–11:30"
+                 generic @370,424,122,22
+                  text @370,427,122,14 t="Standup"
+               generic @360,475,139,76
+                button #calendar-schedule-demo:ev:tokens @360,475,71,76 lb="Design token review, 10:00–11:30" tab tip="Design token review · 10:00–11:30"
                  generic @361,476,3,74
-                 generic @368,476,37,74
-                  text @368,479,37,14 t="Design token review"
-                generic @411,475,44,76
-               generic @360,501,95,76
-                generic @360,501,44,76
-                button #calendar-schedule-demo:ev:metal @406,501,49,76 lb="Metal profiling, 10:30–12:00" tab tip="Metal profiling · 10:30–12:00"
-                 generic @407,502,3,74
-                 generic @414,502,37,74
-                  text @414,505,37,14 t="Metal profiling"
-              generic @458,360,100,540
-               generic @458,360,1,540
-               generic @458,370,100,1
-               generic @458,396,100,1
-               generic @458,422,100,1
-               generic @458,448,100,1
-               generic @458,474,100,1
-               generic @458,500,100,1
-               generic @458,526,100,1
-               generic @458,552,100,1
-               generic @458,578,100,1
-               generic @458,604,100,1
-               generic @458,630,100,1
-               generic @458,656,100,1
-               generic @458,682,100,1
-               generic @458,708,100,1
-               generic @458,734,100,1
-               generic @458,760,100,1
-               generic @458,786,100,1
-               generic @458,812,100,1
-               generic @458,838,100,1
-               generic @458,864,100,1
-               generic @458,890,100,1
-               generic @460,423,95,24
-                button #calendar-schedule-demo:ev:standup-tue @460,423,95,24 lb="Standup, 09:00–09:30" tab
-                 generic @461,424,3,22
-                 generic @470,424,78,22
-                  text @470,427,78,14 t="Standup"
-               generic @460,527,95,50
-                button #calendar-schedule-demo:ev:hiring @460,527,95,50 lb="Hiring sync, 11:00–12:00" tab
-                 generic @461,528,3,48
-                 generic @470,528,78,48
-                  text @470,531,78,14 t="Hiring sync"
-                  text @470,545,78,14 t="11:00–12:00"
-               generic @460,631,95,102
-                button #calendar-schedule-demo:ev:a11y @460,631,95,102 lb="Accessibility audit, 13:00–15:00" tab
-                 generic @461,632,3,100
-                 generic @470,632,78,100
-                  text @470,635,78,28 t="Accessibility audit"
-                  text @470,663,78,14 t="13:00–15:00"
-                  text @470,677,78,14 t="VoiceOver pass"
-              generic @558,360,100,540 hov
-               generic @558,360,1,540
-               generic @558,370,100,1
-               generic @558,396,100,1
-               generic @558,422,100,1
-               generic @558,448,100,1
-               generic @558,474,100,1
-               generic @558,500,100,1
-               generic @558,526,100,1
-               generic @558,552,100,1
-               generic @558,578,100,1
-               generic @558,604,100,1
-               generic @558,630,100,1
-               generic @558,656,100,1
-               generic @558,682,100,1
-               generic @558,708,100,1
-               generic @558,734,100,1
-               generic @558,760,100,1
-               generic @558,786,100,1
-               generic @558,812,100,1
-               generic @558,838,100,1
-               generic @558,864,100,1
-               generic @558,890,100,1
-               generic @560,423,95,24
-                button #calendar-schedule-demo:ev:standup-wed @560,423,95,24 lb="Standup, 09:00–09:30" tab
-                 generic @561,424,3,22
-                 generic @570,424,78,22
-                  text @570,427,78,14 t="Standup"
-               generic @560,527,95,50
-                button #calendar-schedule-demo:ev:rc @560,527,95,50 lb="Release candidate cut, 11:00–12:00" tab
-                 generic @561,528,3,48
-                 generic @570,528,78,48
-                  text @570,531,78,14 t="Release candidate cut"
-                  text @570,545,78,14 t="11:00–12:00"
-               generic @560,605,95,50
-                button #calendar-schedule-demo:ev:lunch @560,605,49,50 lb="Lunch with Mara, 12:30–13:30" tab tip="Lunch with Mara · 12:30–13:30"
-                 generic @561,606,3,48
-                 generic @568,606,37,48
-                  text @568,609,37,14 t="Lunch with Mara"
-                generic @611,605,44,50
-               generic @560,631,95,76
-                generic @560,631,44,76
-                button #calendar-schedule-demo:ev:review @606,631,49,76 lb="Code review, 13:00–14:30" tab tip="Code review · 13:00–14:30"
-                 generic @607,632,3,74
-                 generic @614,632,37,74
-                  text @614,635,37,14 t="Code review"
-               generic @560,683,95,102
-                button #calendar-schedule-demo:ev:pair @560,683,49,102 lb="Layout pairing, 14:00–16:00" tab tip="Layout pairing · 14:00–16:00"
-                 generic @561,684,3,100
-                 generic @568,684,37,100
-                  text @568,687,37,14 t="Layout pairing"
-                generic @611,683,44,102
-               generic #calendar-schedule-demo:now @558,694,100,2
-               generic @553,690,10,10
-              generic @658,360,100,540
-               generic @658,360,1,540
-               generic @658,370,100,1
-               generic @658,396,100,1
-               generic @658,422,100,1
-               generic @658,448,100,1
-               generic @658,474,100,1
-               generic @658,500,100,1
-               generic @658,526,100,1
-               generic @658,552,100,1
-               generic @658,578,100,1
-               generic @658,604,100,1
-               generic @658,630,100,1
-               generic @658,656,100,1
-               generic @658,682,100,1
-               generic @658,708,100,1
-               generic @658,734,100,1
-               generic @658,760,100,1
-               generic @658,786,100,1
-               generic @658,812,100,1
-               generic @658,838,100,1
-               generic @658,864,100,1
-               generic @658,890,100,1
-               generic @660,423,95,24
-                button #calendar-schedule-demo:ev:standup-thu @660,423,95,24 lb="Standup, 09:00–09:30" tab
-                 generic @661,424,3,22
-                 generic @670,424,78,22
-                  text @670,427,78,14 t="Standup"
-               generic @660,735,95,76
-                button #calendar-schedule-demo:ev:launch @660,735,95,76 lb="v0.2 launch, 15:00–16:30" tab
-                 generic @661,736,3,74
-                 generic @670,736,78,74
-                  text @670,739,78,14 t="v0.2 launch"
-                  text @670,753,78,14 t="15:00–16:30"
-              generic @758,360,100,540
-               generic @758,360,1,540
-               generic @758,370,100,1
-               generic @758,396,100,1
-               generic @758,422,100,1
-               generic @758,448,100,1
-               generic @758,474,100,1
-               generic @758,500,100,1
-               generic @758,526,100,1
-               generic @758,552,100,1
-               generic @758,578,100,1
-               generic @758,604,100,1
-               generic @758,630,100,1
-               generic @758,656,100,1
-               generic @758,682,100,1
-               generic @758,708,100,1
-               generic @758,734,100,1
-               generic @758,760,100,1
-               generic @758,786,100,1
-               generic @758,812,100,1
-               generic @758,838,100,1
-               generic @758,864,100,1
-               generic @758,890,100,1
-               generic @760,787,95,76
-                button #calendar-schedule-demo:ev:office @760,787,95,76 lb="Office hours, 16:00–17:30" tab
-                 generic @761,788,3,74
-                 generic @770,788,78,74
-                  text @770,791,78,14 t="Office hours"
-                  text @770,805,78,14 t="16:00–17:30"
-               generic @760,475,95,50
-                button #calendar-schedule-demo:ev:retro @760,475,95,50 lb="Retro, 10:00–11:00" tab
-                 generic @761,476,3,48
-                 generic @770,476,78,48
-                  text @770,479,78,14 t="Retro"
-                  text @770,493,78,14 t="10:00–11:00"
-              generic @858,360,100,540
-               generic @858,360,1,540
-               generic @858,370,100,1
-               generic @858,396,100,1
-               generic @858,422,100,1
-               generic @858,448,100,1
-               generic @858,474,100,1
-               generic @858,500,100,1
-               generic @858,526,100,1
-               generic @858,552,100,1
-               generic @858,578,100,1
-               generic @858,604,100,1
-               generic @858,630,100,1
-               generic @858,656,100,1
-               generic @858,682,100,1
-               generic @858,708,100,1
-               generic @858,734,100,1
-               generic @858,760,100,1
-               generic @858,786,100,1
-               generic @858,812,100,1
-               generic @858,838,100,1
-               generic @858,864,100,1
-               generic @858,890,100,1
-              generic @958,360,100,540
-               generic @958,360,1,540
-               generic @958,370,100,1
-               generic @958,396,100,1
-               generic @958,422,100,1
-               generic @958,448,100,1
-               generic @958,474,100,1
-               generic @958,500,100,1
-               generic @958,526,100,1
-               generic @958,552,100,1
-               generic @958,578,100,1
-               generic @958,604,100,1
-               generic @958,630,100,1
-               generic @958,656,100,1
-               generic @958,682,100,1
-               generic @958,708,100,1
-               generic @958,734,100,1
-               generic @958,760,100,1
-               generic @958,786,100,1
-               generic @958,812,100,1
-               generic @958,838,100,1
-               generic @958,864,100,1
-               generic @958,890,100,1
+                 generic @368,476,59,74
+                  text @368,479,59,42 t="Design token review"
+                generic @433,475,66,76
+               generic @360,501,139,76
+                generic @360,501,66,76
+                button #calendar-schedule-demo:ev:metal @428,501,71,76 lb="Metal profiling, 10:30–12:00" tab tip="Metal profiling · 10:30–12:00"
+                 generic @429,502,3,74
+                 generic @436,502,59,74
+                  text @436,505,59,28 t="Metal profiling"
+              generic @502,360,96,540 hov
+               generic @502,360,1,540
+               generic @502,370,96,1
+               generic @502,396,96,1
+               generic @502,422,96,1
+               generic @502,448,96,1
+               generic @502,474,96,1
+               generic @502,500,96,1
+               generic @502,526,96,1
+               generic @502,552,96,1
+               generic @502,578,96,1
+               generic @502,604,96,1
+               generic @502,630,96,1
+               generic @502,656,96,1
+               generic @502,682,96,1
+               generic @502,708,96,1
+               generic @502,734,96,1
+               generic @502,760,96,1
+               generic @502,786,96,1
+               generic @502,812,96,1
+               generic @502,838,96,1
+               generic @502,864,96,1
+               generic @502,890,96,1
+               generic @504,423,91,24
+                button #calendar-schedule-demo:ev:standup-tue @504,423,91,24 lb="Standup, 09:00–09:30" tab
+                 generic @505,424,3,22
+                 generic @514,424,74,22
+                  text @514,427,74,14 t="Standup"
+               generic @504,527,91,50
+                button #calendar-schedule-demo:ev:hiring @504,527,91,50 lb="Hiring sync, 11:00–12:00" tab
+                 generic @505,528,3,48
+                 generic @514,528,74,48
+                  text @514,531,74,14 t="Hiring sync"
+                  text @514,545,74,14 t="11:00–12:00"
+               generic @504,631,91,102
+                button #calendar-schedule-demo:ev:a11y @504,631,91,102 lb="Accessibility audit, 13:00–15:00" tab
+                 generic @505,632,3,100
+                 generic @514,632,74,100
+                  text @514,635,74,28 t="Accessibility audit"
+                  text @514,663,74,14 t="13:00–15:00"
+                  text @514,677,74,14 t="VoiceOver pass"
+              generic @598,360,144,540
+               generic @598,360,1,540
+               generic @598,370,144,1
+               generic @598,396,144,1
+               generic @598,422,144,1
+               generic @598,448,144,1
+               generic @598,474,144,1
+               generic @598,500,144,1
+               generic @598,526,144,1
+               generic @598,552,144,1
+               generic @598,578,144,1
+               generic @598,604,144,1
+               generic @598,630,144,1
+               generic @598,656,144,1
+               generic @598,682,144,1
+               generic @598,708,144,1
+               generic @598,734,144,1
+               generic @598,760,144,1
+               generic @598,786,144,1
+               generic @598,812,144,1
+               generic @598,838,144,1
+               generic @598,864,144,1
+               generic @598,890,144,1
+               generic @600,423,139,24
+                button #calendar-schedule-demo:ev:standup-wed @600,423,139,24 lb="Standup, 09:00–09:30" tab
+                 generic @601,424,3,22
+                 generic @610,424,122,22
+                  text @610,427,122,14 t="Standup"
+               generic @600,527,139,50
+                button #calendar-schedule-demo:ev:rc @600,527,139,50 lb="Release candidate cut, 11:00–12:00" tab
+                 generic @601,528,3,48
+                 generic @610,528,122,48
+                  text @610,531,122,14 t="Release candidate cut"
+                  text @610,545,122,14 t="11:00–12:00"
+               generic @600,605,139,50
+                button #calendar-schedule-demo:ev:lunch @600,605,71,50 lb="Lunch with Mara, 12:30–13:30" tab tip="Lunch with Mara · 12:30–13:30"
+                 generic @601,606,3,48
+                 generic @608,606,59,48
+                  text @608,609,59,28 t="Lunch with Mara"
+                generic @673,605,66,50
+               generic @600,631,139,76
+                generic @600,631,66,76
+                button #calendar-schedule-demo:ev:review @668,631,71,76 lb="Code review, 13:00–14:30" tab tip="Code review · 13:00–14:30"
+                 generic @669,632,3,74
+                 generic @676,632,59,74
+                  text @676,635,59,28 t="Code review"
+               generic @600,683,139,102
+                button #calendar-schedule-demo:ev:pair @600,683,71,102 lb="Layout pairing, 14:00–16:00" tab tip="Layout pairing · 14:00–16:00"
+                 generic @601,684,3,100
+                 generic @608,684,59,100
+                  text @608,687,59,28 t="Layout pairing"
+                generic @673,683,66,102
+               generic #calendar-schedule-demo:now @598,694,144,2
+               generic @593,690,10,10
+              generic @742,360,96,540
+               generic @742,360,1,540
+               generic @742,370,96,1
+               generic @742,396,96,1
+               generic @742,422,96,1
+               generic @742,448,96,1
+               generic @742,474,96,1
+               generic @742,500,96,1
+               generic @742,526,96,1
+               generic @742,552,96,1
+               generic @742,578,96,1
+               generic @742,604,96,1
+               generic @742,630,96,1
+               generic @742,656,96,1
+               generic @742,682,96,1
+               generic @742,708,96,1
+               generic @742,734,96,1
+               generic @742,760,96,1
+               generic @742,786,96,1
+               generic @742,812,96,1
+               generic @742,838,96,1
+               generic @742,864,96,1
+               generic @742,890,96,1
+               generic @744,423,91,24
+                button #calendar-schedule-demo:ev:standup-thu @744,423,91,24 lb="Standup, 09:00–09:30" tab
+                 generic @745,424,3,22
+                 generic @754,424,74,22
+                  text @754,427,74,14 t="Standup"
+               generic @744,735,91,76
+                button #calendar-schedule-demo:ev:launch @744,735,91,76 lb="v0.2 launch, 15:00–16:30" tab
+                 generic @745,736,3,74
+                 generic @754,736,74,74
+                  text @754,739,74,14 t="v0.2 launch"
+                  text @754,753,74,14 t="15:00–16:30"
+              generic @838,360,96,540
+               generic @838,360,1,540
+               generic @838,370,96,1
+               generic @838,396,96,1
+               generic @838,422,96,1
+               generic @838,448,96,1
+               generic @838,474,96,1
+               generic @838,500,96,1
+               generic @838,526,96,1
+               generic @838,552,96,1
+               generic @838,578,96,1
+               generic @838,604,96,1
+               generic @838,630,96,1
+               generic @838,656,96,1
+               generic @838,682,96,1
+               generic @838,708,96,1
+               generic @838,734,96,1
+               generic @838,760,96,1
+               generic @838,786,96,1
+               generic @838,812,96,1
+               generic @838,838,96,1
+               generic @838,864,96,1
+               generic @838,890,96,1
+               generic @840,787,91,76
+                button #calendar-schedule-demo:ev:office @840,787,91,76 lb="Office hours, 16:00–17:30" tab
+                 generic @841,788,3,74
+                 generic @850,788,74,74
+                  text @850,791,74,14 t="Office hours"
+                  text @850,805,74,14 t="16:00–17:30"
+               generic @840,475,91,50
+                button #calendar-schedule-demo:ev:retro @840,475,91,50 lb="Retro, 10:00–11:00" tab
+                 generic @841,476,3,48
+                 generic @850,476,74,48
+                  text @850,479,74,14 t="Retro"
+                  text @850,493,74,14 t="10:00–11:00"
+              generic @934,360,96,540
+               generic @934,360,1,540
+               generic @934,370,96,1
+               generic @934,396,96,1
+               generic @934,422,96,1
+               generic @934,448,96,1
+               generic @934,474,96,1
+               generic @934,500,96,1
+               generic @934,526,96,1
+               generic @934,552,96,1
+               generic @934,578,96,1
+               generic @934,604,96,1
+               generic @934,630,96,1
+               generic @934,656,96,1
+               generic @934,682,96,1
+               generic @934,708,96,1
+               generic @934,734,96,1
+               generic @934,760,96,1
+               generic @934,786,96,1
+               generic @934,812,96,1
+               generic @934,838,96,1
+               generic @934,864,96,1
+               generic @934,890,96,1
+              generic @1030,360,96,540
+               generic @1030,360,1,540
+               generic @1030,370,96,1
+               generic @1030,396,96,1
+               generic @1030,422,96,1
+               generic @1030,448,96,1
+               generic @1030,474,96,1
+               generic @1030,500,96,1
+               generic @1030,526,96,1
+               generic @1030,552,96,1
+               generic @1030,578,96,1
+               generic @1030,604,96,1
+               generic @1030,630,96,1
+               generic @1030,656,96,1
+               generic @1030,682,96,1
+               generic @1030,708,96,1
+               generic @1030,734,96,1
+               generic @1030,760,96,1
+               generic @1030,786,96,1
+               generic @1030,812,96,1
+               generic @1030,838,96,1
+               generic @1030,864,96,1
+               generic @1030,890,96,1
              generic @302,686,52,18
               generic @312.58,686,41.42,18
                text @317.58,688,31.42,14 t="14:15"
