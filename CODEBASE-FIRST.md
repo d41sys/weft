@@ -12,7 +12,7 @@ make check
 
 It runs `fmt`, `lint`, `security`, `test` and `smoke`, in that order, and is what the macOS job of CI runs. Read the exit code of `make` itself (`make check > log 2>&1; echo $?`), not of a pipe behind it.
 
-`make check` proves a change on macOS with CoreText and Metal. It proves nothing about Linux, Windows, the web, iOS or Android: those run only in CI, and their text goldens live in the `portable/` folder below each `tests/snapshots`.
+`make check` proves a change on macOS with CoreText and Metal, and so does CI, which runs nothing else. Nothing checks Linux, Windows, the web, iOS or Android: the code for them, the goldens of the portable text engine (`portable/` below each `tests/snapshots`) and the bundle scripts are unverified until those jobs come back.
 
 ## The seven layers
 
@@ -76,14 +76,13 @@ A test that pins a private value (one colour, one constant) is rewritten to asse
 | 3 | Testing | Unit, script and snapshot tests | No property tests for the parsers and decoders (Markdown, SVG, pictures, clipboard) |
 | 4 | Formal | Four fuzz targets | They never run automatically. No model of the stateful parts (focus, overlays, the frame loop) |
 | 5 | Runtime | `SAFETY` comments on the `unsafe` blocks | Six `debug_assert`s outside tests; invariants are mostly unstated. Nothing checks that an `unsafe` block has its comment |
-| 6 | Feedback | `make check` is the macOS job of CI | The `portable/` goldens are stale, so the Linux and Windows jobs fail. `cargo audit` runs only where it is installed, which makes the local gate and CI differ. `RUSTSEC-2026-0206` (`rustybuzz` unmaintained) is ignored in `deny.toml` until the shaper is replaced |
+| 6 | Feedback | `make check` is the only job of CI, with the same `cargo deny` as on the Mac | No job for Linux, Windows, the web, iOS or Android. When they were removed the web, iOS and Android builds did not compile and the `portable/` goldens were stale. `RUSTSEC-2026-0206` (`rustybuzz` unmaintained) is ignored in `deny.toml` until the shaper is replaced |
 | 7 | Judgment | `AGENTS.md` | No skill for the recurring jobs (regenerating goldens, adding a decoder) |
 
 ## Next, in order
 
-1. Regenerate the `portable/` goldens by the procedure above. `README.md` says the portable text engine runs on macOS with the `portable` feature, and `core/src/script.rs` requires `WEFT_FONTS=bundled` for its goldens; this has not been tried yet.
-2. Give the three unconditional `#[allow(dead_code)]` a `cfg_attr`, checked on the targets that use the code.
-3. Property tests for the Markdown, SVG, picture and clipboard decoders: no panic, and output within the stated bounds, for any input.
-4. Run the fuzz targets on a schedule in CI.
-5. A check that every `unsafe` block has a `// SAFETY:` comment, so that rule leaves `AGENTS.md`.
-6. Install `cargo audit` in the gate, or drop it from the script, so that local and CI run the same tools.
+1. Give the three unconditional `#[allow(dead_code)]` a `cfg_attr`, checked on the targets that use the code.
+2. Property tests for the Markdown, SVG, picture and clipboard decoders: no panic, and output within the stated bounds, for any input.
+3. Run the fuzz targets on a schedule in CI.
+4. A check that every `unsafe` block has a `// SAFETY:` comment, so that rule leaves `AGENTS.md`.
+5. Before a job for another system comes back: make its build compile (`weft-gfx` for the web, `weft-platform` for iOS, `weft-mobile` for Android), and regenerate the `portable/` goldens by the procedure above. `README.md` says the portable text engine runs on macOS with the `portable` feature, and `core/src/script.rs` requires `WEFT_FONTS=bundled` for its goldens; this has not been tried.
