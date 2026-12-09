@@ -2,10 +2,11 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Role, el, icon, row, wrap_row};
+use weft::{Act, Align, Builtin, Cx, El, Key, Role, Track, el, icon, row};
 
+use crate::breakpoint::{Breakpoint, Layout};
 use crate::card::{Card, CardStyle};
-use crate::look::Handler;
+use crate::look::{Handler, quick};
 use crate::typography::{Text, TextInk, TypeSize, TypeWeight};
 
 /// One clickable prompt starter card in a [`PromptGrid`].
@@ -38,11 +39,13 @@ impl PromptCard {
     }
 }
 
-/// Grid of clickable starter prompt tiles.
+/// Grid of clickable starter prompt tiles: equal columns that fill the width, tiles of a row
+/// as tall as each other, one column on a phone. A tile reached by the pointer or the keyboard
+/// shows an arrow at its top end.
 pub struct PromptGrid<S> {
     key: Key,
     cards: Vec<PromptCard>,
-    card_width: f32,
+    columns: usize,
     on_select: Option<Handler<S, String>>,
 }
 
@@ -52,14 +55,14 @@ impl<S: 'static> PromptGrid<S> {
         PromptGrid {
             key: key.into(),
             cards: cards.into_iter().collect(),
-            card_width: 184.0,
+            columns: 2,
             on_select: None,
         }
     }
 
-    /// Sets each tile's width in logical px (default `184.0`).
-    pub fn card_width(mut self, px: f32) -> Self {
-        self.card_width = px.max(130.0);
+    /// How many columns the tiles fill (2 by default); a phone-wide window shows one.
+    pub fn columns(mut self, n: usize) -> Self {
+        self.columns = n.clamp(1, 6);
         self
     }
 
@@ -74,15 +77,22 @@ impl<S: 'static> PromptGrid<S> {
         let t = cx.theme();
         let c = &t.colors;
         let key_str = self.key.as_str().to_string();
+        let columns = if Layout::of(cx).at_most(Breakpoint::Xs) {
+            1
+        } else {
+            self.columns
+        };
 
-        let mut grid = wrap_row()
+        let mut grid = el()
             .key(self.key)
             .role(Role::Group)
             .label("Starter prompts")
             .w_full()
+            .grid(vec![Track::Fr(1.0); columns])
             .gap(t.spacing.s2 + 2.0);
 
         for card in self.cards {
+            let pressable = self.on_select.is_some();
             let mut tile = Card::new()
                 .key(format!("{key_str}:{}", card.id))
                 .style(CardStyle::Sunken)
@@ -90,9 +100,11 @@ impl<S: 'static> PromptGrid<S> {
                 .child(
                     row()
                         .align(Align::Center)
-                        .gap(6.0)
+                        .gap(t.spacing.s2)
+                        .pad_end(if pressable { 18.0 } else { 0.0 })
                         .child(
                             el().size(22.0, 22.0)
+                                .shrink(0.0)
                                 .radius(t.radii.small)
                                 .fill(c.raised)
                                 .border(1.0, c.line)
@@ -119,7 +131,19 @@ impl<S: 'static> PromptGrid<S> {
                 let id = card.id;
                 tile = tile.on_press(card.title, move |s, a| cb(s, a, id.clone()));
             }
-            grid = grid.child(tile.build(cx).gap(6.0).w(self.card_width));
+            let mut tile = tile.build(cx).gap(6.0).min_w(0.0);
+            if pressable {
+                tile = tile.hover_border(c.accent.with_alpha(0.5)).child(
+                    el().absolute()
+                        .top(t.spacing.s3 + 3.0)
+                        .end(t.spacing.s3)
+                        .a11y_hidden(true)
+                        .show_on_hover()
+                        .animate(quick(t))
+                        .child(icon(Builtin::ArrowUpRight).size(14.0).color(c.accent).el()),
+                );
+            }
+            grid = grid.child(tile);
         }
 
         grid
