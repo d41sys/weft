@@ -364,7 +364,7 @@ impl<S: 'static> NumberInput<S> {
             .pad_x(
                 self.size.pad_x(),
                 if self.steppers.is_some() {
-                    3.0
+                    self.size.inset(t).pad(1.0)
                 } else {
                     self.size.pad_x()
                 },

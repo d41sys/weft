@@ -12,8 +12,8 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, Press, Pressing, count_words, held, hover, hover_surface, pop_spring, pressable, quick,
-    snappy, solid_danger_fill, tone_color, tone_ink, tone_tint,
+    Action, Inset, Press, Pressing, count_words, held, hover, hover_surface, pop_spring, pressable,
+    quick, snappy, solid_danger_fill, tone_color, tone_ink, tone_tint,
 };
 
 /// Workflow or repository lifecycle state for [`Tag::workflow`].
@@ -139,6 +139,7 @@ pub struct Tag<S> {
     lead: Option<String>,
     hue: Option<Color>,
     roll: Option<bool>,
+    radius: Option<f32>,
 }
 
 impl<S: 'static> Tag<S> {
@@ -162,6 +163,7 @@ impl<S: 'static> Tag<S> {
             lead: None,
             hue: None,
             roll: None,
+            radius: None,
         }
     }
 
@@ -286,6 +288,13 @@ impl<S: 'static> Tag<S> {
         self
     }
 
+    /// Rounds the tag by `r` px in place of a pill: a tag nested in a frame takes the frame's
+    /// [`Inset::radius`](crate::foundations::Inset), and its remove button stays concentric.
+    pub fn radius(mut self, r: f32) -> Self {
+        self.radius = Some(r);
+        self
+    }
+
     /// With [`Tag::on_remove`], the whole tag is the remove button (keyed as the tag) in place
     /// of a `×` inside it.
     pub fn press_to_remove(mut self, whole: bool) -> Self {
@@ -336,6 +345,9 @@ impl<S: 'static> Tag<S> {
         };
         let inner_remove = self.on_remove.is_some() && !self.press_to_remove;
         let pad = self.size.pad();
+        // A pill unless the frame it sits in says otherwise; the remove button is concentric
+        // with it either way.
+        let pill_r = self.radius.unwrap_or(self.size.height() / 2.0);
         let mut pill = row()
             .h(self.size.height())
             .shrink(0.0)
@@ -348,7 +360,7 @@ impl<S: 'static> Tag<S> {
                 bottom: 0.0,
                 left: if self.lead.is_some() { 3.0 } else { pad },
             })
-            .radius(t.radii.pill)
+            .radius(pill_r)
             .fill(fill)
             .border(1.0, border);
         if let Some(k) = self.key.clone() {
@@ -379,7 +391,7 @@ impl<S: 'static> Tag<S> {
                 .shrink(0.0)
                 .align(Align::Center)
                 .pad_xy(7.0, 0.0)
-                .radius(t.radii.pill)
+                .radius(Inset::fit(self.size.height(), pill_r, self.size.height() - 8.0).radius)
                 .fill(lead_fill)
                 .child(
                     text(lead)
@@ -485,24 +497,48 @@ impl<S: 'static> Tag<S> {
                 .map(|k| format!("{k}:remove"))
                 .unwrap_or_else(|| format!("tag-rm:{}", self.label));
             let side = self.size.height() - 8.0;
-            pill = pill.child(pressable(
-                t,
-                el().key(rm_key)
-                    .role(Role::Button)
-                    .label(name)
-                    .size(side, side)
-                    .shrink(0.0)
-                    .center()
-                    .radius(side / 2.0)
+            let rm_r = Inset::fit(self.size.height(), pill_r, side).radius;
+            let mut rm = el()
+                .key(rm_key.clone())
+                .role(Role::Button)
+                .label(name)
+                .size(side, side)
+                .shrink(0.0)
+                .center()
+                .press(t, Press::Compact)
+                .animate(snappy(t));
+            rm = if rm_r >= 2.0 {
+                // Room for a box concentric with the tag: it lights under the pointer.
+                rm.radius(rm_r)
                     .fill(Color::TRANSPARENT)
                     .hover_fill(hover(t))
                     .pressed_fill(held(t))
-                    .press(t, Press::Compact)
-                    .animate(snappy(t))
                     .child(icon(Builtin::Close).size(side - 6.0).color(ink).el())
-                    .on_press_with(move |s, a| remove(s, a)),
-                false,
-            ));
+            } else {
+                // A box this square in a tag this square would read as a second tag: the ×
+                // darkens instead, and the keyboard's ring goes round the whole tag.
+                if cx.focus_visible() && cx.is_focused(&rm_key) {
+                    pill = pill.border(2.0, c.focus_ring);
+                }
+                let x = |color: Color| icon(Builtin::Close).size(side - 6.0).color(color).el();
+                rm.child(x(c.text_muted)).child(
+                    row()
+                        .absolute()
+                        .start(0.0)
+                        .end(0.0)
+                        .top(0.0)
+                        .bottom(0.0)
+                        .center()
+                        .show_on_hover()
+                        .animate(quick(t))
+                        .child(x(c.text_strong)),
+                )
+            };
+            let mut rm = pressable(t, rm.on_press_with(move |s, a| remove(s, a)), false);
+            if rm_r < 2.0 {
+                rm = rm.focus_ring(Color::TRANSPARENT);
+            }
+            pill = pill.child(rm);
             return pill;
         }
         if let Some(f) = self.on_press {

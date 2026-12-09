@@ -211,10 +211,10 @@ generic @0,0,1100,900
        generic @301,259,758,66
         generic #color-input-tint @301,259,320,36
          generic #color-input-tint:shell @301,259,320,36
-          button #color-input-tint:swatch @308,266,22,22 lb="Open color picker" tab
-          textbox #color-input-tint:input @338,260,229.15,34 lb="Accent tint" v="#F43F5E" sel=[7,7] caret=7 foc tab sc=0,0,0,0 end
-          button #color-input-tint:fmt @575.15,265,38.85,24 lb="Switch color format" tab
-           text @583.15,270.5,22.85,13 t="HEX"
+          button #color-input-tint:swatch @305,263,28,28 lb="Open color picker" tab
+          textbox #color-input-tint:input @341,260,225.45,34 lb="Accent tint" v="#F43F5E" sel=[7,7] caret=7 foc tab sc=0,0,0,0 end
+          button #color-input-tint:fmt @574.45,263,42.55,28 lb="Switch color format" tab
+           text @582.45,269,26.55,16 t="HEX"
         text #color-input-readout @301,307,758,18 t="Tint #F43F5E"
       generic @301,337,758,18
        generic @301,337,758,18

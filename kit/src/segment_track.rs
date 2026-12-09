@@ -6,7 +6,7 @@
 use weft::{Builtin, Color, Cx, El, Justify, Key, Role, col, el, icon, row, text};
 
 use crate::button::ButtonSize;
-use crate::look::{Press, Pressing, held, hover, quick, selection_mark};
+use crate::look::{Inset, Press, Pressing, held, hover, quick, selection_mark};
 
 /// One segment of a [`SegmentTrack`]: its words, a picture before them, and elements of the
 /// app's before and after them (a pinned mark, a close button).
@@ -145,12 +145,13 @@ impl<S: 'static> SegmentTrack<S> {
         let c = &t.colors;
         let key = self.key.as_str().to_string();
         let count = self.segments.len();
-        // One look for every strip of segments: a 3 px rim inside a 1 px line, a 1 px gap
-        // between the segments, and segments whose corners are concentric with the track's.
-        let pad = 3.0;
+        // One look for every strip of segments: a 4 px inset (a 3 px rim inside a 1 px line), a
+        // 1 px gap between the segments, and segments whose corners are concentric with the
+        // track's.
         let gap = 1.0;
         let track_r = t.radii.medium;
-        let cell_r = weft::Radii::nested(track_r, pad + 1.0);
+        let nest = Inset::at(track_r, 4.0);
+        let pad = nest.pad(1.0);
         let cell_h = self.size.height() - 2.0 * pad - 2.0;
         let pill_fill = if t.scheme.is_dark() {
             c.overlay
@@ -213,7 +214,7 @@ impl<S: 'static> SegmentTrack<S> {
                 } else {
                     Justify::Center
                 })
-                .radius(cell_r)
+                .radius(nest.radius)
                 .hover_fill(over)
                 .pressed_fill(down)
                 .press(t, Press::Standard)
@@ -230,7 +231,7 @@ impl<S: 'static> SegmentTrack<S> {
                         .right(0.0)
                         .top(0.0)
                         .bottom(0.0)
-                        .radius(cell_r)
+                        .radius(nest.radius)
                         .fill(pill_fill)
                         .border(1.0, pill_line)
                         .a11y_hidden(true),

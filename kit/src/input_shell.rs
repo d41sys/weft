@@ -1,14 +1,13 @@
 //! [`InputShell`]: the one frame round a field. A [`TextInput`](crate::TextInput), a
 //! [`Textarea`](crate::Textarea), a [`Combobox`](crate::Combobox), a
 //! [`ColorInput`](crate::ColorInput), a [`NumberInput`](crate::NumberInput), the date and time
-//! fields, a [`TagInput`](crate::TagInput) and the cells of an [`InputOtp`](crate::InputOtp) sit
-//! in it, and their inner buttons are [`IconButton`](crate::IconButton)s of
-//! [`InputSize::action`].
+//! fields and a [`TagInput`](crate::TagInput) sit in it, and their inner buttons are
+//! [`IconButton`](crate::IconButton)s of [`InputSize::action`], nested by [`InputSize::inset`].
 
 use weft::{Align, Builtin, Cx, Edges, El, Key, Role, Theme, el, icon, row, text};
 
 use crate::button::ButtonSize;
-use crate::look::{control_border, input_font_size, quick};
+use crate::look::{Inset, control_border, control_border_hover, input_font_size, quick};
 
 /// How high a field is: `32` / `36` / `40` px, the heights of the buttons of the same names.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -33,13 +32,19 @@ impl InputSize {
     }
 
     /// The size of the buttons inside a field of this size: 8 px lower than the field, so they
-    /// sit 3 px from its edges.
+    /// sit 4 px from its outer edge ([`InputSize::inset`]).
     pub fn action(self) -> ButtonSize {
         match self {
             InputSize::Small => ButtonSize::XSmall,
             InputSize::Medium => ButtonSize::Compact,
             InputSize::Large => ButtonSize::Small,
         }
+    }
+
+    /// Where a button of [`InputSize::action`] sits in a field of this size: as far in from the
+    /// end as from the top and the bottom, its corners concentric with the field's.
+    pub fn inset(self, t: &Theme) -> Inset {
+        Inset::fit(self.height(), t.radii.medium, self.action().height())
     }
 
     pub(crate) fn pad_x(self) -> f32 {
@@ -93,6 +98,7 @@ pub struct InputShell<S> {
     read_only: bool,
     multiline: bool,
     pad: Option<(f32, f32)>,
+    pad_y: Option<f32>,
     gap: f32,
     leading: Option<Builtin>,
     lead: Option<El<S>>,
@@ -124,6 +130,7 @@ impl<S: 'static> InputShell<S> {
             read_only: false,
             multiline: false,
             pad: None,
+            pad_y: None,
             gap: 6.0,
             leading: None,
             lead: None,
@@ -197,10 +204,17 @@ impl<S: 'static> InputShell<S> {
         self
     }
 
-    /// The room before and after what is in the frame, in px (the size's room before, and 3 px
-    /// after when there are buttons, unless told otherwise).
+    /// The room before and after what is in the frame, in px (the size's room before, and the
+    /// room of [`InputSize::inset`] after when there are buttons, unless told otherwise).
     pub fn pad_x(mut self, start: f32, end: f32) -> Self {
         self.pad = Some((start, end));
+        self
+    }
+
+    /// The room above and below what is in a [`InputShell::multiline`] frame, in px, inside its
+    /// line (6 px unless told otherwise).
+    pub fn pad_y(mut self, px: f32) -> Self {
+        self.pad_y = Some(px);
         self
     }
 
@@ -242,15 +256,16 @@ impl<S: 'static> InputShell<S> {
         self
     }
 
-    /// Appends a button (an [`IconButton`](crate::IconButton) of [`InputSize::action`]) or a
-    /// picture after what is typed.
+    /// Appends a button (an [`IconButton`](crate::IconButton) or a [`Button`](crate::Button) of
+    /// [`InputSize::action`]) or a picture after what is typed. The frame rounds it by
+    /// [`InputSize::inset`], so its corners are concentric with the frame's.
     pub fn trailing(mut self, el: El<S>) -> Self {
         self.trailing.push(el);
         self
     }
 
     /// An element of the app's after the suffix, set off by a line (a copy button, a unit
-    /// picker).
+    /// picker), nested by [`InputSize::inset`] like a trailing button.
     pub fn addon(mut self, el: El<S>) -> Self {
         self.addon = Some(el);
         self
@@ -272,11 +287,7 @@ impl<S: 'static> InputShell<S> {
                 .key
                 .as_ref()
                 .is_none_or(|k| cx.focus_within(k.as_str()));
-        let deep = if t.scheme.is_dark() {
-            c.text_muted
-        } else {
-            c.text_faint
-        };
+        let deep = control_border_hover(t);
         let (line, line_w) = if self.invalid {
             (c.danger, if ring { 2.0 } else { 1.0 })
         } else if ring {
@@ -294,17 +305,18 @@ impl<S: 'static> InputShell<S> {
             c.raised
         };
         let h = self.size.height();
+        let nest = self.size.inset(t);
         let pad_start = self.size.pad_x();
         let (pad_start, pad_end) = self.pad.unwrap_or((
             pad_start,
             if self.trailing.is_empty() {
                 pad_start
             } else {
-                3.0
+                nest.pad(1.0)
             },
         ));
         let pad_y = if self.multiline {
-            t.spacing.s1 + 2.0 - give
+            self.pad_y.unwrap_or(t.spacing.s1 + 2.0) - give
         } else {
             0.0
         };
@@ -332,7 +344,11 @@ impl<S: 'static> InputShell<S> {
                     .shrink(0.0),
             );
         }
-        inner = inner.children(self.body).children(self.trailing);
+        inner = inner.children(self.body).children(
+            self.trailing
+                .into_iter()
+                .map(|button| button.radius(nest.radius)),
+        );
 
         let has_cells = self.lead.is_some()
             || self.prefix.is_some()
@@ -367,7 +383,12 @@ impl<S: 'static> InputShell<S> {
                 if has_suffix {
                     frame = frame.child(rule());
                 }
-                frame = frame.child(row().pad_xy(3.0, 0.0).center().child(extra));
+                frame = frame.child(
+                    row()
+                        .pad_xy(nest.pad(1.0), 0.0)
+                        .center()
+                        .child(extra.radius(nest.radius)),
+                );
             }
             frame
         } else {

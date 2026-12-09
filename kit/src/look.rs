@@ -66,12 +66,19 @@ pub(crate) fn overlay_border(t: &Theme) -> Color {
     }
 }
 
-/// Applies the canonical floating overlay surface (`c.raised`, theme overlay border, `radii.medium`,
-/// and standard popover enter/exit transitions).
+/// The corner of every floating surface: rounder than the controls under it, so what sits
+/// inside at a small inset still has room to curve with it.
+pub(crate) fn overlay_radius(t: &Theme) -> f32 {
+    t.radii.large
+}
+
+/// Applies the canonical floating overlay surface (`c.raised`, theme overlay border,
+/// `radii.large`, and standard popover enter/exit transitions). What sits inside takes its
+/// corners from the surface's by [`Inset`].
 pub(crate) fn overlay_surface<S>(t: &Theme, el: El<S>) -> El<S> {
     el.fill(t.colors.raised)
         .border(1.0, overlay_border(t))
-        .radius(t.radii.medium)
+        .radius(overlay_radius(t))
         .enter(popover_enter(t))
         .exit(popover_exit(t))
 }
@@ -160,6 +167,41 @@ pub(crate) fn expand_row<S>(row: El<S>, unfold: Option<f32>) -> El<S> {
     match unfold {
         Some(dy) => row.enter(Transition::fade(expand_spring()).offset(0.0, -dy)),
         None => row,
+    }
+}
+
+/// The one rule for a button, pill or cell nested in a framed container (a field's trailing
+/// button, a segment in its track, a menu in its bar, a send button in its composer): it sits
+/// [`Inset::gap`] px in from the frame's outer edge on every side it is near (top, bottom,
+/// start and end), and its corners are [`Inset::radius`], `Radii::nested(frame radius, gap)`,
+/// so the two curves share a centre.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Inset {
+    /// From the frame's outer edge, its line included, to the nested element, on every side.
+    pub gap: f32,
+    /// The corner radius of the nested element.
+    pub radius: f32,
+}
+
+impl Inset {
+    /// An element `inner` px high, centred in a frame `frame` px high whose corners are
+    /// `frame_r`: the gap is the room left above (and below) it.
+    pub fn fit(frame: f32, frame_r: f32, inner: f32) -> Inset {
+        Inset::at(frame_r, ((frame - inner) / 2.0).max(0.0))
+    }
+
+    /// An element `gap` px in from the edge of a frame whose corners are `frame_r`.
+    pub fn at(frame_r: f32, gap: f32) -> Inset {
+        Inset {
+            gap,
+            radius: weft::Radii::nested(frame_r, gap),
+        }
+    }
+
+    /// The padding a frame with a `line` px line puts inside it, so what it holds sits at the
+    /// gap.
+    pub fn pad(self, line: f32) -> f32 {
+        (self.gap - line).max(0.0)
     }
 }
 
@@ -324,6 +366,36 @@ pub(crate) fn control_border(t: &Theme) -> Color {
     } else {
         t.colors.line_strong
     }
+}
+
+/// The border of a form control under the pointer (or pressed into): one step deeper than
+/// [`control_border`], at the same width.
+pub(crate) fn control_border_hover(t: &Theme) -> Color {
+    if t.scheme.is_dark() {
+        t.colors.text_muted
+    } else {
+        t.colors.text_faint
+    }
+}
+
+/// Hidden characters as `count` drawn dots `size` px across in `ink`. A font's bullet sits on its
+/// baseline, below the middle of the line; these sit on the middle, level with an icon or a
+/// caret beside them.
+pub fn mask_dots<S>(t: &Theme, count: usize, size: f32, ink: Color) -> El<S> {
+    let dot = || {
+        weft::el()
+            .size(size, size)
+            .shrink(0.0)
+            .radius(t.radii.pill)
+            .fill(ink)
+    };
+    (0..count).fold(
+        weft::row()
+            .gap((size * 0.6).round())
+            .align(weft::Align::Center)
+            .shrink(0.0),
+        |dots, _| dots.child(dot()),
+    )
 }
 
 /// Subtle fade-and-zoom entrance animation for popovers and menus.

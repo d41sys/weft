@@ -608,7 +608,7 @@ pub mod foundations {
     pub use crate::headless::{DisclosureState, ListNav, RovingAxis, RovingFocus, RovingOutcome};
     pub use crate::icon_provider::IconProvider;
     pub use crate::look::{
-        Press, Pressing, Travel, hover_veil, popover_enter, popover_exit, selection_mark,
+        Inset, Press, Pressing, Travel, hover_veil, popover_enter, popover_exit, selection_mark,
         switch_in, tone_ink,
     };
     pub use crate::selection::Selection;

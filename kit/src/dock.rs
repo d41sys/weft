@@ -3,12 +3,12 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, el, icon, row};
+use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, el, icon, row};
 
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::look::{
-    Action, Press, Pressing, held_surface, hover_surface, pressable, quick, slip_spring,
+    Action, Inset, Press, Pressing, held_surface, hover_surface, pressable, quick, slip_spring,
 };
 use crate::tag::Tag;
 
@@ -95,7 +95,10 @@ impl<S: 'static> Dock<S> {
         let t = cx.theme();
         let c = &t.colors;
 
+        // The tiles sit as far in from the dock's top and bottom as from its ends, their corners
+        // concentric with the dock's; between tiles the gap is tighter.
         let dock_r = t.radii.large + 4.0;
+        let nest = Inset::at(dock_r, t.spacing.s2 + 1.0);
         let mut bar = row()
             .key(self.key.clone())
             .role(Role::Navigation)
@@ -103,7 +106,7 @@ impl<S: 'static> Dock<S> {
             .shrink(0.0)
             .align(Align::Center)
             .gap(6.0)
-            .pad(t.spacing.s2)
+            .pad(nest.pad(1.0))
             .fill(c.raised)
             .border(1.0, c.line)
             .radius(dock_r);
@@ -126,7 +129,7 @@ impl<S: 'static> Dock<S> {
                 .size(self.tile_size, self.tile_size)
                 .shrink(0.0)
                 .center()
-                .radius(weft::Radii::nested(dock_r, t.spacing.s2 + 1.0))
+                .radius(nest.radius)
                 .fill(tile_bg)
                 .hover_fill(hover_surface(t, tile_bg))
                 .pressed_fill(held_surface(t, tile_bg))
@@ -156,28 +159,34 @@ impl<S: 'static> Dock<S> {
                 );
             }
 
+            // The dot of an open app sits in the room under its tile, so the tile stays as far
+            // in from the dock's bottom as from its other sides.
+            let dot = 4.0;
+            tile = tile.child(
+                row()
+                    .absolute()
+                    .start(0.0)
+                    .end(0.0)
+                    .bottom(-(nest.pad(1.0) + dot) / 2.0)
+                    .h(dot)
+                    .center()
+                    .a11y_hidden(true)
+                    .child(
+                        el().size(dot, dot)
+                            .radius(t.radii.pill)
+                            .fill(if item.active {
+                                c.accent
+                            } else {
+                                Color::TRANSPARENT
+                            })
+                            .animate(quick(t)),
+                    ),
+            );
+
             if let Some(f) = item.on_press {
                 tile = tile.on_press_with(move |s, a| f(s, a));
             }
-            let tile = pressable(t, tile, false);
-
-            let dot = el()
-                .size(4.0, 4.0)
-                .radius(t.radii.pill)
-                .fill(if item.active {
-                    c.accent
-                } else {
-                    Color::TRANSPARENT
-                })
-                .animate(quick(t));
-
-            bar = bar.child(
-                col()
-                    .align(Align::Center)
-                    .gap(t.spacing.s1)
-                    .child(tile)
-                    .child(dot),
-            );
+            bar = bar.child(pressable(t, tile, false));
         }
 
         bar

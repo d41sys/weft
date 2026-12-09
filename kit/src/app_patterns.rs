@@ -18,10 +18,10 @@ use crate::choice::Tone;
 use crate::containers::RollingText;
 use crate::data_theme::{DataMode, series_color};
 use crate::divider::Divider;
-use crate::input_shell::InputShell;
+use crate::input_shell::{InputShell, InputSize};
 use crate::look::{
-    Action, Handler, held, hover, input_font_size, pressable, quick, reveal_slip, selected_fill,
-    selection_mark, slip_spring, tone_color, tone_ink, tone_tint,
+    Action, Handler, Inset, Press, Pressing, held, hover, input_font_size, pressable, quick,
+    reveal_slip, selected_fill, selection_mark, slip_spring, tone_color, tone_ink, tone_tint,
 };
 use crate::persona::derive_initials;
 use crate::segment_track::{Segment, SegmentTrack};
@@ -691,7 +691,7 @@ impl<S: 'static> CommentThread<S> {
         } else {
             ButtonVariant::Outline
         })
-        .size(ButtonSize::XSmall)
+        .size(InputSize::Medium.action())
         .disabled(!can_send);
         if can_send && let Some(cb) = self.on_submit {
             send_btn = send_btn.on_press(move |s, a| cb(s, a));
@@ -699,7 +699,6 @@ impl<S: 'static> CommentThread<S> {
 
         let composer = InputShell::new()
             .focused(reply_focused)
-            .pad_x(10.0, 5.0)
             .gap(6.0)
             .child(reply_field)
             .trailing(send_btn.build(cx))
@@ -1307,7 +1306,7 @@ impl<S: 'static> NavigationRail<S> {
         // that holds it `RAIL_PAD` in past its 1 px border; the tile of the chosen one carries a
         // mark that slides to the next one chosen.
         let rail_radius = t.radii.large;
-        let tile_radius = weft::Radii::nested(rail_radius, RAIL_PAD + 1.0);
+        let tile_radius = Inset::at(rail_radius, RAIL_PAD + 1.0).radius;
         let build_item = |it: RailItem| {
             let on = it.id == self.active;
             let ink = if on { c.text_strong } else { c.text_muted };

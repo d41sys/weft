@@ -12,8 +12,8 @@ use weft::{
 
 use crate::choice::Tone;
 use crate::look::{
-    Action, Press, Pressing, held, held_surface, hover, hover_selected, hover_surface, pop_spring,
-    pressable, quick, selected_fill, slip_spring, solid_danger_fill, tone_ink,
+    Action, Inset, Press, Pressing, held, held_surface, hover, hover_selected, hover_surface,
+    pop_spring, pressable, quick, selected_fill, slip_spring, solid_danger_fill, tone_ink,
 };
 use crate::progress::Spinner;
 
@@ -324,7 +324,7 @@ impl<S: 'static> Parts<S> {
             Some(at) => {
                 // Inside the strip's line, when the variant has one.
                 let line = if skin.border.is_some() { 1.0 } else { 0.0 };
-                let r = weft::Radii::nested(self.size.radius(t), line);
+                let r = Inset::at(self.size.radius(t), line).radius;
                 b.h_full().radius_corners(match at {
                     Joined::First => [r, 0.0, 0.0, r],
                     Joined::Last => [0.0, r, r, 0.0],
@@ -548,14 +548,18 @@ impl<S: 'static> Button<S> {
         } else if let Some(g) = self.glyph {
             b = b.child(self.parts.glyph(g, skin.ink));
         }
-        let mut words = text(self.parts.label.clone())
-            .font_size(size.text(t))
-            .weight(t.text.weight.medium)
-            .color(skin.ink);
-        if self.mono {
-            words = words.family(Family::Mono);
+        // A button whose words are empty (its lead says it all) draws none, so no gap is left
+        // for them.
+        if !self.parts.label.is_empty() {
+            let mut words = text(self.parts.label.clone())
+                .font_size(size.text(t))
+                .weight(t.text.weight.medium)
+                .color(skin.ink);
+            if self.mono {
+                words = words.family(Family::Mono);
+            }
+            b = b.child(words);
         }
-        b = b.child(words);
         match self.trailing {
             Some(g) => b.child(icon(g).size(size.glyph()).color(skin.ink).el()),
             None => b,

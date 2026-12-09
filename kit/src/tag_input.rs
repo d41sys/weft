@@ -5,7 +5,7 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Color, Cx, El, Key, KeyEvent, text_field, wrap_row};
 
-use crate::input_shell::InputShell;
+use crate::input_shell::{InputShell, InputSize};
 use crate::look::Handler;
 use crate::tag::{Tag, TagSize};
 
@@ -82,13 +82,19 @@ impl<S: 'static> TagInput<S> {
         let focused = !self.disabled && cx.focus_within(self.key.as_str());
         let tag_count = self.tags.len();
 
-        let mut inner = wrap_row().w_full().align(Align::Center).gap(6.0);
+        // The tags sit as far in from the frame as a field's buttons, on every side, their
+        // corners concentric with it.
+        let size = InputSize::Medium;
+        let nest = size.inset(t);
+        let chip_h = TagSize::Large.height();
+        let mut inner = wrap_row().w_full().align(Align::Center).gap(nest.gap);
         for (i, tag) in self.tags.into_iter().enumerate() {
             let mut chip = Tag::new(tag)
-                .size(TagSize::Medium)
+                .size(TagSize::Large)
+                .radius(nest.radius)
                 .key(format!("{}:tag:{i}", self.key));
             if !self.disabled
-                && let Some(ref on_remove) = self.on_remove
+                && let Some(on_remove) = &self.on_remove
             {
                 let f = Rc::clone(on_remove);
                 chip = chip.on_remove(move |s, a| f(s, a, i));
@@ -102,7 +108,8 @@ impl<S: 'static> TagInput<S> {
             .placeholder(&self.placeholder)
             .min_w(84.0)
             .grow(1.0)
-            .h(24.0)
+            .h(chip_h)
+            .pad_xy(t.spacing.s2 - nest.gap, 0.0)
             .align(Align::Center)
             .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
@@ -164,7 +171,8 @@ impl<S: 'static> TagInput<S> {
             .multiline(true)
             .focused(focused)
             .disabled(self.disabled)
-            .pad_x(6.0, 6.0)
+            .pad_x(nest.pad(1.0), nest.pad(1.0))
+            .pad_y(nest.pad(1.0))
             .child(inner)
             .build(cx)
             .w_full()

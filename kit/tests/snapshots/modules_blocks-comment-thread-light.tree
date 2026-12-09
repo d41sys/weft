@@ -290,8 +290,8 @@ generic @0,0,1100,900
            generic @441.18,389.5,7.32,15
             text #thread:rx:check:words:4 @441.18,390.5,7.32,13 t="4"
          generic @314,419,494,36
-          textbox #thread:reply @325,420,447,34 lb="Reply" v="" ph="Write a reply…" tab sc=0,0,0,0 end
-          button #thread:send @778,425,24,24 lb="Send" dis
+          textbox #thread:reply @326,420,444,34 lb="Reply" v="" ph="Write a reply…" tab sc=0,0,0,0 end
+          button #thread:send @776,423,28,28 lb="Send" dis
            image @783,430,14,14 deco dis
       generic @301,480,758,18
        generic @301,480,758,18
@@ -325,8 +325,8 @@ generic @0,0,1100,900
             text @375.04,716,36.09,13 t="2d ago"
            text @348,731,460,13 t="Fixed in #212."
          generic @314,754,494,36
-          textbox #thread-resolved:reply @325,755,447,34 lb="Reply" v="" ph="Write a reply…" tab sc=0,0,0,0 end
-          button #thread-resolved:send @778,760,24,24 lb="Send" dis
+          textbox #thread-resolved:reply @326,755,444,34 lb="Reply" v="" ph="Write a reply…" tab sc=0,0,0,0 end
+          button #thread-resolved:send @776,758,28,28 lb="Send" dis
            image @783,765,14,14 deco dis
       generic #comment-thread-resolved:code @301,815,758,36
        button #comment-thread-resolved:code:header @301,815,758,36 lb="Code" tab

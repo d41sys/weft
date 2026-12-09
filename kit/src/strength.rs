@@ -5,9 +5,9 @@ use std::rc::Rc;
 
 use weft::{Act, Align, Builtin, Cx, El, Key, col, el, icon, row, text};
 
-use crate::button::{Button, ButtonSize, ButtonVariant};
+use crate::button::{Button, ButtonSize, ButtonVariant, skin};
 use crate::choice::Tone;
-use crate::look::{Action, gentle, tone_color};
+use crate::look::{Action, gentle, mask_dots, tone_color};
 
 /// Evaluated password strength summary.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -195,6 +195,9 @@ impl PasswordStrength {
     }
 }
 
+/// How many dots stand for a hidden secret, whatever its length.
+const MASK_DOTS: usize = 12;
+
 /// Click-to-reveal redacted text or secret token pill (`Spoiler`): a toggle named by its label,
 /// on while the secret shows.
 pub struct Spoiler<S> {
@@ -238,20 +241,33 @@ impl<S: 'static> Spoiler<S> {
 
     /// Builds the spoiler pill element.
     pub fn build(self, cx: &Cx) -> El<S> {
-        let (shown, glyph, variant) = if self.revealed {
-            (self.secret, Builtin::EyeOff, ButtonVariant::Outline)
+        let t = cx.theme();
+        let size = ButtonSize::Small;
+        let mut pill = if self.revealed {
+            Button::new(self.key, self.secret)
+                .variant(ButtonVariant::Outline)
+                .icon(Builtin::EyeOff)
+                .mono(self.mono)
         } else {
-            (
-                "••••••••••••".to_string(),
-                Builtin::Eye,
-                ButtonVariant::Secondary,
+            // The mask is drawn, not typed, so it sits on the middle of the line, level with
+            // the eye.
+            let variant = ButtonVariant::Secondary;
+            let ink = skin(t, variant, false).ink;
+            let dots = mask_dots(t, MASK_DOTS, 5.0, ink).key(format!("{}:mask", self.key));
+            let eye = icon(Builtin::Eye)
+                .size(size.glyph())
+                .color(ink)
+                .el()
+                .key(format!("{}:eye", self.key));
+            Button::new(self.key, "").variant(variant).lead(
+                row()
+                    .align(Align::Center)
+                    .gap(size.gap(t))
+                    .child(eye)
+                    .child(dots),
             )
-        };
-        let mut pill = Button::new(self.key, shown)
-            .variant(variant)
-            .size(ButtonSize::Small)
-            .icon(glyph)
-            .mono(self.mono);
+        }
+        .size(size);
         if let Some(f) = self.on_toggle {
             pill = pill.on_press(move |s, a| f(s, a));
         }
