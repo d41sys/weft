@@ -713,8 +713,14 @@ impl RuntimeCore {
                 Event::Open(targets) => {
                     if let Some(handler) = self.shell.on_open.clone() {
                         self.act(|s, a| {
+                            // The view runs again unless every run said it changed nothing.
+                            let mut unchanged = true;
                             for target in &targets {
                                 handler(s, a, target);
+                                unchanged &= a.take_kept();
+                            }
+                            if unchanged {
+                                a.view_unchanged();
                             }
                         });
                     }
@@ -729,11 +735,18 @@ impl RuntimeCore {
                         continue;
                     }
                     self.act(|s, a| {
+                        // The view runs again unless every handler said it changed nothing.
+                        let mut unchanged = true;
                         if let Some(all) = all {
                             all(s, a, &event);
+                            unchanged &= a.take_kept();
                         }
                         if click && let Some(one) = one {
                             one(s, a, &event.id);
+                            unchanged &= a.take_kept();
+                        }
+                        if unchanged {
+                            a.view_unchanged();
                         }
                     });
                 }
