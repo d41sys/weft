@@ -255,12 +255,12 @@ generic @0,0,1100,900
       generic @301,277,758,389
        generic @301,277,758,389
         region #kanban-board-main @301,277,758,363 lb="Release board"
-         generic #kanban-board-main:lane:0 @301,277,244.67,363
+         list #kanban-board-main:lane:0 @301,277,244.67,363
           generic @312,288,222.67,20
            status @314,291,14,14 lb="To do"
             generic @314,291,14,14
              generic @317,294,8,8
-           text @334,291.5,167.8,13 t="To do"
+           text #kanban-board-main:title:0 @334,291.5,167.8,13 t="To do"
            generic @507.8,288,24.86,20
             text @516.8,291.5,6.86,13 t="2"
           listitem #kanban-board-main:card:k2 @312,316,222.67,83 lb="Fix the gutter width" tab
@@ -279,15 +279,15 @@ generic @0,0,1100,900
           button #kanban-board-main:add:0 @312,597,222.67,32 lb="Add card" tab
            image @385.4,606,14,14 deco
            text @405.4,605,55.87,16 t="Add card"
-         generic #kanban-board-main:lane:1 @557.67,277,244.67,363
+         list #kanban-board-main:lane:1 @557.67,277,244.67,363
           generic @568.67,288,222.67,20
            status @570.67,291,14,14 lb="In progress"
             generic @570.67,291,14,14
              generic @573.67,294,8,8
-           text @590.67,291.5,157.14,13 t="In progress"
+           text #kanban-board-main:title:1 @590.67,291.5,157.14,13 t="In progress"
            generic @753.8,288,35.53,20
             text @762.8,291.5,17.53,13 t="3/2"
-          listitem #kanban-board-main:card:k1 @568.67,316,222.67,83 lb="Write the map page" tab
+          listitem #kanban-board-main:card:k1 @568.67,316,222.67,83 lb="Write the map page" foc tab
            text @579.67,327,200.67,13 t="k1"
            text @579.67,346,200.67,16 t="Write the map page"
            generic @579.67,368,200.67,20
@@ -319,12 +319,12 @@ generic @0,0,1100,900
           button #kanban-board-main:add:1 @568.67,597,222.67,32 lb="Add card" tab
            image @642.06,606,14,14 deco
            text @662.06,605,55.87,16 t="Add card"
-         generic #kanban-board-main:lane:2 @814.33,277,244.67,363
+         list #kanban-board-main:lane:2 @814.33,277,244.67,363
           generic @825.33,288,222.67,20
            status @827.33,291,14,14 lb="Done"
             generic @827.33,291,14,14
              generic @830.33,294,8,8
-           text @847.33,291.5,169.31,13 t="Done"
+           text #kanban-board-main:title:2 @847.33,291.5,169.31,13 t="Done"
            generic @1022.64,288,23.36,20
             text @1031.64,291.5,5.36,13 t="1"
           listitem #kanban-board-main:card:k4 @825.33,316,222.67,83 lb="Catalog tests" tab

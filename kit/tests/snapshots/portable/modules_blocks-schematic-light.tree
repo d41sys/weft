@@ -271,26 +271,26 @@ generic @0,0,1100,900 hov
            list #schematic-main:parts @311.5,272.5,640,320 lb="Cooling loop" hov
             button #schematic-main:part:tank @351.5,352.5,80,160 lb="Feed tank" ck=false tab
              text @365.72,424.5,51.55,16 t="Feed tank"
+             generic #schematic-main:port:0 @428,429,7,7
             generic #schematic-main:ring:pump @508.5,389.5,86,86
             button #schematic-main:part:pump @511.5,392.5,80,80 lb="P-101" ck tab
              text @537.52,424.5,27.97,16 t="P-101"
+             generic #schematic-main:port:1 @508,429,7,7
+             generic #schematic-main:port:2 @588,429,7,7
             generic @511.5,474.5,120,16
              text @511.5,474.5,120,16 t="1450 rpm"
             generic #schematic-main:ring:hx @668.5,349.5,126,86
             button #schematic-main:part:hx @671.5,352.5,120,80 lb="Exchanger" ck hov tab
              text @703.56,384.5,55.89,16 t="Exchanger" hov
+             generic #schematic-main:port:3 @668,389,7,7
+             generic #schematic-main:port:4 @728,429,7,7
             generic @671.5,434.5,120,16
              text @671.5,434.5,120,16 t="Outlet 86 °C"
             button #schematic-main:part:valve @671.5,472.5,80,40 lb="V-12" ck=false tab
              text @699.68,484.5,23.65,16 t="V-12"
+             generic #schematic-main:port:5 @708,469,7,7
             generic @671.5,514.5,120,16
              text @671.5,514.5,120,16 t="Stuck closed"
-            generic #schematic-main:port:0 @428,429,7,7
-            generic #schematic-main:port:1 @508,429,7,7
-            generic #schematic-main:port:2 @588,429,7,7
-            generic #schematic-main:port:3 @668,389,7,7
-            generic #schematic-main:port:4 @728,429,7,7
-            generic #schematic-main:port:5 @708,469,7,7
             generic @822.5,303.5,18,18
              text @829.13,304.5,4.74,16 t="1"
          generic #schematic-main:title @834.71,601.5,117.79,92
