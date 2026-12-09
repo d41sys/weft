@@ -1,6 +1,6 @@
 //! [`CountFx`]: a number that counts to its value.
 
-use weft::{Align, Cx, El, Key, Role, el, row, text};
+use weft::{Align, Cx, Direction, El, Key, Role, el, row, text};
 
 use super::clock::{ClockGet, FRAME, FxClock, drive, ease_out_cubic};
 use crate::RollingText;
@@ -186,21 +186,31 @@ impl<S: 'static> CountFx<S> {
         } else {
             self.value.abs()
         };
-        let mut figures = cx.number(widest, self.decimals);
-        if self.value < 0.0 || (counting && self.from < 0.0) {
-            figures.insert(0, '-');
-        }
+        let figures = cx.number(widest, self.decimals);
+        // The sign is that of the value on screen; a count that crosses zero keeps a blank slot
+        // for it so the figures hold still.
+        let signed = self.value < 0.0 || (counting && self.from < 0.0);
         let scale = 10f64.powi(self.decimals as i32);
         let scaled = shown.abs() * scale;
         let k = self.key.as_str().to_owned();
 
+        // Figures run left to right in any window.
         let mut body = row()
             .key(self.key.clone())
             .role(Role::Text)
             .label(final_text)
+            .dir(Direction::Ltr)
             .align(Align::Center);
         if !self.prefix.is_empty() {
             body = body.child(glyph(self.prefix.clone()));
+        }
+        if signed {
+            body = body.child(
+                el().h(cell)
+                    .center()
+                    .opacity(if shown < 0.0 { 1.0 } else { 0.0 })
+                    .child(glyph("-".into())),
+            );
         }
         let mut place = figures.chars().filter(char::is_ascii_digit).count() as u32;
         for ch in figures.chars() {

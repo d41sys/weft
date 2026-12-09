@@ -135,9 +135,12 @@ impl ShineFx {
         if !self.playing || cx.reduced_motion() {
             return out.child(glyphs(light));
         }
-        // The line is measured by its letters: a little wider than it is, so the band always
-        // leaves it before it rests.
-        let wide = self.text.chars().count() as f32 * sz * 0.5 + sz * 0.5;
+        // The view cannot measure the line, so the mask is made for the widest it can be: a
+        // full em a letter (capitals, wide and CJK glyphs) at the text scale, and one more. The
+        // mask covers it at every point of a pass, and the band always leaves it before it
+        // rests; on a narrower line the band only crosses more of nothing.
+        let em = sz * cx.text_scale().max(1.0);
+        let wide = self.text.chars().count() as f32 * em + em;
         let run = shine_run(wide, self.band * sz * 0.8);
         let rtl = cx.direction() == Some(weft::Direction::Rtl);
         let at = |f: f32| if rtl { 1.0 - f } else { f };

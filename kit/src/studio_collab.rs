@@ -702,8 +702,9 @@ impl<S: 'static> Scrubber<S> {
                     let forward = match ev.key.as_str() {
                         "ArrowLeft" => false,
                         "ArrowRight" => true,
-                        "PageUp" => return seek(&cb_k, s, a, ph - dur * 0.1, dur),
-                        "PageDown" => return seek(&cb_k, s, a, ph + dur * 0.1, dur),
+                        // As on any slider, Page Up increases.
+                        "PageUp" => return seek(&cb_k, s, a, ph + dur * 0.1, dur),
+                        "PageDown" => return seek(&cb_k, s, a, ph - dur * 0.1, dur),
                         "Home" => return seek(&cb_k, s, a, 0.0, dur),
                         "End" => return seek(&cb_k, s, a, dur, dur),
                         _ => return false,

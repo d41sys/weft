@@ -7,7 +7,9 @@ use std::ops::Range;
 use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
-use weft::{Cx, El, Family, Key, Role, ScrollState, el, list, row, text, wrap_row};
+use weft::{Cx, El, Family, Key, Role, el, list, text, wrap_row};
+
+use super::clock::letter_row;
 
 use crate::choice::Tone;
 use crate::look::tone_ink;
@@ -36,10 +38,17 @@ enum RevealSplit {
     Letters,
 }
 
-/// Seconds the piece at `index` waits before it comes in, `step` after the one before; from
-/// the fortieth on they all wait as long, so a long line does not keep the reader waiting.
+/// The longest the pieces of one reveal wait after the first, in seconds: with the piece's own
+/// time the whole reveal stays within about 0.8 s.
+const SPREAD: f32 = 0.3;
+
+/// Seconds the piece at `index` waits, `step` after the one before, up to 0.3 s.
 pub fn reveal_stagger(step: f32, index: usize) -> f32 {
-    step.max(0.0) * index.min(40) as f32
+    (step.max(0.0) * index as f32).min(SPREAD)
+}
+
+fn stagger_step(step: f32, count: usize) -> f32 {
+    step.min(SPREAD / count.saturating_sub(1).max(1) as f32)
 }
 
 /// What a [`RevealFx`] reveals.
@@ -134,7 +143,7 @@ impl<S: 'static> RevealFx<S> {
         self
     }
 
-    /// Seconds between one piece of [`RevealFx::text`] and the next (default `0.06` a word,
+    /// Seconds between one piece of [`RevealFx::text`] and the next (default `0.05` a word,
     /// `0.025` a letter).
     pub fn stagger(mut self, seconds: f32) -> Self {
         self.stagger = Some(seconds.clamp(0.0, 1.0));
@@ -191,8 +200,14 @@ impl<S: 'static> RevealFx<S> {
                     .map_or(t.colors.text_strong, |tone| tone_ink(t, tone));
                 let lift = (sz * 0.72).round().max(self.offset.min(sz));
                 let letters = self.split == RevealSplit::Letters;
-                let step = self.stagger.unwrap_or(if letters { 0.025 } else { 0.06 });
+                let step = self.stagger.unwrap_or(if letters { 0.025 } else { 0.05 });
                 let seconds = self.duration * 0.8;
+                let pieces = if letters {
+                    line.chars().filter(|c| !c.is_whitespace()).count()
+                } else {
+                    line.split_whitespace().count()
+                };
+                let step = stagger_step(step, pieces);
                 let mono = self.mono;
                 let glyphs = |s: String| {
                     let g = text(s).font_size(sz).weight(weight).color(color);
@@ -219,7 +234,8 @@ impl<S: 'static> RevealFx<S> {
                 let mut n = 0;
                 for word in line.split_whitespace() {
                     if letters {
-                        let mut run = row();
+                        // The letters of a word run the way the word reads.
+                        let mut run = letter_row(word);
                         for ch in word.chars() {
                             run = run.child(piece(n, glyphs(ch.to_string())));
                             n += 1;
@@ -236,19 +252,22 @@ impl<S: 'static> RevealFx<S> {
     }
 }
 
-/// How an element of `style` comes in over `seconds` from `offset` px below, after `delay`.
-fn enter_of(style: RevealStyle, seconds: f32, offset: f32, delay: f32) -> Transition {
+/// Where an element of `style` starts out from before it comes in: px below its place and its
+/// scale.
+fn hidden_pose(style: RevealStyle, offset: f32) -> (f32, f32) {
     match style {
-        RevealStyle::Slide => {
-            Transition::fade(Motion::spring_bouncy(seconds, 0.04).delay(delay)).offset(0.0, offset)
-        }
-        RevealStyle::Focus => Transition::fade(Motion::ease(seconds).delay(delay))
-            .scale(0.94)
-            .offset(0.0, offset * 0.25),
-        RevealStyle::Blur => Transition::fade(Motion::ease(seconds * 1.2).delay(delay))
-            .scale(1.08)
-            .offset(0.0, offset * 0.2),
+        RevealStyle::Slide => (offset, 1.0),
+        RevealStyle::Focus => (offset * 0.25, 0.94),
+        RevealStyle::Blur => (offset * 0.2, 1.08),
     }
+}
+
+/// How an element of `style` comes in over `seconds` from `offset` px below, after `delay`:
+/// it slows into its place, with no overshoot.
+fn enter_of(style: RevealStyle, seconds: f32, offset: f32, delay: f32) -> Transition {
+    let (dy, scale) = hidden_pose(style, offset);
+    let t = Transition::fade(Motion::ease(seconds).delay(delay)).offset(0.0, dy);
+    if scale == 1.0 { t } else { t.scale(scale) }
 }
 
 /// Which items of a [`RevealScroll`] have come into view. Keep one in the state and bind the
@@ -314,10 +333,10 @@ type RowFn<S> = Rc<dyn Fn(&S, &Cx, usize) -> El<S>>;
 /// that come in together, as the ones in view when the scroll first shows, come in one after
 /// another, [`RevealScroll::stagger`] apart.
 ///
-/// It is a `list`, so only the items near the view are built. Which items are in view it
-/// reads from where the scroll is, taking the items as of one height: give
-/// [`RevealScroll::item_height`] when it is known, so the guess holds before they are
-/// measured. Content outside such a scroll has no place in it to watch: give it
+/// It is a `list`, so only the items near the view are built, and which items are in view it
+/// takes from where the list laid them out, so items of any height reveal as they show. Give
+/// [`RevealScroll::item_height`] when it is known, so the first view builds only what it
+/// shows. Content outside such a scroll has no place in it to watch: give it
 /// [`RevealFx::replay`] when the app knows.
 pub struct RevealScroll<S> {
     key: Key,
@@ -352,8 +371,8 @@ impl<S: 'static> RevealScroll<S> {
             get_mut,
             style: RevealStyle::Slide,
             offset: 16.0,
-            duration: 0.6,
-            stagger: 0.07,
+            duration: 0.45,
+            stagger: 0.04,
             gap: 0.0,
             height: None,
             item_height: None,
@@ -373,13 +392,14 @@ impl<S: 'static> RevealScroll<S> {
         self
     }
 
-    /// Seconds an item takes to come in (default `0.6`).
+    /// Seconds an item takes to come in (default `0.45`).
     pub fn duration(mut self, seconds: f32) -> Self {
         self.duration = seconds.clamp(0.05, 5.0);
         self
     }
 
-    /// Seconds between items that come into view together (default `0.07`).
+    /// Seconds between items that come into view together (default `0.04`); those in view
+    /// together all come in within 0.3 s.
     pub fn stagger(mut self, seconds: f32) -> Self {
         self.stagger = seconds.clamp(0.0, 1.0);
         self
@@ -412,7 +432,6 @@ impl<S: 'static> RevealScroll<S> {
 
     /// Builds the scroll.
     pub fn build(self, _cx: &Cx) -> El<S> {
-        let count = self.count;
         let key = self.key.as_str().to_string();
         let (get, get_mut, item) = (self.get, self.get_mut, self.item);
         let (style, offset, duration, once) = (self.style, self.offset, self.duration, self.once);
@@ -425,35 +444,34 @@ impl<S: 'static> RevealScroll<S> {
             self.count,
             move |i| format!("{row_key}:{i}"),
             move |s: &S, cx: &Cx, i| {
-                let content = item(s, cx, i);
-                let fx = format!("{fx_key}:{i}:fx");
                 let model = get(s);
                 // A row built as it scrolls in plays no entrance of its own, so it is first
-                // built waiting, hidden in its place. Once the scroll reports it in view, it is
-                // built again, revealed: that new subtree plays its entrance, waiting its turn
-                // among the items that came in with it.
-                let body = if model.is_revealed(i) {
-                    RevealFx::new(fx, content)
-                        .style(style)
-                        .offset(offset)
-                        .duration(duration)
-                        .delay(reveal_stagger(stagger, model.turn(i)))
-                        .replay(model.generation + 1)
-                        .build(cx)
+                // built waiting, hidden where it starts out from. Once the list reports it in
+                // view, the same element moves to its place, waiting its turn among the items
+                // that came in with it. A reset builds it new, under a new key, and it enters.
+                let revealed = model.is_revealed(i);
+                let step = stagger_step(stagger, model.shown.len());
+                let delay = reveal_stagger(step, model.turn(i));
+                let (dy, scale) = if revealed || cx.reduced_motion() {
+                    (0.0, 1.0)
                 } else {
-                    el().key(fx.as_str())
-                        .child(el().key(format!("{fx}:wait")).opacity(0.0).child(content))
+                    hidden_pose(style, offset)
                 };
+                let mut body = el()
+                    .key(format!("{fx_key}:{i}:{}", model.generation))
+                    .opacity(if revealed { 1.0 } else { 0.0 })
+                    .translate(0.0, dy)
+                    .scale(scale)
+                    .animate(Motion::ease(duration).delay(delay))
+                    .child(item(s, cx, i));
+                if revealed {
+                    body = body.enter(enter_of(style, duration, offset, delay));
+                }
                 el().w_full().pad_xy(0.0, half).child(body)
             },
         )
         .overscan(0.0)
-        // What the view shows, not what the list has built: before its first layout a list
-        // builds rows for the height of the window, and keeps them.
-        .on_scroll(move |s, view| {
-            let Some(rows) = rows_in_view(count, view) else {
-                return;
-            };
+        .on_rows_in_view(move |s, rows| {
             let model = get_mut(s);
             if !once {
                 model.keep(rows.clone());
@@ -473,46 +491,18 @@ impl<S: 'static> RevealScroll<S> {
     }
 }
 
-/// The items a scroll of `count` shows at `view`, taking them as of one height (the content's
-/// over the count); `None` before it is laid out.
-fn rows_in_view(count: usize, view: ScrollState) -> Option<Range<usize>> {
-    let (top, seen) = (view.offset.y.max(0.0), view.viewport.h);
-    if count == 0 || seen <= 0.0 || view.content.h <= 0.0 {
-        return None;
-    }
-    let each = view.content.h / count as f32;
-    let first = ((top / each).floor() as usize).min(count);
-    let last = (((top + seen) / each).ceil() as usize).clamp(first, count);
-    Some(first..last)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn later_pieces_wait_longer_up_to_forty() {
-        assert_eq!(reveal_stagger(0.05, 0), 0.0);
-        assert!(reveal_stagger(0.05, 3) > reveal_stagger(0.05, 2));
-        assert_eq!(reveal_stagger(0.05, 40), reveal_stagger(0.05, 90));
-    }
-
-    #[test]
-    fn the_rows_in_view_are_the_ones_the_view_spans() {
-        let at = |y: f32| ScrollState {
-            offset: weft::Point::new(0.0, y),
-            content: weft::Size::new(300.0, 2400.0),
-            viewport: weft::Size::new(300.0, 240.0),
-            at_end: false,
-        };
-        assert_eq!(rows_in_view(24, at(0.0)), Some(0..3));
-        assert_eq!(rows_in_view(24, at(150.0)), Some(1..4));
-        assert_eq!(rows_in_view(24, at(2160.0)), Some(21..24));
-        let unlaid = ScrollState {
-            viewport: weft::Size::new(300.0, 0.0),
-            ..at(0.0)
-        };
-        assert_eq!(rows_in_view(24, unlaid), None);
+    fn later_pieces_wait_longer_and_all_of_them_within_the_spread() {
+        let short = stagger_step(0.05, 5);
+        let long = stagger_step(0.05, 90);
+        assert_eq!(reveal_stagger(short, 0), 0.0);
+        assert!(reveal_stagger(short, 3) > reveal_stagger(short, 2));
+        assert!((reveal_stagger(short, 3) - 0.15).abs() < 1e-6);
+        assert!((reveal_stagger(long, 89) - SPREAD).abs() < 1e-5);
     }
 
     #[test]

@@ -36,6 +36,8 @@ pub struct Motion {
     pub orbit: usize,
     pub drill: String,
     pub drill_note: String,
+    /// Whether the panel has moved between levels yet: until then, it has come from nowhere.
+    pub drilled: bool,
     pub toolbar: Option<usize>,
     pub toolbar_note: String,
     pub rolling: u64,
@@ -66,6 +68,7 @@ impl Default for Motion {
             orbit: 0,
             drill: "root".into(),
             drill_note: "Workspace settings".into(),
+            drilled: false,
             toolbar: None,
             toolbar_note: "Collapsed".into(),
             rolling: 12_480,
@@ -294,8 +297,8 @@ pub fn reveal_fx(s: &App, cx: &Cx) -> El<App> {
                 chip(cx, "A card", "Content comes in as one piece"),
             )
             .offset(24.0)
-            .duration(0.8)
-            .delay(0.5)
+            .duration(0.5)
+            .delay(0.3)
             .replay(run)
             .build(cx),
         );
@@ -317,7 +320,7 @@ pub fn reveal_fx(s: &App, cx: &Cx) -> El<App> {
     .height(240.0)
     .gap(t.spacing.s2)
     .item_height(52.0)
-    .stagger(0.07)
+    .stagger(0.04)
     .build(cx);
     DocPage::of("reveal-fx")
         .once_ui("effects/revealFx")
@@ -349,7 +352,7 @@ RevealFx::text("tag", "Out of the blur, letter by letter")
     .letters()
     .build(cx)
 
-RevealFx::new("card", content).offset(24.0).duration(0.8).delay(0.5).build(cx)"#,
+RevealFx::new("card", content).offset(24.0).duration(0.5).delay(0.3).build(cx)"#,
             )
             .note("It plays when it enters the tree; a new replay number plays it again.")
             .note("stagger sets the beat between pieces; delay holds the whole reveal back."),
@@ -382,7 +385,7 @@ RevealFx::new("card", content).offset(24.0).duration(0.8).delay(0.5).build(cx)"#
 )
 .height(240.0)
 .item_height(52.0)
-.stagger(0.07)
+.stagger(0.04)
 .build(cx)"#,
             )
             .note("Items are keyed <key>:<i>; replay(true) plays one each time it comes back."),
@@ -796,9 +799,9 @@ pub fn drilldown_panel(s: &App, cx: &Cx) -> El<App> {
     let st = &s.motion_effects_theming.motion;
     let (view, depth) = drill_view(&st.drill);
     let mut panel = DrilldownPanel::new("drilldown-panel-demo", view, depth)
-        // Two levels: a view at depth 1 came from 0, the root from 1.
+        // Two levels: a view at depth 1 came from 0, the root from 1 once it has been left.
         .travel(weft_kit::foundations::Travel::between(
-            Some(1 - depth),
+            st.drilled.then_some(1 - depth),
             depth,
         ));
     if depth > 0 {
@@ -815,6 +818,7 @@ pub fn drilldown_panel(s: &App, cx: &Cx) -> El<App> {
                         .on_back(|s: &mut App, _| {
                             let m = &mut s.motion_effects_theming.motion;
                             m.drill = "root".into();
+                            m.drilled = true;
                             m.drill_note = "Workspace settings".into();
                         })
                         .on_select(|s: &mut App, _, id| {
@@ -822,6 +826,7 @@ pub fn drilldown_panel(s: &App, cx: &Cx) -> El<App> {
                             if id == "security" || id == "sync" {
                                 m.drill_note = format!("Opened {id}");
                                 m.drill = id;
+                                m.drilled = true;
                             } else {
                                 m.drill_note = format!("Chose {id}");
                             }

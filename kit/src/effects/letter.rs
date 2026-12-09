@@ -1,11 +1,11 @@
 //! [`LetterFx`]: random characters that settle, left to right, into the text.
 
 use weft::motion::{Motion, Transition};
-use weft::{Cx, El, Family, Key, Role, el, row, text};
+use weft::{Cx, El, Family, Key, Role, col, el, text};
 
-use super::clock::{ClockGet, FRAME, FxClock, drive, mix};
+use super::clock::{ClockGet, FRAME, FxClock, drive, letter_row, mix};
 use crate::choice::Tone;
-use crate::look::{pop_spring, tone_color, tone_ink};
+use crate::look::{quick, tone_color, tone_ink};
 
 /// The characters the unsettled letters are drawn from by default.
 pub const LETTER_CHARSET: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#@%&*+=-/";
@@ -83,14 +83,15 @@ fn settled_count(total: usize, progress: f32) -> usize {
     ((total as f32) * progress).floor().max(0.0) as usize
 }
 
-/// Text that cycles through random characters before each letter settles into place, left to
-/// right (Once UI's `LetterFx`): each letter springs into place lit in the accent and cools to
-/// the colour of the text, and the next to settle is the brightest of the noise. It starts on
-/// its first frame, when the pointer comes onto it, or when the app starts its bound
-/// [`FxClock`] ([`LetterTrigger`]).
+/// Text that cycles through random characters before each letter settles into place, in the
+/// order the text reads (Once UI's `LetterFx`): each letter eases into place lit in the accent
+/// and cools to the colour of the text, and the next to settle is the brightest of the noise.
+/// It starts on its first frame, when the pointer comes onto it, or when the app starts its
+/// bound [`FxClock`] ([`LetterTrigger`]).
 ///
-/// Assistive tools read the text, never the noise. Under reduced motion, or unbound, it shows
-/// the text; once it has settled nothing wakes the window.
+/// Assistive tools read the text, never the noise. Under reduced motion, unbound, waiting for
+/// its trigger and once it has settled, it is one text that wraps; then nothing wakes the
+/// window.
 pub struct LetterFx<S> {
     key: Key,
     text: String,
@@ -198,12 +199,22 @@ impl<S: 'static> LetterFx<S> {
         let instant = self.trigger == LetterTrigger::Instant;
         let mono = self.mono;
         let face = |e: El<S>| if mono { e.family(Family::Mono) } else { e };
-        let mut out = row()
-            .key(self.key.clone())
-            .role(Role::Text)
-            .label(self.text.clone());
-        // Unbound, still, or waiting for its trigger: the text as it is.
-        if self.get.is_none() || cx.reduced_motion() || (self.clock.is_idle() && !instant) {
+        // Unbound, still, waiting for its trigger or settled: the text as it is, one text that
+        // is shaped whole and wraps.
+        let rest = self.get.is_none()
+            || cx.reduced_motion()
+            || (self.clock.is_idle() && !instant)
+            || self.clock.is_done();
+        let mut out = if rest {
+            col()
+        } else {
+            // A letter to an element while it cycles, in the order the text reads.
+            letter_row(&self.text)
+        }
+        .key(self.key.clone())
+        .role(Role::Text)
+        .label(self.text.clone());
+        if rest {
             out = out.child(face(
                 text(self.text.clone())
                     .font_size(sz)
@@ -232,19 +243,15 @@ impl<S: 'static> LetterFx<S> {
                 }
                 let glyph = text(ch.to_string()).font_size(sz).weight(weight);
                 out = out.child(if i < settled {
-                    // A settled letter springs in from a touch above, lit, and cools to the
-                    // colour of the text.
+                    // A settled letter eases down into its place, lit, and cools to the
+                    // colour of the text: no overshoot.
                     let ink = if i + fresh >= settled && progress < 1.0 {
                         lit
                     } else {
                         color
                     };
                     el().key(format!("{k}:set-{i}"))
-                        .enter(
-                            Transition::fade(pop_spring())
-                                .offset(0.0, -sz * 0.22)
-                                .scale(1.18),
-                        )
+                        .enter(Transition::fade(quick(t)).offset(0.0, -sz * 0.18))
                         .child(face(glyph.color(ink).animate(Motion::ease(0.35))))
                 } else {
                     // The letter about to settle is the brightest of the noise.

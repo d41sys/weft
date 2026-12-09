@@ -1330,16 +1330,18 @@ impl<S: 'static> DrilldownPanel<S> {
             );
         }
         let shown = self.rows(cx, &self.view, true);
-        stage = stage.child(
-            switch_in(level(&self.view.id), self.travel, t, shown)
-                .animate(expand_spring())
-                // It is left only by going back: it goes toward the end side.
-                .exit(
-                    Transition::fade(quick(t))
-                        .offset(end * 32.0, 0.0)
-                        .scale(0.98),
-                ),
-        );
+        let mut shown =
+            switch_in(level(&self.view.id), self.travel, t, shown).animate(expand_spring());
+        if self.behind.is_some() {
+            // With the level behind, the one shown is left only by going back: it goes toward
+            // the end side. Without it, `switch_in`'s own exit fades it where it was.
+            shown = shown.exit(
+                Transition::fade(quick(t))
+                    .offset(end * 32.0, 0.0)
+                    .scale(0.98),
+            );
+        }
+        stage = stage.child(shown);
 
         let mut root = card_frame(
             t,

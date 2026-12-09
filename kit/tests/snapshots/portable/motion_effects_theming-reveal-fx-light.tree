@@ -259,95 +259,77 @@ generic @0,0,1100,900
        generic @301,718,758,284
         list #reveal-fx-scroll @301,718,758,240 sc=0,400,0,1008 ls=24,0,17
          generic #reveal-fx-scroll:0 @301,318,758,52 i=0
-          generic #reveal-fx-scroll:0:fx @301,322,758,44
-           generic #reveal-fx-scroll:0:fx:wait @301,322,758,44
-            generic @301,322,758,44
-             text @314,335,732,18 t="Item 1 comes in as it is scrolled to"
+          generic #reveal-fx-scroll:0:1 @301,338,758,44
+           generic @301,338,758,44
+            text @314,351,732,18 t="Item 1 comes in as it is scrolled to"
          generic #reveal-fx-scroll:1 @301,370,758,52 i=1
-          generic #reveal-fx-scroll:1:fx @301,374,758,44
-           generic #reveal-fx-scroll:1:fx:wait @301,374,758,44
-            generic @301,374,758,44
-             text @314,387,732,18 t="Item 2 comes in as it is scrolled to"
+          generic #reveal-fx-scroll:1:1 @301,390,758,44
+           generic @301,390,758,44
+            text @314,403,732,18 t="Item 2 comes in as it is scrolled to"
          generic #reveal-fx-scroll:2 @301,422,758,52 i=2
-          generic #reveal-fx-scroll:2:fx @301,426,758,44
-           generic #reveal-fx-scroll:2:fx:wait @301,426,758,44
-            generic @301,426,758,44
-             text @314,439,732,18 t="Item 3 comes in as it is scrolled to"
+          generic #reveal-fx-scroll:2:1 @301,442,758,44
+           generic @301,442,758,44
+            text @314,455,732,18 t="Item 3 comes in as it is scrolled to"
          generic #reveal-fx-scroll:3 @301,474,758,52 i=3
-          generic #reveal-fx-scroll:3:fx @301,478,758,44
-           generic #reveal-fx-scroll:3:fx:wait @301,478,758,44
-            generic @301,478,758,44
-             text @314,491,732,18 t="Item 4 comes in as it is scrolled to"
+          generic #reveal-fx-scroll:3:1 @301,494,758,44
+           generic @301,494,758,44
+            text @314,507,732,18 t="Item 4 comes in as it is scrolled to"
          generic #reveal-fx-scroll:4 @301,526,758,52 i=4
-          generic #reveal-fx-scroll:4:fx @301,530,758,44
-           generic #reveal-fx-scroll:4:fx:wait @301,530,758,44
-            generic @301,530,758,44
-             text @314,543,732,18 t="Item 5 comes in as it is scrolled to"
+          generic #reveal-fx-scroll:4:1 @301,546,758,44
+           generic @301,546,758,44
+            text @314,559,732,18 t="Item 5 comes in as it is scrolled to"
          generic #reveal-fx-scroll:5 @301,578,758,52 i=5
-          generic #reveal-fx-scroll:5:fx @301,582,758,44
-           generic #reveal-fx-scroll:5:fx:wait @301,582,758,44
-            generic @301,582,758,44
-             text @314,595,732,18 t="Item 6 comes in as it is scrolled to"
+          generic #reveal-fx-scroll:5:1 @301,598,758,44
+           generic @301,598,758,44
+            text @314,611,732,18 t="Item 6 comes in as it is scrolled to"
          generic #reveal-fx-scroll:6 @301,630,758,52 i=6
-          generic #reveal-fx-scroll:6:fx @301,634,758,44
-           generic #reveal-fx-scroll:6:fx:wait @301,634,758,44
-            generic @301,634,758,44
-             text @314,647,732,18 t="Item 7 comes in as it is scrolled to"
+          generic #reveal-fx-scroll:6:1 @301,650,758,44
+           generic @301,650,758,44
+            text @314,663,732,18 t="Item 7 comes in as it is scrolled to"
          generic #reveal-fx-scroll:7 @301,682,758,52 i=7
-          generic #reveal-fx-scroll:7:fx @301,686,758,44
-           generic #reveal-fx-scroll:7:fx:2 @301,686,758,44
-            generic @301,686,758,44
-             text @314,699,732,18 t="Item 8 comes in as it is scrolled to"
+          generic #reveal-fx-scroll:7:1 @301,686,758,44
+           generic @301,686,758,44
+            text @314,699,732,18 t="Item 8 comes in as it is scrolled to"
          generic #reveal-fx-scroll:8 @301,734,758,52 i=8
-          generic #reveal-fx-scroll:8:fx @301,738,758,44
-           generic #reveal-fx-scroll:8:fx:2 @301,738,758,44
-            generic @301,738,758,44
-             text @314,751,732,18 t="Item 9 comes in as it is scrolled to"
+          generic #reveal-fx-scroll:8:1 @301,738,758,44
+           generic @301,738,758,44
+            text @314,751,732,18 t="Item 9 comes in as it is scrolled to"
          generic #reveal-fx-scroll:9 @301,786,758,52 i=9
-          generic #reveal-fx-scroll:9:fx @301,790,758,44
-           generic #reveal-fx-scroll:9:fx:2 @301,790,758,44
-            generic @301,790,758,44
-             text @314,803,732,18 t="Item 10 comes in as it is scrolled to"
+          generic #reveal-fx-scroll:9:1 @301,790,758,44
+           generic @301,790,758,44
+            text @314,803,732,18 t="Item 10 comes in as it is scrolled to"
          generic #reveal-fx-scroll:10 @301,838,758,52 i=10
-          generic #reveal-fx-scroll:10:fx @301,842,758,44
-           generic #reveal-fx-scroll:10:fx:2 @301,842,758,44
-            generic @301,842,758,44
-             text @314,855,732,18 t="Item 11 comes in as it is scrolled to"
+          generic #reveal-fx-scroll:10:1 @301,842,758,44
+           generic @301,842,758,44
+            text @314,855,732,18 t="Item 11 comes in as it is scrolled to"
          generic #reveal-fx-scroll:11 @301,890,758,52 i=11
-          generic #reveal-fx-scroll:11:fx @301,894,758,44
-           generic #reveal-fx-scroll:11:fx:2 @301,894,758,44
-            generic @301,894,758,44
-             text @314,907,732,18 t="Item 12 comes in as it is scrolled to"
+          generic #reveal-fx-scroll:11:1 @301,894,758,44
+           generic @301,894,758,44
+            text @314,907,732,18 t="Item 12 comes in as it is scrolled to"
          generic #reveal-fx-scroll:12 @301,942,758,52 i=12
-          generic #reveal-fx-scroll:12:fx @301,946,758,44
-           generic #reveal-fx-scroll:12:fx:2 @301,946,758,44
-            generic @301,946,758,44
-             text @314,959,732,18 t="Item 13 comes in as it is scrolled to"
+          generic #reveal-fx-scroll:12:1 @301,946,758,44
+           generic @301,946,758,44
+            text @314,959,732,18 t="Item 13 comes in as it is scrolled to"
          generic #reveal-fx-scroll:13 @301,994,758,52 i=13
-          generic #reveal-fx-scroll:13:fx @301,998,758,44
-           generic #reveal-fx-scroll:13:fx:wait @301,998,758,44
-            generic @301,998,758,44
-             text @314,1011,732,18 t="Item 14 comes in as it is scrolled to"
+          generic #reveal-fx-scroll:13:1 @301,1014,758,44
+           generic @301,1014,758,44
+            text @314,1027,732,18 t="Item 14 comes in as it is scrolled to"
          generic #reveal-fx-scroll:14 @301,1046,758,52 i=14
-          generic #reveal-fx-scroll:14:fx @301,1050,758,44
-           generic #reveal-fx-scroll:14:fx:wait @301,1050,758,44
-            generic @301,1050,758,44
-             text @314,1063,732,18 t="Item 15 comes in as it is scrolled to"
+          generic #reveal-fx-scroll:14:1 @301,1066,758,44
+           generic @301,1066,758,44
+            text @314,1079,732,18 t="Item 15 comes in as it is scrolled to"
          generic #reveal-fx-scroll:15 @301,1098,758,52 i=15
-          generic #reveal-fx-scroll:15:fx @301,1102,758,44
-           generic #reveal-fx-scroll:15:fx:wait @301,1102,758,44
-            generic @301,1102,758,44
-             text @314,1115,732,18 t="Item 16 comes in as it is scrolled to"
+          generic #reveal-fx-scroll:15:1 @301,1118,758,44
+           generic @301,1118,758,44
+            text @314,1131,732,18 t="Item 16 comes in as it is scrolled to"
          generic #reveal-fx-scroll:16 @301,1150,758,52 i=16
-          generic #reveal-fx-scroll:16:fx @301,1154,758,44
-           generic #reveal-fx-scroll:16:fx:wait @301,1154,758,44
-            generic @301,1154,758,44
-             text @314,1167,732,18 t="Item 17 comes in as it is scrolled to"
+          generic #reveal-fx-scroll:16:1 @301,1170,758,44
+           generic @301,1170,758,44
+            text @314,1183,732,18 t="Item 17 comes in as it is scrolled to"
          generic #reveal-fx-scroll:17 @301,1202,758,52 i=17
-          generic #reveal-fx-scroll:17:fx @301,1206,758,44
-           generic #reveal-fx-scroll:17:fx:wait @301,1206,758,44
-            generic @301,1206,758,44
-             text @314,1219,732,18 t="Item 18 comes in as it is scrolled to"
+          generic #reveal-fx-scroll:17:1 @301,1222,758,44
+           generic @301,1222,758,44
+            text @314,1235,732,18 t="Item 18 comes in as it is scrolled to"
         generic @301,970,758,32
          button #reveal-fx-reset @301,970,158.08,32 lb="Forget the seen items" tab
           text @313,978,134.08,16 t="Forget the seen items"

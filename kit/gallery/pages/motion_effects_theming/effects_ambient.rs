@@ -384,21 +384,21 @@ pub fn gradient_fx(s: &App, cx: &Cx) -> El<App> {
             Example::new(
                 "gradient-fx-palette",
                 "Your palette and base",
-                GradientFx::new("gradient-fx-ocean")
+                GradientFx::new("gradient-fx-ember")
                     .colors([
-                        Color::rgba8(0x06, 0xB6, 0xD4, 255),
-                        Color::rgba8(0x63, 0x66, 0xF1, 255),
-                        Color::rgba8(0x10, 0xB9, 0x81, 255),
+                        Color::rgba8(0xF5, 0x9E, 0x0B, 255),
+                        Color::rgba8(0xEA, 0x58, 0x0C, 255),
+                        Color::rgba8(0xB9, 0x1C, 0x1C, 255),
                     ])
-                    .base(Color::rgba8(0x0B, 0x12, 0x20, 255))
+                    .base(Color::rgba8(0x1C, 0x10, 0x0A, 255))
                     .height(160.0)
                     .playing(st.gradient_playing)
                     .build(cx),
             )
             .code(
-                r#"GradientFx::new("ocean")
-    .colors([cyan, indigo, emerald])
-    .base(navy)
+                r#"GradientFx::new("ember")
+    .colors([amber, orange, brick])
+    .base(umber)
     .height(160.0)
     .build(cx)"#,
             ),

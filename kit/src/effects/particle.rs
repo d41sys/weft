@@ -293,20 +293,6 @@ impl<S: 'static> ParticleFx<S> {
                 .size(size, size)
                 .radius(size / 2.0)
                 .fill(color.with_alpha(alpha));
-            if depth > 0.8 {
-                // The nearest glow.
-                let halo = size * 4.0;
-                dot = dot.child(
-                    el().absolute()
-                        .left((size - halo) / 2.0)
-                        .top((size - halo) / 2.0)
-                        .size(halo, halo)
-                        .radial_gradient([
-                            (0.0, color.with_alpha(alpha * 0.35)),
-                            (0.6, color.with_alpha(0.0)),
-                        ]),
-                );
-            }
             if moving && self.twinkle {
                 dot = dot.key(format!("{k}:tw-{i}-{run}")).enter(
                     Transition::new(

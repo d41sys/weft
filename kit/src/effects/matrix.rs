@@ -1,6 +1,6 @@
 //! [`MatrixFx`]: a grid of dots that light up in a wave.
 
-use weft::{Color, ColorExt, Cx, El, Key, Path, Point, Rect, el, path};
+use weft::{BlendMode, Color, ColorExt, Cx, El, Key, Path, Point, Rect, el, path};
 
 use super::clock::{
     ClockGet, FRAME, FxClock, area_width, centred, drive, fill_parent, over, palette_or, rand01,
@@ -309,13 +309,16 @@ impl<S: 'static> MatrixFx<S> {
                     .with_alpha(level),
             ));
         }
-        // The grid falls away toward the edges of the box.
-        out = out
-            .child(centred(grid))
-            .child(fill_parent().radial_gradient([
-                (0.6, Color::TRANSPARENT),
-                (1.0, t.colors.page.with_alpha(0.6)),
-            ]));
+        // The grid falls away toward the edges of the box: a mask takes the dots away, so
+        // they fade into whatever surface the box sits on (a layer of their own, an opacity a
+        // hair under one, keeps the mask off what is behind).
+        out = out.child(
+            fill_parent().opacity(0.999).child(centred(grid)).child(
+                fill_parent()
+                    .radial_gradient([(0.6, Color::WHITE), (1.0, Color::WHITE.with_alpha(0.4))])
+                    .blend(BlendMode::DestinationIn),
+            ),
+        );
         if self.trigger == MatrixTrigger::Hover
             && let Some(get) = self.get
         {

@@ -173,8 +173,8 @@ impl<S: 'static> GradientFx<S> {
         let t = cx.theme();
         let mut colors = palette_or(t, &self.colors);
         if self.colors.is_empty() {
-            // The pearl would wash the mesh out; the hues carry it.
-            colors.truncate(5);
+            // The neutrals would wash the mesh out; the accent's family carries it.
+            colors.truncate(4);
         }
         let w = compose_width(cx, self.width);
         let h = self.height;

@@ -5,7 +5,8 @@ use std::rc::Rc;
 
 use weft::motion::Motion;
 use weft::{
-    Align, BlendMode, Builtin, Color, Cx, El, Key, KeyEvent, Role, col, el, icon, row, text,
+    Align, BlendMode, Builtin, Color, Cx, Direction, El, Key, KeyEvent, Role, col, el, icon, row,
+    text,
 };
 
 use crate::card::{CardStyle, card_frame};
@@ -588,7 +589,7 @@ impl<S: 'static> List<S> {
 // ---- RollingText ----
 
 /// Smooth odometer / rolling text widget: each digit rolls on its own wheel to its new figure
-/// whenever the value changes, on a spring with a touch of give. The wheels are keyed by place
+/// whenever the value changes, slowing onto it with no overshoot. The wheels are keyed by place
 /// from the last digit, so a number that grows a digit rolls the ones it had and not their
 /// neighbours, and the last digit starts first, the ones before it a beat later. The figures
 /// are of one width, so the number never shifts what is beside it.
@@ -651,10 +652,12 @@ impl RollingText {
                 .tabular_nums()
         };
 
+        // Figures run left to right in any window.
         let mut out = row()
             .key(self.key.clone())
             .role(Role::Text)
             .label(self.value.clone())
+            .dir(Direction::Ltr)
             .align(Align::Center)
             .shrink(0.0);
         let mut place = self.value.chars().filter(char::is_ascii_digit).count();
@@ -666,7 +669,8 @@ impl RollingText {
                         format!("{}:p{place}", self.key),
                         d as f32,
                         cell,
-                        Some(Motion::spring_bouncy(0.42, 0.1).delay(place as f32 * 0.035)),
+                        // It slows onto its figure: no overshoot on a value.
+                        Some(Motion::ease(0.42).delay(place as f32 * 0.035)),
                         &|d| glyph(d.to_string()),
                     )
                 }
@@ -679,7 +683,7 @@ impl RollingText {
 
 /// One wheel of the figures `0` to `9`, and `0` again after them for a wheel that rolls over,
 /// in a slot `cell` px tall that shows the one at `at` (`0.0..=10.0`; a fraction is part way to
-/// the next). [`RollingText`] springs it to a figure on `motion`; a counter sets it each frame.
+/// the next). [`RollingText`] eases it to a figure on `motion`; a counter sets it each frame.
 pub(crate) fn digit_wheel<S>(
     key: String,
     at: f32,

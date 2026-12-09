@@ -160,16 +160,7 @@ generic @0,0,1100,900 hov
         generic @301,261,758,34
          heading @301,261,59.44,34 t="Build"
          text #type-fx-demo @368.44,262.5,73.17,31 lb="games"
-          generic #type-fx-demo:2:0 @368.44,264,14.16,28
-           text @368.44,264,14.16,28 t="g"
-          generic #type-fx-demo:2:1 @382.6,264,13,28
-           text @382.6,264,13,28 t="a"
-          generic #type-fx-demo:2:2 @395.6,264,20.56,28
-           text @395.6,264,20.56,28 t="m"
-          generic #type-fx-demo:2:3 @416.15,264,13.23,28
-           text @416.15,264,13.23,28 t="e"
-          generic #type-fx-demo:2:4 @429.39,264,12.22,28
-           text @429.39,264,12.22,28 t="s"
+          text @368.44,264,73.17,28 t="games"
         generic @301,307,758,32
          button #type-fx-replay @301,307,85.63,32 lb="Replay" tab
           image @313,316,14,14 deco

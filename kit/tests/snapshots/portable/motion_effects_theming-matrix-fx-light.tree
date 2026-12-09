@@ -159,11 +159,12 @@ generic @0,0,1100,900 hov
        generic @301,262,758,284
         generic #matrix-fx-demo @301,262,758,240
          generic @301,262,758,240
-          generic @680,262,0,0
-           image @130,262,1100,240 deco trim_end=1 trim_start=0
-           image @130,262,1100,240 deco trim_end=1 trim_start=0
-           image @130,262,1100,240 deco trim_end=1 trim_start=0
-         generic @301,262,758,240
+          generic @301,262,758,240
+           generic @680,262,0,0
+            image @130,262,1100,240 deco trim_end=1 trim_start=0
+            image @130,262,1100,240 deco trim_end=1 trim_start=0
+            image @130,262,1100,240 deco trim_end=1 trim_start=0
+          generic @301,262,758,240
          generic @301,262,758,240
           generic @566.69,354,226.62,56
            heading @566.69,354,226.62,34 t="Lit"
@@ -196,28 +197,29 @@ generic @0,0,1100,900 hov
        text @301,684,758,18 t="The wave starts when the pointer comes onto it; lit dots twinkle after."
       generic @301,714,758,160 hov
        generic #matrix-fx-hover-demo @301,714,758,160 hov
-        generic @301,714,758,160
-         generic @680,714,0,0
-          image @130,714,1100,160 deco trim_end=1 trim_start=0
-          image @130,714,1100,160 deco trim_end=1 trim_start=0
-          image @130,714,1100,160 deco trim_end=1 trim_start=0
-          image @130,714,1100,160 deco trim_end=1 trim_start=0
-          image @130,714,1100,160 deco trim_end=1 trim_start=0
-          image @130,714,1100,160 deco trim_end=1 trim_start=0
-          image @130,714,1100,160 deco trim_end=1 trim_start=0
-          image @130,714,1100,160 deco trim_end=1 trim_start=0
-          image @130,714,1100,160 deco trim_end=1 trim_start=0
-          image @130,714,1100,160 deco trim_end=1 trim_start=0
-          image @130,714,1100,160 deco trim_end=1 trim_start=0
-          image @130,714,1100,160 deco trim_end=1 trim_start=0
-          image @130,714,1100,160 deco trim_end=1 trim_start=0
-          image @130,714,1100,160 deco trim_end=1 trim_start=0
-          image @130,714,1100,160 deco trim_end=1 trim_start=0
-          image @130,714,1100,160 deco trim_end=1 trim_start=0
-          image @130,714,1100,160 deco trim_end=1 trim_start=0
-          image @130,714,1100,160 deco trim_end=1 trim_start=0
-          image @130,714,1100,160 deco trim_end=1 trim_start=0
         generic @301,714,758,160 hov
+         generic @301,714,758,160
+          generic @680,714,0,0
+           image @130,714,1100,160 deco trim_end=1 trim_start=0
+           image @130,714,1100,160 deco trim_end=1 trim_start=0
+           image @130,714,1100,160 deco trim_end=1 trim_start=0
+           image @130,714,1100,160 deco trim_end=1 trim_start=0
+           image @130,714,1100,160 deco trim_end=1 trim_start=0
+           image @130,714,1100,160 deco trim_end=1 trim_start=0
+           image @130,714,1100,160 deco trim_end=1 trim_start=0
+           image @130,714,1100,160 deco trim_end=1 trim_start=0
+           image @130,714,1100,160 deco trim_end=1 trim_start=0
+           image @130,714,1100,160 deco trim_end=1 trim_start=0
+           image @130,714,1100,160 deco trim_end=1 trim_start=0
+           image @130,714,1100,160 deco trim_end=1 trim_start=0
+           image @130,714,1100,160 deco trim_end=1 trim_start=0
+           image @130,714,1100,160 deco trim_end=1 trim_start=0
+           image @130,714,1100,160 deco trim_end=1 trim_start=0
+           image @130,714,1100,160 deco trim_end=1 trim_start=0
+           image @130,714,1100,160 deco trim_end=1 trim_start=0
+           image @130,714,1100,160 deco trim_end=1 trim_start=0
+           image @130,714,1100,160 deco trim_end=1 trim_start=0
+         generic @301,714,758,160 hov
       generic #matrix-fx-hover:code @301,886,758,36
        button #matrix-fx-hover:code:header @301,886,758,36 lb="Code" tab
         image #matrix-fx-hover:code:header:chevron @313,897,14,14 deco

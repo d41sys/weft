@@ -1,11 +1,11 @@
 //! [`TypeFx`]: a typewriter that types, holds and deletes words in turn.
 
 use weft::motion::{Motion, Transition};
-use weft::{Align, Cx, El, Family, Key, Repeat, Role, el, row, text};
+use weft::{Align, Cx, El, Family, Key, Repeat, Role, el, text};
 
-use super::clock::{ClockGet, FxClock, drive};
+use super::clock::{ClockGet, FxClock, drive, letter_row};
 use crate::choice::Tone;
-use crate::look::{pop_spring, snappy, tone_color, tone_ink};
+use crate::look::{quick, tone_color, tone_ink};
 
 /// How a [`TypeFx`] puts letters down.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -120,9 +120,9 @@ impl TypeTiming {
 
 /// A typewriter (Once UI's `TypeFx`): it types each word a letter at a time, holds it, deletes
 /// it and types the next, round and round unless `looping(false)` leaves the last word typed.
-/// Each letter springs up into place as it is typed, and the caret glides after it, lit while
-/// it types and blinking while the word is held. [`TypeMode::Fade`] fades each letter in
-/// instead of showing a caret. It runs on a bound [`FxClock`], starts by itself on its first
+/// What is typed is one text, and the caret glides after it, lit while it types and blinking
+/// while the word is held. [`TypeMode::Fade`] fades each letter in where it lands instead of
+/// showing a caret. It runs on a bound [`FxClock`], starts by itself on its first
 /// frame, and its view runs only as often as a letter can come or go.
 ///
 /// Assistive tools read the whole word being typed, never half of it. Under reduced motion, or
@@ -268,39 +268,36 @@ impl<S: 'static> TypeFx<S> {
             let e = text(s).font_size(sz).weight(weight).color(color);
             if mono { e.family(Family::Mono) } else { e }
         };
-        let (enter, exit) = match self.mode {
-            // A typed letter springs up into place; a deleted one is gone in a blink.
-            TypeMode::Type => (
-                Transition::fade(pop_spring())
-                    .offset(0.0, sz * 0.12)
-                    .scale(0.86),
-                Transition::fade(Motion::ease(0.12)).scale(0.9),
-            ),
-            TypeMode::Fade => (
-                Transition::fade(Motion::ease(0.45))
-                    .offset(0.0, sz * 0.15)
-                    .scale(0.94),
-                Transition::fade(Motion::ease(0.25)),
-            ),
-        };
-
-        let mut line = row()
+        // The line runs the way the word reads, so the caret follows its last letter.
+        let mut line = letter_row(word)
             .key(self.key.clone())
             .role(Role::Text)
             .label(word.to_string())
             .align(Align::Center)
             .h((sz * 1.3).round());
-        let space = (sz * if mono { 0.6 } else { 0.28 }).round();
-        for (i, ch) in word.chars().take(frame.chars).enumerate() {
-            let id = format!("{k}:{}:{i}", frame.word);
-            line = line.child(if ch.is_whitespace() {
-                el().key(id).w(space)
-            } else {
-                el().key(id)
-                    .enter(enter)
-                    .exit(exit)
-                    .child(letter(ch.to_string()))
-            });
+        let typed: String = word.chars().take(frame.chars).collect();
+        match self.mode {
+            // What is typed is one text, shaped whole; the caret moves after it.
+            TypeMode::Type => {
+                if !typed.is_empty() {
+                    line = line.child(letter(typed));
+                }
+            }
+            // Each letter fades in where it lands and fades out as it goes.
+            TypeMode::Fade => {
+                let space = (sz * if mono { 0.6 } else { 0.28 }).round();
+                for (i, ch) in typed.chars().enumerate() {
+                    let id = format!("{k}:{}:{i}", frame.word);
+                    line = line.child(if ch.is_whitespace() {
+                        el().key(id).w(space)
+                    } else {
+                        el().key(id)
+                            .enter(Transition::fade(Motion::ease(0.45)).offset(0.0, sz * 0.15))
+                            .exit(Transition::fade(Motion::ease(0.25)))
+                            .child(letter(ch.to_string()))
+                    });
+                }
+            }
         }
         if self.mode == TypeMode::Type && self.caret && live && self.clock.is_running() {
             let bar = el()
@@ -318,7 +315,7 @@ impl<S: 'static> TypeFx<S> {
                 )
             } else {
                 // Typing or deleting, it stays lit and glides after the last letter.
-                bar.key(format!("{k}:caret")).animate(snappy(t))
+                bar.key(format!("{k}:caret")).animate(quick(t))
             });
         }
         let end = (!self.looping).then(|| self.timing.total(&lens, false));

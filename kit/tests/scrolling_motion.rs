@@ -660,3 +660,57 @@ fn a_reveal_scroll_marks_what_comes_into_view_and_only_that() {
     );
     assert!(!rt.state().reveal.is_revealed(20));
 }
+
+thread_local! {
+    static STORY_VIEWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[test]
+fn a_reveal_scroll_of_uneven_items_reveals_what_shows_and_scrolling_within_it_runs_no_view() {
+    // Parts of 40 and 160 px in turn: the first four show in 300 px, where an even guess of
+    // 100 px a part would take three.
+    let view = |_: &Story, cx: &Cx| -> El<Story> {
+        STORY_VIEWS.with(|n| n.set(n.get() + 1));
+        RevealScroll::new(
+            "story",
+            40,
+            |_: &Story, _: &Cx, i| {
+                el().h(if i % 2 == 0 { 40.0 } else { 160.0 })
+                    .child(text(format!("Part {i}")))
+            },
+            |s| &s.reveal,
+            |s| &mut s.reveal,
+        )
+        .height(300.0)
+        .build(cx)
+    };
+    let mut rt = Runtime::new(
+        Story {
+            reveal: RevealModel::new(),
+        },
+        view,
+        (400.0, 300.0),
+        1.0,
+        false,
+    );
+    for _ in 0..4 {
+        rt.frame();
+    }
+    assert!(
+        rt.state().reveal.is_revealed(3),
+        "a part that shows comes in"
+    );
+    assert!(
+        !rt.state().reveal.is_revealed(4),
+        "a part below the view has not come in"
+    );
+    let before = STORY_VIEWS.with(std::cell::Cell::get);
+    rt.scroll_by("story", 0.0, 5.0);
+    rt.frame();
+    rt.frame();
+    assert_eq!(
+        STORY_VIEWS.with(std::cell::Cell::get),
+        before,
+        "the same parts show: the view does not run"
+    );
+}

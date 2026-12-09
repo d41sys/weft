@@ -512,6 +512,7 @@ impl Chan {
             }) => {
                 if age < 0.0 {
                     // Still waiting out its delay.
+                    self.vel = 0.0;
                     self.run = Some(Run::Spring {
                         response,
                         damping,

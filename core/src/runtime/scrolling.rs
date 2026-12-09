@@ -317,29 +317,42 @@ impl RuntimeCore {
         changed
     }
 
-    /// Tells `on_visible_rows` which rows its list has built, where that is not what it was last
-    /// told. A list whose rows are not built yet is not told. True when a handler ran.
+    /// Tells `on_visible_rows` which rows its list has built, and `on_rows_in_view` which rows
+    /// show in its view, where that is not what it was last told. A list whose rows are not
+    /// built yet, or whose view is not laid out yet, is not told. True when a handler ran.
     fn report_rows(&mut self) -> bool {
         let mut told = Vec::new();
-        for n in &mut self.nodes {
+        for li in 0..self.nodes.len() {
+            let n = &self.nodes[li];
             if n.leaving {
                 continue;
             }
-            let (Some(spec), Some(st)) = (n.props.list.as_ref(), n.list.as_deref_mut()) else {
+            let (Some(spec), Some(st)) = (n.props.list.as_ref(), n.list.as_deref()) else {
                 continue;
             };
-            let Some(h) = spec.on_rows.clone() else {
+            if spec.on_rows.is_none() && spec.on_shown.is_none() {
                 continue;
-            };
-            let now = if spec.count == 0 {
-                (0, 0)
+            }
+            let (built, shown) = if spec.count == 0 {
+                ((0, 0), Some((0, 0)))
             } else if st.idx.is_empty() {
                 continue;
             } else {
-                (st.first, st.last.min(spec.count))
+                let shown = spec.on_shown.as_ref().and_then(|_| self.rows_shown(li));
+                ((st.first, st.last.min(spec.count)), shown)
             };
-            if st.told != Some(now) {
-                st.told = Some(now);
+            let (on_rows, on_shown) = (spec.on_rows.clone(), spec.on_shown.clone());
+            let st = self.nodes[li].list.as_deref_mut().expect("a list");
+            if let Some(h) = on_rows
+                && st.told != Some(built)
+            {
+                st.told = Some(built);
+                told.push((h, built));
+            }
+            if let (Some(h), Some(now)) = (on_shown, shown)
+                && st.shown_told != Some(now)
+            {
+                st.shown_told = Some(now);
                 told.push((h, now));
             }
         }
@@ -348,6 +361,30 @@ impl RuntimeCore {
             self.act(|s, a| h(s, a, first..last));
         }
         changed
+    }
+
+    /// The rows of the list `li` that intersect its view, by where they are laid
+    /// out; `None` while the scroll view it is in has no height yet.
+    fn rows_shown(&self, li: usize) -> Option<(usize, usize)> {
+        if let Some(si) = self.scroller_at_or_above(li) {
+            let sc = self.nodes[si].scroll.as_deref()?;
+            if sc.view.1 <= 0.0 {
+                return None;
+            }
+        }
+        let st = self.nodes[li].list.as_deref()?;
+        let h = &st.heights;
+        let (v0, v1) = self.view_span(li);
+        if v1 <= 0.0 || v0 >= h.total() {
+            return Some((0, 0));
+        }
+        let mut first = h.row_at(v0);
+        if h.offset(first) + h.height(first) <= v0 {
+            first += 1;
+        }
+        let edge = h.row_at(v1);
+        let last = edge + usize::from(h.offset(edge) < v1);
+        Some(if first < last { (first, last) } else { (0, 0) })
     }
 
     /// Where the scroll view with this key is, `(x, y)` from the top left of its content.

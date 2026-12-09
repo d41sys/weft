@@ -159,7 +159,7 @@ struct Marquee<S> {
 /// and under reduced motion (it is then a plain scroller). With [`Scroller::ticker`] it shows
 /// one item at a time and swaps to the next after a hold: the next slips in from the end side
 /// (a row) or rises into place (a column) while the one before fades where it was; it holds
-/// still under the pointer and while something in it has the focus.
+/// still under the pointer, while something in it has the focus, and under reduced motion.
 ///
 /// The items are `item(cx, i)` for `i` in `0..count`, keyed `{key}:item:{i}`; the strip that
 /// scrolls is `{key}:track`.
@@ -304,7 +304,8 @@ impl<S: 'static> Scroller<S> {
             motion: Auto::Ticker(hold),
         }) = self.marquee
         {
-            let still = model.hovered || model.paused || cx.focus_within(&key);
+            let still =
+                model.hovered || model.paused || cx.focus_within(&key) || cx.reduced_motion();
             let mut root = el()
                 .key(self.key)
                 .role(Role::Group)

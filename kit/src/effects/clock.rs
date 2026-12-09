@@ -9,7 +9,7 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Color, ColorExt, Cx, El, Theme, col, el, row};
+use weft::{Act, Color, ColorExt, Cx, El, Theme, col, el, first_strong, row};
 
 /// One display frame, the step every effect moves in.
 pub(crate) const FRAME: f32 = 1.0 / 60.0;
@@ -237,24 +237,36 @@ pub(crate) fn pointer_zones<S: 'static>(
     grid
 }
 
-/// The theme's colours an effect paints with when the app names none: one family of hues
-/// grown from the accent (from the warning tone when the accent is a grey, as a monochrome
-/// theme's is), neighbours on either side, one cool counterpoint and a pearl, all at one
-/// lightness and chroma for the scheme, so no two fight as the raw status tones do.
+/// The theme's colours an effect paints with when the app names none: one family grown from
+/// the accent (from the warning tone when the accent is a grey, as a monochrome theme's is),
+/// its shade, its tint and a close analogous neighbour (the one a step down the wheel, or up
+/// when down leads toward violet), and two neutrals, at one lightness and chroma for the
+/// scheme. No complementary pair, so no purple against blue or pink; an accent that is a
+/// violet keeps to its own hue.
 pub(crate) fn theme_palette(t: &Theme) -> Vec<Color> {
+    const STEP: f32 = 16.0;
     let c = &t.colors;
     let (h, s, _) = hsl(c.accent);
     let seed = if s > 0.25 { h } else { hsl(c.warning).0 };
     let dark = t.scheme.is_dark();
-    let (sat, light) = if dark { (0.78, 0.66) } else { (0.72, 0.54) };
+    let (sat, light) = if dark { (0.62, 0.54) } else { (0.68, 0.52) };
+    // How far round the wheel a hue is from violet (about 290 degrees).
+    let off_violet = |h: f32| ((h - 290.0 + 540.0).rem_euclid(360.0) - 180.0).abs();
+    let step = if off_violet(seed) < 40.0 {
+        0.0
+    } else if off_violet(seed - STEP) >= 40.0 {
+        -STEP
+    } else {
+        STEP
+    };
     let hue = |turn: f32, s: f32, l: f32| from_hsl(seed + turn, s, l);
     vec![
         hue(0.0, sat, light),
-        hue(-26.0, sat, light - 0.04),
-        hue(-52.0, sat * 0.9, light + 0.02),
-        hue(168.0, sat * 0.8, light),
-        hue(200.0, sat * 0.7, light + 0.06),
+        hue(step, sat * 0.9, light + 0.04),
+        hue(0.0, sat * 0.8, light - 0.12),
+        hue(step, sat * 0.55, light + 0.14),
         c.text_strong.mix(hue(0.0, sat, light), 0.12),
+        c.text_muted.mix(hue(0.0, sat, light), 0.2),
     ]
 }
 
@@ -332,6 +344,17 @@ pub(crate) fn centred<S>(pieces: El<S>) -> El<S> {
         .bottom(0.0)
         .justify(weft::Justify::Center)
         .child(pieces.w(0.0).h(0.0).shrink(0.0))
+}
+
+/// A row for text set one letter to an element: it runs the way `source` reads (its first
+/// strong letter), so a word of a right-to-left script is not set back to front in a
+/// left-to-right window, nor a Latin word in a right-to-left one.
+pub(crate) fn letter_row<S>(source: &str) -> El<S> {
+    let r = row();
+    match first_strong(source) {
+        Some(d) => r.dir(d),
+        None => r,
+    }
 }
 
 /// The box of an ambient effect: `width` (the parent's when `None`) by `height`, its corners

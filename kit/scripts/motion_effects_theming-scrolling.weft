@@ -21,13 +21,14 @@ settle
 expect scroller-marquee-play label = Play
 snapshot motion_effects_theming-scroller-light
 
-# The ticker holds still under the pointer, steps on Next, and goes on once the pointer leaves
-# the window.
+# The ticker holds still under the pointer (its picture is taken then), steps on Next, and goes
+# on once the pointer leaves the window.
 scroll content-scroll 600
 hover scroller-tick
 expect scroller-tick:item:1 w > 0
 tick 3000
 expect scroller-tick:item:1 w > 0
+snapshot motion_effects_theming-scroller-ticker-light
 press scroller-ticker-next
 settle
 expect scroller-tick:item:2 w > 0

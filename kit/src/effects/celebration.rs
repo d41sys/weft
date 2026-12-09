@@ -118,9 +118,10 @@ pub(crate) fn confetti(count: u64, w: f32, h: f32, t: f32, seed: u64, hues: usiz
                 Shape::Ribbon => (3.0, 15.0, rand_in(seed, i, 4, 4.4, 5.2)),
             };
             let across_drag = drag * 0.45;
-            // Up and in from a corner, the later volleys a little lower and shorter.
+            // Up and in from a corner, the later volleys a little lower and shorter: the
+            // highest peak at about two thirds of the box, so none leaves its top.
             let weaker = 1.0 - volley as f32 * 0.1;
-            let up = rand_in(seed, i, 6, 0.5, 0.95) * h * drag * 1.8 * weaker;
+            let up = rand_in(seed, i, 6, 0.5, 0.95) * h * drag * 1.1 * weaker;
             let across = rand_in(seed, i, 5, 0.25, 1.0) * w * 0.5 * across_drag * weaker;
             let dir = if left { 1.0 } else { -1.0 };
             let (dx, _) = flight(dir * across, 0.0, 0.0, across_drag, age);
