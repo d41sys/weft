@@ -6,7 +6,7 @@ use std::rc::Rc;
 use weft::motion::{Motion, Transition};
 use weft::{
     Act, Adjust, Align, Builtin, Cap, Cursor, Cx, El, Join, Key, KeyEvent, Path, Point, Rect, Role,
-    col, el, icon, path, row, text,
+    col, el, path, row, text,
 };
 
 use crate::avatar::Avatar;
@@ -14,8 +14,8 @@ use crate::button::{ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::look::{
-    Handler, Press, Pressing, Travel, held, hover, pressable, quick, slip_spring, switch_in,
-    tone_color,
+    Handler, Press, Pressing, Travel, gentle, held, hover, pressable, quick, selection_mark,
+    slip_spring, switch_in, tone_color,
 };
 use crate::tag::Tag;
 
@@ -455,7 +455,10 @@ impl StepItem {
     }
 }
 
-/// Horizontal multi-step wizard progress indicator with connecting hairline tracks.
+/// Horizontal multi-step wizard progress indicator with connecting hairline tracks. A change of
+/// step moves: the track behind a step that is done fills toward the next, the step's mark
+/// turns from a ring into a filled disc as its check draws itself in, and the halo round the
+/// current step slides to the new one.
 pub struct Steps<S = ()> {
     key: Key,
     items: Vec<StepItem>,
@@ -482,6 +485,7 @@ impl<S: 'static> Steps<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
+        let key = self.key.as_str().to_string();
         let mut bar = row()
             .key(self.key.clone())
             .role(Role::Group)
@@ -490,57 +494,93 @@ impl<S: 'static> Steps<S> {
             .align(Align::Center)
             .gap(t.spacing.s2);
 
+        // The check of a done step, drawn from its short arm to the end of its long one.
+        let mut check = Path::new();
+        check
+            .move_to(Point::new(3.0, 6.3))
+            .line_to(Point::new(5.2, 8.5))
+            .line_to(Point::new(9.2, 3.8));
+        let check_view = Rect::new(0.0, 0.0, 12.0, 12.0);
+
         let total = self.items.len();
         for (i, step) in self.items.into_iter().enumerate() {
-            let dot = match step.state {
-                StepState::Done => el()
-                    .size(24.0, 24.0)
-                    .shrink(0.0)
-                    .radius(t.radii.pill)
-                    .fill(c.accent)
-                    .center()
-                    .child(icon(Builtin::Check).size(12.0).color(c.on_accent).el()),
-                StepState::Current => el()
-                    .size(24.0, 24.0)
-                    .shrink(0.0)
-                    .radius(t.radii.pill)
-                    .fill(c.raised)
-                    .border(1.5, c.accent)
-                    .center()
-                    .child(
-                        text(format!("{}", i + 1))
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_strong),
-                    ),
-                StepState::Upcoming => el()
-                    .size(24.0, 24.0)
-                    .shrink(0.0)
-                    .radius(t.radii.pill)
-                    .fill(c.sunken)
-                    .border(1.0, c.line)
-                    .center()
-                    .child(
-                        text(format!("{}", i + 1))
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(c.text_muted),
-                    ),
+            let done = step.state == StepState::Done;
+            let (fill, line) = match step.state {
+                StepState::Done => (c.accent, c.accent),
+                StepState::Current => (c.raised, c.accent),
+                StepState::Upcoming => (c.sunken, c.line),
             };
+            // One disc per step whose fill and ring move to the step's state: a ring that
+            // fills as the step is done and empties when it is gone back to.
+            let mut dot = el()
+                .key(format!("{key}:dot{i}"))
+                .size(24.0, 24.0)
+                .shrink(0.0)
+                .radius(t.radii.pill)
+                .fill(fill)
+                .border(1.5, line)
+                .center()
+                .animate(gentle(t));
+            if step.state == StepState::Current {
+                // The halo of the current step, one on the screen: it slides to the next.
+                dot = dot.child(selection_mark(
+                    format!("{key}:mark"),
+                    el().absolute()
+                        .left(-3.5)
+                        .top(-3.5)
+                        .size(31.0, 31.0)
+                        .radius(t.radii.pill)
+                        .border(1.5, c.accent.with_alpha(0.3)),
+                ));
+            }
+            dot = dot.child(
+                path(check.clone())
+                    .key(format!("{key}:check{i}"))
+                    .view_box(check_view)
+                    .size(14.0, 14.0)
+                    .absolute()
+                    .left(3.5)
+                    .top(3.5)
+                    .path_stroke(c.on_accent, 1.8)
+                    .stroke_cap(Cap::Round)
+                    .stroke_join(Join::Round)
+                    .trim(0.0, if done { 1.0 } else { 0.0 })
+                    .animate(Motion::ease(CHECK_DRAW)),
+            );
+            if !done {
+                let current = step.state == StepState::Current;
+                dot = dot.child(
+                    text(format!("{}", i + 1))
+                        .key(format!("{key}:num{i}"))
+                        .font_size(t.text.xs.size)
+                        .weight(if current {
+                            t.text.weight.semibold
+                        } else {
+                            t.text.weight.medium
+                        })
+                        .color(if current { c.text_strong } else { c.text_muted })
+                        .animate(quick(t))
+                        .enter(Transition::fade(gentle(t)).scale(0.6))
+                        .exit(Transition::fade(quick(t)).scale(0.6)),
+                );
+            }
+            let upcoming = step.state == StepState::Upcoming;
             let title_text = step.title.clone();
             let mut label_col = col().gap(1.0).child(
                 text(step.title)
+                    .key(format!("{key}:title{i}"))
                     .font_size(t.text.xs.size)
-                    .weight(if step.state == StepState::Upcoming {
+                    .weight(if upcoming {
                         t.text.weight.regular
                     } else {
                         t.text.weight.medium
                     })
-                    .color(if step.state == StepState::Upcoming {
+                    .color(if upcoming {
                         c.text_muted
                     } else {
                         c.text_strong
-                    }),
+                    })
+                    .animate(quick(t)),
             );
             if let Some(cap) = step.caption {
                 label_col =
@@ -548,15 +588,15 @@ impl<S: 'static> Steps<S> {
             }
             let item_row = row()
                 .align(Align::Center)
-                .gap(6.0)
+                .gap(8.0)
                 .child(dot)
                 .child(label_col);
-            let node = if let Some(ref cb) = self.on_select {
+            let node = if let Some(cb) = &self.on_select {
                 let f = Rc::clone(cb);
                 pressable(
                     t,
                     item_row
-                        .key(format!("{}:st{i}", self.key))
+                        .key(format!("{key}:st{i}"))
                         .role(Role::Button)
                         .press(t, Press::Standard)
                         .label(title_text)
@@ -564,7 +604,6 @@ impl<S: 'static> Steps<S> {
                         .radius(t.radii.small)
                         .hover_fill(hover(t))
                         .pressed_fill(held(t))
-                        .animate(quick(t))
                         .on_press_with(move |s, a| f(s, a, i)),
                     false,
                 )
@@ -573,18 +612,36 @@ impl<S: 'static> Steps<S> {
             };
             bar = bar.child(node);
             if i + 1 < total {
-                bar = bar.child(el().grow(1.0).min_w(12.0).h(1.5).radius(t.radii.pill).fill(
-                    if step.state == StepState::Done {
-                        c.accent
-                    } else {
-                        c.line
-                    },
-                ));
+                // The track to the next step, and the accent that fills it from this end once
+                // this step is done (and drains back when it is not).
+                bar = bar.child(
+                    row()
+                        .grow(1.0)
+                        .min_w(12.0)
+                        .h(2.0)
+                        .radius(t.radii.pill)
+                        .fill(c.line)
+                        .clip()
+                        .child({
+                            let fill = el()
+                                .key(format!("{key}:line{i}"))
+                                .h_full()
+                                .radius(t.radii.pill)
+                                .fill(c.accent)
+                                .animate(Motion::ease(LINE_FILL));
+                            if done { fill.w_full() } else { fill.w(0.0) }
+                        }),
+                );
             }
         }
         bar
     }
 }
+
+/// How long, in seconds, the track behind a step that is done takes to fill, and its check to
+/// draw.
+const LINE_FILL: f32 = 0.5;
+const CHECK_DRAW: f32 = 0.4;
 
 // ---- StatCard ----
 
