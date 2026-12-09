@@ -237,10 +237,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 sc=0,0,0,624
    generic #content-top @272,60,816,0
-   generic @272,60,816,791
-    generic #page-calendar @280,68,800,775
+   generic @272,60,816,1452
+    generic #page-calendar @280,68,800,1436
      generic @280,68,800,94
       heading @280,68,800,34 t="Calendar"
       text @280,110,800,22 t="A calendar of timed events in a month, week, day or agenda view."
@@ -253,7 +253,7 @@ generic @0,0,1100,900
          text @484,141,93.84,18 t="Once UI docs"
          image @580.35,141.51,16.97,16.97 deco
         generic @484,160,110.84,1
-     generic #calendar-views @280,186,800,657
+     generic #calendar-views @280,186,800,679
       generic @301,207,758,42
        heading @301,207,758,22 t="Month, week, day and agenda"
        text @301,231,758,18 t="Events that overlap sit side by side; drag one to move it, or its end to resize it."
@@ -278,193 +278,446 @@ generic @0,0,1100,900
             text @832.1,282,23.73,16 t="Day"
            radio #calendar-main:view:3 @870.83,278,73.17,24 lb="Agenda" ck=false tab
             text @883.83,282,47.17,16 t="Agenda"
-         generic @314,318,634,387
-          generic @315,319,632,24
-           generic @315,319,0,24
-           generic @315,319,90.29,24
-            text @350.12,323,20.04,16 t="Sun"
-           generic @405.29,319,90.29,24
-            text @439.07,323,22.73,16 t="Mon"
-           generic @495.57,319,90.29,24
-            text @531.18,323,19.06,16 t="Tue"
-           generic @585.86,319,90.29,24
-            text @619.33,323,23.34,16 t="Wed"
-           generic @676.14,319,90.29,24
-            text @711.26,323,20.06,16 t="Thu"
-           generic @766.43,319,90.29,24
-            text @804.87,323,13.4,16 t="Fri"
-           generic @856.71,319,90.29,24
-            text @893.22,323,17.27,16 t="Sat"
-          generic @315,344,632,71.2
-           button #calendar-main:day:2026-11-29 @315,344,89.43,71.2 lb="29 November"
-            generic @319,348,81.43,20
-             generic @319,348,21.77,20
-              text @323,350,13.77,16 t="29"
-           button #calendar-main:day:2026-11-30 @405.43,344,89.43,71.2 lb="30 November"
-            generic @409.43,348,81.43,20
-             generic @409.43,348,21.95,20
-              text @413.43,350,13.95,16 t="30"
-           button #calendar-main:day:2026-12-01 @495.86,344,89.43,71.2 lb="1 December"
-            generic @499.86,348,81.43,20
-             generic @499.86,348,20,20
-              text @507.27,350,5.17,16 t="1"
-           button #calendar-main:day:2026-12-02 @586.29,344,89.43,71.2 lb="2 December"
-            generic @590.29,348,81.43,20
-             generic @590.29,348,20,20
-              text @596.93,350,6.7,16 t="2"
-           button #calendar-main:day:2026-12-03 @676.71,344,89.43,71.2 lb="3 December"
-            generic @680.71,348,81.43,20
-             generic @680.71,348,20,20
-              text @687.23,350,6.96,16 t="3"
-           button #calendar-main:day:2026-12-04 @767.14,344,89.43,71.2 lb="4 December"
-            generic @771.14,348,81.43,20
-             generic @771.14,348,20,20
-              text @777.57,350,7.14,16 t="4"
-           button #calendar-main:day:2026-12-05 @857.57,344,89.43,71.2 lb="5 December"
-            generic @861.57,348,81.43,20
-             generic @861.57,348,20,20
-              text @868.14,350,6.86,16 t="5"
-          generic @315,416.2,632,71.2
-           button #calendar-main:day:2026-12-06 @315,416.2,89.31,71.2 lb="6 December"
-            generic @319,420.2,81.31,20
-             generic @319,420.2,20,20
-              text @325.47,422.2,7.07,16 t="6"
-           button #calendar-main:day:2026-12-07 @405.31,416.2,89.31,71.2 lb="7 December"
-            generic @409.31,420.2,81.31,20
-             generic @409.31,420.2,20,20
-              text @416.15,422.2,6.33,16 t="7"
-           button #calendar-main:day:2026-12-08 @495.63,416.2,89.71,71.2 lb="8 December"
-            generic @499.63,420.2,81.71,20
-             generic @499.63,420.2,20,20
-              text @505.89,422.2,7.47,16 t="8"
-            button #calendar-main:event:standup:2026-12-08 @499.63,442.2,81.71,18 lb="Standup" tab
-             generic @503.63,448.2,6,6
-             text @513.63,443.2,63.71,16 t="Standup"
-            button #calendar-main:event:review:2026-12-08 @499.63,462.2,81.71,18 lb="Design review" tab
-             generic @503.63,468.2,0,6
-             text @507.63,463.2,73.49,16 t="Design review"
-           button #calendar-main:day:2026-12-09 @586.34,416.2,89.71,71.2 lb="9 December"
-            generic @590.34,420.2,81.71,20
-             generic @590.34,420.2,20,20
-              text @596.81,422.2,7.07,16 t="9"
-            button #calendar-main:event:lunch:2026-12-09 @590.34,442.2,81.71,18 lb="Lunch with Ana" tab
-             generic @594.34,448.2,0,6
-             text @598.34,443.2,80.41,16 t="Lunch with Ana"
-           button #calendar-main:day:2026-12-10 @677.06,416.2,89.31,71.2 lb="10 December"
-            generic @681.06,420.2,81.31,20
-             generic @681.06,420.2,20.16,20
-              text @685.06,422.2,12.16,16 t="10"
-            button #calendar-main:event:ship:2026-12-10 @681.06,442.2,81.31,18 lb="Release 2.4" tab
-             generic @685.06,448.2,6,6
-             text @695.06,443.2,63.31,16 t="Release 2.4"
-           button #calendar-main:day:2026-12-11 @767.37,416.2,89.31,71.2 lb="11 December"
-            generic @771.37,420.2,81.31,20
-             generic @771.37,420.2,20,20
-              text @776.2,422.2,10.33,16 t="11"
-            button #calendar-main:event:retro:2026-12-11 @771.37,442.2,81.31,18 lb="Retro" tab
-             generic @775.37,448.2,6,6
-             text @785.37,443.2,63.31,16 t="Retro"
-           button #calendar-main:day:2026-12-12 @857.69,416.2,89.31,71.2 lb="12 December"
-            generic @861.69,420.2,81.31,20
-             generic @861.69,420.2,20,20
-              text @865.75,422.2,11.87,16 t="12"
-          generic @315,488.4,632,71.2
-           button #calendar-main:day:2026-12-13 @315,488.4,89.38,71.2 lb="13 December"
-            generic @319,492.4,81.38,20
-             generic @319,492.4,20.13,20
-              text @323,494.4,12.13,16 t="13"
-           button #calendar-main:day:2026-12-14 @405.38,488.4,89.38,71.2 lb="14 December"
-            generic @409.38,492.4,81.38,20
-             generic @409.38,492.4,20.31,20
-              text @413.38,494.4,12.31,16 t="14"
-           button #calendar-main:day:2026-12-15 @495.76,488.4,89.71,71.2 lb="15 December"
-            generic @499.76,492.4,81.71,20
-             generic @499.76,492.4,20.03,20
-              text @503.76,494.4,12.03,16 t="15"
-            button #calendar-main:event:oncall:2026-12-15 @499.76,514.4,81.71,18 lb="On-call handover" tab
-             generic @503.76,520.4,0,6
-             text @507.76,515.4,90.23,16 t="On-call handover"
-           button #calendar-main:day:2026-12-16 @586.48,488.4,89.38,71.2 lb="16 December"
-            generic @590.48,492.4,81.38,20
-             generic @590.48,492.4,20.24,20
-              text @594.48,494.4,12.24,16 t="16"
-           button #calendar-main:day:2026-12-17 @676.86,488.4,89.38,71.2 lb="17 December"
-            generic @680.86,492.4,81.38,20
-             generic @680.86,492.4,20,20
-              text @685.11,494.4,11.49,16 t="17"
-           button #calendar-main:day:2026-12-18 @767.24,488.4,89.38,71.2 lb="18 December"
-            generic @771.24,492.4,81.38,20
-             generic @771.24,492.4,20.26,20
-              text @775.24,494.4,12.26,16 t="18"
-           button #calendar-main:day:2026-12-19 @857.62,488.4,89.38,71.2 lb="19 December"
-            generic @861.62,492.4,81.38,20
-             generic @861.62,492.4,20.24,20
-              text @865.62,494.4,12.24,16 t="19"
-          generic @315,560.6,632,71.2
-           button #calendar-main:day:2026-12-20 @315,560.6,89.43,71.2 lb="20 December"
-            generic @319,564.6,81.43,20
-             generic @319,564.6,21.7,20
-              text @323,566.6,13.7,16 t="20"
-           button #calendar-main:day:2026-12-21 @405.43,560.6,89.43,71.2 lb="21 December"
-            generic @409.43,564.6,81.43,20
-             generic @409.43,564.6,20,20
-              text @413.49,566.6,11.87,16 t="21"
-           button #calendar-main:day:2026-12-22 @495.86,560.6,89.43,71.2 lb="22 December"
-            generic @499.86,564.6,81.43,20
-             generic @499.86,564.6,21.41,20
-              text @503.86,566.6,13.41,16 t="22"
-           button #calendar-main:day:2026-12-23 @586.29,560.6,89.43,71.2 lb="23 December"
-            generic @590.29,564.6,81.43,20
-             generic @590.29,564.6,21.66,20
-              text @594.29,566.6,13.66,16 t="23"
-           button #calendar-main:day:2026-12-24 @676.71,560.6,89.43,71.2 lb="24 December"
-            generic @680.71,564.6,81.43,20
-             generic @680.71,564.6,21.69,20
-              text @684.71,566.6,13.69,16 t="24"
-           button #calendar-main:day:2026-12-25 @767.14,560.6,89.43,71.2 lb="25 December"
-            generic @771.14,564.6,81.43,20
-             generic @771.14,564.6,21.57,20
-              text @775.14,566.6,13.57,16 t="25"
-           button #calendar-main:day:2026-12-26 @857.57,560.6,89.43,71.2 lb="26 December"
-            generic @861.57,564.6,81.43,20
-             generic @861.57,564.6,21.77,20
-              text @865.57,566.6,13.77,16 t="26"
-          generic @315,632.8,632,71.2
-           button #calendar-main:day:2026-12-27 @315,632.8,89.43,71.2 lb="27 December"
-            generic @319,636.8,81.43,20
-             generic @319,636.8,21.03,20
-              text @323,638.8,13.03,16 t="27"
-           button #calendar-main:day:2026-12-28 @405.43,632.8,89.43,71.2 lb="28 December"
-            generic @409.43,636.8,81.43,20
-             generic @409.43,636.8,21.79,20
-              text @413.43,638.8,13.79,16 t="28"
-           button #calendar-main:day:2026-12-29 @495.86,632.8,89.43,71.2 lb="29 December"
-            generic @499.86,636.8,81.43,20
-             generic @499.86,636.8,21.77,20
-              text @503.86,638.8,13.77,16 t="29"
-           button #calendar-main:day:2026-12-30 @586.29,632.8,89.43,71.2 lb="30 December"
-            generic @590.29,636.8,81.43,20
-             generic @590.29,636.8,21.95,20
-              text @594.29,638.8,13.95,16 t="30"
-           button #calendar-main:day:2026-12-31 @676.71,632.8,89.43,71.2 lb="31 December"
-            generic @680.71,636.8,81.43,20
-             generic @680.71,636.8,20.13,20
-              text @684.71,638.8,12.13,16 t="31"
-           button #calendar-main:day:2027-01-01 @767.14,632.8,89.43,71.2 lb="1 January"
-            generic @771.14,636.8,81.43,20
-             generic @771.14,636.8,20,20
-              text @778.56,638.8,5.17,16 t="1"
-           button #calendar-main:day:2027-01-02 @857.57,632.8,89.43,71.2 lb="2 January"
-            generic @861.57,636.8,81.43,20
-             generic @861.57,636.8,20,20
-              text @868.22,638.8,6.7,16 t="2"
+         generic #calendar-main:period:0:2026-12 @314,318,634,387
+          generic @314,318,634,387
+           generic @315,319,632,24
+            generic @315,319,0,24
+            generic @315,319,90.29,24
+             text @350.12,323,20.04,16 t="Sun"
+            generic @405.29,319,90.29,24
+             text @439.07,323,22.73,16 t="Mon"
+            generic @495.57,319,90.29,24
+             text @531.18,323,19.06,16 t="Tue"
+            generic @585.86,319,90.29,24
+             text @619.33,323,23.34,16 t="Wed"
+            generic @676.14,319,90.29,24
+             text @711.26,323,20.06,16 t="Thu"
+            generic @766.43,319,90.29,24
+             text @804.87,323,13.4,16 t="Fri"
+            generic @856.71,319,90.29,24
+             text @893.22,323,17.27,16 t="Sat"
+           generic @315,344,632,71.2
+            generic @315,344,632,71.2
+             button #calendar-main:day:2026-11-29 @315,344,89.43,71.2 lb="29 November"
+              generic @319,348,81.43,20
+               generic @319,348,21.77,20
+                text @323,350,13.77,16 t="29"
+             button #calendar-main:day:2026-11-30 @405.43,344,89.43,71.2 lb="30 November"
+              generic @409.43,348,81.43,20
+               generic @409.43,348,21.95,20
+                text @413.43,350,13.95,16 t="30"
+             button #calendar-main:day:2026-12-01 @495.86,344,89.43,71.2 lb="1 December"
+              generic @499.86,348,81.43,20
+               generic @499.86,348,20,20
+                text @507.27,350,5.17,16 t="1"
+             button #calendar-main:day:2026-12-02 @586.29,344,89.43,71.2 lb="2 December"
+              generic @590.29,348,81.43,20
+               generic @590.29,348,20,20
+                text @596.93,350,6.7,16 t="2"
+             button #calendar-main:day:2026-12-03 @676.71,344,89.43,71.2 lb="3 December"
+              generic @680.71,348,81.43,20
+               generic @680.71,348,20,20
+                text @687.23,350,6.96,16 t="3"
+             button #calendar-main:day:2026-12-04 @767.14,344,89.43,71.2 lb="4 December"
+              generic @771.14,348,81.43,20
+               generic @771.14,348,20,20
+                text @777.57,350,7.14,16 t="4"
+             button #calendar-main:day:2026-12-05 @857.57,344,89.43,71.2 lb="5 December"
+              generic @861.57,348,81.43,20
+               generic @861.57,348,20,20
+                text @868.14,350,6.86,16 t="5"
+           generic @315,416.2,632,71.2
+            generic @315,416.2,632,71.2
+             button #calendar-main:day:2026-12-06 @315,416.2,89.31,71.2 lb="6 December"
+              generic @319,420.2,81.31,20
+               generic @319,420.2,20,20
+                text @325.47,422.2,7.07,16 t="6"
+             button #calendar-main:day:2026-12-07 @405.31,416.2,89.31,71.2 lb="7 December"
+              generic @409.31,420.2,81.31,20
+               generic @409.31,420.2,20,20
+                text @416.15,422.2,6.33,16 t="7"
+             button #calendar-main:day:2026-12-08 @495.63,416.2,89.71,71.2 lb="8 December"
+              generic @499.63,420.2,81.71,20
+               generic @499.63,420.2,20,20
+                text @505.89,422.2,7.47,16 t="8"
+              generic #calendar-main:chosen:2026-12-08 @497.63,418.2,85.71,67.2
+              button #calendar-main:event:standup:2026-12-08 @499.63,442.2,81.71,18 lb="Standup"
+               generic @499.63,442.2,3,18
+               text @506.63,443.2,70.71,16 t="Standup"
+              button #calendar-main:event:review:2026-12-08 @499.63,462.2,81.71,18 lb="Design review"
+               generic @499.63,462.2,3,18
+               text @506.63,463.2,70.71,16 t="Design review"
+             button #calendar-main:day:2026-12-09 @586.34,416.2,89.71,71.2 lb="9 December"
+              generic @590.34,420.2,81.71,20
+               generic @590.34,420.2,20,20
+                text @596.81,422.2,7.07,16 t="9"
+              button #calendar-main:event:lunch:2026-12-09 @590.34,442.2,81.71,18 lb="Lunch with Ana"
+               generic @590.34,442.2,3,18
+               text @597.34,443.2,70.71,16 t="Lunch with Ana"
+             button #calendar-main:day:2026-12-10 @677.06,416.2,89.31,71.2 lb="10 December"
+              generic @681.06,420.2,81.31,20
+               generic @681.06,420.2,20.16,20
+                text @685.06,422.2,12.16,16 t="10"
+              button #calendar-main:event:ship:2026-12-10 @681.06,442.2,81.31,18 lb="Release 2.4"
+               generic @681.06,442.2,3,18
+               text @688.06,443.2,70.31,16 t="Release 2.4"
+             button #calendar-main:day:2026-12-11 @767.37,416.2,89.31,71.2 lb="11 December"
+              generic @771.37,420.2,81.31,20
+               generic @771.37,420.2,20,20
+                text @776.2,422.2,10.33,16 t="11"
+              button #calendar-main:event:retro:2026-12-11 @771.37,442.2,81.31,18 lb="Retro"
+               generic @771.37,442.2,3,18
+               text @778.37,443.2,70.31,16 t="Retro"
+             button #calendar-main:day:2026-12-12 @857.69,416.2,89.31,71.2 lb="12 December"
+              generic @861.69,420.2,81.31,20
+               generic @861.69,420.2,20,20
+                text @865.75,422.2,11.87,16 t="12"
+           generic @315,488.4,632,71.2
+            generic @315,488.4,632,71.2
+             button #calendar-main:day:2026-12-13 @315,488.4,89.38,71.2 lb="13 December"
+              generic @319,492.4,81.38,20
+               generic @319,492.4,20.13,20
+                text @323,494.4,12.13,16 t="13"
+              generic @319,514.4,81.38,18
+             button #calendar-main:day:2026-12-14 @405.38,488.4,89.38,71.2 lb="14 December"
+              generic @409.38,492.4,81.38,20
+               generic @409.38,492.4,20.31,20
+                text @413.38,494.4,12.31,16 t="14"
+              generic @409.38,514.4,81.38,18
+             button #calendar-main:day:2026-12-15 @495.76,488.4,89.71,71.2 lb="15 December"
+              generic @499.76,492.4,81.71,20
+               generic @499.76,492.4,20.03,20
+                text @503.76,494.4,12.03,16 t="15"
+              generic @499.76,514.4,81.71,18
+              button #calendar-main:event:oncall:2026-12-15 @499.76,534.4,81.71,18 lb="On-call handover"
+               generic @499.76,534.4,3,18
+               text @506.76,535.4,70.71,16 t="On-call handover"
+             button #calendar-main:day:2026-12-16 @586.48,488.4,89.38,71.2 lb="16 December"
+              generic @590.48,492.4,81.38,20
+               generic @590.48,492.4,20.24,20
+                text @594.48,494.4,12.24,16 t="16"
+              generic @590.48,514.4,81.38,18
+             button #calendar-main:day:2026-12-17 @676.86,488.4,89.38,71.2 lb="17 December"
+              generic @680.86,492.4,81.38,20
+               generic @680.86,492.4,20,20
+                text @685.11,494.4,11.49,16 t="17"
+              generic @680.86,514.4,81.38,18
+             button #calendar-main:day:2026-12-18 @767.24,488.4,89.38,71.2 lb="18 December"
+              generic @771.24,492.4,81.38,20
+               generic @771.24,492.4,20.26,20
+                text @775.24,494.4,12.26,16 t="18"
+              generic @771.24,514.4,81.38,18
+             button #calendar-main:day:2026-12-19 @857.62,488.4,89.38,71.2 lb="19 December"
+              generic @861.62,492.4,81.38,20
+               generic @861.62,492.4,20.24,20
+                text @865.62,494.4,12.24,16 t="19"
+              generic @861.62,514.4,81.38,18
+            button #calendar-main:event:offsite:2026-12-13 @591.14,514.4,263.14,18 lb="Team offsite"
+             generic @591.14,514.4,3,18
+             text @598.14,515.4,252.14,16 t="Team offsite"
+            button #calendar-main:event:conf:2026-12-13 @863.29,514.4,81.71,18 lb="RustConf"
+             generic @863.29,514.4,3,18
+             text @870.29,515.4,70.71,16 t="RustConf"
+           generic @315,560.6,632,71.2
+            generic @315,560.6,632,71.2
+             button #calendar-main:day:2026-12-20 @315,560.6,89.43,71.2 lb="20 December"
+              generic @319,564.6,81.43,20
+               generic @319,564.6,21.7,20
+                text @323,566.6,13.7,16 t="20"
+              generic @319,586.6,81.43,18
+             button #calendar-main:day:2026-12-21 @405.43,560.6,89.43,71.2 lb="21 December"
+              generic @409.43,564.6,81.43,20
+               generic @409.43,564.6,20,20
+                text @413.49,566.6,11.87,16 t="21"
+              generic @409.43,586.6,81.43,18
+             button #calendar-main:day:2026-12-22 @495.86,560.6,89.43,71.2 lb="22 December"
+              generic @499.86,564.6,81.43,20
+               generic @499.86,564.6,21.41,20
+                text @503.86,566.6,13.41,16 t="22"
+              generic @499.86,586.6,81.43,18
+             button #calendar-main:day:2026-12-23 @586.29,560.6,89.43,71.2 lb="23 December"
+              generic @590.29,564.6,81.43,20
+               generic @590.29,564.6,21.66,20
+                text @594.29,566.6,13.66,16 t="23"
+              generic @590.29,586.6,81.43,18
+             button #calendar-main:day:2026-12-24 @676.71,560.6,89.43,71.2 lb="24 December"
+              generic @680.71,564.6,81.43,20
+               generic @680.71,564.6,21.69,20
+                text @684.71,566.6,13.69,16 t="24"
+              generic @680.71,586.6,81.43,18
+             button #calendar-main:day:2026-12-25 @767.14,560.6,89.43,71.2 lb="25 December"
+              generic @771.14,564.6,81.43,20
+               generic @771.14,564.6,21.57,20
+                text @775.14,566.6,13.57,16 t="25"
+              generic @771.14,586.6,81.43,18
+             button #calendar-main:day:2026-12-26 @857.57,560.6,89.43,71.2 lb="26 December"
+              generic @861.57,564.6,81.43,20
+               generic @861.57,564.6,21.77,20
+                text @865.57,566.6,13.77,16 t="26"
+              generic @861.57,586.6,81.43,18
+            button #calendar-main:event:conf:2026-12-20 @319,586.6,263.14,18 lb="RustConf"
+             text @326,587.6,252.14,16 t="RustConf"
+           generic @315,632.8,632,71.2
+            generic @315,632.8,632,71.2
+             button #calendar-main:day:2026-12-27 @315,632.8,89.43,71.2 lb="27 December"
+              generic @319,636.8,81.43,20
+               generic @319,636.8,21.03,20
+                text @323,638.8,13.03,16 t="27"
+             button #calendar-main:day:2026-12-28 @405.43,632.8,89.43,71.2 lb="28 December"
+              generic @409.43,636.8,81.43,20
+               generic @409.43,636.8,21.79,20
+                text @413.43,638.8,13.79,16 t="28"
+             button #calendar-main:day:2026-12-29 @495.86,632.8,89.43,71.2 lb="29 December"
+              generic @499.86,636.8,81.43,20
+               generic @499.86,636.8,21.77,20
+                text @503.86,638.8,13.77,16 t="29"
+             button #calendar-main:day:2026-12-30 @586.29,632.8,89.43,71.2 lb="30 December"
+              generic @590.29,636.8,81.43,20
+               generic @590.29,636.8,21.95,20
+                text @594.29,638.8,13.95,16 t="30"
+             button #calendar-main:day:2026-12-31 @676.71,632.8,89.43,71.2 lb="31 December"
+              generic @680.71,636.8,81.43,20
+               generic @680.71,636.8,20.13,20
+                text @684.71,638.8,12.13,16 t="31"
+             button #calendar-main:day:2027-01-01 @767.14,632.8,89.43,71.2 lb="1 January"
+              generic @771.14,636.8,81.43,20
+               generic @771.14,636.8,20,20
+                text @778.56,638.8,5.17,16 t="1"
+             button #calendar-main:day:2027-01-02 @857.57,632.8,89.43,71.2 lb="2 January"
+              generic @861.57,636.8,81.43,20
+               generic @861.57,636.8,20,20
+                text @868.22,638.8,6.7,16 t="2"
         text #calendar-last @301,726,758,18 t="Month view · Nothing changed"
-      generic @301,756,758,18
+      generic @301,756,758,40
        generic @301,756,758,18
         text @301,756,6.06,18 t="•"
         text @315.06,756,743.94,18 t="CalendarModel keeps the view, the day it is about and the events; every word comes from CalendarLabels."
-      generic #calendar-views:code @301,786,758,36
-       button #calendar-views:code:header @301,786,758,36 lb="Code" tab
-        image #calendar-views:code:header:chevron @313,797,14,14 deco
-        text @335,796,712,16 t="Code"
-       generic #calendar-views:code:wrap @301,822,758,0
+       generic @301,778,758,18
+        text @301,778,6.06,18 t="•"
+        text @315.06,778,743.94,18 t="An event over more days is one bar across them; the line in today's hours is the time it is now."
+      generic #calendar-views:code @301,808,758,36
+       button #calendar-views:code:header @301,808,758,36 lb="Code" tab
+        image #calendar-views:code:header:chevron @313,819,14,14 deco
+        text @335,818,712,16 t="Code"
+       generic #calendar-views:code:wrap @301,844,758,0
+     generic #calendar-compact @280,889,800,615
+      generic @301,910,758,42
+       heading @301,910,758,22 t="Narrow"
+       text @301,934,758,18 t="Below 640 px the month is a grid of days with a dot for each event, over the chosen day's list; the week shows three days."
+      generic @301,964,758,471
+       group #calendar-narrow @301,964,340,471 lb="Team calendar"
+        generic @314,977,314,72
+         generic @314,977,314,32
+          button #calendar-narrow:prev @314,979,28,28 lb="Previous" tab
+           image @321,986,14,14 deco
+          button #calendar-narrow:next @350,979,28,28 lb="Next" tab
+           image @357,986,14,14 deco
+          button #calendar-narrow:today @386,977,61.16,32 lb="Today" tab
+           text @398,985,37.16,16 t="Today"
+          generic @455.16,982,172.84,22
+           heading @463.16,982,164.84,22 t="December 2026"
+         radiogroup #calendar-narrow:views @314,1017,314,32 lb="Team calendar"
+          radio #calendar-narrow:view:0 @318,1021,66.25,24 lb="Month" ck tab
+           text @331,1025,40.25,16 t="Month"
+          radio #calendar-narrow:view:1 @386.25,1021,60.26,24 lb="Week" ck=false tab
+           text @399.25,1025,34.26,16 t="Week"
+          radio #calendar-narrow:view:2 @448.51,1021,49.73,24 lb="Day" ck=false tab
+           text @461.51,1025,23.73,16 t="Day"
+          radio #calendar-narrow:view:3 @500.25,1021,73.17,24 lb="Agenda" ck=false tab
+           text @513.25,1025,47.17,16 t="Agenda"
+        generic #calendar-narrow:period:0:2026-12 @314,1061,314,361
+         generic @314,1061,314,361
+          generic @314,1061,314,254
+           generic @314,1061,314,24
+            generic @314,1061,0,24
+            generic @314,1061,44.86,24
+             text @326.41,1065,20.04,16 t="Sun"
+            generic @358.86,1061,44.86,24
+             text @369.92,1065,22.73,16 t="Mon"
+            generic @403.71,1061,44.86,24
+             text @416.61,1065,19.06,16 t="Tue"
+            generic @448.57,1061,44.86,24
+             text @459.33,1065,23.34,16 t="Wed"
+            generic @493.43,1061,44.86,24
+             text @505.83,1065,20.06,16 t="Thu"
+            generic @538.29,1061,44.86,24
+             text @554.02,1065,13.4,16 t="Fri"
+            generic @583.14,1061,44.86,24
+             text @596.94,1065,17.27,16 t="Sat"
+           generic @314,1087,314,44
+            button #calendar-narrow:day:2026-11-29 @314,1087,43.14,44 lb="29 November"
+             generic @320.57,1090,30,30
+              text @327.59,1096,15.97,18 t="29"
+             generic @335.57,1122,0,6
+            button #calendar-narrow:day:2026-11-30 @359.14,1087,43.14,44 lb="30 November"
+             generic @365.71,1090,30,30
+              text @372.62,1096,16.19,18 t="30"
+             generic @380.71,1122,0,6
+            button #calendar-narrow:day:2026-12-01 @404.29,1087,43.14,44 lb="1 December"
+             generic @410.86,1090,30,30
+              text @422.88,1096,5.95,18 t="1"
+             generic @425.86,1122,0,6
+            button #calendar-narrow:day:2026-12-02 @449.43,1087,43.14,44 lb="2 December"
+             generic @456,1090,30,30
+              text @467.12,1096,7.77,18 t="2"
+             generic @471,1122,0,6
+            button #calendar-narrow:day:2026-12-03 @494.57,1087,43.14,44 lb="3 December"
+             generic @501.14,1090,30,30
+              text @512.11,1096,8.07,18 t="3"
+             generic @516.14,1122,0,6
+            button #calendar-narrow:day:2026-12-04 @539.71,1087,43.14,44 lb="4 December"
+             generic @546.29,1090,30,30
+              text @557.14,1096,8.29,18 t="4"
+             generic @561.29,1122,0,6
+            button #calendar-narrow:day:2026-12-05 @584.86,1087,43.14,44 lb="5 December"
+             generic @591.43,1090,30,30
+              text @602.45,1096,7.96,18 t="5"
+             generic @606.43,1122,0,6
+           generic @314,1133,314,44
+            button #calendar-narrow:day:2026-12-06 @314,1133,43.14,44 lb="6 December"
+             generic @320.57,1136,30,30
+              text @331.47,1142,8.2,18 t="6"
+             generic @335.57,1168,0,6
+            button #calendar-narrow:day:2026-12-07 @359.14,1133,43.14,44 lb="7 December"
+             generic @365.71,1136,30,30
+              text @377.05,1142,7.33,18 t="7"
+             generic @380.71,1168,0,6
+            button #calendar-narrow:day:2026-12-08 @404.29,1133,43.14,44 lb="8 December"
+             generic @410.86,1136,30,30
+              text @421.52,1142,8.68,18 t="8"
+              generic #calendar-narrow:chosen:2026-12-08 @410.86,1136,30,30
+             generic @419.36,1168,13,6
+              generic @419.36,1168,5,5
+              generic @427.36,1168,5,5
+            button #calendar-narrow:day:2026-12-09 @449.43,1133,43.14,44 lb="9 December"
+             generic @456,1136,30,30
+              text @466.9,1142,8.2,18 t="9"
+             generic @468.5,1168,5,6
+              generic @468.5,1168,5,5
+            button #calendar-narrow:day:2026-12-10 @494.57,1133,43.14,44 lb="10 December"
+             generic @501.14,1136,30,30
+              text @509.11,1142,14.07,18 t="10"
+             generic @513.64,1168,5,6
+              generic @513.64,1168,5,5
+            button #calendar-narrow:day:2026-12-11 @539.71,1133,43.14,44 lb="11 December"
+             generic @546.29,1136,30,30
+              text @555.33,1142,11.91,18 t="11"
+             generic @558.79,1168,5,6
+              generic @558.79,1168,5,5
+            button #calendar-narrow:day:2026-12-12 @584.86,1133,43.14,44 lb="12 December"
+             generic @591.43,1136,30,30
+              text @599.57,1142,13.72,18 t="12"
+             generic @606.43,1168,0,6
+           generic @314,1179,314,44
+            button #calendar-narrow:day:2026-12-13 @314,1179,43.14,44 lb="13 December"
+             generic @320.57,1182,30,30
+              text @328.56,1188,14.03,18 t="13"
+             generic @335.57,1214,0,6
+            button #calendar-narrow:day:2026-12-14 @359.14,1179,43.14,44 lb="14 December"
+             generic @365.71,1182,30,30
+              text @373.59,1188,14.24,18 t="14"
+             generic @380.71,1214,0,6
+            button #calendar-narrow:day:2026-12-15 @404.29,1179,43.14,44 lb="15 December"
+             generic @410.86,1182,30,30
+              text @418.9,1188,13.91,18 t="15"
+             generic @423.36,1214,5,6
+              generic @423.36,1214,5,5
+            button #calendar-narrow:day:2026-12-16 @449.43,1179,43.14,44 lb="16 December"
+             generic @456,1182,30,30
+              text @463.92,1188,14.16,18 t="16"
+             generic @468.5,1214,5,6
+              generic @468.5,1214,5,5
+            button #calendar-narrow:day:2026-12-17 @494.57,1179,43.14,44 lb="17 December"
+             generic @501.14,1182,30,30
+              text @509.5,1188,13.28,18 t="17"
+             generic @513.64,1214,5,6
+              generic @513.64,1214,5,5
+            button #calendar-narrow:day:2026-12-18 @539.71,1179,43.14,44 lb="18 December"
+             generic @546.29,1182,30,30
+              text @554.2,1188,14.18,18 t="18"
+             generic @558.79,1214,5,6
+              generic @558.79,1214,5,5
+            button #calendar-narrow:day:2026-12-19 @584.86,1179,43.14,44 lb="19 December"
+             generic @591.43,1182,30,30
+              text @599.35,1188,14.16,18 t="19"
+             generic @603.93,1214,5,6
+              generic @603.93,1214,5,5
+           generic @314,1225,314,44
+            button #calendar-narrow:day:2026-12-20 @314,1225,43.14,44 lb="20 December"
+             generic @320.57,1228,30,30
+              text @327.63,1234,15.88,18 t="20"
+             generic @333.07,1260,5,6
+              generic @333.07,1260,5,5
+            button #calendar-narrow:day:2026-12-21 @359.14,1225,43.14,44 lb="21 December"
+             generic @365.71,1228,30,30
+              text @373.85,1234,13.72,18 t="21"
+             generic @378.21,1260,5,6
+              generic @378.21,1260,5,5
+            button #calendar-narrow:day:2026-12-22 @404.29,1225,43.14,44 lb="22 December"
+             generic @410.86,1228,30,30
+              text @418.09,1234,15.54,18 t="22"
+             generic @423.36,1260,5,6
+              generic @423.36,1260,5,5
+            button #calendar-narrow:day:2026-12-23 @449.43,1225,43.14,44 lb="23 December"
+             generic @456,1228,30,30
+              text @463.08,1234,15.84,18 t="23"
+             generic @471,1260,0,6
+            button #calendar-narrow:day:2026-12-24 @494.57,1225,43.14,44 lb="24 December"
+             generic @501.14,1228,30,30
+              text @508.21,1234,15.87,18 t="24"
+             generic @516.14,1260,0,6
+            button #calendar-narrow:day:2026-12-25 @539.71,1225,43.14,44 lb="25 December"
+             generic @546.29,1228,30,30
+              text @553.42,1234,15.73,18 t="25"
+             generic @561.29,1260,0,6
+            button #calendar-narrow:day:2026-12-26 @584.86,1225,43.14,44 lb="26 December"
+             generic @591.43,1228,30,30
+              text @598.44,1234,15.97,18 t="26"
+             generic @606.43,1260,0,6
+           generic @314,1271,314,44
+            button #calendar-narrow:day:2026-12-27 @314,1271,43.14,44 lb="27 December"
+             generic @320.57,1274,30,30
+              text @328.02,1280,15.09,18 t="27"
+             generic @335.57,1306,0,6
+            button #calendar-narrow:day:2026-12-28 @359.14,1271,43.14,44 lb="28 December"
+             generic @365.71,1274,30,30
+              text @372.72,1280,16,18 t="28"
+             generic @380.71,1306,0,6
+            button #calendar-narrow:day:2026-12-29 @404.29,1271,43.14,44 lb="29 December"
+             generic @410.86,1274,30,30
+              text @417.87,1280,15.97,18 t="29"
+             generic @425.86,1306,0,6
+            button #calendar-narrow:day:2026-12-30 @449.43,1271,43.14,44 lb="30 December"
+             generic @456,1274,30,30
+              text @462.91,1280,16.19,18 t="30"
+             generic @471,1306,0,6
+            button #calendar-narrow:day:2026-12-31 @494.57,1271,43.14,44 lb="31 December"
+             generic @501.14,1274,30,30
+              text @509.13,1280,14.03,18 t="31"
+             generic @516.14,1306,0,6
+            button #calendar-narrow:day:2027-01-01 @539.71,1271,43.14,44 lb="1 January"
+             generic @546.29,1274,30,30
+              text @558.31,1280,5.95,18 t="1"
+             generic @561.29,1306,0,6
+            button #calendar-narrow:day:2027-01-02 @584.86,1271,43.14,44 lb="2 January"
+             generic @591.43,1274,30,30
+              text @602.54,1280,7.77,18 t="2"
+             generic @606.43,1306,0,6
+          generic @314,1327,314,1
+          generic #calendar-narrow:day-list:2026-12-08 @314,1340,314,82
+           generic @314,1340,314,18
+            text @322,1341,19.06,16 t="Tue"
+            text @349.06,1340,77.1,18 t="8 December"
+           button #calendar-narrow:event:standup:2026-12-08 @314,1360,314,30 lb="Standup" tab
+            generic @322,1371,8,8
+            text @342,1367,92,16 t="09:30–10:00"
+            text @446,1366,174,18 t="Standup"
+           button #calendar-narrow:event:review:2026-12-08 @314,1392,314,30 lb="Design review" tab
+            generic @322,1403,8,8
+            text @342,1399,92,16 t="11:00–12:30"
+            text @446,1398,174,18 t="Design review"
+      generic #calendar-compact:code @301,1447,758,36
+       button #calendar-compact:code:header @301,1447,758,36 lb="Code" tab
+        image #calendar-compact:code:header:chevron @313,1458,14,14 deco
+        text @335,1457,712,16 t="Code"
+       generic #calendar-compact:code:wrap @301,1483,758,0

@@ -13,13 +13,28 @@ press nav:/modules/calendar
 settle
 expect page-calendar w > 600
 snapshot modules_blocks-calendar-light
+# The narrow calendar picks a day and lists its events under the grid.
+press calendar-narrow:day:2026-12-17
+settle
+expect calendar-narrow:event:offsite:2026-12-17 w > 100
+press calendar-main:next
+tick 120
+press calendar-main:prev
+tick 600
 press calendar-main:view:1
 settle
 expect calendar-last text = "Week view · Nothing changed"
+expect calendar-main:event:offsite w > 200
+press calendar-main:today
+tick 600
 expect calendar-main:event:review w > 20
 press calendar-main:event:review
 settle
 expect calendar-last text = "Week view · Opened review"
+press calendar-main:view:2
+tick 600
+expect calendar-main:now w > 300
+snapshot modules_blocks-calendar-day-light
 
 press nav:/modules/rich-text-editor
 settle
@@ -76,9 +91,15 @@ expect inspector-blend:0 checked = true
 press nav:/modules/kanban-board
 settle
 expect page-kanban-board w > 600
-press kanban-board-main:mv-r:k1
+# Alt and an arrow move the focused card; a card dragged onto another takes its place.
+focus kanban-board-main:card:k1
+key ArrowRight alt
 settle
-expect kanban-board-last text = "Moved Write the map page to In progress"
+expect kanban-board-last text = "Moved k1 to In progress, place 1"
+press kanban-board-main:add:0
+settle
+expect kanban-board-last text = "Added n6 to To do"
+expect kanban-board-main:card:n6 w > 100
 snapshot modules_blocks-kanban-board-light
 
 press nav:/modules/annunciator

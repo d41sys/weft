@@ -19,7 +19,11 @@ use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::date_picker::{CalendarLabels, DateValue, days_in_month};
-use crate::look::{Handler, Press, Pressing, hover_surface, pressable, tone_color, tone_tint};
+use crate::divider::Divider;
+use crate::look::{
+    Handler, Press, Pressing, Travel, hover_surface, pressable, selection_mark, switch_in,
+    tone_color, tone_tint,
+};
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::typography::{Heading, Text, TextInk, TypeSize, TypeWeight};
 
@@ -259,6 +263,8 @@ pub struct CalendarModel {
     /// The events.
     pub events: Vec<CalendarEntry>,
     drag: Option<EventDrag>,
+    /// Which way the last step went (`-1`, `0`, `1`), for the side the new period comes from.
+    step: i32,
 }
 
 impl CalendarModel {
@@ -269,11 +275,31 @@ impl CalendarModel {
             anchor,
             events,
             drag: None,
+            step: 0,
         }
+    }
+
+    /// Shows `view`; the period comes in without a side.
+    pub fn set_view(&mut self, view: CalendarView) {
+        self.view = view;
+        self.step = 0;
+    }
+
+    /// Makes `day` the one the calendar is about; the new period comes in from the side it
+    /// lies on.
+    pub fn jump(&mut self, day: DateValue) {
+        self.step = days_between(self.anchor, day).signum() as i32;
+        self.anchor = day;
+    }
+
+    /// Moves the day it is about by `days` (negative goes back).
+    pub fn go_days(&mut self, days: i32) {
+        self.jump(self.anchor.add_days(days));
     }
 
     /// Steps `by` periods of the view: months, weeks, days, or the agenda's `agenda_days`.
     pub fn go(&mut self, by: i32, agenda_days: u16) {
+        self.step = by.signum();
         self.anchor = match self.view {
             CalendarView::Month => {
                 let mut d = self.anchor;
@@ -389,6 +415,52 @@ impl CalendarModel {
     }
 }
 
+/// An event over more than one day, as a bar across shown days `first` to `last` in lane
+/// `lane`; `starts` when it starts on one of them.
+#[derive(Clone, Debug, PartialEq)]
+struct WeekBar {
+    id: String,
+    first: usize,
+    last: usize,
+    lane: usize,
+    starts: bool,
+}
+
+/// The bars over `days` (in a row, in order): each event that touches more than one day, in
+/// the first lane free on its first day; longer ones first.
+fn span_bars(m: &CalendarModel, days: &[DateValue]) -> Vec<WeekBar> {
+    let mut bars: Vec<WeekBar> = m
+        .events
+        .iter()
+        .filter(|e| days_between(e.start.date, e.end.date) > 0 && e.span_on(e.end.date).is_some())
+        .filter_map(|e| {
+            let on: Vec<usize> = (0..days.len())
+                .filter(|&d| e.span_on(days[d]).is_some())
+                .collect();
+            Some(WeekBar {
+                id: e.id.clone(),
+                first: *on.first()?,
+                last: *on.last()?,
+                lane: 0,
+                starts: e.start.date >= *days.first()?,
+            })
+        })
+        .collect();
+    bars.sort_by_key(|b| (b.first, Reverse(b.last)));
+    let mut ends: Vec<usize> = Vec::new();
+    for b in &mut bars {
+        b.lane = match ends.iter().position(|&end| end < b.first) {
+            Some(l) => l,
+            None => {
+                ends.push(0);
+                ends.len() - 1
+            }
+        };
+        ends[b.lane] = b.last;
+    }
+    bars
+}
+
 type DateWords = Rc<dyn Fn(DateValue) -> String>;
 
 /// A calendar of timed events in a month, week, day or agenda view.
@@ -404,6 +476,7 @@ pub struct Calendar<S> {
     model: CalendarModel,
     get: fn(&mut S) -> &mut CalendarModel,
     today: Option<DateValue>,
+    now: Option<CalendarTime>,
     width: f32,
     height: f32,
     hour_px: f32,
@@ -427,6 +500,7 @@ impl<S: 'static> Calendar<S> {
             model: model.clone(),
             get,
             today: None,
+            now: None,
             width: 720.0,
             height: 520.0,
             hour_px: 44.0,
@@ -443,7 +517,15 @@ impl<S: 'static> Calendar<S> {
         self
     }
 
-    /// The width and height in px (`720 x 520` unless set); the hours scroll within it.
+    /// The time it is: a line across today's hours in the week and day views.
+    pub fn now(mut self, at: CalendarTime) -> Self {
+        self.now = Some(at);
+        self
+    }
+
+    /// The width and height in px (`720 x 520` unless set); the hours scroll within it. Below
+    /// [`Calendar::COMPACT`] wide, the month is a grid of numbers with dots over the chosen
+    /// day's events, and the week shows three days from the chosen one.
     pub fn size(mut self, width: f32, height: f32) -> Self {
         if width.is_finite() && height.is_finite() {
             self.width = width.max(280.0);
@@ -485,6 +567,24 @@ impl<S: 'static> Calendar<S> {
         self
     }
 
+    /// The width below which the calendar takes its narrow form.
+    pub const COMPACT: f32 = 640.0;
+
+    fn compact(&self) -> bool {
+        self.width < Self::COMPACT
+    }
+
+    /// The days the hour grid shows: the model's week or day, or three days from the chosen
+    /// one in a narrow week.
+    fn days_shown(&self) -> Vec<DateValue> {
+        let m = &self.model;
+        if self.compact() && m.view == CalendarView::Week {
+            (0..3).map(|i| m.anchor.add_days(i)).collect()
+        } else {
+            m.visible_days()
+        }
+    }
+
     fn date_words(&self, d: DateValue) -> String {
         match &self.format_date {
             Some(f) => f(d),
@@ -505,10 +605,17 @@ impl<S: 'static> Calendar<S> {
             CalendarView::Day => format!("{} {}", self.date_words(m.anchor), m.anchor.year),
             _ => format!("{} {}", self.labels.month(m.anchor.month), m.anchor.year),
         };
+        let three = self.compact() && m.view == CalendarView::Week;
         let step = |suffix: &str, label: &str, glyph: Builtin, by: i32| {
             IconButton::new(format!("{k}:{suffix}"), label, glyph)
                 .size(ButtonSize::Compact)
-                .on_press(move |s, _| get(s).go(by, agenda_days))
+                .on_press(move |s, _| {
+                    if three {
+                        get(s).go_days(3 * by);
+                    } else {
+                        get(s).go(by, agenda_days);
+                    }
+                })
                 .build(cx)
         };
         let mut bar = row()
@@ -527,7 +634,7 @@ impl<S: 'static> Calendar<S> {
                 Button::new(format!("{k}:today"), self.labels.today.clone())
                     .variant(ButtonVariant::Secondary)
                     .size(ButtonSize::Small)
-                    .on_press(move |s, _| get(s).anchor = today)
+                    .on_press(move |s, _| get(s).jump(today))
                     .build(cx),
             );
         }
@@ -553,15 +660,32 @@ impl<S: 'static> Calendar<S> {
                 .label(self.labels.views[i].clone())
                 .checked(m.view == view)
                 .focusable()
-                .on_press_with(move |s, _| get(s).view = view)
+                .on_press_with(move |s, _| get(s).set_view(view))
         });
-        bar = bar.child(views);
+        // Narrow, the switch of views takes a line of its own under the rest.
+        let bar = if self.compact() {
+            col().w_full().gap(t.spacing.s2).child(bar).child(views)
+        } else {
+            bar.child(views)
+        };
 
         let body = match m.view {
             CalendarView::Month => self.month(cx),
             CalendarView::Week | CalendarView::Day => self.hours(cx),
             CalendarView::Agenda => self.agenda(cx),
         };
+        // A new period slides in from the side the step went; a new view fades in.
+        let period = match m.view {
+            CalendarView::Month => format!("{}-{}", m.anchor.year, m.anchor.month),
+            CalendarView::Week => self.days_shown()[0].to_iso(),
+            CalendarView::Day | CalendarView::Agenda => m.anchor.to_iso(),
+        };
+        let body = switch_in(
+            format!("{k}:period:{}:{period}", m.view.index()),
+            Travel::between(Some(1), (1 + m.step) as usize),
+            t,
+            el().w_full().child(body),
+        );
 
         card_frame(t, CardStyle::Panel, col())
             .key(k)
@@ -616,6 +740,9 @@ impl<S: 'static> Calendar<S> {
     }
 
     fn month(&self, cx: &Cx) -> El<S> {
+        if self.compact() {
+            return self.month_compact(cx);
+        }
         let t = cx.theme();
         let c = &t.colors;
         let k = self.key.as_str();
@@ -631,7 +758,8 @@ impl<S: 'static> Calendar<S> {
         let cell_w = (col_w - 8.0) / 7.0;
         let header_h = 28.0;
         let cell_h = ((self.height - 96.0 - header_h) / weeks as f32).max(56.0);
-        let chips = (((cell_h - 26.0) / 20.0).floor() as usize).max(1);
+        // The number takes the top of a cell; each event below it a line.
+        let (head, line_h) = (26.0, 20.0);
 
         let days: Vec<DateValue> = (0..7).map(|i| start.add_days(i)).collect();
         let mut grid = col()
@@ -643,16 +771,19 @@ impl<S: 'static> Calendar<S> {
             .clip()
             .child(self.weekday_row(cx, &days, false, 0.0).fill(c.raised));
         for w in 0..weeks {
+            let week = start.add_days((w * 7) as i32);
+            let row_days: Vec<DateValue> = (0..7).map(|d| week.add_days(d)).collect();
+            let bars = span_bars(m, &row_days);
+            let lanes = bars.iter().map(|b| b.lane + 1).max().unwrap_or(0);
+            let room = (((cell_h - head) / line_h).floor() as usize).max(1);
             let mut line = row().w_full().gap(1.0);
             for d in 0..7 {
-                let day = start.add_days((w * 7 + d) as i32);
+                let day = week.add_days(d);
                 let in_month = day.month == first.month;
-                let today = self.today == Some(day);
                 let chosen = day == m.anchor;
                 let mut cell = col()
                     .key(format!("{k}:day:{}", day.to_iso()))
                     .role(Role::Button)
-                    .press(t, Press::Standard)
                     .label(self.date_words(day))
                     .selected(chosen)
                     .w(cell_w)
@@ -661,68 +792,42 @@ impl<S: 'static> Calendar<S> {
                     .gap(2.0)
                     .fill(if in_month { c.raised } else { c.sunken })
                     .hover_fill(hover_surface(t, if in_month { c.raised } else { c.sunken }))
-                    .on_press_with(move |s, _| get(s).anchor = day)
-                    .child(
-                        row().child(
-                            el().min_w(20.0)
-                                .h(20.0)
-                                .pad_xy(4.0, 0.0)
-                                .radius(t.radii.pill)
-                                .center()
-                                .fill(if today { c.accent } else { Color::TRANSPARENT })
-                                .child(
-                                    Text::new(day.day.to_string())
-                                        .size(TypeSize::Xs)
-                                        .weight(if chosen {
-                                            TypeWeight::Semibold
-                                        } else {
-                                            TypeWeight::Regular
-                                        })
-                                        .ink(if today {
-                                            TextInk::OnAccent
-                                        } else if in_month {
-                                            TextInk::Body
-                                        } else {
-                                            TextInk::Faint
-                                        })
-                                        .build(cx),
-                                ),
-                        ),
-                    );
-                let events = m.events_on(day);
-                let shown = if events.len() > chips {
-                    chips.saturating_sub(1)
+                    .on_press_with(move |s, _| get(s).jump(day))
+                    .child(self.day_number(cx, day, in_month, chosen));
+                if chosen {
+                    cell = cell.child(selection_mark(
+                        format!("{k}:chosen"),
+                        el().key(format!("{k}:chosen:{}", day.to_iso()))
+                            .absolute()
+                            .start(2.0)
+                            .end(2.0)
+                            .top(2.0)
+                            .bottom(2.0)
+                            .radius(t.radii.small)
+                            .border(1.5, c.accent)
+                            .a11y_hidden(true),
+                    ));
+                }
+                if lanes > 0 {
+                    cell = cell.child(el().h(lanes as f32 * line_h - 2.0).shrink(0.0));
+                }
+                let events: Vec<&CalendarEntry> = m
+                    .events_on(day)
+                    .into_iter()
+                    .filter(|e| !bars.iter().any(|b| b.id == e.id))
+                    .collect();
+                let free = room.saturating_sub(lanes);
+                let shown = if events.len() > free {
+                    free.saturating_sub(1)
                 } else {
                     events.len()
                 };
                 for e in &events[..shown] {
-                    let mut chip = row()
+                    let chip = self
+                        .event_chip(cx, e, true)
                         .key(format!("{k}:event:{}:{}", e.id, day.to_iso()))
-                        .role(Role::Button)
-                        .press_in_place(Press::Standard)
-                        .label(e.title.clone())
-                        .w_full()
-                        .h(18.0)
-                        .gap(4.0)
-                        .pad_xy(4.0, 0.0)
-                        .align(Align::Center)
-                        .radius(t.radii.small)
-                        .fill(tone_tint(t, e.tone))
-                        .cursor(Cursor::Grab)
-                        .child(el().size(6.0, 6.0).radius(3.0).fill(tone_color(t, e.tone)))
-                        .child(
-                            Text::new(e.title.clone())
-                                .size(TypeSize::Xs)
-                                .ink(TextInk::Strong)
-                                .max_lines(1)
-                                .build(cx)
-                                .grow(1.0),
-                        );
-                    chip = self.tell_after_drag(chip, &e.id, Grip::Move, (cell_h, cell_w, 7));
-                    if let Some(f) = self.event_press(&e.id) {
-                        chip = chip.on_press_with(f);
-                    }
-                    cell = cell.child(pressable(t, chip, false));
+                        .w_full();
+                    cell = cell.child(self.month_event(chip, &e.id, (cell_h, cell_w, 7)));
                 }
                 if shown < events.len() {
                     cell = cell.child(
@@ -734,9 +839,251 @@ impl<S: 'static> Calendar<S> {
                 }
                 line = line.child(cell);
             }
-            grid = grid.child(line);
+            // An event over more days is one bar across them, in a lane of its own.
+            let mut week_el = el().w_full().child(line);
+            for b in &bars {
+                let Some(e) = m.events.iter().find(|e| e.id == b.id) else {
+                    continue;
+                };
+                let across = (b.last - b.first + 1) as f32;
+                let bar = self
+                    .event_chip(cx, e, b.starts)
+                    .key(format!("{k}:event:{}:{}", e.id, week.to_iso()))
+                    .absolute()
+                    .start(b.first as f32 * (cell_w + 1.0) + 4.0)
+                    .top(4.0 + head - 4.0 + b.lane as f32 * line_h)
+                    .w(across * (cell_w + 1.0) - 9.0);
+                week_el = week_el.child(self.month_event(bar, &e.id, (cell_h, cell_w, 7)));
+            }
+            grid = grid.child(week_el);
         }
         grid
+    }
+
+    /// An event in the month: a tinted line, its tone in a bar at its start when it starts
+    /// there (`starts`), with its title.
+    fn event_chip(&self, cx: &Cx, e: &CalendarEntry, starts: bool) -> El<S> {
+        let t = cx.theme();
+        let mut chip = row()
+            .role(Role::Button)
+            .label(e.title.clone())
+            .h(18.0)
+            .pad_edges(Edges {
+                top: 0.0,
+                right: 4.0,
+                bottom: 0.0,
+                left: 7.0,
+            })
+            .align(Align::Center)
+            .radius(t.radii.small)
+            .clip()
+            .fill(tone_tint(t, e.tone))
+            .cursor(Cursor::Grab);
+        if starts {
+            chip = chip.child(
+                el().absolute()
+                    .start(0.0)
+                    .top(0.0)
+                    .bottom(0.0)
+                    .w(3.0)
+                    .fill(tone_color(t, e.tone)),
+            );
+        }
+        chip.child(
+            Text::new(e.title.clone())
+                .size(TypeSize::Xs)
+                .weight(TypeWeight::Medium)
+                .ink(TextInk::Strong)
+                .max_lines(1)
+                .build(cx)
+                .min_w(0.0)
+                .grow(1.0),
+        )
+    }
+
+    /// A month event that drags by days and weeks and opens when pressed.
+    fn month_event(&self, chip: El<S>, id: &str, step: (f32, f32, i32)) -> El<S> {
+        let mut chip = self
+            .tell_after_drag(chip, id, Grip::Move, step)
+            .press_in_place(Press::Standard);
+        if let Some(f) = self.event_press(id) {
+            chip = chip.on_press_with(f);
+        }
+        chip
+    }
+
+    /// The number of a day of the month: on the accent today, strong when chosen, faint
+    /// outside the month.
+    fn day_number(&self, cx: &Cx, day: DateValue, in_month: bool, chosen: bool) -> El<S> {
+        let t = cx.theme();
+        let today = self.today == Some(day);
+        row().child(
+            el().min_w(20.0)
+                .h(20.0)
+                .pad_xy(4.0, 0.0)
+                .radius(t.radii.pill)
+                .center()
+                .fill(if today {
+                    t.colors.accent
+                } else {
+                    Color::TRANSPARENT
+                })
+                .child(
+                    Text::new(day.day.to_string())
+                        .size(TypeSize::Xs)
+                        .weight(if chosen || today {
+                            TypeWeight::Semibold
+                        } else {
+                            TypeWeight::Regular
+                        })
+                        .ink(if today {
+                            TextInk::OnAccent
+                        } else if chosen {
+                            TextInk::Strong
+                        } else if in_month {
+                            TextInk::Body
+                        } else {
+                            TextInk::Faint
+                        })
+                        .build(cx),
+                ),
+        )
+    }
+
+    /// The month where it is narrow: a grid of numbers with a dot for each event (up to
+    /// three), and under it the chosen day's events.
+    fn month_compact(&self, cx: &Cx) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let k = self.key.as_str();
+        let get = self.get;
+        let m = &self.model;
+        let first = DateValue::new(m.anchor.year, m.anchor.month, 1);
+        let start = first.add_days(-i32::from(first.weekday()));
+        let weeks = (usize::from(first.weekday())
+            + usize::from(days_in_month(first.year, first.month)))
+        .div_ceil(7);
+        let days: Vec<DateValue> = (0..7).map(|i| start.add_days(i)).collect();
+        let mut grid = col()
+            .w_full()
+            .gap(2.0)
+            .child(self.weekday_row(cx, &days, false, 0.0));
+        for w in 0..weeks {
+            let mut line = row().w_full().gap(2.0);
+            for d in 0..7 {
+                let day = start.add_days((w * 7 + d) as i32);
+                let in_month = day.month == first.month;
+                let today = self.today == Some(day);
+                let chosen = day == m.anchor;
+                let mut dots = row().h(6.0).gap(3.0).justify(Justify::Center);
+                for e in m.events_on(day).into_iter().take(3) {
+                    dots = dots.child(el().size(5.0, 5.0).radius(2.5).fill(tone_color(t, e.tone)));
+                }
+                let mut disc = el()
+                    .size(30.0, 30.0)
+                    .radius(15.0)
+                    .center()
+                    .fill(if today { c.accent } else { Color::TRANSPARENT })
+                    .child(
+                        Text::new(day.day.to_string())
+                            .size(TypeSize::Sm)
+                            .weight(if chosen || today {
+                                TypeWeight::Semibold
+                            } else {
+                                TypeWeight::Regular
+                            })
+                            .ink(if today {
+                                TextInk::OnAccent
+                            } else if chosen {
+                                TextInk::Strong
+                            } else if in_month {
+                                TextInk::Body
+                            } else {
+                                TextInk::Faint
+                            })
+                            .build(cx),
+                    );
+                if chosen {
+                    disc = disc.child(selection_mark(
+                        format!("{k}:chosen"),
+                        el().key(format!("{k}:chosen:{}", day.to_iso()))
+                            .absolute()
+                            .start(0.0)
+                            .end(0.0)
+                            .top(0.0)
+                            .bottom(0.0)
+                            .radius(15.0)
+                            .border(1.5, c.accent)
+                            .a11y_hidden(true),
+                    ));
+                }
+                line = line.child(
+                    col()
+                        .key(format!("{k}:day:{}", day.to_iso()))
+                        .role(Role::Button)
+                        .label(self.date_words(day))
+                        .selected(chosen)
+                        .w(0.0)
+                        .grow(1.0)
+                        .pad_xy(0.0, 3.0)
+                        .gap(2.0)
+                        .align(Align::Center)
+                        .radius(t.radii.small)
+                        .hover_fill(hover_surface(t, c.raised))
+                        .on_press_with(move |s, _| get(s).jump(day))
+                        .child(disc)
+                        .child(dots),
+                );
+            }
+            grid = grid.child(line);
+        }
+
+        let mut list = col().w_full().gap(2.0).child(
+            row()
+                .gap(t.spacing.s2)
+                .align(Align::Center)
+                .pad_xy(t.spacing.s2, 0.0)
+                .child(
+                    Text::new(self.labels.weekday(m.anchor.weekday()))
+                        .size(TypeSize::Xs)
+                        .ink(TextInk::Muted)
+                        .build(cx),
+                )
+                .child(
+                    marked(
+                        Text::new(self.date_words(m.anchor))
+                            .size(TypeSize::Sm)
+                            .weight(TypeWeight::Semibold),
+                        self.today == Some(m.anchor),
+                    )
+                    .build(cx),
+                ),
+        );
+        let events = m.events_on(m.anchor);
+        if events.is_empty() {
+            list = list.child(
+                el().pad_xy(t.spacing.s2, 6.0).child(
+                    Text::new(self.labels.no_events.clone())
+                        .size(TypeSize::Sm)
+                        .ink(TextInk::Muted)
+                        .build(cx),
+                ),
+            );
+        }
+        for e in events {
+            list = list.child(self.agenda_line(cx, e, m.anchor));
+        }
+        col()
+            .w_full()
+            .gap(t.spacing.s3)
+            .child(grid)
+            .child(Divider::horizontal().build(cx))
+            .child(switch_in(
+                format!("{k}:day-list:{}", m.anchor.to_iso()),
+                Travel::between(Some(1), (1 + m.step) as usize),
+                t,
+                list,
+            ))
     }
 
     /// `el` with a drag of event `id` by `grip`, telling [`Calendar::on_change`] at its end.
@@ -758,7 +1105,7 @@ impl<S: 'static> Calendar<S> {
         let c = &t.colors;
         let k = self.key.as_str();
         let m = &self.model;
-        let days = m.visible_days();
+        let days = self.days_shown();
         let gutter = 48.0;
         let inner_w = self.width - 2.0 * t.spacing.s3;
         let col_w = (inner_w - gutter) / days.len() as f32;
@@ -807,6 +1154,28 @@ impl<S: 'static> Calendar<S> {
                     .path_stroke(c.line, 1.0)
                     .a11y_hidden(true),
             );
+        // Events over more days are bars in a strip over the hours, not columns of 24 hours.
+        let bars = span_bars(m, &days);
+        let lanes = bars.iter().map(|b| b.lane + 1).max().unwrap_or(0);
+        let mut strip = el().w_full().h(if lanes > 0 {
+            lanes as f32 * 20.0 + 4.0
+        } else {
+            0.0
+        });
+        for b in &bars {
+            let Some(e) = m.events.iter().find(|e| e.id == b.id) else {
+                continue;
+            };
+            let bar = self
+                .event_chip(cx, e, b.starts)
+                .key(format!("{k}:event:{}", e.id))
+                .absolute()
+                .start(gutter + b.first as f32 * col_w + 2.0)
+                .top(2.0 + b.lane as f32 * 20.0)
+                .w((b.last - b.first + 1) as f32 * col_w - 4.0);
+            strip = strip.child(self.month_event(bar, &e.id, (0.0, across, 0)));
+        }
+        let mut now_line = None;
         for (di, &day) in days.iter().enumerate() {
             if self.today == Some(day) {
                 stage = stage.child(
@@ -821,7 +1190,32 @@ impl<S: 'static> Calendar<S> {
                         .a11y_hidden(true),
                 );
             }
-            let events = m.events_on(day);
+            if let Some(now) = self.now.filter(|n| n.date == day) {
+                // Now: a line across the day with a dot where it starts, over its events.
+                let y = f32::from(now.minute) / 60.0 * hour;
+                now_line = Some(
+                    el().key(format!("{k}:now"))
+                        .absolute()
+                        .left(di as f32 * col_w)
+                        .top(y - 1.0)
+                        .size(col_w, 2.0)
+                        .fill(c.accent)
+                        .a11y_hidden(true)
+                        .child(
+                            el().absolute()
+                                .start(-4.0)
+                                .top(-3.0)
+                                .size(8.0, 8.0)
+                                .radius(4.0)
+                                .fill(c.accent),
+                        ),
+                );
+            }
+            let events: Vec<&CalendarEntry> = m
+                .events_on(day)
+                .into_iter()
+                .filter(|e| !bars.iter().any(|b| b.id == e.id))
+                .collect();
             let spans: Vec<(u32, u32)> = events
                 .iter()
                 .filter_map(|e| e.span_on(day))
@@ -902,9 +1296,13 @@ impl<S: 'static> Calendar<S> {
             }
         }
 
+        if let Some(line) = now_line {
+            stage = stage.child(line);
+        }
         col()
             .w_full()
             .child(self.weekday_row(cx, &days, true, gutter))
+            .child(strip)
             .child(
                 el().w_full()
                     .h((self.height - 120.0).max(120.0))
@@ -913,10 +1311,48 @@ impl<S: 'static> Calendar<S> {
             )
     }
 
+    /// An event of `day` in a list: its tone, its hours that day and its title.
+    fn agenda_line(&self, cx: &Cx, e: &CalendarEntry, day: DateValue) -> El<S> {
+        let t = cx.theme();
+        let k = self.key.as_str();
+        let (from, to) = e.span_on(day).unwrap_or((0, 0));
+        let clock = |m: u16| format!("{:02}:{:02}", m / 60, m % 60);
+        let mut line = row()
+            .key(format!("{k}:event:{}:{}", e.id, day.to_iso()))
+            .role(Role::Button)
+            .label(e.title.clone())
+            .w_full()
+            .gap(t.spacing.s3)
+            .pad_xy(t.spacing.s2, 6.0)
+            .align(Align::Center)
+            .radius(t.radii.small)
+            .hover_fill(hover_surface(t, t.colors.raised))
+            .child(el().size(8.0, 8.0).radius(4.0).fill(tone_color(t, e.tone)))
+            .child(
+                Text::new(format!("{}–{}", clock(from), clock(to)))
+                    .size(TypeSize::Xs)
+                    .ink(TextInk::Muted)
+                    .mono(true)
+                    .build(cx)
+                    .w(92.0)
+                    .shrink(0.0),
+            )
+            .child(
+                Text::new(e.title.clone())
+                    .size(TypeSize::Sm)
+                    .ink(TextInk::Strong)
+                    .build(cx)
+                    .min_w(0.0)
+                    .grow(1.0),
+            );
+        if let Some(f) = self.event_press(&e.id) {
+            line = pressable(t, line.on_press_with(f), false);
+        }
+        line
+    }
+
     fn agenda(&self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
-        let k = self.key.as_str();
         let m = &self.model;
         let mut list = col().w_full().gap(t.spacing.s3);
         let mut any = false;
@@ -948,39 +1384,7 @@ impl<S: 'static> Calendar<S> {
                     ),
             );
             for e in events {
-                let (from, to) = e.span_on(day).unwrap_or((0, 0));
-                let clock = |m: u16| format!("{:02}:{:02}", m / 60, m % 60);
-                let mut line = row()
-                    .key(format!("{k}:event:{}:{}", e.id, day.to_iso()))
-                    .role(Role::Button)
-                    .label(e.title.clone())
-                    .w_full()
-                    .gap(t.spacing.s3)
-                    .pad_xy(t.spacing.s2, 6.0)
-                    .align(Align::Center)
-                    .radius(t.radii.small)
-                    .hover_fill(hover_surface(t, c.raised))
-                    .child(el().size(8.0, 8.0).radius(4.0).fill(tone_color(t, e.tone)))
-                    .child(
-                        Text::new(format!("{}–{}", clock(from), clock(to)))
-                            .size(TypeSize::Xs)
-                            .ink(TextInk::Muted)
-                            .mono(true)
-                            .build(cx)
-                            .w(92.0)
-                            .shrink(0.0),
-                    )
-                    .child(
-                        Text::new(e.title.clone())
-                            .size(TypeSize::Sm)
-                            .ink(TextInk::Strong)
-                            .build(cx)
-                            .grow(1.0),
-                    );
-                if let Some(f) = self.event_press(&e.id) {
-                    line = pressable(t, line.on_press_with(f), false);
-                }
-                group = group.child(line);
+                group = group.child(self.agenda_line(cx, e, day));
             }
             list = list.child(group);
         }
@@ -1008,6 +1412,54 @@ impl<S: 'static> Calendar<S> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_event_over_days_is_one_bar_per_row_of_days_in_a_free_lane() {
+        let sunday = DateValue::new(2026, 12, 13);
+        let at = |d: i32, h: u8| CalendarTime::new(sunday.add_days(d), h, 0);
+        let mut m = CalendarModel::new(sunday, Vec::new());
+        m.events = vec![
+            CalendarEntry::new("off", "Offsite", at(2, 9), at(4, 17)),
+            CalendarEntry::new("conf", "Conference", at(6, 9), at(9, 17)),
+            CalendarEntry::new("trip", "Trip", at(3, 9), at(5, 17)),
+            CalendarEntry::new("one", "One day", at(1, 9), at(1, 17)),
+            // Ends at midnight: touches its first day only.
+            CalendarEntry::new("late", "Late", at(5, 20), at(6, 0)),
+        ];
+        let week = |from: DateValue| (0..7).map(|d| from.add_days(d)).collect::<Vec<_>>();
+        let bars = span_bars(&m, &week(sunday));
+        let got: Vec<_> = bars
+            .iter()
+            .map(|b| (b.id.as_str(), b.first, b.last, b.lane, b.starts))
+            .collect();
+        assert_eq!(
+            got,
+            [
+                ("off", 2, 4, 0, true),
+                ("trip", 3, 5, 1, true),
+                ("conf", 6, 6, 0, true)
+            ]
+        );
+        // The next week the conference carries on, not starting there.
+        let next = span_bars(&m, &week(sunday.add_days(7)));
+        assert_eq!(
+            next.iter()
+                .map(|b| (b.id.as_str(), b.first, b.last, b.starts))
+                .collect::<Vec<_>>(),
+            [("conf", 0, 2, false)]
+        );
+    }
+
+    #[test]
+    fn a_step_remembers_its_way_and_a_new_view_has_none() {
+        let mut m = CalendarModel::new(DateValue::new(2026, 12, 8), Vec::new());
+        m.go(-1, 14);
+        assert_eq!(m.step, -1);
+        m.jump(DateValue::new(2026, 12, 20));
+        assert_eq!(m.step, 1);
+        m.set_view(CalendarView::Week);
+        assert_eq!(m.step, 0);
+    }
 
     #[test]
     fn overlapping_intervals_stand_side_by_side_and_groups_stay_apart() {

@@ -5,9 +5,10 @@ use weft::{Align, Cx, El, Picture, col, row};
 use weft_kit::{
     AiModelSpec, AlarmFilter, AlarmList, AlarmMark, AlarmPriority, AlarmState, Annunciator,
     ApiKeyEntry, ApiKeyManager, Button, ButtonSize, ButtonVariant, Calendar, CalendarLabels,
-    CalendarView, DateValue, Inspector, InspectorRow, InspectorSection, KanbanBoard, KanbanCard,
-    KanbanColumn, MediaAsset, MediaItem, MediaKind, MediaLibrary, MediaUpload, ModelSelector,
-    RichAction, RichLayout, RichTextEditor, RichTextToolbar, Segmented, Slider, Switch, Tone,
+    CalendarTime, CalendarView, DateValue, Inspector, InspectorRow, InspectorSection, KanbanBoard,
+    KanbanCard, KanbanColumn, MediaAsset, MediaItem, MediaKind, MediaLibrary, MediaUpload,
+    ModelSelector, RichAction, RichLayout, RichTextEditor, RichTextToolbar, Segmented, Slider,
+    Switch, Tone, apply_kanban_move,
 };
 
 use super::st;
@@ -57,7 +58,9 @@ pub fn calendar(s: &App, cx: &Cx) -> El<App> {
                             &mut st(s).calendar
                         })
                         .today(DateValue::new(2026, 12, 8))
-                        .size(660.0, 480.0)
+                        .now(CalendarTime::new(DateValue::new(2026, 12, 8), 10, 40))
+                        // As wide as the page leaves it, up to 660 px: below 640 it narrows.
+                        .size((cx.size().0 - 440.0).clamp(320.0, 660.0), 480.0)
                         .hour_height(24.0)
                         .on_change(|s: &mut App, _, id| {
                             st(s).calendar_last = format!("Changed {id}")
@@ -78,12 +81,39 @@ pub fn calendar(s: &App, cx: &Cx) -> El<App> {
     .no_events("No events");
 Calendar::new("calendar", &labels, &s.calendar, |s: &mut App| &mut s.calendar)
     .today(DateValue::new(2026, 12, 8))
+    .now(CalendarTime::new(DateValue::new(2026, 12, 8), 10, 40))
     .size(660.0, 480.0)
     .on_change(|s: &mut App, _, id| s.changed = id)
     .on_open(|s: &mut App, _, id| s.opened = id)
     .build(cx)"#,
             )
-            .note("CalendarModel keeps the view, the day it is about and the events; every word comes from CalendarLabels."),
+            .note("CalendarModel keeps the view, the day it is about and the events; every word comes from CalendarLabels.")
+            .note("An event over more days is one bar across them; the line in today's hours is the time it is now."),
+        )
+        .example(
+            Example::new(
+                "calendar-compact",
+                "Narrow",
+                Calendar::new("calendar-narrow", &labels(), &m.calendar, |s: &mut App| {
+                    &mut st(s).calendar
+                })
+                .today(DateValue::new(2026, 12, 8))
+                .now(CalendarTime::new(DateValue::new(2026, 12, 8), 10, 40))
+                .size(340.0, 560.0)
+                .hour_height(24.0)
+                .on_open(|s: &mut App, _, id| st(s).calendar_last = format!("Opened {id}"))
+                .build(cx),
+            )
+            .description(
+                "Below 640 px the month is a grid of days with a dot for each event, over the chosen day's list; the week shows three days.",
+            )
+            .code(
+                r#"Calendar::new("calendar", &labels, &s.calendar, |s: &mut App| &mut s.calendar)
+    .today(DateValue::new(2026, 12, 8))
+    .now(CalendarTime::new(DateValue::new(2026, 12, 8), 10, 40))
+    .size(340.0, 560.0)
+    .build(cx)"#,
+            ),
         )
         .build(s, cx)
 }
@@ -433,10 +463,14 @@ pub fn kanban_columns() -> Vec<KanbanColumn> {
             "doing",
             "In progress",
             Tone::Accent,
-            [KanbanCard::new("k3", "Portable goldens")
-                .tag("CI", Tone::Warning)
-                .assignee("ZS")],
-        ),
+            [
+                KanbanCard::new("k3", "Portable goldens")
+                    .tag("CI", Tone::Warning)
+                    .assignee("ZS"),
+                KanbanCard::new("k5", "Tile fade-in").assignee("AL"),
+            ],
+        )
+        .limit(2),
         KanbanColumn::new(
             "done",
             "Done",
@@ -459,36 +493,50 @@ pub fn kanban_board(s: &App, cx: &Cx) -> El<App> {
                     .gap(t.spacing.s2)
                     .child(
                         KanbanBoard::new("kanban-board-main", m.kanban.iter().cloned())
+                            .label("Release board")
+                            .empty_label("Drop a card here")
                             .on_move(|s: &mut App, _, mv| {
                                 let m = st(s);
-                                let from = &mut m.kanban[mv.from_col].cards;
-                                if let Some(i) = from.iter().position(|c| c.id == mv.card_id) {
-                                    let card = from.remove(i);
+                                if apply_kanban_move(&mut m.kanban, &mv) {
                                     m.kanban_last = format!(
-                                        "Moved {} to {}",
-                                        card.title, m.kanban[mv.to_col].title
+                                        "Moved {} to {}, place {}",
+                                        mv.card_id,
+                                        m.kanban[mv.to_col].title,
+                                        mv.to_index + 1
                                     );
-                                    m.kanban[mv.to_col].cards.push(card);
                                 }
+                            })
+                            .add_card("Add card", |s: &mut App, _, col| {
+                                let m = st(s);
+                                let n = m.kanban.iter().map(|c| c.cards.len()).sum::<usize>() + 1;
+                                let id = format!("n{n}");
+                                m.kanban_last = format!("Added {id} to {}", m.kanban[col].title);
+                                m.kanban[col].cards.push(KanbanCard::new(id, "New card"));
                             })
                             .build(cx),
                     )
                     .child(readout(cx, "kanban-board-last", &m.kanban_last)),
             )
             .description(
-                "Columns with a tone and a count; a card moves to the next or previous column.",
+                "Drag a card within a column or to another: it lifts, and a gap opens where it would land. Alt with the arrows moves the focused card.",
             )
             .code(
                 r#"KanbanBoard::new("board", [
     KanbanColumn::new("todo", "To do", Tone::Neutral, [
         KanbanCard::new("k1", "Write the map page").tag("Docs", Tone::Accent).assignee("AL"),
     ]),
+    KanbanColumn::new("doing", "In progress", Tone::Accent, []).limit(2),
     KanbanColumn::new("done", "Done", Tone::Success, []),
 ])
-.on_move(|s: &mut App, _, mv| s.move_card(mv.card_id, mv.from_col, mv.to_col))
+.label("Release board")
+.empty_label("Drop a card here")
+.on_move(|s: &mut App, _, mv| { apply_kanban_move(&mut s.columns, &mv); })
+.add_card("Add card", |s: &mut App, _, col| s.columns[col].cards.push(s.new_card()))
 .build(cx)"#,
             )
-            .note("The board only asks; the app moves the card in its own columns."),
+            .note("The board only asks; the app moves the card in its own columns, with apply_kanban_move or its own code.")
+            .note("A column with a limit reads cards / limit, in the warning tone when full and the danger tone past it.")
+            .note("Alt with Up or Down moves the focused card in its column; Alt with Left or Right takes it to the column beside (mirrored right to left)."),
         )
         .build(s, cx)
 }
