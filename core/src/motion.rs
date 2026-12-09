@@ -838,6 +838,16 @@ impl Anim {
         (r, transform(r, t, scale, self.rot.value))
     }
 
+    /// The box as it is drawn now, for a node laid out at `rect`, in the same space as `rect`.
+    pub fn drawn(&self, rect: weft_base::Rect) -> weft_base::Rect {
+        weft_base::Rect::new(
+            rect.x + self.x.value - self.x.target,
+            rect.y + self.y.value - self.y.target,
+            self.w.value.max(0.0),
+            self.h.value.max(0.0),
+        )
+    }
+
     pub fn opacity(&self) -> f32 {
         (self.opacity.value * self.away_opacity.value).clamp(0.0, 1.0)
     }

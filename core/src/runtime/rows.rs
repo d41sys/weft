@@ -620,7 +620,7 @@ impl RuntimeCore {
         match built {
             Some(c) => {
                 if align == Align::Stretch {
-                    self.bring_into_view(c);
+                    self.bring_into_view(c, false);
                 }
                 false
             }

@@ -15,8 +15,8 @@ pub(crate) struct ScrollReq {
 }
 
 pub(crate) enum ReqKind {
-    /// Bring the element with this key into view.
-    Into(Key),
+    /// Bring the element with this key into view, gliding when `.1`.
+    Into(Key, bool),
     /// Bring this node into view (the focus moved to it).
     IntoNode(NodeId),
     /// Take the scroll view with this key to its end; `.1` is how many layouts it has had to get
@@ -375,13 +375,20 @@ impl RuntimeCore {
     }
 
     /// Scrolls every view around node `i` as little as it takes to bring it into view, with a
-    /// margin of the theme's `s2` at the edge it comes in by.
-    pub(super) fn bring_into_view(&mut self, i: usize) {
+    /// margin of the theme's `s2` at the edge it comes in by. With `glide` the views glide there
+    /// (`glide_to`); an outer view aims at where the node will be once the views inside it
+    /// have arrived.
+    pub(super) fn bring_into_view(&mut self, i: usize, glide: bool) {
+        // Under reduced motion a glide is a jump (`glide_to`), already seen by the views out.
+        let glide = glide && !self.reduced;
         let margin = f64::from(self.theme.spacing.s2);
         let (w, h) = (
             f64::from(self.nodes[i].rect.w),
             f64::from(self.nodes[i].rect.h),
         );
+        // How far the node will still move in the content of the next view out, as the views
+        // inside it glide to where they are going.
+        let mut ahead = (0.0, 0.0);
         let mut at = self.frame_parent(i);
         while let Some(si) = at {
             at = self.frame_parent(si);
@@ -390,6 +397,7 @@ impl RuntimeCore {
                 continue;
             };
             let (cx, cy) = self.content_pos(i, si);
+            let (cx, cy) = (cx + ahead.0, cy + ahead.1);
             let x = if props.x {
                 into_view(sc.x, f64::from(sc.view.0), cx, w, margin)
             } else {
@@ -400,7 +408,14 @@ impl RuntimeCore {
             } else {
                 sc.y
             };
-            self.set_offset(si, x, y);
+            if glide {
+                let (x, y) = (x.clamp(0.0, sc.max_x), y.clamp(0.0, sc.max_y));
+                ahead.0 -= x - sc.x;
+                ahead.1 -= y - sc.y;
+                self.glide_to(si, x, y);
+            } else {
+                self.set_offset(si, x, y);
+            }
         }
     }
 
@@ -413,15 +428,15 @@ impl RuntimeCore {
         let mut waiting = Vec::new();
         for req in std::mem::take(&mut self.scroll_reqs) {
             match req.kind {
-                ReqKind::Into(key) => {
+                ReqKind::Into(key, glide) => {
                     // The view has run since the request: an element it has not is not coming.
                     if let Some(i) = self.find_key(key.as_str()) {
-                        self.bring_into_view(i);
+                        self.bring_into_view(i, glide);
                     }
                 }
                 ReqKind::IntoNode(id) => {
                     if let Some(i) = self.index_of(id) {
-                        self.bring_into_view(i);
+                        self.bring_into_view(i, false);
                     }
                 }
                 ReqKind::End(key, tries, seen) => {
