@@ -93,6 +93,12 @@ impl RuntimeCore {
             self.settle_stale = true;
         }
         if changed {
+            // Typing takes over from the ring the keyboard brought: the caret shows where the
+            // text goes.
+            let id = self.nodes[fi].id;
+            if self.focus_visible && self.focus == Some(id) {
+                self.set_focus(Some(id), false);
+            }
             self.spell_edited(fi);
             self.field_changed(fi);
         }

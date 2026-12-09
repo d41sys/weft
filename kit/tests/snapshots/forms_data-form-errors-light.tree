@@ -234,7 +234,7 @@ generic @0,0,1100,900
               text #form-name:input:field:label @301,395,36,16 t="Name"
               generic @341,400.5,5,5
              generic #form-name @301,415,367,36 lb="Name"
-              textbox #form-name:input @314,417,341,32 lb="Name" v="" ph="" foc tab sc=0,0,0,0 end
+              textbox #form-name:input @313,417,343,32 lb="Name" v="" ph="" foc tab sc=0,0,0,0 end
              alert #form-name:input:field:error @301,455,367,16 t="Enter your name."
            generic @692,395,367,76
             group #form-email:input:field @692,395,367,76 lb="Email"

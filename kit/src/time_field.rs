@@ -3,11 +3,11 @@
 use std::fmt;
 use std::rc::Rc;
 
-use weft::{Adjust, Align, Builtin, Cx, El, Key, KeyEvent, Role, row, text};
+use weft::{Align, Builtin, Cx, El, Key, Role, row};
 
-use crate::date_picker::{DateValue, days_in_month};
+use crate::date_picker::{DateOrder, DateValue, date_segments, separator};
 use crate::input_shell::InputShell;
-use crate::look::{Handler, Press, Pressing, held, hover, pressable, quick};
+use crate::segments::{Seg, SegmentedModel, Segments};
 
 /// 12-hour or 24-hour clock display.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -125,130 +125,144 @@ impl fmt::Display for DateTimeValue {
     }
 }
 
-fn segment<S: 'static>(
-    cx: &Cx,
-    key: String,
-    label: &str,
-    display: String,
-    range: Option<(f64, f64, f64)>,
-    on_step: Option<Handler<S, i32>>,
-    on_adjust: Option<Handler<S, Adjust>>,
-) -> El<S> {
-    let t = cx.theme();
-    let c = &t.colors;
-    let role = if range.is_some() {
-        Role::Slider
-    } else {
-        Role::Button
+/// The hour, minute, optional second and (12-hour) period segments of a field whose value `V`
+/// holds a time (`get`/`put`), keyed `{prefix}:hh`, `:mm`, `:ss` and `:ampm`.
+fn time_segments<V: Copy + 'static>(
+    v: TimeValue,
+    prefix: &str,
+    cycle: HourCycle,
+    seconds: bool,
+    get: fn(V) -> TimeValue,
+    put: fn(V, TimeValue) -> V,
+) -> Vec<Seg<V>> {
+    let number = move |key: &str,
+                       name: &'static str,
+                       now: u32,
+                       (min, max): (u32, u32),
+                       set: Rc<dyn Fn(V, u32) -> V>,
+                       step: fn(TimeValue, i32) -> TimeValue| Seg {
+        key: format!("{prefix}:{key}"),
+        name,
+        width: 2,
+        shown: format!("{now:02}"),
+        now,
+        min,
+        max,
+        cap: max,
+        set,
+        step: Rc::new(move |x: V, d| put(x, step(get(x), d))),
+        letter: None,
     };
-    let mut seg = row()
-        .key(key)
-        .role(role)
-        .press(t, Press::Standard)
-        .label(label.to_string())
-        .value_text(display.clone())
-        .h(24.0)
-        .pad_xy(6.0, 0.0)
-        .radius(t.radii.small)
-        .hover_fill(hover(t))
-        .pressed_fill(held(t))
-        .animate(quick(t))
-        .center()
-        .child(
-            text(display)
-                .font_size(crate::look::input_font_size(t))
-                .weight(t.text.weight.medium)
-                .color(c.text_strong),
-        );
-    if let Some((now, min, max)) = range {
-        seg = seg.range(now, min, max, 1.0);
-    }
-    if let Some(cb) = on_step {
-        let click_cb = Rc::clone(&cb);
-        seg = seg
-            .on_press_with(move |s, a| click_cb(s, a, 1))
-            .on_key_with(move |s, a, ev: &KeyEvent| match ev.key.as_str() {
-                "ArrowUp" => {
-                    cb(s, a, 1);
-                    true
-                }
-                "ArrowDown" => {
-                    cb(s, a, -1);
-                    true
-                }
-                "PageUp" => {
-                    cb(s, a, 5);
-                    true
-                }
-                "PageDown" => {
-                    cb(s, a, -5);
-                    true
-                }
-                _ => false,
-            });
-    }
-    if let Some(adj) = on_adjust {
-        seg = seg.on_adjust_with(move |s, a, adjust| adj(s, a, adjust));
-    }
-    pressable(t, seg, false)
-}
-
-fn adjust_hour(v: TimeValue, cycle: HourCycle, adjust: Adjust) -> Option<TimeValue> {
-    match adjust {
-        Adjust::Increment => Some(v.step_hour(1)),
-        Adjust::Decrement => Some(v.step_hour(-1)),
-        Adjust::Set(raw) if raw.is_finite() => {
-            let h = match cycle {
-                HourCycle::H24 => raw.round().clamp(0.0, 23.0) as u8,
-                HourCycle::H12 => {
-                    let h12 = raw.round().clamp(1.0, 12.0) as u8;
-                    if v.hour < 12 {
-                        h12 % 12
-                    } else {
-                        12 + (h12 % 12)
-                    }
-                }
+    let at =
+        move |x: V, h: u32, m: u32, sec: u32| put(x, TimeValue::new(h as u8, m as u8, sec as u8));
+    // A 12-hour clock shows 1..=12 and keeps the period when the hour is set.
+    let h12 = cycle == HourCycle::H12;
+    let (hour, range) = match (h12, u32::from(v.hour) % 12) {
+        (false, _) => (u32::from(v.hour), (0, 23)),
+        (true, 0) => (12, (1, 12)),
+        (true, h) => (h, (1, 12)),
+    };
+    let mut segs = vec![number(
+        "hh",
+        "Hour",
+        hour,
+        range,
+        Rc::new(move |x: V, n| {
+            let t = get(x);
+            let h = if h12 {
+                n % 12 + if t.hour < 12 { 0 } else { 12 }
+            } else {
+                n
             };
-            Some(TimeValue::new(h, v.minute, v.second))
+            at(x, h, u32::from(t.minute), u32::from(t.second))
+        }),
+        TimeValue::step_hour,
+    )];
+    segs.push(number(
+        "mm",
+        "Minute",
+        u32::from(v.minute),
+        (0, 59),
+        Rc::new(move |x: V, n| {
+            let t = get(x);
+            at(x, u32::from(t.hour), n, u32::from(t.second))
+        }),
+        TimeValue::step_minute,
+    ));
+    if seconds {
+        segs.push(number(
+            "ss",
+            "Second",
+            u32::from(v.second),
+            (0, 59),
+            Rc::new(move |x: V, n| {
+                let t = get(x);
+                at(x, u32::from(t.hour), u32::from(t.minute), n)
+            }),
+            TimeValue::step_second,
+        ));
+    }
+    if cycle == HourCycle::H12 {
+        segs.push(Seg {
+            key: format!("{prefix}:ampm"),
+            name: "Period",
+            width: 0,
+            shown: if v.hour < 12 { "AM" } else { "PM" }.to_string(),
+            now: 0,
+            min: 0,
+            max: 0,
+            cap: 0,
+            set: Rc::new(|x: V, _| x),
+            step: Rc::new(move |x: V, _| put(x, get(x).toggle_period())),
+            // The period's own first letter: `a` for the morning, `p` for the afternoon.
+            letter: Some(Rc::new(move |x: V, ch: char| {
+                let t = get(x);
+                let pm = match ch.to_ascii_lowercase() {
+                    'a' => false,
+                    'p' => true,
+                    _ => return None,
+                };
+                Some(if pm == (t.hour >= 12) {
+                    x
+                } else {
+                    put(x, t.toggle_period())
+                })
+            })),
+        });
+    }
+    segs
+}
+
+/// Puts a time's segments into `shell`: a colon between the numbers, the 12-hour period after
+/// them with none.
+fn time_shell<S: 'static>(
+    cx: &Cx,
+    mut shell: InputShell<S>,
+    pills: Vec<El<S>>,
+    cycle: HourCycle,
+) -> InputShell<S> {
+    let t = cx.theme();
+    let numbers = pills.len() - usize::from(cycle == HourCycle::H12);
+    for (i, pill) in pills.into_iter().enumerate() {
+        if i > 0 && i < numbers {
+            shell = shell.child(separator(t, ":"));
         }
-        Adjust::Set(_) => None,
+        shell = shell.child(pill);
     }
+    shell
 }
 
-fn adjust_minute(v: TimeValue, adjust: Adjust) -> Option<TimeValue> {
-    match adjust {
-        Adjust::Increment => Some(v.step_minute(1)),
-        Adjust::Decrement => Some(v.step_minute(-1)),
-        Adjust::Set(raw) if raw.is_finite() => Some(TimeValue::new(
-            v.hour,
-            raw.round().clamp(0.0, 59.0) as u8,
-            v.second,
-        )),
-        Adjust::Set(_) => None,
-    }
-}
-
-fn adjust_second(v: TimeValue, adjust: Adjust) -> Option<TimeValue> {
-    match adjust {
-        Adjust::Increment => Some(v.step_second(1)),
-        Adjust::Decrement => Some(v.step_second(-1)),
-        Adjust::Set(raw) if raw.is_finite() => Some(TimeValue::new(
-            v.hour,
-            v.minute,
-            raw.round().clamp(0.0, 59.0) as u8,
-        )),
-        Adjust::Set(_) => None,
-    }
-}
-
-/// Segmented keyboard-steppable wall-clock time input (`HH:MM`, optional `:SS` and 12h AM/PM).
+/// Segmented wall-clock time input (`HH:MM`, optional `:SS` and 12-hour AM/PM).
+///
+/// Bound to a [`SegmentedModel`], it is typed in like a [`DateField`](crate::DateField): digits
+/// fill a segment and move on when it is complete, `a` and `p` set the period. Arrow Up/Down
+/// step a segment; Arrow Left/Right move between segments.
 pub struct TimeField<S> {
     key: Key,
     label: String,
-    value: TimeValue,
+    segments: Segments<S, TimeValue>,
     hour_cycle: HourCycle,
     show_seconds: bool,
-    on_change: Option<Handler<S, TimeValue>>,
 }
 
 impl<S: 'static> TimeField<S> {
@@ -257,11 +271,21 @@ impl<S: 'static> TimeField<S> {
         TimeField {
             key: key.into(),
             label: label.into(),
-            value,
+            segments: Segments::new(value),
             hour_cycle: HourCycle::H24,
             show_seconds: false,
-            on_change: None,
         }
+    }
+
+    /// Shows `model` and keeps it: what is typed, and the time once a segment is complete.
+    /// [`TimeField::on_change`] still hears every new time.
+    pub fn bind(
+        mut self,
+        model: &SegmentedModel<TimeValue>,
+        get: fn(&mut S) -> &mut SegmentedModel<TimeValue>,
+    ) -> Self {
+        self.segments.bind(model, get);
+        self
     }
 
     /// Sets 12-hour or 24-hour display.
@@ -276,150 +300,44 @@ impl<S: 'static> TimeField<S> {
         self
     }
 
-    /// Called whenever any time segment changes.
+    /// Called with each new time: a step, an adjustment, or a segment typed in.
     pub fn on_change(mut self, f: impl Fn(&mut S, &mut weft::Act, TimeValue) + 'static) -> Self {
-        self.on_change = Some(Rc::new(f));
+        self.segments.on_change = Some(Rc::new(f));
         self
     }
 
     /// Builds the segmented time field element.
     pub fn build(self, cx: &Cx) -> El<S> {
-        let t = cx.theme();
-        let c = &t.colors;
-        let v = self.value;
-        let cycle = self.hour_cycle;
-        let (h_disp, h_range, period) = match cycle {
-            HourCycle::H24 => (
-                format!("{:02}", v.hour),
-                (f64::from(v.hour), 0.0, 23.0),
-                None,
-            ),
-            HourCycle::H12 => {
-                let h12 = match v.hour % 12 {
-                    0 => 12,
-                    n => n,
-                };
-                (
-                    format!("{h12:02}"),
-                    (f64::from(h12), 1.0, 12.0),
-                    Some(if v.hour < 12 { "AM" } else { "PM" }),
-                )
-            }
-        };
-
-        let colon = || {
-            text(":")
-                .font_size(crate::look::input_font_size(t))
-                .color(c.text_muted)
-        };
-
-        let hour_cb = self.on_change.as_ref().map(|cb| {
-            let cb = Rc::clone(cb);
-            Rc::new(move |s: &mut S, a: &mut weft::Act, d: i32| cb(s, a, v.step_hour(d)))
-                as Handler<S, i32>
-        });
-        let hour_adj = self.on_change.as_ref().map(|cb| {
-            let cb = Rc::clone(cb);
-            Rc::new(move |s: &mut S, a: &mut weft::Act, adj: Adjust| {
-                if let Some(next) = adjust_hour(v, cycle, adj) {
-                    cb(s, a, next);
-                }
-            }) as Handler<S, Adjust>
-        });
-        let min_cb = self.on_change.as_ref().map(|cb| {
-            let cb = Rc::clone(cb);
-            Rc::new(move |s: &mut S, a: &mut weft::Act, d: i32| cb(s, a, v.step_minute(d)))
-                as Handler<S, i32>
-        });
-        let min_adj = self.on_change.as_ref().map(|cb| {
-            let cb = Rc::clone(cb);
-            Rc::new(move |s: &mut S, a: &mut weft::Act, adj: Adjust| {
-                if let Some(next) = adjust_minute(v, adj) {
-                    cb(s, a, next);
-                }
-            }) as Handler<S, Adjust>
-        });
-
-        let mut out = InputShell::new()
+        let segs = time_segments(
+            self.segments.value,
+            self.key.as_str(),
+            self.hour_cycle,
+            self.show_seconds,
+            |v| v,
+            |_, t| t,
+        );
+        let shell = InputShell::new()
             .key(self.key.clone())
             .role(Role::Group)
             .label(self.label)
             .focused(cx.focus_within(self.key.as_str()))
+            .inner_focus(true)
             .gap(2.0)
             .pad_x(10.0, 5.0)
-            .leading_icon(Builtin::Clock)
-            .child(segment(
-                cx,
-                format!("{}:hh", self.key),
-                "Hour",
-                h_disp,
-                Some(h_range),
-                hour_cb,
-                hour_adj,
-            ))
-            .child(colon())
-            .child(segment(
-                cx,
-                format!("{}:mm", self.key),
-                "Minute",
-                format!("{:02}", v.minute),
-                Some((f64::from(v.minute), 0.0, 59.0)),
-                min_cb,
-                min_adj,
-            ));
-
-        if self.show_seconds {
-            let sec_cb = self.on_change.as_ref().map(|cb| {
-                let cb = Rc::clone(cb);
-                Rc::new(move |s: &mut S, a: &mut weft::Act, d: i32| cb(s, a, v.step_second(d)))
-                    as Handler<S, i32>
-            });
-            let sec_adj = self.on_change.as_ref().map(|cb| {
-                let cb = Rc::clone(cb);
-                Rc::new(move |s: &mut S, a: &mut weft::Act, adj: Adjust| {
-                    if let Some(next) = adjust_second(v, adj) {
-                        cb(s, a, next);
-                    }
-                }) as Handler<S, Adjust>
-            });
-            out = out.child(colon()).child(segment(
-                cx,
-                format!("{}:ss", self.key),
-                "Second",
-                format!("{:02}", v.second),
-                Some((f64::from(v.second), 0.0, 59.0)),
-                sec_cb,
-                sec_adj,
-            ));
-        }
-
-        if let Some(p) = period {
-            let per_cb = self.on_change.as_ref().map(|cb| {
-                let cb = Rc::clone(cb);
-                Rc::new(move |s: &mut S, a: &mut weft::Act, _: i32| cb(s, a, v.toggle_period()))
-                    as Handler<S, i32>
-            });
-            out = out.child(segment(
-                cx,
-                format!("{}:ampm", self.key),
-                "Period",
-                p.to_string(),
-                None,
-                per_cb,
-                None,
-            ));
-        }
-        out.build(cx).shrink(0.0)
+            .leading_icon(Builtin::Clock);
+        time_shell(cx, shell, self.segments.pills(cx, segs), self.hour_cycle)
+            .build(cx)
+            .shrink(0.0)
     }
 }
 
-/// Combined segmented date & time field (`YYYY-MM-DD  HH:MM`) with keyboard stepping per segment.
+/// Combined segmented date and time field (`YYYY-MM-DD  HH:MM`): one value, one row of
+/// segments over two frames. Typing, stepping and Left/Right run across both.
 pub struct DateTimeField<S> {
     key: Key,
     label: String,
-    value: DateTimeValue,
+    segments: Segments<S, DateTimeValue>,
     hour_cycle: HourCycle,
-    on_change: Option<Handler<S, DateTimeValue>>,
 }
 
 impl<S: 'static> DateTimeField<S> {
@@ -432,10 +350,20 @@ impl<S: 'static> DateTimeField<S> {
         DateTimeField {
             key: key.into(),
             label: label.into(),
-            value,
+            segments: Segments::new(value),
             hour_cycle: HourCycle::H24,
-            on_change: None,
         }
+    }
+
+    /// Shows `model` and keeps it: what is typed, and the value once a segment is complete.
+    /// [`DateTimeField::on_change`] still hears every new value.
+    pub fn bind(
+        mut self,
+        model: &SegmentedModel<DateTimeValue>,
+        get: fn(&mut S) -> &mut SegmentedModel<DateTimeValue>,
+    ) -> Self {
+        self.segments.bind(model, get);
+        self
     }
 
     /// Sets 12-hour or 24-hour clock format.
@@ -444,101 +372,61 @@ impl<S: 'static> DateTimeField<S> {
         self
     }
 
-    /// Called whenever any date or time segment changes.
+    /// Called with each new value: a step, an adjustment, or a segment typed in.
     pub fn on_change(
         mut self,
         f: impl Fn(&mut S, &mut weft::Act, DateTimeValue) + 'static,
     ) -> Self {
-        self.on_change = Some(Rc::new(f));
+        self.segments.on_change = Some(Rc::new(f));
         self
     }
 
     /// Builds the combined date-time field element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
-        let v = self.value;
-        let dash = || {
-            text("-")
-                .font_size(crate::look::input_font_size(t))
-                .color(c.text_muted)
-        };
+        let v = self.segments.value;
+        let key = self.key.as_str();
+        let date_key = format!("{key}:date");
+        let time_key = format!("{key}:time");
+        let mut segs = date_segments(
+            v.date,
+            DateOrder::Ymd,
+            ["yyyy", "mo", "dd"].map(|s| format!("{key}:{s}")),
+            |x: DateTimeValue| x.date,
+            |x, date| DateTimeValue { date, ..x },
+        );
+        segs.extend(time_segments(
+            v.time,
+            &time_key,
+            self.hour_cycle,
+            false,
+            |x: DateTimeValue| x.time,
+            |x, time| DateTimeValue { time, ..x },
+        ));
+        let mut pills = self.segments.pills(cx, segs);
+        let time_pills = pills.split_off(3);
 
-        let max_day = f64::from(days_in_month(v.date.year, v.date.month));
-        let year_cb = self.on_change.as_ref().map(|cb| {
-            let cb = Rc::clone(cb);
-            Rc::new(move |s: &mut S, a: &mut weft::Act, d: i32| {
-                let nd = DateValue::new((v.date.year + d).clamp(1, 9999), v.date.month, v.date.day);
-                cb(s, a, DateTimeValue::new(nd, v.time));
-            }) as Handler<S, i32>
-        });
-        let year_adj = self.on_change.as_ref().map(|cb| {
-            let cb = Rc::clone(cb);
-            Rc::new(move |s: &mut S, a: &mut weft::Act, adj: Adjust| {
-                let next_y = match adj {
-                    Adjust::Increment => (v.date.year + 1).clamp(1, 9999),
-                    Adjust::Decrement => (v.date.year - 1).clamp(1, 9999),
-                    Adjust::Set(raw) if raw.is_finite() => raw.round().clamp(1.0, 9999.0) as i32,
-                    Adjust::Set(_) => return,
-                };
-                let nd = DateValue::new(next_y, v.date.month, v.date.day);
-                cb(s, a, DateTimeValue::new(nd, v.time));
-            }) as Handler<S, Adjust>
-        });
-        let month_cb = self.on_change.as_ref().map(|cb| {
-            let cb = Rc::clone(cb);
-            Rc::new(move |s: &mut S, a: &mut weft::Act, d: i32| {
-                let nd = if d >= 0 {
-                    v.date.next_month()
-                } else {
-                    v.date.prev_month()
-                };
-                cb(s, a, DateTimeValue::new(nd, v.time));
-            }) as Handler<S, i32>
-        });
-        let month_adj = self.on_change.as_ref().map(|cb| {
-            let cb = Rc::clone(cb);
-            Rc::new(move |s: &mut S, a: &mut weft::Act, adj: Adjust| {
-                let nd = match adj {
-                    Adjust::Increment => v.date.next_month(),
-                    Adjust::Decrement => v.date.prev_month(),
-                    Adjust::Set(raw) if raw.is_finite() => {
-                        DateValue::new(v.date.year, raw.round().clamp(1.0, 12.0) as u8, v.date.day)
-                    }
-                    Adjust::Set(_) => return,
-                };
-                cb(s, a, DateTimeValue::new(nd, v.time));
-            }) as Handler<S, Adjust>
-        });
-        let day_cb = self.on_change.as_ref().map(|cb| {
-            let cb = Rc::clone(cb);
-            Rc::new(move |s: &mut S, a: &mut weft::Act, d: i32| {
-                cb(s, a, DateTimeValue::new(v.date.add_days(d), v.time));
-            }) as Handler<S, i32>
-        });
-        let day_adj = self.on_change.as_ref().map(|cb| {
-            let cb = Rc::clone(cb);
-            Rc::new(move |s: &mut S, a: &mut weft::Act, adj: Adjust| {
-                let nd = match adj {
-                    Adjust::Increment => v.date.add_days(1),
-                    Adjust::Decrement => v.date.add_days(-1),
-                    Adjust::Set(raw) if raw.is_finite() => DateValue::new(
-                        v.date.year,
-                        v.date.month,
-                        raw.round().clamp(1.0, max_day) as u8,
-                    ),
-                    Adjust::Set(_) => return,
-                };
-                cb(s, a, DateTimeValue::new(nd, v.time));
-            }) as Handler<S, Adjust>
-        });
-
-        let date_key = format!("{}:date", self.key);
-        let mut tf = TimeField::new(format!("{}:time", self.key), "Time", v.time)
-            .hour_cycle(self.hour_cycle);
-        if let Some(cb) = self.on_change {
-            tf = tf.on_change(move |s, a, nt| cb(s, a, DateTimeValue::new(v.date, nt)));
+        let mut date = InputShell::new()
+            .focused(cx.focus_within(&date_key))
+            .inner_focus(true)
+            .gap(2.0)
+            .pad_x(10.0, 5.0)
+            .leading_icon(Builtin::CalendarClock);
+        for (i, pill) in pills.into_iter().enumerate() {
+            if i > 0 {
+                date = date.child(separator(t, "-"));
+            }
+            date = date.child(pill);
         }
+        let time = InputShell::new()
+            .key(time_key.clone())
+            .role(Role::Group)
+            .label("Time")
+            .focused(cx.focus_within(&time_key))
+            .inner_focus(true)
+            .gap(2.0)
+            .pad_x(10.0, 5.0)
+            .leading_icon(Builtin::Clock);
 
         row()
             .key(self.key.clone())
@@ -547,45 +435,12 @@ impl<S: 'static> DateTimeField<S> {
             .align(Align::Center)
             .gap(t.spacing.s2)
             .shrink(0.0)
+            .child(date.build(cx).key(date_key.as_str()))
             .child(
-                InputShell::new()
-                    .focused(cx.focus_within(&date_key))
-                    .gap(2.0)
-                    .pad_x(10.0, 5.0)
-                    .leading_icon(Builtin::CalendarClock)
-                    .child(segment(
-                        cx,
-                        format!("{}:yyyy", self.key),
-                        "Year",
-                        format!("{:04}", v.date.year),
-                        Some((f64::from(v.date.year), 1.0, 9999.0)),
-                        year_cb,
-                        year_adj,
-                    ))
-                    .child(dash())
-                    .child(segment(
-                        cx,
-                        format!("{}:mo", self.key),
-                        "Month",
-                        format!("{:02}", v.date.month),
-                        Some((f64::from(v.date.month), 1.0, 12.0)),
-                        month_cb,
-                        month_adj,
-                    ))
-                    .child(dash())
-                    .child(segment(
-                        cx,
-                        format!("{}:dd", self.key),
-                        "Day",
-                        format!("{:02}", v.date.day),
-                        Some((f64::from(v.date.day), 1.0, max_day)),
-                        day_cb,
-                        day_adj,
-                    ))
+                time_shell(cx, time, time_pills, self.hour_cycle)
                     .build(cx)
-                    .key(date_key.as_str()),
+                    .shrink(0.0),
             )
-            .child(tf.build(cx))
     }
 }
 

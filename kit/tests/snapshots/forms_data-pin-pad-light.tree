@@ -194,8 +194,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,508
-    generic #page-pin-pad @280,68,800,492
+   generic @272,60,816,568
+    generic #page-pin-pad @280,68,800,552
      generic @280,68,800,92
       heading @280,68,800,34 t="PinPad"
       text @280,110,800,22 t="A keypad for a PIN."
@@ -203,54 +203,53 @@ generic @0,0,1100,900
        generic @280,140,92.59,20
         text @289,143.5,74.59,13 t="Form controls"
        text @380.59,142,108.8,16 t="weft_kit::PinPad"
-     generic #pin-pad-basic @280,184,800,376
+     generic #pin-pad-basic @280,184,800,436
       generic @301,205,758,42
        heading @301,205,758,22 t="Keypad"
        text @301,229,758,18 t="A 3 × 4 keypad over masked dots, for a kiosk or a lock screen."
-      generic @301,259,758,202
-       generic @301,259,758,202
-        group #pin-pad-keys @301,259,220,172 lb="PIN keypad"
+      generic @301,259,758,240
+       generic @301,259,758,240
+        group #pin-pad-keys @301,259,220,210 lb="PIN keypad"
          generic @301,259,220,18
           generic @376,263,10,10
           generic @396,263,10,10
           generic @416,263,10,10
           generic @436,263,10,10
-         generic @301,285,220,146
-          generic @301,285,220,32
-           button #pin-pad-keys:1 @301,285,69.33,32 lb="Digit 1" tab
-            text @332.58,293,6.18,16 t="1"
-           button #pin-pad-keys:2 @376.33,285,69.33,32 lb="Digit 2" tab
-            text @407.02,293,7.96,16 t="2"
-           button #pin-pad-keys:3 @451.67,285,69.33,32 lb="Digit 3" tab
-            text @482.2,293,8.27,16 t="3"
-          generic @301,323,220,32
-           button #pin-pad-keys:4 @301,323,69.33,32 lb="Digit 4" tab
-            text @331.42,331,8.5,16 t="4"
-           button #pin-pad-keys:5 @376.33,323,69.33,32 lb="Digit 5" tab
-            text @406.91,331,8.18,16 t="5"
-           button #pin-pad-keys:6 @451.67,323,69.33,32 lb="Digit 6" tab
-            text @482.12,331,8.42,16 t="6"
-          generic @301,361,220,32
-           button #pin-pad-keys:7 @301,361,69.33,32 lb="Digit 7" tab
-            text @331.92,369,7.49,16 t="7"
-           button #pin-pad-keys:8 @376.33,361,69.33,32 lb="Digit 8" tab
-            text @406.76,369,8.49,16 t="8"
-           button #pin-pad-keys:9 @451.67,361,69.33,32 lb="Digit 9" tab
-            text @482.12,369,8.42,16 t="9"
-          generic @301,399,220,32
-           button #pin-pad-keys:clear @301,399,77.33,32 lb="Clear PIN" tab
-            text @334.99,407,9.35,16 t="C"
-           button #pin-pad-keys:0 @384.33,399,77.33,32 lb="Digit 0" tab
-            text @418.81,407,8.37,16 t="0"
-           button #pin-pad-keys:bs @467.67,399,53.33,32 lb="Backspace" tab
-            image @487.33,408,14,14 deco
-        text #pin-pad-readout @301,443,758,18 t="1 of 4 digits"
-      generic @301,473,758,18
-       generic @301,473,758,18
-        text @301,473,6.06,18 t="•"
-        text @315.06,473,743.94,18 t="The length is kept between 4 and 8."
-      generic #pin-pad-basic:code @301,503,758,36
-       button #pin-pad-basic:code:header @301,503,758,36 lb="Code" tab
-        image #pin-pad-basic:code:header:chevron @313,514,14,14 deco
-        text @335,513,712,16 t="Code"
-       generic #pin-pad-basic:code:wrap @301,539,758,0
+         generic @301,285,220,184
+          button #pin-pad-keys:1 @301,285,68,40 lb="Digit 1" tab
+           text @331.51,296,6.99,18 t="1"
+          button #pin-pad-keys:2 @377,285,68,40 lb="Digit 2" tab
+           text @406.48,296,9.04,18 t="2"
+          button #pin-pad-keys:3 @453,285,68,40 lb="Digit 3" tab
+           text @482.3,296,9.4,18 t="3"
+          button #pin-pad-keys:4 @301,333,68,40 lb="Digit 4" tab
+           text @330.17,344,9.66,18 t="4"
+          button #pin-pad-keys:5 @377,333,68,40 lb="Digit 5" tab
+           text @406.36,344,9.29,18 t="5"
+          button #pin-pad-keys:6 @453,333,68,40 lb="Digit 6" tab
+           text @482.21,344,9.57,18 t="6"
+          button #pin-pad-keys:7 @301,381,68,40 lb="Digit 7" tab
+           text @330.75,392,8.5,18 t="7"
+          button #pin-pad-keys:8 @377,381,68,40 lb="Digit 8" tab
+           text @406.18,392,9.65,18 t="8"
+          button #pin-pad-keys:9 @453,381,68,40 lb="Digit 9" tab
+           text @482.21,392,9.57,18 t="9"
+          button #pin-pad-keys:clear @301,429,68,40 lb="Clear PIN" tab
+           text @329.68,440,10.64,18 t="C"
+          button #pin-pad-keys:0 @377,429,68,40 lb="Digit 0" tab
+           text @406.24,440,9.51,18 t="0"
+          button #pin-pad-keys:bs @453,429,68,40 lb="Backspace" tab
+           image @478,440,18,18 deco
+        text #pin-pad-readout @301,481,758,18 t="1 of 4 digits"
+      generic @301,511,758,40
+       generic @301,511,758,18
+        text @301,511,6.06,18 t="•"
+        text @315.06,511,743.94,18 t="The length is kept between 4 and 8."
+       generic @301,533,758,18
+        text @301,533,6.06,18 t="•"
+        text @315.06,533,743.94,18 t="The keys are cells of a three-column grid, so every key, C and Backspace included, is the same width."
+      generic #pin-pad-basic:code @301,563,758,36
+       button #pin-pad-basic:code:header @301,563,758,36 lb="Code" tab
+        image #pin-pad-basic:code:header:chevron @313,574,14,14 deco
+        text @335,573,712,16 t="Code"
+       generic #pin-pad-basic:code:wrap @301,599,758,0

@@ -192,10 +192,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 sc=0,0,0,102
    generic #content-top @272,60,816,0
-   generic @272,60,816,804
-    generic #page-input-shell @280,68,800,788
+   generic @272,60,816,930
+    generic #page-input-shell @280,68,800,914
      generic @280,68,800,92
       heading @280,68,800,34 t="InputShell"
       text @280,110,800,22 t="The frame of a field."
@@ -225,50 +225,65 @@ generic @0,0,1100,900
         image #input-shell-custom:code:header:chevron @313,370,14,14 deco
         text @335,369,712,16 t="Code"
        generic #input-shell-custom:code:wrap @301,395,758,0
-     generic #input-shell-states @280,440,800,228
-      generic @301,461,758,42
+     generic #input-shell-states @280,440,800,276
+      generic @301,461,758,60
        heading @301,461,758,22 t="States"
-       text @301,485,758,18 t="The line is the accent with the focus and the danger colour when invalid."
-      generic @301,515,758,84
-       generic @301,515,758,84
-        group #shell-rest @301,515,220,36 lb="At rest"
-         text @313,524,39.88,18 t="At rest"
-        group #shell-focused @537,515,220,36 lb="Focused"
-         text @549,524,51.66,18 t="Focused"
-        group #shell-invalid @773,515,220,36 lb="Invalid"
-         text @785,524,38.73,18 t="Invalid"
-        group #shell-read-only @301,563,220,36 lb="Read only"
-         text @313,572,59.47,18 t="Read only"
-        group #shell-disabled @537,563,220,36 lb="Disabled" dis
-         text @549,572,52.71,18 t="Disabled" dis
-      generic #input-shell-states:code @301,611,758,36
-       button #input-shell-states:code:header @301,611,758,36 lb="Code" tab
-        image #input-shell-states:code:header:chevron @313,622,14,14 deco
-        text @335,621,712,16 t="Code"
-       generic #input-shell-states:code:wrap @301,647,758,0
-     generic #input-shell-slots @280,692,800,164
-      generic @301,713,758,22
-       heading @301,713,758,22 t="Slots and sizes"
-      generic @301,747,758,40
-       generic @301,747,758,40
-        group #shell-small @301,751,220,32 lb="Small"
-         generic @302,752,31.28,30
-          text @314,760.5,7.28,13 t="€"
-         generic @333.28,752,1,30
-         generic @334.28,752,185.72,30
-          text @343.28,758,32.96,18 t="Small"
-        group #shell-medium @537,749,220,36 lb="Medium"
-         generic @538,750,176.28,34
-          image @549,759.5,15,15 deco
-          text @570,758,48.43,18 t="Medium"
-         generic @714.28,750,1,34
-         generic @715.28,750,40.72,34
-          text @727.28,759.5,16.72,15 t="ms"
-        group #shell-large @773,747,220,40 lb="Large"
-         image @787,759,16,16 deco
-         text @809,758,34.28,18 t="Large"
-      generic #input-shell-slots:code @301,799,758,36
-       button #input-shell-slots:code:header @301,799,758,36 lb="Code" tab
-        image #input-shell-slots:code:header:chevron @313,810,14,14 deco
-        text @335,809,712,16 t="Code"
-       generic #input-shell-slots:code:wrap @301,835,758,0
+       text @301,485,758,36 t="Pressed into, or typed in, the line only deepens: the caret shows where the text goes. Reached with Tab, the line is a 2 px accent ring until typing starts. Invalid keeps the danger line."
+      generic @301,533,758,84
+       generic @301,533,758,84
+        group #shell-rest @301,533,220,36 lb="At rest"
+         text @313,542,39.88,18 t="At rest"
+        group #shell-focused @537,533,220,36 lb="Typing"
+         text @549,542,40.67,18 t="Typing"
+        group #shell-invalid @773,533,220,36 lb="Invalid"
+         text @785,542,38.73,18 t="Invalid"
+        group #shell-read-only @301,581,220,36 lb="Read only"
+         text @313,590,59.47,18 t="Read only"
+        group #shell-disabled @537,581,220,36 lb="Disabled" dis
+         text @549,590,52.71,18 t="Disabled" dis
+      generic @301,629,758,18
+       generic @301,629,758,18
+        text @301,629,6.06,18 t="•"
+        text @315.06,629,743.94,18 t="Press Tab into the field above to see the ring; type, and it gives way to the caret."
+      generic #input-shell-states:code @301,659,758,36
+       button #input-shell-states:code:header @301,659,758,36 lb="Code" tab
+        image #input-shell-states:code:header:chevron @313,670,14,14 deco
+        text @335,669,712,16 t="Code"
+       generic #input-shell-states:code:wrap @301,695,758,0
+     generic #input-shell-slots @280,740,800,242
+      generic @301,761,758,22
+       heading @301,761,758,22 t="Slots and sizes"
+      generic @301,795,758,88
+       generic @301,795,758,88
+        group #shell-small @301,797,220,32 lb="Small"
+         generic @302,798,31.28,30
+          text @314,806.5,7.28,13 t="€"
+         generic @333.28,798,1,30
+         generic @334.28,798,185.72,30
+          text @343.28,804,32.96,18 t="Small"
+        group #shell-lead @537,795,220,36 lb="Lead cell"
+         generic @538,796,32.5,34
+          generic @538,796,32.5,34
+           text @548,804,12.5,18 t="W"
+         generic @570.5,796,1,34
+         generic @571.5,796,184.5,34
+          text @582.5,804,53.9,18 t="Lead cell"
+        group #shell-medium @773,795,220,36 lb="Medium"
+         generic @774,796,176.28,34
+          image @785,805.5,15,15 deco
+          text @806,804,48.43,18 t="Medium"
+         generic @950.28,796,1,34
+         generic @951.28,796,40.72,34
+          text @963.28,805.5,16.72,15 t="ms"
+        group #shell-large @301,843,220,40 lb="Large"
+         image @315,855,16,16 deco
+         text @337,854,34.28,18 t="Large"
+      generic @301,895,758,18
+       generic @301,895,758,18
+        text @301,895,6.06,18 t="•"
+        text @315.06,895,743.94,18 t="Cells sit flush with the edges and are clipped to the frame's inner corners, so their corners follow the frame's."
+      generic #input-shell-slots:code @301,925,758,36
+       button #input-shell-slots:code:header @301,925,758,36 lb="Code" tab
+        image #input-shell-slots:code:header:chevron @313,936,14,14 deco
+        text @335,935,712,16 t="Code"
+       generic #input-shell-slots:code:wrap @301,961,758,0

@@ -10,7 +10,6 @@ use weft::{
 
 use crate::button::IconButton;
 use crate::choice::Tone;
-use crate::divider::Divider;
 use crate::input_shell::{InputShell, InputSize};
 use crate::look::{Handler, hover_surface, quick};
 
@@ -363,11 +362,7 @@ impl<S: 'static> NumberInput<S> {
             .disabled(self.disabled)
             .gap(t.spacing.s1)
             .pad_x(
-                if self.scrub.is_some() {
-                    0.0
-                } else {
-                    self.size.pad_x()
-                },
+                self.size.pad_x(),
                 if self.steppers.is_some() {
                     3.0
                 } else {
@@ -426,13 +421,7 @@ impl<S: 'static> NumberInput<S> {
                     });
                 }
             }
-            shell = shell.child(
-                row()
-                    .h_full()
-                    .shrink(0.0)
-                    .child(handle)
-                    .child(Divider::vertical().build(cx)),
-            );
+            shell = shell.lead(handle);
         }
 
         let est_w = (shown

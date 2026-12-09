@@ -194,8 +194,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,567
-    generic #page-otp-input @280,68,800,551
+   generic @272,60,816,589
+    generic #page-otp-input @280,68,800,573
      generic @280,68,800,95
       heading @280,68,800,34 t="OTPInput"
       text @280,110,800,22 t="A one-time code, one cell per character."
@@ -208,7 +208,7 @@ generic @0,0,1100,900
          text @480.14,141,96.25,19 t="Once UI docs"
          image @578.9,142.01,16.97,16.97 deco
         generic @480.14,161,113.25,1
-     generic #otp-input-basic @280,187,800,244
+     generic #otp-input-basic @280,187,800,266
       generic @301,208,758,42
        heading @301,208,758,22 t="Verification code"
        text @301,232,758,18 t="One cell per digit: typing moves on, Backspace goes back, a paste fills them all."
@@ -217,72 +217,85 @@ generic @0,0,1100,900
         group #otp-input-code @301,262,758,40 lb="Verification code"
          generic @301,262,112,40
           button #otp-input-code:s0 @302,263,36,38 lb="Digit 1" tab
-           generic @302,263,36,36
-            text @317.25,273,5.5,16 t="1"
-           generic @302,299,36,2
+           generic @302,263,36,31
+            text @317.25,270.5,5.5,16 t="1"
+           generic @302,294,36,2
+            generic #otp-input-code:s0:bar @320,294,0,2
           generic @338,263,1,38
           button #otp-input-code:s1 @339,263,36,38 lb="Digit 2" tab
-           generic @339,263,36,36
-            text @352.95,273,8.1,16 t="2"
-           generic @339,299,36,2
+           generic @339,263,36,31
+            text @352.95,270.5,8.1,16 t="2"
+           generic @339,294,36,2
+            generic #otp-input-code:s1:bar @357,294,0,2
           generic @375,263,1,38
           button #otp-input-code:s2 @376,263,36,38 lb="Digit 3" tab
-           generic @376,263,36,36
-            text @389.86,273,8.27,16 t="3"
-           generic @376,299,36,2
+           generic @376,263,36,31
+            text @389.86,270.5,8.27,16 t="3"
+           generic @376,294,36,2
+            generic #otp-input-code:s2:bar @394,294,0,2
          generic @421,281.25,8,1.5
          generic @437,262,112,40
           button #otp-input-code:s3 @438,263,36,38 lb="Digit 4" tab
-           generic @438,263,36,36
-            text @451.67,273,8.66,16 t="4"
-           generic @438,299,36,2
+           generic @438,263,36,31
+            text @451.67,270.5,8.66,16 t="4"
+           generic @438,294,36,2
+            generic #otp-input-code:s3:bar @456,294,0,2
           generic @474,263,1,38
           button #otp-input-code:s4 @475,263,36,38 lb="Digit 5" tab
-           generic @475,263,36,36
-            text @489.02,273,7.96,16 t="5"
-           generic @475,299,36,2
+           generic @475,263,36,31
+            text @489.02,270.5,7.96,16 t="5"
+           generic @475,294,36,2
+            generic #otp-input-code:s4:bar @493,294,0,2
           generic @511,263,1,38
           button #otp-input-code:s5 @512,263,36,38 lb="Digit 6" foc tab
-           generic @514,265,32,32
-            text @525.84,273,8.32,16 t="6"
-           generic @514,297,32,2
+           generic @512,263,36,31
+            text @525.84,270.5,8.32,16 t="6"
+           generic @512,294,36,2
+            generic #otp-input-code:s5:bar @520,294,20,2
         text #otp-input-readout @301,314,758,18 t="Verified 123456"
-      generic @301,344,758,18
+      generic @301,344,758,40
        generic @301,344,758,18
         text @301,344,7.31,18 t="•"
         text @316.31,344,742.69,18 t="InputOtpModel::new(6) takes digits only; .alphanumeric() takes letters too."
-      generic #otp-input-basic:code @301,374,758,36
-       button #otp-input-basic:code:header @301,374,758,36 lb="Code" tab
-        image #otp-input-basic:code:header:chevron @313,385,14,14 deco
-        text @335,384,712,16 t="Code"
-       generic #otp-input-basic:code:wrap @301,410,758,0
-     generic #otp-input-masked @280,455,800,164
-      generic @301,476,758,22
-       heading @301,476,758,22 t="Masked"
-      generic @301,510,758,40
-       group #otp-input-pin @301,510,758,40 lb="PIN"
-        generic @301,510,149,40
-         button #otp-input-pin:s0 @302,511,36,38 lb="Digit 1" tab
-          generic @302,511,36,36
-           text @316.73,521,6.54,16 t="•"
-          generic @302,547,36,2
-         generic @338,511,1,38
-         button #otp-input-pin:s1 @339,511,36,38 lb="Digit 2" tab
-          generic @339,511,36,36
-           text @353.73,521,6.54,16 t="•"
-          generic @339,547,36,2
-         generic @375,511,1,38
-         button #otp-input-pin:s2 @376,511,36,38 lb="Digit 3" tab
-          generic @376,511,36,36
-           text @390.73,521,6.54,16 t="•"
-          generic @376,547,36,2
-         generic @412,511,1,38
-         button #otp-input-pin:s3 @413,511,36,38 lb="Digit 4" tab
-          generic @413,511,36,36
-           text @427.73,521,6.54,16 t="•"
-          generic @413,547,36,2
-      generic #otp-input-masked:code @301,562,758,36
-       button #otp-input-masked:code:header @301,562,758,36 lb="Code" tab
-        image #otp-input-masked:code:header:chevron @313,573,14,14 deco
-        text @335,572,712,16 t="Code"
-       generic #otp-input-masked:code:wrap @301,598,758,0
+       generic @301,366,758,18
+        text @301,366,7.31,18 t="•"
+        text @316.31,366,742.69,18 t="The active cell is lifted by its fill and an accent bar along its foot that grows in as the focus arrives; there is no outline."
+      generic #otp-input-basic:code @301,396,758,36
+       button #otp-input-basic:code:header @301,396,758,36 lb="Code" tab
+        image #otp-input-basic:code:header:chevron @313,407,14,14 deco
+        text @335,406,712,16 t="Code"
+       generic #otp-input-basic:code:wrap @301,432,758,0
+     generic #otp-input-masked @280,477,800,164
+      generic @301,498,758,22
+       heading @301,498,758,22 t="Masked"
+      generic @301,532,758,40
+       group #otp-input-pin @301,532,758,40 lb="PIN"
+        generic @301,532,149,40
+         button #otp-input-pin:s0 @302,533,36,38 lb="Digit 1" tab
+          generic @302,533,36,31
+           text @316.73,540.5,6.54,16 t="•"
+          generic @302,564,36,2
+           generic #otp-input-pin:s0:bar @320,564,0,2
+         generic @338,533,1,38
+         button #otp-input-pin:s1 @339,533,36,38 lb="Digit 2" tab
+          generic @339,533,36,31
+           text @353.73,540.5,6.54,16 t="•"
+          generic @339,564,36,2
+           generic #otp-input-pin:s1:bar @357,564,0,2
+         generic @375,533,1,38
+         button #otp-input-pin:s2 @376,533,36,38 lb="Digit 3" tab
+          generic @376,533,36,31
+           text @390.73,540.5,6.54,16 t="•"
+          generic @376,564,36,2
+           generic #otp-input-pin:s2:bar @394,564,0,2
+         generic @412,533,1,38
+         button #otp-input-pin:s3 @413,533,36,38 lb="Digit 4" tab
+          generic @413,533,36,31
+           text @427.73,540.5,6.54,16 t="•"
+          generic @413,564,36,2
+           generic #otp-input-pin:s3:bar @431,564,0,2
+      generic #otp-input-masked:code @301,584,758,36
+       button #otp-input-masked:code:header @301,584,758,36 lb="Code" tab
+        image #otp-input-masked:code:header:chevron @313,595,14,14 deco
+        text @335,594,712,16 t="Code"
+       generic #otp-input-masked:code:wrap @301,620,758,0

@@ -399,8 +399,8 @@ impl<S: 'static> AuthCard<S> {
 
         let email_key = format!("{}:email", self.key);
         let email_focused = cx.is_focused(&email_key);
-        let mut email_in = text_field(&self.email)
-            .key(email_key)
+        let mut email_in = text_field(email_key)
+            .value(&self.email)
             .placeholder("you@company.dev")
             .w(0.0)
             .grow(1.0)
@@ -417,15 +417,11 @@ impl<S: 'static> AuthCard<S> {
             .build(cx)
             .w_full();
 
-        let pass_display = if self.show_password {
-            self.password.clone()
-        } else {
-            "•".repeat(self.password.chars().count())
-        };
         let pass_key = format!("{}:pass", self.key);
         let pass_focused = cx.is_focused(&pass_key);
-        let mut pass_in = text_field(&pass_display)
-            .key(pass_key)
+        let mut pass_in = text_field(pass_key)
+            .value(&self.password)
+            .masked(!self.show_password)
             .placeholder("Password")
             .w(0.0)
             .grow(1.0)

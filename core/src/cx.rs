@@ -25,11 +25,12 @@ pub(crate) const READ_SYSTEM: u8 = 32;
 pub(crate) const READ_TUNE: u8 = 64;
 
 /// Where the focus is, as keys: the focused element's own key, and the keys of the elements
-/// around it, innermost first.
+/// around it, innermost first; and whether it shows (it was reached from the keyboard).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct FocusPath {
     pub focused: Option<Key>,
     pub within: Vec<Key>,
+    pub visible: bool,
 }
 
 impl FocusPath {
@@ -42,19 +43,30 @@ impl FocusPath {
     }
 
     pub fn answer(&self, ask: &Ask) -> bool {
-        if ask.within {
-            self.within(&ask.key)
-        } else {
-            self.is(&ask.key)
+        match ask.of {
+            AskOf::Is => self.is(&ask.key),
+            AskOf::Within => self.within(&ask.key),
+            AskOf::Visible => self.visible,
         }
     }
+}
+
+/// What a view asked about the focus.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum AskOf {
+    /// Whether the element with the key has it.
+    Is,
+    /// Whether the element with the key, or one in it, has it.
+    Within,
+    /// Whether it was reached from the keyboard (the key is empty).
+    Visible,
 }
 
 /// A question a view asked about the focus, and what it was told.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Ask {
     pub key: String,
-    pub within: bool,
+    pub of: AskOf,
     pub answer: bool,
 }
 
@@ -677,12 +689,21 @@ impl<'a> Cx<'a> {
     /// Whether the element with this key has the focus. A view can use it to style a box
     /// while its field is being typed in.
     pub fn is_focused(&self, key: &str) -> bool {
-        self.ask(key, false)
+        self.ask(key, AskOf::Is)
     }
 
     /// Whether the element with this key has the focus or holds an element that has it.
     pub fn focus_within(&self, key: &str) -> bool {
-        self.ask(key, true)
+        self.ask(key, AskOf::Within)
+    }
+
+    /// Whether the focus, wherever it is, was reached from the keyboard (Tab, an arrow, a
+    /// shortcut) rather than by a press, and no text has been typed into it since: the web's
+    /// `:focus-visible`, minus the ring while typing, where the caret shows the place. A control
+    /// that draws its own focus ring asks it with [`Cx::focus_within`], to show the ring only to
+    /// a person who moves by keys. The view runs again when it changes.
+    pub fn focus_visible(&self) -> bool {
+        self.ask("", AskOf::Visible)
     }
 
     /// What the scroll view with this key showed when the last frame was laid out: where it is,
@@ -721,14 +742,14 @@ impl<'a> Cx<'a> {
         answer
     }
 
-    fn ask(&self, key: &str, within: bool) -> bool {
+    fn ask(&self, key: &str, of: AskOf) -> bool {
         let mut asked = self.asked.borrow_mut();
-        if let Some(a) = asked.iter().find(|a| a.within == within && a.key == key) {
+        if let Some(a) = asked.iter().find(|a| a.of == of && a.key == key) {
             return a.answer;
         }
         let mut ask = Ask {
             key: key.to_string(),
-            within,
+            of,
             answer: false,
         };
         ask.answer = self.focus.answer(&ask);

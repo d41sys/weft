@@ -68,10 +68,17 @@ impl InputSize {
     }
 }
 
-/// The frame of a field: its height, its fill, its line (accent while it has the focus, danger
-/// while it is invalid, stronger under the pointer), its corners, and its slots: a picture and
-/// a muted addon before what is typed, buttons and an addon after it. It is sunken when read only
-/// or disabled, and dimmed when disabled. It is as wide as what is in it; a field that fills its
+/// The frame of a field: its height, its fill, its line, its corners, and its slots: a cell and
+/// a picture before what is typed, buttons and cells after it. It is sunken when read only or
+/// disabled, and dimmed when disabled.
+///
+/// The focus has two looks. Reached from the keyboard ([`Cx::focus_visible`]), the line is a
+/// 2 px accent ring inside the frame, at once, so a person moving by keys sees where they are.
+/// Pressed into, or once typing starts, there is no ring: the line deepens one step at the same
+/// width and the caret shows where the text goes. Under the pointer the line deepens the same
+/// step. An invalid value keeps the danger line in every state. Cells sit flush with the edges,
+/// clipped to the frame's inner corners, so their corners are concentric with the frame and the
+/// line is drawn over them. It is as wide as what is in it; a field that fills its
 /// row says `.w_full()` on what `build` returns. What is typed, and the keys and handlers, are the
 /// field's own: it puts them in with [`InputShell::child`] and on the element `build` returns.
 pub struct InputShell<S> {
@@ -80,6 +87,7 @@ pub struct InputShell<S> {
     label: Option<String>,
     size: InputSize,
     focused: bool,
+    inner_focus: bool,
     invalid: bool,
     disabled: bool,
     read_only: bool,
@@ -87,6 +95,7 @@ pub struct InputShell<S> {
     pad: Option<(f32, f32)>,
     gap: f32,
     leading: Option<Builtin>,
+    lead: Option<El<S>>,
     prefix: Option<String>,
     suffix: Option<String>,
     body: Vec<El<S>>,
@@ -109,6 +118,7 @@ impl<S: 'static> InputShell<S> {
             label: None,
             size: InputSize::Medium,
             focused: false,
+            inner_focus: false,
             invalid: false,
             disabled: false,
             read_only: false,
@@ -116,6 +126,7 @@ impl<S: 'static> InputShell<S> {
             pad: None,
             gap: 6.0,
             leading: None,
+            lead: None,
             prefix: None,
             suffix: None,
             body: Vec::new(),
@@ -148,13 +159,20 @@ impl<S: 'static> InputShell<S> {
         self
     }
 
-    /// The field has the focus: the line is the accent.
+    /// The field has the focus: a ring when the keyboard brought it, a deeper line otherwise.
     pub fn focused(mut self, on: bool) -> Self {
         self.focused = on;
         self
     }
 
-    /// The value is not valid: the line is the danger colour (2 px while focused).
+    /// What is inside shows where the focus is (the active cell of a code, the chosen segment of
+    /// a date), so the frame draws no ring for the keyboard, only the deeper line.
+    pub fn inner_focus(mut self, on: bool) -> Self {
+        self.inner_focus = on;
+        self
+    }
+
+    /// The value is not valid: the line is the danger colour (2 px while the focus shows).
     pub fn invalid(mut self, on: bool) -> Self {
         self.invalid = on;
         self
@@ -198,13 +216,21 @@ impl<S: 'static> InputShell<S> {
         self
     }
 
-    /// Muted words on a sunken addon before the field (`https://`, `@`).
+    /// An element of the app's on a cell of its own at the start edge, set off by a line (a
+    /// scrub handle, a unit picker). The cell is the frame's height and centres it; it brings
+    /// its own fill and padding, and one that says `.h_full()` fills the cell.
+    pub fn lead(mut self, el: El<S>) -> Self {
+        self.lead = Some(el);
+        self
+    }
+
+    /// Muted words on a sunken cell before the field (`https://`, `@`).
     pub fn prefix(mut self, words: impl Into<String>) -> Self {
         self.prefix = Some(words.into());
         self
     }
 
-    /// Muted words on a sunken addon after the field (`.dev`, `USD`).
+    /// Muted words on a sunken cell after the field (`.dev`, `USD`).
     pub fn suffix(mut self, words: impl Into<String>) -> Self {
         self.suffix = Some(words.into());
         self
@@ -234,13 +260,34 @@ impl<S: 'static> InputShell<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let border = if self.invalid {
-            c.danger
-        } else if self.focused {
-            c.accent
+        let live = !self.disabled;
+        // The ring is for the keyboard only; a press or typing gets the deeper line. A keyed
+        // shell shows it only while the focus is inside it, so one held focused (a scrub, a
+        // demo) shows no ring for a focus elsewhere.
+        let ring = live
+            && self.focused
+            && !self.inner_focus
+            && cx.focus_visible()
+            && self
+                .key
+                .as_ref()
+                .is_none_or(|k| cx.focus_within(k.as_str()));
+        let deep = if t.scheme.is_dark() {
+            c.text_muted
         } else {
-            control_border(t)
+            c.text_faint
         };
+        let (line, line_w) = if self.invalid {
+            (c.danger, if ring { 2.0 } else { 1.0 })
+        } else if ring {
+            (c.accent, 2.0)
+        } else if live && self.focused {
+            (deep, 1.0)
+        } else {
+            (control_border(t), 1.0)
+        };
+        // A wider line takes its room from the padding, so nothing inside moves.
+        let give = line_w - 1.0;
         let fill = if self.disabled || self.read_only {
             c.sunken
         } else {
@@ -257,7 +304,7 @@ impl<S: 'static> InputShell<S> {
             },
         ));
         let pad_y = if self.multiline {
-            t.spacing.s1 + 2.0
+            t.spacing.s1 + 2.0 - give
         } else {
             0.0
         };
@@ -272,9 +319,9 @@ impl<S: 'static> InputShell<S> {
             .gap(self.gap)
             .pad_edges(Edges {
                 top: pad_y,
-                right: pad_end,
+                right: (pad_end - give).max(0.0),
                 bottom: pad_y,
-                left: pad_start,
+                left: (pad_start - give).max(0.0),
             });
         if let Some(glyph) = self.leading {
             inner = inner.child(
@@ -287,32 +334,38 @@ impl<S: 'static> InputShell<S> {
         }
         inner = inner.children(self.body).children(self.trailing);
 
-        let has_addons = self.prefix.is_some() || self.suffix.is_some() || self.addon.is_some();
-        let mut frame = if has_addons {
-            let mut frame = row().align(Align::Center).clip();
-            let addon = |words: String| {
+        let has_cells = self.lead.is_some()
+            || self.prefix.is_some()
+            || self.suffix.is_some()
+            || self.addon.is_some();
+        let mut frame = if has_cells {
+            let rule = || el().w(1.0).h_full().shrink(0.0).fill(c.line);
+            let cell = |words: String| {
                 row()
                     .h_full()
+                    .shrink(0.0)
                     .pad_xy(t.spacing.s3, 0.0)
                     .fill(c.sunken)
                     .center()
                     .child(text(words).font_size(text_size).color(c.text_muted))
             };
-            if let Some(p) = self.prefix {
+            let mut frame = row().align(Align::Center).clip();
+            if let Some(lead) = self.lead {
                 frame = frame
-                    .child(addon(p))
-                    .child(el().w(1.0).h_full().fill(c.line));
+                    .child(row().h_full().shrink(0.0).align(Align::Center).child(lead))
+                    .child(rule());
+            }
+            if let Some(p) = self.prefix {
+                frame = frame.child(cell(p)).child(rule());
             }
             frame = frame.child(inner.grow(1.0).min_w(0.0).h_full());
             let has_suffix = self.suffix.is_some();
             if let Some(sfx) = self.suffix {
-                frame = frame
-                    .child(el().w(1.0).h_full().fill(c.line))
-                    .child(addon(sfx));
+                frame = frame.child(rule()).child(cell(sfx));
             }
             if let Some(extra) = self.addon {
                 if has_suffix {
-                    frame = frame.child(el().w(1.0).h_full().fill(c.line));
+                    frame = frame.child(rule());
                 }
                 frame = frame.child(row().pad_xy(3.0, 0.0).center().child(extra));
             }
@@ -325,26 +378,13 @@ impl<S: 'static> InputShell<S> {
         } else {
             frame = frame.h(h);
         }
-        frame = frame
-            .fill(fill)
-            .border(
-                if self.invalid && self.focused {
-                    2.0
-                } else {
-                    1.0
-                },
-                border,
-            )
-            .radius(t.radii.medium)
-            .animate(quick(t));
-        if !self.disabled {
-            frame = frame.hover_border(if self.invalid {
-                c.danger
-            } else if self.focused {
-                c.accent
-            } else {
-                c.line_strong
-            });
+        frame = frame.fill(fill).border(line_w, line).radius(t.radii.medium);
+        // The ring arrives at once; the other lines ease between their colours.
+        if !ring {
+            frame = frame.animate(quick(t));
+        }
+        if live && !self.invalid && !ring {
+            frame = frame.hover_border(deep);
         }
         if let Some(k) = self.key {
             frame = frame.key(k);
