@@ -12,10 +12,10 @@
 //! paused. What moves on its own does so on one of three clocks:
 //!
 //! - the renderer's: a value that loops (`Motion::repeat`) or springs to a new place, with no
-//!   view run per frame (drift, fall, twinkle, tilt, reveal);
+//!   view run per frame (drift, fall, twinkle, tilt, reveal, a sweep of light);
 //! - a bound [`FxClock`], advanced a frame at a time only while it runs (typing, counting,
 //!   settling letters, a wave, a burst, a turn);
-//! - the ambient phase, asked only while `playing` (a sweep of light, a glitch, lightning).
+//! - the ambient phase, asked only while `playing` (a glitch, lightning).
 //!
 //! An ambient effect cannot see whether it is scrolled out of view: set `playing(false)` then,
 //! and the window sleeps.
@@ -49,12 +49,12 @@ pub use effect::{Effect, EffectKind};
 pub use flip::{FlipFx, FlipModel};
 pub use glitch::{GlitchFx, glitch_burst};
 pub use gradient::GradientFx;
-pub use holo::{HoloFx, holo_angle};
+pub use holo::HoloFx;
 pub use letter::{LETTER_CHARSET, LetterFx, LetterSpeed, LetterTrigger, letter_scramble};
 pub use matrix::{MatrixFx, MatrixTrigger, RevealFrom, matrix_delay, matrix_light};
 pub use particle::{ParticleFx, mark_points, particle_push};
 pub use reveal::{RevealFx, RevealModel, RevealScroll, RevealStyle, reveal_stagger};
-pub use shine::{ShineFx, shine_light};
+pub use shine::ShineFx;
 pub use tilt::{TiltFx, tilt_pose};
 pub use type_fx::{TypeFx, TypeMode};
 pub use weather::{WeatherFx, WeatherKind, lightning_flash};

@@ -3,7 +3,7 @@
 use weft::motion::{Motion, Transition};
 use weft::{Color, Cx, El, Key, Repeat, el};
 
-use super::clock::{area_width, fill_parent, over, palette_or, rand_in, stage};
+use super::clock::{centred, compose_width, fill_parent, over, palette_or, rand_in, stage};
 
 /// One round part of a blob: centre and radius in px, how far it wanders and grows, and the
 /// seconds a wander takes one way.
@@ -151,7 +151,7 @@ impl<S: 'static> BlobFx<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let colors = palette_or(t, &self.colors);
-        let w = area_width(cx, self.width);
+        let w = compose_width(cx, self.width);
         let h = self.height;
         let k = self.key.as_str().to_owned();
         let run = u8::from(self.playing);
@@ -161,8 +161,11 @@ impl<S: 'static> BlobFx<S> {
             h,
             self.radius.unwrap_or(t.radii.large),
         );
+        let mut field = el();
         for i in 0..self.count {
-            let color = colors[i % colors.len()].with_alpha(0.85);
+            // Each blob a lit core that falls off to its rim, the later ones a little deeper.
+            let base = colors[i % colors.len()];
+            let depth = 1.0 - 0.12 * (i % 3) as f32;
             for (n, p) in blob_parts(i, self.count, w, h, self.seed, self.speed)
                 .into_iter()
                 .enumerate()
@@ -170,21 +173,32 @@ impl<S: 'static> BlobFx<S> {
                 let mut part = el()
                     .key(format!("{k}:blob-{i}-{n}-{run}"))
                     .absolute()
-                    .left(p.x - p.r)
+                    .left(p.x - p.r - w / 2.0)
                     .top(p.y - p.r)
                     .size(p.r * 2.0, p.r * 2.0)
                     .radius(p.r)
-                    .fill(color);
+                    .radial_gradient_at(
+                        0.42,
+                        0.38,
+                        [
+                            (0.0, base.with_alpha(0.95 * depth)),
+                            (0.75, base.with_alpha(0.7 * depth)),
+                            (1.0, base.with_alpha(0.5 * depth)),
+                        ],
+                    );
                 if self.playing {
                     part = part.enter(
-                        Transition::new(Motion::ease(p.seconds).repeat(Repeat::Forever, true))
-                            .offset(p.dx, p.dy)
-                            .scale(p.grow),
+                        Transition::new(
+                            Motion::ease_in_out(p.seconds).repeat(Repeat::Forever, true),
+                        )
+                        .offset(p.dx, p.dy)
+                        .scale(p.grow),
                     );
                 }
-                out = out.child(part);
+                field = field.child(part);
             }
         }
+        out = out.child(centred(field));
         if self.blur > 0.0 {
             out = out.child(fill_parent().backdrop_blur(self.blur));
         }

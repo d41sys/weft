@@ -5,6 +5,9 @@ use std::rc::Rc;
 use weft::{Act, Color, Cx, El, Key, el};
 
 use super::clock::{FxPointer, PointerGet, Press, fill_parent, pointer_zones};
+
+/// How far past the card the glare's light reaches, px, and so how far it can move.
+const GLARE_REACH: f32 = 120.0;
 use crate::look::gentle;
 
 /// The lean of a tilted element with the pointer at `(x, y)` (`0.0..=1.0` over its box) and a
@@ -27,9 +30,10 @@ pub fn tilt_pose(at: Option<(f32, f32)>, strength: f32) -> (f32, f32, f32, f32) 
 }
 
 /// Content that leans toward the pointer in 3D (Once UI's `TiltFx`): it shifts and foreshortens
-/// toward where the pointer is, and a glare follows it. Bind it to
-/// an [`FxPointer`] in the state; the view runs again only when the pointer crosses into another
-/// of the effect's zones, and the lean moves there on the theme's gentle spring.
+/// toward where the pointer is, a soft glare follows it, the far side falls into shade and the
+/// rim catches the light. Bind it to an [`FxPointer`] in the state; the view runs again only
+/// when the pointer crosses into another of the effect's zones, and the lean and the light move
+/// there on the theme's gentle spring.
 ///
 /// The zones lie over the content, so the content takes no pointer of its own while it is
 /// tilted: make the whole card pressable with `on_press`. Keyboard focus is untouched. Under
@@ -102,6 +106,7 @@ impl<S: 'static> TiltFx<S> {
         } else {
             tilt_pose(at, self.strength)
         };
+        let lit = at.is_some();
         let mut card = el()
             .key(format!("{}:card", self.key))
             .radius(radius)
@@ -110,23 +115,62 @@ impl<S: 'static> TiltFx<S> {
             .animate(gentle(t))
             .child(self.content);
         if self.glare {
-            let (gx, gy) = at.unwrap_or((0.5, 0.0));
+            let dark = t.scheme.is_dark();
+            let (px, py) = at.unwrap_or((0.5, 0.5));
+            let (nx, ny) = ((px - 0.5) * 2.0, (py - 0.5) * 2.0);
+            // The side away from the light falls into shade.
+            let away = (-nx).atan2(ny).to_degrees();
+            let depth = nx.hypot(ny).min(1.0) * if dark { 0.22 } else { 0.06 };
+            let rim = if dark {
+                Color::WHITE.with_alpha(0.16)
+            } else {
+                t.colors.line_strong
+            };
+            let on = if lit { 1.0 } else { 0.0 };
             card = card.child(
                 fill_parent()
-                    .key(format!("{}:glare", self.key))
+                    .key(format!("{}:shade", self.key))
                     .radius(radius)
-                    .clip()
-                    .opacity(if at.is_some() { 1.0 } else { 0.0 })
+                    .opacity(on)
                     .animate(gentle(t))
-                    .radial_gradient_at(
-                        gx,
-                        gy,
+                    .linear_gradient(
+                        away,
                         [
-                            (0.0, Color::WHITE.with_alpha(0.22)),
-                            (0.45, Color::WHITE.with_alpha(0.05)),
-                            (1.0, Color::TRANSPARENT),
+                            (0.0, Color::TRANSPARENT),
+                            (1.0, Color::BLACK.with_alpha(depth)),
                         ],
                     ),
+            );
+            // The glare, a wide soft light moved under the pointer on the spring: a light page
+            // has no light to add.
+            if dark {
+                let glow = Color::WHITE.with_alpha(0.16);
+                card = card.child(
+                    fill_parent().radius(radius).clip().child(
+                        el().key(format!("{}:glare", self.key))
+                            .absolute()
+                            .left(-GLARE_REACH)
+                            .right(-GLARE_REACH)
+                            .top(-GLARE_REACH)
+                            .bottom(-GLARE_REACH)
+                            .translate(nx * GLARE_REACH * 0.8, ny * GLARE_REACH * 0.8)
+                            .opacity(on)
+                            .animate(gentle(t))
+                            .radial_gradient([
+                                (0.0, glow),
+                                (0.35, glow.with_alpha(0.05)),
+                                (0.7, Color::TRANSPARENT),
+                            ]),
+                    ),
+                );
+            }
+            card = card.child(
+                fill_parent()
+                    .key(format!("{}:rim", self.key))
+                    .radius(radius)
+                    .border(1.0, rim)
+                    .opacity(on)
+                    .animate(gentle(t)),
             );
         }
         let k = self.key.as_str().to_owned();

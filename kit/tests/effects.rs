@@ -136,8 +136,84 @@ fn texts(rt: &mut Runtime<State>) -> Vec<String> {
     out
 }
 
+/// Every text shown in the window, and what each keyed element shows letter by letter: the
+/// texts in it, joined.
+fn shown(rt: &mut Runtime<State>) -> Vec<String> {
+    fn joined(v: &Value, out: &mut String) {
+        match v {
+            Value::Object(m) => {
+                if let Some(Value::String(t)) = m.get("text") {
+                    out.push_str(t);
+                }
+                m.values().for_each(|v| joined(v, out));
+            }
+            Value::Array(a) => a.iter().for_each(|v| joined(v, out)),
+            _ => {}
+        }
+    }
+    fn walk(v: &Value, out: &mut Vec<String>) {
+        match v {
+            Value::Object(m) => {
+                if m.contains_key("key") {
+                    let mut all = String::new();
+                    joined(v, &mut all);
+                    out.push(all);
+                }
+                m.values().for_each(|v| walk(v, out));
+            }
+            Value::Array(a) => a.iter().for_each(|v| walk(v, out)),
+            _ => {}
+        }
+    }
+    let mut out = texts(rt);
+    walk(&rt.tree(), &mut out);
+    out
+}
+
 fn shows(rt: &mut Runtime<State>, t: &str) -> bool {
-    texts(rt).iter().any(|s| s == t)
+    shown(rt).iter().any(|s| s == t)
+}
+
+/// The number a count shows on its wheels: on each, the figure in its slot, the leading first.
+fn count_shows(rt: &mut Runtime<State>, key: &str) -> Option<f64> {
+    fn centre(v: &Value) -> f64 {
+        let b = &v["bounds"];
+        b["y"].as_f64().unwrap_or(0.0) + b["h"].as_f64().unwrap_or(0.0) / 2.0
+    }
+    fn figures(v: &Value, out: &mut Vec<(f64, String)>) {
+        if let Some(Value::String(t)) = v.get("text") {
+            out.push((centre(v), t.clone()));
+        }
+        if let Some(Value::Array(a)) = v.get("children") {
+            a.iter().for_each(|c| figures(c, out));
+        }
+    }
+    fn walk(v: &Value, slot: f64, wheel: &str, out: &mut Vec<(u32, String)>) {
+        let key = v.get("key").and_then(Value::as_str).unwrap_or("");
+        if let Some(place) = key.strip_prefix(wheel).and_then(|p| p.parse::<u32>().ok()) {
+            let mut all = Vec::new();
+            figures(v, &mut all);
+            if let Some((_, t)) = all
+                .into_iter()
+                .min_by(|a, b| (a.0 - slot).abs().total_cmp(&(b.0 - slot).abs()))
+            {
+                out.push((place, t));
+            }
+            return;
+        }
+        if let Some(Value::Array(a)) = v.get("children") {
+            a.iter().for_each(|c| walk(c, centre(v), wheel, out));
+        }
+    }
+    let mut places = Vec::new();
+    walk(&rt.tree(), 0.0, &format!("{key}:p"), &mut places);
+    places.sort_by(|a, b| b.0.cmp(&a.0));
+    places
+        .into_iter()
+        .map(|(_, t)| t)
+        .collect::<String>()
+        .parse()
+        .ok()
 }
 
 #[test]
@@ -154,7 +230,8 @@ fn a_typewriter_types_at_its_speed_then_the_window_sleeps() {
     assert!(shows(&mut rt, "Hello"));
     // Letters and the count are done too.
     assert!(rt.state().letters.is_done() && rt.state().count.is_done());
-    assert!(shows(&mut rt, "SIGNAL") && shows(&mut rt, "100"));
+    assert!(shows(&mut rt, "SIGNAL"));
+    assert_eq!(count_shows(&mut rt, "count"), Some(100.0));
     assert_eq!(rt.timer_delay(), None, "nothing asks for a frame once done");
 }
 
@@ -162,13 +239,10 @@ fn a_typewriter_types_at_its_speed_then_the_window_sleeps() {
 fn a_count_slows_into_its_value() {
     let mut rt = runtime(State::default(), timed, false);
     run(&mut rt, FRAME + 0.5);
-    let shown: Vec<f64> = texts(&mut rt)
-        .iter()
-        .filter_map(|t| t.parse::<f64>().ok())
-        .collect();
+    let at = count_shows(&mut rt, "count");
     assert!(
-        shown.iter().any(|&v| v > 50.0 && v < 100.0),
-        "past half way at half time: {shown:?}"
+        at.is_some_and(|v| v > 50.0 && v < 100.0),
+        "past half way at half time: {at:?}"
     );
 }
 
@@ -229,7 +303,8 @@ fn under_reduced_motion_timed_effects_show_their_end_at_once() {
         timed,
         true,
     );
-    assert!(shows(&mut rt, "Hello") && shows(&mut rt, "SIGNAL") && shows(&mut rt, "100"));
+    assert!(shows(&mut rt, "Hello") && shows(&mut rt, "SIGNAL"));
+    assert!(shows(&mut rt, "100") || count_shows(&mut rt, "count") == Some(100.0));
     assert_eq!(rt.timer_delay(), None);
     assert!(!rt.is_animating());
     // A flip changes face at once, without a turn waiting for frames.

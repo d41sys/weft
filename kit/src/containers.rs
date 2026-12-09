@@ -3,7 +3,11 @@
 
 use std::rc::Rc;
 
-use weft::{Align, Builtin, Cx, El, Key, KeyEvent, Role, col, el, icon, row, text};
+use weft::motion::Motion;
+use weft::{
+    Align, BlendMode, Builtin, Color, Cx, Direction, El, Key, KeyEvent, Role, col, el, icon, row,
+    text,
+};
 
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
@@ -11,8 +15,7 @@ use crate::disclosure::Disclosure;
 use crate::divider::Divider;
 use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{
-    Action, Handler, disclosure_body, held, hover, pressable, quick, selected_fill, snappy,
-    tone_ink,
+    Action, Handler, disclosure_body, held, hover, pressable, quick, selected_fill, tone_ink,
 };
 use crate::tag::Tag;
 
@@ -586,8 +589,11 @@ impl<S: 'static> List<S> {
 
 // ---- RollingText ----
 
-/// Smooth odometer / rolling text widget: numeric digits roll vertically inside clipped slots
-/// using Weft's snappy spring whenever the value changes.
+/// Smooth odometer / rolling text widget: each digit rolls on its own wheel to its new figure
+/// whenever the value changes, slowing onto it with no overshoot. The wheels are keyed by place
+/// from the last digit, so a number that grows a digit rolls the ones it had and not their
+/// neighbours, and the last digit starts first, the ones before it a beat later. The figures
+/// are of one width, so the number never shifts what is beside it.
 pub struct RollingText {
     key: Key,
     value: String,
@@ -630,7 +636,7 @@ impl RollingText {
     pub fn build<S>(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let sz = self.font_size.unwrap_or(t.text.lg.size);
-        let cell_h = (sz * 1.3).round();
+        let cell = (sz * 1.3).round();
         let weight = if self.bold {
             t.text.weight.semibold
         } else {
@@ -639,49 +645,84 @@ impl RollingText {
         let color = self
             .tone
             .map_or(t.colors.text_strong, |tone| tone_ink(t, tone));
+        // The row's label carries the value; the wheels and the other glyphs are only its
+        // picture.
+        let glyph = |s: String| {
+            text(s)
+                .font_size(sz)
+                .weight(weight)
+                .color(color)
+                .tabular_nums()
+                .a11y_hidden(true)
+        };
 
+        // Figures run left to right in any window.
         let mut out = row()
             .key(self.key.clone())
             .role(Role::Text)
             .label(self.value.clone())
+            .dir(Direction::Ltr)
             .align(Align::Center)
             .shrink(0.0);
-        // The row's label carries the value; the strips (ten digits each) and the other glyphs
-        // are only its picture.
-        for (i, ch) in self.value.chars().enumerate() {
-            if let Some(d) = ch.to_digit(10) {
-                let mut strip = col()
-                    .key(format!("{}:d{i}", self.key))
-                    .translate(0.0, -(d as f32) * cell_h)
-                    .animate(snappy(t));
-                for digit in 0..10u32 {
-                    strip = strip.child(
-                        el().h(cell_h).center().child(
-                            text(digit.to_string())
-                                .font_size(sz)
-                                .weight(weight)
-                                .color(color),
-                        ),
-                    );
+        let mut place = self.value.chars().filter(char::is_ascii_digit).count();
+        for ch in self.value.chars() {
+            out = out.child(match ch.to_digit(10) {
+                Some(d) => {
+                    place -= 1;
+                    digit_wheel(
+                        format!("{}:p{place}", self.key),
+                        d as f32,
+                        cell,
+                        // It slows onto its figure: no overshoot on a value.
+                        Some(Motion::ease(0.42).delay(place as f32 * 0.035)),
+                        &|d| glyph(d.to_string()),
+                    )
                 }
-                let slot = el()
-                    .h(cell_h)
-                    .min_w((sz * 0.62).ceil())
-                    .clip()
-                    .a11y_hidden(true)
-                    .child(strip);
-                out = out.child(slot);
-            } else {
-                out = out.child(
-                    el().h(cell_h).center().a11y_hidden(true).child(
-                        text(ch.to_string())
-                            .font_size(sz)
-                            .weight(weight)
-                            .color(color),
-                    ),
-                );
-            }
+                None => el().h(cell).center().child(glyph(ch.to_string())),
+            });
         }
         out
     }
+}
+
+/// One wheel of the figures `0` to `9`, and `0` again after them for a wheel that rolls over,
+/// in a slot `cell` px tall that shows the one at `at` (`0.0..=10.0`; a fraction is part way to
+/// the next). [`RollingText`] eases it to a figure on `motion`; a counter sets it each frame.
+pub(crate) fn digit_wheel<S>(
+    key: String,
+    at: f32,
+    cell: f32,
+    motion: Option<Motion>,
+    glyph: &dyn Fn(u32) -> El<S>,
+) -> El<S> {
+    let mut strip = col().key(key).translate(0.0, -at * cell);
+    if let Some(m) = motion {
+        strip = strip.animate(m);
+    }
+    for d in 0..=10 {
+        strip = strip.child(el().h(cell).center().child(glyph(d % 10)));
+    }
+    // The figures fade out at the edges of the slot as they roll past them: the slot is a layer
+    // of its own (an opacity a hair under one makes it) and its edges are worn away.
+    let edge = |top: bool| {
+        let e = el()
+            .absolute()
+            .left(0.0)
+            .right(0.0)
+            .h((cell * 0.16).round())
+            .blend(BlendMode::DestinationOut);
+        let (from, to) = if top {
+            (Color::WHITE, Color::TRANSPARENT)
+        } else {
+            (Color::TRANSPARENT, Color::WHITE)
+        };
+        let e = e.linear_gradient(180.0, [(0.0, from), (1.0, to)]);
+        if top { e.top(0.0) } else { e.bottom(0.0) }
+    };
+    el().h(cell)
+        .clip()
+        .opacity(0.999)
+        .child(strip)
+        .child(edge(true))
+        .child(edge(false))
 }

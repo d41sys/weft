@@ -156,14 +156,12 @@ generic @0,0,1100,900
        generic @301,261,758,257
         generic @301,261,758,213
          text #glitch-fx-line @301,261,758,47 lb="SIGNAL LOST"
-          generic @301,261,758,47
-           text @301,261,758,47 t="SIGNAL LOST"
+          text @301,261,758,47 t="SIGNAL LOST"
          generic #glitch-fx-card @301,324,758,150
-          generic @301,324,758,150
-           generic @301,324,260,150
-            generic @318,341,226,52
-             heading @318,341,226,26 t="Breaking news"
-             text @318,375,226,18 t="Any content can break up."
+          generic @301,324,260,150
+           generic @318,341,226,52
+            heading @318,341,226,26 t="Breaking news"
+            text @318,375,226,18 t="Any content can break up."
         generic @301,486,758,32
          button #glitch-fx-play @301,486,70.06,32 lb="Play" tab
           image @313,495,14,14 deco

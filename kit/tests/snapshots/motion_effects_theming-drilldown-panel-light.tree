@@ -124,7 +124,7 @@ generic @0,0,1100,900
      generic #drilldown-panel-basic @280,184,800,414
       generic @301,205,758,42
        heading @301,205,758,22 t="Nested views"
-       text @301,229,758,18 t="A row with a chevron opens the next view; Back returns."
+       text @301,229,758,18 t="A row with a chevron opens the next view, its label rising into the heading; Back returns the other way."
       generic @301,259,758,240
        generic @301,259,758,240
         generic #drilldown-panel-demo @301,259,758,210
@@ -132,30 +132,55 @@ generic @0,0,1100,900
           button #drilldown-panel-demo-back @318,279.5,64.33,24 lb="Back" tab
            image @327,284.5,14,14 deco
            text @347,285,26.33,13 t="Back"
-          generic @390.33,276,596.07,31
-           text @390.33,276,596.07,16 t="Device sync"
-           text @390.33,294,596.07,13 t="Encrypted preferences across machines."
-          text @994.4,285,47.6,13 t="Level 2"
+          generic @390.33,276,620.67,31
+           text #drilldown-panel-demo-title-sync @390.33,276,620.67,16 t="Device sync"
+           text @390.33,294,620.67,13 t="Encrypted preferences across machines."
+          generic #drilldown-panel-demo-depth @1019,289,23,5
+           generic #drilldown-panel-demo-pip-0 @1019,289,5,5
+           generic #drilldown-panel-demo-pip-1 @1028,289,14,5
+            generic #drilldown-panel-demo-pip-mark-1 @1028,289,14,5
          generic @318,319,724,1
-         generic #drilldown-panel-demo-view-sync @318,332,724,120
-          button #drilldown-panel-demo-item-sync-now @318,332,724,57 lb="Sync now" tab
-           generic @331,345,698,31
-            image @331,353,15,15 deco
-            generic @356,345,673,31
-             text @356,345,673,16 t="Sync now"
-             text @356,363,673,13 t="Last synced 4 min ago"
-          button #drilldown-panel-demo-item-conflicts @318,395,724,57 lb="Conflicts" tab
-           generic @331,408,698,31
-            image @331,416,15,15 deco
-            generic @356,408,673,31
-             text @356,408,673,16 t="Conflicts"
-             text @356,426,673,13 t="Newest wins"
+         generic #drilldown-panel-demo-stage @318,332,724,120
+          generic #drilldown-panel-demo-view-root @280.86,333.8,702.28,116.4 dis
+           button #drilldown-panel-demo-behind-root-security @280.86,333.8,702.28,55.29 lb="Security keys" dis
+            generic @293.47,346.41,677.06,30.07 dis
+             image @293.47,354.17,14.55,14.55 deco dis
+             generic @317.72,346.41,630.5,30.07 dis
+              text @317.72,346.41,630.5,15.52 t="Security keys" dis
+              text @317.72,363.87,630.5,12.61 t="Passkeys and signing" dis
+             image @957.92,355.14,12.61,12.61 deco dis
+           button #drilldown-panel-demo-behind-root-sync @280.86,394.91,702.28,55.29 lb="Device sync" dis
+            generic @293.47,407.52,677.06,30.07 dis
+             image @293.47,415.28,14.55,14.55 deco dis
+             generic @317.72,407.52,630.5,30.07 dis
+              text @317.72,407.52,630.5,15.52 t="Device sync" dis
+              text @317.72,424.98,630.5,12.61 t="Tokens and layouts" dis
+             image @957.92,416.25,12.61,12.61 deco dis
+           button #drilldown-panel-demo-behind-root-export @280.86,456.02,702.28,55.29 lb="Export snapshot" dis
+            generic @293.47,468.63,677.06,30.07 dis
+             image @293.47,476.39,14.55,14.55 deco dis
+             generic @317.72,468.63,652.81,30.07 dis
+              text @317.72,468.63,652.81,15.52 t="Export snapshot" dis
+              text @317.72,486.09,652.81,12.61 t="Light and dark" dis
+          generic #drilldown-panel-demo-view-sync @318,332,724,120
+           button #drilldown-panel-demo-item-sync-now @318,332,724,57 lb="Sync now" tab
+            generic @331,345,698,31
+             image @331,353,15,15 deco
+             generic @356,345,673,31
+              text @356,345,673,16 t="Sync now"
+              text @356,363,673,13 t="Last synced 4 min ago"
+           button #drilldown-panel-demo-item-conflicts @318,395,724,57 lb="Conflicts" tab
+            generic @331,408,698,31
+             image @331,416,15,15 deco
+             generic @356,408,673,31
+              text @356,408,673,16 t="Conflicts"
+              text @356,426,673,13 t="Newest wins"
         generic @301,481,758,18
          text #drilldown-panel-note @301,481,79.74,18 t="Opened sync"
       generic @301,511,758,18
        generic @301,511,758,18
         text @301,511,6.06,18 t="•"
-        text @315.06,511,743.94,18 t="The app keeps which view shows and how deep it is; Back shows from depth 1."
+        text @315.06,511,743.94,18 t="The app keeps which view shows, how deep it is and the view behind it; Back shows from depth 1."
       generic #drilldown-panel-basic:code @301,541,758,36
        button #drilldown-panel-basic:code:header @301,541,758,36 lb="Code" tab
         image #drilldown-panel-basic:code:header:chevron @313,552,14,14 deco

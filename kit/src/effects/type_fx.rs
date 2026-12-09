@@ -1,11 +1,11 @@
 //! [`TypeFx`]: a typewriter that types, holds and deletes words in turn.
 
 use weft::motion::{Motion, Transition};
-use weft::{Align, Cx, El, Family, Key, Repeat, Role, el, row, text};
+use weft::{Align, Cx, El, Family, Key, Repeat, Role, el, text};
 
-use super::clock::{ClockGet, FxClock, drive};
+use super::clock::{ClockGet, FxClock, drive, letter_row};
 use crate::choice::Tone;
-use crate::look::{tone_color, tone_ink};
+use crate::look::{quick, tone_color, tone_ink};
 
 /// How a [`TypeFx`] puts letters down.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -120,8 +120,10 @@ impl TypeTiming {
 
 /// A typewriter (Once UI's `TypeFx`): it types each word a letter at a time, holds it, deletes
 /// it and types the next, round and round unless `looping(false)` leaves the last word typed.
-/// [`TypeMode::Fade`] fades each letter in instead of showing a caret. It runs on a bound
-/// [`FxClock`] and starts by itself on its first frame.
+/// What is typed is one text, and the caret glides after it, lit while it types and blinking
+/// while the word is held. [`TypeMode::Fade`] fades each letter in where it lands instead of
+/// showing a caret. It runs on a bound [`FxClock`], starts by itself on its first
+/// frame, and its view runs only as often as a letter can come or go.
 ///
 /// Assistive tools read the whole word being typed, never half of it. Under reduced motion, or
 /// unbound, it shows the first word (the last when it does not loop) whole and still; once a
@@ -266,51 +268,60 @@ impl<S: 'static> TypeFx<S> {
             let e = text(s).font_size(sz).weight(weight).color(color);
             if mono { e.family(Family::Mono) } else { e }
         };
-
-        let mut line = row()
+        // The line runs the way the word reads, so the caret follows its last letter.
+        let mut line = letter_row(word)
             .key(self.key.clone())
             .role(Role::Text)
             .label(word.to_string())
             .align(Align::Center)
             .h((sz * 1.3).round());
+        let typed: String = word.chars().take(frame.chars).collect();
         match self.mode {
+            // What is typed is one text, shaped whole; the caret moves after it.
             TypeMode::Type => {
-                let shown: String = word.chars().take(frame.chars).collect();
-                line = line.child(letter(shown));
-                if self.caret && live && self.clock.is_running() {
-                    // The caret blinks on the renderer's clock; the view does not run for it.
-                    line = line.child(
-                        el().key(format!("{k}:caret"))
-                            .w(2.0)
-                            .h((sz * 1.1).round())
-                            .margin_start(2.0)
-                            .radius(1.0)
-                            .fill(accent)
-                            .enter(
-                                Transition::new(Motion::linear(0.5).repeat(Repeat::Forever, true))
-                                    .opacity(0.0),
-                            ),
-                    );
+                if !typed.is_empty() {
+                    line = line.child(letter(typed));
                 }
             }
+            // Each letter fades in where it lands and fades out as it goes.
             TypeMode::Fade => {
-                let space = (sz * 0.28).round();
-                for (i, ch) in word.chars().take(frame.chars).enumerate() {
+                let space = (sz * if mono { 0.6 } else { 0.28 }).round();
+                for (i, ch) in typed.chars().enumerate() {
                     let id = format!("{k}:{}:{i}", frame.word);
-                    let piece = if ch.is_whitespace() {
+                    line = line.child(if ch.is_whitespace() {
                         el().key(id).w(space)
                     } else {
                         el().key(id)
                             .enter(Transition::fade(Motion::ease(0.45)).offset(0.0, sz * 0.15))
                             .exit(Transition::fade(Motion::ease(0.25)))
                             .child(letter(ch.to_string()))
-                    };
-                    line = line.child(piece);
+                    });
                 }
             }
         }
+        if self.mode == TypeMode::Type && self.caret && live && self.clock.is_running() {
+            let bar = el()
+                .w(2.0)
+                .h((sz * 1.1).round())
+                .margin_start(2.0)
+                .radius(1.0)
+                .fill(accent);
+            let held = !frame.deleting && lens.get(frame.word) == Some(&frame.chars);
+            line = line.child(if held {
+                // Held, it blinks on the renderer's clock; the view does not run for it.
+                bar.key(format!("{k}:caret-held-{}", frame.word)).enter(
+                    Transition::new(Motion::ease_in_out(0.5).repeat(Repeat::Forever, true))
+                        .opacity(0.0),
+                )
+            } else {
+                // Typing or deleting, it stays lit and glides after the last letter.
+                bar.key(format!("{k}:caret")).animate(quick(t))
+            });
+        }
         let end = (!self.looping).then(|| self.timing.total(&lens, false));
-        drive(line, cx, &self.clock, self.get, end, true)
+        // The view runs as often as a letter can come or go, not every frame.
+        let step = 1.0 / self.timing.type_rate.max(self.timing.delete_rate);
+        drive(line, cx, &self.clock, self.get, end, true, step)
     }
 }
 

@@ -156,9 +156,9 @@ generic @0,0,1100,900 hov
        generic @301,261,758,115 hov
         generic @301,261,758,71
          text #shine-fx-headline @301,261,758,38 lb="Built for the speed of thought"
-          text @301,261,758,38 t="Built for the speed of thought"
+          text @301,261,419.93,38 t="Built for the speed of thought"
          text #shine-fx-accent @301,311,758,21 lb="New: the docs gallery"
-          text @301,311,758,21 t="New: the docs gallery"
+          text @301,311,181.02,21 t="New: the docs gallery"
         generic @301,344,758,32
          button #shine-fx-play @301,344,70.06,32 lb="Play" tab
           image @313,353,14,14 deco

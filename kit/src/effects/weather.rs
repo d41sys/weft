@@ -1,9 +1,9 @@
 //! [`WeatherFx`]: rain, snow, falling leaves and lightning over an area.
 
 use weft::motion::{Motion, Transition};
-use weft::{Color, Cx, El, Key, Path, Point, Repeat, el, path};
+use weft::{Color, ColorExt, Cx, El, Key, Path, Point, Repeat, el, path};
 
-use super::clock::{area_width, fill_parent, over, rand_in, rand01, stage};
+use super::clock::{area_width, centred, fill_parent, over, rand_in, rand01, stage};
 
 /// The weather of a [`WeatherFx`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -33,6 +33,8 @@ pub(crate) struct Drop {
     pub sway: f32,
     pub sway_seconds: f32,
     pub alpha: f32,
+    /// How near it is, `0.35..=1.0`: a near piece is bigger, brighter and falls faster.
+    pub depth: f32,
 }
 
 impl WeatherKind {
@@ -76,21 +78,22 @@ pub(crate) fn weather_drops(
     let drift = slant * fall;
     (0..n)
         .map(|i| {
+            let depth = rand_in(seed, i, 10, 0.35, 1.0);
             let (size, sway, alpha) = match kind {
                 WeatherKind::Rain | WeatherKind::Storm => (
-                    rand_in(seed, i, 1, 10.0, 18.0),
+                    rand_in(seed, i, 1, 10.0, 22.0) * depth,
                     0.0,
-                    rand_in(seed, i, 2, 0.25, 0.6),
+                    rand_in(seed, i, 2, 0.35, 0.7) * depth,
                 ),
                 WeatherKind::Snow => (
-                    rand_in(seed, i, 1, 2.0, 5.0),
-                    rand_in(seed, i, 3, 6.0, 16.0),
-                    rand_in(seed, i, 2, 0.5, 0.95),
+                    rand_in(seed, i, 1, 2.5, 4.5) * (0.6 + depth * 1.4),
+                    rand_in(seed, i, 3, 6.0, 16.0) * depth,
+                    rand_in(seed, i, 2, 0.55, 0.95) * (0.4 + 0.6 * depth),
                 ),
                 WeatherKind::Leaves => (
-                    rand_in(seed, i, 1, 9.0, 15.0),
+                    rand_in(seed, i, 1, 9.0, 15.0) * (0.6 + 0.5 * depth),
                     rand_in(seed, i, 3, 18.0, 40.0),
-                    rand_in(seed, i, 2, 0.75, 1.0),
+                    rand_in(seed, i, 2, 0.75, 1.0) * (0.55 + 0.45 * depth),
                 ),
             };
             // Each starts at its own height above the box, so the first fall is not a sheet,
@@ -103,7 +106,9 @@ pub(crate) fn weather_drops(
                 y,
                 fall: travel,
                 drift: slant * travel,
-                seconds: rand_in(seed, i, 6, slow, fast) * scale * travel / fall,
+                seconds: rand_in(seed, i, 6, slow, fast) * scale * travel
+                    / fall
+                    / (0.55 + 0.45 * depth),
                 size,
                 turn: match kind {
                     WeatherKind::Leaves => rand_in(seed, i, 7, -180.0, 180.0),
@@ -112,6 +117,7 @@ pub(crate) fn weather_drops(
                 sway,
                 sway_seconds: rand_in(seed, i, 8, 1.6, 3.6),
                 alpha,
+                depth,
             }
         })
         .collect()
@@ -272,13 +278,15 @@ impl<S: 'static> WeatherFx<S> {
         let moving = self.playing && !cx.reduced_motion();
         let tint = self.color.unwrap_or(match self.kind {
             WeatherKind::Snow => Color::WHITE,
-            _ => t.colors.text_muted,
+            _ => t.colors.text_body,
         });
+        // Autumn, from deep rust to olive.
         let leaves = [
-            Color::rgba8(222, 112, 40, 255),
-            Color::rgba8(232, 170, 52, 255),
-            Color::rgba8(176, 64, 40, 255),
-            Color::rgba8(150, 160, 60, 255),
+            Color::rgba8(214, 104, 44, 255),
+            Color::rgba8(229, 162, 58, 255),
+            Color::rgba8(168, 66, 46, 255),
+            Color::rgba8(146, 150, 66, 255),
+            Color::rgba8(196, 128, 52, 255),
         ];
         let mut out = stage(
             self.key,
@@ -286,6 +294,14 @@ impl<S: 'static> WeatherFx<S> {
             h,
             self.radius.unwrap_or(t.radii.large),
         );
+        // The air: a sky a shade deeper at the top, for rain and a storm.
+        if matches!(self.kind, WeatherKind::Rain | WeatherKind::Storm) {
+            out = out.child(fill_parent().linear_gradient(
+                180.0,
+                [(0.0, tint.with_alpha(0.07)), (0.6, tint.with_alpha(0.0))],
+            ));
+        }
+        let mut field = el();
         let run = u8::from(moving);
         let drops = weather_drops(
             self.kind,
@@ -298,16 +314,28 @@ impl<S: 'static> WeatherFx<S> {
         );
         for (i, d) in drops.into_iter().enumerate() {
             let piece: El<S> = match self.kind {
+                // A streak that fades in from its tail, as rain looks in motion.
                 WeatherKind::Rain | WeatherKind::Storm => el()
-                    .w(1.5)
+                    .w(0.8 + 0.9 * d.depth)
                     .h(d.size)
-                    .radius(0.75)
-                    .fill(tint.with_alpha(d.alpha))
+                    .radius(1.0)
+                    .linear_gradient(
+                        180.0,
+                        [(0.0, tint.with_alpha(0.0)), (1.0, tint.with_alpha(d.alpha))],
+                    )
                     .rotate(d.turn),
+                // A soft flake, the nearer the softer, as a lens sees it.
                 WeatherKind::Snow => el()
                     .size(d.size, d.size)
                     .radius(d.size / 2.0)
-                    .fill(tint.with_alpha(d.alpha)),
+                    .radial_gradient([
+                        (0.0, tint.with_alpha(d.alpha)),
+                        (
+                            0.35 + 0.25 * (1.0 - d.depth),
+                            tint.with_alpha(d.alpha * 0.8),
+                        ),
+                        (0.72, tint.with_alpha(0.0)),
+                    ]),
                 WeatherKind::Leaves => path(leaf())
                     .size(d.size, d.size * 0.6)
                     .path_fill(leaves[i % leaves.len()].with_alpha(d.alpha))
@@ -317,8 +345,10 @@ impl<S: 'static> WeatherFx<S> {
             let mut sway = el().child(piece);
             if moving && d.sway > 0.0 {
                 sway = sway.key(format!("{k}:sway-{i}-{run}")).enter(
-                    Transition::new(Motion::ease(d.sway_seconds).repeat(Repeat::Forever, true))
-                        .offset(d.sway, 0.0),
+                    Transition::new(
+                        Motion::ease_in_out(d.sway_seconds).repeat(Repeat::Forever, true),
+                    )
+                    .offset(d.sway, 0.0),
                 );
             }
             let mut fall = el().absolute().child(sway);
@@ -336,8 +366,9 @@ impl<S: 'static> WeatherFx<S> {
                 let at = rand01(self.seed, i as u64, 9);
                 fall.left(d.x + d.drift * at).top(at * h - d.size / 2.0)
             };
-            out = out.child(fall);
+            field = field.child(fall);
         }
+        out = out.child(centred(field.translate(-w / 2.0, 0.0)));
 
         if self.kind == WeatherKind::Storm && moving {
             let ask = cx.phased(FLASH_STEP);
@@ -346,17 +377,34 @@ impl<S: 'static> WeatherFx<S> {
             let every = (4.5 / FLASH_STEP) as u64;
             let flash = lightning_flash(step, every, self.seed);
             if flash > 0.0 {
-                out = out
-                    .child(fill_parent().fill(Color::WHITE.with_alpha(0.35 * flash)))
-                    .child(
-                        path(bolt(w, h, self.seed, step / every))
-                            .view_box(weft::Rect::new(0.0, 0.0, w, h))
-                            .path_stroke(Color::WHITE.with_alpha(flash), 2.0)
-                            .absolute()
-                            .left(0.0)
-                            .top(0.0)
-                            .size(w, h),
-                    );
+                // The sky lights from the top; the bolt glows round a white core.
+                let bolt_path = bolt(w, h, self.seed, step / every);
+                let glow = t.colors.accent.mix(Color::WHITE, 0.6);
+                let strand = |p: Path, color: Color, width: f32| {
+                    path(p)
+                        .view_box(weft::Rect::new(0.0, 0.0, w, h))
+                        .path_stroke(color, width)
+                        .absolute()
+                        .left(0.0)
+                        .top(0.0)
+                        .size(w, h)
+                };
+                let sky = fill_parent().linear_gradient(
+                    180.0,
+                    [
+                        (0.0, Color::WHITE.with_alpha(0.42 * flash)),
+                        (1.0, Color::WHITE.with_alpha(0.08 * flash)),
+                    ],
+                );
+                let bolts = el()
+                    .child(strand(
+                        bolt_path.clone(),
+                        glow.with_alpha(0.28 * flash),
+                        7.0,
+                    ))
+                    .child(strand(bolt_path, Color::WHITE.with_alpha(flash), 1.6))
+                    .translate(-w / 2.0, 0.0);
+                out = out.child(sky).child(centred(bolts));
             }
         }
         if let Some(content) = self.content {

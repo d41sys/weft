@@ -7,7 +7,8 @@ use weft_kit::{
     ButtonVariant, Card, CardFolder, CardStack, CardStyle, DrilldownAction, DrilldownPanel,
     DrilldownView, DynamicIsland, ExpandableToolbar, Heading, IslandState, OrbitDiagram, OrbitNode,
     RevealFx, RevealModel, RevealScroll, RevealStyle, RollingText, Scrubber, ScrubberBlock,
-    ScrubberTrack, SlideFrom, StackCardItem, Text, TextInk, Tone, ToolbarSection, TypeSize,
+    ScrubberModel, ScrubberTrack, SlideFrom, StackCardItem, Text, TextInk, Tone, ToolbarSection,
+    TypeSize,
 };
 
 use super::{action, replay, staged};
@@ -24,6 +25,7 @@ pub struct Motion {
     pub reveal_run: u64,
     pub reveal_scroll: RevealModel,
     pub playhead: f64,
+    pub scrub: ScrubberModel,
     pub zoom: f32,
     pub playing: bool,
     pub block: Option<String>,
@@ -34,6 +36,8 @@ pub struct Motion {
     pub orbit: usize,
     pub drill: String,
     pub drill_note: String,
+    /// Whether the panel has moved between levels yet: until then, it has come from nowhere.
+    pub drilled: bool,
     pub toolbar: Option<usize>,
     pub toolbar_note: String,
     pub rolling: u64,
@@ -53,6 +57,7 @@ impl Default for Motion {
             reveal_run: 0,
             reveal_scroll: RevealModel::new(),
             playhead: 3_200.0,
+            scrub: ScrubberModel::new(),
             zoom: 1.0,
             playing: false,
             block: None,
@@ -63,6 +68,7 @@ impl Default for Motion {
             orbit: 0,
             drill: "root".into(),
             drill_note: "Workspace settings".into(),
+            drilled: false,
             toolbar: None,
             toolbar_note: "Collapsed".into(),
             rolling: 12_480,
@@ -278,12 +284,21 @@ pub fn reveal_fx(s: &App, cx: &Cx) -> El<App> {
                 .build(cx),
         )
         .child(
+            RevealFx::text("reveal-fx-letters", "Out of the blur, letter by letter")
+                .style(RevealStyle::Blur)
+                .letters()
+                .replay(run)
+                .font_size(20.0)
+                .build(cx),
+        )
+        .child(
             RevealFx::new(
                 "reveal-fx-card",
                 chip(cx, "A card", "Content comes in as one piece"),
             )
             .offset(24.0)
-            .duration(0.8)
+            .duration(0.5)
+            .delay(0.3)
             .replay(run)
             .build(cx),
         );
@@ -305,13 +320,14 @@ pub fn reveal_fx(s: &App, cx: &Cx) -> El<App> {
     .height(240.0)
     .gap(t.spacing.s2)
     .item_height(52.0)
+    .stagger(0.04)
     .build(cx);
     DocPage::of("reveal-fx")
         .once_ui("effects/revealFx")
         .example(
             Example::new(
                 "reveal-fx-styles",
-                "Slide and focus",
+                "Slide, focus and blur",
                 staged(
                     cx,
                     words,
@@ -320,7 +336,10 @@ pub fn reveal_fx(s: &App, cx: &Cx) -> El<App> {
                         .build(cx)],
                 ),
             )
-            .description("A line comes in word by word; any content comes in as one.")
+            .description(
+                "A line comes in word by word or letter by letter, each piece a beat after the one \
+                 before; any content comes in as one.",
+            )
             .code(
                 r#"RevealFx::text("hero", "Retained vector craft at 120 Hz")
     .style(RevealStyle::Focus)
@@ -328,9 +347,15 @@ pub fn reveal_fx(s: &App, cx: &Cx) -> El<App> {
     .font_size(20.0)
     .build(cx)
 
-RevealFx::new("card", content).offset(24.0).duration(0.8).build(cx)"#,
+RevealFx::text("tag", "Out of the blur, letter by letter")
+    .style(RevealStyle::Blur)
+    .letters()
+    .build(cx)
+
+RevealFx::new("card", content).offset(24.0).duration(0.5).delay(0.3).build(cx)"#,
             )
-            .note("It plays when it enters the tree; a new replay number plays it again."),
+            .note("It plays when it enters the tree; a new replay number plays it again.")
+            .note("stagger sets the beat between pieces; delay holds the whole reveal back."),
         )
         .example(
             Example::new(
@@ -346,7 +371,10 @@ RevealFx::new("card", content).offset(24.0).duration(0.8).build(cx)"#,
                         .build(cx)],
                 ),
             )
-            .description("Each item plays its reveal the first time it is scrolled into view.")
+            .description(
+                "Each item plays its reveal the first time it is scrolled into view; items that \
+                 come in together cascade.",
+            )
             .code(
                 r#"RevealScroll::new(
     "feed",
@@ -357,6 +385,7 @@ RevealFx::new("card", content).offset(24.0).duration(0.8).build(cx)"#,
 )
 .height(240.0)
 .item_height(52.0)
+.stagger(0.04)
 .build(cx)"#,
             )
             .note("Items are keyed <key>:<i>; replay(true) plays one each time it comes back."),
@@ -407,6 +436,9 @@ pub fn scrubber(s: &App, cx: &Cx) -> El<App> {
     .zoom(st.zoom)
     .playing(st.playing)
     .selected_block(st.block.clone())
+    .bind(&st.scrub, |s: &mut App| {
+        &mut s.motion_effects_theming.motion.scrub
+    })
     .on_seek(|s: &mut App, _, ms| s.motion_effects_theming.motion.playhead = ms)
     .on_select_block(|s: &mut App, _, id| s.motion_effects_theming.motion.block = Some(id))
     .on_zoom(|s: &mut App, _, z| s.motion_effects_theming.motion.zoom = z)
@@ -434,12 +466,16 @@ pub fn scrubber(s: &App, cx: &Cx) -> El<App> {
                 "Tracks and clips",
                 staged(cx, demo, [readout(cx, "scrubber-note", readback)]),
             )
-            .description("Click or drag the ruler to seek, pick a clip, zoom, or play.")
+            .description(
+                "Click or drag the ruler to seek: a throw carries on, and a seek near a tick or a \
+                 clip edge lands on it. Hover the ruler for the time under the pointer.",
+            )
             .code(
                 r#"Scrubber::new("timeline", "Edit timeline", 12_000.0, s.playhead, tracks)
     .zoom(s.zoom)
     .playing(s.playing)
     .selected_block(s.clip.clone())
+    .bind(&s.scrub, |s: &mut App| &mut s.scrub)
     .on_seek(|s: &mut App, _, ms| s.playhead = ms)
     .on_select_block(|s: &mut App, _, id| s.clip = Some(id))
     .on_zoom(|s: &mut App, _, z| s.zoom = z)
@@ -447,7 +483,11 @@ pub fn scrubber(s: &App, cx: &Cx) -> El<App> {
     .build(cx)"#,
             )
             .note("The app moves the playhead while it plays; here a timer on the scrubber does.")
-            .note("Arrow keys seek once the ruler has the focus. A muted track dims its clips."),
+            .note(
+                "On the ruler: arrows step 100 ms, Shift to the next tick, Alt to the next clip \
+                 edge; Page Up and Down a tenth; Home and End.",
+            )
+            .note("A muted track dims its clips."),
         )
         .build(s, cx)
 }
@@ -758,6 +798,15 @@ fn drill_view(id: &str) -> (DrilldownView, usize) {
 pub fn drilldown_panel(s: &App, cx: &Cx) -> El<App> {
     let st = &s.motion_effects_theming.motion;
     let (view, depth) = drill_view(&st.drill);
+    let mut panel = DrilldownPanel::new("drilldown-panel-demo", view, depth)
+        // Two levels: a view at depth 1 came from 0, the root from 1 once it has been left.
+        .travel(weft_kit::foundations::Travel::between(
+            st.drilled.then_some(1 - depth),
+            depth,
+        ));
+    if depth > 0 {
+        panel = panel.behind(drill_view("root").0);
+    }
     DocPage::of("drilldown-panel")
         .example(
             Example::new(
@@ -765,10 +814,11 @@ pub fn drilldown_panel(s: &App, cx: &Cx) -> El<App> {
                 "Nested views",
                 staged(
                     cx,
-                    DrilldownPanel::new("drilldown-panel-demo", view, depth)
+                    panel
                         .on_back(|s: &mut App, _| {
                             let m = &mut s.motion_effects_theming.motion;
                             m.drill = "root".into();
+                            m.drilled = true;
                             m.drill_note = "Workspace settings".into();
                         })
                         .on_select(|s: &mut App, _, id| {
@@ -776,6 +826,7 @@ pub fn drilldown_panel(s: &App, cx: &Cx) -> El<App> {
                             if id == "security" || id == "sync" {
                                 m.drill_note = format!("Opened {id}");
                                 m.drill = id;
+                                m.drilled = true;
                             } else {
                                 m.drill_note = format!("Chose {id}");
                             }
@@ -784,15 +835,23 @@ pub fn drilldown_panel(s: &App, cx: &Cx) -> El<App> {
                     [readout(cx, "drilldown-panel-note", st.drill_note.clone())],
                 ),
             )
-            .description("A row with a chevron opens the next view; Back returns.")
+            .description(
+                "A row with a chevron opens the next view, its label rising into the heading; \
+                 Back returns the other way.",
+            )
             .code(
                 r#"let (view, depth) = view_for(&s.view);
 DrilldownPanel::new("settings", view, depth)
+    .travel(Travel::between(Some(s.previous_depth), depth))
+    .behind(view_for(&s.parent).0)
     .on_back(|s: &mut App, _| s.view = "root".into())
     .on_select(|s: &mut App, _, id| s.open(id))
     .build(cx)"#,
             )
-            .note("The app keeps which view shows and how deep it is; Back shows from depth 1."),
+            .note(
+                "The app keeps which view shows, how deep it is and the view behind it; Back \
+                 shows from depth 1.",
+            ),
         )
         .build(s, cx)
 }

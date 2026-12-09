@@ -22,6 +22,8 @@ const EPS_UNIT: f32 = 0.001;
 pub struct Motion {
     kind: Kind,
     repeat: Option<(Repeat, bool)>,
+    /// Seconds it holds still before it moves, once.
+    delay: f32,
 }
 
 /// How many times a repeating motion plays.
@@ -48,6 +50,16 @@ impl Motion {
         })
     }
 
+    /// Over `seconds`, slow out of the start and slow into the target. The motion of a value
+    /// that goes back and forth on its own (`repeat` with `alternate`: a drift, a sway, a
+    /// breath): it turns round gently instead of at full speed.
+    pub fn ease_in_out(seconds: f32) -> Motion {
+        Motion::of(Kind::Ease {
+            seconds,
+            easing: Easing::CubicBezier(0.45, 0.0, 0.55, 1.0),
+        })
+    }
+
     /// Over `seconds`, at a constant speed.
     pub fn linear(seconds: f32) -> Motion {
         Motion::of(Kind::Ease {
@@ -70,7 +82,11 @@ impl Motion {
     }
 
     fn of(kind: Kind) -> Motion {
-        Motion { kind, repeat: None }
+        Motion {
+            kind,
+            repeat: None,
+            delay: 0.0,
+        }
     }
 
     /// Plays again after it ends, `times` plays in all. A value that is moved by it (an
@@ -92,6 +108,18 @@ impl Motion {
         self
     }
 
+    /// Holds the value where it is for `seconds` before it moves, the first play only: the
+    /// pieces of a stagger (the words of a line, the items of a list that come in together)
+    /// start one after another on the same motion. Reduced motion does not wait.
+    pub fn delay(mut self, seconds: f32) -> Motion {
+        self.delay = if seconds.is_finite() {
+            seconds.max(0.0)
+        } else {
+            0.0
+        };
+        self
+    }
+
     /// Whether it plays more than once.
     fn loops(self) -> bool {
         self.repeat.is_some()
@@ -104,7 +132,7 @@ impl Motion {
 
     /// The motion at its start, `None` when there is nothing to move over (no time, or a
     /// spring that cannot be made sense of).
-    fn start(self, from: f32, fade_cap: bool) -> Option<Run> {
+    fn start(self, from: f32, fade_cap: bool, wait: f32) -> Option<Run> {
         match self.kind {
             Kind::Ease { seconds, easing } => {
                 let dur = if fade_cap {
@@ -114,7 +142,7 @@ impl Motion {
                 };
                 (dur > 0.0 && dur.is_finite()).then_some(Run::Ease {
                     from,
-                    t: 0.0,
+                    t: -wait,
                     dur,
                     easing,
                 })
@@ -142,7 +170,7 @@ impl Motion {
                 Some(Run::Spring {
                     response,
                     damping: ratio,
-                    age: 0.0,
+                    age: -wait,
                 })
             }
         }
@@ -333,7 +361,7 @@ impl Chan {
             }
         }
         self.vel = 0.0;
-        match l.motion.start(self.value, false) {
+        match l.motion.start(self.value, false, 0.0) {
             Some(run) => {
                 self.run = Some(run);
                 self.lp = Some(Box::new(l));
@@ -373,7 +401,7 @@ impl Chan {
                     return;
                 }
                 l.back = false;
-                match l.motion.start(self.value, false) {
+                match l.motion.start(self.value, false, 0.0) {
                     Some(run) => {
                         self.run = Some(run);
                         self.lp = Some(Box::new(l));
@@ -401,7 +429,10 @@ impl Chan {
         }
         let run = match (motion, class, reduced) {
             (None, ..) | (_, Class::Move, true) => None,
-            (Some(m), class, reduced) => m.start(self.value, reduced && class == Class::Fade),
+            (Some(m), class, reduced) => {
+                let wait = if reduced { 0.0 } else { m.delay };
+                m.start(self.value, reduced && class == Class::Fade, wait)
+            }
         };
         match run {
             None => self.snap(to),
@@ -467,6 +498,17 @@ impl Chan {
                 if t >= dur {
                     return self.play_over();
                 }
+                if t < 0.0 {
+                    // Still waiting out its delay.
+                    self.vel = 0.0;
+                    self.run = Some(Run::Ease {
+                        from,
+                        t,
+                        dur,
+                        easing,
+                    });
+                    return true;
+                }
                 let before = self.value;
                 self.value = from + (self.dest() - from) * ease(&easing, t / dur);
                 self.vel = (self.value - before) / dt;
@@ -483,6 +525,16 @@ impl Chan {
                 damping,
                 age,
             }) => {
+                if age < 0.0 {
+                    // Still waiting out its delay.
+                    self.vel = 0.0;
+                    self.run = Some(Run::Spring {
+                        response,
+                        damping,
+                        age: age + dt,
+                    });
+                    return true;
+                }
                 let mut s = Spring {
                     value: self.value,
                     velocity: self.vel,

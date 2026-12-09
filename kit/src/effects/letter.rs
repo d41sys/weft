@@ -1,10 +1,11 @@
 //! [`LetterFx`]: random characters that settle, left to right, into the text.
 
-use weft::{Cx, El, Family, Key, Role, col, rich, span, text};
+use weft::motion::{Motion, Transition};
+use weft::{Cx, El, Family, Key, Role, col, el, text};
 
-use super::clock::{ClockGet, FxClock, drive, mix};
+use super::clock::{ClockGet, FRAME, FxClock, drive, letter_row, mix};
 use crate::choice::Tone;
-use crate::look::{tone_color, tone_ink};
+use crate::look::{quick, tone_color, tone_ink};
 
 /// The characters the unsettled letters are drawn from by default.
 pub const LETTER_CHARSET: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#@%&*+=-/";
@@ -82,12 +83,15 @@ fn settled_count(total: usize, progress: f32) -> usize {
     ((total as f32) * progress).floor().max(0.0) as usize
 }
 
-/// Text that cycles through random characters before each letter settles into place, left to
-/// right (Once UI's `LetterFx`). It starts on its first frame, when the pointer comes onto it,
-/// or when the app starts its bound [`FxClock`] ([`LetterTrigger`]).
+/// Text that cycles through random characters before each letter settles into place, in the
+/// order the text reads (Once UI's `LetterFx`): each letter eases into place lit in the accent
+/// and cools to the colour of the text, and the next to settle is the brightest of the noise.
+/// It starts on its first frame, when the pointer comes onto it, or when the app starts its
+/// bound [`FxClock`] ([`LetterTrigger`]).
 ///
-/// Assistive tools read the text, never the noise. Under reduced motion, or unbound, it shows
-/// the text; once it has settled nothing wakes the window.
+/// Assistive tools read the text, never the noise. Under reduced motion, unbound, waiting for
+/// its trigger and once it has settled, it is one text that wraps; then nothing wakes the
+/// window.
 pub struct LetterFx<S> {
     key: Key,
     text: String,
@@ -189,49 +193,79 @@ impl<S: 'static> LetterFx<S> {
         let sz = self.font_size.unwrap_or(t.text.lg.size);
         let weight = self.weight.unwrap_or(t.text.weight.semibold);
         let color = self.tone.map_or(c.text_strong, |tone| tone_ink(t, tone));
-        let noise = self
-            .tone
-            .map_or(c.text_muted, |tone| tone_color(t, tone).with_alpha(0.75));
+        let lit = self.tone.map_or(c.accent, |tone| tone_color(t, tone));
+        let noise = self.tone.map_or(c.text_muted, |_| lit.with_alpha(0.75));
         let duration = self.duration();
         let instant = self.trigger == LetterTrigger::Instant;
-        let progress =
-            if self.get.is_none() || cx.reduced_motion() || (self.clock.is_idle() && !instant) {
-                1.0
+        let mono = self.mono;
+        let face = |e: El<S>| if mono { e.family(Family::Mono) } else { e };
+        // Unbound, still, waiting for its trigger or settled: the text as it is, one text that
+        // is shaped whole and wraps.
+        let rest = self.get.is_none()
+            || cx.reduced_motion()
+            || (self.clock.is_idle() && !instant)
+            || self.clock.is_done();
+        let mut out = if rest {
+            col()
+        } else {
+            // A letter to an element while it cycles, in the order the text reads.
+            letter_row(&self.text)
+        }
+        .key(self.key.clone())
+        .role(Role::Text)
+        .label(self.text.clone());
+        if rest {
+            out = out.child(face(
+                text(self.text.clone())
+                    .font_size(sz)
+                    .weight(weight)
+                    .color(color),
+            ));
+        } else {
+            // Every letter cycles for the first sixth of the run before the first one settles.
+            let progress = (self.clock.progress(duration) * 1.2 - 0.2).max(0.0);
+            let tick = (self.clock.elapsed() / CYCLE) as u64;
+            let shown = letter_scramble(&self.text, progress, tick, &self.charset, self.seed);
+            let count = self.text.chars().count();
+            let settled = if progress >= 1.0 {
+                count
             } else {
-                // Every letter cycles for the first sixth of the run before the first one settles.
-                (self.clock.progress(duration) * 1.2 - 0.2).max(0.0)
+                settled_count(count, progress)
             };
-        let tick = (self.clock.elapsed() / CYCLE) as u64;
-        let shown = letter_scramble(&self.text, progress, tick, &self.charset, self.seed);
-        let settled = if progress >= 1.0 {
-            shown.len()
-        } else {
-            let n = settled_count(self.text.chars().count(), progress);
-            shown.char_indices().nth(n).map_or(shown.len(), |(b, _)| b)
-        };
-        let (done, cycling) = shown.split_at(settled);
-        let body = if cycling.is_empty() {
-            text(done.to_string())
-                .font_size(sz)
-                .weight(weight)
-                .color(color)
-        } else {
-            rich([
-                span(done.to_string()).weight(weight).color(color),
-                span(cycling.to_string()).weight(weight).color(noise),
-            ])
-            .font_size(sz)
-        };
-        let body = if self.mono {
-            body.family(Family::Mono)
-        } else {
-            body
-        };
-        let mut out = col()
-            .key(self.key.clone())
-            .role(Role::Text)
-            .label(self.text.clone())
-            .child(body);
+            // The letters that settled in about the last tenth of a second are still lit.
+            let fresh = (0.12 / self.speed.per_letter()).ceil() as usize;
+            let k = self.key.as_str().to_owned();
+            let space = (sz * if mono { 0.6 } else { 0.28 }).round();
+            for (i, ch) in shown.chars().enumerate() {
+                if ch.is_whitespace() {
+                    out = out.child(el().w(space));
+                    continue;
+                }
+                let glyph = text(ch.to_string()).font_size(sz).weight(weight);
+                out = out.child(if i < settled {
+                    // A settled letter eases down into its place, lit, and cools to the
+                    // colour of the text: no overshoot.
+                    let ink = if i + fresh >= settled && progress < 1.0 {
+                        lit
+                    } else {
+                        color
+                    };
+                    el().key(format!("{k}:set-{i}"))
+                        .enter(Transition::fade(quick(t)).offset(0.0, -sz * 0.18))
+                        .child(face(glyph.color(ink).animate(Motion::ease(0.35))))
+                } else {
+                    // The letter about to settle is the brightest of the noise.
+                    let ink = if i == settled {
+                        lit.with_alpha(0.85)
+                    } else {
+                        noise
+                    };
+                    el().key(format!("{k}:noise-{i}"))
+                        .opacity(if i == settled { 1.0 } else { 0.7 })
+                        .child(face(glyph.color(ink)))
+                });
+            }
+        }
         if self.trigger == LetterTrigger::Hover
             && let Some(get) = self.get
         {
@@ -242,7 +276,15 @@ impl<S: 'static> LetterFx<S> {
                 }
             });
         }
-        drive(out, cx, &self.clock, self.get, Some(duration), instant)
+        drive(
+            out,
+            cx,
+            &self.clock,
+            self.get,
+            Some(duration),
+            instant,
+            FRAME,
+        )
     }
 }
 

@@ -155,14 +155,18 @@ generic @0,0,1100,900
       generic @301,262,758,284
        generic @301,262,758,284
         generic #gradient-fx-demo @301,262,758,240
-         generic #gradient-fx-demo:spot-0-0 @574.91,-253.22,1237.42,1237.42
-          generic @574.91,-253.22,1237.42,1237.42
-         generic #gradient-fx-demo:spot-1-0 @332.8,-60.46,1028.91,1028.91
-          generic @332.8,-60.46,1028.91,1028.91
-         generic #gradient-fx-demo:spot-2-0 @-77.91,-189.99,1156.49,1156.49
-          generic @-77.91,-189.99,1156.49,1156.49
-         generic #gradient-fx-demo:spot-3-0 @302.19,-225.64,1071.39,1071.39
-          generic @302.19,-225.64,1071.39,1071.39
+         generic @301,262,758,240
+          generic @680,262,0,0
+           generic #gradient-fx-demo:spot-0-0 @459.13,-129.48,989.93,989.93
+            generic @459.13,-129.48,989.93,989.93
+           generic #gradient-fx-demo:spot-1-0 @265.44,42.43,823.12,823.12
+            generic @265.44,42.43,823.12,823.12
+           generic #gradient-fx-demo:spot-2-0 @-63.13,-74.35,925.19,925.19
+            generic @-63.13,-74.35,925.19,925.19
+           generic #gradient-fx-demo:spot-3-0 @240.96,-118.5,857.11,857.11
+            generic @240.96,-118.5,857.11,857.11
+         generic @301,262,758,240
+         generic @301,262,758,240
          image @301,262,1100,240 deco trim_end=1 trim_start=0
          image @301,262,1100,240 deco trim_end=1 trim_start=0
          generic @301,262,758,240
@@ -193,13 +197,17 @@ generic @0,0,1100,900
       generic @301,660,758,22
        heading @301,660,758,22 t="Your palette and base"
       generic @301,694,758,160
-       generic #gradient-fx-ocean @301,694,758,160
-        generic #gradient-fx-ocean:spot-0-0 @692.85,261.1,1017.94,1017.94
-         generic @692.85,261.1,1017.94,1017.94
-        generic #gradient-fx-ocean:spot-1-0 @208.86,348.9,933.42,933.42
-         generic @208.86,348.9,933.42,933.42
-        generic #gradient-fx-ocean:spot-2-0 @196.45,183.37,1090.02,1090.02
-         generic @196.45,183.37,1090.02,1090.02
+       generic #gradient-fx-ember @301,694,758,160
+        generic @301,694,758,160
+         generic @680,694,0,0
+          generic #gradient-fx-ember:spot-0-0 @553.48,362.89,814.35,814.35
+           generic @553.48,362.89,814.35,814.35
+          generic #gradient-fx-ember:spot-1-0 @166.29,442.25,746.74,746.74
+           generic @166.29,442.25,746.74,746.74
+          generic #gradient-fx-ember:spot-2-0 @156.36,292.37,872.02,872.02
+           generic @156.36,292.37,872.02,872.02
+        generic @301,694,758,160
+        generic @301,694,758,160
         image @301,694,1100,160 deco trim_end=1 trim_start=0
         image @301,694,1100,160 deco trim_end=1 trim_start=0
       generic #gradient-fx-palette:code @301,866,758,36

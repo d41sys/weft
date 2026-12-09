@@ -373,9 +373,9 @@ pub use effects::{
     CountdownModel, Effect, EffectKind, FlipFx, FlipModel, FxClock, FxPointer, GlitchFx,
     GradientFx, HoloFx, LETTER_CHARSET, LetterFx, LetterSpeed, LetterTrigger, MatrixFx,
     MatrixTrigger, ParticleFx, RevealFrom, RevealFx, RevealStyle, ShineFx, TiltFx, TypeFx,
-    TypeMode, WeatherFx, WeatherKind, celebration_duration, count_value, glitch_burst, holo_angle,
+    TypeMode, WeatherFx, WeatherKind, celebration_duration, count_value, glitch_burst,
     letter_scramble, lightning_flash, mark_points, matrix_delay, matrix_light, particle_push,
-    reveal_stagger, shine_light, split_countdown, tilt_pose,
+    reveal_stagger, split_countdown, tilt_pose,
 };
 pub use effects::{RevealModel, RevealScroll};
 pub use enterprise::{
@@ -530,7 +530,7 @@ pub use strength::{PasswordStrength, Spoiler, StrengthScore};
 pub use studio_collab::{
     MediaAsset, MediaKind, MediaLibrary, MediaViewMode, PeerCursor, PeerCursorData,
     PeerCursorStage, PhotoViewer, PhotoViewerItem, PhotoViewerLabels, Scrubber, ScrubberBlock,
-    ScrubberTrack, filter_media_assets, fmt_timecode,
+    ScrubberModel, ScrubberTrack, filter_media_assets, fmt_timecode, scrub_snap,
 };
 pub use style_overlay::StyleOverlay;
 pub use style_panel::{
@@ -940,7 +940,7 @@ pub mod modules {
     pub use crate::studio_collab::{
         MediaAsset, MediaKind, MediaLibrary, MediaViewMode, PeerCursor, PeerCursorData,
         PeerCursorStage, PhotoViewer, PhotoViewerItem, PhotoViewerLabels, Scrubber, ScrubberBlock,
-        ScrubberTrack, filter_media_assets, fmt_timecode,
+        ScrubberModel, ScrubberTrack, filter_media_assets, fmt_timecode, scrub_snap,
     };
     pub use crate::style_overlay::StyleOverlay;
     pub use crate::style_panel::{

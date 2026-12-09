@@ -9,8 +9,9 @@ use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
 use weft::{
-    Act, Align, Builtin, Cap, ColorExt, Cursor, Cx, DragEvent, El, Family, Join, Justify, Key,
-    KeyEvent, Path, Placement, Point, Rect, Role, col, el, icon, overlay, path, row, text,
+    Act, Align, Builtin, Cap, ColorExt, Cursor, Cx, DragEvent, DragPhase, El, Family, Join,
+    Justify, Key, KeyEvent, Path, Placement, Point, Rect, Role, col, el, icon, overlay, path, row,
+    text,
 };
 
 use crate::board::finite_f32;
@@ -18,6 +19,7 @@ use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
+use crate::effects::FRAME;
 use crate::look::{
     Action, Handler, Press, Pressing, control_border, dialog_enter, dialog_exit, pressable, quick,
     scrim_for, slip_spring, tone_color, tone_ink, tone_tint,
@@ -296,8 +298,88 @@ impl ScrubberTrack {
     }
 }
 
+/// What a [`Scrubber`] keeps between frames: where the pointer hovers over the ruler, and how
+/// fast a drag is going, for its throw. Keep one in the state and bind the scrubber to it
+/// ([`Scrubber::bind`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct ScrubberModel {
+    /// The share of the ruler's window under the pointer.
+    hover: Option<f32>,
+    /// Whether a drag is under way: a timer runs the clock only then.
+    dragging: bool,
+    /// Seconds since the drag began.
+    clock: f32,
+    /// Where the drag was at the last move that came on a later frame than the one before,
+    /// px, and when.
+    last_x: f32,
+    last_at: f32,
+    /// How fast the drag went over its last moves, px a second.
+    speed: f32,
+}
+impl ScrubberModel {
+    /// A scrubber with nothing under the pointer.
+    pub fn new() -> ScrubberModel {
+        ScrubberModel::default()
+    }
+
+    /// The share of the ruler's window under the pointer, `0..=1`, if it is over the ruler.
+    pub fn hover(&self) -> Option<f32> {
+        self.hover
+    }
+}
+
+/// A [`ScrubberModel`] and how to find it in the state.
+type ScrubberBind<S> = (ScrubberModel, fn(&mut S) -> &mut ScrubberModel);
+
+/// The height of the ruler, px.
+const RULER_H: f32 = 26.0;
+/// Zones the ruler is cut into to tell where the pointer hovers.
+const HOVER_ZONES: usize = 96;
+/// Px within which a seek is pulled onto a tick or the edge of a clip.
+const SNAP_PX: f32 = 6.0;
+/// Seconds' worth of its speed a thrown drag carries on when let go.
+const THROW: f32 = 0.12;
+/// A throw shorter than this, px, is a drag let go at rest: it does not carry on.
+const THROW_MIN: f32 = 2.0;
+/// Seconds over which the speed of a drag fades once the pointer stops before it is let go.
+const THROW_FADE: f32 = 0.05;
+/// Ms one arrow key moves the playhead (Shift moves a tick, Alt to the next clip edge).
+const FINE_STEP_MS: f64 = 100.0;
+
+/// `ms` pulled onto the nearest of `marks` within `reach` ms, or as it is.
+pub fn scrub_snap(ms: f64, marks: &[f64], reach: f64) -> f64 {
+    marks
+        .iter()
+        .copied()
+        .filter(|m| (m - ms).abs() <= reach)
+        .min_by(|a, b| (a - ms).abs().total_cmp(&(b - ms).abs()))
+        .unwrap_or(ms)
+}
+
+/// The nearest of `marks` past `ms` toward the end (`forward`) or the start, if any.
+fn next_mark(ms: f64, marks: &[f64], forward: bool) -> Option<f64> {
+    let past = marks.iter().copied();
+    if forward {
+        past.filter(|&m| m > ms + 0.5).min_by(f64::total_cmp)
+    } else {
+        past.filter(|&m| m < ms - 0.5).max_by(f64::total_cmp)
+    }
+}
+
+/// Seeks to `ms`, kept within `0..=dur`; a key that seeks is handled.
+fn seek<S>(on_seek: &Handler<S, f64>, s: &mut S, a: &mut Act, ms: f64, dur: f64) -> bool {
+    on_seek(s, a, ms.clamp(0.0, dur));
+    true
+}
+
 /// Multi-track time-positioned clip/keyframe timeline scrubber with proportional time ruler,
 /// playhead needle, `1×` / `2×` zoom controls, clip selection, and click/drag/keyboard seeking.
+///
+/// A seek is pulled onto a tick of the ruler or the edge of a clip when it lands within a few
+/// px of one. The ruler's keys: an arrow steps 100 ms, Shift with it a tick, Alt with it to the
+/// next clip edge, Page Up and Page Down a tenth, Home and End the ends. Bound to a
+/// [`ScrubberModel`], a drag that is thrown carries on past where it was let go, the playhead
+/// springing there, and the ruler shows the time under the pointer.
 pub struct Scrubber<S> {
     key: Key,
     label: String,
@@ -311,6 +393,7 @@ pub struct Scrubber<S> {
     on_select_block: Option<Handler<S, String>>,
     on_zoom: Option<Handler<S, f32>>,
     on_toggle_play: Option<Action<S>>,
+    bind: Option<ScrubberBind<S>>,
 }
 
 impl<S: 'static> Scrubber<S> {
@@ -337,7 +420,14 @@ impl<S: 'static> Scrubber<S> {
             on_select_block: None,
             on_zoom: None,
             on_toggle_play: None,
+            bind: None,
         }
+    }
+
+    /// Keeps the hover and the throw of a drag in `model`, which `get` finds in the state.
+    pub fn bind(mut self, model: &ScrubberModel, get: fn(&mut S) -> &mut ScrubberModel) -> Self {
+        self.bind = Some((*model, get));
+        self
     }
 
     /// Sets the timeline zoom factor (`1.0` for `1×`, `2.0` for `2×`).
@@ -499,6 +589,17 @@ impl<S: 'static> Scrubber<S> {
         // Time ruler + track lanes
         let gutter_w = 104.0_f32;
         let ticks = 5usize;
+        let tick_ms = eff_span / ticks as f64;
+        // What a seek is pulled onto: the ticks of the ruler and the edges of the clips.
+        let marks: Rc<[f64]> = (0..=ticks)
+            .map(|i| win_start + i as f64 * tick_ms)
+            .chain(
+                self.tracks
+                    .iter()
+                    .flat_map(|tr| &tr.blocks)
+                    .flat_map(|b| [b.start_ms, b.end_ms]),
+            )
+            .collect();
         let mut ruler_ticks = row()
             .w(0.0)
             .grow(1.0)
@@ -531,7 +632,7 @@ impl<S: 'static> Scrubber<S> {
             .label(format!("{} timeline scrubber", self.label))
             .value_text(fmt_timecode(ph))
             .w_full()
-            .h(26.0)
+            .h(RULER_H)
             .fill(c.sunken)
             .border(1.0, c.line)
             .radius(t.radii.small)
@@ -553,28 +654,109 @@ impl<S: 'static> Scrubber<S> {
             .child(Divider::vertical().build(cx))
             .child(ruler_ticks);
 
+        let bound = self.bind.map(|(_, get)| get);
         if let Some(ref on_seek) = self.on_seek {
             let cb_d = Rc::clone(on_seek);
             let cb_k = Rc::clone(on_seek);
+            let (drag_marks, key_marks) = (Rc::clone(&marks), Rc::clone(&marks));
             ruler_bar = ruler_bar
                 .on_drag_with(move |s, a, ev: DragEvent| {
                     let lane_w = (ev.size.w - gutter_w - 1.0).max(1.0);
-                    let frac = f64::from(((ev.at.x - gutter_w - 1.0) / lane_w).clamp(0.0, 1.0));
-                    let target = (win_start + frac * eff_span).clamp(0.0, dur);
-                    cb_d(s, a, target);
+                    let mut x = ev.at.x;
+                    if let Some(get) = bound {
+                        let m = get(s);
+                        match ev.phase {
+                            DragPhase::Start => {
+                                *m = ScrubberModel {
+                                    dragging: true,
+                                    last_x: x,
+                                    ..ScrubberModel::default()
+                                };
+                            }
+                            // The speed is taken across frames: moves that come in one frame
+                            // count together with the next.
+                            DragPhase::Move if m.clock > m.last_at => {
+                                let now = (x - m.last_x) / (m.clock - m.last_at);
+                                m.speed = now * 0.7 + m.speed * 0.3;
+                                m.last_x = x;
+                                m.last_at = m.clock;
+                            }
+                            DragPhase::Move => {}
+                            DragPhase::End => {
+                                // Held still before it was let go, the throw has faded.
+                                let still = m.clock - m.last_at;
+                                let throw = m.speed * THROW * (-still / THROW_FADE).exp();
+                                if throw.abs() >= THROW_MIN {
+                                    x += throw;
+                                }
+                                m.dragging = false;
+                            }
+                        }
+                    }
+                    let frac = f64::from(((x - gutter_w - 1.0) / lane_w).clamp(0.0, 1.0));
+                    let reach = f64::from(SNAP_PX / lane_w) * eff_span;
+                    let target = scrub_snap(win_start + frac * eff_span, &drag_marks, reach);
+                    cb_d(s, a, target.clamp(0.0, dur));
                 })
                 .on_key_with(move |s, a, ev: &KeyEvent| {
-                    let step = if ev.mods.shift { 1000.0 } else { 250.0 };
-                    let next = match ev.key.as_str() {
-                        "ArrowLeft" => (ph - step).clamp(0.0, dur),
-                        "ArrowRight" => (ph + step).clamp(0.0, dur),
-                        "Home" => 0.0,
-                        "End" => dur,
+                    let forward = match ev.key.as_str() {
+                        "ArrowLeft" => false,
+                        "ArrowRight" => true,
+                        // As on any slider, Page Up increases.
+                        "PageUp" => return seek(&cb_k, s, a, ph + dur * 0.1, dur),
+                        "PageDown" => return seek(&cb_k, s, a, ph - dur * 0.1, dur),
+                        "Home" => return seek(&cb_k, s, a, 0.0, dur),
+                        "End" => return seek(&cb_k, s, a, dur, dur),
                         _ => return false,
                     };
-                    cb_k(s, a, next);
-                    true
+                    let next = if ev.mods.alt {
+                        next_mark(ph, &key_marks, forward).unwrap_or(if forward {
+                            dur
+                        } else {
+                            0.0
+                        })
+                    } else if ev.mods.shift {
+                        // To the next tick, not a tick's length from here.
+                        let at = (ph - win_start) / tick_ms;
+                        let n = if forward {
+                            (at + 1e-6).floor() + 1.0
+                        } else {
+                            (at - 1e-6).ceil() - 1.0
+                        };
+                        win_start + n * tick_ms
+                    } else {
+                        ph + if forward { FINE_STEP_MS } else { -FINE_STEP_MS }
+                    };
+                    seek(&cb_k, s, a, next, dur)
                 });
+        }
+        // While a drag is under way, a clock tells how far apart its moves are.
+        if let Some((model, get)) = self.bind
+            && model.dragging
+        {
+            ruler_bar = ruler_bar.on_interval_with(FRAME, move |s, a| get(s).clock += a.elapsed());
+        }
+        // The time under the pointer: a zone of the ruler for each share of its window.
+        if let Some(get) = bound {
+            let mut zones = row()
+                .key(format!("{k}:hover"))
+                .absolute()
+                .left(gutter_w + 1.0)
+                .right(0.0)
+                .top(0.0)
+                .bottom(0.0);
+            for z in 0..HOVER_ZONES {
+                let at = (z as f32 + 0.5) / HOVER_ZONES as f32;
+                zones = zones.child(el().grow(1.0).h_full().on_hover(move |s, on| {
+                    let m = get(s);
+                    if on {
+                        m.hover = Some(at);
+                    } else if m.hover == Some(at) {
+                        m.hover = None;
+                    }
+                }));
+            }
+            ruler_bar = ruler_bar.child(zones);
         }
         let ruler_bar = pressable(t, ruler_bar, false);
 
@@ -622,7 +804,7 @@ impl<S: 'static> Scrubber<S> {
                     .label(format!("Clip {} on {}", block.label, track.label))
                     .selected(is_sel)
                     .w(0.0)
-                    .grow(width_f)
+                    .grow(1.0)
                     .h(26.0)
                     .pad_xy(6.0, 0.0)
                     .gap(5.0)
@@ -676,7 +858,14 @@ impl<S: 'static> Scrubber<S> {
                         .h(26.0)
                         .align(Align::Center)
                         .child(el().w(0.0).grow(left_f))
-                        .child(pressable(t, chip, false))
+                        // A hairline of lane between clips that meet.
+                        .child(
+                            row()
+                                .w(0.0)
+                                .grow(width_f)
+                                .pad_xy(1.0, 0.0)
+                                .child(pressable(t, chip, false)),
+                        )
                         .child(el().w(0.0).grow(right_f)),
                 );
             }
@@ -757,12 +946,52 @@ impl<S: 'static> Scrubber<S> {
                     .grow((1.0 - ph_frac).max(0.0)),
             );
 
-        let timeline_body = col()
+        let mut timeline_body = col()
             .w_full()
             .gap(6.0)
             .child(ruler_bar)
             .child(tracks_col)
             .child(playhead_overlay);
+        // Where a press would land: a faint needle down the tracks and the time, pulled onto a
+        // mark as the seek would be. It starts below the ruler: over it, it would take the
+        // pointer from the zones that tell where the pointer is.
+        if let Some(f) = self.bind.and_then(|(m, _)| m.hover) {
+            let reach = eff_span * 1.5 / HOVER_ZONES as f64;
+            let at = scrub_snap(win_start + f64::from(f) * eff_span, &marks, reach);
+            let frac = ((at - win_start) / eff_span).clamp(0.0, 1.0) as f32;
+            let bubble = row()
+                .pad_xy(6.0, 2.0)
+                .radius(t.radii.small)
+                .fill(c.overlay)
+                .border(1.0, c.line_strong)
+                .child(
+                    text(fmt_timecode(at))
+                        .font_size(t.text.xs.size)
+                        .family(Family::Mono)
+                        .color(c.text_strong),
+                );
+            timeline_body = timeline_body.child(
+                row()
+                    .key(format!("{k}:ghost"))
+                    .absolute()
+                    .left(gutter_w + 6.0)
+                    .right(2.0)
+                    .top(RULER_H + 6.0)
+                    .bottom(0.0)
+                    .a11y_hidden(true)
+                    .child(el().w(0.0).grow(frac))
+                    .child(
+                        col()
+                            .w(10.0)
+                            .h_full()
+                            .align(Align::Center)
+                            .child(col().w(0.0).align(Align::Center).child(bubble))
+                            .child(el().w(1.0).grow(1.0).fill(c.text_muted.with_alpha(0.45))),
+                    )
+                    .child(el().w(0.0).grow((1.0 - frac).max(0.0)))
+                    .enter(Transition::fade(quick(t))),
+            );
+        }
 
         card_frame(
             t,

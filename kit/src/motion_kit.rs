@@ -5,6 +5,7 @@
 use std::f32::consts::TAU;
 use std::rc::Rc;
 
+use weft::motion::Transition;
 use weft::{
     Act, Align, Builtin, Color, ColorExt, Cx, El, Family, Key, KeyEvent, Path, Point, Rect, Role,
     col, el, icon, path, row, text, wrap_row,
@@ -15,8 +16,9 @@ use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::divider::Divider;
 use crate::look::{
-    Action, Handler, Press, Pressing, Travel, collapse_exit, control_border, gentle, hover_surface,
-    pressable, quick, reveal_slip, slip_spring, switch_in, tone_color, tone_ink, tone_tint,
+    Action, Handler, Press, Pressing, Travel, collapse_exit, control_border, eased_height,
+    expand_spring, gentle, hover_surface, pressable, quick, reveal_slip, selection_mark,
+    slip_spring, switch_in, tone_color, tone_ink, tone_tint,
 };
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::{Tag, TagSize};
@@ -1032,6 +1034,42 @@ impl<S: 'static> OrbitDiagram<S> {
     }
 }
 
+/// A pip for each level down to `depth`, the current one a longer bar in the accent that
+/// slides along as the depth changes.
+fn depth_pips<S: 'static>(t: &weft::Theme, k: &str, depth: usize) -> El<S> {
+    let c = &t.colors;
+    let mut pips = row()
+        .key(format!("{k}-depth"))
+        .shrink(0.0)
+        .gap(4.0)
+        .align(Align::Center)
+        .a11y_hidden(true);
+    for level in 0..=depth {
+        let here = level == depth;
+        let mut pip = el()
+            .key(format!("{k}-pip-{level}"))
+            .size(if here { 14.0 } else { 5.0 }, 5.0)
+            .radius(t.radii.pill)
+            .fill(c.line_strong)
+            .animate(slip_spring());
+        if here {
+            pip = pip.child(selection_mark(
+                format!("{k}:depth-mark"),
+                el().key(format!("{k}-pip-mark-{level}"))
+                    .absolute()
+                    .left(0.0)
+                    .top(0.0)
+                    .right(0.0)
+                    .bottom(0.0)
+                    .radius(t.radii.pill)
+                    .fill(c.accent),
+            ));
+        }
+        pips = pips.child(pip);
+    }
+    pips
+}
+
 // ---------------------------------------------------------------------------
 // 6. DrilldownPanel (Nested Multi-View Inline Panel Switcher)
 // ---------------------------------------------------------------------------
@@ -1101,10 +1139,21 @@ impl DrilldownView {
 }
 
 /// Nested multi-view inline panel switcher with animated back navigation.
+///
+/// Drilling in, the next level slips in from the end side while the level it leaves shifts
+/// toward the start and dims behind it; Back plays it the other way: the level left behind
+/// slides home and the one shown leaves toward the end ([`DrilldownPanel::travel`]). The level
+/// left behind is the one given to [`DrilldownPanel::behind`]; without it, the level left fades
+/// where it was. The panel's height eases to the level shown. The label of the row picked rises
+/// into the heading of the level it opens (and sinks back into its row on the way back) when
+/// the view's id is the row's. A pip for each level shows how deep it is, the mark on the
+/// current one sliding as it changes.
 pub struct DrilldownPanel<S> {
     key: Key,
     view: DrilldownView,
+    behind: Option<DrilldownView>,
     depth: usize,
+    travel: Travel,
     on_back: Option<Action<S>>,
     on_select: Option<Handler<S, String>>,
 }
@@ -1115,10 +1164,27 @@ impl<S: 'static> DrilldownPanel<S> {
         DrilldownPanel {
             key: key.into(),
             view,
+            behind: None,
             depth,
+            travel: Travel::Fade,
             on_back: None,
             on_select: None,
         }
+    }
+
+    /// Which way the panel went to this view: [`Travel::Forward`] drilling in, [`Travel::Back`]
+    /// coming out, as `Travel::between(Some(previous_depth), depth)` gives (default
+    /// [`Travel::Fade`]).
+    pub fn travel(mut self, travel: Travel) -> Self {
+        self.travel = travel;
+        self
+    }
+
+    /// The view one level up, which Back returns to. It is kept shifted aside and hidden behind
+    /// the view shown, so drilling in slides it away and Back slides it home.
+    pub fn behind(mut self, view: DrilldownView) -> Self {
+        self.behind = Some(view);
+        self
     }
 
     /// Called when the Back button is pressed (visible when `depth > 0`).
@@ -1133,11 +1199,77 @@ impl<S: 'static> DrilldownPanel<S> {
         self
     }
 
+    /// The rows of `view`. The level shown names its rows `<key>-item-<id>`; a level behind
+    /// names them apart and lends its labels to nothing, so that coming back, the label of the
+    /// row left rises from the heading into a row of its own.
+    fn rows(&self, cx: &Cx, view: &DrilldownView, shown: bool) -> El<S> {
+        let t = cx.theme();
+        let c = &t.colors;
+        let k = self.key.as_str();
+        let mut list = col().w_full().gap(6.0);
+        for act in &view.actions {
+            let mut label = text(act.label.clone())
+                .font_size(t.text.sm.size)
+                .weight(t.text.weight.medium)
+                .color(c.text_strong);
+            if shown {
+                label = label
+                    .shared(format!("{k}:label-{}", act.id))
+                    .animate(slip_spring());
+            }
+            let mut line = row()
+                .w_full()
+                .align(Align::Center)
+                .gap(10.0)
+                .child(icon(act.icon).size(15.0).color(c.accent).el())
+                .child(
+                    col().grow(1.0).min_w(0.0).gap(2.0).child(label).child(
+                        text(act.detail.clone())
+                            .font_size(t.text.xs.size)
+                            .color(c.text_muted),
+                    ),
+                );
+            if act.navigates {
+                line = line.child(
+                    icon(Builtin::ChevronRight)
+                        .size(13.0)
+                        .color(c.text_muted)
+                        .el(),
+                );
+            }
+            // A row is a button whether or not the app listens, so the keyboard reaches it.
+            let on_sel = self.on_select.clone();
+            let act_id = act.id.clone();
+            let card = Card::new()
+                .key(if shown {
+                    format!("{k}-item-{}", act.id)
+                } else {
+                    format!("{k}-behind-{}-{}", view.id, act.id)
+                })
+                .style(CardStyle::Sunken)
+                .pad(t.spacing.s3)
+                .child(line)
+                .on_press(act.label.clone(), move |s, a| {
+                    if let Some(cb) = &on_sel {
+                        cb(s, a, act_id.clone());
+                    }
+                });
+            list = list.child(card.build(cx).w_full());
+        }
+        list
+    }
+
     /// Builds the drilldown panel element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
         let k = self.key.as_str().to_owned();
+        // The end side: toward it a level comes in, toward the start the one left goes.
+        let end = if cx.direction() == Some(weft::Direction::Rtl) {
+            -1.0
+        } else {
+            1.0
+        };
 
         let mut header = row().w_full().align(Align::Center).gap(8.0);
         if self.depth > 0 {
@@ -1158,78 +1290,58 @@ impl<S: 'static> DrilldownPanel<S> {
                     .min_w(0.0)
                     .gap(2.0)
                     .child(
-                        text(self.view.title)
+                        text(self.view.title.clone())
+                            .key(format!("{k}-title-{}", self.view.id))
+                            .shared(format!("{k}:label-{}", self.view.id))
+                            .animate(slip_spring())
                             .font_size(t.text.sm.size)
                             .weight(t.text.weight.semibold)
                             .color(c.text_strong),
                     )
                     .child(
-                        text(self.view.subtitle)
+                        text(self.view.subtitle.clone())
                             .font_size(t.text.xs.size)
                             .color(c.text_muted),
                     ),
             )
-            .child(
-                text(format!("Level {}", self.depth + 1))
-                    .shrink(0.0)
-                    .wrap(false)
-                    .family(Family::Mono)
-                    .font_size(t.text.xs.size)
-                    .color(c.text_muted),
+            .child(depth_pips(t, &k, self.depth));
+
+        // Both levels are keyed by their view, so a level moves between shown and behind as
+        // one element: drilling in, the one shown recedes; Back, the one behind comes home.
+        let level = |id: &str| format!("{k}-view-{id}");
+        let mut stage = col().key(format!("{k}-stage")).w_full();
+        if let Some(behind) = &self.behind {
+            stage = stage.child(
+                self.rows(cx, behind, false)
+                    .key(level(&behind.id))
+                    .absolute()
+                    .left(0.0)
+                    .right(0.0)
+                    .top(0.0)
+                    // As tall as the level shown, which covers it: it takes no pointer.
+                    .bottom(0.0)
+                    .clip()
+                    .translate(-end * 48.0, 0.0)
+                    .scale(0.97)
+                    .opacity(0.0)
+                    .disabled(true)
+                    .a11y_hidden(true)
+                    .animate(expand_spring()),
             );
-
-        let mut list = col()
-            .key(format!("{k}-view-{}", self.view.id))
-            .w_full()
-            .gap(6.0)
-            .enter(reveal_slip(5.0));
-
-        for act in self.view.actions {
-            let mut line = row()
-                .w_full()
-                .align(Align::Center)
-                .gap(10.0)
-                .child(icon(act.icon).size(15.0).color(c.accent).el())
-                .child(
-                    col()
-                        .grow(1.0)
-                        .min_w(0.0)
-                        .gap(2.0)
-                        .child(
-                            text(act.label.clone())
-                                .font_size(t.text.sm.size)
-                                .weight(t.text.weight.medium)
-                                .color(c.text_strong),
-                        )
-                        .child(
-                            text(act.detail)
-                                .font_size(t.text.xs.size)
-                                .color(c.text_muted),
-                        ),
-                );
-            if act.navigates {
-                line = line.child(
-                    icon(Builtin::ChevronRight)
-                        .size(13.0)
-                        .color(c.text_muted)
-                        .el(),
-                );
-            }
-            // A row is a button whether or not the app listens, so the keyboard reaches it.
-            let on_sel = self.on_select.clone();
-            let act_id = act.id.clone();
-            let card = Card::new()
-                .key(format!("{k}-item-{}", act.id))
-                .style(CardStyle::Sunken)
-                .pad(t.spacing.s3)
-                .child(line)
-                .on_press(act.label, move |s, a| {
-                    if let Some(cb) = &on_sel {
-                        cb(s, a, act_id.clone());
-                    }
-                });
-            list = list.child(card.build(cx).w_full());
         }
+        let shown = self.rows(cx, &self.view, true);
+        let mut shown =
+            switch_in(level(&self.view.id), self.travel, t, shown).animate(expand_spring());
+        if self.behind.is_some() {
+            // With the level behind, the one shown is left only by going back: it goes toward
+            // the end side. Without it, `switch_in`'s own exit fades it where it was.
+            shown = shown.exit(
+                Transition::fade(quick(t))
+                    .offset(end * 32.0, 0.0)
+                    .scale(0.98),
+            );
+        }
+        stage = stage.child(shown);
 
         let mut root = card_frame(
             t,
@@ -1241,7 +1353,7 @@ impl<S: 'static> DrilldownPanel<S> {
                 .gap(12.0)
                 .child(header)
                 .child(Divider::horizontal().build(cx))
-                .child(list),
+                .child(eased_height(stage)),
         );
 
         if self.depth > 0

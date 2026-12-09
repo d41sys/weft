@@ -1,17 +1,20 @@
 //! [`CountFx`]: a number that counts to its value.
 
-use weft::{Cx, El, Key, Role, row, text};
+use weft::{Align, Cx, Direction, El, Key, Role, el, row, text};
 
-use super::clock::{ClockGet, FxClock, drive, ease_out_cubic};
+use super::clock::{ClockGet, FRAME, FxClock, drive, ease_out_cubic};
 use crate::RollingText;
 use crate::choice::Tone;
-use crate::look::tone_ink;
+use crate::containers::digit_wheel;
+use crate::look::{quick, tone_ink};
 
 /// How a [`CountFx`] moves to its value.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CountEffect {
     /// The number runs from `from` to the value, fast at first and slowing into it, over the
-    /// duration of a bound [`FxClock`].
+    /// duration of a bound [`FxClock`], on wheels as an odometer turns: the last figure spins
+    /// with the number and each one before it rolls on as the one after it carries. The places
+    /// the count has not reached are dim zeros.
     #[default]
     Smooth,
     /// Each digit rolls on a wheel to its new figure whenever the value changes (the theme's
@@ -158,26 +161,105 @@ impl<S: 'static> CountFx<S> {
             }
             return roll.build(cx);
         }
-        let shown = if self.get.is_none() || cx.reduced_motion() {
-            self.value
-        } else {
+        let counting = self.get.is_some() && !cx.reduced_motion() && !self.clock.is_done();
+        let shown = if counting {
             count_value(self.from, self.value, self.clock.progress(self.duration))
+        } else {
+            self.value
         };
         let color = self
             .tone
             .map_or(t.colors.text_strong, |tone| tone_ink(t, tone));
-        let body = row()
+        let weight = self.weight.unwrap_or(t.text.weight.semibold);
+        let cell = (sz * 1.3).round();
+        let glyph = |s: String| {
+            text(s)
+                .font_size(sz)
+                .weight(weight)
+                .color(color)
+                .tabular_nums()
+        };
+        // While it counts, the figures are those of the longer of the two ends, so a count down
+        // keeps the places it starts with.
+        let widest = if counting {
+            self.from.abs().max(self.value.abs())
+        } else {
+            self.value.abs()
+        };
+        let figures = cx.number(widest, self.decimals);
+        // The sign is that of the value on screen; a count that crosses zero keeps a blank slot
+        // for it so the figures hold still.
+        let signed = self.value < 0.0 || (counting && self.from < 0.0);
+        let scale = 10f64.powi(self.decimals as i32);
+        let scaled = shown.abs() * scale;
+        let k = self.key.as_str().to_owned();
+
+        // Figures run left to right in any window.
+        let mut body = row()
             .key(self.key.clone())
             .role(Role::Text)
             .label(final_text)
-            .child(
-                text(self.format(cx, shown))
-                    .font_size(sz)
-                    .weight(self.weight.unwrap_or(t.text.weight.semibold))
-                    .color(color),
+            .dir(Direction::Ltr)
+            .align(Align::Center);
+        if !self.prefix.is_empty() {
+            body = body.child(glyph(self.prefix.clone()));
+        }
+        if signed {
+            body = body.child(
+                el().h(cell)
+                    .center()
+                    .opacity(if shown < 0.0 { 1.0 } else { 0.0 })
+                    .child(glyph("-".into())),
             );
-        drive(body, cx, &self.clock, self.get, Some(self.duration), true)
+        }
+        let mut place = figures.chars().filter(char::is_ascii_digit).count() as u32;
+        for ch in figures.chars() {
+            body = body.child(if ch.is_ascii_digit() {
+                place -= 1;
+                // A place the count has not reached yet is a dim zero.
+                let ahead = place > self.decimals as u32 && scaled < 10f64.powi(place as i32);
+                el().opacity(if ahead { 0.25 } else { 1.0 })
+                    .animate(quick(t))
+                    .child(digit_wheel(
+                        format!("{k}:p{place}"),
+                        odometer(scaled, place),
+                        cell,
+                        None,
+                        &|d| glyph(d.to_string()),
+                    ))
+            } else {
+                el().h(cell).center().child(glyph(ch.to_string()))
+            });
+        }
+        if !self.suffix.is_empty() {
+            body = body.child(glyph(self.suffix.clone()));
+        }
+        drive(
+            body,
+            cx,
+            &self.clock,
+            self.get,
+            Some(self.duration),
+            true,
+            FRAME,
+        )
     }
+}
+
+/// Where the wheel of the digit at `place` (0 the last) stands, `0.0..10.0`, for a number that
+/// is `scaled` in units of its last digit, as on an odometer: the last wheel turns with the
+/// number, and each one before it rolls to its next figure only as the one after it rolls over.
+pub(crate) fn odometer(scaled: f64, place: u32) -> f32 {
+    let q = scaled.abs() / 10f64.powi(place as i32);
+    let figure = q.floor() % 10.0;
+    let run = q.fract();
+    let roll = if place == 0 {
+        run
+    } else {
+        let r = ((run - 0.9) / 0.1).clamp(0.0, 1.0);
+        r * r * (3.0 - 2.0 * r)
+    };
+    (figure + roll) as f32
 }
 
 #[cfg(test)]
@@ -200,6 +282,34 @@ mod tests {
             assert!(v >= last, "never goes back");
             last = v;
         }
+    }
+
+    #[test]
+    fn the_wheels_turn_as_an_odometer_does() {
+        assert_eq!(odometer(1234.0, 0), 4.0);
+        assert_eq!(odometer(1234.0, 2), 2.0);
+        assert!(
+            (odometer(1234.5, 0) - 4.5).abs() < 1e-4,
+            "the last wheel turns with it"
+        );
+        assert_eq!(
+            odometer(1234.5, 1),
+            3.0,
+            "the next one waits for the roll over"
+        );
+        let rolling = odometer(1239.5, 1);
+        assert!(
+            rolling > 3.0 && rolling < 4.0,
+            "and rolls with it: {rolling}"
+        );
+        assert!(
+            (odometer(1299.99, 2) - 3.0).abs() < 0.01,
+            "a carry rolls every wheel it reaches"
+        );
+        assert!(
+            odometer(1234.0, 5) < 1e-6,
+            "a place past the number is zero"
+        );
     }
 
     #[test]

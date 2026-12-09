@@ -161,8 +161,9 @@ generic @0,0,1100,900 hov
             heading @318,279,226,26 t="Founder pass"
             text @318,313,226,18 t="No. 0001 · weft"
           generic #holo-fx-card:sheen @301,262,260,150
-           generic @301,262,260,150
+           generic #holo-fx-card:foil @171.5,195.5,540,290
            image @301,262,260,150 deco trim_end=1 trim_start=0
+           generic #holo-fx-card:streak @177.63,197.25,540,290
            generic @301,262,260,150
           generic #holo-fx-card:zones @301,262,260,150 hov
            generic @301,262,260,18.75
@@ -243,8 +244,9 @@ generic @0,0,1100,900 hov
             heading @602,279,226,26 t="At rest"
             text @602,313,226,18 t="Unbound, the sheen holds still."
           generic #holo-fx-still:sheen @585,262,260,150
-           generic @585,262,260,150
+           generic #holo-fx-still:foil @411.4,175.2,540,290
            image @585,262,260,150 deco trim_end=1 trim_start=0
+           generic #holo-fx-still:streak @391.8,166.8,540,290
            generic @585,262,260,150
         generic @301,424,758,18
          text #holo-fx-note @301,424,126.8,18 t="Pointer at 56%, 56%"

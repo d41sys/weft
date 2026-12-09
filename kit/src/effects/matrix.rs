@@ -1,8 +1,11 @@
 //! [`MatrixFx`]: a grid of dots that light up in a wave.
 
-use weft::{Color, Cx, El, Key, Path, Point, Rect, path};
+use weft::{BlendMode, Color, ColorExt, Cx, El, Key, Path, Point, Rect, el, path};
 
-use super::clock::{ClockGet, FxClock, area_width, drive, over, palette_or, rand01, stage};
+use super::clock::{
+    ClockGet, FRAME, FxClock, area_width, centred, drive, fill_parent, over, palette_or, rand01,
+    stage,
+};
 
 /// Where the light of a [`MatrixFx`] starts from.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -216,7 +219,11 @@ impl<S: 'static> MatrixFx<S> {
     /// Builds the grid.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let colors = palette_or(t, &self.colors);
+        let mut colors = palette_or(t, &self.colors);
+        if self.colors.is_empty() {
+            // One family of light: the theme's hue and its two neighbours.
+            colors.truncate(3);
+        }
         let w = area_width(cx, self.width);
         let h = self.height;
         let reduced = cx.reduced_motion();
@@ -274,7 +281,7 @@ impl<S: 'static> MatrixFx<S> {
                 .view_box(view)
                 .path_fill(color)
                 .absolute()
-                .left(0.0)
+                .left(-w / 2.0)
                 .top(0.0)
                 .size(w, h)
         };
@@ -284,16 +291,34 @@ impl<S: 'static> MatrixFx<S> {
             h,
             self.radius.unwrap_or(t.radii.large),
         );
+        let mut grid = el();
         if !unlit.is_empty() {
-            out = out.child(layer(unlit, t.colors.text_faint.with_alpha(0.18)));
+            grid = grid.child(layer(unlit, t.colors.text_faint.with_alpha(0.16)));
         }
         for (n, p) in lit.into_iter().enumerate() {
             if p.is_empty() {
                 continue;
             }
+            // The front glints toward white; the steady glow keeps its colour.
             let level = (n % LEVELS + 1) as f32 / LEVELS as f32;
-            out = out.child(layer(p, colors[n / LEVELS].with_alpha(level)));
+            let glint = ((level - 0.7) * 1.6).max(0.0);
+            grid = grid.child(layer(
+                p,
+                colors[n / LEVELS]
+                    .mix(Color::WHITE, glint)
+                    .with_alpha(level),
+            ));
         }
+        // The grid falls away toward the edges of the box: a mask takes the dots away, so
+        // they fade into whatever surface the box sits on (a layer of their own, an opacity a
+        // hair under one, keeps the mask off what is behind).
+        out = out.child(
+            fill_parent().opacity(0.999).child(centred(grid)).child(
+                fill_parent()
+                    .radial_gradient([(0.6, Color::WHITE), (1.0, Color::WHITE.with_alpha(0.4))])
+                    .blend(BlendMode::DestinationIn),
+            ),
+        );
         if self.trigger == MatrixTrigger::Hover
             && let Some(get) = self.get
         {
@@ -314,6 +339,7 @@ impl<S: 'static> MatrixFx<S> {
             self.get,
             Some(self.duration),
             instant,
+            FRAME,
         )
     }
 }

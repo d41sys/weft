@@ -14,6 +14,7 @@ use crate::doc::{DocPage, Example, readout};
 /// The models of the Scrolling pages.
 pub struct Scrolling {
     pub marquee: ScrollerModel,
+    pub ticker: ScrollerModel,
     pub carousel: [usize; 3],
     /// The slide each carousel showed before, so a slide comes in from the way it went.
     pub carousel_from: [Option<usize>; 3],
@@ -28,6 +29,7 @@ impl Default for Scrolling {
     fn default() -> Scrolling {
         Scrolling {
             marquee: ScrollerModel::new(),
+            ticker: ScrollerModel::new(),
             carousel: [0; 3],
             carousel_from: [None; 3],
             strip_offset: 0,
@@ -153,6 +155,40 @@ pub fn scroller(s: &App, cx: &Cx) -> El<App> {
 s.ticker.set_paused(true);"#,
             )
             .note("Speed is in px a second; the strip wraps round without a seam."),
+        )
+        .example(
+            Example::new(
+                "scroller-ticker",
+                "Ticker",
+                staged(
+                    cx,
+                    Scroller::new("scroller-tick", "Topic of the moment", 12, tile)
+                        .axis(ScrollAxis::Column)
+                        .ticker(
+                            &st.ticker,
+                            |s: &mut App| &mut s.motion_effects_theming.scrolling.ticker,
+                            2.4,
+                        )
+                        .build(cx),
+                    [action("scroller-ticker-next", "Next")
+                        .on_press(|s: &mut App, _| s.motion_effects_theming.scrolling.ticker.next())
+                        .build(cx)],
+                ),
+            )
+            .description(
+                "One item at a time: the next rises into place as the one before fades. A row \
+                 slips in from the end side instead.",
+            )
+            .code(
+                r#"Scroller::new("headline", "Topic of the moment", 12, |cx, i| tile(cx, i))
+    .axis(ScrollAxis::Column)
+    .ticker(&s.headline, |s: &mut App| &mut s.headline, 2.4)
+    .build(cx)
+
+// Step it from the app:
+s.headline.next();"#,
+            )
+            .note("It holds still under the pointer and while something in it has the focus."),
         )
         .build(s, cx)
 }
