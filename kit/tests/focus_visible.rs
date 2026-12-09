@@ -10,15 +10,15 @@
 use weft::{Builtin, Cx, El, KeyEvent, Rect, Runtime, col, text};
 use weft_gfx::Cmd;
 use weft_kit::{
-    AiModelSpec, AiWorkspaceBlock, AnchorToc, ApiKeyEntry, ApiKeyManager, AuthCard, AuthMode,
-    BillingCycle, CommentEntry, CommentThread, CommentThreadLabels, CronBuilder, Currency,
-    CurrencyInput, DashboardBlock, DashboardKpi, EqBand, Equalizer, LineSeries, ModelSelector,
-    NavigationRail, NotifFilter, NotificationCenter, NotificationCenterLabels, NotificationItem,
-    OnboardingBlock, OnboardingRole, PieSlice, PinPad, PricingTable, PricingTableLabels,
-    PricingTier, QueryBuilder, QueryCombinator, QueryRule, RailItem, ReactionBar, ReactionItem,
-    RichAction, RichTextToolbar, SettingsPageBlock, SettingsTab, SpeedDial, SpeedDialAction,
-    TocHeading, Tone, UsageMeter, UsageQuota, Wizard, WizardStep, WorkspaceOption,
-    WorkspaceSwitcher,
+    AiModelSpec, AiWorkspaceBlock, AnchorToc, ApiKeyEntry, ApiKeyManager, AuthCard, AuthCardLabels,
+    AuthMode, AuthProvider, BillingCycle, CommentEntry, CommentThread, CommentThreadLabels,
+    CronBuilder, Currency, CurrencyInput, DashboardBlock, DashboardKpi, EqBand, Equalizer,
+    LineSeries, ModelSelector, NavigationRail, NotifFilter, NotificationCenter,
+    NotificationCenterLabels, NotificationItem, OnboardingBlock, OnboardingRole, PieSlice, PinPad,
+    PricingTable, PricingTableLabels, PricingTier, QueryBuilder, QueryCombinator, QueryRule,
+    RailItem, ReactionBar, ReactionItem, RichAction, RichTextToolbar, SettingsPageBlock,
+    SettingsTab, SpeedDial, SpeedDialAction, TocHeading, Tone, UsageMeter, UsageQuota, Wizard,
+    WizardStep, WorkspaceOption, WorkspaceSwitcher,
 };
 
 fn rect_encloses(outer: Rect, inner: Rect) -> bool {
@@ -130,7 +130,18 @@ fn templates_controls_show_visible_focus_indicators() {
             .w_full()
             .pad(12.0)
             .gap(12.0)
-            .child(AuthCard::new("auth", AuthMode::SignIn, "dev@weft.rs", "secret").build(cx))
+            .child(
+                AuthCard::new(
+                    "auth",
+                    AuthCardLabels::default(),
+                    AuthMode::SignIn,
+                    "dev@weft.rs",
+                    "secret",
+                )
+                .providers([AuthProvider::new("passkey", "Passkey", Builtin::KeyRound)])
+                .on_toggle_password(|_, _| {})
+                .build(cx),
+            )
             .child(
                 DashboardBlock::new(
                     "dash",
@@ -177,8 +188,8 @@ fn templates_controls_show_visible_focus_indicators() {
 
     for key in [
         "auth:mode:SignIn",
-        "auth:oauth:passkey",
-        "auth:eye",
+        "auth:provider:passkey",
+        "auth:pass:reveal",
         "dash:rng:0",
         "set:tab:General",
         "ai:th:0",
@@ -188,7 +199,12 @@ fn templates_controls_show_visible_focus_indicators() {
         assert_focus_ring_visible(&mut rt, key);
     }
 
-    for field_key in ["auth:email", "auth:pass", "ai:draft", "onb:ws"] {
+    for field_key in [
+        "auth:email:input",
+        "auth:pass:input",
+        "ai:draft:input",
+        "onb:ws:input",
+    ] {
         assert_wrapped_input_focus_border(&mut rt, field_key);
     }
 }

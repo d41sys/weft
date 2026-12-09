@@ -284,8 +284,8 @@ fn showcase_blocks_controls_paint_focus_indicators() {
         assert_focus_ring_paints(&mut rt, key, focus_ring);
     }
 
-    // CtaBanner's email InputShell turns its border `c.accent` while the field has focus.
-    assert_focus_ring_paints(&mut rt, "sc-cta:email", accent);
+    // CtaBanner's email field turns its border `c.accent` while the field has focus.
+    assert_focus_ring_paints(&mut rt, "sc-cta:email:input", accent);
 }
 
 #[test]

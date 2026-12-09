@@ -1308,9 +1308,7 @@ fn common_ui_bug_source_invariants() {
                     || frame.is_some_and(|f| expression_from(&code, f).contains(".expanded("));
                 back.rfind("OptionRow::new(") <= frame && !opens
             });
-            if hand_built_button
-                && !code.contains(".press(")
-                && !code.contains(".press_in_place(")
+            if hand_built_button && !code.contains(".press(") && !code.contains(".press_in_place(")
             {
                 missing_scale.push(rel.clone());
             }
@@ -2292,6 +2290,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "background",
                 "block_quote",
                 "book",
+                "brand_marks",
                 "breakpoint",
                 "breadcrumb",
                 "button",

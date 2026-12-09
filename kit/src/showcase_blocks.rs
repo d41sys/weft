@@ -7,7 +7,7 @@ use std::rc::Rc;
 
 use weft::{
     Act, Align, Builtin, Cap, Color, Cx, El, Family, Join, Key, Path, Point, Rect, Role, TextAlign,
-    col, el, icon, path, row, text, text_field, wrap_row,
+    col, el, icon, path, row, text, wrap_row,
 };
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
@@ -16,18 +16,18 @@ use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::divider::Divider;
 use crate::grid::Grid;
-use crate::input_shell::InputShell;
 use crate::link::{Link, LinkUnderline, LinkVariant};
 use crate::logo::{Logo, LogoSize};
 use crate::look::{
-    Action, Handler, hover, hover_selected, input_font_size, pressable, quick, selected_fill,
-    tone_color, tone_ink, tone_tint,
+    Action, Handler, hover, hover_selected, pressable, quick, selected_fill, tone_color, tone_ink,
+    tone_tint,
 };
 use crate::persona::derive_initials;
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::status_indicator::{StatusIndicator, StatusState};
 use crate::tabs::{TabItem, Tabs};
 use crate::tag::{Tag, TagSize};
+use crate::text_input::TextInput;
 use crate::typography::{Text, TextInk, TypeSize, TypeWeight};
 
 // ---------------------------------------------------------------------------
@@ -156,19 +156,14 @@ impl<S: 'static> CtaBanner<S> {
         }
 
         let action_block: El<S> = if let Some(draft) = self.email_draft {
-            let email_key = format!("{}:email", self.key);
-            let email_focused = cx.is_focused(&email_key);
-            let mut f = text_field(&draft)
-                .key(Key::from(email_key))
-                .placeholder("work@studio.dev")
-                .w(180.0)
-                .font_size(input_font_size(t))
-                .color(c.text_strong)
-                .focus_ring(Color::TRANSPARENT);
+            let hint = "work@studio.dev";
+            let mut f = TextInput::new(format!("{}:email", self.key), hint, draft)
+                .placeholder(hint)
+                .leading_icon(Builtin::Mail);
             if let Some(cb) = self.on_email {
-                f = f.on_change(move |s, a, v: &str| cb(s, a, v.to_string()));
+                f = f.on_change(move |s, a, v| cb(s, a, v));
             }
-            let input_shell = InputShell::new().focused(email_focused).child(f).build(cx);
+            let input_shell = f.build(cx).w(220.0);
             row()
                 .align(Align::Center)
                 .gap(8.0)
@@ -207,7 +202,8 @@ impl<S: 'static> CtaBanner<S> {
                             .grow(1.0)
                             .align(Align::Start)
                             .gap(6.0)
-                            .child(badge)
+                            // A Tag centres itself on the cross axis; the split pitch reads from the start.
+                            .child(badge.align_self(Align::Start))
                             .child(
                                 text(self.title)
                                     .font_size(t.text.lg.size)
@@ -484,7 +480,6 @@ impl TestimonialGrid {
                         )
                         .child(
                             text(self.summary)
-                                .family(Family::Mono)
                                 .font_size(t.text.xs.size)
                                 .color(c.text_muted),
                         ),
@@ -634,7 +629,7 @@ impl<S: 'static> ResourceDirectory<S> {
         let bar = row().w_full().align(Align::Center).gap(6.0).child(tabs);
         let bar = bar.child(el().grow(1.0)).child(
             text(format!("{} curated", visible.len()))
-                .family(Family::Mono)
+                .tabular_nums()
                 .font_size(t.text.xs.size)
                 .color(c.text_muted),
         );
@@ -855,7 +850,7 @@ impl<S: 'static> SplitShowcase<S> {
                         })
                         .child(
                             text(format!("{}", i + 1))
-                                .family(Family::Mono)
+                                .tabular_nums()
                                 .font_size(t.text.xs.size)
                                 .weight(t.text.weight.bold)
                                 .color(if active { c.on_accent } else { c.text_muted }),
@@ -1022,7 +1017,7 @@ impl<S: 'static> SplitShowcase<S> {
                                 .child(text(k).font_size(t.text.xs.size).color(c.text_muted))
                                 .child(
                                     text(v)
-                                        .family(Family::Mono)
+                                        .tabular_nums()
                                         .font_size(t.text.sm.size)
                                         .weight(t.text.weight.semibold)
                                         .color(c.text_strong),
@@ -1133,7 +1128,7 @@ impl<S: 'static> SlideDeckPreview<S> {
         }
         let thumbs = thumbs
             .build(cx)
-            .w(136.0)
+            .w(184.0)
             .shrink(0.0)
             .align_self(Align::Start);
 

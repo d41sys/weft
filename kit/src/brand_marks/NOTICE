@@ -1,0 +1,11 @@
+Brand marks in this directory
+
+Source: Simple Icons (https://simpleicons.org, https://github.com/simple-icons/simple-icons),
+npm package simple-icons 13.21.0, file icons/<slug>.svg.
+Licence: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/).
+Colours: the hex of each brand in simple-icons 13.21.0, _data/simple-icons.json.
+
+Changes: the viewBox of visa.svg, discover.svg, applepay.svg, googlepay.svg and
+mastercard.svg is trimmed to the drawing, so a wordmark is laid out at its own width.
+
+The marks remain trademarks of their owners; use them as the owners' brand guidelines allow.
