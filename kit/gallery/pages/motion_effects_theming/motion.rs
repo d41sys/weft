@@ -36,7 +36,8 @@ pub struct Motion {
     pub orbit: usize,
     pub drill: String,
     pub drill_note: String,
-    /// Whether the panel has moved between levels yet: until then, it has come from nowhere.
+    /// Whether the panel has just moved between levels: set by Back and by opening a level,
+    /// cleared once the slide has played, so until the next move it comes from nowhere.
     pub drilled: bool,
     pub toolbar: Option<usize>,
     pub toolbar_note: String,
@@ -807,6 +808,31 @@ pub fn drilldown_panel(s: &App, cx: &Cx) -> El<App> {
     if depth > 0 {
         panel = panel.behind(drill_view("root").0);
     }
+    let mut demo = panel
+        .on_back(|s: &mut App, _| {
+            let m = &mut s.motion_effects_theming.motion;
+            m.drill = "root".into();
+            m.drilled = true;
+            m.drill_note = "Workspace settings".into();
+        })
+        .on_select(|s: &mut App, _, id| {
+            let m = &mut s.motion_effects_theming.motion;
+            if id == "security" || id == "sync" {
+                m.drill_note = format!("Opened {id}");
+                m.drill = id;
+                m.drilled = true;
+            } else {
+                m.drill_note = format!("Chose {id}");
+            }
+        })
+        .build(cx);
+    if st.drilled {
+        // Once the slide has played the move is old news: a panel shown again later (the page
+        // left and come back to) fades in rather than sliding in from a level it never left.
+        demo = demo.on_interval(0.6, |s: &mut App| {
+            s.motion_effects_theming.motion.drilled = false;
+        });
+    }
     DocPage::of("drilldown-panel")
         .example(
             Example::new(
@@ -814,24 +840,7 @@ pub fn drilldown_panel(s: &App, cx: &Cx) -> El<App> {
                 "Nested views",
                 staged(
                     cx,
-                    panel
-                        .on_back(|s: &mut App, _| {
-                            let m = &mut s.motion_effects_theming.motion;
-                            m.drill = "root".into();
-                            m.drilled = true;
-                            m.drill_note = "Workspace settings".into();
-                        })
-                        .on_select(|s: &mut App, _, id| {
-                            let m = &mut s.motion_effects_theming.motion;
-                            if id == "security" || id == "sync" {
-                                m.drill_note = format!("Opened {id}");
-                                m.drill = id;
-                                m.drilled = true;
-                            } else {
-                                m.drill_note = format!("Chose {id}");
-                            }
-                        })
-                        .build(cx),
+                    demo,
                     [readout(cx, "drilldown-panel-note", st.drill_note.clone())],
                 ),
             )

@@ -340,7 +340,7 @@ impl<S: 'static> CelebrationFx<S> {
     /// Builds the celebration.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let colors = palette_or(t, &self.colors);
+        let colors = palette_or(t, &self.colors, 4);
         let w = compose_width(cx, self.width);
         let h = self.height;
         let total = celebration_duration(self.kind);

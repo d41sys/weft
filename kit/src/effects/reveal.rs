@@ -7,9 +7,9 @@ use std::ops::Range;
 use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
-use weft::{Cx, El, Family, Key, Role, el, list, text, wrap_row};
+use weft::{Cx, El, Family, Key, Role, el, list, text};
 
-use super::clock::letter_row;
+use super::clock::{letter_row, word_flow};
 
 use crate::choice::Tone;
 use crate::look::tone_ink;
@@ -227,7 +227,8 @@ impl<S: 'static> RevealFx<S> {
                         RevealStyle::Focus | RevealStyle::Blur => piece,
                     }
                 };
-                let mut flow = wrap_row()
+                // The words run in the order the line reads, whatever the window's direction.
+                let mut flow = word_flow(&line)
                     .key(self.key)
                     .role(Role::Text)
                     .gap((sz * 0.28).round());

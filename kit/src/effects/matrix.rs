@@ -219,11 +219,8 @@ impl<S: 'static> MatrixFx<S> {
     /// Builds the grid.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let mut colors = palette_or(t, &self.colors);
-        if self.colors.is_empty() {
-            // One family of light: the theme's hue and its two neighbours.
-            colors.truncate(3);
-        }
+        // One family of light: the accent, its neighbour and its shade.
+        let colors = palette_or(t, &self.colors, 3);
         let w = area_width(cx, self.width);
         let h = self.height;
         let reduced = cx.reduced_motion();

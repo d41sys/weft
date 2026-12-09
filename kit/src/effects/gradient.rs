@@ -171,11 +171,8 @@ impl<S: 'static> GradientFx<S> {
     /// Builds the mesh.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let mut colors = palette_or(t, &self.colors);
-        if self.colors.is_empty() {
-            // The neutrals would wash the mesh out; the accent's family carries it.
-            colors.truncate(4);
-        }
+        // Three glows at most of the theme's family: past three stops a mesh turns muddy.
+        let colors = palette_or(t, &self.colors, 3);
         let w = compose_width(cx, self.width);
         let h = self.height;
         let k = self.key.as_str().to_owned();
