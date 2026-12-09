@@ -65,8 +65,9 @@ key ArrowUp
 key ArrowUp
 key ArrowUp
 key End
+key ArrowLeft
 settle
-expect code-editor-main:caret w = 0
+expect code-editor-main:active w > 100
 snapshot modules_blocks-code-editor-light
 
 press nav:/modules/terminal

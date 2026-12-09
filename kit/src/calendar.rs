@@ -426,13 +426,14 @@ struct WeekBar {
     starts: bool,
 }
 
-/// The bars over `days` (in a row, in order): each event that touches more than one day, in
-/// the first lane free on its first day; longer ones first.
+/// The bars over `days` (in a row, in order): each event a day long or longer, in the first
+/// lane free on its first day; longer ones first. One shorter that runs past midnight (22:00
+/// to 01:00) keeps its hours in each day it touches.
 fn span_bars(m: &CalendarModel, days: &[DateValue]) -> Vec<WeekBar> {
     let mut bars: Vec<WeekBar> = m
         .events
         .iter()
-        .filter(|e| days_between(e.start.date, e.end.date) > 0 && e.span_on(e.end.date).is_some())
+        .filter(|e| e.start.minutes_to(e.end) >= i64::from(DAY))
         .filter_map(|e| {
             let on: Vec<usize> = (0..days.len())
                 .filter(|&d| e.span_on(days[d]).is_some())
@@ -468,8 +469,9 @@ type DateWords = Rc<dyn Fn(DateValue) -> String>;
 /// A toolbar has the previous and next buttons (`{key}:prev`, `{key}:next`), today
 /// (`{key}:today`, given [`Calendar::today`]), the period's title and a switch of views
 /// (`{key}:view:{0..3}`). Days of the month are `{key}:day:{YYYY-MM-DD}`, events
-/// `{key}:event:{id}` and their resize edges in the hour grid `{key}:event:{id}:end`. After a
-/// drag moved or resized an event, [`Calendar::on_change`] runs with its id.
+/// `{key}:event:{id}` (additional timed segments append `:{YYYY-MM-DD}`) and their resize edges
+/// in the hour grid `{key}:event:{id}:end`. After a drag moved or resized an event,
+/// [`Calendar::on_change`] runs with its id.
 pub struct Calendar<S> {
     key: Key,
     labels: CalendarLabels,
@@ -1226,8 +1228,13 @@ impl<S: 'static> Calendar<S> {
                 let lane = (col_w - 4.0) / of as f32;
                 let top = from as f32 / 60.0 * hour;
                 let h = ((to - from) as f32 / 60.0 * hour - 2.0).max(14.0);
+                let key = if di > 0 && e.start.date < day {
+                    format!("{k}:event:{}:{}", e.id, day.to_iso())
+                } else {
+                    format!("{k}:event:{}", e.id)
+                };
                 let mut block = col()
-                    .key(format!("{k}:event:{}", e.id))
+                    .key(key)
                     .role(Role::Button)
                     .press_in_place(Press::Standard)
                     .label(e.title.clone())
@@ -1425,6 +1432,8 @@ mod tests {
             CalendarEntry::new("one", "One day", at(1, 9), at(1, 17)),
             // Ends at midnight: touches its first day only.
             CalendarEntry::new("late", "Late", at(5, 20), at(6, 0)),
+            // Past midnight but less than a day: its hours in each day, not a bar.
+            CalendarEntry::new("night", "Night shift", at(4, 22), at(5, 1)),
         ];
         let week = |from: DateValue| (0..7).map(|d| from.add_days(d)).collect::<Vec<_>>();
         let bars = span_bars(&m, &week(sunday));

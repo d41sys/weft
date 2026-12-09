@@ -492,7 +492,7 @@ pub fn code_editor(s: &App, cx: &Cx) -> El<App> {
     .on_change(|s: &mut App, _, v| s.source = v)
     .build(cx)"#,
             )
-            .note("The code is highlighted while it is edited; a guide marks each indent, and the caret glides from place to place.")
+            .note("Code stays highlighted while you edit. Long lines wrap, indent guides mark each level, and the active-line tint slides as you move the caret.")
             .note("The selection takes the theme's selection colour; the minimap shows a bar per line, the caret's in the accent."),
         )
         .example(

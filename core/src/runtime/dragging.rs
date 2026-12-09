@@ -1,7 +1,7 @@
 //! Picking elements up and dropping them on others inside the window (`draggable`,
 //! `on_item_drop`), and the handle that drags an area taller or shorter (`resizable`).
 
-use weft_base::{Point, Rect};
+use weft_base::{Point, Rect, Size};
 
 use super::{Press, RuntimeCore};
 use crate::cx::READ_DRAG;
@@ -49,10 +49,15 @@ impl RuntimeCore {
             after_y: y > h / 2.0,
             y_third: crate::dnd::third(y, h),
         });
+        let size = self.index_of(c.id).map_or(Size::new(0.0, 0.0), |i| {
+            let r = self.nodes[i].rect;
+            Size::new(r.w, r.h)
+        });
         Some(DragView {
             payload: c.payload.clone(),
             source,
             over,
+            size,
         })
     }
 

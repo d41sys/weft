@@ -210,9 +210,7 @@ pub struct SchematicModel {
     pub hover: Option<String>,
     /// The parts moving and where each started, in cells.
     grab: Option<Vec<(usize, (f32, f32))>>,
-    /// The choice before the last drag on a part began, and whether that drag moved: a press
-    /// that ends a drag that did not move is a click. Both are taken by the press.
-    before: Option<Vec<String>>,
+    /// Once the held parts have moved, the gesture is no longer a click.
     moved: bool,
 }
 
@@ -256,21 +254,26 @@ impl SchematicModel {
     }
 
     /// A drag on part `id` of a sheet of `cells` cells of `cell` px: the part is chosen (alone,
-    /// unless it already was) and the choice moves with the pointer by whole cells, staying on
-    /// the sheet. Returns true when it ended having moved something.
-    pub fn drag_part(&mut self, id: &str, ev: DragEvent, cell: f32, cells: (u32, u32)) -> bool {
+    /// unless it already was or `add`, Shift, puts it with the others) and the choice moves with
+    /// the pointer by whole cells, staying on the sheet. Returns true when it ended having moved
+    /// something.
+    pub fn drag_part(
+        &mut self,
+        id: &str,
+        ev: DragEvent,
+        cell: f32,
+        cells: (u32, u32),
+        add: bool,
+    ) -> bool {
         match ev.phase {
             DragPhase::Start => {
-                self.before = Some(self.selection.clone());
                 self.moved = false;
-                if !self.is_selected(id) {
-                    self.select(id, false);
-                }
+                let keep = add || self.is_selected(id);
                 self.grab = Some(
                     self.parts
                         .iter()
                         .enumerate()
-                        .filter(|(_, p)| self.selection.contains(&p.id))
+                        .filter(|(_, p)| p.id == id || (keep && self.is_selected(&p.id)))
                         .map(|(i, p)| (i, p.at))
                         .collect(),
                 );
@@ -288,25 +291,21 @@ impl SchematicModel {
                     self.moved |= to != at;
                     p.at = to;
                 }
+                if self.moved && !self.is_selected(id) {
+                    self.select(id, add);
+                }
                 false
             }
-            DragPhase::End => self.grab.take().is_some() && self.moved,
+            DragPhase::End => {
+                self.grab = None;
+                std::mem::take(&mut self.moved)
+            }
         }
-    }
-
-    /// A press on part `id`, after the drag it began: with `add` (Shift) a click toggles the
-    /// part in the choice there was before, else it chooses the part alone.
-    pub fn click_part(&mut self, id: &str, add: bool) {
-        let before = self.before.take();
-        if std::mem::take(&mut self.moved) {
-            return;
-        }
-        if add && let Some(before) = before {
-            self.selection = before;
-        }
-        self.select(id, add);
     }
 }
+
+/// The side of the dot where a line meets a part, px.
+const PORT: f32 = 7.0;
 
 /// `at` held so that a part of `size` stays on a sheet of `cells`.
 fn clamp_at(at: (f32, f32), size: (f32, f32), cells: (u32, u32)) -> (f32, f32) {
@@ -371,13 +370,15 @@ impl<S: 'static> Schematic<S> {
         self
     }
 
-    /// Adds a part to a drawing that is only looked at.
+    /// Adds a part to a drawing that is only looked at. A drawing given a model
+    /// ([`Schematic::model`]) draws the model's parts and not these.
     pub fn part(mut self, part: SchematicPart) -> Self {
         self.parts.push(part);
         self
     }
 
-    /// Makes the drawing editable: its parts are `model`'s, which `get` finds in the state.
+    /// Makes the drawing editable: its parts are `model`'s, which `get` finds in the state, and
+    /// none added with [`Schematic::part`].
     pub fn model(mut self, model: &SchematicModel, get: fn(&mut S) -> &mut SchematicModel) -> Self {
         self.model = Some((model.clone(), get));
         self
@@ -419,6 +420,10 @@ impl<S: 'static> Schematic<S> {
         let ink = c.line_strong;
         let blue = c.accent;
         let model = self.model.take();
+        debug_assert!(
+            model.is_none() || self.parts.is_empty(),
+            "a Schematic given a model draws the model's parts: put them there, not in `part`"
+        );
         let (parts, chosen, hover) = match &model {
             Some((m, _)) => (m.parts.clone(), m.selection.clone(), m.hover.clone()),
             None => (std::mem::take(&mut self.parts), Vec::new(), None),
@@ -455,7 +460,8 @@ impl<S: 'static> Schematic<S> {
         // ones in the accent, over the rest. A port where each meets a part.
         let (mut lines, mut lit) = (Path::new(), Path::new());
         let (mut heads, mut lit_heads) = (Path::new(), Path::new());
-        let mut ports: Vec<(Point, bool)> = Vec::new();
+        // Each port is drawn by its part, so a press on it is a press on the part.
+        let mut ports: Vec<(&str, Point, bool)> = Vec::new();
         let elbow = (cell * 0.35).clamp(3.0, 12.0);
         for line in &self.lines {
             let (Some(a), Some(b)) = (
@@ -467,10 +473,10 @@ impl<S: 'static> Schematic<S> {
             let on = active(&a.id) || active(&b.id);
             let pts = route_line(a.rect(cell), b.rect(cell));
             elbow_path(if on { &mut lit } else { &mut lines }, &pts, elbow);
-            for p in [pts[0], pts[3]] {
-                match ports.iter_mut().find(|(q, _)| *q == p) {
-                    Some(port) => port.1 |= on,
-                    None => ports.push((p, on)),
+            for (part, p) in [(a.id.as_str(), pts[0]), (b.id.as_str(), pts[3])] {
+                match ports.iter_mut().find(|(id, q, _)| *id == part && *q == p) {
+                    Some(port) => port.2 |= on,
+                    None => ports.push((part, p, on)),
                 }
             }
             if line.arrow {
@@ -543,6 +549,11 @@ impl<S: 'static> Schematic<S> {
                         .enter(Transition::fade(quick(t)).scale(1.04)),
                 );
             }
+            let border = if part.state == PartState::Fault || is_chosen {
+                2.0
+            } else {
+                1.5
+            };
             let mut shape = col()
                 .key(format!("{k}:part:{}", part.id))
                 .role(Role::ListItem)
@@ -557,14 +568,7 @@ impl<S: 'static> Schematic<S> {
                 } else {
                     c.raised
                 })
-                .border(
-                    if part.state == PartState::Fault || is_chosen {
-                        2.0
-                    } else {
-                        1.5
-                    },
-                    line,
-                )
+                .border(border, line)
                 .center()
                 .child(
                     Text::new(part.label.clone())
@@ -574,6 +578,25 @@ impl<S: 'static> Schematic<S> {
                         .wrap(false)
                         .build(cx),
                 );
+            // Its ports, over its outline: dots that light with its lines.
+            for (i, (_, p, on)) in ports
+                .iter()
+                .enumerate()
+                .filter(|(_, (id, ..))| *id == part.id)
+            {
+                shape = shape.child(
+                    el().key(format!("{k}:port:{i}"))
+                        .absolute()
+                        .left(p.x - r.x - border - PORT * 0.5)
+                        .top(p.y - r.y - border - PORT * 0.5)
+                        .size(PORT, PORT)
+                        .radius(PORT * 0.5)
+                        .fill(if *on { blue } else { c.raised })
+                        .border(1.5, if *on { blue } else { ink })
+                        .a11y_hidden(true)
+                        .animate(quick(t)),
+                );
+            }
             if let Some((_, get)) = &model {
                 shape = self.editable(shape, part, *get, &tell, cx, is_chosen);
             }
@@ -597,25 +620,6 @@ impl<S: 'static> Schematic<S> {
                         ),
                 );
             }
-        }
-        // Ports over the parts' outlines.
-        let d = 7.0;
-        for (i, (p, on)) in ports.into_iter().enumerate() {
-            list = list.child(
-                el().key(format!("{k}:port:{i}"))
-                    .absolute()
-                    .left(p.x - d * 0.5)
-                    .top(p.y - d * 0.5)
-                    .size(d, d)
-                    .radius(d * 0.5)
-                    .fill(if on { blue } else { c.raised })
-                    .border(1.5, if on { blue } else { ink })
-                    .hover_fill(blue)
-                    .hover_border(blue)
-                    .cursor(Cursor::Crosshair)
-                    .a11y_hidden(true)
-                    .animate(quick(t)),
-            );
         }
         for (i, ((x, y), _)) in self.callouts.iter().enumerate() {
             let d = 18.0;
@@ -750,13 +754,14 @@ impl<S: 'static> Schematic<S> {
                     }
                 })
                 .on_drag_with(move |s, a, ev| {
-                    if get(s).drag_part(&id_drag, ev, cell, cells) {
+                    if get(s).drag_part(&id_drag, ev, cell, cells, a.mods().shift) {
+                        a.cancel_press();
                         told(&tell_drag, s, a);
                     }
                 })
                 .on_press_with(move |s, a| {
                     let before = get(s).selection.clone();
-                    get(s).click_part(&id_press, a.mods().shift);
+                    get(s).select(&id_press, a.mods().shift);
                     if get(s).selection != before {
                         told(&tell_press, s, a);
                     }
@@ -833,32 +838,27 @@ mod tests {
         let mut m = model();
         m.select("a", false);
         m.select("b", true);
-        assert!(!m.drag_part("a", ev(DragPhase::Start, 0.0, 0.0), 20.0, (8, 4)));
+        assert!(!m.drag_part("a", ev(DragPhase::Start, 0.0, 0.0), 20.0, (8, 4), false));
         // 29 px is 1.45 cells: one cell. B may go one cell right before the edge.
-        m.drag_part("a", ev(DragPhase::Move, 29.0, 31.0), 20.0, (8, 4));
+        m.drag_part("a", ev(DragPhase::Move, 29.0, 31.0), 20.0, (8, 4), false);
         assert_eq!(m.parts[0].at, (2.0, 2.0));
-        m.drag_part("a", ev(DragPhase::Move, 200.0, 0.0), 20.0, (8, 4));
+        m.drag_part("a", ev(DragPhase::Move, 200.0, 0.0), 20.0, (8, 4), false);
         assert_eq!(m.parts[0].at, (6.0, 1.0));
         assert_eq!(m.parts[1].at, (6.0, 1.0), "held at the right edge");
-        assert!(m.drag_part("a", ev(DragPhase::End, 200.0, 0.0), 20.0, (8, 4)));
-        // The press that ends a drag that moved changes no choice.
-        m.click_part("a", false);
-        assert_eq!(m.selection, ["a", "b"]);
+        assert!(m.drag_part("a", ev(DragPhase::End, 200.0, 0.0), 20.0, (8, 4), false));
     }
 
     #[test]
-    fn a_click_chooses_alone_and_shift_toggles() {
+    fn a_shift_drag_moves_the_existing_selection_with_the_new_part() {
         let mut m = model();
-        m.drag_part("a", ev(DragPhase::Start, 0.0, 0.0), 20.0, (8, 4));
-        m.drag_part("a", ev(DragPhase::End, 0.0, 0.0), 20.0, (8, 4));
-        m.click_part("a", false);
-        assert_eq!(m.selection, ["a"]);
-        // Shift: the drag's start chose B alone, the click puts the old choice back with B.
-        m.drag_part("b", ev(DragPhase::Start, 0.0, 0.0), 20.0, (8, 4));
-        m.drag_part("b", ev(DragPhase::End, 0.0, 0.0), 20.0, (8, 4));
-        m.click_part("b", true);
+        m.select("a", false);
+        m.drag_part("b", ev(DragPhase::Start, 0.0, 0.0), 20.0, (8, 4), true);
+        m.drag_part("b", ev(DragPhase::Move, 0.0, 20.0), 20.0, (8, 4), true);
+        assert!(m.drag_part("b", ev(DragPhase::End, 0.0, 20.0), 20.0, (8, 4), true));
+        assert_eq!(m.parts[0].at, (1.0, 2.0));
+        assert_eq!(m.parts[1].at, (5.0, 2.0));
         assert_eq!(m.selection, ["a", "b"]);
-        m.click_part("a", true);
+        m.select("b", false);
         assert_eq!(m.selection, ["b"]);
     }
 }

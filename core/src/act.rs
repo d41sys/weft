@@ -88,6 +88,7 @@ pub(crate) enum Request {
     MenuHover(Key, bool),
     MenuOpen(Key, Option<Key>),
     MenuClose(Key, bool),
+    CancelPress,
     Frame,
 }
 
@@ -180,8 +181,9 @@ impl Act {
         self.clicks
     }
 
-    /// The keys held when the click that ran this handler began (Shift and the shortcut key
-    /// choose more rows of a table); none for a handler that was not run by the pointer.
+    /// The keys held when the click or the drag (`on_drag`) that ran this handler began (Shift
+    /// and the shortcut key choose more rows of a table); none for a handler that was not run
+    /// by the pointer.
     pub fn mods(&self) -> Mods {
         self.mods
     }
@@ -234,6 +236,12 @@ impl Act {
     /// a key.
     pub fn focus(&mut self, key: impl Into<Key>) {
         self.requests.push(Request::Focus(key.into()));
+    }
+
+    /// Cancels the pending click on release. A drag handler calls this once the gesture
+    /// has moved something instead of clicking it.
+    pub fn cancel_press(&mut self) {
+        self.requests.push(Request::CancelPress);
     }
 
     /// Takes the focus from whatever has it.

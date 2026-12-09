@@ -456,3 +456,30 @@ fn code_editor_frame_highlights_accent_border_on_input_focus() {
     );
     assert_eq!(node(&mut rt, "ed:input")["name"], "Main source");
 }
+
+#[test]
+fn a_click_on_the_line_after_a_wrap_edits_that_line_even_in_an_rtl_window() {
+    let mut rt = runtime();
+    rt.set_direction(weft::Direction::Rtl);
+    let long = "a".repeat(120);
+    rt.update(|s, _| s.code = format!("{long}\nlast"));
+    let second = rect(&mut rt, "ed:line:1:code");
+    let first = rect(&mut rt, "ed:line:0:code");
+    let input = rect(&mut rt, "ed:input");
+    assert!(
+        first.h > 20.0,
+        "long line did not wrap: {first:?}, {second:?}, {input:?}"
+    );
+    let inset = rt.theme().spacing.s3 + weft::FIELD_TEXT_INSET;
+    rt.pointer_down(second.x + inset + 0.1, second.y + 4.0);
+    rt.pointer_up(second.x + inset + 0.1, second.y + 4.0);
+    assert!(rt.ime_preedit("に", None));
+    rt.frame();
+    assert_eq!(rt.state().code, format!("{long}\nlast"));
+    assert!(rt.ime_commit("に"));
+    assert_eq!(
+        rt.state().code,
+        format!("{long}\nにlast"),
+        "{first:?} {second:?} {input:?}"
+    );
+}

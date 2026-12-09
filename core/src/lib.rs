@@ -163,7 +163,9 @@ pub use el::{
     Align, ContextEvent, Cursor, DragEvent, DragPhase, Edges, El, Gradient, Justify, Key, KeyEvent,
     Mods, Role, Shadow, WheelEvent, col, el, memo, row, text, wrap_row,
 };
-pub use field::{FieldMouse, FieldSelection, History, text_area, text_field};
+pub use field::{
+    FIELD_TEXT_INSET, FieldComposition, FieldMouse, FieldSelection, History, text_area, text_field,
+};
 pub use files::{
     FileAction, FileChoice, OpenOptions, PanelKind, PanelOptions, PanelRequest, SaveOptions,
 };

@@ -1866,7 +1866,7 @@ impl<S: 'static> Board<S> {
                 el().key(format!("{k}:tick"))
                     .absolute()
                     .size(0.0, 0.0)
-                    .on_interval_with(1.0 / 60.0, move |s, _| get(s).step(1.0 / 60.0)),
+                    .on_interval_with(1.0 / 60.0, move |s, a| get(s).step(a.elapsed())),
             );
         }
 

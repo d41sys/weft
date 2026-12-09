@@ -91,11 +91,12 @@ expect inspector-blend:0 checked = true
 press nav:/modules/kanban-board
 settle
 expect page-kanban-board w > 600
-# Alt and an arrow move the focused card; a card dragged onto another takes its place.
+# Alt and an arrow move the focused card and keep focus on it.
 focus kanban-board-main:card:k1
 key ArrowRight alt
 settle
 expect kanban-board-last text = "Moved k1 to In progress, place 1"
+expect kanban-board-main:card:k1 focused = true
 press kanban-board-main:add:0
 settle
 expect kanban-board-last text = "Added n6 to To do"

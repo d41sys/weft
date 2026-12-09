@@ -160,16 +160,19 @@ type Mover<S> = Rc<dyn Fn(&mut S, &mut Act, (usize, usize), (usize, usize))>;
 /// Multi-column workflow board.
 ///
 /// Each card is keyed `{key}:card:{id}` and can be picked up: while it is held it lifts (a
-/// little larger and lighter) and a gap opens where it would land, the cards below sliding
-/// down to make room. Alt with Up and Down moves the focused card within its column, Alt with
-/// the arrow towards the start or the end of the row moves it to the column beside. Every word
-/// comes from the app: the column titles, [`KanbanBoard::label`],
-/// [`KanbanBoard::empty_label`] and [`KanbanBoard::add_card`].
+/// little larger and lighter) and a gap as tall as it opens where it would land, the cards
+/// below sliding down to make room. Alt with Up and Down moves the focused card within its
+/// column, Alt with the arrow towards the start or the end of the row moves it to the column
+/// beside, level with where it was or at the end; the focus stays on it. Tools hear each column
+/// as a list named by its title. Every word comes from the app: the column titles,
+/// [`KanbanBoard::label`], [`KanbanBoard::empty_label`], [`KanbanBoard::card_hint`] and
+/// [`KanbanBoard::add_card`].
 pub struct KanbanBoard<S> {
     key: Key,
     columns: Vec<KanbanColumn>,
     label: Option<String>,
     empty: Option<String>,
+    hint: Option<String>,
     on_move: Option<Handler<S, KanbanMove>>,
     add: Option<(String, Handler<S, usize>)>,
 }
@@ -185,6 +188,7 @@ impl<S: 'static> KanbanBoard<S> {
             columns: columns.into_iter().collect(),
             label: None,
             empty: None,
+            hint: None,
             on_move: None,
             add: None,
         }
@@ -199,6 +203,13 @@ impl<S: 'static> KanbanBoard<S> {
     /// What an empty column says in its drop zone.
     pub fn empty_label(mut self, words: impl Into<String>) -> Self {
         self.empty = Some(words.into());
+        self
+    }
+
+    /// What tools say of each card besides its title, in the app's words: how to move it with
+    /// the keys ("Alt and the arrow keys move the card"), which is not otherwise told.
+    pub fn card_hint(mut self, words: impl Into<String>) -> Self {
+        self.hint = Some(words.into());
         self
     }
 
@@ -231,15 +242,14 @@ impl<S: 'static> KanbanBoard<S> {
                 .map(|c| c.cards.iter().map(|card| card.id.clone()).collect())
                 .collect::<Vec<Vec<String>>>(),
         );
-        let ncols = self.columns.len();
+        let ncols = cols.len();
 
         // The card held, and the slot it would land in.
-        let held = cx
-            .drag()
-            .and_then(|d| parse_payload(&d.payload, &k).map(|from| (from, d.over)));
-        let target = held.as_ref().and_then(|(from, over)| {
-            let over = over.as_ref()?.key.as_ref()?.as_str().to_string();
-            let rest = over.strip_prefix(&k)?;
+        let drag = cx.drag();
+        let held = drag.as_ref().and_then(|d| parse_payload(&d.payload, &k));
+        let target = held.zip(drag.as_ref()).and_then(|(from, drag)| {
+            let over = drag.over.as_ref()?;
+            let rest = over.key.as_ref()?.as_str().strip_prefix(&k)?;
             let slot = if let Some(gap) = rest.strip_prefix(":gap:") {
                 let (ci, slot) = gap.split_once(':')?;
                 (ci.parse().ok()?, slot.parse().ok()?)
@@ -248,13 +258,13 @@ impl<S: 'static> KanbanBoard<S> {
                 (ci, cols.get(ci)?.len())
             } else {
                 let id = rest.strip_prefix(":card:")?;
-                let after = held.as_ref()?.1.as_ref()?.after_y;
+                let after = over.after_y;
                 cols.iter().enumerate().find_map(|(ci, ids)| {
                     let i = ids.iter().position(|x| x == id)?;
                     Some((ci, i + usize::from(after)))
                 })?
             };
-            landing(*from, slot.0, slot.1).map(|_| slot)
+            landing(from, slot.0, slot.1).map(|_| (slot, drag.size.h))
         });
 
         // Moves card `from` to slot `(col, slot)`, telling the app.
@@ -265,7 +275,10 @@ impl<S: 'static> KanbanBoard<S> {
                     let Some(id) = cols.get(from.0).and_then(|ids| ids.get(from.1)) else {
                         return;
                     };
-                    if let Some(to_index) = landing(from, to.0, to.1) {
+                    if let Some(to_index) = cols
+                        .get(to.0)
+                        .and_then(|dest| landing(from, to.0, to.1.min(dest.len())))
+                    {
                         f(
                             s,
                             a,
@@ -300,10 +313,11 @@ impl<S: 'static> KanbanBoard<S> {
             board = board.label(words);
         }
 
-        let gap = |ci: usize, slot: usize| {
+        // As tall as the card held, so nothing moves when it lands.
+        let gap = |ci: usize, slot: usize, height: f32| {
             el().key(format!("{k}:gap:{ci}:{slot}"))
                 .w_full()
-                .h(scaled(t, 72.0))
+                .h(height)
                 .shrink(0.0)
                 .radius(t.radii.medium)
                 .fill(c.accent.with_alpha(0.06))
@@ -334,6 +348,7 @@ impl<S: 'static> KanbanBoard<S> {
                 )
                 .child(
                     text(column.title)
+                        .key(format!("{k}:title:{ci}"))
                         .font_size(t.text.xs.size)
                         .weight(t.text.weight.semibold)
                         .color(c.text_strong)
@@ -341,8 +356,11 @@ impl<S: 'static> KanbanBoard<S> {
                 )
                 .child(Tag::new(count_words).tone(count_tone).build(cx));
 
+            // A list of its cards, named by its title.
             let mut lane = card_frame(t, CardStyle::Sunken, col())
                 .key(format!("{k}:lane:{ci}"))
+                .role(Role::List)
+                .labelled_by(format!("{k}:title:{ci}"))
                 .w(0.0)
                 .grow(1.0)
                 .min_w(160.0)
@@ -351,7 +369,9 @@ impl<S: 'static> KanbanBoard<S> {
                 .on_item_drop_with(drop_at((ci, count)))
                 .child(header);
 
-            let gap_at = target.filter(|&(tc, _)| tc == ci).map(|(_, slot)| slot);
+            let gap_at = target
+                .filter(|&((tc, _), _)| tc == ci)
+                .map(|((_, slot), h)| (slot, h));
             if count == 0 && gap_at.is_none() {
                 let mut zone = row()
                     .w_full()
@@ -370,13 +390,21 @@ impl<S: 'static> KanbanBoard<S> {
             }
 
             for (i, card) in column.cards.into_iter().enumerate() {
-                if gap_at == Some(i) {
-                    lane = lane.child(gap(ci, i));
+                if let Some((_, height)) = gap_at.filter(|&(slot, _)| slot == i) {
+                    lane = lane.child(gap(ci, i, height));
                 }
-                lane = lane.child(Self::card(cx, &k, card, (ci, i), (count, ncols), &mover));
+                lane = lane.child(Self::card(
+                    cx,
+                    &k,
+                    card,
+                    (ci, i),
+                    (count, ncols),
+                    self.hint.as_deref(),
+                    &mover,
+                ));
             }
-            if gap_at == Some(count) {
-                lane = lane.child(gap(ci, count));
+            if let Some((_, height)) = gap_at.filter(|&(slot, _)| slot == count) {
+                lane = lane.child(gap(ci, count, height));
             }
 
             if let Some((words, f)) = &self.add {
@@ -404,6 +432,7 @@ impl<S: 'static> KanbanBoard<S> {
         card: KanbanCard,
         (ci, i): (usize, usize),
         (count, ncols): (usize, usize),
+        hint: Option<&str>,
         mover: &Option<Mover<S>>,
     ) -> El<S> {
         let t = cx.theme();
@@ -448,6 +477,9 @@ impl<S: 'static> KanbanBoard<S> {
         if lifted {
             item = item.border(1.0, c.accent);
         }
+        if let Some(words) = hint.filter(|_| mover.is_some()) {
+            item = item.describe(words.to_string());
+        }
         let Some(m) = mover else {
             return item;
         };
@@ -472,7 +504,8 @@ impl<S: 'static> KanbanBoard<S> {
                 } else {
                     ("ArrowLeft", "ArrowRight")
                 };
-                // Slots: `i` is above this card, `i + 2` below the next one.
+                // Slots: `i` is above this card, `i + 2` below the next one; in the column beside,
+                // level with it, or its end when that column is shorter.
                 let to = match ev.key.as_str() {
                     "ArrowUp" if i > 0 => (ci, i - 1),
                     "ArrowDown" if i + 1 < count => (ci, i + 2),
@@ -481,6 +514,9 @@ impl<S: 'static> KanbanBoard<S> {
                     _ => return false,
                 };
                 m_key(s, a, (ci, i), to);
+                // The card is made again in its new column, which the focus does not follow
+                // by itself.
+                a.focus(key.clone());
                 true
             })
     }
@@ -512,6 +548,34 @@ mod tests {
 
     fn ids(col: &KanbanColumn) -> Vec<&str> {
         col.cards.iter().map(|c| c.id.as_str()).collect()
+    }
+
+    #[test]
+    fn a_keyboard_move_to_a_shorter_lane_reports_a_valid_slot_and_keeps_focus() {
+        let mut cols = columns();
+        cols[1].cards.clear();
+        let mut rt = weft::Runtime::new(
+            cols,
+            |cols, cx| {
+                KanbanBoard::new("board", cols.iter().cloned())
+                    .on_move(|cols: &mut Vec<KanbanColumn>, _, mv| {
+                        assert_eq!(mv.to_index, 0);
+                        let card = cols[mv.from_col].cards.remove(1);
+                        cols[mv.to_col].cards.insert(mv.to_index, card);
+                    })
+                    .build(cx)
+            },
+            (600.0, 360.0),
+            1.0,
+            false,
+        );
+        assert!(rt.focus("board:card:T-2"));
+        assert!(rt.key_down(&KeyEvent::new("ArrowRight").alt()));
+        assert_eq!(ids(&rt.state()[1]), ["T-2"]);
+        assert_eq!(
+            rt.focused().as_ref().map(Key::as_str),
+            Some("board:card:T-2")
+        );
     }
 
     #[test]

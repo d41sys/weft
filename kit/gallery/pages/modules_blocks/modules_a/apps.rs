@@ -495,6 +495,7 @@ pub fn kanban_board(s: &App, cx: &Cx) -> El<App> {
                         KanbanBoard::new("kanban-board-main", m.kanban.iter().cloned())
                             .label("Release board")
                             .empty_label("Drop a card here")
+                            .card_hint("Alt and the arrow keys move the card")
                             .on_move(|s: &mut App, _, mv| {
                                 let m = st(s);
                                 if apply_kanban_move(&mut m.kanban, &mv) {
@@ -530,6 +531,7 @@ pub fn kanban_board(s: &App, cx: &Cx) -> El<App> {
 ])
 .label("Release board")
 .empty_label("Drop a card here")
+.card_hint("Alt and the arrow keys move the card")
 .on_move(|s: &mut App, _, mv| { apply_kanban_move(&mut s.columns, &mv); })
 .add_card("Add card", |s: &mut App, _, col| s.columns[col].cards.push(s.new_card()))
 .build(cx)"#,

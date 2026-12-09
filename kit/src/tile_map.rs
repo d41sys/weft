@@ -16,17 +16,16 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use weft::{
-    Act, Align, Builtin, Cursor, Cx, DragEvent, DragPhase, El, ImageFit, Key, KeyEvent, Picture,
+    Act, Builtin, Cursor, Cx, DragEvent, DragPhase, El, ImageFit, Key, KeyEvent, Picture,
     PictureState, Point, Rect, Role, Size, Transition, WheelEvent, col, el, image, row,
 };
 
 use crate::button::{ButtonSize, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::geo_map::{GeoPin, GeoPoint};
-use crate::look::{
-    Press, Pressing, overlay_border, popover_enter, popover_exit, pressable, quick, tone_color,
-};
-use crate::typography::{Text, TextInk, TypeSize, TypeWeight};
+use crate::look::{Press, Pressing, pressable, quick, tone_color};
+use crate::popover::Popover;
+use crate::typography::{Text, TypeSize, TypeWeight};
 
 /// The side of a tile in px, as the usual tile servers draw them.
 pub const TILE_SIZE: f32 = 256.0;
@@ -99,8 +98,12 @@ pub struct MapView {
     pub max_zoom: f32,
     /// The centre in world px and the pointer when a drag took hold.
     grab: Option<(f64, f64, Point)>,
-    /// Where the pointer of a drag was last, and how fast it went (px a frame, smoothed).
+    /// Where the pointer of a drag was last; how far it went since the frame clock last ran;
+    /// how long ago it last went anywhere (s); and how fast it went then (px a second,
+    /// smoothed). The clock runs while the drag is held ([`MapView::step`]).
     trail: Option<Point>,
+    went: (f32, f32),
+    still: f32,
     pace: (f32, f32),
     /// A zoom on its way, and the pan a released drag carries on with (px a second).
     glide: Option<Glide>,
@@ -133,6 +136,8 @@ const GLIDE_RATE: f32 = 14.0;
 const FLING_DRAG: f32 = 4.5;
 /// A fling slower than this (px a second) stops.
 const FLING_REST: f32 = 24.0;
+/// A drag held still this long (s) before it is let go does not fling.
+const FLING_PAUSE: f32 = 0.05;
 
 impl MapView {
     /// A view of `center` at `zoom`, zooming from 0 to 19.
@@ -144,6 +149,8 @@ impl MapView {
             max_zoom: 19.0,
             grab: None,
             trail: None,
+            went: (0.0, 0.0),
+            still: 0.0,
             pace: (0.0, 0.0),
             glide: None,
             fling: (0.0, 0.0),
@@ -182,9 +189,10 @@ impl MapView {
         });
     }
 
-    /// Whether a zoom glides or a fling carries the map on: [`MapView::step`] is due.
+    /// Whether a zoom glides, a fling carries the map on or a drag is held (its speed is
+    /// measured by the clock): [`MapView::step`] is due.
     pub fn moving(&self) -> bool {
-        self.glide.is_some() || self.fling != (0.0, 0.0)
+        self.glide.is_some() || self.fling != (0.0, 0.0) || self.grab.is_some()
     }
 
     /// Ends a glide or a fling where it is.
@@ -193,15 +201,30 @@ impl MapView {
         self.fling = (0.0, 0.0);
     }
 
-    /// Moves a glide or a fling on by `dt` seconds.
+    /// Moves a glide or a fling on by `dt` seconds, and measures a drag's speed over them.
     pub fn step(&mut self, dt: f32) {
+        if dt <= 0.0 {
+            return;
+        }
+        if self.grab.is_some() {
+            self.still += dt;
+            if self.went != (0.0, 0.0) {
+                // The speed over the time since the pointer last went anywhere, whatever the
+                // rate it reports at.
+                let v = (self.went.0 / self.still, self.went.1 / self.still);
+                self.pace = (0.6 * v.0 + 0.4 * self.pace.0, 0.6 * v.1 + 0.4 * self.pace.1);
+                self.went = (0.0, 0.0);
+                self.still = 0.0;
+            }
+        }
         let k = 1.0 - (-dt * GLIDE_RATE).exp();
         if let Some(g) = self.glide {
             self.glide = match g.to {
                 GlideTo::About(at, size) => {
+                    // The last step lands on the zoom itself.
                     let left = g.zoom - self.zoom;
-                    let last = left.abs() < 0.004;
-                    self.zoom_at(if last { left } else { left * k }, at, size);
+                    let last = (left * (1.0 - k)).abs() < 0.004;
+                    self.zoom_about(if last { g.zoom } else { self.zoom + left * k }, at, size);
                     (!last).then_some(g)
                 }
                 GlideTo::Centre {
@@ -210,7 +233,7 @@ impl MapView {
                     goal,
                     done,
                 } => {
-                    let done = if 1.0 - done < 0.002 {
+                    let done = if (1.0 - done) * (1.0 - k) < 0.002 {
                         1.0
                     } else {
                         done + (1.0 - done) * k
@@ -261,9 +284,14 @@ impl MapView {
     /// Zooms by `levels` (positive in) keeping the point under `at` (from the top left of a map
     /// of `size`) where it is on the screen.
     pub fn zoom_at(&mut self, levels: f32, at: Point, size: Size) {
+        self.zoom_about(self.zoom + levels, at, size);
+    }
+
+    /// Goes to `zoom`, held to the range, keeping the point under `at` where it is.
+    fn zoom_about(&mut self, zoom: f32, at: Point, size: Size) {
         let under = self.unproject(at, size);
         let old = self.zoom;
-        self.zoom_to(self.zoom + levels);
+        self.zoom_to(zoom);
         if self.zoom == old {
             return;
         }
@@ -341,6 +369,8 @@ impl MapView {
                 let (x, y) = lonlat_to_px(self.center, self.zoom);
                 self.grab = Some((x, y, ev.at));
                 self.trail = Some(ev.at);
+                self.went = (0.0, 0.0);
+                self.still = 0.0;
                 self.pace = (0.0, 0.0);
             }
             DragPhase::Move => {
@@ -349,24 +379,23 @@ impl MapView {
                     self.center = px_to_lonlat(x - dx, y - dy, self.zoom);
                 }
                 if let Some(last) = self.trail.replace(ev.at) {
-                    let (px, py) = self.pace;
-                    self.pace = (
-                        0.6 * (ev.at.x - last.x) + 0.4 * px,
-                        0.6 * (ev.at.y - last.y) + 0.4 * py,
-                    );
+                    self.went.0 += ev.at.x - last.x;
+                    self.went.1 += ev.at.y - last.y;
                 }
             }
             DragPhase::End => {
-                // Let go while moving, the map carries on the way it went and slows.
-                let (px, py) = self.pace;
-                let v = (px * 60.0, py * 60.0);
-                self.fling = if v.0.hypot(v.1) > FLING_REST * 4.0 {
+                // Let go while moving, the map carries on the way it went and slows; held
+                // still a moment first, it stays.
+                let moving = self.went != (0.0, 0.0) || self.still < FLING_PAUSE;
+                let v = self.pace;
+                self.fling = if moving && v.0.hypot(v.1) > FLING_REST * 4.0 {
                     (v.0.clamp(-4000.0, 4000.0), v.1.clamp(-4000.0, 4000.0))
                 } else {
                     (0.0, 0.0)
                 };
                 self.grab = None;
                 self.trail = None;
+                self.went = (0.0, 0.0);
             }
         }
     }
@@ -743,25 +772,33 @@ impl<S: 'static> TileMap<S> {
                 .as_ref()
                 .is_some_and(|p| matches!(cx.picture(p), PictureState::Ready { .. }));
             let name = format!("{k}:tile:{}/{}/{}:{copy}", id.z, id.x, id.y);
-            let mut cell = el().absolute().left(r.x).top(r.y).size(r.w, r.h).clip();
-            // The coarser tile lies under the tile even once it is ready, so a tile that fades
-            // in (decoded, or one zoom level for another) fades in over the same ground.
-            if let Some((anc, depth)) = self.ancestor(cx, id) {
+            let mut cell = el()
+                .key(format!("{name}:at"))
+                .absolute()
+                .left(r.x)
+                .top(r.y)
+                .size(r.w, r.h)
+                .clip();
+            // Until the tile is ready, the nearest coarser tile that is lies under it, larger.
+            // Once it is, that one stays for as long as the tile takes to fade in over it (a
+            // tile decoded, or one zoom level for another), and goes.
+            if !ready && let Some((anc, depth, picture)) = self.ancestor(cx, id) {
                 let span = (1u32 << depth) as f32;
                 let (ox, oy) = (
                     (id.x - (anc.x << depth)) as f32,
                     (id.y - (anc.y << depth)) as f32,
                 );
-                if let Some(p) = self.tiles.as_ref().and_then(|f| f(anc)) {
-                    cell = cell.child(
-                        image(&p)
-                            .fit(ImageFit::Fill)
-                            .absolute()
-                            .left(-ox * r.w)
-                            .top(-oy * r.h)
-                            .size(r.w * span, r.h * span),
-                    );
-                }
+                cell = cell.child(
+                    image(&picture)
+                        .key(format!("{name}:under"))
+                        .fit(ImageFit::Fill)
+                        .absolute()
+                        .left(-ox * r.w)
+                        .top(-oy * r.h)
+                        .size(r.w * span, r.h * span)
+                        // Keep the layer opaque to the eye until the new tile is in.
+                        .exit(Transition::new(quick(t)).opacity(1.0 - f32::EPSILON)),
+                );
             }
             match pic {
                 Some(p) => {
@@ -769,6 +806,7 @@ impl<S: 'static> TileMap<S> {
                     let tile = image(&p)
                         .fit(ImageFit::Fill)
                         .absolute()
+                        .z_index(1)
                         .left(0.0)
                         .top(0.0)
                         .size(r.w, r.h);
@@ -840,14 +878,14 @@ impl<S: 'static> TileMap<S> {
                 .child(layer),
         );
 
-        // While a zoom glides or a fling carries on, a frame clock moves it; it is gone when
-        // the map is still.
+        // While a zoom glides, a fling carries on or a drag is held, a frame clock moves it; it
+        // is gone when the map is still.
         if view.moving() {
             map = map.child(
                 el().key(format!("{k}:tick"))
                     .absolute()
                     .size(0.0, 0.0)
-                    .on_interval_with(1.0 / 60.0, move |s, _| get(s).step(1.0 / 60.0)),
+                    .on_interval_with(1.0 / 60.0, move |s, a| get(s).step(a.elapsed())),
             );
         }
 
@@ -995,75 +1033,37 @@ impl<S: 'static> TileMap<S> {
             );
         }
 
-        // The chosen pin's card stands over the map above it (below it near the top), within
-        // the map's sides.
+        // The chosen pin's popup: an overlay against the pin, which a press anywhere else or
+        // Escape closes, the focus going into it.
+        let mut root = col().w(size.w).child(map);
         if let Some(pin) = popup_pin {
-            let at = view.project(pin.coord, size);
-            let w = 240.0f32.min(size.w - 16.0);
-            let mut head = row().w_full().gap(t.spacing.s2).align(Align::Start).child(
-                Text::new(pin.label.clone())
-                    .size(TypeSize::Sm)
-                    .weight(TypeWeight::Semibold)
-                    .build(cx)
-                    .min_w(0.0)
-                    .grow(1.0),
-            );
-            if let Some(words) = self.close_label {
-                let f = self.on_select.clone();
-                head = head.child(
-                    IconButton::new(format!("{k}:popup:close"), words, Builtin::Close)
-                        .size(ButtonSize::XSmall)
-                        .on_press(move |s, a| {
-                            if let Some(f) = &f {
-                                f(s, a, None);
-                            }
-                        })
-                        .build(cx),
-                );
-            }
-            let mut card = col()
-                .key(format!("{k}:popup"))
-                .role(Role::Dialog)
-                .label(pin.label.clone())
-                .absolute()
-                .left((at.x - w * 0.5).clamp(8.0, size.w - w - 8.0))
-                .w(w)
-                .pad(t.spacing.s3)
-                .gap(4.0)
-                .child(head);
-            card = if at.y > size.h * 0.45 {
-                card.bottom(size.h - at.y + 16.0)
-            } else {
-                card.top(at.y + 16.0)
-            };
+            let mut pop = Popover::new(
+                format!("{k}:popup"),
+                format!("{k}:pin:{}", pin.id),
+                pin.label.clone(),
+            )
+            .width(240.0);
             if let Some(m) = &pin.metric {
-                card = card.child(
-                    Text::new(m.clone())
-                        .size(TypeSize::Xs)
-                        .ink(TextInk::Muted)
-                        .build(cx)
-                        .tabular_nums(),
-                );
+                pop = pop.description(m.clone());
+            }
+            if let Some(words) = self.close_label {
+                pop = pop.close_label(words);
+            }
+            if let Some(f) = &self.on_select {
+                let f = Rc::clone(f);
+                pop = pop.on_dismiss(move |s, a| f(s, a, None));
             }
             if let Some(content) = &self.popup {
-                card = card.child(content(pin));
+                pop = pop.child(content(pin));
             }
-            // The overlay's own surface and motion; it stands in the map, which clips it.
-            map = map.child(
-                card.fill(c.raised)
-                    .border(1.0, overlay_border(t))
-                    .radius(t.radii.medium)
-                    .enter(popover_enter(t))
-                    .exit(popover_exit(t)),
-            );
+            root = root.child(pop.build(cx));
         }
-
-        col().w(size.w).child(map)
+        root
     }
 
     /// The nearest tile above `id` (at most 6 levels up) whose picture is decoded, and how many
     /// levels up it is.
-    fn ancestor(&self, cx: &Cx, id: TileId) -> Option<(TileId, u8)> {
+    fn ancestor(&self, cx: &Cx, id: TileId) -> Option<(TileId, u8, Picture)> {
         let f = self.tiles.as_ref()?;
         let mut cur = id;
         for depth in 1..=6u8 {
@@ -1071,7 +1071,7 @@ impl<S: 'static> TileMap<S> {
             if let Some(p) = f(cur)
                 && matches!(cx.picture(&p), PictureState::Ready { .. })
             {
-                return Some((cur, depth));
+                return Some((cur, depth, p));
             }
         }
         None
@@ -1219,7 +1219,7 @@ mod tests {
             frames += 1;
             assert!(frames < 120, "a glide ends within two seconds");
         }
-        assert!(close(v.zoom, 6.0));
+        assert_eq!(v.zoom, 6.0, "it lands on the zoom itself");
         assert!(frames > 3, "it took a few frames, not one");
     }
 
@@ -1238,38 +1238,54 @@ mod tests {
         assert!(close(v.zoom, goal.zoom));
         assert!(close(v.center.lat, goal.center.lat) && close(v.center.lon, goal.center.lon));
         v.glide_zoom(2.0, Point::new(10.0, 10.0), size);
-        let drag = |phase, x: f32| DragEvent {
+        v.handle_drag(drag(DragPhase::Start, 0.0));
+        v.handle_drag(drag(DragPhase::End, 0.0));
+        assert!(
+            !v.moving(),
+            "the glide stopped, and a drag that went nowhere flings nothing"
+        );
+    }
+
+    fn drag(phase: DragPhase, x: f32) -> DragEvent {
+        DragEvent {
             phase,
             dx: x,
             dy: 0.0,
             at: Point::new(100.0 + x, 100.0),
-            size,
+            size: Size::new(400.0, 300.0),
             rtl: false,
-        };
+        }
+    }
+
+    /// A drag east at `speed` px a second for a fifth of a second, the pointer reporting
+    /// `rate` times a second and the clock running at 60 Hz, then still for `pause` seconds.
+    fn dragged(speed: f32, rate: u32, pause: f32) -> MapView {
+        let mut v = MapView::new(GeoPoint::new(0.0, 0.0), 3.0);
         v.handle_drag(drag(DragPhase::Start, 0.0));
-        assert!(!v.moving());
+        let (mut t, mut tick, mut x) = (0.0f32, 0.0f32, 0.0f32);
+        while t < 0.2 {
+            t += 1.0 / rate as f32;
+            x = speed * t;
+            v.handle_drag(drag(DragPhase::Move, x));
+            while tick + 1.0 / 60.0 <= t + 1e-4 {
+                tick += 1.0 / 60.0;
+                v.step(1.0 / 60.0);
+            }
+        }
+        let mut held = 0.0;
+        while held < pause {
+            held += 1.0 / 60.0;
+            v.step(1.0 / 60.0);
+        }
+        v.handle_drag(drag(DragPhase::End, x));
+        v
     }
 
     #[test]
     fn a_drag_let_go_while_moving_carries_on_and_slows_to_a_stop() {
-        let size = Size::new(400.0, 300.0);
-        let mut v = MapView::new(GeoPoint::new(0.0, 0.0), 3.0);
-        let drag = |phase, x: f32| DragEvent {
-            phase,
-            dx: x,
-            dy: 0.0,
-            at: Point::new(100.0 + x, 100.0),
-            size,
-            rtl: false,
-        };
-        v.handle_drag(drag(DragPhase::Start, 0.0));
-        for i in 1..=6 {
-            v.handle_drag(drag(DragPhase::Move, i as f32 * 12.0));
-        }
-        let held = v.center;
-        v.handle_drag(drag(DragPhase::End, 72.0));
+        let mut v = dragged(720.0, 60, 0.0);
         assert!(v.moving());
-        let mut last = held.lon;
+        let mut last = v.center.lon;
         let mut frames = 0;
         while v.moving() {
             v.step(1.0 / 60.0);
@@ -1280,15 +1296,25 @@ mod tests {
             assert!(frames < 600);
         }
         assert!(frames > 10);
-        // A drag that stops before it is let go does not fling.
-        let mut v = MapView::new(GeoPoint::new(0.0, 0.0), 3.0);
-        v.handle_drag(drag(DragPhase::Start, 0.0));
-        v.handle_drag(drag(DragPhase::Move, 40.0));
-        for _ in 0..6 {
-            v.handle_drag(drag(DragPhase::Move, 40.0));
+    }
+
+    #[test]
+    fn a_fling_goes_as_fast_as_the_drag_whatever_rate_the_pointer_reports_at() {
+        for rate in [60, 120, 240] {
+            let v = dragged(720.0, rate, 0.0);
+            assert!(
+                (v.fling.0 - 720.0).abs() < 72.0 && v.fling.1 == 0.0,
+                "{rate} Hz: {:?}",
+                v.fling
+            );
         }
-        v.handle_drag(drag(DragPhase::End, 40.0));
-        assert!(!v.moving());
+    }
+
+    #[test]
+    fn a_drag_held_still_before_it_is_let_go_does_not_fling() {
+        assert!(dragged(720.0, 60, 0.02).moving(), "a moment is not a pause");
+        assert!(!dragged(720.0, 60, 0.1).moving());
+        assert!(!dragged(720.0, 120, 0.1).moving());
     }
 
     #[test]

@@ -87,6 +87,8 @@ fn near_pins_are_a_bubble_that_zooms_onto_them() {
     );
     assert!(rt.rect_of("map:pin:sydney").is_some());
     assert!(rt.press_key("map:cluster:paris"));
+    // It glides there.
+    rt.advance(1.0);
     let v = &rt.state().view;
     assert!(v.zoom >= 3.0, "zoomed in to {}", v.zoom);
     assert!(rt.rect_of("map:pin:paris").is_some() && rt.rect_of("map:pin:lyon").is_some());
@@ -139,8 +141,53 @@ fn dragging_pans_and_cmd_wheel_zooms_about_the_pointer() {
 fn the_zoom_buttons_step_a_level() {
     let mut rt = app(2.0);
     assert!(rt.press_key("map:zoom-in"));
+    rt.advance(1.0);
     assert_eq!(rt.state().view.zoom, 3.0);
     assert!(rt.press_key("map:zoom-out"));
     assert!(rt.press_key("map:zoom-out"));
+    rt.advance(1.0);
     assert_eq!(rt.state().view.zoom, 1.0);
+}
+
+#[test]
+fn a_zoom_glides_over_a_few_frames_and_lands_on_its_level_then_the_clock_stops() {
+    let mut rt = app(2.0);
+    assert!(rt.press_key("map:zoom-in"));
+    rt.advance(1.0 / 30.0);
+    let z = rt.state().view.zoom;
+    assert!(z > 2.0 && z < 3.0, "on its way: {z}");
+    rt.advance(1.0);
+    assert_eq!(rt.state().view.zoom, 3.0);
+    assert!(!rt.state().view.moving());
+    assert!(
+        rt.rect_of("map:tick").is_none(),
+        "no clock once it is still"
+    );
+}
+
+#[test]
+fn with_reduced_motion_the_zoom_jumps() {
+    let mut rt = app(2.0);
+    rt.set_reduced_motion(true);
+    assert!(rt.press_key("map:zoom-in"));
+    assert_eq!(rt.state().view.zoom, 3.0);
+}
+
+#[test]
+fn a_press_outside_the_popup_closes_it_and_the_focus_goes_into_it() {
+    let mut rt = app(2.0);
+    assert!(rt.press_key("map:pin:sydney"));
+    rt.advance(0.5);
+    assert!(rt.rect_of("map:popup").is_some());
+    assert!(
+        rt.focused()
+            .is_some_and(|k| k.as_str().starts_with("map:popup")),
+        "{:?}",
+        rt.focused()
+    );
+    // A press on the map, away from the popup.
+    let m = rect(&mut rt, "map");
+    rt.pointer_down(m.x + 20.0, m.y + m.h - 20.0);
+    rt.pointer_up(m.x + 20.0, m.y + m.h - 20.0);
+    assert_eq!(rt.state().selected, None);
 }

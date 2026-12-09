@@ -125,7 +125,7 @@ proxy.send(move |s: &mut App, _| s.live.finished(id, ok));"#,
             .note("The gallery fetches two tiles at a time, as the OSM tile usage policy asks, and keeps them in the person's cache directory (weft-kit-gallery/tiles under ~/Library/Caches, %LOCALAPPDATA%, or $XDG_CACHE_HOME or ~/.cache). A fetch that fails (offline, no curl, an HTTP error) leaves the coarser tile and is tried again after 5 s, then 10 s, up to 5 min.")
             .note("Scripts and snapshots stay on the bundled tiles, so their pictures never depend on the network; WEFT_GALLERY_OFFLINE=1 keeps a window offline too.")
             .note("Drag pans, and a drag let go while moving carries on and slows. The buttons, + / - and a bubble zoom in a glide; Cmd or Ctrl with the wheel zooms about the pointer.")
-            .note("A tile fades in over the coarser one beneath it, whether it was just decoded or the zoom changed level; the chosen pin's card stands over the map.")
+            .note("Coarser tiles stay visible until the new tiles fade in. Press outside a pin's popup or use Escape to close it.")
             .note("Pins close together gather into a bubble; pressing it zooms onto them.")
             .note("Map data © OpenStreetMap contributors, under the ODbL; the attribution must stay visible."),
         )
