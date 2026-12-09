@@ -567,7 +567,6 @@ impl<S: 'static> OrgChart<S> {
                     .role(Role::Button)
                     .label(toggle_label)
                     .expanded(!item.collapsed)
-                    .press(t, Press::Compact)
                     .absolute()
                     .left(pill_x)
                     .top(pill_y)

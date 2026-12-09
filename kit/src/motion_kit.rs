@@ -690,8 +690,8 @@ impl<S: 'static> CardStack<S> {
                 if let Some(on_ch) = self.on_change.clone() {
                     layer = pressable(
                         t,
+                        // Keyed per card by `switch_in`, so each new front card plays in.
                         layer
-                            .key(format!("{k}-front"))
                             .role(Role::Button)
                             .press(t, Press::Standard)
                             .label(format!("Cycle card {}", card.title))

@@ -161,6 +161,7 @@ impl<S: 'static> TabGroups<S> {
                         .key(format!("{}:grp:{}", self.key, spec.id))
                         .tone(spec.tone)
                         .size(TagSize::Large)
+                        .expanded(!spec.collapsed)
                         .icon(if spec.collapsed {
                             Builtin::ChevronRight
                         } else {
@@ -174,7 +175,6 @@ impl<S: 'static> TabGroups<S> {
                     let gpill = gpill
                         .build(cx)
                         .label(format!("Toggle group {}", spec.label))
-                        .expanded(!spec.collapsed)
                         .margin_edges(weft::Edges {
                             top: 0.0,
                             right: 0.0,

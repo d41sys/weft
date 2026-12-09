@@ -6,7 +6,7 @@ use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, el, icon, row};
 
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::look::{Action, Press, Pressing, held, hover, pressable, quick};
+use crate::look::{Action, Press, Pressing, held, hover, pressable};
 use crate::status_indicator::{StatusIndicator, StatusSize};
 use crate::typography::{Text, TextInk, TypeSize};
 
@@ -108,7 +108,6 @@ impl<S: 'static> StatusBarItem<S> {
                     .hover_fill(hover(t))
                     .pressed_fill(held(t))
                     .press(t, Press::Standard)
-                    .animate(quick(t))
                     .on_press_with(move |s, a| f(s, a)),
                 false,
             )

@@ -186,6 +186,7 @@ pub struct Transition {
     pub(crate) opacity: f32,
     pub(crate) offset: Point,
     pub(crate) scale: f32,
+    pub(crate) along_line: bool,
 }
 
 impl Transition {
@@ -196,6 +197,7 @@ impl Transition {
             opacity: 1.0,
             offset: Point::ZERO,
             scale: 1.0,
+            along_line: false,
         }
     }
 
@@ -219,6 +221,14 @@ impl Transition {
     /// The scale, about the centre, while away.
     pub fn scale(mut self, scale: f32) -> Transition {
         self.scale = scale;
+        self
+    }
+
+    /// The x of the offset runs along the line, from the start side to the end side: an element
+    /// laid out right to left is offset the other way (a slide from the end side comes from the
+    /// left there).
+    pub fn along_line(mut self) -> Transition {
+        self.along_line = true;
         self
     }
 }
@@ -669,12 +679,18 @@ impl Away {
         scale: 1.0,
     };
 
-    /// The look `t` names. Under reduced motion only the fade is kept: an element that comes
-    /// or goes stays where it is, at its size.
-    pub fn of(t: &Transition, reduced: bool) -> Away {
+    /// The look `t` names, for an element laid out right to left when `rtl`. Under reduced
+    /// motion only the fade is kept: an element that comes or goes stays where it is, at its
+    /// size.
+    pub fn of(t: &Transition, reduced: bool, rtl: bool) -> Away {
+        let flip = if t.along_line && rtl { -1.0 } else { 1.0 };
         Away {
             opacity: t.opacity.clamp(0.0, 1.0),
-            offset: if reduced { Point::ZERO } else { t.offset },
+            offset: if reduced {
+                Point::ZERO
+            } else {
+                Point::new(t.offset.x * flip, t.offset.y)
+            },
             scale: if reduced { 1.0 } else { t.scale.max(0.0) },
         }
     }

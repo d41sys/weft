@@ -1304,12 +1304,13 @@ impl<S: 'static> SpeedDial<S> {
         let mut fab = IconButton::new(format!("{}:fab", self.key), "Quick actions", Builtin::Plus)
             .variant(ButtonVariant::Primary)
             .size(ButtonSize::Large)
+            .expanded(self.open)
             .turn(if self.open { 45.0 } else { 0.0 });
         if let Some(cb) = self.on_toggle {
             fab = fab.on_press(move |s, a| cb(s, a));
         }
 
-        stack.child(fab.build(cx).expanded(self.open).radius(t.radii.pill))
+        stack.child(fab.build(cx).radius(t.radii.pill))
     }
 }
 

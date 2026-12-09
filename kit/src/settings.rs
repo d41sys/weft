@@ -14,7 +14,7 @@ use crate::breakpoint::{Breakpoint, Layout};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::{Axis, Choice, Tone, key_move, reach};
 use crate::divider::Divider;
-use crate::look::{Handler, Press, Pressing, pressable, quick, tone_ink};
+use crate::look::{Handler, Press, Pressing, pressable, tone_ink};
 use crate::save_bar::ContextualSaveBar;
 
 /// One row inside a [`SettingsCard`]: a label + optional hint on the left and a control on the
@@ -428,7 +428,6 @@ impl<S: 'static> SwatchPicker<S> {
                 )
                 .hover_border(if active { c.text_strong } else { c.line_strong })
                 .press(t, Press::Compact)
-                .animate(quick(t))
                 .child(
                     el().size(self.size, self.size)
                         .radius(t.radii.pill)

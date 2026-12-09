@@ -245,16 +245,36 @@ fn the_arrows_of_a_scroller_page_through_it_and_grey_at_the_ends() {
         "nothing is before the start"
     );
     press(&mut rt, "s:next");
-    rt.frame();
-    let (x, _) = rt.scroll_offset("s:track").unwrap();
     let view = rect(&mut rt, "s:track").w;
+    // The step glides: on its way a frame in, at the page once it settles.
+    rt.advance(1.0 / 60.0);
+    rt.frame();
+    let (on_the_way, _) = rt.scroll_offset("s:track").unwrap();
+    assert!(
+        on_the_way > 0.0 && on_the_way < view * 0.5,
+        "the strip glides to the page: {on_the_way} a frame in"
+    );
+    settle(&mut rt);
+    let (x, _) = rt.scroll_offset("s:track").unwrap();
     assert!(
         x > view * 0.5 && x <= view + 1.0,
         "a page is about a view: moved {x} in a view of {view}"
     );
     press(&mut rt, "s:prev");
-    rt.frame();
+    settle(&mut rt);
     assert_eq!(rt.scroll_offset("s:track").unwrap().0, 0.0, "and back");
+}
+
+/// Runs the frames until nothing moves.
+fn settle<S: 'static>(rt: &mut Runtime<S>) {
+    for _ in 0..240 {
+        rt.advance(1.0 / 60.0);
+        rt.frame();
+        if !rt.is_animating() {
+            return;
+        }
+    }
+    panic!("still moving after 4 s");
 }
 
 #[test]
