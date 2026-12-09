@@ -324,7 +324,7 @@ generic @0,0,1100,900 hov
            generic @526,319,12,12
            generic @526,334,12,12
            generic @526,349,12,12
-        generic @301,369,758,14 hov
+        generic @301,369,758,14
          generic @301,376,628.85,0
          text @933.85,369,24.25,14 t="Less"
          generic @962.1,371,10,10

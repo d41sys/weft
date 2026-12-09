@@ -184,14 +184,18 @@ generic @0,0,1100,900
           image #dashboard:line @316,396,397.53,226 lb="Throughput"
            generic @329,409,371.53,200
             list #dashboard:line:legend @329,409,371.53,16
-             listitem #dashboard:line:legend:0 @329,409,99.93,16 lb="Requests (k)"
+             listitem #dashboard:line:legend:0 @329,409,108.53,16 lb="Requests (k)"
               generic @329,413,8,8
               text @343,409,66.07,16 t="Requests (k)"
-              text @415.07,409,13.86,16 t="96"
-             listitem #dashboard:line:legend:1 @440.93,409,95.98,16 lb="GPU hits (k)"
-              generic @440.93,413,8,8
-              text @454.93,409,62.57,16 t="GPU hits (k)"
-              text @523.5,409,13.41,16 t="52"
+              generic @415.07,409,22.46,16
+               generic @415.07,409,22.46,16
+                text @423.67,409,13.86,16 t="96"
+             listitem #dashboard:line:legend:1 @449.53,409,105.03,16 lb="GPU hits (k)"
+              generic @449.53,413,8,8
+              text @463.53,409,62.57,16 t="GPU hits (k)"
+              generic @532.1,409,22.46,16
+               generic @532.1,409,22.46,16
+                text @541.15,409,13.41,16 t="52"
             generic @329,433,371.53,148
              generic @329,433,22.46,148
               text @329,567,22.46,14 t="20"
@@ -205,10 +209,10 @@ generic @0,0,1100,900
               generic @359.46,507,341.07,1
               generic @359.46,473,341.07,1
               generic @359.46,439,341.07,1
-              image #dashboard:line:area:0:1 @359.46,433,341.07,148 deco trim_end=1 trim_start=0
-              image #dashboard:line:line:0:1 @359.46,433,341.07,148 deco trim_end=1 trim_start=0
-              image #dashboard:line:area:1:1 @359.46,433,341.07,148 deco trim_end=1 trim_start=0
-              image #dashboard:line:line:1:1 @359.46,433,341.07,148 deco trim_end=1 trim_start=0
+              image #dashboard:line:area:0:Smooth @359.46,433,341.07,148 deco trim_end=1 trim_start=0
+              image #dashboard:line:line:0:Smooth @359.46,433,341.07,148 deco trim_end=1 trim_start=0
+              image #dashboard:line:area:1:Smooth @359.46,433,341.07,148 deco trim_end=1 trim_start=0
+              image #dashboard:line:line:1:Smooth @359.46,433,341.07,148 deco trim_end=1 trim_start=0
               generic #dashboard:line:end:0 @697.03,442.3,7,7
               generic #dashboard:line:end:1 @697.03,517.1,7,7
             generic @329,589,371.53,20

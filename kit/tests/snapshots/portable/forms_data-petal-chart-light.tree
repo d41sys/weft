@@ -215,27 +215,27 @@ generic @0,0,1100,900
             text @392.82,365.5,66.37,21 t="0.61 ms"
             text @404.58,388.5,42.83,14 t="Shaders"
          listbox @558,289,484,190
-          option #petal-chart-demo-leg-0 @558,289,484,30 lb="Layout: 0.34 ms" tab
+          option #petal-chart-demo-leg-0 @558,289,484,30 lb="Layout: 0.34 ms"
            generic @568,300,8,8
            text @586,296,393.4,16 t="Layout"
            text @989.4,297,42.6,14 t="0.34 ms"
-          option #petal-chart-demo-leg-1 @558,321,484,30 lb="Text: 0.52 ms" tab
+          option #petal-chart-demo-leg-1 @558,321,484,30 lb="Text: 0.52 ms"
            generic @568,332,8,8
            text @586,328,393.98,16 t="Text"
            text @989.98,329,42.02,14 t="0.52 ms"
-          option #petal-chart-demo-leg-2 @558,353,484,30 lb="Shaders: 0.61 ms" tab
+          option #petal-chart-demo-leg-2 @558,353,484,30 lb="Shaders: 0.61 ms" foc tab
            generic @568,364,8,8
            text @586,360,395.44,16 t="Shaders"
            text @991.44,361,40.56,14 t="0.61 ms"
-          option #petal-chart-demo-leg-3 @558,385,484,30 lb="Input: 0.14 ms" tab
+          option #petal-chart-demo-leg-3 @558,385,484,30 lb="Input: 0.14 ms"
            generic @568,396,8,8
            text @586,392,396.42,16 t="Input"
            text @992.42,393,39.58,14 t="0.14 ms"
-          option #petal-chart-demo-leg-4 @558,417,484,30 lb="Audio: 0.88 ms" tab
+          option #petal-chart-demo-leg-4 @558,417,484,30 lb="Audio: 0.88 ms"
            generic @568,428,8,8
            text @586,424,393.65,16 t="Audio"
            text @989.65,425,42.35,14 t="0.88 ms"
-          option #petal-chart-demo-leg-5 @558,449,484,30 lb="Idle: 0.00 ms" tab
+          option #petal-chart-demo-leg-5 @558,449,484,30 lb="Idle: 0.00 ms"
            generic @568,460,8,8
            text @586,456,393.33,16 t="Idle"
            text @989.33,457,42.67,14 t="0.00 ms"

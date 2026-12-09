@@ -6,9 +6,9 @@ use weft_kit::{
     BarChart, BarPoint, Button, ButtonSize, ButtonVariant, CalendarEvent, CalendarLabels,
     CalendarSchedule, Candle, CandlestickChart, ContributionCalendar, DivergingBars, DivergingItem,
     FunnelChart, FunnelStage, GanttChart, GanttTask, Heatmap, HeatmapRow, LineBarChart,
-    LineBarPoint, LineChart, LineSeries, PieChart, PieLabels, PieSlice, RadarChart, RadarSeries,
-    Segmented, StackedBar, StackedBarChart, StackedSeries, Tone, Treemap, TreemapTile,
-    toggle_hidden,
+    LineBarPoint, LineChart, LineSeries, LineSpan, PieChart, PieLabels, PieSlice, RadarChart,
+    RadarSeries, Segmented, StackedBar, StackedBarChart, StackedSeries, Tone, Treemap, TreemapTile,
+    ValueFormat, toggle_hidden,
 };
 
 use super::{st, variants};
@@ -230,6 +230,87 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
     .on_select(|s: &mut App, _, idx| say(s, "line-chart", format!("Selected point {idx}")))
     .build(cx);
     let t = cx.theme();
+    let c = &t.colors;
+    // A day of solar output in kW, hour by hour: the forecast with its P10–P90 interval, and
+    // what was measured up to 15:00 (the 09:00 reading is missing).
+    let hours: Vec<String> = (0..24).map(|h| format!("{h:02}:00")).collect();
+    let forecast: Vec<f64> = (0..24)
+        .map(|h| {
+            let x = (h as f64 - 13.0) / 3.4;
+            if (6..=20).contains(&h) {
+                (5.2 * (-x * x / 2.0).exp() * 100.0).round() / 100.0
+            } else {
+                0.0
+            }
+        })
+        .collect();
+    let actual: Vec<f64> = forecast
+        .iter()
+        .enumerate()
+        .map(|(h, f)| match h {
+            9 | 16.. => f64::NAN,
+            _ => (f * (1.0 + 0.14 * (h as f64 * 1.7).sin()) * 100.0).round() / 100.0,
+        })
+        .collect();
+    let error: Vec<f64> = actual.iter().zip(&forecast).map(|(a, f)| a - f).collect();
+    let p10: Vec<f64> = forecast.iter().map(|f| f * 0.72).collect();
+    let p90: Vec<f64> = forecast.iter().map(|f| f * 1.22).collect();
+    let forecast_chart = LineChart::new(
+        "line-chart-forecast",
+        "Solar output, forecast and measured",
+        [
+            LineSeries::new("Measured", actual)
+                .color(c.accent)
+                .unit("kW"),
+            LineSeries::new("Forecast", forecast)
+                .color(c.warning)
+                .dashed(true)
+                .unit("kW"),
+            LineSeries::new("P10–P90", p90)
+                .band(p10)
+                .color(c.warning)
+                .unit("kW"),
+            LineSeries::new("Error", error)
+                .bars(true)
+                .color(c.success)
+                .negative_color(c.danger)
+                .format(ValueFormat::Number(2))
+                .unit("kW"),
+        ],
+    )
+    .title("Solar output")
+    .description("Today, hourly")
+    .value_format(ValueFormat::Number(1))
+    .x_labels(hours.clone())
+    .span(LineSpan::new(0, 12, "Training").color(c.text_muted))
+    .span(LineSpan::new(12, 15, "Test"))
+    .reference(6.0, "Export limit")
+    .height(240.0)
+    .hidden(d.forecast_hidden.iter().copied())
+    .on_toggle(|s: &mut App, _, i| toggle_hidden(&mut st(s).forecast_hidden, i))
+    .active(d.forecast_hover)
+    .on_hover(|s: &mut App, _, idx| st(s).forecast_hover = idx)
+    .build(cx);
+    let prices = [
+        0.212, 0.198, 0.187, 0.181, 0.184, 0.203, 0.246, 0.291, 0.274, 0.231, 0.189, 0.152, 0.138,
+        0.141, 0.167, 0.205, 0.262, 0.316, 0.341, 0.307, 0.268, 0.241, 0.226, 0.219,
+    ];
+    let mean = prices.iter().sum::<f64>() / prices.len() as f64;
+    let price_chart = LineChart::new(
+        "line-chart-price-demo",
+        "Day-ahead price",
+        [LineSeries::new("Price", prices)
+            .unit("EUR/kWh")
+            .format(ValueFormat::Number(3))
+            .area(true)],
+    )
+    .x_labels(hours)
+    .stepped(true)
+    .reference((mean * 1000.0).round() / 1000.0, "Mean")
+    .height(180.0)
+    .active(d.price_hover)
+    .on_hover(|s: &mut App, _, idx| st(s).price_hover = idx)
+    .build(cx);
     DocPage::of("line-chart")
         .once_ui("data/lineChart")
         .example(
@@ -260,6 +341,45 @@ pub fn line_chart(s: &App, cx: &Cx) -> El<App> {
             .note("The crosshair glides between samples and the legend writes every series' value under it; idle, it writes the latest.")
             .note("Smooth curves never overshoot their values, so a peak stays a peak.")
             .note("With on_toggle each legend entry hides and shows its series; toggle_hidden flips one in a set."),
+        )
+        .example(
+            Example::new("line-chart-energy", "Forecast against measured", forecast_chart)
+                .description("A dashed forecast with its P10–P90 band, the measured line with a gap where a reading is missing, the error as bars, a training and a test window, and a limit.")
+                .code(
+                    r#"LineChart::new("solar", "Solar output, forecast and measured", [
+    LineSeries::new("Measured", measured).unit("kW"), // NaN leaves a gap
+    LineSeries::new("Forecast", forecast).dashed(true).unit("kW"),
+    LineSeries::new("P10–P90", p90).band(p10).unit("kW"),
+    LineSeries::new("Error", error)
+        .bars(true)
+        .negative_color(c.danger)
+        .format(ValueFormat::Number(2))
+        .unit("kW"),
+])
+.value_format(ValueFormat::Number(1))
+.x_labels(hours)
+.span(LineSpan::new(0, 12, "Training").color(c.text_muted))
+.span(LineSpan::new(12, 15, "Test"))
+.reference(6.0, "Export limit")
+.build(cx)"#,
+                )
+                .note("A value that is not a number is a gap: the line breaks there and the legend writes a dash.")
+                .note("Each legend value sits in a slot as wide as the series' widest value, so hovering never moves the legend.")
+                .note("The units of the shown series are named once above the value axis."),
+        )
+        .example(
+            Example::new("line-chart-price", "A format per series", price_chart)
+                .description("Prices in three places, stepped, against their mean.")
+                .code(
+                    r#"LineChart::new("price", "Day-ahead price", [
+    LineSeries::new("Price", prices)
+        .unit("EUR/kWh")
+        .format(ValueFormat::Number(3)),
+])
+.stepped(true)
+.reference(mean, "Mean")
+.build(cx)"#,
+                ),
         )
         .example(
             Example::new(

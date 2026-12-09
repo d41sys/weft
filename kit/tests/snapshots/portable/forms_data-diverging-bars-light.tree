@@ -215,8 +215,8 @@ generic @0,0,1100,900 hov
             generic @444,299,520,158
              generic @703.5,299,1,158
             generic @974,299,64,158
-           generic @314,299,732,158 hov
-            button #diverging-bars-demo:row-atlas @314,299,732,30 lb="Glyph atlas (Cache hit gain): +18.4%" tab
+           listbox @314,299,732,158 hov
+            option #diverging-bars-demo:row-atlas @314,299,732,30 lb="Glyph atlas (Cache hit gain): +18.4%"
              text @322,306,112,16 t="Glyph atlas"
              generic @444,303,520,22
               generic @444,305,258.5,18
@@ -225,7 +225,7 @@ generic @0,0,1100,900 hov
                generic @705.5,307,258.5,14
                generic @964,314,0,0
              text @974,307,64,14 t="+18.4%"
-            button #diverging-bars-demo:row-batch @314,331,732,30 lb="Draw batching (Fewer submits): +11.2%" tab
+            option #diverging-bars-demo:row-batch @314,331,732,30 lb="Draw batching (Fewer submits): +11.2%"
              text @322,338,112,16 t="Draw batching"
              generic @444,335,520,22
               generic @444,337,258.5,18
@@ -234,7 +234,7 @@ generic @0,0,1100,900 hov
                generic @705.5,339,157.35,14
                generic @862.85,346,101.15,0
              text @974,339,64,14 t="+11.2%"
-            button #diverging-bars-demo:row-blur @314,363,732,30 lb="Backdrop blur (Extra pass): -8.6%" hov tab
+            option #diverging-bars-demo:row-blur @314,363,732,30 lb="Backdrop blur (Extra pass): -8.6%" foc hov tab
              text @322,370,112,16 t="Backdrop blur"
              generic @444,367,520,22 hov
               generic @444,369,258.5,18 hov
@@ -243,7 +243,7 @@ generic @0,0,1100,900 hov
               generic @705.5,369,258.5,18
                generic @705.5,378,258.5,0
              text @974,371,64,14 t="-8.6%"
-            button #diverging-bars-demo:row-clip @314,395,732,30 lb="Clip stack (Tighter scissor): +5.4%" tab
+            option #diverging-bars-demo:row-clip @314,395,732,30 lb="Clip stack (Tighter scissor): +5.4%"
              text @322,402,112,16 t="Clip stack"
              generic @444,399,520,22
               generic @444,401,258.5,18
@@ -252,7 +252,7 @@ generic @0,0,1100,900 hov
                generic @705.5,403,75.86,14
                generic @781.36,410,182.64,0
              text @974,403,64,14 t="+5.4%"
-            button #diverging-bars-demo:row-video @314,427,732,30 lb="Video decode (4K frame copy): -14.2%" tab
+            option #diverging-bars-demo:row-video @314,427,732,30 lb="Video decode (4K frame copy): -14.2%"
              text @322,434,112,16 t="Video decode"
              generic @444,431,520,22
               generic @444,433,258.5,18
@@ -286,8 +286,8 @@ generic @0,0,1100,900 hov
            generic @444,683,520,94
             generic @703.5,683,1,94
            generic @974,683,64,94
-          generic @314,683,732,94
-           button #diverging-bars-ms:row-eu @314,683,732,30 lb="Frankfurt: -3 ms" tab
+          listbox @314,683,732,94
+           option #diverging-bars-ms:row-eu @314,683,732,30 lb="Frankfurt: -3 ms"
             text @322,690,112,16 t="Frankfurt"
             generic @444,687,520,22
              generic @444,689,258.5,18
@@ -296,7 +296,7 @@ generic @0,0,1100,900 hov
              generic @705.5,689,258.5,18
               generic @705.5,698,258.5,0
             text @974,691,64,14 t="-3 ms"
-           button #diverging-bars-ms:row-us @314,715,732,30 lb="Virginia: +1.5 ms" tab
+           option #diverging-bars-ms:row-us @314,715,732,30 lb="Virginia: +1.5 ms"
             text @322,722,112,16 t="Virginia"
             generic @444,719,520,22
              generic @444,721,258.5,18
@@ -305,7 +305,7 @@ generic @0,0,1100,900 hov
               generic @705.5,723,64.63,14
               generic @770.13,730,193.88,0
             text @974,723,64,14 t="+1.5 ms"
-           button #diverging-bars-ms:row-ap @314,747,732,30 lb="Singapore: +6 ms" tab
+           option #diverging-bars-ms:row-ap @314,747,732,30 lb="Singapore: +6 ms"
             text @322,754,112,16 t="Singapore"
             generic @444,751,520,22
              generic @444,753,258.5,18
