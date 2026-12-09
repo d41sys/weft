@@ -108,7 +108,7 @@ impl<S: 'static> Breadcrumb<S> {
             }
             let mut link = Link::new(format!("{key}:{i}"), crumb.label)
                 .variant(LinkVariant::Muted)
-                .underline(LinkUnderline::Hover)
+                .underline(LinkUnderline::None)
                 .size(TypeSize::Sm);
             if let Some(h) = &self.on_select {
                 let h = Rc::clone(h);
