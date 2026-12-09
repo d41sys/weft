@@ -1,11 +1,12 @@
 //! What every effect shares: the clock a timed effect runs on ([`FxClock`]), where the pointer
-//! is over an effect that follows it ([`FxPointer`]), the ambient time of an effect that loops,
-//! and the deterministic noise the effects scatter their pieces with.
+//! is over an effect that follows it ([`FxPointer`]), and the deterministic noise the effects
+//! scatter their pieces with.
 //!
 //! Nothing here asks for a frame by itself. A timed effect asks for one per display frame only
-//! while its clock runs (the timer is an `El::on_interval` the element has only then), an ambient
-//! one only while it plays (`Cx::phase`), and neither does under reduced motion, so a window
-//! whose effects are done or paused sleeps.
+//! while its clock runs and the element is in sight (the timer is an
+//! `El::on_visible_interval_with` the element has only then), an ambient one only while it plays
+//! and what it draws is in sight (`Cx::phased`), and neither does under reduced motion, so a
+//! window whose effects are done, paused or scrolled away sleeps.
 
 use std::rc::Rc;
 
@@ -131,7 +132,7 @@ pub(crate) fn drive<S: 'static>(
     if !(clock.is_running() || (autostart && clock.is_idle())) || cx.reduced_motion() {
         return el;
     }
-    el.on_interval_with(period.max(FRAME), move |s, a| {
+    el.on_visible_interval_with(period.max(FRAME), move |s, a| {
         let c = get(s);
         if c.is_idle() {
             c.start();

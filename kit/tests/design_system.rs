@@ -1311,7 +1311,11 @@ fn button_lacks_press(code: &str, pos: usize) -> bool {
     if pressed(chain) || chain.contains(".on_drag") {
         return false;
     }
-    if chain.contains(".scale(") && chain.contains("Press::") {
+    // A held state drawn as a press: the `Press::` is the `.scale(` argument itself.
+    let held_press = chain
+        .match_indices(".scale(")
+        .any(|(i, m)| expression_from(chain, i + m.len()).contains("Press::"));
+    if held_press {
         return false;
     }
     if LIST_ROWS.iter().any(|key| chain.contains(key)) {

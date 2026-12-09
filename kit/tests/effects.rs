@@ -371,3 +371,30 @@ fn a_matrix_wave_runs_once_and_sleeps_without_flicker() {
     assert!(rt.state().typing.is_done());
     assert_eq!(rt.timer_delay(), None);
 }
+
+#[test]
+fn an_autostart_typewriter_scrolled_out_of_view_asks_for_no_timer() {
+    fn below(s: &State, cx: &Cx) -> El<State> {
+        col().size(400.0, 300.0).child(
+            col()
+                .key("list")
+                .size(400.0, 300.0)
+                .scroll_y()
+                .child(weft::el().w(10.0).h(1000.0))
+                .child(
+                    TypeFx::new("type", ["Hello"])
+                        .bind(&s.typing, |s: &mut State| &mut s.typing)
+                        .build(cx),
+                ),
+        )
+    }
+    let mut rt = runtime(State::default(), below, false);
+    assert_eq!(rt.timer_delay(), None, "out of sight, it waits to be seen");
+    assert!(rt.state().typing.is_idle(), "and has not started");
+
+    assert!(rt.scroll_by("list", 0.0, 1000.0));
+    rt.frame();
+    assert!(rt.timer_delay().is_some(), "in sight, it starts");
+    run(&mut rt, 0.2);
+    assert!(rt.state().typing.is_running());
+}

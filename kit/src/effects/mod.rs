@@ -13,12 +13,14 @@
 //!
 //! - the renderer's: a value that loops (`Motion::repeat`) or springs to a new place, with no
 //!   view run per frame (drift, fall, twinkle, tilt, reveal, a sweep of light);
-//! - a bound [`FxClock`], advanced a frame at a time only while it runs (typing, counting,
-//!   settling letters, a wave, a burst, a turn);
-//! - the ambient phase, asked only while `playing` (a glitch, lightning).
+//! - a bound [`FxClock`], advanced only while it runs and the element is in sight
+//!   (`El::on_visible_interval_with`: typing, counting, settling letters, a wave, a burst, a
+//!   turn);
+//! - the ambient phase, asked only while `playing` and woken for only while what it draws is
+//!   in sight (`Cx::phased` with `El::phased`: a glitch, the rain's flicker, lightning).
 //!
-//! An ambient effect cannot see whether it is scrolled out of view: set `playing(false)` then,
-//! and the window sleeps.
+//! A loop on the renderer's clock cannot see whether it is scrolled out of view: set
+//! `playing(false)` then, and the window sleeps.
 
 mod blob;
 mod celebration;
