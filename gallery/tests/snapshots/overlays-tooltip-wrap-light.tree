@@ -66,7 +66,7 @@ generic @0,0,1100,760 hov
        button #menu-open @257,275,78.62,36 lb="Actions" tab
         text @273,285,46.62,16 t="Actions"
        combobox #fruit @347.62,275,200,36 lb="Cherry" foc tab
-        text @360.62,285,152,16 t="Cherry"
+        text @360.62,285.5,152,15 t="Cherry"
         image @520.62,286,14,14 deco
        text #last @559.62,285,59.99,16 t="Last: New"
       text @257,323,506.78,32 t="Arrow keys, Home and End move through the items, a letter finds one by its first letters, Enter presses it. The chords are those of the app's shortcuts."
