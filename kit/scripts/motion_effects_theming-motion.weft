@@ -18,6 +18,11 @@ tick 100
 press animation-stagger-replay
 settle
 expect animation-preset-0 w > 100
+# The mark slides to the chosen item and stretches to its width.
+press animation-switch:2
+settle
+expect animation-switch:2:mark w > 100
+expect-missing animation-switch:0:mark
 hover animation-hover-demo
 settle
 snapshot motion_effects_theming-animation-light

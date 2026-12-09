@@ -113,10 +113,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,191
+  generic #content-scroll @272,60,816,828 sc=0,0,0,543
    generic #content-top @272,60,816,0
-   generic @272,60,816,1019
-    generic #page-animation @280,68,800,1003
+   generic @272,60,816,1371
+    generic #page-animation @280,68,800,1355
      generic @280,68,800,95
       heading @280,68,800,34 t="Animation"
       text @280,110,800,22 t="Content that plays in from a preset look (Once UI's Animation)."
@@ -226,3 +226,36 @@ generic @0,0,1100,900
         image #animation-hover:code:header:chevron @313,1025,14,14 deco
         text @335,1024,712,16 t="Code"
        generic #animation-hover:code:wrap @301,1050,758,0
+     generic #animation-switch @280,1095,800,328
+      generic @301,1116,758,42
+       heading @301,1116,758,22 t="Selection change"
+       text @301,1140,758,18 t="The mark slides and stretches to the chosen item, and the content comes in from the side the choice went."
+      generic @301,1170,758,154
+       generic @301,1170,758,154
+        generic @301,1170,758,36
+         generic @301,1170,83,36
+          button #animation-switch:0 @301,1170,83,32 lb="Overview" ck=false tab
+           text @313,1178,59,16 t="Overview"
+          generic @301,1204,83,2
+         generic @388,1170,71.23,36
+          button #animation-switch:1 @388,1170,71.23,32 lb="Activity" ck=false tab
+           text @400,1178,47.23,16 t="Activity"
+          generic @388,1204,71.23,2
+         generic @463.23,1170,142.17,36
+          button #animation-switch:2 @463.23,1170,142.17,32 lb="Settings and billing" ck tab
+           text @475.23,1178,118.17,16 t="Settings and billing"
+          generic #animation-switch:2:mark @463.23,1204,142.17,2
+        generic @301,1218,758,106
+         generic #animation-switch:panel:2 @301,1218,150,106
+          generic @314,1231,124,80
+           heading @314,1231,124,44 t="Settings and billing"
+           text @314,1279,124,32 t="Plan, seats and invoices"
+      generic @301,1336,758,18
+       generic @301,1336,758,18
+        text @301,1336,7.31,18 t="•"
+        text @316.31,1336,742.69,18 t="Under reduced motion both land at once."
+      generic #animation-switch:code @301,1366,758,36
+       button #animation-switch:code:header @301,1366,758,36 lb="Code" tab
+        image #animation-switch:code:header:chevron @313,1377,14,14 deco
+        text @335,1376,712,16 t="Code"
+       generic #animation-switch:code:wrap @301,1402,758,0
