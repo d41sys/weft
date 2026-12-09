@@ -274,15 +274,15 @@ generic @0,0,1100,900
          status #voice-visualizer-bars @451,307,124,162 lb="Voice: Speaking"
           generic @466,322,94,96
            generic @466,335.44,94,69.12
-            generic #voice-visualizer-bars:bar0 @466,352.83,6,34.33
-            generic #voice-visualizer-bars:bar1 @477,349.24,6,41.51
-            generic #voice-visualizer-bars:bar2 @488,349.71,6,40.58
-            generic #voice-visualizer-bars:bar3 @499,350.89,6,38.23
-            generic #voice-visualizer-bars:bar4 @510,346.69,6,46.63
-            generic #voice-visualizer-bars:bar5 @521,350.89,6,38.23
-            generic #voice-visualizer-bars:bar6 @532,349.71,6,40.58
-            generic #voice-visualizer-bars:bar7 @543,349.24,6,41.51
-            generic #voice-visualizer-bars:bar8 @554,352.83,6,34.33
+            generic #voice-visualizer-bars:bar0 @466,352.61,6,34.78
+            generic #voice-visualizer-bars:bar1 @477,349.94,6,40.12
+            generic #voice-visualizer-bars:bar2 @488,350.89,6,38.22
+            generic #voice-visualizer-bars:bar3 @499,351.03,6,37.94
+            generic #voice-visualizer-bars:bar4 @510,345.12,6,49.75
+            generic #voice-visualizer-bars:bar5 @521,351.03,6,37.94
+            generic #voice-visualizer-bars:bar6 @532,350.89,6,38.22
+            generic #voice-visualizer-bars:bar7 @543,349.94,6,40.12
+            generic #voice-visualizer-bars:bar8 @554,352.61,6,34.78
           generic @478.46,430,69.08,24
            text @488.46,435,49.08,14 t="Speaking"
         text #voice-visualizer-now @301,481,758,18 t="State: Speaking"

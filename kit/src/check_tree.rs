@@ -215,8 +215,13 @@ impl<S: 'static> CheckTree<S> {
 
         // The row is the one fill under the pointer: the chevron and the words take no fill of
         // their own, and a press anywhere on a branch's row (but its checkbox) opens or closes
-        // it. The chevron stays the branch's button for the keyboard and for tools.
-        if is_branch && let Some(on_exp) = &self.on_toggle_expand {
+        // it. The chevron stays the branch's button for the keyboard and for tools. A tree that
+        // can't be changed has checkboxes that take no press, so a press on one would reach the
+        // row: there only the chevron opens a branch.
+        if is_branch
+            && self.on_change.is_some()
+            && let Some(on_exp) = &self.on_toggle_expand
+        {
             let f = Rc::clone(on_exp);
             let id = node.id.clone();
             row_el = row_el

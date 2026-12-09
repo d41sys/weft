@@ -58,7 +58,7 @@ impl RuntimeCore {
     }
 
     /// The width node `i` asks for when it is held to another: its own, or where its children
-    /// end from its start.
+    /// end from its start; within its `min_w` and `max_w`, as the layout would give it.
     fn content_width(&self, i: usize) -> f32 {
         let n = &self.nodes[i];
         let w = match n.props.width {
@@ -80,7 +80,8 @@ impl RuntimeCore {
                 end - n.rect.x + n.padding[1] + n.border[1]
             }
         };
-        w.max(n.props.min_w.unwrap_or(0.0))
+        w.min(n.props.max_w.unwrap_or(f32::INFINITY))
+            .max(n.props.min_w.unwrap_or(0.0))
     }
 
     /// After a layout: notes the size each easing element asks for, and starts it moving to

@@ -181,23 +181,23 @@ generic @0,0,1100,900 hov
        generic @301,259,758,350
         generic @301,259,758,320
          navigation #navigation-rail-app @301,259,68,320 lb="Sections"
-          button #navigation-rail-app:r:inbox @308,266,54,49 lb="Inbox, 3" tab
+          link #navigation-rail-app:r:inbox @308,266,54,49 lb="Inbox, 3" tab
            generic @327,274,16,16
             image @327,274,16,16 deco
             generic @337,266,24,24
              generic @339,268,20,20
               text @345.37,271.5,7.25,13 t="3"
            text @320.35,294,29.29,13 t="Inbox"
-          button #navigation-rail-app:r:code @308,317,54,49 lb="Code" tab
+          link #navigation-rail-app:r:code @308,317,54,49 lb="Code" tab
            generic @327,325,16,16
             image @327,325,16,16 deco
            text @320.92,345,28.16,13 t="Code"
-          button #navigation-rail-app:r:ship @308,368,54,49 lb="Ship" tab
+          link #navigation-rail-app:r:ship @308,368,54,49 lb="Ship" tab
            generic @308,368,54,49
            generic @327,376,16,16
             image @327,376,16,16 deco
            text @322.86,396,24.27,13 t="Ship"
-          button #navigation-rail-app:r:prefs @308,419,54,49 lb="Prefs" tab
+          link #navigation-rail-app:r:prefs @308,419,54,49 lb="Prefs" tab
            generic @327,427,16,16
             image @327,427,16,16 deco
            text @321.01,447,27.97,13 t="Prefs"
@@ -225,25 +225,25 @@ generic @0,0,1100,900 hov
          generic @302,816,42,148
           generic @302,816,42,34
            generic @302,823,2.5,20
-           button #navigation-rail-ide:r:files @307,817,32,32 lb="Explorer" tab
+           link #navigation-rail-ide:r:files @307,817,32,32 lb="Explorer" tab
             generic @307,817,32,32
             image @316,826,14,14 deco
           generic @302,854,42,34
-           button #navigation-rail-ide:r:git @307,855,32,32 lb="Source control, 4" tab
+           link #navigation-rail-ide:r:git @307,855,32,32 lb="Source control, 4" tab
             image @316,864,14,14 deco
             generic @324,849,20,20
              generic @326,851,16,16
               text @330.59,853,6.83,12 t="4"
           generic @302,892,42,34
-           button #navigation-rail-ide:r:search @307,893,32,32 lb="Search" tab
+           link #navigation-rail-ide:r:search @307,893,32,32 lb="Search" tab
             image @316,902,14,14 deco
           generic @302,930,42,34
-           button #navigation-rail-ide:r:run @307,931,32,32 lb="Run and debug" tab
+           link #navigation-rail-ide:r:run @307,931,32,32 lb="Run and debug" tab
             image @316,940,14,14 deco
          generic @302,970,42,112
          generic @302,1088,42,34
           generic @302,1088,42,34
-           button #navigation-rail-ide:r:prefs @307,1089,32,32 lb="Settings" tab
+           link #navigation-rail-ide:r:prefs @307,1089,32,32 lb="Settings" tab
             image @316,1098,14,14 deco
         generic @357,809,702,320
          text @378,830,660,18 t="The files panel"

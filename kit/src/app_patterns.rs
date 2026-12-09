@@ -1219,7 +1219,7 @@ impl<S: 'static> NavigationRail<S> {
                 let on = it.id == self.active;
                 let mut tile = col()
                     .key(format!("{}:r:{}", self.key, it.id))
-                    .role(Role::Button)
+                    .role(Role::Link)
                     .label(it.spoken())
                     .selected(on)
                     .size(side, side)
@@ -1227,9 +1227,10 @@ impl<S: 'static> NavigationRail<S> {
                     .center()
                     .radius(tile_radius)
                     .hover_fill(hover(t))
-                    .pressed_fill(held(t));
+                    .pressed_fill(held(t))
+                    .animate(quick(t));
                 if on {
-                    tile = tile.child(selection_mark(
+                    tile = tile.current().child(selection_mark(
                         mark_group.clone(),
                         el().absolute()
                             .left(0.0)
@@ -1321,7 +1322,7 @@ impl<S: 'static> NavigationRail<S> {
             }
             let mut tile = col()
                 .key(format!("{}:r:{}", self.key, it.id))
-                .role(Role::Button)
+                .role(Role::Link)
                 .label(it.spoken())
                 .selected(on)
                 .w_full()
@@ -1330,9 +1331,10 @@ impl<S: 'static> NavigationRail<S> {
                 .align(Align::Center)
                 .radius(tile_radius)
                 .hover_fill(hover(t))
-                .pressed_fill(held(t));
+                .pressed_fill(held(t))
+                .animate(quick(t));
             if on {
-                tile = tile.child(selection_mark(
+                tile = tile.current().child(selection_mark(
                     mark_group.clone(),
                     el().absolute()
                         .left(0.0)

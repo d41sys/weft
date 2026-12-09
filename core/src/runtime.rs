@@ -2919,6 +2919,13 @@ impl RuntimeCore {
     /// One pass of `ensure_layout`. True when the nodes were placed again.
     fn refresh(&mut self) -> bool {
         let mut relaid = false;
+        if self.view_stale && self.eased_only && self.layout_stale {
+            // The view is made again in a frame whose sizes that ease moved on: what they moved
+            // is placed and carried first, so the view's own changes are what animates.
+            self.layout();
+            self.layout_stale = false;
+            self.retarget();
+        }
         if self.view_stale {
             let lapped = self.lap_start();
             self.stats.views_run += 1;
@@ -3745,20 +3752,38 @@ fn adjust_style(nodes: &[Node], i: usize, st: &mut tf::Style, limits: &[RowLimit
         st.max_size.height = tf::LengthPercentageAuto::auto();
         st.flex_shrink = 0.0;
     }
+    if n.props.ease_width.is_some() {
+        // Its width is the one it asks for, never what flex gives or takes: else a width of its
+        // own under a shrink or a grow is never the one it reads back, and it eases for ever.
+        st.flex_shrink = 0.0;
+        st.flex_grow = 0.0;
+    }
     if let Some(e) = n.ease_w.as_deref().filter(|e| e.forced) {
         // The same along the width.
         st.size.width = tf::Dimension::length(e.value());
         st.min_size.width = tf::LengthPercentageAuto::auto();
         st.max_size.width = tf::LengthPercentageAuto::auto();
-        st.flex_shrink = 0.0;
-        st.flex_grow = 0.0;
     }
     if let Some(parent) = n.parent.map(|p| &nodes[p]) {
-        if parent.props.scroll.any()
-            || parent.props.ease_height.is_some()
-            || parent.props.ease_width.is_some()
-        {
+        // What is in an eased size does not give way along it: it asks for its own.
+        let along = match parent.props.dir {
+            Dir::Row => parent.props.ease_width.is_some(),
+            Dir::Col => parent.props.ease_height.is_some(),
+        };
+        if parent.props.scroll.any() || along {
             st.flex_shrink = 0.0;
+        }
+        // Nor is it stretched to the held width: it is measured as it asks, so the width the
+        // box asks for is read back.
+        if parent.ease_w.as_deref().is_some_and(|e| e.forced) {
+            match parent.props.dir {
+                Dir::Row => st.flex_grow = 0.0,
+                Dir::Col => {
+                    if st.align_self.is_none() {
+                        st.align_self = Some(tf::AlignSelf::FLEX_START);
+                    }
+                }
+            }
         }
         // The text of a one-line field that is set from the right in a box that is laid out
         // from the left fills the line, so that it sits against the right edge of the field.

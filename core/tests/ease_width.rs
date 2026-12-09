@@ -3,7 +3,7 @@
 //! `animate`.
 
 use weft_core::motion::Motion;
-use weft_core::{Cx, El, Runtime, col, el, row};
+use weft_core::{Cx, El, Runtime, col, el, row, text};
 
 const FRAME: f32 = 1.0 / 60.0;
 
@@ -12,10 +12,22 @@ struct Ui {
     w: f32,
     /// The height the easing box asks for.
     h: f32,
+    /// Bumped by a timer of the app: the view is made again, and nothing in it changes.
+    ticks: u32,
 }
 
 fn runtime(view: fn(&Ui, &Cx) -> El<Ui>) -> Runtime<Ui> {
-    let mut rt = Runtime::new(Ui { w: 40.0, h: 40.0 }, view, (400.0, 400.0), 1.0, false);
+    let mut rt = Runtime::new(
+        Ui {
+            w: 40.0,
+            h: 40.0,
+            ticks: 0,
+        },
+        view,
+        (400.0, 400.0),
+        1.0,
+        false,
+    );
     rt.frame();
     rt
 }
@@ -96,4 +108,111 @@ fn what_an_eased_height_pushes_is_carried_with_it_not_chased() {
         assert!(h > 40.0 && h < 140.0, "{h}");
         assert_eq!(rect(&mut rt, "below").y, h, "drawn right under the box");
     }
+}
+
+#[test]
+fn a_view_made_again_while_it_unfolds_still_carries_what_it_pushes() {
+    let mut rt = runtime(heights);
+    rt.update(|s, _| s.h = 140.0);
+    rt.frame();
+    for _ in 0..10 {
+        rt.advance(FRAME);
+        // A timer fires between the step and the frame: the view runs again.
+        rt.update(|s, _| s.ticks += 1);
+        rt.frame();
+        let h = rect(&mut rt, "box").h;
+        assert_eq!(rect(&mut rt, "below").y, h, "drawn right under the box");
+    }
+}
+
+/// Steps until nothing moves, at most two seconds; true when it came to rest.
+fn rests(rt: &mut Runtime<Ui>) -> bool {
+    for _ in 0..120 {
+        rt.advance(FRAME);
+        rt.frame();
+        if !rt.is_animating() {
+            return true;
+        }
+    }
+    false
+}
+
+/// A column with no width of its own around a row of content that is `w` wide.
+fn content(s: &Ui, _: &Cx) -> El<Ui> {
+    row().child(
+        col()
+            .key("box")
+            .ease_width(Motion::ease(0.3))
+            .child(row().child(el().w(s.w).h(10.0).shrink(0.0))),
+    )
+}
+
+#[test]
+fn a_column_without_a_width_eases_to_its_content_and_rests() {
+    let mut rt = runtime(content);
+    rt.update(|s, _| s.w = 100.0);
+    assert!(rests(&mut rt));
+    assert_eq!(rect(&mut rt, "box").w, 100.0);
+    rt.update(|s, _| s.w = 150.0);
+    rt.frame();
+    rt.advance(FRAME);
+    rt.frame();
+    let mid = rect(&mut rt, "box").w;
+    assert!(mid > 100.0 && mid < 150.0, "{mid}");
+    assert!(rests(&mut rt), "it comes to rest");
+    assert_eq!(rect(&mut rt, "box").w, 150.0);
+}
+
+/// A box of its own width, at most 120, in a row too narrow for it.
+fn capped(s: &Ui, _: &Cx) -> El<Ui> {
+    row()
+        .w(200.0)
+        .child(
+            el().key("box")
+                .w(s.w)
+                .max_w(120.0)
+                .h(10.0)
+                .ease_width(Motion::ease(0.3)),
+        )
+        .child(el().w(150.0).h(10.0))
+}
+
+#[test]
+fn a_width_of_its_own_under_a_cap_and_a_shrink_rests_within_them() {
+    let mut rt = runtime(capped);
+    assert!(rests(&mut rt));
+    assert_eq!(rect(&mut rt, "box").w, 40.0);
+    rt.update(|s, _| s.w = 150.0);
+    assert!(rests(&mut rt), "it comes to rest");
+    assert_eq!(rect(&mut rt, "box").w, 120.0);
+}
+
+/// A pane of a fixed height that eases its width, over a body that scrolls.
+fn pane(s: &Ui, _: &Cx) -> El<Ui> {
+    row().child(
+        col()
+            .key("pane")
+            .w(s.w)
+            .h(100.0)
+            .ease_width(Motion::ease(0.3))
+            .child(
+                col()
+                    .key("body")
+                    .grow(1.0)
+                    .scroll_y()
+                    .child(el().w(20.0).h(400.0).shrink(0.0))
+                    .child(text("end")),
+            ),
+    )
+}
+
+#[test]
+fn a_body_that_scrolls_in_a_pane_that_eases_its_width_keeps_to_the_pane() {
+    let mut rt = runtime(pane);
+    assert_eq!(rect(&mut rt, "body").h, 100.0, "it scrolls, not grows");
+    rt.update(|s, _| s.w = 140.0);
+    rt.frame();
+    rt.advance(FRAME);
+    rt.frame();
+    assert_eq!(rect(&mut rt, "body").h, 100.0, "and while the pane eases");
 }
