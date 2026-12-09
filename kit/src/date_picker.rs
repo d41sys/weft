@@ -721,21 +721,168 @@ pub enum DateOrder {
     Dmy,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum DateSeg {
     Year,
     Month,
     Day,
 }
 
-/// Inline segmented keyboard-navigable date input (`YYYY / MM / DD`, `MM / DD / YYYY`, or
-/// `DD / MM / YYYY`). Arrow Up/Down step each segment; Arrow Left/Right move between segments.
+impl DateSeg {
+    /// How many digits the segment shows.
+    fn width(self) -> u32 {
+        match self {
+            DateSeg::Year => 4,
+            DateSeg::Month | DateSeg::Day => 2,
+        }
+    }
+
+    /// The highest value the segment takes in `v`'s year and month.
+    fn max(self, v: DateValue) -> u32 {
+        match self {
+            DateSeg::Year => 9999,
+            DateSeg::Month => 12,
+            DateSeg::Day => u32::from(days_in_month(v.year, v.month)),
+        }
+    }
+
+    fn of(self, v: DateValue) -> u32 {
+        match self {
+            DateSeg::Year => v.year.max(0) as u32,
+            DateSeg::Month => u32::from(v.month),
+            DateSeg::Day => u32::from(v.day),
+        }
+    }
+
+    /// `v` with this segment set to `n` (`1..=max`), the day pulled back into the month.
+    fn set(self, v: DateValue, n: u32) -> DateValue {
+        let n = n.clamp(1, self.max(v));
+        match self {
+            DateSeg::Year => DateValue::new(n as i32, v.month, v.day),
+            DateSeg::Month => DateValue::new(v.year, n as u8, v.day),
+            DateSeg::Day => DateValue::new(v.year, v.month, n as u8),
+        }
+    }
+}
+
+/// The digits typed so far into one segment of a [`DateField`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Typing {
+    seg: DateSeg,
+    digits: u32,
+    count: u32,
+}
+
+/// What a digit typed into a segment does.
+#[derive(Debug, PartialEq, Eq)]
+enum Typed {
+    /// Refused: the segment could not end as a date (`00` for a month).
+    Refused,
+    /// Kept: more digits could follow.
+    Pending(Typing),
+    /// The segment is complete: the date, and the focus moves on.
+    Done(DateValue),
+}
+
+/// Types digit `d` into `seg` of `v`. The digits add up while they can still make a value of the
+/// segment; one that would pass its highest starts the segment again. The segment is complete
+/// when it has all its digits or no further digit could fit (`4` for a month).
+fn type_digit(v: DateValue, typing: Option<Typing>, seg: DateSeg, d: u32) -> Typed {
+    let (mut digits, mut count) = match typing {
+        Some(t) if t.seg == seg => (t.digits * 10 + d, t.count + 1),
+        _ => (d, 1),
+    };
+    let max = seg.max(v);
+    if digits > max {
+        (digits, count) = (d, 1);
+    }
+    if count >= seg.width() || digits * 10 > max {
+        if digits == 0 {
+            Typed::Refused
+        } else {
+            Typed::Done(seg.set(v, digits))
+        }
+    } else {
+        Typed::Pending(Typing { seg, digits, count })
+    }
+}
+
+/// Backspace in `seg`: drops the last digit typed, or the last digit shown.
+fn erase_digit(v: DateValue, typing: Option<Typing>, seg: DateSeg) -> Typing {
+    let (digits, count) = match typing {
+        Some(t) if t.seg == seg => (t.digits, t.count),
+        _ => {
+            let n = seg.of(v);
+            (n, n.checked_ilog10().map_or(1, |l| l + 1))
+        }
+    };
+    let count = count.saturating_sub(1);
+    Typing {
+        seg,
+        digits: if count == 0 { 0 } else { digits / 10 },
+        count,
+    }
+}
+
+/// What the typed digits leave when the segment loses the focus: the value they make, or `v`
+/// when they make none.
+fn finish_typing(v: DateValue, typing: Option<Typing>) -> DateValue {
+    match typing {
+        Some(t) if t.count > 0 && t.digits > 0 => t.seg.set(v, t.digits),
+        _ => v,
+    }
+}
+
+/// What a [`DateField`] keeps between keys: the date, and the digits typed so far into a
+/// segment. Bind it with [`DateField::bind`] to make the field typeable.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DateFieldModel {
+    value: DateValue,
+    typing: Option<Typing>,
+}
+
+impl DateFieldModel {
+    /// A model holding `value`, nothing typed.
+    pub fn new(value: DateValue) -> DateFieldModel {
+        DateFieldModel {
+            value,
+            typing: None,
+        }
+    }
+
+    /// The date.
+    pub fn value(&self) -> DateValue {
+        self.value
+    }
+
+    /// Sets the date and drops what was being typed.
+    pub fn set(&mut self, value: DateValue) {
+        self.value = value;
+        self.typing = None;
+    }
+
+    /// Whether a segment holds digits that are not the date yet.
+    pub fn is_typing(&self) -> bool {
+        self.typing.is_some()
+    }
+}
+
+/// Inline segmented date input (`YYYY / MM / DD`, `MM / DD / YYYY`, or `DD / MM / YYYY`).
+///
+/// A segment takes the focus by a press or Tab. Bound to a [`DateFieldModel`], it is typed in:
+/// the digits fill the segment, and a complete segment moves the focus to the next one; a digit
+/// that would make no date (`00` for a day) is refused, a day past the end of the month is
+/// pulled back, Backspace drops a digit, and leaving a segment keeps what its digits make.
+/// Arrow Up/Down step a segment; Arrow Left/Right move between segments.
 pub struct DateField<S> {
     key: Key,
     label: String,
     value: DateValue,
+    typing: Option<Typing>,
+    get: Option<fn(&mut S) -> &mut DateFieldModel>,
     order: DateOrder,
     disabled: bool,
+    invalid: bool,
     on_change: Option<Handler<S, DateValue>>,
 }
 
@@ -746,10 +893,22 @@ impl<S: 'static> DateField<S> {
             key: key.into(),
             label: label.into(),
             value,
+            typing: None,
+            get: None,
             order: DateOrder::Ymd,
             disabled: false,
+            invalid: false,
             on_change: None,
         }
+    }
+
+    /// Shows `model` and keeps it: what is typed, and the date once a segment is complete.
+    /// [`DateField::on_change`] still hears every new date.
+    pub fn bind(mut self, model: &DateFieldModel, get: fn(&mut S) -> &mut DateFieldModel) -> Self {
+        self.value = model.value;
+        self.typing = model.typing;
+        self.get = Some(get);
+        self
     }
 
     /// Sets the segment display order (`Ymd`, `Mdy`, or `Dmy`).
@@ -764,7 +923,13 @@ impl<S: 'static> DateField<S> {
         self
     }
 
-    /// Called whenever a segment is incremented, decremented, or adjusted.
+    /// The date is not one the app takes (out of its range): the line is the danger colour.
+    pub fn invalid(mut self, on: bool) -> Self {
+        self.invalid = on;
+        self
+    }
+
+    /// Called with each new date: a step, an adjustment, or a segment typed in.
     pub fn on_change(mut self, f: impl Fn(&mut S, &mut Act, DateValue) + 'static) -> Self {
         self.on_change = Some(Rc::new(f));
         self
@@ -781,12 +946,15 @@ impl<S: 'static> DateField<S> {
             DateOrder::Dmy => [DateSeg::Day, DateSeg::Month, DateSeg::Year],
         };
         let seg_keys: Vec<String> = (0..3).map(|i| format!("{}:seg:{i}", self.key)).collect();
+        let font = crate::look::input_font_size(t);
 
         let mut shell = InputShell::new()
             .key(self.key.clone())
             .role(Role::Group)
             .label(self.label)
             .focused(focused)
+            .inner_focus(true)
+            .invalid(self.invalid)
             .disabled(self.disabled)
             .gap(2.0)
             .pad_x(10.0, 5.0)
@@ -797,39 +965,39 @@ impl<S: 'static> DateField<S> {
             if idx > 0 {
                 shell = shell.child(
                     text("/")
-                        .font_size(crate::look::input_font_size(t))
+                        .font_size(font)
                         .family(Family::Mono)
                         .color(c.text_muted),
                 );
             }
             let k = seg_keys[idx].clone();
             let seg_focused = !self.disabled && cx.is_focused(&k);
-            let (digits, name, now, max) = match seg {
-                DateSeg::Year => (
-                    format!("{:04}", self.value.year),
-                    "Year",
-                    f64::from(self.value.year),
-                    9999.0,
-                ),
-                DateSeg::Month => (
-                    format!("{:02}", self.value.month),
-                    "Month",
-                    f64::from(self.value.month),
-                    12.0,
-                ),
-                DateSeg::Day => (
-                    format!("{:02}", self.value.day),
-                    "Day",
-                    f64::from(self.value.day),
-                    f64::from(days_in_month(self.value.year, self.value.month)),
-                ),
+            let width = seg.width() as usize;
+            let now = seg.of(self.value);
+            let digits = format!("{now:0width$}");
+            // The digits typed so far stand in for the value, right-aligned in its width.
+            let typed = self
+                .typing
+                .filter(|tp| seg_focused && tp.seg == seg)
+                .map(|tp| {
+                    let words = if tp.count == 0 {
+                        String::new()
+                    } else {
+                        format!("{:0n$}", tp.digits, n = tp.count as usize)
+                    };
+                    format!("{words:>width$}")
+                });
+            let name = match seg {
+                DateSeg::Year => "Year",
+                DateSeg::Month => "Month",
+                DateSeg::Day => "Day",
             };
 
             let mut pill = row()
                 .key(k.clone())
                 .role(Role::Slider)
                 .label(name)
-                .range(now, 1.0, max, 1.0)
+                .range(f64::from(now), 1.0, f64::from(seg.max(self.value)), 1.0)
                 .value_text(digits.clone())
                 .h(24.0)
                 .pad_xy(6.0, 0.0)
@@ -850,63 +1018,115 @@ impl<S: 'static> DateField<S> {
                 .focus_ring(Color::TRANSPARENT)
                 .animate(quick(t))
                 .child(
-                    text(digits)
-                        .font_size(crate::look::input_font_size(t))
+                    text(typed.clone().unwrap_or(digits))
+                        .font_size(font)
                         .family(Family::Mono)
                         .weight(if seg_focused {
                             t.text.weight.medium
                         } else {
                             t.text.weight.regular
                         })
-                        .color(c.text_strong),
+                        .color(if typed.is_some() {
+                            c.accent
+                        } else {
+                            c.text_strong
+                        }),
                 );
 
             if !self.disabled {
                 let prev_k = idx.checked_sub(1).map(|p| seg_keys[p].clone());
                 let next_k = seg_keys.get(idx + 1).cloned();
                 let val = self.value;
+                let typing = self.typing;
+                let get = self.get;
                 let on_change = self.on_change.clone();
-                let on_adjust = self.on_change.clone();
+                // Keeps the new state in the model, and tells the app when the date changed.
+                let commit = Rc::new(
+                    move |s: &mut S, a: &mut Act, next: DateValue, typing: Option<Typing>| {
+                        let was = get.map_or(val, |get| {
+                            let m = get(s);
+                            let was = m.value;
+                            m.value = next;
+                            m.typing = typing;
+                            was
+                        });
+                        if next != was
+                            && let Some(f) = &on_change
+                        {
+                            f(s, a, next);
+                        }
+                    },
+                );
+                let (on_key, on_blur, on_adjust) = (Rc::clone(&commit), Rc::clone(&commit), commit);
                 let focus_self = k.clone();
                 let mut interactive = pill
                     .on_press_with(move |_, a| a.focus(focus_self.clone()))
-                    .on_key_with(move |s, a, ev: &KeyEvent| match ev.key.as_str() {
-                        "ArrowUp" => {
-                            let next = step_date_segment(val, seg, 1);
-                            if let Some(ref f) = on_change {
-                                f(s, a, next);
-                            }
-                            true
+                    .on_key_with(move |s, a, ev: &KeyEvent| {
+                        let m = ev.mods;
+                        if m.cmd || m.ctrl || m.alt {
+                            return false;
                         }
-                        "ArrowDown" => {
-                            let next = step_date_segment(val, seg, -1);
-                            if let Some(ref f) = on_change {
-                                f(s, a, next);
+                        // Keys can come faster than the view is built: the model is the truth.
+                        let (val, typing) = get.map_or((val, typing), |g| {
+                            let m = g(s);
+                            (m.value, m.typing)
+                        });
+                        let typed_digit = ev
+                            .key
+                            .chars()
+                            .next()
+                            .filter(|_| ev.key.chars().count() == 1)
+                            .and_then(|ch| ch.to_digit(10));
+                        match ev.key.as_str() {
+                            _ if typed_digit.is_some() && get.is_some() => {
+                                let d = typed_digit.unwrap_or(0);
+                                match type_digit(val, typing, seg, d) {
+                                    Typed::Refused => {}
+                                    Typed::Pending(tp) => on_key(s, a, val, Some(tp)),
+                                    Typed::Done(next) => {
+                                        on_key(s, a, next, None);
+                                        if let Some(nk) = &next_k {
+                                            a.focus(nk.clone());
+                                        }
+                                    }
+                                }
+                                true
                             }
-                            true
-                        }
-                        "ArrowLeft" => {
-                            if let Some(ref pk) = prev_k {
+                            "Backspace" if get.is_some() => {
+                                on_key(s, a, val, Some(erase_digit(val, typing, seg)));
+                                true
+                            }
+                            "ArrowUp" | "ArrowDown" => {
+                                let delta = if ev.key == "ArrowUp" { 1 } else { -1 };
+                                let from = finish_typing(val, typing);
+                                on_key(s, a, step_date_segment(from, seg, delta), None);
+                                true
+                            }
+                            "ArrowLeft" => prev_k.as_ref().is_some_and(|pk| {
                                 a.focus(pk.clone());
                                 true
-                            } else {
-                                false
-                            }
-                        }
-                        "ArrowRight" => {
-                            if let Some(ref nk) = next_k {
+                            }),
+                            "ArrowRight" => next_k.as_ref().is_some_and(|nk| {
                                 a.focus(nk.clone());
                                 true
-                            } else {
-                                false
-                            }
+                            }),
+                            _ => false,
                         }
-                        _ => false,
+                    })
+                    .on_focus_change_with(move |s, a, has| {
+                        // Leaving a segment keeps what its digits make, or puts the date back.
+                        let Some(get) = get.filter(|_| !has) else {
+                            return;
+                        };
+                        let m = *get(s);
+                        if m.typing.is_some_and(|tp| tp.seg == seg) {
+                            on_blur(s, a, finish_typing(m.value, m.typing), None);
+                        }
                     });
-                if let Some(cb) = on_adjust {
+                if self.on_change.is_some() || get.is_some() {
                     interactive = interactive.on_adjust_with(move |s, a, adjust| {
                         if let Some(next) = adjust_date_segment(val, seg, adjust) {
-                            cb(s, a, next);
+                            on_adjust(s, a, next, None);
                         }
                     });
                 }
@@ -983,6 +1203,59 @@ mod tests {
         assert_eq!(d.next_month(), DateValue::new(2027, 1, 4));
         assert_eq!(d.add_days(30), DateValue::new(2027, 1, 3));
         assert_eq!(d.add_days(-4), DateValue::new(2026, 11, 30));
+    }
+
+    #[test]
+    fn date_field_typing_completes_refuses_and_pulls_back() {
+        let v = DateValue::new(2026, 4, 30);
+        // A month of 4 cannot take a second digit: complete at once.
+        assert_eq!(
+            type_digit(v, None, DateSeg::Month, 4),
+            Typed::Done(DateValue::new(2026, 4, 30))
+        );
+        // 1 waits; 2 makes 12.
+        let Typed::Pending(one) = type_digit(v, None, DateSeg::Month, 1) else {
+            panic!("1 waits for a second digit");
+        };
+        assert_eq!(
+            type_digit(v, Some(one), DateSeg::Month, 2),
+            Typed::Done(DateValue::new(2026, 12, 30))
+        );
+        // 00 makes no month.
+        let Typed::Pending(zero) = type_digit(v, None, DateSeg::Month, 0) else {
+            panic!("0 waits");
+        };
+        assert_eq!(type_digit(v, Some(zero), DateSeg::Month, 0), Typed::Refused);
+        // April has 30 days: 3 then 1 starts the day again at 1.
+        let Typed::Pending(three) = type_digit(v, None, DateSeg::Day, 3) else {
+            panic!("3 waits");
+        };
+        assert!(matches!(
+            type_digit(v, Some(three), DateSeg::Day, 1),
+            Typed::Pending(Typing {
+                digits: 1,
+                count: 1,
+                ..
+            })
+        ));
+        // Leaving keeps what the digits make, or nothing.
+        assert_eq!(finish_typing(v, Some(three)), DateValue::new(2026, 4, 3));
+        assert_eq!(finish_typing(v, Some(zero)), v);
+        // Backspace drops the last digit shown.
+        let erased = erase_digit(v, None, DateSeg::Day);
+        assert_eq!((erased.digits, erased.count), (3, 1));
+        // A year is typed in full.
+        let mut typing = None;
+        for d in [2, 0, 2] {
+            let Typed::Pending(t) = type_digit(v, typing, DateSeg::Year, d) else {
+                panic!("a year waits for four digits");
+            };
+            typing = Some(t);
+        }
+        assert_eq!(
+            type_digit(v, typing, DateSeg::Year, 8),
+            Typed::Done(DateValue::new(2028, 4, 30))
+        );
     }
 
     #[test]
