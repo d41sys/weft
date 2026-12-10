@@ -1474,6 +1474,9 @@ pub struct WorkingIndicator {
     idle_label: String,
     active: bool,
     tone: Tone,
+    elapsed: Option<String>,
+    quiet: bool,
+    hint: Option<(String, String)>,
 }
 
 impl WorkingIndicator {
@@ -1485,6 +1488,9 @@ impl WorkingIndicator {
             idle_label: "Ready".to_string(),
             active: true,
             tone: Tone::Accent,
+            elapsed: None,
+            quiet: false,
+            hint: None,
         }
     }
 
@@ -1512,6 +1518,26 @@ impl WorkingIndicator {
     /// Sets the semantic tone of the active indicator.
     pub fn tone(mut self, tone: Tone) -> Self {
         self.tone = tone;
+        self
+    }
+
+    /// The time the work has taken so far ("12s"), quiet after the verb. Tools are not told
+    /// it: a status that changed every second would be read out every second.
+    pub fn elapsed(mut self, time: impl Into<String>) -> Self {
+        self.elapsed = Some(time.into());
+        self
+    }
+
+    /// Draws the indicator as a quiet line across its box, the verb shimmering, with no pill:
+    /// the status line over a composer.
+    pub fn quiet(mut self, on: bool) -> Self {
+        self.quiet = on;
+        self
+    }
+
+    /// A key and what it does, at the end of the line (`"esc"`, `"Stop"`).
+    pub fn hint(mut self, keycap: impl Into<String>, words: impl Into<String>) -> Self {
+        self.hint = Some((keycap.into(), words.into()));
         self
     }
 
@@ -1581,7 +1607,61 @@ impl WorkingIndicator {
                     .trim(start, end),
             );
 
-        row()
+        if self.quiet {
+            let c = &t.colors;
+            let mut line = row()
+                .key(self.key.clone())
+                .role(Role::Status)
+                .label(label.clone())
+                .busy(true)
+                .w_full()
+                .h(32.0)
+                .pad_xy(t.spacing.s3, 0.0)
+                .gap(t.spacing.s2)
+                .align(Align::Center)
+                .child(spinner)
+                .child(
+                    crate::look::shimmer_text(
+                        cx,
+                        Key::from(format!("{}:verb", self.key.as_str())),
+                        &label,
+                        weft::Family::Text,
+                        t.text.sm.size,
+                        t.text.weight.medium,
+                        c.text_muted,
+                        c.text_strong,
+                    )
+                    .shrink(0.0)
+                    .a11y_hidden(true),
+                );
+            if let Some(time) = self.elapsed {
+                line = line.child(
+                    text(time)
+                        .family(weft::Family::Mono)
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted)
+                        .wrap(false)
+                        .a11y_hidden(true),
+                );
+            }
+            line = line.child(el().grow(1.0));
+            if let Some((keycap, words)) = self.hint {
+                line = line.child(
+                    row()
+                        .gap(6.0)
+                        .align(Align::Center)
+                        .a11y_hidden(true)
+                        .child(
+                            crate::kbd::Kbd::new([keycap])
+                                .variant(crate::kbd::KbdVariant::Subtle)
+                                .build(cx),
+                        )
+                        .child(text(words).font_size(t.text.xs.size).color(c.text_muted)),
+                );
+            }
+            return line.phased(ask);
+        }
+        let mut pill = row()
             .key(self.key)
             .role(Role::Status)
             .label(label.clone())
@@ -1601,8 +1681,18 @@ impl WorkingIndicator {
                     .font_size(t.text.sm.size)
                     .weight(t.text.weight.medium)
                     .color(tone_ink(t, self.tone)),
-            )
-            .phased(ask)
+            );
+        if let Some(time) = self.elapsed {
+            pill = pill.child(
+                text(time)
+                    .family(weft::Family::Mono)
+                    .font_size(t.text.xs.size)
+                    .color(tone_ink(t, self.tone))
+                    .wrap(false)
+                    .a11y_hidden(true),
+            );
+        }
+        pill.phased(ask)
     }
 }
 

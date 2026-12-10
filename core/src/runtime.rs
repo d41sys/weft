@@ -41,6 +41,35 @@ use crate::theme::{Scheme, SchemeChoice, Theme};
 use crate::trace::{Awake, OverBudget, Phase, Trace, Why};
 use crate::trailing;
 
+/// Builds, as `$cx`, the `Cx` the view is drawn with, and names the drag it saw `$drag`. The
+/// rows of the lists are built with one made the same way, so what a row asks of it (the
+/// clock, a selection, a picture) is answered as the view's asks are.
+macro_rules! view_cx {
+    ($rt:ident, $cx:ident, $drag:ident) => {
+        let scrolls = $rt.scroll_snapshot();
+        let selections = $rt.selection_snapshot();
+        let compositions = $rt.composition_snapshot();
+        let pictures = $rt.picture_snapshot();
+        let media = $rt.media_snapshot();
+        let $drag = $rt.drag_view();
+        let $cx = Cx::new(&$rt.theme, $rt.size, $rt.scale, $rt.reduced)
+            .with_focus($rt.focus_path())
+            .with_scrolls(&scrolls)
+            .with_selections(&selections)
+            .with_compositions(&compositions)
+            .with_pictures(&pictures)
+            .with_media(&media)
+            .with_drag($drag.clone())
+            .with_clock($rt.clock, $rt.next_ask)
+            .with_locale(&$rt.strings, &$rt.formats, $rt.direction)
+            .with_window($rt.window_info(), $rt.titlebar_inset())
+            .with_system($rt.sys.settings)
+            .with_share_sheet($rt.share_sheet)
+            .with_tuning($rt.sys.file.as_ref().map(|f| &f.tune))
+            .with_shortcuts(&$rt.shortcut_labels);
+    };
+}
+
 mod a11y;
 mod app;
 mod browsing;
@@ -279,6 +308,11 @@ pub struct RuntimeCore {
     phase_asks: Vec<PhaseAsk>,
     /// The id the next ask of `Cx::phase` or `Cx::phased` takes.
     next_ask: u64,
+    /// What the rows of the lists asked of `Cx::phase` and `Cx::phased`: an ask lives as long
+    /// as the row that asked it is built, and its step builds that list's rows again.
+    row_asks: Vec<rows::RowAsk>,
+    /// The lists whose rows are to be built again (a step of what one of them asked).
+    rows_redo: std::collections::HashSet<NodeId>,
     /// The window is not shown (covered, minimised): a repeating motion is not played.
     hidden: bool,
     /// The overlays that hold the focus, in the order they opened.
@@ -649,6 +683,8 @@ impl RuntimeCore {
             scroll_asks: Vec::new(),
             phase_asks: Vec::new(),
             next_ask: 0,
+            row_asks: Vec::new(),
+            rows_redo: std::collections::HashSet::new(),
             hidden: false,
             layers: Vec::new(),
             top_layer: None,
@@ -2947,27 +2983,7 @@ impl RuntimeCore {
         if self.view_stale {
             let lapped = self.lap_start();
             self.stats.views_run += 1;
-            let scrolls = self.scroll_snapshot();
-            let selections = self.selection_snapshot();
-            let compositions = self.composition_snapshot();
-            let pictures = self.picture_snapshot();
-            let media = self.media_snapshot();
-            let drag = self.drag_view();
-            let cx = Cx::new(&self.theme, self.size, self.scale, self.reduced)
-                .with_focus(self.focus_path())
-                .with_scrolls(&scrolls)
-                .with_selections(&selections)
-                .with_compositions(&compositions)
-                .with_pictures(&pictures)
-                .with_media(&media)
-                .with_drag(drag.clone())
-                .with_clock(self.clock, self.next_ask)
-                .with_locale(&self.strings, &self.formats, self.direction)
-                .with_window(self.window_info(), self.titlebar_inset())
-                .with_system(self.sys.settings)
-                .with_share_sheet(self.share_sheet)
-                .with_tuning(self.sys.file.as_ref().map(|f| &f.tune))
-                .with_shortcuts(&self.shortcut_labels);
+            view_cx!(self, cx, drag);
             let mut root = (self.view)(&*self.state, &cx);
             self.view_reads = cx.reads();
             self.focus_asks = cx.take_asked();

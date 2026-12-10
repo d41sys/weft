@@ -512,7 +512,7 @@ pub fn agent_chat(s: &App, cx: &Cx) -> El<App> {
             st.note = "Stopped".into();
         })
         .on_approval(|s: &mut App, _, _, choice| answer(ac(s), choice))
-        .on_retry(|s: &mut App, a: &mut weft::Act, _| {
+        .on_retry(|s: &mut App, _, _| {
             let st = ac(s);
             st.beat = SCRIPT
                 .iter()
@@ -521,9 +521,7 @@ pub fn agent_chat(s: &App, cx: &Cx) -> El<App> {
             st.at = 0;
             st.playing = true;
             st.chat.set_status(TurnStatus::new("Testing", "0s"));
-            if step(st) {
-                a.focus("chat:approval");
-            }
+            step(st);
         })
         .on_attach(|s: &mut App, _| {
             let n = chat_of(s).composer().attachments().len() + 1;
@@ -621,7 +619,7 @@ s.session.begin_reply("r1");
 s.session.stream("r1", token); // shapes only the text it changed
 s.session.ask(Approval::new("t3", "Run this command?", command));"#,
                 )
-                .note("The approval takes 1, 2 and 3 (and Escape to deny) while it has the focus; Escape elsewhere in the chat stops the turn.")
+                .note("The approval shows over the composer, which keeps the focus; with the focus on the prompt (Tab), 1, 2 and 3 answer it and Escape denies. Escape elsewhere in the chat stops the turn.")
                 .note("The transcript is a virtual list of keyed rows: a long session costs what the rows in view cost."),
         )
         .build(s, cx)

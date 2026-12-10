@@ -521,6 +521,11 @@ impl<'a> Cx<'a> {
         a
     }
 
+    /// How many asks of `phase` and `phased` were made so far.
+    pub(crate) fn phased_len(&self) -> usize {
+        self.phased.borrow().len()
+    }
+
     /// What the view asked of `phase` and `phased`.
     pub(crate) fn take_phased(&self) -> Vec<PhaseAsk> {
         std::mem::take(&mut *self.phased.borrow_mut())

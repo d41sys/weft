@@ -6,10 +6,13 @@
 //! window, or cut off by what clips around it. Whether it can is found again after every layout
 //! and scroll (`see`).
 
+use std::collections::HashMap;
+
 use weft_base::Rect;
 
 use super::RuntimeCore;
 use crate::act::Act;
+use crate::cx::PhaseAsk;
 use crate::el::Interval;
 use crate::keep::{Node, NodeId};
 use crate::motion::Held;
@@ -69,10 +72,14 @@ impl RuntimeCore {
     /// drawn from it was out of sight makes the view run again.
     pub(super) fn see(&mut self) {
         let mut came = false;
-        // For each ask of this run of the view, by its place: whether an element is drawn from
+        // For each ask, of the view or of a row, by its id: whether an element is drawn from
         // it, and whether one that is can be seen.
-        let first = self.phase_asks.first().map_or(0, |a| a.id);
-        let mut drawn = vec![(false, false); self.phase_asks.len()];
+        let mut drawn: HashMap<u64, (bool, bool)> = self
+            .phase_asks
+            .iter()
+            .chain(self.row_asks.iter().map(|r| &r.ask))
+            .map(|a| (a.id, (false, false)))
+            .collect();
         for i in 0..self.nodes.len() {
             let n = &self.nodes[i];
             let unseen = only_drawn(n) && !n.leaving && !self.can_be_seen(i);
@@ -80,20 +87,22 @@ impl RuntimeCore {
             came |= n.unseen && !unseen;
             n.unseen = unseen;
             // A node kept from an earlier run (`memo`) can carry the id of an ask that is gone.
-            if let Some(d) = n
-                .props
-                .phased
-                .and_then(|id| id.checked_sub(first))
-                .and_then(|at| drawn.get_mut(at as usize))
-            {
+            if let Some(d) = n.props.phased.and_then(|id| drawn.get_mut(&id)) {
                 *d = (true, d.1 || !unseen);
             }
         }
         if came && !self.animating {
             self.animating = self.any_moving();
         }
-        for (a, (marked, seen)) in self.phase_asks.iter_mut().zip(drawn) {
-            a.held = a.local && marked && !seen;
+        let held = |a: &PhaseAsk| {
+            let (marked, seen) = drawn[&a.id];
+            a.local && marked && !seen
+        };
+        for a in &mut self.phase_asks {
+            a.held = held(a);
+        }
+        for r in &mut self.row_asks {
+            r.ask.held = held(&r.ask);
         }
         let clock = self.clock;
         if self
@@ -103,6 +112,27 @@ impl RuntimeCore {
         {
             self.view_asked();
         }
+        self.redo_stepped_rows();
+    }
+
+    /// The lists a row of which asked a step that is over, and is not held, build their rows
+    /// again: the rest of the view is not run for it.
+    fn redo_stepped_rows(&mut self) {
+        let clock = self.clock;
+        let stepped: Vec<_> = self
+            .row_asks
+            .iter()
+            .filter(|r| !r.ask.held && step_of(clock, r.ask.period) != r.ask.step)
+            .map(|r| r.list)
+            .collect();
+        if stepped.is_empty() {
+            return;
+        }
+        self.rows_redo.extend(stepped);
+        self.rows_wanted = true;
+        self.layout_stale = true;
+        self.list = None;
+        self.app.stale = true;
     }
 
     /// Whether any of node `i` is where it is drawn: in the window and not cut off by what
@@ -167,6 +197,7 @@ impl RuntimeCore {
         {
             self.state_changed();
         }
+        self.redo_stepped_rows();
         let mut due = Vec::new();
         for n in &self.nodes {
             let Some(t) = ticking(n) else {
@@ -210,7 +241,8 @@ impl RuntimeCore {
             });
             note((last + f64::from(t.seconds) - clock).max(0.0));
         }
-        for a in self.phase_asks.iter().filter(|a| !a.held) {
+        let rows = self.row_asks.iter().map(|r| &r.ask);
+        for a in self.phase_asks.iter().chain(rows).filter(|a| !a.held) {
             let next = (step_of(clock, a.period) + 1) as f64 * f64::from(a.period);
             note((next - clock).max(0.0));
         }

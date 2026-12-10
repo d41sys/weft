@@ -691,6 +691,9 @@ impl<S: 'static> Markdown<S> {
         let opts = Rc::new(self.opts.clone());
         let gap = theme.prose.gap;
         let src = &self.src;
+        // The fade steps with `phased`, and the message says it is drawn from it: a reply that
+        // has scrolled out of sight does not wake the window.
+        let phase = std::cell::Cell::new(None);
         let fades = if self.reveal {
             let blocks = self
                 .done
@@ -699,7 +702,11 @@ impl<S: 'static> Markdown<S> {
                 .chain(self.open.iter().map(|o| (o.id, &*o.block, true)));
             self.fading
                 .borrow_mut()
-                .view(blocks, cx.reduced_motion(), || cx.phase(reveal::STEP))
+                .view(blocks, cx.reduced_motion(), || {
+                    let p = cx.phased(reveal::STEP);
+                    phase.set(Some(p));
+                    p.step
+                })
         } else {
             HashMap::new()
         };
@@ -771,7 +778,10 @@ impl<S: 'static> Markdown<S> {
                     )
                 })
             };
-        let mut root = col().key(self.opts.key.clone()).gap(gap);
+        let mut root = col()
+            .key(self.opts.key.clone())
+            .gap(gap)
+            .phased(phase.take());
         if self.ease {
             root = root.ease_height(theme.motion.spring_gentle);
         }

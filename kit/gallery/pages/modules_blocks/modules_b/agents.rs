@@ -358,7 +358,7 @@ pub fn tool_call_card(s: &App, cx: &Cx) -> El<App> {
             Example::new("tool-call-card-approval", "Waiting for approval", live)
                 .description("A pending call shows Approve and Deny. Approve runs it: a spinner, the output shimmering, then a check that pops. Deny fails it with a shake.")
                 .code(
-                    r#"ToolCallCard::new("tool", "deploy_release", s.status, s.status_words)
+                    r#"ToolCallCard::new("tool", "deploy_release", s.status, "Approval needed")
     .latency("42 ms")
     .args("target = \"macos-arm64\", strip = true")
     .result("Ready to publish the signed bundle.")

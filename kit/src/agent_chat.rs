@@ -42,9 +42,8 @@ use crate::dropdown::{Dropdown, DropdownModel};
 use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{
     Action, Handler, Inset, collapse_exit, disclosure_body, notice_enter, notice_exit, pop_spring,
-    quick, reveal_slip, shimmer_text,
+    quick, reveal_slip,
 };
-use crate::progress::Spinner;
 use crate::suggest::{Suggestion, Trigger};
 use crate::tag::{Tag, TagSize};
 
@@ -493,12 +492,10 @@ impl<S> AgentSession<S> {
         );
     }
 
-    /// Starts an answer that streams in. Its words show as they arrive, whole: a row of the
-    /// transcript is built in a list, whose rows do not wake the window at the steps of a word
-    /// reveal, so the words would stay faint.
+    /// Starts an answer that streams in: its words step in as they arrive.
     pub fn begin_reply(&mut self, id: impl Into<String>) {
         let id = id.into();
-        let text = Box::new(Markdown::new().key(format!("{id}:md")));
+        let text = Box::new(Markdown::new().key(format!("{id}:md")).reveal(true));
         self.push(
             id,
             AgentBody::Reply {
@@ -569,8 +566,8 @@ impl<S> AgentSession<S> {
         }
     }
 
-    /// Asks the person about a tool call. Give the prompt the focus (it is keyed
-    /// `<chat key>:approval`) so its keys answer at once.
+    /// Asks the person about a tool call. The prompt shows over the composer, which keeps the
+    /// focus: tools announce it, and its keys answer only while it has the focus.
     pub fn ask(&mut self, approval: Approval) {
         if let Some(call) = self.tool_mut(&approval.tool) {
             call.status = ToolStatus::Pending;
@@ -913,9 +910,11 @@ impl<S: 'static> AgentChat<S> {
             .stick_to_end()
             .align(Align::Center)
             .pad_xy(t.spacing.s3, t.spacing.s3)
-            .on_scroll(move |s, st| {
+            .on_scroll_with(move |s, a, st| {
                 let ses = write(s);
-                if ses.at_end != st.at_end {
+                if ses.at_end == st.at_end {
+                    a.view_unchanged();
+                } else {
                     ses.at_end = st.at_end;
                 }
             })
@@ -978,77 +977,28 @@ impl<S: 'static> AgentChat<S> {
         if let Some(status) = &session.status {
             dock = dock.child(self.status_line(status, cx));
         }
-        match &session.approval {
-            Some(approval) => dock.child(self.approval(approval, cx)),
-            None => {
-                if !session.queued.is_empty() {
-                    dock = dock.child(self.queue(session, cx));
-                }
-                dock.child(self.composer(session, cx))
-            }
+        // The prompt goes over the composer, which stays where it is with the focus it has:
+        // what the person was typing goes on into it, and never answers the prompt.
+        if let Some(approval) = &session.approval {
+            dock = dock.child(self.approval(approval, cx));
         }
+        if !session.queued.is_empty() {
+            dock = dock.child(self.queue(session, cx));
+        }
+        dock.child(self.composer(session, cx))
     }
 
-    /// The status of the turn: a spinner, the verb shimmering, the time, and Stop.
+    /// The status of the turn: the kit's working indicator as a quiet line, its verb
+    /// shimmering, the time after it, and the key that stops (the composer has the Stop).
     fn status_line(&self, status: &TurnStatus, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
-        let key = &self.key;
-        let mut line = row()
-            .key(format!("{key}:status"))
-            .role(Role::Status)
-            .label(format!("{} {}", status.verb, status.elapsed))
-            .w_full()
-            .h(32.0)
-            .pad_xy(t.spacing.s3, 0.0)
-            .gap(t.spacing.s2)
-            .align(Align::Center)
+        crate::chat_ui::WorkingIndicator::new(format!("{}:status", self.key), status.verb.clone())
+            .quiet(true)
+            .elapsed(status.elapsed.clone())
+            .hint(self.words.stop_key.clone(), self.words.stop.clone())
+            .build(cx)
             .enter(reveal_slip(4.0))
             .exit(collapse_exit(t))
-            .child(
-                Spinner::new(format!("{key}:status:spin"), status.verb.clone())
-                    .size(14.0)
-                    .tone(Tone::Accent)
-                    .build(cx),
-            )
-            .child(
-                shimmer_text(
-                    cx,
-                    Key::from(format!("{key}:status:verb")),
-                    &status.verb,
-                    Family::Text,
-                    t.text.sm.size,
-                    t.text.weight.medium,
-                    c.text_muted,
-                    c.text_strong,
-                )
-                .shrink(0.0)
-                .a11y_hidden(true),
-            )
-            .child(
-                text(status.elapsed.clone())
-                    .family(Family::Mono)
-                    .font_size(t.text.xs.size)
-                    .color(c.text_muted)
-                    .wrap(false)
-                    .a11y_hidden(true),
-            )
-            .child(el().grow(1.0));
-        if let Some(stop) = self.on_stop.clone() {
-            line = line.child(
-                Button::new(format!("{key}:stop"), self.words.stop.clone())
-                    .variant(ButtonVariant::Ghost)
-                    .size(ButtonSize::XSmall)
-                    .lead(
-                        Kbd::new([self.words.stop_key.clone()])
-                            .variant(KbdVariant::Subtle)
-                            .build(cx),
-                    )
-                    .on_press(move |s, a| stop(s, a))
-                    .build(cx),
-            );
-        }
-        line
     }
 
     /// The prompt of a call that waits: the question, what the call would do, and the three
@@ -1087,7 +1037,7 @@ impl<S: 'static> AgentChat<S> {
         let keys = Rc::clone(&decide);
         card_frame(t, CardStyle::Panel, col())
             .key(pk.clone())
-            .role(Role::Group)
+            .role(Role::Alert)
             .label(approval.title.clone())
             .w_full()
             .focusable()
@@ -1102,6 +1052,11 @@ impl<S: 'static> AgentChat<S> {
             .enter(notice_enter(t, 6.0))
             .exit(notice_exit(t, 6.0))
             .on_key_with(move |s, a, ev| {
+                // Only a bare digit answers: a chord is the app's or the system's.
+                let m = ev.mods;
+                if m.cmd || m.ctrl || m.alt || m.shift {
+                    return false;
+                }
                 let choice = match ev.key.as_str() {
                     "1" => ApprovalChoice::Once,
                     "2" => ApprovalChoice::Always,

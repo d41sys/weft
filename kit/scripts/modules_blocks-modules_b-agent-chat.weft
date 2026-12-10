@@ -33,6 +33,8 @@ tick 3000
 settle
 expect chat:approval w > 300
 expect chat:status w > 300
+expect chat:composer w > 300
+focus chat:approval
 key 2
 settle
 expect-missing chat:approval

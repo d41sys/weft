@@ -219,8 +219,8 @@ fn the_approval_takes_its_number_keys_and_escape_denies() {
     let mut rt = app(chat);
     assert!(rt.rect_of("chat:approval").is_some());
     assert!(
-        rt.rect_of("chat:composer").is_none(),
-        "the prompt stands in for the composer"
+        rt.rect_of("chat:composer").is_some(),
+        "the composer stays under the prompt"
     );
     rt.focus("chat:approval");
     assert!(key(&mut rt, "2"));
@@ -309,4 +309,36 @@ fn enter_while_a_turn_runs_queues_the_message_and_escape_stops() {
     assert_eq!(rt.state().sent, ["and the docs"]);
     assert!(rt.rect_of("chat:queued:0").is_none());
     assert!(rt.rect_of("chat:status").is_none());
+}
+
+#[test]
+fn typing_digits_in_the_composer_while_a_prompt_arrives_does_not_answer_it() {
+    let mut chat = session(1);
+    chat.set_status(TurnStatus::new("Working", "1s"));
+    let mut rt = app(chat);
+    rt.focus("chat:composer:field");
+    rt.type_text("fix ");
+    rt.update(|s, _| s.chat.ask(Approval::new("t1", "Run this command?", "make")));
+    rt.frame();
+    rt.type_text("2 bugs");
+    key(&mut rt, "3");
+    settle(&mut rt);
+    assert!(rt.state().answers.is_empty(), "the prompt was not answered");
+    assert!(rt.state().chat.approval().is_some());
+    assert_eq!(rt.state().chat.composer().text(), "fix 2 bugs3");
+    assert_eq!(common::focused(&rt), "chat:composer:field");
+}
+
+#[test]
+fn a_streamed_token_runs_the_view_once() {
+    let mut rt = app(session(3));
+    let views = rt.stats().views_run;
+    rt.update(|s, _| s.chat.stream("a2", " more"));
+    settle(&mut rt);
+    let after = rt.stats().views_run;
+    assert!(
+        after - views <= 2,
+        "one run for the token, not one more per scroll: {}",
+        after - views
+    );
 }
