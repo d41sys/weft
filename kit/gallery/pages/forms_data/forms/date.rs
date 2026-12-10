@@ -3,9 +3,9 @@
 
 use weft::{Cx, El};
 use weft_kit::{
-    CalendarLabels, CalendarMonth, DateField, DateOrder, DatePicker, DatePickerModel, DateRange,
-    DateRangeModel, DateRangePicker, DateTimeField, DateTimeValue, DateValue, HourCycle,
-    SegmentedModel, TimeField, TimeValue,
+    CalendarLabels, CalendarLevel, CalendarMonth, DateField, DateOrder, DatePicker,
+    DatePickerModel, DateRange, DateRangeModel, DateRangePicker, DateTimeField, DateTimeValue,
+    DateValue, HourCycle, SegmentedModel, TimeField, TimeValue,
 };
 
 use crate::App;
@@ -15,12 +15,38 @@ fn today() -> DateValue {
     DateValue::new(2026, 3, 18)
 }
 
+/// The words of the calendars on these pages: the kit has none of its own.
+fn english() -> CalendarLabels {
+    CalendarLabels::new(
+        [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December",
+        ],
+        ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+    )
+    .navigation("Previous month", "Next month")
+    .year_navigation("Previous year", "Next year")
+    .year_page_navigation("Earlier years", "Later years")
+    .calendar("Calendar")
+}
+
 /// What the date and time pages keep.
 pub struct DateState {
     pub release: SegmentedModel<DateValue>,
     pub due: SegmentedModel<DateValue>,
     pub picker: DatePickerModel,
     pub month: (i32, u8),
+    pub level: CalendarLevel,
     pub day: Option<DateValue>,
     pub range: DateRange,
     pub range_model: DateRangeModel,
@@ -36,6 +62,7 @@ impl Default for DateState {
             due: SegmentedModel::new(DateValue::new(2026, 3, 2)),
             picker: DatePickerModel::new(DateValue::new(2026, 3, 24)),
             month: (2026, 3),
+            level: CalendarLevel::Days,
             day: Some(DateValue::new(2026, 3, 9)),
             range: DateRange::new(DateValue::new(2026, 3, 9), DateValue::new(2026, 3, 15)),
             range_model: DateRangeModel::new(2026, 3),
@@ -178,6 +205,7 @@ pub fn date_picker(s: &App, cx: &Cx) -> El<App> {
                         )
                         .placeholder("Pick a day")
                         .today(today())
+                        .labels(&english())
                         .build(cx)
                         .w(260.0),
                         readout(
@@ -198,8 +226,10 @@ pub fn date_picker(s: &App, cx: &Cx) -> El<App> {
                 r#"DatePicker::new("due", "Due date", &s.due, |s: &mut App| &mut s.due)
     .placeholder("Pick a day")
     .today(today)
+    .labels(&labels)
     .build(cx)"#,
-            ),
+            )
+            .note("The title opens the months, then a page of years; picking one comes back down, and Escape goes back a level."),
         )
         .example(
             Example::new(
@@ -211,8 +241,12 @@ pub fn date_picker(s: &App, cx: &Cx) -> El<App> {
                         CalendarMonth::new("date-picker-month", st.month.0, st.month.1)
                             .selected(st.day)
                             .today(Some(today()))
+                            .labels(&english())
+                            .bounds(Some(DateValue::new(2020, 1, 1)), Some(DateValue::new(2030, 12, 31)))
+                            .level(st.level)
                             .on_select(|s: &mut App, _, d| ds(s).day = Some(d))
                             .on_navigate(|s: &mut App, _, ym| ds(s).month = ym)
+                            .on_level(|s: &mut App, _, l| ds(s).level = l)
                             .build(cx),
                         readout(
                             cx,
@@ -225,16 +259,19 @@ pub fn date_picker(s: &App, cx: &Cx) -> El<App> {
                     ],
                 ),
             )
-            .description("The month grid inside the picker, for a calendar that is always shown.")
+            .description("The month grid inside the picker, for a calendar that is always shown. Kept between two bounds: the days, months and years past them are dimmed.")
             .code(
                 r#"CalendarMonth::new("month", s.year, s.month)
     .selected(s.day)
     .today(Some(today))
+    .bounds(Some(first_day), Some(last_day))
+    .level(s.level)
     .on_select(|s: &mut App, _, d| s.day = Some(d))
     .on_navigate(|s: &mut App, _, (y, m)| (s.year, s.month) = (y, m))
+    .on_level(|s: &mut App, _, level| s.level = level)
     .build(cx)"#,
             )
-            .note("The arrow keys move a day or a week; Page Up and Page Down move a month."),
+            .note("The arrow keys move a cell or a row; Page Up and Page Down turn the page; Enter picks; Escape goes back a level."),
         )
         .example(
             Example::new(
@@ -268,6 +305,7 @@ pub fn date_range_picker(s: &App, cx: &Cx) -> El<App> {
                     [
                         DateRangePicker::new("date-range-picker-trip", st.range)
                             .today(t)
+                            .labels(&english())
                             .presets([
                                 ("Last 7 days", DateRange::new(t.add_days(-6), t)),
                                 ("Last 30 days", DateRange::new(t.add_days(-29), t)),

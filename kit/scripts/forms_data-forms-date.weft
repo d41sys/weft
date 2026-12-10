@@ -73,6 +73,99 @@ press date-picker-month:next
 settle
 expect date-picker-month:2026-04-30 w > 10
 
+# DatePicker months and years: the title opens the months of the year, then a page of years;
+# a year goes back to its months, a month to its days. The header arrows turn every level.
+press date-picker-due:trigger
+settle
+press date-picker-due:cal:title
+settle
+expect date-picker-due:cal:month:3 w > 40
+expect-a11y date-picker-due:cal:month:3 states contains selected
+snapshot forms_data-date-picker-months-light
+dark on
+settle
+snapshot forms_data-date-picker-months-dark
+dark off
+settle
+press date-picker-due:cal:next
+settle
+expect date-picker-due:cal:title label = "2027"
+press date-picker-due:cal:prev
+settle
+press date-picker-due:cal:title
+settle
+expect date-picker-due:cal:year:2026 w > 40
+expect-missing date-picker-due:cal:title
+snapshot forms_data-date-picker-years-light
+dark on
+settle
+snapshot forms_data-date-picker-years-dark
+dark off
+settle
+press date-picker-due:cal:next
+settle
+expect date-picker-due:cal:year:2038 w > 40
+press date-picker-due:cal:year:2031
+settle
+expect date-picker-due:cal:title label = "2031"
+press date-picker-due:cal:month:7
+settle
+expect date-picker-due:cal:2031-07-15 w > 10
+
+# The keys: the arrows move a cell or a row, Page Down turns the page, Enter picks, and Escape
+# goes back a level, then closes the popover.
+press date-picker-due:cal:title
+settle
+expect date-picker-due:cal:month:7 focused = true
+key ArrowRight
+key ArrowDown
+settle
+expect date-picker-due:cal:month:11 focused = true
+key PageDown
+settle
+expect date-picker-due:cal:title label = "2032"
+expect date-picker-due:cal:month:11 focused = true
+key Enter
+settle
+expect date-picker-due:cal:2032-11-01 focused = true
+press date-picker-due:cal:title
+settle
+press date-picker-due:cal:title
+settle
+expect date-picker-due:cal:year:2032 focused = true
+key ArrowUp
+settle
+expect date-picker-due:cal:year:2029 focused = true
+key Escape
+settle
+expect date-picker-due:cal:month:11 focused = true
+key Escape
+settle
+expect date-picker-due:cal:2032-11-01 w > 10
+key Escape
+settle
+expect-missing date-picker-due:cal
+expect date-picker-readout text = "Due: 2026-03-27"
+
+# CalendarMonth between bounds: the years past them are dimmed and take no press.
+press date-picker-month:title
+settle
+press date-picker-month:title
+settle
+expect date-picker-month:year:2019 disabled = true
+expect date-picker-month:year:2020 disabled = false
+snapshot forms_data-date-picker-bounds-light
+dark on
+settle
+snapshot forms_data-date-picker-bounds-dark
+dark off
+settle
+press date-picker-month:year:2022
+settle
+press date-picker-month:month:2
+settle
+expect date-picker-month:2022-02-14 w > 10
+
 # DateRangePicker: two presses make a range; a preset jumps to one.
 press nav:/form-controls/date-range-picker
 settle
@@ -85,6 +178,14 @@ snapshot forms_data-date-range-picker-light
 press date-range-picker-trip:preset:0
 settle
 expect date-range-picker-readout text = "2026-03-12 → 2026-03-18 (7 days)"
+
+# DateRangePicker months: the range's month is marked like its days; a month goes back to them.
+press date-range-picker-trip:cal:title
+settle
+expect-a11y date-range-picker-trip:cal:month:3 states contains selected
+press date-range-picker-trip:cal:month:4
+settle
+expect date-range-picker-trip:cal:2026-04-15 w > 10
 
 # TimeField: the arrows step and wrap; digits fill a segment and move on.
 press nav:/form-controls/time-field

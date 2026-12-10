@@ -59,6 +59,11 @@ type 123456
 settle
 expect otp-input-readout text = "Verified 123456"
 snapshot forms_data-otp-input-light
+dark on
+settle
+snapshot forms_data-otp-input-dark
+dark off
+settle
 
 press nav:/form-controls/pin-pad
 settle

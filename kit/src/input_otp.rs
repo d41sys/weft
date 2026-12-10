@@ -2,15 +2,16 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Cx, El, Family, Key, KeyEvent, Role, col, el, row, text};
+use weft::{Act, Align, Color, Cx, El, Family, Key, KeyEvent, Role, col, el, row, text};
 
-use crate::look::{
-    Handler, Press, Pressing, control_border, control_border_hover, mask_dots, pressable, quick,
-};
+use crate::divider::Divider;
+use crate::input_shell::{InputShell, InputSize};
+use crate::look::{Handler, Press, Pressing, mask_dots, pressable, quick};
 
-/// The size of one cell of the code.
-const CELL_W: f32 = 40.0;
-const CELL_H: f32 = 44.0;
+/// The width of one cell of the code; its height is the frame's, a large field's.
+const CELL_W: f32 = 38.0;
+/// The accent line along the foot of the active cell.
+const MARK_H: f32 = 2.0;
 
 /// State for an [`InputOtp`] verification code field.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -195,10 +196,8 @@ impl<S: 'static> InputOtp<S> {
             .role(Role::Group)
             .label(self.label)
             .align(Align::Center)
-            .gap(t.spacing.s3)
+            .gap(t.spacing.s2)
             .shrink(0.0);
-        // The line under a cell deepens under the pointer, as a field's does.
-        let deep = control_border_hover(t);
 
         let mut start = 0;
         while start < len {
@@ -212,9 +211,21 @@ impl<S: 'static> InputOtp<S> {
                         .shrink(0.0),
                 );
             }
-            let mut cells = row().align(Align::Center).gap(t.spacing.s2);
+            // A group of cells is one field: one frame, a rule between its cells. The frame
+            // deepens under the pointer and while a cell of it has the focus, and draws no ring:
+            // the active cell shows where the focus is.
+            let group_focused = (start..end).any(|i| cx.is_focused(&format!("{}:s{i}", self.key)));
+            let mut strip = InputShell::new()
+                .size(InputSize::Large)
+                .focused(group_focused)
+                .inner_focus(true)
+                .gap(0.0)
+                .pad_x(0.0, 0.0);
 
             for i in start..end {
+                if i > start {
+                    strip = strip.child(Divider::vertical().build(cx));
+                }
                 let slot_key = format!("{}:s{i}", self.key);
                 let focused = cx.is_focused(&slot_key);
                 let ch = self.model.digits.get(i).copied();
@@ -225,7 +236,8 @@ impl<S: 'static> InputOtp<S> {
                     .role(Role::Button)
                     .press(t, Press::Standard)
                     .label(format!("Digit {}", i + 1))
-                    .size(CELL_W, CELL_H)
+                    .w(CELL_W)
+                    .h_full()
                     .center()
                     .on_press_with(move |s, a| {
                         get(s).select(i);
@@ -261,32 +273,48 @@ impl<S: 'static> InputOtp<S> {
                             .color(c.text_strong),
                     ),
                     (None, _) if focused => {
-                        cell.child(el().w(1.5).h(18.0).radius(1.0).fill(c.accent))
+                        cell.child(el().w(1.5).h(16.0).radius(1.0).fill(c.accent))
                     }
                     (None, _) => cell,
                 };
-                // Each cell stands on its own line, with no box round it. The active cell's line
-                // turns the accent and thickens; the others deepen under the pointer.
-                let foot = |line: El<S>| line.absolute().start(0.0).end(0.0).bottom(0.0);
-                cell = cell.child(
-                    foot(el())
-                        .key(format!("{}:s{i}:line", self.key))
-                        .h(if focused { 2.0 } else { 1.0 })
-                        .fill(if focused { c.accent } else { control_border(t) })
+                strip = strip.child(pressable(t, cell, false).focus_ring(Color::TRANSPARENT));
+            }
+            // The active cell's foot turns the accent, a line thicker than the frame's: drawn
+            // after the frame, it covers the frame's bottom line under that cell, and the clip
+            // to the frame's corners bends it round them at an end of the strip. The cell's other
+            // edges keep the frame's line.
+            let mut field = row()
+                .shrink(0.0)
+                .clip()
+                .radius(t.radii.medium)
+                .child(strip.build(cx).clip());
+            for i in start..end {
+                let at = (i - start) as f32;
+                let first = i == start;
+                let last = i + 1 == end;
+                let x = if first {
+                    0.0
+                } else {
+                    1.0 + at * (CELL_W + 1.0)
+                };
+                let w = CELL_W + if first { 1.0 } else { 0.0 } + if last { 1.0 } else { 0.0 };
+                let focused = cx.is_focused(&format!("{}:s{i}", self.key));
+                field = field.child(
+                    el().key(format!("{}:s{i}:line", self.key))
+                        .absolute()
+                        .start(x)
+                        .bottom(0.0)
+                        .w(w)
+                        .h(MARK_H)
+                        .fill(if focused {
+                            c.accent
+                        } else {
+                            Color::TRANSPARENT
+                        })
                         .animate(quick(t)),
                 );
-                if !focused {
-                    cell = cell.child(
-                        foot(el())
-                            .h(1.0)
-                            .fill(deep)
-                            .show_on_hover()
-                            .animate(quick(t)),
-                    );
-                }
-                cells = cells.child(pressable(t, cell, false).focus_ring(weft::Color::TRANSPARENT));
             }
-            root = root.child(cells);
+            root = root.child(field);
             start = end;
         }
         root

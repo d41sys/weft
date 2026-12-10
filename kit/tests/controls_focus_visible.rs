@@ -341,13 +341,22 @@ fn transfer_search_inputs_and_controls_emit_visible_focus() {
     }
 }
 
-/// Each OTP cell stands on a line of its own, with no box round it and no fill: the active
-/// cell's line thickens (in the accent), and no outline rings it.
+/// The OTP cells sit in a bordered frame, a rule between them. Only the foot of the active cell
+/// is marked: a 2 px accent line drawn after the frame, so it covers the frame's bottom line
+/// under that cell, clipped to the frame's rounded corners. There is no fill box, no ring round
+/// the cell and no accent ring round the frame.
 #[test]
-fn input_otp_marks_the_focused_cell_with_a_thicker_line_and_no_box() {
+fn input_otp_marks_only_the_foot_of_the_focused_cell() {
     for dark in [true, false] {
         let mut rt = app(dark);
         let accent = rt.theme().colors.accent;
+        let is_mark = |c: &Cmd, foot: Rect| {
+            matches!(c, Cmd::Rect { rect, paint: weft_gfx::Paint::Solid(col), .. }
+                if *col == accent
+                    && (rect.y - foot.y).abs() < 0.5
+                    && (rect.h - foot.h).abs() < 0.1
+                    && (rect.w - foot.w).abs() < 0.5)
+        };
         for slot in ["otp:s0", "otp:s1", "otp:s3", "otp:s5"] {
             let line = format!("{slot}:line");
             rt.blur();
@@ -355,40 +364,98 @@ fn input_otp_marks_the_focused_cell_with_a_thicker_line_and_no_box() {
             let cell = rt
                 .rect_of(slot)
                 .unwrap_or_else(|| panic!("{slot}: missing layout rect"));
-            let rest = rt.rect_of(&line).expect("every cell has its line");
+            let foot = rt.rect_of(&line).expect("every cell has its foot line");
             assert!(
-                (rest.h - 1.0).abs() < 0.1 && (rest.w - cell.w).abs() < 0.5,
-                "{slot}: a 1 px line as wide as the cell at rest ({rest:?})"
+                (foot.h - 2.0).abs() < 0.1
+                    && foot.x <= cell.x + 0.5
+                    && foot.x + foot.w >= cell.x + cell.w - 0.5
+                    && foot.w <= cell.w + 1.5,
+                "{slot}: a 2 px line under the cell ({foot:?}, {cell:?})"
             );
+            let cmds = rt.frame().cmds.clone();
             assert!(
-                (rest.y + rest.h - cell.y - cell.h).abs() < 0.5,
-                "{slot}: the line is at the foot of the cell"
+                !cmds.iter().any(|c| is_mark(c, foot)),
+                "{slot}: no accent at rest"
+            );
+            let line_color = control_border(&rt);
+            let frame = cmds
+                .iter()
+                .find_map(|c| match c {
+                    Cmd::Border { rect, colors, .. }
+                        if colors.bottom == line_color && rect_encloses(*rect, cell) =>
+                    {
+                        Some(*rect)
+                    }
+                    _ => None,
+                })
+                .unwrap_or_else(|| panic!("{slot}: the cell sits in a bordered frame"));
+            assert!(
+                (foot.y + foot.h - frame.y - frame.h).abs() < 0.5,
+                "{slot}: the line lies on the frame's bottom edge ({foot:?}, {frame:?})"
             );
 
             rt.key_down(&KeyEvent::new("Tab"));
             assert!(rt.focus(slot), "{slot}: cell must accept focus");
             assert_settled_zero_hz(&mut rt, &format!("{slot} focused"));
-            let active = rt.rect_of(&line).expect("the active cell has its line");
-            assert!(
-                (active.h - 2.0).abs() < 0.1,
-                "{slot}: the focused cell's line thickens ({active:?})"
-            );
             let cmds = rt.frame().cmds.clone();
+            let mark = cmds
+                .iter()
+                .position(|c| is_mark(c, foot))
+                .unwrap_or_else(|| panic!("{slot}: the focused cell's foot turns the accent"));
+            let border = cmds
+                .iter()
+                .rposition(|c| {
+                    matches!(c, Cmd::Border { rect, .. }
+                        if (rect.x - frame.x).abs() < 0.5 && (rect.w - frame.w).abs() < 0.5
+                            && (rect.h - frame.h).abs() < 0.5)
+                })
+                .expect("the frame's line is drawn");
             assert!(
-                !cmds
-                    .iter()
-                    .any(|c| matches!(c, weft_gfx::Cmd::Rect { rect, .. }
+                mark > border,
+                "{slot}: the accent is drawn over the frame's bottom line"
+            );
+            // The mark is clipped to the frame's outline, so it bends round its corners.
+            let mut clips = Vec::new();
+            for c in &cmds[..mark] {
+                match c {
+                    Cmd::PushClip { rect, .. } => clips.push(*rect),
+                    Cmd::PopClip => {
+                        clips.pop();
+                    }
+                    _ => {}
+                }
+            }
+            let clip = clips.last().expect("the mark is drawn under a clip");
+            assert!(
+                (clip.x - frame.x).abs() < 0.5
+                    && (clip.y - frame.y).abs() < 0.5
+                    && (clip.w - frame.w).abs() < 0.5
+                    && (clip.h - frame.h).abs() < 0.5,
+                "{slot}: the frame's outline clips the mark ({clip:?}, {frame:?})"
+            );
+            assert!(
+                !cmds.iter().any(|c| matches!(c, Cmd::Rect { rect, .. }
                     if (rect.x - cell.x).abs() < 0.5
                         && (rect.y - cell.y).abs() < 0.5
                         && (rect.h - cell.h).abs() < 0.5)),
                 "{slot}: the active cell draws no fill box"
             );
             assert_eq!(
-                count_enclosing_borders(&mut rt, cell, accent, 2.0),
+                count_enclosing_borders(&mut rt, cell, accent, 1.0),
                 0,
-                "{slot}: the active cell has no accent outline"
+                "{slot}: neither the cell nor its frame is ringed in the accent"
             );
         }
+    }
+}
+
+/// The resting line of a form control, as the kit draws it.
+fn control_border(rt: &Runtime<State>) -> Color {
+    let t = rt.theme();
+    if t.scheme.is_dark() {
+        t.colors.text_faint
+    } else {
+        t.colors.line_strong
     }
 }
 

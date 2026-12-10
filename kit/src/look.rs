@@ -226,6 +226,9 @@ pub enum Travel {
     Forward,
     /// To an earlier item: it comes from the start side.
     Back,
+    /// No side, between the levels of one thing (a calendar's days, months and years): it
+    /// grows in from a little smaller as it fades in.
+    Zoom,
 }
 
 impl Travel {
@@ -255,6 +258,7 @@ pub fn switch_in<S>(key: impl Into<Key>, travel: Travel, t: &Theme, content: El<
             .offset(-24.0, 0.0)
             .along_line()
             .scale(0.98),
+        Travel::Zoom => Transition::fade(expand_spring()).scale(0.94),
     };
     content
         .key(key)
