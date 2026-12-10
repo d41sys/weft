@@ -389,20 +389,20 @@ fn a_queued_message_keeps_its_chip_when_one_before_it_goes() {
 #[test]
 fn the_status_region_says_an_error_and_a_finished_reply() {
     let mut rt = app(session(1));
-    let said = |rt: &mut Runtime<App>| {
-        let n = node(rt, "chat:announce");
+    // Each telling is a new region, keyed by how many came before it.
+    let said = |rt: &mut Runtime<App>, n: u32| {
+        let n = node(rt, &format!("chat:announce:{n}"));
         assert_eq!(n["role"], "status");
-        // Every second telling ends in a word joiner, which is not read.
-        n["name"]
-            .as_str()
-            .unwrap_or_default()
-            .trim_end_matches('\u{2060}')
-            .to_string()
+        n["name"].as_str().unwrap_or_default().to_string()
     };
-    assert_eq!(said(&mut rt), "", "nothing to say while the answer streams");
+    assert_eq!(
+        said(&mut rt, 0),
+        "",
+        "nothing to say while the answer streams"
+    );
     rt.update(|s, _| s.chat.finish_reply("a0"));
     rt.frame();
-    assert_eq!(said(&mut rt), "Replied");
+    assert_eq!(said(&mut rt, 1), "Replied");
     rt.update(|s, _| {
         s.chat.push(
             "err",
@@ -412,7 +412,7 @@ fn the_status_region_says_an_error_and_a_finished_reply() {
         )
     });
     rt.frame();
-    assert_eq!(said(&mut rt), "The model is overloaded");
+    assert_eq!(said(&mut rt, 2), "The model is overloaded");
     assert_eq!(
         node(&mut rt, "chat:e:err")["role"],
         "group",
@@ -465,7 +465,7 @@ fn a_long_finished_output_says_what_it_leaves_out_and_copies_it_whole() {
             exit: Some(0),
         },
     );
-    call.status = ToolStatus::Done;
+    call.finish(ToolStatus::Done);
     call.open = true;
     chat.push("t1", AgentBody::Tool(Box::new(call)));
     let mut rt = app(chat);
@@ -474,9 +474,12 @@ fn a_long_finished_output_says_what_it_leaves_out_and_copies_it_whole() {
         "50 earlier lines",
         "the last 400 show, under the count of the rest"
     );
+    let copied = |rt: &mut Runtime<App>| rt.update(|s, _| s.chat.tool_mut("t1").unwrap().copied);
+    assert!(!copied(&mut rt));
     assert!(rt.press_key("chat:e:t1:out:copy"));
-    rt.frame();
+    settle(&mut rt);
     assert_eq!(rt.clipboard().as_deref(), Some(output.as_str()));
+    assert!(copied(&mut rt), "the button shows its check");
 }
 
 #[test]
@@ -491,7 +494,7 @@ fn an_output_that_shows_whole_says_nothing_is_left_out() {
             exit: Some(0),
         },
     );
-    call.status = ToolStatus::Done;
+    call.finish(ToolStatus::Done);
     call.open = true;
     chat.push("t1", AgentBody::Tool(Box::new(call)));
     let mut rt = app(chat);
@@ -502,19 +505,25 @@ fn an_output_that_shows_whole_says_nothing_is_left_out() {
 #[test]
 fn the_same_error_twice_is_said_twice() {
     let mut rt = app(session(1));
-    let said = |rt: &mut Runtime<App>| node(rt, "chat:announce")["name"].clone();
     let error = || AgentBody::Error {
         message: "The model is overloaded".into(),
     };
     rt.update(|s, _| s.chat.push("e1", error()));
     rt.frame();
-    let first = said(&mut rt);
+    assert_eq!(
+        node(&mut rt, "chat:announce:1")["name"],
+        "The model is overloaded"
+    );
     rt.update(|s, _| s.chat.push("e2", error()));
     rt.frame();
-    assert_ne!(
-        said(&mut rt),
-        first,
-        "the region's words changed, so it is told"
+    assert!(
+        rt.rect_of("chat:announce:1").is_none(),
+        "the first telling's region is gone"
+    );
+    assert_eq!(
+        node(&mut rt, "chat:announce:2")["name"],
+        "The model is overloaded",
+        "a new region says it again"
     );
 }
 
@@ -557,6 +566,10 @@ fn under_reduced_motion_a_running_status_holds_still() {
     assert!(rt.is_animating(), "the arc turns");
     rt.set_reduced_motion(true);
     settle(&mut rt);
-    assert!(rt.rect_of("chat:status:arc").is_some());
+    assert!(rt.rect_of("chat:status:arc:still").is_some());
     assert!(!rt.is_animating(), "nothing turns or shimmers");
+    rt.set_reduced_motion(false);
+    settle(&mut rt);
+    assert!(rt.rect_of("chat:status:arc").is_some());
+    assert!(rt.is_animating(), "with motion back, the arc turns again");
 }

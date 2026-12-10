@@ -465,7 +465,7 @@ impl<S> AgentSession<S> {
                 AgentBody::Tool(call)
                     if matches!(call.status, ToolStatus::Running | ToolStatus::Pending) =>
                 {
-                    call.status = ToolStatus::Cancelled;
+                    call.finish(ToolStatus::Cancelled);
                 }
                 AgentBody::Reply { streaming, .. } => *streaming = false,
                 AgentBody::Thinking { running, .. } => *running = false,
@@ -580,6 +580,13 @@ impl<S> AgentSession<S> {
         }
     }
 
+    /// The command at entry `i` was copied: its copy button shows the check.
+    fn copied_at(&mut self, i: usize) {
+        if let Some(AgentBody::Tool(call)) = self.entries.get_mut(i).map(|e| &mut e.body) {
+            call.copied = true;
+        }
+    }
+
     /// The whole output of the command at entry `i`, for its copy button.
     fn output_at(&self, i: usize) -> String {
         match self.entries.get(i).map(|e| &e.body) {
@@ -623,8 +630,8 @@ struct Rows<S> {
 ///   `:deny`), `<key>:queued:<n>` the message queued `n`th (from 0), `<key>:composer` the
 ///   composer (`:field` its text), `<key>:model` and `<key>:effort` the pickers.
 /// - `<key>:new-session` and `<key>:session:<id>` are the session list's.
-/// - `<key>:announce` is the status region that tells tools, once, of an answer that is whole
-///   and of an error.
+/// - `<key>:announce:<n>` is the status region that tells tools, once, of an answer that is
+///   whole and of an error; `n` counts the tellings, so each is a new region.
 pub struct AgentChat<S> {
     key: String,
     words: Rc<AgentChatWords>,
@@ -942,20 +949,16 @@ impl<S: 'static> AgentChat<S> {
         if !session.queued.is_empty() {
             dock = dock.child(self.queue(session, cx));
         }
-        // What tools are told once: the region says it when its words change, and what is in
-        // the transcript, built again as it scrolls, says nothing of its own. A tool tells a
-        // region's words only when they change, so every second telling carries a word joiner,
-        // which is not read: the same error twice is said twice.
-        let mut notice = match &session.notice {
-            Some(Notice::Replied) => self.words.replied.clone(),
-            Some(Notice::Error(message)) => message.clone(),
-            None => String::new(),
+        // What tools are told once: the region says it when it comes, and what is in the
+        // transcript, built again as it scrolls, says nothing of its own. Each telling is a new
+        // region, keyed by its count, so the same error twice is said twice.
+        let notice = match &session.notice {
+            Some(Notice::Replied) => self.words.replied.as_str(),
+            Some(Notice::Error(message)) => message.as_str(),
+            None => "",
         };
-        if session.told.is_multiple_of(2) && !notice.is_empty() {
-            notice.push('\u{2060}');
-        }
         dock.child(
-            VisuallyHidden::new(format!("{key}:announce"), el())
+            VisuallyHidden::new(format!("{key}:announce:{}", session.told), el())
                 .build(cx)
                 .role(Role::Status)
                 .label(notice),
@@ -1444,7 +1447,10 @@ fn entry_row<S: 'static>(rows: &Rows<S>, session: &AgentSession<S>, cx: &Cx, i: 
             let read = rows.read;
             wrap.child(
                 ToolCallCard::row(ek, call, &rows.words.tool, move |s| write(s).diff_at(i))
-                    .copy_output(move |s| read(s).output_at(i))
+                    .copy_output(
+                        move |s| read(s).output_at(i),
+                        move |s, _| write(s).copied_at(i),
+                    )
                     .on_toggle(move |s, _| write(s).toggle(&id))
                     .build(cx),
             )

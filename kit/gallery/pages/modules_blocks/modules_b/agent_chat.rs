@@ -321,7 +321,7 @@ fn step(st: &mut AgentChatState) {
         }
         Beat::Done(id, took) => {
             if let Some(call) = st.chat.tool_mut(id) {
-                call.status = ToolStatus::Done;
+                call.finish(ToolStatus::Done);
                 call.elapsed = Some(took.into());
                 if let ToolDetail::Shell { exit, .. } = &mut call.detail {
                     *exit = Some(0);
