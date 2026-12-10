@@ -414,6 +414,43 @@ impl Spot {
             Spot::Year(y) => year_page(y) == year_page(year),
         }
     }
+
+    /// The cell nearest this one with a day between the bounds: the bound's own day, month or
+    /// year when this one is past it.
+    fn within(self, (min, max): (Option<DateValue>, Option<DateValue>)) -> Spot {
+        match self {
+            Spot::Day(d) => {
+                let mut d = d;
+                if let Some(lo) = min {
+                    d = d.max(lo);
+                }
+                if let Some(hi) = max {
+                    d = d.min(hi);
+                }
+                Spot::Day(d)
+            }
+            Spot::Month(y, m) => {
+                let mut at = (y, m);
+                if let Some(lo) = min {
+                    at = at.max((lo.year, lo.month));
+                }
+                if let Some(hi) = max {
+                    at = at.min((hi.year, hi.month));
+                }
+                Spot::Month(at.0, at.1)
+            }
+            Spot::Year(y) => {
+                let mut y = y;
+                if let Some(lo) = min {
+                    y = y.max(lo.year);
+                }
+                if let Some(hi) = max {
+                    y = y.min(hi.year);
+                }
+                Spot::Year(y)
+            }
+        }
+    }
 }
 
 /// Whether a span of days has a day between `min` and `max`.
@@ -465,14 +502,12 @@ impl<S> Wire<S> {
 
     /// Goes to `level` on the page `(year, month)`, the focus on the cell that stands for it:
     /// its year, its month, or the selected day (the first of the month when it is elsewhere).
+    /// A cell past the bounds gives way to the nearest one inside them, page and all, so the
+    /// focus never lands on a cell that takes none.
     fn go(&self, s: &mut S, a: &mut Act, level: CalendarLevel, to: (i32, u8)) {
         let Some(view) = &self.view else {
             return;
         };
-        if !self.show(s, a, to) {
-            return;
-        }
-        view(s, a, level);
         let (year, month) = to;
         let land = match level {
             CalendarLevel::Days => Spot::Day(
@@ -482,7 +517,12 @@ impl<S> Wire<S> {
             ),
             CalendarLevel::Months => Spot::Month(year, month),
             CalendarLevel::Years => Spot::Year(year),
-        };
+        }
+        .within(self.bounds);
+        if !self.show(s, a, land.shown(month)) {
+            return;
+        }
+        view(s, a, level);
         a.focus(land.key(&self.key));
     }
 
@@ -749,7 +789,9 @@ impl<S: 'static> CalendarMonth<S> {
                 let cb = Rc::clone(cb);
                 btn = btn.on_press(move |s, a| cb(s, a, target));
             }
-            btn.build(cx)
+            // An arrow that turns to the last page disables itself under the focus: it keeps
+            // the focus, so the keys go on from there.
+            btn.build(cx).focus_when_disabled()
         };
 
         let title = match level {

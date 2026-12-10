@@ -312,7 +312,7 @@ pub fn otp_input(s: &App, cx: &Cx) -> El<App> {
     .build(cx)"#,
             )
             .note("InputOtpModel::new(6) takes digits only; .alphanumeric() takes letters too.")
-            .note("Each group of cells is one bordered field, a rule between its cells; the line deepens under the pointer. Only the foot of the active cell turns the accent colour, thicker, inside the border."),
+            .note("Each group of cells is one bordered field, a rule between its cells; the line deepens under the pointer. Only the foot of the active cell turns the accent colour: a thicker line over the border's, round its corner at an end."),
         )
         .example(
             Example::new(

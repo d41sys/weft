@@ -15,6 +15,7 @@ use weft_kit::{
 
 struct Ui {
     dp: DatePickerModel,
+    min: DateValue,
     range: DateRange,
     rm: DateRangeModel,
 }
@@ -26,10 +27,7 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
         .gap(12.0)
         .child(
             DatePicker::new("dp", "Date", &s.dp, |st: &mut Ui| &mut st.dp)
-                .bounds(
-                    Some(DateValue::new(2020, 3, 10)),
-                    Some(DateValue::new(2031, 6, 30)),
-                )
+                .bounds(Some(s.min), Some(DateValue::new(2031, 6, 30)))
                 .build(cx),
         )
         .child(
@@ -43,9 +41,15 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
 }
 
 fn runtime() -> Runtime<Ui> {
+    runtime_from(DateValue::new(2020, 3, 10))
+}
+
+/// The picker kept from `min` to the end of June 2031, its popover open on March 2026.
+fn runtime_from(min: DateValue) -> Runtime<Ui> {
     let mut rt = Runtime::new(
         Ui {
             dp: DatePickerModel::new(DateValue::new(2026, 3, 24)),
+            min,
             range: DateRange::new(DateValue::new(2026, 2, 20), DateValue::new(2026, 5, 3)),
             rm: DateRangeModel::new(2026, 3),
         },
@@ -69,6 +73,64 @@ fn selected(rt: &mut Runtime<Ui>, k: &str) -> bool {
 
 fn disabled(rt: &mut Runtime<Ui>, k: &str) -> bool {
     common::has(&common::node(rt, k), "disabled")
+}
+
+/// A level change lands the focus on a cell that takes it: past a bound, on the bound's own
+/// month or day, never on a dimmed one.
+#[test]
+fn a_level_change_lands_the_focus_inside_the_bounds() {
+    let mut rt = runtime_from(DateValue::new(2020, 6, 15));
+    rt.update(|s, _| s.dp.toggle());
+    rt.advance(1.0);
+    press(&mut rt, "dp:cal:title");
+    press(&mut rt, "dp:cal:title");
+    assert_eq!(rt.state().dp.level(), CalendarLevel::Years);
+
+    press(&mut rt, "dp:cal:year:2020");
+    assert_eq!(rt.state().dp.level(), CalendarLevel::Months);
+    assert!(
+        disabled(&mut rt, "dp:cal:month:3"),
+        "March 2020 is before the first day"
+    );
+    let at = focused(&rt);
+    assert_eq!(
+        at, "dp:cal:month:6",
+        "the focus lands on the first month in"
+    );
+    assert!(!disabled(&mut rt, &at));
+
+    press(&mut rt, "dp:cal:month:6");
+    assert_eq!(rt.state().dp.level(), CalendarLevel::Days);
+    let at = focused(&rt);
+    assert_eq!(
+        at, "dp:cal:2020-06-15",
+        "the focus lands on the first day in"
+    );
+    assert!(!disabled(&mut rt, &at));
+}
+
+/// A header arrow that turns to the last page disables itself and keeps the focus.
+#[test]
+fn an_arrow_that_disables_itself_keeps_the_focus() {
+    let mut rt = runtime();
+    rt.update(|s, _| s.dp.toggle());
+    rt.advance(1.0);
+    press(&mut rt, "dp:cal:title");
+    press(&mut rt, "dp:cal:title");
+    assert!(rt.focus("dp:cal:next"), "the arrow takes the focus");
+    assert!(key(&mut rt, "Enter"), "Enter presses the arrow");
+    rt.advance(1.0);
+    assert!(
+        rt.rect_of("dp:cal:year:2031").is_some(),
+        "2028 – 2039 is shown"
+    );
+    assert!(
+        disabled(&mut rt, "dp:cal:next"),
+        "no later page has a day in"
+    );
+    assert_eq!(focused(&rt), "dp:cal:next", "the focus stays on the arrow");
+    assert!(key(&mut rt, "Tab"), "the keys go on from the arrow");
+    assert_ne!(focused(&rt), "");
 }
 
 #[test]

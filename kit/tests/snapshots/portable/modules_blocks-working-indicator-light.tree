@@ -257,15 +257,15 @@ generic @0,0,1100,900
           generic #working-indicator-active:knob @320,262,14,14
           generic #working-indicator-active:post @334,269,0,0
          text @345,259.5,59.87,19 t="Working"
-        status #working-indicator-cycle @301,291,758,30 lb="Running the tests…"
+        status #working-indicator-cycle @301,291,758,30 lb="Inspecting shaders…"
          generic @313,299,14,14
           image @313,299,14,14 deco trim_end=1 trim_start=0
-          image @313,299,14,14 deco trim_end=0.76 trim_start=0.44
-         text @335,298,119.94,16 t="Running the tests…"
+          image @313,299,14,14 deco trim_end=0.32 trim_start=0
+         text @335,298,130.32,16 t="Inspecting shaders…"
         status #working-indicator-fixed @301,333,758,30 lb="Reading the file…"
          generic @313,341,14,14
           image @313,341,14,14 deco trim_end=1 trim_start=0
-          image @313,341,14,14 deco trim_end=0.76 trim_start=0.44
+          image @313,341,14,14 deco trim_end=0.32 trim_start=0
          text @335,340,108.39,16 t="Reading the file…"
       generic #working-indicator-verbs:code @301,375,758,36
        button #working-indicator-verbs:code:header @301,375,758,36 lb="Code" tab

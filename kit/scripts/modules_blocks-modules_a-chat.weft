@@ -103,7 +103,12 @@ expect mascot-panel-state text = "Dismissed"
 press nav:/modules/working-indicator
 settle
 expect page-working-indicator w > 600
+# The shimmer runs on the clock: with reduced motion it holds still for the picture.
+reduced on
+settle
 snapshot modules_blocks-working-indicator-light
+reduced off
+settle
 press working-indicator-active
 settle
 expect working-indicator-active checked = false
@@ -117,4 +122,8 @@ expect voice-visualizer-now text = "State: Thinking"
 press voice-visualizer-state:3
 settle
 expect voice-visualizer-now text = "State: Speaking"
+reduced on
+settle
 snapshot modules_blocks-voice-visualizer-light
+reduced off
+settle

@@ -277,15 +277,34 @@ impl<S: 'static> InputOtp<S> {
                     }
                     (None, _) => cell,
                 };
-                // The active cell's foot turns the accent, a line thicker than the frame's, inside
-                // it: the frame clips it, so at an end of the strip it follows the corner's curve.
-                // Its other edges keep the frame's line.
-                cell = cell.child(
+                strip = strip.child(pressable(t, cell, false).focus_ring(Color::TRANSPARENT));
+            }
+            // The active cell's foot turns the accent, a line thicker than the frame's: drawn
+            // after the frame, it covers the frame's bottom line under that cell, and the clip
+            // to the frame's corners bends it round them at an end of the strip. The cell's other
+            // edges keep the frame's line.
+            let mut field = row()
+                .shrink(0.0)
+                .clip()
+                .radius(t.radii.medium)
+                .child(strip.build(cx).clip());
+            for i in start..end {
+                let at = (i - start) as f32;
+                let first = i == start;
+                let last = i + 1 == end;
+                let x = if first {
+                    0.0
+                } else {
+                    1.0 + at * (CELL_W + 1.0)
+                };
+                let w = CELL_W + if first { 1.0 } else { 0.0 } + if last { 1.0 } else { 0.0 };
+                let focused = cx.is_focused(&format!("{}:s{i}", self.key));
+                field = field.child(
                     el().key(format!("{}:s{i}:line", self.key))
                         .absolute()
-                        .start(0.0)
-                        .end(0.0)
+                        .start(x)
                         .bottom(0.0)
+                        .w(w)
                         .h(MARK_H)
                         .fill(if focused {
                             c.accent
@@ -294,9 +313,8 @@ impl<S: 'static> InputOtp<S> {
                         })
                         .animate(quick(t)),
                 );
-                strip = strip.child(pressable(t, cell, false).focus_ring(Color::TRANSPARENT));
             }
-            root = root.child(strip.build(cx).clip());
+            root = root.child(field);
             start = end;
         }
         root
