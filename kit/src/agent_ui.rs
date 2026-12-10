@@ -10,6 +10,7 @@
 //! renderer's clock, so the view does not run for it. Words being worked on shimmer, as the
 //! output of a running call does.
 
+use std::cell::Cell;
 use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
@@ -636,11 +637,9 @@ pub struct ToolCall {
     pub detail: ToolDetail,
     /// The row is open.
     pub open: bool,
-    /// The command's output was copied: its copy button shows the check.
-    pub copied: bool,
     /// How many lines of a finished command's output come before the ones its row shows,
-    /// counted once by [`ToolCall::finish`].
-    earlier: usize,
+    /// with the output's length they were counted at: counted again only when it grows.
+    earlier: Cell<(usize, usize)>,
 }
 
 impl ToolCall {
@@ -653,26 +652,24 @@ impl ToolCall {
             elapsed: None,
             detail,
             open: false,
-            copied: false,
-            earlier: 0,
+            earlier: Cell::new((0, 0)),
         }
     }
 
-    /// The call is over, with `status`: a command's output is counted here, once, for the
-    /// line that says how much of it its row leaves out.
-    pub fn finish(&mut self, status: ToolStatus) {
-        self.status = status;
-        self.earlier = match &self.detail {
-            ToolDetail::Shell { output, .. } => {
-                let shown = last_lines(output, OUTPUT_TAIL);
-                let body = output.strip_suffix('\n').map_or(output.len(), str::len);
-                output.as_bytes()[..body - shown.len()]
-                    .iter()
-                    .filter(|&&b| b == b'\n')
-                    .count()
-            }
-            _ => 0,
-        };
+    /// How many lines of `output`, this call's, come before the `shown` ones at its end:
+    /// counted the first time a row asks, and again only once the output's length changes.
+    fn earlier(&self, output: &str, shown: &str) -> usize {
+        let (len, n) = self.earlier.get();
+        if len == output.len() {
+            return n;
+        }
+        let body = output.strip_suffix('\n').map_or(output.len(), str::len);
+        let n = output.as_bytes()[..body - shown.len()]
+            .iter()
+            .filter(|&&b| b == b'\n')
+            .count();
+        self.earlier.set((output.len(), n));
+        n
     }
 }
 
@@ -701,6 +698,7 @@ type DiffFn<S> = Rc<dyn Fn(&mut S) -> &mut DiffModel>;
 /// A row's copy button: what reads the command's whole output from the state, and what runs
 /// once it is copied.
 struct CopyOutput<S> {
+    copied: bool,
     read: crate::button::ReadText<S>,
     done: Action<S>,
 }
@@ -831,15 +829,17 @@ impl<'a, S: 'static> ToolCallCard<'a, S> {
 
     /// Gives a row's command output a copy button (named by [`ToolCallWords::copy`]) that
     /// copies the whole output, which `f` reads from the state when it is pressed: the row
-    /// shows only the end of a long one. `on_copy` runs after it copies, to set
-    /// [`ToolCall::copied`] so the button shows its check.
+    /// shows only the end of a long one. The button shows its check while `copied`;
+    /// `on_copy` runs after it copies, to say so.
     pub fn copy_output(
         mut self,
+        copied: bool,
         f: impl Fn(&S) -> String + 'static,
         on_copy: impl Fn(&mut S, &mut Act) + 'static,
     ) -> Self {
         if let Form::Row { output, .. } = &mut self.form {
             *output = Some(CopyOutput {
+                copied,
                 read: Rc::new(f),
                 done: Rc::new(on_copy),
             });
@@ -1154,9 +1154,14 @@ fn call_detail<S: 'static>(
             }
             let mut out = col().w_full().gap(t.spacing.s2);
             // A finished output cut to its end says how much is not shown, over it.
-            if call.status != ToolStatus::Running && call.earlier > 0 {
+            let earlier = if call.status == ToolStatus::Running {
+                0
+            } else {
+                call.earlier(output, shown)
+            };
+            if earlier > 0 {
                 out = out.child(
-                    text((words.earlier)(call.earlier))
+                    text((words.earlier)(earlier))
                         .key(format!("{key}:earlier"))
                         .font_size(t.text.xs.size)
                         .color(c.text_muted)
@@ -1166,9 +1171,9 @@ fn call_detail<S: 'static>(
             let mut code = CodeBlock::new(format!("{key}:out"), "", source)
                 .label(call.target.clone())
                 .max_height(DETAIL_MAX);
-            if let Some(CopyOutput { read, done }) = whole {
+            if let Some(CopyOutput { copied, read, done }) = whole {
                 code = code
-                    .copy(words.copy.clone(), call.copied)
+                    .copy(words.copy.clone(), copied)
                     .copy_from(move |s| read(s))
                     .on_copy(move |s, a| done(s, a));
             }

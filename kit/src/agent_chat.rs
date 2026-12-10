@@ -300,6 +300,8 @@ pub struct AgentSession<S> {
     /// say: the same words said again are told again.
     notice: Option<Notice>,
     told: u64,
+    /// The tool call whose output was copied last: only its copy button shows the check.
+    copied: Option<String>,
     composer: ComposerModel,
     model: String,
     effort: String,
@@ -331,6 +333,7 @@ impl<S> AgentSession<S> {
             generation: 0,
             notice: None,
             told: 0,
+            copied: None,
             composer: ComposerModel::new(),
             model: String::new(),
             effort: String::new(),
@@ -428,6 +431,11 @@ impl<S> AgentSession<S> {
         }
     }
 
+    /// The tool call whose output was copied last, whose copy button shows the check.
+    pub fn copied(&self) -> Option<&str> {
+        self.copied.as_deref()
+    }
+
     /// The tool call `id`, to change.
     pub fn tool_mut(&mut self, id: &str) -> Option<&mut ToolCall> {
         match self.get_mut(id) {
@@ -465,7 +473,7 @@ impl<S> AgentSession<S> {
                 AgentBody::Tool(call)
                     if matches!(call.status, ToolStatus::Running | ToolStatus::Pending) =>
                 {
-                    call.finish(ToolStatus::Cancelled);
+                    call.status = ToolStatus::Cancelled;
                 }
                 AgentBody::Reply { streaming, .. } => *streaming = false,
                 AgentBody::Thinking { running, .. } => *running = false,
@@ -564,6 +572,7 @@ impl<S> AgentSession<S> {
         self.queued.clear();
         self.queued_ids.clear();
         self.notice = None;
+        self.copied = None;
         self.generation += 1;
         self.at_end = true;
     }
@@ -577,13 +586,6 @@ impl<S> AgentSession<S> {
         match &mut call.detail {
             ToolDetail::Edit { diff, .. } => diff,
             _ => &mut self.spare,
-        }
-    }
-
-    /// The command at entry `i` was copied: its copy button shows the check.
-    fn copied_at(&mut self, i: usize) {
-        if let Some(AgentBody::Tool(call)) = self.entries.get_mut(i).map(|e| &mut e.body) {
-            call.copied = true;
         }
     }
 
@@ -1444,12 +1446,14 @@ fn entry_row<S: 'static>(rows: &Rows<S>, session: &AgentSession<S>, cx: &Cx, i: 
         }
         AgentBody::Tool(call) => {
             let id = entry.id.clone();
+            let copied_id = entry.id.clone();
             let read = rows.read;
             wrap.child(
                 ToolCallCard::row(ek, call, &rows.words.tool, move |s| write(s).diff_at(i))
                     .copy_output(
+                        session.copied.as_deref() == Some(id.as_str()),
                         move |s| read(s).output_at(i),
-                        move |s, _| write(s).copied_at(i),
+                        move |s, _| write(s).copied = Some(copied_id.clone()),
                     )
                     .on_toggle(move |s, _| write(s).toggle(&id))
                     .build(cx),
