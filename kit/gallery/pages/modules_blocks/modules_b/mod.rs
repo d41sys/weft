@@ -1,6 +1,7 @@
 //! Modules from WorkspaceSwitcher on, and every Block: one doc page per catalog entry. Each file
 //! owns the demo state of its pages, gathered here in [`ModulesBState`].
 
+mod agent_chat;
 mod agents;
 mod blocks;
 mod business;
@@ -18,6 +19,7 @@ pub struct ModulesBState {
     pub business: business::BusinessState,
     pub studio: studio::StudioState,
     pub agents: agents::AgentsState,
+    pub agent_chat: agent_chat::AgentChatState,
     pub chrome: chrome::ChromeState,
     pub blocks: blocks::BlocksState,
 }
@@ -48,6 +50,7 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "coworker-queue" => agents::coworker_queue(s, cx),
         "reasoning-card" => agents::reasoning_card(s, cx),
         "tool-call-card" => agents::tool_call_card(s, cx),
+        "agent-chat" => agent_chat::agent_chat(s, cx),
         "source-citation" => agents::source_citation(s, cx),
         "inline-citation-card" => agents::inline_citation_card(s, cx),
         "agent-handoff-card" => agents::agent_handoff_card(s, cx),

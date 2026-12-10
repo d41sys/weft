@@ -972,6 +972,8 @@ pub struct AiWorkspaceLabels {
     pub prompt: String,
     /// The send button's name for tools ("Send prompt").
     pub send: String,
+    /// What the tool call's finished status is called ("Done").
+    pub done: String,
 }
 
 /// Complete 21st-century AI desktop client layout combining [`NavigationRail`], a collapsible
@@ -1136,6 +1138,7 @@ impl<S: 'static> AiWorkspaceBlock<S> {
             format!("{}:tool", self.key),
             "cargo_bench",
             ToolStatus::Done,
+            self.labels.done.clone(),
         )
         .latency("2.39 ms")
         .args("crate = \"weft-kit\", target = \"metal\"")

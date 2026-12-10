@@ -64,6 +64,9 @@ pub enum ComposerEvent {
     Suggest(SuggestEvent),
     /// The message was sent (it passed `before_send`): the composer is empty after it.
     Send(Outgoing),
+    /// The message was written while a reply was being written, and Enter queued it
+    /// ([`Composer::on_queue`]): the composer is empty after it.
+    Queue(Outgoing),
 }
 
 /// What a composer needs the app to keep. Keep one in the state and bind the composer to it
@@ -127,7 +130,7 @@ impl ComposerModel {
                 }
                 self.suggest.apply(ev);
             }
-            ComposerEvent::Send(_) => {
+            ComposerEvent::Send(_) | ComposerEvent::Queue(_) => {
                 self.text.clear();
                 self.marks.clear();
                 self.attachments.clear();
@@ -204,6 +207,8 @@ pub struct Composer<S> {
     before_send: Option<SendGuard>,
     disabled: bool,
     stop: Option<(String, Action<S>)>,
+    queue: Option<Handler<S, Outgoing>>,
+    toolbar: Option<El<S>>,
     on_event: Option<Handler<S, ComposerEvent>>,
     on_send: Option<Handler<S, Outgoing>>,
 }
@@ -239,6 +244,8 @@ impl<S: 'static> Composer<S> {
             before_send: None,
             disabled: false,
             stop: None,
+            queue: None,
+            toolbar: None,
             on_event: None,
             on_send: None,
         }
@@ -333,6 +340,20 @@ impl<S: 'static> Composer<S> {
         self
     }
 
+    /// While the reply is being written ([`Composer::stop`]), Enter queues the message instead
+    /// of sending nothing: `f` hears it, and the composer empties for the next one.
+    pub fn on_queue(mut self, f: impl Fn(&mut S, &mut Act, Outgoing) + 'static) -> Self {
+        self.queue = Some(Rc::new(f));
+        self
+    }
+
+    /// A row of controls under the text (a model picker, an attach button, a meter), with the
+    /// send button at its end: the text then has the whole width of the box.
+    pub fn toolbar(mut self, controls: El<S>) -> Self {
+        self.toolbar = Some(controls);
+        self
+    }
+
     /// Sets the handler called for composer events.
     pub fn on_event(mut self, f: impl Fn(&mut S, &mut Act, ComposerEvent) + 'static) -> Self {
         self.on_event = Some(Rc::new(f));
@@ -346,7 +367,11 @@ impl<S: 'static> Composer<S> {
     }
 
     /// The composer shows and changes the model `get` finds in the state.
-    pub fn bind(mut self, model: &ComposerModel, get: fn(&mut S) -> &mut ComposerModel) -> Self {
+    pub fn bind(
+        mut self,
+        model: &ComposerModel,
+        get: impl Fn(&mut S) -> &mut ComposerModel + 'static,
+    ) -> Self {
         self.text = model.text.clone();
         self.marks = model.marks.clone();
         self.attachments = model.attachments.clone();
@@ -372,6 +397,10 @@ impl<S: 'static> Composer<S> {
         let empty = self.text.trim().is_empty() && self.attachments.is_empty();
         let busy = self.stop.is_some();
         let can_send = !empty && !self.disabled && !busy;
+        let queue = self
+            .queue
+            .clone()
+            .filter(|_| busy && !empty && !self.disabled);
         let send: Action<S> = {
             let (before, on_send, emit, fkey) = (
                 self.before_send.clone(),
@@ -380,6 +409,17 @@ impl<S: 'static> Composer<S> {
                 field_key.clone(),
             );
             Rc::new(move |s, a| {
+                if let Some(q) = &queue {
+                    if before.as_ref().is_some_and(|f| !f(&outgoing)) {
+                        return;
+                    }
+                    q(s, a, outgoing.clone());
+                    if let Some(h) = &emit {
+                        h(s, a, ComposerEvent::Queue(outgoing.clone()));
+                    }
+                    a.set_caret(fkey.as_str(), 0);
+                    return;
+                }
                 if !can_send || before.as_ref().is_some_and(|f| !f(&outgoing)) {
                     return;
                 }
@@ -561,8 +601,31 @@ impl<S: 'static> Composer<S> {
             }
             shell = shell.child(chips);
         }
-        eased_height(
-            shell.child(
+        let shell = match self.toolbar {
+            // The text across the whole box, and under it the controls with send at their end.
+            Some(controls) => shell
+                .child(
+                    row()
+                        .w_full()
+                        .pad_edges(weft::Edges {
+                            top: nest.pad(1.0),
+                            right: nest.pad(1.0),
+                            bottom: 0.0,
+                            left: nest.pad(1.0),
+                        })
+                        .child(field),
+                )
+                .child(
+                    row()
+                        .key(format!("{key}:toolbar"))
+                        .w_full()
+                        .align(Align::Center)
+                        .gap(t.spacing.s2)
+                        .pad(nest.pad(1.0))
+                        .child(controls.grow(1.0).min_w(0.0))
+                        .child(send_btn.radius(nest.radius)),
+                ),
+            None => shell.child(
                 row()
                     .w_full()
                     .align(Align::End)
@@ -571,6 +634,7 @@ impl<S: 'static> Composer<S> {
                     .child(field)
                     .child(send_btn.radius(nest.radius)),
             ),
-        )
+        };
+        eased_height(shell)
     }
 }

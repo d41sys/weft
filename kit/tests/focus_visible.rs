@@ -172,6 +172,7 @@ fn templates_controls_show_visible_focus_indicators() {
                     AiWorkspaceLabels {
                         prompt: "Prompt".into(),
                         send: "Send".into(),
+                        done: "Done".into(),
                     },
                     "chat",
                     0,

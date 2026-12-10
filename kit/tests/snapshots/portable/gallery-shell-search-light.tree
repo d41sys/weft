@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft kit"
-   text @29,53,214,16 t="333 components"
+   text @29,53,214,16 t="334 components"
   search #search @21,85,230,36 lb="Search components"
    image @33,95.5,15,15 deco
    textbox #search:input @52,86,163,34 lb="Search components" v="segmented" ph="Search components" sel=[9,9] caret=9 foc tab sc=0,0,0,0 end

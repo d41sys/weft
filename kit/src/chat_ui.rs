@@ -1047,7 +1047,7 @@ impl<S: 'static> ChatMessage<S> {
         let mut content = col().grow(1.0).min_w(0.0).gap(5.0).child(head);
         if let Some(words) = &self.thinking {
             content = content.child(
-                crate::agent_ui::shimmer_text(
+                crate::look::shimmer_text(
                     cx,
                     Key::from(format!("{key}:thinking")),
                     words,
@@ -1146,6 +1146,7 @@ pub struct ConversationItem<S> {
     unread: u32,
     pinned: bool,
     selected: bool,
+    avatar: bool,
     group: Option<Key>,
     on_press: Option<Action<S>>,
 }
@@ -1169,6 +1170,7 @@ impl<S: 'static> ConversationItem<S> {
             unread: 0,
             pinned: false,
             selected: false,
+            avatar: true,
             group: None,
             on_press: None,
         }
@@ -1207,6 +1209,14 @@ impl<S: 'static> ConversationItem<S> {
     /// Marks this thread as currently active/selected.
     pub fn selected(mut self, selected: bool) -> Self {
         self.selected = selected;
+        self
+    }
+
+    /// Shows the avatar before the words (`true`, the default); without it the item is the
+    /// title and the time, with the preview under them when there is one: a session of an
+    /// agent, a thread with no person to it.
+    pub fn avatar(mut self, on: bool) -> Self {
+        self.avatar = on;
         self
     }
 
@@ -1334,14 +1344,14 @@ impl<S: 'static> ConversationItem<S> {
                     .fill(selected_fill(t)),
             ));
         }
-        item = item.child(avatar.build(cx)).child(
-            col()
-                .grow(1.0)
-                .min_w(0.0)
-                .gap(2.0)
-                .child(top_row)
-                .child(bot_row),
-        );
+        if self.avatar {
+            item = item.child(avatar.build(cx));
+        }
+        let mut words = col().grow(1.0).min_w(0.0).gap(2.0).child(top_row);
+        if !self.preview.is_empty() {
+            words = words.child(bot_row);
+        }
+        item = item.child(words);
 
         if let Some(on_p) = self.on_press {
             item = item.on_press_with(move |s, a| on_p(s, a));

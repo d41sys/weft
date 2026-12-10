@@ -3,8 +3,9 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, icon, row, text};
+use weft::{Act, Align, Builtin, Cx, El, Family, Key, Role, col, icon, row, text};
 
+use crate::look::shimmer_text;
 use crate::look::{Action, disclosure_chevron, held, hover, pressable, quick};
 
 /// How big a [`Disclosure`] is.
@@ -30,10 +31,22 @@ pub struct Disclosure<S> {
     size: DisclosureSize,
     glyph: Option<Builtin>,
     subtitle: Option<String>,
+    detail: Option<String>,
+    live: bool,
     trailing: Vec<El<S>>,
     disabled: bool,
     on_press: Option<Action<S>>,
 }
+
+/// Where the title of a [`DisclosureSize::Medium`] header with an icon starts, from the row's
+/// start: what sits under the header (the body of a transcript row) lines up with it there.
+pub(crate) fn disclosure_gutter(t: &weft::Theme) -> f32 {
+    t.spacing.s3 + CHEVRON + t.spacing.s2 + GLYPH + t.spacing.s2
+}
+
+/// The chevron and the icon of a [`DisclosureSize::Medium`] header.
+const CHEVRON: f32 = 14.0;
+const GLYPH: f32 = 14.0;
 
 impl<S: 'static> Disclosure<S> {
     /// A header named `title` for a section that is open when `expanded`. Its chevron is keyed
@@ -46,6 +59,8 @@ impl<S: 'static> Disclosure<S> {
             size: DisclosureSize::default(),
             glyph: None,
             subtitle: None,
+            detail: None,
+            live: false,
             trailing: Vec::new(),
             disabled: false,
             on_press: None,
@@ -67,6 +82,19 @@ impl<S: 'static> Disclosure<S> {
     /// A quiet line under the title.
     pub fn subtitle(mut self, words: impl Into<String>) -> Self {
         self.subtitle = Some(words.into());
+        self
+    }
+
+    /// Quiet words in the code type on the title's line, after it and cut where the row ends:
+    /// what the title is about (the file a tool read, the command it ran).
+    pub fn detail(mut self, words: impl Into<String>) -> Self {
+        self.detail = Some(words.into());
+        self
+    }
+
+    /// The title is being worked on: a band of light crosses it, over and over.
+    pub fn live(mut self, on: bool) -> Self {
+        self.live = on;
         self
     }
 
@@ -98,10 +126,14 @@ impl<S: 'static> Disclosure<S> {
         } else {
             (14.0, t.text.sm.size, c.text_strong)
         };
+        let label = match &self.detail {
+            Some(d) => format!("{} {d}", self.title),
+            None => self.title.clone(),
+        };
         let mut head = row()
             .key(self.key.clone())
             .role(Role::Button)
-            .label(self.title.clone())
+            .label(label)
             .expanded(self.expanded)
             .w_full()
             .align(Align::Center)
@@ -120,21 +152,44 @@ impl<S: 'static> Disclosure<S> {
                 .pad_xy(t.spacing.s3, t.spacing.s2)
         };
         if let Some(g) = self.glyph {
-            head = head.child(icon(g).size(14.0).color(c.text_muted).el().shrink(0.0));
+            head = head.child(icon(g).size(GLYPH).color(c.text_muted).el().shrink(0.0));
         }
-        let title = text(self.title)
-            .font_size(title_size)
-            .weight(t.text.weight.semibold)
-            .color(title_ink);
-        head = match self.subtitle {
-            Some(sub) => head.child(
+        let title: El<S> = if self.live {
+            shimmer_text(
+                cx,
+                Key::from(format!("{}:title", self.key)),
+                &self.title,
+                Family::Text,
+                title_size,
+                t.text.weight.semibold,
+                c.text_muted,
+                title_ink,
+            )
+        } else {
+            text(self.title)
+                .font_size(title_size)
+                .weight(t.text.weight.semibold)
+                .color(title_ink)
+        };
+        head = match (self.subtitle, self.detail) {
+            (Some(sub), _) => head.child(
                 col()
                     .grow(1.0)
                     .gap(2.0)
                     .child(title)
                     .child(text(sub).font_size(t.text.xs.size).color(c.text_muted)),
             ),
-            None => head.child(title.grow(1.0)),
+            (None, Some(detail)) => head.child(title.shrink(0.0)).child(
+                text(detail)
+                    .family(Family::Mono)
+                    .font_size(t.text.xs.size)
+                    .color(c.text_muted)
+                    .max_lines(1)
+                    .grow(1.0)
+                    .min_w(0.0)
+                    .a11y_hidden(true),
+            ),
+            (None, None) => head.child(title.grow(1.0)),
         };
         head = head.children(self.trailing);
         if !self.disabled {

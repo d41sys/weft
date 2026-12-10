@@ -297,6 +297,7 @@ pub struct CodeBlock<S> {
     copy: Option<(String, bool)>,
     on_copy: Option<Action<S>>,
     line_numbers: bool,
+    first_line: usize,
     marks: Vec<(usize, LineMark)>,
     diff: bool,
     selection: LineSelection,
@@ -341,6 +342,7 @@ impl<S: 'static> CodeBlock<S> {
             copy: None,
             on_copy: None,
             line_numbers: false,
+            first_line: 1,
             marks: Vec::new(),
             diff: false,
             selection: LineSelection::new(),
@@ -390,6 +392,13 @@ impl<S: 'static> CodeBlock<S> {
     /// Shows the line numbers (off by default).
     pub fn line_numbers(mut self, on: bool) -> Self {
         self.line_numbers = on;
+        self
+    }
+
+    /// The number the gutter gives the first line, for an excerpt of a longer file (`1` by
+    /// default).
+    pub fn first_line(mut self, line: usize) -> Self {
+        self.first_line = line.max(1);
         self
     }
 
@@ -575,8 +584,9 @@ impl<S: 'static> CodeBlock<S> {
 
         let mut body = row().w_full().fill(c.raised);
         if self.line_numbers {
-            let mut gutter =
-                LineNumberGutter::new(format!("{k}:gutter"), lines.len()).selection(self.selection);
+            let mut gutter = LineNumberGutter::new(format!("{k}:gutter"), lines.len())
+                .start_at(self.first_line)
+                .selection(self.selection);
             if let Some(f) = self.on_select_line.clone() {
                 gutter = gutter.on_select(move |s, a, line| f(s, a, line));
             }

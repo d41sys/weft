@@ -952,6 +952,7 @@ pub fn ai_workspace_block(s: &App, cx: &Cx) -> El<App> {
                             AiWorkspaceLabels {
                                 prompt: "Ask Weft Agent anything…".into(),
                                 send: "Send prompt".into(),
+                                done: "Done".into(),
                             },
                             b.ai_rail.as_str(),
                             b.ai_thread,
@@ -983,7 +984,7 @@ pub fn ai_workspace_block(s: &App, cx: &Cx) -> El<App> {
             .code(
                 r#"AiWorkspaceBlock::new(
     "ai-ws",
-    AiWorkspaceLabels { prompt: "Ask Weft Agent anything…".into(), send: "Send prompt".into() },
+    AiWorkspaceLabels { prompt: "Ask Weft Agent anything…".into(), send: "Send prompt".into(), done: "Done".into() },
     s.rail.as_str(),
     s.thread,
     s.reasoning_open,

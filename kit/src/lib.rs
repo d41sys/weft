@@ -43,6 +43,7 @@
 #![forbid(unsafe_code)]
 
 mod action_bar;
+mod agent_chat;
 mod agent_studio;
 mod agent_ui;
 mod ai_mascot;
@@ -251,6 +252,10 @@ mod workspace;
 mod zoom_pan;
 
 pub use action_bar::{ActionBar, ActionBarItem};
+pub use agent_chat::{
+    AgentBody, AgentChat, AgentChatWords, AgentEntry, AgentOption, AgentSession, Approval,
+    ApprovalChoice, SearchHit, SessionSummary, ToolCall, ToolDetail, TurnStatus,
+};
 pub use agent_studio::{
     CoworkerQueue, CoworkerTask, GenBlock, GenUiRenderer, PlanAnnotator, PlanLine, PlanMark,
     PrototypePinStage, ReviewPin, parse_genui_dsl,
@@ -844,6 +849,10 @@ pub mod dataviz {
 /// Layer 4 — Domain modules: AI & agent elements, chat, editor/studio tools, media, and enterprise
 /// workflow assemblies composed from Layers 1–3.
 pub mod modules {
+    pub use crate::agent_chat::{
+        AgentBody, AgentChat, AgentChatWords, AgentEntry, AgentOption, AgentSession, Approval,
+        ApprovalChoice, SearchHit, SessionSummary, ToolCall, ToolDetail, TurnStatus,
+    };
     pub use crate::agent_studio::{
         CoworkerQueue, CoworkerTask, GenBlock, GenUiRenderer, PlanAnnotator, PlanLine, PlanMark,
         PrototypePinStage, ReviewPin, parse_genui_dsl,

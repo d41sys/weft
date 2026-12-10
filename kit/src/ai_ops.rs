@@ -18,6 +18,7 @@ use crate::look::{
     Action, Handler, Travel, control_border, eased_height, reveal_slip, switch_in, tone_color,
     tone_ink,
 };
+use crate::progress::ProgressCircle;
 use crate::segment_track::{Segment, SegmentTrack};
 use crate::tag::{Tag, TagSize};
 use crate::telemetry::{CategoryBar, CategorySlice};
@@ -96,6 +97,7 @@ pub struct ContextMeter<S> {
     attachments: Vec<ContextAttachment>,
     on_remove: Option<Handler<S, String>>,
     on_compact: Option<Action<S>>,
+    compact: bool,
 }
 
 impl<S: 'static> ContextMeter<S> {
@@ -114,6 +116,7 @@ impl<S: 'static> ContextMeter<S> {
             attachments: Vec::new(),
             on_remove: None,
             on_compact: None,
+            compact: false,
         }
     }
 
@@ -135,6 +138,15 @@ impl<S: 'static> ContextMeter<S> {
         self
     }
 
+    /// Draws the meter as one quiet line, for a composer or a status bar: a ring that fills
+    /// as the window does, in the tone of how full it is, and the tokens used of the window.
+    /// `model_name` names it for tools; the breakdown, the attachments and the compact
+    /// button are not shown.
+    pub fn compact(mut self, on: bool) -> Self {
+        self.compact = on;
+        self
+    }
+
     /// Builds the context-meter element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
@@ -153,6 +165,30 @@ impl<S: 'static> ContextMeter<S> {
         } else {
             Tone::Success
         };
+
+        if self.compact {
+            let words = format!("{} / {}", fmt_tokens(total_used), fmt_tokens(self.capacity));
+            return row()
+                .key(self.key)
+                .align(Align::Center)
+                .gap(6.0)
+                .shrink(0.0)
+                .child(
+                    ProgressCircle::new(format!("{k}:ring"), self.model_name)
+                        .value(Some(f64::from(pct / 100.0)))
+                        .size(14.0)
+                        .stroke(2.0)
+                        .tone(status_tone)
+                        .build(cx),
+                )
+                .child(
+                    text(words)
+                        .family(Family::Mono)
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted)
+                        .wrap(false),
+                );
+        }
 
         let mut header = row()
             .w_full()

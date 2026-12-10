@@ -5,107 +5,31 @@
 //!   mark that moves with the status, its arguments and output, and Approve / Deny controls
 //! - [`SourceCitation`]: a numbered source chip, with a preview of the source on hover
 //!
-//! The motion of the AI kit lives here too: [`shimmer_text`] (words a band of light crosses
-//! while something is worked on) and [`pulse_dot`] (the live mark of what happens now). Both
-//! move on the renderer's clock, so the view does not run for them.
+//! The live mark of the AI kit lives here too: [`pulse_dot`] (what happens now), on the
+//! renderer's clock, so the view does not run for it. Words being worked on shimmer with
+//! [`shimmer_text`](crate::look::shimmer_text).
 
 use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
 use weft::{
-    Act, Align, Builtin, Color, ColorExt, Cx, Edges, El, Family, Key, Repeat, Role, Side, col, el,
-    icon, row, text,
+    Act, Align, Builtin, Color, Cx, Edges, El, Family, Key, Repeat, Role, Side, col, el, icon, row,
+    text,
 };
 
 use crate::ai_ops::CitationSource;
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
-use crate::disclosure::Disclosure;
+use crate::disclosure::{Disclosure, disclosure_gutter};
 use crate::divider::Divider;
 use crate::hover::{HoverCard, HoverModel};
 use crate::look::{
-    Action, disclosure_body, eased_height, ink_on_fill, pop_spring, quick, reveal_slip, tone_color,
+    Action, disclosure_body, eased_height, ink_on_fill, pop_spring, quick, reveal_slip,
+    shimmer_text, tone_color,
 };
 use crate::progress::Spinner;
 use crate::tag::{Tag, TagSize};
-
-/// Words a band of light crosses over and over: the AI kit's "working on it" (a step being
-/// thought through, the output of a tool while it runs, a reply that has not begun). The band is
-/// the words again in `light`, inside a window that slides across them while the copy inside it
-/// slides back the same way, so only the letters light up. Both move on the renderer's clock
-/// from the moment they are in the view (the first frame too), so the view does not run for it.
-/// The words read in `base` on one line, cut with an ellipsis where the box ends; under reduced
-/// motion they are still, in `light`.
-#[allow(clippy::too_many_arguments)]
-pub(crate) fn shimmer_text<S>(
-    cx: &Cx,
-    key: Key,
-    words: &str,
-    family: Family,
-    size: f32,
-    weight: u16,
-    base: Color,
-    light: Color,
-) -> El<S> {
-    let key = key.as_str();
-    let line = |color: Color| {
-        text(words.to_string())
-            .family(family)
-            .font_size(size)
-            .weight(weight)
-            .color(color)
-    };
-    if cx.reduced_motion() || words.is_empty() {
-        return col().key(key).child(line(light).max_lines(1));
-    }
-    // A pass is the band crossing the words plus a rest after them; the words' width is a
-    // guess from their length, so a long rest hides how good the guess is.
-    let width = (words.chars().count() as f32 * size * 0.56).max(size);
-    let band = (size * 3.0).max(24.0);
-    let rest = width * 0.5 + 48.0;
-    let travel = width + rest + band;
-    let secs = (travel / 170.0).clamp(1.2, 4.0);
-    let sign = if cx.direction() == Some(weft::Direction::Rtl) {
-        -1.0
-    } else {
-        1.0
-    };
-    let sweep = |dx: f32| {
-        Transition::new(Motion::linear(secs).repeat(Repeat::Forever, false)).offset(sign * dx, 0.0)
-    };
-    // A wide faint band round a narrow bright one: the light has soft edges.
-    let window = |name: &str, w: f32, color: Color| {
-        let at = width + rest - (w - band) / 2.0;
-        el().key(format!("{key}:{name}"))
-            .absolute()
-            .start(0.0)
-            .top(0.0)
-            .bottom(0.0)
-            .w(w)
-            .clip()
-            .a11y_hidden(true)
-            .translate(sign * at, 0.0)
-            .enter(sweep(-travel))
-            .child(
-                line(color)
-                    .wrap(false)
-                    .key(format!("{key}:{name}:words"))
-                    .absolute()
-                    .start(0.0)
-                    .top(0.0)
-                    .translate(-sign * at, 0.0)
-                    .enter(sweep(travel)),
-            )
-    };
-    // The lit copies are not cut where the words are: the box clips them instead.
-    col()
-        .key(key)
-        .clip()
-        .child(line(base).max_lines(1))
-        .child(window("glow", band * 2.0, base.mix(light, 0.5)))
-        .child(window("band", band, light))
-}
 
 /// A dot whose halo breathes: the live mark of what is happening now (the step being thought
 /// through, a call that waits for a person). `size` is the dot's; the box is the halo's, twice
@@ -205,6 +129,7 @@ pub struct ReasoningCard<S> {
     steps: Vec<ReasoningStep>,
     thinking: Option<String>,
     open: bool,
+    bare: bool,
     on_toggle: Option<Action<S>>,
 }
 
@@ -222,6 +147,7 @@ impl<S: 'static> ReasoningCard<S> {
             steps: Vec::new(),
             thinking: None,
             open: false,
+            bare: false,
             on_toggle: None,
         }
     }
@@ -245,6 +171,14 @@ impl<S: 'static> ReasoningCard<S> {
         self
     }
 
+    /// Draws the card as a row of a transcript rather than a card: no frame, the header a
+    /// one-line row whose summary shimmers while [`ReasoningCard::thinking`], and the body
+    /// under it lined up with the summary.
+    pub fn bare(mut self, on: bool) -> Self {
+        self.bare = on;
+        self
+    }
+
     /// Called when the header is pressed to expand or collapse.
     pub fn on_toggle(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
         self.on_toggle = Some(Rc::new(f));
@@ -257,8 +191,10 @@ impl<S: 'static> ReasoningCard<S> {
         let c = &t.colors;
         let key_str = self.key.as_str().to_string();
 
+        let live_title = self.bare && self.thinking.is_some();
         let mut trigger = Disclosure::new(format!("{key_str}:toggle"), self.summary, self.open)
-            .icon(Builtin::Brain);
+            .icon(Builtin::Brain)
+            .live(live_title);
         if let Some(words) = self.thinking {
             let mut live = row()
                 .key(format!("{key_str}:live"))
@@ -292,6 +228,34 @@ impl<S: 'static> ReasoningCard<S> {
             trigger = trigger.on_press(move |s, a| cb(s, a));
         }
 
+        if self.bare {
+            let body = self.open.then(|| {
+                let inner = if self.steps.is_empty() {
+                    text(self.content)
+                        .font_size(t.text.sm.size)
+                        .color(c.text_muted)
+                } else {
+                    timeline(cx, &key_str, self.steps)
+                };
+                col()
+                    .w_full()
+                    .pad_edges(Edges {
+                        top: 0.0,
+                        right: 0.0,
+                        bottom: t.spacing.s2,
+                        left: 0.0,
+                    })
+                    .pad_start(disclosure_gutter(t))
+                    .pad_end(t.spacing.s3)
+                    .child(inner)
+            });
+            return col()
+                .key(self.key)
+                .w_full()
+                .child(trigger.build(cx).radius(t.radii.medium))
+                .child(disclosure_body(key_str, t, body));
+        }
+
         let mut body = col().w_full();
         if self.open {
             let inner = if self.steps.is_empty() {
@@ -320,7 +284,7 @@ impl<S: 'static> ReasoningCard<S> {
 
 /// The steps of a [`ReasoningCard`] on one rail: each step's mark, and below it the line to the
 /// next one, which the rows meet end to end.
-fn timeline<S: 'static>(cx: &Cx, key: &str, steps: Vec<ReasoningStep>) -> El<S> {
+pub(crate) fn timeline<S: 'static>(cx: &Cx, key: &str, steps: Vec<ReasoningStep>) -> El<S> {
     const MARK: f32 = 16.0;
     let t = cx.theme();
     let c = &t.colors;
@@ -441,7 +405,8 @@ fn timeline<S: 'static>(cx: &Cx, key: &str, steps: Vec<ReasoningStep>) -> El<S> 
     out
 }
 
-/// Execution status of a [`ToolCallCard`].
+/// Execution status of a tool call ([`ToolCallCard`], and a call of an
+/// [`AgentChat`](crate::AgentChat)).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ToolStatus {
     /// Waiting for approval or dispatch.
@@ -452,19 +417,11 @@ pub enum ToolStatus {
     Done,
     /// Failed with an error.
     Error,
+    /// Stopped before it finished: the person stopped the turn, or denied the call.
+    Cancelled,
 }
 
 impl ToolStatus {
-    /// Human-readable status label.
-    pub fn label(self) -> &'static str {
-        match self {
-            ToolStatus::Pending => "Approval needed",
-            ToolStatus::Running => "Running",
-            ToolStatus::Done => "Done",
-            ToolStatus::Error => "Failed",
-        }
-    }
-
     /// Maps status to semantic [`Tone`].
     pub fn tone(self) -> Tone {
         match self {
@@ -472,8 +429,49 @@ impl ToolStatus {
             ToolStatus::Running => Tone::Accent,
             ToolStatus::Done => Tone::Success,
             ToolStatus::Error => Tone::Danger,
+            ToolStatus::Cancelled => Tone::Neutral,
         }
     }
+}
+
+/// The mark of a tool call's status, keyed by the status so a new status comes in as itself: a
+/// breathing dot while it waits for a person, a spinner while it runs, a check that pops when
+/// it is done, a mark that shakes when it fails, a quiet stop when it was cancelled. `words`
+/// name the status for tools.
+pub(crate) fn tool_status_mark<S>(cx: &Cx, key: &str, status: ToolStatus, words: &str) -> El<S> {
+    let t = cx.theme();
+    let c = &t.colors;
+    let mk = format!("{key}:mark:{status:?}");
+    let pop = Transition::fade(pop_spring()).scale(0.4);
+    let mark = match status {
+        ToolStatus::Pending => pulse_dot(&format!("{mk}:dot"), c.warning, 6.0),
+        ToolStatus::Running => Spinner::new(format!("{mk}:spin"), words)
+            .size(14.0)
+            .tone(Tone::Accent)
+            .build(cx),
+        ToolStatus::Done => icon(Builtin::CircleCheck)
+            .size(15.0)
+            .color(c.success)
+            .el()
+            .enter(pop),
+        // A shake that settles: the call failed.
+        ToolStatus::Error => icon(Builtin::CircleAlert)
+            .size(15.0)
+            .color(c.danger)
+            .el()
+            .enter(Transition::new(Motion::spring_bouncy(0.45, 0.65)).offset(5.0, 0.0)),
+        ToolStatus::Cancelled => icon(Builtin::CircleMinus)
+            .size(15.0)
+            .color(c.text_muted)
+            .el()
+            .enter(Transition::fade(quick(t)).scale(0.8)),
+    };
+    el().key(mk)
+        .size(16.0, 16.0)
+        .shrink(0.0)
+        .center()
+        .a11y_hidden(true)
+        .child(mark)
 }
 
 /// One AI tool call: its name and a status mark that moves with the status (a breathing dot
@@ -485,6 +483,7 @@ pub struct ToolCallCard<S> {
     key: Key,
     tool_name: String,
     status: ToolStatus,
+    status_words: String,
     latency: Option<String>,
     args: Option<String>,
     result: Option<String>,
@@ -493,16 +492,19 @@ pub struct ToolCallCard<S> {
 }
 
 impl<S: 'static> ToolCallCard<S> {
-    /// Creates a tool call card for `tool_name` in `status`.
+    /// Creates a tool call card for `tool_name` in `status`, which `status_words` name
+    /// ("Running").
     pub fn new(
         key: impl Into<Key>,
         tool_name: impl Into<String>,
         status: ToolStatus,
+        status_words: impl Into<String>,
     ) -> ToolCallCard<S> {
         ToolCallCard {
             key: key.into(),
             tool_name: tool_name.into(),
             status,
+            status_words: status_words.into(),
             latency: None,
             args: None,
             result: None,
@@ -540,45 +542,13 @@ impl<S: 'static> ToolCallCard<S> {
         self
     }
 
-    /// The mark before the status tag, keyed by the status so a new status comes in as itself.
-    fn status_mark(&self, cx: &Cx, key: &str) -> El<S> {
-        let t = cx.theme();
-        let c = &t.colors;
-        let mk = format!("{key}:mark:{:?}", self.status);
-        let pop = Transition::fade(pop_spring()).scale(0.4);
-        let mark = match self.status {
-            ToolStatus::Pending => pulse_dot(&format!("{mk}:dot"), c.warning, 6.0),
-            ToolStatus::Running => Spinner::new(format!("{mk}:spin"), self.status.label())
-                .size(14.0)
-                .tone(Tone::Accent)
-                .build(cx),
-            ToolStatus::Done => icon(Builtin::CircleCheck)
-                .size(15.0)
-                .color(c.success)
-                .el()
-                .enter(pop),
-            // A shake that settles: the call failed.
-            ToolStatus::Error => icon(Builtin::CircleAlert)
-                .size(15.0)
-                .color(c.danger)
-                .el()
-                .enter(Transition::new(Motion::spring_bouncy(0.45, 0.65)).offset(5.0, 0.0)),
-        };
-        el().key(mk)
-            .size(16.0, 16.0)
-            .shrink(0.0)
-            .center()
-            .a11y_hidden(true)
-            .child(mark)
-    }
-
     /// Builds the tool call card element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
         let key_str = self.key.as_str().to_string();
         let tone = self.status.tone();
-        let mark = self.status_mark(cx, &key_str);
+        let mark = tool_status_mark(cx, &key_str, self.status, &self.status_words);
 
         let mut header = row()
             .w_full()
@@ -613,7 +583,7 @@ impl<S: 'static> ToolCallCard<S> {
             );
         }
         header = header.child(mark).child(
-            Tag::new(self.status.label())
+            Tag::new(self.status_words.clone())
                 .key(format!("{key_str}:status"))
                 .tone(tone)
                 .build(cx)
@@ -890,10 +860,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn tool_status_maps_labels_and_tones() {
+    fn tool_status_maps_tones() {
         assert_eq!(ToolStatus::Pending.tone(), Tone::Warning);
         assert_eq!(ToolStatus::Done.tone(), Tone::Success);
-        assert_eq!(ToolStatus::Error.label(), "Failed");
+        assert_eq!(ToolStatus::Cancelled.tone(), Tone::Neutral);
         let step = ReasoningStep::done("Audit layout").duration("0.4s");
         assert_eq!(step.duration.as_deref(), Some("0.4s"));
         assert_eq!(step.status, ReasoningStepStatus::Done);

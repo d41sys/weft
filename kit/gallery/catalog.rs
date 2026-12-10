@@ -2679,6 +2679,14 @@ pub static ENTRIES: &[Entry] = &[
         &["ToolCallCard"],
     ),
     e(
+        "agent-chat",
+        "AgentChat",
+        Group::Modules,
+        "A coding agent's chat: the transcript streaming in, tool calls as rows that open, the plan, approvals, the turn's status with Stop, and the composer with its pickers and menus.",
+        "agent chat transcript tool call approval composer session",
+        &["AgentChat"],
+    ),
+    e(
         "source-citation",
         "SourceCitation",
         Group::Modules,

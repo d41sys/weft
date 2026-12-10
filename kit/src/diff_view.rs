@@ -49,6 +49,9 @@ impl Default for DiffLabels {
 
 type CommentFn<S> = Handler<S, (Side, usize)>;
 
+/// Finds the model of a [`Diff`] in the state.
+type ModelFn<S> = Rc<dyn Fn(&mut S) -> &mut DiffModel>;
+
 /// The width of a character of the code, as a part of the size of its type: a little over what
 /// monospace families have, so that the longest line fits the room it is given.
 const CHAR_W: f32 = 0.62;
@@ -70,7 +73,7 @@ pub struct Diff<S> {
     data: Rc<DiffData>,
     comments: Rc<Vec<Comment>>,
     mode: DiffMode,
-    get_mut: fn(&mut S) -> &mut DiffModel,
+    get_mut: ModelFn<S>,
     labels: DiffLabels,
     height: Option<f32>,
     on_comment: Option<CommentFn<S>>,
@@ -87,7 +90,7 @@ impl<S: 'static> Diff<S> {
         key: impl Into<Key>,
         label: impl Into<String>,
         model: &DiffModel,
-        get_mut: fn(&mut S) -> &mut DiffModel,
+        get_mut: impl Fn(&mut S) -> &mut DiffModel + 'static,
     ) -> Diff<S> {
         Diff {
             key: key.into(),
@@ -96,7 +99,7 @@ impl<S: 'static> Diff<S> {
             data: Rc::clone(&model.data),
             comments: Rc::new(model.comments().to_vec()),
             mode: model.mode(),
-            get_mut,
+            get_mut: Rc::new(get_mut),
             labels: DiffLabels::default(),
             height: None,
             on_comment: None,
@@ -288,7 +291,7 @@ struct View<S> {
     data: Rc<DiffData>,
     comments: Rc<Vec<Comment>>,
     mode: DiffMode,
-    get_mut: fn(&mut S) -> &mut DiffModel,
+    get_mut: ModelFn<S>,
     labels: DiffLabels,
     on_comment: Option<CommentFn<S>>,
     size: f32,

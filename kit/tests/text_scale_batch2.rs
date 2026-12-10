@@ -177,11 +177,16 @@ fn view_agent_ui(_: &(), cx: &Cx) -> El<()> {
                 .build(cx),
         )
         .child(
-            ToolCallCard::new("ag-tool", "deploy_release", ToolStatus::Pending)
-                .latency("120ms")
-                .args("{\"env\":\"prod\"}")
-                .result("ready")
-                .build(cx),
+            ToolCallCard::new(
+                "ag-tool",
+                "deploy_release",
+                ToolStatus::Pending,
+                "Approval needed",
+            )
+            .latency("120ms")
+            .args("{\"env\":\"prod\"}")
+            .result("ready")
+            .build(cx),
         )
         .child(SourceCitation::new("ag-cite", 1, "WCAG 2.2").build(cx))
 }

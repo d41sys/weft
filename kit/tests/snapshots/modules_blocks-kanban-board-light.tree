@@ -2,12 +2,12 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft kit"
-   text @29,53,214,16 t="333 components"
+   text @29,53,214,16 t="334 components"
   search #search @21,85,230,36 lb="Search components"
    image @33,95.5,15,15 deco
    textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,2310
-   navigation #nav @21,133,230,3056 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,2344
+   navigation #nav @21,133,230,3090 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -71,8 +71,8 @@ generic @0,0,1100,900
     button #nav:group:modules @21,673,230,32 lb="Modules" tab
      text @31,681,188,16 t="Modules"
      image @227,682,14,14 deco
-    generic #nav:group:modules:wrap @21,707,230,2446
-     generic #nav:group:modules:body @21,707,230,2446
+    generic #nav:group:modules:wrap @21,707,230,2480
+     generic #nav:group:modules:body @21,707,230,2480
       link #nav:/modules/code-block @37,707,214,32 lb="CodeBlock" tab
        text @47,715,194,16 t="CodeBlock"
       link #nav:/modules/kbar @37,741,214,32 lb="Kbar" tab
@@ -191,36 +191,38 @@ generic @0,0,1100,900
        text @47,2653,194,16 t="ReasoningCard"
       link #nav:/modules/tool-call-card @37,2679,214,32 lb="ToolCallCard" tab
        text @47,2687,194,16 t="ToolCallCard"
-      link #nav:/modules/source-citation @37,2713,214,32 lb="SourceCitation" tab
-       text @47,2721,194,16 t="SourceCitation"
-      link #nav:/modules/inline-citation-card @37,2747,214,32 lb="InlineCitationCard" tab
-       text @47,2755,194,16 t="InlineCitationCard"
-      link #nav:/modules/agent-handoff-card @37,2781,214,32 lb="AgentHandoffCard" tab
-       text @47,2789,194,16 t="AgentHandoffCard"
-      link #nav:/modules/agent-fleet @37,2815,214,32 lb="AgentFleet" tab
-       text @47,2823,194,16 t="AgentFleet"
-      link #nav:/modules/autonomy-dial @37,2849,214,32 lb="AutonomyDial" tab
-       text @47,2857,194,16 t="AutonomyDial"
-      link #nav:/modules/checkpoint-bar @37,2883,214,32 lb="CheckpointBar" tab
-       text @47,2891,194,16 t="CheckpointBar"
-      link #nav:/modules/test-results-panel @37,2917,214,32 lb="TestResultsPanel" tab
-       text @47,2925,194,16 t="TestResultsPanel"
-      link #nav:/modules/prompt-grid @37,2951,214,32 lb="PromptGrid" tab
-       text @47,2959,194,16 t="PromptGrid"
-      link #nav:/modules/mcp-catalog-card @37,2985,214,32 lb="McpCatalogCard" tab
-       text @47,2993,194,16 t="McpCatalogCard"
-      link #nav:/modules/transaction-ledger @37,3019,214,32 lb="TransactionLedger" tab
-       text @47,3027,194,16 t="TransactionLedger"
-      link #nav:/modules/status-bar @37,3053,214,32 lb="StatusBar" tab
-       text @47,3061,194,16 t="StatusBar"
-      link #nav:/modules/window-titlebar @37,3087,214,32 lb="WindowTitlebar" tab
-       text @47,3095,194,16 t="WindowTitlebar"
-      link #nav:/modules/settings-blocks @37,3121,214,32 lb="SettingsBlocks" tab
-       text @47,3129,194,16 t="SettingsBlocks"
-    button #nav:group:blocks @21,3155,230,32 lb="Blocks" tab
-     text @31,3163,188,16 t="Blocks"
-     image @227,3164,14,14 deco
-    generic #nav:group:blocks:wrap @21,3189,230,0
+      link #nav:/modules/agent-chat @37,2713,214,32 lb="AgentChat" tab
+       text @47,2721,194,16 t="AgentChat"
+      link #nav:/modules/source-citation @37,2747,214,32 lb="SourceCitation" tab
+       text @47,2755,194,16 t="SourceCitation"
+      link #nav:/modules/inline-citation-card @37,2781,214,32 lb="InlineCitationCard" tab
+       text @47,2789,194,16 t="InlineCitationCard"
+      link #nav:/modules/agent-handoff-card @37,2815,214,32 lb="AgentHandoffCard" tab
+       text @47,2823,194,16 t="AgentHandoffCard"
+      link #nav:/modules/agent-fleet @37,2849,214,32 lb="AgentFleet" tab
+       text @47,2857,194,16 t="AgentFleet"
+      link #nav:/modules/autonomy-dial @37,2883,214,32 lb="AutonomyDial" tab
+       text @47,2891,194,16 t="AutonomyDial"
+      link #nav:/modules/checkpoint-bar @37,2917,214,32 lb="CheckpointBar" tab
+       text @47,2925,194,16 t="CheckpointBar"
+      link #nav:/modules/test-results-panel @37,2951,214,32 lb="TestResultsPanel" tab
+       text @47,2959,194,16 t="TestResultsPanel"
+      link #nav:/modules/prompt-grid @37,2985,214,32 lb="PromptGrid" tab
+       text @47,2993,194,16 t="PromptGrid"
+      link #nav:/modules/mcp-catalog-card @37,3019,214,32 lb="McpCatalogCard" tab
+       text @47,3027,194,16 t="McpCatalogCard"
+      link #nav:/modules/transaction-ledger @37,3053,214,32 lb="TransactionLedger" tab
+       text @47,3061,194,16 t="TransactionLedger"
+      link #nav:/modules/status-bar @37,3087,214,32 lb="StatusBar" tab
+       text @47,3095,194,16 t="StatusBar"
+      link #nav:/modules/window-titlebar @37,3121,214,32 lb="WindowTitlebar" tab
+       text @47,3129,194,16 t="WindowTitlebar"
+      link #nav:/modules/settings-blocks @37,3155,214,32 lb="SettingsBlocks" tab
+       text @47,3163,194,16 t="SettingsBlocks"
+    button #nav:group:blocks @21,3189,230,32 lb="Blocks" tab
+     text @31,3197,188,16 t="Blocks"
+     image @227,3198,14,14 deco
+    generic #nav:group:blocks:wrap @21,3223,230,0
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Modules / KanbanBoard"

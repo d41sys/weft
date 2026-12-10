@@ -307,7 +307,14 @@ fn citation_sources() -> [CitationSource; 3] {
 pub fn tool_call_card(s: &App, cx: &Cx) -> El<App> {
     let a = &s.modules_blocks.modules_b.agents;
     let card = |key: &str, status: ToolStatus| {
-        ToolCallCard::<App>::new(key, "deploy_release", status)
+        let words = match status {
+            ToolStatus::Done => "Done",
+            ToolStatus::Error => "Failed",
+            ToolStatus::Running => "Running",
+            ToolStatus::Pending => "Approval needed",
+            ToolStatus::Cancelled => "Cancelled",
+        };
+        ToolCallCard::<App>::new(key, "deploy_release", status, words)
             .latency("42 ms")
             .args("target = \"macos-arm64\", strip = true")
             .result(match status {
@@ -315,6 +322,7 @@ pub fn tool_call_card(s: &App, cx: &Cx) -> El<App> {
                 ToolStatus::Error => "Denied by the reviewer.",
                 ToolStatus::Running => "Uploading the signed bundle…",
                 ToolStatus::Pending => "Ready to publish the signed bundle.",
+                ToolStatus::Cancelled => "Stopped before it ran.",
             })
     };
     let mut live = stack(
@@ -350,7 +358,7 @@ pub fn tool_call_card(s: &App, cx: &Cx) -> El<App> {
             Example::new("tool-call-card-approval", "Waiting for approval", live)
                 .description("A pending call shows Approve and Deny. Approve runs it: a spinner, the output shimmering, then a check that pops. Deny fails it with a shake.")
                 .code(
-                    r#"ToolCallCard::new("tool", "deploy_release", s.status)
+                    r#"ToolCallCard::new("tool", "deploy_release", s.status, s.status_words)
     .latency("42 ms")
     .args("target = \"macos-arm64\", strip = true")
     .result("Ready to publish the signed bundle.")
@@ -378,7 +386,7 @@ pub fn tool_call_card(s: &App, cx: &Cx) -> El<App> {
                 ),
             )
             .description("Pending, Running, Done and Error, each with its mark and its tone.")
-            .code(r#"ToolCallCard::new("tool-done", "deploy_release", ToolStatus::Done).result("…").build(cx)"#),
+            .code(r#"ToolCallCard::new("tool-done", "deploy_release", ToolStatus::Done, "Done").result("…").build(cx)"#),
         )
         .build(s, cx)
 }
