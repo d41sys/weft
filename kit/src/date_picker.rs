@@ -4,15 +4,18 @@ use std::fmt;
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Builtin, Color, Cross, Cx, El, Family, Key, Placement, Role, Side, Theme, col, el,
-    icon, overlay, row, text,
+    Act, Align, Builtin, Color, Cross, Cx, El, Family, Key, KeyEvent, Placement, Role, Side, Theme,
+    col, el, icon, overlay, row, text,
 };
 
-use crate::button::{ButtonSize, IconButton};
+use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::{Handler, Press, Pressing, hover, overlay_surface, pressable, quick, tone_tint};
+use crate::look::{
+    Handler, Press, Pressing, Travel, hover, overlay_surface, pressable, quick, switch_in,
+    tone_tint,
+};
 use crate::segments::{Seg, SegmentedModel, Segments};
 
 /// A calendar date (`year`, `month` in `1..=12`, `day` in `1..=31`).
@@ -161,6 +164,12 @@ pub struct CalendarLabels {
     pub previous: String,
     /// The button to the period after.
     pub next: String,
+    /// The buttons to the year before and after, over the months of a [`CalendarMonth`]
+    /// (`previous` and `next` when empty).
+    pub years: [String; 2],
+    /// The buttons to the page of years before and after, over the years of a
+    /// [`CalendarMonth`] (`previous` and `next` when empty).
+    pub year_pages: [String; 2],
     /// The button back to today.
     pub today: String,
     /// What tools call the calendar.
@@ -178,6 +187,8 @@ impl Default for CalendarLabels {
             weekdays: Default::default(),
             previous: String::new(),
             next: String::new(),
+            years: Default::default(),
+            year_pages: Default::default(),
             today: String::new(),
             calendar: String::new(),
             views: Default::default(),
@@ -200,6 +211,22 @@ impl CalendarLabels {
     pub fn navigation(mut self, previous: impl Into<String>, next: impl Into<String>) -> Self {
         self.previous = previous.into();
         self.next = next.into();
+        self
+    }
+
+    /// Names the buttons to the year before and after, over the months.
+    pub fn year_navigation(mut self, previous: impl Into<String>, next: impl Into<String>) -> Self {
+        self.years = [previous.into(), next.into()];
+        self
+    }
+
+    /// Names the buttons to the page of years before and after, over the years.
+    pub fn year_page_navigation(
+        mut self,
+        previous: impl Into<String>,
+        next: impl Into<String>,
+    ) -> Self {
+        self.year_pages = [previous.into(), next.into()];
         self
     }
 
@@ -243,20 +270,331 @@ impl CalendarLabels {
     }
 }
 
-/// Inline single-month calendar grid with month navigation, today ring, selected day pill,
-/// and optional continuous date-range highlight.
+/// How many years a page of the year grid of a [`CalendarMonth`] shows.
+const YEARS_PER_PAGE: i32 = 12;
+
+/// The first year of the page of years that holds `year`.
+fn year_page(year: i32) -> i32 {
+    year - year.rem_euclid(YEARS_PER_PAGE)
+}
+
+/// What a [`CalendarMonth`] shows. Its header title goes up a level, from the days to the
+/// months to the years; picking a year or a month, or Escape, comes back down one.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum CalendarLevel {
+    /// The days of the month, a week to a row.
+    #[default]
+    Days,
+    /// The twelve months of the year, three to a row.
+    Months,
+    /// A page of twelve years, three to a row.
+    Years,
+}
+
+impl CalendarLevel {
+    /// The level the header title opens: the months from the days, the years from the months.
+    pub fn up(self) -> CalendarLevel {
+        match self {
+            CalendarLevel::Days => CalendarLevel::Months,
+            CalendarLevel::Months | CalendarLevel::Years => CalendarLevel::Years,
+        }
+    }
+
+    /// The level a pick or Escape goes back to: the months from the years, the days from the
+    /// months.
+    pub fn down(self) -> CalendarLevel {
+        match self {
+            CalendarLevel::Years => CalendarLevel::Months,
+            CalendarLevel::Months | CalendarLevel::Days => CalendarLevel::Days,
+        }
+    }
+
+    /// The cells in a row of the level's grid.
+    fn columns(self) -> i32 {
+        match self {
+            CalendarLevel::Days => 7,
+            CalendarLevel::Months | CalendarLevel::Years => 3,
+        }
+    }
+
+    /// The first and the last day of the page that shows `(year, month)`.
+    fn page(self, year: i32, month: u8) -> (DateValue, DateValue) {
+        match self {
+            CalendarLevel::Days => Spot::Month(year, month).span(),
+            CalendarLevel::Months => Spot::Year(year).span(),
+            CalendarLevel::Years => {
+                let first = year_page(year);
+                (
+                    Spot::Year(first).span().0,
+                    Spot::Year(first + YEARS_PER_PAGE - 1).span().1,
+                )
+            }
+        }
+    }
+
+    /// The `(year, month)` a page before (`dir` `-1`) or after (`1`) `(year, month)`.
+    fn turn(self, year: i32, month: u8, dir: i32) -> (i32, u8) {
+        match self {
+            CalendarLevel::Days => Spot::Month(year, month).moved(dir).shown(month),
+            CalendarLevel::Months => (year + dir, month),
+            CalendarLevel::Years => (year + YEARS_PER_PAGE * dir, month),
+        }
+    }
+}
+
+/// One cell of a [`CalendarMonth`] at any level: a day, a month of a year, or a year.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Spot {
+    Day(DateValue),
+    Month(i32, u8),
+    Year(i32),
+}
+
+impl Spot {
+    /// The first and the last day the cell stands for.
+    fn span(self) -> (DateValue, DateValue) {
+        match self {
+            Spot::Day(d) => (d, d),
+            Spot::Month(y, m) => (
+                DateValue::new(y, m, 1),
+                DateValue::new(y, m, days_in_month(y, m)),
+            ),
+            Spot::Year(y) => (DateValue::new(y, 1, 1), DateValue::new(y, 12, 31)),
+        }
+    }
+
+    /// The cell `by` cells on, in reading order.
+    fn moved(self, by: i32) -> Spot {
+        match self {
+            Spot::Day(d) => Spot::Day(d.add_days(by)),
+            Spot::Month(y, m) => {
+                let i = y * 12 + i32::from(m) - 1 + by;
+                Spot::Month(i.div_euclid(12), (i.rem_euclid(12) + 1) as u8)
+            }
+            Spot::Year(y) => Spot::Year(y + by),
+        }
+    }
+
+    /// The same cell a page before (`dir` `-1`) or after (`1`): the same day of the month
+    /// next to it (pulled back into it), the same month of the year next to it, the year a page
+    /// of years on.
+    fn paged(self, dir: i32) -> Spot {
+        match self {
+            Spot::Day(d) if dir < 0 => Spot::Day(d.prev_month()),
+            Spot::Day(d) => Spot::Day(d.next_month()),
+            Spot::Month(..) => self.moved(12 * dir),
+            Spot::Year(y) => Spot::Year(y + YEARS_PER_PAGE * dir),
+        }
+    }
+
+    /// The key of the cell in the calendar keyed `base`.
+    fn key(self, base: &str) -> String {
+        match self {
+            Spot::Day(d) => format!("{base}:{}", d.to_iso()),
+            Spot::Month(_, m) => format!("{base}:month:{m}"),
+            Spot::Year(y) => format!("{base}:year:{y}"),
+        }
+    }
+
+    /// The `(year, month)` the calendar shows to have the cell on its page; `month` stays
+    /// where the cell names none.
+    fn shown(self, month: u8) -> (i32, u8) {
+        match self {
+            Spot::Day(d) => (d.year, d.month),
+            Spot::Month(y, m) => (y, m),
+            Spot::Year(y) => (y, month),
+        }
+    }
+
+    /// Whether the cell is on the page that shows `(year, month)`.
+    fn on_page(self, (year, month): (i32, u8)) -> bool {
+        match self {
+            Spot::Day(d) => (d.year, d.month) == (year, month),
+            Spot::Month(y, _) => y == year,
+            Spot::Year(y) => year_page(y) == year_page(year),
+        }
+    }
+}
+
+/// Whether a span of days has a day between `min` and `max`.
+fn admits(
+    (min, max): (Option<DateValue>, Option<DateValue>),
+    (first, last): (DateValue, DateValue),
+) -> bool {
+    min.is_none_or(|lo| last >= lo) && max.is_none_or(|hi| first <= hi)
+}
+
+/// How a cell of a [`CalendarMonth`] is marked, the same at every level.
+#[derive(Clone, Copy, Default)]
+struct Mark {
+    /// It holds the selected day or an end of the range: the accent.
+    edge: bool,
+    /// It is inside the range: the accent's tint.
+    span: bool,
+    /// It holds today: a ring in the accent.
+    today: bool,
+    /// It is past the bounds: dimmed, and it takes no press.
+    out: bool,
+    /// It is outside the page (a day of the month next to it): muted words.
+    muted: bool,
+}
+
+/// What a [`CalendarMonth`] does on a press or a key: the page it shows, and the app's
+/// handlers.
+struct Wire<S> {
+    key: String,
+    shown: (i32, u8),
+    selected: Option<DateValue>,
+    bounds: (Option<DateValue>, Option<DateValue>),
+    navigate: Option<Handler<S, (i32, u8)>>,
+    view: Option<Handler<S, CalendarLevel>>,
+}
+
+impl<S> Wire<S> {
+    /// Shows the page `(year, month)`; `false` when it is another and the app turns no pages.
+    fn show(&self, s: &mut S, a: &mut Act, to: (i32, u8)) -> bool {
+        if to == self.shown {
+            return true;
+        }
+        let Some(nav) = &self.navigate else {
+            return false;
+        };
+        nav(s, a, to);
+        true
+    }
+
+    /// Goes to `level` on the page `(year, month)`, the focus on the cell that stands for it:
+    /// its year, its month, or the selected day (the first of the month when it is elsewhere).
+    fn go(&self, s: &mut S, a: &mut Act, level: CalendarLevel, to: (i32, u8)) {
+        let Some(view) = &self.view else {
+            return;
+        };
+        if !self.show(s, a, to) {
+            return;
+        }
+        view(s, a, level);
+        let (year, month) = to;
+        let land = match level {
+            CalendarLevel::Days => Spot::Day(
+                self.selected
+                    .filter(|d| (d.year, d.month) == to)
+                    .unwrap_or(DateValue::new(year, month, 1)),
+            ),
+            CalendarLevel::Months => Spot::Month(year, month),
+            CalendarLevel::Years => Spot::Year(year),
+        };
+        a.focus(land.key(&self.key));
+    }
+
+    /// Moves the focus to cell `to`, turning the page when it is on another; a cell past the
+    /// bounds keeps the focus where it is.
+    fn reach(&self, s: &mut S, a: &mut Act, to: Spot) {
+        if admits(self.bounds, to.span())
+            && (to.on_page(self.shown) || self.show(s, a, to.shown(self.shown.1)))
+        {
+            a.focus(to.key(&self.key));
+        }
+    }
+}
+
+/// The keys of a cell at `spot` in a grid `columns` wide: the arrows move a cell or a row (Left
+/// and Right mirrored right to left), Page Up and Page Down move a page. Enter presses it.
+fn cell_keys<S: 'static>(cell: El<S>, wire: &Rc<Wire<S>>, spot: Spot, columns: i32) -> El<S> {
+    let wire = Rc::clone(wire);
+    cell.on_key_with(move |s, a, ev: &KeyEvent| {
+        let m = ev.mods;
+        if m.ctrl || m.alt || m.cmd || m.shift {
+            return false;
+        }
+        let ahead = if a.rtl() { -1 } else { 1 };
+        let to = match ev.key.as_str() {
+            "ArrowLeft" => spot.moved(-ahead),
+            "ArrowRight" => spot.moved(ahead),
+            "ArrowUp" => spot.moved(-columns),
+            "ArrowDown" => spot.moved(columns),
+            "PageUp" => spot.paged(-1),
+            "PageDown" => spot.paged(1),
+            _ => return false,
+        };
+        wire.reach(s, a, to);
+        true
+    })
+}
+
+/// A cell of a [`CalendarMonth`], drawn as its `mark` says at every level: its fill, its
+/// words and its ring. The caller sizes and rounds it, and wires its press and keys.
+fn mark_cell<S: 'static>(
+    t: &Theme,
+    key: String,
+    label: String,
+    words: String,
+    size: f32,
+    mark: Mark,
+) -> El<S> {
+    let c = &t.colors;
+    let fill = if mark.edge {
+        c.accent
+    } else if mark.span {
+        tone_tint(t, Tone::Accent)
+    } else {
+        Color::TRANSPARENT
+    };
+    let ink = if mark.edge {
+        c.on_accent
+    } else if mark.muted {
+        c.text_muted
+    } else {
+        c.text_strong
+    };
+    let cell = el()
+        .key(key)
+        .role(Role::Button)
+        .press(t, Press::Standard)
+        .label(label)
+        .selected(mark.edge)
+        .fill(fill)
+        .hover_fill(if mark.edge { c.accent_hover } else { hover(t) })
+        .animate(quick(t))
+        .center()
+        .child(
+            text(words)
+                .font_size(size)
+                .weight(if mark.edge || mark.today {
+                    t.text.weight.semibold
+                } else {
+                    t.text.weight.regular
+                })
+                .color(ink),
+        );
+    if mark.today && !mark.edge {
+        cell.border(1.0, c.accent)
+    } else {
+        cell
+    }
+}
+
+/// Inline calendar: the days of a month, with month navigation, a today ring, a selected day
+/// pill and an optional continuous range. Its header title opens the months of the year, then a
+/// page of years ([`CalendarLevel`]), each marked like the days and dimmed past the bounds.
+///
+/// The arrow keys move the focus a cell or a row, Page Up and Page Down a page, Enter picks, and
+/// Escape goes back down a level.
 pub struct CalendarMonth<S> {
     key: Key,
     visible_year: i32,
     visible_month: u8,
+    level: CalendarLevel,
     selected: Option<DateValue>,
     range: Option<(DateValue, DateValue)>,
     today: Option<DateValue>,
+    min: Option<DateValue>,
+    max: Option<DateValue>,
     embedded: bool,
     floating: bool,
     labels: CalendarLabels,
     on_select: Option<Handler<S, DateValue>>,
     on_navigate: Option<Handler<S, (i32, u8)>>,
+    on_level: Option<Handler<S, CalendarLevel>>,
 }
 
 impl<S: 'static> CalendarMonth<S> {
@@ -266,14 +604,18 @@ impl<S: 'static> CalendarMonth<S> {
             key: key.into(),
             visible_year: year,
             visible_month: month.clamp(1, 12),
+            level: CalendarLevel::Days,
             selected: None,
             range: None,
             today: None,
+            min: None,
+            max: None,
             embedded: false,
             floating: false,
             labels: CalendarLabels::default(),
             on_select: None,
             on_navigate: None,
+            on_level: None,
         }
     }
 
@@ -302,6 +644,21 @@ impl<S: 'static> CalendarMonth<S> {
         self
     }
 
+    /// The first and the last day that can be picked (`None`: no bound). A day, a month or a
+    /// year with none of its days between them is dimmed and takes no press, and the header
+    /// arrows stop at the last page that has one.
+    pub fn bounds(mut self, min: Option<DateValue>, max: Option<DateValue>) -> Self {
+        self.min = min;
+        self.max = max;
+        self
+    }
+
+    /// Shows the days, the months or the years ([`CalendarLevel::Days`] unless told).
+    pub fn level(mut self, level: CalendarLevel) -> Self {
+        self.level = level;
+        self
+    }
+
     /// Omits the outer card border/padding and stretches cells to fill parent width when `true`
     /// (for embedding inside composite cards like [`crate::DateRangePicker`]).
     pub fn embedded(mut self, embedded: bool) -> Self {
@@ -321,32 +678,73 @@ impl<S: 'static> CalendarMonth<S> {
         self
     }
 
-    /// Called with `(next_year, next_month)` when prev/next month buttons are pressed.
+    /// Called with the `(year, month)` to show: from the header arrows, Page Up and Page Down,
+    /// the arrow keys past the page, and a month or a year picked.
     pub fn on_navigate(mut self, f: impl Fn(&mut S, &mut weft::Act, (i32, u8)) + 'static) -> Self {
         self.on_navigate = Some(Rc::new(f));
         self
+    }
+
+    /// Called with the level to show. Without it the header title is words, not a button, and
+    /// the calendar stays at its level.
+    pub fn on_level(mut self, f: impl Fn(&mut S, &mut weft::Act, CalendarLevel) + 'static) -> Self {
+        self.on_level = Some(Rc::new(f));
+        self
+    }
+
+    /// How the cell at `spot` is marked.
+    fn mark(&self, spot: Spot) -> Mark {
+        let (first, last) = spot.span();
+        let holds = |d: DateValue| d >= first && d <= last;
+        let ends = self.range.is_some_and(|(a, b)| holds(a) || holds(b));
+        Mark {
+            edge: self.selected.is_some_and(holds) || ends,
+            span: self.range.is_some_and(|(a, b)| a <= last && b >= first),
+            today: self.today.is_some_and(holds),
+            out: !admits((self.min, self.max), (first, last)),
+            muted: false,
+        }
     }
 
     /// Builds the calendar month grid.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
-        let first = DateValue::new(self.visible_year, self.visible_month, 1);
-        let prev = first.prev_month();
-        let next = first.next_month();
+        let key = self.key.as_str().to_string();
+        let (year, month) = (self.visible_year, self.visible_month);
+        let level = self.level;
+        let bounds = (self.min, self.max);
+        let first = DateValue::new(year, month, 1);
         let leading = usize::from(first.weekday());
-        let days = days_in_month(self.visible_year, self.visible_month);
-        let prev_days = days_in_month(prev.year, prev.month);
-        let span_tint = tone_tint(t, Tone::Accent);
+        let days = days_in_month(year, month);
         let total_rows = if self.embedded && leading + usize::from(days) <= 35 {
             5
         } else {
             6
         };
+        let wire = Rc::new(Wire {
+            key: key.clone(),
+            shown: (year, month),
+            selected: self.selected,
+            bounds,
+            navigate: self.on_navigate.clone(),
+            view: self.on_level.clone(),
+        });
 
-        let nav_btn = |suffix: &str, glyph: Builtin, label: &str, target: (i32, u8)| -> El<S> {
-            let mut btn = IconButton::new(format!("{}:{suffix}", self.key), label, glyph)
-                .size(ButtonSize::Compact);
+        let [before, after] = match level {
+            CalendarLevel::Days => [&self.labels.previous, &self.labels.next],
+            CalendarLevel::Months => [&self.labels.years[0], &self.labels.years[1]],
+            CalendarLevel::Years => [&self.labels.year_pages[0], &self.labels.year_pages[1]],
+        };
+        let nav_btn = |suffix: &str, glyph: Builtin, label: &str, fallback: &str, dir: i32| {
+            let target = level.turn(year, month, dir);
+            let mut btn = IconButton::new(
+                format!("{key}:{suffix}"),
+                if label.is_empty() { fallback } else { label },
+                glyph,
+            )
+            .size(ButtonSize::Compact)
+            .disabled(!admits(bounds, level.page(target.0, target.1)));
             if let Some(cb) = &self.on_navigate {
                 let cb = Rc::clone(cb);
                 btn = btn.on_press(move |s, a| cb(s, a, target));
@@ -354,163 +752,211 @@ impl<S: 'static> CalendarMonth<S> {
             btn.build(cx)
         };
 
+        let title = match level {
+            CalendarLevel::Days => format!("{} {year}", self.labels.month(month)),
+            CalendarLevel::Months => year.to_string(),
+            CalendarLevel::Years => {
+                let from = year_page(year);
+                format!("{from} – {}", from + YEARS_PER_PAGE - 1)
+            }
+        };
+        // The title opens the level above while there is one and the app keeps the level.
+        let title = if self.on_level.is_some() && level != CalendarLevel::Years {
+            let wire = Rc::clone(&wire);
+            Button::new(format!("{key}:title"), title)
+                .variant(ButtonVariant::Ghost)
+                .size(ButtonSize::Compact)
+                .on_press(move |s, a| wire.go(s, a, level.up(), (year, month)))
+                .build(cx)
+        } else {
+            text(title)
+                .font_size(t.text.sm.size)
+                .weight(t.text.weight.semibold)
+                .color(c.text_strong)
+        };
         let header = row()
             .w_full()
             .align(Align::Center)
             .child(nav_btn(
                 "prev",
                 Builtin::ChevronLeft,
+                before,
                 &self.labels.previous,
-                (prev.year, prev.month),
+                -1,
             ))
-            .child(
-                row().grow(1.0).center().child(
-                    text(format!(
-                        "{} {}",
-                        self.labels.month(self.visible_month),
-                        self.visible_year
-                    ))
-                    .font_size(t.text.sm.size)
-                    .weight(t.text.weight.semibold)
-                    .color(c.text_strong),
-                ),
-            )
+            .child(row().grow(1.0).center().child(title))
             .child(nav_btn(
                 "next",
                 Builtin::ChevronRight,
+                after,
                 &self.labels.next,
-                (next.year, next.month),
+                1,
             ));
 
         let cell_gap = if self.range.is_some() { 0.0 } else { 2.0 };
-        let mut weekdays = row().w_full().gap(cell_gap);
-        for wd in 0..7 {
-            if !self.labels.has_weekdays() {
-                break;
-            }
-            let mut hdr_cell = el().min_h(24.0).center().child(
-                text(self.labels.weekday(wd).to_string())
-                    .font_size(t.text.xs.size)
-                    .weight(t.text.weight.medium)
-                    .color(c.text_muted),
-            );
-            hdr_cell = if self.embedded {
-                hdr_cell.w(0.0).grow(1.0)
-            } else {
-                hdr_cell.w(32.0)
-            };
-            weekdays = weekdays.child(hdr_cell);
-        }
+        let cell_h = if self.embedded { 30.0 } else { 32.0 };
+        let week_h = if self.labels.has_weekdays() {
+            24.0
+        } else {
+            0.0
+        };
+        // Every level is as high as the days of this month, so the calendar keeps its size.
+        let body_h =
+            week_h + t.spacing.s2 + total_rows as f32 * cell_h + (total_rows - 1) as f32 * 2.0;
 
-        let mut grid = col().w_full().gap(2.0);
-        for week in 0..total_rows {
-            let mut line = row().w_full().gap(cell_gap);
-            for col_i in 0..7usize {
-                let cell_idx = week * 7 + col_i;
-                let (date, in_month) = if cell_idx < leading {
-                    let d = prev_days - (leading - cell_idx - 1) as u8;
-                    (DateValue::new(prev.year, prev.month, d), false)
-                } else if cell_idx < leading + usize::from(days) {
-                    let d = (cell_idx - leading + 1) as u8;
-                    (
-                        DateValue::new(self.visible_year, self.visible_month, d),
-                        true,
-                    )
-                } else {
-                    let d = (cell_idx - leading - usize::from(days) + 1) as u8;
-                    (DateValue::new(next.year, next.month, d), false)
-                };
-
-                let is_sel = self.selected == Some(date);
-                let (is_start, is_end, in_span) = match self.range {
-                    Some((start, end)) => {
-                        (date == start, date == end, date >= start && date <= end)
+        let body = match level {
+            CalendarLevel::Days => {
+                let mut weekdays = row().w_full().gap(cell_gap);
+                for wd in 0..7 {
+                    if !self.labels.has_weekdays() {
+                        break;
                     }
-                    None => (false, false, false),
-                };
-                let is_single = is_start && is_end;
-                let is_edge = is_sel || is_start || is_end;
-                let is_today = self.today == Some(date);
-
-                let bg = if is_edge {
-                    c.accent
-                } else if in_span {
-                    span_tint
-                } else {
-                    Color::TRANSPARENT
-                };
-                let ink = if is_edge {
-                    c.on_accent
-                } else if in_month {
-                    c.text_strong
-                } else {
-                    c.text_muted
-                };
-
-                let mut cell = el()
-                    .key(format!("{}:{}", self.key, date.to_iso()))
-                    .role(Role::Button)
-                    .press(t, Press::Standard)
-                    .label(date.to_iso())
-                    .selected(is_edge)
-                    .fill(bg)
-                    .hover_fill(if is_edge { c.accent_hover } else { hover(t) })
-                    .animate(quick(t))
-                    .center()
-                    .child(
-                        text(date.day.to_string())
+                    let hdr_cell = el().min_h(week_h).center().child(
+                        text(self.labels.weekday(wd).to_string())
                             .font_size(t.text.xs.size)
-                            .weight(if is_edge || is_today {
-                                t.text.weight.semibold
-                            } else {
-                                t.text.weight.regular
-                            })
-                            .color(ink),
+                            .weight(t.text.weight.medium)
+                            .color(c.text_muted),
                     );
-                cell = if self.embedded {
-                    cell.w(0.0).grow(1.0).min_h(30.0)
-                } else {
-                    cell.size(32.0, 32.0)
-                };
-                if self.range.is_some() {
-                    let r = t.radii.small;
-                    let cell_radii = if is_sel || is_single || !in_span {
-                        [r, r, r, r]
-                    } else if is_start {
-                        [r, 0.0, 0.0, r]
-                    } else if is_end {
-                        [0.0, r, r, 0.0]
-                    } else if col_i == 0 {
-                        [r * 0.5, 0.0, 0.0, r * 0.5]
-                    } else if col_i == 6 {
-                        [0.0, r * 0.5, r * 0.5, 0.0]
+                    weekdays = weekdays.child(if self.embedded {
+                        hdr_cell.w(0.0).grow(1.0)
                     } else {
-                        [0.0, 0.0, 0.0, 0.0]
-                    };
-                    cell = cell.radius_corners(cell_radii);
-                } else {
-                    cell = cell.radius(t.radii.small);
+                        hdr_cell.w(32.0)
+                    });
                 }
-                if is_today && !is_edge {
-                    cell = cell.border(1.0, c.accent);
-                }
-                if let Some(cb) = &self.on_select {
-                    let cb = Rc::clone(cb);
-                    cell = cell.on_press_with(move |s, a| cb(s, a, date));
-                }
-                line = line.child(pressable(t, cell, false));
-            }
-            grid = grid.child(line);
-        }
 
+                let mut grid = col().w_full().gap(2.0);
+                for week in 0..total_rows {
+                    let mut line = row().w_full().gap(cell_gap);
+                    for col_i in 0..7usize {
+                        let date = first.add_days((week * 7 + col_i) as i32 - leading as i32);
+                        let spot = Spot::Day(date);
+                        let mark = Mark {
+                            muted: (date.year, date.month) != (year, month),
+                            ..self.mark(spot)
+                        };
+                        let (is_start, is_end) = match self.range {
+                            Some((start, end)) => (date == start, date == end),
+                            None => (false, false),
+                        };
+                        let mut cell = mark_cell(
+                            t,
+                            spot.key(&key),
+                            date.to_iso(),
+                            date.day.to_string(),
+                            t.text.xs.size,
+                            mark,
+                        );
+                        cell = if self.embedded {
+                            cell.w(0.0).grow(1.0).min_h(cell_h)
+                        } else {
+                            cell.size(32.0, cell_h)
+                        };
+                        if self.range.is_some() {
+                            let r = t.radii.small;
+                            let is_sel = self.selected == Some(date);
+                            let cell_radii = if is_sel || (is_start && is_end) || !mark.span {
+                                [r, r, r, r]
+                            } else if is_start {
+                                [r, 0.0, 0.0, r]
+                            } else if is_end {
+                                [0.0, r, r, 0.0]
+                            } else if col_i == 0 {
+                                [r * 0.5, 0.0, 0.0, r * 0.5]
+                            } else if col_i == 6 {
+                                [0.0, r * 0.5, r * 0.5, 0.0]
+                            } else {
+                                [0.0, 0.0, 0.0, 0.0]
+                            };
+                            cell = cell.radius_corners(cell_radii);
+                        } else {
+                            cell = cell.radius(t.radii.small);
+                        }
+                        if let Some(cb) = self.on_select.as_ref().filter(|_| !mark.out) {
+                            let cb = Rc::clone(cb);
+                            cell = cell.on_press_with(move |s, a| cb(s, a, date));
+                        }
+                        cell = cell_keys(cell, &wire, spot, level.columns());
+                        line = line.child(pressable(t, cell, mark.out));
+                    }
+                    grid = grid.child(line);
+                }
+                col().w_full().gap(t.spacing.s2).child(weekdays).child(grid)
+            }
+            CalendarLevel::Months | CalendarLevel::Years => {
+                let columns = level.columns();
+                let rows = 12 / columns;
+                let tall = (body_h - (rows - 1) as f32 * 2.0) / rows as f32;
+                let page_first = year_page(year);
+                let mut grid = col().w_full().h(body_h).gap(2.0);
+                for r in 0..rows {
+                    let mut line = row().w_full().gap(2.0);
+                    for i in r * columns..(r + 1) * columns {
+                        let (spot, words, label, down) = if level == CalendarLevel::Months {
+                            let m = i as u8 + 1;
+                            let name = self.labels.month(m).to_string();
+                            let label = format!("{name} {year}");
+                            (Spot::Month(year, m), name, label, (year, m))
+                        } else {
+                            let y = page_first + i;
+                            (Spot::Year(y), y.to_string(), y.to_string(), (y, month))
+                        };
+                        let mark = self.mark(spot);
+                        let mut cell =
+                            mark_cell(t, spot.key(&key), label, words, t.text.sm.size, mark)
+                                .w(0.0)
+                                .grow(1.0)
+                                .h(tall)
+                                .radius(t.radii.small);
+                        if !mark.out {
+                            let wire = Rc::clone(&wire);
+                            cell =
+                                cell.on_press_with(move |s, a| wire.go(s, a, level.down(), down));
+                        }
+                        cell = cell_keys(cell, &wire, spot, columns);
+                        line = line.child(pressable(t, cell, mark.out));
+                    }
+                    grid = grid.child(line);
+                }
+                grid
+            }
+        };
+        let name = match level {
+            CalendarLevel::Days => "days",
+            CalendarLevel::Months => "months",
+            CalendarLevel::Years => "years",
+        };
+        // A new level grows in where the old one fades; a new page shows in place.
+        let body = switch_in(format!("{key}:{name}"), Travel::Zoom, t, body);
+
+        // Escape goes down a level; Page Up and Page Down turn the page from the header too.
+        let keys = Rc::clone(&wire);
         let inner = col()
             .key(self.key)
             .role(Role::Group)
             .label(self.labels.calendar.clone())
             .gap(t.spacing.s2)
             .child(header)
-            .child(weekdays)
-            .child(grid);
+            .child(body)
+            .on_key_with(move |s, a, ev: &KeyEvent| {
+                let m = ev.mods;
+                if m.ctrl || m.alt || m.cmd || m.shift {
+                    return false;
+                }
+                let dir = match ev.key.as_str() {
+                    "Escape" if level != CalendarLevel::Days && keys.view.is_some() => {
+                        keys.go(s, a, level.down(), keys.shown);
+                        return true;
+                    }
+                    "PageUp" => -1,
+                    "PageDown" => 1,
+                    _ => return false,
+                };
+                let to = level.turn(year, month, dir);
+                if admits(keys.bounds, level.page(to.0, to.1)) {
+                    keys.show(s, a, to);
+                }
+                true
+            });
 
         if self.embedded {
             inner.w_full()
@@ -531,6 +977,7 @@ pub struct DatePickerModel {
     selected: Option<DateValue>,
     visible_year: i32,
     visible_month: u8,
+    level: CalendarLevel,
     open: bool,
 }
 
@@ -541,6 +988,7 @@ impl DatePickerModel {
             selected: Some(initial),
             visible_year: initial.year,
             visible_month: initial.month,
+            level: CalendarLevel::Days,
             open: false,
         }
     }
@@ -555,28 +1003,40 @@ impl DatePickerModel {
         self.open
     }
 
+    /// What the calendar shows: the days, the months or the years.
+    pub fn level(&self) -> CalendarLevel {
+        self.level
+    }
+
     /// Sets the selected date and jumps the calendar month to it.
     pub fn select(&mut self, date: DateValue) {
         self.selected = Some(date);
         self.visible_year = date.year;
         self.visible_month = date.month;
-        self.open = false;
+        self.close();
     }
 
-    /// Toggles the popover open/closed.
+    /// Toggles the popover open/closed; it opens on the days.
     pub fn toggle(&mut self) {
         self.open = !self.open;
+        self.level = CalendarLevel::Days;
     }
 
     /// Closes the popover.
     pub fn close(&mut self) {
         self.open = false;
+        self.level = CalendarLevel::Days;
     }
 
     /// Navigates the visible month to `(year, month)`.
     pub fn navigate(&mut self, year: i32, month: u8) {
         self.visible_year = year;
         self.visible_month = month.clamp(1, 12);
+    }
+
+    /// Shows the days, the months or the years.
+    pub fn set_level(&mut self, level: CalendarLevel) {
+        self.level = level;
     }
 }
 
@@ -586,6 +1046,7 @@ pub struct DatePicker<S> {
     label: String,
     placeholder: String,
     today: Option<DateValue>,
+    bounds: (Option<DateValue>, Option<DateValue>),
     labels: CalendarLabels,
     model: DatePickerModel,
     get: Option<fn(&mut S) -> &mut DatePickerModel>,
@@ -604,6 +1065,7 @@ impl<S: 'static> DatePicker<S> {
             label: label.into(),
             placeholder: "Select date".to_string(),
             today: None,
+            bounds: (None, None),
             labels: CalendarLabels::default(),
             model: *model,
             get: Some(get),
@@ -619,6 +1081,13 @@ impl<S: 'static> DatePicker<S> {
     /// Marks `today` on the calendar grid.
     pub fn today(mut self, date: DateValue) -> Self {
         self.today = Some(date);
+        self
+    }
+
+    /// The first and the last day that can be picked (`None`: no bound); see
+    /// [`CalendarMonth::bounds`].
+    pub fn bounds(mut self, min: Option<DateValue>, max: Option<DateValue>) -> Self {
+        self.bounds = (min, max);
         self
     }
 
@@ -681,11 +1150,14 @@ impl<S: 'static> DatePicker<S> {
         .floating(true)
         .labels(&self.labels)
         .selected(self.model.selected)
-        .today(self.today);
+        .today(self.today)
+        .bounds(self.bounds.0, self.bounds.1)
+        .level(self.model.level);
         if let Some(get) = self.get {
             cal = cal
                 .on_select(move |s, _, d| get(s).select(d))
-                .on_navigate(move |s, _, (y, m)| get(s).navigate(y, m));
+                .on_navigate(move |s, _, (y, m)| get(s).navigate(y, m))
+                .on_level(move |s, _, level| get(s).set_level(level));
         }
 
         // The overlay carries the surface and its enter and exit, so the calendar stays while

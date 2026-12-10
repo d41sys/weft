@@ -6,7 +6,7 @@ use std::rc::Rc;
 use weft::{Act, Align, Builtin, Cx, El, Family, Key, Role, col, icon, row, text};
 
 use crate::card::{CardStyle, card_frame};
-use crate::date_picker::{CalendarLabels, CalendarMonth, DateValue};
+use crate::date_picker::{CalendarLabels, CalendarLevel, CalendarMonth, DateValue};
 use crate::look::Handler;
 use crate::tag::{Tag, TagSize};
 
@@ -51,6 +51,7 @@ impl DateRange {
 pub struct DateRangeModel {
     view_year: i32,
     view_month: u8,
+    level: CalendarLevel,
     pending_start: Option<DateValue>,
 }
 
@@ -60,8 +61,19 @@ impl DateRangeModel {
         DateRangeModel {
             view_year: year,
             view_month: month.clamp(1, 12),
+            level: CalendarLevel::Days,
             pending_start: None,
         }
+    }
+
+    /// What the calendar shows: the days, the months or the years.
+    pub fn level(&self) -> CalendarLevel {
+        self.level
+    }
+
+    /// Shows the days, the months or the years.
+    pub fn set_level(&mut self, level: CalendarLevel) {
+        self.level = level;
     }
 
     /// Handles clicking a calendar day: first click anchors a new range, second click completes
@@ -97,11 +109,12 @@ impl DateRangeModel {
         }
     }
 
-    /// Clears any half-selected anchor and moves the calendar view to `range.start`.
+    /// Clears any half-selected anchor and moves the calendar view to the days of `range.start`.
     pub fn jump_to(&mut self, range: DateRange) {
         self.pending_start = None;
         self.view_year = range.start.year;
         self.view_month = range.start.month;
+        self.level = CalendarLevel::Days;
     }
 }
 
@@ -112,6 +125,7 @@ pub struct DateRangePicker<S> {
     key: Key,
     value: DateRange,
     today: Option<DateValue>,
+    bounds: (Option<DateValue>, Option<DateValue>),
     labels: CalendarLabels,
     presets: Vec<(String, DateRange)>,
     model: Option<(DateRangeModel, RangeGetter<S>)>,
@@ -125,6 +139,7 @@ impl<S: 'static> DateRangePicker<S> {
             key: key.into(),
             value,
             today: None,
+            bounds: (None, None),
             labels: CalendarLabels::default(),
             presets: Vec::new(),
             model: None,
@@ -135,6 +150,13 @@ impl<S: 'static> DateRangePicker<S> {
     /// Highlights `day` with a subtle today ring.
     pub fn today(mut self, day: DateValue) -> Self {
         self.today = Some(day);
+        self
+    }
+
+    /// The first and the last day that can be picked (`None`: no bound); see
+    /// [`CalendarMonth::bounds`].
+    pub fn bounds(mut self, min: Option<DateValue>, max: Option<DateValue>) -> Self {
+        self.bounds = (min, max);
         self
     }
 
@@ -243,7 +265,9 @@ impl<S: 'static> DateRangePicker<S> {
         let mut cal = CalendarMonth::new(format!("{key_str}:cal"), year, month)
             .embedded(true)
             .labels(&self.labels)
-            .today(self.today);
+            .today(self.today)
+            .bounds(self.bounds.0, self.bounds.1)
+            .level(m.level);
         if let Some(anchor) = m.pending_start {
             cal = cal.selected(Some(anchor));
         } else {
@@ -263,7 +287,8 @@ impl<S: 'static> DateRangePicker<S> {
                     let model = get(s);
                     model.view_year = next_y;
                     model.view_month = next_m;
-                });
+                })
+                .on_level(move |s, _, level| get(s).set_level(level));
         }
 
         let mut card = card_frame(t, CardStyle::Panel, col())

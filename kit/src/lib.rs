@@ -348,8 +348,8 @@ pub use dataviz_ext::{
     diverging_max_abs, line_bar_bounds, squarify_tiles,
 };
 pub use date_picker::{
-    CalendarLabels, CalendarMonth, DateField, DateOrder, DatePicker, DatePickerModel, DateValue,
-    days_in_month, is_leap_year,
+    CalendarLabels, CalendarLevel, CalendarMonth, DateField, DateOrder, DatePicker,
+    DatePickerModel, DateValue, days_in_month, is_leap_year,
 };
 pub use date_range::{DateRange, DateRangeModel, DateRangePicker};
 pub use description_list::{DescriptionList, DescriptionRow};
@@ -740,8 +740,8 @@ pub mod controls {
     pub use crate::combo::{ComboEvent, ComboModel, Combobox};
     pub use crate::curve_editor::{CubicBezier, CurveEditor};
     pub use crate::date_picker::{
-        CalendarLabels, CalendarMonth, DateField, DateOrder, DatePicker, DatePickerModel,
-        DateValue, days_in_month, is_leap_year,
+        CalendarLabels, CalendarLevel, CalendarMonth, DateField, DateOrder, DatePicker,
+        DatePickerModel, DateValue, days_in_month, is_leap_year,
     };
     pub use crate::date_range::{DateRange, DateRangeModel, DateRangePicker};
     pub use crate::dropzone::{FileDropzone, FileDropzoneLabels, UploadFile};
