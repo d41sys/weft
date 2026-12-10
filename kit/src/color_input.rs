@@ -8,7 +8,7 @@ use weft::{
 };
 
 use crate::button::{Button, ButtonVariant};
-use crate::color_picker::{ColorPicker, Hsv, in_popover};
+use crate::color_picker::{ColorPicker, Hsv};
 use crate::input_shell::{InputShell, InputSize};
 use crate::look::{Handler, Press, Pressing, overlay_surface, pressable, quick};
 
@@ -270,7 +270,7 @@ impl<S: 'static> ColorInput<S> {
                         .cross(Cross::Start)
                         .gap(4.0),
                 )
-                .child(in_popover(cx.theme(), picker.build(cx))),
+                .child(picker.framed(false).build(cx)),
         );
         if let Some(get) = self.get {
             ov = ov.on_dismiss(move |s| get(s).close());

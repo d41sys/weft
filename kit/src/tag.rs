@@ -348,6 +348,23 @@ impl<S: 'static> Tag<S> {
         // A pill unless the frame it sits in says otherwise; the remove button is concentric
         // with it either way.
         let pill_r = self.radius.unwrap_or(self.size.height() / 2.0);
+        let side = self.size.height() - 8.0;
+        let rm_key = self
+            .key
+            .as_ref()
+            .map(|k| format!("{k}:remove"))
+            .unwrap_or_else(|| format!("tag-rm:{}", self.label));
+        let rm_r = Inset::fit(self.size.height(), pill_r, side).radius;
+        // A remove button with no room for a concentric box draws none, and the keyboard's
+        // ring goes round the whole tag; the wider line takes its room from the padding, so
+        // nothing inside moves.
+        let ring = inner_remove && rm_r < 2.0 && cx.focus_visible() && cx.is_focused(&rm_key);
+        let (line, line_w) = if ring {
+            (c.focus_ring, 2.0)
+        } else {
+            (border, 1.0)
+        };
+        let give = line_w - 1.0;
         let mut pill = row()
             .h(self.size.height())
             .shrink(0.0)
@@ -356,13 +373,13 @@ impl<S: 'static> Tag<S> {
             .gap(5.0)
             .pad_edges(Edges {
                 top: 0.0,
-                right: if inner_remove { 3.0 } else { pad },
+                right: if inner_remove { 3.0 } else { pad } - give,
                 bottom: 0.0,
-                left: if self.lead.is_some() { 3.0 } else { pad },
+                left: if self.lead.is_some() { 3.0 } else { pad } - give,
             })
             .radius(pill_r)
             .fill(fill)
-            .border(1.0, border);
+            .border(line_w, line);
         if let Some(k) = self.key.clone() {
             pill = pill.key(k);
         }
@@ -492,14 +509,8 @@ impl<S: 'static> Tag<S> {
                     remove,
                 );
             }
-            let rm_key = self
-                .key
-                .map(|k| format!("{k}:remove"))
-                .unwrap_or_else(|| format!("tag-rm:{}", self.label));
-            let side = self.size.height() - 8.0;
-            let rm_r = Inset::fit(self.size.height(), pill_r, side).radius;
             let mut rm = el()
-                .key(rm_key.clone())
+                .key(rm_key)
                 .role(Role::Button)
                 .label(name)
                 .size(side, side)
@@ -507,21 +518,18 @@ impl<S: 'static> Tag<S> {
                 .center()
                 .press(t, Press::Compact)
                 .animate(snappy(t));
+            let x = |color: Color| icon(Builtin::Close).size(side - 6.0).color(color).el();
             rm = if rm_r >= 2.0 {
                 // Room for a box concentric with the tag: it lights under the pointer.
                 rm.radius(rm_r)
                     .fill(Color::TRANSPARENT)
                     .hover_fill(hover(t))
                     .pressed_fill(held(t))
-                    .child(icon(Builtin::Close).size(side - 6.0).color(ink).el())
+                    .child(x(ink))
             } else {
-                // A box this square in a tag this square would read as a second tag: the ×
-                // darkens instead, and the keyboard's ring goes round the whole tag.
-                if cx.focus_visible() && cx.is_focused(&rm_key) {
-                    pill = pill.border(2.0, c.focus_ring);
-                }
-                let x = |color: Color| icon(Builtin::Close).size(side - 6.0).color(color).el();
-                rm.child(x(c.text_muted)).child(
+                // A box this square in a tag this square would read as a second tag: the ×,
+                // in the tag's ink, comes up to full strength instead.
+                rm.child(x(ink.with_alpha(ink.a * 0.7))).child(
                     row()
                         .absolute()
                         .start(0.0)
@@ -531,7 +539,7 @@ impl<S: 'static> Tag<S> {
                         .center()
                         .show_on_hover()
                         .animate(quick(t))
-                        .child(x(c.text_strong)),
+                        .child(x(ink)),
                 )
             };
             let mut rm = pressable(t, rm.on_press_with(move |s, a| remove(s, a)), false);
