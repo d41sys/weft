@@ -6,12 +6,11 @@
 //!
 //! It is made of the kit's parts: the transcript is a [`list`] of keyed rows, so only the rows
 //! in view are built, whatever the length of the session, and a token that streams in shapes
-//! only the text it changed; the answer is a
-//! [`Markdown`] that keeps its finished blocks; the thinking is a bare [`ReasoningCard`]; a tool
-//! call is a [`Disclosure`] row over a [`CodeBlock`], a [`Diff`] or its hits, opened with the
-//! kit's one expand motion; the plan is the reasoning timeline; the composer is the
-//! [`Composer`] with [`Dropdown`] pickers and a compact [`ContextMeter`]; a session is a
-//! [`ConversationItem`].
+//! only the text it changed; the answer is a [`Markdown`] that keeps its finished blocks; the
+//! thinking is a bare [`ReasoningCard`]; a tool call is the row form of a [`ToolCallCard`],
+//! opened with the kit's one expand motion; the plan is the reasoning timeline; the composer is
+//! the [`Composer`] with [`Dropdown`] pickers and a compact [`ContextMeter`]; the sessions are
+//! a [`list`] of [`ConversationItem`]s.
 //!
 //! The app keeps an [`AgentSession`] in its state and gives the chat a way to it, both ways;
 //! it passes every word ([`AgentChatWords`]): the kit has none of its own.
@@ -25,42 +24,38 @@ use weft::{
 };
 use weft_md::Markdown;
 
-use crate::agent_ui::{ReasoningCard, ReasoningStep, ToolStatus, timeline, tool_status_mark};
+use crate::agent_ui::{
+    ReasoningCard, ReasoningStep, ReasoningStepStatus, ToolCall, ToolCallCard, ToolCallWords,
+    ToolDetail, ToolStatus, timeline,
+};
 use crate::ai_ops::{ContextMeter, ContextSegment};
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{CardStyle, card_frame};
-use crate::chat_ui::ConversationItem;
+use crate::chat_ui::{ConversationItem, ITEM_PAD_X, WorkingIndicator};
 use crate::choice::Tone;
-use crate::code_block::CodeBlock;
 use crate::composer::{Composer, ComposerModel, Outgoing};
 use crate::context_menu::MenuOption;
 use crate::diff::DiffModel;
-use crate::diff_view::{Diff, DiffLabels};
-use crate::disclosure::{Disclosure, disclosure_gutter};
 use crate::divider::Divider;
 use crate::dropdown::{Dropdown, DropdownModel};
 use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{
-    Action, Handler, Inset, collapse_exit, disclosure_body, notice_enter, notice_exit, pop_spring,
-    quick, reveal_slip,
+    Action, Handler, Inset, collapse_exit, notice_enter, notice_exit, pop_spring, quick,
+    reveal_slip,
 };
 use crate::suggest::{Suggestion, Trigger};
 use crate::tag::{Tag, TagSize};
-
-/// How many lines of a command's output show while it runs: the newest.
-const LIVE_TAIL: usize = 12;
-
-/// The tallest a tool's output, file or diff is drawn before it scrolls.
-const DETAIL_MAX: f32 = 240.0;
-
-/// The height of a row of a [`Diff`], for the height the diff of an edit is given.
-const DIFF_ROW: f32 = 20.0;
+use crate::visually_hidden::VisuallyHidden;
 
 /// The widest the transcript and the composer are: lines of prose stay readable.
 const READABLE: f32 = 820.0;
 
 /// The width of the session list.
 const SESSIONS_W: f32 = 248.0;
+
+/// How long the approval's keys wait after it shows, s: a key pressed for something else as
+/// it comes in does not answer it.
+const ARM_DELAY: f32 = 0.3;
 
 /// Every word an [`AgentChat`] shows or tells tools. The app passes all of them.
 #[derive(Clone)]
@@ -103,136 +98,12 @@ pub struct AgentChatWords {
     pub new_session: String,
     /// The heading of a plan.
     pub plan: String,
-    /// Before the exit code of a command ("exit").
-    pub exit: String,
-    /// The names of a tool call's statuses.
-    pub running: String,
-    /// See [`AgentChatWords::running`].
-    pub done: String,
-    /// See [`AgentChatWords::running`].
-    pub failed: String,
-    /// See [`AgentChatWords::running`].
-    pub cancelled: String,
-    /// See [`AgentChatWords::running`].
-    pub waiting: String,
-    /// What the diff of an edit tells tools.
-    pub diff: DiffLabels,
-}
-
-impl AgentChatWords {
-    /// The name of `status`.
-    pub fn status(&self, status: ToolStatus) -> &str {
-        match status {
-            ToolStatus::Pending => &self.waiting,
-            ToolStatus::Running => &self.running,
-            ToolStatus::Done => &self.done,
-            ToolStatus::Error => &self.failed,
-            ToolStatus::Cancelled => &self.cancelled,
-        }
-    }
-}
-
-/// One line a search found: the file, the line (from 1) and its text.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct SearchHit {
-    /// The file the line is in.
-    pub path: String,
-    /// The number of the line, from 1.
-    pub line: usize,
-    /// The text of the line.
-    pub text: String,
-}
-
-impl SearchHit {
-    /// A hit at `line` of `path`.
-    pub fn new(path: impl Into<String>, line: usize, text: impl Into<String>) -> SearchHit {
-        SearchHit {
-            path: path.into(),
-            line,
-            text: text.into(),
-        }
-    }
-}
-
-/// What a tool call did, shown when its row is opened.
-pub enum ToolDetail {
-    /// A command: its output as it comes, and the code it exited with once it has.
-    Shell {
-        /// What was run.
-        command: String,
-        /// What it wrote, so far.
-        output: String,
-        /// The code it exited with, once it has.
-        exit: Option<i32>,
-    },
-    /// A file read: an excerpt of it, numbered from the line it starts at.
-    Read {
-        /// The file.
-        path: String,
-        /// The language of the file, as a code fence names it (empty for plain text).
-        lang: String,
-        /// The first line of the excerpt, from 1.
-        first_line: usize,
-        /// The lines read.
-        excerpt: String,
-    },
-    /// A file edited: the diff of it.
-    Edit {
-        /// The file.
-        path: String,
-        /// The change.
-        diff: DiffModel,
-    },
-    /// A search: the lines it found.
-    Search {
-        /// What was looked for.
-        query: String,
-        /// The lines found.
-        hits: Vec<SearchHit>,
-    },
-}
-
-impl ToolDetail {
-    /// The picture of the kind of call.
-    fn glyph(&self) -> Builtin {
-        match self {
-            ToolDetail::Shell { .. } => Builtin::SquareTerminal,
-            ToolDetail::Read { .. } => Builtin::File,
-            ToolDetail::Edit { .. } => Builtin::Pencil,
-            ToolDetail::Search { .. } => Builtin::Search,
-        }
-    }
-}
-
-/// One call of a tool: a verb ("Ran"), what it was on (the command, the file), its status and
-/// the time it took or has taken, and what it did. It shows as one row that opens.
-pub struct ToolCall {
-    /// What the call did, in a word.
-    pub verb: String,
-    /// What it was on: the command, the file, the pattern.
-    pub target: String,
-    /// Where the call is.
-    pub status: ToolStatus,
-    /// The time it took, or has taken so far ("1.2s").
-    pub elapsed: Option<String>,
-    /// What it did.
-    pub detail: ToolDetail,
-    /// The row is open.
-    pub open: bool,
-}
-
-impl ToolCall {
-    /// A call that is running.
-    pub fn new(verb: impl Into<String>, target: impl Into<String>, detail: ToolDetail) -> ToolCall {
-        ToolCall {
-            verb: verb.into(),
-            target: target.into(),
-            status: ToolStatus::Running,
-            elapsed: None,
-            detail,
-            open: false,
-        }
-    }
+    /// What an answer of the agent is called, for tools ("Answer").
+    pub reply: String,
+    /// What tools are told when an answer is whole ("Answer ready").
+    pub replied: String,
+    /// What a tool call says: its statuses, its exit code, its diff.
+    pub tool: ToolCallWords,
 }
 
 /// What an entry of the transcript is.
@@ -333,7 +204,7 @@ impl Approval {
 }
 
 /// The person's answer to an [`Approval`]. The keys `1`, `2` and `3` (and Escape for Deny)
-/// answer while the prompt has the focus.
+/// answer while the prompt has the focus, from a moment after it shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ApprovalChoice {
     /// Run this call.
@@ -398,6 +269,13 @@ impl AgentOption {
     }
 }
 
+/// What the chat last told tools, once, through its status region: an answer that is whole,
+/// or what went wrong.
+enum Notice {
+    Replied,
+    Error(String),
+}
+
 /// What an [`AgentChat`] shows and keeps: the transcript, the turn that runs, the approval that
 /// waits, the messages queued, the composer, the pickers' choices and whether the transcript
 /// is at its end. Keep one in the state; the app changes it as the agent works, and the chat
@@ -407,7 +285,16 @@ pub struct AgentSession<S> {
     index: HashMap<String, usize>,
     status: Option<TurnStatus>,
     approval: Option<Approval>,
+    /// The approval's keys answer: it has shown for a moment.
+    armed: bool,
     queued: Vec<Outgoing>,
+    /// The id of each queued message, which its chip is keyed by.
+    queued_ids: Vec<u64>,
+    next_queued: u64,
+    /// Which session this is, moved on by `clear`: the transcript is keyed by it, so the rows
+    /// of another session are new rows.
+    generation: u64,
+    notice: Option<Notice>,
     composer: ComposerModel,
     model: String,
     effort: String,
@@ -432,7 +319,12 @@ impl<S> AgentSession<S> {
             index: HashMap::new(),
             status: None,
             approval: None,
+            armed: false,
             queued: Vec::new(),
+            queued_ids: Vec::new(),
+            next_queued: 0,
+            generation: 0,
+            notice: None,
             composer: ComposerModel::new(),
             model: String::new(),
             effort: String::new(),
@@ -469,8 +361,12 @@ impl<S> AgentSession<S> {
     }
 
     /// Adds an entry at the end; an entry with the same id is put in its place instead. An
-    /// entry keeps its place for as long as the session lasts, so its row keeps its key.
+    /// entry keeps its place for as long as the session lasts, so its row keeps its key. An
+    /// error is told to tools once, as it comes.
     pub fn push(&mut self, id: impl Into<String>, body: AgentBody<S>) {
+        if let AgentBody::Error { message } = &body {
+            self.notice = Some(Notice::Error(message.clone()));
+        }
         let id = id.into();
         match self.index.get(&id) {
             Some(&i) => self.entries[i].body = body,
@@ -494,6 +390,8 @@ impl<S> AgentSession<S> {
 
     /// Starts an answer that streams in: its words step in as they arrive.
     pub fn begin_reply(&mut self, id: impl Into<String>) {
+        // The region empties, so that this reply's end is news again when it comes.
+        self.notice = None;
         let id = id.into();
         let text = Box::new(Markdown::new().key(format!("{id}:md")).reveal(true));
         self.push(
@@ -513,10 +411,12 @@ impl<S> AgentSession<S> {
         }
     }
 
-    /// The answer `id` is whole.
+    /// The answer `id` is whole: tools are told so.
     pub fn finish_reply(&mut self, id: &str) {
-        if let Some(AgentBody::Reply { streaming, .. }) = self.get_mut(id) {
-            *streaming = false;
+        if let Some(AgentBody::Reply { streaming, .. }) = self.get_mut(id)
+            && std::mem::replace(streaming, false)
+        {
+            self.notice = Some(Notice::Replied);
         }
     }
 
@@ -567,12 +467,14 @@ impl<S> AgentSession<S> {
     }
 
     /// Asks the person about a tool call. The prompt shows over the composer, which keeps the
-    /// focus: tools announce it, and its keys answer only while it has the focus.
+    /// focus: tools announce it, and its keys answer only while it has the focus, and not in
+    /// the first moment it shows.
     pub fn ask(&mut self, approval: Approval) {
         if let Some(call) = self.tool_mut(&approval.tool) {
             call.status = ToolStatus::Pending;
         }
         self.approval = Some(approval);
+        self.armed = false;
     }
 
     /// The approval that waits, if one does.
@@ -587,7 +489,26 @@ impl<S> AgentSession<S> {
 
     /// Takes the oldest queued message, to send it now that the turn is over.
     pub fn take_queued(&mut self) -> Option<Outgoing> {
-        (!self.queued.is_empty()).then(|| self.queued.remove(0))
+        if self.queued.is_empty() {
+            return None;
+        }
+        self.queued_ids.remove(0);
+        Some(self.queued.remove(0))
+    }
+
+    /// Queues a message, under an id of its own.
+    fn queue(&mut self, message: Outgoing) {
+        self.queued.push(message);
+        self.queued_ids.push(self.next_queued);
+        self.next_queued += 1;
+    }
+
+    /// Takes away the queued message `id`.
+    fn unqueue(&mut self, id: u64) {
+        if let Some(i) = self.queued_ids.iter().position(|&q| q == id) {
+            self.queued_ids.remove(i);
+            self.queued.remove(i);
+        }
     }
 
     /// The composer's text, marks and attachments.
@@ -625,14 +546,17 @@ impl<S> AgentSession<S> {
         self.at_end
     }
 
-    /// Forgets the transcript, the turn, the approval and the queue (another session is shown).
-    /// The composer and the choices stay.
+    /// Forgets the transcript, the turn, the approval and the queue (another session is shown):
+    /// its rows are new rows. The composer and the choices stay.
     pub fn clear(&mut self) {
         self.entries.clear();
         self.index.clear();
         self.status = None;
         self.approval = None;
         self.queued.clear();
+        self.queued_ids.clear();
+        self.notice = None;
+        self.generation += 1;
         self.at_end = true;
     }
 
@@ -667,14 +591,20 @@ struct Rows<S> {
 /// The chat of a coding agent: the transcript of an [`AgentSession`] with its turn's status,
 /// approval and composer, and the list of sessions. See the module's description.
 ///
-/// Keys, from the chat's `key`: `<key>:row:<n>` is the transcript's row `n`, and an entry's
-/// parts are keyed from `<key>:<id>`: a tool call's or a thinking's header (pressed to open it)
-/// `<key>:<id>`, and what opens `<key>:<id>:body`. `<key>:scroll` is the transcript's scroll
-/// view, `<key>:latest` the button back to its end, `<key>:status` the status line and
-/// `<key>:stop` its Stop, `<key>:approval` the prompt (`:once`, `:always`, `:deny`),
-/// `<key>:queued:<n>` a queued message, `<key>:composer` the composer (`:field` its text),
-/// `<key>:model` and `<key>:effort` the pickers, `<key>:new-session` and `<key>:session:<id>`
-/// the session list.
+/// Keys, from the chat's `key`:
+/// - `<key>:log:<n>` is the transcript (`n` counts the sessions [`AgentSession::clear`] has
+///   started) and `<key>:row:<i>` its row `i`; `<key>:scroll` is its scroll view and
+///   `<key>:latest` the button back to its end.
+/// - An entry `id` is keyed `<key>:e:<id>`: a tool call's header (pressed to open it) is that
+///   key and what opens `<key>:e:<id>:body`; a thinking is that key, its header
+///   `<key>:e:<id>:toggle` and what opens `<key>:e:<id>:body`; an error's retry is
+///   `<key>:e:<id>:retry`.
+/// - `<key>:status` is the status line, `<key>:approval` the prompt (`:once`, `:always`,
+///   `:deny`), `<key>:queued:<n>` the message queued `n`th (from 0), `<key>:composer` the
+///   composer (`:field` its text), `<key>:model` and `<key>:effort` the pickers.
+/// - `<key>:new-session` and `<key>:session:<id>` are the session list's.
+/// - `<key>:announce` is the status region that tells tools, once, of an answer that is whole
+///   and of an error.
 pub struct AgentChat<S> {
     key: String,
     words: Rc<AgentChatWords>,
@@ -682,10 +612,10 @@ pub struct AgentChat<S> {
     write: Write<S>,
     models: Vec<AgentOption>,
     efforts: Vec<AgentOption>,
-    commands: Vec<Suggestion>,
-    files: Vec<Suggestion>,
+    commands: Rc<[Suggestion]>,
+    files: Rc<[Suggestion]>,
     usage: Option<(String, u32, u32)>,
-    sessions: Vec<SessionSummary>,
+    sessions: Rc<[SessionSummary]>,
     session: Option<String>,
     on_send: Option<Handler<S, Outgoing>>,
     on_stop: Option<Action<S>>,
@@ -714,10 +644,10 @@ impl<S: 'static> AgentChat<S> {
             write,
             models: Vec::new(),
             efforts: Vec::new(),
-            commands: Vec::new(),
-            files: Vec::new(),
+            commands: Rc::from([]),
+            files: Rc::from([]),
             usage: None,
-            sessions: Vec::new(),
+            sessions: Rc::from([]),
             session: None,
             on_send: None,
             on_stop: None,
@@ -745,15 +675,17 @@ impl<S: 'static> AgentChat<S> {
         self
     }
 
-    /// What `/` at the start of a line offers: commands, put in as words.
-    pub fn commands(mut self, commands: impl IntoIterator<Item = Suggestion>) -> Self {
-        self.commands = commands.into_iter().collect();
+    /// What `/` at the start of a line offers: commands, put in as words. An app that keeps
+    /// them in an `Rc` passes them without a copy.
+    pub fn commands(mut self, commands: impl Into<Rc<[Suggestion]>>) -> Self {
+        self.commands = commands.into();
         self
     }
 
-    /// What `@` offers: files, put in as marks.
-    pub fn files(mut self, files: impl IntoIterator<Item = Suggestion>) -> Self {
-        self.files = files.into_iter().collect();
+    /// What `@` offers: files, put in as marks. An app that keeps them in an `Rc` passes them
+    /// without a copy.
+    pub fn files(mut self, files: impl Into<Rc<[Suggestion]>>) -> Self {
+        self.files = files.into();
         self
     }
 
@@ -764,13 +696,14 @@ impl<S: 'static> AgentChat<S> {
         self
     }
 
-    /// The past sessions, and the id of the one shown. With none there is no list.
+    /// The past sessions, and the id of the one shown. With none there is no list. The list
+    /// builds only the sessions in view.
     pub fn sessions(
         mut self,
-        sessions: impl IntoIterator<Item = SessionSummary>,
+        sessions: impl Into<Rc<[SessionSummary]>>,
         current: impl Into<String>,
     ) -> Self {
-        self.sessions = sessions.into_iter().collect();
+        self.sessions = sessions.into();
         self.session = Some(current.into());
         self
     }
@@ -889,14 +822,17 @@ impl<S: 'static> AgentChat<S> {
         });
         let count = session.entries.len();
         let row_key = key.clone();
+        // Keyed by the session: the rows of the next one are new rows, with no height, scroll
+        // or motion left from these.
         let log = list(
-            format!("{key}:log"),
+            format!("{key}:log:{}", session.generation),
             count,
             move |i| format!("{row_key}:row:{i}"),
             move |s: &S, cx: &Cx, i| entry_row(&rows, read(s), cx, i),
         )
         .role(Role::Feed)
         .label(self.words.transcript.clone())
+        .busy(session.status.is_some())
         .a11y_items(count, Some)
         .estimate(|_| 44.0)
         .w_full()
@@ -980,19 +916,32 @@ impl<S: 'static> AgentChat<S> {
         // The prompt goes over the composer, which stays where it is with the focus it has:
         // what the person was typing goes on into it, and never answers the prompt.
         if let Some(approval) = &session.approval {
-            dock = dock.child(self.approval(approval, cx));
+            dock = dock.child(self.approval(approval, session.armed, cx));
         }
         if !session.queued.is_empty() {
             dock = dock.child(self.queue(session, cx));
         }
-        dock.child(self.composer(session, cx))
+        // What tools are told once: the region says it when its words change, and what is in
+        // the transcript, built again as it scrolls, says nothing of its own.
+        let notice = match &session.notice {
+            Some(Notice::Replied) => self.words.replied.as_str(),
+            Some(Notice::Error(message)) => message.as_str(),
+            None => "",
+        };
+        dock.child(
+            VisuallyHidden::new(format!("{key}:announce"), el())
+                .build(cx)
+                .role(Role::Status)
+                .label(notice),
+        )
+        .child(self.composer(session, cx))
     }
 
     /// The status of the turn: the kit's working indicator as a quiet line, its verb
     /// shimmering, the time after it, and the key that stops (the composer has the Stop).
     fn status_line(&self, status: &TurnStatus, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        crate::chat_ui::WorkingIndicator::new(format!("{}:status", self.key), status.verb.clone())
+        WorkingIndicator::new(format!("{}:status", self.key), status.verb.clone())
             .quiet(true)
             .elapsed(status.elapsed.clone())
             .hint(self.words.stop_key.clone(), self.words.stop.clone())
@@ -1002,8 +951,8 @@ impl<S: 'static> AgentChat<S> {
     }
 
     /// The prompt of a call that waits: the question, what the call would do, and the three
-    /// answers with their keys.
-    fn approval(&self, approval: &Approval, cx: &Cx) -> El<S> {
+    /// answers with their keys, which answer once it is `armed`: a moment after it shows.
+    fn approval(&self, approval: &Approval, armed: bool, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
         let key = &self.key;
@@ -1035,7 +984,7 @@ impl<S: 'static> AgentChat<S> {
                 .build(cx)
         };
         let keys = Rc::clone(&decide);
-        card_frame(t, CardStyle::Panel, col())
+        let prompt = card_frame(t, CardStyle::Panel, col())
             .key(pk.clone())
             .role(Role::Alert)
             .label(approval.title.clone())
@@ -1063,9 +1012,20 @@ impl<S: 'static> AgentChat<S> {
                     "3" | "Escape" => ApprovalChoice::Deny,
                     _ => return false,
                 };
-                keys(s, a, choice);
+                // A key that comes as the prompt shows was meant for something else: it is
+                // dropped, and does not stop the turn either.
+                if armed {
+                    keys(s, a, choice);
+                }
                 true
-            })
+            });
+        let prompt = if armed {
+            prompt
+        } else {
+            let write = self.write;
+            prompt.on_interval(ARM_DELAY, move |s| write(s).armed = true)
+        };
+        prompt
             .child(
                 row()
                     .w_full()
@@ -1136,18 +1096,13 @@ impl<S: 'static> AgentChat<S> {
                     .weight(t.text.weight.medium)
                     .color(c.text_muted),
             );
-        for (i, msg) in session.queued.iter().enumerate() {
+        for (msg, &id) in session.queued.iter().zip(&session.queued_ids) {
             chips = chips.child(
                 Tag::new(msg.text.clone())
-                    .key(format!("{key}:queued:{i}"))
+                    .key(format!("{key}:queued:{id}"))
                     .size(TagSize::Medium)
                     .icon(Builtin::Clock)
-                    .on_remove(move |s, _| {
-                        let q = &mut write(s).queued;
-                        if i < q.len() {
-                            q.remove(i);
-                        }
-                    })
+                    .on_remove(move |s, _| write(s).unqueue(id))
                     .build(cx)
                     .enter(weft::motion::Transition::fade(pop_spring()).scale(0.85))
                     .exit(weft::motion::Transition::fade(quick(t)).scale(0.85)),
@@ -1250,7 +1205,8 @@ impl<S: 'static> AgentChat<S> {
             );
         }
 
-        let (commands, files) = (self.commands.clone(), self.files.clone());
+        // The menus are built only while open, and only then copy what they offer.
+        let (commands, files) = (Rc::clone(&self.commands), Rc::clone(&self.files));
         let mut composer = Composer::new(
             format!("{key}:composer"),
             self.words.composer.clone(),
@@ -1265,14 +1221,17 @@ impl<S: 'static> AgentChat<S> {
             [Trigger::new('/').at_line_start(), Trigger::new('@')],
             move |ch| {
                 if ch == '/' {
-                    commands.clone()
+                    commands.to_vec()
                 } else {
-                    files.clone()
+                    files.to_vec()
                 }
             },
         )
+        // Docked at the foot of the chat: the menus open over the transcript, not over the
+        // composer's own controls.
+        .suggest_side(Side::Top)
         .bind(&session.composer, move |s: &mut S| &mut write(s).composer)
-        .on_queue(move |s, _, msg| write(s).queued.push(msg))
+        .on_queue(move |s, _, msg| write(s).queue(msg))
         .toolbar(controls);
         if let Some(send) = self.on_send.clone() {
             composer = composer.on_send(move |s, a, msg| send(s, a, msg));
@@ -1288,16 +1247,23 @@ impl<S: 'static> AgentChat<S> {
         composer.build(cx)
     }
 
-    /// The sessions: a heading with the new-session button, and one item per session.
+    /// The sessions: a heading with the new-session button, and a list of the sessions that
+    /// builds only those in view. The heading, the titles and the times line up with the
+    /// items' text, and the new-session picture with the times' end.
     fn session_list(&self, cx: &Cx) -> El<S> {
         let t = cx.theme();
         let c = &t.colors;
         let key = &self.key;
+        let button = ButtonSize::XSmall;
+        // The picture sits inside its button: the head's end padding takes that inset off, so
+        // the picture's edge, not the button's, meets the items' text.
+        let glyph_inset = (button.height() - button.glyph()) / 2.0;
         let mut head = row()
             .w_full()
             .h(32.0)
             .align(Align::Center)
-            .pad_xy(t.spacing.s2, 0.0)
+            .pad_start(ITEM_PAD_X)
+            .pad_end((ITEM_PAD_X - glyph_inset).max(0.0))
             .gap(t.spacing.s2)
             .child(
                 text(self.words.sessions.clone())
@@ -1314,29 +1280,45 @@ impl<S: 'static> AgentChat<S> {
                     self.words.new_session.clone(),
                     Builtin::SquarePen,
                 )
-                .size(ButtonSize::XSmall)
+                .size(button)
                 .on_press(move |s, a| new(s, a))
                 .build(cx),
             );
         }
         let group = format!("{key}:sessions");
-        let mut items = col().w_full().gap(t.spacing.s1).role(Role::List);
-        for ses in &self.sessions {
-            let mut item = ConversationItem::new(
-                format!("{key}:session:{}", ses.id),
-                ses.title.clone(),
-                "",
-                ses.time.clone(),
-            )
-            .avatar(false)
-            .group(group.clone())
-            .selected(self.session.as_deref() == Some(ses.id.as_str()));
-            if let Some(f) = self.on_session.clone() {
-                let id = ses.id.clone();
-                item = item.on_press(move |s, a| f(s, a, id.clone()));
-            }
-            items = items.child(item.build(cx));
-        }
+        let count = self.sessions.len();
+        let (keys, sessions) = (Rc::clone(&self.sessions), Rc::clone(&self.sessions));
+        let (item_key, row_key) = (key.clone(), key.clone());
+        let (current, on_session, mark) =
+            (self.session.clone(), self.on_session.clone(), group.clone());
+        let items = list(
+            format!("{key}:sessions:list"),
+            count,
+            move |i| format!("{row_key}:session:{}", keys[i].id),
+            move |_: &S, cx: &Cx, i| {
+                let ses = &sessions[i];
+                let mut item = ConversationItem::new(
+                    format!("{item_key}:session:{}", ses.id),
+                    ses.title.clone(),
+                    "",
+                    ses.time.clone(),
+                )
+                .avatar(false)
+                .group(mark.clone())
+                .selected(current.as_deref() == Some(ses.id.as_str()));
+                if let Some(f) = on_session.clone() {
+                    let id = ses.id.clone();
+                    item = item.on_press(move |s, a| f(s, a, id.clone()));
+                }
+                item.build(cx)
+            },
+        )
+        .role(Role::List)
+        .label(self.words.sessions.clone())
+        .a11y_items(count, Some)
+        .estimate(|_| 40.0)
+        .gap(t.spacing.s1)
+        .w_full();
         col()
             .key(group)
             .w(SESSIONS_W)
@@ -1358,7 +1340,8 @@ fn entry_row<S: 'static>(rows: &Rows<S>, session: &AgentSession<S>, cx: &Cx, i: 
     let Some(entry) = session.entries.get(i) else {
         return el();
     };
-    let ek = format!("{}:{}", rows.key, entry.id);
+    // `:e:` keeps the app's ids apart from the chat's own keys (`:status`, `:log`, …).
+    let ek = format!("{}:e:{}", rows.key, entry.id);
     let write = rows.write;
     let wrap = col().w_full();
     match &entry.body {
@@ -1399,9 +1382,15 @@ fn entry_row<S: 'static>(rows: &Rows<S>, session: &AgentSession<S>, cx: &Cx, i: 
             })
             .child(bubble.enter(reveal_slip(6.0)))
         }
-        AgentBody::Reply { text: md, .. } => wrap.child(
+        AgentBody::Reply {
+            text: md,
+            streaming,
+        } => wrap.child(
             col()
                 .key(ek)
+                .role(Role::Article)
+                .label(rows.words.reply.clone())
+                .busy(*streaming)
                 .w_full()
                 .pad_xy(t.spacing.s3, t.spacing.s2)
                 .child(md.view(cx)),
@@ -1422,11 +1411,18 @@ fn entry_row<S: 'static>(rows: &Rows<S>, session: &AgentSession<S>, cx: &Cx, i: 
             }
             wrap.child(card.build(cx))
         }
-        AgentBody::Tool(call) => wrap.child(tool_row(rows, call, &entry.id, &ek, cx, i)),
+        AgentBody::Tool(call) => {
+            let id = entry.id.clone();
+            wrap.child(
+                ToolCallCard::row(ek, call, &rows.words.tool, move |s| write(s).diff_at(i))
+                    .on_toggle(move |s, _| write(s).toggle(&id))
+                    .build(cx),
+            )
+        }
         AgentBody::Plan { steps } => {
             let done = steps
                 .iter()
-                .filter(|s| s.status == crate::agent_ui::ReasoningStepStatus::Done)
+                .filter(|s| s.status == ReasoningStepStatus::Done)
                 .count();
             wrap.child(
                 col()
@@ -1469,9 +1465,11 @@ fn entry_row<S: 'static>(rows: &Rows<S>, session: &AgentSession<S>, cx: &Cx, i: 
             )
         }
         AgentBody::Error { message } => {
+            // An ordinary group: the chat's status region told tools of it once, as it came,
+            // and the row says nothing again when it is built again.
             let mut line = row()
                 .key(ek.clone())
-                .role(Role::Alert)
+                .role(Role::Group)
                 .w_full()
                 .min_h(32.0)
                 .gap(t.spacing.s2)
@@ -1503,172 +1501,6 @@ fn entry_row<S: 'static>(rows: &Rows<S>, session: &AgentSession<S>, cx: &Cx, i: 
                 );
             }
             wrap.child(line.enter(reveal_slip(4.0)))
-        }
-    }
-}
-
-/// A tool call: one row (the kind, the verb, what it was on, the time and the status) that
-/// opens on what it did.
-fn tool_row<S: 'static>(
-    rows: &Rows<S>,
-    call: &ToolCall,
-    id: &str,
-    ek: &str,
-    cx: &Cx,
-    i: usize,
-) -> El<S> {
-    let t = cx.theme();
-    let c = &t.colors;
-    let write = rows.write;
-    let mut head = Disclosure::new(ek.to_string(), call.verb.clone(), call.open)
-        .icon(call.detail.glyph())
-        .detail(call.target.clone())
-        .live(call.status == ToolStatus::Running);
-    if let Some(time) = &call.elapsed {
-        head = head.trailing(
-            text(time.clone())
-                .key(format!("{ek}:elapsed"))
-                .family(Family::Mono)
-                .font_size(t.text.xs.size)
-                .color(c.text_muted)
-                .wrap(false),
-        );
-    }
-    let words = rows.words.status(call.status).to_string();
-    head = head.trailing(tool_status_mark(cx, ek, call.status, &words));
-    let toggle_id = id.to_string();
-    let head = head
-        .on_press(move |s, _| write(s).toggle(&toggle_id))
-        .build(cx)
-        .value_text(words)
-        .min_h(32.0)
-        .radius(t.radii.medium);
-    let body = call.open.then(|| {
-        col()
-            .w_full()
-            .gap(t.spacing.s2)
-            .pad_edges(weft::Edges {
-                top: t.spacing.s1,
-                right: 0.0,
-                bottom: t.spacing.s2,
-                left: 0.0,
-            })
-            .pad_start(disclosure_gutter(t))
-            .pad_end(t.spacing.s3)
-            .child(tool_detail(rows, call, ek, cx, i))
-    });
-    col()
-        .w_full()
-        .child(head)
-        .child(disclosure_body(ek.to_string(), t, body))
-}
-
-/// What a tool call did: a command's output and exit code, a file's lines, an edit's diff, a
-/// search's hits.
-fn tool_detail<S: 'static>(rows: &Rows<S>, call: &ToolCall, ek: &str, cx: &Cx, i: usize) -> El<S> {
-    let t = cx.theme();
-    let c = &t.colors;
-    match &call.detail {
-        ToolDetail::Shell {
-            command,
-            output,
-            exit,
-        } => {
-            let running = call.status == ToolStatus::Running;
-            // The command, then what it wrote: while it runs the newest lines, once it is done
-            // all of it, held in height.
-            let lines: Vec<&str> = output.lines().collect();
-            let from = if running {
-                lines.len().saturating_sub(LIVE_TAIL)
-            } else {
-                0
-            };
-            let mut shown = format!("$ {command}");
-            for line in &lines[from..] {
-                shown.push('\n');
-                shown.push_str(line);
-            }
-            let mut out = col().w_full().gap(t.spacing.s2).child(
-                CodeBlock::new(format!("{ek}:out"), "", shown)
-                    .label(call.target.clone())
-                    .max_height(DETAIL_MAX)
-                    .build(cx),
-            );
-            if let Some(code) = exit {
-                out = out.child(
-                    row().child(
-                        Tag::new(format!("{} {code}", rows.words.exit))
-                            .key(format!("{ek}:exit"))
-                            .tone(if *code == 0 {
-                                Tone::Success
-                            } else {
-                                Tone::Danger
-                            })
-                            .size(TagSize::Small)
-                            .build(cx),
-                    ),
-                );
-            }
-            out
-        }
-        ToolDetail::Read {
-            path,
-            lang,
-            first_line,
-            excerpt,
-        } => CodeBlock::new(format!("{ek}:code"), lang.clone(), excerpt.clone())
-            .filename(path.clone())
-            .line_numbers(true)
-            .first_line(*first_line)
-            .max_height(DETAIL_MAX)
-            .build(cx),
-        ToolDetail::Edit { path, diff } => {
-            let write = rows.write;
-            let shown = diff.aligned(diff.mode()).len().max(1) as f32;
-            Diff::new(format!("{ek}:diff"), path.clone(), diff, move |s| {
-                write(s).diff_at(i)
-            })
-            .labels(rows.words.diff.clone())
-            .height((shown * DIFF_ROW + t.spacing.s2).min(DETAIL_MAX))
-            .build(cx)
-        }
-        ToolDetail::Search { hits, .. } => {
-            let mut list = col()
-                .key(format!("{ek}:hits"))
-                .role(Role::List)
-                .w_full()
-                .gap(2.0)
-                .pad(t.spacing.s2)
-                .fill(c.sunken)
-                .radius(t.radii.medium);
-            for (n, hit) in hits.iter().enumerate() {
-                list = list.child(
-                    row()
-                        .key(format!("{ek}:hit:{n}"))
-                        .role(Role::ListItem)
-                        .w_full()
-                        .gap(t.spacing.s2)
-                        .align(Align::Center)
-                        .child(
-                            text(format!("{}:{}", hit.path, hit.line))
-                                .family(Family::Mono)
-                                .font_size(t.text.xs.size)
-                                .color(c.accent)
-                                .wrap(false)
-                                .shrink(0.0),
-                        )
-                        .child(
-                            text(hit.text.trim().to_string())
-                                .family(Family::Mono)
-                                .font_size(t.text.xs.size)
-                                .color(c.text_body)
-                                .max_lines(1)
-                                .grow(1.0)
-                                .min_w(0.0),
-                        ),
-                );
-            }
-            list
         }
     }
 }

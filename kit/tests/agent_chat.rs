@@ -9,8 +9,8 @@ mod common;
 use common::{has, key, node};
 use weft::{Cx, El, Runtime, col};
 use weft_kit::{
-    AgentBody, AgentChat, AgentChatWords, AgentSession, Approval, ApprovalChoice, DiffLabels,
-    Outgoing, Suggestion, ToolCall, ToolDetail, TurnStatus,
+    AgentBody, AgentChat, AgentChatWords, AgentSession, Approval, ApprovalChoice, Outgoing,
+    Suggestion, ToolCall, ToolCallWords, ToolDetail, TurnStatus,
 };
 
 struct App {
@@ -50,13 +50,17 @@ fn words() -> AgentChatWords {
         sessions: w("Sessions"),
         new_session: w("New"),
         plan: w("Plan"),
-        exit: w("exit"),
-        running: w("Running"),
-        done: w("Done"),
-        failed: w("Failed"),
-        cancelled: w("Cancelled"),
-        waiting: w("Waiting"),
-        diff: DiffLabels::default(),
+        reply: w("Reply"),
+        replied: w("Replied"),
+        tool: ToolCallWords {
+            waiting: w("Waiting"),
+            running: w("Running"),
+            done: w("Done"),
+            failed: w("Failed"),
+            cancelled: w("Cancelled"),
+            exit: w("exit"),
+            ..ToolCallWords::default()
+        },
     }
 }
 
@@ -188,15 +192,15 @@ fn a_tool_row_opens_on_press_on_what_the_call_did() {
     );
     let mut rt = app(chat);
     assert!(
-        rt.rect_of("chat:t1:out").is_none(),
+        rt.rect_of("chat:e:t1:out").is_none(),
         "closed, the output is not built"
     );
-    assert!(!has(&node(&mut rt, "chat:t1"), "expanded"));
-    assert!(rt.press_key("chat:t1"));
+    assert!(!has(&node(&mut rt, "chat:e:t1"), "expanded"));
+    assert!(rt.press_key("chat:e:t1"));
     settle(&mut rt);
-    assert!(has(&node(&mut rt, "chat:t1"), "expanded"));
-    assert!(rt.rect_of("chat:t1:out").is_some(), "the output shows");
-    assert!(rt.rect_of("chat:t1:exit").is_some(), "with the exit code");
+    assert!(has(&node(&mut rt, "chat:e:t1"), "expanded"));
+    assert!(rt.rect_of("chat:e:t1:out").is_some(), "the output shows");
+    assert!(rt.rect_of("chat:e:t1:exit").is_some(), "with the exit code");
 }
 
 #[test]
@@ -236,9 +240,17 @@ fn the_approval_takes_its_number_keys_and_escape_denies() {
     );
     assert_eq!(common::focused(&rt), "chat:composer:field");
 
+    // A key that comes the moment a prompt shows was meant for something else.
     rt.update(|s, _| s.chat.ask(Approval::new("t1", "Again?", "rm -rf build")));
-    settle(&mut rt);
+    rt.frame();
     rt.focus("chat:approval");
+    assert!(key(&mut rt, "1"), "it is taken");
+    rt.frame();
+    assert!(key(&mut rt, "Escape"));
+    rt.frame();
+    assert_eq!(rt.state().answers.len(), 1, "but answers nothing");
+    assert_eq!(rt.state().stops, 0, "and stops nothing");
+    settle(&mut rt);
     assert!(key(&mut rt, "Escape"));
     rt.frame();
     assert_eq!(rt.state().answers[1].1, ApprovalChoice::Deny);
@@ -333,12 +345,80 @@ fn typing_digits_in_the_composer_while_a_prompt_arrives_does_not_answer_it() {
 fn a_streamed_token_runs_the_view_once() {
     let mut rt = app(session(3));
     let views = rt.stats().views_run;
-    rt.update(|s, _| s.chat.stream("a2", " more"));
+    rt.update(|s, _| {
+        s.chat
+            .stream("a2", "\n\nA new paragraph that grows the transcript.")
+    });
     settle(&mut rt);
-    let after = rt.stats().views_run;
-    assert!(
-        after - views <= 2,
-        "one run for the token, not one more per scroll: {}",
-        after - views
+    assert_eq!(
+        rt.stats().views_run - views,
+        1,
+        "one run for the token: the scroll that follows it, the fade of its words and the frames \
+         after run none"
     );
+}
+
+#[test]
+fn a_queued_message_keeps_its_chip_when_one_before_it_goes() {
+    let mut chat = session(1);
+    chat.set_status(TurnStatus::new("Thinking", "1s"));
+    let mut rt = app(chat);
+    rt.focus("chat:composer:field");
+    for words in ["first", "second"] {
+        rt.type_text(words);
+        key(&mut rt, "Enter");
+        rt.frame();
+    }
+    assert!(rt.rect_of("chat:queued:1").is_some());
+    rt.update(|s, _| {
+        s.chat.take_queued();
+    });
+    settle(&mut rt);
+    assert!(rt.rect_of("chat:queued:0").is_none(), "the first went");
+    assert!(
+        rt.rect_of("chat:queued:1").is_some(),
+        "the second keeps its key, so its chip stays where it was"
+    );
+}
+
+#[test]
+fn the_status_region_says_an_error_and_a_finished_reply() {
+    let mut rt = app(session(1));
+    let said = |rt: &mut Runtime<App>| {
+        let n = node(rt, "chat:announce");
+        assert_eq!(n["role"], "status");
+        n["name"].as_str().unwrap_or_default().to_string()
+    };
+    assert_eq!(said(&mut rt), "", "nothing to say while the answer streams");
+    rt.update(|s, _| s.chat.finish_reply("a0"));
+    rt.frame();
+    assert_eq!(said(&mut rt), "Replied");
+    rt.update(|s, _| {
+        s.chat.push(
+            "err",
+            AgentBody::Error {
+                message: "The model is overloaded".into(),
+            },
+        )
+    });
+    rt.frame();
+    assert_eq!(said(&mut rt), "The model is overloaded");
+    assert_eq!(
+        node(&mut rt, "chat:e:err")["role"],
+        "group",
+        "the row itself does not say it again each time it is built"
+    );
+}
+
+#[test]
+fn a_cleared_session_builds_its_transcript_anew() {
+    let mut rt = app(session(2));
+    assert!(rt.rect_of("chat:log:0").is_some());
+    rt.update(|s, _| {
+        s.chat.clear();
+        s.chat.user("q", &message("A new question"));
+    });
+    rt.frame();
+    assert!(rt.rect_of("chat:log:0").is_none());
+    assert!(rt.rect_of("chat:log:1").is_some());
 }

@@ -1129,6 +1129,10 @@ impl<S: 'static> ChatMessage<S> {
 // 4. ConversationItem (Reusable sidebar thread item)
 // ---------------------------------------------------------------------------
 
+/// How far in from a [`ConversationItem`]'s sides its text starts, px: what a heading over a
+/// list of them lines up with.
+pub(crate) const ITEM_PAD_X: f32 = 10.0;
+
 /// Reusable sidebar conversation thread item composing canonical [`Avatar`] + presence dot,
 /// thread title, 1-line preview, timestamp, unread count pill, pinned indicator, and active state.
 ///
@@ -1317,7 +1321,7 @@ impl<S: 'static> ConversationItem<S> {
             .w_full()
             .align(Align::Center)
             .gap(10.0)
-            .pad_xy(10.0, 8.0)
+            .pad_xy(ITEM_PAD_X, 8.0)
             .radius(t.radii.medium)
             .fill(if self.selected && !sliding {
                 selected_fill(t)

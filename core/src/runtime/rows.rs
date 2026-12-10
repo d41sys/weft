@@ -434,7 +434,9 @@ impl RuntimeCore {
                     || plan.header == Some(idx)
                 {
                     built += 1;
-                    let from = cx.phased_len();
+                    // The row holds its own asks: one it shared with a row before it would go
+                    // when that row is built again or dropped, and leave this one still.
+                    let from = cx.own_phases();
                     let mut el = (spec.row)(&*self.state, &cx, idx);
                     el.props.key = Some(key.clone());
                     // The row is built again: what it asked before is replaced by what it asks

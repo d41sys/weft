@@ -250,6 +250,7 @@ pub struct Suggest<S> {
     active: usize,
     dismissed: Option<usize>,
     width: f32,
+    side: Side,
     source: Rc<dyn Fn(char) -> Vec<Suggestion>>,
     on_event: Option<Handler<S, SuggestEvent>>,
 }
@@ -276,6 +277,7 @@ impl<S: 'static> Suggest<S> {
             active: 0,
             dismissed: None,
             width: 300.0,
+            side: Side::Bottom,
             source: Rc::new(source),
             on_event: None,
         }
@@ -296,6 +298,14 @@ impl<S: 'static> Suggest<S> {
     /// Sets the popup width in pixels.
     pub fn width(mut self, width: f32) -> Self {
         self.width = width;
+        self
+    }
+
+    /// The side of the caret the list opens on: under it (the default), or over it for a field
+    /// at the bottom of its window, so the list covers what was written and not what is under
+    /// the field.
+    pub fn side(mut self, side: Side) -> Self {
+        self.side = side;
         self
     }
 
@@ -478,7 +488,7 @@ impl<S: 'static> Suggest<S> {
             .anchor_caret(fkey)
             .placement(
                 Placement::default()
-                    .side(Side::Bottom)
+                    .side(self.side)
                     .cross(Cross::Start)
                     .gap(4.0),
             )

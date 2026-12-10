@@ -4,12 +4,11 @@ use std::rc::Rc;
 
 use weft::{Builtin, Cx, El, Justify, row};
 use weft_kit::{
-    AiWorkspaceBlock, AiWorkspaceLabels, ApiKeyEntry, AuthCard, AuthCardLabels, AuthMode,
-    AuthProvider, BentoCell, BentoGrid, Brand, CtaBanner, CtaBannerLabels, CtaLayout,
-    DashboardBlock, DashboardKpi, DeckSlide, DirectoryItem, FamilyProduct, FooterBlock,
-    FooterColumn, HeroSection, HeroStat, LineSeries, OnboardingBlock, OnboardingLabels,
-    OnboardingRole, PieSlice, ResourceDirectory, SettingsPageBlock, SettingsTab, ShowcaseStep,
-    SlideDeckPreview, SplitShowcase, Testimonial, TestimonialGrid, Tone, UsageQuota,
+    ApiKeyEntry, AuthCard, AuthCardLabels, AuthMode, AuthProvider, BentoCell, BentoGrid, Brand,
+    CtaBanner, CtaBannerLabels, CtaLayout, DashboardBlock, DashboardKpi, DeckSlide, DirectoryItem,
+    FamilyProduct, FooterBlock, FooterColumn, HeroSection, HeroStat, LineSeries, OnboardingBlock,
+    OnboardingLabels, OnboardingRole, PieSlice, ResourceDirectory, SettingsPageBlock, SettingsTab,
+    ShowcaseStep, SlideDeckPreview, SplitShowcase, Testimonial, TestimonialGrid, Tone, UsageQuota,
 };
 
 use super::st;
@@ -40,11 +39,6 @@ pub struct BlocksState {
     pub set_tab: SettingsTab,
     pub set_flags: [bool; 3],
     pub set_note: String,
-    pub ai_rail: String,
-    pub ai_thread: usize,
-    pub ai_reason_open: bool,
-    pub ai_draft: String,
-    pub ai_note: String,
 }
 
 impl Default for BlocksState {
@@ -122,11 +116,6 @@ impl Default for BlocksState {
             set_tab: SettingsTab::General,
             set_flags: [true, true, false],
             set_note: "Tab: General".into(),
-            ai_rail: "chat".into(),
-            ai_thread: 0,
-            ai_reason_open: false,
-            ai_draft: String::new(),
-            ai_note: "Thread 1".into(),
         }
     }
 }
@@ -933,71 +922,6 @@ pub fn settings_page_block(s: &App, cx: &Cx) -> El<App> {
 .on_toggle_setting(|s: &mut App, _, slug| { /* flip "gpu", "update" or "telemetry" */ })
 .build(cx)"#,
             ),
-        )
-        .build(s, cx)
-}
-
-pub fn ai_workspace_block(s: &App, cx: &Cx) -> El<App> {
-    let b = &s.modules_blocks.modules_b.blocks;
-    DocPage::of("ai-workspace-block")
-        .example(
-            Example::new(
-                "ai-workspace-block-basic",
-                "AI desktop client",
-                stack(
-                    cx,
-                    [
-                        AiWorkspaceBlock::new(
-                            "ai-ws",
-                            AiWorkspaceLabels {
-                                prompt: "Ask Weft Agent anything…".into(),
-                                send: "Send prompt".into(),
-                                done: "Done".into(),
-                            },
-                            b.ai_rail.as_str(),
-                            b.ai_thread,
-                            b.ai_reason_open,
-                            b.ai_draft.as_str(),
-                        )
-                        .on_rail(|s: &mut App, _, id| bl(s).ai_rail = id)
-                        .on_thread(|s: &mut App, _, idx| {
-                            let b = bl(s);
-                            b.ai_thread = idx;
-                            b.ai_note = format!("Thread {}", idx + 1);
-                        })
-                        .on_toggle_reasoning(|s: &mut App, _| {
-                            let b = bl(s);
-                            b.ai_reason_open = !b.ai_reason_open;
-                        })
-                        .on_draft(|s: &mut App, _, v| bl(s).ai_draft = v)
-                        .on_send(|s: &mut App, _| {
-                            let b = bl(s);
-                            b.ai_note = format!("Sent: {}", b.ai_draft);
-                            b.ai_draft.clear();
-                        })
-                        .build(cx),
-                        readout(cx, "ai-ws-note", b.ai_note.as_str()),
-                    ],
-                ),
-            )
-            .description("A navigation rail, the thread list, a conversation with reasoning and a tool call, and the composer.")
-            .code(
-                r#"AiWorkspaceBlock::new(
-    "ai-ws",
-    AiWorkspaceLabels { prompt: "Ask Weft Agent anything…".into(), send: "Send prompt".into(), done: "Done".into() },
-    s.rail.as_str(),
-    s.thread,
-    s.reasoning_open,
-    s.draft.as_str(),
-)
-.on_rail(|s: &mut App, _, id| s.rail = id)
-.on_thread(|s: &mut App, _, idx| s.thread = idx)
-.on_toggle_reasoning(|s: &mut App, _| s.reasoning_open = !s.reasoning_open)
-.on_draft(|s: &mut App, _, v| s.draft = v)
-.on_send(|s: &mut App, _| { /* send s.draft */ s.draft.clear(); })
-.build(cx)"#,
-            )
-            .note("The block is a layout of kit modules; it does not use the Workspace panel."),
         )
         .build(s, cx)
 }

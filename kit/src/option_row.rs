@@ -353,7 +353,7 @@ impl<S: 'static> OptionRow<S> {
         }
         .font_size(t.text.menu)
         .color(ink)
-        .wrap(false);
+        .max_lines(1);
         r = match self.description {
             Some(d) => r.child(
                 col()
@@ -387,7 +387,11 @@ impl<S: 'static> OptionRow<S> {
                 text(h)
                     .font_size(t.text.xs.size)
                     .color(quiet)
-                    .shrink(0.0)
+                    // Short of room, the hint gives way, down to nothing, before the label
+                    // loses a letter: the label is what the row is.
+                    .shrink(1000.0)
+                    .min_w(0.0)
+                    .max_lines(1)
                     .margin_start(clear),
             );
         }

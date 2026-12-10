@@ -76,7 +76,6 @@ pub fn page(id: &str, s: &App, cx: &Cx) -> Option<El<App>> {
         "dashboard-block" => blocks::dashboard_block(s, cx),
         "onboarding-block" => blocks::onboarding_block(s, cx),
         "settings-page-block" => blocks::settings_page_block(s, cx),
-        "ai-workspace-block" => blocks::ai_workspace_block(s, cx),
         _ => return None,
     })
 }

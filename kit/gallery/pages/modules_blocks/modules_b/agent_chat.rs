@@ -9,7 +9,8 @@ use weft::{Builtin, Cx, El, el};
 use weft_kit::{
     AgentBody, AgentChat, AgentChatWords, AgentOption, AgentSession, Approval, ApprovalChoice,
     Attachment, Button, ButtonSize, ButtonVariant, DiffLabels, DiffModel, Outgoing, ReasoningStep,
-    SearchHit, SessionSummary, Suggestion, ToolCall, ToolDetail, ToolStatus, TurnStatus,
+    SearchHit, SessionSummary, Suggestion, ToolCall, ToolCallWords, ToolDetail, ToolStatus,
+    TurnStatus,
 };
 
 use super::st;
@@ -263,11 +264,11 @@ fn status(st: &mut AgentChatState, verb: &str) {
         .set_status(TurnStatus::new(verb, format!("{secs:.0}s")));
 }
 
-/// One step of the script. Returns whether the approval was just asked.
-fn step(st: &mut AgentChatState) -> bool {
+/// One step of the script.
+fn step(st: &mut AgentChatState) {
     let Some(&beat) = SCRIPT.get(st.beat) else {
         st.playing = false;
-        return false;
+        return;
     };
     st.steps += 1;
     let verb = st.chat.status().map(|s| s.verb.clone());
@@ -275,7 +276,6 @@ fn step(st: &mut AgentChatState) -> bool {
         status(st, &verb);
     }
     let mut next = true;
-    let mut asked = false;
     match beat {
         Beat::User => {
             let msg = Outgoing {
@@ -337,7 +337,6 @@ fn step(st: &mut AgentChatState) -> bool {
                 "Run this command?",
                 "cargo test -p app sidebar",
             ));
-            asked = true;
         }
         Beat::Output => {
             if let Some(ToolCall {
@@ -376,7 +375,6 @@ fn step(st: &mut AgentChatState) -> bool {
         st.beat += 1;
         st.at = 0;
     }
-    asked
 }
 
 /// The person answered the command's question.
@@ -440,18 +438,23 @@ fn words() -> AgentChatWords {
         sessions: "Sessions".into(),
         new_session: "New session".into(),
         plan: "Plan".into(),
-        exit: "exit".into(),
-        running: "Running".into(),
-        done: "Done".into(),
-        failed: "Failed".into(),
-        cancelled: "Cancelled".into(),
-        waiting: "Waiting".into(),
-        diff: DiffLabels {
-            added: "Added".into(),
-            removed: "Removed".into(),
-            unchanged: "Unchanged".into(),
-            comment: Rc::new(|n| format!("{n} comments")),
-            folded: Rc::new(|n| format!("{n} unchanged lines")),
+        reply: "Reply".into(),
+        replied: "Reply finished".into(),
+        tool: ToolCallWords {
+            waiting: "Waiting".into(),
+            running: "Running".into(),
+            done: "Done".into(),
+            failed: "Failed".into(),
+            cancelled: "Cancelled".into(),
+            exit: "exit".into(),
+            diff: DiffLabels {
+                added: "Added".into(),
+                removed: "Removed".into(),
+                unchanged: "Unchanged".into(),
+                comment: Rc::new(|n| format!("{n} comments")),
+                folded: Rc::new(|n| format!("{n} unchanged lines")),
+            },
+            ..ToolCallWords::default()
         },
     }
 }
@@ -573,14 +576,10 @@ pub fn agent_chat(s: &App, cx: &Cx) -> El<App> {
         .child(chat);
     if a.playing && a.chat.approval().is_none() {
         // The clock runs only while the script plays and the page can be seen.
-        frame = frame.child(el().key("agent-chat-clock").on_visible_interval_with(
-            BEAT,
-            |s: &mut App, act| {
-                if step(ac(s)) {
-                    act.focus("chat:approval");
-                }
-            },
-        ));
+        frame = frame.child(
+            el().key("agent-chat-clock")
+                .on_visible_interval_with(BEAT, |s: &mut App, _| step(ac(s))),
+        );
     }
     let live = weft::col()
         .w_full()

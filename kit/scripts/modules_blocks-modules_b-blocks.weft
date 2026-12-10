@@ -1,6 +1,6 @@
 # Blocks: HeroSection, CtaBanner, FamilyFooter, TestimonialGrid, SplitShowcase,
-# ResourceDirectory, SlideDeckPreview, BentoGrid, AuthCard, DashboardBlock, OnboardingBlock,
-# SettingsPageBlock and AiWorkspaceBlock.
+# ResourceDirectory, SlideDeckPreview, BentoGrid, AuthCard, DashboardBlock, OnboardingBlock and
+# SettingsPageBlock.
 #
 #   cargo run -p weft-kit --bin kit-gallery -- --script kit/scripts/modules_blocks-modules_b-blocks.weft
 
@@ -141,12 +141,3 @@ expect prefs-note text = "Toggled telemetry"
 press prefs:tab:Billing
 settle
 expect prefs-note text = "Tab: Billing"
-
-# AiWorkspaceBlock: the reasoning opens.
-press nav:/blocks/ai-workspace-block
-settle
-expect page-ai-workspace-block w > 600
-snapshot modules_blocks-ai-workspace-block-light
-press ai-ws:reason:toggle
-settle
-expect-a11y ai-ws:reason:toggle states contains expanded

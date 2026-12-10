@@ -254,14 +254,15 @@ mod zoom_pan;
 pub use action_bar::{ActionBar, ActionBarItem};
 pub use agent_chat::{
     AgentBody, AgentChat, AgentChatWords, AgentEntry, AgentOption, AgentSession, Approval,
-    ApprovalChoice, SearchHit, SessionSummary, ToolCall, ToolDetail, TurnStatus,
+    ApprovalChoice, SessionSummary, TurnStatus,
 };
 pub use agent_studio::{
     CoworkerQueue, CoworkerTask, GenBlock, GenUiRenderer, PlanAnnotator, PlanLine, PlanMark,
     PrototypePinStage, ReviewPin, parse_genui_dsl,
 };
 pub use agent_ui::{
-    ReasoningCard, ReasoningStep, ReasoningStepStatus, SourceCitation, ToolCallCard, ToolStatus,
+    ReasoningCard, ReasoningStep, ReasoningStepStatus, SearchHit, SourceCitation, ToolCall,
+    ToolCallCard, ToolCallWords, ToolDetail, ToolStatus,
 };
 pub use ai_mascot::{AiMascot, MascotPose, MascotState, mascot_pose};
 pub use ai_ops::{
@@ -570,9 +571,8 @@ pub use telemetry_deck::{
     ViewportPreset, clamp_rotation, filtered_token_totals, p95_latency, petal_endpoint, uptime_pct,
 };
 pub use templates::{
-    AiWorkspaceBlock, AiWorkspaceLabels, AuthCard, AuthCardLabels, AuthMode, AuthProvider,
-    DashboardBlock, DashboardKpi, HeroSection, HeroStat, OnboardingBlock, OnboardingLabels,
-    OnboardingRole, SettingsPageBlock, SettingsTab,
+    AuthCard, AuthCardLabels, AuthMode, AuthProvider, DashboardBlock, DashboardKpi, HeroSection,
+    HeroStat, OnboardingBlock, OnboardingLabels, OnboardingRole, SettingsPageBlock, SettingsTab,
 };
 pub use terminal::{Terminal, TerminalLine, TerminalModel};
 pub use text_input::{TextInput, Textarea};
@@ -851,14 +851,15 @@ pub mod dataviz {
 pub mod modules {
     pub use crate::agent_chat::{
         AgentBody, AgentChat, AgentChatWords, AgentEntry, AgentOption, AgentSession, Approval,
-        ApprovalChoice, SearchHit, SessionSummary, ToolCall, ToolDetail, TurnStatus,
+        ApprovalChoice, SessionSummary, TurnStatus,
     };
     pub use crate::agent_studio::{
         CoworkerQueue, CoworkerTask, GenBlock, GenUiRenderer, PlanAnnotator, PlanLine, PlanMark,
         PrototypePinStage, ReviewPin, parse_genui_dsl,
     };
     pub use crate::agent_ui::{
-        ReasoningCard, ReasoningStep, ReasoningStepStatus, SourceCitation, ToolCallCard, ToolStatus,
+        ReasoningCard, ReasoningStep, ReasoningStepStatus, SearchHit, SourceCitation, ToolCall,
+        ToolCallCard, ToolCallWords, ToolDetail, ToolStatus,
     };
     pub use crate::ai_mascot::{AiMascot, MascotPose, MascotState, mascot_pose};
     pub use crate::ai_ops::{
@@ -988,8 +989,8 @@ pub mod blocks {
     };
     pub use crate::showcase_blocks::{FamilyProduct, family_siblings};
     pub use crate::templates::{
-        AiWorkspaceBlock, AiWorkspaceLabels, AuthCard, AuthCardLabels, AuthMode, AuthProvider,
-        DashboardBlock, DashboardKpi, HeroSection, HeroStat, OnboardingBlock, OnboardingLabels,
-        OnboardingRole, SettingsPageBlock, SettingsTab,
+        AuthCard, AuthCardLabels, AuthMode, AuthProvider, DashboardBlock, DashboardKpi,
+        HeroSection, HeroStat, OnboardingBlock, OnboardingLabels, OnboardingRole,
+        SettingsPageBlock, SettingsTab,
     };
 }

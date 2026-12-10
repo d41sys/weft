@@ -2,12 +2,12 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft kit"
-   text @29,53,214,16 t="334 components"
+   text @29,53,214,16 t="333 components"
   search #search @21,85,230,36 lb="Search components"
    image @33,95.5,15,15 deco
    textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
-  generic #nav-scroll @21,133,230,746 sc=0,0,0,304
-   navigation #nav @21,133,230,1050 lb="Components"
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,270
+   navigation #nav @21,133,230,1016 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
      text @31,141,188,16 t="Basics"
      image @227,142,14,14 deco
@@ -75,8 +75,8 @@ generic @0,0,1100,900
     button #nav:group:blocks @21,709,230,32 lb="Blocks" tab
      text @31,717,188,16 t="Blocks"
      image @227,718,14,14 deco
-    generic #nav:group:blocks:wrap @21,743,230,440
-     generic #nav:group:blocks:body @21,743,230,440
+    generic #nav:group:blocks:wrap @21,743,230,406
+     generic #nav:group:blocks:body @21,743,230,406
       link #nav:/blocks/hero-section @37,743,214,32 lb="HeroSection" tab
        text @47,751,194,16 t="HeroSection"
       link #nav:/blocks/cta-banner @37,777,214,32 lb="CtaBanner" tab
@@ -101,8 +101,6 @@ generic @0,0,1100,900
        text @47,1091,194,16 t="OnboardingBlock"
       link #nav:/blocks/settings-page-block @37,1117,214,32 lb="SettingsPageBlock" tab
        text @47,1125,194,16 t="SettingsPageBlock"
-      link #nav:/blocks/ai-workspace-block @37,1151,214,32 lb="AiWorkspaceBlock" tab
-       text @47,1159,194,16 t="AiWorkspaceBlock"
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36
    text #top-bar-title @272,21,670,18 t="Blocks / SettingsPageBlock"

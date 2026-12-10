@@ -8,7 +8,7 @@ use weft_kit::{
     CheckpointBar, CheckpointEntry, CitationSource, CoworkerQueue, CoworkerTask, FleetAgent,
     FleetStatus, HandoffStatus, HoverModel, InlineCitationCard, McpCatalogCard, McpToolSpec,
     PromptCard, PromptGrid, ReasoningCard, ReasoningStep, SourceCitation, StackFrame,
-    TestCaseEntry, TestCaseStatus, TestResultsPanel, ToolCallCard, ToolStatus,
+    TestCaseEntry, TestCaseStatus, TestResultsPanel, ToolCallCard, ToolCallWords, ToolStatus,
 };
 
 use super::st;
@@ -304,17 +304,28 @@ fn citation_sources() -> [CitationSource; 3] {
     ]
 }
 
+/// Every word a tool call card says.
+fn tool_words() -> ToolCallWords {
+    ToolCallWords {
+        waiting: "Approval needed".into(),
+        running: "Running".into(),
+        done: "Done".into(),
+        failed: "Failed".into(),
+        cancelled: "Cancelled".into(),
+        args: "Args".into(),
+        output: "Out".into(),
+        ask: "Allow this tool call?".into(),
+        approve: "Approve".into(),
+        deny: "Deny".into(),
+        ..ToolCallWords::default()
+    }
+}
+
 pub fn tool_call_card(s: &App, cx: &Cx) -> El<App> {
     let a = &s.modules_blocks.modules_b.agents;
+    let words = tool_words();
     let card = |key: &str, status: ToolStatus| {
-        let words = match status {
-            ToolStatus::Done => "Done",
-            ToolStatus::Error => "Failed",
-            ToolStatus::Running => "Running",
-            ToolStatus::Pending => "Approval needed",
-            ToolStatus::Cancelled => "Cancelled",
-        };
-        ToolCallCard::<App>::new(key, "deploy_release", status, words)
+        ToolCallCard::<App>::new(key, "deploy_release", status, &words)
             .latency("42 ms")
             .args("target = \"macos-arm64\", strip = true")
             .result(match status {
@@ -358,7 +369,21 @@ pub fn tool_call_card(s: &App, cx: &Cx) -> El<App> {
             Example::new("tool-call-card-approval", "Waiting for approval", live)
                 .description("A pending call shows Approve and Deny. Approve runs it: a spinner, the output shimmering, then a check that pops. Deny fails it with a shake.")
                 .code(
-                    r#"ToolCallCard::new("tool", "deploy_release", s.status, "Approval needed")
+                    r#"// The app gives every word the card says, once.
+let words = ToolCallWords {
+    waiting: "Approval needed".into(),
+    running: "Running".into(),
+    done: "Done".into(),
+    failed: "Failed".into(),
+    cancelled: "Cancelled".into(),
+    args: "Args".into(),
+    output: "Out".into(),
+    ask: "Allow this tool call?".into(),
+    approve: "Approve".into(),
+    deny: "Deny".into(),
+    ..ToolCallWords::default()
+};
+ToolCallCard::new("tool", "deploy_release", s.status, &words)
     .latency("42 ms")
     .args("target = \"macos-arm64\", strip = true")
     .result("Ready to publish the signed bundle.")
@@ -386,7 +411,7 @@ pub fn tool_call_card(s: &App, cx: &Cx) -> El<App> {
                 ),
             )
             .description("Pending, Running, Done and Error, each with its mark and its tone.")
-            .code(r#"ToolCallCard::new("tool-done", "deploy_release", ToolStatus::Done, "Done").result("…").build(cx)"#),
+            .code(r#"ToolCallCard::new("tool-done", "deploy_release", ToolStatus::Done, &words).result("…").build(cx)"#),
         )
         .build(s, cx)
 }

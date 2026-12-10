@@ -257,6 +257,7 @@ impl Walk<'_> {
             Role::Navigation => AkRole::Navigation,
             Role::Splitter => AkRole::Splitter,
             Role::Feed => AkRole::Feed,
+            Role::Article => AkRole::Article,
             Role::Banner => AkRole::Banner,
             Role::Main => AkRole::Main,
             Role::ContentInfo => AkRole::ContentInfo,

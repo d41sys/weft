@@ -97,7 +97,7 @@ generic @0,0,420,900
    generic @25,25,230,43
     generic @25,25,194,43
      heading #nav-drawer:title @25,25,194,21 t="weft kit"
-     text #nav-drawer:description @25,52,194,16 t="334 components"
+     text #nav-drawer:description @25,52,194,16 t="333 components"
     button #nav-drawer:close @231,25,24,24 lb="Close" tab
      image @236,30,14,14 deco
    generic @25,84,230,791 sc=0,0,0,441

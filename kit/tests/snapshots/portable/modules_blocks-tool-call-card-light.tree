@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft kit"
-   text @29,53,214,16 t="334 components"
+   text @29,53,214,16 t="333 components"
   search #search @21,85,230,36 lb="Search components"
    image @33,95.5,15,15 deco
    textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
@@ -253,7 +253,7 @@ generic @0,0,1100,900
        text @301,229,758,36 t="A pending call shows Approve and Deny. Approve runs it: a spinner, the output shimmering, then a check that pops. Deny fails it with a shake."
       generic @301,277,758,190
        generic @301,277,758,190
-        region #tool @301,277,758,146 lb="Tool deploy_release"
+        region #tool @301,277,758,146 lb="deploy_release"
          generic @302,278,756,36
           image @314,289.5,13,13 deco
           text @335,289,534.97,14 t="deploy_release"
@@ -301,7 +301,7 @@ generic @0,0,1100,900
        text @301,657,758,18 t="Pending, Running, Done and Error, each with its mark and its tone."
       generic @301,687,758,424
        generic @301,687,758,424
-        region #tool-pending @301,687,758,97 lb="Tool deploy_release"
+        region #tool-pending @301,687,758,97 lb="deploy_release"
          generic @302,688,756,36
           image @314,699.5,13,13 deco
           text @335,699,534.97,14 t="deploy_release"
@@ -320,7 +320,7 @@ generic @0,0,1100,900
           generic @314,757,732,14
            text @314,757,36,14 t="Out"
            text #tool-pending:out:Pending @358,757,688,14 t="Ready to publish the signed bundle."
-        region #tool-running @301,796,758,97 lb="Tool deploy_release"
+        region #tool-running @301,796,758,97 lb="deploy_release"
          generic @302,797,756,36
           image @314,808.5,13,13 deco
           text @335,808,581.47,14 t="deploy_release"
@@ -350,7 +350,7 @@ generic @0,0,1100,900
              text #tool-running:out:glow:words @358,866,158.83,14 t="Uploading the signed bundle…"
             generic #tool-running:out:band @556.2,866,33,14
              text #tool-running:out:band:words @360.72,866,158.83,14 t="Uploading the signed bundle…"
-        region #tool-done @301,905,758,97 lb="Tool deploy_release"
+        region #tool-done @301,905,758,97 lb="deploy_release"
          generic @302,906,756,36
           image @314,917.5,13,13 deco
           text @335,917,596.99,14 t="deploy_release"
@@ -367,7 +367,7 @@ generic @0,0,1100,900
           generic @314,975,732,14
            text @314,975,36,14 t="Out"
            text #tool-done:out:Done @358,975,688,14 t="Signed and verified the bundle."
-        region #tool-error @301,1014,758,97 lb="Tool deploy_release"
+        region #tool-error @301,1014,758,97 lb="deploy_release"
          generic @302,1015,756,36
           image @314,1026.5,13,13 deco
           text @335,1026,593.36,14 t="deploy_release"

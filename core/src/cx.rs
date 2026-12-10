@@ -203,6 +203,10 @@ pub struct Cx<'a> {
     /// The id of the first ask of `phase` or `phased` in this run of the view.
     first_ask: u64,
     phased: RefCell<Vec<PhaseAsk>>,
+    /// Where the asks of the one that builds now begin (the view, or a row of a list): `phase`
+    /// shares an ask of the same period only with an ask made from there on, so every row that
+    /// steps on a clock holds an ask of its own, and goes with it.
+    phase_from: Cell<usize>,
     strings: &'a Strings,
     formats: &'a Formats,
     direction: Option<Direction>,
@@ -240,6 +244,7 @@ impl<'a> Cx<'a> {
             clock: 0.0,
             first_ask: 0,
             phased: RefCell::new(Vec::new()),
+            phase_from: Cell::new(0),
             strings: &ENGLISH.0,
             formats: &ENGLISH.1,
             direction: None,
@@ -489,7 +494,11 @@ impl<'a> Cx<'a> {
     pub fn phase(&self, period: f32) -> u64 {
         let period = period.max(0.001);
         let mut asked = self.phased.borrow_mut();
-        match asked.iter().find(|a| a.period == period && !a.local) {
+        let from = self.phase_from.get().min(asked.len());
+        match asked[from..]
+            .iter()
+            .find(|a| a.period == period && !a.local)
+        {
             Some(a) => a.step,
             None => self.ask_phase(&mut asked, period, false).step,
         }
@@ -524,6 +533,14 @@ impl<'a> Cx<'a> {
     /// How many asks of `phase` and `phased` were made so far.
     pub(crate) fn phased_len(&self) -> usize {
         self.phased.borrow().len()
+    }
+
+    /// What is built from here on (a row of a list) holds asks of its own: `phase` does not
+    /// share one made before. Gives how many asks were made before.
+    pub(crate) fn own_phases(&self) -> usize {
+        let len = self.phased_len();
+        self.phase_from.set(len);
+        len
     }
 
     /// What the view asked of `phase` and `phased`.

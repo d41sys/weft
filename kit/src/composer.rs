@@ -9,7 +9,7 @@ use std::rc::Rc;
 
 use weft::motion::Transition;
 use weft::{
-    Act, Align, Builtin, Cx, El, Key, Mark, Role, col, icon, row, text, text_area, wrap_row,
+    Act, Align, Builtin, Cx, El, Key, Mark, Role, Side, col, icon, row, text, text_area, wrap_row,
 };
 
 use crate::button::{ButtonSize, ButtonVariant, IconButton};
@@ -201,6 +201,7 @@ pub struct Composer<S> {
     attachments: Vec<Attachment>,
     suggest_state: SuggestModel,
     suggest: Option<SuggestSpec>,
+    suggest_side: Side,
     min_rows: u32,
     max_rows: u32,
     paste: Option<PasteFilter>,
@@ -238,6 +239,7 @@ impl<S: 'static> Composer<S> {
             attachments: Vec::new(),
             suggest_state: SuggestModel::new(),
             suggest: None,
+            suggest_side: Side::Bottom,
             min_rows: 1,
             max_rows: 8,
             paste: None,
@@ -318,6 +320,14 @@ impl<S: 'static> Composer<S> {
             triggers: triggers.into_iter().collect(),
             source: Rc::new(source),
         });
+        self
+    }
+
+    /// The side of the caret the suggestions open on: under it (the default), or
+    /// [`Side::Top`] for a composer docked at the bottom of its window, so the list covers the
+    /// conversation and not the composer's own controls.
+    pub fn suggest_side(mut self, side: Side) -> Self {
+        self.suggest_side = side;
         self
     }
 
@@ -469,6 +479,16 @@ impl<S: 'static> Composer<S> {
         let send_btn = action_btn.size(ButtonSize::Compact).build(cx).shrink(0.0);
 
         let focused = cx.focus_within(&key);
+        // The send button and the attachments sit 7 px in from the frame on every side they are
+        // near, their corners concentric with it; a chip's remove button likewise in its chip.
+        let nest = Inset::at(t.radii.large, 7.0);
+        // Over a toolbar the text spans the box, and starts `s3` in from its edge: where the
+        // text of a message laid out above it starts.
+        let text_x = if self.toolbar.is_some() {
+            (t.spacing.s3 - nest.gap).max(0.0)
+        } else {
+            t.spacing.s2
+        };
         let mut field = text_area(field_key.as_str())
             .label(self.label.clone())
             .value(&self.text)
@@ -476,7 +496,7 @@ impl<S: 'static> Composer<S> {
             .plain()
             .focus_ring(weft::Color::TRANSPARENT)
             .grow(1.0)
-            .pad_xy(t.spacing.s2, 5.0)
+            .pad_xy(text_x, 5.0)
             .font_size(crate::look::input_font_size(t))
             .color(c.text_strong)
             .min_rows(self.min_rows)
@@ -514,7 +534,8 @@ impl<S: 'static> Composer<S> {
             )
             .text(&self.text)
             .marks(&self.marks)
-            .state(&self.suggest_state);
+            .state(&self.suggest_state)
+            .side(self.suggest_side);
             if let Some(h) = &emit {
                 let h = Rc::clone(h);
                 sg = sg.on_event(move |s, a, ev| h(s, a, ComposerEvent::Suggest(ev)));
@@ -522,9 +543,6 @@ impl<S: 'static> Composer<S> {
             field = sg.wrap(field, cx);
         }
 
-        // The send button and the attachments sit 7 px in from the frame on every side they are
-        // near, their corners concentric with it; a chip's remove button likewise in its chip.
-        let nest = Inset::at(t.radii.large, 7.0);
         let chip_nest = Inset::fit(CHIP_H, nest.radius, CHIP_BUTTON);
         let mut shell = col()
             .key(key.clone())

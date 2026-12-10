@@ -110,3 +110,56 @@ fn a_rows_phased_step_stops_when_the_row_scrolls_out() {
         "a step that goes by out of sight builds nothing"
     );
 }
+
+/// Rows 0 to 3 of a list step on the same `Cx::phase` clock; row 3 keeps the step it was built
+/// with.
+#[derive(Default)]
+struct Shared {
+    step: Cell<u64>,
+}
+
+fn shared_view(_: &Shared, _: &Cx) -> El<Shared> {
+    col().key("root").size(200.0, 200.0).child(
+        col().key("scroll").size(200.0, 200.0).scroll_y().child(
+            list(
+                "shared",
+                40,
+                |i| format!("r{i}"),
+                |s: &Shared, cx: &Cx, i| {
+                    if i <= 3 {
+                        let step = cx.phase(0.1);
+                        if i == 3 {
+                            s.step.set(step);
+                        }
+                    }
+                    el().h(40.0).w(200.0)
+                },
+            )
+            .w(200.0)
+            .overscan(0.0)
+            .estimate(|_| 40.0),
+        ),
+    )
+}
+
+#[test]
+fn rows_on_the_same_phase_clock_step_on_when_the_first_of_them_goes() {
+    let mut rt = Runtime::new(Shared::default(), shared_view, (200.0, 200.0), 1.0, false);
+    rt.frame();
+    rt.frame();
+    // Rows 0 and 1 go out of the view; rows 2 and 3 stay built as they were.
+    assert!(rt.scroll_by("scroll", 0.0, 80.0));
+    rt.frame();
+    rt.frame();
+    assert!(
+        rt.timer_delay().is_some(),
+        "the rows still built wake the window for their next step"
+    );
+    rt.advance(0.25);
+    rt.frame();
+    assert_eq!(
+        rt.state().step.get(),
+        2,
+        "row 3 was built again with the step of now"
+    );
+}

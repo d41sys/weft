@@ -10,13 +10,13 @@
 use weft::{Builtin, Cx, El, KeyEvent, Rect, Runtime, col, text};
 use weft_gfx::Cmd;
 use weft_kit::{
-    AiModelSpec, AiWorkspaceBlock, AiWorkspaceLabels, AnchorToc, ApiKeyEntry, ApiKeyManager,
-    AuthCard, AuthCardLabels, AuthMode, AuthProvider, BillingCycle, CommentEntry, CommentThread,
-    CommentThreadLabels, CronBuilder, Currency, CurrencyInput, DashboardBlock, DashboardKpi,
-    EqBand, Equalizer, LineSeries, ModelSelector, NavigationRail, NotifFilter, NotificationCenter,
-    NotificationCenterLabels, NotificationItem, OnboardingBlock, OnboardingLabels, OnboardingRole,
-    PieSlice, PinPad, PricingTable, PricingTableLabels, PricingTier, QueryBuilder, QueryCombinator,
-    QueryRule, RailItem, ReactionBar, ReactionItem, RichAction, RichTextToolbar, SettingsPageBlock,
+    AiModelSpec, AnchorToc, ApiKeyEntry, ApiKeyManager, AuthCard, AuthCardLabels, AuthMode,
+    AuthProvider, BillingCycle, CommentEntry, CommentThread, CommentThreadLabels, CronBuilder,
+    Currency, CurrencyInput, DashboardBlock, DashboardKpi, EqBand, Equalizer, LineSeries,
+    ModelSelector, NavigationRail, NotifFilter, NotificationCenter, NotificationCenterLabels,
+    NotificationItem, OnboardingBlock, OnboardingLabels, OnboardingRole, PieSlice, PinPad,
+    PricingTable, PricingTableLabels, PricingTier, QueryBuilder, QueryCombinator, QueryRule,
+    RailItem, ReactionBar, ReactionItem, RichAction, RichTextToolbar, SettingsPageBlock,
     SettingsTab, SpeedDial, SpeedDialAction, TocHeading, Tone, UsageMeter, UsageQuota, Wizard,
     WizardStep, WorkspaceOption, WorkspaceSwitcher,
 };
@@ -167,21 +167,6 @@ fn templates_controls_show_visible_focus_indicators() {
                 .build(cx),
             )
             .child(
-                AiWorkspaceBlock::new(
-                    "ai",
-                    AiWorkspaceLabels {
-                        prompt: "Prompt".into(),
-                        send: "Send".into(),
-                        done: "Done".into(),
-                    },
-                    "chat",
-                    0,
-                    false,
-                    "hello",
-                )
-                .build(cx),
-            )
-            .child(
                 OnboardingBlock::new(
                     "onb",
                     OnboardingLabels {
@@ -209,19 +194,12 @@ fn templates_controls_show_visible_focus_indicators() {
         "auth:pass:reveal",
         "dash:rng:0",
         "set:tab:General",
-        "ai:th:0",
-        "ai:send",
         "onb:r:0",
     ] {
         assert_focus_ring_visible(&mut rt, key);
     }
 
-    for field_key in [
-        "auth:email:input",
-        "auth:pass:input",
-        "ai:draft:input",
-        "onb:ws:input",
-    ] {
+    for field_key in ["auth:email:input", "auth:pass:input", "onb:ws:input"] {
         assert_wrapped_input_focus_border(&mut rt, field_key);
     }
 }

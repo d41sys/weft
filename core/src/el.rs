@@ -268,6 +268,8 @@ pub enum Role {
     /// `list` whose rows are told with their place and the size of the whole (`a11y_items`),
     /// and more of them may come at either end.
     Feed,
+    /// One whole item of a feed, read as one: a message of a conversation, a post. Label it.
+    Article,
     /// The part of a page that is about the page, the head: a title and what leads on from it.
     Banner,
     /// What the page is for. A window has one.
@@ -345,6 +347,7 @@ impl Role {
             Role::Navigation => "navigation",
             Role::Splitter => "splitter",
             Role::Feed => "feed",
+            Role::Article => "article",
             Role::Banner => "banner",
             Role::Main => "main",
             Role::ContentInfo => "contentinfo",

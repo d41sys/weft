@@ -2887,14 +2887,6 @@ pub static ENTRIES: &[Entry] = &[
         "settings page",
         &["SettingsPageBlock"],
     ),
-    e(
-        "ai-workspace-block",
-        "AiWorkspaceBlock",
-        Group::Blocks,
-        "An AI chat app: a rail, the conversations, the model, the agent's steps and a composer.",
-        "ai workspace",
-        &["AiWorkspaceBlock"],
-    ),
 ];
 
 /// Public types of the kit that have a `build` method and are not components with a page of

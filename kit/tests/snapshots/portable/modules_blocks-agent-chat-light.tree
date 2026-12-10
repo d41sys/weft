@@ -2,7 +2,7 @@ generic @0,0,1100,900
  generic @12,12,248,876
   generic @21,21,230,52
    heading @29,25,214,26 t="weft kit"
-   text @29,53,214,16 t="334 components"
+   text @29,53,214,16 t="333 components"
   search #search @21,85,230,36 lb="Search components"
    image @33,95.5,15,15 deco
    textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
@@ -262,28 +262,28 @@ generic @0,0,1100,900
          generic #chat @302,142,756,598
           generic #chat:sessions @302,142,248,598
            generic @310,150,232,32
-            heading @318,159,184,14 t="Sessions"
-            button #chat:new-session @510,154,24,24 lb="New session" tab
-             image @515,159,14,14 deco
+            heading @320,159,185,14 t="Sessions"
+            button #chat:new-session @513,154,24,24 lb="New session" tab
+             image @518,159,14,14 deco
            generic @310,186,232,546 sc=0,0,0,0 end
-            list @310,186,232,140
-             listitem #chat:session:fold @310,186,232,32 lb="Fold the sidebar on narrow windows, now" tab
+            list #chat:sessions:list @310,186,232,140 lb="Sessions" ls=4,0,3
+             listitem #chat:session:fold @310,186,232,32 lb="Fold the sidebar on narrow windows, now" i=0 tab
               generic #chat:session:fold:mark @310,186,232,32
               generic @320,194,212,16
                generic @320,194,212,16
                 text @320,194,184.1,16 t="Fold the sidebar on narrow windows"
                 text @510.1,195,21.9,14 t="now"
-             listitem #chat:session:cache @310,222,232,32 lb="Cache the font atlas between runs, 2h" tab
+             listitem #chat:session:cache @310,222,232,32 lb="Cache the font atlas between runs, 2h" i=1 tab
               generic @320,230,212,16
                generic @320,230,212,16
                 text @320,230,192.79,16 t="Cache the font atlas between runs"
                 text @518.79,231,13.21,14 t="2h"
-             listitem #chat:session:flaky @310,258,232,32 lb="Find the flaky resize test, yesterday" tab
+             listitem #chat:session:flaky @310,258,232,32 lb="Find the flaky resize test, yesterday" i=2 tab
               generic @320,266,212,16
                generic @320,266,212,16
                 text @320,266,155.02,16 t="Find the flaky resize test"
                 text @481.02,267,50.98,14 t="yesterday"
-             listitem #chat:session:docs @310,294,232,32 lb="Write the theming guide, Mon" tab
+             listitem #chat:session:docs @310,294,232,32 lb="Write the theming guide, Mon" i=3 tab
               generic @320,302,212,16
                generic @320,302,212,16
                 text @320,302,182.97,16 t="Write the theming guide"
@@ -292,136 +292,136 @@ generic @0,0,1100,900
           generic #chat:main @551,142,507,598
            generic #chat:transcript @551,142,507,513
             generic #chat:scroll @551,142,507,513 sc=0,431,0,431 end
-             feed #chat:log @563,-277,483,920 lb="Conversation" ls=8,0,7
+             feed #chat:log:0 @563,-277,483,920 lb="Conversation" ls=8,0,7
               generic #chat:row:0 @563,-277,483,88 i=0
-               generic #chat:prompt @563,-277,483,80
+               generic #chat:e:prompt @563,-277,483,80
                 text @575,-267,459,32 t="The sidebar should fold to icons below 720 px. Can you do that and keep the tests green?"
                 generic @575,-227,459,20
                  generic @575,-227,86.19,20
                   image @584,-222.5,11,11 deco
                   text @600,-224,52.19,14 t="sidebar.rs"
               generic #chat:row:1 @563,-189,483,36 i=1
-               generic #chat:think @563,-189,483,36
-                button #chat:think:toggle @563,-189,483,36 lb="Thought for 2s" tab
-                 image #chat:think:toggle:chevron @575,-178,14,14 deco
+               generic #chat:e:think @563,-189,483,36
+                button #chat:e:think:toggle @563,-189,483,36 lb="Thought for 2s" tab
+                 image #chat:e:think:toggle:chevron @575,-178,14,14 deco
                  image @597,-178,14,14 deco
                  text @619,-179,415,16 t="Thought for 2s"
-                generic #chat:think:wrap @563,-153,483,0
+                generic #chat:e:think:wrap @563,-153,483,0
               generic #chat:row:2 @563,-153,483,140 i=2
-               generic #chat:plan @563,-153,483,140
+               generic #chat:e:plan @563,-153,483,140
                 generic @575,-145,459,16
                  image @575,-144,14,14 deco
                  text @597,-145,27.21,16 t="Plan"
-                 text #chat:plan:count @632.21,-144,18.18,14 t="4/4"
+                 text #chat:e:plan:count @632.21,-144,18.18,14 t="4/4"
                 generic @575,-121,459,100
                  generic @576,-121,458,100
-                  generic #chat:plan:step:0 @576,-121,458,28
+                  generic #chat:e:plan:step:0 @576,-121,458,28
                    generic @576,-121,16,28
-                    generic #chat:plan:step:0:done @576,-121,16,16
+                    generic #chat:e:plan:step:0:done @576,-121,16,16
                      image @579,-118,10,10 deco
-                    generic #chat:plan:step:0:line @583.25,-105,1.5,12
+                    generic #chat:e:plan:step:0:line @583.25,-105,1.5,12
                    generic @602,-121,432,28
                     generic @602,-121,432,16
                      text @602,-120,432,14 t="Find where the sidebar reads the width"
-                  generic #chat:plan:step:1 @576,-93,458,28
+                  generic #chat:e:plan:step:1 @576,-93,458,28
                    generic @576,-93,16,28
-                    generic #chat:plan:step:1:done @576,-93,16,16
+                    generic #chat:e:plan:step:1:done @576,-93,16,16
                      image @579,-90,10,10 deco
-                    generic #chat:plan:step:1:line @583.25,-77,1.5,12
+                    generic #chat:e:plan:step:1:line @583.25,-77,1.5,12
                    generic @602,-93,432,28
                     generic @602,-93,432,16
                      text @602,-92,432,14 t="Fold to icons under 720 px"
-                  generic #chat:plan:step:2 @576,-65,458,28
+                  generic #chat:e:plan:step:2 @576,-65,458,28
                    generic @576,-65,16,28
-                    generic #chat:plan:step:2:done @576,-65,16,16
+                    generic #chat:e:plan:step:2:done @576,-65,16,16
                      image @579,-62,10,10 deco
-                    generic #chat:plan:step:2:line @583.25,-49,1.5,12
+                    generic #chat:e:plan:step:2:line @583.25,-49,1.5,12
                    generic @602,-65,432,28
                     generic @602,-65,432,16
                      text @602,-64,432,14 t="Add a test for the narrow window"
-                  generic #chat:plan:step:3 @576,-37,458,16
+                  generic #chat:e:plan:step:3 @576,-37,458,16
                    generic @576,-37,16,16
-                    generic #chat:plan:step:3:done @576,-37,16,16
+                    generic #chat:e:plan:step:3:done @576,-37,16,16
                      image @579,-34,10,10 deco
                    generic @602,-37,432,16
                     generic @602,-37,432,16
                      text @602,-36,432,14 t="Run the sidebar tests"
               generic #chat:row:3 @563,-13,483,32 i=3
                generic @563,-13,483,32
-                button #chat:search @563,-13,483,32 lb="Searched viewport().w" tab
-                 image #chat:search:chevron @575,-4,14,14 deco
+                button #chat:e:search @563,-13,483,32 lb="Searched viewport().w" tab
+                 image #chat:e:search:chevron @575,-4,14,14 deco
                  image @597,-4,14,14 deco
                  text @619,-5,59.94,16 t="Searched"
                  text @686.94,-4,292.72,14 t="viewport().w"
-                 text #chat:search:elapsed @987.66,-4,22.34,14 t="0.2s"
-                 generic #chat:search:mark:Done @1018,-5,16,16
+                 text #chat:e:search:elapsed @987.66,-4,22.34,14 t="0.2s"
+                 generic #chat:e:search:mark:Done @1018,-5,16,16
                   image @1018.5,-4.5,15,15 deco
-                generic #chat:search:wrap @563,19,483,0
+                generic #chat:e:search:wrap @563,19,483,0
               generic #chat:row:4 @563,19,483,32 i=4
                generic @563,19,483,32
-                button #chat:read @563,19,483,32 lb="Read src/sidebar.rs · 1–8" tab
-                 image #chat:read:chevron @575,28,14,14 deco
+                button #chat:e:read @563,19,483,32 lb="Read src/sidebar.rs · 1–8" tab
+                 image #chat:e:read:chevron @575,28,14,14 deco
                  image @597,28,14,14 deco
                  text @619,27,31.71,16 t="Read"
                  text @658.71,28,324.13,14 t="src/sidebar.rs · 1–8"
-                 text #chat:read:elapsed @990.84,28,19.16,14 t="0.1s"
-                 generic #chat:read:mark:Done @1018,27,16,16
+                 text #chat:e:read:elapsed @990.84,28,19.16,14 t="0.1s"
+                 generic #chat:e:read:mark:Done @1018,27,16,16
                   image @1018.5,27.5,15,15 deco
-                generic #chat:read:wrap @563,51,483,0
+                generic #chat:e:read:wrap @563,51,483,0
               generic #chat:row:5 @563,51,483,32 i=5
                generic @563,51,483,32
-                button #chat:edit @563,51,483,32 lb="Edited src/sidebar.rs" tab
-                 image #chat:edit:chevron @575,60,14,14 deco
+                button #chat:e:edit @563,51,483,32 lb="Edited src/sidebar.rs" tab
+                 image #chat:e:edit:chevron @575,60,14,14 deco
                  image @597,60,14,14 deco
                  text @619,59,39.65,16 t="Edited"
                  text @666.65,60,312.61,14 t="src/sidebar.rs"
-                 text #chat:edit:elapsed @987.26,60,22.74,14 t="0.4s"
-                 generic #chat:edit:mark:Done @1018,59,16,16
+                 text #chat:e:edit:elapsed @987.26,60,22.74,14 t="0.4s"
+                 generic #chat:e:edit:mark:Done @1018,59,16,16
                   image @1018.5,59.5,15,15 deco
-                generic #chat:edit:wrap @563,83,483,0
+                generic #chat:e:edit:wrap @563,83,483,0
               generic #chat:row:6 @563,83,483,290 i=6
                generic @563,83,483,290
-                button #chat:shell @563,83,483,32 lb="Ran cargo test -p app sidebar" tab
-                 image #chat:shell:chevron @575,92,14,14 deco
+                button #chat:e:shell @563,83,483,32 lb="Ran cargo test -p app sidebar" tab
+                 image #chat:e:shell:chevron @575,92,14,14 deco
                  image @597,92,14,14 deco
                  text @619,91,23.84,16 t="Ran"
                  text @650.84,92,331.93,14 t="cargo test -p app sidebar"
-                 text #chat:shell:elapsed @990.77,92,19.23,14 t="4.1s"
-                 generic #chat:shell:mark:Cancelled @1018,91,16,16
+                 text #chat:e:shell:elapsed @990.77,92,19.23,14 t="4.1s"
+                 generic #chat:e:shell:mark:Cancelled @1018,91,16,16
                   image @1018.5,91.5,15,15 deco
-                generic #chat:shell:wrap @563,115,483,258
-                 generic #chat:shell:body @563,115,483,258
+                generic #chat:e:shell:wrap @563,115,483,258
+                 generic #chat:e:shell:body @563,115,483,258
                   generic @619,119,415,246
-                   group #chat:shell:out @619,119,415,218 lb="cargo test -p app sidebar"
-                    generic #chat:shell:out:body @620,120,413,216
+                   group #chat:e:shell:out @619,119,415,218 lb="cargo test -p app sidebar"
+                    generic #chat:e:shell:out:body @620,120,413,216
                      generic @620,120,413,216
                       generic @620,120,413,216 sc=0,0,0,0 end
                        generic @620,120,413,216
-                        generic #chat:shell:out:line:1 @620,128,413,20
+                        generic #chat:e:shell:out:line:1 @620,128,413,20
                          text @632,130,167.73,16 t="$ cargo test -p app sidebar"
-                        generic #chat:shell:out:line:2 @620,148,413,20
+                        generic #chat:e:shell:out:line:2 @620,148,413,20
                          text @632,150,141.79,16 t="   Compiling app v0.4.2"
-                        generic #chat:shell:out:line:3 @620,168,413,20
+                        generic #chat:e:shell:out:line:3 @620,168,413,20
                          text @632,170,185.14,16 t="    Finished test profile in 3.81s"
-                        generic #chat:shell:out:line:4 @620,188,413,20
+                        generic #chat:e:shell:out:line:4 @620,188,413,20
                          text @632,190,166.91,16 t="     Running tests/sidebar.rs"
-                        generic #chat:shell:out:line:5 @620,208,413,20
+                        generic #chat:e:shell:out:line:5 @620,208,413,20
                          text @632,210,92.01,16 t="running 4 tests"
-                        generic #chat:shell:out:line:6 @620,228,413,20
+                        generic #chat:e:shell:out:line:6 @620,228,413,20
                          text @632,230,196.98,16 t="test folds_below_threshold ... ok"
-                        generic #chat:shell:out:line:7 @620,248,413,20
+                        generic #chat:e:shell:out:line:7 @620,248,413,20
                          text @632,250,220.37,16 t="test keeps_icons_when_folded ... ok"
-                        generic #chat:shell:out:line:8 @620,268,413,20
+                        generic #chat:e:shell:out:line:8 @620,268,413,20
                          text @632,270,202.52,16 t="test eases_between_widths ... ok"
-                        generic #chat:shell:out:line:9 @620,288,413,20
+                        generic #chat:e:shell:out:line:9 @620,288,413,20
                          text @632,290,230.74,16 t="test wide_window_shows_labels ... ok"
-                        generic #chat:shell:out:line:10 @620,308,413,20
+                        generic #chat:e:shell:out:line:10 @620,308,413,20
                          text @632,310,200.49,16 t="test result: ok. 4 passed; 0 failed"
                    generic @619,345,415,20
-                    generic #chat:shell:exit @619,345,46.9,20
+                    generic #chat:e:shell:exit @619,345,46.9,20
                      text @628,348,28.9,14 t="exit 0"
               generic #chat:row:7 @563,373,483,270 i=7
-               generic #chat:answer @563,373,483,270
+               article #chat:e:answer @563,373,483,270 lb="Reply"
                 generic #answer:md @575,381,459,254
                  text #answer:md/b1 @575,381,459,22 t="The sidebar now folds to its icons below 720 px."
                  list #answer:md/b2 @575,415,459,96
@@ -452,6 +452,8 @@ generic @0,0,1100,900
                   generic #answer:md/b4/body @576,590,457,44 sc=0,0,0,0 end
                    text #answer:md/b4/code @588,602,155.73,20 t="cargo test -p app sidebar"
            generic #chat:dock @551,655,507,85
+            status #chat:announce @551,655,1,1 lb="Reply finished"
+             generic @551,655,1,0
             group #chat:composer @563,655,483,73 lb="Message"
              generic @564,656,481,31
               textbox #chat:composer:field @570,662,469,25 lb="Message" v="" ph="Ask, or type / for commands and @ for files" multi tab sc=0,0,0,0 end

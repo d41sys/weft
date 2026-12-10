@@ -56,6 +56,28 @@ type ModelFn<S> = Rc<dyn Fn(&mut S) -> &mut DiffModel>;
 /// monospace families have, so that the longest line fits the room it is given.
 const CHAR_W: f32 = 0.62;
 
+/// The height of a row that holds a comment, px.
+const NOTE_H: f32 = 76.0;
+
+/// The height of a row of a line, a fold or a hunk's header, px.
+fn row_height(t: &Theme) -> f32 {
+    t.text.sm.line.ceil() + 2.0
+}
+
+/// The height of every row of `model` as a [`Diff`] draws them (the unchanged stretches folded
+/// away), px: what a diff is given to show all of it.
+pub(crate) fn rows_height(model: &DiffModel, t: &Theme) -> f32 {
+    let row_h = row_height(t);
+    model
+        .rows
+        .iter()
+        .map(|r| match r {
+            VRow::Note(_) => NOTE_H,
+            _ => row_h,
+        })
+        .sum()
+}
+
 /// A diff of the two texts of a [`DiffModel`], shown in the model's mode.
 ///
 /// The rows scroll up and down, and along when a line is wider than the view. Each run of shown
@@ -147,7 +169,7 @@ impl<S: 'static> Diff<S> {
         let t = cx.theme();
         let size = t.text.sm.size;
         let line = t.text.sm.line.ceil();
-        let row_h = line + 2.0;
+        let row_h = row_height(t);
         let digits = self
             .data
             .old
@@ -188,7 +210,7 @@ impl<S: 'static> Diff<S> {
         .role(Role::List)
         .label(self.label)
         .estimate(move |i| match est[i] {
-            VRow::Note(_) => 76.0,
+            VRow::Note(_) => NOTE_H,
             _ => row_h,
         })
         .scroll()

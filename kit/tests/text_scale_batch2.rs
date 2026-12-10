@@ -10,8 +10,8 @@ use weft_kit::{
     CalendarEvent, CalendarSchedule, CtaBanner, CtaBannerLabels, DeckSlide, DirectoryItem,
     FooterBlock, FooterColumn, FunnelChart, FunnelStage, LogEntry, LogLevel, LogViewer,
     ReasoningCard, ReasoningStep, ResourceDirectory, ScheduleDay, ShaderPreset, ShaderStudio,
-    ShowcaseStep, SlideDeckPreview, SourceCitation, SplitShowcase, Tone, ToolCallCard, ToolStatus,
-    TraceSpan, TraceWaterfall,
+    ShowcaseStep, SlideDeckPreview, SourceCitation, SplitShowcase, Tone, ToolCallCard,
+    ToolCallWords, ToolStatus, TraceSpan, TraceWaterfall,
 };
 
 fn min_text_line_height(list: &DisplayList) -> f32 {
@@ -166,6 +166,15 @@ fn view_dataviz(_: &(), cx: &Cx) -> El<()> {
 }
 
 fn view_agent_ui(_: &(), cx: &Cx) -> El<()> {
+    let tool_words = ToolCallWords {
+        waiting: "Approval needed".into(),
+        ask: "Allow this tool call?".into(),
+        approve: "Approve".into(),
+        deny: "Deny".into(),
+        args: "Args".into(),
+        output: "Out".into(),
+        ..ToolCallWords::default()
+    };
     col()
         .w_full()
         .gap(10.0)
@@ -181,7 +190,7 @@ fn view_agent_ui(_: &(), cx: &Cx) -> El<()> {
                 "ag-tool",
                 "deploy_release",
                 ToolStatus::Pending,
-                "Approval needed",
+                &tool_words,
             )
             .latency("120ms")
             .args("{\"env\":\"prod\"}")
