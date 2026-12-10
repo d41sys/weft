@@ -465,7 +465,7 @@ fn a_long_finished_output_says_what_it_leaves_out_and_copies_it_whole() {
             exit: Some(0),
         },
     );
-    call.finish(ToolStatus::Done);
+    call.status = ToolStatus::Done;
     call.open = true;
     chat.push("t1", AgentBody::Tool(Box::new(call)));
     let mut rt = app(chat);
@@ -474,12 +474,79 @@ fn a_long_finished_output_says_what_it_leaves_out_and_copies_it_whole() {
         "50 earlier lines",
         "the last 400 show, under the count of the rest"
     );
-    let copied = |rt: &mut Runtime<App>| rt.update(|s, _| s.chat.tool_mut("t1").unwrap().copied);
-    assert!(!copied(&mut rt));
+    assert_eq!(rt.state().chat.copied(), None);
     assert!(rt.press_key("chat:e:t1:out:copy"));
     settle(&mut rt);
     assert_eq!(rt.clipboard().as_deref(), Some(output.as_str()));
-    assert!(copied(&mut rt), "the button shows its check");
+    assert_eq!(
+        rt.state().chat.copied(),
+        Some("t1"),
+        "its button shows the check"
+    );
+}
+
+#[test]
+fn only_the_output_copied_last_shows_its_check() {
+    let mut chat = session(1);
+    for id in ["t1", "t2"] {
+        let mut call = ToolCall::new(
+            "Ran",
+            "make",
+            ToolDetail::Shell {
+                command: "make".into(),
+                output: format!("{id}\n"),
+                exit: Some(0),
+            },
+        );
+        call.status = ToolStatus::Done;
+        call.open = true;
+        chat.push(id, AgentBody::Tool(Box::new(call)));
+    }
+    let mut rt = app(chat);
+    assert!(rt.press_key("chat:e:t1:out:copy"));
+    settle(&mut rt);
+    assert!(rt.press_key("chat:e:t2:out:copy"));
+    settle(&mut rt);
+    assert_eq!(rt.clipboard().as_deref(), Some("t2\n"));
+    assert_eq!(
+        rt.state().chat.copied(),
+        Some("t2"),
+        "the first one's check goes"
+    );
+}
+
+#[test]
+fn output_that_grows_after_the_call_ends_is_counted_again() {
+    let output: String = (1..=450).map(|n| format!("line {n}\n")).collect();
+    let mut chat = session(1);
+    let mut call = ToolCall::new(
+        "Ran",
+        "make test",
+        ToolDetail::Shell {
+            command: "make test".into(),
+            output,
+            exit: Some(0),
+        },
+    );
+    call.status = ToolStatus::Done;
+    call.open = true;
+    chat.push("t1", AgentBody::Tool(Box::new(call)));
+    let mut rt = app(chat);
+    assert_eq!(
+        node(&mut rt, "chat:e:t1:earlier")["name"],
+        "50 earlier lines"
+    );
+    rt.update(|s, _| {
+        if let Some(ToolDetail::Shell { output, .. }) = s.chat.tool_mut("t1").map(|c| &mut c.detail)
+        {
+            output.push_str("line 451\nline 452\n");
+        }
+    });
+    settle(&mut rt);
+    assert_eq!(
+        node(&mut rt, "chat:e:t1:earlier")["name"],
+        "52 earlier lines"
+    );
 }
 
 #[test]
@@ -494,7 +561,7 @@ fn an_output_that_shows_whole_says_nothing_is_left_out() {
             exit: Some(0),
         },
     );
-    call.finish(ToolStatus::Done);
+    call.status = ToolStatus::Done;
     call.open = true;
     chat.push("t1", AgentBody::Tool(Box::new(call)));
     let mut rt = app(chat);
