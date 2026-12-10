@@ -1584,9 +1584,15 @@ impl WorkingIndicator {
         ring.arc(Point::new(s * 0.5, s * 0.5), r, r, -FRAC_PI_2, TAU);
 
         // The lit arc turns on the renderer's clock, a whole turn a loop: a running status
-        // costs no view run. Under reduced motion it stays at the top.
+        // costs no view run. Under reduced motion it stays at the top; it is another arc then
+        // (`:arc:still`), so the one that turns starts again when motion comes back.
+        let arc_key = if reduced {
+            format!("{}:arc:still", self.key.as_str())
+        } else {
+            format!("{}:arc", self.key.as_str())
+        };
         let mut arc = path(ring.clone())
-            .key(format!("{}:arc", self.key.as_str()))
+            .key(arc_key)
             .view_box(view)
             .size(s, s)
             .absolute()

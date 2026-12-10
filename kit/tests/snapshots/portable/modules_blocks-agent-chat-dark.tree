@@ -390,7 +390,7 @@ generic @0,0,1100,900
                 generic #reply-1:md @575,573,459,44
                  text #reply-1:md/b1 @575,573,459,44 t="This page plays a script, so it cannot act on that, but the message is in the transcript."
            generic #chat:dock @551,637,507,85
-            status #chat:announce @551,637,1,1 lb="Reply finished⁠"
+            status #chat:announce:2 @551,637,1,1 lb="Reply finished"
              generic @551,637,1,0
             group #chat:composer @563,637,483,73 lb="Message"
              generic @564,638,481,31

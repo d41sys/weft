@@ -458,7 +458,7 @@ generic @0,0,1100,900
                   generic #answer:md/b4/body @576,572,457,44 sc=0,0,0,0 end
                    text #answer:md/b4/code @588,584,155.73,20 t="cargo test -p app sidebar"
            generic #chat:dock @551,637,507,85
-            status #chat:announce @551,637,1,1 lb="Reply finished"
+            status #chat:announce:1 @551,637,1,1 lb="Reply finished"
              generic @551,637,1,0
             group #chat:composer @563,637,483,73 lb="Message"
              generic @564,638,481,31

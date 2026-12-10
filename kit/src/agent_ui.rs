@@ -636,6 +636,11 @@ pub struct ToolCall {
     pub detail: ToolDetail,
     /// The row is open.
     pub open: bool,
+    /// The command's output was copied: its copy button shows the check.
+    pub copied: bool,
+    /// How many lines of a finished command's output come before the ones its row shows,
+    /// counted once by [`ToolCall::finish`].
+    earlier: usize,
 }
 
 impl ToolCall {
@@ -648,7 +653,26 @@ impl ToolCall {
             elapsed: None,
             detail,
             open: false,
+            copied: false,
+            earlier: 0,
         }
+    }
+
+    /// The call is over, with `status`: a command's output is counted here, once, for the
+    /// line that says how much of it its row leaves out.
+    pub fn finish(&mut self, status: ToolStatus) {
+        self.status = status;
+        self.earlier = match &self.detail {
+            ToolDetail::Shell { output, .. } => {
+                let shown = last_lines(output, OUTPUT_TAIL);
+                let body = output.strip_suffix('\n').map_or(output.len(), str::len);
+                output.as_bytes()[..body - shown.len()]
+                    .iter()
+                    .filter(|&&b| b == b'\n')
+                    .count()
+            }
+            _ => 0,
+        };
     }
 }
 
@@ -674,8 +698,12 @@ fn last_lines(text: &str, n: usize) -> &str {
 /// Finds the model of an edit's diff in the state, for its folds.
 type DiffFn<S> = Rc<dyn Fn(&mut S) -> &mut DiffModel>;
 
-/// Reads a command's whole output from the state, for its copy button.
-type OutputFn<S> = crate::button::ReadText<S>;
+/// A row's copy button: what reads the command's whole output from the state, and what runs
+/// once it is copied.
+struct CopyOutput<S> {
+    read: crate::button::ReadText<S>,
+    done: Action<S>,
+}
 
 /// What a [`ToolCallCard`] draws: a card of a call by name, or the row of a [`ToolCall`].
 enum Form<'a, S> {
@@ -691,7 +719,7 @@ enum Form<'a, S> {
     Row {
         call: &'a ToolCall,
         diff: DiffFn<S>,
-        output: Option<OutputFn<S>>,
+        output: Option<CopyOutput<S>>,
         on_toggle: Option<Action<S>>,
     },
 }
@@ -803,10 +831,18 @@ impl<'a, S: 'static> ToolCallCard<'a, S> {
 
     /// Gives a row's command output a copy button (named by [`ToolCallWords::copy`]) that
     /// copies the whole output, which `f` reads from the state when it is pressed: the row
-    /// shows only the end of a long one.
-    pub fn copy_output(mut self, f: impl Fn(&S) -> String + 'static) -> Self {
+    /// shows only the end of a long one. `on_copy` runs after it copies, to set
+    /// [`ToolCall::copied`] so the button shows its check.
+    pub fn copy_output(
+        mut self,
+        f: impl Fn(&S) -> String + 'static,
+        on_copy: impl Fn(&mut S, &mut Act) + 'static,
+    ) -> Self {
         if let Form::Row { output, .. } = &mut self.form {
-            *output = Some(Rc::new(f));
+            *output = Some(CopyOutput {
+                read: Rc::new(f),
+                done: Rc::new(on_copy),
+            });
         }
         self
     }
@@ -1033,7 +1069,7 @@ fn call_row<S: 'static>(
     words: &ToolCallWords,
     call: &ToolCall,
     diff: DiffFn<S>,
-    output: Option<OutputFn<S>>,
+    output: Option<CopyOutput<S>>,
     on_toggle: Option<Action<S>>,
 ) -> El<S> {
     let t = cx.theme();
@@ -1090,7 +1126,7 @@ fn call_detail<S: 'static>(
     words: &ToolCallWords,
     call: &ToolCall,
     diff: DiffFn<S>,
-    whole: Option<OutputFn<S>>,
+    whole: Option<CopyOutput<S>>,
 ) -> El<S> {
     let t = cx.theme();
     let c = &t.colors;
@@ -1118,15 +1154,9 @@ fn call_detail<S: 'static>(
             }
             let mut out = col().w_full().gap(t.spacing.s2);
             // A finished output cut to its end says how much is not shown, over it.
-            let body = output.strip_suffix('\n').map_or(output.len(), str::len);
-            let before = body - shown.len();
-            if call.status != ToolStatus::Running && before > 0 {
-                let hidden = output.as_bytes()[..before]
-                    .iter()
-                    .filter(|&&b| b == b'\n')
-                    .count();
+            if call.status != ToolStatus::Running && call.earlier > 0 {
                 out = out.child(
-                    text((words.earlier)(hidden))
+                    text((words.earlier)(call.earlier))
                         .key(format!("{key}:earlier"))
                         .font_size(t.text.xs.size)
                         .color(c.text_muted)
@@ -1136,10 +1166,11 @@ fn call_detail<S: 'static>(
             let mut code = CodeBlock::new(format!("{key}:out"), "", source)
                 .label(call.target.clone())
                 .max_height(DETAIL_MAX);
-            if let Some(f) = whole {
+            if let Some(CopyOutput { read, done }) = whole {
                 code = code
-                    .copy(words.copy.clone(), false)
-                    .copy_from(move |s| f(s));
+                    .copy(words.copy.clone(), call.copied)
+                    .copy_from(move |s| read(s))
+                    .on_copy(move |s, a| done(s, a));
             }
             out = out.child(code.build(cx));
             if let Some(code) = exit {
