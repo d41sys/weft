@@ -29,11 +29,14 @@ use crate::tag::Tag;
 use crate::tag::TagSize;
 use crate::typography::{Text, TextInk, TypeSize, TypeWeight};
 
-/// Seconds between the steps of the typing dots, the working ring and the voice orb.
+/// Seconds between the steps of the typing dots and the voice orb, and between the working
+/// indicator's verbs (`VERB_STEPS` of them).
 const TYPING_STEP: f32 = 0.22;
 const WORKING_STEP: f32 = 0.14;
-/// Steps of the working indicator's spinner a verb is shown for.
+/// Steps of `WORKING_STEP` a verb of the working indicator is shown for.
 const VERB_STEPS: f32 = 14.0;
+/// Seconds the working indicator's arc takes to turn once.
+const WORKING_TURN: f32 = 1.4;
 const VOICE_STEP: f32 = 0.08;
 
 fn presence_tone(p: Presence) -> Tone {
@@ -1470,8 +1473,8 @@ impl TypingIndicator {
 /// Agent working status indicator showing a fixed or cycling verb (`"Inspecting shaders…"`)
 /// with a crisp vector arc indicator.
 ///
-/// Strictly `0 Hz` idle CPU: never calls `cx.phase` when `!active` or when `reduced_motion` is
-/// enabled.
+/// The arc turns on the renderer's clock, so a running indicator runs no view; only cycling
+/// verbs ask the view's clock. Idle, or under reduced motion, nothing moves.
 pub struct WorkingIndicator {
     key: Key,
     verbs: Vec<String>,
@@ -1560,10 +1563,8 @@ impl WorkingIndicator {
         }
 
         let reduced = cx.reduced_motion();
-        let ask = (!reduced).then(|| cx.phased(WORKING_STEP));
-        let tick = ask.map_or(0, |p| p.step);
         // The verbs are the status an assistive tool reads: they turn on the plain clock, which
-        // is not held while the indicator is out of sight.
+        // is not held while the indicator is out of sight. One verb asks no clock at all.
         let verb_idx = if self.verbs.len() > 1 && !reduced {
             (cx.phase(WORKING_STEP * VERB_STEPS) as usize) % self.verbs.len()
         } else {
@@ -1582,34 +1583,38 @@ impl WorkingIndicator {
         let mut ring = Path::new();
         ring.arc(Point::new(s * 0.5, s * 0.5), r, r, -FRAC_PI_2, TAU);
 
-        let start = if reduced {
-            0.0
-        } else {
-            (tick % 16) as f32 / 16.0
-        };
-        let end = (start + 0.32) % 1.0;
-
+        // The lit arc turns on the renderer's clock, a whole turn a loop: a running status
+        // costs no view run. Under reduced motion it stays at the top.
+        let mut arc = path(ring.clone())
+            .key(format!("{}:arc", self.key.as_str()))
+            .view_box(view)
+            .size(s, s)
+            .absolute()
+            .start(0.0)
+            .top(0.0)
+            .path_stroke(accent, 1.75)
+            .stroke_cap(Cap::Round)
+            .trim(0.0, 0.32);
+        if !reduced {
+            arc = arc.enter(
+                Transition::new(
+                    weft::motion::Motion::linear(WORKING_TURN)
+                        .repeat(weft::motion::Repeat::Forever, false),
+                )
+                .turn(-360.0),
+            );
+        }
         let spinner = el()
             .size(s, s)
             .shrink(0.0)
             .a11y_hidden(true)
             .child(
-                path(ring.clone())
+                path(ring)
                     .view_box(view)
                     .size(s, s)
                     .path_stroke(accent.with_alpha(0.24), 1.75),
             )
-            .child(
-                path(ring)
-                    .view_box(view)
-                    .size(s, s)
-                    .absolute()
-                    .left(0.0)
-                    .top(0.0)
-                    .path_stroke(accent, 1.75)
-                    .stroke_cap(Cap::Round)
-                    .trim(start, end),
-            );
+            .child(arc);
 
         if self.quiet {
             let c = &t.colors;
@@ -1663,7 +1668,7 @@ impl WorkingIndicator {
                         .child(text(words).font_size(t.text.xs.size).color(c.text_muted)),
                 );
             }
-            return line.phased(ask);
+            return line;
         }
         let mut pill = row()
             .key(self.key)
@@ -1696,7 +1701,7 @@ impl WorkingIndicator {
                     .a11y_hidden(true),
             );
         }
-        pill.phased(ask)
+        pill
     }
 }
 

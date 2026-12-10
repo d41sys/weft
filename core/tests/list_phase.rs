@@ -1,6 +1,6 @@
 //! A row of a list drawn from `Cx::phased` steps on the runtime's clock as the view does: its
-//! step builds that list's rows again (not the view, nor another list's rows), and it wakes the
-//! window only while the row can be seen.
+//! step builds that row again (not the view, nor the rows beside it, nor another list's rows),
+//! and it wakes the window only while the row can be seen.
 
 use std::cell::Cell;
 
@@ -81,9 +81,10 @@ fn a_rows_phased_step_advances_and_builds_only_its_lists_rows() {
         2,
         "the row was built with the step of now"
     );
-    assert!(
-        rt.state().phased_rows.get() > phased,
-        "its list built its rows again"
+    assert_eq!(
+        rt.state().phased_rows.get(),
+        phased + 1,
+        "the row was built again, and none of the rows beside it"
     );
     assert_eq!(rt.state().still_rows.get(), still, "the other list did not");
     assert_eq!(rt.stats().views_run, views, "nor did the view run");

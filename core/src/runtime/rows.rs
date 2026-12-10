@@ -367,9 +367,16 @@ impl RuntimeCore {
                 continue;
             };
             let moved = self.sync_structure(li, &spec);
-            let all = force || moved || redo.contains(&self.nodes[li].id);
-            if let Some(plan) = self.plan_rows(li, &spec, all, allow > 0) {
-                plans.push((spec, plan, all));
+            let all = force || moved;
+            // The rows a step of their own asks to build again; the list's other rows stay.
+            let id = self.nodes[li].id;
+            let again: HashSet<usize> = redo
+                .iter()
+                .filter(|&&(list, _)| list == id)
+                .map(|&(_, row)| row)
+                .collect();
+            if let Some(plan) = self.plan_rows(li, &spec, all || !again.is_empty(), allow > 0) {
+                plans.push((spec, plan, all, again));
             }
         }
         if plans.is_empty() {
@@ -386,7 +393,7 @@ impl RuntimeCore {
         let mut entering = HashSet::new();
         let mut keys: Vec<Vec<Key>> = Vec::new();
         let mut holders: Vec<HashSet<usize>> = Vec::new();
-        for (spec, plan, all) in &plans {
+        for (spec, plan, all, again) in &plans {
             let rows = plan.rows();
             let li = self.nodes.iter().position(|n| n.id == plan.id);
             // The rows that are built, not placeholders.
@@ -424,7 +431,7 @@ impl RuntimeCore {
             for idx in rows {
                 let key = (spec.key)(idx);
                 let is_real = real.contains(&idx);
-                let el = if is_real && !all {
+                let el = if is_real && !all && !again.contains(&idx) {
                     // What the rows say has not changed: the rows that are built stay as they are.
                     standing.insert(idx);
                     keep::kept(key.clone())
@@ -491,7 +498,11 @@ impl RuntimeCore {
                 self.picture_asks.push(ask);
             }
         }
-        self.media.asks.extend(cx.take_media_asked());
+        for ask in cx.take_media_asked() {
+            if !self.media.asks.contains(&ask) {
+                self.media.asks.push(ask);
+            }
+        }
         self.view_reads |= cx.reads();
         for ask in cx.take_asked() {
             if !self.focus_asks.contains(&ask) {
@@ -515,7 +526,7 @@ impl RuntimeCore {
         self.list = None;
         self.prune();
 
-        for (((_, plan, _), row_keys), holder) in plans.iter().zip(keys).zip(holders) {
+        for (((_, plan, _, _), row_keys), holder) in plans.iter().zip(keys).zip(holders) {
             let Some(li) = self.nodes.iter().position(|n| n.id == plan.id) else {
                 continue;
             };
@@ -693,5 +704,56 @@ impl RuntimeCore {
     /// Asks for row `row` of the list with this key to be shown (`Act::scroll_to_row`).
     pub(super) fn request_row(&mut self, key: Key, row: usize, align: Align) {
         self.request_scroll(ReqKind::Row(key, row, align, 0));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::media::Video;
+    use crate::{Cx, El, Runtime, col, el, list};
+
+    struct Clip(Video);
+
+    /// Every row asks the same video and steps on a clock, so its rows are built again and again
+    /// without the view running.
+    fn view(_: &Clip, _: &Cx) -> El<Clip> {
+        col().size(200.0, 200.0).child(
+            list(
+                "clips",
+                4,
+                |i| format!("c{i}"),
+                |s: &Clip, cx: &Cx, _| {
+                    cx.video(&s.0);
+                    cx.phase(0.1);
+                    el().h(40.0).w(200.0)
+                },
+            )
+            .w(200.0)
+            .estimate(|_| 40.0),
+        )
+    }
+
+    #[test]
+    fn rows_built_again_ask_a_video_once_between_view_runs() {
+        let mut rt = Runtime::new(
+            Clip(Video::from_bytes(vec![0; 4], "mp4")),
+            view,
+            (200.0, 200.0),
+            1.0,
+            false,
+        );
+        rt.frame();
+        rt.frame();
+        let views = rt.stats().views_run;
+        for _ in 0..10 {
+            rt.advance(0.1);
+            rt.frame();
+        }
+        assert_eq!(rt.stats().views_run, views, "only the rows were built");
+        assert_eq!(
+            rt.core.media.asks.len(),
+            1,
+            "one question, however often the rows ask it"
+        );
     }
 }

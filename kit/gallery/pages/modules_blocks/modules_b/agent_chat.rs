@@ -438,6 +438,7 @@ fn words() -> AgentChatWords {
         sessions: "Sessions".into(),
         new_session: "New session".into(),
         plan: "Plan".into(),
+        user: "You said".into(),
         reply: "Reply".into(),
         replied: "Reply finished".into(),
         tool: ToolCallWords {
@@ -447,6 +448,8 @@ fn words() -> AgentChatWords {
             failed: "Failed".into(),
             cancelled: "Cancelled".into(),
             exit: "exit".into(),
+            copy: "Copy output".into(),
+            earlier: Rc::new(|n| format!("{n} earlier lines")),
             diff: DiffLabels {
                 added: "Added".into(),
                 removed: "Removed".into(),
@@ -618,7 +621,7 @@ s.session.begin_reply("r1");
 s.session.stream("r1", token); // shapes only the text it changed
 s.session.ask(Approval::new("t3", "Run this command?", command));"#,
                 )
-                .note("The approval shows over the composer, which keeps the focus; with the focus on the prompt (Tab), 1, 2 and 3 answer it and Escape denies. Escape elsewhere in the chat stops the turn.")
+                .note("The approval shows over the composer, which keeps the focus; Shift+Tab from the composer goes back to the prompt, where 1, 2 and 3 answer it and Escape denies. A key in the prompt's first moment is dropped. Escape elsewhere in the chat stops the turn.")
                 .note("The transcript is a virtual list of keyed rows: a long session costs what the rows in view cost."),
         )
         .build(s, cx)

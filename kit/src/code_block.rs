@@ -295,6 +295,7 @@ pub struct CodeBlock<S> {
     tabs_label: String,
     on_tab: Option<Handler<S, usize>>,
     copy: Option<(String, bool)>,
+    copy_from: Option<crate::button::ReadText<S>>,
     on_copy: Option<Action<S>>,
     line_numbers: bool,
     first_line: usize,
@@ -340,6 +341,7 @@ impl<S: 'static> CodeBlock<S> {
             tabs_label: label.into(),
             on_tab: None,
             copy: None,
+            copy_from: None,
             on_copy: None,
             line_numbers: false,
             first_line: 1,
@@ -380,6 +382,13 @@ impl<S: 'static> CodeBlock<S> {
     /// shows its check.
     pub fn copy(mut self, label: impl Into<String>, copied: bool) -> Self {
         self.copy = Some((label.into(), copied));
+        self
+    }
+
+    /// The copy button copies what `f` reads from the state when it is pressed, not the source
+    /// shown: the whole of a text the block shows only the end of.
+    pub fn copy_from(mut self, f: impl Fn(&S) -> String + 'static) -> Self {
+        self.copy_from = Some(Rc::new(f));
         self
     }
 
@@ -727,20 +736,21 @@ impl<S: 'static> CodeBlock<S> {
                     .color(c.text_muted),
             );
         }
-        if let Some(b) = self.copy_button(cx, tab.source.clone()) {
+        if let Some(b) = self.copy_button(cx, &tab.source) {
             header = header.child(b);
         }
         Some(header)
     }
 
-    fn copy_button(&self, cx: &Cx, payload: String) -> Option<El<S>> {
+    fn copy_button(&self, cx: &Cx, payload: &str) -> Option<El<S>> {
         let (label, copied) = self.copy.clone()?;
-        let mut b = CopyButton::new(
-            format!("{}:copy", self.key.as_str()),
-            label,
-            payload,
-            copied,
-        );
+        let key = format!("{}:copy", self.key.as_str());
+        let mut b = match self.copy_from.clone() {
+            Some(f) => {
+                CopyButton::new(key, label, String::new(), copied).payload_from(move |s| f(s))
+            }
+            None => CopyButton::new(key, label, payload, copied),
+        };
         if let Some(f) = self.on_copy.clone() {
             b = b.on_copy(move |s, a| f(s, a));
         }
@@ -859,7 +869,7 @@ impl<S: 'static> CodeBlock<S> {
             .map(|r| &tab.source[r.clone()])
             .collect::<Vec<_>>()
             .join("\n");
-        if let Some(b) = self.copy_button(cx, payload) {
+        if let Some(b) = self.copy_button(cx, &payload) {
             out = out.child(b);
         }
         out

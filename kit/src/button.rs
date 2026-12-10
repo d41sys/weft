@@ -652,6 +652,9 @@ impl<S: 'static> IconButton<S> {
     }
 }
 
+/// Reads a text from the state when it is needed: what a copy button copies.
+pub(crate) type ReadText<S> = Rc<dyn Fn(&S) -> String>;
+
 /// An [`IconButton`] that copies `payload` to the clipboard ([`Act::copy`]) and shows a check
 /// in the success tone while `copied` is `true`.
 pub struct CopyButton<S> {
@@ -661,6 +664,7 @@ pub struct CopyButton<S> {
     copied: bool,
     size: ButtonSize,
     on_copy: Option<Action<S>>,
+    from: Option<ReadText<S>>,
 }
 
 impl<S: 'static> CopyButton<S> {
@@ -678,7 +682,15 @@ impl<S: 'static> CopyButton<S> {
             copied,
             size: ButtonSize::Compact,
             on_copy: None,
+            from: None,
         }
+    }
+
+    /// Copies what `f` reads from the state when the button is pressed, instead of `payload`:
+    /// for a text too long to copy into the button each time it is built.
+    pub fn payload_from(mut self, f: impl Fn(&S) -> String + 'static) -> Self {
+        self.from = Some(Rc::new(f));
+        self
     }
 
     /// Sets the size ([`ButtonSize::Compact`], 28 px, unless told otherwise).
@@ -696,6 +708,7 @@ impl<S: 'static> CopyButton<S> {
     /// Builds the copy button element.
     pub fn build(self, cx: &Cx) -> El<S> {
         let payload = self.payload;
+        let from = self.from;
         let cb = self.on_copy;
         let (glyph, tone) = if self.copied {
             (Builtin::Check, Tone::Success)
@@ -706,7 +719,10 @@ impl<S: 'static> CopyButton<S> {
             .size(self.size)
             .tone(tone)
             .on_press(move |s, a| {
-                a.copy(payload.clone());
+                a.copy(match &from {
+                    Some(f) => f(s),
+                    None => payload.clone(),
+                });
                 if let Some(f) = &cb {
                     f(s, a);
                 }

@@ -115,15 +115,15 @@ impl RuntimeCore {
         self.redo_stepped_rows();
     }
 
-    /// The lists a row of which asked a step that is over, and is not held, build their rows
-    /// again: the rest of the view is not run for it.
+    /// The rows that asked a step that is over, and is not held, are built again: the rest of
+    /// their list stays, and the view is not run for it.
     fn redo_stepped_rows(&mut self) {
         let clock = self.clock;
         let stepped: Vec<_> = self
             .row_asks
             .iter()
             .filter(|r| !r.ask.held && step_of(clock, r.ask.period) != r.ask.step)
-            .map(|r| r.list)
+            .map(|r| (r.list, r.row))
             .collect();
         if stepped.is_empty() {
             return;

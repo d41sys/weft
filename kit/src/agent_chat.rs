@@ -98,6 +98,8 @@ pub struct AgentChatWords {
     pub new_session: String,
     /// The heading of a plan.
     pub plan: String,
+    /// What a message of the person is called, for tools ("You said").
+    pub user: String,
     /// What an answer of the agent is called, for tools ("Answer").
     pub reply: String,
     /// What tools are told when an answer is whole ("Answer ready").
@@ -294,7 +296,10 @@ pub struct AgentSession<S> {
     /// Which session this is, moved on by `clear`: the transcript is keyed by it, so the rows
     /// of another session are new rows.
     generation: u64,
+    /// What the status region says now, and how many times it has been given something to
+    /// say: the same words said again are told again.
     notice: Option<Notice>,
+    told: u64,
     composer: ComposerModel,
     model: String,
     effort: String,
@@ -325,6 +330,7 @@ impl<S> AgentSession<S> {
             next_queued: 0,
             generation: 0,
             notice: None,
+            told: 0,
             composer: ComposerModel::new(),
             model: String::new(),
             effort: String::new(),
@@ -366,6 +372,7 @@ impl<S> AgentSession<S> {
     pub fn push(&mut self, id: impl Into<String>, body: AgentBody<S>) {
         if let AgentBody::Error { message } = &body {
             self.notice = Some(Notice::Error(message.clone()));
+            self.told += 1;
         }
         let id = id.into();
         match self.index.get(&id) {
@@ -417,6 +424,7 @@ impl<S> AgentSession<S> {
             && std::mem::replace(streaming, false)
         {
             self.notice = Some(Notice::Replied);
+            self.told += 1;
         }
     }
 
@@ -571,6 +579,17 @@ impl<S> AgentSession<S> {
             _ => &mut self.spare,
         }
     }
+
+    /// The whole output of the command at entry `i`, for its copy button.
+    fn output_at(&self, i: usize) -> String {
+        match self.entries.get(i).map(|e| &e.body) {
+            Some(AgentBody::Tool(call)) => match &call.detail {
+                ToolDetail::Shell { output, .. } => output.clone(),
+                _ => String::new(),
+            },
+            _ => String::new(),
+        }
+    }
 }
 
 /// Finds the session in the state.
@@ -584,6 +603,7 @@ type OnApproval<S> = Rc<dyn Fn(&mut S, &mut Act, Approval, ApprovalChoice)>;
 struct Rows<S> {
     key: String,
     words: Rc<AgentChatWords>,
+    read: Read<S>,
     write: Write<S>,
     on_retry: Option<Handler<S, String>>,
 }
@@ -817,6 +837,7 @@ impl<S: 'static> AgentChat<S> {
         let rows = Rc::new(Rows {
             key: key.clone(),
             words: Rc::clone(&self.words),
+            read,
             write,
             on_retry: self.on_retry.clone(),
         });
@@ -922,12 +943,17 @@ impl<S: 'static> AgentChat<S> {
             dock = dock.child(self.queue(session, cx));
         }
         // What tools are told once: the region says it when its words change, and what is in
-        // the transcript, built again as it scrolls, says nothing of its own.
-        let notice = match &session.notice {
-            Some(Notice::Replied) => self.words.replied.as_str(),
-            Some(Notice::Error(message)) => message.as_str(),
-            None => "",
+        // the transcript, built again as it scrolls, says nothing of its own. A tool tells a
+        // region's words only when they change, so every second telling carries a word joiner,
+        // which is not read: the same error twice is said twice.
+        let mut notice = match &session.notice {
+            Some(Notice::Replied) => self.words.replied.clone(),
+            Some(Notice::Error(message)) => message.clone(),
+            None => String::new(),
         };
+        if session.told.is_multiple_of(2) && !notice.is_empty() {
+            notice.push('\u{2060}');
+        }
         dock.child(
             VisuallyHidden::new(format!("{key}:announce"), el())
                 .build(cx)
@@ -1351,6 +1377,8 @@ fn entry_row<S: 'static>(rows: &Rows<S>, session: &AgentSession<S>, cx: &Cx, i: 
         } => {
             let mut bubble = col()
                 .key(ek.clone())
+                .role(Role::Article)
+                .label(rows.words.user.clone())
                 .w_full()
                 .gap(t.spacing.s2)
                 .pad_xy(t.spacing.s3, t.spacing.s2 + 2.0)
@@ -1413,8 +1441,10 @@ fn entry_row<S: 'static>(rows: &Rows<S>, session: &AgentSession<S>, cx: &Cx, i: 
         }
         AgentBody::Tool(call) => {
             let id = entry.id.clone();
+            let read = rows.read;
             wrap.child(
                 ToolCallCard::row(ek, call, &rows.words.tool, move |s| write(s).diff_at(i))
+                    .copy_output(move |s| read(s).output_at(i))
                     .on_toggle(move |s, _| write(s).toggle(&id))
                     .build(cx),
             )

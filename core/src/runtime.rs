@@ -311,8 +311,9 @@ pub struct RuntimeCore {
     /// What the rows of the lists asked of `Cx::phase` and `Cx::phased`: an ask lives as long
     /// as the row that asked it is built, and its step builds that list's rows again.
     row_asks: Vec<rows::RowAsk>,
-    /// The lists whose rows are to be built again (a step of what one of them asked).
-    rows_redo: std::collections::HashSet<NodeId>,
+    /// The rows to build again, by list and index: a step of what the row asked. The other rows
+    /// of the list stay as they are.
+    rows_redo: std::collections::HashSet<(NodeId, usize)>,
     /// The window is not shown (covered, minimised): a repeating motion is not played.
     hidden: bool,
     /// The overlays that hold the focus, in the order they opened.

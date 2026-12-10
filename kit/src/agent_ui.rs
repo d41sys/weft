@@ -481,7 +481,7 @@ pub(crate) fn tool_status_mark<S>(cx: &Cx, key: &str, status: ToolStatus, words:
 /// Every word a tool call says, which the app gives (the kit has none of its own): the names of
 /// the statuses, the exit code's lead, what a card's fields and its question are called, and
 /// what the diff of an edit tells tools.
-#[derive(Clone, Default)]
+#[derive(Clone)]
 pub struct ToolCallWords {
     /// The names of the statuses: waiting for a person or a turn.
     pub waiting: String,
@@ -499,6 +499,11 @@ pub struct ToolCallWords {
     pub args: String,
     /// The name of a card's output ("Out").
     pub output: String,
+    /// The name of the button that copies a command's whole output ("Copy output").
+    pub copy: String,
+    /// Over a finished command's output that shows only its end: how many lines before it are
+    /// not shown ("1,204 earlier lines").
+    pub earlier: Rc<dyn Fn(usize) -> String>,
     /// The question over a card's Approve and Deny ("Allow this tool call?").
     pub ask: String,
     /// The approve button's name.
@@ -507,6 +512,27 @@ pub struct ToolCallWords {
     pub deny: String,
     /// What the diff of an edit tells tools.
     pub diff: DiffLabels,
+}
+
+impl Default for ToolCallWords {
+    fn default() -> ToolCallWords {
+        ToolCallWords {
+            waiting: String::new(),
+            running: String::new(),
+            done: String::new(),
+            failed: String::new(),
+            cancelled: String::new(),
+            exit: String::new(),
+            args: String::new(),
+            output: String::new(),
+            copy: String::new(),
+            earlier: Rc::new(|n| n.to_string()),
+            ask: String::new(),
+            approve: String::new(),
+            deny: String::new(),
+            diff: DiffLabels::default(),
+        }
+    }
 }
 
 impl ToolCallWords {
@@ -648,6 +674,9 @@ fn last_lines(text: &str, n: usize) -> &str {
 /// Finds the model of an edit's diff in the state, for its folds.
 type DiffFn<S> = Rc<dyn Fn(&mut S) -> &mut DiffModel>;
 
+/// Reads a command's whole output from the state, for its copy button.
+type OutputFn<S> = crate::button::ReadText<S>;
+
 /// What a [`ToolCallCard`] draws: a card of a call by name, or the row of a [`ToolCall`].
 enum Form<'a, S> {
     Card {
@@ -662,6 +691,7 @@ enum Form<'a, S> {
     Row {
         call: &'a ToolCall,
         diff: DiffFn<S>,
+        output: Option<OutputFn<S>>,
         on_toggle: Option<Action<S>>,
     },
 }
@@ -723,6 +753,7 @@ impl<'a, S: 'static> ToolCallCard<'a, S> {
             form: Form::Row {
                 call,
                 diff: Rc::new(diff),
+                output: None,
                 on_toggle: None,
             },
         }
@@ -770,6 +801,16 @@ impl<'a, S: 'static> ToolCallCard<'a, S> {
         self
     }
 
+    /// Gives a row's command output a copy button (named by [`ToolCallWords::copy`]) that
+    /// copies the whole output, which `f` reads from the state when it is pressed: the row
+    /// shows only the end of a long one.
+    pub fn copy_output(mut self, f: impl Fn(&S) -> String + 'static) -> Self {
+        if let Form::Row { output, .. } = &mut self.form {
+            *output = Some(Rc::new(f));
+        }
+        self
+    }
+
     /// Runs when a row's header is pressed, to open or close it.
     pub fn on_toggle(mut self, f: impl Fn(&mut S, &mut Act) + 'static) -> Self {
         if let Form::Row { on_toggle, .. } = &mut self.form {
@@ -807,8 +848,9 @@ impl<'a, S: 'static> ToolCallCard<'a, S> {
             Form::Row {
                 call,
                 diff,
+                output,
                 on_toggle,
-            } => call_row(cx, &key, self.words, call, diff, on_toggle),
+            } => call_row(cx, &key, self.words, call, diff, output, on_toggle),
         }
     }
 }
@@ -991,6 +1033,7 @@ fn call_row<S: 'static>(
     words: &ToolCallWords,
     call: &ToolCall,
     diff: DiffFn<S>,
+    output: Option<OutputFn<S>>,
     on_toggle: Option<Action<S>>,
 ) -> El<S> {
     let t = cx.theme();
@@ -1031,7 +1074,7 @@ fn call_row<S: 'static>(
             })
             .pad_start(disclosure_gutter(t))
             .pad_end(t.spacing.s3)
-            .child(call_detail(cx, key, words, call, diff))
+            .child(call_detail(cx, key, words, call, diff, output))
     });
     col()
         .w_full()
@@ -1047,6 +1090,7 @@ fn call_detail<S: 'static>(
     words: &ToolCallWords,
     call: &ToolCall,
     diff: DiffFn<S>,
+    whole: Option<OutputFn<S>>,
 ) -> El<S> {
     let t = cx.theme();
     let c = &t.colors;
@@ -1072,12 +1116,32 @@ fn call_detail<S: 'static>(
                 source.push('\n');
                 source.push_str(shown);
             }
-            let mut out = col().w_full().gap(t.spacing.s2).child(
-                CodeBlock::new(format!("{key}:out"), "", source)
-                    .label(call.target.clone())
-                    .max_height(DETAIL_MAX)
-                    .build(cx),
-            );
+            let mut out = col().w_full().gap(t.spacing.s2);
+            // A finished output cut to its end says how much is not shown, over it.
+            let body = output.strip_suffix('\n').map_or(output.len(), str::len);
+            let before = body - shown.len();
+            if call.status != ToolStatus::Running && before > 0 {
+                let hidden = output.as_bytes()[..before]
+                    .iter()
+                    .filter(|&&b| b == b'\n')
+                    .count();
+                out = out.child(
+                    text((words.earlier)(hidden))
+                        .key(format!("{key}:earlier"))
+                        .font_size(t.text.xs.size)
+                        .color(c.text_muted)
+                        .max_lines(1),
+                );
+            }
+            let mut code = CodeBlock::new(format!("{key}:out"), "", source)
+                .label(call.target.clone())
+                .max_height(DETAIL_MAX);
+            if let Some(f) = whole {
+                code = code
+                    .copy(words.copy.clone(), false)
+                    .copy_from(move |s| f(s));
+            }
+            out = out.child(code.build(cx));
             if let Some(code) = exit {
                 out = out.child(
                     row().child(

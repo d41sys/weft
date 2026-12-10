@@ -6,11 +6,13 @@
 
 mod common;
 
+use std::rc::Rc;
+
 use common::{has, key, node};
-use weft::{Cx, El, Runtime, col};
+use weft::{Cx, El, KeyEvent, Runtime, col};
 use weft_kit::{
     AgentBody, AgentChat, AgentChatWords, AgentSession, Approval, ApprovalChoice, Outgoing,
-    Suggestion, ToolCall, ToolCallWords, ToolDetail, TurnStatus,
+    Suggestion, ToolCall, ToolCallWords, ToolDetail, ToolStatus, TurnStatus,
 };
 
 struct App {
@@ -50,6 +52,7 @@ fn words() -> AgentChatWords {
         sessions: w("Sessions"),
         new_session: w("New"),
         plan: w("Plan"),
+        user: w("You said"),
         reply: w("Reply"),
         replied: w("Replied"),
         tool: ToolCallWords {
@@ -59,6 +62,8 @@ fn words() -> AgentChatWords {
             failed: w("Failed"),
             cancelled: w("Cancelled"),
             exit: w("exit"),
+            copy: w("Copy output"),
+            earlier: Rc::new(|n| format!("{n} earlier lines")),
             ..ToolCallWords::default()
         },
     }
@@ -387,7 +392,12 @@ fn the_status_region_says_an_error_and_a_finished_reply() {
     let said = |rt: &mut Runtime<App>| {
         let n = node(rt, "chat:announce");
         assert_eq!(n["role"], "status");
-        n["name"].as_str().unwrap_or_default().to_string()
+        // Every second telling ends in a word joiner, which is not read.
+        n["name"]
+            .as_str()
+            .unwrap_or_default()
+            .trim_end_matches('\u{2060}')
+            .to_string()
     };
     assert_eq!(said(&mut rt), "", "nothing to say while the answer streams");
     rt.update(|s, _| s.chat.finish_reply("a0"));
@@ -421,4 +431,132 @@ fn a_cleared_session_builds_its_transcript_anew() {
     rt.frame();
     assert!(rt.rect_of("chat:log:0").is_none());
     assert!(rt.rect_of("chat:log:1").is_some());
+}
+
+#[test]
+fn a_running_status_costs_no_view_runs() {
+    let mut chat = session(1);
+    chat.finish_reply("a0");
+    chat.set_status(TurnStatus::new("Thinking", "1s"));
+    let mut rt = app(chat);
+    assert!(rt.rect_of("chat:status").is_some());
+    let views = rt.stats().views_run;
+    for _ in 0..30 {
+        rt.advance(1.0 / 30.0);
+        rt.frame();
+    }
+    assert_eq!(
+        rt.stats().views_run,
+        views,
+        "the arc turns on the renderer's clock, not the view's"
+    );
+}
+
+#[test]
+fn a_long_finished_output_says_what_it_leaves_out_and_copies_it_whole() {
+    let output: String = (1..=450).map(|n| format!("line {n}\n")).collect();
+    let mut chat = session(1);
+    let mut call = ToolCall::new(
+        "Ran",
+        "make test",
+        ToolDetail::Shell {
+            command: "make test".into(),
+            output: output.clone(),
+            exit: Some(0),
+        },
+    );
+    call.status = ToolStatus::Done;
+    call.open = true;
+    chat.push("t1", AgentBody::Tool(Box::new(call)));
+    let mut rt = app(chat);
+    assert_eq!(
+        node(&mut rt, "chat:e:t1:earlier")["name"],
+        "50 earlier lines",
+        "the last 400 show, under the count of the rest"
+    );
+    assert!(rt.press_key("chat:e:t1:out:copy"));
+    rt.frame();
+    assert_eq!(rt.clipboard().as_deref(), Some(output.as_str()));
+}
+
+#[test]
+fn an_output_that_shows_whole_says_nothing_is_left_out() {
+    let mut chat = session(1);
+    let mut call = ToolCall::new(
+        "Ran",
+        "make test",
+        ToolDetail::Shell {
+            command: "make test".into(),
+            output: "ok\n".into(),
+            exit: Some(0),
+        },
+    );
+    call.status = ToolStatus::Done;
+    call.open = true;
+    chat.push("t1", AgentBody::Tool(Box::new(call)));
+    let mut rt = app(chat);
+    assert!(rt.rect_of("chat:e:t1:out").is_some());
+    assert!(rt.rect_of("chat:e:t1:earlier").is_none());
+}
+
+#[test]
+fn the_same_error_twice_is_said_twice() {
+    let mut rt = app(session(1));
+    let said = |rt: &mut Runtime<App>| node(rt, "chat:announce")["name"].clone();
+    let error = || AgentBody::Error {
+        message: "The model is overloaded".into(),
+    };
+    rt.update(|s, _| s.chat.push("e1", error()));
+    rt.frame();
+    let first = said(&mut rt);
+    rt.update(|s, _| s.chat.push("e2", error()));
+    rt.frame();
+    assert_ne!(
+        said(&mut rt),
+        first,
+        "the region's words changed, so it is told"
+    );
+}
+
+#[test]
+fn a_message_of_the_person_is_an_article_named_by_the_app() {
+    let mut rt = app(session(1));
+    let n = node(&mut rt, "chat:e:q0");
+    assert_eq!(n["role"], "article");
+    assert_eq!(n["name"], "You said");
+}
+
+#[test]
+fn shift_tab_from_the_composer_reaches_the_prompt_which_answers_its_keys() {
+    let mut chat = session(1);
+    chat.set_status(TurnStatus::new("Working", "1s"));
+    chat.ask(Approval::new("t1", "Run this command?", "make"));
+    let mut rt = app(chat);
+    rt.focus("chat:composer:field");
+    assert!(rt.key_down(&KeyEvent::new("Tab").shift()));
+    rt.frame();
+    assert!(
+        common::focused(&rt).starts_with("chat:approval"),
+        "the focus is in the prompt, not {}",
+        common::focused(&rt)
+    );
+    assert!(key(&mut rt, "1"));
+    settle(&mut rt);
+    assert_eq!(
+        rt.state().answers,
+        [("t1".to_string(), ApprovalChoice::Once)]
+    );
+}
+
+#[test]
+fn under_reduced_motion_a_running_status_holds_still() {
+    let mut chat = session(1);
+    chat.finish_reply("a0");
+    chat.set_status(TurnStatus::new("Thinking", "1s"));
+    let mut rt = app(chat);
+    assert!(rt.is_animating(), "the arc turns");
+    rt.set_reduced_motion(true);
+    settle(&mut rt);
+    assert!(rt.rect_of("chat:status:arc").is_some());
+    assert!(!rt.is_animating(), "nothing turns or shimmers");
 }

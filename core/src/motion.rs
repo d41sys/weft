@@ -193,6 +193,8 @@ pub struct Transition {
     pub(crate) scale: f32,
     pub(crate) along_line: bool,
     pub(crate) draw: f32,
+    /// Radians, clockwise.
+    pub(crate) turn: f32,
 }
 
 impl Transition {
@@ -205,6 +207,7 @@ impl Transition {
             scale: 1.0,
             along_line: false,
             draw: 1.0,
+            turn: 0.0,
         }
     }
 
@@ -244,6 +247,15 @@ impl Transition {
     /// takes the line back.
     pub fn draw(mut self, share: f32) -> Transition {
         self.draw = share;
+        self
+    }
+
+    /// How far, in degrees clockwise, the element is turned about its centre while away. A
+    /// turn of a whole `-360.0` on a motion that repeats for ever (`Motion::linear(…)
+    /// .repeat(Repeat::Forever, false)`) spins the element at an even speed on the renderer's
+    /// clock, with no view run. Under reduced motion the element is not turned.
+    pub fn turn(mut self, degrees: f32) -> Transition {
+        self.turn = degrees.to_radians();
         self
     }
 }
@@ -702,6 +714,8 @@ pub(crate) struct Away {
     pub scale: f32,
     /// The share of a path's line that is drawn.
     pub draw: f32,
+    /// Radians, clockwise.
+    pub turn: f32,
 }
 
 impl Away {
@@ -710,6 +724,7 @@ impl Away {
         offset: Point::ZERO,
         scale: 1.0,
         draw: 1.0,
+        turn: 0.0,
     };
 
     /// The look `t` names, for an element laid out right to left when `rtl`. Under reduced
@@ -726,6 +741,7 @@ impl Away {
             },
             scale: if reduced { 1.0 } else { t.scale.max(0.0) },
             draw: if reduced { 1.0 } else { t.draw.clamp(0.0, 1.0) },
+            turn: if reduced { 0.0 } else { t.turn },
         }
     }
 }
@@ -777,6 +793,7 @@ pub(crate) struct Anim {
     away_dy: Chan,
     away_scale: Chan,
     away_draw: Chan,
+    away_turn: Chan,
 }
 
 impl Anim {
@@ -804,6 +821,7 @@ impl Anim {
             away_dy: Chan::new(away.offset.y, EPS_PX),
             away_scale: Chan::new(away.scale, EPS_UNIT),
             away_draw: Chan::new(away.draw, EPS_UNIT),
+            away_turn: Chan::new(away.turn, EPS_UNIT),
         }
     }
 
@@ -847,6 +865,7 @@ impl Anim {
         self.away_dy.go(away.offset.y, motion, Move, reduced);
         self.away_scale.go(away.scale, motion, Move, reduced);
         self.away_draw.go(away.draw, motion, Fade, reduced);
+        self.away_turn.go(away.turn, motion, Move, reduced);
     }
 
     /// Reduced motion was switched on: what moves jumps, what fades is shortened.
@@ -871,6 +890,7 @@ impl Anim {
             &mut self.away_dx,
             &mut self.away_dy,
             &mut self.away_scale,
+            &mut self.away_turn,
         ]
         .into_iter()
         .chain(&mut self.radius)
@@ -946,6 +966,7 @@ impl Anim {
             &self.away_dy,
             &self.away_scale,
             &self.away_draw,
+            &self.away_turn,
         ]
         .into_iter()
         .chain(&self.radius)
@@ -961,6 +982,7 @@ impl Anim {
             &self.away_dy,
             &self.away_scale,
             &self.away_draw,
+            &self.away_turn,
         ]
         .iter()
         .any(|c| c.running())
@@ -978,7 +1000,10 @@ impl Anim {
         );
         let s = self.away_scale.value;
         let scale = Point::new((self.sx.value * s).max(0.0), (self.sy.value * s).max(0.0));
-        (r, transform(r, t, scale, self.rot.value))
+        (
+            r,
+            transform(r, t, scale, self.rot.value + self.away_turn.value),
+        )
     }
 
     /// `drawn`, the box as it is drawn now, grown to every place a motion that repeats for ever
