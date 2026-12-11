@@ -47,11 +47,12 @@ pub(crate) enum Page {
     Files,
     Media,
     Rtl,
+    Accessibility,
     Settings,
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 20] = [
+    pub(crate) const ALL: [Page; 21] = [
         Page::Layout,
         Page::Text,
         Page::Surfaces,
@@ -71,6 +72,7 @@ impl Page {
         Page::Files,
         Page::Media,
         Page::Rtl,
+        Page::Accessibility,
         Page::Settings,
     ];
 
@@ -95,6 +97,7 @@ impl Page {
             Page::Files => "Files",
             Page::Media => "Video and sound",
             Page::Rtl => "Right to left",
+            Page::Accessibility => "Accessibility",
             Page::Settings => "System settings",
         }
     }
@@ -122,6 +125,7 @@ impl Page {
             Page::Files => "files",
             Page::Media => "media",
             Page::Rtl => "rtl",
+            Page::Accessibility => "accessibility",
             Page::Settings => "settings",
         }
     }
@@ -180,6 +184,9 @@ impl Page {
             }
             Page::Rtl => {
                 "Arabic and Hebrew: a mirrored layout, paragraphs from their first letter, carets that follow what is seen, the language of a window (its words from catalogs, its digits, dates and lists) can swap."
+            }
+            Page::Accessibility => {
+                "What a screen reader gets from controls, text, live messages and a long list."
             }
             Page::Settings => {
                 "What the person set in the system: the accent, more contrast, less transparency, larger text, wide colour."
@@ -332,6 +339,8 @@ pub(crate) struct Gallery {
     pub power_note: String,
     pub login: bool,
     pub dock_note: String,
+    /// Accessibility: the controls, the field and the announcements on the demo page.
+    a11y: pages::Accessibility,
     /// Files: the chrome window.
     pub chrome: weft::Window<chrome::Chrome>,
     /// Media: the clip and the tone, which are bundled with the gallery, and what the last
@@ -509,6 +518,7 @@ impl Gallery {
             power_note: "No sleep or wake yet".into(),
             login: false,
             dock_note: "Dock menu: New Note".into(),
+            a11y: pages::Accessibility::default(),
             chrome: chrome::window(),
             clip: weft::Video::from_bytes(include_bytes!("../assets/sample.mp4").to_vec(), "mp4")
                 .captions("Tiếng Việt", "vi", pages::VIETNAMESE_CAPTIONS),
@@ -654,6 +664,7 @@ fn content(s: &Gallery, cx: &Cx) -> View {
         Page::Files => pages::files(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Rtl => pages::rtl(s, cx),
+        Page::Accessibility => pages::accessibility(s, cx),
         Page::Settings => pages::settings(cx),
     };
     col()
