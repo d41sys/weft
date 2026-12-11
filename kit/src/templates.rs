@@ -9,13 +9,13 @@ use weft::{Act, Align, Builtin, Cx, El, Icon, Justify, Key, Role, TextAlign, col
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::card::{CardStyle, card_frame};
-use crate::chart::{LineChart, LineSeries};
 use crate::check::Switch;
 use crate::choice::Tone;
 use crate::code_block::CodeBlock;
 use crate::desktop_pro::{ApiKeyEntry, ApiKeyManager, UsageMeter, UsageQuota};
 use crate::divider::Divider;
 use crate::donut_chart::{PieChart, PieSlice};
+use crate::line_chart::{LineChart, LineSeries};
 use crate::look::{Action, Handler};
 use crate::radio_cards::{RadioCard, RadioCards};
 use crate::segment_track::{Segment, SegmentTrack};

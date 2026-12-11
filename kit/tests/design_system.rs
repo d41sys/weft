@@ -2650,6 +2650,7 @@ fn layer_dependency_boundaries_are_respected() {
                 "transfer",
                 "color_button",
                 "chart",
+                "line_chart",
                 "chart_parts",
                 "data_theme",
                 "breakdown_list",

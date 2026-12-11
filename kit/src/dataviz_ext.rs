@@ -4,17 +4,17 @@
 use std::rc::Rc;
 
 use weft::{
-    Act, Align, Cap, Color, ColorExt, Cursor, Cx, El, Family, Join, Justify, Key, KeyEvent, Point,
-    Rect, Role, TextAlign, col, el, path, row, text,
+    Act, Align, Color, ColorExt, Cursor, Cx, El, Family, Justify, Key, KeyEvent, Rect, Role,
+    TextAlign, col, el, row, text,
 };
 
 use crate::card::{CardStyle, card_frame};
-use crate::chart::smooth_rounded_path;
 use crate::chart_parts::{ChartBase, LegendEntry, chart_builders};
 use crate::choice::{Tone, roving_keys, roving_stop};
+use crate::line_chart::{LineChart, LineSeries};
 use crate::look::{
     Handler, Press, Pressing, gentle, held, held_surface, hover, hover_selected, hover_surface,
-    mark_in, pressable, quick, selected_fill, slip_spring, tone_color, tone_ink,
+    mark_in, pressable, quick, selected_fill, tone_color, tone_ink,
 };
 use crate::tag::Tag;
 
@@ -592,7 +592,7 @@ impl<S: 'static> Treemap<S> {
 }
 
 // ---------------------------------------------------------------------------
-// 2. LineBarChart (Dual-metric vertical bars + overlaid GPU vector curve)
+// 2. LineBarChart (bars and a line on two value axes, a LineChart underneath)
 // ---------------------------------------------------------------------------
 
 /// One aligned dual-metric sample point in a [`LineBarChart`].
@@ -602,49 +602,27 @@ pub struct LineBarPoint {
     pub label: String,
     /// Primary volume value plotted as a vertical bar (`>= 0.0`).
     pub bar_value: f64,
-    /// Secondary rate or latency value plotted on the overlaid vector curve.
+    /// Secondary rate or latency value plotted on the line, on its own axis.
     pub line_value: f64,
 }
 
 impl LineBarPoint {
-    /// Creates a dual-metric point with finite-guarded bar and line values.
+    /// Creates a dual-metric point; a bar value under zero is zero, and a value that is not a
+    /// number is a gap.
     pub fn new(label: impl Into<String>, bar_value: f64, line_value: f64) -> LineBarPoint {
         LineBarPoint {
             label: label.into(),
-            bar_value: finite_f64(bar_value).max(0.0),
-            line_value: finite_f64(line_value),
+            bar_value: bar_value.max(0.0),
+            line_value,
         }
     }
 }
 
-/// Computes `(max_bar, min_line, max_line)` bounds across `points` with finite guards and safe
-/// non-zero spans.
-pub fn line_bar_bounds(points: &[LineBarPoint]) -> (f64, f64, f64) {
-    let mut max_bar = 0.0_f64;
-    let mut min_line = f64::INFINITY;
-    let mut max_line = f64::NEG_INFINITY;
-    for pt in points {
-        let bv = finite_f64(pt.bar_value).max(0.0);
-        let lv = finite_f64(pt.line_value);
-        max_bar = max_bar.max(bv);
-        min_line = min_line.min(lv);
-        max_line = max_line.max(lv);
-    }
-    if max_bar <= 1e-6 {
-        max_bar = 1.0;
-    }
-    if !min_line.is_finite() || !max_line.is_finite() {
-        min_line = 0.0;
-        max_line = 1.0;
-    } else if (max_line - min_line).abs() < 1e-6 {
-        min_line = (min_line - 1.0).min(0.0);
-        max_line += 1.0;
-    }
-    (max_bar, min_line, max_line)
-}
-
-/// Dual-metric combo chart combining vertical volume bars with an overlaid GPU vector `Path`
-/// line series, circular markers, aligned X-axis labels, legend, and point selection.
+/// Two measures over one category axis: a volume as bars on the first value axis and a rate as
+/// a line on a second axis at the end side, each with its unit above its axis. It is a
+/// [`LineChart`] with a bar series and an [`end_axis`](crate::LineSeries::end_axis) line, so
+/// it hovers, reads out, toggles and lights its series the same way. Keys: `{key}:hit:{i}` per
+/// category.
 pub struct LineBarChart<S> {
     key: Key,
     label: String,
@@ -655,8 +633,7 @@ pub struct LineBarChart<S> {
     line_unit: String,
     bar_tone: Tone,
     line_tone: Tone,
-    width: f32,
-    height: f32,
+    height: Option<f32>,
     active: Option<usize>,
     on_hover: Option<Handler<S, Option<usize>>>,
     on_select: Option<Handler<S, usize>>,
@@ -674,14 +651,13 @@ impl<S: 'static> LineBarChart<S> {
             key: key.into(),
             label: label.into(),
             points: points.into_iter().collect(),
-            bar_name: "Volume".to_string(),
-            line_name: "Rate".to_string(),
+            bar_name: String::new(),
+            line_name: String::new(),
             bar_unit: String::new(),
             line_unit: String::new(),
             bar_tone: Tone::Accent,
             line_tone: Tone::Warning,
-            width: 520.0,
-            height: 184.0,
+            height: None,
             active: None,
             on_hover: None,
             on_select: None,
@@ -691,7 +667,7 @@ impl<S: 'static> LineBarChart<S> {
 
     chart_builders!();
 
-    /// Names the bar series and line series displayed in the legend.
+    /// Names the bar series and the line series in the legend and the readout.
     pub fn series_names(
         mut self,
         bar_name: impl Into<String>,
@@ -702,305 +678,77 @@ impl<S: 'static> LineBarChart<S> {
         self
     }
 
-    /// Sets unit suffixes for bar and line readouts (e.g. `" req"` and `" ms"`).
+    /// Names the units of the bars and of the line (`"req"`, `"ms"`): after the values, and
+    /// above each axis.
     pub fn units(mut self, bar_unit: impl Into<String>, line_unit: impl Into<String>) -> Self {
         self.bar_unit = bar_unit.into();
         self.line_unit = line_unit.into();
         self
     }
 
-    /// Sets semantic tones for the bar series and overlaid line series.
+    /// Sets semantic tones for the bars and the line.
     pub fn tones(mut self, bar_tone: Tone, line_tone: Tone) -> Self {
         self.bar_tone = bar_tone;
         self.line_tone = line_tone;
         self
     }
 
-    /// Sets the plot canvas dimensions in logical px (default `520.0 × 184.0`).
-    pub fn size(mut self, width: f32, height: f32) -> Self {
-        let w = if width.is_finite() { width } else { 520.0 };
-        let h = if height.is_finite() { height } else { 184.0 };
-        self.width = w.clamp(220.0, 1200.0);
-        self.height = h.clamp(110.0, 420.0);
+    /// Sets the plot's height in logical px (the data theme's otherwise); the chart takes the
+    /// width it is given.
+    pub fn height(mut self, px: f32) -> Self {
+        self.height = Some(px);
         self
     }
 
-    /// Highlights the active/selected point index.
+    /// Sets the hovered category: the crosshair, the readout and the legend follow it.
     pub fn active(mut self, idx: Option<usize>) -> Self {
         self.active = idx;
         self
     }
 
-    /// Called with `Some(index)` while hovering a column and `None` on leave.
+    /// Called with `Some(index)` while hovering a category and `None` on leave.
     pub fn on_hover(mut self, f: impl Fn(&mut S, &mut Act, Option<usize>) + 'static) -> Self {
         self.on_hover = Some(Rc::new(f));
         self
     }
 
-    /// Called with `index` when a point column is clicked.
+    /// Called with `index` when a category is clicked.
     pub fn on_select(mut self, f: impl Fn(&mut S, &mut Act, usize) + 'static) -> Self {
         self.on_select = Some(Rc::new(f));
         self
     }
 
-    /// Builds the dual-metric combo chart element.
+    /// Builds the combo chart: a [`LineChart`] of bars by category and a line on the end axis.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
-        let dark = t.scheme.is_dark();
-        let k = self.key.as_str().to_owned();
-        let bar_col = tone_color(t, self.bar_tone);
-        let line_col = tone_color(t, self.line_tone);
-        let (w, h) = (self.width, self.height);
-        let pad_x = 10.0f32;
-        let pad_top = 14.0f32;
-        let pad_bot = 8.0f32;
-        let inner_w = (w - pad_x * 2.0).max(1.0);
-        let inner_h = (h - pad_top - pad_bot).max(1.0);
-        let baseline_y = pad_top + inner_h;
-        let view = Rect::new(0.0, 0.0, w, h);
-
-        let n = self.points.len();
-        let active_idx = self.active.filter(|&i| i < n);
-        let (max_bar, min_line, max_line) = line_bar_bounds(&self.points);
-        let line_span = max_line - min_line;
-        let line_min = min_line - line_span * 0.12;
-        let line_max = max_line + line_span * 0.12;
-
-        // Top legend + live readout
-        let legend = self
-            .base
-            .legend(
-                format!("{k}:legend"),
-                vec![
-                    LegendEntry::new(self.bar_name.clone(), bar_col),
-                    LegendEntry::new(self.line_name.clone(), line_col),
-                ],
-            )
-            .build(cx);
-        let mut header = row()
-            .w_full()
-            .align(Align::Center)
-            .gap(12.0)
-            .child(legend)
-            .child(el().grow(1.0));
-
-        if let Some(pt) = active_idx
-            .and_then(|i| self.points.get(i))
-            .or_else(|| self.points.last())
-        {
-            header = header.child(
-                card_frame(t, CardStyle::Sunken, row())
-                    .align(Align::Center)
-                    .gap(8.0)
-                    .pad_xy(8.0, 3.0)
-                    .child(
-                        text(pt.label.clone())
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.semibold)
-                            .color(c.text_strong),
-                    )
-                    .child(
-                        text(format!("{}{}", fmt_compact(pt.bar_value), self.bar_unit))
-                            .family(Family::Mono)
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.medium)
-                            .color(tone_ink(t, self.bar_tone)),
-                    )
-                    .child(
-                        text(format!("{}{}", fmt_compact(pt.line_value), self.line_unit))
-                            .family(Family::Mono)
-                            .font_size(t.text.xs.size)
-                            .weight(t.text.weight.semibold)
-                            .color(tone_ink(t, self.line_tone)),
-                    ),
-            );
+        let unit = |u: String| (!u.is_empty()).then_some(u);
+        let mut bars = LineSeries::new(self.bar_name, self.points.iter().map(|p| p.bar_value))
+            .bars(true)
+            .color(tone_color(t, self.bar_tone));
+        if let Some(u) = unit(self.bar_unit) {
+            bars = bars.unit(u);
         }
-
-        let mut plot = el().size(w, h).shrink(0.0);
-
-        // Horizontal hairline gridlines
-        for i in 0..4 {
-            let y = pad_top + (i as f32 / 3.0) * inner_h;
-            plot = plot.child(
-                el().absolute()
-                    .left(0.0)
-                    .right(0.0)
-                    .top(y)
-                    .h(1.0)
-                    .fill(c.line.with_alpha(0.55)),
-            );
+        let mut line = LineSeries::new(self.line_name, self.points.iter().map(|p| p.line_value))
+            .color(tone_color(t, self.line_tone))
+            .end_axis(true);
+        if let Some(u) = unit(self.line_unit) {
+            line = line.unit(u);
         }
-
-        let mut line_pts: Vec<Point> = Vec::with_capacity(n);
-        let mut x_axis = el().w(w).h(18.0).shrink(0.0);
-
-        if n > 0 {
-            let col_w = inner_w / n as f32;
-            let bar_w = (col_w * 0.44).clamp(10.0, 34.0);
-
-            for (i, pt) in self.points.iter().enumerate() {
-                let col_left = pad_x + i as f32 * col_w;
-                let cx_i = col_left + col_w * 0.5;
-                let is_act = active_idx == Some(i);
-
-                let bar_frac = (pt.bar_value / max_bar).clamp(0.0, 1.0) as f32;
-                let bar_h = (bar_frac * inner_h).max(if pt.bar_value > 0.0 { 3.0 } else { 0.0 });
-                let bar_top = baseline_y - bar_h;
-
-                let line_norm =
-                    ((pt.line_value - line_min) / (line_max - line_min)).clamp(0.0, 1.0) as f32;
-                let line_y = pad_top + (1.0 - line_norm) * inner_h;
-                line_pts.push(Point::new(cx_i, line_y));
-
-                // Interactive hit column behind bar
-                let mut hit = el()
-                    .key(format!("{k}:col{i}"))
-                    .role(Role::Button)
-                    .press(t, Press::Standard)
-                    .label(format!(
-                        "{}: {}{}, {}{}",
-                        pt.label,
-                        fmt_compact(pt.bar_value),
-                        self.bar_unit,
-                        fmt_compact(pt.line_value),
-                        self.line_unit
-                    ))
-                    .selected(is_act)
-                    .absolute()
-                    .left(col_left + 1.0)
-                    .top(pad_top - 4.0)
-                    .size((col_w - 2.0).max(8.0), inner_h + 8.0)
-                    .radius(t.radii.small)
-                    .fill(if is_act {
-                        selected_fill(t)
-                    } else {
-                        Color::TRANSPARENT
-                    })
-                    .hover_fill(if is_act { hover_selected(t) } else { hover(t) })
-                    .animate(quick(t));
-                if let Some(ref on_h) = self.on_hover {
-                    let f = Rc::clone(on_h);
-                    hit = hit.on_hover_with(move |s, a, over| {
-                        if over {
-                            f(s, a, Some(i));
-                        }
-                    });
-                }
-                if let Some(ref on_sel) = self.on_select {
-                    let f = Rc::clone(on_sel);
-                    hit = hit.on_press_with(move |s, a| f(s, a, i));
-                }
-                plot = plot.child(pressable(t, hit, false));
-
-                // Primary bar
-                let bar_alpha = if is_act {
-                    if dark { 0.88 } else { 0.85 }
-                } else if dark {
-                    0.46
-                } else {
-                    0.38
-                };
-                plot = plot.child(
-                    el().key(format!("{k}:bar{i}"))
-                        .absolute()
-                        .left(cx_i - bar_w * 0.5)
-                        .top(bar_top)
-                        .size(bar_w, bar_h)
-                        .radius(t.radii.small)
-                        .fill(bar_col.with_alpha(bar_alpha))
-                        .border(1.0, bar_col.with_alpha(if is_act { 0.95 } else { 0.55 }))
-                        .a11y_hidden(true)
-                        .animate(gentle(t)),
-                );
-
-                // Aligned X-axis label directly below column
-                x_axis = x_axis.child(
-                    row()
-                        .absolute()
-                        .left(col_left)
-                        .top(0.0)
-                        .w(col_w)
-                        .h(18.0)
-                        .center()
-                        .child(
-                            text(pt.label.clone())
-                                .family(Family::Mono)
-                                .font_size(t.text.xs.size)
-                                .weight(if is_act {
-                                    t.text.weight.semibold
-                                } else {
-                                    t.text.weight.regular
-                                })
-                                .color(if is_act { c.text_strong } else { c.text_muted })
-                                .wrap(false),
-                        ),
-                );
-            }
-
-            // Overlaid GPU vector curve
-            if line_pts.len() >= 2 {
-                let curve = smooth_rounded_path(&line_pts, 8.0);
-                plot = plot.child(
-                    path(curve)
-                        .view_box(view)
-                        .size(w, h)
-                        .absolute()
-                        .left(0.0)
-                        .top(0.0)
-                        .path_stroke(line_col, 2.0)
-                        .stroke_cap(Cap::Round)
-                        .stroke_join(Join::Round)
-                        .a11y_hidden(true),
-                );
-            }
-
-            // Circular markers on curve
-            for (i, &pt) in line_pts.iter().enumerate() {
-                let is_act = active_idx == Some(i);
-                let d = if is_act { 9.0 } else { 6.5 };
-                plot = plot.child(
-                    el().key(format!("{k}:dot{i}"))
-                        .absolute()
-                        .left(pt.x - d * 0.5)
-                        .top(pt.y - d * 0.5)
-                        .size(d, d)
-                        .radius(d * 0.5)
-                        .fill(c.raised)
-                        .border(if is_act { 2.2 } else { 1.75 }, line_col)
-                        .a11y_hidden(true)
-                        .animate(slip_spring()),
-                );
-            }
+        let mut chart = LineChart::new(self.key, self.label, [bars, line])
+            .x_labels(self.points.into_iter().map(|p| p.label))
+            .bands(true)
+            .active(self.active);
+        chart.base = self.base;
+        if let Some(h) = self.height {
+            chart = chart.height(h);
         }
-
-        if let Some(on_h) = self.on_hover {
-            plot = plot.on_hover_with(move |s, a, over| {
-                if !over {
-                    on_h(s, a, None);
-                }
-            });
+        if let Some(f) = self.on_hover {
+            chart = chart.on_hover(move |s, a, i| f(s, a, i));
         }
-
-        let no_data = self.points.is_empty();
-        self.base.frame(
-            cx,
-            self.key,
-            self.label,
-            Role::Group,
-            no_data,
-            h,
-            move || {
-                col().w_full().gap(t.spacing.s2).child(header).child(
-                    col()
-                        .w_full()
-                        .align(Align::Center)
-                        .gap(4.0)
-                        .child(plot)
-                        .child(x_axis),
-                )
-            },
-        )
+        if let Some(f) = self.on_select {
+            chart = chart.on_select(move |s, a, i| f(s, a, i));
+        }
+        chart.build(cx)
     }
 }
 
@@ -1364,23 +1112,6 @@ mod tests {
         let first_area = f64::from(rects[0].1.w) * f64::from(rects[0].1.h);
         let ratio = first_area / expected_area;
         assert!((ratio - 0.4).abs() < 1e-3, "ratio={ratio}");
-    }
-
-    #[test]
-    fn line_bar_bounds_guards_non_finite_and_flat_series() {
-        let pts = [
-            LineBarPoint::new("A", f64::NAN, f64::INFINITY),
-            LineBarPoint::new("B", -10.0, 5.0),
-            LineBarPoint::new("C", 120.0, 5.0),
-        ];
-        let (max_bar, min_line, max_line) = line_bar_bounds(&pts);
-        assert_eq!(max_bar, 120.0);
-        assert!(max_line > min_line);
-        assert!(min_line.is_finite() && max_line.is_finite());
-
-        let (empty_bar, e_min, e_max) = line_bar_bounds(&[]);
-        assert_eq!(empty_bar, 1.0);
-        assert_eq!((e_min, e_max), (0.0, 1.0));
     }
 
     #[test]
