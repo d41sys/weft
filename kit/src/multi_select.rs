@@ -338,7 +338,7 @@ impl<S: 'static> MultiSelect<S> {
             });
         }
 
-        let mut list = col().w_full().max_h(210.0).scroll_y();
+        let mut list = col().w_full().max_h(210.0).scroll_y().hover_group();
         if filtered.is_empty() {
             list = list.child(
                 row().w_full().pad(10.0).center().child(

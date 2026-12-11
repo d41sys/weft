@@ -336,7 +336,7 @@ impl<S: 'static> Sidebar<S> {
             }
             body = body.child(expand_body(sec_wrap, sec_rows, t));
         }
-        body = body.arrow_nav(Nav::Vertical);
+        body = body.arrow_nav(Nav::Vertical).hover_group();
         if let (Some(get), Some(_), false) = (get, &self.on_rename, rail) {
             let field = format!("{key}:rename");
             body = body.on_key_with(move |s, a: &mut Act, ev: &KeyEvent| {
@@ -439,6 +439,10 @@ impl<S: 'static> Sidebar<S> {
             .pressed_fill(held(t))
             .animate(quick(t))
             .cursor(weft::Cursor::Pointer);
+        if on {
+            // The sidebar's one light: the row under the pointer or the keyboard takes it.
+            item = item.yield_fill(Color::TRANSPARENT);
+        }
         if let Some(g) = r.icon {
             item = item.child(
                 icon(g)

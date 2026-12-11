@@ -237,11 +237,13 @@ pub fn dropdown(s: &App, cx: &Cx) -> El<App> {
                 .check(m.checks[i])
                 .in_menu(true)
                 .focusable(true)
-                .highlighted(cx.is_focused(&key))
+                // The panel's one light follows the pointer and the keyboard; the arrow keys go
+                // on from the row the pointer is on, and the view does not read the focus.
                 .on_hover(move |_, a, over| {
                     if over {
                         a.focus(hover_key.as_str());
                     }
+                    a.view_unchanged();
                 })
                 .on_press(move |s: &mut App, _| st(s).checks[i] = !st(s).checks[i])
                 .build(cx)

@@ -251,7 +251,8 @@ impl<S: 'static> ToggleGroup<S> {
             .label(self.label)
             .align(Align::Center)
             .shrink(0.0)
-            .arrow_nav(Nav::Horizontal);
+            .arrow_nav(Nav::Horizontal)
+            .hover_group();
         if !attached {
             strip = strip.gap(t.spacing.s1);
         }

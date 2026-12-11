@@ -452,7 +452,7 @@ impl<S: 'static> Suggest<S> {
                 .font_size(t.text.select)
                 .color(t.colors.text_muted)
         } else {
-            let (hits, take, emit) = (Rc::clone(&hits), Rc::clone(&take), emit.clone());
+            let (hits, take) = (Rc::clone(&hits), Rc::clone(&take));
             let row_key = list_key.clone();
             list(
                 list_key.clone(),
@@ -462,7 +462,7 @@ impl<S: 'static> Suggest<S> {
                     move |i| format!("{row_key}:{i}")
                 },
                 move |_: &S, cx: &Cx, i| {
-                    suggestion_row(cx, &hits[i], i, i == active, &row_key, &take, &emit)
+                    suggestion_row(cx, &hits[i], i, i == active, &row_key, &take)
                 },
             )
             .estimate(|_| ROW_H)
@@ -507,7 +507,6 @@ fn suggestion_row<S: 'static>(
     lit: bool,
     list_key: &str,
     take: &Handler<S, usize>,
-    emit: &Option<Handler<S, SuggestEvent>>,
 ) -> El<S> {
     let name = match &hit.item.detail {
         Some(d) => format!("{}, {d}", hit.item.label),
@@ -524,14 +523,8 @@ fn suggestion_row<S: 'static>(
     if let Some(d) = &hit.item.detail {
         item = item.hint(d.clone());
     }
-    if let Some(h) = emit {
-        let over = Rc::clone(h);
-        item = item.on_hover(move |s, a, on| {
-            if on {
-                over(s, a, SuggestEvent::Active(i));
-            }
-        });
-    }
+    // The pointer lights the row it is on through the panel's one light; the row of the arrow
+    // keys stays where it is, and the light goes back to it.
     let pick = Rc::clone(take);
     item.on_press(move |s, a| pick(s, a, i))
         .build(cx)

@@ -256,7 +256,9 @@ fn menu_panel<S: 'static>(
         let ikey = format!("{prefix}:{i}");
         let sub_key = format!("{ikey}:sub");
         let has_sub = submenu.is_some();
-        let lit = cx.is_focused(&ikey) || (has_sub && cx.focus_within(&sub_key));
+        // The row whose submenu holds the focus keeps the light at rest; the row under the
+        // pointer or the keyboard takes it through the panel's one light.
+        let lit = has_sub && cx.focus_within(&sub_key);
         let name = match &tag {
             Some(b) => cx.format(
                 weft::strings::key::LABEL_STATUS,

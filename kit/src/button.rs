@@ -333,6 +333,11 @@ impl<S: 'static> Parts<S> {
         };
         if let Some(on) = self.selected {
             b = b.checked(on);
+            if on && self.variant != ButtonVariant::Primary {
+                // In a bar that holds one light (`El::hover_group`), the button under the
+                // pointer or the keyboard takes it, and this one shows as it does when off.
+                b = b.yield_fill(self::skin(t, self.variant, self.danger).fill);
+            }
         }
         if let Some(open) = self.expanded {
             b = b.expanded(open);

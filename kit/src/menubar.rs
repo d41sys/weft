@@ -129,6 +129,7 @@ impl<S: 'static> Menubar<S> {
                 .key(self.key.clone())
                 .role(Role::Toolbar)
                 .label("Menu bar")
+                .hover_group()
                 .h(bar_h)
                 .shrink(0.0)
                 .align(Align::Center)
@@ -153,7 +154,9 @@ impl<S: 'static> Menubar<S> {
                 .has_popup(Popup::Menu)
                 .expanded(is_open);
             if is_open {
-                trig = trig.fill(selected_fill(t));
+                trig = trig
+                    .fill(selected_fill(t))
+                    .yield_fill(weft::Color::TRANSPARENT);
             }
             if let Some(get) = self.get {
                 trig = trig.on_hover_with(move |s, _, on| {

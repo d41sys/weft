@@ -209,13 +209,14 @@ impl<S: 'static> Select<S> {
                     Entry::Option { label, disabled } => {
                         let okey = format!("{list_key}:{i}");
                         let is_selected = selected_entry == Some(i);
-                        let is_focused = cx.is_focused(&okey);
+                        // The chosen option has the list's one light at rest; the row under the
+                        // pointer or the keyboard takes it while it is there.
                         let mut item = OptionRow::new(okey.as_str(), label.clone())
                             .selected(is_selected)
                             .check(is_selected)
                             .lead_slot(true)
                             .in_menu(true)
-                            .highlighted(is_focused)
+                            .highlighted(is_selected)
                             .focusable(true)
                             .disabled(*disabled);
                         if !*disabled {
@@ -225,9 +226,12 @@ impl<S: 'static> Select<S> {
                             let hover_key = okey.clone();
                             item = item
                                 .on_hover(move |_, a, over| {
+                                    // The arrow keys go on from the row the pointer is on; the
+                                    // view does not read where the focus is.
                                     if over {
                                         a.focus(hover_key.as_str());
                                     }
+                                    a.view_unchanged();
                                 })
                                 .on_press(move |s, _| {
                                     close(s, false);

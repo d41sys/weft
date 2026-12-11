@@ -1083,7 +1083,10 @@ impl<S: 'static> Shared<S> {
             line = line.busy(true);
         }
         if highlighted {
-            line = line.fill(selected_fill(t));
+            // The tree's one light: the row under the pointer or the keyboard takes it.
+            line = line
+                .fill(selected_fill(t))
+                .yield_fill(weft::Color::TRANSPARENT);
         }
         // The disclosure triangle, or a spinner while the children come, or room for one.
         let slot = if loading {
@@ -1411,6 +1414,7 @@ impl<S: 'static> Tree<S> {
         .role(Role::Tree)
         .vertical(true)
         .label(self.label)
+        .hover_group()
         .estimate(move |_| row_h)
         .scroll_y()
         .focusable()

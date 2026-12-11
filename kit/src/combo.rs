@@ -323,16 +323,12 @@ impl<S: 'static> Combobox<S> {
                     .selected(lit)
                     .highlighted(lit)
                     .in_menu(true);
+                // The pointer lights the row it is on through the panel's one light and leaves
+                // the row of the arrow keys where it is, so the light goes back to it.
                 if let Some(h) = &h {
-                    let (pick, over) = (Rc::clone(h), Rc::clone(h));
+                    let pick = Rc::clone(h);
                     let label = label.clone();
-                    item = item
-                        .on_hover(move |s, a, on| {
-                            if on {
-                                over(s, a, ComboEvent::Highlight(pos));
-                            }
-                        })
-                        .on_press(move |s, a| pick(s, a, ComboEvent::Choose(label.clone())));
+                    item = item.on_press(move |s, a| pick(s, a, ComboEvent::Choose(label.clone())));
                 }
                 let item = item.build(cx);
                 rows.push(item);
