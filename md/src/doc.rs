@@ -616,7 +616,11 @@ impl<S> Markdown<S> {
                     .rfind('\n')
                     .map_or(0, |p| p + 1)
                     .min(tail.len());
-                if shift > 0 && max_end[split] <= shift && min_start >= shift {
+                // `min_start` only falls as `split` does, so no later split has a line boundary.
+                if shift == 0 {
+                    break;
+                }
+                if max_end[split] <= shift && min_start >= shift {
                     found = (split, shift);
                     break;
                 }

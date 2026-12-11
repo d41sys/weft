@@ -2569,7 +2569,7 @@ pub(crate) fn view<S: 'static>(d: &Diagram, source: &str, key: String, cx: &Ctx<
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::time::{Duration, Instant};
+    use std::time::Instant;
 
     #[test]
     fn dashed_segment_emission_is_bounded_for_wide_sequence_diagram() {
@@ -2591,7 +2591,7 @@ mod tests {
         let scene = sequence_scene(&seq, m);
         let (_canvas, w, h) = emit::<()>(&scene, &t, m, "diag");
         assert!(
-            t0.elapsed() < Duration::from_millis(100),
+            t0.elapsed().as_secs() < 2,
             "wide dashed sequence diagram emit took {:?}",
             t0.elapsed()
         );

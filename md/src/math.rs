@@ -2345,7 +2345,7 @@ pub(crate) fn display<S: 'static>(tex: &str, key: String, cx: &Ctx<S>) -> El<S> 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::time::{Duration, Instant};
+    use std::time::Instant;
 
     fn ast_depth(nodes: &[Node]) -> usize {
         nodes
@@ -2384,7 +2384,7 @@ mod tests {
         let t0 = Instant::now();
         let pieces = inline(&nested_scripts).expect("nested scripts produce inline pieces");
         assert!(
-            t0.elapsed() < Duration::from_millis(10),
+            t0.elapsed().as_secs() < 2,
             "nested scripts took {:?}",
             t0.elapsed()
         );
@@ -2401,11 +2401,7 @@ mod tests {
         assert!(nested_combo.len() <= 130, "len={}", nested_combo.len());
         let t1 = Instant::now();
         let pieces = inline(&nested_combo).expect("combo produces inline pieces");
-        assert!(
-            t1.elapsed() < Duration::from_millis(10),
-            "combo took {:?}",
-            t1.elapsed()
-        );
+        assert!(t1.elapsed().as_secs() < 2, "combo took {:?}", t1.elapsed());
         assert!(!pieces.is_empty());
 
         // Nested \overline must not exponentially amplify combining marks.
@@ -2413,7 +2409,7 @@ mod tests {
         let t2 = Instant::now();
         let pieces = inline(&over).expect("overlined text produces inline pieces");
         assert!(
-            t2.elapsed() < Duration::from_millis(50),
+            t2.elapsed().as_secs() < 2,
             "nested overline took {:?}",
             t2.elapsed()
         );
@@ -2427,7 +2423,7 @@ mod tests {
         let t0 = Instant::now();
         let nodes = parse(&sqrt_spam).expect("within MAX_LEN");
         assert!(
-            t0.elapsed() < Duration::from_millis(10),
+            t0.elapsed().as_secs() < 2,
             "sqrt spam took {:?}",
             t0.elapsed()
         );

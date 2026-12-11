@@ -19,8 +19,9 @@ const BUNDLED: &[u8] = include_bytes!("../../fonts/Inter-subset.ttf");
 /// Largest cache of resolved styles before it is dropped wholesale.
 const RESOLVED_CAP: usize = 1024;
 
-/// Largest cache of character fallbacks before it is dropped wholesale.
-const FALLBACK_CAP: usize = 4096;
+/// Largest cache of character fallbacks before it is dropped wholesale: room for the
+/// characters of a long CJK document.
+const FALLBACK_CAP: usize = 65_536;
 
 /// Horizontal slope of synthetic oblique (fonts without a real italic).
 pub(crate) const OBLIQUE_SKEW: f32 = 0.25;
@@ -79,6 +80,8 @@ pub(crate) struct Face {
     name: String,
     family: String,
     units_per_em: f32,
+    /// The largest glyph edge in ems, from the font's bounding box; infinite when unknown.
+    pub(crate) extent_em: f32,
     unit: UnitMetrics,
 }
 
@@ -481,6 +484,18 @@ impl Fonts {
             || tables.sbix.is_some()
             || tables.cbdt.is_some()
             || tables.svg.is_some();
+        // The largest glyph edge in ems, from the font's bounding box (slanted when oblique);
+        // infinite when the font gives no box, so the rasterizer measures every glyph.
+        let bbox = hb.global_bounding_box();
+        let (bw, bh) = (
+            f32::from(bbox.x_max) - f32::from(bbox.x_min),
+            f32::from(bbox.y_max) - f32::from(bbox.y_min),
+        );
+        let extent_em = if bw > 0.0 && bh > 0.0 {
+            (bw + if oblique { OBLIQUE_SKEW * bh } else { 0.0 }).max(bh) / upem
+        } else {
+            f32::INFINITY
+        };
         let swash_font = swash::FontRef::from_index((*data).as_ref(), info.index as usize)?;
         let name = info.post_script_name.clone();
         let family = info
@@ -500,6 +515,7 @@ impl Fonts {
             name,
             family,
             units_per_em: upem,
+            extent_em,
             unit,
         });
         self.face_index.insert(key, index);
@@ -642,9 +658,8 @@ mod tests {
         let mut prev_len = 0;
 
         for i in 0..(FALLBACK_CAP + 64) {
-            let c = char::from_u32(0xE000 + (i as u32) % 6400).unwrap();
-            let weight = if i < 6400 { 400 } else { 700 };
-            let _ = fonts.fallback(c, weight, false, false);
+            let c = char::from_u32(0x1_0000 + i as u32).unwrap();
+            let _ = fonts.fallback(c, 400, false, false);
             let len = fonts.fallbacks.len();
             assert!(
                 len <= FALLBACK_CAP,

@@ -79,7 +79,13 @@ pub(crate) fn rasterize(
     let transform = face
         .oblique
         .then(|| Transform::skew(Angle::from_radians(OBLIQUE_SKEW.atan()), Angle::ZERO));
-    if !source_within_limit(swash_font, &mut scaler, key.id, size, face.color, transform) {
+    // Scaling an outline to measure it costs as much as the render does, so it is only done
+    // when the face's bounding box at this size could pass `MAX_EDGE` (with room for font
+    // variations), or for colour faces, whose bitmaps the box does not bound.
+    let may_overflow = face.color || size * face.extent_em * 2.0 > MAX_EDGE as f32;
+    if may_overflow
+        && !source_within_limit(swash_font, &mut scaler, key.id, size, face.color, transform)
+    {
         return None;
     }
 
