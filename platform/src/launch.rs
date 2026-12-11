@@ -186,7 +186,8 @@ fn windows_scheme_command(exe: &std::path::Path) -> Result<String, String> {
 /// Makes this application the one the system opens links of `scheme` with, where the program can
 /// say so itself: Windows (the current user's registry) and Linux (a desktop entry and
 /// `xdg-mime`). `exe` is what runs, `id` names the entry. On macOS a scheme is claimed in the
-/// bundle's `Info.plist` (`CFBundleURLTypes`) and `Err` says so; a page has none.
+/// bundle's `Info.plist` (`CFBundleURLTypes`): `Ok` when the running bundle's has it, else `Err`
+/// says so; a page has none.
 pub fn claim_scheme(id: &str, scheme: &str, exe: &std::path::Path) -> Result<(), String> {
     crate::login::check_id(id)?;
     check_scheme(scheme)?;
@@ -228,7 +229,7 @@ pub(crate) fn desktop_entry(
 mod imp {
     use objc2::runtime::{AnyObject, Sel};
     use objc2::sel;
-    use objc2_foundation::{NSArray, NSString, NSURL};
+    use objc2_foundation::{NSArray, NSBundle, NSDictionary, NSString, NSURL};
 
     use super::{OpenTarget, deliver};
     use crate::delegate::{self, Method};
@@ -304,10 +305,35 @@ mod imp {
         ]);
     }
 
+    /// A program cannot claim a scheme on macOS: the `Info.plist` of its bundle does, and this
+    /// says whether it has.
     pub(super) fn claim_scheme(_: &str, scheme: &str, _: &std::path::Path) -> Result<(), String> {
-        Err(format!(
-            "a link scheme is claimed in the bundle's Info.plist (CFBundleURLTypes, `{scheme}`)"
-        ))
+        let bundle = NSBundle::mainBundle();
+        let claimed = bundle
+            .objectForInfoDictionaryKey(&NSString::from_str("CFBundleURLTypes"))
+            .and_then(|types| types.downcast::<NSArray>().ok())
+            .is_some_and(|types| {
+                types.iter().any(|kind| {
+                    kind.downcast_ref::<NSDictionary>()
+                        .and_then(|kind| {
+                            kind.objectForKey(&NSString::from_str("CFBundleURLSchemes"))
+                        })
+                        .and_then(|schemes| schemes.downcast::<NSArray>().ok())
+                        .is_some_and(|schemes| {
+                            schemes.iter().any(|s| {
+                                s.downcast_ref::<NSString>()
+                                    .is_some_and(|s| s.to_string().eq_ignore_ascii_case(scheme))
+                            })
+                        })
+                })
+            });
+        if claimed {
+            Ok(())
+        } else {
+            Err(format!(
+                "a link scheme is claimed in the bundle's Info.plist (CFBundleURLTypes, `{scheme}`)"
+            ))
+        }
     }
 }
 

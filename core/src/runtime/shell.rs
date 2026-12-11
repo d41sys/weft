@@ -252,8 +252,8 @@ impl RuntimeCore {
     /// Makes the application the one the system opens links of `scheme` with (`notes:` for
     /// `notes:new`): Windows writes the registry, other desktops a desktop entry, and macOS
     /// needs the scheme in the application's `Info.plist`, which a program cannot add to itself
-    /// (`Err` says so). A link of the scheme in the arguments of a launch is a link for
-    /// `on_open`.
+    /// (`Err` says when the bundle's has not got it). A link of the scheme in the arguments of a
+    /// launch is a link for `on_open`.
     pub fn claim_scheme(&mut self, scheme: &str) -> Result<(), String> {
         self.claim_scheme_with(scheme, weft_platform::launch::claim_scheme)
     }
@@ -839,13 +839,56 @@ fn normalize_scheme(raw: &str) -> Result<String, String> {
 
 #[cfg(test)]
 mod tests {
-    use crate::{Cx, El, Runtime, col};
+    use crate::{Cx, El, OpenTarget, Runtime, col};
 
     fn headless() -> Runtime<()> {
         fn view(_: &(), _: &Cx) -> El<()> {
             col()
         }
         Runtime::new((), view, (200.0, 120.0), 1.0, false)
+    }
+
+    /// A copy of the app that claims `notes` and keeps one running copy, as a launch makes it.
+    fn launched(id: &str) -> Runtime<Vec<OpenTarget>> {
+        fn view(_: &Vec<OpenTarget>, _: &Cx) -> El<Vec<OpenTarget>> {
+            col()
+        }
+        let mut rt = Runtime::new(Vec::new(), view, (200.0, 120.0), 1.0, false);
+        rt.core.shell.app_id = Some(id.into());
+        rt.single_instance();
+        rt.claim_scheme("notes").unwrap();
+        rt.on_open(|s: &mut Vec<OpenTarget>, _, t| s.push(t.clone()));
+        rt
+    }
+
+    #[test]
+    fn a_second_launch_hands_its_links_to_the_first_and_ends() {
+        let id = format!("dev.weft.test.handoff-{}", std::process::id());
+        let mut first = launched(&id);
+        assert!(first.core.start_shell(&["notes://first".into()]));
+        first.frame();
+        assert_eq!(first.state(), &[OpenTarget::Url("notes://first".into())]);
+
+        let mut second = launched(&id);
+        assert!(
+            !second
+                .core
+                .start_shell(&["notes://second".into(), "--dark".into()])
+        );
+        let until = std::time::Instant::now() + std::time::Duration::from_secs(3);
+        while first.state().len() < 2 && std::time::Instant::now() < until {
+            std::thread::sleep(std::time::Duration::from_millis(10));
+            first.frame();
+        }
+        assert_eq!(
+            first.state(),
+            &[
+                OpenTarget::Url("notes://first".into()),
+                OpenTarget::Url("notes://second".into())
+            ]
+        );
+        second.frame();
+        assert!(second.state().is_empty(), "the second copy keeps nothing");
     }
 
     #[test]

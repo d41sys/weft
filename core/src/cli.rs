@@ -21,7 +21,9 @@
 //! - `--theme file` reads the tokens and values of a theme file (see `Runtime::watch_theme_file`);
 //!   in a debug build a window applies each change saved to it, with no rebuild.
 //!
-//! With none of `--snap`, `--tree` and `--script` the example opens a window.
+//! With none of `--snap`, `--tree` and `--script` the example opens a window. An argument that is
+//! not an option (it does not begin with `-`) is a link or a file the launch hands the app, which
+//! a window's launch gives to `on_open` (see `Runtime::claim_scheme`).
 
 use std::path::{Path, PathBuf};
 
@@ -122,6 +124,8 @@ impl Args {
                 "--trace" => out.trace = Some(PathBuf::from(value("--trace")?)),
                 "--film" => out.film = Some(PathBuf::from(value("--film")?)),
                 "--theme" => out.theme = Some(PathBuf::from(value("--theme")?)),
+                // A link or a file: the window's launch reads it for `on_open` itself.
+                other if !other.starts_with('-') => {}
                 other => return Err(format!("unknown argument `{other}`")),
             }
         }
@@ -276,10 +280,23 @@ mod tests {
     }
 
     #[test]
+    fn leaves_links_and_files_to_the_launch() {
+        let a = parse(&["notes://new", "--dark", "draft.txt"]).unwrap();
+        assert_eq!(
+            a,
+            Args {
+                dark: true,
+                ..Args::default()
+            }
+        );
+    }
+
+    #[test]
     fn rejects_what_it_does_not_know() {
         assert!(parse(&["--size", "640"]).is_err());
         assert!(parse(&["--snap"]).is_err());
         assert!(parse(&["--bogus"]).is_err());
+        assert!(parse(&["-x"]).is_err());
         assert!(parse(&["--scale", "0"]).is_err());
         assert!(parse(&["--script"]).is_err());
         assert!(parse(&["--trace"]).is_err());
