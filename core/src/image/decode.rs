@@ -354,14 +354,10 @@ fn decode_gif(bytes: &[u8], want: u32, budget: u64) -> Result<Decoded, String> {
         }
         match f.dispose {
             gif::DisposalMethod::Background => {
-                if on_canvas && cols > 0 {
-                    let len = cols * 4;
-                    for y in 0..rows {
-                        let from = ((top + y) * cw + left) * 4;
-                        if let Some(row) = canvas.get_mut(from..from + len) {
-                            row.fill(0);
-                        }
-                    }
+                let len = cols * 4;
+                for y in 0..rows {
+                    let from = ((top + y) * cw + left) * 4;
+                    canvas[from..from + len].fill(0);
                 }
             }
             gif::DisposalMethod::Previous => {
@@ -510,10 +506,8 @@ pub(crate) fn reduce(w: u32, h: u32, rgba: Vec<u8>, want: u32) -> (u32, u32, Vec
                 count += (x1 - x0) as u64;
             }
             let to = (y * nw_usize + x) * 4;
-            if count > 0 {
-                for c in 0..4 {
-                    out[to + c] = (sum[c] / count) as u8;
-                }
+            for c in 0..4 {
+                out[to + c] = (sum[c] / count) as u8;
             }
         }
     }
