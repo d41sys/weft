@@ -1,7 +1,7 @@
-//! A view nested far deeper than anything sensible is laid out, drawn and dropped on a thread
-//! with a small stack (a test thread has 2 MB). Every pass that goes down the tree must cost a
-//! small frame for each level, in a debug build too, where the frame holds a copy of everything
-//! a function makes.
+//! A view nested far deeper than anything sensible is laid out, drawn, read out to an
+//! accessibility tool and dropped on a thread with a small stack (a test thread has 2 MB).
+//! Every pass that goes down the tree must cost a small frame for each level, in a debug build
+//! too, where the frame holds a copy of everything a function makes.
 
 use weft_core::{Cx, El, Runtime, col, el, text};
 
@@ -41,18 +41,22 @@ fn on_small_stack(f: impl FnOnce() + Send + 'static) {
 const LEVELS: usize = 200;
 
 #[test]
-fn a_tree_three_times_as_deep_as_markdown_makes_is_built_laid_out_drawn_and_dropped() {
+fn a_tree_three_times_as_deep_as_markdown_makes_is_built_laid_out_drawn_read_out_and_dropped() {
     on_small_stack(|| {
         let mut rt = Runtime::new(Nest(LEVELS), view, (400.0, 300.0), 1.0, false);
         let _ = rt.frame();
         assert!(rt.rect_of("words").is_some());
         let tree = rt.tree();
         assert!(tree.to_string().contains(&format!("level-{}", LEVELS - 1)));
+        // The accessibility tree goes down every level too, whole and then as a change.
+        assert!(!rt.a11y_tree_update().nodes.is_empty());
         // Built again over the nodes it has (matched by key), a little shallower and then much so.
         rt.update(|s, _| s.0 = LEVELS - 10);
         let _ = rt.frame();
+        let _ = rt.a11y_update();
         rt.update(|s, _| s.0 = 20);
         let _ = rt.frame();
+        let _ = rt.a11y_update();
         assert!(rt.rect_of(&format!("level-{}", LEVELS - 1)).is_none());
     });
 }
