@@ -161,7 +161,7 @@ impl Page {
                 "A reply that arrives in pieces: only its last block is parsed and shaped again."
             }
             Page::Selection => {
-                "Drag over a conversation, double-click a word, copy as text or as Markdown."
+                "Drag over a conversation, browse with the caret, copy as text or as Markdown."
             }
             Page::TextFields => {
                 "Fields of one line and of many, a placeholder, read-only and disabled, a message box."
@@ -228,8 +228,11 @@ pub(crate) struct Gallery {
     pub note_marks: Vec<weft::Mark>,
     pub note_log: String,
     pub area: String,
-    /// Files: the picture that is previewed.
+    /// Files: the pictures that are previewed across supported formats.
     pub swatch: weft::Picture,
+    pub jpeg_sample: weft::Picture,
+    pub gif_sample: weft::Picture,
+    pub webp_sample: weft::Picture,
     /// Motion: where the balls are, the rows of the list, and the app's own wish for less
     /// movement (the system's reaches the view through `Cx`).
     pub far: bool,
@@ -263,8 +266,9 @@ pub(crate) struct Gallery {
     /// Streaming: the reply so far, and how many of its pieces have come.
     pub stream: Markdown<Gallery>,
     pub sent: usize,
-    /// Selection: the bot's reply in a short conversation.
+    /// Selection: the bot's reply in a short conversation, and whether caret browsing is on.
     pub chat: Markdown<Gallery>,
+    pub caret_browsing: bool,
     /// Text fields: what each holds, and the messages sent.
     pub name: String,
     pub greeting: Option<String>,
@@ -366,6 +370,11 @@ impl Gallery {
             note_log: "Nothing pressed yet.".into(),
             area: String::new(),
             swatch: weft::Picture::from_bytes(include_bytes!("../assets/swatch.png").to_vec()),
+            jpeg_sample: weft::Picture::from_bytes(include_bytes!("../assets/swatch.jpg").to_vec()),
+            gif_sample: weft::Picture::from_bytes(include_bytes!("../assets/swatch.gif").to_vec()),
+            webp_sample: weft::Picture::from_bytes(
+                include_bytes!("../assets/swatch.webp").to_vec(),
+            ),
             far: false,
             rows: vec![1, 2, 3],
             next_row: 4,
@@ -456,6 +465,7 @@ impl Gallery {
                 reply.set(pages::CHAT_REPLY);
                 reply
             },
+            caret_browsing: false,
             name: String::new(),
             greeting: None,
             short: String::new(),
