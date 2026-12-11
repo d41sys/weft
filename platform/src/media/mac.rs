@@ -480,8 +480,9 @@ struct Video {
     caption: Arc<Mutex<Option<String>>>,
     playing: bool,
     ended: bool,
-    /// A seek asks for the frame at the new place even when the player is paused.
-    seeked: bool,
+    /// Monotonic counter of seeks started; a seek is in flight while `seek_done < seek_gen`.
+    seek_gen: u64,
+    seek_done: Arc<AtomicU64>,
     sized: Option<(u32, u32)>,
     options_read: bool,
     _file: Option<TempFile>,
@@ -535,11 +536,36 @@ impl Video {
                 caption,
                 playing: false,
                 ended: false,
-                seeked: true,
+                seek_gen: 0,
+                seek_done: Arc::new(AtomicU64::new(0)),
                 sized: None,
                 options_read: false,
                 _file: file,
             })
+        }
+    }
+
+    fn seeking(&self) -> bool {
+        self.seek_done.load(Ordering::Acquire) < self.seek_gen
+    }
+
+    fn start_seek(&mut self, to: f64) {
+        self.seek_gen += 1;
+        let ticket = self.seek_gen;
+        let done = Arc::clone(&self.seek_done);
+        let block = RcBlock::new(move |_finished: Bool| {
+            done.fetch_max(ticket, Ordering::Release);
+        });
+        // SAFETY: `self.player` is a live `AVPlayer`; `at` produces valid `CMTime` values and
+        // `block` is copied by AVFoundation for asynchronous completion.
+        unsafe {
+            self.player
+                .seekToTime_toleranceBefore_toleranceAfter_completionHandler(
+                    at(to),
+                    at(0.0),
+                    at(0.0),
+                    &block,
+                );
         }
     }
 
@@ -581,17 +607,13 @@ impl Video {
 
 impl VideoDecoder for Video {
     fn play(&mut self, _: f64) {
-        // SAFETY: `self.player` is a live `AVPlayer` owned by this decoder.
-        unsafe {
-            if self.ended {
-                self.player
-                    .seekToTime_toleranceBefore_toleranceAfter(at(0.0), at(0.0), at(0.0));
-                self.ended = false;
-                self.seeked = true;
-            }
-            self.playing = true;
-            self.player.play();
+        if self.ended {
+            self.ended = false;
+            self.start_seek(0.0);
         }
+        self.playing = true;
+        // SAFETY: `self.player` is a live `AVPlayer` owned by this decoder.
+        unsafe { self.player.play() };
     }
 
     fn pause(&mut self, _: f64) {
@@ -602,13 +624,7 @@ impl VideoDecoder for Video {
 
     fn seek(&mut self, to: f64, _: f64) {
         self.ended = false;
-        self.seeked = true;
-        let pos = sanitize_seek(to);
-        // SAFETY: `self.player` is a live `AVPlayer`; `at` produces valid `CMTime` values.
-        unsafe {
-            self.player
-                .seekToTime_toleranceBefore_toleranceAfter(at(pos), at(0.0), at(0.0));
-        }
+        self.start_seek(sanitize_seek(to));
     }
 
     fn set_volume(&mut self, volume: f32) {
@@ -641,6 +657,7 @@ impl VideoDecoder for Video {
             }
             if self.playing
                 && self.ready()
+                && !self.seeking()
                 && self.player.rate() == 0.0
                 && duration.is_some_and(|d| position >= d - 0.05)
             {
@@ -671,7 +688,7 @@ impl VideoDecoder for Video {
         // SAFETY: `self.player` and `self.output` are live retained AVFoundation objects; null
         // `itemTimeForDisplay` is documented as optional.
         unsafe {
-            if !self.ready() {
+            if !self.ready() || self.seeking() {
                 return None;
             }
             let t = if self.playing && self.player.rate() != 0.0 {
@@ -680,13 +697,11 @@ impl VideoDecoder for Video {
                 self.player.currentTime()
             };
             if !self.output.hasNewPixelBufferForItemTime(t) {
-                self.seeked = false;
                 return None;
             }
             let buffer = self
                 .output
                 .copyPixelBufferForItemTime_itemTimeForDisplay(t, std::ptr::null_mut())?;
-            self.seeked = false;
             let (width, height) = checked_import_dims(
                 CVPixelBufferGetWidth(&buffer),
                 CVPixelBufferGetHeight(&buffer),
