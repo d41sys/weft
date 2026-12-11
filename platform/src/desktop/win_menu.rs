@@ -8,7 +8,7 @@ use muda::{CheckMenuItem, Menu as Bar, MenuEvent, MenuItem, PredefinedMenuItem, 
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use winit::window::Window;
 
-use crate::menu::{self, Chosen, Entry, Menu, MenuBar};
+use crate::menu::{self, Chosen, Entry, Menu, MenuBar, StandardTitles};
 
 struct State {
     /// The menu in the windows now.
@@ -31,7 +31,12 @@ pub(crate) fn on_chosen(chosen: Chosen) {
     })));
 }
 
-fn fill(into: &Submenu, menu: &Menu, app: &str) -> muda::Result<()> {
+fn fill(into: &Submenu, menu: &Menu, app: &str, titles: &StandardTitles) -> muda::Result<()> {
+    let active = if menu.standard_titles.is_empty() {
+        titles
+    } else {
+        &menu.standard_titles
+    };
     for entry in &menu.entries {
         match entry {
             Entry::Item(item) => {
@@ -49,7 +54,7 @@ fn fill(into: &Submenu, menu: &Menu, app: &str) -> muda::Result<()> {
                 }
             }
             Entry::Standard(s) if menu::host_does(*s) => {
-                let label = menu::label(&s.title(app), s.key().as_ref());
+                let label = menu::label(&active.title(*s, app), s.key().as_ref());
                 into.append(&MenuItem::with_id(menu::standard_id(*s), label, true, None))?;
             }
             Entry::Standard(_) => {}
@@ -57,7 +62,7 @@ fn fill(into: &Submenu, menu: &Menu, app: &str) -> muda::Result<()> {
             Entry::Separator => into.append(&PredefinedMenuItem::separator())?,
             Entry::Submenu(sub) => {
                 let child = Submenu::new(sub.title.replace('&', "&&"), true);
-                fill(&child, sub, app)?;
+                fill(&child, sub, app, active)?;
                 into.append(&child)?;
             }
         }
@@ -69,7 +74,7 @@ fn build(bar: &MenuBar) -> muda::Result<Bar> {
     let out = Bar::new();
     for menu in &bar.menus {
         let top = Submenu::new(menu.title.replace('&', "&&"), true);
-        fill(&top, menu, &bar.app)?;
+        fill(&top, menu, &bar.app, &bar.standard_titles)?;
         out.append(&top)?;
     }
     Ok(out)

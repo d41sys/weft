@@ -254,6 +254,57 @@ fn a_task_box_is_not_a_control_without_a_handler() {
     assert!(!rt.press_key("md/b1/i0/m"), "nothing to press");
 }
 
+#[test]
+fn task_checkbox_labels_follow_the_strings_catalog() {
+    let mut rt = from_text("- [x] Ship\n- [ ] Polish\n", 500.0);
+
+    // Default English labels from ENGINE_ENGLISH.
+    let tree = rt.tree();
+    let boxes = by_role(&tree, "checkbox");
+    assert_eq!(boxes.len(), 2);
+    assert_eq!(boxes[0]["label"], "done");
+    assert_eq!(boxes[1]["label"], "to do");
+    let items = by_role(&tree, "listitem");
+    assert_eq!(items[0]["label"], "done");
+    assert!(items[1]["label"].is_null());
+
+    // Switch to a non-English catalog (German) at runtime.
+    let de = weft::Strings::new()
+        .with_language("de")
+        .with(weft::strings::key::TASK_DONE, "erledigt")
+        .with(weft::strings::key::TASK_TODO, "offen");
+    rt.set_strings(de);
+
+    let tree = rt.tree();
+    let boxes = by_role(&tree, "checkbox");
+    assert_eq!(boxes[0]["label"], "erledigt");
+    assert_eq!(boxes[1]["label"], "offen");
+    let items = by_role(&tree, "listitem");
+    assert_eq!(items[0]["label"], "erledigt");
+    assert!(items[1]["label"].is_null());
+
+    // Verify the AccessKit semantic tree exposes the localized checkbox labels.
+    rt.set_a11y_active(true);
+    let update = rt.a11y_update().expect("initial a11y tree");
+    let a11y_checkboxes: Vec<&str> = update
+        .nodes
+        .iter()
+        .filter(|(_, n)| n.role() == accesskit::Role::CheckBox)
+        .filter_map(|(_, n)| n.label())
+        .collect();
+    assert_eq!(a11y_checkboxes, ["erledigt", "offen"]);
+
+    // Partial catalog: only TASK_DONE overridden, TASK_TODO falls back to English.
+    let partial = weft::Strings::new()
+        .with_language("vi")
+        .with(weft::strings::key::TASK_DONE, "đã xong");
+    rt.set_strings(partial);
+    let tree = rt.tree();
+    let boxes = by_role(&tree, "checkbox");
+    assert_eq!(boxes[0]["label"], "đã xong");
+    assert_eq!(boxes[1]["label"], "to do");
+}
+
 // ---- Link hover ----
 
 #[test]

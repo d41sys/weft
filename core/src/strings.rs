@@ -36,16 +36,42 @@ pub use weft_catalog::{Plural, plural_of};
 
 /// The keys of what the toolkit says, and what it says when the table has nothing for one.
 pub mod key {
-    /// Context menu label for cutting selected text.
+    /// Standard menu label for undoing the last edit.
+    pub const EDIT_UNDO: &str = "edit.undo";
+    /// Standard menu label for redoing the last undone edit.
+    pub const EDIT_REDO: &str = "edit.redo";
+    /// Context and standard menu label for cutting selected text.
     pub const EDIT_CUT: &str = "edit.cut";
-    /// Context menu label for copying selected text.
+    /// Context and standard menu label for copying selected text.
     pub const EDIT_COPY: &str = "edit.copy";
-    /// Context menu label for pasting clipboard text.
+    /// Context and standard menu label for pasting clipboard text.
     pub const EDIT_PASTE: &str = "edit.paste";
-    /// Context menu label for selecting all text in a field.
+    /// Context and standard menu label for selecting all text in a field.
     pub const EDIT_SELECT_ALL: &str = "edit.select_all";
     /// The name of the menu a text field opens on a secondary click.
     pub const FIELD_MENU: &str = "edit.menu";
+    /// Standard application menu label for opening the About panel (`{app}`).
+    pub const MENU_ABOUT: &str = "menu.about";
+    /// Standard application menu label for the system Services submenu.
+    pub const MENU_SERVICES: &str = "menu.services";
+    /// Standard application menu label for hiding the application (`{app}`).
+    pub const MENU_HIDE: &str = "menu.hide";
+    /// Standard application menu label for hiding other applications.
+    pub const MENU_HIDE_OTHERS: &str = "menu.hide_others";
+    /// Standard application menu label for showing all hidden applications.
+    pub const MENU_SHOW_ALL: &str = "menu.show_all";
+    /// Standard application menu label for quitting the application (`{app}`).
+    pub const MENU_QUIT: &str = "menu.quit";
+    /// Standard View menu label for toggling full-screen mode.
+    pub const MENU_ENTER_FULL_SCREEN: &str = "menu.enter_full_screen";
+    /// Standard Window menu label for minimising the active window.
+    pub const MENU_MINIMISE: &str = "menu.minimise";
+    /// Standard Window menu label for zooming or maximising the active window.
+    pub const MENU_ZOOM: &str = "menu.zoom";
+    /// Standard Window menu label for closing the active window.
+    pub const MENU_CLOSE_WINDOW: &str = "menu.close_window";
+    /// Standard Window menu label for bringing all windows to the front.
+    pub const MENU_BRING_ALL_TO_FRONT: &str = "menu.bring_all_to_front";
     /// Accessible name for the context menu opened on a link.
     pub const LINK_MENU: &str = "menu.link";
     /// Accessible name for the context menu opened on selected text.
@@ -92,17 +118,34 @@ pub mod key {
     pub const CALLOUT_WARNING: &str = "markdown.warning";
     /// Title for a markdown Caution callout.
     pub const CALLOUT_CAUTION: &str = "markdown.caution";
+    /// Accessible label for a completed markdown task list item and checkbox.
+    pub const TASK_DONE: &str = "markdown.task_done";
+    /// Accessible label for an incomplete markdown task list checkbox.
+    pub const TASK_TODO: &str = "markdown.task_todo";
     /// A label and its state read together: `{label}` and `{status}`.
     pub const LABEL_STATUS: &str = "kit.label_status";
 }
 
 /// Every key the toolkit says, so that a catalog of the app can be checked against them.
-pub const ALL_KEYS: [&str; 29] = [
+pub const ALL_KEYS: [&str; 44] = [
+    key::EDIT_UNDO,
+    key::EDIT_REDO,
     key::EDIT_CUT,
     key::EDIT_COPY,
     key::EDIT_PASTE,
     key::EDIT_SELECT_ALL,
     key::FIELD_MENU,
+    key::MENU_ABOUT,
+    key::MENU_SERVICES,
+    key::MENU_HIDE,
+    key::MENU_HIDE_OTHERS,
+    key::MENU_SHOW_ALL,
+    key::MENU_QUIT,
+    key::MENU_ENTER_FULL_SCREEN,
+    key::MENU_MINIMISE,
+    key::MENU_ZOOM,
+    key::MENU_CLOSE_WINDOW,
+    key::MENU_BRING_ALL_TO_FRONT,
     key::LINK_MENU,
     key::TEXT_MENU,
     key::OPEN_LINK,
@@ -126,6 +169,8 @@ pub const ALL_KEYS: [&str; 29] = [
     key::CALLOUT_IMPORTANT,
     key::CALLOUT_WARNING,
     key::CALLOUT_CAUTION,
+    key::TASK_DONE,
+    key::TASK_TODO,
     key::LABEL_STATUS,
 ];
 

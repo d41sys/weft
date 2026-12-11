@@ -197,7 +197,7 @@ pub use gesture::{GestureEvent, GestureKind, GesturePhase};
 pub use hotkey::{HotKey, HotKeyEvent, register_hotkey, register_hotkey_events};
 pub use insets::{AndroidInsets, Insets};
 pub use lifetime::{Lifetime, QuitReason};
-pub use menu::{Entry, Found, Item, Menu, MenuBar, Standard, Tray};
+pub use menu::{Entry, Found, Item, Menu, MenuBar, Standard, StandardTitles, Tray};
 pub use panel::{
     Anchor, Area, Screen, WindowLevel, WindowOptions, WindowPlace, place_anchored, place_in,
     screen_under,
