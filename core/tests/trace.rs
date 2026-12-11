@@ -209,6 +209,7 @@ fn a_frame_of_a_window_is_written_with_what_the_draw_took() {
     rt.frame();
     assert_eq!(sink.lines().len(), 1);
     assert!(sink.lines()[0]["draw_ms"].is_null());
+    assert_eq!(sink.lines()[0].get("gpu_ms"), Some(&Value::Null));
 
     // A window asks for the frame, draws it, and tells.
     rt.update(|s, _| s.0 = true);
@@ -219,11 +220,13 @@ fn a_frame_of_a_window_is_written_with_what_the_draw_took() {
         DrawReport {
             ms: 2.5,
             gpu: GpuUse::default(),
+            gpu_timing: None,
         },
     );
     let lines = sink.lines();
     assert_eq!(lines.len(), 2);
     assert_eq!(lines[1]["draw_ms"], 2.5);
+    assert_eq!(lines[1].get("gpu_ms"), Some(&Value::Null));
     assert_eq!(lines[1]["frame"], 2);
 
     // A frame the system took no draw of is written, without a time, with the next.
@@ -237,6 +240,49 @@ fn a_frame_of_a_window_is_written_with_what_the_draw_took() {
     // Turning the trace off writes what waits.
     rt.trace_frames(None);
     assert_eq!(sink.lines().len(), 4);
+}
+
+#[test]
+fn a_delayed_gpu_timing_is_written_on_the_frame_that_was_measured() {
+    let mut rt = Runtime::new(Toggle(false), toggle_view, (200.0, 100.0), 1.0, false);
+    let sink = traced(&mut rt);
+    let timing = weft_gfx::GpuTiming::default();
+    Scene::frame(&mut rt);
+    Scene::drawn(
+        &mut rt,
+        DrawReport {
+            ms: 2.5,
+            gpu_timing: Some(timing.clone()),
+            ..DrawReport::default()
+        },
+    );
+    Scene::frame(&mut rt);
+    Scene::drawn(&mut rt, DrawReport::default());
+    assert!(sink.lines().is_empty(), "the trace keeps frames in order");
+    timing.set(Some(1.25)).unwrap();
+    Scene::frame(&mut rt);
+    Scene::drawn(&mut rt, DrawReport::default());
+    let lines = sink.lines();
+    assert_eq!(lines.len(), 3);
+    assert_eq!(lines[0]["frame"], 1);
+    assert_eq!(lines[0]["draw_ms"], 2.5);
+    assert_eq!(lines[0]["gpu_ms"], 1.25);
+    assert_eq!(lines[1]["frame"], 2);
+    assert_eq!(lines[1].get("gpu_ms"), Some(&Value::Null));
+    assert_eq!(lines[2]["frame"], 3);
+    assert_eq!(lines[2].get("gpu_ms"), Some(&Value::Null));
+
+    // Closing a trace never waits for a timing that is still in flight.
+    Scene::frame(&mut rt);
+    Scene::drawn(
+        &mut rt,
+        DrawReport {
+            gpu_timing: Some(weft_gfx::GpuTiming::default()),
+            ..DrawReport::default()
+        },
+    );
+    rt.trace_frames(None);
+    assert_eq!(sink.lines()[3].get("gpu_ms"), Some(&Value::Null));
 }
 
 // ---- A budget ----

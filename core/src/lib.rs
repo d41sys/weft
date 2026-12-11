@@ -388,6 +388,10 @@ impl Scene for RuntimeCore {
         RuntimeCore::frame_drawn(self, report);
     }
 
+    fn wants_gpu_timing(&self) -> bool {
+        RuntimeCore::wants_gpu_timing(self)
+    }
+
     fn finished(&mut self) {
         RuntimeCore::finish_trace(self);
     }
@@ -710,6 +714,9 @@ impl<S: 'static> Scene for Runtime<S> {
     }
     fn drawn(&mut self, report: weft_platform::DrawReport) {
         Scene::drawn(&mut self.core, report);
+    }
+    fn wants_gpu_timing(&self) -> bool {
+        Scene::wants_gpu_timing(&self.core)
     }
     fn finished(&mut self) {
         Scene::finished(&mut self.core);

@@ -183,7 +183,7 @@ pub enum EditCommand {
 }
 
 /// What drawing a frame cost and left on the GPU: told to the scene after each frame it drew.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct DrawReport {
     /// Milliseconds the window took to draw and present the frame: encoding, submitting and
     /// the wait of the present, which is where a slow GPU shows. It is the time on the thread of
@@ -191,6 +191,8 @@ pub struct DrawReport {
     pub ms: f32,
     /// What the renderer holds on the GPU after it.
     pub gpu: weft_gfx::GpuUse,
+    /// The GPU time of this frame, if sampled. Read the result after a later frame.
+    pub gpu_timing: Option<weft_gfx::GpuTiming>,
 }
 
 /// Wakes the window's event loop from any thread: what a scene calls when something it waits
@@ -216,6 +218,11 @@ pub trait Scene {
 
     /// A frame was drawn and presented (not one the system could not take): what it cost.
     fn drawn(&mut self, _report: DrawReport) {}
+
+    /// Whether to sample the GPU time of the next frame, when the device can do so.
+    fn wants_gpu_timing(&self) -> bool {
+        false
+    }
 
     /// The window's loop has ended and the application is about to (the windows were closed,
     /// or the system quits it): the last call the main scene gets. Not called in a page, which
@@ -1290,13 +1297,9 @@ impl Win {
         self.released = false;
         let (animating, delay) = {
             let mut scene = self.scene.borrow_mut();
+            let time_gpu = scene.wants_gpu_timing();
             let (list, fonts) = scene.frame();
-            let started = Instant::now();
-            if self.surf.draw(fonts, list).is_some() {
-                let report = DrawReport {
-                    ms: started.elapsed().as_secs_f32() * 1e3,
-                    gpu: self.surf.renderer.usage(),
-                };
+            if let Some(report) = self.surf.draw(fonts, list, time_gpu) {
                 scene.drawn(report);
             }
             (scene.is_animating(), scene.frame_delay())

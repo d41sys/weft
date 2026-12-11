@@ -4,7 +4,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use crate::frames::{Vsync, present_mode, waits_at_present};
-use weft_gfx::{DisplayList, FrameStats, OutputSpace, Renderer};
+use crate::scene::DrawReport;
+use web_time::Instant;
+use weft_gfx::{DisplayList, FrameTimer, OutputSpace, Renderer};
 use weft_text::FontSystem;
 use winit::window::Window;
 
@@ -66,6 +68,7 @@ impl Gpu {
 
 fn device_description(adapter: &wgpu::Adapter) -> wgpu::DeviceDescriptor<'static> {
     wgpu::DeviceDescriptor {
+        required_features: adapter.features() & wgpu::Features::TIMESTAMP_QUERY,
         required_limits: wgpu::Limits::downlevel_webgl2_defaults()
             .using_resolution(adapter.limits())
             .using_alignment(adapter.limits()),
@@ -278,6 +281,8 @@ impl Gpu {
 
 /// A window's Metal surface and the renderer that draws into it.
 pub struct Surf {
+    /// Hardware timestamps of the frames it draws, where the device has them.
+    timer: Option<FrameTimer>,
     pub window: Arc<Window>,
     surface: wgpu::Surface<'static>,
     config: wgpu::SurfaceConfiguration,
@@ -338,6 +343,7 @@ impl Surf {
             device: gpu.device.clone(),
             queue: gpu.queue.clone(),
             renderer,
+            timer: None,
             alpha_modes: caps.alpha_modes,
             present_modes: caps.present_modes,
             vsync: Vsync::On,
@@ -415,6 +421,7 @@ impl Surf {
             self.config.color_space = wgpu::SurfaceColorSpace::Auto;
         }
         surface.configure(&gpu.device, &self.config);
+        self.timer = None;
         self.surface = surface;
         self.device = gpu.device.clone();
         self.queue = gpu.queue.clone();
@@ -487,7 +494,16 @@ impl Surf {
 
     /// Draws `list` and presents it. `None` when no frame could be acquired (occluded, or the
     /// surface was stale and is reconfigured; a redraw is requested then).
-    pub fn draw(&mut self, fonts: &mut FontSystem, list: &DisplayList) -> Option<FrameStats> {
+    pub fn draw(
+        &mut self,
+        fonts: &mut FontSystem,
+        list: &DisplayList,
+        time_gpu: bool,
+    ) -> Option<DrawReport> {
+        if let Some(timer) = &mut self.timer {
+            timer.poll(&self.device, &self.queue);
+        }
+        let started = Instant::now();
         let frame = match self.surface.get_current_texture() {
             wgpu::CurrentSurfaceTexture::Success(frame) => frame,
             wgpu::CurrentSurfaceTexture::Suboptimal(frame) => {
@@ -509,12 +525,31 @@ impl Surf {
             .texture
             .create_view(&wgpu::TextureViewDescriptor::default());
         let (width, height) = (frame.texture.width(), frame.texture.height());
-        let stats =
-            self.renderer
-                .render(&self.device, &self.queue, fonts, list, &view, width, height);
+        let timer = if time_gpu {
+            if self.timer.is_none() {
+                self.timer = FrameTimer::new(&self.device, &self.queue);
+            }
+            self.timer.as_mut()
+        } else {
+            None
+        };
+        let (_, gpu_timing) = self.renderer.render_with_timing(
+            &self.device,
+            &self.queue,
+            fonts,
+            list,
+            &view,
+            width,
+            height,
+            timer,
+        );
         self.window.pre_present_notify();
         self.queue.present(frame);
-        Some(stats)
+        Some(DrawReport {
+            ms: started.elapsed().as_secs_f32() * 1e3,
+            gpu: self.renderer.usage(),
+            gpu_timing,
+        })
     }
 }
 
@@ -559,5 +594,137 @@ mod tests {
         let mut renderer = Renderer::new(&gpu.device, &gpu.queue, format);
         let after = renderer.render_to_image(&gpu.device, &gpu.queue, &mut fonts, &picture());
         assert_eq!(before, after);
+    }
+
+    #[test]
+    fn a_frame_and_a_retained_blit_return_gpu_timestamps() {
+        let gpu = match Gpu::shared_headless() {
+            Ok(gpu) => gpu,
+            Err(reason) if reason.starts_with("no GPU adapter:") => {
+                eprintln!("{reason}: skipped");
+                return;
+            }
+            Err(reason) => panic!("could not create the test device: {reason}"),
+        };
+        let (device, queue) = (&gpu.device, &gpu.queue);
+        let supported = gpu
+            .adapter
+            .features()
+            .contains(wgpu::Features::TIMESTAMP_QUERY);
+        let mut timer = FrameTimer::new(device, queue);
+        assert_eq!(timer.is_some(), supported);
+        let format = wgpu::TextureFormat::Rgba8Unorm;
+        let (width, height) = (96, 64);
+        let texture = device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("timestamp test target"),
+            size: wgpu::Extent3d {
+                width,
+                height,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+            view_formats: &[],
+        });
+        let target = texture.create_view(&Default::default());
+        let mut renderer = Renderer::new(device, queue, format);
+        let mut fonts = FontSystem::new();
+        let list = picture();
+        let mut render = |timer: Option<&mut FrameTimer>| {
+            renderer.render_with_timing(
+                device, queue, &mut fonts, &list, &target, width, height, timer,
+            )
+        };
+        let (first, full) = render(timer.as_mut());
+        let (second, busy) = render(timer.as_mut());
+        assert!(first.damage.is_some(), "the first frame draws the list");
+        assert!(second.damage.is_none(), "the unchanged frame only blits");
+        assert!(
+            busy.is_none(),
+            "a frame can draw while its predecessor's timing is pending"
+        );
+        let Some(timer) = timer.as_mut() else {
+            assert!(full.is_none(), "a device without queries reports no timing");
+            eprintln!("GPU adapter has no timestamp queries; checked the untimed draw");
+            return;
+        };
+        let read = |timer: &mut FrameTimer, timing: weft_gfx::GpuTiming| {
+            for _ in 0..2 {
+                device
+                    .poll(wgpu::PollType::Wait {
+                        submission_index: None,
+                        timeout: Some(std::time::Duration::from_secs(5)),
+                    })
+                    .expect("test work completes");
+                timer.poll(device, queue);
+            }
+            let ms = timing.get().copied().flatten().expect("GPU elapsed time");
+            assert!(ms.is_finite() && ms > 0.0, "GPU elapsed time: {ms}");
+        };
+        read(timer, full.expect("the first frame has a timing"));
+        let (_, blit) = render(Some(timer));
+        read(timer, blit.expect("the blit also has a timing"));
+    }
+
+    /// A device lost after the timestamps were read back but before the timer looked at them
+    /// leaves that frame without a timing; it does not end the window thread.
+    #[test]
+    fn a_device_lost_during_readback_gives_no_timing() {
+        let Ok(gpu) = Gpu::headless() else {
+            eprintln!("no GPU adapter: skipped");
+            return;
+        };
+        let (device, queue) = (&gpu.device, &gpu.queue);
+        let Some(mut timer) = FrameTimer::new(device, queue) else {
+            eprintln!("GPU adapter has no timestamp queries: skipped");
+            return;
+        };
+        let format = wgpu::TextureFormat::Rgba8Unorm;
+        let texture = device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("timestamp loss target"),
+            size: wgpu::Extent3d {
+                width: 96,
+                height: 64,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
+            view_formats: &[],
+        });
+        let target = texture.create_view(&Default::default());
+        let mut renderer = Renderer::new(device, queue, format);
+        let mut fonts = FontSystem::new();
+        let (_, timing) = renderer.render_with_timing(
+            device,
+            queue,
+            &mut fonts,
+            &picture(),
+            &target,
+            96,
+            64,
+            Some(&mut timer),
+        );
+        let timing = timing.expect("the frame is timed");
+        let wait = || {
+            device
+                .poll(wgpu::PollType::Wait {
+                    submission_index: None,
+                    timeout: Some(std::time::Duration::from_secs(5)),
+                })
+                .expect("test work completes");
+        };
+        wait();
+        timer.poll(device, queue);
+        // The readback's map completes here, then the system takes the device away.
+        wait();
+        device.destroy();
+        timer.poll(device, queue);
+        assert_eq!(timing.get(), Some(&None), "a lost readback has no timing");
     }
 }
