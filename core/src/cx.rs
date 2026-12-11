@@ -218,9 +218,9 @@ pub struct Cx<'a> {
 
 static ENGLISH: LazyLock<(Strings, Formats)> = LazyLock::new(Default::default);
 
-/// The longest step of `phase` and `phased`, a day, so that the wake for the next one stays a
-/// time the clock can hold.
-const MAX_PHASE_PERIOD: f32 = 86_400.0;
+/// The longest step of `phase`, `phased` and a timer, a day, so that the wake for the next one
+/// stays a time the clock can hold.
+pub(crate) const MAX_PHASE_PERIOD: f32 = 86_400.0;
 
 impl<'a> Cx<'a> {
     /// Creates a new view context with the given theme, logical size, scale factor, and reduced-motion preference.
