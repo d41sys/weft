@@ -8,6 +8,7 @@ use weft::{
     Act, Align, Builtin, Cx, El, Family, Justify, Key, Role, TextAlign, col, icon, row, text,
 };
 
+use crate::brand_marks::{Brand, BrandMark, MarkInk};
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::card::{Card, CardStyle, card_frame};
 use crate::choice::Tone;
@@ -711,6 +712,8 @@ pub struct AiModelSpec {
     pub tags: Vec<String>,
     /// Semantic accent tone.
     pub tone: Tone,
+    /// The maker's mark, shown in place of the generic picture.
+    pub mark: Option<Brand>,
 }
 
 impl AiModelSpec {
@@ -730,7 +733,14 @@ impl AiModelSpec {
             spec: spec.into(),
             tags: tags.into_iter().map(Into::into).collect(),
             tone,
+            mark: None,
         }
+    }
+
+    /// The maker's mark, shown in the text's colour on a raised tile.
+    pub fn mark(mut self, brand: Brand) -> Self {
+        self.mark = Some(brand);
+        self
     }
 }
 
@@ -774,21 +784,30 @@ impl<S: 'static> ModelSelector<S> {
             let about = std::iter::once(m.provider)
                 .chain(m.tags)
                 .collect::<Vec<_>>();
+            let tile = row()
+                .size(24.0, 24.0)
+                .shrink(0.0)
+                .center()
+                .radius(t.radii.small);
+            // The maker's mark sits on a raised tile with a hairline, in the text's colour, as
+            // in the composer's picker; without one, the tone's tint carries a generic picture.
+            let tile = match m.mark {
+                Some(brand) => tile.fill(t.colors.raised).border(1.0, t.colors.line).child(
+                    BrandMark::new(brand, "")
+                        .height(14.0)
+                        .ink(MarkInk::Mono)
+                        .on(t.colors.raised)
+                        .build(cx),
+                ),
+                None => tile.fill(tone_tint(t, m.tone)).child(
+                    icon(Builtin::Brain)
+                        .size(13.0)
+                        .color(tone_ink(t, m.tone))
+                        .into(),
+                ),
+            };
             let mut item = OptionRow::new(format!("{}:m:{}", self.key, m.id), m.name)
-                .lead(
-                    row()
-                        .size(24.0, 24.0)
-                        .shrink(0.0)
-                        .center()
-                        .radius(t.radii.small)
-                        .fill(tone_tint(t, m.tone))
-                        .child(
-                            icon(Builtin::Brain)
-                                .size(13.0)
-                                .color(tone_ink(t, m.tone))
-                                .into(),
-                        ),
-                )
+                .lead(tile)
                 .description(about.join(" · "))
                 .hint(m.spec)
                 .highlighted(active)

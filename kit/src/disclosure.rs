@@ -32,6 +32,8 @@ pub struct Disclosure<S> {
     glyph: Option<Builtin>,
     subtitle: Option<String>,
     detail: Option<String>,
+    detail_family: Family,
+    single_line: bool,
     live: bool,
     trailing: Vec<El<S>>,
     disabled: bool,
@@ -41,7 +43,20 @@ pub struct Disclosure<S> {
 /// Where the title of a [`DisclosureSize::Medium`] header with an icon starts, from the row's
 /// start: what sits under the header (the body of a transcript row) lines up with it there.
 pub(crate) fn disclosure_gutter(t: &weft::Theme) -> f32 {
-    t.spacing.s3 + CHEVRON + t.spacing.s2 + GLYPH + t.spacing.s2
+    disclosure_glyph_start(t) + GLYPH + t.spacing.s2
+}
+
+/// Where the icon of a [`DisclosureSize::Medium`] header starts, past the chevron: a row of
+/// the same list with no chevron (a plan, an error, a status) puts its icon here, so the icons
+/// and the titles of every row stand in two columns.
+pub(crate) fn disclosure_glyph_start(t: &weft::Theme) -> f32 {
+    t.spacing.s3 + CHEVRON + t.spacing.s2
+}
+
+/// The height of a one-line [`DisclosureSize::Medium`] header: its title's line and `s2` over
+/// and under it. A row of the same list with no chevron is as high.
+pub(crate) fn disclosure_row_h(t: &weft::Theme) -> f32 {
+    t.text.sm.line + 2.0 * t.spacing.s2
 }
 
 /// The chevron and the icon of a [`DisclosureSize::Medium`] header.
@@ -60,6 +75,8 @@ impl<S: 'static> Disclosure<S> {
             glyph: None,
             subtitle: None,
             detail: None,
+            detail_family: Family::Mono,
+            single_line: false,
             live: false,
             trailing: Vec::new(),
             disabled: false,
@@ -92,7 +109,20 @@ impl<S: 'static> Disclosure<S> {
         self
     }
 
-    /// The title is being worked on: a band of light crosses it, over and over.
+    /// The type of the [`Disclosure::detail`]: the code type unless told otherwise, the body
+    /// type for words (the step being worked on).
+    pub fn detail_family(mut self, family: Family) -> Self {
+        self.detail_family = family;
+        self
+    }
+
+    /// The title on one line, cut with an ellipsis where the row ends: a summary.
+    pub fn single_line(mut self, on: bool) -> Self {
+        self.single_line = on;
+        self
+    }
+
+    /// The title is being worked on: a band of light crosses it, over and over, on one line.
     pub fn live(mut self, on: bool) -> Self {
         self.live = on;
         self
@@ -162,14 +192,18 @@ impl<S: 'static> Disclosure<S> {
                 Family::Text,
                 title_size,
                 t.text.weight.semibold,
-                c.text_muted,
                 title_ink,
             )
         } else {
-            text(self.title)
+            let title = text(self.title)
                 .font_size(title_size)
                 .weight(t.text.weight.semibold)
-                .color(title_ink)
+                .color(title_ink);
+            if self.single_line {
+                title.max_lines(1).min_w(0.0)
+            } else {
+                title
+            }
         };
         head = match (self.subtitle, self.detail) {
             (Some(sub), _) => head.child(
@@ -181,7 +215,7 @@ impl<S: 'static> Disclosure<S> {
             ),
             (None, Some(detail)) => head.child(title.shrink(0.0)).child(
                 text(detail)
-                    .family(Family::Mono)
+                    .family(self.detail_family)
                     .font_size(t.text.xs.size)
                     .color(c.text_muted)
                     .max_lines(1)

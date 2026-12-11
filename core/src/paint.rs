@@ -518,6 +518,10 @@ const BACKDROP_LAYER: u64 = 1 << 40;
 /// The ids of the layers that take a material's place out of the picture.
 const MATERIAL_LAYER: u64 = 1 << 41;
 
+/// The ids of the layers that hold a text with a sheen, and of the masks of its band.
+const SHEEN_LAYER: u64 = 1 << 42;
+const SHEEN_MASK_LAYER: u64 = 1 << 43;
+
 /// The paint of a gradient over `rect`.
 pub(crate) fn gradient_paint(g: &Gradient, rect: Rect) -> Paint {
     match g {
@@ -1065,11 +1069,57 @@ fn node(
         if let Some((_, st)) = field.filter(|_| p.part == Part::Text) {
             marks(st, layout, origin, &ctx.theme.colors, cmds);
         }
+        let sheen = p.sheen.as_ref().filter(|_| !layout.glyphs.is_empty());
+        // The words lit by a band of light: drawn once in a layer of their own, which a mask
+        // of the band's opacity at its place on the laid-out lines then takes from. The layer
+        // holds the lines where they are drawn (a line aligned to the centre or the end, or
+        // right to left, starts past the layout's start).
+        let sheen_at = sheen.map(|sh| {
+            let em = layout.glyphs.iter().fold(0.0f32, |m, g| m.max(g.size));
+            let pad = 2.0 + 0.3 * em;
+            let (x0, x1) = layout.lines.iter().fold((f32::MAX, f32::MIN), |(a, b), l| {
+                (a.min(l.x), b.max(l.x + l.width))
+            });
+            let bounds = Rect::new(
+                origin.x + x0 - pad,
+                origin.y - pad,
+                (x1 - x0) + pad * 2.0,
+                layout.size.h + pad * 2.0,
+            );
+            cmds.push(Cmd::PushLayer(Layer {
+                id: SHEEN_LAYER | i as u64,
+                bounds,
+                radii: Radii::ZERO,
+                // A hair under one: a layer at one is drawn inline, and the mask would then
+                // take from what is under the words too.
+                opacity: 1.0 - f32::EPSILON,
+                transform: Transform::IDENTITY,
+                blend: BlendMode::Normal,
+                filters: Vec::new(),
+                backdrop: Vec::new(),
+            }));
+            (sh, bounds)
+        });
         cmds.push(Cmd::Text {
             origin,
             layout: Arc::clone(layout),
             colors,
         });
+        if let Some((sh, bounds)) = sheen_at {
+            cmds.push(Cmd::PushLayer(Layer {
+                id: SHEEN_MASK_LAYER | i as u64,
+                bounds,
+                radii: Radii::ZERO,
+                opacity: 1.0,
+                transform: Transform::IDENTITY,
+                blend: BlendMode::DestinationIn,
+                filters: Vec::new(),
+                backdrop: Vec::new(),
+            }));
+            sheen_mask(sh, layout, origin, bounds, n.anim.as_ref(), cmds);
+            cmds.push(Cmd::PopLayer);
+            cmds.push(Cmd::PopLayer);
+        }
         if let Some((f, st)) = field.filter(|_| p.part == Part::Text) {
             spelling(
                 st,
@@ -1305,6 +1355,48 @@ fn highlight(
             radii: Radii::all(2.0).clamp_to(rect.size()),
             paint: Paint::Solid(color),
         });
+    }
+}
+
+/// The mask of a text's sheen (`El::text_sheen`), inside the layer `bounds`: the band runs
+/// along the lines in reading order, as one line laid end to end, each line in its own
+/// direction; the node's sweep says how far along it is. Each line takes the strip of the
+/// layer down to the next line's top, so the strips meet without overlapping.
+fn sheen_mask(
+    sh: &crate::el::Sheen,
+    layout: &weft_text::TextLayout,
+    origin: Point,
+    bounds: Rect,
+    anim: Option<&crate::motion::Anim>,
+    cmds: &mut Vec<Cmd>,
+) {
+    let total: f32 = layout.lines.iter().map(|l| l.width).sum();
+    let sweep = anim.map_or(1.0, crate::motion::Anim::sweep);
+    let half = sh.band / 2.0;
+    let mut along = -half + sweep * (total + sh.band);
+    for (k, line) in layout.lines.iter().enumerate() {
+        let top = if k == 0 { bounds.y } else { origin.y + line.y };
+        let bottom = layout
+            .lines
+            .get(k + 1)
+            .map_or(bounds.y + bounds.h, |next| origin.y + next.y);
+        let centre = if line.rtl {
+            origin.x + line.x + line.width - along
+        } else {
+            origin.x + line.x + along
+        };
+        let y = origin.y + line.y + line.height / 2.0;
+        cmds.push(Cmd::Rect {
+            rect: Rect::new(bounds.x, top, bounds.w, (bottom - top).max(0.0)),
+            radii: Radii::ZERO,
+            paint: Paint::Linear {
+                start: Point::new(centre - half, y),
+                end: Point::new(centre + half, y),
+                stops: Arc::clone(&sh.stops),
+                repeat: false,
+            },
+        });
+        along -= line.width;
     }
 }
 

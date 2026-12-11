@@ -374,6 +374,7 @@ fn layout_eq(a: &Props, b: &Props) -> bool {
 fn paint_eq(a: &Props, b: &Props) -> bool {
     a.fill == b.fill
         && a.gradient == b.gradient
+        && a.sheen == b.sheen
         && a.border == b.border
         && a.radii == b.radii
         && a.shadows == b.shadows

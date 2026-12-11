@@ -26,7 +26,7 @@ use crate::choice::Tone;
 use crate::code_block::CodeBlock;
 use crate::diff::DiffModel;
 use crate::diff_view::{Diff, DiffLabels, rows_height};
-use crate::disclosure::{Disclosure, disclosure_gutter};
+use crate::disclosure::{Disclosure, disclosure_gutter, disclosure_row_h};
 use crate::divider::Divider;
 use crate::hover::{HoverCard, HoverModel};
 use crate::look::{
@@ -121,18 +121,23 @@ impl ReasoningStep {
     }
 }
 
-/// Collapsible Chain-of-Thought reasoning block (`"Thought for 1.8s · 3 steps"`). It opens and
+/// Collapsible Chain-of-Thought reasoning block (`"Thought for 1.8s"`). It opens and
 /// closes with the kit's one expand motion. Open, it shows a timeline of [`ReasoningStep`]s on
-/// one continuous rail: a check on each step done, a breathing dot and a shimmer on the active
-/// one, a hollow ring on each to come; a step that arrives slips in, and a step that finishes
-/// pops its check. Without steps it shows the plain `content`. While [`ReasoningCard::thinking`]
-/// the header has a live dot and the count of steps done, a status named by the app's words.
+/// one continuous rail: a check on each step done, a breathing dot on the active one, a hollow
+/// ring on each to come; a step that arrives slips in, and a step that finishes pops its check.
+/// Without steps it shows the plain `content`.
+///
+/// While [`ReasoningCard::thinking`] the header is one calm line: the title with a soft sheen
+/// crossing it, the step being worked on after it, and at its end how long it has been
+/// ([`ReasoningCard::elapsed`]) and a small live dot; tools hear the app's words and the count
+/// of steps done as a status. Done, the header is the one-line summary.
 pub struct ReasoningCard<S> {
     key: Key,
     summary: String,
     content: String,
     steps: Vec<ReasoningStep>,
     thinking: Option<String>,
+    elapsed: Option<String>,
     open: bool,
     bare: bool,
     on_toggle: Option<Action<S>>,
@@ -151,6 +156,7 @@ impl<S: 'static> ReasoningCard<S> {
             content: content.into(),
             steps: Vec::new(),
             thinking: None,
+            elapsed: None,
             open: false,
             bare: false,
             on_toggle: None,
@@ -163,10 +169,18 @@ impl<S: 'static> ReasoningCard<S> {
         self
     }
 
-    /// The model is still working, said in `words` ("Thinking"): the header shows a live dot
-    /// and how many steps are done, and tools hear `words` and the count as a status.
+    /// The model is still working, said in `words` ("Thinking"): the title shines, the step
+    /// being worked on follows it, a live dot ends the header, and tools hear `words` and how
+    /// many steps are done as a status.
     pub fn thinking(mut self, words: impl Into<String>) -> Self {
         self.thinking = Some(words.into());
+        self
+    }
+
+    /// How long the model has been working, in the app's words (`"12s"`), at the end of the
+    /// header while it is [`ReasoningCard::thinking`]. The app moves it on as time passes.
+    pub fn elapsed(mut self, words: impl Into<String>) -> Self {
+        self.elapsed = Some(words.into());
         self
     }
 
@@ -177,8 +191,7 @@ impl<S: 'static> ReasoningCard<S> {
     }
 
     /// Draws the card as a row of a transcript rather than a card: no frame, the header a
-    /// one-line row whose summary shimmers while [`ReasoningCard::thinking`], and the body
-    /// under it lined up with the summary.
+    /// one-line row, and the body under it lined up with the summary.
     pub fn bare(mut self, on: bool) -> Self {
         self.bare = on;
         self
@@ -196,26 +209,44 @@ impl<S: 'static> ReasoningCard<S> {
         let c = &t.colors;
         let key_str = self.key.as_str().to_string();
 
-        let live_title = self.bare && self.thinking.is_some();
         let mut trigger = Disclosure::new(format!("{key_str}:toggle"), self.summary, self.open)
             .icon(Builtin::Brain)
-            .live(live_title);
+            .single_line(true)
+            .live(self.thinking.is_some());
         if let Some(words) = self.thinking {
+            // What is being worked on now follows the title, quiet and cut to the row.
+            // Open, the step is in the list under it and the header does not say it again.
+            if let Some(now) = self
+                .steps
+                .iter()
+                .find(|s| s.status == ReasoningStepStatus::Active)
+                .filter(|_| !self.open)
+            {
+                trigger = trigger
+                    .detail(now.label.clone())
+                    .detail_family(Family::Text);
+            }
             let mut live = row()
                 .key(format!("{key_str}:live"))
                 .role(Role::Status)
                 .label(words)
+                .shrink(0.0)
                 .align(Align::Center)
-                .gap(t.spacing.s1);
+                .gap(t.spacing.s2)
+                .enter(Transition::fade(quick(t)))
+                .exit(Transition::fade(quick(t)));
             if !self.steps.is_empty() {
                 let done = self
                     .steps
                     .iter()
                     .filter(|s| s.status == ReasoningStepStatus::Done)
                     .count();
-                let count = format!("{done}/{}", self.steps.len());
-                live = live.value_text(count.clone()).child(
-                    text(count)
+                live = live.value_text(format!("{done}/{}", self.steps.len()));
+            }
+            if let Some(time) = self.elapsed {
+                live = live.child(
+                    text(time)
+                        .key(format!("{key_str}:elapsed"))
                         .family(Family::Mono)
                         .font_size(t.text.xs.size)
                         .color(c.text_muted)
@@ -226,7 +257,7 @@ impl<S: 'static> ReasoningCard<S> {
             trigger = trigger.trailing(live.child(pulse_dot(
                 &format!("{key_str}:live:dot"),
                 c.accent,
-                6.0,
+                5.0,
             )));
         }
         if let Some(cb) = self.on_toggle {
@@ -245,7 +276,7 @@ impl<S: 'static> ReasoningCard<S> {
                 col()
                     .w_full()
                     .pad_edges(Edges {
-                        top: 0.0,
+                        top: t.spacing.s1,
                         right: 0.0,
                         bottom: t.spacing.s2,
                         left: 0.0,
@@ -257,33 +288,34 @@ impl<S: 'static> ReasoningCard<S> {
             return col()
                 .key(self.key)
                 .w_full()
-                .child(trigger.build(cx).radius(t.radii.medium))
+                .child(
+                    trigger
+                        .build(cx)
+                        .min_h(disclosure_row_h(t))
+                        .radius(t.radii.medium),
+                )
                 .child(disclosure_body(key_str, t, body));
         }
 
-        let mut body = col().w_full();
-        if self.open {
+        let body = self.open.then(|| {
             let inner = if self.steps.is_empty() {
-                col().w_full().child(
-                    text(self.content)
-                        .font_size(t.text.xs.size)
-                        .color(c.text_muted),
-                )
+                text(self.content)
+                    .font_size(t.text.xs.size)
+                    .color(c.text_muted)
             } else {
                 timeline(cx, &key_str, self.steps)
             };
-            body = body
+            col()
+                .w_full()
                 .child(Divider::horizontal().build(cx))
-                .child(col().w_full().pad(t.spacing.s3).child(inner));
-        }
-        let wrap = disclosure_body(key_str, t, self.open.then_some(body));
-
+                .child(col().w_full().pad(t.spacing.s3).child(inner))
+        });
         card_frame(t, CardStyle::Sunken, col())
             .key(self.key)
             .w_full()
             .clip()
             .child(trigger.build(cx))
-            .child(wrap)
+            .child(disclosure_body(key_str, t, body))
     }
 }
 
@@ -348,27 +380,20 @@ pub(crate) fn timeline<S: 'static>(cx: &Cx, key: &str, steps: Vec<ReasoningStep>
                     .animate(quick(t)),
             );
         }
-        let size = t.text.xs.size;
-        let label: El<S> =
-            match st.status {
-                ReasoningStepStatus::Active => shimmer_text(
-                    cx,
-                    Key::from(format!("{sk}:label")),
-                    &st.label,
-                    Family::Text,
-                    size,
-                    t.text.weight.medium,
-                    c.text_muted,
-                    c.text_strong,
-                ),
-                status => text(st.label).font_size(size).color(
-                    if status == ReasoningStepStatus::Pending {
-                        c.text_muted
-                    } else {
-                        c.text_body
-                    },
-                ),
-            };
+        // A step reads at the size of the row titles over it; its time is a meta figure.
+        let size = t.text.sm.size;
+        // The step being worked on reads strongest; its live dot says it is the one.
+        let (ink, weight) = match st.status {
+            ReasoningStepStatus::Active => (c.text_strong, t.text.weight.medium),
+            ReasoningStepStatus::Done => (c.text_body, t.text.weight.regular),
+            ReasoningStepStatus::Pending => (c.text_muted, t.text.weight.regular),
+        };
+        let label: El<S> = text(st.label)
+            .key(format!("{sk}:label"))
+            .font_size(size)
+            .weight(weight)
+            .color(ink)
+            .animate(quick(t));
         let mut line = row()
             .w_full()
             .min_h(MARK)
@@ -380,7 +405,7 @@ pub(crate) fn timeline<S: 'static>(cx: &Cx, key: &str, steps: Vec<ReasoningStep>
                 text(dur)
                     .shrink(0.0)
                     .family(Family::Mono)
-                    .font_size(size)
+                    .font_size(t.text.xs.size)
                     .color(c.text_muted)
                     .wrap(false),
             );
@@ -390,7 +415,7 @@ pub(crate) fn timeline<S: 'static>(cx: &Cx, key: &str, steps: Vec<ReasoningStep>
                 .key(sk)
                 .w_full()
                 .align(Align::Start)
-                .gap(t.spacing.s2 + 2.0)
+                .gap(t.spacing.s2)
                 .enter(reveal_slip(-4.0))
                 .child(rail)
                 .child(
@@ -1000,7 +1025,6 @@ fn card<S: 'static>(cx: &Cx, key: Key, words: &ToolCallWords, p: CardParts<S>) -
                     Family::Mono,
                     t.text.xs.size,
                     t.text.weight.regular,
-                    c.text_muted,
                     c.text_strong,
                 )
             } else {
@@ -1096,7 +1120,7 @@ fn call_row<S: 'static>(
     let head = head
         .build(cx)
         .value_text(status.to_string())
-        .min_h(32.0)
+        .min_h(disclosure_row_h(t))
         .radius(t.radii.medium);
     let body = call.open.then(|| {
         col()

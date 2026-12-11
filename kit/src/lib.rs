@@ -253,8 +253,9 @@ mod zoom_pan;
 
 pub use action_bar::{ActionBar, ActionBarItem};
 pub use agent_chat::{
-    AgentBody, AgentChat, AgentChatWords, AgentEntry, AgentOption, AgentSession, Approval,
-    ApprovalChoice, SessionSummary, TurnStatus,
+    AgentBody, AgentChat, AgentChatWords, AgentContext, AgentEntry, AgentOption, AgentSession,
+    AgentTool, Approval, ApprovalChoice, ContextWords, ServerState, SessionSummary, ToolServer,
+    TurnStatus,
 };
 pub use agent_studio::{
     CoworkerQueue, CoworkerTask, GenBlock, GenUiRenderer, PlanAnnotator, PlanLine, PlanMark,
@@ -850,8 +851,9 @@ pub mod dataviz {
 /// workflow assemblies composed from Layers 1–3.
 pub mod modules {
     pub use crate::agent_chat::{
-        AgentBody, AgentChat, AgentChatWords, AgentEntry, AgentOption, AgentSession, Approval,
-        ApprovalChoice, SessionSummary, TurnStatus,
+        AgentBody, AgentChat, AgentChatWords, AgentContext, AgentEntry, AgentOption, AgentSession,
+        AgentTool, Approval, ApprovalChoice, ContextWords, ServerState, SessionSummary, ToolServer,
+        TurnStatus,
     };
     pub use crate::agent_studio::{
         CoworkerQueue, CoworkerTask, GenBlock, GenUiRenderer, PlanAnnotator, PlanLine, PlanMark,

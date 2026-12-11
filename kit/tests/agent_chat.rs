@@ -11,8 +11,9 @@ use std::rc::Rc;
 use common::{has, key, node};
 use weft::{Cx, El, KeyEvent, Runtime, col};
 use weft_kit::{
-    AgentBody, AgentChat, AgentChatWords, AgentSession, Approval, ApprovalChoice, Outgoing,
-    Suggestion, ToolCall, ToolCallWords, ToolDetail, ToolStatus, TurnStatus,
+    AgentBody, AgentChat, AgentChatWords, AgentContext, AgentOption, AgentSession, AgentTool,
+    Approval, ApprovalChoice, ContextWords, Outgoing, ServerState, SessionSummary, Suggestion,
+    ToolCall, ToolCallWords, ToolDetail, ToolServer, ToolStatus, TurnStatus,
 };
 
 struct App {
@@ -20,6 +21,9 @@ struct App {
     sent: Vec<String>,
     answers: Vec<(String, ApprovalChoice)>,
     stops: usize,
+    toggled: Vec<(String, bool)>,
+    /// The chat's width; with a width, the session list shows too.
+    width: Option<f32>,
 }
 
 fn read(s: &App) -> &AgentSession<App> {
@@ -66,13 +70,28 @@ fn words() -> AgentChatWords {
             earlier: Rc::new(|n| format!("{n} earlier lines")),
             ..ToolCallWords::default()
         },
+        context: ContextWords {
+            title: w("Context"),
+            close: w("Close"),
+            ..ContextWords::default()
+        },
     }
 }
 
 fn view(s: &App, cx: &Cx) -> El<App> {
-    col().w(900.0).h(700.0).child(
-        AgentChat::new("chat", words(), read, write)
-            .commands([
+    let mut chat = AgentChat::new("chat", words(), read, write);
+    if let Some(w) = s.width {
+        chat = chat
+            .width_hint(w)
+            .sessions([SessionSummary::new("a", "Fold the sidebar", "now")], "a")
+            .models([AgentOption::new("opus", "Opus")])
+            .efforts([AgentOption::new("medium", "Medium effort")])
+            .on_attach(|_: &mut App, _| {});
+    }
+    // The window's root fills the window; the chat is as wide as the box in it.
+    col().child(
+        col().w(s.width.unwrap_or(900.0)).h(700.0).child(
+            chat.commands([
                 Suggestion::new("/test").text("/test "),
                 Suggestion::new("/review").text("/review "),
             ])
@@ -83,7 +102,18 @@ fn view(s: &App, cx: &Cx) -> El<App> {
             .on_send(|s: &mut App, _, m| s.sent.push(m.text))
             .on_stop(|s: &mut App, _| s.stops += 1)
             .on_approval(|s: &mut App, _, asked, choice| s.answers.push((asked.tool, choice)))
+            .usage("Context", 40_000, 200_000)
+            .context(AgentContext {
+                tools: vec![AgentTool::new("read", "Read")],
+                servers: vec![ToolServer::new("git", "Git", ServerState::Failed, 4)],
+                notes: vec!["Prefers small commits".into()],
+                ..AgentContext::default()
+            })
+            .on_tool(|s: &mut App, _, id, on| s.toggled.push((format!("tool:{id}"), on)))
+            .on_server(|s: &mut App, _, id, on| s.toggled.push((format!("server:{id}"), on)))
+            .on_connect(|s: &mut App, _, id, on| s.toggled.push((format!("connect:{id}"), on)))
             .build(s, cx),
+        ),
     )
 }
 
@@ -94,9 +124,11 @@ fn app(chat: AgentSession<App>) -> Runtime<App> {
             sent: Vec::new(),
             answers: Vec::new(),
             stops: 0,
+            toggled: Vec::new(),
+            width: None,
         },
         view,
-        (900.0, 700.0),
+        (1400.0, 700.0),
         1.0,
         false,
     );
@@ -118,6 +150,164 @@ fn message(text: &str) -> Outgoing {
         marks: Vec::new(),
         attachments: Vec::new(),
     }
+}
+
+/// The composer's button opens the context panel, whose switches and connect button say which
+/// tool or server and what the person asked, and its close button closes it.
+#[test]
+fn context_panel_opens_and_its_controls_answer() {
+    let mut rt = app(AgentSession::new());
+    assert!(
+        rt.rect_of("chat:context:panel").is_none(),
+        "closed at first"
+    );
+    assert!(rt.press_key("chat:context"));
+    settle(&mut rt);
+    assert!(rt.state().chat.context_open());
+    assert!(
+        rt.rect_of("chat:context:panel").is_some(),
+        "the panel shows"
+    );
+    assert!(rt.press_key("chat:tool:read"));
+    assert!(rt.press_key("chat:server:git"));
+    assert!(rt.press_key("chat:server:git:connect"));
+    settle(&mut rt);
+    assert_eq!(
+        rt.state().toggled,
+        [
+            ("tool:read".to_string(), false),
+            ("server:git".to_string(), false),
+            ("connect:git".to_string(), true),
+        ]
+    );
+    assert!(rt.press_key("chat:context:panel:close"));
+    settle(&mut rt);
+    assert!(!rt.state().chat.context_open());
+    assert!(
+        rt.rect_of("chat:context:panel").is_none(),
+        "the panel is gone"
+    );
+}
+
+/// With the session list and the context panel open, nothing is cut. Where all three fit, the
+/// panel stands beside the transcript; where they do not, the session list folds away while
+/// the panel is open; where even that does not fit, the panel lies over the transcript. The
+/// transcript and its composer keep their width, and their controls are all inside it.
+#[test]
+fn a_narrow_chat_folds_the_sessions_then_lays_the_panel_over() {
+    // (width, the list shows, the panel is beside the transcript)
+    for (width, list, beside) in [
+        (1300.0, true, true),
+        (760.0, false, true),
+        (600.0, true, false),
+    ] {
+        let mut rt = app(AgentSession::new());
+        rt.update(|s, _| s.width = Some(width));
+        settle(&mut rt);
+        assert!(rt.press_key("chat:context"));
+        settle(&mut rt);
+        let main = rt.rect_of("chat:main").expect("the transcript");
+        let panel = rt.rect_of("chat:context:panel").expect("the panel");
+        assert_eq!(
+            rt.rect_of("chat:sessions").is_some(),
+            list,
+            "{width}: the session list shows: {list}"
+        );
+        assert!(
+            panel.x + panel.w <= width + 0.5,
+            "{width}: the panel is in the chat: {panel:?}"
+        );
+        if beside {
+            assert!(
+                main.w >= 360.0,
+                "{width}: the transcript keeps its room: {main:?}"
+            );
+            assert!(
+                main.x + main.w <= panel.x + 0.5,
+                "{width}: the panel is beside the transcript"
+            );
+            for k in ["chat:composer:send", "chat:context", "chat:effort"] {
+                let r = rt.rect_of(k).expect("the control");
+                assert!(
+                    r.x + r.w <= main.x + main.w + 0.5,
+                    "{width}: {k} is not cut: {r:?} in {main:?}"
+                );
+            }
+        } else {
+            assert!(
+                panel.x < main.x + main.w,
+                "{width}: the panel lies over the transcript"
+            );
+        }
+        assert!(rt.press_key("chat:context:panel:close"));
+        settle(&mut rt);
+        assert!(
+            rt.rect_of("chat:sessions").is_some(),
+            "{width}: the list is back once the panel closes"
+        );
+    }
+}
+
+/// An app that opens the panel itself, from a shortcut, takes the focus into it: over the
+/// transcript, what had the focus is covered.
+#[test]
+fn a_panel_the_app_opens_over_the_transcript_takes_the_focus() {
+    let mut rt = app(AgentSession::new());
+    rt.update(|s, _| s.width = Some(600.0));
+    settle(&mut rt);
+    rt.focus("chat:composer:field");
+    rt.update(|s, a| s.chat.open_context(a, "chat"));
+    settle(&mut rt);
+    assert!(rt.state().chat.context_open());
+    assert_eq!(common::focused(&rt), "chat:context:panel:close");
+    assert!(rt.key_down(&KeyEvent::new("Tab")));
+    rt.frame();
+    assert!(
+        common::focused(&rt).starts_with("chat:"),
+        "Tab stays in the chat: {}",
+        common::focused(&rt)
+    );
+    assert_ne!(common::focused(&rt), "chat:composer:field");
+}
+
+/// Over the transcript the panel takes the focus from its button, which it covers; Tab stays
+/// in it and never reaches what it covers; closed, the focus is on the button again.
+#[test]
+fn a_panel_over_the_transcript_holds_the_focus_and_gives_it_back() {
+    let mut rt = app(AgentSession::new());
+    rt.update(|s, _| s.width = Some(600.0));
+    settle(&mut rt);
+    rt.focus("chat:context");
+    assert!(key(&mut rt, "Enter"));
+    settle(&mut rt);
+    assert!(rt.state().chat.context_open());
+    assert_eq!(common::focused(&rt), "chat:context:panel:close");
+    for _ in 0..12 {
+        assert!(rt.key_down(&KeyEvent::new("Tab")));
+        rt.frame();
+        let at = common::focused(&rt);
+        assert!(
+            at.starts_with("chat:context:panel")
+                || at.starts_with("chat:tool:")
+                || at.starts_with("chat:server:"),
+            "Tab stays in the panel, not on {at}"
+        );
+    }
+    rt.focus("chat:composer:field");
+    rt.frame();
+    assert_ne!(
+        common::focused(&rt),
+        "chat:composer:field",
+        "the covered composer takes no focus"
+    );
+    assert!(rt.press_key("chat:context:panel:close"));
+    settle(&mut rt);
+    assert!(!rt.state().chat.context_open());
+    assert_eq!(
+        common::focused(&rt),
+        "chat:context",
+        "the focus is back on the button"
+    );
 }
 
 /// A session of `turns` questions and answers, the last answer streaming.

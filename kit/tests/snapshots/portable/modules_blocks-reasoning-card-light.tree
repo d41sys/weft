@@ -238,11 +238,11 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,697
-    generic #page-reasoning-card @280,68,800,681
+   generic @272,60,816,715
+    generic #page-reasoning-card @280,68,800,699
      generic @280,68,800,92
       heading @280,68,800,34 t="ReasoningCard"
-      text @280,110,800,22 t="Collapsible Chain-of-Thought reasoning block (\"Thought for 1.8s · 3 steps\")."
+      text @280,110,800,22 t="What the model thought, on one line that opens on its steps; while it thinks, a sheen crosses the title."
       generic @280,140,800,20
        generic @280,140,63.26,20
         text @289,143,45.26,14 t="Modules"
@@ -253,74 +253,70 @@ generic @0,0,1100,900
        text @301,229,758,36 t="Closed it is one line and a summary; open it lists the steps on one rail, with their times. It opens and closes with the kit's expand motion."
       generic @301,277,758,38
        generic #reason @301,277,758,38
-        button #reason:toggle @302,278,756,36 lb="Thought for 1.8s · 3 steps" tab
+        button #reason:toggle @302,278,756,36 lb="Thought for 1.8s" tab
          image #reason:toggle:chevron @314,289,14,14 deco
          image @336,289,14,14 deco
-         text @358,288,688,16 t="Thought for 1.8s · 3 steps"
+         text @358,288,688,16 t="Thought for 1.8s"
         generic #reason:wrap @302,314,756,0
       generic #reasoning-card-basic:code @301,327,758,36
        button #reasoning-card-basic:code:header @301,327,758,36 lb="Code" tab
         image #reasoning-card-basic:code:header:chevron @313,338,14,14 deco
         text @335,337,712,16 t="Code"
        generic #reasoning-card-basic:code:wrap @301,363,758,0
-     generic #reasoning-card-thinking @280,408,800,341
-      generic @301,429,758,60
+     generic #reasoning-card-thinking @280,408,800,359
+      generic @301,429,758,78
        heading @301,429,758,22 t="Still thinking"
-       text @301,453,758,36 t="While the model works the header has a live dot and the count done, a status named by the app's words; the active step shimmers, and a step that finishes pops its check and tints the rail."
-      generic @301,501,758,179
-       generic @301,501,758,179
-        generic #reason-live @301,501,758,135
-         button #reason-live:toggle @302,502,756,36 lb="Thinking…" tab
-          image #reason-live:toggle:chevron @314,513,14,14 deco
-          image @336,513,14,14 deco
-          text @358,512,648.77,16 t="Thinking…"
-          status #reason-live:live @1014.77,513,31.23,14 lb="Thinking"
-           text @1014.77,513,15.23,14 t="1/3"
-           generic #reason-live:live:dot @1034,514,12,12
-            generic #reason-live:live:dot:halo @1034.57,514.57,10.86,10.86
-            generic @1037,517,6,6
-         generic #reason-live:wrap @302,538,756,97
-          generic #reason-live:body @302,538,756,97
-           generic @302,538,756,1
-           generic @302,539,756,96
-            generic @314,551,732,72
-             generic #reason-live:step:0 @314,551,732,28
-              generic @314,551,16,28
-               generic #reason-live:step:0:done @314,551,16,16
-                image @317,554,10,10 deco
-               generic #reason-live:step:0:line @321.25,567,1.5,12
-              generic @340,551,706,28
-               generic @340,551,706,16
-                text @340,552,675.66,14 t="Listed the pages"
-                text @1023.66,552,22.34,14 t="0.2s"
-             generic #reason-live:step:1 @314,579,732,28
-              generic @314,579,16,28
-               generic #reason-live:step:1:active @314,579,16,16
-                generic #reason-live:step:1:dot @315,580,14,14
-                 generic #reason-live:step:1:dot:halo @315.66,580.66,12.67,12.67
-                 generic @318.5,583.5,7,7
-               generic #reason-live:step:1:line @321.25,595,1.5,12
-              generic @340,579,706,28
-               generic @340,579,706,16
-                generic #reason-live:step:1:label @340,580,706,14
-                 text @340,580,706,14 t="Read the layout module"
-                 generic #reason-live:step:1:label:glow @353.06,580,66,14
-                  text #reason-live:step:1:label:glow:words @340,580,123.26,14 t="Read the layout module"
-                 generic #reason-live:step:1:label:band @369.56,580,33,14
-                  text #reason-live:step:1:label:band:words @342.72,580,123.26,14 t="Read the layout module"
-             generic #reason-live:step:2 @314,607,732,16
-              generic @314,607,16,16
-               generic #reason-live:step:2:pending @314,607,16,16
-                generic @318,611,8,8
-              generic @340,607,706,16
-               generic @340,607,706,16
-                text @340,608,706,14 t="Wrote the fix"
-        generic @301,648,758,32
-         button #reason-next @301,648,83.52,32 lb="Next step" tab
-          text @313,656,59.52,16 t="Next step"
-         text #reason-readout @400.52,655,67.91,18 t="1 of 3 done"
-      generic #reasoning-card-thinking:code @301,692,758,36
-       button #reasoning-card-thinking:code:header @301,692,758,36 lb="Code" tab
-        image #reasoning-card-thinking:code:header:chevron @313,703,14,14 deco
-        text @335,702,712,16 t="Code"
-       generic #reasoning-card-thinking:code:wrap @301,728,758,0
+       text @301,453,758,54 t="While the model works the header is one calm line: a soft sheen crosses the title, the step under way follows it while the steps are closed, and the time so far and a small live dot end it. The steps open and close with the expand motion; a step that finishes pops its check and tints the rail. Done, the header is the one-line summary."
+      generic @301,519,758,179
+       generic @301,519,758,179
+        generic #reason-live @301,519,758,135
+         button #reason-live:toggle @302,520,756,36 lb="Thinking" tab
+          image #reason-live:toggle:chevron @314,531,14,14 deco
+          image @336,531,14,14 deco
+          generic #reason-live:toggle:title @358,530,649.67,16
+           text #reason-live:toggle:title:words @358,530,649.67,16 t="Thinking"
+          status #reason-live:live @1015.67,531,30.33,14 lb="Thinking"
+           text #reason-live:elapsed @1015.67,531,12.33,14 t="5s"
+           generic #reason-live:live:dot @1036,533,10,10
+            generic #reason-live:live:dot:halo @1036.47,533.47,9.05,9.05
+            generic @1038.5,535.5,5,5
+         generic #reason-live:wrap @302,556,756,97
+          generic #reason-live:body @302,556,756,97
+           generic @302,556,756,1
+           generic @302,557,756,96
+            generic @314,569,732,72
+             generic #reason-live:step:0 @314,569,732,28
+              generic @314,569,16,28
+               generic #reason-live:step:0:done @314,569,16,16
+                image @317,572,10,10 deco
+               generic #reason-live:step:0:line @321.25,585,1.5,12
+              generic @338,569,708,28
+               generic @338,569,708,16
+                text #reason-live:step:0:label @338,569,677.66,16 t="Listed the pages"
+                text @1023.66,570,22.34,14 t="0.2s"
+             generic #reason-live:step:1 @314,597,732,28
+              generic @314,597,16,28
+               generic #reason-live:step:1:active @314,597,16,16
+                generic #reason-live:step:1:dot @315,598,14,14
+                 generic #reason-live:step:1:dot:halo @315.66,598.66,12.67,12.67
+                 generic @318.5,601.5,7,7
+               generic #reason-live:step:1:line @321.25,613,1.5,12
+              generic @338,597,708,28
+               generic @338,597,708,16
+                text #reason-live:step:1:label @338,597,708,16 t="Read the layout module"
+             generic #reason-live:step:2 @314,625,732,16
+              generic @314,625,16,16
+               generic #reason-live:step:2:pending @314,625,16,16
+                generic @318,629,8,8
+              generic @338,625,708,16
+               generic @338,625,708,16
+                text #reason-live:step:2:label @338,625,708,16 t="Wrote the fix"
+        generic @301,666,758,32
+         button #reason-next @301,666,83.52,32 lb="Next step" tab
+          text @313,674,59.52,16 t="Next step"
+         text #reason-readout @400.52,673,67.91,18 t="1 of 3 done"
+      generic #reasoning-card-thinking:code @301,710,758,36
+       button #reasoning-card-thinking:code:header @301,710,758,36 lb="Code" tab
+        image #reasoning-card-thinking:code:header:chevron @313,721,14,14 deco
+        text @335,720,712,16 t="Code"
+       generic #reasoning-card-thinking:code:wrap @301,746,758,0

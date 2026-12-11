@@ -86,3 +86,16 @@ expect-missing chat:composer:field:suggest:popup
 dark on
 settle
 snapshot modules_blocks-agent-chat-dark
+
+# The composer's button opens the context panel: the window's breakdown, the files, the tools
+# and servers with their switches, and the memory notes.
+press chat:context
+settle
+expect chat:context:panel w > 200
+snapshot modules_blocks-agent-chat-context-dark
+dark off
+settle
+snapshot modules_blocks-agent-chat-context-light
+press chat:context:panel:close
+settle
+expect-missing chat:context:panel

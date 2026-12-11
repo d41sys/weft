@@ -238,8 +238,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,447
-    generic #page-model-selector @280,68,800,431
+   generic @272,60,816,603
+    generic #page-model-selector @280,68,800,587
      generic @280,68,800,92
       heading @280,68,800,34 t="ModelSelector"
       text @280,110,800,22 t="A choice of AI models with provider, context window and capability chips."
@@ -247,41 +247,65 @@ generic @0,0,1100,900
        generic @280,140,63.26,20
         text @289,143,45.26,14 t="Modules"
        text @351.26,142,121.94,16 t="weft_kit::ModelSelector"
-     generic #model-selector-pick @280,184,800,315
-      generic @301,205,758,42
+     generic #model-selector-pick @280,184,800,471
+      generic @301,205,758,60
        heading @301,205,758,22 t="Pick a model"
-       text @301,229,758,18 t="A provider dot, the context window and capability chips per model."
-      generic @301,259,758,171
-       generic @301,259,758,171
-        listbox #model-selector-main @301,259,758,145 lb="AI model selector"
-         generic @302,260,756,143
-          option #model-selector-main:m:opus @306,264,748,43 lb="Opus" tab
-           generic @316,273.5,24,24
-            generic @316,273.5,24,24
-             image @321.5,279,13,13 deco
-           generic @348,270,602.07,31
-            text @348,270,602.07,16 t="Opus"
-            text @348,287,602.07,14 t="Anthropic · Reasoning · Vision"
-           text @974.07,278.5,69.93,14 t="200K context"
-          option #model-selector-main:m:sonnet @306,310,748,43 lb="Sonnet" tab
-           generic @316,319.5,24,24
-            generic @316,319.5,24,24
-             image @321.5,325,13,13 deco
-           generic @348,316,602.07,31
-            text @348,316,602.07,16 t="Sonnet"
-            text @348,333,602.07,14 t="Anthropic · Fast · Tools"
-           text @974.07,324.5,69.93,14 t="200K context"
-          option #model-selector-main:m:local @306,356,748,43 lb="Llama 8B" tab
-           generic @316,365.5,24,24
-            generic @316,365.5,24,24
-             image @321.5,371,13,13 deco
-           generic @348,362,615.86,31
-            text @348,362,615.86,16 t="Llama 8B"
-            text @348,379,615.86,14 t="Local · Offline"
-           text @987.86,370.5,56.14,14 t="8K context"
-        text #model-selector-chosen @301,412,758,18 t="Model: opus"
-      generic #model-selector-pick:code @301,442,758,36
-       button #model-selector-pick:code:header @301,442,758,36 lb="Code" tab
-        image #model-selector-pick:code:header:chevron @313,453,14,14 deco
-        text @335,452,712,16 t="Code"
-       generic #model-selector-pick:code:wrap @301,478,758,0
+       text @301,229,758,36 t="Each model shows its maker's mark on a neutral tile, the context window and capability chips; a model with no mark keeps a generic picture."
+      generic @301,277,758,309
+       generic @301,277,758,309
+        listbox #model-selector-main @301,277,758,283 lb="AI model selector"
+         generic @302,278,756,281
+          option #model-selector-main:m:opus @306,282,748,43 lb="Opus" tab
+           generic @316,291.5,24,24
+            generic @316,291.5,24,24
+             image @321,296.5,14,14 deco
+           generic @348,288,602.07,31
+            text @348,288,602.07,16 t="Opus"
+            text @348,305,602.07,14 t="Anthropic · Reasoning · Vision"
+           text @974.07,296.5,69.93,14 t="200K context"
+          option #model-selector-main:m:gpt @306,328,748,43 lb="GPT" tab
+           generic @316,337.5,24,24
+            generic @316,337.5,24,24
+             image @321,342.5,14,14 deco
+           generic @348,334,604.67,31
+            text @348,334,604.67,16 t="GPT"
+            text @348,351,604.67,14 t="OpenAI · Vision · Tools"
+           text @976.67,342.5,67.33,14 t="128K context"
+          option #model-selector-main:m:gemini @306,374,748,43 lb="Gemini Pro" tab
+           generic @316,383.5,24,24
+            generic @316,383.5,24,24
+             image @321,388.5,14,14 deco
+           generic @348,380,615.64,31
+            text @348,380,615.64,16 t="Gemini Pro"
+            text @348,397,615.64,14 t="Google · Long context"
+           text @987.64,388.5,56.36,14 t="1M context"
+          option #model-selector-main:m:mistral @306,420,748,43 lb="Mistral Large" tab
+           generic @316,429.5,24,24
+            generic @316,429.5,24,24
+             image @321,434.5,14,14 deco
+           generic @348,426,604.67,31
+            text @348,426,604.67,16 t="Mistral Large"
+            text @348,443,604.67,14 t="Mistral · Tools"
+           text @976.67,434.5,67.33,14 t="128K context"
+          option #model-selector-main:m:local @306,466,748,43 lb="Llama 8B" tab
+           generic @316,475.5,24,24
+            generic @316,475.5,24,24
+             image @321,480.5,14,14 deco
+           generic @348,472,615.86,31
+            text @348,472,615.86,16 t="Llama 8B"
+            text @348,489,615.86,14 t="Local · Offline"
+           text @987.86,480.5,56.14,14 t="8K context"
+          option #model-selector-main:m:custom @306,512,748,43 lb="House model" tab
+           generic @316,521.5,24,24
+            generic @316,521.5,24,24
+             image @321.5,527,13,13 deco
+           generic @348,518,609.16,31
+            text @348,518,609.16,16 t="House model"
+            text @348,535,609.16,14 t="Self-hosted · Private"
+           text @981.16,526.5,62.84,14 t="32K context"
+        text #model-selector-chosen @301,568,758,18 t="Model: opus"
+      generic #model-selector-pick:code @301,598,758,36
+       button #model-selector-pick:code:header @301,598,758,36 lb="Code" tab
+        image #model-selector-pick:code:header:chevron @313,609,14,14 deco
+        text @335,608,712,16 t="Code"
+       generic #model-selector-pick:code:wrap @301,634,758,0

@@ -7,10 +7,11 @@ use std::rc::Rc;
 
 use weft::{Builtin, Cx, El, el};
 use weft_kit::{
-    AgentBody, AgentChat, AgentChatWords, AgentOption, AgentSession, Approval, ApprovalChoice,
-    Attachment, Button, ButtonSize, ButtonVariant, DiffLabels, DiffModel, Outgoing, ReasoningStep,
-    SearchHit, SessionSummary, Suggestion, ToolCall, ToolCallWords, ToolDetail, ToolStatus,
-    TurnStatus,
+    AgentBody, AgentChat, AgentChatWords, AgentContext, AgentOption, AgentSession, AgentTool,
+    Approval, ApprovalChoice, Attachment, Brand, Button, ButtonSize, ButtonVariant,
+    ContextAttachment, ContextSegment, ContextWords, DiffLabels, DiffModel, Outgoing,
+    ReasoningStep, SearchHit, ServerState, SessionSummary, Suggestion, Tone, ToolCall,
+    ToolCallWords, ToolDetail, ToolServer, ToolStatus, TurnStatus,
 };
 
 use super::st;
@@ -19,6 +20,9 @@ use crate::doc::{DocPage, Example, demos, readout};
 
 /// The chat's key.
 const CHAT: &str = "chat";
+
+/// What the gallery takes from the window's width around the chat's frame.
+const CHROME: f32 = 342.0;
 
 /// How often the script steps, in seconds.
 const BEAT: f32 = 0.08;
@@ -142,6 +146,8 @@ pub struct AgentChatState {
     session: String,
     sent: usize,
     pub note: String,
+    /// What the context panel lists; its switches and buttons change it.
+    context: Rc<AgentContext>,
 }
 
 impl Default for AgentChatState {
@@ -163,7 +169,7 @@ impl AgentChatState {
     /// The session before its first beat.
     fn fresh() -> AgentChatState {
         let mut chat = AgentSession::new();
-        chat.set_model("large");
+        chat.set_model("opus");
         chat.set_effort("medium");
         AgentChatState {
             chat,
@@ -174,6 +180,7 @@ impl AgentChatState {
             session: "fold".into(),
             sent: 0,
             note: String::new(),
+            context: Rc::new(context()),
         }
     }
 }
@@ -459,6 +466,62 @@ fn words() -> AgentChatWords {
             },
             ..ToolCallWords::default()
         },
+        context: ContextWords {
+            title: "Context".into(),
+            close: "Close".into(),
+            window: "Context window".into(),
+            files: "Files".into(),
+            tools: "Tools".into(),
+            servers: "MCP servers".into(),
+            memory: "Memory".into(),
+            empty: "None yet".into(),
+            connected: "Connected".into(),
+            connecting: "Connecting".into(),
+            disconnected: "Off".into(),
+            failed: "Failed".into(),
+            connect: "Connect".into(),
+            disconnect: "Disconnect".into(),
+            tool_count: Rc::new(|n| {
+                if n == 1 {
+                    "1 tool".into()
+                } else {
+                    format!("{n} tools")
+                }
+            }),
+        },
+    }
+}
+
+/// What the context panel lists in the demo.
+fn context() -> AgentContext {
+    AgentContext {
+        parts: vec![
+            ContextSegment::new("System", 6_200, Tone::Neutral),
+            ContextSegment::new("Tools", 9_800, Tone::Accent),
+            ContextSegment::new("Files", 14_600, Tone::Success),
+            ContextSegment::new("Conversation", 17_600, Tone::Warning),
+        ],
+        files: vec![
+            ContextAttachment::new("sidebar", "src/sidebar.rs", 8_400),
+            ContextAttachment::new("tests", "tests/sidebar.rs", 6_200),
+        ],
+        tools: vec![
+            AgentTool::new("read", "Read files").detail("Built in"),
+            AgentTool::new("edit", "Edit files").detail("Built in"),
+            AgentTool::new("shell", "Run commands").detail("Asks first"),
+            AgentTool::new("web", "Fetch pages")
+                .detail("Built in")
+                .enabled(false),
+        ],
+        servers: vec![
+            ToolServer::new("git", "git", ServerState::Connected, 12),
+            ToolServer::new("issues", "issue-tracker", ServerState::Failed, 0),
+            ToolServer::new("docs", "docs-search", ServerState::Disconnected, 3).enabled(false),
+        ],
+        notes: vec![
+            "Run the sidebar tests before saying a change is done.".into(),
+            "Keep thresholds in named constants.".into(),
+        ],
     }
 }
 
@@ -498,8 +561,30 @@ pub fn agent_chat(s: &App, cx: &Cx) -> El<App> {
     .map(|path| Suggestion::new(path).icon(Builtin::File).mark("file", path));
     let chat = AgentChat::new(CHAT, words(), chat_of, chat_mut)
         .models([
-            AgentOption::new("large", "Large").detail("Best for hard changes"),
-            AgentOption::new("fast", "Fast").detail("Quick edits"),
+            AgentOption::new("opus", "Opus")
+                .detail("Best for hard changes")
+                .mark(Brand::Anthropic),
+            AgentOption::new("gpt", "GPT")
+                .detail("Strong all-round")
+                .mark(Brand::OpenAi),
+            AgentOption::new("gemini", "Gemini Pro")
+                .detail("Long context")
+                .mark(Brand::GoogleGemini),
+            AgentOption::new("mistral", "Mistral Large")
+                .detail("Fast tools")
+                .mark(Brand::MistralAi),
+            AgentOption::new("grok", "Grok")
+                .detail("Quick answers")
+                .mark(Brand::XAi),
+            AgentOption::new("deepseek", "DeepSeek")
+                .detail("Open weights")
+                .mark(Brand::DeepSeek),
+            AgentOption::new("llama", "Llama")
+                .detail("Open weights")
+                .mark(Brand::Meta),
+            AgentOption::new("local", "Local")
+                .detail("On this machine")
+                .mark(Brand::Ollama),
         ])
         .efforts([
             AgentOption::new("low", "Low effort"),
@@ -537,6 +622,38 @@ pub fn agent_chat(s: &App, cx: &Cx) -> El<App> {
         })
         .on_model(|s: &mut App, _, id| ac(s).note = format!("Model: {id}"))
         .on_effort(|s: &mut App, _, id| ac(s).note = format!("Effort: {id}"))
+        .context(Rc::clone(&a.context))
+        .on_tool(|s: &mut App, _, id, on| {
+            let st = ac(s);
+            let ctx = Rc::make_mut(&mut st.context);
+            if let Some(tool) = ctx.tools.iter_mut().find(|t| t.id == id) {
+                tool.enabled = on;
+            }
+            st.note = format!("Tool {id}: {}", if on { "on" } else { "off" });
+        })
+        .on_server(|s: &mut App, _, id, on| {
+            let st = ac(s);
+            let ctx = Rc::make_mut(&mut st.context);
+            if let Some(server) = ctx.servers.iter_mut().find(|x| x.id == id) {
+                server.enabled = on;
+            }
+            st.note = format!("Server {id}: {}", if on { "on" } else { "off" });
+        })
+        .on_connect(|s: &mut App, _, id, connect| {
+            let st = ac(s);
+            let ctx = Rc::make_mut(&mut st.context);
+            if let Some(server) = ctx.servers.iter_mut().find(|x| x.id == id) {
+                server.state = if connect {
+                    ServerState::Connected
+                } else {
+                    ServerState::Disconnected
+                };
+            }
+            st.note = format!(
+                "Server {id}: {}",
+                if connect { "connected" } else { "disconnected" }
+            );
+        })
         .on_session(|s: &mut App, _, id| {
             let st = ac(s);
             if id == "fold" {
@@ -567,6 +684,9 @@ pub fn agent_chat(s: &App, cx: &Cx) -> El<App> {
             st.session = String::new();
             st.note = "New session".into();
         })
+        // The frame's width: the window less the gallery's sidebar, gaps and the example's
+        // padding (a little more when the sidebar folds away, which only keeps the panel over).
+        .width_hint(cx.size().0 - CHROME)
         .build(s, cx);
     let t = cx.theme();
     let mut frame = weft::col()

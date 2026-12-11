@@ -18,7 +18,8 @@ use crate::look::{Action, Handler};
 impl Brand {
     /// The address of the brand's page for sharing a link, with `{url}`, `{title}` and `{text}`
     /// (the title, a space and the url) where they go; `None` for a brand with no such page
-    /// (Discord, GitHub, Instagram, Mastodon, YouTube and the payment brands).
+    /// (Discord, GitHub, Instagram, Mastodon, YouTube, the payment brands and the model
+    /// providers).
     pub fn share_template(self) -> Option<&'static str> {
         Some(match self {
             Brand::Bluesky => "https://bsky.app/intent/compose?text={text}",
@@ -29,19 +30,27 @@ impl Brand {
             Brand::Threads => "https://www.threads.net/intent/post?text={text}",
             Brand::X => "https://x.com/intent/post?text={title}&url={url}",
             Brand::AmericanExpress
+            | Brand::Anthropic
             | Brand::Apple
             | Brand::ApplePay
+            | Brand::DeepSeek
             | Brand::Discord
             | Brand::Discover
             | Brand::GitHub
             | Brand::Google
+            | Brand::GoogleGemini
             | Brand::GooglePay
             | Brand::Instagram
             | Brand::Mastercard
             | Brand::Mastodon
+            | Brand::Meta
+            | Brand::MistralAi
+            | Brand::Ollama
+            | Brand::OpenAi
             | Brand::PayPal
             | Brand::Stripe
             | Brand::Visa
+            | Brand::XAi
             | Brand::YouTube => return None,
         })
     }

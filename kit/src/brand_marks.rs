@@ -2,26 +2,33 @@
 //! brand's colour or in the text colour.
 //!
 //! NOTICE: the drawings in `brand_marks/*.svg` are the Simple Icons paths
-//! (<https://simpleicons.org>, `simple-icons` 13.21.0), dedicated to the public domain under
-//! CC0 1.0; the colours are Simple Icons' brand hexes. The wordmarks (Visa, Discover, Apple Pay,
-//! Google Pay, Mastercard) have their `viewBox` trimmed to the drawing. The marks remain
-//! trademarks of their owners. See `brand_marks/NOTICE` and the repository's NOTICE.
+//! (<https://simpleicons.org>, `simple-icons` 13.21.0; Mistral AI and DeepSeek from 16.40.0),
+//! dedicated to the public domain under CC0 1.0, and xAI's from Lobe Icons
+//! (`@lobehub/icons-static-svg` 1.107.0, MIT, © 2023 LobeHub); the colours are Simple Icons'
+//! brand hexes. The wordmarks (Visa, Discover, Apple Pay, Google Pay, Mastercard) have their
+//! `viewBox` trimmed to the drawing. The marks remain trademarks of their owners. See
+//! `brand_marks/NOTICE` and the repository's NOTICE.
 
 use std::sync::LazyLock;
 
 use weft::{Color, ColorExt, Cx, El, Icon, icon};
 
-/// A brand whose mark the kit bundles (from `simple-icons`, CC0 1.0).
+/// A brand whose mark the kit bundles (from `simple-icons`, CC0 1.0, and one from Lobe Icons,
+/// MIT).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Brand {
     /// American Express.
     AmericanExpress,
+    /// Anthropic.
+    Anthropic,
     /// Apple.
     Apple,
     /// Apple Pay.
     ApplePay,
     /// Bluesky.
     Bluesky,
+    /// DeepSeek.
+    DeepSeek,
     /// Discord.
     Discord,
     /// Discover.
@@ -32,6 +39,8 @@ pub enum Brand {
     GitHub,
     /// Google.
     Google,
+    /// Google Gemini.
+    GoogleGemini,
     /// Google Pay.
     GooglePay,
     /// Instagram.
@@ -42,6 +51,14 @@ pub enum Brand {
     Mastercard,
     /// Mastodon.
     Mastodon,
+    /// Meta.
+    Meta,
+    /// Mistral AI.
+    MistralAi,
+    /// Ollama.
+    Ollama,
+    /// OpenAI.
+    OpenAi,
     /// PayPal.
     PayPal,
     /// Reddit.
@@ -56,16 +73,23 @@ pub enum Brand {
     Visa,
     /// X (formerly Twitter).
     X,
+    /// xAI.
+    XAi,
     /// YouTube.
     YouTube,
 }
 
-/// Each brand's file and Simple Icons hex, in the order of the enum.
-const MARKS: [(&str, &str, u32); 22] = [
+/// Each brand's file and hex (Simple Icons'; xAI's mark is black), in the order of the enum.
+const MARKS: [(&str, &str, u32); 30] = [
     (
         "americanexpress",
         include_str!("brand_marks/americanexpress.svg"),
         0x2E77BC,
+    ),
+    (
+        "anthropic",
+        include_str!("brand_marks/anthropic.svg"),
+        0x191919,
     ),
     ("apple", include_str!("brand_marks/apple.svg"), 0x000000),
     (
@@ -74,6 +98,11 @@ const MARKS: [(&str, &str, u32); 22] = [
         0x000000,
     ),
     ("bluesky", include_str!("brand_marks/bluesky.svg"), 0x0285FF),
+    (
+        "deepseek",
+        include_str!("brand_marks/deepseek.svg"),
+        0x5786FE,
+    ),
     ("discord", include_str!("brand_marks/discord.svg"), 0x5865F2),
     (
         "discover",
@@ -87,6 +116,11 @@ const MARKS: [(&str, &str, u32); 22] = [
     ),
     ("github", include_str!("brand_marks/github.svg"), 0x181717),
     ("google", include_str!("brand_marks/google.svg"), 0x4285F4),
+    (
+        "googlegemini",
+        include_str!("brand_marks/googlegemini.svg"),
+        0x8E75B2,
+    ),
     (
         "googlepay",
         include_str!("brand_marks/googlepay.svg"),
@@ -112,6 +146,14 @@ const MARKS: [(&str, &str, u32); 22] = [
         include_str!("brand_marks/mastodon.svg"),
         0x6364FF,
     ),
+    ("meta", include_str!("brand_marks/meta.svg"), 0x0467DF),
+    (
+        "mistralai",
+        include_str!("brand_marks/mistralai.svg"),
+        0xFA520F,
+    ),
+    ("ollama", include_str!("brand_marks/ollama.svg"), 0x000000),
+    ("openai", include_str!("brand_marks/openai.svg"), 0x412991),
     ("paypal", include_str!("brand_marks/paypal.svg"), 0x003087),
     ("reddit", include_str!("brand_marks/reddit.svg"), 0xFF4500),
     ("stripe", include_str!("brand_marks/stripe.svg"), 0x635BFF),
@@ -123,26 +165,34 @@ const MARKS: [(&str, &str, u32); 22] = [
     ("threads", include_str!("brand_marks/threads.svg"), 0x000000),
     ("visa", include_str!("brand_marks/visa.svg"), 0x1A1F71),
     ("x", include_str!("brand_marks/x.svg"), 0x000000),
+    ("xai", include_str!("brand_marks/xai.svg"), 0x000000),
     ("youtube", include_str!("brand_marks/youtube.svg"), 0xFF0000),
 ];
 
 impl Brand {
     /// Every bundled brand, in the order of the enum.
-    pub const ALL: [Brand; 22] = [
+    pub const ALL: [Brand; 30] = [
         Brand::AmericanExpress,
+        Brand::Anthropic,
         Brand::Apple,
         Brand::ApplePay,
         Brand::Bluesky,
+        Brand::DeepSeek,
         Brand::Discord,
         Brand::Discover,
         Brand::Facebook,
         Brand::GitHub,
         Brand::Google,
+        Brand::GoogleGemini,
         Brand::GooglePay,
         Brand::Instagram,
         Brand::LinkedIn,
         Brand::Mastercard,
         Brand::Mastodon,
+        Brand::Meta,
+        Brand::MistralAi,
+        Brand::Ollama,
+        Brand::OpenAi,
         Brand::PayPal,
         Brand::Reddit,
         Brand::Stripe,
@@ -150,6 +200,7 @@ impl Brand {
         Brand::Threads,
         Brand::Visa,
         Brand::X,
+        Brand::XAi,
         Brand::YouTube,
     ];
 
@@ -171,17 +222,19 @@ impl Brand {
         Color::hex(MARKS[self as usize].2)
     }
 
-    /// Whether the brand's mark is several colours (Mastercard's two circles, Google's four),
-    /// which one Simple Icons hex cannot draw as the owner's guidelines allow: it defaults to
-    /// [`MarkInk::Mono`].
+    /// Whether the brand's mark is several colours (Mastercard's two circles, Google's four,
+    /// Gemini's and Meta's gradients), which one Simple Icons hex cannot draw as the owner's
+    /// guidelines allow: it defaults to [`MarkInk::Mono`].
     pub fn many_colours(self) -> bool {
         matches!(
             self,
             Brand::Discover
                 | Brand::Google
+                | Brand::GoogleGemini
                 | Brand::GooglePay
                 | Brand::Instagram
                 | Brand::Mastercard
+                | Brand::Meta
                 | Brand::PayPal
         )
     }
