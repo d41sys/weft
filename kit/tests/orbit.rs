@@ -73,6 +73,27 @@ fn spoke(rt: &mut Runtime<Ui>) -> (Point, Point, usize) {
     panic!("the spoke is drawn");
 }
 
+/// The indices of the ring draw commands: stroked closed outlines of many segments.
+fn rings(rt: &mut Runtime<Ui>) -> Vec<usize> {
+    rt.frame()
+        .cmds
+        .iter()
+        .enumerate()
+        .filter_map(|(i, c)| match c {
+            Cmd::Path {
+                path,
+                stroke: Some(_),
+                ..
+            } if path.segments().len() >= 16
+                && matches!(path.segments().last(), Some(Seg::Close)) =>
+            {
+                Some(i)
+            }
+            _ => None,
+        })
+        .collect()
+}
+
 /// The index and colour of the first fill command that paints exactly `r`.
 fn fill_of(rt: &mut Runtime<Ui>, r: Rect) -> (usize, Color) {
     rt.frame()
@@ -133,11 +154,27 @@ fn the_spoke_runs_rim_to_rim_under_the_hub_and_the_node() {
                 (dist(to, centre(node)) - node.w * 0.5).abs() < 0.05,
                 "the spoke ends on the node's rim: {to:?} vs {node:?}"
             );
+            let (hc, nc) = (centre(hub), centre(node));
+            let (ax, ay) = (nc.x - hc.x, nc.y - hc.y);
+            for (end, name) in [(from, "start"), (to, "end")] {
+                let (bx, by) = (end.x - hc.x, end.y - hc.y);
+                assert!(
+                    (ax * by - ay * bx).abs() / ax.hypot(ay) < 0.05,
+                    "the spoke's {name} is on the line between the centres: {end:?}"
+                );
+                let along = (ax * bx + ay * by) / (ax * ax + ay * ay);
+                assert!(
+                    along > 0.0 && along < 1.0,
+                    "the spoke's {name} lies between the centres: {along}"
+                );
+            }
+            let ring_at = rings(&mut rt);
+            assert_eq!(ring_at.len(), 2, "both rings are drawn");
             let (hub_at, hub_fill) = fill_of(&mut rt, hub);
             let (node_at, node_fill) = fill_of(&mut rt, node);
             assert!(
-                at < hub_at && at < node_at,
-                "the spoke is drawn under the hub and the node"
+                ring_at.iter().all(|&r| r < at) && at < hub_at && at < node_at,
+                "the spoke is drawn over the rings and under the hub and the node"
             );
             assert_eq!(hub_fill.a, 1.0, "the hub hides what is under it");
             assert!(
