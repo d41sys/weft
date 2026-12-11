@@ -274,6 +274,9 @@ fn client(view: View) -> Option<Rc<Client>> {
 
 /// The client of the view the system called, which is `this`.
 fn client_of(this: *const AnyObject) -> Option<Rc<Client>> {
+    if this.is_null() {
+        return None;
+    }
     client(View(this as usize))
 }
 
@@ -310,12 +313,26 @@ fn text_of(obj: &AnyObject) -> String {
     let attributed: Bool = unsafe { msg_send![obj, isKindOfClass: class!(NSAttributedString)] };
     if attributed.as_bool() {
         // SAFETY: `isKindOfClass:` confirmed `obj` is an `NSAttributedString`, which responds to `string`.
-        let s: Retained<NSString> = unsafe { msg_send![obj, string] };
-        s.to_string()
+        let s: Option<Retained<NSString>> = unsafe { msg_send![obj, string] };
+        s.map(|s| s.to_string()).unwrap_or_default()
     } else {
-        // SAFETY: the protocol hands over an `NSString` or an `NSAttributedString`.
-        unsafe { &*(obj as *const AnyObject as *const NSString) }.to_string()
+        // SAFETY: `obj` is a live ObjC object; verify `isKindOfClass: NSString` before casting.
+        unsafe {
+            let is_string: Bool = msg_send![obj, isKindOfClass: class!(NSString)];
+            if is_string.as_bool() {
+                (&*(obj as *const AnyObject as *const NSString)).to_string()
+            } else {
+                String::new()
+            }
+        }
     }
+}
+
+/// Whether `text` is a single control character (delivered by AppKit through `insertText:` for
+/// keys like Return, Tab, or Escape, rather than multi-character committed text).
+fn is_single_control(text: &str) -> bool {
+    let mut chars = text.chars();
+    chars.next().is_some_and(char::is_control) && chars.next().is_none()
 }
 
 /// The range of the protocol as a range, `None` for "no place".
@@ -351,9 +368,16 @@ extern "C" fn set_marked_text(
     selected: NSRange,
     replacement: NSRange,
 ) {
+    if this.is_null() {
+        return;
+    }
     touched();
-    // SAFETY: AppKit passes a live `NSString` or `NSAttributedString` for `setMarkedText:`.
-    let text = text_of(unsafe { &*string });
+    let text = if string.is_null() {
+        String::new()
+    } else {
+        // SAFETY: `string` is non-null and passed by AppKit for `setMarkedText:`.
+        text_of(unsafe { &*string })
+    };
     // With no caret named, it is at the end of the marked text.
     let selected = range_of(selected).unwrap_or(usize::MAX..usize::MAX);
     let replace = range_of(replacement);
@@ -363,6 +387,9 @@ extern "C" fn set_marked_text(
 }
 
 extern "C" fn unmark_text(this: *mut AnyObject, _: Sel) {
+    if this.is_null() {
+        return;
+    }
     touched();
     if with_scene(this, |s| s.ime_unmark()).is_some() {
         changed(this);
@@ -375,10 +402,13 @@ extern "C" fn insert_text(
     string: *mut AnyObject,
     replacement: NSRange,
 ) {
-    // SAFETY: AppKit passes a live `NSString` or `NSAttributedString` for `insertText:`.
+    if this.is_null() || string.is_null() {
+        return;
+    }
+    // SAFETY: `string` is non-null and passed by AppKit for `insertText:`.
     let text = text_of(unsafe { &*string });
-    // A control character is a key, not text (it comes here for some keys): the key goes on.
-    if text.chars().next().is_some_and(char::is_control) {
+    // A single control character is a key, not text (it comes here for some keys): the key goes on.
+    if is_single_control(&text) {
         return;
     }
     touched();
@@ -444,7 +474,10 @@ extern "C" fn attributed_substring(
 /// In the view's own coordinates, which are the scene's: logical px from the top left (the
 /// view is flipped).
 extern "C" fn character_index_for_point(this: *mut AnyObject, _: Sel, screen: NSPoint) -> usize {
-    // SAFETY: AppKit invokes this method on a live `NSView` receiver on the main thread.
+    if this.is_null() {
+        return NOT_FOUND;
+    }
+    // SAFETY: `this` is non-null and AppKit invokes this method on a live `NSView` receiver on the main thread.
     let this = unsafe { &*this };
     // SAFETY: plain coordinate conversions between the screen, the window and the view.
     let at: NSPoint = unsafe {
@@ -467,6 +500,9 @@ extern "C" fn first_rect(
     range: NSRange,
     actual: *mut NSRange,
 ) -> NSRect {
+    if this.is_null() {
+        return NSRect::new(NSPoint::new(0.0, 0.0), NSSize::new(0.0, 0.0));
+    }
     let found = with_scene(this, |s| {
         let range = range_of(range).unwrap_or_else(|| {
             let at = s.ime_selected_range().map_or(0, |r| r.end);
@@ -482,7 +518,7 @@ extern "C" fn first_rect(
         // SAFETY: as above.
         unsafe { *actual = ns_range(Some(range)) };
     }
-    // SAFETY: AppKit invokes `firstRectForCharacterRange:actualRange:` on a live `NSView`.
+    // SAFETY: `this` is non-null and AppKit invokes `firstRectForCharacterRange:actualRange:` on a live `NSView`.
     let this = unsafe { &*this };
     let rect = NSRect::new(
         NSPoint::new(f64::from(r.x), f64::from(r.y)),
@@ -548,7 +584,10 @@ fn edit_of(action: Sel) -> Option<EditCommand> {
 /// Whether the item of the menu is enabled: an edit is when the scene can do it now, anything
 /// else the view is asked about is.
 extern "C" fn validate_menu_item(this: *mut AnyObject, _: Sel, item: *mut AnyObject) -> Bool {
-    // SAFETY: the system passes the item being validated, alive for the call.
+    if this.is_null() || item.is_null() {
+        return Bool::NO;
+    }
+    // SAFETY: `item` is non-null and passed by AppKit for menu validation.
     let action: Option<Sel> = unsafe { msg_send![&*item, action] };
     let Some(command) = action.and_then(edit_of) else {
         return Bool::YES;
@@ -559,7 +598,10 @@ extern "C" fn validate_menu_item(this: *mut AnyObject, _: Sel, item: *mut AnyObj
 // ---- Keys ----
 
 extern "C" fn key_down(this: *mut AnyObject, _: Sel, event: *mut AnyObject) {
-    // SAFETY: the system passes the view and the event, alive for the call.
+    if this.is_null() || event.is_null() {
+        return;
+    }
+    // SAFETY: `this` and `event` are non-null and passed by AppKit for `keyDown:`.
     let (this, event) = unsafe { (&*this, &*event) };
     // SAFETY: plain getters of the event.
     let flags: usize = unsafe { msg_send![event, modifierFlags] };
@@ -694,5 +736,94 @@ mod tests {
         );
         assert_eq!(ns_range(Some(2..7)), NSRange::new(2, 5));
         assert_eq!(ns_range(None).location, NOT_FOUND);
+    }
+
+    #[test]
+    fn single_control_filter_keeps_multiline_text() {
+        assert!(is_single_control("\n"));
+        assert!(is_single_control("\r"));
+        assert!(is_single_control("\t"));
+        assert!(is_single_control("\x1b"));
+        assert!(is_single_control("\x7f"));
+
+        assert!(!is_single_control(""));
+        assert!(!is_single_control(" "));
+        assert!(!is_single_control("a"));
+        assert!(!is_single_control("\nhello"));
+        assert!(!is_single_control("\tfoo"));
+        assert!(!is_single_control("\r\n"));
+        assert!(!is_single_control("hello\n"));
+    }
+
+    #[test]
+    fn text_of_accepts_strings_and_rejects_other_objc_types() {
+        let plain = NSString::from_str("hello");
+        assert_eq!(text_of(plain.as_ref()), "hello");
+
+        let attr = objc2_foundation::NSAttributedString::from_nsstring(&NSString::from_str("attr"));
+        assert_eq!(text_of(attr.as_ref()), "attr");
+
+        let other = objc2_foundation::NSObject::new();
+        assert_eq!(text_of(other.as_ref()), "");
+    }
+
+    #[test]
+    fn objc_callbacks_ignore_null_pointers_safely() {
+        let null = std::ptr::null_mut();
+        let dummy_obj = objc2_foundation::NSObject::new();
+        let non_null: *mut AnyObject = (&*dummy_obj as *const objc2_foundation::NSObject)
+            .cast_mut()
+            .cast();
+
+        set_marked_text(
+            null,
+            sel!(setMarkedText:selectedRange:replacementRange:),
+            null,
+            NSRange::new(0, 0),
+            NSRange::new(NOT_FOUND, 0),
+        );
+        set_marked_text(
+            non_null,
+            sel!(setMarkedText:selectedRange:replacementRange:),
+            null,
+            NSRange::new(0, 0),
+            NSRange::new(NOT_FOUND, 0),
+        );
+        insert_text(
+            null,
+            sel!(insertText:replacementRange:),
+            null,
+            NSRange::new(NOT_FOUND, 0),
+        );
+        insert_text(
+            non_null,
+            sel!(insertText:replacementRange:),
+            null,
+            NSRange::new(NOT_FOUND, 0),
+        );
+        unmark_text(null, sel!(unmarkText));
+        assert_eq!(
+            validate_menu_item(null, sel!(validateMenuItem:), null),
+            Bool::NO
+        );
+        assert_eq!(
+            validate_menu_item(non_null, sel!(validateMenuItem:), null),
+            Bool::NO
+        );
+        key_down(null, sel!(keyDown:), null);
+        key_down(non_null, sel!(keyDown:), null);
+        assert_eq!(
+            character_index_for_point(null, sel!(characterIndexForPoint:), NSPoint::new(0.0, 0.0)),
+            NOT_FOUND
+        );
+        assert_eq!(
+            first_rect(
+                null,
+                sel!(firstRectForCharacterRange:actualRange:),
+                NSRange::new(0, 0),
+                std::ptr::null_mut(),
+            ),
+            NSRect::new(NSPoint::new(0.0, 0.0), NSSize::new(0.0, 0.0))
+        );
     }
 }
