@@ -236,10 +236,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,2
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,830
-    generic #page-kbar @280,68,800,814
+   generic @272,60,816,828
+    generic #page-kbar @280,68,800,812
      generic @280,68,800,92
       heading @280,68,800,34 t="Kbar"
       text @280,110,800,22 t="A command palette opened with Cmd+K."
@@ -267,54 +267,54 @@ generic @0,0,1100,900
         image #kbar-palette:code:header:chevron @313,348,14,14 deco
         text @335,347,712,16 t="Code"
        generic #kbar-palette:code:wrap @301,373,758,0
-     generic #kbar-inline @280,418,800,464
+     generic #kbar-inline @280,418,800,462
       generic @301,439,758,42
        heading @301,439,758,22 t="Inline command box"
        text @301,463,758,18 t="The same list, in the page: type to filter, arrows to move, Enter to run."
-      generic @301,493,758,290
-       generic @301,493,758,290
-        group #kbar-command @310,502,740,272 lb="Command menu"
+      generic @301,493,758,288
+       generic @301,493,758,288
+        group #kbar-command @310,502,740,270 lb="Command menu"
          generic @311,503,738,40
           image @323,515.5,15,15 deco
           combobox #kbar-command:search @346,503,691,40 lb="Command search" v="" ph="Search commands…" tab sc=0,0,0,0 end
          generic @311,543,738,1
-         listbox #kbar-command:list @311,544,738,229 sc=0,0,0,0 end
-          heading @315,548,730,24 t="Navigation"
-          option #kbar-command:item:home @315,572,730,28 lb="Go home" tab
-           generic @325,578,16,16
-            image @326,579,14,14 deco
-           text @349,578,642.65,16 t="Go home"
-           group @1015.65,579,19.35,14 lb="G H" t="G H"
-          option #kbar-command:item:settings @315,600,730,28 lb="Open settings" tab
-           generic @325,606,16,16
-            image @326,607,14,14 deco
-           text @349,606,648.51,16 t="Open settings"
-           group @1021.51,607,13.49,14 lb="⌘ ," t="⌘ ,"
-          option #kbar-command:item:profile @315,628,730,28 lb="View profile" tab
-           generic @325,634,16,16
-            image @326,635,14,14 deco
-           text @349,634,686,16 t="View profile"
-          generic @315,658,730,1
-          heading @315,661,730,24 t="Actions"
-          option #kbar-command:item:new @315,685,730,28 lb="New document" tab
-           generic @325,691,16,16
-            image @326,692,14,14 deco
-           text @349,691,643.53,16 t="New document"
-           group @1016.53,692,18.47,14 lb="⌘ N" t="⌘ N"
-          option #kbar-command:item:theme @315,713,730,28 lb="Toggle theme" tab
-           generic @325,719,16,16
-            image @326,720,14,14 deco
-           text @349,719,686,16 t="Toggle theme"
-          option #kbar-command:item:delete @315,741,730,28 lb="Delete workspace" dis
-           generic @325,747,16,16 dis
-            image @326,748,14,14 deco dis
-           text @349,747,686,16 t="Delete workspace" dis
-      generic @301,795,758,18
-       generic @301,795,758,18
-        text @301,795,7.31,18 t="•"
-        text @316.31,795,742.69,18 t="Keywords match as well as the label; a disabled item is shown but cannot run."
-      generic #kbar-inline:code @301,825,758,36
-       button #kbar-inline:code:header @301,825,758,36 lb="Code" tab
-        image #kbar-inline:code:header:chevron @313,836,14,14 deco
-        text @335,835,712,16 t="Code"
-       generic #kbar-inline:code:wrap @301,861,758,0
+         listbox #kbar-command:list @311,544,738,227 sc=0,0,0,0 end
+          heading @314,547,732,24 t="Navigation"
+          option #kbar-command:item:home @314,571,732,28 lb="Go home" tab
+           generic @324,577,16,16
+            image @325,578,14,14 deco
+           text @348,577,644.65,16 t="Go home"
+           group @1016.65,578,19.35,14 lb="G H" t="G H"
+          option #kbar-command:item:settings @314,599,732,28 lb="Open settings" tab
+           generic @324,605,16,16
+            image @325,606,14,14 deco
+           text @348,605,650.51,16 t="Open settings"
+           group @1022.51,606,13.49,14 lb="⌘ ," t="⌘ ,"
+          option #kbar-command:item:profile @314,627,732,28 lb="View profile" tab
+           generic @324,633,16,16
+            image @325,634,14,14 deco
+           text @348,633,688,16 t="View profile"
+          generic @314,657,732,1
+          heading @314,660,732,24 t="Actions"
+          option #kbar-command:item:new @314,684,732,28 lb="New document" tab
+           generic @324,690,16,16
+            image @325,691,14,14 deco
+           text @348,690,645.53,16 t="New document"
+           group @1017.53,691,18.47,14 lb="⌘ N" t="⌘ N"
+          option #kbar-command:item:theme @314,712,732,28 lb="Toggle theme" tab
+           generic @324,718,16,16
+            image @325,719,14,14 deco
+           text @348,718,688,16 t="Toggle theme"
+          option #kbar-command:item:delete @314,740,732,28 lb="Delete workspace" dis
+           generic @324,746,16,16 dis
+            image @325,747,14,14 deco dis
+           text @348,746,688,16 t="Delete workspace" dis
+      generic @301,793,758,18
+       generic @301,793,758,18
+        text @301,793,7.31,18 t="•"
+        text @316.31,793,742.69,18 t="Keywords match as well as the label; a disabled item is shown but cannot run."
+      generic #kbar-inline:code @301,823,758,36
+       button #kbar-inline:code:header @301,823,758,36 lb="Code" tab
+        image #kbar-inline:code:header:chevron @313,834,14,14 deco
+        text @335,833,712,16 t="Code"
+       generic #kbar-inline:code:wrap @301,859,758,0

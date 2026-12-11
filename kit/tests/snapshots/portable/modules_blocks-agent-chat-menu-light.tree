@@ -438,26 +438,26 @@ generic @0,0,1100,900
         image #agent-chat-live:code:header:chevron @313,834,14,14 deco
         text @335,833,712,16 t="Code"
        generic #agent-chat-live:code:wrap @301,859,758,0
- listbox #chat:composer:field:suggest:popup @581.32,513,302,138 lb="Suggestions" ovl side="top"
-  generic @586.32,518,292,128 sc=0,0,0,0 end
-   list #chat:composer:field:suggest @586.32,518,292,128 ls=4,0,3
-    option #chat:composer:field:suggest:0 @586.32,518,292,32 lb="/test, Run the tests" i=0
-     generic @596.32,526,16,16
-      image @597.32,527,14,14 deco
-     text @620.32,526,156.21,16 t="/test"
-     text @800.53,527,67.79,14 t="Run the tests"
-    option #chat:composer:field:suggest:1 @586.32,550,292,32 lb="/review, Review the changes" i=1
-     generic @596.32,558,16,16
-      image @597.32,559,14,14 deco
-     text @620.32,558,119.69,16 t="/review"
-     text @764.01,559,104.31,14 t="Review the changes"
-    option #chat:composer:field:suggest:2 @586.32,582,292,32 lb="/compact, Summarize the session to free context" i=2
-     generic @596.32,590,16,16
-      image @597.32,591,14,14 deco
-     text @620.32,590,58.35,16 t="/compact"
-     text @702.67,591,165.65,14 t="Summarize the session to free context"
-    option #chat:composer:field:suggest:3 @586.32,614,292,32 lb="/clear, Start over" i=3
-     generic @596.32,622,16,16
-      image @597.32,623,14,14 deco
-     text @620.32,622,173.21,16 t="/clear"
-     text @817.53,623,50.79,14 t="Start over"
+ listbox #chat:composer:field:suggest:popup @581.32,515,302,136 lb="Suggestions" ovl side="top"
+  generic @585.32,519,294,128 sc=0,0,0,0 end
+   list #chat:composer:field:suggest @585.32,519,294,128 ls=4,0,3
+    option #chat:composer:field:suggest:0 @585.32,519,294,32 lb="/test, Run the tests" i=0
+     generic @595.32,527,16,16
+      image @596.32,528,14,14 deco
+     text @619.32,527,158.21,16 t="/test"
+     text @801.53,528,67.79,14 t="Run the tests"
+    option #chat:composer:field:suggest:1 @585.32,551,294,32 lb="/review, Review the changes" i=1
+     generic @595.32,559,16,16
+      image @596.32,560,14,14 deco
+     text @619.32,559,121.69,16 t="/review"
+     text @765.01,560,104.31,14 t="Review the changes"
+    option #chat:composer:field:suggest:2 @585.32,583,294,32 lb="/compact, Summarize the session to free context" i=2
+     generic @595.32,591,16,16
+      image @596.32,592,14,14 deco
+     text @619.32,591,58.35,16 t="/compact"
+     text @701.68,592,167.65,14 t="Summarize the session to free context"
+    option #chat:composer:field:suggest:3 @585.32,615,294,32 lb="/clear, Start over" i=3
+     generic @595.32,623,16,16
+      image @596.32,624,14,14 deco
+     text @619.32,623,175.21,16 t="/clear"
+     text @818.53,624,50.79,14 t="Start over"

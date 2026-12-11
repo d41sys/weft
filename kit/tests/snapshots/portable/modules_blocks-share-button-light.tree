@@ -283,27 +283,27 @@ generic @0,0,1100,900
         image #share-button-icon:code:header:chevron @313,532,14,14 deco
         text @335,531,712,16 t="Code"
        generic #share-button-icon:code:wrap @301,557,758,0
- menu #share-button-main:menu @301,299,164.11,159 ovl side="bottom"
-  generic @306,304,154.11,149
-   menuitem #share-button-main:menu:0 @306,304,154.11,28 lb="Copy link" foc tab
-    generic @316,310,16,16
-     image @317,311,14,14 deco
-    text @340,310,110.11,16 t="Copy link"
-   generic @306,332,154.11,9
-    separator @306,336,154.11,1
-   menuitem #share-button-main:menu:2 @306,341,154.11,28 lb="Share on X" tab
-    generic @316,347,16,16
-     image @317,348,14,14 deco
-    text @340,347,110.11,16 t="Share on X"
-   menuitem #share-button-main:menu:3 @306,369,154.11,28 lb="Share on LinkedIn" tab
-    generic @316,375,16,16
-     image @317,376,14,14 deco
-    text @340,375,110.11,16 t="Share on LinkedIn"
-   menuitem #share-button-main:menu:4 @306,397,154.11,28 lb="Share on Bluesky" tab
-    generic @316,403,16,16
-     image @317,404,14,14 deco
-    text @340,403,110.11,16 t="Share on Bluesky"
-   menuitem #share-button-main:menu:5 @306,425,154.11,28 lb="Send by email" tab
-    generic @316,431,16,16
-     image @317,432,14,14 deco
-    text @340,431,110.11,16 t="Send by email"
+ menu #share-button-main:menu @301,299,162.11,157 ovl side="bottom"
+  generic @305,303,154.11,149
+   menuitem #share-button-main:menu:0 @305,303,154.11,28 lb="Copy link" foc tab
+    generic @315,309,16,16
+     image @316,310,14,14 deco
+    text @339,309,110.11,16 t="Copy link"
+   generic @305,331,154.11,9
+    separator @305,335,154.11,1
+   menuitem #share-button-main:menu:2 @305,340,154.11,28 lb="Share on X" tab
+    generic @315,346,16,16
+     image @316,347,14,14 deco
+    text @339,346,110.11,16 t="Share on X"
+   menuitem #share-button-main:menu:3 @305,368,154.11,28 lb="Share on LinkedIn" tab
+    generic @315,374,16,16
+     image @316,375,14,14 deco
+    text @339,374,110.11,16 t="Share on LinkedIn"
+   menuitem #share-button-main:menu:4 @305,396,154.11,28 lb="Share on Bluesky" tab
+    generic @315,402,16,16
+     image @316,403,14,14 deco
+    text @339,402,110.11,16 t="Share on Bluesky"
+   menuitem #share-button-main:menu:5 @305,424,154.11,28 lb="Send by email" tab
+    generic @315,430,16,16
+     image @316,431,14,14 deco
+    text @339,430,110.11,16 t="Send by email"

@@ -255,19 +255,19 @@ generic @0,0,1100,900
         image #user-tag:code:header:chevron @313,1305,14,14 deco
         text @335,1304,712,16 t="Code"
        generic #user-tag:code:wrap @301,1330,758,0
- menu #user-account:menu @301,307,160,103 ovl side="bottom"
-  generic @306,312,150,93
-   menuitem #user-account:menu:0 @306,312,150,28 lb="Profile" foc tab
-    generic @316,318,16,16
-     image @317,319,14,14 deco
-    text @340,318,106,16 t="Profile"
-   menuitem #user-account:menu:1 @306,340,150,28 lb="Settings" tab
-    generic @316,346,16,16
-     image @317,347,14,14 deco
-    text @340,346,106,16 t="Settings"
-   generic @306,368,150,9
-    separator @306,372,150,1
-   menuitem #user-account:menu:3 @306,377,150,28 lb="Sign out" tab
-    generic @316,383,16,16
-     image @317,384,14,14 deco
-    text @340,383,106,16 t="Sign out"
+ menu #user-account:menu @301,307,160,101 ovl side="bottom"
+  generic @305,311,152,93
+   menuitem #user-account:menu:0 @305,311,152,28 lb="Profile" foc tab
+    generic @315,317,16,16
+     image @316,318,14,14 deco
+    text @339,317,108,16 t="Profile"
+   menuitem #user-account:menu:1 @305,339,152,28 lb="Settings" tab
+    generic @315,345,16,16
+     image @316,346,14,14 deco
+    text @339,345,108,16 t="Settings"
+   generic @305,367,152,9
+    separator @305,371,152,1
+   menuitem #user-account:menu:3 @305,376,152,28 lb="Sign out" tab
+    generic @315,382,16,16
+     image @316,383,14,14 deco
+    text @339,382,108,16 t="Sign out"

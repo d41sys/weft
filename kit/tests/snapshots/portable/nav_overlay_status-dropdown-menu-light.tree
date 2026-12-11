@@ -250,33 +250,33 @@ generic @0,0,1100,900
         image #dropdown-triggers:code:header:chevron @313,844,14,14 deco
         text @335,843,712,16 t="Code"
        generic #dropdown-triggers:code:wrap @301,869,758,0
- menu #dropdown-more:menu @509.34,299,160,187 ovl side="bottom"
-  generic @514.34,304,150,177
-   heading @514.34,304,150,24 t="Document"
-   menuitem #dropdown-more:menu:1 @514.34,328,150,28 lb="Rename" foc tab
-    generic @524.34,334,16,16
-     image @525.34,335,14,14 deco
-    text @548.34,334,68.8,16 t="Rename"
-    text @641.14,335,13.2,14 t="F2"
-   menuitem #dropdown-more:menu:2 @514.34,356,150,28 lb="Duplicate" tab
-    generic @524.34,362,16,16
-     image @525.34,363,14,14 deco
-    text @548.34,362,66.84,16 t="Duplicate"
-    text @639.18,363,15.16,14 t="⌘D"
-   menuitem #dropdown-more:menu:3 @514.34,384,150,28 lb="Move to" tab
-    generic @524.34,390,16,16
-     image @525.34,391,14,14 deco
-    text @548.34,390,86,16 t="Move to"
-    image @642.34,392,12,12 deco
-   menuitem #dropdown-more:menu:4 @514.34,412,150,32 lb="Share, New" tab
-    generic @524.34,420,16,16
-     image @525.34,421,14,14 deco
-    text @548.34,420,56.28,16 t="Share"
-    generic @612.62,418,41.72,20
-     text @621.62,421,23.72,14 t="New"
-   generic @514.34,444,150,9
-    separator @514.34,448,150,1
-   menuitem #dropdown-more:menu:6 @514.34,453,150,28 lb="Delete" tab
-    generic @524.34,459,16,16
-     image @525.34,460,14,14 deco
-    text @548.34,459,106,16 t="Delete"
+ menu #dropdown-more:menu @509.34,299,160,185 ovl side="bottom"
+  generic @513.34,303,152,177
+   heading @513.34,303,152,24 t="Document"
+   menuitem #dropdown-more:menu:1 @513.34,327,152,28 lb="Rename" foc tab
+    generic @523.34,333,16,16
+     image @524.34,334,14,14 deco
+    text @547.34,333,70.8,16 t="Rename"
+    text @642.14,334,13.2,14 t="F2"
+   menuitem #dropdown-more:menu:2 @513.34,355,152,28 lb="Duplicate" tab
+    generic @523.34,361,16,16
+     image @524.34,362,14,14 deco
+    text @547.34,361,68.84,16 t="Duplicate"
+    text @640.18,362,15.16,14 t="⌘D"
+   menuitem #dropdown-more:menu:3 @513.34,383,152,28 lb="Move to" tab
+    generic @523.34,389,16,16
+     image @524.34,390,14,14 deco
+    text @547.34,389,88,16 t="Move to"
+    image @643.34,391,12,12 deco
+   menuitem #dropdown-more:menu:4 @513.34,411,152,32 lb="Share, New" tab
+    generic @523.34,419,16,16
+     image @524.34,420,14,14 deco
+    text @547.34,419,58.28,16 t="Share"
+    generic @613.62,417,41.72,20
+     text @622.62,420,23.72,14 t="New"
+   generic @513.34,443,152,9
+    separator @513.34,447,152,1
+   menuitem #dropdown-more:menu:6 @513.34,452,152,28 lb="Delete" tab
+    generic @523.34,458,16,16
+     image @524.34,459,14,14 deco
+    text @547.34,458,108,16 t="Delete"

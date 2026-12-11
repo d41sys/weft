@@ -242,35 +242,35 @@ generic @0,0,1100,900
         image #multi-select-basic:code:header:chevron @313,378,14,14 deco
         text @335,377,712,16 t="Code"
        generic #multi-select-basic:code:wrap @301,403,758,0
- generic #multi-select-labels:ov @301,299,420,228 ovl side="bottom"
-  generic @306,304,410,218
-   generic #multi-select-labels:search-box @306,304,410,40
-    image @315,317.5,13,13 deco
-    textbox #multi-select-labels:search @334,309,373,30 lb="Filter labels" v="" ph="Search labels" foc tab sc=0,0,0,0 end
-   generic @306,344,410,1
-   generic @306,345,410,140 sc=0,0,0,0 end
-    option #multi-select-labels:opt:bug @306,345,410,28 lb="Bug" tab
-     generic @316,351,16,16
-      image @317,352,14,14 deco
-     text @340,351,366,16 t="Bug"
-    option #multi-select-labels:opt:docs @306,373,410,28 lb="Docs" tab
-     generic @316,379,16,16
-      image @317,380,14,14 deco
-     text @340,379,366,16 t="Docs"
-    option #multi-select-labels:opt:design @306,401,410,28 lb="Design" tab
-     generic @316,407,16,16
-      image @317,408,14,14 deco
-     text @340,407,366,16 t="Design"
-    option #multi-select-labels:opt:perf @306,429,410,28 lb="Performance" tab
-     generic @316,435,16,16
-      image @317,436,14,14 deco
-     text @340,435,366,16 t="Performance"
-    option #multi-select-labels:opt:security @306,457,410,28 lb="Security" tab
-     generic @316,463,16,16
-      image @317,464,14,14 deco
-     text @340,463,366,16 t="Security"
-   generic @306,485,410,1
-   generic @306,486,410,36
-    text @314,496,341.72,16 t="3 selected"
-    button #multi-select-labels:clear @663.72,492,44.28,24 lb="Clear all labels" tab
-     text @671.72,497.5,28.28,13 t="Clear"
+ generic #multi-select-labels:ov @301,299,420,226 ovl side="bottom"
+  generic @305,303,412,218
+   generic #multi-select-labels:search-box @305,303,412,40
+    image @314,316.5,13,13 deco
+    textbox #multi-select-labels:search @333,308,375,30 lb="Filter labels" v="" ph="Search labels" foc tab sc=0,0,0,0 end
+   generic @305,343,412,1
+   generic @305,344,412,140 sc=0,0,0,0 end
+    option #multi-select-labels:opt:bug @305,344,412,28 lb="Bug" tab
+     generic @315,350,16,16
+      image @316,351,14,14 deco
+     text @339,350,368,16 t="Bug"
+    option #multi-select-labels:opt:docs @305,372,412,28 lb="Docs" tab
+     generic @315,378,16,16
+      image @316,379,14,14 deco
+     text @339,378,368,16 t="Docs"
+    option #multi-select-labels:opt:design @305,400,412,28 lb="Design" tab
+     generic @315,406,16,16
+      image @316,407,14,14 deco
+     text @339,406,368,16 t="Design"
+    option #multi-select-labels:opt:perf @305,428,412,28 lb="Performance" tab
+     generic @315,434,16,16
+      image @316,435,14,14 deco
+     text @339,434,368,16 t="Performance"
+    option #multi-select-labels:opt:security @305,456,412,28 lb="Security" tab
+     generic @315,462,16,16
+      image @316,463,14,14 deco
+     text @339,462,368,16 t="Security"
+   generic @305,484,412,1
+   generic @305,485,412,36
+    text @313,495,343.72,16 t="3 selected"
+    button #multi-select-labels:clear @664.72,491,44.28,24 lb="Clear all labels" tab
+     text @672.72,496.5,28.28,13 t="Clear"

@@ -198,26 +198,26 @@ generic @0,0,1100,900
         image #menubar-basic:code:header:chevron @313,378,14,14 deco
         text @335,377,712,16 t="Code"
        generic #menubar-basic:code:wrap @301,403,758,0
- menu #menubar-app:list:0 @305,295,177.83,131 ovl side="bottom"
-  generic @310,300,167.83,121
-   menuitem #menubar-app:list:0:0 @310,300,167.83,28 lb="New window" foc tab
-    generic @320,306,16,16
-     image @321,307,14,14 deco
-    text @344,306,81.43,16 t="New window"
-    text @449.43,307.5,18.4,13 t="⌘N"
-   menuitem #menubar-app:list:0:1 @310,328,167.83,28 lb="Open folder…" tab
-    generic @320,334,16,16
-     image @321,335,14,14 deco
-    text @344,334,81.1,16 t="Open folder…"
-    text @449.1,335.5,18.72,13 t="⌘O"
-   generic @310,356,167.83,9
-    separator @310,360,167.83,1
-   menuitem #menubar-app:list:0:3 @310,365,167.83,28 lb="Save" tab
-    generic @320,371,16,16
-     image @321,372,14,14 deco
-    text @344,371,82.58,16 t="Save"
-    text @450.58,372.5,17.25,13 t="⌘S"
-   menuitem #menubar-app:list:0:4 @310,393,167.83,28 lb="Export" tab
-    generic @320,399,16,16
-    text @344,399,103.83,16 t="Export"
-    image @455.83,401,12,12 deco
+ menu #menubar-app:list:0 @305,295,175.83,129 ovl side="bottom"
+  generic @309,299,167.83,121
+   menuitem #menubar-app:list:0:0 @309,299,167.83,28 lb="New window" foc tab
+    generic @319,305,16,16
+     image @320,306,14,14 deco
+    text @343,305,81.43,16 t="New window"
+    text @448.43,306.5,18.4,13 t="⌘N"
+   menuitem #menubar-app:list:0:1 @309,327,167.83,28 lb="Open folder…" tab
+    generic @319,333,16,16
+     image @320,334,14,14 deco
+    text @343,333,81.1,16 t="Open folder…"
+    text @448.1,334.5,18.72,13 t="⌘O"
+   generic @309,355,167.83,9
+    separator @309,359,167.83,1
+   menuitem #menubar-app:list:0:3 @309,364,167.83,28 lb="Save" tab
+    generic @319,370,16,16
+     image @320,371,14,14 deco
+    text @343,370,82.58,16 t="Save"
+    text @449.58,371.5,17.25,13 t="⌘S"
+   menuitem #menubar-app:list:0:4 @309,392,167.83,28 lb="Export" tab
+    generic @319,398,16,16
+    text @343,398,103.83,16 t="Export"
+    image @454.83,400,12,12 deco

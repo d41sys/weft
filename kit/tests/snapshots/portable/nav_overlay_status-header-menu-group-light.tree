@@ -233,13 +233,13 @@ generic @0,0,1100,900 hov
         image #header-menu-narrow-example:code:header:chevron @313,666,14,14 deco
         text @335,665,712,16 t="Code"
        generic #header-menu-narrow-example:code:wrap @301,691,758,0
- menu #header-menu-wide:group:product:menu @419.42,304,160,66 ovl side="bottom"
-  generic @424.42,309,150,56
-   menuitem #header-menu-wide:group:product:menu:0 @424.42,309,150,28 lb="Editor" foc tab
-    generic @434.42,315,16,16
-     image @435.42,316,14,14 deco
-    text @458.42,315,106,16 t="Editor"
-   menuitem #header-menu-wide:group:product:menu:1 @424.42,337,150,28 lb="Sync" tab
-    generic @434.42,343,16,16
-     image @435.42,344,14,14 deco
-    text @458.42,343,106,16 t="Sync"
+ menu #header-menu-wide:group:product:menu @419.42,304,160,64 ovl side="bottom"
+  generic @423.42,308,152,56
+   menuitem #header-menu-wide:group:product:menu:0 @423.42,308,152,28 lb="Editor" foc tab
+    generic @433.42,314,16,16
+     image @434.42,315,14,14 deco
+    text @457.42,314,108,16 t="Editor"
+   menuitem #header-menu-wide:group:product:menu:1 @423.42,336,152,28 lb="Sync" tab
+    generic @433.42,342,16,16
+     image @434.42,343,14,14 deco
+    text @457.42,342,108,16 t="Sync"

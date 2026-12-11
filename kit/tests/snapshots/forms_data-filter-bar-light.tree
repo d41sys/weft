@@ -194,8 +194,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,366
-    generic #page-filter-bar @280,68,800,350
+   generic @272,60,816,368
+    generic #page-filter-bar @280,68,800,352
      generic @280,68,800,92
       heading @280,68,800,34 t="FilterBar"
       text @280,110,800,22 t="A row of filters for a list."
@@ -203,38 +203,38 @@ generic @0,0,1100,900
        generic @280,140,92.59,20
         text @289,143.5,74.59,13 t="Form controls"
        text @380.59,142,129.2,16 t="weft_kit::FilterBar"
-     generic #filter-bar-basic @280,184,800,234
+     generic #filter-bar-basic @280,184,800,236
       generic @301,205,758,42
        heading @301,205,758,22 t="Facets"
        text @301,229,758,18 t="A pill per facet showing its values; Reset shows while any is on."
-      generic @301,259,758,60
-       generic @301,259,758,60
-        toolbar #filter-bar-issues @301,259,758,30 lb="Filters"
-         button #filter-bar-issues:f:status @301,259,132.35,30 lb="Status" tab
-          image @312,267.5,13,13 deco
-          text @332,267.5,34.69,13 t="Status"
-          generic @373.69,260,1,28
-          generic @381.69,264,46.66,20
-           text @390.69,267.5,28.66,13 t="Open"
-         button #filter-bar-issues:f:priority @439.35,259,133.2,30 lb="Priority" tab
-          image @450.35,267.5,13,13 deco
-          text @470.35,267.5,39.23,13 t="Priority"
-          generic @516.58,260,1,28
-          generic @524.58,264,42.96,20
-           text @533.58,267.5,24.96,13 t="High"
-         button #filter-bar-issues:f:owner @578.55,259,77.09,30 lb="Owner" tab
-          image @589.55,267.5,13,13 deco
-          text @609.55,267.5,35.09,13 t="Owner"
-         button #filter-bar-issues:reset @661.63,260,71.21,28 lb="Reset filters" tab
-          image @669.63,267,14,14 deco
-          text @689.63,266,35.21,16 t="Reset"
-        text #filter-bar-readout @301,301,758,18 t="2 filters on"
-      generic @301,331,758,18
-       generic @301,331,758,18
-        text @301,331,6.06,18 t="•"
-        text @315.06,331,743.94,18 t="A press reports the facet's id; the app opens a menu or, as here, cycles its values."
-      generic #filter-bar-basic:code @301,361,758,36
-       button #filter-bar-basic:code:header @301,361,758,36 lb="Code" tab
-        image #filter-bar-basic:code:header:chevron @313,372,14,14 deco
-        text @335,371,712,16 t="Code"
-       generic #filter-bar-basic:code:wrap @301,397,758,0
+      generic @301,259,758,62
+       generic @301,259,758,62
+        toolbar #filter-bar-issues @301,259,758,32 lb="Filters"
+         button #filter-bar-issues:f:status @301,259,133.35,32 lb="Status" tab
+          image @312,268.5,13,13 deco
+          text @332,268.5,34.69,13 t="Status"
+          generic @373.69,260,1,30
+          generic @381.69,263,48.66,24
+           text @391.69,268.5,28.66,13 t="Open"
+         button #filter-bar-issues:f:priority @440.35,259,134.2,32 lb="Priority" tab
+          image @451.35,268.5,13,13 deco
+          text @471.35,268.5,39.23,13 t="Priority"
+          generic @517.58,260,1,30
+          generic @525.58,263,44.96,24
+           text @535.58,268.5,24.96,13 t="High"
+         button #filter-bar-issues:f:owner @580.55,259,77.09,32 lb="Owner" tab
+          image @591.55,268.5,13,13 deco
+          text @611.55,268.5,35.09,13 t="Owner"
+         button #filter-bar-issues:reset @663.63,261,71.21,28 lb="Reset filters" tab
+          image @671.63,268,14,14 deco
+          text @691.63,267,35.21,16 t="Reset"
+        text #filter-bar-readout @301,303,758,18 t="2 filters on"
+      generic @301,333,758,18
+       generic @301,333,758,18
+        text @301,333,6.06,18 t="•"
+        text @315.06,333,743.94,18 t="A press reports the facet's id; the app opens a menu or, as here, cycles its values."
+      generic #filter-bar-basic:code @301,363,758,36
+       button #filter-bar-basic:code:header @301,363,758,36 lb="Code" tab
+        image #filter-bar-basic:code:header:chevron @313,374,14,14 deco
+        text @335,373,712,16 t="Code"
+       generic #filter-bar-basic:code:wrap @301,399,758,0

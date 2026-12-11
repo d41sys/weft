@@ -250,18 +250,18 @@ generic @0,0,1100,900
         image #dropdown-triggers:code:header:chevron @313,844,14,14 deco
         text @335,843,712,16 t="Code"
        generic #dropdown-triggers:code:wrap @301,869,758,0
- dialog #dropdown-filter:panel @301,563,160,117 lb="Filters" ovl side="bottom"
-  generic @306,568,150,107
-   heading @306,568,150,23 t="Show"
-   menuitem #dropdown-filter-0 @306,591,150,28 lb="Open" ck foc tab
-    generic @316,597,16,16
-     image @317,598,14,14 deco
-    text @340,597,106,16 t="Open"
-   menuitem #dropdown-filter-1 @306,619,150,28 lb="Assigned to me" ck tab
-    generic @316,625,16,16
-     image @317,626,14,14 deco
-    text @340,625,106,16 t="Assigned to me"
-   menuitem #dropdown-filter-2 @306,647,150,28 lb="Has a review" ck tab
-    generic @316,653,16,16
-     image @317,654,14,14 deco
-    text @340,653,106,16 t="Has a review"
+ dialog #dropdown-filter:panel @301,563,160,115 lb="Filters" ovl side="bottom"
+  generic @305,567,152,107
+   heading @305,567,152,23 t="Show"
+   menuitem #dropdown-filter-0 @305,590,152,28 lb="Open" ck foc tab
+    generic @315,596,16,16
+     image @316,597,14,14 deco
+    text @339,596,108,16 t="Open"
+   menuitem #dropdown-filter-1 @305,618,152,28 lb="Assigned to me" ck tab
+    generic @315,624,16,16
+     image @316,625,14,14 deco
+    text @339,624,108,16 t="Assigned to me"
+   menuitem #dropdown-filter-2 @305,646,152,28 lb="Has a review" ck tab
+    generic @315,652,16,16
+     image @316,653,14,14 deco
+    text @339,652,108,16 t="Has a review"

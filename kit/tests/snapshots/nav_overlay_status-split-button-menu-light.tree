@@ -230,19 +230,19 @@ generic @0,0,1100,900
         image #split-button-variants:code:header:chevron @313,562,14,14 deco
         text @335,561,712,16 t="Code"
        generic #split-button-variants:code:wrap @301,587,758,0
- menu #split-button-merge:menu @301,299,167.1,103 ovl side="bottom"
-  generic @306,304,157.1,93
-   menuitem #split-button-merge:menu:0 @306,304,157.1,28 lb="Squash and merge" foc tab
-    generic @316,310,16,16
-     image @317,311,14,14 deco
-    text @340,310,113.1,16 t="Squash and merge"
-   menuitem #split-button-merge:menu:1 @306,332,157.1,28 lb="Rebase and merge" tab
-    generic @316,338,16,16
-     image @317,339,14,14 deco
-    text @340,338,113.1,16 t="Rebase and merge"
-   generic @306,360,157.1,9
-    separator @306,364,157.1,1
-   menuitem #split-button-merge:menu:3 @306,369,157.1,28 lb="Merge when ready" tab
-    generic @316,375,16,16
-     image @317,376,14,14 deco
-    text @340,375,113.1,16 t="Merge when ready"
+ menu #split-button-merge:menu @301,299,165.1,101 ovl side="bottom"
+  generic @305,303,157.1,93
+   menuitem #split-button-merge:menu:0 @305,303,157.1,28 lb="Squash and merge" foc tab
+    generic @315,309,16,16
+     image @316,310,14,14 deco
+    text @339,309,113.1,16 t="Squash and merge"
+   menuitem #split-button-merge:menu:1 @305,331,157.1,28 lb="Rebase and merge" tab
+    generic @315,337,16,16
+     image @316,338,14,14 deco
+    text @339,337,113.1,16 t="Rebase and merge"
+   generic @305,359,157.1,9
+    separator @305,363,157.1,1
+   menuitem #split-button-merge:menu:3 @305,368,157.1,28 lb="Merge when ready" tab
+    generic @315,374,16,16
+     image @316,375,14,14 deco
+    text @339,374,113.1,16 t="Merge when ready"
