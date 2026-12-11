@@ -8,7 +8,7 @@
 //! that a photograph drawn small is taken from a level near the size it is drawn at (sharp, and
 //! cheap to upload) instead of from the whole of it by a sample that skips pixels.
 
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use weft_gfx::ImageData;
 
@@ -82,6 +82,7 @@ impl Decoded {
             .flat_map(|f| &f.levels)
             .map(|l| l.rgba.len())
             .sum();
+        let kept = if built.is_empty() { (0, 0) } else { kept };
         Decoded {
             width,
             height,
@@ -116,13 +117,16 @@ impl Decoded {
     /// The same picture without the levels larger than the one that `level_for` draws a box of
     /// `w` x `h` device px from, which are never used at that size. `None` when there are none.
     pub fn trimmed(&self, w: f32, h: f32) -> Option<Decoded> {
-        let first = &self.frames[0].levels;
+        let first = &self.frames.first()?.levels;
+        if first.is_empty() {
+            return None;
+        }
         let at = first
             .iter()
             .rev()
             .position(|l| l.width as f32 >= w && l.height as f32 >= h)
             .map_or(0, |from_end| first.len() - 1 - from_end);
-        if at == 0 {
+        if at == 0 || self.frames.iter().any(|f| f.levels.len() <= at) {
             return None;
         }
         let frames: Vec<Frame> = self
@@ -137,7 +141,7 @@ impl Decoded {
             .flat_map(|f| &f.levels)
             .map(|l| l.rgba.len())
             .sum();
-        let top = &frames[0].levels[0];
+        let top = frames.first()?.levels.first()?;
         Some(Decoded {
             width: self.width,
             height: self.height,
@@ -162,23 +166,26 @@ impl Decoded {
     /// whether it has played as often as it should (and so holds its last frame).
     pub fn at(&self, t: f64) -> (usize, f64, bool) {
         let lap = self.lap();
-        if !self.animated() || lap <= 0.0 {
+        if self.frames.is_empty() || !self.animated() || !lap.is_finite() || lap <= 0.0 {
             return (0, 0.0, true);
         }
         let last = self.frames.len() - 1;
-        let laps = (t / lap).floor();
+        if !t.is_finite() {
+            return (if t.is_sign_positive() { last } else { 0 }, 0.0, true);
+        }
+        let t = t.max(0.0);
         if let Loops::Times(n) = self.loops
-            && laps >= f64::from(n)
+            && (t / lap).floor() >= f64::from(n)
         {
             return (last, 0.0, true);
         }
-        let into = t - laps * lap;
+        let into = t % lap;
         // A boundary reached to within a rounding is reached.
         let frame = self.ends.partition_point(|&e| e <= into + 1e-6).min(last);
         let start = if frame == 0 {
             0.0
         } else {
-            self.ends[frame - 1]
+            self.ends.get(frame - 1).copied().unwrap_or(0.0)
         };
         (frame, (into - start).max(0.0), false)
     }
@@ -186,44 +193,77 @@ impl Decoded {
     /// The seconds from `t` to the next frame.
     pub fn until_next(&self, t: f64) -> f64 {
         let lap = self.lap();
-        if lap <= 0.0 {
+        if !lap.is_finite() || lap <= 0.0 || !t.is_finite() {
             return f64::INFINITY;
         }
-        let into = t - (t / lap).floor() * lap;
-        let (frame, ..) = self.at(t);
-        (self.ends[frame] - into).max(0.001)
+        let (frame, _, done) = self.at(t);
+        if done {
+            return f64::INFINITY;
+        }
+        let into = t.max(0.0) % lap;
+        let Some(&end) = self.ends.get(frame) else {
+            return f64::INFINITY;
+        };
+        (end - into).max(0.001)
     }
 
     /// The pixels to draw `frame` in a box `w` x `h` device px: the smallest level that is
     /// still at least that large both ways, or the largest there is.
     pub fn level_for(&self, frame: usize, w: f32, h: f32) -> &Arc<ImageData> {
-        let levels = &self.frames[frame.min(self.frames.len() - 1)].levels;
+        let Some(last) = self.frames.len().checked_sub(1) else {
+            return empty_level();
+        };
+        let levels = &self.frames[frame.min(last)].levels;
+        let Some(largest) = levels.first() else {
+            return empty_level();
+        };
         levels
             .iter()
             .rev()
             .find(|l| l.width as f32 >= w && l.height as f32 >= h)
-            .unwrap_or(&levels[0])
+            .unwrap_or(largest)
     }
+}
+
+fn empty_level() -> &'static Arc<ImageData> {
+    static EMPTY: OnceLock<Arc<ImageData>> = OnceLock::new();
+    EMPTY.get_or_init(|| ImageData::new(1, 1, vec![0, 0, 0, 0]))
 }
 
 /// `rgba` (premultiplied) and the levels below it, each half the one before, down to one pixel.
 fn mips(width: u32, height: u32, rgba: Vec<u8>) -> Vec<Arc<ImageData>> {
+    let needed = (width as usize)
+        .checked_mul(height as usize)
+        .and_then(|n| n.checked_mul(4));
+    if width == 0 || height == 0 || needed.is_none_or(|n| rgba.len() < n) {
+        return vec![ImageData::new(width, height, rgba)];
+    }
     let mut levels = vec![ImageData::new(width, height, rgba)];
     loop {
         let last = &levels[levels.len() - 1];
         if last.width <= 1 && last.height <= 1 {
             break;
         }
-        let next = halve(last);
+        let Some(next) = halve(last) else {
+            break;
+        };
         levels.push(next);
     }
     levels
 }
 
-fn halve(from: &ImageData) -> Arc<ImageData> {
+fn halve(from: &ImageData) -> Option<Arc<ImageData>> {
     let (w, h) = (from.width as usize, from.height as usize);
+    if w == 0 || h == 0 {
+        return None;
+    }
+    let needed = w.checked_mul(h).and_then(|n| n.checked_mul(4))?;
+    if from.rgba.len() < needed {
+        return None;
+    }
     let (nw, nh) = (w.div_ceil(2).max(1), h.div_ceil(2).max(1));
-    let mut out = vec![0u8; nw * nh * 4];
+    let out_len = nw.checked_mul(nh).and_then(|n| n.checked_mul(4))?;
+    let mut out = vec![0u8; out_len];
     for y in 0..nh {
         let y0 = y * 2;
         let y1 = (y0 + 1).min(h - 1);
@@ -242,5 +282,162 @@ fn halve(from: &ImageData) -> Arc<ImageData> {
             }
         }
     }
-    ImageData::new(nw as u32, nh as u32, out)
+    Some(ImageData::new(nw as u32, nh as u32, out))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn anim(loops: Loops) -> Decoded {
+        let px = vec![255u8; 4 * 4 * 4];
+        Decoded::build(
+            (4, 4),
+            (4, 4),
+            vec![(px.clone(), 100), (px.clone(), 100), (px, 100)],
+            loops,
+        )
+    }
+
+    #[test]
+    fn until_next_returns_infinity_for_finished_or_zero_loops() {
+        let once = anim(Loops::Times(1));
+        assert_eq!(once.at(0.0), (0, 0.0, false));
+        assert!((once.until_next(0.0) - 0.1).abs() < 1e-6);
+        let done_t = once.lap();
+        assert_eq!(once.at(done_t), (2, 0.0, true));
+        assert_eq!(once.until_next(done_t), f64::INFINITY);
+        assert_eq!(once.until_next(10.0), f64::INFINITY);
+
+        let zero = anim(Loops::Times(0));
+        assert_eq!(zero.at(0.0), (2, 0.0, true));
+        assert_eq!(zero.until_next(0.0), f64::INFINITY);
+    }
+
+    #[test]
+    fn at_and_until_next_clamp_negative_and_guard_non_finite() {
+        let forever = anim(Loops::Forever);
+
+        // Negative timestamp clamps to 0.0 instead of wrapping to the last frame.
+        assert_eq!(forever.at(-0.05), (0, 0.0, false));
+        assert!((forever.until_next(-0.05) - 0.1).abs() < 1e-6);
+
+        // Non-finite timestamps mark done and return infinity (0 Hz idle).
+        assert_eq!(forever.at(f64::INFINITY), (2, 0.0, true));
+        assert_eq!(forever.until_next(f64::INFINITY), f64::INFINITY);
+
+        assert_eq!(forever.at(f64::NEG_INFINITY), (0, 0.0, true));
+        assert_eq!(forever.until_next(f64::NEG_INFINITY), f64::INFINITY);
+
+        let (frame, into, done) = forever.at(f64::NAN);
+        assert!(frame <= 2 && into == 0.0 && done);
+        assert_eq!(forever.until_next(f64::NAN), f64::INFINITY);
+
+        // Huge finite timestamp does not produce NaN.
+        let (frame, into, done) = forever.at(f64::MAX);
+        assert!(frame <= 2 && into.is_finite() && !done);
+        assert!(forever.until_next(f64::MAX).is_finite());
+    }
+
+    #[test]
+    fn at_and_until_next_handle_f64_max_with_lap_over_one_second() {
+        let px = vec![255u8; 4 * 4 * 4];
+        // lap = 3.0 s (> 1.0): `laps * lap` overflows to +inf at `t = f64::MAX`.
+        let three_sec = Decoded::build(
+            (4, 4),
+            (4, 4),
+            vec![(px.clone(), 1000), (px.clone(), 1000), (px.clone(), 1000)],
+            Loops::Forever,
+        );
+        let (frame, into, done) = three_sec.at(f64::MAX);
+        assert!(frame <= 2 && !done);
+        assert!(into.is_finite() && (0.0..=1.0).contains(&into));
+        let wait = three_sec.until_next(f64::MAX);
+        assert!(wait.is_finite() && (0.001..=1.0).contains(&wait));
+
+        // lap = 1.7 s (> 1.0): `t - laps * lap` suffers catastrophic cancellation at `t = f64::MAX`.
+        let one_point_seven = Decoded::build(
+            (4, 4),
+            (4, 4),
+            vec![(px.clone(), 700), (px.clone(), 1000)],
+            Loops::Forever,
+        );
+        let (frame, into, done) = one_point_seven.at(f64::MAX);
+        assert!(frame <= 1 && !done);
+        assert!(into.is_finite() && (0.0..=1.0).contains(&into));
+        let wait = one_point_seven.until_next(f64::MAX);
+        assert!(wait.is_finite() && (0.001..=1.0).contains(&wait));
+
+        // Finite loop count still completes cleanly at `f64::MAX` when `lap > 1.0`.
+        let finite_loops = Decoded::build(
+            (4, 4),
+            (4, 4),
+            vec![(px.clone(), 1000), (px.clone(), 1000), (px, 1000)],
+            Loops::Times(5),
+        );
+        assert_eq!(finite_loops.at(f64::MAX), (2, 0.0, true));
+        assert_eq!(finite_loops.until_next(f64::MAX), f64::INFINITY);
+    }
+
+    #[test]
+    fn mips_and_halve_guard_zero_dimensions_and_short_buffers() {
+        assert!(halve(&ImageData::new(0, 4, vec![])).is_none());
+        assert!(halve(&ImageData::new(4, 0, vec![])).is_none());
+        assert!(halve(&ImageData::new(4, 4, vec![0; 10])).is_none());
+
+        assert_eq!(mips(0, 8, vec![]).len(), 1);
+        assert_eq!(mips(8, 0, vec![]).len(), 1);
+        assert_eq!(mips(4, 4, vec![0; 10]).len(), 1);
+
+        let valid = mips(4, 4, vec![255; 4 * 4 * 4]);
+        assert_eq!(valid.len(), 3);
+        assert_eq!((valid[0].width, valid[0].height), (4, 4));
+        assert_eq!((valid[1].width, valid[1].height), (2, 2));
+        assert_eq!((valid[2].width, valid[2].height), (1, 1));
+    }
+
+    #[test]
+    fn trimmed_and_level_for_guard_empty_frames_and_levels() {
+        let empty = Decoded::build((16, 16), (16, 16), vec![], Loops::Forever);
+        assert_eq!(empty.kept, (0, 0));
+        assert_eq!(empty.at(0.0), (0, 0.0, true));
+        assert_eq!(empty.until_next(0.0), f64::INFINITY);
+        assert!(empty.trimmed(4.0, 4.0).is_none());
+        let fallback = empty.level_for(0, 4.0, 4.0);
+        assert_eq!((fallback.width, fallback.height), (1, 1));
+        assert_eq!(fallback.rgba, [0, 0, 0, 0]);
+
+        // Frame with empty levels vector.
+        let no_levels = Decoded {
+            width: 4,
+            height: 4,
+            kept: (4, 4),
+            frames: vec![Frame { levels: vec![] }],
+            ends: vec![],
+            loops: Loops::Times(1),
+            bytes: 0,
+        };
+        assert!(no_levels.trimmed(1.0, 1.0).is_none());
+        let fallback = no_levels.level_for(0, 1.0, 1.0);
+        assert_eq!((fallback.width, fallback.height), (1, 1));
+
+        // Mismatched mip depths across frames do not panic on slice in trimmed().
+        let mismatched = Decoded {
+            width: 4,
+            height: 4,
+            kept: (4, 4),
+            frames: vec![
+                Frame {
+                    levels: mips(4, 4, vec![255; 64]),
+                },
+                Frame {
+                    levels: vec![ImageData::new(4, 4, vec![255; 64])],
+                },
+            ],
+            ends: vec![0.1, 0.2],
+            loops: Loops::Forever,
+            bytes: 0,
+        };
+        assert!(mismatched.trimmed(1.0, 1.0).is_none());
+    }
 }
