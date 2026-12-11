@@ -145,20 +145,37 @@ pub(crate) fn space_name(text: Option<&str>) -> String {
 /// as a wheel with Control held, and `delta_y` that is negative when the fingers spread. A line
 /// or page delta (`delta_mode` 1 or 2) is made pixels first.
 pub(crate) fn pinch_of_wheel(delta_y: f64, delta_mode: u32) -> f32 {
+    if !delta_y.is_finite() {
+        return 1.0;
+    }
     let px = match delta_mode {
         1 => delta_y * 16.0,
         2 => delta_y * 400.0,
         _ => delta_y,
     };
     // What the browsers themselves do with it for the zoom of a page.
-    ((-px * 0.01).exp() as f32).clamp(0.2, 5.0)
+    let scale = ((-px * 0.01).exp() as f32).clamp(0.2, 5.0);
+    if scale.is_finite() { scale } else { 1.0 }
 }
 
 /// The steps of Safari's gesture events, which say where the gesture is since it began (`scale`
 /// from 1, `rotation` in degrees clockwise): what changed since the one before.
 pub(crate) fn gesture_step(last: (f32, f32), now: (f32, f32)) -> (f32, f32) {
-    let ratio = if last.0 > 0.0 { now.0 / last.0 } else { 1.0 };
-    (ratio.clamp(0.2, 5.0), now.1 - last.1)
+    if !last.0.is_finite()
+        || !last.1.is_finite()
+        || !now.0.is_finite()
+        || !now.1.is_finite()
+        || last.0 <= 0.0
+        || now.0 <= 0.0
+    {
+        return (1.0, 0.0);
+    }
+    let ratio = now.0 / last.0;
+    let turn = now.1 - last.1;
+    if !ratio.is_finite() || !turn.is_finite() {
+        return (1.0, 0.0);
+    }
+    (ratio.clamp(0.2, 5.0), turn)
 }
 
 /// Whether the chord is a paste. The page's clipboard is read for it before the scene hears it
@@ -487,6 +504,35 @@ mod tests {
         let (ratio, turn) = gesture_step((1.5, 10.0), (3.0, 4.0));
         assert!((ratio - 2.0).abs() < 1e-6 && (turn + 6.0).abs() < 1e-6);
         assert_eq!(gesture_step((0.0, 0.0), (2.0, 0.0)).0, 1.0);
+    }
+
+    #[test]
+    fn pinch_of_wheel_and_gesture_step_sanitize_non_finite_inputs() {
+        for mode in [0, 1, 2] {
+            assert_eq!(pinch_of_wheel(f64::NAN, mode), 1.0);
+            assert_eq!(pinch_of_wheel(f64::INFINITY, mode), 1.0);
+            assert_eq!(pinch_of_wheel(f64::NEG_INFINITY, mode), 1.0);
+            for extreme in [f64::MAX, f64::MIN] {
+                let s = pinch_of_wheel(extreme, mode);
+                assert!(s.is_finite() && (0.2..=5.0).contains(&s), "{s}");
+            }
+        }
+        for (last, now) in [
+            ((f32::NAN, 0.0), (1.0, 0.0)),
+            ((1.0, f32::NAN), (1.0, 0.0)),
+            ((1.0, 0.0), (f32::NAN, 0.0)),
+            ((1.0, 0.0), (1.0, f32::NAN)),
+            ((f32::INFINITY, 0.0), (1.0, 0.0)),
+            ((1.0, 0.0), (f32::INFINITY, f32::NEG_INFINITY)),
+            ((0.0, 5.0), (2.0, 10.0)),
+            ((-1.0, 5.0), (2.0, 10.0)),
+            ((1.0, 5.0), (0.0, 10.0)),
+            ((1e-40, 0.0), (100.0, 0.0)),
+            ((1.0, -f32::MAX), (1.0, f32::MAX)),
+        ] {
+            let (scale, rotation) = gesture_step(last, now);
+            assert_eq!((scale, rotation), (1.0, 0.0), "last={last:?} now={now:?}");
+        }
     }
 
     #[test]
