@@ -152,6 +152,9 @@ impl Tracker {
     fn lift(&self, r: Rect) -> Rect {
         let mut b = r;
         for e in self.stack.iter().rev() {
+            if !is_finite_rect(&b) {
+                return b;
+            }
             if b.is_empty() {
                 return Rect::ZERO;
             }
@@ -164,6 +167,9 @@ impl Tracker {
                 }
                 Ent::Layer(l) => {
                     b = b.intersect(&l.bounds);
+                    if !is_finite_rect(&b) {
+                        return b;
+                    }
                     if b.is_empty() {
                         return Rect::ZERO;
                     }
@@ -171,7 +177,13 @@ impl Tracker {
                 }
             }
         }
-        if b.is_empty() { Rect::ZERO } else { b }
+        if !is_finite_rect(&b) {
+            b
+        } else if b.is_empty() {
+            Rect::ZERO
+        } else {
+            b
+        }
     }
 
     /// Where `c` can change pixels.
@@ -280,13 +292,22 @@ fn backdrop_reads(list: &DisplayList) -> Vec<Rect> {
             && !l.backdrop.is_empty()
         {
             let [a, b, ..] = l.transform.m;
-            let scale = (a * a + b * b).sqrt().max(1.0);
+            let scale = a.hypot(b).max(1.0);
             let reach = filters::outset(&l.backdrop) * scale;
             out.push(t.lift(l.transform.map_rect(&l.bounds)).outset(reach));
         }
         t.apply(c);
     }
     out
+}
+
+fn is_finite_rect(r: &Rect) -> bool {
+    r.x.is_finite()
+        && r.y.is_finite()
+        && r.w.is_finite()
+        && r.h.is_finite()
+        && r.right().is_finite()
+        && r.bottom().is_finite()
 }
 
 fn contains(a: &Rect, b: &Rect) -> bool {
@@ -308,10 +329,15 @@ fn area(r: &Rect) -> f32 {
 #[derive(Default)]
 pub(crate) struct Rects {
     rects: Vec<Rect>,
+    poisoned: bool,
 }
 
 impl Rects {
     pub(crate) fn add(&mut self, r: Rect) {
+        if !is_finite_rect(&r) {
+            self.poisoned = true;
+            return;
+        }
         if r.is_empty() {
             return;
         }
@@ -322,33 +348,52 @@ impl Rects {
             .iter()
             .position(|o| o.intersects(&r) || contains(o, &r) || cheap(o, &r))
         {
-            r = r.union(&self.rects.swap_remove(k));
+            let merged = r.union(&self.rects.swap_remove(k));
+            if !is_finite_rect(&merged) {
+                self.poisoned = true;
+                return;
+            }
+            r = merged;
         }
         self.rects.push(r);
         while self.rects.len() > MAX_RECTS {
-            self.merge_nearest();
+            if !self.merge_nearest() {
+                self.poisoned = true;
+                return;
+            }
         }
     }
 
     /// Merges the two rectangles whose union wastes the least.
-    fn merge_nearest(&mut self) {
+    fn merge_nearest(&mut self) -> bool {
         let mut best = (f32::INFINITY, 0, 1);
         for i in 0..self.rects.len() {
             for j in i + 1..self.rects.len() {
-                let waste = area(&self.rects[i].union(&self.rects[j]))
-                    - area(&self.rects[i])
-                    - area(&self.rects[j]);
-                if waste < best.0 {
+                let u = self.rects[i].union(&self.rects[j]);
+                if !is_finite_rect(&u) {
+                    continue;
+                }
+                let waste = area(&u) - area(&self.rects[i]) - area(&self.rects[j]);
+                if waste.is_finite() && waste < best.0 {
                     best = (waste, i, j);
                 }
             }
         }
         let (_, i, j) = best;
         let o = self.rects.swap_remove(j);
-        self.rects[i] = self.rects[i].union(&o);
+        let merged = self.rects[i].union(&o);
+        if !is_finite_rect(&merged) {
+            return false;
+        }
+        self.rects[i] = merged;
         // The union may now overlap others.
         let r = self.rects.swap_remove(i);
         self.add(r);
+        !self.poisoned
+    }
+
+    fn is_empty(&self) -> bool {
+        self.rects.is_empty()
     }
 
     fn touches(&self, r: &Rect) -> bool {
@@ -372,7 +417,13 @@ impl Rects {
 }
 
 fn cheap(a: &Rect, b: &Rect) -> bool {
-    area(&a.union(b)) <= (area(a) + area(b)) * MERGE_WASTE
+    let u = a.union(b);
+    if !is_finite_rect(&u) {
+        return false;
+    }
+    let ua = area(&u);
+    let limit = (area(a) + area(b)) * MERGE_WASTE;
+    ua.is_finite() && limit.is_finite() && ua <= limit
 }
 
 /// The window-space (logical) regions that differ between `old` and `new`, which must have the
@@ -381,6 +432,12 @@ fn cheap(a: &Rect, b: &Rect) -> bool {
 /// streams differ structurally.
 pub(crate) fn damage_rects(old: &DisplayList, new: &DisplayList) -> Vec<Rect> {
     let full = Rect::new(0.0, 0.0, new.size.w, new.size.h);
+    if !is_finite_rect(&full) || full.is_empty() {
+        return Vec::new();
+    }
+    if !old.scale.is_finite() || !new.scale.is_finite() || old.scale <= 0.0 || new.scale <= 0.0 {
+        return vec![full];
+    }
     let (n, m) = (old.cmds.len(), new.cmds.len());
     let mut d = Rects::default();
     if n == m {
@@ -435,19 +492,32 @@ pub(crate) fn damage_rects(old: &DisplayList, new: &DisplayList) -> Vec<Rect> {
             return vec![full];
         }
     }
+    if d.poisoned {
+        return vec![full];
+    }
     // A backdrop layer reads pixels around it; when the damage touches that area the whole area is
     // redrawn, or the read would see stale pixels from above the layer.
     let reads = backdrop_reads(new);
-    loop {
-        let mut changed = false;
-        for r in &reads {
-            if d.touches(r) && !d.holds(r) {
-                d.add(*r);
-                changed = true;
-            }
+    if !d.is_empty() {
+        if reads.iter().any(|r| !is_finite_rect(r)) {
+            return vec![full];
         }
-        if !changed {
-            break;
+        let mut added = vec![false; reads.len()];
+        let mut changed = true;
+        while changed {
+            changed = false;
+            for (i, r) in reads.iter().enumerate() {
+                if !r.is_empty() && !added[i] && d.touches(r) {
+                    added[i] = true;
+                    if !d.holds(r) {
+                        d.add(*r);
+                        if d.poisoned {
+                            return vec![full];
+                        }
+                        changed = true;
+                    }
+                }
+            }
         }
     }
     d.clipped(&full)
@@ -605,6 +675,125 @@ mod tests {
         assert!(
             contains(read, &Rect::new(76.0, 76.0, 148.0, 148.0)),
             "{read:?}"
+        );
+    }
+
+    #[test]
+    fn backdrop_expansion_terminates_on_ulp_rounding_union() {
+        // Exact repro from #308: union(16.2..38.2, 16.4..116.4) stores w = 100.2,
+        // and 16.2_f32 + 100.2_f32 rounds 1 ULP below 116.4_f32.
+        let with = |color: Color| {
+            list(vec![
+                Cmd::Rect {
+                    rect: Rect::new(17.2, 100.0, 20.0, 20.0),
+                    radii: Radii::ZERO,
+                    paint: Paint::Solid(color),
+                },
+                Cmd::PushLayer(Layer {
+                    id: 9,
+                    bounds: Rect::new(40.4, 100.0, 52.0, 100.0),
+                    radii: Radii::ZERO,
+                    opacity: 1.0,
+                    transform: Transform::IDENTITY,
+                    blend: weft_base::BlendMode::Normal,
+                    filters: Vec::new(),
+                    backdrop: vec![crate::Filter::Blur(8.0)],
+                }),
+                Cmd::PopLayer,
+            ])
+        };
+        let rects = damage_rects(&with(A), &with(B));
+        assert_eq!(rects.len(), 1, "{rects:?}");
+        let r = rects[0];
+        assert!(is_finite_rect(&r), "{r:?}");
+        // Must cover both the changed rect and the backdrop box itself.
+        assert!(contains(&r, &Rect::new(17.2, 100.0, 20.0, 20.0)), "{r:?}");
+        assert!(contains(&r, &Rect::new(40.4, 100.0, 52.0, 100.0)), "{r:?}");
+        // Must cover the 3-sigma blur read region (within 1 f32 ULP).
+        assert!(r.x <= 16.4 && r.y <= 76.0, "{r:?}");
+        assert!(
+            r.right() >= 116.4 - 1e-4 && r.bottom() >= 224.0 - 1e-4,
+            "{r:?}"
+        );
+    }
+
+    #[test]
+    fn cascading_backdrops_all_expand_and_terminate() {
+        let with = |color: Color| {
+            let mut cmds = vec![rect(20.0, 100.0, color)];
+            cmds.extend(glass(50.0, 100.0));
+            cmds.extend(glass(180.0, 100.0));
+            list(cmds)
+        };
+        let rects = damage_rects(&with(A), &with(B));
+        assert_eq!(rects.len(), 1, "{rects:?}");
+        assert!(
+            contains(&rects[0], &Rect::new(180.0, 100.0, 100.0, 100.0)),
+            "{rects:?}"
+        );
+    }
+
+    #[test]
+    fn non_finite_rects_and_bounds_do_not_hang_or_emit_nan() {
+        let mut r = Rects::default();
+        r.add(Rect::new(f32::NAN, 0.0, 20.0, 20.0));
+        r.add(Rect::new(0.0, 0.0, f32::INFINITY, 20.0));
+        r.add(Rect::new(10.0, 10.0, 20.0, 20.0));
+        assert!(r.poisoned);
+        assert_eq!(r.rects.len(), 1);
+        assert!(is_finite_rect(&r.rects[0]));
+
+        // Non-finite command rect falls back cleanly to finite full window.
+        let bad = |x: f32, color: Color| {
+            list(vec![Cmd::Rect {
+                rect: Rect::new(x, 0.0, 20.0, 20.0),
+                radii: Radii::ZERO,
+                paint: Paint::Solid(color),
+            }])
+        };
+        for &v in &[f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            let rects = damage_rects(&bad(v, A), &bad(v, B));
+            assert_eq!(rects, [Rect::new(0.0, 0.0, 400.0, 400.0)]);
+            assert!(rects.iter().all(is_finite_rect));
+        }
+
+        // Non-finite backdrop read falls back cleanly to finite full window.
+        let bad_backdrop = |color: Color| {
+            list(vec![
+                rect(10.0, 10.0, color),
+                Cmd::PushLayer(Layer {
+                    id: 1,
+                    bounds: Rect::new(0.0, 0.0, 100.0, 100.0),
+                    radii: Radii::ZERO,
+                    opacity: 1.0,
+                    transform: Transform {
+                        m: [f32::INFINITY, 0.0, 0.0, 1.0, 0.0, 0.0],
+                    },
+                    blend: weft_base::BlendMode::Normal,
+                    filters: Vec::new(),
+                    backdrop: vec![crate::Filter::Blur(8.0)],
+                }),
+                Cmd::PopLayer,
+            ])
+        };
+        let rects = damage_rects(&bad_backdrop(A), &bad_backdrop(B));
+        assert_eq!(rects, [Rect::new(0.0, 0.0, 400.0, 400.0)]);
+
+        // Non-finite display list size emits no NaN/Inf damage.
+        let mut nan_size = list(vec![rect(10.0, 10.0, A)]);
+        nan_size.size = Size::new(f32::NAN, 400.0);
+        let mut nan_size2 = list(vec![rect(10.0, 10.0, B)]);
+        nan_size2.size = Size::new(f32::NAN, 400.0);
+        assert!(damage_rects(&nan_size, &nan_size2).is_empty());
+
+        // Non-finite scale falls back cleanly to finite full window.
+        let mut nan_scale = list(vec![rect(10.0, 10.0, A)]);
+        nan_scale.scale = f32::NAN;
+        let mut nan_scale2 = list(vec![rect(10.0, 10.0, B)]);
+        nan_scale2.scale = f32::NAN;
+        assert_eq!(
+            damage_rects(&nan_scale, &nan_scale2),
+            [Rect::new(0.0, 0.0, 400.0, 400.0)]
         );
     }
 }
