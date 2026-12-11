@@ -246,6 +246,7 @@ impl Walk<'_> {
             Role::Disclosure => AkRole::Details,
             Role::Summary => AkRole::DisclosureTriangle,
             Role::Slider => AkRole::Slider,
+            Role::SpinButton => AkRole::SpinButton,
             Role::Radio => AkRole::RadioButton,
             Role::RadioGroup => AkRole::RadioGroup,
             Role::Tab => AkRole::Tab,
@@ -304,6 +305,7 @@ impl Walk<'_> {
                 | AkRole::RadioButton
                 | AkRole::Tab
                 | AkRole::Slider
+                | AkRole::SpinButton
                 | AkRole::Cell
                 | AkRole::ColumnHeader
                 | AkRole::RowHeader

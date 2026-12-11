@@ -349,6 +349,7 @@ fn aria_role(role: Role) -> Option<&'static str> {
         Role::Status => "status",
         Role::Details | Role::Group => "group",
         Role::Slider => "slider",
+        Role::SpinButton => "spinbutton",
         Role::ProgressIndicator => "progressbar",
         Role::Toolbar => "toolbar",
         Role::Splitter => "separator",

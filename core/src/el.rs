@@ -245,6 +245,9 @@ pub enum Role {
     Summary,
     /// A control that takes a value from a range: a slider.
     Slider,
+    /// A value stepped up and down by keys and typed in: a segment of a date or a time, a
+    /// number field. Its range and value are told like a slider's.
+    SpinButton,
     /// One choice of a radio group (or a segmented control); `checked` says which is taken.
     Radio,
     /// A set of choices of which one is taken.
@@ -337,6 +340,7 @@ impl Role {
             Role::Disclosure => "disclosure",
             Role::Summary => "summary",
             Role::Slider => "slider",
+            Role::SpinButton => "spinbutton",
             Role::Radio => "radio",
             Role::RadioGroup => "radiogroup",
             Role::Tab => "tab",
