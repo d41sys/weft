@@ -149,15 +149,20 @@ fn paint_of(p: &PathPaint, inner: Rect) -> Paint {
 
 /// The command that draws the path of `spec` in `inner`, the content box of its element, with
 /// `trim` of its line drawn.
-pub(crate) fn command(spec: &PathSpec, inner: Rect, trim: (f32, f32)) -> Option<Cmd> {
+pub(crate) fn command(
+    spec: &PathSpec,
+    inner: Rect,
+    trim: (f32, f32),
+    kept: &ShapedCell,
+) -> Option<Cmd> {
     // A stretched path is moved into the box point by point, so the line is drawn at its own
     // width in px however far each axis is stretched. What that makes is kept for the path and
     // the box's size, so a frame that only draws more of the line (a draw-in) or moves the box
-    // (a scroll) does not make it again.
+    // (a scroll) does not make it again. The element keeps it (`kept`).
     let (path, transform) = if spec.stretch {
         let size = Rect::new(0.0, 0.0, inner.w, inner.h);
         let xf = stretch(spec.view(), size)?;
-        let path = shaped(spec, size, || {
+        let path = shaped(spec, size, kept, || {
             let moved = spec.path.transformed(&xf);
             if spec.round > 0.0 {
                 rounded(&moved, spec.round)
@@ -170,7 +175,7 @@ pub(crate) fn command(spec: &PathSpec, inner: Rect, trim: (f32, f32)) -> Option<
         let (s, at) = fit(spec.view(), inner)?;
         let path = if spec.round > 0.0 {
             let size = Rect::new(0.0, 0.0, inner.w, inner.h);
-            shaped(spec, size, || rounded(&spec.path, spec.round / s))
+            shaped(spec, size, kept, || rounded(&spec.path, spec.round / s))
         } else {
             Arc::clone(&spec.path)
         };
@@ -210,12 +215,10 @@ pub(crate) fn command(spec: &PathSpec, inner: Rect, trim: (f32, f32)) -> Option<
     })
 }
 
-/// How many shaped paths are kept (`shaped`).
-const SHAPED_KEPT: usize = 64;
-
-/// A path as `command` shapes it for a box: the path it was made from (held, so its address
-/// cannot name another path while it is kept), the view, the rounding and the box's size.
-struct Shaped {
+/// A path as `command` last shaped it for an element's box: the path it was made from (held,
+/// so its address cannot name another path while it is kept), the view, the rounding and the
+/// box's size. Kept on the element, so each keeps its own.
+pub(crate) struct Shaped {
     from: std::sync::Weak<Path>,
     view: Rect,
     round: f32,
@@ -224,42 +227,38 @@ struct Shaped {
     path: Arc<Path>,
 }
 
-thread_local! {
-    /// The paths last shaped, the most recent last.
-    static SHAPED: std::cell::RefCell<Vec<Shaped>> = const { std::cell::RefCell::new(Vec::new()) };
-}
+/// Where an element keeps its shaped path; painting has the element only to read.
+pub(crate) type ShapedCell = std::cell::RefCell<Option<Shaped>>;
 
-/// The path `make` shapes from `spec` for a box of `size`, made once for each path and size.
-fn shaped(spec: &PathSpec, size: Rect, make: impl FnOnce() -> Path) -> Arc<Path> {
+/// The path `make` shapes from `spec` for a box of `size`: the one in `kept` when it was made
+/// from the same path for the same size, else made and kept.
+fn shaped(
+    spec: &PathSpec,
+    size: Rect,
+    kept: &ShapedCell,
+    make: impl FnOnce() -> Path,
+) -> Arc<Path> {
     let view = spec.view();
-    let same = |e: &Shaped| {
-        std::ptr::eq(e.from.as_ptr(), Arc::as_ptr(&spec.path))
-            && e.view == view
-            && e.round == spec.round
-            && e.stretch == spec.stretch
-            && e.size == (size.w, size.h)
-    };
-    SHAPED.with_borrow_mut(|kept| {
-        if let Some(i) = kept.iter().position(same) {
-            let e = kept.remove(i);
-            let path = Arc::clone(&e.path);
-            kept.push(e);
-            return path;
-        }
-        let path = Arc::new(make());
-        if kept.len() >= SHAPED_KEPT {
-            kept.remove(0);
-        }
-        kept.push(Shaped {
-            from: Arc::downgrade(&spec.path),
-            view,
-            round: spec.round,
-            stretch: spec.stretch,
-            size: (size.w, size.h),
-            path: Arc::clone(&path),
-        });
-        path
-    })
+    let mut kept = kept.borrow_mut();
+    if let Some(e) = kept.as_ref()
+        && std::ptr::eq(e.from.as_ptr(), Arc::as_ptr(&spec.path))
+        && e.view == view
+        && e.round == spec.round
+        && e.stretch == spec.stretch
+        && e.size == (size.w, size.h)
+    {
+        return Arc::clone(&e.path);
+    }
+    let path = Arc::new(make());
+    *kept = Some(Shaped {
+        from: Arc::downgrade(&spec.path),
+        view,
+        round: spec.round,
+        stretch: spec.stretch,
+        size: (size.w, size.h),
+        path: Arc::clone(&path),
+    });
+    path
 }
 
 /// The command that starts a clip of the element whose box is `rect`.
@@ -625,27 +624,48 @@ mod tests {
         let mut spec =
             spec_with_stroke(2.0, Join::Round, 4.0, Some(Rect::new(0.0, 0.0, 10.0, 10.0)));
         spec.stretch = true;
+        let kept = ShapedCell::default();
         let (a, at, _) = drawn(command(
             &spec,
             Rect::new(5.0, 7.0, 200.0, 100.0),
             (0.0, 1.0),
+            &kept,
         ));
         // More of the line, and the box moved: the same shaped path, moved by the transform.
         let (b, bt, trim) = drawn(command(
             &spec,
             Rect::new(5.0, 47.0, 200.0, 100.0),
             (0.0, 0.5),
+            &kept,
         ));
         assert!(Arc::ptr_eq(&a, &b));
         assert_eq!(trim, Some(Trim::new(0.0, 0.5)));
         assert_eq!(at.apply(Point::ZERO), Point::new(5.0, 7.0));
         assert_eq!(bt.apply(Point::ZERO), Point::new(5.0, 47.0));
         assert_eq!(a.bounds(), Rect::new(0.0, 0.0, 200.0, 100.0));
+        // Another element keeps its own: shaping a path there leaves this one's be.
+        let other = ShapedCell::default();
+        let mut morphed = spec.clone();
+        morphed.path = Arc::new(Path::rect(Rect::new(0.0, 0.0, 10.0, 5.0)));
+        drawn(command(
+            &morphed,
+            Rect::new(0.0, 0.0, 200.0, 100.0),
+            (0.0, 1.0),
+            &other,
+        ));
+        let (again, ..) = drawn(command(
+            &spec,
+            Rect::new(5.0, 7.0, 200.0, 100.0),
+            (0.0, 1.0),
+            &kept,
+        ));
+        assert!(Arc::ptr_eq(&a, &again));
         // Another size is shaped again.
         let (c, ..) = drawn(command(
             &spec,
             Rect::new(5.0, 7.0, 100.0, 100.0),
             (0.0, 1.0),
+            &kept,
         ));
         assert!(!Arc::ptr_eq(&a, &c));
         assert_eq!(c.bounds(), Rect::new(0.0, 0.0, 100.0, 100.0));

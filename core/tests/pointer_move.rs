@@ -100,6 +100,9 @@ struct Shift {
     room: f32,
     /// What the pad's handler is made with: what it reads at a point.
     reading: u32,
+    /// What the view shows besides: a change of it reads nothing new.
+    other: u32,
+    keys: u32,
     seen: Vec<Point>,
     read: Vec<u32>,
 }
@@ -112,13 +115,24 @@ fn shifted(s: &Shift, _: &Cx) -> El<Shift> {
                 .size(300.0, s.room)
                 .on_press(|s: &mut Shift| s.room += 40.0),
         )
-        .child(el().key("pad").size(300.0, 100.0).on_pointer_move_with({
-            let reading = s.reading;
-            move |s: &mut Shift, _, at| {
-                s.seen.push(at);
-                s.read.push(reading);
-            }
-        }))
+        .child(
+            el().key("pad")
+                .size(300.0, 100.0)
+                .label(format!("{}", s.other))
+                .focusable()
+                .on_key_with(|s: &mut Shift, _, _| {
+                    s.keys += 1;
+                    true
+                })
+                .pointer_reads(u64::from(s.reading))
+                .on_pointer_move_with({
+                    let reading = s.reading;
+                    move |s: &mut Shift, _, at| {
+                        s.seen.push(at);
+                        s.read.push(reading);
+                    }
+                }),
+        )
 }
 
 #[test]
@@ -148,18 +162,43 @@ fn a_box_that_moves_under_a_pointer_at_rest_hears_where_it_is_now() {
 }
 
 #[test]
-fn a_view_that_changes_what_a_box_reads_tells_it_again_once() {
+fn a_view_that_changes_what_a_box_reads_tells_it_again_and_no_other_does() {
     let mut rt = Runtime::new(Shift::default(), shifted, (300.0, 300.0), 1.0, false);
     rt.frame();
     rt.pointer_move(50.0, 50.0);
     rt.frame();
     assert_eq!(rt.state().read, vec![0]);
-    // Other data under a pointer at rest: the box is told again, with what it reads now, and
-    // what that handler changed does not tell it again.
+    // A view that changes nothing it reads does not tell it again.
     let views = rt.stats().views_run;
+    rt.update(|s, _| s.other += 1);
+    rt.frame();
+    assert_eq!(rt.state().read, vec![0]);
+    assert_eq!(rt.stats().views_run, views + 1);
+    // Other data under a pointer at rest: it is told again, with what it reads now.
     rt.update(|s, _| s.reading = 1);
     rt.frame();
     rt.frame();
     assert_eq!(rt.state().read, vec![0, 1]);
-    assert_eq!(rt.stats().views_run, views + 2);
+}
+
+#[test]
+fn keys_the_box_takes_win_over_a_pointer_at_rest() {
+    let mut rt = Runtime::new(Shift::default(), shifted, (300.0, 300.0), 1.0, false);
+    rt.frame();
+    rt.pointer_move(50.0, 50.0);
+    rt.frame();
+    assert!(rt.focus("pad"));
+    rt.key_down(&weft_core::KeyEvent::new("ArrowRight"));
+    rt.frame();
+    assert_eq!(rt.state().keys, 1);
+    // What it reads changes, and the box moves: the keys said last, so it is not told.
+    rt.update(|s, _| s.reading = 1);
+    rt.frame();
+    assert!(rt.press_key("grow"));
+    rt.frame();
+    assert_eq!(rt.state().read, vec![0]);
+    // Until the pointer moves.
+    rt.pointer_move(51.0, 90.0);
+    rt.frame();
+    assert_eq!(rt.state().read, vec![0, 1]);
 }

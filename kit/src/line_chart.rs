@@ -2564,6 +2564,11 @@ impl<S: 'static> LineChart<S> {
                         if let Some(on_h) = &on_hover {
                             let (f, sample_at, now) =
                                 (Rc::clone(on_h), Rc::clone(&sample_at), active_idx);
+                            // Other samples under a pointer at rest (new data, another window)
+                            // are read again; the keys' sample stays until the pointer moves.
+                            let mut reads = DefaultHasher::new();
+                            (from, to, xm.bands, xm.rtl, time.as_ref()).hash(&mut reads);
+                            hit_strip = hit_strip.pointer_reads(reads.finish());
                             hit_strip = hit_strip.on_pointer_move_with(move |s, a, at| {
                                 let w = a.box_size().map_or(0.0, |b| b.w);
                                 let f_at = if w > 0.0 { at.x / w } else { 0.0 };

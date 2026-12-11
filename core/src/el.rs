@@ -668,6 +668,8 @@ pub(crate) struct Props {
     pub on_drag: Option<DragHandler>,
     /// Runs as the pointer moves over the element, with the point in its own box.
     pub on_pointer_move: Option<PointerMoveHandler>,
+    /// What `on_pointer_move` reads at a point (`pointer_reads`).
+    pub pointer_reads: u64,
     pub on_wheel: Option<WheelHandler>,
     /// For which modifiers the element's `on_wheel` takes the wheel from what is inside it.
     pub wheel_claim: Option<Rc<dyn Fn(Mods) -> bool>>,
@@ -886,6 +888,7 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             on_hover: None,
             on_drag: None,
             on_pointer_move: None,
+            pointer_reads: 0,
             on_wheel: None,
             wheel_claim: None,
             on_key: None,
@@ -1934,6 +1937,17 @@ impl<S: 'static> El<S> {
         self.p().on_pointer_move = Some(Rc::new(move |s, a, at| {
             handler(downcast_mut::<S>(s), a, at)
         }));
+        self
+    }
+
+    /// What the element's `on_pointer_move_with` reads at a point, as a version: when a view
+    /// changes it while the pointer rests on the element (other data under it, another window
+    /// of it), the handler is told the point again. A box that moves or changes size under a
+    /// resting pointer is told again without it. Keys the element takes (`on_key`) win over a
+    /// resting pointer: it is not told again until the pointer moves.
+    #[track_caller]
+    pub fn pointer_reads(mut self, version: u64) -> Self {
+        self.p().pointer_reads = version;
         self
     }
 

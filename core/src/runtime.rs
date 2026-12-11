@@ -241,14 +241,10 @@ pub struct RuntimeCore {
     choice: SchemeChoice,
     /// Where the pointer last was in the window; `None` before it has moved in and after it left.
     pointer: Option<Point>,
-    /// What each element under the pointer that hears it (`on_pointer_move_with`) was last told:
-    /// where the pointer was in its box, and the box's size. A layout that moves the box under a
-    /// pointer at rest tells it again.
-    pointer_told: Vec<(NodeId, Point, Size)>,
-    /// The count of views run (`Stats::views_run`) once what they were last told had been
-    /// made: a view run after it, for anything else, may read the point differently (other
-    /// data under it), so it is told again.
-    pointer_told_view: u64,
+    /// What each element under the pointer that hears it (`on_pointer_move_with`) was last
+    /// told; a layout that moves its box under a pointer at rest, or a view that changes what
+    /// it reads there (`El::pointer_reads`), tells it again.
+    pointer_told: Vec<Told>,
     /// A focus request that could not be met yet: tried again when the view next runs.
     pending_focus: Option<Key>,
     /// Carets and selections handlers asked for, put where they say once the view has run with
@@ -728,7 +724,6 @@ impl RuntimeCore {
             choice: SchemeChoice::System,
             pointer: None,
             pointer_told: Vec::new(),
-            pointer_told_view: 0,
             pending_focus: None,
             pending_selects: Vec::new(),
             pending_marks: Vec::new(),
@@ -2025,6 +2020,7 @@ impl RuntimeCore {
                 let done = h(&mut *self.state, &mut act, ev);
                 changed |= !act.take_kept();
                 if done {
+                    self.keys_heard(i);
                     handled = true;
                     break;
                 }
@@ -2546,19 +2542,36 @@ impl RuntimeCore {
     /// them when it moved (`moved`) or a view ran since they were last told, else those whose
     /// box moved or changed size under it (a layout under a pointer at rest).
     fn tell_pointer(&mut self, path: &[usize], p: Point, moved: bool) {
-        let moved = moved || self.stats.views_run > self.pointer_told_view;
         let mut told = Vec::new();
         for &i in path {
-            if let Some(h) = &self.nodes[i].props.on_pointer_move {
+            let n = &self.nodes[i];
+            if let Some(h) = &n.props.on_pointer_move {
+                let (h, id, reads) = (h.clone(), n.id, n.props.pointer_reads);
                 let r = self.on_screen(i);
-                let (at, size) = (Point::new(p.x - r.x, p.y - r.y), Size::new(r.w, r.h));
-                told.push((h.clone(), self.nodes[i].id, at, size));
+                told.push((
+                    h,
+                    id,
+                    Point::new(p.x - r.x, p.y - r.y),
+                    Size::new(r.w, r.h),
+                    reads,
+                ));
             }
         }
         let before = std::mem::take(&mut self.pointer_told);
-        for (h, id, at, size) in told {
-            self.pointer_told.push((id, at, size));
-            if !moved && before.contains(&(id, at, size)) {
+        for (h, id, at, size, reads) in told {
+            let last = before.iter().find(|t| t.id == id);
+            // An element whose keys moved on from what the pointer read keeps what they said
+            // until the pointer moves.
+            let keyed = !moved && last.is_some_and(|t| t.keyed);
+            self.pointer_told.push(Told {
+                id,
+                at,
+                size,
+                reads,
+                keyed,
+            });
+            let same = last.is_some_and(|t| (t.at, t.size, t.reads) == (at, size, reads));
+            if !moved && (keyed || same) {
                 continue;
             }
             self.act(|s, a| {
@@ -2566,8 +2579,15 @@ impl RuntimeCore {
                 h(s, a, at)
             });
         }
-        // The view a handler asked for is what they were told.
-        self.pointer_told_view = self.stats.views_run + u64::from(self.view_stale);
+    }
+
+    /// The keys went to element `i`, which took them: under a pointer at rest, it is not told
+    /// the pointer again until it moves.
+    fn keys_heard(&mut self, i: usize) {
+        let id = self.nodes[i].id;
+        if let Some(t) = self.pointer_told.iter_mut().find(|t| t.id == id) {
+            t.keyed = true;
+        }
     }
 
     /// Makes `path` (root first) the hovered nodes and tells the ones that changed.
@@ -3185,8 +3205,9 @@ impl RuntimeCore {
     /// not hold the runtime in a loop; what is left is done by the next call).
     fn ensure_layout(&mut self) {
         for _ in 0..SETTLE_PASSES {
+            let views = self.stats.views_run;
             let relaid = self.refresh();
-            let viewed = self.stats.views_run > self.pointer_told_view;
+            let viewed = self.stats.views_run > views;
             if let Some(p) = self.pointer
                 && (relaid || viewed)
             {
@@ -4030,6 +4051,18 @@ fn style_of(p: &Props, root: Option<(f32, f32)>, rtl: bool, outer_rtl: bool) -> 
         st.position = tf::Position::Relative;
     }
     st
+}
+
+/// What an element that hears the pointer (`on_pointer_move_with`) was last told.
+struct Told {
+    id: NodeId,
+    /// Where the pointer was in its box, and the box's size.
+    at: Point,
+    size: Size,
+    /// What it said it reads at a point (`El::pointer_reads`).
+    reads: u64,
+    /// Its keys took over from the pointer since (`keys_heard`).
+    keyed: bool,
 }
 
 /// The heights an area's viewport is held to: at least `.0` and, if it has one, at most `.1`.

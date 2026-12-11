@@ -825,3 +825,34 @@ fn marks_across_the_plot_are_one_element_each() {
             .any(|c| c["key"] == "ec:xhair")
     );
 }
+
+#[test]
+fn the_keys_step_the_crosshair_under_a_pointer_at_rest() {
+    let mut rt = runtime_with(Energy {
+        samples: 48,
+        hover_only: true,
+        ..Energy::default()
+    });
+    point_at_sample(&mut rt, 20, (0, 47), false);
+    assert_eq!(rt.state().hover, Some(20));
+    assert!(rt.focus("ec:hits"));
+    key(&mut rt, "ArrowRight");
+    rt.frame();
+    rt.frame();
+    assert_eq!(rt.state().hover, Some(21));
+    key(&mut rt, "End");
+    rt.frame();
+    assert_eq!(rt.state().hover, Some(47));
+    // A zoom from the code keeps what the keys chose: the pointer has not moved.
+    rt.update(|s, _| s.zoom.show(10, 47));
+    rt.frame();
+    rt.frame();
+    assert_eq!(rt.state().hover, Some(47));
+    key(&mut rt, "Escape");
+    rt.frame();
+    rt.frame();
+    assert_eq!(rt.state().hover, None);
+    // The pointer moving reads it again.
+    point_at_sample(&mut rt, 30, (10, 47), false);
+    assert_eq!(rt.state().hover, Some(30));
+}
