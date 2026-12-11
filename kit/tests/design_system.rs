@@ -1551,8 +1551,12 @@ fn common_ui_bug_source_invariants() {
                 && code.contains("overlay()")
                 && !code.contains("scrim_for(")
             {
+                // Dropdown opens a menu, or a content panel (`Dropdown::panel`, a dialog with a
+                // popover's padding) that is built on the popover surface, as Popover's is.
+                let dialog_panel = rel == "src/dropdown.rs" && code.contains("Role::Dialog");
                 let hand_built = ["overlay_surface(", "overlay_border(", "Role::Heading"]
                     .iter()
+                    .filter(|p| !(dialog_panel && **p == "overlay_surface("))
                     .find(|p| code.contains(**p));
                 if !code.contains("menu_surface(") || hand_built.is_some() {
                     hand_built_menu_panels.push(format!(

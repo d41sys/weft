@@ -162,10 +162,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,10
+  generic #content-scroll @272,60,816,828 sc=0,0,0,28
    generic #content-top @272,60,816,0
-   generic @272,60,816,838
-    generic #page-dropdown @280,68,800,822
+   generic @272,60,816,856
+    generic #page-dropdown @280,68,800,840
      generic @280,68,800,92
       heading @280,68,800,34 t="Dropdown"
       text @280,110,800,22 t="A trigger and the panel it opens."
@@ -198,70 +198,70 @@ generic @0,0,1100,900
         image #dropdown-menu:code:header:chevron @313,378,14,14 deco
         text @335,377,712,16 t="Code"
        generic #dropdown-menu:code:wrap @301,403,758,0
-     generic #dropdown-panel @280,448,800,228
-      generic @301,469,758,42
+     generic #dropdown-panel @280,448,800,246
+      generic @301,469,758,60
        heading @301,469,758,22 t="Your own panel"
-       text @301,493,758,18 t="Any content on the raised surface of a popover; it closes on Escape or a press outside."
-      generic @301,523,758,36
-       generic @301,523,758,36
-        button #dropdown-filter @301,523,118.37,36 lb="Filters" tab
-         image @317,533,16,16 deco
-         text @341,533,38.37,16 t="Filters"
-         image @387.37,533,16,16 deco
-      generic @301,571,758,36
-       generic @301,571,758,36
-        text @301,571,7.31,36 t="•"
-        text @316.31,571,742.69,36 t="The panel is as wide as its content. in_menu makes a row's corners concentric with the panel, and a check keeps its column when it is off."
-      generic #dropdown-panel:code @301,619,758,36
-       button #dropdown-panel:code:header @301,619,758,36 lb="Code" tab
-        image #dropdown-panel:code:header:chevron @313,630,14,14 deco
-        text @335,629,712,16 t="Code"
-       generic #dropdown-panel:code:wrap @301,655,758,0
-     generic #dropdown-triggers @280,700,800,190
-      generic @301,721,758,22
-       heading @301,721,758,22 t="Triggers"
-      generic @301,755,758,36
-       generic @301,755,758,36
-        generic @301,755,121.39,36
-         button #dropdown-primary @301,755,121.39,36 lb="Create" tab
-          image @317,765,16,16 deco
-          text @341,765,41.39,16 t="Create"
-          image @390.39,765,16,16 deco
-        generic @438.39,757,74.69,32
-         button #dropdown-ghost @438.39,757,74.69,32 lb="View" tab
-          text @450.39,765,30.69,16 t="View"
-          image @487.08,766,14,14 deco
-        generic @529.08,757,64.23,32
-         button #dropdown-avatar @529.08,757,64.23,32 lb="Account" tab
-          image @529.08,757,32,32 lb="Ada Lovelace"
-           generic @529.08,757,32,32
-            text @537.22,765.5,15.72,15 t="AL"
-          text @569.08,764,24.23,18 t="Ada"
-        generic @609.31,755,101.35,36
-         button #dropdown-off @609.31,755,101.35,36 lb="Locked" dis
-          text @625.31,765,45.35,16 t="Locked" dis
-          image @678.67,765,16,16 deco dis
-      generic @301,803,758,18
-       generic @301,803,758,18
-        text @301,803,7.31,18 t="•"
-        text @316.31,803,742.69,18 t="custom makes the app's element the trigger: pressable, focusable and keyed with the dropdown."
-      generic #dropdown-triggers:code @301,833,758,36
-       button #dropdown-triggers:code:header @301,833,758,36 lb="Code" tab
-        image #dropdown-triggers:code:header:chevron @313,844,14,14 deco
-        text @335,843,712,16 t="Code"
-       generic #dropdown-triggers:code:wrap @301,869,758,0
- dialog #dropdown-filter:panel @301,563,160,116 lb="Filters" ovl side="bottom"
-  generic @305,567,152,108
-   heading @305,567,152,24 t="Show"
-   menuitem #dropdown-filter-0 @305,591,152,28 lb="Open" ck foc tab
-    generic @315,597,16,16
-     image @316,598,14,14 deco
-    text @339,597,108,16 t="Open"
-   menuitem #dropdown-filter-1 @305,619,152,28 lb="Assigned to me" ck tab
-    generic @315,625,16,16
-     image @316,626,14,14 deco
-    text @339,625,108,16 t="Assigned to me"
-   menuitem #dropdown-filter-2 @305,647,152,28 lb="Has a review" ck tab
-    generic @315,653,16,16
-     image @316,654,14,14 deco
-    text @339,653,108,16 t="Has a review"
+       text @301,493,758,36 t="The app's own rows on the raised surface of a menu; the arrows walk them, one row at a time is lit, and it closes on Escape or a press outside."
+      generic @301,541,758,36
+       generic @301,541,758,36
+        button #dropdown-filter @301,541,118.37,36 lb="Filters" tab
+         image @317,551,16,16 deco
+         text @341,551,38.37,16 t="Filters"
+         image @387.37,551,16,16 deco
+      generic @301,589,758,36
+       generic @301,589,758,36
+        text @301,589,7.31,36 t="•"
+        text @316.31,589,742.69,36 t="The panel is as wide as its content. in_menu makes a row's corners concentric with the panel, and a check keeps its column when it is off."
+      generic #dropdown-panel:code @301,637,758,36
+       button #dropdown-panel:code:header @301,637,758,36 lb="Code" tab
+        image #dropdown-panel:code:header:chevron @313,648,14,14 deco
+        text @335,647,712,16 t="Code"
+       generic #dropdown-panel:code:wrap @301,673,758,0
+     generic #dropdown-triggers @280,718,800,190
+      generic @301,739,758,22
+       heading @301,739,758,22 t="Triggers"
+      generic @301,773,758,36
+       generic @301,773,758,36
+        generic @301,773,121.39,36
+         button #dropdown-primary @301,773,121.39,36 lb="Create" tab
+          image @317,783,16,16 deco
+          text @341,783,41.39,16 t="Create"
+          image @390.39,783,16,16 deco
+        generic @438.39,775,74.69,32
+         button #dropdown-ghost @438.39,775,74.69,32 lb="View" tab
+          text @450.39,783,30.69,16 t="View"
+          image @487.08,784,14,14 deco
+        generic @529.08,775,64.23,32
+         button #dropdown-avatar @529.08,775,64.23,32 lb="Account" tab
+          image @529.08,775,32,32 lb="Ada Lovelace"
+           generic @529.08,775,32,32
+            text @537.22,783.5,15.72,15 t="AL"
+          text @569.08,782,24.23,18 t="Ada"
+        generic @609.31,773,101.35,36
+         button #dropdown-off @609.31,773,101.35,36 lb="Locked" dis
+          text @625.31,783,45.35,16 t="Locked" dis
+          image @678.67,783,16,16 deco dis
+      generic @301,821,758,18
+       generic @301,821,758,18
+        text @301,821,7.31,18 t="•"
+        text @316.31,821,742.69,18 t="custom makes the app's element the trigger: pressable, focusable and keyed with the dropdown."
+      generic #dropdown-triggers:code @301,851,758,36
+       button #dropdown-triggers:code:header @301,851,758,36 lb="Code" tab
+        image #dropdown-triggers:code:header:chevron @313,862,14,14 deco
+        text @335,861,712,16 t="Code"
+       generic #dropdown-triggers:code:wrap @301,887,758,0
+ dialog #dropdown-filter:panel @301,581,160,116 lb="Filters" ovl side="bottom"
+  generic @305,585,152,108
+   heading @305,585,152,24 t="Show"
+   menuitem #dropdown-filter-0 @305,609,152,28 lb="Open" ck foc tab
+    generic @315,615,16,16
+     image @316,616,14,14 deco
+    text @339,615,108,16 t="Open"
+   menuitem #dropdown-filter-1 @305,637,152,28 lb="Assigned to me" ck tab
+    generic @315,643,16,16
+     image @316,644,14,14 deco
+    text @339,643,108,16 t="Assigned to me"
+   menuitem #dropdown-filter-2 @305,665,152,28 lb="Has a review" ck tab
+    generic @315,671,16,16
+     image @316,672,14,14 deco
+    text @339,671,108,16 t="Has a review"
