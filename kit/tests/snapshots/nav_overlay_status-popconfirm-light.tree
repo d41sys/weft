@@ -157,16 +157,16 @@ generic @0,0,1100,900
         image #popconfirm-neutral-example:code:header:chevron @313,648,14,14 deco
         text @335,647,712,16 t="Code"
        generic #popconfirm-neutral-example:code:wrap @301,673,758,0
- dialog #popconfirm-danger @224.88,187,280,116 lb="Revoke the production key?" ovl side="top"
-  generic @241.88,204,246,82
-   generic @241.88,204,246,38
-    generic @241.88,204,18,18
-     image @242.88,205,16,16 deco
-    generic @267.88,204,220,38
-     heading #popconfirm-danger:title @267.88,204,220,18 t="Revoke the production key?"
-     text #popconfirm-danger:description @267.88,226,220,16 t="Clients using it get 401 at once."
-   generic @241.88,254,246,32
-    button #popconfirm-danger:cancel @344.5,254,68.58,32 lb="Cancel" foc tab
-     text @357.5,262,42.58,16 t="Cancel"
-    button #popconfirm-danger:confirm @419.08,254,68.79,32 lb="Revoke" tab
-     text @431.08,262,44.79,16 t="Revoke"
+ dialog #popconfirm-danger @301,165,280,138 lb="Revoke the production key?" ovl side="top"
+  generic @322,186,238,96
+   generic @322,186,238,44
+    generic #popconfirm-danger:leading @322,186,16,22
+     image #popconfirm-danger:icon @322,189,16,16 deco
+    generic @346,186,214,44
+     heading #popconfirm-danger:title @346,186,214,22 t="Revoke the production key?"
+     text #popconfirm-danger:description @346,212,214,18 t="Clients using it get 401 at once."
+   generic @322,246,238,36
+    button #popconfirm-danger:cancel @398.63,246,76.58,36 lb="Cancel" foc tab
+     text @415.63,256,42.58,16 t="Cancel"
+    button #popconfirm-danger:confirm @483.21,246,76.79,36 lb="Revoke" tab
+     text @499.21,256,44.79,16 t="Revoke"

@@ -97,6 +97,9 @@ impl CardStyle {
     }
 }
 
+/// The room inside a card, from its line to what it holds, on every side.
+pub(crate) const CARD_PAD: f32 = 20.0;
+
 /// The frame of a card in `style` put on `el`: its fill, its line and its radius. The parts that
 /// are framed as a card (an inspector, a collapsible, a callout) use it.
 pub(crate) fn card_frame<S>(t: &Theme, style: CardStyle, el: El<S>) -> El<S> {
@@ -166,7 +169,7 @@ impl<S: 'static> Card<S> {
             key: None,
             label: None,
             style: CardStyle::Raised,
-            pad: 20.0,
+            pad: CARD_PAD,
             children: Vec::new(),
             media: None,
             header: None,

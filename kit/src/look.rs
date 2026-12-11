@@ -4,7 +4,8 @@ use std::rc::Rc;
 
 use weft::motion::{Motion, Transition};
 use weft::{
-    Act, Builtin, Color, ColorExt, Cursor, Cx, El, Family, Key, Repeat, Theme, col, icon, text,
+    Act, Align, Builtin, Color, ColorExt, Cursor, Cx, El, Family, Justify, Key, Repeat, Theme, col,
+    icon, row, text,
 };
 
 use crate::choice::Tone;
@@ -84,6 +85,17 @@ pub(crate) fn overlay_surface<S>(t: &Theme, el: El<S>) -> El<S> {
         .radius(overlay_radius(t))
         .enter(popover_enter(t))
         .exit(popover_exit(t))
+}
+
+/// The row of a confirmation's buttons (a dialog's, a popover's): at the end of its line, a
+/// small step apart, the one that confirms last.
+pub(crate) fn action_row<S>(t: &Theme, actions: impl IntoIterator<Item = El<S>>) -> El<S> {
+    row()
+        .w_full()
+        .justify(Justify::End)
+        .align(Align::Center)
+        .gap(t.spacing.s2)
+        .children(actions)
 }
 
 /// The chevron of everything that opens and closes, the [`Nav`](crate::Nav) group's:

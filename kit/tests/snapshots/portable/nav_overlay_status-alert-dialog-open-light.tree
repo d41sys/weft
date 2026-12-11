@@ -167,7 +167,6 @@ generic @0,0,1100,900
      heading #alert-delete:title @355,402.5,390,21 t="Delete weft-kit?"
      text #alert-delete:description @355,429.5,390,16 t="The repository, its issues and its releases go for good."
    generic @355,461.5,390,36
-    generic @355,479.5,225.24,0
     button #alert-delete:cancel @588.24,461.5,76.9,36 lb="Keep it" foc tab
      text @605.24,471.5,42.9,16 t="Keep it"
     button #alert-delete:confirm @673.14,461.5,71.86,36 lb="Delete" tab
