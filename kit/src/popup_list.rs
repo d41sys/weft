@@ -189,6 +189,7 @@ impl<S: 'static> PopupList<S> {
         }
 
         let mut ov = menu_surface(t, overlay())
+            .hover_group()
             .min_w(220.0)
             .key(self.key)
             .anchor(self.anchor)

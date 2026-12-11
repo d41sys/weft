@@ -213,10 +213,15 @@ pub struct RuntimeCore {
     /// The focus got there from the keyboard, so it is drawn.
     focus_visible: bool,
     /// Scratch lists of `relight`, kept so moving the light allocates nothing: the hover group
-    /// of each node, who has the light of each group, and which nodes are disabled or leaving.
+    /// of each node, who has the light of each group, which nodes are disabled or leaving, and
+    /// which sit inside a lit item.
     light_group: Vec<u32>,
     light_hot: Vec<u32>,
     light_off: Vec<bool>,
+    light_under: Vec<bool>,
+    /// Of the key and the pointer, the key was the last to act: a key went down since the
+    /// pointer last went over something else. The focus holds a hover group's light only then.
+    key_last: bool,
     /// The last input was a key (not the pointer).
     keyboard: bool,
     press: Option<Press>,
@@ -645,6 +650,8 @@ impl RuntimeCore {
             light_group: Vec::new(),
             light_hot: Vec::new(),
             light_off: Vec::new(),
+            light_under: Vec::new(),
+            key_last: false,
             keyboard: false,
             press: None,
             reduced: false,
@@ -1841,6 +1848,10 @@ impl RuntimeCore {
         self.ensure_layout();
         self.tip_hide();
         self.keyboard = true;
+        if !self.key_last {
+            self.key_last = true;
+            self.relight();
+        }
         if ev.key == "Escape" && self.dnd_cancel() {
             // A held element goes back where it was.
             return true;
@@ -2431,6 +2442,8 @@ impl RuntimeCore {
             keep::invalidate_paint(&mut self.nodes, i);
         }
         if changed {
+            // The pointer went over something else: it, not the keyboard, is what acts now.
+            self.key_last = false;
             self.relight();
         }
         // Something that shows on hover shows or goes.

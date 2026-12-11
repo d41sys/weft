@@ -325,6 +325,7 @@ fn menu_panel<S: 'static>(
                 })
                 .on_press_with(move |_, a| a.menu_open(press_key.as_str(), press_go.clone()));
             let sub = menu_surface(t, overlay())
+                .hover_group()
                 .key(sub_key.as_str())
                 .role(Role::Menu)
                 .label(item.label)
@@ -368,6 +369,7 @@ pub(crate) fn dropdown_menu<S: 'static>(
     let t = cx.theme();
     let dismiss = Rc::clone(&close);
     menu_surface(t, overlay())
+        .hover_group()
         .key(key)
         .role(Role::Menu)
         .arrow_nav(Nav::Vertical)
@@ -447,6 +449,7 @@ impl<S: 'static> ContextMenu<S> {
         let menu_key = format!("{}:menu", self.key.as_str());
         let dismiss = Rc::clone(&close);
         let menu = menu_surface(t, overlay())
+            .hover_group()
             .key(menu_key.as_str())
             .role(Role::Menu)
             .arrow_nav(Nav::Vertical)

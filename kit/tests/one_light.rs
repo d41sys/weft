@@ -6,12 +6,17 @@ mod common;
 use common::{key, rect};
 use weft::{Builtin, Cx, El, Rect, Runtime, col};
 use weft_gfx::{Cmd, Paint};
-use weft_kit::{Nav, NavGroup, NavItem, NavModel, Select, ToggleGroup, ToggleGroupItem};
+use weft_kit::{
+    Dropdown, DropdownModel, MenuOption, Menubar, MenubarMenu, MenubarModel, Nav, NavGroup,
+    NavItem, NavModel, Select, ToggleGroup, ToggleGroupItem,
+};
 
 struct Ui {
     path: String,
     groups: NavModel,
     open: bool,
+    menu: DropdownModel,
+    bar: MenubarModel,
 }
 
 fn ui(path: &str) -> Ui {
@@ -19,6 +24,8 @@ fn ui(path: &str) -> Ui {
         path: path.into(),
         groups: NavModel::new(),
         open: false,
+        menu: DropdownModel::new(),
+        bar: MenubarModel::new(),
     }
 }
 
@@ -249,15 +256,205 @@ fn group(_: &Ui, cx: &Cx) -> El<Ui> {
 }
 
 #[test]
-fn a_toggle_group_holds_one_light_too() {
+fn a_toggle_that_is_on_keeps_its_fill_while_another_is_hovered() {
     let keys = ["align:start", "align:center", "align:end"];
     let mut rt = Runtime::new(ui("/"), group, (400.0, 200.0), 1.0, false);
     rt.advance(1.0);
     assert_eq!(lit(&mut rt, &keys), ["align:center"]);
     hover(&mut rt, "align:end");
     rt.advance(1.0);
-    assert_eq!(lit(&mut rt, &keys), ["align:end"]);
+    assert_eq!(
+        lit(&mut rt, &keys),
+        ["align:center", "align:end"],
+        "being on is a state, not a light: it never looks off"
+    );
     rt.pointer_leave();
     rt.advance(1.0);
     assert_eq!(lit(&mut rt, &keys), ["align:center"]);
+}
+
+#[test]
+fn the_keys_move_the_light_while_the_pointer_rests_in_the_list() {
+    let mut rt = Runtime::new(ui("/"), select, (400.0, 400.0), 1.0, false);
+    rt.update(|s, _| s.open = true);
+    rt.advance(1.0);
+    hover(&mut rt, OPTIONS[0]);
+    rt.advance(1.0);
+    assert_eq!(lit(&mut rt, &OPTIONS), [OPTIONS[0]]);
+    key(&mut rt, "ArrowDown");
+    key(&mut rt, "ArrowDown");
+    rt.advance(1.0);
+    assert_eq!(
+        lit(&mut rt, &OPTIONS),
+        [OPTIONS[2]],
+        "the keyboard's row is lit, not the pointer's"
+    );
+    hover(&mut rt, OPTIONS[3]);
+    rt.advance(1.0);
+    assert_eq!(
+        lit(&mut rt, &OPTIONS),
+        [OPTIONS[3]],
+        "moving the pointer takes it back"
+    );
+}
+
+#[test]
+fn a_select_opened_by_key_gives_the_light_back_when_the_pointer_leaves() {
+    let mut rt = Runtime::new(ui("/"), select, (400.0, 400.0), 1.0, false);
+    rt.advance(1.0);
+    rt.focus("region");
+    key(&mut rt, "ArrowDown");
+    rt.advance(1.0);
+    assert!(rt.state().open);
+    assert_eq!(
+        lit(&mut rt, &OPTIONS),
+        [OPTIONS[1]],
+        "it opens on the chosen option"
+    );
+    key(&mut rt, "ArrowDown");
+    rt.advance(1.0);
+    assert_eq!(lit(&mut rt, &OPTIONS), [OPTIONS[2]]);
+    hover(&mut rt, OPTIONS[3]);
+    rt.advance(1.0);
+    assert_eq!(lit(&mut rt, &OPTIONS), [OPTIONS[3]]);
+    rt.pointer_move(390.0, 390.0);
+    rt.advance(1.0);
+    assert_eq!(
+        lit(&mut rt, &OPTIONS),
+        [OPTIONS[1]],
+        "the chosen option has it again"
+    );
+}
+
+/// The boxes of `keys` now.
+fn boxes<S: 'static>(rt: &mut Runtime<S>, keys: &[&str]) -> Vec<Rect> {
+    keys.iter().map(|k| rect(rt, k)).collect()
+}
+
+#[test]
+fn a_pointer_that_comes_in_while_the_panel_enters_moves_nothing() {
+    let parts = [
+        "region",
+        "region:list",
+        OPTIONS[0],
+        OPTIONS[1],
+        OPTIONS[2],
+        OPTIONS[3],
+    ];
+    // Where the option is once the panel has come in.
+    let mut settled = Runtime::new(ui("/"), select, (400.0, 400.0), 1.0, false);
+    settled.update(|s, _| s.open = true);
+    settled.advance(1.0);
+    let target = rect(&mut settled, OPTIONS[2]);
+    let (mut still, mut moved) = (
+        Runtime::new(ui("/"), select, (400.0, 400.0), 1.0, false),
+        Runtime::new(ui("/"), select, (400.0, 400.0), 1.0, false),
+    );
+    for rt in [&mut still, &mut moved] {
+        rt.advance(1.0);
+        rt.update(|s, _| s.open = true);
+        rt.advance(0.05);
+    }
+    moved.pointer_move(target.x + target.w / 2.0, target.y + target.h / 2.0);
+    for _ in 0..30 {
+        still.advance(1.0 / 60.0);
+        moved.advance(1.0 / 60.0);
+        assert_eq!(
+            boxes(&mut moved, &parts),
+            boxes(&mut still, &parts),
+            "the pointer changed where something is"
+        );
+    }
+    assert_eq!(lit(&mut moved, &OPTIONS), [OPTIONS[2]]);
+}
+
+fn menus(s: &Ui, cx: &Cx) -> El<Ui> {
+    col()
+        .size(600.0, 400.0)
+        .pad(16.0)
+        .gap(16.0)
+        .child(
+            Menubar::new(
+                "mb",
+                vec![
+                    MenubarMenu::new(
+                        "File",
+                        vec![MenuOption::new("New"), MenuOption::new("Open")],
+                    ),
+                    MenubarMenu::new(
+                        "Edit",
+                        vec![MenuOption::new("Undo"), MenuOption::new("Redo")],
+                    ),
+                ],
+            )
+            .bind(&s.bar, |s: &mut Ui| &mut s.bar)
+            .build(cx),
+        )
+        .child(
+            Dropdown::new("more", "More")
+                .items(vec![
+                    MenuOption::new("Rename"),
+                    MenuOption::new("Move to")
+                        .submenu(vec![MenuOption::new("Inbox"), MenuOption::new("Archive")]),
+                    MenuOption::new("Delete"),
+                ])
+                .bind(&s.menu, |s: &mut Ui| &mut s.menu)
+                .build(cx),
+        )
+}
+
+#[test]
+fn a_submenu_that_opens_on_hover_moves_nothing_in_its_menu() {
+    let mut rt = Runtime::new(ui("/"), menus, (600.0, 400.0), 1.0, false);
+    rt.update(|s, _| s.menu.open());
+    rt.advance(1.0);
+    let parts = [
+        "more",
+        "more:menu",
+        "more:menu:0",
+        "more:menu:1",
+        "more:menu:2",
+    ];
+    let before = boxes(&mut rt, &parts);
+    hover(&mut rt, "more:menu:1");
+    for _ in 0..60 {
+        rt.advance(1.0 / 60.0);
+        assert_eq!(
+            boxes(&mut rt, &parts),
+            before,
+            "opening the submenu moved its menu"
+        );
+    }
+    assert_eq!(
+        lit(&mut rt, &["more:menu:0", "more:menu:1", "more:menu:2"]),
+        ["more:menu:1"]
+    );
+}
+
+#[test]
+fn switching_menus_along_the_bar_moves_neither_the_bar_nor_the_menu() {
+    let bar = ["mb:m:0", "mb:m:1"];
+    let mut direct = Runtime::new(ui("/"), menus, (600.0, 400.0), 1.0, false);
+    direct.advance(1.0);
+    let (r, _) = (rect(&mut direct, "mb:m:1"), ());
+    direct.press_at(r.x + r.w / 2.0, r.y + r.h / 2.0);
+    direct.pointer_leave();
+    direct.advance(1.0);
+    let want = boxes(&mut direct, &["mb:m:0", "mb:m:1", "mb:list:1"]);
+
+    let mut rt = Runtime::new(ui("/"), menus, (600.0, 400.0), 1.0, false);
+    rt.advance(1.0);
+    let at_rest = boxes(&mut rt, &bar);
+    let r = rect(&mut rt, "mb:m:0");
+    rt.press_at(r.x + r.w / 2.0, r.y + r.h / 2.0);
+    rt.advance(1.0);
+    // What is under an open menu does not answer the pointer, so the keys switch menus.
+    key(&mut rt, "ArrowRight");
+    for _ in 0..30 {
+        rt.advance(1.0 / 60.0);
+        assert_eq!(boxes(&mut rt, &bar), at_rest, "switching moved the bar");
+    }
+    rt.pointer_leave();
+    rt.advance(1.0);
+    assert_eq!(boxes(&mut rt, &["mb:m:0", "mb:m:1", "mb:list:1"]), want);
 }

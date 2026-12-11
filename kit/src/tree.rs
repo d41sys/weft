@@ -1083,10 +1083,13 @@ impl<S: 'static> Shared<S> {
             line = line.busy(true);
         }
         if highlighted {
-            // The tree's one light: the row under the pointer or the keyboard takes it.
-            line = line
-                .fill(selected_fill(t))
-                .yield_fill(weft::Color::TRANSPARENT);
+            line = line.fill(selected_fill(t));
+            if !m.selection.is_multi() || !chosen {
+                // The tree's one light: the row under the pointer or the keyboard takes it
+                // from the chosen row or the keyboard's cursor. Rows of a choice of many keep
+                // their fill, so the choice never looks undone.
+                line = line.yield_fill(weft::Color::TRANSPARENT);
+            }
         }
         // The disclosure triangle, or a spinner while the children come, or room for one.
         let slot = if loading {

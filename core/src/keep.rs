@@ -81,11 +81,14 @@ pub(crate) struct Node {
     /// A press that started here is held and the pointer is still over it.
     pub pressed: bool,
     /// The node has the light of its hover group: the pointer is over it, or was until it went
-    /// over a gap of the group, or the focus from the keyboard is on it.
+    /// over a gap of the group, or the focus is on it and a key was the last to act.
     pub lit: bool,
     /// The node is the chosen item of its hover group and another item has the light: it is
     /// drawn with its `yield_fill`.
     pub yielded: bool,
+    /// The node is an item of a hover group: it shows its hover fill when it is `lit`, not
+    /// whenever the pointer is over it.
+    pub grouped: bool,
     /// The version of the `memo` that built this subtree.
     pub memo_version: Option<u64>,
     /// What moves on this node, made when the node first has something that moves.
@@ -176,6 +179,7 @@ impl Node {
             pressed: false,
             lit: false,
             yielded: false,
+            grouped: false,
             memo_version: None,
             anim: None,
             ease: None,

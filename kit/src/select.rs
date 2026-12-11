@@ -177,6 +177,7 @@ impl<S: 'static> Select<S> {
             let list_key = format!("{}:list", self.key.as_str());
             let dismiss = Rc::clone(&on_open);
             let mut list = menu_surface(t, overlay())
+                .hover_group()
                 .key(list_key.as_str())
                 .role(Role::ListBox)
                 .anchor(self.key.clone())
