@@ -37,27 +37,27 @@ generic @0,0,1100,900
      image @227,358,14,14 deco
     generic #nav:group:status:wrap @21,383,230,372
      generic #nav:group:status:body @21,383,230,372
-      link #nav:/status/spinner @37,383,214,32 lb="Spinner" tab
+      link #nav:/status/spinner @21,383,230,32 lb="Spinner" tab
        text @47,391,194,16 t="Spinner"
-      link #nav:/status/skeleton @37,417,214,32 lb="Skeleton" tab
+      link #nav:/status/skeleton @21,417,230,32 lb="Skeleton" tab
        text @47,425,194,16 t="Skeleton"
-      link #nav:/status/progress-bar @37,451,214,32 lb="ProgressBar" tab
+      link #nav:/status/progress-bar @21,451,230,32 lb="ProgressBar" tab
        text @47,459,194,16 t="ProgressBar"
-      link #nav:/status/progress-circle @37,485,214,32 lb="ProgressCircle" tab
+      link #nav:/status/progress-circle @21,485,230,32 lb="ProgressCircle" tab
        text @47,493,194,16 t="ProgressCircle"
-      link #nav:/status/status-indicator @37,519,214,32 lb="StatusIndicator" tab
+      link #nav:/status/status-indicator @21,519,230,32 lb="StatusIndicator" tab
        text @47,527,194,16 t="StatusIndicator"
-      link #nav:/status/tag @37,553,214,32 lb="Tag" tab
+      link #nav:/status/tag @21,553,230,32 lb="Tag" tab
        text @47,561,194,16 t="Tag"
-      link #nav:/status/empty-state @37,587,214,32 lb="EmptyState" tab
+      link #nav:/status/empty-state @21,587,230,32 lb="EmptyState" tab
        text @47,595,194,16 t="EmptyState"
-      link #nav:/status/result-view @37,621,214,32 lb="ResultView" tab
+      link #nav:/status/result-view @21,621,230,32 lb="ResultView" tab
        text @47,629,194,16 t="ResultView"
-      link #nav:/status/contextual-save-bar @37,655,214,32 lb="ContextualSaveBar" tab
+      link #nav:/status/contextual-save-bar @21,655,230,32 lb="ContextualSaveBar" tab
        text @47,663,194,16 t="ContextualSaveBar"
-      link #nav:/status/notification-stack @37,689,214,32 lb="NotificationStack" tab
+      link #nav:/status/notification-stack @21,689,230,32 lb="NotificationStack" tab
        text @47,697,194,16 t="NotificationStack"
-      link #nav:/status/logo-loader @37,723,214,32 lb="LogoLoader" tab
+      link #nav:/status/logo-loader @21,723,230,32 lb="LogoLoader" tab
        text @47,731,194,16 t="LogoLoader"
     button #nav:group:identity @21,757,230,32 lb="Identity" tab
      text @31,765,188,16 t="Identity"

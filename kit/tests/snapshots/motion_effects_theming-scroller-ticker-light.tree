@@ -45,19 +45,19 @@ generic @0,0,1100,900 hov
      image @227,430,14,14 deco
     generic #nav:group:scrolling:wrap @21,455,230,236
      generic #nav:group:scrolling:body @21,455,230,236
-      link #nav:/scrolling/scroller @37,455,214,32 lb="Scroller" tab
+      link #nav:/scrolling/scroller @21,455,230,32 lb="Scroller" tab
        text @47,463,194,16 t="Scroller"
-      link #nav:/scrolling/carousel @37,489,214,32 lb="Carousel" tab
+      link #nav:/scrolling/carousel @21,489,230,32 lb="Carousel" tab
        text @47,497,194,16 t="Carousel"
-      link #nav:/scrolling/marquee @37,523,214,32 lb="Marquee" tab
+      link #nav:/scrolling/marquee @21,523,230,32 lb="Marquee" tab
        text @47,531,194,16 t="Marquee"
-      link #nav:/scrolling/infinite-scroll @37,557,214,32 lb="InfiniteScroll" tab
+      link #nav:/scrolling/infinite-scroll @21,557,230,32 lb="InfiniteScroll" tab
        text @47,565,194,16 t="InfiniteScroll"
-      link #nav:/scrolling/scroll-lock @37,591,214,32 lb="ScrollLock" tab
+      link #nav:/scrolling/scroll-lock @21,591,230,32 lb="ScrollLock" tab
        text @47,599,194,16 t="ScrollLock"
-      link #nav:/scrolling/scroll-bar @37,625,214,32 lb="ScrollBar" tab
+      link #nav:/scrolling/scroll-bar @21,625,230,32 lb="ScrollBar" tab
        text @47,633,194,16 t="ScrollBar"
-      link #nav:/scrolling/scroll-progress @37,659,214,32 lb="ScrollProgress" tab
+      link #nav:/scrolling/scroll-progress @21,659,230,32 lb="ScrollProgress" tab
        text @47,667,194,16 t="ScrollProgress"
     button #nav:group:motion @21,693,230,32 lb="Motion" tab
      text @31,701,188,16 t="Motion"

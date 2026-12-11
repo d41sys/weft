@@ -13,21 +13,21 @@ generic @0,0,1100,900
      image @227,142,14,14 deco
     generic #nav:group:basics:wrap @21,167,230,270
      generic #nav:group:basics:body @21,167,230,270
-      link #nav:/basics/structure @37,167,214,32 lb="Structure" tab
+      link #nav:/basics/structure @21,167,230,32 lb="Structure" tab
        text @47,175,194,16 t="Structure"
-      link #nav:/basics/color @37,201,214,32 lb="Color" tab
+      link #nav:/basics/color @21,201,230,32 lb="Color" tab
        text @47,209,194,16 t="Color"
-      link #nav:/basics/spacing @37,235,214,32 lb="Spacing" tab
+      link #nav:/basics/spacing @21,235,230,32 lb="Spacing" tab
        text @47,243,194,16 t="Spacing"
-      link #nav:/basics/typography @37,269,214,32 lb="Typography" tab
+      link #nav:/basics/typography @21,269,230,32 lb="Typography" tab
        text @47,277,194,16 t="Typography"
-      link #nav:/basics/border @37,303,214,32 lb="Border" tab
+      link #nav:/basics/border @21,303,230,32 lb="Border" tab
        text @47,311,194,16 t="Border"
-      link #nav:/basics/icons @37,337,214,32 lb="Icons" tab
+      link #nav:/basics/icons @21,337,230,32 lb="Icons" tab
        text @47,345,194,16 t="Icons"
-      link #nav:/basics/breakpoints @37,371,214,32 lb="Breakpoints" tab
+      link #nav:/basics/breakpoints @21,371,230,32 lb="Breakpoints" tab
        text @47,379,194,16 t="Breakpoints"
-      link #nav:/basics/tokens @37,405,214,32 lb="Tokens" tab
+      link #nav:/basics/tokens @21,405,230,32 lb="Tokens" tab
        text @47,413,194,16 t="Tokens"
     button #nav:group:layout @21,439,230,32 lb="Layout" tab
      text @31,447,188,16 t="Layout"

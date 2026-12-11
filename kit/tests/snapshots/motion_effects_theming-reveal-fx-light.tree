@@ -49,25 +49,25 @@ generic @0,0,1100,900
      image @227,466,14,14 deco
     generic #nav:group:motion:wrap @21,491,230,338
      generic #nav:group:motion:body @21,491,230,338
-      link #nav:/motion/animation @37,491,214,32 lb="Animation" tab
+      link #nav:/motion/animation @21,491,230,32 lb="Animation" tab
        text @47,499,194,16 t="Animation"
-      link #nav:/motion/reveal-fx @37,525,214,32 lb="RevealFx" tab
+      link #nav:/motion/reveal-fx @21,525,230,32 lb="RevealFx" tab
        text @47,533,194,16 t="RevealFx"
-      link #nav:/motion/scrubber @37,559,214,32 lb="Scrubber" tab
+      link #nav:/motion/scrubber @21,559,230,32 lb="Scrubber" tab
        text @47,567,194,16 t="Scrubber"
-      link #nav:/motion/card-stack @37,593,214,32 lb="CardStack" tab
+      link #nav:/motion/card-stack @21,593,230,32 lb="CardStack" tab
        text @47,601,194,16 t="CardStack"
-      link #nav:/motion/card-folder @37,627,214,32 lb="CardFolder" tab
+      link #nav:/motion/card-folder @21,627,230,32 lb="CardFolder" tab
        text @47,635,194,16 t="CardFolder"
-      link #nav:/motion/dynamic-island @37,661,214,32 lb="DynamicIsland" tab
+      link #nav:/motion/dynamic-island @21,661,230,32 lb="DynamicIsland" tab
        text @47,669,194,16 t="DynamicIsland"
-      link #nav:/motion/orbit-diagram @37,695,214,32 lb="OrbitDiagram" tab
+      link #nav:/motion/orbit-diagram @21,695,230,32 lb="OrbitDiagram" tab
        text @47,703,194,16 t="OrbitDiagram"
-      link #nav:/motion/drilldown-panel @37,729,214,32 lb="DrilldownPanel" tab
+      link #nav:/motion/drilldown-panel @21,729,230,32 lb="DrilldownPanel" tab
        text @47,737,194,16 t="DrilldownPanel"
-      link #nav:/motion/expandable-toolbar @37,763,214,32 lb="ExpandableToolbar" tab
+      link #nav:/motion/expandable-toolbar @21,763,230,32 lb="ExpandableToolbar" tab
        text @47,771,194,16 t="ExpandableToolbar"
-      link #nav:/motion/rolling-text @37,797,214,32 lb="RollingText" tab
+      link #nav:/motion/rolling-text @21,797,230,32 lb="RollingText" tab
        text @47,805,194,16 t="RollingText"
     button #nav:group:theming @21,831,230,32 lb="Theming" tab
      text @31,839,188,16 t="Theming"

@@ -41,11 +41,11 @@ generic @0,0,1100,900
      image @227,394,14,14 deco
     generic #nav:group:identity:wrap @21,419,230,100
      generic #nav:group:identity:body @21,419,230,100
-      link #nav:/identity/avatar @37,419,214,32 lb="Avatar" tab
+      link #nav:/identity/avatar @21,419,230,32 lb="Avatar" tab
        text @47,427,194,16 t="Avatar"
-      link #nav:/identity/avatar-group @37,453,214,32 lb="AvatarGroup" tab
+      link #nav:/identity/avatar-group @21,453,230,32 lb="AvatarGroup" tab
        text @47,461,194,16 t="AvatarGroup"
-      link #nav:/identity/user @37,487,214,32 lb="User" tab
+      link #nav:/identity/user @21,487,230,32 lb="User" tab
        text @47,495,194,16 t="User"
     button #nav:group:scrolling @21,521,230,32 lb="Scrolling" tab
      text @31,529,188,16 t="Scrolling"
