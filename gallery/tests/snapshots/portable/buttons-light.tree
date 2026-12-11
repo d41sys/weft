@@ -55,23 +55,23 @@ generic @0,0,1100,760 hov
      heading @257,103,430,19 t="Buttons"
      generic @257,134,430,80 hov
       generic @257,134,430,36 hov
-       button #primary @257,134,81.21,36 lb="Primary" tab
-        text @273,144,49.21,16 t="Primary"
-       button #secondary @350.21,134,102.17,36 lb="Secondary" foc tab
-        text @367.21,144,68.17,16 t="Secondary"
-       button #quiet @464.39,134,65.69,36 lb="Quiet" hov tab
-        text @480.39,144,33.69,16 t="Quiet" hov
+       button #primary @257,134,80.38,36 lb="Primary" tab
+        text @273,144,48.38,16 t="Primary"
+       button #secondary @349.38,134,99.34,36 lb="Secondary" foc tab
+        text @365.38,144,67.34,16 t="Secondary"
+       button #quiet @460.72,134,65.15,36 lb="Quiet" hov tab
+        text @476.72,144,33.15,16 t="Quiet" hov
       text @257,182,430,32 t="Move the pointer over one for its hover fill and hold the button down for its pressed fill. Each press counts below."
     generic @240,247,464,145
      heading @257,264,430,19 t="Disabled"
      generic @257,295,430,80
       generic @257,295,430,36
-       button #primary-off @257,295,81.21,36 lb="Primary" dis
-        text @273,305,49.21,16 t="Primary" dis
-       button #secondary-off @350.21,295,102.17,36 lb="Secondary" dis
-        text @367.21,305,68.17,16 t="Secondary" dis
-       button #quiet-off @464.39,295,65.69,36 lb="Quiet" dis
-        text @480.39,305,33.69,16 t="Quiet" dis
+       button #primary-off @257,295,80.38,36 lb="Primary" dis
+        text @273,305,48.38,16 t="Primary" dis
+       button #secondary-off @349.38,295,99.34,36 lb="Secondary" dis
+        text @365.38,305,67.34,16 t="Secondary" dis
+       button #quiet-off @460.72,295,65.15,36 lb="Quiet" dis
+        text @476.72,305,33.15,16 t="Quiet" dis
       text @257,343,430,32 t="Dimmed. They take no pointer, no focus and no key, and have no hover fill."
     generic @240,408,464,113
      heading @257,425,430,19 t="Focus"
@@ -104,25 +104,27 @@ generic @0,0,1100,760 hov
       listitem #Retire @257,980,430,32 tab
        text @270,987.5,38.14,17 t="Retire"
       text @257,1020,430,16 t="Drag an item onto another, or focus one and press Alt and an arrow."
-   generic @720,86,360,236
-    generic @720,86,360,89
+   generic @720,86,360,232
+    generic @720,86,360,85
      heading @737,103,326,19 t="Switch"
-     generic @737,134,326,24
-      switch #notify @737,134,40,24 lb="Notifications are on" ck tab
-       generic @737,134,40,24
-        generic #notify:knob @755,136,20,20
-      text #notify-state @789,136.5,138.33,19 t="Notifications are on"
-    generic @720,191,360,101
-     heading @737,208,326,19 t="Counter"
-     generic @737,239,326,36
-      button #minus @737,239,63.32,36 lb="Less" tab
-       text @754,249,29.32,16 t="Less"
-      generic @808.32,241.5,56,31
-       text #count @830.82,241.5,10.99,31 t="1"
-      button #plus @872.32,239,64.47,36 lb="More" tab
-       text @888.32,249,32.47,16 t="More"
-      generic @944.79,239,118.21,36
-       button #reset @995.58,239,67.42,36 lb="Reset" tab
-        text @1011.58,249,35.42,16 t="Reset"
-    generic @720,308,360,14
-     text @720,308,360,14 t="Presses on the buttons at the left add to the counter."
+     generic @737,134,326,20
+      switch #notify @737,134,36,20 lb="Notifications are on" ck tab
+       generic @737,134,36,20
+        generic #notify:pre @740,144,16,0
+        generic #notify:knob @756,137,14,14
+        generic #notify:post @770,144,0,0
+      text #notify-state @785,134.5,138.33,19 t="Notifications are on"
+    generic @720,187,360,101
+     heading @737,204,326,19 t="Counter"
+     generic @737,235,326,36
+      button #minus @737,235,60.99,36 lb="Less" tab
+       text @753,245,28.99,16 t="Less"
+      generic @805.99,237.5,56,31
+       text #count @828.49,237.5,10.99,31 t="1"
+      button #plus @869.99,235,64.13,36 lb="More" tab
+       text @885.99,245,32.13,16 t="More"
+      generic @942.12,235,120.88,36
+       button #reset @996.06,235,66.94,36 lb="Reset" tab
+        text @1012.06,245,34.94,16 t="Reset"
+    generic @720,304,360,14
+     text @720,304,360,14 t="Presses on the buttons at the left add to the counter."

@@ -170,11 +170,11 @@ generic @0,0,1100,760 hov
        generic #line-22 @711,561,343,26
         text @719,566,45.27,16 t="Line 22"
       generic @702,488,361,36
-       button #add-line @702,488,93.95,36 lb="Add a line" tab
-        text @718,498,61.95,16 t="Add a line"
-       button #to-end @807.95,488,100.05,36 lb="To the end" tab
-        text @824.95,498,66.05,16 t="To the end"
-       text #line-count @919.99,498,47.93,16 t="22 lines"
+       button #add-line @702,488,93.51,36 lb="Add a line" tab
+        text @718,498,61.51,16 t="Add a line"
+       button #to-end @807.51,488,97.64,36 lb="To the end" tab
+        text @823.51,498,65.64,16 t="To the end"
+       text #line-count @917.15,498,47.93,16 t="22 lines"
     generic @685,557,395,183
      heading @702,574,361,19 t="Sideways"
      generic @702,605,361,118

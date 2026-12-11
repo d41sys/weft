@@ -54,21 +54,21 @@ generic @0,0,1100,760 hov
     heading @257,103,806,19 t="Popover"
     generic @257,134,806,64
      generic @257,134,806,36
-      button #pop-top @257,134,70.29,36 lb="Below" tab
-       text @273,144,38.29,16 t="Below"
-      text @339.29,144,435.13,16 t="Escape or a press outside closes it; the focus goes in and comes back."
+      button #pop-top @257,134,69.86,36 lb="Below" tab
+       text @273,144,37.86,16 t="Below"
+      text @338.86,144,435.13,16 t="Escape or a press outside closes it; the focus goes in and comes back."
      text @257,182,806,16 t="The button at the bottom of the page has no room below it: its popover goes above."
    generic @240,231,840,232 hov
     generic @240,231,540.11,145
      heading @257,248,506.11,19 t="Menu and select"
      generic @257,279,506.11,80
       generic @257,279,506.11,36
-       button #menu-open @257,279,81.84,36 lb="Actions" tab
-        text @274,289,47.84,16 t="Actions"
-       combobox #fruit @350.84,280,200,34 lb="Cherry" tab
-        text @363.84,289,152,16 t="Cherry"
-        image @523.84,290,14,14 deco
-       text #last @562.84,289,60.94,16 t="Last: New"
+       button #menu-open @257,279,78.99,36 lb="Actions" tab
+        text @273,289,46.99,16 t="Actions"
+       combobox #fruit @347.99,279,200,36 lb="Cherry" tab
+        text @360.99,289.5,152,15 t="Cherry"
+        image @520.99,290,14,14 deco
+       text #last @559.99,289,60.94,16 t="Last: New"
       text @257,327,506.11,32 t="Arrow keys, Home and End move through the items, a letter finds one by its first letters, Enter presses it. The chords are those of the app's shortcuts."
     generic @796.11,231,283.89,232 hov
      heading @813.11,248,249.89,19 t="Context menu"
@@ -85,15 +85,15 @@ generic @0,0,1100,760 hov
      heading @257,496,498.14,19 t="Tooltips"
      generic @257,527,498.14,128
       generic @257,527,498.14,36
-       button #tip-save @257,527,62.78,36 lb="Save" tab tip="Saves the document"
-        text @273,537,30.78,16 t="Save"
-       button #tip-share @331.78,527,68.44,36 lb="Share" tab tip="Sends a link to the document"
-        text @347.78,537,36.44,16 t="Share"
-       button #tip-off @412.22,527,78.36,36 lb="Publish" dis tip="Publishing is off until the document has a title."
-        text @428.22,537,46.36,16 t="Publish" dis
+       button #tip-save @257,527,62.44,36 lb="Save" tab tip="Saves the document"
+        text @273,537,30.44,16 t="Save"
+       button #tip-share @331.44,527,68.02,36 lb="Share" tab tip="Sends a link to the document"
+        text @347.44,537,36.02,16 t="Share"
+       button #tip-off @411.45,527,77.57,36 lb="Publish" dis tip="Publishing is off until the document has a title."
+        text @427.45,537,45.57,16 t="Publish" dis
       generic @257,575,498.14,36
-       button #tip-long @257,575,67.72,36 lb="Why?" tab tip="A tooltip wraps at the most width it is given, so a longer explanation stays a short block by its element instead of one line across the window."
-        text @273,585,35.72,16 t="Why?"
+       button #tip-long @257,575,66.99,36 lb="Why?" tab tip="A tooltip wraps at the most width it is given, so a longer explanation stays a short block by its element instead of one line across the window."
+        text @273,585,34.99,16 t="Why?"
       text @257,623,498.14,32 t="Rest the pointer on a button for half a second, a disabled one too. A press or a key hides the tip; under reduced motion it does not fade."
     generic @788.14,479,291.86,205
      heading @805.14,496,257.86,19 t="In a list"
@@ -101,56 +101,56 @@ generic @0,0,1100,760 hov
       generic #conversations @805.14,527,257.86,96 sc=0,0,0,288
        list #conversations-rows @813.14,527,241.86,384 ls=12,0,11
         generic #0 @813.14,527,241.86,32 i=0
-         text @813.14,535,197.42,16 t="Conversation 0"
-         button #row-more-0 @1010.56,525,44.44,36 lb="..." tab tip="More"
-          text @1026.56,535,12.44,16 t="..."
+         text @813.14,535,198.03,16 t="Conversation 0"
+         button #row-more-0 @1011.17,525,43.83,36 lb="..." tab tip="More"
+          text @1027.17,535,11.83,16 t="..."
         generic #1 @813.14,559,241.86,32 i=1
-         text @813.14,567,197.42,16 t="Conversation 1"
-         button #row-more-1 @1010.56,557,44.44,36 lb="..." tab tip="More"
-          text @1026.56,567,12.44,16 t="..."
+         text @813.14,567,198.03,16 t="Conversation 1"
+         button #row-more-1 @1011.17,557,43.83,36 lb="..." tab tip="More"
+          text @1027.17,567,11.83,16 t="..."
         generic #2 @813.14,591,241.86,32 i=2
-         text @813.14,599,197.42,16 t="Conversation 2"
-         button #row-more-2 @1010.56,589,44.44,36 lb="..." tab tip="More"
-          text @1026.56,599,12.44,16 t="..."
+         text @813.14,599,198.03,16 t="Conversation 2"
+         button #row-more-2 @1011.17,589,43.83,36 lb="..." tab tip="More"
+          text @1027.17,599,11.83,16 t="..."
         generic #3 @813.14,623,241.86,32 i=3
-         text @813.14,631,197.42,16 t="Conversation 3"
-         button #row-more-3 @1010.56,621,44.44,36 lb="..." tab tip="More"
-          text @1026.56,631,12.44,16 t="..."
+         text @813.14,631,198.03,16 t="Conversation 3"
+         button #row-more-3 @1011.17,621,43.83,36 lb="..." tab tip="More"
+          text @1027.17,631,11.83,16 t="..."
         generic #4 @813.14,655,241.86,32 i=4
-         text @813.14,663,197.42,16 t="Conversation 4"
-         button #row-more-4 @1010.56,653,44.44,36 lb="..." tab tip="More"
-          text @1026.56,663,12.44,16 t="..."
+         text @813.14,663,198.03,16 t="Conversation 4"
+         button #row-more-4 @1011.17,653,43.83,36 lb="..." tab tip="More"
+          text @1027.17,663,11.83,16 t="..."
         generic #5 @813.14,687,241.86,32 i=5
-         text @813.14,695,197.42,16 t="Conversation 5"
-         button #row-more-5 @1010.56,685,44.44,36 lb="..." tab tip="More"
-          text @1026.56,695,12.44,16 t="..."
+         text @813.14,695,198.03,16 t="Conversation 5"
+         button #row-more-5 @1011.17,685,43.83,36 lb="..." tab tip="More"
+          text @1027.17,695,11.83,16 t="..."
         generic #6 @813.14,719,241.86,32 i=6
-         text @813.14,727,197.42,16 t="Conversation 6"
-         button #row-more-6 @1010.56,717,44.44,36 lb="..." tab tip="More"
-          text @1026.56,727,12.44,16 t="..."
+         text @813.14,727,198.03,16 t="Conversation 6"
+         button #row-more-6 @1011.17,717,43.83,36 lb="..." tab tip="More"
+          text @1027.17,727,11.83,16 t="..."
         generic #7 @813.14,751,241.86,32 i=7
-         text @813.14,759,197.42,16 t="Conversation 7"
-         button #row-more-7 @1010.56,749,44.44,36 lb="..." tab tip="More"
-          text @1026.56,759,12.44,16 t="..."
+         text @813.14,759,198.03,16 t="Conversation 7"
+         button #row-more-7 @1011.17,749,43.83,36 lb="..." tab tip="More"
+          text @1027.17,759,11.83,16 t="..."
         generic #8 @813.14,783,241.86,32 i=8
-         text @813.14,791,197.42,16 t="Conversation 8"
-         button #row-more-8 @1010.56,781,44.44,36 lb="..." tab tip="More"
-          text @1026.56,791,12.44,16 t="..."
+         text @813.14,791,198.03,16 t="Conversation 8"
+         button #row-more-8 @1011.17,781,43.83,36 lb="..." tab tip="More"
+          text @1027.17,791,11.83,16 t="..."
         generic #9 @813.14,815,241.86,32 i=9
-         text @813.14,823,197.42,16 t="Conversation 9"
-         button #row-more-9 @1010.56,813,44.44,36 lb="..." tab tip="More"
-          text @1026.56,823,12.44,16 t="..."
+         text @813.14,823,198.03,16 t="Conversation 9"
+         button #row-more-9 @1011.17,813,43.83,36 lb="..." tab tip="More"
+          text @1027.17,823,11.83,16 t="..."
         generic #10 @813.14,847,241.86,32 i=10
-         text @813.14,855,197.42,16 t="Conversation 10"
-         button #row-more-10 @1010.56,845,44.44,36 lb="..." tab tip="More"
-          text @1026.56,855,12.44,16 t="..."
+         text @813.14,855,198.03,16 t="Conversation 10"
+         button #row-more-10 @1011.17,845,43.83,36 lb="..." tab tip="More"
+          text @1027.17,855,11.83,16 t="..."
         generic #11 @813.14,879,241.86,32 i=11
-         text @813.14,887,197.42,16 t="Conversation 11"
-         button #row-more-11 @1010.56,877,44.44,36 lb="..." tab tip="More"
-          text @1026.56,887,12.44,16 t="..."
+         text @813.14,887,198.03,16 t="Conversation 11"
+         button #row-more-11 @1011.17,877,43.83,36 lb="..." tab tip="More"
+          text @1027.17,887,11.83,16 t="..."
       text @805.14,635,257.86,32 t="A menu opened from a row of a list is drawn over the list, not cut by it."
    generic @240,700,840,0
    generic @240,716,840,36
-    button #pop-bottom @240,716,72.32,36 lb="Above" tab
-     text @256,726,40.32,16 t="Above"
-    text @324.32,716,145.9,36 t="at the bottom of the window"
+    button #pop-bottom @240,716,71.72,36 lb="Above" tab
+     text @256,726,39.72,16 t="Above"
+    text @323.72,716,145.9,36 t="at the bottom of the window"

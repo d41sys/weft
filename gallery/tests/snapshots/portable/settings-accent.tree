@@ -56,10 +56,10 @@ generic @0,0,1100,760
      generic @257,134,378,124
       generic @257,134,378,36
        generic #accent-swatch @257,136,56,32
-       button #accent-button @325,134,81.21,36 lb="Primary" tab
-        text @341,144,49.21,16 t="Primary"
-       button #accent-quiet @418.21,134,65.69,36 lb="Quiet" tab
-        text @434.21,144,33.69,16 t="Quiet"
+       button #accent-button @325,134,80.38,36 lb="Primary" tab
+        text @341,144,48.38,16 t="Primary"
+       button #accent-quiet @417.38,134,65.15,36 lb="Quiet" tab
+        text @433.38,144,33.15,16 t="Quiet"
       text #accent-state @257,182,378,16 t="Accent #C2410C"
       text @257,210,378,48 t="The colour chosen in the system. The theme's accent follows it, with the text on it, the hover colour and the ring, until the app sets colours of its own."
     generic @240,291,412,224
@@ -67,16 +67,16 @@ generic @0,0,1100,760
      generic @257,339,378,159
       generic @257,339,378,19
        text #contrast-body @257,339,260,19 t="Body, a line of text"
-       text @529,341.5,34.88,14 t="10.9 : 1"
+       text @529,341.5,34.96,14 t="14.9 : 1"
       generic @257,366,378,19
        text #contrast-muted @257,366,260,19 t="Muted, a line of text"
-       text @529,368.5,29.6,14 t="5.5 : 1"
+       text @529,368.5,27.92,14 t="7.7 : 1"
       generic @257,393,378,19
        text #contrast-faint @257,393,260,19 t="Faint, a line of text"
-       text @529,395.5,30.26,14 t="3.2 : 1"
+       text @529,395.5,30.65,14 t="3.4 : 1"
       generic @257,420,378,14
        generic #contrast-line @257,426,260,2
-       text @529,420,28.03,14 t="1.8 : 1"
+       text @529,420,27.54,14 t="1.7 : 1"
       text #contrast-state @257,442,378,16 t="Increased contrast is off"
       text @257,466,378,32 t="On, text is raised to 7 : 1 against its surface, and lines to 4.5. A colour that is above that is left alone."
     generic @240,531,412,215

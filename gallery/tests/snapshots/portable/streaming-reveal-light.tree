@@ -53,11 +53,11 @@ generic @0,0,1100,800
    heading @257,103,806,19 t="A reply"
    generic @257,134,806,98
     generic @257,134,806,36
-     button #stream-send @257,134,132.78,36 lb="Send next piece" tab
-      text @273,144,100.78,16 t="Send next piece"
-     button #stream-reset @397.78,134,100.25,36 lb="Start again" tab
-      text @413.78,144,68.25,16 t="Start again"
-     text #stream-stats @506.03,144,288.85,16 t="Pieces 2/13 · blocks parsed 2 · lines coloured 0"
+     button #stream-send @257,134,131.98,36 lb="Send next piece" tab
+      text @273,144,99.98,16 t="Send next piece"
+     button #stream-reset @396.98,134,99.32,36 lb="Start again" tab
+      text @412.98,144,67.32,16 t="Start again"
+     text #stream-stats @504.31,144,288.85,16 t="Pieces 2/13 · blocks parsed 2 · lines coloured 0"
     generic #reply @257,182,806,22
      text #reply/b1 @257,182,806,22 t="Here is a short answer with a list"
     text @257,216,806,16 t="Only the last block is parsed again for each piece, and only its text is shaped again."
