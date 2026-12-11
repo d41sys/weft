@@ -967,17 +967,7 @@ fn node(
             rect.w - n.border[1] - n.border[3] - n.padding[1] - n.padding[3],
             rect.h - n.border[0] - n.border[2] - n.padding[0] - n.padding[2],
         );
-        // A line whose values changed morphs to them.
-        match n.anim.as_ref().and_then(|a| a.morph_path()) {
-            Some(path) => {
-                let morphed = crate::vector::PathSpec {
-                    path: std::sync::Arc::new(path),
-                    ..spec.clone()
-                };
-                cmds.extend(crate::vector::command(&morphed, inner, look.trim));
-            }
-            None => cmds.extend(crate::vector::command(spec, inner, look.trim)),
-        }
+        path_cmd(spec, n.anim.as_ref(), inner, look.trim, cmds);
     }
     if p.image.is_some() || p.video.is_some() {
         let inner = Rect::new(
@@ -1365,6 +1355,27 @@ fn highlight(
             radii: Radii::all(2.0).clamp_to(rect.size()),
             paint: Paint::Solid(color),
         });
+    }
+}
+
+/// The command of a vector `spec` in `inner`: a line whose values changed morphs to them. Out
+/// of `node`, so the frame of its recursion keeps none of this.
+fn path_cmd(
+    spec: &crate::vector::PathSpec,
+    anim: Option<&crate::motion::Anim>,
+    inner: Rect,
+    trim: (f32, f32),
+    cmds: &mut Vec<Cmd>,
+) {
+    match anim.and_then(|a| a.morph_path()) {
+        Some(path) => {
+            let morphed = crate::vector::PathSpec {
+                path: Arc::new(path),
+                ..spec.clone()
+            };
+            cmds.extend(crate::vector::command(&morphed, inner, trim));
+        }
+        None => cmds.extend(crate::vector::command(spec, inner, trim)),
     }
 }
 
