@@ -42,5 +42,11 @@
   "markdown.caution": "Caution",
   "markdown.task_done": "done",
   "markdown.task_todo": "to do",
+  "markdown.diagram_state": "State",
+  "markdown.diagram_class": "Class",
+  "markdown.diagram_entity": "Entity",
+  "markdown.diagram_pie": "Pie",
+  "markdown.diagram_gantt": "Gantt",
+  "markdown.diagram_timeline": "Timeline",
   "kit.label_status": "{label}, {status}"
 }

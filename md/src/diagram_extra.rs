@@ -24,9 +24,20 @@ pub(crate) struct Task {
     pub start: i32,
     pub days: i32,
 }
+/// What a diagram is called when it has no title of its own: the table's words for it
+/// (`Words::diagram`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Kind {
+    State,
+    Class,
+    Entity,
+    Pie,
+    Gantt,
+    Timeline,
+}
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Extra {
-    Graph(&'static str, Vec<Node>, Vec<Edge>),
+    Graph(Kind, Vec<Node>, Vec<Edge>),
     Pie(String, Vec<(String, f32)>),
     Gantt(String, Vec<Task>),
     Timeline(String, Vec<(String, String)>),
@@ -89,9 +100,9 @@ fn date(s: &str) -> Option<i32> {
 }
 pub(crate) fn parse(head: &str, lines: &[&str]) -> Option<Extra> {
     let graph_kind = match head {
-        "stateDiagram" | "stateDiagram-v2" => Some("State"),
-        "classDiagram" => Some("Class"),
-        "erDiagram" => Some("Entity"),
+        "stateDiagram" | "stateDiagram-v2" => Some(Kind::State),
+        "classDiagram" => Some(Kind::Class),
+        "erDiagram" => Some(Kind::Entity),
         _ => None,
     };
     let mut nodes = Vec::new();
@@ -386,7 +397,7 @@ pub(crate) fn view<S: 'static>(d: &Extra, source: &str, key: String, cx: &Ctx<S>
     let mut kids = Vec::new();
     let (w, h) = match d {
         Extra::Graph(kind, nodes, edges) => {
-            kids.push(label(kind, 10.0, 0.0, t));
+            kids.push(label(cx.w.diagram(*kind), 10.0, 0.0, t));
             let count = nodes.len();
             let cols = if count <= 3 { count } else { 3 };
             let nw = 180.0;
@@ -460,7 +471,11 @@ pub(crate) fn view<S: 'static>(d: &Extra, source: &str, key: String, cx: &Ctx<S>
         }
         Extra::Pie(title, entries) => {
             kids.push(label(
-                if title.is_empty() { "Pie" } else { title },
+                if title.is_empty() {
+                    cx.w.diagram(Kind::Pie)
+                } else {
+                    title
+                },
                 10.0,
                 0.0,
                 t,
@@ -515,7 +530,11 @@ pub(crate) fn view<S: 'static>(d: &Extra, source: &str, key: String, cx: &Ctx<S>
         }
         Extra::Gantt(title, tasks) => {
             kids.push(label(
-                if title.is_empty() { "Gantt" } else { title },
+                if title.is_empty() {
+                    cx.w.diagram(Kind::Gantt)
+                } else {
+                    title
+                },
                 10.0,
                 0.0,
                 t,
@@ -555,7 +574,11 @@ pub(crate) fn view<S: 'static>(d: &Extra, source: &str, key: String, cx: &Ctx<S>
         }
         Extra::Timeline(title, events) => {
             kids.push(label(
-                if title.is_empty() { "Timeline" } else { title },
+                if title.is_empty() {
+                    cx.w.diagram(Kind::Timeline)
+                } else {
+                    title
+                },
                 10.0,
                 0.0,
                 t,

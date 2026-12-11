@@ -1,0 +1,91 @@
+generic @0,0,1100,760
+ list #sidebar @12,12,208,736 lb="Pages"
+  generic @21,21,190,73
+   text @33,33,166,31 t="weft"
+   text @33,66,166,16 t="gallery"
+  generic #pages @21,96,190,611 sc=0,7,0,135
+   listitem #nav-layout @21,89,190,32 lb="Layout" tab
+    text @33,96.5,44.42,17 t="Layout"
+   listitem #nav-text @21,123,190,32 lb="Text" tab
+    text @33,130.5,28.29,17 t="Text"
+   listitem #nav-surfaces @21,157,190,32 lb="Surfaces" tab
+    text @33,164.5,59.12,17 t="Surfaces"
+   listitem #nav-buttons @21,191,190,32 lb="Buttons and states" tab
+    text @33,198.5,122.99,17 t="Buttons and states"
+   listitem #nav-motion @21,225,190,32 lb="Motion" tab
+    text @33,232.5,45.68,17 t="Motion"
+   listitem #nav-scrolling @21,259,190,32 lb="Scrolling" tab
+    text @33,266.5,57.44,17 t="Scrolling"
+   listitem #nav-long @21,293,190,32 lb="Long list" tab
+    text @33,300.5,55.86,17 t="Long list"
+   listitem #nav-tokens @21,327,190,32 lb="Tokens" tab
+    text @33,334.5,47.53,17 t="Tokens"
+   listitem #nav-icons @21,361,190,32 lb="Icons" tab
+    text @33,368.5,35.81,17 t="Icons"
+   listitem #nav-rich @21,395,190,32 lb="Rich text" tab
+    text @33,402.5,57.4,17 t="Rich text"
+   listitem #nav-markdown @21,429,190,32 lb="Markdown" tab
+    text @33,436.5,69.81,17 t="Markdown"
+   listitem #nav-streaming @21,463,190,32 lb="Streaming" tab
+    text @33,470.5,67.27,17 t="Streaming"
+   listitem #nav-selection @21,497,190,32 lb="Selection" tab
+    text @33,504.5,61.33,17 t="Selection"
+   listitem #nav-fields @21,531,190,32 lb="Text fields" tab
+    text @33,538.5,68.31,17 t="Text fields"
+   listitem #nav-spelling @21,565,190,32 lb="Spelling" tab
+    text @33,572.5,52.75,17 t="Spelling"
+   listitem #nav-overlays @21,599,190,32 lb="Overlays" tab
+    text @33,606.5,58.26,17 t="Overlays"
+   listitem #nav-files @21,633,190,32 lb="Files" tab
+    text @33,640.5,30.6,17 t="Files"
+   listitem #nav-shortcuts @21,667,190,32 lb="Shortcuts" tab
+    text @33,674.5,66.06,17 t="Shortcuts"
+   listitem #nav-media @21,701,190,32 lb="Video and sound" tab
+    text @33,708.5,111.67,17 t="Video and sound"
+   listitem #nav-rtl @21,735,190,32 lb="Right to left" tab
+    text @33,742.5,75.39,17 t="Right to left"
+   listitem #nav-accessibility @21,769,190,32 lb="Accessibility" tab
+    text @33,776.5,83.45,17 t="Accessibility"
+   listitem #nav-settings @21,803,190,32 lb="System settings" tab
+    text @33,810.5,105.4,17 t="System settings"
+  text @21,709,190,30 t="Tab, then the arrow keys"
+ generic #page-shortcuts @232,12,856,736
+  generic @240,20,840,50
+   heading @240,20,840,31 t="Shortcuts"
+   text @240,51,840,19 t="Chords for the whole window, and chords of a part that run only while the focus is in it."
+  generic @240,86,840,283
+   generic @240,86,412,253
+    generic @240,86,412,253
+     heading @257,103,378,19 t="For the window"
+     generic @257,134,378,188
+      generic @257,134,378,16
+       text @257,134,48,16 t="⌘N"
+       text @317,134,27.78,16 t="New"
+      generic @257,158,378,16
+       text @257,158,48,16 t="⌘O"
+       text @317,158,33.16,16 t="Open"
+      generic @257,182,378,16
+       text @257,182,48,16 t="⌘G"
+       text @317,182,92.78,16 t="Toggle the grid"
+      generic @257,206,378,52
+       button #outside-button @257,214,124.85,36 lb="Outside the list" tab
+        text @273,224,92.85,16 t="Outside the list"
+      text #window-last @257,266,378,16 t="Last: New"
+      text @257,290,378,32 t="Runtime::set_shortcuts: they run wherever the focus is, and with none."
+   generic @668,86,412,283
+    generic @668,86,412,283
+     heading @685,103,378,19 t="For a part of the window"
+     generic @685,134,378,218
+      generic @685,134,378,16
+       text @685,134,48,16 t="⌘N"
+       text @745,134,54.31,16 t="New row"
+      generic @685,158,378,16
+       text @685,158,48,16 t="⌘K"
+       text @745,158,85.19,16 t="Find in the list"
+      generic #scoped-list @685,182,378,106
+       button #list-row-1 @698,195,86.05,36 lb="First row" tab
+        text @714,205,54.05,16 t="First row"
+       button #list-row-2 @698,239,105.91,36 lb="Second row" foc tab
+        text @714,249,73.91,16 t="Second row"
+      text #scoped-last @685,296,378,16 t="Last: New row"
+      text @685,320,378,32 t="El::shortcuts: they run only while the focus is in the list, before the window's."

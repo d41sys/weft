@@ -95,6 +95,8 @@ pub(crate) struct Words {
     pub callouts: [String; 5],
     pub task_done: String,
     pub task_todo: String,
+    /// The headings of diagrams that have no title, in the order of `diagram_extra::Kind`.
+    pub diagrams: [String; 6],
     /// How the numbers of an ordered list are written.
     pub formats: weft::Formats,
 }
@@ -120,6 +122,15 @@ impl Words {
             .map(|k| strings.get(k).to_string()),
             task_done: strings.get(key::TASK_DONE).to_string(),
             task_todo: strings.get(key::TASK_TODO).to_string(),
+            diagrams: [
+                key::DIAGRAM_STATE,
+                key::DIAGRAM_CLASS,
+                key::DIAGRAM_ENTITY,
+                key::DIAGRAM_PIE,
+                key::DIAGRAM_GANTT,
+                key::DIAGRAM_TIMELINE,
+            ]
+            .map(|k| strings.get(k).to_string()),
         }
     }
 
@@ -136,6 +147,11 @@ impl Words {
     /// What a kind of callout is named, as the table has it.
     pub fn callout(&self, kind: Callout) -> &str {
         &self.callouts[kind as usize]
+    }
+
+    /// What a diagram with no title is headed, as the table has it.
+    pub fn diagram(&self, kind: crate::diagram_extra::Kind) -> &str {
+        &self.diagrams[kind as usize]
     }
 }
 

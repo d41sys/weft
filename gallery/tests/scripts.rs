@@ -55,6 +55,7 @@ scripts!(
     spelling,
     overlays,
     files,
+    shortcuts,
     system,
     menus,
     a11y,

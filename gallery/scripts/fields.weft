@@ -79,6 +79,11 @@ expect-clipboard tiếng Việt, 日本語 and 👍🏽
 expect password length = 15
 settle
 snapshot fields-secret-light
+dark on
+settle
+snapshot fields-secret-dark
+dark off
+settle
 
 # The app's toggle shows the text, and hides it again.
 press show-password

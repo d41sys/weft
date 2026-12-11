@@ -45,6 +45,7 @@ pub(crate) enum Page {
     Spelling,
     Overlays,
     Files,
+    Shortcuts,
     Media,
     Rtl,
     Accessibility,
@@ -52,7 +53,7 @@ pub(crate) enum Page {
 }
 
 impl Page {
-    pub(crate) const ALL: [Page; 21] = [
+    pub(crate) const ALL: [Page; 22] = [
         Page::Layout,
         Page::Text,
         Page::Surfaces,
@@ -70,6 +71,7 @@ impl Page {
         Page::Spelling,
         Page::Overlays,
         Page::Files,
+        Page::Shortcuts,
         Page::Media,
         Page::Rtl,
         Page::Accessibility,
@@ -95,6 +97,7 @@ impl Page {
             Page::Spelling => "Spelling",
             Page::Overlays => "Overlays",
             Page::Files => "Files",
+            Page::Shortcuts => "Shortcuts",
             Page::Media => "Video and sound",
             Page::Rtl => "Right to left",
             Page::Accessibility => "Accessibility",
@@ -123,6 +126,7 @@ impl Page {
             Page::Spelling => "spelling",
             Page::Overlays => "overlays",
             Page::Files => "files",
+            Page::Shortcuts => "shortcuts",
             Page::Media => "media",
             Page::Rtl => "rtl",
             Page::Accessibility => "accessibility",
@@ -175,6 +179,9 @@ impl Page {
             }
             Page::Overlays => {
                 "A popover that flips to fit the window, a menu, a select and tooltips, above everything."
+            }
+            Page::Shortcuts => {
+                "Chords for the whole window, and chords of a part that run only while the focus is in it."
             }
             Page::Files => {
                 "Dropped files, panels, links, shortcuts, windows, notifications, secrets, quitting and chrome."
@@ -240,6 +247,8 @@ pub(crate) struct Gallery {
     pub jpeg_sample: weft::Picture,
     pub gif_sample: weft::Picture,
     pub webp_sample: weft::Picture,
+    /// Decoded by the system (macOS only), so elsewhere its tile says it failed.
+    pub heic_sample: weft::Picture,
     /// Motion: where the balls are, the rows of the list, and the app's own wish for less
     /// movement (the system's reaches the view through `Cx`).
     pub far: bool,
@@ -299,6 +308,8 @@ pub(crate) struct Gallery {
     pub row_menu: Option<usize>,
     pub grid: bool,
     pub last: String,
+    /// Shortcuts: what the list's own chords did last.
+    pub scoped_last: String,
     /// Where the context menu of the message is open, and what it last did.
     pub context: Option<weft::Point>,
     pub context_last: String,
@@ -383,6 +394,9 @@ impl Gallery {
             gif_sample: weft::Picture::from_bytes(include_bytes!("../assets/swatch.gif").to_vec()),
             webp_sample: weft::Picture::from_bytes(
                 include_bytes!("../assets/swatch.webp").to_vec(),
+            ),
+            heic_sample: weft::Picture::from_bytes(
+                include_bytes!("../assets/swatch.heic").to_vec(),
             ),
             far: false,
             rows: vec![1, 2, 3],
@@ -493,6 +507,7 @@ impl Gallery {
             row_menu: None,
             grid: false,
             last: String::new(),
+            scoped_last: String::new(),
             context: None,
             context_last: String::new(),
             context_field: "Select some of this text".into(),
@@ -662,6 +677,7 @@ fn content(s: &Gallery, cx: &Cx) -> View {
         Page::Spelling => pages::spelling(s, t),
         Page::Overlays => pages::overlays(s, cx),
         Page::Files => pages::files(s, cx),
+        Page::Shortcuts => pages::shortcuts(s, cx),
         Page::Media => pages::media(s, cx),
         Page::Rtl => pages::rtl(s, cx),
         Page::Accessibility => pages::accessibility(s, cx),

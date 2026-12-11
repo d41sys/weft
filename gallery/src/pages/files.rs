@@ -245,7 +245,7 @@ fn shortcuts(s: &Gallery, cx: &Cx) -> View {
 }
 
 /// A picture decoded off the main thread, placed three ways in a square box, alongside samples
-/// in PNG, JPEG, GIF, WebP and vector SVG.
+/// in PNG, JPEG, GIF, WebP, HEIC (through the system) and vector SVG.
 fn preview(s: &Gallery, cx: &Cx) -> View {
     let t = cx.theme();
     let c = &t.colors;
@@ -282,7 +282,7 @@ fn preview(s: &Gallery, cx: &Cx) -> View {
                 image(pic)
                     .key(format!("format-{id}"))
                     .label(format!("{badge} sample"))
-                    .size(78.0, 72.0)
+                    .size(66.0, 72.0)
                     .fit(ImageFit::Cover)
                     .radius(t.radii.medium)
                     .border(1.0, c.line),
@@ -302,7 +302,7 @@ fn preview(s: &Gallery, cx: &Cx) -> View {
             el().key("format-svg")
                 .role(Role::Image)
                 .label("SVG sample")
-                .size(78.0, 72.0)
+                .size(66.0, 72.0)
                 .fill(c.sunken)
                 .radius(t.radii.medium)
                 .border(1.0, c.line)
@@ -338,16 +338,17 @@ fn preview(s: &Gallery, cx: &Cx) -> View {
         .w(0.0)
         .child(
             row()
-                .gap(t.spacing.s3)
+                .gap(t.spacing.s2)
                 .child(raster_tile("png", "PNG", &s.swatch))
                 .child(raster_tile("jpeg", "JPEG", &s.jpeg_sample))
                 .child(raster_tile("gif", "GIF", &s.gif_sample))
                 .child(raster_tile("webp", "WebP", &s.webp_sample))
+                .child(raster_tile("heic", "HEIC", &s.heic_sample))
                 .child(svg_tile),
         )
         .child(caption(
             t,
-            "Formats: PNG, JPEG, GIF, WebP (off-thread) and vector SVG.",
+            "Formats: PNG, JPEG, GIF, WebP, HEIC (off-thread) and vector SVG.",
         ));
     section(
         t,

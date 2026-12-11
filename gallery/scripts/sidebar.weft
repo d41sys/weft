@@ -63,6 +63,8 @@ expect nav-overlays focused = true
 key ArrowDown
 expect nav-files focused = true
 key ArrowDown
+expect nav-shortcuts focused = true
+key ArrowDown
 expect nav-media focused = true
 key ArrowDown
 expect nav-rtl focused = true
@@ -104,6 +106,7 @@ expect nav-settings focused = false
 expect accent-button focused = true
 key Tab shift
 expect nav-settings focused = true
+key ArrowUp
 key ArrowUp
 key ArrowUp
 key ArrowUp
