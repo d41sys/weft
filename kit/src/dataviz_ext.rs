@@ -641,18 +641,21 @@ pub struct LineBarChart<S> {
 }
 
 impl<S: 'static> LineBarChart<S> {
-    /// Creates a combo chart with accessible `label` and dual-metric `points`.
+    /// Creates a combo chart with accessible `label`, the names of the bar series and of the
+    /// line series (in the legend and what tools hear of each month), and dual-metric `points`.
     pub fn new(
         key: impl Into<Key>,
         label: impl Into<String>,
+        bar_name: impl Into<String>,
+        line_name: impl Into<String>,
         points: impl IntoIterator<Item = LineBarPoint>,
     ) -> LineBarChart<S> {
         LineBarChart {
             key: key.into(),
             label: label.into(),
             points: points.into_iter().collect(),
-            bar_name: String::new(),
-            line_name: String::new(),
+            bar_name: bar_name.into(),
+            line_name: line_name.into(),
             bar_unit: String::new(),
             line_unit: String::new(),
             bar_tone: Tone::Accent,
@@ -666,17 +669,6 @@ impl<S: 'static> LineBarChart<S> {
     }
 
     chart_builders!();
-
-    /// Names the bar series and the line series in the legend and the readout.
-    pub fn series_names(
-        mut self,
-        bar_name: impl Into<String>,
-        line_name: impl Into<String>,
-    ) -> Self {
-        self.bar_name = bar_name.into();
-        self.line_name = line_name.into();
-        self
-    }
 
     /// Names the units of the bars and of the line (`"req"`, `"ms"`): after the values, and
     /// above each axis.

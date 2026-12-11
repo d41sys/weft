@@ -6,9 +6,9 @@ mod common;
 
 use std::collections::BTreeSet;
 
-use common::{key, rect};
+use common::{key, node, rect};
 use serde_json::Value;
-use weft::{Color, Cx, Direction, El, Mods, Runtime, col};
+use weft::{Color, Cx, Direction, El, Mods, Runtime, Seg, col};
 use weft_gfx::{Cmd, Paint};
 use weft_kit::{ChartZoom, LineChart, LineSeries, TimeAxis};
 
@@ -31,6 +31,8 @@ struct Energy {
     samples: usize,
     card: bool,
     loading: bool,
+    stepped: bool,
+    bars: bool,
 }
 
 /// Load and solar in kW and a charge in % on the end axis, hour by hour from midnight.
@@ -47,7 +49,8 @@ fn chart(s: &Energy, cx: &Cx) -> El<Energy> {
                 LineSeries::new("Load", load).color(colors()[0]).unit("kW"),
                 LineSeries::new("Solar", solar)
                     .color(colors()[1])
-                    .unit("kW"),
+                    .unit("kW")
+                    .bars(s.bars),
                 LineSeries::new("Charge", charge)
                     .color(colors()[2])
                     .unit("%")
@@ -56,6 +59,7 @@ fn chart(s: &Energy, cx: &Cx) -> El<Energy> {
         )
         .time_axis(TimeAxis::new(20_454 * 86_400, 3600))
         .height(300.0)
+        .stepped(s.stepped)
         .tooltip(s.card)
         .loading(s.loading, "Loading")
         .hidden(s.hidden.iter().copied())
@@ -171,6 +175,27 @@ fn strokes(rt: &mut Runtime<Energy>, color: Color) -> Vec<(f32, usize)> {
     out
 }
 
+/// The paths filled in `color` at any strength, with that strength.
+fn fills(rt: &mut Runtime<Energy>, color: Color) -> Vec<(f32, weft::Path)> {
+    rt.frame()
+        .cmds
+        .iter()
+        .filter_map(|cmd| match cmd {
+            Cmd::Path {
+                path,
+                fill: Some(f),
+                ..
+            } => match f.paint {
+                Paint::Solid(c) if c.with_alpha(1.0) == color.with_alpha(1.0) => {
+                    Some((c.a, (**path).clone()))
+                }
+                _ => None,
+            },
+            _ => None,
+        })
+        .collect()
+}
+
 /// The path of the solid line drawn in `color`.
 fn line_path(rt: &mut Runtime<Energy>, color: Color) -> weft::Path {
     rt.frame()
@@ -193,11 +218,10 @@ fn line_path(rt: &mut Runtime<Energy>, color: Color) -> weft::Path {
 #[test]
 fn the_legend_reads_out_the_hovered_values_under_a_time_badge() {
     let mut rt = runtime(48);
-    // Idle, the legend writes each series' latest value.
-    assert_eq!(
-        label_of(&mut rt, "ec:legend:0:value").as_deref(),
-        Some("157.5")
-    );
+    // Idle, the legend holds a dash in each value's place.
+    assert_eq!(label_of(&mut rt, "ec:legend:0:value"), None);
+    let idle = text_of(&mut rt, "ec:legend:0").unwrap();
+    assert!(idle.contains('—'), "{idle}");
     assert!(rt.rect_of("ec:badge").is_none());
     point_at(&mut rt, "ec:hit:7");
     assert_eq!(rt.state().hover, Some(7));
@@ -302,6 +326,15 @@ fn the_keyboard_steps_the_crosshair_like_the_pointer() {
     assert!(rt.focus("ec:hits"));
     key(&mut rt, "ArrowRight");
     assert_eq!(rt.state().hover, Some(0));
+    // Tools hear the sample's time, then each series' value and unit.
+    let heard = node(&mut rt, "ec:hits")["value"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    assert!(
+        heard.ends_with("Load 100 kW, Solar 0 kW, Charge 20 %"),
+        "{heard}"
+    );
     key(&mut rt, "ArrowRight");
     key(&mut rt, "ArrowRight");
     assert_eq!(rt.state().hover, Some(2));
@@ -437,4 +470,108 @@ fn right_to_left_the_samples_run_from_the_right() {
     // The card keeps to the side with room: towards the plot's middle.
     let card = rect(&mut rt, "ec:tip");
     assert!(card.x + card.w < ring.x, "{card:?} {ring:?}");
+}
+
+#[test]
+fn a_hovered_bar_is_lit_where_it_stands() {
+    let mut rt = runtime_with(Energy {
+        samples: 24,
+        bars: true,
+        ..Energy::default()
+    });
+    rt.advance(1.0);
+    let idle = fills(&mut rt, colors()[1]);
+    assert_eq!(idle.len(), 1, "one path of bars");
+    point_at(&mut rt, "ec:hit:7");
+    let hovered = fills(&mut rt, colors()[1]);
+    // Every bar stays in its path, in its place; the hovered one is drawn again on top, lit.
+    assert_eq!(hovered.len(), 2);
+    assert_eq!(hovered[0].1, idle[0].1, "the bars do not move");
+    assert!(hovered[1].0 > hovered[0].0);
+    assert_eq!(hovered[1].1.segments().len(), 5, "one bar");
+}
+
+#[test]
+fn a_moving_window_redraws_the_line_at_once() {
+    let mut rt = runtime(100);
+    rt.update(|s, _| s.zoom.show(20, 40));
+    rt.advance(1.0);
+    rt.update(|s, _| s.zoom.show(22, 42));
+    rt.frame();
+    let now = line_path(&mut rt, colors()[0]);
+    rt.advance(1.0);
+    assert_eq!(now, line_path(&mut rt, colors()[0]), "it does not morph");
+}
+
+#[test]
+fn right_to_left_steps_are_the_mirror_of_left_to_right() {
+    let points = |rt: &mut Runtime<Energy>| {
+        let mut pts: Vec<(i32, i32)> = line_path(rt, colors()[0])
+            .segments()
+            .iter()
+            .filter_map(|seg| match *seg {
+                Seg::Move(p) | Seg::Line(p) | Seg::Quad(_, p) | Seg::Cubic(_, _, p) => Some(p),
+                _ => None,
+            })
+            .map(|p| ((p.x * 10.0).round() as i32, (p.y * 10.0).round() as i32))
+            .collect();
+        pts.sort_unstable();
+        pts
+    };
+    let mut rt = runtime_with(Energy {
+        samples: 12,
+        stepped: true,
+        ..Energy::default()
+    });
+    rt.advance(1.0);
+    let ltr = points(&mut rt);
+    rt.set_direction(Direction::Rtl);
+    rt.advance(1.0);
+    // The plot sits elsewhere right to left (the axes swap sides), so each is taken from its
+    // own start.
+    let rtl = points(&mut rt);
+    let hi = rtl[rtl.len() - 1].0;
+    let mut mirrored: Vec<(i32, i32)> = rtl
+        .into_iter()
+        .map(|(x, y)| (hi - x + ltr[0].0, y))
+        .collect();
+    mirrored.sort_unstable();
+    assert_eq!(ltr.len(), mirrored.len());
+    for (a, b) in ltr.iter().zip(&mirrored) {
+        assert!((a.0 - b.0).abs() <= 2 && a.1 == b.1, "{a:?} vs {b:?}");
+    }
+}
+
+#[test]
+fn over_a_year_the_readout_is_the_mean_of_the_hovered_bucket() {
+    let mut rt = runtime(8760);
+    let mut hits = Vec::new();
+    keys(&rt.tree(), "ec:hit:", &mut hits);
+    point_at(&mut rt, &hits[100]);
+    // The load runs 100 to 157.5 every day; a bucket of whole days averages 128.75.
+    let load: f64 = label_of(&mut rt, "ec:legend:0:value")
+        .unwrap()
+        .parse()
+        .unwrap();
+    assert!((load - 128.75).abs() < 0.1, "{load}");
+}
+
+#[test]
+fn with_only_end_axis_series_shown_the_end_axis_leads() {
+    let mut rt = runtime(48);
+    let units = |rt: &mut Runtime<Energy>, unit: &str| {
+        let mut all = Vec::new();
+        texts(&rt.tree(), &mut all);
+        all.iter().filter(|t| t.as_str() == unit).count()
+    };
+    let (kw, percent) = (units(&mut rt, "kW"), units(&mut rt, "%"));
+    assert!(rt.press_key("ec:legend:0"));
+    rt.frame();
+    assert!(rt.press_key("ec:legend:1"));
+    rt.frame();
+    // The first axis, with nothing on it, writes neither ticks nor a unit; the second still
+    // does, and the charge is drawn.
+    assert_eq!(units(&mut rt, "kW"), kw - 1);
+    assert_eq!(units(&mut rt, "%"), percent);
+    assert_eq!(strokes(&mut rt, colors()[2]).len(), 1);
 }

@@ -440,15 +440,17 @@ impl LegendEntry {
 }
 
 /// The series of a chart with their colours. With [`ChartLegend::on_toggle`] each entry is a
-/// toggle [`Button`] that hides and shows its series (pressed while shown); with
-/// [`ChartLegend::on_hover`] the entries report the pointer, for a chart that lights the series
-/// under it. Keys: `{key}:{i}` per entry.
+/// quiet toggle button that hides and shows its series (pressed while shown, faded while
+/// hidden); with [`ChartLegend::on_hover`] the entries report the pointer and the focus, for a
+/// chart that lights the series under it. Keys: `{key}:{i}` per entry, `{key}:{i}:value` on its
+/// value.
 pub struct ChartLegend<S> {
     key: Key,
     entries: Vec<LegendEntry>,
     hidden: BTreeSet<usize>,
     active: Option<usize>,
     column: bool,
+    series_ink: bool,
     on_toggle: Option<Handler<S, usize>>,
     on_hover: Option<Handler<S, Option<usize>>>,
 }
@@ -462,9 +464,17 @@ impl<S: 'static> ChartLegend<S> {
             hidden: BTreeSet::new(),
             active: None,
             column: false,
+            series_ink: false,
             on_toggle: None,
             on_hover: None,
         }
+    }
+
+    /// Writes each entry's name and value in its series' colour, so the legend reads as a key
+    /// of the lines beside it.
+    pub fn series_ink(mut self, on: bool) -> Self {
+        self.series_ink = on;
+        self
     }
 
     /// The entries whose series are hidden.
@@ -512,7 +522,12 @@ impl<S: 'static> ChartLegend<S> {
         for (i, entry) in self.entries.into_iter().enumerate() {
             let hidden = self.hidden.contains(&i);
             let lit = self.active == Some(i);
-            let value = legend_value(cx, &format!("{key}:{i}:value"), &entry, lit);
+            let ink = self.series_ink.then_some(entry.color);
+            let value = legend_value(cx, &format!("{key}:{i}:value"), &entry, lit, ink);
+            let name_ink = |e: El<S>| match ink {
+                Some(c) => e.color(c),
+                None => e,
+            };
             let mut item = if let Some(toggle) = &self.on_toggle {
                 // A quiet toggle: the swatch, the name and its value in one press target that
                 // tools hear as pressed while the series shows; a hidden series' entry fades.
@@ -535,13 +550,13 @@ impl<S: 'static> ChartLegend<S> {
                     .press(t, Press::Standard)
                     .on_press_with(move |s, a| f(s, a, i))
                     .child(swatch)
-                    .child(
+                    .child(name_ink(
                         Text::new(entry.label)
                             .size(TypeSize::Xs)
                             .weight(TypeWeight::Medium)
                             .ink(if lit { TextInk::Strong } else { TextInk::Body })
                             .build(cx),
-                    );
+                    ));
                 if let Some(v) = value {
                     b = b.child(v);
                 }
@@ -555,7 +570,7 @@ impl<S: 'static> ChartLegend<S> {
                     .radius(t.radii.small)
                     .label(entry.label.clone())
                     .child(swatch)
-                    .child(
+                    .child(name_ink(
                         Text::new(entry.label)
                             .size(if self.column {
                                 TypeSize::Sm
@@ -570,7 +585,7 @@ impl<S: 'static> ChartLegend<S> {
                             .ink(if lit { TextInk::Strong } else { TextInk::Body })
                             .build(cx)
                             .grow(if self.column { 1.0 } else { 0.0 }),
-                    );
+                    ));
                 if let Some(v) = value {
                     r = r.child(v);
                 }
@@ -617,7 +632,13 @@ impl<S: 'static> ChartLegend<S> {
 /// What a legend entry writes after its name: its value, its figures rolling to a new one, at
 /// the end of a slot as wide as the widest it can be when the entry has one (a dash while it
 /// has none), then its unit, muted.
-fn legend_value<S: 'static>(cx: &Cx, key: &str, entry: &LegendEntry, lit: bool) -> Option<El<S>> {
+fn legend_value<S: 'static>(
+    cx: &Cx,
+    key: &str,
+    entry: &LegendEntry,
+    lit: bool,
+    ink: Option<Color>,
+) -> Option<El<S>> {
     if entry.value.is_none() && entry.slot == 0 && entry.unit.is_none() {
         return None;
     }
@@ -627,6 +648,9 @@ fn legend_value<S: 'static>(cx: &Cx, key: &str, entry: &LegendEntry, lit: bool) 
             let mut roll = RollingText::new(key.to_string(), v.clone()).font_size(t.text.xs.size);
             if lit {
                 roll = roll.bold();
+            }
+            if let Some(c) = ink {
+                roll = roll.color(c);
             }
             roll.build(cx)
         }

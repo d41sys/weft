@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 use weft::{
     Act, Align, Cap, Color, Cross, Cursor, Cx, Date, Direction, DragEvent, DragPhase, El, Gradient,
-    GradientStop, Join, Justify, Key, KeyEvent, Path, Placement, Point, Rect, Role, Seg, Side,
+    GradientStop, Join, Justify, Key, KeyEvent, Path, Placement, Point, Rect, Role, Side,
     TextAlign, col, el, overlay, path, row, text,
 };
 
@@ -184,17 +184,38 @@ impl LineSeries {
         }
     }
 
-    /// What the legend and the readout write for sample `i`: its value, or a band's two
-    /// bounds.
-    fn written_at(&self, cx: &Cx, theme: &DataTheme, i: usize) -> Option<String> {
-        let hi = self.at(i)?;
-        Some(match &self.lower {
-            Some(_) => format!(
+    /// What the series reads over `span`: its value (and a band's lower bound) at a sample, or
+    /// over a bucket of samples their means, where the line is drawn.
+    fn read(&self, span: Range<usize>) -> Option<(f64, Option<f64>)> {
+        if span.len() == 1 {
+            let i = span.start;
+            return self.present(i).then(|| (self.values[i], self.lower_at(i)));
+        }
+        let mean = |v: &[f64]| {
+            let (sum, n) = v
+                .get(span.start.min(v.len())..span.end.min(v.len()))?
+                .iter()
+                .filter(|v| v.is_finite())
+                .fold((0.0, 0usize), |(s, n), v| (s + v, n + 1));
+            (n > 0).then(|| sum / n as f64)
+        };
+        let hi = mean(&self.values)?;
+        match &self.lower {
+            Some(l) => Some((hi, Some(mean(l)?))),
+            None => Some((hi, None)),
+        }
+    }
+
+    /// What the legend and the readout write for what the series reads over `span`: its
+    /// value, or a band's two bounds.
+    fn written(&self, cx: &Cx, theme: &DataTheme, span: Range<usize>) -> Option<String> {
+        Some(match self.read(span)? {
+            (hi, Some(lo)) => format!(
                 "{} – {}",
-                self.write(cx, theme, self.lower_at(i)?),
+                self.write(cx, theme, lo),
                 self.write(cx, theme, hi)
             ),
-            None => self.write(cx, theme, hi),
+            (hi, None) => self.write(cx, theme, hi),
         })
     }
 
@@ -252,10 +273,29 @@ impl LineSeries {
 /// target, a threshold.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LineReference {
-    /// The value it marks, on the first value axis.
+    /// The value it marks.
     pub value: f64,
     /// What it is.
     pub label: String,
+    /// It is on the second value axis, at the end side.
+    pub end_axis: bool,
+}
+
+impl LineReference {
+    /// A level at `value` on the first value axis, named `label`.
+    pub fn new(value: f64, label: impl Into<String>) -> LineReference {
+        LineReference {
+            value,
+            label: label.into(),
+            end_axis: false,
+        }
+    }
+
+    /// Puts the level on the second value axis (a limit of a charge in %).
+    pub fn end_axis(mut self, on: bool) -> Self {
+        self.end_axis = on;
+        self
+    }
 }
 
 /// A stretch of samples a [`LineChart`] shades behind its lines, labelled at its top: a
@@ -290,17 +330,19 @@ impl LineSpan {
     }
 }
 
-/// The x axis of a [`LineChart`] as time: sample `i` is at `start + i × step` seconds. The
-/// seconds count from 1970-01-01 00:00 in the time the person reads, so the app adds its zone's
-/// offset. The ticks fall on round times (on the quarter hour, the hour, midnight, the start
-/// of a week) about a dozen across, written as `HH:MM` and, at midnight or for whole days, as
-/// the data theme's date.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The x axis of a [`LineChart`] as time: sample `i` is at `start + i × step` seconds from
+/// 1970-01-01 00:00. Without [`TimeAxis::offsets`] those seconds are already in the time the
+/// person reads; with them they are universal time, and the zone's offset in force at each
+/// sample is added, so a year that crosses a change of clocks keeps its labels and ticks on
+/// the wall clock (a day of 23 or 25 samples). The ticks fall on round times (on the quarter
+/// hour, the hour, midnight, a Monday) about a dozen across, written as `HH:MM` and, at
+/// midnight or for whole days, as the data theme's date.
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TimeAxis {
-    /// The time of the first sample, in seconds.
-    pub start: i64,
-    /// The seconds between two samples.
-    pub step: i64,
+    start: i64,
+    step: i64,
+    /// From each universal time on, the seconds the reader's clock is ahead, in order.
+    offsets: Arc<[(i64, i64)]>,
 }
 
 impl TimeAxis {
@@ -309,12 +351,62 @@ impl TimeAxis {
         TimeAxis {
             start,
             step: step.max(1),
+            offsets: Arc::from([]),
         }
     }
 
-    /// The time of sample `i`.
-    fn at(self, i: usize) -> i64 {
-        self.start + i as i64 * self.step
+    /// The zone's offsets: from each `(universal time, seconds ahead)` on, the reader's clock
+    /// is that many seconds ahead; before the first, the first's. The samples' times are then
+    /// universal time.
+    pub fn offsets(mut self, offsets: impl IntoIterator<Item = (i64, i64)>) -> Self {
+        let mut list: Vec<(i64, i64)> = offsets.into_iter().collect();
+        list.sort_by_key(|(at, _)| *at);
+        self.offsets = Arc::from(list);
+        self
+    }
+
+    /// The seconds the reader's clock is ahead at universal time `utc`.
+    fn offset_at(&self, utc: i64) -> i64 {
+        let after = self.offsets.partition_point(|(at, _)| *at <= utc);
+        self.offsets
+            .get(after.saturating_sub(1))
+            .map_or(0, |(_, off)| *off)
+    }
+
+    /// The reader's time of sample `i`.
+    fn at(&self, i: usize) -> i64 {
+        let utc = self.start + i as i64 * self.step;
+        utc + self.offset_at(utc)
+    }
+
+    /// The first universal time the reader's clock shows `local` or later: the earlier of a
+    /// time the clocks went back over, and the moment they jumped past a time they skipped.
+    fn utc_of(&self, local: i64) -> i64 {
+        let mut best: Option<i64> = None;
+        for off in self.offsets.iter().map(|(_, o)| *o).chain([0]) {
+            let utc = local - off;
+            if self.offset_at(utc) == off {
+                best = Some(best.map_or(utc, |b: i64| b.min(utc)));
+            }
+        }
+        best.unwrap_or_else(|| {
+            self.offsets
+                .iter()
+                .map(|(at, _)| *at)
+                .find(|at| at + self.offset_at(*at) >= local)
+                .unwrap_or(local)
+        })
+    }
+
+    /// Where the reader's time `local` falls among the samples, in samples from the first.
+    fn index_of(&self, local: i64) -> f64 {
+        (self.utc_of(local) - self.start) as f64 / self.step as f64
+    }
+
+    /// The first sample at the reader's time `local` or later (`0` before the first): where a
+    /// day or an hour starts, to zoom to it.
+    pub fn sample_at(&self, local: i64) -> usize {
+        self.index_of(local).ceil().max(0.0) as usize
     }
 }
 
@@ -742,7 +834,7 @@ impl Bucket {
 /// How many samples a bucket of `n` holds so there are about `target` of them, and where the
 /// first one starts: on a time axis a bucket is a round time (an hour, six hours, a day) that
 /// starts on such a time, so a day's cycle never beats against the buckets.
-fn bucket_plan(n: usize, target: usize, time: Option<TimeAxis>) -> (usize, usize) {
+fn bucket_plan(n: usize, target: usize, time: Option<&TimeAxis>) -> (usize, usize) {
     let per = n.div_ceil(target.max(1)).max(1);
     let Some(axis) = time else {
         return (per, 0);
@@ -752,14 +844,12 @@ fn bucket_plan(n: usize, target: usize, time: Option<TimeAxis>) -> (usize, usize
         .into_iter()
         .find(|s| *s >= secs)
         .unwrap_or_else(|| (secs + 86_399) / 86_400 * 86_400);
-    if round % axis.step != 0 || axis.start % axis.step != 0 {
+    let first = axis.at(0);
+    if round % axis.step != 0 || first % axis.step != 0 {
         return (per, 0);
     }
     let per = (round / axis.step) as usize;
-    (
-        per,
-        (axis.start / axis.step).rem_euclid(per as i64) as usize,
-    )
+    (per, (first / axis.step).rem_euclid(per as i64) as usize)
 }
 
 /// `run` cut into buckets of `per` samples, in order, each starting where the sample's index
@@ -895,7 +985,9 @@ fn time_ticks(a: i64, b: i64, most: usize) -> (i64, Vec<i64>) {
     let most = most.max(1) as i64;
     let mut out = Vec::new();
     if let Some(step) = TIME_STEPS.into_iter().find(|s| span / s < most) {
-        let mut t = a.div_euclid(step) * step;
+        // Weeks start on a Monday; 1970-01-01 was a Thursday.
+        let monday = if step >= 604_800 { 4 * 86_400 } else { 0 };
+        let mut t = (a - monday).div_euclid(step) * step + monday;
         if t < a {
             t += step;
         }
@@ -947,7 +1039,7 @@ struct XTick {
 enum XWords<'a> {
     None,
     Labels(&'a [String]),
-    Time(TimeAxis),
+    Time(&'a TimeAxis),
 }
 
 impl XWords<'_> {
@@ -991,6 +1083,11 @@ impl XWords<'_> {
                 let (step, times) = time_ticks(a, b, X_TICKS);
                 times
                     .into_iter()
+                    // A time the clocks jumped over has no tick.
+                    .filter(|secs| {
+                        let utc = axis.utc_of(*secs);
+                        utc + axis.offset_at(utc) == *secs
+                    })
                     .map(|secs| {
                         let midnight = secs.rem_euclid(86_400) == 0;
                         let words = if step >= 86_400 || midnight {
@@ -998,7 +1095,7 @@ impl XWords<'_> {
                         } else {
                             clock(secs)
                         };
-                        let i = (secs - axis.start) as f64 / axis.step as f64;
+                        let i = axis.index_of(secs);
                         XTick {
                             at: xm.frac(i),
                             words,
@@ -1144,14 +1241,11 @@ impl<S: 'static> LineChart<S> {
         self
     }
 
-    /// Draws a dashed level across the plot at `value` on the first value axis, with `label`
-    /// at its end. The axis reaches it.
-    pub fn reference(mut self, value: f64, label: impl Into<String>) -> Self {
-        if value.is_finite() {
-            self.references.push(LineReference {
-                value,
-                label: label.into(),
-            });
+    /// Draws `level` across the plot, dashed, with its label at the end; its axis reaches it.
+    /// A level that is not a number is left out.
+    pub fn reference(mut self, level: LineReference) -> Self {
+        if level.value.is_finite() {
+            self.references.push(level);
         }
         self
     }
@@ -1283,12 +1377,24 @@ impl<S: 'static> LineChart<S> {
             rtl: cx.direction() == Some(Direction::Rtl),
         };
         let active_idx = self.active.filter(|&i| i >= from && i <= to && i < max_len);
+        // Past `DECIMATE_AT` samples in view the lines run through buckets, and the hovered
+        // sample reads out its bucket, where the line is drawn.
+        let decimated = xm.len() > DECIMATE_AT;
+        let (per, phase) = bucket_plan(xm.len(), BUCKETS, self.time.as_ref());
+        let active_span = active_idx.map(|i| {
+            if decimated {
+                let start = ((i + phase) / per * per).saturating_sub(phase).max(from);
+                start..(start + per).min(to + 1).max(start + 1)
+            } else {
+                i..i + 1
+            }
+        });
         let shown: Vec<bool> = (0..n_series).map(|i| !self.base.is_hidden(i)).collect();
         let emphasis = self.emphasis.filter(|&e| e < n_series && shown[e]);
         let faded = |si: usize| emphasis.is_some_and(|e| e != si);
 
-        // The legend writes each series' value at the hovered sample, or its latest one, in a
-        // slot sized from the series' extremes, then its unit.
+        // The legend writes each series' value at the hovered sample (a dash while none is),
+        // in a slot sized from the series' extremes, then its unit.
         let mut entries = Vec::with_capacity(n_series);
         for (si, ser) in self.series.iter().enumerate() {
             let mut entry =
@@ -1296,9 +1402,10 @@ impl<S: 'static> LineChart<S> {
             if let Some(unit) = &ser.unit {
                 entry = entry.unit(unit.clone());
             }
-            let at = active_idx.or_else(|| (0..ser.values.len()).rev().find(|&i| ser.present(i)));
             if shown[si]
-                && let Some(words) = at.and_then(|i| ser.written_at(cx, &theme, i))
+                && let Some(words) = active_span
+                    .clone()
+                    .and_then(|span| ser.written(cx, &theme, span))
             {
                 entry = entry.value(words);
             }
@@ -1307,6 +1414,7 @@ impl<S: 'static> LineChart<S> {
         let mut legend = self
             .base
             .legend(format!("{key}:legend"), entries)
+            .series_ink(true)
             .active(emphasis);
         if let Some(f) = &self.on_emphasis {
             let f = Rc::clone(f);
@@ -1332,7 +1440,7 @@ impl<S: 'static> LineChart<S> {
             units.join(" · ")
         };
         let (start_units, end_units) = (units_of(false), units_of(true));
-        let x_words = if let Some(axis) = self.time {
+        let x_words = if let Some(axis) = &self.time {
             XWords::Time(axis)
         } else if self.x_labels.is_empty() {
             XWords::None
@@ -1340,7 +1448,56 @@ impl<S: 'static> LineChart<S> {
             XWords::Labels(&self.x_labels)
         };
         let x_ticks = x_words.ticks(cx, &theme, xm);
-        let hover_words = active_idx.and_then(|i| x_words.of(cx, &theme, i, from, to));
+        // A bucket of a day or more is written as its first sample's date.
+        let whole_days = decimated
+            && self
+                .time
+                .as_ref()
+                .is_some_and(|axis| per as i64 * axis.step >= 86_400);
+        let hover_words = active_span.clone().and_then(|span| {
+            if whole_days && let Some(axis) = &self.time {
+                Some(theme.format_date(cx, civil(axis.at(span.start).div_euclid(86_400))))
+            } else {
+                x_words.of(cx, &theme, span.start, from, to)
+            }
+        });
+        // What tools hear at the hovered sample: its x label, then each shown series' value.
+        let sample_words = |i: usize, head: Option<String>| -> String {
+            let mut words = head.unwrap_or_default();
+            for (si, ser) in self.series.iter().enumerate() {
+                let span = if decimated {
+                    active_span.clone().unwrap_or(i..i + 1)
+                } else {
+                    i..i + 1
+                };
+                if let (true, Some(v)) = (shown[si], ser.written(cx, &theme, span)) {
+                    if !words.is_empty() {
+                        words.push_str(", ");
+                    }
+                    words.push_str(&ser.name);
+                    words.push(' ');
+                    words.push_str(&v);
+                    if let Some(u) = &ser.unit {
+                        words.push(' ');
+                        words.push_str(u);
+                    }
+                }
+            }
+            words
+        };
+        let hover_value = active_idx.map(|i| sample_words(i, hover_words.clone()));
+        // A column that does something when pressed is a button named after its sample.
+        let column_names: Vec<String> = if self.on_select.is_some() && !decimated {
+            (from..=to)
+                .map(|i| sample_words(i, x_words.of(cx, &theme, i, from, to)))
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let interactive = self.on_hover.is_some()
+            || self.on_select.is_some()
+            || self.zoom.is_some()
+            || self.base.on_toggle.is_some();
         let zoom_words = self.zoom.as_ref().map(|_| {
             let w = |i| x_words.of(cx, &theme, i, 0, max_len.saturating_sub(1));
             match (w(from), w(to)) {
@@ -1349,7 +1506,7 @@ impl<S: 'static> LineChart<S> {
             }
         });
 
-        let time = self.time;
+        let time = self.time.clone();
         let LineChart {
             key: el_key,
             label,
@@ -1392,7 +1549,12 @@ impl<S: 'static> LineChart<S> {
             cx,
             el_key,
             label,
-            Role::Image,
+            // A plot with controls in it is a group; a plain one, an image.
+            if interactive {
+                Role::Group
+            } else {
+                Role::Image
+            },
             no_data,
             state_h,
             move || {
@@ -1403,9 +1565,17 @@ impl<S: 'static> LineChart<S> {
                 let window =
                     |v: &[f64]| -> Range<usize> { from.min(v.len())..(to + 1).min(v.len()) };
 
-                // Each axis reaches the shown values in view, zero under bars, and the first one
-                // the reference levels.
-                // The second axis takes the first one's steps and its headroom, as a share of them.
+                // Each axis reaches the shown values in view, zero under bars, and its reference
+                // levels. The axis with shown series that leads (the first, else the second)
+                // sets the gridlines; the other takes its steps and its headroom, as a share of
+                // them.
+                let has = |end: bool| {
+                    series
+                        .iter()
+                        .zip(&shown)
+                        .any(|(s, on)| *on && s.end_axis == end)
+                };
+                let lead_end = !has(false) && has(true);
                 let scale_of = |end: bool, steps: Option<(usize, f64)>| -> Option<Scale> {
                     let on: Vec<&LineSeries> = series
                         .iter()
@@ -1413,13 +1583,14 @@ impl<S: 'static> LineChart<S> {
                         .filter(|(s, on)| **on && s.end_axis == end)
                         .map(|(s, _)| s)
                         .collect();
-                    if end && on.is_empty() {
+                    if on.is_empty() && (end || lead_end) {
                         return None;
                     }
-                    let mut levels: Vec<f64> = Vec::new();
-                    if !end {
-                        levels.extend(references.iter().map(|r| r.value));
-                    }
+                    let mut levels: Vec<f64> = references
+                        .iter()
+                        .filter(|r| r.end_axis == end)
+                        .map(|r| r.value)
+                        .collect();
                     if on.iter().any(|s| s.bars) {
                         levels.push(0.0);
                     }
@@ -1448,14 +1619,23 @@ impl<S: 'static> LineChart<S> {
                         }
                     })
                 };
-                let start_scale = scale_of(false, None).expect("the first axis always has a scale");
-                let room = (start_scale.top - start_scale.lo())
-                    / (start_scale.ticks[start_scale.ticks.len() - 1] - start_scale.lo());
-                let end_scale = scale_of(true, Some((start_scale.ticks.len() - 1, room)));
+                let lead = scale_of(lead_end, None).expect("the leading axis has a scale");
+                let room = (lead.top - lead.lo()) / (lead.ticks[lead.ticks.len() - 1] - lead.lo());
+                let other = scale_of(!lead_end, Some((lead.ticks.len() - 1, room)));
+                // The first axis without series writes no ticks: the second leads.
+                let (start_scale, end_scale) = if lead_end {
+                    (None, Some(lead))
+                } else {
+                    (Some(lead), other)
+                };
+                let grid = start_scale
+                    .as_ref()
+                    .or(end_scale.as_ref())
+                    .expect("one axis leads");
                 let scale = |end: bool| -> &Scale {
-                    match (&end_scale, end) {
-                        (Some(s), true) => s,
-                        _ => &start_scale,
+                    match (end, &start_scale, &end_scale) {
+                        (true, _, Some(s)) | (false, Some(s), _) => s,
+                        _ => grid,
                     }
                 };
 
@@ -1525,8 +1705,10 @@ impl<S: 'static> LineChart<S> {
                     .zip(&shown)
                     .find(|(s, on)| **on && s.end_axis)
                     .and_then(|(s, _)| s.format.as_ref());
-                let (start_axis, start_w) =
-                    axis_of(&start_scale, &start_units, start_format, false);
+                let (start_axis, start_w) = match &start_scale {
+                    Some(sc) => axis_of(sc, &start_units, start_format, false),
+                    None => (el().w(0.0).h(h).shrink(0.0), 0.0),
+                };
                 let end_axis = end_scale
                     .as_ref()
                     .map(|sc| axis_of(sc, &end_units, end_format, true));
@@ -1535,12 +1717,12 @@ impl<S: 'static> LineChart<S> {
                 if theme.grid.horizontal() {
                     // Dashed hairlines on the ticks, and a solid line at zero, or at the lowest
                     // tick when zero is out of view.
-                    let ticks = &start_scale.ticks;
+                    let ticks = &grid.ticks;
                     let solid = ticks.iter().position(|v| *v == 0.0).unwrap_or(0);
                     let mut dashed = Path::new();
                     for (i, v) in ticks.iter().enumerate() {
                         if i != solid {
-                            let y = start_scale.y(*v, pad_y, inner_h).round() + 0.5;
+                            let y = grid.y(*v, pad_y, inner_h).round() + 0.5;
                             dashed.move_to(Point::new(0.0, y));
                             dashed.line_to(Point::new(VIEW_W, y));
                         }
@@ -1564,7 +1746,7 @@ impl<S: 'static> LineChart<S> {
                             .absolute()
                             .left(0.0)
                             .right(0.0)
-                            .top(start_scale.y(ticks[solid], pad_y, inner_h).round())
+                            .top(grid.y(ticks[solid], pad_y, inner_h).round())
                             .h(1.0)
                             .fill(theme.axis_color(t))
                             .animate(update_motion()),
@@ -1590,12 +1772,15 @@ impl<S: 'static> LineChart<S> {
                 if max_len >= 2 {
                     for (i, sp) in spans.iter().enumerate() {
                         let (a, b) = (sp.from.max(from), sp.to.min(to));
-                        if b <= a {
+                        if b < a {
                             continue;
                         }
                         let color = sp.color.unwrap_or(c.accent);
-                        let (fa, fb) = if xm.bands {
-                            (xm.frac(a as f64 - 0.5), xm.frac(b as f64 + 0.5))
+                        // On bands, or for a span of one sample, it covers half a step either
+                        // side of its samples.
+                        let (fa, fb) = if xm.bands || a == b {
+                            let (fa, fb) = (xm.frac(a as f64 - 0.5), xm.frac(b as f64 + 0.5));
+                            (fa.min(fb).max(0.0), fa.max(fb).min(1.0))
                         } else {
                             (xm.frac(a as f64), xm.frac(b as f64))
                         };
@@ -1630,8 +1815,6 @@ impl<S: 'static> LineChart<S> {
                     }
                 }
 
-                let decimated = xm.len() > DECIMATE_AT;
-                let (per, phase) = bucket_plan(xm.len(), BUCKETS, time);
                 let curve = if stepped && !decimated {
                     Curve::Stepped
                 } else if smooth && !decimated {
@@ -1641,8 +1824,10 @@ impl<S: 'static> LineChart<S> {
                 };
                 let baseline = pad_y + inner_h;
                 // Keyed by the curve, so a new curve draws itself in again; a faded series fades
-                // to it and back.
-                let layer = |p: Path, part: &str, si: usize| {
+                // to it and back. A line or an area morphs to new values over the same samples;
+                // when the window moves along, it is drawn at once.
+                let window_token = ((from as u64) << 32) | to as u64;
+                let layer = |p: Path, part: &str, si: usize, morph: bool| {
                     let mut e = path(p)
                         .key(format!("{key}:{part}:{si}:{curve:?}"))
                         .view_box_stretched(view)
@@ -1652,8 +1837,10 @@ impl<S: 'static> LineChart<S> {
                         .w_full()
                         .h(h)
                         .opacity(if faded(si) { FADED } else { 1.0 })
-                        // New values morph the shape to them.
                         .animate(update_motion());
+                    if morph {
+                        e = e.path_morph(window_token);
+                    }
                     if curve == Curve::Stepped {
                         e = e.path_round_corners(STEP_CORNER);
                     }
@@ -1672,14 +1859,21 @@ impl<S: 'static> LineChart<S> {
                             .map(|i| Point::new(xm.x(i), sc.y(vals(i), pad_y, inner_h)))
                             .collect()
                     };
+                    // Steps hold each value until the next sample, so they are built in the order
+                    // of the samples, mirrored to run left to right, and turned back.
+                    if curve == Curve::Stepped {
+                        if xm.rtl {
+                            pts.iter_mut().for_each(|p| p.x = VIEW_W - p.x);
+                        }
+                        pts = smooth_step_vertices(&pts, inner_h);
+                        if xm.rtl {
+                            pts.iter_mut().for_each(|p| p.x = VIEW_W - p.x);
+                        }
+                    }
                     if xm.rtl {
                         pts.reverse();
                     }
-                    if curve == Curve::Stepped {
-                        smooth_step_vertices(&pts, inner_h)
-                    } else {
-                        pts
-                    }
+                    pts
                 };
                 let mut ends = Vec::new();
                 let mut rings = Vec::new();
@@ -1689,13 +1883,13 @@ impl<S: 'static> LineChart<S> {
                     }
                     let sc = scale(ser.end_axis);
                     let color = colors[si];
-                    if let Some(idx) = active_idx.filter(|&i| !ser.bars && ser.present(i)) {
+                    if let Some((hi, lo)) = active_span
+                        .clone()
+                        .filter(|_| !ser.bars)
+                        .and_then(|span| ser.read(span))
+                    {
                         // A band rings both of its bounds.
-                        for (nth, v) in [ser.at(idx), ser.lower_at(idx)]
-                            .into_iter()
-                            .flatten()
-                            .enumerate()
-                        {
+                        for (nth, v) in [Some(hi), lo].into_iter().flatten().enumerate() {
                             rings.push((si, nth, sc.y(v, pad_y, inner_h), color));
                         }
                     }
@@ -1706,25 +1900,31 @@ impl<S: 'static> LineChart<S> {
                         let half = VIEW_W * xm.step() * 0.32;
                         let zero = sc.y(0.0, pad_y, inner_h);
                         let (mut up, mut down, mut lit) = (Path::new(), Path::new(), Path::new());
-                        for i in pieces.iter().flat_map(Clone::clone) {
+                        let bar = |into: &mut Path, i: usize| {
                             let v = ser.values[i];
                             let x = xm.x(i);
                             let (x0, x1) = ((x - half).max(0.0), (x + half).min(VIEW_W));
                             let y = sc.y(v, pad_y, inner_h);
                             let (top, bottom) = (y.min(zero), y.max(zero) + 0.5);
-                            // The hovered sample's bar is drawn apart, lit.
-                            let into = if active_idx == Some(i) {
-                                &mut lit
-                            } else if v < 0.0 {
-                                &mut down
-                            } else {
-                                &mut up
-                            };
                             into.move_to(Point::new(x0, top));
                             into.line_to(Point::new(x1, top));
                             into.line_to(Point::new(x1, bottom));
                             into.line_to(Point::new(x0, bottom));
                             into.close();
+                        };
+                        for i in pieces.iter().flat_map(Clone::clone) {
+                            bar(
+                                if ser.values[i] < 0.0 {
+                                    &mut down
+                                } else {
+                                    &mut up
+                                },
+                                i,
+                            );
+                        }
+                        // The hovered sample's bar is drawn again over the others, lit.
+                        if let Some(i) = active_idx.filter(|&i| !decimated && ser.present(i)) {
+                            bar(&mut lit, i);
                         }
                         let alpha = match (active_idx.is_some(), t.scheme.is_dark()) {
                             (false, true) => 0.62,
@@ -1745,8 +1945,9 @@ impl<S: 'static> LineChart<S> {
                             (lit, "bars-lit", lit_fill.with_alpha(0.9)),
                         ] {
                             if !p.is_empty() {
+                                // Bars stay where they are: they do not morph.
                                 plot = plot.child(
-                                    layer(p, part, si)
+                                    layer(p, part, si, false)
                                         .path_fill(fill)
                                         .enter(mark_in(t, si, 0.0, 0.0)),
                                 );
@@ -1769,7 +1970,7 @@ impl<S: 'static> LineChart<S> {
                             band.close();
                         }
                         plot = plot.child(
-                            layer(band, "band", si)
+                            layer(band, "band", si, true)
                                 .path_fill(color.with_alpha(if t.scheme.is_dark() {
                                     0.24
                                 } else {
@@ -1790,20 +1991,9 @@ impl<S: 'static> LineChart<S> {
                             color,
                         ));
                     }
-                    let (mut line, mut area, mut spread) = (Path::new(), Path::new(), Path::new());
+                    let (mut line, mut area) = (Path::new(), Path::new());
                     for run in &pieces {
                         let pts = points(&|i| ser.values[i], run, sc, Pick::Mean);
-                        if decimated && pts.len() > 1 {
-                            // The band between the buckets' extremes, under their means.
-                            let top = points(&|i| ser.values[i], run, sc, Pick::Hi);
-                            let mut under = points(&|i| ser.values[i], run, sc, Pick::Lo);
-                            under.reverse();
-                            spread.move_to(top[0]);
-                            append_curve(&mut spread, &top, curve);
-                            spread.line_to(under[0]);
-                            append_curve(&mut spread, &under, curve);
-                            spread.close();
-                        }
                         if pts.len() == 1 {
                             let p = pts[0];
                             line.move_to(Point::new(p.x - LONE, p.y));
@@ -1818,40 +2008,21 @@ impl<S: 'static> LineChart<S> {
                         area.line_to(Point::new(pts[pts.len() - 1].x, baseline));
                         area.close();
                     }
-                    if !spread.is_empty() {
+                    // The fill is as strong as it is high on the axis: full at the top of the
+                    // plot and a third of that at its foot, the same for every series.
+                    let (top, bottom) = theme.area_of(color);
+                    if ser.area && !top.is_transparent() && !area.is_empty() {
                         plot = plot.child(
-                            layer(spread, "spread", si)
-                                .path_fill(color.with_alpha(if t.scheme.is_dark() {
-                                    0.20
-                                } else {
-                                    0.14
-                                }))
-                                .enter(mark_in(t, si, 0.0, 0.0)),
-                        );
-                    }
-                    // The fill is as strong as the line is high in the plot.
-                    let peak = line
-                        .segments()
-                        .iter()
-                        .filter_map(|seg| match *seg {
-                            Seg::Move(p) | Seg::Line(p) | Seg::Cubic(_, _, p) => Some(p.y),
-                            _ => None,
-                        })
-                        .fold(baseline, f32::min);
-                    let (top, bottom) = theme.area_of(color, (baseline - peak) / inner_h);
-                    // A decimated series shows its spread in place of an area.
-                    if ser.area && !decimated && !top.is_transparent() && !area.is_empty() {
-                        plot = plot.child(
-                            layer(area, "area", si)
+                            layer(area, "area", si, true)
                                 .path_fill_gradient(Gradient::Linear {
                                     angle: 180.0,
                                     stops: Arc::from([
                                         GradientStop {
-                                            offset: 0.0,
+                                            offset: pad_y / h,
                                             color: top,
                                         },
                                         GradientStop {
-                                            offset: 1.0,
+                                            offset: baseline / h,
                                             color: bottom,
                                         },
                                     ]),
@@ -1859,7 +2030,7 @@ impl<S: 'static> LineChart<S> {
                                 .enter(mark_in(t, 4, 0.0, 0.0)),
                         );
                     }
-                    let mut stroke = layer(line, "line", si)
+                    let mut stroke = layer(line, "line", si, true)
                         .path_stroke(color, stroke_width)
                         .stroke_cap(Cap::Round)
                         .stroke_join(Join::Round)
@@ -1874,7 +2045,7 @@ impl<S: 'static> LineChart<S> {
 
                 // Reference levels: a dashed hairline across, the label at its end.
                 for (i, r) in references.iter().enumerate() {
-                    let y = start_scale.y(r.value, pad_y, inner_h);
+                    let y = scale(r.end_axis).y(r.value, pad_y, inner_h);
                     let mut level = Path::new();
                     level.move_to(Point::new(0.0, y));
                     level.line_to(Point::new(VIEW_W, y));
@@ -1997,8 +2168,15 @@ impl<S: 'static> LineChart<S> {
                 match active_idx {
                     // The crosshair: an anchor at the sample's x, which glides to the next one.
                     Some(idx) if max_len >= 2 => {
-                        let r = 3.5f32;
-                        let f = xm.frac(idx as f64);
+                        let r = 2.5f32;
+                        // On a bucket, the crosshair stands at its middle, where its mean is
+                        // drawn.
+                        let f = match &active_span {
+                            Some(span) if decimated => {
+                                xm.frac((span.start + span.end - 1) as f64 / 2.0)
+                            }
+                            _ => xm.frac(idx as f64),
+                        };
                         let mut anchor = el()
                             .key(format!("{key}:xhair"))
                             .w(0.0)
@@ -2021,7 +2199,7 @@ impl<S: 'static> LineChart<S> {
                                     .size(r * 2.0, r * 2.0)
                                     .radius(r)
                                     .fill(c.raised)
-                                    .border(1.5, color)
+                                    .border(1.25, color)
                                     .opacity(if faded(si) { FADED } else { 1.0 })
                                     .animate(slip_spring()),
                             );
@@ -2036,7 +2214,7 @@ impl<S: 'static> LineChart<S> {
                                 &colors,
                                 &shown,
                                 emphasis,
-                                idx,
+                                active_span.clone().unwrap_or(idx..idx + 1),
                                 hover_words.clone(),
                             );
                             // The card keeps to the side of the crosshair with room in the plot.
@@ -2114,6 +2292,9 @@ impl<S: 'static> LineChart<S> {
                             .w(0.0)
                             .grow(share)
                             .h_full();
+                        if let Some(name) = column_names.get(i - from) {
+                            col_hit = col_hit.role(Role::Button).label(name.clone());
+                        }
                         if let Some(on_h) = &on_hover {
                             let f = Rc::clone(on_h);
                             col_hit = col_hit.on_hover_with(move |s, a, over| {
@@ -2152,6 +2333,8 @@ impl<S: 'static> LineChart<S> {
                         // crosshair, Home and End go to the ends of the view, Escape lets go.
                         let f = Rc::clone(&on_h);
                         let now = active_idx;
+                        // Over buckets the arrows step a bucket at a time.
+                        let stride = if decimated { per } else { 1 };
                         hit_strip = hit_strip
                             .on_hover_with(move |s, a, over| {
                                 if !over {
@@ -2172,8 +2355,8 @@ impl<S: 'static> LineChart<S> {
                                         let forward = (ev.key == "ArrowRight") != a.rtl();
                                         match now {
                                             None => from,
-                                            Some(i) if forward => (i + 1).min(to),
-                                            Some(i) => i.saturating_sub(1).max(from),
+                                            Some(i) if forward => (i + stride).min(to),
+                                            Some(i) => i.saturating_sub(stride).max(from),
                                         }
                                     }
                                     "Home" => from,
@@ -2187,7 +2370,7 @@ impl<S: 'static> LineChart<S> {
                                 f(s, a, Some(next));
                                 true
                             });
-                        if let Some(words) = &hover_words {
+                        if let Some(words) = &hover_value {
                             hit_strip = hit_strip.value_text(words.clone());
                         }
                     }
@@ -2232,8 +2415,19 @@ impl<S: 'static> LineChart<S> {
                 }
                 if let (Some((z, get, zoom_label)), Some(words)) = (zoom, zoom_words) {
                     body = body.child(navigator(
-                        cx, &key, &series, &colors, &shown, &z, get, zoom_label, words, max_len,
-                        xm.rtl, time, insets,
+                        cx,
+                        &key,
+                        &series,
+                        &colors,
+                        &shown,
+                        &z,
+                        get,
+                        zoom_label,
+                        words,
+                        max_len,
+                        xm.rtl,
+                        time.as_ref(),
+                        insets,
                     ));
                 }
                 body
@@ -2273,7 +2467,8 @@ fn level_tag<S: 'static>(key: String, tag: El<S>, y: f32) -> El<S> {
 }
 
 /// What the readout card beside the crosshair says: the sample's x label, then a row per shown
-/// series with something at `idx`: its swatch, name, value and unit. The lit series' row is
+/// series with something over `span` (a sample, or a bucket): its swatch, name, value and
+/// unit. The lit series' row is
 /// strong and the others quiet. Keys: `{key}:tip:title`, and `{key}:tip:{series}` on each value.
 #[allow(clippy::too_many_arguments)]
 fn readout<S: 'static>(
@@ -2284,7 +2479,7 @@ fn readout<S: 'static>(
     colors: &[Color],
     shown: &[bool],
     emphasis: Option<usize>,
-    idx: usize,
+    span: Range<usize>,
     title: Option<String>,
 ) -> El<S> {
     let t = cx.theme();
@@ -2303,7 +2498,7 @@ fn readout<S: 'static>(
         if !shown[si] {
             continue;
         }
-        let Some(value) = ser.written_at(cx, theme, idx) else {
+        let Some(value) = ser.written(cx, theme, span.clone()) else {
             continue;
         };
         let quiet = emphasis.is_some_and(|e| e != si);
@@ -2365,7 +2560,7 @@ fn x_axis<S: 'static>(
     } else {
         xm.step()
     };
-    let label = |f: f32, words: El<S>| {
+    let label = |f: f32, words: El<S>, anchor: El<S>| {
         let words = row()
             .absolute()
             .top(0.0)
@@ -2376,7 +2571,10 @@ fn x_axis<S: 'static>(
         at_frac(
             f,
             x_h,
-            el().w(0.0).h(x_h).child(slot_at(f, 0.03, 0.0, words, slot)),
+            anchor
+                .w(0.0)
+                .h(x_h)
+                .child(slot_at(f, 0.03, 0.0, words, slot)),
         )
     };
     let mut track = el().w(0.0).grow(1.0).h(x_h);
@@ -2403,6 +2601,7 @@ fn x_axis<S: 'static>(
                     theme.tick_color(t)
                 })
                 .wrap(false),
+            el(),
         ));
     }
     if let Some((f, words)) = hover {
@@ -2417,7 +2616,9 @@ fn x_axis<S: 'static>(
             .border(1.0, t.colors.line)
             .radius(4.0)
             .pad_xy(6.0, 3.0);
-        track = track.child(label(f, badge));
+        // It glides with the crosshair.
+        let anchor = el().key(format!("{key}:badge-at")).animate(slip_spring());
+        track = track.child(label(f, badge, anchor));
     }
     let mut out = row()
         .w_full()
@@ -2447,7 +2648,7 @@ fn navigator<S: 'static>(
     words: String,
     n: usize,
     rtl: bool,
-    time: Option<TimeAxis>,
+    time: Option<&TimeAxis>,
     (inset_start, inset_end): (f32, f32),
 ) -> El<S> {
     let t = cx.theme();
@@ -2716,16 +2917,62 @@ mod tests {
         );
         // A year of hours in about 500 buckets: a day each, from midnight.
         let year = TimeAxis::new(20_454 * 86_400, 3600);
-        assert_eq!(bucket_plan(8760, 500, Some(year)), (24, 0));
+        assert_eq!(bucket_plan(8760, 500, Some(&year)), (24, 0));
         assert_eq!(
             bucket_plan(
                 8760,
                 500,
-                Some(TimeAxis::new(20_454 * 86_400 + 5 * 3600, 3600))
+                Some(&TimeAxis::new(20_454 * 86_400 + 5 * 3600, 3600))
             ),
             (24, 5)
         );
         assert_eq!(bucket_plan(1000, 500, None), (2, 0));
+    }
+
+    #[test]
+    fn weekly_ticks_fall_on_mondays() {
+        // 2026-06-01 is a Monday; ten weeks from a Wednesday before it.
+        let start = 20_603 * 86_400;
+        let (step, ticks) = time_ticks(start, start + 70 * 86_400, 9);
+        assert_eq!(step, 1_209_600);
+        assert!(!ticks.is_empty());
+        for t in ticks {
+            // Monday is day 4 of the week 1970-01-01 starts.
+            assert_eq!((t / 86_400 - 4).rem_euclid(7), 0, "{:?}", civil(t / 86_400));
+        }
+    }
+
+    #[test]
+    fn a_change_of_clocks_keeps_the_wall_clock() {
+        // Hourly samples in universal time across the spring change, 01:00 on 29 March 2026,
+        // from one hour ahead to two, and back on 25 October.
+        let mar29 = 20_541 * 86_400;
+        let oct25 = 20_751 * 86_400;
+        let axis = TimeAxis::new(mar29 - 3600, 3600).offsets([
+            (mar29 + 3600, 7200),
+            (oct25 + 3600, 3600),
+            (i64::MIN, 3600),
+        ]);
+        // Midnight on the wall clock is the first sample; 01:00 the second; 02:00 is skipped,
+        // so the third sample is 03:00.
+        assert_eq!(axis.at(0), mar29);
+        assert_eq!(axis.at(1), mar29 + 3600);
+        assert_eq!(axis.at(2), mar29 + 3 * 3600);
+        assert_eq!(axis.sample_at(mar29), 0);
+        assert_eq!(
+            axis.sample_at(mar29 + 2 * 3600),
+            2,
+            "the skipped hour starts at 03:00"
+        );
+        // The next midnight is 23 samples on: a day of 23 hours.
+        assert_eq!(axis.sample_at(mar29 + 86_400), 23);
+        // In October the clocks go back: 02:00 comes twice and the first is taken.
+        let back =
+            TimeAxis::new(oct25 - 7200, 3600).offsets([(oct25 + 3600, 3600), (i64::MIN, 7200)]);
+        assert_eq!(back.at(0), oct25);
+        assert_eq!(back.sample_at(oct25 + 2 * 3600), 2);
+        assert_eq!(back.at(3), oct25 + 2 * 3600, "the same wall time again");
+        assert_eq!(back.sample_at(oct25 + 86_400), 25, "a day of 25 hours");
     }
 
     #[test]
@@ -2810,15 +3057,15 @@ mod tests {
         // The widest of its extremes, "-0.082", is six figures.
         let price = LineSeries::new("Price", [0.125, -0.0815, f64::NAN, 0.3])
             .format(ValueFormat::Number(3));
-        assert_eq!(price.written_at(&cx, &theme, 0).as_deref(), Some("0.125"));
+        assert_eq!(price.written(&cx, &theme, 0..1).as_deref(), Some("0.125"));
         assert_eq!(
-            price.written_at(&cx, &theme, 2),
+            price.written(&cx, &theme, 2..3),
             None,
             "a gap writes nothing"
         );
         assert_eq!(price.slot(&cx, &theme), 6);
         let band = LineSeries::new("P10–P90", [4.0, 6.0]).band([1.0, 2.5]);
-        assert_eq!(band.written_at(&cx, &theme, 1).as_deref(), Some("2.5 – 6"));
+        assert_eq!(band.written(&cx, &theme, 1..2).as_deref(), Some("2.5 – 6"));
         assert_eq!(band.slot(&cx, &theme), 3 * 2 + 3);
     }
 
