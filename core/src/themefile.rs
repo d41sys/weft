@@ -19,9 +19,8 @@
 //! screens, `color(display-p3 r g b)` or `color(display-p3 r g b / a)` (each from 0 to 1; one sRGB
 //! cannot show is drawn as the nearest it can). Functional colour names are matched ASCII
 //! case-insensitively. A number is what Rust reads as an `f32`. The names of the tokens are the
-//! fields of
-//! [`Theme`], with a dot between a group and its field: `colors.page`, `spacing.s1` to `s8`,
-//! `radii.small`, `text.xs.size` and `.line` (`xs sm md lg xl`), `text.menu`, `motion.fast`,
+//! fields of [`Theme`], with a dot between a group and its field: `colors.page`, `spacing.s1` to
+//! `s8`, `radii.small`, `text.xs.size` and `.line` (`xs sm md lg xl`), `text.menu`, `motion.fast`,
 //! `shadows.low.blur`, `scrollbar.width`, `prose.gap`, `prose.h1.size`, `code.keyword`; a token
 //! that does not exist is an error with its line. `colors.accent` sets what follows the accent
 //! (the text on it, its hover colour, the ring and the selection), and a later line may set

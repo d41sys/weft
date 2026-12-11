@@ -793,7 +793,10 @@ impl Away {
             offset: if reduced {
                 Point::ZERO
             } else {
-                Point::new(finite_or(t.offset.x, 0.0) * flip, finite_or(t.offset.y, 0.0))
+                Point::new(
+                    finite_or(t.offset.x, 0.0) * flip,
+                    finite_or(t.offset.y, 0.0),
+                )
             },
             scale: if reduced {
                 1.0
@@ -1351,7 +1354,11 @@ mod tests {
             assert_eq!(away_reduced.scale, 1.0);
         }
 
-        let neg = Away::of(&Transition::new(Motion::ease(0.2)).scale(-3.0), false, false);
+        let neg = Away::of(
+            &Transition::new(Motion::ease(0.2)).scale(-3.0),
+            false,
+            false,
+        );
         assert_eq!(neg.scale, 0.0);
 
         let targets = Targets {
