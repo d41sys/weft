@@ -157,7 +157,7 @@ impl RuntimeCore {
     }
 
     /// Whether `n` is `ancestor` or in it.
-    fn within(&self, mut n: usize, ancestor: usize) -> bool {
+    pub(super) fn within(&self, mut n: usize, ancestor: usize) -> bool {
         loop {
             if n == ancestor {
                 return true;

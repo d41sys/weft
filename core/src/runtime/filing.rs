@@ -224,8 +224,45 @@ impl RuntimeCore {
         }
     }
 
-    pub(super) fn shortcut_action(&self, ev: &KeyEvent) -> Option<Handler> {
-        self.shortcuts.as_ref()?.action_for(ev)
+    /// Finds the action for shortcut chord `ev`: innermost matching `El::shortcuts` on the
+    /// focused element or its ancestors (stopping at an input-taking overlay or modal barrier),
+    /// then the window's `Runtime::set_shortcuts` table. Suppressed while the focused field is
+    /// composing with an input method.
+    pub(super) fn shortcut_action(&self, focus: Option<usize>, ev: &KeyEvent) -> Option<Handler> {
+        if focus.is_some_and(|f| {
+            self.nodes[f]
+                .field
+                .as_deref()
+                .is_some_and(|s| s.buf.is_composing())
+        }) {
+            return None;
+        }
+        self.scoped_shortcut_action(focus, ev)
+            .or_else(|| self.shortcuts.as_ref()?.action_for(ev))
+    }
+
+    fn scoped_shortcut_action(&self, focus: Option<usize>, ev: &KeyEvent) -> Option<Handler> {
+        let mut at = if let Some(top) = self.top_overlay() {
+            match focus {
+                Some(f) if self.within(f, top) => Some(f),
+                _ => Some(top),
+            }
+        } else {
+            focus.or((!self.nodes.is_empty()).then_some(0))
+        };
+        while let Some(i) = at {
+            let n = &self.nodes[i];
+            if !self.is_disabled(i)
+                && let Some(h) = n.props.shortcuts.as_deref().and_then(|s| s.action_for(ev))
+            {
+                return Some(h);
+            }
+            if n.props.takes_input() || n.props.a11y.modal {
+                break;
+            }
+            at = self.key_parent(i);
+        }
+        None
     }
 
     /// Files from another program are being dragged over the window, the pointer at `(x, y)`.

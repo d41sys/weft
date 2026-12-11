@@ -244,10 +244,13 @@ impl RuntimeCore {
     /// not the first, has the keys: runs this window's own shortcut for the chord, as a key press
     /// in it would. `false` when it has none, and nothing ran.
     pub(crate) fn shortcut_chosen(&mut self, chord: &weft_platform::KeyEvent) -> bool {
-        let Some(action) = self.shortcut_action(chord) else {
+        self.ensure_layout();
+        let focus = self.focus.and_then(|id| self.index_of(id));
+        let Some(action) = self.shortcut_action(focus, chord) else {
             return false;
         };
         self.act(|s, a| action(s, a));
+        self.settle_focus();
         true
     }
 

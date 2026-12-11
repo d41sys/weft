@@ -1833,7 +1833,9 @@ impl RuntimeCore {
     }
 
     /// A key went down. It goes to the `on_key` of the element in focus, then of each element
-    /// around it outward, until one returns true. Unhandled, Tab and Shift+Tab move the focus
+    /// around it outward, until one returns true. Unhandled, matching `El::shortcuts` tables run
+    /// from the focused element outward (stopping at an open overlay or modal barrier), then the
+    /// window's `Runtime::set_shortcuts` table. After shortcuts, Tab and Shift+Tab move the focus
     /// through the focusable elements in tree order, wrapping at the ends; Space and Enter
     /// press the focused element when it has `on_press`; and when the focus is in a scroll
     /// view that can move that way, the arrow keys, Page Up and Down, Home and End, and Space
@@ -1902,7 +1904,7 @@ impl RuntimeCore {
             }
             self.apply(act);
         }
-        if !handled && let Some(h) = self.shortcut_action(ev) {
+        if !handled && let Some(h) = self.shortcut_action(focus, ev) {
             self.act(|s, a| h(s, a));
             return true;
         }
