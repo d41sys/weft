@@ -3,15 +3,15 @@
 
 use weft::{Align, Builtin, Cx, El, col, row};
 use weft_kit::{
-    Arrow, Button, ButtonGroup, ButtonSize, ButtonVariant, Card, CardStyle, ConfirmButton,
-    CopyButton, DownloadButton, DownloadState, HoldToConfirm, IconButton, Link, LinkUnderline,
-    LinkVariant, MenuOption, SplitButton, Text, TextInk, Toggle, ToggleGroup, ToggleGroupItem,
-    Tone, TypeSize,
+    Arrow, ArrowMotion, Button, ButtonGroup, ButtonSize, ButtonVariant, Card, CardStyle,
+    ConfirmButton, CopyButton, DownloadButton, DownloadState, HoldToConfirm, IconButton, Link,
+    LinkUnderline, LinkVariant, MenuOption, SplitButton, Text, TextInk, Toggle, ToggleGroup,
+    ToggleGroupItem, Tone, TypeSize,
 };
 
 use super::{model, st};
 use crate::App;
-use crate::doc::{DocPage, Example, caption, demos, note, say};
+use crate::doc::{DocPage, Example, caption, captioned, demos, note, say};
 
 const VARIANTS: [(&str, ButtonVariant); 4] = [
     ("Primary", ButtonVariant::Primary),
@@ -1067,30 +1067,71 @@ pub fn arrow(s: &App, cx: &Cx) -> El<App> {
                     .child(arrow.build(cx)),
             )
             .build(cx)
-            .w(240.0)
+    };
+    let motions = [
+        (ArrowMotion::Slide, "Slide", "Read the docs"),
+        (ArrowMotion::Nudge, "Nudge", "Latest post"),
+        (ArrowMotion::Draw, "Draw", "See the changelog"),
+        (ArrowMotion::Morph, "Morph", "Open the guide"),
+        (ArrowMotion::Loop, "Loop", "Get started"),
+        (ArrowMotion::Spring, "Spring", "View the source"),
+    ];
+    let grid = |cells: Vec<El<App>>| {
+        let mut rows = col().w_full().gap(t.spacing.s3);
+        let mut cells = cells.into_iter();
+        while let Some(first) = cells.next() {
+            let mut line = row()
+                .w_full()
+                .gap(t.spacing.s3)
+                .child(first.w(0.0).grow(1.0));
+            for _ in 0..2 {
+                if let Some(next) = cells.next() {
+                    line = line.child(next.w(0.0).grow(1.0));
+                }
+            }
+            rows = rows.child(line);
+        }
+        rows
     };
     DocPage::of("arrow")
         .example(
             Example::new(
                 "arrow-hover",
-                "Follows the pointer",
+                "Motions",
                 col()
                     .w_full()
                     .gap(t.spacing.s3)
-                    .child(
-                        demos(cx)
-                            .child(card("arrow-card-docs", "Read the docs", Arrow::new()))
-                            .child(card("arrow-card-blog", "Latest post", Arrow::new())),
-                    )
-                    .child(note(s, cx, "arrow", "Point at a card.")),
+                    .child(grid(
+                        motions
+                            .iter()
+                            .map(|(motion, name, title)| {
+                                col()
+                                    .gap(t.spacing.s2)
+                                    .child(card(
+                                        &format!("arrow-card-{}", name.to_lowercase()),
+                                        title,
+                                        Arrow::new().motion(*motion),
+                                    ))
+                                    .child(caption(cx, name))
+                            })
+                            .collect(),
+                    ))
+                    .child(note(s, cx, "arrow", "Point at a card, or hold a press on it.")),
             )
-            .description("A chevron at rest; its shaft grows in while the card around it is hovered or focused.")
+            .description("Each motion follows the card around it: reached by the pointer or the focus, and a step further while a press is held.")
             .code(
                 r#"Card::new()
-    .on_press("Read the docs", |s: &mut App, _| s.open_docs())
-    .child(row().child(Text::new("Read the docs").build(cx)).child(Arrow::new().build(cx)))
+    .on_press("Get started", |s: &mut App, _| s.start())
+    .child(row().child(Text::new("Get started").build(cx)).child(
+        Arrow::new().motion(ArrowMotion::Loop).build(cx),
+    ))
     .build(cx)"#,
-            ),
+            )
+            .note("Slide steps the chevron on and fades the shaft in; Draw draws the shaft from its tail.")
+            .note("Morph closes the chevron into a point as the shaft grows back out of it.")
+            .note("Loop sends the arrow out by its point as another comes in: a go.")
+            .note("Spring settles on a spring with no bounce. The renderer moves every one alone, with no view run.")
+            .note("Under reduced motion none of them moves: the arrow shows as reached, and only a shaft that fades in still fades."),
         )
         .example(
             Example::new(
@@ -1103,18 +1144,28 @@ pub fn arrow(s: &App, cx: &Cx) -> El<App> {
                             .on_change(|s: &mut App, _, on| st(s).arrow_on = on)
                             .build(cx),
                     )
-                    .children([1.0, 1.5, 2.0].map(|scale| {
-                        Arrow::new().scale(scale).active(m.arrow_on).build(cx)
+                    .children(motions.iter().map(|(motion, name, _)| {
+                        captioned(
+                            cx,
+                            name,
+                            Arrow::new()
+                                .scale(1.5)
+                                .motion(*motion)
+                                .active(m.arrow_on)
+                                .build(cx),
+                        )
                     }))
-                    .child(
+                    .child(captioned(
+                        cx,
+                        "Accent",
                         Arrow::new()
                             .scale(1.5)
                             .active(m.arrow_on)
                             .color(t.colors.accent)
                             .build(cx),
-                    ),
+                    )),
             )
-            .code(r#"Arrow::new().scale(1.5).active(s.reached).color(t.colors.accent).build(cx)"#)
+            .code(r#"Arrow::new().scale(1.5).motion(ArrowMotion::Morph).active(s.reached).build(cx)"#)
             .note("active takes over from the pointer; scale multiplies its 16 px."),
         )
         .example(

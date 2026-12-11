@@ -262,6 +262,20 @@ impl Node {
     /// `shape` without what carries the node (`carried`): the box and the motion of the node
     /// itself.
     pub fn base_shape(&self) -> (Rect, Transform) {
+        let (rect, xf) = self.own_shape();
+        if self.props.mirror && self.rtl {
+            // Turned about its middle, before its own transform.
+            let c = rect.x + rect.w * 0.5;
+            let flip = Transform::translate(-c, 0.0)
+                .then(&Transform::scale(-1.0, 1.0))
+                .then(&Transform::translate(c, 0.0));
+            (rect, flip.then(&xf))
+        } else {
+            (rect, xf)
+        }
+    }
+
+    fn own_shape(&self) -> (Rect, Transform) {
         match &self.anim {
             Some(a) => a.shape(self.rect.origin()),
             None => {
@@ -383,6 +397,7 @@ fn paint_eq(a: &Props, b: &Props) -> bool {
         && a.backdrop_blur == b.backdrop_blur
         && a.material == b.material
         && a.reveal == b.reveal
+        && a.mirror == b.mirror
         && a.clip == b.clip
         && a.path == b.path
         && a.clip_path == b.clip_path

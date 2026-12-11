@@ -24,6 +24,9 @@ pub(crate) enum Glyph {
     Quote,
     /// Dots and lines: a bulleted list.
     List,
+    /// A large opening quote mark, filled: two round heads with tails that rise to the end
+    /// edge. Turned about in a layout right to left.
+    QuoteMark,
 }
 
 impl Glyph {
@@ -65,6 +68,12 @@ impl Glyph {
                     "kit-list",
                     r#"<path d="M10 6h10M10 12h10M10 18h10"/><circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="18" r="1"/>"#,
                 ),
+                // Each head and its tail are wound the same way round, so they fill as one.
+                make(
+                    "kit-quote-mark",
+                    r##"<path fill="#000" stroke="none" d="M1.5 15a4.5 4.5 0 1 1 9 0a4.5 4.5 0 1 1-9 0zM1.5 15C1.5 11 .5 5 8 2L9 3C5.1 4.5 10.5 8 10.5 15zM12.5 15a4.5 4.5 0 1 1 9 0a4.5 4.5 0 1 1-9 0zM12.5 15C12.5 11 11.5 5 19 2L20 3C16.1 4.5 21.5 8 21.5 15z"/>"##,
+                )
+                .mirrorable(),
             ]
         });
         SET[self as usize].clone()

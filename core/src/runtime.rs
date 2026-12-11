@@ -30,7 +30,7 @@ use crate::field::Part;
 use crate::files::{FileChoice, PanelOptions, PanelRequest};
 use crate::icon::IconCache;
 use crate::keep::{self, Node, NodeId, Trail};
-use crate::motion::{Anim, Away, MAX_STEP, Targets};
+use crate::motion::{Anim, Away, MAX_STEP, Motion, Targets};
 use crate::paint;
 use crate::proxy::{Choices, Proxy, Shared};
 use crate::rich::{self, LinkHover, Spec};
@@ -2461,7 +2461,7 @@ impl RuntimeCore {
             self.relight();
         }
         // Something that shows on hover shows or goes.
-        if changed && self.nodes.iter().any(|n| n.props.reveal) {
+        if changed && self.nodes.iter().any(|n| n.props.reveal.is_some()) {
             self.list = None;
             self.targets_stale = true;
         }
@@ -2483,13 +2483,16 @@ impl RuntimeCore {
     }
 
     fn set_pressed(&mut self, i: usize, on: bool) {
-        let n = &mut self.nodes[i];
-        if n.pressed != on {
+        if self.nodes[i].pressed != on {
+            // What looks otherwise while this press is held changes too.
+            let poses = self.holds_poses(i);
+            let n = &mut self.nodes[i];
             n.pressed = on;
             if n.props.pressed_fill.is_some()
                 || n.props.pressed_scale.is_some()
                 || n.props.hover_fill.is_some()
                 || n.props.hover_border.is_some()
+                || poses
             {
                 self.list = None;
                 self.targets_stale = true;
@@ -2596,7 +2599,7 @@ impl RuntimeCore {
                 self.state_changed();
             }
         }
-        if self.nodes.iter().any(|n| n.props.reveal) {
+        if self.nodes.iter().any(|n| n.props.reveal.is_some()) {
             self.targets_stale = true;
             self.list = None;
         }
@@ -2609,7 +2612,7 @@ impl RuntimeCore {
     /// but what it reveals goes when the pointer leaves).
     fn shown(&self, i: usize) -> bool {
         let n = &self.nodes[i];
-        if !n.props.reveal || n.parent.is_some_and(|p| self.nodes[p].hovered) {
+        if n.props.reveal.is_none() || n.parent.is_some_and(|p| self.nodes[p].hovered) {
             return true;
         }
         let focus = self.focus.and_then(|id| self.index_of(id));
@@ -2631,6 +2634,42 @@ impl RuntimeCore {
             at = self.nodes[j].parent;
         }
         false
+    }
+
+    /// Whether a node under pressable node `i` takes a pose while its press is held: one whose
+    /// nearest pressable element is `i`, not one deeper in.
+    fn holds_poses(&self, i: usize) -> bool {
+        self.nodes[i].children.iter().any(|&c| {
+            let n = &self.nodes[c];
+            n.props.reveal.is_some_and(|r| r.held.is_some())
+                || (n.props.on_press.is_none() && self.holds_poses(c))
+        })
+    }
+
+    /// Whether a press on what is around node `i` (its nearest pressable element) is held.
+    fn held(&self, i: usize) -> bool {
+        let mut up = self.nodes[i].parent;
+        while let Some(p) = up {
+            if self.nodes[p].props.on_press.is_some() {
+                return self.nodes[p].pressed;
+            }
+            up = self.nodes[p].parent;
+        }
+        false
+    }
+
+    /// The look node `i` takes from its [`Reveal`](crate::motion::Reveal) now, and the motion
+    /// it moves to it on; `None` for a node without one.
+    fn pose(&self, i: usize, reduced: bool) -> Option<(Away, Option<Motion>)> {
+        let n = &self.nodes[i];
+        let r = n.props.reveal?;
+        let motion = r.motion.or(n.props.animate);
+        Some(match r.held {
+            // The held look comes on its own motion.
+            Some(h) if self.held(i) => (Away::of(&h, reduced, n.rtl), Some(h.motion)),
+            _ if self.shown(i) => (Away::PRESENT, motion),
+            _ => (Away::of(&r.rest, reduced, n.rtl), motion),
+        })
     }
 
     /// Nodes that can take the focus, in tree order. While an overlay is open, those in it: the
@@ -3162,7 +3201,7 @@ impl RuntimeCore {
             translate: p.translate,
             scale: paint::scale_target(n, disabled),
             rotate: p.rotate,
-            opacity: p.opacity.clamp(0.0, 1.0) * if self.shown(i) { 1.0 } else { 0.0 },
+            opacity: p.opacity.clamp(0.0, 1.0),
             radius: p.radii,
             fill: paint::fill_target(n, disabled),
             border: paint::border_target(n, disabled),
@@ -3215,7 +3254,7 @@ impl RuntimeCore {
                 || n.props.animate.is_some()
                 || n.props.enter.is_some()
                 || n.props.exit.is_some()
-                || n.props.reveal
+                || n.props.reveal.is_some()
         };
         let carry = std::mem::take(&mut self.eased_only);
         if !self.nodes.iter().any(moves) {
@@ -3245,9 +3284,13 @@ impl RuntimeCore {
                 continue;
             }
             let came = self.came_from(i, disabled[i]);
+            let pose = self.pose(i, reduced);
             let n = &mut self.nodes[i];
-            let from = match (std::mem::take(&mut n.entering), n.props.enter) {
-                (true, Some(enter)) => Away::of(&enter, reduced, n.rtl),
+            let entering = std::mem::take(&mut n.entering);
+            let from = match (entering, n.props.enter, &pose) {
+                (true, Some(enter), _) => Away::of(&enter, reduced, n.rtl),
+                // A node that shows on hover starts in the look it has now.
+                (_, _, Some((look, _))) => *look,
                 _ => Away::PRESENT,
             };
             let a = n
@@ -3257,8 +3300,13 @@ impl RuntimeCore {
                 a.carry(&t);
             }
             a.go(&t, n.props.animate, reduced);
-            let back = n.props.enter.or(n.props.exit).map(|e| e.motion);
-            a.go_away(&Away::PRESENT, back, reduced);
+            match pose {
+                Some((look, motion)) => a.go_away(&look, motion, reduced),
+                None => {
+                    let back = n.props.enter.or(n.props.exit).map(|e| e.motion);
+                    a.go_away(&Away::PRESENT, back, reduced);
+                }
+            }
         }
         self.shared_from.clear();
         for n in &mut self.nodes {

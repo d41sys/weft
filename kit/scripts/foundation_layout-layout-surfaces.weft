@@ -21,6 +21,11 @@ settle
 press card-press
 settle
 expect card-press-readout text = "Opened 2 times"
+# A card that lifts by tone is pressable too.
+expect-a11y card-lift-elevated role = button
+press card-lift-elevated
+settle
+expect card-press-readout text = "Opened 3 times"
 expect card-plan-readout text = "Chosen: Pro"
 press card-plan-2
 settle
@@ -29,6 +34,22 @@ expect-a11y card-plan-2 states contains selected
 press card-plan-1
 settle
 snapshot foundation_layout-card-light
+dark on
+settle
+snapshot foundation_layout-card-dark
+dark off
+settle
+# Below the fold: the lift by tone, the media card and the card with a header and footer.
+scroll content-scroll 760
+settle
+snapshot foundation_layout-card-lower-light
+dark on
+settle
+snapshot foundation_layout-card-lower-dark
+dark off
+settle
+scroll content-scroll -760
+settle
 
 # Background: the layers with and without their mask.
 press nav:/surfaces/background

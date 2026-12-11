@@ -559,8 +559,9 @@ pub(crate) fn draw_in(t: &Theme, order: usize) -> Transition {
     .draw(0.0)
 }
 
-/// How a chart's mark comes in: it fades in from `(dx, dy)` away, where it grows from, and the
-/// `order`-th mark settles a little after the one before, so a row of bars sweeps in.
+/// How a mark of a sequence comes in (a chart's bar, a timeline's entry): it fades in from
+/// `(dx, dy)` away, where it grows from, and the `order`-th mark settles a little after the one
+/// before, so a row of bars sweeps in.
 pub(crate) fn mark_in(t: &Theme, order: usize, dx: f32, dy: f32) -> Transition {
     Transition::fade(Motion::ease(
         t.motion.normal * 1.5 + t.motion.fast * 0.5 * order.min(16) as f32,

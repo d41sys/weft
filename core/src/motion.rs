@@ -720,6 +720,7 @@ pub(crate) struct Targets {
 }
 
 /// What a node looks like away from the screen, as numbers.
+#[derive(Clone, Copy)]
 pub(crate) struct Away {
     pub opacity: f32,
     pub offset: Point,
@@ -760,6 +761,19 @@ impl Away {
             sweep: if reduced { 1.0 } else { t.sweep },
         }
     }
+}
+
+/// How an element looks until the element around it is reached, and while a press on that
+/// element is held (`El::show_on_hover`, `El::until_reached`, `El::while_held`). The looks are
+/// those a [`Transition`] names away from the screen, put on the element's own.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Reveal {
+    /// The look until it is reached.
+    pub rest: Transition,
+    /// The look while the press around it is held, if it has one.
+    pub held: Option<Transition>,
+    /// The motion between the looks: the element's own `animate` when `None`.
+    pub motion: Option<Motion>,
 }
 
 /// The repeating motions of a node that are held where they are instead of played.

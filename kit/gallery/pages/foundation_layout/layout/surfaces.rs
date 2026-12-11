@@ -1,7 +1,7 @@
 //! Surfaces: what content sits on. Card, Background, Fade, Banner, Book, Accordion and
 //! Collapsible (with the Disclosure header they are built on).
 
-use weft::{Align, Builtin, Cx, El, col, row, wrap_row};
+use weft::{Align, Builtin, Cx, El, Justify, col, row, wrap_row};
 use weft_kit::{
     Accordion, AccordionItem, Background, BackgroundVariant, Banner, Book, Button, ButtonSize,
     ButtonVariant, Card, CardStyle, Collapsible, Disclosure, DisclosureSize, DotsLayer, Fade,
@@ -11,7 +11,7 @@ use weft_kit::{
 
 use super::st;
 use crate::App;
-use crate::doc::{DocPage, Example, readout};
+use crate::doc::{DocPage, Example, demos, readout};
 
 pub fn card(s: &App, cx: &Cx) -> El<App> {
     let t = cx.theme();
@@ -33,30 +33,152 @@ pub fn card(s: &App, cx: &Cx) -> El<App> {
                     .build(cx),
             )
     };
+    // Three to a row, each row as wide as the example.
+    let grid = |cells: Vec<El<App>>| {
+        let mut rows = col().w_full().gap(t.spacing.s3);
+        let mut cells = cells.into_iter().peekable();
+        while cells.peek().is_some() {
+            rows = rows.child(
+                row()
+                    .w_full()
+                    .gap(t.spacing.s3)
+                    .children(cells.by_ref().take(3).map(|c| c.w(0.0).grow(1.0))),
+            );
+        }
+        rows
+    };
     let styles = [
         ("Raised", CardStyle::Raised, "A card on a page."),
         ("Panel", CardStyle::Panel, "A section of a form."),
-        ("Sunken", CardStyle::Sunken, "A well inside a card."),
+        ("Sunken", CardStyle::Sunken, "A step down inside a card."),
         (
             "Tone(Success)",
             CardStyle::Tone(Tone::Success),
             "Says how something is.",
         ),
         ("Ghost", CardStyle::Ghost, "Framed when hovered."),
+        ("Outline", CardStyle::Outline, "A frame on any surface."),
+        ("Soft", CardStyle::Soft, "Filled, and quiet about it."),
+        ("Well", CardStyle::Well, "Cut into what holds it."),
+        (
+            "Elevated",
+            CardStyle::Elevated,
+            "One tone up from the page.",
+        ),
     ];
-    let style_row =
-        row()
+    // On the page's own tone, where each surface shows for what it is.
+    let backdrop = |cards: El<App>| {
+        col()
             .w_full()
-            .gap(t.spacing.s3)
-            .children(styles.map(|(name, style, words)| {
+            .pad(t.spacing.s4)
+            .radius(t.radii.large)
+            .fill(t.colors.page)
+            .child(cards)
+    };
+    let style_row = grid(
+        styles
+            .iter()
+            .map(|(name, style, words)| {
                 Card::new()
-                    .style(style)
-                    .pad(t.spacing.s3)
+                    .key(format!("card-style-{}", name.to_lowercase()))
+                    .style(*style)
+                    .pad(t.spacing.s4)
                     .child(body(name, words))
                     .build(cx)
-                    .w(0.0)
-                    .grow(1.0)
-            }));
+            })
+            .collect(),
+    );
+    let style_row = backdrop(style_row);
+
+    let lifts = [
+        ("Elevated", CardStyle::Elevated, "Lifts one tone more."),
+        ("Soft", CardStyle::Soft, "Its wash deepens."),
+        ("Outline", CardStyle::Outline, "Its line firms up."),
+    ];
+    let lift_row = grid(
+        lifts
+            .iter()
+            .map(|(name, style, words)| {
+                Card::new()
+                    .key(format!("card-lift-{}", name.to_lowercase()))
+                    .style(*style)
+                    .pad(t.spacing.s4)
+                    .on_press(format!("{name} card"), |s: &mut App, _| {
+                        st(s).card_presses += 1;
+                    })
+                    .child(body(name, words))
+                    .build(cx)
+            })
+            .collect(),
+    );
+    let lift_row = backdrop(lift_row);
+
+    let media = Card::new()
+        .key("card-media")
+        .style(CardStyle::Elevated)
+        .pad(t.spacing.s4)
+        .media(
+            Background::new("card-media-art")
+                .height(132.0)
+                .variant(BackgroundVariant::Mesh)
+                .build(cx),
+        )
+        .child(body(
+            "Field notes",
+            "Twelve short essays on building interfaces that feel quick.",
+        ))
+        .child(
+            row()
+                .gap(t.spacing.s2)
+                .child(Tag::new("Essays").build(cx))
+                .child(Tag::new("12 min").build(cx)),
+        )
+        .build(cx)
+        .w(320.0);
+
+    let divided = Card::new()
+        .key("card-divided")
+        .pad(t.spacing.s4)
+        .header(
+            row()
+                .w_full()
+                .align(Align::Center)
+                .gap(t.spacing.s2)
+                .child(
+                    Text::new("Deploy settings")
+                        .weight(TypeWeight::Semibold)
+                        .ink(TextInk::Strong)
+                        .build(cx)
+                        .grow(1.0),
+                )
+                .child(Tag::new("Production").tone(Tone::Success).build(cx)),
+        )
+        .child(
+            Text::new("Every push to the main branch builds and ships to the production site once its checks pass.")
+                .size(TypeSize::Sm)
+                .ink(TextInk::Muted)
+                .wrap(true)
+                .build(cx),
+        )
+        .footer(
+            row()
+                .w_full()
+                .justify(Justify::End)
+                .gap(t.spacing.s2)
+                .child(
+                    Button::new("card-divided-cancel", "Cancel")
+                        .variant(ButtonVariant::Ghost)
+                        .size(ButtonSize::Small)
+                        .build(cx),
+                )
+                .child(
+                    Button::new("card-divided-save", "Save")
+                        .size(ButtonSize::Small)
+                        .build(cx),
+                ),
+        )
+        .build(cx)
+        .w(420.0);
 
     let presses = ls.card_presses;
     let pressable = col()
@@ -141,7 +263,40 @@ pub fn card(s: &App, cx: &Cx) -> El<App> {
     .child(content)
     .build(cx)"#,
                 )
-                .note("Cards share the raised surface of dialogs and menus; there are no shadows."),
+                .note("Cards share the raised surface of dialogs and menus; there are no shadows.")
+                .note("Outline, Soft, Well and Elevated climb the theme's own surfaces and lines: depth is tone and a hairline."),
+        )
+        .example(
+            Example::new("card-lift", "Lift by tone", lift_row)
+                .description("Pressable, each style answers the pointer in its own way, without a shadow.")
+                .code(
+                    r#"Card::new()
+    .style(CardStyle::Elevated)
+    .on_press("Elevated card", |s: &mut App, _| s.open())
+    .child(content)
+    .build(cx)"#,
+                ),
+        )
+        .example(
+            Example::new(
+                "card-media-example",
+                "Media",
+                demos(cx).align(Align::Start).child(media).child(divided),
+            )
+            .description("A picture flush with the top edge, and a header and footer parted by hairlines.")
+            .code(
+                r#"Card::new()
+    .style(CardStyle::Elevated)
+    .media(Background::new("art").height(132.0).variant(BackgroundVariant::Mesh).build(cx))
+    .child(content)
+    .build(cx);
+Card::new()
+    .header(row().child(title).child(tag))
+    .child(words)
+    .footer(row().justify(Justify::End).child(cancel).child(save))
+    .build(cx)"#,
+            )
+            .note("The media's top corners curve inside the card's; the header and footer take the card's room on every side."),
         )
         .example(
             Example::new("card-pressable", "Pressable", pressable)
