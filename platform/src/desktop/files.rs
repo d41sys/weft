@@ -124,13 +124,7 @@ mod recentless {
             }
             if !extensions.is_empty() {
                 let name = wide(&filter_name(filter, extensions));
-                let spec = wide(
-                    &extensions
-                        .iter()
-                        .map(|e| format!("*.{e}"))
-                        .collect::<Vec<_>>()
-                        .join(";"),
-                );
+                let spec = wide(&patterns(extensions));
                 dialog.SetFileTypes(&[COMDLG_FILTERSPEC {
                     pszName: PCWSTR(name.as_ptr()),
                     pszSpec: PCWSTR(spec.as_ptr()),
@@ -230,14 +224,16 @@ mod recentless {
 /// What the filter of `extensions` is called: `name`, which the runtime fills from its table of
 /// words, or the patterns themselves when the options came without one.
 fn filter_name(name: Option<&str>, extensions: &[String]) -> String {
-    match name {
-        Some(name) => name.to_string(),
-        None => extensions
-            .iter()
-            .map(|e| format!("*.{e}"))
-            .collect::<Vec<_>>()
-            .join(";"),
-    }
+    name.map_or_else(|| patterns(extensions), str::to_string)
+}
+
+/// The patterns of `extensions`, as the system's dialogs take them: `*.png;*.jpg`.
+fn patterns(extensions: &[String]) -> String {
+    extensions
+        .iter()
+        .map(|e| format!("*.{e}"))
+        .collect::<Vec<_>>()
+        .join(";")
 }
 
 /// `path` with the first of `extensions` added when it has none.

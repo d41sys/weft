@@ -624,9 +624,20 @@ fn a_file_panel_names_its_filter_in_the_words_of_the_table() {
     );
     rt.press_key("open");
     rt.press_key("save");
+    // A name the app gives is kept over the table's.
+    rt.update(|_, a| {
+        a.save_panel(
+            "pictures",
+            SaveOptions::new().extensions(["png"]).filter_name("Ảnh"),
+        )
+    });
     assert_eq!(
         filter_names(&rt),
-        [Some("Tệp".to_string()), Some("Tệp".to_string())]
+        [
+            Some("Tệp".to_string()),
+            Some("Tệp".to_string()),
+            Some("Ảnh".to_string())
+        ]
     );
 }
 
