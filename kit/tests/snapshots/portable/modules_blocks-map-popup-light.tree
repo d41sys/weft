@@ -302,12 +302,12 @@ generic @0,0,1100,900
         image #map-pins:code:header:chevron @313,958,14,14 deco
         text @335,957,712,16 t="Code"
        generic #map-pins:code:wrap @301,983,758,0
- dialog #map-world:popup @539,342,240,119 lb="London" ovl side="bottom"
-  generic @556,359,206,85
-   generic @556,359,206,39
-    generic @556,359,174,39
-     heading #map-world:popup:title @556,359,174,19 t="London"
-     text #map-world:popup:description @556,382,174,16 t="9 ms"
+ dialog #map-world:popup @539,342,240,122 lb="London" ovl side="bottom"
+  generic @556,359,206,88
+   generic @556,359,206,42
+    generic @556,359,174,42
+     heading #map-world:popup:title @556,359,174,22 t="London"
+     text #map-world:popup:description @556,385,174,16 t="9 ms"
     button #map-world:popup:close @738,359,24,24 lb="Close" foc tab
      image @743,364,14,14 deco
-   text @556,410,206,34 t="Edge region, latency over the last hour"
+   text @556,413,206,34 t="Edge region, latency over the last hour"

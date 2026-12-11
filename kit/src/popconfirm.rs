@@ -4,12 +4,13 @@
 
 use std::rc::Rc;
 
-use weft::{Act, Builtin, Cross, Cx, El, Justify, Key, Side, icon, row};
+use weft::{Act, Cross, Cx, El, Key, Side};
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::choice::Tone;
-use crate::look::{Action, tone_color};
+use crate::look::{Action, action_row, tone_ink};
 use crate::popover::Popover;
+use crate::surface::{tone_glyph, tone_mark};
 
 /// A compact confirmation popover anchored to an element (`anchor`), ideal for lightweight
 /// destructive or irreversible confirmations without a full-screen modal scrim.
@@ -89,57 +90,37 @@ impl<S: 'static> Popconfirm<S> {
         self
     }
 
-    /// Builds the popconfirm overlay element.
+    /// Builds the popconfirm overlay element: a [`Popover`] with the tone's mark on the title's
+    /// line and the card's compact actions at the end of the row.
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
-        let c = &t.colors;
         let key_str = self.key.as_str().to_string();
-        let icon_col = if self.danger {
-            tone_color(t, Tone::Warning)
+        let tone = if self.danger {
+            Tone::Warning
         } else {
-            c.accent
+            Tone::Accent
         };
 
-        let lead = weft::el().size(18.0, 18.0).shrink(0.0).center().child(
-            icon(if self.danger {
-                Builtin::Warning
-            } else {
-                Builtin::CircleAlert
-            })
-            .size(16.0)
-            .color(icon_col)
-            .el(),
-        );
-
-        let cancel_cb = self.on_cancel.clone();
         let mut cancel_btn = Button::new(format!("{key_str}:cancel"), self.cancel_label)
             .variant(ButtonVariant::Outline)
-            .size(ButtonSize::Small);
-        if let Some(cb) = cancel_cb {
+            .size(ButtonSize::Compact);
+        if let Some(cb) = self.on_cancel.clone() {
             cancel_btn = cancel_btn.on_press(move |s, a| cb(s, a));
         }
 
         let mut ok_btn = Button::new(format!("{key_str}:confirm"), self.confirm_label)
             .variant(ButtonVariant::Primary)
             .danger(self.danger)
-            .size(ButtonSize::Small);
+            .size(ButtonSize::Compact);
         if let Some(cb) = self.on_confirm {
             ok_btn = ok_btn.on_press(move |s, a| cb(s, a));
         }
 
-        let footer = row()
-            .w_full()
-            .justify(Justify::End)
-            .gap(6.0)
-            .child(cancel_btn.build(cx))
-            .child(ok_btn.build(cx));
-
         let mut pop = Popover::new(self.key, self.anchor, self.title)
             .placement(self.side, Cross::Center)
-            .width(280.0)
-            .leading(lead)
+            .leading(tone_mark(tone_glyph(tone), tone_ink(t, tone)).key(format!("{key_str}:icon")))
             .initial_focus(format!("{key_str}:cancel"))
-            .child(footer);
+            .child(action_row(t, [cancel_btn.build(cx), ok_btn.build(cx)]));
         if let Some(desc) = self.description {
             pop = pop.description(desc);
         }

@@ -60,7 +60,8 @@ impl<S: 'static> Popover<S> {
         self
     }
 
-    /// Places a leading visual element (such as a status or warning icon) beside the header.
+    /// Places a leading visual element (such as a status or warning icon) beside the header,
+    /// centred on the title's first line.
     pub fn leading(mut self, el: El<S>) -> Self {
         self.leading = Some(el);
         self
@@ -120,6 +121,7 @@ impl<S: 'static> Popover<S> {
                 .key(format!("{key}:title"))
                 .role(Role::Heading)
                 .font_size(t.text.md.size)
+                .line_height(t.text.md.line)
                 .weight(t.text.weight.medium)
                 .color(c.text_strong),
         );
@@ -134,7 +136,15 @@ impl<S: 'static> Popover<S> {
         }
         let mut head = row().align(Align::Start).gap(t.spacing.s2);
         if let Some(lead) = self.leading {
-            head = head.child(lead);
+            // As tall as the title's line, so the mark sits on its middle however the words wrap.
+            head = head.child(
+                row()
+                    .key(format!("{key}:leading"))
+                    .h(t.text.md.line)
+                    .shrink(0.0)
+                    .align(Align::Center)
+                    .child(lead),
+            );
         }
         head = head.child(header_text);
         if let (Some(label), Some(f)) = (&self.close_label, &self.on_dismiss) {
