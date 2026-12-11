@@ -78,6 +78,7 @@ dispatch2 = { version = "0.3", default-features = false }
 png = "0.18"
 rfd = "0.18"
 rustybuzz = "0.20"
+toml_edit = { version = "0.25", default-features = false, features = ["parse"] }
 swash = "0.2"
 pollster = "1.0.1"
 resvg = { version = "0.50", default-features = false }

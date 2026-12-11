@@ -3431,6 +3431,9 @@ dependencies = [
 [[package]]
 name = "weft-cli"
 version = "0.1.0"
+dependencies = [
+ "toml_edit",
+]
 
 [[package]]
 name = "weft-core"

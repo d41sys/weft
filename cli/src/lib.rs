@@ -1,4 +1,4 @@
-//! Minimal, zero-dependency CLI library for Weft projects (`new`, `dev`, `snap`, `check`).
+//! Minimal CLI library for Weft projects (`new`, `dev`, `snap`, `check`).
 
 #![forbid(unsafe_code)]
 
@@ -722,8 +722,6 @@ fn run_snap(
     }
 }
 
-const MAX_TOML_DEPTH: usize = 64;
-
 fn is_crates_io_registry(segment: &str) -> bool {
     let trimmed = segment.trim_end_matches('/');
     trimmed == "crates-io"
@@ -732,350 +730,14 @@ fn is_crates_io_registry(segment: &str) -> bool {
         || trimmed.eq_ignore_ascii_case("sparse+https://index.crates.io")
 }
 
-fn is_forbidden_patch_path(path: &[String]) -> bool {
-    path.len() >= 2 && path[0] == "patch" && is_crates_io_registry(&path[1])
-}
-
-struct TomlScanner<'a> {
-    src: &'a str,
-    pos: usize,
-}
-
-impl<'a> TomlScanner<'a> {
-    fn new(src: &'a str) -> Self {
-        let src = src.strip_prefix('\u{FEFF}').unwrap_or(src);
-        Self { src, pos: 0 }
-    }
-
-    fn rest(&self) -> &'a str {
-        &self.src[self.pos..]
-    }
-
-    fn peek(&self) -> Option<char> {
-        self.rest().chars().next()
-    }
-
-    fn bump(&mut self) -> Option<char> {
-        let ch = self.peek()?;
-        self.pos += ch.len_utf8();
-        Some(ch)
-    }
-
-    fn starts_with(&self, pat: &str) -> bool {
-        self.rest().starts_with(pat)
-    }
-
-    fn skip_inline_ws(&mut self) {
-        while let Some(' ' | '\t') = self.peek() {
-            self.pos += 1;
-        }
-    }
-
-    fn skip_to_eol(&mut self) {
-        while let Some(ch) = self.bump() {
-            if ch == '\n' {
-                break;
-            }
-        }
-    }
-
-    fn skip_ws_and_comments(&mut self) {
-        loop {
-            match self.peek() {
-                Some(' ' | '\t' | '\r' | '\n') => self.pos += 1,
-                Some('#') => self.skip_to_eol(),
-                _ => break,
-            }
-        }
-    }
-
-    fn take_ascii_hex(&mut self, n: usize) -> Option<&'a str> {
-        let bytes = self.rest().as_bytes();
-        if bytes.len() < n || !bytes[..n].iter().all(u8::is_ascii_hexdigit) {
-            return None;
-        }
-        let slice = &self.src[self.pos..self.pos + n];
-        self.pos += n;
-        Some(slice)
-    }
-
-    fn parse_basic_string(&mut self) -> Option<String> {
-        if self.bump() != Some('"') {
-            return None;
-        }
-        let mut out = String::new();
-        while let Some(ch) = self.bump() {
-            match ch {
-                '"' => return Some(out),
-                '\n' | '\r' => return None,
-                '\\' => {
-                    let esc = self.bump()?;
-                    match esc {
-                        '"' => out.push('"'),
-                        '\\' => out.push('\\'),
-                        'b' => out.push('\u{0008}'),
-                        'f' => out.push('\u{000C}'),
-                        'n' => out.push('\n'),
-                        'r' => out.push('\r'),
-                        't' => out.push('\t'),
-                        'u' => {
-                            let hex = self.take_ascii_hex(4)?;
-                            let cp = u32::from_str_radix(hex, 16).ok()?;
-                            out.push(char::from_u32(cp)?);
-                        }
-                        'U' => {
-                            let hex = self.take_ascii_hex(8)?;
-                            let cp = u32::from_str_radix(hex, 16).ok()?;
-                            out.push(char::from_u32(cp)?);
-                        }
-                        other => out.push(other),
-                    }
-                }
-                c => out.push(c),
-            }
-        }
-        None
-    }
-
-    fn parse_literal_string(&mut self) -> Option<String> {
-        if self.bump() != Some('\'') {
-            return None;
-        }
-        let start = self.pos;
-        while let Some(ch) = self.bump() {
-            match ch {
-                '\'' => return Some(self.src[start..self.pos - 1].to_string()),
-                '\n' | '\r' => return None,
-                _ => {}
-            }
-        }
-        None
-    }
-
-    fn skip_multiline_basic_string(&mut self) {
-        self.pos += 3;
-        while let Some(ch) = self.peek() {
-            if ch == '\\' {
-                self.pos += 1;
-                let _ = self.bump();
-            } else if self.starts_with("\"\"\"") {
-                self.pos += 3;
-                for _ in 0..2 {
-                    if self.peek() == Some('"') {
-                        self.pos += 1;
-                    } else {
-                        break;
-                    }
-                }
-                return;
-            } else {
-                let _ = self.bump();
-            }
-        }
-    }
-
-    fn skip_multiline_literal_string(&mut self) {
-        self.pos += 3;
-        while self.pos < self.src.len() {
-            if self.starts_with("'''") {
-                self.pos += 3;
-                for _ in 0..2 {
-                    if self.peek() == Some('\'') {
-                        self.pos += 1;
-                    } else {
-                        break;
-                    }
-                }
-                return;
-            }
-            let _ = self.bump();
-        }
-    }
-
-    fn parse_key(&mut self) -> Option<String> {
-        match self.peek()? {
-            '"' => self.parse_basic_string(),
-            '\'' => self.parse_literal_string(),
-            c if c.is_ascii_alphanumeric() || c == '-' || c == '_' => {
-                let start = self.pos;
-                while let Some(ch) = self.peek() {
-                    if ch.is_ascii_alphanumeric() || ch == '-' || ch == '_' {
-                        self.pos += 1;
-                    } else {
-                        break;
-                    }
-                }
-                Some(self.src[start..self.pos].to_string())
-            }
-            _ => None,
-        }
-    }
-
-    fn parse_key_path(&mut self) -> Option<Vec<String>> {
-        self.skip_inline_ws();
-        let first = self.parse_key()?;
-        let mut path = vec![first];
-        loop {
-            self.skip_inline_ws();
-            if self.peek() == Some('.') {
-                self.pos += 1;
-                self.skip_inline_ws();
-                path.push(self.parse_key()?);
-            } else {
-                break;
-            }
-        }
-        Some(path)
-    }
-
-    fn check_value(&mut self, prefix: &[String], depth: usize) -> bool {
-        self.skip_inline_ws();
-        if depth > MAX_TOML_DEPTH {
-            self.skip_to_eol();
-            return false;
-        }
-        if self.starts_with("\"\"\"") {
-            self.skip_multiline_basic_string();
-            false
-        } else if self.starts_with("'''") {
-            self.skip_multiline_literal_string();
-            false
-        } else if self.peek() == Some('"') {
-            let _ = self.parse_basic_string();
-            false
-        } else if self.peek() == Some('\'') {
-            let _ = self.parse_literal_string();
-            false
-        } else if self.peek() == Some('{') {
-            self.check_inline_table(prefix, depth + 1)
-        } else if self.peek() == Some('[') {
-            self.skip_array(depth + 1);
-            false
-        } else {
-            while let Some(ch) = self.peek() {
-                if matches!(ch, ' ' | '\t' | '\r' | '\n' | '#' | ',' | ']' | '}') {
-                    break;
-                }
-                let _ = self.bump();
-            }
-            false
-        }
-    }
-
-    fn check_inline_table(&mut self, prefix: &[String], depth: usize) -> bool {
-        if self.bump() != Some('{') {
-            return false;
-        }
-        loop {
-            self.skip_ws_and_comments();
-            match self.peek() {
-                None => return false,
-                Some('}') => {
-                    self.pos += 1;
-                    return false;
-                }
-                Some(',') => self.pos += 1,
-                _ => {
-                    let iter_start = self.pos;
-                    if let Some(keys) = self.parse_key_path() {
-                        let mut full = prefix.to_vec();
-                        full.extend(keys);
-                        if is_forbidden_patch_path(&full) {
-                            return true;
-                        }
-                        self.skip_inline_ws();
-                        if self.peek() == Some('=') {
-                            self.pos += 1;
-                            if self.check_value(&full, depth) {
-                                return true;
-                            }
-                        }
-                    }
-                    if self.pos == iter_start {
-                        let _ = self.bump();
-                    }
-                }
-            }
-        }
-    }
-
-    fn skip_array(&mut self, depth: usize) {
-        if self.bump() != Some('[') {
-            return;
-        }
-        loop {
-            self.skip_ws_and_comments();
-            match self.peek() {
-                None => return,
-                Some(']') => {
-                    self.pos += 1;
-                    return;
-                }
-                Some(',') => self.pos += 1,
-                _ => {
-                    let iter_start = self.pos;
-                    let _ = self.check_value(&[], depth);
-                    if self.pos == iter_start {
-                        let _ = self.bump();
-                    }
-                }
-            }
-        }
-    }
-
-    fn has_crates_io_patch(&mut self) -> bool {
-        let mut current_table: Vec<String> = Vec::new();
-        loop {
-            self.skip_ws_and_comments();
-            if self.pos >= self.src.len() {
-                return false;
-            }
-            let start = self.pos;
-            if self.peek() == Some('[') {
-                let is_array_table = self.starts_with("[[");
-                self.pos += if is_array_table { 2 } else { 1 };
-                if let Some(path) = self.parse_key_path() {
-                    self.skip_inline_ws();
-                    let closed = if is_array_table {
-                        self.starts_with("]]")
-                    } else {
-                        self.peek() == Some(']')
-                    };
-                    if closed {
-                        self.pos += if is_array_table { 2 } else { 1 };
-                        if is_forbidden_patch_path(&path) {
-                            return true;
-                        }
-                        current_table = path;
-                    } else {
-                        self.skip_to_eol();
-                    }
-                } else {
-                    self.skip_to_eol();
-                }
-            } else if let Some(keys) = self.parse_key_path() {
-                let mut full = current_table.clone();
-                full.extend(keys);
-                self.skip_inline_ws();
-                if self.peek() == Some('=') {
-                    self.pos += 1;
-                    if is_forbidden_patch_path(&full) {
-                        return true;
-                    }
-                    if self.check_value(&full, 0) {
-                        return true;
-                    }
-                } else {
-                    self.skip_to_eol();
-                }
-            } else {
-                self.skip_to_eol();
-            }
-            if self.pos == start {
-                self.skip_to_eol();
-            }
-        }
-    }
+/// Whether the manifest `text` patches crates.io, in any TOML spelling: a table header, dotted
+/// keys or an inline table, under any name crates.io goes by.
+fn patches_crates_io(text: &str) -> Result<bool, String> {
+    let doc: toml_edit::DocumentMut = text.parse().map_err(|e| format!("{e}"))?;
+    Ok(doc
+        .get("patch")
+        .and_then(|p| p.as_table_like())
+        .is_some_and(|t| t.iter().any(|(k, _)| is_crates_io_registry(k))))
 }
 
 /// Verifies zero `[patch.crates-io]` hygiene in `Cargo.toml` at `root`.
@@ -1083,7 +745,9 @@ pub fn check_manifest_hygiene(root: &Path) -> Result<(), String> {
     let manifest_path = root.join("Cargo.toml");
     let text = fs::read_to_string(&manifest_path)
         .map_err(|e| format!("cannot read {}: {e}", manifest_path.display()))?;
-    if TomlScanner::new(&text).has_crates_io_patch() {
+    let patched = patches_crates_io(&text)
+        .map_err(|e| format!("cannot parse {}: {e}", manifest_path.display()))?;
+    if patched {
         return Err(format!(
             "{} contains `[patch.crates-io]`, which violates weft's zero-patch policy",
             manifest_path.display()
@@ -1253,7 +917,7 @@ mod tests {
             "\"C:\\\\weft\\\"dev\\b\\t\\n\\f\\r\\u0000\\u001B\\u007Fcafé\""
         );
         assert!(!escaped.contains("\\u{"));
-        let decoded = TomlScanner::new(&escaped).parse_basic_string().unwrap();
-        assert_eq!(decoded, raw);
+        let decoded: toml_edit::Value = escaped.parse().unwrap();
+        assert_eq!(decoded.as_str(), Some(raw));
     }
 }
