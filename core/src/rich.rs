@@ -122,8 +122,9 @@ enum Inline {
 
 impl Inline {
     fn size(&self) -> (f32, f32) {
+        let clean = |v: f32| if v.is_finite() && v > 0.0 { v } else { 0.0 };
         match self {
-            Inline::Box { w, h } | Inline::Picture { w, h, .. } => (*w, *h),
+            Inline::Box { w, h } | Inline::Picture { w, h, .. } => (clean(*w), clean(*h)),
         }
     }
 }
@@ -421,10 +422,28 @@ impl<'a> Spec<'a> {
         };
         for (run, span) in runs.iter_mut().zip(spans.iter()) {
             let Some(inline) = &span.inline else { continue };
-            let (w, h) = inline.size();
-            let ascent = fonts.metrics(&run.style).ascent.round().max(1.0);
-            if h > ascent {
-                run.style.size *= h / ascent;
+            let (raw_w, raw_h) = inline.size();
+            let w = if raw_w.is_finite() && raw_w > 0.0 {
+                raw_w
+            } else {
+                0.0
+            };
+            let h = if raw_h.is_finite() && raw_h > 0.0 {
+                raw_h
+            } else {
+                0.0
+            };
+            let raw_ascent = fonts.metrics(&run.style).ascent;
+            let ascent = if raw_ascent.is_finite() && raw_ascent > 0.0 {
+                raw_ascent.round().max(1.0)
+            } else {
+                0.0
+            };
+            if ascent > 0.0 && h > ascent {
+                let scaled = run.style.size * (h / ascent);
+                if scaled.is_finite() {
+                    run.style.size = scaled;
+                }
             }
             run.style.letter_spacing = 0.0;
             let alone = TextRun {
@@ -439,7 +458,12 @@ impl<'a> Spec<'a> {
                 )
                 .size
                 .w;
-            run.style.letter_spacing = w - adv;
+            run.style.letter_spacing = if adv.is_finite() {
+                let spacing = w - adv;
+                if spacing.is_finite() { spacing } else { 0.0 }
+            } else {
+                0.0
+            };
         }
         runs
     }
@@ -633,12 +657,19 @@ fn link_groups(spans: &[Span]) -> Vec<(Range<usize>, &str, String)> {
             prev = None;
             continue;
         };
+        let push_label = |dst: &mut String, text: &str| {
+            dst.extend(text.chars().filter(|&c| c != OBJECT));
+        };
         match out.last_mut() {
             Some(last) if prev == Some(url) => {
                 last.0.end = i + 1;
-                last.2.push_str(&s.text);
+                push_label(&mut last.2, &s.text);
             }
-            _ => out.push((i..i + 1, url, s.text.clone())),
+            _ => {
+                let mut label = String::new();
+                push_label(&mut label, &s.text);
+                out.push((i..i + 1, url, label));
+            }
         }
         prev = Some(url);
     }
@@ -657,9 +688,11 @@ pub(crate) fn link_els(p: &Props) -> Vec<crate::el::RawEl> {
         .map(|(n, (runs, url, label))| {
             let mut e = el::<()>()
                 .role(Role::Link)
-                .label(label)
                 .cursor(Cursor::Pointer)
                 .focusable();
+            if !label.is_empty() {
+                e = e.label(label);
+            }
             if let Some(color) = p.focus_ring {
                 e = e.focus_ring(color);
             }
@@ -688,7 +721,10 @@ pub(crate) fn picture_els(p: &Props) -> Vec<crate::el::RawEl> {
     spans
         .iter()
         .filter_map(|s| match &s.inline {
-            Some(Inline::Picture { picture, w, h }) => Some((picture, *w, *h)),
+            Some(inline @ Inline::Picture { picture, .. }) => {
+                let (w, h) = inline.size();
+                Some((picture, w, h))
+            }
             _ => None,
         })
         .enumerate()
@@ -1152,5 +1188,73 @@ impl<S: 'static> El<S> {
             handler(crate::el::downcast_mut::<S>(s), a, url)
         }));
         self
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn link_groups_strip_object_placeholders() {
+        let pic = Picture::from_bytes(vec![0u8; 4]);
+        let url = "https://example.org/docs";
+        let spans = [
+            inline_image(&pic, 14.0, 14.0).link(url),
+            span("Docs").link(url),
+        ];
+        let groups = link_groups(&spans);
+        assert_eq!(groups, vec![(0..2, url, "Docs".to_string())]);
+
+        let raw = rich::<()>(spans).into_raw();
+        let links = link_els(&raw.props);
+        assert_eq!(links.len(), 1);
+        assert_eq!(links[0].props.label.as_deref(), Some("Docs"));
+
+        // An inline-only link keeps its hit target run without a U+FFFC label.
+        let box_only = [inline_box(16.0, 16.0).link(url)];
+        assert_eq!(link_groups(&box_only), vec![(0..1, url, String::new())]);
+        let raw_box = rich::<()>(box_only).into_raw();
+        let links_box = link_els(&raw_box.props);
+        assert_eq!(links_box.len(), 1);
+        assert_eq!(links_box[0].props.label, None);
+
+        // Inline box between two text spans in the same link omits U+FFFC.
+        let middle = [
+            span("Read ").link(url),
+            inline_box(10.0, 10.0).link(url),
+            span("more").link(url),
+        ];
+        assert_eq!(link_groups(&middle), vec![(0..3, url, "Read more".into())]);
+    }
+
+    #[test]
+    fn runs_fitted_sanitizes_non_finite_and_negative_inline_dimensions() {
+        let pic = Picture::from_bytes(vec![0u8; 4]);
+        let el = rich::<()>([
+            span("a"),
+            inline_box(f32::NAN, f32::INFINITY),
+            inline_box(f32::NEG_INFINITY, -12.0),
+            inline_box(16.0, f32::MAX),
+            inline_image(&pic, -5.0, f32::NAN),
+            span("b"),
+        ])
+        .into_raw();
+        let mut fonts = FontSystem::new();
+        let spec = Spec::of(&el.props, Direction::Ltr, Families::default());
+        let runs = spec.runs_fitted(&mut fonts);
+        assert_eq!(runs.len(), 6);
+        for (i, run) in runs.iter().enumerate() {
+            assert!(
+                run.style.size.is_finite() && run.style.size > 0.0,
+                "run {i} size: {}",
+                run.style.size
+            );
+            assert!(
+                run.style.letter_spacing.is_finite(),
+                "run {i} letter_spacing: {}",
+                run.style.letter_spacing
+            );
+        }
     }
 }
