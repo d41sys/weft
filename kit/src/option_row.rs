@@ -149,8 +149,8 @@ impl<S: 'static> OptionRow<S> {
         self
     }
 
-    /// The row sits in a menu panel (a dropdown's own panel, a popup list): its corners are
-    /// concentric with the panel's, the panel's medium corner less its inset.
+    /// The row sits in a menu panel (a dropdown's own panel, a popup list, the command palette):
+    /// its corners are concentric with the panel's at the menu's inset.
     pub fn in_menu(mut self, on: bool) -> Self {
         self.in_menu = on;
         self

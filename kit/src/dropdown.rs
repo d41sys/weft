@@ -7,7 +7,7 @@ use weft::{Align, Builtin, Cross, Cx, El, Key, Placement, Popup, Role, Side, ove
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::context_menu::{MenuOption, dropdown_menu};
-use crate::look::{Action, Press, Pressing, pressable};
+use crate::look::{Action, Press, Pressing, overlay_surface, pressable};
 use crate::option_row::menu_surface;
 
 /// Whether a [`Dropdown`] is open, for an app that keeps it in its state.
@@ -59,7 +59,12 @@ enum Trigger<S> {
 
 enum Content<S> {
     Items(Vec<MenuOption<S>>),
-    Panel(Box<El<S>>),
+    /// The app's content; `rows` when it is a list of rows, which sit at the menu's inset,
+    /// else it takes a popover's content padding.
+    Panel {
+        content: Box<El<S>>,
+        rows: bool,
+    },
 }
 
 /// A trigger and the panel it opens: a button with a chevron ([`Dropdown::new`]), an icon
@@ -164,13 +169,27 @@ impl<S: 'static> Dropdown<S> {
         self
     }
 
-    /// The panel holds this content (a picker, a form, a list of [`OptionRow`]s), on the raised
-    /// surface of a popover. It closes on Escape and a press outside; the content closes it
-    /// itself otherwise, through [`Dropdown::on_open`].
+    /// The panel holds this content (a picker, a form), on the raised surface of a popover with
+    /// a popover's content padding. It closes on Escape and a press outside; the content closes
+    /// it itself otherwise, through [`Dropdown::on_open`]. A list of rows goes in
+    /// [`Dropdown::rows`].
+    pub fn panel(mut self, content: El<S>) -> Self {
+        self.content = Content::Panel {
+            content: Box::new(content),
+            rows: false,
+        };
+        self
+    }
+
+    /// The panel holds the app's own list of [`OptionRow`]s (`in_menu`), at the inset of a
+    /// menu's rows, as [`Dropdown::panel`] does otherwise.
     ///
     /// [`OptionRow`]: crate::OptionRow
-    pub fn panel(mut self, content: El<S>) -> Self {
-        self.content = Content::Panel(Box::new(content));
+    pub fn rows(mut self, content: El<S>) -> Self {
+        self.content = Content::Panel {
+            content: Box::new(content),
+            rows: true,
+        };
         self
     }
 
@@ -231,7 +250,7 @@ impl<S: 'static> Dropdown<S> {
         let open = self.open && !self.disabled;
         let popup = match self.content {
             Content::Items(_) => Popup::Menu,
-            Content::Panel(_) => Popup::Dialog,
+            Content::Panel { .. } => Popup::Dialog,
         };
         let on_open = self.on_open;
         let toggle = on_open.clone();
@@ -290,20 +309,24 @@ impl<S: 'static> Dropdown<S> {
             Content::Items(items) => dropdown_menu(cx, &format!("{key}:menu"), &key, items, close)
                 .side(self.side)
                 .cross(self.cross),
-            Content::Panel(content) => menu_surface(t, overlay())
-                .key(format!("{key}:panel"))
-                .role(Role::Dialog)
-                .label(self.label)
-                .anchor(key.as_str())
-                .placement(
-                    Placement::default()
-                        .side(self.side)
-                        .cross(self.cross)
-                        .gap(4.0),
-                )
-                .press_through(true)
-                .on_dismiss_with(move |s, a| close(s, a))
-                .child(*content),
+            Content::Panel { content, rows } => (if rows {
+                menu_surface(t, overlay())
+            } else {
+                overlay_surface(t, overlay()).pad(t.spacing.s3)
+            })
+            .key(format!("{key}:panel"))
+            .role(Role::Dialog)
+            .label(self.label)
+            .anchor(key.as_str())
+            .placement(
+                Placement::default()
+                    .side(self.side)
+                    .cross(self.cross)
+                    .gap(4.0),
+            )
+            .press_through(true)
+            .on_dismiss_with(move |s, a| close(s, a))
+            .child(*content),
         };
         if let Some(w) = self.min_width {
             panel = panel.min_w(w);

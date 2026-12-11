@@ -334,7 +334,8 @@ pub struct ButtonGroup<S> {
     key: Key,
     label: String,
     size: ButtonSize,
-    items: Vec<El<S>>,
+    /// Each item, and whether it is a square icon button.
+    items: Vec<(El<S>, bool)>,
 }
 
 impl<S: 'static> ButtonGroup<S> {
@@ -356,10 +357,10 @@ impl<S: 'static> ButtonGroup<S> {
     }
 
     /// Appends one interactive element (a button, a text segment) to the strip; the strip makes
-    /// it as high as its buttons and rounds it like them, and keeps a square one (an
-    /// [`IconButton`] of the group's size) square.
+    /// it as high as its buttons and rounds it like them. A square icon button goes in by
+    /// [`ButtonGroup::icon_button`], which keeps it square.
     pub fn child(mut self, item: El<S>) -> Self {
-        self.items.push(item);
+        self.items.push((item, false));
         self
     }
 
@@ -385,7 +386,7 @@ impl<S: 'static> ButtonGroup<S> {
 
     /// Appends a square ghost [`IconButton`] named `label`.
     pub fn icon_button(
-        self,
+        mut self,
         cx: &Cx,
         key: impl Into<Key>,
         label: impl Into<String>,
@@ -397,7 +398,8 @@ impl<S: 'static> ButtonGroup<S> {
             .size(self.size)
             .on_press(on_press)
             .build(cx);
-        self.child(el)
+        self.items.push((el, true));
+        self
     }
 
     /// Builds the attached button group element.
@@ -411,13 +413,10 @@ impl<S: 'static> ButtonGroup<S> {
             .label(self.label)
             .align(Align::Center)
             .shrink(0.0);
-        for (i, item) in self.items.into_iter().enumerate() {
+        for (i, (item, square)) in self.items.into_iter().enumerate() {
             if i > 0 {
                 out = out.child(seam(cx, nest, inner_h));
             }
-            let square = item
-                .fixed_width()
-                .is_some_and(|w| (w - self.size.height()).abs() < 0.5);
             let item = if square { item.w(inner_h) } else { item };
             out = out.child(item.h(inner_h).radius(nest.radius));
         }

@@ -8,7 +8,7 @@ use weft::{Align, Builtin, Cx, El, Key, KeyEvent, Mods, Role, icon, row, text};
 use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
 use crate::kbd::{Kbd, KbdVariant};
-use crate::look::{Handler, Press, Pressing, pressable, quick, tone_tint};
+use crate::look::{Handler, Inset, Press, Pressing, pressable, quick, tone_tint};
 
 /// A recorded keyboard shortcut chord (`mods` + primary `key`).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -253,7 +253,7 @@ impl<S: 'static> ShortcutRecorder<S> {
             .min_w(168.0)
             .h(36.0)
             .align(Align::Center)
-            .radius(t.radii.medium)
+            .radius(Inset::of(t).outer())
             .fill(frame_bg)
             .hover_fill(if recording {
                 frame_bg

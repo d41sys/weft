@@ -1209,10 +1209,11 @@ impl<S: 'static> NavigationRail<S> {
 
         let mark_group = format!("{}:mark", self.key);
         if self.compact {
-            // Each destination is a square tile of its picture, rounded as the icon buttons of
-            // its size; like a link of a nav it only highlights when pressed, never sinks. The
+            // Each destination is a square tile of its picture, at the kit's one inset in the rail
+            // and concentric with it; like a link of a nav it only highlights when pressed, never sinks. The
             // chosen one carries a fill and an accent bar, which slide to the next one chosen.
-            let tile_radius = ButtonSize::Small.radius(t);
+            let nest = Inset::of(t);
+            let tile_radius = nest.radius;
             let side = ButtonSize::Small.height();
             let build_compact_item = |it: RailItem| {
                 let on = it.id == self.active;
@@ -1278,24 +1279,24 @@ impl<S: 'static> NavigationRail<S> {
                 item.child(pressable(t, tile, false))
             };
 
-            let mut top_col = col().w_full().align(Align::Center).gap(4.0);
+            let mut top_col = col().w_full().align(Align::Center).gap(nest.pad(1.0));
             for it in self.items {
                 top_col = top_col.child(build_compact_item(it));
             }
-            let mut bot_col = col().w_full().align(Align::Center).gap(4.0);
+            let mut bot_col = col().w_full().align(Align::Center).gap(nest.pad(1.0));
             for it in self.bottom_items {
                 bot_col = bot_col.child(build_compact_item(it));
             }
 
-            // Concentric with the icon buttons, which sit 6 px in from its sides.
+            // The tiles sit the one inset in from every side, the rail's corners theirs plus it.
             return card_frame(t, CardStyle::Panel, col())
-                .radius(ButtonSize::Small.radius(t) + RAIL_PAD)
+                .radius(nest.outer())
                 .key(self.key)
                 .role(Role::Navigation)
                 .label(self.label)
-                .w(44.0)
+                .w(nest.frame(side))
                 .shrink(0.0)
-                .pad_xy(0.0, RAIL_PAD)
+                .pad_xy(0.0, nest.pad(1.0))
                 .gap(6.0)
                 .child(top_col)
                 .child(el().grow(1.0).min_h(16.0))

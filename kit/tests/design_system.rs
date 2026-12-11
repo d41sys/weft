@@ -3635,10 +3635,10 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
     use weft_kit::foundations::Inset;
     use weft_kit::{
         ActionBar, ActionBarItem, Breadcrumb, Button, ButtonSize, ButtonVariant, ColorInput,
-        Combobox, Composer, DateField, DateValue, Dock, DockItem, IconButton, InputShell,
-        InputSize, MenuOption, Menubar, MenubarMenu, MultiSelect, MultiSelectLabels,
-        MultiSelectOption, NumberInput, SearchBar, Segment, SegmentTrack, Select, SplitButton,
-        Spoiler, StatusBar, StatusBarItem, TagInput, TimeField, TimeValue, Toolbar, ToolbarItem,
+        Combobox, Composer, DateField, DateValue, Dock, DockItem, InputShell, InputSize,
+        MenuOption, Menubar, MenubarMenu, MultiSelect, MultiSelectLabels, MultiSelectOption,
+        NumberInput, SearchBar, Segment, SegmentTrack, Select, SplitButton, Spoiler, StatusBar,
+        StatusBarItem, TagInput, TimeField, TimeValue, Toolbar, ToolbarItem,
     };
 
     fn view(size: &InputSize, cx: &Cx) -> El<InputSize> {
@@ -3800,11 +3800,7 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
                 ButtonGroup::new("icons", "Zoom")
                     .size(bsize)
                     .icon_button(cx, "icons:out", "Out", Builtin::ZoomOut, |_, _| {})
-                    .child(
-                        IconButton::new("icons:in", "In", Builtin::ZoomIn)
-                            .size(bsize)
-                            .build(cx),
-                    )
+                    .icon_button(cx, "icons:in", "In", Builtin::ZoomIn, |_, _| {})
                     .build(cx),
             )
             .child(
@@ -4154,7 +4150,7 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
             );
         }
 
-        // Icon buttons of a group are square, whether added by `icon_button` or as a child.
+        // Icon buttons of a group are square.
         for key in ["icons:out", "icons:in"] {
             let icon = rt.rect_of(key).expect("the icon button is laid out");
             assert!(

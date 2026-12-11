@@ -18,6 +18,11 @@ press color-button-accent
 settle
 expect color-button-accent:picker w > 150
 snapshot forms_data-color-button-open-light
+dark on
+settle
+snapshot forms_data-color-button-open-dark
+dark off
+settle
 press color-button-accent:picker:sw2
 settle
 expect color-button-readout text = "Live #14B8A6 · committed none"

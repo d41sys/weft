@@ -305,7 +305,7 @@ Dropdown::icon("more", "More actions", Builtin::Dots)
                 "Your own panel",
                 Dropdown::new("dropdown-filter", "Filters")
                     .leading_icon(Builtin::Filter)
-                    .panel(panel)
+                    .rows(panel)
                     .placement(Side::Bottom, Cross::Start)
                     .bind(&m.panel_menu, |s: &mut App| &mut st(s).panel_menu)
                     .build(cx),
@@ -313,7 +313,7 @@ Dropdown::icon("more", "More actions", Builtin::Dots)
             .description("Any content on the raised surface of a popover; it closes on Escape or a press outside.")
             .code(
                 r#"Dropdown::new("filter", "Filters")
-    .panel(
+    .rows(
         col()
             .arrow_nav(Nav::Vertical)
             .child(OptionHeading::new("Show").lead_slot(true).build(cx))
