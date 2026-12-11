@@ -1,7 +1,9 @@
 //! Adversarial security regression tests: SVG bombs, image decoder bombs (PNG/JPEG/GIF/WebP/HEIC),
 //! and secret-field hygiene (#76).
 
-use weft_core::{Cx, EditCommand, Icon, Picture, PictureState, Runtime, col, text_field};
+use weft_core::{
+    Cx, EditCommand, Icon, Picture, PictureState, Runtime, col, list, text, text_area, text_field,
+};
 
 // ---- SVG hardening ----
 
@@ -44,6 +46,142 @@ fn svg_deep_nesting_and_extreme_viewbox_are_rejected() {
 
     let huge_vb = r#"<svg xmlns="http://www.w3.org/2000/svg" width="999999" height="999999"><rect width="1" height="1"/></svg>"#;
     assert!(Icon::from_svg("huge", huge_vb).is_err());
+}
+
+#[test]
+fn svg_exponential_10x_use_bomb_is_rejected_before_usvg_in_milliseconds() {
+    // 8 levels of 10x <use> (~2.3 KB, 81 <use> tags, nesting 3) -> 10^8 expanded nodes.
+    let mut svg =
+        String::from(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs>"##);
+    svg.push_str(r##"<rect id="g0" width="1" height="1"/>"##);
+    for i in 1..=8 {
+        svg.push_str(&format!(r##"<g id="g{i}">"##));
+        for _ in 0..10 {
+            svg.push_str(&format!(r##"<use href="#g{}"/>"##, i - 1));
+        }
+        svg.push_str("</g>");
+    }
+    svg.push_str(r##"</defs><use href="#g8"/></svg>"##);
+    let t0 = std::time::Instant::now();
+    let res = Icon::from_svg("use-bomb-10e8", &svg);
+    let elapsed = t0.elapsed();
+    assert!(res.is_err(), "10^8 <use> bomb must be rejected");
+    assert!(
+        elapsed.as_millis() < 100,
+        "10^8 <use> bomb took {elapsed:?}; pre-parse guard must reject before usvg"
+    );
+}
+
+#[test]
+fn svg_namespaced_use_bypass_and_subnormal_viewbox_are_rejected() {
+    // 300x namespace-prefixed <s:use> must not bypass MAX_USE_ELEMENTS (256).
+    let mut ns_svg = String::from(
+        r##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:s="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><rect id="r" width="1" height="1"/></defs>"##,
+    );
+    for _ in 0..300 {
+        ns_svg.push_str(r##"<s:use href="#r"/>"##);
+    }
+    ns_svg.push_str("</svg>");
+    assert!(Icon::from_svg("ns-use", &ns_svg).is_err());
+
+    // Subnormal/tiny viewBox dimensions must be rejected so Icon::raster never gets Inf scale.
+    let subnormal = r#"<svg xmlns="http://www.w3.org/2000/svg" width="1e-38" height="1e-38"><rect width="1" height="1"/></svg>"#;
+    assert!(Icon::from_svg("subnormal", subnormal).is_err());
+
+    let tiny_vb = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1e-10 1e-10"><rect width="1" height="1"/></svg>"#;
+    assert!(Icon::from_svg("tiny-vb", tiny_vb).is_err());
+}
+
+#[test]
+fn valid_defs_and_use_svg_parses_and_rasterizes_cleanly() {
+    let valid_href = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+        <defs><rect id="r" x="4" y="4" width="16" height="16" fill="black"/></defs>
+        <use href="#r"/>
+    </svg>"##;
+    let icon = Icon::from_svg("valid-use", valid_href).expect("valid <defs>+<use> must parse");
+    let bmp = icon.rasterize(24, 24).expect("rasterizes");
+    assert!(bmp.rgba.chunks_exact(4).any(|px| px[3] == 255));
+
+    let valid_xlink = r##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 24 24">
+        <defs><symbol id='sym'><circle cx='12' cy='12' r='8' fill='black'/></symbol></defs>
+        <use xlink:href='#sym'/>
+    </svg>"##;
+    let icon2 =
+        Icon::from_svg("valid-xlink", valid_xlink).expect("valid xlink:href+<symbol> must parse");
+    let bmp2 = icon2.rasterize(24, 24).expect("rasterizes");
+    assert!(bmp2.rgba.chunks_exact(4).any(|px| px[3] == 255));
+}
+
+#[test]
+fn resizable_text_area_with_non_finite_or_negative_bounds_never_panics_on_drag() {
+    struct App {
+        min: f32,
+        max: f32,
+    }
+
+    for (min, max) in [
+        (f32::NAN, f32::NAN),
+        (60.0, f32::NAN),
+        (f32::NEG_INFINITY, f32::INFINITY),
+        (-100.0, -10.0),
+        (-50.0, 100.0),
+    ] {
+        let mut rt = Runtime::new(
+            App { min, max },
+            |s: &App, _: &Cx| {
+                col().child(
+                    text_area("ta")
+                        .w(200.0)
+                        .value("hello\nworld")
+                        .resizable(s.min, s.max),
+                )
+            },
+            (300.0, 300.0),
+            1.0,
+            false,
+        );
+        let _ = rt.frame();
+        if let Some(r) = rt.rect_of("ta/grip") {
+            let (x, y) = (r.x + r.w / 2.0, r.y + r.h / 2.0);
+            rt.pointer_down(x, y);
+            rt.pointer_move(x, y + 40.0);
+            rt.pointer_move(x, f32::NAN);
+            rt.pointer_move(x, f32::INFINITY);
+            rt.pointer_up(x, y + 40.0);
+        }
+        let _ = rt.frame();
+        let rect = rt.rect_of("ta").expect("text_area laid out");
+        assert!(rect.h.is_finite() && rect.h >= 0.0);
+    }
+}
+
+#[test]
+fn virtual_list_with_non_finite_estimate_renders_finitely() {
+    let mut rt = Runtime::new(
+        (),
+        |_: &(), _: &Cx| {
+            col().h(200.0).scroll_y().child(
+                list(
+                    "items",
+                    200,
+                    |i| i,
+                    |_: &(), _: &Cx, i| text(format!("row {i}")).h(24.0),
+                )
+                .estimate(|i| match i % 4 {
+                    0 => f32::INFINITY,
+                    1 => f32::NAN,
+                    2 => f32::NEG_INFINITY,
+                    _ => -10.0,
+                }),
+            )
+        },
+        (300.0, 200.0),
+        1.0,
+        false,
+    );
+    let _ = rt.frame();
+    let rect = rt.rect_of("items").expect("list laid out");
+    assert!(rect.h.is_finite() && rect.h >= 0.0);
 }
 
 // ---- Image decoding bombs (PNG / JPEG / GIF / WebP / HEIC) ----

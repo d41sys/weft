@@ -42,6 +42,8 @@ const MAX_USE_ELEMENTS: usize = 256;
 const MAX_TREE_NODES: usize = 4_096;
 /// Largest permitted intrinsic SVG viewBox/document side.
 const MAX_VIEWBOX_SIDE: f32 = 16_384.0;
+/// Smallest permitted intrinsic SVG viewBox/document side (prevents non-finite raster scale).
+const MIN_VIEWBOX_SIDE: f32 = 1e-3;
 
 /// Why an SVG was not made into an icon.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -100,23 +102,14 @@ impl Icon {
         if contains_ascii_case_insensitive(svg.as_bytes(), b"<!entity") {
             return Err(fail("XML entity declarations are not permitted".into()));
         }
-        if count_use_elements(svg.as_bytes()) > MAX_USE_ELEMENTS {
-            return Err(fail(format!(
-                "more than {MAX_USE_ELEMENTS} `<use>` elements are not permitted"
-            )));
-        }
-        if nesting(svg) > MAX_NESTING {
-            return Err(fail(format!(
-                "elements nest deeper than {MAX_NESTING} levels"
-            )));
-        }
+        validate_svg_structure(svg).map_err(&fail)?;
         let opt = options();
         let tree = usvg::Tree::from_str(svg, &opt).map_err(|e| fail(e.to_string()))?;
         let s = tree.size();
-        if !(s.width() > 0.0
-            && s.height() > 0.0
-            && s.width().is_finite()
+        if !(s.width().is_finite()
             && s.height().is_finite()
+            && s.width() >= MIN_VIEWBOX_SIDE
+            && s.height() >= MIN_VIEWBOX_SIDE
             && s.width() <= MAX_VIEWBOX_SIDE
             && s.height() <= MAX_VIEWBOX_SIDE)
         {
@@ -178,16 +171,22 @@ impl Icon {
         if width == 0 || height == 0 || width > MAX_RASTER || height > MAX_RASTER {
             return None;
         }
-        let mut pixmap = tiny_skia::Pixmap::new(width, height)?;
         let (tw, th) = self.view_size();
+        if !(tw.is_finite() && th.is_finite() && tw >= MIN_VIEWBOX_SIDE && th >= MIN_VIEWBOX_SIDE) {
+            return None;
+        }
         let s = (width as f32 / tw).min(height as f32 / th);
         // Whole when the shape is the box's: float noise must not move an edge off the grid.
         let off = |box_px: u32, extent: f32| {
             let o = (box_px as f32 - extent * s) / 2.0;
             if o.abs() < 1e-3 { 0.0 } else { o }
         };
-        let mut transform =
-            tiny_skia::Transform::from_scale(s, s).post_translate(off(width, tw), off(height, th));
+        let (off_x, off_y) = (off(width, tw), off(height, th));
+        if !(s.is_finite() && s > 0.0 && off_x.is_finite() && off_y.is_finite()) {
+            return None;
+        }
+        let mut pixmap = tiny_skia::Pixmap::new(width, height)?;
+        let mut transform = tiny_skia::Transform::from_scale(s, s).post_translate(off_x, off_y);
         if flip {
             transform = transform
                 .post_scale(-1.0, 1.0)
@@ -210,8 +209,244 @@ fn options() -> usvg::Options<'static> {
     }
 }
 
-/// The deepest nesting of elements in `src`, found without building anything.
-fn nesting(src: &str) -> usize {
+struct XmlElem {
+    children: Vec<usize>,
+    refs: Vec<String>,
+    is_defs: bool,
+    is_non_rendered: bool,
+}
+
+#[derive(Clone, Copy)]
+enum Visit {
+    Unvisited,
+    Visiting,
+    Visited { nodes: usize, depth: usize },
+}
+
+enum ExpansionError {
+    Cycle,
+    TooDeep,
+    TooManyNodes,
+}
+
+fn is_xml_ws(b: u8) -> bool {
+    matches!(b, b' ' | b'\t' | b'\r' | b'\n')
+}
+
+fn xml_local_name(name: &[u8]) -> &[u8] {
+    match name.iter().rposition(|&c| c == b':') {
+        Some(p) => &name[p + 1..],
+        None => name,
+    }
+}
+
+fn is_use_tag(tag_name: &[u8]) -> bool {
+    xml_local_name(tag_name).eq_ignore_ascii_case(b"use")
+}
+
+fn skip_declaration(b: &[u8], mut i: usize) -> usize {
+    let mut in_bracket = false;
+    let mut quote = 0u8;
+    while i < b.len() {
+        let c = b[i];
+        if quote != 0 {
+            if c == quote {
+                quote = 0;
+            }
+        } else if c == b'"' || c == b'\'' {
+            quote = c;
+        } else if !in_bracket && c == b'[' {
+            in_bracket = true;
+        } else if in_bracket && c == b']' {
+            in_bracket = false;
+        } else if !in_bracket && c == b'>' {
+            return i + 1;
+        }
+        i += 1;
+    }
+    b.len()
+}
+
+fn unescape_xml_attr(raw: &str) -> String {
+    if !raw.contains('&') {
+        return raw.to_string();
+    }
+    let mut out = String::with_capacity(raw.len());
+    let mut rest = raw;
+    while let Some(amp) = rest.find('&') {
+        out.push_str(&rest[..amp]);
+        rest = &rest[amp + 1..];
+        let Some(semi) = rest.find(';') else {
+            out.push('&');
+            break;
+        };
+        let entity = &rest[..semi];
+        let decoded = match entity {
+            "amp" => Some('&'),
+            "lt" => Some('<'),
+            "gt" => Some('>'),
+            "quot" => Some('"'),
+            "apos" => Some('\''),
+            _ if entity.starts_with("#x") || entity.starts_with("#X") => {
+                u32::from_str_radix(&entity[2..], 16)
+                    .ok()
+                    .and_then(char::from_u32)
+            }
+            _ if entity.starts_with('#') => {
+                entity[1..].parse::<u32>().ok().and_then(char::from_u32)
+            }
+            _ => None,
+        };
+        if let Some(ch) = decoded {
+            out.push(ch);
+            rest = &rest[semi + 1..];
+        } else {
+            out.push('&');
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+fn parse_tag_attrs(
+    attrs: &[u8],
+    is_use: bool,
+    elem_idx: usize,
+    ids: &mut HashMap<String, Vec<usize>>,
+    refs: &mut Vec<String>,
+) {
+    let mut pos = 0usize;
+    while pos < attrs.len() {
+        while pos < attrs.len() && is_xml_ws(attrs[pos]) {
+            pos += 1;
+        }
+        if pos >= attrs.len() {
+            break;
+        }
+        let name_start = pos;
+        while pos < attrs.len()
+            && !is_xml_ws(attrs[pos])
+            && attrs[pos] != b'='
+            && attrs[pos] != b'/'
+            && attrs[pos] != b'>'
+        {
+            pos += 1;
+        }
+        let attr_name = &attrs[name_start..pos];
+        if attr_name.is_empty() {
+            pos += 1;
+            continue;
+        }
+        while pos < attrs.len() && is_xml_ws(attrs[pos]) {
+            pos += 1;
+        }
+        if pos >= attrs.len() || attrs[pos] != b'=' {
+            continue;
+        }
+        pos += 1;
+        while pos < attrs.len() && is_xml_ws(attrs[pos]) {
+            pos += 1;
+        }
+        if pos >= attrs.len() {
+            break;
+        }
+        let quote = attrs[pos];
+        if quote != b'"' && quote != b'\'' {
+            continue;
+        }
+        pos += 1;
+        let val_start = pos;
+        while pos < attrs.len() && attrs[pos] != quote {
+            pos += 1;
+        }
+        let val_bytes = &attrs[val_start..pos];
+        if pos < attrs.len() {
+            pos += 1;
+        }
+        let local = xml_local_name(attr_name);
+        if local == b"id" {
+            if let Ok(raw) = std::str::from_utf8(val_bytes) {
+                let id = unescape_xml_attr(raw);
+                if !id.is_empty() {
+                    ids.entry(id).or_default().push(elem_idx);
+                }
+            }
+        } else if is_use
+            && local == b"href"
+            && let Ok(raw) = std::str::from_utf8(val_bytes)
+        {
+            let decoded = unescape_xml_attr(raw);
+            if let Some(target) = decoded.trim().strip_prefix('#')
+                && !target.is_empty()
+            {
+                refs.push(target.to_string());
+            }
+        }
+    }
+}
+
+fn eval_expansion(
+    idx: usize,
+    current_depth: usize,
+    elems: &[XmlElem],
+    ids: &HashMap<String, Vec<usize>>,
+    state: &mut [Visit],
+) -> Result<(usize, usize), ExpansionError> {
+    if current_depth >= MAX_NESTING {
+        return Err(ExpansionError::TooDeep);
+    }
+    match state[idx] {
+        Visit::Visiting => return Err(ExpansionError::Cycle),
+        Visit::Visited { nodes, depth } => {
+            if current_depth.saturating_add(depth) > MAX_NESTING {
+                return Err(ExpansionError::TooDeep);
+            }
+            return Ok((nodes, depth));
+        }
+        Visit::Unvisited => state[idx] = Visit::Visiting,
+    }
+    let mut nodes = 1usize;
+    let mut max_child_depth = 0usize;
+    for &child in &elems[idx].children {
+        if elems[child].is_non_rendered {
+            continue;
+        }
+        let (cn, cd) = eval_expansion(child, current_depth + 1, elems, ids, state)?;
+        nodes = nodes.saturating_add(cn);
+        if nodes > MAX_TREE_NODES {
+            return Err(ExpansionError::TooManyNodes);
+        }
+        max_child_depth = max_child_depth.max(cd);
+    }
+    if !elems[idx].refs.is_empty() {
+        let mut max_ref_nodes = 0usize;
+        let mut max_ref_depth = 0usize;
+        for target_id in &elems[idx].refs {
+            if let Some(targets) = ids.get(target_id) {
+                for &t in targets {
+                    let (tn, td) = eval_expansion(t, current_depth + 1, elems, ids, state)?;
+                    max_ref_nodes = max_ref_nodes.max(tn);
+                    max_ref_depth = max_ref_depth.max(td);
+                }
+            }
+        }
+        nodes = nodes.saturating_add(max_ref_nodes);
+        if nodes > MAX_TREE_NODES {
+            return Err(ExpansionError::TooManyNodes);
+        }
+        max_child_depth = max_child_depth.max(max_ref_depth);
+    }
+    let depth = 1usize.saturating_add(max_child_depth);
+    if current_depth.saturating_add(depth) > MAX_NESTING {
+        return Err(ExpansionError::TooDeep);
+    }
+    state[idx] = Visit::Visited { nodes, depth };
+    Ok((nodes, depth))
+}
+
+/// Pre-parse structural guard: bounds element nesting, `<use>` / `<prefix:use>` counts, cyclic
+/// references, and memoized expanded node count before `usvg::Tree::from_str` runs.
+fn validate_svg_structure(src: &str) -> Result<(), String> {
     let b = src.as_bytes();
     let find = |from: usize, pat: &[u8]| {
         b[from.min(b.len())..]
@@ -219,7 +454,11 @@ fn nesting(src: &str) -> usize {
             .position(|w| w == pat)
             .map_or(b.len(), |p| from + p + pat.len())
     };
-    let (mut depth, mut deepest, mut i) = (0usize, 0usize, 0usize);
+    let mut elems: Vec<XmlElem> = Vec::new();
+    let mut ids: HashMap<String, Vec<usize>> = HashMap::new();
+    let mut stack: Vec<usize> = Vec::new();
+    let mut use_count = 0usize;
+    let mut i = 0usize;
     while i < b.len() {
         if b[i] != b'<' {
             i += 1;
@@ -231,6 +470,14 @@ fn nesting(src: &str) -> usize {
         }
         if b[i..].starts_with(b"<![CDATA[") {
             i = find(i + 9, b"]]>");
+            continue;
+        }
+        if b[i..].starts_with(b"<?") {
+            i = find(i + 2, b"?>");
+            continue;
+        }
+        if b[i..].starts_with(b"<!") {
+            i = skip_declaration(b, i + 2);
             continue;
         }
         let next = b.get(i + 1).copied();
@@ -249,18 +496,76 @@ fn nesting(src: &str) -> usize {
             }
             j += 1;
         }
-        match next {
-            Some(b'/') => depth = depth.saturating_sub(1),
-            Some(b'!') | Some(b'?') => {}
-            _ if j < b.len() && b[j - 1] == b'/' => {}
-            _ => {
-                depth += 1;
-                deepest = deepest.max(depth);
+        if next == Some(b'/') {
+            stack.pop();
+            i = j.saturating_add(1);
+            continue;
+        }
+        let name_start = i + 1;
+        let mut name_end = name_start;
+        while name_end < j && !is_xml_ws(b[name_end]) && b[name_end] != b'/' && b[name_end] != b'>'
+        {
+            name_end += 1;
+        }
+        let tag_name = &b[name_start..name_end];
+        if tag_name.is_empty() {
+            i = j.saturating_add(1);
+            continue;
+        }
+        let is_use = is_use_tag(tag_name);
+        if is_use {
+            use_count += 1;
+            if use_count > MAX_USE_ELEMENTS {
+                return Err(format!(
+                    "more than {MAX_USE_ELEMENTS} `<use>` elements are not permitted"
+                ));
             }
         }
-        i = j + 1;
+        let self_closing = j < b.len() && j > i + 1 && b[j - 1] == b'/';
+        let attrs_end = if self_closing { j - 1 } else { j };
+        let attrs = if name_end < attrs_end {
+            &b[name_end..attrs_end]
+        } else {
+            &[]
+        };
+        let local = xml_local_name(tag_name);
+        let is_defs = local == b"defs";
+        let is_non_rendered = is_defs || local == b"symbol";
+        let elem_idx = elems.len();
+        let mut refs = Vec::new();
+        parse_tag_attrs(attrs, is_use, elem_idx, &mut ids, &mut refs);
+        if let Some(&parent) = stack.last() {
+            elems[parent].children.push(elem_idx);
+        }
+        elems.push(XmlElem {
+            children: Vec::new(),
+            refs,
+            is_defs,
+            is_non_rendered,
+        });
+        if !self_closing {
+            stack.push(elem_idx);
+            if stack.len() > MAX_NESTING {
+                return Err(format!("elements nest deeper than {MAX_NESTING} levels"));
+            }
+        }
+        i = j.saturating_add(1);
     }
-    deepest
+
+    let mut state = vec![Visit::Unvisited; elems.len()];
+    for idx in 0..elems.len() {
+        if elems[idx].is_defs {
+            continue;
+        }
+        eval_expansion(idx, 0, &elems, &ids, &mut state).map_err(|err| match err {
+            ExpansionError::Cycle => "cyclic `<use>` references are not permitted".into(),
+            ExpansionError::TooDeep => format!("elements nest deeper than {MAX_NESTING} levels"),
+            ExpansionError::TooManyNodes => {
+                format!("the SVG expands to more than {MAX_TREE_NODES} nodes")
+            }
+        })?;
+    }
+    Ok(())
 }
 
 fn contains_ascii_case_insensitive(haystack: &[u8], needle: &[u8]) -> bool {
@@ -270,19 +575,6 @@ fn contains_ascii_case_insensitive(haystack: &[u8], needle: &[u8]) -> bool {
     haystack
         .windows(needle.len())
         .any(|w| w.eq_ignore_ascii_case(needle))
-}
-
-fn count_use_elements(bytes: &[u8]) -> usize {
-    let mut count = 0usize;
-    for w in bytes.windows(5) {
-        if w[0] == b'<'
-            && w[1..4].eq_ignore_ascii_case(b"use")
-            && (w[4].is_ascii_whitespace() || w[4] == b'/' || w[4] == b'>')
-        {
-            count += 1;
-        }
-    }
-    count
 }
 
 fn count_tree_nodes(group: &usvg::Group, count: &mut usize) -> bool {
@@ -829,5 +1121,82 @@ pub fn named_icon(name: &str) -> Option<Icon> {
 impl From<Builtin> for Icon {
     fn from(b: Builtin) -> Icon {
         b.icon()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pre_parse_guard_rejects_exponential_use_bomb_quickly() {
+        let mut svg =
+            String::from(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs>"##);
+        svg.push_str(r##"<rect id="g0" width="1" height="1"/>"##);
+        for i in 1..=8 {
+            svg.push_str(&format!(r##"<g id="g{i}">"##));
+            for _ in 0..10 {
+                svg.push_str(&format!(r##"<use href="#g{}"/>"##, i - 1));
+            }
+            svg.push_str("</g>");
+        }
+        svg.push_str(r##"</defs><use href="#g8"/></svg>"##);
+        assert!(svg.len() < 4096);
+        let t0 = std::time::Instant::now();
+        let err = validate_svg_structure(&svg).expect_err("10^8 bomb must fail pre-parse");
+        let elapsed = t0.elapsed();
+        assert!(err.contains("nodes"), "unexpected error: {err}");
+        assert!(
+            elapsed.as_millis() < 100,
+            "pre-parse guard took too long: {elapsed:?}"
+        );
+    }
+
+    #[test]
+    fn pre_parse_guard_counts_namespaced_use_and_skips_comments_and_cdata() {
+        let mut ns_bomb = String::from(
+            r##"<svg xmlns="http://www.w3.org/2000/svg" xmlns:s="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><rect id="r" width="1" height="1"/></defs>"##,
+        );
+        for _ in 0..300 {
+            ns_bomb.push_str(r##"<s:use href="#r"/>"##);
+        }
+        ns_bomb.push_str("</svg>");
+        assert!(validate_svg_structure(&ns_bomb).is_err());
+
+        // Comments and CDATA containing `<use/>` must not count against MAX_USE_ELEMENTS.
+        let mut commented =
+            String::from(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><!--"##);
+        for _ in 0..300 {
+            commented.push_str(r##"<use href="#r"/>"##);
+        }
+        commented.push_str("--><![CDATA[");
+        for _ in 0..300 {
+            commented.push_str(r##"<s:use href="#r"/>"##);
+        }
+        commented.push_str(r##"]]><rect width="10" height="10"/></svg>"##);
+        assert!(validate_svg_structure(&commented).is_ok());
+    }
+
+    #[test]
+    fn pre_parse_guard_rejects_cycles_and_entity_obfuscated_bombs() {
+        let self_cycle = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><g id="a"><use href="#a"/></g></defs><use href="#a"/></svg>"##;
+        assert!(validate_svg_structure(self_cycle).is_err());
+
+        let mutual_cycle = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><g id="a"><use xlink:href="#b"/></g><g id="b"><use href="#a"/></g></defs><use href="#a"/></svg>"##;
+        assert!(validate_svg_structure(mutual_cycle).is_err());
+
+        // Entity-obfuscated `#g{k}` in href still triggers the expansion guard.
+        let mut obf =
+            String::from(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs>"##);
+        obf.push_str(r##"<rect id="g0" width="1" height="1"/>"##);
+        for i in 1..=6 {
+            obf.push_str(&format!(r##"<g id="g{i}">"##));
+            for _ in 0..10 {
+                obf.push_str(&format!(r##"<use href="&#35;g{}"/>"##, i - 1));
+            }
+            obf.push_str("</g>");
+        }
+        obf.push_str(r##"</defs><use href="&#x23;g6"/></svg>"##);
+        assert!(validate_svg_structure(&obf).is_err());
     }
 }
