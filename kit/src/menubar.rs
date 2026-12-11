@@ -118,23 +118,23 @@ impl<S: 'static> Menubar<S> {
         let count = self.menus.len();
         let base = self.key.as_str().to_string();
 
-        // The menus sit as far in from the bar's ends as from its top and bottom, their corners
-        // concentric with the bar's.
-        let bar_h = 34.0;
-        let nest = Inset::fit(bar_h, t.radii.medium, ButtonSize::Compact.height());
-        let mut bar = card_frame(
+        // The menus sit the kit's one inset in from the bar on every side and as far apart, the
+        // bar's corners their radius plus the inset.
+        let nest = Inset::of(t);
+        let bar = card_frame(
             t,
             CardStyle::Panel,
             row()
                 .key(self.key.clone())
                 .role(Role::Toolbar)
                 .label("Menu bar")
-                .h(bar_h)
+                .h(nest.frame(ButtonSize::Compact.height()))
                 .shrink(0.0)
                 .align(Align::Center)
-                .gap(2.0)
+                .gap(nest.pad(1.0))
                 .pad_xy(nest.pad(1.0), 0.0),
         );
+        let mut bar = bar.radius(nest.outer());
 
         for (i, entry) in self.menus.into_iter().enumerate() {
             let is_open = self.open == Some(i);

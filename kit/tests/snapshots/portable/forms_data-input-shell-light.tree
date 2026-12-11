@@ -222,7 +222,7 @@ generic @0,0,1100,900
         text @316.31,329,742.69,18 t="InputSize::action() is the button size that fits inside a shell of that size."
        generic @301,351,758,36
         text @301,351,7.31,36 t="•"
-        text @316.31,351,742.69,36 t="The shell nests its buttons by InputSize::inset(): as far from the end as from the top and the bottom, their corners concentric with the frame's."
+        text @316.31,351,742.69,36 t="The shell nests its buttons by Inset::of(): as far from the end as from the top and the bottom, and the frame's corners are their radius plus that gap."
       generic #input-shell-custom:code @301,399,758,36
        button #input-shell-custom:code:header @301,399,758,36 lb="Code" tab
         image #input-shell-custom:code:header:chevron @313,410,14,14 deco

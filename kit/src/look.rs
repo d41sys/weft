@@ -68,14 +68,15 @@ pub(crate) fn overlay_border(t: &Theme) -> Color {
     }
 }
 
-/// The corner of every floating surface: rounder than the controls under it, so what sits
-/// inside at a small inset still has room to curve with it.
+/// The corner of every floating surface: a menu panel's, a popover's, a picker's. It is the
+/// frame of the kit's one inset ([`Inset::of`]), so the rows a menu holds at that inset are
+/// concentric with it, and a floating surface rounds like a field or a bar.
 pub(crate) fn overlay_radius(t: &Theme) -> f32 {
-    t.radii.large
+    Inset::of(t).outer()
 }
 
 /// Applies the canonical floating overlay surface (`c.raised`, theme overlay border,
-/// `radii.large`, and standard popover enter/exit transitions). What sits inside takes its
+/// [`overlay_radius`], and standard popover enter/exit transitions). What sits inside takes its
 /// corners from the surface's by [`Inset`].
 pub(crate) fn overlay_surface<S>(t: &Theme, el: El<S>) -> El<S> {
     el.fill(t.colors.raised)
@@ -174,9 +175,13 @@ pub(crate) fn expand_row<S>(row: El<S>, unfold: Option<f32>) -> El<S> {
 
 /// The one rule for a button, pill or cell nested in a framed container (a field's trailing
 /// button, a segment in its track, a menu in its bar, a send button in its composer): it sits
-/// [`Inset::gap`] px in from the frame's outer edge on every side it is near (top, bottom,
-/// start and end), and its corners are [`Inset::radius`], `Radii::nested(frame radius, gap)`,
-/// so the two curves share a centre.
+/// [`Inset::gap`] px in from the frame's outer edge, its line included, on every side it is
+/// near (top, bottom, start and end), and the frame's corners are the nested element's
+/// [`Inset::radius`] plus that gap ([`Inset::outer`]), so the two curves share a centre and the
+/// inner one keeps a real radius.
+///
+/// The kit nests at one gap, [`Inset::GAP`], everywhere: a frame takes its radius and its
+/// height from what it holds ([`Inset::of`], [`Inset::around`]), never the other way round.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Inset {
     /// From the frame's outer edge, its line included, to the nested element, on every side.
@@ -186,22 +191,56 @@ pub struct Inset {
 }
 
 impl Inset {
-    /// An element `inner` px high, centred in a frame `frame` px high whose corners are
-    /// `frame_r`: the gap is the room left above (and below) it.
-    pub fn fit(frame: f32, frame_r: f32, inner: f32) -> Inset {
-        Inset::at(frame_r, ((frame - inner) / 2.0).max(0.0))
+    /// The gap of every nested bar, track, group and field: from the frame's outer edge, its
+    /// line included, to what it holds.
+    pub const GAP: f32 = 4.0;
+
+    /// The kit's nesting: a box rounded by the theme's small radius, [`Inset::GAP`] in from a
+    /// frame rounded by [`Inset::outer`].
+    pub fn of(t: &Theme) -> Inset {
+        Inset::around(t.radii.small)
     }
 
-    /// An element `gap` px in from the edge of a frame whose corners are `frame_r`.
-    pub fn at(frame_r: f32, gap: f32) -> Inset {
+    /// A box rounded by `radius` (half its height for a pill), [`Inset::GAP`] in from its frame.
+    pub const fn around(radius: f32) -> Inset {
         Inset {
-            gap,
-            radius: weft::Radii::nested(frame_r, gap),
+            gap: Inset::GAP,
+            radius,
         }
     }
 
+    /// A box `gap` px in from a frame whose corners something else fixes (an overlay's
+    /// surface): the frame's radius less the gap, so the two stay concentric. Prefer
+    /// [`Inset::of`], which keeps the inner radius real.
+    pub fn at(frame_r: f32, gap: f32) -> Inset {
+        Inset {
+            gap,
+            radius: (frame_r - gap).max(0.0),
+        }
+    }
+
+    /// The corner radius of the frame: the nested element's plus the gap. A square element
+    /// (a theme with no rounding) sits in a square frame.
+    pub fn outer(self) -> f32 {
+        if self.radius > 0.0 {
+            self.radius + self.gap
+        } else {
+            0.0
+        }
+    }
+
+    /// The height of a frame that holds an element `inner` px high.
+    pub fn frame(self, inner: f32) -> f32 {
+        inner + 2.0 * self.gap
+    }
+
+    /// The height of what fills a frame `frame` px high.
+    pub fn inner(self, frame: f32) -> f32 {
+        (frame - 2.0 * self.gap).max(0.0)
+    }
+
     /// The padding a frame with a `line` px line puts inside it, so what it holds sits at the
-    /// gap.
+    /// gap; nested siblings sit this far apart, so the room round each is the same.
     pub fn pad(self, line: f32) -> f32 {
         (self.gap - line).max(0.0)
     }

@@ -215,13 +215,14 @@ generic @0,0,1100,900
          generic @344,268,706,70
           generic @344,268,706,32
            generic @344,268,530,32
-            textbox #find-bar-editor:find @354,269,419.85,30 lb="Find" v="total" ph="Find…" sel=[5,5] caret=5 tab sc=0,0,0,0 end
-            button #find-bar-editor:case @777.85,272,30.05,24 lb="Match case" ck=false tab
-             text @785.85,277,14.05,14 t="Aa"
-            button #find-bar-editor:word @811.89,272,29.05,24 lb="Whole word" ck=false tab
-             text @819.89,277,13.05,14 t="ab"
-            button #find-bar-editor:regex @844.94,272,25.06,24 lb="Use regex" ck=false tab
-             text @852.94,277,9.06,14 t=".*"
+            textbox #find-bar-editor:find @354,269,421.85,30 lb="Find" v="total" ph="Find…" sel=[5,5] caret=5 tab sc=0,0,0,0 end
+            generic @779.85,272,90.15,24
+             button #find-bar-editor:case @779.85,272,30.05,24 lb="Match case" ck=false tab
+              text @787.85,277,14.05,14 t="Aa"
+             button #find-bar-editor:word @812.89,272,29.05,24 lb="Whole word" ck=false tab
+              text @820.89,277,13.05,14 t="ab"
+             button #find-bar-editor:regex @844.94,272,25.06,24 lb="Use regex" ck=false tab
+              text @852.94,277,9.06,14 t=".*"
            text @880,277,68,14 t="1 of 3"
            button #find-bar-editor:prev @954,270,28,28 lb="Previous match" tab
             image @961,277,14,14 deco

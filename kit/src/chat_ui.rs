@@ -706,7 +706,8 @@ impl<S: 'static> EmojiPicker<S> {
             })
             .w_full();
 
-        let pad = if framed { t.spacing.s3 } else { t.spacing.s2 };
+        // In a dropdown's panel the panel pads it, as much as the frame does here.
+        let pad = if framed { t.spacing.s3 } else { 0.0 };
         let grid_w = EMOJI_COLUMNS as f32 * (EMOJI_CELL + EMOJI_GAP) - EMOJI_GAP;
         let body = col()
             .key(self.key)

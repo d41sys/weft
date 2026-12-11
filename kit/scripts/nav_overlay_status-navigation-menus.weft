@@ -85,6 +85,11 @@ key F10 shift
 settle
 expect-a11y context-menu-file:menu role = menu
 snapshot nav_overlay_status-context-menu-open-light
+dark on
+settle
+snapshot nav_overlay_status-context-menu-open-dark
+dark off
+settle
 press context-menu-file:menu:2
 settle
 expect-missing context-menu-file:menu

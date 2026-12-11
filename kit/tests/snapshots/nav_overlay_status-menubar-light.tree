@@ -164,8 +164,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,370
-    generic #page-menubar @280,68,800,354
+   generic @272,60,816,372
+    generic #page-menubar @280,68,800,356
      generic @280,68,800,92
       heading @280,68,800,34 t="Menubar"
       text @280,110,800,22 t="A horizontal desktop application menu bar (File, Edit, View, Help) whose menus are lists of MenuOptions."
@@ -173,28 +173,28 @@ generic @0,0,1100,900
        generic @280,140,75.3,20
         text @289,143.5,57.3,13 t="Navigation"
        text @363.3,142,115.6,16 t="weft_kit::Menubar"
-     generic #menubar-basic @280,184,800,238
+     generic #menubar-basic @280,184,800,240
       generic @301,205,758,42
        heading @301,205,758,22 t="Application menus"
        text @301,229,758,18 t="Once a menu is open, the pointer or Left and Right move between them."
-      generic @301,259,758,64
-       generic @301,259,758,64
-        toolbar #menubar-app @301,259,758,34 lb="Menu bar"
-         button #menubar-app:m:0 @304,262,37.71,28 lb="File" tab
-          text @312,268,21.71,16 t="File"
-         button #menubar-app:m:1 @343.71,262,40.09,28 lb="Edit" tab
-          text @351.71,268,24.09,16 t="Edit"
-         button #menubar-app:m:2 @385.8,262,46.02,28 lb="View" tab
-          text @393.8,268,30.02,16 t="View"
-         button #menubar-app:m:3 @433.82,262,44.7,28 lb="Help" tab
-          text @441.82,268,28.7,16 t="Help"
-        text #menubar-note @301,305,758,18 t="Ran Save"
-      generic @301,335,758,18
-       generic @301,335,758,18
-        text @301,335,6.06,18 t="•"
-        text @315.06,335,743.94,18 t="Each title is keyed <key>:m:<n> and its menu <key>:list:<n>."
-      generic #menubar-basic:code @301,365,758,36
-       button #menubar-basic:code:header @301,365,758,36 lb="Code" tab
-        image #menubar-basic:code:header:chevron @313,376,14,14 deco
-        text @335,375,712,16 t="Code"
-       generic #menubar-basic:code:wrap @301,401,758,0
+      generic @301,259,758,66
+       generic @301,259,758,66
+        toolbar #menubar-app @301,259,758,36 lb="Menu bar"
+         button #menubar-app:m:0 @305,263,37.71,28 lb="File" tab
+          text @313,269,21.71,16 t="File"
+         button #menubar-app:m:1 @345.71,263,40.09,28 lb="Edit" tab
+          text @353.71,269,24.09,16 t="Edit"
+         button #menubar-app:m:2 @388.8,263,46.02,28 lb="View" tab
+          text @396.8,269,30.02,16 t="View"
+         button #menubar-app:m:3 @437.82,263,44.7,28 lb="Help" tab
+          text @445.82,269,28.7,16 t="Help"
+        text #menubar-note @301,307,758,18 t="Ran Save"
+      generic @301,337,758,18
+       generic @301,337,758,18
+        text @301,337,6.06,18 t="•"
+        text @315.06,337,743.94,18 t="Each title is keyed <key>:m:<n> and its menu <key>:list:<n>."
+      generic #menubar-basic:code @301,367,758,36
+       button #menubar-basic:code:header @301,367,758,36 lb="Code" tab
+        image #menubar-basic:code:header:chevron @313,378,14,14 deco
+        text @335,377,712,16 t="Code"
+       generic #menubar-basic:code:wrap @301,403,758,0

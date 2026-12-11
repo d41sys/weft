@@ -168,7 +168,7 @@ generic @0,0,1100,900 hov
     generic #page-navigation-rail @280,68,800,1160
      generic @280,68,800,92
       heading @280,68,800,34 t="NavigationRail"
-      text @280,110,800,22 t="A vertical rail of destinations as rounded tiles with a sliding mark, or a compact 44 px strip of icons."
+      text @280,110,800,22 t="A vertical rail of destinations as rounded tiles with a sliding mark, or a compact 40 px strip of icons."
       generic @280,140,800,20
        generic @280,140,75.3,20
         text @289,143.5,57.3,13 t="Navigation"
@@ -221,36 +221,36 @@ generic @0,0,1100,900 hov
        heading @301,775,758,22 t="Compact, with bottom items"
       generic @301,809,758,320
        generic @301,809,758,320
-        navigation #navigation-rail-ide @301,809,44,320 lb="Activity bar"
-         generic @302,816,42,148
-          generic @302,816,42,34
-           generic @302,823,2.5,20
-           link #navigation-rail-ide:r:files @307,817,32,32 lb="Explorer" tab
-            generic @307,817,32,32
-            image @316,826,14,14 deco
-          generic @302,854,42,34
-           link #navigation-rail-ide:r:git @307,855,32,32 lb="Source control, 4" tab
-            image @316,864,14,14 deco
-            generic @324,849,20,20
-             generic @326,851,16,16
-              text @330.59,853,6.83,12 t="4"
-          generic @302,892,42,34
-           link #navigation-rail-ide:r:search @307,893,32,32 lb="Search" tab
-            image @316,902,14,14 deco
-          generic @302,930,42,34
-           link #navigation-rail-ide:r:run @307,931,32,32 lb="Run and debug" tab
-            image @316,940,14,14 deco
-         generic @302,970,42,112
-         generic @302,1088,42,34
-          generic @302,1088,42,34
-           link #navigation-rail-ide:r:prefs @307,1089,32,32 lb="Settings" tab
-            image @316,1098,14,14 deco
-        generic @357,809,702,320
-         text @378,830,660,18 t="The files panel"
+        navigation #navigation-rail-ide @301,809,40,320 lb="Activity bar"
+         generic @302,813,38,145
+          generic @302,813,38,34
+           generic @302,820,2.5,20
+           link #navigation-rail-ide:r:files @305,814,32,32 lb="Explorer" tab
+            generic @305,814,32,32
+            image @314,823,14,14 deco
+          generic @302,850,38,34
+           link #navigation-rail-ide:r:git @305,851,32,32 lb="Source control, 4" tab
+            image @314,860,14,14 deco
+            generic @322,845,20,20
+             generic @324,847,16,16
+              text @328.59,849,6.83,12 t="4"
+          generic @302,887,38,34
+           link #navigation-rail-ide:r:search @305,888,32,32 lb="Search" tab
+            image @314,897,14,14 deco
+          generic @302,924,38,34
+           link #navigation-rail-ide:r:run @305,925,32,32 lb="Run and debug" tab
+            image @314,934,14,14 deco
+         generic @302,964,38,121
+         generic @302,1091,38,34
+          generic @302,1091,38,34
+           link #navigation-rail-ide:r:prefs @305,1092,32,32 lb="Settings" tab
+            image @314,1101,14,14 deco
+        generic @353,809,706,320
+         text @374,830,664,18 t="The files panel"
       generic @301,1141,758,18
        generic @301,1141,758,18
         text @301,1141,6.06,18 t="•"
-        text @315.06,1141,743.94,18 t="Compact is a 44 px strip of icons; their names are kept for tools."
+        text @315.06,1141,743.94,18 t="Compact is a 40 px strip of icons; their names are kept for tools."
       generic #navigation-rail-compact:code @301,1171,758,36
        button #navigation-rail-compact:code:header @301,1171,758,36 lb="Code" tab
         image #navigation-rail-compact:code:header:chevron @313,1182,14,14 deco

@@ -211,16 +211,17 @@ generic @0,0,1100,900
        generic @301,259,758,66
         search #search-bar-cities @301,259,420,36 lb="Search cities"
          image @313,269.5,15,15 deco
-         textbox #search-bar-cities:input @332,260,226.98,34 lb="Search cities" v="lin" ph="Search cities…" sel=[3,3] caret=3 foc tab sc=0,0,0,0 end
-         text @562.98,270,21.42,14 t="1 / 3"
-         button #search-bar-cities:clear @588.4,263,28,28 lb="Clear search" tab
-          image @595.4,270,14,14 deco
-         button #search-bar-cities:case @620.4,263,32.6,28 lb="Match case" ck=false tab
-          text @628.4,269,16.6,16 t="Aa"
-         button #search-bar-cities:prev @657,263,28,28 lb="Previous match" tab
-          image @664,270,14,14 deco
-         button #search-bar-cities:next @689,263,28,28 lb="Next match" tab
-          image @696,270,14,14 deco
+         textbox #search-bar-cities:input @332,260,229.98,34 lb="Search cities" v="lin" ph="Search cities…" sel=[3,3] caret=3 foc tab sc=0,0,0,0 end
+         text @565.98,270,21.42,14 t="1 / 3"
+         generic @591.4,263,125.6,28
+          button #search-bar-cities:clear @591.4,263,28,28 lb="Clear search" tab
+           image @598.4,270,14,14 deco
+          button #search-bar-cities:case @622.4,263,32.6,28 lb="Match case" ck=false tab
+           text @630.4,269,16.6,16 t="Aa"
+          button #search-bar-cities:prev @658,263,28,28 lb="Previous match" tab
+           image @665,270,14,14 deco
+          button #search-bar-cities:next @689,263,28,28 lb="Next match" tab
+           image @696,270,14,14 deco
         text #search-bar-readout @301,307,758,18 t="Berlin · Dublin · Lisbon"
       generic @301,337,758,40
        generic @301,337,758,18

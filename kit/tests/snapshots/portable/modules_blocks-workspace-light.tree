@@ -349,16 +349,16 @@ generic @0,0,1100,900
                  generic @939,415,94,16
                   text @939,415,24.53,16 t="Ada"
           contentinfo @302,668,756,28
-           generic @305,671,61.59,22
-            generic @305,671,61.59,22
-             status @311,676,12,12 lb="Success"
-              generic @311,676,12,12
-               generic @314,679,6,6
-             text @328,674,32.59,16 t="Ready"
-           generic @366.59,682,644.15,0
-           generic @1010.74,671,44.26,22
-            generic @1010.74,671,44.26,22
-             text @1016.74,674,32.26,16 t="3 tabs"
+           generic @306,672,61.59,20
+            generic @306,672,61.59,20
+             status @312,676,12,12 lb="Success"
+              generic @312,676,12,12
+               generic @315,679,6,6
+             text @329,674,32.59,16 t="Ready"
+           generic @367.59,682,642.15,0
+           generic @1009.74,672,44.26,20
+            generic @1009.74,672,44.26,20
+             text @1015.74,674,32.26,16 t="3 tabs"
         text #workspace-active @301,705,758,18 t="Open: plan.md"
       generic @301,735,758,62
        generic @301,735,758,18

@@ -145,14 +145,14 @@ impl<S: 'static> SegmentTrack<S> {
         let c = &t.colors;
         let key = self.key.as_str().to_string();
         let count = self.segments.len();
-        // One look for every strip of segments: a 4 px inset (a 3 px rim inside a 1 px line), a
-        // 1 px gap between the segments, and segments whose corners are concentric with the
-        // track's.
+        // One look for every strip of segments: the kit's one inset (a 3 px rim inside a 1 px
+        // line), a 1 px gap between the segments, and a track whose corners are the segments'
+        // radius plus the inset.
         let gap = 1.0;
-        let track_r = t.radii.medium;
-        let nest = Inset::at(track_r, 4.0);
+        let nest = Inset::of(t);
+        let track_r = nest.outer();
         let pad = nest.pad(1.0);
-        let cell_h = self.size.height() - 2.0 * pad - 2.0;
+        let cell_h = nest.inner(self.size.height());
         let pill_fill = if t.scheme.is_dark() {
             c.overlay
         } else {

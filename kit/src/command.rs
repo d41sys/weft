@@ -9,7 +9,9 @@ use weft::{
 
 use crate::card::{CardStyle, card_frame};
 use crate::divider::Divider;
-use crate::look::{Action, Handler, dialog_enter, dialog_exit, overlay_border, scrim_for};
+use crate::look::{
+    Action, Handler, Inset, dialog_enter, dialog_exit, overlay_border, overlay_radius, scrim_for,
+};
 use crate::option_row::{OptionHeading, OptionRow, menu_inset};
 
 /// State for a [`Command`] box or [`CommandPalette`].
@@ -369,6 +371,7 @@ impl<S: 'static> Command<S> {
                             .highlighted(is_active)
                             .lead_slot(any_icon)
                             .focusable(true)
+                            .in_menu(true)
                             .disabled(item.disabled);
                     if let Some(g) = item.icon {
                         opt = opt.icon(g);
@@ -386,7 +389,8 @@ impl<S: 'static> Command<S> {
             }
         }
 
-        let mut card = card_frame(t, CardStyle::Raised, col());
+        // The card holds its rows at the kit's one inset, so it rounds by the inset's frame.
+        let mut card = card_frame(t, CardStyle::Raised, col()).radius(Inset::of(t).outer());
         if focused {
             card = card.border(1.0, c.accent);
         } else if self.floating {
@@ -462,7 +466,7 @@ impl<S: 'static> CommandPalette<S> {
             .modal()
             .w(self.width)
             .max_w((w - 32.0).max(200.0))
-            .radius(t.radii.large)
+            .radius(overlay_radius(t))
             .initial_focus(search_key)
             .enter(dialog_enter(t))
             .exit(dialog_exit(t))

@@ -3339,7 +3339,7 @@ fn every_expandable_moves_with_the_one_expand_motion() {
 /// boxes in the frame (a dot, a caret), each written as its builder chain from `el()` / `row()`
 /// / `col()` to its radius, without white space. Every other `.radius(` / `.radius_corners(` in
 /// them is an inner box: it is `0.0` (square, under the frame's clip, which core keeps
-/// concentric), a `Radii::nested(` call, a name bound to one, or the `.radius` of an `Inset`.
+/// concentric), a name bound to an `Inset`'s radius, or the `.radius` of an `Inset`.
 type Nesting = (
     &'static str,
     &'static [&'static str],
@@ -3347,16 +3347,16 @@ type Nesting = (
 );
 const NESTING_BUILDERS: &[Nesting] = &[
     ("src/segment_track.rs", &["track_r"], &[]),
-    ("src/toggle.rs", &["t.radii.medium"], &[]),
+    ("src/toggle.rs", &["nest.outer()"], &[]),
     ("src/button.rs", &["self.size.radius(t)"], &[]),
     ("src/split_button.rs", &["self.size.radius(t)"], &[]),
-    ("src/action_bar.rs", &["t.radii.pill"], &[]),
-    ("src/menubar.rs", &[], &[]),
-    ("src/toolbar.rs", &["t.radii.medium"], &[]),
-    ("src/status_bar.rs", &[], &[]),
-    ("src/input_shell.rs", &["t.radii.medium"], &[]),
+    ("src/action_bar.rs", &["nest.outer()"], &[]),
+    ("src/menubar.rs", &["nest.outer()"], &[]),
+    ("src/toolbar.rs", &["nest.outer()"], &[]),
+    ("src/status_bar.rs", &["nest.outer()"], &[]),
+    ("src/input_shell.rs", &["nest.outer()"], &[]),
     ("src/tag_input.rs", &[], &[]),
-    ("src/composer.rs", &["t.radii.large"], &[]),
+    ("src/composer.rs", &["nest.outer()"], &[]),
     (
         "src/dock.rs",
         &["dock_r"],
@@ -3372,20 +3372,17 @@ const NESTING_BUILDERS: &[Nesting] = &[
     ),
 ];
 
+/// The calls that make an [`Inset`](weft_kit::foundations::Inset).
+const INSET_CALLS: [&str; 3] = ["Inset::of(", "Inset::around(", "Inset::at("];
+
 /// The names bound to an [`Inset`](weft_kit::foundations::Inset) in `code`
-/// (`let nest = Inset::fit(`, `let nest = size.inset(t);`), whose `.radius` is the radius of
-/// what the frame holds.
+/// (`let nest = Inset::of(t);`), whose `.radius` is the radius of what the frame holds.
 fn inset_names(code: &str) -> Vec<&str> {
-    [
-        "Inset::fit(",
-        "Inset::at(",
-        "self.size.inset(t)",
-        "size.inset(t)",
-    ]
-    .iter()
-    .flat_map(|call| code.match_indices(call).map(|(at, _)| at))
-    .filter_map(|at| let_name(code, at))
-    .collect()
+    INSET_CALLS
+        .iter()
+        .flat_map(|call| code.match_indices(call).map(|(at, _)| at))
+        .filter_map(|at| let_name(code, at))
+        .collect()
 }
 
 /// The builder chain in `code` that ends with the radius call at `at` taking `arg`: from the
@@ -3414,19 +3411,6 @@ fn let_name(code: &str, rhs_at: usize) -> Option<&str> {
     (!name.is_empty() && head.ends_with("let")).then_some(name)
 }
 
-/// The names bound to a `Radii::nested(` call or an `Inset`'s radius in `code`
-/// (`let cell_r = weft::Radii::nested(`, `let r = Inset::at(outer, gap).radius;`).
-fn nested_names(code: &str) -> Vec<&str> {
-    ["Radii::nested(", "Inset::at(", "Inset::fit("]
-        .iter()
-        .flat_map(|call| code.match_indices(call).map(|(at, _)| at))
-        .filter_map(|at| {
-            let at = code[..at].strip_suffix("weft::").map_or(at, str::len);
-            let_name(code, at)
-        })
-        .collect()
-}
-
 /// The places `word` is in `s` as a whole word.
 fn word_at<'a>(s: &'a str, word: &'a str) -> impl Iterator<Item = usize> + 'a {
     s.match_indices(word).map(|(i, _)| i).filter(move |&i| {
@@ -3452,7 +3436,7 @@ fn subtracts(rest: &str) -> bool {
 
 /// The radius of an inner box worked out by hand from an outer one (`t.radii.medium - 1.0`,
 /// `self.size.radius(t) - line`, or `let r = t.radii.medium;` and later `r - 1.0`) instead of
-/// through `Radii::nested`.
+/// through `Inset`.
 fn hand_nested_radius(code: &str) -> Vec<usize> {
     let mut hits = Vec::new();
     let mut aliases = Vec::new();
@@ -3505,18 +3489,25 @@ fn nested_boxes_take_their_radius_from_the_inset_rule() {
     assert!(
         by_hand.is_empty(),
         "an inner radius worked out from an outer one by hand; use foundations::Inset \
-         (Inset::at(outer_r, gap).radius): {by_hand:?}"
+         (Inset::of(t), whose outer() rounds the frame): {by_hand:?}"
     );
 
     let mut loose = Vec::new();
     for &(rel, outer, marks) in NESTING_BUILDERS {
         let code = strip_comments_and_tests(&std::fs::read_to_string(manifest.join(rel)).unwrap());
-        let nested = nested_names(&code);
         let insets = inset_names(&code);
+        // A frame that holds the kit's one inset takes its corners from what it holds
+        // (`nest.outer()`), never from a theme radius the inset would be cut from.
+        let one_inset = code.contains("Inset::of(") || code.contains("Inset::around(");
         for frame in outer {
             assert!(
                 code.contains(&format!(".radius({frame})")),
                 "{rel} no longer rounds a frame with {frame}; update NESTING_BUILDERS"
+            );
+            assert!(
+                !(one_inset && frame.contains("radii.")),
+                "{rel} rounds a frame that holds Inset::of by {frame}; round it by the inset's \
+                 outer() (outer radius = inner radius + gap)"
             );
         }
         let mut seen = Vec::new();
@@ -3526,11 +3517,7 @@ fn nested_boxes_take_their_radius_from_the_inset_rule() {
                     .unwrap_or_default()
                     .trim();
                 let by_rule = insets.iter().any(|n| arg == format!("{n}.radius"));
-                if by_rule
-                    || arg.contains("Radii::nested(")
-                    || arg.contains("Inset::")
-                    || outer.contains(&arg)
-                {
+                if by_rule || arg.contains("Inset::") || outer.contains(&arg) {
                     continue;
                 }
                 let chain = radius_chain(&code, at, call, arg);
@@ -3539,7 +3526,7 @@ fn nested_boxes_take_their_radius_from_the_inset_rule() {
                     continue;
                 }
                 let mut rest = blank_word(arg, "0.0");
-                for name in &nested {
+                for name in &insets {
                     rest = blank_word(&rest, name);
                 }
                 if rest.contains(|c: char| c.is_ascii_digit())
@@ -3563,8 +3550,8 @@ fn nested_boxes_take_their_radius_from_the_inset_rule() {
     assert!(
         loose.is_empty(),
         "a box inside a rounded frame must be concentric with it: take the radius of \
-         foundations::Inset (Inset::at(frame_r, gap).radius), or stay square under the frame's \
-         clip: {loose:?}"
+         foundations::Inset (Inset::of(t).radius, the frame rounded by its outer()), or stay \
+         square under the frame's clip: {loose:?}"
     );
 }
 
@@ -3581,7 +3568,7 @@ fn the_static_nesting_scan_catches_the_old_mistakes() {
     );
     assert!(hand_nested_radius("fn radius(t: &Theme) -> f32 { t.radii.small }").is_empty());
     assert_eq!(
-        nested_names("let cell_r = weft::Radii::nested(track_r, pad + 1.0);"),
+        inset_names("let cell_r = Inset::at(track_r, pad + 1.0).radius;"),
         ["cell_r"]
     );
     assert!(word_at("[r, 0.0]", "r").next().is_some() && word_at("track_r", "r").next().is_none());
@@ -3593,10 +3580,7 @@ fn the_static_nesting_scan_catches_the_old_mistakes() {
     assert!(hand_nested_radius("let r = t.radii.medium;\nlet x = w - r;").is_empty());
     // A bound name is blanked only where it is a whole word.
     assert_eq!(blank_word("[r, cell_r]", "r"), "[ , cell_r]");
-    assert_eq!(
-        nested_names("let mut cell_r = Radii::nested(track_r, 2.0);"),
-        ["cell_r"]
-    );
+    assert_eq!(inset_names("let mut nest = Inset::of(t);"), ["nest"]);
 }
 
 /// The corner radius drawn for the box at `rect` (its fill, or its line when it has no fill).
@@ -3627,36 +3611,57 @@ enum Side {
     End,
 }
 
-/// Every button, pill or cell nested in a framed container sits as far in from the frame on
-/// each side it is near (top, bottom, start, end), and its corners are the frame's less that
-/// gap (`Radii::nested`), so the two curves share a centre: the one inset rule
-/// (`weft_kit::foundations::Inset`), measured on what is drawn.
+/// What a case of the nesting test holds the nested element to.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Nest {
+    /// The kit's one inset: [`Inset::GAP`](weft_kit::foundations::Inset::GAP) on every side it
+    /// is near, and the frame's radius its radius plus the gap.
+    One,
+    /// The one inset around a box that draws nothing (a chevron's): the gaps only.
+    Bare,
+    /// A frame whose radius something else fixes (a split button's halves inside its line): one
+    /// gap on every side, the frame's radius its radius plus it.
+    Fixed,
+}
+
+/// Every button, pill or cell nested in a framed container sits the kit's one inset
+/// (`Inset::GAP`) in from the frame on each side it is near (top, bottom, start, end), the same
+/// in every component, and the frame's corners are its corners plus that gap, so the two curves
+/// share a centre and the inner one keeps a real radius: measured on what is drawn.
 #[test]
 fn nested_controls_sit_at_one_inset_with_concentric_corners() {
     use Side::{Bottom, End, Start, Top};
     use weft::row;
+    use weft_kit::foundations::Inset;
     use weft_kit::{
-        ActionBar, ActionBarItem, Breadcrumb, Button, ButtonVariant, ColorInput, Composer,
-        DateField, DateValue, Dock, DockItem, InputShell, InputSize, MenuOption, Menubar,
-        MenubarMenu, MultiSelect, MultiSelectLabels, MultiSelectOption, NumberInput, SearchBar,
-        Segment, SegmentTrack, SplitButton, Spoiler, StatusBar, StatusBarItem, TagInput, TimeField,
-        TimeValue, Toolbar, ToolbarItem,
+        ActionBar, ActionBarItem, Breadcrumb, Button, ButtonSize, ButtonVariant, ColorInput,
+        Combobox, Composer, DateField, DateValue, Dock, DockItem, InputShell, InputSize,
+        MenuOption, Menubar, MenubarMenu, MultiSelect, MultiSelectLabels, MultiSelectOption,
+        NumberInput, SearchBar, Segment, SegmentTrack, Select, SplitButton, Spoiler, StatusBar,
+        StatusBarItem, TagInput, TimeField, TimeValue, Toolbar, ToolbarItem,
     };
 
-    fn view(_: &(), cx: &Cx) -> El<()> {
-        let line = |child: El<()>| row().child(child);
+    fn view(size: &InputSize, cx: &Cx) -> El<InputSize> {
+        let size = *size;
+        let bsize = match size {
+            InputSize::Small => ButtonSize::Small,
+            InputSize::Medium => ButtonSize::Medium,
+            InputSize::Large => ButtonSize::Large,
+        };
+        let line = |child: El<InputSize>| row().child(child);
         col()
             .gap(16.0)
             .pad(16.0)
             .w(560.0)
             .child(line(
                 InputShell::new()
+                    .size(size)
                     .key("shell")
                     .child(text("weft.dev/").grow(1.0))
                     .trailing(
                         Button::new("shell:go", "Shorten")
                             .variant(ButtonVariant::Secondary)
-                            .size(InputSize::Medium.action())
+                            .size(size.action())
                             .build(cx),
                     )
                     .build(cx)
@@ -3664,10 +3669,17 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
             ))
             .child(
                 TextInput::new("ti", "Name", "weft")
+                    .size(size)
                     .clearable(true)
                     .on_change(|_, _, _| {})
                     .build(cx),
             )
+            .child(line(
+                Button::new("btn", "Save")
+                    .variant(ButtonVariant::Secondary)
+                    .size(bsize)
+                    .build(cx),
+            ))
             .child(
                 SearchBar::new("srch", "Find", "weft")
                     .on_change(|_, _, _| {})
@@ -3676,6 +3688,7 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
             )
             .child(line(
                 NumberInput::new("num", "Count")
+                    .size(size)
                     .steppers("Less", "More")
                     .build(cx)
                     .w(200.0),
@@ -3694,6 +3707,17 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
                     .on_remove(|_, _, _| {})
                     .build(cx)
                     .w(260.0),
+            ))
+            .child(line(
+                Select::new("sel", "Region")
+                    .option("North")
+                    .build(cx)
+                    .w(220.0),
+            ))
+            .child(line(
+                Combobox::new("cb", "City", ["Oslo", "Lima"], "None")
+                    .build(cx)
+                    .w(220.0),
             ))
             .child(line(
                 SegmentTrack::new("track", "View")
@@ -3767,8 +3791,23 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
             ))
             .child(
                 ButtonGroup::new("joined", "Actions")
+                    .size(bsize)
                     .button(cx, "joined:1", "One", None, |_, _| {})
                     .button(cx, "joined:2", "Two", None, |_, _| {})
+                    .build(cx),
+            )
+            .child(
+                ButtonGroup::new("icons", "Zoom")
+                    .size(bsize)
+                    .icon_button(cx, "icons:out", "Out", Builtin::ZoomOut, |_, _| {})
+                    .icon_button(cx, "icons:in", "In", Builtin::ZoomIn, |_, _| {})
+                    .build(cx),
+            )
+            .child(
+                ToggleGroup::new("tg", "Align", ["l"])
+                    .item(ToggleGroupItem::new("l", "Left"))
+                    .item(ToggleGroupItem::new("r", "Right"))
+                    .on_toggle(|_, _, _| {})
                     .build(cx),
             )
             .child(line(
@@ -3798,109 +3837,339 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
                 Breadcrumb::new("crumbs", "Path", ["Home", "Docs", "Inset"]).build(cx),
             ))
     }
-    let mut rt = Runtime::new((), view, (640.0, 1600.0), 1.0, false);
-    rt.frame();
-
-    // (name, frame, nested element, the sides of the frame it is near)
-    let cases: &[(&str, &str, &str, &[Side])] = &[
-        (
-            "InputShell button",
-            "shell",
-            "shell:go",
-            &[Top, Bottom, End],
-        ),
-        ("TextInput clear", "ti", "ti:clear", &[Top, Bottom, End]),
-        ("SearchBar next", "srch", "srch:next", &[Top, Bottom, End]),
-        ("NumberInput step", "num", "num:inc", &[Top, Bottom, End]),
-        ("NumberInput step", "num", "num:dec", &[Top, Bottom]),
-        (
-            "ColorInput format",
-            "col:shell",
-            "col:fmt",
-            &[Top, Bottom, End],
-        ),
-        (
-            "ColorInput swatch",
-            "col:shell",
-            "col:swatch",
-            &[Top, Bottom, Start],
-        ),
-        ("TagInput tag", "tags", "tags:tag:0", &[Top, Bottom, Start]),
-        (
-            "SegmentTrack pill",
-            "track",
-            "track:pill:0",
-            &[Top, Bottom, Start],
-        ),
-        ("Menubar menu", "mb", "mb:m:0", &[Top, Bottom, Start]),
-        ("Toolbar button", "tb", "tb:bold", &[Top, Bottom, Start]),
-        ("StatusBar item", "sb", "sb-branch", &[Top, Bottom, Start]),
-        ("Dock tile", "dock", "dock:a", &[Top, Bottom, Start]),
-        ("ActionBar clear", "bar", "bar:clear", &[Top, Bottom, End]),
-        ("ActionBar action", "bar", "bar:act:archive", &[Top, Bottom]),
-        ("Composer send", "comp", "comp:send", &[Bottom, End]),
-        (
-            "SplitButton half",
-            "split:group",
-            "split",
-            &[Top, Bottom, Start],
-        ),
-        (
-            "SplitButton menu row",
-            "split:menu",
-            "split:menu:0",
-            &[Top, Start, End],
-        ),
-        (
-            "MultiSelect chip",
-            "ms:trigger",
-            "ms:chip:rust",
-            &[Top, Bottom, Start],
-        ),
-        ("DateField day", "df", "df:seg:2", &[Top, Bottom, End]),
-        ("DateField year", "df", "df:seg:0", &[Top, Bottom]),
-        ("TimeField minute", "tf", "tf:mm", &[Top, Bottom, End]),
-    ];
-    for &(name, outer_key, inner_key, sides) in cases {
-        let outer = rt
-            .rect_of(outer_key)
-            .unwrap_or_else(|| panic!("{name}: {outer_key} laid out"));
-        let inner = rt
-            .rect_of(inner_key)
-            .unwrap_or_else(|| panic!("{name}: {inner_key} laid out"));
-        // Under the pointer, a quiet element draws its box too.
-        rt.pointer_move(inner.x + inner.w / 2.0, inner.y + inner.h / 2.0);
-        for _ in 0..240 {
-            if !rt.is_animating() {
-                break;
-            }
-            rt.advance(1.0 / 60.0);
+    // Every corner preset at every density, a theme with no rounding at all, and every field
+    // size.
+    let mut square = Theme::light();
+    square.radii.small = 0.0;
+    square.radii.medium = 0.0;
+    square.radii.large = 0.0;
+    let mut configs = vec![("square".to_string(), square, InputSize::Medium)];
+    for corners in [CornerStyle::Sharp, CornerStyle::Soft, CornerStyle::Round] {
+        for density in [Density::Compact, Density::Default, Density::Comfortable] {
+            configs.push((
+                format!("{corners:?} {density:?}"),
+                Theme::light().with_corners(corners).with_density(density),
+                InputSize::Medium,
+            ));
         }
-        let cmds = rt.frame().cmds.clone();
-        let gap_of = |side: Side| match side {
-            Top => inner.y - outer.y,
-            Bottom => outer.y + outer.h - inner.y - inner.h,
-            Start => inner.x - outer.x,
-            End => outer.x + outer.w - inner.x - inner.w,
-        };
-        let gap = gap_of(sides[0]);
-        for &side in sides {
+    }
+    for size in [InputSize::Small, InputSize::Large] {
+        configs.push((format!("{size:?} fields"), Theme::light(), size));
+    }
+    for (config, theme, size) in configs {
+        let round = theme.radii.small > 0.0;
+        let mut rt = Runtime::new(size, view, (640.0, 2200.0), 1.0, false);
+        rt.set_theme(theme);
+        rt.frame();
+
+        // (name, frame, nested element, the sides of the frame it is near, what it is held to)
+        let cases: &[(&str, &str, &str, &[Side], Nest)] = &[
+            (
+                "InputShell button",
+                "shell",
+                "shell:go",
+                &[Top, Bottom, End],
+                Nest::One,
+            ),
+            (
+                "TextInput clear",
+                "ti",
+                "ti:clear",
+                &[Top, Bottom, End],
+                Nest::One,
+            ),
+            (
+                "SearchBar next",
+                "srch",
+                "srch:next",
+                &[Top, Bottom, End],
+                Nest::One,
+            ),
+            (
+                "NumberInput step",
+                "num",
+                "num:inc",
+                &[Top, Bottom, End],
+                Nest::One,
+            ),
+            (
+                "NumberInput step",
+                "num",
+                "num:dec",
+                &[Top, Bottom],
+                Nest::One,
+            ),
+            (
+                "ColorInput format",
+                "col:shell",
+                "col:fmt",
+                &[Top, Bottom, End],
+                Nest::One,
+            ),
+            (
+                "ColorInput swatch",
+                "col:shell",
+                "col:swatch",
+                &[Top, Bottom, Start],
+                Nest::One,
+            ),
+            (
+                "TagInput tag",
+                "tags",
+                "tags:tag:0",
+                &[Top, Bottom, Start],
+                Nest::One,
+            ),
+            (
+                "Select chevron",
+                "sel",
+                "sel:chevron",
+                &[Top, Bottom, End],
+                Nest::Bare,
+            ),
+            (
+                "Combobox chevron",
+                "cb",
+                "cb:chevron",
+                &[Top, Bottom, End],
+                Nest::Bare,
+            ),
+            (
+                "SegmentTrack pill",
+                "track",
+                "track:pill:0",
+                &[Top, Bottom, Start],
+                Nest::One,
+            ),
+            (
+                "Menubar menu",
+                "mb",
+                "mb:m:0",
+                &[Top, Bottom, Start],
+                Nest::One,
+            ),
+            (
+                "Toolbar button",
+                "tb",
+                "tb:bold",
+                &[Top, Bottom, Start],
+                Nest::One,
+            ),
+            (
+                "StatusBar item",
+                "sb",
+                "sb-branch",
+                &[Top, Bottom, Start],
+                Nest::One,
+            ),
+            (
+                "Dock tile",
+                "dock",
+                "dock:a",
+                &[Top, Bottom, Start],
+                Nest::One,
+            ),
+            (
+                "ActionBar clear",
+                "bar",
+                "bar:clear",
+                &[Top, Bottom, End],
+                Nest::One,
+            ),
+            (
+                "ActionBar action",
+                "bar",
+                "bar:act:archive",
+                &[Top, Bottom],
+                Nest::One,
+            ),
+            (
+                "Composer send",
+                "comp",
+                "comp:send",
+                &[Bottom, End],
+                Nest::One,
+            ),
+            (
+                "ButtonGroup button",
+                "joined",
+                "joined:1",
+                &[Top, Bottom, Start],
+                Nest::One,
+            ),
+            (
+                "ButtonGroup icon button",
+                "icons",
+                "icons:in",
+                &[Top, Bottom, End],
+                Nest::One,
+            ),
+            (
+                "ToggleGroup item",
+                "tg",
+                "tg:l",
+                &[Top, Bottom, Start],
+                Nest::One,
+            ),
+            (
+                "SplitButton half",
+                "split:group",
+                "split",
+                &[Top, Bottom, Start],
+                Nest::Fixed,
+            ),
+            (
+                "SplitButton menu row",
+                "split:menu",
+                "split:menu:0",
+                &[Top, Start, End],
+                Nest::One,
+            ),
+            (
+                "MultiSelect chip",
+                "ms:trigger",
+                "ms:chip:rust",
+                &[Top, Bottom, Start],
+                Nest::One,
+            ),
+            (
+                "MultiSelect chevron",
+                "ms:trigger",
+                "ms:trigger:chevron",
+                &[Top, Bottom, End],
+                Nest::Bare,
+            ),
+            (
+                "DateField day",
+                "df",
+                "df:seg:2",
+                &[Top, Bottom, End],
+                Nest::One,
+            ),
+            (
+                "DateField year",
+                "df",
+                "df:seg:0",
+                &[Top, Bottom],
+                Nest::One,
+            ),
+            (
+                "TimeField minute",
+                "tf",
+                "tf:mm",
+                &[Top, Bottom, End],
+                Nest::One,
+            ),
+        ];
+        for &(name, outer_key, inner_key, sides, nest) in cases {
+            let outer = rt
+                .rect_of(outer_key)
+                .unwrap_or_else(|| panic!("{config}, {name}: {outer_key} laid out"));
+            let inner = rt
+                .rect_of(inner_key)
+                .unwrap_or_else(|| panic!("{config}, {name}: {inner_key} laid out"));
+            // Under the pointer, a quiet element draws its box too.
+            rt.pointer_move(inner.x + inner.w / 2.0, inner.y + inner.h / 2.0);
+            for _ in 0..240 {
+                if !rt.is_animating() {
+                    break;
+                }
+                rt.advance(1.0 / 60.0);
+            }
+            let cmds = rt.frame().cmds.clone();
+            let gap_of = |side: Side| match side {
+                Top => inner.y - outer.y,
+                Bottom => outer.y + outer.h - inner.y - inner.h,
+                Start => inner.x - outer.x,
+                End => outer.x + outer.w - inner.x - inner.w,
+            };
+            let gap = gap_of(sides[0]);
+            for &side in sides {
+                assert!(
+                    (gap_of(side) - gap).abs() < 0.5,
+                    "{config}, {name}: {side:?} gap {} is not the {:?} gap {gap} ({inner_key} in {outer_key})",
+                    gap_of(side),
+                    sides[0]
+                );
+            }
+            if nest != Nest::Fixed {
+                assert!(
+                    (gap - Inset::GAP).abs() < 0.5,
+                    "{config}, {name}: gap {gap} is not the kit's one inset {}",
+                    Inset::GAP
+                );
+            }
+            if nest == Nest::Bare {
+                continue;
+            }
+            let outer_r = drawn_radius(&cmds, outer)
+                .unwrap_or_else(|| panic!("{config}, {name}: the frame {outer_key} is drawn"));
+            let inner_r = drawn_radius(&cmds, inner)
+                .unwrap_or_else(|| panic!("{config}, {name}: the box of {inner_key} is drawn"));
+            // A square box sits in a square frame; a round one in a frame its radius plus the gap.
+            let want = if inner_r > 0.0 { inner_r + gap } else { 0.0 };
             assert!(
-                (gap_of(side) - gap).abs() < 0.5,
-                "{name}: {side:?} gap {} is not the {:?} gap {gap} ({inner_key} in {outer_key})",
-                gap_of(side),
-                sides[0]
+                (outer_r - want).abs() < 0.5,
+                "{config}, {name}: the frame's radius {outer_r} is not {want}, the radius \
+             {inner_r} plus the gap {gap}"
+            );
+            assert!(
+                !round || inner_r >= 2.0,
+                "{config}, {name}: radius {inner_r} is too square to sit in a round frame"
             );
         }
-        let outer_r = drawn_radius(&cmds, outer)
-            .unwrap_or_else(|| panic!("{name}: the frame {outer_key} is drawn"));
-        let inner_r = drawn_radius(&cmds, inner)
-            .unwrap_or_else(|| panic!("{name}: the box of {inner_key} is drawn"));
+
+        // A button on its own as high as a field rounds like the field.
+        let cmds = rt.frame().cmds.clone();
+        let field_r = drawn_radius(&cmds, rt.rect_of("ti").unwrap()).expect("the field is drawn");
+        let button_r =
+            drawn_radius(&cmds, rt.rect_of("btn").unwrap()).expect("the button is drawn");
         assert!(
-            (inner_r - weft::Radii::nested(outer_r, gap)).abs() < 0.5,
-            "{name}: radius {inner_r} is not the frame's {outer_r} less the gap {gap}"
+            (field_r - button_r).abs() < 0.5,
+            "{config}: a button rounds at {button_r} beside a field of its height at {field_r}"
         );
+        assert!(
+            round || field_r == 0.0,
+            "{config}: a theme with no rounding draws a field at {field_r}"
+        );
+
+        // Buttons after one another in a field or a bar sit as far apart as from the frame's line,
+        // so the room round each is the same on every side.
+        for (name, first, second) in [
+            ("NumberInput steppers", "num:dec", "num:inc"),
+            ("Toolbar buttons", "tb:bold", "tb:italic"),
+            ("Menubar menus", "mb:m:0", "mb:m:1"),
+        ] {
+            let a = rt.rect_of(first).expect("first laid out");
+            let b = rt.rect_of(second).expect("second laid out");
+            let apart = b.x - (a.x + a.w);
+            assert!(
+                (apart - (Inset::GAP - 1.0)).abs() < 0.5,
+                "{config}, {name}: {apart} apart, not the {} of room inside the frame's line",
+                Inset::GAP - 1.0
+            );
+        }
+
+        // Icon buttons of a group are square.
+        for key in ["icons:out", "icons:in"] {
+            let icon = rt.rect_of(key).expect("the icon button is laid out");
+            assert!(
+                (icon.w - icon.h).abs() < 0.5,
+                "{config}: ButtonGroup icon button {key} {icon:?} is not square"
+            );
+        }
     }
+
+    let mut rt = Runtime::new(InputSize::Medium, view, (640.0, 2200.0), 1.0, false);
+    rt.frame();
+
+    // MultiSelect's chevron is level with its chips.
+    let chip = rt.rect_of("ms:chip:rust").unwrap();
+    let chevron = rt.rect_of("ms:trigger:chevron").unwrap();
+    assert!(
+        (chip.y + chip.h / 2.0 - chevron.y - chevron.h / 2.0).abs() < 0.5,
+        "MultiSelect: the chevron {chevron:?} is not level with the chips {chip:?}"
+    );
 
     // In a tag too square for a concentric box (TagInput's, MultiSelect's), the remove button
     // sits at the tag's inset and draws no box, even under the pointer: its × darkens instead.
@@ -3934,31 +4203,6 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
         );
     }
 
-    // Joined buttons sit flush, square under their frame's clip, which is the frame's inside:
-    // 1 px in, rounded by the frame's radius less 1.
-    let frame = rt.rect_of("joined").unwrap();
-    let cmds = rt.frame().cmds.clone();
-    let outer_r = drawn_radius(&cmds, frame).expect("the joined frame is drawn");
-    let (clip, clip_r) = cmds
-        .iter()
-        .find_map(|c| match c {
-            weft_gfx::Cmd::PushClip { rect, radii }
-                if (rect.x - frame.x - 1.0).abs() < 0.5 && (rect.w - frame.w + 2.0).abs() < 0.5 =>
-            {
-                Some((*rect, radii.tl))
-            }
-            _ => None,
-        })
-        .expect("the joined frame clips its buttons");
-    assert!(
-        (clip.y - frame.y - 1.0).abs() < 0.5,
-        "ButtonGroup: clip 1 px in"
-    );
-    assert!(
-        (clip_r - weft::Radii::nested(outer_r, 1.0)).abs() < 0.5,
-        "ButtonGroup: clip radius {clip_r} is not the frame's {outer_r} less 1"
-    );
-
     // The masked Spoiler's dots sit on the middle of the line, level with its eye.
     let eye = rt.rect_of("spoil:eye").expect("the eye is laid out");
     let mask = rt.rect_of("spoil:mask").expect("the mask is laid out");
@@ -3987,6 +4231,145 @@ fn nested_controls_sit_at_one_inset_with_concentric_corners() {
         (first.h - last.h).abs() < 0.5 && (mid(first) - mid(last)).abs() < 0.5,
         "Breadcrumb: a link crumb {first:?} is not level with the current one {last:?}"
     );
+}
+
+/// A switch's knob sits the same gap from the track's edge on every side, off and on, at
+/// every size.
+#[test]
+fn a_switch_knob_keeps_one_gap_on_and_off_at_every_size() {
+    use weft::row;
+    use weft_kit::{Switch, SwitchSize};
+
+    const SIZES: [SwitchSize; 3] = [SwitchSize::Small, SwitchSize::Medium, SwitchSize::Large];
+    fn view(_: &(), cx: &Cx) -> El<()> {
+        let mut out = col().gap(12.0).pad(12.0);
+        for (i, size) in SIZES.into_iter().enumerate() {
+            let mut line = row().gap(12.0);
+            for on in [false, true] {
+                line = line.child(
+                    Switch::new(format!("sw:{i}:{on}"), "Wi-Fi")
+                        .size(size)
+                        .on(on)
+                        .hide_label()
+                        .build(cx),
+                );
+            }
+            out = out.child(line);
+        }
+        out
+    }
+    let mut rt = Runtime::new((), view, (300.0, 300.0), 1.0, false);
+    rt.frame();
+    for _ in 0..240 {
+        if !rt.is_animating() {
+            break;
+        }
+        rt.advance(1.0 / 60.0);
+    }
+    rt.frame();
+    let mut gaps = Vec::new();
+    for i in 0..SIZES.len() {
+        for on in [false, true] {
+            let track = rt.rect_of(&format!("sw:{i}:{on}")).expect("the track");
+            let knob = rt.rect_of(&format!("sw:{i}:{on}:knob")).expect("the knob");
+            let top = knob.y - track.y;
+            let bottom = track.y + track.h - knob.y - knob.h;
+            let side = if on {
+                track.x + track.w - knob.x - knob.w
+            } else {
+                knob.x - track.x
+            };
+            for g in [top, bottom, side] {
+                assert!(
+                    (g - top).abs() < 0.5,
+                    "switch {i} on={on}: gaps top {top}, bottom {bottom}, side {side} differ"
+                );
+            }
+            gaps.push(top);
+        }
+    }
+    assert!(
+        gaps.iter().all(|g| (g - gaps[0]).abs() < 0.5),
+        "the knob's gap differs across sizes and states: {gaps:?}"
+    );
+}
+
+/// A switch's knob is the same colour on and off on every coloured accent, light and dark, so
+/// the gap round it reads the same in both states; only on a track of its own colour does it
+/// take the accent's ink, and then it still stands out.
+#[test]
+fn a_switch_knob_keeps_its_colour_on_every_accent() {
+    use weft::row;
+    use weft_gfx::{Cmd, Paint};
+    use weft_kit::{AccentColor, Switch};
+
+    fn view(_: &(), cx: &Cx) -> El<()> {
+        row()
+            .gap(12.0)
+            .pad(12.0)
+            .child(Switch::new("off", "Off").hide_label().build(cx))
+            .child(Switch::new("on", "On").on(true).hide_label().build(cx))
+    }
+    let fill_of = |cmds: &[Cmd], rect: weft::Rect| {
+        cmds.iter()
+            .rev()
+            .find_map(|c| match c {
+                Cmd::Rect {
+                    rect: r,
+                    paint: Paint::Solid(col),
+                    ..
+                } if (r.x - rect.x).abs() < 0.5
+                    && (r.y - rect.y).abs() < 0.5
+                    && (r.w - rect.w).abs() < 0.5
+                    && (r.h - rect.h).abs() < 0.5 =>
+                {
+                    Some(*col)
+                }
+                _ => None,
+            })
+            .expect("the knob is drawn")
+    };
+    for base in [
+        Theme::light(),
+        Theme::dark(),
+        Theme::classic_light(),
+        Theme::classic_dark(),
+        Theme::penta_light(),
+        Theme::penta_dark(),
+    ] {
+        for accent in AccentColor::ALL {
+            let theme = match accent.color(base.scheme) {
+                Some(color) => base.clone().with_accent(color),
+                None => base.clone(),
+            };
+            let track = theme.colors.accent;
+            let mut rt = Runtime::new((), view, (200.0, 80.0), 1.0, false);
+            rt.set_theme(theme);
+            rt.frame();
+            for _ in 0..240 {
+                if !rt.is_animating() {
+                    break;
+                }
+                rt.advance(1.0 / 60.0);
+            }
+            let cmds = rt.frame().cmds.clone();
+            let off = fill_of(&cmds, rt.rect_of("off:knob").unwrap());
+            let on = fill_of(&cmds, rt.rect_of("on:knob").unwrap());
+            let name = accent.name();
+            if accent.color(base.scheme).is_some() {
+                assert_eq!(
+                    on, off,
+                    "{name} accent ({:?}): the knob turns {on:?} on, {off:?} off",
+                    base.scheme
+                );
+            }
+            assert!(
+                on.contrast(track) >= 1.25,
+                "{name} accent ({:?}): the knob {on:?} vanishes into the track {track:?}",
+                base.scheme
+            );
+        }
+    }
 }
 
 /// Names of other design systems, docs sites and design guides, compacted (see

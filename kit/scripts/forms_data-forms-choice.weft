@@ -77,6 +77,11 @@ press switch-large
 settle
 expect switch-small checked = true
 snapshot forms_data-switch-light
+dark on
+settle
+snapshot forms_data-switch-dark
+dark off
+settle
 
 # Select: open, walk with the keys, choose.
 press nav:/form-controls/select

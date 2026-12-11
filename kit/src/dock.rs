@@ -12,6 +12,9 @@ use crate::look::{
 };
 use crate::tag::Tag;
 
+/// The share of a tile its picture fills.
+const GLYPH: f32 = 0.45;
+
 /// One icon tile or separator inside a [`Dock`].
 pub struct DockItem<S> {
     id: String,
@@ -95,17 +98,17 @@ impl<S: 'static> Dock<S> {
         let t = cx.theme();
         let c = &t.colors;
 
-        // The tiles sit as far in from the dock's top and bottom as from its ends, their corners
-        // concentric with the dock's; between tiles the gap is tighter.
-        let dock_r = t.radii.large + 4.0;
-        let nest = Inset::at(dock_r, t.spacing.s2 + 1.0);
+        // The tiles sit the kit's one inset in from the dock on every side, rounded like app
+        // icons; the dock's corners are theirs plus the inset.
+        let nest = Inset::around(t.radii.large);
+        let dock_r = nest.outer();
         let mut bar = row()
             .key(self.key.clone())
             .role(Role::Navigation)
             .label("Application dock")
             .shrink(0.0)
             .align(Align::Center)
-            .gap(6.0)
+            .gap(nest.pad(1.0))
             .pad(nest.pad(1.0))
             .fill(c.raised)
             .border(1.0, c.line)
@@ -139,7 +142,7 @@ impl<S: 'static> Dock<S> {
                 .animate(slip_spring())
                 .child(
                     icon(glyph)
-                        .size(self.tile_size * 0.45)
+                        .size(self.tile_size * GLYPH)
                         .color(if item.active {
                             c.text_strong
                         } else {
@@ -149,25 +152,29 @@ impl<S: 'static> Dock<S> {
                 );
 
             if let Some(badge) = item.badge {
+                // Over the tile's corner, out by the dock's padding: up to the dock's line and
+                // the next tile's edge, never over them.
                 tile = tile.child(
                     Tag::new(badge)
                         .tone(Tone::Danger)
                         .build(cx)
                         .absolute()
-                        .top(-7.0)
-                        .right(-7.0),
+                        .top(-nest.pad(1.0))
+                        .end(-nest.pad(1.0)),
                 );
             }
 
-            // The dot of an open app sits in the room under its tile, so the tile stays as far
-            // in from the dock's bottom as from its other sides.
+            // The dot of an open app sits inside its tile, centred in the room under the
+            // picture, so the tile stays as far in from the dock's bottom as from its other
+            // sides.
             let dot = 4.0;
+            let under = (self.tile_size * (1.0 - GLYPH) / 2.0 - dot) / 2.0;
             tile = tile.child(
                 row()
                     .absolute()
                     .start(0.0)
                     .end(0.0)
-                    .bottom(-(nest.pad(1.0) + dot) / 2.0)
+                    .bottom(under)
                     .h(dot)
                     .center()
                     .a11y_hidden(true)

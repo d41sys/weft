@@ -198,28 +198,28 @@ generic @0,0,1100,900
         image #context-menu-basic:code:header:chevron @313,442,14,14 deco
         text @335,441,712,16 t="Code"
        generic #context-menu-basic:code:wrap @301,467,758,0
- menu #context-menu-file:menu @301,337,160,159 ovl side="bottom"
-  generic @306,342,150,149
-   menuitem #context-menu-file:menu:0 @306,342,150,28 lb="Open" foc tab
-    generic @316,348,16,16
-     image @317,349,14,14 deco
-    text @340,348,106,16 t="Open"
-   menuitem #context-menu-file:menu:1 @306,370,150,28 lb="Rename" tab
-    generic @316,376,16,16
-     image @317,377,14,14 deco
-    text @340,376,69.04,16 t="Rename"
-    text @433.04,377.5,12.96,13 t="F2"
-   menuitem #context-menu-file:menu:2 @306,398,150,28 lb="Pin to top" ck=false tab
-    generic @316,404,16,16
-    text @340,404,106,16 t="Pin to top"
-   menuitem #context-menu-file:menu:3 @306,426,150,28 lb="Move to" tab
-    generic @316,432,16,16
-     image @317,433,14,14 deco
-    text @340,432,86,16 t="Move to"
-    image @434,434,12,12 deco
-   generic @306,454,150,9
-    separator @306,458,150,1
-   menuitem #context-menu-file:menu:5 @306,463,150,28 lb="Delete" tab
-    generic @316,469,16,16
-     image @317,470,14,14 deco
-    text @340,469,106,16 t="Delete"
+ menu #context-menu-file:menu @301,337,160,157 ovl side="bottom"
+  generic @305,341,152,149
+   menuitem #context-menu-file:menu:0 @305,341,152,28 lb="Open" foc tab
+    generic @315,347,16,16
+     image @316,348,14,14 deco
+    text @339,347,108,16 t="Open"
+   menuitem #context-menu-file:menu:1 @305,369,152,28 lb="Rename" tab
+    generic @315,375,16,16
+     image @316,376,14,14 deco
+    text @339,375,71.04,16 t="Rename"
+    text @434.04,376.5,12.96,13 t="F2"
+   menuitem #context-menu-file:menu:2 @305,397,152,28 lb="Pin to top" ck=false tab
+    generic @315,403,16,16
+    text @339,403,108,16 t="Pin to top"
+   menuitem #context-menu-file:menu:3 @305,425,152,28 lb="Move to" tab
+    generic @315,431,16,16
+     image @316,432,14,14 deco
+    text @339,431,88,16 t="Move to"
+    image @435,433,12,12 deco
+   generic @305,453,152,9
+    separator @305,457,152,1
+   menuitem #context-menu-file:menu:5 @305,462,152,28 lb="Delete" tab
+    generic @315,468,16,16
+     image @316,469,14,14 deco
+    text @339,468,108,16 t="Delete"

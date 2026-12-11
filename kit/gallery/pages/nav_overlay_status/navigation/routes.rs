@@ -328,7 +328,7 @@ pub fn navigation_rail(s: &App, cx: &Cx) -> El<App> {
     .bottom_items([RailItem::new("prefs", "Settings", Builtin::Settings)])
     .build(cx)"#,
             )
-            .note("Compact is a 44 px strip of icons; their names are kept for tools."),
+            .note("Compact is a 40 px strip of icons; their names are kept for tools."),
         )
         .build(s, cx)
 }

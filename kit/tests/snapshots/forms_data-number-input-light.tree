@@ -210,11 +210,12 @@ generic @0,0,1100,900
       generic @301,259,758,66
        generic @301,259,758,66
         group #number-input-qty @301,259,200,36 lb="Quantity"
-         textbox #number-input-qty:field @313,260,120,34 lb="Quantity" v="10.0" sel=[4,4] caret=4 foc tab sc=0,0,0,0 end
-         button #number-input-qty:dec @437,263,28,28 lb="Fewer" tab
-          image @444,270,14,14 deco
-         button #number-input-qty:inc @469,263,28,28 lb="More" dis
-          image @476,270,14,14 deco dis
+         textbox #number-input-qty:field @313,260,121,34 lb="Quantity" v="10.0" sel=[4,4] caret=4 foc tab sc=0,0,0,0 end
+         generic @438,263,59,28
+          button #number-input-qty:dec @438,263,28,28 lb="Fewer" tab
+           image @445,270,14,14 deco
+          button #number-input-qty:inc @469,263,28,28 lb="More" dis
+           image @476,270,14,14 deco dis
         text #number-input-readout @301,307,758,18 t="Quantity 10.0"
       generic @301,337,758,18
        generic @301,337,758,18
@@ -253,11 +254,12 @@ generic @0,0,1100,900
       generic @301,737,758,36
        generic @301,737,758,36
         group #number-input-small @301,739,160,32 lb="Small"
-         textbox #number-input-small:field @311,740,90,30 lb="Small" v="4" sel=[1,1] caret=1 tab sc=0,0,0,0 end
-         button #number-input-small:dec @405,743,24,24 lb="Less" tab
-          image @410,748,14,14 deco
-         button #number-input-small:inc @433,743,24,24 lb="More" tab
-          image @438,748,14,14 deco
+         textbox #number-input-small:field @311,740,91,30 lb="Small" v="4" sel=[1,1] caret=1 tab sc=0,0,0,0 end
+         generic @406,743,51,24
+          button #number-input-small:dec @406,743,24,24 lb="Less" tab
+           image @411,748,14,14 deco
+          button #number-input-small:inc @433,743,24,24 lb="More" tab
+           image @438,748,14,14 deco
         group #number-input-invalid @477,737,160,36 lb="Invalid"
          textbox #number-input-invalid:field @489,738,136,34 lb="Invalid" v="42" sel=[2,2] caret=2 tab sc=0,0,0,0 end
         group #number-input-disabled @653,737,160,36 lb="Disabled" dis

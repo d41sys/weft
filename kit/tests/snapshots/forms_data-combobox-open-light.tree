@@ -210,8 +210,9 @@ generic @0,0,1100,900
       generic @301,259,758,66
        generic @301,259,758,66
         combobox #combobox-fruit @301,259,320,36 lb="Fruit"
-         textbox #combobox-fruit:field @302,260,288,34 lb="Fruit" v="ap" ph="Type a fruit" sel=[2,2] caret=2 foc tab sc=0,0,0,0 end
-         image @594,270,14,14 deco
+         textbox #combobox-fruit:field @302,260,283,34 lb="Fruit" v="ap" ph="Type a fruit" sel=[2,2] caret=2 foc tab sc=0,0,0,0 end
+         generic #combobox-fruit:chevron @589,263,28,28
+          image @596,270,14,14 deco
         text #combobox-readout @301,307,758,18 t="Text: ap"
       generic @301,337,758,18
        generic @301,337,758,18
@@ -227,18 +228,19 @@ generic @0,0,1100,900
        heading @301,469,758,22 t="Disabled"
       generic @301,503,758,36
        combobox #combobox-off @301,503,320,36 lb="Fruit" dis
-        textbox #combobox-off:field @302,504,288,34 lb="Fruit" v="Mango" sel=[5,5] caret=5 dis sc=0,0,0,0 end
-        image @594,514,14,14 deco dis
+        textbox #combobox-off:field @302,504,283,34 lb="Fruit" v="Mango" sel=[5,5] caret=5 dis sc=0,0,0,0 end
+        generic #combobox-off:chevron @589,507,28,28 dis
+         image @596,514,14,14 deco dis
       generic #combobox-disabled:code @301,551,758,36
        button #combobox-disabled:code:header @301,551,758,36 lb="Code" tab
         image #combobox-disabled:code:header:chevron @313,562,14,14 deco
         text @335,561,712,16 t="Code"
        generic #combobox-disabled:code:wrap @301,587,758,0
- listbox #combobox-fruit:list @301,299,320,94 lb="Fruit" ovl side="bottom"
-  generic @306,304,310,84 sc=0,0,0,0 end
-   option #combobox-fruit:opt:0 @306,304,310,28 lb="Apple"
-    text @316,310,290,16 lb="Apple" t="Apple"
-   option #combobox-fruit:opt:1 @306,332,310,28 lb="Apricot"
-    text @316,338,290,16 lb="Apricot" t="Apricot"
-   option #combobox-fruit:opt:2 @306,360,310,28 lb="Grape"
-    text @316,366,290,16 lb="Grape" t="Grape"
+ listbox #combobox-fruit:list @301,299,320,92 lb="Fruit" ovl side="bottom"
+  generic @305,303,312,84 sc=0,0,0,0 end
+   option #combobox-fruit:opt:0 @305,303,312,28 lb="Apple"
+    text @315,309,292,16 lb="Apple" t="Apple"
+   option #combobox-fruit:opt:1 @305,331,312,28 lb="Apricot"
+    text @315,337,292,16 lb="Apricot" t="Apricot"
+   option #combobox-fruit:opt:2 @305,359,312,28 lb="Grape"
+    text @315,365,292,16 lb="Grape" t="Grape"

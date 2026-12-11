@@ -2,7 +2,8 @@
 //! [`Textarea`](crate::Textarea), a [`Combobox`](crate::Combobox), a
 //! [`ColorInput`](crate::ColorInput), a [`NumberInput`](crate::NumberInput), the date and time
 //! fields and a [`TagInput`](crate::TagInput) sit in it, and their inner buttons are
-//! [`IconButton`](crate::IconButton)s of [`InputSize::action`], nested by [`InputSize::inset`].
+//! [`IconButton`](crate::IconButton)s of [`InputSize::action`], nested by the kit's one
+//! [`Inset`].
 
 use weft::{Align, Builtin, Cx, Edges, El, Key, Role, Theme, el, icon, row, text};
 
@@ -31,20 +32,14 @@ impl InputSize {
         }
     }
 
-    /// The size of the buttons inside a field of this size: 8 px lower than the field, so they
-    /// sit 4 px from its outer edge ([`InputSize::inset`]).
+    /// The size of the buttons inside a field of this size: as high as the field less the
+    /// [`Inset::GAP`] above and below, so they sit at the kit's one inset.
     pub fn action(self) -> ButtonSize {
         match self {
             InputSize::Small => ButtonSize::XSmall,
             InputSize::Medium => ButtonSize::Compact,
             InputSize::Large => ButtonSize::Small,
         }
-    }
-
-    /// Where a button of [`InputSize::action`] sits in a field of this size: as far in from the
-    /// end as from the top and the bottom, its corners concentric with the field's.
-    pub fn inset(self, t: &Theme) -> Inset {
-        Inset::fit(self.height(), t.radii.medium, self.action().height())
     }
 
     pub(crate) fn pad_x(self) -> f32 {
@@ -106,6 +101,7 @@ pub struct InputShell<S> {
     suffix: Option<String>,
     body: Vec<El<S>>,
     trailing: Vec<El<S>>,
+    chevron: bool,
     addon: Option<El<S>>,
 }
 
@@ -138,6 +134,7 @@ impl<S: 'static> InputShell<S> {
             suffix: None,
             body: Vec::new(),
             trailing: Vec::new(),
+            chevron: false,
             addon: None,
         }
     }
@@ -205,7 +202,7 @@ impl<S: 'static> InputShell<S> {
     }
 
     /// The room before and after what is in the frame, in px (the size's room before, and the
-    /// room of [`InputSize::inset`] after when there are buttons, unless told otherwise).
+    /// room of the [`Inset`] after when there are buttons, unless told otherwise).
     pub fn pad_x(mut self, start: f32, end: f32) -> Self {
         self.pad = Some((start, end));
         self
@@ -257,15 +254,25 @@ impl<S: 'static> InputShell<S> {
     }
 
     /// Appends a button (an [`IconButton`](crate::IconButton) or a [`Button`](crate::Button) of
-    /// [`InputSize::action`]) or a picture after what is typed. The frame rounds it by
-    /// [`InputSize::inset`], so its corners are concentric with the frame's.
+    /// [`InputSize::action`]) or a picture after what is typed. The frame rounds it by the
+    /// [`Inset`], so its corners are concentric with the frame's; buttons after one another sit
+    /// as far apart as they sit from the frame's line.
     pub fn trailing(mut self, el: El<S>) -> Self {
         self.trailing.push(el);
         self
     }
 
+    /// Ends the frame with the chevron of the list it opens, pointing down, centred in a box of
+    /// [`InputSize::action`] that sits at the [`Inset`] like a trailing button, so it is as far
+    /// from the end as from the top and the bottom. Keyed `<key>:chevron` when the frame has a
+    /// key.
+    pub fn chevron(mut self) -> Self {
+        self.chevron = true;
+        self
+    }
+
     /// An element of the app's after the suffix, set off by a line (a copy button, a unit
-    /// picker), nested by [`InputSize::inset`] like a trailing button.
+    /// picker), nested by the [`Inset`] like a trailing button.
     pub fn addon(mut self, el: El<S>) -> Self {
         self.addon = Some(el);
         self
@@ -305,16 +312,19 @@ impl<S: 'static> InputShell<S> {
             c.raised
         };
         let h = self.size.height();
-        let nest = self.size.inset(t);
+        let nest = Inset::of(t);
         let pad_start = self.size.pad_x();
+        let ends_nested = !self.trailing.is_empty() || self.chevron;
         let (pad_start, pad_end) = self.pad.unwrap_or((
             pad_start,
-            if self.trailing.is_empty() {
-                pad_start
-            } else {
+            if ends_nested {
                 nest.pad(1.0)
+            } else {
+                pad_start
             },
         ));
+        // The chevron's box sits at the inset whatever room the field asks for.
+        let pad_end = if self.chevron { nest.pad(1.0) } else { pad_end };
         let pad_y = if self.multiline {
             self.pad_y.unwrap_or(t.spacing.s1 + 2.0) - give
         } else {
@@ -344,11 +354,43 @@ impl<S: 'static> InputShell<S> {
                     .shrink(0.0),
             );
         }
-        inner = inner.children(self.body).children(
-            self.trailing
-                .into_iter()
-                .map(|button| button.radius(nest.radius)),
-        );
+        inner = inner.children(self.body);
+        let mut trailing: Vec<El<S>> = self
+            .trailing
+            .into_iter()
+            .map(|button| button.radius(nest.radius))
+            .collect();
+        if self.chevron {
+            let side = self.size.action().height();
+            let mut chevron = row()
+                .size(side, side)
+                .shrink(0.0)
+                .align_self(Align::Center)
+                .center()
+                .child(
+                    icon(Builtin::ChevronDown)
+                        .size(self.size.action().glyph())
+                        .color(c.text_muted)
+                        .el(),
+                );
+            if let Some(k) = &self.key {
+                chevron = chevron.key(format!("{}:chevron", k.as_str()));
+            }
+            trailing.push(chevron);
+        }
+        // Buttons after one another sit as far apart as from the line, so the room round each
+        // is the same on every side.
+        inner = if trailing.len() > 1 {
+            inner.child(
+                row()
+                    .shrink(0.0)
+                    .align(Align::Center)
+                    .gap(nest.pad(1.0))
+                    .children(trailing),
+            )
+        } else {
+            inner.children(trailing)
+        };
 
         let has_cells = self.lead.is_some()
             || self.prefix.is_some()
@@ -399,7 +441,7 @@ impl<S: 'static> InputShell<S> {
         } else {
             frame = frame.h(h);
         }
-        frame = frame.fill(fill).border(line_w, line).radius(t.radii.medium);
+        frame = frame.fill(fill).border(line_w, line).radius(nest.outer());
         // The ring arrives at once; the other lines ease between their colours.
         if !ring {
             frame = frame.animate(quick(t));

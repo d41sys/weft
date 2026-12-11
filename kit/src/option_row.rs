@@ -12,8 +12,7 @@ use weft::{
 
 use crate::kbd::{Kbd, KbdVariant};
 use crate::look::{
-    Action, Inset, held, hover, hover_selected, overlay_radius, overlay_surface, quick,
-    selected_fill,
+    Action, Inset, held, hover, hover_selected, overlay_surface, quick, selected_fill,
 };
 use crate::tag::Tag;
 
@@ -24,15 +23,16 @@ const LEAD_SLOT: f32 = 16.0;
 /// The narrowest a menu panel is; past it, it is as wide as its widest row.
 pub(crate) const MENU_MIN_W: f32 = 160.0;
 
-/// The room between the edge of a menu panel and its rows, on every side.
+/// The room between the edge of a menu panel and its rows, on every side: the kit's one inset
+/// inside the panel's line.
 pub(crate) fn menu_inset(t: &Theme) -> f32 {
-    t.spacing.s1
+    Inset::of(t).pad(1.0)
 }
 
-/// The corner of a row (or a search box) in a menu panel by the one inset rule: the panel's
-/// corner less its border and the inset, so its light is concentric with the panel round it.
+/// The corner of a row (or a search box) in a menu panel by the one inset rule, so its light
+/// is concentric with the panel round it ([`overlay_radius`](crate::look::overlay_radius)).
 pub(crate) fn menu_row_radius(t: &Theme) -> f32 {
-    Inset::at(overlay_radius(t), 1.0 + menu_inset(t)).radius
+    Inset::of(t).radius
 }
 
 /// The room before the words of a row: its own padding, then the check or picture column and
@@ -149,8 +149,8 @@ impl<S: 'static> OptionRow<S> {
         self
     }
 
-    /// The row sits in a menu panel (a dropdown's own panel, a popup list): its corners are
-    /// concentric with the panel's, the panel's medium corner less its inset.
+    /// The row sits in a menu panel (a dropdown's own panel, a popup list, the command palette):
+    /// its corners are concentric with the panel's at the menu's inset.
     pub fn in_menu(mut self, on: bool) -> Self {
         self.in_menu = on;
         self

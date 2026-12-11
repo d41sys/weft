@@ -10,7 +10,7 @@ use weft::{
 use crate::button::{Button, ButtonVariant};
 use crate::color_picker::{ColorPicker, Hsv};
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::{Handler, Press, Pressing, overlay_surface, pressable, quick};
+use crate::look::{Handler, Inset, Press, Pressing, overlay_surface, pressable, quick};
 
 /// Display & parse format for [`ColorInput`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -182,7 +182,7 @@ impl<S: 'static> ColorInput<S> {
 
         // The swatch and the format button are the field's action size, nested in it.
         let size = InputSize::Medium;
-        let nest = size.inset(t);
+        let nest = Inset::of(t);
         let side = size.action().height();
         let mut swatch = el()
             .key(format!("{}:swatch", self.key))

@@ -9,8 +9,8 @@ use weft::{
 
 use crate::button::{Button, ButtonSize, ButtonVariant};
 use crate::divider::Divider;
-use crate::input_shell::{InputShell, InputSize};
-use crate::look::{Handler, pressable, quick};
+use crate::input_shell::InputShell;
+use crate::look::{Handler, Inset, pressable, quick};
 use crate::option_row::{OptionRow, menu_row_radius, menu_surface};
 use crate::search::fuzzy_match;
 use crate::tag::{Tag, TagSize};
@@ -202,9 +202,14 @@ impl<S: 'static> MultiSelect<S> {
         let focused = self.model.open || cx.focus_within(self.key.as_str());
 
         // The chips sit in the field as a TagInput's tags do: at the field's inset on every
-        // side, concentric with it.
-        let nest = InputSize::Medium.inset(t);
-        let mut chips = wrap_row().grow(1.0).align(Align::Center).gap(nest.gap);
+        // side, concentric with it, and as far apart as from its line. What the field holds is
+        // centred on its height, level with the chevron.
+        let nest = Inset::of(t);
+        let mut chips = wrap_row()
+            .grow(1.0)
+            .align_self(Align::Center)
+            .align(Align::Center)
+            .gap(nest.pad(1.0));
         if self.selected.is_empty() {
             chips = chips.child(
                 text(self.labels.placeholder.clone())
@@ -253,22 +258,15 @@ impl<S: 'static> MultiSelect<S> {
             .label(self.labels.name.clone())
             .focused(focused)
             .multiline(true);
-        trig = if self.selected.is_empty() {
-            trig.pad_x(10.0, 10.0)
+        let start = if self.selected.is_empty() {
+            10.0
         } else {
-            trig.pad_x(nest.pad(1.0), 10.0).pad_y(nest.pad(1.0))
+            nest.pad(1.0)
         };
+        trig = trig.pad_x(start, nest.pad(1.0)).pad_y(nest.pad(1.0));
         let mut trig = trig
             .child(chips)
-            .trailing(
-                icon(Builtin::ChevronDown)
-                    .size(14.0)
-                    .color(c.text_muted)
-                    .el()
-                    .shrink(0.0)
-                    .rotate(if self.model.open { 180.0 } else { 0.0 })
-                    .animate(quick(t)),
-            )
+            .chevron()
             .build(cx)
             .w_full()
             .expanded(self.model.open);

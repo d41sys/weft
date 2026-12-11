@@ -164,8 +164,8 @@ generic @0,0,1100,900
     image @1062,22,16,16 deco
   generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
    generic #content-top @272,60,816,0
-   generic @272,60,816,560
-    generic #page-toolbar @280,68,800,544
+   generic @272,60,816,556
+    generic #page-toolbar @280,68,800,540
      generic @280,68,800,92
       heading @280,68,800,34 t="Toolbar"
       text @280,110,800,22 t="A row of tools and actions over a document or canvas."
@@ -173,62 +173,62 @@ generic @0,0,1100,900
        generic @280,140,74.33,20
         text @289,143,56.33,14 t="Navigation"
        text @362.33,142,85.42,16 t="weft_kit::Toolbar"
-     generic #toolbar-basic @280,184,800,242
+     generic #toolbar-basic @280,184,800,240
       generic @301,205,758,42
        heading @301,205,758,22 t="Formatting"
        text @301,229,758,18 t="Toggles, buttons, separators and room between, walked with Left and Right."
-      generic @301,259,758,68
-       generic @301,259,758,68
-        toolbar #toolbar-editor @301,259,758,38 lb="Formatting"
-         button #toolbar-bold @306,264,28,28 lb="Bold" ck=false tab
-          image @313,271,14,14 deco
-         button #toolbar-italic @338,264,28,28 lb="Italic" ck=false tab
-          image @345,271,14,14 deco
-         separator @370,269,1,18
-         button #toolbar-left @375,264,28,28 lb="Align left" ck=false tab
-          image @382,271,14,14 deco
-         button #toolbar-center @407,264,28,28 lb="Align center" ck tab
-          image @414,271,14,14 deco
-         button #toolbar-right @439,264,28,28 lb="Align right" ck=false tab
-          image @446,271,14,14 deco
-         separator @471,269,1,18
-         button #toolbar-undo @476,264,28,28 lb="Undo" tab
-          image @483,271,14,14 deco
-         button #toolbar-redo @508,264,28,28 lb="Redo" dis
-          image @515,271,14,14 deco dis
-         generic @540,278,448.43,0
-         button #toolbar-publish @992.43,264,61.57,28 lb="Publish" tab
-          text @1000.43,270,45.57,16 t="Publish"
-        text #toolbar-note @301,309,758,18 t="Published"
-      generic @301,339,758,18
-       generic @301,339,758,18
-        text @301,339,7.31,18 t="•"
-        text @316.31,339,742.69,18 t="Tools hear a toolbar named by its label; a toggled button is a pressed one."
-      generic #toolbar-basic:code @301,369,758,36
-       button #toolbar-basic:code:header @301,369,758,36 lb="Code" tab
-        image #toolbar-basic:code:header:chevron @313,380,14,14 deco
-        text @335,379,712,16 t="Code"
-       generic #toolbar-basic:code:wrap @301,405,758,0
-     generic #toolbar-plain @280,450,800,162
-      generic @301,471,758,22
-       heading @301,471,758,22 t="With words"
-      generic @301,505,758,38
-       toolbar #toolbar-file @301,505,758,38 lb="File"
-        button #toolbar-new @306,510,64.03,28 lb="New" tab
-         image @314,517,14,14 deco
-         text @334,516,28.03,16 t="New"
-        button #toolbar-open @374.03,510,69.46,28 lb="Open" tab
-         image @382.03,517,14,14 deco
-         text @402.03,516,33.46,16 t="Open"
-        button #toolbar-save @447.49,510,66.44,28 lb="Save" tab
-         image @455.49,517,14,14 deco
-         text @475.49,516,30.44,16 t="Save"
-        separator @517.93,515,1,18
-        button #toolbar-print @522.93,510,64.99,28 lb="Print" dis
-         image @530.93,517,14,14 deco dis
-         text @550.93,516,28.99,16 t="Print" dis
-      generic #toolbar-plain:code @301,555,758,36
-       button #toolbar-plain:code:header @301,555,758,36 lb="Code" tab
-        image #toolbar-plain:code:header:chevron @313,566,14,14 deco
-        text @335,565,712,16 t="Code"
-       generic #toolbar-plain:code:wrap @301,591,758,0
+      generic @301,259,758,66
+       generic @301,259,758,66
+        toolbar #toolbar-editor @301,259,758,36 lb="Formatting"
+         button #toolbar-bold @305,263,28,28 lb="Bold" ck=false tab
+          image @312,270,14,14 deco
+         button #toolbar-italic @336,263,28,28 lb="Italic" ck=false tab
+          image @343,270,14,14 deco
+         separator @367,268,1,18
+         button #toolbar-left @371,263,28,28 lb="Align left" ck=false tab
+          image @378,270,14,14 deco
+         button #toolbar-center @402,263,28,28 lb="Align center" ck tab
+          image @409,270,14,14 deco
+         button #toolbar-right @433,263,28,28 lb="Align right" ck=false tab
+          image @440,270,14,14 deco
+         separator @464,268,1,18
+         button #toolbar-undo @468,263,28,28 lb="Undo" tab
+          image @475,270,14,14 deco
+         button #toolbar-redo @499,263,28,28 lb="Redo" dis
+          image @506,270,14,14 deco dis
+         generic @530,277,460.43,0
+         button #toolbar-publish @993.43,263,61.57,28 lb="Publish" tab
+          text @1001.43,269,45.57,16 t="Publish"
+        text #toolbar-note @301,307,758,18 t="Published"
+      generic @301,337,758,18
+       generic @301,337,758,18
+        text @301,337,7.31,18 t="•"
+        text @316.31,337,742.69,18 t="Tools hear a toolbar named by its label; a toggled button is a pressed one."
+      generic #toolbar-basic:code @301,367,758,36
+       button #toolbar-basic:code:header @301,367,758,36 lb="Code" tab
+        image #toolbar-basic:code:header:chevron @313,378,14,14 deco
+        text @335,377,712,16 t="Code"
+       generic #toolbar-basic:code:wrap @301,403,758,0
+     generic #toolbar-plain @280,448,800,160
+      generic @301,469,758,22
+       heading @301,469,758,22 t="With words"
+      generic @301,503,758,36
+       toolbar #toolbar-file @301,503,758,36 lb="File"
+        button #toolbar-new @305,507,64.03,28 lb="New" tab
+         image @313,514,14,14 deco
+         text @333,513,28.03,16 t="New"
+        button #toolbar-open @372.03,507,69.46,28 lb="Open" tab
+         image @380.03,514,14,14 deco
+         text @400.03,513,33.46,16 t="Open"
+        button #toolbar-save @444.49,507,66.44,28 lb="Save" tab
+         image @452.49,514,14,14 deco
+         text @472.49,513,30.44,16 t="Save"
+        separator @513.93,512,1,18
+        button #toolbar-print @517.93,507,64.99,28 lb="Print" dis
+         image @525.93,514,14,14 deco dis
+         text @545.93,513,28.99,16 t="Print" dis
+      generic #toolbar-plain:code @301,551,758,36
+       button #toolbar-plain:code:header @301,551,758,36 lb="Code" tab
+        image #toolbar-plain:code:header:chevron @313,562,14,14 deco
+        text @335,561,712,16 t="Code"
+       generic #toolbar-plain:code:wrap @301,587,758,0

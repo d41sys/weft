@@ -210,8 +210,9 @@ generic @0,0,1100,900
       generic @301,259,758,66
        generic @301,259,758,66
         combobox #select-region @301,259,280,36 lb="Choose a region" tab
-         text @314,269.5,232,15 t="Choose a region"
-         image @554,270,14,14 deco
+         text @314,269.5,227,15 t="Choose a region"
+         generic #select-region:chevron @549,263,28,28
+          image @556,270,14,14 deco
         text #select-readout @301,307,758,18 t="Region: none"
       generic #select-basic:code @301,337,758,36
        button #select-basic:code:header @301,337,758,36 lb="Code" tab
@@ -223,8 +224,9 @@ generic @0,0,1100,900
        heading @301,439,758,22 t="Groups, separators and disabled options"
       generic @301,473,758,36
        combobox #select-theme @301,473,280,36 lb="System" tab
-        text @314,483.5,232,15 t="System"
-        image @554,484,14,14 deco
+        text @314,483.5,227,15 t="System"
+        generic #select-theme:chevron @549,477,28,28
+         image @556,484,14,14 deco
       generic @301,521,758,18
        generic @301,521,758,18
         text @301,521,6.06,18 t="•"
@@ -234,17 +236,17 @@ generic @0,0,1100,900
         image #select-groups:code:header:chevron @313,562,14,14 deco
         text @335,561,712,16 t="Code"
        generic #select-groups:code:wrap @301,587,758,0
- listbox #select-region:list @301,299,280,122 ovl side="bottom"
-  generic @306,304,270,112
-   option #select-region:list:0 @306,304,270,28 lb="Europe" foc tab
-    generic @316,310,16,16
-    text @340,310,226,16 t="Europe"
-   option #select-region:list:1 @306,332,270,28 lb="North America" tab
-    generic @316,338,16,16
-    text @340,338,226,16 t="North America"
-   option #select-region:list:2 @306,360,270,28 lb="South America" tab
-    generic @316,366,16,16
-    text @340,366,226,16 t="South America"
-   option #select-region:list:3 @306,388,270,28 lb="Asia Pacific" tab
-    generic @316,394,16,16
-    text @340,394,226,16 t="Asia Pacific"
+ listbox #select-region:list @301,299,280,120 ovl side="bottom"
+  generic @305,303,272,112
+   option #select-region:list:0 @305,303,272,28 lb="Europe" foc tab
+    generic @315,309,16,16
+    text @339,309,228,16 t="Europe"
+   option #select-region:list:1 @305,331,272,28 lb="North America" tab
+    generic @315,337,16,16
+    text @339,337,228,16 t="North America"
+   option #select-region:list:2 @305,359,272,28 lb="South America" tab
+    generic @315,365,16,16
+    text @339,365,228,16 t="South America"
+   option #select-region:list:3 @305,387,272,28 lb="Asia Pacific" tab
+    generic @315,393,16,16
+    text @339,393,228,16 t="Asia Pacific"

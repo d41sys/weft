@@ -11,7 +11,7 @@ use weft::{
 use crate::button::IconButton;
 use crate::choice::Tone;
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::{Handler, hover_surface, quick};
+use crate::look::{Handler, Inset, hover_surface, quick};
 
 /// What a [`NumberInput`] tells the app.
 #[derive(Clone, Debug, PartialEq)]
@@ -364,7 +364,7 @@ impl<S: 'static> NumberInput<S> {
             .pad_x(
                 self.size.pad_x(),
                 if self.steppers.is_some() {
-                    self.size.inset(t).pad(1.0)
+                    Inset::of(t).pad(1.0)
                 } else {
                     self.size.pad_x()
                 },

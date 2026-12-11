@@ -2,9 +2,7 @@
 
 use std::rc::Rc;
 
-use weft::{
-    Builtin, Cross, Cx, El, Key, KeyEvent, Nav, Placement, Role, Side, col, icon, overlay, text,
-};
+use weft::{Cross, Cx, El, Key, KeyEvent, Nav, Placement, Role, Side, col, overlay, text};
 
 use crate::divider::Divider;
 use crate::input_shell::InputShell;
@@ -153,12 +151,7 @@ impl<S: 'static> Select<S> {
                     })
                     .grow(1.0),
             )
-            .trailing(
-                icon(Builtin::ChevronDown)
-                    .size(14.0)
-                    .color(c.text_muted)
-                    .el(),
-            )
+            .chevron()
             .build(cx)
             .expanded(open)
             .has_popup(weft::Popup::ListBox)
