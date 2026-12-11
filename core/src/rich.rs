@@ -422,24 +422,9 @@ impl<'a> Spec<'a> {
         };
         for (run, span) in runs.iter_mut().zip(spans.iter()) {
             let Some(inline) = &span.inline else { continue };
-            let (raw_w, raw_h) = inline.size();
-            let w = if raw_w.is_finite() && raw_w > 0.0 {
-                raw_w
-            } else {
-                0.0
-            };
-            let h = if raw_h.is_finite() && raw_h > 0.0 {
-                raw_h
-            } else {
-                0.0
-            };
-            let raw_ascent = fonts.metrics(&run.style).ascent;
-            let ascent = if raw_ascent.is_finite() && raw_ascent > 0.0 {
-                raw_ascent.round().max(1.0)
-            } else {
-                0.0
-            };
-            if ascent > 0.0 && h > ascent {
+            let (w, h) = inline.size();
+            let ascent = fonts.metrics(&run.style).ascent.round().max(1.0);
+            if h > ascent {
                 let scaled = run.style.size * (h / ascent);
                 if scaled.is_finite() {
                     run.style.size = scaled;
@@ -458,12 +443,7 @@ impl<'a> Spec<'a> {
                 )
                 .size
                 .w;
-            run.style.letter_spacing = if adv.is_finite() {
-                let spacing = w - adv;
-                if spacing.is_finite() { spacing } else { 0.0 }
-            } else {
-                0.0
-            };
+            run.style.letter_spacing = w - adv;
         }
         runs
     }
