@@ -60,5 +60,6 @@
   "markdown.diagram_pie": "مخطط دائري",
   "markdown.diagram_gantt": "مخطط زمني للمهام",
   "markdown.diagram_timeline": "الخط الزمني",
+  "files.filter": "الملفات",
   "kit.label_status": "{label}، {status}"
 }

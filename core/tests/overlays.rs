@@ -5,8 +5,8 @@ use std::path::PathBuf;
 
 use serde_json::Value;
 use weft_core::{
-    Cx, DropPhase, El, KeyEvent, MenuItem, OpenOptions, PanelKind, Role, Runtime, SaveOptions,
-    Shortcuts, col, el, menu, overlay, row, select,
+    Cx, DropPhase, El, KeyEvent, MenuItem, OpenOptions, PanelKind, PanelOptions, Role, Runtime,
+    SaveOptions, Shortcuts, Strings, col, el, menu, overlay, row, select,
 };
 
 fn find<'a>(node: &'a Value, key: &str) -> Option<&'a Value> {
@@ -597,6 +597,46 @@ fn a_file_panel_is_answered_later_with_what_was_chosen_or_that_it_was_cancelled(
                 vec![PathBuf::from("/tmp/me.png")]
             ),
             ("export".to_string(), PanelKind::Save, Vec::new()),
+        ]
+    );
+}
+
+#[test]
+fn a_file_panel_names_its_filter_in_the_words_of_the_table() {
+    let filter_names = |rt: &Runtime<Files>| -> Vec<Option<String>> {
+        rt.pending_panels()
+            .iter()
+            .map(|p| match &p.options {
+                PanelOptions::Open(o) => o.filter_name.clone(),
+                PanelOptions::Save(o) => o.filter_name.clone(),
+            })
+            .collect()
+    };
+    let mut rt = files();
+    rt.press_key("open");
+    assert_eq!(filter_names(&rt), [Some("Files".to_string())]);
+
+    let mut rt = files();
+    rt.set_strings(
+        Strings::new()
+            .with_language("vi")
+            .with(weft_core::strings::key::FILES_FILTER, "Tệp"),
+    );
+    rt.press_key("open");
+    rt.press_key("save");
+    // A name the app gives is kept over the table's.
+    rt.update(|_, a| {
+        a.save_panel(
+            "pictures",
+            SaveOptions::new().extensions(["png"]).filter_name("Ảnh"),
+        )
+    });
+    assert_eq!(
+        filter_names(&rt),
+        [
+            Some("Tệp".to_string()),
+            Some("Tệp".to_string()),
+            Some("Ảnh".to_string())
         ]
     );
 }

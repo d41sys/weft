@@ -134,12 +134,14 @@ pub mod key {
     pub const DIAGRAM_GANTT: &str = "markdown.diagram_gantt";
     /// The heading of a Markdown timeline that has no title.
     pub const DIAGRAM_TIMELINE: &str = "markdown.diagram_timeline";
+    /// The name of the filter of the extensions an open or save panel offers.
+    pub const FILES_FILTER: &str = "files.filter";
     /// A label and its state read together: `{label}` and `{status}`.
     pub const LABEL_STATUS: &str = "kit.label_status";
 }
 
 /// Every key the toolkit says, so that a catalog of the app can be checked against them.
-pub const ALL_KEYS: [&str; 50] = [
+pub const ALL_KEYS: [&str; 51] = [
     key::EDIT_UNDO,
     key::EDIT_REDO,
     key::EDIT_CUT,
@@ -189,6 +191,7 @@ pub const ALL_KEYS: [&str; 50] = [
     key::DIAGRAM_PIE,
     key::DIAGRAM_GANTT,
     key::DIAGRAM_TIMELINE,
+    key::FILES_FILTER,
     key::LABEL_STATUS,
 ];
 

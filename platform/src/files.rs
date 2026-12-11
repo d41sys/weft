@@ -22,6 +22,10 @@ pub struct OpenOptions {
     pub directories: bool,
     /// The file name extensions that can be chosen (`"png"`, without a dot); none means any.
     pub extensions: Vec<String>,
+    /// The name of the filter of `extensions`, as the panel shows it. The runtime fills it from
+    /// its table of words when `None`; `None` given straight to the platform names it by its
+    /// patterns. Ignored where the panel shows no filter name (macOS, a page).
+    pub filter_name: Option<String>,
     /// The folder the panel opens in; the system's choice when `None`.
     pub start: Option<PathBuf>,
     /// The panel does not use the system's list of recent files: see `recent`.
@@ -62,6 +66,12 @@ impl OpenOptions {
         self
     }
 
+    /// Sets the name of the filter of the extensions, over the runtime's table of words.
+    pub fn filter_name(mut self, name: impl Into<String>) -> OpenOptions {
+        self.filter_name = Some(name.into());
+        self
+    }
+
     /// Sets the initial directory the panel opens in.
     pub fn start(mut self, folder: impl Into<PathBuf>) -> OpenOptions {
         self.start = Some(folder.into());
@@ -88,6 +98,8 @@ pub struct SaveOptions {
     pub name: Option<String>,
     /// The extensions the file can have; the first is added to a name that has none.
     pub extensions: Vec<String>,
+    /// The name of the filter of `extensions`, as for `OpenOptions::filter_name`.
+    pub filter_name: Option<String>,
     /// The folder the panel opens in; the system's choice when `None`.
     pub start: Option<PathBuf>,
     /// The panel does not use the system's list of recent files: see `recent`.
@@ -119,6 +131,12 @@ impl SaveOptions {
         T: Into<String>,
     {
         self.extensions = extensions.into_iter().map(Into::into).collect();
+        self
+    }
+
+    /// Sets the name of the filter of the extensions, over the runtime's table of words.
+    pub fn filter_name(mut self, name: impl Into<String>) -> SaveOptions {
+        self.filter_name = Some(name.into());
         self
     }
 

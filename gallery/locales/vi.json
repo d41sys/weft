@@ -55,5 +55,6 @@
   "markdown.diagram_pie": "Biểu đồ tròn",
   "markdown.diagram_gantt": "Biểu đồ tiến độ",
   "markdown.diagram_timeline": "Dòng thời gian",
+  "files.filter": "Tệp",
   "kit.label_status": "{label}, {status}"
 }
