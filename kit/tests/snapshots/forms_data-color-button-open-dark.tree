@@ -1,0 +1,263 @@
+generic @0,0,1100,900
+ generic @12,12,248,876
+  generic @21,21,230,52
+   heading @29,25,214,26 t="weft kit"
+   text @29,53,214,16 t="333 components"
+  search #search @21,85,230,36 lb="Search components"
+   image @33,95.5,15,15 deco
+   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+  generic #nav-scroll @21,133,230,746 sc=0,0,0,1596
+   navigation #nav @21,133,230,2342 lb="Components"
+    button #nav:group:basics @21,133,230,32 lb="Basics" tab
+     text @31,141,188,16 t="Basics"
+     image @227,142,14,14 deco
+    generic #nav:group:basics:wrap @21,167,230,0
+    button #nav:group:layout @21,169,230,32 lb="Layout" tab
+     text @31,177,188,16 t="Layout"
+     image @227,178,14,14 deco
+    generic #nav:group:layout:wrap @21,203,230,0
+    button #nav:group:surfaces @21,205,230,32 lb="Surfaces" tab
+     text @31,213,188,16 t="Surfaces"
+     image @227,214,14,14 deco
+    generic #nav:group:surfaces:wrap @21,239,230,0
+    button #nav:group:content @21,241,230,32 lb="Content" tab
+     text @31,249,188,16 t="Content"
+     image @227,250,14,14 deco
+    generic #nav:group:content:wrap @21,275,230,0
+    button #nav:group:navigation @21,277,230,32 lb="Navigation" tab
+     text @31,285,188,16 t="Navigation"
+     image @227,286,14,14 deco
+    generic #nav:group:navigation:wrap @21,311,230,0
+    button #nav:group:overlays @21,313,230,32 lb="Overlays" tab
+     text @31,321,188,16 t="Overlays"
+     image @227,322,14,14 deco
+    generic #nav:group:overlays:wrap @21,347,230,0
+    button #nav:group:status @21,349,230,32 lb="Status & feedback" tab
+     text @31,357,188,16 t="Status & feedback"
+     image @227,358,14,14 deco
+    generic #nav:group:status:wrap @21,383,230,0
+    button #nav:group:identity @21,385,230,32 lb="Identity" tab
+     text @31,393,188,16 t="Identity"
+     image @227,394,14,14 deco
+    generic #nav:group:identity:wrap @21,419,230,0
+    button #nav:group:scrolling @21,421,230,32 lb="Scrolling" tab
+     text @31,429,188,16 t="Scrolling"
+     image @227,430,14,14 deco
+    generic #nav:group:scrolling:wrap @21,455,230,0
+    button #nav:group:motion @21,457,230,32 lb="Motion" tab
+     text @31,465,188,16 t="Motion"
+     image @227,466,14,14 deco
+    generic #nav:group:motion:wrap @21,491,230,0
+    button #nav:group:theming @21,493,230,32 lb="Theming" tab
+     text @31,501,188,16 t="Theming"
+     image @227,502,14,14 deco
+    generic #nav:group:theming:wrap @21,527,230,0
+    button #nav:group:behaviour @21,529,230,32 lb="Behaviour" tab
+     text @31,537,188,16 t="Behaviour"
+     image @227,538,14,14 deco
+    generic #nav:group:behaviour:wrap @21,563,230,0
+    button #nav:group:form-controls @21,565,230,32 lb="Form controls" tab
+     text @31,573,188,16 t="Form controls"
+     image @227,574,14,14 deco
+    generic #nav:group:form-controls:wrap @21,599,230,1732
+     generic #nav:group:form-controls:body @21,599,230,1732
+      link #nav:/form-controls/input @37,599,214,32 lb="Input" tab
+       text @47,607,194,16 t="Input"
+      link #nav:/form-controls/textarea @37,633,214,32 lb="Textarea" tab
+       text @47,641,194,16 t="Textarea"
+      link #nav:/form-controls/input-shell @37,667,214,32 lb="InputShell" tab
+       text @47,675,194,16 t="InputShell"
+      link #nav:/form-controls/field @37,701,214,32 lb="Field" tab
+       text @47,709,194,16 t="Field"
+      link #nav:/form-controls/fieldset @37,735,214,32 lb="Fieldset" tab
+       text @47,743,194,16 t="Fieldset"
+      link #nav:/form-controls/form @37,769,214,32 lb="Form" tab
+       text @47,777,194,16 t="Form"
+      link #nav:/form-controls/form-error-summary @37,803,214,32 lb="FormErrorSummary" tab
+       text @47,811,194,16 t="FormErrorSummary"
+      link #nav:/form-controls/submit-button @37,837,214,32 lb="SubmitButton" tab
+       text @47,845,194,16 t="SubmitButton"
+      link #nav:/form-controls/checkbox @37,871,214,32 lb="Checkbox" tab
+       text @47,879,194,16 t="Checkbox"
+      link #nav:/form-controls/radio-button @37,905,214,32 lb="RadioButton" tab
+       text @47,913,194,16 t="RadioButton"
+      link #nav:/form-controls/radio-group @37,939,214,32 lb="RadioGroup" tab
+       text @47,947,194,16 t="RadioGroup"
+      link #nav:/form-controls/radio-cards @37,973,214,32 lb="RadioCards" tab
+       text @47,981,194,16 t="RadioCards"
+      link #nav:/form-controls/switch @37,1007,214,32 lb="Switch" tab
+       text @47,1015,194,16 t="Switch"
+      link #nav:/form-controls/select @37,1041,214,32 lb="Select" tab
+       text @47,1049,194,16 t="Select"
+      link #nav:/form-controls/multi-select @37,1075,214,32 lb="MultiSelect" tab
+       text @47,1083,194,16 t="MultiSelect"
+      link #nav:/form-controls/combobox @37,1109,214,32 lb="Combobox" tab
+       text @47,1117,194,16 t="Combobox"
+      link #nav:/form-controls/tag-input @37,1143,214,32 lb="TagInput" tab
+       text @47,1151,194,16 t="TagInput"
+      link #nav:/form-controls/number-input @37,1177,214,32 lb="NumberInput" tab
+       text @47,1185,194,16 t="NumberInput"
+      link #nav:/form-controls/currency-input @37,1211,214,32 lb="CurrencyInput" tab
+       text @47,1219,194,16 t="CurrencyInput"
+      link #nav:/form-controls/otp-input @37,1245,214,32 lb="OTPInput" tab
+       text @47,1253,194,16 t="OTPInput"
+      link #nav:/form-controls/pin-pad @37,1279,214,32 lb="PinPad" tab
+       text @47,1287,194,16 t="PinPad"
+      link #nav:/form-controls/inline-edit @37,1313,214,32 lb="InlineEdit" tab
+       text @47,1321,194,16 t="InlineEdit"
+      link #nav:/form-controls/search-bar @37,1347,214,32 lb="SearchBar" tab
+       text @47,1355,194,16 t="SearchBar"
+      link #nav:/form-controls/find-bar @37,1381,214,32 lb="FindBar" tab
+       text @47,1389,194,16 t="FindBar"
+      link #nav:/form-controls/filter-bar @37,1415,214,32 lb="FilterBar" tab
+       text @47,1423,194,16 t="FilterBar"
+      link #nav:/form-controls/date-input @37,1449,214,32 lb="DateInput" tab
+       text @47,1457,194,16 t="DateInput"
+      link #nav:/form-controls/date-picker @37,1483,214,32 lb="DatePicker" tab
+       text @47,1491,194,16 t="DatePicker"
+      link #nav:/form-controls/date-range-picker @37,1517,214,32 lb="DateRangePicker" tab
+       text @47,1525,194,16 t="DateRangePicker"
+      link #nav:/form-controls/time-field @37,1551,214,32 lb="TimeField" tab
+       text @47,1559,194,16 t="TimeField"
+      link #nav:/form-controls/date-time-field @37,1585,214,32 lb="DateTimeField" tab
+       text @47,1593,194,16 t="DateTimeField"
+      link #nav:/form-controls/color-button @37,1619,214,32 lb="ColorButton" tab
+       text @47,1627,194,16 t="ColorButton"
+      link #nav:/form-controls/color-input @37,1653,214,32 lb="ColorInput" tab
+       text @47,1661,194,16 t="ColorInput"
+      link #nav:/form-controls/color-picker @37,1687,214,32 lb="ColorPicker" tab
+       text @47,1695,194,16 t="ColorPicker"
+      link #nav:/form-controls/color-wheel @37,1721,214,32 lb="ColorWheel" tab
+       text @47,1729,194,16 t="ColorWheel"
+      link #nav:/form-controls/swatch-picker @37,1755,214,32 lb="SwatchPicker" tab
+       text @47,1763,194,16 t="SwatchPicker"
+      link #nav:/form-controls/gradient-editor @37,1789,214,32 lb="GradientEditor" tab
+       text @47,1797,194,16 t="GradientEditor"
+      link #nav:/form-controls/curve-editor @37,1823,214,32 lb="CurveEditor" tab
+       text @47,1831,194,16 t="CurveEditor"
+      link #nav:/form-controls/slider @37,1857,214,32 lb="Slider" tab
+       text @47,1865,194,16 t="Slider"
+      link #nav:/form-controls/range-slider @37,1891,214,32 lb="RangeSlider" tab
+       text @47,1899,194,16 t="RangeSlider"
+      link #nav:/form-controls/angle-slider @37,1925,214,32 lb="AngleSlider" tab
+       text @47,1933,194,16 t="AngleSlider"
+      link #nav:/form-controls/knob @37,1959,214,32 lb="Knob" tab
+       text @47,1967,194,16 t="Knob"
+      link #nav:/form-controls/wave-slider @37,1993,214,32 lb="WaveSlider" tab
+       text @47,2001,194,16 t="WaveSlider"
+      link #nav:/form-controls/wheel-picker @37,2027,214,32 lb="WheelPicker" tab
+       text @47,2035,194,16 t="WheelPicker"
+      link #nav:/form-controls/rating @37,2061,214,32 lb="Rating" tab
+       text @47,2069,194,16 t="Rating"
+      link #nav:/form-controls/password-strength @37,2095,214,32 lb="PasswordStrength" tab
+       text @47,2103,194,16 t="PasswordStrength"
+      link #nav:/form-controls/shortcut-recorder @37,2129,214,32 lb="ShortcutRecorder" tab
+       text @47,2137,194,16 t="ShortcutRecorder"
+      link #nav:/form-controls/signature-pad @37,2163,214,32 lb="SignaturePad" tab
+       text @47,2171,194,16 t="SignaturePad"
+      link #nav:/form-controls/file-dropzone @37,2197,214,32 lb="FileDropzone" tab
+       text @47,2205,194,16 t="FileDropzone"
+      link #nav:/form-controls/alignment-matrix @37,2231,214,32 lb="AlignmentMatrix" tab
+       text @47,2239,194,16 t="AlignmentMatrix"
+      link #nav:/form-controls/transfer @37,2265,214,32 lb="Transfer" tab
+       text @47,2273,194,16 t="Transfer"
+      link #nav:/form-controls/sortable-list @37,2299,214,32 lb="SortableList" tab
+       text @47,2307,194,16 t="SortableList"
+    button #nav:group:data @21,2333,230,32 lb="Data" tab
+     text @31,2341,188,16 t="Data"
+     image @227,2342,14,14 deco
+    generic #nav:group:data:wrap @21,2367,230,0
+    button #nav:group:effects @21,2369,230,32 lb="Effects" tab
+     text @31,2377,188,16 t="Effects"
+     image @227,2378,14,14 deco
+    generic #nav:group:effects:wrap @21,2403,230,0
+    button #nav:group:modules @21,2405,230,32 lb="Modules" tab
+     text @31,2413,188,16 t="Modules"
+     image @227,2414,14,14 deco
+    generic #nav:group:modules:wrap @21,2439,230,0
+    button #nav:group:blocks @21,2441,230,32 lb="Blocks" tab
+     text @31,2449,188,16 t="Blocks"
+     image @227,2450,14,14 deco
+    generic #nav:group:blocks:wrap @21,2475,230,0
+ generic #content @272,12,816,876
+  generic #top-bar @272,12,816,36
+   text #top-bar-title @272,21,670,18 t="Form controls / ColorButton"
+   radiogroup #theme @950,14,94,32 lb="Appearance"
+    radio #theme:0 @954,18,28,24 lb="Light" ck=false tab
+     image @962,24,12,12 deco
+    radio #theme:1 @983,18,28,24 lb="Dark" ck=false tab
+     image @991,24,12,12 deco
+    radio #theme:2 @1012,18,28,24 lb="System" ck tab
+     generic #theme:pill:2 @1012,18,28,24
+     image @1020,24,12,12 deco
+   button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
+    image @1062,22,16,16 deco
+  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+   generic #content-top @272,60,816,0
+   generic @272,60,816,566
+    generic #page-color-button @280,68,800,550
+     generic @280,68,800,92
+      heading @280,68,800,34 t="ColorButton"
+      text @280,110,800,22 t="A button showing a colour."
+      generic @280,140,800,20
+       generic @280,140,92.59,20
+        text @289,143.5,74.59,13 t="Form controls"
+       text @380.59,142,142.8,16 t="weft_kit::ColorButton"
+     generic #color-button-basic @280,184,800,254
+      generic @301,205,758,42
+       heading @301,205,758,22 t="Opens a picker"
+       text @301,229,758,18 t="A swatch and the hex; before a colour is picked, its words and a swatch of every hue."
+      generic @301,259,758,62
+       generic @301,259,758,62
+        generic @301,259,758,32
+         generic @301,259,129.88,32
+          button #color-button-accent @301,259,129.88,32 lb="Accent colour" tab
+           generic @313,268,14,14
+           text @333,267,85.88,16 t="Accent colour"
+        text #color-button-readout @301,303,758,18 t="Live none · committed none"
+      generic @301,333,758,36
+       generic @301,333,758,36
+        text @301,333,6.06,36 t="•"
+        text @315.06,333,743.94,36 t="on_change hears every colour while the picker is open, for a live preview; on_commit hears it once, when the picker closes on a new one."
+      generic #color-button-basic:code @301,381,758,36
+       button #color-button-basic:code:header @301,381,758,36 lb="Code" tab
+        image #color-button-basic:code:header:chevron @313,392,14,14 deco
+        text @335,391,712,16 t="Code"
+       generic #color-button-basic:code:wrap @301,417,758,0
+     generic #color-button-sizes @280,462,800,156
+      generic @301,483,758,22
+       heading @301,483,758,22 t="Sizes and states"
+      generic @301,517,758,32
+       generic @301,517,758,32
+        button #color-button-small @301,519,93.71,28 lb="Small" tab
+         generic @309,526,14,14
+         text @329,525,57.71,16 t="#0EA5E9"
+        button #color-button-swatch @410.71,517,119.31,32 lb="Swatch only" tab
+         generic @422.71,526,14,14
+         text @442.71,525,75.31,16 t="Swatch only"
+        button #color-button-disabled @546.02,517,100.85,32 lb="Disabled" dis
+         generic @558.02,526,14,14 dis
+         text @578.02,525,56.85,16 t="#4F46E5" dis
+      generic #color-button-sizes:code @301,561,758,36
+       button #color-button-sizes:code:header @301,561,758,36 lb="Code" tab
+        image #color-button-sizes:code:header:chevron @313,572,14,14 deco
+        text @335,571,712,16 t="Code"
+       generic #color-button-sizes:code:wrap @301,597,758,0
+ generic #color-button-accent:ov @301,295,226,248 ovl side="bottom"
+  group #color-button-accent:picker @302,296,224,246 lb="Accent colour"
+   slider #color-button-accent:picker:sv @314,308,200,130 lb="Saturation and value" foc tab
+    generic @314,308,200,130
+    generic @445.86,314.25,14,14
+   slider #color-button-accent:picker:hue @314,448,200,14 lb="Hue" tab
+    generic @442.22,448,14,14
+   generic @314,472,200,28
+    generic @314,472,28,28
+    generic @350,472,164,28
+     text @359,479.5,49,13 t="#4F46E5"
+   generic @314,510,200,20
+    button #color-button-accent:picker:sw0 @314,510,20,20 lb="#4F46E5" tab
+    button #color-button-accent:picker:sw1 @340,510,20,20 lb="#0EA5E9" tab
+    button #color-button-accent:picker:sw2 @366,510,20,20 lb="#14B8A6" tab
+    button #color-button-accent:picker:sw3 @392,510,20,20 lb="#84CC16" tab
+    button #color-button-accent:picker:sw4 @418,510,20,20 lb="#F59E0B" tab
+    button #color-button-accent:picker:sw5 @444,510,20,20 lb="#F43F5E" tab

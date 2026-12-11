@@ -221,32 +221,32 @@ generic @0,0,1100,900 hov
        heading @301,775,758,22 t="Compact, with bottom items"
       generic @301,809,758,320
        generic @301,809,758,320
-        navigation #navigation-rail-ide @301,809,44,320 lb="Activity bar"
-         generic @302,816,42,148
-          generic @302,816,42,34
-           generic @302,823,2.5,20
-           link #navigation-rail-ide:r:files @307,817,32,32 lb="Explorer" tab
-            generic @307,817,32,32
-            image @316,826,14,14 deco
-          generic @302,854,42,34
-           link #navigation-rail-ide:r:git @307,855,32,32 lb="Source control, 4" tab
-            image @316,864,14,14 deco
-            generic @324,849,20,20
-             generic @326,851,16,16
-              text @330.67,853,6.66,12 t="4"
-          generic @302,892,42,34
-           link #navigation-rail-ide:r:search @307,893,32,32 lb="Search" tab
-            image @316,902,14,14 deco
-          generic @302,930,42,34
-           link #navigation-rail-ide:r:run @307,931,32,32 lb="Run and debug" tab
-            image @316,940,14,14 deco
-         generic @302,970,42,112
-         generic @302,1088,42,34
-          generic @302,1088,42,34
-           link #navigation-rail-ide:r:prefs @307,1089,32,32 lb="Settings" tab
-            image @316,1098,14,14 deco
-        generic @357,809,702,320
-         text @378,830,660,18 t="The files panel"
+        navigation #navigation-rail-ide @301,809,40,320 lb="Activity bar"
+         generic @302,813,38,145
+          generic @302,813,38,34
+           generic @302,820,2.5,20
+           link #navigation-rail-ide:r:files @305,814,32,32 lb="Explorer" tab
+            generic @305,814,32,32
+            image @314,823,14,14 deco
+          generic @302,850,38,34
+           link #navigation-rail-ide:r:git @305,851,32,32 lb="Source control, 4" tab
+            image @314,860,14,14 deco
+            generic @322,845,20,20
+             generic @324,847,16,16
+              text @328.67,849,6.66,12 t="4"
+          generic @302,887,38,34
+           link #navigation-rail-ide:r:search @305,888,32,32 lb="Search" tab
+            image @314,897,14,14 deco
+          generic @302,924,38,34
+           link #navigation-rail-ide:r:run @305,925,32,32 lb="Run and debug" tab
+            image @314,934,14,14 deco
+         generic @302,964,38,121
+         generic @302,1091,38,34
+          generic @302,1091,38,34
+           link #navigation-rail-ide:r:prefs @305,1092,32,32 lb="Settings" tab
+            image @314,1101,14,14 deco
+        generic @353,809,706,320
+         text @374,830,664,18 t="The files panel"
       generic @301,1141,758,18
        generic @301,1141,758,18
         text @301,1141,7.31,18 t="•"

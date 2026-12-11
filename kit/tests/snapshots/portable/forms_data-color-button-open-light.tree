@@ -243,21 +243,21 @@ generic @0,0,1100,900
         image #color-button-sizes:code:header:chevron @313,572,14,14 deco
         text @335,571,712,16 t="Code"
        generic #color-button-sizes:code:wrap @301,597,758,0
- generic #color-button-accent:ov @301,295,226,242 ovl side="bottom"
-  group #color-button-accent:picker @302,296,224,240 lb="Accent colour"
-   slider #color-button-accent:picker:sv @305,299,218,142 lb="Saturation and value" foc tab
-    generic @305,299,218,142
-    generic @449.36,306.48,14,14
-   slider #color-button-accent:picker:hue @305,451,218,14 lb="Hue" tab
-    generic @445.39,451,14,14
-   generic @305,475,218,28
-    generic @305,475,28,28
-    generic @341,475,182,28
-     text @350,482,48.14,14 t="#4F46E5"
-   generic @305,513,218,20
-    button #color-button-accent:picker:sw0 @305,513,20,20 lb="#4F46E5" tab
-    button #color-button-accent:picker:sw1 @331,513,20,20 lb="#0EA5E9" tab
-    button #color-button-accent:picker:sw2 @357,513,20,20 lb="#14B8A6" tab
-    button #color-button-accent:picker:sw3 @383,513,20,20 lb="#84CC16" tab
-    button #color-button-accent:picker:sw4 @409,513,20,20 lb="#F59E0B" tab
-    button #color-button-accent:picker:sw5 @435,513,20,20 lb="#F43F5E" tab
+ generic #color-button-accent:ov @301,295,226,248 ovl side="bottom"
+  group #color-button-accent:picker @302,296,224,246 lb="Accent colour"
+   slider #color-button-accent:picker:sv @314,308,200,130 lb="Saturation and value" foc tab
+    generic @314,308,200,130
+    generic @445.86,314.25,14,14
+   slider #color-button-accent:picker:hue @314,448,200,14 lb="Hue" tab
+    generic @442.22,448,14,14
+   generic @314,472,200,28
+    generic @314,472,28,28
+    generic @350,472,164,28
+     text @359,479,48.14,14 t="#4F46E5"
+   generic @314,510,200,20
+    button #color-button-accent:picker:sw0 @314,510,20,20 lb="#4F46E5" tab
+    button #color-button-accent:picker:sw1 @340,510,20,20 lb="#0EA5E9" tab
+    button #color-button-accent:picker:sw2 @366,510,20,20 lb="#14B8A6" tab
+    button #color-button-accent:picker:sw3 @392,510,20,20 lb="#84CC16" tab
+    button #color-button-accent:picker:sw4 @418,510,20,20 lb="#F59E0B" tab
+    button #color-button-accent:picker:sw5 @444,510,20,20 lb="#F43F5E" tab
