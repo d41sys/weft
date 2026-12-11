@@ -107,11 +107,14 @@ snapshot forms_data-line-chart-forecast-light
 move -10 -10
 settle
 
-# A year: the switch zooms to a day and back. The states hold the card at its height; an error
+# A year: the switch zooms to a day and back, and the arrows step a day. The states hold the card at its height; an error
 # offers to try again.
 scroll content-scroll 1280
 settle
 press line-chart-view:1
+settle
+expect-missing line-chart-year:hit:20
+press line-chart-day-next
 settle
 expect-missing line-chart-year:hit:20
 press line-chart-view:0
@@ -141,6 +144,11 @@ press line-bar-chart-demo:hit:4
 settle
 expect line-bar-chart-note text = "Selected month 4"
 snapshot forms_data-line-bar-chart-light
+dark on
+settle
+snapshot forms_data-line-bar-chart-dark
+dark off
+settle
 
 press nav:/data/pie-chart
 settle

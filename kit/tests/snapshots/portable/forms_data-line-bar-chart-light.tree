@@ -191,178 +191,22 @@ generic @0,0,1100,900
        text @301,229,758,18 t="Volume as bars and a rate as a line, each on its own axis and with its unit above it, over one x axis."
       generic @301,259,758,352
        generic @301,259,758,352
-        image #line-bar-chart-demo @301,259,758,322 lb="Energy and price by month"
+        group #line-bar-chart-demo @301,259,758,322 lb="Energy and price by month"
          generic @314,272,732,296
           list #line-bar-chart-demo:legend @314,272,732,16
            listitem #line-bar-chart-demo:legend:0 @314,272,109.64,16 lb="Energy"
             generic @314,276,8,8
             text @328,272,36.9,16 t="Energy"
             generic @370.9,272,52.74,16
-             generic @370.9,273,22.46,14
-              text #line-bar-chart-demo:legend:0:value @371.98,273,21.38,14 lb="145"
-               generic #line-bar-chart-demo:legend:0:value:p2:slot @371.98,273,7.13,14
-                generic #line-bar-chart-demo:legend:0:value:p2 @371.98,259,7.13,154
-                 generic @371.98,259,7.13,14
-                  text @371.98,259,7.13,14 t="0"
-                 generic @371.98,273,7.13,14
-                  text @371.98,273,7.13,14 t="1"
-                 generic @371.98,287,7.13,14
-                  text @371.98,287,7.13,14 t="2"
-                 generic @371.98,301,7.13,14
-                  text @371.98,301,7.13,14 t="3"
-                 generic @371.98,315,7.13,14
-                  text @371.98,315,7.13,14 t="4"
-                 generic @371.98,329,7.13,14
-                  text @371.98,329,7.13,14 t="5"
-                 generic @371.98,343,7.13,14
-                  text @371.98,343,7.13,14 t="6"
-                 generic @371.98,357,7.13,14
-                  text @371.98,357,7.13,14 t="7"
-                 generic @371.98,371,7.13,14
-                  text @371.98,371,7.13,14 t="8"
-                 generic @371.98,385,7.13,14
-                  text @371.98,385,7.13,14 t="9"
-                 generic @371.98,399,7.13,14
-                  text @371.98,399,7.13,14 t="0"
-                generic @371.98,273,7.13,2
-                generic @371.98,285,7.13,2
-               generic #line-bar-chart-demo:legend:0:value:p1:slot @379.1,273,7.13,14
-                generic #line-bar-chart-demo:legend:0:value:p1 @379.1,217,7.13,154
-                 generic @379.1,217,7.13,14
-                  text @379.1,217,7.13,14 t="0"
-                 generic @379.1,231,7.13,14
-                  text @379.1,231,7.13,14 t="1"
-                 generic @379.1,245,7.13,14
-                  text @379.1,245,7.13,14 t="2"
-                 generic @379.1,259,7.13,14
-                  text @379.1,259,7.13,14 t="3"
-                 generic @379.1,273,7.13,14
-                  text @379.1,273,7.13,14 t="4"
-                 generic @379.1,287,7.13,14
-                  text @379.1,287,7.13,14 t="5"
-                 generic @379.1,301,7.13,14
-                  text @379.1,301,7.13,14 t="6"
-                 generic @379.1,315,7.13,14
-                  text @379.1,315,7.13,14 t="7"
-                 generic @379.1,329,7.13,14
-                  text @379.1,329,7.13,14 t="8"
-                 generic @379.1,343,7.13,14
-                  text @379.1,343,7.13,14 t="9"
-                 generic @379.1,357,7.13,14
-                  text @379.1,357,7.13,14 t="0"
-                generic @379.1,273,7.13,2
-                generic @379.1,285,7.13,2
-               generic #line-bar-chart-demo:legend:0:value:p0:slot @386.23,273,7.13,14
-                generic #line-bar-chart-demo:legend:0:value:p0 @386.23,203,7.13,154
-                 generic @386.23,203,7.13,14
-                  text @386.23,203,7.13,14 t="0"
-                 generic @386.23,217,7.13,14
-                  text @386.23,217,7.13,14 t="1"
-                 generic @386.23,231,7.13,14
-                  text @386.23,231,7.13,14 t="2"
-                 generic @386.23,245,7.13,14
-                  text @386.23,245,7.13,14 t="3"
-                 generic @386.23,259,7.13,14
-                  text @386.23,259,7.13,14 t="4"
-                 generic @386.23,273,7.13,14
-                  text @386.23,273,7.13,14 t="5"
-                 generic @386.23,287,7.13,14
-                  text @386.23,287,7.13,14 t="6"
-                 generic @386.23,301,7.13,14
-                  text @386.23,301,7.13,14 t="7"
-                 generic @386.23,315,7.13,14
-                  text @386.23,315,7.13,14 t="8"
-                 generic @386.23,329,7.13,14
-                  text @386.23,329,7.13,14 t="9"
-                 generic @386.23,343,7.13,14
-                  text @386.23,343,7.13,14 t="0"
-                generic @386.23,273,7.13,2
-                generic @386.23,285,7.13,2
+             generic @370.9,272,22.46,16
+              text @382.36,272,11,16 t="—"
              text @396.36,272,27.28,16 t="MWh"
            listitem #line-bar-chart-demo:legend:1 @435.64,272,125.56,16 lb="Price"
             generic @435.64,276,8,8
             text @449.64,272,26.98,16 t="Price"
             generic @482.62,272,78.58,16
-             generic @482.62,273,22.46,14
-              text #line-bar-chart-demo:legend:1:value @483.7,273,21.38,14 lb="124"
-               generic #line-bar-chart-demo:legend:1:value:p2:slot @483.7,273,7.13,14
-                generic #line-bar-chart-demo:legend:1:value:p2 @483.7,259,7.13,154
-                 generic @483.7,259,7.13,14
-                  text @483.7,259,7.13,14 t="0"
-                 generic @483.7,273,7.13,14
-                  text @483.7,273,7.13,14 t="1"
-                 generic @483.7,287,7.13,14
-                  text @483.7,287,7.13,14 t="2"
-                 generic @483.7,301,7.13,14
-                  text @483.7,301,7.13,14 t="3"
-                 generic @483.7,315,7.13,14
-                  text @483.7,315,7.13,14 t="4"
-                 generic @483.7,329,7.13,14
-                  text @483.7,329,7.13,14 t="5"
-                 generic @483.7,343,7.13,14
-                  text @483.7,343,7.13,14 t="6"
-                 generic @483.7,357,7.13,14
-                  text @483.7,357,7.13,14 t="7"
-                 generic @483.7,371,7.13,14
-                  text @483.7,371,7.13,14 t="8"
-                 generic @483.7,385,7.13,14
-                  text @483.7,385,7.13,14 t="9"
-                 generic @483.7,399,7.13,14
-                  text @483.7,399,7.13,14 t="0"
-                generic @483.7,273,7.13,2
-                generic @483.7,285,7.13,2
-               generic #line-bar-chart-demo:legend:1:value:p1:slot @490.82,273,7.13,14
-                generic #line-bar-chart-demo:legend:1:value:p1 @490.82,245,7.13,154
-                 generic @490.82,245,7.13,14
-                  text @490.82,245,7.13,14 t="0"
-                 generic @490.82,259,7.13,14
-                  text @490.82,259,7.13,14 t="1"
-                 generic @490.82,273,7.13,14
-                  text @490.82,273,7.13,14 t="2"
-                 generic @490.82,287,7.13,14
-                  text @490.82,287,7.13,14 t="3"
-                 generic @490.82,301,7.13,14
-                  text @490.82,301,7.13,14 t="4"
-                 generic @490.82,315,7.13,14
-                  text @490.82,315,7.13,14 t="5"
-                 generic @490.82,329,7.13,14
-                  text @490.82,329,7.13,14 t="6"
-                 generic @490.82,343,7.13,14
-                  text @490.82,343,7.13,14 t="7"
-                 generic @490.82,357,7.13,14
-                  text @490.82,357,7.13,14 t="8"
-                 generic @490.82,371,7.13,14
-                  text @490.82,371,7.13,14 t="9"
-                 generic @490.82,385,7.13,14
-                  text @490.82,385,7.13,14 t="0"
-                generic @490.82,273,7.13,2
-                generic @490.82,285,7.13,2
-               generic #line-bar-chart-demo:legend:1:value:p0:slot @497.95,273,7.13,14
-                generic #line-bar-chart-demo:legend:1:value:p0 @497.95,217,7.13,154
-                 generic @497.95,217,7.13,14
-                  text @497.95,217,7.13,14 t="0"
-                 generic @497.95,231,7.13,14
-                  text @497.95,231,7.13,14 t="1"
-                 generic @497.95,245,7.13,14
-                  text @497.95,245,7.13,14 t="2"
-                 generic @497.95,259,7.13,14
-                  text @497.95,259,7.13,14 t="3"
-                 generic @497.95,273,7.13,14
-                  text @497.95,273,7.13,14 t="4"
-                 generic @497.95,287,7.13,14
-                  text @497.95,287,7.13,14 t="5"
-                 generic @497.95,301,7.13,14
-                  text @497.95,301,7.13,14 t="6"
-                 generic @497.95,315,7.13,14
-                  text @497.95,315,7.13,14 t="7"
-                 generic @497.95,329,7.13,14
-                  text @497.95,329,7.13,14 t="8"
-                 generic @497.95,343,7.13,14
-                  text @497.95,343,7.13,14 t="9"
-                 generic @497.95,357,7.13,14
-                  text @497.95,357,7.13,14 t="0"
-                generic @497.95,273,7.13,2
-                generic @497.95,285,7.13,2
+             generic @482.62,272,22.46,16
+              text @494.08,272,11,16 t="—"
              text @508.08,272,53.12,16 t="EUR/MWh"
           generic @314,296,732,16
            text @314,298,22.46,14 t="MWh"
@@ -385,18 +229,18 @@ generic @0,0,1100,900
               generic #line-bar-chart-demo:end:1 @957.93,333.92,7,7
              generic @961.43,320,26.83,220
             slider #line-bar-chart-demo:hits @344.46,320,643.8,220 lb="Energy and price by month" tab
-             generic #line-bar-chart-demo:hit:0 @344.46,320,53.65,220
-             generic #line-bar-chart-demo:hit:1 @398.11,320,53.65,220
-             generic #line-bar-chart-demo:hit:2 @451.76,320,53.65,220
-             generic #line-bar-chart-demo:hit:3 @505.41,320,53.65,220
-             generic #line-bar-chart-demo:hit:4 @559.06,320,53.65,220
-             generic #line-bar-chart-demo:hit:5 @612.71,320,53.65,220
-             generic #line-bar-chart-demo:hit:6 @666.36,320,53.65,220
-             generic #line-bar-chart-demo:hit:7 @720.01,320,53.65,220
-             generic #line-bar-chart-demo:hit:8 @773.66,320,53.65,220
-             generic #line-bar-chart-demo:hit:9 @827.31,320,53.65,220
-             generic #line-bar-chart-demo:hit:10 @880.96,320,53.65,220
-             generic #line-bar-chart-demo:hit:11 @934.61,320,53.65,220
+             button #line-bar-chart-demo:hit:0 @344.46,320,53.65,220 lb="Jan, Energy 142 MWh, Price 118 EUR/MWh"
+             button #line-bar-chart-demo:hit:1 @398.11,320,53.65,220 lb="Feb, Energy 128 MWh, Price 109 EUR/MWh"
+             button #line-bar-chart-demo:hit:2 @451.76,320,53.65,220 lb="Mar, Energy 121 MWh, Price 94 EUR/MWh"
+             button #line-bar-chart-demo:hit:3 @505.41,320,53.65,220 lb="Apr, Energy 104 MWh, Price 81 EUR/MWh"
+             button #line-bar-chart-demo:hit:4 @559.06,320,53.65,220 lb="May, Energy 96 MWh, Price 72 EUR/MWh"
+             button #line-bar-chart-demo:hit:5 @612.71,320,53.65,220 lb="Jun, Energy 91 MWh, Price 69 EUR/MWh"
+             button #line-bar-chart-demo:hit:6 @666.36,320,53.65,220 lb="Jul, Energy 93 MWh, Price 74 EUR/MWh"
+             button #line-bar-chart-demo:hit:7 @720.01,320,53.65,220 lb="Aug, Energy 95 MWh, Price 78 EUR/MWh"
+             button #line-bar-chart-demo:hit:8 @773.66,320,53.65,220 lb="Sep, Energy 103 MWh, Price 88 EUR/MWh"
+             button #line-bar-chart-demo:hit:9 @827.31,320,53.65,220 lb="Oct, Energy 117 MWh, Price 99 EUR/MWh"
+             button #line-bar-chart-demo:hit:10 @880.96,320,53.65,220 lb="Nov, Energy 131 MWh, Price 112 EUR/MWh"
+             button #line-bar-chart-demo:hit:11 @934.61,320,53.65,220 lb="Dec, Energy 145 MWh, Price 124 EUR/MWh"
            generic @996.26,320,49.74,220
             text @996.26,526,49.74,14 t="50"
             text @996.26,459.59,49.74,14 t="75"
@@ -463,171 +307,15 @@ generic @0,0,1100,900
            generic @314,806,8,8
            text @328,802,37.66,16 t="Budget"
            generic @371.66,802,53.37,16
-            generic @371.66,803,22.46,14
-             text #line-bar-chart-alt:legend:0:value @372.74,803,21.38,14 lb="145"
-              generic #line-bar-chart-alt:legend:0:value:p2:slot @372.74,803,7.13,14
-               generic #line-bar-chart-alt:legend:0:value:p2 @372.74,789,7.13,154
-                generic @372.74,789,7.13,14
-                 text @372.74,789,7.13,14 t="0"
-                generic @372.74,803,7.13,14
-                 text @372.74,803,7.13,14 t="1"
-                generic @372.74,817,7.13,14
-                 text @372.74,817,7.13,14 t="2"
-                generic @372.74,831,7.13,14
-                 text @372.74,831,7.13,14 t="3"
-                generic @372.74,845,7.13,14
-                 text @372.74,845,7.13,14 t="4"
-                generic @372.74,859,7.13,14
-                 text @372.74,859,7.13,14 t="5"
-                generic @372.74,873,7.13,14
-                 text @372.74,873,7.13,14 t="6"
-                generic @372.74,887,7.13,14
-                 text @372.74,887,7.13,14 t="7"
-                generic @372.74,901,7.13,14
-                 text @372.74,901,7.13,14 t="8"
-                generic @372.74,915,7.13,14
-                 text @372.74,915,7.13,14 t="9"
-                generic @372.74,929,7.13,14
-                 text @372.74,929,7.13,14 t="0"
-               generic @372.74,803,7.13,2
-               generic @372.74,815,7.13,2
-              generic #line-bar-chart-alt:legend:0:value:p1:slot @379.87,803,7.13,14
-               generic #line-bar-chart-alt:legend:0:value:p1 @379.87,747,7.13,154
-                generic @379.87,747,7.13,14
-                 text @379.87,747,7.13,14 t="0"
-                generic @379.87,761,7.13,14
-                 text @379.87,761,7.13,14 t="1"
-                generic @379.87,775,7.13,14
-                 text @379.87,775,7.13,14 t="2"
-                generic @379.87,789,7.13,14
-                 text @379.87,789,7.13,14 t="3"
-                generic @379.87,803,7.13,14
-                 text @379.87,803,7.13,14 t="4"
-                generic @379.87,817,7.13,14
-                 text @379.87,817,7.13,14 t="5"
-                generic @379.87,831,7.13,14
-                 text @379.87,831,7.13,14 t="6"
-                generic @379.87,845,7.13,14
-                 text @379.87,845,7.13,14 t="7"
-                generic @379.87,859,7.13,14
-                 text @379.87,859,7.13,14 t="8"
-                generic @379.87,873,7.13,14
-                 text @379.87,873,7.13,14 t="9"
-                generic @379.87,887,7.13,14
-                 text @379.87,887,7.13,14 t="0"
-               generic @379.87,803,7.13,2
-               generic @379.87,815,7.13,2
-              generic #line-bar-chart-alt:legend:0:value:p0:slot @386.99,803,7.13,14
-               generic #line-bar-chart-alt:legend:0:value:p0 @386.99,733,7.13,154
-                generic @386.99,733,7.13,14
-                 text @386.99,733,7.13,14 t="0"
-                generic @386.99,747,7.13,14
-                 text @386.99,747,7.13,14 t="1"
-                generic @386.99,761,7.13,14
-                 text @386.99,761,7.13,14 t="2"
-                generic @386.99,775,7.13,14
-                 text @386.99,775,7.13,14 t="3"
-                generic @386.99,789,7.13,14
-                 text @386.99,789,7.13,14 t="4"
-                generic @386.99,803,7.13,14
-                 text @386.99,803,7.13,14 t="5"
-                generic @386.99,817,7.13,14
-                 text @386.99,817,7.13,14 t="6"
-                generic @386.99,831,7.13,14
-                 text @386.99,831,7.13,14 t="7"
-                generic @386.99,845,7.13,14
-                 text @386.99,845,7.13,14 t="8"
-                generic @386.99,859,7.13,14
-                 text @386.99,859,7.13,14 t="9"
-                generic @386.99,873,7.13,14
-                 text @386.99,873,7.13,14 t="0"
-               generic @386.99,803,7.13,2
-               generic @386.99,815,7.13,2
+            generic @371.66,802,22.46,16
+             text @383.12,802,11,16 t="—"
             text @397.12,802,27.91,16 t="kEUR"
           listitem #line-bar-chart-alt:legend:1 @437.04,802,107.16,16 lb="Spend"
            generic @437.04,806,8,8
            text @451.04,802,33.78,16 t="Spend"
            generic @490.82,802,53.37,16
-            generic @490.82,803,22.46,14
-             text #line-bar-chart-alt:legend:1:value @491.9,803,21.38,14 lb="124"
-              generic #line-bar-chart-alt:legend:1:value:p2:slot @491.9,803,7.13,14
-               generic #line-bar-chart-alt:legend:1:value:p2 @491.9,789,7.13,154
-                generic @491.9,789,7.13,14
-                 text @491.9,789,7.13,14 t="0"
-                generic @491.9,803,7.13,14
-                 text @491.9,803,7.13,14 t="1"
-                generic @491.9,817,7.13,14
-                 text @491.9,817,7.13,14 t="2"
-                generic @491.9,831,7.13,14
-                 text @491.9,831,7.13,14 t="3"
-                generic @491.9,845,7.13,14
-                 text @491.9,845,7.13,14 t="4"
-                generic @491.9,859,7.13,14
-                 text @491.9,859,7.13,14 t="5"
-                generic @491.9,873,7.13,14
-                 text @491.9,873,7.13,14 t="6"
-                generic @491.9,887,7.13,14
-                 text @491.9,887,7.13,14 t="7"
-                generic @491.9,901,7.13,14
-                 text @491.9,901,7.13,14 t="8"
-                generic @491.9,915,7.13,14
-                 text @491.9,915,7.13,14 t="9"
-                generic @491.9,929,7.13,14
-                 text @491.9,929,7.13,14 t="0"
-               generic @491.9,803,7.13,2
-               generic @491.9,815,7.13,2
-              generic #line-bar-chart-alt:legend:1:value:p1:slot @499.02,803,7.13,14
-               generic #line-bar-chart-alt:legend:1:value:p1 @499.02,775,7.13,154
-                generic @499.02,775,7.13,14
-                 text @499.02,775,7.13,14 t="0"
-                generic @499.02,789,7.13,14
-                 text @499.02,789,7.13,14 t="1"
-                generic @499.02,803,7.13,14
-                 text @499.02,803,7.13,14 t="2"
-                generic @499.02,817,7.13,14
-                 text @499.02,817,7.13,14 t="3"
-                generic @499.02,831,7.13,14
-                 text @499.02,831,7.13,14 t="4"
-                generic @499.02,845,7.13,14
-                 text @499.02,845,7.13,14 t="5"
-                generic @499.02,859,7.13,14
-                 text @499.02,859,7.13,14 t="6"
-                generic @499.02,873,7.13,14
-                 text @499.02,873,7.13,14 t="7"
-                generic @499.02,887,7.13,14
-                 text @499.02,887,7.13,14 t="8"
-                generic @499.02,901,7.13,14
-                 text @499.02,901,7.13,14 t="9"
-                generic @499.02,915,7.13,14
-                 text @499.02,915,7.13,14 t="0"
-               generic @499.02,803,7.13,2
-               generic @499.02,815,7.13,2
-              generic #line-bar-chart-alt:legend:1:value:p0:slot @506.15,803,7.13,14
-               generic #line-bar-chart-alt:legend:1:value:p0 @506.15,747,7.13,154
-                generic @506.15,747,7.13,14
-                 text @506.15,747,7.13,14 t="0"
-                generic @506.15,761,7.13,14
-                 text @506.15,761,7.13,14 t="1"
-                generic @506.15,775,7.13,14
-                 text @506.15,775,7.13,14 t="2"
-                generic @506.15,789,7.13,14
-                 text @506.15,789,7.13,14 t="3"
-                generic @506.15,803,7.13,14
-                 text @506.15,803,7.13,14 t="4"
-                generic @506.15,817,7.13,14
-                 text @506.15,817,7.13,14 t="5"
-                generic @506.15,831,7.13,14
-                 text @506.15,831,7.13,14 t="6"
-                generic @506.15,845,7.13,14
-                 text @506.15,845,7.13,14 t="7"
-                generic @506.15,859,7.13,14
-                 text @506.15,859,7.13,14 t="8"
-                generic @506.15,873,7.13,14
-                 text @506.15,873,7.13,14 t="9"
-                generic @506.15,887,7.13,14
-                 text @506.15,887,7.13,14 t="0"
-               generic @506.15,803,7.13,2
-               generic @506.15,815,7.13,2
+            generic @490.82,802,22.46,16
+             text @502.28,802,11,16 t="—"
             text @516.28,802,27.91,16 t="kEUR"
          generic @314,826,732,16
           text @314,828,29.28,14 t="kEUR"
