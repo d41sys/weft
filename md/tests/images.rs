@@ -197,3 +197,40 @@ fn a_picture_that_cannot_be_read_is_its_description_as_text() {
         texts(&tree)
     );
 }
+
+#[test]
+fn a_picture_with_multiline_or_rich_alt_text_stays_a_standalone_image() {
+    for (src, want_label) in [
+        ("![a\nb](img/cat.png)", "a b"),
+        ("![a\\\nb](img/cat.png)", "a b"),
+        ("![a  \nb](img/cat.png)", "a b"),
+        ("![plot of $x^2$](img/cat.png)", "plot of x²"),
+        ("![tag <em>em</em>](img/cat.png)", "tag <em>em</em>"),
+    ] {
+        let (doc, asked, _) = allowing(src);
+        let mut rt = runtime(doc, 300.0);
+        assert!(rt.wait_for_pictures(Duration::from_secs(10)));
+        let tree = rt.tree();
+        let imgs = by_role(&tree, "image");
+        assert_eq!(imgs.len(), 1, "{src:?}: {tree}");
+        assert_eq!(imgs[0]["label"], want_label, "{src:?}");
+        assert!(
+            !asked.borrow().is_empty() && asked.borrow().iter().all(|a| a == "img/cat.png"),
+            "{src:?}: {:?}",
+            asked.borrow()
+        );
+    }
+
+    // Soft-breaks mode still collapses soft breaks inside image alt text into a space.
+    let picture = Picture::from_bytes(png());
+    let mut md: Markdown<Doc> = markdown()
+        .soft_breaks(true)
+        .on_image(move |_| Some(picture.clone()));
+    md.set("![a\nb](img/cat.png)");
+    let mut rt = runtime(Doc::new(md), 300.0);
+    assert!(rt.wait_for_pictures(Duration::from_secs(10)));
+    let tree = rt.tree();
+    let imgs = by_role(&tree, "image");
+    assert_eq!(imgs.len(), 1, "{tree}");
+    assert_eq!(imgs[0]["label"], "a b");
+}
