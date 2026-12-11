@@ -11,7 +11,7 @@ use crate::date_picker::{
     date_from_numbers, date_segments, focus_day, open_keys, separator,
 };
 use crate::input_shell::{InputShell, InputSize};
-use crate::look::Action;
+use crate::look::{Action, Inset};
 use crate::segments::{Fit, Parse, SegmentedModel, Segments, getter, out_of, pasted_numbers};
 use crate::tag::{Tag, TagSize};
 
@@ -132,10 +132,8 @@ impl DateRangeModel {
         }
     }
 
-    /// The value and what is being typed into it, to change: typing drops a half-picked
-    /// range.
+    /// The value and what is being typed into it, to change.
     fn field_mut(&mut self) -> &mut SegmentedModel<DateRange> {
-        self.pending_start = None;
         &mut self.field
     }
 }
@@ -276,10 +274,12 @@ impl<S: 'static> DateRangePicker<S> {
         let (lo, hi) = self.bounds;
         let mut segments = Segments::new(value);
         segments.bind(&m.field, getter(move |s| get(s).field_mut()));
-        // A typed range turns the calendar to its start.
+        // A typed range drops a half-picked one and turns the calendar to its start.
         let app = self.on_change.clone();
         segments.on_change = Some(Rc::new(move |s: &mut S, a: &mut Act, r: DateRange| {
-            get(s).navigate(r.start.year, r.start.month);
+            let m = get(s);
+            m.pending_start = None;
+            m.navigate(r.start.year, r.start.month);
             if let Some(f) = &app {
                 f(s, a, r);
             }
@@ -368,8 +368,9 @@ impl<S: 'static> DateRangePicker<S> {
         // The length of a range that ends before it starts means nothing: none is shown.
         if let Some(words) = self.length.as_ref().filter(|_| value.start <= value.end) {
             shell = shell
-                // As far in from the end as the picture is from the start.
-                .pad_x(0.0, size.pad_x() - 1.0)
+                // At the end, where a picture in a box at the inset would be: as far in as
+                // the calendar's picture at the start.
+                .pad_x(0.0, Inset::of(t).pad(1.0) + size.picture_margin())
                 .child(el().grow(1.0))
                 .child(
                     Tag::new(words(value.len_days()))

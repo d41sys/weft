@@ -215,27 +215,27 @@ generic @0,0,1100,900
          group #date-range-picker-trip:field @314,290,732,36 lb="Trip"
           generic #date-range-picker-trip:field:leading @318,294,28,28
            image @325,301,14,14 deco
-          generic #date-range-picker-trip:field:body @346,291,689,34
-           group #date-range-picker-trip:start @346,294,106.18,28 lb="Start date"
-            spinbutton #date-range-picker-trip:start:seg:0 @346,294,37.67,28 lb="Year" tab
-             text @350,300.5,29.67,15 t="2026"
-            text @385.67,300.5,7.42,15 t="/"
-            spinbutton #date-range-picker-trip:start:seg:1 @395.09,294,22.84,28 lb="Month" tab
-             text @399.09,300.5,14.84,15 t="03"
-            text @419.93,300.5,7.42,15 t="/"
-            spinbutton #date-range-picker-trip:start:seg:2 @429.34,294,22.84,28 lb="Day" tab
-             text @433.34,300.5,14.84,15 t="02"
-           image @460.18,302.5,11,11 deco
-           group #date-range-picker-trip:end @479.18,294,106.18,28 lb="End date"
-            spinbutton #date-range-picker-trip:end:seg:0 @479.18,294,37.67,28 lb="Year" tab
-             text @483.18,300.5,29.67,15 t="2026"
-            text @518.85,300.5,7.42,15 t="/"
-            spinbutton #date-range-picker-trip:end:seg:1 @528.27,294,22.84,28 lb="Month" tab
-             text @532.27,300.5,14.84,15 t="03"
-            text @553.11,300.5,7.42,15 t="/"
-            spinbutton #date-range-picker-trip:end:seg:2 @562.52,294,22.84,28 lb="Day" tab
-             text @566.52,300.5,14.84,15 t="05"
-           generic @593.36,308,401.35,0
+          generic #date-range-picker-trip:field:body @350,291,685,34
+           group #date-range-picker-trip:start @350,294,106.18,28 lb="Start date"
+            spinbutton #date-range-picker-trip:start:seg:0 @350,294,37.67,28 lb="Year" tab
+             text @354,300.5,29.67,15 t="2026"
+            text @389.67,300.5,7.42,15 t="/"
+            spinbutton #date-range-picker-trip:start:seg:1 @399.09,294,22.84,28 lb="Month" tab
+             text @403.09,300.5,14.84,15 t="03"
+            text @423.93,300.5,7.42,15 t="/"
+            spinbutton #date-range-picker-trip:start:seg:2 @433.34,294,22.84,28 lb="Day" tab
+             text @437.34,300.5,14.84,15 t="02"
+           image @464.18,302.5,11,11 deco
+           group #date-range-picker-trip:end @483.18,294,106.18,28 lb="End date"
+            spinbutton #date-range-picker-trip:end:seg:0 @483.18,294,37.67,28 lb="Year" tab
+             text @487.18,300.5,29.67,15 t="2026"
+            text @522.85,300.5,7.42,15 t="/"
+            spinbutton #date-range-picker-trip:end:seg:1 @532.27,294,22.84,28 lb="Month" tab
+             text @536.27,300.5,14.84,15 t="03"
+            text @557.11,300.5,7.42,15 t="/"
+            spinbutton #date-range-picker-trip:end:seg:2 @566.52,294,22.84,28 lb="Day" tab
+             text @570.52,300.5,14.84,15 t="05"
+           generic @597.36,308,397.35,0
            generic #date-range-picker-trip:length @1002.71,298,32.29,20
             text @1011.71,301.5,14.29,13 t="4d"
          group #date-range-picker-trip:cal @314,334,732,226 lb="Calendar"

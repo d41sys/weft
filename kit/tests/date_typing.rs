@@ -557,6 +557,19 @@ fn a_range_ended_in_a_later_month_stays_on_that_month_with_the_focus() {
 }
 
 #[test]
+fn clicking_into_the_range_keeps_a_half_picked_range() {
+    let mut rt = runtime();
+    press(&mut rt, "dr:cal:2026-03-20");
+    let seg = rt
+        .rect_of("dr:end:seg:2")
+        .expect("the end's day is laid out");
+    rt.press_at(seg.center().x, seg.center().y);
+    rt.advance(1.0);
+    assert_eq!(focused(&rt), "dr:end:seg:2");
+    assert_eq!(rt.state().range.pending(), Some(day(2026, 3, 20)));
+}
+
+#[test]
 fn typing_into_the_range_drops_a_half_picked_range() {
     let mut rt = runtime();
     press(&mut rt, "dr:cal:2026-03-20");

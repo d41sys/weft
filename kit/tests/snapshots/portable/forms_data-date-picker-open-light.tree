@@ -212,8 +212,8 @@ generic @0,0,1100,900
        text @301,229,758,36 t="A date typed in segments, with a button that opens a month. The two stay in step: a typed date turns the calendar to it, and a day picked fills the segments."
       generic @301,277,758,66
        generic @301,277,758,66
-        generic #date-picker-due @301,277,142.16,36
-         group #date-picker-due:field @301,277,142.16,36 lb="Due date"
+        generic #date-picker-due @301,277,146.16,36
+         group #date-picker-due:field @301,277,146.16,36 lb="Due date"
           generic #date-picker-due:field:body @311,278,100.16,34
            spinbutton #date-picker-due:seg:0 @311,281,37.65,28 lb="Year" tab
             text @315,287.5,29.65,15 t="2026"
@@ -223,8 +223,8 @@ generic @0,0,1100,900
            text @381.96,287.5,4.32,15 t="/"
            spinbutton #date-picker-due:seg:2 @388.28,281,22.88,28 lb="Day" tab
             text @392.28,287.5,14.88,15 t="24"
-          button #date-picker-due:trigger @411.16,281,28,28 lb="Calendar" tab
-           image @418.16,288,14,14 deco
+          button #date-picker-due:trigger @415.16,281,28,28 lb="Calendar" tab
+           image @422.16,288,14,14 deco
         text #date-picker-readout @301,325,758,18 t="Due: 2026-03-24"
       generic @301,355,758,62
        generic @301,355,758,18

@@ -211,18 +211,18 @@ generic @0,0,1100,900
        text @301,229,758,36 t="Year, month and day are separate segments: type the digits and the focus moves on by itself, or step a segment with the up and down arrows."
       generic @301,277,758,66
        generic @301,277,758,66
-        group #date-input-release @301,277,134.07,36 lb="Release date"
+        group #date-input-release @301,277,138.07,36 lb="Release date"
          generic #date-input-release:leading @305,281,28,28
           image @312,288,14,14 deco
-         generic #date-input-release:body @333,278,98.07,34
-          spinbutton #date-input-release:seg:0 @333,281,37.65,28 lb="Year" tab
-           text @337,287.5,29.65,15 t="2026"
-          text @372.65,287.5,4.32,15 t="/"
-          spinbutton #date-input-release:seg:1 @378.97,281,23.32,28 lb="Month" tab
-           text @382.97,287.5,15.32,15 t="04"
-          text @404.29,287.5,4.32,15 t="/"
-          spinbutton #date-input-release:seg:2 @410.62,281,20.45,28 lb="Day" tab
-           text @414.62,287.5,12.45,15 t="01"
+         generic #date-input-release:body @337,278,98.07,34
+          spinbutton #date-input-release:seg:0 @337,281,37.65,28 lb="Year" tab
+           text @341,287.5,29.65,15 t="2026"
+          text @376.65,287.5,4.32,15 t="/"
+          spinbutton #date-input-release:seg:1 @382.97,281,23.32,28 lb="Month" tab
+           text @386.97,287.5,15.32,15 t="04"
+          text @408.29,287.5,4.32,15 t="/"
+          spinbutton #date-input-release:seg:2 @414.62,281,20.45,28 lb="Day" tab
+           text @418.62,287.5,12.45,15 t="01"
         text #date-input-readout @301,325,758,18 t="Release: 2026-04-01"
       generic @301,355,758,106
        generic @301,355,758,18
@@ -251,18 +251,18 @@ generic @0,0,1100,900
        text @301,599,758,18 t="The first and the last date the field takes: a date typed or pasted past one is kept and marked invalid, and a step stops at it."
       generic @301,629,758,66
        generic @301,629,758,66
-        group #date-input-window @301,629,133.58,36 lb="Booking date"
+        group #date-input-window @301,629,137.58,36 lb="Booking date"
          generic #date-input-window:leading @305,633,28,28
           image @312,640,14,14 deco
-         generic #date-input-window:body @333,630,97.58,34
-          spinbutton #date-input-window:seg:0 @333,633,37.65,28 lb="Year" tab
-           text @337,639.5,29.65,15 t="2026"
-          text @372.65,639.5,4.32,15 t="/"
-          spinbutton #date-input-window:seg:1 @378.97,633,22.98,28 lb="Month" tab
-           text @382.97,639.5,14.98,15 t="03"
-          text @403.96,639.5,4.32,15 t="/"
-          spinbutton #date-input-window:seg:2 @410.28,633,20.3,28 lb="Day" tab
-           text @414.28,639.5,12.3,15 t="18"
+         generic #date-input-window:body @337,630,97.58,34
+          spinbutton #date-input-window:seg:0 @337,633,37.65,28 lb="Year" tab
+           text @341,639.5,29.65,15 t="2026"
+          text @376.65,639.5,4.32,15 t="/"
+          spinbutton #date-input-window:seg:1 @382.97,633,22.98,28 lb="Month" tab
+           text @386.97,639.5,14.98,15 t="03"
+          text @407.96,639.5,4.32,15 t="/"
+          spinbutton #date-input-window:seg:2 @414.28,633,20.3,28 lb="Day" tab
+           text @418.28,639.5,12.3,15 t="18"
         text #date-input-window-readout @301,677,758,18 t="Booking: 2026-03-18"
       generic #date-input-bounds:code @301,707,758,36
        button #date-input-bounds:code:header @301,707,758,36 lb="Code" tab
@@ -275,18 +275,18 @@ generic @0,0,1100,900
        text @301,833,758,18 t="The app checks the date it is given and marks the field invalid."
       generic @301,863,758,66
        generic @301,863,758,66
-        group #date-input-due @301,863,136.17,36 lb="Due date"
+        group #date-input-due @301,863,140.17,36 lb="Due date"
          generic #date-input-due:leading @305,867,28,28
           image @312,874,14,14 deco
-         generic #date-input-due:body @333,864,100.17,34
-          spinbutton #date-input-due:seg:0 @333,867,37.65,28 lb="Year" tab
-           text @337,873.5,29.65,15 t="2026"
-          text @372.65,873.5,4.32,15 t="/"
-          spinbutton #date-input-due:seg:1 @378.97,867,22.98,28 lb="Month" tab
-           text @382.97,873.5,14.98,15 t="03"
-          text @403.96,873.5,4.32,15 t="/"
-          spinbutton #date-input-due:seg:2 @410.28,867,22.89,28 lb="Day" tab
-           text @414.28,873.5,14.89,15 t="02"
+         generic #date-input-due:body @337,864,100.17,34
+          spinbutton #date-input-due:seg:0 @337,867,37.65,28 lb="Year" tab
+           text @341,873.5,29.65,15 t="2026"
+          text @376.65,873.5,4.32,15 t="/"
+          spinbutton #date-input-due:seg:1 @382.97,867,22.98,28 lb="Month" tab
+           text @386.97,873.5,14.98,15 t="03"
+          text @407.96,873.5,4.32,15 t="/"
+          spinbutton #date-input-due:seg:2 @414.28,867,22.89,28 lb="Day" tab
+           text @418.28,873.5,14.89,15 t="02"
         text #date-input-due-readout @301,911,758,18 t="2026-03-02 is before today, 2026-03-18"
       generic #date-input-validation:code @301,941,758,36
        button #date-input-validation:code:header @301,941,758,36 lb="Code" tab
@@ -298,42 +298,42 @@ generic @0,0,1100,900
        heading @301,1043,758,22 t="Orders"
       generic @301,1077,758,36
        generic @301,1077,758,36
-        group #date-input-mdy @301,1077,134.07,36 lb="US order"
+        group #date-input-mdy @301,1077,138.07,36 lb="US order"
          generic #date-input-mdy:leading @305,1081,28,28
           image @312,1088,14,14 deco
-         generic #date-input-mdy:body @333,1078,98.07,34
-          spinbutton #date-input-mdy:seg:0 @333,1081,23.32,28 lb="Month" tab
-           text @337,1087.5,15.32,15 t="04"
-          text @358.32,1087.5,4.32,15 t="/"
-          spinbutton #date-input-mdy:seg:1 @364.65,1081,20.45,28 lb="Day" tab
-           text @368.65,1087.5,12.45,15 t="01"
-          text @387.1,1087.5,4.32,15 t="/"
-          spinbutton #date-input-mdy:seg:2 @393.42,1081,37.65,28 lb="Year" tab
-           text @397.42,1087.5,29.65,15 t="2026"
-        group #date-input-dmy @451.07,1077,134.07,36 lb="European order"
-         generic #date-input-dmy:leading @455.07,1081,28,28
-          image @462.07,1088,14,14 deco
-         generic #date-input-dmy:body @483.07,1078,98.07,34
-          spinbutton #date-input-dmy:seg:0 @483.07,1081,20.45,28 lb="Day" tab
-           text @487.07,1087.5,12.45,15 t="01"
-          text @505.52,1087.5,4.32,15 t="/"
-          spinbutton #date-input-dmy:seg:1 @511.85,1081,23.32,28 lb="Month" tab
-           text @515.85,1087.5,15.32,15 t="04"
-          text @537.17,1087.5,4.32,15 t="/"
-          spinbutton #date-input-dmy:seg:2 @543.49,1081,37.65,28 lb="Year" tab
-           text @547.49,1087.5,29.65,15 t="2026"
-        group #date-input-disabled @601.14,1077,134.07,36 lb="Disabled" dis
-         generic #date-input-disabled:leading @605.14,1081,28,28 dis
-          image @612.14,1088,14,14 deco dis
-         generic #date-input-disabled:body @633.14,1078,98.07,34 dis
-          spinbutton #date-input-disabled:seg:0 @633.14,1081,37.65,28 lb="Year" dis
-           text @637.14,1087.5,29.65,15 t="2026" dis
-          text @672.79,1087.5,4.32,15 t="/" dis
-          spinbutton #date-input-disabled:seg:1 @679.11,1081,23.32,28 lb="Month" dis
-           text @683.11,1087.5,15.32,15 t="04" dis
-          text @704.44,1087.5,4.32,15 t="/" dis
-          spinbutton #date-input-disabled:seg:2 @710.76,1081,20.45,28 lb="Day" dis
-           text @714.76,1087.5,12.45,15 t="01" dis
+         generic #date-input-mdy:body @337,1078,98.07,34
+          spinbutton #date-input-mdy:seg:0 @337,1081,23.32,28 lb="Month" tab
+           text @341,1087.5,15.32,15 t="04"
+          text @362.32,1087.5,4.32,15 t="/"
+          spinbutton #date-input-mdy:seg:1 @368.65,1081,20.45,28 lb="Day" tab
+           text @372.65,1087.5,12.45,15 t="01"
+          text @391.1,1087.5,4.32,15 t="/"
+          spinbutton #date-input-mdy:seg:2 @397.42,1081,37.65,28 lb="Year" tab
+           text @401.42,1087.5,29.65,15 t="2026"
+        group #date-input-dmy @455.07,1077,138.07,36 lb="European order"
+         generic #date-input-dmy:leading @459.07,1081,28,28
+          image @466.07,1088,14,14 deco
+         generic #date-input-dmy:body @491.07,1078,98.07,34
+          spinbutton #date-input-dmy:seg:0 @491.07,1081,20.45,28 lb="Day" tab
+           text @495.07,1087.5,12.45,15 t="01"
+          text @513.52,1087.5,4.32,15 t="/"
+          spinbutton #date-input-dmy:seg:1 @519.85,1081,23.32,28 lb="Month" tab
+           text @523.85,1087.5,15.32,15 t="04"
+          text @545.17,1087.5,4.32,15 t="/"
+          spinbutton #date-input-dmy:seg:2 @551.49,1081,37.65,28 lb="Year" tab
+           text @555.49,1087.5,29.65,15 t="2026"
+        group #date-input-disabled @609.14,1077,138.07,36 lb="Disabled" dis
+         generic #date-input-disabled:leading @613.14,1081,28,28 dis
+          image @620.14,1088,14,14 deco dis
+         generic #date-input-disabled:body @645.14,1078,98.07,34 dis
+          spinbutton #date-input-disabled:seg:0 @645.14,1081,37.65,28 lb="Year" dis
+           text @649.14,1087.5,29.65,15 t="2026" dis
+          text @684.79,1087.5,4.32,15 t="/" dis
+          spinbutton #date-input-disabled:seg:1 @691.11,1081,23.32,28 lb="Month" dis
+           text @695.11,1087.5,15.32,15 t="04" dis
+          text @716.44,1087.5,4.32,15 t="/" dis
+          spinbutton #date-input-disabled:seg:2 @722.76,1081,20.45,28 lb="Day" dis
+           text @726.76,1087.5,12.45,15 t="01" dis
       generic #date-input-orders:code @301,1125,758,36
        button #date-input-orders:code:header @301,1125,758,36 lb="Code" tab
         image #date-input-orders:code:header:chevron @313,1136,14,14 deco

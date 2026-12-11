@@ -1,8 +1,9 @@
 //! Every picture inside a field sits by one rule, at either end and in either direction: a
 //! leading icon is as far from the field's start edge as from the first drawn glyph of what is
-//! typed, and a trailing one (a button's, a chevron) as far from the end edge as from where the
-//! typed text can reach. A field with no picture starts its text where a plain text field does.
-//! Measured on what is drawn: the frame, the icon's picture and the glyphs of the text.
+//! typed (the box drawn round a segment), and a trailing one (a button's, a chevron) as far
+//! from the end edge as from where the typed text can reach. A field with no picture starts its
+//! text where a plain text field does. Measured on what is drawn: the frame, the icon's
+//! picture, the glyphs of the text and the boxes of segments.
 
 #![forbid(unsafe_code)]
 
@@ -88,6 +89,7 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
         ))
         .child(line(
             Combobox::new("cb", "City", ["Oslo", "Lima"], "None")
+                .text("Oslo")
                 .build(cx)
                 .w(220.0),
         ))
@@ -136,10 +138,12 @@ enum End {
 enum Typed {
     /// The glyphs drawn inside the element with this key.
     Glyphs(&'static str),
-    /// The room a text field's text can fill: the field, less the inset its text is drawn in by.
+    /// The room a text field's text can fill: the field, less its own padding (where its text
+    /// element starts) and the inset its text is drawn in by.
     Field(&'static str),
-    /// Words or chips that reach the end of the element with this key.
-    Reach(&'static str),
+    /// A box drawn round what is typed (a segment), or words or chips that reach the end of
+    /// the element with this key.
+    Box(&'static str),
 }
 
 /// (name, the frame, the end, the picture at the edge, the picture next to the text, the
@@ -151,7 +155,7 @@ const CASES: &[(&str, &str, End, &str, &str, Typed)] = &[
         End::Start,
         "tf:leading",
         "tf:leading",
-        Typed::Glyphs("tf:body"),
+        Typed::Box("tf:hh"),
     ),
     (
         "DateField calendar",
@@ -159,7 +163,7 @@ const CASES: &[(&str, &str, End, &str, &str, Typed)] = &[
         End::Start,
         "df:leading",
         "df:leading",
-        Typed::Glyphs("df:body"),
+        Typed::Box("df:seg:0"),
     ),
     (
         "DatePicker button",
@@ -167,7 +171,7 @@ const CASES: &[(&str, &str, End, &str, &str, Typed)] = &[
         End::End,
         "dp:trigger",
         "dp:trigger",
-        Typed::Glyphs("dp:field:body"),
+        Typed::Box("dp:seg:2"),
     ),
     (
         "DateTimeField date",
@@ -175,7 +179,7 @@ const CASES: &[(&str, &str, End, &str, &str, Typed)] = &[
         End::Start,
         "dt:date:leading",
         "dt:date:leading",
-        Typed::Glyphs("dt:date:body"),
+        Typed::Box("dt:yyyy"),
     ),
     (
         "DateTimeField time",
@@ -183,7 +187,7 @@ const CASES: &[(&str, &str, End, &str, &str, Typed)] = &[
         End::Start,
         "dt:time:leading",
         "dt:time:leading",
-        Typed::Glyphs("dt:time:body"),
+        Typed::Box("dt:time:hh"),
     ),
     (
         "DateRangePicker calendar",
@@ -191,7 +195,7 @@ const CASES: &[(&str, &str, End, &str, &str, Typed)] = &[
         End::Start,
         "dr:field:leading",
         "dr:field:leading",
-        Typed::Glyphs("dr:field:body"),
+        Typed::Box("dr:start:seg:0"),
     ),
     (
         "TextInput leading icon",
@@ -239,7 +243,7 @@ const CASES: &[(&str, &str, End, &str, &str, Typed)] = &[
         End::End,
         "sel:chevron",
         "sel:chevron",
-        Typed::Reach("sel:body"),
+        Typed::Box("sel:body"),
     ),
     (
         "Combobox chevron",
@@ -279,7 +283,7 @@ const CASES: &[(&str, &str, End, &str, &str, Typed)] = &[
         End::End,
         "ms:trigger:chevron",
         "ms:trigger:chevron",
-        Typed::Reach("ms:trigger:body"),
+        Typed::Box("ms:trigger:body"),
     ),
     (
         "MultiSelect filter",
@@ -376,13 +380,19 @@ fn a_picture_in_a_field_is_as_far_from_the_edge_as_from_the_drawn_text() {
                 }
                 Typed::Field(key) => {
                     let r = rect(&mut rt, key);
+                    let words = rect(&mut rt, &format!("{key}/text"));
+                    let pad = if rtl {
+                        r.x + r.w - (words.x + words.w)
+                    } else {
+                        words.x - r.x
+                    } + FIELD_TEXT_INSET;
                     Rect {
-                        x: r.x + FIELD_TEXT_INSET,
-                        w: r.w - 2.0 * FIELD_TEXT_INSET,
+                        x: r.x + pad,
+                        w: r.w - 2.0 * pad,
                         ..r
                     }
                 }
-                Typed::Reach(key) => rect(&mut rt, key),
+                Typed::Box(key) => rect(&mut rt, key),
             };
             let text = along(text, f, rtl);
             let at_edge = along(picture(&cmds, rect(&mut rt, edge)), f, rtl);
@@ -418,7 +428,7 @@ fn text_starts_where_a_plain_field_starts_it() {
             along(text, f, rtl).0
         };
         let plain = start(&mut rt, "plain");
-        for frame in ["dp:field", "clear", "sel", "num"] {
+        for frame in ["dp:field", "clear", "sel", "cb", "num"] {
             let here = start(&mut rt, frame);
             assert!(
                 (here - plain).abs() < 0.5,

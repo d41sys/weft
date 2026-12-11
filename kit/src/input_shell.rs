@@ -4,10 +4,10 @@
 //! fields and a [`TagInput`](crate::TagInput) sit in it, and their inner buttons are
 //! [`IconButton`](crate::IconButton)s of [`InputSize::action`], nested by the kit's one
 //! [`Inset`]. Its pictures (a leading icon, a trailing one, a chevron) sit in boxes of the
-//! same size at the [`Inset`], and what is typed sits so that its first drawn glyph (or the box
-//! of a segment) is as far from a picture as the picture is from the frame's edge. A field
-//! with no picture starts its text where a plain text field does, so typed text lines up across
-//! fields.
+//! same size at the [`Inset`], and what is typed is as far from a picture as the picture is
+//! from the frame's edge: measured to the first drawn glyph of a text, and to the box drawn round
+//! a segment. A field with no picture starts its text where a plain text field does, so typed
+//! text lines up across fields.
 
 use weft::{
     Align, Builtin, Color, Cx, Edges, El, FIELD_TEXT_INSET, Key, Role, Theme, el, icon, row, text,
@@ -68,6 +68,13 @@ impl InputSize {
             .align_self(Align::Center)
             .center()
             .child(icon(glyph).size(action.glyph()).color(color).el())
+    }
+
+    /// How far in from its [`adornment`](Self::adornment)'s box the picture sits: a box at
+    /// the [`Inset`] puts its picture this much further from the frame's edge.
+    pub(crate) fn picture_margin(self) -> f32 {
+        let action = self.action();
+        (action.height() - action.glyph()) / 2.0
     }
 
     /// The size of the typed text in a field of this size.
@@ -249,7 +256,8 @@ impl<S: 'static> InputShell<S> {
     }
 
     /// What is typed is a row of segments, each a box drawn round its digits at the
-    /// [`Inset`]: the first digits start where a plain field's text does, and the last box
+    /// [`Inset`]. A picture is as far from the nearest segment's box as from the frame's edge;
+    /// with no picture, the first digits start where a plain field's text does, and the last box
     /// sits at the inset at the end, like a button.
     pub fn segments(mut self) -> Self {
         self.text_inset = Inset::GAP;
@@ -363,7 +371,8 @@ impl<S: 'static> InputShell<S> {
             pad_start
         };
         let pad_end = if ends_nested { nest.pad(1.0) } else { pad_end };
-        let to_content = content_gap(self.text_inset);
+        // A segment's box is drawn, so a picture keeps its distance to the box.
+        let to_content = content_gap(if self.segments { 0.0 } else { self.text_inset });
         let pad_y = if self.multiline {
             self.pad_y.unwrap_or(t.spacing.s1 + 2.0) - give
         } else {
