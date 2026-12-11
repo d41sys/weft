@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use weft::{Act, Align, Builtin, Cx, El, Key, Role, col, text};
+use weft::{Act, Align, Builtin, Color, Cx, El, Key, Role, col, text};
 
 use crate::button::{ButtonSize, IconButton};
 use crate::choice::Tone;
@@ -327,7 +327,8 @@ impl<S: 'static> Nav<S> {
             .key(self.key.clone())
             .role(Role::Navigation)
             .label(self.label)
-            .gap(2.0);
+            .gap(2.0)
+            .hover_group();
         if self.collapsed {
             list = list.align(Align::Center);
         } else {
@@ -346,10 +347,10 @@ impl<S: 'static> Nav<S> {
                     );
                 }
                 Entry::Heading(_) => {}
-                Entry::Item(item) => list = list.child(ctx.link(cx, &item, self.collapsed)),
+                Entry::Item(item) => list = list.child(ctx.link(cx, &item, self.collapsed, 0.0)),
                 Entry::Group(g) if self.collapsed => {
                     for item in &g.items {
-                        list = list.child(ctx.link(cx, item, true));
+                        list = list.child(ctx.link(cx, item, true, 0.0));
                     }
                 }
                 Entry::Group(g) => {
@@ -376,12 +377,12 @@ impl<S: 'static> Nav<S> {
                         .expanded(open)
                         .child(disclosure_chevron(open, 14.0, t.colors.text_muted));
                     // A closed group's links are not made: a sidebar of many groups costs what
-                    // its open ones show.
+                    // its open ones show. Its links span the whole width, as their light does;
+                    // only what is in them starts further in.
                     let body = open.then(|| {
-                        g.items.iter().fold(
-                            col().w_full().gap(2.0).pad_start(t.spacing.s4),
-                            |body, item| body.child(ctx.link(cx, item, false)),
-                        )
+                        g.items.iter().fold(col().w_full().gap(2.0), |body, item| {
+                            body.child(ctx.link(cx, item, false, t.spacing.s4))
+                        })
                     });
                     list = list.child(head).child(disclosure_body(head_key, t, body));
                 }
@@ -400,7 +401,7 @@ struct Ctx<'a, S> {
 }
 
 impl<S: 'static> Ctx<'_, S> {
-    fn link(&self, cx: &Cx, item: &NavItem, collapsed: bool) -> El<S> {
+    fn link(&self, cx: &Cx, item: &NavItem, collapsed: bool, indent: f32) -> El<S> {
         let t = cx.theme();
         let here = self.current == Some(item.href.as_str());
         let k = format!("{}:{}", self.key, item.href);
@@ -430,7 +431,9 @@ impl<S: 'static> Ctx<'_, S> {
             .role(Role::Link)
             .focusable(true)
             .selected(here)
+            .chosen(here)
             .highlighted(here && solid)
+            .indent(indent)
             .disabled(item.disabled)
             .on_press(press);
         if let Some(g) = item.icon {
@@ -447,7 +450,10 @@ impl<S: 'static> Ctx<'_, S> {
         if here && !solid {
             // The accent's wash, so the pointer's own wash still shows over it.
             let wash = tone_tint(t, Tone::Accent);
-            r = r.fill(wash).hover_fill(wash.with_alpha(wash.a + 0.06));
+            r = r
+                .fill(wash)
+                .hover_fill(wash.with_alpha(wash.a + 0.06))
+                .yield_fill(Color::TRANSPARENT);
         }
         if item.dot {
             r = r.child(

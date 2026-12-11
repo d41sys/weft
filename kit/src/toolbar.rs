@@ -164,6 +164,7 @@ impl<S: 'static> Toolbar<S> {
             .key(self.key)
             .role(Role::Toolbar)
             .label(self.label)
+            .hover_group()
             .vertical(false)
             .align(Align::Center)
             .gap(nest.pad(line))

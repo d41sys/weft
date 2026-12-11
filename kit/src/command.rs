@@ -342,7 +342,8 @@ impl<S: 'static> Command<S> {
             .w_full()
             .max_h(self.max_height)
             .scroll_y()
-            .pad(menu_inset(t));
+            .pad(menu_inset(t))
+            .hover_group();
 
         if filtered.is_empty() {
             list = list.child(

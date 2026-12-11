@@ -175,6 +175,7 @@ impl<S: 'static> HeaderMenu<S> {
                 .key(self.key)
                 .role(Role::Navigation)
                 .label(self.label)
+                .hover_group()
                 .align(Align::Center)
                 .gap(t.spacing.s1);
             for entry in self.entries {

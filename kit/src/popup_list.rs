@@ -160,9 +160,11 @@ impl<S: 'static> PopupList<S> {
             let any_icon = self.items.iter().any(|item| item.icon.is_some());
             for (idx, item) in self.items.into_iter().enumerate() {
                 let okey = format!("{}:{}", self.key, item.id);
-                let lit = self.active == Some(idx) || cx.is_focused(&okey);
+                // The active item has the light at rest; the row under the pointer or the
+                // keyboard takes it through the panel's one light.
+                let lit = self.active == Some(idx);
                 let mut opt = OptionRow::new(okey, item.label)
-                    .selected(self.active == Some(idx))
+                    .selected(lit)
                     .highlighted(lit)
                     .lead_slot(any_icon)
                     .in_menu(true)
@@ -187,6 +189,7 @@ impl<S: 'static> PopupList<S> {
         }
 
         let mut ov = menu_surface(t, overlay())
+            .hover_group()
             .min_w(220.0)
             .key(self.key)
             .anchor(self.anchor)

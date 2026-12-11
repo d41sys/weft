@@ -13,44 +13,44 @@ generic @0,0,1100,900 hov
      image @227,142,14,14 deco
     generic #nav:group:basics:wrap @21,167,230,270
      generic #nav:group:basics:body @21,167,230,270
-      link #nav:/basics/structure @37,167,214,32 lb="Structure" tab
+      link #nav:/basics/structure @21,167,230,32 lb="Structure" tab
        text @47,175,194,16 t="Structure"
-      link #nav:/basics/color @37,201,214,32 lb="Color" tab
+      link #nav:/basics/color @21,201,230,32 lb="Color" tab
        text @47,209,194,16 t="Color"
-      link #nav:/basics/spacing @37,235,214,32 lb="Spacing" tab
+      link #nav:/basics/spacing @21,235,230,32 lb="Spacing" tab
        text @47,243,194,16 t="Spacing"
-      link #nav:/basics/typography @37,269,214,32 lb="Typography" tab
+      link #nav:/basics/typography @21,269,230,32 lb="Typography" tab
        text @47,277,194,16 t="Typography"
-      link #nav:/basics/border @37,303,214,32 lb="Border" tab
+      link #nav:/basics/border @21,303,230,32 lb="Border" tab
        text @47,311,194,16 t="Border"
-      link #nav:/basics/icons @37,337,214,32 lb="Icons" tab
+      link #nav:/basics/icons @21,337,230,32 lb="Icons" tab
        text @47,345,194,16 t="Icons"
-      link #nav:/basics/breakpoints @37,371,214,32 lb="Breakpoints" tab
+      link #nav:/basics/breakpoints @21,371,230,32 lb="Breakpoints" tab
        text @47,379,194,16 t="Breakpoints"
-      link #nav:/basics/tokens @37,405,214,32 lb="Tokens" tab
+      link #nav:/basics/tokens @21,405,230,32 lb="Tokens" tab
        text @47,413,194,16 t="Tokens"
     button #nav:group:layout @21,439,230,32 lb="Layout" tab
      text @31,447,188,16 t="Layout"
      image @227,448,14,14 deco
     generic #nav:group:layout:wrap @21,473,230,304
      generic #nav:group:layout:body @21,473,230,304
-      link #nav:/layout/flex @37,473,214,32 lb="Flex" tab
+      link #nav:/layout/flex @21,473,230,32 lb="Flex" tab
        text @47,481,194,16 t="Flex"
-      link #nav:/layout/grid @37,507,214,32 lb="Grid" tab
+      link #nav:/layout/grid @21,507,230,32 lb="Grid" tab
        text @47,515,194,16 t="Grid"
-      link #nav:/layout/split-view @37,541,214,32 lb="SplitView" tab
+      link #nav:/layout/split-view @21,541,230,32 lb="SplitView" tab
        text @47,549,194,16 t="SplitView"
-      link #nav:/layout/line @37,575,214,32 lb="Line" tab
+      link #nav:/layout/line @21,575,230,32 lb="Line" tab
        text @47,583,194,16 t="Line"
-      link #nav:/layout/mask @37,609,214,32 lb="Mask" tab
+      link #nav:/layout/mask @21,609,230,32 lb="Mask" tab
        text @47,617,194,16 t="Mask"
-      link #nav:/layout/section @37,643,214,32 lb="Section" tab
+      link #nav:/layout/section @21,643,230,32 lb="Section" tab
        text @47,651,194,16 t="Section"
-      link #nav:/layout/aspect-ratio @37,677,214,32 lb="AspectRatio" tab
+      link #nav:/layout/aspect-ratio @21,677,230,32 lb="AspectRatio" tab
        text @47,685,194,16 t="AspectRatio"
-      link #nav:/layout/page @37,711,214,32 lb="Page" tab
+      link #nav:/layout/page @21,711,230,32 lb="Page" tab
        text @47,719,194,16 t="Page"
-      link #nav:/layout/grip @37,745,214,32 lb="Grip" tab
+      link #nav:/layout/grip @21,745,230,32 lb="Grip" tab
        text @47,753,194,16 t="Grip"
     button #nav:group:surfaces @21,779,230,32 lb="Surfaces" tab
      text @31,787,188,16 t="Surfaces"

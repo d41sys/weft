@@ -33,31 +33,31 @@ generic @0,0,1100,900
      image @227,322,14,14 deco
     generic #nav:group:overlays:wrap @21,347,230,440
      generic #nav:group:overlays:body @21,347,230,440
-      link #nav:/overlays/dialog @37,347,214,32 lb="Dialog" tab
+      link #nav:/overlays/dialog @21,347,230,32 lb="Dialog" tab
        text @47,355,194,16 t="Dialog"
-      link #nav:/overlays/alert-dialog @37,381,214,32 lb="AlertDialog" tab
+      link #nav:/overlays/alert-dialog @21,381,230,32 lb="AlertDialog" tab
        text @47,389,194,16 t="AlertDialog"
-      link #nav:/overlays/sheet @37,415,214,32 lb="Sheet" tab
+      link #nav:/overlays/sheet @21,415,230,32 lb="Sheet" tab
        text @47,423,194,16 t="Sheet"
-      link #nav:/overlays/tooltip @37,449,214,32 lb="Tooltip" tab
+      link #nav:/overlays/tooltip @21,449,230,32 lb="Tooltip" tab
        text @47,457,194,16 t="Tooltip"
-      link #nav:/overlays/info-tip @37,483,214,32 lb="InfoTip" tab
+      link #nav:/overlays/info-tip @21,483,230,32 lb="InfoTip" tab
        text @47,491,194,16 t="InfoTip"
-      link #nav:/overlays/hover-card @37,517,214,32 lb="HoverCard" tab
+      link #nav:/overlays/hover-card @21,517,230,32 lb="HoverCard" tab
        text @47,525,194,16 t="HoverCard"
-      link #nav:/overlays/popover @37,551,214,32 lb="Popover" tab
+      link #nav:/overlays/popover @21,551,230,32 lb="Popover" tab
        text @47,559,194,16 t="Popover"
-      link #nav:/overlays/popconfirm @37,585,214,32 lb="Popconfirm" tab
+      link #nav:/overlays/popconfirm @21,585,230,32 lb="Popconfirm" tab
        text @47,593,194,16 t="Popconfirm"
-      link #nav:/overlays/popover-form @37,619,214,32 lb="PopoverForm" tab
+      link #nav:/overlays/popover-form @21,619,230,32 lb="PopoverForm" tab
        text @47,627,194,16 t="PopoverForm"
-      link #nav:/overlays/popup-list @37,653,214,32 lb="PopupList" tab
+      link #nav:/overlays/popup-list @21,653,230,32 lb="PopupList" tab
        text @47,661,194,16 t="PopupList"
-      link #nav:/overlays/toast @37,687,214,32 lb="Toast" tab
+      link #nav:/overlays/toast @21,687,230,32 lb="Toast" tab
        text @47,695,194,16 t="Toast"
-      link #nav:/overlays/emoji-picker @37,721,214,32 lb="EmojiPicker" tab
+      link #nav:/overlays/emoji-picker @21,721,230,32 lb="EmojiPicker" tab
        text @47,729,194,16 t="EmojiPicker"
-      link #nav:/overlays/teaching-bubble @37,755,214,32 lb="TeachingBubble" tab
+      link #nav:/overlays/teaching-bubble @21,755,230,32 lb="TeachingBubble" tab
        text @47,763,194,16 t="TeachingBubble"
     button #nav:group:status @21,789,230,32 lb="Status & feedback" tab
      text @31,797,188,16 t="Status & feedback"

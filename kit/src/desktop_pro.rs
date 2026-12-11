@@ -185,7 +185,7 @@ impl<S: 'static> WorkspaceSwitcher<S> {
             trigger = trigger.border(1.0, c.line_strong);
         }
 
-        let mut list = col().w_full().pad(4.0).gap(2.0);
+        let mut list = col().w_full().pad(4.0).gap(2.0).hover_group();
         for ws in &self.workspaces {
             let is_cur = ws.id == self.active;
             let mut item = OptionRow::new(format!("{}:ws:{}", self.key, ws.id), ws.name.clone())
@@ -194,6 +194,7 @@ impl<S: 'static> WorkspaceSwitcher<S> {
                 .hint(ws.plan.clone())
                 .highlighted(is_cur)
                 .selected(is_cur)
+                .chosen(is_cur)
                 .standalone(true);
             if let Some(ref cb) = self.on_select {
                 let f = Rc::clone(cb);
@@ -767,7 +768,7 @@ impl<S: 'static> ModelSelector<S> {
     pub fn build(self, cx: &Cx) -> El<S> {
         let t = cx.theme();
 
-        let mut list = col().w_full().pad(4.0).gap(3.0);
+        let mut list = col().w_full().pad(4.0).gap(3.0).hover_group();
         for m in self.models {
             let active = m.id == self.selected;
             let about = std::iter::once(m.provider)
@@ -792,6 +793,7 @@ impl<S: 'static> ModelSelector<S> {
                 .hint(m.spec)
                 .highlighted(active)
                 .selected(active)
+                .chosen(active)
                 .standalone(true);
             if let Some(ref cb) = self.on_select {
                 let f = Rc::clone(cb);

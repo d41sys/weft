@@ -3,7 +3,7 @@
 
 use std::rc::Rc;
 
-use weft::{Align, Builtin, Cross, Cx, El, Key, Placement, Popup, Role, Side, overlay, row};
+use weft::{Align, Builtin, Cross, Cx, El, Key, Nav, Placement, Popup, Role, Side, overlay, row};
 
 use crate::button::{Button, ButtonSize, ButtonVariant, IconButton};
 use crate::context_menu::{MenuOption, dropdown_menu};
@@ -181,8 +181,10 @@ impl<S: 'static> Dropdown<S> {
         self
     }
 
-    /// The panel holds the app's own list of [`OptionRow`]s (`in_menu`), at the inset of a
-    /// menu's rows, as [`Dropdown::panel`] does otherwise.
+    /// The panel holds the app's own list of [`OptionRow`]s (`in_menu`, `focusable`), at the
+    /// inset of a menu's rows, as [`Dropdown::panel`] does otherwise. The list walks with the
+    /// arrow keys and is a `hover_group`, so that one row at a time is lit, the keyboard's
+    /// included.
     ///
     /// [`OptionRow`]: crate::OptionRow
     pub fn rows(mut self, content: El<S>) -> Self {
@@ -326,7 +328,11 @@ impl<S: 'static> Dropdown<S> {
             )
             .press_through(true)
             .on_dismiss_with(move |s, a| close(s, a))
-            .child(*content),
+            .child(if rows {
+                content.arrow_nav(Nav::Vertical).hover_group()
+            } else {
+                *content
+            }),
         };
         if let Some(w) = self.min_width {
             panel = panel.min_w(w);

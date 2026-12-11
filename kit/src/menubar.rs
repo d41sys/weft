@@ -128,6 +128,7 @@ impl<S: 'static> Menubar<S> {
                 .key(self.key.clone())
                 .role(Role::Toolbar)
                 .label("Menu bar")
+                .hover_group()
                 .h(nest.frame(ButtonSize::Compact.height()))
                 .shrink(0.0)
                 .align(Align::Center)
@@ -153,7 +154,9 @@ impl<S: 'static> Menubar<S> {
                 .has_popup(Popup::Menu)
                 .expanded(is_open);
             if is_open {
-                trig = trig.fill(selected_fill(t));
+                trig = trig
+                    .fill(selected_fill(t))
+                    .yield_fill(weft::Color::TRANSPARENT);
             }
             if let Some(get) = self.get {
                 trig = trig.on_hover_with(move |s, _, on| {
@@ -240,7 +243,9 @@ impl<S: 'static> Menubar<S> {
                     Some(get) => Rc::new(move |s, _| get(s).close()),
                     None => Rc::new(|_, _| {}),
                 };
-                let mut popup = dropdown_menu(cx, &list_key, &trig_key, entry.items, close_fn);
+                // The pointer going over another button of the bar opens that one's menu.
+                let mut popup = dropdown_menu(cx, &list_key, &trig_key, entry.items, close_fn)
+                    .hover_through(self.key.clone());
                 if let Some(get) = self.get {
                     let menu_base = base.clone();
                     popup = popup.on_key_with(move |s, a, ev: &KeyEvent| {

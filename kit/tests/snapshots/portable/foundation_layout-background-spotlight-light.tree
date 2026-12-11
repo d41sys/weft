@@ -21,19 +21,19 @@ generic @0,0,1100,900 hov
      image @227,214,14,14 deco
     generic #nav:group:surfaces:wrap @21,239,230,236
      generic #nav:group:surfaces:body @21,239,230,236
-      link #nav:/surfaces/card @37,239,214,32 lb="Card" tab
+      link #nav:/surfaces/card @21,239,230,32 lb="Card" tab
        text @47,247,194,16 t="Card"
-      link #nav:/surfaces/background @37,273,214,32 lb="Background" tab
+      link #nav:/surfaces/background @21,273,230,32 lb="Background" tab
        text @47,281,194,16 t="Background"
-      link #nav:/surfaces/fade @37,307,214,32 lb="Fade" tab
+      link #nav:/surfaces/fade @21,307,230,32 lb="Fade" tab
        text @47,315,194,16 t="Fade"
-      link #nav:/surfaces/banner @37,341,214,32 lb="Banner" tab
+      link #nav:/surfaces/banner @21,341,230,32 lb="Banner" tab
        text @47,349,194,16 t="Banner"
-      link #nav:/surfaces/book @37,375,214,32 lb="Book" tab
+      link #nav:/surfaces/book @21,375,230,32 lb="Book" tab
        text @47,383,194,16 t="Book"
-      link #nav:/surfaces/accordion @37,409,214,32 lb="Accordion" tab
+      link #nav:/surfaces/accordion @21,409,230,32 lb="Accordion" tab
        text @47,417,194,16 t="Accordion"
-      link #nav:/surfaces/collapsible @37,443,214,32 lb="Collapsible" tab
+      link #nav:/surfaces/collapsible @21,443,230,32 lb="Collapsible" tab
        text @47,451,194,16 t="Collapsible"
     button #nav:group:content @21,477,230,32 lb="Content" tab
      text @31,485,188,16 t="Content"

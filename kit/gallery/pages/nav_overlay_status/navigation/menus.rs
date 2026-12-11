@@ -1,7 +1,7 @@
 //! Choices and menus: SegmentedControl, Dropdown, Option, ContextMenu, Menubar, NavIcon and
 //! ScrollToTop.
 
-use weft::{Align, Builtin, Cross, Cx, El, Nav, Role, Side, col, el, row};
+use weft::{Align, Builtin, Cross, Cx, El, Role, Side, col, el, row};
 use weft_kit::{
     Avatar, ButtonSize, ButtonVariant, Card, CardStyle, Choice, ContextMenu, Dropdown, MenuOption,
     Menubar, MenubarMenu, NavIcon, OptionHeading, OptionRow, ScrollToTop, Segment, SegmentTrack,
@@ -227,7 +227,6 @@ pub fn dropdown(s: &App, cx: &Cx) -> El<App> {
     ];
     let filters = ["Open", "Assigned to me", "Has a review"];
     let panel = col()
-        .arrow_nav(Nav::Vertical)
         .child(OptionHeading::new("Show").lead_slot(true).build(cx))
         .children(filters.iter().enumerate().map(|(i, name)| {
             let key = format!("dropdown-filter-{i}");
@@ -237,11 +236,13 @@ pub fn dropdown(s: &App, cx: &Cx) -> El<App> {
                 .check(m.checks[i])
                 .in_menu(true)
                 .focusable(true)
-                .highlighted(cx.is_focused(&key))
+                // The panel's one light follows the pointer and the keyboard; the arrow keys go
+                // on from the row the pointer is on, and the view does not read the focus.
                 .on_hover(move |_, a, over| {
                     if over {
                         a.focus(hover_key.as_str());
                     }
+                    a.view_unchanged();
                 })
                 .on_press(move |s: &mut App, _| st(s).checks[i] = !st(s).checks[i])
                 .build(cx)
@@ -310,19 +311,17 @@ Dropdown::icon("more", "More actions", Builtin::Dots)
                     .bind(&m.panel_menu, |s: &mut App| &mut st(s).panel_menu)
                     .build(cx),
             )
-            .description("Any content on the raised surface of a popover; it closes on Escape or a press outside.")
+            .description("The app's own rows on the raised surface of a menu; the arrows walk them, one row at a time is lit, and it closes on Escape or a press outside.")
             .code(
                 r#"Dropdown::new("filter", "Filters")
     .rows(
         col()
-            .arrow_nav(Nav::Vertical)
             .child(OptionHeading::new("Show").lead_slot(true).build(cx))
             .child(
                 OptionRow::new("open", "Open")
                     .check(s.open)
                     .in_menu(true)
                     .focusable(true)
-                    .highlighted(cx.is_focused("open"))
                     .build(cx),
             ),
     )

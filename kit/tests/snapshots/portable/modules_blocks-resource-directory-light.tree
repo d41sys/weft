@@ -77,29 +77,29 @@ generic @0,0,1100,900
      image @227,718,14,14 deco
     generic #nav:group:blocks:wrap @21,743,230,406
      generic #nav:group:blocks:body @21,743,230,406
-      link #nav:/blocks/hero-section @37,743,214,32 lb="HeroSection" tab
+      link #nav:/blocks/hero-section @21,743,230,32 lb="HeroSection" tab
        text @47,751,194,16 t="HeroSection"
-      link #nav:/blocks/cta-banner @37,777,214,32 lb="CtaBanner" tab
+      link #nav:/blocks/cta-banner @21,777,230,32 lb="CtaBanner" tab
        text @47,785,194,16 t="CtaBanner"
-      link #nav:/blocks/family-footer @37,811,214,32 lb="FamilyFooter" tab
+      link #nav:/blocks/family-footer @21,811,230,32 lb="FamilyFooter" tab
        text @47,819,194,16 t="FamilyFooter"
-      link #nav:/blocks/testimonial-grid @37,845,214,32 lb="TestimonialGrid" tab
+      link #nav:/blocks/testimonial-grid @21,845,230,32 lb="TestimonialGrid" tab
        text @47,853,194,16 t="TestimonialGrid"
-      link #nav:/blocks/split-showcase @37,879,214,32 lb="SplitShowcase" tab
+      link #nav:/blocks/split-showcase @21,879,230,32 lb="SplitShowcase" tab
        text @47,887,194,16 t="SplitShowcase"
-      link #nav:/blocks/resource-directory @37,913,214,32 lb="ResourceDirectory" tab
+      link #nav:/blocks/resource-directory @21,913,230,32 lb="ResourceDirectory" tab
        text @47,921,194,16 t="ResourceDirectory"
-      link #nav:/blocks/slide-deck-preview @37,947,214,32 lb="SlideDeckPreview" tab
+      link #nav:/blocks/slide-deck-preview @21,947,230,32 lb="SlideDeckPreview" tab
        text @47,955,194,16 t="SlideDeckPreview"
-      link #nav:/blocks/bento-grid @37,981,214,32 lb="BentoGrid" tab
+      link #nav:/blocks/bento-grid @21,981,230,32 lb="BentoGrid" tab
        text @47,989,194,16 t="BentoGrid"
-      link #nav:/blocks/auth-card @37,1015,214,32 lb="AuthCard" tab
+      link #nav:/blocks/auth-card @21,1015,230,32 lb="AuthCard" tab
        text @47,1023,194,16 t="AuthCard"
-      link #nav:/blocks/dashboard-block @37,1049,214,32 lb="DashboardBlock" tab
+      link #nav:/blocks/dashboard-block @21,1049,230,32 lb="DashboardBlock" tab
        text @47,1057,194,16 t="DashboardBlock"
-      link #nav:/blocks/onboarding-block @37,1083,214,32 lb="OnboardingBlock" tab
+      link #nav:/blocks/onboarding-block @21,1083,230,32 lb="OnboardingBlock" tab
        text @47,1091,194,16 t="OnboardingBlock"
-      link #nav:/blocks/settings-page-block @37,1117,214,32 lb="SettingsPageBlock" tab
+      link #nav:/blocks/settings-page-block @21,1117,230,32 lb="SettingsPageBlock" tab
        text @47,1125,194,16 t="SettingsPageBlock"
  generic #content @272,12,816,876
   generic #top-bar @272,12,816,36

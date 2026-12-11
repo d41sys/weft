@@ -81,6 +81,7 @@ mod filing;
 mod finding;
 mod gliding;
 mod ime;
+mod lighting;
 mod mediating;
 mod memory;
 mod menus;
@@ -211,6 +212,16 @@ pub struct RuntimeCore {
     focus: Option<NodeId>,
     /// The focus got there from the keyboard, so it is drawn.
     focus_visible: bool,
+    /// Scratch lists of `relight`, kept so moving the light allocates nothing: the hover group
+    /// of each node, who has the light of each group, which nodes are disabled or leaving, and
+    /// which sit inside a lit item.
+    light_group: Vec<u32>,
+    light_hot: Vec<u32>,
+    light_off: Vec<bool>,
+    light_under: Vec<bool>,
+    /// Of the key and the pointer, the key was the last to act: a key went down since the
+    /// pointer last went over something else. The focus holds a hover group's light only then.
+    key_last: bool,
     /// The last input was a key (not the pointer).
     keyboard: bool,
     press: Option<Press>,
@@ -636,6 +647,11 @@ impl RuntimeCore {
             list: None,
             focus: None,
             focus_visible: false,
+            light_group: Vec::new(),
+            light_hot: Vec::new(),
+            light_off: Vec::new(),
+            light_under: Vec::new(),
+            key_last: false,
             keyboard: false,
             press: None,
             reduced: false,
@@ -1535,7 +1551,7 @@ impl RuntimeCore {
         self.pointer = Some(p);
         self.dnd_move(p);
         self.out_move(p);
-        let path = self.path_at(p);
+        let path = self.hover_path_at(p);
         self.follow(&path);
         self.pointer_moved(&path, p);
         self.bar_hover(&path, p);
@@ -1832,6 +1848,10 @@ impl RuntimeCore {
         self.ensure_layout();
         self.tip_hide();
         self.keyboard = true;
+        if !self.key_last {
+            self.key_last = true;
+            self.relight();
+        }
         if ev.key == "Escape" && self.dnd_cancel() {
             // A held element goes back where it was.
             return true;
@@ -2272,6 +2292,19 @@ impl RuntimeCore {
         path
     }
 
+    /// What the pointer's hover is on at `p`: [`path_at`](Self::path_at), and also the element
+    /// an open overlay lets the hover through to (`El::hover_through`).
+    fn hover_path_at(&self, p: Point) -> Vec<usize> {
+        let mut path = self.path_through(p);
+        if let Some(o) = self.top_overlay()
+            && !self.in_top(&path, o)
+            && !self.hovers_through(&path, o)
+        {
+            path.truncate(1);
+        }
+        path
+    }
+
     /// The nodes from the root down to the deepest one the point is on, as if no overlay held
     /// the pointer.
     fn path_through(&self, p: Point) -> Vec<usize> {
@@ -2421,6 +2454,11 @@ impl RuntimeCore {
         for i in invalidated {
             keep::invalidate_paint(&mut self.nodes, i);
         }
+        if changed {
+            // The pointer went over something else: it, not the keyboard, is what acts now.
+            self.key_last = false;
+            self.relight();
+        }
         // Something that shows on hover shows or goes.
         if changed && self.nodes.iter().any(|n| n.props.reveal) {
             self.list = None;
@@ -2515,6 +2553,7 @@ impl RuntimeCore {
             self.focus_visible = visible;
             self.list = None;
             self.a11y.stale = true;
+            self.relight();
             if old != id {
                 self.field_focus_changed(old, id);
                 self.focus_moved();
@@ -2949,7 +2988,7 @@ impl RuntimeCore {
         for _ in 0..SETTLE_PASSES {
             let relaid = self.refresh();
             if relaid && let Some(p) = self.pointer {
-                let path = self.path_at(p);
+                let path = self.hover_path_at(p);
                 self.follow(&path);
             }
             let stale = self.view_stale
@@ -3006,6 +3045,7 @@ impl RuntimeCore {
             let old = std::mem::take(&mut self.nodes);
             let (nodes, changed) = keep::reconcile(old, root, &mut self.next_id, &mut self.stats);
             self.nodes = nodes;
+            self.relight();
             self.view_stale = false;
             self.eased_only = false;
             self.targets_stale = true;

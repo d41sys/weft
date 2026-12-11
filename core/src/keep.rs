@@ -80,6 +80,15 @@ pub(crate) struct Node {
     pub hovered: bool,
     /// A press that started here is held and the pointer is still over it.
     pub pressed: bool,
+    /// The node has the light of its hover group: the pointer is over it, or was until it went
+    /// over a gap of the group, or the focus is on it and a key was the last to act.
+    pub lit: bool,
+    /// The node is the chosen item of its hover group and another item has the light: it is
+    /// drawn with its `yield_fill`.
+    pub yielded: bool,
+    /// The node is an item of a hover group: it shows its hover fill when it is `lit`, not
+    /// whenever the pointer is over it.
+    pub grouped: bool,
     /// The version of the `memo` that built this subtree.
     pub memo_version: Option<u64>,
     /// What moves on this node, made when the node first has something that moves.
@@ -168,6 +177,9 @@ impl Node {
             cache: TextCache::default(),
             hovered: false,
             pressed: false,
+            lit: false,
+            yielded: false,
+            grouped: false,
             memo_version: None,
             anim: None,
             ease: None,
@@ -378,6 +390,8 @@ fn paint_eq(a: &Props, b: &Props) -> bool {
         && a.hover_fill == b.hover_fill
         && a.pressed_fill == b.pressed_fill
         && a.hover_border == b.hover_border
+        && a.hover_group == b.hover_group
+        && a.yield_fill == b.yield_fill
         && a.pressed_scale == b.pressed_scale
         && a.disabled == b.disabled
         && a.focus_ring == b.focus_ring

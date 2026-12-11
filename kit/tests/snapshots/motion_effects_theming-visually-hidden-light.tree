@@ -53,26 +53,26 @@ generic @0,0,1100,900
      image @227,502,14,14 deco
     generic #nav:group:theming:wrap @21,527,230,168
      generic #nav:group:theming:body @21,527,230,168
-      link #nav:/theming/theme-switcher @37,527,214,32 lb="ThemeSwitcher" tab
+      link #nav:/theming/theme-switcher @21,527,230,32 lb="ThemeSwitcher" tab
        text @47,535,194,16 t="ThemeSwitcher"
-      link #nav:/theming/style-panel @37,561,214,32 lb="StylePanel" tab
+      link #nav:/theming/style-panel @21,561,230,32 lb="StylePanel" tab
        text @47,569,194,16 t="StylePanel"
-      link #nav:/theming/style-overlay @37,595,214,32 lb="StyleOverlay" tab
+      link #nav:/theming/style-overlay @21,595,230,32 lb="StyleOverlay" tab
        text @47,603,194,16 t="StyleOverlay"
-      link #nav:/theming/setting @37,629,214,32 lb="Setting" tab
+      link #nav:/theming/setting @21,629,230,32 lb="Setting" tab
        text @47,637,194,16 t="Setting"
-      link #nav:/theming/data-theme-provider @37,663,214,32 lb="DataThemeProvider" tab
+      link #nav:/theming/data-theme-provider @21,663,230,32 lb="DataThemeProvider" tab
        text @47,671,194,16 t="DataThemeProvider"
     button #nav:group:behaviour @21,697,230,32 lb="Behaviour" tab
      text @31,705,188,16 t="Behaviour"
      image @227,706,14,14 deco
     generic #nav:group:behaviour:wrap @21,731,230,100
      generic #nav:group:behaviour:body @21,731,230,100
-      link #nav:/behaviour/focus-trap @37,731,214,32 lb="FocusTrap" tab
+      link #nav:/behaviour/focus-trap @21,731,230,32 lb="FocusTrap" tab
        text @47,739,194,16 t="FocusTrap"
-      link #nav:/behaviour/arrow-navigation @37,765,214,32 lb="ArrowNavigation" tab
+      link #nav:/behaviour/arrow-navigation @21,765,230,32 lb="ArrowNavigation" tab
        text @47,773,194,16 t="ArrowNavigation"
-      link #nav:/behaviour/visually-hidden @37,799,214,32 lb="VisuallyHidden" tab
+      link #nav:/behaviour/visually-hidden @21,799,230,32 lb="VisuallyHidden" tab
        text @47,807,194,16 t="VisuallyHidden"
     button #nav:group:form-controls @21,833,230,32 lb="Form controls" tab
      text @31,841,188,16 t="Form controls"

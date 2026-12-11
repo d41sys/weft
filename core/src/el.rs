@@ -637,6 +637,10 @@ pub(crate) struct Props {
     pub hover_fill: Option<Color>,
     pub pressed_fill: Option<Color>,
     pub hover_border: Option<Color>,
+    /// The element holds one light among the items in it (`hover_group`).
+    pub hover_group: bool,
+    /// The fill the element takes while another item of its hover group has the light.
+    pub yield_fill: Option<Color>,
     pub pressed_scale: Option<f32>,
     pub cursor: Option<Cursor>,
     pub focusable: bool,
@@ -845,6 +849,8 @@ pub(crate) fn make_raw(dir: Dir, text: Option<String>) -> RawEl {
             pressed_fill: None,
             hover_border: None,
             pressed_scale: None,
+            hover_group: false,
+            yield_fill: None,
             cursor: None,
             focusable: false,
             disabled: false,
@@ -1539,6 +1545,30 @@ impl<S> El<S> {
     #[track_caller]
     pub fn hover_border(mut self, color: Color) -> Self {
         self.p().hover_border = Some(color);
+        self
+    }
+
+    /// One light among the items in the element (a menu, a list, a bar, a tree): of the items
+    /// in it that light up under the pointer (`hover_fill`), only one shows a fill at a time.
+    /// At rest that is the chosen item, the one with a `yield_fill`. While the pointer is over
+    /// another item, or the focus from the keyboard is on one, that item shows its hover fill
+    /// and the chosen one takes its `yield_fill` instead; give both `animate` and the one
+    /// fades out where the other fades in. Over a gap between items, the item the pointer
+    /// left keeps the light until it is over another or leaves the element; then the light
+    /// goes back to the chosen item. A group inside a group holds a light of its own. It
+    /// costs no view run: the runtime moves the light as it moves the hover.
+    #[track_caller]
+    pub fn hover_group(mut self) -> Self {
+        self.p().hover_group = true;
+        self
+    }
+
+    /// The element is the chosen item of its [`hover_group`](El::hover_group): it has its own
+    /// `fill` at rest, and `color` (clear for none) while another item of the group has the
+    /// light. Outside a hover group it keeps its own fill.
+    #[track_caller]
+    pub fn yield_fill(mut self, color: Color) -> Self {
+        self.p().yield_fill = Some(color);
         self
     }
 

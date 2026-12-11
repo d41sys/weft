@@ -78,6 +78,8 @@ pub struct OptionRow<S> {
     disabled: bool,
     highlighted: bool,
     selected: bool,
+    chosen: bool,
+    indent: f32,
     focusable: bool,
     standalone: bool,
     in_menu: bool,
@@ -106,6 +108,8 @@ impl<S: 'static> OptionRow<S> {
             disabled: false,
             highlighted: false,
             selected: false,
+            chosen: false,
+            indent: 0.0,
             focusable: false,
             standalone: false,
             in_menu: false,
@@ -218,8 +222,24 @@ impl<S: 'static> OptionRow<S> {
         self
     }
 
+    /// The row is the chosen one of its list (the link of the route the app is on, the place a
+    /// list stands on): its words are a step bolder and its picture is in the strong ink, so it
+    /// still reads as chosen while the light of the list is on another row.
+    pub fn chosen(mut self, on: bool) -> Self {
+        self.chosen = on;
+        self
+    }
+
+    /// The row is nested `px` deeper than the rows of its list (a link in a group): what is in
+    /// it starts that much further in, while its light still spans the whole row.
+    pub fn indent(mut self, px: f32) -> Self {
+        self.indent = px;
+        self
+    }
+
     /// The row takes the focus (in a menu or a list box that moves the focus through its rows);
-    /// the light, not a ring, shows where it is.
+    /// the light, not a ring, shows where it is, so the list the rows are in must be a
+    /// `hover_group`: its light is what follows the focus from the keyboard.
     pub fn focusable(mut self, on: bool) -> Self {
         self.focusable = on;
         self
@@ -298,6 +318,14 @@ impl<S: 'static> OptionRow<S> {
             .fill(rest)
             .animate(quick(t))
             .disabled(self.disabled);
+        if self.indent > 0.0 {
+            // A nested row: its light spans the whole row, only what is in it starts further in.
+            r = r.pad_start(t.spacing.s2 + 2.0 + self.indent);
+        }
+        if lit {
+            // The one light of the list: it goes to the row the pointer or the keyboard is on.
+            r = r.yield_fill(Color::TRANSPARENT);
+        }
         if self.selected {
             r = r.selected(true);
         }
@@ -330,7 +358,7 @@ impl<S: 'static> OptionRow<S> {
                         .size(LEAD_SLOT - 2.0)
                         .color(if self.danger || self.disabled {
                             ink
-                        } else if lit {
+                        } else if lit || self.chosen {
                             c.text_strong
                         } else {
                             c.text_muted
@@ -354,6 +382,11 @@ impl<S: 'static> OptionRow<S> {
         .font_size(t.text.menu)
         .color(ink)
         .max_lines(1);
+        let words = if self.chosen {
+            words.weight(t.text.weight.medium)
+        } else {
+            words
+        };
         r = match self.description {
             Some(d) => r.child(
                 col()

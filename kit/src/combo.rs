@@ -345,6 +345,7 @@ impl<S: 'static> Combobox<S> {
                 panel.children(rows)
             };
             let mut list = menu_surface(t, overlay())
+                .hover_group()
                 .key(format!("{key}:list"))
                 .role(Role::ListBox)
                 .label(self.label)

@@ -1238,7 +1238,8 @@ impl<S: 'static> NavigationRail<S> {
                             .right(0.0)
                             .bottom(0.0)
                             .radius(tile_radius)
-                            .fill(selected_fill(t)),
+                            .fill(selected_fill(t))
+                            .yield_fill(Color::TRANSPARENT),
                     ));
                 }
                 let ink = if on { c.text_strong } else { c.text_muted };
@@ -1294,6 +1295,7 @@ impl<S: 'static> NavigationRail<S> {
                 .key(self.key)
                 .role(Role::Navigation)
                 .label(self.label)
+                .hover_group()
                 .w(nest.frame(side))
                 .shrink(0.0)
                 .pad_xy(0.0, nest.pad(1.0))
@@ -1342,7 +1344,8 @@ impl<S: 'static> NavigationRail<S> {
                         .right(0.0)
                         .bottom(0.0)
                         .radius(tile_radius)
-                        .fill(selected_fill(t)),
+                        .fill(selected_fill(t))
+                        .yield_fill(Color::TRANSPARENT),
                 ));
             }
             tile = tile.child(glyph).child(
@@ -1368,6 +1371,7 @@ impl<S: 'static> NavigationRail<S> {
             .key(self.key.clone())
             .role(Role::Navigation)
             .label(self.label)
+            .hover_group()
             .w(68.0)
             .shrink(0.0)
             .pad(RAIL_PAD)

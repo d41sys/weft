@@ -172,7 +172,7 @@ impl RuntimeCore {
     pub(super) fn after_scroll(&mut self) {
         self.ensure_layout();
         if let Some(p) = self.pointer {
-            let path = self.path_at(p);
+            let path = self.hover_path_at(p);
             self.follow(&path);
         }
     }

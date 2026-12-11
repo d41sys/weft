@@ -519,6 +519,7 @@ impl RuntimeCore {
         let (nodes, changed) =
             keep::reconcile_rows(old, jobs, &entering, &mut self.next_id, &mut self.stats);
         self.nodes = nodes;
+        self.relight();
         self.sel_stale = true;
         self.layout_stale |= changed;
         self.settle_stale = true;

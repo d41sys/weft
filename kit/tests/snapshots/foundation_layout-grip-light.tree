@@ -17,23 +17,23 @@ generic @0,0,1100,900 hov
      image @227,178,14,14 deco
     generic #nav:group:layout:wrap @21,203,230,304
      generic #nav:group:layout:body @21,203,230,304
-      link #nav:/layout/flex @37,203,214,32 lb="Flex" tab
+      link #nav:/layout/flex @21,203,230,32 lb="Flex" tab
        text @47,211,194,16 t="Flex"
-      link #nav:/layout/grid @37,237,214,32 lb="Grid" tab
+      link #nav:/layout/grid @21,237,230,32 lb="Grid" tab
        text @47,245,194,16 t="Grid"
-      link #nav:/layout/split-view @37,271,214,32 lb="SplitView" tab
+      link #nav:/layout/split-view @21,271,230,32 lb="SplitView" tab
        text @47,279,194,16 t="SplitView"
-      link #nav:/layout/line @37,305,214,32 lb="Line" tab
+      link #nav:/layout/line @21,305,230,32 lb="Line" tab
        text @47,313,194,16 t="Line"
-      link #nav:/layout/mask @37,339,214,32 lb="Mask" tab
+      link #nav:/layout/mask @21,339,230,32 lb="Mask" tab
        text @47,347,194,16 t="Mask"
-      link #nav:/layout/section @37,373,214,32 lb="Section" tab
+      link #nav:/layout/section @21,373,230,32 lb="Section" tab
        text @47,381,194,16 t="Section"
-      link #nav:/layout/aspect-ratio @37,407,214,32 lb="AspectRatio" tab
+      link #nav:/layout/aspect-ratio @21,407,230,32 lb="AspectRatio" tab
        text @47,415,194,16 t="AspectRatio"
-      link #nav:/layout/page @37,441,214,32 lb="Page" tab
+      link #nav:/layout/page @21,441,230,32 lb="Page" tab
        text @47,449,194,16 t="Page"
-      link #nav:/layout/grip @37,475,214,32 lb="Grip" tab
+      link #nav:/layout/grip @21,475,230,32 lb="Grip" tab
        text @47,483,194,16 t="Grip"
     button #nav:group:surfaces @21,509,230,32 lb="Surfaces" tab
      text @31,517,188,16 t="Surfaces"

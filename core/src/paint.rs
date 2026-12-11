@@ -29,15 +29,21 @@ pub(crate) fn text_color(n: &Node, dark: bool) -> Color {
     n.props.color.unwrap_or_else(|| ink(dark))
 }
 
-/// The fill the node's state asks for: its own, or the hover or pressed one.
+/// The fill the node's state asks for: its own, or the hover or pressed one, or, while another
+/// item of its hover group has the light, its `yield_fill` (a clear one is none, so the fill
+/// fades out in its own hue). An item of a hover group shows its hover fill only when it has
+/// the group's light.
 pub(crate) fn fill_target(n: &Node, disabled: bool) -> Option<Color> {
     let p = &n.props;
+    let over = if n.grouped { n.lit } else { n.hovered };
     if disabled {
         p.fill
     } else if n.pressed && p.pressed_fill.is_some() {
         p.pressed_fill
-    } else if n.hovered && p.hover_fill.is_some() {
+    } else if over && p.hover_fill.is_some() {
         p.hover_fill
+    } else if n.yielded {
+        p.yield_fill.filter(|c| c.a > 0.0)
     } else {
         p.fill
     }

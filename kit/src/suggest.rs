@@ -482,6 +482,7 @@ impl<S: 'static> Suggest<S> {
             field = field.active_descendant(format!("{list_key}:{active}"));
         }
         let mut pop = menu_surface(&t, overlay())
+            .hover_group()
             .key(popup_key)
             .role(Role::ListBox)
             .label(self.label.clone())
