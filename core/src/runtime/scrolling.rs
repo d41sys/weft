@@ -47,6 +47,18 @@ pub(crate) struct Grab {
 /// A scroll view settles in at most this many layouts that ask for the next.
 const ROW_TRIES: u8 = 8;
 
+pub(super) fn finite_non_neg(v: f64) -> f64 {
+    if v.is_finite() && v > 0.0 { v } else { 0.0 }
+}
+
+pub(super) fn finite_or_zero(v: f64) -> f64 {
+    if v.is_finite() { v } else { 0.0 }
+}
+
+fn finite_non_neg_f32(v: f32) -> f32 {
+    if v.is_finite() && v > 0.0 { v } else { 0.0 }
+}
+
 impl RuntimeCore {
     // ---- What there is ----
 
@@ -96,11 +108,16 @@ impl RuntimeCore {
         let n = &mut self.nodes[i];
         let (mut x, mut y) = (0.0, 0.0);
         if let Some(sc) = &n.scroll {
-            x = -sc.x;
-            y = -sc.y;
+            x = -finite_or_zero(sc.x);
+            y = -finite_or_zero(sc.y);
         }
-        if let Some(l) = &n.list {
+        if let Some(l) = &n.list
+            && l.shift.is_finite()
+        {
             y += l.shift;
+        }
+        if !y.is_finite() {
+            y = 0.0;
         }
         if n.shift != (x, y) {
             n.shift = (x, y);
@@ -119,7 +136,12 @@ impl RuntimeCore {
         let Some(sc) = n.scroll.as_mut() else {
             return false;
         };
-        let (nx, ny) = (x.clamp(0.0, sc.max_x), y.clamp(0.0, sc.max_y));
+        let max_x = finite_non_neg(sc.max_x);
+        let max_y = finite_non_neg(sc.max_y);
+        let cur_x = finite_or_zero(sc.x);
+        let cur_y = finite_or_zero(sc.y);
+        let nx = if x.is_finite() { x } else { cur_x }.clamp(0.0, max_x);
+        let ny = if y.is_finite() { y } else { cur_y }.clamp(0.0, max_y);
         if (nx - sc.x).abs() < 1e-9 && (ny - sc.y).abs() < 1e-9 {
             return false;
         }
@@ -132,7 +154,7 @@ impl RuntimeCore {
         }
         sc.wake();
         if stick {
-            sc.stuck = sc.max_y - sc.y <= STICK_SLOP;
+            sc.stuck = max_y - sc.y <= STICK_SLOP;
         }
         self.bars_fading = true;
         self.refresh_shift(si);
@@ -144,22 +166,35 @@ impl RuntimeCore {
     /// The wheel scrolled by `(dx, dy)` over the view `i`: along the axes it scrolls, as far as
     /// it can. False when it could not move at all, so the wheel goes to the view around it.
     pub(super) fn wheel_scroll(&mut self, i: usize, dx: f32, dy: f32, smooth: bool) -> bool {
+        let dx = if dx.is_finite() { f64::from(dx) } else { 0.0 };
+        let dy = if dy.is_finite() { f64::from(dy) } else { 0.0 };
+        if dx == 0.0 && dy == 0.0 {
+            return false;
+        }
         let props = self.nodes[i].props.scroll;
         let Some(sc) = self.nodes[i].scroll.as_deref() else {
             return false;
         };
+        let max_x = finite_non_neg(sc.max_x);
+        let max_y = finite_non_neg(sc.max_y);
+        let cur_x = finite_or_zero(sc.x).clamp(0.0, max_x);
+        let cur_y = finite_or_zero(sc.y).clamp(0.0, max_y);
         // A view that glides goes on from where it is going, so that notches add up.
         let (bx, by) = match sc.glide.filter(|_| smooth) {
-            Some(g) => g.to,
-            None => (sc.x, sc.y),
+            Some(g) => (
+                if g.to.0.is_finite() { g.to.0 } else { cur_x },
+                if g.to.1.is_finite() { g.to.1 } else { cur_y },
+            ),
+            None => (cur_x, cur_y),
         };
         // The wheel counts in how far the content moves; the offset goes the other way.
-        let x = if props.x { bx - f64::from(dx) } else { bx };
-        let y = if props.y { by - f64::from(dy) } else { by };
+        let x = if props.x { bx - dx } else { bx };
+        let y = if props.y { by - dy } else { by };
         if !smooth {
             return self.set_offset(i, x, y);
         }
-        let (x, y) = (x.clamp(0.0, sc.max_x), y.clamp(0.0, sc.max_y));
+        let x = if x.is_finite() { x } else { bx }.clamp(0.0, max_x);
+        let y = if y.is_finite() { y } else { by }.clamp(0.0, max_y);
         if (x - bx).abs() < 1e-9 && (y - by).abs() < 1e-9 {
             return false;
         }
@@ -225,8 +260,10 @@ impl RuntimeCore {
         else {
             return false;
         };
+        let dx = if dx.is_finite() { f64::from(dx) } else { 0.0 };
+        let dy = if dy.is_finite() { f64::from(dy) } else { 0.0 };
         let sc = self.nodes[i].scroll.as_deref().expect("a view");
-        let moved = self.set_offset(i, sc.x + f64::from(dx), sc.y + f64::from(dy));
+        let moved = self.set_offset(i, finite_or_zero(sc.x) + dx, finite_or_zero(sc.y) + dy);
         self.after_scroll();
         moved
     }
@@ -566,17 +603,24 @@ impl RuntimeCore {
         let n = &self.nodes[si];
         let (r, b, p) = (n.rect, n.border, n.padding);
         let props = n.props.scroll;
-        let view = ((r.w - b[1] - b[3]).max(0.0), (r.h - b[0] - b[2]).max(0.0));
+        let view = (
+            finite_non_neg_f32(r.w - b[1] - b[3]),
+            finite_non_neg_f32(r.h - b[0] - b[2]),
+        );
         let by_rows = n.list.as_ref().filter(|_| props.y);
-        let mut content = (0.0_f64, by_rows.map_or(0.0, |l| l.heights.total()));
+        let mut content = (
+            0.0_f64,
+            by_rows.map_or(0.0, |l| finite_non_neg(l.heights.total())),
+        );
         for &c in &n.children {
             let cn = &self.nodes[c];
             if cn.leaving || cn.props.overlay.is_some() {
                 continue;
             }
-            content.0 = content
-                .0
-                .max(f64::from(cn.rect.right() + cn.margin.right) - ox);
+            let right = f64::from(cn.rect.right() + cn.margin.right) - ox;
+            if right.is_finite() {
+                content.0 = content.0.max(right);
+            }
             if by_rows.is_none() {
                 // A list is as long as its rows are together, which is not the length it was laid
                 // out with when a row was measured since: what is read goes by the length it has.
@@ -591,29 +635,38 @@ impl RuntimeCore {
                     }
                     None => f64::from(cn.rect.bottom()),
                 };
-                content.1 = content.1.max(bottom + f64::from(cn.margin.bottom) - oy);
+                let end = bottom + f64::from(cn.margin.bottom) - oy;
+                if end.is_finite() {
+                    content.1 = content.1.max(end);
+                }
             }
         }
-        content.0 += f64::from(p[1]);
-        content.1 += if by_rows.is_some() {
-            f64::from(p[0] + p[2])
-        } else {
-            f64::from(p[2])
-        };
+        content.0 = finite_non_neg(content.0 + f64::from(p[1]));
+        content.1 = finite_non_neg(
+            content.1
+                + if by_rows.is_some() {
+                    f64::from(p[0] + p[2])
+                } else {
+                    f64::from(p[2])
+                },
+        );
         let max_x = if props.x {
-            (content.0 - f64::from(view.0)).max(0.0)
+            finite_non_neg(content.0 - f64::from(view.0))
         } else {
             0.0
         };
         let max_y = if props.y {
-            (content.1 - f64::from(view.1)).max(0.0)
+            finite_non_neg(content.1 - f64::from(view.1))
         } else {
             0.0
         };
 
         let sc = self.nodes[si].scroll.as_deref().expect("a view");
         let reach = if stale { f64::INFINITY } else { max_y };
-        let (mut x, mut y) = (sc.x.clamp(0.0, max_x), sc.y.clamp(0.0, reach));
+        let (mut x, mut y) = (
+            finite_or_zero(sc.x).clamp(0.0, max_x),
+            finite_or_zero(sc.y).clamp(0.0, reach),
+        );
         let mut stuck = sc.stuck;
         if props.stick && stuck {
             y = max_y;
@@ -629,9 +682,14 @@ impl RuntimeCore {
             });
             let now = by_list.or_else(|| self.index_of(a.id).map(|ci| self.content_pos(ci, si).1));
             if let Some(now) = now
+                && now.is_finite()
+                && a.y.is_finite()
                 && (now - a.y).abs() > 1e-4
             {
-                y = (y + now - a.y).clamp(0.0, reach);
+                let next = y + now - a.y;
+                if next.is_finite() {
+                    y = next.clamp(0.0, reach);
+                }
             }
         }
         if props.stick && !stale && max_y - y < 0.5 {
@@ -868,6 +926,13 @@ impl RuntimeCore {
     /// still on its way out.
     pub(super) fn step_bars(&mut self, dt: f32) -> bool {
         let tb = &self.theme.scrollbar;
+        if !dt.is_finite() || dt <= 0.0 {
+            return self.nodes.iter().any(|n| {
+                n.scroll
+                    .as_deref()
+                    .is_some_and(|sc| sc.over.is_none() && sc.grab.is_none() && sc.fading(tb))
+            });
+        }
         let mut any = false;
         for n in &mut self.nodes {
             let Some(sc) = n.scroll.as_deref_mut() else {
@@ -881,5 +946,92 @@ impl RuntimeCore {
             any |= sc.fading(tb);
         }
         any
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{Cx, El, Runtime, col, el};
+
+    fn scroll_runtime() -> Runtime<()> {
+        fn view(_: &(), _: &Cx) -> El<()> {
+            col()
+                .key("s")
+                .size(200.0, 100.0)
+                .scroll()
+                .child(el().size(500.0, 400.0))
+        }
+        let mut rt = Runtime::new((), view, (400.0, 300.0), 1.0, false);
+        rt.frame();
+        rt
+    }
+
+    #[test]
+    fn set_offset_and_settle_view_reject_and_heal_non_finite_state() {
+        let mut rt = scroll_runtime();
+        let si = rt.core.find_key("s").expect("scroller");
+        assert!(rt.core.set_offset(si, 40.0, 60.0));
+        assert!(!rt.core.set_offset(si, f64::NAN, 60.0));
+        assert!(!rt.core.set_offset(si, 40.0, f64::INFINITY));
+        assert!(!rt.core.set_offset(si, f64::NEG_INFINITY, f64::NAN));
+        let sc = rt.core.nodes[si].scroll.as_deref().unwrap();
+        assert_eq!((sc.x, sc.y), (40.0, 60.0));
+        assert_eq!(rt.core.nodes[si].shift, (-40.0, -60.0));
+
+        // Even if scroll fields are externally poisoned, set_offset heals them without panicking.
+        {
+            let sc = rt.core.nodes[si].scroll.as_deref_mut().unwrap();
+            sc.x = f64::NAN;
+            sc.y = f64::INFINITY;
+            sc.max_x = f64::NAN;
+            sc.max_y = -10.0;
+        }
+        assert!(rt.core.set_offset(si, f64::NAN, f64::NAN));
+        let sc = rt.core.nodes[si].scroll.as_deref().unwrap();
+        assert_eq!((sc.x, sc.y), (0.0, 0.0));
+        assert!(rt.core.nodes[si].shift.0.is_finite() && rt.core.nodes[si].shift.1.is_finite());
+
+        // settle_view heals non-finite offsets both when stale and when fresh.
+        for stale in [true, false] {
+            {
+                let sc = rt.core.nodes[si].scroll.as_deref_mut().unwrap();
+                sc.x = f64::NAN;
+                sc.y = f64::INFINITY;
+            }
+            rt.core.settle_view(si, stale);
+            let sc = rt.core.nodes[si].scroll.as_deref().unwrap();
+            assert!(sc.x.is_finite() && sc.y.is_finite());
+            assert!(rt.core.nodes[si].shift.0.is_finite() && rt.core.nodes[si].shift.1.is_finite());
+        }
+    }
+
+    #[test]
+    fn step_bars_ignores_non_finite_and_non_positive_dt() {
+        let mut rt = scroll_runtime();
+        let si = rt.core.find_key("s").expect("scroller");
+        assert!(rt.core.set_offset(si, 0.0, 50.0));
+        assert!(rt.core.step_bars(0.1));
+        let idle_before = rt.core.nodes[si].scroll.as_deref().unwrap().idle;
+        assert!((idle_before - 0.1).abs() < 1e-6);
+
+        for bad_dt in [
+            -1.0,
+            -0.016,
+            0.0,
+            f32::NAN,
+            f32::INFINITY,
+            f32::NEG_INFINITY,
+        ] {
+            assert!(
+                rt.core.step_bars(bad_dt),
+                "fading bar should remain active on bad dt {bad_dt}"
+            );
+            let idle = rt.core.nodes[si].scroll.as_deref().unwrap().idle;
+            assert_eq!(idle, idle_before, "idle must not change on bad dt {bad_dt}");
+        }
+
+        // Positive dt still fades the bar cleanly to idle.
+        assert!(!rt.core.step_bars(10.0));
+        assert!(!rt.core.step_bars(-1.0));
     }
 }
