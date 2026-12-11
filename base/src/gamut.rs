@@ -24,7 +24,7 @@ const P3_TO_SRGB: [[f32; 3]; 3] = [
 ];
 
 /// The sRGB curve taken off, extended to the whole line by its odd symmetry.
-fn decode(c: f32) -> f32 {
+pub(crate) fn decode(c: f32) -> f32 {
     let a = c.abs();
     let v = if a <= 0.04045 {
         a / 12.92
@@ -75,14 +75,12 @@ impl Color {
     }
 
     /// The colour with every component brought into 0..=1: what a screen that has only sRGB
-    /// shows of it.
+    /// shows of it. `NaN` channels are mapped to `0.0`.
     pub fn clamped(self) -> Color {
-        Color::new(
-            self.r.clamp(0.0, 1.0),
-            self.g.clamp(0.0, 1.0),
-            self.b.clamp(0.0, 1.0),
-            self.a.clamp(0.0, 1.0),
-        )
+        let clamp = |c: f32| {
+            if c.is_nan() { 0.0 } else { c.clamp(0.0, 1.0) }
+        };
+        Color::new(clamp(self.r), clamp(self.g), clamp(self.b), clamp(self.a))
     }
 }
 
@@ -128,5 +126,19 @@ mod tests {
         assert!(green.r < 0.0, "{green:?}");
         assert!(green.clamped().in_srgb());
         assert!(Color::new(0.3, 0.6, 0.9, 1.0).in_srgb());
+    }
+
+    #[test]
+    fn clamped_sanitizes_nan_and_infinities() {
+        let c = Color::new(f32::NAN, f32::NEG_INFINITY, f32::INFINITY, f32::NAN).clamped();
+        assert_eq!(c, Color::new(0.0, 0.0, 1.0, 0.0));
+        assert!(
+            [c.r, c.g, c.b, c.a]
+                .iter()
+                .all(|v| v.is_finite() && (0.0..=1.0).contains(v))
+        );
+
+        let exact = Color::new(-0.25, 0.5, 1.75, 0.8).clamped();
+        assert_eq!(exact, Color::new(0.0, 0.5, 1.0, 0.8));
     }
 }
