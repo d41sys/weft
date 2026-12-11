@@ -22,35 +22,10 @@ struct Stop {
     x: f32,
 }
 
-/// Whether each glyph (in visual order) belongs to a right-to-left run: a glyph
-/// is RTL when cluster indices fall toward or away from it (an LTR run never
-/// decreases, so one falling neighbour pair marks both glyphs).
-fn glyph_rtl(glyphs: &[GlyphPos]) -> Vec<bool> {
-    (0..glyphs.len())
-        .map(|i| {
-            let c = glyphs[i].cluster;
-            let falling_in = glyphs[..i]
-                .iter()
-                .rev()
-                .find(|g| g.cluster != c)
-                .is_some_and(|g| g.cluster > c);
-            let falling_out = glyphs[i + 1..]
-                .iter()
-                .find(|g| g.cluster != c)
-                .is_some_and(|g| c > g.cluster);
-            falling_in || falling_out
-        })
-        .collect()
-}
-
-/// Whether each glyph (in visual order) belongs to a right-to-left run, told apart at the edges of
-/// runs better than `glyph_rtl`, which the caret's places are made with. Inside a run the clusters
-/// that sit side by side are next to each other in the text too: they count up from the left in
-/// a left-to-right run and down in a right-to-left one. Where one run ends and another begins the
-/// clusters jump, and that jump says nothing of the glyph at either side of it: the last letter
-/// of an English word before an Arabic one has a falling neighbour but is not right to left. A
-/// glyph with no neighbour that is next to it in the text (a run of one) goes by whether the
-/// clusters around it fall.
+/// Whether each glyph (in visual order) belongs to a right-to-left run. Inside a run, adjacent
+/// clusters are consecutive in ranked text order: increasing from left to right in LTR runs and
+/// decreasing in RTL runs. Cluster jumps across run boundaries carry no direction signal; a
+/// single-glyph run falls back to whether its neighbours fall across it.
 fn glyph_direction(glyphs: &[GlyphPos]) -> Vec<bool> {
     let mut ranked: Vec<u32> = glyphs.iter().map(|g| g.cluster).collect();
     ranked.sort_unstable();
@@ -98,7 +73,7 @@ fn stops(layout: &TextLayout, line: &LineInfo) -> Vec<Stop> {
         }
         return s;
     }
-    let rtl = glyph_rtl(glyphs);
+    let rtl = glyph_direction(glyphs);
     let mut order: Vec<usize> = (0..glyphs.len()).collect();
     order.sort_by_key(|&i| glyphs[i].cluster);
 
@@ -374,7 +349,7 @@ pub(crate) fn selection_rects(layout: &TextLayout, range: Range<usize>) -> Vec<R
         }
         let s = stops(layout, line);
         let glyphs = &layout.glyphs[line.glyphs.clone()];
-        if line.rtl || glyph_rtl(glyphs).iter().any(|&r| r) {
+        if line.rtl || glyphs.windows(2).any(|w| w[0].cluster > w[1].cluster) {
             // Right-to-left letters make a range of the text several pieces of the line:
             // the covered letters, side by side where they touch.
             let mut spans: Vec<(f32, f32)> = glyphs

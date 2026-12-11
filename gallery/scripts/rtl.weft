@@ -43,11 +43,16 @@ expect rtl-field caret = 2
 key ArrowRight
 expect rtl-field caret = 1
 # At the other end of the Arabic the English begins, to the left of it: the arrows follow what
-# is seen, so the caret goes from the end of the Arabic words to the end of the English.
+# is seen, so from the end of the English (caret 30, right of `3` and left of the space) the left
+# arrow steps back through the English (`3` -> 29) and the right arrow crosses into the Arabic (14).
 key End
 expect rtl-field caret = 30
-key ArrowRight
+key ArrowLeft
 expect rtl-field caret = 29
+key ArrowRight
+expect rtl-field caret = 30
+key ArrowRight
+expect rtl-field caret = 14
 key ArrowLeft
 expect rtl-field caret = 30
 coretext: snapshot rtl-field-light
