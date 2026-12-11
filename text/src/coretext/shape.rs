@@ -52,6 +52,10 @@ impl LineBox {
     }
 }
 
+fn valid_line_height(line_height: Option<f32>) -> Option<f32> {
+    line_height.filter(|h| h.is_finite() && *h > 0.0)
+}
+
 /// CSS inline box of a font: its content area plus half-leading, with
 /// integer ascent/descent like browsers use so baselines land on whole pixels.
 fn line_box(font: &CTFont, line_height: Option<f32>) -> LineBox {
@@ -63,7 +67,7 @@ fn line_box(font: &CTFont, line_height: Option<f32>) -> LineBox {
             font.leading().round(),
         )
     };
-    let height = line_height.map_or(a + d + l, f64::from);
+    let height = valid_line_height(line_height).map_or(a + d + l, f64::from);
     let above = a + ((height - (a + d)) / 2.0).floor();
     LineBox {
         above: above as f32,
@@ -153,8 +157,12 @@ fn prepare(fonts: &mut Fonts, text: &str, runs: &[TextRun], direction: Direction
     // break inside it.
     let kept_whole;
     let typeset: &str = if runs.iter().any(|r| {
-        r.style.no_break
-            && text[r.range.start.min(text.len())..r.range.end.min(text.len())].contains(' ')
+        if !r.style.no_break {
+            return false;
+        }
+        let start = r.range.start.min(text.len());
+        let end = r.range.end.min(text.len());
+        start < end && text.as_bytes()[start..end].contains(&b' ')
     }) {
         kept_whole = text
             .char_indices()
@@ -214,14 +222,14 @@ fn prepare(fonts: &mut Fonts, text: &str, runs: &[TextRun], direction: Direction
     };
     let no_ligatures = runs
         .iter()
-        .any(|r| r.style.letter_spacing != 0.0)
+        .any(|r| r.style.letter_spacing.is_finite() && r.style.letter_spacing != 0.0)
         .then(|| CFNumber::new_i32(0));
     let default_style = TextStyle::default();
     let mut span_fonts = Vec::with_capacity(spans.len().max(1));
     for span in &spans {
         let style = runs.get(span.run).map_or(&default_style, |r| &r.style);
         let font = fonts.resolve(style);
-        let kern = (style.letter_spacing != 0.0)
+        let kern = (style.letter_spacing.is_finite() && style.letter_spacing != 0.0)
             .then(|| CFNumber::new_f64(f64::from(style.letter_spacing)));
         let mut entries: [(&CFString, &CFType); 4] = [(k_font, font.as_ref()); 4];
         let mut len = 1usize;
@@ -308,7 +316,10 @@ pub(crate) fn layout(
 
 impl Shaper<'_> {
     fn run(&mut self, text: &str, opts: &LayoutOptions) -> TextLayout {
-        let mw = opts.max_width.map(|w| f64::from(w.max(0.0)));
+        let mw = opts
+            .max_width
+            .filter(|w| w.is_finite())
+            .map(|w| f64::from(w.max(0.0)));
         let (pieces, truncated) = self.build_pieces(opts, mw);
 
         let mut lines: Vec<LineInfo> = Vec::with_capacity(pieces.len());
@@ -538,7 +549,12 @@ impl Shaper<'_> {
                 if limit.is_some_and(|l| pieces.len() + 1 >= l) && more {
                     truncated = true;
                     if opts.ellipsis {
-                        let kept = mw.map(|m| (m - f64::from(opts.end_reserve)).max(0.0));
+                        let end_reserve = if opts.end_reserve.is_finite() {
+                            opts.end_reserve.max(0.0)
+                        } else {
+                            0.0
+                        };
+                        let kept = mw.map(|m| (m - f64::from(end_reserve)).max(0.0));
                         self.ellipsize_tail(&mut piece, he, kept, wrapping);
                     }
                     pieces.push(piece);
@@ -699,7 +715,9 @@ impl Shaper<'_> {
                 .get(unsafe { kCTFontAttributeName })
                 .and_then(|v| v.downcast::<CTFont>().ok())
                 .unwrap_or_else(|| self.prep.span_fonts[first_span].clone());
-            if !self.prep.spans.is_empty() && self.style_of_span(first_span).line_height.is_none() {
+            if !self.prep.spans.is_empty()
+                && valid_line_height(self.style_of_span(first_span).line_height).is_none()
+            {
                 *bx = bx.max(line_box(&font, None));
             }
             let key = self.key_of(&font);
