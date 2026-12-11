@@ -32,6 +32,10 @@ pub const MAX_LEN: usize = 6000;
 const MAX_DEPTH: usize = 14;
 /// Pieces a formula is made of, most.
 const MAX_NODES: usize = 3000;
+/// Cells (`rows * columns`) a matrix or alignment holds, most.
+const MAX_MATRIX_CELLS: usize = 512;
+/// Work budget for inline rendering, preventing exponential expansion.
+const MAX_INLINE_WORK: usize = 65_536;
 
 // ---- What a formula is ----
 
@@ -139,6 +143,8 @@ enum Stop {
     End,
     /// To the `}` that closes a group.
     Brace,
+    /// To the `]` that closes an optional argument.
+    Bracket,
     /// To `\right`.
     Right,
     /// To the `&`, `\\` or `\end` that ends a cell of a matrix.
@@ -448,6 +454,7 @@ impl Reader {
     /// Nodes up to what `stop` ends them at (which is left for the caller to take).
     fn seq(&mut self, stop: Stop) -> Vec<Node> {
         let mut out: Vec<Node> = Vec::new();
+        let mut script_chain = 0usize;
         loop {
             self.skip_space();
             let Some(c) = self.peek() else { break };
@@ -457,6 +464,7 @@ impl Reader {
                     self.i += 1;
                     continue;
                 }
+                ']' if stop == Stop::Bracket => break,
                 '&' if stop == Stop::Cell => break,
                 '&' => {
                     self.i += 1;
@@ -472,6 +480,16 @@ impl Reader {
                 '\\' if stop == Stop::Cell && self.at_word("end") => break,
                 '\\' if stop == Stop::Right && self.at_word("right") => break,
                 '^' | '_' => {
+                    if self.count >= MAX_NODES {
+                        self.i = self.c.len();
+                        break;
+                    }
+                    if script_chain >= MAX_DEPTH {
+                        self.i += 1;
+                        let _ = self.arg();
+                        continue;
+                    }
+                    script_chain += 1;
                     // A script with nothing before it is on an empty base.
                     let base = out.pop().unwrap_or(Node::Group(Vec::new()));
                     let node = self.scripts(base);
@@ -484,6 +502,7 @@ impl Reader {
                 self.i = self.c.len();
                 break;
             }
+            script_chain = 0;
             let Some(atom) = self.atom() else { continue };
             let atom = self.scripts(atom);
             out.push(atom);
@@ -547,21 +566,33 @@ impl Reader {
     /// What follows `^`, `_` or a command that takes one thing: a group, or one character.
     fn arg(&mut self) -> Vec<Node> {
         self.skip_space();
+        if self.count >= MAX_NODES {
+            return Vec::new();
+        }
         match self.peek() {
             Some('{') => {
                 self.i += 1;
                 self.group_body()
             }
-            Some('\\') => self.atom().into_iter().collect(),
             Some(c) if c.is_ascii_digit() => {
                 self.i += 1;
+                self.count += 1;
                 vec![Node::Num(c.to_string())]
             }
             Some(c) if c.is_alphabetic() => {
                 self.i += 1;
+                self.count += 1;
                 vec![Node::Var(c.to_string())]
             }
-            Some(_) => self.atom().into_iter().collect(),
+            Some(_) => {
+                if self.depth >= MAX_DEPTH {
+                    return Vec::new();
+                }
+                self.depth += 1;
+                let out = self.atom().into_iter().collect();
+                self.depth -= 1;
+                out
+            }
             None => Vec::new(),
         }
     }
@@ -797,15 +828,23 @@ impl Reader {
                 self.skip_space();
                 let index = if self.peek() == Some('[') {
                     self.i += 1;
-                    let start = self.i;
-                    while self.peek().is_some_and(|c| c != ']') {
-                        self.i += 1;
+                    if self.depth >= MAX_DEPTH {
+                        while self.peek().is_some_and(|c| c != ']') {
+                            self.i += 1;
+                        }
+                        if self.peek() == Some(']') {
+                            self.i += 1;
+                        }
+                        None
+                    } else {
+                        self.depth += 1;
+                        let idx = self.seq(Stop::Bracket);
+                        self.depth -= 1;
+                        if self.peek() == Some(']') {
+                            self.i += 1;
+                        }
+                        Some(idx)
                     }
-                    let text: String = self.c[start..self.i].iter().collect();
-                    if self.peek() == Some(']') {
-                        self.i += 1;
-                    }
-                    Some(Reader::new(&text).seq(Stop::End))
                 } else {
                     None
                 };
@@ -913,6 +952,7 @@ impl Reader {
         };
         let mut rows: Vec<Vec<Vec<Node>>> = Vec::new();
         let mut row: Vec<Vec<Node>> = Vec::new();
+        let mut max_cols: usize = 1;
         if self.depth >= MAX_DEPTH {
             return Node::Group(Vec::new());
         }
@@ -922,10 +962,26 @@ impl Reader {
             row.push(cell);
             self.skip_space();
             match self.peek() {
-                Some('&') => self.i += 1,
+                Some('&') => {
+                    self.i += 1;
+                    self.count += 1;
+                    let cols = max_cols.max(row.len() + 1);
+                    if self.count >= MAX_NODES
+                        || (rows.len() + 1).saturating_mul(cols) > MAX_MATRIX_CELLS
+                    {
+                        break;
+                    }
+                }
                 Some('\\') if self.peek_at(1) == Some('\\') => {
                     self.i += 2;
+                    self.count += 1;
+                    max_cols = max_cols.max(row.len());
                     rows.push(std::mem::take(&mut row));
+                    if self.count >= MAX_NODES
+                        || (rows.len() + 1).saturating_mul(max_cols) > MAX_MATRIX_CELLS
+                    {
+                        break;
+                    }
                 }
                 Some('\\') if self.at_word("end") => {
                     self.i += 4;
@@ -934,13 +990,11 @@ impl Reader {
                 }
                 _ => break,
             }
-            if self.count >= MAX_NODES {
-                break;
-            }
         }
         self.depth -= 1;
         // A last row that has nothing in it (`\\` before `\end`) is not a row.
-        if !(row.len() == 1 && row[0].is_empty()) || rows.is_empty() {
+        let trailing_empty = row.is_empty() || (row.len() == 1 && row[0].is_empty());
+        if !trailing_empty || rows.is_empty() {
             rows.push(row);
         }
         Node::Matrix {
@@ -1000,40 +1054,89 @@ const SUP_FROM: &str = "0123456789+-=()ni";
 const SUB: &str = "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₒₓₕₖₗₘₙₚₛₜᵢⱼ";
 const SUB_FROM: &str = "0123456789+-=()aeoxhklmnpstij";
 
+fn lift_char(c: char, from: &str, to: &str) -> Option<char> {
+    from.chars()
+        .zip(to.chars())
+        .find(|&(f, _)| f == c)
+        .map(|(_, t)| t)
+}
+
 fn lift(text: &str, from: &str, to: &str) -> Option<String> {
-    let from: Vec<char> = from.chars().collect();
-    let to: Vec<char> = to.chars().collect();
     text.chars()
         .filter(|c| !c.is_whitespace())
-        .map(|c| from.iter().position(|&f| f == c).map(|p| to[p]))
+        .map(|c| lift_char(c, from, to))
         .collect()
 }
 
-struct Line {
-    out: Vec<Piece>,
+fn lift_pieces(pieces: &[Piece], from: &str, to: &str) -> Option<String> {
+    let mut out = String::new();
+    for (text, _) in pieces {
+        for c in text.chars() {
+            if c.is_whitespace() {
+                continue;
+            }
+            out.push(lift_char(c, from, to)?);
+        }
+    }
+    Some(out)
 }
 
-impl Line {
-    fn push(&mut self, text: &str, italic: bool) {
-        if text.is_empty() {
-            return;
-        }
-        match self.out.last_mut() {
-            Some((t, i)) if *i == italic => t.push_str(text),
-            _ => self.out.push((text.to_string(), italic)),
+struct Line<'a> {
+    out: Vec<Piece>,
+    work: &'a mut usize,
+}
+
+impl<'a> Line<'a> {
+    fn new(work: &'a mut usize) -> Self {
+        Self {
+            out: Vec::new(),
+            work,
         }
     }
 
-    /// The text of `nodes` as one string, upright.
-    fn flat(nodes: &[Node]) -> String {
-        let mut l = Line { out: Vec::new() };
+    fn push(&mut self, text: &str, italic: bool) {
+        if text.is_empty() || *self.work == 0 {
+            return;
+        }
+        let chars = text.chars().count();
+        let slice = if chars <= *self.work {
+            *self.work -= chars;
+            text
+        } else {
+            let cut = text
+                .char_indices()
+                .nth(*self.work)
+                .map_or(text.len(), |(i, _)| i);
+            *self.work = 0;
+            &text[..cut]
+        };
+        if slice.is_empty() {
+            return;
+        }
+        match self.out.last_mut() {
+            Some((t, i)) if *i == italic => t.push_str(slice),
+            _ => self.out.push((slice.to_string(), italic)),
+        }
+    }
+
+    /// Render `nodes` into pieces once, sharing this line's work budget.
+    fn render_sub(&mut self, nodes: &[Node]) -> Vec<Piece> {
+        let mut l = Line::new(self.work);
         l.nodes(nodes);
-        l.out.into_iter().map(|p| p.0).collect()
+        l.out
+    }
+
+    /// The text of `nodes` as one string, upright, sharing this line's work budget.
+    fn flat(&mut self, nodes: &[Node]) -> String {
+        self.render_sub(nodes).into_iter().map(|p| p.0).collect()
     }
 
     fn nodes(&mut self, nodes: &[Node]) {
         let mut prev: Option<Class> = None;
         for (k, n) in nodes.iter().enumerate() {
+            if *self.work == 0 {
+                break;
+            }
             let class = class_of(n);
             // Room round signs, as a line of words has it: a space, where a line may break.
             let next = nodes.get(k + 1).map(class_of);
@@ -1063,18 +1166,31 @@ impl Line {
         }
     }
 
-    fn group(&mut self, nodes: &[Node]) {
-        let simple = Line::flat(nodes).chars().count() <= 1;
-        if !simple {
-            self.push("(", false);
-        }
-        self.nodes(nodes);
-        if !simple {
-            self.push(")", false);
+    fn script(&mut self, prefix: &str, nodes: &[Node], from: &str, to: &str) {
+        let pieces = self.render_sub(nodes);
+        match lift_pieces(&pieces, from, to) {
+            Some(l) => self.push(&l, false),
+            None => {
+                self.push(prefix, false);
+                let simple = pieces.iter().flat_map(|(t, _)| t.chars()).take(2).count() <= 1;
+                if !simple {
+                    self.push("(", false);
+                }
+                for (text, italic) in pieces {
+                    self.push(&text, italic);
+                }
+                if !simple {
+                    self.push(")", false);
+                }
+            }
         }
     }
 
     fn node(&mut self, n: &Node) {
+        if *self.work == 0 {
+            return;
+        }
+        *self.work -= 1;
         match n {
             Node::Var(s) => self.push(s, true),
             Node::Num(s) => self.push(s, false),
@@ -1091,14 +1207,15 @@ impl Line {
             Node::Big(s, _) => self.push(s, false),
             Node::Group(g) | Node::Styled(_, g) => {
                 if let Node::Styled(Face::Double, _) = n {
-                    let t = Line::flat(g);
+                    let t = self.flat(g);
                     self.push(&double(&t), false);
                 } else {
                     self.nodes(g);
                 }
             }
             Node::Frac(a, b, bar) => {
-                let (ta, tb) = (Line::flat(a), Line::flat(b));
+                let ta = self.flat(a);
+                let tb = self.flat(b);
                 if let Some(v) = vulgar(&ta, &tb) {
                     self.push(v, false);
                 } else {
@@ -1116,28 +1233,15 @@ impl Line {
             Node::Script { base, sup, sub } => {
                 self.node(base);
                 if let Some(s) = sub {
-                    let t = Line::flat(s);
-                    match lift(&t, SUB_FROM, SUB) {
-                        Some(l) => self.push(&l, false),
-                        None => {
-                            self.push("_", false);
-                            self.group(s);
-                        }
-                    }
+                    self.script("_", s, SUB_FROM, SUB);
                 }
                 if let Some(s) = sup {
-                    let t = Line::flat(s);
-                    match lift(&t, SUP_FROM, SUP) {
-                        Some(l) => self.push(&l, false),
-                        None => {
-                            self.push("^", false);
-                            self.group(s);
-                        }
-                    }
+                    self.script("^", s, SUP_FROM, SUP);
                 }
             }
             Node::Sqrt { index, body } => {
-                match index.as_ref().map(|i| Line::flat(i)).as_deref() {
+                let idx = index.as_ref().map(|i| self.flat(i));
+                match idx.as_deref() {
                     None => self.push("√", false),
                     Some("3") => self.push("∛", false),
                     Some("4") => self.push("∜", false),
@@ -1160,10 +1264,16 @@ impl Line {
                 let (l, r) = line_delims(*left, *right);
                 self.push(l, false);
                 for (i, row) in rows.iter().enumerate() {
+                    if *self.work == 0 {
+                        break;
+                    }
                     if i > 0 {
                         self.push("; ", false);
                     }
                     for (j, cell) in row.iter().enumerate() {
+                        if *self.work == 0 {
+                            break;
+                        }
                         if j > 0 {
                             self.push(", ", false);
                         }
@@ -1188,11 +1298,16 @@ impl Line {
                     Accent::Bar | Accent::Over => '\u{305}',
                     Accent::Under => '\u{332}',
                 };
-                let mut inner = Line { out: Vec::new() };
-                inner.nodes(body);
-                for (text, italic) in inner.out {
+                let pieces = self.render_sub(body);
+                for (text, italic) in pieces {
+                    if *self.work == 0 {
+                        break;
+                    }
                     let marked: String = if matches!(kind, Accent::Over | Accent::Under) {
-                        text.chars().flat_map(|c| [c, mark]).collect()
+                        text.chars()
+                            .take((*self.work).div_ceil(2))
+                            .flat_map(|c| [c, mark])
+                            .collect()
                     } else {
                         let mut it = text.chars();
                         match it.next() {
@@ -1280,7 +1395,8 @@ fn double(s: &str) -> String {
 /// nothing to read.
 pub(crate) fn inline(tex: &str) -> Option<Vec<Piece>> {
     let nodes = parse(tex)?;
-    let mut l = Line { out: Vec::new() };
+    let mut work = MAX_INLINE_WORK;
+    let mut l = Line::new(&mut work);
     l.nodes(&nodes);
     (!l.out.is_empty()).then_some(l.out)
 }
@@ -1964,7 +2080,14 @@ impl Laying {
         } else {
             st
         };
-        let columns = rows.iter().map(Vec::len).max().unwrap_or(0).max(1);
+        let columns = rows
+            .iter()
+            .map(Vec::len)
+            .max()
+            .unwrap_or(0)
+            .clamp(1, MAX_MATRIX_CELLS);
+        let max_rows = (MAX_MATRIX_CELLS / columns).max(1);
+        let rows = &rows[..rows.len().min(max_rows)];
         // Every cell is set; a row is as tall as its tallest cell, on their baselines.
         let mut cells: Vec<Vec<Set<S>>> = rows
             .iter()
@@ -2217,4 +2340,173 @@ pub(crate) fn display<S: 'static>(tex: &str, key: String, cx: &Ctx<S>) -> El<S> 
         .pad_xy(0.0, pad)
         .scroll_x()
         .child(body)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{Duration, Instant};
+
+    fn ast_depth(nodes: &[Node]) -> usize {
+        nodes
+            .iter()
+            .map(|n| match n {
+                Node::Group(g) | Node::Styled(_, g) | Node::Accent(_, g) => 1 + ast_depth(g),
+                Node::Frac(a, b, _) => 1 + ast_depth(a).max(ast_depth(b)),
+                Node::Script { base, sup, sub } => {
+                    let b = ast_depth(std::slice::from_ref(base.as_ref()));
+                    let sp = sup.as_deref().map_or(0, ast_depth);
+                    let sb = sub.as_deref().map_or(0, ast_depth);
+                    1 + b.max(sp).max(sb)
+                }
+                Node::Sqrt { index, body } => {
+                    let idx = index.as_deref().map_or(0, ast_depth);
+                    1 + idx.max(ast_depth(body))
+                }
+                Node::Matrix { rows, .. } => {
+                    1 + rows
+                        .iter()
+                        .flat_map(|r| r.iter())
+                        .map(|c| ast_depth(c))
+                        .max()
+                        .unwrap_or(0)
+                }
+                Node::LeftRight { body, .. } => 1 + ast_depth(body),
+                _ => 1,
+            })
+            .max()
+            .unwrap_or(0)
+    }
+
+    #[test]
+    fn inline_nested_scripts_and_sqrt_finish_in_linear_time() {
+        let nested_scripts = format!("{}a{}", "a^{".repeat(14), "}".repeat(14));
+        let t0 = Instant::now();
+        let pieces = inline(&nested_scripts).expect("nested scripts produce inline pieces");
+        assert!(
+            t0.elapsed() < Duration::from_millis(10),
+            "nested scripts took {:?}",
+            t0.elapsed()
+        );
+        assert!(!pieces.is_empty());
+
+        // Nested 124-byte a^{...} wrapping \sqrt[a^{...}]{x} that previously caused O(3^28) hang.
+        let nested_combo = format!(
+            "{}\\sqrt[{}a{}]{{x}}{}",
+            "a^{".repeat(13),
+            "a^{".repeat(13),
+            "}".repeat(13),
+            "}".repeat(13)
+        );
+        assert!(nested_combo.len() <= 130, "len={}", nested_combo.len());
+        let t1 = Instant::now();
+        let pieces = inline(&nested_combo).expect("combo produces inline pieces");
+        assert!(
+            t1.elapsed() < Duration::from_millis(10),
+            "combo took {:?}",
+            t1.elapsed()
+        );
+        assert!(!pieces.is_empty());
+
+        // Nested \overline must not exponentially amplify combining marks.
+        let over = format!("{}abcd{}", "\\overline{".repeat(13), "}".repeat(13));
+        let t2 = Instant::now();
+        let pieces = inline(&over).expect("overlined text produces inline pieces");
+        assert!(
+            t2.elapsed() < Duration::from_millis(50),
+            "nested overline took {:?}",
+            t2.elapsed()
+        );
+        let total_chars: usize = pieces.iter().map(|(s, _)| s.chars().count()).sum();
+        assert!(total_chars <= MAX_INLINE_WORK);
+    }
+
+    #[test]
+    fn sqrt_index_and_braceless_commands_enforce_max_depth() {
+        let sqrt_spam = "\\sqrt[".repeat(1000);
+        let t0 = Instant::now();
+        let nodes = parse(&sqrt_spam).expect("within MAX_LEN");
+        assert!(
+            t0.elapsed() < Duration::from_millis(10),
+            "sqrt spam took {:?}",
+            t0.elapsed()
+        );
+        assert!(
+            ast_depth(&nodes) <= MAX_DEPTH + 2,
+            "depth={}",
+            ast_depth(&nodes)
+        );
+
+        let hat_spam = "\\hat".repeat(1499);
+        let nodes = parse(&hat_spam).expect("within MAX_LEN");
+        assert!(
+            ast_depth(&nodes) <= MAX_DEPTH + 2,
+            "hat depth={}",
+            ast_depth(&nodes)
+        );
+        let _ = inline(&hat_spam);
+
+        let frac_spam = "\\frac1".repeat(999);
+        let nodes = parse(&frac_spam).expect("within MAX_LEN");
+        assert!(
+            ast_depth(&nodes) <= MAX_DEPTH + 2,
+            "frac depth={}",
+            ast_depth(&nodes)
+        );
+        assert!(inline(&frac_spam).is_some());
+
+        let script_chain = format!("a{}", "^2".repeat(1500));
+        let nodes = parse(&script_chain).expect("within MAX_LEN");
+        assert!(
+            ast_depth(&nodes) <= MAX_DEPTH + 2,
+            "script chain depth={}",
+            ast_depth(&nodes)
+        );
+        assert!(inline(&script_chain).is_some());
+
+        // Normal indexed root still parses and renders identically.
+        let cube = inline("\\sqrt[3]{8}").unwrap();
+        let text: String = cube.into_iter().map(|(s, _)| s).collect();
+        assert_eq!(text, "∛8");
+    }
+
+    #[test]
+    fn matrix_environment_bounds_cells_and_separators() {
+        let oom_matrix = format!(
+            "\\begin{{matrix}}{}{}",
+            "&".repeat(2000),
+            "\\\\".repeat(1990)
+        );
+        let nodes = parse(&oom_matrix).expect("within MAX_LEN");
+        let Some(Node::Matrix { rows, .. }) = nodes.first() else {
+            panic!("expected matrix node: {nodes:?}");
+        };
+        let max_cols = rows.iter().map(Vec::len).max().unwrap_or(0);
+        assert!(
+            rows.len() * max_cols <= MAX_MATRIX_CELLS,
+            "rows={} cols={max_cols} exceeds {MAX_MATRIX_CELLS}",
+            rows.len()
+        );
+
+        let rect_matrix = format!("\\begin{{matrix}}{}{}", "&".repeat(50), "\\\\".repeat(500));
+        let nodes = parse(&rect_matrix).expect("within MAX_LEN");
+        let Some(Node::Matrix { rows, .. }) = nodes.first() else {
+            panic!("expected matrix node: {nodes:?}");
+        };
+        let max_cols = rows.iter().map(Vec::len).max().unwrap_or(0);
+        assert!(
+            rows.len() * max_cols <= MAX_MATRIX_CELLS,
+            "rows={} cols={max_cols} exceeds {MAX_MATRIX_CELLS}",
+            rows.len()
+        );
+
+        // Normal matrix preserves all rows and columns.
+        let ok = parse("\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}").unwrap();
+        let Some(Node::Matrix { rows, .. }) = ok.first() else {
+            panic!("expected matrix");
+        };
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0].len(), 2);
+        assert_eq!(rows[1].len(), 2);
+    }
 }
