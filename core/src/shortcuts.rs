@@ -66,11 +66,7 @@ impl Chord {
 
     /// The chord a key event is: for showing it as a menu does.
     pub(crate) fn of(ev: &KeyEvent) -> Chord {
-        let key = if ev.key.chars().count() == 1 {
-            ev.key.to_lowercase()
-        } else {
-            ev.key.clone()
-        };
+        let (key, _) = normalize_event_key(&ev.key);
         Chord { key, mods: ev.mods }
     }
 
@@ -85,12 +81,7 @@ impl Chord {
     /// Whether this key event is the chord. Modifiers must be the same; a symbol typed with
     /// Shift (`?`) already says it, so Shift is not asked for those.
     pub fn matches(&self, ev: &KeyEvent) -> bool {
-        let named = ev.key.chars().count() != 1;
-        let key = if named {
-            ev.key.clone()
-        } else {
-            ev.key.to_lowercase()
-        };
+        let (key, named) = normalize_event_key(&ev.key);
         if key != self.key {
             return false;
         }
@@ -103,6 +94,20 @@ impl Chord {
         };
         shift_ok && m.cmd == self.mods.cmd && m.ctrl == self.mods.ctrl && m.alt == self.mods.alt
     }
+}
+
+/// Normalizes a `KeyEvent` key string to the form stored in `Chord`:
+/// W3C UI Events Space (`" "`) becomes `"Space"`, and single characters are lower-cased.
+/// Returns `(key, named)` where `named` is `true` for named keys (including Space).
+fn normalize_event_key(raw: &str) -> (String, bool) {
+    let raw = if raw == " " { "Space" } else { raw };
+    let named = raw.chars().count() != 1;
+    let key = if named {
+        raw.to_string()
+    } else {
+        raw.to_lowercase()
+    };
+    (key, named)
 }
 
 /// The key as a `KeyEvent` names it, from a lower case word.
@@ -357,5 +362,27 @@ mod tests {
         assert_eq!(t.label("b").as_deref(), Some("⌘K"));
         assert!(t.action_for(&KeyEvent::new("k").cmd()).is_some());
         assert!(t.try_bind("nope+", "c", |_, _| {}).is_err());
+    }
+
+    #[test]
+    fn w3c_space_character_matches_and_formats_as_space() {
+        let mod_space = chord("mod+space");
+        let w3c_ev = KeyEvent::new(" ").cmd();
+        assert!(mod_space.matches(&w3c_ev));
+        assert!(mod_space.matches(&KeyEvent::new("Space").cmd()));
+        assert!(
+            !mod_space.matches(&KeyEvent::new(" ").cmd().shift()),
+            "Space is a named key so Shift must match"
+        );
+        assert!(chord("mod+shift+space").matches(&KeyEvent::new(" ").cmd().shift()));
+
+        let from_w3c = Chord::of(&w3c_ev);
+        assert_eq!(from_w3c, mod_space);
+        assert_eq!(from_w3c.to_string(), "⌘␣");
+        assert_eq!(Chord::of(&KeyEvent::new(" ").ctrl()).to_string(), "⌃␣");
+
+        let t: Shortcuts<()> = Shortcuts::new().bind("mod+space", "play", |_, _| {});
+        assert!(t.action_for(&w3c_ev).is_some());
+        assert_eq!(t.label("play").as_deref(), Some("⌘␣"));
     }
 }

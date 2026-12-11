@@ -19,6 +19,10 @@ pub(crate) const MAX_STEP: f32 = 60.0;
 const EPS_PX: f32 = 0.01;
 const EPS_UNIT: f32 = 0.001;
 
+fn finite_or(v: f32, fallback: f32) -> f32 {
+    if v.is_finite() { v } else { fallback }
+}
+
 /// How a value moves to a new target: over a fixed time along an easing curve, or by a spring,
 /// once or over and over (see `repeat`).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -136,14 +140,20 @@ impl Motion {
     /// The motion at its start, `None` when there is nothing to move over (no time, or a
     /// spring that cannot be made sense of).
     fn start(self, from: f32, fade_cap: bool, wait: f32) -> Option<Run> {
+        if !from.is_finite() {
+            return None;
+        }
         match self.kind {
             Kind::Ease { seconds, easing } => {
+                if !seconds.is_finite() || seconds <= 0.0 {
+                    return None;
+                }
                 let dur = if fade_cap {
                     seconds.min(REDUCED_FADE)
                 } else {
                     seconds
                 };
-                (dur > 0.0 && dur.is_finite()).then_some(Run::Ease {
+                Some(Run::Ease {
                     from,
                     t: -wait,
                     dur,
@@ -151,19 +161,27 @@ impl Motion {
                 })
             }
             Kind::Spring { stiffness, damping } => {
-                if stiffness.is_nan() || stiffness <= 0.0 || !stiffness.is_finite() {
+                if !stiffness.is_finite() || stiffness <= 0.0 {
                     return None;
                 }
                 let omega = stiffness.sqrt();
                 let response = std::f32::consts::TAU / omega;
-                let ratio = if damping.is_finite() {
-                    (damping / (2.0 * omega)).max(0.0)
+                if !response.is_finite() || response <= 0.0 {
+                    return None;
+                }
+                let raw_ratio = damping / (2.0 * omega);
+                let ratio = if damping.is_finite() && raw_ratio.is_finite() {
+                    raw_ratio.max(0.0)
                 } else {
                     1.0
                 };
                 if fade_cap {
-                    let dur = spring_duration(response, ratio).min(REDUCED_FADE);
-                    return (dur > 0.0).then_some(Run::Ease {
+                    let spring_dur = spring_duration(response, ratio);
+                    if !spring_dur.is_finite() || spring_dur <= 0.0 {
+                        return None;
+                    }
+                    let dur = spring_dur.min(REDUCED_FADE);
+                    return Some(Run::Ease {
                         from,
                         t: 0.0,
                         dur,
@@ -324,8 +342,25 @@ struct Loop {
     back: bool,
 }
 
+impl Loop {
+    fn new(motion: Motion, home: f32) -> Option<Box<Loop>> {
+        let (times, alternate) = motion.repeat?;
+        Some(Box::new(Loop {
+            motion,
+            home,
+            plays: match times {
+                Repeat::Forever => None,
+                Repeat::Times(n) => Some(n),
+            },
+            alternate,
+            back: false,
+        }))
+    }
+}
+
 impl Chan {
     fn new(value: f32, eps: f32) -> Chan {
+        let value = finite_or(value, 0.0);
         Chan {
             value,
             vel: 0.0,
@@ -357,7 +392,7 @@ impl Chan {
     /// Reduced motion: no play; the value holds the middle of the way.
     fn hold(&mut self) {
         if let Some(l) = self.lp.as_deref() {
-            self.value = (l.home + self.target) * 0.5;
+            self.value = l.home * 0.5 + self.target * 0.5;
         }
         self.vel = 0.0;
         self.run = None;
@@ -454,16 +489,11 @@ impl Chan {
         }
         if let (Some(m), true) = (repeating, reduced) {
             // Not played: the value goes to the middle of the way and stays.
-            let (home, value) = (self.value, (self.value + to) * 0.5);
+            let home = self.value;
+            let value = home * 0.5 + to * 0.5;
             self.target = to;
-            self.lp = Some(Box::new(Loop {
-                motion: m,
-                home,
-                plays: None,
-                alternate: true,
-                back: false,
-            }));
-            self.value = value;
+            self.lp = Loop::new(m, home);
+            self.value = finite_or(value, to);
             self.vel = 0.0;
             self.run = None;
             return;
@@ -481,19 +511,7 @@ impl Chan {
                 let home = self.value;
                 self.target = to;
                 self.run = Some(run);
-                self.lp = repeating.and_then(|m| {
-                    let (times, alternate) = m.repeat?;
-                    Some(Box::new(Loop {
-                        motion: m,
-                        home,
-                        plays: match times {
-                            Repeat::Forever => None,
-                            Repeat::Times(n) => Some(n),
-                        },
-                        alternate,
-                        back: false,
-                    }))
-                });
+                self.lp = repeating.and_then(|m| Loop::new(m, home));
             }
         }
     }
@@ -511,22 +529,33 @@ impl Chan {
 
     /// Makes a running move end within the reduced-motion fade time.
     fn shorten(&mut self) {
-        if self.run.is_some() {
-            if self.lp.is_some() {
-                self.hold();
+        let Some(run) = self.run else { return };
+        if self.lp.is_some() {
+            self.hold();
+            return;
+        }
+        if let Run::Ease { t, dur, .. } = run {
+            let remaining = dur - t;
+            if remaining.is_finite() && remaining <= REDUCED_FADE {
+                if remaining <= 0.0 {
+                    self.snap(self.target);
+                }
                 return;
             }
-            self.run = Some(Run::Ease {
-                from: self.value,
-                t: 0.0,
-                dur: REDUCED_FADE,
-                easing: Easing::CubicBezier(0.2, 0.0, 0.0, 1.0),
-            });
         }
+        self.run = Some(Run::Ease {
+            from: self.value,
+            t: 0.0,
+            dur: REDUCED_FADE,
+            easing: Easing::CubicBezier(0.2, 0.0, 0.0, 1.0),
+        });
     }
 
     /// Moves `dt` seconds on; true while it is still moving.
     fn step(&mut self, dt: f32) -> bool {
+        if !dt.is_finite() || dt <= 0.0 {
+            return self.run.is_some();
+        }
         match self.run {
             None => false,
             Some(Run::Ease {
@@ -536,7 +565,7 @@ impl Chan {
                 easing,
             }) => {
                 t += dt;
-                if t >= dur {
+                if !t.is_finite() || t >= dur {
                     return self.play_over();
                 }
                 if t < 0.0 {
@@ -551,8 +580,13 @@ impl Chan {
                     return true;
                 }
                 let before = self.value;
-                self.value = from + (self.dest() - from) * ease(&easing, t / dur);
-                self.vel = (self.value - before) / dt;
+                let next = from + (self.dest() - from) * ease(&easing, t / dur);
+                if !next.is_finite() {
+                    return self.play_over();
+                }
+                self.value = next;
+                let vel = (self.value - before) / dt;
+                self.vel = if vel.is_finite() { vel } else { 0.0 };
                 self.run = Some(Run::Ease {
                     from,
                     t,
@@ -587,6 +621,7 @@ impl Chan {
                 let age = age + dt;
                 if !s.value.is_finite()
                     || !s.velocity.is_finite()
+                    || !age.is_finite()
                     || s.is_settled(self.eps)
                     || age >= SPRING_LIMIT
                 {
@@ -698,7 +733,7 @@ impl ColorChan {
     }
 
     fn get(&self) -> Option<Color> {
-        let [r, g, b, a] = std::array::from_fn(|i| self.c[i].value.clamp(0.0, 1.0));
+        let [r, g, b, a] = std::array::from_fn(|i| finite_or(self.c[i].value, 0.0).clamp(0.0, 1.0));
         (self.on || a > 0.0).then_some(Color::new(r, g, b, a))
     }
 }
@@ -754,13 +789,17 @@ impl Away {
     pub fn of(t: &Transition, reduced: bool, rtl: bool) -> Away {
         let flip = if t.along_line && rtl { -1.0 } else { 1.0 };
         Away {
-            opacity: t.opacity.clamp(0.0, 1.0),
+            opacity: finite_or(t.opacity, 1.0).clamp(0.0, 1.0),
             offset: if reduced {
                 Point::ZERO
             } else {
-                Point::new(t.offset.x * flip, t.offset.y)
+                Point::new(finite_or(t.offset.x, 0.0) * flip, finite_or(t.offset.y, 0.0))
             },
-            scale: if reduced { 1.0 } else { t.scale.max(0.0) },
+            scale: if reduced {
+                1.0
+            } else {
+                finite_or(t.scale, 1.0).max(0.0)
+            },
             draw: if reduced { 1.0 } else { t.draw.clamp(0.0, 1.0) },
             turn: if reduced { 0.0 } else { t.turn },
             sweep: if reduced { 1.0 } else { t.sweep },
@@ -847,24 +886,24 @@ impl Anim {
             h: Chan::new(t.size.h, EPS_PX),
             tx: Chan::new(t.translate.x, EPS_PX),
             ty: Chan::new(t.translate.y, EPS_PX),
-            sx: Chan::new(t.scale.x, EPS_UNIT),
-            sy: Chan::new(t.scale.y, EPS_UNIT),
+            sx: Chan::new(finite_or(t.scale.x, 1.0), EPS_UNIT),
+            sy: Chan::new(finite_or(t.scale.y, 1.0), EPS_UNIT),
             rot: Chan::new(t.rotate, EPS_UNIT),
-            opacity: Chan::new(t.opacity, EPS_UNIT),
+            opacity: Chan::new(finite_or(t.opacity, 1.0), EPS_UNIT),
             radius: t.radius.map(|r| Chan::new(r, EPS_PX)),
             fill: ColorChan::new(t.fill),
             border: ColorChan::new(t.border),
             text: ColorChan::new(t.text),
             trim_start: Chan::new(t.trim.0, EPS_UNIT),
-            trim_end: Chan::new(t.trim.1, EPS_UNIT),
+            trim_end: Chan::new(finite_or(t.trim.1, 1.0), EPS_UNIT),
             morph: Chan::new(1.0, EPS_UNIT),
             path_from: None,
             path_to: t.path.as_ref().map(|(p, _)| Arc::clone(p)),
             path_token: t.path.as_ref().and_then(|(_, k)| *k),
-            away_opacity: Chan::new(away.opacity, EPS_UNIT),
+            away_opacity: Chan::new(finite_or(away.opacity, 1.0), EPS_UNIT),
             away_dx: Chan::new(away.offset.x, EPS_PX),
             away_dy: Chan::new(away.offset.y, EPS_PX),
-            away_scale: Chan::new(away.scale, EPS_UNIT),
+            away_scale: Chan::new(finite_or(away.scale, 1.0), EPS_UNIT),
             away_draw: Chan::new(away.draw, EPS_UNIT),
             away_turn: Chan::new(away.turn, EPS_UNIT),
             away_sweep: Chan::new(away.sweep, EPS_UNIT),
@@ -1095,19 +1134,25 @@ impl Anim {
     /// The box as drawn, at `at` (its top left from the layout), and the transform that
     /// carries it, and what is in it, to where it shows.
     pub fn shape(&self, at: Point) -> (weft_base::Rect, Transform) {
-        let r = weft_base::Rect::new(at.x, at.y, self.w.value.max(0.0), self.h.value.max(0.0));
+        let r = weft_base::Rect::new(
+            finite_or(at.x, 0.0),
+            finite_or(at.y, 0.0),
+            finite_or(self.w.value, 0.0).max(0.0),
+            finite_or(self.h.value, 0.0).max(0.0),
+        );
         let dx = self.x.value - self.x.target;
         let dy = self.y.value - self.y.target;
         let t = Point::new(
-            self.tx.value + dx + self.away_dx.value,
-            self.ty.value + dy + self.away_dy.value,
+            finite_or(self.tx.value + dx + self.away_dx.value, 0.0),
+            finite_or(self.ty.value + dy + self.away_dy.value, 0.0),
         );
-        let s = self.away_scale.value;
-        let scale = Point::new((self.sx.value * s).max(0.0), (self.sy.value * s).max(0.0));
-        (
-            r,
-            transform(r, t, scale, self.rot.value + self.away_turn.value),
-        )
+        let s = finite_or(self.away_scale.value, 1.0);
+        let scale = Point::new(
+            finite_or(self.sx.value * s, 1.0).max(0.0),
+            finite_or(self.sy.value * s, 1.0).max(0.0),
+        );
+        let rot = finite_or(self.rot.value + self.away_turn.value, 0.0);
+        (r, transform(r, t, scale, rot))
     }
 
     /// `drawn`, the box as it is drawn now, grown to every place a motion that repeats for ever
@@ -1145,12 +1190,14 @@ impl Anim {
     }
 
     pub fn opacity(&self) -> f32 {
-        (self.opacity.value * self.away_opacity.value).clamp(0.0, 1.0)
+        finite_or(self.opacity.value * self.away_opacity.value, 1.0).clamp(0.0, 1.0)
     }
 
     /// The corner radii as drawn: top left, top right, bottom right, bottom left.
     pub fn radius(&self) -> [f32; 4] {
-        self.radius.each_ref().map(|c| c.value.max(0.0))
+        self.radius
+            .each_ref()
+            .map(|c| finite_or(c.value, 0.0).max(0.0))
     }
 
     pub fn fill(&self) -> Option<Color> {
@@ -1194,4 +1241,219 @@ pub(crate) fn transform(r: weft_base::Rect, t: Point, scale: Point, rotate: f32)
         xf = xf.then(&Transform::rotate(rotate));
     }
     xf.then(&Transform::translate(c.x + t.x, c.y + t.y))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn motion_start_rejects_non_finite_and_non_positive_under_reduced_motion() {
+        for bad in [
+            Motion::ease(f32::NAN),
+            Motion::ease(f32::INFINITY),
+            Motion::ease(f32::NEG_INFINITY),
+            Motion::ease(0.0),
+            Motion::ease(-0.5),
+            Motion::linear(f32::NAN),
+            Motion::linear(f32::INFINITY),
+            Motion::spring(f32::NAN, 10.0),
+            Motion::spring(f32::INFINITY, 10.0),
+            Motion::spring(f32::NEG_INFINITY, 10.0),
+            Motion::spring(0.0, 10.0),
+            Motion::spring(-10.0, 10.0),
+        ] {
+            assert!(
+                bad.start(0.0, false, 0.0).is_none(),
+                "{bad:?} should not start normally"
+            );
+            assert!(
+                bad.start(0.0, true, 0.0).is_none(),
+                "{bad:?} should not start under reduced motion"
+            );
+            let mut ch = Chan::new(0.0, EPS_UNIT);
+            ch.go(1.0, Some(bad), Class::Fade, true);
+            assert!(!ch.running(), "{bad:?} must snap immediately (0 Hz idle)");
+            assert_eq!(ch.value, 1.0);
+        }
+
+        // Non-finite `from` is rejected rather than producing NaN.
+        assert!(Motion::ease(0.2).start(f32::NAN, false, 0.0).is_none());
+        assert!(Motion::ease(0.2).start(f32::INFINITY, true, 0.0).is_none());
+
+        // Spring with non-finite damping still produces a bounded finite reduced-motion fade.
+        for d in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            let run = Motion::spring(200.0, d)
+                .start(0.0, true, 0.0)
+                .expect("finite stiffness starts a fade");
+            match run {
+                Run::Ease { dur, .. } => {
+                    assert!(dur.is_finite() && dur > 0.0 && dur <= REDUCED_FADE);
+                }
+                Run::Spring { .. } => panic!("fade_cap should produce an ease"),
+            }
+        }
+    }
+
+    #[test]
+    fn reduced_motion_loop_preserves_repeat_times_and_non_alternating() {
+        let m = Motion::linear(1.0).repeat(Repeat::Times(2), false);
+        let mut ch = Chan::new(1.0, EPS_UNIT);
+        ch.go(0.2, Some(m), Class::Fade, true);
+        assert!(!ch.running(), "held while reduced motion is on");
+        assert!((ch.value - 0.6).abs() < 1e-6);
+        let lp = ch.lp.as_deref().expect("loop metadata kept while held");
+        assert_eq!(lp.plays, Some(2));
+        assert!(!lp.alternate);
+
+        // Toggling reduced motion off resumes the exact finite, non-alternating repeat.
+        ch.go(0.2, Some(m), Class::Fade, false);
+        assert!(ch.running());
+        assert!(ch.step(0.5));
+        assert!(ch.step(0.5), "play 1 ends and play 2 starts from home");
+        assert!(
+            (ch.value - 1.0).abs() < 1e-6,
+            "non-alternating restarts at home, got {}",
+            ch.value
+        );
+        let lp = ch.lp.as_deref().expect("one play remaining");
+        assert_eq!(lp.plays, Some(1));
+        assert!(!lp.back);
+        assert!(!ch.step(1.0), "play 2 finishes and settles");
+        assert!(!ch.running());
+        assert!(ch.lp.is_none());
+        assert!((ch.value - 0.2).abs() < 1e-6);
+
+        // Forever non-alternating also keeps its settings.
+        let forever = Motion::linear(1.0).repeat(Repeat::Forever, false);
+        let mut ch2 = Chan::new(0.0, EPS_UNIT);
+        ch2.go(1.0, Some(forever), Class::Fade, true);
+        let lp2 = ch2.lp.as_deref().expect("loop metadata kept");
+        assert_eq!(lp2.plays, None);
+        assert!(!lp2.alternate);
+    }
+
+    #[test]
+    fn away_of_and_anim_sanitize_non_finite_transition_values() {
+        for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            let t = Transition::new(Motion::ease(0.2))
+                .opacity(bad)
+                .offset(bad, bad)
+                .scale(bad);
+            let away = Away::of(&t, false, false);
+            assert_eq!(away.opacity, 1.0);
+            assert_eq!(away.offset, Point::ZERO);
+            assert_eq!(away.scale, 1.0);
+
+            let away_reduced = Away::of(&t, true, false);
+            assert_eq!(away_reduced.opacity, 1.0);
+            assert_eq!(away_reduced.offset, Point::ZERO);
+            assert_eq!(away_reduced.scale, 1.0);
+        }
+
+        let neg = Away::of(&Transition::new(Motion::ease(0.2)).scale(-3.0), false, false);
+        assert_eq!(neg.scale, 0.0);
+
+        let targets = Targets {
+            pos: Point::new(f32::NAN, f32::INFINITY),
+            size: Size::new(f32::NAN, 20.0),
+            translate: Point::new(f32::INFINITY, f32::NEG_INFINITY),
+            scale: Point::new(f32::NAN, f32::INFINITY),
+            rotate: f32::NAN,
+            opacity: f32::NAN,
+            radius: [f32::NAN, f32::INFINITY, -5.0, 4.0],
+            fill: Some(Color::new(f32::NAN, 0.5, f32::INFINITY, 1.0)),
+            border: None,
+            text: None,
+            trim: (f32::NAN, f32::INFINITY),
+            path: None,
+        };
+        let bad_away = Away {
+            opacity: f32::NAN,
+            offset: Point::new(f32::INFINITY, f32::NAN),
+            scale: f32::NAN,
+            draw: 1.0,
+            turn: 0.0,
+            sweep: 1.0,
+        };
+        let anim = Anim::at(&targets, &bad_away);
+        let (rect, xf) = anim.shape(Point::new(10.0, 20.0));
+        assert!(
+            rect.x.is_finite() && rect.y.is_finite() && rect.w.is_finite() && rect.h.is_finite()
+        );
+        assert!(
+            xf.m.iter().all(|v| v.is_finite()),
+            "transform must be finite: {xf:?}"
+        );
+        let op = anim.opacity();
+        assert!(op.is_finite() && (0.0..=1.0).contains(&op), "opacity: {op}");
+        assert!(anim.radius().iter().all(|r| r.is_finite() && *r >= 0.0));
+    }
+
+    #[test]
+    fn chan_step_ignores_non_finite_and_non_positive_dt() {
+        for motion in [Motion::linear(1.0), Motion::spring(200.0, 20.0)] {
+            let mut ch = Chan::new(0.0, EPS_UNIT);
+            ch.go(10.0, Some(motion), Class::Move, false);
+            assert!(ch.step(0.1));
+            let snap_val = ch.value;
+            let snap_vel = ch.vel;
+
+            for bad_dt in [0.0, -0.0, -0.5, f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+                assert!(ch.step(bad_dt), "still running after invalid dt={bad_dt}");
+                assert_eq!(ch.value, snap_val);
+                assert_eq!(ch.vel, snap_vel);
+                assert!(ch.value.is_finite() && ch.vel.is_finite());
+            }
+
+            // Still finishes cleanly once valid positive dt arrives.
+            for _ in 0..40 {
+                ch.step(0.1);
+            }
+            assert!(!ch.running());
+            assert_eq!(ch.value, 10.0);
+        }
+
+        let mut idle = Chan::new(5.0, EPS_UNIT);
+        for bad_dt in [0.0, -1.0, f32::NAN, f32::INFINITY] {
+            assert!(!idle.step(bad_dt));
+            assert_eq!(idle.value, 5.0);
+        }
+    }
+
+    #[test]
+    fn chan_shorten_does_not_lengthen_short_ease() {
+        // An ease shorter than REDUCED_FADE stays at its shorter duration.
+        let mut short = Chan::new(0.0, EPS_UNIT);
+        short.go(1.0, Some(Motion::linear(0.05)), Class::Fade, false);
+        short.shorten();
+        assert!(
+            !short.step(0.05),
+            "0.05s ease must not be lengthened to 0.12s"
+        );
+        assert_eq!(short.value, 1.0);
+
+        // An ease whose remaining time (dur - t) is already <= REDUCED_FADE is not lengthened.
+        let mut nearly_done = Chan::new(0.0, EPS_UNIT);
+        nearly_done.go(1.0, Some(Motion::linear(0.20)), Class::Fade, false);
+        assert!(nearly_done.step(0.15)); // 0.05s remaining
+        nearly_done.shorten();
+        assert!(
+            !nearly_done.step(0.05),
+            "remaining 0.05s must not be extended back to 0.12s"
+        );
+        assert_eq!(nearly_done.value, 1.0);
+
+        // A long ease is shortened to REDUCED_FADE.
+        let mut long = Chan::new(0.0, EPS_UNIT);
+        long.go(1.0, Some(Motion::linear(1.0)), Class::Fade, false);
+        assert!(long.step(0.1)); // 0.9s remaining
+        long.shorten();
+        assert!(long.step(0.05));
+        assert!(
+            !long.step(0.08),
+            "shortened ease finishes within REDUCED_FADE"
+        );
+        assert_eq!(long.value, 1.0);
+    }
 }
