@@ -4,8 +4,10 @@ generic @0,0,1100,900
    heading @29,25,214,26 t="weft kit"
    text @29,53,214,16 t="333 components"
   search #search @21,85,230,36 lb="Search components"
-   image @33,95.5,15,15 deco
-   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @57,86,182,34
+    textbox #search:input @57,86,182,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1596
    navigation #nav @21,133,230,2342 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -209,29 +211,30 @@ generic @0,0,1100,900
        text @301,229,758,36 t="A start and an end typed in segments; the button opens a month where the first press starts the range and the second ends it, or a preset sets one."
       generic @301,277,758,66
        generic @301,277,758,66
-        group #date-range-picker-trip @301,277,320.36,36 lb="Trip"
-         generic @301,277,320.36,36
-          group #date-range-picker-trip:start @301,277,133.18,36 lb="Start date"
-           spinbutton #date-range-picker-trip:start:seg:0 @312,281,41.67,28 lb="Year" tab
-            text @318,287.5,29.67,15 t="2026"
-           text @355.67,287.5,7.42,15 t="/"
-           spinbutton #date-range-picker-trip:start:seg:1 @365.09,281,26.84,28 lb="Month" tab
-            text @371.09,287.5,14.84,15 t="03"
-           text @393.93,287.5,7.42,15 t="/"
-           spinbutton #date-range-picker-trip:start:seg:2 @403.34,281,26.84,28 lb="Day" tab
-            text @409.34,287.5,14.84,15 t="09"
-          generic @442.18,294.5,8,1
-          group #date-range-picker-trip:end @458.18,277,163.18,36 lb="End date"
-           spinbutton #date-range-picker-trip:end:seg:0 @469.18,281,41.67,28 lb="Year" tab
-            text @475.18,287.5,29.67,15 t="2026"
-           text @512.85,287.5,7.42,15 t="/"
-           spinbutton #date-range-picker-trip:end:seg:1 @522.27,281,26.84,28 lb="Month" tab
-            text @528.27,287.5,14.84,15 t="03"
-           text @551.11,287.5,7.42,15 t="/"
-           spinbutton #date-range-picker-trip:end:seg:2 @560.52,281,26.84,28 lb="Day" tab
-            text @566.52,287.5,14.84,15 t="15"
-           button #date-range-picker-trip:trigger @589.36,281,28,28 lb="Calendar" tab
-            image @596.36,288,14,14 deco
+        group #date-range-picker-trip @301,277,308.36,36 lb="Trip"
+         generic @301,277,308.36,36
+          group #date-range-picker-trip:start @301,277,126.18,36 lb="Start date"
+           spinbutton #date-range-picker-trip:start:seg:0 @305,281,41.67,28 lb="Year" tab
+            text @311,287.5,29.67,15 t="2026"
+           text @348.67,287.5,7.42,15 t="/"
+           spinbutton #date-range-picker-trip:start:seg:1 @358.09,281,26.84,28 lb="Month" tab
+            text @364.09,287.5,14.84,15 t="03"
+           text @386.93,287.5,7.42,15 t="/"
+           spinbutton #date-range-picker-trip:start:seg:2 @396.34,281,26.84,28 lb="Day" tab
+            text @402.34,287.5,14.84,15 t="09"
+          generic @435.18,294.5,8,1
+          group #date-range-picker-trip:end @451.18,277,158.18,36 lb="End date"
+           generic #date-range-picker-trip:end:body @455.18,278,118.18,34
+            spinbutton #date-range-picker-trip:end:seg:0 @455.18,281,41.67,28 lb="Year" tab
+             text @461.18,287.5,29.67,15 t="2026"
+            text @498.85,287.5,7.42,15 t="/"
+            spinbutton #date-range-picker-trip:end:seg:1 @508.27,281,26.84,28 lb="Month" tab
+             text @514.27,287.5,14.84,15 t="03"
+            text @537.11,287.5,7.42,15 t="/"
+            spinbutton #date-range-picker-trip:end:seg:2 @546.52,281,26.84,28 lb="Day" tab
+             text @552.52,287.5,14.84,15 t="15"
+           button #date-range-picker-trip:trigger @577.36,281,28,28 lb="Calendar" tab
+            image @584.36,288,14,14 deco
         text #date-range-picker-readout @301,325,758,18 t="2026-03-09 → 2026-03-15 (7 days)"
       generic @301,355,758,62
        generic @301,355,758,18

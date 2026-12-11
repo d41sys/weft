@@ -4,8 +4,10 @@ generic @0,0,1100,900 hov
    heading @29,25,214,26 t="weft kit"
    text @29,53,214,16 t="333 components"
   search #search @21,85,230,36 lb="Search components"
-   image @33,95.5,15,15 deco
-   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @57,86,182,34
+    textbox #search:input @57,86,182,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1596
    navigation #nav @21,133,230,2342 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -217,8 +219,10 @@ generic @0,0,1100,900 hov
           generic @302,294,355,1
           generic @302,295,355,44 hov
            generic @308,301,343,32 hov
-            image @318,310,14,14 deco
-            textbox #transfer-team:left:search @338,310,303,14 lb="Filter People" v="" ph="Filter…" tab sc=0,0,0,0 end
+            generic @312,305,24,24
+             image @317,310,14,14 deco
+            generic @340,302,301,30 hov
+             textbox #transfer-team:left:search @340,310,301,14 lb="Filter People" v="" ph="Filter…" tab sc=0,0,0,0 end
           generic @302,339,355,240 sc=0,0,0,0 end
            checkbox #transfer-team:left:alan @306,343,347,28 lb="Alan Turing" ck=false tab
             generic @316,349,16,16
@@ -248,8 +252,10 @@ generic @0,0,1100,900 hov
           generic @703,294,355,1
           generic @703,295,355,44
            generic @709,301,343,32
-            image @719,310,14,14 deco
-            textbox #transfer-team:right:search @739,310,303,14 lb="Filter Team" v="" ph="Filter…" tab sc=0,0,0,0 end
+            generic @713,305,24,24
+             image @718,310,14,14 deco
+            generic @741,302,301,30
+             textbox #transfer-team:right:search @741,310,301,14 lb="Filter Team" v="" ph="Filter…" tab sc=0,0,0,0 end
           generic @703,339,355,240 sc=0,0,0,0 end
            checkbox #transfer-team:right:ada @707,343,347,28 lb="Ada Lovelace" ck=false tab
             generic @717,349,16,16

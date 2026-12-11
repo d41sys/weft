@@ -345,7 +345,7 @@ impl<S: 'static> DateRangePicker<S> {
                 .disabled(disabled)
                 .gap(2.0)
                 .size(size)
-                .pad_x(10.0, Inset::of(t).pad(1.0));
+                .pad_x(Inset::of(t).pad(1.0), Inset::of(t).pad(1.0));
             for (i, pill) in pills.into_iter().enumerate() {
                 if i > 0 {
                     shell = shell.child(separator(t, DATE_SEPARATOR));

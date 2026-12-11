@@ -3,9 +3,11 @@
 //! [`ColorInput`](crate::ColorInput), a [`NumberInput`](crate::NumberInput), the date and time
 //! fields and a [`TagInput`](crate::TagInput) sit in it, and their inner buttons are
 //! [`IconButton`](crate::IconButton)s of [`InputSize::action`], nested by the kit's one
-//! [`Inset`].
+//! [`Inset`]. Its pictures (a leading icon, a trailing one, a chevron) sit in boxes of the
+//! same size: every adornment, at either end, is [`Inset::GAP`] from the frame's edge and
+//! [`Inset::GAP`] from what is typed, so a picture is as far from the edge as from the text.
 
-use weft::{Align, Builtin, Cx, Edges, El, Key, Role, Theme, el, icon, row, text};
+use weft::{Align, Builtin, Color, Cx, Edges, El, Key, Role, Theme, el, icon, row, text};
 
 use crate::button::ButtonSize;
 use crate::look::{FieldLine, Inset, input_font_size};
@@ -50,12 +52,18 @@ impl InputSize {
         }
     }
 
-    pub(crate) fn icon_size(self) -> f32 {
-        match self {
-            InputSize::Small => 14.0,
-            InputSize::Medium => 15.0,
-            InputSize::Large => 16.0,
-        }
+    /// A picture inside a field of this size, in a box of [`InputSize::action`] that the
+    /// field sets at its [`Inset`], as it does a button: a leading icon, a trailing one, the
+    /// chevron of a list.
+    pub(crate) fn adornment<S: 'static>(self, glyph: Builtin, color: Color) -> El<S> {
+        let action = self.action();
+        let side = action.height();
+        row()
+            .size(side, side)
+            .shrink(0.0)
+            .align_self(Align::Center)
+            .center()
+            .child(icon(glyph).size(action.glyph()).color(color).el())
     }
 
     /// The size of the typed text in a field of this size.
@@ -95,7 +103,7 @@ pub struct InputShell<S> {
     pad: Option<(f32, f32)>,
     pad_y: Option<f32>,
     gap: f32,
-    leading: Option<Builtin>,
+    leading: Option<Leading<S>>,
     lead: Option<El<S>>,
     prefix: Option<String>,
     suffix: Option<String>,
@@ -202,7 +210,8 @@ impl<S: 'static> InputShell<S> {
     }
 
     /// The room before and after what is in the frame, in px (the size's room before, and the
-    /// room of the [`Inset`] after when there are buttons, unless told otherwise).
+    /// room of the [`Inset`] after when there are buttons, unless told otherwise). An end with
+    /// an adornment (a leading picture, buttons, the chevron) always takes the [`Inset`].
     pub fn pad_x(mut self, start: f32, end: f32) -> Self {
         self.pad = Some((start, end));
         self
@@ -215,15 +224,25 @@ impl<S: 'static> InputShell<S> {
         self
     }
 
-    /// The room between the parts in the frame (6 px unless told otherwise).
+    /// The room between the parts of what is typed (6 px unless told otherwise). An adornment
+    /// is [`Inset::GAP`] from them whatever this is.
     pub fn gap(mut self, px: f32) -> Self {
         self.gap = px;
         self
     }
 
-    /// A muted picture before what is typed.
+    /// A muted picture before what is typed, in a box of [`InputSize::action`] at the
+    /// [`Inset`], so it is as far from the start edge as from the text. Keyed
+    /// `<key>:leading` when the frame has a key.
     pub fn leading_icon(mut self, glyph: Builtin) -> Self {
-        self.leading = Some(glyph);
+        self.leading = Some(Leading::Icon(glyph));
+        self
+    }
+
+    /// An element of the app's before what is typed (a swatch), at the [`Inset`] from the
+    /// start edge and from the text, as a trailing button is at the end.
+    pub fn leading(mut self, el: El<S>) -> Self {
+        self.leading = Some(Leading::El(Box::new(el)));
         self
     }
 
@@ -304,66 +323,79 @@ impl<S: 'static> InputShell<S> {
         };
         let h = self.size.height();
         let nest = Inset::of(t);
-        let pad_start = self.size.pad_x();
+        let pad_x = self.size.pad_x();
+        let starts_nested = self.leading.is_some();
         let ends_nested = !self.trailing.is_empty() || self.chevron;
-        let (pad_start, pad_end) = self.pad.unwrap_or((
-            pad_start,
-            if ends_nested {
-                nest.pad(1.0)
-            } else {
-                pad_start
-            },
-        ));
-        // The chevron's box sits at the inset whatever room the field asks for.
-        let pad_end = if self.chevron { nest.pad(1.0) } else { pad_end };
+        let (pad_start, pad_end) = self.pad.unwrap_or((pad_x, pad_x));
+        // An adornment sits at the inset whatever room the field asks for: as far from the edge
+        // as from what is typed.
+        let pad_start = if starts_nested {
+            nest.pad(1.0)
+        } else {
+            pad_start
+        };
+        let pad_end = if ends_nested { nest.pad(1.0) } else { pad_end };
         let pad_y = if self.multiline {
             self.pad_y.unwrap_or(t.spacing.s1 + 2.0) - give
         } else {
             0.0
         };
         let text_size = self.size.text_size(t);
+        let align = if self.multiline {
+            Align::Start
+        } else {
+            Align::Center
+        };
 
         let mut inner = row()
-            .align(if self.multiline {
-                Align::Start
-            } else {
-                Align::Center
-            })
-            .gap(self.gap)
+            .align(align)
             .pad_edges(Edges {
                 top: pad_y,
-                right: (pad_end - give).max(0.0),
+                right: 0.0,
                 bottom: pad_y,
-                left: (pad_start - give).max(0.0),
-            });
-        if let Some(glyph) = self.leading {
-            inner = inner.child(
-                icon(glyph)
-                    .size(self.size.icon_size())
-                    .color(c.text_muted)
-                    .el()
-                    .shrink(0.0),
-            );
+                left: 0.0,
+            })
+            .pad_start((pad_start - give).max(0.0))
+            .pad_end((pad_end - give).max(0.0));
+        let adorned = starts_nested || ends_nested;
+        if adorned {
+            // Adornments are one inset from what is typed; its parts keep their own gap.
+            inner = inner.gap(nest.gap);
+            if let Some(leading) = self.leading {
+                inner = inner.child(match leading {
+                    Leading::Icon(glyph) => {
+                        let mut picture = self.size.adornment(glyph, c.text_muted);
+                        if let Some(k) = &self.key {
+                            picture = picture.key(format!("{}:leading", k.as_str()));
+                        }
+                        picture
+                    }
+                    Leading::El(el) => (*el).shrink(0.0),
+                });
+            }
+            let mut body = row()
+                .align(align)
+                .gap(self.gap)
+                .grow(1.0)
+                .min_w(0.0)
+                .children(self.body);
+            if !self.multiline {
+                body = body.h_full();
+            }
+            if let Some(k) = &self.key {
+                body = body.key(format!("{}:body", k.as_str()));
+            }
+            inner = inner.child(body);
+        } else {
+            inner = inner.gap(self.gap).children(self.body);
         }
-        inner = inner.children(self.body);
         let mut trailing: Vec<El<S>> = self
             .trailing
             .into_iter()
             .map(|button| button.radius(nest.radius))
             .collect();
         if self.chevron {
-            let side = self.size.action().height();
-            let mut chevron = row()
-                .size(side, side)
-                .shrink(0.0)
-                .align_self(Align::Center)
-                .center()
-                .child(
-                    icon(Builtin::ChevronDown)
-                        .size(self.size.action().glyph())
-                        .color(c.text_muted)
-                        .el(),
-                );
+            let mut chevron = self.size.adornment(Builtin::ChevronDown, c.text_muted);
             if let Some(k) = &self.key {
                 chevron = chevron.key(format!("{}:chevron", k.as_str()));
             }
@@ -448,4 +480,10 @@ impl<S: 'static> InputShell<S> {
         }
         frame
     }
+}
+
+/// What sits before what is typed: a picture of the kit's, or an element of the app's.
+enum Leading<S> {
+    Icon(Builtin),
+    El(Box<El<S>>),
 }

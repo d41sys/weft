@@ -1694,9 +1694,9 @@ impl DateFrame<'_> {
             .disabled(disabled)
             .gap(2.0)
             .size(size)
-            .pad_x(10.0, Inset::of(t).pad(1.0));
+            .pad_x(Inset::of(t).pad(1.0), Inset::of(t).pad(1.0));
         if let Some(glyph) = self.glyph {
-            shell = shell.leading_icon(glyph).child(el().w(4.0).shrink(0.0));
+            shell = shell.leading_icon(glyph);
         }
         let (pills, group) = segments.pills(cx, segs, size);
         for (i, pill) in pills.into_iter().enumerate() {

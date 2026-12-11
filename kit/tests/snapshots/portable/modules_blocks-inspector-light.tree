@@ -4,8 +4,10 @@ generic @0,0,1100,900
    heading @29,25,214,26 t="weft kit"
    text @29,53,214,16 t="333 components"
   search #search @21,85,230,36 lb="Search components"
-   image @33,95.5,15,15 deco
-   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @57,86,182,34
+    textbox #search:input @57,86,182,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,2344
    navigation #nav @21,133,230,3090 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -262,8 +264,10 @@ generic @0,0,1100,900
         generic @302,294,438,1
         generic @302,295,438,48
          generic @310,303,422,32
-          image @320,312,14,14 deco
-          textbox #inspector-main:filter @340,304,382,30 lb="Filter properties" v="" ph="Filter knobs…" tab sc=0,0,0,0 end
+          generic @314,307,24,24
+           image @319,312,14,14 deco
+          generic @342,304,380,30
+           textbox #inspector-main:filter @342,304,380,30 lb="Filter properties" v="" ph="Filter knobs…" tab sc=0,0,0,0 end
         generic @302,343,438,1
         generic @302,344,438,123
          button #inspector-main:sec:appearance @302,344,438,22 lb="Appearance" tab

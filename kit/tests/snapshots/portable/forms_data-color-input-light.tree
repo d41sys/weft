@@ -4,8 +4,10 @@ generic @0,0,1100,900
    heading @29,25,214,26 t="weft kit"
    text @29,53,214,16 t="333 components"
   search #search @21,85,230,36 lb="Search components"
-   image @33,95.5,15,15 deco
-   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @57,86,182,34
+    textbox #search:input @57,86,182,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1596
    navigation #nav @21,133,230,2342 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -212,7 +214,8 @@ generic @0,0,1100,900
         generic #color-input-tint @301,259,320,36
          generic #color-input-tint:shell @301,259,320,36
           button #color-input-tint:swatch @305,263,28,28 lb="Open color picker" tab
-          textbox #color-input-tint:input @341,260,225.37,34 lb="Accent tint" v="#F43F5E" sel=[7,7] caret=7 foc tab sc=0,0,0,0 end
+          generic #color-input-tint:shell:body @337,260,233.37,34
+           textbox #color-input-tint:input @337,260,233.37,34 lb="Accent tint" v="#F43F5E" sel=[7,7] caret=7 foc tab sc=0,0,0,0 end
           button #color-input-tint:fmt @574.37,263,42.63,28 lb="Switch color format" tab
            text @582.37,269,26.63,16 t="HEX"
         text #color-input-readout @301,307,758,18 t="Tint #F43F5E"

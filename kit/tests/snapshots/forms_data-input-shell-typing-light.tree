@@ -4,8 +4,10 @@ generic @0,0,1100,900
    heading @29,25,214,26 t="weft kit"
    text @29,53,214,16 t="333 components"
   search #search @21,85,230,36 lb="Search components"
-   image @33,95.5,15,15 deco
-   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @57,86,182,34
+    textbox #search:input @57,86,182,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1596
    navigation #nav @21,133,230,2342 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -209,8 +211,10 @@ generic @0,0,1100,900
        text @301,229,758,18 t="The frame every kit field is drawn in. Put your own text field in it, and buttons after it."
       generic @301,259,758,36
        generic #shell-custom @301,259,360,36
-        image @313,269.5,15,15 deco
-        textbox #shell-custom:field @334,268.5,251.8,17 lb="Short link" v="weft.dev/abcx" ph="weft.dev/" sel=[13,13] caret=13 foc tab sc=0,0,0,0 end
+        generic #shell-custom:leading @305,263,28,28
+         image @312,270,14,14 deco
+        generic #shell-custom:body @337,260,250.8,34
+         textbox #shell-custom:field @337,268.5,250.8,17 lb="Short link" v="weft.dev/abcx" ph="weft.dev/" sel=[13,13] caret=13 foc tab sc=0,0,0,0 end
         button #shell-custom:go @591.8,263,65.2,28 lb="Shorten" tab
          text @599.8,269,49.2,16 t="Shorten"
       generic @301,307,758,80
@@ -273,14 +277,18 @@ generic @0,0,1100,900
           text @582.5,844,53.9,18 t="Lead cell"
         group #shell-medium @773,835,220,36 lb="Medium"
          generic @774,836,176.28,34
-          image @785,845.5,15,15 deco
-          text @806,844,48.43,18 t="Medium"
+          generic #shell-medium:leading @777,839,28,28
+           image @784,846,14,14 deco
+          generic #shell-medium:body @809,836,130.28,34
+           text @809,844,48.43,18 t="Medium"
          generic @950.28,836,1,34
          generic @951.28,836,40.72,34
           text @963.28,845.5,16.72,15 t="ms"
         group #shell-large @301,883,220,40 lb="Large"
-         image @315,895,16,16 deco
-         text @337,894,34.28,18 t="Large"
+         generic #shell-large:leading @305,887,32,32
+          image @314,896,14,14 deco
+         generic #shell-large:body @341,884,166,38
+          text @341,894,34.28,18 t="Large"
       generic @301,935,758,18
        generic @301,935,758,18
         text @301,935,6.06,18 t="•"

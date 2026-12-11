@@ -4,8 +4,10 @@ generic @0,0,1100,900
    heading @29,25,214,26 t="weft kit"
    text @29,53,214,16 t="333 components"
   search #search @21,85,230,36 lb="Search components"
-   image @33,95.5,15,15 deco
-   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @57,86,182,34
+    textbox #search:input @57,86,182,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,2344
    navigation #nav @21,133,230,3090 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -254,8 +256,10 @@ generic @0,0,1100,900
       generic @301,259,758,92
        region #hotkeys @301,259,440,92 lb="Keyboard shortcuts"
         generic @301,259,440,32
-         image @311,268,14,14 deco
-         textbox #hotkeys:search @331,267.5,400,15 lb="Filter shortcuts" v="zoom" ph="Filter shortcuts…" sel=[4,4] caret=4 foc tab sc=0,0,0,0 end
+         generic @305,263,24,24
+          image @310,268,14,14 deco
+         generic @333,260,398,30
+          textbox #hotkeys:search @333,267.5,398,15 lb="Filter shortcuts" v="zoom" ph="Filter shortcuts…" sel=[4,4] caret=4 foc tab sc=0,0,0,0 end
         generic @301,303,440,48 sc=0,0,0,0 end
          generic @301,303,440,48
           text @301,303,440,14 t="Canvas"

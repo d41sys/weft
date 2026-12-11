@@ -4,8 +4,10 @@ generic @0,0,1100,900
    heading @29,25,214,26 t="weft kit"
    text @29,53,214,16 t="333 components"
   search #search @21,85,230,36 lb="Search components"
-   image @33,95.5,15,15 deco
-   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @57,86,182,34
+    textbox #search:input @57,86,182,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1596
    navigation #nav @21,133,230,2342 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -210,9 +212,11 @@ generic @0,0,1100,900
       generic @301,259,758,66
        generic @301,259,758,66
         search #search-bar-cities @301,259,420,36 lb="Search cities"
-         image @313,269.5,15,15 deco
-         textbox #search-bar-cities:input @332,260,229.98,34 lb="Search cities" v="lin" ph="Search cities…" sel=[3,3] caret=3 foc tab sc=0,0,0,0 end
-         text @565.98,270,21.42,14 t="1 / 3"
+         generic #search-bar-cities:leading @305,263,28,28
+          image @312,270,14,14 deco
+         generic #search-bar-cities:body @337,260,250.4,34
+          textbox #search-bar-cities:input @337,260,224.98,34 lb="Search cities" v="lin" ph="Search cities…" sel=[3,3] caret=3 foc tab sc=0,0,0,0 end
+          text @565.98,270,21.42,14 t="1 / 3"
          generic @591.4,263,125.6,28
           button #search-bar-cities:clear @591.4,263,28,28 lb="Clear search" tab
            image @598.4,270,14,14 deco
@@ -241,8 +245,10 @@ generic @0,0,1100,900
        text @301,515,758,18 t="Without handlers for the extras, only the field and its clear button show."
       generic @301,545,758,36
        search #search-bar-plain-field @301,545,320,36 lb="Search"
-        image @313,555.5,15,15 deco
-        textbox #search-bar-plain-field:input @332,546,277,34 lb="Search" v="" ph="Search…" tab sc=0,0,0,0 end
+        generic #search-bar-plain-field:leading @305,549,28,28
+         image @312,556,14,14 deco
+        generic #search-bar-plain-field:body @337,546,272,34
+         textbox #search-bar-plain-field:input @337,546,272,34 lb="Search" v="" ph="Search…" tab sc=0,0,0,0 end
       generic #search-bar-plain:code @301,593,758,36
        button #search-bar-plain:code:header @301,593,758,36 lb="Code" tab
         image #search-bar-plain:code:header:chevron @313,604,14,14 deco

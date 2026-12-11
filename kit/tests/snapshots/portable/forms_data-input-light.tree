@@ -4,8 +4,10 @@ generic @0,0,1100,900
    heading @29,25,214,26 t="weft kit"
    text @29,53,214,16 t="333 components"
   search #search @21,85,230,36 lb="Search components"
-   image @33,95.5,15,15 deco
-   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @57,86,182,34
+    textbox #search:input @57,86,182,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1596
    navigation #nav @21,133,230,2342 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -245,8 +247,10 @@ generic @0,0,1100,900
       generic @301,731,758,132
        generic @301,731,758,132
         generic #input-search @301,731,360,36
-         image @313,741.5,15,15 deco
-         textbox #input-search:input @334,732,315,34 lb="Search" v="" ph="Search the docs" tab sc=0,0,0,0 end
+         generic #input-search:leading @305,735,28,28
+          image @312,742,14,14 deco
+         generic #input-search:body @337,732,312,34
+          textbox #input-search:input @337,732,312,34 lb="Search" v="" ph="Search the docs" tab sc=0,0,0,0 end
         group #input-site @301,779,360,36 lb="Website"
          generic @302,780,64.73,34
           text @314,789.5,40.73,15 t="https://"
@@ -257,8 +261,9 @@ generic @0,0,1100,900
          generic @607.98,780,52.02,34
           text @619.98,789.5,28.02,15 t=".com"
         generic #input-mail @301,827,360,36
-         textbox #input-mail:input @313,828,310,34 lb="Email" v="" ph="you@example.com" tab sc=0,0,0,0 end
-         generic @629,831,28,28
+         generic #input-mail:body @313,828,312,34
+          textbox #input-mail:input @313,828,312,34 lb="Email" v="" ph="you@example.com" tab sc=0,0,0,0 end
+         generic #input-mail:trailing @629,831,28,28
           image @636,838,14,14 deco
       generic #input-adornments:code @301,875,758,36
        button #input-adornments:code:header @301,875,758,36 lb="Code" tab
@@ -272,11 +277,13 @@ generic @0,0,1100,900
       generic @301,1031,758,84
        generic @301,1031,758,84
         generic #input-password-field @301,1031,360,36
-         password #input-password-field:input @313,1032,310,34 lb="Password" mask len=0 ph="At least 8 characters" tab sc=0,0,0,0 end
+         generic #input-password-field:body @313,1032,312,34
+          password #input-password-field:input @313,1032,312,34 lb="Password" mask len=0 ph="At least 8 characters" tab sc=0,0,0,0 end
          button #input-password-field:reveal @629,1035,28,28 lb="Show password" tab
           image @636,1042,14,14 deco
         generic #input-token @301,1079,360,36
-         text @313,1089.5,310,15 t="sk-live-4f9a2c71"
+         generic #input-token:body @313,1080,312,34
+          text @313,1089.5,312,15 t="sk-live-4f9a2c71"
          button #input-token:copy @629,1083,28,28 lb="Copy" tab
           image @636,1090,14,14 deco
       generic #input-password:code @301,1127,758,36

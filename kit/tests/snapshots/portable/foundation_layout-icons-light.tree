@@ -4,8 +4,10 @@ generic @0,0,1100,900
    heading @29,25,214,26 t="weft kit"
    text @29,53,214,16 t="333 components"
   search #search @21,85,230,36 lb="Search components"
-   image @33,95.5,15,15 deco
-   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @57,86,182,34
+    textbox #search:input @57,86,182,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,134
    navigation #nav @21,133,230,880 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -124,8 +126,10 @@ generic @0,0,1100,900
       generic @301,259,758,1452
        generic @301,259,758,1452
         search #icons-search @301,259,758,36 lb="Filter icons"
-         image @313,269.5,15,15 deco
-         textbox #icons-search:input @332,260,715,34 lb="Filter icons" v="" ph="Filter icons by name" tab sc=0,0,0,0 end
+         generic #icons-search:leading @305,263,28,28
+          image @312,270,14,14 deco
+         generic #icons-search:body @337,260,710,34
+          textbox #icons-search:input @337,260,710,34 lb="Filter icons" v="" ph="Filter icons by name" tab sc=0,0,0,0 end
         text #icons-count @301,307,758,16 t="156 of 156 icons"
         generic #icons-grid @301,335,758,1376
          generic @301,335,92,56

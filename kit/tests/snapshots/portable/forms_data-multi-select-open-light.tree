@@ -4,8 +4,10 @@ generic @0,0,1100,900
    heading @29,25,214,26 t="weft kit"
    text @29,53,214,16 t="333 components"
   search #search @21,85,230,36 lb="Search components"
-   image @33,95.5,15,15 deco
-   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @57,86,182,34
+    textbox #search:input @57,86,182,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,1596
    navigation #nav @21,133,230,2342 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -211,25 +213,26 @@ generic @0,0,1100,900
        generic @301,259,758,66
         generic #multi-select-labels @301,259,420,36
          combobox #multi-select-labels:trigger @301,259,420,36 lb="Labels" tab
-          generic @305,263,378,28
-           generic #multi-select-labels:chip:bug @305,263,61.66,28
-            text @317,270,20.66,14 t="Bug"
-            button #multi-select-labels:chip:bug:remove @342.66,267,20,20 lb="Remove Bug" tab
-             image @345.66,270,14,14 deco
-             generic @342.66,267,20,20
+          generic #multi-select-labels:trigger:body @305,263,380,28
+           generic @305,263,380,28
+            generic #multi-select-labels:chip:bug @305,263,61.66,28
+             text @317,270,20.66,14 t="Bug"
+             button #multi-select-labels:chip:bug:remove @342.66,267,20,20 lb="Remove Bug" tab
               image @345.66,270,14,14 deco
-           generic #multi-select-labels:chip:perf @369.66,263,109.25,28
-            text @381.66,270,68.25,14 t="Performance"
-            button #multi-select-labels:chip:perf:remove @454.91,267,20,20 lb="Remove Performance" tab
-             image @457.91,270,14,14 deco
-             generic @454.91,267,20,20
+              generic @342.66,267,20,20
+               image @345.66,270,14,14 deco
+            generic #multi-select-labels:chip:perf @369.66,263,109.25,28
+             text @381.66,270,68.25,14 t="Performance"
+             button #multi-select-labels:chip:perf:remove @454.91,267,20,20 lb="Remove Performance" tab
               image @457.91,270,14,14 deco
-           generic #multi-select-labels:chip:docs @481.91,263,67.86,28
-            text @493.91,270,26.86,14 t="Docs"
-            button #multi-select-labels:chip:docs:remove @525.76,267,20,20 lb="Remove Docs" tab
-             image @528.76,270,14,14 deco
-             generic @525.76,267,20,20
+              generic @454.91,267,20,20
+               image @457.91,270,14,14 deco
+            generic #multi-select-labels:chip:docs @481.91,263,67.86,28
+             text @493.91,270,26.86,14 t="Docs"
+             button #multi-select-labels:chip:docs:remove @525.76,267,20,20 lb="Remove Docs" tab
               image @528.76,270,14,14 deco
+              generic @525.76,267,20,20
+               image @528.76,270,14,14 deco
           generic #multi-select-labels:trigger:chevron @689,263,28,28
            image @696,270,14,14 deco
         text #multi-select-readout @301,307,758,18 t="Selected: bug, perf, docs"

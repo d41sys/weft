@@ -4,8 +4,10 @@ generic @0,0,1100,900
    heading @29,25,214,26 t="weft kit"
    text @29,53,214,16 t="333 components"
   search #search @21,85,230,36 lb="Search components"
-   image @33,95.5,15,15 deco
-   textbox #search:input @52,86,187,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
+   generic #search:leading @25,89,28,28
+    image @32,96,14,14 deco
+   generic #search:body @57,86,182,34
+    textbox #search:input @57,86,182,34 lb="Search components" v="" ph="Search components" tab sc=0,0,0,0 end
   generic #nav-scroll @21,133,230,746 sc=0,0,0,610
    navigation #nav @21,133,230,1356 lb="Components"
     button #nav:group:basics @21,133,230,32 lb="Basics" tab
@@ -296,8 +298,10 @@ generic @0,0,1100,900
        generic @301,827,758,344
         generic @301,827,758,36
          search #table-orders-grid:search @301,827,639.15,36 lb="Search orders"
-          image @313,837.5,15,15 deco
-          textbox #table-orders-grid:search:input @332,828,596.15,34 lb="Search orders" v="" ph="Customer or status" tab sc=0,0,0,0 end
+          generic #table-orders-grid:search:leading @305,831,28,28
+           image @312,838,14,14 deco
+          generic #table-orders-grid:search:body @337,828,591.15,34
+           textbox #table-orders-grid:search:input @337,828,591.15,34 lb="Search orders" v="" ph="Customer or status" tab sc=0,0,0,0 end
          button #table-orders-grid:columns @948.15,827,110.85,36 lb="Columns" tab
           image @964.15,837,16,16 deco
           text @988.15,837,54.85,16 t="Columns"
