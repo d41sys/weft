@@ -32,27 +32,38 @@ struct GO {
 }
 
 fn atlas_texel(in: GO) -> vec4<f32> {
+    let dim = vec2<i32>(textureDimensions(atlas));
     let rel = vec2<i32>(floor(in.pos.xy - in.gpos.xy));
     let t = vec2<i32>(i32(in.mt.x), i32(in.mt.y)) + rel;
+    if t.x < 0 || t.y < 0 || t.x >= dim.x || t.y >= dim.y {
+        return vec4<f32>(0.0);
+    }
     return textureLoad(atlas, t, 0);
 }
 
 // Coverage glyphs: bitmap texel-for-texel for UI sizes, or fwidth-antialiased SDF for large/zoomed glyphs.
 @fragment fn fs_mask(in: GO) -> @location(0) vec4<f32> {
-    var a: f32;
-    if in.mt.w != 0u {
-        let dim = vec2<f32>(textureDimensions(atlas));
+    let is_sdf = in.mt.w != 0u;
+    var d = 0.0;
+    if is_sdf {
+        let dim = max(vec2<f32>(textureDimensions(atlas)), vec2<f32>(1.0));
         let sw = f32(in.mt.w >> 16u);
         let sh = f32(in.mt.w & 0xffffu);
         let uv = (vec2<f32>(f32(in.mt.x), f32(in.mt.y)) + in.uv * vec2<f32>(sw, sh)) / dim;
-        let d = textureSampleLevel(atlas, atlas_samp, uv, 0.0).r - 0.5;
-        let w = max(fwidth(d), 0.008);
+        d = textureSampleLevel(atlas, atlas_samp, uv, 0.0).r - 0.5;
+    }
+    let w = max(fwidth(d), 0.008);
+    var a: f32;
+    if is_sdf {
         a = smoothstep(-w, w, d);
     } else {
         a = atlas_texel(in).r;
     }
-    let lum = dot(in.color.rgb, vec3<f32>(0.299, 0.587, 0.114));
-    a = pow(a, mix(1.0, 0.72, lum));
+    let lum = clamp(dot(in.color.rgb, vec3<f32>(0.299, 0.587, 0.114)), 0.0, 1.0);
+    a = clamp(a, 0.0, 1.0);
+    if a > 0.0 {
+        a = pow(a, mix(1.0, 0.72, lum));
+    }
     let alpha = a * in.color.a * clip_cov(in.pos.xy, in.mt.z);
     return vec4<f32>(in.color.rgb * alpha, alpha);
 }

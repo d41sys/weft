@@ -63,6 +63,9 @@ fn stop_off(base: u32, i: u32) -> f32 {
 }
 
 fn gradient(t_in: f32, base: u32, count: u32, rep: bool, first: f32, last: f32) -> vec4<f32> {
+    if count == 0u {
+        return vec4<f32>(0.0);
+    }
     var t = t_in;
     if rep {
         let span = max(last - first, 0.00001);
@@ -115,7 +118,8 @@ fn paint_at(in: PO, p: vec2<f32>) -> vec4<f32> {
         t = length((p - in.p0.xy) * in.p0.zw);
     } else {
         let d = p - in.p0.xy;
-        t = fract((atan2(d.x, -d.y) - in.p0.z) * 0.15915494);
+        let angle = select(atan2(d.x, -d.y), 0.0, d.x == 0.0 && d.y == 0.0);
+        t = fract((angle - in.p0.z) * 0.15915494);
     }
     return dither(gradient(t, in.mt.z, in.mt.w, in.p1.x > 0.5, in.p1.y, in.p1.z), p);
 }
@@ -128,6 +132,9 @@ fn border_color(in: PO, p: vec2<f32>, hs: vec2<f32>, ctr: vec2<f32>) -> vec4<f32
     let r = in.p0.y;
     let b = in.p0.z;
     let l = in.p0.w;
+    if t <= 0.0 && r <= 0.0 && b <= 0.0 && l <= 0.0 {
+        return vec4<f32>(0.0);
+    }
     let outer = cov_of(sd_rrect(p - ctr, hs, in.radii));
     let iw = w - l - r;
     let ih = h - t - b;
@@ -136,7 +143,7 @@ fn border_color(in: PO, p: vec2<f32>, hs: vec2<f32>, ctr: vec2<f32>) -> vec4<f32
         let ictr = in.rect.xy + vec2<f32>(l + iw * 0.5, t + ih * 0.5);
         inner = cov_of(sd_rrect(p - ictr, vec2<f32>(iw, ih) * 0.5, in.p3));
     }
-    var ring = outer * (1.0 - inner);
+    var ring = max(outer - inner, 0.0);
 
     // The side whose normalised distance is smallest owns the pixel: the same split as mitred joins.
     let big = 1.0e9;
