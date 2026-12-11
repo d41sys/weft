@@ -146,3 +146,50 @@ fn a_drag_says_where_in_the_element_the_pointer_is() {
     assert_eq!((size.w, size.h), (120.0, 40.0));
     assert_eq!(drags.last().unwrap().0, DragPhase::End);
 }
+
+#[test]
+fn non_finite_and_extreme_phase_periods_keep_wake_delay_safe() {
+    use weft_platform::Scene as _;
+
+    for period in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+        let mut rt = Runtime::new(
+            (period, Cell::new(0u32)),
+            |s: &(f32, Cell<u32>), cx: &Cx| {
+                s.1.set(s.1.get() + 1);
+                assert_eq!(cx.phase(s.0), 0);
+                el().size(10.0, 10.0)
+            },
+            (100.0, 100.0),
+            1.0,
+            false,
+        );
+        rt.advance(0.0);
+        assert_eq!(
+            rt.wake_delay(),
+            None,
+            "period {period} must not schedule a wake"
+        );
+        let views = rt.state().1.get();
+        rt.advance(1.0);
+        assert_eq!(
+            rt.state().1.get(),
+            views,
+            "period {period} must not spin views"
+        );
+    }
+
+    let mut rt = Runtime::new(
+        (),
+        |_: &(), cx: &Cx| {
+            assert_eq!(cx.phase(f32::MAX), 0);
+            el().size(10.0, 10.0)
+        },
+        (100.0, 100.0),
+        1.0,
+        false,
+    );
+    rt.advance(0.0);
+    let delay = rt.wake_delay().expect("clamped finite period wakes");
+    assert!(delay.is_finite() && delay > 0.0 && delay <= 86_400.0);
+    let _ = std::time::Duration::from_secs_f32(delay);
+}

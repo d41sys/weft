@@ -218,6 +218,10 @@ pub struct Cx<'a> {
 
 static ENGLISH: LazyLock<(Strings, Formats)> = LazyLock::new(Default::default);
 
+/// The longest step of `phase` and `phased`, a day, so that the wake for the next one stays a
+/// time the clock can hold.
+const MAX_PHASE_PERIOD: f32 = 86_400.0;
+
 impl<'a> Cx<'a> {
     /// Creates a new view context with the given theme, logical size, scale factor, and reduced-motion preference.
     pub fn new(theme: &'a Theme, size: (f32, f32), scale: f32, reduced: bool) -> Cx<'a> {
@@ -492,7 +496,10 @@ impl<'a> Cx<'a> {
     /// This wakes the window wherever what is drawn from it is; what draws one element from the
     /// step (a spinner of eight spokes that is lit in turn) asks `phased` instead.
     pub fn phase(&self, period: f32) -> u64 {
-        let period = period.max(0.001);
+        if !period.is_finite() {
+            return 0;
+        }
+        let period = period.clamp(0.001, MAX_PHASE_PERIOD);
         let mut asked = self.phased.borrow_mut();
         let from = self.phase_from.get().min(asked.len());
         match asked[from..]
@@ -511,7 +518,12 @@ impl<'a> Cx<'a> {
     /// the step of that moment. An ask that no element says it is drawn from wakes the window
     /// as `phase` does, whatever other asks of the same period do.
     pub fn phased(&self, period: f32) -> Phased {
-        let a = self.ask_phase(&mut self.phased.borrow_mut(), period.max(0.001), true);
+        let period = if period.is_finite() {
+            period.clamp(0.001, MAX_PHASE_PERIOD)
+        } else {
+            MAX_PHASE_PERIOD
+        };
+        let a = self.ask_phase(&mut self.phased.borrow_mut(), period, true);
         Phased {
             step: a.step,
             ask: a.id,
@@ -903,5 +915,46 @@ impl<'a> Cx<'a> {
     /// What the view asked about the focus, and was told.
     pub(crate) fn take_asked(&self) -> Vec<Ask> {
         std::mem::take(&mut *self.asked.borrow_mut())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn phase_ignores_non_finite_periods_and_clamps_finite_extremes() {
+        let theme = Theme::light();
+        let cx = Cx::new(&theme, (100.0, 100.0), 1.0, false).with_clock(1.0, 0);
+
+        assert_eq!(cx.phase(f32::NAN), 0);
+        assert_eq!(cx.phase(f32::INFINITY), 0);
+        assert_eq!(cx.phase(f32::NEG_INFINITY), 0);
+        assert!(
+            cx.take_phased().is_empty(),
+            "non-finite periods must not schedule wakes"
+        );
+
+        let steps = |cx: &Cx| -> Vec<(f32, u64)> {
+            cx.take_phased()
+                .iter()
+                .map(|a| (a.period, a.step))
+                .collect()
+        };
+        assert_eq!(cx.phase(f32::MAX), 0);
+        let extreme = steps(&cx);
+        assert_eq!(extreme, [(86_400.0, 0)]);
+        let _ = std::time::Duration::from_secs_f32(extreme[0].0);
+
+        let expected_min = (1.0 / f64::from(0.001_f32)).floor() as u64;
+        assert_eq!(cx.phase(0.0), expected_min);
+        assert_eq!(cx.phase(-1.0), expected_min);
+        assert_eq!(steps(&cx), [(0.001, expected_min)]);
+
+        // An element's own clock wakes at most once a day for a period that is no number.
+        for bad in [f32::NAN, f32::INFINITY, f32::MAX] {
+            assert_eq!(cx.phased(bad).step, 0);
+        }
+        assert!(steps(&cx).iter().all(|&(p, _)| p == 86_400.0));
     }
 }

@@ -850,6 +850,25 @@ fn what_is_not_a_live_region_is_never_told() {
     assert_eq!(rt.stats().a11y_announced, 0);
 }
 
+#[test]
+fn updating_an_earlier_live_block_does_not_reannounce_unchanged_trailing_blocks() {
+    let mut rt = runtime();
+    change(&mut rt, |s| {
+        s.reply = vec!["alpha".into(), "beta".into(), "gamma".into()];
+    });
+    rt.set_a11y_active(true);
+    assert!(told(&rt.a11y_update()).is_empty());
+
+    change(&mut rt, |s| s.reply[0] = "ALPHA".into());
+    assert_eq!(
+        told(&rt.a11y_update()),
+        [(Live::Polite, "ALPHA".to_string())]
+    );
+    assert!(rt.a11y_delay().is_none());
+    rt.advance(2.0);
+    assert!(told(&rt.a11y_update()).is_empty());
+}
+
 // ---- Scripts ----
 
 fn run_script(rt: &mut Runtime<Ui>, source: &str) -> Result<(), String> {
