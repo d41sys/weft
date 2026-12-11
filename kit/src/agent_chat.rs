@@ -759,9 +759,17 @@ impl<S> AgentSession<S> {
         self.context_open
     }
 
-    /// Opens or closes the context panel.
+    /// Opens or closes the context panel, leaving the focus where it is. From a handler,
+    /// [`AgentSession::open_context`] opens it and also takes the focus into it.
     pub fn set_context_open(&mut self, open: bool) {
         self.context_open = open;
+    }
+
+    /// Opens the context panel of the chat keyed `chat` and moves the focus to its close button:
+    /// where the panel lies over the transcript, what had the focus is covered.
+    pub fn open_context(&mut self, a: &mut Act, chat: &str) {
+        self.context_open = true;
+        a.focus(format!("{chat}:context:panel:close"));
     }
 
     /// Whether the transcript shows its end (it then follows what streams in).
@@ -1906,14 +1914,17 @@ impl<S: 'static> AgentChat<S> {
                 .size(ButtonSize::Compact)
                 .selected(open)
                 .on_press({
-                    // A panel over the transcript covers this button: the focus goes to the
-                    // panel's close button, and comes back here as the panel closes.
-                    let close = format!("{key}:context:panel:close");
+                    // A panel over the transcript covers this button: the focus goes into the
+                    // panel, and comes back here as the panel closes.
+                    let key = key.clone();
                     move |s, a| {
                         let ses = write(s);
-                        ses.context_open = !ses.context_open;
-                        if over && ses.context_open {
-                            a.focus(close.as_str());
+                        if ses.context_open {
+                            ses.context_open = false;
+                        } else if over {
+                            ses.open_context(a, &key);
+                        } else {
+                            ses.context_open = true;
                         }
                     }
                 })

@@ -248,6 +248,28 @@ fn a_narrow_chat_folds_the_sessions_then_lays_the_panel_over() {
     }
 }
 
+/// An app that opens the panel itself, from a shortcut, takes the focus into it: over the
+/// transcript, what had the focus is covered.
+#[test]
+fn a_panel_the_app_opens_over_the_transcript_takes_the_focus() {
+    let mut rt = app(AgentSession::new());
+    rt.update(|s, _| s.width = Some(600.0));
+    settle(&mut rt);
+    rt.focus("chat:composer:field");
+    rt.update(|s, a| s.chat.open_context(a, "chat"));
+    settle(&mut rt);
+    assert!(rt.state().chat.context_open());
+    assert_eq!(common::focused(&rt), "chat:context:panel:close");
+    assert!(rt.key_down(&KeyEvent::new("Tab")));
+    rt.frame();
+    assert!(
+        common::focused(&rt).starts_with("chat:"),
+        "Tab stays in the chat: {}",
+        common::focused(&rt)
+    );
+    assert_ne!(common::focused(&rt), "chat:composer:field");
+}
+
 /// Over the transcript the panel takes the focus from its button, which it covers; Tab stays
 /// in it and never reaches what it covers; closed, the focus is on the button again.
 #[test]
