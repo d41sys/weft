@@ -166,7 +166,8 @@ impl<S: 'static> Dropdown<S> {
 
     /// The panel holds this content (a picker, a form, a list of [`OptionRow`]s), on the raised
     /// surface of a popover. It closes on Escape and a press outside; the content closes it
-    /// itself otherwise, through [`Dropdown::on_open`].
+    /// itself otherwise, through [`Dropdown::on_open`]. A list of rows is the app's to make
+    /// a `hover_group`, so that one row at a time is lit, the keyboard's included.
     ///
     /// [`OptionRow`]: crate::OptionRow
     pub fn panel(mut self, content: El<S>) -> Self {

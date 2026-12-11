@@ -238,7 +238,8 @@ impl<S: 'static> OptionRow<S> {
     }
 
     /// The row takes the focus (in a menu or a list box that moves the focus through its rows);
-    /// the light, not a ring, shows where it is.
+    /// the light, not a ring, shows where it is, so the list the rows are in must be a
+    /// `hover_group`: its light is what follows the focus from the keyboard.
     pub fn focusable(mut self, on: bool) -> Self {
         self.focusable = on;
         self

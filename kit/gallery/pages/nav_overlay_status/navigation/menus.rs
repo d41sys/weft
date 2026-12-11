@@ -228,6 +228,7 @@ pub fn dropdown(s: &App, cx: &Cx) -> El<App> {
     let filters = ["Open", "Assigned to me", "Has a review"];
     let panel = col()
         .arrow_nav(Nav::Vertical)
+        .hover_group()
         .child(OptionHeading::new("Show").lead_slot(true).build(cx))
         .children(filters.iter().enumerate().map(|(i, name)| {
             let key = format!("dropdown-filter-{i}");

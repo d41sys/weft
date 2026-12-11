@@ -2988,7 +2988,7 @@ impl RuntimeCore {
         for _ in 0..SETTLE_PASSES {
             let relaid = self.refresh();
             if relaid && let Some(p) = self.pointer {
-                let path = self.path_at(p);
+                let path = self.hover_path_at(p);
                 self.follow(&path);
             }
             let stale = self.view_stale
