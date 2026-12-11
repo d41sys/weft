@@ -708,3 +708,34 @@ fn copy_selection_markdown_aligns_past_favicon_object_placeholder() {
     assert!(rt.copy_selection_markdown());
     assert_eq!(rt.clipboard().as_deref(), Some("tail"));
 }
+
+#[test]
+fn selecting_ascii_crlf_text_preserves_whole_crlf_sequence() {
+    fn crlf_view(_: &Ui, _: &Cx) -> El<Ui> {
+        col()
+            .w(200.0)
+            .pad(10.0)
+            .selectable()
+            .child(text("a\r\nb").key("crlf"))
+    }
+
+    let mut rt = runtime(crlf_view);
+    let r = rt.rect_of("crlf").expect("crlf is built");
+    // Drag from the first line ("a") to the end of the second line ("b").
+    drag(
+        &mut rt,
+        (r.x + 0.5, r.y + 4.0),
+        (r.right() - 0.5, r.bottom() - 4.0),
+    );
+    assert_eq!(rt.selected_text().as_deref(), Some("a\r\nb"));
+
+    // Selecting only "b" on the second line must anchor at grapheme offset 2 ("a" + "\r\n"),
+    // not byte offset 3.
+    drag(
+        &mut rt,
+        (r.x + 0.5, r.bottom() - 4.0),
+        (r.right() - 0.5, r.bottom() - 4.0),
+    );
+    assert_eq!(rt.selected_text().as_deref(), Some("b"));
+    assert_eq!(rt.tree()["selection"]["anchor"]["offset"].as_u64(), Some(2));
+}

@@ -132,7 +132,11 @@ impl Video {
 
     /// Opens at this volume, 0 to 1.
     pub fn volume(mut self, volume: f32) -> Video {
-        self.volume = volume.clamp(0.0, 1.0);
+        self.volume = if volume.is_finite() {
+            volume.clamp(0.0, 1.0)
+        } else {
+            1.0
+        };
         self
     }
 
@@ -226,7 +230,9 @@ impl VideoState {
     /// How far along it is, 0 to 1 (0 while the duration is unknown).
     pub fn progress(&self) -> f64 {
         match self.duration {
-            Some(d) if d > 0.0 => (self.position / d).clamp(0.0, 1.0),
+            Some(d) if d.is_finite() && d > 0.0 && self.position.is_finite() => {
+                (self.position / d).clamp(0.0, 1.0)
+            }
             _ => 0.0,
         }
     }
@@ -395,4 +401,63 @@ pub(crate) enum RecordCmd {
     Start,
     Stop,
     Permission,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn video_volume_sanitizes_non_finite_and_clamps_range() {
+        let base = Video::from_bytes(vec![0; 4], "mp4");
+        assert_eq!(base.clone().volume(f32::NAN).volume, 1.0);
+        assert_eq!(base.clone().volume(f32::INFINITY).volume, 1.0);
+        assert_eq!(base.clone().volume(f32::NEG_INFINITY).volume, 1.0);
+        assert_eq!(base.clone().volume(-0.5).volume, 0.0);
+        assert_eq!(base.clone().volume(1.8).volume, 1.0);
+        assert_eq!(base.clone().volume(0.35).volume, 0.35);
+    }
+
+    #[test]
+    fn video_state_progress_is_always_finite_and_clamped() {
+        let mut st = VideoState::loading(&Video::from_bytes(vec![0; 4], "mp4"));
+        assert_eq!(st.progress(), 0.0);
+
+        st.duration = Some(10.0);
+        st.position = 2.5;
+        assert_eq!(st.progress(), 0.25);
+
+        st.position = -1.0;
+        assert_eq!(st.progress(), 0.0);
+
+        st.position = 15.0;
+        assert_eq!(st.progress(), 1.0);
+
+        // Non-finite position or duration must never yield NaN.
+        st.position = f64::NAN;
+        assert_eq!(st.progress(), 0.0);
+
+        st.position = f64::INFINITY;
+        assert_eq!(st.progress(), 0.0);
+
+        st.duration = Some(f64::INFINITY);
+        st.position = f64::INFINITY;
+        assert_eq!(st.progress(), 0.0);
+
+        st.duration = Some(f64::INFINITY);
+        st.position = 5.0;
+        assert_eq!(st.progress(), 0.0);
+
+        st.duration = Some(f64::NAN);
+        st.position = 5.0;
+        assert_eq!(st.progress(), 0.0);
+
+        st.duration = Some(0.0);
+        st.position = 0.0;
+        assert_eq!(st.progress(), 0.0);
+
+        st.duration = Some(-5.0);
+        st.position = 1.0;
+        assert_eq!(st.progress(), 0.0);
+    }
 }
