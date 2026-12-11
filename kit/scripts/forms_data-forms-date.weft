@@ -70,7 +70,14 @@ expect date-input-readout text = "Release: 2026-11-30"
 focus date-input-window:seg:0
 type 2027
 settle
-expect date-input-window-readout text = "Booking: 2026-06-16"
+expect date-input-window-readout text = "Booking: 2027-03-18"
+expect-a11y date-input-window states contains invalid
+snapshot forms_data-date-input-bounds-light
+dark on
+settle
+snapshot forms_data-date-input-bounds-dark
+dark off
+settle
 focus date-input-window:seg:1
 key ArrowDown
 key ArrowDown
@@ -78,12 +85,6 @@ key ArrowDown
 key ArrowDown
 settle
 expect date-input-window-readout text = "Booking: 2026-03-18"
-snapshot forms_data-date-input-bounds-light
-dark on
-settle
-snapshot forms_data-date-input-bounds-dark
-dark off
-settle
 
 # DatePicker: a field typed in segments; its button opens a month on the field's day, and
 # picking a day closes it.
@@ -234,20 +235,34 @@ press date-picker-month:month:2
 settle
 expect date-picker-month:2022-02-14 w > 10
 
-# DateRangePicker: two presses make a range; a preset jumps to one.
+# DateRangePicker: typed in two frames, or picked in one calendar: two presses make a range;
+# a preset sets one.
 press nav:/form-controls/date-range-picker
 settle
 expect page-date-range-picker w > 600
+expect-a11y date-range-picker-trip:end name = "End date"
+press date-range-picker-trip:trigger
+settle
 press date-range-picker-trip:cal:2026-03-02
+settle
+snapshot forms_data-date-range-picker-light
 press date-range-picker-trip:cal:2026-03-05
 settle
 expect date-range-picker-readout text = "2026-03-02 → 2026-03-05 (4 days)"
-snapshot forms_data-date-range-picker-light
+expect-missing date-range-picker-trip:ov
+focus date-range-picker-trip:end:seg:2
+type 09
+settle
+expect date-range-picker-readout text = "2026-03-02 → 2026-03-09 (8 days)"
+press date-range-picker-trip:trigger
+settle
 press date-range-picker-trip:preset:0
 settle
 expect date-range-picker-readout text = "2026-03-12 → 2026-03-18 (7 days)"
 
 # DateRangePicker months: the range's month is marked like its days; a month goes back to them.
+press date-range-picker-trip:trigger
+settle
 press date-range-picker-trip:cal:title
 settle
 expect-a11y date-range-picker-trip:cal:month:3 states contains selected
@@ -279,7 +294,7 @@ settle
 expect-a11y time-field-alarm:hh value = "10"
 expect-a11y time-field-alarm:ampm value = "AM"
 
-# TimeField: a whole time pasted; the bounds hold a time past them.
+# TimeField: a whole time pasted; a time typed past the bounds is kept invalid, a step is held.
 focus time-field-start:mm
 paste 2:15 PM
 settle
@@ -287,17 +302,18 @@ expect time-field-readout text = "Starts at 14:15:00"
 focus time-field-shift:hh
 type 6
 settle
-expect time-field-shift-readout text = "Shift starts at 08:00:00"
-focus time-field-shift:mm
-key ArrowUp
-settle
-expect time-field-shift-readout text = "Shift starts at 08:01:00"
+expect time-field-shift-readout text = "Shift starts at 06:00:00"
+expect-a11y time-field-shift states contains invalid
 snapshot forms_data-time-field-bounds-light
 dark on
 settle
 snapshot forms_data-time-field-bounds-dark
 dark off
 settle
+focus time-field-shift:mm
+key ArrowUp
+settle
+expect time-field-shift-readout text = "Shift starts at 08:00:00"
 
 press nav:/form-controls/date-time-field
 settle

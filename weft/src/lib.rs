@@ -53,7 +53,7 @@ pub mod prelude {
         CodeEditor, Collapsible, ColorFormat, ColorInput, ColorInputModel, ColorPicker, Command,
         CommandGroup, CommandItem, CommandModel, CommandPalette, ContextMenu, ContextMenuModel,
         ContributionCalendar, CopyButton, DateField, DateOrder, DatePicker, DatePickerModel,
-        DateTimeField, DateTimeValue, DateValue, DescriptionList, DescriptionRow, Dialog,
+        DateTimeField, DateTimeValue, DateValue, Dated, DescriptionList, DescriptionRow, Dialog,
         DisclosureState, Divider, Dock, DockItem, EmptyState, FileDropzone, FilterBar, FilterFacet,
         FindBar, FindBarModel, Grip, GroupedTab, Heading, HourCycle, Hsv, ImageZoom, InputOtp,
         InputOtpModel, InputShell, InputSize, Inspector, InspectorRow, InspectorSection, Kbd,
@@ -70,10 +70,10 @@ pub mod prelude {
         SplitAxis, Spoiler, StatCard, StatusBar, StatusBarItem, StatusIndicator, StatusSize,
         StatusState, StepItem, StepState, Steps, StrengthScore, Swatch, SwatchPicker, Switch,
         SwitchSize, TabGroupSpec, TabGroups, Tabs, TabsVariant, Tag, TagInput, TagSize, Text,
-        TextInk, TextInput, Textarea, TimeField, TimeValue, Timeline, TimelineItem, ToastStack,
-        Toggle, ToggleGroup, ToggleGroupItem, Tooltip, TooltipModel, TreeTable, TreeTableRow,
-        TypeSize, TypeWeight, UploadFile, WindowTitlebar, WorkflowState, ZoomPan, ZoomPanModel,
-        fuzzy_match,
+        TextInk, TextInput, Textarea, TimeField, TimeLabels, TimeValue, Timeline, TimelineItem,
+        ToastStack, Toggle, ToggleGroup, ToggleGroupItem, Tooltip, TooltipModel, TreeTable,
+        TreeTableRow, TypeSize, TypeWeight, UploadFile, WindowTitlebar, WorkflowState, ZoomPan,
+        ZoomPanModel, fuzzy_match,
     };
 
     #[cfg(feature = "kit")]

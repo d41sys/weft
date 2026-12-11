@@ -210,15 +210,15 @@ generic @0,0,1100,900
        text @301,229,758,36 t="A date typed in segments, with a button that opens a month. The two stay in step: a typed date turns the calendar to it, and a day picked fills the segments."
       generic @301,277,758,66
        generic @301,277,758,66
-        generic #date-picker-due @301,277,758,36
+        generic #date-picker-due @301,277,163.18,36
          group #date-picker-due:field @301,277,163.18,36 lb="Due date"
-          slider #date-picker-due:seg:0 @312,281,41.67,28 lb="Year" tab
+          spinbutton #date-picker-due:seg:0 @312,281,41.67,28 lb="Year" tab
            text @318,287.5,29.67,15 t="2026"
           text @355.67,287.5,7.42,15 t="/"
-          slider #date-picker-due:seg:1 @365.09,281,26.84,28 lb="Month" tab
+          spinbutton #date-picker-due:seg:1 @365.09,281,26.84,28 lb="Month" tab
            text @371.09,287.5,14.84,15 t="03"
           text @393.93,287.5,7.42,15 t="/"
-          slider #date-picker-due:seg:2 @403.34,281,26.84,28 lb="Day" tab
+          spinbutton #date-picker-due:seg:2 @403.34,281,26.84,28 lb="Day" tab
            text @409.34,287.5,14.84,15 t="24"
           button #date-picker-due:trigger @432.18,281,28,28 lb="Calendar" tab
            image @439.18,288,14,14 deco

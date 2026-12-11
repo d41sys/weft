@@ -192,10 +192,10 @@ generic @0,0,1100,900
      image @1020,24,12,12 deco
    button #style-toggle @1052,12,36,36 lb="Style" ck=false tab
     image @1062,22,16,16 deco
-  generic #content-scroll @272,60,816,828 sc=0,0,0,0 end
+  generic #content-scroll @272,60,816,828 sc=0,0,0,2
    generic #content-top @272,60,816,0
-   generic @272,60,816,812
-    generic #page-time-field @280,68,800,796
+   generic @272,60,816,830
+    generic #page-time-field @280,68,800,814
      generic @280,68,800,92
       heading @280,68,800,34 t="TimeField"
       text @280,110,800,22 t="A time of day typed in segments."
@@ -209,12 +209,12 @@ generic @0,0,1100,900
        text @301,229,758,18 t="Hours and minutes as segments. Type the digits, or step with the arrows; they wrap round."
       generic @301,259,758,66
        generic @301,259,758,66
-        group #time-field-start @301,259,758,36 lb="Start"
+        group #time-field-start @301,259,88.09,36 lb="Start"
          image @312,269.5,15,15 deco
-         slider #time-field-start:hh @329,263,24.63,28 lb="Hour" tab
+         spinbutton #time-field-start:hh @329,263,24.63,28 lb="Hour" tab
           text @335,269.5,12.63,15 t="14"
          text @355.63,269.5,3.46,15 t=":"
-         slider #time-field-start:mm @361.09,263,24,28 lb="Minute" tab
+         spinbutton #time-field-start:mm @361.09,263,24,28 lb="Minute" tab
           text @367.09,269.5,12,15 t="15"
         text #time-field-readout @301,307,758,18 t="Starts at 14:15:00"
       generic #time-field-basic:code @301,337,758,36
@@ -226,22 +226,22 @@ generic @0,0,1100,900
       generic @301,439,758,22
        heading @301,439,758,22 t="12-hour clock with seconds"
       generic @301,473,758,36
-       group #time-field-alarm @301,473,758,36 lb="Alarm"
+       group #time-field-alarm @301,473,155.36,36 lb="Alarm"
         image @312,483.5,15,15 deco
-        slider #time-field-alarm:hh @329,477,24.45,28 lb="Hour" tab
+        spinbutton #time-field-alarm:hh @329,477,24.45,28 lb="Hour" tab
          text @335,483.5,12.45,15 t="10"
         text @355.45,483.5,3.46,15 t=":"
-        slider #time-field-alarm:mm @360.91,477,26.87,28 lb="Minute" tab
+        spinbutton #time-field-alarm:mm @360.91,477,26.87,28 lb="Minute" tab
          text @366.91,483.5,14.87,15 t="45"
         text @389.78,483.5,3.46,15 t=":"
-        slider #time-field-alarm:ss @395.24,477,24,28 lb="Second" tab
+        spinbutton #time-field-alarm:ss @395.24,477,24,28 lb="Second" tab
          text @401.24,483.5,12,15 t="15"
-        button #time-field-alarm:ampm @421.24,477,31.12,28 lb="Period" tab
+        spinbutton #time-field-alarm:ampm @421.24,477,31.12,28 lb="Period" tab
          text @427.24,483.5,19.12,15 t="AM"
       generic @301,521,758,40
        generic @301,521,758,18
         text @301,521,7.31,18 t="•"
-        text @316.31,521,742.69,18 t="The AM/PM segment flips with the arrows, A or P."
+        text @316.31,521,742.69,18 t="The period segment shows the app's words, and flips with the arrows or their first letters."
        generic @301,543,758,18
         text @301,543,7.31,18 t="•"
         text @316.31,543,742.69,18 t="Pasting a whole time (2:30 PM, 14:30:15) fills every segment."
@@ -250,22 +250,22 @@ generic @0,0,1100,900
         image #time-field-12h:code:header:chevron @313,584,14,14 deco
         text @335,583,712,16 t="Code"
        generic #time-field-12h:code:wrap @301,609,758,0
-     generic #time-field-bounds @280,654,800,210
-      generic @301,675,758,42
+     generic #time-field-bounds @280,654,800,228
+      generic @301,675,758,60
        heading @301,675,758,22 t="Bounds"
-       text @301,699,758,18 t="The earliest and the latest time the field takes: a time past one is held to it."
-      generic @301,729,758,66
-       generic @301,729,758,66
-        group #time-field-shift @301,729,758,36 lb="Shift start"
-         image @312,739.5,15,15 deco
-         slider #time-field-shift:hh @329,733,26.99,28 lb="Hour" tab
-          text @335,739.5,14.99,15 t="08"
-         text @357.99,739.5,3.46,15 t=":"
-         slider #time-field-shift:mm @363.45,733,24.73,28 lb="Minute" foc tab
-          text @369.45,739.5,12.73,15 t="01"
-        text #time-field-shift-readout @301,777,758,18 t="Shift starts at 08:01:00"
-      generic #time-field-bounds:code @301,807,758,36
-       button #time-field-bounds:code:header @301,807,758,36 lb="Code" tab
-        image #time-field-bounds:code:header:chevron @313,818,14,14 deco
-        text @335,817,712,16 t="Code"
-       generic #time-field-bounds:code:wrap @301,843,758,0
+       text @301,699,758,36 t="The earliest and the latest time the field takes: a time typed or pasted past one is kept and marked invalid, and a step stops at it."
+      generic @301,747,758,66
+       generic @301,747,758,66
+        group #time-field-shift @301,747,93.96,36 lb="Shift start"
+         image @312,757.5,15,15 deco
+         spinbutton #time-field-shift:hh @329,751,27.01,28 lb="Hour" tab
+          text @335,757.5,15.01,15 t="06"
+         text @358.01,757.5,3.46,15 t=":"
+         spinbutton #time-field-shift:mm @363.47,751,27.49,28 lb="Minute" foc tab
+          text @369.47,757.5,15.49,15 t="00"
+        text #time-field-shift-readout @301,795,758,18 t="Shift starts at 06:00:00"
+      generic #time-field-bounds:code @301,825,758,36
+       button #time-field-bounds:code:header @301,825,758,36 lb="Code" tab
+        image #time-field-bounds:code:header:chevron @313,836,14,14 deco
+        text @335,835,712,16 t="Code"
+       generic #time-field-bounds:code:wrap @301,861,758,0

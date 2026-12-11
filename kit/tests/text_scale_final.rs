@@ -221,7 +221,7 @@ fn view_date_range(_: &(), cx: &Cx) -> El<()> {
     let range = DateRange::new(DateValue::new(2026, 12, 1), DateValue::new(2026, 12, 7));
     col()
         .w_full()
-        .child(DateRangePicker::new("dr", range).build(cx))
+        .child(DateRangePicker::new("dr", "Range", range).build(cx))
 }
 
 #[test]
@@ -300,10 +300,10 @@ fn scaled_containers_expand_to_avoid_clipping_at_2x() {
         "node_graph card height must expand at 2.0x (1x={ng_h1:.1}, 2x={ng_h2:.1})"
     );
 
-    // DateRangePicker expands vertically at 2.0x so summary + calendar cells do not clip.
+    // DateRangePicker's segments grow along the line at 2.0x, so their digits do not clip.
     let mut dr = Runtime::new((), view_date_range, (800.0, 900.0), 2.0, false);
     dr.frame();
-    let dr_h1 = dr.rect_of("dr").expect("date range rect at 1x").h;
+    let dr_w1 = dr.rect_of("dr").expect("date range rect at 1x").w;
     dr.set_system(SystemSettings {
         text_scale: 2.0,
         ..SystemSettings::default()
@@ -311,9 +311,9 @@ fn scaled_containers_expand_to_avoid_clipping_at_2x() {
     dr.frame();
     dr.advance(1.0);
     dr.frame();
-    let dr_h2 = dr.rect_of("dr").expect("date range rect at 2x").h;
+    let dr_w2 = dr.rect_of("dr").expect("date range rect at 2x").w;
     assert!(
-        dr_h2 > dr_h1,
-        "date_range height must expand at 2.0x (1x={dr_h1:.1}, 2x={dr_h2:.1})"
+        dr_w2 > dr_w1,
+        "date_range width must expand at 2.0x (1x={dr_w1:.1}, 2x={dr_w2:.1})"
     );
 }

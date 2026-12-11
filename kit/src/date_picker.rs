@@ -13,10 +13,13 @@ use crate::card::{CardStyle, card_frame};
 use crate::choice::Tone;
 use crate::input_shell::{InputShell, InputSize};
 use crate::look::{
-    Handler, Press, Pressing, Travel, hover, overlay_surface, pressable, quick, switch_in,
+    Action, Handler, Press, Pressing, Travel, hover, overlay_surface, pressable, quick, switch_in,
     tone_tint,
 };
-use crate::segments::{Getter, Parse, Seg, SegmentedModel, Segments, getter, pasted_numbers};
+use crate::segments::{
+    Getter, Group, Parse, Seg, SegmentedModel, Segments, fit_between, getter, out_of,
+    pasted_numbers,
+};
 
 /// A calendar date (`year`, `month` in `1..=12`, `day` in `1..=31`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -178,6 +181,11 @@ pub struct CalendarLabels {
     pub views: [String; 4],
     /// What an empty agenda says.
     pub no_events: String,
+    /// The year, month and day segments of a typed date, as tools call them.
+    pub segments: [String; 3],
+    /// The start and the end of a [`DateRangePicker`](crate::DateRangePicker), as tools call
+    /// them.
+    pub range_ends: [String; 2],
 }
 
 impl Default for CalendarLabels {
@@ -193,11 +201,30 @@ impl Default for CalendarLabels {
             calendar: String::new(),
             views: Default::default(),
             no_events: String::new(),
+            segments: Default::default(),
+            range_ends: Default::default(),
         }
     }
 }
 
 impl CalendarLabels {
+    /// Names the year, month and day segments of a typed date, for tools.
+    pub fn segment_names(
+        mut self,
+        year: impl Into<String>,
+        month: impl Into<String>,
+        day: impl Into<String>,
+    ) -> Self {
+        self.segments = [year.into(), month.into(), day.into()];
+        self
+    }
+
+    /// Names the start and the end of a range, for tools.
+    pub fn range_names(mut self, start: impl Into<String>, end: impl Into<String>) -> Self {
+        self.range_ends = [start.into(), end.into()];
+        self
+    }
+
     /// Labels with these month names (January first) and short weekday names (Sunday first).
     pub fn new<M: Into<String>, W: Into<String>>(months: [M; 12], weekdays: [W; 7]) -> Self {
         CalendarLabels {
@@ -1075,6 +1102,11 @@ impl<V: Dated> DatePickerModel<V> {
         self.open
     }
 
+    /// Whether a segment holds digits that are not the value yet.
+    pub fn is_typing(&self) -> bool {
+        self.field.is_typing()
+    }
+
     /// What the calendar shows: the days, the months or the years.
     pub fn level(&self) -> CalendarLevel {
         self.level
@@ -1133,17 +1165,83 @@ impl<V: Dated> DatePickerModel<V> {
     }
 }
 
-/// The calendar a dated field opens: its button at the end of the field and, while open, the
-/// popover under `anchor`. Both [`DatePicker`] and [`DateTimeField`](crate::DateTimeField)
-/// draw theirs with it.
+/// The button at the end of a dated field that opens its calendar, named `name` (the calendar's
+/// name from the app, else the field's label) and keyed `key`.
+pub(crate) fn calendar_button<S: 'static>(
+    cx: &Cx,
+    key: String,
+    (calendar, label): (&str, &str),
+    size: InputSize,
+    (open, disabled): (bool, bool),
+    on_press: Option<Action<S>>,
+) -> El<S> {
+    let name = if calendar.is_empty() { label } else { calendar };
+    let mut button = IconButton::new(key, name, Builtin::Calendar)
+        .size(size.action())
+        .tone(Tone::Neutral)
+        .expanded(open)
+        .disabled(disabled);
+    if let Some(f) = on_press {
+        button = button.on_press(move |s, a| f(s, a));
+    }
+    button.build(cx)
+}
+
+/// What closes a popover dismissed from outside.
+pub(crate) type Dismiss<S> = Rc<dyn Fn(&mut S)>;
+
+/// The popover of a dated field, keyed `key`, under `anchor`, holding `calendar`. It carries
+/// the surface and its enter and exit, so the calendar stays while it fades out.
+pub(crate) fn calendar_overlay<S: 'static>(
+    cx: &Cx,
+    key: String,
+    anchor: String,
+    calendar: El<S>,
+    on_dismiss: Option<Dismiss<S>>,
+) -> El<S> {
+    let mut ov = overlay_surface(cx.theme(), overlay())
+        .key(key)
+        .anchor(anchor)
+        .placement(
+            Placement::default()
+                .side(Side::Bottom)
+                .cross(Cross::Start)
+                .gap(4.0),
+        )
+        .child(calendar);
+    if let Some(f) = on_dismiss {
+        ov = ov.on_dismiss(move |s| f(s));
+    }
+    ov
+}
+
+/// Alt+Down on a dated `field` opens its calendar (`open`), or, when it is open, moves the
+/// focus into it; `open` says where the focus goes.
+pub(crate) fn open_keys<S: 'static>(field: El<S>, open: Action<S>) -> El<S> {
+    field.on_key_with(move |s, a, ev: &KeyEvent| {
+        let m = ev.mods;
+        if !m.alt || m.cmd || m.ctrl || ev.key != "ArrowDown" {
+            return false;
+        }
+        open(s, a);
+        true
+    })
+}
+
+/// The calendar a [`DatePickerModel`] field opens: its button at the end of the field and,
+/// while open, the popover under `anchor`. Both [`DatePicker`] and
+/// [`DateTimeField`](crate::DateTimeField) draw theirs with it.
 pub(crate) struct CalendarPopover<'a, S, V> {
     pub key: &'a str,
     pub anchor: String,
+    /// The field's label: the button's name when the app names no calendar.
+    pub label: &'a str,
     pub model: &'a DatePickerModel<V>,
     pub get: Option<Getter<S, DatePickerModel<V>>>,
     pub labels: &'a CalendarLabels,
     pub today: Option<DateValue>,
-    pub bounds: (Option<DateValue>, Option<DateValue>),
+    /// The bounds of the whole value: a day picked is held to them.
+    pub bounds: (Option<V>, Option<V>),
     pub size: InputSize,
     pub disabled: bool,
     pub on_change: Option<Handler<S, V>>,
@@ -1153,11 +1251,6 @@ impl<S: 'static, V: Dated> CalendarPopover<'_, S, V> {
     /// The key of the calendar.
     fn calendar_key(&self) -> String {
         format!("{}:cal", self.key)
-    }
-
-    /// The key of the button that opens the calendar.
-    fn button_key(&self) -> String {
-        format!("{}:trigger", self.key)
     }
 
     /// What the field gives its segments for `on_change`: the calendar turns to each new date,
@@ -1173,44 +1266,35 @@ impl<S: 'static, V: Dated> CalendarPopover<'_, S, V> {
         }))
     }
 
-    /// The keys of the field: Alt+Down opens the calendar, as on a select.
-    pub fn field_keys(&self, field: El<S>) -> El<S> {
-        let Some(get) = self.get.clone().filter(|_| !self.disabled) else {
-            return field;
-        };
+    /// Opens the calendar if it is closed, and moves the focus to the field's day.
+    fn opener(&self) -> Option<Action<S>> {
+        let get = self.get.clone().filter(|_| !self.disabled)?;
         let cal = self.calendar_key();
-        field.on_key_with(move |s, a, ev: &KeyEvent| {
-            let m = ev.mods;
-            if !m.alt || m.cmd || m.ctrl || ev.key != "ArrowDown" {
-                return false;
-            }
+        Some(Rc::new(move |s: &mut S, a: &mut Act| {
             let model = get(s);
             if !model.open {
                 model.toggle();
-                a.focus(Spot::Day(model.value().date()).key(&cal));
             }
-            true
-        })
+            a.focus(Spot::Day(model.value().date()).key(&cal));
+        }))
+    }
+
+    /// The keys of the field: Alt+Down opens the calendar, as on a select.
+    pub fn field_keys(&self, field: El<S>) -> El<S> {
+        match self.opener() {
+            Some(open) => open_keys(field, open),
+            None => field,
+        }
     }
 
     /// The button and, while open, the popover.
     pub fn build(&self, cx: &Cx) -> (El<S>, Option<El<S>>) {
-        let t = cx.theme();
         let open = self.model.open && !self.disabled;
         let cal_key = self.calendar_key();
-        let button_key = self.button_key();
-        let mut button = IconButton::new(
-            button_key.clone(),
-            self.labels.calendar.clone(),
-            Builtin::Calendar,
-        )
-        .size(self.size.action())
-        .tone(Tone::Neutral)
-        .expanded(open)
-        .disabled(self.disabled);
-        if let Some(get) = self.get.clone() {
+        let button_key = format!("{}:trigger", self.key);
+        let toggle = self.get.clone().map(|get| {
             let cal = cal_key.clone();
-            button = button.on_press(move |s, a| {
+            let f: Action<S> = Rc::new(move |s: &mut S, a: &mut Act| {
                 let model = get(s);
                 model.toggle();
                 // Opened, the keys go on in the calendar, on the field's day.
@@ -1218,66 +1302,74 @@ impl<S: 'static, V: Dated> CalendarPopover<'_, S, V> {
                     a.focus(Spot::Day(model.value().date()).key(&cal));
                 }
             });
-        }
-        let button = button.build(cx);
+            f
+        });
+        let button = calendar_button(
+            cx,
+            button_key.clone(),
+            (&self.labels.calendar, self.label),
+            self.size,
+            (open, self.disabled),
+            toggle,
+        );
         if !open {
             return (button, None);
         }
 
         let (year, month) = self.model.visible();
+        let (lo, hi) = self.bounds;
         let mut cal = CalendarMonth::new(cal_key, year, month)
             .floating(true)
             .labels(self.labels)
             .selected(Some(self.model.value().date()))
             .today(self.today)
-            .bounds(self.bounds.0, self.bounds.1)
+            .bounds(lo.map(Dated::date), hi.map(Dated::date))
             .level(self.model.level);
         if let Some(get) = self.get.clone() {
             let (pick, nav, lvl) = (get.clone(), get.clone(), get.clone());
             let on_change = self.on_change.clone();
+            let fit = fit_between(self.bounds);
             cal = cal
                 .on_select(move |s, a, d| {
                     let model = pick(s);
                     let was = model.value();
-                    model.select(d);
-                    let now = model.value();
+                    let next = was.with_date(d);
+                    let next = fit.as_ref().map_or(next, |f| f(next));
+                    model.set(next);
+                    model.close();
                     // The popover closes; the focus goes back to the button that opened it.
                     a.focus(button_key.clone());
-                    if now != was
+                    if next != was
                         && let Some(f) = &on_change
                     {
-                        f(s, a, now);
+                        f(s, a, next);
                     }
                 })
                 .on_navigate(move |s, _, (y, m)| nav(s).navigate(y, m))
                 .on_level(move |s, _, level| lvl(s).set_level(level));
         }
-
-        // The overlay carries the surface and its enter and exit, so the calendar stays while
-        // it fades out.
-        let mut ov = overlay_surface(t, overlay())
-            .key(format!("{}:ov", self.key))
-            .anchor(self.anchor.clone())
-            .placement(
-                Placement::default()
-                    .side(Side::Bottom)
-                    .cross(Cross::Start)
-                    .gap(4.0),
-            )
-            .child(cal.build(cx));
-        if let Some(get) = self.get.clone() {
-            ov = ov.on_dismiss(move |s| get(s).close());
-        }
+        let dismiss = self.get.clone().map(|get| {
+            let f: Dismiss<S> = Rc::new(move |s: &mut S| get(s).close());
+            f
+        });
+        let ov = calendar_overlay(
+            cx,
+            format!("{}:ov", self.key),
+            self.anchor.clone(),
+            cal.build(cx),
+            dismiss,
+        );
         (button, Some(ov))
     }
 }
 
 /// A date typed in segments, as a [`DateField`] is, with a button at its end that opens a
-/// [`CalendarMonth`] in a popover (Alt+Down opens it from the keys too). The two stay in step:
-/// a typed date turns the calendar to its month, and a day picked there is the field's date,
-/// the focus back on the button. The calendar's title goes up to the months and the years
-/// ([`CalendarLevel`]). A whole date pasted into the field (`2026-03-24`, or in the field's
-/// order) is taken, and every date is held between the bounds.
+/// [`CalendarMonth`] in a popover (Alt+Down opens it from the keys too, or moves the focus
+/// into it). The two stay in step: a typed date turns the calendar to its month, and a day
+/// picked there is the field's date, the focus back on the button. The calendar's title goes
+/// up to the months and the years ([`CalendarLevel`]). A whole date pasted into the field
+/// (`2026-03-24`, or in the field's order) is taken. A date typed or pasted past the bounds
+/// is kept and shown invalid; a step or a pick is held to them.
 pub struct DatePicker<S> {
     key: Key,
     label: String,
@@ -1321,16 +1413,17 @@ impl<S: 'static> DatePicker<S> {
         self
     }
 
-    /// The first and the last day the field and its calendar take (`None`: no bound); a typed
-    /// date past one is held to it, and the calendar dims what is past them (see
-    /// [`CalendarMonth::bounds`]).
+    /// The first and the last day the field and its calendar take (`None`: no bound). A date
+    /// typed or pasted past one is kept and shown invalid; a step or a pick is held to it, and
+    /// the calendar dims what is past them (see [`CalendarMonth::bounds`]).
     pub fn bounds(mut self, min: Option<DateValue>, max: Option<DateValue>) -> Self {
         self.bounds = (min, max);
         self
     }
 
-    /// The month and weekday names and button names of its calendar; [`CalendarLabels::calendar`]
-    /// names the button that opens it.
+    /// The month and weekday names and button names of its calendar, and the names of its
+    /// segments; [`CalendarLabels::calendar`] names the button that opens it (the field's label
+    /// when empty).
     pub fn labels(mut self, labels: &CalendarLabels) -> Self {
         self.labels = labels.clone();
         self
@@ -1348,7 +1441,8 @@ impl<S: 'static> DatePicker<S> {
         self
     }
 
-    /// The date is not one the app takes: the line is the danger colour.
+    /// The date is not one the app takes: the line is the danger colour. A date past the
+    /// bounds is shown so by itself.
     pub fn invalid(mut self, on: bool) -> Self {
         self.invalid = on;
         self
@@ -1368,6 +1462,7 @@ impl<S: 'static> DatePicker<S> {
         let popover = CalendarPopover {
             key,
             anchor: field_key.clone(),
+            label: &self.label,
             model: &self.model,
             get: get.clone(),
             labels: &self.labels,
@@ -1384,20 +1479,24 @@ impl<S: 'static> DatePicker<S> {
         }
         segments.on_change = popover.follow().or(self.on_change.clone());
         segments.disabled = self.disabled;
-        segments.bounds = self.bounds;
-        let shell = date_frame(
-            cx,
-            (field_key, key),
-            self.label,
-            segments,
-            (self.order, self.invalid),
-            None,
-        );
+        let (shell, group) = DateFrame {
+            key: field_key,
+            base: key,
+            label: self.label.clone(),
+            order: self.order,
+            invalid: self.invalid,
+            bounds: self.bounds,
+            glyph: None,
+            names: &self.labels.segments,
+            open: self.model.open,
+        }
+        .build(cx, segments);
         let (button, ov) = popover.build(cx);
-        let field = popover.field_keys(shell.trailing(button).build(cx).shrink(0.0));
+        let field = popover.field_keys(group.on(shell.trailing(button).build(cx).shrink(0.0)));
+        let picker = row().key(self.key).align_self(Align::Start).child(field);
         match ov {
-            Some(ov) => row().key(self.key).child(field).child(ov),
-            None => row().key(self.key).child(field),
+            Some(ov) => picker.child(ov),
+            None => picker,
         }
     }
 }
@@ -1442,12 +1541,16 @@ impl DateSeg {
     }
 }
 
+/// The mark between the segments of a date, the same in every dated field.
+pub(crate) const DATE_SEPARATOR: &str = "/";
+
 /// The year, month and day segments of a field whose value `V` holds a date (`get`/`put`), in
-/// `order`, keyed by `keys`.
+/// `order`, keyed by `keys` and named by `names` (year, month, day).
 pub(crate) fn date_segments<V: Copy + 'static>(
     v: DateValue,
     order: DateOrder,
     keys: [String; 3],
+    names: &[String; 3],
     get: fn(V) -> DateValue,
     put: fn(V, DateValue) -> V,
 ) -> Vec<Seg<V>> {
@@ -1461,24 +1564,23 @@ pub(crate) fn date_segments<V: Copy + 'static>(
         .zip(keys)
         .map(|(part, key)| {
             let (name, width, now) = match part {
-                DateSeg::Year => ("Year", 4, v.year.max(0) as u32),
-                DateSeg::Month => ("Month", 2, u32::from(v.month)),
-                DateSeg::Day => ("Day", 2, u32::from(v.day)),
+                DateSeg::Year => (&names[0], 4, v.year.max(0) as u32),
+                DateSeg::Month => (&names[1], 2, u32::from(v.month)),
+                DateSeg::Day => (&names[2], 2, u32::from(v.day)),
             };
+            let day = part == DateSeg::Day;
             Seg {
                 key,
-                name,
+                name: name.clone(),
                 width,
                 shown: format!("{now:0w$}", w = width as usize),
                 now,
                 min: 1,
                 max: part.max(v),
-                // A day is typed before its month in some orders: take any day a month has.
-                cap: if part == DateSeg::Day {
-                    31
-                } else {
-                    part.max(v)
-                },
+                // A day is typed before its month in some orders: take any day a month has,
+                // and keep it while the month and the year are set.
+                cap: if day { 31 } else { part.max(v) },
+                held: day,
                 set: Rc::new(move |x: V, n| put(x, part.set(get(x), n))),
                 step: Rc::new(move |x: V, d| put(x, step_date_segment(get(x), part, d))),
                 letter: None,
@@ -1518,62 +1620,90 @@ fn paste_date(order: DateOrder) -> Parse<DateValue> {
     })
 }
 
-/// The frame of a date typed in segments, keyed `key`, its segments keyed `{base}:seg:{i}`
-/// and laid in `order`, after `glyph` when there is one: what [`DateField`] and [`DatePicker`]
-/// both draw.
-fn date_frame<S: 'static>(
-    cx: &Cx,
-    (key, base): (String, &str),
+/// The frame of a date typed in segments: what [`DateField`] and [`DatePicker`] both draw.
+struct DateFrame<'a> {
+    /// The key of the frame.
+    key: String,
+    /// The segments are keyed `{base}:seg:{i}`.
+    base: &'a str,
     label: String,
-    mut segments: Segments<S, DateValue>,
-    (order, invalid): (DateOrder, bool),
+    order: DateOrder,
+    invalid: bool,
+    bounds: (Option<DateValue>, Option<DateValue>),
+    /// A picture before the segments.
     glyph: Option<Builtin>,
-) -> InputShell<S> {
-    let t = cx.theme();
-    let disabled = segments.disabled;
-    let size = InputSize::Medium;
-    segments.parse = Some(paste_date(order));
-    let keys = [0, 1, 2].map(|i| format!("{base}:seg:{i}"));
-    let segs = date_segments(segments.value, order, keys, |v| v, |_, d| d);
-    let mut shell = InputShell::new()
-        .focused(!disabled && cx.focus_within(&key))
-        .key(key)
-        .role(Role::Group)
-        .label(label)
-        .inner_focus(true)
-        .invalid(invalid)
-        .disabled(disabled)
-        .gap(2.0)
-        .size(size)
-        .pad_x(10.0, size.inset(t).pad(1.0));
-    if let Some(glyph) = glyph {
-        shell = shell.leading_icon(glyph).child(el().w(4.0).shrink(0.0));
-    }
-    for (i, pill) in segments.pills(cx, segs, size).into_iter().enumerate() {
-        if i > 0 {
-            shell = shell.child(separator(t, "/"));
+    names: &'a [String; 3],
+    /// Its popover is open: the frame keeps the look of the focus.
+    open: bool,
+}
+
+impl DateFrame<'_> {
+    /// The frame and what its group takes ([`Group::on`] goes on the built frame).
+    fn build<S: 'static>(
+        self,
+        cx: &Cx,
+        mut segments: Segments<S, DateValue>,
+    ) -> (InputShell<S>, Group<S>) {
+        let t = cx.theme();
+        let disabled = segments.disabled;
+        let size = InputSize::Medium;
+        segments.parse = Some(paste_date(self.order));
+        segments.fit = fit_between(self.bounds);
+        let invalid = self.invalid || out_of(segments.value, self.bounds);
+        let keys = [0, 1, 2].map(|i| format!("{}:seg:{i}", self.base));
+        let segs = date_segments(
+            segments.value,
+            self.order,
+            keys,
+            self.names,
+            |v| v,
+            |_, d| d,
+        );
+        let mut shell = InputShell::new()
+            .focused(!disabled && (self.open || cx.focus_within(&self.key)))
+            .key(self.key)
+            .role(Role::Group)
+            .label(self.label)
+            .inner_focus(true)
+            .invalid(invalid)
+            .disabled(disabled)
+            .gap(2.0)
+            .size(size)
+            .pad_x(10.0, size.inset(t).pad(1.0));
+        if let Some(glyph) = self.glyph {
+            shell = shell.leading_icon(glyph).child(el().w(4.0).shrink(0.0));
         }
-        shell = shell.child(pill);
+        let (pills, group) = segments.pills(cx, segs, size);
+        for (i, pill) in pills.into_iter().enumerate() {
+            if i > 0 {
+                shell = shell.child(separator(t, DATE_SEPARATOR));
+            }
+            shell = shell.child(pill);
+        }
+        (shell, group)
     }
-    shell
 }
 
 /// Inline segmented date input (`YYYY / MM / DD`, `MM / DD / YYYY`, or `DD / MM / YYYY`).
 ///
 /// A segment takes the focus by a press or Tab. Bound to a [`SegmentedModel`], it is typed in:
-/// the digits fill the segment, and a complete segment, or a separator typed after its digits,
-/// moves the focus to the next one; a digit that would make no date (`00` for a day) is
-/// refused, a day past the end of the month is pulled back, Backspace drops a digit (and goes
-/// back a segment from an empty one), and leaving a segment keeps what its digits make. Arrow
-/// Up/Down step a segment; Arrow Left/Right move between segments, mirrored right to left. A
-/// whole date pasted (`2026-03-24`, or in the field's order) is taken at once, and every date
-/// is held between [`DateField::bounds`]. [`DatePicker`] is the same field with a calendar.
+/// the digits (of any script) fill the segment, and a complete segment, or a separator typed
+/// after its digits, moves the focus to the next one; a digit that would make no date (`00`
+/// for a day) is refused, a day typed before its month or year is kept for it (`31` then `03`
+/// is the 31st of March), Backspace drops a digit (and goes back a segment from an empty one),
+/// and leaving a segment keeps what its digits make. Arrow Up/Down step a segment; Arrow
+/// Left/Right move between segments, mirrored right to left. A whole date pasted
+/// (`2026-03-24`, or in the field's order) is taken at once. A date typed or pasted past
+/// [`DateField::bounds`] is kept and shown invalid; a step is held to them. [`DatePicker`] is
+/// the same field with a calendar.
 pub struct DateField<S> {
     key: Key,
     label: String,
     segments: Segments<S, DateValue>,
     order: DateOrder,
     invalid: bool,
+    bounds: (Option<DateValue>, Option<DateValue>),
+    names: [String; 3],
 }
 
 impl<S: 'static> DateField<S> {
@@ -1585,6 +1715,8 @@ impl<S: 'static> DateField<S> {
             segments: Segments::new(value),
             order: DateOrder::Ymd,
             invalid: false,
+            bounds: (None, None),
+            names: Default::default(),
         }
     }
 
@@ -1605,10 +1737,16 @@ impl<S: 'static> DateField<S> {
         self
     }
 
-    /// The first and the last date the field takes (`None`: no bound); a date typed, stepped
-    /// or pasted past one is held to it.
+    /// The names of the segments, for tools ([`CalendarLabels::segments`]).
+    pub fn labels(mut self, labels: &CalendarLabels) -> Self {
+        self.names = labels.segments.clone();
+        self
+    }
+
+    /// The first and the last date the field takes (`None`: no bound). A date typed or pasted
+    /// past one is kept and shown invalid; a step is held to it.
     pub fn bounds(mut self, min: Option<DateValue>, max: Option<DateValue>) -> Self {
-        self.segments.bounds = (min, max);
+        self.bounds = (min, max);
         self
     }
 
@@ -1618,7 +1756,8 @@ impl<S: 'static> DateField<S> {
         self
     }
 
-    /// The date is not one the app takes (out of its range): the line is the danger colour.
+    /// The date is not one the app takes: the line is the danger colour. A date past the
+    /// bounds is shown so by itself.
     pub fn invalid(mut self, on: bool) -> Self {
         self.invalid = on;
         self
@@ -1632,20 +1771,27 @@ impl<S: 'static> DateField<S> {
 
     /// Builds the inline segmented date field element.
     pub fn build(self, cx: &Cx) -> El<S> {
-        date_frame(
-            cx,
-            (self.key.as_str().to_string(), self.key.as_str()),
-            self.label,
-            self.segments,
-            (self.order, self.invalid),
-            Some(Builtin::Calendar),
-        )
-        .build(cx)
-        .shrink(0.0)
+        let key = self.key.as_str();
+        let (shell, group) = DateFrame {
+            key: key.to_string(),
+            base: key,
+            label: self.label,
+            order: self.order,
+            invalid: self.invalid,
+            bounds: self.bounds,
+            glyph: Some(Builtin::Calendar),
+            names: &self.names,
+            open: false,
+        }
+        .build(cx, self.segments);
+        group
+            .on(shell.build(cx))
+            .shrink(0.0)
+            .align_self(Align::Start)
     }
 }
 
-/// The muted mark between two segments (`/`, `-`, `:`).
+/// The muted mark between two segments (`/`, `:`).
 pub(crate) fn separator<S: 'static>(t: &Theme, mark: &'static str) -> El<S> {
     text(mark)
         .font_size(crate::look::input_font_size(t))

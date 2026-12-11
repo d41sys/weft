@@ -581,7 +581,7 @@ pub use tile_map::{
     BundledTiles, Cluster, MapView, TILE_SIZE, TileId, TileMap, cluster, lonlat_to_px,
     parse_tile_name, px_to_lonlat, visible_tiles,
 };
-pub use time_field::{DateTimeField, DateTimeValue, HourCycle, TimeField, TimeValue};
+pub use time_field::{DateTimeField, DateTimeValue, HourCycle, TimeField, TimeLabels, TimeValue};
 pub use timeline::{Timeline, TimelineItem};
 pub use titlebar::WindowTitlebar;
 pub use toast::{Toast, ToastPlace, ToastStack, Toasts};
@@ -779,7 +779,9 @@ pub mod controls {
     pub use crate::tag_input::TagInput;
     pub use crate::text_input::{TextInput, Textarea};
     pub use crate::theme_switcher::ThemeSwitcher;
-    pub use crate::time_field::{DateTimeField, DateTimeValue, HourCycle, TimeField, TimeValue};
+    pub use crate::time_field::{
+        DateTimeField, DateTimeValue, HourCycle, TimeField, TimeLabels, TimeValue,
+    };
     pub use crate::toggle::{ButtonGroup, Toggle, ToggleGroup, ToggleGroupItem};
     pub use crate::transfer::{Transfer, TransferItem, TransferModel};
 }

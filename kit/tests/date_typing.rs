@@ -1,16 +1,19 @@
-//! The date and time fields are typed in: digits fill a segment and move on, a separator ends
-//! one early, Backspace drops a digit and then goes back, the arrows step and move (mirrored
-//! right to left), a whole value pasted fills every segment, and every value stays between the
-//! bounds. A DatePicker's field and its calendar stay in step both ways, at every level, and a
-//! DateTimeField's calendar picks the day and keeps the time.
+//! The date and time fields are typed in: digits of any script fill a segment and move on, a
+//! separator ends one early, Backspace drops a digit and then goes back, the arrows step and
+//! move (mirrored right to left), a day typed before its month is kept for it, and a whole
+//! value pasted fills every segment. A value typed or pasted past the bounds is kept and shown
+//! invalid; a step or a pick is held to them. A DatePicker's field and its calendar stay in step
+//! both ways, at every level; a DateTimeField's calendar picks the day and keeps the time; a
+//! DateRangePicker is typed in and picked in one calendar.
 
 mod common;
 
 use common::{alt, focused, has, key, node};
 use weft::{Cx, Direction, EditCommand, El, KeyEvent, Runtime, col};
 use weft_kit::{
-    CalendarLabels, CalendarLevel, DateField, DateOrder, DatePicker, DatePickerModel,
-    DateTimeField, DateTimeValue, DateValue, HourCycle, SegmentedModel, TimeField, TimeValue,
+    CalendarLabels, CalendarLevel, DateField, DateOrder, DatePicker, DatePickerModel, DateRange,
+    DateRangeModel, DateRangePicker, DateTimeField, DateTimeValue, DateValue, HourCycle,
+    SegmentedModel, TimeField, TimeLabels, TimeValue,
 };
 
 struct Ui {
@@ -18,11 +21,18 @@ struct Ui {
     dp: DatePickerModel,
     time: SegmentedModel<TimeValue>,
     dt: DatePickerModel<DateTimeValue>,
+    range: DateRangeModel,
     heard: Vec<DateValue>,
 }
 
 fn labels() -> CalendarLabels {
-    CalendarLabels::default().calendar("Choose a date")
+    CalendarLabels::default()
+        .calendar("Choose a date")
+        .segment_names("Year", "Month", "Day")
+}
+
+fn day(y: i32, m: u8, d: u8) -> DateValue {
+    DateValue::new(y, m, d)
 }
 
 fn view(s: &Ui, cx: &Cx) -> El<Ui> {
@@ -58,12 +68,26 @@ fn view(s: &Ui, cx: &Cx) -> El<Ui> {
                     Some(TimeValue::new(8, 0, 0)),
                     Some(TimeValue::new(18, 0, 0)),
                 )
+                .labels(&TimeLabels::new("AM", "PM").segment_names("Hour", "Minute", "", ""))
                 .build(cx),
         )
         .child(
+            // No calendar name: the button takes the field's.
             DateTimeField::new("dt", "Meeting", s.dt.value())
                 .bind(&s.dt, |st: &mut Ui| &mut st.dt)
-                .labels(&labels())
+                .bounds(
+                    None,
+                    Some(DateTimeValue::new(
+                        day(2026, 6, 30),
+                        TimeValue::new(12, 0, 0),
+                    )),
+                )
+                .build(cx),
+        )
+        .child(
+            DateRangePicker::new("dr", "Trip", s.range.value())
+                .bind(&s.range, |st: &mut Ui| &mut st.range)
+                .labels(&labels().range_names("Start", "End"))
                 .build(cx),
         )
 }
@@ -78,6 +102,7 @@ fn runtime() -> Runtime<Ui> {
                 DateValue::new(2026, 3, 20),
                 TimeValue::new(14, 0, 0),
             )),
+            range: DateRangeModel::new(DateRange::new(day(2026, 3, 2), day(2026, 3, 5))),
             heard: Vec::new(),
         },
         view,
@@ -176,40 +201,86 @@ fn the_arrows_step_and_move_mirrored_right_to_left() {
     assert_eq!(focused(&rt), "df:seg:2", "left goes on toward the end");
 }
 
+fn invalid(rt: &mut Runtime<Ui>, k: &str) -> bool {
+    has(&node(rt, k), "invalid")
+}
+
 #[test]
-fn every_value_stays_between_the_bounds() {
+fn a_value_typed_past_the_bounds_is_kept_invalid_and_a_step_is_held() {
     let mut rt = runtime();
+    assert!(!invalid(&mut rt, "df"));
     focus(&mut rt, "df:seg:0");
     typed(&mut rt, "2030");
     assert_eq!(
         rt.state().date.value(),
-        DateValue::new(2026, 12, 31),
-        "a year past the last day is held to it"
+        day(2030, 4, 1),
+        "a year past the last day is kept as typed"
     );
+    assert!(invalid(&mut rt, "df"), "and shown invalid");
     focus(&mut rt, "df:seg:0");
     assert!(key(&mut rt, "ArrowUp"));
     rt.advance(1.0);
-    assert_eq!(rt.state().date.value(), DateValue::new(2026, 12, 31));
+    assert_eq!(rt.state().date.value(), day(2026, 12, 31), "a step is held");
+    assert!(!invalid(&mut rt, "df"));
 
     // The 12-hour alarm is kept from 8 AM to 6 PM.
     focus(&mut rt, "tf:hh");
     typed(&mut rt, "7");
-    assert_eq!(
-        rt.state().time.value(),
-        TimeValue::new(8, 0, 0),
-        "7:30 AM is before eight"
-    );
+    assert_eq!(rt.state().time.value(), TimeValue::new(7, 30, 0));
+    assert!(invalid(&mut rt, "tf"), "7:30 AM is before eight");
     focus(&mut rt, "tf:ampm");
     typed(&mut rt, "p");
-    assert_eq!(
-        rt.state().time.value(),
-        TimeValue::new(18, 0, 0),
-        "8 PM is past six"
-    );
+    assert_eq!(rt.state().time.value(), TimeValue::new(19, 30, 0));
+    assert!(invalid(&mut rt, "tf"), "7:30 PM is past six");
     focus(&mut rt, "tf:mm");
     assert!(key(&mut rt, "ArrowUp"));
     rt.advance(1.0);
     assert_eq!(rt.state().time.value(), TimeValue::new(18, 0, 0));
+    assert!(!invalid(&mut rt, "tf"));
+}
+
+#[test]
+fn a_day_typed_before_its_month_is_kept_for_it() {
+    let mut rt = runtime();
+    // Day first: 31 waits for March, though February is shown when it is typed.
+    rt.update(|s, _| s.dp.set(day(2026, 2, 10)));
+    rt.advance(1.0);
+    focus(&mut rt, "dp:seg:0");
+    typed(&mut rt, "31");
+    assert_eq!(rt.state().dp.value(), day(2026, 2, 28));
+    assert_eq!(focused(&rt), "dp:seg:1");
+    typed(&mut rt, "03");
+    assert_eq!(rt.state().dp.value(), day(2026, 3, 31));
+
+    // A leap day waits for its year.
+    rt.update(|s, _| s.dp.set(day(2026, 1, 1)));
+    rt.advance(1.0);
+    focus(&mut rt, "dp:seg:0");
+    typed(&mut rt, "29");
+    typed(&mut rt, "02");
+    assert_eq!(rt.state().dp.value(), day(2026, 2, 28));
+    typed(&mut rt, "2028");
+    assert_eq!(rt.state().dp.value(), day(2028, 2, 29));
+
+    // Leaving the field forgets it.
+    focus(&mut rt, "tf:hh");
+    focus(&mut rt, "dp:seg:2");
+    typed(&mut rt, "2027");
+    assert_eq!(rt.state().dp.value(), day(2027, 2, 28));
+    focus(&mut rt, "dp:seg:2");
+    typed(&mut rt, "2028");
+    assert_eq!(rt.state().dp.value(), day(2028, 2, 28));
+}
+
+#[test]
+fn digits_of_another_script_are_typed_and_pasted() {
+    let mut rt = runtime();
+    focus(&mut rt, "df:seg:0");
+    typed(&mut rt, "\u{662}\u{660}\u{662}\u{666}\u{6F0}\u{6F9}");
+    assert_eq!(rt.state().date.value(), day(2026, 9, 1));
+    assert!(rt.paste_text("\u{662}\u{660}\u{662}\u{666}-\u{660}\u{663}-\u{660}\u{665}"));
+    rt.advance(1.0);
+    assert_eq!(rt.state().date.value(), day(2026, 3, 5));
 }
 
 #[test]
@@ -230,9 +301,10 @@ fn a_whole_value_pasted_fills_every_segment() {
     rt.advance(1.0);
     assert_eq!(
         rt.state().date.value(),
-        DateValue::new(2026, 1, 1),
-        "a date before the first day is held to it"
+        day(1999, 1, 1),
+        "a date before the first day is kept"
     );
+    assert!(invalid(&mut rt, "df"));
 
     // The picker reads its own order, day first; a whole year first is read as one.
     focus(&mut rt, "dp:seg:0");
@@ -243,6 +315,11 @@ fn a_whole_value_pasted_fills_every_segment() {
     rt.advance(1.0);
     assert_eq!(rt.state().dp.value(), DateValue::new(2028, 1, 2));
     assert_eq!(rt.state().heard.last(), Some(&DateValue::new(2028, 1, 2)));
+    // The calendar button is in the field: a paste there is the field's.
+    focus(&mut rt, "dp:trigger");
+    assert!(rt.paste_text("03/04/2029"));
+    rt.advance(1.0);
+    assert_eq!(rt.state().dp.value(), day(2029, 4, 3));
 
     // The Paste command of a menu reads the clipboard, and is enabled in a segment.
     rt.update(|_, a| a.copy("2:45 PM"));
@@ -251,8 +328,15 @@ fn a_whole_value_pasted_fills_every_segment() {
     assert!(rt.edit(EditCommand::Paste));
     rt.advance(1.0);
     assert_eq!(rt.state().time.value(), TimeValue::new(14, 45, 0));
+    // The half of the day is read only right after the time: a zone is no "PM".
+    assert!(rt.paste_text("2:45 Europe/Paris"));
+    rt.advance(1.0);
+    assert_eq!(rt.state().time.value(), TimeValue::new(2, 45, 0));
+    assert!(rt.paste_text("9:05 p.m."));
+    rt.advance(1.0);
+    assert_eq!(rt.state().time.value(), TimeValue::new(21, 5, 0));
 
-    // A date and a time, or a date alone, which keeps the time.
+    // A date and a time, a date alone, which keeps the time, or a time alone.
     focus(&mut rt, "dt:time:hh");
     assert!(rt.paste_text("2026-05-06T09:15"));
     rt.advance(1.0);
@@ -265,6 +349,12 @@ fn a_whole_value_pasted_fills_every_segment() {
     assert_eq!(
         rt.state().dt.value(),
         DateTimeValue::new(DateValue::new(2026, 5, 8), TimeValue::new(9, 15, 0))
+    );
+    assert!(rt.paste_text("10:40"));
+    rt.advance(1.0);
+    assert_eq!(
+        rt.state().dt.value(),
+        DateTimeValue::new(DateValue::new(2026, 5, 8), TimeValue::new(10, 40, 0))
     );
 }
 
@@ -296,15 +386,21 @@ fn the_picker_field_and_its_calendar_stay_in_step_at_every_level() {
     assert!(!rt.state().dp.is_open());
     assert_eq!(rt.state().dp.value(), DateValue::new(2030, 8, 12));
     assert_eq!(focused(&rt), "dp:trigger");
-    let day = node(&mut rt, "dp:seg:0");
-    assert_eq!(day["role"], "slider");
-    assert_eq!(day["value"], "12");
+    let seg = node(&mut rt, "dp:seg:0");
+    assert_eq!(seg["role"], "spin-button");
+    assert_eq!(seg["name"], "Day");
+    assert_eq!(seg["value"], "12");
 
     // Alt+Down opens it from a segment, on the field's day; a typed date turns the open page.
     focus(&mut rt, "dp:seg:1");
     assert!(alt(&mut rt, "ArrowDown"));
     rt.advance(1.0);
     assert!(rt.state().dp.is_open());
+    assert_eq!(focused(&rt), "dp:cal:2030-08-12");
+    // Alt+Down again, the calendar open: the focus goes back to its day.
+    focus(&mut rt, "dp:seg:2");
+    assert!(alt(&mut rt, "ArrowDown"));
+    rt.advance(1.0);
     assert_eq!(focused(&rt), "dp:cal:2030-08-12");
     rt.update(|s, _| s.dp.set_level(CalendarLevel::Months));
     focus(&mut rt, "dp:seg:1");
@@ -320,6 +416,20 @@ fn the_picker_field_and_its_calendar_stay_in_step_at_every_level() {
         (2030, 11),
         "the open page follows the typed month"
     );
+}
+
+#[test]
+fn alt_down_keeps_the_digits_typed_before_it_opens() {
+    let mut rt = runtime();
+    focus(&mut rt, "dp:seg:1");
+    typed(&mut rt, "1");
+    assert!(rt.state().dp.is_typing());
+    assert!(alt(&mut rt, "ArrowDown"));
+    rt.advance(1.0);
+    assert_eq!(rt.state().dp.value(), day(2026, 1, 24));
+    assert!(rt.state().dp.is_open());
+    assert_eq!(rt.state().dp.visible(), (2026, 1));
+    assert_eq!(focused(&rt), "dp:cal:2026-01-24");
 }
 
 #[test]
@@ -346,4 +456,64 @@ fn the_date_time_calendar_picks_the_day_and_keeps_the_time() {
         (2026, 9),
         "the calendar opens on the typed month"
     );
+    assert!(
+        invalid(&mut rt, "dt:date"),
+        "September is past the last day"
+    );
+    assert_eq!(node(&mut rt, "dt:trigger")["name"], "Meeting");
+
+    // A day picked is held to the bounds of the whole value: the last day ends at noon.
+    press(&mut rt, "dt:cal:title");
+    press(&mut rt, "dt:cal:month:6");
+    press(&mut rt, "dt:cal:2026-06-30");
+    assert_eq!(
+        rt.state().dt.value(),
+        DateTimeValue::new(day(2026, 6, 30), TimeValue::new(12, 0, 0))
+    );
+}
+
+#[test]
+fn a_range_is_typed_pasted_and_picked() {
+    let mut rt = runtime();
+    assert_eq!(node(&mut rt, "dr:end")["name"], "End");
+    assert_eq!(node(&mut rt, "dr:trigger")["name"], "Choose a date");
+    focus(&mut rt, "dr:end:seg:2");
+    typed(&mut rt, "01");
+    assert_eq!(
+        rt.state().range.value(),
+        DateRange {
+            start: day(2026, 3, 2),
+            end: day(2026, 3, 1)
+        },
+        "an end before the start is kept"
+    );
+    assert!(invalid(&mut rt, "dr:end"));
+    typed(&mut rt, "\t");
+    focus(&mut rt, "dr:end:seg:1");
+    typed(&mut rt, "04");
+    assert_eq!(rt.state().range.value().end, day(2026, 4, 1));
+    assert!(!invalid(&mut rt, "dr:end"));
+
+    focus(&mut rt, "dr:start:seg:0");
+    assert!(rt.paste_text("2026-05-01 – 2026-05-09"));
+    rt.advance(1.0);
+    assert_eq!(
+        rt.state().range.value(),
+        DateRange::new(day(2026, 5, 1), day(2026, 5, 9))
+    );
+
+    // One calendar: the first press starts the range, the second ends it.
+    assert!(alt(&mut rt, "ArrowDown"));
+    rt.advance(1.0);
+    assert!(rt.state().range.is_open());
+    assert_eq!(focused(&rt), "dr:cal:2026-05-01");
+    press(&mut rt, "dr:cal:2026-05-20");
+    assert_eq!(rt.state().range.pending(), Some(day(2026, 5, 20)));
+    press(&mut rt, "dr:cal:2026-05-12");
+    assert_eq!(
+        rt.state().range.value(),
+        DateRange::new(day(2026, 5, 12), day(2026, 5, 20))
+    );
+    assert!(!rt.state().range.is_open());
+    assert_eq!(focused(&rt), "dr:trigger");
 }
